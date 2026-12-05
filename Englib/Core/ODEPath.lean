@@ -225,13 +225,13 @@ lemma env_update (w : Fin n → ℝ) (t s : ℝ) (p : ℕ → ℝ) :
     simp only [env]
     split_ifs <;> rfl
 
-/-- **What the defect check gives**: on the step, for parameters in their ranges, the parabola
-misses equation `i` by at most `ε`. -/
-lemma defect_le {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
-    {y0 ym y1 : Fin n → ℚ} {ε : ℚ} (h : DefectQ fs params a b y0 ym y1 ε) {p : ℕ → ℝ}
-    (hp : ParamsIn params p) {t : ℝ} (ht : t ∈ Icc (a : ℝ) b) (i : Fin n) :
+/-- **What the defect check of one equation gives**: on the step, for parameters in their
+ranges, the parabola misses equation `i` by at most `ε`. -/
+lemma defect_le_at {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
+    {y0 ym y1 : Fin n → ℚ} {ε : ℚ} {i : Fin n}
+    (hi : DefectAtQ (defF fs a b y0 ym y1 i) n a b params ε) {p : ℕ → ℝ}
+    (hp : ParamsIn params p) {t : ℝ} (ht : t ∈ Icc (a : ℝ) b) :
     |field fs p t (path a b y0 ym y1 t) i - path' a b y0 ym y1 t i| ≤ ε := by
-  have hi := h i
   unfold DefectAtQ at hi
   split at hi
   · rename_i J S hJ hS
@@ -268,6 +268,14 @@ lemma defect_le {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : 
           exact (abs_nonneg σ).trans hσ'
       _ ≤ ε := hi'
   · exact hi.elim
+
+/-- **What the defect check gives**: on the step, for parameters in their ranges, the parabola
+misses equation `i` by at most `ε`. -/
+lemma defect_le {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
+    {y0 ym y1 : Fin n → ℚ} {ε : ℚ} (h : DefectQ fs params a b y0 ym y1 ε) {p : ℕ → ℝ}
+    (hp : ParamsIn params p) {t : ℝ} (ht : t ∈ Icc (a : ℝ) b) (i : Fin n) :
+    |field fs p t (path a b y0 ym y1 t) i - path' a b y0 ym y1 t i| ≤ ε :=
+  defect_le_at (h i) hp ht
 
 /-! ### Steps on parabolas -/
 

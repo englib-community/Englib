@@ -1696,3 +1696,10 @@ example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mu
     \"midStates\": [[{\"num\": 1, \"den\": 4}]],
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 2, \"den\": 1},
     \"high\": [{\"num\": 101, \"den\": 100}]}").isOk
+
+-- The rate check with slope tables: for x' = −x in plain coordinates (P = Q = 1), errors shrink
+-- at rate 1, so the rate −1 passes and −2 does not.
+#guard ODEMatrix.rateOkB (n := 1) (fun _ => .neg (.var 0)) (fun _ _ => 1) (fun _ _ => 1)
+  #[⟨0, 1⟩, ⟨0, 1⟩] (-1)
+#guard !ODEMatrix.rateOkB (n := 1) (fun _ => .neg (.var 0)) (fun _ _ => 1) (fun _ _ => 1)
+  #[⟨0, 1⟩, ⟨0, 1⟩] (-2)

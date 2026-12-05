@@ -116,6 +116,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Mechanical | Is a floating-point answer close enough to the exact one? | `linear-system` | [`linear_system.py`](../examples/python/linear_system.py) |
 | Mechanical | Does a crane reach the right distance for every boom angle? | `robust` | [`robust_crane.py`](../examples/python/robust_crane.py) |
 | Mechanical | Does a damped spring stay within 12 cm while it swings? | `trajectory` | [`trajectory_spring.py`](../examples/python/trajectory_spring.py) |
+| Mechanical | Does a car wheel stay within 6 cm of rest after a bump, with a worn damper? | `trajectory` | [`trajectory_suspension.py`](../examples/python/trajectory_suspension.py) |
 | Nanotechnology | Does a film reach its thickness for every growth per cycle in its range? | `robust` | [`robust_ald.py`](../examples/python/robust_ald.py) |
 | Nanotechnology | Is an AFM cantilever stiffness in spec for every thickness? | `robust` | [`robust_cantilever.py`](../examples/python/robust_cantilever.py) |
 | Nanotechnology | Is the Debye length short enough for a sensor for every salt level? | `robust` | [`robust_debye.py`](../examples/python/robust_debye.py) |

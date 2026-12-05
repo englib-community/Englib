@@ -48,7 +48,11 @@ All notable changes to Englib are documented here. The format follows
 - `trajectory` can find its own coordinates for systems that swing (`"findCoordinates": true`):
   from the system near its first state, it finds a measure of error that shrinks as fast as
   possible (a Lyapunov "bowl"), then proves every step in it. The solver no longer has to supply
-  them. For the damped spring it does slightly better than the hand-made coordinates.
+  them. Example: a quarter car (body and wheel, a damper that wears), checked for 2 s.
+- `Core.ODEMatrix`: trajectories in new coordinates without rewriting the equations. On each step
+  the checker builds the table of slope ranges once and turns it into the table `Q S P`; each
+  equation gets its own defect, combined by Pythagoras. A four-value system is now checked in
+  seconds instead of more than ten minutes, and the spring's error bound is about half as large.
 - `root` with `"unique": true` no longer gives up when the slope range on the whole box contains
   0: it cuts the box into pieces (up to `split` times in half, default 12) and shows the same sign
   on every piece, from the slope or the derivative. Proved: the formula then only rises (or only

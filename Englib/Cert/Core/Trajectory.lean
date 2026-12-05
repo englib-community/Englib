@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.Robust
-import Englib.Core.ODEPath
+import Englib.Core.ODEMatrix
 import Englib.Cert.Core.AutoCoord
 
 /-!
@@ -34,8 +34,9 @@ distance of the true solution. The distance at the end of a step is the start di
 Errors are measured by their largest value. For systems that swing (a spring, a control loop
 with overshoot), that measure grows even when the system settles. Give `coordinates` instead:
 two matrices with `x = P w` and `w = Q x`, in which the swing becomes a turning. The checker
-proves `P Q = I`, rewrites the equations in the new coordinates, and measures errors there as
-one length (Pythagoras), which shrinks in a damped swing.
+proves `P Q = I` and measures errors there as one length (Pythagoras), which shrinks in a damped
+swing. The equations are not rewritten: on each step the checker turns the table of slope ranges
+`S` into the table `Q S P` (`Englib.Core.ODEMatrix`).
 
 ## Main definitions
 
@@ -102,6 +103,13 @@ def errorScale : ℕ := 10 ^ 12
 /-- `q` rounded up to a whole multiple of `1 / errorScale`. -/
 def roundUp (q : ℚ) : ℚ := (Int.ceil (q * (errorScale : ℚ)) : ℚ) / (errorScale : ℚ)
 
+/-- A number at least `√s`, for `s ≥ 0`: a floating-point guess, rounded up and checked; if the
+check fails, `(s + 1) / 2`, which is always at least `√s`. -/
+def sqrtUp (s : ℚ) : ℚ :=
+  let c := (AutoCoord.toF s).sqrt
+  let q : ℚ := ((c * Float.ofNat errorScale).ceil.toUInt64.toNat + 2 : ℚ) / errorScale
+  if s ≤ q * q then q else (s + 1) / 2
+
 lemma le_roundUp (q : ℚ) : q ≤ roundUp q := by
   unfold roundUp
   have h : (0 : ℚ) < errorScale := by unfold errorScale; positivity
@@ -110,19 +118,21 @@ lemma le_roundUp (q : ℚ) : q ≤ roundUp q := by
 
 /-- What a verified certificate proves, in one of two modes: without new coordinates, errors are
 measured by their largest value (`Englib.Core.ODECheck`); with new coordinates `P`, `Q`, errors are
-measured as one length in those coordinates (`Englib.Core.ODECoord`). -/
+measured as one length in those coordinates, with slope tables (`Englib.Core.ODEMatrix`). -/
 def TrajGood {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
-    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) (low high : Fin n → Option ℚ) :
+    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (EpsV : ℕ → Fin n → ℚ) (Eta : ℕ → ℚ)
+    (R : ℚ) (low high : Fin n → Option ℚ) :
     Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ)) → Prop
   | none => ODEPath.TrajOkQ fs params N T Y M δ E Eps Ks R ∧
       ODEPath.LimitsOkQ (fun _ => 1) N Y M E low high
-  | some (P, Q) => ODEPath.TrajOkQE fs P Q params N T Y M δ E Eps Ks R ∧
+  | some (P, Q) => ODEMatrix.TrajOkM fs P Q params N T Y M δ E EpsV Eta Ks R ∧
       ODEPath.LimitsOkQ (ODECoord.rowAbs P) N Y M E low high
 
 instance {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
-    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) (low high : Fin n → Option ℚ)
+    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (EpsV : ℕ → Fin n → ℚ) (Eta : ℕ → ℚ)
+    (R : ℚ) (low high : Fin n → Option ℚ)
     (c : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ))) :
-    Decidable (TrajGood fs params N T Y M δ E Eps Ks R low high c) := by
+    Decidable (TrajGood fs params N T Y M δ E Eps Ks EpsV Eta R low high c) := by
   cases c with
   | none => unfold TrajGood; infer_instance
   | some PQ => unfold TrajGood; infer_instance
@@ -151,6 +161,10 @@ structure VerifiedTrajectory where
   E : ℕ → ℚ
   /-- Defect on each step. -/
   Eps : ℕ → ℚ
+  /-- Defect of each equation on each step (used with new coordinates). -/
+  EpsV : ℕ → Fin n → ℚ
+  /-- Defect on each step as a length in the new coordinates (used with new coordinates). -/
+  Eta : ℕ → ℚ
   /-- Rate on each step (below 0 when the system damps errors). -/
   Ks : ℕ → ℚ
   /-- Tube size. -/
@@ -164,7 +178,7 @@ structure VerifiedTrajectory where
   /-- Largest error of a state value, for messages. -/
   worst : ℚ
   /-- **Proof**: every step passes its checks, and the widened path stays within the limits. -/
-  ok : TrajGood fs params N T Y M δ E Eps Ks R low high coords
+  ok : TrajGood fs params N T Y M δ E Eps Ks EpsV Eta R low high coords
 
 /-- **Every true solution stays within the limits at every time from the first to the last**, for
 parameters in their ranges and a true start within `δ` of the first state in every value. -/
@@ -186,45 +200,58 @@ theorem VerifiedTrajectory.holds (V : VerifiedTrajectory) {p : ℕ → ℝ}
   | some PQ =>
     intro hok
     obtain ⟨h1, h2⟩ := hok
-    exact ODEPath.within_limitsQE V.hN h1 h2 hp hc hx h0 ht j
+    exact ODEMatrix.within_limitsM V.hN h1 h2 hp hc hx h0 ht j
 
 /-- The defect, rate and end error of one step on the parabola through `y0`, `ym`, `y1` (computed,
-then proved by `ODEPath.StepOkQ` or, with `euclid`, by `ODEPath.StepOkQE`). -/
-def stepNumbers {n : ℕ} (euclid : Bool) (fs : Fin n → Formula) (params : Array (Interval ℚ))
+then proved by `ODEPath.StepOkQ` or, with new coordinates `P`, `Q`, by `ODEMatrix.StepOkM`). -/
+def stepNumbers {n : ℕ} (coords : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ)))
+    (fs : Fin n → Formula) (params : Array (Interval ℚ))
     (names : Array String) (i : ℕ) (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (δ R : ℚ) :
-    Except String (ℚ × ℚ × ℚ) := do
-  let what (k : Fin n) : String :=
-    if euclid then s!"equation {k} in the new coordinates" else s!"equation {names.getD k ""}"
+    Except String (ℚ × Array ℚ × ℚ × ℚ × ℚ) := do
+  let euclid := coords.isSome
+  let what (k : Fin n) : String := s!"equation {names.getD k ""}"
   -- The defect: the miss at the middle of the step plus its slope in time times half a step.
   let mut ε : ℚ := 0
+  let mut εs : Array ℚ := #[]
   for k in List.finRange n do
     let f := ODEPath.defF fs a b y0 ym y1 k
     match Formula.enclose (ODEPath.tbox n ⟨(a + b) / 2, (a + b) / 2⟩ params) f,
         Formula.slope (ODEPath.tbox n ⟨a, b⟩ params) n f with
     | some J, some S =>
-      ε := max ε (ODECheck.absHi (some J) + ODECheck.absHi (some S) * ((b - a) / 2))
+      let εk := roundUp (ODECheck.absHi (some J) + ODECheck.absHi (some S) * ((b - a) / 2))
+      εs := εs.push εk
+      ε := max ε εk
     | _, _ => throw s!"step {i}: {what k} has no range along the path (a divisor range contains {
         ""}0, a square root or a logarithm has a bad range, a table is read outside its points, {
         ""}or an input is missing)"
   ε := roundUp ε
-  let bxR := ODECheck.box n (ODEPath.lowQ y0 ym y1 R) (ODEPath.highQ y0 ym y1 R) ⟨a, b⟩ params
+  let bxR := match coords with
+    | none => ODECheck.box n (ODEPath.lowQ y0 ym y1 R) (ODEPath.highQ y0 ym y1 R) ⟨a, b⟩ params
+    | some (P, _) => ODEMatrix.boxM P params a b y0 ym y1 R
   for k in List.finRange n do
     for j in List.finRange n do
       if (Formula.slope bxR j (fs k)).isNone then
         throw s!"step {i}: the slope of {what k} in value {j} has no range within the radius {
           ""}(narrow the radius or the step)"
   -- The rate: the largest, over the equations (can be below 0).
-  let rates := (List.finRange n).map fun k =>
-    if euclid then ODECoord.rateE fs bxR k else ∑ j, ODECheck.rate fs bxR k j
-  let K := roundUp (rates.foldl max (rates.headD 0))
-  let εe := if euclid then n * ε else ε
+  let K ← match coords with
+    | none =>
+      let rates := (List.finRange n).map fun k => ∑ j, ODECheck.rate fs bxR k j
+      pure (roundUp (rates.foldl max (rates.headD 0)))
+    | some (P, Q) => match ODEMatrix.rateMax fs P Q bxR with
+      | some K => pure (roundUp K)
+      | none => throw s!"step {i}: a slope has no range within the radius"
+  -- With new coordinates, the defect as one length there (Pythagoras).
+  let εe := match coords with
+    | none => ε
+    | some (_, Q) => sqrtUp (∑ r, ODEMatrix.defIn Q (fun k => εs.getD k 0) r ^ 2)
   let e := roundUp (ODECheck.gbUp δ K εe (b - a))
   unless e < R do
     throw s!"step {i}: the error bound grows to {showDecUp e 9}, not below the radius {
       showDec R 9} (defect {showDecUp εe 9}, rate {showDecUp K 6}); use shorter steps, {
       ""}middle states, a more accurate solver, a larger radius{
       if euclid then "" else ", or new coordinates if the system swings"}"
-  return (ε, K, e)
+  return (ε, εs, εe, K, e)
 
 /-- Read a square matrix. -/
 def readMatrix (name : String) (n : ℕ) (a : Array (Array RatLit)) :
@@ -296,27 +323,31 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
       unless decide (ODECoord.IsInv P Q) do
         throw "coordinates: P times Q is not the identity matrix"
       pure (some (P, Q))
-  let euclid := coords.isSome
-  -- The system and the states that the steps check, and the start error there.
-  let (gs, Yc, Mc, E0) := match coords with
-    | none => (fs, Y, M, δ)
-    | some (P, Q) => (ODECoord.Gs P Q fs, fun i => ODECoord.mvQ Q (Y i),
-        fun i => ODECoord.mvQ Q (M i), ODECoord.allAbs Q * δ)
+  -- The start error, as a length in the new coordinates if there are any.
+  let E0 := match coords with
+    | none => δ
+    | some (_, Q) => ODECoord.allAbs Q * δ
   -- The proof needs a start error above 0; a larger one is still true.
   let E0 := max (roundUp E0) (1 / errorScale)
   unless E0 < R do throw s!"startError: the start error {showDecUp E0 9} must be below the radius"
   -- Step by step: defect, rate, error.
   let mut E : Array ℚ := #[E0]
   let mut Eps : Array ℚ := #[]
+  let mut EpsV : Array (Array ℚ) := #[]
+  let mut Eta : Array ℚ := #[]
   let mut Ks : Array ℚ := #[]
   for i in [0:N] do
-    let (ε, K, e) ← stepNumbers euclid gs params c.state i (T i) (T (i + 1)) (Yc i) (Mc i)
-      (Yc (i + 1)) (E.getD i 0) R
+    let (ε, εs, η, K, e) ← stepNumbers coords fs params c.state i (T i) (T (i + 1)) (Y i) (M i)
+      (Y (i + 1)) (E.getD i 0) R
     E := E.push e
     Eps := Eps.push ε
+    EpsV := EpsV.push εs
+    Eta := Eta.push η
     Ks := Ks.push K
   let Ef : ℕ → ℚ := fun i => E.getD i 0
   let Epsf : ℕ → ℚ := fun i => Eps.getD i 0
+  let EpsVf : ℕ → Fin n → ℚ := fun i k => (EpsV.getD i #[]).getD k 0
+  let Etaf : ℕ → ℚ := fun i => Eta.getD i 0
   let Ksf : ℕ → ℚ := fun i => Ks.getD i 0
   -- How much each state value is widened, per unit of error.
   let factor : Fin n → ℚ := match coords with
@@ -324,8 +355,9 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
     | some (P, _) => ODECoord.rowAbs P
   let worst := (List.finRange n).foldl (fun m k => max m (factor k * E.foldl max 0)) 0
   if hN : 0 < N then
-    if hok : TrajGood fs params N T Y M δ Ef Epsf Ksf R low high coords then
-      pure ⟨n, fs, params, N, hN, T, Y, M, δ, Ef, Epsf, Ksf, R, low, high, coords, worst, hok⟩
+    if hok : TrajGood fs params N T Y M δ Ef Epsf Ksf EpsVf Etaf R low high coords then
+      pure ⟨n, fs, params, N, hN, T, Y, M, δ, Ef, Epsf, EpsVf, Etaf, Ksf, R, low, high, coords,
+        worst, hok⟩
     else
       -- Find the first step and value beyond a limit, for the message.
       for i in [0:N] do

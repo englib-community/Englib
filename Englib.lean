@@ -260,6 +260,7 @@ import Englib.Core.ODE
 import Englib.Core.ODECheck
 import Englib.Core.ODECoord
 import Englib.Core.ODEEuclid
+import Englib.Core.ODEMatrix
 import Englib.Core.ODEPath
 import Englib.Core.Potential
 import Englib.Core.QuadForm
