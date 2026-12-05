@@ -6,37 +6,39 @@ Authors: Luca Dall'Olio
 import Englib.Core.ODECoord
 
 /-!
-# Trajectories drawn as parabolas
+# Trajectories drawn as curves
 
 `Englib.Core.ODECheck` joins the solver's states by straight lines. A straight line cannot follow
 a curve, so on a step of length `h` it misses the equation by about `h`: halving the steps only
 halves the error, and accurate checks need many steps.
 
-Here the solver also gives the state at the middle of each step, and the checker joins the three
-states by a parabola. A parabola follows a smooth curve much better: it misses the equation by
-about `h²`, so halving the steps divides the error by four.
+Here each step is a cubic curve: it goes through the state at the start, the middle and the end
+of the step, plus a free cubic part that is 0 at those three points. The checker chooses the
+middle (when the solver gives none) and the cubic part from the slopes of the equations at both
+ends. Any choice is correct; a good one makes the miss small.
 
-The miss (the *defect*) is bounded without losing this gain: the equation along the parabola is
+The miss (the *defect*) is bounded without losing this gain: the equation along the path is
 rewritten as a formula of the time alone (`defF`), and bounded by its value at the middle of the
-step plus its slope in time times half a step (`DefectQ`). Without middle states, the checker uses
-the middle of the line, and the parabola is that line.
+step plus its slope in time times half a step. The second part is a rough bound, so the step can
+be cut in half `d` times and the bound taken on each piece (`DefectCut`, `DefectQ`).
 
 ## Main definitions
 
-* `ODEPath.path`: the parabola through `y0`, `ym`, `y1` at the start, middle and end of a step.
-* `ODEPath.defF`: the miss of the parabola, as a formula of the time.
-* `ODEPath.DefectQ`: the defect check.
+* `ODEPath.path`: the path through `y0`, `ym`, `y1` at the start, middle and end of a step, with
+  cubic part `yc`.
+* `ODEPath.defF`: the miss of the path, as a formula of the time.
+* `ODEPath.DefectCut`, `ODEPath.DefectQ`: the defect check, on pieces of the step.
 
 ## Main statements
 
-* `ODEPath.hasDerivAt_path`: the slope of the parabola.
-* `ODEPath.path_mem`: **the parabola stays between its lowest and highest states, widened by a
-  quarter of its bend**.
-* `ODEPath.defect_le`: **what the defect check gives**.
+* `ODEPath.hasDerivAt_path`: the slope of the path.
+* `ODEPath.path_mem`: **the path stays between its lowest and highest states, widened by a
+  quarter of its bend and a tenth of its cubic part**.
+* `ODEPath.miss_le_cut`, `ODEPath.defect_le`: **what the defect check gives**.
 
 ## Tags
 
-ordinary differential equation, quadratic interpolation, defect, second order
+ordinary differential equation, cubic interpolation, defect, higher order
 -/
 
 open Set
@@ -49,20 +51,28 @@ open ODECheck ODECoord
 
 variable {n : ℕ}
 
-/-- The bend of the parabola: `2 y0 + 2 y1 − 4 ym` (`0` when `ym` is the middle of the line). -/
+/-- The bend of the parabola part of the path: `2 y0 + 2 y1 − 4 ym` (`0` when `ym` is the middle
+of the line). -/
 def bend (y0 ym y1 : Fin n → ℚ) : Fin n → ℚ := fun j => 2 * y0 j + 2 * y1 j - 4 * ym j
 
 /-- Where `t` lies in the step, from `0` at `a` to `1` at `b`. -/
 noncomputable def frac (a b : ℚ) (t : ℝ) : ℝ := (t - a) / ((b : ℝ) - a)
 
-/-- The parabola through `y0`, `ym`, `y1` at the start, middle and end of the step:
-`y0 + s (y1 − y0) + s (s − 1) c`, with `s = frac a b t` and `c` the bend. -/
-noncomputable def path (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (t : ℝ) : Fin n → ℝ := fun j =>
-  y0 j + frac a b t * (y1 j - y0 j) + frac a b t * (frac a b t - 1) * bend y0 ym y1 j
+/-- The cubic term: `s (s − 1) (2 s − 1)`. It is 0 at the start, middle and end of the step
+(`s` = 0, 1/2, 1). -/
+noncomputable def cub (s : ℝ) : ℝ := s * (s - 1) * (2 * s - 1)
 
-/-- The slope of the parabola: `((y1 − y0) + (2 s − 1) c) / (b − a)`. -/
-noncomputable def path' (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (t : ℝ) : Fin n → ℝ := fun j =>
-  ((y1 j - y0 j) + (2 * frac a b t - 1) * bend y0 ym y1 j) / ((b : ℝ) - a)
+/-- The path of a step through `y0`, `ym`, `y1` at its start, middle and end:
+`y0 + s (y1 − y0) + s (s − 1) c + s (s − 1) (2 s − 1) yc`, with `s = frac a b t`, `c` the bend
+and `yc` a free cubic part (with `yc = 0` the path is the parabola through the three states). -/
+noncomputable def path (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (t : ℝ) : Fin n → ℝ := fun j =>
+  y0 j + frac a b t * (y1 j - y0 j) + frac a b t * (frac a b t - 1) * bend y0 ym y1 j +
+    cub (frac a b t) * yc j
+
+/-- The slope of the path: `((y1 − y0) + (2 s − 1) c + (6 s² − 6 s + 1) yc) / (b − a)`. -/
+noncomputable def path' (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (t : ℝ) : Fin n → ℝ := fun j =>
+  ((y1 j - y0 j) + (2 * frac a b t - 1) * bend y0 ym y1 j +
+    (6 * frac a b t ^ 2 - 6 * frac a b t + 1) * yc j) / ((b : ℝ) - a)
 
 lemma hasDerivAt_frac (a b : ℚ) (t : ℝ) :
     HasDerivAt (frac a b) (1 / ((b : ℝ) - a)) t := by
@@ -70,50 +80,68 @@ lemma hasDerivAt_frac (a b : ℚ) (t : ℝ) :
   change HasDerivAt (fun x => (x - (a : ℝ)) / ((b : ℝ) - a)) _ t
   simpa using this
 
-/-- **The slope of the parabola.** -/
-lemma hasDerivAt_path {a b : ℚ} (hab : a < b) (y0 ym y1 : Fin n → ℚ) (t : ℝ) :
-    HasDerivAt (path a b y0 ym y1) (path' a b y0 ym y1 t) t := by
+/-- **The slope of the path.** -/
+lemma hasDerivAt_path {a b : ℚ} (hab : a < b) (y0 ym yc y1 : Fin n → ℚ) (t : ℝ) :
+    HasDerivAt (path a b y0 ym yc y1) (path' a b y0 ym yc y1 t) t := by
   have hh : ((b : ℝ) - a) ≠ 0 := by
     have : (a : ℝ) < b := by exact_mod_cast hab
     linarith
   refine hasDerivAt_pi.2 fun j => ?_
   have hs := hasDerivAt_frac a b t
-  have h := ((hs.const_mul ((y1 j : ℝ) - y0 j)).const_add (y0 j : ℝ)).add
-    ((hs.mul (hs.sub_const 1)).mul_const (bend y0 ym y1 j : ℝ))
+  have h := (((hs.const_mul ((y1 j : ℝ) - y0 j)).const_add (y0 j : ℝ)).add
+    ((hs.mul (hs.sub_const 1)).mul_const (bend y0 ym y1 j : ℝ))).add
+    (((hs.mul (hs.sub_const 1)).mul ((hs.const_mul 2).sub_const 1)).mul_const (yc j : ℝ))
   convert h using 1
-  · funext x; simp only [path, Pi.add_apply, Pi.mul_apply]; ring
-  · simp only [path']; field_simp; ring
+  · funext x; simp only [path, cub, Pi.add_apply, Pi.mul_apply]; ring
+  · simp only [path', Pi.mul_apply]; field_simp; ring
 
-lemma continuous_path (a b : ℚ) (y0 ym y1 : Fin n → ℚ) : Continuous (path a b y0 ym y1) := by
-  unfold path frac; fun_prop
+lemma continuous_path (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) : Continuous (path a b y0 ym yc y1) := by
+  unfold path frac cub; fun_prop
 
-lemma path_start (a b : ℚ) (y0 ym y1 : Fin n → ℚ) :
-    path a b y0 ym y1 a = toRv y0 := by
-  funext j; simp only [path, frac, sub_self, zero_div, zero_mul, add_zero, toRv]
+lemma path_start (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) :
+    path a b y0 ym yc y1 a = toRv y0 := by
+  funext j; simp only [path, cub, frac, sub_self, zero_div, zero_mul, add_zero, toRv]
 
-lemma path_end {a b : ℚ} (hab : a < b) (y0 ym y1 : Fin n → ℚ) :
-    path a b y0 ym y1 b = toRv y1 := by
+lemma path_end {a b : ℚ} (hab : a < b) (y0 ym yc y1 : Fin n → ℚ) :
+    path a b y0 ym yc y1 b = toRv y1 := by
   have hh : ((b : ℝ) - a) ≠ 0 := by
     have : (a : ℝ) < b := by exact_mod_cast hab
     linarith
-  funext j; simp [path, frac, toRv, div_self hh]
+  funext j; simp [path, cub, frac, toRv, div_self hh]
 
-/-- A low bound of the parabola on the step, minus `r`: the lower end, minus a quarter of the bend
-when the parabola bends up (it can then dip below its ends). -/
-def lowQ (y0 ym y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j =>
-  min (y0 j) (y1 j) - max (bend y0 ym y1 j) 0 / 4 - r
+/-- The cubic term stays within `1/10` of 0 on the step (its true largest size is `√3/18`, about
+0.096). -/
+def cubMax : ℚ := 1 / 10
 
-/-- A high bound of the parabola on the step, plus `r`: the higher end, plus a quarter of the bend
-when the parabola bends down (it can then rise above its ends). -/
-def highQ (y0 ym y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j =>
-  max (y0 j) (y1 j) + max (-bend y0 ym y1 j) 0 / 4 + r
+/-- A low bound of the path on the step, minus `r`: the lower end, minus a quarter of the bend
+when the path bends up (it can then dip below its ends), minus `cubMax` times the cubic part. -/
+def lowQ (y0 ym yc y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j =>
+  min (y0 j) (y1 j) - max (bend y0 ym y1 j) 0 / 4 - cubMax * |yc j| - r
 
-/-- **On the step, the parabola stays between its lower and higher end, widened by a quarter of
-its bend on the side it bends to.** -/
-lemma path_mem {a b : ℚ} (hab : a < b) (y0 ym y1 : Fin n → ℚ) {r : ℚ} (hr : 0 ≤ r) {t : ℝ}
+/-- A high bound of the path on the step, plus `r`: the higher end, plus a quarter of the bend
+when the path bends down (it can then rise above its ends), plus `cubMax` times the cubic part. -/
+def highQ (y0 ym yc y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j =>
+  max (y0 j) (y1 j) + max (-bend y0 ym y1 j) 0 / 4 + cubMax * |yc j| + r
+
+/-- **The cubic term stays between `−1/10` and `1/10` on the step.** -/
+lemma abs_cub_le {s : ℝ} (s0 : 0 ≤ s) (s1 : s ≤ 1) : |cub s| ≤ (cubMax : ℝ) := by
+  have h0 : 0 ≤ 1 - s := by linarith
+  simp only [cub, cubMax]
+  push_cast
+  rw [abs_le]
+  constructor
+  -- Its lowest point is near `s = 0.79`: the term plus `1/10` is at least
+  -- `2 (s − 79/100)² (s + 8/100)` plus a small linear part that stays positive.
+  · nlinarith [mul_nonneg (sq_nonneg (s - 79 / 100)) (by linarith : (0 : ℝ) ≤ s + 8 / 100)]
+  -- Its highest point is near `s = 0.21`, the same way.
+  · nlinarith [mul_nonneg (sq_nonneg (s - 21 / 100)) (by linarith : (0 : ℝ) ≤ 108 / 100 - s)]
+
+/-- **On the step, the path stays between its lower and higher end, widened by a quarter of
+its bend on the side it bends to and by `cubMax` times its cubic part.** -/
+lemma path_mem {a b : ℚ} (hab : a < b) (y0 ym yc y1 : Fin n → ℚ) {r : ℚ} (hr : 0 ≤ r) {t : ℝ}
     (ht : t ∈ Icc (a : ℝ) b) (j : Fin n) :
-    ((lowQ y0 ym y1 r j : ℚ) : ℝ) ≤ path a b y0 ym y1 t j ∧
-      path a b y0 ym y1 t j ≤ ((highQ y0 ym y1 r j : ℚ) : ℝ) := by
+    ((lowQ y0 ym yc y1 r j : ℚ) : ℝ) ≤ path a b y0 ym yc y1 t j ∧
+      path a b y0 ym yc y1 t j ≤ ((highQ y0 ym yc y1 r j : ℚ) : ℝ) := by
   have hh : (0 : ℝ) < b - a := by
     have : (a : ℝ) < b := by exact_mod_cast hab
     linarith
@@ -129,10 +157,14 @@ lemma path_mem {a b : ℚ} (hab : a < b) (y0 ym y1 : Fin n → ℚ) {r : ℚ} (h
       constructor <;> nlinarith
     · rw [max_eq_right hc, max_eq_left (by linarith)]
       constructor <;> nlinarith
-  have e : path a b y0 ym y1 t j = (1 - s) * y0 j + s * y1 j + s * (s - 1) * c := by
+  have e : path a b y0 ym yc y1 t j =
+      (1 - s) * y0 j + s * y1 j + s * (s - 1) * c + cub s * yc j := by
     simp only [path, ← hs]; ring
   rw [e]
   have hr' : (0 : ℝ) ≤ r := by exact_mod_cast hr
+  have hk : |cub s * yc j| ≤ (cubMax : ℝ) * |(yc j : ℝ)| := by
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_right (abs_cub_le s0 s1) (abs_nonneg _)
+  have hk' := abs_le.1 hk
   simp only [lowQ, highQ]
   push_cast
   constructor
@@ -145,47 +177,52 @@ lemma path_mem {a b : ℚ} (hab : a < b) (y0 ym y1 : Fin n → ℚ) {r : ℚ} (h
     nlinarith [mul_le_mul_of_nonneg_left h1 (by linarith : (0 : ℝ) ≤ 1 - s),
       mul_le_mul_of_nonneg_left h2 s0]
 
-/-! ### The miss of the parabola, as a formula of the time -/
+/-! ### The miss of the path, as a formula of the time -/
 
 /-- `frac a b t` as a formula of input `n` (the time). -/
 def fracF (n : ℕ) (a b : ℚ) : Formula := .mul (.const (1 / (b - a))) (.sub (.var n) (.const a))
 
-/-- Value `j` of the parabola as a formula of the time. -/
-def pathF (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (j : Fin n) : Formula :=
-  .add (.add (.const (y0 j)) (.mul (fracF n a b) (.const (y1 j - y0 j))))
-    (.mul (.mul (fracF n a b) (.sub (fracF n a b) (.const 1))) (.const (bend y0 ym y1 j)))
+/-- Value `j` of the path as a formula of the time. -/
+def pathF (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (j : Fin n) : Formula :=
+  .add (.add (.add (.const (y0 j)) (.mul (fracF n a b) (.const (y1 j - y0 j))))
+    (.mul (.mul (fracF n a b) (.sub (fracF n a b) (.const 1))) (.const (bend y0 ym y1 j))))
+    (.mul (.mul (.mul (fracF n a b) (.sub (fracF n a b) (.const 1)))
+      (.sub (.mul (.const 2) (fracF n a b)) (.const 1))) (.const (yc j)))
 
-/-- Value `j` of the slope of the parabola as a formula of the time. -/
-def pathF' (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (j : Fin n) : Formula :=
-  .mul (.const (1 / (b - a))) (.add (.const (y1 j - y0 j))
+/-- Value `j` of the slope of the path as a formula of the time. -/
+def pathF' (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (j : Fin n) : Formula :=
+  .mul (.const (1 / (b - a))) (.add (.add (.const (y1 j - y0 j))
     (.mul (.sub (.mul (.const 2) (fracF n a b)) (.const 1)) (.const (bend y0 ym y1 j))))
+    (.mul (.add (.mul (.const 6) (.mul (fracF n a b) (.sub (fracF n a b) (.const 1))))
+      (.const 1)) (.const (yc j))))
 
-/-- The inputs along the parabola: state value `j` becomes value `j` of the parabola. -/
-def along (a b : ℚ) (y0 ym y1 : Fin n → ℚ) : ℕ → Formula := fun j =>
-  if h : j < n then pathF a b y0 ym y1 ⟨j, h⟩ else .var j
+/-- The inputs along the path: state value `j` becomes value `j` of the path. -/
+def along (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) : ℕ → Formula := fun j =>
+  if h : j < n then pathF a b y0 ym yc y1 ⟨j, h⟩ else .var j
 
-/-- **The miss of the parabola in equation `i`**, as a formula of the time (and parameters):
+/-- **The miss of the path in equation `i`**, as a formula of the time (and parameters):
 `Fᵢ(t, y(t)) − yᵢ'(t)`. -/
-def defF (fs : Fin n → Formula) (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (i : Fin n) : Formula :=
-  .sub ((fs i).subst (along a b y0 ym y1)) (pathF' a b y0 ym y1 i)
+def defF (fs : Fin n → Formula) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (i : Fin n) : Formula :=
+  .sub ((fs i).subst (along a b y0 ym yc y1)) (pathF' a b y0 ym yc y1 i)
 
 lemma eval_fracF (a b : ℚ) (w : Fin n → ℝ) (t : ℝ) (p : ℕ → ℝ) :
     (fracF n a b).eval (env n w t p) = frac a b t := by
   simp [fracF, Formula.eval, env, frac, div_eq_inv_mul]
 
-lemma env_along (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (w : Fin n → ℝ) (t : ℝ) (p : ℕ → ℝ) :
-    (fun j => (along a b y0 ym y1 j).eval (env n w t p)) = env n (path a b y0 ym y1 t) t p := by
+lemma env_along (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (w : Fin n → ℝ) (t : ℝ) (p : ℕ → ℝ) :
+    (fun j => (along a b y0 ym yc y1 j).eval (env n w t p)) =
+      env n (path a b y0 ym yc y1 t) t p := by
   funext j
   by_cases h : j < n
-  · simp only [along, h, dite_true, pathF, Formula.eval, eval_fracF, env, path]
+  · simp only [along, h, dite_true, pathF, Formula.eval, eval_fracF, env, path, cub]
     push_cast; ring
   · simp [along, h, Formula.eval, env]
 
-/-- **The formula `defF` is the miss of the parabola.** -/
-lemma eval_defF (fs : Fin n → Formula) (a b : ℚ) (y0 ym y1 : Fin n → ℚ) (i : Fin n)
+/-- **The formula `defF` is the miss of the path.** -/
+lemma eval_defF (fs : Fin n → Formula) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (i : Fin n)
     (w : Fin n → ℝ) (t : ℝ) (p : ℕ → ℝ) :
-    (defF fs a b y0 ym y1 i).eval (env n w t p) =
-      field fs p t (path a b y0 ym y1 t) i - path' a b y0 ym y1 t i := by
+    (defF fs a b y0 ym yc y1 i).eval (env n w t p) =
+      field fs p t (path a b y0 ym yc y1 t) i - path' a b y0 ym yc y1 t i := by
   simp only [defF, Formula.eval, Formula.eval_subst, env_along, field, pathF', eval_fracF, path']
   push_cast
   ring
@@ -207,15 +244,6 @@ instance (f : Formula) (n : ℕ) (a b : ℚ) (params : Array (Interval ℚ)) (ε
     Decidable (DefectAtQ f n a b params ε) := by
   unfold DefectAtQ; split <;> infer_instance
 
-/-- The defect check of a step: every equation misses by at most `ε`. -/
-def DefectQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
-    (y0 ym y1 : Fin n → ℚ) (ε : ℚ) : Prop :=
-  ∀ i, DefectAtQ (defF fs a b y0 ym y1 i) n a b params ε
-
-instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
-    (y0 ym y1 : Fin n → ℚ) (ε : ℚ) : Decidable (DefectQ fs params a b y0 ym y1 ε) := by
-  unfold DefectQ; infer_instance
-
 lemma env_update (w : Fin n → ℝ) (t s : ℝ) (p : ℕ → ℝ) :
     env n w s p = Function.update (env n w t p) n s := by
   funext j
@@ -225,17 +253,15 @@ lemma env_update (w : Fin n → ℝ) (t s : ℝ) (p : ℕ → ℝ) :
     simp only [env]
     split_ifs <;> rfl
 
-/-- **What the defect check of one equation gives**: on the step, for parameters in their
-ranges, the parabola misses equation `i` by at most `ε`. -/
-lemma defect_le_at {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
-    {y0 ym y1 : Fin n → ℚ} {ε : ℚ} {i : Fin n}
-    (hi : DefectAtQ (defF fs a b y0 ym y1 i) n a b params ε) {p : ℕ → ℝ}
+/-- **What the defect check gives, for any formula `f`**: on `[a, b]`, for parameters in their
+ranges, `f` (with the state values at 0) stays within `ε` of 0. -/
+lemma miss_le {f : Formula} {params : Array (Interval ℚ)} {a b ε : ℚ}
+    (hi : DefectAtQ f n a b params ε) {p : ℕ → ℝ}
     (hp : ParamsIn params p) {t : ℝ} (ht : t ∈ Icc (a : ℝ) b) :
-    |field fs p t (path a b y0 ym y1 t) i - path' a b y0 ym y1 t i| ≤ ε := by
+    |f.eval (env n 0 t p)| ≤ ε := by
   unfold DefectAtQ at hi
   split at hi
   · rename_i J S hJ hS
-    set f := defF fs a b y0 ym y1 i
     set m : ℝ := (((a + b) / 2 : ℚ) : ℝ)
     have hz : ∀ j : Fin n, ((0 : ℚ) : ℝ) ≤ (0 : Fin n → ℝ) j ∧ (0 : Fin n → ℝ) j ≤ ((0 : ℚ) : ℝ) :=
       fun j => by simp
@@ -258,7 +284,6 @@ lemma defect_le_at {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b
     have hi' : ((absHi (some J) + absHi (some S) * ((b - a) / 2) : ℚ) : ℝ) ≤ ε := by
       exact_mod_cast hi
     push_cast at hi'
-    rw [← eval_defF fs a b y0 ym y1 i 0 t p]
     have e2 : f.eval (env n 0 t p) = f.eval (env n 0 m p) + σ * (t - m) := by linarith
     rw [e2]
     calc |f.eval (env n 0 m p) + σ * (t - m)| ≤ |f.eval (env n 0 m p)| + |σ| * |t - m| := by
@@ -269,60 +294,110 @@ lemma defect_le_at {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b
       _ ≤ ε := hi'
   · exact hi.elim
 
-/-- **What the defect check gives**: on the step, for parameters in their ranges, the parabola
+/-- The defect check of formula `f` on `[a, b]` cut in half `d` times (`2^d` pieces of equal
+length): `DefectAtQ` on every piece. Small pieces make the part of the bound that comes from the
+slope in time small. -/
+def DefectCut (f : Formula) (n : ℕ) (params : Array (Interval ℚ)) (ε : ℚ) :
+    ℕ → ℚ → ℚ → Prop
+  | 0, a, b => DefectAtQ f n a b params ε
+  | d + 1, a, b => DefectCut f n params ε d a ((a + b) / 2) ∧
+      DefectCut f n params ε d ((a + b) / 2) b
+
+instance decDefectCut (f : Formula) (n : ℕ) (params : Array (Interval ℚ)) (ε : ℚ) :
+    ∀ d a b, Decidable (DefectCut f n params ε d a b)
+  | 0, a, b => by unfold DefectCut; infer_instance
+  | d + 1, a, b => by
+    unfold DefectCut
+    exact @instDecidableAnd _ _ (decDefectCut f n params ε d _ _)
+      (decDefectCut f n params ε d _ _)
+
+/-- **What the cut defect check gives**: on `[a, b]`, for parameters in their ranges, `f` (with
+the state values at 0) stays within `ε` of 0. -/
+lemma miss_le_cut {f : Formula} {params : Array (Interval ℚ)} {ε : ℚ} {p : ℕ → ℝ}
+    (hp : ParamsIn params p) : ∀ (d : ℕ) (a b : ℚ), DefectCut f n params ε d a b →
+      ∀ t ∈ Icc (a : ℝ) b, |f.eval (env n 0 t p)| ≤ ε
+  | 0, _, _, h, _, ht => miss_le h hp ht
+  | d + 1, a, b, h, t, ht => by
+    rcases le_total t (((a + b) / 2 : ℚ) : ℝ) with hm | hm
+    · exact miss_le_cut hp d _ _ h.1 t ⟨ht.1, hm⟩
+    · exact miss_le_cut hp d _ _ h.2 t ⟨hm, ht.2⟩
+
+/-- **What the defect check of one equation gives**: on the step, for parameters in their
+ranges, the path misses equation `i` by at most `ε`. -/
+lemma defect_le_at {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
+    {y0 ym yc y1 : Fin n → ℚ} {d : ℕ} {ε : ℚ} {i : Fin n}
+    (hi : DefectCut (defF fs a b y0 ym yc y1 i) n params ε d a b) {p : ℕ → ℝ}
+    (hp : ParamsIn params p) {t : ℝ} (ht : t ∈ Icc (a : ℝ) b) :
+    |field fs p t (path a b y0 ym yc y1 t) i - path' a b y0 ym yc y1 t i| ≤ ε := by
+  rw [← eval_defF fs a b y0 ym yc y1 i 0 t p]
+  exact miss_le_cut hp d a b hi t ht
+
+/-- The defect check of a step, cut in half `d` times: every equation misses by at most `ε`. -/
+def DefectQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (ε : ℚ) : Prop :=
+  ∀ i, DefectCut (defF fs a b y0 ym yc y1 i) n params ε d a b
+
+instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (ε : ℚ) :
+    Decidable (DefectQ fs params a b y0 ym yc y1 d ε) := by
+  unfold DefectQ; infer_instance
+
+/-- **What the defect check gives**: on the step, for parameters in their ranges, the path
 misses equation `i` by at most `ε`. -/
 lemma defect_le {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
-    {y0 ym y1 : Fin n → ℚ} {ε : ℚ} (h : DefectQ fs params a b y0 ym y1 ε) {p : ℕ → ℝ}
+    {y0 ym yc y1 : Fin n → ℚ} {d : ℕ} {ε : ℚ} (h : DefectQ fs params a b y0 ym yc y1 d ε)
+    {p : ℕ → ℝ}
     (hp : ParamsIn params p) {t : ℝ} (ht : t ∈ Icc (a : ℝ) b) (i : Fin n) :
-    |field fs p t (path a b y0 ym y1 t) i - path' a b y0 ym y1 t i| ≤ ε :=
+    |field fs p t (path a b y0 ym yc y1 t) i - path' a b y0 ym yc y1 t i| ≤ ε :=
   defect_le_at (h i) hp ht
 
-/-! ### Steps on parabolas -/
+/-! ### Steps on paths -/
 
-/-- The checks of one step on a parabola, errors measured by their largest value: start error
+/-- The checks of one step on a path, errors measured by their largest value: start error
 `δ > 0`, defect `ε`, rate `K` (any sign), tube radius `R`, end error `e`. -/
 def StepOkQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
-    (y0 ym y1 : Fin n → ℚ) (δ ε K R e : ℚ) : Prop :=
-  a < b ∧ 0 < δ ∧ 0 ≤ ε ∧ DefectQ fs params a b y0 ym y1 ε ∧
-    RateOk fs (box n (lowQ y0 ym y1 R) (highQ y0 ym y1 R) ⟨a, b⟩ params) K ∧
+    (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ ε K R e : ℚ) : Prop :=
+  a < b ∧ 0 < δ ∧ 0 ≤ ε ∧ DefectQ fs params a b y0 ym yc y1 d ε ∧
+    RateOk fs (box n (lowQ y0 ym yc y1 R) (highQ y0 ym yc y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K ε (b - a) ≤ e ∧ δ < R ∧ e < R
 
-instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym y1 : Fin n → ℚ)
-    (δ ε K R e : ℚ) : Decidable (StepOkQ fs params a b y0 ym y1 δ ε K R e) := by
+instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ)
+    (d : ℕ) (δ ε K R e : ℚ) : Decidable (StepOkQ fs params a b y0 ym yc y1 d δ ε K R e) := by
   unfold StepOkQ; infer_instance
 
 /-- The same, errors measured as one length (for the system in new coordinates): defect `ε` in
 each value, so `n ε` as a length, and the rate of `ODECoord.RateOkE`. -/
 def StepOkQE (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
-    (y0 ym y1 : Fin n → ℚ) (δ ε K R e : ℚ) : Prop :=
-  a < b ∧ 0 < δ ∧ 0 ≤ ε ∧ DefectQ gs params a b y0 ym y1 ε ∧
-    RateOkE gs (box n (lowQ y0 ym y1 R) (highQ y0 ym y1 R) ⟨a, b⟩ params) K ∧
+    (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ ε K R e : ℚ) : Prop :=
+  a < b ∧ 0 < δ ∧ 0 ≤ ε ∧ DefectQ gs params a b y0 ym yc y1 d ε ∧
+    RateOkE gs (box n (lowQ y0 ym yc y1 R) (highQ y0 ym yc y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K (n * ε) (b - a) ≤ e ∧ δ < R ∧ e < R
 
-instance (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym y1 : Fin n → ℚ)
-    (δ ε K R e : ℚ) : Decidable (StepOkQE gs params a b y0 ym y1 δ ε K R e) := by
+instance (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ)
+    (d : ℕ) (δ ε K R e : ℚ) : Decidable (StepOkQE gs params a b y0 ym yc y1 d δ ε K R e) := by
   unfold StepOkQE; infer_instance
 
-/-- A state within `R` of the parabola (in every value) lies in the box of the rate check. -/
-lemma near_mem {a b : ℚ} (hab : a < b) (y0 ym y1 : Fin n → ℚ) {R : ℚ} {t : ℝ}
+/-- A state within `R` of the path (in every value) lies in the box of the rate check. -/
+lemma near_mem {a b : ℚ} (hab : a < b) (y0 ym yc y1 : Fin n → ℚ) {R : ℚ} {t : ℝ}
     (ht : t ∈ Icc (a : ℝ) b) {z : Fin n → ℝ}
-    (hz : ∀ j, |z j - path a b y0 ym y1 t j| ≤ R) (j : Fin n) :
-    ((lowQ y0 ym y1 R j : ℚ) : ℝ) ≤ z j ∧ z j ≤ ((highQ y0 ym y1 R j : ℚ) : ℝ) := by
-  have hl := path_mem hab y0 ym y1 le_rfl ht j
+    (hz : ∀ j, |z j - path a b y0 ym yc y1 t j| ≤ R) (j : Fin n) :
+    ((lowQ y0 ym yc y1 R j : ℚ) : ℝ) ≤ z j ∧ z j ≤ ((highQ y0 ym yc y1 R j : ℚ) : ℝ) := by
+  have hl := path_mem hab y0 ym yc y1 le_rfl ht j
   have := abs_le.1 (hz j)
   simp only [lowQ, highQ] at hl ⊢
   push_cast at hl ⊢
   constructor <;> linarith [hl.1, hl.2, this.1, this.2]
 
 /-- **On a checked step, every true solution that starts within `δ` (in every value) stays within
-`max δ e` of the parabola, and ends within `e` of the last state.** -/
+`max δ e` of the path, and ends within `e` of the last state.** -/
 theorem step_boundQ {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
-    {y0 ym y1 : Fin n → ℚ} {δ ε K R e : ℚ} (h : StepOkQ fs params a b y0 ym y1 δ ε K R e)
+    {y0 ym yc y1 : Fin n → ℚ} {d : ℕ} {δ ε K R e : ℚ}
+    (h : StepOkQ fs params a b y0 ym yc y1 d δ ε K R e)
     {p : ℕ → ℝ} (hp : ParamsIn params p) {x : ℝ → Fin n → ℝ}
     (hc : ContinuousOn x (Icc (a : ℝ) b))
     (hx : ∀ t ∈ Ico (a : ℝ) b, HasDerivWithinAt x (field fs p t (x t)) (Ici t) t)
     (h0 : ‖x a - toRv y0‖ ≤ δ) :
-    (∀ t ∈ Icc (a : ℝ) b, ‖x t - path a b y0 ym y1 t‖ ≤ max δ e) ∧ ‖x b - toRv y1‖ ≤ e := by
+    (∀ t ∈ Icc (a : ℝ) b, ‖x t - path a b y0 ym yc y1 t‖ ≤ max δ e) ∧ ‖x b - toRv y1‖ ≤ e := by
   obtain ⟨hab, hδ, hε, hdef, hrate, hgb, hδR, heR⟩ := h
   have hab' : (a : ℝ) ≤ b := by exact_mod_cast hab.le
   have hR : (0 : ℚ) ≤ R := by linarith
@@ -338,10 +413,10 @@ theorem step_boundQ {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a 
     exact max_le_max le_rfl hgb'
   have hmR : max (δ : ℝ) e < R := by
     rw [max_lt_iff]; constructor <;> exact_mod_cast (by assumption : _ < R)
-  have key := ODE.tube_bound_max_path (F := field fs p) (x := x) (y := path a b y0 ym y1)
-    (y' := path' a b y0 ym y1) (δ := δ) (μ := K) (ε := ε) (R := R) (R' := max (δ : ℝ) e) hab'
-    (continuous_path a b y0 ym y1).continuousOn
-    (fun t _ => (hasDerivAt_path hab y0 ym y1 t).hasDerivWithinAt)
+  have key := ODE.tube_bound_max_path (F := field fs p) (x := x) (y := path a b y0 ym yc y1)
+    (y' := path' a b y0 ym yc y1) (δ := δ) (μ := K) (ε := ε) (R := R) (R' := max (δ : ℝ) e) hab'
+    (continuous_path a b y0 ym yc y1).continuousOn
+    (fun t _ => (hasDerivAt_path hab y0 ym yc y1 t).hasDerivWithinAt)
     (by exact_mod_cast hδ) (by exact_mod_cast hε) ?_ ?_ hmax hmR hc hx
     (by rw [path_start]; exact h0)
   · refine ⟨fun t ht => ?_, ?_⟩
@@ -354,20 +429,21 @@ theorem step_boundQ {fs : Fin n → Formula} {params : Array (Interval ℚ)} {a 
     rw [Real.norm_eq_abs, Pi.sub_apply]
     exact defect_le hdef hp ht i
   · intro t ht z hz i hi'
-    have hzj := near_mem hab y0 ym y1 ht (fun j => by
-      have := norm_le_pi_norm (z - path a b y0 ym y1 t) j
+    have hzj := near_mem hab y0 ym yc y1 ht (fun j => by
+      have := norm_le_pi_norm (z - path a b y0 ym yc y1 t) j
       rw [Real.norm_eq_abs, Pi.sub_apply] at this
       exact this.trans hz)
-    exact rate_le hrate hzj (fun j => path_mem hab y0 ym y1 hR ht j) (tI t ht) hp i hi'
+    exact rate_le hrate hzj (fun j => path_mem hab y0 ym yc y1 hR ht j) (tI t ht) hp i hi'
 
 /-- **The same, errors measured as one length.** -/
 theorem step_boundQE {gs : Fin n → Formula} {params : Array (Interval ℚ)} {a b : ℚ}
-    {y0 ym y1 : Fin n → ℚ} {δ ε K R e : ℚ} (h : StepOkQE gs params a b y0 ym y1 δ ε K R e)
+    {y0 ym yc y1 : Fin n → ℚ} {d : ℕ} {δ ε K R e : ℚ}
+    (h : StepOkQE gs params a b y0 ym yc y1 d δ ε K R e)
     {p : ℕ → ℝ} (hp : ParamsIn params p) {w : ℝ → Fin n → ℝ}
     (hc : ContinuousOn w (Icc (a : ℝ) b))
     (hw : ∀ t ∈ Ico (a : ℝ) b, HasDerivWithinAt w (field gs p t (w t)) (Ici t) t)
     (h0 : ODE.en (w a - toRv y0) ≤ δ) :
-    (∀ t ∈ Icc (a : ℝ) b, ODE.en (w t - path a b y0 ym y1 t) ≤ max δ e) ∧
+    (∀ t ∈ Icc (a : ℝ) b, ODE.en (w t - path a b y0 ym yc y1 t) ≤ max δ e) ∧
       ODE.en (w b - toRv y1) ≤ e := by
   obtain ⟨hab, hδ, hε, hdef, hrate, hgb, hδR, heR⟩ := h
   have hab' : (a : ℝ) ≤ b := by exact_mod_cast hab.le
@@ -386,10 +462,10 @@ theorem step_boundQE {gs : Fin n → Formula} {params : Array (Interval ℚ)} {a
     exact max_le_max le_rfl hgb'
   have hmR : max (δ : ℝ) e < R := by
     rw [max_lt_iff]; constructor <;> exact_mod_cast (by assumption : _ < R)
-  have key := ODE.tube_bound_en_path (F := field gs p) (x := w) (y := path a b y0 ym y1)
-    (y' := path' a b y0 ym y1) (δ := δ) (μ := K) (ε := ((n * ε : ℚ) : ℝ)) (R := R)
-    (R' := max (δ : ℝ) e) hab' (continuous_path a b y0 ym y1).continuousOn
-    (fun t _ => (hasDerivAt_path hab y0 ym y1 t).hasDerivWithinAt)
+  have key := ODE.tube_bound_en_path (F := field gs p) (x := w) (y := path a b y0 ym yc y1)
+    (y' := path' a b y0 ym yc y1) (δ := δ) (μ := K) (ε := ((n * ε : ℚ) : ℝ)) (R := R)
+    (R' := max (δ : ℝ) e) hab' (continuous_path a b y0 ym yc y1).continuousOn
+    (fun t _ => (hasDerivAt_path hab y0 ym yc y1 t).hasDerivWithinAt)
     (by exact_mod_cast hδ) (by exact_mod_cast hnε) ?_ ?_ hmax hmR hc hw
     (by rw [path_start]; exact h0)
   · refine ⟨fun t ht => ?_, ?_⟩
@@ -399,75 +475,77 @@ theorem step_boundQE {gs : Fin n → Formula} {params : Array (Interval ℚ)} {a
       rwa [path_end hab] at this
   · intro t ht
     refine (ODE.en_le_sum _).trans ?_
-    calc ∑ i, |(field gs p t (path a b y0 ym y1 t) - path' a b y0 ym y1 t) i|
+    calc ∑ i, |(field gs p t (path a b y0 ym yc y1 t) - path' a b y0 ym yc y1 t) i|
         ≤ ∑ _i : Fin n, (ε : ℝ) := Finset.sum_le_sum fun i _ => by
           rw [Pi.sub_apply]; exact defect_le hdef hp ht i
       _ = ((n * ε : ℚ) : ℝ) := by simp
   · intro t ht z hz
-    have hzj := near_mem hab y0 ym y1 ht (fun j => by
-      have := ODE.abs_le_en (z - path a b y0 ym y1 t) j
+    have hzj := near_mem hab y0 ym yc y1 ht (fun j => by
+      have := ODE.abs_le_en (z - path a b y0 ym yc y1 t) j
       rw [Pi.sub_apply] at this
       exact this.trans hz)
-    exact rateE_le hrate hzj (fun j => path_mem hab y0 ym y1 hR ht j) (tI t ht) hp
+    exact rateE_le hrate hzj (fun j => path_mem hab y0 ym yc y1 hR ht j) (tI t ht) hp
 
-/-- The parabola commutes with a matrix: the parabola of `M y` is `M` times the parabola of `y`. -/
-lemma path_mvQ (a b : ℚ) (M : Fin n → Fin n → ℚ) (y0 ym y1 : Fin n → ℚ) (t : ℝ) :
-    path a b (mvQ M y0) (mvQ M ym) (mvQ M y1) t = mv M (path a b y0 ym y1 t) := by
+/-- The path commutes with a matrix: the path of `M y` is `M` times the path of `y`. -/
+lemma path_mvQ (a b : ℚ) (M : Fin n → Fin n → ℚ) (y0 ym yc y1 : Fin n → ℚ) (t : ℝ) :
+    path a b (mvQ M y0) (mvQ M ym) (mvQ M yc) (mvQ M y1) t = mv M (path a b y0 ym yc y1 t) := by
   funext i
-  simp only [path, bend, mvQ, mv]
+  simp only [path, cub, bend, mvQ, mv]
   push_cast
   simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun k _ => by ring
 
-/-! ### Trajectories of parabolas -/
+/-! ### Trajectories of paths -/
 
-/-- A trajectory of parabolas, errors measured by their largest value: times `T`, states `Y`,
+/-- A trajectory of paths, errors measured by their largest value: times `T`, states `Y`,
 middle states `M`, start error `δ ≤ E 0`, and every step checked. -/
 def TrajOkQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
-    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) : Prop :=
-  δ ≤ E 0 ∧ ∀ i < N, StepOkQ fs params (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) (E i) (Eps i)
+    (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) : Prop :=
+  δ ≤ E 0 ∧ ∀ i < N, StepOkQ fs params (T i) (T (i + 1)) (Y i) (M i) (C i) (Y (i + 1)) (Dp i)
+    (E i) (Eps i)
     (Ks i) R (E (i + 1))
 
 instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
-    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
-    Decidable (TrajOkQ fs params N T Y M δ E Eps Ks R) := by
+    (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
+    Decidable (TrajOkQ fs params N T Y M C Dp δ E Eps Ks R) := by
   unfold TrajOkQ; infer_instance
 
-/-- A trajectory of parabolas in new coordinates `x = P w`, `w = Q x`: `P Q = I`, the start error
+/-- A trajectory of paths in new coordinates `x = P w`, `w = Q x`: `P Q = I`, the start error
 `δ` of the state becomes `allAbs Q · δ ≤ E 0`, and every step is checked in the new coordinates. -/
 def TrajOkQE (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
-    (N : ℕ) (T : ℕ → ℚ) (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) : Prop :=
+    (N : ℕ) (T : ℕ → ℚ) (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E Eps Ks : ℕ → ℚ)
+    (R : ℚ) : Prop :=
   IsInv P Q ∧ allAbs Q * δ ≤ E 0 ∧
-    ∀ i < N, StepOkQE (Gs P Q fs) params (T i) (T (i + 1)) (mvQ Q (Y i)) (mvQ Q (M i))
-      (mvQ Q (Y (i + 1))) (E i) (Eps i) (Ks i) R (E (i + 1))
+    ∀ i < N, StepOkQE (Gs P Q fs) params (T i) (T (i + 1)) (mvQ Q (Y i)) (mvQ Q (M i)) (mvQ Q (C i))
+      (mvQ Q (Y (i + 1))) (Dp i) (E i) (Eps i) (Ks i) R (E (i + 1))
 
 instance (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
-    (N : ℕ) (T : ℕ → ℚ) (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
-    Decidable (TrajOkQE fs P Q params N T Y M δ E Eps Ks R) := by
+    (N : ℕ) (T : ℕ → ℚ) (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
+    Decidable (TrajOkQE fs P Q params N T Y M C Dp δ E Eps Ks R) := by
   unfold TrajOkQE; infer_instance
 
-/-- The limit check: on step `i`, value `j` of the parabola, widened by `w j` times the step's
+/-- The limit check: on step `i`, value `j` of the path, widened by `w j` times the step's
 error, stays within the limits (`w j = 1` for the largest value, `rowAbs P j` in new
 coordinates). -/
-def LimitsOkQ (w : Fin n → ℚ) (N : ℕ) (Y M : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
+def LimitsOkQ (w : Fin n → ℚ) (N : ℕ) (Y M C : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
     (low high : Fin n → Option ℚ) : Prop :=
   ∀ i < N, ∀ j : Fin n,
-    (∀ l ∈ low j, l ≤ lowQ (Y i) (M i) (Y (i + 1)) (w j * stepErr E i) j) ∧
-    (∀ u ∈ high j, highQ (Y i) (M i) (Y (i + 1)) (w j * stepErr E i) j ≤ u)
+    (∀ l ∈ low j, l ≤ lowQ (Y i) (M i) (C i) (Y (i + 1)) (w j * stepErr E i) j) ∧
+    (∀ u ∈ high j, highQ (Y i) (M i) (C i) (Y (i + 1)) (w j * stepErr E i) j ≤ u)
 
-instance (w : Fin n → ℚ) (N : ℕ) (Y M : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
-    (low high : Fin n → Option ℚ) : Decidable (LimitsOkQ w N Y M E low high) := by
+instance (w : Fin n → ℚ) (N : ℕ) (Y M C : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
+    (low high : Fin n → Option ℚ) : Decidable (LimitsOkQ w N Y M C E low high) := by
   unfold LimitsOkQ; infer_instance
 
 /-- From the error on a step to the limits: if value `j` is within `w j` times the step's error of
-the parabola, the limit check keeps it within the limits. -/
-lemma limits_of_near {w : Fin n → ℚ} {N : ℕ} {T : ℕ → ℚ} {Y M : ℕ → Fin n → ℚ} {E : ℕ → ℚ}
-    {low high : Fin n → Option ℚ} (hl : LimitsOkQ w N Y M E low high) {i : ℕ} (hi : i < N)
+the path, the limit check keeps it within the limits. -/
+lemma limits_of_near {w : Fin n → ℚ} {N : ℕ} {T : ℕ → ℚ} {Y M C : ℕ → Fin n → ℚ} {E : ℕ → ℚ}
+    {low high : Fin n → Option ℚ} (hl : LimitsOkQ w N Y M C E low high) {i : ℕ} (hi : i < N)
     (hab : T i < T (i + 1)) {t : ℝ} (ht : t ∈ Icc (T i : ℝ) (T (i + 1))) (j : Fin n) {v : ℝ}
-    (hv : |v - path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t j| ≤
+    (hv : |v - path (T i) (T (i + 1)) (Y i) (M i) (C i) (Y (i + 1)) t j| ≤
       ((w j * stepErr E i : ℚ) : ℝ)) :
     (∀ l ∈ low j, (l : ℝ) ≤ v) ∧ (∀ u ∈ high j, v ≤ u) := by
-  have hm := path_mem hab (Y i) (M i) (Y (i + 1)) (le_rfl : (0 : ℚ) ≤ 0) ht j
+  have hm := path_mem hab (Y i) (M i) (C i) (Y (i + 1)) (le_rfl : (0 : ℚ) ≤ 0) ht j
   have hv' := abs_le.1 hv
   obtain ⟨hl1, hl2⟩ := hl i hi j
   simp only [lowQ, highQ] at hm hl1 hl2
@@ -475,21 +553,21 @@ lemma limits_of_near {w : Fin n → ℚ} {N : ℕ} {T : ℕ → ℚ} {Y M : ℕ 
   constructor
   · intro l hlj
     have c : (l : ℝ) ≤ ((min (Y i j) (Y (i + 1) j) - max (bend (Y i) (M i) (Y (i + 1)) j) 0 / 4 -
-        w j * stepErr E i : ℚ) : ℝ) := by exact_mod_cast hl1 l hlj
+        cubMax * |C i j| - w j * stepErr E i : ℚ) : ℝ) := by exact_mod_cast hl1 l hlj
     push_cast at c
     linarith [hm.1]
   · intro u huj
     have c : ((max (Y i j) (Y (i + 1) j) + max (-bend (Y i) (M i) (Y (i + 1)) j) 0 / 4 +
-        w j * stepErr E i : ℚ) : ℝ) ≤ u := by exact_mod_cast hl2 u huj
+        cubMax * |C i j| + w j * stepErr E i : ℚ) : ℝ) ≤ u := by exact_mod_cast hl2 u huj
     push_cast at c
     linarith [hm.2]
 
 /-- **Every true solution that starts within `δ` of the first state (in every value) stays within
 the limits at every time from `T 0` to `T N`** (errors measured by their largest value). -/
 theorem within_limitsQ {fs : Fin n → Formula} {params : Array (Interval ℚ)} {N : ℕ} (hN : 0 < N)
-    {T : ℕ → ℚ} {Y M : ℕ → Fin n → ℚ} {δ : ℚ} {E Eps Ks : ℕ → ℚ} {R : ℚ}
-    {low high : Fin n → Option ℚ} (h : TrajOkQ fs params N T Y M δ E Eps Ks R)
-    (hl : LimitsOkQ (fun _ => 1) N Y M E low high) {p : ℕ → ℝ} (hp : ParamsIn params p)
+    {T : ℕ → ℚ} {Y M C : ℕ → Fin n → ℚ} {Dp : ℕ → ℕ} {δ : ℚ} {E Eps Ks : ℕ → ℚ} {R : ℚ}
+    {low high : Fin n → Option ℚ} (h : TrajOkQ fs params N T Y M C Dp δ E Eps Ks R)
+    (hl : LimitsOkQ (fun _ => 1) N Y M C E low high) {p : ℕ → ℝ} (hp : ParamsIn params p)
     {x : ℝ → Fin n → ℝ} (hc : ContinuousOn x (Icc (T 0 : ℝ) (T N)))
     (hx : ∀ t ∈ Ico (T 0 : ℝ) (T N), HasDerivWithinAt x (field fs p t (x t)) (Ici t) t)
     (h0 : ‖x (T 0) - toRv (Y 0)‖ ≤ δ) {t : ℝ} (ht : t ∈ Icc (T 0 : ℝ) (T N)) (j : Fin n) :
@@ -504,7 +582,7 @@ theorem within_limitsQ {fs : Fin n → Formula} {params : Array (Interval ℚ)} 
     · exact_mod_cast hmono (i + 1) N (by omega) le_rfl
   have stepAt : ∀ i < N, ‖x (T i) - toRv (Y i)‖ ≤ E i →
       (∀ t ∈ Icc (T i : ℝ) (T (i + 1)),
-        ‖x t - path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t‖ ≤ max (E i) (E (i + 1))) ∧
+        ‖x t - path (T i) (T (i + 1)) (Y i) (M i) (C i) (Y (i + 1)) t‖ ≤ max (E i) (E (i + 1))) ∧
       ‖x (T (i + 1)) - toRv (Y (i + 1))‖ ≤ E (i + 1) := fun i hi hstart =>
     step_boundQ (hs i hi) hp (hc.mono (hsub i hi))
       (fun t ht => hx t ⟨(hsub i hi ⟨ht.1, ht.2.le⟩).1, lt_of_lt_of_le ht.2
@@ -517,7 +595,7 @@ theorem within_limitsQ {fs : Fin n → Formula} {params : Array (Interval ℚ)} 
   obtain ⟨i, hi, hti⟩ := cover N hN hT ht.1 ht.2
   have hb := (stepAt i hi (node i hi.le)).1 t hti
   refine limits_of_near hl hi (hT i hi) hti j ?_
-  have := norm_le_pi_norm (x t - path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t) j
+  have := norm_le_pi_norm (x t - path (T i) (T (i + 1)) (Y i) (M i) (C i) (Y (i + 1)) t) j
   rw [Real.norm_eq_abs, Pi.sub_apply] at this
   refine this.trans (hb.trans ?_)
   simp [stepErr]
@@ -525,9 +603,10 @@ theorem within_limitsQ {fs : Fin n → Formula} {params : Array (Interval ℚ)} 
 /-- **In new coordinates: every true solution that starts within `δ` of the first state (in every
 value) stays within the limits at every time from `T 0` to `T N`.** -/
 theorem within_limitsQE {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ}
-    {params : Array (Interval ℚ)} {N : ℕ} (hN : 0 < N) {T : ℕ → ℚ} {Y M : ℕ → Fin n → ℚ}
-    {δ : ℚ} {E Eps Ks : ℕ → ℚ} {R : ℚ} {low high : Fin n → Option ℚ}
-    (h : TrajOkQE fs P Q params N T Y M δ E Eps Ks R) (hl : LimitsOkQ (rowAbs P) N Y M E low high)
+    {params : Array (Interval ℚ)} {N : ℕ} (hN : 0 < N) {T : ℕ → ℚ} {Y M C : ℕ → Fin n → ℚ}
+    {Dp : ℕ → ℕ} {δ : ℚ} {E Eps Ks : ℕ → ℚ} {R : ℚ} {low high : Fin n → Option ℚ}
+    (h : TrajOkQE fs P Q params N T Y M C Dp δ E Eps Ks R)
+    (hl : LimitsOkQ (rowAbs P) N Y M C E low high)
     {p : ℕ → ℝ} (hp : ParamsIn params p)
     {x : ℝ → Fin n → ℝ} (hc : ContinuousOn x (Icc (T 0 : ℝ) (T N)))
     (hx : ∀ t ∈ Ico (T 0 : ℝ) (T N), HasDerivWithinAt x (field fs p t (x t)) (Ici t) t)
@@ -537,6 +616,7 @@ theorem within_limitsQE {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ}
   set w : ℝ → Fin n → ℝ := fun u => mv Q (x u) with hw
   set Yw : ℕ → Fin n → ℚ := fun i => mvQ Q (Y i) with hYw
   set Mw : ℕ → Fin n → ℚ := fun i => mvQ Q (M i) with hMw
+  set Cw : ℕ → Fin n → ℚ := fun i => mvQ Q (C i) with hCw
   have hT : ∀ i < N, T i < T (i + 1) := fun i hi => (hs i hi).1
   have hmono := times_mono hT
   have hwc : ContinuousOn w (Icc (T 0 : ℝ) (T N)) := by
@@ -575,7 +655,7 @@ theorem within_limitsQE {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ}
     · exact_mod_cast hmono (i + 1) N (by omega) le_rfl
   have stepAt : ∀ i < N, ODE.en (w (T i) - toRv (Yw i)) ≤ E i →
       (∀ t ∈ Icc (T i : ℝ) (T (i + 1)),
-        ODE.en (w t - path (T i) (T (i + 1)) (Yw i) (Mw i) (Yw (i + 1)) t) ≤
+        ODE.en (w t - path (T i) (T (i + 1)) (Yw i) (Mw i) (Cw i) (Yw (i + 1)) t) ≤
           max (E i) (E (i + 1))) ∧
       ODE.en (w (T (i + 1)) - toRv (Yw (i + 1))) ≤ E (i + 1) := fun i hi hstart =>
     step_boundQE (hs i hi) hp (hwc.mono (hsub i hi))
@@ -589,13 +669,13 @@ theorem within_limitsQE {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ}
   obtain ⟨i, hi, hti⟩ := cover N hN hT ht.1 ht.2
   have hb := (stepAt i hi (node i hi.le)).1 t hti
   refine limits_of_near hl hi (hT i hi) hti j ?_
-  -- Back in the state: `x = P w`, and `P` times the parabola in `w` is the parabola in `x`.
-  set g := w t - path (T i) (T (i + 1)) (Yw i) (Mw i) (Yw (i + 1)) t with hg
+  -- Back in the state: `x = P w`, and `P` times the path in `w` is the path in `x`.
+  set g := w t - path (T i) (T (i + 1)) (Yw i) (Mw i) (Cw i) (Yw (i + 1)) t with hg
   have hx' : x t = mv P (w t) := (mv_mv hinv (x t)).symm
-  have hpath : mv P (path (T i) (T (i + 1)) (Yw i) (Mw i) (Yw (i + 1)) t) =
-      path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t := by
-    rw [hYw, hMw, path_mvQ, mv_mv hinv]
-  have e2 : x t j - path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t j = mv P g j := by
+  have hpath : mv P (path (T i) (T (i + 1)) (Yw i) (Mw i) (Cw i) (Yw (i + 1)) t) =
+      path (T i) (T (i + 1)) (Y i) (M i) (C i) (Y (i + 1)) t := by
+    rw [hYw, hMw, hCw, path_mvQ, mv_mv hinv]
+  have e2 : x t j - path (T i) (T (i + 1)) (Y i) (M i) (C i) (Y (i + 1)) t j = mv P g j := by
     rw [hx', ← hpath, hg, mv_sub]; rfl
   rw [e2]
   have hb' : ODE.en g ≤ ((stepErr E i : ℚ) : ℝ) := by

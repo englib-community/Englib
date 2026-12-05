@@ -49,6 +49,12 @@ All notable changes to Englib are documented here. The format follows
   from the system near its first state, it finds a measure of error that shrinks as fast as
   possible (a Lyapunov "bowl"), then proves every step in it. The solver no longer has to supply
   them. Example: a quarter car (body and wheel, a damper that wears), checked for 2 s.
+- Trajectories on cubic paths (`Core.ODEPath`): each step is a cubic curve through the start,
+  middle and end states, with a cubic part the checker chooses from the slopes at both ends.
+  Without middle states, the checker takes the middle from those slopes too. The miss of each
+  step can be bounded on up to 16 pieces (`DefectCut`), and the checker cuts only while that
+  helps. The damped spring's proved error went from 0.026 to 0.0015 with the same 100 steps; the
+  suspension's from 1.86 to 1.22. Checks take about twice as long.
 - Tables read on smooth curves (`Core.Curve`, formula `curve`): points with values and slopes,
   joined by cubic pieces (cubic Hermite). Ranges come from each piece's control values, cut to
   the part being read, so they are exact at the ends and get tight on small ranges; slopes too,

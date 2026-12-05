@@ -2163,9 +2163,10 @@ def trajectory_certificate(*, equations, state, times, states, start_error, radi
     swing: ``x = P w`` and ``w = Q x``, in coordinates where the swing is a turning. The checker
     proves ``P Q = I`` and measures errors there as one length.
 
-    ``mid_states`` (one per step) is the solver's state at the middle of each step. The checker
-    then joins the three states by a parabola, which follows a curve much better than a line, so
-    far fewer steps are needed.
+    ``mid_states`` (one per step) is the solver's state at the middle of each step. Without
+    them, the checker takes the middle from the slopes of the equations at both ends. Either way,
+    each step is a cubic curve, which follows the solution much better than a line, so far fewer
+    steps are needed.
 
     ``find_coordinates=True`` (without ``coordinates``) lets the checker find new coordinates
     itself, from the linear system near the first state, and again along the way when the

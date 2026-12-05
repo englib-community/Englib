@@ -159,8 +159,9 @@ Run one with `python3 examples/python/NAME.py`.
   the system slowly changes (a tank that drains). A system that changes a lot within each swing
   (a spring that gets much stiffer when pressed far) still gets refused: one bowl-shaped measure
   of error only fits the system near one state. A system that does not settle (an undamped swing, growth) still has errors that
-  grow, so only short runs of it pass. With middle states the path is a parabola, and halving the
-  steps divides the error by four; higher orders (cubic paths) are not checked yet.
+  grow, so only short runs of it pass. Paths are cubic curves, and each step's miss is bounded on
+  up to 16 pieces. Curves of higher degree are not checked: the rough part of the miss bound,
+  not the path, is now usually what limits the error.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores
   buckling. This is the plastic theory itself, not a gap: for brittle members (cast iron, glass,
   unreinforced masonry in tension), check the elastic forces instead, with `linear-system` for the

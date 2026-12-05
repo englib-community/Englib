@@ -1678,9 +1678,10 @@ example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mu
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
     \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \"Q\": [[{\"num\": 1, \"den\": 2}]]}}").isOk
 
--- x' = 2t from 0 over one second (true x = t², up to 1), claimed below 1.01. Joined by a line,
--- the path misses the equation by up to 1: refused.
-#guard !(Englib.Cert.verifyTrajectoryJson
+-- x' = 2t from 0 over one second (true x = t², up to 1), claimed below 1.01, with no middle
+-- state. The checker takes the middle from the slopes at both ends (0 and 2): 1/4, so the path is
+-- exactly t²: accepted. (Joined by a straight line, it would miss the equation by up to 1.)
+#guard (Englib.Cert.verifyTrajectoryJson
   "{\"kind\": \"trajectory\", \"equations\": [{\"op\": \"mul\", \"args\": [{\"const\":
     {\"num\": 2, \"den\": 1}}, {\"input\": 1}]}],
     \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
@@ -1737,3 +1738,9 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- On half the range the bound is tight: between 0 and 3/2, the true steepest slope.
 #guard (Formula.slope #[⟨0, 1 / 2⟩] 0 (.curve (.var 0) [(0, 0, 0), (1, 1, 0)])).map
   (fun I => (I.lo, I.hi)) = some (0, 3 / 2)
+
+-- The defect check on pieces: `t²` on [−1, 1] is checked within 5/4 when the range is cut once
+-- (on [−1, 0]: 1/4 at the middle plus a slope of at most 2 times 1/2), but not uncut (0 at the
+-- middle plus a slope of up to 2 times 1).
+#guard decide (ODEPath.DefectCut (.mul (.var 0) (.var 0)) 0 #[] (5 / 4) 1 (-1) 1)
+#guard !decide (ODEPath.DefectCut (.mul (.var 0) (.var 0)) 0 #[] (5 / 4) 0 (-1) 1)
