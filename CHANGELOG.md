@@ -51,8 +51,8 @@ All notable changes to Englib are documented here. The format follows
   them. Example: a quarter car (body and wheel, a damper that wears), checked for 2 s.
 - Tables read on smooth curves (`Core.Curve`, formula `curve`): points with values and slopes,
   joined by cubic pieces (cubic Hermite). Ranges come from each piece's control values, cut to
-  the part being read, so they are exact at the ends and get tight on small ranges. Slopes and
-  continuity are proved too. Python: `curve()`, with `monotone_slopes()` for a curve that does
+  the part being read, so they are exact at the ends and get tight on small ranges; slopes too,
+  from the control values of the part. Continuity is proved as well. Python: `curve()`, with `monotone_slopes()` for a curve that does
   not overshoot. Example: a pump read on its maker's curve at a varying speed.
 - `robust` pins inputs (`Core.Pin`): where the formula only rises or only falls in an input,
   that input is fixed at the end of its range where the formula is lowest (for the lower limit)

@@ -346,6 +346,168 @@ lemma seg_sub (p q : Pt) (hpq : p.1 < q.1) {u v : F} (hu : (p.1 : F) ≤ u) (huv
         max e0 (max e1 e2) := by linarith
     nlinarith
 
+/-! ### Slopes on a part of the table -/
+
+/-- **How much a cubic in Bernstein form changes** between `su` and `sv`: the change times three
+averages of the slopes `eⱼ = 3 (bⱼ₊₁ − bⱼ)` of its control values, divided by 3. -/
+lemma bern_sub (b0 b1 b2 b3 su sv : F) :
+    bern b0 b1 b2 b3 sv - bern b0 b1 b2 b3 su =
+      (sv - su) * ((qb (3 * (b1 - b0)) (3 * (b2 - b1)) (3 * (b3 - b2)) sv sv +
+        qb (3 * (b1 - b0)) (3 * (b2 - b1)) (3 * (b3 - b2)) su sv +
+        qb (3 * (b1 - b0)) (3 * (b2 - b1)) (3 * (b3 - b2)) su su) / 3) := by
+  simp only [bern, qb]
+  field_simp
+  ring
+
+/-- On any interval `[a, b]` with `a ≠ b`, a piece is the cubic with the part's control values,
+at the place of `t` along `[a, b]`. -/
+lemma seg_eq_part (p q : Pt) (hpq : p.1 < q.1) {a b : F} (hab : a ≠ b) (t : F) :
+    seg p q t = bern (part p q a b 0) (part p q a b 1) (part p q a b 2) (part p q a b 3)
+      ((t - a) / (b - a)) := by
+  have hd : (q.1 : F) - p.1 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast hpq.ne')
+  have hba : b - a ≠ 0 := sub_ne_zero.2 (Ne.symm hab)
+  have hσ : frac p q t = frac p q a + (t - a) / (b - a) * (frac p q b - frac p q a) := by
+    simp only [frac]
+    field_simp
+    ring
+  simp only [seg, hσ, part]
+  exact bern_blossom _ _ _ _ _ _ _
+
+/-- The slope of the control values of the part `[a, b]` of a piece (`j` = 0, 1, 2), per unit
+of `t`; 0 when `a = b`. -/
+def pe (p q : Pt) (a b : F) (j : ℕ) : F :=
+  if a = b then 0 else 3 * (part p q a b (j + 1) - part p q a b j) / (b - a)
+
+/-- Lowest control slope of the part `[a, b]` of a piece. -/
+def pLo (p q : Pt) (a b : F) : F := min (pe p q a b 0) (min (pe p q a b 1) (pe p q a b 2))
+
+/-- Highest control slope of the part `[a, b]` of a piece. -/
+def pHi (p q : Pt) (a b : F) : F := max (pe p q a b 0) (max (pe p q a b 1) (pe p q a b 2))
+
+/-- **On a part `[a, b]` of a piece, the value rises by between `pLo` and `pHi` per unit.** -/
+lemma part_sub (p q : Pt) (hpq : p.1 < q.1) {a b u v : F} (hau : a ≤ u) (huv : u ≤ v)
+    (hvb : v ≤ b) :
+    pLo p q a b * (v - u) ≤ seg p q v - seg p q u ∧
+      seg p q v - seg p q u ≤ pHi p q a b * (v - u) := by
+  rcases (hau.trans (huv.trans hvb)).eq_or_lt with hab | hab
+  · -- `a = b`: then `u = v`.
+    have hu : u = v := by rw [← hab] at hvb; linarith
+    subst hu
+    simp
+  have hd : (0 : F) < b - a := sub_pos.2 hab
+  have hne : a ≠ b := hab.ne
+  set σu := (u - a) / (b - a)
+  set σv := (v - a) / (b - a)
+  have hσu0 : 0 ≤ σu := div_nonneg (by linarith) hd.le
+  have hσu1 : σu ≤ 1 := (div_le_one hd).2 (by linarith)
+  have hσv0 : 0 ≤ σv := div_nonneg (by linarith) hd.le
+  have hσv1 : σv ≤ 1 := (div_le_one hd).2 (by linarith)
+  set e0 := pe p q a b 0
+  set e1 := pe p q a b 1
+  set e2 := pe p q a b 2
+  have key : seg p q v - seg p q u =
+      (v - u) * ((qb e0 e1 e2 σv σv + qb e0 e1 e2 σu σv + qb e0 e1 e2 σu σu) / 3) := by
+    rw [seg_eq_part p q hpq hne v, seg_eq_part p q hpq hne u, bern_sub]
+    have hs : σv - σu = (v - u) / (b - a) := by
+      simp only [σv, σu]; field_simp; ring
+    rw [hs]
+    simp only [e0, e1, e2, pe, hne, ite_false, qb, Nat.reduceAdd, σu, σv]
+    field_simp
+  have hA := qb_between e0 e1 e2 hσv0 hσv1 hσv0 hσv1
+  have hB := qb_between e0 e1 e2 hσu0 hσu1 hσv0 hσv1
+  have hC := qb_between e0 e1 e2 hσu0 hσu1 hσu0 hσu1
+  have hw : 0 ≤ v - u := sub_nonneg.2 huv
+  rw [key]
+  constructor
+  · have : pLo p q a b ≤
+        (qb e0 e1 e2 σv σv + qb e0 e1 e2 σu σv + qb e0 e1 e2 σu σu) / 3 := by
+      simp only [pLo]; linarith
+    nlinarith
+  · have : (qb e0 e1 e2 σv σv + qb e0 e1 e2 σu σv + qb e0 e1 e2 σu σu) / 3 ≤
+        pHi p q a b := by
+      simp only [pHi]; linarith
+    nlinarith
+
+/-- A lower bound of the slope of the table on `[a, b]`: the parts of the pieces that `[a, b]`
+meets. -/
+def sLo : List Pt → F → F → F
+  | p :: q :: rest, a, b =>
+    if b ≤ q.1 then pLo p q a b
+    else if q.1 ≤ a then sLo (q :: rest) a b
+    else min (pLo p q a q.1) (sLo (q :: rest) q.1 b)
+  | _, _, _ => 0
+
+/-- An upper bound of the slope of the table on `[a, b]`. -/
+def sHi : List Pt → F → F → F
+  | p :: q :: rest, a, b =>
+    if b ≤ q.1 then pHi p q a b
+    else if q.1 ≤ a then sHi (q :: rest) a b
+    else max (pHi p q a q.1) (sHi (q :: rest) q.1 b)
+  | _, _, _ => 0
+
+/-- **On `[a, b]`, the value rises by between `sLo` and `sHi` per unit.** -/
+theorem chord_on : ∀ (pts : List Pt), Sorted pts → ∀ {a b u v : F}, a ≤ u → u ≤ v → v ≤ b →
+    sLo pts a b * (v - u) ≤ interp pts v - interp pts u ∧
+      interp pts v - interp pts u ≤ sHi pts a b * (v - u)
+  | [], _, _, _, _, _, _, _, _ => by simp [sLo, sHi, interp]
+  | [p], _, _, _, _, _, _, _, _ => by simp [sLo, sHi, interp]
+  | p :: q :: rest, hs, a, b, u, v, hau, huv, hvb => by
+    have hpq : p.1 < q.1 := (List.isChain_cons_cons.1 hs).1
+    have hs' : Sorted (q :: rest) := (List.isChain_cons_cons.1 hs).2
+    have hne : p.1 ≠ q.1 := hpq.ne
+    have hq := interp_head (F := F) q rest hs'
+    have tail_eq : ∀ s : F, (q.1 : F) ≤ s → interp (p :: q :: rest) s = interp (q :: rest) s := by
+      intro s hs
+      simp only [interp]
+      split_ifs with h
+      · have : s = q.1 := le_antisymm h hs
+        rw [this, seg_right _ _ hne, hq]
+      · rfl
+    have head_eq : ∀ s : F, s ≤ q.1 → interp (p :: q :: rest) s = seg p q s := by
+      intro s hs; simp only [interp, hs, ↓reduceIte]
+    simp only [sLo, sHi]
+    split_ifs with h1 h2
+    · rw [head_eq v (hvb.trans h1), head_eq u ((huv.trans hvb).trans h1)]
+      exact part_sub p q hpq hau huv hvb
+    · rw [tail_eq v (h2.trans (hau.trans huv)), tail_eq u (h2.trans hau)]
+      exact chord_on (q :: rest) hs' hau huv hvb
+    · rw [not_le] at h1 h2
+      by_cases hv : v ≤ q.1
+      · rw [head_eq v hv, head_eq u (huv.trans hv)]
+        have := part_sub p q hpq hau huv hv
+        have hw : 0 ≤ v - u := sub_nonneg.2 huv
+        constructor
+        · nlinarith [min_le_left (pLo p q a (q.1 : F)) (sLo (q :: rest) (q.1 : F) b)]
+        · nlinarith [le_max_left (pHi p q a (q.1 : F)) (sHi (q :: rest) (q.1 : F) b)]
+      · rw [not_le] at hv
+        by_cases hu : (q.1 : F) ≤ u
+        · rw [tail_eq v (hu.trans huv), tail_eq u hu]
+          have := chord_on (q :: rest) hs' hu huv hvb
+          have hw : 0 ≤ v - u := sub_nonneg.2 huv
+          constructor
+          · nlinarith [min_le_right (pLo p q a (q.1 : F)) (sLo (q :: rest) (q.1 : F) b)]
+          · nlinarith [le_max_right (pHi p q a (q.1 : F)) (sHi (q :: rest) (q.1 : F) b)]
+        · rw [not_le] at hu
+          have A := part_sub p q hpq hau hu.le (le_refl (q.1 : F))
+          have B := chord_on (q :: rest) hs' (le_refl (q.1 : F)) hv.le hvb
+          rw [← head_eq (q.1 : F) le_rfl, ← head_eq u hu.le] at A
+          rw [← tail_eq v hv.le, ← tail_eq (q.1 : F) le_rfl] at B
+          have w1 : 0 ≤ (q.1 : F) - u := by linarith
+          have w2 : 0 ≤ v - q.1 := by linarith
+          set m := min (pLo p q a (q.1 : F)) (sLo (q :: rest) (q.1 : F) b)
+          set M := max (pHi p q a (q.1 : F)) (sHi (q :: rest) (q.1 : F) b)
+          have m1 : m * ((q.1 : F) - u) ≤ pLo p q a (q.1 : F) * ((q.1 : F) - u) :=
+            mul_le_mul_of_nonneg_right (min_le_left _ _) w1
+          have m2 : m * (v - q.1) ≤ sLo (q :: rest) (q.1 : F) b * (v - q.1) :=
+            mul_le_mul_of_nonneg_right (min_le_right _ _) w2
+          have M1 : pHi p q a (q.1 : F) * ((q.1 : F) - u) ≤ M * ((q.1 : F) - u) :=
+            mul_le_mul_of_nonneg_right (le_max_left _ _) w1
+          have M2 : sHi (q :: rest) (q.1 : F) b * (v - q.1) ≤ M * (v - q.1) :=
+            mul_le_mul_of_nonneg_right (le_max_right _ _) w2
+          constructor
+          · nlinarith [A.1, B.1]
+          · nlinarith [A.2, B.2]
+
 /-- Every piece's slope bounds lie between `m` and `M`. -/
 def SlopesIn (m M : ℚ) (pts : List Pt) : Prop :=
   pts.IsChain fun p q => m ≤ dLo p q ∧ dHi p q ≤ M
@@ -462,6 +624,41 @@ theorem cast_rangeHi : ∀ (pts : List Pt) (a b : ℚ),
     · exact cast_rangeHi (q :: rest) a b
     · rw [Rat.cast_max, cast_rangeHi (q :: rest) q.1 b]
       simp only [segHi, Rat.cast_max, cast_part]
+
+/-- Computing with fractions gives the same part slope as in `ℝ`. -/
+lemma cast_pe (p q : Pt) (a b : ℚ) (j : ℕ) :
+    ((pe p q a b j : ℚ) : ℝ) = pe p q (a : ℝ) (b : ℝ) j := by
+  simp only [pe, Rat.cast_inj]
+  split_ifs
+  · simp
+  · push_cast
+    rw [cast_part, cast_part]
+
+/-- Computing with fractions gives the same lowest slope as in `ℝ`. -/
+theorem cast_sLo : ∀ (pts : List Pt) (a b : ℚ),
+    ((sLo pts a b : ℚ) : ℝ) = sLo pts (a : ℝ) (b : ℝ)
+  | [], _, _ => by simp [sLo]
+  | [p], _, _ => by simp [sLo]
+  | p :: q :: rest, a, b => by
+    simp only [sLo, Rat.cast_le, Rat.cast_id]
+    split_ifs
+    · simp only [pLo, Rat.cast_min, cast_pe]
+    · exact cast_sLo (q :: rest) a b
+    · rw [Rat.cast_min, cast_sLo (q :: rest) q.1 b]
+      simp only [pLo, Rat.cast_min, cast_pe]
+
+/-- Computing with fractions gives the same highest slope as in `ℝ`. -/
+theorem cast_sHi : ∀ (pts : List Pt) (a b : ℚ),
+    ((sHi pts a b : ℚ) : ℝ) = sHi pts (a : ℝ) (b : ℝ)
+  | [], _, _ => by simp [sHi]
+  | [p], _, _ => by simp [sHi]
+  | p :: q :: rest, a, b => by
+    simp only [sHi, Rat.cast_le, Rat.cast_id]
+    split_ifs
+    · simp only [pHi, Rat.cast_max, cast_pe]
+    · exact cast_sHi (q :: rest) a b
+    · rw [Rat.cast_max, cast_sHi (q :: rest) q.1 b]
+      simp only [pHi, Rat.cast_max, cast_pe]
 
 end Curve
 

@@ -83,24 +83,11 @@ def tableSlope (pts : List (ℚ × ℚ)) (A : Interval ℚ) : Option (Interval �
     some ⟨slopeMin pts, slopeMax pts⟩
   else none
 
-/-- Smallest slope bound over the pieces of a curve table (a guess; it is checked). -/
-def curveMin : List Curve.Pt → ℚ
-  | [p, q] => Curve.dLo p q
-  | p :: q :: rest => min (Curve.dLo p q) (curveMin (q :: rest))
-  | _ => 0
-
-/-- Largest slope bound over the pieces of a curve table (a guess; it is checked). -/
-def curveMax : List Curve.Pt → ℚ
-  | [p, q] => Curve.dHi p q
-  | p :: q :: rest => max (Curve.dHi p q) (curveMax (q :: rest))
-  | _ => 0
-
-/-- Slope range of a curve table on `A`: the smallest and largest slope bounds of its pieces,
-when the table is sorted and covers `A`. -/
+/-- Slope range of a curve table on `A`: from the control values of the parts of its pieces
+that `A` meets, so it gets tight when `A` is small. -/
 def curveSlope (pts : List Curve.Pt) (A : Interval ℚ) : Option (Interval ℚ) :=
-  if Curve.Sorted pts ∧ Curve.covers pts A.lo A.hi = true ∧ curveMin pts ≤ curveMax pts ∧
-      Curve.SlopesIn (curveMin pts) (curveMax pts) pts then
-    some ⟨curveMin pts, curveMax pts⟩
+  if Curve.Sorted pts ∧ Curve.sLo pts A.lo A.hi ≤ Curve.sHi pts A.lo A.hi then
+    some ⟨Curve.sLo pts A.lo A.hi, Curve.sHi pts A.lo A.hi⟩
   else none
 
 /-- The range of slopes along `x` of every row of a two-input table on `A` (`none` if a row has
@@ -355,64 +342,48 @@ lemma table_slope_mem {pts : List (ℚ × ℚ)} {A D : Interval ℚ} (h : tableS
     · subst heq
       exact ⟨(slopeMin pts : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
 
-/-- What `covers` gives. -/
-lemma curve_covers_spec {pts : List Curve.Pt} {a b : ℚ} (h : Curve.covers pts a b = true) :
-    (∀ p ∈ pts.head?, p.1 ≤ a) ∧ (∀ q ∈ pts.getLast?, b ≤ q.1) ∧ pts ≠ [] := by
-  unfold Curve.covers at h
-  cases h1 : pts.head? <;> cases h2 : pts.getLast? <;> rw [h1, h2] at h <;>
-    simp only [Bool.false_eq_true, decide_eq_true_eq] at h
-  refine ⟨fun p hp => ?_, fun q hq => ?_, ?_⟩
-  · simp only [Option.mem_def, Option.some.injEq] at hp
-    subst hp; exact h.1
-  · simp only [Option.mem_def, Option.some.injEq] at hq
-    subst hq; exact h.2
-  · intro e; simp [e] at h1
-
 /-- A curve table changes by `d` times the change of its argument, with `d` in its slope range,
-between two points of a range it covers. -/
+between two points of `A`. -/
 lemma curve_slope_mem {pts : List Curve.Pt} {A D : Interval ℚ} (h : curveSlope pts A = some D)
     {u v : ℝ} (hu : Interval.Mem u (toR A)) (hv : Interval.Mem v (toR A)) :
     ∃ d, Interval.Mem d (toR D) ∧ Curve.interp pts v - Curve.interp pts u = d * (v - u) := by
   unfold curveSlope at h
   split_ifs at h with hc
   cases h
-  obtain ⟨hs, hcov, hmM, hsl⟩ := hc
-  obtain ⟨h1, h2, hne⟩ := curve_covers_spec hcov
+  obtain ⟨hs, hmM⟩ := hc
   have hb : ∀ a b : ℝ, Interval.Mem a (toR A) → Interval.Mem b (toR A) → a ≤ b →
-      ((curveMin pts : ℚ) : ℝ) * (b - a) ≤ Curve.interp pts b - Curve.interp pts a ∧
-        Curve.interp pts b - Curve.interp pts a ≤ ((curveMax pts : ℚ) : ℝ) * (b - a) := by
+      ((Curve.sLo pts A.lo A.hi : ℚ) : ℝ) * (b - a) ≤ Curve.interp pts b - Curve.interp pts a ∧
+        Curve.interp pts b - Curve.interp pts a ≤
+          ((Curve.sHi pts A.lo A.hi : ℚ) : ℝ) * (b - a) := by
     intro a b ha hb hab
-    refine Curve.chord_bounds pts hs hsl (fun p hp => ?_) (fun q hq => ?_) hne hab
-    · have : ((p.1 : ℚ) : ℝ) ≤ ((A.lo : ℚ) : ℝ) := by exact_mod_cast h1 p hp
-      exact this.trans ha.1
-    · have : ((A.hi : ℚ) : ℝ) ≤ ((q.1 : ℚ) : ℝ) := by exact_mod_cast h2 q hq
-      exact hb.2.trans this
-  -- restrict to the two points
-  have hmM' : ((curveMin pts : ℚ) : ℝ) ≤ ((curveMax pts : ℚ) : ℝ) := by exact_mod_cast hmM
+    rw [Curve.cast_sLo, Curve.cast_sHi]
+    exact Curve.chord_on pts hs ha.1 hab hb.2
+  have hmM' : ((Curve.sLo pts A.lo A.hi : ℚ) : ℝ) ≤ ((Curve.sHi pts A.lo A.hi : ℚ) : ℝ) := by
+    exact_mod_cast hmM
   rcases le_total u v with huv | hvu
   · obtain ⟨b1, b2⟩ := hb u v hu hv huv
     rcases huv.lt_or_eq with hlt | heq
     · have hp : 0 < v - u := sub_pos.2 hlt
       refine ⟨(Curve.interp pts v - Curve.interp pts u) / (v - u), ⟨?_, ?_⟩, ?_⟩
-      · change ((curveMin pts : ℚ) : ℝ) ≤ _
+      · change ((Curve.sLo pts A.lo A.hi : ℚ) : ℝ) ≤ _
         rw [le_div_iff₀ hp]; exact b1
-      · change _ ≤ ((curveMax pts : ℚ) : ℝ)
+      · change _ ≤ ((Curve.sHi pts A.lo A.hi : ℚ) : ℝ)
         rw [div_le_iff₀ hp]; exact b2
       · field_simp
     · subst heq
-      exact ⟨(curveMin pts : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
+      exact ⟨((Curve.sLo pts A.lo A.hi : ℚ) : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
   · obtain ⟨b1, b2⟩ := hb v u hv hu hvu
     rcases hvu.lt_or_eq with hlt | heq
     · have hp : 0 < u - v := sub_pos.2 hlt
       refine ⟨(Curve.interp pts u - Curve.interp pts v) / (u - v), ⟨?_, ?_⟩, ?_⟩
-      · change ((curveMin pts : ℚ) : ℝ) ≤ _
+      · change ((Curve.sLo pts A.lo A.hi : ℚ) : ℝ) ≤ _
         rw [le_div_iff₀ hp]; exact b1
-      · change _ ≤ ((curveMax pts : ℚ) : ℝ)
+      · change _ ≤ ((Curve.sHi pts A.lo A.hi : ℚ) : ℝ)
         rw [div_le_iff₀ hp]; exact b2
       · field_simp
         ring
     · subst heq
-      exact ⟨(curveMin pts : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
+      exact ⟨((Curve.sLo pts A.lo A.hi : ℚ) : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
 
 /-- Chain step: if `a` changes by `σ (t − s)` with `σ` in `Sa`, and `φ` changes by `d` times the
 change of its argument with `d` in `D`, then `φ ∘ a` changes by `σ' (t − s)` with `σ'` in

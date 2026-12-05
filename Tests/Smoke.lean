@@ -1734,3 +1734,6 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- (The true steepest slope is 3/2, at 1/2; the bound is correct but not tight.)
 #guard (Formula.slope #[⟨0, 1⟩] 0 (.curve (.var 0) [(0, 0, 0), (1, 1, 0)])).map
   (fun I => (I.lo, I.hi)) = some (0, 3)
+-- On half the range the bound is tight: between 0 and 3/2, the true steepest slope.
+#guard (Formula.slope #[⟨0, 1 / 2⟩] 0 (.curve (.var 0) [(0, 0, 0), (1, 1, 0)])).map
+  (fun I => (I.lo, I.hi)) = some (0, 3 / 2)

@@ -147,10 +147,9 @@ Run one with `python3 examples/python/NAME.py`.
   and fall inside their ranges can still need many pieces.
 - `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
   `asin`, `π`, tables of one or two inputs read on straight lines, and tables of one input read
-  on smooth curves (in Python also `tan` and `acos`). A curve's slope bound comes from its control
-  values for each whole piece, so it can be up to about twice the true steepest slope; cutting the
-  input range does not tighten it yet. Curves of two inputs are not supported yet. A table is
-  never read outside its points.
+  on smooth curves (in Python also `tan` and `acos`). A curve's ranges and slopes come from the
+  control values of the part being read, so they get tight on small ranges. Curves of two inputs
+  are not supported yet. A table is never read outside its points.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.
