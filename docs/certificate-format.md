@@ -1471,7 +1471,9 @@ A `robust` certificate gives:
   `{"op": "table2", "args": [a, b], "rows": [{"at": y, "points": [[x, z], ...]}, ...]}`: each
   row sits at one value `y` of `b` and is read at `a`; between two rows the value is read on the
   straight line between them (the `y` must increase, and the ranges of `a` and `b` must lie within
-  the table);
+  the table), and curve tables `{"op": "curve", "args": [a], "points": [[x, y, slope], ...]}`
+  read on a smooth curve: between two points, the cubic that has the given values and slopes at
+  both ends (the `x` must increase, and the range of `a` must lie within the table);
 - the `inputs`, each with its range `lo` to `hi`;
 - the limits `low`, `high` or both;
 - optionally `split`: how many times the checker may cut the ranges in half (default 12).

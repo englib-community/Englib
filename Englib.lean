@@ -238,6 +238,7 @@ import Englib.Core.Bounds
 import Englib.Core.Calculus
 import Englib.Core.Compliance
 import Englib.Core.Country
+import Englib.Core.Curve
 import Englib.Core.Derivative
 import Englib.Core.Dynamics.Lyapunov.Continuous
 import Englib.Core.Dynamics.Lyapunov.Discrete
@@ -262,6 +263,7 @@ import Englib.Core.ODECoord
 import Englib.Core.ODEEuclid
 import Englib.Core.ODEMatrix
 import Englib.Core.ODEPath
+import Englib.Core.Pin
 import Englib.Core.Potential
 import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv

@@ -62,6 +62,7 @@ def subst (σ : ℕ → Formula) : Formula → Formula
   | cos a => cos (subst σ a)
   | table a pts => table (subst σ a) pts
   | table2 a b rows => table2 (subst σ a) (subst σ b) rows
+  | curve a pts => curve (subst σ a) pts
   | atan a => atan (subst σ a)
   | asin a => asin (subst σ a)
 

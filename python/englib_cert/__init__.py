@@ -1989,6 +1989,34 @@ def table(f, points) -> Formula:
     return Formula({"op": "table", "args": [Formula._w(f).tree], "points": pts})
 
 
+def monotone_slopes(points) -> list:
+    """Slopes for a curve through ``points`` ``(x, y)`` that does not overshoot between them
+    (Fritsch-Carlson, with exact fractions): 0 at a peak or a dip, otherwise the harmonic mean
+    of the two neighbouring straight-line slopes; at the ends, the end line's slope."""
+    xs = [Fraction(x) for x, _ in points]
+    ys = [Fraction(y) for _, y in points]
+    lines = [(ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]) for i in range(len(xs) - 1)]
+    if not lines:
+        return [Fraction(0)] * len(xs)
+    out = [lines[0]]
+    for a, b in zip(lines, lines[1:]):
+        out.append(Fraction(0) if a * b <= 0 else 2 / (1 / a + 1 / b))
+    out.append(lines[-1])
+    return out
+
+
+def curve(f, points, slopes=None) -> Formula:
+    """A table read at ``f`` on a smooth curve (cubic Hermite) in a ``robust`` formula. ``points``
+    are ``(x, y)`` with increasing ``x``; ``slopes`` are the curve's slopes at the points (by
+    default ``monotone_slopes``, so the curve does not overshoot). The checker refuses a range of
+    ``f`` outside the table."""
+    if slopes is None:
+        slopes = monotone_slopes(points)
+    pts = [[_rat(Fraction(x)), _rat(Fraction(y)), _rat(Fraction(d))]
+           for (x, y), d in zip(points, slopes)]
+    return Formula({"op": "curve", "args": [Formula._w(f).tree], "points": pts})
+
+
 def table2(f, g, rows) -> Formula:
     """A table of two inputs read at ``(f, g)`` in a ``robust`` formula. ``rows`` is a list of
     ``(y, points)``: each row sits at one value ``y`` of ``g`` and has points ``(x, z)`` along

@@ -1,0 +1,468 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+import Mathlib.Algebra.Order.Field.Basic
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Topology.Order.Lattice
+import Mathlib.Topology.Piecewise
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Tables read on smooth curves
+
+A curve table is a list of points `(x, y, d)` with increasing `x`: at `x` the curve has the value
+`y` and the slope `d`. Between two points the value is read on the cubic curve that has the right
+values and slopes at both ends (cubic Hermite interpolation). The curve is smooth: it has no
+corners at the points, unlike a table read on straight lines.
+
+The slopes are part of the data. A designer copies them from a chart, or a solver computes them
+(for example so that the curve never overshoots its points). Any slopes give a correct check;
+they only change the curve.
+
+Each piece of curve is written with four control values `c₀ … c₃` (its Bernstein form). The curve
+always lies between the smallest and the largest control value. To bound the curve on a part
+`[a, b]` of a piece, the control values of that part are computed exactly (by blossoming), so the
+bound gets tight as `[a, b]` gets small.
+
+## Main definitions
+
+* `Curve.interp pts t`: the value at `t` (below the first point the first piece goes on, above
+  the last point the last value is kept).
+* `Curve.rangeLo pts a b`, `Curve.rangeHi pts a b`: bounds of the value on `[a, b]`.
+* `Curve.dLo`, `Curve.dHi`: bounds of the slope on a piece.
+
+## Main statements
+
+* `Curve.mem_range`: **for every `t` in `[a, b]`, the value lies between `rangeLo` and
+  `rangeHi`**.
+* `Curve.chord_bounds`: **inside the table, the value rises by between `m` and `M` per unit, when
+  every piece's slope bounds lie between `m` and `M`**.
+* `Curve.continuous_interp`: **the curve is continuous**.
+
+## Tags
+
+table, cubic Hermite interpolation, spline, Bernstein polynomial, blossom, data
+-/
+
+namespace Englib
+
+namespace Curve
+
+variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
+
+/-- A point of a curve table: position `x`, value `y`, slope `d`. -/
+abbrev Pt := ℚ × ℚ × ℚ
+
+/-- The `x` of the points increase strictly. -/
+def Sorted (pts : List Pt) : Prop := pts.IsChain fun p q => p.1 < q.1
+
+instance (pts : List Pt) : Decidable (Sorted pts) := by unfold Sorted; infer_instance
+
+/-- A cubic in Bernstein form with control values `c₀ … c₃`, at `s` (`s` from 0 to 1 runs
+along the piece). -/
+def bern (c0 c1 c2 c3 s : F) : F :=
+  c0 * (1 - s) ^ 3 + 3 * c1 * s * (1 - s) ^ 2 + 3 * c2 * s ^ 2 * (1 - s) + c3 * s ^ 3
+
+/-- The blossom of the cubic: `bern c s = blossom c s s s`, and the control values of the part of
+the cubic between `s = a` and `s = b` are `blossom` at `(a, a, a)`, `(a, a, b)`, `(a, b, b)` and
+`(b, b, b)`. -/
+def blossom (c0 c1 c2 c3 a b c : F) : F :=
+  c0 * (1 - a) * (1 - b) * (1 - c) +
+    c1 * (a * (1 - b) * (1 - c) + (1 - a) * b * (1 - c) + (1 - a) * (1 - b) * c) +
+    c2 * (a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c) + c3 * a * b * c
+
+/-- The control values of the piece from `p` to `q`, as fractions. -/
+def c0 (p : Pt) : ℚ := p.2.1
+/-- Second control value: the value at `p` moved along its slope by a third of the piece. -/
+def c1 (p q : Pt) : ℚ := p.2.1 + (q.1 - p.1) * p.2.2 / 3
+/-- Third control value: the value at `q` moved back along its slope by a third of the piece. -/
+def c2 (p q : Pt) : ℚ := q.2.1 - (q.1 - p.1) * q.2.2 / 3
+/-- Last control value: the value at `q`. -/
+def c3 (q : Pt) : ℚ := q.2.1
+
+/-- Where `t` is along the piece from `p` to `q` (0 at `p`, 1 at `q`). -/
+def frac (p q : Pt) (t : F) : F := (t - p.1) / (q.1 - p.1)
+
+/-- The piece of curve from `p` to `q`, at `t`. -/
+def seg (p q : Pt) (t : F) : F := bern (c0 p : F) (c1 p q) (c2 p q) (c3 q) (frac p q t)
+
+/-- A control value of the part `[a, b]` of the piece, at the blossom arguments chosen by
+`i` (0 to 3 copies of `b`). -/
+def part (p q : Pt) (a b : F) (i : ℕ) : F :=
+  let sa := frac p q a
+  let sb := frac p q b
+  match i with
+  | 0 => blossom (c0 p : F) (c1 p q) (c2 p q) (c3 q) sa sa sa
+  | 1 => blossom (c0 p : F) (c1 p q) (c2 p q) (c3 q) sa sa sb
+  | 2 => blossom (c0 p : F) (c1 p q) (c2 p q) (c3 q) sa sb sb
+  | _ => blossom (c0 p : F) (c1 p q) (c2 p q) (c3 q) sb sb sb
+
+/-- Lowest control value of the part `[a, b]` of the piece: the piece is never lower there. -/
+def segLo (p q : Pt) (a b : F) : F :=
+  min (min (part p q a b 0) (part p q a b 1)) (min (part p q a b 2) (part p q a b 3))
+
+/-- Highest control value of the part `[a, b]` of the piece: the piece is never higher there. -/
+def segHi (p q : Pt) (a b : F) : F :=
+  max (max (part p q a b 0) (part p q a b 1)) (max (part p q a b 2) (part p q a b 3))
+
+/-- The value of the curve table at `t`. -/
+def interp : List Pt → F → F
+  | [], _ => 0
+  | [p], _ => p.2.1
+  | p :: q :: rest, t => if t ≤ q.1 then seg p q t else interp (q :: rest) t
+
+/-- A lower bound of the value on `[a, b]`. -/
+def rangeLo : List Pt → F → F → F
+  | [], _, _ => 0
+  | [p], _, _ => p.2.1
+  | p :: q :: rest, a, b =>
+    if b ≤ q.1 then segLo p q a b
+    else if q.1 ≤ a then rangeLo (q :: rest) a b
+    else min (segLo p q a q.1) (rangeLo (q :: rest) q.1 b)
+
+/-- An upper bound of the value on `[a, b]`. -/
+def rangeHi : List Pt → F → F → F
+  | [], _, _ => 0
+  | [p], _, _ => p.2.1
+  | p :: q :: rest, a, b =>
+    if b ≤ q.1 then segHi p q a b
+    else if q.1 ≤ a then rangeHi (q :: rest) a b
+    else max (segHi p q a q.1) (rangeHi (q :: rest) q.1 b)
+
+omit [LinearOrder F] [IsStrictOrderedRing F] in
+/-- Moving the cubic's variable to the part from `a` to `b`: the same cubic, with the part's
+control values. -/
+lemma bern_blossom (c0 c1 c2 c3 a b σ : F) :
+    bern c0 c1 c2 c3 (a + σ * (b - a)) =
+      bern (blossom c0 c1 c2 c3 a a a) (blossom c0 c1 c2 c3 a a b) (blossom c0 c1 c2 c3 a b b)
+        (blossom c0 c1 c2 c3 b b b) σ := by
+  simp only [bern, blossom]
+  ring
+
+/-- **A cubic in Bernstein form lies between its smallest and largest control value**, for `σ`
+from 0 to 1. -/
+lemma bern_between (b0 b1 b2 b3 : F) {σ : F} (h0 : 0 ≤ σ) (h1 : σ ≤ 1) :
+    min (min b0 b1) (min b2 b3) ≤ bern b0 b1 b2 b3 σ ∧
+      bern b0 b1 b2 b3 σ ≤ max (max b0 b1) (max b2 b3) := by
+  have w0 : 0 ≤ (1 - σ) ^ 3 := pow_nonneg (by linarith) 3
+  have w1 : 0 ≤ 3 * σ * (1 - σ) ^ 2 := by positivity
+  have w2 : 0 ≤ 3 * σ ^ 2 * (1 - σ) := mul_nonneg (by positivity) (by linarith)
+  have w3 : 0 ≤ σ ^ 3 := pow_nonneg h0 3
+  have hs : (1 - σ) ^ 3 + 3 * σ * (1 - σ) ^ 2 + 3 * σ ^ 2 * (1 - σ) + σ ^ 3 = 1 := by ring
+  set m := min (min b0 b1) (min b2 b3)
+  set M := max (max b0 b1) (max b2 b3)
+  have m0 : m ≤ b0 := (min_le_left _ _).trans (min_le_left _ _)
+  have m1 : m ≤ b1 := (min_le_left _ _).trans (min_le_right _ _)
+  have m2 : m ≤ b2 := (min_le_right _ _).trans (min_le_left _ _)
+  have m3 : m ≤ b3 := (min_le_right _ _).trans (min_le_right _ _)
+  have M0 : b0 ≤ M := (le_max_left _ _).trans (le_max_left _ _)
+  have M1 : b1 ≤ M := (le_max_right _ _).trans (le_max_left _ _)
+  have M2 : b2 ≤ M := (le_max_left _ _).trans (le_max_right _ _)
+  have M3 : b3 ≤ M := (le_max_right _ _).trans (le_max_right _ _)
+  have e : bern b0 b1 b2 b3 σ = b0 * (1 - σ) ^ 3 + b1 * (3 * σ * (1 - σ) ^ 2) +
+      b2 * (3 * σ ^ 2 * (1 - σ)) + b3 * σ ^ 3 := by simp only [bern]; ring
+  rw [e]
+  constructor
+  · nlinarith [mul_le_mul_of_nonneg_right m0 w0, mul_le_mul_of_nonneg_right m1 w1,
+      mul_le_mul_of_nonneg_right m2 w2, mul_le_mul_of_nonneg_right m3 w3]
+  · nlinarith [mul_le_mul_of_nonneg_right M0 w0, mul_le_mul_of_nonneg_right M1 w1,
+      mul_le_mul_of_nonneg_right M2 w2, mul_le_mul_of_nonneg_right M3 w3]
+
+/-- **On `[a, b]` a piece lies between `segLo` and `segHi`.** -/
+lemma seg_between (p q : Pt) (hpq : p.1 < q.1) {a b t : F} (ha : a ≤ t) (hb : t ≤ b) :
+    segLo p q a b ≤ seg p q t ∧ seg p q t ≤ segHi p q a b := by
+  have hd : (0 : F) < q.1 - p.1 := sub_pos.2 (by exact_mod_cast hpq)
+  -- Where `t` is along `[a, b]` (any value if `a = b`).
+  obtain ⟨σ, hσ0, hσ1, hσ⟩ : ∃ σ : F, 0 ≤ σ ∧ σ ≤ 1 ∧
+      frac p q t = frac p q a + σ * (frac p q b - frac p q a) := by
+    rcases (ha.trans hb).eq_or_lt with hab | hab
+    · refine ⟨0, le_rfl, zero_le_one, ?_⟩
+      have : t = a := le_antisymm (hab ▸ hb) ha
+      rw [this]; ring
+    · refine ⟨(t - a) / (b - a), div_nonneg (by linarith) (by linarith),
+        (div_le_one (by linarith)).2 (by linarith), ?_⟩
+      simp only [frac]
+      field_simp
+      ring
+  have e : seg p q t = bern (part p q a b 0) (part p q a b 1) (part p q a b 2)
+      (part p q a b 3) σ := by
+    simp only [seg, hσ, part]
+    exact bern_blossom _ _ _ _ _ _ σ
+  rw [e]
+  exact bern_between _ _ _ _ hσ0 hσ1
+
+lemma seg_right (p q : Pt) (h : p.1 ≠ q.1) : seg p q (q.1 : F) = q.2.1 := by
+  have : (q.1 : F) - p.1 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (Ne.symm h))
+  simp only [seg, frac, div_self this, bern, c3]
+  ring
+
+omit [LinearOrder F] [IsStrictOrderedRing F] in
+lemma seg_left (p q : Pt) : seg p q (p.1 : F) = p.2.1 := by
+  simp only [seg, frac, sub_self, zero_div, bern, c0]
+  ring
+
+/-- At its first point, a sorted curve table gives its first value. -/
+lemma interp_head (p : Pt) (rest : List Pt) (h : Sorted (p :: rest)) :
+    interp (p :: rest) (p.1 : F) = p.2.1 := by
+  match rest, h with
+  | [], _ => rfl
+  | q :: rest, h =>
+    have hpq : p.1 < q.1 := (List.isChain_cons_cons.1 h).1
+    have hle : (p.1 : F) ≤ q.1 := by exact_mod_cast hpq.le
+    simp only [interp, hle, ↓reduceIte]
+    exact seg_left p q
+
+/-- **For every `t` in `[a, b]`, the value lies between `rangeLo` and `rangeHi`.** -/
+theorem mem_range : ∀ (pts : List Pt), Sorted pts → ∀ {a b t : F}, a ≤ t → t ≤ b →
+    rangeLo pts a b ≤ interp pts t ∧ interp pts t ≤ rangeHi pts a b
+  | [], _, _, _, _, _, _ => by simp [rangeLo, rangeHi, interp]
+  | [p], _, _, _, _, _, _ => by simp [rangeLo, rangeHi, interp]
+  | p :: q :: rest, hs, a, b, t, ha, hb => by
+    have hpq : p.1 < q.1 := (List.isChain_cons_cons.1 hs).1
+    have hs' : Sorted (q :: rest) := (List.isChain_cons_cons.1 hs).2
+    have hne : p.1 ≠ q.1 := hpq.ne
+    have hq := interp_head (F := F) q rest hs'
+    have tail_eq : ∀ s : F, (q.1 : F) ≤ s → interp (p :: q :: rest) s = interp (q :: rest) s := by
+      intro s hs
+      simp only [interp]
+      split_ifs with h
+      · have : s = q.1 := le_antisymm h hs
+        rw [this, seg_right _ _ hne, hq]
+      · rfl
+    simp only [rangeLo, rangeHi]
+    split_ifs with h1 h2
+    · have ht : t ≤ q.1 := hb.trans h1
+      simp only [interp, ht, ↓reduceIte]
+      exact seg_between p q hpq ha hb
+    · rw [tail_eq t (h2.trans ha)]
+      exact mem_range (q :: rest) hs' ha hb
+    · rw [not_le] at h1 h2
+      rcases le_total t q.1 with ht | ht
+      · simp only [interp, ht, ↓reduceIte]
+        have := seg_between p q hpq ha ht
+        exact ⟨(min_le_left _ _).trans this.1, this.2.trans (le_max_left _ _)⟩
+      · rw [tail_eq t ht]
+        have hr := mem_range (q :: rest) hs' (a := (q.1 : F)) (b := b) ht hb
+        exact ⟨(min_le_right _ _).trans hr.1, hr.2.trans (le_max_right _ _)⟩
+
+/-- The table covers `[a, b]`: its first `x` is at most `a`, its last `x` at least `b`. -/
+def covers (pts : List Pt) (a b : ℚ) : Bool :=
+  match pts.head?, pts.getLast? with
+  | some p, some q => decide (p.1 ≤ a ∧ b ≤ q.1)
+  | _, _ => false
+
+/-! ### Slopes -/
+
+/-- The three slopes of the control polygon of the piece from `p` to `q`; the slope of the piece
+is always an average of them. -/
+def dj (p q : Pt) (j : ℕ) : ℚ :=
+  match j with
+  | 0 => 3 * (c1 p q - c0 p) / (q.1 - p.1)
+  | 1 => 3 * (c2 p q - c1 p q) / (q.1 - p.1)
+  | _ => 3 * (c3 q - c2 p q) / (q.1 - p.1)
+
+/-- Lowest slope bound of the piece. -/
+def dLo (p q : Pt) : ℚ := min (dj p q 0) (min (dj p q 1) (dj p q 2))
+
+/-- Highest slope bound of the piece. -/
+def dHi (p q : Pt) : ℚ := max (dj p q 0) (max (dj p q 1) (dj p q 2))
+
+/-- The quadratic blossom of the control-polygon slopes: an average of them when `a` and `b` are
+between 0 and 1. -/
+def qb (e0 e1 e2 a b : F) : F :=
+  e0 * (1 - a) * (1 - b) + e1 * (a * (1 - b) + (1 - a) * b) + e2 * a * b
+
+lemma qb_between (e0 e1 e2 : F) {a b : F} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b)
+    (hb1 : b ≤ 1) :
+    min e0 (min e1 e2) ≤ qb e0 e1 e2 a b ∧ qb e0 e1 e2 a b ≤ max e0 (max e1 e2) := by
+  have w0 : 0 ≤ (1 - a) * (1 - b) := mul_nonneg (by linarith) (by linarith)
+  have w1 : 0 ≤ a * (1 - b) + (1 - a) * b :=
+    add_nonneg (mul_nonneg ha0 (by linarith)) (mul_nonneg (by linarith) hb0)
+  have w2 : 0 ≤ a * b := mul_nonneg ha0 hb0
+  set m := min e0 (min e1 e2)
+  set M := max e0 (max e1 e2)
+  have m0 : m ≤ e0 := min_le_left _ _
+  have m1 : m ≤ e1 := (min_le_right _ _).trans (min_le_left _ _)
+  have m2 : m ≤ e2 := (min_le_right _ _).trans (min_le_right _ _)
+  have M0 : e0 ≤ M := le_max_left _ _
+  have M1 : e1 ≤ M := (le_max_left _ _).trans (le_max_right _ _)
+  have M2 : e2 ≤ M := (le_max_right _ _).trans (le_max_right _ _)
+  have e : qb e0 e1 e2 a b = e0 * ((1 - a) * (1 - b)) + e1 * (a * (1 - b) + (1 - a) * b) +
+      e2 * (a * b) := by simp only [qb]; ring
+  have hs : (1 - a) * (1 - b) + (a * (1 - b) + (1 - a) * b) + a * b = 1 := by ring
+  rw [e]
+  constructor
+  · nlinarith [mul_le_mul_of_nonneg_right m0 w0, mul_le_mul_of_nonneg_right m1 w1,
+      mul_le_mul_of_nonneg_right m2 w2]
+  · nlinarith [mul_le_mul_of_nonneg_right M0 w0, mul_le_mul_of_nonneg_right M1 w1,
+      mul_le_mul_of_nonneg_right M2 w2]
+
+/-- **On one piece, the value rises by between `dLo` and `dHi` per unit.** -/
+lemma seg_sub (p q : Pt) (hpq : p.1 < q.1) {u v : F} (hu : (p.1 : F) ≤ u) (huv : u ≤ v)
+    (hv : v ≤ q.1) :
+    (dLo p q : F) * (v - u) ≤ seg p q v - seg p q u ∧
+      seg p q v - seg p q u ≤ (dHi p q : F) * (v - u) := by
+  have hd : (0 : F) < q.1 - p.1 := sub_pos.2 (by exact_mod_cast hpq)
+  set su := frac p q u
+  set sv := frac p q v
+  have hsu0 : 0 ≤ su := div_nonneg (by linarith) hd.le
+  have hsu1 : su ≤ 1 := (div_le_one hd).2 (by linarith)
+  have hsv0 : 0 ≤ sv := div_nonneg (by linarith) hd.le
+  have hsv1 : sv ≤ 1 := (div_le_one hd).2 (by linarith)
+  set e0 : F := ((dj p q 0 : ℚ) : F)
+  set e1 : F := ((dj p q 1 : ℚ) : F)
+  set e2 : F := ((dj p q 2 : ℚ) : F)
+  -- The change telescopes through the blossom: three averages of the slopes, times `v − u`.
+  have key : seg p q v - seg p q u =
+      (v - u) * ((qb e0 e1 e2 sv sv + qb e0 e1 e2 su sv + qb e0 e1 e2 su su) / 3) := by
+    have hsv : sv - su = (v - u) / (q.1 - p.1) := by
+      simp only [sv, su, frac]; field_simp; ring
+    have hv' : v - u = (sv - su) * (q.1 - p.1) := by
+      rw [hsv]; field_simp
+    simp only [seg, bern, qb, e0, e1, e2, dj, c0, c1, c2, c3]
+    rw [hv']
+    push_cast
+    field_simp
+    ring
+  have hA := qb_between e0 e1 e2 hsv0 hsv1 hsv0 hsv1
+  have hB := qb_between e0 e1 e2 hsu0 hsu1 hsv0 hsv1
+  have hC := qb_between e0 e1 e2 hsu0 hsu1 hsu0 hsu1
+  have hlo : (dLo p q : F) = min e0 (min e1 e2) := by simp [dLo, e0, e1, e2]
+  have hhi : (dHi p q : F) = max e0 (max e1 e2) := by simp [dHi, e0, e1, e2]
+  have hw : 0 ≤ v - u := sub_nonneg.2 huv
+  rw [key, hlo, hhi]
+  constructor
+  · have : min e0 (min e1 e2) ≤
+        (qb e0 e1 e2 sv sv + qb e0 e1 e2 su sv + qb e0 e1 e2 su su) / 3 := by linarith
+    nlinarith
+  · have : (qb e0 e1 e2 sv sv + qb e0 e1 e2 su sv + qb e0 e1 e2 su su) / 3 ≤
+        max e0 (max e1 e2) := by linarith
+    nlinarith
+
+/-- Every piece's slope bounds lie between `m` and `M`. -/
+def SlopesIn (m M : ℚ) (pts : List Pt) : Prop :=
+  pts.IsChain fun p q => m ≤ dLo p q ∧ dHi p q ≤ M
+
+instance (m M : ℚ) (pts : List Pt) : Decidable (SlopesIn m M pts) := by
+  unfold SlopesIn; infer_instance
+
+/-- **Inside the table, the value rises by between `m` and `M` per unit**, when every piece's
+slope bounds lie between `m` and `M`. -/
+theorem chord_bounds {m M : ℚ} : ∀ (pts : List Pt), Sorted pts → SlopesIn m M pts →
+    ∀ {u v : F}, (∀ p ∈ pts.head?, (p.1 : F) ≤ u) → (∀ q ∈ pts.getLast?, v ≤ q.1) →
+      pts ≠ [] → u ≤ v →
+      (m : F) * (v - u) ≤ interp pts v - interp pts u ∧
+        interp pts v - interp pts u ≤ (M : F) * (v - u)
+  | [], _, _, _, _, _, _, h, _ => absurd rfl h
+  | [p], _, _, u, v, hu, hv, _, huv => by
+    have h1 : (p.1 : F) ≤ u := hu p rfl
+    have h2 : v ≤ p.1 := hv p rfl
+    have : v - u = 0 := by linarith
+    simp [interp, this]
+  | p :: q :: rest, hs, hm, u, v, hu, hv, _, huv => by
+    have hpq : p.1 < q.1 := (List.isChain_cons_cons.1 hs).1
+    have hs' : Sorted (q :: rest) := (List.isChain_cons_cons.1 hs).2
+    have hm0 := (List.isChain_cons_cons.1 hm).1
+    have hm' : SlopesIn m M (q :: rest) := (List.isChain_cons_cons.1 hm).2
+    have hne : p.1 ≠ q.1 := hpq.ne
+    have hq := interp_head (F := F) q rest hs'
+    have hp1 : (p.1 : F) ≤ u := hu p rfl
+    have hv' : ∀ r ∈ (q :: rest).getLast?, v ≤ r.1 := by
+      intro r hr
+      exact hv r (by rw [List.getLast?_cons_cons]; exact hr)
+    have tail_eq : ∀ s : F, (q.1 : F) ≤ s → interp (p :: q :: rest) s = interp (q :: rest) s := by
+      intro s hs
+      simp only [interp]
+      split_ifs with h
+      · have : s = q.1 := le_antisymm h hs
+        rw [this, seg_right _ _ hne, hq]
+      · rfl
+    have seg_case : ∀ {a b : F}, (p.1 : F) ≤ a → a ≤ b → b ≤ q.1 →
+        (m : F) * (b - a) ≤ interp (p :: q :: rest) b - interp (p :: q :: rest) a ∧
+          interp (p :: q :: rest) b - interp (p :: q :: rest) a ≤ (M : F) * (b - a) := by
+      intro a b hpa hab hb
+      have ha : a ≤ q.1 := hab.trans hb
+      simp only [interp, ha, hb, ↓reduceIte]
+      have := seg_sub p q hpq hpa hab hb
+      have e1 : (m : F) ≤ dLo p q := by exact_mod_cast hm0.1
+      have e2 : (dHi p q : F) ≤ M := by exact_mod_cast hm0.2
+      have hd : (0 : F) ≤ b - a := sub_nonneg.2 hab
+      exact ⟨(mul_le_mul_of_nonneg_right e1 hd).trans this.1,
+        this.2.trans (mul_le_mul_of_nonneg_right e2 hd)⟩
+    by_cases h1 : v ≤ q.1
+    · exact seg_case hp1 huv h1
+    · rw [not_le] at h1
+      by_cases h2 : (q.1 : F) ≤ u
+      · rw [tail_eq v (h2.trans huv), tail_eq u h2]
+        exact chord_bounds (q :: rest) hs' hm' (fun r hr => by
+          simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hr
+          rw [← hr]; exact h2) hv' (List.cons_ne_nil _ _) huv
+      · rw [not_le] at h2
+        have A := seg_case hp1 h2.le le_rfl
+        have B := chord_bounds (q :: rest) hs' hm' (u := (q.1 : F)) (v := v) (fun r hr => by
+          simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hr
+          rw [← hr]) hv' (List.cons_ne_nil _ _) h1.le
+        rw [← tail_eq v h1.le, ← tail_eq (q.1 : F) le_rfl] at B
+        constructor
+        · nlinarith [A.1, B.1]
+        · nlinarith [A.2, B.2]
+
+/-- **The curve is continuous** (for a sorted table, in `ℝ`). -/
+theorem continuous_interp : ∀ (pts : List Pt), Sorted pts →
+    Continuous fun t : ℝ => interp pts t
+  | [], _ => continuous_const
+  | [p], _ => continuous_const
+  | p :: q :: rest, hs => by
+    have hpq : p.1 < q.1 := (List.isChain_cons_cons.1 hs).1
+    have hs' : Sorted (q :: rest) := (List.isChain_cons_cons.1 hs).2
+    have hne : p.1 ≠ q.1 := hpq.ne
+    simp only [interp]
+    refine Continuous.if_le ?_ (continuous_interp (q :: rest) hs') continuous_id
+      continuous_const ?_
+    · change Continuous fun t : ℝ => seg p q t
+      unfold seg bern frac
+      fun_prop
+    · intro t ht
+      rw [ht, seg_right _ _ hne, interp_head q rest hs']
+
+/-- Computing with fractions gives the same piece value as in `ℝ`. -/
+lemma cast_part (p q : Pt) (a b : ℚ) (i : ℕ) :
+    ((part p q a b i : ℚ) : ℝ) = part p q (a : ℝ) (b : ℝ) i := by
+  rcases i with _ | _ | _ | i <;> simp [part, blossom, frac]
+
+/-- Computing with fractions gives the same lowest value as in `ℝ`. -/
+theorem cast_rangeLo : ∀ (pts : List Pt) (a b : ℚ),
+    ((rangeLo pts a b : ℚ) : ℝ) = rangeLo pts (a : ℝ) (b : ℝ)
+  | [], _, _ => by simp [rangeLo]
+  | [p], _, _ => by simp [rangeLo]
+  | p :: q :: rest, a, b => by
+    simp only [rangeLo, Rat.cast_le, Rat.cast_id]
+    split_ifs
+    · simp only [segLo, Rat.cast_min, cast_part]
+    · exact cast_rangeLo (q :: rest) a b
+    · rw [Rat.cast_min, cast_rangeLo (q :: rest) q.1 b]
+      simp only [segLo, Rat.cast_min, cast_part]
+
+/-- Computing with fractions gives the same highest value as in `ℝ`. -/
+theorem cast_rangeHi : ∀ (pts : List Pt) (a b : ℚ),
+    ((rangeHi pts a b : ℚ) : ℝ) = rangeHi pts (a : ℝ) (b : ℝ)
+  | [], _, _ => by simp [rangeHi]
+  | [p], _, _ => by simp [rangeHi]
+  | p :: q :: rest, a, b => by
+    simp only [rangeHi, Rat.cast_le, Rat.cast_id]
+    split_ifs
+    · simp only [segHi, Rat.cast_max, cast_part]
+    · exact cast_rangeHi (q :: rest) a b
+    · rw [Rat.cast_max, cast_rangeHi (q :: rest) q.1 b]
+      simp only [segHi, Rat.cast_max, cast_part]
+
+end Curve
+
+end Englib

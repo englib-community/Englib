@@ -35,8 +35,9 @@ slope bounds how much the result changes when one input changes (a sensitivity).
 
 ## Implementation notes
 
-A table has no derivative at its points, so its derivative is written `1 / 0`, which has no
-range: a check that needs the slope of a table is refused.
+A table (read on straight lines or on a curve) has no derivative formula here, so its
+derivative is written `1 / 0`, which has no range: a check that needs the derivative of a table
+is refused. Checks that use slope ranges (`Englib.Core.Slope`) do handle tables.
 
 The range of the derivative exists only where every step is defined: no divisor range contains 0,
 and the argument of a square root or a logarithm is not 0. That is exactly where the rules hold.
@@ -69,6 +70,7 @@ def diff (k : ℕ) : Formula → Formula
   | cos a => mul (neg (sin a)) (diff k a)
   | table _ _ => div (const 1) (const 0)
   | table2 _ _ _ => div (const 1) (const 0)
+  | curve _ _ => div (const 1) (const 0)
   | atan a => mul (div (const 1) (add (const 1) (pow a 2))) (diff k a)
   | asin a => mul (div (const 1) (sqrt (sub (const 1) (pow a 2)))) (diff k a)
 
@@ -195,6 +197,8 @@ theorem hasDerivAt_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ
   | table a pts, J, h => by
     simp [diff, enclose, divI, Interval.const] at h
   | table2 a b rows, J, h => by
+    simp [diff, enclose, divI, Interval.const] at h
+  | curve a pts, J, h => by
     simp [diff, enclose, divI, Interval.const] at h
   | atan a, J, h => by
     obtain ⟨_, Q, -, hQ⟩ := mul_parts h

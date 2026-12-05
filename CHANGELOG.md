@@ -49,6 +49,15 @@ All notable changes to Englib are documented here. The format follows
   from the system near its first state, it finds a measure of error that shrinks as fast as
   possible (a Lyapunov "bowl"), then proves every step in it. The solver no longer has to supply
   them. Example: a quarter car (body and wheel, a damper that wears), checked for 2 s.
+- Tables read on smooth curves (`Core.Curve`, formula `curve`): points with values and slopes,
+  joined by cubic pieces (cubic Hermite). Ranges come from each piece's control values, cut to
+  the part being read, so they are exact at the ends and get tight on small ranges. Slopes and
+  continuity are proved too. Python: `curve()`, with `monotone_slopes()` for a curve that does
+  not overshoot. Example: a pump read on its maker's curve at a varying speed.
+- `robust` pins inputs (`Core.Pin`): where the formula only rises or only falls in an input,
+  that input is fixed at the end of its range where the formula is lowest (for the lower limit)
+  or highest (for the upper one), so it needs no cutting. A seven-input formula that was refused
+  before now passes in about 2 s. Example: a strain-gauge amplifier with seven varying parts.
 - `trajectory` finds new coordinates again along the way, when a step fails or its error grows,
   and carries the error over to them with a proof. This lets a system that slowly changes pass:
   example, a water tower swaying while its tank drains for one minute.

@@ -7,6 +7,7 @@ import Englib.Core.ExpBounds
 import Englib.Core.TrigBounds
 import Englib.Core.Table
 import Englib.Core.Table2
+import Englib.Core.Curve
 import Englib.Core.Interval
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Analysis.Real.Sqrt
@@ -96,6 +97,8 @@ inductive Formula where
   /-- A table of two inputs read at `(a, b)`: rows `(y, points along x)`, each row read at `a`
   by linear interpolation, then a straight line between rows at `b`. -/
   | table2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ)))
+  /-- A table of points `(x, y, slope)` read at `a` on a smooth curve (cubic Hermite). -/
+  | curve (a : Formula) (pts : List (ℚ × ℚ × ℚ))
   /-- Arctangent (radians). -/
   | atan (a : Formula)
   /-- Arcsine (radians), for an argument in `[−1, 1]`. -/
@@ -122,6 +125,7 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
   | cos a => Real.cos (eval x a)
   | table a pts => Table.interp pts (eval x a)
   | table2 a b rows => Table2.interp rows (eval x a) (eval x b)
+  | curve a pts => Curve.interp pts (eval x a)
   | atan a => Real.arctan (eval x a)
   | asin a => Real.arcsin (eval x a)
 
@@ -226,6 +230,13 @@ def table2I (rows : List (ℚ × List (ℚ × ℚ))) (I J : Interval ℚ) : Opti
     some ⟨Table2.rangeLo rows I.lo I.hi J.lo J.hi, Table2.rangeHi rows I.lo I.hi J.lo J.hi⟩
   else none
 
+/-- Interval of a curve table read on `I`: needs a sorted table that covers `I` (no reading
+outside the table). -/
+def curveI (pts : List (ℚ × ℚ × ℚ)) (I : Interval ℚ) : Option (Interval ℚ) :=
+  if Curve.Sorted pts ∧ Curve.covers pts I.lo I.hi = true then
+    some ⟨Curve.rangeLo pts I.lo I.hi, Curve.rangeHi pts I.lo I.hi⟩
+  else none
+
 /-- Interval enclosure of a formula, from one interval per input. -/
 def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | var i => box[i]?
@@ -283,6 +294,10 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
     match enclose box a, enclose box b with
     | some I, some J => table2I rows I J
     | _, _ => none
+  | curve a pts =>
+    match enclose box a with
+    | some I => curveI pts I
+    | none => none
   | atan a =>
     match enclose box a with
     | some I => some (atanI I)
@@ -529,6 +544,13 @@ lemma sorted_of_table2I {rows : List (ℚ × List (ℚ × ℚ))} {I J K : Interv
   split_ifs at h with hc
   exact hc.1
 
+/-- A curve table that passes `curveI` is sorted. -/
+lemma sorted_of_curveI {pts : List (ℚ × ℚ × ℚ)} {I K : Interval ℚ} (h : curveI pts I = some K) :
+    Curve.Sorted pts := by
+  unfold curveI at h
+  split_ifs at h with hc
+  exact hc.1
+
 /-- Values of a table of two inputs stay in the table interval. -/
 lemma mem_table2I {u v : ℝ} {rows : List (ℚ × List (ℚ × ℚ))} {I J K : Interval ℚ}
     (hu : Interval.Mem u (toR I)) (hv : Interval.Mem v (toR J)) (h : table2I rows I J = some K) :
@@ -560,6 +582,21 @@ lemma mem_tableI {y : ℝ} {pts : List (ℚ × ℚ)} {I K : Interval ℚ} (hy : 
   · change _ ≤ ((Table.rangeHi pts I.lo I.hi : ℚ) : ℝ)
     rw [Table.cast_rangeHi]
     exact Table.le_rangeHi hc.1 hy.1 hy.2
+
+lemma mem_curveI {y : ℝ} {pts : List (ℚ × ℚ × ℚ)} {I K : Interval ℚ}
+    (hy : Interval.Mem y (toR I)) (h : curveI pts I = some K) :
+    Interval.Mem (Curve.interp pts y) (toR K) := by
+  unfold curveI at h
+  split_ifs at h with hc
+  cases h
+  have hr := Curve.mem_range pts hc.1 hy.1 hy.2
+  constructor
+  · change ((Curve.rangeLo pts I.lo I.hi : ℚ) : ℝ) ≤ _
+    rw [Curve.cast_rangeLo]
+    exact hr.1
+  · change _ ≤ ((Curve.rangeHi pts I.lo I.hi : ℚ) : ℝ)
+    rw [Curve.cast_rangeHi]
+    exact hr.2
 
 /-- **Every value lies in the enclosure.** -/
 theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) :
@@ -650,6 +687,10 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
       simp only [reduceCtorEq] at h
     exact mem_table2I (mem_enclose hx a ha) (mem_enclose hx b hb) h
+  | curve a pts, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
+    exact mem_curveI (mem_enclose hx a ha) h
   | atan a, I, h => by
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h

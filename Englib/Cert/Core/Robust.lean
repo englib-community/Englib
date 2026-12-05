@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Basic
-import Englib.Core.MeanValue
+import Englib.Core.Pin
 
 /-!
 # Robust check certificates (JSON)
@@ -87,6 +87,17 @@ def parsePoints (j : Json) : Except String (List (ℚ × ℚ)) := do
     out := out ++ [(p[0]!.toRat, p[1]!.toRat)]
   return out
 
+/-- Read the points `[x, y, slope]` of a curve table. -/
+def parseCurvePoints (j : Json) : Except String (List (ℚ × ℚ × ℚ)) := do
+  let pts ← j.getObjValAs? (Array (Array RatLit)) "points"
+  let mut out : List (ℚ × ℚ × ℚ) := []
+  for p in pts do
+    unless p.size = 3 do throw "formula: each curve point is [x, y, slope]"
+    for q in p do
+      if q.den = 0 then throw "formula: zero denominator in a curve table"
+    out := out ++ [(p[0]!.toRat, p[1]!.toRat, p[2]!.toRat)]
+  return out
+
 /-- Read a formula from its JSON tree (the result is checked by the proof, not trusted). -/
 partial def parseFormula (j : Json) : Except String Formula := do
   if let .ok i := j.getObjValAs? Nat "input" then return .var i
@@ -114,6 +125,7 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "atan" => return .atan (← arg 0)
   | "asin" => return .asin (← arg 0)
   | "table" => return .table (← arg 0) (← parsePoints j)
+  | "curve" => return .curve (← arg 0) (← parseCurvePoints j)
   | "table2" =>
     let rows ← j.getObjValAs? (Array Json) "rows"
     let mut out : List (ℚ × List (ℚ × ℚ)) := []
@@ -142,13 +154,17 @@ structure VerifiedRobust where
   depth : ℕ
   /-- Range of the formula on the whole box (for messages; `none` if not computable). -/
   I : Option (Interval ℚ)
-  /-- **Proof** of the check. -/
-  ok : Formula.checkSplitMV f low high depth box = true
+  /-- **Proof** of the check: with inputs pinned at an end of their range where the slope keeps
+  one sign (`Formula.checkPinned`), or with the mean-value form (`Formula.checkSplitMV`). -/
+  ok : (Formula.checkPinned f low high depth box || Formula.checkSplitMV f low high depth box) =
+    true
 
 /-- **For every real input in its range, the formula is within the limits.** -/
 theorem VerifiedRobust.holds (V : VerifiedRobust) {x : ℕ → ℝ} (hx : Formula.InBox V.box x) :
-    (∀ l ∈ V.low, (l : ℝ) ≤ V.f.eval x) ∧ ∀ u ∈ V.high, V.f.eval x ≤ u :=
-  Formula.holds_of_checkSplitMV V.depth V.ok hx
+    (∀ l ∈ V.low, (l : ℝ) ≤ V.f.eval x) ∧ ∀ u ∈ V.high, V.f.eval x ≤ u := by
+  rcases Bool.or_eq_true_iff.1 V.ok with h | h
+  · exact Formula.holds_of_checkPinned h hx
+  · exact Formula.holds_of_checkSplitMV V.depth h hx
 
 /-- Validate a raw `robust` certificate. -/
 def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
@@ -166,7 +182,8 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   let depth := c.split.getD 12
   if maxSplit < depth then throw s!"split: at most {maxSplit}"
   let I := Formula.enclose box f
-  if h : Formula.checkSplitMV f low high depth box = true then
+  if h : (Formula.checkPinned f low high depth box || Formula.checkSplitMV f low high depth box) =
+      true then
     pure ⟨f, box, low, high, depth, I, h⟩
   else
     match I with

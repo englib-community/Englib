@@ -1,0 +1,158 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "add",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 5
+       },
+       {
+        "input": 0
+       }
+      ]
+     },
+     {
+      "op": "sub",
+      "args": [
+       {
+        "op": "div",
+        "args": [
+         {
+          "input": 2
+         },
+         {
+          "op": "add",
+          "args": [
+           {
+            "input": 1
+           },
+           {
+            "input": 2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "op": "div",
+        "args": [
+         {
+          "input": 3
+         },
+         {
+          "op": "add",
+          "args": [
+           {
+            "input": 3
+           },
+           {
+            "input": 4
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "input": 6
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "supply V",
+   "lo": {
+    "num": 49,
+    "den": 10
+   },
+   "hi": {
+    "num": 51,
+    "den": 10
+   }
+  },
+  {
+   "name": "R1 ohm",
+   "lo": {
+    "num": 6993,
+    "den": 20
+   },
+   "hi": {
+    "num": 7007,
+    "den": 20
+   }
+  },
+  {
+   "name": "R2 ohm",
+   "lo": {
+    "num": 6993,
+    "den": 20
+   },
+   "hi": {
+    "num": 7007,
+    "den": 20
+   }
+  },
+  {
+   "name": "R3 ohm",
+   "lo": {
+    "num": 6993,
+    "den": 20
+   },
+   "hi": {
+    "num": 7007,
+    "den": 20
+   }
+  },
+  {
+   "name": "gauge ohm",
+   "lo": {
+    "num": 350,
+    "den": 1
+   },
+   "hi": {
+    "num": 1757,
+    "den": 5
+   }
+  },
+  {
+   "name": "gain",
+   "lo": {
+    "num": 190,
+    "den": 1
+   },
+   "hi": {
+    "num": 210,
+    "den": 1
+   }
+  },
+  {
+   "name": "offset V",
+   "lo": {
+    "num": -1,
+    "den": 200
+   },
+   "hi": {
+    "num": 1,
+    "den": 200
+   }
+  }
+ ],
+ "low": {
+  "num": -9,
+  "den": 10
+ },
+ "high": {
+  "num": 7516237,
+  "den": 4006000
+ },
+ "split": 20
+}

@@ -67,6 +67,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Electrical | Does a battery deliver no more power than a load can take, for every resistance? | `robust` | [`robust_split.py`](../examples/python/robust_split.py) |
 | Electrical | Does a resistor ladder stay within its current ratings? | `potential-network` | [`potential_network.py`](../examples/python/potential_network.py) |
 | Electrical | Is the voltage drop of a cable below 3 % for every current? | `robust` | [`robust_cable_drop.py`](../examples/python/robust_cable_drop.py) |
+| Electrical | Does a strain-gauge amplifier stay within its output range when all seven parts vary? | `robust` | [`robust_bridge.py`](../examples/python/robust_bridge.py) |
 | Electrical | Does a single-phase load draw a real power within its range? | `robust` | [`robust_power_factor.py`](../examples/python/robust_power_factor.py) |
 | Electronics | Does a voltage divider stay in the input range for every resistor tolerance? | `robust` | [`robust_divider.py`](../examples/python/robust_divider.py) |
 | Electronics | Is a filter cut-off frequency within its band for every part tolerance? | `robust` | [`robust_rc_filter.py`](../examples/python/robust_rc_filter.py) |
@@ -86,6 +87,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Finance | Does an investment beat inflation by 1 % for every rate? | `robust` | [`robust_real_return.py`](../examples/python/robust_real_return.py) |
 | Fluids and heat | Is the friction factor of a pipe right (Colebrook equation)? | `root` | [`root.py`](../examples/python/root.py) |
 | Fluids and heat | Does an orifice pass enough water for every pressure and discharge coefficient? | `robust` | [`robust_orifice.py`](../examples/python/robust_orifice.py) |
+| Fluids and heat | Does a pump give enough head over its duty range, read on the maker's smooth curve? | `robust` | [`robust_pump_curve.py`](../examples/python/robust_pump_curve.py) |
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Fluids and heat | Does an insulated pipe lose less than 500 W for every conductivity? | `robust` | [`robust_insulation.py`](../examples/python/robust_insulation.py) |
 | Fluids and heat | Where does a pump work on its pipe system (pump curve from a table)? | `root` | [`root_pump_curve.py`](../examples/python/root_pump_curve.py) |
@@ -139,11 +141,16 @@ Run one with `python3 examples/python/NAME.py`.
 - `robust` can give a range wider than the true one when an input appears more than once in the
   formula. The checker then also uses the slopes (the mean-value form), and cuts the input ranges
   in half, again and again, up to 4096 pieces (`split` sets this). With slopes, each halving cuts
-  the excess by about four instead of two, so far fewer pieces are needed. It can still be slow
-  for many inputs.
+  the excess by about four instead of two, so far fewer pieces are needed. Where the formula only
+  rises (or only falls) in an input, that input is fixed at the end of its range where the
+  formula is lowest (or highest), so it never needs cutting. A formula with many inputs that rise
+  and fall inside their ranges can still need many pieces.
 - `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
-  `asin`, `π`, and tables of one or two inputs read on straight lines (in Python also `tan` and
-  `acos`). Curved interpolation is not supported yet. A table is never read outside its points.
+  `asin`, `π`, tables of one or two inputs read on straight lines, and tables of one input read
+  on smooth curves (in Python also `tan` and `acos`). A curve's slope bound comes from its control
+  values for each whole piece, so it can be up to about twice the true steepest slope; cutting the
+  input range does not tighten it yet. Curves of two inputs are not supported yet. A table is
+  never read outside its points.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.

@@ -1712,3 +1712,25 @@ example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mu
   (fun _ _ => 1 / 2) 1 (1 / 2))
 #guard !decide (ODEMatrix.NodeOk (n := 1) (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 2)
   (fun _ _ => 1 / 2) 1 (1 / 3))
+
+-- Pinning: x / (x + y) on x, y in [1, 2] rises in x and falls in y, so both inputs are pinned
+-- and the exact lowest value 1/3 (x = 1, y = 2) is proved without cutting; 0.34 is refused.
+#guard Formula.checkPinned (.div (.var 0) (.add (.var 0) (.var 1))) (some (1 / 3)) none 0
+  #[⟨1, 2⟩, ⟨1, 2⟩]
+#guard !Formula.checkPinned (.div (.var 0) (.add (.var 0) (.var 1))) (some (34 / 100)) none 0
+  #[⟨1, 2⟩, ⟨1, 2⟩]
+
+-- A curve table: from (0, 0) to (1, 1), flat at both ends (an S-curve). At 1/2 its value is 1/2;
+-- on [0, 1] its range is exactly [0, 1]; on [0, 1/2] it is [0, 1/2]; reading at 2 is refused.
+example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : ℚ) = 1 / 2 := by
+  norm_num [Curve.interp, Curve.seg, Curve.bern, Curve.frac, Curve.c0, Curve.c1, Curve.c2,
+    Curve.c3]
+#guard (Formula.enclose #[⟨0, 1⟩] (.curve (.var 0) [(0, 0, 0), (1, 1, 0)])).map
+  (fun I => (I.lo, I.hi)) = some (0, 1)
+#guard (Formula.enclose #[⟨0, 1 / 2⟩] (.curve (.var 0) [(0, 0, 0), (1, 1, 0)])).map
+  (fun I => (I.lo, I.hi)) = some (0, 1 / 2)
+#guard (Formula.enclose #[⟨0, 2⟩] (.curve (.var 0) [(0, 0, 0), (1, 1, 0)])).isNone
+-- Its slope is proved to stay between 0 and 3: the slopes of its control values are 0, 3, 0.
+-- (The true steepest slope is 3/2, at 1/2; the bound is correct but not tight.)
+#guard (Formula.slope #[⟨0, 1⟩] 0 (.curve (.var 0) [(0, 0, 0), (1, 1, 0)])).map
+  (fun I => (I.lo, I.hi)) = some (0, 3)

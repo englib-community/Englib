@@ -83,6 +83,26 @@ def tableSlope (pts : List (ℚ × ℚ)) (A : Interval ℚ) : Option (Interval �
     some ⟨slopeMin pts, slopeMax pts⟩
   else none
 
+/-- Smallest slope bound over the pieces of a curve table (a guess; it is checked). -/
+def curveMin : List Curve.Pt → ℚ
+  | [p, q] => Curve.dLo p q
+  | p :: q :: rest => min (Curve.dLo p q) (curveMin (q :: rest))
+  | _ => 0
+
+/-- Largest slope bound over the pieces of a curve table (a guess; it is checked). -/
+def curveMax : List Curve.Pt → ℚ
+  | [p, q] => Curve.dHi p q
+  | p :: q :: rest => max (Curve.dHi p q) (curveMax (q :: rest))
+  | _ => 0
+
+/-- Slope range of a curve table on `A`: the smallest and largest slope bounds of its pieces,
+when the table is sorted and covers `A`. -/
+def curveSlope (pts : List Curve.Pt) (A : Interval ℚ) : Option (Interval ℚ) :=
+  if Curve.Sorted pts ∧ Curve.covers pts A.lo A.hi = true ∧ curveMin pts ≤ curveMax pts ∧
+      Curve.SlopesIn (curveMin pts) (curveMax pts) pts then
+    some ⟨curveMin pts, curveMax pts⟩
+  else none
+
 /-- The range of slopes along `x` of every row of a two-input table on `A` (`none` if a row has
 none). -/
 def xSlopeOf : Table2.Rows → Interval ℚ → Option (Interval ℚ)
@@ -203,6 +223,13 @@ def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval 
     match slope box k a, enclose box a, slope box k b, enclose box b with
     | some Sa, some A, some Sb, some B => table2Slope rows A B Sa Sb
     | _, _, _, _ => none
+  | curve a pts =>
+    match slope box k a, enclose box a with
+    | some Sa, some A =>
+      match curveSlope pts A with
+      | some D => some (Interval.mul D Sa)
+      | none => none
+    | _, _ => none
   | atan a =>
     match slope box k a, enclose box a with
     | some Sa, some A =>
@@ -327,6 +354,65 @@ lemma table_slope_mem {pts : List (ℚ × ℚ)} {A D : Interval ℚ} (h : tableS
         ring
     · subst heq
       exact ⟨(slopeMin pts : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
+
+/-- What `covers` gives. -/
+lemma curve_covers_spec {pts : List Curve.Pt} {a b : ℚ} (h : Curve.covers pts a b = true) :
+    (∀ p ∈ pts.head?, p.1 ≤ a) ∧ (∀ q ∈ pts.getLast?, b ≤ q.1) ∧ pts ≠ [] := by
+  unfold Curve.covers at h
+  cases h1 : pts.head? <;> cases h2 : pts.getLast? <;> rw [h1, h2] at h <;>
+    simp only [Bool.false_eq_true, decide_eq_true_eq] at h
+  refine ⟨fun p hp => ?_, fun q hq => ?_, ?_⟩
+  · simp only [Option.mem_def, Option.some.injEq] at hp
+    subst hp; exact h.1
+  · simp only [Option.mem_def, Option.some.injEq] at hq
+    subst hq; exact h.2
+  · intro e; simp [e] at h1
+
+/-- A curve table changes by `d` times the change of its argument, with `d` in its slope range,
+between two points of a range it covers. -/
+lemma curve_slope_mem {pts : List Curve.Pt} {A D : Interval ℚ} (h : curveSlope pts A = some D)
+    {u v : ℝ} (hu : Interval.Mem u (toR A)) (hv : Interval.Mem v (toR A)) :
+    ∃ d, Interval.Mem d (toR D) ∧ Curve.interp pts v - Curve.interp pts u = d * (v - u) := by
+  unfold curveSlope at h
+  split_ifs at h with hc
+  cases h
+  obtain ⟨hs, hcov, hmM, hsl⟩ := hc
+  obtain ⟨h1, h2, hne⟩ := curve_covers_spec hcov
+  have hb : ∀ a b : ℝ, Interval.Mem a (toR A) → Interval.Mem b (toR A) → a ≤ b →
+      ((curveMin pts : ℚ) : ℝ) * (b - a) ≤ Curve.interp pts b - Curve.interp pts a ∧
+        Curve.interp pts b - Curve.interp pts a ≤ ((curveMax pts : ℚ) : ℝ) * (b - a) := by
+    intro a b ha hb hab
+    refine Curve.chord_bounds pts hs hsl (fun p hp => ?_) (fun q hq => ?_) hne hab
+    · have : ((p.1 : ℚ) : ℝ) ≤ ((A.lo : ℚ) : ℝ) := by exact_mod_cast h1 p hp
+      exact this.trans ha.1
+    · have : ((A.hi : ℚ) : ℝ) ≤ ((q.1 : ℚ) : ℝ) := by exact_mod_cast h2 q hq
+      exact hb.2.trans this
+  -- restrict to the two points
+  have hmM' : ((curveMin pts : ℚ) : ℝ) ≤ ((curveMax pts : ℚ) : ℝ) := by exact_mod_cast hmM
+  rcases le_total u v with huv | hvu
+  · obtain ⟨b1, b2⟩ := hb u v hu hv huv
+    rcases huv.lt_or_eq with hlt | heq
+    · have hp : 0 < v - u := sub_pos.2 hlt
+      refine ⟨(Curve.interp pts v - Curve.interp pts u) / (v - u), ⟨?_, ?_⟩, ?_⟩
+      · change ((curveMin pts : ℚ) : ℝ) ≤ _
+        rw [le_div_iff₀ hp]; exact b1
+      · change _ ≤ ((curveMax pts : ℚ) : ℝ)
+        rw [div_le_iff₀ hp]; exact b2
+      · field_simp
+    · subst heq
+      exact ⟨(curveMin pts : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
+  · obtain ⟨b1, b2⟩ := hb v u hv hu hvu
+    rcases hvu.lt_or_eq with hlt | heq
+    · have hp : 0 < u - v := sub_pos.2 hlt
+      refine ⟨(Curve.interp pts u - Curve.interp pts v) / (u - v), ⟨?_, ?_⟩, ?_⟩
+      · change ((curveMin pts : ℚ) : ℝ) ≤ _
+        rw [le_div_iff₀ hp]; exact b1
+      · change _ ≤ ((curveMax pts : ℚ) : ℝ)
+        rw [div_le_iff₀ hp]; exact b2
+      · field_simp
+        ring
+    · subst heq
+      exact ⟨(curveMin pts : ℝ), ⟨le_rfl, hmM'⟩, by simp⟩
 
 /-- Chain step: if `a` changes by `σ (t − s)` with `σ` in `Sa`, and `φ` changes by `d` times the
 change of its argument with `d` in `D`, then `φ ∘ a` changes by `σ' (t − s)` with `σ'` in
@@ -650,6 +736,15 @@ theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t
       simp only [reduceCtorEq, Option.some.injEq] at h
     subst h
     exact chain (φ := Table.interp pts) (table_slope_mem hD (mem_enclose hs a hA)
+      (mem_enclose ht a hA)) (slope_mem hs ht a ha)
+  | curve a pts, S, h => by
+    simp only [slope] at h
+    cases ha : slope box k a <;> cases hA : enclose box a <;> rw [ha, hA] at h <;>
+      simp only [reduceCtorEq] at h
+    cases hD : curveSlope pts ‹Interval ℚ› <;> rw [hD] at h <;>
+      simp only [reduceCtorEq, Option.some.injEq] at h
+    subst h
+    exact chain (φ := Curve.interp pts) (curve_slope_mem hD (mem_enclose hs a hA)
       (mem_enclose ht a hA)) (slope_mem hs ht a ha)
   | table2 a b rows, S, h => by
     simp only [slope] at h
