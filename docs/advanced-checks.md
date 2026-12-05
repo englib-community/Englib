@@ -146,9 +146,10 @@ Run one with `python3 examples/python/NAME.py`.
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.
 - `trajectory` lets errors shrink when the system settles: by itself for cooling, draining and
-  mixing, and with new `coordinates` for systems that swing (springs, control loops). The solver
-  must find these coordinates (from the eigenvectors of its linearised system); the checker only
-  checks them. A system that does not settle (an undamped swing, growth) still has errors that
+  mixing, and with new `coordinates` for systems that swing (springs, control loops). The checker
+  can find these coordinates itself (`findCoordinates`), from the system near its first state; if
+  the system changes a lot along the path, coordinates found at the start may not fit later
+  steps. A system that does not settle (an undamped swing, growth) still has errors that
   grow, so only short runs of it pass. With middle states the path is a parabola, and halving the
   steps divides the error by four; higher orders (cubic paths) are not checked yet.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores

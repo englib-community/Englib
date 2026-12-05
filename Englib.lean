@@ -83,6 +83,7 @@ import Englib.Cert.Communications.Routing
 import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
+import Englib.Cert.Core.AutoCoord
 import Englib.Cert.Core.Buckling
 import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov

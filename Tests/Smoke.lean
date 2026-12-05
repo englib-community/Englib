@@ -1647,6 +1647,17 @@ example : (1 / 3 : ℚ) ≤ Englib.Cert.roundUp (1 / 3) := Englib.Cert.le_roundU
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 2},
     \"low\": [{\"num\": 0, \"den\": 1}]}").isOk
 
+-- The same, with the checker finding its own coordinates.
+#guard (Englib.Cert.verifyTrajectoryJson
+  "{\"kind\": \"trajectory\", \"equations\": [{\"op\": \"neg\", \"args\": [{\"input\": 0}]}],
+    \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 4},
+    {\"num\": 1, \"den\": 2}, {\"num\": 3, \"den\": 4}, {\"num\": 1, \"den\": 1}],
+    \"states\": [[{\"num\": 1, \"den\": 1}], [{\"num\": 7788, \"den\": 10000}],
+    [{\"num\": 6065, \"den\": 10000}], [{\"num\": 4724, \"den\": 10000}],
+    [{\"num\": 3679, \"den\": 10000}]],
+    \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 2},
+    \"low\": [{\"num\": 0, \"den\": 1}], \"findCoordinates\": true}").isOk
+
 -- Substituting into a formula: x² with x replaced by 2y is 4y² (at y = 3: 36).
 example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mul (.const 2) (.var 0))
     = 36 := by

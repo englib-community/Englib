@@ -117,6 +117,9 @@
           "$ref": "#/$defs/rat"
         }
       }
+    },
+    "findCoordinates": {
+      "type": "boolean"
     }
   },
   "$defs": {

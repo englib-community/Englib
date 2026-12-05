@@ -45,6 +45,10 @@ All notable changes to Englib are documented here. The format follows
 - The checker starts about six times faster (from about 15 s to about 2.5 s on a slow machine):
   its code moved from `CheckCert.lean` to `Englib/Cert/Check.lean`, compiled once by
   `lake build` instead of at every run.
+- `trajectory` can find its own coordinates for systems that swing (`"findCoordinates": true`):
+  from the system near its first state, it finds a measure of error that shrinks as fast as
+  possible (a Lyapunov "bowl"), then proves every step in it. The solver no longer has to supply
+  them. For the damped spring it does slightly better than the hand-made coordinates.
 - `root` with `"unique": true` no longer gives up when the slope range on the whole box contains
   0: it cuts the box into pieces (up to `split` times in half, default 12) and shows the same sign
   on every piece, from the slope or the derivative. Proved: the formula then only rises (or only

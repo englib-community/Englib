@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Core.Robust
 import Englib.Core.ODEPath
+import Englib.Cert.Core.AutoCoord
 
 /-!
 # Trajectory certificates (JSON)
@@ -89,6 +90,9 @@ structure TrajectoryLit where
   high : Option (Array (Option RatLit)) := none
   /-- New coordinates for systems that swing (optional): `x = P w` and `w = Q x`. -/
   coordinates : Option CoordLit := none
+  /-- Let the checker find new coordinates itself (optional; used when `coordinates` is not
+  given): from the linear system near the first state (`Cert.AutoCoord`). -/
+  findCoordinates : Option Bool := none
   deriving FromJson, ToJson
 
 /-- Errors are rounded up to whole multiples of `1 / errorScale` to keep the fractions short.
@@ -277,7 +281,15 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
   let high ← lim c.high "high"
   -- New coordinates, if any.
   let coords ← match c.coordinates with
-    | none => pure none
+    | none =>
+      if c.findCoordinates = some true then do
+        let (Pm, Qm) ← AutoCoord.find n fs params (T 0) (Y 0)
+        let P : Fin n → Fin n → ℚ := fun i j => AutoCoord.get Pm i j
+        let Q : Fin n → Fin n → ℚ := fun i j => AutoCoord.get Qm i j
+        unless decide (ODECoord.IsInv P Q) do
+          throw "findCoordinates: the coordinates found are not exact inverses"
+        pure (some (P, Q))
+      else pure none
     | some cl => do
       let P ← readMatrix "coordinates.P" n cl.P
       let Q ← readMatrix "coordinates.Q" n cl.Q
