@@ -49,6 +49,9 @@ All notable changes to Englib are documented here. The format follows
   from the system near its first state, it finds a measure of error that shrinks as fast as
   possible (a Lyapunov "bowl"), then proves every step in it. The solver no longer has to supply
   them. Example: a quarter car (body and wheel, a damper that wears), checked for 2 s.
+- `trajectory` finds new coordinates again along the way, when a step fails or its error grows,
+  and carries the error over to them with a proof. This lets a system that slowly changes pass:
+  example, a water tower swaying while its tank drains for one minute.
 - `Core.ODEMatrix`: trajectories in new coordinates without rewriting the equations. On each step
   the checker builds the table of slope ranges once and turns it into the table `Q S P`; each
   equation gets its own defect, combined by Pythagoras. A four-value system is now checked in

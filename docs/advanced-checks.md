@@ -56,6 +56,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Civil | How far does a slightly crooked column sway under its load? | `buckling` | [`buckling_sway.py`](../examples/python/buckling_sway.py) |
 | Civil | Does a crooked mast stay within its sway limit under a top load? | `buckling` | [`buckling_mast_sway.py`](../examples/python/buckling_mast_sway.py) |
 | Civil | At what angle must a water jet leave the nozzle to reach a window? | `root` | [`root_jet_angle.py`](../examples/python/root_jet_angle.py) |
+| Civil | Does a water tower stay within its sway limit while its tank drains? | `trajectory` | [`trajectory_tower.py`](../examples/python/trajectory_tower.py) |
 | Communications | Does a radio link receive enough power for every distance and gain? | `robust` | [`robust_link.py`](../examples/python/robust_link.py) |
 | Communications | Can a channel carry the data rate for every noise level? | `robust` | [`robust_shannon.py`](../examples/python/robust_shannon.py) |
 | Communications | Does enough light reach the end of a fibre for every loss? | `robust` | [`robust_fibre.py`](../examples/python/robust_fibre.py) |
@@ -148,9 +149,10 @@ Run one with `python3 examples/python/NAME.py`.
   large rotations and what happens after buckling.
 - `trajectory` lets errors shrink when the system settles: by itself for cooling, draining and
   mixing, and with new `coordinates` for systems that swing (springs, control loops). The checker
-  can find these coordinates itself (`findCoordinates`), from the system near its first state; if
-  the system changes a lot along the path, coordinates found at the start may not fit later
-  steps. A system that does not settle (an undamped swing, growth) still has errors that
+  can find these coordinates itself (`findCoordinates`), and finds them again along the way when
+  the system slowly changes (a tank that drains). A system that changes a lot within each swing
+  (a spring that gets much stiffer when pressed far) still gets refused: one bowl-shaped measure
+  of error only fits the system near one state. A system that does not settle (an undamped swing, growth) still has errors that
   grow, so only short runs of it pass. With middle states the path is a parabola, and halving the
   steps divides the error by four; higher orders (cubic paths) are not checked yet.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores

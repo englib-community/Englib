@@ -541,7 +541,9 @@ def simpleKindsB (kind contents : String) :
     let V ← verifyTrajectoryJson contents
     pure ("trajectory-within-limits",
       s!"  (every true solution stays within {showDecUp V.worst 9} of the path in every value{
-        if V.coords.isSome then " (errors measured in the new coordinates)" else ""}, from {
+        if V.coords.isSome then " (errors measured in the new coordinates" ++
+          (if V.changes = 0 then ")" else s!", found again {V.changes} times along the way)")
+        else ""}, from {
         showDec (V.T 0) 6} to {showDecUp (V.T V.N) 6}, and within the limits; ",
       ["the equations are the right model",
         "the true start is within startError of the first state",

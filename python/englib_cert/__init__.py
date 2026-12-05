@@ -2140,7 +2140,8 @@ def trajectory_certificate(*, equations, state, times, states, start_error, radi
     far fewer steps are needed.
 
     ``find_coordinates=True`` (without ``coordinates``) lets the checker find new coordinates
-    itself, from the linear system near the first state."""
+    itself, from the linear system near the first state, and again along the way when the
+    system slowly changes."""
     cert = {"kind": "trajectory", "equations": [_tree(f) for f in equations],
             "state": list(state), "parameters": _inputs(parameters),
             "times": [_rat(_frac(t, den)) for t in times],

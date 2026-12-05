@@ -319,6 +319,29 @@ lemma en_mv_le (Q : Fin n → Fin n → ℚ) {g : Fin n → ℝ} {ε : ℝ} (hg 
   exact Finset.sum_le_sum fun k _ => by
     rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hg k) (abs_nonneg _)
 
+/-- **Pythagoras with ranges**: if every entry `d k` is at most `εv k` in size, and
+`∑ᵢ defIn Q εv i² ≤ η²` with `η ≥ 0`, then `Q d` has length at most `η`. -/
+lemma en_mv_le_of (Q : Fin n → Fin n → ℚ) {d : Fin n → ℝ} {εv : Fin n → ℚ} {η : ℚ}
+    (hd : ∀ k, |d k| ≤ εv k) (hsq : ∑ i, defIn Q εv i ^ 2 ≤ η ^ 2) (hη : 0 ≤ η) :
+    ODE.en (mv Q d) ≤ η := by
+  have hi : ∀ i, |mv Q d i| ≤ (defIn Q εv i : ℝ) := by
+    intro i
+    simp only [mv, defIn]
+    push_cast
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left (hd k) (abs_nonneg _)
+  have h2 : ODE.en (mv Q d) ^ 2 ≤ (η : ℝ) ^ 2 := by
+    rw [ODE.en_sq]
+    have hsq' : ((∑ i, defIn Q εv i ^ 2 : ℚ) : ℝ) ≤ ((η ^ 2 : ℚ) : ℝ) := by exact_mod_cast hsq
+    push_cast at hsq'
+    refine le_trans (Finset.sum_le_sum fun i _ => ?_) hsq'
+    have := hi i
+    have h0 := abs_nonneg (mv Q d i)
+    nlinarith [sq_abs (mv Q d i)]
+  have hη' : (0 : ℝ) ≤ η := by exact_mod_cast hη
+  nlinarith [ODE.en_nonneg (mv Q d)]
+
 /-- **On a checked step, every true solution that starts within `δ` (a length in the new
 coordinates) stays within `max δ e` of the parabola, and ends within `e` of the last state.** -/
 theorem step_boundM {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ} (hinv : IsInv P Q)
@@ -370,23 +393,7 @@ theorem step_boundM {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ} (hi
     set d := field fs p t (y t) - path' a b y0 ym y1 t
     have hd : ∀ k, |d k| ≤ εv k := fun k => by
       exact defect_le_at (hdef k) hp ht
-    have hi : ∀ i, |mv Q d i| ≤ (defIn Q εv i : ℝ) := by
-      intro i
-      simp only [mv, defIn]
-      push_cast
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
-      rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left (hd k) (abs_nonneg _)
-    have h2 : ODE.en (mv Q d) ^ 2 ≤ (η : ℝ) ^ 2 := by
-      rw [ODE.en_sq]
-      have hsq' : ((∑ i, defIn Q εv i ^ 2 : ℚ) : ℝ) ≤ ((η ^ 2 : ℚ) : ℝ) := by exact_mod_cast hsq
-      push_cast at hsq'
-      refine le_trans (Finset.sum_le_sum fun i _ => ?_) hsq'
-      have := hi i
-      have h0 := abs_nonneg (mv Q d i)
-      nlinarith [sq_abs (mv Q d i)]
-    have hη' : (0 : ℝ) ≤ η := by exact_mod_cast hη
-    nlinarith [ODE.en_nonneg (mv Q d)]
+    exact en_mv_le_of Q hd hsq hη
   · -- The rate: from the table `Q S P`.
     intro t ht z hz
     set g := z - mv Q (y t) with hg
@@ -441,41 +448,150 @@ theorem step_boundM {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ} (hi
         = ∑ i, g i * ∑ j, A i j * g j := Finset.sum_congr rfl fun i _ => by rw [hdiff i]; rfl
       _ ≤ K * ∑ i, g i ^ 2 := hq
 
-/-! ### Trajectories -/
+/-! ### Trajectories, with coordinates that may change between steps -/
 
-/-- A trajectory checked in new coordinates with slope tables: `P Q = I`, the start error `δ` of
-the state becomes `allAbs Q · δ ≤ E 0`, and every step passes `StepOkM`. -/
-def TrajOkM (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
-    (N : ℕ) (T : ℕ → ℚ) (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E : ℕ → ℚ) (Eps : ℕ → Fin n → ℚ)
+/-- The matrix that turns old coordinates into new ones: `C = Q' P`. -/
+def change (P Q' : Fin n → Fin n → ℚ) (r j : Fin n) : ℚ := ∑ k, Q' r k * P k j
+
+lemma mv_change (P Q' : Fin n → Fin n → ℚ) (z : Fin n → ℝ) :
+    mv (change P Q') z = mv Q' (mv P z) := by
+  funext r
+  simp only [mv, change]
+  push_cast
+  simp only [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => by ring
+
+/-- `Cᵀ C`: how `C` stretches lengths (`|C w|² = wᵀ (Cᵀ C) w`). -/
+def gram (C : Fin n → Fin n → ℚ) (i j : Fin n) : ℚ := ∑ r, C r i * C r j
+
+/-- The check where the coordinates change, after a step: the error `f`, a length in the old
+coordinates `(P, Q)`, becomes at most `e` in the new ones `(P', Q')`. One of three ways:
+nothing changes and `f ≤ e`; or each state value is within `rowAbs P j · f` and Pythagoras in the
+new coordinates gives at most `e`; or `C = Q' P` stretches lengths by at most the row bound of
+`Cᵀ C` (good when the coordinates change only a little). -/
+def NodeOk (P Q P' Q' : Fin n → Fin n → ℚ) (f e : ℚ) : Prop :=
+  (P' = P ∧ Q' = Q ∧ f ≤ e) ∨
+    (0 ≤ e ∧ ∑ r, defIn Q' (fun j => rowAbs P j * f) r ^ 2 ≤ e ^ 2) ∨
+    (0 ≤ e ∧ ∀ i, rateOf (gram (change P Q')) (gram (change P Q')) i * f ^ 2 ≤ e ^ 2)
+
+instance (P Q P' Q' : Fin n → Fin n → ℚ) (f e : ℚ) : Decidable (NodeOk P Q P' Q' f e) := by
+  unfold NodeOk; infer_instance
+
+/-- **What the change check gives**: a true state within `f` of `y` in the old coordinates is
+within `e` of it in the new ones. -/
+lemma node_le {P Q P' Q' : Fin n → Fin n → ℚ} (hinv : IsInv P Q) {f e : ℚ}
+    (h : NodeOk P Q P' Q' f e) {v y : Fin n → ℝ} (hv : ODE.en (mv Q v - mv Q y) ≤ f) :
+    ODE.en (mv Q' v - mv Q' y) ≤ e := by
+  rcases h with ⟨rfl, rfl, hfe⟩ | ⟨he, hsq⟩ | ⟨he, hg⟩
+  · exact hv.trans (by exact_mod_cast hfe)
+  swap
+  · -- Through `C = Q' P`.
+    set w := mv Q v - mv Q y with hw
+    have hC : mv Q' v - mv Q' y = mv (change P Q') w := by
+      rw [mv_change, hw, ← mv_sub, ← mv_sub, mv_mv hinv]
+    rw [hC]
+    have hf : 0 ≤ (f : ℝ) := (ODE.en_nonneg _).trans hv
+    have he' : (0 : ℝ) ≤ e := by exact_mod_cast he
+    -- `|C w|² = wᵀ G w ≤ μ |w|²` with `μ = e² / f²`.
+    rcases hf.eq_or_lt with hf0 | hfp
+    · have : ODE.en w = 0 := le_antisymm (hf0 ▸ hv) (ODE.en_nonneg _)
+      have hw0 : w = 0 := by
+        have h2 := ODE.en_sq w
+        rw [this] at h2
+        funext k
+        have h2' : ∑ i, w i ^ 2 = 0 := by rw [← h2]; ring
+        have := Finset.sum_eq_zero_iff_of_nonneg (fun i _ => sq_nonneg (w i)) |>.1 h2' k
+          (Finset.mem_univ _)
+        simpa using this
+      have : mv (change P Q') w = 0 := by funext r; simp [mv, hw0]
+      rw [this]
+      simpa [ODE.en] using he'
+    · have hfq : (0 : ℚ) < f := by exact_mod_cast hfp
+      have hμ : ∀ i, rateOf (gram (change P Q')) (gram (change P Q')) i ≤ e ^ 2 / f ^ 2 :=
+        fun i => (le_div_iff₀ (by positivity)).2 (hg i)
+      have hq := quad_le (A := fun i j => ((gram (change P Q') i j : ℚ) : ℝ))
+        (fun i j => ⟨le_rfl, le_rfl⟩) hμ w
+      have hsq : ODE.en (mv (change P Q') w) ^ 2 =
+          ∑ i, w i * ∑ j, ((gram (change P Q') i j : ℚ) : ℝ) * w j := by
+        rw [ODE.en_sq]
+        simp only [mv, gram]
+        push_cast
+        simp only [sq, Finset.sum_mul, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun r _ => ?_
+        ring
+      have h3 : ODE.en (mv (change P Q') w) ^ 2 ≤ (e : ℝ) ^ 2 := by
+        rw [hsq]
+        refine hq.trans ?_
+        rw [← ODE.en_sq]
+        have hv2 : ODE.en w ^ 2 ≤ (f : ℝ) ^ 2 := pow_le_pow_left₀ (ODE.en_nonneg _) hv 2
+        have : ((e ^ 2 / f ^ 2 : ℚ) : ℝ) * ODE.en w ^ 2 ≤ ((e ^ 2 / f ^ 2 : ℚ) : ℝ) * f ^ 2 :=
+          mul_le_mul_of_nonneg_left hv2 (by positivity)
+        refine this.trans (le_of_eq ?_)
+        push_cast
+        field_simp
+      nlinarith [ODE.en_nonneg (mv (change P Q') w)]
+  · rw [← mv_sub]
+    refine en_mv_le_of Q' (fun j => ?_) hsq he
+    have e1 : (v - y) j = mv P (mv Q v - mv Q y) j := by rw [← mv_sub, mv_mv hinv]
+    rw [e1]
+    refine (abs_mv_le P _ j).trans ?_
+    push_cast
+    exact mul_le_mul_of_nonneg_left hv (by exact_mod_cast
+      (Finset.sum_nonneg fun _ _ => abs_nonneg _ : (0 : ℚ) ≤ rowAbs P j))
+
+/-- A trajectory checked in new coordinates with slope tables. Step `i` uses coordinates
+`(P i, Q i)` with `P i · Q i = I`; it starts with error `E i` and ends with error `F i` (lengths in
+its coordinates). The start error `δ` of the state becomes `allAbs (Q 0) · δ ≤ E 0`, and where the
+coordinates change, `NodeOk` carries the error over. -/
+def TrajOkM (fs : Fin n → Formula) (P Q : ℕ → Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
+    (N : ℕ) (T : ℕ → ℚ) (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E F : ℕ → ℚ) (Eps : ℕ → Fin n → ℚ)
     (Eta Ks : ℕ → ℚ) (R : ℚ) : Prop :=
-  IsInv P Q ∧ allAbs Q * δ ≤ E 0 ∧
-    ∀ i < N, StepOkM fs P Q params (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) (E i) (Eps i)
-      (Eta i) (Ks i) R (E (i + 1))
+  allAbs (Q 0) * δ ≤ E 0 ∧
+    ∀ i < N, IsInv (P i) (Q i) ∧
+      StepOkM fs (P i) (Q i) params (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) (E i) (Eps i)
+        (Eta i) (Ks i) R (F i) ∧
+      (i + 1 < N → NodeOk (P i) (Q i) (P (i + 1)) (Q (i + 1)) (F i) (E (i + 1)))
 
-instance (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
-    (N : ℕ) (T : ℕ → ℚ) (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E : ℕ → ℚ) (Eps : ℕ → Fin n → ℚ)
+instance (fs : Fin n → Formula) (P Q : ℕ → Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
+    (N : ℕ) (T : ℕ → ℚ) (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E F : ℕ → ℚ) (Eps : ℕ → Fin n → ℚ)
     (Eta Ks : ℕ → ℚ) (R : ℚ) :
-    Decidable (TrajOkM fs P Q params N T Y M δ E Eps Eta Ks R) := by
+    Decidable (TrajOkM fs P Q params N T Y M δ E F Eps Eta Ks R) := by
   unfold TrajOkM; infer_instance
+
+/-- The limit check: on step `i`, value `j` widened by `rowAbs (P i) j · max (E i) (F i)` stays
+within its limits (where given). -/
+def LimitsOkM (P : ℕ → Fin n → Fin n → ℚ) (N : ℕ) (Y M : ℕ → Fin n → ℚ) (E F : ℕ → ℚ)
+    (low high : Fin n → Option ℚ) : Prop :=
+  ∀ i < N, ∀ j : Fin n,
+    (∀ l ∈ low j, l ≤ lowQ (Y i) (M i) (Y (i + 1)) (rowAbs (P i) j * max (E i) (F i)) j) ∧
+    (∀ u ∈ high j, highQ (Y i) (M i) (Y (i + 1)) (rowAbs (P i) j * max (E i) (F i)) j ≤ u)
+
+instance (P : ℕ → Fin n → Fin n → ℚ) (N : ℕ) (Y M : ℕ → Fin n → ℚ) (E F : ℕ → ℚ)
+    (low high : Fin n → Option ℚ) : Decidable (LimitsOkM P N Y M E F low high) := by
+  unfold LimitsOkM; infer_instance
 
 /-- **Every true solution that starts within `δ` of the first state (in every value) stays within
 the limits at every time from `T 0` to `T N`.** -/
-theorem within_limitsM {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ}
+theorem within_limitsM {fs : Fin n → Formula} {P Q : ℕ → Fin n → Fin n → ℚ}
     {params : Array (Interval ℚ)} {N : ℕ} (hN : 0 < N) {T : ℕ → ℚ} {Y M : ℕ → Fin n → ℚ}
-    {δ : ℚ} {E : ℕ → ℚ} {Eps : ℕ → Fin n → ℚ} {Eta Ks : ℕ → ℚ} {R : ℚ}
-    {low high : Fin n → Option ℚ} (h : TrajOkM fs P Q params N T Y M δ E Eps Eta Ks R)
-    (hl : LimitsOkQ (rowAbs P) N Y M E low high)
+    {δ : ℚ} {E F : ℕ → ℚ} {Eps : ℕ → Fin n → ℚ} {Eta Ks : ℕ → ℚ} {R : ℚ}
+    {low high : Fin n → Option ℚ} (h : TrajOkM fs P Q params N T Y M δ E F Eps Eta Ks R)
+    (hl : LimitsOkM P N Y M E F low high)
     {p : ℕ → ℝ} (hp : ParamsIn params p)
     {x : ℝ → Fin n → ℝ} (hc : ContinuousOn x (Icc (T 0 : ℝ) (T N)))
     (hx : ∀ t ∈ Ico (T 0 : ℝ) (T N), HasDerivWithinAt x (field fs p t (x t)) (Ici t) t)
     (h0 : ‖x (T 0) - toRv (Y 0)‖ ≤ δ) {t : ℝ} (ht : t ∈ Icc (T 0 : ℝ) (T N)) (j : Fin n) :
     (∀ l ∈ low j, (l : ℝ) ≤ x t j) ∧ (∀ u ∈ high j, x t j ≤ u) := by
-  obtain ⟨hinv, hE0, hs⟩ := h
-  have hT : ∀ i < N, T i < T (i + 1) := fun i hi => (hs i hi).1
+  obtain ⟨hE0, hs⟩ := h
+  have hT : ∀ i < N, T i < T (i + 1) := fun i hi => (hs i hi).2.1.1
   have hmono := times_mono hT
-  have hw0 : ODE.en (mv Q (x (T 0)) - mv Q (toRv (Y 0))) ≤ E 0 := by
+  have hw0 : ODE.en (mv (Q 0) (x (T 0)) - mv (Q 0) (toRv (Y 0))) ≤ E 0 := by
     rw [← mv_sub]
-    refine (en_mv_le Q (ε := δ) fun k => ?_).trans (by exact_mod_cast hE0)
+    refine (en_mv_le (Q 0) (ε := δ) fun k => ?_).trans (by exact_mod_cast hE0)
     have := norm_le_pi_norm (x (T 0) - toRv (Y 0)) k
     rw [Real.norm_eq_abs] at this
     exact this.trans h0
@@ -484,33 +600,51 @@ theorem within_limitsM {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ}
     apply Icc_subset_Icc
     · exact_mod_cast hmono 0 i (by omega) (by omega)
     · exact_mod_cast hmono (i + 1) N (by omega) le_rfl
-  have stepAt : ∀ i < N, ODE.en (mv Q (x (T i)) - mv Q (toRv (Y i))) ≤ E i →
+  have stepAt : ∀ i < N, ODE.en (mv (Q i) (x (T i)) - mv (Q i) (toRv (Y i))) ≤ E i →
       (∀ t ∈ Icc (T i : ℝ) (T (i + 1)),
-        ODE.en (mv Q (x t) - mv Q (path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t)) ≤
-          max (E i) (E (i + 1))) ∧
-      ODE.en (mv Q (x (T (i + 1))) - mv Q (toRv (Y (i + 1)))) ≤ E (i + 1) := fun i hi hstart =>
-    step_boundM hinv (hs i hi) hp (hc.mono (hsub i hi))
+        ODE.en (mv (Q i) (x t) - mv (Q i) (path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t)) ≤
+          max (E i) (F i)) ∧
+      ODE.en (mv (Q i) (x (T (i + 1))) - mv (Q i) (toRv (Y (i + 1)))) ≤ F i :=
+    fun i hi hstart =>
+    step_boundM (hs i hi).1 (hs i hi).2.1 hp (hc.mono (hsub i hi))
       (fun t ht => hx t ⟨(hsub i hi ⟨ht.1, ht.2.le⟩).1, lt_of_lt_of_le ht.2
         (hsub i hi ⟨ht.1.trans ht.2.le, le_rfl⟩).2⟩) hstart
-  have node : ∀ i ≤ N, ODE.en (mv Q (x (T i)) - mv Q (toRv (Y i))) ≤ E i := by
+  have node : ∀ i < N, ODE.en (mv (Q i) (x (T i)) - mv (Q i) (toRv (Y i))) ≤ E i := by
     intro i
     induction i with
     | zero => intro _; exact hw0
-    | succ i ih => intro hi; exact (stepAt i (by omega) (ih (by omega))).2
+    | succ i ih =>
+      intro hi
+      have hend := (stepAt i (by omega) (ih (by omega))).2
+      exact node_le (hs i (by omega)).1 ((hs i (by omega)).2.2 hi) hend
   obtain ⟨i, hi, hti⟩ := cover N hN hT ht.1 ht.2
-  have hb := (stepAt i hi (node i hi.le)).1 t hti
-  refine limits_of_near hl hi (hT i hi) hti j ?_
+  have hb := (stepAt i hi (node i hi)).1 t hti
   -- Back in the state: `x = P (Q x)`.
   set y := path (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1)) t
-  have e2 : x t j - y j = mv P (mv Q (x t) - mv Q y) j := by
-    rw [← mv_sub, mv_mv hinv]; rfl
-  rw [e2]
-  refine (abs_mv_le P _ j).trans ?_
-  have hb' : ODE.en (mv Q (x t) - mv Q y) ≤ ((stepErr E i : ℚ) : ℝ) := by
-    simpa only [stepErr, Rat.cast_max] using hb
-  push_cast
-  exact mul_le_mul_of_nonneg_left hb' (by exact_mod_cast
-    (Finset.sum_nonneg fun _ _ => abs_nonneg _ : (0 : ℚ) ≤ rowAbs P j))
+  have e2 : x t j - y j = mv (P i) (mv (Q i) (x t) - mv (Q i) y) j := by
+    rw [← mv_sub, mv_mv (hs i hi).1]; rfl
+  have hv : |x t j - y j| ≤ ((rowAbs (P i) j * max (E i) (F i) : ℚ) : ℝ) := by
+    rw [e2]
+    refine (abs_mv_le (P i) _ j).trans ?_
+    push_cast
+    exact mul_le_mul_of_nonneg_left (by exact_mod_cast hb) (by exact_mod_cast
+      (Finset.sum_nonneg fun _ _ => abs_nonneg _ : (0 : ℚ) ≤ rowAbs (P i) j))
+  have hm := path_mem (hT i hi) (Y i) (M i) (Y (i + 1)) (le_rfl : (0 : ℚ) ≤ 0) hti j
+  have hv' := abs_le.1 hv
+  obtain ⟨hl1, hl2⟩ := hl i hi j
+  simp only [lowQ, highQ] at hm hl1 hl2
+  push_cast at hm hv'
+  constructor
+  · intro l hlj
+    have c : (l : ℝ) ≤ ((min (Y i j) (Y (i + 1) j) - max (bend (Y i) (M i) (Y (i + 1)) j) 0 / 4 -
+        rowAbs (P i) j * max (E i) (F i) : ℚ) : ℝ) := by exact_mod_cast hl1 l hlj
+    push_cast at c
+    linarith [hm.1]
+  · intro u huj
+    have c : ((max (Y i j) (Y (i + 1) j) + max (-bend (Y i) (M i) (Y (i + 1)) j) 0 / 4 +
+        rowAbs (P i) j * max (E i) (F i) : ℚ) : ℝ) ≤ u := by exact_mod_cast hl2 u huj
+    push_cast at c
+    linarith [hm.2]
 
 end ODEMatrix
 

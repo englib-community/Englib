@@ -1703,3 +1703,12 @@ example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mu
   #[⟨0, 1⟩, ⟨0, 1⟩] (-1)
 #guard !ODEMatrix.rateOkB (n := 1) (fun _ => .neg (.var 0)) (fun _ _ => 1) (fun _ _ => 1)
   #[⟨0, 1⟩, ⟨0, 1⟩] (-2)
+
+-- Changing coordinates: with the same coordinates the error carries over as it is. Going from
+-- P = Q = 1 to P = 2, Q = 1/2 halves every length, so an error of 1 becomes 1/2 (not 1/3).
+#guard decide (ODEMatrix.NodeOk (n := 1) (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 1)
+  (fun _ _ => 1) 1 1)
+#guard decide (ODEMatrix.NodeOk (n := 1) (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 2)
+  (fun _ _ => 1 / 2) 1 (1 / 2))
+#guard !decide (ODEMatrix.NodeOk (n := 1) (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 2)
+  (fun _ _ => 1 / 2) 1 (1 / 3))

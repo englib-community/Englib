@@ -120,19 +120,19 @@ lemma le_roundUp (q : ℚ) : q ≤ roundUp q := by
 measured by their largest value (`Englib.Core.ODECheck`); with new coordinates `P`, `Q`, errors are
 measured as one length in those coordinates, with slope tables (`Englib.Core.ODEMatrix`). -/
 def TrajGood {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
-    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (EpsV : ℕ → Fin n → ℚ) (Eta : ℕ → ℚ)
-    (R : ℚ) (low high : Fin n → Option ℚ) :
-    Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ)) → Prop
+    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E F Eps Ks : ℕ → ℚ) (EpsV : ℕ → Fin n → ℚ)
+    (Eta : ℕ → ℚ) (R : ℚ) (low high : Fin n → Option ℚ) :
+    Option ((ℕ → Fin n → Fin n → ℚ) × (ℕ → Fin n → Fin n → ℚ)) → Prop
   | none => ODEPath.TrajOkQ fs params N T Y M δ E Eps Ks R ∧
       ODEPath.LimitsOkQ (fun _ => 1) N Y M E low high
-  | some (P, Q) => ODEMatrix.TrajOkM fs P Q params N T Y M δ E EpsV Eta Ks R ∧
-      ODEPath.LimitsOkQ (ODECoord.rowAbs P) N Y M E low high
+  | some (P, Q) => ODEMatrix.TrajOkM fs P Q params N T Y M δ E F EpsV Eta Ks R ∧
+      ODEMatrix.LimitsOkM P N Y M E F low high
 
 instance {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
-    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (EpsV : ℕ → Fin n → ℚ) (Eta : ℕ → ℚ)
-    (R : ℚ) (low high : Fin n → Option ℚ)
-    (c : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ))) :
-    Decidable (TrajGood fs params N T Y M δ E Eps Ks EpsV Eta R low high c) := by
+    (Y M : ℕ → Fin n → ℚ) (δ : ℚ) (E F Eps Ks : ℕ → ℚ) (EpsV : ℕ → Fin n → ℚ)
+    (Eta : ℕ → ℚ) (R : ℚ) (low high : Fin n → Option ℚ)
+    (c : Option ((ℕ → Fin n → Fin n → ℚ) × (ℕ → Fin n → Fin n → ℚ))) :
+    Decidable (TrajGood fs params N T Y M δ E F Eps Ks EpsV Eta R low high c) := by
   cases c with
   | none => unfold TrajGood; infer_instance
   | some PQ => unfold TrajGood; infer_instance
@@ -157,8 +157,12 @@ structure VerifiedTrajectory where
   M : ℕ → Fin n → ℚ
   /-- Start error, in every state value. -/
   δ : ℚ
-  /-- Proved error at each time (largest value, or length in the new coordinates). -/
+  /-- Proved error at the start of each step (largest value, or length in the step's new
+  coordinates). -/
   E : ℕ → ℚ
+  /-- Proved error at the end of each step, in the step's coordinates (used with new
+  coordinates). -/
+  F : ℕ → ℚ
   /-- Defect on each step. -/
   Eps : ℕ → ℚ
   /-- Defect of each equation on each step (used with new coordinates). -/
@@ -173,12 +177,14 @@ structure VerifiedTrajectory where
   low : Fin n → Option ℚ
   /-- Highest values allowed. -/
   high : Fin n → Option ℚ
-  /-- New coordinates, if any. -/
-  coords : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ))
+  /-- New coordinates of each step, if any. -/
+  coords : Option ((ℕ → Fin n → Fin n → ℚ) × (ℕ → Fin n → Fin n → ℚ))
+  /-- How many times the checker found new coordinates along the way, for messages. -/
+  changes : ℕ
   /-- Largest error of a state value, for messages. -/
   worst : ℚ
   /-- **Proof**: every step passes its checks, and the widened path stays within the limits. -/
-  ok : TrajGood fs params N T Y M δ E Eps Ks EpsV Eta R low high coords
+  ok : TrajGood fs params N T Y M δ E F Eps Ks EpsV Eta R low high coords
 
 /-- **Every true solution stays within the limits at every time from the first to the last**, for
 parameters in their ranges and a true start within `δ` of the first state in every value. -/
@@ -260,6 +266,11 @@ def readMatrix (name : String) (n : ℕ) (a : Array (Array RatLit)) :
   for row in a, k in [0:n] do checkVector s!"{name}[{k}]" row n
   pure fun i k => entry a i k
 
+/-- When a step passes but its errors grow, the checker tries new coordinates; after a try that
+did not help, it waits this many steps before trying again. This only saves time: the proof does
+not depend on it. -/
+def retryGap : ℕ := 50
+
 /-- Validate a raw `trajectory` certificate. -/
 def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := do
   unless c.kind = "trajectory" do throw s!"kind: expected \"trajectory\", got \"{c.kind}\""
@@ -306,63 +317,126 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
       pure fun k => (a.getD k none).map RatLit.toRat
   let low ← lim c.low "low"
   let high ← lim c.high "high"
-  -- New coordinates, if any.
-  let coords ← match c.coordinates with
-    | none =>
-      if c.findCoordinates = some true then do
-        let (Pm, Qm) ← AutoCoord.find n fs params (T 0) (Y 0)
-        let P : Fin n → Fin n → ℚ := fun i j => AutoCoord.get Pm i j
-        let Q : Fin n → Fin n → ℚ := fun i j => AutoCoord.get Qm i j
-        unless decide (ODECoord.IsInv P Q) do
-          throw "findCoordinates: the coordinates found are not exact inverses"
-        pure (some (P, Q))
-      else pure none
+  -- New coordinates at the start, if any (as stored matrices).
+  let toMat (A : Fin n → Fin n → ℚ) : AutoCoord.Mat :=
+    Array.ofFn fun (a : Fin n) => Array.ofFn fun (b : Fin n) => A a b
+  let mf (A : AutoCoord.Mat) : Fin n → Fin n → ℚ := fun a b => AutoCoord.get A a b
+  let findHere (k : ℕ) : Except String (AutoCoord.Mat × AutoCoord.Mat) := do
+    let (Pm, Qm) ← AutoCoord.find n fs params (T k) (Y k)
+    unless decide (ODECoord.IsInv (mf Pm) (mf Qm)) do
+      throw s!"findCoordinates: the coordinates found at step {k} are not exact inverses"
+    pure (Pm, Qm)
+  let canFind := c.coordinates.isNone && c.findCoordinates = some true
+  let start ← match c.coordinates with
+    | none => if canFind then some <$> findHere 0 else pure none
     | some cl => do
       let P ← readMatrix "coordinates.P" n cl.P
       let Q ← readMatrix "coordinates.Q" n cl.Q
       unless decide (ODECoord.IsInv P Q) do
         throw "coordinates: P times Q is not the identity matrix"
-      pure (some (P, Q))
+      pure (some (toMat P, toMat Q))
   -- The start error, as a length in the new coordinates if there are any.
-  let E0 := match coords with
+  let E0 := match start with
     | none => δ
-    | some (_, Q) => ODECoord.allAbs Q * δ
+    | some (_, Qm) => ODECoord.allAbs (mf Qm) * δ
   -- The proof needs a start error above 0; a larger one is still true.
   let E0 := max (roundUp E0) (1 / errorScale)
   unless E0 < R do throw s!"startError: the start error {showDecUp E0 9} must be below the radius"
-  -- Step by step: defect, rate, error.
+  -- Step by step: defect, rate, error. With new coordinates, a step that fails is tried once
+  -- more with coordinates found at its start (when the checker may find them), and the error is
+  -- carried over to them.
+  let mut cur := start
+  let mut Ps : Array AutoCoord.Mat := #[]
+  let mut Qs : Array AutoCoord.Mat := #[]
+  let mut changes : ℕ := 0
+  let mut lastTry : ℕ := 0
   let mut E : Array ℚ := #[E0]
+  let mut F : Array ℚ := #[]
   let mut Eps : Array ℚ := #[]
   let mut EpsV : Array (Array ℚ) := #[]
   let mut Eta : Array ℚ := #[]
   let mut Ks : Array ℚ := #[]
   for i in [0:N] do
-    let (ε, εs, η, K, e) ← stepNumbers coords fs params c.state i (T i) (T (i + 1)) (Y i) (M i)
-      (Y (i + 1)) (E.getD i 0) R
+    let pq := cur.map fun (Pm, Qm) => (mf Pm, mf Qm)
+    let r := stepNumbers pq fs params c.state i (T i) (T (i + 1)) (Y i) (M i) (Y (i + 1))
+      (E.getD i 0) R
+    -- New coordinates found at the start of this step, with the error carried over to them
+    -- (`NodeOk`) and the step's numbers in them. Computed only when wanted.
+    let attempt (_ : Unit) :
+        Except String ((ℚ × Array ℚ × ℚ × ℚ × ℚ) × AutoCoord.Mat × AutoCoord.Mat × ℚ) := do
+      let some (Pm, _) := cur | throw "no coordinates"
+      let (Pn, Qn) ← findHere i
+      let f := F.getD (i - 1) 0
+      -- Each state value within `rowAbs P j · f`, then Pythagoras in the new coordinates.
+      let sq := ∑ r, ODEMatrix.defIn (mf Qn) (fun j => ODECoord.rowAbs (mf Pm) j * f) r ^ 2
+      -- Or through `C = Q' P`, which is better when the coordinates change only a little.
+      let G := ODEMatrix.gram (ODEMatrix.change (mf Pm) (mf Qn))
+      let g := (List.finRange n).foldl (fun m r => max m (ODEMatrix.rateOf G G r)) 0
+      let Ei := min (sqrtUp sq) (sqrtUp (g * f ^ 2))
+      let v ← stepNumbers (some (mf Pn, mf Qn)) fs params c.state i (T i) (T (i + 1)) (Y i)
+        (M i) (Y (i + 1)) Ei R
+      pure (v, Pn, Qn, Ei)
+    -- New coordinates are tried when the step fails or its errors grow (rate above 0).
+    let wantNew := canFind && 0 < i && match r with
+      | .ok (_, _, _, K, _) => decide (0 < K) && lastTry + retryGap ≤ i
+      | .error _ => true
+    let (ε, εs, η, K, e) ← match r with
+      | .ok v =>
+        if wantNew then
+          lastTry := i
+          match attempt () with
+          | .ok (v', Pn, Qn, Ei) =>
+            -- Keep the new coordinates only if the step ends with a smaller error.
+            if v'.2.2.2.2 < v.2.2.2.2 then
+              E := E.set! i Ei
+              cur := some (Pn, Qn)
+              changes := changes + 1
+              pure v'
+            else pure v
+          | .error _ => pure v
+        else pure v
+      | .error msg =>
+        unless wantNew do throw msg
+        match attempt () with
+        | .ok (v', Pn, Qn, Ei) =>
+          E := E.set! i Ei
+          cur := some (Pn, Qn)
+          changes := changes + 1
+          pure v'
+        | .error msg2 => throw s!"{msg2} (with new coordinates found at step {i})"
+    if let some (Pm, Qm) := cur then
+      Ps := Ps.push Pm
+      Qs := Qs.push Qm
     E := E.push e
+    F := F.push e
     Eps := Eps.push ε
     EpsV := EpsV.push εs
     Eta := Eta.push η
     Ks := Ks.push K
   let Ef : ℕ → ℚ := fun i => E.getD i 0
+  let Ff : ℕ → ℚ := fun i => F.getD i 0
   let Epsf : ℕ → ℚ := fun i => Eps.getD i 0
   let EpsVf : ℕ → Fin n → ℚ := fun i k => (EpsV.getD i #[]).getD k 0
   let Etaf : ℕ → ℚ := fun i => Eta.getD i 0
   let Ksf : ℕ → ℚ := fun i => Ks.getD i 0
-  -- How much each state value is widened, per unit of error.
-  let factor : Fin n → ℚ := match coords with
-    | none => fun _ => 1
-    | some (P, _) => ODECoord.rowAbs P
-  let worst := (List.finRange n).foldl (fun m k => max m (factor k * E.foldl max 0)) 0
+  let coords : Option ((ℕ → Fin n → Fin n → ℚ) × (ℕ → Fin n → Fin n → ℚ)) := match start with
+    | none => none
+    | some _ => some (fun i => mf (Ps.getD i #[]), fun i => mf (Qs.getD i #[]))
+  -- How much value `k` is widened on step `i`.
+  let widen (i : ℕ) (k : Fin n) : ℚ := match coords with
+    | none => ODECheck.stepErr Ef i
+    | some (P, _) => ODECoord.rowAbs (P i) k * max (Ef i) (Ff i)
+  let worst := (List.range N).foldl (fun m i =>
+    (List.finRange n).foldl (fun m k => max m (widen i k)) m) 0
   if hN : 0 < N then
-    if hok : TrajGood fs params N T Y M δ Ef Epsf Ksf EpsVf Etaf R low high coords then
-      pure ⟨n, fs, params, N, hN, T, Y, M, δ, Ef, Epsf, EpsVf, Etaf, Ksf, R, low, high, coords,
-        worst, hok⟩
+    if hok : TrajGood fs params N T Y M δ Ef Ff Epsf Ksf EpsVf Etaf R low high coords then
+      pure ⟨n, fs, params, N, hN, T, Y, M, δ, Ef, Ff, Epsf, EpsVf, Etaf, Ksf, R, low, high,
+        coords, changes, worst, hok⟩
     else
       -- Find the first step and value beyond a limit, for the message.
       for i in [0:N] do
         for k in List.finRange n do
-          let w := factor k * ODECheck.stepErr Ef i
+          let w := widen i k
           let lo := ODEPath.lowQ (Y i) (M i) (Y (i + 1)) w k
           let hi := ODEPath.highQ (Y i) (M i) (Y (i + 1)) w k
           if let some l := low k then
