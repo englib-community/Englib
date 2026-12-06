@@ -1817,3 +1817,8 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- At least 2 of 3 independent events of probability at most 1/10: at most 3/100 − 2/1000 = 7/250.
 #guard (FaultTree.bounds true (fun _ => (0, 1 / 10))
   (.vote 2 (.cons (.basic 0) (.cons (.basic 1) (.cons (.basic 2) .nil))))).2 = 7 / 250
+
+-- Counting frequencies: K = [[2, −1], [−1, 2]] and M = I have λ = 1 and 3. One `λ` lies below
+-- 3/2, two below 4.
+#guard Cert.negCount (!![2, -1; -1, 2] - (3 / 2 : ℚ) • !![1, 0; 0, 1]) = some 1
+#guard Cert.negCount (!![2, -1; -1, 2] - (4 : ℚ) • !![1, 0; 0, 1]) = some 2

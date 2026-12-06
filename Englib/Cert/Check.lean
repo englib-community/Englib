@@ -50,6 +50,7 @@ import Englib.Cert.Core.Modes
 import Englib.Cert.Core.BarError
 import Englib.Cert.Core.DesignCode
 import Englib.Cert.Core.FaultTree
+import Englib.Cert.Core.ModeFrequencies
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -142,6 +143,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
 `root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`, `design-code`, `fault-tree`,
+`mode-frequencies`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -552,6 +554,14 @@ def simpleKindsB (kind contents : String) :
       ["the equations are the right model",
         "the parameter ranges cover the real values",
         "a solution outside the boxes is not ruled out"])
+  else if kind == "mode-frequencies" then some <| do
+    let V ← verifyModeFrequenciesJson contents
+    let claims := V.claims.map fun (k, lo, hi) =>
+      s!"frequency {k} in [{showDec lo 6}, {showDecUp hi 6}) Hz"
+    pure ("frequencies-located",
+      s!"  ({"; ".intercalate claims}; counted from the lowest, with repeats); ",
+      ["K and M are the right model of the structure (stiffness, mass, supports)",
+        "damping and nonlinear effects are not included"])
   else if kind == "fault-tree" then some <| do
     let V ← verifyFaultTreeJson contents
     let hi := (FaultTree.bounds V.indep V.p V.t).2

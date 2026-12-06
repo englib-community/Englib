@@ -1606,6 +1606,21 @@ the nodes. Then `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the e
 1947), and `L η² / (2a) ≤ tol²` gives the bound at every point. It covers bars only: no
 triangles or solids yet.
 
+# Mode-frequencies certificates
+
+A `mode-frequencies` certificate gives the stiffness matrix `K` (symmetric), the mass matrix `M`,
+and `modes`: claims `{"mode": k, "lo": a, "hi": b}`, "frequency number `k` lies in `[a, b)` hertz"
+(number 1 is the lowest; repeated frequencies count once each). Schema:
+[`schemas/mode-frequencies.schema.json`](../schemas/mode-frequencies.schema.json); definitions:
+`Englib/Core/ModeCount.lean`, `Englib/Core/ModeBasis.lean`,
+`Englib/Cert/Core/ModeFrequencies.lean`.
+
+**What it proves**: the structure has a full set of modes, and in every full set at most `k − 1`
+frequencies are below `a` and at least `k` are below `b`. The checker never computes a frequency.
+It factors `K − σ M = L D Lᵀ` with fractions just above `a` and just below `b`, and counts the
+negative entries of `D`: that count is the number of frequencies below `σ` (Sylvester's law of
+inertia, proved in Lean). Mode shapes are not checked.
+
 # Frequency-bands certificates
 
 A `frequency-bands` certificate gives the stiffness matrix `K` and the mass matrix `M` (consistent

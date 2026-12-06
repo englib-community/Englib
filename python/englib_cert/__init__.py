@@ -2453,6 +2453,57 @@ def bar_error_certificate(*, a, c=0, load, nodes, values, tol) -> dict:
             "nodes": [r(v) for v in nodes], "values": [r(v) for v in values], "tol": r(tol)}
 
 
+def _count_below(K, M, lam) -> int:
+    """How many natural frequencies have ``λ < lam``: the negative pivots of ``K − lam M``
+    (floats; only used to choose brackets, which the checker then proves exactly)."""
+    n = len(K)
+    A = [[float(K[i][j]) - lam * float(M[i][j]) for j in range(n)] for i in range(n)]
+    neg = 0
+    for k in range(n):
+        d = A[k][k]
+        if d == 0:
+            d = 1e-300
+        neg += d < 0
+        for i in range(k + 1, n):
+            f = A[i][k] / d
+            for j in range(k + 1, n):
+                A[i][j] -= f * A[k][j]
+    return neg
+
+
+def mode_brackets(K, M, count, rel=0.01, digits=6):
+    """Brackets ``(mode, lo, hi)`` in hertz for the lowest ``count`` frequencies, each about
+    ``rel`` wide on either side, found by bisection on the pivot count (floats, not trusted)."""
+    import math
+    out = []
+    for k in range(1, count + 1):
+        lo, hi = 0.0, 1.0
+        while _count_below(K, M, hi) < k:
+            hi *= 2
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if _count_below(K, M, mid) < k:
+                lo = mid
+            else:
+                hi = mid
+        f = math.sqrt(hi) / (2 * math.pi)
+        q = Fraction(10) ** digits
+        out.append((k, Fraction(math.floor(f * (1 - rel) * q)) / q,
+                    Fraction(math.ceil(f * (1 + rel) * q)) / q))
+    return out
+
+
+def mode_frequencies_certificate(*, K, M, modes) -> dict:
+    """A ``mode-frequencies`` certificate: ``K`` (symmetric) and ``M``, and ``modes``
+    ``(mode, lo, hi)``: frequency number ``mode`` (1 is the lowest) lies in ``[lo, hi)`` hertz.
+    ``mode_brackets`` gives such claims."""
+    def mat(A):
+        return [[_rat(_frac(v, 10**12)) for v in row] for row in A]
+    return {"kind": "mode-frequencies", "K": mat(K), "M": mat(M),
+            "modes": [{"mode": int(k), "lo": _rat(_frac(lo, 10**12)),
+                       "hi": _rat(_frac(hi, 10**12))} for k, lo, hi in modes]}
+
+
 def frequency_bands_certificate(*, K, M, above=None, bands=()) -> dict:
     """A ``frequency-bands`` certificate: stiffness ``K`` and mass ``M`` (square, consistent
     units, exact or rounded to fractions), a frequency ``above`` (hertz) that every natural

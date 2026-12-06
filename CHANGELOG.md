@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `Core.ModeCount`, `Core.ModeBasis` and the certificate kind `mode-frequencies`: frequency number
+  `k` of a structure lies in a given range, proved by counting negative pivots of `K − σ M`
+  (Sylvester's law of inertia); a full set of modes exists (spectral theorem). Example: the three
+  frequencies of a frame, each within 1 %.
 - Fault trees: "at least `k` of `n`" gates (for example 2-out-of-3 voting), with inputs that can
   be whole sub-trees, with and without independent failures. Example: a protection system with
   three sensors.
