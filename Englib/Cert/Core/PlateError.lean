@@ -3,7 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Hypercircle2
+import Englib.Core.PlateGoal
 import Englib.Cert.Basic
 
 /-!
@@ -54,6 +54,22 @@ open Lean
 
 namespace Englib.Cert
 
+/-- The quantity-of-interest part of a certificate (optional). -/
+structure PlateGoalLit where
+  /-- The weight `j`, one polynomial per cell: the quantity is `Σ ∫ j u`. -/
+  weight : Array (Array (Array (Array RatLit)))
+  /-- The finite element solution of the dual problem `−a Δz + c z = j`, per cell. -/
+  zh : Array (Array (Array (Array RatLit)))
+  /-- First part of the balanced flux of the dual problem. -/
+  tx : Array (Array (Array (Array RatLit)))
+  /-- Second part of the balanced flux of the dual problem. -/
+  ty : Array (Array (Array (Array RatLit)))
+  /-- Claimed lower end of the quantity. -/
+  lo : RatLit
+  /-- Claimed upper end of the quantity. -/
+  hi : RatLit
+  deriving FromJson, ToJson
+
 /-- Raw (untrusted) certificate. -/
 structure PlateErrorLit where
   /-- Must be `"plate-error"`. -/
@@ -86,6 +102,8 @@ structure PlateErrorLit where
   insulated : Option (Array String) := none
   /-- The claimed bound on the energy norm of the error. -/
   tol : RatLit
+  /-- A quantity of interest and its claimed range (optional). -/
+  goal : Option PlateGoalLit := none
   deriving FromJson, ToJson
 
 /-- A polynomial in `x` and `y` from its JSON rows. -/
@@ -203,5 +221,105 @@ def verifyPlateErrorJson (s : String) : Except String VerifiedPlateError := do
   let j ← Json.parse s
   let c ← fromJson? (α := PlateErrorLit) j
   verifyPlateError c
+
+/-! ### A quantity of interest -/
+
+/-- A checked range for a quantity of interest. -/
+structure VerifiedPlateGoal where
+  /-- The plate. -/
+  P : Hypercircle2.Plate
+  /-- The weight. -/
+  jl : ℕ → ℕ → List (List ℚ)
+  /-- The dual finite element solution. -/
+  zh : ℕ → ℕ → List (List ℚ)
+  /-- First part of the dual flux. -/
+  tx : ℕ → ℕ → List (List ℚ)
+  /-- Second part of the dual flux. -/
+  ty : ℕ → ℕ → List (List ℚ)
+  /-- Lower end. -/
+  lo : ℚ
+  /-- Upper end. -/
+  hi : ℚ
+  /-- **Proof**: the checks of the plate. -/
+  ok : P.ok = true
+  /-- **Proof**: the checks of the dual plate. -/
+  okD : (P.dual jl zh tx ty).ok = true
+  /-- **Proof**: `lo ≤ J_h ≤ hi`. -/
+  hlo : lo ≤ P.goalVal jl zh ∧ P.goalVal jl zh ≤ hi
+  /-- **Proof**: `η² η*² ≤ m²`, with `m` the distance from `J_h` to the nearer end. -/
+  bound : P.eta2 * (P.dual jl zh tx ty).eta2 ≤
+    min (P.goalVal jl zh - lo) (hi - P.goalVal jl zh) ^ 2
+
+/-- **The quantity of interest lies in `[lo, hi]`**: for every exact solution `u` of the plate
+and every exact solution `z` of the dual plate (both smooth inside each cell and matching
+across cell edges, `Hypercircle2.Plate.Sol`), `lo ≤ Σ ∫ j u ≤ hi`. -/
+theorem VerifiedPlateGoal.within (V : VerifiedPlateGoal) (S : V.P.Sol)
+    (Z : (V.P.dual V.jl V.zh V.tx V.ty).Sol) :
+    (V.lo : ℝ) ≤ ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
+        ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z ∧
+      ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
+        ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z ≤ V.hi := by
+  have h := Hypercircle2.Plate.goal_le (Hypercircle2.Plate.facts V.ok)
+    (Hypercircle2.Plate.facts V.okD) S Z
+  set J := ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
+    ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z
+  set m := min (V.P.goalVal V.jl V.zh - V.lo) (V.hi - V.P.goalVal V.jl V.zh)
+  have hm1 : m ≤ V.P.goalVal V.jl V.zh - V.lo := min_le_left _ _
+  have hm2 : m ≤ V.hi - V.P.goalVal V.jl V.zh := min_le_right _ _
+  have hm0 : 0 ≤ m := le_min (by linarith [V.hlo.1]) (by linarith [V.hlo.2])
+  have hb : ((V.P.eta2 * (V.P.dual V.jl V.zh V.tx V.ty).eta2 : ℚ) : ℝ) ≤ (m : ℝ) ^ 2 := by
+    exact_mod_cast V.bound
+  push_cast at hb
+  have hsq : (J - V.P.goalVal V.jl V.zh) ^ 2 ≤ (m : ℝ) ^ 2 := h.trans hb
+  have m0 : (0 : ℝ) ≤ m := by exact_mod_cast hm0
+  have m1 : (m : ℝ) ≤ V.P.goalVal V.jl V.zh - V.lo := by exact_mod_cast hm1
+  have m2 : (m : ℝ) ≤ V.hi - V.P.goalVal V.jl V.zh := by exact_mod_cast hm2
+  have up : J - V.P.goalVal V.jl V.zh ≤ m := by nlinarith
+  have dn : -(m : ℝ) ≤ J - V.P.goalVal V.jl V.zh := by nlinarith
+  constructor <;> linarith
+
+/-- Check the cells of a plate and say which one fails (for messages). -/
+def plateCellErrors (what : String) (P : Hypercircle2.Plate) : Except String Unit := do
+  for i in [0:P.N] do
+    for j in [0:P.M] do
+      unless Poly2.isZero (Poly2.add (Poly2.add (Poly2.add (Poly2.dx (P.sx i j))
+          (Poly2.dy (P.sy i j))) (P.f i j)) (Poly2.smul (-P.c i j) (P.uh i j))) do
+        throw s!"{what}cell ({i}, {j}): the flux does not balance the load"
+      unless P.cellOk i j do
+        throw s!"{what}cell ({i}, {j}): the solution is not continuous or not 0 on a held edge, \
+          or the flux jumps across an edge or is not 0 on an insulated one"
+
+/-- Validate the `goal` of a raw `plate-error` certificate; `none` when it has none. -/
+def verifyPlateGoal (c : PlateErrorLit) : Except String (Option VerifiedPlateGoal) := do
+  let some g := c.goal | return none
+  let V ← verifyPlateError c
+  let P := V.P
+  for (nm, A) in [("weight", g.weight), ("zh", g.zh), ("tx", g.tx), ("ty", g.ty)] do
+    unless A.size = P.N do throw s!"goal.{nm}: need {P.N} columns of cells, got {A.size}"
+    for col in A, i in [0:P.N] do
+      unless col.size = P.M do throw s!"goal.{nm}[{i}]: need {P.M} cells, got {col.size}"
+      for p in col, j in [0:P.M] do
+        for r in p, k in [0:p.size] do checkVector s!"goal.{nm}[{i}][{j}][{k}]" r r.size
+  checkVector "goal.lo" #[g.lo, g.hi] 2
+  let jl := cellPoly g.weight
+  let zh := cellPoly g.zh
+  let tx := cellPoly g.tx
+  let ty := cellPoly g.ty
+  let D := P.dual jl zh tx ty
+  plateCellErrors "goal: dual problem, " D
+  unless D.ok do throw "goal: the dual problem fails its checks"
+  let jh := P.goalVal jl zh
+  let lo := g.lo.toRat
+  let hi := g.hi.toRat
+  unless decide (lo ≤ jh ∧ jh ≤ hi) do
+    throw s!"goal: the computed value {showDec jh 9} is outside [{showDec lo 9}, {showDec hi 9}]"
+  let e2 := P.eta2 * D.eta2
+  unless decide (e2 ≤ min (jh - lo) (hi - jh) ^ 2) do
+    throw s!"goal: the range may be too narrow: the value is {showDec jh 9} and the smallest \
+      half-width that can be proved is about {showDecUp (plateSqrtUp e2) 9}"
+  if h : P.ok = true ∧ D.ok = true ∧ (lo ≤ jh ∧ jh ≤ hi) ∧ e2 ≤ min (jh - lo) (hi - jh) ^ 2 then
+    return some ⟨P, jl, zh, tx, ty, lo, hi, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+  else
+    throw "goal: the check failed"
 
 end Englib.Cert

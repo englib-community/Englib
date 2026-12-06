@@ -3508,6 +3508,83 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
     return out
 
 
+def _p2_mul(p, q):
+    """Product of two polynomials in ``x`` and ``y`` (rows: powers of ``x``)."""
+    out = [[Fraction(0)] * (max((len(r) for r in p), default=0) + max((len(r) for r in q),
+                                                                     default=0))
+           for _ in range(len(p) + len(q))]
+    for k, r in enumerate(p):
+        for l, c in enumerate(r):
+            for k2, r2 in enumerate(q):
+                for l2, c2 in enumerate(r2):
+                    out[k + k2][l + l2] += c * c2
+    return out
+
+
+def _p2_intrect(p, x0, x1, y0, y1):
+    """The exact integral of ``p`` over ``[x0, x1] × [y0, y1]`` (fractions)."""
+    tot = Fraction(0)
+    for k, r in enumerate(p):
+        ix = (Fraction(x1) ** (k + 1) - Fraction(x0) ** (k + 1)) / (k + 1)
+        for l, c in enumerate(r):
+            tot += c * ix * (Fraction(y1) ** (l + 1) - Fraction(y0) ** (l + 1)) / (l + 1)
+    return tot
+
+
+def plate_goal(cert, weight, digits=12):
+    """Add a ``goal`` to a ``plate-error`` certificate: a guaranteed range for the quantity
+    ``J(u) = Σ ∫ weight · u`` over the cells (``weight[i][j]`` is a polynomial per cell; for
+    the average over a region, ``1 / area`` on its cells and ``[]`` elsewhere).
+
+    It solves the dual problem ``−a Δz + c z = weight`` (same grid, materials and edges, held
+    edges at 0) with bilinear elements and builds its balanced flux. The checker proves that
+    for every exact solution, ``J(u)`` lies in ``[lo, hi]``, with ``J_h ± tol · tol*`` (the two
+    energy bounds) rounded outward. Returns a new certificate."""
+    def q(r):
+        return Fraction(r["num"], r["den"])
+
+    def poly(P):
+        return [[q(c) for c in row] for row in P]
+    xs = [q(v) for v in cert["x"]]
+    ys = [q(v) for v in cert["y"]]
+    N, M = len(xs) - 1, len(ys) - 1
+    a_cells = ([[q(v) for v in col] for col in cert["aCells"]] if "aCells" in cert
+               else [[q(cert["a"])] * M for _ in range(N)])
+    c0 = q(cert["c"]) if "c" in cert else Fraction(0)
+    c_cells = ([[q(v) for v in col] for col in cert["cCells"]] if "cCells" in cert
+               else [[c0] * M for _ in range(N)])
+    f_cells = ([[poly(P) for P in col] for col in cert["fCells"]] if "fCells" in cert
+               else [[poly(cert["f"])] * M for _ in range(N)])
+    w_cells = [[[[Fraction(c) for c in row] for row in weight[i][j]] for j in range(M)]
+               for i in range(N)]
+    ins = cert.get("insulated", [])
+    Z = plate_fem(a=1, f=[], x=xs, y=ys, insulated=ins, a_cells=a_cells, c_cells=c_cells,
+                  f_cells=w_cells)
+    dual = plate_error_certificate(a=1, f=[], x=xs, y=ys, U=Z, insulated=ins, a_cells=a_cells,
+                                   c_cells=c_cells, f_cells=w_cells, digits=digits)
+    jh = Fraction(0)
+    for i in range(N):
+        for j in range(M):
+            uh = poly(cert["uh"][i][j])
+            zh = poly(dual["uh"][i][j])
+            g = _p2_add(_p2_add(_p2_mul(w_cells[i][j], uh), _p2_mul(f_cells[i][j], zh)),
+                        _p2_scale(-1, _p2_add(
+                            _p2_scale(a_cells[i][j], _p2_add(
+                                _p2_mul(_p2_dx(zh), _p2_dx(uh)), _p2_mul(_p2_dy(zh), _p2_dy(uh)))),
+                            _p2_scale(c_cells[i][j], _p2_mul(zh, uh)))))
+            jh += _p2_intrect(g, xs[i], xs[i + 1], ys[j], ys[j + 1])
+    r = q(cert["tol"]) * q(dual["tol"])
+    den = 10 ** digits
+    lo = Fraction(math.floor((jh - r) * den), den)
+    hi = Fraction(math.ceil((jh + r) * den), den)
+    out = dict(cert)
+    out["goal"] = {"weight": [[[[_rat(c) for c in row] for row in w_cells[i][j]]
+                               for j in range(M)] for i in range(N)],
+                   "zh": dual["uh"], "tx": dual["sx"], "ty": dual["sy"],
+                   "lo": _rat(lo), "hi": _rat(hi)}
+    return out
+
+
 def _q2(nodes, i, t):
     """Value at t of the quadratic Lagrange polynomial that is 1 at nodes[i] (floats)."""
     v = 1.0

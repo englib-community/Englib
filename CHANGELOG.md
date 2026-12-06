@@ -9,6 +9,10 @@ All notable changes to Englib are documented here. The format follows
 - `mode-frequencies`: a claim can carry a computed mode shape and a lowest MAC. The checker
   proves the mode is alone in its range and the (mass-weighted) MAC with the true mode is at
   least the claimed value (`Core.ModeShape`). Example: the three mode shapes of a frame.
+- `plate-error`: a guaranteed range for one number from the solution (`goal`), such as the
+  average over a region: the number lies within `η η*` of a value computed exactly, where `η*`
+  is the energy bound of a second, dual problem (`Core.PlateGoal`). Example: the average flux in
+  the fuel, proved within ±0.4 %.
 - `buckling`: claims on the higher buckling factors (`modes`): factor number `k` lies in a given
   range, proved by counting negative pivots (`ModeCount.card_buckle`,
   `Cert.Core.BucklingModes`). Example: the first three buckling loads of a pinned column with

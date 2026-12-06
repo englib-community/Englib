@@ -281,6 +281,7 @@ import Englib.Core.ODEEuclid
 import Englib.Core.ODEMatrix
 import Englib.Core.ODEPath
 import Englib.Core.Pin
+import Englib.Core.PlateGoal
 import Englib.Core.Poly
 import Englib.Core.Poly2
 import Englib.Core.Potential

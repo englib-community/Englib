@@ -114,6 +114,62 @@
           "$ref": "#/$defs/poly"
         }
       }
+    },
+    "goal": {
+      "type": "object",
+      "required": [
+        "weight",
+        "zh",
+        "tx",
+        "ty",
+        "lo",
+        "hi"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "weight": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/poly"
+            }
+          }
+        },
+        "zh": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/poly"
+            }
+          }
+        },
+        "tx": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/poly"
+            }
+          }
+        },
+        "ty": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/poly"
+            }
+          }
+        },
+        "lo": {
+          "$ref": "#/$defs/rat"
+        },
+        "hi": {
+          "$ref": "#/$defs/rat"
+        }
+      }
     }
   },
   "$defs": {

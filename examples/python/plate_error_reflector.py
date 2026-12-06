@@ -11,6 +11,10 @@ for every exact flux that is smooth inside each cell and has the same value and 
 flow (D ∂u/∂x) on both sides of every cell edge. The source is chosen so that the exact flux is
 known, so the script also prints the true error. All data are invented.
 
+It also bounds one number an engineer wants: the average flux over the fuel region. An energy
+bound says nothing about single points in 2D, but this average gets a guaranteed range, from
+a second (dual) problem whose load is the averaging weight.
+
 Model: -D (u_xx + u_yy) + Σa u = S(x, y), with D, Σa and S given per cell.
 
 Usage:
@@ -25,8 +29,9 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, plate_error_certificate, plate_fem, _p2_add,
-                         _p2_dx, _p2_dy, _p2_eval, _p2_outer, _p2_scale, _cell_points)
+from englib_cert import (ENGLIB_HOME, check, plate_error_certificate, plate_fem, plate_goal,
+                         _p2_add, _p2_dx, _p2_dy, _p2_eval, _p2_intrect, _p2_outer, _p2_scale,
+                         _cell_points)
 
 D_FUEL, D_REFL = F(12, 10), F(9, 10)            # diffusion coefficients, cm
 SA_FUEL, SA_REFL = F(3, 100), F(1, 100)         # absorption cross-sections, 1/cm
@@ -71,10 +76,25 @@ U = plate_fem(a=1, f=[], x=X, y=Y, insulated=CUT, a_cells=A_CELLS, c_cells=C_CEL
 GOOD = {"plate_error_reflector": plate_error_certificate(
     a=1, f=[], x=X, y=Y, U=U, insulated=CUT, a_cells=A_CELLS, c_cells=C_CELLS,
     f_cells=F_CELLS)}
+# The average flux over the fuel: weight 1 / (fuel area) on the fuel cells, 0 elsewhere.
+FUEL_AREA = EDGE * WIDTH
+WEIGHT = [[[[F(1, FUEL_AREA)]] if fuel(i) else [] for _ in range(M)] for i in range(N)]
+GOOD["plate_error_reflector_average"] = plate_goal(GOOD["plate_error_reflector"], WEIGHT)
+TRUE_AVERAGE = sum(_p2_intrect(exact(i), X[i], X[i + 1], Y[j], Y[j + 1])
+                   for i in range(N) if fuel(i) for j in range(M)) / FUEL_AREA
+
 # The reflector given the fuel's absorption: the flux no longer balances the source. Refused.
 _bad = dict(GOOD["plate_error_reflector"])
 _bad["cCells"] = [[{"num": 3, "den": 100}] * M for _ in range(N)]
-BAD = {"plate_error_reflector_wrong_absorption": _bad}
+# Claiming a range ten times narrower than the proof gives: refused.
+_narrow = json.loads(json.dumps(GOOD["plate_error_reflector_average"]))
+_g = _narrow["goal"]
+_lo, _hi = F(_g["lo"]["num"], _g["lo"]["den"]), F(_g["hi"]["num"], _g["hi"]["den"])
+_mid, _half = (_lo + _hi) / 2, (_hi - _lo) / 20
+_g["lo"] = {"num": (_mid - _half).numerator, "den": (_mid - _half).denominator}
+_g["hi"] = {"num": (_mid + _half).numerator, "den": (_mid + _half).denominator}
+BAD = {"plate_error_reflector_wrong_absorption": _bad,
+       "plate_error_reflector_average_narrow": _narrow}
 
 
 def true_error() -> float:
@@ -106,7 +126,11 @@ def main() -> int:
     print(f"flux at the centre (finite elements): {U[0][0]:.4e} n/cm²/s "
           f"(exact {exact_centre:.4e})")
     print(f"proved bound on the error, energy norm: {tol:.4e}")
-    print(f"true error (known exact flux):          {true_error():.4e}\n")
+    print(f"true error (known exact flux):          {true_error():.4e}")
+    g = GOOD["plate_error_reflector_average"]["goal"]
+    lo, hi = g["lo"]["num"] / g["lo"]["den"], g["hi"]["num"] / g["hi"]["den"]
+    print(f"average flux in the fuel, proved range: [{lo:.5e}, {hi:.5e}]")
+    print(f"average flux in the fuel, exact:         {float(TRUE_AVERAGE):.5e}\n")
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True

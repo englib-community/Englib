@@ -1832,6 +1832,14 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard Cert.bShapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 (1 / 2) (5 / 2) ![1, 1] (99 / 100)
 #guard !Cert.bShapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 (1 / 2) (5 / 2) ![1, 1 / 2] (99 / 100)
 
+-- A quantity of interest on one cell [0, 1]², load f = 1, uh = 0, weight 1, zh = 1:
+-- J_h = ∫ f zh = 1.
+#guard
+  let P : Hypercircle2.Plate := ⟨fun _ _ => 1, fun _ _ => [[1]], 1, 1, fun i => i, fun j => j,
+    fun _ _ => [], fun _ _ => [], fun _ _ => [], [], false, false, false, false,
+    fun _ _ => 0⟩
+  P.goalVal (fun _ _ => [[1]]) (fun _ _ => [[1]]) = 1
+
 -- Plate error, one cell [0, 1]²: uh = 0, load f = 1, flux (−x, 0). It balances the load, and
 -- η² = ∫∫ x² = 1/3.
 #guard

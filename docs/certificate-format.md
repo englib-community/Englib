@@ -1657,6 +1657,23 @@ plus the curl of a fitted biquadratic `ψ`; the
 balance then holds exactly whatever `ψ` is. Keeping `ψ` constant along each insulated edge makes
 the flux across it exactly 0.
 
+**A quantity of interest** (optional `goal`). An energy bound says nothing about the error at
+one point in 2D. But one number from the solution often matters most: the average temperature
+over a region, or the average flux in a fuel zone. Such a number is `J(u) = Σ ∫ weight · u` over
+the cells. `goal` gives the `weight` (one polynomial per cell; for an average, `1 / area` on the
+region's cells and `[]` elsewhere), and a solution of a second problem, the **dual** problem
+`−a Δz + c z = weight`, with the same grid, materials and edges, and its held edges at 0: its
+finite element solution `zh` and a balanced flux `tx`, `ty`. It also gives the claimed range
+`[lo, hi]`.
+
+The checker tests the dual problem like the first one. Then it computes, exactly,
+`J_h = Σ ∫ (weight · uh + f · zh − a ∇zh · ∇uh − c zh uh)`, and checks that `J_h` lies in
+`[lo, hi]` with room `m` on both sides, where `η² η*² ≤ m²` (the two energy bounds).
+It proves that for every exact solution `u` and every exact dual solution `z` (both of the kind
+above), `J(u)` lies in `[lo, hi]` (`Core.PlateGoal`, `Cert.VerifiedPlateGoal.within`).
+It does not prove that the exact dual solution exists. Where a material boundary meets a held
+edge, it may not be smooth enough. The Python helper `plate_goal` adds a goal to a certificate.
+
 # Mode-frequencies certificates
 
 A `mode-frequencies` certificate gives the stiffness matrix `K` (symmetric), the mass matrix `M`,
