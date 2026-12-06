@@ -32,11 +32,21 @@ K2 = 2 * A * C
 LOAD = [[0, K2 * LY, -K2], [K2 * LX], [-K2]]
 
 U = plate_fem(a=A, f=LOAD, x=X, y=Y)
-GOOD = {"plate_error_heat": plate_error_certificate(a=A, f=LOAD, x=X, y=Y, U=U)}
+
+# Second case: the left edge rests against insulation (no heat crosses it) and the other edges
+# are held at 20 °C. Exact solution: u = 20 + C (LX² − x²) y (LY − y), in °C.
+LOAD2 = [[K2 * LX * LX, K2 * LY, -K2], [], [-K2]]   # 2 A C (y (LY − y) + LX² − x²)
+U2 = plate_fem(a=A, f=LOAD2, x=X, y=Y, g=[[20]], insulated=["left"])
+
+GOOD = {"plate_error_heat": plate_error_certificate(a=A, f=LOAD, x=X, y=Y, U=U),
+        "plate_error_heat_insulated": plate_error_certificate(
+            a=A, f=LOAD2, x=X, y=Y, U=U2, g=[[20]], insulated=["left"])}
 # A claim ten times too small is refused.
 _bad = plate_error_certificate(a=A, f=LOAD, x=X, y=Y, U=U)
 _bad["tol"] = {"num": _bad["tol"]["num"], "den": _bad["tol"]["den"] * 10}
-BAD = {"plate_error_heat_too_small": _bad}
+# Claiming that the right edge is insulated too: heat does flow across it, so this is refused.
+_bad2 = dict(GOOD["plate_error_heat_insulated"], insulated=["left", "right"])
+BAD = {"plate_error_heat_too_small": _bad, "plate_error_heat_wrong_edge": _bad2}
 
 
 def energy_norm() -> float:

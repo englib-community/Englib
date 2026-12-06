@@ -599,7 +599,8 @@ def simpleKindsB (kind contents : String) :
     pure ("error-bounded",
       s!"  (the energy of the error of every exact solution, Σ ∫ a |∇u − ∇u_h|², is at most \
         {showDecUp V.tol 9}², on {V.P.N} × {V.P.M} cells); ",
-      ["the equation -a Δu = f, its constant, its load and u = 0 on the edges are the right model",
+      ["the equation -a Δu = f, its constant, its load and its edge conditions are the right \
+          model",
         "the exact solution is smooth (continuous second derivatives on the closed plate)",
         "the bound is on the energy of the error, not on the error at each point"])
   else if kind == "frequency-bands" then some <| do

@@ -15,17 +15,21 @@ import Englib.Cert.Basic
   "f": [[{"num": 200000, "den": 1}]],
   "x": [ ... ], "y": [ ... ],
   "uh": [[ <polynomial>, ... ], ...], "sx": [[ ... ]], "sy": [[ ... ]],
+  "g": [[{"num": 20, "den": 1}]], "insulated": ["left"],
   "tol": {"num": 3, "den": 1000} }
 ```
 
-The model is `−a (∂²u/∂x² + ∂²u/∂y²) = f(x, y)` on the rectangle `[x₀, x_N] × [y₀, y_M]`, with
-`u = 0` on its edges (steady heat in a plate, a membrane, torsion). A polynomial in `x` and `y` is
+The model is `−a (∂²u/∂x² + ∂²u/∂y²) = f(x, y)` on the rectangle `[x₀, x_N] × [y₀, y_M]`
+(steady heat in a plate, a membrane, torsion). The edges named in `insulated` (`"left"`,
+`"right"`, `"bottom"`, `"top"`) have no flow across them; the others are held at `u = g`, a
+polynomial (0 if `g` is left out). A polynomial in `x` and `y` is
 a list of rows: row `k` holds the coefficients of `xᵏ y⁰, xᵏ y¹, …`. `x` and `y` are the grid
 lines. `uh[i][j]` is the finite element solution on cell `[xᵢ, xᵢ₊₁] × [yⱼ, yⱼ₊₁]`, and
 `sx[i][j]`, `sy[i][j]` a balanced flux built by the producer.
 
-The checker tests with exact fractions that `uh` is continuous and 0 on the edges, that the flux
-balances the load exactly in every cell, and that its normal part is continuous across edges.
+The checker tests with exact fractions that `uh` is continuous and equals `g` on the held edges,
+that the flux balances the load exactly in every cell, and that its normal part is continuous
+across inner edges and 0 on insulated ones.
 Then it proves that for **every** exact solution `u` (with continuous second derivatives), the
 energy of the error `Σ ∫ a |∇u − ∇u_h|²` is at most `tol²` (`Englib.Core.Hypercircle2`).
 
@@ -64,6 +68,10 @@ structure PlateErrorLit where
   sx : Array (Array (Array (Array RatLit)))
   /-- Second part of the balanced flux, per cell. -/
   sy : Array (Array (Array (Array RatLit)))
+  /-- The value of `u` on the held edges (0 if left out). -/
+  g : Option (Array (Array RatLit)) := none
+  /-- The insulated edges, among `"left"`, `"right"`, `"bottom"`, `"top"` (none if left out). -/
+  insulated : Option (Array String) := none
   /-- The claimed bound on the energy norm of the error. -/
   tol : RatLit
   deriving FromJson, ToJson
@@ -78,8 +86,11 @@ def cellPoly (A : Array (Array (Array (Array RatLit)))) (i j : ℕ) : List (List
 
 /-- The plate described by a certificate. -/
 def plateOf (c : PlateErrorLit) : Hypercircle2.Plate :=
+  let ins := c.insulated.getD #[]
   ⟨c.a.toRat, poly2Of c.f, c.x.size - 1, c.y.size - 1, fun i => (c.x.getD i ⟨0, 1⟩).toRat,
-    fun j => (c.y.getD j ⟨0, 1⟩).toRat, cellPoly c.uh, cellPoly c.sx, cellPoly c.sy⟩
+    fun j => (c.y.getD j ⟨0, 1⟩).toRat, cellPoly c.uh, cellPoly c.sx, cellPoly c.sy,
+    poly2Of (c.g.getD #[]), ins.contains "left", ins.contains "right", ins.contains "bottom",
+    ins.contains "top"⟩
 
 /-- A checked certificate. -/
 structure VerifiedPlateError where
@@ -93,7 +104,8 @@ structure VerifiedPlateError where
   bound : P.eta2 ≤ tol ^ 2
 
 /-- **The energy of the error is at most `tol²`**: for every exact solution `u` (with continuous
-second derivatives on the plate, `Hypercircle2.Plate.Sol`), `Σ ∫ a |∇u − ∇u_h|² ≤ tol²` over the
+second derivatives on the plate, `u = g` on the held edges and no flow across the insulated ones,
+`Hypercircle2.Plate.Sol`), `Σ ∫ a |∇u − ∇u_h|² ≤ tol²` over the
 cells. -/
 theorem VerifiedPlateError.energy_le (V : VerifiedPlateError) (S : V.P.Sol) :
     ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M, S.energy i j ≤ (V.tol : ℝ) ^ 2 :=
@@ -110,6 +122,10 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
   checkVector "x" c.x c.x.size
   checkVector "y" c.y c.y.size
   for r in c.f, k in [0:c.f.size] do checkVector s!"f[{k}]" r r.size
+  for r in c.g.getD #[], k in [0:(c.g.getD #[]).size] do checkVector s!"g[{k}]" r r.size
+  for nm in c.insulated.getD #[] do
+    unless ["left", "right", "bottom", "top"].contains nm do
+      throw s!"insulated: unknown edge \"{nm}\" (use left, right, bottom, top)"
   if c.x.size < 2 then throw "x: need at least two grid lines"
   if c.y.size < 2 then throw "y: need at least two grid lines"
   let N := c.x.size - 1
@@ -133,8 +149,8 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
       unless Poly2.isZero (Poly2.add (Poly2.add (Poly2.dx (P.sx i j)) (Poly2.dy (P.sy i j))) P.f)
         do throw s!"cell ({i}, {j}): the flux does not balance the load (∂sx/∂x + ∂sy/∂y + f ≠ 0)"
       unless P.cellOk i j do
-        throw s!"cell ({i}, {j}): uh is not continuous or not 0 on the edges, or the normal \
-          flux jumps across an edge"
+        throw s!"cell ({i}, {j}): uh is not continuous or differs from g on a held edge, or \
+          the normal flux jumps across an edge or is not 0 on an insulated one"
   unless P.ok do throw "the check failed"
   let e2 := P.eta2
   unless decide (e2 ≤ tol ^ 2) do

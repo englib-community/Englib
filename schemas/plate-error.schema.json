@@ -69,6 +69,21 @@
     },
     "tol": {
       "$ref": "#/$defs/rat"
+    },
+    "g": {
+      "$ref": "#/$defs/poly"
+    },
+    "insulated": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "left",
+          "right",
+          "bottom",
+          "top"
+        ]
+      }
     }
   },
   "$defs": {
