@@ -269,6 +269,7 @@ import Englib.Core.HeatCycle
 import Englib.Core.Hypercircle
 import Englib.Core.Hypercircle2
 import Englib.Core.Hypercircle3
+import Englib.Core.HypercircleTri
 import Englib.Core.Interval
 import Englib.Core.Krawczyk
 import Englib.Core.LimitAnalysis
@@ -290,6 +291,7 @@ import Englib.Core.PlateGoal
 import Englib.Core.Poly
 import Englib.Core.Poly2
 import Englib.Core.Poly3
+import Englib.Core.PolyTri
 import Englib.Core.Potential
 import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv

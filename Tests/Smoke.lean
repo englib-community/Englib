@@ -1886,6 +1886,18 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
     fun _ _ _ => false, fun _ _ _ => false, fun _ _ _ => false⟩
   (P [[], [[-1]]]).ok && (P [[], [[-1]]]).eta2 == 1 / 3 && !(P [[], [[1]]]).ok
 
+-- The area of the triangle (0,0), (1,0), (0,1) is 1/2, and the integral of x over it is 1/6.
+#guard PolyTri.intTri [[1]] (0, 0) (1, 0) (0, 1) = 1 / 2
+#guard PolyTri.intTri [[], [1]] (0, 0) (1, 0) (0, 1) = 1 / 6
+
+-- One triangle, (0,0), (1,0), (0,1), −Δu = 1 held at 0 on all three sides, u_h = 0: the flux
+-- σ = (−x, 0) balances the load, and η² = ∫ x² = 1/12. The flux σ = (x, 0) does not.
+#guard
+  let M (s : List (List ℚ)) : HyperTri.Mesh := ⟨1, fun _ i => [(0, 0), (1, 0), (0, 1)][i]!,
+    fun _ => 1, fun _ => 0, fun _ => [[1]], fun _ => [], fun _ => s, fun _ => [], [],
+    fun _ _ => (0, 0), fun _ _ => 2⟩
+  (M [[], [-1]]).ok && (M [[], [-1]]).eta2 == 1 / 12 && !(M [[], [1]]).ok
+
 -- The checker refuses a certificate with a field its kind does not know (here a misspelt
 -- `insulatedX`), and lets through one whose fields are all known.
 #guard Cert.unknownField "plate-error" "{\"kind\": \"plate-error\", \"insulatedx\": []}" ==

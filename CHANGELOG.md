@@ -35,6 +35,10 @@ All notable changes to Englib are documented here. The format follows
   balanced flux brick by brick). Example: the neutron flux in a fuel block with a reflector, on
   two meshes: proved within about 37 % (in energy) on the coarse mesh and 10 % on the refined
   one; a claim of 10 % for the coarse mesh is refused (`examples/python/brick_source_block.py`).
+- `Core.HypercircleTri`: a proved bound on the error of finite elements on a mesh of triangles
+  (Prager–Synge). The checker verifies a balanced flux exactly; then the error in energy is at
+  most a number it computes with fractions, whatever the true solution. `Core.PolyTri` gives
+  the exact integral of a polynomial over a triangle.
 - `Core.DivTri`: the divergence theorem on any triangle (the first step towards finite elements
   on triangle meshes). The field must be continuous on the closed triangle; its derivatives need
   only be integrable, so they may blow up near the sides and corners.
