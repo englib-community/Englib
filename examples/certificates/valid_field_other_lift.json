@@ -1,0 +1,60 @@
+{
+ "kind": "fault-tree",
+ "events": [
+  {
+   "name": "main drive",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 1,
+    "den": 50
+   }
+  },
+  {
+   "name": "emergency lowering",
+   "lo": {
+    "num": 1,
+    "den": 1000
+   },
+   "hi": {
+    "num": 1,
+    "den": 200
+   }
+  },
+  {
+   "name": "door controller",
+   "lo": {
+    "num": 1,
+    "den": 10000
+   },
+   "hi": {
+    "num": 1,
+    "den": 2000
+   }
+  }
+ ],
+ "independent": true,
+ "top": {
+  "or": [
+   {
+    "and": [
+     {
+      "event": 0
+     },
+     {
+      "event": 1
+     }
+    ]
+   },
+   {
+    "event": 2
+   }
+  ]
+ },
+ "limit": {
+  "num": 1,
+  "den": 1000
+ }
+}

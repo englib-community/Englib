@@ -13,6 +13,9 @@ All notable changes to Englib are documented here. The format follows
   ranges. Wide parameter ranges are cut into pieces, each with its own box. Examples: three
   reservoirs joined at one junction (4 boxes), and the voltage at a load fed by one line, where a
   second, collapsed solution exists outside the box.
+- `examples/python/new_checks_by_field.py`: one example per field for the newer checkers
+  (`fault-tree`, `frequency-bands`, `bar-error`, `equations`), from a MEMS sensor to a bond
+  yield, with invalid cases that are refused.
 - `Core.FaultTree` and the certificate kind `fault-tree`: the probability of a system failure
   is at most a limit, from ranges for the probabilities of its basic events. Independent events
   use the product rule; otherwise the bounds hold whatever the dependence. Example: loss of

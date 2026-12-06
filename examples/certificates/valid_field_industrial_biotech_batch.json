@@ -1,0 +1,92 @@
+{
+ "kind": "fault-tree",
+ "events": [
+  {
+   "name": "contamination",
+   "lo": {
+    "num": 1,
+    "den": 1000
+   },
+   "hi": {
+    "num": 3,
+    "den": 1000
+   }
+  },
+  {
+   "name": "agitator",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 1,
+    "den": 50
+   }
+  },
+  {
+   "name": "standby agitator",
+   "lo": {
+    "num": 1,
+    "den": 50
+   },
+   "hi": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "name": "temperature control",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 3,
+    "den": 100
+   }
+  },
+  {
+   "name": "alarm",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 1,
+    "den": 50
+   }
+  }
+ ],
+ "independent": true,
+ "top": {
+  "or": [
+   {
+    "event": 0
+   },
+   {
+    "and": [
+     {
+      "event": 1
+     },
+     {
+      "event": 2
+     }
+    ]
+   },
+   {
+    "and": [
+     {
+      "event": 3
+     },
+     {
+      "event": 4
+     }
+    ]
+   }
+  ]
+ },
+ "limit": {
+  "num": 1,
+  "den": 100
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "kind": "fault-tree",
+ "events": [
+  {
+   "name": "front circuit",
+   "lo": {
+    "num": 1,
+    "den": 1000
+   },
+   "hi": {
+    "num": 1,
+    "den": 500
+   }
+  },
+  {
+   "name": "rear circuit",
+   "lo": {
+    "num": 1,
+    "den": 1000
+   },
+   "hi": {
+    "num": 1,
+    "den": 500
+   }
+  },
+  {
+   "name": "pedal linkage",
+   "lo": {
+    "num": 1,
+    "den": 10000000
+   },
+   "hi": {
+    "num": 1,
+    "den": 1000000
+   }
+  }
+ ],
+ "independent": true,
+ "top": {
+  "or": [
+   {
+    "and": [
+     {
+      "event": 0
+     },
+     {
+      "event": 1
+     }
+    ]
+   },
+   {
+    "event": 2
+   }
+  ]
+ },
+ "limit": {
+  "num": 1,
+  "den": 100000
+ }
+}

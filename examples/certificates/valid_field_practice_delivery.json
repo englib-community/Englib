@@ -1,0 +1,60 @@
+{
+ "kind": "fault-tree",
+ "events": [
+  {
+   "name": "supplier late",
+   "lo": {
+    "num": 1,
+    "den": 10
+   },
+   "hi": {
+    "num": 1,
+    "den": 5
+   }
+  },
+  {
+   "name": "backup late",
+   "lo": {
+    "num": 1,
+    "den": 10
+   },
+   "hi": {
+    "num": 3,
+    "den": 10
+   }
+  },
+  {
+   "name": "permit refused",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 1,
+    "den": 50
+   }
+  }
+ ],
+ "independent": true,
+ "top": {
+  "or": [
+   {
+    "and": [
+     {
+      "event": 0
+     },
+     {
+      "event": 1
+     }
+    ]
+   },
+   {
+    "event": 2
+   }
+  ]
+ },
+ "limit": {
+  "num": 1,
+  "den": 10
+ }
+}

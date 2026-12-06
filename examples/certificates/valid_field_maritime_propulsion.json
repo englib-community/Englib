@@ -1,0 +1,92 @@
+{
+ "kind": "fault-tree",
+ "events": [
+  {
+   "name": "engine 1",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 3,
+    "den": 100
+   }
+  },
+  {
+   "name": "engine 2",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 3,
+    "den": 100
+   }
+  },
+  {
+   "name": "shaft",
+   "lo": {
+    "num": 1,
+    "den": 100000
+   },
+   "hi": {
+    "num": 1,
+    "den": 10000
+   }
+  },
+  {
+   "name": "fuel pump A",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 1,
+    "den": 50
+   }
+  },
+  {
+   "name": "fuel pump B",
+   "lo": {
+    "num": 1,
+    "den": 100
+   },
+   "hi": {
+    "num": 1,
+    "den": 50
+   }
+  }
+ ],
+ "independent": true,
+ "top": {
+  "or": [
+   {
+    "and": [
+     {
+      "event": 0
+     },
+     {
+      "event": 1
+     }
+    ]
+   },
+   {
+    "event": 2
+   },
+   {
+    "and": [
+     {
+      "event": 3
+     },
+     {
+      "event": 4
+     }
+    ]
+   }
+  ]
+ },
+ "limit": {
+  "num": 1,
+  "den": 500
+ }
+}
