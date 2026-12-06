@@ -1870,3 +1870,9 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- λ ∈ [0, 2) gives MAC 1; the shape (1, 0) does not reach MAC 0.9 (its MAC is 1/2).
 #guard Cert.shapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 0 (1 / 5) ![1, 1] 1
 #guard !Cert.shapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 0 (1 / 5) ![1, 0] (9 / 10)
+
+-- Polynomials in three variables: the integral of 1 over the unit cube is 1; of x y z over
+-- [0, 2]³ it is 2 · 2 · 2 = 8; the derivative of x y z along y is x z.
+#guard Poly3.intBox [[[1]]] 0 1 0 1 0 1 = 1
+#guard Poly3.intBox [[], [[], [0, 1]]] 0 2 0 2 0 2 = 8
+#guard Poly3.dy [[], [[], [0, 1]]] = [[], [[0, 1], []]]

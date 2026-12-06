@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Core.Poly2
+import Englib.Core.Div3
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
@@ -93,45 +94,6 @@ open Poly2
 
 /-- The four corners of the box `[a, b] × [c, d]`. -/
 def corners (a b c d : ℝ) : Set (ℝ × ℝ) := {(a, c), (a, d), (b, c), (b, d)}
-
-/-- The width cut off each side, `(b − a) / (2 (n + 2))`: small, and shrinking to 0. -/
-noncomputable def cut (a b : ℝ) (n : ℕ) : ℝ := (b - a) / (2 * ((n : ℝ) + 2))
-
-/-- The cut is positive. -/
-lemma cut_pos {a b : ℝ} (h : a < b) (n : ℕ) : 0 < cut a b n := by
-  unfold cut; apply div_pos (by linarith); positivity
-
-/-- After the cut, the interval is still not empty. -/
-lemma cut_lt {a b : ℝ} (h : a < b) (n : ℕ) : a + cut a b n < b - cut a b n := by
-  have : cut a b n ≤ (b - a) / 4 := by
-    unfold cut
-    apply div_le_div_of_nonneg_left (by linarith) (by norm_num)
-    have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    linarith
-  linarith
-
-/-- The cut shrinks as `n` grows. -/
-lemma cut_anti {a b : ℝ} (h : a < b) : Antitone (cut a b) := by
-  intro m n hmn
-  unfold cut
-  apply div_le_div_of_nonneg_left (by linarith) (by positivity)
-  have : (m : ℝ) ≤ n := by exact_mod_cast hmn
-  linarith
-
-/-- The cut tends to 0. -/
-lemma cut_tendsto (a b : ℝ) : Tendsto (cut a b) atTop (𝓝 0) := by
-  unfold cut
-  apply tendsto_const_nhds.div_atTop
-  apply Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 2)
-  exact tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop
-
-/-- Every point strictly inside `(a, b)` is eventually inside `[a + cut, b − cut]`. -/
-lemma cut_eventually {a b t : ℝ} (ht : t ∈ Ioo a b) :
-    ∃ n, a + cut a b n < t ∧ t < b - cut a b n := by
-  have e : ∀ᶠ n in atTop, cut a b n < min (t - a) (b - t) :=
-    (cut_tendsto a b).eventually (gt_mem_nhds (lt_min (by linarith [ht.1]) (by linarith [ht.2])))
-  obtain ⟨n, hn⟩ := e.exists
-  exact ⟨n, by linarith [min_le_left (t - a) (b - t)], by linarith [min_le_right (t - a) (b - t)]⟩
 
 /-- A point strictly between the left and right sides is not a corner. -/
 lemma not_corner {a b c d : ℝ} {z : ℝ × ℝ} (h : z.1 ∈ Ioo a b) : z ∉ corners a b c d := by

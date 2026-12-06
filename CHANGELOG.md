@@ -22,6 +22,9 @@ All notable changes to Englib are documented here. The format follows
   Example: the average neutron flux in fuel around a control-rod channel (a quarter model with
   a hole), proved in [17.475, 17.845] n/cm²/s; the value without the rod is refused
   (`examples/python/plate_rod_channel.py`).
+- `Core.Poly3`: polynomials in three variables, with exact derivatives, values on planes and
+  integrals over boxes. `Core.Div3`: the divergence theorem on a box in three dimensions, also
+  for fields that blow up along the box's edges (the first steps towards 3D bricks).
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block
