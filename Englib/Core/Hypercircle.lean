@@ -43,8 +43,8 @@ All numbers are computed with exact fractions; the integrals of polynomials are 
 
 The exact solution is assumed differentiable twice at every point of `[0, L]` (two-sided
 derivatives, as for a solution on a slightly longer bar), with `u''` continuous there. Only bars
-are covered: meshes in two or three dimensions need integrals over triangles and weak solutions,
-which are not formalised here.
+are covered here; `Englib.Core.Hypercircle2` covers rectangular plates. Triangles, solids and weak
+solutions are not formalised.
 -/
 
 open Set intervalIntegral MeasureTheory

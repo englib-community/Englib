@@ -1603,8 +1603,30 @@ fixed end values), and a bound `tol`. Schema:
 derivative) is within `tol` of the finite element solution at every point of the bar. The checker
 builds, with exact fractions, a flux `σ` with `σ' = c u_h − load` on each element, continuous at
 the nodes. Then `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the error (Prager and Synge,
-1947), and `L η² / (2a) ≤ tol²` gives the bound at every point. It covers bars only: no
-triangles or solids yet.
+1947), and `L η² / (2a) ≤ tol²` gives the bound at every point. For rectangular plates, see
+`plate-error`; triangles and solids are not covered yet.
+
+# Plate-error certificates
+
+A `plate-error` certificate is for `−a (∂²u/∂x² + ∂²u/∂y²) = f(x, y)` on a rectangle, with
+`u = 0` on its edges: steady heat in a plate, a membrane under pressure, or a bar in torsion.
+It gives `a`, the load `f`, the grid lines `x` and `y`, and for each cell `(i, j)` three
+polynomials in `x` and `y`: the finite element solution `uh[i][j]` and a balanced flux
+`sx[i][j]`, `sy[i][j]`. A polynomial is a list of rows: row `k` holds the coefficients of
+`xᵏ y⁰, xᵏ y¹, …`. Schema: [`schemas/plate-error.schema.json`](../schemas/plate-error.schema.json);
+definitions: `Englib/Core/Poly2.lean`, `Englib/Core/Hypercircle2.lean`,
+`Englib/Cert/Core/PlateError.lean`.
+
+**What the checker tests**, exactly: `uh` is continuous and is 0 on the outer edges; in each cell
+`∂sx/∂x + ∂sy/∂y + f = 0`; `sx` is continuous across vertical edges and `sy` across horizontal
+ones; `η² = Σ ∫ (sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)²) / a ≤ tol²`.
+
+**What it proves**: for every exact solution `u` with continuous second derivatives on the
+closed plate, the energy of the error `Σ ∫ a |∇u − ∇u_h|²` is at most `tol²` (Prager and Synge,
+1947). This is not a bound at each point. Such a solution needs `f = 0` at the four corners;
+for a uniform load none exists and the result says nothing. The Python producer `plate_error_certificate` builds
+the flux as `(−∫ f dx, 0)` plus the curl of a fitted biquadratic `ψ`; the balance then holds
+exactly whatever `ψ` is.
 
 # Mode-frequencies certificates
 

@@ -19,12 +19,14 @@ integral of a polynomial from `a` to `b` is the difference of its antiderivative
 ## Main definitions
 
 * `Poly.ev p x`: the value at a real `x`; `Poly.evQ p q`: the value at a fraction.
-* `Poly.add`, `Poly.smul`, `Poly.mul`, `Poly.anti` (the antiderivative that is 0 at 0).
+* `Poly.add`, `Poly.smul`, `Poly.mul`, `Poly.anti` (the antiderivative that is 0 at 0),
+  `Poly.deriv`.
 
 ## Main statements
 
 * `Poly.ev_add`, `Poly.ev_smul`, `Poly.ev_mul`, `Poly.cast_evQ`: the operations do what they say.
-* `Poly.hasDerivAt_anti`: **the derivative of `anti p` is `p`**.
+* `Poly.hasDerivAt_anti`: **the derivative of `anti p` is `p`**; `Poly.hasDerivAt_ev`: the
+  derivative of `p` is `deriv p`.
 * `Poly.integral_eq`: **`∫ₐᵇ p = anti p (b) − anti p (a)`**.
 -/
 
@@ -117,6 +119,21 @@ lemma continuous_ev : ∀ p : List ℚ, Continuous (ev p)
     have := continuous_ev p
     simp only [ev]
     fun_prop
+
+/-- The derivative of a polynomial: for `c + x p`, it is `p + x p'`. -/
+def deriv : List ℚ → List ℚ
+  | [] => []
+  | _ :: p => add p (0 :: deriv p)
+
+/-- **The derivative of `ev p` is `ev (deriv p)`.** -/
+theorem hasDerivAt_ev : ∀ (p : List ℚ) (x : ℝ), HasDerivAt (ev p) (ev (deriv p) x) x
+  | [], x => by simpa [ev, deriv] using hasDerivAt_const x (0 : ℝ)
+  | c :: p, x => by
+    have h := ((hasDerivAt_id x).mul (hasDerivAt_ev p x)).const_add (c : ℝ)
+    have e : ev (c :: p) = fun y => (c : ℝ) + id y * ev p y := by funext y; simp [ev]
+    rw [e]
+    convert h using 1
+    simp [deriv, ev_add, ev]
 
 /-- **The integral of a polynomial from `a` to `b` is the change of its antiderivative.** -/
 theorem integral_eq (p : List ℚ) (a b : ℝ) :

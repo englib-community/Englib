@@ -1822,3 +1822,10 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- 3/2, two below 4.
 #guard Cert.negCount (!![2, -1; -1, 2] - (3 / 2 : ℚ) • !![1, 0; 0, 1]) = some 1
 #guard Cert.negCount (!![2, -1; -1, 2] - (4 : ℚ) • !![1, 0; 0, 1]) = some 2
+
+-- Plate error, one cell [0, 1]²: uh = 0, load f = 1, flux (−x, 0). It balances the load, and
+-- η² = ∫∫ x² = 1/3.
+#guard
+  let P : Hypercircle2.Plate := ⟨1, [[1]], 1, 1, fun i => i, fun j => j, fun _ _ => [],
+    fun _ _ => [[], [-1]], fun _ _ => []⟩
+  P.ok && P.eta2 == 1 / 3

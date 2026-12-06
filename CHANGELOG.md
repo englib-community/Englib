@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `Core.Poly2`, `Core.Hypercircle2` and the certificate kind `plate-error`: finite element error
+  bounds on a rectangle in 2D (`−a Δu = f`, `u = 0` on the edges). The producer gives a balanced
+  flux; the checker proves that the energy of the error is at most `tol²` for every smooth exact
+  solution. It needs a smooth exact solution, so `f = 0` at the corners. Example: heat in
+  a steel plate, 8 × 6 cells, with a known exact solution: the bound is 0.4 % above the true
+  error.
 - `Core.ModeCount`, `Core.ModeBasis` and the certificate kind `mode-frequencies`: frequency number
   `k` of a structure lies in a given range, proved by counting negative pivots of `K − σ M`
   (Sylvester's law of inertia); a full set of modes exists (spectral theorem). Example: the three

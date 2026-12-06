@@ -20,6 +20,7 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
   The copy of the rule must be reviewed.
 - **`bar-error`**: a finite element solution on a bar is within a bound of every exact
   solution, at every point.
+- **`plate-error`**: the energy of the error of a finite element solution on a rectangle.
 - **`mode-frequencies`**: each natural frequency, by its number, lies in a given range.
 - **`frequency-bands`**: no natural frequency of a structure lies in a band where something
   shakes it, and all are above a limit.
@@ -65,6 +66,7 @@ invented.
 | Chemical | Does a stirred tank reactor reach its conversion for every rate and residence time? | `robust` | [`robust_reactor.py`](../examples/python/robust_reactor.py) |
 | Chemical | Does a heat exchanger meet its duty for every temperature difference? | `robust` | [`robust_lmtd.py`](../examples/python/robust_lmtd.py) |
 | Chemical | Is a finite element concentration in a catalyst slab within 0.02 of the true one? | `bar-error` | [`new_checks_by_field.py`](../examples/python/new_checks_by_field.py) |
+| Mechanical | How wrong can the temperature field of a heated plate be (energy of the error)? | `plate-error` | [`plate_error_heat.py`](../examples/python/plate_error_heat.py) |
 | Civil | Is each of the three natural frequencies of a frame within 1 % of the computed value? | `mode-frequencies` | [`mode_frequencies_frame.py`](../examples/python/mode_frequencies_frame.py) |
 | Civil | Do the natural frequencies of a frame stay 10 % away from the speed of a fan on its roof? | `frequency-bands` | [`frequency_bands_frame.py`](../examples/python/frequency_bands_frame.py) |
 | Civil | Does a two-span beam hold under every combination? | `combinations` | [`combinations.py`](../examples/python/combinations.py) |

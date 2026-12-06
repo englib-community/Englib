@@ -96,6 +96,7 @@ import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.ModeFrequencies
 import Englib.Cert.Core.Modes
 import Englib.Cert.Core.PlasticCollapse
+import Englib.Cert.Core.PlateError
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.Root
@@ -261,6 +262,7 @@ import Englib.Core.Formula
 import Englib.Core.Graph
 import Englib.Core.HeatCycle
 import Englib.Core.Hypercircle
+import Englib.Core.Hypercircle2
 import Englib.Core.Interval
 import Englib.Core.Krawczyk
 import Englib.Core.LimitAnalysis
@@ -278,6 +280,7 @@ import Englib.Core.ODEMatrix
 import Englib.Core.ODEPath
 import Englib.Core.Pin
 import Englib.Core.Poly
+import Englib.Core.Poly2
 import Englib.Core.Potential
 import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv

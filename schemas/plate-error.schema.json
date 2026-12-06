@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/plate-error.schema.json",
+  "title": "Englib plate-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "a",
+    "f",
+    "x",
+    "y",
+    "uh",
+    "sx",
+    "sy",
+    "tol"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "plate-error"
+    },
+    "a": {
+      "$ref": "#/$defs/rat"
+    },
+    "f": {
+      "$ref": "#/$defs/poly"
+    },
+    "x": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "y": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "uh": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/poly"
+        }
+      }
+    },
+    "sx": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/poly"
+        }
+      }
+    },
+    "sy": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/poly"
+        }
+      }
+    },
+    "tol": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "poly": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  }
+}

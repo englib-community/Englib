@@ -51,6 +51,7 @@ import Englib.Cert.Core.BarError
 import Englib.Cert.Core.DesignCode
 import Englib.Cert.Core.FaultTree
 import Englib.Cert.Core.ModeFrequencies
+import Englib.Cert.Core.PlateError
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -143,7 +144,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
 `root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`, `design-code`, `fault-tree`,
-`mode-frequencies`,
+`mode-frequencies`, `plate-error`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -593,6 +594,14 @@ def simpleKindsB (kind contents : String) :
         "the exact solution is smooth (twice differentiable, with a continuous second \
           derivative)",
         "the bound is for this model only, not for modelling errors"])
+  else if kind == "plate-error" then some <| do
+    let V ← verifyPlateErrorJson contents
+    pure ("error-bounded",
+      s!"  (the energy of the error of every exact solution, Σ ∫ a |∇u − ∇u_h|², is at most \
+        {showDecUp V.tol 9}², on {V.P.N} × {V.P.M} cells); ",
+      ["the equation -a Δu = f, its constant, its load and u = 0 on the edges are the right model",
+        "the exact solution is smooth (continuous second derivatives on the closed plate)",
+        "the bound is on the energy of the error, not on the error at each point"])
   else if kind == "frequency-bands" then some <| do
     let V ← verifyFrequencyBandsJson contents
     let above := match V.above with

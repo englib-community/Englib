@@ -2966,3 +2966,261 @@ def axial_forces(p: TrussProblem, q: Sequence[Fraction]) -> list[float]:
         L = sum((p.coords[v][k] - p.coords[u][k]) ** 2 for k in range(p.dim)) ** 0.5
         out.append(float(qe) * float(L))
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Plates: finite elements for -a (u_xx + u_yy) = f on a rectangle, u = 0 on the edges.
+# A polynomial in x and y is a 2D list c, with c[k][m] the coefficient of x^k y^m.
+# ---------------------------------------------------------------------------------------------
+
+def _p2_add(p, q):
+    n = max(len(p), len(q))
+    out = []
+    for k in range(n):
+        a = p[k] if k < len(p) else []
+        b = q[k] if k < len(q) else []
+        m = max(len(a), len(b))
+        out.append([(a[i] if i < len(a) else 0) + (b[i] if i < len(b) else 0) for i in range(m)])
+    return out
+
+
+def _p2_scale(s, p):
+    return [[s * c for c in row] for row in p]
+
+
+def _p2_outer(px, py):
+    """The product of a polynomial in x and a polynomial in y."""
+    return [[a * b for b in py] for a in px]
+
+
+def _p2_dx(p):
+    return [[k * c for c in p[k]] for k in range(1, len(p))]
+
+
+def _p2_dy(p):
+    return [[m * row[m] for m in range(1, len(row))] for row in p]
+
+
+def _p2_antix(p):
+    """The antiderivative in x that is 0 at x = 0."""
+    return [[]] + [[c / (k + 1) for c in p[k]] for k in range(len(p))]
+
+
+def _p2_eval(p, x, y):
+    return sum(c * x ** k * y ** m for k, row in enumerate(p) for m, c in enumerate(row))
+
+
+def _lagrange(nodes, i):
+    """The 1D Lagrange polynomial (coefficients, lowest first) that is 1 at nodes[i]."""
+    poly = [Fraction(1)]
+    for j, t in enumerate(nodes):
+        if j != i:
+            d = Fraction(nodes[i]) - Fraction(t)
+            new = [Fraction(0)] * (len(poly) + 1)
+            for k, c in enumerate(poly):
+                new[k] -= c * Fraction(t) / d
+                new[k + 1] += c / d
+            poly = new
+    return poly
+
+
+def _solve(A, b):
+    """Dense Gaussian elimination with row swaps (floats)."""
+    n = len(b)
+    M = [row[:] + [b[i]] for i, row in enumerate(A)]
+    for k in range(n):
+        p = max(range(k, n), key=lambda r: abs(M[r][k]))
+        M[k], M[p] = M[p], M[k]
+        for r in range(k + 1, n):
+            f = M[r][k] / M[k][k]
+            if f:
+                for c in range(k, n + 1):
+                    M[r][c] -= f * M[k][c]
+    x = [0.0] * n
+    for k in range(n - 1, -1, -1):
+        x[k] = (M[k][n] - sum(M[k][c] * x[c] for c in range(k + 1, n))) / M[k][k]
+    return x
+
+
+_GAUSS4 = [(-0.8611363115940526, 0.3478548451374538), (-0.3399810435848563, 0.6521451548625461),
+           (0.3399810435848563, 0.6521451548625461), (0.8611363115940526, 0.3478548451374538)]
+
+
+def _cell_points(x0, x1, y0, y1):
+    """Gauss points and weights on a cell (4 x 4)."""
+    out = []
+    for s, ws in _GAUSS4:
+        for t, wt in _GAUSS4:
+            out.append(((x0 + x1) / 2 + s * (x1 - x0) / 2, (y0 + y1) / 2 + t * (y1 - y0) / 2,
+                        ws * wt * (x1 - x0) * (y1 - y0) / 4))
+    return out
+
+
+def plate_fem(*, a, f, x, y):
+    """Bilinear finite elements for ``-a (u_xx + u_yy) = f`` on the grid ``x`` by ``y``, with
+    ``u = 0`` on the edges. ``f[k][m]`` is the coefficient of ``x^k y^m``. Returns the node
+    values ``U[i][j]`` at ``(x[i], y[j])`` as floats (not trusted)."""
+    N, M = len(x) - 1, len(y) - 1
+    idx = {}
+    for i in range(1, N):
+        for j in range(1, M):
+            idx[(i, j)] = len(idx)
+    n = len(idx)
+    K = [[0.0] * n for _ in range(n)]
+    F = [0.0] * n
+    ff = [[float(c) for c in row] for row in f]
+    for i in range(N):
+        for j in range(M):
+            x0, x1, y0, y1 = float(x[i]), float(x[i + 1]), float(y[j]), float(y[j + 1])
+            hx, hy = x1 - x0, y1 - y0
+            for px, py, w in _cell_points(x0, x1, y0, y1):
+                s, t = (px - x0) / hx, (py - y0) / hy
+                phi = {(0, 0): (1 - s) * (1 - t), (1, 0): s * (1 - t), (0, 1): (1 - s) * t,
+                       (1, 1): s * t}
+                gx = {(0, 0): -(1 - t) / hx, (1, 0): (1 - t) / hx, (0, 1): -t / hx, (1, 1): t / hx}
+                gy = {(0, 0): -(1 - s) / hy, (1, 0): -s / hy, (0, 1): (1 - s) / hy, (1, 1): s / hy}
+                fv = _p2_eval(ff, px, py)
+                for A_ in phi:
+                    ra = idx.get((i + A_[0], j + A_[1]))
+                    if ra is None:
+                        continue
+                    F[ra] += w * fv * phi[A_]
+                    for B_ in phi:
+                        rb = idx.get((i + B_[0], j + B_[1]))
+                        if rb is not None:
+                            K[ra][rb] += w * float(a) * (gx[A_] * gx[B_] + gy[A_] * gy[B_])
+    sol = _solve(K, F) if n else []
+    return [[sol[idx[(i, j)]] if (i, j) in idx else 0.0 for j in range(M + 1)]
+            for i in range(N + 1)]
+
+
+def plate_error_certificate(*, a, f, x, y, U, tol=None, digits=12) -> dict:
+    """A ``plate-error`` certificate for ``-a (u_xx + u_yy) = f`` on the grid ``x`` by ``y``, with
+    ``u = 0`` on the edges, and the bilinear finite element solution with node values
+    ``U[i][j]`` (``plate_fem`` gives them). It builds a balanced flux: ``(-∫f dx, 0)`` plus the
+    curl of a biquadratic ``ψ`` fitted by least squares, so the balance is exact whatever ``ψ``
+    is. ``tol`` defaults to the bound found, rounded up. The checker proves that the energy of
+    the error, ``Σ ∫ a |∇u − ∇u_h|²``, is at most ``tol²`` for every exact solution ``u``."""
+    def fr(v):
+        return _frac(v, 10 ** digits)
+    a = fr(a)
+    f = [[fr(c) for c in row] for row in f]
+    xs = [fr(v) for v in x]
+    ys = [fr(v) for v in y]
+    N, M = len(xs) - 1, len(ys) - 1
+    Uq = [[Fraction(0) if i in (0, N) or j in (0, M) else fr(U[i][j]) for j in range(M + 1)]
+          for i in range(N + 1)]
+    # The finite element solution on each cell, exactly.
+    uh = {}
+    for i in range(N):
+        for j in range(M):
+            p = []
+            for di in (0, 1):
+                for dj in (0, 1):
+                    lx = _lagrange([xs[i], xs[i + 1]], di)
+                    ly = _lagrange([ys[j], ys[j + 1]], dj)
+                    p = _p2_add(p, _p2_scale(Uq[i + di][j + dj], _p2_outer(lx, ly)))
+            uh[(i, j)] = p
+    sp = _p2_scale(-1, _p2_antix(f))      # balances the load: d/dx of it is -f
+    # Fit psi (biquadratic, continuous) so that sp + curl psi is close to a grad u_h.
+    gid = {}
+    for I in range(2 * N + 1):
+        for J in range(2 * M + 1):
+            if (I, J) != (0, 0):           # psi is fixed up to a constant
+                gid[(I, J)] = len(gid)
+    n = len(gid)
+    K = [[0.0] * n for _ in range(n)]
+    F = [0.0] * n
+    spf = [[float(c) for c in row] for row in sp]
+    for i in range(N):
+        for j in range(M):
+            x0, x1, y0, y1 = (float(v) for v in (xs[i], xs[i + 1], ys[j], ys[j + 1]))
+            xn, yn = [x0, (x0 + x1) / 2, x1], [y0, (y0 + y1) / 2, y1]
+            ux = _p2_dx(uh[(i, j)])
+            uy = _p2_dy(uh[(i, j)])
+            uxf = [[float(c) for c in row] for row in ux]
+            uyf = [[float(c) for c in row] for row in uy]
+            for px, py, w in _cell_points(x0, x1, y0, y1):
+                gxv = float(a) * _p2_eval(uxf, px, py) - _p2_eval(spf, px, py)
+                gyv = float(a) * _p2_eval(uyf, px, py)
+                vals = {}
+                for A_ in range(3):
+                    for B_ in range(3):
+                        lx, ly = _q2(xn, A_, px), _q2(yn, B_, py)
+                        dlx, dly = _q2d(xn, A_, px), _q2d(yn, B_, py)
+                        vals[(2 * i + A_, 2 * j + B_)] = (dlx * ly, lx * dly)
+                for g1, (vx, vy) in vals.items():
+                    r1 = gid.get(g1)
+                    if r1 is None:
+                        continue
+                    F[r1] += w * (gxv * vy - gyv * vx)
+                    for g2, (wx, wy) in vals.items():
+                        r2 = gid.get(g2)
+                        if r2 is not None:
+                            K[r1][r2] += w * (vx * wx + vy * wy)
+    sol = _solve(K, F)
+    psi = {g: (fr(sol[r]) if r is not None else Fraction(0))
+           for g, r in [((I, J), gid.get((I, J))) for I in range(2 * N + 1)
+                        for J in range(2 * M + 1)]}
+    sx, sy = {}, {}
+    for i in range(N):
+        for j in range(M):
+            xn = [xs[i], (xs[i] + xs[i + 1]) / 2, xs[i + 1]]
+            yn = [ys[j], (ys[j] + ys[j + 1]) / 2, ys[j + 1]]
+            p = []
+            for A_ in range(3):
+                for B_ in range(3):
+                    p = _p2_add(p, _p2_scale(psi[(2 * i + A_, 2 * j + B_)],
+                                             _p2_outer(_lagrange(xn, A_), _lagrange(yn, B_))))
+            sx[(i, j)] = _p2_add(sp, _p2_dy(p))
+            sy[(i, j)] = _p2_scale(-1, _p2_dx(p))
+    eta2 = plate_eta2(a, xs, ys, uh, sx, sy)
+    if tol is None:
+        tol = Fraction(math.ceil(math.sqrt(eta2) * 1.0001 * 10 ** 9), 10 ** 9)
+
+    def pj(p):
+        return [[_rat(c) for c in row] for row in p]
+    return {"kind": "plate-error", "a": _rat(a), "f": pj(f), "x": [_rat(v) for v in xs],
+            "y": [_rat(v) for v in ys],
+            "uh": [[pj(uh[(i, j)]) for j in range(M)] for i in range(N)],
+            "sx": [[pj(sx[(i, j)]) for j in range(M)] for i in range(N)],
+            "sy": [[pj(sy[(i, j)]) for j in range(M)] for i in range(N)],
+            "tol": _rat(fr(tol))}
+
+
+def _q2(nodes, i, t):
+    """Value at t of the quadratic Lagrange polynomial that is 1 at nodes[i] (floats)."""
+    v = 1.0
+    for j, s in enumerate(nodes):
+        if j != i:
+            v *= (t - s) / (nodes[i] - s)
+    return v
+
+
+def _q2d(nodes, i, t):
+    """Derivative at t of the quadratic Lagrange polynomial that is 1 at nodes[i] (floats)."""
+    tot = 0.0
+    for k, sk in enumerate(nodes):
+        if k == i:
+            continue
+        v = 1.0 / (nodes[i] - sk)
+        for j, s in enumerate(nodes):
+            if j not in (i, k):
+                v *= (t - s) / (nodes[i] - s)
+        tot += v
+    return tot
+
+
+def plate_eta2(a, xs, ys, uh, sx, sy) -> float:
+    """``η² = Σ ∫ |σ − a ∇u_h|² / a`` (floats, by Gauss points; the checker computes it
+    exactly)."""
+    tot = 0.0
+    for (i, j), p in uh.items():
+        tx = _p2_add(sx[(i, j)], _p2_scale(-a, _p2_dx(p)))
+        ty = _p2_add(sy[(i, j)], _p2_scale(-a, _p2_dy(p)))
+        txf = [[float(c) for c in row] for row in tx]
+        tyf = [[float(c) for c in row] for row in ty]
+        for px, py, w in _cell_points(float(xs[i]), float(xs[i + 1]), float(ys[j]),
+                                      float(ys[j + 1])):
+            tot += w * (_p2_eval(txf, px, py) ** 2 + _p2_eval(tyf, px, py) ** 2) / float(a)
+    return tot
