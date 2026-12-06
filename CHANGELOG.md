@@ -35,6 +35,9 @@ All notable changes to Englib are documented here. The format follows
   balanced flux brick by brick). Example: the neutron flux in a fuel block with a reflector, on
   two meshes: proved within about 37 % (in energy) on the coarse mesh and 10 % on the refined
   one; a claim of 10 % for the coarse mesh is refused (`examples/python/brick_source_block.py`).
+- `Core.DivTri`: the divergence theorem on any triangle (the first step towards finite elements
+  on triangle meshes). The field must be continuous on the closed triangle; its derivatives need
+  only be integrable, so they may blow up near the sides and corners.
 - JSON Schemas are now published on the website, at
   `https://englib-community.github.io/Englib/schemas/<kind>.schema.json`, with one combined
   schema for every kind (`englib-certificate.schema.json`, chosen by `kind`). CI checks that

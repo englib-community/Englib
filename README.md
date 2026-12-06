@@ -117,6 +117,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Poly2`, `Core.Hypercircle2` | polynomials in two variables; finite element error on a rectangle | **the energy of the error of every exact solution is at most `η²`** (divergence theorem on each cell) |
 | `Core.Poly3`, `Core.Div3` | polynomials in three variables; the divergence theorem on a box | **the flow out of a box equals the integral of the divergence**, also for fields that blow up along the box's edges |
 | `Core.Hypercircle3` | finite element error on a solid made of bricks | **the energy of the error of every exact solution is at most `η²`**, also when the slope blows up along edges |
+| `Core.DivTri` | the divergence theorem on a triangle | **the flow out through the three sides equals the integral of the divergence**, for any triangle; the derivatives need only be integrable |
 | `Core.PlateGoal` | one number from a plate solution, such as an average over a region | **the number lies within `η η*` of a value computed exactly** (a second, dual problem) |
 | `Core.ModeCount`, `Core.ModeBasis`, `Core.ModeShape` | counting natural frequencies below a value; a full set of modes exists; how close a computed shape is | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |

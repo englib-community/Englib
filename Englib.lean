@@ -252,6 +252,7 @@ import Englib.Core.Curve
 import Englib.Core.Curve2
 import Englib.Core.Derivative
 import Englib.Core.Div3
+import Englib.Core.DivTri
 import Englib.Core.Dynamics.Lyapunov.Continuous
 import Englib.Core.Dynamics.Lyapunov.Discrete
 import Englib.Core.Dynamics.Lyapunov.Disturbance
