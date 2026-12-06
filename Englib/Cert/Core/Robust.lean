@@ -26,7 +26,13 @@ A formula is `{"input": i}`, `{"const": q}`, `{"op": o, "args": [...]}` with `o`
 increase and cover the range of `a`), or
 `{"op": "table2", "args": [a, b], "rows": [{"at": y, "points": [[x, z], ...]}, ...]}` (a table of
 two inputs: each row is read at `a`, then a straight line between rows at `b`; the `y` of the
-rows must increase and cover the range of `b`, each row must cover the range of `a`).
+rows must increase and cover the range of `b`, each row must cover the range of `a`), or
+`{"op": "curve", "args": [a], "points": [[x, y, slope], ...]}` (a smooth curve through the points
+with the given slopes), or
+`{"op": "curve2", "args": [a, b], "rows": [{"at": y, "points": [[x, z, slope along x], ...],
+"ySlopes": [[x, slope along y, its slope along x], ...]}, ...]}` (a table of two inputs read on
+smooth curves: each row is a curve along `x`, and between rows the value follows a smooth curve
+along `y` with the given slopes; at least two rows, covering the ranges as for `table2`).
 `low` and `high` are optional; at least one is needed. The checker computes a range for the formula
 with exact fractions. If that range is too wide (an input appears several times), the checker
 cuts one input range in two (the one whose cut narrows the result most) and checks each half, up
@@ -87,9 +93,9 @@ def parsePoints (j : Json) : Except String (List (ℚ × ℚ)) := do
     out := out ++ [(p[0]!.toRat, p[1]!.toRat)]
   return out
 
-/-- Read the points `[x, y, slope]` of a curve table. -/
-def parseCurvePoints (j : Json) : Except String (List (ℚ × ℚ × ℚ)) := do
-  let pts ← j.getObjValAs? (Array (Array RatLit)) "points"
+/-- Read the points `[x, y, slope]` of a curve table, stored under `key`. -/
+def parseCurvePointsAt (key : String) (j : Json) : Except String (List (ℚ × ℚ × ℚ)) := do
+  let pts ← j.getObjValAs? (Array (Array RatLit)) key
   let mut out : List (ℚ × ℚ × ℚ) := []
   for p in pts do
     unless p.size = 3 do throw "formula: each curve point is [x, y, slope]"
@@ -125,7 +131,15 @@ partial def parseFormula (j : Json) : Except String Formula := do
   | "atan" => return .atan (← arg 0)
   | "asin" => return .asin (← arg 0)
   | "table" => return .table (← arg 0) (← parsePoints j)
-  | "curve" => return .curve (← arg 0) (← parseCurvePoints j)
+  | "curve" => return .curve (← arg 0) (← parseCurvePointsAt "points" j)
+  | "curve2" =>
+    let rows ← j.getObjValAs? (Array Json) "rows"
+    let mut out : List (ℚ × List (ℚ × ℚ × ℚ) × List (ℚ × ℚ × ℚ)) := []
+    for r in rows do
+      let y ← r.getObjValAs? RatLit "at"
+      if y.den = 0 then throw "formula: zero denominator in a curve table"
+      out := out ++ [(y.toRat, ← parseCurvePointsAt "points" r, ← parseCurvePointsAt "ySlopes" r)]
+    return .curve2 (← arg 0) (← arg 1) out
   | "table2" =>
     let rows ← j.getObjValAs? (Array Json) "rows"
     let mut out : List (ℚ × List (ℚ × ℚ)) := []

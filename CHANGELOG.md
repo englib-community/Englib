@@ -8,10 +8,9 @@ All notable changes to Englib are documented here. The format follows
 
 ### Added
 - Certificate kinds `root` (root of an equation).
-- Certificate kinds `root` (root of an equation).
 - Certificate kinds `buckling` (buckling load factor).
 - [Advanced checks by field](docs/advanced-checks.md): at least three advanced examples in every
-  field, 78 in all (medicine, chemistry, radio, electronics, rivers, ships, mines and more).
+  field, 111 in all (medicine, chemistry, radio, electronics, rivers, ships, mines and more).
 - Certificate kinds `potential-network` (networks from solver output).
 - Certificate kinds `robust` (robust formula check).
 - Certificate kinds `combinations` (load combinations).
@@ -67,6 +66,23 @@ All notable changes to Englib are documented here. The format follows
 - `trajectory` finds new coordinates again along the way, when a step fails or its error grows,
   and carries the error over to them with a proof. This lets a system that slowly changes pass:
   example, a water tower swaying while its tank drains for one minute.
+- `robust` also pins an input when the logarithm of a positive formula only rises or only falls
+  in it (`Formula.logOf`: products become sums, `log (x e^(−x y)) = log x − x y`), with a proof.
+  A six-input product with its peak inside the ranges, refused before after up to 4 minutes, now
+  passes in about 4 s within 0.03 % of the true peak. Examples: a machine shaking near resonance,
+  and a solar panel at its best voltage.
+- `Core.Curve2`: tables of two inputs read on smooth curves (a maker's chart with one smooth
+  curve per speed or temperature), with proved bounds of the value and of its slopes along both
+  inputs on any box, and a proof that the table has no jumps. Formulas take it as `curve2`; in
+  Python, `curve2(f, g, xs, ys, values)` builds it from a grid. Example: a pump that must beat
+  the pipes for every flow and speed.
+- An even power of a range that holds both signs is never below 0 (`Formula.powI`): before, a
+  square such as `(k − m w²)²` could get a range below 0, and a square root of it was refused.
+- `trajectory` keeps new coordinates when errors grow more slowly in them, not only when the
+  step ends with a smaller error. A change costs a little once, and a slower growth pays on every
+  later step. A system that gets much stiffer within each swing now passes: a machine on a rubber
+  mount that is 13 times stiffer when pressed 1 cm (refused before at step 237, now within
+  0.003 cm). The defects are computed once per step and reused when coordinates are tried.
 - `Core.ODEMatrix`: trajectories in new coordinates without rewriting the equations. On each step
   the checker builds the table of slope ranges once and turns it into the table `Q S P`; each
   equation gets its own defect, combined by Pythagoras. A four-value system is now checked in

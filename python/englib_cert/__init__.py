@@ -2017,6 +2017,36 @@ def curve(f, points, slopes=None) -> Formula:
     return Formula({"op": "curve", "args": [Formula._w(f).tree], "points": pts})
 
 
+def curve2(f, g, xs, ys, values) -> Formula:
+    """A table of two inputs read at ``(f, g)`` on smooth curves in a ``robust`` formula. The
+    table is a grid: ``values[i][k]`` is the value at ``x = xs[k]`` (along ``f``) and
+    ``y = ys[i]`` (along ``g``), with ``xs`` and ``ys`` increasing. Each row is a smooth curve
+    along ``x``, and between rows the value follows a smooth curve along ``y``. The slopes come
+    from ``monotone_slopes`` (along ``x`` in each row, along ``y`` in each column), so the curves
+    do not overshoot the grid values. The checker refuses ranges outside the table."""
+    xs = [Fraction(x) for x in xs]
+    ys = [Fraction(y) for y in ys]
+    z = [[Fraction(v) for v in row] for row in values]
+    if len(ys) < 2 or len(z) != len(ys) or any(len(row) != len(xs) for row in z):
+        raise ValueError("curve2: need at least two rows, and one value per x in every row")
+    # Slopes along y, column by column.
+    dz = [[Fraction(0)] * len(xs) for _ in ys]
+    for k in range(len(xs)):
+        col = monotone_slopes([(ys[i], z[i][k]) for i in range(len(ys))])
+        for i in range(len(ys)):
+            dz[i][k] = col[i]
+    rows = []
+    for i in range(len(ys)):
+        vx = monotone_slopes(list(zip(xs, z[i])))
+        dx = monotone_slopes(list(zip(xs, dz[i])))
+        rows.append({
+            "at": _rat(ys[i]),
+            "points": [[_rat(x), _rat(v), _rat(d)] for x, v, d in zip(xs, z[i], vx)],
+            "ySlopes": [[_rat(x), _rat(v), _rat(d)] for x, v, d in zip(xs, dz[i], dx)]})
+    return Formula({"op": "curve2", "args": [Formula._w(f).tree, Formula._w(g).tree],
+                    "rows": rows})
+
+
 def table2(f, g, rows) -> Formula:
     """A table of two inputs read at ``(f, g)`` in a ``robust`` formula. ``rows`` is a list of
     ``(y, points)``: each row sits at one value ``y`` of ``g`` and has points ``(x, z)`` along

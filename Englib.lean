@@ -239,6 +239,7 @@ import Englib.Core.Calculus
 import Englib.Core.Compliance
 import Englib.Core.Country
 import Englib.Core.Curve
+import Englib.Core.Curve2
 import Englib.Core.Derivative
 import Englib.Core.Dynamics.Lyapunov.Continuous
 import Englib.Core.Dynamics.Lyapunov.Discrete

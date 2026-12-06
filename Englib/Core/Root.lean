@@ -143,6 +143,12 @@ theorem continuousOn_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : �
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact (Curve.continuous_interp pts (sorted_of_curveI h)).comp_continuousOn
       (continuousOn_eval hx a ha)
+  | curve2 a b rows, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
+      simp only [reduceCtorEq] at h
+    exact (Curve2.continuous_interp rows (sorted_of_curve2I h)).comp_continuousOn
+      ((continuousOn_eval hx a ha).prodMk (continuousOn_eval hx b hb))
   | atan a, I, h => by
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h

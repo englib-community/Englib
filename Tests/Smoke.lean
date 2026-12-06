@@ -1529,7 +1529,8 @@ example : ∃ t ∈ Set.Icc (1 : ℝ) 2,
     simp only [List.size_toArray, List.length_cons, List.length_nil] at hj
     obtain rfl : j = 0 := by omega
     simpa [Formula.toR, Interval.Mem] using ht
-  · simp [Formula.enclose, Formula.powI, Interval.mul, Interval.sub, Interval.const]
+  · simp [Formula.enclose, Formula.powI, Formula.powMul, Interval.mul, Interval.sub,
+      Interval.const]
     norm_num
   · left
     norm_num [Formula.eval]
@@ -1720,6 +1721,20 @@ example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mu
   #[⟨1, 2⟩, ⟨1, 2⟩]
 #guard !Formula.checkPinned (.div (.var 0) (.add (.var 0) (.var 1))) (some (34 / 100)) none 0
   #[⟨1, 2⟩, ⟨1, 2⟩]
+
+-- An even power is never below 0: x² for x in [-1, 2] is in [0, 4] (repeated products would
+-- give [-2, 4]).
+#guard (Formula.enclose #[⟨-1, 2⟩] (.pow (.var 0) 2)).map (fun I => (I.lo, I.hi)) == some (0, 4)
+
+-- Pinning through the logarithm: x exp(-x y) for x in [1/2, 19/10] and y = 1/2 rises in x. Its
+-- slope range holds both signs (the two parts of the product hide each other), but its logarithm
+-- log x - x y has the slope 1/x - 1/2, which stays above 0.
+#guard (Formula.slope #[⟨1 / 2, 19 / 10⟩, ⟨1 / 2, 1 / 2⟩] 0
+  (.mul (.var 0) (.exp (.neg (.mul (.var 0) (.var 1)))))).all fun S => S.lo < 0
+#guard Formula.dirOk true (.mul (.var 0) (.exp (.neg (.mul (.var 0) (.var 1)))))
+  #[⟨1 / 2, 19 / 10⟩, ⟨1 / 2, 1 / 2⟩] 0
+#guard !Formula.dirOk false (.mul (.var 0) (.exp (.neg (.mul (.var 0) (.var 1)))))
+  #[⟨1 / 2, 19 / 10⟩, ⟨1 / 2, 1 / 2⟩] 0
 
 -- A curve table: from (0, 0) to (1, 1), flat at both ends (an S-curve). At 1/2 its value is 1/2;
 -- on [0, 1] its range is exactly [0, 1]; on [0, 1/2] it is [0, 1/2]; reading at 2 is refused.

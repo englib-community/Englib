@@ -138,6 +138,20 @@ def table2Slope (rows : Table2.Rows) (A B Sa Sb : Interval ℚ) : Option (Interv
     | none => none
   else none
 
+/-- Slope range of a two-input curve table read at `(a, b)`, with `a` in `A` (slope `Sa`) and
+`b` in `B` (slope `Sb`): `Rx · Sa + Ry · Sb`, with `Rx` the slopes along `x` and `Ry` the slopes
+along `y` of the table on the box `A × B`. -/
+def curve2Slope (rows : Curve2.Rows) (A B Sa Sb : Interval ℚ) : Option (Interval ℚ) :=
+  if Curve2.Sorted rows ∧ Curve2.covers rows A.lo A.hi B.lo B.hi = true ∧
+      Curve2.xsLo rows A.lo A.hi B.lo B.hi ≤ Curve2.xsHi rows A.lo A.hi B.lo B.hi ∧
+      Curve2.ysLo rows A.lo A.hi B.lo B.hi ≤ Curve2.ysHi rows A.lo A.hi B.lo B.hi then
+    some (Interval.add
+      (Interval.mul ⟨Curve2.xsLo rows A.lo A.hi B.lo B.hi, Curve2.xsHi rows A.lo A.hi B.lo B.hi⟩
+        Sa)
+      (Interval.mul ⟨Curve2.ysLo rows A.lo A.hi B.lo B.hi, Curve2.ysHi rows A.lo A.hi B.lo B.hi⟩
+        Sb))
+  else none
+
 /-- A range of slopes of a formula in input `k` on the box. -/
 def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval ℚ)
   | var i => some (Interval.const (if i = k then 1 else 0))
@@ -217,6 +231,10 @@ def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval 
       | some D => some (Interval.mul D Sa)
       | none => none
     | _, _ => none
+  | curve2 a b rows =>
+    match slope box k a, enclose box a, slope box k b, enclose box b with
+    | some Sa, some A, some Sb, some B => curve2Slope rows A B Sa Sb
+    | _, _, _, _ => none
   | atan a =>
     match slope box k a, enclose box a with
     | some Sa, some A =>
@@ -542,6 +560,57 @@ lemma table2_slope_mem {rows : Table2.Rows} {A B Sa Sb S : Interval ℚ}
           (Table2.interp rows as bt - Table2.interp rows as bs) := by ring
     rw [this, ex, ey, ea, eb]; ring
 
+/-- **A two-input curve table changes by `σ (t − s)` with `σ` in its slope range**, when its
+inputs change by `σa (t − s)` and `σb (t − s)` with `σa`, `σb` in their slope ranges. -/
+lemma curve2_slope_mem {rows : Curve2.Rows} {A B Sa Sb S : Interval ℚ}
+    (h : curve2Slope rows A B Sa Sb = some S) {as at' bs bt s t : ℝ}
+    (has : Interval.Mem as (toR A)) (hat : Interval.Mem at' (toR A))
+    (hbs : Interval.Mem bs (toR B)) (hbt : Interval.Mem bt (toR B))
+    (ha : ∃ σ, Interval.Mem σ (toR Sa) ∧ at' - as = σ * (t - s))
+    (hb : ∃ σ, Interval.Mem σ (toR Sb) ∧ bt - bs = σ * (t - s)) :
+    ∃ σ, Interval.Mem σ (toR S) ∧
+      Curve2.interp rows at' bt - Curve2.interp rows as bs = σ * (t - s) := by
+  unfold curve2Slope at h
+  split_ifs at h with hc
+  obtain ⟨hsort, hcov, hx, hy⟩ := hc
+  cases h
+  obtain ⟨h2, hup⟩ := Curve2.covers_spec hcov
+  set xl := Curve2.xsLo rows A.lo A.hi B.lo B.hi
+  set xh := Curve2.xsHi rows A.lo A.hi B.lo B.hi
+  set yl := Curve2.ysLo rows A.lo A.hi B.lo B.hi
+  set yh := Curve2.ysHi rows A.lo A.hi B.lo B.hi
+  have hx' : (xl : ℝ) ≤ xh := by exact_mod_cast hx
+  have hy' : (yl : ℝ) ≤ yh := by exact_mod_cast hy
+  -- Along `x`, at `y = bt`.
+  have hX : ∃ ρ, (xl : ℝ) ≤ ρ ∧ ρ ≤ xh ∧
+      Curve2.interp rows at' bt - Curve2.interp rows as bt = ρ * (at' - as) := by
+    rcases le_total as at' with hle | hle
+    · exact of_chord hx' hle (Curve2.x_chord hsort h2 hup has.1 hle hat.2 hbt.1 hbt.2)
+    · obtain ⟨ρ, h1, h2', e⟩ :=
+        of_chord hx' hle (Curve2.x_chord hsort h2 hup hat.1 hle has.2 hbt.1 hbt.2)
+      exact ⟨ρ, h1, h2', by linarith⟩
+  -- Along `y`, at `x = as`.
+  have hY : ∃ ρ, (yl : ℝ) ≤ ρ ∧ ρ ≤ yh ∧
+      Curve2.interp rows as bt - Curve2.interp rows as bs = ρ * (bt - bs) := by
+    rcases le_total bs bt with hle | hle
+    · exact of_chord hy' hle (Curve2.y_chord has.1 has.2 rows hsort hbs.1 hle hbt.2)
+    · obtain ⟨ρ, h1, h2', e⟩ :=
+        of_chord hy' hle (Curve2.y_chord has.1 has.2 rows hsort hbt.1 hle hbs.2)
+      exact ⟨ρ, h1, h2', by linarith⟩
+  obtain ⟨ρx, hρx1, hρx2, ex⟩ := hX
+  obtain ⟨ρy, hρy1, hρy2, ey⟩ := hY
+  obtain ⟨σa, hσa, ea⟩ := ha
+  obtain ⟨σb, hσb, eb⟩ := hb
+  refine ⟨ρx * σa + ρy * σb, ?_, ?_⟩
+  · rw [toR_add, toR_mul, toR_mul]
+    exact Interval.mem_add
+      (Interval.mem_mul (show Interval.Mem ρx (toR ⟨xl, xh⟩) from ⟨hρx1, hρx2⟩) hσa)
+      (Interval.mem_mul (show Interval.Mem ρy (toR ⟨yl, yh⟩) from ⟨hρy1, hρy2⟩) hσb)
+  · have : Curve2.interp rows at' bt - Curve2.interp rows as bs =
+        (Curve2.interp rows at' bt - Curve2.interp rows as bt) +
+          (Curve2.interp rows as bt - Curve2.interp rows as bs) := by ring
+    rw [this, ex, ey, ea, eb]; ring
+
 /-- **Between two points of the box, `f` changes by `σ (t − s)` with `σ` in the slope range.** -/
 theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t : ℝ}
     (hs : InBox box (Function.update x0 k s)) (ht : InBox box (Function.update x0 k t)) :
@@ -722,6 +791,12 @@ theorem slope_mem {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ} {s t
     cases ha : slope box k a <;> cases hA : enclose box a <;> cases hb : slope box k b <;>
       cases hB : enclose box b <;> rw [ha, hA, hb, hB] at h <;> simp only [reduceCtorEq] at h
     exact table2_slope_mem h (mem_enclose hs a hA) (mem_enclose ht a hA) (mem_enclose hs b hB)
+      (mem_enclose ht b hB) (slope_mem hs ht a ha) (slope_mem hs ht b hb)
+  | curve2 a b rows, S, h => by
+    simp only [slope] at h
+    cases ha : slope box k a <;> cases hA : enclose box a <;> cases hb : slope box k b <;>
+      cases hB : enclose box b <;> rw [ha, hA, hb, hB] at h <;> simp only [reduceCtorEq] at h
+    exact curve2_slope_mem h (mem_enclose hs a hA) (mem_enclose ht a hA) (mem_enclose hs b hB)
       (mem_enclose ht b hB) (slope_mem hs ht a ha) (slope_mem hs ht b hb)
   | atan a, S, h => by
     simp only [slope] at h

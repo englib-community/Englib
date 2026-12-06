@@ -69,6 +69,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Electrical | Is the voltage drop of a cable below 3 % for every current? | `robust` | [`robust_cable_drop.py`](../examples/python/robust_cable_drop.py) |
 | Electrical | Does a strain-gauge amplifier stay within its output range when all seven parts vary? | `robust` | [`robust_bridge.py`](../examples/python/robust_bridge.py) |
 | Electrical | Does a single-phase load draw a real power within its range? | `robust` | [`robust_power_factor.py`](../examples/python/robust_power_factor.py) |
+| Electrical | Does a solar panel never give its inverter more power than it takes, at any voltage, light and heat? | `robust` | [`robust_solar_peak.py`](../examples/python/robust_solar_peak.py) |
 | Electronics | Does a voltage divider stay in the input range for every resistor tolerance? | `robust` | [`robust_divider.py`](../examples/python/robust_divider.py) |
 | Electronics | Is a filter cut-off frequency within its band for every part tolerance? | `robust` | [`robust_rc_filter.py`](../examples/python/robust_rc_filter.py) |
 | Electronics | Does an LED get the right current for every supply and diode voltage? | `robust` | [`robust_led.py`](../examples/python/robust_led.py) |
@@ -88,6 +89,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Fluids and heat | Is the friction factor of a pipe right (Colebrook equation)? | `root` | [`root.py`](../examples/python/root.py) |
 | Fluids and heat | Does an orifice pass enough water for every pressure and discharge coefficient? | `robust` | [`robust_orifice.py`](../examples/python/robust_orifice.py) |
 | Fluids and heat | Does a pump give enough head over its duty range, read on the maker's smooth curve? | `robust` | [`robust_pump_curve.py`](../examples/python/robust_pump_curve.py) |
+| Fluids and heat | Does a pump beat the pipes for every flow and speed, read on the maker's smooth chart? | `robust` | [`robust_pump_chart.py`](../examples/python/robust_pump_chart.py) |
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Fluids and heat | Does an insulated pipe lose less than 500 W for every conductivity? | `robust` | [`robust_insulation.py`](../examples/python/robust_insulation.py) |
 | Fluids and heat | Where does a pump work on its pipe system (pump curve from a table)? | `root` | [`root_pump_curve.py`](../examples/python/root_pump_curve.py) |
@@ -115,11 +117,13 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Materials | Does a steel tie still carry its load when it gets hot in a fire? | `robust` | [`robust_fire_steel.py`](../examples/python/robust_fire_steel.py) |
 | Mechanical | Is a shaft strong enough in torsion for every torque and diameter? | `robust` | [`robust_shaft.py`](../examples/python/robust_shaft.py) |
 | Mechanical | Does a machine on springs stay clear of its running speed for every stiffness and mass? | `robust` | [`robust_frequency.py`](../examples/python/robust_frequency.py) |
+| Mechanical | Does a machine stay within its vibration limit near resonance, for every speed and part? | `robust` | [`robust_resonance.py`](../examples/python/robust_resonance.py) |
 | Mechanical | Does a shaft stay below yield for every bending and torsion stress? | `robust` | [`robust_vonmises.py`](../examples/python/robust_vonmises.py) |
 | Mechanical | Is a floating-point answer close enough to the exact one? | `linear-system` | [`linear_system.py`](../examples/python/linear_system.py) |
 | Mechanical | Does a crane reach the right distance for every boom angle? | `robust` | [`robust_crane.py`](../examples/python/robust_crane.py) |
 | Mechanical | Does a damped spring stay within 12 cm while it swings? | `trajectory` | [`trajectory_spring.py`](../examples/python/trajectory_spring.py) |
 | Mechanical | Does a car wheel stay within 6 cm of rest after a bump, with a worn damper? | `trajectory` | [`trajectory_suspension.py`](../examples/python/trajectory_suspension.py) |
+| Mechanical | Does a machine on a rubber mount that stiffens stay within its travel? | `trajectory` | [`trajectory_stiff_mount.py`](../examples/python/trajectory_stiff_mount.py) |
 | Nanotechnology | Does a film reach its thickness for every growth per cycle in its range? | `robust` | [`robust_ald.py`](../examples/python/robust_ald.py) |
 | Nanotechnology | Is an AFM cantilever stiffness in spec for every thickness? | `robust` | [`robust_cantilever.py`](../examples/python/robust_cantilever.py) |
 | Nanotechnology | Is the Debye length short enough for a sensor for every salt level? | `robust` | [`robust_debye.py`](../examples/python/robust_debye.py) |
@@ -143,23 +147,27 @@ Run one with `python3 examples/python/NAME.py`.
   in half, again and again, up to 4096 pieces (`split` sets this). With slopes, each halving cuts
   the excess by about four instead of two, so far fewer pieces are needed. Where the formula only
   rises (or only falls) in an input, that input is fixed at the end of its range where the
-  formula is lowest (or highest), so it never needs cutting. A formula with many inputs that rise
-  and fall inside their ranges can still need many pieces.
+  formula is lowest (or highest), so it never needs cutting. For a positive formula the checker
+  also reads the slope of its logarithm, where products become sums, so a peak inside the ranges
+  (resonance, the best point of a solar panel) is found in seconds. A formula whose highest or
+  lowest point sits exactly at the end of a range with a slope of exactly 0 there, or whose parts
+  cancel each other in ways the logarithm does not undo, can still need many pieces.
 - `robust` handles `+ − × ÷`, whole powers, square roots, `exp`, `log`, `sin`, `cos`, `atan`,
-  `asin`, `π`, tables of one or two inputs read on straight lines, and tables of one input read
-  on smooth curves (in Python also `tan` and `acos`). A curve's ranges and slopes come from the
-  control values of the part being read, so they get tight on small ranges. Curves of two inputs
-  are not supported yet. A table is never read outside its points.
+  `asin`, `π`, and tables of one or two inputs read on straight lines or on smooth curves (in
+  Python also `tan` and `acos`). A curve's ranges and slopes come from the control values of the
+  part being read, so they get tight on small ranges. A table is never read outside its points.
+  Tables have no derivative formula: checks that need one (such as `root` proving a root is the
+  only one) use slope ranges instead, which can be wider.
 - `buckling` uses the energy criterion for loads that keep their direction. Its second-order
   check is linear: it takes imperfections as equivalent loads, and ignores yielding, cracking,
   large rotations and what happens after buckling.
 - `trajectory` lets errors shrink when the system settles: by itself for cooling, draining and
   mixing, and with new `coordinates` for systems that swing (springs, control loops). The checker
-  can find these coordinates itself (`findCoordinates`), and finds them again along the way when
-  the system slowly changes (a tank that drains). A system that changes a lot within each swing
-  (a spring that gets much stiffer when pressed far) still gets refused: one bowl-shaped measure
-  of error only fits the system near one state. A system that does not settle (an undamped swing, growth) still has errors that
-  grow, so only short runs of it pass. Paths are cubic curves, and each step's miss is bounded on
+  can find these coordinates itself (`findCoordinates`), and finds them again along the way: when
+  the system slowly changes (a tank that drains), and when it changes within each swing (a rubber
+  mount that gets much stiffer when pressed far). Each change of coordinates costs a little, so
+  such errors still grow slowly over many swings. A system that does not settle (an undamped
+  swing, growth) still has errors that grow, so only short runs of it pass. Paths are cubic curves, and each step's miss is bounded on
   up to 16 pieces. Curves of higher degree are not checked: the rough part of the miss bound,
   not the path, is now usually what limits the error.
 - `plastic-collapse` assumes ductile members (they yield and keep their strength) and ignores

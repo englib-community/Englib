@@ -19,17 +19,19 @@ V, RS, RL = inp(0), inp(1), inp(2)
 P = V ** 2 * RL / (RS + RL) ** 2  # power in the load (W); RL appears twice
 
 
-def circuit(limit=28, split=None):
-    """Battery 12 V ± 0.1 V with internal resistance 0.9 to 1.1 Ω, load 3.5 to 4.5 Ω.
-    The true highest power is 26.5 W. The first range (up to 34 W) is too wide because RL appears
-    twice; the checker cuts the ranges into pieces until each piece passes."""
+def circuit(limit=41, split=None):
+    """Battery 12 V ± 0.1 V with internal resistance 0.9 to 1.1 Ω, load 0.5 to 4.5 Ω.
+    The power is highest when the load matches the internal resistance, inside the ranges: at most
+    40.7 W. The first range is too wide because RL appears twice; the checker cuts the ranges into
+    pieces until each piece passes."""
     return robust_certificate(formula=P, inputs=[("battery", F(119, 10), F(121, 10)),
                                                  ("internal", F(9, 10), F(11, 10)),
-                                                 ("load", F(35, 10), F(45, 10))], high=limit, split=split)
+                                                 ("load", F(5, 10), F(45, 10))], high=limit,
+                              split=split)
 
 
 GOOD = {"robust_split": circuit()}
-BAD = {"robust_split_no_cut": circuit(split=0), "robust_split_tight": circuit(limit=25)}
+BAD = {"robust_split_no_cut": circuit(split=0), "robust_split_tight": circuit(limit=40)}
 
 
 def main() -> int:

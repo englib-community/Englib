@@ -8,6 +8,7 @@ import Englib.Core.TrigBounds
 import Englib.Core.Table
 import Englib.Core.Table2
 import Englib.Core.Curve
+import Englib.Core.Curve2
 import Englib.Core.Interval
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Analysis.Real.Sqrt
@@ -99,6 +100,9 @@ inductive Formula where
   | table2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ)))
   /-- A table of points `(x, y, slope)` read at `a` on a smooth curve (cubic Hermite). -/
   | curve (a : Formula) (pts : List (ℚ × ℚ × ℚ))
+  /-- A table of two inputs read at `(a, b)` on smooth curves (`Englib.Core.Curve2`): rows
+  `(y, values along x, slopes along y)`, each a curve table along `x`, and a cubic between rows. -/
+  | curve2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ × ℚ) × List (ℚ × ℚ × ℚ)))
   /-- Arctangent (radians). -/
   | atan (a : Formula)
   /-- Arcsine (radians), for an argument in `[−1, 1]`. -/
@@ -126,6 +130,7 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
   | table a pts => Table.interp pts (eval x a)
   | table2 a b rows => Table2.interp rows (eval x a) (eval x b)
   | curve a pts => Curve.interp pts (eval x a)
+  | curve2 a b rows => Curve2.interp rows (eval x a) (eval x b)
   | atan a => Real.arctan (eval x a)
   | asin a => Real.arcsin (eval x a)
 
@@ -145,9 +150,15 @@ def sqrtI (I : Interval ℚ) : Option (Interval ℚ) :=
   else none
 
 /-- Interval of a power, by repeated products. -/
-def powI (I : Interval ℚ) : ℕ → Interval ℚ
+def powMul (I : Interval ℚ) : ℕ → Interval ℚ
   | 0 => Interval.const 1
-  | n + 1 => Interval.mul (powI I n) I
+  | n + 1 => Interval.mul (powMul I n) I
+
+/-- Interval of a power. An even power of a range that holds both signs is never below 0: it goes
+from 0 to the larger power of the two ends (repeated products would give a range that dips below
+0). Otherwise by repeated products. -/
+def powI (I : Interval ℚ) (n : ℕ) : Interval ℚ :=
+  if n % 2 = 0 ∧ I.lo < 0 ∧ 0 < I.hi then ⟨0, max (I.lo ^ n) (I.hi ^ n)⟩ else powMul I n
 
 /-- Interval of a quotient: needs a divisor interval that lies on one side of 0. -/
 def divI (I J : Interval ℚ) : Option (Interval ℚ) :=
@@ -237,6 +248,13 @@ def curveI (pts : List (ℚ × ℚ × ℚ)) (I : Interval ℚ) : Option (Interva
     some ⟨Curve.rangeLo pts I.lo I.hi, Curve.rangeHi pts I.lo I.hi⟩
   else none
 
+/-- Interval of a two-input curve table read on `I × J`: needs sorted rows that cover `I × J`
+(no reading outside the table). -/
+def curve2I (rows : Curve2.Rows) (I J : Interval ℚ) : Option (Interval ℚ) :=
+  if Curve2.Sorted rows ∧ Curve2.covers rows I.lo I.hi J.lo J.hi = true then
+    some ⟨Curve2.vLo rows I.lo I.hi J.lo J.hi, Curve2.vHi rows I.lo I.hi J.lo J.hi⟩
+  else none
+
 /-- Interval enclosure of a formula, from one interval per input. -/
 def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | var i => box[i]?
@@ -298,6 +316,10 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
     match enclose box a with
     | some I => curveI pts I
     | none => none
+  | curve2 a b rows =>
+    match enclose box a, enclose box b with
+    | some I, some J => curve2I rows I J
+    | _, _ => none
   | atan a =>
     match enclose box a with
     | some I => some (atanI I)
@@ -329,14 +351,43 @@ lemma toR_div (I J : Interval ℚ) : toR (Interval.div I J) = Interval.div (toR 
 lemma toR_const (q : ℚ) : toR (Interval.const q) = Interval.const (q : ℝ) := by
   simp [toR, Interval.const]
 
+lemma mem_powMul {y : ℝ} {I : Interval ℚ} (hy : Interval.Mem y (toR I)) (n : ℕ) :
+    Interval.Mem (y ^ n) (toR (powMul I n)) := by
+  induction n with
+  | zero =>
+    rw [pow_zero, powMul, toR_const, Rat.cast_one]
+    exact Interval.mem_const 1
+  | succ n ih => rw [pow_succ, powMul, toR_mul]; exact Interval.mem_mul ih hy
+
 /-- Powers stay in the power interval. -/
 lemma mem_powI {y : ℝ} {I : Interval ℚ} (hy : Interval.Mem y (toR I)) (n : ℕ) :
     Interval.Mem (y ^ n) (toR (powI I n)) := by
-  induction n with
-  | zero =>
-    rw [pow_zero, powI, toR_const, Rat.cast_one]
-    exact Interval.mem_const 1
-  | succ n ih => rw [pow_succ, powI, toR_mul]; exact Interval.mem_mul ih hy
+  unfold powI
+  split_ifs with hc
+  · obtain ⟨he, -, -⟩ := hc
+    have hev : Even n := Nat.even_iff.2 he
+    have h1 : ((I.lo : ℚ) : ℝ) ≤ y := hy.1
+    have h2 : y ≤ ((I.hi : ℚ) : ℝ) := hy.2
+    have hy0 : 0 ≤ y ^ n := hev.pow_nonneg y
+    have hab : y ^ n = |y| ^ n := (hev.pow_abs y).symm
+    -- `|y|` is at most `|lo|` or at most `|hi|`.
+    have hb : |y| ^ n ≤ max (((I.lo : ℚ) : ℝ) ^ n) (((I.hi : ℚ) : ℝ) ^ n) := by
+      rcases le_total 0 y with h0 | h0
+      · rw [abs_of_nonneg h0]
+        exact (pow_le_pow_left₀ h0 h2 n).trans (le_max_right _ _)
+      · rw [abs_of_nonpos h0]
+        have : (-y) ^ n ≤ (-((I.lo : ℚ) : ℝ)) ^ n := pow_le_pow_left₀ (by linarith) (by linarith) n
+        rw [hev.neg_pow, hev.neg_pow] at this
+        rw [hev.neg_pow]
+        exact this.trans (le_max_left _ _)
+    constructor
+    · change ((0 : ℚ) : ℝ) ≤ _
+      simpa using hy0
+    · change _ ≤ ((max (I.lo ^ n) (I.hi ^ n) : ℚ) : ℝ)
+      push_cast
+      rw [hab]
+      exact hb
+  · exact mem_powMul hy n
 
 /-- Quotients stay in the quotient interval. -/
 lemma mem_divI {x y : ℝ} {I J K : Interval ℚ} (hx : Interval.Mem x (toR I))
@@ -551,6 +602,23 @@ lemma sorted_of_curveI {pts : List (ℚ × ℚ × ℚ)} {I K : Interval ℚ} (h 
   split_ifs at h with hc
   exact hc.1
 
+/-- A two-input curve table that passes `curve2I` is sorted. -/
+lemma sorted_of_curve2I {rows : Curve2.Rows} {I J K : Interval ℚ}
+    (h : curve2I rows I J = some K) : Curve2.Sorted rows := by
+  unfold curve2I at h
+  split_ifs at h with hc
+  exact hc.1
+
+/-- Values of a two-input curve table stay in its interval. -/
+lemma mem_curve2I {u v : ℝ} {rows : Curve2.Rows} {I J K : Interval ℚ}
+    (hu : Interval.Mem u (toR I)) (hv : Interval.Mem v (toR J)) (h : curve2I rows I J = some K) :
+    Interval.Mem (Curve2.interp rows u v) (toR K) := by
+  unfold curve2I at h
+  split_ifs at h with hc
+  cases h
+  obtain ⟨h2, hup⟩ := Curve2.covers_spec hc.2
+  exact Curve2.mem_range hc.1 h2 hup hu.1 hu.2 hv.1 hv.2
+
 /-- Values of a table of two inputs stay in the table interval. -/
 lemma mem_table2I {u v : ℝ} {rows : List (ℚ × List (ℚ × ℚ))} {I J K : Interval ℚ}
     (hu : Interval.Mem u (toR I)) (hv : Interval.Mem v (toR J)) (h : table2I rows I J = some K) :
@@ -691,6 +759,11 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq] at h
     exact mem_curveI (mem_enclose hx a ha) h
+  | curve2 a b rows, I, h => by
+    simp only [enclose] at h
+    cases ha : enclose box a <;> cases hb : enclose box b <;> rw [ha, hb] at h <;>
+      simp only [reduceCtorEq] at h
+    exact mem_curve2I (mem_enclose hx a ha) (mem_enclose hx b hb) h
   | atan a, I, h => by
     simp only [enclose] at h
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h

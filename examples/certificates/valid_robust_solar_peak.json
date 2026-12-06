@@ -1,0 +1,104 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "mul",
+  "args": [
+   {
+    "input": 0
+   },
+   {
+    "op": "sub",
+    "args": [
+     {
+      "input": 1
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "input": 2
+       },
+       {
+        "op": "sub",
+        "args": [
+         {
+          "op": "exp",
+          "args": [
+           {
+            "op": "div",
+            "args": [
+             {
+              "input": 0
+             },
+             {
+              "input": 3
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "const": {
+           "num": 1,
+           "den": 1
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "voltage V",
+   "lo": {
+    "num": 20,
+    "den": 1
+   },
+   "hi": {
+    "num": 33,
+    "den": 1
+   }
+  },
+  {
+   "name": "light current A",
+   "lo": {
+    "num": 17,
+    "den": 2
+   },
+   "hi": {
+    "num": 19,
+    "den": 2
+   }
+  },
+  {
+   "name": "dark current A",
+   "lo": {
+    "num": 1,
+    "den": 100000000
+   },
+   "hi": {
+    "num": 1,
+    "den": 50000000
+   }
+  },
+  {
+   "name": "thermal voltage of the panel V",
+   "lo": {
+    "num": 9,
+    "den": 5
+   },
+   "hi": {
+    "num": 19,
+    "den": 10
+   }
+  }
+ ],
+ "high": {
+  "num": 605,
+  "den": 2
+ }
+}

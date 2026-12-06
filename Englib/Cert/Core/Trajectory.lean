@@ -239,7 +239,8 @@ def cutBound (f : Formula) (n : ℕ) (params : Array (Interval ℚ)) : ℕ → �
 then proved by `ODEPath.StepOkQ` or, with new coordinates `P`, `Q`, by `ODEMatrix.StepOkM`). -/
 def stepNumbers {n : ℕ} (coords : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ)))
     (fs : Fin n → Formula) (params : Array (Interval ℚ))
-    (names : Array String) (i : ℕ) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (δ R : ℚ) :
+    (names : Array String) (i : ℕ) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (δ R : ℚ)
+    (pre : Option (ℕ × Array ℚ) := none) :
     Except String (ℕ × ℚ × Array ℚ × ℚ × ℚ × ℚ) := do
   let euclid := coords.isSome
   let what (k : Fin n) : String := s!"equation {names.getD k ""}"
@@ -253,13 +254,20 @@ def stepNumbers {n : ℕ} (coords : Option ((Fin n → Fin n → ℚ) × (Fin n 
           ""}contains 0, a square root or a logarithm has a bad range, a table is read outside {
           ""}its points, or an input is missing)"
   let top (v : Array ℚ) : ℚ := v.foldl max 0
+  -- The defects do not depend on the coordinates: when they are given (`pre`), they are reused.
   let mut dc : ℕ := 0
-  let mut εs ← defects 0
-  while dc < maxCut do
-    let next ← defects (dc + 1)
-    unless top next < cutGain * top εs do break
-    dc := dc + 1
-    εs := next
+  let mut εs : Array ℚ := #[]
+  match pre with
+  | some (d, v) =>
+    dc := d
+    εs := v
+  | none =>
+    εs ← defects 0
+    while dc < maxCut do
+      let next ← defects (dc + 1)
+      unless top next < cutGain * top εs do break
+      dc := dc + 1
+      εs := next
   let ε := roundUp (top εs)
   let bxR := match coords with
     | none =>
@@ -318,10 +326,9 @@ def readMatrix (name : String) (n : ℕ) (a : Array (Array RatLit)) :
   for row in a, k in [0:n] do checkVector s!"{name}[{k}]" row n
   pure fun i k => entry a i k
 
-/-- When a step passes but its errors grow, the checker tries new coordinates; after a try that
-did not help, it waits this many steps before trying again. This only saves time: the proof does
-not depend on it. -/
-def retryGap : ℕ := 50
+/-- When a step passes but its errors grow, the checker tries new coordinates, at most once
+every this many steps. This only saves time: the proof does not depend on it. -/
+def retryGap : ℕ := 10
 
 /-- Validate a raw `trajectory` certificate. -/
 def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := do
@@ -437,8 +444,11 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
       let G := ODEMatrix.gram (ODEMatrix.change (mf Pm) (mf Qn))
       let g := (List.finRange n).foldl (fun m r => max m (ODEMatrix.rateOf G G r)) 0
       let Ei := min (sqrtUp sq) (sqrtUp (g * f ^ 2))
+      let pre := match r with
+        | .ok (dc, _, εs, _, _, _) => some (dc, εs)
+        | .error _ => none
       let v ← stepNumbers (some (mf Pn, mf Qn)) fs params c.state i (T i) (T (i + 1)) (Y i)
-        (M i) (C i) (Y (i + 1)) Ei R
+        (M i) (C i) (Y (i + 1)) Ei R pre
       pure (v, Pn, Qn, Ei)
     -- New coordinates are tried when the step fails or its errors grow (rate above 0).
     let wantNew := canFind && 0 < i && match r with
@@ -450,8 +460,10 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
           lastTry := i
           match attempt () with
           | .ok (v', Pn, Qn, Ei) =>
-            -- Keep the new coordinates only if the step ends with a smaller error.
-            if v'.2.2.2.2.2 < v.2.2.2.2.2 then
+            -- Keep the new coordinates if the step ends with a smaller error, or if errors grow
+            -- more slowly in them: changing costs a little once, a slower growth pays on every
+            -- later step (this matters for systems that change within each swing).
+            if v'.2.2.2.2.2 < v.2.2.2.2.2 || v'.2.2.2.2.1 < v.2.2.2.2.1 then
               E := E.set! i Ei
               cur := some (Pn, Qn)
               changes := changes + 1

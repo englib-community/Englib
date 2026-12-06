@@ -1,0 +1,144 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 0
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 4
+       }
+      ],
+      "n": 2
+     }
+    ]
+   },
+   {
+    "op": "sqrt",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "op": "pow",
+        "args": [
+         {
+          "op": "sub",
+          "args": [
+           {
+            "input": 1
+           },
+           {
+            "op": "mul",
+            "args": [
+             {
+              "input": 2
+             },
+             {
+              "op": "pow",
+              "args": [
+               {
+                "input": 4
+               }
+              ],
+              "n": 2
+             }
+            ]
+           }
+          ]
+         }
+        ],
+        "n": 2
+       },
+       {
+        "op": "pow",
+        "args": [
+         {
+          "op": "mul",
+          "args": [
+           {
+            "input": 3
+           },
+           {
+            "input": 4
+           }
+          ]
+         }
+        ],
+        "n": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "unbalance kg m",
+   "lo": {
+    "num": 9,
+    "den": 1000
+   },
+   "hi": {
+    "num": 11,
+    "den": 1000
+   }
+  },
+  {
+   "name": "stiffness N/m",
+   "lo": {
+    "num": 950000,
+    "den": 1
+   },
+   "hi": {
+    "num": 1050000,
+    "den": 1
+   }
+  },
+  {
+   "name": "mass kg",
+   "lo": {
+    "num": 95,
+    "den": 1
+   },
+   "hi": {
+    "num": 105,
+    "den": 1
+   }
+  },
+  {
+   "name": "damping N s/m",
+   "lo": {
+    "num": 1800,
+    "den": 1
+   },
+   "hi": {
+    "num": 2200,
+    "den": 1
+   }
+  },
+  {
+   "name": "speed rad/s",
+   "lo": {
+    "num": 80,
+    "den": 1
+   },
+   "hi": {
+    "num": 120,
+    "den": 1
+   }
+  }
+ ],
+ "high": {
+  "num": 2,
+  "den": 3125
+ }
+}
