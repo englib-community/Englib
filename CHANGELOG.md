@@ -13,6 +13,10 @@ All notable changes to Englib are documented here. The format follows
   ranges. Wide parameter ranges are cut into pieces, each with its own box. Examples: three
   reservoirs joined at one junction (4 boxes), and the voltage at a load fed by one line, where a
   second, collapsed solution exists outside the box.
+- `Core.Poly` (polynomials with exact integrals), `Core.Hypercircle` and the certificate kind
+  `bar-error`: a finite element solution of `−a u'' + c u = load` on a bar is within a bound of
+  every exact solution, at every point (Prager–Synge). The checker builds the balanced flux
+  itself. Example: a heated rod between two walls.
 - `Core.Modes` and the certificate kind `frequency-bands`: every natural frequency of a structure
   is above a limit and outside bands where something shakes it (a fan, footsteps), proved with
   exact fractions for every mode, without computing a frequency. Example: a three-storey frame

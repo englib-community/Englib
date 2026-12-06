@@ -1778,3 +1778,20 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   (Cert.bandLam (4 / 10) (5 / 10)).2)
 #guard !Cert.ldlOk (Cert.bandMat !![4] !![1] !![1] (Cert.bandLam (3 / 10) (35 / 100)).1
   (Cert.bandLam (3 / 10) (35 / 100)).2)
+
+-- Exact polynomial integral: ∫₀¹ (1 + 3x²) dx = 2.
+#guard Poly.integralQ [1, 0, 3] 0 1 = 2
+
+-- Bar error: `-u'' = 2` on [0, 1] with u = 0 at both ends; exact u = x(1 − x). With the nodes
+-- 0, 1/2, 1 and the exact nodal values, η² = 1/12, so the smallest provable bound is
+-- √(1/24) ≈ 0.204 (the true largest error is 1/16): 1/4 passes and 1/100 fails.
+#guard (Cert.verifyBarErrorJson "{\"kind\":\"bar-error\",\"a\":{\"num\":1,\"den\":1},
+  \"c\":{\"num\":0,\"den\":1},\"load\":[{\"num\":2,\"den\":1}],
+  \"nodes\":[{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":1,\"den\":1}],
+  \"values\":[{\"num\":0,\"den\":1},{\"num\":1,\"den\":4},{\"num\":0,\"den\":1}],
+  \"tol\":{\"num\":1,\"den\":4}}").toBool
+#guard !(Cert.verifyBarErrorJson "{\"kind\":\"bar-error\",\"a\":{\"num\":1,\"den\":1},
+  \"c\":{\"num\":0,\"den\":1},\"load\":[{\"num\":2,\"den\":1}],
+  \"nodes\":[{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":1,\"den\":1}],
+  \"values\":[{\"num\":0,\"den\":1},{\"num\":1,\"den\":4},{\"num\":0,\"den\":1}],
+  \"tol\":{\"num\":1,\"den\":100}}").toBool

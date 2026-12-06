@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/bar-error.schema.json",
+  "title": "Englib bar-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "a",
+    "c",
+    "load",
+    "nodes",
+    "values",
+    "tol"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "bar-error"
+    },
+    "a": {
+      "$ref": "#/$defs/rat"
+    },
+    "c": {
+      "$ref": "#/$defs/rat"
+    },
+    "load": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "minItems": 2
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "minItems": 2
+    },
+    "tol": {
+      "$ref": "#/$defs/rat"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

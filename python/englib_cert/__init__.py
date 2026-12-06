@@ -2397,6 +2397,17 @@ def equations_certificate(*, equations, unknowns, parameters=(), widen=2, floor=
     return cert
 
 
+def bar_error_certificate(*, a, c=0, load, nodes, values, tol) -> dict:
+    """A ``bar-error`` certificate for ``-a u'' + c u = load(x)`` on ``[0, L]``, with ``u`` fixed
+    at both ends. ``load`` gives polynomial coefficients, lowest power first. ``nodes`` (from 0,
+    increasing) and ``values`` are the finite element solution, joined by straight lines. The
+    checker proves that every exact solution is within ``tol`` of it, everywhere on the bar."""
+    def r(v):
+        return _rat(_frac(v, 10**12))
+    return {"kind": "bar-error", "a": r(a), "c": r(c), "load": [r(v) for v in load],
+            "nodes": [r(v) for v in nodes], "values": [r(v) for v in values], "tol": r(tol)}
+
+
 def frequency_bands_certificate(*, K, M, above=None, bands=()) -> dict:
     """A ``frequency-bands`` certificate: stiffness ``K`` and mass ``M`` (square, consistent
     units, exact or rounded to fractions), a frequency ``above`` (hertz) that every natural

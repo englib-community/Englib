@@ -84,6 +84,7 @@ import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.AutoCoord
+import Englib.Cert.Core.BarError
 import Englib.Cert.Core.Buckling
 import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
@@ -255,6 +256,7 @@ import Englib.Core.FlowNetwork
 import Englib.Core.Formula
 import Englib.Core.Graph
 import Englib.Core.HeatCycle
+import Englib.Core.Hypercircle
 import Englib.Core.Interval
 import Englib.Core.Krawczyk
 import Englib.Core.LimitAnalysis
@@ -269,6 +271,7 @@ import Englib.Core.ODEEuclid
 import Englib.Core.ODEMatrix
 import Englib.Core.ODEPath
 import Englib.Core.Pin
+import Englib.Core.Poly
 import Englib.Core.Potential
 import Englib.Core.QuadForm
 import Englib.Core.QuadForm.Deriv
