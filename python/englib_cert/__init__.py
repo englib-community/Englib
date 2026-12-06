@@ -3862,4 +3862,5 @@ def plate_eta2(a, xs, ys, uh, sx, sy) -> float:
     return tot
 
 
-from .brick import brick_error_certificate, brick_eta2, brick_fem  # noqa: E402,F401
+from .brick import brick_error_certificate, brick_eta2, brick_fem
+from .tri import tri_boundary, tri_error_certificate, tri_fem, tri_grid  # noqa: E402,F401

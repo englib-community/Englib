@@ -1629,7 +1629,7 @@ derivative) is within `tol` of the finite element solution at every point of the
 builds, with exact fractions, a flux `σ` with `σ' = c u_h − load` on each element, continuous at
 the nodes. Then `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the error (Prager and Synge,
 1947), and `L η² / (2a) ≤ tol²` gives the bound at every point. For plates, see
-`plate-error`; for solids made of bricks, `brick-error`. Triangles are not covered yet.
+`plate-error`; for solids made of bricks, `brick-error`; for meshes of triangles, `tri-error`.
 
 # Plate-error certificates
 
@@ -1751,6 +1751,67 @@ The Python producer `brick_error_certificate` builds the flux in three steps:
 
 `brick_fem` gives the finite element solution. A quantity of interest (`goal`) is not available
 yet for bricks. Example: [`brick_source_block.py`](../examples/python/brick_source_block.py).
+
+# Tri-error certificates
+
+A `tri-error` certificate is like `plate-error`, but on a mesh of triangles, so the region can
+have any outline made of straight sides. The model is `−div (a ∇u) + c u = f(x, y)`: steady heat
+in a plate, one-group neutron diffusion with a source (`c > 0`), the pressure in a porous medium,
+or the twist of a bar (Prandtl's stress function).
+
+**The mesh.** `nodes` are the corner points `[x, y]`. Each entry of `triangles` gives the three
+corners of a triangle, as indices into `nodes`, counterclockwise. Side `i` of a triangle goes from
+its corner `i` to the next one (`0 → 1`, `1 → 2`, `2 → 0`). Two triangles that share a side must
+both have its two corners, in opposite order (no corner of one triangle in the middle of a side
+of another).
+
+**Sides on the edge of the region.** Each is listed as a pair `[triangle, side]`, either in
+`fixed` (`u = g` there; `g` is a polynomial, 0 if left out) or in `insulated` (nothing flows
+across it). A side on the edge that is in neither list is refused. At least one side must be
+fixed.
+
+**Materials.** `a`, `c` (0 if left out) and the load `f` are the same everywhere, or are given
+triangle by triangle in `aCells`, `cCells` and `fCells`.
+
+**The solution and the flux.** For each triangle there are three polynomials in `x` and `y`: the
+finite element solution `uh[k]` and a balanced flux `sx[k]`, `sy[k]`. A polynomial is a list of
+rows: row `n` holds the coefficients of `xⁿ y⁰, xⁿ y¹, …`. Schema:
+[`schemas/tri-error.schema.json`](../schemas/tri-error.schema.json); definitions:
+`Englib/Core/DivTri.lean`, `Englib/Core/PolyTri.lean`, `Englib/Core/HypercircleTri.lean`,
+`Englib/Cert/Core/TriError.lean`.
+
+**What the checker tests**, exactly, with fractions:
+- each triangle has its corners counterclockwise, `a > 0` and `c ≥ 0`;
+- in each triangle, `∂sx/∂x + ∂sy/∂y = c uh − f`;
+- on each shared side, `uh` is the same seen from both triangles, and so is the flow of the flux
+  across it;
+- on each insulated side, no flow of the flux across it; on each fixed side, `uh = g`;
+- `η² = Σ ∫ |σ − a ∇uh|² / a ≤ tol²` (the integrals over triangles are computed exactly).
+
+**What it proves**: for every solution `u` of the model, the energy of the error
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge, 1947). Here "solution"
+has its usual meaning for this kind of equation (the *weak* form): `u` is continuous on each
+triangle, its slope has finite energy, `u = g` on the fixed sides, and
+`Σ ∫ (a ∇u · ∇v + c u v) = Σ ∫ f v` for every test function `v` that is 0 on the fixed sides. The
+slope of `u` may jump between triangles and grow without limit near corners, as it does at the
+inner corner of an L-shaped region. This is not a bound at each point.
+
+**Not checked:** that the triangles do not overlap and cover the region once. The sums run over
+the triangles as given; a mesh generator is responsible for this, and the checker lists it under
+"evidence still needed".
+
+The Python producer `tri_error_certificate` builds the flux in three steps:
+1. One number per side: how much flows across it. These are chosen close to the flow of
+   `a ∇uh` (least squares) so that every triangle is balanced, then made exact along a spanning
+   tree of the triangles.
+2. In each triangle, the simplest field with exactly those flows (Raviart–Thomas), plus a field
+   that carries the rest of the load and nothing across the sides (solved exactly).
+3. In each triangle, fields with no divergence and no flow across the sides, fitted to bring it
+   closer to `a ∇uh`.
+
+`tri_fem` gives a linear finite element solution, and `tri_grid` cuts a grid of squares into
+triangles. With linear elements, `g` must be linear (a constant is fine). Example:
+[`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py).
 
 # Mode-frequencies certificates
 

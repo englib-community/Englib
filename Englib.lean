@@ -104,6 +104,7 @@ import Englib.Cert.Core.Robust
 import Englib.Cert.Core.Root
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Trajectory
+import Englib.Cert.Core.TriError
 import Englib.Cert.Core.Uncertainty
 import Englib.Cert.Core.Water
 import Englib.Cert.Core.WetSteam

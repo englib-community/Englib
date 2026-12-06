@@ -115,6 +115,7 @@
         "torsion-box",
         "trajectory",
         "traverse",
+        "tri-error",
         "truss-design",
         "truss-equilibrium",
         "truss-stability",
@@ -1749,6 +1750,21 @@
       },
       "then": {
         "$ref": "traverse.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "tri-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tri-error.schema.json"
       }
     },
     {

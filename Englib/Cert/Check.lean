@@ -54,6 +54,7 @@ import Englib.Cert.Core.FaultTree
 import Englib.Cert.Core.ModeFrequencies
 import Englib.Cert.Core.PlateError
 import Englib.Cert.Core.BrickError
+import Englib.Cert.Core.TriError
 import Englib.Cert.Fields
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
@@ -147,7 +148,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
 `root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`, `design-code`, `fault-tree`,
-`mode-frequencies`, `plate-error`, `brick-error`,
+`mode-frequencies`, `plate-error`, `brick-error`, `tri-error`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -639,6 +640,19 @@ def simpleKindsB (kind contents : String) :
         "the exact solution is smooth inside each brick (continuous second derivatives), with \
           the same value and flow on both sides of each face; its slope may grow without limit \
           along edges and at corners, but more slowly than 1/distance",
+        "the bound is on the energy of the error, not on the error at each point"])
+  else if kind == "tri-error" then some <| do
+    let V ← verifyTriErrorJson contents
+    pure ("error-bounded",
+      s!"  (the energy of the error of every solution, \
+        Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
+        on {V.M.n} triangles); ",
+      ["the equation -div (a ∇u) + c u = f, its constants, its load and its side conditions \
+          are the right model",
+        "the triangles cover the region once, without overlapping (the checker does not test \
+          this)",
+        "the true solution has a slope of finite energy and solves the model in the weak sense; \
+          its slope may grow without limit near corners",
         "the bound is on the energy of the error, not on the error at each point"])
   else if kind == "frequency-bands" then some <| do
     let V ← verifyFrequencyBandsJson contents

@@ -35,6 +35,9 @@ All notable changes to Englib are documented here. The format follows
   balanced flux brick by brick). Example: the neutron flux in a fuel block with a reflector, on
   two meshes: proved within about 37 % (in energy) on the coarse mesh and 10 % on the refined
   one; a claim of 10 % for the coarse mesh is refused (`examples/python/brick_source_block.py`).
+- Certificate kind `tri-error`: the error of a finite element solution on a mesh of triangles,
+  with a Python producer (`tri_fem`, `tri_grid`, `tri_error_certificate`), a schema, and an
+  example: the twist of an angle section, on two meshes.
 - `Core.HypercircleTri`: a proved bound on the error of finite elements on a mesh of triangles
   (Prager–Synge). The checker verifies a balanced flux exactly; then the error in energy is at
   most a number it computes with fractions, whatever the true solution. `Core.PolyTri` gives

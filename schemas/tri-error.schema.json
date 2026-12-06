@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/tri-error.schema.json",
+  "title": "Englib tri-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "nodes",
+    "triangles",
+    "a",
+    "f",
+    "uh",
+    "sx",
+    "sy",
+    "tol"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "tri-error"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "triangles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "a": {
+      "$ref": "#/$defs/rat"
+    },
+    "f": {
+      "$ref": "#/$defs/poly2"
+    },
+    "uh": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly2"
+      }
+    },
+    "sx": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly2"
+      }
+    },
+    "sy": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly2"
+      }
+    },
+    "tol": {
+      "$ref": "#/$defs/rat"
+    },
+    "c": {
+      "$ref": "#/$defs/rat"
+    },
+    "aCells": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "cCells": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "fCells": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly2"
+      }
+    },
+    "g": {
+      "$ref": "#/$defs/poly2"
+    },
+    "fixed": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        ],
+        "items": false
+      }
+    },
+    "insulated": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        ],
+        "items": false
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "poly2": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  }
+}
