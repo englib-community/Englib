@@ -1611,7 +1611,9 @@ the nodes. Then `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the e
 A `plate-error` certificate is for `−a (∂²u/∂x² + ∂²u/∂y²) + c u = f(x, y)` on a rectangle:
 steady heat in a plate, a membrane under pressure, or a bar in torsion (`c = 0`); one-group
 neutron diffusion with a source, a cooling fin, or a membrane on springs (`c > 0`, field `c`, 0
-if left out). Each edge is either held at
+if left out). For a plate of several materials (fuel and reflector, steel and copper), the
+optional fields `aCells`, `cCells` and `fCells` give `a`, `c` and the load cell by cell
+(`aCells[i][j]` is for cell `(i, j)`); they replace `a`, `c` and `f`. Each edge is either held at
 `u = g` (a polynomial, field `g`, 0 if left out) or insulated: no flow across it (list it in
 `insulated`, among `"left"`, `"right"`, `"bottom"`, `"top"`). At least one edge must be held.
 It gives `a`, the load `f`, the grid lines `x` and `y`, and for each cell `(i, j)` three
@@ -1623,11 +1625,15 @@ definitions: `Englib/Core/Poly2.lean`, `Englib/Core/Hypercircle2.lean`,
 
 **What the checker tests**, exactly: `uh` is continuous and equals `g` on the held edges; in
 each cell `∂sx/∂x + ∂sy/∂y = c uh − f`; `sx` is continuous across vertical edges and `sy` across
-horizontal ones, and the normal part of the flux is 0 on the insulated edges; `η² = Σ ∫ (sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)²) / a ≤ tol²`.
+horizontal ones, and the normal part of the flux is 0 on the insulated edges;
+`η² = Σ ∫ ((sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)²) / a ≤ tol²`.
 
-**What it proves**: for every exact solution `u` with continuous second derivatives on the
-closed plate, the energy of the error `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge,
-1947). This is not a bound at each point. Such a solution needs data that fit together at
+**What it proves**: for every exact solution `u`, the energy of the error
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge, 1947). The solution
+may be given cell by cell: smooth inside each cell (continuous second derivatives up to its
+edges), with the same value and the same flow `a ∂u/∂n` on both sides of every cell edge. This
+covers the jump in slope where the material changes, as long as that line is a grid line. This
+is not a bound at each point. Such a solution needs data that fit together at
 the corners: where two edges held at 0 meet, `f` must be 0. For a uniform load with all edges
 held at 0, none exists and the result says nothing. With bilinear elements, `g` must be a
 straight line along each held edge. The Python producer `plate_error_certificate` builds

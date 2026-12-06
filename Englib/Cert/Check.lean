@@ -601,11 +601,13 @@ def simpleKindsB (kind contents : String) :
   else if kind == "plate-error" then some <| do
     let V ← verifyPlateErrorJson contents
     pure ("error-bounded",
-      s!"  (the energy of the error of every exact solution, Σ ∫ a |∇u − ∇u_h|², is at most \
-        {showDecUp V.tol 9}², on {V.P.N} × {V.P.M} cells); ",
-      ["the equation -a Δu = f, its constant, its load and its edge conditions are the right \
-          model",
-        "the exact solution is smooth (continuous second derivatives on the closed plate)",
+      s!"  (the energy of the error of every exact solution, \
+        Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
+        on {V.P.N} × {V.P.M} cells); ",
+      ["the equation -a Δu + c u = f, its constants, its load and its edge conditions are the \
+          right model",
+        "the exact solution is smooth inside each cell (continuous second derivatives), with \
+          the same value and flow on both sides of each cell edge",
         "the bound is on the energy of the error, not on the error at each point"])
   else if kind == "frequency-bands" then some <| do
     let V ← verifyFrequencyBandsJson contents

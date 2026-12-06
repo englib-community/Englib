@@ -3155,8 +3155,18 @@ def _on_edges(I, J, NI, NJ):
     return out
 
 
-def plate_fem(*, a, f, x, y, g=None, insulated=(), c=0):
+def _per_cell(value, cells, N, M):
+    """``cells[i][j]`` if given, else ``value`` on every cell."""
+    if cells is None:
+        return {(i, j): value for i in range(N) for j in range(M)}
+    return {(i, j): cells[i][j] for i in range(N) for j in range(M)}
+
+
+def plate_fem(*, a, f, x, y, g=None, insulated=(), c=0, a_cells=None, c_cells=None,
+              f_cells=None):
     """Bilinear finite elements for ``-a (u_xx + u_yy) + c u = f`` on the grid ``x`` by ``y``.
+    For a plate of several materials, ``a_cells[i][j]``, ``c_cells[i][j]`` and ``f_cells[i][j]``
+    give the values on cell ``(i, j)`` instead.
     ``f[k][m]`` is the coefficient of ``x^k y^m``. The edges named in ``insulated`` (``"left"``,
     ``"right"``, ``"bottom"``, ``"top"``) have no flow across them; the others are held at
     ``u = g`` (a polynomial like ``f``; 0 if left out). Returns the node values ``U[i][j]`` at
@@ -3165,7 +3175,9 @@ def plate_fem(*, a, f, x, y, g=None, insulated=(), c=0):
     if ins >= set(_EDGES):
         raise ValueError("at least one edge must be held")
     N, M = len(x) - 1, len(y) - 1
-    gp = [[float(c) for c in row] for row in (g or [])]
+    A_c, C_c, F_c = (_per_cell(a, a_cells, N, M), _per_cell(c, c_cells, N, M),
+                     _per_cell(f, f_cells, N, M))
+    gp = [[float(t) for t in row] for row in (g or [])]
     held = {}
     idx = {}
     for i in range(N + 1):
@@ -3177,11 +3189,12 @@ def plate_fem(*, a, f, x, y, g=None, insulated=(), c=0):
     n = len(idx)
     K = [[0.0] * n for _ in range(n)]
     F = [0.0] * n
-    ff = [[float(c) for c in row] for row in f]
     for i in range(N):
         for j in range(M):
             x0, x1, y0, y1 = float(x[i]), float(x[i + 1]), float(y[j]), float(y[j + 1])
             hx, hy = x1 - x0, y1 - y0
+            ff = [[float(t) for t in row] for row in F_c[(i, j)]]
+            aij, cij = float(A_c[(i, j)]), float(C_c[(i, j)])
             for px, py, w in _cell_points(x0, x1, y0, y1):
                 s, t = (px - x0) / hx, (py - y0) / hy
                 phi = {(0, 0): (1 - s) * (1 - t), (1, 0): s * (1 - t), (0, 1): (1 - s) * t,
@@ -3195,8 +3208,8 @@ def plate_fem(*, a, f, x, y, g=None, insulated=(), c=0):
                         continue
                     F[ra] += w * fv * phi[A_]
                     for B_ in phi:
-                        kab = w * (float(a) * (gx[A_] * gx[B_] + gy[A_] * gy[B_]) +
-                                   float(c) * phi[A_] * phi[B_])
+                        kab = w * (aij * (gx[A_] * gx[B_] + gy[A_] * gy[B_]) +
+                                   cij * phi[A_] * phi[B_])
                         node = (i + B_[0], j + B_[1])
                         if node in idx:
                             K[ra][idx[node]] += kab
@@ -3222,7 +3235,7 @@ def _p2_along(p, edge, at):
 
 
 def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=None,
-                            digits=12) -> dict:
+                            digits=12, a_cells=None, c_cells=None, f_cells=None) -> dict:
     """A ``plate-error`` certificate for ``-a (u_xx + u_yy) + c u = f`` on the grid ``x`` by ``y``,
     with the bilinear finite element solution of node values ``U[i][j]`` (``plate_fem`` gives
     them). The edges named in ``insulated`` have no flow across them; the others are held at
@@ -3233,8 +3246,9 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
     biquadratic ``ψ`` fitted by least squares. The balance holds exactly whatever ``ψ`` is;
     ``ψ`` is kept constant along each insulated edge, so no flux crosses it. ``tol`` defaults
     to the bound found, rounded up. The checker proves that the energy of the error,
-    ``Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)``, is at most ``tol²`` for every smooth exact
-    solution ``u``."""
+    ``Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)``, is at most ``tol²`` for every exact solution
+    ``u`` that is smooth inside each cell. ``a_cells``, ``c_cells`` and ``f_cells`` (indexed
+    ``[i][j]``) give per-cell values for a plate of several materials."""
     def fr(v):
         return _frac(v, 10 ** digits)
     ins = set(insulated)
@@ -3245,6 +3259,11 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
     a = fr(a)
     cc = fr(c)
     f = [[fr(t) for t in row] for row in f]
+    NN, MM = len(x) - 1, len(y) - 1
+    A_c = {k: fr(v) for k, v in _per_cell(a, a_cells, NN, MM).items()}
+    C_c = {k: fr(v) for k, v in _per_cell(cc, c_cells, NN, MM).items()}
+    F_c = {k: [[fr(t) for t in row] for row in v]
+           for k, v in _per_cell(f, f_cells, NN, MM).items()}
     gq = [[fr(t) for t in row] for row in (g or [])]
     xs = [fr(v) for v in x]
     ys = [fr(v) for v in y]
@@ -3270,7 +3289,7 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
     # A fixed flux whose divergence is c u_h − f in every cell, continuous across the edges it
     # crosses: a running integral along each row of cells (or each column). Its normal part is 0
     # on the edge where the integral starts; choose that edge among the insulated ones.
-    rhs = {(i, j): _p2_add(_p2_scale(cc, uh[(i, j)]), _p2_scale(-1, f))
+    rhs = {(i, j): _p2_add(_p2_scale(C_c[(i, j)], uh[(i, j)]), _p2_scale(-1, F_c[(i, j)]))
            for i in range(N) for j in range(M)}
     sp, spy = {}, {}
     if not {"left", "right"} <= ins:
@@ -3339,8 +3358,8 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
             spf = [[float(c) for c in row] for row in sp[(i, j)]]
             spyf = [[float(c) for c in row] for row in spy[(i, j)]]
             for px, py, w in _cell_points(x0f, x1f, y0f, y1f):
-                gxv = float(a) * _p2_eval(uxf, px, py) - _p2_eval(spf, px, py)
-                gyv = float(a) * _p2_eval(uyf, px, py) - _p2_eval(spyf, px, py)
+                gxv = float(A_c[(i, j)]) * _p2_eval(uxf, px, py) - _p2_eval(spf, px, py)
+                gyv = float(A_c[(i, j)]) * _p2_eval(uyf, px, py) - _p2_eval(spyf, px, py)
                 vals = {}
                 for A_ in range(3):
                     for B_ in range(3):
@@ -3372,7 +3391,7 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
                                              _p2_outer(_lagrange(xn, A_), _lagrange(yn, B_))))
             sx[(i, j)] = _p2_add(sp[(i, j)], _p2_dy(p))
             sy[(i, j)] = _p2_add(spy[(i, j)], _p2_scale(-1, _p2_dx(p)))
-    eta2 = plate_eta2(a, xs, ys, uh, sx, sy)
+    eta2 = plate_eta2(A_c, xs, ys, uh, sx, sy)
     if tol is None:
         tol = Fraction(math.ceil(math.sqrt(eta2) * 1.0001 * 10 ** 9), 10 ** 9)
 
@@ -3386,6 +3405,12 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
            "tol": _rat(fr(tol))}
     if cc:
         out["c"] = _rat(cc)
+    if a_cells is not None:
+        out["aCells"] = [[_rat(A_c[(i, j)]) for j in range(M)] for i in range(N)]
+    if c_cells is not None:
+        out["cCells"] = [[_rat(C_c[(i, j)]) for j in range(M)] for i in range(N)]
+    if f_cells is not None:
+        out["fCells"] = [[pj(F_c[(i, j)]) for j in range(M)] for i in range(N)]
     if gq:
         out["g"] = pj(gq)
     if ins:
@@ -3418,14 +3443,15 @@ def _q2d(nodes, i, t):
 
 def plate_eta2(a, xs, ys, uh, sx, sy) -> float:
     """``η² = Σ ∫ |σ − a ∇u_h|² / a`` (floats, by Gauss points; the checker computes it
-    exactly)."""
+    exactly). ``a`` is one number, or a dict of per-cell values."""
     tot = 0.0
     for (i, j), p in uh.items():
-        tx = _p2_add(sx[(i, j)], _p2_scale(-a, _p2_dx(p)))
-        ty = _p2_add(sy[(i, j)], _p2_scale(-a, _p2_dy(p)))
+        aij = a[(i, j)] if isinstance(a, dict) else a
+        tx = _p2_add(sx[(i, j)], _p2_scale(-aij, _p2_dx(p)))
+        ty = _p2_add(sy[(i, j)], _p2_scale(-aij, _p2_dy(p)))
         txf = [[float(c) for c in row] for row in tx]
         tyf = [[float(c) for c in row] for row in ty]
         for px, py, w in _cell_points(float(xs[i]), float(xs[i + 1]), float(ys[j]),
                                       float(ys[j + 1])):
-            tot += w * (_p2_eval(txf, px, py) ** 2 + _p2_eval(tyf, px, py) ** 2) / float(a)
+            tot += w * (_p2_eval(txf, px, py) ** 2 + _p2_eval(tyf, px, py) ** 2) / float(aij)
     return tot

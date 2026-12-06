@@ -9,48 +9,57 @@ import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 /-!
 # Error bounds for finite elements on a rectangular plate (Prager–Synge in 2D)
 
-The model: `−a (∂²u/∂x² + ∂²u/∂y²) + c u = f(x, y)` on a rectangle. Each of the four edges is either
-**held** (`u = g`, a given polynomial) or **insulated** (no flow across it: `∂u/∂n = 0`). It
-describes steady heat in a plate with a heat source, a stretched membrane under a pressure, or
-the stress function of a bar in torsion (`c = 0`); one-group neutron diffusion with a source, a
-cooling fin, or a membrane on an elastic support (`c > 0`). Here `a > 0` and `c ≥ 0` are
-constants and `f` is a polynomial.
+The model: `−a (∂²u/∂x² + ∂²u/∂y²) + c u = f(x, y)` on a rectangle. Uses:
+* `c = 0`: steady heat in a plate with a heat source, a stretched membrane under pressure, or
+  the stress function of a bar in torsion;
+* `c > 0`: one-group neutron diffusion with a source, a cooling fin, or a membrane on springs.
+
+Here `a > 0` and `c ≥ 0` are numbers and `f` is a polynomial. All three can change from cell to
+cell, so a plate can be made of several materials (fuel and reflector, steel and copper).
+
+Each of the four outer edges is either **held** (`u = g`, a given polynomial) or **insulated**
+(nothing flows across it: `∂u/∂n = 0`, also used for a line of symmetry).
 
 The rectangle is cut into a grid of cells `[xᵢ, xᵢ₊₁] × [yⱼ, yⱼ₊₁]`. A finite element program gives
-its solution `u_h` as one polynomial per cell (bilinear, biquadratic, …). The checker also needs
-a **balanced flux** `σ = (σx, σy)`, one polynomial pair per cell, that the producer builds. The
-checker tests, exactly with fractions:
+its solution `u_h` as one polynomial per cell (bilinear, biquadratic, …). The producer also gives
+a **balanced flux** `σ = (σx, σy)`, one pair of polynomials per cell. The checker tests, with
+exact fractions:
 
 1. `u_h` is continuous across every inner edge and equals `g` on the held outer edges.
 2. `σ` balances the load exactly in every cell: `∂σx/∂x + ∂σy/∂y = c u_h − f`.
-3. The normal part of `σ` is continuous across every inner edge (`σx` across vertical edges,
-   `σy` across horizontal ones), and is 0 on the insulated outer edges.
+3. The flow of `σ` across each inner edge is the same on both sides (`σx` across vertical
+   edges, `σy` across horizontal ones), and is 0 across the insulated outer edges.
 
 Then for **every** exact solution `u`, the energy of the error is at most
 `η² = Σ ∫ |σ − a ∇u_h|² / a` over the cells (Prager and Synge, 1947):
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ η²`. The proof uses the divergence theorem on each cell
-(Mathlib); the edge terms cancel between neighbours. On an outer edge they vanish: on a held
-edge the error is 0, and on an insulated edge both the true flux and `σ`'s normal part are 0.
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ η²`.
+
+The proof uses the divergence theorem on each cell (Mathlib). The terms on the edges cancel
+between neighbours. On an outer edge they are 0: on a held edge the error is 0, and on an
+insulated edge both the true flow and the flow of `σ` are 0.
 
 ## Main definitions
 
 * `Hypercircle2.Plate`: the model, the grid, `u_h` and `σ`; `Plate.ok`: the checks above.
 * `Plate.eta2`: the bound `η²`, computed with fractions.
-* `Plate.Sol`: `u` is an exact solution, with continuous second derivatives.
+* `Plate.Sol`: `u` is an exact solution, given cell by cell.
 
 ## Main statements
 
-* `Plate.energy_le`: **the energy of the error is at most `η²`**.
+* `Plate.Sol.energy_le`: **the energy of the error is at most `η²`**.
 
 ## Implementation notes
 
-The exact solution is assumed to have derivatives up to order two at every point of the closed
-rectangle (as for a solution on a slightly larger plate), with continuous second derivatives.
-This needs data that fit together at the corners. For example, where two held edges with `g = 0`
-meet, both `∂²u/∂x²` and `∂²u/∂y²` vanish, so `f` must be 0 there. For a uniform load with all
-edges held at 0, no such solution exists, and the theorem then says nothing. Solutions with
-weaker smoothness are not covered. In two dimensions an energy bound does not give a bound at
-each point.
+The exact solution is given cell by cell. Inside each cell it has continuous second derivatives
+up to the cell's edges (as for a function defined a little beyond the cell). On each shared edge,
+the two neighbours have the same value and the same flow `a ∂u/∂n`. Where the material changes,
+the slope of the true solution jumps, and this form allows that.
+
+What is not covered:
+* Solutions that are less smooth inside a cell. For example, where two edges held at 0 meet,
+  `∂²u/∂x²` and `∂²u/∂y²` are both 0, so a smooth solution needs `f = 0` at that corner. With a
+  uniform load and all edges held at 0, no such solution exists, and the theorem says nothing.
+* A bound at each point: in two dimensions an energy bound does not give one.
 -/
 
 open Set MeasureTheory
@@ -61,13 +70,15 @@ namespace Hypercircle2
 
 open Poly2
 
-/-- The model `−a Δu = f`, the edge conditions, the grid, the finite element solution `uh` and
-the balanced flux `(sx, sy)`, one polynomial (in `x` and `y`) per cell `(i, j)`. -/
+/-- The model `−a Δu + c u = f`, the edge conditions, the grid, the finite element solution `uh`
+and the balanced flux `(sx, sy)`, one polynomial (in `x` and `y`) per cell `(i, j)`. The
+constants `a`, `c` and the load `f` are given per cell, so a plate can be made of several
+materials. -/
 structure Plate where
-  /-- Coefficient of `−Δu` (conductivity, membrane tension, `1 / shear modulus`). -/
-  a : ℚ
-  /-- The load, as a polynomial in `x` and `y`. -/
-  f : List (List ℚ)
+  /-- Coefficient of `−Δu` on cell `(i, j)` (conductivity, diffusion coefficient, tension). -/
+  a : ℕ → ℕ → ℚ
+  /-- The load on cell `(i, j)`, as a polynomial in `x` and `y`. -/
+  f : ℕ → ℕ → List (List ℚ)
   /-- Number of cells along `x`. -/
   N : ℕ
   /-- Number of cells along `y`. -/
@@ -92,8 +103,9 @@ structure Plate where
   insB : Bool
   /-- The top edge `y = y M` is insulated. -/
   insT : Bool
-  /-- Coefficient of `u` (absorption, heat loss through the faces, elastic support); `c ≥ 0`. -/
-  c : ℚ
+  /-- Coefficient of `u` on cell `(i, j)` (absorption, heat loss through the faces, elastic
+  support); `c ≥ 0`. -/
+  c : ℕ → ℕ → ℚ
 
 /-- Every coefficient of a polynomial in one variable is 0. -/
 def zero1 (q : List ℚ) : Bool := q.all (· == 0)
@@ -114,7 +126,8 @@ variable (P : Plate)
 /-- The checks on cell `(i, j)`: balance, continuity with the next cells, and the outer edges
 (`u_h = g` on held ones, normal flux 0 on insulated ones). -/
 def cellOk (i j : ℕ) : Bool :=
-  isZero (add (add (add (dx (P.sx i j)) (dy (P.sy i j))) P.f) (smul (-P.c) (P.uh i j))) &&
+  decide (0 < P.a i j) && decide (0 ≤ P.c i j) &&
+  isZero (add (add (add (dx (P.sx i j)) (dy (P.sy i j))) (P.f i j)) (smul (-P.c i j) (P.uh i j))) &&
   (!decide (j + 1 < P.M) ||
     same1 (atY (P.uh i j) (P.y (j + 1))) (atY (P.uh i (j + 1)) (P.y (j + 1))) &&
     same1 (atY (P.sy i j) (P.y (j + 1))) (atY (P.sy i (j + 1)) (P.y (j + 1)))) &&
@@ -130,22 +143,21 @@ def cellOk (i j : ℕ) : Bool :=
   (!decide (i + 1 = P.N) || (!P.insR || zero1 (atX (P.sx i j) (P.x (i + 1)))) &&
     (P.insR || same1 (atX (P.uh i j) (P.x (i + 1))) (atX P.g (P.x (i + 1)))))
 
-/-- All the checks: `a > 0`, `c ≥ 0`, increasing grid lines, and every cell. -/
+/-- All the checks: increasing grid lines, and every cell (`a > 0`, `c ≥ 0` there). -/
 def ok : Bool :=
-  decide (0 < P.a) && decide (0 ≤ P.c) &&
   (List.range P.N).all (fun i => decide (P.x i < P.x (i + 1))) &&
   (List.range P.M).all (fun j => decide (P.y j < P.y (j + 1))) &&
   (List.range P.N).all fun i => (List.range P.M).all fun j => P.cellOk i j
 
 /-- The mismatch `σ − a ∇u_h` on cell `(i, j)`, first part. -/
-def tx (i j : ℕ) : List (List ℚ) := add (P.sx i j) (smul (-P.a) (dx (P.uh i j)))
+def tx (i j : ℕ) : List (List ℚ) := add (P.sx i j) (smul (-P.a i j) (dx (P.uh i j)))
 
 /-- The mismatch `σ − a ∇u_h` on cell `(i, j)`, second part. -/
-def ty (i j : ℕ) : List (List ℚ) := add (P.sy i j) (smul (-P.a) (dy (P.uh i j)))
+def ty (i j : ℕ) : List (List ℚ) := add (P.sy i j) (smul (-P.a i j) (dy (P.uh i j)))
 
 /-- `|σ − a ∇u_h|² / a` on cell `(i, j)`. -/
 def q (i j : ℕ) : List (List ℚ) :=
-  smul (1 / P.a) (add (mul (P.tx i j) (P.tx i j)) (mul (P.ty i j) (P.ty i j)))
+  smul (1 / P.a i j) (add (mul (P.tx i j) (P.tx i j)) (mul (P.ty i j) (P.ty i j)))
 
 /-- The bound `η² = Σ ∫ |σ − a ∇u_h|² / a` over the cells. -/
 def eta2 : ℚ :=
@@ -154,12 +166,12 @@ def eta2 : ℚ :=
 
 /-- What `ok` says, for real numbers. -/
 structure Facts : Prop where
-  a_pos : 0 < P.a
-  c_nonneg : 0 ≤ P.c
+  a_pos : ∀ i < P.N, ∀ j < P.M, 0 < P.a i j
+  c_nonneg : ∀ i < P.N, ∀ j < P.M, 0 ≤ P.c i j
   x_lt : ∀ i < P.N, P.x i < P.x (i + 1)
   y_lt : ∀ j < P.M, P.y j < P.y (j + 1)
   bal : ∀ i < P.N, ∀ j < P.M, ∀ z,
-    ev (dx (P.sx i j)) z + ev (dy (P.sy i j)) z + ev P.f z - P.c * ev (P.uh i j) z = 0
+    ev (dx (P.sx i j)) z + ev (dy (P.sy i j)) z + ev (P.f i j) z - P.c i j * ev (P.uh i j) z = 0
   uhY : ∀ i < P.N, ∀ j, j + 1 < P.M → ∀ t : ℝ,
     ev (P.uh i j) (t, P.y (j + 1)) = ev (P.uh i (j + 1)) (t, P.y (j + 1))
   syY : ∀ i < P.N, ∀ j, j + 1 < P.M → ∀ t : ℝ,
@@ -188,13 +200,15 @@ variable {P}
 lemma facts (h : P.ok = true) : P.Facts := by
   simp only [ok, cellOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at h
-  obtain ⟨⟨⟨⟨ha, hcn⟩, hx⟩, hy⟩, hc⟩ := h
-  refine ⟨ha, hcn, hx, hy, fun i hi j hj z => ?_, fun i hi j hj t => ?_, fun i hi j hj t => ?_,
+  obtain ⟨⟨hx, hy⟩, hc⟩ := h
+  refine ⟨fun i hi j hj => (hc i hi j hj).1.1.1.1.1.1.1.1,
+    fun i hi j hj => (hc i hi j hj).1.1.1.1.1.1.1.2, hx, hy, fun i hi j hj z => ?_,
+    fun i hi j hj t => ?_, fun i hi j hj t => ?_,
     fun i hi j hj t => ?_, fun i hi j hj t => ?_,
     fun hI i hi hM t => ?_, fun hD i hi hM t => ?_, fun hI i hi j hj t => ?_,
     fun hD i hi j hj t => ?_, fun hI j hj hN t => ?_, fun hD j hj hN t => ?_,
     fun hI i hi j hj t => ?_, fun hD i hi j hj t => ?_⟩
-  · have := ev_eq_zero_of_isZero _ (hc i hi j hj).1.1.1.1.1.1 z
+  · have := ev_eq_zero_of_isZero _ (hc i hi j hj).1.1.1.1.1.1.2 z
     simp only [ev_add, ev_smul, Rat.cast_neg] at this
     linarith
   · have := (((hc i hi j (by omega)).1.1.1.1.1.2).resolve_left (by omega)).1
@@ -235,44 +249,69 @@ lemma mono {g : ℕ → ℚ} {K : ℕ} (hg : ∀ i < K, g i < g (i + 1)) {i j : 
 
 variable (P)
 
-/-- The whole rectangle. -/
-def R : Set (ℝ × ℝ) := Icc ((P.x 0 : ℝ), (P.y 0 : ℝ)) ((P.x P.N : ℝ), (P.y P.M : ℝ))
-
 /-- Cell `(i, j)`. -/
 def cell (i j : ℕ) : Set (ℝ × ℝ) :=
   Icc ((P.x i : ℝ), (P.y j : ℝ)) ((P.x (i + 1) : ℝ), (P.y (j + 1) : ℝ))
 
-/-- An exact solution `u`, with its first derivatives `ux`, `uy` and second derivatives, at every
-point of the closed rectangle; continuous second derivatives; the equation; `u = g` on the held
-edges and no flow across the insulated ones. -/
+/-- An exact solution, given cell by cell. On cell `(i, j)` it is a function `u i j` with first
+derivatives `ux i j`, `uy i j` and second derivatives at every point of the closed cell (as for a
+function defined a little beyond the cell), with continuous `∂²u/∂x²` and `∂²u/∂y²`, satisfying
+the equation of that cell. Neighbouring cells agree on their shared edge in value and in flow
+across it (`a ∂u/∂n`). On the outer edges, `u = g` on held edges and no flow across insulated
+ones.
+
+A solution that is smooth on the whole plate (one material) gives such data: take the same
+function in every cell. Where the material changes, the slope of the true solution jumps, so it
+is not smooth across that line; this form covers that case. -/
 structure Sol where
-  /-- The solution. -/
-  u : ℝ × ℝ → ℝ
-  /-- `∂u/∂x`. -/
-  ux : ℝ × ℝ → ℝ
-  /-- `∂u/∂y`. -/
-  uy : ℝ × ℝ → ℝ
-  /-- `∂²u/∂x²`. -/
-  uxx : ℝ × ℝ → ℝ
-  /-- `∂²u/∂x∂y`. -/
-  uxy : ℝ × ℝ → ℝ
-  /-- `∂²u/∂y∂x`. -/
-  uyx : ℝ × ℝ → ℝ
-  /-- `∂²u/∂y²`. -/
-  uyy : ℝ × ℝ → ℝ
-  du : ∀ z ∈ P.R, HasFDerivAt u (ux z • ContinuousLinearMap.fst ℝ ℝ ℝ +
-    uy z • ContinuousLinearMap.snd ℝ ℝ ℝ) z
-  dux : ∀ z ∈ P.R, HasFDerivAt ux (uxx z • ContinuousLinearMap.fst ℝ ℝ ℝ +
-    uxy z • ContinuousLinearMap.snd ℝ ℝ ℝ) z
-  duy : ∀ z ∈ P.R, HasFDerivAt uy (uyx z • ContinuousLinearMap.fst ℝ ℝ ℝ +
-    uyy z • ContinuousLinearMap.snd ℝ ℝ ℝ) z
-  cxx : ContinuousOn uxx P.R
-  cyy : ContinuousOn uyy P.R
-  eq : ∀ z ∈ P.R, -(P.a : ℝ) * (uxx z + uyy z) + P.c * u z = ev P.f z
-  held : ∀ z ∈ P.R, (z.1 = P.x 0 ∧ P.insL = false) ∨ (z.1 = P.x P.N ∧ P.insR = false) ∨
-    (z.2 = P.y 0 ∧ P.insB = false) ∨ (z.2 = P.y P.M ∧ P.insT = false) → u z = ev P.g z
-  insX : ∀ z ∈ P.R, (z.1 = P.x 0 ∧ P.insL = true) ∨ (z.1 = P.x P.N ∧ P.insR = true) → ux z = 0
-  insY : ∀ z ∈ P.R, (z.2 = P.y 0 ∧ P.insB = true) ∨ (z.2 = P.y P.M ∧ P.insT = true) → uy z = 0
+  /-- The solution on cell `(i, j)`. -/
+  u : ℕ → ℕ → ℝ × ℝ → ℝ
+  /-- `∂u/∂x` on cell `(i, j)`. -/
+  ux : ℕ → ℕ → ℝ × ℝ → ℝ
+  /-- `∂u/∂y` on cell `(i, j)`. -/
+  uy : ℕ → ℕ → ℝ × ℝ → ℝ
+  /-- `∂²u/∂x²` on cell `(i, j)`. -/
+  uxx : ℕ → ℕ → ℝ × ℝ → ℝ
+  /-- `∂²u/∂x∂y` on cell `(i, j)`. -/
+  uxy : ℕ → ℕ → ℝ × ℝ → ℝ
+  /-- `∂²u/∂y∂x` on cell `(i, j)`. -/
+  uyx : ℕ → ℕ → ℝ × ℝ → ℝ
+  /-- `∂²u/∂y²` on cell `(i, j)`. -/
+  uyy : ℕ → ℕ → ℝ × ℝ → ℝ
+  du : ∀ i < P.N, ∀ j < P.M, ∀ z ∈ P.cell i j, HasFDerivAt (u i j)
+    (ux i j z • ContinuousLinearMap.fst ℝ ℝ ℝ + uy i j z • ContinuousLinearMap.snd ℝ ℝ ℝ) z
+  dux : ∀ i < P.N, ∀ j < P.M, ∀ z ∈ P.cell i j, HasFDerivAt (ux i j)
+    (uxx i j z • ContinuousLinearMap.fst ℝ ℝ ℝ + uxy i j z • ContinuousLinearMap.snd ℝ ℝ ℝ) z
+  duy : ∀ i < P.N, ∀ j < P.M, ∀ z ∈ P.cell i j, HasFDerivAt (uy i j)
+    (uyx i j z • ContinuousLinearMap.fst ℝ ℝ ℝ + uyy i j z • ContinuousLinearMap.snd ℝ ℝ ℝ) z
+  cxx : ∀ i < P.N, ∀ j < P.M, ContinuousOn (uxx i j) (P.cell i j)
+  cyy : ∀ i < P.N, ∀ j < P.M, ContinuousOn (uyy i j) (P.cell i j)
+  eq : ∀ i < P.N, ∀ j < P.M, ∀ z ∈ P.cell i j,
+    -(P.a i j : ℝ) * (uxx i j z + uyy i j z) + P.c i j * u i j z = ev (P.f i j) z
+  /-- Across the edge `y = y (j + 1)`: the same value and the same flow `a ∂u/∂y`. -/
+  matchY : ∀ i < P.N, ∀ j, j + 1 < P.M → ∀ t ∈ uIcc (P.x i : ℝ) (P.x (i + 1)),
+    u i j (t, P.y (j + 1)) = u i (j + 1) (t, P.y (j + 1)) ∧
+      P.a i j * uy i j (t, P.y (j + 1)) = P.a i (j + 1) * uy i (j + 1) (t, P.y (j + 1))
+  /-- Across the edge `x = x (i + 1)`: the same value and the same flow `a ∂u/∂x`. -/
+  matchX : ∀ i, i + 1 < P.N → ∀ j < P.M, ∀ t ∈ uIcc (P.y j : ℝ) (P.y (j + 1)),
+    u i j (P.x (i + 1), t) = u (i + 1) j (P.x (i + 1), t) ∧
+      P.a i j * ux i j (P.x (i + 1), t) = P.a (i + 1) j * ux (i + 1) j (P.x (i + 1), t)
+  /-- The bottom edge: held (`u = g`) or insulated (`∂u/∂y = 0`). -/
+  edgeB : ∀ i < P.N, 0 < P.M → ∀ t ∈ uIcc (P.x i : ℝ) (P.x (i + 1)),
+    (P.insB = false → u i 0 (t, P.y 0) = ev P.g (t, P.y 0)) ∧
+      (P.insB = true → uy i 0 (t, P.y 0) = 0)
+  /-- The top edge. -/
+  edgeT : ∀ i < P.N, ∀ j, j + 1 = P.M → ∀ t ∈ uIcc (P.x i : ℝ) (P.x (i + 1)),
+    (P.insT = false → u i j (t, P.y (j + 1)) = ev P.g (t, P.y (j + 1))) ∧
+      (P.insT = true → uy i j (t, P.y (j + 1)) = 0)
+  /-- The left edge. -/
+  edgeL : ∀ j < P.M, 0 < P.N → ∀ t ∈ uIcc (P.y j : ℝ) (P.y (j + 1)),
+    (P.insL = false → u 0 j (P.x 0, t) = ev P.g (P.x 0, t)) ∧
+      (P.insL = true → ux 0 j (P.x 0, t) = 0)
+  /-- The right edge. -/
+  edgeR : ∀ i, i + 1 = P.N → ∀ j < P.M, ∀ t ∈ uIcc (P.y j : ℝ) (P.y (j + 1)),
+    (P.insR = false → u i j (P.x (i + 1), t) = ev P.g (P.x (i + 1), t)) ∧
+      (P.insR = true → ux i j (P.x (i + 1), t) = 0)
 
 variable {P} (S : P.Sol)
 
@@ -280,81 +319,79 @@ namespace Sol
 
 /-- The energy of the error on cell `(i, j)`: `∫ (a |∇u − ∇u_h|² + c (u − u_h)²)`. -/
 noncomputable def energy (i j : ℕ) : ℝ :=
-  ∫ z in P.cell i j, ((P.a : ℝ) * ((S.ux z - ev (dx (P.uh i j)) z) ^ 2 +
-    (S.uy z - ev (dy (P.uh i j)) z) ^ 2) + P.c * (S.u z - ev (P.uh i j) z) ^ 2)
+  ∫ z in P.cell i j, ((P.a i j : ℝ) * ((S.ux i j z - ev (dx (P.uh i j)) z) ^ 2 +
+    (S.uy i j z - ev (dy (P.uh i j)) z) ^ 2) + P.c i j * (S.u i j z - ev (P.uh i j) z) ^ 2)
 
 /-! ### On one cell -/
 
-lemma cell_sub (hf : P.Facts) {i j : ℕ} (hi : i < P.N) (hj : j < P.M) : P.cell i j ⊆ P.R := by
-  have h1 : (P.x 0 : ℝ) ≤ P.x i := by exact_mod_cast mono hf.x_lt (Nat.zero_le i) hi.le
-  have h2 : (P.x (i + 1) : ℝ) ≤ P.x P.N := by exact_mod_cast mono hf.x_lt hi le_rfl
-  have h3 : (P.y 0 : ℝ) ≤ P.y j := by exact_mod_cast mono hf.y_lt (Nat.zero_le j) hj.le
-  have h4 : (P.y (j + 1) : ℝ) ≤ P.y P.M := by exact_mod_cast mono hf.y_lt hj le_rfl
-  exact Icc_subset_Icc (Prod.mk_le_mk.2 ⟨h1, h3⟩) (Prod.mk_le_mk.2 ⟨h2, h4⟩)
-
-lemma contOn {g : ℝ × ℝ → ℝ} {g' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ}
-    (h : ∀ z ∈ P.R, HasFDerivAt g (g' z) z) : ContinuousOn g P.R :=
+lemma contOn {s : Set (ℝ × ℝ)} {g : ℝ × ℝ → ℝ} {g' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ}
+    (h : ∀ z ∈ s, HasFDerivAt g (g' z) z) : ContinuousOn g s :=
   fun z hz => (h z hz).continuousAt.continuousWithinAt
 
 /-- The error `u − u_h` on cell `(i, j)`. -/
-noncomputable def e (i j : ℕ) (z : ℝ × ℝ) : ℝ := S.u z - ev (P.uh i j) z
+noncomputable def e (i j : ℕ) (z : ℝ × ℝ) : ℝ := S.u i j z - ev (P.uh i j) z
 
 /-- `a ∂u/∂x − σx` on cell `(i, j)`. -/
-noncomputable def hx (i j : ℕ) (z : ℝ × ℝ) : ℝ := P.a * S.ux z - ev (P.sx i j) z
+noncomputable def hx (i j : ℕ) (z : ℝ × ℝ) : ℝ := P.a i j * S.ux i j z - ev (P.sx i j) z
 
 /-- `a ∂u/∂y − σy` on cell `(i, j)`. -/
-noncomputable def hy (i j : ℕ) (z : ℝ × ℝ) : ℝ := P.a * S.uy z - ev (P.sy i j) z
+noncomputable def hy (i j : ℕ) (z : ℝ × ℝ) : ℝ := P.a i j * S.uy i j z - ev (P.sy i j) z
 
 /-- The derivative of `e`. -/
 noncomputable def eD (i j : ℕ) (z : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ :=
-  (S.ux z - ev (dx (P.uh i j)) z) • ContinuousLinearMap.fst ℝ ℝ ℝ +
-    (S.uy z - ev (dy (P.uh i j)) z) • ContinuousLinearMap.snd ℝ ℝ ℝ
+  (S.ux i j z - ev (dx (P.uh i j)) z) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+    (S.uy i j z - ev (dy (P.uh i j)) z) • ContinuousLinearMap.snd ℝ ℝ ℝ
 
 /-- The derivative of `hx`. -/
 noncomputable def hxD (i j : ℕ) (z : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ :=
-  (P.a * S.uxx z - ev (dx (P.sx i j)) z) • ContinuousLinearMap.fst ℝ ℝ ℝ +
-    (P.a * S.uxy z - ev (dy (P.sx i j)) z) • ContinuousLinearMap.snd ℝ ℝ ℝ
+  (P.a i j * S.uxx i j z - ev (dx (P.sx i j)) z) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+    (P.a i j * S.uxy i j z - ev (dy (P.sx i j)) z) • ContinuousLinearMap.snd ℝ ℝ ℝ
 
 /-- The derivative of `hy`. -/
 noncomputable def hyD (i j : ℕ) (z : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ :=
-  (P.a * S.uyx z - ev (dx (P.sy i j)) z) • ContinuousLinearMap.fst ℝ ℝ ℝ +
-    (P.a * S.uyy z - ev (dy (P.sy i j)) z) • ContinuousLinearMap.snd ℝ ℝ ℝ
+  (P.a i j * S.uyx i j z - ev (dx (P.sy i j)) z) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+    (P.a i j * S.uyy i j z - ev (dy (P.sy i j)) z) • ContinuousLinearMap.snd ℝ ℝ ℝ
 
-lemma hasFDerivAt_e {i j : ℕ} {z : ℝ × ℝ} (hz : z ∈ P.R) :
+variable {i j : ℕ}
+
+lemma hasFDerivAt_e (hi : i < P.N) (hj : j < P.M) {z : ℝ × ℝ} (hz : z ∈ P.cell i j) :
     HasFDerivAt (S.e i j) (S.eD i j z) z := by
-  have := (S.du z hz).sub (hasFDerivAt_ev (P.uh i j) z)
+  have := (S.du i hi j hj z hz).sub (hasFDerivAt_ev (P.uh i j) z)
   refine this.congr_fderiv ?_
   ext <;> simp [eD]
 
-lemma hasFDerivAt_hx {i j : ℕ} {z : ℝ × ℝ} (hz : z ∈ P.R) :
+lemma hasFDerivAt_hx (hi : i < P.N) (hj : j < P.M) {z : ℝ × ℝ} (hz : z ∈ P.cell i j) :
     HasFDerivAt (S.hx i j) (S.hxD i j z) z := by
-  have := ((S.dux z hz).const_mul (P.a : ℝ)).sub (hasFDerivAt_ev (P.sx i j) z)
+  have := ((S.dux i hi j hj z hz).const_mul (P.a i j : ℝ)).sub (hasFDerivAt_ev (P.sx i j) z)
   refine this.congr_fderiv ?_
   ext <;> simp [hxD]
 
-lemma hasFDerivAt_hy {i j : ℕ} {z : ℝ × ℝ} (hz : z ∈ P.R) :
+lemma hasFDerivAt_hy (hi : i < P.N) (hj : j < P.M) {z : ℝ × ℝ} (hz : z ∈ P.cell i j) :
     HasFDerivAt (S.hy i j) (S.hyD i j z) z := by
-  have := ((S.duy z hz).const_mul (P.a : ℝ)).sub (hasFDerivAt_ev (P.sy i j) z)
+  have := ((S.duy i hi j hj z hz).const_mul (P.a i j : ℝ)).sub (hasFDerivAt_ev (P.sy i j) z)
   refine this.congr_fderiv ?_
   ext <;> simp [hyD]
 
 /-- The integrand `∇e · (a ∇u − σ) + c e²`. -/
 noncomputable def A (i j : ℕ) (z : ℝ × ℝ) : ℝ :=
-  (S.ux z - ev (dx (P.uh i j)) z) * S.hx i j z + (S.uy z - ev (dy (P.uh i j)) z) * S.hy i j z +
-    P.c * (S.u z - ev (P.uh i j) z) ^ 2
+  (S.ux i j z - ev (dx (P.uh i j)) z) * S.hx i j z +
+    (S.uy i j z - ev (dy (P.uh i j)) z) * S.hy i j z + P.c i j * (S.u i j z - ev (P.uh i j) z) ^ 2
 
-lemma continuousOn_ux : ContinuousOn S.ux P.R := contOn S.dux
+lemma continuousOn_ux (hi : i < P.N) (hj : j < P.M) : ContinuousOn (S.ux i j) (P.cell i j) :=
+  contOn (S.dux i hi j hj)
 
-lemma continuousOn_uy : ContinuousOn S.uy P.R := contOn S.duy
+lemma continuousOn_uy (hi : i < P.N) (hj : j < P.M) : ContinuousOn (S.uy i j) (P.cell i j) :=
+  contOn (S.duy i hi j hj)
 
-lemma continuousOn_u : ContinuousOn S.u P.R := contOn S.du
+lemma continuousOn_u (hi : i < P.N) (hj : j < P.M) : ContinuousOn (S.u i j) (P.cell i j) :=
+  contOn (S.du i hi j hj)
 
-lemma continuousOn_A (i j : ℕ) : ContinuousOn (S.A i j) P.R := by
-  have c := fun p : List (List ℚ) => (continuous_ev p).continuousOn (s := P.R)
-  exact ((S.continuousOn_ux.sub (c _)).mul (((continuous_const.continuousOn).mul
-    S.continuousOn_ux).sub (c _))).add ((S.continuousOn_uy.sub (c _)).mul
-    (((continuous_const.continuousOn).mul S.continuousOn_uy).sub (c _))) |>.add
-    (continuous_const.continuousOn.mul ((S.continuousOn_u.sub (c _)).pow 2))
+lemma continuousOn_A (hi : i < P.N) (hj : j < P.M) : ContinuousOn (S.A i j) (P.cell i j) := by
+  have c := fun p : List (List ℚ) => (continuous_ev p).continuousOn (s := P.cell i j)
+  exact ((S.continuousOn_ux hi hj).sub (c _)).mul (((continuous_const.continuousOn).mul
+    (S.continuousOn_ux hi hj)).sub (c _)) |>.add (((S.continuousOn_uy hi hj).sub (c _)).mul
+    (((continuous_const.continuousOn).mul (S.continuousOn_uy hi hj)).sub (c _))) |>.add
+    (continuous_const.continuousOn.mul (((S.continuousOn_u hi hj).sub (c _)).pow 2))
 
 /-- Flux of `e (a ∇u − σ)` through the top edge of cell `(i, j)` (outward). -/
 noncomputable def top (i j : ℕ) : ℝ :=
@@ -372,42 +409,44 @@ noncomputable def rgt (i j : ℕ) : ℝ :=
 noncomputable def lft (i j : ℕ) : ℝ :=
   ∫ t in (P.y j : ℝ)..P.y (j + 1), S.e i j (P.x i, t) * S.hx i j (P.x i, t)
 
-/-- **Divergence theorem on a cell**: `∫ ∇e · (a ∇u − σ)` is the flux of `e (a ∇u − σ)` through
-the four edges. -/
-lemma integral_A (hf : P.Facts) {i j : ℕ} (hi : i < P.N) (hj : j < P.M) :
+/-- **Divergence theorem on a cell**: `∫ (∇e · (a ∇u − σ) + c e²)` is the flux of `e (a ∇u − σ)`
+through the four edges. -/
+lemma integral_A (hf : P.Facts) (hi : i < P.N) (hj : j < P.M) :
     ∫ z in P.cell i j, S.A i j z = (S.top i j - S.bot i j) + (S.rgt i j - S.lft i j) := by
-  have sub := cell_sub hf hi hj
   have hle : ((P.x i : ℝ), (P.y j : ℝ)) ≤ ((P.x (i + 1) : ℝ), (P.y (j + 1) : ℝ)) :=
     Prod.mk_le_mk.2 ⟨by exact_mod_cast (hf.x_lt i hi).le, by exact_mod_cast (hf.y_lt j hj).le⟩
-  have int : ∀ z ∈ Ioo (P.x i : ℝ) (P.x (i + 1)) ×ˢ Ioo (P.y j : ℝ) (P.y (j + 1)), z ∈ P.R :=
-    fun z hz => sub ⟨Prod.mk_le_mk.2 ⟨hz.1.1.le, hz.2.1.le⟩, Prod.mk_le_mk.2 ⟨hz.1.2.le, hz.2.2.le⟩⟩
-  have c := fun p : List (List ℚ) => (continuous_ev p).continuousOn (s := P.R)
-  have ce : ContinuousOn (S.e i j) P.R := S.continuousOn_u.sub (c _)
-  have chx : ContinuousOn (S.hx i j) P.R :=
-    ((continuous_const.continuousOn).mul S.continuousOn_ux).sub (c _)
-  have chy : ContinuousOn (S.hy i j) P.R :=
-    ((continuous_const.continuousOn).mul S.continuousOn_uy).sub (c _)
-  -- On the cell, the divergence of `e (a ∇u − σ)` is `A`, because `a Δu = −f = div σ`.
+  have int : ∀ z ∈ Ioo (P.x i : ℝ) (P.x (i + 1)) ×ˢ Ioo (P.y j : ℝ) (P.y (j + 1)),
+      z ∈ P.cell i j :=
+    fun z hz => ⟨Prod.mk_le_mk.2 ⟨hz.1.1.le, hz.2.1.le⟩, Prod.mk_le_mk.2 ⟨hz.1.2.le, hz.2.2.le⟩⟩
+  have c := fun p : List (List ℚ) => (continuous_ev p).continuousOn (s := P.cell i j)
+  have ce : ContinuousOn (S.e i j) (P.cell i j) := (S.continuousOn_u hi hj).sub (c _)
+  have chx : ContinuousOn (S.hx i j) (P.cell i j) :=
+    ((continuous_const.continuousOn).mul (S.continuousOn_ux hi hj)).sub (c _)
+  have chy : ContinuousOn (S.hy i j) (P.cell i j) :=
+    ((continuous_const.continuousOn).mul (S.continuousOn_uy hi hj)).sub (c _)
+  -- On the cell, the divergence of `e (a ∇u − σ)` is `A`, because
+  -- `a Δu = c u − f` and `div σ = c u_h − f`.
   have key : ∀ z ∈ P.cell i j,
       (S.e i j z • S.hxD i j z + S.hx i j z • S.eD i j z) (1, 0) +
         (S.e i j z • S.hyD i j z + S.hy i j z • S.eD i j z) (0, 1) = S.A i j z := by
     intro z hz
-    have h1 := S.eq z (sub hz)
+    have h1 := S.eq i hi j hj z hz
     have h2 := hf.bal i hi j hj z
     simp only [hxD, smul_add, eD, add_apply, smul_apply, ContinuousLinearMap.coe_fst',
       smul_eq_mul, mul_one, ContinuousLinearMap.coe_snd', mul_zero, add_zero, hyD, zero_add, A, e]
-    linear_combination (-(S.u z - ev (P.uh i j) z)) * h1 + (-(S.u z - ev (P.uh i j) z)) * h2
+    linear_combination (-(S.u i j z - ev (P.uh i j) z)) * h1 +
+      (-(S.u i j z - ev (P.uh i j) z)) * h2
   have hint : IntegrableOn (fun z => (S.e i j z • S.hxD i j z + S.hx i j z • S.eD i j z) (1, 0) +
       (S.e i j z • S.hyD i j z + S.hy i j z • S.eD i j z) (0, 1)) (P.cell i j) := by
-    refine ((S.continuousOn_A i j).mono sub).integrableOn_compact isCompact_Icc |>.congr_fun
+    refine (S.continuousOn_A hi hj).integrableOn_compact isCompact_Icc |>.congr_fun
       (fun z hz => (key z hz).symm) measurableSet_Icc
   have hd := integral_divergence_prod_Icc_of_hasFDerivAt_of_le
     (fun z => S.e i j z * S.hx i j z) (fun z => S.e i j z * S.hy i j z)
     (fun z => S.e i j z • S.hxD i j z + S.hx i j z • S.eD i j z)
     (fun z => S.e i j z • S.hyD i j z + S.hy i j z • S.eD i j z) _ _ hle
-    ((ce.mul chx).mono sub) ((ce.mul chy).mono sub)
-    (fun z hz => (S.hasFDerivAt_e (int z hz)).mul (S.hasFDerivAt_hx (int z hz)))
-    (fun z hz => (S.hasFDerivAt_e (int z hz)).mul (S.hasFDerivAt_hy (int z hz))) hint
+    (ce.mul chx) (ce.mul chy)
+    (fun z hz => (S.hasFDerivAt_e hi hj (int z hz)).mul (S.hasFDerivAt_hx hi hj (int z hz)))
+    (fun z hz => (S.hasFDerivAt_e hi hj (int z hz)).mul (S.hasFDerivAt_hy hi hj (int z hz))) hint
   unfold cell at key
   unfold cell
   rw [← setIntegral_congr_fun measurableSet_Icc key]
@@ -427,38 +466,38 @@ lemma pw {a x p t : ℝ} (ha : 0 < a) (h : p + t = a * x) : a * x ^ 2 ≤ 2 * (x
   nlinarith
 
 lemma ev_q (i j : ℕ) (z : ℝ × ℝ) :
-    ev (P.q i j) z = ((ev (P.sx i j) z - P.a * ev (dx (P.uh i j)) z) ^ 2 +
-      (ev (P.sy i j) z - P.a * ev (dy (P.uh i j)) z) ^ 2) / P.a := by
+    ev (P.q i j) z = ((ev (P.sx i j) z - P.a i j * ev (dx (P.uh i j)) z) ^ 2 +
+      (ev (P.sy i j) z - P.a i j * ev (dy (P.uh i j)) z) ^ 2) / P.a i j := by
   simp only [q, tx, ty, ev_smul, ev_add, ev_mul]
   push_cast
   ring
 
 /-- The energy on one cell is at most `2 ∫ A + ∫ |σ − a ∇u_h|² / a`. -/
-lemma energy_cell (hf : P.Facts) {i j : ℕ} (hi : i < P.N) (hj : j < P.M) :
+lemma energy_cell (hf : P.Facts) (hi : i < P.N) (hj : j < P.M) :
     S.energy i j ≤ 2 * (∫ z in P.cell i j, S.A i j z) +
       ∫ z in P.cell i j, ev (P.q i j) z := by
-  have sub := cell_sub hf hi hj
-  have ha : (0 : ℝ) < P.a := by exact_mod_cast hf.a_pos
-  have c := fun p : List (List ℚ) => (continuous_ev p).continuousOn (s := P.R)
-  have cE : ContinuousOn (fun z => (P.a : ℝ) * ((S.ux z - ev (dx (P.uh i j)) z) ^ 2 +
-      (S.uy z - ev (dy (P.uh i j)) z) ^ 2) + P.c * (S.u z - ev (P.uh i j) z) ^ 2) P.R :=
-    (continuous_const.continuousOn.mul (((S.continuousOn_ux.sub (c _)).pow 2).add
-      ((S.continuousOn_uy.sub (c _)).pow 2))).add
-      (continuous_const.continuousOn.mul ((S.continuousOn_u.sub (c _)).pow 2))
+  have ha : (0 : ℝ) < P.a i j := by exact_mod_cast hf.a_pos i hi j hj
+  have c := fun p : List (List ℚ) => (continuous_ev p).continuousOn (s := P.cell i j)
+  have cE : ContinuousOn (fun z => (P.a i j : ℝ) * ((S.ux i j z - ev (dx (P.uh i j)) z) ^ 2 +
+      (S.uy i j z - ev (dy (P.uh i j)) z) ^ 2) + P.c i j * (S.u i j z - ev (P.uh i j) z) ^ 2)
+      (P.cell i j) :=
+    (continuous_const.continuousOn.mul ((((S.continuousOn_ux hi hj).sub (c _)).pow 2).add
+      (((S.continuousOn_uy hi hj).sub (c _)).pow 2))).add
+      (continuous_const.continuousOn.mul (((S.continuousOn_u hi hj).sub (c _)).pow 2))
   have iA : IntegrableOn (S.A i j) (P.cell i j) :=
-    ((S.continuousOn_A i j).mono sub).integrableOn_compact isCompact_Icc
+    (S.continuousOn_A hi hj).integrableOn_compact isCompact_Icc
   have iQ : IntegrableOn (ev (P.q i j)) (P.cell i j) :=
-    ((c (P.q i j)).mono sub).integrableOn_compact isCompact_Icc
+    (c (P.q i j)).integrableOn_compact isCompact_Icc
   rw [← integral_const_mul, ← integral_add (iA.const_mul 2) iQ]
-  refine setIntegral_mono_on ((cE.mono sub).integrableOn_compact isCompact_Icc)
+  refine setIntegral_mono_on (cE.integrableOn_compact isCompact_Icc)
     ((iA.const_mul 2).add iQ) measurableSet_Icc fun z _ => ?_
   rw [ev_q]
-  have p1 := pw (x := S.ux z - ev (dx (P.uh i j)) z) (p := S.hx i j z)
-    (t := ev (P.sx i j) z - P.a * ev (dx (P.uh i j)) z) ha (by simp only [hx]; ring)
-  have p2 := pw (x := S.uy z - ev (dy (P.uh i j)) z) (p := S.hy i j z)
-    (t := ev (P.sy i j) z - P.a * ev (dy (P.uh i j)) z) ha (by simp only [hy]; ring)
-  have hc : (0 : ℝ) ≤ P.c := by exact_mod_cast hf.c_nonneg
-  have p3 := mul_nonneg hc (sq_nonneg (S.u z - ev (P.uh i j) z))
+  have p1 := pw (x := S.ux i j z - ev (dx (P.uh i j)) z) (p := S.hx i j z)
+    (t := ev (P.sx i j) z - P.a i j * ev (dx (P.uh i j)) z) ha (by simp only [hx]; ring)
+  have p2 := pw (x := S.uy i j z - ev (dy (P.uh i j)) z) (p := S.hy i j z)
+    (t := ev (P.sy i j) z - P.a i j * ev (dy (P.uh i j)) z) ha (by simp only [hy]; ring)
+  have hc : (0 : ℝ) ≤ P.c i j := by exact_mod_cast hf.c_nonneg i hi j hj
+  have p3 := mul_nonneg hc (sq_nonneg (S.u i j z - ev (P.uh i j) z))
   simp only [A, add_div]
   linarith
 
@@ -476,32 +515,12 @@ lemma tele (T B : ℕ → ℝ) (M : ℕ) (h : ∀ j, j + 1 < M → T j = B (j + 
       hB (Nat.succ_pos m), Finset.sum_congr rfl fun j hj => h j (by simp at hj; omega)]
     ring
 
-lemma mem_R_of {i : ℕ} (hf : P.Facts) (hi : i < P.N) {t s : ℝ}
-    (ht : t ∈ uIcc (P.x i : ℝ) (P.x (i + 1))) (hs0 : (P.y 0 : ℝ) ≤ s) (hs1 : s ≤ P.y P.M) :
-    (t, s) ∈ P.R := by
-  have hle : (P.x i : ℝ) ≤ P.x (i + 1) := by exact_mod_cast (hf.x_lt i hi).le
-  rw [uIcc_of_le hle] at ht
-  have h1 : (P.x 0 : ℝ) ≤ P.x i := by exact_mod_cast mono hf.x_lt (Nat.zero_le i) hi.le
-  have h2 : (P.x (i + 1) : ℝ) ≤ P.x P.N := by exact_mod_cast mono hf.x_lt hi le_rfl
-  exact ⟨Prod.mk_le_mk.2 ⟨h1.trans ht.1, hs0⟩, Prod.mk_le_mk.2 ⟨ht.2.trans h2, hs1⟩⟩
-
-lemma mem_R_of' {j : ℕ} (hf : P.Facts) (hj : j < P.M) {t s : ℝ}
-    (ht : t ∈ uIcc (P.y j : ℝ) (P.y (j + 1))) (hs0 : (P.x 0 : ℝ) ≤ s) (hs1 : s ≤ P.x P.N) :
-    (s, t) ∈ P.R := by
-  have hle : (P.y j : ℝ) ≤ P.y (j + 1) := by exact_mod_cast (hf.y_lt j hj).le
-  rw [uIcc_of_le hle] at ht
-  have h1 : (P.y 0 : ℝ) ≤ P.y j := by exact_mod_cast mono hf.y_lt (Nat.zero_le j) hj.le
-  have h2 : (P.y (j + 1) : ℝ) ≤ P.y P.M := by exact_mod_cast mono hf.y_lt hj le_rfl
-  exact ⟨Prod.mk_le_mk.2 ⟨hs0, h1.trans ht.1⟩, Prod.mk_le_mk.2 ⟨hs1, ht.2.trans h2⟩⟩
+/-- An integral is 0 when its integrand is 0 on the interval. -/
+lemma int_zero {a b : ℝ} {F : ℝ → ℝ} (h : ∀ t ∈ uIcc a b, F t = 0) : ∫ t in a..b, F t = 0 :=
+  (intervalIntegral.integral_congr (g := fun _ => 0) h).trans intervalIntegral.integral_zero
 
 lemma sum_A (hf : P.Facts) :
     ∑ i ∈ Finset.range P.N, ∑ j ∈ Finset.range P.M, ∫ z in P.cell i j, S.A i j z = 0 := by
-  have x0N : (P.x 0 : ℝ) ≤ P.x P.N := by exact_mod_cast mono hf.x_lt (Nat.zero_le _) le_rfl
-  have y0M : (P.y 0 : ℝ) ≤ P.y P.M := by exact_mod_cast mono hf.y_lt (Nat.zero_le _) le_rfl
-  have ymono : ∀ j ≤ P.M, (P.y 0 : ℝ) ≤ P.y j ∧ (P.y j : ℝ) ≤ P.y P.M := fun j hj =>
-    ⟨by exact_mod_cast mono hf.y_lt (Nat.zero_le j) hj, by exact_mod_cast mono hf.y_lt hj le_rfl⟩
-  have xmono : ∀ i ≤ P.N, (P.x 0 : ℝ) ≤ P.x i ∧ (P.x i : ℝ) ≤ P.x P.N := fun i hi =>
-    ⟨by exact_mod_cast mono hf.x_lt (Nat.zero_le i) hi, by exact_mod_cast mono hf.x_lt hi le_rfl⟩
   rw [Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun j hj =>
     S.integral_A hf (Finset.mem_range.1 hi) (Finset.mem_range.1 hj)]
   simp only [Finset.sum_add_distrib]
@@ -510,37 +529,35 @@ lemma sum_A (hf : P.Facts) :
   · -- Along a row of cells: right edges meet the next left edges; the outer ones are 0.
     have hj := Finset.mem_range.1 hj
     refine tele _ _ P.N (fun i h => ?_) (fun i h => ?_) (fun h => ?_)
-    · simp only [rgt, lft, e, hx, hf.uhX i h j hj, hf.sxX i h j hj]
-    · refine (intervalIntegral.integral_congr (g := fun _ => 0) fun t ht => ?_).trans
-        intervalIntegral.integral_zero
-      have hm := mem_R_of' hf hj ht (xmono _ h.le).1 (xmono _ h.le).2
-      have hx1 : ((P.x (i + 1) : ℝ), t).1 = P.x P.N := by simp [h]
-      cases hb : P.insR
-      · simp [e, S.held _ hm (Or.inr (Or.inl ⟨hx1, hb⟩)), hf.rightD hb i h j hj t]
-      · simp [hx, S.insX _ hm (Or.inr ⟨hx1, hb⟩), hf.rightI hb i h j hj t]
-    · refine (intervalIntegral.integral_congr (g := fun _ => 0) fun t ht => ?_).trans
-        intervalIntegral.integral_zero
-      have hm := mem_R_of' hf hj ht le_rfl (xmono 0 (Nat.zero_le _)).2
-      cases hb : P.insL
-      · simp [e, S.held _ hm (Or.inl ⟨rfl, hb⟩), hf.leftD hb j hj h t]
-      · simp [hx, S.insX _ hm (Or.inl ⟨rfl, hb⟩), hf.leftI hb j hj h t]
+    · refine intervalIntegral.integral_congr fun t ht => ?_
+      obtain ⟨m1, m2⟩ := S.matchX i h j hj t ht
+      simp only [e, hx, m1, hf.uhX i h j hj t, hf.sxX i h j hj t, m2]
+    · refine int_zero fun t ht => ?_
+      have hb := S.edgeR i h j hj t ht
+      cases hc : P.insR
+      · simp [e, hb.1 hc, hf.rightD hc i h j hj t]
+      · simp [hx, hb.2 hc, hf.rightI hc i h j hj t]
+    · refine int_zero fun t ht => ?_
+      have hb := S.edgeL j hj h t ht
+      cases hc : P.insL
+      · simp [e, hb.1 hc, hf.leftD hc j hj h t]
+      · simp [hx, hb.2 hc, hf.leftI hc j hj h t]
   · -- Along a column of cells: tops meet the next bottoms; the outer ones are 0.
     have hi := Finset.mem_range.1 hi
     refine tele _ _ P.M (fun j h => ?_) (fun j h => ?_) (fun h => ?_)
-    · simp only [top, bot, e, hy, hf.uhY i hi j h, hf.syY i hi j h]
-    · refine (intervalIntegral.integral_congr (g := fun _ => 0) fun t ht => ?_).trans
-        intervalIntegral.integral_zero
-      have hm := mem_R_of hf hi ht (ymono _ h.le).1 (ymono _ h.le).2
-      have hy1 : (t, (P.y (j + 1) : ℝ)).2 = P.y P.M := by simp [h]
-      cases hb : P.insT
-      · simp [e, S.held _ hm (Or.inr (Or.inr (Or.inr ⟨hy1, hb⟩))), hf.topD hb i hi j h t]
-      · simp [hy, S.insY _ hm (Or.inr ⟨hy1, hb⟩), hf.topI hb i hi j h t]
-    · refine (intervalIntegral.integral_congr (g := fun _ => 0) fun t ht => ?_).trans
-        intervalIntegral.integral_zero
-      have hm := mem_R_of hf hi ht le_rfl (ymono 0 (Nat.zero_le _)).2
-      cases hb : P.insB
-      · simp [e, S.held _ hm (Or.inr (Or.inr (Or.inl ⟨rfl, hb⟩))), hf.botD hb i hi h t]
-      · simp [hy, S.insY _ hm (Or.inl ⟨rfl, hb⟩), hf.botI hb i hi h t]
+    · refine intervalIntegral.integral_congr fun t ht => ?_
+      obtain ⟨m1, m2⟩ := S.matchY i hi j h t ht
+      simp only [e, hy, m1, hf.uhY i hi j h t, hf.syY i hi j h t, m2]
+    · refine int_zero fun t ht => ?_
+      have hb := S.edgeT i hi j h t ht
+      cases hc : P.insT
+      · simp [e, hb.1 hc, hf.topD hc i hi j h t]
+      · simp [hy, hb.2 hc, hf.topI hc i hi j h t]
+    · refine int_zero fun t ht => ?_
+      have hb := S.edgeB i hi h t ht
+      cases hc : P.insB
+      · simp [e, hb.1 hc, hf.botD hc i hi h t]
+      · simp [hy, hb.2 hc, hf.botI hc i hi h t]
 
 /-! ### The bound -/
 

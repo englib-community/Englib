@@ -9,6 +9,11 @@ All notable changes to Englib are documented here. The format follows
 - `mode-frequencies`: a claim can carry a computed mode shape and a lowest MAC. The checker
   proves the mode is alone in its range and the (mass-weighted) MAC with the true mode is at
   least the claimed value (`Core.ModeShape`). Example: the three mode shapes of a frame.
+- `plate-error`: plates of several materials. `a`, `c` and the load can be given per cell
+  (`aCells`, `cCells`, `fCells`). The exact solution only needs to be smooth inside each cell,
+  with the same value and flow on both sides of each cell edge, so the jump in slope at a
+  material boundary is covered. Example: a fuel region next to a reflector (bound 41 % above
+  the true error on a 6 × 6 grid).
 - `plate-error`: a term `c u` (`c ≥ 0`): one-group neutron diffusion with a source, cooling
   fins. Example: a quarter of a subcritical block by symmetry (two edges with no flow).
 - `plate-error`: each edge is either held at a given value `g` or insulated (no flow). Example:

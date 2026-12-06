@@ -1826,8 +1826,9 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- Plate error, one cell [0, 1]²: uh = 0, load f = 1, flux (−x, 0). It balances the load, and
 -- η² = ∫∫ x² = 1/3.
 #guard
-  let P : Hypercircle2.Plate := ⟨1, [[1]], 1, 1, fun i => i, fun j => j, fun _ _ => [],
-    fun _ _ => [[], [-1]], fun _ _ => [], [], false, false, false, false, 0⟩
+  let P : Hypercircle2.Plate := ⟨fun _ _ => 1, fun _ _ => [[1]], 1, 1, fun i => i, fun j => j,
+    fun _ _ => [], fun _ _ => [[], [-1]], fun _ _ => [], [], false, false, false, false,
+    fun _ _ => 0⟩
   P.ok && P.eta2 == 1 / 3
 
 -- Mode shapes: K = [[2, −1], [−1, 2]], M = I. The exact shape (1, 1) of λ = 1 in the window

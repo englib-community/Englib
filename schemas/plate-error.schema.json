@@ -87,6 +87,33 @@
     },
     "c": {
       "$ref": "#/$defs/rat"
+    },
+    "aCells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "cCells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "fCells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/poly"
+        }
+      }
     }
   },
   "$defs": {
