@@ -271,6 +271,7 @@ import Englib.Core.LogBounds
 import Englib.Core.MeanValue
 import Englib.Core.ModeBasis
 import Englib.Core.ModeCount
+import Englib.Core.ModeShape
 import Englib.Core.Modes
 import Englib.Core.ODE
 import Englib.Core.ODECheck

@@ -54,7 +54,24 @@
           },
           "hi": {
             "$ref": "#/$defs/rat"
+          },
+          "shape": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/rat"
+            }
+          },
+          "mac": {
+            "$ref": "#/$defs/rat"
           }
+        },
+        "dependentRequired": {
+          "shape": [
+            "mac"
+          ],
+          "mac": [
+            "shape"
+          ]
         }
       }
     }

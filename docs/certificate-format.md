@@ -1646,7 +1646,16 @@ and `modes`: claims `{"mode": k, "lo": a, "hi": b}`, "frequency number `k` lies 
 frequencies are below `a` and at least `k` are below `b`. The checker never computes a frequency.
 It factors `K − σ M = L D Lᵀ` with fractions just above `a` and just below `b`, and counts the
 negative entries of `D`: that count is the number of frequencies below `σ` (Sylvester's law of
-inertia, proved in Lean). Mode shapes are not checked.
+inertia, proved in Lean).
+
+**Mode shapes.** A claim can also carry `"shape"` (a computed mode shape `v`, one number per
+coordinate) and `"mac"` (a number up to 1). Then the checker also needs mode `k` to be the only
+mode in the range: exactly `k − 1` below `a` and exactly `k` below `b`. It computes, with
+fractions, `μ = vᵀKv / vᵀMv`, the leftover `r = K v − μ M v`, and `w` with `M w = r`. It proves
+that in every full set of modes, the MAC between `v` and the one mode `φ` in the range is at
+least `mac`. Here MAC = `(φᵀ M v)² / (vᵀ M v · φᵀ M φ)`: it weighs each point by its mass, and 1
+means the same shape. The proof: write `v` as a sum of modes. The part made of other modes is at
+most `wᵀ M w / γ²`, where `γ` is how far `μ` sits inside the range (`Core.ModeShape`).
 
 # Frequency-bands certificates
 

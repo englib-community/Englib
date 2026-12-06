@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Core.ModeBasis
+import Englib.Core.ModeShape
 import Englib.Cert.Core.Modes
 
 /-!
@@ -52,6 +53,10 @@ structure ModeClaimLit where
   lo : RatLit
   /-- High end (hertz). -/
   hi : RatLit
+  /-- A computed mode shape for this mode (optional). -/
+  shape : Option (Array RatLit) := none
+  /-- The claimed lowest MAC between `shape` and the true mode (needed with `shape`). -/
+  mac : Option RatLit := none
   deriving FromJson, ToJson
 
 /-- Raw (untrusted) certificate. -/
@@ -130,6 +135,51 @@ def claimOk {n : ℕ} (K M : Matrix (Fin n) (Fin n) ℚ) (k : ℕ) (lo hi : ℚ)
       | some c => decide (k ≤ c)
       | none => false)
 
+/-- Solve `L D Lᵀ w = r` by substitution, with `L` lower triangular with ones on its diagonal.
+The answer is not trusted: `shapeOk` checks `M w = r` exactly. -/
+def ldlSolve {n : ℕ} (L : Matrix (Fin n) (Fin n) ℚ) (D : Fin n → ℚ) (r : Fin n → ℚ) :
+    Fin n → ℚ := Id.run do
+  let get := fun (i j : ℕ) => if h : i < n ∧ j < n then L ⟨i, h.1⟩ ⟨j, h.2⟩ else 0
+  let mut z : Array ℚ := Array.replicate n 0
+  for i in [0:n] do
+    let mut t := if h : i < n then r ⟨i, h⟩ else 0
+    for j in [0:i] do
+      t := t - get i j * z[j]!
+    z := z.set! i t
+  let mut w : Array ℚ := Array.replicate n 0
+  for ii in [0:n] do
+    let i := n - 1 - ii
+    let d := if h : i < n then D ⟨i, h⟩ else 1
+    let mut t := z[i]! / d
+    for j in [i + 1:n] do
+      t := t - get j i * w[j]!
+    w := w.set! i t
+  return fun i => w[i.1]!
+
+/-- `q = vᵀ M v`. -/
+def shQ {n : ℕ} (M : Matrix (Fin n) (Fin n) ℚ) (v : Fin n → ℚ) : ℚ := v ⬝ᵥ (M *ᵥ v)
+
+/-- The value of the shape, `μ = vᵀ K v / vᵀ M v` (the Rayleigh quotient). -/
+def shMu {n : ℕ} (K M : Matrix (Fin n) (Fin n) ℚ) (v : Fin n → ℚ) : ℚ :=
+  v ⬝ᵥ (K *ᵥ v) / shQ M v
+
+/-- The leftover `w`, meant to solve `M w = K v − μ M v` (checked by `shapeOk`). -/
+def shW {n : ℕ} (K M : Matrix (Fin n) (Fin n) ℚ) (v : Fin n → ℚ) : Fin n → ℚ :=
+  ldlSolve (ldlOf M).1 (ldlOf M).2 (K *ᵥ v - shMu K M v • (M *ᵥ v))
+
+/-- How far `μ` is inside the window `[a, b)`: `γ = min (μ − a) (b − μ)`. -/
+def shGamma {n : ℕ} (K M : Matrix (Fin n) (Fin n) ℚ) (lo hi : ℚ) (v : Fin n → ℚ) : ℚ :=
+  min (shMu K M v - lamLo lo) (lamHi hi - shMu K M v)
+
+/-- A shape claim holds: exactly `k − 1` modes below the window and `k` below its top (so mode `k`
+is alone in it), and the leftover is small enough for `MAC ≥ mac`. -/
+def shapeOk {n : ℕ} (K M : Matrix (Fin n) (Fin n) ℚ) (k : ℕ) (lo hi : ℚ) (v : Fin n → ℚ)
+    (mac : ℚ) : Bool :=
+  negCount (K - lamLo lo • M) == some (k - 1) && negCount (K - lamHi hi • M) == some k &&
+    decide (1 ≤ k) && decide (0 < shQ M v) && decide (0 < shGamma K M lo hi v) &&
+    decide (mac ≤ 1) && decide (M *ᵥ shW K M v = K *ᵥ v - shMu K M v • (M *ᵥ v)) &&
+    decide (shW K M v ⬝ᵥ (M *ᵥ shW K M v) ≤ (1 - mac) * shGamma K M lo hi v ^ 2 * shQ M v)
+
 /-- A checked certificate. -/
 structure VerifiedModeFrequencies where
   /-- Size. -/
@@ -146,6 +196,12 @@ structure VerifiedModeFrequencies where
   hM : ldlOk M = true
   /-- **Proof**: every claim holds. -/
   hC : ∀ c ∈ claims, claimOk K M c.1 c.2.1 c.2.2 = true
+  /-- The shape claims `(mode, lo, hi, shape, mac)`. -/
+  shapes : List (ℕ × ℚ × ℚ × (Fin n → ℚ) × ℚ)
+  /-- **Proof**: `M` is symmetric. -/
+  hMs : Mᵀ = M
+  /-- **Proof**: every shape claim holds. -/
+  hS : ∀ s ∈ shapes, shapeOk K M s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2 = true
 
 /-- The stiffness matrix with real entries. -/
 noncomputable def VerifiedModeFrequencies.Kr (V : VerifiedModeFrequencies) :
@@ -239,6 +295,79 @@ theorem VerifiedModeFrequencies.counts (V : VerifiedModeFrequencies)
       omega
     · intro h2; simp at h2
 
+lemma cast_mulVec {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) (v : Fin n → ℚ) :
+    (fun i => ((A *ᵥ v) i : ℝ)) = A.map (Rat.castHom ℝ) *ᵥ fun i => (v i : ℝ) := by
+  ext i
+  exact RingHom.map_mulVec (Rat.castHom ℝ) A v i
+
+lemma cast_dot {n : ℕ} (v w : Fin n → ℚ) :
+    ((v ⬝ᵥ w : ℚ) : ℝ) = (fun i => (v i : ℝ)) ⬝ᵥ fun i => (w i : ℝ) :=
+  RingHom.map_dotProduct (Rat.castHom ℝ) v w
+
+/-- **A computed mode shape is close to the true one.** For a shape claim `(k, lo, hi, v, mac)`
+and every full set of modes, exactly one mode has `λ` in the window `[a, b)` (with
+`a = (2 piHi lo)²`, `b = (2 piLo hi)²`), exactly `k − 1` modes lie below it, and the MAC between
+`v` and that mode is at least `mac`: `mac · vᵀMv ≤ (φᵀ M v)²`, where `φ` is the mode (scaled so
+that `φᵀ M φ = 1`). -/
+theorem VerifiedModeFrequencies.shape (V : VerifiedModeFrequencies)
+    (B : ModeCount.ModeBasis V.Kr V.Mr) {k : ℕ} {lo hi mac : ℚ} {v : Fin V.n → ℚ}
+    (hs : (k, lo, hi, v, mac) ∈ V.shapes) :
+    ∃ i, ((lamLo lo : ℝ) ≤ B.lam i ∧ B.lam i < lamHi hi) ∧
+      (∀ j, ((lamLo lo : ℝ) ≤ B.lam j ∧ B.lam j < lamHi hi) → j = i) ∧
+      (Finset.univ.filter fun j => B.lam j < (lamLo lo : ℝ)).card = k - 1 ∧
+      (mac : ℝ) * ((fun j => (v j : ℝ)) ⬝ᵥ (V.Mr *ᵥ fun j => (v j : ℝ))) ≤
+        ModeShape.coef B (fun j => (v j : ℝ)) i ^ 2 := by
+  have h := V.hS _ hs
+  simp only [shapeOk, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨ha, hb⟩, hk⟩, hq⟩, hγ⟩, -⟩, hw⟩, hρ⟩ := h
+  -- The counts: `k − 1` modes below `a`, `k` below `b`, so one in the window.
+  have ca := card_below_of B ha
+  have cb := card_below_of B hb
+  have g1 := min_le_left (shMu V.K V.M v - lamLo lo) (lamHi hi - shMu V.K V.M v)
+  have g2 := min_le_right (shMu V.K V.M v - lamLo lo) (lamHi hi - shMu V.K V.M v)
+  rw [← shGamma] at g1 g2
+  have hab : (lamLo lo : ℝ) ≤ lamHi hi := by exact_mod_cast (by linarith : lamLo lo ≤ lamHi hi)
+  have cw := ModeShape.card_window B hab
+  rw [ca, cb] at cw
+  have c1 : (Finset.univ.filter fun i =>
+      (lamLo lo : ℝ) ≤ B.lam i ∧ B.lam i < lamHi hi).card = 1 := by omega
+  obtain ⟨i, hI⟩ := Finset.card_eq_one.1 c1
+  have memi : ∀ j, ((lamLo lo : ℝ) ≤ B.lam j ∧ B.lam j < lamHi hi) ↔ j = i := by
+    intro j
+    have := congrArg (j ∈ ·) hI
+    simpa using this
+  refine ⟨i, (memi i).2 rfl, fun j hj => (memi j).1 hj, ca, ?_⟩
+  -- The leftover bound, over the reals.
+  have hKr : V.Krᵀ = V.Kr := by rw [VerifiedModeFrequencies.Kr, ← Matrix.transpose_map, V.hK]
+  have hMr : V.Mrᵀ = V.Mr := by rw [VerifiedModeFrequencies.Mr, ← Matrix.transpose_map, V.hMs]
+  have hwr : V.Mr *ᵥ (fun j => (shW V.K V.M v j : ℝ)) =
+      V.Kr *ᵥ (fun j => (v j : ℝ)) - (shMu V.K V.M v : ℝ) • (V.Mr *ᵥ fun j => (v j : ℝ)) := by
+    rw [VerifiedModeFrequencies.Mr, VerifiedModeFrequencies.Kr, ← cast_mulVec, ← cast_mulVec,
+      ← cast_mulVec, hw]
+    ext j; simp
+  have hγr : (0 : ℝ) ≤ shGamma V.K V.M lo hi v := by exact_mod_cast hγ.le
+  have hout := ModeShape.outside_le B hKr hMr hwr (a := lamLo lo) (b := lamHi hi) hγr
+    (by exact_mod_cast (by linarith : lamLo lo + shGamma V.K V.M lo hi v ≤ shMu V.K V.M v))
+    (by exact_mod_cast (by linarith : shMu V.K V.M v + shGamma V.K V.M lo hi v ≤ lamHi hi))
+  have hρr : (fun j => (shW V.K V.M v j : ℝ)) ⬝ᵥ (V.Mr *ᵥ fun j => (shW V.K V.M v j : ℝ)) ≤
+      (1 - (mac : ℝ)) * (shGamma V.K V.M lo hi v : ℝ) ^ 2 * (shQ V.M v : ℝ) := by
+    rw [VerifiedModeFrequencies.Mr, ← cast_mulVec, ← cast_dot]
+    exact_mod_cast hρ
+  have hqr : ((shQ V.M v : ℚ) : ℝ) = (fun j => (v j : ℝ)) ⬝ᵥ (V.Mr *ᵥ fun j => (v j : ℝ)) := by
+    rw [VerifiedModeFrequencies.Mr, ← cast_mulVec, ← cast_dot, shQ]
+  have hsum := ModeShape.sum_coef_sq B (fun j => (v j : ℝ))
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
+    (fun j => (lamLo lo : ℝ) ≤ B.lam j ∧ B.lam j < lamHi hi), hI, Finset.sum_singleton] at hsum
+  have hγpos : (0 : ℝ) < shGamma V.K V.M lo hi v := by exact_mod_cast hγ
+  rw [← hqr] at hsum ⊢
+  -- `γ² (q − cᵢ²) ≤ (1 − mac) γ² q`, so `mac q ≤ cᵢ²`.
+  have key : (shGamma V.K V.M lo hi v : ℝ) ^ 2 *
+      ((shQ V.M v : ℝ) - ModeShape.coef B (fun j => (v j : ℝ)) i ^ 2) ≤
+      (shGamma V.K V.M lo hi v : ℝ) ^ 2 * ((1 - (mac : ℝ)) * (shQ V.M v : ℝ)) := by
+    nlinarith
+  have := le_of_mul_le_mul_left key (by positivity)
+  linarith
+
 /-- Validate a raw `mode-frequencies` certificate. -/
 def verifyModeFrequencies (c : ModeFrequenciesLit) : Except String VerifiedModeFrequencies := do
   unless c.kind = "mode-frequencies" do
@@ -252,7 +381,9 @@ def verifyModeFrequencies (c : ModeFrequenciesLit) : Except String VerifiedModeF
   unless decide (Kᵀ = K) do throw "K is not symmetric"
   unless ldlOk M do throw "M is not positive definite (every mass matrix must be)"
   if c.modes.isEmpty then throw "modes: give at least one claim"
+  unless decide (Mᵀ = M) do throw "M is not symmetric"
   let mut claims : List (ℕ × ℚ × ℚ) := []
+  let mut shapes : List (ℕ × ℚ × ℚ × (Fin n → ℚ) × ℚ) := []
   for m in c.modes, i in [0:c.modes.size] do
     checkVector s!"modes[{i}]" #[m.lo, m.hi] 2
     let lo := m.lo.toRat
@@ -271,8 +402,30 @@ def verifyModeFrequencies (c : ModeFrequenciesLit) : Except String VerifiedModeF
         throw s!"mode {k}: only {c} frequencies lie below {showDecUp hi 6} Hz, so frequency {k} \
           is above it"
     claims := claims ++ [(k, lo, hi)]
-  if h : Kᵀ = K ∧ ldlOk M = true ∧ ∀ c ∈ claims, claimOk K M c.1 c.2.1 c.2.2 = true then
-    return ⟨n, K, M, claims, h.1, h.2.1, h.2.2⟩
+    match m.shape, m.mac with
+    | none, none => pure ()
+    | some sh, some mc =>
+      checkVector s!"modes[{i}].shape" sh n
+      checkVector s!"modes[{i}].mac" #[mc] 1
+      let v : Fin n → ℚ := fun j => (sh.getD j.1 ⟨0, 1⟩).toRat
+      let mac := mc.toRat
+      unless negCount (K - lamLo lo • M) == some (k - 1) do
+        throw s!"mode {k}: for a shape, exactly {k - 1} frequencies must lie below \
+          {showDec lo 6} Hz (mode {k} alone in the range)"
+      unless negCount (K - lamHi hi • M) == some k do
+        throw s!"mode {k}: for a shape, exactly {k} frequencies must lie below \
+          {showDecUp hi 6} Hz (mode {k} alone in the range)"
+      unless decide (0 < shQ M v) do throw s!"mode {k}: the shape is zero"
+      unless decide (0 < shGamma K M lo hi v) do
+        throw s!"mode {k}: the shape's frequency (Rayleigh quotient) is outside the range"
+      unless shapeOk K M k lo hi v mac do
+        throw s!"mode {k}: the shape is not close enough to the true mode to prove MAC ≥ \
+          {showDec mac 9}"
+      shapes := shapes ++ [(k, lo, hi, v, mac)]
+    | _, _ => throw s!"modes[{i}]: give both shape and mac, or neither"
+  if h : Kᵀ = K ∧ ldlOk M = true ∧ (∀ c ∈ claims, claimOk K M c.1 c.2.1 c.2.2 = true) ∧
+      Mᵀ = M ∧ ∀ s ∈ shapes, shapeOk K M s.1 s.2.1 s.2.2.1 s.2.2.2.1 s.2.2.2.2 = true then
+    return ⟨n, K, M, claims, h.1, h.2.1, h.2.2.1, shapes, h.2.2.2.1, h.2.2.2.2⟩
   else
     throw "the check failed"
 

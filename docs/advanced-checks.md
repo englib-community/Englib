@@ -21,7 +21,8 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
 - **`bar-error`**: a finite element solution on a bar is within a bound of every exact
   solution, at every point.
 - **`plate-error`**: the energy of the error of a finite element solution on a rectangle.
-- **`mode-frequencies`**: each natural frequency, by its number, lies in a given range.
+- **`mode-frequencies`**: each natural frequency, by its number, lies in a given range; a
+  computed mode shape matches the true one (MAC at least a given value).
 - **`frequency-bands`**: no natural frequency of a structure lies in a band where something
   shakes it, and all are above a limit.
 - **`root`**: an equation with no formula for its answer (a friction factor, a rate of return)

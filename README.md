@@ -114,7 +114,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.FaultTree` | fault trees: AND and OR gates over basic events | **the top event's probability is within the computed range, for every probability model that fits the data** |
 | `Core.Poly`, `Core.Hypercircle` | exact integrals of polynomials; error bounds of finite elements on a bar | **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤ tol²`** |
 | `Core.Poly2`, `Core.Hypercircle2` | polynomials in two variables; finite element error on a rectangle | **the energy of the error of every exact solution is at most `η²`** (divergence theorem on each cell) |
-| `Core.ModeCount`, `Core.ModeBasis` | counting natural frequencies below a value; a full set of modes exists | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
+| `Core.ModeCount`, `Core.ModeBasis`, `Core.ModeShape` | counting natural frequencies below a value; a full set of modes exists; how close a computed shape is | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |
 | `Core.Curve2` | tables of two inputs read on smooth curves (pump and heat pump charts) | **on any box, the value and its slopes along both inputs stay within bounds from the rows' curves; the table has no jumps** |
 | `Core.Pin` | fixing an input at one end of its range | **where a formula only rises in an input, its lowest value is at the low end of that input's range** |
@@ -778,7 +778,7 @@ One hundred and nineteen certificate kinds:
 | `design-code` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [`design_code_gas_pipe.py`](examples/python/design_code_gas_pipe.py) |
 | `bar-error` | a finite element solution on a bar is within a bound of every exact solution, at every point | [`bar_error_heated_rod.py`](examples/python/bar_error_heated_rod.py) |
 | `plate-error` | the energy of the error of a finite element solution on a rectangular plate is at most `tol²` | [`plate_error_heat.py`](examples/python/plate_error_heat.py) |
-| `mode-frequencies` | each natural frequency, by its number, lies in a given range | [`mode_frequencies_frame.py`](examples/python/mode_frequencies_frame.py) |
+| `mode-frequencies` | each natural frequency, by its number, lies in a given range; a computed mode shape matches the true one (MAC) | [`mode_frequencies_frame.py`](examples/python/mode_frequencies_frame.py) |
 | `frequency-bands` | every natural frequency of a structure is above a limit and outside given bands | [`frequency_bands_frame.py`](examples/python/frequency_bands_frame.py) |
 | `trajectory` | every true solution of a differential equation stays near a solver's path and within limits | [`trajectory_tank.py`](examples/python/trajectory_tank.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |

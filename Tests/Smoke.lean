@@ -1829,3 +1829,8 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   let P : Hypercircle2.Plate := ⟨1, [[1]], 1, 1, fun i => i, fun j => j, fun _ _ => [],
     fun _ _ => [[], [-1]], fun _ _ => [], [], false, false, false, false⟩
   P.ok && P.eta2 == 1 / 3
+
+-- Mode shapes: K = [[2, −1], [−1, 2]], M = I. The exact shape (1, 1) of λ = 1 in the window
+-- λ ∈ [0, 2) gives MAC 1; the shape (1, 0) does not reach MAC 0.9 (its MAC is 1/2).
+#guard Cert.shapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 0 (1 / 5) ![1, 1] 1
+#guard !Cert.shapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 0 (1 / 5) ![1, 0] (9 / 10)

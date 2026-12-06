@@ -2496,12 +2496,88 @@ def mode_brackets(K, M, count, rel=0.01, digits=6):
 def mode_frequencies_certificate(*, K, M, modes) -> dict:
     """A ``mode-frequencies`` certificate: ``K`` (symmetric) and ``M``, and ``modes``
     ``(mode, lo, hi)``: frequency number ``mode`` (1 is the lowest) lies in ``[lo, hi)`` hertz.
-    ``mode_brackets`` gives such claims."""
+    A claim can also be ``(mode, lo, hi, shape, mac)``: then ``mode`` must be the only one in
+    the range, and the MAC between ``shape`` and the true mode is at least ``mac``.
+    ``mode_brackets`` and ``mode_shapes`` give such claims."""
     def mat(A):
         return [[_rat(_frac(v, 10**12)) for v in row] for row in A]
-    return {"kind": "mode-frequencies", "K": mat(K), "M": mat(M),
-            "modes": [{"mode": int(k), "lo": _rat(_frac(lo, 10**12)),
-                       "hi": _rat(_frac(hi, 10**12))} for k, lo, hi in modes]}
+    out = []
+    for c in modes:
+        d = {"mode": int(c[0]), "lo": _rat(_frac(c[1], 10**12)), "hi": _rat(_frac(c[2], 10**12))}
+        if len(c) > 3:
+            d["shape"] = [_rat(_frac(x, 10**12)) for x in c[3]]
+            d["mac"] = _rat(_frac(c[4], 10**12))
+        out.append(d)
+    return {"kind": "mode-frequencies", "K": mat(K), "M": mat(M), "modes": out}
+
+
+def _eig_lam(K, M, k):
+    """The k-th lowest λ (K φ = λ M φ), by bisection on the pivot count (floats)."""
+    lo, hi = 0.0, 1.0
+    while _count_below(K, M, hi) < k:
+        hi *= 2
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if _count_below(K, M, mid) < k:
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+
+def mode_shapes(K, M, count, digits=9):
+    """Claims ``(mode, lo, hi, shape, mac)`` for the lowest ``count`` modes. Each range runs
+    from halfway (in λ) between the mode and the one below to halfway to the one above, so it
+    holds this mode alone. The shape comes from inverse iteration; ``mac`` is the bound the
+    checker can prove, rounded down (floats, not trusted)."""
+    n = len(K)
+    Kf = [[float(v) for v in r] for r in K]
+    Mf = [[float(v) for v in r] for r in M]
+    lams = [_eig_lam(Kf, Mf, k) for k in range(1, min(count + 1, n) + 1)]
+    if count >= n:
+        lams.append(2 * lams[-1])
+    out = []
+    for k in range(1, count + 1):
+        lam = lams[k - 1]
+        a = 0.0 if k == 1 else (lams[k - 2] + lam) / 2
+        b = (lam + lams[k]) / 2
+        # Inverse iteration with a shift just off the eigenvalue.
+        sh = lam * (1 - 1e-7)
+        A = [[Kf[i][j] - sh * Mf[i][j] for j in range(n)] for i in range(n)]
+        x = [1.0] * n
+        for _ in range(4):
+            y = _solve(A, [sum(Mf[i][j] * x[j] for j in range(n)) for i in range(n)])
+            big = max(abs(t) for t in y)
+            x = [t / big for t in y]
+        lo = math.sqrt(a) / (2 * math.pi)
+        hi = math.sqrt(b) / (2 * math.pi)
+        q = 10 ** digits
+        lo_q = Fraction(math.ceil(lo * (1 + 1e-6) * 10 ** 6), 10 ** 6) if k > 1 else Fraction(0)
+        hi_q = Fraction(math.floor(hi * (1 - 1e-6) * 10 ** 6), 10 ** 6)
+        v = [Fraction(round(t * q), q) for t in x]
+        out.append((k, lo_q, hi_q, v, _mac_bound(K, M, lo_q, hi_q, v)))
+    return out
+
+
+def _mac_bound(K, M, lo, hi, v):
+    """The MAC the checker can prove for shape ``v`` in range ``[lo, hi)`` Hz, rounded down
+    (exact fractions, then floats for the last step)."""
+    n = len(K)
+    Kq = [[Fraction(x) for x in r] for r in K]
+    Mq = [[Fraction(x) for x in r] for r in M]
+    Kv = [sum(Kq[i][j] * v[j] for j in range(n)) for i in range(n)]
+    Mv = [sum(Mq[i][j] * v[j] for j in range(n)) for i in range(n)]
+    q = sum(v[i] * Mv[i] for i in range(n))
+    mu = sum(v[i] * Kv[i] for i in range(n)) / q
+    r = [Kv[i] - mu * Mv[i] for i in range(n)]
+    w = _solve([[float(x) for x in row] for row in Mq], [float(x) for x in r])
+    rho = sum(float(r[i]) * w[i] for i in range(n))
+    pi_hi, pi_lo = 3.141593, 3.141592
+    a = (2 * pi_hi * float(lo)) ** 2
+    b = (2 * pi_lo * float(hi)) ** 2
+    gam = min(float(mu) - a, b - float(mu))
+    bound = rho / (gam ** 2 * float(q))
+    return Fraction(math.floor((1 - 2 * bound - 1e-12) * 10 ** 12), 10 ** 12)
 
 
 def frequency_bands_certificate(*, K, M, above=None, bands=()) -> dict:
