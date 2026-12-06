@@ -1796,9 +1796,36 @@ triangle, its slope has finite energy, `u = g` on the fixed sides, and
 slope of `u` may jump between triangles and grow without limit near corners, as it does at the
 inner corner of an L-shaped region. This is not a bound at each point.
 
-**Not checked:** that the triangles do not overlap and cover the region once. The sums run over
-the triangles as given; a mesh generator is responsible for this, and the checker lists it under
-"evidence still needed".
+**The mesh itself.** The checker also proves that no two triangles overlap: for each pair, it
+finds a straight line with one triangle on each side (`Englib/Core/TriCover.lean`). Then the
+sums over the triangles are integrals over the region they make up. It also refuses a corner
+of one triangle in the middle of a side on the edge (a "hanging" corner). **Not checked:** that
+this region is the right shape, that is, that it matches the drawing of the part. The checker
+lists that under "evidence still needed".
+
+**A quantity of interest** (optional `goal`). The energy bound is about the whole region. Often
+one number matters most: the torsion constant of a bar, an average temperature, or the average
+stress over a small area. Such a number is
+`Q(u) = Σ ∫ (weight · u + weightX · ∂u/∂x + weightY · ∂u/∂y)`. `goal` gives:
+- the weights, one polynomial per triangle (each list is optional; left out means 0). For an
+  average over a few triangles, use `1 / area` on them and `[]` elsewhere;
+- the solution of a second problem, the **dual** problem, on the same mesh with the same
+  materials: its load is the weights, and it is 0 on the fixed sides. `zh` is its finite element
+  solution, `sx`, `sy` its balanced flux, and `tol` its bound;
+- the claimed range `[lo, hi]`.
+
+The checker tests the dual problem like the first one (with the weights on the slope as a load:
+`sx − weightX` and `sy − weightY` must balance and flow continuously). It computes the estimate
+`E = Σ ∫ (weight · uh + weightX · ∂uh/∂x + weightY · ∂uh/∂y + f zh − a ∇uh · ∇zh − c uh zh)`
+exactly, and checks `lo ≤ E − tol · goal.tol` and `E + tol · goal.tol ≤ hi`.
+**What it proves:** for every solution `u` of the model and every solution of the dual problem,
+`Q(u)` lies in `[lo, hi]` (`Englib/Core/TriGoal.lean`, `Cert.VerifiedTriGoal.within`).
+It does not prove that the dual problem has a solution.
+
+**The stress at a point.** At a sharp inner corner the true stress has no upper limit: it is
+infinite at the corner point. No check can bound it there. An average over a small area near the
+corner is finite, and `goal` bounds it. A real part has a rounded corner (a fillet); bounding its
+peak stress needs a mesh of the fillet itself.
 
 The Python producer `tri_error_certificate` builds the flux in three steps:
 1. One number per side: how much flows across it. These are chosen close to the flow of
@@ -1810,8 +1837,13 @@ The Python producer `tri_error_certificate` builds the flux in three steps:
    closer to `a ∇uh`.
 
 `tri_fem` gives a linear finite element solution, and `tri_grid` cuts a grid of squares into
-triangles. With linear elements, `g` must be linear (a constant is fine). Example:
-[`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py).
+triangles. `g` may be any polynomial. Where it is not linear, the producer adds a correction to
+`uh` on the triangles along the fixed side, so that `uh = g` there exactly. `tri_goal` adds a
+`goal` to a certificate: it solves the dual problem, builds its flux and computes the range.
+Example: [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py). On the fine mesh,
+the torsion constant `J = 2 ∫ φ` is proved to lie in [226,035, 250,087] mm⁴. The average of
+`∂φ/∂y` within 5 mm of the inner corner is proved to lie in [−13.6, −6.2] (per unit of shear
+modulus times rate of twist). A claim of ±5 for that average on the coarse mesh is refused.
 
 # Mode-frequencies certificates
 

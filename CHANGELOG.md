@@ -35,6 +35,17 @@ All notable changes to Englib are documented here. The format follows
   balanced flux brick by brick). Example: the neutron flux in a fuel block with a reflector, on
   two meshes: proved within about 37 % (in energy) on the coarse mesh and 10 % on the refined
   one; a claim of 10 % for the coarse mesh is refused (`examples/python/brick_source_block.py`).
+- `Core.TriCover`: the checker now proves that the triangles of a `tri-error` mesh do not
+  overlap (a straight line separates each pair), so the sums over the triangles are integrals
+  over the region. It also refuses a corner in the middle of a side on the edge.
+- `Core.TriGoal`: a proved range for one number on a triangle mesh, such as a torsion constant or
+  the average stress over a small area (the dual problem, as for `plate-error`). New optional
+  `goal` in `tri-error`, and the Python helper `tri_goal`. The model now allows a load on the
+  slope, `−div (a ∇u − F) + c u = f`; it is used by the dual problem.
+- `tri_error_certificate` accepts any polynomial `g` on the fixed sides, not only linear ones.
+- The torsion example now proves the torsion constant J of the angle within about ±5 %, and
+  the average stress near the sharp inner corner (where the stress at the corner point itself
+  has no upper limit).
 - Certificate kind `tri-error`: the error of a finite element solution on a mesh of triangles,
   with a Python producer (`tri_fem`, `tri_grid`, `tri_error_certificate`), a schema, and an
   example: the twist of an angle section, on two meshes.

@@ -120,6 +120,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.DivTri` | the divergence theorem on a triangle | **the flow out through the three sides equals the integral of the divergence**, for any triangle; the derivatives need only be integrable |
 | `Core.PolyTri` | polynomials on triangles | values along a side, and **the exact integral over a triangle** |
 | `Core.HypercircleTri` | error bounds for finite elements on triangle meshes | **the error in energy is at most a number the checker computes exactly**, whatever the true solution; its slope may blow up near corners |
+| `Core.TriCover` | triangles that do not overlap | **if a line separates each pair of triangles, the integral over the region is the sum over the triangles** |
+| `Core.TriGoal` | a range for one number on triangle meshes | **a quantity such as a torsion constant or an average stress lies in a range computed exactly**, whatever the true solution |
 | `Core.PlateGoal` | one number from a plate solution, such as an average over a region | **the number lies within `η η*` of a value computed exactly** (a second, dual problem) |
 | `Core.ModeCount`, `Core.ModeBasis`, `Core.ModeShape` | counting natural frequencies below a value; a full set of modes exists; how close a computed shape is | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |

@@ -134,6 +134,65 @@
         ],
         "items": false
       }
+    },
+    "goal": {
+      "type": "object",
+      "required": [
+        "zh",
+        "sx",
+        "sy",
+        "tol",
+        "lo",
+        "hi"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "weight": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "weightX": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "weightY": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "zh": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "sx": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "sy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "tol": {
+          "$ref": "#/$defs/rat"
+        },
+        "lo": {
+          "$ref": "#/$defs/rat"
+        },
+        "hi": {
+          "$ref": "#/$defs/rat"
+        }
+      }
     }
   },
   "$defs": {

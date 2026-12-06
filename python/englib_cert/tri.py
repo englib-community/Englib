@@ -278,14 +278,17 @@ def _per_triangle(value, table, n):
 
 
 def tri_fem(*, nodes, triangles, a, f, fixed, c=0, g=None, a_cells=None, c_cells=None,
-            f_cells=None):
-    """Linear finite elements for ``-div (a grad u) + c u = f``, with ``u = g`` on the
+            f_cells=None, fx_cells=None, fy_cells=None):
+    """Linear finite elements for ``-div (a grad u - F) + c u = f``, with ``u = g`` on the
     ``fixed`` sides (pairs ``(triangle, side)``) and every other boundary side insulated.
-    Returns the value of the solution at each node (floats)."""
+    ``F = (fx, fy)`` is a load on the slope, per triangle (0 if left out); it is used for
+    quantities of interest. Returns the value of the solution at each node (floats)."""
     n_t = len(triangles)
     A = _per_triangle(a, a_cells, n_t)
     C = _per_triangle(c, c_cells, n_t)
     F = [_poly(v) for v in _per_triangle(f, f_cells, n_t)]
+    FX = [_poly(v) for v in _per_triangle(0, fx_cells, n_t)]
+    FY = [_poly(v) for v in _per_triangle(0, fy_cells, n_t)]
     gp = _poly(g)
     P = [(Fraction(x), Fraction(y)) for x, y in nodes]
     held = {}
@@ -309,7 +312,9 @@ def tri_fem(*, nodes, triangles, a, f, fixed, c=0, g=None, a_cells=None, c_cells
                         (Q[1][0] - Q[0][0]) / J))
         area = float(J) / 2
         grads = [(float(lm.get((1, 0), 0)), float(lm.get((0, 1), 0))) for lm in lam]
-        loads = [float(_int_tri(_mul(F[k], lm), *Q)) for lm in lam]
+        ifx, ify = float(_int_tri(FX[k], *Q)), float(_int_tri(FY[k], *Q))
+        loads = [float(_int_tri(_mul(F[k], lm), *Q)) + gr[0] * ifx + gr[1] * ify
+                 for lm, gr in zip(lam, grads)]
         for r in range(3):
             for s in range(3):
                 kv = (float(A[k]) * area * (grads[r][0] * grads[s][0] + grads[r][1] * grads[s][1])
@@ -331,12 +336,17 @@ def tri_fem(*, nodes, triangles, a, f, fixed, c=0, g=None, a_cells=None, c_cells
 
 
 def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0, g=None,
-                          a_cells=None, c_cells=None, f_cells=None, tol=None, digits=12) -> dict:
+                          a_cells=None, c_cells=None, f_cells=None, tol=None, digits=12,
+                          fx_cells=None, fy_cells=None) -> dict:
     """A ``tri-error`` certificate for ``-div (a grad u) + c u = f`` on the mesh, with the linear
     finite element solution of node values ``U`` (``tri_fem`` gives them). ``fixed`` and
     ``insulated`` list the boundary sides ``(triangle, side)``; every boundary side must be in one
-    of them. ``g`` must be linear (or a constant), since linear elements match nothing else
-    exactly on a side.
+    of them. ``g`` may be any polynomial: where it is not linear, ``u_h`` gets a correction on
+    the triangles along that side, so that it equals ``g`` there exactly.
+
+    ``fx_cells``, ``fy_cells`` give a load on the slope, ``F``, per triangle (the model becomes
+    ``-div (a grad u - F) + c u = f``). The ``tri-error`` kind has no field for it; it is used
+    for the dual problem of a quantity of interest (``tri_goal``), whose flux goes in ``goal``.
 
     The balanced flux is built triangle by triangle:
 
@@ -359,8 +369,8 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
     C = [fr(v) for v in _per_triangle(c, c_cells, n_t)]
     F = [{e: fr(v) for e, v in _poly(v).items()} for v in _per_triangle(f, f_cells, n_t)]
     gp = {e: fr(v) for e, v in _poly(g).items()}
-    if _degree(gp) > 1:
-        raise ValueError("g must be linear: linear elements cannot match it on a side")
+    FX = [{e: fr(v) for e, v in _poly(v).items()} for v in _per_triangle(0, fx_cells, n_t)]
+    FY = [{e: fr(v) for e, v in _poly(v).items()} for v in _per_triangle(0, fy_cells, n_t)]
     fixed = {tuple(s) for s in fixed}
     insulated = {tuple(s) for s in insulated}
     bnd = set(tri_boundary(triangles))
@@ -389,6 +399,21 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
         bx = ((u1 - u0) * (y2 - y0) - (u2 - u0) * (y1 - y0)) / J
         by = ((u2 - u0) * (x1 - x0) - (u1 - u0) * (x2 - x0)) / J
         uh.append(_lin(u0 - bx * x0 - by * y0, bx, by))
+    # Where g is not linear, a linear u_h cannot equal it along a fixed side. Add, on that
+    # triangle, a correction that makes u_h equal g along the side and is 0 on the other two
+    # sides (so u_h stays the same on both sides of every shared side).
+    for k, i in sorted(fixed):
+        Pa, Pb = corner[k][i], corner[k][_nx(i)]
+        d = _on_side(_add(gp, uh[k], -1), Pa, Pb)       # g - u_h along the side, in t
+        if not d:
+            continue
+        q = _divide_t_one_minus_t(d, k, i)
+        lam_a = _barycentric(corner[k], i)              # 1 at corner i, 0 on the other side
+        lam_b = _barycentric(corner[k], _nx(i))         # equals t along the side
+        corr = {}
+        for m, cm in q.items():
+            corr = _add(corr, _scale(cm, _pow(lam_b, m)))
+        uh[k] = _add(uh[k], _mul(_mul(lam_a, lam_b), corr))
     rhs = [_add(_scale(C[k], uh[k]), F[k], -1) for k in range(n_t)]     # div σ must equal this
     load = [_int_tri(rhs[k], *corner[k]) for k in range(n_t)]
     # Sides: owner (k, i) -> index; the other triangle sees the flow with the opposite sign.
@@ -410,7 +435,12 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
 
     def grad_flow(k, i):
         nu = normal(k, i)
-        return float(A[k] * (uh[k].get((1, 0), 0) * nu[0] + uh[k].get((0, 1), 0) * nu[1]))
+        dn = _add(_scale(nu[0], _diff(uh[k], 0)), _scale(nu[1], _diff(uh[k], 1)))
+        along = _on_side(dn, corner[k][i], corner[k][_nx(i)])
+        load_n = _on_side(_add(_scale(nu[0], FX[k]), _scale(nu[1], FY[k])), corner[k][i],
+                          corner[k][_nx(i)])
+        return float(A[k] * sum(c / (m + 1) for m, c in along.items())
+                     - sum(c / (m + 1) for m, c in load_n.items()))
     target = []
     for k, i, other in sides:
         tg = grad_flow(k, i)
@@ -489,8 +519,8 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
         for q in ({(0, 0): Fraction(1)}, {(1, 0): Fraction(1)}, {(0, 1): Fraction(1)}):
             psi = _mul(b, q)
             fields.append((_diff(psi, 1), _scale(-1, _diff(psi, 0))))
-        tx = _add(sig[k][0], _scale(A[k], _diff(uh[k], 0)), -1)
-        ty = _add(sig[k][1], _scale(A[k], _diff(uh[k], 1)), -1)
+        tx = _add(_add(sig[k][0], FX[k]), _scale(A[k], _diff(uh[k], 0)), -1)
+        ty = _add(_add(sig[k][1], FY[k]), _scale(A[k], _diff(uh[k], 1)), -1)
         pts = _quad_points(*Q)
         G = [[_int_tri_f(_add(_mul(u[0], v[0]), _mul(u[1], v[1])), pts) for v in fields]
              for u in fields]
@@ -504,6 +534,8 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
                 q = fr(coef)
                 sx, sy = _add(sx, _scale(q, fx)), _add(sy, _scale(q, fy))
             sig[k] = (sx, sy)
+    # So far the field balances as ``σ - F``; the flux itself is that plus ``F``.
+    sig = [(_add(sx, FX[k]), _add(sy, FY[k])) for k, (sx, sy) in enumerate(sig)]
     if tol is None:
         # The bound in floats, with a small margin; the checker computes it exactly.
         eta2 = 0.0
@@ -536,6 +568,28 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
     if gp:
         cert["g"] = _json(gp)
     return cert
+
+
+def _barycentric(Q, j):
+    """The linear function that is 1 at corner ``j`` of triangle ``Q`` and 0 on the opposite
+    side."""
+    Pa, Pb = Q[_nx(j)], Q[_nx(_nx(j))]
+    J = _jq(*Q)
+    return _lin((Pa[0] * Pb[1] - Pb[0] * Pa[1]) / J, (Pa[1] - Pb[1]) / J, (Pb[0] - Pa[0]) / J)
+
+
+def _divide_t_one_minus_t(d, k, i):
+    """``q`` with ``d(t) = t (1 - t) q(t)``; ``d`` must be 0 at ``t = 0`` and ``t = 1``."""
+    top = max(d)
+    if d.get(0, 0) != 0 or sum(d.values()) != 0:
+        raise ValueError(f"triangle {k}, side {i}: u_h differs from g at a corner of a fixed side")
+    e = [d.get(m + 1, Fraction(0)) for m in range(top)]          # d(t) / t
+    q, run = {}, Fraction(0)
+    for m in range(top - 1):                                     # e(t) / (1 - t)
+        run += e[m]
+        if run != 0:
+            q[m] = run
+    return q
 
 
 def _particular(r0, Q):
@@ -600,3 +654,86 @@ def tri_energy(cert) -> Fraction:
         total += _int_tri(_add(_scale(A[k], _add(_mul(ux, ux), _mul(uy, uy))),
                                _scale(C[k], _mul(u, u))), *Q)
     return total
+
+
+def _cert_mesh(cert):
+    """The mesh and the model of a ``tri-error`` certificate, as fractions."""
+    n_t = len(cert["triangles"])
+
+    def fl(r):
+        return Fraction(r["num"], r["den"])
+    P = [(fl(x), fl(y)) for x, y in cert["nodes"]]
+    A = [fl(r) for r in cert["aCells"]] if "aCells" in cert else [fl(cert["a"])] * n_t
+    if "cCells" in cert:
+        C = [fl(r) for r in cert["cCells"]]
+    else:
+        C = [fl(cert.get("c", {"num": 0, "den": 1}))] * n_t
+    F = ([_from_json(p) for p in cert["fCells"]] if "fCells" in cert
+         else [_from_json(cert["f"])] * n_t)
+    corner = [[P[nd] for nd in t] for t in cert["triangles"]]
+    return P, A, C, F, corner
+
+
+def tri_goal(cert, *, weight=None, weight_x=None, weight_y=None, digits=9) -> dict:
+    """Add a quantity of interest to a ``tri-error`` certificate, with a proved range.
+
+    The quantity is ``Q(u) = Σ ∫ (weight · u + weight_x · ∂u/∂x + weight_y · ∂u/∂y)`` over the
+    triangles. Each weight is a list with one value per triangle, or one value for all of them
+    (a number or a dict ``{(i, j): c}``), or ``None`` for 0. Examples: ``weight = 2`` everywhere gives the torsion
+    constant from Prandtl's stress function; ``weight_y = 1 / area`` on a few triangles gives
+    the average of ``∂u/∂y`` over them.
+
+    It solves the dual problem (same mesh and model, load ``weight`` and ``(weight_x,
+    weight_y)`` on the slope, 0 on the fixed sides), builds its balanced flux, and computes the
+    estimate ``Q(u_h) + Σ ∫ (f z_h - a grad u_h · grad z_h - c u_h z_h)`` exactly. The range is
+    the estimate plus or minus ``tol · goal.tol``, rounded outwards to ``digits`` decimals. The
+    checker proves that ``Q(u)`` lies in it for every solution ``u``. Returns a new
+    certificate."""
+    n_t = len(cert["triangles"])
+    P, A, C, F, corner = _cert_mesh(cert)
+
+    def cells(w):
+        if w is None:
+            return [{}] * n_t
+        if isinstance(w, list):
+            return [{e: Fraction(c) for e, c in _poly(v).items()} for v in w]
+        return [{e: Fraction(c) for e, c in _poly(w).items()}] * n_t
+    W0, WX, WY = cells(weight), cells(weight_x), cells(weight_y)
+    fixed = [tuple(s) for s in cert.get("fixed", [])]
+    insulated = [tuple(s) for s in cert.get("insulated", [])]
+    mesh = dict(nodes=P, triangles=cert["triangles"], a=A[0], a_cells=A, c=C[0], c_cells=C,
+                f=0, f_cells=W0, fx_cells=WX, fy_cells=WY, fixed=fixed)
+    Z = tri_fem(**mesh)
+    dual = tri_error_certificate(U=Z, insulated=insulated, **mesh)
+    uh = [_from_json(p) for p in cert["uh"]]
+    zh = [_from_json(p) for p in dual["uh"]]
+    est = Fraction(0)
+    for k, Q in enumerate(corner):
+        ux, uy, zx, zy = _diff(uh[k], 0), _diff(uh[k], 1), _diff(zh[k], 0), _diff(zh[k], 1)
+        goal = _add(_mul(W0[k], uh[k]), _add(_mul(WX[k], ux), _mul(WY[k], uy)))
+        rest = _add(_mul(F[k], zh[k]), _add(_scale(A[k], _add(_mul(ux, zx), _mul(uy, zy))),
+                                            _scale(C[k], _mul(uh[k], zh[k]))), -1)
+        est += _int_tri(_add(goal, rest), *Q)
+    tol = Fraction(cert["tol"]["num"], cert["tol"]["den"])
+    tol_d = Fraction(dual["tol"]["num"], dual["tol"]["den"])
+    w = tol * tol_d
+    scale = 10 ** digits
+    lo = Fraction(math.floor((est - w) * scale), scale)
+    hi = Fraction(math.ceil((est + w) * scale), scale)
+    goal = {}
+    for name, W in (("weight", W0), ("weightX", WX), ("weightY", WY)):
+        if any(W):
+            goal[name] = [_json(p) for p in W]
+    goal.update(zh=dual["uh"], sx=dual["sx"], sy=dual["sy"], tol=dual["tol"], lo=_rat(lo),
+                hi=_rat(hi))
+    out = dict(cert)
+    out["goal"] = goal
+    return out
+
+
+def tri_goal_estimate(cert) -> tuple[Fraction, Fraction]:
+    """The middle and the half-width of the range in a certificate with a ``goal`` (as
+    ``tri_goal`` made it): ``((lo + hi) / 2, (hi - lo) / 2)``."""
+    lo = Fraction(cert["goal"]["lo"]["num"], cert["goal"]["lo"]["den"])
+    hi = Fraction(cert["goal"]["hi"]["num"], cert["goal"]["hi"]["den"])
+    return (lo + hi) / 2, (hi - lo) / 2

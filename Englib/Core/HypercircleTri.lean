@@ -83,6 +83,11 @@ structure Mesh where
   nbr : ℕ → ℕ → ℕ × ℕ
   /-- Kind of side: 0 shared, 1 insulated, 2 fixed. -/
   kind : ℕ → ℕ → ℕ
+  /-- A load on the slope, part along `x`, per triangle (usually 0): the model becomes
+  `−div (a ∇u − F) + c u = f`, with `F = (fx, fy)`. It is used to bound averages of the slope. -/
+  fx : ℕ → List (List ℚ)
+  /-- A load on the slope, part along `y`, per triangle (usually 0). -/
+  fy : ℕ → List (List ℚ)
 
 namespace Mesh
 
@@ -102,6 +107,13 @@ def z1 (q : List ℚ) : Bool := q.all (· == 0)
 def flux (P Q : ℚ × ℚ) (sx sy : List (List ℚ)) : List ℚ :=
   Poly.add (Poly.smul (Q.2 - P.2) (onSide P Q sx)) (Poly.smul (-(Q.1 - P.1)) (onSide P Q sy))
 
+/-- The flux minus the load on the slope, `ρ = σ − F`, part along `x`: what must balance and
+flow continuously. -/
+def rx (k : ℕ) : List (List ℚ) := sub2 (M.sx k) (M.fx k)
+
+/-- `ρ = σ − F`, part along `y`. -/
+def ry (k : ℕ) : List (List ℚ) := sub2 (M.sy k) (M.fy k)
+
 /-- The checks on side `i` of triangle `k`, by kind. -/
 def sideOk (k i : ℕ) : Bool :=
   let P := M.p k i
@@ -112,14 +124,14 @@ def sideOk (k i : ℕ) : Bool :=
     decide (k' < M.n) && decide (i' < 3) && decide (M.nbr k' i' = (k, i)) &&
       decide (M.kind k' i' = 0) && decide (M.p k' i' = Q) && decide (M.p k' (nx i') = P) &&
       z1 (onSide P Q (sub2 (M.uh k) (M.uh k'))) &&
-      z1 (flux P Q (sub2 (M.sx k) (M.sx k')) (sub2 (M.sy k) (M.sy k')))
-  else if M.kind k i = 1 then z1 (flux P Q (M.sx k) (M.sy k))
+      z1 (flux P Q (sub2 (M.rx k) (M.rx k')) (sub2 (M.ry k) (M.ry k')))
+  else if M.kind k i = 1 then z1 (flux P Q (M.rx k) (M.ry k))
   else if M.kind k i = 2 then z1 (onSide P Q (sub2 (M.uh k) M.g))
   else false
 
 /-- Balance on triangle `k`: `f + div σ − c u_h`, which must be 0. -/
 def bal (k : ℕ) : List (List ℚ) :=
-  add (add (M.f k) (add (dx (M.sx k)) (dy (M.sy k)))) (smul (-M.c k) (M.uh k))
+  add (add (M.f k) (add (dx (M.rx k)) (dy (M.ry k)))) (smul (-M.c k) (M.uh k))
 
 /-- The checks on triangle `k`. -/
 def triOk (k : ℕ) : Bool :=
@@ -179,13 +191,13 @@ structure SideFacts (k i : ℕ) : Prop where
   nbr_uh : M.kind k i = 0 → ∀ t : ℝ,
     ev (M.uh k) (M.seg k i t) = ev (M.uh (M.nbr k i).1) (M.seg k i t)
   nbr_flux : M.kind k i = 0 → ∀ t : ℝ,
-    (ev (M.sx k) (M.seg k i t) - ev (M.sx (M.nbr k i).1) (M.seg k i t)) *
+    (ev (M.rx k) (M.seg k i t) - ev (M.rx (M.nbr k i).1) (M.seg k i t)) *
         ((M.p k (nx i)).2 - (M.p k i).2 : ℚ) -
-      (ev (M.sy k) (M.seg k i t) - ev (M.sy (M.nbr k i).1) (M.seg k i t)) *
+      (ev (M.ry k) (M.seg k i t) - ev (M.ry (M.nbr k i).1) (M.seg k i t)) *
         ((M.p k (nx i)).1 - (M.p k i).1 : ℚ) = 0
   ins : M.kind k i = 1 → ∀ t : ℝ,
-    ev (M.sx k) (M.seg k i t) * ((M.p k (nx i)).2 - (M.p k i).2 : ℚ) -
-      ev (M.sy k) (M.seg k i t) * ((M.p k (nx i)).1 - (M.p k i).1 : ℚ) = 0
+    ev (M.rx k) (M.seg k i t) * ((M.p k (nx i)).2 - (M.p k i).2 : ℚ) -
+      ev (M.ry k) (M.seg k i t) * ((M.p k (nx i)).1 - (M.p k i).1 : ℚ) = 0
   fix : M.kind k i = 2 → ∀ t : ℝ, ev (M.uh k) (M.seg k i t) = ev M.g (M.seg k i t)
 
 lemma sideFacts {k i : ℕ} (h : M.sideOk k i = true) : M.SideFacts k i := by
@@ -226,7 +238,7 @@ structure TriFacts (k : ℕ) : Prop where
   J_pos : 0 < J (pt (M.p k 0)) (pt (M.p k 1)) (pt (M.p k 2))
   a_pos : (0 : ℝ) < M.a k
   c_nonneg : (0 : ℝ) ≤ M.c k
-  bal : ∀ z, ev (M.f k) z + (ev (dx (M.sx k)) z + ev (dy (M.sy k)) z) - M.c k * ev (M.uh k) z = 0
+  bal : ∀ z, ev (M.f k) z + (ev (dx (M.rx k)) z + ev (dy (M.ry k)) z) - M.c k * ev (M.uh k) z = 0
   side : ∀ i < 3, M.SideFacts k i
 
 lemma triFacts {k : ℕ} (h : M.triOk k = true) : M.TriFacts k := by
@@ -331,7 +343,8 @@ structure Sol (M : Mesh) where
     ∑ k ∈ Finset.range M.n, ∫ z in M.T k,
         ((M.a k : ℝ) * (u' z (1, 0) * v' k z (1, 0) + u' z (0, 1) * v' k z (0, 1)) +
           (M.c k : ℝ) * u z * v k z) =
-      ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Poly2.ev (M.f k) z * v k z
+      ∑ k ∈ Finset.range M.n, ∫ z in M.T k, (Poly2.ev (M.f k) z * v k z +
+        (Poly2.ev (M.fx k) z * v' k z (1, 0) + Poly2.ev (M.fy k) z * v' k z (0, 1)))
 
 namespace Sol
 
@@ -386,44 +399,44 @@ lemma int_lin {k : ℕ} (hk : k < M.n) {w : ℝ × ℝ → ℝ} (hw : Integrable
 
 /-- The flow of `σ (u − u_h)` out through side `i` of triangle `k`. -/
 noncomputable def Sd (k i : ℕ) : ℝ :=
-  side (fun z => Poly2.ev (M.sx k) z * S.e k z) (fun z => Poly2.ev (M.sy k) z * S.e k z)
+  side (fun z => Poly2.ev (M.rx k) z * S.e k z) (fun z => Poly2.ev (M.ry k) z * S.e k z)
     (pt (M.p k i)) (pt (M.p k (nx i)))
 
 /-- The divergence theorem for `σ (u − u_h)` on triangle `k`. -/
 lemma div_k {k : ℕ} (hk : k < M.n) (hF : M.TriFacts k) :
-    ∫ z in M.T k, ((Poly2.ev (dx (M.sx k)) z + Poly2.ev (dy (M.sy k)) z) * S.e k z +
-        (Poly2.ev (M.sx k) z * S.ex k z + Poly2.ev (M.sy k) z * S.ey k z)) =
+    ∫ z in M.T k, ((Poly2.ev (dx (M.rx k)) z + Poly2.ev (dy (M.ry k)) z) * S.e k z +
+        (Poly2.ev (M.rx k) z * S.ex k z + Poly2.ev (M.ry k) z * S.ey k z)) =
       S.Sd k 0 + S.Sd k 1 + S.Sd k 2 := by
   set U := M.uh k
   set F' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ := fun z =>
-    Poly2.ev (M.sx k) z • (S.u' z - Mesh.dP U z) + S.e k z • Mesh.dP (M.sx k) z
+    Poly2.ev (M.rx k) z • (S.u' z - Mesh.dP U z) + S.e k z • Mesh.dP (M.rx k) z
   set G' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ := fun z =>
-    Poly2.ev (M.sy k) z • (S.u' z - Mesh.dP U z) + S.e k z • Mesh.dP (M.sy k) z
+    Poly2.ev (M.ry k) z • (S.u' z - Mesh.dP U z) + S.e k z • Mesh.dP (M.ry k) z
   have v1 : ∀ z, F' z (1, 0) =
-      Poly2.ev (M.sx k) z * S.ex k z + S.e k z * Poly2.ev (dx (M.sx k)) z := by
+      Poly2.ev (M.rx k) z * S.ex k z + S.e k z * Poly2.ev (dx (M.rx k)) z := by
     intro z; simp only [F', add_apply, smul_apply, sub_apply, Mesh.dP_10, smul_eq_mul, ex, U]
   have v2 : ∀ z, F' z (0, 1) =
-      Poly2.ev (M.sx k) z * S.ey k z + S.e k z * Poly2.ev (dy (M.sx k)) z := by
+      Poly2.ev (M.rx k) z * S.ey k z + S.e k z * Poly2.ev (dy (M.rx k)) z := by
     intro z; simp only [F', add_apply, smul_apply, sub_apply, Mesh.dP_01, smul_eq_mul, ey, U]
   have v3 : ∀ z, G' z (1, 0) =
-      Poly2.ev (M.sy k) z * S.ex k z + S.e k z * Poly2.ev (dx (M.sy k)) z := by
+      Poly2.ev (M.ry k) z * S.ex k z + S.e k z * Poly2.ev (dx (M.ry k)) z := by
     intro z; simp only [G', add_apply, smul_apply, sub_apply, Mesh.dP_10, smul_eq_mul, ex, U]
   have v4 : ∀ z, G' z (0, 1) =
-      Poly2.ev (M.sy k) z * S.ey k z + S.e k z * Poly2.ev (dy (M.sy k)) z := by
+      Poly2.ev (M.ry k) z * S.ey k z + S.e k z * Poly2.ev (dy (M.ry k)) z := by
     intro z; simp only [G', add_apply, smul_apply, sub_apply, Mesh.dP_01, smul_eq_mul, ey, U]
   have h := integral_div_tri hF.J_pos
-    (F := fun z => Poly2.ev (M.sx k) z * S.e k z) (G := fun z => Poly2.ev (M.sy k) z * S.e k z)
+    (F := fun z => Poly2.ev (M.rx k) z * S.e k z) (G := fun z => Poly2.ev (M.ry k) z * S.e k z)
     (F' := F') (G' := G')
     ((Poly2.continuous_ev _).continuousOn.mul (S.e_cont hk))
     ((Poly2.continuous_ev _).continuousOn.mul (S.e_cont hk))
-    (fun z hz => (hasFDerivAt_ev (M.sx k) z).mul ((S.diff k hk z hz).sub (hasFDerivAt_ev U z)))
-    (fun z hz => (hasFDerivAt_ev (M.sy k) z).mul ((S.diff k hk z hz).sub (hasFDerivAt_ev U z)))
+    (fun z hz => (hasFDerivAt_ev (M.rx k) z).mul ((S.diff k hk z hz).sub (hasFDerivAt_ev U z)))
+    (fun z hz => (hasFDerivAt_ev (M.ry k) z).mul ((S.diff k hk z hz).sub (hasFDerivAt_ev U z)))
     (by rw [show (fun z => F' z (1, 0)) = _ from funext v1]; exact S.int_lin hk (S.int_ex hk) _ _)
     (by rw [show (fun z => F' z (0, 1)) = _ from funext v2]; exact S.int_lin hk (S.int_ey hk) _ _)
     (by rw [show (fun z => G' z (1, 0)) = _ from funext v3]; exact S.int_lin hk (S.int_ex hk) _ _)
     (by rw [show (fun z => G' z (0, 1)) = _ from funext v4]; exact S.int_lin hk (S.int_ey hk) _ _)
-  have e1 : ∫ z in M.T k, ((Poly2.ev (dx (M.sx k)) z + Poly2.ev (dy (M.sy k)) z) * S.e k z +
-        (Poly2.ev (M.sx k) z * S.ex k z + Poly2.ev (M.sy k) z * S.ey k z)) =
+  have e1 : ∫ z in M.T k, ((Poly2.ev (dx (M.rx k)) z + Poly2.ev (dy (M.ry k)) z) * S.e k z +
+        (Poly2.ev (M.rx k) z * S.ex k z + Poly2.ev (M.ry k) z * S.ey k z)) =
       ∫ z in M.T k, (F' z (1, 0) + G' z (0, 1)) := by
     refine setIntegral_congr_fun (M.T_meas k) fun z _ => ?_
     rw [v1, v4]; ring
@@ -437,11 +450,11 @@ lemma Sd_pair (h : M.ok = true) {k i : ℕ} (hk : k < M.n) (hi : i < 3) (h0 : M.
   set k' := (M.nbr k i).1
   set i' := (M.nbr k i).2
   have e2 : S.Sd k' i' =
-      -side (fun z => Poly2.ev (M.sx k') z * S.e k' z) (fun z => Poly2.ev (M.sy k') z * S.e k' z)
+      -side (fun z => Poly2.ev (M.rx k') z * S.e k' z) (fun z => Poly2.ev (M.ry k') z * S.e k' z)
         (pt (M.p k i)) (pt (M.p k (nx i))) := by
     rw [Sd, F.nbr_P h0, F.nbr_Q h0, Mesh.side_rev]
   have e1 : S.Sd k i =
-      side (fun z => Poly2.ev (M.sx k') z * S.e k' z) (fun z => Poly2.ev (M.sy k') z * S.e k' z)
+      side (fun z => Poly2.ev (M.rx k') z * S.e k' z) (fun z => Poly2.ev (M.ry k') z * S.e k' z)
         (pt (M.p k i)) (pt (M.p k (nx i))) := by
     refine intervalIntegral.integral_congr fun t _ => ?_
     have hu := F.nbr_uh h0 t
@@ -516,7 +529,8 @@ lemma weak_e (h : M.ok = true) :
     ∑ k ∈ Finset.range M.n, ∫ z in M.T k,
         ((M.a k : ℝ) * (S.u' z (1, 0) * S.ex k z + S.u' z (0, 1) * S.ey k z) +
           (M.c k : ℝ) * S.u z * S.e k z) =
-      ∑ k ∈ Finset.range M.n, ∫ z in M.T k, Poly2.ev (M.f k) z * S.e k z := by
+      ∑ k ∈ Finset.range M.n, ∫ z in M.T k, (Poly2.ev (M.f k) z * S.e k z +
+        (Poly2.ev (M.fx k) z * S.ex k z + Poly2.ev (M.fy k) z * S.ey k z)) := by
   have w1 : ∀ k z, (S.u' z - Mesh.dP (M.uh k) z) (1, 0) = S.ex k z := by
     intro k z; simp only [sub_apply, Mesh.dP_10, ex]
   have w2 : ∀ k z, (S.u' z - Mesh.dP (M.uh k) z) (0, 1) = S.ey k z := by
@@ -543,13 +557,14 @@ theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
     (M.a k : ℝ) * (S.u' z (1, 0) * S.ex k z + S.u' z (0, 1) * S.ey k z) +
       (M.c k : ℝ) * S.u z * S.e k z
   set D : ℕ → ℝ × ℝ → ℝ := fun k z =>
-    (Poly2.ev (dx (M.sx k)) z + Poly2.ev (dy (M.sy k)) z) * S.e k z +
-      (Poly2.ev (M.sx k) z * S.ex k z + Poly2.ev (M.sy k) z * S.ey k z)
+    (Poly2.ev (dx (M.rx k)) z + Poly2.ev (dy (M.ry k)) z) * S.e k z +
+      (Poly2.ev (M.rx k) z * S.ex k z + Poly2.ev (M.ry k) z * S.ey k z)
   set τ : ℕ → ℝ × ℝ → ℝ := fun k z =>
     S.ex k z * Poly2.ev (M.tx k) z + S.ey k z * Poly2.ev (M.ty k) z
   set En : ℕ → ℝ × ℝ → ℝ := fun k z =>
     (M.a k : ℝ) * (S.ex k z ^ 2 + S.ey k z ^ 2) + (M.c k : ℝ) * S.e k z ^ 2
-  set fe : ℕ → ℝ × ℝ → ℝ := fun k z => Poly2.ev (M.f k) z * S.e k z
+  set fe : ℕ → ℝ × ℝ → ℝ := fun k z => Poly2.ev (M.f k) z * S.e k z +
+    (Poly2.ev (M.fx k) z * S.ex k z + Poly2.ev (M.fy k) z * S.ey k z)
   have tx_ev : ∀ k z, Poly2.ev (M.tx k) z =
       Poly2.ev (M.sx k) z - (M.a k : ℝ) * Poly2.ev (dx (M.uh k)) z := by
     intro k z; simp [Mesh.tx, Mesh.ev_sub2, ev_smul]
@@ -563,20 +578,25 @@ theorem energy_le (h : M.ok = true) : S.energy ≤ M.eta2 := by
   have iτ : ∀ k < M.n, IntegrableOn (τ k) (M.T k) := fun k hk =>
     (M.int_mul (S.int_ex hk) _).add (M.int_mul (S.int_ey hk) _)
   have iD : ∀ k < M.n, IntegrableOn (D k) (M.T k) := fun k hk => by
-    have h1 := M.int_cont (((Poly2.continuous_ev (dx (M.sx k))).add
-      (Poly2.continuous_ev (dy (M.sy k)))).continuousOn.mul (S.e_cont hk))
-    have h2 := (M.int_mul (S.int_ex hk) (M.sx k)).add (M.int_mul (S.int_ey hk) (M.sy k))
+    have h1 := M.int_cont (((Poly2.continuous_ev (dx (M.rx k))).add
+      (Poly2.continuous_ev (dy (M.ry k)))).continuousOn.mul (S.e_cont hk))
+    have h2 := (M.int_mul (S.int_ex hk) (M.rx k)).add (M.int_mul (S.int_ey hk) (M.ry k))
     refine (h1.add h2).congr_fun (fun z _ => ?_) (M.T_meas k)
     simp only [Pi.add_apply, Pi.mul_apply, D]; ring
-  have ife : ∀ k < M.n, IntegrableOn (fe k) (M.T k) := fun k hk =>
-    M.int_cont ((Poly2.continuous_ev _).continuousOn.mul (S.e_cont hk))
+  have ife : ∀ k < M.n, IntegrableOn (fe k) (M.T k) := fun k hk => by
+    have h1 := M.int_cont ((Poly2.continuous_ev (M.f k)).continuousOn.mul (S.e_cont hk))
+    have h2 := (M.int_mul (S.int_ex hk) (M.fx k)).add (M.int_mul (S.int_ey hk) (M.fy k))
+    refine (h1.add h2).congr_fun (fun z _ => ?_) (M.T_meas k)
+    simp only [Pi.add_apply, Pi.mul_apply, fe]; ring
   have iq : ∀ k, IntegrableOn (fun z => Poly2.ev (M.q k) z) (M.T k) := fun k =>
     M.int_cont (Poly2.continuous_ev _).continuousOn
   -- The identity `En = (W − f e) − D + τ`, from the balance.
   have ident : ∀ k < M.n, ∀ z, En k z = (W k z - fe k z) - D k z + τ k z := by
     intro k hk z
     have hb := (M.facts h hk).bal z
-    simp only [En, W, fe, D, τ, tx_ev, ty_ev, ex, ey, e] at hb ⊢
+    have r1 : Poly2.ev (M.rx k) z = Poly2.ev (M.sx k) z - Poly2.ev (M.fx k) z := Mesh.ev_sub2 _ _ _
+    have r2 : Poly2.ev (M.ry k) z = Poly2.ev (M.sy k) z - Poly2.ev (M.fy k) z := Mesh.ev_sub2 _ _ _
+    simp only [En, W, fe, D, τ, tx_ev, ty_ev, r1, r2, ex, ey, e] at hb ⊢
     linear_combination (S.u z - Poly2.ev (M.uh k) z) * hb
   have iW : ∀ k < M.n, IntegrableOn (W k) (M.T k) := fun k hk => by
     refine ((((iEn k hk).add (iD k hk)).sub (iτ k hk)).add (ife k hk)).congr_fun

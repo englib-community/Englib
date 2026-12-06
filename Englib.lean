@@ -306,6 +306,8 @@ import Englib.Core.SteamBalance
 import Englib.Core.SteamEntropy
 import Englib.Core.Table
 import Englib.Core.Table2
+import Englib.Core.TriCover
+import Englib.Core.TriGoal
 import Englib.Core.TrigBounds
 import Englib.Core.Uncertainty
 import Englib.Core.Units

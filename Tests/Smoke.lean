@@ -1895,8 +1895,29 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard
   let M (s : List (List ℚ)) : HyperTri.Mesh := ⟨1, fun _ i => [(0, 0), (1, 0), (0, 1)][i]!,
     fun _ => 1, fun _ => 0, fun _ => [[1]], fun _ => [], fun _ => s, fun _ => [], [],
-    fun _ _ => (0, 0), fun _ _ => 2⟩
+    fun _ _ => (0, 0), fun _ _ => 2, fun _ => [], fun _ => []⟩
   (M [[], [-1]]).ok && (M [[], [-1]]).eta2 == 1 / 12 && !(M [[], [1]]).ok
+
+-- The goal estimate on one triangle with corners (0,0), (1,0), (0,1): with `u_h = x`, the weight
+-- 1 and `z_h = 0`, it is `∫ x = 1/6`.
+#guard
+  let M : HyperTri.Mesh := ⟨1, fun _ i => ([(0, 0), (1, 0), (0, 1)] : List (ℚ × ℚ))[i]!,
+    fun _ => 1, fun _ => 0, fun _ => [], fun _ => [[], [1]], fun _ => [], fun _ => [], [],
+    fun _ _ => (0, 0), fun _ _ => 2, fun _ => [], fun _ => []⟩
+  M.goalEst (M.withDual (fun _ => [[1]]) (fun _ => []) (fun _ => []) (fun _ => [])
+    (fun _ => []) (fun _ => [])) = 1 / 6
+
+-- A square cut into two triangles: no overlap. The same triangle twice: overlap. A triangle
+-- whose edge side has another triangle's corner in its middle: a hanging corner.
+#guard
+  let M (q : List (List (ℚ × ℚ))) (kind : ℕ → ℕ → ℕ) : HyperTri.Mesh :=
+    ⟨q.length, fun k i => (q[k]!)[i]!, fun _ => 1, fun _ => 0, fun _ => [], fun _ => [],
+      fun _ => [], fun _ => [], [], fun _ _ => (0, 0), kind, fun _ => [], fun _ => []⟩
+  let sq := [[(0, 0), (1, 0), (1, 1)], [(0, 0), (1, 1), (0, 1)]]
+  let twice := [[(0, 0), (1, 0), (1, 1)], [(0, 0), (1, 0), (1, 1)]]
+  let hang := [[(0, 0), (2, 0), (0, 2)], [(1, 0), (2, 0), (2, 1)]]
+  (M sq fun _ _ => 1).sepOk && !(M twice fun _ _ => 1).sepOk &&
+    !(M hang fun _ _ => 1).hangOk && (M sq fun _ _ => 1).hangOk
 
 -- The checker refuses a certificate with a field its kind does not know (here a misspelt
 -- `insulatedX`), and lets through one whose fields are all known.
