@@ -1653,15 +1653,13 @@ insulated sides; `η² = Σ ∫ ((sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)
 
 **What it proves**: for every exact solution `u`, the energy of the error
 `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge, 1947). The solution
-may be given cell by cell: smooth inside each cell (continuous second derivatives up to its
-edges), with the same value and the same flow `a ∂u/∂n` on both sides of every cell edge. This
-covers the jump in slope where the material changes, as long as that line is a grid line. This
-is not a bound at each point. Such a solution needs data that fit together at
-the corners: where two edges held at 0 meet, `f` must be 0. For a uniform load with all edges
-held at 0, none exists and the result says nothing. The same happens, more strongly, at the
-inner corner of an L shape or of a hole, and where an edge changes from held to insulated: there
-the true solution's slope grows without limit, so the result does not apply yet to those shapes.
-(Allowing this is the next step.) With bilinear elements, `g` must be a straight line along each
+may be given cell by cell, with the same value and the same flow `a ∂u/∂n` on both sides of
+every cell side. Its slope may jump where the material changes, as long as that line is a grid
+line. Its slope may also grow without limit at a corner of a cell, as long as it grows more
+slowly than `1/r` (`r` is the distance to the corner). Real solutions do this at the corners of
+a plate under a uniform load, at the inner corner of an L shape or a hole, where an edge
+changes from held to insulated, and at the tip of a cut. Each such point must be a node of the
+grid. This is not a bound at each point. A point load inside a cell is not covered. With bilinear elements, `g` must be a straight line along each
 held side.
 
 The Python producer `plate_error_certificate` builds the flux in three steps. First, one number
@@ -1685,8 +1683,7 @@ The checker tests the dual problem like the first one. Then it computes, exactly
 `[lo, hi]` with room `m` on both sides, where `η² η*² ≤ m²` (the two energy bounds).
 It proves that for every exact solution `u` and every exact dual solution `z` (both of the kind
 above), `J(u)` lies in `[lo, hi]` (`Core.PlateGoal`, `Cert.VerifiedPlateGoal.within`).
-It does not prove that the exact dual solution exists. Where a material boundary meets a held
-edge, it may not be smooth enough. The Python helper `plate_goal` adds a goal to a certificate.
+It does not prove that the exact dual solution exists. The Python helper `plate_goal` adds a goal to a certificate.
 
 # Mode-frequencies certificates
 

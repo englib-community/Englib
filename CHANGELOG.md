@@ -10,8 +10,12 @@ All notable changes to Englib are documented here. The format follows
   and held or insulated per cell side (`insulatedX`, `insulatedY`), so an edge can be held on one
   part and insulated on another. The Python producer builds the balanced flux cell by cell (side
   flows by least squares, made exact along a spanning tree), so it works on any such shape.
-  Limit: the proof still needs a solution that is smooth up to each cell's corners, which fails
-  at inner corners and where an edge changes from held to insulated.
+- `plate-error` and its `goal`: the proof now allows the true solution's slope to grow without
+  limit at cell corners, as long as it grows more slowly than `1/r`. This is what happens at
+  the corners of a plate under a uniform load, at the inner corner of an L shape or a hole,
+  where an edge changes from held to insulated, and at the tip of a cut. Before, the theorem
+  said nothing in those cases. New: the divergence theorem on a box for fields that blow up at
+  its corners (`Hypercircle2.integral_divergence_corners`).
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block
