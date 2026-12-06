@@ -35,6 +35,15 @@ All notable changes to Englib are documented here. The format follows
   balanced flux brick by brick). Example: the neutron flux in a fuel block with a reflector, on
   two meshes: proved within about 37 % (in energy) on the coarse mesh and 10 % on the refined
   one; a claim of 10 % for the coarse mesh is refused (`examples/python/brick_source_block.py`).
+- JSON Schemas are now published on the website, at
+  `https://englib-community.github.io/Englib/schemas/<kind>.schema.json`, with one combined
+  schema for every kind (`englib-certificate.schema.json`, chosen by `kind`). CI checks that
+  every kind has a schema, that every example certificate matches it, and that each schema
+  lists exactly the fields of the Lean code that reads its kind (`scripts/schemas.py`,
+  `scripts/LitFields.lean`).
+- The checker now refuses a certificate with a top-level field its kind does not know, such as
+  a misspelt `"insulatedx"`. Before, such a field was ignored, so the proof could be about a
+  different model than the one meant (`Englib/Cert/Fields.lean`, generated from the schemas).
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block

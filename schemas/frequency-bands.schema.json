@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/frequency-bands.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/frequency-bands.schema.json",
   "title": "Englib frequency-bands certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",

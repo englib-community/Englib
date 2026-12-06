@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/parcel-area.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/parcel-area.schema.json",
   "title": "Englib parcel-area certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",

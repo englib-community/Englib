@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/cash-flow.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/cash-flow.schema.json",
   "title": "Englib cash-flow certificate (NPV, IRR bracket)",
   "description": "Structural shape only. NPV signs are checked exactly by englib-check; see docs/certificate-format.md.",
   "type": "object",

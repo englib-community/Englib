@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/fault-tree.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/fault-tree.schema.json",
   "title": "Englib fault-tree certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",

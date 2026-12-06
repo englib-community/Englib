@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/vibration-decay.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/vibration-decay.schema.json",
   "title": "Englib vibration-decay certificate",
   "description": "Structural shape only. M^-1 M = I and the Lyapunov factorisations are checked exactly by englib-check; see docs/certificate-format.md.",
   "type": "object",

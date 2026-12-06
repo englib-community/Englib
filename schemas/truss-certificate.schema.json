@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/truss-certificate.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/truss-certificate.schema.json",
   "title": "Englib truss equilibrium certificate (v0.1)",
   "description": "Structural shape only. Semantic conditions (index ranges, equilibrium, ...) are checked by englib-check; see docs/certificate-format.md.",
   "type": "object",

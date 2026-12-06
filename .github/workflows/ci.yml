@@ -38,6 +38,9 @@ jobs:
           python3 scripts/check_layers.py
           python3 scripts/classification.py --check
           python3 scripts/check_guide.py
+          python3 -m pip install --quiet jsonschema
+          lake env lean scripts/LitFields.lean > "$RUNNER_TEMP/fields.json"
+          python3 scripts/schemas.py --check --lean "$RUNNER_TEMP/fields.json"
           lake build --wfail Englib
           for f in CheckCert.lean scripts/CheckAxioms.lean; do
             lake env lean -DwarningAsError=true -Dweak.linter.mathlibStandardSet=true "$f"

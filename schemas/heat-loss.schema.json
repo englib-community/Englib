@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/heat-loss.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/heat-loss.schema.json",
   "title": "Englib heat loss certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",

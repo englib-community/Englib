@@ -1,0 +1,1947 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/englib-certificate.schema.json",
+  "title": "Englib certificate (any kind)",
+  "description": "Picks the schema of the certificate's kind. Structural shape only; the Lean checker decides. See docs/certificate-format.md.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "enum": [
+        "ac-grid",
+        "aeration",
+        "ald",
+        "amplifier",
+        "bar-error",
+        "beam",
+        "bearing",
+        "bill",
+        "biogas",
+        "boiler",
+        "bragg",
+        "braking",
+        "break-even",
+        "brick-error",
+        "buckling",
+        "cable",
+        "cables",
+        "capacity",
+        "cash-flow",
+        "chemical-equilibrium",
+        "circuit",
+        "clash",
+        "column",
+        "combinations",
+        "compost",
+        "concrete-section",
+        "containment",
+        "contour",
+        "conveyor",
+        "core-cooling",
+        "crack",
+        "ctlti-lyapunov",
+        "dc-power-flow",
+        "deadweight",
+        "design-code",
+        "divider",
+        "dlti-lyapunov",
+        "dosing",
+        "draught",
+        "drift",
+        "equations",
+        "erlang",
+        "fatigue",
+        "fault-tree",
+        "fibre",
+        "flash",
+        "floating",
+        "following",
+        "footing",
+        "forced-vibration",
+        "frame",
+        "frequency-bands",
+        "grade",
+        "hazard",
+        "heat-exchanger",
+        "heat-loss",
+        "irrigation",
+        "joint-group",
+        "joists",
+        "k-eff-bounds",
+        "k-eff-validation",
+        "landauer",
+        "linear-system",
+        "loan",
+        "logic",
+        "lp-optimal",
+        "main-circuit",
+        "mode-frequencies",
+        "motion-profile",
+        "nuclear-steel",
+        "parcel-area",
+        "pcr",
+        "pid",
+        "pipe-loss",
+        "pipe-network",
+        "plastic-collapse",
+        "plate-error",
+        "potential-network",
+        "pump",
+        "pv-string",
+        "queue",
+        "ramp",
+        "recycling",
+        "remediation",
+        "retaining-wall",
+        "reverberation",
+        "risk",
+        "risk-reserve",
+        "robust",
+        "root",
+        "route",
+        "runoff",
+        "sampling",
+        "scaffold",
+        "schedule",
+        "sprayer",
+        "spring",
+        "stall",
+        "static-equilibrium",
+        "steam-generator",
+        "sterilization",
+        "storage",
+        "storeys",
+        "thermal-shock",
+        "tolerance",
+        "torsion-box",
+        "trajectory",
+        "traverse",
+        "truss-design",
+        "truss-equilibrium",
+        "truss-stability",
+        "turbine",
+        "vessel",
+        "vibration-decay",
+        "vibration-frequency",
+        "water",
+        "weight-balance",
+        "wet-steam",
+        "wet-turbine",
+        "worker-dose"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ac-grid"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ac-grid.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "aeration"
+          }
+        }
+      },
+      "then": {
+        "$ref": "aeration.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ald"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ald.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "amplifier"
+          }
+        }
+      },
+      "then": {
+        "$ref": "amplifier.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "bar-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bar-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "beam"
+          }
+        }
+      },
+      "then": {
+        "$ref": "beam.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "bearing"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bearing.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "bill"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bill.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "biogas"
+          }
+        }
+      },
+      "then": {
+        "$ref": "biogas.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "boiler"
+          }
+        }
+      },
+      "then": {
+        "$ref": "boiler.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "bragg"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bragg.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "braking"
+          }
+        }
+      },
+      "then": {
+        "$ref": "braking.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "break-even"
+          }
+        }
+      },
+      "then": {
+        "$ref": "break-even.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "brick-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "brick-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "buckling"
+          }
+        }
+      },
+      "then": {
+        "$ref": "buckling.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cable"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cable.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cables"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cables.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "capacity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "capacity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cash-flow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cash-flow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "chemical-equilibrium"
+          }
+        }
+      },
+      "then": {
+        "$ref": "chemical-equilibrium.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "circuit"
+          }
+        }
+      },
+      "then": {
+        "$ref": "circuit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "clash"
+          }
+        }
+      },
+      "then": {
+        "$ref": "clash.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "column"
+          }
+        }
+      },
+      "then": {
+        "$ref": "column.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "combinations"
+          }
+        }
+      },
+      "then": {
+        "$ref": "combinations.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "compost"
+          }
+        }
+      },
+      "then": {
+        "$ref": "compost.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "concrete-section"
+          }
+        }
+      },
+      "then": {
+        "$ref": "concrete-section.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "containment"
+          }
+        }
+      },
+      "then": {
+        "$ref": "containment.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "contour"
+          }
+        }
+      },
+      "then": {
+        "$ref": "contour.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "conveyor"
+          }
+        }
+      },
+      "then": {
+        "$ref": "conveyor.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "core-cooling"
+          }
+        }
+      },
+      "then": {
+        "$ref": "core-cooling.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "crack"
+          }
+        }
+      },
+      "then": {
+        "$ref": "crack.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ctlti-lyapunov"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ctlti-lyapunov.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dc-power-flow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dc-power-flow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "deadweight"
+          }
+        }
+      },
+      "then": {
+        "$ref": "deadweight.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "design-code"
+          }
+        }
+      },
+      "then": {
+        "$ref": "design-code.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "divider"
+          }
+        }
+      },
+      "then": {
+        "$ref": "divider.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-lyapunov"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-lyapunov.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dosing"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dosing.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "draught"
+          }
+        }
+      },
+      "then": {
+        "$ref": "draught.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "drift"
+          }
+        }
+      },
+      "then": {
+        "$ref": "drift.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "equations"
+          }
+        }
+      },
+      "then": {
+        "$ref": "equations.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "erlang"
+          }
+        }
+      },
+      "then": {
+        "$ref": "erlang.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fatigue"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fatigue.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fault-tree"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fault-tree.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fibre"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fibre.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "flash"
+          }
+        }
+      },
+      "then": {
+        "$ref": "flash.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "floating"
+          }
+        }
+      },
+      "then": {
+        "$ref": "floating.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "following"
+          }
+        }
+      },
+      "then": {
+        "$ref": "following.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "footing"
+          }
+        }
+      },
+      "then": {
+        "$ref": "footing.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "forced-vibration"
+          }
+        }
+      },
+      "then": {
+        "$ref": "forced-vibration.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "frame"
+          }
+        }
+      },
+      "then": {
+        "$ref": "frame.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "frequency-bands"
+          }
+        }
+      },
+      "then": {
+        "$ref": "frequency-bands.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "grade"
+          }
+        }
+      },
+      "then": {
+        "$ref": "grade.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "hazard"
+          }
+        }
+      },
+      "then": {
+        "$ref": "hazard.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "heat-exchanger"
+          }
+        }
+      },
+      "then": {
+        "$ref": "heat-exchanger.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "heat-loss"
+          }
+        }
+      },
+      "then": {
+        "$ref": "heat-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "irrigation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "irrigation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "joint-group"
+          }
+        }
+      },
+      "then": {
+        "$ref": "joint-group.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "joists"
+          }
+        }
+      },
+      "then": {
+        "$ref": "joists.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "k-eff-bounds"
+          }
+        }
+      },
+      "then": {
+        "$ref": "k-eff-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "k-eff-validation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "k-eff-validation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "landauer"
+          }
+        }
+      },
+      "then": {
+        "$ref": "landauer.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "linear-system"
+          }
+        }
+      },
+      "then": {
+        "$ref": "linear-system.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "loan"
+          }
+        }
+      },
+      "then": {
+        "$ref": "loan.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "logic"
+          }
+        }
+      },
+      "then": {
+        "$ref": "logic.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "lp-optimal"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lp-optimal.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "main-circuit"
+          }
+        }
+      },
+      "then": {
+        "$ref": "main-circuit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mode-frequencies"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mode-frequencies.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "motion-profile"
+          }
+        }
+      },
+      "then": {
+        "$ref": "motion-profile.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "nuclear-steel"
+          }
+        }
+      },
+      "then": {
+        "$ref": "nuclear-steel.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "parcel-area"
+          }
+        }
+      },
+      "then": {
+        "$ref": "parcel-area.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pcr"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pcr.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pid"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pid.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pipe-loss"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pipe-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pipe-network"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pipe-network.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "plastic-collapse"
+          }
+        }
+      },
+      "then": {
+        "$ref": "plastic-collapse.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "plate-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "plate-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "potential-network"
+          }
+        }
+      },
+      "then": {
+        "$ref": "potential-network.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pump"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pump.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pv-string"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pv-string.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "queue"
+          }
+        }
+      },
+      "then": {
+        "$ref": "queue.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ramp"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ramp.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "recycling"
+          }
+        }
+      },
+      "then": {
+        "$ref": "recycling.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "remediation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "remediation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "retaining-wall"
+          }
+        }
+      },
+      "then": {
+        "$ref": "retaining-wall.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "reverberation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "reverberation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "risk"
+          }
+        }
+      },
+      "then": {
+        "$ref": "risk.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "risk-reserve"
+          }
+        }
+      },
+      "then": {
+        "$ref": "risk-reserve.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "robust"
+          }
+        }
+      },
+      "then": {
+        "$ref": "robust.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "root"
+          }
+        }
+      },
+      "then": {
+        "$ref": "root.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "route"
+          }
+        }
+      },
+      "then": {
+        "$ref": "route.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "runoff"
+          }
+        }
+      },
+      "then": {
+        "$ref": "runoff.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sampling"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sampling.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "scaffold"
+          }
+        }
+      },
+      "then": {
+        "$ref": "scaffold.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "schedule"
+          }
+        }
+      },
+      "then": {
+        "$ref": "schedule.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sprayer"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sprayer.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "spring"
+          }
+        }
+      },
+      "then": {
+        "$ref": "spring.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "stall"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stall.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "static-equilibrium"
+          }
+        }
+      },
+      "then": {
+        "$ref": "static-equilibrium.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "steam-generator"
+          }
+        }
+      },
+      "then": {
+        "$ref": "steam-generator.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sterilization"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sterilization.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "storage"
+          }
+        }
+      },
+      "then": {
+        "$ref": "storage.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "storeys"
+          }
+        }
+      },
+      "then": {
+        "$ref": "storeys.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "thermal-shock"
+          }
+        }
+      },
+      "then": {
+        "$ref": "thermal-shock.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "tolerance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tolerance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "torsion-box"
+          }
+        }
+      },
+      "then": {
+        "$ref": "torsion-box.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "trajectory"
+          }
+        }
+      },
+      "then": {
+        "$ref": "trajectory.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "traverse"
+          }
+        }
+      },
+      "then": {
+        "$ref": "traverse.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "truss-design"
+          }
+        }
+      },
+      "then": {
+        "$ref": "truss-design.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "truss-equilibrium"
+          }
+        }
+      },
+      "then": {
+        "$ref": "truss-certificate.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "truss-stability"
+          }
+        }
+      },
+      "then": {
+        "$ref": "truss-stability.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "turbine"
+          }
+        }
+      },
+      "then": {
+        "$ref": "turbine.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "vessel"
+          }
+        }
+      },
+      "then": {
+        "$ref": "vessel.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "vibration-decay"
+          }
+        }
+      },
+      "then": {
+        "$ref": "vibration-decay.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "vibration-frequency"
+          }
+        }
+      },
+      "then": {
+        "$ref": "vibration-frequency.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "water"
+          }
+        }
+      },
+      "then": {
+        "$ref": "water.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "weight-balance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "weight-balance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "wet-steam"
+          }
+        }
+      },
+      "then": {
+        "$ref": "wet-steam.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "wet-turbine"
+          }
+        }
+      },
+      "then": {
+        "$ref": "wet-turbine.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "worker-dose"
+          }
+        }
+      },
+      "then": {
+        "$ref": "worker-dose.schema.json"
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "kind"
+          ]
+        }
+      },
+      "then": {
+        "$ref": "truss-certificate.schema.json"
+      }
+    }
+  ]
+}

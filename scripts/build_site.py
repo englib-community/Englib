@@ -122,6 +122,8 @@ def main() -> int:
     pdf = ROOT / "docs" / "paper" / "englib.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "englib.pdf")
+    # The JSON Schemas of the certificates, at BASE/schemas/<kind>.schema.json.
+    shutil.copytree(ROOT / "schemas", out / "schemas", dirs_exist_ok=True)
     (out / ".nojekyll").write_text("")
     print(f"homepage written to {out}/ ({len(PAGES)} pages)")
     return 0

@@ -1,6 +1,16 @@
 # Certificate formats
 
-Englib reads one hundred and twelve kinds of certificates, distinguished by the `kind` field:
+Englib reads 120 kinds of certificates, told apart by the `kind` field.
+
+**Schemas.** Every kind has a JSON Schema, published on the website at
+`https://englib-community.github.io/Englib/schemas/<kind>.schema.json` (the file names are in
+[`schemas/`](../schemas/)). One combined schema covers every kind:
+[`englib-certificate.schema.json`](../schemas/englib-certificate.schema.json). It reads `kind` and
+applies the matching schema; a certificate without `kind` is a truss-equilibrium one. A producer
+can use it to catch a malformed certificate before running the checker. A schema checks only the
+shape (field names, types, sizes). Whether the claim is true is decided by the Lean checker.
+
+The kinds:
 
 | `kind` | Claims | Section |
 |---|---|---|

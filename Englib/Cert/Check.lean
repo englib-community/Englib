@@ -54,6 +54,7 @@ import Englib.Cert.Core.FaultTree
 import Englib.Cert.Core.ModeFrequencies
 import Englib.Cert.Core.PlateError
 import Englib.Cert.Core.BrickError
+import Englib.Cert.Fields
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -696,6 +697,12 @@ def run (args : List String) : IO UInt32 := do
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
     let kind := (certKind contents).toOption.getD "truss-equilibrium"
+    if let some f := unknownField kind contents then
+      failed := true
+      let e := s!"unknown field \"{f}\" for kind {kind} (check its spelling; the accepted \
+        fields are in schemas/)"
+      report false [("kind", kind), ("error", e)] s!": {e}"
+      continue
     if let some r := simpleKind kind contents then
       match r with
       | .ok (verdict, msg, evidence) =>

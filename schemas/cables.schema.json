@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/englib-community/Englib/schemas/cables.schema.json",
+  "$id": "https://englib-community.github.io/Englib/schemas/cables.schema.json",
   "title": "Englib cables certificate",
   "description": "Structural shape only; see docs/certificate-format.md.",
   "type": "object",
