@@ -73,6 +73,7 @@ invented.
 | Nuclear | How wrong can a finite element neutron flux be (one-group diffusion, quarter model)? | `plate-error` | [`plate_error_diffusion.py`](../examples/python/plate_error_diffusion.py) |
 | Nuclear | How wrong can a finite element neutron flux be in fuel next to a reflector (two materials)? In what range is the average flux in the fuel? | `plate-error` | [`plate_error_reflector.py`](../examples/python/plate_error_reflector.py) |
 | Mechanical | How wrong can the temperature field of a heated plate be (energy of the error)? | `plate-error` | [`plate_error_heat.py`](../examples/python/plate_error_heat.py) |
+| Civil | In what range is the torsion constant `J` of a 100 x 100 x 10 mm steel angle (an L shape with a sharp inner corner)? Is the thin-wall estimate inside it? (No: it is about 2 % too high.) | `plate-error` | [`plate_torsion_angle.py`](../examples/python/plate_torsion_angle.py) |
 | Civil | Is each of the three natural frequencies of a frame within 1 % of the computed value? | `mode-frequencies` | [`mode_frequencies_frame.py`](../examples/python/mode_frequencies_frame.py) |
 | Civil | Do the natural frequencies of a frame stay 10 % away from the speed of a fan on its roof? | `frequency-bands` | [`frequency_bands_frame.py`](../examples/python/frequency_bands_frame.py) |
 | Civil | Does a two-span beam hold under every combination? | `combinations` | [`combinations.py`](../examples/python/combinations.py) |

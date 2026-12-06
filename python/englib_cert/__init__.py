@@ -3467,7 +3467,8 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
     closer to ``a ∇u_h``. The balance holds exactly whatever ``ψ`` is. ``tol`` defaults to the
     bound found, rounded up. The checker proves that the energy of the error,
     ``Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)`` over the cells of the plate, is at most ``tol²``
-    for every exact solution ``u`` that is smooth inside each cell."""
+    for every exact solution ``u`` (its slope may blow up at cell corners, more slowly than
+    ``1/r``)."""
     def fr(v):
         return _frac(v, 10 ** digits)
     NN, MM = len(x) - 1, len(y) - 1

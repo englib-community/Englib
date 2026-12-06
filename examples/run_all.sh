@@ -54,6 +54,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 equilibrium.py >/dev/null) && record python-equilibrium PASS || record python-equilibrium FAIL
   (cd "$HERE/python" && python3 digital_controller.py >/dev/null) && record python-digital_controller PASS || record python-digital_controller FAIL
   (cd "$HERE/python" && python3 daily_usage.py >/dev/null) && record python-daily-usage PASS || record python-daily-usage FAIL
+  (cd "$HERE/python" && python3 plate_torsion_angle.py >/dev/null) && record python-torsion-angle PASS || record python-torsion-angle FAIL
 else record python-lyapunov SKIPPED; fi
 
 if ! skip octave && command -v octave >/dev/null; then

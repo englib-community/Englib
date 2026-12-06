@@ -16,6 +16,9 @@ All notable changes to Englib are documented here. The format follows
   where an edge changes from held to insulated, and at the tip of a cut. Before, the theorem
   said nothing in those cases. New: the divergence theorem on a box for fields that blow up at
   its corners (`Hypercircle2.integral_divergence_corners`).
+  Example: the torsion constant `J` of a 100 x 100 x 10 mm steel angle, proved between 55,900
+  and 62,067 mm⁴; the thin-wall estimate (63,333 mm⁴) is refused
+  (`examples/python/plate_torsion_angle.py`).
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block
