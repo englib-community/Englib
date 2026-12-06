@@ -46,6 +46,7 @@ import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.Root
 import Englib.Cert.Core.Equations
+import Englib.Cert.Core.Modes
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -137,7 +138,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
-`root`, `trajectory`, `equations`,
+`root`, `trajectory`, `equations`, `frequency-bands`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -548,6 +549,18 @@ def simpleKindsB (kind contents : String) :
       ["the equations are the right model",
         "the parameter ranges cover the real values",
         "a solution outside the boxes is not ruled out"])
+  else if kind == "frequency-bands" then some <| do
+    let V ← verifyFrequencyBandsJson contents
+    let above := match V.above with
+      | some f => s!"every natural frequency is above {showDec f 6} Hz"
+      | none => "no lower limit asked"
+    let bands := V.bands.map fun (a, b) => s!"[{showDec a 6}, {showDecUp b 6}]"
+    pure ("frequencies-out-of-bands",
+      s!"  ({above}; none lies in {if bands.isEmpty then "no band" else
+        ", ".intercalate bands} Hz; ",
+      ["K and M are the right model of the structure (stiffness, mass, supports)",
+        "the bands cover every exciting frequency, with margins",
+        "damping and nonlinear effects are not included"])
   else if kind == "trajectory" then some <| do
     let V ← verifyTrajectoryJson contents
     pure ("trajectory-within-limits",

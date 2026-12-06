@@ -90,6 +90,7 @@ import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.Equations
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
+import Englib.Cert.Core.Modes
 import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
@@ -260,6 +261,7 @@ import Englib.Core.LimitAnalysis
 import Englib.Core.LinearProgram
 import Englib.Core.LogBounds
 import Englib.Core.MeanValue
+import Englib.Core.Modes
 import Englib.Core.ODE
 import Englib.Core.ODECheck
 import Englib.Core.ODECoord

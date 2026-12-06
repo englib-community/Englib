@@ -2397,6 +2397,20 @@ def equations_certificate(*, equations, unknowns, parameters=(), widen=2, floor=
     return cert
 
 
+def frequency_bands_certificate(*, K, M, above=None, bands=()) -> dict:
+    """A ``frequency-bands`` certificate: stiffness ``K`` and mass ``M`` (square, consistent
+    units, exact or rounded to fractions), a frequency ``above`` (hertz) that every natural
+    frequency must exceed, and ``bands`` ``(low, high)`` in hertz that must hold none. The checker
+    needs nothing else: it computes and checks everything with exact fractions."""
+    def mat(A):
+        return [[_rat(_frac(v, 10**12)) for v in row] for row in A]
+    cert = {"kind": "frequency-bands", "K": mat(K), "M": mat(M),
+            "bands": [[_rat(_frac(a, 10**12)), _rat(_frac(b, 10**12))] for a, b in bands]}
+    if above is not None:
+        cert["above"] = _rat(_frac(above, 10**12))
+    return cert
+
+
 def _frac(x, den) -> Fraction:
     """A float rounded to a fraction with denominator at most ``den``; fractions are kept."""
     return Fraction(x).limit_denominator(den) if isinstance(x, float) else Fraction(x)

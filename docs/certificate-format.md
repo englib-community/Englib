@@ -1558,6 +1558,20 @@ range, so the units of the unknowns do not matter. A solution outside the boxes 
 **Producing one.** The Python helper `equations_certificate` solves the equations by Newton's
 method, makes the boxes, checks them, and cuts the parameter ranges of the boxes that fail.
 
+# Frequency-bands certificates
+
+A `frequency-bands` certificate gives the stiffness matrix `K` and the mass matrix `M` (consistent
+units, for example N/m and kg), optionally a frequency `above` (hertz), and `bands` `[low, high]`
+(hertz). Schema: [`schemas/frequency-bands.schema.json`](../schemas/frequency-bands.schema.json);
+definitions: `Englib/Core/Modes.lean`, `Englib/Cert/Core/Modes.lean`.
+
+**What it proves**: every mode `K φ = λ M φ` (with `φ ≠ 0` and `λ ≥ 0`) has its frequency
+`√λ / 2π` above `above` and in none of the bands. The checker never computes a frequency. For a
+band `[a, b]` of `λ` values it builds `B = K Z K − (a + b) K + a b M`, with `Z` the exact inverse of
+`M`. In every mode, `φᵀ B φ = (λ − a)(λ − b) φᵀ M φ`, so if `B` and `M` are positive definite (shown
+by an exact `LDLᵀ` factorisation), no mode has `λ` in `[a, b]`. `π` is bounded by
+`3.141592 < π < 3.141593`, and the bands are widened by these bounds. Damping is not included.
+
 # Bill certificates
 
 A certificate of kind `bill` gives `quantity` and `price` (largest values, one per item) and

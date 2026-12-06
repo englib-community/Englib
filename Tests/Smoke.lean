@@ -1771,3 +1771,10 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard !Krawczyk.System.check (n := 1)
   { F := fun _ => .sub (.mul (.var 0) (.var 0)) (.const 2), box := #[⟨14 / 10, 15 / 10⟩],
     c := fun _ => 16 / 10, Y := fun _ _ => 35355 / 100000 }
+
+-- Frequency bands: one mass of 1 on a spring of 4 has `λ = 4` (ω = 2 rad/s, f ≈ 0.318 Hz).
+-- The band [0.4, 0.5] Hz holds no frequency; the band [0.3, 0.35] Hz does.
+#guard Cert.ldlOk (Cert.bandMat !![4] !![1] !![1] (Cert.bandLam (4 / 10) (5 / 10)).1
+  (Cert.bandLam (4 / 10) (5 / 10)).2)
+#guard !Cert.ldlOk (Cert.bandMat !![4] !![1] !![1] (Cert.bandLam (3 / 10) (35 / 100)).1
+  (Cert.bandLam (3 / 10) (35 / 100)).2)
