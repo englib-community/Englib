@@ -85,6 +85,7 @@ import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.AutoCoord
 import Englib.Cert.Core.BarError
+import Englib.Cert.Core.BrickError
 import Englib.Cert.Core.Buckling
 import Englib.Cert.Core.BucklingModes
 import Englib.Cert.Core.Combinations

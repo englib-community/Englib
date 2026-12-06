@@ -1876,3 +1876,12 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard Poly3.intBox [[[1]]] 0 1 0 1 0 1 = 1
 #guard Poly3.intBox [[], [[], [0, 1]]] 0 2 0 2 0 2 = 8
 #guard Poly3.dy [[], [[], [0, 1]]] = [[], [[0, 1], []]]
+
+-- One brick, the unit cube, −Δu = 1 held at 0, u_h = 0: the flux σ = (−x, 0, 0) balances the
+-- load, and η² = ∫ x² = 1/3. The flux σ = (x, 0, 0) does not balance it.
+#guard
+  let P (s : List (List (List ℚ))) : Hypercircle3.Brick := ⟨fun _ _ _ => 1, fun _ _ _ => 0,
+    fun _ _ _ => [[[1]]], 1, 1, 1, fun i => i, fun j => j, fun k => k, fun _ _ _ => [],
+    fun _ _ _ => s, fun _ _ _ => [], fun _ _ _ => [], [], fun _ _ _ => true,
+    fun _ _ _ => false, fun _ _ _ => false, fun _ _ _ => false⟩
+  (P [[], [[-1]]]).ok && (P [[], [[-1]]]).eta2 == 1 / 3 && !(P [[], [[1]]]).ok

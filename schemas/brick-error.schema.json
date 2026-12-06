@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/brick-error.schema.json",
+  "title": "Englib brick-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "a",
+    "f",
+    "x",
+    "y",
+    "z",
+    "uh",
+    "sx",
+    "sy",
+    "sz",
+    "tol"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "brick-error"
+    },
+    "a": {
+      "$ref": "#/$defs/rat"
+    },
+    "f": {
+      "$ref": "#/$defs/poly3"
+    },
+    "x": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "y": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "z": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "uh": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly3"
+          }
+        }
+      }
+    },
+    "sx": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly3"
+          }
+        }
+      }
+    },
+    "sy": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly3"
+          }
+        }
+      }
+    },
+    "sz": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly3"
+          }
+        }
+      }
+    },
+    "tol": {
+      "$ref": "#/$defs/rat"
+    },
+    "g": {
+      "$ref": "#/$defs/poly3"
+    },
+    "insulated": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "xMin",
+          "xMax",
+          "yMin",
+          "yMax",
+          "zMin",
+          "zMax"
+        ]
+      }
+    },
+    "c": {
+      "$ref": "#/$defs/rat"
+    },
+    "aCells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "cCells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "fCells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly3"
+          }
+        }
+      }
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "insulatedX": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "insulatedY": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "insulatedZ": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "poly3": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    }
+  }
+}

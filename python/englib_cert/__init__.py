@@ -3860,3 +3860,6 @@ def plate_eta2(a, xs, ys, uh, sx, sy) -> float:
                                       float(ys[j + 1])):
             tot += w * (_p2_eval(txf, px, py) ** 2 + _p2_eval(tyf, px, py) ** 2) / float(aij)
     return tot
+
+
+from .brick import brick_error_certificate, brick_eta2, brick_fem  # noqa: E402,F401

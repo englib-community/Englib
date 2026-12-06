@@ -29,8 +29,12 @@ All notable changes to Englib are documented here. The format follows
   The solid can have any shape built from grid bricks (an L-shaped beam, a block with a channel)
   and several materials. Each face on the boundary is held or insulated. For every exact
   solution, the energy of the error is at most `η²` (`Brick.Sol.energy_le`). The slope of the
-  true solution may grow without limit along the edges and at the corners of the bricks. The
-  certificate kind and the Python producer come next.
+  true solution may grow without limit along the edges and at the corners of the bricks.
+  New certificate kind `brick-error` (schema `schemas/brick-error.schema.json`), and the Python
+  helpers `brick_fem` (trilinear finite elements) and `brick_error_certificate` (builds the
+  balanced flux brick by brick). Example: the neutron flux in a fuel block with a reflector, on
+  two meshes: proved within about 37 % (in energy) on the coarse mesh and 10 % on the refined
+  one; a claim of 10 % for the coarse mesh is refused (`examples/python/brick_source_block.py`).
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block

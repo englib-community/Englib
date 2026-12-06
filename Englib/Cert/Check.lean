@@ -53,6 +53,7 @@ import Englib.Cert.Core.DesignCode
 import Englib.Cert.Core.FaultTree
 import Englib.Cert.Core.ModeFrequencies
 import Englib.Cert.Core.PlateError
+import Englib.Cert.Core.BrickError
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -145,7 +146,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
 `root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`, `design-code`, `fault-tree`,
-`mode-frequencies`, `plate-error`,
+`mode-frequencies`, `plate-error`, `brick-error`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -626,6 +627,18 @@ def simpleKindsB (kind contents : String) :
         if lit.goal.isSome then "the dual problem (load = weight, held edges at 0) has an exact \
           solution of the same kind"
         else "the bound is on the energy of the error, not on the error at each point"])
+  else if kind == "brick-error" then some <| do
+    let V ← verifyBrickErrorJson contents
+    pure ("error-bounded",
+      s!"  (the energy of the error of every exact solution, \
+        Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
+        on {V.P.N} × {V.P.M} × {V.P.K} bricks); ",
+      ["the equation -a Δu + c u = f, its constants, its load and its face conditions are the \
+          right model",
+        "the exact solution is smooth inside each brick (continuous second derivatives), with \
+          the same value and flow on both sides of each face; its slope may grow without limit \
+          along edges and at corners, but more slowly than 1/distance",
+        "the bound is on the energy of the error, not on the error at each point"])
   else if kind == "frequency-bands" then some <| do
     let V ← verifyFrequencyBandsJson contents
     let above := match V.above with
