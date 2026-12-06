@@ -87,6 +87,7 @@ import Englib.Cert.Core.AutoCoord
 import Englib.Cert.Core.Buckling
 import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
+import Englib.Cert.Core.Equations
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.PlasticCollapse
@@ -254,6 +255,7 @@ import Englib.Core.Formula
 import Englib.Core.Graph
 import Englib.Core.HeatCycle
 import Englib.Core.Interval
+import Englib.Core.Krawczyk
 import Englib.Core.LimitAnalysis
 import Englib.Core.LinearProgram
 import Englib.Core.LogBounds

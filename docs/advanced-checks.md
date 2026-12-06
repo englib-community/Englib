@@ -13,6 +13,8 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
   (second-order analysis).
 - **`plastic-collapse`**: the load a ductile frame can carry is bracketed from both sides.
 - **`lp-optimal`**: a plan (a mix, a schedule, a dispatch) is the cheapest, within a gap.
+- **`equations`**: several equations solved together (a pipe network, a power grid) have exactly
+  one solution in a box around the program's answer, for every value of the parameters.
 - **`root`**: an equation with no formula for its answer (a friction factor, a rate of return)
   has a solution in a given range, for every value of the other inputs, and optionally only one.
 
@@ -64,6 +66,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Control | Does a control loop keep its steady error small for every plant gain? | `robust` | [`robust_servo.py`](../examples/python/robust_servo.py) |
 | Control | Does a control loop overshoot less than 10 % for every damping? | `robust` | [`robust_overshoot.py`](../examples/python/robust_overshoot.py) |
 | Control | Does a control loop settle within 2 s for every damping and speed? | `robust` | [`robust_settling.py`](../examples/python/robust_settling.py) |
+| Electrical | What is the voltage at a load fed by one line, for every load (and is it the normal one, not the collapsed one)? | `equations` | [`equations_power_flow.py`](../examples/python/equations_power_flow.py) |
 | Electrical | Does a battery deliver no more power than a load can take, for every resistance? | `robust` | [`robust_split.py`](../examples/python/robust_split.py) |
 | Electrical | Does a resistor ladder stay within its current ratings? | `potential-network` | [`potential_network.py`](../examples/python/potential_network.py) |
 | Electrical | Is the voltage drop of a cable below 3 % for every current? | `robust` | [`robust_cable_drop.py`](../examples/python/robust_cable_drop.py) |
@@ -89,6 +92,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Fluids and heat | Is the friction factor of a pipe right (Colebrook equation)? | `root` | [`root.py`](../examples/python/root.py) |
 | Fluids and heat | Does an orifice pass enough water for every pressure and discharge coefficient? | `robust` | [`robust_orifice.py`](../examples/python/robust_orifice.py) |
 | Fluids and heat | Does a pump give enough head over its duty range, read on the maker's smooth curve? | `robust` | [`robust_pump_curve.py`](../examples/python/robust_pump_curve.py) |
+| Fluids and heat | What are the head and flows where three reservoirs meet, for every level and pipe roughness? | `equations` | [`equations_reservoirs.py`](../examples/python/equations_reservoirs.py) |
 | Fluids and heat | Does a pump beat the pipes for every flow and speed, read on the maker's smooth chart? | `robust` | [`robust_pump_chart.py`](../examples/python/robust_pump_chart.py) |
 | Fluids and heat | Does the pressure drop of a pipe stay below the pump head for every flow? | `robust` | [`robust_pipe.py`](../examples/python/robust_pipe.py) |
 | Fluids and heat | Does an insulated pipe lose less than 500 W for every conductivity? | `robust` | [`robust_insulation.py`](../examples/python/robust_insulation.py) |

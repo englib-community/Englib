@@ -6,6 +6,14 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `Core.Krawczyk` and the certificate kind `equations`: a program's solution of several equations
+  at once (a pipe network, a power grid) is checked with the Krawczyk test. If it passes, the box
+  around the solution holds exactly one solution, for every value of the parameters in their
+  ranges. Wide parameter ranges are cut into pieces, each with its own box. Examples: three
+  reservoirs joined at one junction (4 boxes), and the voltage at a load fed by one line, where a
+  second, collapsed solution exists outside the box.
+
 ## [0.7.0] - 2026-12-06
 
 This version checks harder, more realistic results. Formulas can now take inputs with ranges,

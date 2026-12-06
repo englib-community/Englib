@@ -1534,6 +1534,30 @@ A `root` certificate gives a `formula` and `inputs` as for `robust`, and the num
 
 **What it proves**: the formula has opposite signs at the two ends of the unknown range, for every value of the other inputs, and it is continuous in between, so it is 0 somewhere in the range (the intermediate value theorem). With `"unique": true`: the checker works out the slope of the formula in the unknown and a range for it on the whole box, first as a derivative and, if that fails (for example with a table), as the rise over run between any two points; if that range stays above 0 or below 0, the formula only grows or only falls, so the root is the only one in the range. If the range is too wide, the checker cuts the box in half again and again (up to `split` times, default 12, so at most 4096 pieces) and checks the sign on every piece; each piece must show the same sign. A root outside the range is not ruled out.
 
+# Equations certificates
+
+An `equations` certificate gives several `equations` (formulas as for `robust`, each meaning
+`formula = 0`), the names of as many `unknowns`, the `parameters` with their ranges, and the
+`pieces`. Unknown `i` is input `i` of the formulas; parameter `j` is input `n + j`, with `n`
+unknowns. Schema: [`schemas/equations.schema.json`](../schemas/equations.schema.json);
+definitions: `Englib/Core/Krawczyk.lean`, `Englib/Cert/Core/Equations.lean`.
+
+A piece is either one box, `{"box": [[lo, hi], ...], "guess": [...], "inverse": [[...], ...]}`,
+or a cut of one parameter range in two, `{"parameter": j, "at": v, "below": <piece>, "above":
+<piece>}`. A box gives a range for each unknown, the program's approximate solution `guess`, and
+`inverse`, an approximate inverse of the slope matrix at the guess (row `i`, column `j`: how fast
+equation `i` changes with unknown `j`). None of these is trusted.
+
+**What it proves**: for every value of the parameters in their ranges, the box of the piece that
+holds those values contains exactly one solution of the equations. The checker uses the Krawczyk
+test: the step `x − Y F(x)`, with `Y` the inverse, keeps every point of the box inside the box and
+brings any two points closer. Then repeating the step settles on exactly one point, and that
+point solves the equations. Distances are measured with each unknown in units of the width of its
+range, so the units of the unknowns do not matter. A solution outside the boxes is not ruled out.
+
+**Producing one.** The Python helper `equations_certificate` solves the equations by Newton's
+method, makes the boxes, checks them, and cuts the parameter ranges of the boxes that fail.
+
 # Bill certificates
 
 A certificate of kind `bill` gives `quantity` and `price` (largest values, one per item) and

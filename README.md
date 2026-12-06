@@ -110,6 +110,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Table` | tables read by linear interpolation | **the value on `[a, b]` lies between the computed ends; the interpolation is continuous** |
 | `Core.MeanValue` | ranges of formulas from their slopes (mean-value form) | **every value on the box lies in the value at the centre plus slope ranges times distances** |
 | `Core.Curve` | tables read on smooth curves (cubic Hermite) | **on any range, the curve lies between the lowest and highest control value of the part read; its slope between those of its control polygon** |
+| `Core.Krawczyk` | systems of equations solved by a program (Krawczyk test) | **if the test passes, the equations have exactly one solution in the box, for every value of the parameters** |
 | `Core.Curve2` | tables of two inputs read on smooth curves (pump and heat pump charts) | **on any box, the value and its slopes along both inputs stay within bounds from the rows' curves; the table has no jumps** |
 | `Core.Pin` | fixing an input at one end of its range | **where a formula only rises in an input, its lowest value is at the low end of that input's range** |
 | `Core.Table2` | tables of two inputs (one row per value of the second input) | **the value stays within the ranges of the rows in use; it is continuous in both inputs** |
@@ -659,7 +660,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-One hundred and twelve certificate kinds:
+One hundred and thirteen certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -767,6 +768,7 @@ One hundred and twelve certificate kinds:
 | `potential-network` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [`potential_network.py`](examples/python/potential_network.py) |
 | `buckling` | a structure is stable for every load factor up to a given value | [`buckling.py`](examples/python/buckling.py) |
 | `root` | an equation has a solution in a given range, for every value of the other inputs | [`root.py`](examples/python/root.py) |
+| `equations` | a system of equations has exactly one solution in a box, for every value of its parameters | [`equations_reservoirs.py`](examples/python/equations_reservoirs.py) |
 | `trajectory` | every true solution of a differential equation stays near a solver's path and within limits | [`trajectory_tank.py`](examples/python/trajectory_tank.py) |
 | `steam-generator` | enough heat is transferred; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |
 | `containment` | pressure within the design one; **refused outside the tests** | [`nuclear_plant.py`](examples/python/nuclear_plant.py) |

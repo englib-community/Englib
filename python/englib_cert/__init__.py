@@ -2171,6 +2171,232 @@ def root_certificate(*, formula, inputs, unknown, unique=False, split=None) -> d
     return cert
 
 
+def _hermite(pts, x: float) -> float:
+    """A curve table ``[[x, y, slope], ...]`` read at ``x`` (cubic Hermite), as a float."""
+    xs = [float(_q(p[0])) for p in pts]
+    ys = [float(_q(p[1])) for p in pts]
+    ds = [float(_q(p[2])) for p in pts]
+    if x <= xs[0]:
+        return ys[0]
+    for i in range(len(xs) - 1):
+        if x <= xs[i + 1]:
+            h = xs[i + 1] - xs[i]
+            t = (x - xs[i]) / h
+            return ((2 * t**3 - 3 * t**2 + 1) * ys[i] + (t**3 - 2 * t**2 + t) * h * ds[i]
+                    + (-2 * t**3 + 3 * t**2) * ys[i + 1] + (t**3 - t**2) * h * ds[i + 1])
+    return ys[-1]
+
+
+def _linear(pts, x: float) -> float:
+    """A table ``[[x, y], ...]`` read at ``x`` on straight lines, as a float."""
+    xs = [float(_q(p[0])) for p in pts]
+    ys = [float(_q(p[1])) for p in pts]
+    if x <= xs[0]:
+        return ys[0]
+    for i in range(len(xs) - 1):
+        if x <= xs[i + 1]:
+            t = (x - xs[i]) / (xs[i + 1] - xs[i])
+            return ys[i] + t * (ys[i + 1] - ys[i])
+    return ys[-1]
+
+
+def _q(r) -> Fraction:
+    """A JSON fraction ``{"num": n, "den": d}`` as a ``Fraction``."""
+    return Fraction(r["num"], r["den"])
+
+
+def formula_value(f, x) -> float:
+    """The value of a formula (a ``Formula`` or its JSON tree) at the inputs ``x``, in ordinary
+    floating point. For producers only (solving, estimating slopes): the checker never uses it."""
+    t = _tree(f)
+    if "input" in t:
+        return float(x[t["input"]])
+    if "const" in t:
+        return float(_q(t["const"]))
+    op = t["op"]
+    if op == "pi":
+        return math.pi
+    a = [formula_value(g, x) for g in t.get("args", [])]
+    unary = {"neg": lambda u: -u, "sqrt": math.sqrt, "exp": math.exp, "log": math.log,
+             "sin": math.sin, "cos": math.cos, "atan": math.atan, "asin": math.asin}
+    if op in unary:
+        return unary[op](a[0])
+    if op == "add":
+        return a[0] + a[1]
+    if op == "sub":
+        return a[0] - a[1]
+    if op == "mul":
+        return a[0] * a[1]
+    if op == "div":
+        return a[0] / a[1]
+    if op == "pow":
+        return a[0] ** t["n"]
+    if op == "table":
+        return _linear(t["points"], a[0])
+    if op == "curve":
+        return _hermite(t["points"], a[0])
+    if op in ("table2", "curve2"):
+        rows = t["rows"]
+        ys = [float(_q(r["at"])) for r in rows]
+        read = _linear if op == "table2" else _hermite
+        vals = [read(r["points"], a[0]) for r in rows]
+        y = a[1]
+        if y <= ys[0]:
+            return vals[0]
+        for i in range(len(ys) - 1):
+            if y <= ys[i + 1]:
+                h = ys[i + 1] - ys[i]
+                u = (y - ys[i]) / h
+                if op == "table2":
+                    return vals[i] + u * (vals[i + 1] - vals[i])
+                d0 = _hermite(rows[i]["ySlopes"], a[0])
+                d1 = _hermite(rows[i + 1]["ySlopes"], a[0])
+                return ((2 * u**3 - 3 * u**2 + 1) * vals[i] + (u**3 - 2 * u**2 + u) * h * d0
+                        + (-2 * u**3 + 3 * u**2) * vals[i + 1] + (u**3 - u**2) * h * d1)
+        return vals[-1]
+    raise ValueError(f"formula_value: unknown operation {op}")
+
+
+def _solve_newton(equations, x0, p, steps: int = 100):
+    """Newton's method in floating point for ``equations(x, p) = 0`` (slopes by central
+    differences). Returns the solution and the slope matrix there."""
+    n = len(equations)
+    x = [float(v) for v in x0]
+
+    def values(xs):
+        return [formula_value(e, list(xs) + list(p)) for e in equations]
+
+    def jac(xs):
+        J = [[0.0] * n for _ in range(n)]
+        for j in range(n):
+            h = 1e-7 * max(1.0, abs(xs[j]))
+            up, dn = list(xs), list(xs)
+            up[j] += h
+            dn[j] -= h
+            fu, fd = values(up), values(dn)
+            for i in range(n):
+                J[i][j] = (fu[i] - fd[i]) / (2 * h)
+        return J
+
+    for _ in range(steps):
+        J = jac(x)
+        dx = _solve_float(J, [-v for v in values(x)])
+        x = [a + b for a, b in zip(x, dx)]
+        if max(abs(d) for d in dx) <= 1e-14 * max(1.0, max(abs(v) for v in x)):
+            break
+    return x, jac(x)
+
+
+def _solve_float(A, b):
+    """Solve ``A y = b`` by Gaussian elimination with row pivoting (floats)."""
+    n = len(b)
+    M = [list(map(float, row)) + [float(v)] for row, v in zip(A, b)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(M[r][c]))
+        if M[piv][c] == 0:
+            raise ValueError("the slope matrix is singular at the guess")
+        M[c], M[piv] = M[piv], M[c]
+        for r in range(n):
+            if r != c:
+                k = M[r][c] / M[c][c]
+                M[r] = [u - k * v for u, v in zip(M[r], M[c])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+
+
+def _inverse_float(A):
+    """The inverse of a square matrix (floats)."""
+    n = len(A)
+    cols = [_solve_float(A, [1.0 if i == j else 0.0 for i in range(n)]) for j in range(n)]
+    return [[cols[j][i] for j in range(n)] for i in range(n)]
+
+
+def _equations_box(equations, starts, params, widen, floor, digits):
+    """One box: solve at the middle of the parameter ranges ``params`` and with each parameter
+    at each end; the box is centred on the middle solution, its half-width ``widen`` times the
+    largest move plus ``floor`` times the size. Returns the piece and each parameter's influence
+    (largest move of an unknown, relative to the box)."""
+    n = len(equations)
+    mid = [(float(lo) + float(hi)) / 2 for lo, hi in params]
+    x, J = _solve_newton(equations, starts, mid)
+    moves = []
+    for k, (lo, hi) in enumerate(params):
+        mk = [0.0] * n
+        for v in (lo, hi):
+            p = list(mid)
+            p[k] = float(v)
+            xk, _ = _solve_newton(equations, x, p)
+            mk = [max(m, abs(a - b)) for m, a, b in zip(mk, xk, x)]
+        moves.append(mk)
+    move = [max((mk[i] for mk in moves), default=0.0) for i in range(n)]
+    den = 10 ** digits
+    guess = [_frac(v, den) for v in x]
+    half = [Fraction(widen * m + floor * max(1.0, abs(v))).limit_denominator(den)
+            for m, v in zip(move, x)]
+    piece = {"box": [[_rat(g - h), _rat(g + h)] for g, h in zip(guess, half)],
+             "guess": [_rat(g) for g in guess],
+             "inverse": [[_rat(_frac(v, den)) for v in row] for row in _inverse_float(J)]}
+    influence = [max(mk[i] / float(h) for i, h in enumerate(half)) for mk in moves]
+    return piece, influence, x
+
+
+def equations_certificate(*, equations, unknowns, parameters=(), widen=2, floor=1e-9,
+                          digits: int = 12, max_rounds: int = 12) -> dict:
+    """An ``equations`` certificate: ``equations`` (formulas, each meaning ``= 0``) in the
+    ``unknowns`` ``(name, start)`` (inputs ``0 … n − 1``), with ``parameters`` ``(name, lo, hi)``
+    (the next inputs).
+
+    Each box comes from Newton's method (see ``_equations_box``). The producer checks all boxes
+    with the checker, and cuts the parameter range of each box that fails in two, along the
+    parameter that moves the solution most, for at most ``max_rounds`` rounds. None of this is
+    trusted: the checker proves the final certificate or says what failed."""
+    n = len(equations)
+    if len(unknowns) != n:
+        raise ValueError("equations_certificate: as many unknowns as equations are needed")
+    names = [name for name, _ in unknowns]
+    pars = [(Fraction(lo), Fraction(hi)) for _, lo, hi in parameters]
+    trees = [_tree(e) for e in equations]
+    base = {"kind": "equations", "equations": trees, "unknowns": names,
+            "parameters": _inputs(parameters)}
+
+    def leaf_cert(ranges, piece):
+        c = dict(base)
+        c["parameters"] = _inputs([(name, lo, hi) for (name, _, _), (lo, hi)
+                                   in zip(parameters, ranges)])
+        c["pieces"] = piece
+        return c
+
+    # Each open leaf: (path in the tree, parameter ranges, starting point).
+    root: dict = {}
+    open_leaves = [(root, pars, [float(s) for _, s in unknowns])]
+    for _ in range(max_rounds + 1):
+        built = []
+        for node, ranges, start in open_leaves:
+            piece, influence, x = _equations_box(equations, start, ranges, widen, floor, digits)
+            built.append((node, ranges, piece, influence, x))
+        results = check([leaf_cert(r, pc) for _, r, pc, _, _ in built])
+        open_leaves = []
+        for (node, ranges, piece, influence, x), res in zip(built, results):
+            if res.ok or not ranges:
+                node.update(piece)
+                continue
+            k = max(range(len(ranges)), key=lambda j: influence[j])
+            lo, hi = ranges[k]
+            at = (lo + hi) / 2
+            below, above = {}, {}
+            node.update({"parameter": k, "at": _rat(at), "below": below, "above": above})
+            r1, r2 = list(ranges), list(ranges)
+            r1[k], r2[k] = (lo, at), (at, hi)
+            open_leaves += [(below, r1, x), (above, r2, x)]
+        if not open_leaves:
+            break
+    else:
+        for node, ranges, start in open_leaves:
+            node.update(_equations_box(equations, start, ranges, widen, floor, digits)[0])
+    cert = dict(base)
+    cert["pieces"] = root
+    return cert
+
+
 def _frac(x, den) -> Fraction:
     """A float rounded to a fraction with denominator at most ``den``; fractions are kept."""
     return Fraction(x).limit_denominator(den) if isinstance(x, float) else Fraction(x)

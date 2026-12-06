@@ -45,6 +45,7 @@ import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.Root
+import Englib.Cert.Core.Equations
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -136,7 +137,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
-`root`, `trajectory`,
+`root`, `trajectory`, `equations`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -537,6 +538,16 @@ def simpleKindsB (kind contents : String) :
         "the other input ranges cover the real values",
         if V.unique then "a root outside the range is not ruled out"
         else "if several roots exist, the right one was bracketed"])
+  else if kind == "equations" then some <| do
+    let V ← verifyEquationsJson contents
+    let ranges := V.hull.toList.map fun I => s!"[{showDec I.lo 9}, {showDecUp I.hi 9}]"
+    pure ("unique-solution-in-box",
+      s!"  (for every value of the parameters, exactly one solution in the box of its piece; {
+        V.boxes} box{if V.boxes = 1 then "" else "es"}; the unknowns lie in {
+        ", ".intercalate ranges}; ",
+      ["the equations are the right model",
+        "the parameter ranges cover the real values",
+        "a solution outside the boxes is not ruled out"])
   else if kind == "trajectory" then some <| do
     let V ← verifyTrajectoryJson contents
     pure ("trajectory-within-limits",

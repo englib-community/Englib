@@ -1759,3 +1759,15 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- middle plus a slope of up to 2 times 1).
 #guard decide (ODEPath.DefectCut (.mul (.var 0) (.var 0)) 0 #[] (5 / 4) 1 (-1) 1)
 #guard !decide (ODEPath.DefectCut (.mul (.var 0) (.var 0)) 0 #[] (5 / 4) 0 (-1) 1)
+
+-- Krawczyk test: `x² − 2 = 0` has exactly one solution in [1.4, 1.5] (it is √2). The test fails
+-- on [1.5, 1.6], which holds no solution, and with a guess outside the box.
+#guard Krawczyk.System.check (n := 1)
+  { F := fun _ => .sub (.mul (.var 0) (.var 0)) (.const 2), box := #[⟨14 / 10, 15 / 10⟩],
+    c := fun _ => 141421 / 100000, Y := fun _ _ => 35355 / 100000 }
+#guard !Krawczyk.System.check (n := 1)
+  { F := fun _ => .sub (.mul (.var 0) (.var 0)) (.const 2), box := #[⟨15 / 10, 16 / 10⟩],
+    c := fun _ => 155 / 100, Y := fun _ _ => 32 / 100 }
+#guard !Krawczyk.System.check (n := 1)
+  { F := fun _ => .sub (.mul (.var 0) (.var 0)) (.const 2), box := #[⟨14 / 10, 15 / 10⟩],
+    c := fun _ => 16 / 10, Y := fun _ _ => 35355 / 100000 }
