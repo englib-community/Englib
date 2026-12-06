@@ -37,6 +37,7 @@ import Englib.Cert.Control.Drift
 import Englib.Cert.Control.MotionProfile
 import Englib.Cert.Control.PID
 import Englib.Cert.Core.Buckling
+import Englib.Cert.Core.BucklingModes
 import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
@@ -526,8 +527,14 @@ def simpleKindsB (kind contents : String) :
       ["the network is the right model of the system", "the conductances and sources are right"])
   else if kind == "buckling" then some <| do
     let V ← verifyBucklingJson contents
+    let lit ← (Json.parse contents >>= fromJson? (α := BucklingLit))
+    let W ← verifyBucklingModes lit
+    let modes := match W with
+      | some W => String.join (W.claims.map fun (c : ℕ × ℚ × ℚ) =>
+          s!"; buckling factor {c.1} lies in [{showDec c.2.1 4}, {showDecUp c.2.2 4})")
+      | none => ""
     pure ("stable-up-to-factor",
-      s!"  (stable for every load factor up to {showDec V.factor 4}{
+      s!"  (stable for every load factor up to {showDec V.factor 4}{modes}{
         if V.hasTrial then s!", not stable from {showDecUp (Englib.quadForm V.K V.x /
           Englib.quadForm V.B V.x) 4}" else ""}{
         if V.hasSecond then s!"; at factor {showDec V.level 4} the only displacement is within {

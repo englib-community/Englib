@@ -8,7 +8,8 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
   ones someone tried.
 - **`linear-system`** and **`potential-network`**: the answer of a real solver, computed with
   rounding errors, is within a proved distance of the exact answer, and within its limits.
-- **`buckling`**: a structure is stable up to a load factor, and not stable above another one.
+- **`buckling`**: a structure is stable up to a load factor, and not stable above another one;
+  each of its first buckling factors lies in a given range.
   Optionally, its sway under a side load or an initial crookedness is checked at a load level
   (second-order analysis).
 - **`plastic-collapse`**: the load a ductile frame can carry is bracketed from both sides.
@@ -79,6 +80,7 @@ invented.
 | Civil | Does the water pressure under a dam stay below its limit? | `potential-network` | [`network_seepage.py`](../examples/python/network_seepage.py) |
 | Civil | How far does a slightly crooked column sway under its load? | `buckling` | [`buckling_sway.py`](../examples/python/buckling_sway.py) |
 | Civil | Does a crooked mast stay within its sway limit under a top load? | `buckling` | [`buckling_mast_sway.py`](../examples/python/buckling_mast_sway.py) |
+| Civil | Where do the first three buckling loads of a column lie? | `buckling` | [`buckling_column_modes.py`](../examples/python/buckling_column_modes.py) |
 | Civil | At what angle must a water jet leave the nozzle to reach a window? | `root` | [`root_jet_angle.py`](../examples/python/root_jet_angle.py) |
 | Civil | Does a water tower stay within its sway limit while its tank drains? | `trajectory` | [`trajectory_tower.py`](../examples/python/trajectory_tower.py) |
 | Civil | Is a finite element cable sag under drifted snow within 2 cm of the true one? | `bar-error` | [`new_checks_by_field.py`](../examples/python/new_checks_by_field.py) |

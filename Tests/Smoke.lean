@@ -1823,6 +1823,12 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard Cert.negCount (!![2, -1; -1, 2] - (3 / 2 : ℚ) • !![1, 0; 0, 1]) = some 1
 #guard Cert.negCount (!![2, -1; -1, 2] - (4 : ℚ) • !![1, 0; 0, 1]) = some 2
 
+-- Buckling factors: K = [[2, −1], [−1, 2]] and KG = I buckle at 1 and 3. Factor 1 lies in
+-- [1/2, 3/2), factor 2 in [2, 4); factor 2 does not lie in [1/2, 3/2).
+#guard Cert.buckleOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 (1 / 2) (3 / 2)
+#guard Cert.buckleOk !![2, -1; -1, 2] !![1, 0; 0, 1] 2 2 4
+#guard !Cert.buckleOk !![2, -1; -1, 2] !![1, 0; 0, 1] 2 (1 / 2) (3 / 2)
+
 -- Plate error, one cell [0, 1]²: uh = 0, load f = 1, flux (−x, 0). It balances the load, and
 -- η² = ∫∫ x² = 1/3.
 #guard

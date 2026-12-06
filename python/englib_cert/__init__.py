@@ -2182,12 +2182,39 @@ def potential_network_certificate(*, free, fixed, branches, sources, v, R=None, 
     return cert
 
 
+def buckling_brackets(K, KG, count, rel=0.01, digits=6):
+    """Brackets ``(mode, lo, hi)`` for the lowest ``count`` buckling factors, each about ``rel``
+    wide on either side, found by bisection on the pivot count of ``K − μ KG`` (floats, not
+    trusted: the checker proves each bracket exactly)."""
+    import math
+    out = []
+    for k in range(1, count + 1):
+        lo, hi = 0.0, 1.0
+        while _count_below(K, KG, hi) < k:
+            hi *= 2
+            if hi > 1e300:
+                raise ValueError(f"fewer than {k} buckling factors: the load does not soften "
+                                 f"{k} independent shapes")
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if _count_below(K, KG, mid) < k:
+                lo = mid
+            else:
+                hi = mid
+        q = Fraction(10) ** digits
+        out.append((k, Fraction(math.floor(hi * (1 - rel) * q)) / q,
+                    Fraction(math.ceil(hi * (1 + rel) * q)) / q))
+    return out
+
+
 def buckling_certificate(*, K, KG, factor, trial=None, required=None, level=None, load=None,
-                         displacement=None, limit=None) -> dict:
+                         displacement=None, limit=None, modes=None) -> dict:
     """A ``buckling`` certificate (stiffness matrices, load factor).
 
     ``level``, ``load``, ``displacement`` and ``limit`` (all four or none) add a second-order
-    check: ``(K - level KG) displacement = load`` and every ``|displacement| <= limit``."""
+    check: ``(K - level KG) displacement = load`` and every ``|displacement| <= limit``.
+    ``modes``, claims ``(mode, lo, hi)``, says buckling factor number ``mode`` (1 is the lowest)
+    lies in ``[lo, hi)``; ``buckling_brackets`` gives such claims."""
     cert = {"kind": "buckling", "K": [[_rat(Fraction(x)) for x in row] for row in K], "KG": [[_rat(Fraction(x)) for x in row] for row in KG], "factor": _rat(Fraction(factor))}
     if trial is not None:
         cert["trial"] = [_rat(Fraction(x)) for x in trial]
@@ -2198,6 +2225,9 @@ def buckling_certificate(*, K, KG, factor, trial=None, required=None, level=None
         cert["load"] = [_rat(Fraction(x)) for x in load]
         cert["displacement"] = [_rat(Fraction(x)) for x in displacement]
         cert["limit"] = _rat(Fraction(limit))
+    if modes is not None:
+        cert["modes"] = [{"mode": int(m[0]), "lo": _rat(_frac(m[1], 10**12)),
+                          "hi": _rat(_frac(m[2], 10**12))} for m in modes]
     return cert
 
 

@@ -1516,6 +1516,14 @@ A `buckling` certificate gives the stiffness `K`, the geometric stiffness `KG` o
 
 **What it proves**: `K − μ KG` is positive definite for every `μ` from 0 to `factor` (the energy criterion), by an exact `LDLᵀ` factorisation the checker computes itself. With a trial shape, the structure is also shown not stable at its Rayleigh quotient, so the critical factor is bracketed. With the second-order check: `(K − level KG) displacement = load` exactly and every displacement is at most `limit` in size; since the structure is stable at `level`, this displacement is the only solution. Not covered: yielding, cracking, large rotations, loads that turn with the structure.
 
+**Higher buckling factors** (optional `modes`): claims `{"mode": k, "lo": a, "hi": b}`, "buckling
+factor number `k` lies in `[a, b)`" (1 is the lowest; repeated factors count once each; `0 < a`).
+The checker factorises `K − a KG` and `K − b KG` exactly. The number of negative pivots is the
+number of buckling factors below that value (Sylvester's law of inertia,
+`ModeCount.card_buckle`). It needs `K` positive definite and `KG` symmetric. Definitions:
+`Englib/Cert/Core/BucklingModes.lean`. The Python helper `buckling_brackets` finds the ranges.
+This says where the factors of the model lie, not how the structure behaves after buckling.
+
 # Trajectory certificates
 
 A `trajectory` certificate gives the path a solver computed for a system of differential equations `x' = F(t, x, p)`: the `equations` (one formula per name in `state`), the `parameters` and their ranges, the `times` and the solver's `states` at those times, optional `midStates` (the state at the middle of each step), the `startError` (how far the true start may be from the first state, as the largest difference of one value) and a `radius`. In each equation, inputs `0` to `n − 1` are the state values, input `n` is the time and the inputs after it are the parameters. `low` and `high` (optional; one entry per state value, `null` for none) are limits. Schema:

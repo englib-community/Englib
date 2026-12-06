@@ -36,6 +36,8 @@ show, for example, that the third frequency lies between 12.1 and 12.3 Hz.
 
 * `ModeCount.card_below`: **the number of modes of any full set with `λ < σ` is the number of
   negative entries of `D`**.
+* `ModeCount.card_buckle`: **the number of buckling factors below `s` is the number of negative
+  entries of `D` in `K − s KG = L D Lᵀ`**.
 
 ## Implementation notes
 
@@ -301,6 +303,53 @@ theorem card_below (B : ModeBasis K M) {σ : ℝ} (hA : LDLSigned (K - σ • M)
   rw [f2] at c2
   simp only [Finset.card_univ, Fintype.card_fin] at c1 c2
   omega
+
+/-! ### Buckling factors -/
+
+/-- **Counting buckling factors.** `K` is the stiffness matrix and `KG` the geometric stiffness of
+a reference load; at the load factor `μ` the stiffness is `K − μ KG`. Take a full set of modes of
+the pair `(−KG, K)`: `−KG φᵢ = λᵢ K φᵢ`. When `λᵢ < 0`, shape `i` buckles at the load factor
+`1 / (−λᵢ)`. When `λᵢ ≥ 0`, the load does not soften that shape, and it never buckles.
+
+If `s > 0` and `K − s KG = L D Lᵀ` with no zero entry in `D`, then the number of shapes that
+buckle at a factor below `s` is the number of negative entries of `D`. -/
+theorem card_buckle {K KG : Matrix (Fin n) (Fin n) ℝ} (B : ModeBasis (-KG) K) {s : ℝ}
+    (hs : 0 < s) (hA : LDLSigned (K - s • KG) L D) (hD : ∀ i, D i ≠ 0) :
+    (Finset.univ.filter fun i => B.lam i < 0 ∧ 1 / (-B.lam i) < s).card =
+      (Finset.univ.filter (D · < 0)).card := by
+  have hd : diagonal (fun i => D i / s) = (1 / s) • diagonal D := by
+    ext i j
+    by_cases h : i = j <;> simp [h, div_eq_inv_mul]
+  have hA' : LDLSigned (-KG - (-(1 / s)) • K) L (fun i => D i / s) := by
+    refine ⟨?_, hA.2.1, hA.2.2⟩
+    have e : -KG - (-(1 / s)) • K = (1 / s) • (K - s • KG) := by
+      rw [smul_sub, smul_smul, one_div, inv_mul_cancel₀ hs.ne', one_smul, neg_smul,
+        sub_neg_eq_add]
+      abel
+    rw [e, hA.1, hd, Matrix.mul_smul, Matrix.smul_mul]
+  have := card_below B hA' fun i => div_ne_zero (hD i) hs.ne'
+  convert this using 2
+  · ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨h0, h1⟩
+      rw [div_lt_iff₀ (neg_pos.2 h0)] at h1
+      have : 1 / s < -B.lam i := by rw [div_lt_iff₀ hs]; linarith
+      linarith
+    · intro h
+      have h' : B.lam i * s < -1 := by
+        have : 1 / s < -B.lam i := by linarith
+        rw [div_lt_iff₀ hs] at this
+        linarith
+      have h0 : B.lam i < 0 := by nlinarith
+      refine ⟨h0, ?_⟩
+      rw [div_lt_iff₀ (neg_pos.2 h0)]
+      linarith
+  · ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨fun h => div_neg_of_neg_of_pos h hs, fun h => by
+      by_contra h'
+      exact absurd h (not_lt.2 (div_nonneg (not_lt.1 h') hs.le))⟩
 
 end ModeCount
 

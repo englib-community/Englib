@@ -67,6 +67,31 @@
     },
     "limit": {
       "$ref": "#/$defs/rat"
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "mode",
+          "lo",
+          "hi"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lo": {
+            "$ref": "#/$defs/rat"
+          },
+          "hi": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
     }
   },
   "$defs": {

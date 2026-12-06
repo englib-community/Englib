@@ -52,6 +52,16 @@ open Lean Matrix
 
 namespace Englib.Cert
 
+/-- A claim on one buckling factor: factor number `mode` (1 is the lowest) lies in `[lo, hi)`. -/
+structure BuckleClaimLit where
+  /-- The number of the buckling factor, from 1 (the lowest). -/
+  mode : Nat
+  /-- Lower end, a load factor above 0. -/
+  lo : RatLit
+  /-- Upper end. -/
+  hi : RatLit
+  deriving FromJson, ToJson, Repr
+
 /-- Raw (untrusted) certificate. -/
 structure BucklingLit where
   /-- Must be `"buckling"`. -/
@@ -74,6 +84,8 @@ structure BucklingLit where
   displacement : Option (Array RatLit) := none
   /-- Largest displacement allowed (absolute value). -/
   limit : Option RatLit := none
+  /-- Claims on the higher buckling factors (optional; checked by `Cert.Core.BucklingModes`). -/
+  modes : Option (Array BuckleClaimLit) := none
   deriving FromJson, ToJson, Repr
 
 /-- `LDLᵀ` factorisation without pivoting, with exact fractions (untrusted: its result is checked
