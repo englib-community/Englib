@@ -19,6 +19,9 @@ All notable changes to Englib are documented here. The format follows
   Example: the torsion constant `J` of a 100 x 100 x 10 mm steel angle, proved between 55,900
   and 62,067 mm⁴; the thin-wall estimate (63,333 mm⁴) is refused
   (`examples/python/plate_torsion_angle.py`).
+  Example: the average neutron flux in fuel around a control-rod channel (a quarter model with
+  a hole), proved in [17.475, 17.845] n/cm²/s; the value without the rod is refused
+  (`examples/python/plate_rod_channel.py`).
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block
