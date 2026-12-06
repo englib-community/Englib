@@ -1,0 +1,221 @@
+{
+ "kind": "circuit-topology",
+ "nodes": [
+  {
+   "id": "T1",
+   "type": "source"
+  },
+  {
+   "id": "G1",
+   "type": "source"
+  },
+  {
+   "id": "Q0",
+   "type": "device",
+   "rating": {
+    "num": 125,
+    "den": 1
+   }
+  },
+  {
+   "id": "B0",
+   "type": "bus"
+  },
+  {
+   "id": "Q1",
+   "type": "device",
+   "rating": {
+    "num": 20,
+    "den": 1
+   }
+  },
+  {
+   "id": "lighting",
+   "type": "load",
+   "current": {
+    "num": 16,
+    "den": 1
+   }
+  },
+  {
+   "id": "Q2",
+   "type": "device",
+   "rating": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "id": "motor",
+   "type": "load",
+   "current": {
+    "num": 32,
+    "den": 1
+   }
+  },
+  {
+   "id": "Q3",
+   "type": "device",
+   "rating": {
+    "num": 50,
+    "den": 1
+   }
+  },
+  {
+   "id": "B1",
+   "type": "bus"
+  },
+  {
+   "id": "Q4",
+   "type": "device",
+   "rating": {
+    "num": 32,
+    "den": 1
+   }
+  },
+  {
+   "id": "sockets 1",
+   "type": "load",
+   "current": {
+    "num": 20,
+    "den": 1
+   }
+  },
+  {
+   "id": "Q5",
+   "type": "device",
+   "rating": {
+    "num": 25,
+    "den": 1
+   }
+  },
+  {
+   "id": "sockets 2",
+   "type": "load",
+   "current": {
+    "num": 20,
+    "den": 1
+   }
+  }
+ ],
+ "cables": [
+  {
+   "id": "W0",
+   "from": "T1",
+   "to": "Q0",
+   "rating": {
+    "num": 160,
+    "den": 1
+   }
+  },
+  {
+   "id": "W00",
+   "from": "Q0",
+   "to": "B0",
+   "rating": {
+    "num": 160,
+    "den": 1
+   }
+  },
+  {
+   "id": "tie",
+   "from": "G1",
+   "to": "B0",
+   "rating": {
+    "num": 100,
+    "den": 1
+   },
+   "open": true
+  },
+  {
+   "id": "W1a",
+   "from": "B0",
+   "to": "Q1",
+   "rating": {
+    "num": 160,
+    "den": 1
+   }
+  },
+  {
+   "id": "W1",
+   "from": "Q1",
+   "to": "lighting",
+   "rating": {
+    "num": 25,
+    "den": 1
+   }
+  },
+  {
+   "id": "W2a",
+   "from": "B0",
+   "to": "Q2",
+   "rating": {
+    "num": 160,
+    "den": 1
+   }
+  },
+  {
+   "id": "W2",
+   "from": "Q2",
+   "to": "motor",
+   "rating": {
+    "num": 50,
+    "den": 1
+   }
+  },
+  {
+   "id": "W3a",
+   "from": "B0",
+   "to": "Q3",
+   "rating": {
+    "num": 160,
+    "den": 1
+   }
+  },
+  {
+   "id": "W3",
+   "from": "Q3",
+   "to": "B1",
+   "rating": {
+    "num": 63,
+    "den": 1
+   }
+  },
+  {
+   "id": "W4a",
+   "from": "B1",
+   "to": "Q4",
+   "rating": {
+    "num": 63,
+    "den": 1
+   }
+  },
+  {
+   "id": "W4",
+   "from": "Q4",
+   "to": "sockets 1",
+   "rating": {
+    "num": 25,
+    "den": 1
+   }
+  },
+  {
+   "id": "W5a",
+   "from": "B1",
+   "to": "Q5",
+   "rating": {
+    "num": 63,
+    "den": 1
+   }
+  },
+  {
+   "id": "W5",
+   "from": "Q5",
+   "to": "sockets 2",
+   "rating": {
+    "num": 32,
+    "den": 1
+   }
+  }
+ ]
+}

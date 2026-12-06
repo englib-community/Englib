@@ -297,6 +297,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electrical.Power.Storage` | solar power and batteries | **demand met, battery within its limits** at every step; round trip |
 | `Electrical.Machines.DCMotor` | direct current motors | energy; largest power |
 | `Electrical.Power.ACGrid` | grids in alternating current | **powers add up to the losses**; limits |
+| `Electrical.Power.CircuitTopology` | one-line diagrams: fed, protected, no loops | **every load fed and behind a breaker or fuse**; **in a radial network each cable carries at most the sum of the loads it feeds**, for any phase angles; every cable rated at least the nearest device upstream |
 | `Electrical.Machines.Transformer` | transformers, induction motors | **best load**; largest torque |
 | `Electrical.Power.ThreePhase` | balanced three-phase power | the phases sum to zero; **constant power** |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
@@ -399,6 +400,7 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Manufacturing.Schedule` | project planning, orders | **a checked plan is the shortest** |
+| `Manufacturing.DimensionChain` | dimensions on a drawing, tolerance stack-up | **every feature placed exactly once** (no missing, no redundant dimension); **the worst case meets each limit, and can happen** |
 | `Manufacturing.Queue` | waiting lines | mean length; **share of customers lost** |
 | `Manufacturing.Quality` | quality control | **both risks of a sampling plan**; Chebyshev |
 | `Manufacturing.Maintenance` | machines that break down | share of time working; best time between stops |
@@ -621,6 +623,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Core.Uncertainty` | JSON tolerance certificates | soundness by construction |
 | `Cert.Civil.Concrete.Section` | JSON concrete section certificates | soundness by construction |
 | `Cert.Manufacturing.Schedule` | JSON schedule certificates | soundness by construction |
+| `Cert.Manufacturing.DimensionChain` | JSON dimension-chain certificates | soundness by construction |
 | `Cert.Maritime.Floating` | JSON floating certificates | soundness by construction |
 | `Cert.Civil.Cable.Cable` | JSON cable certificates | soundness by construction |
 | `Cert.Civil.Seismic.Storeys` | JSON storeys certificates | soundness by construction |
@@ -630,6 +633,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Manufacturing.Quality` | JSON sampling certificates | soundness by construction |
 | `Cert.Biomedical.Dosing` | JSON dosing certificates | soundness by construction |
 | `Cert.Electrical.Power.ACGrid` | JSON ac-grid certificates | soundness by construction |
+| `Cert.Electrical.Power.CircuitTopology` | JSON circuit-topology certificates | soundness by construction |
 | `Cert.Mechanical.Machine.Spring` | JSON spring certificates | soundness by construction |
 | `Cert.Mechanical.Machine.Group` | JSON joint-group certificates | soundness by construction |
 | `Cert.Control.PID` | JSON pid certificates | soundness by construction |

@@ -1898,6 +1898,31 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
     fun _ _ => (0, 0), fun _ _ => 2, fun _ => [], fun _ => []⟩
   (M [[], [-1]]).ok && (M [[], [-1]]).eta2 == 1 / 12 && !(M [[], [1]]).ok
 
+-- A network: source 0, breaker 1 (rated 20 A), load 2 (16 A). Both cables rated 25 A.
+#guard
+  let N : Topo.Net := ⟨3, fun k => k - 1, fun k => k == 0, fun k => k == 1, fun k => k == 2,
+    fun k => if k = 2 then 16 else 0, fun _ => 25, fun _ => 20⟩
+  N.radialOk && N.ratingOk && N.graphOk && N.flow 1 == 16 && N.guard 2 == some 1
+
+-- The same with the breaker rated 32 A: it cannot protect the 25 A cable after it.
+#guard
+  let N : Topo.Net := ⟨3, fun k => k - 1, fun k => k == 0, fun k => k == 1, fun k => k == 2,
+    fun k => if k = 2 then 16 else 0, fun _ => 25, fun _ => 32⟩
+  !N.ratingOk
+
+-- A dimension chain: datum 0, feature 1 at 10 ± 1/10 from it, feature 2 at 5 ± 1/10 from 1.
+-- From 0 to 2 the worst case is 14.8 to 15.2.
+#guard
+  let C : DimChain.Chain := ⟨3, fun i => if i = 0 then ⟨0, 1, 10, -1/10, 1/10⟩
+    else ⟨1, 2, 5, -1/10, 1/10⟩⟩
+  C.treeOk && C.lowGap 0 2 == 148 / 10 && C.highGap 0 2 == 152 / 10 &&
+    C.pos (fun i => (C.dim i).nom) 2 == 15
+
+-- Feature 1 placed twice (a redundant dimension) and feature 2 never (a missing one): refused.
+#guard
+  let C : DimChain.Chain := ⟨3, fun i => if i = 0 then ⟨0, 1, 10, 0, 0⟩ else ⟨0, 1, 5, 0, 0⟩⟩
+  !C.treeOk
+
 -- The goal estimate on one triangle with corners (0,0), (1,0), (0,1): with `u_h = x`, the weight
 -- 1 and `z_h = 0`, it is `∫ x = 1/6`.
 #guard

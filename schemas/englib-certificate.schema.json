@@ -28,6 +28,7 @@
         "cash-flow",
         "chemical-equilibrium",
         "circuit",
+        "circuit-topology",
         "clash",
         "column",
         "combinations",
@@ -42,6 +43,7 @@
         "dc-power-flow",
         "deadweight",
         "design-code",
+        "dimension-chain",
         "divider",
         "dlti-lyapunov",
         "dosing",
@@ -454,6 +456,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "circuit-topology"
+          }
+        }
+      },
+      "then": {
+        "$ref": "circuit-topology.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "clash"
           }
         }
@@ -655,6 +672,21 @@
       },
       "then": {
         "$ref": "design-code.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dimension-chain"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dimension-chain.schema.json"
       }
     },
     {

@@ -48,7 +48,7 @@ Choices by Englib, where several fields are possible:
 | heat engines and wind turbines | `Mechanical` | field 401703 |
 | flow and heat exchange | `FluidThermal` | group 4012 |
 | food processing, water treatment | `Chemical` | fields 400405 and 400411 |
-| planning, waiting lines, quality | `Manufacturing` | fields 401404 and 401409 |
+| planning, waiting lines, quality, dimensions on drawings | `Manufacturing` | fields 401402, 401404 and 401409 |
 | economics of projects | `Finance` | group 3502 |
 
 ### Core

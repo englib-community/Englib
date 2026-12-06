@@ -90,6 +90,8 @@ import Englib.Cert.IndustrialBiotech.PCR
 import Englib.Cert.IndustrialBiotech.Sterilization
 import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
+import Englib.Cert.Manufacturing.DimensionChain
+import Englib.Cert.Electrical.Power.CircuitTopology
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Deadweight
 import Englib.Cert.Maritime.Floating
@@ -154,6 +156,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `robust`,
 `combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
+`dimension-chain`, `circuit-topology`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
@@ -999,6 +1002,39 @@ def run (args : List String) : IO UInt32 := do
           ("evidenceNeeded", toJson evidence)]
           (s!"  (moment {V.data.moment} carried, steel yields first; " ++
             s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "circuit-topology" then
+      match verifyTopoJson contents with
+      | .ok V =>
+        let evidence := ["the parts and cables were read correctly from the diagram or model \
+            (the extraction step)",
+          "the design currents of the loads, and the ratings of the cables and devices (for \
+            the way each cable is laid)",
+          "the devices trip fast enough on overload and short circuit (not checked here)",
+          "loops that are meant to be there (ring mains) are not covered"]
+        report true [("kind", kind), ("verdict", "fed-protected-within-rating"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.N.n} parts: every load fed and behind a protective device, no loop, " ++
+            s!"every cable and device within its rating; evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dimension-chain" then
+      match verifyDimChainJson contents with
+      | .ok V =>
+        let evidence := ["the features and dimensions were read correctly from the drawing or \
+            model (the extraction step)",
+          "the limits (requirements) are the right ones for what the part must do",
+          "only one direction: angles, form and position tolerances and statistical stack-up \
+            are not checked",
+          "the part is made within its tolerances (inspection)"]
+        report true [("kind", kind), ("verdict", "dimensioned"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.C.n} features, each placed exactly once from the datum; " ++
+            s!"{V.refs.length} reference dimensions add up; {V.reqs.length} limits met in the " ++
+            s!"worst case; evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

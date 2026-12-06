@@ -1,0 +1,108 @@
+{
+ "kind": "dimension-chain",
+ "unit": "mm",
+ "features": [
+  "left end",
+  "bearing shoulder",
+  "gear shoulder",
+  "circlip groove",
+  "right end"
+ ],
+ "direction": "along the axis",
+ "dimensions": [
+  {
+   "id": "d1",
+   "from": "left end",
+   "to": "bearing shoulder",
+   "nominal": {
+    "num": 30,
+    "den": 1
+   },
+   "lower": {
+    "num": -1,
+    "den": 10
+   },
+   "upper": {
+    "num": 1,
+    "den": 10
+   }
+  },
+  {
+   "id": "d2",
+   "from": "bearing shoulder",
+   "to": "gear shoulder",
+   "nominal": {
+    "num": 50,
+    "den": 1
+   },
+   "lower": {
+    "num": -1,
+    "den": 10
+   },
+   "upper": {
+    "num": 1,
+    "den": 10
+   }
+  },
+  {
+   "id": "d3",
+   "from": "bearing shoulder",
+   "to": "circlip groove",
+   "nominal": {
+    "num": 75,
+    "den": 1
+   },
+   "lower": {
+    "num": -1,
+    "den": 20
+   },
+   "upper": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "id": "d4",
+   "from": "circlip groove",
+   "to": "right end",
+   "nominal": {
+    "num": 15,
+    "den": 1
+   },
+   "lower": {
+    "num": -1,
+    "den": 10
+   },
+   "upper": {
+    "num": 1,
+    "den": 10
+   }
+  }
+ ],
+ "references": [
+  {
+   "id": "L",
+   "from": "left end",
+   "to": "right end",
+   "nominal": {
+    "num": 125,
+    "den": 1
+   }
+  }
+ ],
+ "requirements": [
+  {
+   "id": "fit",
+   "from": "bearing shoulder",
+   "to": "circlip groove",
+   "min": {
+    "num": 749,
+    "den": 10
+   },
+   "max": {
+    "num": 376,
+    "den": 5
+   }
+  }
+ ]
+}

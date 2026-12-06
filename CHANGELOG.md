@@ -35,6 +35,20 @@ All notable changes to Englib are documented here. The format follows
   balanced flux brick by brick). Example: the neutron flux in a fuel block with a reflector, on
   two meshes: proved within about 37 % (in energy) on the coarse mesh and 10 % on the refined
   one; a claim of 10 % for the coarse mesh is refused (`examples/python/brick_source_block.py`).
+- A new track: checks on data exported from drawings and models. First kind:
+  `dimension-chain` (`Manufacturing.DimensionChain`). Along one direction, it proves that every
+  feature is placed exactly once from the datum (no missing and no redundant dimension), that
+  reference dimensions add up, and that the worst-case tolerance stack-up meets each limit;
+  the worst case can really happen. Python producers from data, CSV, or DXF drawings (optional
+  `ezdxf`). Example: a stepped shaft and a floor plan, with four refused drawings
+  (`examples/python/dimension_chain_shaft.py`).
+- Second kind of the new track: `circuit-topology` (`Electrical.Power.CircuitTopology`). On a
+  one-line diagram, it proves that every load is fed and behind a breaker or fuse, that there
+  is no loop, and that every cable and device stays within its rating for any AC currents that
+  obey Kirchhoff's law. Python producers `circuit_topology_certificate`, `cable_currents`,
+  and `cables_from_topology`, which hands the same currents to the `cables` kind. Example: the
+  supply of a small workshop, with six refused diagrams
+  (`examples/python/circuit_topology_building.py`).
 - `Core.TriCover`: the checker now proves that the triangles of a `tri-error` mesh do not
   overlap (a straight line separates each pair), so the sums over the triangles are integrals
   over the region. It also refuses a corner in the middle of a side on the edge.

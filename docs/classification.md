@@ -23,13 +23,13 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 34 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 16 |
-| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 15 |
+| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 16 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 10 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 10 |
-| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 16 |
+| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 17 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 20 |
@@ -63,7 +63,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400203 Automotive mechatronics and autonomous systems | `Automotive.Following` |
 | 400204 Automotive safety engineering | `Automotive.Braking`, `Automotive.Cornering` |
 | 400205 Hybrid and electric vehicles and powertrains | `Automotive.Electric`, `Automotive.RoadLoad` |
-| 400299 Automotive engineering not elsewhere classified | `Automotive.Tyre`, `Automotive.Gearing`, `Automotive.Grade` |
+| 400299 Automotive engineering not elsewhere classified | `Automotive.Gearing`, `Automotive.Grade`, `Automotive.Tyre` |
 
 ## 4003 Biomedical engineering
 
@@ -123,7 +123,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 400601 Antennas and propagation | `Communications.Antenna` |
-| 400602 Data communications | `Communications.Window`, `Communications.Nyquist` |
+| 400602 Data communications | `Communications.Nyquist`, `Communications.Window` |
 | 400603 Molecular, biological, and multi-scale communications | `Communications.Diffusion` |
 | 400604 Network engineering | `Communications.Routing` |
 | 400605 Optical fibre communication systems and technologies | `Communications.FibreLink` |
@@ -157,7 +157,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400802 Electrical circuits and systems | `Electrical.Circuits.Network`, `Electrical.Circuits.Transient`, `Electrical.Circuits.Waveform` |
 | 400803 Electrical energy generation (incl. renewables, excl. photovoltaics) | `Electrical.Generation.Hydro` |
 | 400804 Electrical energy storage | `Electrical.Power.Storage` |
-| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.Line`, `Electrical.Power.ThreePhase` |
+| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.CircuitTopology`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.Line`, `Electrical.Power.ThreePhase` |
 | 400806 Electrical machines and drives | `Electrical.Machines.DCMotor`, `Electrical.Machines.Transformer` |
 | 400807 Engineering electromagnetics | `Electrical.Electromagnetics` |
 | 400808 Photovoltaic power systems | `Electrical.Power.Photovoltaic` |
@@ -188,17 +188,17 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 401001 Engineering design | `Practice.Tolerance` |
 | 401002 Engineering education | `Practice.Grading` |
-| 401003 Engineering practice | `Practice.Margin`, `Practice.Estimate` |
+| 401003 Engineering practice | `Practice.Estimate`, `Practice.Margin` |
 | 401004 Humanitarian engineering | `Practice.WaterSupply` |
-| 401005 Risk engineering | `Practice.Risk`, `Practice.Contingency` |
-| 401006 Systems engineering | `Practice.Pareto`, `Practice.Decision` |
+| 401005 Risk engineering | `Practice.Contingency`, `Practice.Risk` |
+| 401006 Systems engineering | `Practice.Decision`, `Practice.Pareto` |
 | 401099 Engineering practice and education not elsewhere classified | `Practice.Rounding` |
 
 ## 4011 Environmental engineering
 
 | Field | Models |
 |---|---|
-| 401101 Air pollution modelling and control | `Environmental.Plume`, `Environmental.Combustion` |
+| 401101 Air pollution modelling and control | `Environmental.Combustion`, `Environmental.Plume` |
 | 401102 Environmentally sustainable engineering | `Environmental.EnergyPayback`, `Environmental.Runoff` |
 | 401103 Global and planetary environmental engineering | `Environmental.PlanetBalance` |
 | 401104 Health and ecological risk assessment | `Environmental.HazardQuotient` |
@@ -230,7 +230,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401301 Cartography and digital mapping | `Geomatic.Mercator`, `Geomatic.Scale` |
-| 401302 Geospatial information systems and geospatial data modelling | `Geomatic.Shoelace`, `Geomatic.Contour` |
+| 401302 Geospatial information systems and geospatial data modelling | `Geomatic.Contour`, `Geomatic.Shoelace` |
 | 401303 Navigation and position fixing | `Geomatic.Position` |
 | 401304 Photogrammetry and remote sensing | `Geomatic.Photogrammetry` |
 | 401305 Satellite-based positioning | `Geomatic.Satellite` |
@@ -242,7 +242,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401401 Additive manufacturing | `Manufacturing.Additive` |
-| 401402 CAD/CAM systems | `Manufacturing.Bezier` |
+| 401402 CAD/CAM systems | `Manufacturing.Bezier`, `Manufacturing.DimensionChain` |
 | 401403 Flexible manufacturing systems | `Manufacturing.Makespan` |
 | 401404 Industrial engineering | `Manufacturing.Maintenance`, `Manufacturing.Queue`, `Manufacturing.Schedule` |
 | 401405 Machine tools | `Manufacturing.Turning` |
@@ -261,7 +261,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401501 Marine engineering | `Maritime.Propulsion`, `Maritime.SlowSteaming` |
-| 401502 Naval architecture | `Maritime.Floating`, `Maritime.Trim`, `Maritime.Deadweight` |
+| 401502 Naval architecture | `Maritime.Deadweight`, `Maritime.Floating`, `Maritime.Trim` |
 | 401503 Ocean engineering | `Maritime.Waves` |
 | 401504 Ship and platform structures (incl. maritime hydrodynamics) | `Maritime.HullGirder` |
 | 401505 Special vehicles | `Maritime.Submersible` |
@@ -332,9 +332,9 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 409901 Agricultural engineering | `OtherEngineering.Irrigation`, `OtherEngineering.Drying`, `OtherEngineering.Sprayer` |
-| 409902 Engineering instrumentation | `OtherEngineering.Instrument`, `OtherEngineering.Wheatstone`, `OtherEngineering.Calibration` |
-| 409903 Granular mechanics | `OtherEngineering.Silo`, `OtherEngineering.Conveyor`, `OtherEngineering.Packing` |
+| 409901 Agricultural engineering | `OtherEngineering.Drying`, `OtherEngineering.Irrigation`, `OtherEngineering.Sprayer` |
+| 409902 Engineering instrumentation | `OtherEngineering.Calibration`, `OtherEngineering.Instrument`, `OtherEngineering.Wheatstone` |
+| 409903 Granular mechanics | `OtherEngineering.Conveyor`, `OtherEngineering.Packing`, `OtherEngineering.Silo` |
 | 409999 Other engineering not elsewhere classified | `OtherEngineering.Similitude` |
 
 ## 3106 Industrial biotechnology
@@ -361,7 +361,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 330205 Building organisational studies | `Building.Crew` |
 | 330206 Building science, technologies and systems | `Building.HeatLoss`, `Building.Ventilation` |
 | 330207 Quantity surveying | `Building.Quantities` |
-| 330299 Building not elsewhere classified | `Building.Reverberation`, `Building.Egress` |
+| 330299 Building not elsewhere classified | `Building.Egress`, `Building.Reverberation` |
 
 ## 3502 Banking, finance and investment
 
@@ -384,7 +384,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 410301 Biodiscovery | `EnvironmentalBiotech.Screening` |
 | 410302 Biological control | `EnvironmentalBiotech.PredatorPrey` |
-| 410303 Bioremediation | `EnvironmentalBiotech.Bioremediation`, `EnvironmentalBiotech.Lagoon`, `EnvironmentalBiotech.Biogas` |
+| 410303 Bioremediation | `EnvironmentalBiotech.Biogas`, `EnvironmentalBiotech.Bioremediation`, `EnvironmentalBiotech.Lagoon` |
 | 410304 Environmental biotechnology diagnostics (incl. biosensors) | `EnvironmentalBiotech.Detection` |
 | 410305 Environmental marine biotechnology | `EnvironmentalBiotech.LightDepth` |
 | 410306 Environmental nanotechnology and nanometrology | `EnvironmentalBiotech.NanoDiffusion` |

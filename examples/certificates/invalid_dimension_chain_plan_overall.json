@@ -1,0 +1,111 @@
+{
+ "kind": "dimension-chain",
+ "unit": "mm",
+ "features": [
+  "outside west",
+  "room 1 west",
+  "room 1 east",
+  "room 2 west",
+  "room 2 east",
+  "outside east"
+ ],
+ "direction": "along the north wall",
+ "dimensions": [
+  {
+   "id": "p1",
+   "from": "outside west",
+   "to": "room 1 west",
+   "nominal": {
+    "num": 300,
+    "den": 1
+   },
+   "lower": {
+    "num": -10,
+    "den": 1
+   },
+   "upper": {
+    "num": 10,
+    "den": 1
+   }
+  },
+  {
+   "id": "p2",
+   "from": "room 1 west",
+   "to": "room 1 east",
+   "nominal": {
+    "num": 4200,
+    "den": 1
+   },
+   "lower": {
+    "num": -10,
+    "den": 1
+   },
+   "upper": {
+    "num": 10,
+    "den": 1
+   }
+  },
+  {
+   "id": "p3",
+   "from": "room 1 east",
+   "to": "room 2 west",
+   "nominal": {
+    "num": 200,
+    "den": 1
+   },
+   "lower": {
+    "num": -10,
+    "den": 1
+   },
+   "upper": {
+    "num": 10,
+    "den": 1
+   }
+  },
+  {
+   "id": "p4",
+   "from": "room 2 west",
+   "to": "room 2 east",
+   "nominal": {
+    "num": 3600,
+    "den": 1
+   },
+   "lower": {
+    "num": -10,
+    "den": 1
+   },
+   "upper": {
+    "num": 10,
+    "den": 1
+   }
+  },
+  {
+   "id": "p5",
+   "from": "room 2 east",
+   "to": "outside east",
+   "nominal": {
+    "num": 300,
+    "den": 1
+   },
+   "lower": {
+    "num": -10,
+    "den": 1
+   },
+   "upper": {
+    "num": 10,
+    "den": 1
+   }
+  }
+ ],
+ "references": [
+  {
+   "id": "overall",
+   "from": "outside west",
+   "to": "outside east",
+   "nominal": {
+    "num": 8800,
+    "den": 1
+   }
+  }
+ ]
+}

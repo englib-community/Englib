@@ -111,6 +111,7 @@ import Englib.Cert.Core.WetSteam
 import Englib.Cert.Electrical.Cable.VoltageDrop
 import Englib.Cert.Electrical.Circuits.Network
 import Englib.Cert.Electrical.Power.ACGrid
+import Englib.Cert.Electrical.Power.CircuitTopology
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
@@ -136,6 +137,7 @@ import Englib.Cert.Geomatic.Traverse
 import Englib.Cert.IndustrialBiotech.Aeration
 import Englib.Cert.IndustrialBiotech.PCR
 import Englib.Cert.IndustrialBiotech.Sterilization
+import Englib.Cert.Manufacturing.DimensionChain
 import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
@@ -325,6 +327,7 @@ import Englib.Electrical.Generation.Hydro
 import Englib.Electrical.Machines.DCMotor
 import Englib.Electrical.Machines.Transformer
 import Englib.Electrical.Power.ACGrid
+import Englib.Electrical.Power.CircuitTopology
 import Englib.Electrical.Power.DCPowerFlow
 import Englib.Electrical.Power.Line
 import Englib.Electrical.Power.Photovoltaic
@@ -417,6 +420,7 @@ import Englib.IndustrialBiotech.Sterilization
 import Englib.Manufacturing.Additive
 import Englib.Manufacturing.Bezier
 import Englib.Manufacturing.Casting
+import Englib.Manufacturing.DimensionChain
 import Englib.Manufacturing.Inventory
 import Englib.Manufacturing.Lithography
 import Englib.Manufacturing.Machining

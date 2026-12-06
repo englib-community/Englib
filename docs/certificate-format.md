@@ -954,6 +954,100 @@ Schema: [`schemas/concrete-section.schema.json`](../schemas/concrete-section.sch
 
 **What it proves**: a reinforced concrete section carries a moment and its steel yields first (no standard is checked).
 
+# Circuit-topology certificates
+
+A `circuit-topology` certificate lists the parts and cables of an electrical one-line diagram or
+wiring diagram, as exported from the drawing or model. The checker never sees the drawing.
+Schema: [`schemas/circuit-topology.schema.json`](../schemas/circuit-topology.schema.json);
+definitions: `Englib/Electrical/Power/CircuitTopology.lean`,
+`Englib/Cert/Electrical/Power/CircuitTopology.lean`.
+
+- `nodes`: `{id, type}`, where `type` is `source` (a supply, transformer or generator), `bus`,
+  `device` (a breaker or fuse, with its rated current `rating`, A) or `load` (with its design
+  current `current`, A).
+- `cables`: `{id, from, to, rating}`, with the current rating of the cable (A) for the way it is
+  laid. `"open": true` marks a normally open tie, which is left out.
+
+**What the checker tests**, exactly, with fractions:
+- starting from the sources, each cable feeds one new part. A cable between two parts that are
+  already fed closes a **loop**, and is refused. A part that no cable reaches is **not fed**;
+- with the cables that touch a breaker or fuse cut, no load can be reached from a source
+  (every load is **protected**);
+- the current in each cable, taken as the sum of the design currents of all the loads it feeds,
+  is at most its rating; each breaker or fuse is rated at least the current through it; and each
+  cable is rated at least the nearest breaker or fuse upstream of it, so that device can
+  protect it.
+
+**What it proves**: every load is fed and protected (`fed`, `protection`). For any currents that
+obey Kirchhoff's current law at every part, with each load drawing at most its design current
+(as real or complex numbers, so for AC with any phase angles), every cable and device stays
+within its rating (`within_ratings`). The key step: in a network with no loop, the current in a
+cable is at most the sum of the loads it feeds (`Topo.Net.current_le`). With a loop, currents
+can circulate, and no such bound follows from the loads.
+
+**Not checked**: that the diagram was read correctly (the extraction step); the design currents
+and the ratings (they depend on how each cable is laid); how fast a device trips on overload or
+short circuit; and loops that are meant to be there (ring mains). The rule "each cable rated at
+least the nearest device upstream" is a common design rule; no standard is quoted or checked
+(see `references/HELP_NEEDED.md` for the standard to cite). A cable between a source and its
+first device is protected by the supply, which is not checked here.
+
+The Python producer is `circuit_topology_certificate`. `cable_currents` gives the current in
+each cable, and `cables_from_topology` turns them into a `cables` certificate, so the voltage
+drop is checked with the same currents. Example:
+[`circuit_topology_building.py`](../examples/python/circuit_topology_building.py): the supply of
+a small workshop. The refused versions have a loop, a load before the main breaker, a thin
+cable behind a big breaker, an overloaded cable, a breaker too big for its cable, and a load
+with no cable.
+
+# Dimension-chain certificates
+
+A `dimension-chain` certificate lists the dimensions of a part or a plan along one direction, as
+exported from a drawing or a CAD model. The checker never sees the drawing itself. Schema:
+[`schemas/dimension-chain.schema.json`](../schemas/dimension-chain.schema.json); definitions:
+`Englib/Manufacturing/DimensionChain.lean`, `Englib/Cert/Manufacturing/DimensionChain.lean`.
+
+- `features`: names of faces, edges or hole centres. The first one is the **datum**.
+- `dimensions`: `{id, from, to, nominal, lower, upper}`. The position of `to` minus the position
+  of `from` is `nominal`, and the real part may be anywhere from `nominal + lower` to
+  `nominal + upper`.
+- `references` (optional): `{id, from, to, nominal}`, dimensions shown for information only
+  (in brackets on a drawing), with no tolerance.
+- `requirements` (optional): `{id, from, to, min, max}`, a limit on the distance between two
+  features: a fit, a clearance, a wall thickness.
+- `unit`, `direction`, `source` (optional): only for messages and the record.
+
+**What the checker tests**, exactly, with fractions:
+- starting from the datum, each dimension places one new feature. A dimension between two
+  features already placed is **redundant**, and refused (list it under `references` instead). A
+  feature that no dimension reaches is **missing**, and refused;
+- each reference dimension equals the value the dimensions give;
+- for each requirement, the worst-case range (every dimension at the end of its tolerance that
+  hurts most) lies inside `[min, max]`.
+
+**What it proves**:
+- the dimensions fix every feature (`placed`);
+- they never fix one twice: any values at all can be built (`consistent`);
+- each reference dimension adds up (`reference_closes`);
+- for every part whose dimensions are all within their tolerances, each requirement holds
+  (`requirement_holds`).
+The worst-case range is also the true one: some part within all its tolerances reaches each end
+(`DimChain.Chain.low_attained`, `high_attained`). So a refused requirement can really fail.
+
+**Not checked**: that the data were read correctly from the drawing (the extraction step); that
+the limits are the right ones; other directions, angles, form and position tolerances; and
+statistical (root-sum-square) stack-up, which is a claim about probabilities, not a guarantee.
+No drawing standard is checked: the rule "dimension each feature once" is common drawing
+practice, and is stated here only as a mathematical property.
+
+The Python producers are `dimension_chain_certificate` (from Python data),
+`dimension_chain_from_csv` (one row per dimension) and `dimension_chain_from_dxf` (the linear
+dimensions of a DXF drawing, through the optional package `ezdxf`). Example:
+[`dimension_chain_shaft.py`](../examples/python/dimension_chain_shaft.py): a stepped shaft whose
+bearing and gear must fit between a shoulder and a circlip groove, and a floor plan along one
+wall. The refused versions have a redundant dimension, a missing one, a stack-up that breaks the
+fit, and an overall length that does not add up.
+
 # Schedule certificates
 
 A `schedule` certificate gives

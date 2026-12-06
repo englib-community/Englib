@@ -47,6 +47,12 @@ without a theorem:
 
 In some domains the third kind is the one that counts (`Core.Compliance`).
 
+Checks on drawings and models (the validation track, starting with `dimension-chain`) work on
+data exported from the drawing or the model, never on the drawing itself. A producer reads the
+file (DXF, IFC, CSV); the checker proves things about that data only. So reading the file is
+always listed under "evidence still needed". Rules from drawing standards are compliance
+claims: they come as cited data, never as text copied into Englib.
+
 ## Design principles
 
 1. **Types carry the invariants.** Node indices are `Fin n`; edges carry

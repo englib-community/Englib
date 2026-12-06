@@ -3863,5 +3863,8 @@ def plate_eta2(a, xs, ys, uh, sx, sy) -> float:
 
 
 from .brick import brick_error_certificate, brick_eta2, brick_fem
+from .drawing import (cable_currents, cables_from_topology,  # noqa: E402,F401
+                      circuit_topology_certificate, dimension_chain_certificate,
+                      dimension_chain_from_csv, dimension_chain_from_dxf)
 from .tri import (tri_boundary, tri_error_certificate, tri_fem, tri_goal,  # noqa: E402,F401
                   tri_grid)

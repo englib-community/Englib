@@ -58,6 +58,8 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 plate_rod_channel.py >/dev/null) && record python-rod-channel PASS || record python-rod-channel FAIL
   (cd "$HERE/python" && python3 brick_source_block.py >/dev/null) && record python-brick-block PASS || record python-brick-block FAIL
   (cd "$HERE/python" && python3 tri_angle_torsion.py >/dev/null) && record python-tri-angle PASS || record python-tri-angle FAIL
+  (cd "$HERE/python" && python3 dimension_chain_shaft.py >/dev/null) && record python-dimension-chain PASS || record python-dimension-chain FAIL
+  (cd "$HERE/python" && python3 circuit_topology_building.py >/dev/null) && record python-circuit-topology PASS || record python-circuit-topology FAIL
 else record python-lyapunov SKIPPED; fi
 
 if ! skip octave && command -v octave >/dev/null; then
