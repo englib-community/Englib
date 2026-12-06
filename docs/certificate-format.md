@@ -1608,8 +1608,10 @@ the nodes. Then `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the e
 
 # Plate-error certificates
 
-A `plate-error` certificate is for `−a (∂²u/∂x² + ∂²u/∂y²) = f(x, y)` on a rectangle: steady
-heat in a plate, a membrane under pressure, or a bar in torsion. Each edge is either held at
+A `plate-error` certificate is for `−a (∂²u/∂x² + ∂²u/∂y²) + c u = f(x, y)` on a rectangle:
+steady heat in a plate, a membrane under pressure, or a bar in torsion (`c = 0`); one-group
+neutron diffusion with a source, a cooling fin, or a membrane on springs (`c > 0`, field `c`, 0
+if left out). Each edge is either held at
 `u = g` (a polynomial, field `g`, 0 if left out) or insulated: no flow across it (list it in
 `insulated`, among `"left"`, `"right"`, `"bottom"`, `"top"`). At least one edge must be held.
 It gives `a`, the load `f`, the grid lines `x` and `y`, and for each cell `(i, j)` three
@@ -1620,16 +1622,17 @@ definitions: `Englib/Core/Poly2.lean`, `Englib/Core/Hypercircle2.lean`,
 `Englib/Cert/Core/PlateError.lean`.
 
 **What the checker tests**, exactly: `uh` is continuous and equals `g` on the held edges; in
-each cell `∂sx/∂x + ∂sy/∂y + f = 0`; `sx` is continuous across vertical edges and `sy` across
+each cell `∂sx/∂x + ∂sy/∂y = c uh − f`; `sx` is continuous across vertical edges and `sy` across
 horizontal ones, and the normal part of the flux is 0 on the insulated edges; `η² = Σ ∫ (sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)²) / a ≤ tol²`.
 
 **What it proves**: for every exact solution `u` with continuous second derivatives on the
-closed plate, the energy of the error `Σ ∫ a |∇u − ∇u_h|²` is at most `tol²` (Prager and Synge,
+closed plate, the energy of the error `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge,
 1947). This is not a bound at each point. Such a solution needs data that fit together at
 the corners: where two edges held at 0 meet, `f` must be 0. For a uniform load with all edges
 held at 0, none exists and the result says nothing. With bilinear elements, `g` must be a
 straight line along each held edge. The Python producer `plate_error_certificate` builds
-the flux as a fixed part (`−∫ f dx` or `−∫ f dy`) plus the curl of a fitted biquadratic `ψ`; the
+the flux as a fixed part (a running integral of `c u_h − f` along each row or column of cells)
+plus the curl of a fitted biquadratic `ψ`; the
 balance then holds exactly whatever `ψ` is. Keeping `ψ` constant along each insulated edge makes
 the flux across it exactly 0.
 

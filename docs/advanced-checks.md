@@ -67,6 +67,7 @@ invented.
 | Chemical | Does a stirred tank reactor reach its conversion for every rate and residence time? | `robust` | [`robust_reactor.py`](../examples/python/robust_reactor.py) |
 | Chemical | Does a heat exchanger meet its duty for every temperature difference? | `robust` | [`robust_lmtd.py`](../examples/python/robust_lmtd.py) |
 | Chemical | Is a finite element concentration in a catalyst slab within 0.02 of the true one? | `bar-error` | [`new_checks_by_field.py`](../examples/python/new_checks_by_field.py) |
+| Nuclear | How wrong can a finite element neutron flux be (one-group diffusion, quarter model)? | `plate-error` | [`plate_error_diffusion.py`](../examples/python/plate_error_diffusion.py) |
 | Mechanical | How wrong can the temperature field of a heated plate be (energy of the error)? | `plate-error` | [`plate_error_heat.py`](../examples/python/plate_error_heat.py) |
 | Civil | Is each of the three natural frequencies of a frame within 1 % of the computed value? | `mode-frequencies` | [`mode_frequencies_frame.py`](../examples/python/mode_frequencies_frame.py) |
 | Civil | Do the natural frequencies of a frame stay 10 % away from the speed of a fan on its roof? | `frequency-bands` | [`frequency_bands_frame.py`](../examples/python/frequency_bands_frame.py) |

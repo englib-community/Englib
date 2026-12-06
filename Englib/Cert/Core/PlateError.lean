@@ -68,6 +68,8 @@ structure PlateErrorLit where
   sx : Array (Array (Array (Array RatLit)))
   /-- Second part of the balanced flux, per cell. -/
   sy : Array (Array (Array (Array RatLit)))
+  /-- Coefficient of `u` (0 if left out). -/
+  c : Option RatLit := none
   /-- The value of `u` on the held edges (0 if left out). -/
   g : Option (Array (Array RatLit)) := none
   /-- The insulated edges, among `"left"`, `"right"`, `"bottom"`, `"top"` (none if left out). -/
@@ -90,7 +92,7 @@ def plateOf (c : PlateErrorLit) : Hypercircle2.Plate :=
   ⟨c.a.toRat, poly2Of c.f, c.x.size - 1, c.y.size - 1, fun i => (c.x.getD i ⟨0, 1⟩).toRat,
     fun j => (c.y.getD j ⟨0, 1⟩).toRat, cellPoly c.uh, cellPoly c.sx, cellPoly c.sy,
     poly2Of (c.g.getD #[]), ins.contains "left", ins.contains "right", ins.contains "bottom",
-    ins.contains "top"⟩
+    ins.contains "top", (c.c.getD ⟨0, 1⟩).toRat⟩
 
 /-- A checked certificate. -/
 structure VerifiedPlateError where
@@ -105,8 +107,8 @@ structure VerifiedPlateError where
 
 /-- **The energy of the error is at most `tol²`**: for every exact solution `u` (with continuous
 second derivatives on the plate, `u = g` on the held edges and no flow across the insulated ones,
-`Hypercircle2.Plate.Sol`), `Σ ∫ a |∇u − ∇u_h|² ≤ tol²` over the
-cells. -/
+`Hypercircle2.Plate.Sol`), `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over
+the cells. -/
 theorem VerifiedPlateError.energy_le (V : VerifiedPlateError) (S : V.P.Sol) :
     ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M, S.energy i j ≤ (V.tol : ℝ) ^ 2 :=
   (S.energy_le (Hypercircle2.Plate.facts V.ok)).trans (by exact_mod_cast V.bound)
@@ -139,6 +141,7 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
   let P := plateOf c
   let tol := c.tol.toRat
   unless decide (0 < P.a) do throw "a: must be above 0"
+  unless decide (0 ≤ P.c) do throw "c: must be at least 0"
   unless decide (0 < tol) do throw "tol: must be above 0"
   for i in [0:N] do
     unless decide (P.x i < P.x (i + 1)) do throw "x: must increase"
@@ -146,8 +149,10 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
     unless decide (P.y j < P.y (j + 1)) do throw "y: must increase"
   for i in [0:N] do
     for j in [0:M] do
-      unless Poly2.isZero (Poly2.add (Poly2.add (Poly2.dx (P.sx i j)) (Poly2.dy (P.sy i j))) P.f)
-        do throw s!"cell ({i}, {j}): the flux does not balance the load (∂sx/∂x + ∂sy/∂y + f ≠ 0)"
+      unless Poly2.isZero (Poly2.add (Poly2.add (Poly2.add (Poly2.dx (P.sx i j))
+          (Poly2.dy (P.sy i j))) P.f) (Poly2.smul (-P.c) (P.uh i j))) do
+        throw s!"cell ({i}, {j}): the flux does not balance the load \
+          (∂sx/∂x + ∂sy/∂y ≠ c uh − f)"
       unless P.cellOk i j do
         throw s!"cell ({i}, {j}): uh is not continuous or differs from g on a held edge, or \
           the normal flux jumps across an edge or is not 0 on an insulated one"
