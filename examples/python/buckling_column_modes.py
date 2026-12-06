@@ -3,7 +3,8 @@
 ends, 1 m long, bending stiffness EI = 1 kN·m², under an axial load of 1 kN (the reference
 load). It is cut into 8 beam elements (cubic shapes). The checker proves, with exact fractions,
 in which range each of the first three buckling factors of this model lies, and that the column
-is stable up to the factor 9.
+is stable up to the factor 9. It also proves that the computed buckled shapes are close to the
+true shapes of the model (MAC, weighted by the stiffness).
 
 For a pinned column, Euler's formula gives the factors π², 4π², 9π² (about 9.87, 39.5 and 88.8).
 The beam elements give values a little above these, and the error grows with the mode number.
@@ -23,7 +24,8 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, buckling_brackets, buckling_certificate, check
+from englib_cert import (ENGLIB_HOME, buckling_brackets, buckling_certificate,
+                         buckling_shapes, check)
 
 EI = F(1)                 # bending stiffness, kN·m²
 LENGTH = F(1)             # m
@@ -57,17 +59,28 @@ def beam_matrices():
 
 K, KG = beam_matrices()
 CLAIMS = buckling_brackets(K, KG, COUNT, rel=0.001)
-GOOD = {"buckling_column_modes": buckling_certificate(K=K, KG=KG, factor=FACTOR, modes=CLAIMS)}
+SHAPES = buckling_shapes(K, KG, COUNT)
+GOOD = {"buckling_column_modes": buckling_certificate(K=K, KG=KG, factor=FACTOR, modes=CLAIMS),
+        "buckling_column_shapes": buckling_certificate(K=K, KG=KG, factor=FACTOR,
+                                                       modes=SHAPES)}
 # Claiming the second buckling factor lies where the first one is: refused.
 _bad_claims = [CLAIMS[0], (2, CLAIMS[0][1], CLAIMS[0][2])]
+# A shape spoiled by mixing in the second shape, still claiming the same MAC: refused.
+_k, _lo, _hi, _v, _mac = SHAPES[0]
+_spoiled = [a + F(1, 5) * b for a, b in zip(_v, SHAPES[1][3])]
 BAD = {"buckling_column_modes_wrong": buckling_certificate(K=K, KG=KG, factor=FACTOR,
-                                                           modes=_bad_claims)}
+                                                           modes=_bad_claims),
+       "buckling_column_shapes_spoiled": buckling_certificate(
+           K=K, KG=KG, factor=FACTOR, modes=[(_k, _lo, _hi, _spoiled, _mac)])}
 
 
 def main() -> int:
     print("mode   proved range            Euler (exact column)")
     for k, lo, hi in CLAIMS:
         print(f"{k:4d}   [{float(lo):8.4f}, {float(hi):8.4f})   {(k * math.pi) ** 2:8.4f}")
+    print("\nshape  range                   proved MAC")
+    for k, lo, hi, _, mac in SHAPES:
+        print(f"{k:4d}   [{float(lo):8.4f}, {float(hi):8.4f})   {float(mac):.12f}")
     print()
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]

@@ -1828,6 +1828,9 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard Cert.buckleOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 (1 / 2) (3 / 2)
 #guard Cert.buckleOk !![2, -1; -1, 2] !![1, 0; 0, 1] 2 (5 / 2) 4
 #guard !Cert.buckleOk !![2, -1; -1, 2] !![1, 0; 0, 1] 2 (1 / 2) (3 / 2)
+-- Buckled shapes: [1, 1] is the true first shape (MAC 1); [1, 1/2] is too far off for 0.99.
+#guard Cert.bShapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 (1 / 2) (5 / 2) ![1, 1] (99 / 100)
+#guard !Cert.bShapeOk !![2, -1; -1, 2] !![1, 0; 0, 1] 1 (1 / 2) (5 / 2) ![1, 1 / 2] (99 / 100)
 
 -- Plate error, one cell [0, 1]²: uh = 0, load f = 1, flux (−x, 0). It balances the load, and
 -- η² = ∫∫ x² = 1/3.

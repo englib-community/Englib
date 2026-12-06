@@ -13,6 +13,10 @@ All notable changes to Englib are documented here. The format follows
   range, proved by counting negative pivots (`ModeCount.card_buckle`,
   `Cert.Core.BucklingModes`). Example: the first three buckling loads of a pinned column with
   8 beam elements, next to Euler's values.
+- `buckling`: a claim can carry a computed buckled shape and a lowest MAC (weighted by the
+  stiffness). The checker proves the shape is that close to the true one
+  (`VerifiedBucklingModes.shape`). Example: the first three shapes of the column, MAC at least
+  0.999999999998.
 - `plate-error`: plates of several materials. `a`, `c` and the load can be given per cell
   (`aCells`, `cCells`, `fCells`). The exact solution only needs to be smooth inside each cell,
   with the same value and flow on both sides of each cell edge, so the jump in slope at a

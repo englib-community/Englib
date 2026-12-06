@@ -2207,6 +2207,58 @@ def buckling_brackets(K, KG, count, rel=0.01, digits=6):
     return out
 
 
+def buckling_shapes(K, KG, count, digits=9):
+    """Claims ``(mode, lo, hi, shape, mac)`` for the lowest ``count`` buckling factors. Each
+    range runs from halfway between the factor and the one below to halfway to the one above,
+    so it holds this factor alone. The shape comes from inverse iteration; ``mac`` is the bound
+    the checker can prove (the MAC weighs by the stiffness ``K``), rounded down. Floats, not
+    trusted: the checker proves everything again with exact fractions."""
+    import math
+    n = len(K)
+    Kf = [[float(v) for v in r] for r in K]
+    Gf = [[float(v) for v in r] for r in KG]
+    mus = [_eig_lam(Kf, Gf, k) for k in range(1, min(count + 1, n) + 1)]
+    if count >= n:
+        mus.append(2 * mus[-1])
+    out = []
+    for k in range(1, count + 1):
+        mu = mus[k - 1]
+        lo = mu / 2 if k == 1 else (mus[k - 2] + mu) / 2
+        hi = (mu + mus[k]) / 2
+        sh = mu * (1 - 1e-7)
+        A = [[Kf[i][j] - sh * Gf[i][j] for j in range(n)] for i in range(n)]
+        x = [1.0] * n
+        for _ in range(4):
+            y = _solve(A, [sum(Gf[i][j] * x[j] for j in range(n)) for i in range(n)])
+            big = max(abs(t) for t in y)
+            x = [t / big for t in y]
+        lo_q = Fraction(math.ceil(lo * (1 + 1e-6) * 10 ** 6), 10 ** 6)
+        hi_q = Fraction(math.floor(hi * (1 - 1e-6) * 10 ** 6), 10 ** 6)
+        v = [Fraction(round(t * 10 ** digits), 10 ** digits) for t in x]
+        out.append((k, lo_q, hi_q, v, _buckle_mac_bound(K, KG, lo_q, hi_q, v)))
+    return out
+
+
+def _buckle_mac_bound(K, KG, lo, hi, v):
+    """The MAC the checker can prove for buckled shape ``v`` in range ``[lo, hi)``, rounded
+    down. The pair is ``(−KG, K)`` with ``λ = −1/μ``."""
+    import math
+    n = len(K)
+    Kq = [[Fraction(x) for x in r] for r in K]
+    Gq = [[-Fraction(x) for x in r] for r in KG]
+    Gv = [sum(Gq[i][j] * v[j] for j in range(n)) for i in range(n)]
+    Kv = [sum(Kq[i][j] * v[j] for j in range(n)) for i in range(n)]
+    q = sum(v[i] * Kv[i] for i in range(n))
+    lam = sum(v[i] * Gv[i] for i in range(n)) / q
+    r = [Gv[i] - lam * Kv[i] for i in range(n)]
+    w = _solve([[float(x) for x in row] for row in Kq], [float(x) for x in r])
+    rho = sum(float(r[i]) * w[i] for i in range(n))
+    a, b = -1 / float(lo), -1 / float(hi)
+    gam = min(float(lam) - a, b - float(lam))
+    bound = rho / (gam ** 2 * float(q))
+    return Fraction(math.floor((1 - 2 * bound - 1e-12) * 10 ** 12), 10 ** 12)
+
+
 def buckling_certificate(*, K, KG, factor, trial=None, required=None, level=None, load=None,
                          displacement=None, limit=None, modes=None) -> dict:
     """A ``buckling`` certificate (stiffness matrices, load factor).
@@ -2214,7 +2266,9 @@ def buckling_certificate(*, K, KG, factor, trial=None, required=None, level=None
     ``level``, ``load``, ``displacement`` and ``limit`` (all four or none) add a second-order
     check: ``(K - level KG) displacement = load`` and every ``|displacement| <= limit``.
     ``modes``, claims ``(mode, lo, hi)``, says buckling factor number ``mode`` (1 is the lowest)
-    lies in ``[lo, hi)``; ``buckling_brackets`` gives such claims."""
+    lies in ``[lo, hi)``; ``buckling_brackets`` gives such claims. A claim
+    ``(mode, lo, hi, shape, mac)`` also says the MAC between ``shape`` and the true buckled
+    shape is at least ``mac`` (``buckling_shapes`` gives such claims)."""
     cert = {"kind": "buckling", "K": [[_rat(Fraction(x)) for x in row] for row in K], "KG": [[_rat(Fraction(x)) for x in row] for row in KG], "factor": _rat(Fraction(factor))}
     if trial is not None:
         cert["trial"] = [_rat(Fraction(x)) for x in trial]
@@ -2226,8 +2280,14 @@ def buckling_certificate(*, K, KG, factor, trial=None, required=None, level=None
         cert["displacement"] = [_rat(Fraction(x)) for x in displacement]
         cert["limit"] = _rat(Fraction(limit))
     if modes is not None:
-        cert["modes"] = [{"mode": int(m[0]), "lo": _rat(_frac(m[1], 10**12)),
-                          "hi": _rat(_frac(m[2], 10**12))} for m in modes]
+        cert["modes"] = []
+        for m in modes:
+            d = {"mode": int(m[0]), "lo": _rat(_frac(m[1], 10**12)),
+                 "hi": _rat(_frac(m[2], 10**12))}
+            if len(m) > 3:
+                d["shape"] = [_rat(_frac(x, 10**12)) for x in m[3]]
+                d["mac"] = _rat(_frac(m[4], 10**12))
+            cert["modes"].append(d)
     return cert
 
 

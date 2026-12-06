@@ -9,7 +9,8 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
 - **`linear-system`** and **`potential-network`**: the answer of a real solver, computed with
   rounding errors, is within a proved distance of the exact answer, and within its limits.
 - **`buckling`**: a structure is stable up to a load factor, and not stable above another one;
-  each of its first buckling factors lies in a given range.
+  each of its first buckling factors lies in a given range, and a computed buckled shape is
+  close to the true one.
   Optionally, its sway under a side load or an initial crookedness is checked at a load level
   (second-order analysis).
 - **`plastic-collapse`**: the load a ductile frame can carry is bracketed from both sides.

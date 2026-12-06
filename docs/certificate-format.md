@@ -1524,6 +1524,13 @@ number of buckling factors below that value (Sylvester's law of inertia,
 `Englib/Cert/Core/BucklingModes.lean`. The Python helper `buckling_brackets` finds the ranges.
 This says where the factors of the model lie, not how the structure behaves after buckling.
 
+**Buckled shapes**: a claim can also carry a computed `shape` and a lowest `mac`. The checker then
+needs the factor to be alone in its range (exactly `k − 1` factors below `lo`, `k` below `hi`).
+It proves that the MAC between `shape` and the true buckled shape is at least `mac`. The MAC
+here weighs by the stiffness: `(φᵀ K v)² / (vᵀ K v)` with `φᵀ K φ = 1`. The proof is the one for
+vibration shapes (`ModeShape`), applied to the pair `(−KG, K)`. The Python helper
+`buckling_shapes` gives such claims.
+
 # Trajectory certificates
 
 A `trajectory` certificate gives the path a solver computed for a system of differential equations `x' = F(t, x, p)`: the `equations` (one formula per name in `state`), the `parameters` and their ranges, the `times` and the solver's `states` at those times, optional `midStates` (the state at the middle of each step), the `startError` (how far the true start may be from the first state, as the largest difference of one value) and a `radius`. In each equation, inputs `0` to `n − 1` are the state values, input `n` is the time and the inputs after it are the parameters. `low` and `high` (optional; one entry per state value, `null` for none) are limits. Schema:

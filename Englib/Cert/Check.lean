@@ -531,7 +531,9 @@ def simpleKindsB (kind contents : String) :
     let W ← verifyBucklingModes lit
     let modes := match W with
       | some W => String.join (W.claims.map fun (c : ℕ × ℚ × ℚ) =>
-          s!"; buckling factor {c.1} lies in [{showDec c.2.1 4}, {showDecUp c.2.2 4})")
+          s!"; buckling factor {c.1} lies in [{showDec c.2.1 4}, {showDecUp c.2.2 4})") ++
+        String.join (W.shapes.map fun (s : ℕ × ℚ × ℚ × (Fin W.n → ℚ) × ℚ) =>
+          s!"; buckled shape {s.1} has MAC at least {showDec s.2.2.2.2 9} with the true one")
       | none => ""
     pure ("stable-up-to-factor",
       s!"  (stable for every load factor up to {showDec V.factor 4}{modes}{

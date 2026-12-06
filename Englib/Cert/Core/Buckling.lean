@@ -60,6 +60,10 @@ structure BuckleClaimLit where
   lo : RatLit
   /-- Upper end. -/
   hi : RatLit
+  /-- A computed buckled shape (optional; with `mac`). -/
+  shape : Option (Array RatLit) := none
+  /-- The lowest MAC claimed between `shape` and the true buckled shape. -/
+  mac : Option RatLit := none
   deriving FromJson, ToJson, Repr
 
 /-- Raw (untrusted) certificate. -/
