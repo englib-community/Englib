@@ -1938,7 +1938,11 @@ class Formula:
 
     @staticmethod
     def _w(x) -> "Formula":
-        return x if isinstance(x, Formula) else Formula({"const": _rat(Fraction(x))})
+        if isinstance(x, Formula):
+            return x
+        if isinstance(x, float):
+            x = Fraction(repr(x))
+        return Formula({"const": _rat(Fraction(x))})
 
     def _op(self, op: str, *args) -> "Formula":
         return Formula({"op": op, "args": [Formula._w(a).tree for a in args]})
@@ -1953,8 +1957,56 @@ class Formula:
     def __rtruediv__(self, o): return self._op("div", o, self)
     def __neg__(self): return self._op("neg", self)
 
-    def __pow__(self, n: int) -> "Formula":
+    def __pow__(self, n) -> "Formula":
+        if isinstance(n, Formula):
+            return exp(n * log(self))
+        if n == 0.5:
+            return sqrt(self)
+        if n != int(n):
+            raise ValueError(f"power {n}: only whole powers and 0.5 (square root) are allowed; "
+                             "write exp(p * log(x)) for x ** p with x > 0")
+        if n < 0:
+            return 1 / Formula({"op": "pow", "args": [self.tree], "n": -int(n)})
         return Formula({"op": "pow", "args": [self.tree], "n": int(n)})
+
+    def __rpow__(self, base) -> "Formula":
+        return exp(self * log(Formula._w(base)))
+
+    def __pos__(self):
+        return self
+
+    def __bool__(self):
+        raise TypeError("a formula has no true/false value: write it without `if`, `min` or `max` "
+                        "(Englib checks one formula over whole ranges of its inputs)")
+
+    def __float__(self):
+        raise TypeError("a formula is not a number here: use numpy (np.sqrt, np.exp, ...) or "
+                        "englib_cert.sqrt, not the math module")
+
+    # numpy: np.sqrt(f), np.exp(f), f * array scalar ... build formulas too.
+    __array_priority__ = 1000
+
+    def __array_ufunc__(self, ufunc, method, *args, **kwargs):
+        if method != "__call__" or kwargs:
+            return NotImplemented
+        one = {"sqrt": sqrt, "exp": exp, "log": log, "sin": sin, "cos": cos, "tan": tan,
+               "arctan": atan, "arcsin": asin, "arccos": acos, "negative": lambda a: -a,
+               "positive": lambda a: a, "square": lambda a: a ** 2,
+               "reciprocal": lambda a: 1 / a, "log10": lambda a: log(a) / log(Formula._w(10))}
+        two = {"add": lambda a, b: a + b, "subtract": lambda a, b: a - b,
+               "multiply": lambda a, b: a * b, "true_divide": lambda a, b: a / b,
+               "divide": lambda a, b: a / b, "power": lambda a, b: a ** b}
+        args = [a.item() if hasattr(a, "item") and getattr(a, "ndim", 1) == 0 else a
+                for a in args]
+        args = [Formula._w(float(a)) if type(a).__module__ == "numpy" else a for a in args]
+        if ufunc.__name__ in one and len(args) == 1:
+            return one[ufunc.__name__](Formula._w(args[0]))
+        if ufunc.__name__ in two and len(args) == 2:
+            a, b = args
+            if ufunc.__name__ == "power" and not isinstance(b, Formula):
+                return Formula._w(a) ** b
+            return two[ufunc.__name__](Formula._w(a), Formula._w(b))
+        raise TypeError(f"numpy.{ufunc.__name__} is not available in an Englib formula")
 
 
 def sqrt(f) -> Formula:
@@ -3088,6 +3140,10 @@ class CheckResult:
     irr_bracket: str | None = None
     #: Lyapunov with a disturbance: the proved ultimate bound on every x[k]ᵢ², "num/den"
     ultimate_bound: str | None = None
+    #: what was proved (or why not), in words
+    summary: str | None = None
+    #: what the proof assumes and must be checked by other means
+    evidence_needed: list | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -3121,7 +3177,8 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
                                    o.get("rho"), o.get("alpha"), o.get("tolerance"),
                                    o.get("supply"), o.get("slackInjection"),
                                    o.get("lambda"), o.get("upper"), o.get("npv"),
-                                   o.get("irrBracket"), o.get("ultimateBound")))
+                                   o.get("irrBracket"), o.get("ultimateBound"),
+                                   o.get("summary"), o.get("evidenceNeeded")))
     return results
 
 

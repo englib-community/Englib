@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
+  one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
+  `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block
+  that checks many results at once (`with englib.checks()`). The same checks from MATLAB and
+  Octave (`matlab/+englib`) and Mathematica (`mathematica/Englib.wl`, not tested), through
+  `python3 -m englib`. Examples with proved and refused cases in Python, a notebook and
+  Octave. The checker's JSON output now has a `summary` of what was proved.
 - `mode-frequencies`: a claim can carry a computed mode shape and a lowest MAC. The checker
   proves the mode is alone in its range and the (mass-weighted) MAC with the true mode is at
   least the claimed value (`Core.ModeShape`). Example: the three mode shapes of a frame.

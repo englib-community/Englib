@@ -1,0 +1,89 @@
+"""Run one Englib check from a JSON request: the bridge for MATLAB, Octave and Mathematica.
+
+    python3 -m englib REQUEST.json        (or the request on standard input)
+
+The request is ``{"check": NAME, "args": {...}}`` with NAME one of solve, frequencies,
+buckling, within, root, linprog and ivp, and the arguments of the function of that name in
+`englib`. Numbers may be JSON numbers or text: "0.1", "1/3" and "2.5e-3" are read exactly.
+Formulas are text, such as "w*L^2/8/557e-6".
+
+The answer, on standard output, is one JSON object: ``ok``, ``what``, ``summary``, ``error``,
+``evidence`` and ``value``. The exit status is 0 when the claim is proved, 1 when it is not,
+and 2 when the request itself is wrong.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+
+import englib
+
+
+def _plain(v):
+    """A JSON-friendly copy of a result value (numpy arrays become lists)."""
+    if hasattr(v, "tolist"):
+        return v.tolist()
+    if isinstance(v, (list, tuple)):
+        return [_plain(x) for x in v]
+    if isinstance(v, (int, float, str)) or v is None:
+        return v
+    return None
+
+
+def _pairs(v):
+    """Ranges sent as two-element lists become tuples; single values stay."""
+    return tuple(v) if isinstance(v, list) and len(v) == 2 else v
+
+
+def run(req: dict) -> dict:
+    """Do one check; return the answer as a dictionary."""
+    check, args = req["check"], dict(req.get("args", {}))
+    args["strict"] = False
+    for k in ("count", "split", "den"):
+        if k in args:
+            args[k] = int(args[k])
+    if "rel" in args:
+        args["rel"] = float(englib._q(args["rel"]))
+    if check in ("within", "root"):
+        for k, v in list(args.pop("ranges", {}).items()):
+            args[k] = _pairs(v)
+        if check == "within":
+            fn = args.pop("formula")
+            p = englib.within(fn, **args)
+        else:
+            fn, x = args.pop("formula"), args.pop("x")
+            p = englib.root(fn, _pairs(x), **args)
+    elif check == "ivp":
+        t, Y = args.pop("t"), args.pop("y")
+        rhs = args.pop("equations")
+        for k, v in list(args.pop("parameters", {}).items()):
+            args[k] = _pairs(v)
+        p = englib.ivp(list(rhs), (t, Y), **args)
+    elif check == "frequencies":
+        if "avoid" in args:
+            args["avoid"] = [tuple(b) for b in args["avoid"]]
+        p = englib.frequencies(**args)
+    elif check in ("solve", "buckling", "linprog"):
+        p = getattr(englib, check)(**args)
+    else:
+        raise ValueError(f"unknown check {check!r}: use solve, frequencies, buckling, within, "
+                         "root, linprog or ivp")
+    return {"ok": bool(p.ok), "what": p.what, "summary": p.summary, "error": p.error,
+            "evidence": p.evidence, "value": _plain(p.value)}
+
+
+def main(argv: list[str]) -> int:
+    try:
+        text = open(argv[1]).read() if len(argv) > 1 else sys.stdin.read()
+        ans = run(json.loads(text))
+    except Exception as e:                     # a wrong request: say what is wrong
+        print(json.dumps({"ok": False, "what": "request", "summary": "",
+                          "error": f"{type(e).__name__}: {e}", "evidence": [], "value": None}))
+        return 2
+    print(json.dumps(ans))
+    return 0 if ans["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

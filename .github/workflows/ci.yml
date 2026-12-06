@@ -74,10 +74,14 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install gfortran
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy scipy
+      - name: Install gfortran and Octave
         run: |
           sudo apt-get update
-          sudo apt-get install -y gfortran
+          sudo apt-get install -y gfortran octave
       - name: Certificate corpus and all language examples
         run: examples/run_all.sh
 
@@ -96,14 +100,17 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install --quiet nbconvert ipykernel numpy matplotlib
-      - name: Run notebook top to bottom
+      - run: pip install --quiet nbconvert ipykernel numpy scipy matplotlib
+      - name: Run the notebooks top to bottom
         working-directory: examples/python
-        run: jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" Englib_truss_certificates.ipynb
+        run: |
+          for nb in Englib_truss_certificates.ipynb Englib_daily_usage.ipynb; do
+            jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP" "$nb"
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: executed-notebook
-          path: ${{ runner.temp }}/Englib_truss_certificates.ipynb
+          path: ${{ runner.temp }}/*.ipynb
 
   paper:
     name: Build the paper

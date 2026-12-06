@@ -633,8 +633,8 @@ def simpleKindsB (kind contents : String) :
       | none => "no lower limit asked"
     let bands := V.bands.map fun (a, b) => s!"[{showDec a 6}, {showDecUp b 6}]"
     pure ("frequencies-out-of-bands",
-      s!"  ({above}; none lies in {if bands.isEmpty then "no band" else
-        ", ".intercalate bands} Hz; ",
+      s!"  ({above}{if bands.isEmpty then "" else
+        s!"; none lies in {", ".intercalate bands} Hz"}; ",
       ["K and M are the right model of the structure (stiffness, mass, supports)",
         "the bands cover every exciting frequency, with margins",
         "damping and nonlinear effects are not included"])
@@ -676,8 +676,10 @@ def run (args : List String) : IO UInt32 := do
       return 2
     let report (ok : Bool) (fields : List (String × Json)) (text : String) : IO Unit := do
       if json then
+        let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
         IO.println <| Json.compress <|
-          Json.mkObj ([("file", toJson path), ("ok", toJson ok)] ++ fields)
+          Json.mkObj ([("file", toJson path), ("ok", toJson ok), ("summary", toJson summary)] ++
+            fields)
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
     let kind := (certKind contents).toOption.getD "truss-equilibrium"

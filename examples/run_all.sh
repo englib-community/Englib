@@ -53,7 +53,12 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 worker_dose.py >/dev/null) && record python-worker-dose PASS || record python-worker-dose FAIL
   (cd "$HERE/python" && python3 equilibrium.py >/dev/null) && record python-equilibrium PASS || record python-equilibrium FAIL
   (cd "$HERE/python" && python3 digital_controller.py >/dev/null) && record python-digital_controller PASS || record python-digital_controller FAIL
+  (cd "$HERE/python" && python3 daily_usage.py >/dev/null) && record python-daily-usage PASS || record python-daily-usage FAIL
 else record python-lyapunov SKIPPED; fi
+
+if ! skip octave && command -v octave >/dev/null; then
+  (cd "$HERE/matlab" && octave --no-gui --quiet daily_usage.m) && record octave PASS || record octave FAIL
+else record octave SKIPPED; fi
 
 if ! skip cpp && command -v "${CXX:-g++}" >/dev/null; then
   (cd "$HERE/cpp" && make -s warren_truss && ./warren_truss 4 >/dev/null) && record cpp PASS || record cpp FAIL

@@ -63,7 +63,8 @@ scripts/englib-check examples/certificates/*.json
 examples/run_all.sh
 ```
 
-Then follow the **[tutorial](docs/tutorial.md)**. To add your own work, read the
+To check numpy, scipy, MATLAB or Octave results in one line, read
+**[daily usage](docs/daily-usage.md)**. Then follow the **[tutorial](docs/tutorial.md)**. To add your own work, read the
 **[beginner's guide](docs/beginners-guide.md)**.
 
 ## What is in Englib
@@ -967,6 +968,7 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
 
 * [Beginner's guide](docs/beginners-guide.md): your first contribution, from zero
 * [Tutorial](docs/tutorial.md): first certificate, first theorem
+* [Daily usage](docs/daily-usage.md): check numpy, scipy, MATLAB and Octave results in one line
 * [Certificate format](docs/certificate-format.md)
 * [Advanced checks by field](docs/advanced-checks.md)
 * [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md)

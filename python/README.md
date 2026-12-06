@@ -4,6 +4,17 @@ Python producers for [Englib](https://englib-community.github.io/Englib/)
 certificates: exact rational JSON that the Lean checker verifies. Standard
 library only.
 
+The package also holds `englib`, which checks numpy and scipy results in one
+line (it needs numpy and scipy: `pip install "./python[numpy]"`):
+
+```python
+import numpy as np, englib
+u = np.linalg.solve(K, f)
+englib.solve(K, f, u, limit=0.018)     # proved, or raises englib.NotProven
+```
+
+See [daily usage](../docs/daily-usage.md).
+
 ```bash
 pip install "englib-cert @ git+https://github.com/englib-community/Englib@v0.5.0#subdirectory=python"
 ```

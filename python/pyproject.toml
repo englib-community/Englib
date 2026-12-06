@@ -19,9 +19,13 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+# englib (daily checks of numpy and scipy results) needs these; englib_cert does not.
+numpy = ["numpy", "scipy"]
+
 [project.urls]
 Homepage = "https://englib-community.github.io/Englib/"
 Source = "https://github.com/englib-community/Englib"
 
 [tool.setuptools]
-packages = ["englib_cert"]
+packages = ["englib_cert", "englib"]
