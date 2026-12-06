@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `plate-error`: plates of any shape made of grid cells (an L shape, holes, notches: `cells`),
+  and held or insulated per cell side (`insulatedX`, `insulatedY`), so an edge can be held on one
+  part and insulated on another. The Python producer builds the balanced flux cell by cell (side
+  flows by least squares, made exact along a spanning tree), so it works on any such shape.
+  Limit: the proof still needs a solution that is smooth up to each cell's corners, which fails
+  at inner corners and where an edge changes from held to insulated.
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block

@@ -3226,13 +3226,14 @@ def _p2_dy(p):
 
 def _p2_antix(p):
     """The antiderivative in x that is 0 at x = 0."""
-    return [[]] + [[c / (k + 1) for c in p[k]] for k in range(len(p))]
+    return [[]] + [[Fraction(c) / (k + 1) for c in p[k]] for k in range(len(p))]
 
 
 def _p2_swap(p):
     """The same polynomial with x and y swapped."""
     m = max((len(r) for r in p), default=0)
-    return [[(p[k][j] if j < len(p[k]) else 0) for k in range(len(p))] for j in range(m)]
+    return [[(p[k][j] if j < len(p[k]) else Fraction(0)) for k in range(len(p))]
+            for j in range(m)]
 
 
 def _p2_eval(p, x, y):
@@ -3309,35 +3310,96 @@ def _per_cell(value, cells, N, M):
     return {(i, j): cells[i][j] for i in range(N) for j in range(M)}
 
 
+def _plate_shape(N, M, cells=None, insulated=(), insulated_x=None, insulated_y=None):
+    """The shape of a plate on an N x M grid of cells, as three tables.
+
+    ``inside[(i, j)]``: cell (i, j) is part of the plate (``cells[i][j]``; all cells if
+    ``cells`` is None). ``insX[(i, j)]``: the side on the line ``x = x[i]`` in row ``j`` is
+    insulated; ``insY[(i, j)]``: the side on ``y = y[j]`` in column ``i``. These come from
+    ``insulated_x`` / ``insulated_y`` (a table or a function ``(i, j) -> bool``) when given, else
+    from the edge names in ``insulated``. They matter only on the boundary of the plate."""
+    ins = set(insulated)
+    if not ins <= set(_EDGES):
+        raise ValueError(f"insulated: unknown edge in {sorted(ins)}")
+
+    def table(t, i, j):
+        return bool(t(i, j)) if callable(t) else bool(t[i][j])
+    inside = {(i, j): True if cells is None else table(cells, i, j)
+              for i in range(N) for j in range(M)}
+    insX = {(i, j): (table(insulated_x, i, j) if insulated_x is not None else
+                     (i == 0 and "left" in ins) or (i == N and "right" in ins))
+            for i in range(N + 1) for j in range(M)}
+    insY = {(i, j): (table(insulated_y, i, j) if insulated_y is not None else
+                     (j == 0 and "bottom" in ins) or (j == M and "top" in ins))
+            for i in range(N) for j in range(M + 1)}
+    return inside, insX, insY
+
+
+def _boundary_sides(N, M, inside):
+    """The sides on the boundary of the plate: ``("x", i, j)`` on the line ``x = x[i]`` in row
+    ``j``, ``("y", i, j)`` on ``y = y[j]`` in column ``i``; each with its cell in the plate."""
+    def isin(i, j):
+        return 0 <= i < N and 0 <= j < M and inside[(i, j)]
+    out = {}
+    for i in range(N + 1):
+        for j in range(M):
+            a, b = isin(i - 1, j), isin(i, j)
+            if a != b:
+                out[("x", i, j)] = (i - 1, j) if a else (i, j)
+    for i in range(N):
+        for j in range(M + 1):
+            a, b = isin(i, j - 1), isin(i, j)
+            if a != b:
+                out[("y", i, j)] = (i, j - 1) if a else (i, j)
+    return out
+
+
+def _shape_json(out, N, M, inside, insX, insY, custom):
+    """Write the shape into a certificate when it is not a plain rectangle."""
+    if custom:
+        out["cells"] = [[inside[(i, j)] for j in range(M)] for i in range(N)]
+        out["insulatedX"] = [[insX[(i, j)] for j in range(M)] for i in range(N + 1)]
+        out["insulatedY"] = [[insY[(i, j)] for j in range(M + 1)] for i in range(N)]
+
+
 def plate_fem(*, a, f, x, y, g=None, insulated=(), c=0, a_cells=None, c_cells=None,
-              f_cells=None):
+              f_cells=None, cells=None, insulated_x=None, insulated_y=None):
     """Bilinear finite elements for ``-a (u_xx + u_yy) + c u = f`` on the grid ``x`` by ``y``.
     For a plate of several materials, ``a_cells[i][j]``, ``c_cells[i][j]`` and ``f_cells[i][j]``
     give the values on cell ``(i, j)`` instead.
     ``f[k][m]`` is the coefficient of ``x^k y^m``. The edges named in ``insulated`` (``"left"``,
     ``"right"``, ``"bottom"``, ``"top"``) have no flow across them; the others are held at
-    ``u = g`` (a polynomial like ``f``; 0 if left out). Returns the node values ``U[i][j]`` at
-    ``(x[i], y[j])`` as floats (not trusted)."""
-    ins = set(insulated)
-    if ins >= set(_EDGES):
-        raise ValueError("at least one edge must be held")
+    ``u = g`` (a polynomial like ``f``; 0 if left out). Other shapes: ``cells[i][j]`` says which
+    cells are part of the plate, and ``insulated_x`` / ``insulated_y`` which sides are insulated
+    (see ``_plate_shape``). Returns the node values ``U[i][j]`` at ``(x[i], y[j])`` as floats
+    (not trusted; None at nodes outside the plate)."""
     N, M = len(x) - 1, len(y) - 1
+    inside, insX, insY = _plate_shape(N, M, cells, insulated, insulated_x, insulated_y)
+    bnd = _boundary_sides(N, M, inside)
+    if all((insX if k == "x" else insY)[(i, j)] for (k, i, j) in bnd):
+        raise ValueError("at least one side on the boundary must be held")
     A_c, C_c, F_c = (_per_cell(a, a_cells, N, M), _per_cell(c, c_cells, N, M),
                      _per_cell(f, f_cells, N, M))
     gp = [[float(t) for t in row] for row in (g or [])]
     held = {}
+    for (k, i, j) in bnd:
+        if not (insX if k == "x" else insY)[(i, j)]:
+            for nd in (((i, j), (i, j + 1)) if k == "x" else ((i, j), (i + 1, j))):
+                held[nd] = _p2_eval(gp, float(x[nd[0]]), float(y[nd[1]]))
     idx = {}
-    for i in range(N + 1):
-        for j in range(M + 1):
-            if _on_edges(i, j, N, M) - ins:
-                held[(i, j)] = _p2_eval(gp, float(x[i]), float(y[j]))
-            else:
-                idx[(i, j)] = len(idx)
+    for i in range(N):
+        for j in range(M):
+            if inside[(i, j)]:
+                for nd in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
+                    if nd not in held and nd not in idx:
+                        idx[nd] = len(idx)
     n = len(idx)
     K = [[0.0] * n for _ in range(n)]
     F = [0.0] * n
     for i in range(N):
         for j in range(M):
+            if not inside[(i, j)]:
+                continue
             x0, x1, y0, y1 = float(x[i]), float(x[i + 1]), float(y[j]), float(y[j + 1])
             hx, hy = x1 - x0, y1 - y0
             ff = [[float(t) for t in row] for row in F_c[(i, j)]]
@@ -3363,8 +3425,9 @@ def plate_fem(*, a, f, x, y, g=None, insulated=(), c=0, a_cells=None, c_cells=No
                         else:
                             F[ra] -= kab * held[node]
     sol = _solve(K, F) if n else []
-    return [[sol[idx[(i, j)]] if (i, j) in idx else held[(i, j)] for j in range(M + 1)]
+    return [[sol[idx[(i, j)]] if (i, j) in idx else held.get((i, j)) for j in range(M + 1)]
             for i in range(N + 1)]
+
 
 
 def _p2_along(p, edge, at):
@@ -3382,173 +3445,282 @@ def _p2_along(p, edge, at):
 
 
 def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=None,
-                            digits=12, a_cells=None, c_cells=None, f_cells=None) -> dict:
+                            digits=12, a_cells=None, c_cells=None, f_cells=None, cells=None,
+                            insulated_x=None, insulated_y=None) -> dict:
     """A ``plate-error`` certificate for ``-a (u_xx + u_yy) + c u = f`` on the grid ``x`` by ``y``,
     with the bilinear finite element solution of node values ``U[i][j]`` (``plate_fem`` gives
     them). The edges named in ``insulated`` have no flow across them; the others are held at
-    ``u = g`` (0 if left out), which must be a straight line along each held edge (bilinear
-    elements match nothing else exactly).
+    ``u = g`` (0 if left out), which must be a straight line along each held side (bilinear
+    elements match nothing else exactly). ``a_cells``, ``c_cells`` and ``f_cells`` (indexed
+    ``[i][j]``) give per-cell values for a plate of several materials.
 
-    It builds a balanced flux: a fixed part that balances the load, plus the curl of a
-    biquadratic ``ψ`` fitted by least squares. The balance holds exactly whatever ``ψ`` is;
-    ``ψ`` is kept constant along each insulated edge, so no flux crosses it. ``tol`` defaults
-    to the bound found, rounded up. The checker proves that the energy of the error,
-    ``Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)``, is at most ``tol²`` for every exact solution
-    ``u`` that is smooth inside each cell. ``a_cells``, ``c_cells`` and ``f_cells`` (indexed
-    ``[i][j]``) give per-cell values for a plate of several materials."""
+    Other shapes: ``cells[i][j]`` says which cells are part of the plate (holes, notches, an L
+    shape), and ``insulated_x`` / ``insulated_y`` (tables or functions of ``(i, j)``) which sides
+    are insulated, so an edge can be held on one part and insulated on another (see
+    ``_plate_shape``). Each connected part of the plate needs at least one held side.
+
+    The balanced flux is built cell by cell. First, one number per cell side: how much flows
+    across it. These are chosen close to the flow of ``u_h`` (least squares), so that every cell
+    is balanced, and made exact along a spanning tree of the cells. Then, in each cell, a flux
+    with exactly those flows across its sides and the right divergence. Last, the curl of a
+    biquadratic ``ψ`` fitted by least squares, constant along each insulated stretch, brings it
+    closer to ``a ∇u_h``. The balance holds exactly whatever ``ψ`` is. ``tol`` defaults to the
+    bound found, rounded up. The checker proves that the energy of the error,
+    ``Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)`` over the cells of the plate, is at most ``tol²``
+    for every exact solution ``u`` that is smooth inside each cell."""
     def fr(v):
         return _frac(v, 10 ** digits)
-    ins = set(insulated)
-    if not ins <= set(_EDGES):
-        raise ValueError(f"insulated: unknown edge in {sorted(ins)}")
-    if ins >= set(_EDGES):
-        raise ValueError("at least one edge must be held")
+    NN, MM = len(x) - 1, len(y) - 1
+    custom = cells is not None or insulated_x is not None or insulated_y is not None
+    inside, insX, insY = _plate_shape(NN, MM, cells, insulated, insulated_x, insulated_y)
+    if not any(inside.values()):
+        raise ValueError("cells: no cell is part of the plate")
+    bnd = _boundary_sides(NN, MM, inside)
+
+    def insulated_side(s):
+        k, i, j = s
+        return s in bnd and (insX if k == "x" else insY)[(i, j)]
+    if all(insulated_side(s) for s in bnd):
+        raise ValueError("at least one side on the boundary must be held")
     a = fr(a)
     cc = fr(c)
     f = [[fr(t) for t in row] for row in f]
-    NN, MM = len(x) - 1, len(y) - 1
-    A_c = {k: fr(v) for k, v in _per_cell(a, a_cells, NN, MM).items()}
-    C_c = {k: fr(v) for k, v in _per_cell(cc, c_cells, NN, MM).items()}
-    F_c = {k: [[fr(t) for t in row] for row in v]
-           for k, v in _per_cell(f, f_cells, NN, MM).items()}
+    cells_ij = [(i, j) for i in range(NN) for j in range(MM) if inside[(i, j)]]
+    A_raw, C_raw, F_raw = (_per_cell(a, a_cells, NN, MM), _per_cell(cc, c_cells, NN, MM),
+                           _per_cell(f, f_cells, NN, MM))
+    A_c = {k: (fr(A_raw[k]) if inside[k] else Fraction(1)) for k in A_raw}
+    C_c = {k: (fr(C_raw[k]) if inside[k] else Fraction(0)) for k in C_raw}
+    F_c = {k: ([[fr(t) for t in row] for row in F_raw[k]] if inside[k] else []) for k in F_raw}
     gq = [[fr(t) for t in row] for row in (g or [])]
     xs = [fr(v) for v in x]
     ys = [fr(v) for v in y]
-    N, M = len(xs) - 1, len(ys) - 1
-    for e, at in (("left", xs[0]), ("right", xs[N]), ("bottom", ys[0]), ("top", ys[M])):
-        if e not in ins:
-            along = _p2_along(gq, e, at)
-            if any(c != 0 for c in along[2:]):
-                raise ValueError(f"g must be a straight line along the held {e} edge")
-    Uq = [[(Fraction(_p2_eval(gq, xs[i], ys[j])) if _on_edges(i, j, N, M) - ins
-            else fr(U[i][j])) for j in range(M + 1)] for i in range(N + 1)]
-    # The finite element solution on each cell, exactly.
+    N, M = NN, MM
+    held_nodes = set()
+    for s in bnd:
+        if insulated_side(s):
+            continue
+        k, i, j = s
+        along = _p2_along(gq, "left" if k == "x" else "bottom", xs[i] if k == "x" else ys[j])
+        if any(t != 0 for t in along[2:]):
+            raise ValueError(f"g must be a straight line along the held side {s}")
+        held_nodes.update(((i, j), (i, j + 1)) if k == "x" else ((i, j), (i + 1, j)))
+    Uq = {}
+    for (i, j) in cells_ij:
+        for nd in ((i, j), (i + 1, j), (i, j + 1), (i + 1, j + 1)):
+            Uq[nd] = (Fraction(_p2_eval(gq, xs[nd[0]], ys[nd[1]])) if nd in held_nodes
+                      else fr(U[nd[0]][nd[1]]))
+    # The finite element solution on each cell of the plate, exactly.
     uh = {}
-    for i in range(N):
-        for j in range(M):
-            p = []
-            for di in (0, 1):
-                for dj in (0, 1):
-                    lx = _lagrange([xs[i], xs[i + 1]], di)
-                    ly = _lagrange([ys[j], ys[j + 1]], dj)
-                    p = _p2_add(p, _p2_scale(Uq[i + di][j + dj], _p2_outer(lx, ly)))
-            uh[(i, j)] = p
-    # A fixed flux whose divergence is c u_h − f in every cell, continuous across the edges it
-    # crosses: a running integral along each row of cells (or each column). Its normal part is 0
-    # on the edge where the integral starts; choose that edge among the insulated ones.
-    rhs = {(i, j): _p2_add(_p2_scale(C_c[(i, j)], uh[(i, j)]), _p2_scale(-1, F_c[(i, j)]))
-           for i in range(N) for j in range(M)}
-    sp, spy = {}, {}
-    if not {"left", "right"} <= ins:
-        from_right = "right" in ins and "left" not in ins
-        for j in range(M):
-            run = []                                    # a polynomial in y alone
-            order = range(N - 1, -1, -1) if from_right else range(N)
-            for i in order:
-                G = _p2_antix(rhs[(i, j)])
-                g0 = [_p2_along(G, "left", xs[i])]
-                g1 = [_p2_along(G, "left", xs[i + 1])]
-                if from_right:      # P = run − ∫_x^{x_{i+1}} rhs
-                    sp[(i, j)] = _p2_add(run, _p2_add(G, _p2_scale(-1, g1)))
-                    run = _p2_add(run, _p2_add(g0, _p2_scale(-1, g1)))
-                else:               # P = run + ∫_{x_i}^x rhs
-                    sp[(i, j)] = _p2_add(run, _p2_add(G, _p2_scale(-1, g0)))
-                    run = _p2_add(run, _p2_add(g1, _p2_scale(-1, g0)))
-                spy[(i, j)] = []
-    else:
-        from_top = "top" in ins and "bottom" not in ins
-        for i in range(N):
-            run = []                                    # a polynomial in x alone
-            order = range(M - 1, -1, -1) if from_top else range(M)
-            for j in order:
-                G = _p2_swap(_p2_antix(_p2_swap(rhs[(i, j)])))
-                g0 = [[t] for t in _p2_along(G, "bottom", ys[j])]
-                g1 = [[t] for t in _p2_along(G, "bottom", ys[j + 1])]
-                if from_top:
-                    spy[(i, j)] = _p2_add(run, _p2_add(G, _p2_scale(-1, g1)))
-                    run = _p2_add(run, _p2_add(g0, _p2_scale(-1, g1)))
+    for (i, j) in cells_ij:
+        p = []
+        for di in (0, 1):
+            for dj in (0, 1):
+                lx = _lagrange([xs[i], xs[i + 1]], di)
+                ly = _lagrange([ys[j], ys[j + 1]], dj)
+                p = _p2_add(p, _p2_scale(Uq[(i + di, j + dj)], _p2_outer(lx, ly)))
+        uh[(i, j)] = p
+    rhs = {k: _p2_add(_p2_scale(C_c[k], uh[k]), _p2_scale(-1, F_c[k])) for k in cells_ij}
+    load = {(i, j): _p2_intrect(rhs[(i, j)], xs[i], xs[i + 1], ys[j], ys[j + 1])
+            for (i, j) in cells_ij}
+
+    # 1. The flow across each side (the normal part of the flux there, as one number). A cell
+    # gains (right − left) · height + (top − bottom) · width; it must equal its load.
+    def sides_of(i, j):
+        """(side, sign, length) for the four sides of cell (i, j)."""
+        hx, hy = xs[i + 1] - xs[i], ys[j + 1] - ys[j]
+        return [(("x", i + 1, j), 1, hy), (("x", i, j), -1, hy),
+                (("y", i, j + 1), 1, hx), (("y", i, j), -1, hx)]
+    free = {}                                   # side -> unknown number
+    for (i, j) in cells_ij:
+        for s, _, _ in sides_of(i, j):
+            if not insulated_side(s) and s not in free:
+                free[s] = len(free)
+    # Target: the mean flow of a ∇u_h across the side, averaged over the cells beside it.
+    target = [0.0] * len(free)
+    count = [0] * len(free)
+    for (i, j) in cells_ij:
+        xm, ym = float((xs[i] + xs[i + 1]) / 2), float((ys[j] + ys[j + 1]) / 2)
+        for s, sg, _ in sides_of(i, j):
+            if s in free:
+                k, si, sj = s
+                d = _p2_dx(uh[(i, j)]) if k == "x" else _p2_dy(uh[(i, j)])
+                at = (float(xs[si]), ym) if k == "x" else (xm, float(ys[sj]))
+                target[free[s]] += float(A_c[(i, j)]) * _p2_eval(
+                    [[float(t) for t in row] for row in d], *at)
+                count[free[s]] += 1
+    target = [t / max(n_, 1) for t, n_ in zip(target, count)]
+    # Spanning trees of the cells, grown from the cells with a held side.
+    parent, order = {}, []
+    for (i, j) in cells_ij:
+        for s, _, _ in sides_of(i, j):
+            if s in free and s in bnd and (i, j) not in parent:
+                parent[(i, j)] = (s, None)
+                order.append((i, j))
+    for c_ in order:                            # breadth first; `order` grows as we go
+        i, j = c_
+        for s, _, _ in sides_of(i, j):
+            if s in free and s not in bnd:
+                k, si, sj = s
+                if k == "x":
+                    nb = (i + 1, j) if si == i + 1 else (i - 1, j)
                 else:
-                    spy[(i, j)] = _p2_add(run, _p2_add(G, _p2_scale(-1, g0)))
-                    run = _p2_add(run, _p2_add(g1, _p2_scale(-1, g0)))
-                sp[(i, j)] = []
-    # psi: one unknown per node, except that all nodes of a chain of insulated edges share one.
-    parent = {}
+                    nb = (i, j + 1) if sj == j + 1 else (i, j - 1)
+                if nb not in parent:
+                    parent[nb] = (s, c_)
+                    order.append(nb)
+    for c_ in cells_ij:
+        if c_ not in parent:
+            raise ValueError(f"cell {c_}: this part of the plate has no held side, so the "
+                             "solution is not fixed")
+    # Least squares: the flows closest to the target (weighted by side length) that balance
+    # every cell, in floating point.
+    cid = {c_: k for k, c_ in enumerate(cells_ij)}
+    nc = len(cells_ij)
+    L = [[0.0] * nc for _ in range(nc)]
+    res = [float(load[c_]) for c_ in cells_ij]
+    col = {}                                    # side -> [(cell row, coefficient)]
+    for c_ in cells_ij:
+        for s, sg, ln in sides_of(*c_):
+            if s in free:
+                col.setdefault(s, []).append((cid[c_], sg * float(ln)))
+                res[cid[c_]] -= sg * float(ln) * target[free[s]]
+    for s, entries in col.items():
+        ln = abs(entries[0][1])
+        for r1, b1 in entries:
+            for r2, b2 in entries:
+                L[r1][r2] += b1 * b2 / ln
+    lam = _solve(L, res)
+    flow = {s: fr(target[free[s]] + sum(b * lam[r] for r, b in col[s]) / abs(col[s][0][1]))
+            for s in free}
+    # Make the balance exact: push each cell's leftover load down its tree to a held side.
+    left = {c_: load[c_] - sum(sg * ln * flow[s] for s, sg, ln in sides_of(*c_) if s in free)
+            for c_ in cells_ij}
+    for c_ in reversed(order):
+        s, p = parent[c_]
+        sg, ln = next((sg, ln) for t, sg, ln in sides_of(*c_) if t == s)
+        d = left[c_] / (sg * ln)
+        flow[s] += d
+        left[c_] = Fraction(0)
+        if p is not None:
+            sgp, lnp = next((sg2, ln2) for t, sg2, ln2 in sides_of(*p) if t == s)
+            left[p] -= sgp * lnp * d
+
+    # 2. In each cell, a flux with exactly these flows across its sides and divergence rhs.
+    sp, spy = {}, {}
+    for (i, j) in cells_ij:
+        x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
+        hx, hy = x1 - x0, y1 - y0
+        r = rhs[(i, j)]
+        G = _p2_swap(_p2_antix(_p2_swap(r)))                    # ∫_0^y r
+        gy0 = [[t] for t in _p2_along(G, "bottom", y0)]
+        gy1 = [[t] for t in _p2_along(G, "bottom", y1)]
+        my = _p2_scale(1 / hy, _p2_add(gy1, _p2_scale(-1, gy0)))  # mean over y, in x
+        m = load[(i, j)] / (hx * hy)
+        By = _p2_add(_p2_add(G, _p2_scale(-1, gy0)), _p2_scale(-1, _p2_mul(my, [[-y0, 1]])))
+        H = _p2_antix(_p2_add(my, [[-m]]))
+        h0 = _p2_along(H, "left", x0)
+        Ax = _p2_add(H, [[-(h0[0] if h0 else 0)]])
+        fl, fr_, fb, ft = (flow.get(("x", i, j), Fraction(0)),
+                           flow.get(("x", i + 1, j), Fraction(0)),
+                           flow.get(("y", i, j), Fraction(0)),
+                           flow.get(("y", i, j + 1), Fraction(0)))
+        sp[(i, j)] = _p2_add(Ax, [[fl - (fr_ - fl) * x0 / hx], [(fr_ - fl) / hx]])
+        spy[(i, j)] = _p2_add(By, [[fb - (ft - fb) * y0 / hy, (ft - fb) / hy]])
+
+    # 3. psi: one unknown per node of the plate, except that all nodes of a stretch of insulated
+    # sides share one, and one node of each connected part is fixed at 0.
+    parent_n = {}
 
     def find(v):
-        while parent.get(v, v) != v:
-            v = parent[v]
+        while parent_n.get(v, v) != v:
+            v = parent_n[v]
         return v
-    for I in range(2 * N + 1):
-        for J in range(2 * M + 1):
-            for e in _on_edges(I, J, 2 * N, 2 * M) & ins:
-                first = {"left": (0, 0), "right": (2 * N, 0), "bottom": (0, 0),
-                         "top": (0, 2 * M)}[e]
-                ra, rb = find((I, J)), find(first)
+    for s in bnd:
+        if insulated_side(s):
+            k, i, j = s
+            nds = ([(2 * i, 2 * j + d) for d in range(3)] if k == "x"
+                   else [(2 * i + d, 2 * j) for d in range(3)])
+            for nd in nds[1:]:
+                ra, rb = find(nd), find(nds[0])
                 if ra != rb:
-                    parent[ra] = rb
-    gauge = find((0, 0))
+                    parent_n[ra] = rb
+    comp = {}
+    for c0 in cells_ij:
+        if c0 in comp:
+            continue
+        comp[c0] = c0
+        stack = [c0]
+        while stack:
+            i, j = stack.pop()
+            for nb in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if nb in inside and inside[nb] and nb not in comp:
+                    comp[nb] = c0
+                    stack.append(nb)
+    gauges = {find((2 * c0[0], 2 * c0[1])) for c0 in set(comp.values())}
     gid = {}
-    for I in range(2 * N + 1):
-        for J in range(2 * M + 1):
-            r = find((I, J))
-            if r != gauge and r not in gid:
-                gid[r] = len(gid)
+    for (i, j) in cells_ij:
+        for A_ in range(3):
+            for B_ in range(3):
+                r_ = find((2 * i + A_, 2 * j + B_))
+                if r_ not in gauges and r_ not in gid:
+                    gid[r_] = len(gid)
     n = len(gid)
     K = [[0.0] * n for _ in range(n)]
     Fv = [0.0] * n
-    for i in range(N):
-        for j in range(M):
-            x0f, x1f, y0f, y1f = (float(v) for v in (xs[i], xs[i + 1], ys[j], ys[j + 1]))
-            xn, yn = [x0f, (x0f + x1f) / 2, x1f], [y0f, (y0f + y1f) / 2, y1f]
-            uxf = [[float(c) for c in row] for row in _p2_dx(uh[(i, j)])]
-            uyf = [[float(c) for c in row] for row in _p2_dy(uh[(i, j)])]
-            spf = [[float(c) for c in row] for row in sp[(i, j)]]
-            spyf = [[float(c) for c in row] for row in spy[(i, j)]]
-            for px, py, w in _cell_points(x0f, x1f, y0f, y1f):
-                gxv = float(A_c[(i, j)]) * _p2_eval(uxf, px, py) - _p2_eval(spf, px, py)
-                gyv = float(A_c[(i, j)]) * _p2_eval(uyf, px, py) - _p2_eval(spyf, px, py)
-                vals = {}
-                for A_ in range(3):
-                    for B_ in range(3):
-                        r = gid.get(find((2 * i + A_, 2 * j + B_)))
-                        if r is None:
-                            continue
-                        lx, ly = _q2(xn, A_, px), _q2(yn, B_, py)
-                        dx_, dy_ = _q2d(xn, A_, px) * ly, lx * _q2d(yn, B_, py)
-                        ox, oy = vals.get(r, (0.0, 0.0))
-                        vals[r] = (ox + dx_, oy + dy_)
-                for r1, (vx, vy) in vals.items():
-                    Fv[r1] += w * (gxv * vy - gyv * vx)
-                    for r2, (wx, wy) in vals.items():
-                        K[r1][r2] += w * (vx * wx + vy * wy)
+    for (i, j) in cells_ij:
+        x0f, x1f, y0f, y1f = (float(v) for v in (xs[i], xs[i + 1], ys[j], ys[j + 1]))
+        xn, yn = [x0f, (x0f + x1f) / 2, x1f], [y0f, (y0f + y1f) / 2, y1f]
+        uxf = [[float(c_) for c_ in row] for row in _p2_dx(uh[(i, j)])]
+        uyf = [[float(c_) for c_ in row] for row in _p2_dy(uh[(i, j)])]
+        spf = [[float(c_) for c_ in row] for row in sp[(i, j)]]
+        spyf = [[float(c_) for c_ in row] for row in spy[(i, j)]]
+        for px, py, w in _cell_points(x0f, x1f, y0f, y1f):
+            gxv = float(A_c[(i, j)]) * _p2_eval(uxf, px, py) - _p2_eval(spf, px, py)
+            gyv = float(A_c[(i, j)]) * _p2_eval(uyf, px, py) - _p2_eval(spyf, px, py)
+            vals = {}
+            for A_ in range(3):
+                for B_ in range(3):
+                    r_ = gid.get(find((2 * i + A_, 2 * j + B_)))
+                    if r_ is None:
+                        continue
+                    lx, ly = _q2(xn, A_, px), _q2(yn, B_, py)
+                    dx_, dy_ = _q2d(xn, A_, px) * ly, lx * _q2d(yn, B_, py)
+                    ox, oy = vals.get(r_, (0.0, 0.0))
+                    vals[r_] = (ox + dx_, oy + dy_)
+            for r1, (vx, vy) in vals.items():
+                Fv[r1] += w * (gxv * vy - gyv * vx)
+                for r2, (wx, wy) in vals.items():
+                    K[r1][r2] += w * (vx * wx + vy * wy)
     sol = _solve(K, Fv) if n else []
 
     def psi(I, J):
-        r = gid.get(find((I, J)))
-        return fr(sol[r]) if r is not None else Fraction(0)
+        r_ = gid.get(find((I, J)))
+        return fr(sol[r_]) if r_ is not None else Fraction(0)
     sx, sy = {}, {}
-    for i in range(N):
-        for j in range(M):
-            xn = [xs[i], (xs[i] + xs[i + 1]) / 2, xs[i + 1]]
-            yn = [ys[j], (ys[j] + ys[j + 1]) / 2, ys[j + 1]]
-            p = []
-            for A_ in range(3):
-                for B_ in range(3):
-                    p = _p2_add(p, _p2_scale(psi(2 * i + A_, 2 * j + B_),
-                                             _p2_outer(_lagrange(xn, A_), _lagrange(yn, B_))))
-            sx[(i, j)] = _p2_add(sp[(i, j)], _p2_dy(p))
-            sy[(i, j)] = _p2_add(spy[(i, j)], _p2_scale(-1, _p2_dx(p)))
+    for (i, j) in cells_ij:
+        xn = [xs[i], (xs[i] + xs[i + 1]) / 2, xs[i + 1]]
+        yn = [ys[j], (ys[j] + ys[j + 1]) / 2, ys[j + 1]]
+        p = []
+        for A_ in range(3):
+            for B_ in range(3):
+                p = _p2_add(p, _p2_scale(psi(2 * i + A_, 2 * j + B_),
+                                         _p2_outer(_lagrange(xn, A_), _lagrange(yn, B_))))
+        sx[(i, j)] = _p2_add(sp[(i, j)], _p2_dy(p))
+        sy[(i, j)] = _p2_add(spy[(i, j)], _p2_scale(-1, _p2_dx(p)))
     eta2 = plate_eta2(A_c, xs, ys, uh, sx, sy)
     if tol is None:
         tol = Fraction(math.ceil(math.sqrt(eta2) * 1.0001 * 10 ** 9), 10 ** 9)
 
     def pj(p):
-        return [[_rat(c) for c in row] for row in p]
+        return [[_rat(c_) for c_ in row] for row in p]
+
+    def per(D, i, j):
+        return pj(D[(i, j)]) if (i, j) in D else []
     out = {"kind": "plate-error", "a": _rat(a), "f": pj(f), "x": [_rat(v) for v in xs],
            "y": [_rat(v) for v in ys],
-           "uh": [[pj(uh[(i, j)]) for j in range(M)] for i in range(N)],
-           "sx": [[pj(sx[(i, j)]) for j in range(M)] for i in range(N)],
-           "sy": [[pj(sy[(i, j)]) for j in range(M)] for i in range(N)],
+           "uh": [[per(uh, i, j) for j in range(M)] for i in range(N)],
+           "sx": [[per(sx, i, j) for j in range(M)] for i in range(N)],
+           "sy": [[per(sy, i, j) for j in range(M)] for i in range(N)],
            "tol": _rat(fr(tol))}
     if cc:
         out["c"] = _rat(cc)
@@ -3560,9 +3732,12 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
         out["fCells"] = [[pj(F_c[(i, j)]) for j in range(M)] for i in range(N)]
     if gq:
         out["g"] = pj(gq)
-    if ins:
+    ins = set(insulated)
+    if ins and not custom:
         out["insulated"] = [e for e in _EDGES if e in ins]
+    _shape_json(out, N, M, inside, insX, insY, custom)
     return out
+
 
 
 def _p2_mul(p, q):
@@ -3615,13 +3790,18 @@ def plate_goal(cert, weight, digits=12):
     w_cells = [[[[Fraction(c) for c in row] for row in weight[i][j]] for j in range(M)]
                for i in range(N)]
     ins = cert.get("insulated", [])
+    shape = dict(cells=cert.get("cells"), insulated_x=cert.get("insulatedX"),
+                 insulated_y=cert.get("insulatedY"))
+    inside, _, _ = _plate_shape(N, M, shape["cells"])
     Z = plate_fem(a=1, f=[], x=xs, y=ys, insulated=ins, a_cells=a_cells, c_cells=c_cells,
-                  f_cells=w_cells)
+                  f_cells=w_cells, **shape)
     dual = plate_error_certificate(a=1, f=[], x=xs, y=ys, U=Z, insulated=ins, a_cells=a_cells,
-                                   c_cells=c_cells, f_cells=w_cells, digits=digits)
+                                   c_cells=c_cells, f_cells=w_cells, digits=digits, **shape)
     jh = Fraction(0)
     for i in range(N):
         for j in range(M):
+            if not inside[(i, j)]:
+                continue
             uh = poly(cert["uh"][i][j])
             zh = poly(dual["uh"][i][j])
             g = _p2_add(_p2_add(_p2_mul(w_cells[i][j], uh), _p2_mul(f_cells[i][j], zh)),

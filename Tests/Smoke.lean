@@ -1836,17 +1836,35 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- J_h = ∫ f zh = 1.
 #guard
   let P : Hypercircle2.Plate := ⟨fun _ _ => 1, fun _ _ => [[1]], 1, 1, fun i => i, fun j => j,
-    fun _ _ => [], fun _ _ => [], fun _ _ => [], [], false, false, false, false,
-    fun _ _ => 0⟩
+    fun _ _ => [], fun _ _ => [], fun _ _ => [], [], fun _ _ => true, fun _ _ => false,
+    fun _ _ => false, fun _ _ => 0⟩
   P.goalVal (fun _ _ => [[1]]) (fun _ _ => [[1]]) = 1
 
 -- Plate error, one cell [0, 1]²: uh = 0, load f = 1, flux (−x, 0). It balances the load, and
 -- η² = ∫∫ x² = 1/3.
 #guard
   let P : Hypercircle2.Plate := ⟨fun _ _ => 1, fun _ _ => [[1]], 1, 1, fun i => i, fun j => j,
-    fun _ _ => [], fun _ _ => [[], [-1]], fun _ _ => [], [], false, false, false, false,
-    fun _ _ => 0⟩
+    fun _ _ => [], fun _ _ => [[], [-1]], fun _ _ => [], [], fun _ _ => true, fun _ _ => false,
+    fun _ _ => false, fun _ _ => 0⟩
   P.ok && P.eta2 == 1 / 3
+
+-- The same cell with its left side insulated: the flux −x is 0 at x = 0, so the check passes.
+-- With its right side insulated it fails: the flux is −1 at x = 1.
+#guard
+  let P (side : ℕ) : Hypercircle2.Plate := ⟨fun _ _ => 1, fun _ _ => [[1]], 1, 1, fun i => i,
+    fun j => j, fun _ _ => [], fun _ _ => [[], [-1]], fun _ _ => [], [], fun _ _ => true,
+    fun i _ => i == side, fun _ _ => false, fun _ _ => 0⟩
+  (P 0).ok && !(P 1).ok
+
+-- Two cells side by side, the second left out of the plate (a notch): its data are ignored,
+-- even nonsense (uh = 5), and the right side of the first cell is held at 0. With both cells
+-- in the plate, the check fails: uh jumps from 0 to 5.
+#guard
+  let P (both : Bool) : Hypercircle2.Plate := ⟨fun _ _ => 1, fun _ _ => [[1]], 2, 1,
+    fun i => i, fun j => j, fun i _ => if i = 0 then [] else [[5]],
+    fun _ _ => [[], [-1]], fun _ _ => [], [], fun i _ => i == 0 || both, fun _ _ => false,
+    fun _ _ => false, fun _ _ => 0⟩
+  (P false).ok && (P false).eta2 == 1 / 3 && !(P true).ok
 
 -- Mode shapes: K = [[2, −1], [−1, 2]], M = I. The exact shape (1, 1) of λ = 1 in the window
 -- λ ∈ [0, 2) gives MAC 1; the shape (1, 0) does not reach MAC 0.9 (its MAC is 1/2).

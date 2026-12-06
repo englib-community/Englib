@@ -20,11 +20,16 @@ import Englib.Cert.Basic
 ```
 
 The model is `−a (∂²u/∂x² + ∂²u/∂y²) + c u = f(x, y)` on the rectangle
-`[x₀, x_N] × [y₀, y_M]`: steady heat in a plate, a membrane, torsion (`c = 0`), or one-group
+`[x₀, x_N] × [y₀, y_M]`, or on the cells of it that are part of the plate: steady heat in a
+plate, a membrane, torsion (`c = 0`), or one-group
 neutron diffusion with a source (`c > 0`). `a`, `c` and `f` are the same everywhere, or are given
 per cell in `aCells`, `cCells`, `fCells` for a plate of several materials. The edges named in
 `insulated` (`"left"`, `"right"`, `"bottom"`, `"top"`) have no flow across them; the others are
-held at `u = g`, a polynomial (0 if `g` is left out). A polynomial in `x` and `y` is
+held at `u = g`, a polynomial (0 if `g` is left out). For other shapes and edge conditions,
+`cells[i][j]` says which cells are part of the plate (holes, notches, an L shape), and
+`insulatedX[i][j]` (the side on the line `x = xᵢ` in row `j`) and `insulatedY[i][j]` (the side on
+`y = yⱼ` in column `i`) say which sides are insulated; they matter only on the boundary of the
+plate, so an edge can be held on one part and insulated on another. A polynomial in `x` and `y` is
 a list of rows: row `k` holds the coefficients of `xᵏ y⁰, xᵏ y¹, …`. `x` and `y` are the grid
 lines. `uh[i][j]` is the finite element solution on cell `[xᵢ, xᵢ₊₁] × [yⱼ, yⱼ₊₁]`, and
 `sx[i][j]`, `sy[i][j]` a balanced flux built by the producer.
@@ -100,6 +105,14 @@ structure PlateErrorLit where
   g : Option (Array (Array RatLit)) := none
   /-- The insulated edges, among `"left"`, `"right"`, `"bottom"`, `"top"` (none if left out). -/
   insulated : Option (Array String) := none
+  /-- Which cells are part of the plate, `cells[i][j]` (all if left out). Cells left out make
+  holes, notches or an L shape. -/
+  cells : Option (Array (Array Bool)) := none
+  /-- Per side on the line `x = x i` in row `j`: insulated, `insulatedX[i][j]` (replaces
+  `insulated` for those sides; a side left out is held). Matters only on the boundary. -/
+  insulatedX : Option (Array (Array Bool)) := none
+  /-- Per side on the line `y = y j` in column `i`: insulated, `insulatedY[i][j]`. -/
+  insulatedY : Option (Array (Array Bool)) := none
   /-- The claimed bound on the energy norm of the error. -/
   tol : RatLit
   /-- A quantity of interest and its claimed range (optional). -/
@@ -117,6 +130,18 @@ def cellPoly (A : Array (Array (Array (Array RatLit)))) (i j : ℕ) : List (List
 /-- The plate described by a certificate. -/
 def plateOf (c : PlateErrorLit) : Hypercircle2.Plate :=
   let ins := c.insulated.getD #[]
+  let N := c.x.size - 1
+  let M := c.y.size - 1
+  let flag (A : Array (Array Bool)) (d : Bool) (i j : ℕ) : Bool := (A.getD i #[]).getD j d
+  let inside : ℕ → ℕ → Bool := match c.cells with
+    | some A => flag A false
+    | none => fun _ _ => true
+  let insX : ℕ → ℕ → Bool := match c.insulatedX with
+    | some A => flag A false
+    | none => fun i _ => (i == 0 && ins.contains "left") || (i == N && ins.contains "right")
+  let insY : ℕ → ℕ → Bool := match c.insulatedY with
+    | some A => flag A false
+    | none => fun _ j => (j == 0 && ins.contains "bottom") || (j == M && ins.contains "top")
   let a : ℕ → ℕ → ℚ := match c.aCells with
     | some A => fun i j => ((A.getD i #[]).getD j ⟨0, 1⟩).toRat
     | none => fun _ _ => c.a.toRat
@@ -126,10 +151,9 @@ def plateOf (c : PlateErrorLit) : Hypercircle2.Plate :=
   let f : ℕ → ℕ → List (List ℚ) := match c.fCells with
     | some F => cellPoly F
     | none => fun _ _ => poly2Of c.f
-  ⟨a, f, c.x.size - 1, c.y.size - 1, fun i => (c.x.getD i ⟨0, 1⟩).toRat,
+  ⟨a, f, N, M, fun i => (c.x.getD i ⟨0, 1⟩).toRat,
     fun j => (c.y.getD j ⟨0, 1⟩).toRat, cellPoly c.uh, cellPoly c.sx, cellPoly c.sy,
-    poly2Of (c.g.getD #[]), ins.contains "left", ins.contains "right", ins.contains "bottom",
-    ins.contains "top", cc⟩
+    poly2Of (c.g.getD #[]), inside, insX, insY, cc⟩
 
 /-- A checked certificate. -/
 structure VerifiedPlateError where
@@ -144,10 +168,11 @@ structure VerifiedPlateError where
 
 /-- **The energy of the error is at most `tol²`**: for every exact solution `u` (smooth inside
 each cell, with the same value and flow on both sides of every cell edge, `u = g` on the held
-edges and no flow across the insulated ones: `Hypercircle2.Plate.Sol`),
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over the cells. -/
+sides and no flow across the insulated ones: `Hypercircle2.Plate.Sol`),
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over the cells of the plate. -/
 theorem VerifiedPlateError.energy_le (V : VerifiedPlateError) (S : V.P.Sol) :
-    ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M, S.energy i j ≤ (V.tol : ℝ) ^ 2 :=
+    ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
+      (if V.P.inside i j then S.energy i j else 0) ≤ (V.tol : ℝ) ^ 2 :=
   (S.energy_le (Hypercircle2.Plate.facts V.ok)).trans (by exact_mod_cast V.bound)
 
 /-- A square root of `q ≥ 0`, rounded up to 9 decimals (for messages only). -/
@@ -186,10 +211,17 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
       unless col.size = M do throw s!"fCells[{i}]: need {M} cells, got {col.size}"
       for p in col, j in [0:M] do
         for r in p, k in [0:p.size] do checkVector s!"fCells[{i}][{j}][{k}]" r r.size
+  for (nm, A, n, m) in [("cells", c.cells, N, M), ("insulatedX", c.insulatedX, N + 1, M),
+      ("insulatedY", c.insulatedY, N, M + 1)] do
+    if let some A := A then
+      unless A.size = n do throw s!"{nm}: need {n} columns, got {A.size}"
+      for col in A, i in [0:n] do
+        unless col.size = m do throw s!"{nm}[{i}]: need {m} entries, got {col.size}"
   let P := plateOf c
   let tol := c.tol.toRat
   for i in [0:N] do
     for j in [0:M] do
+      unless P.inside i j do continue
       unless decide (0 < P.a i j) do throw s!"a: must be above 0 (cell ({i}, {j}))"
       unless decide (0 ≤ P.c i j) do throw s!"c: must be at least 0 (cell ({i}, {j}))"
   unless decide (0 < tol) do throw "tol: must be above 0"
@@ -199,6 +231,7 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
     unless decide (P.y j < P.y (j + 1)) do throw "y: must increase"
   for i in [0:N] do
     for j in [0:M] do
+      unless P.inside i j do continue
       unless Poly2.isZero (Poly2.add (Poly2.add (Poly2.add (Poly2.dx (P.sx i j))
           (Poly2.dy (P.sy i j))) (P.f i j)) (Poly2.smul (-P.c i j) (P.uh i j))) do
         throw s!"cell ({i}, {j}): the flux does not balance the load \
@@ -206,6 +239,8 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
       unless P.cellOk i j do
         throw s!"cell ({i}, {j}): uh is not continuous or differs from g on a held edge, or \
           the normal flux jumps across an edge or is not 0 on an insulated one"
+  unless (List.range N).any fun i => (List.range M).any fun j => P.inside i j do
+    throw "cells: no cell is part of the plate"
   unless P.ok do throw "the check failed"
   let e2 := P.eta2
   unless decide (e2 ≤ tol ^ 2) do
@@ -252,17 +287,19 @@ structure VerifiedPlateGoal where
 
 /-- **The quantity of interest lies in `[lo, hi]`**: for every exact solution `u` of the plate
 and every exact solution `z` of the dual plate (both smooth inside each cell and matching
-across cell edges, `Hypercircle2.Plate.Sol`), `lo ≤ Σ ∫ j u ≤ hi`. -/
+across cell edges, `Hypercircle2.Plate.Sol`), `lo ≤ Σ ∫ j u ≤ hi`, the sum over the cells of
+the plate. -/
 theorem VerifiedPlateGoal.within (V : VerifiedPlateGoal) (S : V.P.Sol)
     (Z : (V.P.dual V.jl V.zh V.tx V.ty).Sol) :
     (V.lo : ℝ) ≤ ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
-        ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z ∧
+        (if V.P.inside i j then ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z else 0) ∧
       ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
-        ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z ≤ V.hi := by
+        (if V.P.inside i j then ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z else 0) ≤
+        V.hi := by
   have h := Hypercircle2.Plate.goal_le (Hypercircle2.Plate.facts V.ok)
     (Hypercircle2.Plate.facts V.okD) S Z
   set J := ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
-    ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z
+    (if V.P.inside i j then ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z else 0)
   set m := min (V.P.goalVal V.jl V.zh - V.lo) (V.hi - V.P.goalVal V.jl V.zh)
   have hm1 : m ≤ V.P.goalVal V.jl V.zh - V.lo := min_le_left _ _
   have hm2 : m ≤ V.hi - V.P.goalVal V.jl V.zh := min_le_right _ _
@@ -282,6 +319,7 @@ theorem VerifiedPlateGoal.within (V : VerifiedPlateGoal) (S : V.P.Sol)
 def plateCellErrors (what : String) (P : Hypercircle2.Plate) : Except String Unit := do
   for i in [0:P.N] do
     for j in [0:P.M] do
+      unless P.inside i j do continue
       unless Poly2.isZero (Poly2.add (Poly2.add (Poly2.add (Poly2.dx (P.sx i j))
           (Poly2.dy (P.sy i j))) (P.f i j)) (Poly2.smul (-P.c i j) (P.uh i j))) do
         throw s!"{what}cell ({i}, {j}): the flux does not balance the load"

@@ -1631,6 +1631,14 @@ optional fields `aCells`, `cCells` and `fCells` give `a`, `c` and the load cell 
 (`aCells[i][j]` is for cell `(i, j)`); they replace `a`, `c` and `f`. Each edge is either held at
 `u = g` (a polynomial, field `g`, 0 if left out) or insulated: no flow across it (list it in
 `insulated`, among `"left"`, `"right"`, `"bottom"`, `"top"`). At least one edge must be held.
+
+**Other shapes.** The plate can be any set of grid cells: an L shape, a plate with holes or
+notches. `cells[i][j]` says whether cell `(i, j)` is part of the plate (all cells if left out).
+Each side of a cell can be held or insulated on its own: `insulatedX[i][j]` is for the side on the
+line `x = xᵢ` in row `j`, and `insulatedY[i][j]` for the side on the line `y = yⱼ` in column `i`
+(`true` = insulated). These flags matter only on the boundary of the plate: an outer edge, or a
+side next to a hole. So one edge can be held on one part and insulated on another. Each connected
+part of the plate needs at least one held side.
 It gives `a`, the load `f`, the grid lines `x` and `y`, and for each cell `(i, j)` three
 polynomials in `x` and `y`: the finite element solution `uh[i][j]` and a balanced flux
 `sx[i][j]`, `sy[i][j]`. A polynomial is a list of rows: row `k` holds the coefficients of
@@ -1638,10 +1646,10 @@ polynomials in `x` and `y`: the finite element solution `uh[i][j]` and a balance
 definitions: `Englib/Core/Poly2.lean`, `Englib/Core/Hypercircle2.lean`,
 `Englib/Cert/Core/PlateError.lean`.
 
-**What the checker tests**, exactly: `uh` is continuous and equals `g` on the held edges; in
-each cell `∂sx/∂x + ∂sy/∂y = c uh − f`; `sx` is continuous across vertical edges and `sy` across
-horizontal ones, and the normal part of the flux is 0 on the insulated edges;
-`η² = Σ ∫ ((sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)²) / a ≤ tol²`.
+**What the checker tests**, exactly, on the cells of the plate: `uh` is continuous and equals
+`g` on the held sides; in each cell `∂sx/∂x + ∂sy/∂y = c uh − f`; `sx` is continuous across
+vertical sides and `sy` across horizontal ones, and the normal part of the flux is 0 on the
+insulated sides; `η² = Σ ∫ ((sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)²) / a ≤ tol²`.
 
 **What it proves**: for every exact solution `u`, the energy of the error
 `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge, 1947). The solution
@@ -1650,12 +1658,18 @@ edges), with the same value and the same flow `a ∂u/∂n` on both sides of eve
 covers the jump in slope where the material changes, as long as that line is a grid line. This
 is not a bound at each point. Such a solution needs data that fit together at
 the corners: where two edges held at 0 meet, `f` must be 0. For a uniform load with all edges
-held at 0, none exists and the result says nothing. With bilinear elements, `g` must be a
-straight line along each held edge. The Python producer `plate_error_certificate` builds
-the flux as a fixed part (a running integral of `c u_h − f` along each row or column of cells)
-plus the curl of a fitted biquadratic `ψ`; the
-balance then holds exactly whatever `ψ` is. Keeping `ψ` constant along each insulated edge makes
-the flux across it exactly 0.
+held at 0, none exists and the result says nothing. The same happens, more strongly, at the
+inner corner of an L shape or of a hole, and where an edge changes from held to insulated: there
+the true solution's slope grows without limit, so the result does not apply yet to those shapes.
+(Allowing this is the next step.) With bilinear elements, `g` must be a straight line along each
+held side.
+
+The Python producer `plate_error_certificate` builds the flux in three steps. First, one number
+per cell side: how much flows across it. These are chosen close to the flow of `uh` (least
+squares) so that every cell is balanced, then made exact along a spanning tree of the cells.
+Second, in each cell, a flux with exactly those flows across its sides and the right divergence.
+Third, the curl of a fitted biquadratic `ψ`, kept constant along each insulated stretch, brings
+it closer to `a ∇uh`. The balance holds exactly whatever `ψ` is.
 
 **A quantity of interest** (optional `goal`). An energy bound says nothing about the error at
 one point in 2D. But one number from the solution often matters most: the average temperature

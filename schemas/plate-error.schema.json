@@ -170,6 +170,36 @@
           "$ref": "#/$defs/rat"
         }
       }
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "boolean"
+        }
+      },
+      "description": "cells[i][j]: cell (i, j) is part of the plate (all cells if left out)"
+    },
+    "insulatedX": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "boolean"
+        }
+      },
+      "description": "insulatedX[i][j]: the side on the line x = x[i] in row j is insulated (matters only on the boundary of the plate)"
+    },
+    "insulatedY": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "boolean"
+        }
+      },
+      "description": "insulatedY[i][j]: the side on the line y = y[j] in column i is insulated (matters only on the boundary of the plate)"
     }
   },
   "$defs": {
