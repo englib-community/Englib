@@ -24,7 +24,13 @@ All notable changes to Englib are documented here. The format follows
   (`examples/python/plate_rod_channel.py`).
 - `Core.Poly3`: polynomials in three variables, with exact derivatives, values on planes and
   integrals over boxes. `Core.Div3`: the divergence theorem on a box in three dimensions, also
-  for fields that blow up along the box's edges (the first steps towards 3D bricks).
+  for fields that blow up along the box's edges.
+- `Core.Hypercircle3`: finite element error bounds for solids made of bricks (3D), proved in Lean.
+  The solid can have any shape built from grid bricks (an L-shaped beam, a block with a channel)
+  and several materials. Each face on the boundary is held or insulated. For every exact
+  solution, the energy of the error is at most `η²` (`Brick.Sol.energy_le`). The slope of the
+  true solution may grow without limit along the edges and at the corners of the bricks. The
+  certificate kind and the Python producer come next.
 - Daily usage ([docs/daily-usage.md](docs/daily-usage.md)): check numpy and scipy results in
   one line with the new Python module `englib` (`solve`, `frequencies`, `buckling`, `within`,
   `root`, `linprog`, `ivp`), a decorator for design formulas (`@englib.robust`) and a block

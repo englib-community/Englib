@@ -265,6 +265,7 @@ import Englib.Core.Graph
 import Englib.Core.HeatCycle
 import Englib.Core.Hypercircle
 import Englib.Core.Hypercircle2
+import Englib.Core.Hypercircle3
 import Englib.Core.Interval
 import Englib.Core.Krawczyk
 import Englib.Core.LimitAnalysis

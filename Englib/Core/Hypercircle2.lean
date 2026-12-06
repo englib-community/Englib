@@ -280,8 +280,9 @@ lemma integrableOn_corner {c d β : ℝ} (h : c < d) (hβ : β < 1) :
 
 /-- A function continuous except on a null set `t`, and bounded by `K w + K'` with `w`
 integrable, is integrable on a set of finite measure. -/
-lemma integrableOn_of_bound {s t : Set (ℝ × ℝ)} (hs : MeasurableSet s) (ht : MeasurableSet t)
-    (ht0 : volume t = 0) (hfin : volume s < ⊤) {g w : ℝ × ℝ → ℝ} (hw : IntegrableOn w s)
+lemma integrableOn_of_bound {α : Type*} [MeasureSpace α] [TopologicalSpace α]
+    [OpensMeasurableSpace α] {s t : Set α} (hs : MeasurableSet s) (ht : MeasurableSet t)
+    (ht0 : volume t = 0) (hfin : volume s < ⊤) {g w : α → ℝ} (hw : IntegrableOn w s)
     (hg : ContinuousOn g (s \ t)) (K K' : ℝ) (hb : ∀ z ∈ s \ t, |g z| ≤ K * w z + K') :
     IntegrableOn g s := by
   have e : s \ t =ᵐ[volume] s := sdiff_null_ae_eq_self ht0
