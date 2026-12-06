@@ -48,6 +48,7 @@ import Englib.Cert.Core.Root
 import Englib.Cert.Core.Equations
 import Englib.Cert.Core.Modes
 import Englib.Cert.Core.BarError
+import Englib.Cert.Core.DesignCode
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -139,7 +140,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
-`root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`,
+`root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`, `design-code`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -550,6 +551,16 @@ def simpleKindsB (kind contents : String) :
       ["the equations are the right model",
         "the parameter ranges cover the real values",
         "a solution outside the boxes is not ruled out"])
+  else if kind == "design-code" then some <| do
+    let V ← verifyDesignCodeJson contents
+    let clauses := V.checks.map fun c => s!"{c.name} ({c.clause})"
+    pure ("complies-as-transcribed",
+      s!"  ({V.checks.length} checks of {V.ref.identifier}, {V.ref.edition}, hold for every \
+        input in range: {", ".intercalate clauses}); ",
+      [s!"NEEDS REVIEW: the formulas and constants are a faithful copy of the cited clauses of \
+          {V.ref.identifier} (Englib does not check this)",
+        "the text is in force for this case, place and date, and its scope covers the case",
+        "the input ranges cover the real case (materials, dimensions, loads)"])
   else if kind == "bar-error" then some <| do
     let V ← verifyBarErrorJson contents
     pure ("error-bounded",

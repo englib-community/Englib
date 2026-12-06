@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/englib-community/Englib/schemas/design-code.schema.json",
+  "title": "Englib design-code certificate",
+  "description": "Structural shape only; formulas as for robust; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rule",
+    "inputs",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "design-code"
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "issuer",
+        "identifier",
+        "edition",
+        "jurisdiction",
+        "force"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction": {
+          "type": "string"
+        },
+        "force": {
+          "enum": [
+            "binding",
+            "recommendation",
+            "standard"
+          ]
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "lo",
+          "hi"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "lo": {
+            "$ref": "#/$defs/rat"
+          },
+          "hi": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "clause",
+          "demand",
+          "capacity"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "clause": {
+            "type": "string",
+            "minLength": 1
+          },
+          "demand": {
+            "type": "object"
+          },
+          "capacity": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "split": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

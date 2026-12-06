@@ -1,0 +1,183 @@
+{
+ "kind": "design-code",
+ "rule": {
+  "issuer": "United States, Pipeline and Hazardous Materials Safety Administration",
+  "identifier": "49 CFR Part 192",
+  "edition": "text read on 2026-12-06 (Cornell LII copy); 192.113 as amended by Amdt. 192-156, 90 FR 40763, Aug. 21, 2025",
+  "jurisdiction": "US",
+  "force": "binding"
+ },
+ "inputs": [
+  {
+   "name": "operating pressure psig",
+   "lo": {
+    "num": 900,
+    "den": 1
+   },
+   "hi": {
+    "num": 1150,
+    "den": 1
+   }
+  },
+  {
+   "name": "specified minimum yield strength psi",
+   "lo": {
+    "num": 52000,
+    "den": 1
+   },
+   "hi": {
+    "num": 52000,
+    "den": 1
+   }
+  },
+  {
+   "name": "nominal wall thickness in",
+   "lo": {
+    "num": 1,
+    "den": 4
+   },
+   "hi": {
+    "num": 1,
+    "den": 4
+   }
+  },
+  {
+   "name": "nominal outside diameter in",
+   "lo": {
+    "num": 51,
+    "den": 4
+   },
+   "hi": {
+    "num": 51,
+    "den": 4
+   }
+  },
+  {
+   "name": "gas temperature F",
+   "lo": {
+    "num": 40,
+    "den": 1
+   },
+   "hi": {
+    "num": 300,
+    "den": 1
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "pressure within the design pressure",
+   "clause": "192.105(a), 192.111(a), 192.113, 192.115",
+   "demand": {
+    "input": 0
+   },
+   "capacity": {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "op": "mul",
+        "args": [
+         {
+          "op": "div",
+          "args": [
+           {
+            "op": "mul",
+            "args": [
+             {
+              "op": "mul",
+              "args": [
+               {
+                "const": {
+                 "num": 2,
+                 "den": 1
+                }
+               },
+               {
+                "input": 1
+               }
+              ]
+             },
+             {
+              "input": 2
+             }
+            ]
+           },
+           {
+            "input": 3
+           }
+          ]
+         },
+         {
+          "const": {
+           "num": 1,
+           "den": 2
+          }
+         }
+        ]
+       },
+       {
+        "const": {
+         "num": 1,
+         "den": 1
+        }
+       }
+      ]
+     },
+     {
+      "op": "table",
+      "args": [
+       {
+        "input": 4
+       }
+      ],
+      "points": [
+       [
+        {
+         "num": -100,
+         "den": 1
+        },
+        {
+         "num": 1,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 250,
+         "den": 1
+        },
+        {
+         "num": 1,
+         "den": 1
+        }
+       ],
+       [
+        {
+         "num": 300,
+         "den": 1
+        },
+        {
+         "num": 967,
+         "den": 1000
+        }
+       ],
+       [
+        {
+         "num": 350,
+         "den": 1
+        },
+        {
+         "num": 933,
+         "den": 1000
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

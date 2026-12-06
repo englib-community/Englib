@@ -1795,3 +1795,15 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"nodes\":[{\"num\":0,\"den\":1},{\"num\":1,\"den\":2},{\"num\":1,\"den\":1}],
   \"values\":[{\"num\":0,\"den\":1},{\"num\":1,\"den\":4},{\"num\":0,\"den\":1}],
   \"tol\":{\"num\":1,\"den\":100}}").toBool
+
+-- Design code: demand `x0` at most capacity `2` for `x0` in [1, 3/2] passes; in [1, 3] fails.
+#guard (Cert.verifyDesignCodeJson "{\"kind\":\"design-code\",\"rule\":{\"issuer\":\"Test\",
+  \"identifier\":\"T 1\",\"edition\":\"1\",\"jurisdiction\":\"none\",\"force\":\"standard\"},
+  \"inputs\":[{\"name\":\"x\",\"lo\":{\"num\":1,\"den\":1},\"hi\":{\"num\":3,\"den\":2}}],
+  \"checks\":[{\"name\":\"c\",\"clause\":\"1\",\"demand\":{\"input\":0},
+  \"capacity\":{\"const\":{\"num\":2,\"den\":1}}}]}").toBool
+#guard !(Cert.verifyDesignCodeJson "{\"kind\":\"design-code\",\"rule\":{\"issuer\":\"Test\",
+  \"identifier\":\"T 1\",\"edition\":\"1\",\"jurisdiction\":\"none\",\"force\":\"standard\"},
+  \"inputs\":[{\"name\":\"x\",\"lo\":{\"num\":1,\"den\":1},\"hi\":{\"num\":3,\"den\":1}}],
+  \"checks\":[{\"name\":\"c\",\"clause\":\"1\",\"demand\":{\"input\":0},
+  \"capacity\":{\"const\":{\"num\":2,\"den\":1}}}]}").toBool

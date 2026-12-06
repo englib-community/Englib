@@ -662,7 +662,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-One hundred and fifteen certificate kinds:
+One hundred and sixteen certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -771,6 +771,7 @@ One hundred and fifteen certificate kinds:
 | `buckling` | a structure is stable for every load factor up to a given value | [`buckling.py`](examples/python/buckling.py) |
 | `root` | an equation has a solution in a given range, for every value of the other inputs | [`root.py`](examples/python/root.py) |
 | `equations` | a system of equations has exactly one solution in a box, for every value of its parameters | [`equations_reservoirs.py`](examples/python/equations_reservoirs.py) |
+| `design-code` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [`design_code_gas_pipe.py`](examples/python/design_code_gas_pipe.py) |
 | `bar-error` | a finite element solution on a bar is within a bound of every exact solution, at every point | [`bar_error_heated_rod.py`](examples/python/bar_error_heated_rod.py) |
 | `frequency-bands` | every natural frequency of a structure is above a limit and outside given bands | [`frequency_bands_frame.py`](examples/python/frequency_bands_frame.py) |
 | `trajectory` | every true solution of a differential equation stays near a solver's path and within limits | [`trajectory_tank.py`](examples/python/trajectory_tank.py) |

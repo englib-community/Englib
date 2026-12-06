@@ -1558,6 +1558,23 @@ range, so the units of the unknowns do not matter. A solution outside the boxes 
 **Producing one.** The Python helper `equations_certificate` solves the equations by Newton's
 method, makes the boxes, checks them, and cuts the parameter ranges of the boxes that fail.
 
+# Design-code certificates
+
+A `design-code` certificate gives the exact reference of a law, regulation or standard (`rule`:
+`issuer`, `identifier`, `edition`, `jurisdiction` as an ISO 3166 code, `"EU"` or `"none"`, and
+`force`), the `inputs` with their ranges, and `checks`: each has a `name`, the `clause`, and two
+formulas (written as for `robust`), `demand` and `capacity`. Schema:
+[`schemas/design-code.schema.json`](../schemas/design-code.schema.json); definitions:
+`Englib/Core/Compliance.lean`, `Englib/Cert/Core/DesignCode.lean`.
+
+**What it proves**: for every value of the inputs in their ranges, every demand is at most its
+capacity, so the case complies with the rule **as copied into the certificate**
+(`VerifiedDesignCode.complies`). **What it does not prove**: that the copy is faithful, that the
+text is in force and covers the case, or that the ranges cover the real case. Englib ships no
+text of any code and writes no rule from memory: the author copies the formulas from the official
+text, and a qualified person must review them. The verdict always lists this review as evidence
+still needed.
+
 # Bar-error certificates
 
 A `bar-error` certificate gives the model `−a u'' + c u = load(x)` on `[0, L]` (`a > 0`, `c ≥ 0`,

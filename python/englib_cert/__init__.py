@@ -2113,6 +2113,21 @@ def robust_certificate(*, formula, inputs, low=None, high=None, split=None) -> d
 
 
 
+def design_code_certificate(*, rule, inputs, checks, split=None) -> dict:
+    """A ``design-code`` certificate. ``rule`` is a dict with ``issuer``, ``identifier``,
+    ``edition``, ``jurisdiction`` (ISO 3166 code, ``"EU"`` or ``"none"``) and ``force``
+    (``"binding"``, ``"recommendation"`` or ``"standard"``). ``inputs`` are
+    ``(name, lo, hi)``. ``checks`` are ``(name, clause, demand, capacity)``, with formulas built
+    from ``inp``. Copy the formulas and constants from the official text, never from memory, and
+    have a qualified person review the copy: the checker cannot."""
+    cert = {"kind": "design-code", "rule": dict(rule), "inputs": _inputs(inputs),
+            "checks": [{"name": n, "clause": c, "demand": _tree(Formula._w(d)),
+                        "capacity": _tree(Formula._w(k))} for n, c, d, k in checks]}
+    if split is not None:
+        cert["split"] = int(split)
+    return cert
+
+
 def _branches(branches) -> list:
     """Branches as (a, b, g) or (a, b, g, limit) tuples, or as dicts."""
     out = []

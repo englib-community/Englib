@@ -103,7 +103,12 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
 - **Compliance** (`Core.Compliance`, done: foundation; first Eurocode clauses in
   `Civil.Steel.EN1993Compression`, not yet independently reviewed): more clauses,
   national annexes from their official texts, the 2022 edition;
-  certificates that name the rule and list the evidence they rely on.
+  certificates that name the rule and list the evidence they rely on (done: `design-code`).
+- **Waiting for review** (copies of rules that a qualified person must check against the
+  official text):
+  - `examples/python/design_code_gas_pipe.py`: 49 CFR 192.105, 192.111, 192.113 and 192.115
+    (United States), copied from the Cornell LII text on 2026-12-06, because the official eCFR
+    could not be read that day.
 - **Explicit laws**: design checks name their law and version (done); next: the
   head-loss law of pipe networks (today fixed to `r Q |Q|`), the N−1 criterion,
   and more member laws (a design code only with its edition and clause).
