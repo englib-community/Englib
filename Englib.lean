@@ -90,6 +90,7 @@ import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.DesignCode
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.Equations
+import Englib.Cert.Core.FaultTree
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
 import Englib.Cert.Core.Modes
@@ -253,6 +254,7 @@ import Englib.Core.Dynamics.StateSpace
 import Englib.Core.Energy
 import Englib.Core.Envelope
 import Englib.Core.ExpBounds
+import Englib.Core.FaultTree
 import Englib.Core.FlowNetwork
 import Englib.Core.Formula
 import Englib.Core.Graph

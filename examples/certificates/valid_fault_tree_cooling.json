@@ -1,0 +1,92 @@
+{
+ "kind": "fault-tree",
+ "events": [
+  {
+   "name": "pump A fails",
+   "lo": {
+    "num": 1,
+    "den": 200
+   },
+   "hi": {
+    "num": 1,
+    "den": 100
+   }
+  },
+  {
+   "name": "pump B fails",
+   "lo": {
+    "num": 1,
+    "den": 200
+   },
+   "hi": {
+    "num": 1,
+    "den": 100
+   }
+  },
+  {
+   "name": "outlet valve sticks",
+   "lo": {
+    "num": 1,
+    "den": 100000
+   },
+   "hi": {
+    "num": 1,
+    "den": 50000
+   }
+  },
+  {
+   "name": "grid lost",
+   "lo": {
+    "num": 1,
+    "den": 20
+   },
+   "hi": {
+    "num": 1,
+    "den": 10
+   }
+  },
+  {
+   "name": "diesel generator fails",
+   "lo": {
+    "num": 1,
+    "den": 1000
+   },
+   "hi": {
+    "num": 1,
+    "den": 500
+   }
+  }
+ ],
+ "independent": true,
+ "top": {
+  "or": [
+   {
+    "and": [
+     {
+      "event": 0
+     },
+     {
+      "event": 1
+     }
+    ]
+   },
+   {
+    "event": 2
+   },
+   {
+    "and": [
+     {
+      "event": 3
+     },
+     {
+      "event": 4
+     }
+    ]
+   }
+  ]
+ },
+ "limit": {
+  "num": 1,
+  "den": 1000
+ }
+}

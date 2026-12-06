@@ -1558,6 +1558,20 @@ range, so the units of the unknowns do not matter. A solution outside the boxes 
 **Producing one.** The Python helper `equations_certificate` solves the equations by Newton's
 method, makes the boxes, checks them, and cuts the parameter ranges of the boxes that fail.
 
+# Fault-tree certificates
+
+A `fault-tree` certificate gives the basic `events`, each with a range `[lo, hi]` for its
+probability (over the same period), whether they are `independent`, the tree `top`
+(`{"event": i}`, `{"and": [...]}`, `{"or": [...]}`) and a `limit`. Schema:
+[`schemas/fault-tree.schema.json`](../schemas/fault-tree.schema.json); definitions:
+`Englib/Core/FaultTree.lean`, `Englib/Cert/Core/FaultTree.lean`.
+
+**What it proves**: in every probability model where the basic events have probabilities in their
+ranges (and are independent, if the certificate says so), the top event's probability is at most
+`limit`. A gate whose inputs share no basic event uses the product rule when the events are
+independent. Every other gate uses bounds that hold whatever the dependence. **What it does not
+prove**: that the tree lists every way the system can fail, or that the ranges are right.
+
 # Design-code certificates
 
 A `design-code` certificate gives the exact reference of a law, regulation or standard (`rule`:

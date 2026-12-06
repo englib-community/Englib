@@ -13,6 +13,10 @@ All notable changes to Englib are documented here. The format follows
   ranges. Wide parameter ranges are cut into pieces, each with its own box. Examples: three
   reservoirs joined at one junction (4 boxes), and the voltage at a load fed by one line, where a
   second, collapsed solution exists outside the box.
+- `Core.FaultTree` and the certificate kind `fault-tree`: the probability of a system failure
+  is at most a limit, from ranges for the probabilities of its basic events. Independent events
+  use the product rule; otherwise the bounds hold whatever the dependence. Example: loss of
+  cooling in a plant, with and without the assumption of independent failures.
 - Certificate kind `design-code`: checks copied from a cited law or standard (issuer, edition,
   clause, country), proved for every input in range and returned as a compliance claim
   (`Core.Compliance`). The verdict always asks for a review of the copy. Example: the design

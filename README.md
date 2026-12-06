@@ -111,6 +111,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.MeanValue` | ranges of formulas from their slopes (mean-value form) | **every value on the box lies in the value at the centre plus slope ranges times distances** |
 | `Core.Curve` | tables read on smooth curves (cubic Hermite) | **on any range, the curve lies between the lowest and highest control value of the part read; its slope between those of its control polygon** |
 | `Core.Krawczyk` | systems of equations solved by a program (Krawczyk test) | **if the test passes, the equations have exactly one solution in the box, for every value of the parameters** |
+| `Core.FaultTree` | fault trees: AND and OR gates over basic events | **the top event's probability is within the computed range, for every probability model that fits the data** |
 | `Core.Poly`, `Core.Hypercircle` | exact integrals of polynomials; error bounds of finite elements on a bar | **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤ tol²`** |
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |
 | `Core.Curve2` | tables of two inputs read on smooth curves (pump and heat pump charts) | **on any box, the value and its slopes along both inputs stay within bounds from the rows' curves; the table has no jumps** |
@@ -662,7 +663,7 @@ declarations (`scripts/CheckAxioms.lean`).
 | Java | [`examples/java`](examples/java) | single file, Java 17+, `BigInteger`; same three kinds |
 | Rust | [`examples/rust`](examples/rust) | no dependencies, checked `i128`; same three kinds |
 
-One hundred and sixteen certificate kinds:
+One hundred and seventeen certificate kinds:
 
 | `kind` | Claim | Example producer |
 |---|---|---|
@@ -771,6 +772,7 @@ One hundred and sixteen certificate kinds:
 | `buckling` | a structure is stable for every load factor up to a given value | [`buckling.py`](examples/python/buckling.py) |
 | `root` | an equation has a solution in a given range, for every value of the other inputs | [`root.py`](examples/python/root.py) |
 | `equations` | a system of equations has exactly one solution in a box, for every value of its parameters | [`equations_reservoirs.py`](examples/python/equations_reservoirs.py) |
+| `fault-tree` | the probability of a system failure is at most a limit, from ranges for its basic events | [`fault_tree_cooling.py`](examples/python/fault_tree_cooling.py) |
 | `design-code` | demand at most capacity in every check of a cited law or standard, for every input in range (the copy of the rule needs review) | [`design_code_gas_pipe.py`](examples/python/design_code_gas_pipe.py) |
 | `bar-error` | a finite element solution on a bar is within a bound of every exact solution, at every point | [`bar_error_heated_rod.py`](examples/python/bar_error_heated_rod.py) |
 | `frequency-bands` | every natural frequency of a structure is above a limit and outside given bands | [`frequency_bands_frame.py`](examples/python/frequency_bands_frame.py) |

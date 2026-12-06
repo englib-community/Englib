@@ -49,6 +49,7 @@ import Englib.Cert.Core.Equations
 import Englib.Cert.Core.Modes
 import Englib.Cert.Core.BarError
 import Englib.Cert.Core.DesignCode
+import Englib.Cert.Core.FaultTree
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Uncertainty
@@ -140,7 +141,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `sampling`, `dosing`, `ac-grid`, `spring`, `joint-group`, `pid`,
 `chemical-equilibrium`, `column`, `braking`, `route`, `risk`, `bill`, `water`, `boiler`,
 `turbine`, `wet-steam`, `wet-turbine`, `cables`, `pv-string`, `erlang`, `clash`,
-`root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`, `design-code`,
+`root`, `trajectory`, `equations`, `frequency-bands`, `bar-error`, `design-code`, `fault-tree`,
 `buckling`,
 `potential-network`,
 `robust`,
@@ -551,6 +552,17 @@ def simpleKindsB (kind contents : String) :
       ["the equations are the right model",
         "the parameter ranges cover the real values",
         "a solution outside the boxes is not ruled out"])
+  else if kind == "fault-tree" then some <| do
+    let V ← verifyFaultTreeJson contents
+    let hi := (FaultTree.bounds V.indep V.p V.t).2
+    pure ("probability-bounded",
+      s!"  (the top event's probability is at most {showDecUp hi 12}, within the limit \
+        {showDec V.limit 12}; {if V.indep then "independent basic events" else
+          "no independence assumed"}); ",
+      ["the tree lists every way the system can fail (no missing event or path)",
+        "the probability ranges of the basic events are right, over the same period",
+        if V.indep then "the basic events are independent (no common cause)"
+        else "nothing (any dependence is covered)"])
   else if kind == "design-code" then some <| do
     let V ← verifyDesignCodeJson contents
     let clauses := V.checks.map fun c => s!"{c.name} ({c.clause})"

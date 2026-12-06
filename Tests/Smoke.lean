@@ -1807,3 +1807,10 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"inputs\":[{\"name\":\"x\",\"lo\":{\"num\":1,\"den\":1},\"hi\":{\"num\":3,\"den\":1}}],
   \"checks\":[{\"name\":\"c\",\"clause\":\"1\",\"demand\":{\"input\":0},
   \"capacity\":{\"const\":{\"num\":2,\"den\":1}}}]}").toBool
+
+-- Fault tree: two independent events of probability at most 1/10, both needed: at most 1/100.
+-- Without independence, the bound is 1/10.
+#guard (FaultTree.bounds true (fun _ => (0, 1 / 10)) (.and (.basic 0) (.basic 1))).2 = 1 / 100
+#guard (FaultTree.bounds false (fun _ => (0, 1 / 10)) (.and (.basic 0) (.basic 1))).2 = 1 / 10
+-- The same event twice is not independent of itself: the product rule is not used.
+#guard (FaultTree.bounds true (fun _ => (0, 1 / 10)) (.and (.basic 0) (.basic 0))).2 = 1 / 10

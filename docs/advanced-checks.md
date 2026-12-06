@@ -15,6 +15,7 @@ Basic checks test one formula with fixed numbers. The checks below are closer to
 - **`lp-optimal`**: a plan (a mix, a schedule, a dispatch) is the cheapest, within a gap.
 - **`equations`**: several equations solved together (a pipe network, a power grid) have exactly
   one solution in a box around the program's answer, for every value of the parameters.
+- **`fault-tree`**: the probability of a system failure is at most a limit.
 - **`design-code`**: every check of a cited law or standard holds for every input in range.
   The copy of the rule must be reviewed.
 - **`bar-error`**: a finite element solution on a bar is within a bound of every exact
@@ -56,6 +57,7 @@ Every example builds a certificate that passes and one that fails. All data are 
 | Chemical | Is a reaction fast enough for every temperature and activation energy? | `robust` | [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py) |
 | Chemical | Does a stirred tank reactor reach its conversion for every rate and residence time? | `robust` | [`robust_reactor.py`](../examples/python/robust_reactor.py) |
 | Chemical | Does a heat exchanger meet its duty for every temperature difference? | `robust` | [`robust_lmtd.py`](../examples/python/robust_lmtd.py) |
+| Energy | Is loss of cooling in a plant less likely than 1 in 1,000 per year? | `fault-tree` | [`fault_tree_cooling.py`](../examples/python/fault_tree_cooling.py) |
 | Energy | Is a gas pipeline's pressure within the design pressure of 49 CFR 192.105 at every gas temperature? (needs review) | `design-code` | [`design_code_gas_pipe.py`](../examples/python/design_code_gas_pipe.py) |
 | Mechanical | Is a finite element temperature in a heated rod within 0.5 °C of the true one everywhere? | `bar-error` | [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py) |
 | Civil | Do the natural frequencies of a frame stay 10 % away from the speed of a fan on its roof? | `frequency-bands` | [`frequency_bands_frame.py`](../examples/python/frequency_bands_frame.py) |

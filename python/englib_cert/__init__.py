@@ -2113,6 +2113,30 @@ def robust_certificate(*, formula, inputs, low=None, high=None, split=None) -> d
 
 
 
+def fault_tree_certificate(*, events, top, limit, independent=True) -> dict:
+    """A ``fault-tree`` certificate. ``events`` are ``(name, lo, hi)``: each basic event and the
+    range of its probability. ``top`` is the tree, built with ``event(i)``, ``all_of(...)`` (AND)
+    and ``any_of(...)`` (OR). The checker proves that the top event's probability is at most
+    ``limit``. With ``independent=False`` nothing is assumed about dependence."""
+    return {"kind": "fault-tree", "events": _inputs(events), "independent": bool(independent),
+            "top": top, "limit": _rat(_frac(limit, 10**15))}
+
+
+def event(i: int) -> dict:
+    """Basic event ``i`` of a fault tree."""
+    return {"event": int(i)}
+
+
+def all_of(*args) -> dict:
+    """An AND gate: all inputs happen."""
+    return {"and": list(args)}
+
+
+def any_of(*args) -> dict:
+    """An OR gate: at least one input happens."""
+    return {"or": list(args)}
+
+
 def design_code_certificate(*, rule, inputs, checks, split=None) -> dict:
     """A ``design-code`` certificate. ``rule`` is a dict with ``issuer``, ``identifier``,
     ``edition``, ``jurisdiction`` (ISO 3166 code, ``"EU"`` or ``"none"``) and ``force``
