@@ -6,6 +6,15 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
+This version checks harder, more realistic results. Formulas can now take inputs with ranges,
+tables and smooth charts of one or two inputs, and angles. Trajectories of systems that swing,
+drain or stiffen can be checked over whole ranges of parameters. Every field has at least three
+advanced examples (111 in all). In all: 1821 theorems (1460 in 0.6.0) and 112 certificate kinds
+(103 in 0.6.0). **No independent engineer has reviewed the new models.** Certificates for 0.6.0
+still work.
+
 ### Added
 - Certificate kinds `root` (root of an equation).
 - Certificate kinds `buckling` (buckling load factor).
@@ -606,7 +615,8 @@ with the API reference of every module, and producers in four languages.
 - Examples in Python (incl. Jupyter notebook), C++, Java and Rust.
 - Documentation, disclaimer, citation metadata and paper draft.
 
-[Unreleased]: https://github.com/englib-community/Englib/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/englib-community/Englib/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/englib-community/Englib/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/englib-community/Englib/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/englib-community/Englib/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/englib-community/Englib/compare/v0.3.0...v0.4.0

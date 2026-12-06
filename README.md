@@ -645,7 +645,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
 | `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
 
-1786 theorems in about 61,900 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
+1821 theorems in about 63,100 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
 declarations (`scripts/CheckAxioms.lean`).
 
 ## Certificates from other languages
@@ -901,12 +901,12 @@ Your project must use the same Lean and Mathlib versions (below).
 ## Using Englib from other software
 
 * **Python producers** (standard library only):
-  `pip install "englib-cert @ git+https://github.com/englib-community/Englib@v0.6.0#subdirectory=python"`,
+  `pip install "englib-cert @ git+https://github.com/englib-community/Englib@v0.7.0#subdirectory=python"`,
   then `from englib_cert import ...` (see [`python/README.md`](python/README.md)).
 * **Checking in CI without installing Lean**: the repository is a GitHub
   Action:
   ```yaml
-  - uses: englib-community/Englib@v0.6.0
+  - uses: englib-community/Englib@v0.7.0
     with:
       certificates: certificates/*.json
   ```
@@ -980,7 +980,7 @@ teaching or engineering work, please cite it.
   title        = {{Englib}: Machine-Checked Engineering Facts and Certificate Checking in {Lean}~4},
   year         = {2026},
   howpublished = {\url{https://github.com/englib-community/Englib}},
-  note         = {Version 0.6.0}
+  note         = {Version 0.7.0}
 }
 ```
 
