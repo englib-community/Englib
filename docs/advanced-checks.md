@@ -96,6 +96,7 @@ invented.
 | Electronics | Is a filter cut-off frequency within its band for every part tolerance? | `robust` | [`robust_rc_filter.py`](../examples/python/robust_rc_filter.py) |
 | Electronics | Does an LED get the right current for every supply and diode voltage? | `robust` | [`robust_led.py`](../examples/python/robust_led.py) |
 | Electronics | Does a circuit board keep its natural frequencies out of the fan's 40 to 60 Hz? | `frequency-bands` | [`new_checks_by_field.py`](../examples/python/new_checks_by_field.py) |
+| Energy | Does a protection system with 2-out-of-3 voting fail to act less than once in 50,000 demands? | `fault-tree` | [`fault_tree_voting.py`](../examples/python/fault_tree_voting.py) |
 | Energy | Is loss of cooling in a plant less likely than 1 in 1,000 per year? | `fault-tree` | [`fault_tree_cooling.py`](../examples/python/fault_tree_cooling.py) |
 | Energy | Is a gas pipeline's pressure within the design pressure of 49 CFR 192.105 at every gas temperature? (needs review) | `design-code` | [`design_code_gas_pipe.py`](../examples/python/design_code_gas_pipe.py) |
 | Engineering practice | Does a project finish within budget for every cost performance in range? | `robust` | [`robust_budget.py`](../examples/python/robust_budget.py) |

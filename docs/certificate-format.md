@@ -1562,7 +1562,8 @@ method, makes the boxes, checks them, and cuts the parameter ranges of the boxes
 
 A `fault-tree` certificate gives the basic `events`, each with a range `[lo, hi]` for its
 probability (over the same period), whether they are `independent`, the tree `top`
-(`{"event": i}`, `{"and": [...]}`, `{"or": [...]}`) and a `limit`. Schema:
+(`{"event": i}`, `{"and": [...]}`, `{"or": [...]}`, or `{"atLeast": k, "of": [...]}` for "at
+least `k` of the inputs") and a `limit`. Schema:
 [`schemas/fault-tree.schema.json`](../schemas/fault-tree.schema.json); definitions:
 `Englib/Core/FaultTree.lean`, `Englib/Cert/Core/FaultTree.lean`.
 

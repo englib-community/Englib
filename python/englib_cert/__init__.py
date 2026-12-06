@@ -2115,9 +2115,10 @@ def robust_certificate(*, formula, inputs, low=None, high=None, split=None) -> d
 
 def fault_tree_certificate(*, events, top, limit, independent=True) -> dict:
     """A ``fault-tree`` certificate. ``events`` are ``(name, lo, hi)``: each basic event and the
-    range of its probability. ``top`` is the tree, built with ``event(i)``, ``all_of(...)`` (AND)
-    and ``any_of(...)`` (OR). The checker proves that the top event's probability is at most
-    ``limit``. With ``independent=False`` nothing is assumed about dependence."""
+    range of its probability. ``top`` is the tree, built with ``event(i)``, ``all_of(...)`` (AND),
+    ``any_of(...)`` (OR) and ``at_least(k, ...)``. The checker proves that the top event's
+    probability is at most ``limit``. With ``independent=False`` nothing is assumed about
+    dependence."""
     return {"kind": "fault-tree", "events": _inputs(events), "independent": bool(independent),
             "top": top, "limit": _rat(_frac(limit, 10**15))}
 
@@ -2135,6 +2136,11 @@ def all_of(*args) -> dict:
 def any_of(*args) -> dict:
     """An OR gate: at least one input happens."""
     return {"or": list(args)}
+
+
+def at_least(k: int, *args) -> dict:
+    """A vote gate: at least ``k`` of the inputs happen (for example 2 of 3 sensors)."""
+    return {"atLeast": int(k), "of": list(args)}
 
 
 def design_code_certificate(*, rule, inputs, checks, split=None) -> dict:

@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Fault trees: "at least `k` of `n`" gates (for example 2-out-of-3 voting), with inputs that can
+  be whole sub-trees, with and without independent failures. Example: a protection system with
+  three sensors.
+
 ### Added
 - `Core.Krawczyk` and the certificate kind `equations`: a program's solution of several equations
   at once (a pipe network, a power grid) is checked with the Krawczyk test. If it passes, the box

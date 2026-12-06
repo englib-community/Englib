@@ -18,8 +18,9 @@ import Englib.Cert.Core.Robust
 ```
 
 `events` are the basic events, each with a range for its probability (over the same period, for
-example one year). `top` is the tree: `{"event": i}`, `{"and": [...]}` (all inputs happen) or
-`{"or": [...]}` (at least one happens). The checker proves that the top event's probability is at
+example one year). `top` is the tree: `{"event": i}`, `{"and": [...]}` (all inputs happen),
+`{"or": [...]}` (at least one happens) or `{"atLeast": k, "of": [...]}` (at least `k` of the inputs
+happen, for example 2 of 3 sensors). The checker proves that the top event's probability is at
 most `limit`, for every probability model that fits the ranges (`Englib.Core.FaultTree`).
 
 With `"independent": true`, the basic events are assumed independent, and gates whose inputs share
@@ -72,7 +73,16 @@ partial def parseFaultTree (n : ℕ) (j : Json) : Except String FaultTree := do
     | .error _ => pure none
   if let some t ← gate "and" .and then return t
   if let some t ← gate "or" .or then return t
-  throw s!"top: expected {"{"}\"event\": i}, {"{"}\"and\": [...]} or {"{"}\"or\": [...]}, got {j}"
+  if let .ok k := j.getObjValAs? ℕ "atLeast" then
+    let args ← match j.getObjValAs? (Array Json) "of" with
+      | .ok a => pure a
+      | .error _ => throw "top: an \"atLeast\" gate needs its inputs in \"of\""
+    unless k ≤ args.size do
+      throw s!"top: \"atLeast\": {k} is more than the {args.size} inputs"
+    let ts ← args.mapM (parseFaultTree n)
+    return .vote k (ts.foldr .cons .nil)
+  throw s!"top: expected {"{"}\"event\": i}, {"{"}\"and\": [...]}, {"{"}\"or\": [...]} or \
+    {"{"}\"atLeast\": k, \"of\": [...]}, got {j}"
 
 /-- A checked certificate. -/
 structure VerifiedFaultTree where

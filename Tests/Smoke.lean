@@ -1814,3 +1814,6 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard (FaultTree.bounds false (fun _ => (0, 1 / 10)) (.and (.basic 0) (.basic 1))).2 = 1 / 10
 -- The same event twice is not independent of itself: the product rule is not used.
 #guard (FaultTree.bounds true (fun _ => (0, 1 / 10)) (.and (.basic 0) (.basic 0))).2 = 1 / 10
+-- At least 2 of 3 independent events of probability at most 1/10: at most 3/100 − 2/1000 = 7/250.
+#guard (FaultTree.bounds true (fun _ => (0, 1 / 10))
+  (.vote 2 (.cons (.basic 0) (.cons (.basic 1) (.cons (.basic 2) .nil))))).2 = 7 / 250

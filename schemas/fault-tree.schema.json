@@ -97,6 +97,25 @@
         {
           "type": "object",
           "required": [
+            "atLeast",
+            "of"
+          ],
+          "properties": {
+            "atLeast": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "of": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/tree"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
             "or"
           ],
           "properties": {
