@@ -40,9 +40,10 @@ INPUTS = [f"a[{i}]" for i in range(N)] + [f"b[{i}]" for i in range(N)] + ["cin"]
 OUTPUTS = [f"s[{i}]" for i in range(N)] + ["cout"]
 
 
-def netlist(gates, inputs=INPUTS, outputs=OUTPUTS):
+def netlist(gates, inputs=None, outputs=None):
     """A netlist with the adder's inputs and outputs."""
-    return logic_schematic_certificate(inputs=inputs, outputs=outputs, gates=gates)
+    return logic_schematic_certificate(inputs=inputs or INPUTS, outputs=outputs or OUTPUTS,
+                                       gates=gates)
 
 
 def ripple():

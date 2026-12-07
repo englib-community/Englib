@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Electronics.Netlist
 import Englib.Electronics.SeqEquivalence
+import Std.Tactic.BVDecide.LRAT.Parser
 
 /-!
 # Logic-equivalence certificates (JSON)
@@ -130,37 +131,10 @@ theorem VerifiedSeqEquivalence.equivalent (V : VerifiedSeqEquivalence) {x wL wR 
     ∀ t, V.L.outs.map (wL t) = V.R.outs.map (wR t) :=
   Netlist.seq_equivalent V.ok hL hR h0L h0R
 
-/-- Read an integer. -/
-def parseIntTok (t : String) : Except String Int :=
-  match t.toInt? with
-  | some i => pure i
-  | none => throw s!"proof: \"{t}\" is not a number"
-
-/-- Read an LRAT proof in text form: lines `id literals 0 hints 0` (a new clause, checked by
-unit propagation; no literals: the empty clause) and `id d ids 0` (deletions). RAT steps
-(negative hints) are refused. -/
-def parseLRAT (text : String) : Except String (Array Std.Tactic.BVDecide.LRAT.IntAction) := do
-  let mut out : Array Std.Tactic.BVDecide.LRAT.IntAction := #[]
-  for line in text.splitOn "\n" do
-    let toks := (line.splitOn " ").filter (· ≠ "")
-    if toks.isEmpty || toks[0]! = "c" then continue
-    let id ← parseIntTok toks[0]!
-    if toks.length > 1 && toks[1]! = "d" then
-      let ids ← (toks.drop 2).mapM parseIntTok
-      out := out.push (.del (ids.filter (· ≠ 0) |>.map Int.toNat).toArray)
-      continue
-    let nums ← (toks.drop 1).mapM parseIntTok
-    let lits := nums.takeWhile (· ≠ 0)
-    let hints := (nums.drop (lits.length + 1)).takeWhile (· ≠ 0)
-    if hints.any (· < 0) then
-      throw s!"proof, step {id}: a RAT step; only RUP steps are read (CaDiCaL writes them \
-        with --lrat)"
-    let hs := (hints.map Int.toNat).toArray
-    if lits.isEmpty then
-      out := out.push (.addEmpty id.toNat hs)
-    else
-      out := out.push (.addRup id.toNat lits.toArray hs)
-  pure out
+/-- Read an LRAT proof, in the text or the binary format, with the parser that comes with Lean
+(compiled, so fast on large proofs). -/
+def parseLRAT (text : String) : Except String (Array Std.Tactic.BVDecide.LRAT.IntAction) :=
+  Std.Tactic.BVDecide.LRAT.parseLRATProof text.toUTF8
 
 /-- The same names, each once, in any order. -/
 def sameNames (a b : Array String) : Bool :=

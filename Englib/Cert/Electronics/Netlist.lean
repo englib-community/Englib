@@ -389,24 +389,40 @@ def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
     for s in g.inputs do undriven s!"gate {g.id}" s
   for f in ffs do undriven s!"flip-flop {f.id}" f.d
   for s in outputs do undriven s!"output {s}" s
-  -- Order the gates, in rounds: each round takes, in their listed order, the gates that read
-  -- only inputs, flip-flop outputs and gates placed before.
+  -- Order the gates by depth (inputs and flip-flop outputs have depth 0; a gate is one deeper
+  -- than its deepest driving gate), and in their listed order at the same depth. Each gate then
+  -- reads only inputs, flip-flop outputs and gates placed before it. One pass (Kahn's method).
+  let mut gateOf : Std.HashMap String ℕ := {}
+  for g in gates, k in [0:gates.size] do gateOf := gateOf.insert g.output k
+  let mut readers : Array (Array ℕ) := Array.replicate gates.size #[]
+  let mut waiting : Array ℕ := Array.replicate gates.size 0
+  for g in gates, k in [0:gates.size] do
+    for s in g.inputs do
+      if let some d := gateOf[s]? then
+        readers := readers.modify d (·.push k)
+        waiting := waiting.modify k (· + 1)
+  let mut depth : Array ℕ := Array.replicate gates.size 1
+  let mut queue : Array ℕ := (Array.range gates.size).filter (waiting[·]! = 0)
+  let mut head := 0
+  while h : head < queue.size do
+    let k := queue[head]
+    head := head + 1
+    for r in readers[k]! do
+      depth := depth.modify r (max · (depth[k]! + 1))
+      waiting := waiting.modify r (· - 1)
+      if waiting[r]! = 0 then queue := queue.push r
+  if queue.size < gates.size then
+    let names := ((Array.range gates.size).filter (waiting[·]! ≠ 0)).toList.map (gates[·]!.id)
+    throw s!"combinational loop: the gates {names} read each other's outputs with no \
+      flip-flop in between"
+  let order := (Array.range gates.size).qsort fun a b =>
+    depth[a]! < depth[b]! || (depth[a]! = depth[b]! && a < b)
   let mut known : Array String := inputs ++ ffs.map (·.q)
   let mut num : Std.HashMap String ℕ := {}
   for s in known, i in [0:known.size] do num := num.insert s i
-  let mut order : Array ℕ := #[]
-  let mut left : Array ℕ := Array.range gates.size
-  while !left.isEmpty do
-    let ready := left.filter fun k => gates[k]!.inputs.all num.contains
-    if ready.isEmpty then
-      let names := left.toList.map fun k => gates[k]!.id
-      throw s!"combinational loop: the gates {names} read each other's outputs with no \
-        flip-flop in between"
-    for k in ready do
-      order := order.push k
-      num := num.insert gates[k]!.output known.size
-      known := known.push gates[k]!.output
-    left := left.filter fun k => !num.contains gates[k]!.output
+  for k in order do
+    num := num.insert gates[k]!.output known.size
+    known := known.push gates[k]!.output
   let idx (s : String) : ℕ := num.getD s known.size
   let gs := order.toList.map fun k =>
     let g := gates[k]!

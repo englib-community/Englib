@@ -47,21 +47,34 @@ class StepFails(Exception):
 
 def _number(net):
     """A netlist numbered as ``readNetlist`` does: returns (base, gates as (op, inputs), ffD,
-    outs, names). Gates are taken in rounds, each round in listed order."""
+    outs, names). Gates are sorted by depth, then by their listed order."""
     inputs, gates = net["inputs"], net["gates"]
     ffs = net.get("flipFlops", [])
+    gate_of = {g["output"]: k for k, g in enumerate(gates)}
+    readers = [[] for _ in gates]
+    waiting = [0] * len(gates)
+    for k, g in enumerate(gates):
+        for s in g["inputs"]:
+            if s in gate_of:
+                readers[gate_of[s]].append(k)
+                waiting[k] += 1
+    depth = [1] * len(gates)
+    queue = [k for k in range(len(gates)) if waiting[k] == 0]
+    for k in queue:                                   # grows while it is read
+        for r in readers[k]:
+            depth[r] = max(depth[r], depth[k] + 1)
+            waiting[r] -= 1
+            if waiting[r] == 0:
+                queue.append(r)
+    if len(queue) < len(gates):
+        raise ValueError("combinational loop among " +
+                         str([gates[k]["id"] for k in range(len(gates)) if waiting[k]]))
+    order = sorted(range(len(gates)), key=lambda k: (depth[k], k))
     known = list(inputs) + [f["q"] for f in ffs]
     num = {s: i for i, s in enumerate(known)}
-    order, left = [], list(range(len(gates)))
-    while left:
-        ready = [k for k in left if all(s in num for s in gates[k]["inputs"])]
-        if not ready:
-            raise ValueError("combinational loop among " + str([gates[k]["id"] for k in left]))
-        for k in ready:
-            order.append(k)
-            num[gates[k]["output"]] = len(known)
-            known.append(gates[k]["output"])
-        left = [k for k in left if gates[k]["output"] not in num]
+    for k in order:
+        num[gates[k]["output"]] = len(known)
+        known.append(gates[k]["output"])
     idx = lambda s: num.get(s, len(known))
     gs = [(gates[k]["type"], [idx(s) for s in gates[k]["inputs"]]) for k in order]
     return (len(inputs) + len(ffs), gs, [idx(f["d"]) for f in ffs],
