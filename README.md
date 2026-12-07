@@ -318,7 +318,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.Logic` | logic circuits | **two circuits do the same**; the adder adds |
 | `Electronics.Netlist` | logic schematics (netlists) | **one driver per net, no loop without a flip-flop, so the inputs and the state fix every net**; fan-out within a limit; **each row of the truth or state table holds** |
 | `Electronics.Equivalence` | equivalence of two netlists | **the same outputs and next state for every input and state**, from a SAT solver's proof checked by Lean's verified LRAT checker |
-| `Electronics.SeqEquivalence` | equivalence after reset | **the same outputs at every clock step after reset, for every input sequence** (k-induction, two checked SAT proofs); the flip-flops need not match |
+| `Electronics.SeqEquivalence` | equivalence after reset | **the same outputs at every clock step after reset, for every input sequence** (k-induction, two checked SAT proofs, with an invariant if needed); the flip-flops need not match |
 | `Electronics.Converter` | power converters | output voltage; ripple |
 | `Electronics.Sensor` | measuring bridges | when they read zero |
 | `Electronics.Matching` | cables and loads at radio frequency | **a passive load never reflects more than it receives**; no reflection exactly when matched |

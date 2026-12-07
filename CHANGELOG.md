@@ -103,6 +103,11 @@ All notable changes to Englib are documented here. The format follows
   are proved to give the same outputs at every clock step after reset, for every input
   sequence, by k-induction. Flip-flops take an `init` value. The producer tries k = 1, 2, …
   with `depth="auto"`. Example: `examples/python/logic_equivalence_counters.py`.
+  **Invariants**: when states that are never reached break the step, the certificate can carry
+  an invariant (clauses over nets of both netlists); the checker proves that at every step after
+  reset the outputs agree and the invariant holds. The producer can find one (random
+  simulation, then the Houdini method with the solver). Example: a binary and a one-hot
+  counter, where plain k-induction fails for every k.
 - Sixth kind: `feature-control` (`Manufacturing.FeatureControl`), the GD&T frames of a drawing
   checked against a rule set given as data. The rule set names its sources and says whether it
   was checked against the standard; Englib copies no standard. The first rule set,

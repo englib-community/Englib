@@ -1249,6 +1249,29 @@ If the two differ after reset, it raises `NotEquivalent` with an input sequence.
 does not close up to `max_depth` (states that are never reached can cause this, even when the
 two do agree), it raises `StepFails`.
 
+**Invariants.** Sometimes the step fails for every `k`, because of states that are never
+reached. Example: a one-hot counter with no flip-flop on can stay "in agreement" with a binary
+counter for as long as the enable input is 0, then differ. The fix is an *invariant*: facts that
+are true in every state reached from reset, such as "flip-flop o0 is on only when both binary
+bits are 0". Give it in `invariant`, as clauses:
+
+```json
+"invariant": [[{"side": "right", "net": "o0", "value": 0},
+               {"side": "left", "net": "b0", "value": 0}]]
+```
+
+Each clause holds when at least one of its nets has its value. The checker then proves, with the
+same two proofs, that at every clock step after reset the outputs agree **and** the invariant
+holds (`Netlist.seq_equivalent`). A wrong invariant is refused, like a wrong proof.
+
+The producer can look for one: `logic_equivalence_certificate(..., depth=1,
+invariant={"width": 3})`. It simulates both netlists from reset, keeps the facts that held in
+every state it saw (constant nets, nets equal or opposite to each other, clauses of up to
+`width` flip-flop values), then uses the solver to drop the facts that a counterexample breaks
+(the "Houdini" method), until both proofs go through. This search is a heuristic and is not
+trusted: the checker proves what it finds. Invariants from other tools (for example IC3/PDR
+model checkers) can be given the same way.
+
 Size: every gate gives a number of clauses that grows in step with its number of inputs.
 - AND, NAND, OR and NOR: `k + 1` clauses for `k` inputs.
 - XOR and XNOR with 3 inputs or more: split into a chain of 2-input XORs, joined by `k - 2`
@@ -1264,7 +1287,9 @@ Limits:
 - without `depth`, flip-flops are matched one to one and every state is compared, reached or
   not;
 - with `depth`, the step may not close for designs that agree only thanks to states never
-  being reached; Englib then gives no certificate (it never accepts a wrong one);
+  being reached. An invariant usually fixes this. The built-in search tries clauses of up to
+  `width` flip-flop values; their number grows fast with the number of flip-flops, so for large
+  designs an invariant from a dedicated tool (IC3/PDR) is the better source;
 - reading the netlists from the designs stays under "evidence still needed", as do timing and
   electrical levels.
 

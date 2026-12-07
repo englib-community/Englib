@@ -173,9 +173,10 @@ def _nv(net, a, g, t, i):
     return g + t * len(gates) + (i - base)
 
 
-def unroll(left, right, n, reset=None, assume=(), goal=()):
+def unroll(left, right, n, reset=None, assume=(), goal=(), inv=()):
     """The formula for ``n`` clock steps, as ``Netlist.unrollCNF``: (clauses, number of
-    variables). ``reset``: (left bits, right bits) or None."""
+    variables). ``reset``: (left bits, right bits) or None. ``inv``: invariant clauses, each a
+    list of (side, net number, value), side False for left."""
     nets = []
     for net in (left, right):
         b, gs, fd, outs, names = _number(net)
@@ -189,23 +190,32 @@ def unroll(left, right, n, reset=None, assume=(), goal=()):
     out_pairs = lambda t: [(_nv(L, a_l, g_l, t, x), _nv(R, a_r, g_r, t, y))
                            for x, y in zip(L[3], R[3])]
     gp = [p for t in goal for p in out_pairs(t)]
+    inv_var = lambda t, l: (_nv(R, a_r, g_r, t, l[1]) if l[0] else _nv(L, a_l, g_l, t, l[1]))
+    inv_lits = lambda t, c: [(inv_var(t, l), l[2]) for l in c]
+    bl = [inv_lits(t, c) for t in goal for c in inv]
+    bbase = top + len(gp)
     trips = []
     for net, a, g in ((L, a_l, g_l), (R, a_r, g_r)):
         for t in range(n):
             for k, (op, ins) in enumerate(net[1]):
                 trips.append((op, [_nv(net, a, g, t, i) for i in ins],
                               _nv(net, a, g, t, net[0] + k)))
-    clauses, nvars = _enc_gates(trips, top + len(gp))
+    clauses, nvars = _enc_gates(trips, bbase + len(bl))
     if reset is not None:
         clauses += [[(a_l + j, b)] for j, b in enumerate(reset[0])]
         clauses += [[(a_r + j, b)] for j, b in enumerate(reset[1])]
     for t in assume:
         for x, y in out_pairs(t):
             clauses += [[(x, False), (y, True)], [(x, True), (y, False)]]
+    for t in assume:
+        clauses += [inv_lits(t, c) for c in inv]
     for q, (x, y) in enumerate(gp):
         clauses += _table("xor", [x, y], top + q)
-    clauses.append([(top + q, True) for q in range(len(gp))])
-    return clauses, nvars
+    for r, lits in enumerate(bl):
+        clauses += [[(bbase + r, False), (v, not b)] for v, b in lits]
+    clauses.append([(top + q, True) for q in range(len(gp))] +
+                   [(bbase + r, True) for r in range(len(bl))])
+    return clauses, nvars, inv_var
 
 
 def _solve(clauses, nvars, solver):
@@ -253,7 +263,7 @@ def find_cadical():
 
 
 def logic_equivalence_certificate(left, right, *, depth=None, max_depth=8, solver=None,
-                                  source=None) -> dict:
+                                  source=None, invariant=None) -> dict:
     """A ``logic-equivalence`` certificate for two netlists, given as the ``inputs``,
     ``outputs``, ``gates`` and ``flipFlops`` of ``logic-schematic`` certificates (extra keys are
     dropped). Inputs are matched by name; outputs and flip-flops by name when both use the
@@ -262,14 +272,19 @@ def logic_equivalence_certificate(left, right, *, depth=None, max_depth=8, solve
     With ``depth`` (a number k, or ``"auto"`` to try 1, 2, … up to ``max_depth``), the claim is
     the one after reset: started from the ``init`` of their flip-flops, the two give the same
     outputs at every clock step. Raises ``NotEquivalent`` (with an input sequence) if they
-    differ within k steps, ``StepFails`` if k-induction does not close. Runs the SAT solver; raises ``NotEquivalent`` with an example input if the two
+    differ within k steps, ``StepFails`` if k-induction does not close.
+
+    ``invariant``: a dict of options for ``find_invariant`` (``{}`` for the defaults), to
+    strengthen k-induction with an invariant when states that are never reached break the
+    step. The invariant is written into the certificate and proved by the checker. Runs the SAT solver; raises ``NotEquivalent`` with an example input if the two
     differ."""
     keys = ("inputs", "outputs", "gates", "flipFlops")
     left = {k: left[k] for k in keys if k in left}
     right = {k: right[k] for k in keys if k in right}
     right = align(left, right)
     if depth is not None:
-        return _sequential(left, right, depth, max_depth, solver or find_cadical(), source)
+        return _sequential(left, right, depth, max_depth, solver or find_cadical(), source,
+                           invariant)
     clauses, nvars, (base, names) = miter(left, right)
     solver = solver or find_cadical()
     with tempfile.TemporaryDirectory() as tmp:
@@ -301,18 +316,20 @@ def logic_equivalence_certificate(left, right, *, depth=None, max_depth=8, solve
     return cert
 
 
-def _sequential(left, right, depth, max_depth, solver, source):
+def _sequential(left, right, depth, max_depth, solver, source, invariant=None):
     reset = (_init_bits(left, "left"), _init_bits(right, "right"))
     n_in = len(left["inputs"])
     ks = range(1, max_depth + 1) if depth == "auto" else [depth]
+    if invariant is not None:
+        return _with_invariant(left, right, ks[0], reset, solver, source, invariant)
     for k in ks:
-        res, base = _solve(*unroll(left, right, k, reset, (), range(k)), solver)
+        res, base = _solve(*unroll(left, right, k, reset, (), range(k))[:2], solver)
         if res == "sat":
             steps = [{nm: (t * n_in + i) in base for i, nm in enumerate(left["inputs"])}
                      for t in range(k)]
             raise NotEquivalent(steps, reset, "the outputs differ after reset, for example "
                                 f"with the inputs {steps} (one dict per clock step)")
-        res, step = _solve(*unroll(left, right, k + 1, None, range(k), [k]), solver)
+        res, step = _solve(*unroll(left, right, k + 1, None, range(k), [k])[:2], solver)
         if res == "unsat":
             cert = {"kind": "logic-equivalence"}
             if source is not None:
@@ -321,3 +338,125 @@ def _sequential(left, right, depth, max_depth, solver, source):
             return cert
     raise StepFails(f"k-induction did not close up to depth {ks[-1]}: the outputs agree for "
                     f"{ks[-1]} steps after reset, but states never reached may break the step")
+
+
+# ---------------------------------------------------------------------------------------------
+# Invariants (producer side, untrusted: the checker proves whatever is found)
+
+
+def _simulate(num, state, x):
+    """Net values of a numbered netlist for inputs ``x`` and state ``state``: (values, next
+    state)."""
+    base, gates, ffd = num[0], num[1], num[2]
+    vals = list(x) + list(state) + [False] * len(gates)
+    for k, (op, ins) in enumerate(gates):
+        vals[base + k] = _eval(op, [vals[i] for i in ins])
+    return vals, [vals[i] for i in ffd]
+
+
+def find_invariant(left, right, k, reset, *, solver, runs=16, steps=64, width=2, seed=0,
+                   max_rounds=200):
+    """Look for an invariant that makes k-induction work, by the Houdini method.
+
+    1. Simulate both netlists from reset with random inputs (``runs`` runs of ``steps`` steps).
+    2. Candidates that held in every state seen: constant nets; nets equal or opposite to
+       another net (signal correspondence); clauses of up to ``width`` flip-flop outputs.
+    3. Ask the solver for the base and the step with these candidates; drop the candidates
+       that a counterexample breaks; repeat until both are proved.
+
+    Returns the invariant (list of clauses of (side, net number, value)), or None if the outputs
+    themselves break. These are heuristics: the checker proves the result."""
+    import random
+    nums = (_number(left), _number(right))
+    n_in = len(left["inputs"])
+    rng = random.Random(seed)
+    masks = ({}, {})
+    bit = 0
+    for _ in range(runs):
+        st = [list(reset[0]), list(reset[1])]
+        for _ in range(steps):
+            x = [rng.random() < 0.5 for _ in range(n_in)]
+            for side in (0, 1):
+                vals, st[side] = _simulate(nums[side], st[side], x)
+                for i, v in enumerate(vals):
+                    if i >= n_in and v:
+                        masks[side][i] = masks[side].get(i, 0) | (1 << bit)
+            bit += 1
+    full = (1 << bit) - 1
+    cands = []
+    groups = {}
+    for side in (0, 1):
+        size = nums[side][0] + len(nums[side][1])
+        for i in range(n_in, size):
+            m = masks[side].get(i, 0)
+            key, pol = (m, True) if not m & 1 else (full ^ m, False)
+            groups.setdefault(key, []).append((side == 1, i, pol))
+    for key, members in groups.items():
+        if key == 0:                                   # constant nets
+            cands += [[(sd, i, not pol)] for sd, i, pol in members]
+            continue
+        (sa, a, pa) = members[0]
+        for (sb, b, pb) in members[1:]:
+            same = pa == pb
+            cands += [[(sa, a, False), (sb, b, same)], [(sa, a, True), (sb, b, not same)]]
+    if width >= 2:
+        lits = []
+        for side in (0, 1):
+            nff = len(nums[side][2])
+            for j in range(nff):
+                i = n_in + j
+                m = masks[side].get(i, 0)
+                lits += [((side == 1, i, True), m), ((side == 1, i, False), full ^ m)]
+        for w in range(2, width + 1):
+            for combo in itertools.combinations(range(len(lits)), w):
+                nets = {(lits[c][0][0], lits[c][0][1]) for c in combo}
+                if len(nets) < w:
+                    continue
+                m = 0
+                for c in combo:
+                    m |= lits[c][1]
+                if m == full:
+                    cands.append([lits[c][0] for c in combo])
+
+    def broken(model, inv_var, t, cands):
+        return [c for c in cands if not any((inv_var(t, l) in model) == l[2] for l in c)]
+
+    for _ in range(max_rounds):
+        clauses, nv, inv_var = unroll(left, right, k, reset, (), range(k), cands)
+        res, model = _solve(clauses, nv, solver)
+        if res == "sat":
+            bad = [c for t in range(k) for c in broken(model, inv_var, t, cands)]
+            if not bad:
+                return None
+            cands = [c for c in cands if c not in bad]
+            continue
+        clauses, nv, inv_var = unroll(left, right, k + 1, None, range(k), [k], cands)
+        res, model = _solve(clauses, nv, solver)
+        if res == "unsat":
+            return cands
+        bad = broken(model, inv_var, k, cands)
+        if not bad:
+            return None
+        cands = [c for c in cands if c not in bad]
+    return None
+
+
+def _with_invariant(left, right, k, reset, solver, source, options):
+    """k-induction with an invariant found by ``find_invariant``."""
+    inv = find_invariant(left, right, k, reset, solver=solver, **options)
+    if inv is None:
+        res, base = _solve(*unroll(left, right, k, reset, (), range(k))[:2], solver)
+        if res == "sat":
+            raise NotEquivalent(None, reset, "the outputs differ within "
+                                f"{k} clock steps after reset")
+        raise StepFails("no invariant found that makes the step work")
+    base = _solve(*unroll(left, right, k, reset, (), range(k), inv)[:2], solver)[1]
+    step = _solve(*unroll(left, right, k + 1, None, range(k), [k], inv)[:2], solver)[1]
+    names = (_number(left)[4], _number(right)[4])
+    inv_json = [[{"side": "right" if sd else "left", "net": names[int(sd)][i],
+                  "value": int(v)} for sd, i, v in c] for c in inv]
+    cert = {"kind": "logic-equivalence"}
+    if source is not None:
+        cert["source"] = source
+    cert.update(left=left, right=right, proof=base, depth=k, stepProof=step, invariant=inv_json)
+    return cert

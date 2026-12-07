@@ -1961,7 +1961,7 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- After reset, with no proofs: refused.
 #guard
   let L : Netlist.Circuit := ⟨1, 1, [(.xor, [0, 1])], [2], [1]⟩
-  !Netlist.seqOk L L 1 ([false], [false]) #[] #[]
+  !Netlist.seqOk L L 1 ([false], [false]) [] #[] #[]
 
 -- Two cross-coupled NAND gates (an SR latch) with no flip-flop: a combinational loop.
 #guard

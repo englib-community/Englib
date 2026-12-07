@@ -229,6 +229,38 @@
     },
     "stepProof": {
       "type": "string"
+    },
+    "invariant": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "side",
+            "net",
+            "value"
+          ],
+          "properties": {
+            "side": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "net": {
+              "type": "string"
+            },
+            "value": {
+              "enum": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

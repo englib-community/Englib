@@ -68,6 +68,16 @@ structure NetlistLit where
   flipFlops : Option (Array FlipFlopLit) := none
   deriving FromJson, ToJson
 
+/-- A literal of an invariant clause (untrusted): a net of one netlist and a value. -/
+structure InvLitLit where
+  /-- `"left"` or `"right"`. -/
+  side : String
+  /-- The net's name. -/
+  net : String
+  /-- 0 or 1. -/
+  value : ℕ
+  deriving FromJson, ToJson
+
 /-- Raw (untrusted) certificate. -/
 structure LogicEquivalenceLit where
   /-- Must be `"logic-equivalence"`. -/
@@ -85,6 +95,10 @@ structure LogicEquivalenceLit where
   depth : Option ℕ := none
   /-- After reset: the LRAT proof of the step. -/
   stepProof : Option String := none
+  /-- After reset, optional: an invariant, as clauses (each a list of literals; a clause holds
+  when one of its nets has its value). It must hold at reset and stay true at each step; it
+  lets the step leave out states that are never reached. -/
+  invariant : Option (Array (Array InvLitLit)) := none
   deriving FromJson, ToJson
 
 /-- A checked certificate. -/
@@ -115,21 +129,23 @@ structure VerifiedSeqEquivalence where
   k : ℕ
   /-- The reset states of the two netlists. -/
   reset : List Bool × List Bool
+  /-- The invariant (empty for plain k-induction). -/
+  inv : List Netlist.InvClause
   /-- The base proof. -/
   pb : Array Std.Tactic.BVDecide.LRAT.IntAction
   /-- The step proof. -/
   ps : Array Std.Tactic.BVDecide.LRAT.IntAction
   /-- **Proof**: the two checks. -/
-  ok : Netlist.seqOk L R k reset pb ps = true
+  ok : Netlist.seqOk L R k reset inv pb ps = true
 
 /-- **The two netlists do the same after reset**: for every input sequence, runs started in
-the reset states give the same outputs at every clock step. -/
+the reset states give the same outputs at every clock step (and the invariant holds). -/
 theorem VerifiedSeqEquivalence.equivalent (V : VerifiedSeqEquivalence) {x wL wR : ℕ → ℕ → Bool}
     (hL : V.L.Steps x wL) (hR : V.R.Steps x wR)
     (h0L : ∀ j < V.L.nFF, wL 0 (V.L.nIn + j) = V.reset.1.getD j false)
     (h0R : ∀ j < V.R.nFF, wR 0 (V.R.nIn + j) = V.reset.2.getD j false) :
     ∀ t, V.L.outs.map (wL t) = V.R.outs.map (wR t) :=
-  Netlist.seq_equivalent V.ok hL hR h0L h0R
+  fun t => (Netlist.seq_equivalent V.ok hL hR h0L h0R t).1
 
 /-- Read an LRAT proof, in the text or the binary format, with the parser that comes with Lean
 (compiled, so fast on large proofs). -/
@@ -171,10 +187,10 @@ def verifyLogicEquivalence (c : LogicEquivalenceLit) :
     Except String (VerifiedLogicEquivalence ⊕ VerifiedSeqEquivalence) := do
   unless c.kind = "logic-equivalence" do
     throw s!"kind: expected \"logic-equivalence\", got \"{c.kind}\""
-  let (L, _, _) ← (readNetlist c.left.inputs c.left.outputs c.left.gates
+  let (L, namesL, _) ← (readNetlist c.left.inputs c.left.outputs c.left.gates
     (c.left.flipFlops.getD #[])).mapError (s!"left: " ++ ·)
   let r ← alignNetlist c.left c.right
-  let (R, _, _) ← (readNetlist r.inputs r.outputs r.gates
+  let (R, namesR, _) ← (readNetlist r.inputs r.outputs r.gates
     (r.flipFlops.getD #[])).mapError (s!"right: " ++ ·)
   if let some k := c.depth then
     unless L.outs.length = R.outs.length do
@@ -184,14 +200,27 @@ def verifyLogicEquivalence (c : LogicEquivalenceLit) :
     let rR ← resetBits "right" (r.flipFlops.getD #[])
     let some sp := c.stepProof
       | throw "stepProof: needed with depth (the step of k-induction)"
+    let numL : Std.HashMap String ℕ := namesL.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
+    let numR : Std.HashMap String ℕ := namesR.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
+    let inv ← (c.invariant.getD #[]).toList.mapM fun cl => cl.toList.mapM fun l => do
+      let some v := (match l.value with | 0 => some false | 1 => some true | _ => none)
+        | throw s!"invariant: value must be 0 or 1, not {l.value}"
+      match l.side with
+      | "left" => match numL[l.net]? with
+        | some i => pure (false, i, v)
+        | none => throw s!"invariant: the left netlist has no net {l.net}"
+      | "right" => match numR[l.net]? with
+        | some i => pure (true, i, v)
+        | none => throw s!"invariant: the right netlist has no net {l.net}"
+      | sd => throw s!"invariant: side must be \"left\" or \"right\", not \"{sd}\""
     let pb ← (parseLRAT c.proof).mapError ("proof: " ++ ·)
     let ps ← (parseLRAT sp).mapError ("stepProof: " ++ ·)
-    unless Netlist.unrollOk L R k (some (rL, rR)) [] (List.range k) pb do
-      throw s!"proof: it does not show that the outputs agree in the first {k} clock steps \
-        after reset (the LRAT check failed). Either they differ, or the proof is not for \
-        this formula"
-    if h : Netlist.seqOk L R k (rL, rR) pb ps = true then
-      return .inr ⟨L, R, k, (rL, rR), pb, ps, h⟩
+    unless Netlist.unrollOk L R k (some (rL, rR)) inv [] (List.range k) pb do
+      throw s!"proof: it does not show that the outputs agree (and the invariant holds) in \
+        the first {k} clock steps after reset (the LRAT check failed). Either they differ, or \
+        the proof is not for this formula"
+    if h : Netlist.seqOk L R k (rL, rR) inv pb ps = true then
+      return .inr ⟨L, R, k, (rL, rR), inv, pb, ps, h⟩
     else
       throw s!"stepProof: it does not show that {k} clock steps that agree are followed by one \
         that agrees (the LRAT check failed)"

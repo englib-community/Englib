@@ -254,35 +254,69 @@ def outPairs (t : ℕ) : List (ℕ × ℕ) :=
 /-- The pairs to show equal: the outputs at each step of `goal`. -/
 def goalPairs (goal : List ℕ) : List (ℕ × ℕ) := goal.flatMap (outPairs L R n)
 
-/-- The first helper variable (for wide XOR gates): after the "differ" variables. -/
-def uaux (goal : List ℕ) : ℕ := utop L R n + (goalPairs L R n goal).length
+/-- A clause of an invariant: literals `(side, net, value)`, where side `false` is `L` and
+`true` is `R`. The clause holds when at least one of its nets has the value given. -/
+abbrev InvClause := List (Bool × ℕ × Bool)
 
-/-- The clauses besides the gates: the reset states, if given; "the outputs agree" at each step
-of `assume`; for each pair `q` to show equal, a variable `utop + q` that is their XOR; and "one
-of these is true" (some output differs at some step of `goal`). -/
-def restClauses (reset : Option (List Bool × List Bool)) (assume goal : List ℕ) :
-    List (List (ℕ × Bool)) :=
+/-- The variable of an invariant literal at step `t`. -/
+def invVar (t : ℕ) (l : Bool × ℕ × Bool) : ℕ := if l.1 then vR L R n t l.2.1 else vL L R n t l.2.1
+
+/-- An invariant clause at step `t`, on the variables. -/
+def invLits (t : ℕ) (c : InvClause) : List (ℕ × Bool) := c.map fun l => (invVar L R n t l, l.2.2)
+
+/-- The invariant clauses to show at the steps of `goal`. -/
+def brokenLits (inv : List InvClause) (goal : List ℕ) : List (List (ℕ × Bool)) :=
+  goal.flatMap fun t => inv.map (invLits L R n t)
+
+/-- The first "broken" variable (one per invariant clause to show): after the "differ"
+variables. -/
+def bbase (goal : List ℕ) : ℕ := utop L R n + (goalPairs L R n goal).length
+
+/-- The first helper variable (for wide XOR gates): after the "broken" variables. -/
+def uaux (inv : List InvClause) (goal : List ℕ) : ℕ :=
+  bbase L R n goal + (brokenLits L R n inv goal).length
+
+/-- The clauses besides the gates, in this order:
+* the reset states, if given;
+* "the outputs agree" and "the invariant holds" at each step of `assume`;
+* for each pair `q` of outputs to show equal, a variable `utop + q` that is their XOR;
+* for each invariant clause `r` to show, a variable `bbase + r` that can be true only if the
+  clause is false;
+* one clause: "some output differs, or some invariant clause is false", at a step of
+  `goal`. -/
+def restClauses (reset : Option (List Bool × List Bool)) (inv : List InvClause)
+    (assume goal : List ℕ) : List (List (ℕ × Bool)) :=
   let gp := goalPairs L R n goal
+  let bl := brokenLits L R n inv goal
   ((reset.map fun r => (List.range L.nFF).map (fun j => [(n * L.nIn + j, r.1.getD j false)]) ++
       (List.range R.nFF).map fun j => [(aR L n + j, r.2.getD j false)]).getD []) ++
     (assume.flatMap fun t => (outPairs L R n t).flatMap fun p =>
       [[(p.1, false), (p.2, true)], [(p.1, true), (p.2, false)]]) ++
+    (assume.flatMap fun t => inv.map (invLits L R n t)) ++
     (gp.zipIdx.flatMap fun e => tableClauses .xor [e.1.1, e.1.2] (utop L R n + e.2)) ++
-    [(List.range gp.length).map fun q => (utop L R n + q, true)]
+    (bl.zipIdx.flatMap fun e => e.1.map fun q => [(bbase L R n goal + e.2, false), (q.1, !q.2)]) ++
+    [(List.range gp.length).map (fun q => (utop L R n + q, true)) ++
+      (List.range bl.length).map fun r => (bbase L R n goal + r, true)]
 
 /-- The formula for `n` steps: both netlists copied `n` times with shared inputs (helper
 variables from `uaux`), then `restClauses`. -/
-def unrollCNF (reset : Option (List Bool × List Bool)) (assume goal : List ℕ) : CNF ℕ :=
+def unrollCNF (reset : Option (List Bool × List Bool)) (inv : List InvClause)
+    (assume goal : List ℕ) : CNF ℕ :=
   toCNF (encGates (sideTrips L (n * L.nIn) (gL L R n) n ++ sideTrips R (aR L n) (gR L R n) n)
-    (uaux L R n goal) ++ restClauses L R n reset assume goal)
+    (uaux L R n inv goal) ++ restClauses L R n reset inv assume goal)
+
+/-- The nets of the invariant exist. -/
+def invOk (inv : List InvClause) : Bool :=
+  inv.all fun c => c.all fun l => if l.1 then decide (l.2.1 < R.size) else decide (l.2.1 < L.size)
 
 /-- The check: both netlists are well formed, with the same inputs and as many outputs; the
-steps named are among the `n`; and `proof` shows that `unrollCNF` has no solution. -/
-def unrollOk (reset : Option (List Bool × List Bool)) (assume goal : List ℕ)
-    (proof : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
+nets of the invariant exist; the steps named are among the `n`; and `proof` shows that
+`unrollCNF` has no solution. -/
+def unrollOk (reset : Option (List Bool × List Bool)) (inv : List InvClause)
+    (assume goal : List ℕ) (proof : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
   L.orderedB && R.orderedB && L.nIn == R.nIn && L.outs.length == R.outs.length &&
-    assume.all (· < n) && goal.all (· < n) &&
-    Std.Tactic.BVDecide.LRAT.check proof (unrollCNF L R n reset assume goal)
+    invOk L R inv && assume.all (· < n) && goal.all (· < n) &&
+    Std.Tactic.BVDecide.LRAT.check proof (unrollCNF L R n reset inv assume goal)
 
 end Unroll
 
@@ -295,19 +329,33 @@ def dec (L R : Circuit) (n : ℕ) (x wL wR : ℕ → ℕ → Bool) (v : ℕ) : B
     wL ((v - gL L R n) / L.gates.length) (L.base + (v - gL L R n) % L.gates.length)
   else wR ((v - gR L R n) / R.gates.length) (R.base + (v - gR L R n) % R.gates.length)
 
+/-- The invariant holds for the net values `wL`, `wR` at one clock step: every clause has a
+net with the value given. -/
+def InvHolds (inv : List InvClause) (wL wR : ℕ → Bool) : Prop :=
+  ∀ c ∈ inv, ∃ l ∈ c, (if l.1 then wR else wL) l.2.1 = l.2.2
+
+/-- At one clock step: the outputs agree and the invariant holds. -/
+def Agree (L R : Circuit) (inv : List InvClause) (wL wR : ℕ → Bool) : Prop :=
+  L.outs.map wL = R.outs.map wR ∧ InvHolds inv wL wR
+
 /-- **What a passed `unrollOk` proves.** Take runs of the two netlists with the same inputs,
-started in the reset states if they are given. If the outputs agree at each step of `assume`,
-they agree at each step of `goal`. -/
+started in the reset states if they are given. If the outputs agree and the invariant holds at
+each step of `assume`, the same is true at each step of `goal`. -/
 theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × List Bool)}
-    {assume goal : List ℕ} {proof : Array Std.Tactic.BVDecide.LRAT.IntAction}
-    (h : unrollOk L R n reset assume goal proof = true) {x wL wR : ℕ → ℕ → Bool}
+    {inv : List InvClause} {assume goal : List ℕ}
+    {proof : Array Std.Tactic.BVDecide.LRAT.IntAction}
+    (h : unrollOk L R n reset inv assume goal proof = true) {x wL wR : ℕ → ℕ → Bool}
     (hL : L.Steps x wL) (hR : R.Steps x wR)
     (hreset : ∀ r ∈ reset, (∀ j < L.nFF, wL 0 (L.nIn + j) = r.1.getD j false) ∧
       ∀ j < R.nFF, wR 0 (R.nIn + j) = r.2.getD j false)
-    (hA : ∀ t ∈ assume, L.outs.map (wL t) = R.outs.map (wR t)) :
-    ∀ t ∈ goal, L.outs.map (wL t) = R.outs.map (wR t) := by
+    (hA : ∀ t ∈ assume, Agree L R inv (wL t) (wR t)) :
+    ∀ t ∈ goal, Agree L R inv (wL t) (wR t) := by
   simp only [unrollOk, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨hoL, hoR⟩, hin⟩, hout⟩, hAn⟩, hGn⟩, hchk⟩ := h
+  obtain ⟨⟨⟨⟨⟨⟨⟨hoL, hoR⟩, hin⟩, hout⟩, hinv⟩, hAn⟩, hGn⟩, hchk⟩ := h
+  have hinv' : ∀ c ∈ inv, ∀ l ∈ c, (if l.1 then l.2.1 < R.size else l.2.1 < L.size) := by
+    intro c hc l hl
+    have := List.all_eq_true.1 (List.all_eq_true.1 hinv c hc) l hl
+    split at this <;> simp_all
   have hunsat := Std.Tactic.BVDecide.LRAT.check_sound proof _ hchk
   have fL := ordered_facts hoL
   have fR := ordered_facts hoR
@@ -317,9 +365,28 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
   have hgp : goalPairs L R n goal = gp'.map Prod.fst := by
     rw [hgp', goalPairs, List.map_flatMap]
     congr 1; funext t; simp [outPairs, Function.comp_def]
+  -- The invariant clauses to show, with the value of "it is false".
+  set bl' : List (List (ℕ × Bool) × Bool) := goal.flatMap fun t => inv.map fun c =>
+    (invLits L R n t c, !(c.any fun l => (if l.1 then wR t else wL t) l.2.1 == l.2.2))
+    with hbl'
+  have hbl : brokenLits L R n inv goal = bl'.map Prod.fst := by
+    rw [hbl', brokenLits, List.map_flatMap]
+    congr 1; funext t; simp [Function.comp_def]
+  have hgl : (goalPairs L R n goal).length = gp'.length := by simp [hgp]
+  have hbll : (brokenLits L R n inv goal).length = bl'.length := by simp [hbl]
   set σ : ℕ → Bool := fun v => if v < utop L R n then dec L R n x wL wR v
-    else (gp'.getD (v - utop L R n) default).2 with hσ
+    else if v < bbase L R n goal then (gp'.getD (v - utop L R n) default).2
+    else (bl'.getD (v - bbase L R n goal) default).2 with hσ
   have hpos : ∀ v, v < utop L R n → σ v = dec L R n x wL wR v := fun v hv => by simp [hσ, hv]
+  have hσd : ∀ q (hq : q < gp'.length), σ (utop L R n + q) = gp'[q].2 := by
+    intro q hq
+    have h2 : utop L R n + q < bbase L R n goal := by unfold bbase; omega
+    simp [hσ, h2, hq]
+  have hσb : ∀ r (hr : r < bl'.length), σ (bbase L R n goal + r) = bl'[r].2 := by
+    intro r hr
+    have h1 : ¬ bbase L R n goal + r < utop L R n := by unfold bbase; omega
+    have h2 : ¬ bbase L R n goal + r < bbase L R n goal := by omega
+    simp [hσ, h1, h2, hr]
   -- The two runs, on the variables.
   have hinL : ∀ t < n, ∀ i < L.nIn, σ (t * L.nIn + i) = x t i := by
     intro t ht i hi
@@ -375,30 +442,71 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
     obtain ⟨ha, hb⟩ := List.of_mem_zip hp
     simp only [vL, vR]
     rw [hvL t (hGn t ht) _ (fL.2.2.2 _ ha), hvR t (hGn t ht) _ (fR.2.2.2 _ hb)]
-  by_contra hne
-  push Not at hne
-  obtain ⟨t, ht, hdiff⟩ := hne
-  -- Some pair differs.
-  have hex : ∃ p ∈ L.outs.zip R.outs, wL t p.1 ≠ wR t p.2 := by
-    by_contra hall
-    push Not at hall
-    exact hdiff (map_eq_of_zip _ _ hout hall)
-  obtain ⟨p, hp, hpd⟩ := hex
-  have hin' : ((vL L R n t p.1, vR L R n t p.2), xor (wL t p.1) (wR t p.2)) ∈ gp' := by
-    simp only [hgp', List.mem_flatMap, List.mem_map]
-    exact ⟨t, ht, p, hp, rfl⟩
-  obtain ⟨q, hq, hqe⟩ := List.mem_iff_getElem.1 hin'
+  -- The variable of an invariant literal carries the net's value.
+  have hiv : ∀ t < n, ∀ c ∈ inv, ∀ l ∈ c,
+      σ (invVar L R n t l) = (if l.1 then wR t else wL t) l.2.1 := by
+    intro t ht c hc l hl
+    have hs := hinv' c hc l hl
+    unfold invVar
+    split
+    · rename_i h1; simp only [h1, ↓reduceIte] at hs ⊢; exact hvR t ht _ hs
+    · rename_i h1; simp only [h1, Bool.false_eq_true, ↓reduceIte] at hs ⊢; exact hvL t ht _ hs
   -- Bounds on the variables.
-  have hU : utop L R n ≤ uaux L R n goal := Nat.le_add_right _ _
+  have hU : utop L R n ≤ uaux L R n inv goal := by unfold uaux bbase; omega
   have hltL : ∀ t < n, ∀ i < L.size, vL L R n t i < utop L R n :=
     Circuit.nv_lt hoL (by unfold utop gR gL aR; omega) (by unfold utop gR gL aR; omega)
       (by unfold utop gR; omega)
   have hltR : ∀ t < n, ∀ i < R.size, vR L R n t i < utop L R n :=
     Circuit.nv_lt hoR (by rw [← hin]; unfold utop gR gL aR; omega)
       (by unfold utop gR gL; omega) (by unfold utop; omega)
+  have hltI : ∀ t < n, ∀ c ∈ inv, ∀ l ∈ c, invVar L R n t l < utop L R n := by
+    intro t ht c hc l hl
+    have hs := hinv' c hc l hl
+    unfold invVar
+    split
+    · rename_i h1; simp only [h1, ↓reduceIte] at hs; exact hltR t ht _ hs
+    · rename_i h1; simp only [h1, Bool.false_eq_true, ↓reduceIte] at hs; exact hltL t ht _ hs
+  -- The last clause: some output differs, or some invariant clause is false.
+  by_contra hne
+  push Not at hne
+  obtain ⟨t, ht, hbad⟩ := hne
+  have hfinal : ((List.range (goalPairs L R n goal).length).map (fun q => (utop L R n + q, true))
+      ++ (List.range (brokenLits L R n inv goal).length).map
+        fun r => (bbase L R n goal + r, true)).any (fun p => σ p.1 == p.2) = true := by
+    simp only [List.any_append, List.any_map, Bool.or_eq_true, List.any_eq_true,
+      List.mem_range, Function.comp_apply, beq_iff_eq]
+    by_cases hout' : L.outs.map (wL t) = R.outs.map (wR t)
+    · -- The invariant fails.
+      right
+      have hni : ¬ InvHolds inv (wL t) (wR t) := fun hi => hbad ⟨hout', hi⟩
+      simp only [InvHolds, not_forall, not_exists, not_and] at hni
+      obtain ⟨c, hc, hcf⟩ := hni
+      have hmemb : (invLits L R n t c, !(c.any fun l => (if l.1 then wR t else wL t) l.2.1 ==
+          l.2.2)) ∈ bl' := by
+        simp only [hbl', List.mem_flatMap, List.mem_map]
+        exact ⟨t, ht, c, hc, rfl⟩
+      obtain ⟨r, hr, hre⟩ := List.mem_iff_getElem.1 hmemb
+      refine ⟨r, by rw [hbll]; exact hr, ?_⟩
+      rw [hσb r hr, hre]
+      simp only [Bool.not_eq_true', List.any_eq_false, beq_iff_eq]
+      exact fun l hl => hcf l hl
+    · -- Some output differs.
+      left
+      obtain ⟨p, hp, hpd⟩ : ∃ p ∈ L.outs.zip R.outs, wL t p.1 ≠ wR t p.2 := by
+        by_contra hall
+        push Not at hall
+        exact hout' (map_eq_of_zip _ _ hout hall)
+      have hin' : ((vL L R n t p.1, vR L R n t p.2), xor (wL t p.1) (wR t p.2)) ∈ gp' := by
+        simp only [hgp', List.mem_flatMap, List.mem_map]
+        exact ⟨t, ht, p, hp, rfl⟩
+      obtain ⟨q, hq, hqe⟩ := List.mem_iff_getElem.1 hin'
+      refine ⟨q, by rw [hgl]; exact hq, ?_⟩
+      rw [hσd q hq, hqe]
+      revert hpd
+      cases wL t p.1 <;> cases wR t p.2 <;> simp
   -- The gates, under σ, then under τ with the helper variables.
   have hG : ∀ e ∈ sideTrips L (n * L.nIn) (gL L R n) n ++ sideTrips R (aR L n) (gR L R n) n,
-      (∀ x ∈ e.2.1, x < uaux L R n goal) ∧ e.2.2 < uaux L R n goal ∧
+      (∀ x ∈ e.2.1, x < uaux L R n inv goal) ∧ e.2.2 < uaux L R n inv goal ∧
         σ e.2.2 = e.1.eval (e.2.1.map σ) := by
     intro e he
     rcases List.mem_append.1 he with he | he
@@ -406,11 +514,11 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
       exact ⟨fun z hz => Nat.lt_of_lt_of_le (a z hz) hU, Nat.lt_of_lt_of_le b hU, c⟩
     · obtain ⟨a, b, c⟩ := side_trips_ok hoR hR hinR hinitR hgR (B := utop L R n) hltR e he
       exact ⟨fun z hz => Nat.lt_of_lt_of_le (a z hz) hU, Nat.lt_of_lt_of_le b hU, c⟩
-  obtain ⟨τ, hτ, hsatG⟩ := encGates_ok _ (uaux L R n goal) σ hG
-  have hrest : satB σ (restClauses L R n reset assume goal) = true := by
+  obtain ⟨τ, hτ, hsatG⟩ := encGates_ok _ (uaux L R n inv goal) σ hG
+  have hrest : satB σ (restClauses L R n reset inv assume goal) = true := by
     simp only [restClauses, satB, List.all_append, Bool.and_eq_true, List.all_cons,
       List.all_nil, Bool.and_true]
-    refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+    refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, hfinal⟩
     · -- The reset states.
       cases reset with
       | none => simp
@@ -426,7 +534,7 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
       intro s hs c hc
       obtain ⟨p, hp, rfl⟩ := hc
       obtain ⟨ha, hb⟩ := List.of_mem_zip hp
-      have he := zip_of_map_eq _ _ (hA s hs) p hp
+      have he := zip_of_map_eq _ _ (hA s hs).1 p hp
       have e1 := hvL s (hAn s hs) _ (fL.2.2.2 _ ha)
       have e2 := hvR s (hAn s hs) _ (fR.2.2.2 _ hb)
       simp only [vL, vR] at *
@@ -434,28 +542,44 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
       rcases hc with rfl | rfl <;> simp only [List.any_cons, List.any_nil, e1, e2, he] <;>
         cases wR s p.2 <;> decide
+    · -- The steps where the invariant holds.
+      simp only [List.all_flatMap, List.all_map, List.all_eq_true, Function.comp_apply]
+      intro s hs c hc
+      obtain ⟨l, hl, hv⟩ := (hA s hs).2 c hc
+      simp only [invLits, List.any_map, List.any_eq_true, Function.comp_apply, beq_iff_eq]
+      exact ⟨l, hl, by rw [hiv s (hAn s hs) c hc l hl, hv]⟩
     · -- The "differ" variables.
       simp only [List.all_flatMap, List.all_eq_true]
       intro e he
       obtain ⟨hj, he1⟩ := List.getElem?_eq_some_iff.1 (List.mem_zipIdx_iff_getElem?.1 he)
-      have hj' : e.2 < gp'.length := by simpa [hgp] using hj
+      have hj' : e.2 < gp'.length := by rw [← hgl]; exact hj
       have hg : (goalPairs L R n goal)[e.2] = gp'[e.2].1 := by simp [hgp]
-      have hv : σ (utop L R n + e.2) = gp'[e.2].2 := by simp [hσ, hj']
       refine List.all_eq_true.1 (table_sat σ _ _ _ ?_)
-      rw [← he1, hg, hv, ← hmem _ (List.getElem_mem hj')]
+      rw [← he1, hg, hσd _ hj', ← hmem _ (List.getElem_mem hj')]
       simp [Op.eval]
-    · -- Some output differs.
-      simp only [List.any_map, List.any_eq_true, List.mem_range, Function.comp_apply,
-        beq_iff_eq]
-      have hq' : q < (goalPairs L R n goal).length := by simpa [hgp] using hq
-      refine ⟨q, hq', ?_⟩
-      simp only [hσ, show ¬ utop L R n + q < utop L R n by omega, ↓reduceIte,
-        Nat.add_sub_cancel_left]
-      simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hq, Option.getD_some,
-        hqe]
-      revert hpd
-      cases wL t p.1 <;> cases wR t p.2 <;> simp
-  have hbelow : Below (uaux L R n goal) (restClauses L R n reset assume goal) := by
+    · -- The "broken" variables.
+      simp only [List.all_flatMap, List.all_map, List.all_eq_true, Function.comp_apply]
+      intro e he q hq
+      obtain ⟨hj, he1⟩ := List.getElem?_eq_some_iff.1 (List.mem_zipIdx_iff_getElem?.1 he)
+      have hj' : e.2 < bl'.length := by rw [← hbll]; exact hj
+      have hg : (brokenLits L R n inv goal)[e.2] = bl'[e.2].1 := by simp [hbl]
+      have hmemb := List.getElem_mem hj'
+      simp only [hbl', List.mem_flatMap, List.mem_map] at hmemb
+      obtain ⟨t', ht', c, hc, hce⟩ := hmemb
+      rw [← he1, hg, ← hce] at hq
+      simp only [List.any_cons, List.any_nil, Bool.or_false, Bool.or_eq_true, beq_iff_eq]
+      rw [hσb _ hj', ← hce]
+      by_cases hany : (c.any fun l => (if l.1 then wR t' else wL t') l.2.1 == l.2.2) = true
+      · left; simp [hany]
+      · right
+        simp only [invLits, List.mem_map] at hq
+        obtain ⟨l, hl, rfl⟩ := hq
+        simp only [Bool.not_eq_true, List.any_eq_false, beq_iff_eq] at hany
+        rw [hiv t' (hGn t' ht') c hc l hl]
+        have := hany l hl
+        revert this
+        cases (if l.1 then wR t' else wL t') l.2.1 <;> cases l.2.2 <;> simp
+  have hbelow : Below (uaux L R n inv goal) (restClauses L R n reset inv assume goal) := by
     have hvb : ∀ s ∈ assume ++ goal, ∀ p ∈ outPairs L R n s,
         p.1 < utop L R n ∧ p.2 < utop L R n := by
       intro s hs p hp
@@ -467,9 +591,11 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
       obtain ⟨⟨a, b⟩, hab, rfl⟩ := hp
       obtain ⟨ha, hb⟩ := List.of_mem_zip hab
       exact ⟨hltL s hsn a (fL.2.2.2 _ ha), hltR s hsn b (fR.2.2.2 _ hb)⟩
+    have hB : bbase L R n goal ≤ uaux L R n inv goal := Nat.le_add_right _ _
+    have hT : utop L R n + (goalPairs L R n goal).length = bbase L R n goal := rfl
     intro c hc p hp
     simp only [restClauses, List.mem_append, List.mem_singleton] at hc
-    rcases hc with ((hc | hc) | hc) | rfl
+    rcases hc with ((((hc | hc) | hc) | hc) | hc) | rfl
     · cases reset with
       | none => simp at hc
       | some r =>
@@ -477,9 +603,9 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
           List.mem_range] at hc
         rcases hc with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩
         · simp only [List.mem_singleton] at hp; subst hp
-          simp only; unfold uaux utop gR gL aR; omega
+          simp only; unfold utop gR gL aR at hU; omega
         · simp only [List.mem_singleton] at hp; subst hp
-          simp only; unfold uaux utop gR gL; omega
+          simp only; unfold utop gR gL at hU; omega
     · simp only [List.mem_flatMap] at hc
       obtain ⟨s, hs, q, hq, hc⟩ := hc
       have := hvb s (List.mem_append_left _ hs) q hq
@@ -487,6 +613,11 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
       rcases hc with rfl | rfl <;>
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hp <;>
         rcases hp with rfl | rfl <;> simp only <;> omega
+    · simp only [List.mem_flatMap, List.mem_map] at hc
+      obtain ⟨s, hs, c', hc', rfl⟩ := hc
+      simp only [invLits, List.mem_map] at hp
+      obtain ⟨l, hl, rfl⟩ := hp
+      exact Nat.lt_of_lt_of_le (hltI s (hAn s hs) c' hc' l hl) hU
     · simp only [List.mem_flatMap] at hc
       obtain ⟨e, he, hc⟩ := hc
       obtain ⟨hj, he1⟩ := List.getElem?_eq_some_iff.1 (List.mem_zipIdx_iff_getElem?.1 he)
@@ -495,13 +626,29 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
       simp only [goalPairs, List.mem_flatMap] at hmem2
       obtain ⟨s, hs, hp2⟩ := hmem2
       have := hvb s (List.mem_append_right _ hs) _ hp2
-      refine table_below .xor (fun z hz => ?_) (by unfold uaux; omega) c hc p hp
+      refine table_below .xor (fun z hz => ?_) (by omega) c hc p hp
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
       rcases hz with rfl | rfl <;> omega
-    · simp only [List.mem_map, List.mem_range] at hp
-      obtain ⟨q, hq, rfl⟩ := hp
-      simp only; unfold uaux; omega
-  have hsat : (unrollCNF L R n reset assume goal).eval τ = true := by
+    · simp only [List.mem_flatMap, List.mem_map] at hc
+      obtain ⟨e, he, q, hq, rfl⟩ := hc
+      obtain ⟨hj, he1⟩ := List.getElem?_eq_some_iff.1 (List.mem_zipIdx_iff_getElem?.1 he)
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl
+      · simp only; unfold uaux; omega
+      · simp only
+        have hmem2 := List.getElem_mem hj
+        rw [he1] at hmem2
+        simp only [brokenLits, List.mem_flatMap, List.mem_map] at hmem2
+        obtain ⟨s, hs, c', hc', hce⟩ := hmem2
+        rw [← hce] at hq
+        simp only [invLits, List.mem_map] at hq
+        obtain ⟨l, hl, rfl⟩ := hq
+        exact Nat.lt_of_lt_of_le (hltI s (hGn s hs) c' hc' l hl) hU
+    · simp only [List.mem_append, List.mem_map, List.mem_range] at hp
+      rcases hp with ⟨q, hq, rfl⟩ | ⟨r, hr, rfl⟩
+      · simp only; unfold uaux bbase; omega
+      · simp only; unfold uaux; omega
+  have hsat : (unrollCNF L R n reset inv assume goal).eval τ = true := by
     rw [unrollCNF, eval_toCNF]
     have h2 := satB_congr hbelow (σ := σ) (τ := τ) fun v hv => (hτ v hv).symm
     rw [hrest] at h2
@@ -512,22 +659,24 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
   rw [hsat] at this
   exact absurd this (by decide)
 
-/-- The two checks of k-induction: the base (`k` steps from the reset states `reset`, proof
-`pb`) and the step (`k + 1` steps from any states, proof `ps`). -/
-def seqOk (L R : Circuit) (k : ℕ) (reset : List Bool × List Bool)
+/-- The two checks of k-induction, with an invariant `inv`: the base (`k` steps from the reset
+states `reset`, proof `pb`) and the step (`k + 1` steps from any states, proof `ps`). With no
+invariant (`[]`), plain k-induction. -/
+def seqOk (L R : Circuit) (k : ℕ) (reset : List Bool × List Bool) (inv : List InvClause)
     (pb ps : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
-  unrollOk L R k (some reset) [] (List.range k) pb &&
-    unrollOk L R (k + 1) none (List.range k) [k] ps
+  unrollOk L R k (some reset) inv [] (List.range k) pb &&
+    unrollOk L R (k + 1) none inv (List.range k) [k] ps
 
 /-- **Two netlists that pass k-induction do the same after reset**: for every input sequence,
 runs of the two netlists started in their reset states give the same outputs at every clock
-step. -/
+step, and the invariant holds at every clock step. -/
 theorem seq_equivalent {L R : Circuit} {k : ℕ} {reset : List Bool × List Bool}
-    {pb ps : Array Std.Tactic.BVDecide.LRAT.IntAction} (h : seqOk L R k reset pb ps = true)
+    {inv : List InvClause} {pb ps : Array Std.Tactic.BVDecide.LRAT.IntAction}
+    (h : seqOk L R k reset inv pb ps = true)
     {x wL wR : ℕ → ℕ → Bool} (hL : L.Steps x wL) (hR : R.Steps x wR)
     (h0L : ∀ j < L.nFF, wL 0 (L.nIn + j) = reset.1.getD j false)
     (h0R : ∀ j < R.nFF, wR 0 (R.nIn + j) = reset.2.getD j false) :
-    ∀ t, L.outs.map (wL t) = R.outs.map (wR t) := by
+    ∀ t, Agree L R inv (wL t) (wR t) := by
   simp only [seqOk, Bool.and_eq_true] at h
   intro t
   induction t using Nat.strongRecOn with

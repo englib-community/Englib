@@ -1087,7 +1087,9 @@ def run (args : List String) : IO UInt32 := do
           ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.L.gates.length} and {V.R.gates.length} gates, {V.L.nFF} and " ++
             s!"{V.R.nFF} flip-flops: the same outputs at every clock step after reset, for " ++
-            s!"every input sequence, by k-induction with k = {V.k} (checked SAT proofs of " ++
+            s!"every input sequence, by k-induction with k = {V.k}" ++
+            (if V.inv.isEmpty then "" else s!" and an invariant of {V.inv.length} clauses") ++
+            s!" (checked SAT proofs of " ++
             s!"{V.pb.size} and {V.ps.size} steps); evidence still needed: {evidence})")
       | .error e =>
         failed := true
