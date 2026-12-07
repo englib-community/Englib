@@ -133,28 +133,11 @@ theorem nv_val (ho : C.orderedB = true) {n a g : ℕ} {σ : ℕ → Bool} {x w :
 
 end Circuit
 
-/-- The clauses of `n` copies of a netlist, one per clock step. -/
-def sideClauses (C : Circuit) (a g n : ℕ) : List (List (ℕ × Bool)) :=
-  (List.range n).flatMap fun t => (List.range C.gates.length).flatMap fun k =>
-    gateClauses (C.gates.getD k default).1 ((C.gates.getD k default).2.map (C.nv a g t))
-      (C.nv a g t (C.base + k))
-
-/-- Values of a run satisfy the clauses of its copies. -/
-theorem side_sat {C : Circuit} (ho : C.orderedB = true) {n a g : ℕ} {σ : ℕ → Bool}
-    {x w : ℕ → ℕ → Bool} (hS : C.Steps x w)
-    (hin : ∀ t < n, ∀ i < C.nIn, σ (t * C.nIn + i) = x t i)
-    (hinit : ∀ j < C.nFF, σ (a + j) = w 0 (C.nIn + j))
-    (hg : ∀ t < n, ∀ k < C.gates.length, σ (g + t * C.gates.length + k) = w t (C.base + k)) :
-    (sideClauses C a g n).all (fun c => c.any fun p => σ p.1 == p.2) = true := by
-  have fC := ordered_facts ho
-  have hv := Circuit.nv_val ho hS hin hinit hg
-  simp only [sideClauses, List.all_flatMap, List.all_eq_true, List.mem_range]
-  intro t ht k hk
-  refine List.all_eq_true.1 (gate_sat σ _ _ _ ?_)
-  rw [hv t ht _ (by unfold Circuit.size; omega), ((hS t).1).2.2 k hk, List.map_map]
-  congr 1
-  refine List.map_congr_left fun i hi => (hv t ht i ?_).symm
-  have := fC.2.1 k hk i hi; unfold Circuit.size; omega
+/-- The gates of `n` copies of a netlist, one per clock step, as `(op, input variables,
+output variable)`. -/
+def sideTrips (C : Circuit) (a g n : ℕ) : List (Op × List ℕ × ℕ) :=
+  (List.range n).flatMap fun t => C.gates.zipIdx.map fun e =>
+    (e.1.1, e.1.2.map (C.nv a g t), C.nv a g t (C.base + e.2))
 
 /-- Lists whose maps agree agree pair by pair. -/
 theorem zip_of_map_eq {f g : ℕ → Bool} :
@@ -179,6 +162,67 @@ theorem divmod {t i m : ℕ} (h : i < m) : (t * m + i) / m = t ∧ (t * m + i) %
 theorem lt_mul {t i m n : ℕ} (ht : t < n) (h : i < m) : t * m + i < n * m :=
   Nat.lt_of_lt_of_le (by omega : t * m + i < t * m + m)
     (by rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ ht)
+
+/-- The variables of the copies of a netlist are below `B` when the inputs (`n * nIn`), the
+step-0 state (`a + nFF`) and the gates (`g + n * (number of gates)`) are. -/
+theorem Circuit.nv_lt {C : Circuit} (ho : C.orderedB = true) {n a g B : ℕ}
+    (h1 : n * C.nIn ≤ B) (h2 : a + C.nFF ≤ B) (h3 : g + n * C.gates.length ≤ B) :
+    ∀ t < n, ∀ i < C.size, C.nv a g t i < B := by
+  have fC := ordered_facts ho
+  intro t
+  induction t with
+  | zero =>
+    intro hn i hi
+    by_cases hi1 : i < C.nIn
+    · rw [Circuit.nv_in hi1]; have := lt_mul hn hi1; omega
+    · by_cases hi2 : i < C.base
+      · simp only [Circuit.nv, hi1, hi2, ↓reduceIte]
+        unfold Circuit.base at hi2; omega
+      · rw [Circuit.nv_gate (by omega)]
+        have := lt_mul (i := i - C.base) (m := C.gates.length) hn
+          (by unfold Circuit.size at hi; omega); omega
+  | succ t ih =>
+    intro hn i hi
+    by_cases hi1 : i < C.nIn
+    · rw [Circuit.nv_in hi1]; have := lt_mul hn hi1; omega
+    · by_cases hi2 : i < C.base
+      · have hj : i - C.nIn < C.nFF := by unfold Circuit.base at hi2; omega
+        have hD : C.ffD.getD (i - C.nIn) 0 < C.size := by
+          apply fC.2.2.1
+          simp [List.getD_eq_getElem?_getD, hj, fC.1]
+        simp only [Circuit.nv, hi1, hi2, ↓reduceIte]
+        exact ih (by omega) _ hD
+      · rw [Circuit.nv_gate (by omega)]
+        have := lt_mul (i := i - C.base) (m := C.gates.length) hn
+          (by unfold Circuit.size at hi; omega); omega
+
+/-- The gates of the copies of a run obey their gates, with variables below `B`. -/
+theorem side_trips_ok {C : Circuit} (ho : C.orderedB = true) {n a g B : ℕ} {σ : ℕ → Bool}
+    {x w : ℕ → ℕ → Bool} (hS : C.Steps x w)
+    (hin : ∀ t < n, ∀ i < C.nIn, σ (t * C.nIn + i) = x t i)
+    (hinit : ∀ j < C.nFF, σ (a + j) = w 0 (C.nIn + j))
+    (hg : ∀ t < n, ∀ k < C.gates.length, σ (g + t * C.gates.length + k) = w t (C.base + k))
+    (hlt : ∀ t < n, ∀ i < C.size, C.nv a g t i < B) :
+    ∀ e ∈ sideTrips C a g n,
+      (∀ x ∈ e.2.1, x < B) ∧ e.2.2 < B ∧ σ e.2.2 = e.1.eval (e.2.1.map σ) := by
+  have fC := ordered_facts ho
+  have hv := Circuit.nv_val ho hS hin hinit hg
+  intro e he
+  simp only [sideTrips, List.mem_flatMap, List.mem_range, List.mem_map] at he
+  obtain ⟨t, ht, ⟨g', k⟩, hm, rfl⟩ := he
+  obtain ⟨hk, hgk⟩ := List.getElem?_eq_some_iff.1 (List.mem_zipIdx_iff_getElem?.1 hm)
+  have hgd : C.gates.getD k default = g' := by simp only at hgk; rw [← hgk]; simp [hk]
+  simp only at hk ⊢
+  have hy : C.base + k < C.size := by unfold Circuit.size; omega
+  have hins : ∀ i ∈ g'.2, i < C.size := fun i hi => by
+    have := fC.2.1 k hk i (by rw [hgd]; exact hi); unfold Circuit.size; omega
+  refine ⟨fun z hz => ?_, hlt t ht _ hy, ?_⟩
+  · simp only [List.mem_map] at hz
+    obtain ⟨i, hi, rfl⟩ := hz
+    exact hlt t ht i (hins i hi)
+  · rw [hv t ht _ hy, ((hS t).1).2.2 k hk, hgd, List.map_map]
+    congr 1
+    exact List.map_congr_left fun i hi => (hv t ht i (hins i hi)).symm
 
 section Unroll
 
@@ -210,19 +254,27 @@ def outPairs (t : ℕ) : List (ℕ × ℕ) :=
 /-- The pairs to show equal: the outputs at each step of `goal`. -/
 def goalPairs (goal : List ℕ) : List (ℕ × ℕ) := goal.flatMap (outPairs L R n)
 
-/-- The formula for `n` steps: both netlists copied `n` times with shared inputs; the reset
-states, if given; "the outputs agree" at each step of `assume`; and "some output differs" at
-some step of `goal`. -/
-def unrollCNF (reset : Option (List Bool × List Bool)) (assume goal : List ℕ) : CNF ℕ :=
-  toCNF (sideClauses L (n * L.nIn) (gL L R n) n ++ sideClauses R (aR L n) (gR L R n) n ++
-    ((reset.map fun r => (List.range L.nFF).map (fun j => [(n * L.nIn + j, r.1.getD j false)]) ++
+/-- The first helper variable (for wide XOR gates): after the "differ" variables. -/
+def uaux (goal : List ℕ) : ℕ := utop L R n + (goalPairs L R n goal).length
+
+/-- The clauses besides the gates: the reset states, if given; "the outputs agree" at each step
+of `assume`; for each pair `q` to show equal, a variable `utop + q` that is their XOR; and "one
+of these is true" (some output differs at some step of `goal`). -/
+def restClauses (reset : Option (List Bool × List Bool)) (assume goal : List ℕ) :
+    List (List (ℕ × Bool)) :=
+  let gp := goalPairs L R n goal
+  ((reset.map fun r => (List.range L.nFF).map (fun j => [(n * L.nIn + j, r.1.getD j false)]) ++
       (List.range R.nFF).map fun j => [(aR L n + j, r.2.getD j false)]).getD []) ++
     (assume.flatMap fun t => (outPairs L R n t).flatMap fun p =>
       [[(p.1, false), (p.2, true)], [(p.1, true), (p.2, false)]]) ++
-    ((List.range (goalPairs L R n goal).length).flatMap fun q =>
-      gateClauses .xor [((goalPairs L R n goal).getD q (0, 0)).1,
-        ((goalPairs L R n goal).getD q (0, 0)).2] (utop L R n + q)) ++
-    [(List.range (goalPairs L R n goal).length).map fun q => (utop L R n + q, true)])
+    (gp.zipIdx.flatMap fun e => tableClauses .xor [e.1.1, e.1.2] (utop L R n + e.2)) ++
+    [(List.range gp.length).map fun q => (utop L R n + q, true)]
+
+/-- The formula for `n` steps: both netlists copied `n` times with shared inputs (helper
+variables from `uaux`), then `restClauses`. -/
+def unrollCNF (reset : Option (List Bool × List Bool)) (assume goal : List ℕ) : CNF ℕ :=
+  toCNF (encGates (sideTrips L (n * L.nIn) (gL L R n) n ++ sideTrips R (aR L n) (gR L R n) n)
+    (uaux L R n goal) ++ restClauses L R n reset assume goal)
 
 /-- The check: both netlists are well formed, with the same inputs and as many outputs; the
 steps named are among the `n`; and `proof` shows that `unrollCNF` has no solution. -/
@@ -336,11 +388,29 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
     simp only [hgp', List.mem_flatMap, List.mem_map]
     exact ⟨t, ht, p, hp, rfl⟩
   obtain ⟨q, hq, hqe⟩ := List.mem_iff_getElem.1 hin'
-  have hsat : (unrollCNF L R n reset assume goal).eval σ = true := by
-    rw [unrollCNF, eval_toCNF]
-    simp only [List.all_append, Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true]
-    refine ⟨⟨⟨⟨⟨side_sat hoL hL hinL hinitL hgL, side_sat hoR hR hinR hinitR hgR⟩, ?_⟩, ?_⟩,
-      ?_⟩, ?_⟩
+  -- Bounds on the variables.
+  have hU : utop L R n ≤ uaux L R n goal := Nat.le_add_right _ _
+  have hltL : ∀ t < n, ∀ i < L.size, vL L R n t i < utop L R n :=
+    Circuit.nv_lt hoL (by unfold utop gR gL aR; omega) (by unfold utop gR gL aR; omega)
+      (by unfold utop gR; omega)
+  have hltR : ∀ t < n, ∀ i < R.size, vR L R n t i < utop L R n :=
+    Circuit.nv_lt hoR (by rw [← hin]; unfold utop gR gL aR; omega)
+      (by unfold utop gR gL; omega) (by unfold utop; omega)
+  -- The gates, under σ, then under τ with the helper variables.
+  have hG : ∀ e ∈ sideTrips L (n * L.nIn) (gL L R n) n ++ sideTrips R (aR L n) (gR L R n) n,
+      (∀ x ∈ e.2.1, x < uaux L R n goal) ∧ e.2.2 < uaux L R n goal ∧
+        σ e.2.2 = e.1.eval (e.2.1.map σ) := by
+    intro e he
+    rcases List.mem_append.1 he with he | he
+    · obtain ⟨a, b, c⟩ := side_trips_ok hoL hL hinL hinitL hgL (B := utop L R n) hltL e he
+      exact ⟨fun z hz => Nat.lt_of_lt_of_le (a z hz) hU, Nat.lt_of_lt_of_le b hU, c⟩
+    · obtain ⟨a, b, c⟩ := side_trips_ok hoR hR hinR hinitR hgR (B := utop L R n) hltR e he
+      exact ⟨fun z hz => Nat.lt_of_lt_of_le (a z hz) hU, Nat.lt_of_lt_of_le b hU, c⟩
+  obtain ⟨τ, hτ, hsatG⟩ := encGates_ok _ (uaux L R n goal) σ hG
+  have hrest : satB σ (restClauses L R n reset assume goal) = true := by
+    simp only [restClauses, satB, List.all_append, Bool.and_eq_true, List.all_cons,
+      List.all_nil, Bool.and_true]
+    refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
     · -- The reset states.
       cases reset with
       | none => simp
@@ -365,14 +435,14 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
       rcases hc with rfl | rfl <;> simp only [List.any_cons, List.any_nil, e1, e2, he] <;>
         cases wR s p.2 <;> decide
     · -- The "differ" variables.
-      simp only [List.all_flatMap, List.all_eq_true, List.mem_range]
-      intro j hj
-      refine List.all_eq_true.1 (gate_sat σ _ _ _ ?_)
-      have hj' : j < gp'.length := by simpa [hgp] using hj
-      have hg : (goalPairs L R n goal).getD j (0, 0) = gp'[j].1 := by simp [hgp, hj']
-      have hv : σ (utop L R n + j) = gp'[j].2 := by
-        simp [hσ, hj']
-      rw [hg, hv, ← hmem _ (List.getElem_mem hj')]
+      simp only [List.all_flatMap, List.all_eq_true]
+      intro e he
+      obtain ⟨hj, he1⟩ := List.getElem?_eq_some_iff.1 (List.mem_zipIdx_iff_getElem?.1 he)
+      have hj' : e.2 < gp'.length := by simpa [hgp] using hj
+      have hg : (goalPairs L R n goal)[e.2] = gp'[e.2].1 := by simp [hgp]
+      have hv : σ (utop L R n + e.2) = gp'[e.2].2 := by simp [hσ, hj']
+      refine List.all_eq_true.1 (table_sat σ _ _ _ ?_)
+      rw [← he1, hg, hv, ← hmem _ (List.getElem_mem hj')]
       simp [Op.eval]
     · -- Some output differs.
       simp only [List.any_map, List.any_eq_true, List.mem_range, Function.comp_apply,
@@ -385,7 +455,60 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
         hqe]
       revert hpd
       cases wL t p.1 <;> cases wR t p.2 <;> simp
-  have := hunsat σ
+  have hbelow : Below (uaux L R n goal) (restClauses L R n reset assume goal) := by
+    have hvb : ∀ s ∈ assume ++ goal, ∀ p ∈ outPairs L R n s,
+        p.1 < utop L R n ∧ p.2 < utop L R n := by
+      intro s hs p hp
+      have hsn : s < n := by
+        rcases List.mem_append.1 hs with h | h
+        · exact hAn s h
+        · exact hGn s h
+      simp only [outPairs, List.mem_map] at hp
+      obtain ⟨⟨a, b⟩, hab, rfl⟩ := hp
+      obtain ⟨ha, hb⟩ := List.of_mem_zip hab
+      exact ⟨hltL s hsn a (fL.2.2.2 _ ha), hltR s hsn b (fR.2.2.2 _ hb)⟩
+    intro c hc p hp
+    simp only [restClauses, List.mem_append, List.mem_singleton] at hc
+    rcases hc with ((hc | hc) | hc) | rfl
+    · cases reset with
+      | none => simp at hc
+      | some r =>
+        simp only [Option.map_some, Option.getD_some, List.mem_append, List.mem_map,
+          List.mem_range] at hc
+        rcases hc with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩
+        · simp only [List.mem_singleton] at hp; subst hp
+          simp only; unfold uaux utop gR gL aR; omega
+        · simp only [List.mem_singleton] at hp; subst hp
+          simp only; unfold uaux utop gR gL; omega
+    · simp only [List.mem_flatMap] at hc
+      obtain ⟨s, hs, q, hq, hc⟩ := hc
+      have := hvb s (List.mem_append_left _ hs) q hq
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+      rcases hc with rfl | rfl <;>
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp <;>
+        rcases hp with rfl | rfl <;> simp only <;> omega
+    · simp only [List.mem_flatMap] at hc
+      obtain ⟨e, he, hc⟩ := hc
+      obtain ⟨hj, he1⟩ := List.getElem?_eq_some_iff.1 (List.mem_zipIdx_iff_getElem?.1 he)
+      have hmem2 := List.getElem_mem hj
+      rw [he1] at hmem2
+      simp only [goalPairs, List.mem_flatMap] at hmem2
+      obtain ⟨s, hs, hp2⟩ := hmem2
+      have := hvb s (List.mem_append_right _ hs) _ hp2
+      refine table_below .xor (fun z hz => ?_) (by unfold uaux; omega) c hc p hp
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
+      rcases hz with rfl | rfl <;> omega
+    · simp only [List.mem_map, List.mem_range] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      simp only; unfold uaux; omega
+  have hsat : (unrollCNF L R n reset assume goal).eval τ = true := by
+    rw [unrollCNF, eval_toCNF]
+    have h2 := satB_congr hbelow (σ := σ) (τ := τ) fun v hv => (hτ v hv).symm
+    rw [hrest] at h2
+    simp only [satB] at hsatG h2
+    simp only [List.all_append, hsatG, Bool.true_and]
+    exact h2.symm
+  have := hunsat τ
   rw [hsat] at this
   exact absurd this (by decide)
 

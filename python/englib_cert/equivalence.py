@@ -96,6 +96,33 @@ def _gate_clauses(op, xs, y):
     return out
 
 
+def _table(op, xs, y):
+    """As ``Netlist.tableClauses``: one clause per row (first input slowest)."""
+    return [[(x, not b) for x, b in zip(xs, a)] + [(y, _eval(op, list(a)))]
+            for a in itertools.product((False, True), repeat=len(xs))]
+
+
+def _chain(op, y, acc, rest, f):
+    """As ``Netlist.chain``: 2-input XORs through helper variables f, f + 1, ..."""
+    out = []
+    while len(rest) > 1:
+        out += _table("xor", [acc, rest[0]], f)
+        acc, rest, f = f, rest[1:], f + 1
+    return out + _table(op, [acc] + rest, y)
+
+
+def _enc_gates(trips, f):
+    """As ``Netlist.encGates``: (clauses, first free variable after the helpers)."""
+    out = []
+    for op, xs, y in trips:
+        if op in ("xor", "xnor") and len(xs) >= 3:
+            out += _chain(op, y, xs[0], xs[1:], f)
+            f += len(xs) - 2
+        else:
+            out += _gate_clauses(op, xs, y)
+    return out, f
+
+
 def miter(left, right):
     """The miter of two netlists (``right`` already aligned), as in ``Netlist.miter``: (clauses, number of variables,
     names). A clause is a list of (variable, polarity), variables from 0."""
@@ -105,15 +132,13 @@ def miter(left, right):
     rvar = lambda i: i if i < br else size_l + (i - br)
     pairs = list(zip(ol + fl, orr + fr))
     top = size_l + len(gr)
-    clauses = []
-    for k, (op, ins) in enumerate(gl):
-        clauses += _gate_clauses(op, ins, bl + k)
-    for k, (op, ins) in enumerate(gr):
-        clauses += _gate_clauses(op, [rvar(i) for i in ins], rvar(br + k))
+    trips = [(op, ins, bl + k) for k, (op, ins) in enumerate(gl)]
+    trips += [(op, [rvar(i) for i in ins], rvar(br + k)) for k, (op, ins) in enumerate(gr)]
+    clauses, nvars = _enc_gates(trips, top + len(pairs))
     for k, (a, b) in enumerate(pairs):
-        clauses += _gate_clauses("xor", [a, rvar(b)], top + k)
+        clauses += _table("xor", [a, rvar(b)], top + k)
     clauses.append([(top + k, True) for k in range(len(pairs))])
-    return clauses, top + len(pairs), (bl, nl)
+    return clauses, nvars, (bl, nl)
 
 
 def align(left, right):
@@ -161,25 +186,26 @@ def unroll(left, right, n, reset=None, assume=(), goal=()):
     g_l = a_r + len(right.get("flipFlops", []))
     g_r = g_l + n * len(L[1])
     top = g_r + n * len(R[1])
-    clauses = []
+    out_pairs = lambda t: [(_nv(L, a_l, g_l, t, x), _nv(R, a_r, g_r, t, y))
+                           for x, y in zip(L[3], R[3])]
+    gp = [p for t in goal for p in out_pairs(t)]
+    trips = []
     for net, a, g in ((L, a_l, g_l), (R, a_r, g_r)):
         for t in range(n):
             for k, (op, ins) in enumerate(net[1]):
-                clauses += _gate_clauses(op, [_nv(net, a, g, t, i) for i in ins],
-                                         _nv(net, a, g, t, net[0] + k))
+                trips.append((op, [_nv(net, a, g, t, i) for i in ins],
+                              _nv(net, a, g, t, net[0] + k)))
+    clauses, nvars = _enc_gates(trips, top + len(gp))
     if reset is not None:
         clauses += [[(a_l + j, b)] for j, b in enumerate(reset[0])]
         clauses += [[(a_r + j, b)] for j, b in enumerate(reset[1])]
-    out_pairs = lambda t: [(_nv(L, a_l, g_l, t, x), _nv(R, a_r, g_r, t, y))
-                           for x, y in zip(L[3], R[3])]
     for t in assume:
         for x, y in out_pairs(t):
             clauses += [[(x, False), (y, True)], [(x, True), (y, False)]]
-    gp = [p for t in goal for p in out_pairs(t)]
     for q, (x, y) in enumerate(gp):
-        clauses += _gate_clauses("xor", [x, y], top + q)
+        clauses += _table("xor", [x, y], top + q)
     clauses.append([(top + q, True) for q in range(len(gp))])
-    return clauses, top + len(gp)
+    return clauses, nvars
 
 
 def _solve(clauses, nvars, solver):

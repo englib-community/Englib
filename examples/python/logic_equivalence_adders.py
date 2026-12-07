@@ -14,6 +14,10 @@ Lean checker builds the formula itself and checks the proof: the solver is not t
 
 Proved: for every input, the two adders give the same 17 outputs.
 
+Also: a 64-bit parity check (is the number of 1s odd?) written as one 64-input XOR gate, against
+a tree of 2-input XOR gates. The checker splits the wide gate into a chain through helper
+variables, so the formula stays small (about 4 clauses per input, not 2^64).
+
 Refused:
 * a Kogge-Stone adder with one wire wrong (one carry step takes the wrong earlier bit). The
   solver finds an input where the two differ, so there is no certificate; the example prints the
@@ -92,10 +96,37 @@ def kogge_stone(bug=False):
     return netlist(gates, INPUTS[N:2 * N] + INPUTS[:N] + ["cin"], ["cout"] + OUTPUTS[:N])
 
 
+PARITY = 64
+
+
+def parity_wide():
+    """One XOR gate over all the bits."""
+    bits = [f"d[{i}]" for i in range(PARITY)]
+    return logic_schematic_certificate(inputs=bits, outputs=["odd"],
+                                       gates=[("P", "xor", bits, "odd")])
+
+
+def parity_tree():
+    """A balanced tree of 2-input XOR gates."""
+    level, gates, k = [f"d[{i}]" for i in range(PARITY)], [], 0
+    while len(level) > 1:
+        nxt = []
+        for a, b in zip(level[::2], level[1::2]):
+            out = "odd" if len(level) == 2 else f"t{k}"
+            gates.append((f"T{k}", "xor", [a, b], out))
+            nxt.append(out)
+            k += 1
+        level = nxt
+    return logic_schematic_certificate(inputs=[f"d[{i}]" for i in range(PARITY)],
+                                       outputs=["odd"], gates=gates)
+
+
 def main() -> int:
     good = {"logic_equivalence_adders": logic_equivalence_certificate(
         ripple(), kogge_stone(), source="16-bit ripple-carry and Kogge-Stone adders")}
     print(f"proof: {len(good['logic_equivalence_adders']['proof'].splitlines())} lines")
+    good["logic_equivalence_parity"] = logic_equivalence_certificate(
+        parity_wide(), parity_tree(), source="64-bit parity: one wide XOR and a tree")
     try:
         logic_equivalence_certificate(ripple(), kogge_stone(bug=True))
         print("UNEXPECTED: the wrong adder got a certificate")

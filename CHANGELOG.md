@@ -91,7 +91,11 @@ All notable changes to Englib are documented here. The format follows
   Example: a 16-bit ripple-carry adder against a Kogge-Stone adder (33 inputs, 8.6 billion
   rows), with a wrong adder and a misused proof refused
   (`examples/python/logic_equivalence_adders.py`).
-  AND, NAND, OR and NOR gates give `k + 1` clauses, not `2^k`, so wide gates stay small.
+  AND, NAND, OR and NOR gates give `k + 1` clauses, not `2^k`. XOR and XNOR gates with 3
+  inputs or more become chains through helper variables (about `4 k` clauses; Lean proves the
+  helpers can always be filled in). Example: a 64-bit parity check, one wide XOR gate against a
+  tree. Faster checking: Lean's compiled LRAT parser, and the gates sorted in one pass. A pair
+  of 512-bit adders checks in about 20 s, from 86 s.
   Inputs are matched by name; outputs and flip-flops too, when both netlists use the same
   names.
   **After reset** (`Electronics.SeqEquivalence`): with `depth` and `stepProof`, two netlists

@@ -1249,9 +1249,18 @@ If the two differ after reset, it raises `NotEquivalent` with an input sequence.
 does not close up to `max_depth` (states that are never reached can cause this, even when the
 two do agree), it raises `StepFails`.
 
+Size: every gate gives a number of clauses that grows in step with its number of inputs.
+- AND, NAND, OR and NOR: `k + 1` clauses for `k` inputs.
+- XOR and XNOR with 3 inputs or more: split into a chain of 2-input XORs, joined by `k - 2`
+  helper variables (about `4 k` clauses). Lean proves that the helpers can always be given
+  values (`Netlist.encGates_ok`), so the split changes nothing.
+- MUX: 3 inputs, 8 clauses.
+
+Speed: the proof is read by the LRAT parser that comes with Lean (compiled, text or binary
+format). The gates are sorted in one pass. A pair of 512-bit adders (1025 inputs, a proof of
+715 000 lines) is checked in about 20 seconds on a laptop.
+
 Limits:
-- XOR, XNOR and MUX gates give one clause per row of their table (`2^k` for `k` inputs), so a
-  very wide XOR makes the formula large. AND, NAND, OR and NOR give `k + 1` clauses;
 - without `depth`, flip-flops are matched one to one and every state is compared, reached or
   not;
 - with `depth`, the step may not close for designs that agree only thanks to states never
