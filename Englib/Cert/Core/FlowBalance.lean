@@ -122,10 +122,11 @@ theorem within (j : Fin V.N.g.numEdges) :
     0 ≤ V.N.q j ∧ ∀ c, V.N.cap j = some c → V.N.q j ≤ c :=
   FlowBalance.Net.within V.flows j
 
-/-- **Every vessel has a relief path** through lines with no isolation valve. -/
+/-- **Every vessel has a relief path** through lines with no isolation valve, in their drawn
+direction. -/
 theorem relief_path {v : Fin V.N.n} (hv : V.N.vessel v = true) :
-    ∃ r d, V.N.relief r = true ∧ V.N.disposal d = true ∧ V.N.open.Reach v r ∧
-      V.N.open.Reach r d :=
+    ∃ r d, V.N.relief r = true ∧ V.N.disposal d = true ∧ FlowBalance.Downstream V.N.open v r ∧
+      FlowBalance.Downstream V.N.open r d :=
   FlowBalance.Net.relief_path V.relief hv
 
 /-- **Enough relief capacity** for every vessel. -/
@@ -210,8 +211,9 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
   for v in List.finRange n do
     unless N.vessel v do continue
     unless (List.finRange n).any (N.serves v) do
-      throw s!"vessel {c.nodes[v]!.id}: no relief path. No relief device is joined to it, and \
-        to a flare or vent, by lines without an isolation valve"
+      throw s!"vessel {c.nodes[v]!.id}: no relief path. Following the lines without an \
+        isolation valve, in their drawn direction, from the vessel does not reach a relief \
+        device that leads on to a flare or vent"
     unless decide (N.load v ≤ N.available v) do
       throw s!"vessel {c.nodes[v]!.id}: relief load {showDec (N.load v) 4}, but the relief \
         devices on its relief path can pass only {showDec (N.available v) 4}"

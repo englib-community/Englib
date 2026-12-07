@@ -1072,8 +1072,8 @@ definitions: `Englib/Core/FlowBalance.lean`, `Englib/Cert/Core/FlowBalance.lean`
 - at every part, flow out minus flow in equals what the part gives: plus for a source, minus
   for a sink, zero for the rest;
 - every flow is at least zero (it goes the drawn way), and at most its line's capacity;
-- for every vessel, the lines with no isolation valve join it to at least one relief device,
-  which they also join to a disposal place. The capacities of all such devices add up to at
+- for every vessel, the lines with no isolation valve, followed in their drawn direction,
+  lead to at least one relief device, and from it on to a disposal place. The capacities of all such devices add up to at
   least the vessel's relief load.
 
 **What it proves**:
@@ -1086,7 +1086,6 @@ definitions: `Englib/Core/FlowBalance.lean`, `Englib/Cert/Core/FlowBalance.lean`
 - that the diagram was read correctly (the extraction step);
 - the flows themselves (they come from a process or air-flow calculation);
 - the relief loads and capacities (they come from the relief study);
-- the direction of flow along the relief path: it is checked only as lines that are joined;
 - anything but steady state: nothing builds up in a vessel;
 - volume flows when the density changes (use mass flows then).
 
@@ -1098,6 +1097,7 @@ a separator with two safety valves, and an air-handling unit with four air termi
 refused versions:
 - a separator that does not balance;
 - block valves under the safety valves;
+- the line to the flare drawn the wrong way;
 - a single safety valve, too small for the relief load;
 - a line drawn backwards;
 - a feed line too small;
@@ -1120,6 +1120,14 @@ checker never sees the drawing. Schema:
   sheet of the logic family.
 - `table` (optional): rows `{inputs, state, outputs, next}`, written as strings of `0` and `1`.
   The bits follow the order of `inputs`, `flipFlops` and `outputs`.
+- `timing` (optional): times from the data sheets, in one unit, counted from the clock edge:
+  - `period`, `setup`;
+  - `clockToQ` and `inputDelay`: when flip-flop outputs and inputs have settled, at the latest;
+  - `gateDelays`: `{type, delay}`, the longest delay of each gate type (a gate may carry its own
+    `delay`);
+  - `outputRequired` (optional): when the outputs must have settled;
+  - for the hold check (optional): `hold`, `clockToQMin`, `inputDelayMin` and `gateMinDelays`
+    (the shortest delays; a gate may carry its own `minDelay`).
 
 **What the checker tests**:
 - every net has **exactly one driver** (an input, a flip-flop or a gate). Two drivers mean two
@@ -1129,21 +1137,34 @@ checker never sees the drawing. Schema:
   the gates in it. An SR latch made of two cross-coupled gates is such a loop;
 - the fan-out of every net is at most `maxFanout`;
 - each row of the table: the values on the nets are computed, checked gate by gate, and must
-  give the row's outputs and next state.
+  give the row's outputs and next state. When the rows list every input and state, in counting
+  order, the table is **complete**;
+- with timing data, the latest time each net settles is computed gate by gate (the slowest
+  input plus the gate's longest delay). Every flip-flop input must settle `setup` before the
+  next clock edge, and every output by `outputRequired`. With hold data, the earliest time
+  each net can change is computed the same way with the shortest delays; no flip-flop input
+  may change before `hold`.
 
 **What it proves**:
 - the inputs and the state fix the value of every net (`determined`). So the circuit cannot
   oscillate or latch on its own;
 - every net feeds at most the fan-out limit (`fanout_le`);
 - for each row, any values that obey every gate give the row's outputs and next state
-  (`table_holds`).
+  (`table_holds`);
+- with a complete table, the schematic does exactly what the table says, for every input and
+  state (`complete_holds`);
+- with timing data, for any real delays within the data sheet values, every flip-flop input
+  has settled before the set-up time (`setup_met`), every output by its required time
+  (`outputs_in_time`), and no flip-flop input changes within the hold time (`hold_met`).
 
 **Not checked**:
 - that the netlist matches the drawing (the extraction step);
-- timing: set-up and hold times, glitches, races, metastability;
+- the delays themselves (they come from the data sheets);
+- clock skew (the clock is taken to reach every flip-flop at the same time), glitches and
+  metastability;
 - voltage levels and loading currents;
-- rows missing from the table. The Python helper `logic_truth_table` lists every row by
-  default, but the checker only proves the rows it is given.
+- with an incomplete table, the rows it leaves out. The Python helper `logic_truth_table`
+  lists every row by default.
 
 The Python producers are:
 - `logic_schematic_certificate`;
@@ -1153,12 +1174,14 @@ The Python producers are:
   format.
 
 Example: [`logic_schematic_adder.py`](../examples/python/logic_schematic_adder.py), a full adder
-and a 2-bit counter. The refused versions:
+and a 2-bit counter with its timing. The refused versions:
 - a wrong carry gate;
 - two drivers on one net;
 - a floating input;
 - an SR latch;
-- a fan-out limit that is broken.
+- a fan-out limit that is broken;
+- a clock too fast for the longest path;
+- a hold time longer than the shortest path.
 
 # Model-references certificates
 

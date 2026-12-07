@@ -55,7 +55,47 @@ structure LogicGateLit where
   inputs : Array String
   /-- The net it drives. -/
   output : String
+  /-- Its longest delay, if not the one for its type in `timing.gateDelays`. -/
+  delay : Option RatLit := none
+  /-- Its shortest delay, if not the one for its type in `timing.gateMinDelays`. -/
+  minDelay : Option RatLit := none
   deriving FromJson, ToJson, Inhabited
+
+/-- The longest delay of one gate type (untrusted). -/
+structure GateDelayLit where
+  /-- The gate type (`"nand"`). -/
+  type : String
+  /-- Its longest delay. -/
+  delay : RatLit
+  deriving FromJson, ToJson, Inhabited
+
+/-- Timing data, from the data sheets (untrusted). All times in one unit (for example ns),
+counted from the clock edge. -/
+structure TimingLit where
+  /-- The unit, for the record only. -/
+  unit : Option String := none
+  /-- The clock period. -/
+  period : RatLit
+  /-- The set-up time of the flip-flops. -/
+  setup : RatLit
+  /-- When the flip-flop outputs have settled after the clock edge (clock-to-Q, at most). -/
+  clockToQ : RatLit
+  /-- When the inputs have settled after the clock edge, at the latest. -/
+  inputDelay : RatLit
+  /-- When the outputs must have settled (optional). -/
+  outputRequired : Option RatLit := none
+  /-- The longest delay of each gate type. -/
+  gateDelays : Option (Array GateDelayLit) := none
+  /-- The hold time of the flip-flops (optional: no hold check if left out). -/
+  hold : Option RatLit := none
+  /-- The earliest time the flip-flop outputs change after the clock edge (for the hold check).
+  -/
+  clockToQMin : Option RatLit := none
+  /-- The earliest time the inputs change after the clock edge (for the hold check). -/
+  inputDelayMin : Option RatLit := none
+  /-- The shortest delay of each gate type (for the hold check). -/
+  gateMinDelays : Option (Array GateDelayLit) := none
+  deriving FromJson, ToJson
 
 /-- A D flip-flop (untrusted). -/
 structure FlipFlopLit where
@@ -97,7 +137,47 @@ structure LogicSchematicLit where
   maxFanout : Option Nat := none
   /-- Rows of the truth table or state table to check (none if left out). -/
   table : Option (Array LogicRowLit) := none
+  /-- Timing data (optional). -/
+  timing : Option TimingLit := none
   deriving FromJson, ToJson
+
+/-- Checked hold times of a netlist `C`. -/
+structure VerifiedHold (C : Netlist.Circuit) where
+  /-- The shortest delays. -/
+  D : Netlist.Circuit.Timing
+  /-- The earliest time each net can change, computed by the checker. -/
+  early : ℕ → ℚ
+  /-- The hold time. -/
+  hold : ℚ
+  /-- The earliest change at a flip-flop input (for the report). -/
+  first : ℚ
+  /-- **Proof**: the earliest times are early enough. -/
+  earlyOk : C.earlyOk D early = true
+  /-- **Proof**: the hold check. -/
+  holdOk : C.ffD.all (fun j => decide (hold ≤ early j)) = true
+
+/-- Checked timing of a netlist `C`. -/
+structure VerifiedTiming (C : Netlist.Circuit) where
+  /-- The timing data. -/
+  D : Netlist.Circuit.Timing
+  /-- The arrival time of each net, computed by the checker. -/
+  arr : ℕ → ℚ
+  /-- The clock period. -/
+  period : ℚ
+  /-- The set-up time. -/
+  setup : ℚ
+  /-- When the outputs must have settled, if given. -/
+  required : Option ℚ
+  /-- The latest arrival at a flip-flop input (for the report). -/
+  worst : ℚ
+  /-- **Proof**: the arrival times are late enough. -/
+  arrival : C.arrivalOk D arr = true
+  /-- **Proof**: the set-up check. -/
+  setupOk : C.ffD.all (fun j => decide (arr j + setup ≤ period)) = true
+  /-- **Proof**: the output check. -/
+  outOk : ∀ q, required = some q → C.outs.all (fun j => decide (arr j ≤ q)) = true
+  /-- The checked hold times, if hold data were given. -/
+  holdCheck : Option (VerifiedHold C)
 
 /-- A checked certificate. -/
 structure VerifiedLogicSchematic where
@@ -113,6 +193,12 @@ structure VerifiedLogicSchematic where
   fan : ∀ m, maxFanout = some m → C.fanoutOk m = true
   /-- **Proof**: the truth table. -/
   table : C.tableOk rows = true
+  /-- The table lists every input and state. -/
+  complete : Bool
+  /-- **Proof**: what `complete` says. -/
+  hcomplete : complete = true → C.completeB rows = true
+  /-- The checked timing, if timing data were given. -/
+  timing : Option (VerifiedTiming C)
 
 namespace VerifiedLogicSchematic
 
@@ -134,7 +220,116 @@ theorem table_holds {r : Netlist.Circuit.Row} (hr : r ∈ V.rows) {w : ℕ → B
     V.C.outs.map w = r.out ∧ V.C.ffD.map w = r.next :=
   Netlist.Circuit.table_holds V.table hr hw
 
+/-- **A complete table holds for every input**: when `complete`, for any inputs and state of
+the right lengths, the table has their row, and the schematic gives that row's outputs and next
+state. -/
+theorem complete_holds (hc : V.complete = true) {x st : List Bool} (hx : x.length = V.C.nIn)
+    (hs : st.length = V.C.nFF) :
+    ∃ r ∈ V.rows, r.x = x ∧ r.st = st ∧ ∀ w : ℕ → Bool,
+      V.C.Consistent (x.getD · false) (st.getD · false) w →
+        V.C.outs.map w = r.out ∧ V.C.ffD.map w = r.next :=
+  Netlist.Circuit.complete_holds V.table (V.hcomplete hc) hx hs
+
+/-- **Set-up time met**: with timing data, for any settling times within the data, every
+flip-flop input has settled `setup` before the next clock edge. -/
+theorem setup_met {t : VerifiedTiming V.C} (_ht : V.timing = some t) {T : ℕ → ℚ}
+    (hT : V.C.Settles t.D T) : ∀ j ∈ V.C.ffD, T j + t.setup ≤ t.period :=
+  Netlist.Circuit.setup_met V.ordered t.arrival t.setupOk hT
+
+/-- **Outputs in time**: with timing data and a required time, every output has settled by
+then. -/
+theorem outputs_in_time {t : VerifiedTiming V.C} (_ht : V.timing = some t) {q : ℚ}
+    (hq : t.required = some q) {T : ℕ → ℚ} (hT : V.C.Settles t.D T) :
+    ∀ j ∈ V.C.outs, T j ≤ q :=
+  Netlist.Circuit.outputs_in_time V.ordered t.arrival (t.outOk q hq) hT
+
+/-- **Hold time met**: with hold data, for any change times the shortest delays allow, no
+flip-flop input changes within the hold time after the clock edge. -/
+theorem hold_met {t : VerifiedTiming V.C} (_ht : V.timing = some t) {hd : VerifiedHold V.C}
+    (_hh : t.holdCheck = some hd) {E : ℕ → ℚ} (hE : V.C.ChangesAfter hd.D E) :
+    ∀ j ∈ V.C.ffD, hd.hold ≤ E j :=
+  Netlist.Circuit.hold_met V.ordered hd.earlyOk hd.holdOk hE
+
 end VerifiedLogicSchematic
+
+/-- The delay of each gate of `gs`: its own (`own`), else the one for its type in `table`. -/
+def gateDelaysOf (gs : List LogicGateLit) (own : LogicGateLit → Option RatLit)
+    (table : Array GateDelayLit) (what : String) : Except String (List ℚ) :=
+  gs.mapM fun g => do
+    let d ← match own g with
+      | some d => pure d
+      | none =>
+        match table.find? (·.type = g.type) with
+        | some d => pure d.delay
+        | none => throw s!"gate {g.id}: no {what}. Give one, or one for {g.type}"
+    checkVector s!"gate {g.id}: {what}" #[d] 1
+    unless decide (0 ≤ d.toRat) do throw s!"gate {g.id}: the {what} must be at least 0"
+    pure d.toRat
+
+/-- Check the hold times of `C`, whose gates are those of `gs` in order. -/
+def verifyHold (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit) (hold : RatLit)
+    (netName : ℕ → String) : Except String (VerifiedHold C) := do
+  let some cq := t.clockToQMin | throw "timing: the hold check needs clockToQMin"
+  let some im := t.inputDelayMin | throw "timing: the hold check needs inputDelayMin"
+  for (nm, r) in [("hold", hold), ("clockToQMin", cq), ("inputDelayMin", im)] do
+    checkVector s!"timing: {nm}" #[r] 1
+  let delays ← gateDelaysOf gs (·.minDelay) (t.gateMinDelays.getD #[]) "shortest delay"
+  let src (i : ℕ) : ℚ := if i < C.nIn then im.toRat else cq.toRat
+  let D : Netlist.Circuit.Timing := ⟨src, fun k => delays.getD k 0⟩
+  let mut a : Array ℚ := (Array.range C.base).map src
+  for g in C.gates, k in [0:C.gates.length] do
+    let m := g.2.foldl (fun acc j => min acc (a.getD j 0)) (a.getD (g.2.headD 0) 0)
+    a := a.push (m + D.delay k)
+  let early (i : ℕ) : ℚ := a.getD i 0
+  let h := hold.toRat
+  for j in C.ffD do
+    unless decide (h ≤ early j) do
+      throw s!"timing: the net {netName j} can change at {showDec (early j) 3} after the \
+        clock edge, before the hold time {showDec h 3} is over. The shortest path through \
+        the gates is too fast"
+  let first := C.ffD.foldl (fun acc j => min acc (early j)) (early (C.ffD.headD 0))
+  if hc : C.earlyOk D early = true ∧ C.ffD.all (fun j => decide (h ≤ early j)) = true then
+    pure ⟨D, early, h, first, hc.1, hc.2⟩
+  else throw "timing: the hold check failed"
+
+/-- Check the timing of `C`, whose gates are those of `gs` in order. -/
+def verifyTiming (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit)
+    (netName : ℕ → String) : Except String (VerifiedTiming C) := do
+  for (nm, r) in [("period", t.period), ("setup", t.setup), ("clockToQ", t.clockToQ),
+      ("inputDelay", t.inputDelay)] do
+    checkVector s!"timing: {nm}" #[r] 1
+  let delays ← gateDelaysOf gs (·.delay) (t.gateDelays.getD #[]) "delay"
+  let src (i : ℕ) : ℚ := if i < C.nIn then t.inputDelay.toRat else t.clockToQ.toRat
+  let D : Netlist.Circuit.Timing := ⟨src, fun k => delays.getD k 0⟩
+  -- Arrival times, gate by gate.
+  let mut a : Array ℚ := (Array.range C.base).map src
+  for g in C.gates, k in [0:C.gates.length] do
+    let m := g.2.foldl (fun acc j => max acc (a.getD j 0)) (a.getD (g.2.headD 0) 0)
+    a := a.push (m + D.delay k)
+  let arr (i : ℕ) : ℚ := a.getD i 0
+  let period := t.period.toRat
+  let setup := t.setup.toRat
+  let worst := C.ffD.foldl (fun acc j => max acc (arr j)) 0
+  for j in C.ffD do
+    unless decide (arr j + setup ≤ period) do
+      throw s!"timing: the net {netName j} reaches a flip-flop input at {showDec (arr j) 3}, \
+        later than the period minus the set-up time, {showDec (period - setup) 3}. The \
+        longest path through the gates is too slow for this clock"
+  let required := t.outputRequired.map (·.toRat)
+  if let some q := required then
+    for j in C.outs do
+      unless decide (arr j ≤ q) do
+        throw s!"timing: the output {netName j} settles at {showDec (arr j) 3}, later than \
+          required, {showDec q 3}"
+  if h : C.arrivalOk D arr = true ∧ C.ffD.all (fun j => decide (arr j + setup ≤ period)) = true
+  then
+    if ho : ∀ q, required = some q → C.outs.all (fun j => decide (arr j ≤ q)) = true then
+      let hc ← match t.hold with
+        | some hd => some <$> verifyHold C gs t hd netName
+        | none => pure none
+      pure ⟨D, arr, period, setup, required, worst, h.1, h.2, ho, hc⟩
+    else throw "timing: the output check failed"
+  else throw "timing: the check failed"
 
 /-- The gate type named `s`. -/
 def logicOp? : String → Option Netlist.Op
@@ -223,9 +418,12 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
           {showBits r.next})"
       throw s!"table row with inputs {showBits r.x}{st}: the schematic gives outputs {got}, but \
         the table says {showBits r.out}{nx}"
+  let timing ← match c.timing with
+    | some t => some <$> verifyTiming C (order.toList.map (c.gates[·]!)) t (known.getD · "?")
+    | none => pure none
   if h : C.orderedB = true ∧ C.tableOk rows = true then
     if hf : ∀ m, c.maxFanout = some m → C.fanoutOk m = true then
-      pure ⟨C, c.maxFanout, rows, h.1, hf, h.2⟩
+      pure ⟨C, c.maxFanout, rows, h.1, hf, h.2, C.completeB rows, id, timing⟩
     else throw "the fan-out check failed"
   else
     throw "the check failed"

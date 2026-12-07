@@ -49,6 +49,69 @@
   }
  ],
  "maxFanout": 10,
+ "timing": {
+  "unit": "ns",
+  "period": {
+   "num": 100,
+   "den": 1
+  },
+  "setup": {
+   "num": 10,
+   "den": 1
+  },
+  "clockToQ": {
+   "num": 15,
+   "den": 1
+  },
+  "inputDelay": {
+   "num": 10,
+   "den": 1
+  },
+  "gateDelays": [
+   {
+    "type": "xor",
+    "delay": {
+     "num": 20,
+     "den": 1
+    }
+   },
+   {
+    "type": "and",
+    "delay": {
+     "num": 15,
+     "den": 1
+    }
+   }
+  ],
+  "hold": {
+   "num": 5,
+   "den": 1
+  },
+  "clockToQMin": {
+   "num": 4,
+   "den": 1
+  },
+  "inputDelayMin": {
+   "num": 2,
+   "den": 1
+  },
+  "gateMinDelays": [
+   {
+    "type": "xor",
+    "delay": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   {
+    "type": "and",
+    "delay": {
+     "num": 2,
+     "den": 1
+    }
+   }
+  ]
+ },
  "table": [
   {
    "inputs": "0",

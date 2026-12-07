@@ -13,11 +13,14 @@ An air-handling unit AHU-1 supplies 3600 m³/h through two branches to four air 
 
 Proved: the flows balance at every node, so the sources give exactly what the sinks take; each
 flow goes the drawn way, within its line's capacity; V-101 has a relief path through lines with
-no isolation valve, and its safety valves can pass at least its relief load.
+no isolation valve, in their drawn direction, and its safety valves can pass at least its
+relief load.
 
 Refused, each with the reason an engineer would give:
 * the liquid line carries 7 kg/s instead of 8: V-101 does not balance;
 * block valves under both safety valves: no relief path;
+* the line to the flare drawn the wrong way (from the flare to the header): no relief path,
+  since the relief path must follow the drawn direction of flow;
 * only one safety valve (9 kg/s) for a relief load of 15 kg/s: not enough capacity;
 * the gas line drawn backwards, with a negative flow;
 * the feed line too small for 12 kg/s;
@@ -90,6 +93,8 @@ BAD = {
         replace(replace(LINES, "L-105", None), "L-107", None)),
     "flow_network_separator_reversed": plant(lines=replace(LINES, "L-102", {
         "id": "L-102", "from": "C-201", "to": "V-101", "flow": -4, "isolation": True})),
+    "flow_network_separator_flare_reversed": plant(lines=replace(LINES, "L-108",
+                                                                 ("L-108", "FL-1", "FH-1", 0))),
     "flow_network_separator_small_feed": plant(lines=replace(LINES, "L-101", {
         "id": "L-101", "from": "P-101", "to": "V-101", "flow": 12, "capacity": 10,
         "isolation": True})),

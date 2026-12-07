@@ -17,14 +17,15 @@ direction of flow; it carries a design flow. Two checks an engineer makes on the
 
 * **balance**: at every node, what flows in equals what flows out, plus what the node takes
   (a sink) or minus what it gives (a source). Then sources give exactly what sinks take.
-* **relief**: every vessel is joined to a relief device by lines with no isolation valve, the
-  device is joined in the same way to a place where the fluid can go, and the relief devices so
-  joined to the vessel can pass together at least the relief load given for it.
+* **relief**: from every vessel, lines with no isolation valve lead, in their drawn direction,
+  to a relief device, and on from it to a place where the fluid can go; and the relief devices
+  so reached can pass together at least the relief load given for the vessel.
 
 ## Main definitions
 
 * `FlowBalance.Net`: the diagram, with flows, injections, capacities and the relief data.
 * `Net.open`: the lines with no isolation valve.
+* `Downstream`, `down`: paths that follow the lines in their drawn direction, and their search.
 * `Net.flowOk`, `Net.reliefOk`: the checks (`Bool`).
 
 ## Main statements
@@ -38,8 +39,8 @@ direction of flow; it carries a design flow. Two checks an engineer makes on the
 
 Steady state only: nothing builds up in a vessel. The flows are those written on the diagram
 (mass flows, or volume flows when the density does not change); they are not computed from
-pressures. The relief path is checked as joined lines, not as a direction of flow; the relief
-loads and capacities come from the designer's relief study, which is not checked here. No
+pressures. The relief path follows the lines in their drawn direction. The relief loads and
+capacities come from the designer's relief study, which is not checked here. No
 standard (for example ISO 4126 or API 520/521) is transcribed.
 
 ## Tags
@@ -52,6 +53,44 @@ open Finset
 namespace Englib
 
 namespace FlowBalance
+
+/-- A directed path along the lines of `g`, each followed from its `u` to its `v` (the drawn
+direction): `Downstream g s v` says that `v` can be reached from `s` going with the arrows. -/
+inductive Downstream {n : ℕ} (g : FinGraph n) (s : Fin n) : Fin n → Prop
+  /-- Every node is downstream of itself. -/
+  | refl : Downstream g s s
+  /-- Follow one more line, in its drawn direction. -/
+  | tail {e : Edge n} : Downstream g s e.u → e ∈ g.edges → Downstream g s e.v
+
+/-- One step of the search: mark every node at the end of a line that starts at a marked node. -/
+def dexpand {n : ℕ} (g : FinGraph n) (m : Fin n → Bool) : Fin n → Bool := fun v =>
+  m v || g.edges.any fun e => m e.u && decide (e.v = v)
+
+/-- `k` steps of the search from `s`. -/
+def downAux {n : ℕ} (g : FinGraph n) (s : Fin n) : ℕ → Fin n → Bool
+  | 0 => fun v => decide (v = s)
+  | k + 1 => dexpand g (downAux g s k)
+
+/-- The nodes downstream of `s` (`n` steps are enough for `n` nodes). -/
+def down {n : ℕ} (g : FinGraph n) (s : Fin n) : Fin n → Bool := downAux g s n
+
+/-- Every node the search marks is downstream of `s`. -/
+theorem downAux_sound {n : ℕ} (g : FinGraph n) (s : Fin n) :
+    ∀ k v, downAux g s k v = true → Downstream g s v
+  | 0, v, h => by
+    simp only [downAux, decide_eq_true_eq] at h
+    subst h; exact .refl
+  | k + 1, v, h => by
+    simp only [downAux, dexpand, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true,
+      decide_eq_true_eq] at h
+    rcases h with h | ⟨e, he, hu, rfl⟩
+    · exact downAux_sound g s k v h
+    · exact .tail (downAux_sound g s k _ hu) he
+
+/-- **Soundness** of the search: a node it marks is downstream of `s`. -/
+theorem down_sound {n : ℕ} (g : FinGraph n) {s v : Fin n} (h : down g s v = true) :
+    Downstream g s v :=
+  downAux_sound g s n v h
 
 /-- A flow diagram: `n` nodes and the lines of `g`, each drawn from `u` to `v`. -/
 structure Net where
@@ -87,13 +126,14 @@ def «open» : FinGraph N.n :=
   ⟨(List.finRange N.g.numEdges).filterMap fun j =>
     if N.isolable j then none else some (N.g.edge j)⟩
 
-/-- Relief device `r` is joined to a disposal place by lines that cannot be closed. -/
+/-- From relief device `r`, lines that cannot be closed lead (in their drawn direction) to a
+disposal place. -/
 def vents (r : Fin N.n) : Bool :=
-  N.relief r && (List.finRange N.n).any fun d => N.disposal d && N.open.reachClosure r d
+  N.relief r && (List.finRange N.n).any fun d => N.disposal d && down N.open r d
 
-/-- The relief devices that serve vessel `v`: joined to it by lines that cannot be closed, and
-themselves venting. -/
-def serves (v r : Fin N.n) : Bool := N.vents r && N.open.reachClosure v r
+/-- The relief devices that serve vessel `v`: reached from it, in the drawn direction, by lines
+that cannot be closed, and themselves venting. -/
+def serves (v r : Fin N.n) : Bool := N.vents r && down N.open v r
 
 /-- Relief capacity available to vessel `v`: the sum over the devices that serve it. -/
 def available (v : Fin N.n) : ℚ := ∑ r ∈ univ.filter (fun r => N.serves v r = true), N.capacity r
@@ -136,17 +176,19 @@ theorem within (h : N.flowOk = true) (j : Fin N.g.numEdges) :
   rw [hc] at h2
   simpa using h2
 
-/-- A device that vents is a relief device joined to a disposal place by open lines. -/
+/-- A device that vents is a relief device with open lines leading from it to a disposal
+place. -/
 theorem vents_spec {r : Fin N.n} (h : N.vents r = true) :
-    N.relief r = true ∧ ∃ d, N.disposal d = true ∧ N.open.Reach r d := by
+    N.relief r = true ∧ ∃ d, N.disposal d = true ∧ Downstream N.open r d := by
   simp only [vents, Bool.and_eq_true, List.any_eq_true, List.mem_finRange, true_and] at h
   obtain ⟨hr, d, hd, hrd⟩ := h
-  exact ⟨hr, d, hd, N.open.reachClosure_sound r d hrd⟩
+  exact ⟨hr, d, hd, down_sound N.open hrd⟩
 
-/-- **Every vessel has a relief path**: a relief device joined to the vessel by lines with no
-isolation valve, and a disposal place joined to the device in the same way. -/
+/-- **Every vessel has a relief path**: lines with no isolation valve lead, in their drawn
+direction, from the vessel to a relief device and from the device to a disposal place. -/
 theorem relief_path (h : N.reliefOk = true) {v : Fin N.n} (hv : N.vessel v = true) :
-    ∃ r d, N.relief r = true ∧ N.disposal d = true ∧ N.open.Reach v r ∧ N.open.Reach r d := by
+    ∃ r d, N.relief r = true ∧ N.disposal d = true ∧ Downstream N.open v r ∧
+      Downstream N.open r d := by
   simp only [reliefOk, List.all_eq_true, List.mem_finRange, true_implies] at h
   have hv' := h v
   simp only [hv, Bool.not_true, Bool.false_or, Bool.and_eq_true, List.any_eq_true,
@@ -154,10 +196,10 @@ theorem relief_path (h : N.reliefOk = true) {v : Fin N.n} (hv : N.vessel v = tru
   obtain ⟨⟨r, hr⟩, -⟩ := hv'
   simp only [serves, Bool.and_eq_true] at hr
   obtain ⟨hrel, d, hd, hrd⟩ := vents_spec hr.1
-  exact ⟨r, d, hrel, hd, N.open.reachClosure_sound v r hr.2, hrd⟩
+  exact ⟨r, d, hrel, hd, down_sound N.open hr.2, hrd⟩
 
 /-- **Enough relief capacity**: for every vessel, the relief load is at most the sum of the
-capacities of the devices that serve it (`serves`: joined by open lines, and venting). -/
+capacities of the devices that serve it (`serves`: reached by open lines, and venting). -/
 theorem relief_capacity (h : N.reliefOk = true) {v : Fin N.n} (hv : N.vessel v = true) :
     N.load v ≤ N.available v := by
   simp only [reliefOk, List.all_eq_true, List.mem_finRange, true_implies] at h
@@ -165,13 +207,14 @@ theorem relief_capacity (h : N.reliefOk = true) {v : Fin N.n} (hv : N.vessel v =
   simp only [hv, Bool.not_true, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hv'
   exact hv'.2
 
-/-- What `serves` means: a relief device, joined to the vessel and to a disposal place by lines
-with no isolation valve. -/
+/-- What `serves` means: a relief device; lines with no isolation valve lead, in their drawn
+direction, from the vessel to it and from it to a disposal place. -/
 theorem serves_spec {v r : Fin N.n} (h : N.serves v r = true) :
-    N.relief r = true ∧ N.open.Reach v r ∧ ∃ d, N.disposal d = true ∧ N.open.Reach r d := by
+    N.relief r = true ∧ Downstream N.open v r ∧ ∃ d, N.disposal d = true ∧
+      Downstream N.open r d := by
   simp only [serves, Bool.and_eq_true] at h
   obtain ⟨hrel, hd⟩ := vents_spec h.1
-  exact ⟨hrel, N.open.reachClosure_sound v r h.2, hd⟩
+  exact ⟨hrel, down_sound N.open h.2, hd⟩
 
 end Net
 

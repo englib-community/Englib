@@ -66,6 +66,12 @@
           },
           "output": {
             "type": "string"
+          },
+          "delay": {
+            "$ref": "#/$defs/rat"
+          },
+          "minDelay": {
+            "$ref": "#/$defs/rat"
           }
         }
       }
@@ -122,6 +128,83 @@
           "next": {
             "type": "string",
             "pattern": "^[01]*$"
+          }
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "period",
+        "setup",
+        "clockToQ",
+        "inputDelay"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/rat"
+        },
+        "setup": {
+          "$ref": "#/$defs/rat"
+        },
+        "clockToQ": {
+          "$ref": "#/$defs/rat"
+        },
+        "inputDelay": {
+          "$ref": "#/$defs/rat"
+        },
+        "outputRequired": {
+          "$ref": "#/$defs/rat"
+        },
+        "gateDelays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "delay"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "delay": {
+                "$ref": "#/$defs/rat"
+              }
+            }
+          }
+        },
+        "hold": {
+          "$ref": "#/$defs/rat"
+        },
+        "clockToQMin": {
+          "$ref": "#/$defs/rat"
+        },
+        "inputDelayMin": {
+          "$ref": "#/$defs/rat"
+        },
+        "gateMinDelays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "delay"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "delay": {
+                "$ref": "#/$defs/rat"
+              }
+            }
           }
         }
       }

@@ -101,7 +101,7 @@ def knownFields : List (String × List String) := [
   ("loan", ["amount", "kind", "payment", "periods", "rate"]),
   ("logic", ["inputs", "kind", "left", "right"]),
   ("logic-schematic", ["flipFlops", "gates", "inputs", "kind", "maxFanout", "outputs", "source",
-    "table"]),
+    "table", "timing"]),
   ("lp-optimal", ["A", "b", "c", "gap", "kind", "x", "y"]),
   ("main-circuit", ["allowed", "country", "design", "flaws", "kind", "law", "reached2",
     "reached3", "reached3Degraded", "test", "years"]),

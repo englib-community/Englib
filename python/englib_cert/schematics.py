@@ -97,7 +97,7 @@ def flow_network_from_csv(nodes_path, lines_path, *, unit=None) -> dict:
 # ---------------------------------------------------------------- logic-schematic
 
 def logic_schematic_certificate(*, inputs, outputs, gates, flip_flops=(), max_fanout=None,
-                                table=None, source=None) -> dict:
+                                table=None, timing=None, source=None) -> dict:
     """A ``logic-schematic`` certificate from a netlist.
 
     ``gates``: ``(id, type, [input nets], output net)`` tuples, or dicts. ``type`` is ``and``,
@@ -105,7 +105,16 @@ def logic_schematic_certificate(*, inputs, outputs, gates, flip_flops=(), max_fa
     ``flip_flops``: ``(id, d net, q net)`` D flip-flops. ``max_fanout``: the largest number of
     inputs a net may feed (from the data sheet of the logic family). ``table``: rows to check,
     as dicts with ``inputs``, ``state``, ``outputs``, ``next`` (strings of 0 and 1); see
-    ``logic_truth_table`` to make them from a Python function."""
+    ``logic_truth_table`` to make them from a Python function. When the table lists every
+    input and state in counting order (as ``logic_truth_table`` does by default), the checker
+    proves that the schematic does exactly what the table says.
+
+    ``timing`` (optional): a dict with ``period``, ``setup``, ``clockToQ``, ``inputDelay``,
+    ``outputRequired`` (optional) and ``gateDelays`` (a dict from gate type to its longest
+    delay; a gate may also carry its own ``"delay"``), all in one unit, from the data sheets.
+    The checker then proves that every flip-flop input settles before the set-up time. For the
+    hold check, add ``hold``, ``clockToQMin``, ``inputDelayMin`` and ``gateMinDelays`` (the
+    shortest delays; a gate may carry its own ``"minDelay"``)."""
     cert = {"kind": "logic-schematic"}
     if source is not None:
         cert["source"] = source
@@ -121,6 +130,17 @@ def logic_schematic_certificate(*, inputs, outputs, gates, flip_flops=(), max_fa
         cert["maxFanout"] = int(max_fanout)
     if table:
         cert["table"] = list(table)
+    if timing is not None:
+        tables = ("gateDelays", "gateMinDelays")
+        t = {k: (_rat(v) if k not in ("unit",) + tables else v) for k, v in timing.items()}
+        for key in tables:
+            if key in t:
+                t[key] = [{"type": k, "delay": _rat(v)} for k, v in t[key].items()]
+        cert["timing"] = t
+    for g in cert["gates"]:
+        for key in ("delay", "minDelay"):
+            if key in g:
+                g[key] = _rat(g[key])
     return cert
 
 

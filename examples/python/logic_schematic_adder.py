@@ -9,7 +9,10 @@ Two schematics, as netlists exported from the schematic editor:
   state table (all 16 rows) is made from "add the enable to the count, modulo 4".
 
 Proved: every net has exactly one driver, every loop passes through a flip-flop, no net feeds
-more than the fan-out limit, and every row of the table holds.
+more than the fan-out limit, and every row of the table holds. The tables list every input and
+state, so each schematic does exactly what its table says. For the counter, with the longest
+gate delays from the data sheets, every flip-flop input settles before the set-up time of the
+next clock edge, and with the shortest delays none changes within the hold time after it.
 
 Refused, each with the reason an engineer would give:
 * the carry built with an AND gate where an OR gate is needed: the table fails (row and
@@ -18,13 +21,19 @@ Refused, each with the reason an engineer would give:
 * a gate input wired to a net with a typo in its name: a floating input;
 * an SR latch made of two cross-coupled NAND gates, with no flip-flop: a combinational loop
   (this check does not accept asynchronous latches);
-* a fan-out limit of 1: input A feeds two gates.
+* a fan-out limit of 1: input A feeds two gates;
+* the counter at 20 MHz (period 50 ns): the path Q0 → AND → XOR → D1 takes 50 ns, plus 10 ns
+  of set-up time: too slow for that clock;
+* the counter with flip-flops that need a hold time of 6 ns: the input EN can change 2 ns
+  after the clock edge and reach D0 through one XOR gate 3 ns later, at 5 ns. That is too
+  early.
 
 A third certificate is read from a netlist in the JSON format of Yosys (`write_json`). The
 netlist below was written by hand in that format for this example; it is not Yosys output.
 
-The fan-out limit (10) is made up for the example; take it from the data sheet of the logic
-family. This says nothing about the timing or the safety of a real circuit.
+The fan-out limit (10) and the delays are made up for the example; take them from the data
+sheets of the logic family. This says nothing about the timing or the safety of a real
+circuit.
 
 Usage:
     python3 logic_schematic_adder.py            # build, check, print a summary
@@ -68,11 +77,23 @@ def count(x, state):
     return (bool(n & 1), bool(n & 2)), (bool(n & 1), bool(n & 2))
 
 
-COUNTER = logic_truth_table(logic_schematic_certificate(
-    inputs=["EN"], outputs=["D0", "D1"],
-    gates=[("U4A", "xor", ["Q0", "EN"], "D0"), ("U5A", "and", ["Q0", "EN"], "C0"),
-           ("U4B", "xor", ["Q1", "C0"], "D1")],
-    flip_flops=[("U6A", "D0", "Q0"), ("U6B", "D1", "Q1")], max_fanout=10), count)
+# Timing in ns, made up for the example (take them from the data sheets): a 10 MHz clock.
+TIMING = {"unit": "ns", "period": 100, "setup": 10, "clockToQ": 15, "inputDelay": 10,
+          "gateDelays": {"xor": 20, "and": 15}, "hold": 5, "clockToQMin": 4,
+          "inputDelayMin": 2, "gateMinDelays": {"xor": 3, "and": 2}}
+
+
+def counter(timing=TIMING):
+    """The counter's certificate, with its whole state table and its timing."""
+    return logic_truth_table(logic_schematic_certificate(
+        inputs=["EN"], outputs=["D0", "D1"],
+        gates=[("U4A", "xor", ["Q0", "EN"], "D0"), ("U5A", "and", ["Q0", "EN"], "C0"),
+               ("U4B", "xor", ["Q1", "C0"], "D1")],
+        flip_flops=[("U6A", "D0", "Q0"), ("U6B", "D1", "Q1")], max_fanout=10,
+        timing=timing), count)
+
+
+COUNTER = counter()
 
 
 def swap(gates, gid, new):
@@ -124,6 +145,8 @@ BAD = {
         inputs=["S_N", "R_N"], outputs=["Q", "Q_N"],
         gates=[("U7A", "nand", ["S_N", "Q_N"], "Q"), ("U7B", "nand", ["R_N", "Q"], "Q_N")]),
     "logic_schematic_full_adder_fanout": adder(max_fanout=1),
+    "logic_schematic_counter_clock_too_fast": counter({**TIMING, "period": 50}),
+    "logic_schematic_counter_hold": counter({**TIMING, "hold": 6}),
 }
 
 

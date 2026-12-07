@@ -1935,6 +1935,18 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   C.tableOk [⟨[true, true], [], [false, true], []⟩] &&
     !C.tableOk [⟨[true, true], [], [true, true], []⟩] && C.fanoutOk 2 && !C.fanoutOk 1
 
+-- The half adder's whole table, in counting order, is complete. With gate delays 2 (XOR) and 1
+-- (AND) and inputs settled at 0, arrival times 2 and 1 are late enough; 1 and 1 are not.
+#guard
+  let C : Netlist.Circuit := ⟨2, 0, [(.xor, [0, 1]), (.and, [0, 1])], [], [2, 3]⟩
+  let rows : List Netlist.Circuit.Row := [⟨[false, false], [], [false, false], []⟩,
+    ⟨[false, true], [], [true, false], []⟩, ⟨[true, false], [], [true, false], []⟩,
+    ⟨[true, true], [], [false, true], []⟩]
+  let D : Netlist.Circuit.Timing := ⟨fun _ => 0, fun k => if k = 0 then 2 else 1⟩
+  C.tableOk rows && C.completeB rows && !C.completeB rows.tail &&
+    C.arrivalOk D (fun i => if i = 2 then 2 else if i = 3 then 1 else 0) &&
+    !C.arrivalOk D (fun i => if i ≥ 2 then 1 else 0)
+
 -- Two cross-coupled NAND gates (an SR latch) with no flip-flop: a combinational loop.
 #guard
   let C : Netlist.Circuit := ⟨2, 0, [(.nand, [0, 3]), (.nand, [1, 2])], [], [2, 3]⟩

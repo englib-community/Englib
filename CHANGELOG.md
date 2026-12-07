@@ -52,7 +52,7 @@ All notable changes to Englib are documented here. The format follows
 - Third kind of the new track: `flow-network-balance` (`Core.FlowBalance`), for P&ID and HVAC
   diagrams. It proves balance at every node (so sources give what sinks take), that each flow
   goes the drawn way within its line, and that every vessel has a relief path with no
-  isolation valve and enough relief capacity. Producers `flow_network_certificate` and
+  isolation valve, in the drawn direction of flow, and enough relief capacity. Producers `flow_network_certificate` and
   `flow_network_from_csv`. Example: a separator with two safety valves and an air-handling
   unit, with six refused diagrams (`examples/python/flow_network_plant.py`).
 - Fourth kind: `logic-schematic` (`Electronics.Netlist`), for logic schematics. It proves one
@@ -61,6 +61,10 @@ All notable changes to Englib are documented here. The format follows
   `logic_schematic_certificate`, `logic_truth_table` (the table from a Python function) and
   `logic_schematic_from_yosys` (Yosys JSON netlists). Example: a full adder and a 2-bit counter,
   with five refused schematics (`examples/python/logic_schematic_adder.py`).
+  A table that lists every input and state is proved **complete**: the schematic then does
+  exactly what it says. With gate delays from the data sheets, the checker also proves the
+  **set-up** and **hold** times of every flip-flop for any delays within those values (static
+  timing; clock skew not modelled).
 - Fifth kind: `model-references` (`Building.ModelReferences`), for building models next to
   `clash`. It proves that references to storeys, hosts and supports hold, and that every
   structural element has a load path to a foundation. Producers
