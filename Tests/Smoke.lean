@@ -1953,8 +1953,8 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   let L : Netlist.Circuit := ⟨1, 0, [(.not, [0])], [], [1]⟩
   let R : Netlist.Circuit := ⟨1, 0, [(.nand, [0, 0])], [], [1]⟩
   let B : Netlist.Circuit := ⟨1, 0, [(.buf, [0])], [], [1]⟩
-  match Cert.parseLRAT "12 1 3 0 3 0\n12 d 3 4 5 0\n13 -1 -3 0 6 0\n13 d 6 0\n\
-      14 -3 0 11 13 10 1 0\n15 1 0 14 12 0\n16 2 0 14 11 7 0\n17 0 15 16 2 0\n" with
+  match Cert.parseLRAT "11 -1 -3 0 3 0\n11 d 3 0\n12 -3 0 10 11 9 1 0\n13 1 0 12 4 0\n\
+      14 2 0 12 10 6 0\n15 0 13 14 2 0\n" with
   | .ok p => Netlist.equivOk L R p && !Netlist.equivOk L R #[] && !Netlist.equivOk L B p
   | .error _ => false
 

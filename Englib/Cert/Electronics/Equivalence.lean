@@ -25,8 +25,9 @@ input and state.
   "proof": "…LRAT text…" }
 ```
 
-The two netlists must have the same inputs (same names, same order), the same number of
-flip-flops (matched in order) and the same number of outputs (matched in order).
+The two netlists must have the same inputs, matched by name. Outputs are matched by name when
+both netlists use the same output names, else in their order; flip-flops by `id` when both use
+the same ids, else in their order (`alignNetlist`).
 
 ## Main definitions
 
@@ -122,6 +123,26 @@ def parseLRAT (text : String) : Except String (Array Std.Tactic.BVDecide.LRAT.In
       out := out.push (.addRup id.toNat lits.toArray hs)
   pure out
 
+/-- The same names, each once, in any order. -/
+def sameNames (a b : Array String) : Bool :=
+  a.size == b.size && a.all b.contains && b.all a.contains &&
+    a.toList.Nodup
+
+/-- The right netlist with its inputs, outputs and flip-flops put in the left one's order:
+inputs by name (they must have the same names); outputs by name when both have the same output
+names, else unchanged; flip-flops by `id` when both have the same ids, else unchanged. -/
+def alignNetlist (l r : NetlistLit) : Except String NetlistLit := do
+  unless sameNames l.inputs r.inputs do
+    throw s!"the two netlists must have the same inputs (by name): {l.inputs} and {r.inputs}"
+  let outputs := if sameNames l.outputs r.outputs then l.outputs else r.outputs
+  let lf := l.flipFlops.getD #[]
+  let rf := r.flipFlops.getD #[]
+  let flipFlops :=
+    if !rf.isEmpty && sameNames (lf.map (·.id)) (rf.map (·.id)) then
+      some (lf.filterMap fun f => rf.find? (·.id = f.id))
+    else r.flipFlops
+  pure { r with inputs := l.inputs, outputs, flipFlops }
+
 /-- Validate a raw `logic-equivalence` certificate. -/
 def verifyLogicEquivalence (c : LogicEquivalenceLit) :
     Except String VerifiedLogicEquivalence := do
@@ -129,10 +150,9 @@ def verifyLogicEquivalence (c : LogicEquivalenceLit) :
     throw s!"kind: expected \"logic-equivalence\", got \"{c.kind}\""
   let (L, _, _) ← (readNetlist c.left.inputs c.left.outputs c.left.gates
     (c.left.flipFlops.getD #[])).mapError (s!"left: " ++ ·)
-  let (R, _, _) ← (readNetlist c.right.inputs c.right.outputs c.right.gates
-    (c.right.flipFlops.getD #[])).mapError (s!"right: " ++ ·)
-  unless c.left.inputs = c.right.inputs do
-    throw "the two netlists must have the same inputs, in the same order"
+  let r ← alignNetlist c.left c.right
+  let (R, _, _) ← (readNetlist r.inputs r.outputs r.gates
+    (r.flipFlops.getD #[])).mapError (s!"right: " ++ ·)
   unless L.nFF = R.nFF do
     throw s!"the two netlists must have the same number of flip-flops ({L.nFF} and {R.nFF})"
   unless L.outs.length = R.outs.length do

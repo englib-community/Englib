@@ -6,6 +6,7 @@ Two netlists with the same inputs (a[0..15], b[0..15] and the carry-in cin) and 
 
 * a ripple-carry adder: 16 full adders in a chain (simple, slow);
 * a Kogge-Stone adder: the carries computed in parallel, in 4 levels (fast, as in processors).
+  It lists its inputs and outputs in another order; the checker matches them by name.
 
 There are 33 inputs, so a truth table would have 8 589 934 592 rows. Instead, a SAT solver
 (CaDiCaL, which comes with Lean) shows that no input makes them differ, and writes a proof. The
@@ -39,9 +40,9 @@ INPUTS = [f"a[{i}]" for i in range(N)] + [f"b[{i}]" for i in range(N)] + ["cin"]
 OUTPUTS = [f"s[{i}]" for i in range(N)] + ["cout"]
 
 
-def netlist(gates):
+def netlist(gates, inputs=INPUTS, outputs=OUTPUTS):
     """A netlist with the adder's inputs and outputs."""
-    return logic_schematic_certificate(inputs=INPUTS, outputs=OUTPUTS, gates=gates)
+    return logic_schematic_certificate(inputs=inputs, outputs=outputs, gates=gates)
 
 
 def ripple():
@@ -86,7 +87,8 @@ def kogge_stone(bug=False):
         carry[i + 1] = out
     for i in range(N):
         gates.append((f"S{i}", "xor", [f"p{i}", carry[i]], f"s[{i}]"))
-    return netlist(gates)
+    # Listed in another order (b before a, carry-out first): matched by name.
+    return netlist(gates, INPUTS[N:2 * N] + INPUTS[:N] + ["cin"], ["cout"] + OUTPUTS[:N])
 
 
 def main() -> int:

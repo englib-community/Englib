@@ -22,7 +22,7 @@ netlists and the proof.
 
 ## Main definitions
 
-* `Netlist.gateClauses`: the clauses that say a gate does its job (one per input combination).
+* `Netlist.gateClauses`: the clauses that say a gate does its job.
 * `Netlist.miter`: the formula for two netlists.
 * `Netlist.equivOk`: the check.
 
@@ -35,10 +35,12 @@ netlists and the proof.
 
 ## Implementation notes
 
-Each gate gives `2^k` clauses for `k` inputs, so gates with many inputs make the formula large;
-the reader limits the inputs per gate. The two netlists must have the same inputs, the same
-flip-flops (in the same order) and the same number of outputs: for sequential circuits this
-compares the next-state functions, with the flip-flops matched one to one.
+AND, NAND, OR and NOR gates give `k + 1` clauses for `k` inputs. XOR, XNOR and MUX gates
+give one clause per row of their table (`2^k`), so a very wide XOR makes the formula large.
+
+The two netlists must have the same inputs, the same number of flip-flops and the same number
+of outputs. For circuits with flip-flops, this compares what each circuit does in one clock
+step, with the flip-flops paired one to one.
 
 ## Tags
 
@@ -59,11 +61,35 @@ theorem eval_toCNF (σ : ℕ → Bool) (l : List (List (ℕ × Bool))) :
     (toCNF l).eval σ = l.all fun c => c.any fun p => σ p.1 == p.2 := by
   simp [toCNF, CNF.eval, CNF.Clause.eval, Function.comp_def, CNF.Clause.literals_ofLiterals]
 
-/-- The clauses that say variable `y` is `op` of the variables `xs`: for each combination `a`
-of the inputs, "the inputs are not `a`, or `y` is `op a`". -/
-def gateClauses (op : Op) (xs : List ℕ) (y : ℕ) : List (List (ℕ × Bool)) :=
+/-- The clauses that say variable `y` is `op` of the variables `xs`, one per row of the gate's
+table: for each combination `a` of the inputs, "the inputs are not `a`, or `y` is `op a`".
+`2^k` clauses for `k` inputs. -/
+def tableClauses (op : Op) (xs : List ℕ) (y : ℕ) : List (List (ℕ × Bool)) :=
   (Circuit.allBits xs.length).map fun a =>
     (xs.zip a).map (fun p => (p.1, !p.2)) ++ [(y, op.eval a)]
+
+/-- The clauses that say `y = p` exactly when every `x` in `xs` is 1 (an AND gate for
+`p = true`, a NAND gate for `p = false`): "some `x` is 0, or `y = p`", and for each `x`,
+"`y ≠ p`, or `x` is 1". `k + 1` clauses for `k` inputs. -/
+def andClauses (xs : List ℕ) (y : ℕ) (p : Bool) : List (List (ℕ × Bool)) :=
+  (xs.map (·, false) ++ [(y, p)]) :: xs.map fun x => [(y, !p), (x, true)]
+
+/-- The clauses that say `y = p` exactly when some `x` in `xs` is 1 (an OR gate for
+`p = true`, a NOR gate for `p = false`): "`y ≠ p`, or some `x` is 1", and for each `x`,
+"`x` is 0, or `y = p`". `k + 1` clauses for `k` inputs. -/
+def orClauses (xs : List ℕ) (y : ℕ) (p : Bool) : List (List (ℕ × Bool)) :=
+  ((y, !p) :: xs.map (·, true)) :: xs.map fun x => [(x, false), (y, p)]
+
+/-- The clauses that say variable `y` is `op` of the variables `xs`. AND, NAND, OR and NOR
+gates take `k + 1` clauses for `k` inputs; the other gates one clause per row of their
+table. -/
+def gateClauses (op : Op) (xs : List ℕ) (y : ℕ) : List (List (ℕ × Bool)) :=
+  match op with
+  | .and => andClauses xs y true
+  | .nand => andClauses xs y false
+  | .or => orClauses xs y true
+  | .nor => orClauses xs y false
+  | op => tableClauses op xs y
 
 /-- Every list in `allBits k` has `k` bits. -/
 theorem length_of_mem_allBits : ∀ {k : ℕ} {a : List Bool}, a ∈ Circuit.allBits k → a.length = k
@@ -90,16 +116,53 @@ theorem zip_any_of_ne (σ : ℕ → Bool) :
     · left
       cases b <;> simp_all
 
-/-- **Values that obey a gate satisfy its clauses.** -/
-theorem gate_sat (σ : ℕ → Bool) (op : Op) (xs : List ℕ) (y : ℕ)
+/-- Values that obey a gate satisfy the clauses of its table. -/
+theorem table_sat (σ : ℕ → Bool) (op : Op) (xs : List ℕ) (y : ℕ)
     (h : σ y = op.eval (xs.map σ)) :
-    (gateClauses op xs y).all (fun c => c.any fun p => σ p.1 == p.2) = true := by
-  simp only [gateClauses, List.all_map, List.all_eq_true, Function.comp_apply]
+    (tableClauses op xs y).all (fun c => c.any fun p => σ p.1 == p.2) = true := by
+  simp only [tableClauses, List.all_map, List.all_eq_true, Function.comp_apply]
   intro a ha
   have hl := length_of_mem_allBits ha
   by_cases he : xs.map σ = a
   · simp [List.any_append, h, he]
   · simp [List.any_append, zip_any_of_ne σ xs a hl.symm he]
+
+/-- Values with `y = p` exactly when all of `xs` are 1 satisfy `andClauses`. -/
+theorem and_sat (σ : ℕ → Bool) (xs : List ℕ) (y : ℕ) (p : Bool)
+    (h : σ y = (p == (xs.map σ).all id)) :
+    (andClauses xs y p).all (fun c => c.any fun q => σ q.1 == q.2) = true := by
+  by_cases ha : (xs.map σ).all id = true
+  · have hx : ∀ x ∈ xs, σ x = true := by simpa using ha
+    simp only [ha] at h
+    cases p <;> simp_all [andClauses]
+  · obtain ⟨x, hx, hx0⟩ : ∃ x ∈ xs, σ x = false := by simpa using ha
+    simp only [Bool.not_eq_true] at ha
+    simp only [ha] at h
+    cases p <;> simp_all [andClauses]
+
+/-- Values with `y = p` exactly when some of `xs` is 1 satisfy `orClauses`. -/
+theorem or_sat (σ : ℕ → Bool) (xs : List ℕ) (y : ℕ) (p : Bool)
+    (h : σ y = (p == (xs.map σ).any id)) :
+    (orClauses xs y p).all (fun c => c.any fun q => σ q.1 == q.2) = true := by
+  by_cases ha : (xs.map σ).any id = true
+  · obtain ⟨x, hx, hx1⟩ : ∃ x ∈ xs, σ x = true := by simpa using ha
+    simp only [ha] at h
+    cases p <;> simp_all [orClauses]
+  · have hx : ∀ x ∈ xs, σ x = false := by simpa using ha
+    simp only [Bool.not_eq_true] at ha
+    simp only [ha] at h
+    cases p <;> simp_all [orClauses]
+
+/-- **Values that obey a gate satisfy its clauses.** -/
+theorem gate_sat (σ : ℕ → Bool) (op : Op) (xs : List ℕ) (y : ℕ)
+    (h : σ y = op.eval (xs.map σ)) :
+    (gateClauses op xs y).all (fun c => c.any fun p => σ p.1 == p.2) = true := by
+  cases op with
+  | and => exact and_sat σ xs y true (by simpa [Op.eval] using h)
+  | nand => exact and_sat σ xs y false (by simpa [Op.eval] using h)
+  | or => exact or_sat σ xs y true (by simpa [Op.eval] using h)
+  | nor => exact or_sat σ xs y false (by simpa [Op.eval] using h)
+  | _ => exact table_sat σ _ xs y h
 
 /-! ### The miter -/
 

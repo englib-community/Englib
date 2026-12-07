@@ -64,7 +64,14 @@ def _number(net):
 
 
 def _gate_clauses(op, xs, y):
-    """As ``Netlist.gateClauses``: for each input combination (first input slowest)."""
+    """As ``Netlist.gateClauses``: k + 1 clauses for AND, NAND, OR, NOR; else one per row of
+    the table (first input slowest)."""
+    if op in ("and", "nand"):
+        p = op == "and"
+        return [[(x, False) for x in xs] + [(y, p)]] + [[(y, not p), (x, True)] for x in xs]
+    if op in ("or", "nor"):
+        p = op == "or"
+        return [[(y, not p)] + [(x, True) for x in xs]] + [[(x, False), (y, p)] for x in xs]
     out = []
     for a in itertools.product((False, True), repeat=len(xs)):
         out.append([(x, not b) for x, b in zip(xs, a)] + [(y, _eval(op, list(a)))])
@@ -72,7 +79,7 @@ def _gate_clauses(op, xs, y):
 
 
 def miter(left, right):
-    """The miter of two netlists, as in ``Netlist.miter``: (clauses, number of variables,
+    """The miter of two netlists (``right`` already aligned), as in ``Netlist.miter``: (clauses, number of variables,
     names). A clause is a list of (variable, polarity), variables from 0."""
     bl, gl, fl, ol, nl = _number(left)
     br, gr, fr, orr, nr = _number(right)
@@ -89,6 +96,26 @@ def miter(left, right):
         clauses += _gate_clauses("xor", [a, rvar(b)], top + k)
     clauses.append([(top + k, True) for k in range(len(pairs))])
     return clauses, top + len(pairs), (bl, nl)
+
+
+def align(left, right):
+    """The right netlist with its inputs, outputs and flip-flops in the left one's order, as
+    ``Cert.alignNetlist`` does: inputs by name (they must have the same names); outputs by
+    name if both have the same output names, else in their order; flip-flops by ``id`` if both
+    have the same ids, else in their order."""
+    if sorted(left["inputs"]) != sorted(right["inputs"]) or \
+            len(set(left["inputs"])) != len(left["inputs"]):
+        raise ValueError("the two netlists must have the same inputs (by name)")
+    right = dict(right)
+    right["inputs"] = list(left["inputs"])
+    if sorted(left["outputs"]) == sorted(right["outputs"]):
+        right["outputs"] = list(left["outputs"])
+    lf, rf = left.get("flipFlops", []), right.get("flipFlops", [])
+    lid, rid = [f["id"] for f in lf], [f["id"] for f in rf]
+    if rf and sorted(lid) == sorted(rid) and len(set(rid)) == len(rid):
+        by = {f["id"]: f for f in rf}
+        right["flipFlops"] = [by[i] for i in lid]
+    return right
 
 
 def find_cadical():
@@ -108,14 +135,13 @@ def find_cadical():
 def logic_equivalence_certificate(left, right, *, solver=None, source=None) -> dict:
     """A ``logic-equivalence`` certificate for two netlists, given as the ``inputs``,
     ``outputs``, ``gates`` and ``flipFlops`` of ``logic-schematic`` certificates (extra keys are
-    dropped). Runs the SAT solver; raises ``NotEquivalent`` with an example input if the two
+    dropped). Inputs are matched by name; outputs and flip-flops by name when both use the
+    same names, else in order (see ``align``). Runs the SAT solver; raises ``NotEquivalent`` with an example input if the two
     differ."""
     keys = ("inputs", "outputs", "gates", "flipFlops")
     left = {k: left[k] for k in keys if k in left}
     right = {k: right[k] for k in keys if k in right}
-    if left["inputs"] != right["inputs"]:
-        raise ValueError("the two netlists must have the same inputs, in the same order")
-    clauses, nvars, (base, names) = miter(left, right)
+    clauses, nvars, (base, names) = miter(left, align(left, right))
     solver = solver or find_cadical()
     with tempfile.TemporaryDirectory() as tmp:
         cnf, lrat = Path(tmp) / "miter.cnf", Path(tmp) / "miter.lrat"
