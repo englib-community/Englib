@@ -655,16 +655,33 @@ gate back to the first. -/
 def reduce (C : Circuit) (r : Poly) : Poly :=
   C.gates.zipIdx.reverse.foldl (fun r e => subst (C.base + e.2) (gatePoly e.1.1 e.1.2) r) r
 
-/-- **The check**: every rule passes its check; then, after the given steps (in their order)
-and a last pass over every gate, each coefficient is a multiple of `M` (with `M = 0`: the
-polynomial is zero). The steps only make the check fast; any order is sound. -/
+/-- Drop the terms whose coefficient is a multiple of `M`: they count for nothing modulo `M`.
+With `M = 0`, only the terms with coefficient 0 are dropped. -/
+def pmod (M : ℕ) (r : Poly) : Poly := r.filter fun t => !decide ((M : ℤ) ∣ t.1)
+
+/-- Dropping the multiples of `M` changes the value by a multiple of `M`. -/
+theorem dvd_pval_sub_pmod (M : ℕ) (r : Poly) : (M : ℤ) ∣ pval w r - pval w (pmod M r) := by
+  rw [← pval_filter r (fun t => !decide ((M : ℤ) ∣ t.1)), pmod, add_sub_cancel_left]
+  apply List.dvd_sum
+  intro v hv
+  obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hv
+  have := (List.mem_filter.1 ht).2
+  simp only [Bool.not_not, decide_eq_true_eq] at this
+  exact Dvd.dvd.mul_right this _
+
+/-- **The check**: every rule passes its check; then, after the given steps (in their order),
+dropping the terms that are multiples of `M`, and a last pass over every gate, each
+coefficient is a multiple of `M` (with `M = 0`: the polynomial is zero). The steps only make
+the check fast; any order is sound. Dropping the multiples of `M` first keeps a carry that
+falls off the top of an `n`-bit adder from being expanded through the whole carry chain. -/
 def arithOk (C : Circuit) (lhs rhs : List Term) (M : ℕ) (steps : List (ℕ × Option Rule)) :
     Bool :=
   let ga := C.gates.toArray
   steps.all (fun s => match s.2 with
     | some rule => ruleOk ga C.base rule
     | none => true) &&
-  (reduce C (steps.foldl (step C ga) (specPoly lhs rhs))).all fun t => decide ((M : ℤ) ∣ t.1)
+  (reduce C (pmod M (steps.foldl (step C ga) (specPoly lhs rhs)))).all fun t =>
+    decide ((M : ℤ) ∣ t.1)
 
 /-- Replacing every gate keeps the value, on net values that obey every gate. -/
 theorem pval_reduce {C : Circuit} {x st : ℕ → Bool} (hw : C.Consistent x st w) (r : Poly) :
@@ -725,11 +742,16 @@ theorem arith_sound {C : Circuit} {lhs rhs : List Term} {M : ℕ}
       intro r hl
       rw [List.foldl_cons, ih _ (fun s' hs' => hl s' (List.mem_cons_of_mem _ hs')),
         pval_step hw (hrules s (hl s List.mem_cons_self))]
-  rw [← hfold steps _ (fun s hs => hs), ← pval_reduce hw]
-  apply List.dvd_sum
-  intro v hv
-  obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hv
-  exact Dvd.dvd.mul_right (of_decide_eq_true (hcoef t ht)) _
+  rw [← hfold steps _ (fun s hs => hs)]
+  have hlast : (M : ℤ) ∣ pval w (pmod M (steps.foldl (step C C.gates.toArray)
+      (specPoly lhs rhs))) := by
+    rw [← pval_reduce hw]
+    apply List.dvd_sum
+    intro v hv
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hv
+    exact Dvd.dvd.mul_right (of_decide_eq_true (hcoef t ht)) _
+  have := dvd_pval_sub_pmod (w := w) M (steps.foldl (step C C.gates.toArray) (specPoly lhs rhs))
+  simpa using dvd_add this hlast
 
 end Arith
 

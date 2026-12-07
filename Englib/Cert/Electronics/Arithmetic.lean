@@ -178,8 +178,8 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
   if h : Netlist.Arith.arithOk C lhs rhs M steps = true then
     pure { C, lhs, rhs, M, steps, ok := h }
   else
-    let r := Netlist.Arith.reduce C
-      (steps.foldl (Netlist.Arith.step C ga) (Netlist.Arith.specPoly lhs rhs))
+    let r := Netlist.Arith.reduce C (Netlist.Arith.pmod M
+      (steps.foldl (Netlist.Arith.step C ga) (Netlist.Arith.specPoly lhs rhs)))
     let left := r.filter fun t => !decide ((M : ℤ) ∣ t.1)
     throw s!"the formula does not follow from the gates: after replacing every gate, \
       {left.length} terms remain (for example {left.take 3}); either the netlist does not \
