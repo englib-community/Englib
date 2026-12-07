@@ -1,0 +1,153 @@
+{
+ "kind": "feature-control",
+ "source": "bracket drawing (made up)",
+ "rules": {
+  "name": "GD&T datum rules, from a secondary source (not checked against the standard)",
+  "sources": [
+   "KEYENCE, 'GD&T Drawings and Symbols', GD&T Fundamentals, https://www.keyence.com/ss/products/measure-sys/gd-and-t/basic/drawing-symbol.jsp (read 2026-12-07): single features 'do not require reference datum indication'; associated features are related to a datum",
+   "To check against: ISO 1101 (geometrical tolerancing) and ISO 5459 (datums), as listed in PTC Creo help, 'ISO 1101 Rule Set', https://support.ptc.com/help/creo/creo_pma/r12/usascii/model-based_definition/rule_set_2.html"
+  ],
+  "reviewed": false,
+  "symbols": [
+   {
+    "symbol": "straightness",
+    "datum": "forbidden",
+    "basis": "stated (single feature)"
+   },
+   {
+    "symbol": "flatness",
+    "datum": "forbidden",
+    "basis": "stated (single feature)"
+   },
+   {
+    "symbol": "circularity",
+    "datum": "forbidden",
+    "basis": "stated (single feature)"
+   },
+   {
+    "symbol": "cylindricity",
+    "datum": "forbidden",
+    "basis": "stated (single feature)"
+   },
+   {
+    "symbol": "line profile",
+    "datum": "optional",
+    "basis": "the source lists it both with and without a datum"
+   },
+   {
+    "symbol": "surface profile",
+    "datum": "optional",
+    "basis": "the source lists it both with and without a datum"
+   },
+   {
+    "symbol": "parallelism",
+    "datum": "required",
+    "basis": "stated (requires datum)"
+   },
+   {
+    "symbol": "perpendicularity",
+    "datum": "required",
+    "basis": "stated (requires datum)"
+   },
+   {
+    "symbol": "angularity",
+    "datum": "required",
+    "basis": "stated (requires datum)"
+   },
+   {
+    "symbol": "position",
+    "datum": "required",
+    "basis": "inferred (location)"
+   },
+   {
+    "symbol": "coaxiality",
+    "datum": "required",
+    "basis": "inferred (location)"
+   },
+   {
+    "symbol": "concentricity",
+    "datum": "required",
+    "basis": "inferred (location)"
+   },
+   {
+    "symbol": "symmetry",
+    "datum": "required",
+    "basis": "inferred (location)"
+   },
+   {
+    "symbol": "circular runout",
+    "datum": "required",
+    "basis": "inferred (run-out)"
+   },
+   {
+    "symbol": "total runout",
+    "datum": "required",
+    "basis": "inferred (run-out)"
+   }
+  ]
+ },
+ "datums": [
+  "A",
+  "B",
+  "C"
+ ],
+ "frames": [
+  {
+   "id": "F1",
+   "feature": "bottom face",
+   "symbol": "flatness",
+   "tolerance": {
+    "num": 1,
+    "den": 20
+   },
+   "datums": []
+  },
+  {
+   "id": "F2",
+   "feature": "side face",
+   "symbol": "perpendicularity",
+   "tolerance": {
+    "num": 1,
+    "den": 10
+   },
+   "datums": [
+    "A"
+   ]
+  },
+  {
+   "id": "F3",
+   "feature": "4 holes \u00d88",
+   "symbol": "position",
+   "tolerance": {
+    "num": 1,
+    "den": 5
+   },
+   "datums": []
+  },
+  {
+   "id": "F4",
+   "feature": "outer diameter",
+   "symbol": "circular runout",
+   "tolerance": {
+    "num": 1,
+    "den": 20
+   },
+   "datums": [
+    "C"
+   ]
+  },
+  {
+   "id": "F5",
+   "feature": "curved top",
+   "symbol": "surface profile",
+   "tolerance": {
+    "num": 3,
+    "den": 10
+   },
+   "datums": [
+    "A",
+    "B"
+   ]
+  }
+ ]
+}

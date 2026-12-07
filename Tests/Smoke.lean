@@ -1949,6 +1949,13 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
     (M fun k => if k = 0 then [] else [k - 1]).refsOk &&
     !(M fun k => if k = 2 then [1] else []).loadPathOk
 
+-- GD&T rules: symbol 0 (flatness) takes no datum, symbol 1 (position) needs one. A drawing with
+-- two datums: flatness with none and position on datums 0 and 1 pass; flatness on datum 0 fails.
+#guard
+  let R : FCF.Rules := ⟨2, fun s => if s = 0 then .forbidden else .required, 3⟩
+  (FCF.Drawing.ok ⟨2, [⟨0, 1/20, []⟩, ⟨1, 1/10, [0, 1]⟩]⟩ R) &&
+    !(FCF.Drawing.ok ⟨2, [⟨0, 1/20, [0]⟩]⟩ R) && !(FCF.Drawing.ok ⟨2, [⟨1, 1/10, [0, 0]⟩]⟩ R)
+
 -- A dimension chain: datum 0, feature 1 at 10 ± 1/10 from it, feature 2 at 5 ± 1/10 from 1.
 -- From 0 to 2 the worst case is 14.8 to 15.2.
 #guard

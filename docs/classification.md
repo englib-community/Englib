@@ -29,7 +29,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 10 |
-| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 17 |
+| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 18 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 20 |
@@ -242,7 +242,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401401 Additive manufacturing | `Manufacturing.Additive` |
-| 401402 CAD/CAM systems | `Manufacturing.Bezier`, `Manufacturing.DimensionChain` |
+| 401402 CAD/CAM systems | `Manufacturing.Bezier`, `Manufacturing.DimensionChain`, `Manufacturing.FeatureControl` |
 | 401403 Flexible manufacturing systems | `Manufacturing.Makespan` |
 | 401404 Industrial engineering | `Manufacturing.Maintenance`, `Manufacturing.Queue`, `Manufacturing.Schedule` |
 | 401405 Machine tools | `Manufacturing.Turning` |

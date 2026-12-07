@@ -95,6 +95,7 @@ import Englib.Cert.Electrical.Power.CircuitTopology
 import Englib.Cert.Core.FlowBalance
 import Englib.Cert.Electronics.Netlist
 import Englib.Cert.Building.ModelReferences
+import Englib.Cert.Manufacturing.FeatureControl
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Deadweight
 import Englib.Cert.Maritime.Floating
@@ -160,7 +161,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
 `dimension-chain`, `circuit-topology`, `flow-network-balance`, `logic-schematic`,
-`model-references`,
+`model-references`, `feature-control`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
@@ -1042,6 +1043,22 @@ def run (args : List String) : IO UInt32 := do
           (s!"  ({V.C.gates.length} gates, {V.C.nFF} flip-flops: one driver per net, no " ++
             s!"loop without a flip-flop, {fan}, {V.rows.length} table rows hold; " ++
             s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "feature-control" then
+      match verifyFeatureControlJson contents with
+      | .ok V =>
+        let review := if V.reviewed then "the certificate says it was checked against the \
+            standard; Englib did not check that" else "it is NOT checked against the standard"
+        let evidence := ["the frames and datums were read correctly from the drawing (the \
+            extraction step)",
+          s!"the rule set \"{V.ruleName}\" comes from {V.sources.toList}; {review}",
+          "the tolerance values, modifiers and datum construction are not checked"]
+        report true [("kind", kind), ("verdict", "frames-follow-rules"),
+          ("rules", toJson V.ruleName), ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.D.frames.length} frames, {V.D.nDatum} datums: every frame follows the " ++
+            s!"rule set; evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

@@ -75,6 +75,7 @@ def knownFields : List (String × List String) := [
   ("erlang", ["kind", "lines", "target", "traffic"]),
   ("fatigue", ["conditions", "constant", "history", "kind", "limit", "slope", "tests"]),
   ("fault-tree", ["events", "independent", "kind", "limit", "top"]),
+  ("feature-control", ["datums", "frames", "kind", "rules", "source"]),
   ("fibre", ["attenuation", "kind", "length", "losses", "margin", "power", "sensitivity"]),
   ("flash", ["hi", "k", "kind", "lo", "z"]),
   ("floating", ["breadth", "centre", "deck", "kind", "length", "margin", "mass", "tilt", "water"]),

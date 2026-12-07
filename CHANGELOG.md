@@ -67,6 +67,12 @@ All notable changes to Englib are documented here. The format follows
   `model_references_certificate` and `model_references_from_ifc` (optional `ifcopenshell`).
   Example: a two-storey frame, with five refused models
   (`examples/python/model_references_house.py`).
+- Sixth kind: `feature-control` (`Manufacturing.FeatureControl`), the GD&T frames of a drawing
+  checked against a rule set given as data. The rule set names its sources and says whether it
+  was checked against the standard; Englib copies no standard. The first rule set,
+  `GDT_DATUM_RULES` (which symbols take a datum), comes from a manufacturer's tutorial and is
+  marked as not checked against ISO 1101. Example: a bracket, with six refused drawings
+  (`examples/python/feature_control_bracket.py`).
 - `Core.TriCover`: the checker now proves that the triangles of a `tri-error` mesh do not
   overlap (a straight line separates each pair), so the sums over the triangles are integrals
   over the region. It also refuses a corner in the middle of a side on the edge.

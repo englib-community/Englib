@@ -53,6 +53,7 @@
         "erlang",
         "fatigue",
         "fault-tree",
+        "feature-control",
         "fibre",
         "flash",
         "floating",
@@ -825,6 +826,21 @@
       },
       "then": {
         "$ref": "fault-tree.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "feature-control"
+          }
+        }
+      },
+      "then": {
+        "$ref": "feature-control.schema.json"
       }
     },
     {

@@ -402,6 +402,7 @@ checkers. Domains never import each other (checked in CI); see
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Manufacturing.Schedule` | project planning, orders | **a checked plan is the shortest** |
+| `Manufacturing.FeatureControl` | GD&T frames on a drawing, checked against rule data | **every frame obeys the rule set given**: defined datums, none twice, a datum exactly when the symbol's rule asks; the rule set carries its sources and a review flag |
 | `Manufacturing.DimensionChain` | dimensions on a drawing, tolerance stack-up | **every feature placed exactly once** (no missing, no redundant dimension); **the worst case meets each limit, and can happen** |
 | `Manufacturing.Queue` | waiting lines | mean length; **share of customers lost** |
 | `Manufacturing.Quality` | quality control | **both risks of a sampling plan**; Chebyshev |
@@ -627,7 +628,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Concrete.Section` | JSON concrete section certificates | soundness by construction |
 | `Cert.Manufacturing.Schedule` | JSON schedule certificates | soundness by construction |
 | `Cert.Manufacturing.DimensionChain` | JSON dimension-chain certificates | soundness by construction |
-| `Cert.Core.FlowBalance`, `Cert.Electronics.Netlist`, `Cert.Building.ModelReferences` | JSON flow-network-balance, logic-schematic and model-references certificates | soundness by construction |
+| `Cert.Core.FlowBalance`, `Cert.Electronics.Netlist`, `Cert.Building.ModelReferences`, `Cert.Manufacturing.FeatureControl` | JSON flow-network-balance, logic-schematic, model-references and feature-control certificates | soundness by construction |
 | `Cert.Maritime.Floating` | JSON floating certificates | soundness by construction |
 | `Cert.Civil.Cable.Cable` | JSON cable certificates | soundness by construction |
 | `Cert.Civil.Seismic.Storeys` | JSON storeys certificates | soundness by construction |

@@ -142,6 +142,7 @@ import Englib.Cert.IndustrialBiotech.Aeration
 import Englib.Cert.IndustrialBiotech.PCR
 import Englib.Cert.IndustrialBiotech.Sterilization
 import Englib.Cert.Manufacturing.DimensionChain
+import Englib.Cert.Manufacturing.FeatureControl
 import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.Schedule
@@ -427,6 +428,7 @@ import Englib.Manufacturing.Additive
 import Englib.Manufacturing.Bezier
 import Englib.Manufacturing.Casting
 import Englib.Manufacturing.DimensionChain
+import Englib.Manufacturing.FeatureControl
 import Englib.Manufacturing.Inventory
 import Englib.Manufacturing.Lithography
 import Englib.Manufacturing.Machining

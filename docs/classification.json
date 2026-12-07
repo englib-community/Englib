@@ -603,6 +603,7 @@
     "Manufacturing.Bezier": "401402",
     "Manufacturing.Casting": "401408",
     "Manufacturing.DimensionChain": "401402",
+    "Manufacturing.FeatureControl": "401402",
     "Manufacturing.Inventory": "401407",
     "Manufacturing.Lithography": "401410",
     "Manufacturing.Machining": "401406",
