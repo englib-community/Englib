@@ -119,6 +119,7 @@ import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
+import Englib.Cert.Electronics.Arithmetic
 import Englib.Cert.Electronics.Divider
 import Englib.Cert.Electronics.Equivalence
 import Englib.Cert.Electronics.Logic
@@ -341,6 +342,7 @@ import Englib.Electrical.Power.Photovoltaic
 import Englib.Electrical.Power.Storage
 import Englib.Electrical.Power.ThreePhase
 import Englib.Electronics.Amplifier
+import Englib.Electronics.Arithmetic
 import Englib.Electronics.Converter
 import Englib.Electronics.CurrentLoop
 import Englib.Electronics.Diode

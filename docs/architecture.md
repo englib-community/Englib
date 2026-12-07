@@ -48,7 +48,7 @@ without a theorem:
 In some domains the third kind is the one that counts (`Core.Compliance`).
 
 Checks on drawings and models (the validation track: `dimension-chain`, `circuit-topology`,
-`flow-network-balance`, `logic-schematic`, `logic-equivalence`, `model-references`,
+`flow-network-balance`, `logic-schematic`, `logic-equivalence`, `logic-arithmetic`, `model-references`,
 `feature-control`) work on
 data exported from the drawing or the model, never on the drawing itself. A producer reads the
 file (DXF, IFC, CSV); the checker proves things about that data only. So reading the file is

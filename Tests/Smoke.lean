@@ -1963,6 +1963,13 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   let L : Netlist.Circuit := ⟨1, 1, [(.xor, [0, 1])], [2], [1]⟩
   !Netlist.seqOk L L 1 ([false], [false]) [] #[] #[]
 
+-- A half adder computes s + 2·c = a + b, by algebra; with the output bits swapped it does not.
+#guard
+  let C : Netlist.Circuit := ⟨2, 0, [(.xor, [0, 1]), (.and, [0, 1])], [], [2, 3]⟩
+  let rhs : List Netlist.Arith.Term := [⟨1, [⟨[0], false⟩]⟩, ⟨1, [⟨[1], false⟩]⟩]
+  Netlist.Arith.arithOk C [⟨1, [⟨[2, 3], false⟩]⟩] rhs 0 [] &&
+    !Netlist.Arith.arithOk C [⟨1, [⟨[3, 2], false⟩]⟩] rhs 0 []
+
 -- Two cross-coupled NAND gates (an SR latch) with no flip-flop: a combinational loop.
 #guard
   let C : Netlist.Circuit := ⟨2, 0, [(.nand, [0, 3]), (.nand, [1, 2])], [], [2, 3]⟩

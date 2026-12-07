@@ -108,6 +108,13 @@ All notable changes to Englib are documented here. The format follows
   reset the outputs agree and the invariant holds. The producer can find one (random
   simulation, then the Houdini method with the solver). Example: a binary and a one-hot
   counter, where plain k-induction fails for every k.
+- New kind: `logic-arithmetic` (`Electronics.Arithmetic`): a netlist computes a formula over
+  words of bits (a multiplier gives `a · b`, an adder `a + b`, exactly or modulo `2^n`),
+  proved by algebra: each gate becomes a polynomial, and the formula is rewritten from the
+  outputs back to the inputs until it is 0 (`Netlist.Arith.arith_sound`). Rules checked on
+  small cones of gates (one per full or half adder, found by the Python producer) keep the
+  polynomials small: a 64 × 64 array multiplier (24,192 gates) checks in about 80 s, where
+  SAT does not finish. Example: `examples/python/logic_arithmetic_multipliers.py`.
 - Sixth kind: `feature-control` (`Manufacturing.FeatureControl`), the GD&T frames of a drawing
   checked against a rule set given as data. The rule set names its sources and says whether it
   was checked against the standard; Englib copies no standard. The first rule set,

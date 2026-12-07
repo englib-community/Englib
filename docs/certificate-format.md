@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads 128 kinds of certificates, told apart by the `kind` field.
+Englib reads 129 kinds of certificates, told apart by the `kind` field.
 
 **Schemas.** Every kind has a JSON Schema, published on the website at
 `https://englib-community.github.io/Englib/schemas/<kind>.schema.json` (the file names are in
@@ -1306,6 +1306,65 @@ The refused versions:
 - the Gray counter with one flip-flop reset to 1: the solver finds an input where the two
   differ, so no certificate is made;
 - the right proofs with a wrong reset value written in the certificate: the checker refuses it.
+
+# Logic-arithmetic certificates
+
+A `logic-arithmetic` certificate says that a netlist computes a formula over words of bits:
+for example that the 16 outputs `p` of an 8 × 8 multiplier are the product of the inputs `a`
+and `b`. No solver proof is needed: the checker proves the formula itself, by algebra
+(`Netlist.Arith.arith_sound`).
+
+```json
+{ "kind": "logic-arithmetic",
+  "netlist": {"inputs": ["a", "b"], "outputs": ["s", "c"],
+              "gates": [{"id": "x", "type": "xor", "inputs": ["a", "b"], "output": "s"},
+                        {"id": "y", "type": "and", "inputs": ["a", "b"], "output": "c"}]},
+  "lhs": [{"words": [{"nets": ["s", "c"]}]}],
+  "rhs": [{"words": [{"nets": ["a"]}]}, {"words": [{"nets": ["b"]}]}] }
+```
+
+- `lhs` and `rhs`: each a sum of terms. A term is an integer `coeff` (default 1) times a
+  product of `words`. A word lists its nets, least significant bit first; with
+  `"signed": true` it is read in two's complement.
+- `modulusBits` (optional): the formula holds modulo `2^modulusBits`, for designs that keep
+  only the low bits (an adder without its carry out). Left out: the formula holds exactly.
+- `steps` (optional): the order in which nets are replaced, with *rules*. They only make the
+  check fast; they cannot make a wrong formula pass.
+
+**How the check works.** Each gate is a small polynomial that is true on 0/1 values: AND is
+`a·b`, XOR is `a + b − 2·a·b`, and so on. The checker starts from `left side − right side`
+and replaces each gate's output by its polynomial, from the outputs back to the inputs. Each
+replacement keeps the value. If the result is 0, the formula holds for every input. With a
+modulus, every coefficient left must be a multiple of it.
+
+**Rules, for speed.** Replacing gate by gate makes the polynomial grow very fast on
+multipliers. A rule replaces a net by a different polynomial with the same value, for example
+the sum of a full adder by `a + b + carry_in − 2·carry_out`. The checker tries every value of
+the rule's `leaves` (8 values for a full adder) on the rule's `cone` of gates. A rule that
+fails is refused. With one rule per adder, the carries cancel between neighbouring adders and
+the polynomial stays at about `2·n²` terms for an `n`-bit multiplier. The Python producer
+`logic_arithmetic_certificate(...)` finds the full and half adders by their truth tables
+(`adder_steps`).
+
+Speed, measured on array multipliers (AND gates and rows of adders), through the checker run
+in Lean's interpreter: 16 × 16 bits (1,440 gates) in under 5 s; 32 × 32 bits (5,952 gates) in
+8 s; 64 × 64 bits (24,192 gates) in 79 s. For comparison, a SAT proof that two 12 × 12
+multipliers are equal took 84 s, and SAT does not reach 64 bits.
+
+**Limits.**
+- Designs whose adders use carry look-ahead logic (for example those made by Yosys or ABC
+  with fast adders) are only partly covered by adder rules: the polynomial still grows too
+  much. The known way out (used by the AMulet tools) is to prove the fast final adder equal to
+  a ripple-carry adder with SAT first; that is not done yet.
+- Wide OR and XOR gates give `2^k` terms for `k` inputs.
+- Reading the netlist from the design stays under "evidence still needed", as do timing and
+  voltage levels.
+
+Example: [`logic_arithmetic_multipliers.py`](../examples/python/logic_arithmetic_multipliers.py),
+an 8 × 8 array multiplier (exact) and a 16-bit ripple-carry adder (modulo `2^16`). The refused
+versions:
+- the multiplier with two output bits swapped in the formula;
+- the multiplier with a wrong rule (carry weight 1 instead of 2): its rule check fails.
 
 # Model-references certificates
 

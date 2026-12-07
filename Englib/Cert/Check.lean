@@ -96,6 +96,7 @@ import Englib.Cert.Core.FlowBalance
 import Englib.Cert.Electronics.Netlist
 import Englib.Cert.Building.ModelReferences
 import Englib.Cert.Manufacturing.FeatureControl
+import Englib.Cert.Electronics.Arithmetic
 import Englib.Cert.Electronics.Equivalence
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Deadweight
@@ -162,7 +163,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
 `dimension-chain`, `circuit-topology`, `flow-network-balance`, `logic-schematic`,
-`model-references`, `feature-control`, `logic-equivalence`,
+`model-references`, `feature-control`, `logic-equivalence`, `logic-arithmetic`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
@@ -1091,6 +1092,21 @@ def run (args : List String) : IO UInt32 := do
             (if V.inv.isEmpty then "" else s!" and an invariant of {V.inv.length} clauses") ++
             s!" (checked SAT proofs of " ++
             s!"{V.pb.size} and {V.ps.size} steps); evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "logic-arithmetic" then
+      match verifyLogicArithmeticJson contents with
+      | .ok V =>
+        let evidence := ["the netlist was read correctly from the design (the extraction \
+            step)",
+          "the formula says what the design should do (its specification)",
+          "timing, voltage levels and loading are not checked"]
+        let modText := if V.M = 0 then "exactly" else s!"modulo {V.M}"
+        report true [("kind", kind), ("verdict", "computes the formula"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.C.gates.length} gates, {V.C.nIn} inputs: the formula holds {modText} " ++
+            s!"for every input, by algebra; evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

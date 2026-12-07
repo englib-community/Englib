@@ -319,6 +319,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.Netlist` | logic schematics (netlists) | **one driver per net, no loop without a flip-flop, so the inputs and the state fix every net**; fan-out within a limit; **each row of the truth or state table holds** |
 | `Electronics.Equivalence` | equivalence of two netlists | **the same outputs and next state for every input and state**, from a SAT solver's proof checked by Lean's verified LRAT checker |
 | `Electronics.SeqEquivalence` | equivalence after reset | **the same outputs at every clock step after reset, for every input sequence** (k-induction, two checked SAT proofs, with an invariant if needed); the flip-flops need not match |
+| `Electronics.Arithmetic` | arithmetic circuits (multipliers, adders) | **the outputs compute the formula (for example `p = a · b`) for every input**, by algebra: gate polynomials rewritten from the outputs to the inputs, with adder rules checked on small cones |
 | `Electronics.Converter` | power converters | output voltage; ripple |
 | `Electronics.Sensor` | measuring bridges | when they read zero |
 | `Electronics.Matching` | cables and loads at radio frequency | **a passive load never reflects more than it receives**; no reflection exactly when matched |
@@ -630,7 +631,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Concrete.Section` | JSON concrete section certificates | soundness by construction |
 | `Cert.Manufacturing.Schedule` | JSON schedule certificates | soundness by construction |
 | `Cert.Manufacturing.DimensionChain` | JSON dimension-chain certificates | soundness by construction |
-| `Cert.Core.FlowBalance`, `Cert.Electronics.Netlist`, `Cert.Building.ModelReferences`, `Cert.Manufacturing.FeatureControl`, `Cert.Electronics.Equivalence` | JSON flow-network-balance, logic-schematic, model-references, feature-control and logic-equivalence certificates | soundness by construction |
+| `Cert.Core.FlowBalance`, `Cert.Electronics.Netlist`, `Cert.Building.ModelReferences`, `Cert.Manufacturing.FeatureControl`, `Cert.Electronics.Equivalence`, `Cert.Electronics.Arithmetic` | JSON flow-network-balance, logic-schematic, model-references, feature-control logic-equivalence and logic-arithmetic certificates | soundness by construction |
 | `Cert.Maritime.Floating` | JSON floating certificates | soundness by construction |
 | `Cert.Civil.Cable.Cable` | JSON cable certificates | soundness by construction |
 | `Cert.Civil.Seismic.Storeys` | JSON storeys certificates | soundness by construction |

@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/logic-arithmetic.schema.json",
+  "title": "Englib logic-arithmetic certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "netlist",
+    "lhs",
+    "rhs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "logic-arithmetic"
+    },
+    "source": {
+      "type": "string"
+    },
+    "netlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "outputs",
+        "gates"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "inputs",
+              "output"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "and",
+                  "or",
+                  "nand",
+                  "nor",
+                  "xor",
+                  "xnor",
+                  "not",
+                  "buf",
+                  "mux",
+                  "zero",
+                  "one"
+                ]
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "output": {
+                "type": "string"
+              },
+              "delay": {
+                "$ref": "#/$defs/rat"
+              },
+              "minDelay": {
+                "$ref": "#/$defs/rat"
+              }
+            }
+          }
+        },
+        "flipFlops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "d",
+              "q"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "d": {
+                "type": "string"
+              },
+              "q": {
+                "type": "string"
+              },
+              "init": {
+                "enum": [
+                  0,
+                  1
+                ],
+                "description": "Value after reset (used by logic-equivalence after reset)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "lhs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "coeff": {
+            "type": "integer",
+            "description": "The constant (default 1)."
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nets"
+              ],
+              "properties": {
+                "nets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The nets of the word, least significant bit first."
+                },
+                "signed": {
+                  "type": "boolean",
+                  "description": "Two's complement (default false)."
+                }
+              }
+            },
+            "description": "Words multiplied together."
+          }
+        }
+      },
+      "description": "Left side: a sum of terms."
+    },
+    "rhs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "coeff": {
+            "type": "integer",
+            "description": "The constant (default 1)."
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nets"
+              ],
+              "properties": {
+                "nets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The nets of the word, least significant bit first."
+                },
+                "signed": {
+                  "type": "boolean",
+                  "description": "Two's complement (default false)."
+                }
+              }
+            },
+            "description": "Words multiplied together."
+          }
+        }
+      },
+      "description": "Right side: a sum of terms."
+    },
+    "modulusBits": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The formula holds modulo 2^modulusBits (left out: exactly)."
+    },
+    "steps": {
+      "type": "array",
+      "description": "The order in which nets are replaced, with checked rules (for example one per full adder).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "net"
+        ],
+        "properties": {
+          "net": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "poly",
+              "leaves",
+              "cone"
+            ],
+            "properties": {
+              "poly": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "coeff"
+                  ],
+                  "properties": {
+                    "coeff": {
+                      "type": "integer"
+                    },
+                    "nets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "leaves": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cone": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

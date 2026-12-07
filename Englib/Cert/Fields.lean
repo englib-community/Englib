@@ -100,6 +100,7 @@ def knownFields : List (String × List String) := [
   ("linear-system", ["K", "R", "f", "kind", "limit", "v"]),
   ("loan", ["amount", "kind", "payment", "periods", "rate"]),
   ("logic", ["inputs", "kind", "left", "right"]),
+  ("logic-arithmetic", ["kind", "lhs", "modulusBits", "netlist", "rhs", "source", "steps"]),
   ("logic-equivalence", ["depth", "invariant", "kind", "left", "proof", "right", "source",
     "stepProof"]),
   ("logic-schematic", ["flipFlops", "gates", "inputs", "kind", "maxFanout", "outputs", "source",

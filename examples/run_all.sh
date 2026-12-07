@@ -68,6 +68,7 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 logic_schematic_counter4.py >/dev/null) && record python-yosys-counter PASS || record python-yosys-counter FAIL
   (cd "$HERE/python" && python3 logic_equivalence_adders.py >/dev/null) && record python-logic-equivalence PASS || record python-logic-equivalence FAIL
   (cd "$HERE/python" && python3 logic_equivalence_counters.py >/dev/null) && record python-seq-equivalence PASS || record python-seq-equivalence FAIL
+  (cd "$HERE/python" && python3 logic_arithmetic_multipliers.py >/dev/null) && record python-logic-arithmetic PASS || record python-logic-arithmetic FAIL
 else record python-lyapunov SKIPPED; fi
 
 if ! skip octave && command -v octave >/dev/null; then

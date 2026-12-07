@@ -76,6 +76,7 @@
         "linear-system",
         "loan",
         "logic",
+        "logic-arithmetic",
         "logic-equivalence",
         "logic-schematic",
         "lp-optimal",
@@ -1172,6 +1173,21 @@
       },
       "then": {
         "$ref": "logic.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "logic-arithmetic"
+          }
+        }
+      },
+      "then": {
+        "$ref": "logic-arithmetic.schema.json"
       }
     },
     {
