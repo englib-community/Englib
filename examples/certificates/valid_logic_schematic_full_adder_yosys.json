@@ -1,0 +1,95 @@
+{
+ "kind": "logic-schematic",
+ "source": "full_adder.json (Yosys JSON, module full_adder)",
+ "inputs": [
+  "a",
+  "b",
+  "cin"
+ ],
+ "outputs": [
+  "s",
+  "cout"
+ ],
+ "gates": [
+  {
+   "id": "$abc$1",
+   "type": "xor",
+   "inputs": [
+    "a",
+    "b"
+   ],
+   "output": "n7"
+  },
+  {
+   "id": "$abc$2",
+   "type": "xor",
+   "inputs": [
+    "n7",
+    "cin"
+   ],
+   "output": "s"
+  },
+  {
+   "id": "$abc$3",
+   "type": "and",
+   "inputs": [
+    "a",
+    "b"
+   ],
+   "output": "n8"
+  },
+  {
+   "id": "$abc$4",
+   "type": "and",
+   "inputs": [
+    "n7",
+    "cin"
+   ],
+   "output": "n9"
+  },
+  {
+   "id": "$abc$5",
+   "type": "or",
+   "inputs": [
+    "n8",
+    "n9"
+   ],
+   "output": "cout"
+  }
+ ],
+ "maxFanout": 10,
+ "table": [
+  {
+   "inputs": "000",
+   "outputs": "00"
+  },
+  {
+   "inputs": "001",
+   "outputs": "10"
+  },
+  {
+   "inputs": "010",
+   "outputs": "10"
+  },
+  {
+   "inputs": "011",
+   "outputs": "01"
+  },
+  {
+   "inputs": "100",
+   "outputs": "10"
+  },
+  {
+   "inputs": "101",
+   "outputs": "01"
+  },
+  {
+   "inputs": "110",
+   "outputs": "01"
+  },
+  {
+   "inputs": "111",
+   "outputs": "11"
+  }
+ ]
+}

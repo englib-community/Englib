@@ -1,0 +1,291 @@
+"""Checks on data exported from diagrams and models: ``flow-network-balance`` (P&ID, HVAC),
+``logic-schematic`` (logic netlists) and ``model-references`` (building models).
+
+The producer only collects the data; the Lean checker decides, and says what is wrong. Reading a
+drawing or a model is the "extraction step": the checker cannot see the drawing, so it lists
+that step under "evidence still needed".
+
+Optional readers: ``logic_schematic_from_yosys`` reads the JSON netlist written by Yosys
+(``write_json``, no extra package); ``model_references_from_ifc`` reads an IFC file with the
+optional package ``ifcopenshell``.
+
+Numbers may be given as ints, Fractions, strings (``"0.1"``) or floats; a float is read through
+its decimal text, so ``0.1`` becomes exactly ``1/10``.
+"""
+
+from __future__ import annotations
+
+import csv
+import itertools
+import json
+from fractions import Fraction
+
+
+def _rat(x) -> dict:
+    x = Fraction(repr(x)) if isinstance(x, float) else Fraction(x)
+    return {"num": x.numerator, "den": x.denominator}
+
+
+# ---------------------------------------------------------------- flow-network-balance
+
+_FLOW_VALUE = {"source": "flow", "sink": "flow", "vessel": "reliefLoad", "relief": "capacity"}
+
+
+def flow_network_certificate(*, nodes, lines, unit=None, source=None) -> dict:
+    """A ``flow-network-balance`` certificate from a P&ID or an HVAC diagram.
+
+    ``nodes``: ``(id, type)`` or ``(id, type, value)`` tuples, or dicts. ``type`` is
+    ``"source"`` or ``"sink"`` (``value``: the flow it gives or takes, at least 0),
+    ``"junction"``, ``"vessel"`` (``value``: its relief load, from the relief study),
+    ``"relief"`` (a safety valve or bursting disc; ``value``: its relieving capacity) or
+    ``"disposal"`` (a flare or a vent).
+
+    ``lines``: ``(id, from, to, flow)`` tuples, or dicts with also ``"capacity"`` and
+    ``"isolation": True`` (a valve that can be closed; one locked or sealed open does not count).
+    A line goes ``from`` → ``to`` in the direction of flow."""
+    out_nodes = []
+    for v in nodes:
+        if isinstance(v, dict):
+            d = dict(v)
+        else:
+            d = {"id": v[0], "type": v[1]}
+            if len(v) > 2:
+                d[_FLOW_VALUE[v[1]]] = v[2]
+        for key in ("flow", "reliefLoad", "capacity"):
+            if key in d:
+                d[key] = _rat(d[key])
+        out_nodes.append(d)
+    out_lines = []
+    for w in lines:
+        d = dict(w) if isinstance(w, dict) else dict(zip(("id", "from", "to", "flow"), w))
+        for key in ("flow", "capacity"):
+            if key in d:
+                d[key] = _rat(d[key])
+        out_lines.append(d)
+    cert = {"kind": "flow-network-balance"}
+    if unit is not None:
+        cert["unit"] = unit
+    if source is not None:
+        cert["source"] = source
+    cert.update(nodes=out_nodes, lines=out_lines)
+    return cert
+
+
+def flow_network_from_csv(nodes_path, lines_path, *, unit=None) -> dict:
+    """A ``flow-network-balance`` certificate from two tables (the line list and the equipment
+    list of a P&ID). Nodes: columns ``id``, ``type``, ``value`` (may be empty). Lines: columns
+    ``id``, ``from``, ``to``, ``flow``, ``capacity`` (may be empty), ``isolation`` (``yes`` or
+    empty)."""
+    nodes, lines = [], []
+    with open(nodes_path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            v = (r.get("value") or "").strip()
+            nodes.append((r["id"].strip(), r["type"].strip().lower()) + ((v,) if v else ()))
+    with open(lines_path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            d = {"id": r["id"].strip(), "from": r["from"].strip(), "to": r["to"].strip(),
+                 "flow": r["flow"].strip()}
+            if (r.get("capacity") or "").strip():
+                d["capacity"] = r["capacity"].strip()
+            if (r.get("isolation") or "").strip().lower() in ("yes", "y", "true", "1"):
+                d["isolation"] = True
+            lines.append(d)
+    return flow_network_certificate(nodes=nodes, lines=lines, unit=unit,
+                                    source=f"{nodes_path}, {lines_path}")
+
+
+# ---------------------------------------------------------------- logic-schematic
+
+def logic_schematic_certificate(*, inputs, outputs, gates, flip_flops=(), max_fanout=None,
+                                table=None, source=None) -> dict:
+    """A ``logic-schematic`` certificate from a netlist.
+
+    ``gates``: ``(id, type, [input nets], output net)`` tuples, or dicts. ``type`` is ``and``,
+    ``or``, ``nand``, ``nor``, ``xor``, ``xnor`` (two inputs or more), ``not`` or ``buf``.
+    ``flip_flops``: ``(id, d net, q net)`` D flip-flops. ``max_fanout``: the largest number of
+    inputs a net may feed (from the data sheet of the logic family). ``table``: rows to check,
+    as dicts with ``inputs``, ``state``, ``outputs``, ``next`` (strings of 0 and 1); see
+    ``logic_truth_table`` to make them from a Python function."""
+    cert = {"kind": "logic-schematic"}
+    if source is not None:
+        cert["source"] = source
+    cert["inputs"] = list(inputs)
+    cert["outputs"] = list(outputs)
+    cert["gates"] = [dict(g) if isinstance(g, dict) else
+                     {"id": g[0], "type": g[1], "inputs": list(g[2]), "output": g[3]}
+                     for g in gates]
+    if flip_flops:
+        cert["flipFlops"] = [dict(f) if isinstance(f, dict) else
+                             {"id": f[0], "d": f[1], "q": f[2]} for f in flip_flops]
+    if max_fanout is not None:
+        cert["maxFanout"] = int(max_fanout)
+    if table:
+        cert["table"] = list(table)
+    return cert
+
+
+def _bits(bs) -> str:
+    return "".join("1" if b else "0" for b in bs)
+
+
+def logic_truth_table(cert, spec, *, rows=None) -> dict:
+    """The certificate with a ``table`` made from ``spec``, the function the schematic should
+    have: ``spec(inputs, state)`` gets two tuples of bools (in the order of ``inputs`` and
+    ``flipFlops``) and returns ``(outputs, next_state)``, two sequences of bools. By default
+    every row is listed (2 to the power of the number of inputs and flip-flops); ``rows`` may
+    give a list of ``(inputs, state)`` to list instead. The checker then proves that the
+    schematic gives these rows."""
+    n_in, n_ff = len(cert["inputs"]), len(cert.get("flipFlops", []))
+    if rows is None:
+        rows = [(x[:n_in], x[n_in:]) for x in itertools.product((False, True),
+                                                                 repeat=n_in + n_ff)]
+    table = []
+    for x, st in rows:
+        out, nxt = spec(tuple(x), tuple(st))
+        row = {"inputs": _bits(x), "outputs": _bits(out)}
+        if n_ff:
+            row.update(state=_bits(st), next=_bits(nxt))
+        table.append(row)
+    return {**cert, "table": table}
+
+
+_YOSYS_GATES = {"$_AND_": "and", "$_OR_": "or", "$_NAND_": "nand", "$_NOR_": "nor",
+                "$_XOR_": "xor", "$_XNOR_": "xnor", "$_NOT_": "not", "$_BUF_": "buf",
+                "$_ANDNOT_": None, "$_ORNOT_": None}
+
+
+def logic_schematic_from_yosys(path, *, module=None, max_fanout=None) -> dict:
+    """A ``logic-schematic`` certificate from a Yosys JSON netlist (``write_json`` after
+    ``synth -top ...; abc -g AND,OR,XOR,...`` or ``techmap``), with gate cells ``$_AND_``,
+    ``$_OR_``, ``$_NAND_``, ``$_NOR_``, ``$_XOR_``, ``$_XNOR_``, ``$_NOT_``, ``$_BUF_`` and
+    flip-flops ``$_DFF_P_`` / ``$_DFF_N_`` (clock and reset not modelled). Ports of one bit are
+    named after the port; wider ports get ``name[i]``; inner nets ``n<bit>``. Constant bits
+    (``"0"``, ``"1"``) are not supported."""
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    mods = data["modules"]
+    name = module or next(iter(mods))
+    mod = mods[name]
+    net = {}
+    inputs, outputs = [], []
+    for pname, port in mod["ports"].items():
+        bits = port["bits"]
+        for i, b in enumerate(bits):
+            label = pname if len(bits) == 1 else f"{pname}[{i}]"
+            if isinstance(b, str):
+                raise ValueError(f"port {label}: constant bits are not supported")
+            if port["direction"] == "input":
+                net[b] = label
+                inputs.append(label)
+    for pname, port in mod["ports"].items():
+        if port["direction"] == "output":
+            bits = port["bits"]
+            for i, b in enumerate(bits):
+                label = pname if len(bits) == 1 else f"{pname}[{i}]"
+                net.setdefault(b, label)
+                outputs.append(net[b])
+
+    def nm(bits):
+        (b,) = bits
+        if isinstance(b, str):
+            raise ValueError("constant bits are not supported")
+        return net.setdefault(b, f"n{b}")
+    gates, ffs = [], []
+    for cname, cell in mod["cells"].items():
+        t, con = cell["type"], cell["connections"]
+        if t in ("$_DFF_P_", "$_DFF_N_"):
+            ffs.append((cname, nm(con["D"]), nm(con["Q"])))
+        elif _YOSYS_GATES.get(t):
+            ins = [nm(con[p]) for p in ("A", "B") if p in con]
+            gates.append((cname, _YOSYS_GATES[t], ins, nm(con["Y"])))
+        else:
+            raise ValueError(f"cell {cname}: type {t} is not supported")
+    return logic_schematic_certificate(inputs=inputs, outputs=outputs, gates=gates,
+                                       flip_flops=ffs, max_fanout=max_fanout,
+                                       source=f"{path} (Yosys JSON, module {name})")
+
+
+# ---------------------------------------------------------------- model-references
+
+def model_references_certificate(*, elements, host_types=None, source=None) -> dict:
+    """A ``model-references`` certificate from the elements of a building model.
+
+    ``elements``: dicts with ``id``, ``type`` (an element of type ``"storey"`` is a storey) and
+    optionally ``storey``, ``host`` (the element that hosts it: a door's wall), ``structural``,
+    ``foundation`` and ``supportedBy`` (a list of ids). ``host_types``: the types that can host
+    (any type but ``storey`` if None). The checker proves that every reference holds and that
+    every structural element has a load path to a foundation."""
+    cert = {"kind": "model-references"}
+    if source is not None:
+        cert["source"] = source
+    if host_types is not None:
+        cert["hostTypes"] = list(host_types)
+    cert["elements"] = [dict(e) for e in elements]
+    return cert
+
+
+def model_references_from_ifc(path, *, supports=None, host_types=None) -> dict:
+    """A ``model-references`` certificate from an IFC file (needs the optional package
+    ``ifcopenshell``).
+
+    Read from the file: the storeys (``IfcBuildingStorey``), which storey holds each element
+    (``IfcRelContainedInSpatialStructure``), the host of each door or window (the element whose
+    opening it fills: ``IfcRelFillsElement`` and ``IfcRelVoidsElement``), load-bearing elements
+    (the ``LoadBearing`` property of the common property set) and foundations (``IfcFooting``,
+    ``IfcPile``, which count as load-bearing). An element's id is its ``Name`` when the names
+    are unique, else its ``GlobalId``; its type is the IFC class without ``Ifc``, in lower case
+    (``IfcBuildingStorey`` becomes ``storey``).
+
+    IFC files seldom record which element carries which: give ``supports`` as a mapping from an
+    element id to the ids that support it (from the structural model or a table)."""
+    try:
+        import ifcopenshell
+        import ifcopenshell.util.element as ifc_element
+    except ImportError as err:          # optional dependency
+        raise ImportError("model_references_from_ifc needs the package ifcopenshell "
+                          "(pip install ifcopenshell)") from err
+    f = ifcopenshell.open(str(path))
+    items = list(f.by_type("IfcBuildingStorey")) + [
+        e for e in f.by_type("IfcElement") if not e.is_a("IfcOpeningElement")]
+    names = [e.Name for e in items]
+    unique = all(names) and len(set(names)) == len(names)
+
+    def ident(e):
+        return e.Name if unique else e.GlobalId
+
+    def kind(e):
+        t = e.is_a()[3:].lower()
+        return "storey" if t == "buildingstorey" else t.removesuffix("standardcase")
+    storey_of = {}
+    for rel in f.by_type("IfcRelContainedInSpatialStructure"):
+        if rel.RelatingStructure.is_a("IfcBuildingStorey"):
+            for e in rel.RelatedElements:
+                storey_of[e.id()] = ident(rel.RelatingStructure)
+    wall_of_opening = {rel.RelatedOpeningElement.id(): rel.RelatingBuildingElement
+                       for rel in f.by_type("IfcRelVoidsElement")}
+    host_of = {}
+    for rel in f.by_type("IfcRelFillsElement"):
+        wall = wall_of_opening.get(rel.RelatingOpeningElement.id())
+        if wall is not None:
+            host_of[rel.RelatedBuildingElement.id()] = ident(wall)
+    supports = supports or {}
+    elements = []
+    for e in items:
+        d = {"id": ident(e), "type": kind(e)}
+        if e.id() in storey_of:
+            d["storey"] = storey_of[e.id()]
+        if e.id() in host_of:
+            d["host"] = host_of[e.id()]
+        found = e.is_a("IfcFooting") or e.is_a("IfcPile")
+        bearing = any(p.get("LoadBearing") is True
+                      for p in ifc_element.get_psets(e).values()) if not e.is_a(
+                          "IfcBuildingStorey") else False
+        if found or bearing:
+            d["structural"] = True
+        if found:
+            d["foundation"] = True
+        if d["id"] in supports:
+            d["supportedBy"] = list(supports[d["id"]])
+        elements.append(d)
+    return model_references_certificate(elements=elements, host_types=host_types,
+                                        source=f"{path} (IFC {f.schema})")

@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads 120 kinds of certificates, told apart by the `kind` field.
+Englib reads 126 kinds of certificates, told apart by the `kind` field.
 
 **Schemas.** Every kind has a JSON Schema, published on the website at
 `https://englib-community.github.io/Englib/schemas/<kind>.schema.json` (the file names are in
@@ -1047,6 +1047,165 @@ dimensions of a DXF drawing, through the optional package `ezdxf`). Example:
 bearing and gear must fit between a shoulder and a circlip groove, and a floor plan along one
 wall. The refused versions have a redundant dimension, a missing one, a stack-up that breaks the
 fit, and an overall length that does not add up.
+
+# Flow-network-balance certificates
+
+A `flow-network-balance` certificate lists the parts and lines of a P&ID (piping and
+instrumentation diagram) or an HVAC duct diagram, with the design flows, as exported from the
+drawing or model. The checker never sees the drawing. Schema:
+[`schemas/flow-network-balance.schema.json`](../schemas/flow-network-balance.schema.json);
+definitions: `Englib/Core/FlowBalance.lean`, `Englib/Cert/Core/FlowBalance.lean`.
+
+- `nodes`: `{id, type}`. `type` is one of:
+  - `source` or `sink`, with the `flow` it gives or takes;
+  - `junction`;
+  - `vessel`, with its `reliefLoad` from the relief study (optional);
+  - `relief`: a safety valve or bursting disc, with its relieving `capacity`;
+  - `disposal`: a flare or a vent.
+- `lines`: `{id, from, to, flow}`, drawn in the direction of flow. Optional fields:
+  - `capacity`;
+  - `"isolation": true` for a line with a valve that can be closed. A valve locked or sealed
+    open does not count.
+- `unit`, `source` (optional): for the record only. Use one unit for every flow.
+
+**What the checker tests**, exactly, with fractions:
+- at every part, flow out minus flow in equals what the part gives: plus for a source, minus
+  for a sink, zero for the rest;
+- every flow is at least zero (it goes the drawn way), and at most its line's capacity;
+- for every vessel, the lines with no isolation valve join it to at least one relief device,
+  which they also join to a disposal place. The capacities of all such devices add up to at
+  least the vessel's relief load.
+
+**What it proves**:
+- balance at every part (`balance`), so the sources give exactly what the sinks take
+  (`total`, from `Core.FlowNetwork`);
+- flows within the lines (`within`);
+- a relief path for every vessel (`relief_path`) and enough relief capacity (`relief_capacity`).
+
+**Not checked**:
+- that the diagram was read correctly (the extraction step);
+- the flows themselves (they come from a process or air-flow calculation);
+- the relief loads and capacities (they come from the relief study);
+- the direction of flow along the relief path: it is checked only as lines that are joined;
+- anything but steady state: nothing builds up in a vessel;
+- volume flows when the density changes (use mass flows then).
+
+No standard (for example ISO 4126 or API 520/521) is quoted or checked.
+
+The Python producers are `flow_network_certificate` and `flow_network_from_csv` (an equipment
+list and a line list). Example: [`flow_network_plant.py`](../examples/python/flow_network_plant.py),
+a separator with two safety valves, and an air-handling unit with four air terminals. The
+refused versions:
+- a separator that does not balance;
+- block valves under the safety valves;
+- a single safety valve, too small for the relief load;
+- a line drawn backwards;
+- a feed line too small;
+- a duct diagram that does not balance.
+
+# Logic-schematic certificates
+
+A `logic-schematic` certificate lists the gates and flip-flops of a logic schematic, and the
+nets (wires) they read and drive. It is exported from the schematic editor as a netlist; the
+checker never sees the drawing. Schema:
+[`schemas/logic-schematic.schema.json`](../schemas/logic-schematic.schema.json); definitions:
+`Englib/Electronics/Netlist.lean`, `Englib/Cert/Electronics/Netlist.lean`.
+
+- `inputs`, `outputs`: the input and output nets.
+- `gates`: `{id, type, inputs, output}`. `type` is one of:
+  - `and`, `or`, `nand`, `nor`, `xor` or `xnor`, with two inputs or more;
+  - `not` or `buf`, with one input.
+- `flipFlops` (optional): `{id, d, q}`, D flip-flops. Their outputs `q` are the state.
+- `maxFanout` (optional): the largest number of inputs one net may feed. Take it from the data
+  sheet of the logic family.
+- `table` (optional): rows `{inputs, state, outputs, next}`, written as strings of `0` and `1`.
+  The bits follow the order of `inputs`, `flipFlops` and `outputs`.
+
+**What the checker tests**:
+- every net has **exactly one driver** (an input, a flip-flop or a gate). Two drivers mean two
+  outputs shorted together; no driver means a floating input;
+- **no combinational loop**: the gates can be put in an order where each one reads only inputs,
+  flip-flop outputs and gates placed before it. A loop with no flip-flop is refused, naming
+  the gates in it. An SR latch made of two cross-coupled gates is such a loop;
+- the fan-out of every net is at most `maxFanout`;
+- each row of the table: the values on the nets are computed, checked gate by gate, and must
+  give the row's outputs and next state.
+
+**What it proves**:
+- the inputs and the state fix the value of every net (`determined`). So the circuit cannot
+  oscillate or latch on its own;
+- every net feeds at most the fan-out limit (`fanout_le`);
+- for each row, any values that obey every gate give the row's outputs and next state
+  (`table_holds`).
+
+**Not checked**:
+- that the netlist matches the drawing (the extraction step);
+- timing: set-up and hold times, glitches, races, metastability;
+- voltage levels and loading currents;
+- rows missing from the table. The Python helper `logic_truth_table` lists every row by
+  default, but the checker only proves the rows it is given.
+
+The Python producers are:
+- `logic_schematic_certificate`;
+- `logic_truth_table`: makes the table from a Python function;
+- `logic_schematic_from_yosys`: reads a Yosys JSON netlist, with gates such as `$_AND_` and
+  D flip-flops `$_DFF_P_`. So far it has been tested only on a netlist written by hand in that
+  format.
+
+Example: [`logic_schematic_adder.py`](../examples/python/logic_schematic_adder.py), a full adder
+and a 2-bit counter. The refused versions:
+- a wrong carry gate;
+- two drivers on one net;
+- a floating input;
+- an SR latch;
+- a fan-out limit that is broken.
+
+# Model-references certificates
+
+A `model-references` certificate lists the elements of a building model and the references
+between them. It is exported from the model (an IFC file, a table); the checker never sees the
+model. It goes with the `clash` kind, which checks positions. Schema:
+[`schemas/model-references.schema.json`](../schemas/model-references.schema.json); definitions:
+`Englib/Building/ModelReferences.lean`, `Englib/Cert/Building/ModelReferences.lean`.
+
+- `elements`: `{id, type}`, with these optional fields:
+  - `storey`: the storey the element is on (an element of type `storey`);
+  - `host`: the element that hosts it, such as a door's wall;
+  - `structural`: load-bearing;
+  - `foundation`: a foundation, which must be structural;
+  - `supportedBy`: the elements that carry it.
+- `hostTypes` (optional): the types that can host. When left out, any type but `storey` can.
+
+**What the checker tests**:
+- every reference points to an element in the model. A storey reference points to a storey. A
+  host has a type that can host, and is on the same storey as what it hosts;
+- only structural elements carry others;
+- starting from the foundations, each structural element is carried by one already reached.
+  Structural elements never reached have **no load path**, and are refused by name.
+
+**What it proves**:
+- the references hold (`storey_ok`, `host_ok`, `support_ok`);
+- every structural element has a chain of supports down to a foundation (`grounded`).
+
+**Not checked**:
+- that the model was read correctly (the extraction step);
+- that the load path is strong enough (that is the structural analysis);
+- where the elements are (see `clash`).
+
+The Python producers are:
+- `model_references_certificate`;
+- `model_references_from_ifc`: reads storeys, containment, the walls that host doors and
+  windows, `LoadBearing`, footings and piles. It needs the optional package `ifcopenshell`.
+  IFC files seldom say which element carries which, so the supports are given separately.
+
+Example: [`model_references_house.py`](../examples/python/model_references_house.py), a
+two-storey frame, also written to IFC and read back when `ifcopenshell` is installed. The
+refused versions:
+- a storey that does not exist;
+- a window on another storey than its wall;
+- a beam resting on a partition;
+- two beams resting only on each other;
+- a column resting on nothing.
 
 # Schedule certificates
 

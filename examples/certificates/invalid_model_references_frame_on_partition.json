@@ -1,0 +1,150 @@
+{
+ "kind": "model-references",
+ "hostTypes": [
+  "wall",
+  "slab"
+ ],
+ "elements": [
+  {
+   "id": "L0",
+   "type": "storey"
+  },
+  {
+   "id": "L1",
+   "type": "storey"
+  },
+  {
+   "id": "F1",
+   "type": "footing",
+   "storey": "L0",
+   "structural": true,
+   "foundation": true
+  },
+  {
+   "id": "F2",
+   "type": "footing",
+   "storey": "L0",
+   "structural": true,
+   "foundation": true
+  },
+  {
+   "id": "F3",
+   "type": "footing",
+   "storey": "L0",
+   "structural": true,
+   "foundation": true
+  },
+  {
+   "id": "F4",
+   "type": "footing",
+   "storey": "L0",
+   "structural": true,
+   "foundation": true
+  },
+  {
+   "id": "C1",
+   "type": "column",
+   "storey": "L0",
+   "structural": true,
+   "supportedBy": [
+    "F1"
+   ]
+  },
+  {
+   "id": "C2",
+   "type": "column",
+   "storey": "L0",
+   "structural": true,
+   "supportedBy": [
+    "F2"
+   ]
+  },
+  {
+   "id": "C3",
+   "type": "column",
+   "storey": "L0",
+   "structural": true,
+   "supportedBy": [
+    "F3"
+   ]
+  },
+  {
+   "id": "C4",
+   "type": "column",
+   "storey": "L0",
+   "structural": true,
+   "supportedBy": [
+    "F4"
+   ]
+  },
+  {
+   "id": "B1",
+   "type": "beam",
+   "storey": "L1",
+   "structural": true,
+   "supportedBy": [
+    "C1",
+    "C2"
+   ]
+  },
+  {
+   "id": "B2",
+   "type": "beam",
+   "storey": "L1",
+   "structural": true,
+   "supportedBy": [
+    "W1"
+   ]
+  },
+  {
+   "id": "S1",
+   "type": "slab",
+   "storey": "L1",
+   "structural": true,
+   "supportedBy": [
+    "B1",
+    "B2"
+   ]
+  },
+  {
+   "id": "C5",
+   "type": "column",
+   "storey": "L1",
+   "structural": true,
+   "supportedBy": [
+    "B1"
+   ]
+  },
+  {
+   "id": "C6",
+   "type": "column",
+   "storey": "L1",
+   "structural": true,
+   "supportedBy": [
+    "B2"
+   ]
+  },
+  {
+   "id": "W1",
+   "type": "wall",
+   "storey": "L0"
+  },
+  {
+   "id": "W2",
+   "type": "wall",
+   "storey": "L1"
+  },
+  {
+   "id": "D1",
+   "type": "door",
+   "storey": "L0",
+   "host": "W1"
+  },
+  {
+   "id": "N1",
+   "type": "window",
+   "storey": "L1",
+   "host": "W2"
+  }
+ ]
+}

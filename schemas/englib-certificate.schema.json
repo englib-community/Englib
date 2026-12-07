@@ -56,6 +56,7 @@
         "fibre",
         "flash",
         "floating",
+        "flow-network-balance",
         "following",
         "footing",
         "forced-vibration",
@@ -74,9 +75,11 @@
         "linear-system",
         "loan",
         "logic",
+        "logic-schematic",
         "lp-optimal",
         "main-circuit",
         "mode-frequencies",
+        "model-references",
         "motion-profile",
         "nuclear-steel",
         "parcel-area",
@@ -876,6 +879,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "flow-network-balance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "flow-network-balance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "following"
           }
         }
@@ -1146,6 +1164,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "logic-schematic"
+          }
+        }
+      },
+      "then": {
+        "$ref": "logic-schematic.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "lp-optimal"
           }
         }
@@ -1182,6 +1215,21 @@
       },
       "then": {
         "$ref": "mode-frequencies.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "model-references"
+          }
+        }
+      },
+      "then": {
+        "$ref": "model-references.schema.json"
       }
     },
     {

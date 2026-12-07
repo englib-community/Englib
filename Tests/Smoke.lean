@@ -1910,6 +1910,45 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
     fun k => if k = 2 then 16 else 0, fun _ => 25, fun _ => 32⟩
   !N.ratingOk
 
+-- A pipe: source 0 gives 2, junction 1, sink 2 takes 2; vessel 1 relieved by device 3 to
+-- flare 4 (capacity 5 for a relief load 4). Balanced and relieved.
+#guard
+  let N : FlowBalance.Net := ⟨5, ⟨[⟨0, 1, by decide⟩, ⟨1, 2, by decide⟩, ⟨1, 3, by decide⟩,
+      ⟨3, 4, by decide⟩]⟩, fun j => if j.val < 2 then 2 else 0,
+    fun i => if i = 0 then 2 else if i = 2 then -2 else 0, fun _ => none, fun _ => false,
+    fun i => i = 1, fun i => i = 3, fun i => i = 4, fun i => if i = 1 then 4 else 0,
+    fun i => if i = 3 then 5 else 0⟩
+  N.flowOk && N.reliefOk
+
+-- The same with a valve that can be closed under the relief device: no relief path.
+#guard
+  let N : FlowBalance.Net := ⟨5, ⟨[⟨0, 1, by decide⟩, ⟨1, 2, by decide⟩, ⟨1, 3, by decide⟩,
+      ⟨3, 4, by decide⟩]⟩, fun j => if j.val < 2 then 2 else 0,
+    fun i => if i = 0 then 2 else if i = 2 then -2 else 0, fun _ => none, fun j => j.val = 2,
+    fun i => i = 1, fun i => i = 3, fun i => i = 4, fun i => if i = 1 then 4 else 0,
+    fun i => if i = 3 then 5 else 0⟩
+  N.flowOk && !N.reliefOk
+
+-- A half adder (XOR and AND of inputs 0 and 1): for 1 + 1 the sum is 0 and the carry 1.
+#guard
+  let C : Netlist.Circuit := ⟨2, 0, [(.xor, [0, 1]), (.and, [0, 1])], [], [2, 3]⟩
+  C.tableOk [⟨[true, true], [], [false, true], []⟩] &&
+    !C.tableOk [⟨[true, true], [], [true, true], []⟩] && C.fanoutOk 2 && !C.fanoutOk 1
+
+-- Two cross-coupled NAND gates (an SR latch) with no flip-flop: a combinational loop.
+#guard
+  let C : Netlist.Circuit := ⟨2, 0, [(.nand, [0, 3]), (.nand, [1, 2])], [], [2, 3]⟩
+  !C.orderedB
+
+-- A footing 0 carries a column 1, which carries a beam 2: a load path. Without the column's
+-- support, none.
+#guard
+  let M (s : ℕ → List ℕ) : ModelRefs.Model := ⟨3, fun _ => false, fun _ => false,
+    fun _ => none, fun _ => none, fun _ => true, fun k => k = 0, s⟩
+  (M fun k => if k = 0 then [] else [k - 1]).loadPathOk &&
+    (M fun k => if k = 0 then [] else [k - 1]).refsOk &&
+    !(M fun k => if k = 2 then [1] else []).loadPathOk
+
 -- A dimension chain: datum 0, feature 1 at 10 ± 1/10 from it, feature 2 at 5 ± 1/10 from 1.
 -- From 0 to 2 the worst case is 14.8 to 15.2.
 #guard

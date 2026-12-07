@@ -49,6 +49,24 @@ All notable changes to Englib are documented here. The format follows
   and `cables_from_topology`, which hands the same currents to the `cables` kind. Example: the
   supply of a small workshop, with six refused diagrams
   (`examples/python/circuit_topology_building.py`).
+- Third kind of the new track: `flow-network-balance` (`Core.FlowBalance`), for P&ID and HVAC
+  diagrams. It proves balance at every node (so sources give what sinks take), that each flow
+  goes the drawn way within its line, and that every vessel has a relief path with no
+  isolation valve and enough relief capacity. Producers `flow_network_certificate` and
+  `flow_network_from_csv`. Example: a separator with two safety valves and an air-handling
+  unit, with six refused diagrams (`examples/python/flow_network_plant.py`).
+- Fourth kind: `logic-schematic` (`Electronics.Netlist`), for logic schematics. It proves one
+  driver per net, no loop without a flip-flop (so the inputs and the state fix every net), the
+  fan-out limit, and each row of a truth table or state table. Producers
+  `logic_schematic_certificate`, `logic_truth_table` (the table from a Python function) and
+  `logic_schematic_from_yosys` (Yosys JSON netlists). Example: a full adder and a 2-bit counter,
+  with five refused schematics (`examples/python/logic_schematic_adder.py`).
+- Fifth kind: `model-references` (`Building.ModelReferences`), for building models next to
+  `clash`. It proves that references to storeys, hosts and supports hold, and that every
+  structural element has a load path to a foundation. Producers
+  `model_references_certificate` and `model_references_from_ifc` (optional `ifcopenshell`).
+  Example: a two-storey frame, with five refused models
+  (`examples/python/model_references_house.py`).
 - `Core.TriCover`: the checker now proves that the triangles of a `tri-error` mesh do not
   overlap (a straight line separates each pair), so the sums over the triangles are integrals
   over the region. It also refuses a corner in the middle of a side on the edge.

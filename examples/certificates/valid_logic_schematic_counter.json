@@ -1,0 +1,102 @@
+{
+ "kind": "logic-schematic",
+ "inputs": [
+  "EN"
+ ],
+ "outputs": [
+  "D0",
+  "D1"
+ ],
+ "gates": [
+  {
+   "id": "U4A",
+   "type": "xor",
+   "inputs": [
+    "Q0",
+    "EN"
+   ],
+   "output": "D0"
+  },
+  {
+   "id": "U5A",
+   "type": "and",
+   "inputs": [
+    "Q0",
+    "EN"
+   ],
+   "output": "C0"
+  },
+  {
+   "id": "U4B",
+   "type": "xor",
+   "inputs": [
+    "Q1",
+    "C0"
+   ],
+   "output": "D1"
+  }
+ ],
+ "flipFlops": [
+  {
+   "id": "U6A",
+   "d": "D0",
+   "q": "Q0"
+  },
+  {
+   "id": "U6B",
+   "d": "D1",
+   "q": "Q1"
+  }
+ ],
+ "maxFanout": 10,
+ "table": [
+  {
+   "inputs": "0",
+   "outputs": "00",
+   "state": "00",
+   "next": "00"
+  },
+  {
+   "inputs": "0",
+   "outputs": "01",
+   "state": "01",
+   "next": "01"
+  },
+  {
+   "inputs": "0",
+   "outputs": "10",
+   "state": "10",
+   "next": "10"
+  },
+  {
+   "inputs": "0",
+   "outputs": "11",
+   "state": "11",
+   "next": "11"
+  },
+  {
+   "inputs": "1",
+   "outputs": "10",
+   "state": "00",
+   "next": "10"
+  },
+  {
+   "inputs": "1",
+   "outputs": "11",
+   "state": "01",
+   "next": "11"
+  },
+  {
+   "inputs": "1",
+   "outputs": "01",
+   "state": "10",
+   "next": "01"
+  },
+  {
+   "inputs": "1",
+   "outputs": "00",
+   "state": "11",
+   "next": "00"
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "kind": "flow-network-balance",
+ "unit": "m3/h",
+ "nodes": [
+  {
+   "id": "AHU-1",
+   "type": "source",
+   "flow": {
+    "num": 3600,
+    "den": 1
+   }
+  },
+  {
+   "id": "D1",
+   "type": "junction"
+  },
+  {
+   "id": "D2",
+   "type": "junction"
+  },
+  {
+   "id": "T1",
+   "type": "sink",
+   "flow": {
+    "num": 900,
+    "den": 1
+   }
+  },
+  {
+   "id": "T2",
+   "type": "sink",
+   "flow": {
+    "num": 900,
+    "den": 1
+   }
+  },
+  {
+   "id": "T3",
+   "type": "sink",
+   "flow": {
+    "num": 900,
+    "den": 1
+   }
+  },
+  {
+   "id": "T4",
+   "type": "sink",
+   "flow": {
+    "num": 900,
+    "den": 1
+   }
+  }
+ ],
+ "lines": [
+  {
+   "id": "S1",
+   "from": "AHU-1",
+   "to": "D1",
+   "flow": {
+    "num": 1800,
+    "den": 1
+   },
+   "capacity": {
+    "num": 2000,
+    "den": 1
+   }
+  },
+  {
+   "id": "S2",
+   "from": "AHU-1",
+   "to": "D2",
+   "flow": {
+    "num": 1800,
+    "den": 1
+   },
+   "capacity": {
+    "num": 2000,
+    "den": 1
+   }
+  },
+  {
+   "id": "S3",
+   "from": "D1",
+   "to": "T1",
+   "flow": {
+    "num": 900,
+    "den": 1
+   },
+   "capacity": {
+    "num": 1000,
+    "den": 1
+   }
+  },
+  {
+   "id": "S4",
+   "from": "D1",
+   "to": "T2",
+   "flow": {
+    "num": 900,
+    "den": 1
+   },
+   "capacity": {
+    "num": 1000,
+    "den": 1
+   }
+  },
+  {
+   "id": "S5",
+   "from": "D2",
+   "to": "T3",
+   "flow": {
+    "num": 900,
+    "den": 1
+   },
+   "capacity": {
+    "num": 1000,
+    "den": 1
+   }
+  },
+  {
+   "id": "S6",
+   "from": "D2",
+   "to": "T4",
+   "flow": {
+    "num": 900,
+    "den": 1
+   },
+   "capacity": {
+    "num": 1000,
+    "den": 1
+   }
+  }
+ ]
+}

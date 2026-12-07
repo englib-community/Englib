@@ -92,6 +92,9 @@ import Englib.Cert.Manufacturing.Quality
 import Englib.Cert.Manufacturing.Queue
 import Englib.Cert.Manufacturing.DimensionChain
 import Englib.Cert.Electrical.Power.CircuitTopology
+import Englib.Cert.Core.FlowBalance
+import Englib.Cert.Electronics.Netlist
+import Englib.Cert.Building.ModelReferences
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Deadweight
 import Englib.Cert.Maritime.Floating
@@ -156,7 +159,8 @@ Twenty certificate kinds are recognised by the `kind` field:
 `robust`,
 `combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
-`dimension-chain`, `circuit-topology`,
+`dimension-chain`, `circuit-topology`, `flow-network-balance`, `logic-schematic`,
+`model-references`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
@@ -1002,6 +1006,57 @@ def run (args : List String) : IO UInt32 := do
           ("evidenceNeeded", toJson evidence)]
           (s!"  (moment {V.data.moment} carried, steel yields first; " ++
             s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "flow-network-balance" then
+      match verifyFlowBalanceJson contents with
+      | .ok V =>
+        let evidence := ["the parts, lines and flows were read correctly from the diagram or \
+            model (the extraction step)",
+          "the flows come from a process or air-flow calculation (not checked here)",
+          "the relief loads and capacities come from the relief study (not checked here)",
+          "the relief path is checked as joined lines, not as a direction of flow"]
+        let vessels := (List.finRange V.N.n).countP fun i => V.N.vessel i
+        report true [("kind", kind), ("verdict", "balanced-relieved"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.N.n} parts, {V.N.g.numEdges} lines: balanced at every part, every flow " ++
+            s!"within its line; {vessels} vessels, each with a relief path and enough relief " ++
+            s!"capacity; evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "logic-schematic" then
+      match verifyLogicSchematicJson contents with
+      | .ok V =>
+        let evidence := ["the gates and nets were read correctly from the schematic (the \
+            extraction step)",
+          "timing (set-up and hold times, glitches), voltage levels and loading are not \
+            checked",
+          "the table rows checked are those given; the table may not list every input"]
+        let fan := match V.maxFanout with
+          | some m => s!"fan-out at most {m}"
+          | none => "fan-out not checked"
+        report true [("kind", kind), ("verdict", "driven-loop-free-table-holds"),
+          ("rows", toJson V.rows.length), ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.C.gates.length} gates, {V.C.nFF} flip-flops: one driver per net, no " ++
+            s!"loop without a flip-flop, {fan}, {V.rows.length} table rows hold; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "model-references" then
+      match verifyModelRefsJson contents with
+      | .ok V =>
+        let evidence := ["the elements and references were read correctly from the model \
+            (the extraction step)",
+          "a load path exists; its strength is not checked (that is the structural analysis)",
+          "the positions of the elements are not checked (see the clash kind)"]
+        let structural := (List.range V.M.n).countP fun k => V.M.struct k
+        report true [("kind", kind), ("verdict", "references-hold-load-paths"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.M.n} elements: every reference holds; {structural} structural elements, " ++
+            s!"each with a load path to a foundation; evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

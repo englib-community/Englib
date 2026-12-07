@@ -3866,5 +3866,9 @@ from .brick import brick_error_certificate, brick_eta2, brick_fem
 from .drawing import (cable_currents, cables_from_topology,  # noqa: E402,F401
                       circuit_topology_certificate, dimension_chain_certificate,
                       dimension_chain_from_csv, dimension_chain_from_dxf)
+from .schematics import (flow_network_certificate, flow_network_from_csv,  # noqa: E402,F401
+                         logic_schematic_certificate, logic_schematic_from_yosys,
+                         logic_truth_table, model_references_certificate,
+                         model_references_from_ifc)
 from .tri import (tri_boundary, tri_error_certificate, tri_fem, tri_goal,  # noqa: E402,F401
                   tri_grid)

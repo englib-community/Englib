@@ -1,0 +1,94 @@
+{
+ "kind": "logic-schematic",
+ "inputs": [
+  "A",
+  "B",
+  "CIN"
+ ],
+ "outputs": [
+  "S",
+  "COUT"
+ ],
+ "gates": [
+  {
+   "id": "U1A",
+   "type": "xor",
+   "inputs": [
+    "A",
+    "B"
+   ],
+   "output": "P"
+  },
+  {
+   "id": "U1B",
+   "type": "xor",
+   "inputs": [
+    "P",
+    "CIN"
+   ],
+   "output": "S"
+  },
+  {
+   "id": "U2A",
+   "type": "and",
+   "inputs": [
+    "A",
+    "B"
+   ],
+   "output": "G"
+  },
+  {
+   "id": "U2B",
+   "type": "and",
+   "inputs": [
+    "P",
+    "CIN"
+   ],
+   "output": "T"
+  },
+  {
+   "id": "U3A",
+   "type": "and",
+   "inputs": [
+    "G",
+    "T"
+   ],
+   "output": "COUT"
+  }
+ ],
+ "maxFanout": 10,
+ "table": [
+  {
+   "inputs": "000",
+   "outputs": "00"
+  },
+  {
+   "inputs": "001",
+   "outputs": "10"
+  },
+  {
+   "inputs": "010",
+   "outputs": "10"
+  },
+  {
+   "inputs": "011",
+   "outputs": "01"
+  },
+  {
+   "inputs": "100",
+   "outputs": "10"
+  },
+  {
+   "inputs": "101",
+   "outputs": "01"
+  },
+  {
+   "inputs": "110",
+   "outputs": "01"
+  },
+  {
+   "inputs": "111",
+   "outputs": "11"
+  }
+ ]
+}

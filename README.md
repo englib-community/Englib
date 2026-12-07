@@ -89,6 +89,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Redundancy` | redundancy, single failure | `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n` |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
+| `Core.FlowBalance` | P&ID and HVAC diagrams: balance, relief paths | **balance at every node**, so sources give what sinks take; **every vessel has a relief path** with no isolation valve, and enough relief capacity |
 | `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |
 | `Core.Uncertainty` | tolerances, measurement errors | worst case of sums (**it can happen**) and products |
 | `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
@@ -315,6 +316,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.Amplifier` | amplifiers with feedback | **gain within limits** despite tolerances |
 | `Electronics.Filter` | filters and resonance | peak of a resonance; sharper with a higher order |
 | `Electronics.Logic` | logic circuits | **two circuits do the same**; the adder adds |
+| `Electronics.Netlist` | logic schematics (netlists) | **one driver per net, no loop without a flip-flop, so the inputs and the state fix every net**; fan-out within a limit; **each row of the truth or state table holds** |
 | `Electronics.Converter` | power converters | output voltage; ripple |
 | `Electronics.Sensor` | measuring bridges | when they read zero |
 | `Electronics.Matching` | cables and loads at radio frequency | **a passive load never reflects more than it receives**; no reflection exactly when matched |
@@ -566,6 +568,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Building.Quantities` | bill of quantities | **stays in the budget** |
 | `Building.Reverberation` | echo time of a room | **twice the absorption, half the reverberation time** |
 | `Building.Clash` | clash detection in building models (BIM) | **two boxes share a point exactly when they overlap on every axis** |
+| `Building.ModelReferences` | references in building models (BIM) | **every reference holds** (storeys, hosts, supports); **every structural element has a load path to a foundation** |
 | `Building.Lighting` | number of luminaires (lumen method) | **`⌈E A / (Φ U M)⌉` luminaires give at least the illuminance `E`** |
 | `Building.CostIndex` | updating costs with a price index | **updating in two steps is the same as in one** |
 | `Building.Crew` | duration of work for a crew | **twice the crew, half the time (when the work can be shared)** |
@@ -624,6 +627,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Concrete.Section` | JSON concrete section certificates | soundness by construction |
 | `Cert.Manufacturing.Schedule` | JSON schedule certificates | soundness by construction |
 | `Cert.Manufacturing.DimensionChain` | JSON dimension-chain certificates | soundness by construction |
+| `Cert.Core.FlowBalance`, `Cert.Electronics.Netlist`, `Cert.Building.ModelReferences` | JSON flow-network-balance, logic-schematic and model-references certificates | soundness by construction |
 | `Cert.Maritime.Floating` | JSON floating certificates | soundness by construction |
 | `Cert.Civil.Cable.Cable` | JSON cable certificates | soundness by construction |
 | `Cert.Civil.Seismic.Storeys` | JSON storeys certificates | soundness by construction |

@@ -24,7 +24,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 16 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
-| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 16 |
+| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 17 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 10 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
@@ -37,7 +37,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 30 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
 | 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 10 |
-| 3302 Building | `Englib/Building/` | 8 of 8 | 10 |
+| 3302 Building | `Englib/Building/` | 8 of 8 | 11 |
 | 3502 Banking, finance and investment | `Englib/Finance/` | 10 of 10 | 11 |
 | 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 7 of 7 | 10 |
 
@@ -168,7 +168,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 400901 Analog electronics and interfaces | `Electronics.Amplifier`, `Electronics.Diode`, `Electronics.Filter` |
-| 400902 Digital electronic devices | `Electronics.Logic` |
+| 400902 Digital electronic devices | `Electronics.Logic`, `Electronics.Netlist` |
 | 400903 Digital processor architectures | `Electronics.Parallel` |
 | 400904 Electronic device and system performance evaluation, testing and simulation | `Electronics.TestCoverage` |
 | 400905 Electronic instrumentation | `Electronics.Quantizer` |
@@ -357,7 +357,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 330201 Automation and technology in building and construction | `Building.Lighting` |
 | 330202 Building construction management and project planning | `Building.EarnedValue` |
 | 330203 Building industry studies | `Building.CostIndex` |
-| 330204 Building information modelling and management | `Building.Clash` |
+| 330204 Building information modelling and management | `Building.Clash`, `Building.ModelReferences` |
 | 330205 Building organisational studies | `Building.Crew` |
 | 330206 Building science, technologies and systems | `Building.HeatLoss`, `Building.Ventilation` |
 | 330207 Quantity surveying | `Building.Quantities` |

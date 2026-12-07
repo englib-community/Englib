@@ -1,0 +1,31 @@
+{
+ "kind": "logic-schematic",
+ "inputs": [
+  "S_N",
+  "R_N"
+ ],
+ "outputs": [
+  "Q",
+  "Q_N"
+ ],
+ "gates": [
+  {
+   "id": "U7A",
+   "type": "nand",
+   "inputs": [
+    "S_N",
+    "Q_N"
+   ],
+   "output": "Q"
+  },
+  {
+   "id": "U7B",
+   "type": "nand",
+   "inputs": [
+    "R_N",
+    "Q"
+   ],
+   "output": "Q_N"
+  }
+ ]
+}
