@@ -54,12 +54,14 @@
               "xor",
               "xnor",
               "not",
-              "buf"
+              "buf",
+              "mux",
+              "zero",
+              "one"
             ]
           },
           "inputs": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "type": "string"
             }

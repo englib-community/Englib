@@ -24,9 +24,11 @@ the truth table (or state table) holds.
 ```
 
 Gate types: `and`, `or`, `nand`, `nor`, `xor`, `xnor` (two inputs or more), `not`, `buf` (one
-input). A D flip-flop is `{"id": "U5A", "d": "N3", "q": "Q0"}` in `flipFlops`; its output is
-part of the state. A row of `table` gives `inputs` and `state` (strings of `0` and `1`, in the
-order of `inputs` and `flipFlops`), then the `outputs` and the `next` state expected.
+input), `mux` (inputs `[a, b, select]`: `b` when `select` is 1, else `a`), `zero` and `one`
+(constants, no input). A D flip-flop is `{"id": "U5A", "d": "N3", "q": "Q0"}` in
+`flipFlops`; its output is part of the state. A row of `table` gives `inputs` and `state`
+(strings of `0` and `1`, in the order of `inputs` and `flipFlops`), then the `outputs` and the
+`next` state expected.
 
 ## Main definitions
 
@@ -49,7 +51,8 @@ namespace Englib.Cert
 structure LogicGateLit where
   /-- Its reference on the schematic (`"U3B"`). -/
   id : String
-  /-- `"and"`, `"or"`, `"nand"`, `"nor"`, `"xor"`, `"xnor"`, `"not"` or `"buf"`. -/
+  /-- `"and"`, `"or"`, `"nand"`, `"nor"`, `"xor"`, `"xnor"`, `"not"`, `"buf"`, `"mux"`,
+  `"zero"` or `"one"`. -/
   type : String
   /-- The nets it reads. -/
   inputs : Array String
@@ -335,6 +338,7 @@ def verifyTiming (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit)
 def logicOp? : String → Option Netlist.Op
   | "and" => some .and | "or" => some .or | "nand" => some .nand | "nor" => some .nor
   | "xor" => some .xor | "xnor" => some .xnor | "not" => some .not | "buf" => some .buf
+  | "mux" => some .mux | "zero" => some .zero | "one" => some .one
   | _ => none
 
 /-- Read a string of `0` and `1` of length `len`. -/
@@ -362,10 +366,15 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
       throw s!"net {d.1}: two drivers, {e.2} and {d.2}. Two outputs are shorted together"
   for g in c.gates do
     let some op := logicOp? g.type
-      | throw s!"gate {g.id}: type must be and, or, nand, nor, xor, xnor, not or buf, \
-          not \"{g.type}\""
+      | throw s!"gate {g.id}: type must be and, or, nand, nor, xor, xnor, not, buf, mux, zero \
+          or one, not \"{g.type}\""
     if op = .not || op = .buf then
       unless g.inputs.size = 1 do throw s!"gate {g.id}: a {g.type} gate has one input"
+    else if op = .mux then
+      unless g.inputs.size = 3 do
+        throw s!"gate {g.id}: a mux has three inputs, [a, b, select] (b when select is 1)"
+    else if op = .zero || op = .one then
+      unless g.inputs.size = 0 do throw s!"gate {g.id}: a constant {g.type} has no input"
     else
       unless 2 ≤ g.inputs.size do throw s!"gate {g.id}: a {g.type} gate has two inputs or more"
   let driven := drivers.map (·.1)
@@ -412,12 +421,14 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
     unless C.rowOk r do
       let a := C.fill r.x r.st
       let got := showBits (C.outs.map (a.getD · false))
+      let gotNext := showBits (C.ffD.map (a.getD · false))
       let st := if C.nFF = 0 then "" else s!", state {showBits r.st}"
-      let nx := if C.nFF = 0 then "" else
-        s!" (next state {showBits (C.ffD.map (a.getD · false))}; the table says \
-          {showBits r.next})"
-      throw s!"table row with inputs {showBits r.x}{st}: the schematic gives outputs {got}, but \
-        the table says {showBits r.out}{nx}"
+      let outMsg := if got = showBits r.out then "" else
+        s!" The outputs are {got}, but the table says {showBits r.out}."
+      let nextMsg := if gotNext = showBits r.next then "" else
+        s!" The next state is {gotNext}, but the table says {showBits r.next}."
+      throw s!"table row with inputs {showBits r.x}{st}: the schematic disagrees with the \
+        table.{outMsg}{nextMsg}"
   let timing ← match c.timing with
     | some t => some <$> verifyTiming C (order.toList.map (c.gates[·]!)) t (known.getD · "?")
     | none => pure none

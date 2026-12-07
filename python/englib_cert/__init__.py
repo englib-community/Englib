@@ -3871,5 +3871,6 @@ from .schematics import (flow_network_certificate, flow_network_from_csv,  # noq
                          logic_truth_table, model_references_certificate,
                          model_references_from_ifc)
 from .drawing_rules import GDT_DATUM_RULES, feature_control_certificate  # noqa: E402,F401
+from .spice import spice_circuit_certificate, spice_parse  # noqa: E402,F401
 from .tri import (tri_boundary, tri_error_certificate, tri_fem, tri_goal,  # noqa: E402,F401
                   tri_grid)

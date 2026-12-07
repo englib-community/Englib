@@ -864,6 +864,19 @@ current, reactances and imaginary parts are zero. Schema:
 of Kirchhoff's and Ohm's laws, currents (at every moment) and voltages are within their limits.
 Not checked: that the parts are linear and have the stated values, switching on, other frequencies.
 
+**From SPICE.** `spice_circuit_certificate` reads a SPICE netlist with resistors, inductors,
+capacitors and independent voltage and current sources. It solves the circuit exactly and writes
+this certificate. Every branch needs a resistance, so an inductor, capacitor or voltage source
+must give its series resistance with the LTspice keyword `Rser=`.
+- `"dc"` analysis: inductors become shorts, capacitors are left out (open), sources use their
+  `DC` value.
+- `("ac", f)` analysis: sources use their `AC` value at the frequency `f`. The reactances are
+  rounded to fractions (π to 15 digits), and the proof is about those reactances.
+- Refused, with the reason: diodes, transistors, sub-circuits, controlled sources and `.param`.
+
+Example: [`spice_filter.py`](../examples/python/spice_filter.py), a voltage divider in DC and an
+RC low-pass filter at 1 kHz.
+
 # Fatigue certificates
 
 A `fatigue` certificate gives the curve (life `constant / S ^ slope` at the stress range `S`), the
@@ -1118,6 +1131,8 @@ checker never sees the drawing. Schema:
 - `flipFlops` (optional): `{id, d, q}`, D flip-flops. Their outputs `q` are the state.
 - `maxFanout` (optional): the largest number of inputs one net may feed. Take it from the data
   sheet of the logic family.
+- gate types also include `mux` (inputs `[a, b, select]`: `b` when `select` is 1) and the
+  constants `zero` and `one` (no input).
 - `table` (optional): rows `{inputs, state, outputs, next}`, written as strings of `0` and `1`.
   The bits follow the order of `inputs`, `flipFlops` and `outputs`.
 - `timing` (optional): times from the data sheets, in one unit, counted from the clock edge:
@@ -1169,9 +1184,20 @@ checker never sees the drawing. Schema:
 The Python producers are:
 - `logic_schematic_certificate`;
 - `logic_truth_table`: makes the table from a Python function;
-- `logic_schematic_from_yosys`: reads a Yosys JSON netlist, with gates such as `$_AND_` and
-  D flip-flops `$_DFF_P_`. So far it has been tested only on a netlist written by hand in that
-  format.
+- `logic_schematic_from_yosys`: reads the JSON netlist that Yosys writes from Verilog (or from
+  VHDL, through the GHDL plugin). It reads:
+  - Yosys's gate cells (`$_AND_`, `$_MUX_`, `$_AOI3_`, …);
+  - constant bits;
+  - flip-flops on one clock, with or without a synchronous reset and an enable. These become a
+    plain D flip-flop with a multiplexer in front.
+
+  The clock is left out of the inputs. Refused, with the reason: asynchronous resets, latches,
+  several clocks, and undefined bits.
+
+Example from Verilog:
+[`logic_schematic_counter4.py`](../examples/python/logic_schematic_counter4.py). It is a 4-bit
+counter with reset and enable, made into gates by Yosys. All 256 rows of its state table are
+checked against a spec written in Python.
 
 Example: [`logic_schematic_adder.py`](../examples/python/logic_schematic_adder.py), a full adder
 and a 2-bit counter with its timing. The refused versions:

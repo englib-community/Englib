@@ -1,0 +1,1737 @@
+{
+ "kind": "logic-schematic",
+ "source": "counter4_yosys.json (Yosys JSON, module counter4), clock clk",
+ "inputs": [
+  "rst",
+  "en",
+  "sel[0]",
+  "sel[1]"
+ ],
+ "outputs": [
+  "q[0]",
+  "q[1]",
+  "q[2]",
+  "q[3]",
+  "y"
+ ],
+ "gates": [
+  {
+   "id": "$abc$148$blif$148$0",
+   "type": "not",
+   "inputs": [
+    "q[0]"
+   ],
+   "output": "n12"
+  },
+  {
+   "id": "$abc$148$blif$148$1",
+   "type": "and",
+   "inputs": [
+    "q[0]",
+    "q[1]"
+   ],
+   "output": "n13"
+  },
+  {
+   "id": "$abc$148$blif$148$2",
+   "type": "xor",
+   "inputs": [
+    "q[0]",
+    "q[1]"
+   ],
+   "output": "n14"
+  },
+  {
+   "id": "$abc$148$blif$148$3",
+   "type": "nand",
+   "inputs": [
+    "q[2]",
+    "n13"
+   ],
+   "output": "n15"
+  },
+  {
+   "id": "$abc$148$blif$148$4",
+   "type": "xor",
+   "inputs": [
+    "q[2]",
+    "n13"
+   ],
+   "output": "n16"
+  },
+  {
+   "id": "$abc$148$blif$148$5",
+   "type": "xnor",
+   "inputs": [
+    "q[3]",
+    "n15"
+   ],
+   "output": "n17"
+  },
+  {
+   "id": "$abc$148$blif$148$6",
+   "type": "or",
+   "inputs": [
+    "q[0]",
+    "sel[0]"
+   ],
+   "output": "n18"
+  },
+  {
+   "id": "$abc$148$blif$148$7",
+   "type": "mux",
+   "inputs": [
+    "n18",
+    "q[3]",
+    "sel[1]"
+   ],
+   "output": "y"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$77/enable",
+   "type": "mux",
+   "inputs": [
+    "q[0]",
+    "n12",
+    "en"
+   ],
+   "output": "$auto$ff.cc:337:slice$77/enable"
+  },
+  {
+   "id": "const0",
+   "type": "zero",
+   "inputs": [],
+   "output": "const0"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$77/reset",
+   "type": "mux",
+   "inputs": [
+    "$auto$ff.cc:337:slice$77/enable",
+    "const0",
+    "rst"
+   ],
+   "output": "$auto$ff.cc:337:slice$77/reset"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$78/enable",
+   "type": "mux",
+   "inputs": [
+    "q[1]",
+    "n14",
+    "en"
+   ],
+   "output": "$auto$ff.cc:337:slice$78/enable"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$78/reset",
+   "type": "mux",
+   "inputs": [
+    "$auto$ff.cc:337:slice$78/enable",
+    "const0",
+    "rst"
+   ],
+   "output": "$auto$ff.cc:337:slice$78/reset"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$79/enable",
+   "type": "mux",
+   "inputs": [
+    "q[2]",
+    "n16",
+    "en"
+   ],
+   "output": "$auto$ff.cc:337:slice$79/enable"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$79/reset",
+   "type": "mux",
+   "inputs": [
+    "$auto$ff.cc:337:slice$79/enable",
+    "const0",
+    "rst"
+   ],
+   "output": "$auto$ff.cc:337:slice$79/reset"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$80/enable",
+   "type": "mux",
+   "inputs": [
+    "q[3]",
+    "n17",
+    "en"
+   ],
+   "output": "$auto$ff.cc:337:slice$80/enable"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$80/reset",
+   "type": "mux",
+   "inputs": [
+    "$auto$ff.cc:337:slice$80/enable",
+    "const0",
+    "rst"
+   ],
+   "output": "$auto$ff.cc:337:slice$80/reset"
+  }
+ ],
+ "flipFlops": [
+  {
+   "id": "$auto$ff.cc:337:slice$77",
+   "d": "$auto$ff.cc:337:slice$77/reset",
+   "q": "q[0]"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$78",
+   "d": "$auto$ff.cc:337:slice$78/reset",
+   "q": "q[1]"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$79",
+   "d": "$auto$ff.cc:337:slice$79/reset",
+   "q": "q[2]"
+  },
+  {
+   "id": "$auto$ff.cc:337:slice$80",
+   "d": "$auto$ff.cc:337:slice$80/reset",
+   "q": "q[3]"
+  }
+ ],
+ "table": [
+  {
+   "inputs": "0000",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "00010",
+   "state": "0001",
+   "next": "0001"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0010"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "00110",
+   "state": "0011",
+   "next": "0011"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0100"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "01010",
+   "state": "0101",
+   "next": "0101"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0110"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "01110",
+   "state": "0111",
+   "next": "0111"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0000",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0001"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0010"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0011"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0100"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0101"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0110"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0111"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0001",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "00001",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0001"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "00101",
+   "state": "0010",
+   "next": "0010"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0011"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "01001",
+   "state": "0100",
+   "next": "0100"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0101"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "01101",
+   "state": "0110",
+   "next": "0110"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0111"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0010",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0001"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0010"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0011"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0100"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0101"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0110"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0111"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0011",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "00010",
+   "state": "0001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "00110",
+   "state": "0011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "01010",
+   "state": "0101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "01110",
+   "state": "0111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "0100"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0101"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "0110"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0111"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "0010"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0011"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "0001"
+  },
+  {
+   "inputs": "0100",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "0100"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0101"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "0110"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0111"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "0010"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0011"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "0001"
+  },
+  {
+   "inputs": "0101",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "00001",
+   "state": "0000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "00101",
+   "state": "0010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "01001",
+   "state": "0100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "01101",
+   "state": "0110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "0100"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0101"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "0110"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0111"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "0010"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0011"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "0001"
+  },
+  {
+   "inputs": "0110",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "1000"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "1001"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "1010"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "1011"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "1100"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "1101"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "1110"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "1111"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "0100"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0101"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "0110"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0111"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "0010"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0011"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "0001"
+  },
+  {
+   "inputs": "0111",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "00010",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "00110",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "01010",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "01110",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1000",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1001",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "00001",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "00101",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "01001",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "01101",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1010",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1011",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "00010",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "00110",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "01010",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "01110",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1100",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1101",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "00001",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "00101",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "01001",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "01101",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "10001",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "10101",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "11001",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "11101",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1110",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "00000",
+   "state": "0000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "00011",
+   "state": "0001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "00100",
+   "state": "0010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "00111",
+   "state": "0011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "01000",
+   "state": "0100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "01011",
+   "state": "0101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "01100",
+   "state": "0110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "01111",
+   "state": "0111",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "10000",
+   "state": "1000",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "10011",
+   "state": "1001",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "10100",
+   "state": "1010",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "10111",
+   "state": "1011",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "11000",
+   "state": "1100",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "11011",
+   "state": "1101",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "11100",
+   "state": "1110",
+   "next": "0000"
+  },
+  {
+   "inputs": "1111",
+   "outputs": "11111",
+   "state": "1111",
+   "next": "0000"
+  }
+ ]
+}

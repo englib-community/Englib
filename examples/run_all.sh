@@ -64,6 +64,8 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 logic_schematic_adder.py >/dev/null) && record python-logic-schematic PASS || record python-logic-schematic FAIL
   (cd "$HERE/python" && python3 model_references_house.py >/dev/null) && record python-model-references PASS || record python-model-references FAIL
   (cd "$HERE/python" && python3 feature_control_bracket.py >/dev/null) && record python-feature-control PASS || record python-feature-control FAIL
+  (cd "$HERE/python" && python3 spice_filter.py >/dev/null) && record python-spice PASS || record python-spice FAIL
+  (cd "$HERE/python" && python3 logic_schematic_counter4.py >/dev/null) && record python-yosys-counter PASS || record python-yosys-counter FAIL
 else record python-lyapunov SKIPPED; fi
 
 if ! skip octave && command -v octave >/dev/null; then

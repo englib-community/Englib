@@ -12,7 +12,8 @@ import Mathlib.Tactic.Linarith
 # Logic schematics: one driver per net, no loop without a flip-flop, the truth table holds
 
 A logic schematic as a netlist: primary inputs, gates (AND, OR, NAND, NOR, XOR, XNOR, NOT,
-buffer) and D flip-flops, joined by nets. The checks an engineer makes on the schematic:
+buffer, multiplexer, constants) and D flip-flops, joined by nets. The checks an engineer makes
+on the schematic:
 
 * every net has **exactly one driver** (no floating input, no two outputs shorted together);
 * **no combinational loop**: every loop passes through a flip-flop. Then the gates can be
@@ -86,6 +87,12 @@ inductive Op
   | not
   /-- Buffer (one input). -/
   | buf
+  /-- Multiplexer, inputs `[a, b, s]`: `b` when `s` is 1, else `a`. -/
+  | mux
+  /-- The constant 0 (no input). -/
+  | zero
+  /-- The constant 1 (no input). -/
+  | one
   deriving DecidableEq, Repr, Inhabited
 
 /-- The output of a gate for the values on its inputs. -/
@@ -98,6 +105,9 @@ def Op.eval : Op → List Bool → Bool
   | .xnor, l => !l.foldl Bool.xor false
   | .not, l => !l.headD false
   | .buf, l => l.headD false
+  | .mux, l => if l.getD 2 false then l.getD 1 false else l.getD 0 false
+  | .zero, _ => false
+  | .one, _ => true
 
 /-- A netlist. Nets `0, …, nIn − 1` are the inputs; nets `nIn, …, nIn + nFF − 1` are the
 outputs of the flip-flops (the present state); gate `k` drives net `nIn + nFF + k` and reads

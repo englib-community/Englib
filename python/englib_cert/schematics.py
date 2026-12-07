@@ -169,60 +169,146 @@ def logic_truth_table(cert, spec, *, rows=None) -> dict:
     return {**cert, "table": table}
 
 
-_YOSYS_GATES = {"$_AND_": "and", "$_OR_": "or", "$_NAND_": "nand", "$_NOR_": "nor",
-                "$_XOR_": "xor", "$_XNOR_": "xnor", "$_NOT_": "not", "$_BUF_": "buf",
-                "$_ANDNOT_": None, "$_ORNOT_": None}
+# Yosys gate cells (its internal gate library): how each becomes gates of the certificate.
+# Each entry: list of (type, inputs, output) with pins A B C D S, "Y" the output, and "~k" a
+# fresh inner net.
+_YOSYS_GATES = {
+    "$_BUF_": [("buf", "A", "Y")], "$_NOT_": [("not", "A", "Y")],
+    "$_AND_": [("and", "AB", "Y")], "$_NAND_": [("nand", "AB", "Y")],
+    "$_OR_": [("or", "AB", "Y")], "$_NOR_": [("nor", "AB", "Y")],
+    "$_XOR_": [("xor", "AB", "Y")], "$_XNOR_": [("xnor", "AB", "Y")],
+    "$_ANDNOT_": [("not", "B", "~1"), ("and", ["A", "~1"], "Y")],
+    "$_ORNOT_": [("not", "B", "~1"), ("or", ["A", "~1"], "Y")],
+    "$_MUX_": [("mux", "ABS", "Y")],
+    "$_NMUX_": [("mux", "ABS", "~1"), ("not", ["~1"], "Y")],
+    "$_AOI3_": [("and", "AB", "~1"), ("nor", ["~1", "C"], "Y")],
+    "$_OAI3_": [("or", "AB", "~1"), ("nand", ["~1", "C"], "Y")],
+    "$_AOI4_": [("and", "AB", "~1"), ("and", "CD", "~2"), ("nor", ["~1", "~2"], "Y")],
+    "$_OAI4_": [("or", "AB", "~1"), ("or", "CD", "~2"), ("nand", ["~1", "~2"], "Y")],
+}
+
+
+def _flip_flop_kind(t):
+    """For a Yosys flip-flop cell type: (clock edge, enable polarity or None, reset polarity or
+    None, reset value or None, enable over reset). None if it is not a synchronous one."""
+    import re
+    m = re.fullmatch(r"\$_DFF_([PN])_", t)
+    if m:
+        return m.group(1), None, None, None, False
+    m = re.fullmatch(r"\$_DFFE_([PN])([PN])_", t)
+    if m:
+        return m.group(1), m.group(2), None, None, False
+    m = re.fullmatch(r"\$_SDFF_([PN])([PN])([01])_", t)
+    if m:
+        return m.group(1), None, m.group(2), m.group(3), False
+    m = re.fullmatch(r"\$_SDFF(C?)E_([PN])([PN])([01])([PN])_", t)
+    if m:
+        return m.group(2), m.group(5), m.group(3), m.group(4), m.group(1) == "C"
+    return None
 
 
 def logic_schematic_from_yosys(path, *, module=None, max_fanout=None) -> dict:
     """A ``logic-schematic`` certificate from a Yosys JSON netlist (``write_json`` after
-    ``synth -top ...; abc -g AND,OR,XOR,...`` or ``techmap``), with gate cells ``$_AND_``,
-    ``$_OR_``, ``$_NAND_``, ``$_NOR_``, ``$_XOR_``, ``$_XNOR_``, ``$_NOT_``, ``$_BUF_`` and
-    flip-flops ``$_DFF_P_`` / ``$_DFF_N_`` (clock and reset not modelled). Ports of one bit are
-    named after the port; wider ports get ``name[i]``; inner nets ``n<bit>``. Constant bits
-    (``"0"``, ``"1"``) are not supported."""
+    ``synth``; ``abc -g AND,NAND,OR,NOR,XOR,XNOR,MUX`` keeps the gates simple).
+
+    Read: the gate cells of Yosys's internal library (``$_AND_``, ``$_MUX_``, ``$_AOI3_``, …,
+    each turned into gates of the certificate), constant bits ``0`` and ``1``, and flip-flops
+    with one clock: ``$_DFF_P_``, with enable (``$_DFFE_PP_``), with synchronous reset
+    (``$_SDFF_PP0_``) or both (``$_SDFFE_PP0P_``, ``$_SDFFCE_PP0P_``). Enable and reset become
+    a multiplexer and gates in front of a plain D flip-flop. The clock port is left out of the
+    inputs. Refused, with the reason: asynchronous resets, latches, several clocks or both
+    clock edges, a clock that also feeds gates, undefined bits (``x``, ``z``), other cells.
+
+    Ports of one bit are named after the port; wider ports get ``name[i]``; inner nets
+    ``n<bit>``; nets made for enables, resets and constants are named after their cell."""
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     mods = data["modules"]
     name = module or next(iter(mods))
     mod = mods[name]
     net = {}
-    inputs, outputs = [], []
+    inputs, outputs, gates, ffs = [], [], [], []
+    for pname, port in mod["ports"].items():
+        bits = port["bits"]
+        for i, b in enumerate(bits):
+            if port["direction"] == "input" and not isinstance(b, str):
+                net[b] = pname if len(bits) == 1 else f"{pname}[{i}]"
+    for pname, port in mod["ports"].items():
+        bits = port["bits"]
+        for i, b in enumerate(bits):
+            if port["direction"] == "output" and not isinstance(b, str):
+                net.setdefault(b, pname if len(bits) == 1 else f"{pname}[{i}]")
+    consts = {}
+
+    def const(v):
+        if v not in consts:
+            consts[v] = f"const{v}"
+            gates.append((f"const{v}", "one" if v == "1" else "zero", [], consts[v]))
+        return consts[v]
+
+    def nm(bits, where):
+        (b,) = bits
+        if isinstance(b, str):
+            if b in ("0", "1"):
+                return const(b)
+            raise ValueError(f"{where}: undefined bit {b!r} is not supported")
+        return net.setdefault(b, f"n{b}")
+    clocks = set()
+    for cname, cell in mod["cells"].items():
+        t, con = cell["type"], cell["connections"]
+        if t in _YOSYS_GATES:
+            fresh = lambda k: f"{cname}/{k}"
+            for gt, ins, out in _YOSYS_GATES[t]:
+                pins = [fresh(p) if p.startswith("~") else nm(con[p], cname) for p in ins]
+                gates.append((cname if out == "Y" else fresh(out), gt, pins,
+                              nm(con["Y"], cname) if out == "Y" else fresh(out)))
+            continue
+        kind = _flip_flop_kind(t)
+        if kind is None:
+            raise ValueError(f"cell {cname}: type {t} is not supported (asynchronous resets, "
+                             "latches and other cells are not covered)")
+        edge, en, rp, rv, enable_first = kind
+        clocks.add((nm(con["C"], cname), edge))
+        q, d = nm(con["Q"], cname), nm(con["D"], cname)
+
+        def mux(a, b, sel, pol, tag):
+            out = f"{cname}/{tag}"
+            gates.append((out, "mux", [a, b, sel] if pol == "P" else [b, a, sel], out))
+            return out
+        if enable_first and en:
+            d = mux(q, mux(d, const(rv), nm(con["R"], cname), rp, "reset"),
+                    nm(con["E"], cname), en, "enable")
+        else:
+            if en:
+                d = mux(q, d, nm(con["E"], cname), en, "enable")
+            if rp:
+                d = mux(d, const(rv), nm(con["R"], cname), rp, "reset")
+        ffs.append((cname, d, q))
+    if len(clocks) > 1:
+        raise ValueError(f"several clocks or clock edges {sorted(clocks)}: only one clock is "
+                         "covered")
+    clock = next(iter(clocks))[0] if clocks else None
+    if clock is not None and any(clock in g[2] for g in gates):
+        raise ValueError(f"the clock {clock} also feeds gates: not covered")
     for pname, port in mod["ports"].items():
         bits = port["bits"]
         for i, b in enumerate(bits):
             label = pname if len(bits) == 1 else f"{pname}[{i}]"
-            if isinstance(b, str):
-                raise ValueError(f"port {label}: constant bits are not supported")
             if port["direction"] == "input":
-                net[b] = label
-                inputs.append(label)
-    for pname, port in mod["ports"].items():
-        if port["direction"] == "output":
-            bits = port["bits"]
-            for i, b in enumerate(bits):
-                label = pname if len(bits) == 1 else f"{pname}[{i}]"
-                net.setdefault(b, label)
-                outputs.append(net[b])
-
-    def nm(bits):
-        (b,) = bits
-        if isinstance(b, str):
-            raise ValueError("constant bits are not supported")
-        return net.setdefault(b, f"n{b}")
-    gates, ffs = [], []
-    for cname, cell in mod["cells"].items():
-        t, con = cell["type"], cell["connections"]
-        if t in ("$_DFF_P_", "$_DFF_N_"):
-            ffs.append((cname, nm(con["D"]), nm(con["Q"])))
-        elif _YOSYS_GATES.get(t):
-            ins = [nm(con[p]) for p in ("A", "B") if p in con]
-            gates.append((cname, _YOSYS_GATES[t], ins, nm(con["Y"])))
-        else:
-            raise ValueError(f"cell {cname}: type {t} is not supported")
-    return logic_schematic_certificate(inputs=inputs, outputs=outputs, gates=gates,
+                if isinstance(b, str):
+                    raise ValueError(f"port {label}: a constant input")
+                if net[b] != clock:
+                    inputs.append(net[b])
+            elif port["direction"] == "output":
+                outputs.append(nm([b], f"port {label}"))
+            else:
+                raise ValueError(f"port {label}: inout ports are not supported")
+    cert = logic_schematic_certificate(inputs=inputs, outputs=outputs, gates=gates,
                                        flip_flops=ffs, max_fanout=max_fanout,
                                        source=f"{path} (Yosys JSON, module {name})")
+    if clock is not None:
+        cert["source"] += f", clock {clock}"
+    return cert
 
 
 # ---------------------------------------------------------------- model-references

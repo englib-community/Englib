@@ -117,6 +117,11 @@ theorem VerifiedElectricCircuit.voltage_le (V : VerifiedElectricCircuit)
     (i : Fin V.n) : t.vRe i ^ 2 + t.vIm i ^ 2 ≤ (V.limits.voltage i : ℝ) ^ 2 :=
   V.ok.voltage_le ht h1 h2 i
 
+/-- The size `√(re² + im²)` of a phasor, roughly, for messages only. -/
+def approxSize (re im : ℚ) : String :=
+  let f (q : ℚ) : Float := Float.ofInt q.num / Float.ofNat q.den
+  toString (Float.sqrt (f re * f re + f im * f im))
+
 /-- Validate a raw circuit certificate. -/
 def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElectricCircuit := do
   unless c.kind = "circuit" do throw s!"kind: expected \"circuit\", got \"{c.kind}\""
@@ -161,8 +166,22 @@ def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElect
               if h6 : ∀ i, 0 ≤ lim.voltage i ∧
                   st.vRe i ^ 2 + st.vIm i ^ 2 ≤ lim.voltage i ^ 2 then
                 pure ⟨n, k, g, st, lim, h2, h1, h3, h4, h5, h6⟩
-              else throw "nodes: a voltage is above its limit"
-            else throw "branches: a current is above its limit"
+              else
+                let bad := (List.finRange n).find? fun i =>
+                  !decide (0 ≤ lim.voltage i ∧ st.vRe i ^ 2 + st.vIm i ^ 2 ≤ lim.voltage i ^ 2)
+                match bad with
+                | some i => throw s!"node {i}: the voltage is about \
+                    {approxSize (st.vRe i) (st.vIm i)}, above its limit \
+                    {showDec (lim.voltage i) 6} (or the limit is negative)"
+                | none => throw "nodes: a voltage is above its limit"
+            else
+              let bad := (List.finRange k.graph.numEdges).find? fun j =>
+                !decide (0 ≤ lim.current j ∧ st.iRe j ^ 2 + st.iIm j ^ 2 ≤ lim.current j ^ 2)
+              match bad with
+              | some j => throw s!"branch {j.val}: the current is about \
+                  {approxSize (st.iRe j) (st.iIm j)}, above its limit \
+                  {showDec (lim.current j) 6} (or the limit is negative)"
+              | none => throw "branches: a current is above its limit"
           else throw "ground: its voltage is not zero"
         else throw "branches: the circuit is not connected"
       else throw "the laws of Kirchhoff or Ohm fail"

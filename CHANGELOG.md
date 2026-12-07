@@ -72,6 +72,17 @@ All notable changes to Englib are documented here. The format follows
   With bounding boxes, it also proves that every support touches what it carries and every
   door or window touches its wall. Example: a two-storey frame, with six refused models
   (`examples/python/model_references_house.py`).
+- SPICE: `spice_circuit_certificate` reads linear SPICE netlists (R, L, C, V and I, with
+  LTspice `Rser=`) in DC or at one AC frequency, and writes a `circuit` certificate. The
+  `circuit` checker now names the node or branch over its limit. Example:
+  `examples/python/spice_filter.py`.
+- Verilog and VHDL, through Yosys: `logic_schematic_from_yosys` now reads real Yosys output:
+  - all of Yosys's simple gate cells, with new `mux`, `zero` and `one` gates;
+  - flip-flops with a synchronous reset and an enable;
+  - constant bits, and one clock.
+
+  Example: a 4-bit counter written in Verilog, with all 256 rows of its state table proved
+  (`examples/python/logic_schematic_counter4.py`).
 - Sixth kind: `feature-control` (`Manufacturing.FeatureControl`), the GD&T frames of a drawing
   checked against a rule set given as data. The rule set names its sources and says whether it
   was checked against the standard; Englib copies no standard. The first rule set,
