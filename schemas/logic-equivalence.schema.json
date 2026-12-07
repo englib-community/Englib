@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/logic-equivalence.schema.json",
+  "title": "Englib logic-equivalence certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "left",
+    "right",
+    "proof"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "logic-equivalence"
+    },
+    "source": {
+      "type": "string"
+    },
+    "left": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "outputs",
+        "gates"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "inputs",
+              "output"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "and",
+                  "or",
+                  "nand",
+                  "nor",
+                  "xor",
+                  "xnor",
+                  "not",
+                  "buf",
+                  "mux",
+                  "zero",
+                  "one"
+                ]
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "output": {
+                "type": "string"
+              },
+              "delay": {
+                "$ref": "#/$defs/rat"
+              },
+              "minDelay": {
+                "$ref": "#/$defs/rat"
+              }
+            }
+          }
+        },
+        "flipFlops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "d",
+              "q"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "d": {
+                "type": "string"
+              },
+              "q": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "right": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "outputs",
+        "gates"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "type",
+              "inputs",
+              "output"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "and",
+                  "or",
+                  "nand",
+                  "nor",
+                  "xor",
+                  "xnor",
+                  "not",
+                  "buf",
+                  "mux",
+                  "zero",
+                  "one"
+                ]
+              },
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "output": {
+                "type": "string"
+              },
+              "delay": {
+                "$ref": "#/$defs/rat"
+              },
+              "minDelay": {
+                "$ref": "#/$defs/rat"
+              }
+            }
+          }
+        },
+        "flipFlops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "d",
+              "q"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "d": {
+                "type": "string"
+              },
+              "q": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "proof": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

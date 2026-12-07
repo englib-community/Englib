@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads 127 kinds of certificates, told apart by the `kind` field.
+Englib reads 128 kinds of certificates, told apart by the `kind` field.
 
 **Schemas.** Every kind has a JSON Schema, published on the website at
 `https://englib-community.github.io/Englib/schemas/<kind>.schema.json` (the file names are in
@@ -1208,6 +1208,42 @@ and a 2-bit counter with its timing. The refused versions:
 - a fan-out limit that is broken;
 - a clock too fast for the longest path;
 - a hold time longer than the shortest path.
+
+# Logic-equivalence certificates
+
+A `logic-equivalence` certificate says that two netlists do the same thing: the same outputs
+and the same next state, for every input and every state. It is for circuits too large for a
+truth table (a 16-bit adder already has 8.6 billion rows). Schema:
+[`schemas/logic-equivalence.schema.json`](../schemas/logic-equivalence.schema.json);
+definitions: `Englib/Electronics/Equivalence.lean`, `Englib/Cert/Electronics/Equivalence.lean`.
+
+- `left`, `right`: two netlists, each with the `inputs`, `outputs`, `gates` and `flipFlops`
+  fields of a `logic-schematic` certificate. They must have the same inputs (same names, same
+  order), the same number of outputs and the same number of flip-flops; outputs and flip-flops
+  are matched in order.
+- `proof`: an LRAT proof, as text, that the *miter* has no solution. The miter has one
+  variable per net, clauses that say each gate does its job, and a clause that says some
+  output or next-state bit differs. The checker builds it from the two netlists, so the
+  proof must be for exactly that formula (`python/englib_cert/equivalence.py` builds the same
+  one).
+- `source` (optional): for the record.
+
+The proof is checked by `Std.Tactic.BVDecide.LRAT.check`, which Lean's standard library proves
+correct. The solver is not trusted. Only RUP steps are read (what CaDiCaL writes with
+`--lrat`).
+
+Limits:
+- each gate gives `2^k` clauses for `k` inputs, so very wide gates make the formula large;
+- flip-flops are matched one to one: two designs whose states are encoded differently (after
+  retiming or FSM re-encoding) cannot be compared this way;
+- reading the netlists from the designs stays under "evidence still needed", as do timing and
+  electrical levels.
+
+Example: [`logic_equivalence_adders.py`](../examples/python/logic_equivalence_adders.py), a
+16-bit ripple-carry adder against a Kogge-Stone adder. The refused versions:
+- a Kogge-Stone adder with one wrong wire: the solver finds an input where they differ, so no
+  certificate is made;
+- the right proof put next to the wrong adder: the checker refuses it.
 
 # Model-references certificates
 

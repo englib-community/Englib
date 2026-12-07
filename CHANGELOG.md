@@ -83,6 +83,14 @@ All notable changes to Englib are documented here. The format follows
 
   Example: a 4-bit counter written in Verilog, with all 256 rows of its state table proved
   (`examples/python/logic_schematic_counter4.py`).
+- Seventh kind: `logic-equivalence` (`Electronics.Equivalence`): two netlists give the same
+  outputs and next state for every input and state, even when a truth table would be far too
+  long. The checker builds the formula itself (a miter) and checks a SAT solver's LRAT proof
+  with Lean's own verified LRAT checker. Producer `logic_equivalence_certificate` (runs
+  CaDiCaL, which comes with Lean; if the netlists differ, it gives an input where they do).
+  Example: a 16-bit ripple-carry adder against a Kogge-Stone adder (33 inputs, 8.6 billion
+  rows), with a wrong adder and a misused proof refused
+  (`examples/python/logic_equivalence_adders.py`).
 - Sixth kind: `feature-control` (`Manufacturing.FeatureControl`), the GD&T frames of a drawing
   checked against a rule set given as data. The rule set names its sources and says whether it
   was checked against the standard; Englib copies no standard. The first rule set,

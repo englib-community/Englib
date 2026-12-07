@@ -76,6 +76,7 @@
         "linear-system",
         "loan",
         "logic",
+        "logic-equivalence",
         "logic-schematic",
         "lp-optimal",
         "main-circuit",
@@ -1171,6 +1172,21 @@
       },
       "then": {
         "$ref": "logic.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "logic-equivalence"
+          }
+        }
+      },
+      "then": {
+        "$ref": "logic-equivalence.schema.json"
       }
     },
     {

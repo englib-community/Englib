@@ -1947,6 +1947,17 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
     C.arrivalOk D (fun i => if i = 2 then 2 else if i = 3 then 1 else 0) &&
     !C.arrivalOk D (fun i => if i ≥ 2 then 1 else 0)
 
+-- A NOT gate and a NAND of the input with itself do the same: CaDiCaL's proof is accepted.
+-- No proof, or the proof against a different pair, is refused.
+#guard
+  let L : Netlist.Circuit := ⟨1, 0, [(.not, [0])], [], [1]⟩
+  let R : Netlist.Circuit := ⟨1, 0, [(.nand, [0, 0])], [], [1]⟩
+  let B : Netlist.Circuit := ⟨1, 0, [(.buf, [0])], [], [1]⟩
+  match Cert.parseLRAT "12 1 3 0 3 0\n12 d 3 4 5 0\n13 -1 -3 0 6 0\n13 d 6 0\n\
+      14 -3 0 11 13 10 1 0\n15 1 0 14 12 0\n16 2 0 14 11 7 0\n17 0 15 16 2 0\n" with
+  | .ok p => Netlist.equivOk L R p && !Netlist.equivOk L R #[] && !Netlist.equivOk L B p
+  | .error _ => false
+
 -- Two cross-coupled NAND gates (an SR latch) with no flip-flop: a combinational loop.
 #guard
   let C : Netlist.Circuit := ⟨2, 0, [(.nand, [0, 3]), (.nand, [1, 2])], [], [2, 3]⟩

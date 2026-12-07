@@ -352,19 +352,22 @@ def bitsOf (what : String) (s : String) (len : ℕ) : Except String (List Bool) 
 /-- Show bits as a string of `0` and `1`. -/
 def showBits (l : List Bool) : String := String.ofList (l.map fun b => if b then '1' else '0')
 
-/-- Validate a raw `logic-schematic` certificate. -/
-def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSchematic := do
-  unless c.kind = "logic-schematic" do
-    throw s!"kind: expected \"logic-schematic\", got \"{c.kind}\""
-  let ffs := c.flipFlops.getD #[]
+/-- A netlist read from its parts, numbered: the circuit, the name of each net, and the gates in
+the order the circuit uses (as indices into `gates`). It refuses two drivers on a net, a
+floating input, a wrong number of inputs on a gate, and a loop with no flip-flop. -/
+def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
+    (ffs : Array FlipFlopLit) :
+    Except String (Netlist.Circuit × Array String × Array ℕ) := do
   -- Drivers: the inputs, the flip-flops and the gates.
   let drivers : Array (String × String) :=
-    c.inputs.map (fun s => (s, s!"input {s}")) ++ ffs.map (fun f => (f.q, f.id)) ++
-      c.gates.map fun g => (g.output, g.id)
-  for d in drivers, i in [0:drivers.size] do
-    if let some e := (drivers.extract 0 i).find? (·.1 = d.1) then
-      throw s!"net {d.1}: two drivers, {e.2} and {d.2}. Two outputs are shorted together"
-  for g in c.gates do
+    inputs.map (fun s => (s, s!"input {s}")) ++ ffs.map (fun f => (f.q, f.id)) ++
+      gates.map fun g => (g.output, g.id)
+  let mut driverOf : Std.HashMap String String := {}
+  for d in drivers do
+    if let some e := driverOf[d.1]? then
+      throw s!"net {d.1}: two drivers, {e} and {d.2}. Two outputs are shorted together"
+    driverOf := driverOf.insert d.1 d.2
+  for g in gates do
     let some op := logicOp? g.type
       | throw s!"gate {g.id}: type must be and, or, nand, nor, xor, xnor, not, buf, mux, zero \
           or one, not \"{g.type}\""
@@ -377,35 +380,46 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
       unless g.inputs.size = 0 do throw s!"gate {g.id}: a constant {g.type} has no input"
     else
       unless 2 ≤ g.inputs.size do throw s!"gate {g.id}: a {g.type} gate has two inputs or more"
-  let driven := drivers.map (·.1)
   let undriven (what net : String) : Except String Unit := do
-    unless driven.contains net do
+    unless driverOf.contains net do
       throw s!"{what}: reads the net {net}, which nothing drives (a floating input)"
-  for g in c.gates do
+  for g in gates do
     for s in g.inputs do undriven s!"gate {g.id}" s
   for f in ffs do undriven s!"flip-flop {f.id}" f.d
-  for s in c.outputs do undriven s!"output {s}" s
-  -- Order the gates: each reads only inputs, flip-flop outputs and gates placed before it.
-  let mut known : Array String := c.inputs ++ ffs.map (·.q)
+  for s in outputs do undriven s!"output {s}" s
+  -- Order the gates, in rounds: each round takes, in their listed order, the gates that read
+  -- only inputs, flip-flop outputs and gates placed before.
+  let mut known : Array String := inputs ++ ffs.map (·.q)
+  let mut num : Std.HashMap String ℕ := {}
+  for s in known, i in [0:known.size] do num := num.insert s i
   let mut order : Array ℕ := #[]
-  let mut left : List ℕ := List.range c.gates.size
+  let mut left : Array ℕ := Array.range gates.size
   while !left.isEmpty do
-    let ready := left.filter fun k => c.gates[k]!.inputs.all known.contains
+    let ready := left.filter fun k => gates[k]!.inputs.all num.contains
     if ready.isEmpty then
-      let names := left.map fun k => c.gates[k]!.id
+      let names := left.toList.map fun k => gates[k]!.id
       throw s!"combinational loop: the gates {names} read each other's outputs with no \
         flip-flop in between"
     for k in ready do
       order := order.push k
-      known := known.push c.gates[k]!.output
-    left := left.filter fun k => !ready.contains k
-  let idx (s : String) : ℕ := (known.idxOf? s).getD known.size
-  let gates := order.toList.map fun k =>
-    let g := c.gates[k]!
+      num := num.insert gates[k]!.output known.size
+      known := known.push gates[k]!.output
+    left := left.filter fun k => !num.contains gates[k]!.output
+  let idx (s : String) : ℕ := num.getD s known.size
+  let gs := order.toList.map fun k =>
+    let g := gates[k]!
     (((logicOp? g.type).getD .buf), g.inputs.toList.map idx)
   let C : Netlist.Circuit :=
-    { nIn := c.inputs.size, nFF := ffs.size, gates := gates,
-      ffD := ffs.toList.map (idx ·.d), outs := c.outputs.toList.map idx }
+    { nIn := inputs.size, nFF := ffs.size, gates := gs,
+      ffD := ffs.toList.map (idx ·.d), outs := outputs.toList.map idx }
+  pure (C, known, order)
+
+/-- Validate a raw `logic-schematic` certificate. -/
+def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSchematic := do
+  unless c.kind = "logic-schematic" do
+    throw s!"kind: expected \"logic-schematic\", got \"{c.kind}\""
+  let ffs := c.flipFlops.getD #[]
+  let (C, known, order) ← readNetlist c.inputs c.outputs c.gates ffs
   -- Fan-out, with messages.
   if let some m := c.maxFanout then
     for i in [0:C.size] do

@@ -96,6 +96,7 @@ import Englib.Cert.Core.FlowBalance
 import Englib.Cert.Electronics.Netlist
 import Englib.Cert.Building.ModelReferences
 import Englib.Cert.Manufacturing.FeatureControl
+import Englib.Cert.Electronics.Equivalence
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Deadweight
 import Englib.Cert.Maritime.Floating
@@ -161,7 +162,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `combinations`,
 `linear-system`, `plastic-collapse`, `lp-optimal`,
 `dimension-chain`, `circuit-topology`, `flow-network-balance`, `logic-schematic`,
-`model-references`, `feature-control`,
+`model-references`, `feature-control`, `logic-equivalence`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
@@ -1060,6 +1061,22 @@ def run (args : List String) : IO UInt32 := do
           (s!"  ({V.C.gates.length} gates, {V.C.nFF} flip-flops: one driver per net, no " ++
             s!"loop without a flip-flop, {fan}, {V.rows.length} table rows hold" ++
             s!"{if V.complete then " (complete)" else ""}{tim}; " ++
+            s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "logic-equivalence" then
+      match verifyLogicEquivalenceJson contents with
+      | .ok V =>
+        let evidence := ["the two netlists were read correctly from the designs (the \
+            extraction step)",
+          "the flip-flops of the two netlists are matched in the order given",
+          "timing, voltage levels and loading are not checked"]
+        report true [("kind", kind), ("verdict", "equivalent"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.L.gates.length} and {V.R.gates.length} gates, {V.L.nIn} inputs, " ++
+            s!"{V.L.nFF} flip-flops: the same outputs and next state for every input and " ++
+            s!"state, by a checked SAT proof of {V.proof.size} steps; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

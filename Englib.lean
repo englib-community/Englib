@@ -120,6 +120,7 @@ import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
 import Englib.Cert.Electronics.Amplifier
 import Englib.Cert.Electronics.Divider
+import Englib.Cert.Electronics.Equivalence
 import Englib.Cert.Electronics.Logic
 import Englib.Cert.Electronics.Netlist
 import Englib.Cert.Environmental.HazardQuotient
@@ -344,6 +345,7 @@ import Englib.Electronics.Converter
 import Englib.Electronics.CurrentLoop
 import Englib.Electronics.Diode
 import Englib.Electronics.Divider
+import Englib.Electronics.Equivalence
 import Englib.Electronics.Filter
 import Englib.Electronics.Logic
 import Englib.Electronics.Matching
