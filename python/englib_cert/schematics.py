@@ -102,7 +102,8 @@ def logic_schematic_certificate(*, inputs, outputs, gates, flip_flops=(), max_fa
 
     ``gates``: ``(id, type, [input nets], output net)`` tuples, or dicts. ``type`` is ``and``,
     ``or``, ``nand``, ``nor``, ``xor``, ``xnor`` (two inputs or more), ``not`` or ``buf``.
-    ``flip_flops``: ``(id, d net, q net)`` D flip-flops. ``max_fanout``: the largest number of
+    ``flip_flops``: ``(id, d net, q net)`` D flip-flops, or ``(id, d, q, init)`` with the
+    value after reset (0 or 1). ``max_fanout``: the largest number of
     inputs a net may feed (from the data sheet of the logic family). ``table``: rows to check,
     as dicts with ``inputs``, ``state``, ``outputs``, ``next`` (strings of 0 and 1); see
     ``logic_truth_table`` to make them from a Python function. When the table lists every
@@ -125,7 +126,9 @@ def logic_schematic_certificate(*, inputs, outputs, gates, flip_flops=(), max_fa
                      for g in gates]
     if flip_flops:
         cert["flipFlops"] = [dict(f) if isinstance(f, dict) else
-                             {"id": f[0], "d": f[1], "q": f[2]} for f in flip_flops]
+                             dict({"id": f[0], "d": f[1], "q": f[2]},
+                                  **({"init": f[3]} if len(f) > 3 else {}))
+                             for f in flip_flops]
     if max_fanout is not None:
         cert["maxFanout"] = int(max_fanout)
     if table:

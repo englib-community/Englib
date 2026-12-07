@@ -97,6 +97,13 @@
           },
           "q": {
             "type": "string"
+          },
+          "init": {
+            "enum": [
+              0,
+              1
+            ],
+            "description": "Value after reset (used by logic-equivalence after reset)."
           }
         }
       }

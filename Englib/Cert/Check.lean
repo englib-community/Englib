@@ -1067,10 +1067,10 @@ def run (args : List String) : IO UInt32 := do
         report false [("kind", kind), ("error", e)] s!": {e}"
     else if kind == "logic-equivalence" then
       match verifyLogicEquivalenceJson contents with
-      | .ok V =>
+      | .ok (.inl V) =>
         let evidence := ["the two netlists were read correctly from the designs (the \
             extraction step)",
-          "the flip-flops of the two netlists are matched in the order given",
+          "the flip-flops of the two netlists are matched as given",
           "timing, voltage levels and loading are not checked"]
         report true [("kind", kind), ("verdict", "equivalent"),
           ("evidenceNeeded", toJson evidence)]
@@ -1078,6 +1078,17 @@ def run (args : List String) : IO UInt32 := do
             s!"{V.L.nFF} flip-flops: the same outputs and next state for every input and " ++
             s!"state, by a checked SAT proof of {V.proof.size} steps; " ++
             s!"evidence still needed: {evidence})")
+      | .ok (.inr V) =>
+        let evidence := ["the two netlists were read correctly from the designs (the \
+            extraction step)",
+          "the flip-flops really start in the reset values given",
+          "timing, voltage levels and loading are not checked"]
+        report true [("kind", kind), ("verdict", "equivalent after reset"),
+          ("evidenceNeeded", toJson evidence)]
+          (s!"  ({V.L.gates.length} and {V.R.gates.length} gates, {V.L.nFF} and " ++
+            s!"{V.R.nFF} flip-flops: the same outputs at every clock step after reset, for " ++
+            s!"every input sequence, by k-induction with k = {V.k} (checked SAT proofs of " ++
+            s!"{V.pb.size} and {V.ps.size} steps); evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

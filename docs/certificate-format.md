@@ -1232,10 +1232,30 @@ The proof is checked by `Std.Tactic.BVDecide.LRAT.check`, which Lean's standard 
 correct. The solver is not trusted. Only RUP steps are read (what CaDiCaL writes with
 `--lrat`).
 
+Inputs are matched by name. Outputs are matched by name when both netlists use the same
+output names, else in their order. Flip-flops are matched by `id` when both use the same ids,
+else in their order.
+
+**After reset.** Add `depth` (a number `k`) and `stepProof`, and give each flip-flop its value
+after reset (`"init": 0` or `1`). The claim is then: started from these reset values, the two
+netlists give the same outputs at every clock step, for every sequence of inputs. The
+flip-flops need not match, and their numbers may differ. The proof is by k-induction:
+- `proof`: the outputs agree in the first `k` clock steps after reset;
+- `stepProof`: from any states, `k` clock steps where the outputs agree are always followed
+  by one where they agree.
+
+The producer `logic_equivalence_certificate(left, right, depth="auto")` tries k = 1, 2, … .
+If the two differ after reset, it raises `NotEquivalent` with an input sequence. If the step
+does not close up to `max_depth` (states that are never reached can cause this, even when the
+two do agree), it raises `StepFails`.
+
 Limits:
-- each gate gives `2^k` clauses for `k` inputs, so very wide gates make the formula large;
-- flip-flops are matched one to one: two designs whose states are encoded differently (after
-  retiming or FSM re-encoding) cannot be compared this way;
+- XOR, XNOR and MUX gates give one clause per row of their table (`2^k` for `k` inputs), so a
+  very wide XOR makes the formula large. AND, NAND, OR and NOR give `k + 1` clauses;
+- without `depth`, flip-flops are matched one to one and every state is compared, reached or
+  not;
+- with `depth`, the step may not close for designs that agree only thanks to states never
+  being reached; Englib then gives no certificate (it never accepts a wrong one);
 - reading the netlists from the designs stays under "evidence still needed", as do timing and
   electrical levels.
 
@@ -1244,6 +1264,14 @@ Example: [`logic_equivalence_adders.py`](../examples/python/logic_equivalence_ad
 - a Kogge-Stone adder with one wrong wire: the solver finds an input where they differ, so no
   certificate is made;
 - the right proof put next to the wrong adder: the checker refuses it.
+
+Example after reset:
+[`logic_equivalence_counters.py`](../examples/python/logic_equivalence_counters.py), a 4-bit
+binary counter against a 4-bit Gray-code counter that shows the count in binary. Here k = 1.
+The refused versions:
+- the Gray counter with one flip-flop reset to 1: the solver finds an input where the two
+  differ, so no certificate is made;
+- the right proofs with a wrong reset value written in the certificate: the checker refuses it.
 
 # Model-references certificates
 

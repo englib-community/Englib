@@ -108,6 +108,8 @@ structure FlipFlopLit where
   d : String
   /-- The net it drives (its Q output). -/
   q : String
+  /-- Its value after reset, 0 or 1 (read by `logic-equivalence` after reset; optional). -/
+  init : Option ℕ := none
   deriving FromJson, ToJson, Inhabited
 
 /-- A row of the truth table or state table (untrusted). -/

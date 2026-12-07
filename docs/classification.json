@@ -524,6 +524,7 @@
     "Electronics.Matching": "400913",
     "Electronics.Netlist": "400902",
     "Electronics.Equivalence": "400902",
+    "Electronics.SeqEquivalence": "400902",
     "Electronics.Parallel": "400903",
     "Electronics.Photodiode": "400909",
     "Electronics.Quantizer": "400905",

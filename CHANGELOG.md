@@ -91,6 +91,14 @@ All notable changes to Englib are documented here. The format follows
   Example: a 16-bit ripple-carry adder against a Kogge-Stone adder (33 inputs, 8.6 billion
   rows), with a wrong adder and a misused proof refused
   (`examples/python/logic_equivalence_adders.py`).
+  AND, NAND, OR and NOR gates give `k + 1` clauses, not `2^k`, so wide gates stay small.
+  Inputs are matched by name; outputs and flip-flops too, when both netlists use the same
+  names.
+  **After reset** (`Electronics.SeqEquivalence`): with `depth` and `stepProof`, two netlists
+  whose flip-flops do not match (a binary and a Gray-code counter; a re-encoded state machine)
+  are proved to give the same outputs at every clock step after reset, for every input
+  sequence, by k-induction. Flip-flops take an `init` value. The producer tries k = 1, 2, …
+  with `depth="auto"`. Example: `examples/python/logic_equivalence_counters.py`.
 - Sixth kind: `feature-control` (`Manufacturing.FeatureControl`), the GD&T frames of a drawing
   checked against a rule set given as data. The rule set names its sources and says whether it
   was checked against the standard; Englib copies no standard. The first rule set,

@@ -355,6 +355,7 @@ import Englib.Electronics.Photodiode
 import Englib.Electronics.Quantizer
 import Englib.Electronics.QuantumGates
 import Englib.Electronics.Sensor
+import Englib.Electronics.SeqEquivalence
 import Englib.Electronics.SolarCell
 import Englib.Electronics.Switching
 import Englib.Electronics.TestCoverage
