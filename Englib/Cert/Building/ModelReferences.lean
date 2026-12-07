@@ -47,6 +47,14 @@ open Lean
 
 namespace Englib.Cert
 
+/-- A bounding box (untrusted): lowest and highest corners, `[x, y, z]`. -/
+structure BoxLit where
+  /-- Lowest corner. -/
+  lo : Array RatLit
+  /-- Highest corner. -/
+  hi : Array RatLit
+  deriving FromJson, ToJson, Inhabited
+
 /-- An element of the model (untrusted). -/
 structure ModelElementLit where
   /-- Its identifier in the model (a tag, or an IFC GlobalId). -/
@@ -63,6 +71,8 @@ structure ModelElementLit where
   foundation : Option Bool := none
   /-- The structural elements that carry it (none if left out). -/
   supportedBy : Option (Array String) := none
+  /-- Its bounding box (optional). -/
+  box : Option BoxLit := none
   deriving FromJson, ToJson, Inhabited
 
 /-- Raw (untrusted) certificate. -/
@@ -87,6 +97,8 @@ structure VerifiedModelRefs where
   refs : M.refsOk = true
   /-- **Proof**: the load paths. -/
   paths : M.loadPathOk = true
+  /-- **Proof**: the positions. -/
+  place : M.placeOk = true
 
 namespace VerifiedModelRefs
 
@@ -111,7 +123,38 @@ theorem support_ok {k j : ℕ} (hk : k < V.M.n) (hj : j ∈ V.M.sup k) :
 theorem grounded {k : ℕ} (hk : k < V.M.n) (hs : V.M.struct k = true) : V.M.Grounded k :=
   ModelRefs.Model.grounded V.paths hk hs
 
+/-- **Every support touches what it carries**, when both have boxes. -/
+theorem support_touches {k j : ℕ} (hk : k < V.M.n) (hj : j ∈ V.M.sup k)
+    {x y : Clash.Box ℚ} (hx : V.M.box k = some x) (hy : V.M.box j = some y) :
+    ∃ p, Clash.Mem p x ∧ Clash.Mem p y :=
+  ModelRefs.Model.support_touches V.place V.refs hk hj hx hy
+
+/-- **Every hosted element touches its host**, when both have boxes. -/
+theorem host_touches {k j : ℕ} (hk : k < V.M.n) (hj : V.M.host k = some j)
+    {x y : Clash.Box ℚ} (hx : V.M.box k = some x) (hy : V.M.box j = some y) :
+    ∃ p, Clash.Mem p x ∧ Clash.Mem p y :=
+  ModelRefs.Model.host_touches V.place V.refs hk hj hx hy
+
 end VerifiedModelRefs
+
+/-- Read a box. -/
+def boxOf (what : String) (b : BoxLit) : Except String (Clash.Box ℚ) := do
+  checkVector s!"{what}: box lo" b.lo 3
+  checkVector s!"{what}: box hi" b.hi 3
+  let lo := b.lo.map (·.toRat)
+  let hi := b.hi.map (·.toRat)
+  for i in [0:3] do
+    unless decide (lo[i]! ≤ hi[i]!) do
+      throw s!"{what}: the box's lowest corner is above its highest one"
+  pure ⟨fun i => lo[i]!, fun i => hi[i]!⟩
+
+/-- Where two boxes fail to touch: the first axis with a gap, and its size. -/
+def boxGap (x y : Clash.Box ℚ) : String :=
+  match (List.finRange 3).find? (fun i => !(decide (x.lo i ≤ y.hi i ∧ y.lo i ≤ x.hi i))) with
+  | some i =>
+    let gap := max (x.lo i - y.hi i) (y.lo i - x.hi i)
+    s!"a gap of {showDec gap 3} along {["x", "y", "z"][i]!}"
+  | none => "no gap"
 
 /-- Validate a raw `model-references` certificate. -/
 def verifyModelRefs (c : ModelRefsLit) : Except String VerifiedModelRefs := do
@@ -149,6 +192,19 @@ def verifyModelRefs (c : ModelRefsLit) : Except String VerifiedModelRefs := do
       unless isStruct t do throw s!"{e.id}: supported by {j}, which is not structural"
     if isFound e && !isStruct e then
       throw s!"{e.id}: a foundation must be structural"
+  -- Boxes, with messages.
+  let boxes ← es.mapM fun e => e.box.mapM (boxOf e.id)
+  let boxOfId (nm : String) : Option (Clash.Box ℚ) := ((ids.idxOf? nm).bind (boxes[·]!))
+  for e in es, i in [0:n] do
+    let some x := boxes[i]! | continue
+    if let some h := e.host then
+      if let some y := boxOfId h then
+        unless decide (Clash.Overlap x y) do
+          throw s!"{e.id}: hosted by {h}, but their boxes do not touch ({boxGap x y})"
+    for j in e.supportedBy.getD #[] do
+      if let some y := boxOfId j then
+        unless decide (Clash.Overlap x y) do
+          throw s!"{e.id}: supported by {j}, but their boxes do not touch ({boxGap x y})"
   -- Order: foundations, then structural elements carried by those already placed, then the rest.
   let mut order : Array ℕ := (Array.range n).filter fun i => isFound es[i]!
   let mut placed : Array String := order.map fun i => ids[i]!
@@ -172,9 +228,10 @@ def verifyModelRefs (c : ModelRefsLit) : Except String VerifiedModelRefs := do
     { n := n, isStorey := fun k => (el k).type == "storey", canHost := fun k => canHost (el k),
       storey := fun k => (el k).storey.map idx, host := fun k => (el k).host.map idx,
       struct := fun k => isStruct (el k), found := fun k => isFound (el k),
-      sup := fun k => ((el k).supportedBy.getD #[]).toList.map idx }
-  if h : M.refsOk = true ∧ M.loadPathOk = true then
-    pure ⟨M, (Array.range n).map fun k => (el k).id, h.1, h.2⟩
+      sup := fun k => ((el k).supportedBy.getD #[]).toList.map idx,
+      box := fun k => boxes[order[k]!]! }
+  if h : M.refsOk = true ∧ M.loadPathOk = true ∧ M.placeOk = true then
+    pure ⟨M, (Array.range n).map fun k => (el k).id, h.1, h.2.1, h.2.2⟩
   else
     throw "the check failed"
 

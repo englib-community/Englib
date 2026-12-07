@@ -56,6 +56,32 @@
             "items": {
               "type": "string"
             }
+          },
+          "box": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lo",
+              "hi"
+            ],
+            "properties": {
+              "lo": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "$ref": "#/$defs/rat"
+                }
+              },
+              "hi": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "$ref": "#/$defs/rat"
+                }
+              }
+            }
           }
         }
       }

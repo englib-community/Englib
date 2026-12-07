@@ -69,7 +69,8 @@ All notable changes to Englib are documented here. The format follows
   `clash`. It proves that references to storeys, hosts and supports hold, and that every
   structural element has a load path to a foundation. Producers
   `model_references_certificate` and `model_references_from_ifc` (optional `ifcopenshell`).
-  Example: a two-storey frame, with five refused models
+  With bounding boxes, it also proves that every support touches what it carries and every
+  door or window touches its wall. Example: a two-storey frame, with six refused models
   (`examples/python/model_references_house.py`).
 - Sixth kind: `feature-control` (`Manufacturing.FeatureControl`), the GD&T frames of a drawing
   checked against a rule set given as data. The rule set names its sources and says whether it

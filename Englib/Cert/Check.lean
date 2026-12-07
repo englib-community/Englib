@@ -1086,7 +1086,8 @@ def run (args : List String) : IO UInt32 := do
         let evidence := ["the elements and references were read correctly from the model \
             (the extraction step)",
           "a load path exists; its strength is not checked (that is the structural analysis)",
-          "the positions of the elements are not checked (see the clash kind)"]
+          "boxes that touch do not prove that the shapes inside them touch; a refusal for \
+            boxes that do not touch is certain (see also the clash kind)"]
         let structural := (List.range V.M.n).countP fun k => V.M.struct k
         report true [("kind", kind), ("verdict", "references-hold-load-paths"),
           ("evidenceNeeded", toJson evidence)]

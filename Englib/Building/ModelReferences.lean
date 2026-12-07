@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Englib.Building.Clash
 import Mathlib.Data.List.Basic
 import Mathlib.Order.Basic
+import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Building models: references that hold together, and a load path to the ground
@@ -25,19 +27,22 @@ before it (the reader finds such a numbering, or names an element with no load p
 
 ## Main definitions
 
-* `ModelRefs.Model`, `Model.refsOk`, `Model.loadPathOk`.
+* `ModelRefs.Model`, `Model.refsOk`, `Model.loadPathOk`, `Model.placeOk`.
 * `Model.Grounded`: a chain of supports from an element down to a foundation.
 
 ## Main statements
 
 * `Model.storey_ok`, `Model.host_ok`, `Model.support_ok`: **the references hold together**.
 * `Model.grounded`: **every structural element has a load path to a foundation**.
+* `Model.support_touches`, `Model.host_touches`: with boxes, **every support touches what it
+  carries, and every door or window touches its wall**.
 
 ## Implementation notes
 
-This checks the shape of the model only: that a load path exists, not that it is strong
-enough (that is the job of the structural analysis), nor that the elements are placed where
-the references say (see the `clash` kind for overlaps).
+This checks that a load path exists, not that it is strong enough (that is the job of the
+structural analysis). With boxes, it checks that supports and hosts touch what they carry, using
+the box test of `Building.Clash`; a box is only a bound on the element's shape, so two boxes
+that touch do not prove that the shapes inside them touch.
 
 ## Tags
 
@@ -66,6 +71,8 @@ structure Model where
   found : ℕ → Bool
   /-- The elements that support it. -/
   sup : ℕ → List ℕ
+  /-- Its bounding box (lowest and highest corners), if given. -/
+  box : ℕ → Option (Clash.Box ℚ)
 
 namespace Model
 
@@ -90,6 +97,26 @@ def loadPathOk : Bool :=
   (List.range M.n).all fun k =>
     (!M.found k || M.struct k) &&
       (!M.struct k || M.found k || (M.sup k).any fun j => decide (j < k) && M.struct j)
+
+/-- The box of element `k`, if given, has its lowest corner below its highest one. -/
+def boxOk (k : ℕ) : Bool :=
+  match M.box k with
+  | some b => decide (∀ i, b.lo i ≤ b.hi i)
+  | none => true
+
+/-- Elements `a` and `b` touch (their boxes share a point), when both boxes are given. -/
+def touch (a b : ℕ) : Bool :=
+  match M.box a, M.box b with
+  | some x, some y => decide (Clash.Overlap x y)
+  | _, _ => true
+
+/-- The position check: every box is well formed; every element touches its host and each of
+its supports, when their boxes are given. -/
+def placeOk : Bool :=
+  (List.range M.n).all fun k =>
+    M.boxOk k && (match M.host k with
+      | some h => M.touch k h
+      | none => true) && (M.sup k).all (M.touch k)
 
 /-- A load path from element `k` down to a foundation. -/
 inductive Grounded : ℕ → Prop
@@ -138,6 +165,37 @@ theorem grounded (h : M.loadPathOk = true) {k : ℕ} (hk : k < M.n) (hs : M.stru
     rcases hk' with hf | ⟨j, hj, hjk, hjs⟩
     · exact .found hf
     · exact .step hj (ih j hjk (by omega) hjs)
+
+/-- What the position check gives for two elements with boxes: they share a point. -/
+theorem touch_common (h : M.placeOk = true) {a b : ℕ} (ha : a < M.n) (hb : b < M.n)
+    (ht : M.touch a b = true) {x y : Clash.Box ℚ} (hx : M.box a = some x)
+    (hy : M.box b = some y) : ∃ p, Clash.Mem p x ∧ Clash.Mem p y := by
+  simp only [placeOk, List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
+  have hxa := (h a ha).1.1
+  have hyb := (h b hb).1.1
+  simp only [boxOk, hx, hy, decide_eq_true_eq] at hxa hyb
+  simp only [touch, hx, hy, decide_eq_true_eq] at ht
+  exact Clash.overlap_common hxa hyb ht
+
+/-- **Every support touches what it carries**: when both have boxes, they share a point. -/
+theorem support_touches (h : M.placeOk = true) (hr : M.refsOk = true) {k j : ℕ}
+    (hk : k < M.n) (hj : j ∈ M.sup k) {x y : Clash.Box ℚ} (hx : M.box k = some x)
+    (hy : M.box j = some y) : ∃ p, Clash.Mem p x ∧ Clash.Mem p y := by
+  have ht : M.touch k j = true := by
+    simp only [placeOk, List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
+    exact (h k hk).2 j hj
+  exact touch_common h hk (support_ok hr hk hj).1 ht hx hy
+
+/-- **Every hosted element touches its host**: when both have boxes, they share a point. -/
+theorem host_touches (h : M.placeOk = true) (hr : M.refsOk = true) {k j : ℕ}
+    (hk : k < M.n) (hj : M.host k = some j) {x y : Clash.Box ℚ} (hx : M.box k = some x)
+    (hy : M.box j = some y) : ∃ p, Clash.Mem p x ∧ Clash.Mem p y := by
+  have ht : M.touch k j = true := by
+    simp only [placeOk, List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
+    have := (h k hk).1.2
+    simp only [hj] at this
+    exact this
+  exact touch_common h hk (host_ok hr hk hj).1 ht hx hy
 
 end Model
 

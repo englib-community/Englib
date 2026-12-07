@@ -16,6 +16,36 @@
   {
    "id": "F1",
    "type": "footing",
+   "box": {
+    "lo": [
+     {
+      "num": -1,
+      "den": 2
+     },
+     {
+      "num": -1,
+      "den": 2
+     },
+     {
+      "num": -1,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 1,
+      "den": 2
+     },
+     {
+      "num": 1,
+      "den": 2
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "foundation": true
@@ -23,6 +53,36 @@
   {
    "id": "F2",
    "type": "footing",
+   "box": {
+    "lo": [
+     {
+      "num": 11,
+      "den": 2
+     },
+     {
+      "num": -1,
+      "den": 2
+     },
+     {
+      "num": -1,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 13,
+      "den": 2
+     },
+     {
+      "num": 1,
+      "den": 2
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "foundation": true
@@ -30,6 +90,36 @@
   {
    "id": "F3",
    "type": "footing",
+   "box": {
+    "lo": [
+     {
+      "num": -1,
+      "den": 2
+     },
+     {
+      "num": 7,
+      "den": 2
+     },
+     {
+      "num": -1,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 1,
+      "den": 2
+     },
+     {
+      "num": 9,
+      "den": 2
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "foundation": true
@@ -37,6 +127,36 @@
   {
    "id": "F4",
    "type": "footing",
+   "box": {
+    "lo": [
+     {
+      "num": 11,
+      "den": 2
+     },
+     {
+      "num": 7,
+      "den": 2
+     },
+     {
+      "num": -1,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 13,
+      "den": 2
+     },
+     {
+      "num": 9,
+      "den": 2
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "foundation": true
@@ -44,6 +164,36 @@
   {
    "id": "C1",
    "type": "column",
+   "box": {
+    "lo": [
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 3,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "supportedBy": [
@@ -53,6 +203,36 @@
   {
    "id": "C2",
    "type": "column",
+   "box": {
+    "lo": [
+     {
+      "num": 117,
+      "den": 20
+     },
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 123,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "supportedBy": [
@@ -62,6 +242,36 @@
   {
    "id": "C3",
    "type": "column",
+   "box": {
+    "lo": [
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": 77,
+      "den": 20
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 3,
+      "den": 20
+     },
+     {
+      "num": 83,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "supportedBy": [
@@ -71,6 +281,36 @@
   {
    "id": "C4",
    "type": "column",
+   "box": {
+    "lo": [
+     {
+      "num": 117,
+      "den": 20
+     },
+     {
+      "num": 77,
+      "den": 20
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 123,
+      "den": 20
+     },
+     {
+      "num": 83,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0",
    "structural": true,
    "supportedBy": [
@@ -80,6 +320,36 @@
   {
    "id": "B1",
    "type": "beam",
+   "box": {
+    "lo": [
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 123,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 20
+     },
+     {
+      "num": 7,
+      "den": 2
+     }
+    ]
+   },
    "storey": "L1",
    "structural": true,
    "supportedBy": [
@@ -90,6 +360,36 @@
   {
    "id": "B2",
    "type": "beam",
+   "box": {
+    "lo": [
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": 77,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 123,
+      "den": 20
+     },
+     {
+      "num": 83,
+      "den": 20
+     },
+     {
+      "num": 7,
+      "den": 2
+     }
+    ]
+   },
    "storey": "L1",
    "structural": true,
    "supportedBy": [
@@ -100,6 +400,36 @@
   {
    "id": "S1",
    "type": "slab",
+   "box": {
+    "lo": [
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": 7,
+      "den": 2
+     }
+    ],
+    "hi": [
+     {
+      "num": 123,
+      "den": 20
+     },
+     {
+      "num": 83,
+      "den": 20
+     },
+     {
+      "num": 37,
+      "den": 10
+     }
+    ]
+   },
    "storey": "L1",
    "structural": true,
    "supportedBy": [
@@ -110,6 +440,36 @@
   {
    "id": "C5",
    "type": "column",
+   "box": {
+    "lo": [
+     {
+      "num": 57,
+      "den": 20
+     },
+     {
+      "num": -3,
+      "den": 20
+     },
+     {
+      "num": 7,
+      "den": 2
+     }
+    ],
+    "hi": [
+     {
+      "num": 63,
+      "den": 20
+     },
+     {
+      "num": 3,
+      "den": 20
+     },
+     {
+      "num": 6,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L1",
    "structural": true,
    "supportedBy": [
@@ -119,6 +479,36 @@
   {
    "id": "C6",
    "type": "column",
+   "box": {
+    "lo": [
+     {
+      "num": 57,
+      "den": 20
+     },
+     {
+      "num": 77,
+      "den": 20
+     },
+     {
+      "num": 7,
+      "den": 2
+     }
+    ],
+    "hi": [
+     {
+      "num": 63,
+      "den": 20
+     },
+     {
+      "num": 83,
+      "den": 20
+     },
+     {
+      "num": 6,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L1",
    "structural": true,
    "supportedBy": [
@@ -128,22 +518,142 @@
   {
    "id": "W1",
    "type": "wall",
+   "box": {
+    "lo": [
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": -1,
+      "den": 10
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 6,
+      "den": 1
+     },
+     {
+      "num": 1,
+      "den": 10
+     },
+     {
+      "num": 3,
+      "den": 1
+     }
+    ]
+   },
    "storey": "L0"
   },
   {
    "id": "W2",
    "type": "wall",
+   "box": {
+    "lo": [
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 39,
+      "den": 10
+     },
+     {
+      "num": 37,
+      "den": 10
+     }
+    ],
+    "hi": [
+     {
+      "num": 6,
+      "den": 1
+     },
+     {
+      "num": 41,
+      "den": 10
+     },
+     {
+      "num": 13,
+      "den": 2
+     }
+    ]
+   },
    "storey": "L1"
   },
   {
    "id": "D1",
    "type": "door",
+   "box": {
+    "lo": [
+     {
+      "num": 2,
+      "den": 1
+     },
+     {
+      "num": -1,
+      "den": 10
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    "hi": [
+     {
+      "num": 3,
+      "den": 1
+     },
+     {
+      "num": 1,
+      "den": 10
+     },
+     {
+      "num": 21,
+      "den": 10
+     }
+    ]
+   },
    "storey": "L2",
    "host": "W1"
   },
   {
    "id": "N1",
    "type": "window",
+   "box": {
+    "lo": [
+     {
+      "num": 2,
+      "den": 1
+     },
+     {
+      "num": 39,
+      "den": 10
+     },
+     {
+      "num": 9,
+      "den": 2
+     }
+    ],
+    "hi": [
+     {
+      "num": 3,
+      "den": 1
+     },
+     {
+      "num": 41,
+      "den": 10
+     },
+     {
+      "num": 11,
+      "den": 2
+     }
+    ]
+   },
    "storey": "L1",
    "host": "W2"
   }

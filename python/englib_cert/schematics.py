@@ -233,18 +233,28 @@ def model_references_certificate(*, elements, host_types=None, source=None) -> d
     ``elements``: dicts with ``id``, ``type`` (an element of type ``"storey"`` is a storey) and
     optionally ``storey``, ``host`` (the element that hosts it: a door's wall), ``structural``,
     ``foundation`` and ``supportedBy`` (a list of ids). ``host_types``: the types that can host
-    (any type but ``storey`` if None). The checker proves that every reference holds and that
-    every structural element has a load path to a foundation."""
+    (any type but ``storey`` if None). An element may also have a ``box``: ``(lo, hi)``, its
+    lowest and highest corners ``(x, y, z)``. The checker proves that every reference holds,
+    that every structural element has a load path to a foundation, and, where boxes are given,
+    that every support and every host touches what it carries."""
     cert = {"kind": "model-references"}
     if source is not None:
         cert["source"] = source
     if host_types is not None:
         cert["hostTypes"] = list(host_types)
-    cert["elements"] = [dict(e) for e in elements]
+    out = []
+    for e in elements:
+        d = dict(e)
+        if "box" in d:
+            b = d["box"]
+            lo, hi = (b["lo"], b["hi"]) if isinstance(b, dict) else b
+            d["box"] = {"lo": [_rat(v) for v in lo], "hi": [_rat(v) for v in hi]}
+        out.append(d)
+    cert["elements"] = out
     return cert
 
 
-def model_references_from_ifc(path, *, supports=None, host_types=None) -> dict:
+def model_references_from_ifc(path, *, supports=None, host_types=None, boxes=None) -> dict:
     """A ``model-references`` certificate from an IFC file (needs the optional package
     ``ifcopenshell``).
 
@@ -257,7 +267,8 @@ def model_references_from_ifc(path, *, supports=None, host_types=None) -> dict:
     (``IfcBuildingStorey`` becomes ``storey``).
 
     IFC files seldom record which element carries which: give ``supports`` as a mapping from an
-    element id to the ids that support it (from the structural model or a table)."""
+    element id to the ids that support it (from the structural model or a table). ``boxes``
+    (optional) maps an element id to its bounding box ``(lo, hi)``."""
     try:
         import ifcopenshell
         import ifcopenshell.util.element as ifc_element
@@ -306,6 +317,8 @@ def model_references_from_ifc(path, *, supports=None, host_types=None) -> dict:
             d["foundation"] = True
         if d["id"] in supports:
             d["supportedBy"] = list(supports[d["id"]])
+        if boxes and d["id"] in boxes:
+            d["box"] = boxes[d["id"]]
         elements.append(d)
     return model_references_certificate(elements=elements, host_types=host_types,
                                         source=f"{path} (IFC {f.schema})")

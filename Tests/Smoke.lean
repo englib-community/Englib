@@ -1956,10 +1956,18 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- support, none.
 #guard
   let M (s : ℕ → List ℕ) : ModelRefs.Model := ⟨3, fun _ => false, fun _ => false,
-    fun _ => none, fun _ => none, fun _ => true, fun k => k = 0, s⟩
+    fun _ => none, fun _ => none, fun _ => true, fun k => k = 0, s, fun _ => none⟩
   (M fun k => if k = 0 then [] else [k - 1]).loadPathOk &&
     (M fun k => if k = 0 then [] else [k - 1]).refsOk &&
     !(M fun k => if k = 2 then [1] else []).loadPathOk
+
+-- A column box from height 0 to 3 under a beam box from 3 to 3.5 touch; one from 3.1 does not.
+#guard
+  let M (z : ℚ) : ModelRefs.Model := ⟨2, fun _ => false, fun _ => false, fun _ => none,
+    fun _ => none, fun _ => true, fun k => k = 0, fun k => if k = 1 then [0] else [],
+    fun k => some (if k = 0 then ⟨fun _ => 0, fun i => if i = 2 then 3 else 1⟩
+      else ⟨fun i => if i = 2 then z else 0, fun i => if i = 2 then z + 1 / 2 else 1⟩)⟩
+  (M 3).placeOk && !(M (31 / 10)).placeOk
 
 -- GD&T rules: symbol 0 (flatness) takes no datum, symbol 1 (position) needs one. A drawing with
 -- two datums: flatness with none and position on datums 0 and 1 pass; flatness on datum 0 fails.
