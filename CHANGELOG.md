@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Refusals now say what to change:
+  - timing: the slowest path, gate by gate, and the shortest clock period that works; for hold,
+    the delay to add;
+  - `tolerance`: which part to tighten and to what, the share every tolerance would need, or
+    the shift of the nominal sum that makes today's tolerances fit;
+  - `dimension-chain`: the dimensions that set the failing distance, and a new tolerance of
+    one of them that passes (only the side that falls short changes).
 - `robust`: with `"margins": true`, the checker also proves how far the result stays from the
   limits and how far each input range can grow before a limit is reached, and ranks the inputs
   by how much they change the result (`RobustMargins`). Example: `robust_margins_beam.py`.

@@ -79,6 +79,14 @@ where
   /-- `-q` rounded down to `d` decimals, so that its negation is `q` rounded up. -/
   showDecNeg (q : ℚ) (d : ℕ) : ℚ := ((-q) * (10 ^ d : ℕ)).floor / (10 ^ d : ℕ)
 
+/-- A number written briefly: at most 6 decimals, with trailing zeros removed. -/
+def showShort (q : ℚ) : String :=
+  let t := showDec q 6
+  if t.contains '.' then
+    let u := String.ofList (t.toList.reverse.dropWhile (· == '0')).reverse
+    if u.endsWith "." then String.ofList u.toList.dropLast else u
+  else t
+
 /-- Fetch an entry of a vector-shaped array (length is validated separately). -/
 def vecEntry (a : Array RatLit) (i : Nat) : ℚ := (a.getD i default).toRat
 

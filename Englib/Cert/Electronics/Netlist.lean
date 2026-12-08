@@ -290,12 +290,34 @@ def verifyHold (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit) (h
   for j in C.ffD do
     unless decide (h ≤ early j) do
       throw s!"timing: a path is too fast. The net {netName j} can change \
-        {showDec (early j) 3} after the clock edge, but must stay steady until \
-        {showDec h 3} (the hold time of its flip-flop)"
+        {showShort (early j)} after the clock edge, but must stay steady until \
+        {showShort h} (the hold time of its flip-flop). Fix: add at least \
+        {showShort (h - early j)} of delay on this path"
   let first := C.ffD.foldl (fun acc j => min acc (early j)) (early (C.ffD.headD 0))
   if hc : C.earlyOk D early = true ∧ C.ffD.all (fun j => decide (h ≤ early j)) = true then
     pure ⟨D, early, h, first, hc.1, hc.2⟩
   else throw "timing: the hold check failed"
+
+/-- The slowest path to net `j`: the nets from an input or a flip-flop output to `j`, going back
+each time through the gate input that arrives last (arrival times `arr`). -/
+def slowPath (C : Netlist.Circuit) (arr : ℕ → ℚ) (j : ℕ) : List ℕ := Id.run do
+  let mut path := [j]
+  let mut cur := j
+  for _ in [0:C.gates.length] do
+    if cur < C.base then break
+    match C.gates[cur - C.base]? with
+    | some (_, i :: ins) =>
+      cur := ins.foldl (fun b x => if arr b < arr x then x else b) i
+      path := cur :: path
+    | _ => break
+  return path
+
+/-- A slow path in words, with the delay of each gate: `a → n3 (+12) → q (+20)`. -/
+def pathText (C : Netlist.Circuit) (arr : ℕ → ℚ) (netName : ℕ → String) (path : List ℕ) :
+    String :=
+  " → ".intercalate (path.zipIdx.map fun (n, k) =>
+    if k = 0 || n < C.base then netName n
+    else s!"{netName n} (+{showShort (arr n - arr (path.getD (k - 1) n))})")
 
 /-- Check the timing of `C`, whose gates are those of `gs` in order. -/
 def verifyTiming (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit)
@@ -315,17 +337,21 @@ def verifyTiming (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit)
   let period := t.period.toRat
   let setup := t.setup.toRat
   let worst := C.ffD.foldl (fun acc j => max acc (arr j)) 0
-  for j in C.ffD do
-    unless decide (arr j + setup ≤ period) do
-      throw s!"timing: the clock is too fast. The net {netName j} reaches its flip-flop \
-        {showDec (arr j) 3} after the clock edge, but must arrive by \
-        {showDec (period - setup) 3} (the clock period minus the set-up time)"
+  let slowest := C.ffD.foldl (fun b j => if arr b < arr j then j else b) (C.ffD.headD 0)
+  unless C.ffD.isEmpty || decide (arr slowest + setup ≤ period) do
+    throw s!"timing: the clock is too fast. The slowest path reaches the flip-flop input \
+      {netName slowest} {showShort (arr slowest)} after the clock edge; with the set-up time \
+      {showShort setup}, the clock period must be at least {showShort (arr slowest + setup)} \
+      (now {showShort period}). Fix: that clock period, or make this path \
+      {showShort (arr slowest + setup - period)} faster: \
+      {pathText C arr netName (slowPath C arr slowest)}"
   let required := t.outputRequired.map (·.toRat)
   if let some q := required then
-    for j in C.outs do
-      unless decide (arr j ≤ q) do
-        throw s!"timing: the output {netName j} settles at {showDec (arr j) 3}, later than \
-          required, {showDec q 3}"
+    let late := C.outs.foldl (fun b j => if arr b < arr j then j else b) (C.outs.headD 0)
+    unless C.outs.isEmpty || decide (arr late ≤ q) do
+      throw s!"timing: the output {netName late} settles at {showShort (arr late)}, later than \
+        required, {showShort q}. Fix: make this path {showShort (arr late - q)} faster, or \
+        require {showShort (arr late)}: {pathText C arr netName (slowPath C arr late)}"
   if h : C.arrivalOk D arr = true ∧ C.ffD.all (fun j => decide (arr j + setup ≤ period)) = true
   then
     if ho : ∀ q, required = some q → C.outs.all (fun j => decide (arr j ≤ q)) = true then

@@ -205,14 +205,6 @@ def marginSteps : ℕ := 12
 /-- Significant digits kept in margins and fixes. -/
 def niceDigits : ℕ := 3
 
-/-- A number written briefly: at most 6 decimals, with trailing zeros removed. -/
-def showShort (q : ℚ) : String :=
-  let t := showDec q 6
-  if t.contains '.' then
-    let u := String.ofList (t.toList.reverse.dropWhile (· == '0')).reverse
-    if u.endsWith "." then String.ofList u.toList.dropLast else u
-  else t
-
 /-- The power of ten `10^e` with `niceDigits` digits before it in `q > 0`: `q · 10^e` is
 between `10^(niceDigits − 1)` and `10^niceDigits`. -/
 def niceExp (q : ℚ) : ℤ := Id.run do

@@ -74,6 +74,37 @@ theorem VerifiedTolerance.mem (V : VerifiedTolerance) {x : Fin V.n → ℝ}
     (V.stack.low : ℝ) ≤ ∑ i, (V.stack.weight i : ℝ) * x i ∧
       ∑ i, (V.stack.weight i : ℝ) * x i ≤ V.stack.high := Uncertainty.Stack.mem V.ok hx
 
+/-- What would make a tolerance stack pass, computed exactly: the part whose tolerance to
+tighten (the one that adds the most), the share to which every tolerance would have to shrink,
+and the shift of the nominal sum that would centre it between the limits. -/
+def toleranceFixes (w nom tol : List ℚ) (low high : ℚ) : String :=
+  let mid := (List.zipWith (· * ·) w nom).sum
+  let worst := (List.zipWith (fun a t => |a| * t) w tol).sum
+  let centre := (low + high) / 2
+  let allowed := min (high - mid) (mid - low)
+  if allowed < 0 then
+    s!" The nominal sum {showShort mid} is already outside the limits: change the nominal \
+      values first, for example move the sum by {showShort (centre - mid)} to the middle of the \
+      limits"
+  else
+    let need := worst - allowed
+    let parts := (List.zipWith (fun a t => |a| * t) w tol).zipIdx
+    let (big, i) := parts.foldl (fun b p => if b.1 < p.1 then p else b) (0, 0)
+    let wi := |w.getD i 1|
+    let ti := tol.getD i 0
+    let one := if need < big && 0 < wi then
+        [s!"tighten part {i + 1} from ±{showShort ti} to ±{showShort (ti - need / wi)}"]
+      else []
+    let pct := ((allowed / worst * 1000).floor : ℚ) / 10
+    let all := if 0 < worst then [s!"tighten every tolerance to {showShort pct}% of what it is \
+      now"] else []
+    let shift := if 2 * worst ≤ high - low && mid ≠ centre then
+        [s!"move the nominal sum by {showShort (centre - mid)} to the middle of the limits \
+          (then today's tolerances fit)"]
+      else []
+    let fixes := one ++ all ++ shift
+    if fixes.isEmpty then "" else s!" Fix: {", or ".intercalate fixes}"
+
 /-- Validate a raw `tolerance` certificate. -/
 def verifyTolerance (c : ToleranceLit) : Except String VerifiedTolerance := do
   unless c.kind = "tolerance" do throw s!"kind: expected \"tolerance\", got \"{c.kind}\""
@@ -87,8 +118,12 @@ def verifyTolerance (c : ToleranceLit) : Except String VerifiedTolerance := do
   if h : t.Check then pure ⟨_, t, h⟩
   else
     unless decide (∀ i, 0 ≤ t.tolerance i) do throw "parts: a tolerance is negative"
-    throw (s!"the sum can be anywhere from {t.middle - t.worst} to {t.middle + t.worst}, " ++
-      s!"beyond the limits {t.low} and {t.high}")
+    let w := c.parts.toList.map (·.weight.toRat)
+    let nom := c.parts.toList.map (·.nominal.toRat)
+    let tol := c.parts.toList.map (·.tolerance.toRat)
+    throw (s!"the sum can be anywhere from {showShort (t.middle - t.worst)} to " ++
+      s!"{showShort (t.middle + t.worst)}, beyond the limits {showShort t.low} and " ++
+      s!"{showShort t.high}.{toleranceFixes w nom tol t.low t.high}")
 
 /-- Parse a JSON string and `verifyTolerance` it. -/
 def verifyToleranceJson (s : String) : Except String VerifiedTolerance := do

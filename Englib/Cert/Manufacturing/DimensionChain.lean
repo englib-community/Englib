@@ -167,6 +167,44 @@ theorem requirement_holds {r : ℕ × ℕ × ℚ × ℚ} (hr : r ∈ V.reqs) {v 
 
 end VerifiedDimChain
 
+/-- A deviation with its sign: `+0.1`, `-0.1`, `+0`. -/
+def showDev (q : ℚ) : String := if 0 ≤ q then s!"+{showShort q}" else showShort q
+
+/-- What would make a requirement from feature `a` to feature `b` pass, computed exactly: the
+dimensions that set this distance, and a change of the deviations of one of them (only the side
+that falls short) that passes. `ids` names the dimensions in chain order, `u` is the unit text.
+-/
+def chainFix (C : DimChain.Chain) (ids : Array String) (u : String) (a b : ℕ) (lo hi : ℚ) :
+    String := Id.run do
+  let needLow := max 0 (lo - C.lowGap a b)     -- how much the shortest distance must grow
+  let needHigh := max 0 (C.highGap a b - hi)   -- how much the longest distance must shrink
+  let mut used : List String := []
+  let mut best : Option (ℚ × String) := none
+  for j in List.range (C.n - 1) do
+    let c := C.coef b j - C.coef a j
+    if c = 0 then continue
+    let d := C.dim j
+    let id := ids.getD j s!"{j}"
+    let now := s!"{showShort d.nom} {showDev d.lo}/{showDev d.hi}{u}"
+    used := used ++ [s!"{id} ({now})"]
+    -- a longer dimension (c > 0) lengthens the distance; a shorter one (c < 0) shortens it
+    let (lo', hi') := if 0 < c then (d.lo + needLow, d.hi - needHigh)
+      else (d.lo + needHigh, d.hi - needLow)
+    if hi' < lo' then continue
+    let C' : DimChain.Chain := ⟨C.n, fun i => if i = j then { d with lo := lo', hi := hi' }
+      else C.dim i⟩
+    unless lo ≤ C'.lowGap a b && C'.highGap a b ≤ hi do continue
+    let width := d.hi - d.lo
+    if best.all (·.1 < width) then
+      best := some (width, s!"make {id} {showShort d.nom} {showDev lo'}/{showDev hi'}{u} \
+        (now {now})")
+  let usedText := if used.isEmpty then "" else
+    s!" The dimensions that set this distance: {", ".intercalate used}."
+  let fixText := match best with
+    | some (_, t) => s!" Fix with one dimension: {t}."
+    | none => " No single dimension can fix it: tighten several, or change a nominal value."
+  return usedText ++ fixText
+
 /-- Validate a raw `dimension-chain` certificate. -/
 def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
   unless c.kind = "dimension-chain" do
@@ -235,6 +273,7 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
     ⟨num[a]!, num[b]!, d.nominal.toRat, d.lower.toRat, d.upper.toRat⟩
   let C : DimChain.Chain := ⟨n, fun i => dims.getD i ⟨0, 0, 0, 0, 0⟩⟩
   let names := order.map fun k => c.features[k]!
+  let dimIds : Array String := dimOrder.map fun j => c.dimensions[j]!.id
   let refL ← refs.toList.mapM fun r => do
     pure (num[← idx s!"reference {r.id}" r.«from»]!, num[← idx s!"reference {r.id}" r.«to»]!,
       r.nominal.toRat)
@@ -245,16 +284,16 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
   for r in refs, (a, b, v) in refL do
     let got := nomPos b - nomPos a
     unless decide (got = v) do
-      throw s!"reference {r.id}: does not add up. The dimensions give {showDec got 6}{u} from \
-        \"{r.«from»}\" to \"{r.«to»}\", the reference says {showDec v 6}{u}"
+      throw s!"reference {r.id}: does not add up. The dimensions give {showShort got}{u} from \
+        \"{r.«from»}\" to \"{r.«to»}\", the reference says {showShort v}{u}"
   for r in reqs, (a, b, lo, hi) in reqL do
     let gl := C.lowGap a b
     let gh := C.highGap a b
     unless decide (lo ≤ gl ∧ gh ≤ hi) do
       throw s!"requirement {r.id}: not met in the worst case. From \"{r.«from»}\" to \
-        \"{r.«to»}\", the dimensions allow {showDec gl 6}{u} to {showDec gh 6}{u}; the limit is \
-        {showDec lo 6}{u} to {showDec hi 6}{u}. A part with every dimension within its \
-        tolerance can break it"
+        \"{r.«to»}\", the dimensions allow {showShort gl}{u} to {showShort gh}{u}; the limit is \
+        {showShort lo}{u} to {showShort hi}{u}. A part with every dimension within its \
+        tolerance can break it.{chainFix C dimIds u a b lo hi}"
   if h : C.treeOk = true ∧
       refL.all (fun r => decide (r.1 < C.n ∧ r.2.1 < C.n ∧
         C.pos (fun i => (C.dim i).nom) r.2.1 - C.pos (fun i => (C.dim i).nom) r.1 = r.2.2)) =
