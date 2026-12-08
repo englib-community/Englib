@@ -126,8 +126,14 @@ def _enc_gates(trips, f):
 def miter(left, right):
     """The miter of two netlists (``right`` already aligned), as in ``Netlist.miter``: (clauses, number of variables,
     names). A clause is a list of (variable, polarity), variables from 0."""
-    bl, gl, fl, ol, nl = _number(left)
-    br, gr, fr, orr, nr = _number(right)
+    return miter_numbered(_number(left), _number(right))
+
+
+def miter_numbered(numl, numr):
+    """``miter`` for netlists already numbered as Lean numbers them: each a tuple (base, gates
+    as (op, inputs), ffD, outs, names)."""
+    bl, gl, fl, ol, nl = numl
+    br, gr, fr, orr, nr = numr
     size_l = bl + len(gl)
     rvar = lambda i: i if i < br else size_l + (i - br)
     pairs = list(zip(ol + fl, orr + fr))

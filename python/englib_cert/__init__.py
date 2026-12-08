@@ -3872,7 +3872,8 @@ from .schematics import (flow_network_certificate, flow_network_from_csv,  # noq
                          model_references_from_ifc)
 from .drawing_rules import GDT_DATUM_RULES, feature_control_certificate  # noqa: E402,F401
 from .spice import spice_circuit_certificate, spice_parse  # noqa: E402,F401
-from .arithmetic import (adder_spec, adder_steps, bits,  # noqa: E402,F401
+from .arithmetic import (adder_spec, adder_steps, bits, final_adder_step,  # noqa: E402,F401
+                         find_final_adder,
                          logic_arithmetic_certificate, multiplier_spec, word)
 from .sparse import (nested_dissection, solve_spd,  # noqa: E402,F401
                      sparse_system_certificate)

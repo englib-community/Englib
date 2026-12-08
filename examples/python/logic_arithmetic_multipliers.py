@@ -14,13 +14,21 @@ Englib checks every rule on the adder's few gates (all 8 input values). Then the
 cancel between neighbouring adders, and the polynomials stay small: about ``2·n²`` terms for
 an ``n``-bit multiplier.
 
+Synthesis tools end a multiplier with a fast adder (carry look-ahead, parallel prefix). Its
+polynomials blow up. The producer finds that adder and proves, with a SAT solver, that it gives
+the same outputs as a ripple-carry adder; Englib checks the solver's proof (LRAT) and then uses
+``sum + 2^n · carry out = a + b`` in one step.
+
 Proved here:
 * an 8 × 8 array multiplier (AND gates and rows of adders): ``p = a · b``, exactly;
-* a 16-bit ripple-carry adder without its carry out: ``s = a + b + cin`` modulo ``2^16``.
+* a 16-bit ripple-carry adder without its carry out: ``s = a + b + cin`` modulo ``2^16``;
+* a 16 × 16 multiplier with a carry-save array and a Kogge-Stone final adder: ``p = a · b``,
+  exactly.
 
 Refused:
 * the multiplier with two output bits swapped in the formula;
-* the multiplier certificate with a wrong rule (carry weight 1 instead of 2).
+* the multiplier certificate with a wrong rule (carry weight 1 instead of 2);
+* the fast multiplier with two sum bits of its adder claim swapped.
 
 Usage:
     python3 logic_arithmetic_multipliers.py            # build, check, print a summary
@@ -39,6 +47,7 @@ from englib_cert import (ENGLIB_HOME, adder_spec, bits, check, logic_arithmetic_
 
 BITS = 8          # multiplier width
 ADDER_BITS = 16   # adder width
+FAST_BITS = 16    # width of the multiplier with a fast final adder
 
 
 def array_multiplier(n):
@@ -81,6 +90,51 @@ def array_multiplier(n):
     return {"inputs": bits("a", n) + bits("b", n), "outputs": bits("p", 2 * n), "gates": gates}
 
 
+def fast_multiplier(n):
+    """An ``n × n`` multiplier as synthesis tools build it: a carry-save array (rows of adders
+    whose carries go to the next row, not along the row) leaves two words, which a
+    Kogge-Stone adder (a parallel prefix adder, ``log₂ n`` levels) adds."""
+    gates = []
+
+    def gate(op, ins):
+        out = f"t{len(gates)}"
+        gates.append({"id": f"g{len(gates)}", "type": op, "inputs": ins, "output": out})
+        return out
+
+    def add(xs):
+        xs = [x for x in xs if x is not None]
+        if len(xs) == 1:
+            return xs[0], None
+        if len(xs) == 2:
+            return gate("xor", xs), gate("and", xs)
+        t = gate("xor", xs[:2])
+        return (gate("xor", [t, xs[2]]),
+                gate("or", [gate("and", xs[:2]), gate("and", [t, xs[2]])]))
+
+    pp = [[gate("and", [f"a[{i}]", f"b[{j}]"]) for i in range(n)] for j in range(n)]
+    s, c, out = pp[0] + [None], [None] * n, [pp[0][0]]
+    for j in range(1, n):
+        cells = [add([pp[j][i], s[i + 1], c[i]]) for i in range(n)]
+        s, c = [x for x, _ in cells] + [None], [y for _, y in cells]
+        out.append(s[0])
+    a, b = s[1:n], c[:n - 1]                       # the two words left, from bit n
+    g = [gate("and", [x, y]) for x, y in zip(a, b)]
+    p = [gate("xor", [x, y]) for x, y in zip(a, b)]
+    big_g, big_p, d = list(g), list(p), 1
+    while d < len(a):                              # prefix levels: spans 1, 2, 4, …
+        g2, p2 = list(big_g), list(big_p)
+        for i in range(d, len(a)):
+            g2[i] = gate("or", [big_g[i], gate("and", [big_p[i], big_g[i - d]])])
+            p2[i] = gate("and", [big_p[i], big_p[i - d]])
+        big_g, big_p, d = g2, p2, 2 * d
+    out.append(p[0])
+    out += [gate("xor", [p[i], big_g[i - 1]]) for i in range(1, len(a))]
+    out.append(big_g[-1])                          # the carry out is the top bit
+    for i, o in enumerate(out):
+        gates.append({"id": f"o{i}", "type": "buf", "inputs": [o], "output": f"p[{i}]"})
+    return {"inputs": bits("a", n) + bits("b", n), "outputs": bits("p", 2 * n), "gates": gates}
+
+
 def ripple_adder(n):
     """An ``n``-bit ripple-carry adder with carry in; the carry out is not an output."""
     gates, carry = [], "cin"
@@ -107,15 +161,27 @@ def main() -> int:
         ripple_adder(ADDER_BITS),
         *adder_spec(bits("a", ADDER_BITS), bits("b", ADDER_BITS), bits("s", ADDER_BITS), "cin"),
         modulus_bits=ADDER_BITS, source=f"{ADDER_BITS}-bit ripple-carry adder")
-    good = {"logic_arithmetic_multiplier": mult, "logic_arithmetic_adder": adder}
+    fa, fb, fp = bits("a", FAST_BITS), bits("b", FAST_BITS), bits("p", 2 * FAST_BITS)
+    fast = logic_arithmetic_certificate(
+        fast_multiplier(FAST_BITS), *multiplier_spec(fa, fb, fp), steps="final-adder",
+        source=f"{FAST_BITS} x {FAST_BITS} multiplier, carry-save array and Kogge-Stone adder")
+    claim = fast["steps"][0]["adder"]
+    print(f"fast multiplier: {len(fast['netlist']['gates'])} gates, final adder of "
+          f"{len(claim['s'])} bits ({len(claim['cone'])} gates) proved by SAT")
+    good = {"logic_arithmetic_multiplier": mult, "logic_arithmetic_adder": adder,
+            "logic_arithmetic_fast_multiplier": fast}
     swapped = json.loads(json.dumps(mult))
     nets = swapped["lhs"][0]["words"][0]["nets"]
     nets[1], nets[2] = nets[2], nets[1]
     bad_rule = json.loads(json.dumps(mult))
     rule = next(s["rule"] for s in bad_rule["steps"] if "rule" in s)
     rule["poly"][-1]["coeff"] = -1
+    bad_adder = json.loads(json.dumps(fast))
+    sums = bad_adder["steps"][0]["adder"]["s"]
+    sums[1], sums[2] = sums[2], sums[1]
     bad = {"logic_arithmetic_multiplier_swapped_bits": swapped,
-           "logic_arithmetic_multiplier_wrong_rule": bad_rule}
+           "logic_arithmetic_multiplier_wrong_rule": bad_rule,
+           "logic_arithmetic_fast_multiplier_wrong_adder": bad_adder}
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(should fail) {k}" for k in bad]
     ok_all = True

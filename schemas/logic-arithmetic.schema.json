@@ -202,13 +202,10 @@
     },
     "steps": {
       "type": "array",
-      "description": "The order in which nets are replaced, with checked rules (for example one per full adder).",
+      "description": "The order in which nets are replaced, with checked rules (for example one per full adder), and adder claims proved by SAT (for fast final adders).",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "net"
-        ],
         "properties": {
           "net": {
             "type": "string"
@@ -256,8 +253,69 @@
                 }
               }
             }
+          },
+          "adder": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "a",
+              "b",
+              "s",
+              "cone",
+              "proof"
+            ],
+            "properties": {
+              "a": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "b": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cin": {
+                "type": "string"
+              },
+              "s": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cout": {
+                "type": "string"
+              },
+              "cone": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "scale": {
+                "type": "integer"
+              },
+              "proof": {
+                "type": "string"
+              }
+            }
           }
-        }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "net"
+            ]
+          },
+          {
+            "required": [
+              "adder"
+            ]
+          }
+        ]
       }
     }
   }

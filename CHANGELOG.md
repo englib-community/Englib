@@ -6,6 +6,16 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `logic-arithmetic`: multipliers with a fast final adder (carry look-ahead, parallel prefix),
+  as synthesis tools build them. A step can claim that a group of gates adds two words; the
+  checker proves it with a SAT proof (LRAT) against a ripple-carry adder that it builds and
+  checks itself, then uses the sum in one step (`Electronics.ArithAdder`, as in the AMulet
+  tools). Yosys multipliers of 8, 16 and 32 bits are now proved in 4 to 10 s; before, 8 bits
+  did not finish in 5 minutes. Producer: `steps="final-adder"` (`find_final_adder`,
+  `final_adder_step`); constants are now replaced as soon as a step reads them. New:
+  `Netlist.Circuit.exists_consistent` (every well formed netlist has values on its nets).
+  Example: a 16 × 16 multiplier with a Kogge-Stone final adder, proved exactly.
+
 - `plate-error`: plates of any shape made of grid cells (an L shape, holes, notches: `cells`),
   and held or insulated per cell side (`insulatedX`, `insulatedY`), so an edge can be held on one
   part and insulated on another. The Python producer builds the balanced flux cell by cell (side

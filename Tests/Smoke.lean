@@ -1970,6 +1970,14 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   Netlist.Arith.arithOk C [⟨1, [⟨[2, 3], false⟩]⟩] rhs 0 [] &&
     !Netlist.Arith.arithOk C [⟨1, [⟨[3, 2], false⟩]⟩] rhs 0 []
 
+-- The reference ripple-carry adder passes its own check, with and without carries in and out;
+-- a claim with no gates and no proof is refused.
+#guard Netlist.Arith.rcaOk 4 true true && Netlist.Arith.rcaOk 4 false false &&
+  Netlist.Arith.rcaOk 1 false true
+#guard
+  let C : Netlist.Circuit := ⟨2, 0, [(.xor, [0, 1])], [], [2]⟩
+  !Netlist.Arith.adderOk C 0 ⟨[0], [1], none, [2], none, [], 1, #[]⟩
+
 -- K = [[2, -1], [-1, 2]] is at least 1/2 stiff (a rounded factor of K - 3/4 I proves it), so
 -- the answer v = (1, 1) of K u = (1, 1) is within the limit 1; claiming 2 or a limit of 1/2 fails.
 #guard

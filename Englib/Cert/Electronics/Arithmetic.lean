@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Electronics.Equivalence
-import Englib.Electronics.Arithmetic
+import Englib.Electronics.ArithAdder
 
 /-!
 # Logic-arithmetic certificates (JSON)
@@ -80,12 +80,37 @@ structure ArithRuleLit where
   cone : Array String
   deriving FromJson, ToJson
 
-/-- A step (untrusted): replace the net by its gate, or by the rule if one is given. -/
+/-- An adder claim (untrusted): the gates between the words `a`, `b` (and a carry in) and the
+sum `s` (and a carry out) add, `s + 2^n · cout = a + b + cin`. Checked by an LRAT proof that
+they give the same outputs as a ripple-carry adder built by the checker. -/
+structure ArithAdderLit where
+  /-- The first word, least significant bit first. -/
+  a : Array String
+  /-- The second word (as long as `a`). -/
+  b : Array String
+  /-- The carry in, if any. -/
+  cin : Option String := none
+  /-- The sum (as long as `a`). -/
+  s : Array String
+  /-- The carry out, if any. -/
+  cout : Option String := none
+  /-- The gate outputs between the inputs and the outputs (any order). -/
+  cone : Array String
+  /-- The multiple of `s + 2^n · cout − a − b − cin` subtracted (default 1). -/
+  scale : Option Int := none
+  /-- The LRAT proof that the cone and the ripple-carry adder agree, as text. -/
+  proof : String
+  deriving FromJson, ToJson
+
+/-- A step (untrusted): replace the net by its gate, or by the rule if one is given; or use an
+adder claim. -/
 structure ArithStepLit where
-  /-- The net replaced. -/
-  net : String
+  /-- The net replaced (not used with `adder`). -/
+  net : Option String := none
   /-- The rule (left out: the net's gate). -/
   rule : Option ArithRuleLit := none
+  /-- An adder claim, used instead of a net. -/
+  adder : Option ArithAdderLit := none
   deriving FromJson, ToJson
 
 /-- Raw (untrusted) certificate. -/
@@ -118,9 +143,9 @@ structure VerifiedLogicArithmetic where
   /-- The modulus (0: exact). -/
   M : ℕ
   /-- The steps. -/
-  steps : List (ℕ × Option Netlist.Arith.Rule)
+  steps : List Netlist.Arith.Step2
   /-- **Proof**: the check. -/
-  ok : Netlist.Arith.arithOk C lhs rhs M steps = true
+  ok : Netlist.Arith.arithOk2 C lhs rhs M steps = true
 
 /-- **The netlist computes the formula**: for every input and state, and any values on the
 nets that obey every gate, `M` divides `left side − right side` (with `M = 0`: the two sides
@@ -129,7 +154,7 @@ theorem VerifiedLogicArithmetic.holds (V : VerifiedLogicArithmetic) {x st w : �
     (hw : V.C.Consistent x st w) :
     (V.M : ℤ) ∣ (V.lhs.map (Netlist.Arith.Term.val w)).sum -
       (V.rhs.map (Netlist.Arith.Term.val w)).sum :=
-  Netlist.Arith.arith_sound V.ok hw
+  Netlist.Arith.arith2_sound V.ok hw
 
 /-- Validate a raw `logic-arithmetic` certificate. -/
 def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogicArithmetic := do
@@ -153,33 +178,69 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
   let net (what n : String) : Except String ℕ := match num[n]? with
     | some i => pure i
     | none => throw s!"{what}: the netlist has no net {n}"
+  let gateOf (what n : String) : Except String ℕ := do
+    let i ← net what n
+    unless C.base ≤ i do throw s!"{what}: {n} is not driven by a gate"
+    pure (i - C.base)
   let steps ← c.steps.toList.mapM fun st => do
-    let y ← net "steps" st.net
+    match st.adder with
+    | some ad => do
+      let what := "steps, adder"
+      let a ← ad.a.toList.mapM (net what)
+      let b ← ad.b.toList.mapM (net what)
+      let s ← ad.s.toList.mapM (net what)
+      let cin ← ad.cin.mapM (net what)
+      let cout ← ad.cout.mapM (net what)
+      let cone ← ad.cone.toList.mapM (gateOf what)
+      let proof ← (parseLRAT ad.proof).mapError (s!"{what}, proof: " ++ ·)
+      let cl : Netlist.Arith.AdderClaim :=
+        ⟨a, b, cin, s, cout, cone.mergeSort, ad.scale.getD 1, proof⟩
+      pure (Netlist.Arith.Step2.adder cl)
+    | none => do
+    let some name := st.net | throw "steps: give a net or an adder"
+    let y ← net "steps" name
     match st.rule with
-    | none => pure (y, none)
+    | none => pure (.base (y, none))
     | some r => do
-      let what := s!"steps, rule for {st.net}"
+      let what := s!"steps, rule for {name}"
       let poly ← r.poly.toList.mapM fun t => do
         let ns ← t.nets.toList.mapM (net what)
         pure (t.coeff, ns.foldl (fun m i => Netlist.Arith.munion m [i]) [])
       let leaves ← r.leaves.toList.mapM (net what)
-      let cone ← r.cone.toList.mapM fun n => do
-        let i ← net what n
-        unless C.base ≤ i do throw s!"{what}: {n} is not driven by a gate"
-        pure (i - C.base)
+      let cone ← r.cone.toList.mapM (gateOf what)
       let rule : Netlist.Arith.Rule :=
         { net := y, poly := Netlist.Arith.pnorm poly, leaves, cone := cone.mergeSort }
-      pure (y, some rule)
+      pure (.base (y, some rule))
   let ga := C.gates.toArray
-  if let some (y, _) := steps.find? fun s => match s.2 with
-      | some rule => !Netlist.Arith.ruleOk ga C.base rule
-      | none => false then
-    throw s!"steps: the rule for {names.getD y "?"} does not hold on its cone of gates"
-  if h : Netlist.Arith.arithOk C lhs rhs M steps = true then
+  for st in steps do
+    match st with
+    | .base (y, some rule) =>
+      unless Netlist.Arith.ruleOk ga C.base rule do
+        throw s!"steps: the rule for {names.getD y "?"} does not hold on its cone of gates"
+    | .base (_, none) => pure ()
+    | .adder cl =>
+      let n := cl.s.length
+      let first := names.getD (cl.s.headD 0) "?"
+      let what := s!"steps, adder with sum from {first}"
+      unless n > 0 && cl.a.length == n && cl.b.length == n do
+        throw s!"{what}: a, b and s must have the same length, above 0"
+      unless Netlist.Arith.copyOk C cl do
+        throw s!"{what}: the cone is not closed (a gate reads a net that is neither an input of \
+          the adder nor in the cone), or an output is not in the cone"
+      unless Netlist.Arith.rcaOk n cl.cin.isSome cl.cout.isSome do
+        throw s!"{what}: the reference ripple-carry adder of {n} bits fails its own check"
+      unless Netlist.equivOk (Netlist.Arith.coneCircuit C cl)
+          (Netlist.Arith.rca n cl.cin.isSome cl.cout.isSome) cl.proof do
+        throw s!"{what}: the proof does not show that the cone and a ripple-carry adder give \
+          the same outputs (the cone is not an adder, or the proof is for another formula)"
+      unless Netlist.Arith.adderOk C M cl do
+        throw s!"{what}: without a carry out the sum holds only modulo 2^{n}; the formula's \
+          modulus must divide scale · 2^{n}"
+  if h : Netlist.Arith.arithOk2 C lhs rhs M steps = true then
     pure { C, lhs, rhs, M, steps, ok := h }
   else
     let r := Netlist.Arith.reduce C (Netlist.Arith.pmod M
-      (steps.foldl (Netlist.Arith.step C ga) (Netlist.Arith.specPoly lhs rhs)))
+      (steps.foldl (Netlist.Arith.step2 C ga) (Netlist.Arith.specPoly lhs rhs)))
     let left := r.filter fun t => !decide ((M : ℤ) ∣ t.1)
     throw s!"the formula does not follow from the gates: after replacing every gate, \
       {left.length} terms remain (for example {left.take 3}); either the netlist does not \

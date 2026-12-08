@@ -1347,16 +1347,40 @@ the polynomial stays at about `2·n²` terms for an `n`-bit multiplier. The Pyth
 `logic_arithmetic_certificate(...)` finds the full and half adders by their truth tables
 (`adder_steps`).
 
+**Fast final adders.** Synthesis tools end a multiplier with a fast adder (carry look-ahead or
+parallel prefix, such as Kogge-Stone). Its polynomials grow too fast for rules. A step can
+instead hold an `adder` claim:
+
+```json
+{ "adder": { "a": ["x0", "x1"], "b": ["y0", "y1"], "s": ["p[2]", "p[3]"], "cout": "p[4]",
+             "cone": ["…the gate outputs between a, b and s…"], "scale": 4,
+             "proof": "…LRAT text…" } }
+```
+
+It says: the gates in `cone` add the words `a` and `b` (least significant bit first), giving
+the sum `s` and the carry out `cout`: `s + 2^n · cout = a + b (+ cin)`. `cin` (a carry in)
+and `cout` are optional. The checker copies the cone into a small netlist of its own (checking
+each gate against the original), builds a ripple-carry adder of the same width, checks by
+algebra that the ripple-carry adder adds, and checks the LRAT `proof` that the copy and the
+ripple-carry adder give the same outputs for every input. It then subtracts `scale` times
+`s + 2^n · cout − a − b − cin` from the polynomial in one step (`scale`, default 1, is the
+weight of the first sum bit in the formula). Without `cout` the relation holds only modulo
+`2^n`, so the formula's modulus must divide `scale · 2^n`. The Python producer finds the adder
+and runs the SAT solver: `logic_arithmetic_certificate(..., steps="final-adder")`.
+
 Speed, measured on array multipliers (AND gates and rows of adders), through the checker run
 in Lean's interpreter: 16 × 16 bits (1,440 gates) in under 5 s; 32 × 32 bits (5,952 gates) in
 8 s; 64 × 64 bits (24,192 gates) in 79 s. For comparison, a SAT proof that two 12 × 12
 multipliers are equal took 84 s, and SAT does not reach 64 bits.
 
+With adder claims: multipliers synthesised by Yosys (`synth -noabc`) of 8, 16 and 32 bits
+(770, 1,534 and 6,277 gates) in 4, 4 and 10 s; a 32 × 32 multiplier with a carry-save array
+and a Kogge-Stone final adder (6,264 gates) in 10 s. Without them, Yosys's 8-bit multiplier
+did not finish in 5 minutes.
+
 **Limits.**
-- Designs whose adders use carry look-ahead logic (for example those made by Yosys or ABC
-  with fast adders) are only partly covered by adder rules: the polynomial still grows too
-  much. The known way out (used by the AMulet tools) is to prove the fast final adder equal to
-  a ripple-carry adder with SAT first; that is not done yet.
+- Designs that ABC has optimised gate by gate lose the shape of their adders: the producer
+  does not find the final adder, and the check does not finish.
 - Wide OR and XOR gates give `2^k` terms for `k` inputs.
 - Reading the netlist from the design stays under "evidence still needed", as do timing and
   voltage levels.

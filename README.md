@@ -321,6 +321,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.Equivalence` | equivalence of two netlists | **the same outputs and next state for every input and state**, from a SAT solver's proof checked by Lean's verified LRAT checker |
 | `Electronics.SeqEquivalence` | equivalence after reset | **the same outputs at every clock step after reset, for every input sequence** (k-induction, two checked SAT proofs, with an invariant if needed); the flip-flops need not match |
 | `Electronics.Arithmetic` | arithmetic circuits (multipliers, adders) | **the outputs compute the formula (for example `p = a · b`) for every input**, by algebra: gate polynomials rewritten from the outputs to the inputs, with adder rules checked on small cones |
+| `Electronics.ArithAdder` | fast adders inside arithmetic circuits | **a group of gates claimed to be an adder adds** (`s + 2^n · cout = a + b + cin`), by a checked SAT proof against a ripple-carry adder that is itself proved by algebra; then multipliers with a carry look-ahead or prefix final adder are proved |
 | `Electronics.Converter` | power converters | output voltage; ripple |
 | `Electronics.Sensor` | measuring bridges | when they read zero |
 | `Electronics.Matching` | cables and loads at radio frequency | **a passive load never reflects more than it receives**; no reflection exactly when matched |
