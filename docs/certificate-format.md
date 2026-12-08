@@ -1336,6 +1336,10 @@ and `b`. No solver proof is needed: the checker proves the formula itself, by al
 - `steps` (optional): the order in which nets are replaced, with *rules*. They only make the
   check fast; they cannot make a wrong formula pass.
 
+**When it fails**, the checker gives an input where the formula is false, the value of each
+side and the wrong output bits, for example: `the formula is false when a = 1, b = 2: the
+netlist gives p = 4, so the left side is 4 but the right side is 2`.
+
 **How the check works.** Each gate is a small polynomial that is true on 0/1 values: AND is
 `a·b`, XOR is `a + b − 2·a·b`, and so on. The checker starts from `left side − right side`
 and replaces each gate's output by its polynomial, from the outputs back to the inputs. Each

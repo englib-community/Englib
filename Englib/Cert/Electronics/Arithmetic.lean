@@ -165,6 +165,131 @@ theorem VerifiedLogicArithmetic.holds_exactly (V : VerifiedLogicArithmetic)
     (V.lhs.map (Netlist.Arith.Term.val w)).sum = (V.rhs.map (Netlist.Arith.Term.val w)).sum :=
   Netlist.Arith.exact_of_dvd he (V.holds hw)
 
+/-- Items joined as in a sentence: `x`, `x and y`, `x, y and z`. -/
+def andList : List String → String
+  | [] => ""
+  | [x] => x
+  | xs => s!"{", ".intercalate xs.dropLast} and {xs.getLast!}"
+
+/-- A word as text: `a` when its nets are `a[0], a[1], …` in order, else its first and last
+net (`t3…t9`). -/
+def wordText (names : Array String) (W : Netlist.Arith.Word) : String :=
+  let parts := W.nets.map fun i => splitBit (names.getD i "?")
+  match parts.head? with
+  | some (base, _) =>
+    if parts.zipIdx.all (fun ((b, j), k) => b == base && j == some k) then base
+    else match W.nets.head?, W.nets.getLast? with
+      | some a, some b =>
+        if a == b then names.getD a "?" else s!"{names.getD a "?"}…{names.getD b "?"}"
+      | _, _ => "(no bits)"
+  | none => "(no bits)"
+
+/-- Why a rule fails, in words: the first cone gate that reads an unknown net, or the first
+values of the leaves for which the polynomial and the net differ. -/
+def ruleFailure (C : Netlist.Circuit) (names : Array String) (r : Netlist.Arith.Rule) : String :=
+  let ga := C.gates.toArray
+  let nm (i : ℕ) := names.getD i "?"
+  match Netlist.Arith.coneKnown ga C.base r.leaves r.cone with
+  | none => "its cone is not closed: a gate in it reads a net that is neither a leaf nor an \
+      earlier gate of the cone"
+  | some known =>
+    if !known.contains r.net then s!"the net {nm r.net} is not in its cone"
+    else match r.poly.find? (fun t => !t.2.all known.contains) with
+    | some t => s!"its polynomial uses {t.2.map nm}, which is not in its cone"
+    | none =>
+      let bad := (Netlist.Circuit.allBits r.leaves.length).find? fun bits =>
+        let v := Netlist.Arith.coneEval ga C.base r.leaves bits r.cone
+        Netlist.Arith.pval v r.poly != Netlist.Arith.bv (v r.net)
+      match bad with
+      | none => "it fails"
+      | some bits =>
+        let v := Netlist.Arith.coneEval ga C.base r.leaves bits r.cone
+        let leaves := (r.leaves.zip bits).map fun (i, b) => s!"{nm i} = {if b then 1 else 0}"
+        s!"when {andList leaves}, the gates give {nm r.net} = {Netlist.Arith.bv (v r.net)} \
+          but the rule says {Netlist.Arith.pval v r.poly}"
+
+/-- An input for which the formula is false, found from what is left after the rewriting:
+take a term with the fewest nets, set those nets to 1 and every other input to 0. Only that
+term then counts, and its coefficient is not a multiple of `M`, so the two sides differ. The
+netlist is simulated on that input to give the values of the words and the wrong output
+bits. `none` if the leftover still has nets driven by gates (it should not). -/
+def arithCounterexample (C : Netlist.Circuit) (names : Array String)
+    (lhs rhs : List Netlist.Arith.Term) (M : ℕ) (left : Netlist.Arith.Poly) : Option String :=
+  match (left.mergeSort fun a b => a.2.length ≤ b.2.length).head? with
+  | none => none
+  | some t =>
+    if !t.2.all (· < C.base) then none else
+    let x := (List.range C.nIn).map fun i => t.2.contains i
+    let st := (List.range C.nFF).map fun j => t.2.contains (C.nIn + j)
+    let a := C.fill x st
+    let w : ℕ → Bool := (a.getD · false)
+    let L := (lhs.map (Netlist.Arith.Term.val w)).sum
+    let R := (rhs.map (Netlist.Arith.Term.val w)).sum
+    if decide ((M : ℤ) ∣ L - R) then none else
+    let ins := onesText ((List.range C.nIn).map (names.getD · "?")) x
+    let words := ((lhs ++ rhs).flatMap (·.words)).foldl (fun acc W =>
+      let txt := s!"{wordText names W} = {W.val w}"
+      if W.nets.all (· < C.nIn) || acc.contains txt then acc else acc ++ [txt]) []
+    let gives := if words.isEmpty then "" else s!" the netlist gives {andList words}, so"
+    let modText := if M = 0 then "" else s!" (and not even modulo {M})"
+    let wrong := match lhs with
+      | [⟨1, [W]⟩] =>
+        if W.signed then "" else
+        let n := W.nets.length
+        let want := R % (2 ^ n : ℤ)
+        let bad := (W.nets.zipIdx).filterMap fun (i, k) =>
+          let should := want / 2 ^ k % 2 == 1
+          if w i != should then
+            some s!"{names.getD i "?"} = {if w i then 1 else 0} (should be \
+              {if should then 1 else 0})"
+          else none
+        if bad.isEmpty then "" else s!" Wrong output bits: {", ".intercalate bad}."
+      | _ => ""
+    some s!"the formula is false when {ins}:{gives} the left side is {L} but the right side \
+      is {R}{modText}.{wrong}"
+
+/-- Bits from a number, least significant first. -/
+def numBits (v n : ℕ) : List Bool := (List.range n).map fun k => v / 2 ^ k % 2 == 1
+
+/-- An input for which an adder claim's gates do not add, found by simulation: every input
+when there are at most `exhaustiveBits` of them, else `tries` inputs from a fixed
+pseudo-random sequence (a linear congruential generator; the constants are Knuth's MMIX
+ones). Returns the claim's words and the wrong sum bits, or `none` if no input was found. -/
+def adderMismatch (C : Netlist.Circuit) (names : Array String) (cl : Netlist.Arith.AdderClaim)
+    (exhaustiveBits tries : ℕ) : Option String :=
+  let L := Netlist.Arith.coneCircuit C cl
+  let n := cl.s.length
+  let k := L.nIn
+  let mul : ℕ := 6364136223846793005
+  let inc : ℕ := 1442695040888963407
+  let seeds : List ℕ := if k ≤ exhaustiveBits then List.range (2 ^ k)
+    else ((List.range tries).foldl (fun (acc : List ℕ × ℕ) _ =>
+      let nx := (acc.2 * mul + inc) % 2 ^ 64
+      (acc.1 ++ [nx % 2 ^ k], nx)) ([], 1)).1
+  let check (v : ℕ) : Option String :=
+    let x := numBits v k
+    let a := L.fill x []
+    let got := L.outs.map (a.getD · false)
+    let av := (List.range n).foldl (fun s i => s + (if x.getD i false then 2 ^ i else 0)) 0
+    let bv := (List.range n).foldl (fun s i => s + (if x.getD (n + i) false then 2 ^ i else 0)) 0
+    let ci := if cl.cin.isSome && x.getD (2 * n) false then 1 else 0
+    let want := numBits (av + bv + ci) (n + 1)
+    let bad := (cl.outs.zip (got.zip want)).filterMap fun (o, g, w) =>
+      if g != w then some s!"{names.getD o "?"} = {if g then 1 else 0} (should be \
+        {if w then 1 else 0})" else none
+    if bad.isEmpty then none else
+      let cinText := if cl.cin.isSome then s!", carry in {ci}" else ""
+      some s!"for {wordText names ⟨cl.a, false⟩} = {av} and {wordText names ⟨cl.b, false⟩} = \
+        {bv}{cinText}, the sum should be {av + bv + ci}, but the gates give \
+        {", ".intercalate bad}"
+  seeds.findSome? check
+
+/-- Inputs of an adder claim tried one by one when there are at most this many. -/
+def adderExhaustiveBits : ℕ := 16
+
+/-- Pseudo-random inputs tried on larger adder claims. -/
+def adderTries : ℕ := 4096
+
 /-- Validate a raw `logic-arithmetic` certificate. -/
 def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogicArithmetic := do
   unless c.kind = "logic-arithmetic" do
@@ -225,7 +350,8 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
     match st with
     | .base (y, some rule) =>
       unless Netlist.Arith.ruleOk ga C.base rule do
-        throw s!"steps: the rule for {names.getD y "?"} does not hold on its cone of gates"
+        throw s!"steps: the rule for {names.getD y "?"} is wrong: \
+          {ruleFailure C names rule}"
     | .base (_, none) => pure ()
     | .adder cl =>
       let n := cl.s.length
@@ -240,8 +366,11 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
         throw s!"{what}: the reference ripple-carry adder of {n} bits fails its own check"
       unless Netlist.equivOk (Netlist.Arith.coneCircuit C cl)
           (Netlist.Arith.rca n cl.cin.isSome cl.cout.isSome) cl.proof do
-        throw s!"{what}: the proof does not show that the cone and a ripple-carry adder give \
-          the same outputs (the cone is not an adder, or the proof is for another formula)"
+        match adderMismatch C names cl adderExhaustiveBits adderTries with
+        | some why => throw s!"{what}: these gates do not add: {why}"
+        | none => throw s!"{what}: the proof is wrong: it does not show that these gates add. \
+            Yet none of {adderTries} tested inputs gives a wrong sum, so the proof may be made \
+            for other gates"
       unless Netlist.Arith.adderOk C M cl do
         throw s!"{what}: without a carry out the sum holds only modulo 2^{n}; the formula's \
           modulus must divide scale · 2^{n}"
@@ -251,9 +380,13 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
     let r := Netlist.Arith.reduce C (Netlist.Arith.pmod M
       (steps.foldl (Netlist.Arith.step2 C ga) (Netlist.Arith.specPoly lhs rhs)))
     let left := r.filter fun t => !decide ((M : ℤ) ∣ t.1)
-    throw s!"the formula does not follow from the gates: after replacing every gate, \
-      {left.length} terms remain (for example {left.take 3}); either the netlist does not \
-      compute the formula, or the formula is written wrongly"
+    match arithCounterexample C names lhs rhs M left with
+    | some why => throw why
+    | none =>
+      let show1 (t : ℤ × List ℕ) := s!"{t.1}·{t.2.map (names.getD · "?")}"
+      throw s!"the formula does not follow from the gates: after replacing every gate, \
+        {left.length} terms are left (for example {(left.take 3).map show1}). Either the \
+        netlist does not compute the formula, or the formula is written wrongly"
 
 /-- Validate a `logic-arithmetic` certificate given as JSON text. -/
 def verifyLogicArithmeticJson (s : String) : Except String VerifiedLogicArithmetic := do

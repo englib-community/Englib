@@ -181,6 +181,99 @@ def resetBits (what : String) (ffs : Array FlipFlopLit) : Except String (List Bo
     | none => throw s!"{what}, flip-flop {f.id}: give its value after reset (init), needed \
         to compare after reset"
 
+/-- Test inputs of `k` bits: all of them when `k ≤ exhaustiveBits`, else `tries` from a fixed
+pseudo-random sequence (a linear congruential generator with Knuth's MMIX constants). Used only
+to explain a refusal, never to accept. -/
+def testInputs (k exhaustiveBits tries : ℕ) : List (List Bool) :=
+  let toBits (v : ℕ) := (List.range k).map fun i => v / 2 ^ i % 2 == 1
+  if k ≤ exhaustiveBits then (List.range (2 ^ k)).map toBits
+  else
+    let mul : ℕ := 6364136223846793005
+    let inc : ℕ := 1442695040888963407
+    let next (x : ℕ) : ℕ := (x * mul + inc) % 2 ^ 64
+    -- one draw gives 32 good bits (the high half); take as many draws as `k` needs
+    let draws := k / 32 + 1
+    ((List.range tries).foldl (fun (acc : List (List Bool) × ℕ) _ =>
+      let (bits, x) := (List.range draws).foldl (fun (p : List Bool × ℕ) _ =>
+        let y := next p.2
+        (p.1 ++ (List.range 32).map (fun i => y / 2 ^ (32 + i) % 2 == 1), y)) ([], acc.2)
+      (acc.1 ++ [bits.take k], x)) ([], 1)).1
+
+/-- Inputs tried one by one, to explain a refusal, when there are at most this many. -/
+def explainExhaustiveBits : ℕ := 16
+
+/-- Pseudo-random inputs (or input sequences) tried, to explain a refusal, otherwise. -/
+def explainTries : ℕ := 4096
+
+/-- The outputs (by name) on which two lists of values differ, in words. -/
+def outputsDiffer (names : List String) (l r : List Bool) : List String :=
+  let bit (b : Bool) := if b then "1" else "0"
+  ((names.zip (l.zip r))).filterMap fun (n, a, b) =>
+    if a != b then some s!"{n} is {bit a} on the left but {bit b} on the right" else none
+
+/-- Why two netlists are not shown equal, found by simulation: an input (and state) for which
+their outputs or next states differ, or a note that none was found. -/
+def combDifference (L R : Netlist.Circuit) (namesL : Array String) : String := Id.run do
+  let ins := (List.range L.nIn).map (namesL.getD · "?")
+  let sts := (List.range L.nFF).map fun j => s!"state bit {j}"
+  let outN := L.outs.map (namesL.getD · "?")
+  for bits in testInputs (L.nIn + L.nFF) explainExhaustiveBits explainTries do
+    let x := bits.take L.nIn
+    let st := bits.drop L.nIn
+    let a := L.fill x st
+    let b := R.fill x st
+    let lo := (L.outs ++ L.ffD).map (a.getD · false)
+    let ro := (R.outs ++ R.ffD).map (b.getD · false)
+    if lo != ro then
+      let why := outputsDiffer (outN ++ (List.range L.nFF).map fun j => s!"next state bit {j}")
+        lo ro
+      return s!"the two netlists are not the same: with {onesText (ins ++ sts) bits}, \
+        {sentenceList why}"
+  return s!"the proof is wrong: it does not show that the netlists always agree. Yet none of \
+    {explainTries} tested inputs makes them differ, so the proof may be made for other netlists"
+
+/-- Clock steps simulated after reset to explain a refusal (at least the proof's depth): an
+invariant can hold in the first steps and fail later. -/
+def explainSteps : ℕ := 32
+
+/-- Why two netlists with flip-flops are not shown equal after reset, found by simulation from
+reset: a sequence of inputs after which the outputs differ, or after which an invariant clause
+is false, or a note that none was found. -/
+def seqDifference (L R : Netlist.Circuit) (namesL namesR : Array String) (k : ℕ)
+    (reset : List Bool × List Bool) (inv : List (List (Bool × ℕ × Bool))) : String := Id.run do
+  let ins := (List.range L.nIn).map (namesL.getD · "?")
+  let outN := L.outs.map (namesL.getD · "?")
+  let steps := max k explainSteps
+  let runs := testInputs (L.nIn * steps) 0 explainTries
+  for seq in runs do
+    let mut sl := reset.1
+    let mut sr := reset.2
+    let mut told : List String := []
+    for t in List.range steps do
+      let x := (seq.drop (t * L.nIn)).take L.nIn
+      told := told ++ [s!"step {t + 1}: {onesText ins x}"]
+      let a := L.fill x sl
+      let b := R.fill x sr
+      let lo := L.outs.map (a.getD · false)
+      let ro := R.outs.map (b.getD · false)
+      if lo != ro then
+        return s!"the two netlists are not the same: at clock step {t + 1} after reset, \
+          {sentenceList (outputsDiffer outN lo ro)}. Inputs used: {"; ".intercalate told}"
+      for cl in inv do
+        let val (side : Bool) (n : ℕ) := if side then b.getD n false else a.getD n false
+        unless cl.any fun (side, n, v) => val side n == v do
+          let nm (side : Bool) (n : ℕ) :=
+            s!"{if side then "right" else "left"} {(if side then namesR else namesL).getD n "?"}"
+          let clauseText := " or ".intercalate (cl.map fun (side, n, v) =>
+            s!"{nm side n} = {if v then 1 else 0}")
+          return s!"the invariant is false: its clause \"{clauseText}\" fails at clock step \
+            {t + 1} after reset. Inputs used: {"; ".intercalate told}"
+      sl := L.ffD.map (a.getD · false)
+      sr := R.ffD.map (b.getD · false)
+  return s!"the proof is wrong: it does not show that the netlists agree in the first {k} \
+    clock steps after reset. Yet none of {explainTries} tested runs of {steps} clock steps \
+    makes them differ or the invariant fail, so the proof may be made for other netlists"
+
 /-- Validate a raw `logic-equivalence` certificate: state by state (`.inl`) or after reset
 (`.inr`). -/
 def verifyLogicEquivalence (c : LogicEquivalenceLit) :
@@ -216,14 +309,13 @@ def verifyLogicEquivalence (c : LogicEquivalenceLit) :
     let pb ← (parseLRAT c.proof).mapError ("proof: " ++ ·)
     let ps ← (parseLRAT sp).mapError ("stepProof: " ++ ·)
     unless Netlist.unrollOk L R k (some (rL, rR)) inv [] (List.range k) pb do
-      throw s!"proof: it does not show that the outputs agree (and the invariant holds) in \
-        the first {k} clock steps after reset (the LRAT check failed). Either they differ, or \
-        the proof is not for this formula"
+      throw (seqDifference L R namesL namesR k (rL, rR) inv)
     if h : Netlist.seqOk L R k (rL, rR) inv pb ps = true then
       return .inr ⟨L, R, k, (rL, rR), inv, pb, ps, h⟩
     else
-      throw s!"stepProof: it does not show that {k} clock steps that agree are followed by one \
-        that agrees (the LRAT check failed)"
+      throw s!"stepProof is wrong: it does not show that when the netlists agree for {k} \
+        clock steps in a row, they also agree at the next step. This often means they agree \
+        only from reset: add an invariant (a fact true in every state reached after reset)"
   unless L.nFF = R.nFF do
     throw s!"the two netlists must have the same number of flip-flops ({L.nFF} and {R.nFF})"
   unless L.outs.length = R.outs.length do
@@ -233,8 +325,7 @@ def verifyLogicEquivalence (c : LogicEquivalenceLit) :
   if h : Netlist.equivOk L R proof = true then
     pure (.inl ⟨L, R, proof, h⟩)
   else
-    throw "the proof does not show that the two netlists always agree (the LRAT check \
-      failed). Either the netlists differ for some input, or the proof is not for this miter"
+    throw (combDifference L R namesL)
 
 /-- Parse a JSON string and `verifyLogicEquivalence` it. -/
 def verifyLogicEquivalenceJson (s : String) :

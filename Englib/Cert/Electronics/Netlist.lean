@@ -289,9 +289,9 @@ def verifyHold (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit) (h
   let h := hold.toRat
   for j in C.ffD do
     unless decide (h ≤ early j) do
-      throw s!"timing: the net {netName j} can change at {showDec (early j) 3} after the \
-        clock edge, before the hold time {showDec h 3} is over. The shortest path through \
-        the gates is too fast"
+      throw s!"timing: a path is too fast. The net {netName j} can change \
+        {showDec (early j) 3} after the clock edge, but must stay steady until \
+        {showDec h 3} (the hold time of its flip-flop)"
   let first := C.ffD.foldl (fun acc j => min acc (early j)) (early (C.ffD.headD 0))
   if hc : C.earlyOk D early = true ∧ C.ffD.all (fun j => decide (h ≤ early j)) = true then
     pure ⟨D, early, h, first, hc.1, hc.2⟩
@@ -317,9 +317,9 @@ def verifyTiming (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit)
   let worst := C.ffD.foldl (fun acc j => max acc (arr j)) 0
   for j in C.ffD do
     unless decide (arr j + setup ≤ period) do
-      throw s!"timing: the net {netName j} reaches a flip-flop input at {showDec (arr j) 3}, \
-        later than the period minus the set-up time, {showDec (period - setup) 3}. The \
-        longest path through the gates is too slow for this clock"
+      throw s!"timing: the clock is too fast. The net {netName j} reaches its flip-flop \
+        {showDec (arr j) 3} after the clock edge, but must arrive by \
+        {showDec (period - setup) 3} (the clock period minus the set-up time)"
   let required := t.outputRequired.map (·.toRat)
   if let some q := required then
     for j in C.outs do
@@ -367,7 +367,8 @@ def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
   let mut driverOf : Std.HashMap String String := {}
   for d in drivers do
     if let some e := driverOf[d.1]? then
-      throw s!"net {d.1}: two drivers, {e} and {d.2}. Two outputs are shorted together"
+      throw s!"net {d.1} is driven by two outputs, {e} and {d.2}: they are shorted \
+        together"
     driverOf := driverOf.insert d.1 d.2
   for g in gates do
     let some op := logicOp? g.type
@@ -384,7 +385,7 @@ def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
       unless 2 ≤ g.inputs.size do throw s!"gate {g.id}: a {g.type} gate has two inputs or more"
   let undriven (what net : String) : Except String Unit := do
     unless driverOf.contains net do
-      throw s!"{what}: reads the net {net}, which nothing drives (a floating input)"
+      throw s!"{what} reads the net {net}, which nothing drives (a floating input)"
   for g in gates do
     for s in g.inputs do undriven s!"gate {g.id}" s
   for f in ffs do undriven s!"flip-flop {f.id}" f.d
@@ -413,8 +414,8 @@ def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
       if waiting[r]! = 0 then queue := queue.push r
   if queue.size < gates.size then
     let names := ((Array.range gates.size).filter (waiting[·]! ≠ 0)).toList.map (gates[·]!.id)
-    throw s!"combinational loop: the gates {names} read each other's outputs with no \
-      flip-flop in between"
+    throw s!"combinational loop: the gates {", ".intercalate names} read each other's \
+      outputs with no flip-flop in between"
   let order := (Array.range gates.size).qsort fun a b =>
     depth[a]! < depth[b]! || (depth[a]! = depth[b]! && a < b)
   let mut known : Array String := inputs ++ ffs.map (·.q)
@@ -432,6 +433,37 @@ def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
       ffD := ffs.toList.map (idx ·.d), outs := outputs.toList.map idx }
   pure (C, known, order)
 
+/-- Names joined as in a sentence: `x`, `x and y`, `x, y and z`. -/
+def sentenceList : List String → String
+  | [] => ""
+  | [x] => x
+  | xs => s!"{", ".intercalate xs.dropLast} and {xs.getLast!}"
+
+/-- A net name split as a bit of a word: `a[3]` is bit 3 of `a`; other names are themselves. -/
+def splitBit (n : String) : String × Option ℕ :=
+  match n.splitOn "[" with
+  | [base, rest] =>
+    if rest.endsWith "]" then
+      match (String.ofList rest.toList.dropLast).toNat? with
+      | some i => (base, some i)
+      | none => (n, none)
+    else (n, none)
+  | _ => (n, none)
+
+/-- Input values in words, with the bits of a word put together as a number:
+`a = 12, b = 5, cin = 1`. -/
+def onesText (names : List String) (bits : List Bool) : String :=
+  let groups := (names.zip bits).foldl (fun (acc : List (String × ℕ × Bool)) (n, b) =>
+    let (base, idx) := splitBit n
+    let add := match idx with
+      | some i => if b then 2 ^ i else 0
+      | none => if b then 1 else 0
+    match acc.findIdx? (·.1 == base) with
+    | some k => acc.modify k fun (g, v, w) => (g, v + add, w || idx.isSome)
+    | none => acc ++ [(base, add, idx.isSome)]) []
+  if groups.isEmpty then "no inputs"
+  else ", ".intercalate (groups.map fun (g, v, _) => s!"{g} = {v}")
+
 /-- Validate a raw `logic-schematic` certificate. -/
 def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSchematic := do
   unless c.kind = "logic-schematic" do
@@ -442,7 +474,8 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
   if let some m := c.maxFanout then
     for i in [0:C.size] do
       unless decide (C.fanout i ≤ m) do
-        throw s!"net {known[i]!}: feeds {C.fanout i} inputs, more than the fan-out limit {m}"
+        throw s!"net {known[i]!} feeds {C.fanout i} gate inputs, more than the fan-out limit \
+          of {m}"
   -- Truth table, with messages.
   let rows ← (c.table.getD #[]).toList.mapM fun r => do
     let what := s!"table row {r.inputs}/{r.state.getD ""}"
@@ -452,15 +485,17 @@ def verifyLogicSchematic (c : LogicSchematicLit) : Except String VerifiedLogicSc
   for r in rows do
     unless C.rowOk r do
       let a := C.fill r.x r.st
-      let got := showBits (C.outs.map (a.getD · false))
-      let gotNext := showBits (C.ffD.map (a.getD · false))
-      let st := if C.nFF = 0 then "" else s!", state {showBits r.st}"
-      let outMsg := if got = showBits r.out then "" else
-        s!" The outputs are {got}, but the table says {showBits r.out}."
-      let nextMsg := if gotNext = showBits r.next then "" else
-        s!" The next state is {gotNext}, but the table says {showBits r.next}."
-      throw s!"table row with inputs {showBits r.x}{st}: the schematic disagrees with the \
-        table.{outMsg}{nextMsg}"
+      let bit (b : Bool) := if b then "1" else "0"
+      let ffNames := (c.flipFlops.getD #[]).toList.map (·.q)
+      let given := onesText c.inputs.toList r.x ++
+        (if ffNames.isEmpty then "" else s!", and the state {onesText ffNames r.st}")
+      let wrong (names : List String) (got want : List Bool) (what : String) :=
+        (names.zip (got.zip want)).filterMap fun (n, g, w) =>
+          if g != w then some s!"{what} {n} is {bit g} but the table says {bit w}" else none
+      let bad := wrong c.outputs.toList (C.outs.map (a.getD · false)) r.out "output" ++
+        wrong ffNames (C.ffD.map (a.getD · false)) r.next "the next value of"
+      throw s!"the schematic does not match its truth table: with {given}, \
+        {", ".intercalate bad}"
   let timing ← match c.timing with
     | some t => some <$> verifyTiming C (order.toList.map (c.gates[·]!)) t (known.getD · "?")
     | none => pure none

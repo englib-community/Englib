@@ -6,6 +6,16 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Logic checkers say exactly what is wrong when they refuse a certificate, in plain words:
+  - `logic-arithmetic`: an input where the formula is false, the value of each side, and the
+    wrong output bits; for a wrong rule, the input values where it fails; for a wrong adder
+    claim, two numbers whose sum comes out wrong.
+  - `logic-equivalence`: an input (or, after reset, a short input sequence) where the outputs
+    differ, or the invariant clause that is false and when.
+  - `logic-schematic` and `logic`: the inputs, by name, where the truth table is not met; the
+    gate that reads a wire too early; plainer timing, fan-out and short-circuit messages.
+  The examples are found by simulation, only to explain a refusal; they never make a
+  certificate pass.
 - `logic-arithmetic`: multipliers with a fast final adder (carry look-ahead, parallel prefix),
   as synthesis tools build them. A step can claim that a group of gates adds two words; the
   checker proves it with a SAT proof (LRAT) against a ripple-carry adder that it builds and
