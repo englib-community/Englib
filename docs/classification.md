@@ -24,7 +24,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 16 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
-| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 21 |
+| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 22 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 10 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
@@ -168,7 +168,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 400901 Analog electronics and interfaces | `Electronics.Amplifier`, `Electronics.Diode`, `Electronics.Filter` |
-| 400902 Digital electronic devices | `Electronics.Logic`, `Electronics.Netlist`, `Electronics.Equivalence`, `Electronics.SeqEquivalence`, `Electronics.ArithAdder`, `Electronics.Arithmetic` |
+| 400902 Digital electronic devices | `Electronics.Logic`, `Electronics.Netlist`, `Electronics.Equivalence`, `Electronics.SeqEquivalence`, `Electronics.ArithAdder`, `Electronics.Property`, `Electronics.Arithmetic` |
 | 400903 Digital processor architectures | `Electronics.Parallel` |
 | 400904 Electronic device and system performance evaluation, testing and simulation | `Electronics.TestCoverage` |
 | 400905 Electronic instrumentation | `Electronics.Quantizer` |

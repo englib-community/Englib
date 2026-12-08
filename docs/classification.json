@@ -526,6 +526,7 @@
     "Electronics.Equivalence": "400902",
     "Electronics.SeqEquivalence": "400902",
     "Electronics.ArithAdder": "400902",
+    "Electronics.Property": "400902",
     "Electronics.Arithmetic": "400902",
     "Electronics.Parallel": "400903",
     "Electronics.Photodiode": "400909",

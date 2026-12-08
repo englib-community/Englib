@@ -6,6 +6,14 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- New kind: `logic-property` (`Electronics.Property`): signals of a circuit with flip-flops that
+  are 1 at every clock step after reset (the assertions of a hardware design), proved by
+  k-induction with checked SAT proofs, and covers (an input sequence after which a net is 1).
+  A refusal gives the shortest input sequence found that breaks a property. Producer:
+  `logic_property_certificate`. Example: the alarm counter of a pump controller that must stop
+  at 9; a version that stops at 15 is refused at clock step 11.
+- Logic refusals after reset now give the shortest input sequence found, with repeated steps
+  put together (`steps 1 to 10: en = 1`).
 - Logic checkers say exactly what is wrong when they refuse a certificate, in plain words:
   - `logic-arithmetic`: an input where the formula is false, the value of each side, and the
     wrong output bits; for a wrong rule, the input values where it fails; for a wrong adder

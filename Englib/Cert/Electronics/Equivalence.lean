@@ -232,6 +232,43 @@ def combDifference (L R : Netlist.Circuit) (namesL : Array String) : String := I
   return s!"the proof is wrong: it does not show that the netlists always agree. Yet none of \
     {explainTries} tested inputs makes them differ, so the proof may be made for other netlists"
 
+/-- States explored, at most, when looking for the shortest input sequence that shows a
+problem. -/
+def explainStates : ℕ := 4096
+
+/-- Input sequences as text, with equal steps that follow each other put together:
+`steps 1 to 10: en = 1; step 11: en = 0`. -/
+def stepsText (ins : List String) (xs : List (List Bool)) : String :=
+  let texts := xs.map (onesText ins)
+  let groups := texts.foldl (fun (acc : List (String × ℕ × ℕ)) t =>
+    match acc.getLast? with
+    | some (u, a, b) =>
+      if u == t then acc.dropLast ++ [(u, a, b + 1)] else acc ++ [(t, b + 1, b + 1)]
+    | none => [(t, 1, 1)]) []
+  "; ".intercalate (groups.map fun (t, a, b) =>
+    if a == b then s!"step {a}: {t}" else s!"steps {a} to {b}: {t}")
+
+/-- The shortest input sequence (at most `maxSteps` steps) for which `step` reports a problem,
+by exploring the states breadth first from `init` (each state once, at most `explainStates`).
+`step` gives the problem at this step, if any, and the next state. -/
+def shortestProblem {σ : Type} [BEq σ] [Hashable σ] (inputs : List (List Bool)) (init : σ)
+    (maxSteps : ℕ) (step : σ → List Bool → Option String × σ) :
+    Option (List (List Bool) × String) := Id.run do
+  let mut frontier : Array (σ × List (List Bool)) := #[(init, [])]
+  let mut seen : Std.HashSet σ := ({} : Std.HashSet σ).insert init
+  for _ in [0:maxSteps] do
+    let mut next : Array (σ × List (List Bool)) := #[]
+    for (st, xs) in frontier do
+      for x in inputs do
+        let (problem, st') := step st x
+        if let some p := problem then return some (xs ++ [x], p)
+        if !seen.contains st' && seen.size < explainStates then
+          seen := seen.insert st'
+          next := next.push (st', xs ++ [x])
+    if next.isEmpty then return none
+    frontier := next
+  return none
+
 /-- Clock steps simulated after reset to explain a refusal (at least the proof's depth): an
 invariant can hold in the first steps and fail later. -/
 def explainSteps : ℕ := 32
@@ -244,35 +281,30 @@ def seqDifference (L R : Netlist.Circuit) (namesL namesR : Array String) (k : �
   let ins := (List.range L.nIn).map (namesL.getD · "?")
   let outN := L.outs.map (namesL.getD · "?")
   let steps := max k explainSteps
-  let runs := testInputs (L.nIn * steps) 0 explainTries
-  for seq in runs do
-    let mut sl := reset.1
-    let mut sr := reset.2
-    let mut told : List String := []
-    for t in List.range steps do
-      let x := (seq.drop (t * L.nIn)).take L.nIn
-      told := told ++ [s!"step {t + 1}: {onesText ins x}"]
-      let a := L.fill x sl
-      let b := R.fill x sr
-      let lo := L.outs.map (a.getD · false)
-      let ro := R.outs.map (b.getD · false)
-      if lo != ro then
-        return s!"the two netlists are not the same: at clock step {t + 1} after reset, \
-          {sentenceList (outputsDiffer outN lo ro)}. Inputs used: {"; ".intercalate told}"
-      for cl in inv do
-        let val (side : Bool) (n : ℕ) := if side then b.getD n false else a.getD n false
-        unless cl.any fun (side, n, v) => val side n == v do
-          let nm (side : Bool) (n : ℕ) :=
-            s!"{if side then "right" else "left"} {(if side then namesR else namesL).getD n "?"}"
-          let clauseText := " or ".intercalate (cl.map fun (side, n, v) =>
-            s!"{nm side n} = {if v then 1 else 0}")
-          return s!"the invariant is false: its clause \"{clauseText}\" fails at clock step \
-            {t + 1} after reset. Inputs used: {"; ".intercalate told}"
-      sl := L.ffD.map (a.getD · false)
-      sr := R.ffD.map (b.getD · false)
-  return s!"the proof is wrong: it does not show that the netlists agree in the first {k} \
-    clock steps after reset. Yet none of {explainTries} tested runs of {steps} clock steps \
-    makes them differ or the invariant fail, so the proof may be made for other netlists"
+  let step (st : List Bool × List Bool) (x : List Bool) : Option String × (List Bool × List Bool) :=
+    let a := L.fill x st.1
+    let b := R.fill x st.2
+    let lo := L.outs.map (a.getD · false)
+    let ro := R.outs.map (b.getD · false)
+    let next := (L.ffD.map (a.getD · false), R.ffD.map (b.getD · false))
+    if lo != ro then (some s!"the two netlists are not the same: \
+      {sentenceList (outputsDiffer outN lo ro)}", next) else
+    match inv.find? (fun cl => !cl.any fun (side, n, v) =>
+        (if side then b.getD n false else a.getD n false) == v) with
+    | some cl =>
+      let nm (side : Bool) (n : ℕ) :=
+        s!"{if side then "right" else "left"} {(if side then namesR else namesL).getD n "?"}"
+      let clauseText := " or ".intercalate (cl.map fun (side, n, v) =>
+        s!"{nm side n} = {if v then 1 else 0}")
+      (some s!"the invariant is false: its clause \"{clauseText}\" fails", next)
+    | none => (none, next)
+  match shortestProblem (testInputs L.nIn explainExhaustiveBits explainTries) reset steps step with
+  | some (xs, p) => return s!"{p} at clock step {xs.length} after reset. Inputs used: \
+      {stepsText ins xs}"
+  | none => return s!"the proof is wrong: it does not show that the netlists agree in the \
+      first {k} clock steps after reset. Yet no input sequence of up to {steps} clock steps \
+      tried makes them differ or the invariant fail, so the proof may be made for other \
+      netlists"
 
 /-- Validate a raw `logic-equivalence` certificate: state by state (`.inl`) or after reset
 (`.inr`). -/

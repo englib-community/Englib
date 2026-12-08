@@ -1978,6 +1978,12 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   let C : Netlist.Circuit := ⟨2, 0, [(.xor, [0, 1])], [], [2]⟩
   !Netlist.Arith.adderOk C 0 ⟨[0], [1], none, [2], none, [], 1, #[]⟩
 
+-- A flip-flop that stores its input: after inputs 1 then 0, it holds 1 (a cover is reached);
+-- after 0 then 0 it does not.
+#guard
+  let C : Netlist.Circuit := ⟨1, 1, [(.buf, [0])], [2], [1]⟩
+  Netlist.coverOk C [false] [[true], [false]] 1 && !Netlist.coverOk C [false] [[false], [false]] 1
+
 -- Two 2-bit words differ by less than 4: equal modulo 4 means equal; modulo 3 does not.
 #guard
   let t : List Netlist.Arith.Term := [⟨1, [⟨[0, 1], false⟩]⟩]

@@ -3875,6 +3875,8 @@ from .spice import spice_circuit_certificate, spice_parse  # noqa: E402,F401
 from .arithmetic import (adder_spec, adder_steps, bits, final_adder_step,  # noqa: E402,F401
                          find_final_adder,
                          logic_arithmetic_certificate, multiplier_spec, word)
+from .property import (CoverNotFound, PropertyFails,  # noqa: E402,F401
+                       logic_property_certificate)
 from .sparse import (nested_dissection, solve_spd,  # noqa: E402,F401
                      sparse_system_certificate)
 from .equivalence import (NotEquivalent, StepFails, logic_equivalence_certificate,  # noqa: E402,F401

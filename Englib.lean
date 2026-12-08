@@ -126,6 +126,7 @@ import Englib.Cert.Electronics.Divider
 import Englib.Cert.Electronics.Equivalence
 import Englib.Cert.Electronics.Logic
 import Englib.Cert.Electronics.Netlist
+import Englib.Cert.Electronics.Property
 import Englib.Cert.Environmental.HazardQuotient
 import Englib.Cert.Environmental.Recycling
 import Englib.Cert.Environmental.Runoff
@@ -359,6 +360,7 @@ import Englib.Electronics.Matching
 import Englib.Electronics.Netlist
 import Englib.Electronics.Parallel
 import Englib.Electronics.Photodiode
+import Englib.Electronics.Property
 import Englib.Electronics.Quantizer
 import Englib.Electronics.QuantumGates
 import Englib.Electronics.Sensor

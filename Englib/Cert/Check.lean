@@ -99,6 +99,7 @@ import Englib.Cert.Building.ModelReferences
 import Englib.Cert.Manufacturing.FeatureControl
 import Englib.Cert.Electronics.Arithmetic
 import Englib.Cert.Electronics.Equivalence
+import Englib.Cert.Electronics.Property
 import Englib.Cert.Manufacturing.Schedule
 import Englib.Cert.Maritime.Deadweight
 import Englib.Cert.Maritime.Floating
@@ -165,6 +166,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `linear-system`, `sparse-system`, `plastic-collapse`, `lp-optimal`,
 `dimension-chain`, `circuit-topology`, `flow-network-balance`, `logic-schematic`,
 `model-references`, `feature-control`, `logic-equivalence`, `logic-arithmetic`,
+`logic-property`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
 `scaffold`, `thermal-shock`, `motion-profile`, `divider`, `recycling`, `risk-reserve`, `landauer`,
 `traverse`, `runoff`, `compost`, `conveyor`, `torsion-box`, `pcr`, `bragg`,
@@ -1100,6 +1102,28 @@ def run (args : List String) : IO UInt32 := do
             (if V.inv.isEmpty then "" else s!" and an invariant of {V.inv.length} clauses") ++
             s!" (checked SAT proofs of " ++
             s!"{V.pb.size} and {V.ps.size} steps); evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "logic-property" then
+      match verifyLogicPropertyJson contents with
+      | .ok V =>
+        let evidence := ["the netlist was read correctly from the design (the extraction \
+            step)",
+          "the properties say what the design must do (its specification)",
+          "timing, voltage levels and loading are not checked"]
+        let count (m : ℕ) (one many : String) := if m = 1 then s!"1 {one}" else s!"{m} {many}"
+        let props := if V.props.isEmpty then "" else
+          s!"{count V.props.length "property is" "properties are"} 1 at every clock step \
+            after reset, for every input sequence (k-induction of depth {V.k}, checked SAT \
+            proofs)"
+        let covers := if V.covers.isEmpty then "" else
+          s!"{if V.props.isEmpty then "" else "; "}\
+            {count V.covers.length "cover is" "covers are"} reached"
+        report true [("kind", kind), ("verdict", "properties hold"),
+          ("evidenceNeeded", toJson evidence)]
+          s!"  ({V.C.gates.length} gates, {V.C.nFF} flip-flops: {props}{covers}; evidence \
+            still needed: {evidence})"
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
