@@ -753,6 +753,144 @@ theorem arith_sound {C : Circuit} {lhs rhs : List Term} {M : ℕ}
   have := dvd_pval_sub_pmod (w := w) M (steps.foldl (step C C.gates.toArray) (specPoly lhs rhs))
   simpa using dvd_add this hlast
 
+/-! ### From "modulo `M`" to "exactly": the ranges of the two sides -/
+
+/-- A range of whole numbers `[lo, hi]`, as a pair. -/
+abbrev Range := ℤ × ℤ
+
+/-- The range of a word's value: `[0, 2^n − 1]` unsigned, `[−2^(n−1), 2^(n−1) − 1]` in two's
+complement (`n` bits). -/
+def Word.range (W : Word) : Range :=
+  match W.signed, W.nets.getLast? with
+  | true, some _ => (-2 ^ (W.nets.length - 1), 2 ^ (W.nets.length - 1) - 1)
+  | _, _ => (0, 2 ^ W.nets.length - 1)
+
+/-- The range of a product: the least and the largest of the four corner products. -/
+def rmul (a b : Range) : Range :=
+  (min (min (a.1 * b.1) (a.1 * b.2)) (min (a.2 * b.1) (a.2 * b.2)),
+    max (max (a.1 * b.1) (a.1 * b.2)) (max (a.2 * b.1) (a.2 * b.2)))
+
+/-- The range of a term: its constant times the ranges of its words. -/
+def Term.range (t : Term) : Range := t.words.foldl (fun r W => rmul r W.range) (t.coeff, t.coeff)
+
+/-- The range of a sum of terms. -/
+def sumRange (ts : List Term) : Range := ts.foldl (fun r t => (r.1 + t.range.1, r.2 + t.range.2))
+  (0, 0)
+
+/-- **The exactness check**: `left side − right side` always lies strictly between `−M` and `M`
+(computed from the ranges), and `M > 0`. Then a multiple of `M` there can only be 0. -/
+def exactOk (lhs rhs : List Term) (M : ℕ) : Bool :=
+  0 < M && decide ((sumRange lhs).2 - (sumRange rhs).1 < M) &&
+    decide (-(M : ℤ) < (sumRange lhs).1 - (sumRange rhs).2)
+
+/-- A bit's value is at least 0. -/
+theorem bv_nonneg (b : Bool) : 0 ≤ bv b := by cases b <;> decide
+
+/-- A bit's value is at most 1. -/
+theorem bv_le_one (b : Bool) : bv b ≤ 1 := by cases b <;> decide
+
+/-- Unsigned bits have a value in `[0, 2^n − 1]`. -/
+theorem uval_mem (w : ℕ → Bool) : ∀ l : List ℕ, 0 ≤ uval w l ∧ uval w l ≤ 2 ^ l.length - 1
+  | [] => by simp [uval]
+  | x :: l => by
+    obtain ⟨h1, h2⟩ := uval_mem w l
+    have := bv_nonneg (w x); have := bv_le_one (w x)
+    simp only [uval, List.length_cons, pow_succ]
+    constructor <;> nlinarith
+
+/-- The top bit weighs `2^(n−1)`. -/
+theorem uval_append (w : ℕ → Bool) (x : ℕ) :
+    ∀ l : List ℕ, uval w (l ++ [x]) = uval w l + 2 ^ l.length * bv (w x)
+  | [] => by simp [uval]
+  | y :: l => by
+    simp only [List.cons_append, uval, uval_append w x l, List.length_cons, pow_succ]; ring
+
+/-- **A word's value lies in its range.** -/
+theorem Word.val_mem_range (w : ℕ → Bool) (W : Word) :
+    W.range.1 ≤ W.val w ∧ W.val w ≤ W.range.2 := by
+  unfold Word.range Word.val
+  rcases hs : W.signed <;> rcases hl : W.nets.getLast? with _ | x
+  all_goals try (simp only; have := uval_mem w W.nets; constructor <;> linarith)
+  -- signed, with a top bit `x`
+  obtain ⟨l, hlx⟩ : ∃ l, W.nets = l ++ [x] :=
+    ⟨W.nets.dropLast, (List.dropLast_append_getLast? x hl).symm⟩
+  simp only [hlx, uval_append, List.length_append, List.length_singleton, Nat.add_sub_cancel,
+    pow_succ]
+  have := uval_mem w l; have := bv_nonneg (w x); have := bv_le_one (w x)
+  constructor <;> nlinarith
+
+/-- `x · c` lies between the corner values, for `x` in `[x₁, x₂]`. -/
+theorem mul_mem_corners {x x₁ x₂ : ℤ} (c : ℤ) (h₁ : x₁ ≤ x) (h₂ : x ≤ x₂) :
+    min (x₁ * c) (x₂ * c) ≤ x * c ∧ x * c ≤ max (x₁ * c) (x₂ * c) := by
+  rcases le_total 0 c with hc | hc
+  · exact ⟨min_le_of_left_le (by nlinarith), le_max_of_le_right (by nlinarith)⟩
+  · exact ⟨min_le_of_right_le (by nlinarith), le_max_of_le_left (by nlinarith)⟩
+
+/-- **A product lies in the product range.** -/
+theorem mul_mem_rmul {a b : Range} {x y : ℤ} (ha : a.1 ≤ x ∧ x ≤ a.2) (hb : b.1 ≤ y ∧ y ≤ b.2) :
+    (rmul a b).1 ≤ x * y ∧ x * y ≤ (rmul a b).2 := by
+  obtain ⟨l1, u1⟩ := mul_mem_corners y ha.1 ha.2
+  obtain ⟨l2, u2⟩ := mul_mem_corners a.1 hb.1 hb.2
+  obtain ⟨l3, u3⟩ := mul_mem_corners a.2 hb.1 hb.2
+  simp only [mul_comm _ a.1, mul_comm _ a.2] at l2 u2 l3 u3
+  unfold rmul
+  constructor
+  · simp only [min_le_iff] at l1 ⊢
+    rcases l1 with h | h
+    · simp only [min_le_iff] at l2; omega
+    · simp only [min_le_iff] at l3; omega
+  · simp only [le_max_iff] at u1 ⊢
+    rcases u1 with h | h
+    · simp only [le_max_iff] at u2; omega
+    · simp only [le_max_iff] at u3; omega
+
+/-- **A term's value lies in its range.** -/
+theorem Term.val_mem_range (w : ℕ → Bool) (t : Term) :
+    t.range.1 ≤ t.val w ∧ t.val w ≤ t.range.2 := by
+  unfold Term.range Term.val
+  suffices ∀ (ws : List Word) (r : Range) (v : ℤ), r.1 ≤ v ∧ v ≤ r.2 →
+      (ws.foldl (fun r W => rmul r W.range) r).1 ≤ v * (ws.map (Word.val w)).prod ∧
+        v * (ws.map (Word.val w)).prod ≤ (ws.foldl (fun r W => rmul r W.range) r).2 from
+    this t.words _ t.coeff ⟨le_rfl, le_rfl⟩
+  intro ws
+  induction ws with
+  | nil => intro r v h; simpa using h
+  | cons W ws ih =>
+    intro r v h
+    rw [List.foldl_cons, List.map_cons, List.prod_cons, ← mul_assoc]
+    exact ih _ _ (mul_mem_rmul h (W.val_mem_range w))
+
+/-- **A sum of terms lies in its range.** -/
+theorem sum_mem_sumRange (w : ℕ → Bool) (ts : List Term) :
+    (sumRange ts).1 ≤ (ts.map (Term.val w)).sum ∧ (ts.map (Term.val w)).sum ≤ (sumRange ts).2 := by
+  unfold sumRange
+  suffices ∀ (r : Range) (v : ℤ), r.1 ≤ v ∧ v ≤ r.2 →
+      (ts.foldl (fun r t => (r.1 + t.range.1, r.2 + t.range.2)) r).1 ≤
+          v + (ts.map (Term.val w)).sum ∧
+        v + (ts.map (Term.val w)).sum ≤
+          (ts.foldl (fun r t => (r.1 + t.range.1, r.2 + t.range.2)) r).2 by
+    simpa using this (0, 0) 0 ⟨le_rfl, le_rfl⟩
+  induction ts with
+  | nil => intro r v h; simpa using h
+  | cons t ts ih =>
+    intro r v h
+    have ht := t.val_mem_range w
+    rw [List.foldl_cons, List.map_cons, List.sum_cons, ← add_assoc]
+    exact ih _ _ ⟨by simp only; linarith, by simp only; linarith⟩
+
+/-- **Exactness**: when `exactOk` passes, a formula that holds modulo `M` holds exactly (the
+two sides cannot differ by a nonzero multiple of `M`). -/
+theorem exact_of_dvd {lhs rhs : List Term} {M : ℕ} (h : exactOk lhs rhs M = true)
+    {w : ℕ → Bool}
+    (hd : (M : ℤ) ∣ (lhs.map (Term.val w)).sum - (rhs.map (Term.val w)).sum) :
+    (lhs.map (Term.val w)).sum = (rhs.map (Term.val w)).sum := by
+  simp only [exactOk, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨-, h1⟩, h2⟩ := h
+  have hl := sum_mem_sumRange w lhs
+  have hr := sum_mem_sumRange w rhs
+  have := Int.eq_zero_of_abs_lt_dvd hd (abs_lt.2 ⟨by linarith, by linarith⟩)
+  linarith
+
 end Arith
 
 end Netlist

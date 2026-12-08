@@ -1978,6 +1978,12 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   let C : Netlist.Circuit := ⟨2, 0, [(.xor, [0, 1])], [], [2]⟩
   !Netlist.Arith.adderOk C 0 ⟨[0], [1], none, [2], none, [], 1, #[]⟩
 
+-- Two 2-bit words differ by less than 4: equal modulo 4 means equal; modulo 3 does not.
+#guard
+  let t : List Netlist.Arith.Term := [⟨1, [⟨[0, 1], false⟩]⟩]
+  let u : List Netlist.Arith.Term := [⟨1, [⟨[2, 3], false⟩]⟩]
+  Netlist.Arith.exactOk t u 4 && !Netlist.Arith.exactOk t u 3
+
 -- K = [[2, -1], [-1, 2]] is at least 1/2 stiff (a rounded factor of K - 3/4 I proves it), so
 -- the answer v = (1, 1) of K u = (1, 1) is within the limit 1; claiming 2 or a limit of 1/2 fails.
 #guard

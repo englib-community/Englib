@@ -15,6 +15,9 @@ All notable changes to Englib are documented here. The format follows
   `final_adder_step`); constants are now replaced as soon as a step reads them. New:
   `Netlist.Circuit.exists_consistent` (every well formed netlist has values on its nets).
   Example: a 16 × 16 multiplier with a Kogge-Stone final adder, proved exactly.
+- `logic-arithmetic`: a formula checked modulo `2^k` is reported as exact when the two sides
+  always differ by less than `2^k`, worked out from the ranges of the words
+  (`Netlist.Arith.exactOk`, `exact_of_dvd`; `VerifiedLogicArithmetic.holds_exactly`).
 
 - `plate-error`: plates of any shape made of grid cells (an L shape, holes, notches: `cells`),
   and held or insulated per cell side (`insulatedX`, `insulatedY`), so an edge can be held on one

@@ -1329,6 +1329,10 @@ and `b`. No solver proof is needed: the checker proves the formula itself, by al
   `"signed": true` it is read in two's complement.
 - `modulusBits` (optional): the formula holds modulo `2^modulusBits`, for designs that keep
   only the low bits (an adder without its carry out). Left out: the formula holds exactly.
+  The checker also works out the smallest and largest value of each side. If the two sides
+  always differ by less than `2^modulusBits`, "equal modulo `2^modulusBits`" means "equal",
+  and the report says the formula holds exactly (`Netlist.Arith.exact_of_dvd`). Example: an
+  8 × 8 multiplier checked modulo `2^16` is exact, since `a · b` is at most `255²`.
 - `steps` (optional): the order in which nets are replaced, with *rules*. They only make the
   check fast; they cannot make a wrong formula pass.
 

@@ -34,7 +34,8 @@ multiplier that keeps only `n` bits); without it, exactly.
 
 ## Main statements
 
-* `Cert.VerifiedLogicArithmetic.holds`.
+* `Cert.VerifiedLogicArithmetic.holds`, and `holds_exactly` when the two sides always differ
+  by less than the modulus (then "modulo `M`" means "exactly").
 
 ## Tags
 
@@ -155,6 +156,14 @@ theorem VerifiedLogicArithmetic.holds (V : VerifiedLogicArithmetic) {x st w : �
     (V.M : ℤ) ∣ (V.lhs.map (Netlist.Arith.Term.val w)).sum -
       (V.rhs.map (Netlist.Arith.Term.val w)).sum :=
   Netlist.Arith.arith2_sound V.ok hw
+
+/-- **Exactly, when the values cannot reach the modulus**: if `exactOk` passes (the two sides
+always differ by less than `M`), the formula holds exactly, not only modulo `M`. -/
+theorem VerifiedLogicArithmetic.holds_exactly (V : VerifiedLogicArithmetic)
+    (he : Netlist.Arith.exactOk V.lhs V.rhs V.M = true) {x st w : ℕ → Bool}
+    (hw : V.C.Consistent x st w) :
+    (V.lhs.map (Netlist.Arith.Term.val w)).sum = (V.rhs.map (Netlist.Arith.Term.val w)).sum :=
+  Netlist.Arith.exact_of_dvd he (V.holds hw)
 
 /-- Validate a raw `logic-arithmetic` certificate. -/
 def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogicArithmetic := do

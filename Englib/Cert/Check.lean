@@ -1110,7 +1110,11 @@ def run (args : List String) : IO UInt32 := do
             step)",
           "the formula says what the design should do (its specification)",
           "timing, voltage levels and loading are not checked"]
-        let modText := if V.M = 0 then "exactly" else s!"modulo {V.M}"
+        let modText := if V.M = 0 then "exactly"
+          else if Netlist.Arith.exactOk V.lhs V.rhs V.M then
+            s!"exactly (it holds modulo {V.M}, and the two sides always differ by less than \
+              that)"
+          else s!"modulo {V.M}"
         report true [("kind", kind), ("verdict", "computes the formula"),
           ("evidenceNeeded", toJson evidence)]
           (s!"  ({V.C.gates.length} gates, {V.C.nIn} inputs: the formula holds {modText} " ++
