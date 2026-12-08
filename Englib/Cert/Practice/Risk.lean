@@ -76,7 +76,8 @@ def verifyRisk (c : RiskLit) : Except String VerifiedRisk := do
   if h : p.Check then pure ⟨n, p, h⟩
   else
     unless decide (∀ i, 0 ≤ p.part i ∧ p.part i ≤ 1) do throw "parts: a chance is not from 0 to 1"
-    throw s!"the chance may be {p.bound}, more than {p.limit}"
+    throw s!"the chance may be {showShort p.bound}, more than {showShort p.limit}\
+      {beyondText p.bound p.limit}"
 
 /-- Parse a JSON string and `verifyRisk` it. -/
 def verifyRiskJson (s : String) : Except String VerifiedRisk := do

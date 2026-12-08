@@ -122,7 +122,7 @@ def verifyValidation (c : ValidationLit) : Except String VerifiedValidation := d
   if ps.isEmpty then throw "out of range: the application gives no parameter"
   for x in ps do
     unless decide (Validity.Between tests x.1 x.2) do
-      throw s!"out of range: parameter {x.1} = {x.2} is not between two benchmarks"
+      throw (outOfRange tests x.1 x.2)
   if hr : Validity.InHull tests ps then
     if hc : (⟨a.program, a.library⟩ : Code) = ⟨c.program, c.library⟩ then
       if hu : worstBias bs ≤ a.uncertainty.toRat then

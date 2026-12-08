@@ -2151,8 +2151,7 @@ input comes from its slope range (`RobustMargins.slope`). Example:
 
 **When the check fails**, the checker says what to change. It gives the worst point it finds
 that breaks a limit, then the smallest change of one input range that passes the check, for
-example: `keep height m at 0.0578 or more (now down to 0.04)`. It also gives the limit that
-would pass. Each fix it names passed the same check, but it is only a suggestion: the engineer
+example: `keep height m at 0.0578 or more (now down to 0.04)`. Each fix it names passed the same check, but it is only a suggestion: the engineer
 decides.
 
 # Potential network certificates

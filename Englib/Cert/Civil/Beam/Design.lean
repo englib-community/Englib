@@ -105,9 +105,17 @@ def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
     if h1 : d.maxMoment * d.fibre ≤ d.stress * d.inertia then
       if h2 : d.maxDeflection ≤ d.deflection * (d.modulus * d.inertia) then
         pure ⟨d, hs, h1, h2⟩
-      else throw (s!"the deflection bound {d.maxDeflection / (d.modulus * d.inertia)} is above " ++
-        s!"the limit {d.deflection}")
-    else throw s!"the stress bound {d.maxMoment * d.fibre / d.inertia} is above {d.stress}"
+      else
+        let v := d.maxDeflection / (d.modulus * d.inertia)
+        throw s!"the beam may bend {showShort v}, more than the limit {showShort d.deflection}\
+          {beyondText v d.deflection}. Fix: a stiffer beam, for example with a moment of \
+          inertia at least {showShort (d.maxDeflection / (d.modulus * d.deflection))}"
+    else
+      let v := d.maxMoment * d.fibre / d.inertia
+      throw s!"the stress may reach {showShort v}, more than the limit {showShort d.stress}\
+        {beyondText v d.stress}. Fix: a stronger section, for example with a moment of \
+        inertia at least {showShort (d.maxMoment * d.fibre / d.stress)} (if the distance to \
+        the outer fibre stays the same)"
   else throw ("data: span, modulus, inertia and fibre must be positive, " ++
     "loads must not be negative")
 

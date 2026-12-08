@@ -121,7 +121,7 @@ def verifyPump (c : PumpLit) : Except String VerifiedPump := do
   let others := (← parseConditions [("flow", p.lo)] c.conditions).drop 1
   for x in ("flow", p.lo) :: ("flow", p.hi) :: others do
     unless decide (Validity.Between tests x.1 x.2) do
-      throw s!"out of range: {x.1} = {x.2} is not between two tests"
+      throw (outOfRange tests x.1 x.2)
   if hr : Validity.InHull tests (("flow", p.lo) :: others) ∧
       Validity.InHull tests (("flow", p.hi) :: others) then
     if hs : p.Sound then

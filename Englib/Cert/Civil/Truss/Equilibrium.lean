@@ -149,7 +149,16 @@ def verify (c : TrussCert) : Except String VerifiedTruss := do
       r := fun i k => entry c.reactions i k }
   unless decide (bc.Admissible sol.r) do throw "reactions act on unrestrained DOFs"
   if h : sol.Valid then pure ⟨n, d, mesh, bc, sol, h⟩
-  else throw "nodal equilibrium fails"
+  else
+    let bad := (List.finRange n).findSome? fun i =>
+      (List.finRange d).findSome? fun k =>
+      let sum := mesh.internal sol.q i k + sol.P i k + sol.r i k
+      if sum = 0 then none else some (i, k, sum)
+    match bad with
+    | some (i, k, sum) => throw s!"node {i.val}: the forces do not balance along \
+        {["x", "y", "z"].getD k.val s!"direction {k.val}"}. The member forces plus the load \
+        plus the reaction add up to {showShort sum}, not 0"
+    | none => throw "nodal equilibrium fails"
 
 /-- Parse a JSON string and `verify` it. -/
 def verifyJson (s : String) : Except String VerifiedTruss := do

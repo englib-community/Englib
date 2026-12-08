@@ -96,7 +96,7 @@ def verifySteamGenerator (c : SteamGeneratorLit) : Except String VerifiedSteamGe
     ("saturation", g.sat)] c.conditions
   for x in use do
     unless decide (Validity.Between tests x.1 x.2) do
-      throw s!"out of range: {x.1} = {x.2} is not between two tests"
+      throw (outOfRange tests x.1 x.2)
   if hu : ("flow", g.flow) ∈ use ∧ ("conductance", g.cond) ∈ use ∧ ("hot", g.hot) ∈ use ∧
       ("saturation", g.sat) ∈ use then
     if hs : g.Sound then

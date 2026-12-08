@@ -79,13 +79,32 @@ where
   /-- `-q` rounded down to `d` decimals, so that its negation is `q` rounded up. -/
   showDecNeg (q : ℚ) (d : ℕ) : ℚ := ((-q) * (10 ^ d : ℕ)).floor / (10 ^ d : ℕ)
 
-/-- A number written briefly: at most 6 decimals, with trailing zeros removed. -/
+/-- A number written briefly: at most 6 decimals, with trailing zeros removed. A number below
+0.001 (but not 0) is written with its power of ten instead, `1.5e-7`, so that it never shows as
+0. -/
 def showShort (q : ℚ) : String :=
-  let t := showDec q 6
-  if t.contains '.' then
-    let u := String.ofList (t.toList.reverse.dropWhile (· == '0')).reverse
-    if u.endsWith "." then String.ofList u.toList.dropLast else u
-  else t
+  let trim (t : String) : String :=
+    if t.contains '.' then
+      let u := String.ofList (t.toList.reverse.dropWhile (· == '0')).reverse
+      if u.endsWith "." then String.ofList u.toList.dropLast else u
+    else t
+  let a := if q < 0 then -q else q
+  if a = 0 || 1 / 1000 ≤ a then trim (showDec q 6) else Id.run do
+    let mut m := a
+    let mut e : ℕ := 0
+    for _ in [0:400] do
+      if m < 1 then m := m * 10; e := e + 1
+    let sign := if q < 0 then "-" else ""
+    return s!"{sign}{trim (showDec m 4)}e-{e}"
+
+/-- How far `v` is from `limit`, as a share of the limit: ` (9.2% too high)` or
+` (3% too low)`; empty when the limit is 0 (no share can be given). -/
+def beyondText (v limit : ℚ) : String :=
+  if limit = 0 then "" else
+  let gap := if v < limit then limit - v else v - limit
+  let size := if limit < 0 then -limit else limit
+  let p := ((gap / size * 1000).ceil : ℚ) / 10
+  s!" ({showShort p}% {if limit < v then "too high" else "too low"})"
 
 /-- Fetch an entry of a vector-shaped array (length is validated separately). -/
 def vecEntry (a : Array RatLit) (i : Nat) : ℚ := (a.getD i default).toRat
@@ -105,6 +124,19 @@ def parseParameters (name : String) (a : Array ParameterLit) :
   unless names.eraseDups.length = names.length do throw s!"{name}: a parameter is given twice"
   if a.any (·.value.den == 0) then throw s!"{name}: zero denominator"
   pure (a.toList.map fun p => (p.name, p.value.toRat))
+
+/-- Why parameter `n` at value `v` is outside the tests, in words: the values the tests cover
+for it (or that no test records it), and what to do. For refusals of validated models. -/
+def outOfRange (tests : List (List (String × ℚ))) (n : String) (v : ℚ) : String :=
+  let vals := tests.flatMap fun t => (t.filter (·.1 == n)).map (·.2)
+  match vals.min?, vals.max? with
+  | some lo, some hi =>
+    let covered := if lo = hi then s!"only {n} = {showShort lo}" else
+      s!"{n} only from {showShort lo} to {showShort hi}"
+    s!"out of range: {n} = {showShort v}, but the tests cover {covered}. The model may not be \
+      used there: stay inside the tests, or add a test at or beyond {showShort v}"
+  | _, _ => s!"out of range: no test records {n}, so the model may not be used for \
+      {n} = {showShort v}: add tests that record it"
 
 /-- The parameters of each test. -/
 def parseTests (a : Array (Array ParameterLit)) : Except String (List (List (String × ℚ))) :=

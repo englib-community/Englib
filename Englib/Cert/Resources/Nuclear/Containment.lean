@@ -111,13 +111,14 @@ def verifyContainment (c : ContainmentLit) : Except String VerifiedContainment :
   let use ← parseConditions [("volume", k.volume), ("steam", m)] c.conditions
   for x in use do
     unless decide (Validity.Between tests x.1 x.2) do
-      throw s!"out of range: {x.1} = {x.2} is not between two tests"
+      throw (outOfRange tests x.1 x.2)
   if hu : ("volume", k.volume) ∈ use ∧ ("steam", m) ∈ use then
     if hs : k.Sound then
       if hr : Validity.InHull tests use then
         if hp : k.pressure m T ≤ design then
           pure ⟨k, m, T, design, tests, use, hu, hr, hs, hp⟩
-        else throw s!"the pressure may reach {k.pressure m T}, above the design one {design}"
+        else throw s!"the pressure may reach {showShort (k.pressure m T)}, above the design one \
+          {showShort design}{beyondText (k.pressure m T) design}"
       else throw "out of range: a parameter of the tests is missing"
     else throw "data: volume and air temperature must be positive, the rest not negative"
   else throw "conditions: internal error"

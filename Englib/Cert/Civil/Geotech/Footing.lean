@@ -105,7 +105,8 @@ def verifyFooting (c : FootingLit) : Except String VerifiedFooting := do
     unless decide f.Sound do throw "data: a value has the wrong sign"
     if f.load * f.width < 6 * f.moment then
       throw "the load is outside the middle third: a side of the footing lifts"
-    if f.pressure < f.top then throw s!"the pressure {f.top} is above the allowed one {f.pressure}"
+    if f.pressure < f.top then throw s!"the pressure {showShort f.top} is above the allowed one \
+      {showShort f.pressure}{beyondText f.top f.pressure}"
     throw (s!"the settlement {∑ i, f.thickness i * f.top / f.stiffness i} is above the allowed " ++
       s!"one {f.settlement}")
 

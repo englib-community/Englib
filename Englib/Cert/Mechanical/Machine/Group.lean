@@ -98,7 +98,18 @@ def verifyJointGroup (c : JointGroupLit) : Except String VerifiedJointGroup := d
     unless decide (∀ i, 0 < p.area i) do throw "pieces: an area is not positive"
     unless decide p.Centred do throw "pieces: positions are not measured from the centre"
     if p.polar ≤ 0 then throw "pieces: all at the same place"
-    throw "the stress of a piece is more than allowed"
+    -- the most loaded piece; every stress scales as 1 / area when all areas grow alike
+    let sq (i : Fin c.pieces.size) := p.sx i ^ 2 + p.sy i ^ 2
+    let some i := (List.finRange c.pieces.size).foldl (fun b i => match b with
+        | some j => if sq j < sq i then some i else some j
+        | none => some i) none
+      | throw "pieces: none given"
+    -- a square root rounded up to 3 decimals (for the message only)
+    let rootUp (q : ℚ) : ℚ := ((Nat.sqrt (q * 1000000).ceil.toNat + 1 : ℕ) : ℚ) / 1000
+    let stress := rootUp (sq i)
+    throw s!"piece {i.val} carries the most: its stress is up to about {showShort stress}, above \
+      the allowed {showShort allowed}{beyondText stress allowed}. Fix: make every piece at \
+      least {showShort (rootUp (sq i / allowed ^ 2))} times larger in area (same layout)"
 
 /-- Parse a JSON string and `verifyJointGroup` it. -/
 def verifyJointGroupJson (s : String) : Except String VerifiedJointGroup := do

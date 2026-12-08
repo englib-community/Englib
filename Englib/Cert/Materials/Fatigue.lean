@@ -100,16 +100,17 @@ def verifyFatigue (c : FatigueLit) : Except String VerifiedFatigue := do
     let others := (← parseConditions [("stress", 0)] c.conditions).drop 1
     for x in others do
       unless decide (Validity.Between tests x.1 x.2) do
-        throw s!"out of range: {x.1} = {x.2} is not between two tests"
+        throw (outOfRange tests x.1 x.2)
     for x in history do
       unless 0 < x.1 ∧ 0 ≤ x.2 do throw "history: a stress or a number of cycles has a wrong sign"
       unless decide (Validity.Between tests "stress" x.1) do
-        throw s!"out of range: stress = {x.1} is not between two tests"
+        throw (outOfRange tests "stress" x.1)
     if h2 : ∀ x ∈ history, 0 < x.1 ∧ 0 ≤ x.2 ∧
         Validity.InHull tests (("stress", x.1) :: others) then
       if h3 : Fatigue.damage k history ≤ limit then
         pure ⟨k, tests, others, history, limit, h1, h2, h3⟩
-      else throw s!"the damage {Fatigue.damage k history} is above the limit {limit}"
+      else throw s!"the damage {showShort (Fatigue.damage k history)} is above the limit \
+        {showShort limit}{beyondText (Fatigue.damage k history) limit}"
     else throw "out of range: a parameter of the tests is missing"
   else throw "data: the constant must be positive and the history must not be empty"
 

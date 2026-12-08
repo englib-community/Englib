@@ -319,7 +319,8 @@ def verifyDCPowerFlow (c : DCPowerFlowLit) : Except String VerifiedDCPowerFlow :
         outflow {grid.graph.netOutflow state.flow i}, injection {grid.injection i}"
     if let some j := (List.finRange graph.numEdges).find? fun j =>
         ¬ |state.flow j| ≤ grid.limit j then
-      throw s!"lines[{j}]: flow {state.flow j} exceeds the limit {grid.limit j}"
+      throw s!"lines[{j}]: flow {showShort (state.flow j)} exceeds the limit \
+        {showShort (grid.limit j)}{beyondText (state.flow j) (grid.limit j)}"
     let m := graph.numEdges
     let emArr ← match c.emergencyLimits with
       | none => pure ((List.finRange m).toArray.map fun j => grid.limit j)

@@ -180,14 +180,53 @@ def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
         bound := fun j => c.members[j].bound.toRat }
     if ha : ∀ i k, restrained i k = false → reaction i k = 0 then
       if he : f.Equilibrium st then
+        -- a square root rounded up to 3 decimals (for messages only)
+        let rootUp (q : ℚ) : ℚ := ((Nat.sqrt (q * 1000000).ceil.toNat + 1 : ℕ) : ℚ) / 1000
         for j in List.finRange m do
           unless decide (f.MemberOK st cap j) do
-            throw (s!"members[{j.val}]: the strength check fails (or the length is zero, a " ++
-              "strength is not positive, or the axial bound is wrong)")
+            let w := s!"members[{j.val}]"
+            unless decide (0 < f.lenSq j) do throw s!"{w}: its length is zero"
+            unless decide (0 < cap.axial j ∧ 0 ≤ cap.shear j ∧ 0 < cap.bending j ∧
+                0 ≤ cap.bound j) do
+              throw s!"{w}: a strength is not positive (or the axial bound is negative)"
+            let L2 := f.lenSq j
+            let axial2 := (st.fx j * f.dx j + st.fy j * f.dy j) ^ 2 / L2
+            unless decide (axial2 ≤ cap.bound j ^ 2) do
+              throw s!"{w}: the axial force is up to about {showShort (rootUp axial2)}, but the \
+                certificate says at most {showShort (cap.bound j)}. Fix: set that bound to at \
+                least {showShort (rootUp axial2)}"
+            let shear2 := (f.dx j * st.fy j - f.dy j * st.fx j) ^ 2 / L2
+            unless decide (shear2 ≤ cap.shear j ^ 2) do
+              let v := rootUp shear2
+              throw s!"{w}: the shear force is up to about {showShort v}, above its shear \
+                strength {showShort (cap.shear j)}{beyondText v (cap.shear j)}. Fix: a shear \
+                strength of at least {showShort v}"
+            for (endName, mo) in [("start", st.ms j), ("end", st.me j)] do
+              let use := cap.bound j / cap.axial j + (if mo < 0 then -mo else mo) / cap.bending j
+              unless decide (use ≤ 1) do
+                throw s!"{w}: at its {endName}, axial force plus bending use \
+                  {showShort ((use * 1000).ceil / 10)}% of its strength (the limit is 100%). \
+                  Fix: a section about {showShort ((use * 1000).ceil / 1000)} times stronger in \
+                  both axial force and bending"
+            throw s!"{w}: the strength check fails"
         if hs : f.StrengthOK st cap then
           pure ⟨n, m, f, st, load, reaction, restrained, cap, fun _ => ⟨rfl, rfl, rfl⟩, ha, he, hs⟩
         else throw "internal error: the strength check fails"
-      else throw "equilibrium fails at a member or a node"
+      else
+        let mem := (List.finRange m).find? fun j =>
+          st.ms j + st.me j ≠ f.dx j * st.fy j - f.dy j * st.fx j
+        let node (k : String) (a b : Fin m → ℚ) (p : Fin n → ℚ) :=
+          (List.finRange n).find? (fun i => f.taken a b i ≠ p i) |>.map fun i =>
+            s!"node {i.val}: the {k} do not balance. The members take \
+              {showShort (f.taken a b i)}, but the load plus the reaction there is \
+              {showShort (p i)}"
+        let first := (mem.map fun j => s!"members[{j.val}]: its end moments do not balance \
+            its forces (the moments add up to {showShort (st.ms j + st.me j)}, the forces \
+            turn it by {showShort (f.dx j * st.fy j - f.dy j * st.fx j)})") <|>
+          node "horizontal forces" st.fx (fun j => -st.fx j) st.px <|>
+          node "vertical forces" st.fy (fun j => -st.fy j) st.py <|>
+          node "moments" st.ms st.me st.pm
+        throw (first.getD "equilibrium fails at a member or a node")
     else throw "reactions: a reaction acts where no support restrains the node"
   else throw s!"members: a node is out of range (n = {n})"
 

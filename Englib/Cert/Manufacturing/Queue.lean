@@ -63,6 +63,9 @@ theorem VerifiedQueue.lost_le (V : VerifiedQueue) {l m : ℝ} {p : ℕ → ℝ} 
     (hp : Queue.IsSteady l m V.data.places p) : p V.data.places ≤ V.data.lost :=
   Queue.Line.lost_le V.ok h0 hl hm hp
 
+/-- How many extra places the checker tries when it looks for a fix. -/
+def queueSearch : ℕ := 1000
+
 /-- Validate a raw `queue` certificate. -/
 def verifyQueue (c : QueueLit) : Except String VerifiedQueue := do
   unless c.kind = "queue" do throw s!"kind: expected \"queue\", got \"{c.kind}\""
@@ -71,7 +74,14 @@ def verifyQueue (c : QueueLit) : Except String VerifiedQueue := do
   if h : p.Check then pure ⟨p, h⟩
   else
     unless decide (0 ≤ p.arrive ∧ 0 < p.serve) do throw "data: a rate has the wrong sign"
-    throw s!"the share lost is {p.share}, more than {p.lost}"
+    let more := (List.range queueSearch).find? fun k =>
+      decide ({ p with places := p.places + k + 1 } : Queue.Line).Check
+    let fix := match more with
+      | some k => s!". Fix: {p.places + k + 1} places instead of {p.places}"
+      | none => s!". More places do not help enough (tried up to {p.places + queueSearch}): \
+        serve faster"
+    throw s!"the share lost is {showShort p.share}, more than {showShort p.lost}\
+      {beyondText p.share p.lost}{fix}"
 
 /-- Parse a JSON string and `verifyQueue` it. -/
 def verifyQueueJson (s : String) : Except String VerifiedQueue := do

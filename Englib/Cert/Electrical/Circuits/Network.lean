@@ -184,7 +184,24 @@ def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElect
               | none => throw "branches: a current is above its limit"
           else throw "ground: its voltage is not zero"
         else throw "branches: the circuit is not connected"
-      else throw "the laws of Kirchhoff or Ohm fail"
+      else
+        let kcl (part : String) (q : Fin k.graph.numEdges → ℚ) (inj : Fin n → ℚ) :=
+          (List.finRange n).find? (fun i => k.graph.netOutflow q i ≠ inj i) |>.map fun i =>
+            s!"node {i}: the currents do not add up (Kirchhoff's current law, {part}). The \
+              current leaving it is {showShort (k.graph.netOutflow q i)}, but it should be the \
+              current injected there, {showShort (inj i)}"
+        let ohm (part : String) (lhs rhs : Fin k.graph.numEdges → ℚ) :=
+          (List.finRange k.graph.numEdges).find? (fun j => lhs j ≠ rhs j) |>.map fun j =>
+            s!"branch {j.val}: Ohm's law fails ({part}). The voltage across it, with its \
+              source, is {showShort (lhs j)}, but its impedance times its current gives \
+              {showShort (rhs j)}"
+        let e (j : Fin k.graph.numEdges) := k.graph.edge j
+        let first := [kcl "real part" st.iRe k.injRe, kcl "imaginary part" st.iIm k.injIm,
+          ohm "real part" (fun j => st.vRe (e j).u - st.vRe (e j).v + k.srcRe j)
+            (fun j => k.res j * st.iRe j - k.reac j * st.iIm j),
+          ohm "imaginary part" (fun j => st.vIm (e j).u - st.vIm (e j).v + k.srcIm j)
+            (fun j => k.res j * st.iIm j + k.reac j * st.iRe j)].findSome? id
+        throw (first.getD "the laws of Kirchhoff or Ohm fail")
     else throw "branches: every resistance must be positive"
   else throw s!"ground: node {c.ground} out of range (n = {n})"
 

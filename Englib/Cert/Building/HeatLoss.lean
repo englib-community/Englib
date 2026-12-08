@@ -111,7 +111,9 @@ def verifyHeatLoss (c : HeatLossLit) : Except String VerifiedHeatLoss := do
     unless decide (p.cold ≤ p.room ∧ 0 ≤ p.extra ∧ ∀ w ∈ p.walls, w.Sound) do
       throw "data: a value has the wrong sign, or it is warmer outside than in the room"
     if p.heating < p.total p.cold then
-      throw s!"the loss {p.total p.cold} is above the heating {p.heating}"
+      throw s!"the loss {showShort (p.total p.cold)} is above the heating \
+        {showShort p.heating}{beyondText (p.total p.cold) p.heating}. Fix: a heating power \
+        of at least {showShort (p.total p.cold)}, or less loss (more insulation)"
     throw s!"an inside surface is colder than {p.dew}"
 
 /-- Parse a JSON string and `verifyHeatLoss` it. -/

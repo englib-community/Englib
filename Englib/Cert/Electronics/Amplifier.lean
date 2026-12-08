@@ -81,8 +81,9 @@ def verifyAmplifier (c : AmplifierLit) : Except String VerifiedAmplifier := do
   if h : p.Check then pure ⟨p, h⟩
   else
     unless decide p.Sound do throw "data: a value is out of its meaning"
-    throw (s!"the gain can be from {1 / p.worstLow} to {1 / p.worstHigh}, " ++
-      s!"beyond the limits {p.low} and {p.high}")
+    throw (s!"the gain can be anywhere from {showShort (1 / p.worstLow)} to " ++
+      s!"{showShort (1 / p.worstHigh)}, beyond the limits {showShort p.low} and " ++
+      s!"{showShort p.high}")
 
 /-- Parse a JSON string and `verifyAmplifier` it. -/
 def verifyAmplifierJson (s : String) : Except String VerifiedAmplifier := do

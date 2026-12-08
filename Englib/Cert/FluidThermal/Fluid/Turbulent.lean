@@ -99,12 +99,14 @@ def verifyPipeLoss (c : PipeLossLit) : Except String VerifiedPipeLoss := do
     let others := (← parseConditions (p.use []) c.conditions).drop 2
     for x in p.use others do
       unless decide (Validity.Between tests x.1 x.2) do
-        throw s!"out of range: {x.1} = {x.2} is not between two tests"
+        throw (outOfRange tests x.1 x.2)
     if hr : Validity.InHull tests (p.use others) then
       if hl : headLoss p.friction p.length p.diameter p.speed p.gravity ≤ p.allowed then
         pure ⟨p, tests, others, hr, hs, hl⟩
-      else throw (s!"the head loss {headLoss p.friction p.length p.diameter p.speed p.gravity} " ++
-        s!"is above the allowed one {p.allowed}")
+      else
+        let v := headLoss p.friction p.length p.diameter p.speed p.gravity
+        throw s!"the head loss {showShort v} is above the allowed one {showShort p.allowed}\
+          {beyondText v p.allowed}"
     else throw "out of range: a parameter of the tests is missing"
   else throw "data: a value has the wrong sign"
 

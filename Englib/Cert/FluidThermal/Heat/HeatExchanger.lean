@@ -108,7 +108,7 @@ def verifyHeatExchanger (c : HeatExchangerLit) : Except String VerifiedHeatExcha
     ("cold", x.cold)] c.conditions
   for y in use do
     unless decide (Validity.Between tests y.1 y.2) do
-      throw s!"out of range: {y.1} = {y.2} is not between two tests"
+      throw (outOfRange tests y.1 y.2)
   if hu : ("hotFlow", x.hotFlow) ∈ use ∧ ("coldFlow", x.coldFlow) ∈ use ∧ ("hot", x.hot) ∈ use ∧
       ("cold", x.cold) ∈ use then
     if hs : x.Sound then

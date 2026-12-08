@@ -6,6 +6,18 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- More refusals point at the problem and say what to change:
+  - circuits: the node where the currents do not add up, or the branch where Ohm's law fails;
+  - trusses and frames: the node or member that does not balance; for a frame member, which
+    check fails (axial, shear, bending at which end), by how much, and how much stronger;
+  - bolt groups: the most loaded piece and how much larger every piece must be;
+  - waiting lines: how many places are needed; heat loss: the heating power needed;
+  - beams: the moment of inertia needed;
+  - validated models: the range the tests cover when a value is outside it.
+- Values beyond a limit are written as decimals, with how far they are beyond it
+  (`33.8% too high`). Tiny numbers are written with their power of ten (`1.5e-7`), never as 0.
+- `robust` refusals no longer suggest a new limit (limits usually come from a standard), and
+  look for fixes faster.
 - Refusals now say what to change:
   - timing: the slowest path, gate by gate, and the shortest clock period that works; for hold,
     the delay to add;
@@ -17,7 +29,7 @@ All notable changes to Englib are documented here. The format follows
   limits and how far each input range can grow before a limit is reached, and ranks the inputs
   by how much they change the result (`RobustMargins`). Example: `robust_margins_beam.py`.
 - `robust` refusals now say what to change: the worst point found that breaks a limit, the
-  smallest change of one input range that passes the check, and the limit that would pass.
+  smallest change of one input range that passes the check.
 - New kind: `logic-property` (`Electronics.Property`): signals of a circuit with flip-flops that
   are 1 at every clock step after reset (the assertions of a hardware design), proved by
   k-induction with checked SAT proofs, and covers (an input sequence after which a net is 1).

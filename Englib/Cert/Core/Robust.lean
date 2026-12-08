@@ -240,12 +240,16 @@ def bisectMax (ok : ℚ → Bool) (d : ℚ) : ℚ := Id.run do
     if ok m then lo := m else hi := m
   return lo
 
+/-- Halvings in each search for a fix (fewer than for margins, to keep a refusal quick; the
+fix is shown with `niceDigits` digits anyway). -/
+def fixSteps : ℕ := 8
+
 /-- The smallest `t` in `[0, d]` found by bisection with `ok t`; `none` if even `ok d` fails. -/
 def bisectMin (ok : ℚ → Bool) (d : ℚ) : Option ℚ := Id.run do
   unless ok d do return none
   let mut lo : ℚ := 0
   let mut hi := d
-  for _ in [0:marginSteps] do
+  for _ in [0:fixSteps] do
     let m := (lo + hi) / 2
     if ok m then hi := m else lo := m
   return some hi
@@ -254,6 +258,10 @@ def bisectMin (ok : ℚ → Bool) (d : ℚ) : Option ℚ := Id.run do
 by `d`. A negative `d` moves the end inwards. -/
 def moveEnd (box : Array (Interval ℚ)) (i : ℕ) (up : Bool) (d : ℚ) : Array (Interval ℚ) :=
   box.modify i fun I => if up then ⟨I.lo, I.hi + d⟩ else ⟨I.lo - d, I.hi⟩
+
+/-- How many times the ranges may be cut in two while looking for a fix (fewer than for the
+check itself, to keep a refusal quick). -/
+def fixDepth : ℕ := 6
 
 /-- The corners of the box (all of them up to 10 inputs, else none) and its centre, as boxes of
 one point each. -/
@@ -266,12 +274,13 @@ def testPoints (box : Array (Interval ℚ)) : List (Array (Interval ℚ)) :=
   centre :: corners
 
 /-- Why a `robust` check fails, and what would make it pass: a point of the box where the
-formula is surely beyond a limit (its range at that point, computed exactly, is beyond), the
-limit that would pass, and the smallest change of one input range that would pass. Every fix
+formula is surely beyond a limit (its range at that point, computed exactly, is beyond), and the
+smallest change of one input range that would pass. Every fix
 named here passed the same check. -/
 def robustFixes (f : Formula) (names : Array String) (low high : Option ℚ) (depth : ℕ)
     (box : Array (Interval ℚ)) : String := Id.run do
-  let pass (lo hi : Option ℚ) (b : Array (Interval ℚ)) := robustOk f lo hi depth b
+  -- fewer cuts while searching: a check that passes with fewer cuts is still a proof
+  let pass (lo hi : Option ℚ) (b : Array (Interval ℚ)) := robustOk f lo hi (min depth fixDepth) b
   let nm (i : ℕ) := let t := names.getD i ""; if t.isEmpty then s!"input {i}" else t
   let pointText (b : Array (Interval ℚ)) := ", ".intercalate
     (b.toList.zipIdx.map fun (I, i) => s!"{nm i} = {showShort I.lo}")
@@ -290,21 +299,6 @@ def robustFixes (f : Formula) (names : Array String) (low high : Option ℚ) (de
           worst := l - I.hi
           bad := s!"the result can go below the low limit {showShort l}: at {pointText b} it \
             is {showShort (sigUp I.hi)} or less"
-  let mut limits : List String := []
-  -- the limits that would pass
-  if let some I := Formula.encloseBest box f then
-    if let some u := high then
-      if u < I.hi then
-        if let some r := bisectMin (fun r => pass low (some (u + r)) box) (I.hi - u) then
-          let u' := u + niceUp r
-          if pass low (some u') box then
-            limits := limits ++ [s!"a high limit of {showShort u'}"]
-    if let some l := low then
-      if I.lo < l then
-        if let some r := bisectMin (fun r => pass (some (l - r)) high box) (l - I.lo) then
-          let l' := l - niceUp r
-          if pass (some l') high box then
-            limits := limits ++ [s!"a low limit of {showShort l'}"]
   -- the smallest narrowing of one input range, as a share of its width
   let mut best : Option (ℚ × String) := none
   for i in List.range box.size do
@@ -319,11 +313,9 @@ def robustFixes (f : Formula) (names : Array String) (low high : Option ℚ) (de
               to {showShort I.hi})" else s!"keep {nm i} at {showShort (I.lo + d')} or more (now \
               down to {showShort I.lo})"
             best := some (d' / w, text)
-  let fixText := (match best with
+  let fixText := match best with
     | some (_, t) => s!" A fix that passes the check: {t}."
-    | none => "") ++
-    (if limits.isEmpty then "" else s!" The check would also pass with \
-      {" and ".intercalate limits}.")
+    | none => ""
   if bad.isEmpty then
     return s!"the check could not show that the result stays within the limits. No point \
       tested breaks a limit, so the design may be fine but the check is not sharp enough: allow \
