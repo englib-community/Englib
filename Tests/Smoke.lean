@@ -1970,6 +1970,17 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   Netlist.Arith.arithOk C [⟨1, [⟨[2, 3], false⟩]⟩] rhs 0 [] &&
     !Netlist.Arith.arithOk C [⟨1, [⟨[3, 2], false⟩]⟩] rhs 0 []
 
+-- K = [[2, -1], [-1, 2]] is at least 1/2 stiff (a rounded factor of K - 3/4 I proves it), so
+-- the answer v = (1, 1) of K u = (1, 1) is within the limit 1; claiming 2 or a limit of 1/2 fails.
+#guard
+  let K : Array SparseSolve.Row := #[[(0, 2), (1, -1)], [(0, -1), (1, 2)]]
+  let L : List SparseSolve.Row := [[(0, 1145), (1, -916)], [(1, 687)]]
+  let D : Int := 1024 * 1024
+  let one : ℕ → ℚ := fun _ => 1
+  SparseSolve.solveOk K 1 D (D / 2) 1 L one one one &&
+    !SparseSolve.solveOk K 1 D (2 * D) 1 L one one one &&
+    !SparseSolve.solveOk K 1 D (D / 2) 1 L one one fun _ => 1 / 2
+
 -- Two cross-coupled NAND gates (an SR latch) with no flip-flop: a combinational loop.
 #guard
   let C : Netlist.Circuit := ⟨2, 0, [(.nand, [0, 3]), (.nand, [1, 2])], [], [2, 3]⟩

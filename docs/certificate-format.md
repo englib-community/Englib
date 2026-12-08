@@ -1,6 +1,6 @@
 # Certificate formats
 
-Englib reads 129 kinds of certificates, told apart by the `kind` field.
+Englib reads 130 kinds of certificates, told apart by the `kind` field.
 
 **Schemas.** Every kind has a JSON Schema, published on the website at
 `https://englib-community.github.io/Englib/schemas/<kind>.schema.json` (the file names are in
@@ -111,6 +111,7 @@ The kinds:
 | `"risk-reserve"` | a reserve covers the expected cost of the risks of a project | [Risk reserve certificates](#risk-reserve-certificates) |
 | `"landauer"` | a nanoscale conductor conducts at least a required conductance | [Landauer certificates](#landauer-certificates) |
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](#linear-system-certificates) |
+| `"sparse-system"` | the same for a large sparse symmetric model (finite elements, networks), with a rounded Cholesky factor | [Sparse system certificates](#sparse-system-certificates) |
 | `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](#plastic-collapse-certificates) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](#optimal-plan-certificates) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](#load-combination-certificates) |
@@ -1959,6 +1960,47 @@ A `linear-system` certificate gives the matrix `K`, the right-hand side `f`, the
 [`schemas/linear-system.schema.json`](../schemas/linear-system.schema.json).
 
 **What it proves**: the exact solution of `K u = f` exists, every entry is within `ρ / (1 − q)` of `v` (computed exactly from the residual), and every `|uᵢ|` is within its limit.
+
+**Size.** `K` and `R` are full matrices, so the work grows with `n³`. Use `sparse-system` for
+large models.
+
+# Sparse system certificates
+
+A `sparse-system` certificate is for large models `K u = f` whose matrix is sparse, symmetric
+and positive definite: finite element models, heat and flow networks. It gives:
+
+- `K`: the rows of `K`, each as a flat list `[column, numerator, column, numerator, …]`, over
+  one denominator `den` (columns count from 0);
+- `f` and `v`: the right-hand side and the solver's answer, as `{"den": …, "num": [...]}`;
+- `mu`: a number `μ > 0` (as `{"num": …, "den": …}`);
+- `factor`: the columns of a rounded Cholesky factor `L` of `K − μ' I` (for some `μ' > μ`), each
+  as `[row, numerator, …]`, over one denominator `den`;
+- `limit` (optional): the largest `|uᵢ|` allowed.
+
+Schema: [`schemas/sparse-system.schema.json`](../schemas/sparse-system.schema.json).
+
+**How it is checked.** The checker forms the leftover `E = K − μ I − L Lᵀ` exactly (scaled to
+whole numbers) and checks that every diagonal entry of `E` is at least the sum of the sizes of
+the other entries in its row (counting each entry off the diagonal half in its row and half in
+its column). Then `E` never gives a negative energy, so `xᵀ K x ≥ μ |x|²` for every `x`: `K` is
+at least `μ` stiff in every direction. From the residual `r = f − K v` follows the bound on the
+error (`Englib.SparseSolve.solveOk_sound`).
+
+**What it proves**: the exact solution of `K u = f` exists; in every entry it is within
+`|r| / μ` of `v`, and `|uᵢ|` is within its limit.
+
+**Size.** The work grows with the size of the factor: for a model on a flat grid ordered by
+nested dissection (what the Python producer does), about `n^1.5`. A plate with 10,000 unknowns
+checks in about 15 s with the native checker `englib-check-fast`
+(`lake build englib-check-fast`), and in a few minutes with `scripts/englib-check`. Models of
+solids (3D) have much larger factors.
+
+**Error messages** name the failing part: `factor: K − mu I − L Lᵀ is not diagonally dominant`
+(`K` is not that stiff, or the factor has too few digits), or `entry i: |v| plus the error bound
+is …; the limit is …`.
+
+**Producer**: `englib_cert.sparse_system_certificate(entries, f, v, limit=...)`. Example:
+[`examples/python/sparse_system_plate.py`](../examples/python/sparse_system_plate.py).
 
 # Plastic collapse certificates
 

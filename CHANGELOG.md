@@ -108,6 +108,17 @@ All notable changes to Englib are documented here. The format follows
   reset the outputs agree and the invariant holds. The producer can find one (random
   simulation, then the Houdini method with the solver). Example: a binary and a one-hot
   counter, where plain k-induction fails for every k.
+- New kind: `sparse-system` (`Core.SparseCheck`, `Core.SparseSolve`): the answer of a solver
+  for a large sparse symmetric model `K u = f` (finite elements, heat and flow networks) is
+  within `|r| / μ` of the exact solution in every entry, and within its limits. The
+  certificate holds a rounded Cholesky factor of `K − μ' I`; the checker proves `K` at least
+  `μ` stiff by checking that `K − μ I − L Lᵀ` is diagonally dominant
+  (`SparseSolve.solveOk_sound`). The work grows with the size of the factor, not with `n²`.
+  The Python producer orders the unknowns by nested dissection (no libraries needed). Example:
+  a heated plate, `examples/python/sparse_system_plate.py`.
+- New native checker `englib-check-fast` (`lake build englib-check-fast`) for the kinds that
+  need much computing (today `sparse-system`): their checks import no Mathlib, so they compile
+  to machine code in about a minute. A plate with 10,000 unknowns checks in about 15 s.
 - New kind: `logic-arithmetic` (`Electronics.Arithmetic`): a netlist computes a formula over
   words of bits (a multiplier gives `a · b`, an adder `a + b`, exactly or modulo `2^n`),
   proved by algebra: each gate becomes a polynomial, and the formula is rewritten from the

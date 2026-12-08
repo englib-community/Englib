@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/sparse-system.schema.json",
+  "title": "Englib sparse-system certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "K",
+    "f",
+    "v",
+    "mu",
+    "factor"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "sparse-system"
+    },
+    "source": {
+      "type": "string"
+    },
+    "K": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "f": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num"
+      ],
+      "properties": {
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "num": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "v": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num"
+      ],
+      "properties": {
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "num": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "mu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "factor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cols": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num"
+      ],
+      "properties": {
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "num": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

@@ -42,6 +42,7 @@ import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.LinearProgram
 import Englib.Cert.Core.LinearSystem
+import Englib.Cert.Core.SparseSystem
 import Englib.Cert.Core.PlasticCollapse
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
@@ -161,7 +162,7 @@ Twenty certificate kinds are recognised by the `kind` field:
 `potential-network`,
 `robust`,
 `combinations`,
-`linear-system`, `plastic-collapse`, `lp-optimal`,
+`linear-system`, `sparse-system`, `plastic-collapse`, `lp-optimal`,
 `dimension-chain`, `circuit-topology`, `flow-network-balance`, `logic-schematic`,
 `model-references`, `feature-control`, `logic-equivalence`, `logic-arithmetic`,
 `sprayer`, `stall`, `sterilization`, `deadweight`, `grade`, `biogas`, `contour`, `break-even`,
@@ -508,6 +509,13 @@ def simpleKindsB (kind contents : String) :
     let V ← verifyLinearSystemJson contents
     pure ("error-bounded",
       s!"  ({V.n} unknowns, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
+      ["the model K and f describe the real system"])
+  else if kind == "sparse-system" then some <| do
+    let V ← verifySparseSystemJson contents
+    pure ("error-bounded",
+      s!"  ({V.I.K.size} unknowns, {V.I.nnzK} entries in K, {V.I.nnzL} in the factor; \
+        stiffness at least {showDec V.μ 9}, error at most {showDecUp V.I.bound 9} in every \
+        entry; ",
       ["the model K and f describe the real system"])
   else if kind == "plastic-collapse" then some <| do
     let V ← verifyPlasticCollapseJson contents

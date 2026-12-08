@@ -3874,6 +3874,8 @@ from .drawing_rules import GDT_DATUM_RULES, feature_control_certificate  # noqa:
 from .spice import spice_circuit_certificate, spice_parse  # noqa: E402,F401
 from .arithmetic import (adder_spec, adder_steps, bits,  # noqa: E402,F401
                          logic_arithmetic_certificate, multiplier_spec, word)
+from .sparse import (nested_dissection, solve_spd,  # noqa: E402,F401
+                     sparse_system_certificate)
 from .equivalence import (NotEquivalent, StepFails, logic_equivalence_certificate,  # noqa: E402,F401
                           miter as logic_miter)
 from .tri import (tri_boundary, tri_error_certificate, tri_fem, tri_goal,  # noqa: E402,F401

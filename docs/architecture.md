@@ -88,6 +88,13 @@ against the prebuilt `.olean` files (about 1.4–1.6 s per call on a GitHub-host
 runner, depending on its CPU; dominated by loading the environment, so pass many certificates per
 call; slower on older or busy machines).
 
+Large models need much computing, and the interpreter is slow at it. So the checks of such kinds
+(today `sparse-system`) are split in two: the computation in a file that imports no Mathlib
+(`Core.SparseCheck`, read by `Cert.Core.SparseSystemRead`), and the proofs about it in another
+(`Core.SparseSolve`). `lake build englib-check-fast` compiles the first part to a native program
+(`FastCheck.lean`), many times faster; `englib-check` runs the same functions in the
+interpreter.
+
 For a kernel-level guarantee on a specific design, state
 `theorem my_design_valid : mySol.Valid := by decide +kernel` over typed data
 (see `Tests/Smoke.lean`). A code generator that emits such a Lean file from

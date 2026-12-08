@@ -47,6 +47,14 @@ jobs:
           done
           lake env lean scripts/Lint.lean
 
+      - name: Native checker for large models
+        run: |
+          lake build englib-check-fast
+          .lake/build/bin/englib-check-fast examples/certificates/valid_sparse_*.json
+          for f in examples/certificates/invalid_sparse_*.json; do
+            if .lake/build/bin/englib-check-fast "$f"; then echo "accepted $f"; exit 1; fi
+          done
+
   action:
     name: Reusable GitHub Action (englib-check)
     runs-on: ubuntu-latest

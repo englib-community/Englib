@@ -105,6 +105,8 @@ import Englib.Cert.Core.PlateError
 import Englib.Cert.Core.PotentialNetwork
 import Englib.Cert.Core.Robust
 import Englib.Cert.Core.Root
+import Englib.Cert.Core.SparseSystem
+import Englib.Cert.Core.SparseSystemRead
 import Englib.Cert.Core.SteamBalance
 import Englib.Cert.Core.Trajectory
 import Englib.Cert.Core.TriError
@@ -311,6 +313,8 @@ import Englib.Core.Reliability
 import Englib.Core.Root
 import Englib.Core.Saturation
 import Englib.Core.Slope
+import Englib.Core.SparseCheck
+import Englib.Core.SparseSolve
 import Englib.Core.Stability
 import Englib.Core.SteamBalance
 import Englib.Core.SteamEntropy

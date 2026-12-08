@@ -110,6 +110,7 @@
         "sampling",
         "scaffold",
         "schedule",
+        "sparse-system",
         "sprayer",
         "spring",
         "stall",
@@ -1683,6 +1684,21 @@
       },
       "then": {
         "$ref": "schedule.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sparse-system"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sparse-system.schema.json"
       }
     },
     {

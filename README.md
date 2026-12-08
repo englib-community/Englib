@@ -99,6 +99,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.WetSteam` | wet steam: boiling water, dry steam and their mix | **exact bounds** although the saturation pressure is irrational |
 | `Core.LogBounds` | exact bounds of logarithms | **`lo ≤ log q ≤ hi`** for any positive rational |
 | `Core.VerifiedSolve` | error bounds for approximate solutions of `K u = f` | **every entry of `u − v` is at most `ρ / (1 − q)`**; `K` is invertible |
+| `Core.SparseCheck`, `Core.SparseSolve` | error bounds for large sparse symmetric models, from a rounded Cholesky factor | **`K` is at least `μ` stiff; every entry of `u − v` is at most `|r| / μ`**; the solution exists |
 | `Core.LinearProgram` | linear programs and their prices (duality) | **every plan costs at least `b ⬝ y`**; a small gap proves a plan nearly optimal |
 | `Core.Energy` | energy of linear structures | **Maxwell–Betti**, **minimum potential energy**, Clapeyron |
 | `Core.LimitAnalysis` | plastic collapse of structures | **every static load factor is at most every kinematic one** |
@@ -661,7 +662,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Automotive.Following`, `Cert.Biomedical.Ramp`, `Cert.Practice.Margin`, `Cert.Maritime.FreshWater`, `Cert.Finance.Loan` | JSON following distance, wheelchair ramp, capacity and demand, draught in fresh water, loan repayment certificates | soundness by construction |
 | `Cert.Geomatic.Traverse`, `Cert.Environmental.Runoff`, `Cert.EnvironmentalBiotech.Compost`, `Cert.OtherEngineering.Conveyor`, `Cert.Aerospace.ThinWall`, `Cert.IndustrialBiotech.PCR`, `Cert.Nanotechnology.Bragg` | JSON traverse closure, runoff coefficient, compost C:N ratio, belt conveyor, torsion of a thin-walled box, PCR amplification, Bragg mirror layers certificates | soundness by construction |
 | `Cert.OtherEngineering.Sprayer`, `Cert.Aerospace.StallSpeed`, `Cert.IndustrialBiotech.Sterilization`, `Cert.Maritime.Deadweight`, `Cert.Automotive.Grade`, `Cert.EnvironmentalBiotech.Biogas`, `Cert.Geomatic.Contour`, `Cert.Finance.BreakEven`, `Cert.Biomedical.ScaffoldOxygen`, `Cert.Materials.ThermalShock`, `Cert.Control.MotionProfile`, `Cert.Electronics.Divider`, `Cert.Environmental.Recycling`, `Cert.Practice.Contingency`, `Cert.Nanotechnology.Landauer` | JSON sprayer application rate, stall speed, sterilization, deadweight and cargo, climbing a grade, biogas energy, height by interpolation, break-even quantity, oxygen in a tissue scaffold, thermal shock, trapezoidal move, voltage divider tolerance, recycling rate, risk contingency, quantum conductance certificates | soundness by construction |
-| `Cert.Core.LinearSystem`, `Cert.Core.PlasticCollapse`, `Cert.Core.LinearProgram` | JSON linear system error bound, plastic collapse, optimal plan certificates | soundness by construction |
+| `Cert.Core.LinearSystem`, `Cert.Core.SparseSystem`, `Cert.Core.PlasticCollapse`, `Cert.Core.LinearProgram` | JSON linear system and sparse system error bound, plastic collapse, optimal plan certificates | soundness by construction |
 | `Cert.Core.Combinations` | JSON load combinations certificates | soundness by construction |
 | `Cert.Core.Robust` | JSON robust formula check certificates | soundness by construction |
 | `Cert.Core.PotentialNetwork` | JSON networks from solver output certificates | soundness by construction |
@@ -787,6 +788,7 @@ One hundred and nineteen certificate kinds:
 | `risk-reserve` | a reserve covers the expected cost of the risks of a project | [`risk_reserve.py`](examples/python/risk_reserve.py) |
 | `landauer` | a nanoscale conductor conducts at least a required conductance | [`landauer.py`](examples/python/landauer.py) |
 | `linear-system` | the floating-point answer of a linear model is close to the exact one, and within limits | [`linear_system.py`](examples/python/linear_system.py) |
+| `sparse-system` | the same for a large sparse model (a heated plate with 900 unknowns; 10,000 with `--large 100`) | [`sparse_system_plate.py`](examples/python/sparse_system_plate.py) |
 | `plastic-collapse` | a ductile structure carries a required load factor, with its collapse factor bracketed | [`plastic_collapse.py`](examples/python/plastic_collapse.py) |
 | `lp-optimal` | a plan is the cheapest within a gap, among all plans that meet the constraints | [`lp_optimal.py`](examples/python/lp_optimal.py) |
 | `combinations` | a linear structure holds under every combination of its actions | [`combinations.py`](examples/python/combinations.py) |
@@ -852,6 +854,7 @@ Interface: write JSON ([format](docs/certificate-format.md), JSON Schemas for
 [robust](schemas/robust.schema.json),
 [combinations](schemas/combinations.schema.json),
 [linear-system](schemas/linear-system.schema.json),
+[sparse-system](schemas/sparse-system.schema.json),
 [plastic-collapse](schemas/plastic-collapse.schema.json),
 [lp-optimal](schemas/lp-optimal.schema.json),
 [sprayer](schemas/sprayer.schema.json),
@@ -965,11 +968,17 @@ Mathlib's `Matrix`; a bridge is planned ([roadmap](docs/roadmap.md)).
 are not modules yet, so their definitions stay transparent to `decide`.
 `allowNonModules = true` silences the corresponding Lake warning.
 
-**Why no native executable.** `englib-check` runs `CheckCert.lean` in the
-Lean interpreter against prebuilt `.olean` files. A native binary would
-require compiling every imported Mathlib module to object code: hours of CPU
-for no benefit to checking. The checker's code lives in `Englib/Cert/Check.lean`, which
-`lake build` compiles once; `CheckCert.lean` only calls it, so a run starts in a few seconds.
+**Two checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
+prebuilt `.olean` files. It handles every kind. A native program for all kinds would need every
+imported Mathlib module compiled to machine code: hours of CPU. The checker's code lives in
+`Englib/Cert/Check.lean`, which `lake build` compiles once; `CheckCert.lean` only calls it, so a
+run starts in a few seconds.
+
+For large models, `lake build englib-check-fast` builds a native program (`FastCheck.lean`) for
+the kinds that need much computing (today `sparse-system`). Their checks are written in files
+that import no Mathlib, so this program builds in about a minute and runs many times faster.
+The proofs about the same functions are in Englib (for example
+`Englib.SparseSolve.solveOk_sound`).
 
 ## Trust model (short version)
 

@@ -39,3 +39,8 @@ leanOptions = { weak.linter.mathlibStandardSet = true }
 [[lean_lib]]
 name = "Tests"
 globs = ["Tests.+"]
+
+# Native checker for the kinds that need much computing (no Mathlib; see FastCheck.lean).
+[[lean_exe]]
+name = "englib-check-fast"
+root = "FastCheck"
