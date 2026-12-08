@@ -225,24 +225,32 @@ def diagnose (n : ℕ) (sys : Krawczyk.System n) (names : Array String) (where_ 
       throw s!"{where_}guess: {name i} = {showDec (sys.c ii) 9} is outside its range"
   let q := sys.q S
   unless decide (q < 1) do
-    throw s!"{where_}the step x - Y F(x) does not bring points closer (factor {showDecUp q 4}, {
-      ""}must be below 1): cut the parameter ranges, use smaller boxes or a better inverse"
+    throw s!"{where_}the solution is not pinned down: one step of the method should bring \
+      points closer together (by a factor below 1), but here the factor is {showDecUp q 4}. \
+      Split the parameter ranges into smaller pieces, use smaller boxes, or send a better \
+      inverse Y"
   for hi : i in [0:n] do
     let ii : Fin n := ⟨i, hi.upper⟩
     let K := sys.K S Fc ii
     unless decide ((sys.X ii).lo ≤ K.lo ∧ K.hi ≤ (sys.X ii).hi) do
-      throw s!"{where_}{name i}: after the step it may lie in [{showDec K.lo 9}, {
-        showDecUp K.hi 9}], not within its range [{showDec (sys.X ii).lo 9}, {
-        showDecUp (sys.X ii).hi 9}]: use a wider box, a better guess, or cut the parameter ranges"
+      throw s!"{where_}{name i} is not shown to stay in its box: the box is \
+        {showDec (sys.X ii).lo 6} to {showDecUp (sys.X ii).hi 6}, but one step of the method \
+        can move it to anywhere from {showDec K.lo 6} to {showDecUp K.hi 6}. Use a wider box, \
+        a better guess, or split the parameter ranges into smaller pieces"
 
 /-- Walk the pieces: count the boxes, take the hull of the boxes, and explain the first failure. -/
 def walk (n : ℕ) (fs : Array Formula) (names pnames : Array String) :
     Array (Interval ℚ) → Pieces → Except String (ℕ × Array (Interval ℚ))
   | P, .box B c Y => do
     let where_ := if P.isEmpty then "" else
-      s!"piece with {", ".intercalate ((List.range P.size).map fun j =>
+      let parts := (List.range P.size).map fun j =>
         let I := P.getD j ⟨0, 0⟩
-        s!"{pnames.getD j s!"parameter {j}"} in [{showDec I.lo 6}, {showDecUp I.hi 6}]")}: "
+        s!"{pnames.getD j s!"parameter {j}"} from {showDec I.lo 6} to {showDecUp I.hi 6}"
+      let joined := match parts.reverse with
+        | [] => ""
+        | [x] => x
+        | x :: rest => s!"{", ".intercalate rest.reverse} and {x}"
+      s!"for {joined}, "
     diagnose n (sysOf n fs P B c Y) names where_
     return (1, B)
   | P, .cut k a t1 t2 => do

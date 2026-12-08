@@ -71,6 +71,12 @@ def psdOk (T : List Entry) : Bool :=
   let D := mergeRuns ((N.flatMap lower).mergeSort fun a b => decide (a.1 ≤ b.1))
   D.all fun t => decide (0 ≤ t.2)
 
+/-- The first unknown where `psdOk` fails (its row total is below 0), for messages only. -/
+def psdFirstBad (T : List Entry) : Option Nat :=
+  let N := mergeRuns ((T.map canon).mergeSort entryLe)
+  let D := mergeRuns ((N.flatMap lower).mergeSort fun a b => decide (a.1 ≤ b.1))
+  (D.find? fun t => decide (t.2 < 0)).map (·.1)
+
 /-- The entries of `c K`, for `K` given by its rows. -/
 def kTerms (K : Array Row) (c : Int) : List Entry :=
   (List.range K.size).flatMap fun i => (K.getD i []).map fun p => ((i, p.1), c * p.2)

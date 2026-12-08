@@ -189,14 +189,19 @@ def readSparseSystem (c : SparseSystemLit) : Except String SparseInput := do
 /-- Why the check failed, in words (called only when it failed). -/
 def sparseFailure (I : SparseInput) : String := Id.run do
   let μ := SparseSolve.stiffness I.dK I.cK I.m
-  unless SparseSolve.psdOk (SparseSolve.eTerms I.K I.cK I.m I.cL I.L) do
-    return s!"factor: K − mu I − L Lᵀ is not diagonally dominant, so the certificate does not \
-      prove that K is at least mu = {decDown μ 9} stiff. Either K is not positive definite, mu \
-      is too large, or the factor is not accurate enough (send more digits)"
+  let E := SparseSolve.eTerms I.K I.cK I.m I.cL I.L
+  unless SparseSolve.psdOk E do
+    let at_ := match SparseSolve.psdFirstBad E with
+      | some i => s!" The check fails first at unknown {i} (counting from 0)."
+      | none => ""
+    return s!"K is not shown to be at least mu = {decDown μ 9} stiff: the factor sent does \
+      not prove it.{at_} Send a smaller mu, or a more accurate factor (more digits). If \
+      neither helps, K may not be stiff at all (some way of moving the model may need no \
+      force, for example a part that is not held)"
   for i in [0:I.K.size] do
     unless decide (SparseSolve.absQ (I.v i) + I.bound ≤ I.lim i) do
-      return s!"entry {i}: |v| plus the error bound is {decUp (SparseSolve.absQ (I.v i) +
-        I.bound) 9}; the limit is {decDown (I.lim i) 9}"
+      return s!"unknown {i} may be above its limit: |v| plus the error bound is \
+        {decUp (SparseSolve.absQ (I.v i) + I.bound) 9}, but the limit is {decDown (I.lim i) 9}"
   return "the check failed"
 
 end Englib.Cert
