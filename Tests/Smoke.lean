@@ -175,7 +175,10 @@ def goodCert : String := "{
 def badCert : String := goodCert.replace "\"num\":1,\"den\":2" "\"num\":1,\"den\":3"
 
 #guard !Cert.checkJson badCert
-#guard (Cert.verifyJson badCert matches .error "nodal equilibrium fails")
+-- The refusal names the node and the direction that do not balance.
+#guard match Cert.verifyJson badCert with
+  | .error e => e.startsWith "node " && (e.splitOn "do not balance along").length == 2
+  | .ok _ => false
 
 -- A reaction on an unrestrained DOF (horizontal at the roller) is rejected.
 #guard !Cert.checkJson (goodCert.replace
@@ -587,7 +590,7 @@ def triFlowN1Json : String :=
 -- A limit of 1/4 on line 0 is exceeded by its flow 1/2.
 #guard (Cert.verifyDCPowerFlowJson (triFlowJson.replace
   "\"limit\":{\"num\":1,\"den\":1}}," "\"limit\":{\"num\":1,\"den\":4}},")
-  matches .error "lines[0]: flow 1/2 exceeds the limit 1/4")
+  matches .error "lines[0]: flow 0.5 exceeds the limit 0.25 (100% too high)")
 
 /-! ## Linear vibrations: natural-frequency certificates -/
 
