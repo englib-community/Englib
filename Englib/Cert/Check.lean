@@ -538,10 +538,13 @@ def simpleKindsB (kind contents : String) :
         "capacities from the design checks"])
   else if kind == "robust" then some <| do
     let V ← verifyRobustJson contents
+    let lit ← (Json.parse contents >>= fromJson? (α := RobustLit))
+    let margins := if lit.margins == some true then
+      s!"; {(robustMargins V (lit.inputs.map (·.name))).text}" else ""
     pure ("within-limits-for-all-inputs",
       s!"  ({match V.I with
         | some I => s!"formula in [{showDec I.lo 4}, {showDecUp I.hi 4}] on the whole box"
-        | none => "checked piece by piece"}; ",
+        | none => "checked piece by piece"}{margins}; ",
       ["the formula is the right model", "the input ranges cover the real values"])
   else if kind == "potential-network" then some <| do
     let V ← verifyPotentialNetworkJson contents

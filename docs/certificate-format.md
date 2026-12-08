@@ -2139,6 +2139,22 @@ logarithm, where products become sums: `x e^(−x y)` becomes `log x − x y`. T
 product then no longer hide each other, so the sign is often clear when the plain slope's range
 is not. An even power such as `(k − m w²)²` is never given a range below 0.
 
+**Margins** (`"margins": true`). After the check passes, the checker also says:
+
+- how far the result stays from each limit;
+- how far each input range can grow, one at a time, before a limit is reached;
+- which inputs change the result most over their range, biggest first.
+
+Each margin is checked again, like the main claim (`RobustMargins.holds`). The effect of each
+input comes from its slope range (`RobustMargins.slope`). Example:
+`examples/python/robust_margins_beam.py`.
+
+**When the check fails**, the checker says what to change. It gives the worst point it finds
+that breaks a limit, then the smallest change of one input range that passes the check, for
+example: `keep height m at 0.0578 or more (now down to 0.04)`. It also gives the limit that
+would pass. Each fix it names passed the same check, but it is only a suggestion: the engineer
+decides.
+
 # Potential network certificates
 
 A `potential-network` certificate gives the number of `free` nodes, the potentials of the `fixed` nodes, the `branches` (nodes `a`, `b`, conductance `g`, optional flow `limit`), the `sources` at the free nodes and the solver potentials `v`; optionally `R` and a `nodeLimit` for each free node. The checker builds the network matrix itself. Schema:

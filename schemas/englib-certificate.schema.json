@@ -78,6 +78,7 @@
         "logic",
         "logic-arithmetic",
         "logic-equivalence",
+        "logic-property",
         "logic-schematic",
         "lp-optimal",
         "main-circuit",
@@ -1204,6 +1205,21 @@
       },
       "then": {
         "$ref": "logic-equivalence.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "logic-property"
+          }
+        }
+      },
+      "then": {
+        "$ref": "logic-property.schema.json"
       }
     },
     {

@@ -1579,6 +1579,10 @@ example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
 
 -- x (1 − x) ≤ 0.2501 on [0, 1] (true highest value 0.25). With the plain range alone this needs
 -- about 5000 pieces; with the mean-value range 256 pieces (split 8) are enough.
+-- Margins and fixes are rounded to 3 significant digits, down or up.
+#guard Englib.Cert.niceDown (123456 / 1000) = 123 && Englib.Cert.niceUp (123456 / 1000) = 124 &&
+  Englib.Cert.sigDown (-2 / 3) = -667 / 1000
+
 #guard (Englib.Cert.verifyRobustJson
   "{\"kind\": \"robust\", \"formula\": {\"op\": \"mul\", \"args\": [{\"input\": 0},
     {\"op\": \"sub\", \"args\": [{\"const\": {\"num\": 1, \"den\": 1}}, {\"input\": 0}]}]},

@@ -136,7 +136,7 @@ def knownFields : List (String × List String) := [
   ("reverberation", ["area", "coefficient", "kind", "maxTime", "volume"]),
   ("risk", ["causes", "kind", "limit", "parts"]),
   ("risk-reserve", ["cost", "kind", "probability", "reserve"]),
-  ("robust", ["formula", "high", "inputs", "kind", "low", "split"]),
+  ("robust", ["formula", "high", "inputs", "kind", "low", "margins", "split"]),
   ("root", ["formula", "inputs", "kind", "split", "unique", "unknown"]),
   ("route", ["kind", "links", "prices", "route"]),
   ("runoff", ["area", "coefficient", "kind", "limit"]),

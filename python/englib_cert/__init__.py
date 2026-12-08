@@ -2150,10 +2150,13 @@ def _inputs(inputs) -> list:
     return [{"name": n, "lo": _rat(Fraction(lo)), "hi": _rat(Fraction(hi))} for n, lo, hi in inputs]
 
 
-def robust_certificate(*, formula, inputs, low=None, high=None, split=None) -> dict:
+def robust_certificate(*, formula, inputs, low=None, high=None, split=None,
+                       margins=False) -> dict:
     """A ``robust`` certificate (formula tree, input ranges, limits).
 
-    ``split`` is how many times the checker may cut the ranges in two (default 12)."""
+    ``split`` is how many times the checker may cut the ranges in two (default 12). With
+    ``margins=True`` the checker also proves how far the result stays from the limits, how far
+    each input range can grow, and how much each input changes the result."""
     cert = {"kind": "robust", "formula": _tree(formula), "inputs": _inputs(inputs)}
     if low is not None:
         cert["low"] = _rat(Fraction(low))
@@ -2161,6 +2164,8 @@ def robust_certificate(*, formula, inputs, low=None, high=None, split=None) -> d
         cert["high"] = _rat(Fraction(high))
     if split is not None:
         cert["split"] = int(split)
+    if margins:
+        cert["margins"] = True
     return cert
 
 

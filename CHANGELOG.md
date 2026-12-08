@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `robust`: with `"margins": true`, the checker also proves how far the result stays from the
+  limits and how far each input range can grow before a limit is reached, and ranks the inputs
+  by how much they change the result (`RobustMargins`). Example: `robust_margins_beam.py`.
+- `robust` refusals now say what to change: the worst point found that breaks a limit, the
+  smallest change of one input range that passes the check, and the limit that would pass.
 - New kind: `logic-property` (`Electronics.Property`): signals of a circuit with flip-flops that
   are 1 at every clock step after reset (the assertions of a hardware design), proved by
   k-induction with checked SAT proofs, and covers (an input sequence after which a net is 1).

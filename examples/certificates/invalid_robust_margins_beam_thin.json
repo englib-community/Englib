@@ -1,0 +1,98 @@
+{
+ "kind": "robust",
+ "formula": {
+  "op": "div",
+  "args": [
+   {
+    "op": "mul",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "const": {
+         "num": 6,
+         "den": 1
+        }
+       },
+       {
+        "input": 0
+       }
+      ]
+     },
+     {
+      "input": 1
+     }
+    ]
+   },
+   {
+    "op": "mul",
+    "args": [
+     {
+      "input": 2
+     },
+     {
+      "op": "pow",
+      "args": [
+       {
+        "input": 3
+       }
+      ],
+      "n": 2
+     }
+    ]
+   }
+  ]
+ },
+ "inputs": [
+  {
+   "name": "load N",
+   "lo": {
+    "num": 400,
+    "den": 1
+   },
+   "hi": {
+    "num": 500,
+    "den": 1
+   }
+  },
+  {
+   "name": "length m",
+   "lo": {
+    "num": 9,
+    "den": 20
+   },
+   "hi": {
+    "num": 1,
+    "den": 2
+   }
+  },
+  {
+   "name": "width m",
+   "lo": {
+    "num": 9,
+    "den": 200
+   },
+   "hi": {
+    "num": 23,
+    "den": 500
+   }
+  },
+  {
+   "name": "height m",
+   "lo": {
+    "num": 1,
+    "den": 25
+   },
+   "hi": {
+    "num": 3,
+    "den": 50
+   }
+  }
+ ],
+ "high": {
+  "num": 10000000,
+  "den": 1
+ },
+ "margins": true
+}
