@@ -1,0 +1,115 @@
+{
+ "kind": "spanner-swing",
+ "unit": "mm",
+ "spanners": [
+  {
+   "name": "open-end spanner 13",
+   "length": {
+    "num": 170,
+    "den": 1
+   },
+   "width": {
+    "num": 34,
+    "den": 1
+   }
+  }
+ ],
+ "fasteners": [
+  {
+   "name": "motor foot bolt 1",
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "y": {
+    "num": 0,
+    "den": 1
+   },
+   "spanner": "open-end spanner 13",
+   "start": {
+    "x": {
+     "num": 1,
+     "den": 1
+    },
+    "y": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "finish": {
+    "x": {
+     "num": 1,
+     "den": 1
+    },
+    "y": {
+     "num": 2,
+     "den": 1
+    }
+   }
+  },
+  {
+   "name": "motor foot bolt 2",
+   "x": {
+    "num": 300,
+    "den": 1
+   },
+   "y": {
+    "num": 0,
+    "den": 1
+   },
+   "spanner": "open-end spanner 13",
+   "start": {
+    "x": {
+     "num": -1,
+     "den": 1
+    },
+    "y": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "finish": {
+    "x": {
+     "num": -1,
+     "den": 1
+    },
+    "y": {
+     "num": 2,
+     "den": 1
+    }
+   }
+  }
+ ],
+ "obstacles": [
+  {
+   "name": "motor body",
+   "x": {
+    "num": 150,
+    "den": 1
+   },
+   "y": {
+    "num": -120,
+    "den": 1
+   },
+   "radius": {
+    "num": 60,
+    "den": 1
+   }
+  },
+  {
+   "name": "cable tray post",
+   "x": {
+    "num": -80,
+    "den": 1
+   },
+   "y": {
+    "num": 60,
+    "den": 1
+   },
+   "radius": {
+    "num": 15,
+    "den": 1
+   }
+  }
+ ]
+}

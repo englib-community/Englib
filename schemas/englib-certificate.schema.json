@@ -129,6 +129,7 @@
         "scaffold",
         "schedule",
         "single-points",
+        "spanner-swing",
         "spares",
         "sparse-system",
         "sprayer",
@@ -1994,6 +1995,21 @@
       },
       "then": {
         "$ref": "single-points.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "spanner-swing"
+          }
+        }
+      },
+      "then": {
+        "$ref": "spanner-swing.schema.json"
       }
     },
     {

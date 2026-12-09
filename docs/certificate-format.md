@@ -62,6 +62,7 @@ The kinds:
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](#requirements-certificates) |
 | `"logic-levels"` | each chip input reads the output driving it right, and is never overdriven | [Logic-level certificates](#logic-level-certificates) |
 | `"tool-room"` | a tool fits over each bolt: no obstacle in the way, enough height | [Tool-room certificates](#tool-room-certificates) |
+| `"spanner-swing"` | an open-end spanner can swing around each bolt without touching anything | [Spanner-swing certificates](#spanner-swing-certificates) |
 | `"assembly"` | an assembly order exists; what must come off to reach a part | [Assembly certificates](#assembly-certificates) |
 | `"tools"` | a toolkit turns every fastener, with few different tools | [Toolkit certificates](#toolkit-certificates) |
 | `"availability"` | a system works at least a target share of the time | [Availability certificates](#availability-certificates) |
@@ -1821,6 +1822,38 @@ Englib has no catalog of socket sizes yet: they come from the maker, in `tools`.
 
 Schema: [`schemas/tool-room.schema.json`](../schemas/tool-room.schema.json); definitions:
 `Englib/Practice/ToolRoom.lean`, `Englib/Cert/Practice/ToolRoom.lean`.
+
+# Spanner-swing certificates
+
+An open-end spanner turns a nut by swinging through an angle, often 60°. Seen from above, its
+handle sweeps a slice of a disc around the bolt. Nothing may stand in that slice.
+
+A `spanner-swing` certificate gives `unit` and:
+- `spanners`: `name`, `length` (from the bolt's centre to the far end), `width` (the widest
+  part, usually the head);
+- `fasteners`: `name`, `x`, `y`, `spanner`, `start` and `finish`: where the handle points at the
+  start and at the end of the swing, as `{"x", "y"}` (only the direction counts). The swing is
+  the shorter turn between them, less than half a turn;
+- `obstacles`: circles `name`, `x`, `y`, `radius`, at the height of the spanner.
+
+**What it proves** (`VerifiedSpannerSwing.room`): along the whole swing, the spanner stays clear
+of every obstacle. The spanner is taken as a bar as wide as its widest part, all along.
+
+**How.** Each obstacle is either out of reach, or a straight line is found that keeps it apart
+from the slice. The checker finds the line; Lean checks it with exact fractions, no square
+roots. Obstacles are sorted along `x` or `y` (whichever spreads them out more), so each bolt is
+compared only with the obstacles within reach.
+
+**Report.**
+- A fail names each bolt, what is in the way and by how much: `motor foot bolt 1: cable tray
+  post is in the way of open-end spanner 13 as it turns (about 32 mm too close)`.
+- A pass gives the bolt with the least room.
+
+Spanner sizes come from the maker, in `spanners`. Directions in degrees can be turned into
+`start` and `finish` with the Python producer.
+
+Schema: [`schemas/spanner-swing.schema.json`](../schemas/spanner-swing.schema.json);
+definitions: `Englib/Practice/SpannerSwing.lean`, `Englib/Cert/Practice/SpannerSwing.lean`.
 
 # Assembly certificates
 

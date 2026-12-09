@@ -357,6 +357,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.FaultSpread` | faults that spread, and the barriers that stop them | **a closed set with no hazard: no fault reaches a hazard** |
 | `Practice.Testability` | faults and the tests that see them | **every fault is seen by some test** |
 | `Practice.ToolRoom` | room for a socket or key over each bolt | **no obstacle in the tool's way, enough height**; checked without comparing every pair |
+| `Practice.SpannerSwing` | room to swing an open-end spanner around each bolt | **no obstacle in the slice the spanner sweeps**; each obstacle out of reach or kept apart by a straight line |
 | `Practice.Assembly` | assembly order; what must come off to reach a part | **every part goes in before the parts in its way**; the removal list is exact |
 | `Practice.Availability` | share of the time a system works (MTBF, MTTR, copies) | **at least the target**; one more copy never hurts |
 | `Practice.Spares` | spare parts for a period (random failures) | **the chance that every stock lasts is at least the target** |
@@ -690,6 +691,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.Testability` | JSON testability certificates | soundness by construction |
 | `Cert.Mechanical.Machine.Bolts` | JSON bolt certificates with catalog names in and out | soundness by construction |
 | `Cert.Practice.ToolRoom` | JSON tool-room certificates | soundness by construction |
+| `Cert.Practice.SpannerSwing` | JSON spanner-swing certificates | soundness by construction |
 | `Cert.Practice.Assembly` | JSON assembly certificates | soundness by construction |
 | `Cert.Practice.Availability` | JSON availability certificates | soundness by construction |
 | `Cert.Practice.Spares` | JSON spares certificates | soundness by construction |

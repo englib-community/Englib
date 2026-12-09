@@ -120,9 +120,9 @@ def countPrefix (a : Array ℚ) (p : ℚ → Bool) : ℕ := Id.run do
   let mut lo := 0
   let mut hi := a.size
   for _ in [0:64] do
-    if lo < hi then
-      let mid := (lo + hi) / 2
-      if p (a.getD mid 0) then lo := mid + 1 else hi := mid
+    if hi ≤ lo then break
+    let mid := (lo + hi) / 2
+    if p (a.getD mid 0) then lo := mid + 1 else hi := mid
   return lo
 
 /-- How many problems a refusal lists at most. -/
@@ -148,8 +148,11 @@ def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
     checkVector o.name #[o.x, o.y, o.radius] 3
     unless 0 ≤ o.radius.toRat do throw s!"{o.name}: the radius cannot be negative"
   -- obstacles sorted along x, with their names
-  let sorted := (c.obstacles.toList.mergeSort fun a b => decide (a.x.toRat ≤ b.x.toRat)).toArray
-  let obs := sorted.map fun o => (⟨o.x.toRat, o.y.toRat, o.radius.toRat⟩ : ToolRoom.Obstacle)
+  -- each obstacle with its numbers read once, sorted along x
+  let parsed := c.obstacles.toList.map fun o =>
+    ((⟨o.x.toRat, o.y.toRat, o.radius.toRat⟩ : ToolRoom.Obstacle), o.name)
+  let sorted := (parsed.mergeSort fun a b => decide (a.1.x ≤ b.1.x)).toArray
+  let obs := sorted.map (·.1)
   let xs := obs.map (·.x)
   let rmax := obs.foldl (fun m o => max m o.r) 0
   let loA := sitesA.map fun s => countPrefix xs fun x => decide (x + (s.r + rmax) ≤ s.x)
@@ -169,12 +172,12 @@ def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
       let d := sqrtLo ((s.x - o.x) ^ 2 + (s.y - o.y) ^ 2)
       let room := d - (s.r + o.r)
       if !(decide (ToolRoom.Far s o)) then
-        bad := bad.push s!"{f.name}: {(sorted.getD k default).name} is in the way of \
+        bad := bad.push s!"{f.name}: {(sorted.getD k default).2} is in the way of \
           {f.tool} (about {showShort (max (roundSig (-room) true) (1 / 10 ^ roomDigits))} \
           {c.unit} too close)"
       else if (tight.map fun (t, _) => decide (room < t)).getD true then
         tight := some (room, s!"{f.name} has {showShort room} {c.unit} to spare from \
-          {(sorted.getD k default).name}")
+          {(sorted.getD k default).2}")
   unless bad.isEmpty do
     let more := if bad.size > roomShown then s!" (and {bad.size - roomShown} more)" else ""
     throw s!"no room for the tool: {"; ".intercalate (bad.toList.take roomShown)}{more}. Fix: \

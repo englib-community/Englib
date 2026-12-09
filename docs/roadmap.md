@@ -155,10 +155,10 @@ and what to add. Most useful first.
     `end-of-life`, the share of a product reused or recycled; `recycling`, waste streams). Time for activity, decay heat or a pollutant to fall below a limit
     (nuclear first); shares of material recycled.
 15. **Ease of building, mounting and unmounting** (done: `tools`, a toolkit turns every
-    fastener; next: the room to swing a spanner), with the tools, procedures and machines that exist (catalogs of tools and
+    fastener), with the tools, procedures and machines that exist (catalogs of tools and
     machines, like the catalogs of parts):
     - *tool access* (done: `tool-room`, room for a socket or key straight above each bolt;
-      next: the room to swing a spanner): around each fastener, room for a standard tool
+      `spanner-swing`, room to swing an open-end spanner): around each fastener, room for a standard tool
       (the spanner or socket for an M10 nut, its swing angle), checked like a clash between
       solids;
     - *assembly order* (done: `assembly`): an order exists in which every part can be put in place, and for

@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/spanner-swing.schema.json",
+  "title": "Englib spanner-swing certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unit",
+    "spanners",
+    "fasteners",
+    "obstacles"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "spanner-swing"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "spanners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "length",
+          "width"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "length": {
+            "$ref": "#/$defs/rat",
+            "description": "From the bolt's centre to the far end."
+          },
+          "width": {
+            "$ref": "#/$defs/rat",
+            "description": "The spanner's widest part (usually the head)."
+          }
+        }
+      }
+    },
+    "fasteners": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "x",
+          "y",
+          "spanner",
+          "start",
+          "finish"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "x": {
+            "$ref": "#/$defs/rat"
+          },
+          "y": {
+            "$ref": "#/$defs/rat"
+          },
+          "spanner": {
+            "type": "string"
+          },
+          "start": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "$ref": "#/$defs/rat"
+              },
+              "y": {
+                "$ref": "#/$defs/rat"
+              }
+            },
+            "description": "Where the handle points at the start of the swing (only the direction counts)."
+          },
+          "finish": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "$ref": "#/$defs/rat"
+              },
+              "y": {
+                "$ref": "#/$defs/rat"
+              }
+            },
+            "description": "Where the handle points at the end of the swing."
+          }
+        }
+      }
+    },
+    "obstacles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "x",
+          "y",
+          "radius"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "x": {
+            "$ref": "#/$defs/rat"
+          },
+          "y": {
+            "$ref": "#/$defs/rat"
+          },
+          "radius": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

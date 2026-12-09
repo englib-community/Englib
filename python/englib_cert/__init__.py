@@ -3132,6 +3132,40 @@ def tool_room_certificate(tools, fasteners, obstacles, *, unit) -> dict:
             "obstacles": [rats(o, ("x", "y", "radius")) for o in obstacles]}
 
 
+
+def spanner_direction(degrees, digits=6) -> dict:
+    """The direction at ``degrees`` (counterclockwise from ``x``), as ``{"x", "y"}`` rounded
+    to ``digits`` decimal places. The certificate proves the swing between the directions it
+    is given, so the rounding only moves the swing by a tiny angle."""
+    import math
+    scale = 10 ** digits
+    rad = math.radians(degrees)
+    return {"x": _rat(Fraction(round(math.cos(rad) * scale), scale)),
+            "y": _rat(Fraction(round(math.sin(rad) * scale), scale))}
+
+
+def spanner_swing_certificate(spanners, fasteners, obstacles, *, unit) -> dict:
+    """A ``spanner-swing`` certificate. ``spanners``: ``name``, ``length``, ``width``;
+    ``fasteners``: ``name``, ``x``, ``y``, ``spanner``, and the swing as ``start`` and
+    ``finish`` directions (``(x, y)`` pairs) or as ``startDeg`` and ``finishDeg`` angles;
+    ``obstacles``: ``name``, ``x``, ``y``, ``radius``."""
+    def rats(d, keys):
+        return {k: (_rat(Fraction(d[k])) if k in keys else d[k]) for k in d}
+    def site(f):
+        out = rats({k: v for k, v in f.items() if k not in
+                    ("start", "finish", "startDeg", "finishDeg")}, ("x", "y"))
+        for key in ("start", "finish"):
+            if key + "Deg" in f:
+                out[key] = spanner_direction(f[key + "Deg"])
+            else:
+                x, y = f[key]
+                out[key] = {"x": _rat(Fraction(x)), "y": _rat(Fraction(y))}
+        return out
+    return {"kind": "spanner-swing", "unit": unit,
+            "spanners": [rats(s, ("length", "width")) for s in spanners],
+            "fasteners": [site(f) for f in fasteners],
+            "obstacles": [rats(o, ("x", "y", "radius")) for o in obstacles]}
+
 def assembly_order_certificate(parts, in_the_way, *, order=None, reach=None) -> dict:
     """An ``assembly`` certificate. ``in_the_way``: pairs ``(part, blocker)``, the blocker
     being in the way of the part."""

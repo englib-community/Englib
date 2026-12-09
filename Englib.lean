@@ -192,6 +192,7 @@ import Englib.Cert.Practice.OperatingRange
 import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Risk
 import Englib.Cert.Practice.SinglePoints
+import Englib.Cert.Practice.SpannerSwing
 import Englib.Cert.Practice.Spares
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.ToolRoom
@@ -574,6 +575,7 @@ import Englib.Practice.Requirements
 import Englib.Practice.Risk
 import Englib.Practice.Rounding
 import Englib.Practice.SinglePoints
+import Englib.Practice.SpannerSwing
 import Englib.Practice.Spares
 import Englib.Practice.Testability
 import Englib.Practice.Tolerance

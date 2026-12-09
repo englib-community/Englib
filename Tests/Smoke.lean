@@ -2282,6 +2282,29 @@ def secondSourceEntry : Cert.DeratedLit where
 #guard decide (ToolRoom.Far ⟨0, 0, 12, 50, 40⟩ ⟨30, 0, 10⟩)
 #guard !(decide (ToolRoom.Far ⟨0, 0, 12, 50, 40⟩ ⟨20, 0, 10⟩))
 
+-- Spanner swing: a 170 mm spanner swinging from 0° to about 63° at the origin; a post of
+-- radius 15 at (110, 60) is in its way, at (-80, 60) it is not.
+#guard (match Cert.verifySpannerSwingJson "{\"kind\":\"spanner-swing\",\"unit\":\"mm\",\
+  \"spanners\":[{\"name\":\"s\",\"length\":{\"num\":170,\"den\":1},\
+  \"width\":{\"num\":34,\"den\":1}}],\"fasteners\":[{\"name\":\"b\",\
+  \"x\":{\"num\":0,\"den\":1},\"y\":{\"num\":0,\"den\":1},\"spanner\":\"s\",\
+  \"start\":{\"x\":{\"num\":1,\"den\":1},\"y\":{\"num\":0,\"den\":1}},\
+  \"finish\":{\"x\":{\"num\":1,\"den\":1},\"y\":{\"num\":2,\"den\":1}}}],\
+  \"obstacles\":[{\"name\":\"post\",\"x\":{\"num\":-80,\"den\":1},\
+  \"y\":{\"num\":60,\"den\":1},\"radius\":{\"num\":15,\"den\":1}}]}" with
+  | .ok V => V.n == 1
+  | .error _ => false)
+#guard (match Cert.verifySpannerSwingJson "{\"kind\":\"spanner-swing\",\"unit\":\"mm\",\
+  \"spanners\":[{\"name\":\"s\",\"length\":{\"num\":170,\"den\":1},\
+  \"width\":{\"num\":34,\"den\":1}}],\"fasteners\":[{\"name\":\"b\",\
+  \"x\":{\"num\":0,\"den\":1},\"y\":{\"num\":0,\"den\":1},\"spanner\":\"s\",\
+  \"start\":{\"x\":{\"num\":1,\"den\":1},\"y\":{\"num\":0,\"den\":1}},\
+  \"finish\":{\"x\":{\"num\":1,\"den\":1},\"y\":{\"num\":2,\"den\":1}}}],\
+  \"obstacles\":[{\"name\":\"post\",\"x\":{\"num\":110,\"den\":1},\
+  \"y\":{\"num\":60,\"den\":1},\"radius\":{\"num\":15,\"den\":1}}]}" with
+  | .ok _ => false
+  | .error e => (e.splitOn "post is in the way").length > 1)
+
 -- Logic levels: a 3.3 V output (high at least 2.9 V) is read as high by a TTL input (2 V), not
 -- by a 5 V CMOS input (3.5 V).
 #guard decide (LogicLevels.Ok ⟨2 / 5, 29 / 10, 33 / 10⟩ (LogicLevels.Input.ttl (11 / 2)) 0)
