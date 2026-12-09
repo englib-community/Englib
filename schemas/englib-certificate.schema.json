@@ -135,6 +135,7 @@
         "testability",
         "thermal-shock",
         "tolerance",
+        "tool-room",
         "tools",
         "torsion-box",
         "trajectory",
@@ -2075,6 +2076,21 @@
       },
       "then": {
         "$ref": "tolerance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "tool-room"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tool-room.schema.json"
       }
     },
     {

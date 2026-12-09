@@ -3009,7 +3009,19 @@ def fit_certificate(diameter, fit, *, min_clearance=None, max_clearance=None) ->
     return out
 
 
-def assembly_certificate(parts, in_the_way, *, order=None, reach=None) -> dict:
+def tool_room_certificate(tools, fasteners, obstacles, *, unit) -> dict:
+    """A ``tool-room`` certificate. ``tools``: ``name``, ``radius``, ``length``;
+    ``fasteners``: ``name``, ``x``, ``y``, ``tool``, ``headroom``; ``obstacles``: ``name``,
+    ``x``, ``y``, ``radius``."""
+    def rats(d, keys):
+        return {k: (_rat(Fraction(d[k])) if k in keys else d[k]) for k in d}
+    return {"kind": "tool-room", "unit": unit,
+            "tools": [rats(t, ("radius", "length")) for t in tools],
+            "fasteners": [rats(f, ("x", "y", "headroom")) for f in fasteners],
+            "obstacles": [rats(o, ("x", "y", "radius")) for o in obstacles]}
+
+
+def assembly_order_certificate(parts, in_the_way, *, order=None, reach=None) -> dict:
     """An ``assembly`` certificate. ``in_the_way``: pairs ``(part, blocker)``, the blocker
     being in the way of the part."""
     out = {"kind": "assembly", "parts": list(parts),

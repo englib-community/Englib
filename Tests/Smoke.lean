@@ -2263,3 +2263,8 @@ def secondSourceEntry : Cert.DeratedLit where
   \"inTheWay\":[{\"part\":\"pump\",\"blocker\":\"cover\"}],\"reach\":[\"pump\"]}" with
   | .ok V => (Cert.assemblyAdvice V).endsWith "to reach pump, take off cover"
   | .error _ => false)
+
+-- Tool room: a socket of radius 12 at the origin and an obstacle of radius 10 at x = 20 overlap
+-- (22 needed); at x = 30 they do not.
+#guard decide (ToolRoom.Far ⟨0, 0, 12, 50, 40⟩ ⟨30, 0, 10⟩)
+#guard !(decide (ToolRoom.Far ⟨0, 0, 12, 50, 40⟩ ⟨20, 0, 10⟩))

@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Room for the tool (`Practice.ToolRoom`, kind `tool-room`): a socket or key fits over each
+  bolt, with no obstacle in its way and enough height. Each bolt is compared only with the
+  obstacles within reach, with a proof that the others are far enough. A refusal says what is in
+  the way and by how much.
 - Assembly order (`Practice.Assembly`, kind `assembly`): from which part is in the way of which,
   an order in which every part can go in, and, for maintenance, exactly the parts to take off to
   reach a given part. A loop that makes any order impossible is named.

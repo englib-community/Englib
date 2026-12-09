@@ -1,0 +1,115 @@
+{
+ "kind": "tool-room",
+ "unit": "mm",
+ "tools": [
+  {
+   "name": "socket 16",
+   "radius": {
+    "num": 12,
+    "den": 1
+   },
+   "length": {
+    "num": 45,
+    "den": 1
+   }
+  }
+ ],
+ "fasteners": [
+  {
+   "name": "flange bolt 1",
+   "x": {
+    "num": 50,
+    "den": 1
+   },
+   "y": {
+    "num": 50,
+    "den": 1
+   },
+   "tool": "socket 16",
+   "headroom": {
+    "num": 80,
+    "den": 1
+   }
+  },
+  {
+   "name": "flange bolt 2",
+   "x": {
+    "num": -50,
+    "den": 1
+   },
+   "y": {
+    "num": 50,
+    "den": 1
+   },
+   "tool": "socket 16",
+   "headroom": {
+    "num": 80,
+    "den": 1
+   }
+  },
+  {
+   "name": "flange bolt 3",
+   "x": {
+    "num": -50,
+    "den": 1
+   },
+   "y": {
+    "num": -50,
+    "den": 1
+   },
+   "tool": "socket 16",
+   "headroom": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "flange bolt 4",
+   "x": {
+    "num": 50,
+    "den": 1
+   },
+   "y": {
+    "num": -50,
+    "den": 1
+   },
+   "tool": "socket 16",
+   "headroom": {
+    "num": 80,
+    "den": 1
+   }
+  }
+ ],
+ "obstacles": [
+  {
+   "name": "pipe",
+   "x": {
+    "num": 0,
+    "den": 1
+   },
+   "y": {
+    "num": 0,
+    "den": 1
+   },
+   "radius": {
+    "num": 30,
+    "den": 1
+   }
+  },
+  {
+   "name": "bracket",
+   "x": {
+    "num": 70,
+    "den": 1
+   },
+   "y": {
+    "num": 50,
+    "den": 1
+   },
+   "radius": {
+    "num": 10,
+    "den": 1
+   }
+  }
+ ]
+}

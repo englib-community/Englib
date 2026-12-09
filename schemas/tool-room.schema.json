@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/tool-room.schema.json",
+  "title": "Englib tool-room certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unit",
+    "tools",
+    "fasteners",
+    "obstacles"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "tool-room"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "radius",
+          "length"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "radius": {
+            "$ref": "#/$defs/rat",
+            "description": "Circle the tool takes around the bolt."
+          },
+          "length": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "fasteners": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "x",
+          "y",
+          "tool",
+          "headroom"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "x": {
+            "$ref": "#/$defs/rat"
+          },
+          "y": {
+            "$ref": "#/$defs/rat"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "headroom": {
+            "$ref": "#/$defs/rat",
+            "description": "Free height above the bolt."
+          }
+        }
+      }
+    },
+    "obstacles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "x",
+          "y",
+          "radius"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "x": {
+            "$ref": "#/$defs/rat"
+          },
+          "y": {
+            "$ref": "#/$defs/rat"
+          },
+          "radius": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
