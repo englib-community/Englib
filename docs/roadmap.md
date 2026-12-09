@@ -135,7 +135,7 @@ and what to add. Most useful first.
    (for example "use at most 50% of the rated power"), and their status (in production,
    end of life). A design that loads a part past its derated rating fails; strict mode
    refuses end-of-life parts.
-7. **Second sources.** For each catalog part, find other catalog parts that pass the same
+7. **Second sources** (done for catalog parts in `derating`). For each catalog part, find other catalog parts that pass the same
    checks, so a part that is no longer made can be replaced.
 8. **Operating envelope** (done: `operating-range`). Every part's rated range (temperature, humidity, altitude,
    vibration, radiation) must cover the environment the system will see. Name the part and

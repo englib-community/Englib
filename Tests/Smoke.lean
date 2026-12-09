@@ -2191,3 +2191,14 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"factor\":{\"num\":4,\"den\":5}}]}" with
   | .error e => (e.splitOn "Fix: use a 1N4005 (600 V)").length == 2
   | .ok _ => false)
+
+-- Second sources: a 1N4004 used at 300 V (80% rule) can also be a 1N4005.
+/-- A diode entry for the second-source test. -/
+def secondSourceEntry : Cert.DeratedLit where
+  name := "D1"
+  quantity := "voltage"
+  unit := "V"
+  part := some "1N4004"
+  load := ⟨300, 1⟩
+  factor := ⟨4, 5⟩
+#guard (Cert.secondSources #[secondSourceEntry]).endsWith "D1 (1N4004): 1N4005"

@@ -174,6 +174,26 @@ def verifyDerating (c : DeratingLit) : Except String VerifiedDerating := do
   if h : ∀ i, (parts i).Ok then pure ⟨n, parts, h, c.parts, warn.toList⟩
   else throw "derating: the check does not close (a problem in the checker: please report)"
 
+/-- For each catalog part of the design (by its name in the design), another catalog part of the
+same kind that passes all of that part's entries too: a second source. -/
+def secondSources (raw : Array DeratedLit) : String :=
+  let named := (raw.toList.filterMap fun x => x.part.map (x.name, ·)).eraseDups
+  let found := named.filterMap fun (who, pn) => do
+    let cp ← Components.parts.find? pn
+    let entries := raw.toList.filter (·.name == who)
+    let alt ← Components.parts.items.find? fun (n, p) =>
+      n != pn && p.kind == cp.kind && entries.all fun x =>
+        match p.rating? x.quantity with
+        | some r => decide (x.load.toRat ≤ x.factor.toRat * r)
+        | none => false
+    pure s!"{who} ({pn}): {alt.1}"
+  let none := named.filter fun (who, _) => !found.any (·.startsWith s!"{who} (")
+  let a := if found.isEmpty then "" else s!"; other catalog parts that also pass: \
+    {", ".intercalate found}"
+  let b := if none.isEmpty then "" else s!"; no other catalog part passes for \
+    {", ".intercalate (none.map fun (w, p) => s!"{w} ({p})")}"
+  a ++ b
+
 /-- The part closest to its derated rating, and any status warnings, in words. -/
 def deratingAdvice (V : VerifiedDerating) : String :=
   let most := (List.finRange V.n).foldl (fun b i => match b with
@@ -186,7 +206,7 @@ def deratingAdvice (V : VerifiedDerating) : String :=
         {showShort (roundSig ((V.parts i).usage * 100) true)}% of its derated rating"
     | none => ""
   let w := if V.warnings.isEmpty then "" else s!"; warning: {"; ".intercalate V.warnings}"
-  s!"{V.n} rated values, each within its derated rating{mostText}{w}"
+  s!"{V.n} rated values, each within its derated rating{mostText}{w}{secondSources V.raw}"
 
 /-- Parse a JSON string and `verifyDerating` it. -/
 def verifyDeratingJson (s : String) : Except String VerifiedDerating := do

@@ -12,7 +12,7 @@ All notable changes to Englib are documented here. The format follows
 - Catalog of common electronic parts (`Electronics.Components`: 1N4001–1N4007, 1N4148,
   BC548, 2N2222A, 2N2907, NE555) with their maximum ratings. A `derating` entry may name the
   part (`"part": "1N4004"`) instead of its rating; a refusal proposes a part of the same kind
-  that passes.
+  that passes, and a pass names a second source for each part.
 - Beams by profile name: a `beam` may give `"profile": "IPE 240"` instead of its section. A
   refusal proposes the lightest IPE that passes; a pass names a lighter one that would also
   pass.

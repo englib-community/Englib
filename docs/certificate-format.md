@@ -1859,6 +1859,10 @@ V, A, W, °C). A part that fails is offered the first part of the same kind that
 (600 V)`. The proposed part is checked only for the rating that failed: check its others too.
 The catalog quotes makers' datasheets through Wikipedia; a real part may differ by maker.
 
+**Second sources.** On a pass, the report names, for each catalog part, another catalog part of
+the same kind that passes all of its checks too, as a backup if the first stops being made:
+`other catalog parts that also pass: D1 (1N4004): 1N4005, Q1 (BC548): 2N2222A`.
+
 **Report.** On a pass: the part closest to its derated rating. On a fail: each part over it and
 the rating needed: `C12 (voltage) carries 15 V, more than the 12.5 V allowed (50% of 25 V) (20%
 too high). Fix: a part rated at least 30 V`.
