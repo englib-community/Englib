@@ -84,6 +84,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
+| `Mechanical.Machine.Fasteners` | metric threads M1–M64 and bolt classes 4.6–12.9 (catalogs) | **the stress area used is at most the true one** |
+| `Civil.Steel.Profiles` | IPE steel beams, IPE 80 to IPE 600 (catalog) | catalog data; secondary source, to be checked |
 | `Core.Catalog` | catalogs of standard parts (named items, version, source) | **a part found by name is in the catalog** |
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
 | `Core.Country` (Lean core only) | ISO 3166-1 country codes, jurisdictions | reading a code gives its country |
@@ -669,6 +671,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.OperatingRange` | JSON operating-range certificates | soundness by construction |
 | `Cert.Practice.FaultSpread` | JSON fault-spread certificates; a refusal gives the path | soundness by construction |
 | `Cert.Practice.Testability` | JSON testability certificates | soundness by construction |
+| `Cert.Mechanical.Machine.Bolts` | JSON bolt certificates with catalog names in and out | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
 | `Cert.Core.Water` | JSON water certificates | soundness by construction |

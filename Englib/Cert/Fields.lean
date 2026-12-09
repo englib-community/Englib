@@ -32,6 +32,7 @@ def knownFields : List (String × List String) := [
   ("biogas", ["energy", "heatingValue", "kind", "methaneYield", "solids"]),
   ("boiler", ["feedPressure", "feedTemperature", "flow", "heat", "kind", "steamPressure",
     "steamTemperature", "tolerance"]),
+  ("bolts", ["class", "count", "kind", "load", "rule", "safetyFactor", "thread"]),
   ("bragg", ["index", "kind", "thickness", "wavelength"]),
   ("braking", ["distance", "kind", "reaction", "slowing", "speed"]),
   ("break-even", ["fixedCost", "kind", "price", "quantity", "variableCost"]),

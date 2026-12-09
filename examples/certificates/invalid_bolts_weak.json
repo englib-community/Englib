@@ -1,0 +1,15 @@
+{
+ "kind": "bolts",
+ "thread": "M12",
+ "class": "8.8",
+ "count": 4,
+ "load": {
+  "num": 200000,
+  "den": 1
+ },
+ "safetyFactor": {
+  "num": 5,
+  "den": 4
+ },
+ "rule": "example factor (not from a standard)"
+}

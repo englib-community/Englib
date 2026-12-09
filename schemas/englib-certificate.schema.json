@@ -17,6 +17,7 @@
         "bill",
         "biogas",
         "boiler",
+        "bolts",
         "bragg",
         "braking",
         "break-even",
@@ -297,6 +298,21 @@
       },
       "then": {
         "$ref": "boiler.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "bolts"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bolts.schema.json"
       }
     },
     {

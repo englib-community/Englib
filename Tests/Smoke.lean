@@ -2165,3 +2165,13 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 -- Drift: 10% drift widens 1 to 2 into 0.9 to 2.2.
 #guard (({ lo := ⟨1, 1⟩, hi := ⟨2, 1⟩, drift := some ⟨1, 10⟩ } : Cert.InputLit).lifeRange ==
   (9 / 10, 11 / 5))
+
+-- Catalogs: IPE 240 has Iy = 38.92 × 10⁶ mm⁴; M12 is coarse with a 1.75 mm pitch.
+#guard (Profiles.ipe.find? "IPE 240").map (·.iy) == some 38920000
+#guard (Fasteners.threads.find? "M12").map (·.pitch) == some (7 / 4)
+#guard (Fasteners.classes.find? "10.9").map (·.yield) == some 900
+-- Bolts: "M13" is refused with its neighbours.
+#guard (match Cert.verifyBoltsJson "{\"kind\":\"bolts\",\"thread\":\"M13\",\"class\":\"8.8\",
+  \"count\":4,\"load\":{\"num\":1,\"den\":1},\"safetyFactor\":{\"num\":1,\"den\":1}}" with
+  | .error e => e.endsWith "the nearest standard sizes are M12 and M14"
+  | .ok _ => false)

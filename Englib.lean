@@ -158,6 +158,7 @@ import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Materials.Fracture
 import Englib.Cert.Materials.ThermalShock
 import Englib.Cert.Mechanical.Machine.Bearing
+import Englib.Cert.Mechanical.Machine.Bolts
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
 import Englib.Cert.Mechanical.Pressure.ThinVessel
@@ -229,6 +230,7 @@ import Englib.Civil.Resilience
 import Englib.Civil.Seismic.Storeys
 import Englib.Civil.Stair
 import Englib.Civil.Steel.EN1993Compression
+import Englib.Civil.Steel.Profiles
 import Englib.Civil.Timber.Joist
 import Englib.Civil.Traffic.Flow
 import Englib.Civil.Truss.Assembly
@@ -494,6 +496,7 @@ import Englib.Mechanical.Flywheel
 import Englib.Mechanical.MEMS
 import Englib.Mechanical.Machine.Bearing
 import Englib.Mechanical.Machine.Belt
+import Englib.Mechanical.Machine.Fasteners
 import Englib.Mechanical.Machine.Group
 import Englib.Mechanical.Machine.Parts
 import Englib.Mechanical.Machine.Spring

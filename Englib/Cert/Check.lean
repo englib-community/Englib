@@ -107,6 +107,7 @@ import Englib.Cert.Maritime.FreshWater
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Materials.Fracture
 import Englib.Cert.Materials.ThermalShock
+import Englib.Cert.Mechanical.Machine.Bolts
 import Englib.Cert.Mechanical.Machine.Bearing
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
@@ -249,6 +250,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "bolts" then some <| do
+    let V ← verifyBoltsJson contents
+    pure ("bolts-hold", s!"  ({boltsAdvice V}; ",
+      ["the bolts bought match their catalog size and class", "tension only, shared equally",
+        "the safety factor from the rule followed"])
   else if kind == "testability" then some <| do
     let V ← verifyTestabilityJson contents
     let nTests := ((Json.parse contents).toOption.bind fun j =>

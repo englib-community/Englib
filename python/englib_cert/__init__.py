@@ -2965,6 +2965,16 @@ def testability_certificate(faults, tests) -> dict:
             "tests": [{"name": t["name"], "sees": list(t["sees"])} for t in tests]}
 
 
+def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> dict:
+    """A ``bolts`` certificate: ``thread`` as sold (``"M12"``), property class ``cls``
+    (``"8.8"``), ``count`` bolts, ``load`` (N) and ``safety_factor``."""
+    c = {"kind": "bolts", "thread": thread, "class": cls, "count": count,
+         "load": _rat(Fraction(load)), "safetyFactor": _rat(Fraction(safety_factor))}
+    if rule is not None:
+        c["rule"] = rule
+    return c
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

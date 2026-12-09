@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/bolts.schema.json",
+  "title": "Englib bolts certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "thread",
+    "class",
+    "count",
+    "load",
+    "safetyFactor"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "bolts"
+    },
+    "thread": {
+      "type": "string",
+      "description": "Metric thread as sold: M12, M12x1.25."
+    },
+    "class": {
+      "type": "string",
+      "description": "Property class: 4.6 to 12.9."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "load": {
+      "$ref": "#/$defs/rat",
+      "description": "Pull along the bolts (N)."
+    },
+    "safetyFactor": {
+      "$ref": "#/$defs/rat",
+      "description": "Safety factor on the yield strength, from the rule followed."
+    },
+    "rule": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

@@ -20,7 +20,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 10 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 14 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 16 |
-| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 34 |
+| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 35 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 16 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
@@ -32,7 +32,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 18 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 20 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 21 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 11 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 30 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
@@ -112,7 +112,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400507 Fire safety engineering | `Civil.Fire.SteelHeating` |
 | 400508 Infrastructure engineering and asset management | `Civil.Asset.Depreciation` |
 | 400509 Structural dynamics | `Civil.Dynamics.Spectrum` |
-| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Concrete.Section`, `Civil.Frame.Equilibrium`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Mesh`, `Civil.Truss.Statics`, `Civil.Truss.Strength` |
+| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Concrete.Section`, `Civil.Frame.Equilibrium`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Mesh`, `Civil.Truss.Statics`, `Civil.Truss.Strength` |
 | 400511 Timber engineering | `Civil.Timber.Joist` |
 | 400512 Transport engineering | `Civil.Traffic.Flow` |
 | 400513 Water resources engineering | `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydrology.Reservoir` |
@@ -294,7 +294,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
 | 401706 Numerical modelling and mechanical characterisation | `Mechanical.Numerics.Quadrature` |
-| 401707 Solid mechanics | `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft` |
+| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft` |
 | 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Belt` |
 | 401799 Mechanical engineering not elsewhere classified | `Mechanical.Flywheel` |
 
