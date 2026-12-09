@@ -68,6 +68,7 @@ The kinds:
 | `"spares"` | the stocks of spare parts last a period, with the chance asked for | [Spares certificates](#spares-certificates) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](#fit-certificates) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](#radioactive-decay-certificates) |
+| `"calibration-chain"` | each step of a calibration chain is within its limit | [Calibration-chain certificates](#calibration-chain-certificates) |
 | `"uncertainty-budget"` | the uncertainty of a measurement is within what it needs | [Uncertainty-budget certificates](#uncertainty-budget-certificates) |
 | `"bolts"` | standard bolts, named as sold (M12, class 8.8), hold a pull | [Bolt certificates](#bolt-certificates) |
 | `"testability"` | every fault is seen by at least one test | [Testability certificates](#testability-certificates) |
@@ -1972,6 +1973,29 @@ Not covered: substances made by the decay of others (decay chains).
 
 Schema: [`schemas/radioactive-decay.schema.json`](../schemas/radioactive-decay.schema.json);
 definitions: `Englib/Resources/Nuclear/Decay.lean`, `Englib/Cert/Resources/Nuclear/Decay.lean`.
+
+# Calibration-chain certificates
+
+A workshop gauge is checked against a better gauge. That one was checked against a better one
+still, up to a national standard. Each step adds some uncertainty. The steps add up in squares:
+after a step, the uncertainty is `√(s₀² + … + sₖ²)`, times a coverage factor (2 for about 95%).
+
+A `calibration-chain` certificate gives `unit`, `coverage` and `steps`, from the reference down.
+Each step has a `name`, the uncertainty `u` it adds, and an optional `limit`.
+
+**What it proves** (`VerifiedCalibrationChain.within`): at every step with a limit, the
+uncertainty built up so far is within it.
+
+**Report.**
+- A fail names the step and what to change: `at "workshop gauge blocks" (step 3), the expanded
+  uncertainty is 0.6088 µm, more than the 0.5 µm allowed. Fix: bring the uncertainty this step
+  adds down to 0.2447 (now 0.3), or use a better reference before it`. When the earlier steps
+  already use up the limit, it says so.
+- A pass names the step closest to its limit and the uncertainty at the end of the chain.
+
+Schema: [`schemas/calibration-chain.schema.json`](../schemas/calibration-chain.schema.json);
+definitions: `Englib/Practice/CalibrationChain.lean`,
+`Englib/Cert/Practice/CalibrationChain.lean`.
 
 # Uncertainty-budget certificates
 

@@ -2273,3 +2273,9 @@ def secondSourceEntry : Cert.DeratedLit where
 -- by a 5 V CMOS input (3.5 V).
 #guard decide (LogicLevels.Ok ⟨2 / 5, 29 / 10, 33 / 10⟩ (LogicLevels.Input.ttl (11 / 2)) 0)
 #guard !(decide (LogicLevels.Ok ⟨2 / 5, 29 / 10, 33 / 10⟩ (LogicLevels.Input.cmos 5 (11 / 2)) 0))
+
+-- Calibration chain: steps of 3 and 4 make 5; with coverage 2 that is 10, exactly the limit.
+#guard (Cert.verifyCalibrationChainJson "{\"kind\":\"calibration-chain\",\"unit\":\"µm\",
+  \"coverage\":{\"num\":2,\"den\":1},\"steps\":[{\"name\":\"a\",\"u\":{\"num\":3,\"den\":1}},
+  {\"name\":\"b\",\"u\":{\"num\":4,\"den\":1},\"limit\":{\"num\":10,\"den\":1}}]}"
+  |>.toOption |>.isSome)

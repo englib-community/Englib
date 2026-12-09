@@ -132,6 +132,7 @@ import Englib.Cert.Practice.Spares
 import Englib.Cert.Practice.Availability
 import Englib.Cert.Practice.Assembly
 import Englib.Cert.Practice.ToolRoom
+import Englib.Cert.Practice.CalibrationChain
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
@@ -259,6 +260,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "calibration-chain" then some <| do
+    let V ← verifyCalibrationChainJson contents
+    pure ("chain-within-limits", s!"  ({V.text}; ",
+      ["each step's uncertainty (from its calibration certificate)", "the steps are \
+        independent", "no step of the chain is left out"])
   else if kind == "logic-levels" then some <| do
     let V ← verifyLogicLevelsJson contents
     pure ("levels-ok", s!"  ({V.text}; ",

@@ -2975,6 +2975,19 @@ def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> 
     return c
 
 
+def calibration_chain_certificate(steps, *, unit, coverage) -> dict:
+    """A ``calibration-chain`` certificate. ``steps``, from the reference down: dicts with
+    ``name``, ``u`` and optional ``limit``."""
+    out = []
+    for s in steps:
+        d = {"name": s["name"], "u": _rat(Fraction(s["u"]))}
+        if s.get("limit") is not None:
+            d["limit"] = _rat(Fraction(s["limit"]))
+        out.append(d)
+    return {"kind": "calibration-chain", "unit": unit, "coverage": _rat(Fraction(coverage)),
+            "steps": out}
+
+
 def uncertainty_budget_certificate(sources, *, quantity, unit, coverage, limit) -> dict:
     """An ``uncertainty-budget`` certificate. ``sources``: dicts with ``name``, ``u`` (standard
     uncertainty) and optional ``sensitivity``."""

@@ -28,6 +28,7 @@
         "budget",
         "cable",
         "cables",
+        "calibration-chain",
         "capacity",
         "cash-flow",
         "chemical-equilibrium",
@@ -472,6 +473,21 @@
       },
       "then": {
         "$ref": "cables.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "calibration-chain"
+          }
+        }
+      },
+      "then": {
+        "$ref": "calibration-chain.schema.json"
       }
     },
     {

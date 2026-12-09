@@ -46,6 +46,7 @@ def knownFields : List (String × List String) := [
   ("budget", ["items", "kind", "quantity", "unit"]),
   ("cable", ["kind", "load", "pull", "sag", "span", "strength"]),
   ("cables", ["area", "current", "kind", "length", "maxDrop", "resistivity"]),
+  ("calibration-chain", ["coverage", "kind", "steps", "unit"]),
   ("capacity", ["capacity", "demand", "kind"]),
   ("cash-flow", ["cashflows", "discountRate", "irrBracket", "kind"]),
   ("chemical-equilibrium", ["constant", "hi", "kind", "lo", "product", "reactant", "start"]),

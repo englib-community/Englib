@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Calibration chains (`Practice.CalibrationChain`, kind `calibration-chain`): from a reference
+  standard down to the instrument in use, each step's uncertainty so far is within its limit. A
+  refusal names the step and what to change.
 - Logic levels (`Electronics.LogicLevels`, kind `logic-levels`): each chip input reads the
   output driving it right, with a noise margin, and is never driven above its largest voltage.
   Usual TTL and CMOS thresholds included. A refusal says what goes wrong and the usual fix.

@@ -360,6 +360,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.Assembly` | assembly order; what must come off to reach a part | **every part goes in before the parts in its way**; the removal list is exact |
 | `Practice.Availability` | share of the time a system works (MTBF, MTTR, copies) | **at least the target**; one more copy never hurts |
 | `Practice.Spares` | spare parts for a period (random failures) | **the chance that every stock lasts is at least the target** |
+| `Practice.CalibrationChain` | calibration chains, from a reference standard down | **each step within its limit** |
 | `Practice.UncertaintyBudget` | measurement uncertainty budgets (GUM) | **expanded uncertainty within the limit, exactly** |
 | `Practice.Risk` | accidents with several causes | **bound of the chance** |
 | `Practice.Tolerance` | stacks of tolerances | statistical stack ≤ worst case |
@@ -686,6 +687,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.Assembly` | JSON assembly certificates | soundness by construction |
 | `Cert.Practice.Availability` | JSON availability certificates | soundness by construction |
 | `Cert.Practice.Spares` | JSON spares certificates | soundness by construction |
+| `Cert.Practice.CalibrationChain` | JSON calibration-chain certificates | soundness by construction |
 | `Cert.Practice.UncertaintyBudget` | JSON uncertainty-budget certificates | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |

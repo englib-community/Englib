@@ -131,7 +131,7 @@ and what to add. Most useful first.
    alone stops the system (a cut of size one), and name it.
 5. **Faults that spread** (done: `fault-spread`). In a graph of what affects what, check that no fault can reach a
    hazard without crossing a barrier, and name the path when one can.
-6. **Derating and part status** (done: `derating`; next: ratings read from catalogs). Catalog parts carry their ratings and a derating rule
+6. **Derating and part status** (done: `derating`, with ratings read from the parts catalog). Catalog parts carry their ratings and a derating rule
    (for example "use at most 50% of the rated power"), and their status (in production,
    end of life). A design that loads a part past its derated rating fails; strict mode
    refuses end-of-life parts.
@@ -147,7 +147,7 @@ and what to add. Most useful first.
 11. **Testability** (done: `testability`; next: prove that every two faults are told apart).
     From a table of which test sees which fault, check that every fault is
     seen by some test, and list the ones that are not.
-12. **Calibration** (done: `uncertainty-budget`; next: chains of calibrations). Carry the uncertainty of each instrument through a calibration chain,
+12. **Calibration** (done: `uncertainty-budget`, `calibration-chain`). Carry the uncertainty of each instrument through a calibration chain,
     and check the final uncertainty against the requirement.
 13. **Maintenance and spares** (done: `spares`, `availability`). From failure rates and service intervals, check that the
     system stays available enough and that the stock of spares covers the period.
