@@ -21,7 +21,7 @@ test sees some of the faults. A fault no test sees can stay hidden until it does
 * `Testability.Table.Check`: every witness points to its fault.
 * `Testability.Table.Sees`: test `k` sees fault `f`.
 * `Testability.Table.ApartCheck`: what the checker computes to show that every two faults are
-  told apart.
+  told apart; `apartB` decides it with plain loops (`apartCheck_of_apartB`).
 
 ## Main statements
 
@@ -60,7 +60,11 @@ variable {n : ℕ} (t : Table n)
 /-- **The exact check**: each fault's witness points to it. -/
 def Check : Prop := ∀ f, (t.tests[(t.witness f).1]?.bind (·[(t.witness f).2]?)) = some f
 
-instance : Decidable t.Check := by unfold Check; infer_instance
+/-- The check, decided by a plain loop (fast on long lists). -/
+instance : Decidable t.Check :=
+  decidable_of_iff ((List.finRange n).all fun f =>
+      (t.tests[(t.witness f).1]?.bind (·[(t.witness f).2]?)) == some f)
+    (by simp only [Check, List.all_eq_true, List.mem_finRange, beq_iff_eq, true_implies])
 
 variable {t}
 
@@ -92,11 +96,30 @@ def ApartCheck (sig : Fin n → Array ℕ) (ptr : ℕ → ℕ → ℕ) (back : F
     ∀ k ∈ (sig f)[i]?, (t.tests[k]?.bind (·[back f i]?)) = some f) ∧
   (∀ f, (sig f).toList.IsChain (· < ·)) ∧
   (∀ f, ord (pos f) = f) ∧
-  (∀ i j : Fin n, j.val = i.val + 1 → code (sig (ord i)).toList < code (sig (ord j)).toList)
+  (∀ i : Fin n, ∀ h : i.val + 1 < n,
+    code (sig (ord i)).toList < code (sig (ord ⟨i.val + 1, h⟩)).toList)
 
-instance (sig : Fin n → Array ℕ) (ptr : ℕ → ℕ → ℕ) (back : Fin n → ℕ → ℕ)
-    (ord pos : Fin n → Fin n) : Decidable (t.ApartCheck sig ptr back ord pos) := by
-  unfold ApartCheck; infer_instance
+/-- The same check as plain loops, fast on large tables. -/
+def apartB (sig : Fin n → Array ℕ) (ptr : ℕ → ℕ → ℕ) (back : Fin n → ℕ → ℕ)
+    (ord pos : Fin n → Fin n) : Bool :=
+  ((List.range t.tests.size).all fun k => (List.range (t.tests.getD k #[]).size).all fun j =>
+    ((t.tests.getD k #[])[j]?).all fun g => (sig g)[ptr k j]? == some k) &&
+  (List.finRange n).all fun f =>
+    ((List.range (sig f).size).all fun i => ((sig f)[i]?).all fun k =>
+      (t.tests[k]?.bind (·[back f i]?)) == some f) &&
+    decide ((sig f).toList.IsChain (· < ·)) && ord (pos f) == f &&
+    decide (∀ h : f.val + 1 < n,
+      code (sig (ord f)).toList < code (sig (ord ⟨f.val + 1, h⟩)).toList)
+
+/-- **The loops are sound**: when they say yes, the check holds. -/
+theorem apartCheck_of_apartB {sig : Fin n → Array ℕ} {ptr : ℕ → ℕ → ℕ} {back : Fin n → ℕ → ℕ}
+    {ord pos : Fin n → Fin n} (h : t.apartB sig ptr back ord pos = true) :
+    t.ApartCheck sig ptr back ord pos := by
+  simp only [apartB, Bool.and_eq_true, List.all_eq_true, Option.all_eq_true, beq_iff_eq,
+    decide_eq_true_eq, List.mem_finRange, true_implies] at h
+  obtain ⟨hA, hF⟩ := h
+  exact ⟨fun k hk j hj g hg => hA k hk j hj g hg, fun f i hi k hk => (hF f).1.1.1 i hi k hk,
+    fun f => (hF f).1.1.2, fun f => (hF f).1.2, fun i => (hF i).2⟩
 
 /-- With the pointers, a test is in a fault's list exactly when it sees the fault. -/
 theorem mem_sig_iff {sig : Fin n → Array ℕ} {ptr : ℕ → ℕ → ℕ} {back : Fin n → ℕ → ℕ}
@@ -123,17 +146,23 @@ theorem mem_sig_iff {sig : Fin n → Array ℕ} {ptr : ℕ → ℕ → ℕ} {bac
 
 /-- Strictly growing along the order, so the codes of two places differ. -/
 theorem code_lt {sig : Fin n → Array ℕ} {ord : Fin n → Fin n}
-    (h : ∀ i j : Fin n, j.val = i.val + 1 →
-      code (sig (ord i)).toList < code (sig (ord j)).toList) :
+    (h : ∀ i : Fin n, ∀ h : i.val + 1 < n,
+      code (sig (ord i)).toList < code (sig (ord ⟨i.val + 1, h⟩)).toList) :
     ∀ (d : ℕ) (i j : Fin n), j.val = i.val + d + 1 →
       code (sig (ord i)).toList < code (sig (ord j)).toList := by
   intro d
   induction d with
-  | zero => intro i j hj; exact h i j hj
+  | zero =>
+    intro i j hj
+    have hlt : i.val + 1 < n := by omega
+    rw [show j = ⟨i.val + 1, hlt⟩ from Fin.ext (by simp; omega)]
+    exact h i hlt
   | succ d ih =>
     intro i j hj
     have hm : i.val + d + 1 < n := by omega
-    exact (ih i ⟨i.val + d + 1, hm⟩ rfl).trans (h _ j (by simp; omega))
+    have hlt : i.val + d + 1 + 1 < n := by omega
+    rw [show j = ⟨i.val + d + 1 + 1, hlt⟩ from Fin.ext (by simp; omega)]
+    exact (ih i ⟨i.val + d + 1, hm⟩ rfl).trans (h ⟨i.val + d + 1, hm⟩ hlt)
 
 /-- **Every two faults are told apart: some test sees one and not the other.** -/
 theorem told_apart {sig : Fin n → Array ℕ} {ptr : ℕ → ℕ → ℕ} {back : Fin n → ℕ → ℕ}

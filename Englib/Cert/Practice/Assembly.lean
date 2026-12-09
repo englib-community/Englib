@@ -78,6 +78,8 @@ structure Removal (n : ℕ) (P : Assembly.Plan n) where
   closed : P.Closed S t
   /-- **Proof**: every part of the list must come off. -/
   found : P.Found S t rank edge
+  /-- The same flags as an array (for the report). -/
+  flags : Array Bool
 
 /-- A verified assembly certificate. -/
 structure VerifiedAssembly where
@@ -97,6 +99,8 @@ structure VerifiedAssembly where
   names : Array String
   /-- Whether the order was given or found. -/
   given : Bool
+  /-- The steps in order, as part numbers (for the report). -/
+  steps : Array ℕ
 
 /-- **Every part goes in before the parts in its way.** -/
 theorem VerifiedAssembly.before (V : VerifiedAssembly) {a b : Fin V.n}
@@ -238,26 +242,26 @@ def verifyAssembly (c : AssemblyLit) : Except String VerifiedAssembly := do
       let rf : Fin n → ℕ := fun i => rank.getD i 0
       let ef : Fin n → ℕ := fun i => edge.getD i 0
       if h1 : P.Closed Sf (fin t) then
-        if h2 : P.Found Sf (fin t) rf ef then
-          removals := removals ++ [⟨fin t, Sf, rf, ef, h1, h2⟩]
+        if h2 : P.foundB Sf (fin t) rf ef = true then
+          removals := removals ++ [⟨fin t, Sf, rf, ef, h1, P.found_of_foundB h2, S⟩]
         else throw "reach: the search does not close (a problem in the checker: please report)"
       else throw "reach: the search does not close (a problem in the checker: please report)"
-    pure ⟨n, P, pos, ord, hok, removals, c.parts, given⟩
+    pure ⟨n, P, pos, ord, hok, removals, c.parts, given, order⟩
   else throw "order: the check does not close (a problem in the checker: please report)"
 
 /-- The report: the order, and for each part to reach, what comes off first. -/
 def assemblyAdvice (V : VerifiedAssembly) : String :=
-  let name (i : Fin V.n) : String := V.names.getD i.val ""
-  let steps := (List.finRange V.n).map V.ord
+  let name (i : ℕ) : String := V.names.getD i ""
+  let steps := V.steps.toList
   let order := ", ".intercalate (steps.map name)
   let head := if V.given then s!"the planned order works: {order}"
     else s!"an order that works: {order}"
   let reach := V.removals.map fun r =>
     -- latest in, first off
-    let off := (steps.reverse.filter fun i => r.S i && i != r.t).map name
-    if off.isEmpty then s!"to reach {name r.t}, nothing comes off"
-    else if off.length == 1 then s!"to reach {name r.t}, take off {off.headD ""}"
-    else s!"to reach {name r.t}, take off {", ".intercalate off}, in that order"
+    let off := (steps.reverse.filter fun i => r.flags.getD i false && i != r.t.val).map name
+    if off.isEmpty then s!"to reach {name r.t.val}, nothing comes off"
+    else if off.length == 1 then s!"to reach {name r.t.val}, take off {off.headD ""}"
+    else s!"to reach {name r.t.val}, take off {", ".intercalate off}, in that order"
   head ++ String.join (reach.map ("; " ++ ·))
 
 /-- Parse a JSON string and `verifyAssembly` it. -/

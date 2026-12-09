@@ -58,8 +58,12 @@ its way. -/
 def OrderOk (pos ord : Fin n → Fin n) : Prop :=
   (∀ i, ord (pos i) = i) ∧ ∀ e ∈ P.blocks.toList, pos e.1 < pos e.2
 
-instance (pos ord : Fin n → Fin n) : Decidable (P.OrderOk pos ord) := by
-  unfold OrderOk; infer_instance
+/-- The check, decided by plain loops (fast on large plans). -/
+instance (pos ord : Fin n → Fin n) : Decidable (P.OrderOk pos ord) :=
+  decidable_of_iff (((List.finRange n).all fun i => ord (pos i) == i) = true ∧
+      (P.blocks.toList.all fun e => decide (pos e.1 < pos e.2)) = true)
+    (by simp only [OrderOk, List.all_eq_true, List.mem_finRange, beq_iff_eq, true_implies,
+      decide_eq_true_eq])
 
 variable {P}
 
@@ -88,26 +92,38 @@ in its way. -/
 def Closed (S : Fin n → Bool) (t : Fin n) : Prop :=
   S t = true ∧ ∀ e ∈ P.blocks.toList, S e.1 = true → S e.2 = true
 
-instance (S : Fin n → Bool) (t : Fin n) : Decidable (P.Closed S t) := by
-  unfold Closed; infer_instance
+/-- The check, decided by a plain loop over the links (fast on large plans). -/
+instance (S : Fin n → Bool) (t : Fin n) : Decidable (P.Closed S t) :=
+  decidable_of_iff (S t = true ∧ (P.blocks.toList.all fun e => !S e.1 || S e.2) = true)
+    (by simp only [Closed, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+      imp_iff_not_or, Bool.not_eq_true])
 
 /-- Each part of the list other than the target has a link `edge i` from an earlier part of the
 list (`rank` says which is earlier). -/
 def Found (S : Fin n → Bool) (t : Fin n) (rank : Fin n → ℕ) (edge : Fin n → ℕ) : Prop :=
-  ∀ i, S i = true → i = t ∨ match P.blocks[edge i]? with
-    | some (a, b) => b = i ∧ S a = true ∧ rank a < rank i
-    | none => False
+  ∀ i, S i = true → i = t ∨
+    ∃ ab ∈ P.blocks[edge i]?, ab.2 = i ∧ S ab.1 = true ∧ rank ab.1 < rank i
 
-instance (S : Fin n → Bool) (t : Fin n) (rank : Fin n → ℕ) (edge : Fin n → ℕ) :
-    Decidable (P.Found S t rank edge) := by
-  unfold Found
-  haveI : ∀ i, Decidable (match P.blocks[edge i]? with
-      | some (a, b) => b = i ∧ S a = true ∧ rank a < rank i
-      | none => False) := fun i => by
-    cases P.blocks[edge i]? with
-    | none => exact inferInstance
-    | some ab => exact inferInstance
-  infer_instance
+/-- `Found` as a plain loop, fast on large plans. -/
+def foundB (S : Fin n → Bool) (t : Fin n) (rank : Fin n → ℕ) (edge : Fin n → ℕ) : Bool :=
+  (List.finRange n).all fun i => !S i || i == t ||
+    (P.blocks[edge i]?).any fun ab => ab.2 == i && S ab.1 && decide (rank ab.1 < rank i)
+
+/-- **The loop is sound**: when it says yes, `Found` holds. -/
+theorem found_of_foundB {S : Fin n → Bool} {t : Fin n} {rank : Fin n → ℕ} {edge : Fin n → ℕ}
+    (h : P.foundB S t rank edge = true) : P.Found S t rank edge := by
+  intro i hi
+  have := List.all_eq_true.1 h i (List.mem_finRange i)
+  simp only [hi, Bool.not_true, Bool.false_or, Bool.or_eq_true, beq_iff_eq] at this
+  rcases this with rfl | h'
+  · exact Or.inl rfl
+  · right
+    cases he : P.blocks[edge i]? with
+    | none => rw [he] at h'; simp at h'
+    | some ab =>
+      rw [he] at h'
+      simp only [Option.any_some, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h'
+      exact ⟨ab, rfl, h'.1.1, h'.1.2, h'.2⟩
 
 variable {P}
 
@@ -127,27 +143,17 @@ theorem found_mustGo {S : Fin n → Bool} {t : Fin n} {rank : Fin n → ℕ} {ed
   induction k with
   | zero =>
     intro i hr hi
-    rcases hF i hi with rfl | h
+    rcases hF i hi with rfl | ⟨ab, -, -, -, hlt⟩
     · exact .self
-    · cases he : P.blocks[edge i]? with
-      | none => rw [he] at h; exact h.elim
-      | some ab =>
-        rw [he] at h
-        obtain ⟨_, _, hlt⟩ := h
-        omega
+    · omega
   | succ k ih =>
     intro i hr hi
-    rcases hF i hi with rfl | h
+    rcases hF i hi with rfl | ⟨ab, he, hb, ha, hlt⟩
     · exact .self
-    · cases he : P.blocks[edge i]? with
-      | none => rw [he] at h; exact h.elim
-      | some ab =>
-        rw [he] at h
-        obtain ⟨hb, ha, hlt⟩ := h
-        have hmem : (ab.1, i) ∈ P.blocks.toList := by
-          rw [← hb]
-          exact Array.mem_toList_iff.2 (Array.mem_of_getElem? he)
-        exact .blocker (ih ab.1 (by omega) ha) hmem
+    · have hmem : (ab.1, i) ∈ P.blocks.toList := by
+        rw [← hb]
+        exact Array.mem_toList_iff.2 (Array.mem_of_getElem? he)
+      exact .blocker (ih ab.1 (by omega) ha) hmem
 
 end Plan
 

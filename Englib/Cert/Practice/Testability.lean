@@ -154,7 +154,7 @@ def verifyTestability (c : TestabilityLit) : Except String VerifiedTestability :
     " and ".intercalate (fs.toList.map fun f => s!"\"{f}\"")
   -- every two faults told apart: the codes of their lists of tests, sorted, strictly grow
   let code (i : ℕ) : ℕ := Testability.Table.code (sig.getD i #[]).toList
-  let sorted := (Array.range n).qsort fun a b => code a < code b
+  let sorted := ((List.range n).mergeSort fun a b => decide (code a ≤ code b)).toArray
   let posA := (List.range n).foldl (fun acc j => acc.set! (sorted.getD j 0) j)
     (Array.replicate n 0)
   let sigF : Fin n → Array ℕ := fun i => sig.getD i #[]
@@ -163,7 +163,8 @@ def verifyTestability (c : TestabilityLit) : Except String VerifiedTestability :
   let ord : Fin n → Fin n := fun j => toFin (sorted.getD j 0)
   let pos : Fin n → Fin n := fun i => toFin (posA.getD i 0)
   let apart : Option (Apart data) :=
-    if ha : data.ApartCheck sigF ptr back ord pos then some ⟨sigF, ptr, back, ord, pos, ha⟩
+    if ha : data.apartB sigF ptr back ord pos = true then
+      some ⟨sigF, ptr, back, ord, pos, Testability.Table.apartCheck_of_apartB ha⟩
     else none
   if c.isolate == some true && apart.isNone then
     let more := if alike.length > testShown then s!" (and {alike.length - testShown} more)"
