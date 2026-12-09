@@ -24,7 +24,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 16 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
-| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 23 |
+| 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 24 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 17 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
@@ -180,7 +180,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400911 Power electronics | `Electronics.Converter` |
 | 400912 Quantum engineering systems (incl. computing and communications) | `Electronics.QuantumGates` |
 | 400913 Radio frequency engineering | `Electronics.Matching` |
-| 400999 Electronics, sensors and digital hardware not elsewhere classified | `Electronics.Divider`, `Electronics.ESeries` |
+| 400999 Electronics, sensors and digital hardware not elsewhere classified | `Electronics.Divider`, `Electronics.ESeries`, `Electronics.Components` |
 
 ## 4010 Engineering practice and education
 

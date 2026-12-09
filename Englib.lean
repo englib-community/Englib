@@ -360,6 +360,7 @@ import Englib.Electrical.Power.ThreePhase
 import Englib.Electronics.Amplifier
 import Englib.Electronics.ArithAdder
 import Englib.Electronics.Arithmetic
+import Englib.Electronics.Components
 import Englib.Electronics.Converter
 import Englib.Electronics.CurrentLoop
 import Englib.Electronics.Diode

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Basic
 import Englib.Practice.Derating
+import Englib.Electronics.Components
 
 /-!
 # Derating certificates (JSON)
@@ -17,6 +18,10 @@ is at most the derating factor times its rating.
   "parts": [ { "name": "R3", "quantity": "power", "unit": "W", "rating": {}, "load": {},
                "factor": {}, "status": "active" } ] }
 ```
+
+`part` (optional): a part number from Englib's catalog (`Components.parts`), such as
+`"1N4007"`. Then leave out `rating`: it is read from the catalog (units V, A, W, °C). A part that
+fails is offered the first part of the same kind that passes.
 
 `status` (optional): `active`, `nrnd` (not recommended for new designs) or `obsolete` (no
 longer made). An `nrnd` or `obsolete` part gives a warning, or a refusal with `"strict": true`.
@@ -47,8 +52,10 @@ structure DeratedLit where
   quantity : String
   /-- Its unit, such as `W`. -/
   unit : String
-  /-- The rating from the datasheet. -/
-  rating : RatLit
+  /-- The rating from the datasheet (leave out with a catalog `part`). -/
+  rating : Option RatLit := none
+  /-- A part number from the catalog, such as `1N4007`. -/
+  part : Option String := none
   /-- The worst load in the design. -/
   load : RatLit
   /-- The derating factor: the share of the rating allowed. -/
@@ -95,6 +102,38 @@ def statusWords : List (String × String) :=
 /-- How many problems a refusal lists at most. -/
 def deratingShown : ℕ := 5
 
+/-- The unit of each rated quantity in the parts catalog. -/
+def catalogUnits : List (String × String) :=
+  [("voltage", "V"), ("current", "A"), ("power", "W"), ("temperature", "°C")]
+
+/-- The rating of an entry: given, or read from the parts catalog. -/
+def ratingOf (x : DeratedLit) : Except String ℚ :=
+  match x.part, x.rating with
+  | none, some r => if r.den == 0 then throw s!"{x.name}: zero denominator" else pure r.toRat
+  | none, none => throw s!"{x.name}: give its rating, or a catalog part such as \"1N4007\""
+  | some _, some _ => throw s!"{x.name}: give either a catalog part or a rating, not both"
+  | some pn, none => match Components.parts.find? pn with
+    | none => throw s!"{x.name}: \"{pn}\" is not in the parts catalog \
+        ({", ".intercalate Components.parts.names})"
+    | some p => match p.rating? x.quantity, catalogUnits.lookup x.quantity with
+      | some r, some u =>
+        if x.unit == u then pure r
+        else throw s!"{x.name}: the catalog gives the {x.quantity} of {pn} in {u}, not {x.unit}"
+      | _, _ => throw s!"{x.name}: the catalog has no {x.quantity} rating for {pn} (it has: \
+          {", ".intercalate (p.ratings.map (·.1))})"
+
+/-- The fix for an entry over its derated rating: another catalog part of the same kind that
+passes, or the rating needed. -/
+def partFix (x : DeratedLit) (p : Derating.Part) : String :=
+  let need := roundSig (p.load / p.factor) true
+  let other := x.part.bind fun pn => (Components.parts.find? pn).bind fun cp =>
+    Components.replacement cp.kind x.quantity fun r => decide (p.load ≤ p.factor * r)
+  match other with
+  | some o =>
+    let r := (((Components.parts.find? o).bind (·.rating? x.quantity))).getD 0
+    s!"use a {o} ({showShort r} {x.unit}), or any part rated at least {showShort need} {x.unit}"
+  | none => s!"a part rated at least {showShort need} {x.unit}"
+
 /-- Validate a raw `derating` certificate. -/
 def verifyDerating (c : DeratingLit) : Except String VerifiedDerating := do
   unless c.kind = "derating" do throw s!"kind: expected \"derating\", got \"{c.kind}\""
@@ -102,10 +141,13 @@ def verifyDerating (c : DeratingLit) : Except String VerifiedDerating := do
   if n = 0 then throw "parts: none given"
   let mut bad : Array String := #[]
   let mut warn : Array String := #[]
+  let mut ratings : Array ℚ := #[]
   for x in c.parts do
-    if #[x.rating, x.load, x.factor].any (·.den == 0) then
+    let rating ← ratingOf x
+    ratings := ratings.push rating
+    if #[x.load, x.factor].any (·.den == 0) then
       throw s!"{x.name}: zero denominator"
-    let p : Derating.Part := ⟨x.rating.toRat, x.load.toRat, x.factor.toRat⟩
+    let p : Derating.Part := ⟨rating, x.load.toRat, x.factor.toRat⟩
     let what := s!"{x.name} ({x.quantity})"
     if !(decide (0 < p.factor ∧ p.factor ≤ 1)) then
       bad := bad.push s!"{what}: the derating factor must be above 0 and at most 1"
@@ -114,8 +156,7 @@ def verifyDerating (c : DeratingLit) : Except String VerifiedDerating := do
       let allowed := p.factor * p.rating
       bad := bad.push s!"{what} carries {showShort p.load} {x.unit}, more than the \
         {showShort allowed} {x.unit} allowed ({showShort (roundSig (p.factor * 100) true)}% of \
-        {showShort p.rating} {x.unit}){beyondText p.load allowed}. Fix: a part rated at least \
-        {showShort (roundSig (p.load / p.factor) true)} {x.unit}"
+        {showShort p.rating} {x.unit}){beyondText p.load allowed}. Fix: {partFix x p}"
     match x.status with
     | none | some "active" => pure ()
     | some s => match statusWords.lookup s with
@@ -129,7 +170,7 @@ def verifyDerating (c : DeratingLit) : Except String VerifiedDerating := do
     throw s!"{"; ".intercalate (bad.toList.take deratingShown)}{more}"
   let parts : Fin n → Derating.Part := fun i =>
     let x := c.parts.getD i default
-    ⟨x.rating.toRat, x.load.toRat, x.factor.toRat⟩
+    ⟨ratings.getD i 0, x.load.toRat, x.factor.toRat⟩
   if h : ∀ i, (parts i).Ok then pure ⟨n, parts, h, c.parts, warn.toList⟩
   else throw "derating: the check does not close (a problem in the checker: please report)"
 

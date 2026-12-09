@@ -1,0 +1,48 @@
+{
+ "kind": "derating",
+ "rule": "example rule (not from a standard)",
+ "parts": [
+  {
+   "name": "D1",
+   "quantity": "voltage",
+   "unit": "V",
+   "part": "1N4004",
+   "load": {
+    "num": 300,
+    "den": 1
+   },
+   "factor": {
+    "num": 4,
+    "den": 5
+   }
+  },
+  {
+   "name": "D1",
+   "quantity": "current",
+   "unit": "A",
+   "part": "1N4004",
+   "load": {
+    "num": 1,
+    "den": 2
+   },
+   "factor": {
+    "num": 1,
+    "den": 2
+   }
+  },
+  {
+   "name": "Q1",
+   "quantity": "current",
+   "unit": "A",
+   "part": "BC548",
+   "load": {
+    "num": 1,
+    "den": 20
+   },
+   "factor": {
+    "num": 3,
+    "den": 4
+   }
+  }
+ ]
+}

@@ -2183,3 +2183,11 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"stress\":{\"num\":160,\"den\":1},\"deflection\":{\"num\":20,\"den\":1}}" with
   | .error e => e.endsWith "Fix: use IPE 220 (26.2 kg/m)"
   | .ok _ => false)
+
+-- Parts catalog: a 1N4004 at 400 V with an 80% rule fails and is offered a 1N4005.
+#guard (Components.parts.find? "1N4007").bind (·.rating? "voltage") == some 1000
+#guard (match Cert.verifyDeratingJson "{\"kind\":\"derating\",\"parts\":[{\"name\":\"D1\",
+  \"quantity\":\"voltage\",\"unit\":\"V\",\"part\":\"1N4004\",\"load\":{\"num\":400,\"den\":1},
+  \"factor\":{\"num\":4,\"den\":5}}]}" with
+  | .error e => (e.splitOn "Fix: use a 1N4005 (600 V)").length == 2
+  | .ok _ => false)

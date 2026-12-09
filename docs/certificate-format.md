@@ -1852,6 +1852,13 @@ rating.
 
 **Status.** An `nrnd` or `obsolete` part gives a warning. With `"strict": true` it is refused.
 
+**Parts by number.** Instead of `rating`, give `"part": "1N4004"`: the rating is read from
+Englib's catalog of common parts (1N4001–1N4007, 1N4148, BC548, 2N2222A, 2N2907, NE555; units
+V, A, W, °C). A part that fails is offered the first part of the same kind that passes:
+`D1 (voltage) carries 400 V, more than the 320 V allowed (80% of 400 V). Fix: use a 1N4005
+(600 V)`. The proposed part is checked only for the rating that failed: check its others too.
+The catalog quotes makers' datasheets through Wikipedia; a real part may differ by maker.
+
 **Report.** On a pass: the part closest to its derated rating. On a fail: each part over it and
 the rating needed: `C12 (voltage) carries 15 V, more than the 12.5 V allowed (50% of 25 V) (20%
 too high). Fix: a part rated at least 30 V`.

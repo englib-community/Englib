@@ -30,7 +30,6 @@
           "name",
           "quantity",
           "unit",
-          "rating",
           "load",
           "factor"
         ],
@@ -62,6 +61,10 @@
               "nrnd",
               "obsolete"
             ]
+          },
+          "part": {
+            "type": "string",
+            "description": "A part number from the catalog, such as 1N4007; then leave out rating."
           }
         }
       }
