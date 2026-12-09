@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/logic-levels.schema.json",
+  "title": "Englib logic-levels certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "links"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "logic-levels"
+    },
+    "margin": {
+      "$ref": "#/$defs/rat",
+      "description": "Noise margin wanted, V (default 0)."
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "driver",
+          "receiver"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "driver": {
+            "type": "object",
+            "required": [
+              "vol",
+              "voh",
+              "top"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "vol": {
+                "$ref": "#/$defs/rat"
+              },
+              "voh": {
+                "$ref": "#/$defs/rat"
+              },
+              "top": {
+                "$ref": "#/$defs/rat"
+              }
+            }
+          },
+          "receiver": {
+            "type": "object",
+            "required": [
+              "vmax"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "family": {
+                "enum": [
+                  "TTL",
+                  "CMOS"
+                ]
+              },
+              "supply": {
+                "$ref": "#/$defs/rat"
+              },
+              "vil": {
+                "$ref": "#/$defs/rat"
+              },
+              "vih": {
+                "$ref": "#/$defs/rat"
+              },
+              "vmax": {
+                "$ref": "#/$defs/rat"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

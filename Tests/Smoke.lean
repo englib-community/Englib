@@ -2268,3 +2268,8 @@ def secondSourceEntry : Cert.DeratedLit where
 -- (22 needed); at x = 30 they do not.
 #guard decide (ToolRoom.Far ⟨0, 0, 12, 50, 40⟩ ⟨30, 0, 10⟩)
 #guard !(decide (ToolRoom.Far ⟨0, 0, 12, 50, 40⟩ ⟨20, 0, 10⟩))
+
+-- Logic levels: a 3.3 V output (high at least 2.9 V) is read as high by a TTL input (2 V), not
+-- by a 5 V CMOS input (3.5 V).
+#guard decide (LogicLevels.Ok ⟨2 / 5, 29 / 10, 33 / 10⟩ (LogicLevels.Input.ttl (11 / 2)) 0)
+#guard !(decide (LogicLevels.Ok ⟨2 / 5, 29 / 10, 33 / 10⟩ (LogicLevels.Input.cmos 5 (11 / 2)) 0))

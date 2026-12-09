@@ -68,6 +68,7 @@ import Englib.Cert.Electrical.Power.ACGrid
 import Englib.Cert.Electrical.Power.DCPowerFlow
 import Englib.Cert.Electrical.Power.Photovoltaic
 import Englib.Cert.Electrical.Power.Storage
+import Englib.Cert.Electronics.LogicLevels
 import Englib.Cert.Electronics.Amplifier
 import Englib.Cert.Electronics.Divider
 import Englib.Cert.Electronics.Logic
@@ -258,6 +259,10 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "logic-levels" then some <| do
+    let V ← verifyLogicLevelsJson contents
+    pure ("levels-ok", s!"  ({V.text}; ",
+      ["the levels from the datasheets, at the real load current", "every link is listed"])
   else if kind == "tool-room" then some <| do
     let V ← verifyToolRoomJson contents
     pure ("tool-room-ok", s!"  ({V.text}; ",

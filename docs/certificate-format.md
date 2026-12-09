@@ -60,6 +60,7 @@ The kinds:
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](#requirements-certificates) |
+| `"logic-levels"` | each chip input reads the output driving it right, and is never overdriven | [Logic-level certificates](#logic-level-certificates) |
 | `"tool-room"` | a tool fits over each bolt: no obstacle in the way, enough height | [Tool-room certificates](#tool-room-certificates) |
 | `"assembly"` | an assembly order exists; what must come off to reach a part | [Assembly certificates](#assembly-certificates) |
 | `"tools"` | a toolkit turns every fastener, with few different tools | [Toolkit certificates](#toolkit-certificates) |
@@ -1759,6 +1760,33 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Logic-level certificates
+
+A digital output sends a low (at most `vol` volts) or a high (at least `voh`, at most `top`). The
+input it drives reads anything up to `vil` as low and anything from `vih` as high. A voltage above
+its `vmax` can damage it. The room left (the *noise margin*) protects against noise.
+
+A `logic-levels` certificate lists `links`: `name`, `driver` (`vol`, `voh`, `top`, from its
+datasheet) and `receiver` (`vmax`, and either `family`, `TTL` or `CMOS` with its `supply`, or
+`vil` and `vih` from its datasheet). Optional `margin`: the room wanted on both sides, in V.
+
+**What it proves** (`VerifiedLogicLevels.reads`): every high the output sends is read as high,
+every low as low, each with the margin, and no output damages its input.
+
+**Usual thresholds.** TTL inputs: 0.8 V and 2 V. CMOS inputs: 30% and 70% of their supply. From
+the Wikipedia page "Logic level". A real part's datasheet may differ: give `vil` and `vih` then.
+
+**Report.**
+- `sensor alert: a high may be only 2.9 V, but the input needs 3.7 V to read it as high (with
+  the 0.2 V margin). Fix: use a level shifter, or an input with TTL levels (such as 74HCT),
+  which reads 2 V as high`.
+- `display data: the output can reach 5 V, more than the 3.6 V the input takes. Fix: use a level
+  shifter, or an input that takes 5 V`.
+- A pass names the link with the least room against noise.
+
+Schema: [`schemas/logic-levels.schema.json`](../schemas/logic-levels.schema.json); definitions:
+`Englib/Electronics/LogicLevels.lean`, `Englib/Cert/Electronics/LogicLevels.lean`.
 
 # Tool-room certificates
 

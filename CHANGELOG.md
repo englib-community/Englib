@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Logic levels (`Electronics.LogicLevels`, kind `logic-levels`): each chip input reads the
+  output driving it right, with a noise margin, and is never driven above its largest voltage.
+  Usual TTL and CMOS thresholds included. A refusal says what goes wrong and the usual fix.
 - Room for the tool (`Practice.ToolRoom`, kind `tool-room`): a socket or key fits over each
   bolt, with no obstacle in its way and enough height. Each bolt is compared only with the
   obstacles within reach, with a proof that the others are far enough. A refusal says what is in

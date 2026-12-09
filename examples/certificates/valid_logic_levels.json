@@ -1,0 +1,61 @@
+{
+ "kind": "logic-levels",
+ "margin": {
+  "num": 2,
+  "den": 10
+ },
+ "links": [
+  {
+   "name": "SPI clock",
+   "driver": {
+    "vol": {
+     "num": 4,
+     "den": 10
+    },
+    "voh": {
+     "num": 29,
+     "den": 10
+    },
+    "top": {
+     "num": 33,
+     "den": 10
+    }
+   },
+   "receiver": {
+    "family": "CMOS",
+    "supply": {
+     "num": 33,
+     "den": 10
+    },
+    "vmax": {
+     "num": 36,
+     "den": 10
+    }
+   }
+  },
+  {
+   "name": "relay enable",
+   "driver": {
+    "vol": {
+     "num": 4,
+     "den": 10
+    },
+    "voh": {
+     "num": 29,
+     "den": 10
+    },
+    "top": {
+     "num": 33,
+     "den": 10
+    }
+   },
+   "receiver": {
+    "family": "TTL",
+    "vmax": {
+     "num": 55,
+     "den": 10
+    }
+   }
+  }
+ ]
+}

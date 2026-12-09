@@ -340,6 +340,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.SolarCell` | efficiency of a solar cell | **efficiency = fill factor × Voc × Isc / (G A)**; the fill factor is at most 1 |
 | `Electronics.TestCoverage` | chips that pass the test but are bad | **full test coverage, no bad chip shipped**; more coverage, fewer escapes |
 | `Electronics.Divider` | voltage dividers with resistor tolerances | **worst-case output bounds from the resistor tolerances** |
+| `Electronics.LogicLevels` | logic levels between chips (TTL, CMOS) | **every high read as high, every low as low, no overvoltage** |
 | `Electronics.Components` | common parts (1N4007, 2N2222A, NE555, …) and their maximum ratings (catalog) | catalog data; secondary source, to be checked |
 | `Electronics.ESeries` | the resistor values sold (E6 to E96, IEC 60063) | catalog data; values from a secondary source, to be checked |
 | `Electronics.QuantumGates` | error budget of a quantum circuit | **`n` gates with error `p` succeed with probability at least `1 − n p`** |

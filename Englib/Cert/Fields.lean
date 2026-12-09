@@ -112,6 +112,7 @@ def knownFields : List (String × List String) := [
   ("logic-arithmetic", ["kind", "lhs", "modulusBits", "netlist", "rhs", "source", "steps"]),
   ("logic-equivalence", ["depth", "invariant", "kind", "left", "proof", "right", "source",
     "stepProof"]),
+  ("logic-levels", ["kind", "links", "margin"]),
   ("logic-property", ["covers", "depth", "invariant", "kind", "netlist", "proof", "properties",
     "source", "stepProof"]),
   ("logic-schematic", ["flipFlops", "gates", "inputs", "kind", "maxFanout", "outputs", "source",

@@ -522,6 +522,7 @@
     "Electronics.Divider": "400999",
     "Electronics.ESeries": "400999",
     "Electronics.Components": "400999",
+    "Electronics.LogicLevels": "400999",
     "Electronics.Filter": "400901",
     "Electronics.Logic": "400902",
     "Electronics.Matching": "400913",

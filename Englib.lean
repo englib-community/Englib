@@ -125,6 +125,7 @@ import Englib.Cert.Electronics.Arithmetic
 import Englib.Cert.Electronics.Divider
 import Englib.Cert.Electronics.Equivalence
 import Englib.Cert.Electronics.Logic
+import Englib.Cert.Electronics.LogicLevels
 import Englib.Cert.Electronics.Netlist
 import Englib.Cert.Electronics.Property
 import Englib.Cert.Environmental.HazardQuotient
@@ -377,6 +378,7 @@ import Englib.Electronics.ESeries
 import Englib.Electronics.Equivalence
 import Englib.Electronics.Filter
 import Englib.Electronics.Logic
+import Englib.Electronics.LogicLevels
 import Englib.Electronics.Matching
 import Englib.Electronics.Netlist
 import Englib.Electronics.Parallel

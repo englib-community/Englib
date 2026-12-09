@@ -3009,6 +3009,20 @@ def fit_certificate(diameter, fit, *, min_clearance=None, max_clearance=None) ->
     return out
 
 
+def logic_levels_certificate(links, *, margin=None) -> dict:
+    """A ``logic-levels`` certificate. ``links``: dicts with ``name``, ``driver`` (``vol``,
+    ``voh``, ``top``) and ``receiver`` (``vmax`` and ``family`` with ``supply``, or ``vil`` and
+    ``vih``). Volts."""
+    def rats(d):
+        return {k: (v if isinstance(v, str) else _rat(Fraction(v))) for k, v in d.items()}
+    out = {"kind": "logic-levels",
+           "links": [{"name": l["name"], "driver": rats(l["driver"]),
+                      "receiver": rats(l["receiver"])} for l in links]}
+    if margin is not None:
+        out["margin"] = _rat(Fraction(margin))
+    return out
+
+
 def tool_room_certificate(tools, fasteners, obstacles, *, unit) -> dict:
     """A ``tool-room`` certificate. ``tools``: ``name``, ``radius``, ``length``;
     ``fasteners``: ``name``, ``x``, ``y``, ``tool``, ``headroom``; ``obstacles``: ``name``,
