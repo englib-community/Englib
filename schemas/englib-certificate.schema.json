@@ -141,6 +141,7 @@
         "tool-room",
         "tools",
         "torsion-box",
+        "trade-off",
         "trajectory",
         "traverse",
         "tri-error",
@@ -2169,6 +2170,21 @@
       },
       "then": {
         "$ref": "torsion-box.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "trade-off"
+          }
+        }
+      },
+      "then": {
+        "$ref": "trade-off.schema.json"
       }
     },
     {

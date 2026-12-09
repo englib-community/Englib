@@ -6,6 +6,8 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Trade-offs (`Practice.TradeOff`, kind `trade-off`): no option beats the chosen one on every
+  criterion. A refusal names the option that does, with the numbers side by side.
 - Single points of failure in a network (`Practice.SinglePoints`, kind `single-points`): names
   every part whose failure alone cuts the target off from the source, and proves the list is
   exact. Fast on large networks. `"redundant": true` refuses any single point and suggests a

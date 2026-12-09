@@ -2304,3 +2304,11 @@ def secondSourceEntry : Cert.DeratedLit where
   \"redundant\":true}" with
   | .error e => e.startsWith "\"b\" is a single point of failure"
   | .ok _ => false)
+
+-- Trade-off: "b" costs more and does no more than "a", so "a" beats it.
+#guard (match Cert.verifyTradeOffJson "{\"kind\":\"trade-off\",\"chosen\":\"b\",\"criteria\":
+  [{\"name\":\"cost\",\"better\":\"lower\"},{\"name\":\"flow\",\"better\":\"higher\"}],
+  \"options\":[{\"name\":\"a\",\"values\":[{\"num\":1,\"den\":1},{\"num\":5,\"den\":1}]},
+  {\"name\":\"b\",\"values\":[{\"num\":2,\"den\":1},{\"num\":5,\"den\":1}]}]}" with
+  | .error e => e.startsWith "\"b\" is beaten by \"a\""
+  | .ok _ => false)

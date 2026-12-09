@@ -2978,6 +2978,21 @@ def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> 
     return c
 
 
+def trade_off_certificate(criteria, options, *, chosen) -> dict:
+    """A ``trade-off`` certificate. ``criteria``: dicts with ``name``, ``better`` (``"lower"``
+    or ``"higher"``) and optional ``unit``. ``options``: a dict from name to the list of
+    values, one per criterion."""
+    crit = []
+    for c in criteria:
+        d = {"name": c["name"], "better": c["better"]}
+        if c.get("unit"):
+            d["unit"] = c["unit"]
+        crit.append(d)
+    return {"kind": "trade-off", "criteria": crit, "chosen": chosen,
+            "options": [{"name": n, "values": [_rat(Fraction(x)) for x in vals]}
+                        for n, vals in options.items()]}
+
+
 def single_points_certificate(parts, links, *, source, target, redundant=None) -> dict:
     """A ``single-points`` certificate. ``links``: pairs of part names (both ways)."""
     c = {"kind": "single-points", "parts": list(parts),

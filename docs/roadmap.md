@@ -165,7 +165,7 @@ and what to add. Most useful first.
       (size, bend radius, hole size, tolerance grade), and each lift within the crane's
       capacity at its reach;
     - *mistake-proofing:* parts that look alike cannot be mounted the wrong way or swapped.
-16. **Trade-offs.** Among listed options, prove that the chosen one is not beaten on every
+16. **Trade-offs** (done: `trade-off`). Among listed options, prove that the chosen one is not beaten on every
     criterion at once by another option.
 
 **Not for Englib** (they need people, not proofs): gathering what users want, judging if the

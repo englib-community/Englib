@@ -68,6 +68,7 @@ The kinds:
 | `"spares"` | the stocks of spare parts last a period, with the chance asked for | [Spares certificates](#spares-certificates) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](#fit-certificates) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](#radioactive-decay-certificates) |
+| `"trade-off"` | no option beats the chosen one on every point | [Trade-off certificates](#trade-off-certificates) |
 | `"single-points"` | names every single point of failure in a network, exactly | [Single-point certificates](#single-point-certificates) |
 | `"calibration-chain"` | each step of a calibration chain is within its limit | [Calibration-chain certificates](#calibration-chain-certificates) |
 | `"uncertainty-budget"` | the uncertainty of a measurement is within what it needs | [Uncertainty-budget certificates](#uncertainty-budget-certificates) |
@@ -1974,6 +1975,32 @@ Not covered: substances made by the decay of others (decay chains).
 
 Schema: [`schemas/radioactive-decay.schema.json`](../schemas/radioactive-decay.schema.json);
 definitions: `Englib/Resources/Nuclear/Decay.lean`, `Englib/Cert/Resources/Nuclear/Decay.lean`.
+
+# Trade-off certificates
+
+Several options are scored on the same criteria: cost, mass, flow. One option *beats* another
+when it is as good or better on every criterion, and strictly better on at least one. Nobody
+should choose an option that another one beats, unless the list is missing a criterion.
+
+A `trade-off` certificate gives `criteria` (each with a `name`, an optional `unit`, and
+`better`: `lower` or `higher`), `options` (each with a `name` and one value per criterion, in
+the same order), and the `chosen` option's name.
+
+**What it proves** (`VerifiedTradeOff.not_beaten`): no option beats the chosen one.
+
+**What it does not prove**: that the chosen option is the right one. Picking among options that
+are not beaten depends on what matters most, and that is a human decision.
+
+**Report.**
+- A refusal names an option that beats the chosen one, with the numbers side by side: `"pump
+  B" is beaten by "pump D": "pump D" is as good or better on every point (cost 1400 vs 1500 EUR,
+  flow 55 vs 55 m3/h, power 6 vs 6 kW) and better on cost. Fix: choose "pump D", or add the
+  criterion that makes "pump B" the better choice`.
+- A pass names the criteria where the chosen option is the best of all, or says it is a
+  compromise.
+
+Schema: [`schemas/trade-off.schema.json`](../schemas/trade-off.schema.json); definitions:
+`Englib/Practice/TradeOff.lean`, `Englib/Cert/Practice/TradeOff.lean`.
 
 # Single-point certificates
 

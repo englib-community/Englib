@@ -177,6 +177,7 @@ def knownFields : List (String × List String) := [
   ("tool-room", ["fasteners", "kind", "obstacles", "tools", "unit"]),
   ("tools", ["fasteners", "kind", "kit", "maxTools"]),
   ("torsion-box", ["allowable", "area", "kind", "thickness", "torque"]),
+  ("trade-off", ["chosen", "criteria", "kind", "options"]),
   ("trajectory", ["coordinates", "equations", "findCoordinates", "high", "kind", "low",
     "midStates", "parameters", "radius", "startError", "state", "states", "times"]),
   ("traverse", ["corrected", "kind", "legs", "lengths"]),

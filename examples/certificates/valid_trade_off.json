@@ -1,0 +1,74 @@
+{
+ "kind": "trade-off",
+ "chosen": "pump B",
+ "criteria": [
+  {
+   "name": "cost",
+   "unit": "EUR",
+   "better": "lower"
+  },
+  {
+   "name": "flow",
+   "unit": "m3/h",
+   "better": "higher"
+  },
+  {
+   "name": "power",
+   "unit": "kW",
+   "better": "lower"
+  }
+ ],
+ "options": [
+  {
+   "name": "pump A",
+   "values": [
+    {
+     "num": 1200,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 5,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "pump B",
+   "values": [
+    {
+     "num": 1500,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 6,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "pump C",
+   "values": [
+    {
+     "num": 2100,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 7,
+     "den": 1
+    }
+   ]
+  }
+ ]
+}

@@ -191,6 +191,7 @@ import Englib.Cert.Practice.SinglePoints
 import Englib.Cert.Practice.Spares
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.ToolRoom
+import Englib.Cert.Practice.TradeOff
 import Englib.Cert.Practice.UncertaintyBudget
 import Englib.Cert.Resources.Nuclear.Containment
 import Englib.Cert.Resources.Nuclear.CoreCooling
@@ -569,6 +570,7 @@ import Englib.Practice.Spares
 import Englib.Practice.Testability
 import Englib.Practice.Tolerance
 import Englib.Practice.ToolRoom
+import Englib.Practice.TradeOff
 import Englib.Practice.UncertaintyBudget
 import Englib.Practice.WaterSupply
 import Englib.Resources.Blending
