@@ -60,6 +60,7 @@ The kinds:
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](#requirements-certificates) |
+| `"testability"` | every fault is seen by at least one test | [Testability certificates](#testability-certificates) |
 | `"fault-spread"` | no fault can reach a hazard, given what affects what and the barriers | [Fault-spread certificates](#fault-spread-certificates) |
 | `"operating-range"` | every part is rated for the conditions of the place where it is used | [Operating-range certificates](#operating-range-certificates) |
 | `"derating"` | every part stays within its derated rating; parts no longer made are flagged | [Derating certificates](#derating-certificates) |
@@ -1733,6 +1734,24 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Testability certificates
+
+A `testability` certificate lists the `faults` a system should find, and the `tests` (each
+with a `name` and the faults it `sees`).
+
+**What it proves**: every fault is seen by at least one test.
+
+**What it does not prove**: that a test really sees what it lists. Show that with the tests
+themselves, for example by causing each fault on purpose.
+
+**Report.** On a fail, the faults no test sees: `2 of 6 faults are seen by no test: "heater
+wire cut", "door switch broken"`. On a pass, the faults that no test tells apart (the same
+tests see them), so a failed test does not say which one happened: `"memory error" and "clock
+drift"`. That part is advice, not proved.
+
+Schema: [`schemas/testability.schema.json`](../schemas/testability.schema.json); definitions:
+`Englib/Practice/Testability.lean`, `Englib/Cert/Practice/Testability.lean`.
 
 # Fault-spread certificates
 

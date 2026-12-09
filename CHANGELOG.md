@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Testability (`Practice.Testability`, kind `testability`): faults and the tests that see
+  them. Proved: every fault is seen by some test. The report also lists faults that no test
+  tells apart (advice).
 - Faults that spread (`Practice.FaultSpread`, kind `fault-spread`): parts, arrows of what
   affects what, barriers and hazards. Proved: no fault reaches a hazard. A refusal gives the
   path the fault takes. Checked in one pass over the arrows.

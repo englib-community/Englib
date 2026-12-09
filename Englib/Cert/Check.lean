@@ -123,6 +123,7 @@ import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
+import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
 import Englib.Cert.Practice.Derating
@@ -248,6 +249,12 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "testability" then some <| do
+    let V ← verifyTestabilityJson contents
+    let nTests := ((Json.parse contents).toOption.bind fun j =>
+      (j.getObjValAs? (Array Json) "tests").toOption).map (·.size) |>.getD 0
+    pure ("every-fault-seen", s!"  ({testabilityAdvice V nTests}; ",
+      ["each test sees the faults listed for it (for example, shown by injecting each fault)"])
   else if kind == "fault-spread" then some <| do
     let V ← verifyFaultSpreadJson contents
     pure ("faults-contained", s!"  ({V.n} parts; a fault can reach {V.counts.1} of them; it \

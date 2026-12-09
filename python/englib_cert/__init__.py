@@ -2958,6 +2958,13 @@ def fault_spread_certificate(parts, arrows) -> dict:
             "arrows": [[a, b] for a, b in arrows]}
 
 
+def testability_certificate(faults, tests) -> dict:
+    """A ``testability`` certificate. ``tests``: dicts with ``name`` and ``sees`` (fault
+    names)."""
+    return {"kind": "testability", "faults": list(faults),
+            "tests": [{"name": t["name"], "sees": list(t["sees"])} for t in tests]}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

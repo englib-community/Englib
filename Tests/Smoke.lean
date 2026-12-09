@@ -2155,3 +2155,9 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard (Cert.verifyFaultSpreadJson "{\"kind\":\"fault-spread\",\"parts\":[{\"name\":\"a\",
   \"start\":true},{\"name\":\"b\",\"barrier\":true},{\"name\":\"c\",\"hazard\":true}],
   \"arrows\":[[\"a\",\"b\"],[\"b\",\"c\"]]}" |>.toOption |>.isSome)
+
+-- Testability: a fault no test sees fails, naming it.
+#guard (match Cert.verifyTestabilityJson "{\"kind\":\"testability\",\"faults\":[\"a\",\"b\"],
+  \"tests\":[{\"name\":\"T1\",\"sees\":[\"a\"]}]}" with
+  | .error e => e.startsWith "1 of 2 faults are seen by no test: \"b\""
+  | .ok _ => false)

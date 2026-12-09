@@ -126,6 +126,7 @@
         "sterilization",
         "storage",
         "storeys",
+        "testability",
         "thermal-shock",
         "tolerance",
         "torsion-box",
@@ -1931,6 +1932,21 @@
       },
       "then": {
         "$ref": "storeys.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "testability"
+          }
+        }
+      },
+      "then": {
+        "$ref": "testability.schema.json"
       }
     },
     {

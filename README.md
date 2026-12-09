@@ -349,6 +349,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.Derating` | parts kept below their rating | **a derated part is also within its rating** |
 | `Practice.OperatingRange` | parts rated for where they are used | **every value the place reaches is within the rating** |
 | `Practice.FaultSpread` | faults that spread, and the barriers that stop them | **a closed set with no hazard: no fault reaches a hazard** |
+| `Practice.Testability` | faults and the tests that see them | **every fault is seen by some test** |
 | `Practice.Risk` | accidents with several causes | **bound of the chance** |
 | `Practice.Tolerance` | stacks of tolerances | statistical stack ≤ worst case |
 | `Practice.Pareto` | choosing between designs | **best for weights is never beaten everywhere** |
@@ -667,6 +668,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.Derating` | JSON derating certificates; parts no longer made are flagged | soundness by construction |
 | `Cert.Practice.OperatingRange` | JSON operating-range certificates | soundness by construction |
 | `Cert.Practice.FaultSpread` | JSON fault-spread certificates; a refusal gives the path | soundness by construction |
+| `Cert.Practice.Testability` | JSON testability certificates | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
 | `Cert.Core.Water` | JSON water certificates | soundness by construction |

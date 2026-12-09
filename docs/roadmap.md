@@ -144,7 +144,8 @@ and what to add. Most useful first.
    voltage levels, pin assignments, connectors that cannot be plugged the wrong way.
 10. **Drift and ageing.** Widen each input's range by its drift over the service life, then
     rerun the margin checks: a design that passes only when new is flagged.
-11. **Testability.** From a table of which test sees which fault, check that every fault is
+11. **Testability** (done: `testability`; next: prove that every two faults are told apart).
+    From a table of which test sees which fault, check that every fault is
     seen by some test, and list the ones that are not.
 12. **Calibration.** Carry the uncertainty of each instrument through a calibration chain,
     and check the final uncertainty against the requirement.

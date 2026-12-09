@@ -1,0 +1,38 @@
+{
+ "kind": "testability",
+ "faults": [
+  "temperature sensor stuck",
+  "heater wire cut",
+  "fan stopped",
+  "memory error",
+  "clock drift"
+ ],
+ "tests": [
+  {
+   "name": "start-up self-test",
+   "sees": [
+    "memory error",
+    "clock drift"
+   ]
+  },
+  {
+   "name": "heater current monitor",
+   "sees": [
+    "heater wire cut"
+   ]
+  },
+  {
+   "name": "temperature plausibility check",
+   "sees": [
+    "temperature sensor stuck",
+    "fan stopped"
+   ]
+  },
+  {
+   "name": "fan speed sensor",
+   "sees": [
+    "fan stopped"
+   ]
+  }
+ ]
+}
