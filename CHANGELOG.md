@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Operating ranges (`Practice.OperatingRange`, kind `operating-range`): every part is rated
+  for the conditions (temperature, humidity, …) of the place where it is used. A refusal names
+  the part, the condition and the rating needed.
 - Derating (`Practice.Derating`, kind `derating`): every part stays within a share of its
   rating set by the rule followed. Parts not recommended for new designs or no longer made
   give a warning, or a refusal in strict mode. A refusal gives the rating needed.

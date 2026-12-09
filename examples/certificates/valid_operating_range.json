@@ -1,0 +1,149 @@
+{
+ "kind": "operating-range",
+ "zones": [
+  {
+   "name": "inside the box",
+   "conditions": [
+    {
+     "condition": "temperature",
+     "unit": "\u00b0C",
+     "lo": {
+      "num": -20,
+      "den": 1
+     },
+     "hi": {
+      "num": 70,
+      "den": 1
+     }
+    },
+    {
+     "condition": "humidity",
+     "unit": "%",
+     "lo": {
+      "num": 5,
+      "den": 1
+     },
+     "hi": {
+      "num": 95,
+      "den": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "outdoors",
+   "conditions": [
+    {
+     "condition": "temperature",
+     "unit": "\u00b0C",
+     "lo": {
+      "num": -30,
+      "den": 1
+     },
+     "hi": {
+      "num": 50,
+      "den": 1
+     }
+    },
+    {
+     "condition": "humidity",
+     "unit": "%",
+     "lo": {
+      "num": 5,
+      "den": 1
+     },
+     "hi": {
+      "num": 100,
+      "den": 1
+     }
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "U1 microcontroller",
+   "zone": "inside the box",
+   "ratings": [
+    {
+     "condition": "temperature",
+     "lo": {
+      "num": -40,
+      "den": 1
+     },
+     "hi": {
+      "num": 85,
+      "den": 1
+     }
+    },
+    {
+     "condition": "humidity",
+     "lo": {
+      "num": 5,
+      "den": 1
+     },
+     "hi": {
+      "num": 95,
+      "den": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "C4 capacitor",
+   "zone": "inside the box",
+   "ratings": [
+    {
+     "condition": "temperature",
+     "lo": {
+      "num": -40,
+      "den": 1
+     },
+     "hi": {
+      "num": 105,
+      "den": 1
+     }
+    },
+    {
+     "condition": "humidity",
+     "lo": {
+      "num": 0,
+      "den": 1
+     },
+     "hi": {
+      "num": 100,
+      "den": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "S1 sensor",
+   "zone": "outdoors",
+   "ratings": [
+    {
+     "condition": "temperature",
+     "lo": {
+      "num": -40,
+      "den": 1
+     },
+     "hi": {
+      "num": 60,
+      "den": 1
+     }
+    },
+    {
+     "condition": "humidity",
+     "lo": {
+      "num": 0,
+      "den": 1
+     },
+     "hi": {
+      "num": 100,
+      "den": 1
+     }
+    }
+   ]
+  }
+ ]
+}

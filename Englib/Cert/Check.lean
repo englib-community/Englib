@@ -123,6 +123,7 @@ import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
+import Englib.Cert.Practice.OperatingRange
 import Englib.Cert.Practice.Derating
 import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.Requirements
@@ -246,6 +247,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "operating-range" then some <| do
+    let V ← verifyOperatingRangeJson contents
+    pure ("rated-for-environment", s!"  ({V.parts} parts, {V.pairs.length} ratings checked, each \
+      covering its place; least room: {V.tightest}; ",
+      ["ratings from the datasheets", "the conditions of each place (measured or specified)"])
   else if kind == "derating" then some <| do
     let V ← verifyDeratingJson contents
     pure ("within-derated-rating", s!"  ({deratingAdvice V}; ",

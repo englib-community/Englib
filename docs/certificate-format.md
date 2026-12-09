@@ -60,6 +60,7 @@ The kinds:
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](#requirements-certificates) |
+| `"operating-range"` | every part is rated for the conditions of the place where it is used | [Operating-range certificates](#operating-range-certificates) |
 | `"derating"` | every part stays within its derated rating; parts no longer made are flagged | [Derating certificates](#derating-certificates) |
 | `"fmea"` | a table of failure modes is complete and every serious mode has an action | [FMEA certificates](#fmea-certificates) |
 | `"budget"` | mass, power or cost adds up within every allocation of a tree of subsystems | [Budget certificates](#budget-certificates) |
@@ -1731,6 +1732,26 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Operating-range certificates
+
+Each part is made for a range of conditions: temperature, humidity, altitude, vibration. The
+place where it is used has its own range. The part fits when its range covers the place's.
+
+An `operating-range` certificate gives `zones` (places, each with `conditions`: `condition`,
+`unit`, `lo`, `hi`) and `parts` (each with `name`, `zone` and `ratings`: `condition`, `lo`,
+`hi`, in the zone's unit). A part must have a rating for every condition of its zone.
+
+**What it proves**: for every part and every condition of its zone, every value the zone reaches
+is within the part's rating. One condition at a time: combined limits (hot *and* humid) need
+their own model.
+
+**Report.** On a pass: the rating with the least room. On a fail: each part and condition that
+does not fit, and the rating needed: `U1 microcontroller (temperature): inside the box goes down
+to -20 °C, below its rated 0 °C. Fix: a part rated from -20 to 70 °C, or a milder place`.
+
+Schema: [`schemas/operating-range.schema.json`](../schemas/operating-range.schema.json);
+definitions: `Englib/Practice/OperatingRange.lean`, `Englib/Cert/Practice/OperatingRange.lean`.
 
 # Derating certificates
 

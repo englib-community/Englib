@@ -89,6 +89,7 @@
         "model-references",
         "motion-profile",
         "nuclear-steel",
+        "operating-range",
         "parcel-area",
         "pcr",
         "pid",
@@ -1374,6 +1375,21 @@
       },
       "then": {
         "$ref": "nuclear-steel.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "operating-range"
+          }
+        }
+      },
+      "then": {
+        "$ref": "operating-range.schema.json"
       }
     },
     {

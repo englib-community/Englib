@@ -137,7 +137,7 @@ and what to add. Most useful first.
    refuses end-of-life parts.
 7. **Second sources.** For each catalog part, find other catalog parts that pass the same
    checks, so a part that is no longer made can be replaced.
-8. **Operating envelope.** Every part's rated range (temperature, humidity, altitude,
+8. **Operating envelope** (done: `operating-range`). Every part's rated range (temperature, humidity, altitude,
    vibration, radiation) must cover the environment the system will see. Name the part and
    the limit that is too narrow.
 9. **Interfaces.** Two sides of an interface must match: shaft and hole fits (ISO 286),

@@ -2933,6 +2933,24 @@ def derating_certificate(parts, *, rule=None, strict=None) -> dict:
     return c
 
 
+def operating_range_certificate(zones, parts) -> dict:
+    """An ``operating-range`` certificate. ``zones``: dicts with ``name`` and ``conditions``
+    (dicts with ``condition``, ``unit``, ``lo``, ``hi``). ``parts``: dicts with ``name``,
+    ``zone`` and ``ratings`` (dicts with ``condition``, ``lo``, ``hi``)."""
+    def cond(c):
+        d = {"condition": c["condition"]}
+        if c.get("unit") is not None:
+            d["unit"] = c["unit"]
+        d["lo"] = _rat(Fraction(c["lo"]))
+        d["hi"] = _rat(Fraction(c["hi"]))
+        return d
+    return {"kind": "operating-range",
+            "zones": [{"name": z["name"], "conditions": [cond(c) for c in z["conditions"]]}
+                      for z in zones],
+            "parts": [{"name": p["name"], "zone": p["zone"],
+                       "ratings": [cond(c) for c in p["ratings"]]} for p in parts]}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

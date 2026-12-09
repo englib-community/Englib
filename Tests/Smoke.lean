@@ -2136,3 +2136,12 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"load\":{\"num\":15,\"den\":1},\"factor\":{\"num\":1,\"den\":2}}]}" with
   | .error e => e.endsWith "Fix: a part rated at least 30 V"
   | .ok _ => false)
+
+-- Operating range: a part rated 0 to 70 °C in a place from -20 °C fails, naming the cold end.
+#guard (match Cert.verifyOperatingRangeJson "{\"kind\":\"operating-range\",\"zones\":[{
+  \"name\":\"box\",\"conditions\":[{\"condition\":\"temperature\",\"unit\":\"°C\",
+  \"lo\":{\"num\":-20,\"den\":1},\"hi\":{\"num\":50,\"den\":1}}]}],\"parts\":[{\"name\":\"U1\",
+  \"zone\":\"box\",\"ratings\":[{\"condition\":\"temperature\",\"lo\":{\"num\":0,\"den\":1},
+  \"hi\":{\"num\":70,\"den\":1}}]}]}" with
+  | .error e => e.startsWith "U1 (temperature): box goes down to -20 °C"
+  | .ok _ => false)

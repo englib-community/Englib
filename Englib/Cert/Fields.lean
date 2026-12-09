@@ -118,6 +118,7 @@ def knownFields : List (String × List String) := [
   ("model-references", ["elements", "hostTypes", "kind", "source"]),
   ("motion-profile", ["acceleration", "distance", "kind", "speed", "time"]),
   ("nuclear-steel", ["country", "elongation", "impact", "kind", "law", "strength"]),
+  ("operating-range", ["kind", "parts", "zones"]),
   ("parcel-area", ["area", "kind", "x", "y"]),
   ("pcr", ["cycles", "efficiency", "initial", "kind", "target"]),
   ("pid", ["damping", "kd", "ki", "kind", "kp", "massHigh", "massLow", "stiffness"]),

@@ -176,6 +176,7 @@ import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.Derating
 import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.Margin
+import Englib.Cert.Practice.OperatingRange
 import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Risk
 import Englib.Cert.Resources.Nuclear.Containment
@@ -534,6 +535,7 @@ import Englib.Practice.Estimate
 import Englib.Practice.FMEA
 import Englib.Practice.Grading
 import Englib.Practice.Margin
+import Englib.Practice.OperatingRange
 import Englib.Practice.Pareto
 import Englib.Practice.Requirements
 import Englib.Practice.Risk
