@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/tools.schema.json",
+  "title": "Englib toolkit certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "fasteners"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "tools"
+    },
+    "kit": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tools, written like 'spanner 16' or 'hex key 8'."
+    },
+    "maxTools": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Most different tools the design may need."
+    },
+    "fasteners": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "thread",
+          "head"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "thread": {
+            "type": "string",
+            "description": "Such as M10."
+          },
+          "head": {
+            "enum": [
+              "hex",
+              "hex-din",
+              "socket",
+              "button",
+              "grub"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

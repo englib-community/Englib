@@ -86,6 +86,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
 | `Mechanical.Machine.Fasteners` | metric threads M1–M64 and bolt classes 4.6–12.9 (catalogs) | **the stress area used is at most the true one** |
 | `Mechanical.Machine.Fits` | hole and shaft fits (H7/g6, …), 0 to 120 mm (catalog) | **any pair made within limits has a gap in the computed range** |
+| `Mechanical.Machine.Tools` | spanner and hex key sizes for M1–M64 (catalog); toolkits | **every fastener can be turned with a tool from the kit** |
 | `Civil.Steel.Profiles` | steel beams: IPE 80–600, HEA and HEB 100–1000 (catalogs) | catalog data; secondary source, to be checked |
 | `Core.Catalog` | catalogs of standard parts (named items, version, source) | **a part found by name is in the catalog** |
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |

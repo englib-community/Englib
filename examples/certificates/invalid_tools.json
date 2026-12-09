@@ -1,0 +1,38 @@
+{
+ "kind": "tools",
+ "kit": [
+  "spanner 13",
+  "spanner 16",
+  "hex key 4",
+  "hex key 5",
+  "hex key 6"
+ ],
+ "maxTools": 4,
+ "fasteners": [
+  {
+   "name": "motor mount",
+   "thread": "M10",
+   "head": "hex-din"
+  },
+  {
+   "name": "frame bolts",
+   "thread": "M8",
+   "head": "hex"
+  },
+  {
+   "name": "cover screws",
+   "thread": "M6",
+   "head": "socket"
+  },
+  {
+   "name": "pulley set screw",
+   "thread": "M8",
+   "head": "grub"
+  },
+  {
+   "name": "guard screws",
+   "thread": "M4",
+   "head": "button"
+  }
+ ]
+}

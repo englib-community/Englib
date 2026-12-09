@@ -170,6 +170,7 @@ def knownFields : List (String × List String) := [
   ("testability", ["faults", "kind", "tests"]),
   ("thermal-shock", ["expansion", "jump", "kind", "modulus", "poisson", "strength"]),
   ("tolerance", ["high", "kind", "low", "parts"]),
+  ("tools", ["fasteners", "kind", "kit", "maxTools"]),
   ("torsion-box", ["allowable", "area", "kind", "thickness", "torque"]),
   ("trajectory", ["coordinates", "equations", "findCoordinates", "high", "kind", "low",
     "midStates", "parameters", "radius", "startError", "state", "states", "times"]),

@@ -108,6 +108,7 @@ import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Materials.Fracture
 import Englib.Cert.Materials.ThermalShock
 import Englib.Cert.Mechanical.Machine.Fits
+import Englib.Cert.Mechanical.Machine.Tools
 import Englib.Cert.Mechanical.Machine.Bolts
 import Englib.Cert.Mechanical.Machine.Bearing
 import Englib.Cert.Mechanical.Machine.Group
@@ -255,6 +256,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "tools" then some <| do
+    let V ← verifyToolsJson contents
+    pure ("toolkit-enough", s!"  ({toolsAdvice V}; ",
+      ["every fastener is listed with its thread and head", "there is room to reach each \
+        fastener with its tool"])
   else if kind == "availability" then some <| do
     let V ← verifyAvailabilityJson contents
     pure ("available-enough", s!"  ({availabilityAdvice V}; ",

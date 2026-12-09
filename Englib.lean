@@ -162,6 +162,7 @@ import Englib.Cert.Mechanical.Machine.Bolts
 import Englib.Cert.Mechanical.Machine.Fits
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
+import Englib.Cert.Mechanical.Machine.Tools
 import Englib.Cert.Mechanical.Pressure.ThinVessel
 import Englib.Cert.Mechanical.Statics.Equilibrium
 import Englib.Cert.Mechanical.Vibration.Decay
@@ -507,6 +508,7 @@ import Englib.Mechanical.Machine.Fits
 import Englib.Mechanical.Machine.Group
 import Englib.Mechanical.Machine.Parts
 import Englib.Mechanical.Machine.Spring
+import Englib.Mechanical.Machine.Tools
 import Englib.Mechanical.Numerics.Quadrature
 import Englib.Mechanical.Pressure.ThinVessel
 import Englib.Mechanical.Statics.Wrench

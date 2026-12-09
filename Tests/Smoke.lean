@@ -2243,3 +2243,9 @@ def secondSourceEntry : Cert.DeratedLit where
 -- Availability: MTBF 99, MTTR 1 works 99% of the time; two such copies work 99.99%.
 #guard Availability.unit 99 1 == 99 / 100
 #guard Availability.group (99 / 100) 2 == 9999 / 10000
+
+-- Tools: an ISO M10 hex takes a 16 mm spanner, a DIN one 17 mm; an M6 socket screw a 5 mm key.
+#guard Tools.toolFor "M10" .hexIso == some "spanner 16"
+#guard Tools.toolFor "M10" .hexDin == some "spanner 17"
+#guard Tools.toolFor "M6" .socket == some "hex key 5"
+#guard Tools.toolFor "M3" .hexIso == some "spanner 5.5"

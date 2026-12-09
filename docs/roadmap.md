@@ -153,8 +153,9 @@ and what to add. Most useful first.
     system stays available enough and that the stock of spares covers the period.
 14. **End of life** (done: `radioactive-decay`; next: decay heat, pollutants, recycling). Time for activity, decay heat or a pollutant to fall below a limit
     (nuclear first); shares of material recycled.
-15. **Ease of building, mounting and unmounting**, with the tools, procedures and machines
-    that exist (catalogs of tools and machines, like the catalogs of parts):
+15. **Ease of building, mounting and unmounting** (started: `tools`, a toolkit turns every
+    fastener), with the tools, procedures and machines that exist (catalogs of tools and
+    machines, like the catalogs of parts):
     - *tool access:* around each fastener, room for a standard tool (the spanner or socket
       for an M10 nut, its swing angle), checked like a clash between solids;
     - *assembly order:* an order exists in which every part can be put in place, and for

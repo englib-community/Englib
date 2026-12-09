@@ -3009,6 +3009,18 @@ def fit_certificate(diameter, fit, *, min_clearance=None, max_clearance=None) ->
     return out
 
 
+def tools_certificate(fasteners, *, kit=None, max_tools=None) -> dict:
+    """A ``tools`` certificate. ``fasteners``: dicts with ``name``, ``thread`` (such as
+    ``"M10"``) and ``head`` (``hex``, ``hex-din``, ``socket``, ``button``, ``grub``)."""
+    out = {"kind": "tools", "fasteners": [{"name": f["name"], "thread": f["thread"],
+                                            "head": f["head"]} for f in fasteners]}
+    if kit is not None:
+        out["kit"] = list(kit)
+    if max_tools is not None:
+        out["maxTools"] = int(max_tools)
+    return out
+
+
 def availability_certificate(parts, *, time_unit, target) -> dict:
     """An ``availability`` certificate. ``parts``: dicts with ``name``, ``mtbf``, ``mttr`` and
     optional ``copies``."""

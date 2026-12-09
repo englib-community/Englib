@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Toolkits (`Mechanical.Machine.Tools`, kind `tools`): every fastener of a design can be turned
+  with a tool from the kit, with at most so many different tools. Ships the spanner and hex key
+  sizes for M1–M64. A refusal names the missing tools, or the least used ones.
 - Availability (`Practice.Availability`, kind `availability`): a chain of parts, some with spare
   copies, works at least a target share of the time. A refusal proposes more copies or a shorter
   repair time for the weakest part; a pass names copies you could drop.
