@@ -2335,3 +2335,11 @@ def secondSourceEntry : Cert.DeratedLit where
   \"load\":{\"num\":9,\"den\":1}}]}" with
   | .error e => e.startsWith "\"x\": 9 t at 9 m is more than the 8 t"
   | .ok _ => false)
+
+-- End of life: 6 kg recycled out of 10 kg misses a 70% target by 1 kg.
+#guard (match Cert.verifyEndOfLifeJson "{\"kind\":\"end-of-life\",\"unit\":\"kg\",
+  \"target\":{\"num\":7,\"den\":10},\"counts\":[\"recycle\"],\"parts\":[{\"name\":\"a\",
+  \"mass\":{\"num\":6,\"den\":1},\"route\":\"recycle\"},{\"name\":\"b\",\"mass\":{\"num\":4,
+  \"den\":1},\"route\":\"landfill\"}]}" with
+  | .error e => e.startsWith "only 60% of the mass is recycled, less than the 70% target: 1 kg"
+  | .ok _ => false)

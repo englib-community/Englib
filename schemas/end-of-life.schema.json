@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/end-of-life.schema.json",
+  "title": "Englib end-of-life certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "unit",
+    "target",
+    "counts",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "end-of-life"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/rat",
+      "description": "The share wanted, between 0 and 1."
+    },
+    "counts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "reuse",
+          "recycle",
+          "energy",
+          "landfill"
+        ]
+      },
+      "description": "The routes the target counts."
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "mass",
+          "route"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mass": {
+            "$ref": "#/$defs/rat"
+          },
+          "route": {
+            "enum": [
+              "reuse",
+              "recycle",
+              "energy",
+              "landfill"
+            ],
+            "description": "reuse, recycle, energy (burnt for energy) or landfill (thrown away)."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

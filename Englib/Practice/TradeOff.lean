@@ -43,9 +43,17 @@ def Check (v : Fin m → Fin k → ℚ) (c : Fin m) (wit : Fin m → Option (Fin
   ∀ o ∈ List.finRange m, (∀ j ∈ wit o, v c j < v o j) ∧
     (wit o = none → ∀ j ∈ List.finRange k, v o j = v c j)
 
+/-- The check, decided by plain loops (fast on long lists). -/
 instance (v : Fin m → Fin k → ℚ) (c : Fin m) (wit : Fin m → Option (Fin k)) :
-    Decidable (Check v c wit) := by
-  unfold Check; infer_instance
+    Decidable (Check v c wit) :=
+  decidable_of_iff ((List.finRange m).all (fun o =>
+      (match wit o with
+        | some j => decide (v c j < v o j)
+        | none => (List.finRange k).all fun j => decide (v o j = v c j))) = true)
+    (by
+      simp only [Check, List.all_eq_true]
+      refine forall₂_congr fun o _ => ?_
+      cases wit o <;> simp)
 
 /-- **No option beats the chosen one**: none is as good on every criterion and better on
 one. -/

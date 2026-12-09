@@ -362,6 +362,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.Spares` | spare parts for a period (random failures) | **the chance that every stock lasts is at least the target** |
 | `Civil.Construction.Lifts` | crane lifts against the load chart | **every lift within the chart, read at the next larger radius** |
 | `Manufacturing.Capability` | can this machine make this part? | **every value a part needs is within its machine's limits** |
+| `Practice.EndOfLife` | end of life: how much of a product is reused or recycled | **the share that counts meets the target** |
 | `Practice.MixUps` | mistake-proofing: plugs and parts that could be swapped or turned round | **no part fits another's place; none goes in the wrong way round** |
 | `Practice.TradeOff` | trade-offs between options | **no option beats the chosen one on every point** |
 | `Practice.SinglePoints` | single points of failure in a network | **the list is exact: each one cuts, every other part has a way around** |
@@ -694,6 +695,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.Spares` | JSON spares certificates | soundness by construction |
 | `Cert.Civil.Construction.Lifts` | JSON lift certificates | soundness by construction |
 | `Cert.Manufacturing.Capability` | JSON machine certificates | soundness by construction |
+| `Cert.Practice.EndOfLife` | JSON end-of-life certificates | soundness by construction |
 | `Cert.Practice.MixUps` | JSON mix-up certificates | soundness by construction |
 | `Cert.Practice.TradeOff` | JSON trade-off certificates | soundness by construction |
 | `Cert.Practice.SinglePoints` | JSON single-point certificates | soundness by construction |

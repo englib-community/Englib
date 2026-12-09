@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- End of life (`Practice.EndOfLife`, kind `end-of-life`): the share of a product's mass that is
+  reused or recycled meets the target. A refusal names the fewest parts that would close the
+  gap. `radioactive-decay` is also documented for pollutants that break down at a steady rate.
+- `mix-ups`, `trade-off` and `end-of-life` decide their checks with plain loops, so they stay
+  fast on tens of thousands of parts.
 - Crane lifts (`Civil.Construction.Lifts`, kind `lifts`): every lift is within its crane's
   load chart, read at the next larger listed radius. A refusal says how close the load must
   come, or which other crane can lift it.

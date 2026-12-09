@@ -68,6 +68,7 @@ The kinds:
 | `"spares"` | the stocks of spare parts last a period, with the chance asked for | [Spares certificates](#spares-certificates) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](#fit-certificates) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](#radioactive-decay-certificates) |
+| `"end-of-life"` | enough of a product's mass is reused or recycled | [End-of-life certificates](#end-of-life-certificates) |
 | `"lifts"` | each crane lift is within the crane's load chart | [Lift certificates](#lift-certificates) |
 | `"machines"` | each part is within what its machine can do | [Machine certificates](#machine-certificates) |
 | `"mix-ups"` | no part fits another's place, none goes in the wrong way round | [Mix-up certificates](#mix-up-certificates) |
@@ -1981,8 +1982,37 @@ cooling removes. Give each group's heat at shutdown as its `amount` (for example
 half-life, and the cooling capacity as `limit`. Englib has no built-in decay-heat groups: take
 them from a named standard. The example `valid_decay_heat_cooling.json` uses made-up numbers.
 
+**Pollutants.** The same kind also checks a pollutant that breaks down at a steady rate: give
+its half-life, the amount at the start and the limit.
+
 Schema: [`schemas/radioactive-decay.schema.json`](../schemas/radioactive-decay.schema.json);
 definitions: `Englib/Resources/Nuclear/Decay.lean`, `Englib/Cert/Resources/Nuclear/Decay.lean`.
+
+# End-of-life certificates
+
+At the end of its life, each part of a product goes one way: reused, recycled, burnt for
+energy, or thrown away. A target asks that some share of the mass goes the ways that count.
+This check is done on the design, part by part. (`recycling` checks waste streams instead.)
+
+An `end-of-life` certificate gives the mass `unit`, the `target` (a share between 0 and 1), the
+routes that `counts` (`reuse`, `recycle`, `energy`, `landfill`), and the `parts`. Each part has
+a `name`, a `mass` and a `route`.
+
+**What it proves** (`VerifiedEndOfLife.target_le`): the share of the mass going the ways that
+count is at least the target.
+
+**What it does not prove**: that each part really goes that way. That needs a recycler who takes
+it. Which routes count, and the target, come from whoever sets the target (a law or a customer).
+
+**Report.**
+- A refusal says how far short the design is. It names the fewest parts, heaviest first, that
+  would close the gap: `only 79.1% of the mass is reused or recycled, less than the 85% target:
+  11.45 kg short. Fix: send these parts a way that counts, or redesign them so they can be:
+  "motor" (25 kg, now thrown away)`.
+- A pass gives the share and names the heaviest part that does not count.
+
+Schema: [`schemas/end-of-life.schema.json`](../schemas/end-of-life.schema.json); definitions:
+`Englib/Practice/EndOfLife.lean`, `Englib/Cert/Practice/EndOfLife.lean`.
 
 # Lift certificates
 

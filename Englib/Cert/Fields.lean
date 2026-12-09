@@ -78,6 +78,7 @@ def knownFields : List (String × List String) := [
   ("dosing", ["after", "dose", "high", "keepHigh", "keepLow", "kind", "low"]),
   ("draught", ["density", "draught", "kind", "lowestDensity", "maxDraught"]),
   ("drift", ["A", "box", "disturbance", "kind", "limit", "spread", "start"]),
+  ("end-of-life", ["counts", "kind", "parts", "target", "unit"]),
   ("equations", ["equations", "kind", "parameters", "pieces", "unknowns"]),
   ("erlang", ["kind", "lines", "target", "traffic"]),
   ("fatigue", ["conditions", "constant", "history", "kind", "limit", "slope", "tests"]),

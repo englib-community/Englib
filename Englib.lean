@@ -183,6 +183,7 @@ import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.CalibrationChain
 import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.Derating
+import Englib.Cert.Practice.EndOfLife
 import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.Margin
@@ -560,6 +561,7 @@ import Englib.Practice.CalibrationChain
 import Englib.Practice.Contingency
 import Englib.Practice.Decision
 import Englib.Practice.Derating
+import Englib.Practice.EndOfLife
 import Englib.Practice.Estimate
 import Englib.Practice.FMEA
 import Englib.Practice.FaultSpread

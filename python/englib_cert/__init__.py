@@ -2978,6 +2978,15 @@ def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> 
     return c
 
 
+def end_of_life_certificate(parts, *, target, counts=("reuse", "recycle"), unit="kg") -> dict:
+    """An ``end-of-life`` certificate. ``parts``: dicts with ``name``, ``mass`` and ``route``
+    (``"reuse"``, ``"recycle"``, ``"energy"`` or ``"landfill"``). ``target``: a share."""
+    return {"kind": "end-of-life", "unit": unit, "target": _rat(Fraction(target)),
+            "counts": list(counts),
+            "parts": [{"name": p["name"], "mass": _rat(Fraction(p["mass"])), "route": p["route"]}
+                      for p in parts]}
+
+
 def lifts_certificate(cranes, lifts, *, radius_unit="m", load_unit="t", share=None) -> dict:
     """A ``lifts`` certificate. ``cranes``: a dict from name to a list of (radius, capacity)
     rows by increasing radius. ``lifts``: dicts with ``name``, ``crane``, ``radius`` and

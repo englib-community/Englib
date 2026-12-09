@@ -55,6 +55,7 @@
         "dosing",
         "draught",
         "drift",
+        "end-of-life",
         "equations",
         "erlang",
         "fatigue",
@@ -883,6 +884,21 @@
       },
       "then": {
         "$ref": "drift.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "end-of-life"
+          }
+        }
+      },
+      "then": {
+        "$ref": "end-of-life.schema.json"
       }
     },
     {

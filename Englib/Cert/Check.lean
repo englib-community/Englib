@@ -138,6 +138,7 @@ import Englib.Cert.Practice.TradeOff
 import Englib.Cert.Practice.MixUps
 import Englib.Cert.Manufacturing.Capability
 import Englib.Cert.Civil.Construction.Lifts
+import Englib.Cert.Practice.EndOfLife
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
@@ -265,6 +266,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "end-of-life" then some <| do
+    let V ← verifyEndOfLifeJson contents
+    pure ("target-met", s!"  ({V.text}; ",
+      ["each part's mass at the end of life", "each part really goes the way given (a \
+        recycler takes it)", "which routes count, from whoever sets the target"])
   else if kind == "lifts" then some <| do
     let V ← verifyLiftsJson contents
     pure ("within-load-chart", s!"  ({V.text}; ",
