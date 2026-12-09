@@ -154,13 +154,14 @@ and what to add. Most useful first.
 14. **End of life** (done: `radioactive-decay`, which also checks decay heat and pollutants;
     `end-of-life`, the share of a product reused or recycled; `recycling`, waste streams). Time for activity, decay heat or a pollutant to fall below a limit
     (nuclear first); shares of material recycled.
-15. **Ease of building, mounting and unmounting** (started: `tools`, a toolkit turns every
-    fastener; `assembly`, assembly order and what comes off to reach a part; `tool-room`, room
-    for the tool), with the tools, procedures and machines that exist (catalogs of tools and
+15. **Ease of building, mounting and unmounting** (done: `tools`, a toolkit turns every
+    fastener; next: the room to swing a spanner), with the tools, procedures and machines that exist (catalogs of tools and
     machines, like the catalogs of parts):
-    - *tool access:* around each fastener, room for a standard tool (the spanner or socket
-      for an M10 nut, its swing angle), checked like a clash between solids;
-    - *assembly order:* an order exists in which every part can be put in place, and for
+    - *tool access* (done: `tool-room`, room for a socket or key straight above each bolt;
+      next: the room to swing a spanner): around each fastener, room for a standard tool
+      (the spanner or socket for an M10 nut, its swing angle), checked like a clash between
+      solids;
+    - *assembly order* (done: `assembly`): an order exists in which every part can be put in place, and for
       maintenance, the list of parts to remove to reach a given part, shortest first;
     - *machines and processes* (done: `machines`, `lifts`): each part is within what a named
       machine or process can do (size, bend radius, hole size, tolerance grade), and each lift
