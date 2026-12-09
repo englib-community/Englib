@@ -72,6 +72,12 @@ theorem VerifiedStall.above_stall (V : VerifiedStall) :
     StallSpeed.stallSq V.W V.ρ V.S V.CL ≤ V.v ^ 2 :=
   (StallSpeed.carries_iff V.ok.1 V.ok.2.1 V.ok.2.2.1).1 V.ok.2.2.2
 
+/-- The lift as a function of speed, wing area, lift coefficient and air density, and those
+inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def stallModel (ρ v S CL : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => StallSpeed.lift (xs.getD 3 0) (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0),
+    #[("speed", v), ("wing area", S), ("lift coefficient", CL), ("air density", ρ)])
+
 /-- Validate a raw `stall` certificate. -/
 def verifyStall (c : StallLit) : Except String VerifiedStall := do
   unless c.kind = "stall" do throw s!"kind: expected \"stall\", got \"{c.kind}\""
@@ -86,7 +92,9 @@ def verifyStall (c : StallLit) : Except String VerifiedStall := do
   else
     unless decide (0 < ρ ∧ 0 < S ∧ 0 < CL) do
       throw "density, area, liftCoefficient: must be positive"
-    throw s!"the lift is {showDec (StallSpeed.lift ρ v S CL) 0} N; the weight is {showDec W 0} N"
+    let (f, xs) := stallModel ρ v S CL
+    throw s!"the lift is {showDec (StallSpeed.lift ρ v S CL) 0} N, less than the weight \
+      {showDec W 0} N{beyondText (StallSpeed.lift ρ v S CL) W}.{adviseFail f xs W false}"
 
 /-- Parse a JSON string and `verifyStall` it. -/
 def verifyStallJson (s : String) : Except String VerifiedStall := do

@@ -1582,6 +1582,13 @@ example (t : ℝ) (ht : 0 ≤ t ∧ t ≤ 1) :
 
 -- x (1 − x) ≤ 0.2501 on [0, 1] (true highest value 0.25). With the plain range alone this needs
 -- about 5000 pieces; with the mean-value range 256 pieces (split 8) are enough.
+-- Advice on y = 2 x with the limit y ≤ 10: at x = 6 the fix is x at most 5 (−16.7%); at x = 4
+-- the room before the limit is +25% (to 5).
+#guard ((Englib.Cert.adviseFail (fun xs => 2 * xs.getD 0 0) #[("x", 6)] 10 true).splitOn
+  "x at most 5 (-16.7%)").length == 2
+#guard ((Englib.Cert.adviseOk (fun xs => 2 * xs.getD 0 0) #[("x", 4)] 10 true).splitOn
+  "x +25% (to 5)").length == 2
+
 -- Margins and fixes are rounded to 3 significant digits, down or up.
 #guard Englib.Cert.niceDown (123456 / 1000) = 123 && Englib.Cert.niceUp (123456 / 1000) = 124 &&
   Englib.Cert.sigDown (-2 / 3) = -667 / 1000

@@ -73,6 +73,15 @@ theorem VerifiedTorsionBox.within (V : VerifiedTorsionBox) :
 theorem VerifiedTorsionBox.torque_le (V : VerifiedTorsionBox) : V.T ≤ 2 * V.A * V.t * V.τa :=
   (ThinWall.stress_le_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
 
+/-- Pascals in one megapascal. -/
+def pascalsPerMPa : ℚ := 1000000
+
+/-- The shear stress in MPa as a function of torque, enclosed area and wall thickness, and those
+inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def torsionModel (T A t : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => ThinWall.shearStress (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) / pascalsPerMPa,
+    #[("torque", T), ("enclosed area", A), ("wall thickness", t)])
+
 /-- Validate a raw `torsion-box` certificate. -/
 def verifyTorsionBox (c : TorsionBoxLit) : Except String VerifiedTorsionBox := do
   unless c.kind = "torsion-box" do throw s!"kind: expected \"torsion-box\", got \"{c.kind}\""
@@ -84,8 +93,11 @@ def verifyTorsionBox (c : TorsionBoxLit) : Except String VerifiedTorsionBox := d
   if h : 0 < A ∧ 0 < t ∧ ThinWall.shearStress T A t ≤ τa then pure ⟨T, A, t, τa, h⟩
   else
     unless decide (0 < A ∧ 0 < t) do throw "area, thickness: must be positive"
-    throw s!"the shear stress is {showDecUp (ThinWall.shearStress T A t / 1000000) 2} MPa; {
-      showDec (τa / 1000000) 2} MPa are allowed"
+    let (f, xs) := torsionModel T A t
+    let τ := ThinWall.shearStress T A t / pascalsPerMPa
+    throw s!"the shear stress is {showDecUp τ 2} MPa, more than the \
+      {showDec (τa / pascalsPerMPa) 2} MPa allowed{beyondText τ (τa / pascalsPerMPa)}.\
+      {adviseFail f xs (τa / pascalsPerMPa) true}"
 
 /-- Parse a JSON string and `verifyTorsionBox` it. -/
 def verifyTorsionBoxJson (s : String) : Except String VerifiedTorsionBox := do

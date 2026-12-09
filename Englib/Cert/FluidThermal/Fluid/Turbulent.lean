@@ -87,6 +87,14 @@ theorem VerifiedPipeLoss.loss_le (V : VerifiedPipeLoss) {f : ℚ} (hf0 : 0 ≤ f
     headLoss f V.pipe.length V.pipe.diameter V.pipe.speed V.pipe.gravity ≤ V.pipe.allowed :=
   TurbulentPipe.loss_le V.ok hf0 hf
 
+/-- The head loss as a function of friction factor, length, diameter and speed, and those
+inputs by name, for advice (`adviseOk`, `adviseFail`). A change may leave the range of the
+tests: the checker then refuses it. -/
+def pipeLossModel (p : TurbulentPipe) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => headLoss (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) (xs.getD 3 0) p.gravity,
+    #[("friction factor", p.friction), ("length", p.length), ("diameter", p.diameter),
+      ("speed", p.speed)])
+
 /-- Validate a raw pipe loss certificate. -/
 def verifyPipeLoss (c : PipeLossLit) : Except String VerifiedPipeLoss := do
   unless c.kind = "pipe-loss" do throw s!"kind: expected \"pipe-loss\", got \"{c.kind}\""
@@ -106,7 +114,8 @@ def verifyPipeLoss (c : PipeLossLit) : Except String VerifiedPipeLoss := do
       else
         let v := headLoss p.friction p.length p.diameter p.speed p.gravity
         throw s!"the head loss {showShort v} is above the allowed one {showShort p.allowed}\
-          {beyondText v p.allowed}"
+          {beyondText v p.allowed}.\
+          {(fun (f, xs) => adviseFail f xs p.allowed true) (pipeLossModel p)}"
     else throw "out of range: a parameter of the tests is missing"
   else throw "data: a value has the wrong sign"
 

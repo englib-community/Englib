@@ -89,6 +89,21 @@ theorem VerifiedBeam.cantilever (V : VerifiedBeam) (hs : V.design.support = .can
       v x ≤ V.design.deflection :=
   Beam.Design.cantilever_ok V.ok hs hb h0 hx hy
 
+/-- The stress and the deflection of the beam as functions of span, loads and moment of
+inertia, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def beamModels (d : Beam.Design) : (Array ℚ → ℚ) × (Array ℚ → ℚ) × Array (String × ℚ) :=
+  let e (xs : Array ℚ) : Beam.Design := ⟨d.support, xs.getD 0 0, xs.getD 1 0, xs.getD 2 0,
+    d.modulus, xs.getD 3 0, d.fibre, d.stress, d.deflection⟩
+  (fun xs => (e xs).maxMoment * d.fibre / (xs.getD 3 0),
+    fun xs => (e xs).maxDeflection / (d.modulus * xs.getD 3 0),
+    #[("span", d.span), ("spread load", d.uniform), ("point load", d.point),
+      ("moment of inertia", d.inertia)])
+
+/-- Margins and sensitivity of a beam that passes, for the stress and for the deflection. -/
+def beamAdvice (d : Beam.Design) : String :=
+  let (fs, fd, xs) := beamModels d
+  s!"{adviseOk fs xs d.stress true "stress"}. {adviseOk fd xs d.deflection true "deflection"}"
+
 /-- Validate a raw beam certificate. -/
 def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
   unless c.kind = "beam" do throw s!"kind: expected \"beam\", got \"{c.kind}\""
@@ -108,14 +123,13 @@ def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
       else
         let v := d.maxDeflection / (d.modulus * d.inertia)
         throw s!"the beam may bend {showShort v}, more than the limit {showShort d.deflection}\
-          {beyondText v d.deflection}. Fix: a stiffer beam, for example with a moment of \
-          inertia at least {showShort (d.maxDeflection / (d.modulus * d.deflection))}"
+          {beyondText v d.deflection}.{(fun (_, f, xs) => adviseFail f xs d.deflection true)
+            (beamModels d)}"
     else
       let v := d.maxMoment * d.fibre / d.inertia
       throw s!"the stress may reach {showShort v}, more than the limit {showShort d.stress}\
-        {beyondText v d.stress}. Fix: a stronger section, for example with a moment of \
-        inertia at least {showShort (d.maxMoment * d.fibre / d.stress)} (if the distance to \
-        the outer fibre stays the same)"
+        {beyondText v d.stress}.{(fun (f, _, xs) => adviseFail f xs d.stress true)
+          (beamModels d)}"
   else throw ("data: span, modulus, inertia and fibre must be positive, " ++
     "loads must not be negative")
 

@@ -89,6 +89,21 @@ theorem VerifiedFooting.settlement_le (V : VerifiedFooting) {q E : Fin V.n → �
     ∑ i, V.footing.thickness i * q i / E i ≤ V.footing.settlement :=
   Geotech.Footing.settlement_le V.ok hq0 hq hE
 
+/-- The pressure under the footing and its settlement as functions of width, length, load and
+moment, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def footingModels {n : ℕ} (f : Geotech.Footing n) :
+    (Array ℚ → ℚ) × (Array ℚ → ℚ) × Array (String × ℚ) :=
+  let g (xs : Array ℚ) : Geotech.Footing n := ⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0,
+    xs.getD 3 0, f.pressure, f.thickness, f.stiffness, f.settlement⟩
+  (fun xs => (g xs).top, fun xs => ∑ i, f.thickness i * (g xs).top / f.stiffness i,
+    #[("width", f.width), ("length", f.length), ("load", f.load), ("moment", f.moment)])
+
+/-- Margins and sensitivity of a footing that passes, for the pressure and the settlement. -/
+def footingAdvice {n : ℕ} (f : Geotech.Footing n) : String :=
+  let (fp, fs, xs) := footingModels f
+  s!"{adviseOk fp xs f.pressure true "pressure"}. \
+    {adviseOk fs xs f.settlement true "settlement"}"
+
 /-- Validate a raw `footing` certificate. -/
 def verifyFooting (c : FootingLit) : Except String VerifiedFooting := do
   unless c.kind = "footing" do throw s!"kind: expected \"footing\", got \"{c.kind}\""
@@ -106,9 +121,12 @@ def verifyFooting (c : FootingLit) : Except String VerifiedFooting := do
     if f.load * f.width < 6 * f.moment then
       throw "the load is outside the middle third: a side of the footing lifts"
     if f.pressure < f.top then throw s!"the pressure {showShort f.top} is above the allowed one \
-      {showShort f.pressure}{beyondText f.top f.pressure}"
-    throw (s!"the settlement {∑ i, f.thickness i * f.top / f.stiffness i} is above the allowed " ++
-      s!"one {f.settlement}")
+      {showShort f.pressure}{beyondText f.top f.pressure}.\
+      {(fun (fp, _, xs) => adviseFail fp xs f.pressure true) (footingModels f)}"
+    let s := ∑ i, f.thickness i * f.top / f.stiffness i
+    throw s!"the settlement {showShort s} is above the allowed one {showShort f.settlement}\
+      {beyondText s f.settlement}.\
+      {(fun (_, fs, xs) => adviseFail fs xs f.settlement true) (footingModels f)}"
 
 /-- Parse a JSON string and `verifyFooting` it. -/
 def verifyFootingJson (s : String) : Except String VerifiedFooting := do

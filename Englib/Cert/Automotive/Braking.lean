@@ -63,6 +63,13 @@ theorem VerifiedBraking.stops (V : VerifiedBraking) {v r a t : ℝ} (v0 : 0 ≤ 
     (ha : (V.data.slowing : ℝ) ≤ a) : v * r + Braking.travel v a t ≤ V.data.distance :=
   Braking.Design.stops V.ok v0 hv r0 hr ha
 
+/-- The stopping distance of the design with speed, reaction time and slowing given as `xs`,
+and the inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def brakingModel (p : Braking.Design) :
+    (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => (⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0, p.distance⟩ : Braking.Design).stopping,
+    #[("speed", p.speed), ("reaction time", p.reaction), ("slowing", p.slowing)])
+
 /-- Validate a raw `braking` certificate. -/
 def verifyBraking (c : BrakingLit) : Except String VerifiedBraking := do
   unless c.kind = "braking" do throw s!"kind: expected \"braking\", got \"{c.kind}\""
@@ -73,7 +80,9 @@ def verifyBraking (c : BrakingLit) : Except String VerifiedBraking := do
   else
     unless decide (0 ≤ p.speed ∧ 0 ≤ p.reaction ∧ 0 < p.slowing) do
       throw "data: a value has the wrong sign"
-    throw s!"the car needs {p.stopping}, more than {p.distance}"
+    let (f, xs) := brakingModel p
+    throw s!"the car needs {showShort p.stopping} to stop, more than {showShort p.distance}\
+      {beyondText p.stopping p.distance}.{adviseFail f xs p.distance true}"
 
 /-- Parse a JSON string and `verifyBraking` it. -/
 def verifyBrakingJson (s : String) : Except String VerifiedBraking := do

@@ -66,6 +66,12 @@ structure VerifiedDeadweight where
 theorem VerifiedDeadweight.fits (V : VerifiedDeadweight) : V.L + V.w + V.x ≤ V.Δ :=
   Deadweight.fits_iff.1 V.ok
 
+/-- The cargo the ship can take as a function of displacement, lightship and consumables, and
+those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def deadweightModel (Δ L w : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => Deadweight.cargo (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0),
+    #[("displacement", Δ), ("lightship", L), ("consumables", w)])
+
 /-- Validate a raw `deadweight` certificate. -/
 def verifyDeadweight (c : DeadweightLit) : Except String VerifiedDeadweight := do
   unless c.kind = "deadweight" do throw s!"kind: expected \"deadweight\", got \"{c.kind}\""
@@ -77,7 +83,10 @@ def verifyDeadweight (c : DeadweightLit) : Except String VerifiedDeadweight := d
   if h : x ≤ Deadweight.cargo Δ L w then
     pure ⟨Δ, L, w, x, h⟩
   else
-    throw s!"the cargo is {showDec x 1} t; the ship can take {showDec (Deadweight.cargo Δ L w) 1} t"
+    let (f, xs) := deadweightModel Δ L w
+    throw s!"the cargo is {showDec x 1} t, but the ship can take only \
+      {showDec (Deadweight.cargo Δ L w) 1} t: carry at most that much.\
+      {adviseFail f xs x false}"
 
 /-- Parse a JSON string and `verifyDeadweight` it. -/
 def verifyDeadweightJson (s : String) : Except String VerifiedDeadweight := do

@@ -130,6 +130,26 @@ The kinds:
 
 Any other `kind` is rejected.
 
+# Advice: margins, sensitivity and fixes
+
+Some checks compare one value with a limit: a stopping distance, a stress, a settlement. For
+these, the checker also gives advice.
+
+- **When the check passes**, it says how much room is left. Example: `stopping distance 40.6,
+  limit 45 (9.77% to spare)`. Then, for each input alone, how far it can move before the
+  limit is reached: `speed +7.15% (to 15)`. Then how much 1% more of each input changes the
+  value: `speed +1.49%`. Inputs with a small effect matter less, so their tolerance can be
+  relaxed.
+- **When the check fails**, it gives the smallest change of one input that meets the limit:
+  `Fix: speed at most 14.9 (-46.8%)`.
+
+Each number is found by search, then computed again exactly at the value shown. It is advice,
+not a proof: it holds at that value, with the other inputs unchanged. The engineer decides.
+
+Kinds with advice so far: `beam`, `braking`, `deadweight`, `footing`, `grade`, `pipe-loss`,
+`spring`, `sprayer`, `stall`, `thermal-shock`, `torsion-box`. For `robust`, see its own
+margins, which are proved for whole input ranges.
+
 # Equilibrium certificates
 
 A truss certificate is a JSON object that **claims** a static equilibrium

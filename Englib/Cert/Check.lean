@@ -420,7 +420,8 @@ def simpleKindsB (kind contents : String) :
   else if kind == "torsion-box" then some <| do
     let V ← verifyTorsionBoxJson contents
     pure ("within-allowable",
-      s!"  (wall {V.t} m; ",
+      s!"  (wall {showShort V.t} m; {(fun (f, xs) => adviseOk f xs (V.τa / pascalsPerMPa) true
+        "shear stress in MPa") (torsionModel V.T V.A V.t)}; ",
       ["allowed shear stress of the material", "torque from the load cases"])
   else if kind == "pcr" then some <| do
     let V ← verifyPcrJson contents
@@ -435,12 +436,14 @@ def simpleKindsB (kind contents : String) :
   else if kind == "sprayer" then some <| do
     let V ← verifySprayerJson contents
     pure ("within-rate",
-      s!"  ({V.v} m/s; ",
+      s!"  ({showShort V.v} m/s; {(fun (f, xs) => adviseOk f xs (V.R * litresPerHectare) true
+        "rate in L/ha") (sprayerModel V.q V.v V.w)}; ",
       ["nozzle flow measured on the sprayer", "largest rate from the product label"])
   else if kind == "stall" then some <| do
     let V ← verifyStallJson contents
     pure ("above-stall",
-      s!"  ({V.v} m/s; ",
+      s!"  ({showShort V.v} m/s; \
+        {(fun (f, xs) => adviseOk f xs V.W false "lift") (stallModel V.ρ V.v V.S V.CL)}; ",
       ["largest lift coefficient from tests", "weight from the weighing report"])
   else if kind == "sterilization" then some <| do
     let V ← verifySterilizationJson contents
@@ -450,12 +453,14 @@ def simpleKindsB (kind contents : String) :
   else if kind == "deadweight" then some <| do
     let V ← verifyDeadweightJson contents
     pure ("cargo-fits",
-      s!"  ({V.x} t of cargo; ",
+      s!"  ({showShort V.x} t of cargo; {(fun (f, xs) => adviseOk f xs V.x false
+        "cargo the ship can take") (deadweightModel V.Δ V.L V.w)}; ",
       ["displacement from the hydrostatic tables", "lightship from the inclining test"])
   else if kind == "grade" then some <| do
     let V ← verifyGradeJson contents
     pure ("climbs",
-      s!"  (grade {V.s}; ",
+      s!"  (grade {showShort V.s}; \
+        {(fun (f, xs) => adviseOk f xs V.F true "force needed") (gradeModel V.m V.g V.f V.s)}; ",
       ["force at the wheels from the powertrain data", "rolling coefficient of the tyres"])
   else if kind == "biogas" then some <| do
     let V ← verifyBiogasJson contents
@@ -480,7 +485,8 @@ def simpleKindsB (kind contents : String) :
   else if kind == "thermal-shock" then some <| do
     let V ← verifyThermalShockJson contents
     pure ("survives",
-      s!"  (jump {V.ΔT} K; ",
+      s!"  (jump {showShort V.ΔT} K; {(fun (f, xs) => adviseOk f xs V.σf true
+        "thermal stress") (thermalShockModel V.E V.α V.ν V.ΔT)}; ",
       ["strength from tests of the material", "elastic and thermal data of the material"])
   else if kind == "motion-profile" then some <| do
     let V ← verifyMotionProfileJson contents
@@ -962,7 +968,7 @@ def run (args : List String) : IO UInt32 := do
           "stiffness of the layers, and loads"]
         report true [("kind", kind), ("verdict", "footing-ok"),
           ("evidenceNeeded", toJson evidence)]
-          (s!"  (pressure and settlement within limits, {V.n} layers; " ++
+          (s!"  ({V.n} layers; {footingAdvice V.footing}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true
@@ -1328,7 +1334,7 @@ def run (args : List String) : IO UInt32 := do
           ["allowed stress and correction factor", "repeated loads"]
         report true [("kind", kind), ("verdict", "spring-ok"),
           ("evidenceNeeded", toJson evidence)]
-          (s!"  (force up to {V.data.force}; " ++
+          (s!"  (force up to {showShort V.data.force}; {springAdvice V.data}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true
@@ -1386,7 +1392,9 @@ def run (args : List String) : IO UInt32 := do
       | .ok V =>
         let evidence := ["grip, reaction time and speed"]
         report true [("kind", kind), ("verdict", "stops"), ("evidenceNeeded", toJson evidence)]
-          (s!"  (stops within {V.data.distance}; " ++
+          (s!"  (stops within {showShort V.data.distance}; \
+            {(fun (f, xs) => adviseOk f xs V.data.distance true "stopping distance")
+              (brakingModel V.data)}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true
@@ -1398,7 +1406,9 @@ def run (args : List String) : IO UInt32 := do
           "steady flow in a full round pipe; bends and valves are counted elsewhere"]
         report true [("kind", kind), ("verdict", "loss-allowed"),
           ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
-          (s!"  (head loss at most {V.pipe.allowed}, in the range of {V.tests.length} tests; " ++
+          (s!"  (in the range of {V.tests.length} tests; \
+            {(fun (f, xs) => adviseOk f xs V.pipe.allowed true "head loss")
+              (pipeLossModel V.pipe)}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true
@@ -1424,8 +1434,7 @@ def run (args : List String) : IO UInt32 := do
           "shear, sideways and local buckling, and supports are checked elsewhere"]
         report true [("kind", kind), ("verdict", "within-limits"),
           ("evidenceNeeded", toJson evidence)]
-          (s!"  (stress and deflection within the limits {V.design.stress} and " ++
-            s!"{V.design.deflection}; evidence still needed: {evidence})")
+          (s!"  ({beamAdvice V.design}; evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

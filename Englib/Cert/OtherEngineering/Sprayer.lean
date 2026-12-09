@@ -66,6 +66,15 @@ structure VerifiedSprayer where
 theorem VerifiedSprayer.flow_le (V : VerifiedSprayer) : V.q ≤ V.R * (V.v * V.w) :=
   (Sprayer.rate_le_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
 
+/-- Litres per hectare in one cubic metre per square metre. -/
+def litresPerHectare : ℚ := 10000000
+
+/-- The rate in L/ha as a function of nozzle flow, speed and width, and those inputs by name,
+for advice (`adviseOk`, `adviseFail`). -/
+def sprayerModel (q v w : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => Sprayer.rate (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) * litresPerHectare,
+    #[("flow", q), ("speed", v), ("width", w)])
+
 /-- Validate a raw `sprayer` certificate. -/
 def verifySprayer (c : SprayerLit) : Except String VerifiedSprayer := do
   unless c.kind = "sprayer" do throw s!"kind: expected \"sprayer\", got \"{c.kind}\""
@@ -78,8 +87,11 @@ def verifySprayer (c : SprayerLit) : Except String VerifiedSprayer := do
     pure ⟨q, v, w, R, h⟩
   else
     unless decide (0 < v ∧ 0 < w) do throw "speed, width: must be positive"
-    throw s!"the rate is {showDecUp (Sprayer.rate q v w * 10000000) 1} L/ha; at most {
-      showDec (R * 10000000) 1} L/ha are allowed"
+    let (f, xs) := sprayerModel q v w
+    let r := Sprayer.rate q v w * litresPerHectare
+    throw s!"the rate is {showDecUp r 1} L/ha, more than the {showDec (R * litresPerHectare) 1} \
+      L/ha allowed{beyondText r (R * litresPerHectare)}.\
+      {adviseFail f xs (R * litresPerHectare) true}"
 
 /-- Parse a JSON string and `verifySprayer` it. -/
 def verifySprayerJson (s : String) : Except String VerifiedSprayer := do

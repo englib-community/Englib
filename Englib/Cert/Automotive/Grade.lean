@@ -71,6 +71,12 @@ structure VerifiedGrade where
 theorem VerifiedGrade.climbs (V : VerifiedGrade) : V.s ≤ V.F / (V.m * V.g) - V.f :=
   (Grade.climbs_iff V.ok.1).1 V.ok.2
 
+/-- The force needed to climb as a function of mass, rolling coefficient and grade, and those
+inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def gradeModel (m g f s : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => Grade.force (xs.getD 0 0) g (xs.getD 1 0) (xs.getD 2 0),
+    #[("mass", m), ("rolling coefficient", f), ("grade", s)])
+
 /-- Validate a raw `grade` certificate. -/
 def verifyGrade (c : GradeLit) : Except String VerifiedGrade := do
   unless c.kind = "grade" do throw s!"kind: expected \"grade\", got \"{c.kind}\""
@@ -84,7 +90,9 @@ def verifyGrade (c : GradeLit) : Except String VerifiedGrade := do
     pure ⟨m, g, f, s, F, h⟩
   else
     unless decide (0 < m * g) do throw "mass, gravity: must be positive"
-    throw s!"climbing needs {showDecUp (Grade.force m g f s) 0} N; {showDec F 0} N are available"
+    let (fm, xs) := gradeModel m g f s
+    throw s!"climbing needs {showDecUp (Grade.force m g f s) 0} N, but only {showDec F 0} N are \
+      available{beyondText (Grade.force m g f s) F}.{adviseFail fm xs F true}"
 
 /-- Parse a JSON string and `verifyGrade` it. -/
 def verifyGradeJson (s : String) : Except String VerifiedGrade := do

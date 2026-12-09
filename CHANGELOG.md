@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Advice for checks of one value against a limit (`beam`, `braking`, `deadweight`, `footing`,
+  `grade`, `pipe-loss`, `spring`, `sprayer`, `stall`, `thermal-shock`, `torsion-box`):
+  - on a pass: the room left to the limit, how far each input can move before the limit is
+    reached, and how much 1% more of each input changes the value;
+  - on a fail: the smallest change of one input that meets the limit.
+  Each number is computed again exactly at the value shown (`Cert.adviseOk`,
+  `Cert.adviseFail`).
 - More refusals point at the problem and say what to change:
   - circuits: the node where the currents do not add up, or the branch where Ohm's law fails;
   - trusses and frames: the node or member that does not balance; for a frame member, which

@@ -73,6 +73,12 @@ theorem VerifiedThermalShock.within (V : VerifiedThermalShock) :
     V.ΔT ≤ ThermalShock.maxJump V.σf V.ν V.E V.α :=
   (ThermalShock.survives_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
 
+/-- The thermal stress as a function of the temperature jump, modulus, expansion and Poisson's
+ratio, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def thermalShockModel (E α ν ΔT : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => ThermalShock.stress (xs.getD 1 0) (xs.getD 2 0) (xs.getD 3 0) (xs.getD 0 0),
+    #[("temperature jump", ΔT), ("modulus", E), ("expansion", α), ("Poisson's ratio", ν)])
+
 /-- Validate a raw `thermal-shock` certificate. -/
 def verifyThermalShock (c : ThermalShockLit) : Except String VerifiedThermalShock := do
   unless c.kind = "thermal-shock" do throw s!"kind: expected \"thermal-shock\", got \"{c.kind}\""
@@ -87,8 +93,9 @@ def verifyThermalShock (c : ThermalShockLit) : Except String VerifiedThermalShoc
   else
     unless decide (0 < E * α ∧ ν < 1) do
       throw "modulus and expansion must be positive, poisson below 1"
-    throw s!"the largest jump is {showDec (ThermalShock.maxJump σf ν E α) 1} K; the jump is {
-      showDec ΔT 1} K"
+    let (f, xs) := thermalShockModel E α ν ΔT
+    throw s!"the jump is {showDec ΔT 1} K, but the material survives at most \
+      {showDec (ThermalShock.maxJump σf ν E α) 1} K.{adviseFail f xs σf true}"
 
 /-- Parse a JSON string and `verifyThermalShock` it. -/
 def verifyThermalShockJson (s : String) : Except String VerifiedThermalShock := do

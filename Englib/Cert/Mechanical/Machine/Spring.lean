@@ -74,6 +74,21 @@ theorem VerifiedSpring.stress_room (V : VerifiedSpring) {F : ℝ} (h0 : 0 ≤ F)
       8 * F * (V.data.coil : ℝ) ^ 3 * V.data.turns /
         (V.data.modulus * (V.data.wire : ℝ) ^ 4) ≤ V.data.room := Spring.Design.ok V.ok h0 hF
 
+/-- The stress and the travel of the spring as functions of force, coil diameter, wire
+diameter and turns, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def springModels (p : Spring.Design) :
+    (Array ℚ → ℚ) × (Array ℚ → ℚ) × Array (String × ℚ) :=
+  let d (xs : Array ℚ) : Spring.Design := ⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0, xs.getD 3 0,
+    p.modulus, p.correction, p.allowed, p.room⟩
+  (fun xs => (d xs).stress, fun xs => (d xs).stretch,
+    #[("force", p.force), ("coil diameter", p.coil), ("wire diameter", p.wire),
+      ("turns", p.turns)])
+
+/-- Margins and sensitivity of a spring that passes, for the stress and for the travel. -/
+def springAdvice (p : Spring.Design) : String :=
+  let (fs, ft, xs) := springModels p
+  s!"{adviseOk fs xs p.allowed true "stress"}. {adviseOk ft xs p.room true "travel"}"
+
 /-- Validate a raw `spring` certificate. -/
 def verifySpring (c : SpringLit) : Except String VerifiedSpring := do
   unless c.kind = "spring" do throw s!"kind: expected \"spring\", got \"{c.kind}\""
@@ -84,8 +99,12 @@ def verifySpring (c : SpringLit) : Except String VerifiedSpring := do
   if h : p.Check then pure ⟨p, h⟩
   else
     unless decide p.Sound do throw "data: a value is out of its meaning"
-    if p.allowed < p.stress then throw s!"the stress is up to {p.stress}, more than {p.allowed}"
-    throw s!"the spring moves by {p.stretch}, more than the room {p.room}"
+    let (fs, ft, xs) := springModels p
+    if p.allowed < p.stress then
+      throw s!"the stress is up to {showShort p.stress}, more than the allowed \
+        {showShort p.allowed}{beyondText p.stress p.allowed}.{adviseFail fs xs p.allowed true}"
+    throw s!"the spring moves by {showShort p.stretch}, more than the room {showShort p.room}\
+      {beyondText p.stretch p.room}.{adviseFail ft xs p.room true}"
 
 /-- Parse a JSON string and `verifySpring` it. -/
 def verifySpringJson (s : String) : Except String VerifiedSpring := do

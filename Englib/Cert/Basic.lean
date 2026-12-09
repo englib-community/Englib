@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Lean.Data.Json
 import Mathlib.Data.Rat.Init
+import Mathlib.Data.Rat.Floor
 
 /-!
 # Certificates: shared JSON helpers
@@ -178,5 +179,150 @@ def certKind (s : String) : Except String String := do
   match j.getObjValAs? String "kind" with
   | .ok k => pure k
   | .error _ => pure "truss-equilibrium"
+
+/-! ### Advice: margins, sensitivity and fixes for a check against a limit
+
+Many checks compute one value from a few inputs and compare it with a limit: a stopping
+distance, a settlement, a stress. This file turns such a check into advice for the designer.
+
+* When the check passes: how close the value is to the limit, how far each input can move
+  before the limit is reached (its *margin*), and how much 1% more of each input changes the
+  value (its *sensitivity*, so the inputs that matter little are easy to see).
+* When it fails: the smallest change of one input that meets the limit (a *fix*).
+
+The model is given as a function of the inputs, computed with exact fractions. Each margin and
+each fix is found by bisection and then computed again at the value shown, so the value shown
+really meets (or really breaks) the limit. This is advice, not a proof: it holds at the values
+shown, with the other inputs unchanged, and it assumes nothing about the model between them.
+The engineer decides.
+
+-/
+/-- Halvings in each search for a margin or a fix (the change is found to `1/2^40` of the range
+searched). -/
+def adviceSteps : ℕ := 40
+
+/-- How far an input may grow in a search: up to this many times its value (here `+1000%`). -/
+def adviceGrowth : ℚ := 10
+
+/-- How far an input may shrink in a search: down to this share of its value removed (here
+`−99%`, so that it never reaches 0). -/
+def adviceShrink : ℚ := 99 / 100
+
+/-- The nudge used for the sensitivity: 1% of each input. -/
+def adviceNudge : ℚ := 1 / 100
+
+/-- Significant digits of the values shown in advice. -/
+def adviceDigits : ℕ := 3
+
+/-- The power of ten `e` with `q · 10^e` between `10^(adviceDigits − 1)` and `10^adviceDigits`,
+for `q > 0`. -/
+def adviceExp (q : ℚ) : ℤ := Id.run do
+  let mut v := q
+  let mut e : ℤ := 0
+  for _ in [0:400] do
+    if v < 10 ^ (adviceDigits - 1) then v := v * 10; e := e + 1
+    else if (10 : ℚ) ^ adviceDigits ≤ v then v := v / 10; e := e - 1
+  return e
+
+/-- `q` rounded to `adviceDigits` significant digits, down (`up = false`) or up. -/
+def roundSig (q : ℚ) (up : Bool) : ℚ :=
+  if q = 0 then 0 else
+  let a := if q < 0 then -q else q
+  let e := adviceExp a
+  let s := (10 : ℚ) ^ e
+  let m := a * s
+  -- rounding the size up or down, then putting the sign back
+  let r := (if up == (0 < q) then (m.ceil : ℚ) else (m.floor : ℚ)) / s
+  if q < 0 then -r else r
+
+/-- The result meets the limit: at most the limit (`upper`), or at least it. -/
+def meetsLimit (upper : Bool) (r limit : ℚ) : Bool := if upper then r ≤ limit else limit ≤ r
+
+/-- The smallest `t` in `(0, T]` with `ok t`, by bisection, when `ok T` holds (`ok 0` is taken
+as false); `none` otherwise. -/
+def firstOk (ok : ℚ → Bool) (T : ℚ) : Option ℚ := Id.run do
+  unless ok T do return none
+  let mut lo : ℚ := 0
+  let mut hi := T
+  for _ in [0:adviceSteps] do
+    let m := (lo + hi) / 2
+    if ok m then hi := m else lo := m
+  return some hi
+
+/-- A change of one input in words: `+12%` or `−3.5%`. -/
+def pctText (t : ℚ) : String :=
+  let p := roundSig (t * 100) (0 < t)
+  if 0 ≤ p then s!"+{showShort p}%" else s!"{showShort p}%"
+
+/-- The inputs with a value that is not 0 (a share of 0 cannot move it), as indices. -/
+def movable (xs : Array (String × ℚ)) : List ℕ :=
+  (List.range xs.size).filter fun i => (xs.getD i ("", 0)).2 ≠ 0
+
+/-- **Fixes for a failed check**: for each input, the smallest change (up or down, the other
+inputs unchanged) that makes the model `f` meet the limit, rounded to `adviceDigits` digits
+on the side that still meets it and computed again; the two smallest changes are given,
+smallest first. Empty if no single input can fix it within the search ranges. -/
+def adviseFail (f : Array ℚ → ℚ) (xs : Array (String × ℚ)) (limit : ℚ) (upper : Bool) :
+    String := Id.run do
+  let vals := xs.map (·.2)
+  let at_ (i : ℕ) (v : ℚ) := f (vals.set! i v)
+  let mut fixes : List (ℚ × String) := []
+  for i in movable xs do
+    let (name, x) := xs.getD i ("", 0)
+    for (sgn, T) in [((1 : ℚ), adviceGrowth), (-1, adviceShrink)] do
+      let ok (t : ℚ) := meetsLimit upper (at_ i (x * (1 + sgn * t))) limit
+      if let some t := firstOk ok T then
+        let v := x * (1 + sgn * t)
+        -- round towards today's value first (the smaller change), keep it only if it still
+        -- meets the limit; else round the other way
+        let v' := [roundSig v (sgn < 0), roundSig v (0 < sgn)].find? fun w =>
+          meetsLimit upper (at_ i w) limit
+        let v := v'.getD v
+        let word := if (0 < sgn) == (0 < x) then "at least" else "at most"
+        fixes := fixes ++ [(t, s!"{name} {word} {showShort v} ({pctText (v / x - 1)})")]
+  let best := (fixes.mergeSort (fun a b => a.1 ≤ b.1)).take 2
+  if best.isEmpty then
+    return " No change of a single input fixes it (searched from −99% to +1000%)."
+  return s!" Fix (one input changed, the others as they are): \
+    {" or ".intercalate (best.map (·.2))}."
+
+/-- **Margins and sensitivity for a passed check**: how much room is left to the limit (`what`
+names the value, such as "lift"); for each input, how far it can move (the other inputs
+unchanged) before the model `f` breaks the limit, closest first; and how much 1% more of each
+input changes the value, biggest first. -/
+def adviseOk (f : Array ℚ → ℚ) (xs : Array (String × ℚ)) (limit : ℚ) (upper : Bool)
+    (what : String := "value") : String := Id.run do
+  let vals := xs.map (·.2)
+  let r := f vals
+  let at_ (i : ℕ) (v : ℚ) := f (vals.set! i v)
+  let gap := if r < limit then limit - r else r - limit
+  let size := if limit < 0 then -limit else limit
+  let use := if limit = 0 then s!"{what} {showShort r}, limit 0. " else
+    s!"{what} {showShort r}, limit {showShort limit} \
+      ({showShort (roundSig (gap / size * 100) false)}% to spare). "
+  let mut margins : List (ℚ × String) := []
+  let mut sens : List (ℚ × String) := []
+  for i in movable xs do
+    let (name, x) := xs.getD i ("", 0)
+    for (sgn, T) in [((1 : ℚ), adviceGrowth), (-1, adviceShrink)] do
+      let bad (t : ℚ) := !meetsLimit upper (at_ i (x * (1 + sgn * t))) limit
+      if let some t := firstOk bad T then
+        -- round towards the safe side, so that the value shown still meets the limit
+        let v := x * (1 + sgn * t)
+        let v' := [roundSig v (sgn < 0), roundSig v (0 < sgn)].find? fun w =>
+          meetsLimit upper (at_ i w) limit
+        let v := v'.getD x
+        margins := margins ++ [(t, s!"{name} {pctText (v / x - 1)} (to {showShort v})")]
+    if r ≠ 0 then
+      let e := (at_ i (x * (1 + adviceNudge)) - r) / r / adviceNudge
+      let text := if e = 0 then s!"{name} none" else s!"{name} {pctText (e / 100)}"
+      sens := sens ++ [(if e < 0 then -e else e, text)]
+  let mText := if margins.isEmpty then "" else
+    s!"Room before the limit, one input at a time: \
+      {", ".intercalate ((margins.mergeSort (fun a b => a.1 ≤ b.1)).map (·.2))}. "
+  let sText := if sens.isEmpty then "" else
+    s!"Effect of 1% more of each input on the {what}: \
+      {", ".intercalate ((sens.mergeSort (fun a b => b.1 ≤ a.1)).map (·.2))}"
+  return use ++ mText ++ sText
 
 end Englib.Cert
