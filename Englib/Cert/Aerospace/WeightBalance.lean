@@ -104,10 +104,14 @@ def verifyWeightBalance (c : WeightBalanceLit) : Except String VerifiedWeightBal
     let tot := WeightBalance.mass m
     unless decide (0 < tot) do throw "mass: the total is zero"
     unless decide (tot ≤ M) do
-      throw s!"the aircraft weighs {showDec tot 1} kg, more than {showDec M 1} kg"
+      throw s!"the aircraft weighs {showDec tot 1} kg, more than {showDec M 1} kg\
+        {beyondText tot M}. Fix: remove at least {showShort (tot - M)} kg"
     let g := WeightBalance.cg m x
+    -- the shift needed, and the load moved one metre that gives it
+    let (shift, way) := if g < a then (a - g, "back (aft)") else (g - b, "forward")
     throw s!"the centre of gravity is at {showDec g 3} m, outside {showDec a 3} to \
-      {showDec b 3} m"
+      {showDec b 3} m. Fix: move it {showShort shift} m {way}, for example by moving \
+      {showShort (roundSig (tot * shift) true)} kg of load 1 m {way}"
 
 /-- Parse a JSON string and `verifyWeightBalance` it. -/
 def verifyWeightBalanceJson (s : String) : Except String VerifiedWeightBalance := do

@@ -80,8 +80,11 @@ def verifyRunoff (c : RunoffLit) : Except String VerifiedRunoff := do
   else
     unless decide ((∀ j, 0 ≤ A j) ∧ 0 < ∑ j, A j) do
       throw "area: must not be negative, and the total must be positive"
-    throw s!"the composite coefficient is {showDecUp (Runoff.composite C A) 3}; the limit is {
-      showDec L 3}"
+    -- advice on the area of each surface (the coefficients are set by the kind of surface)
+    let xs := (List.finRange n).toArray.map fun i => (s!"area of surface {i.val}", A i)
+    let f (ys : Array ℚ) := Runoff.composite C (fun i => ys.getD i.val 0)
+    throw s!"the composite coefficient is {showDecUp (Runoff.composite C A) 3}, above the \
+      limit {showDec L 3}.{adviseFail f xs L true}"
 
 /-- Parse a JSON string and `verifyRunoff` it. -/
 def verifyRunoffJson (s : String) : Except String VerifiedRunoff := do

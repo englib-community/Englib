@@ -146,9 +146,12 @@ these, the checker also gives advice.
 Each number is found by search, then computed again exactly at the value shown. It is advice,
 not a proof: it holds at that value, with the other inputs unchanged. The engineer decides.
 
-Kinds with advice so far: `beam`, `braking`, `deadweight`, `footing`, `grade`, `pipe-loss`,
-`spring`, `sprayer`, `stall`, `thermal-shock`, `torsion-box`. For `robust`, see its own
-margins, which are proved for whole input ranges.
+Kinds with room, sensitivity and fixes: `beam`, `braking`, `cable`, `deadweight`, `footing`,
+`grade`, `pipe-loss`, `risk`, `scaffold`, `spring`, `sprayer`, `stall`, `thermal-shock`,
+`torsion-box`. Kinds with a fix on failure: `bill`, `dosing`, `fatigue`, `hazard`, `landauer`,
+`motion-profile`, `recycling`, `runoff`, `storeys` (and room left on a pass),
+`weight-balance`. For `robust`, see its own margins, which are proved for whole input
+ranges.
 
 # Equilibrium certificates
 

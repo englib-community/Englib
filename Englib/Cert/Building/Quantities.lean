@@ -75,7 +75,16 @@ def verifyBill (c : BillLit) : Except String VerifiedBill := do
   if h : p.Check then pure ⟨n, p, h⟩
   else
     unless decide (∀ i, 0 ≤ p.price i) do throw "price: a price is negative"
-    throw s!"the bill may cost {Quantities.cost p.quantity p.price}, more than {p.budget}"
+    let cost := Quantities.cost p.quantity p.price
+    let item (i : Fin n) := p.quantity i * p.price i
+    let big := (List.finRange n).foldl (fun b i => match b with
+      | some j => if item j < item i then some i else some j
+      | none => some i) none
+    let bigText := match big with
+      | some i => s!" The biggest item is item {i.val} ({showShort (item i)})."
+      | none => ""
+    throw s!"the bill may cost {showShort cost}, more than the budget {showShort p.budget}\
+      {beyondText cost p.budget}. Fix: cut at least {showShort (cost - p.budget)}.{bigText}"
 
 /-- Parse a JSON string and `verifyBill` it. -/
 def verifyBillJson (s : String) : Except String VerifiedBill := do

@@ -82,9 +82,16 @@ def verifyMotionProfile (c : MotionProfileLit) : Except String VerifiedMotionPro
     pure ⟨d, v, a, T, h⟩
   else
     unless decide (0 < v ∧ 0 < a) do throw "speed, acceleration: must be positive"
-    unless decide (v ^ 2 / a ≤ d) do throw "the move is too short to reach the cruise speed"
-    throw s!"the move takes {showDecUp (MotionProfile.time v a (MotionProfile.cruise d v a)) 3} s; {
-      showDec T 3} s are allowed"
+    unless decide (v ^ 2 / a ≤ d) do
+      -- the largest top speed that the move can reach: √(a d), rounded down to 3 decimals
+      let vMax : ℚ := (Nat.sqrt (a * d * 1000000).floor.toNat : ℚ) / 1000
+      throw s!"the move is too short to reach the top speed {showShort v}. Fix: a top speed \
+        of at most {showShort vMax}, or more acceleration (at least {showShort (v ^ 2 / d)})"
+    let tm := MotionProfile.time v a (MotionProfile.cruise d v a)
+    let f (xs : Array ℚ) := MotionProfile.time (xs.getD 0 0) (xs.getD 1 0)
+      (MotionProfile.cruise d (xs.getD 0 0) (xs.getD 1 0))
+    throw s!"the move takes {showDecUp tm 3} s, more than the {showDec T 3} s allowed.\
+      {adviseFail f #[("top speed", v), ("acceleration", a)] T true}"
 
 /-- Parse a JSON string and `verifyMotionProfile` it. -/
 def verifyMotionProfileJson (s : String) : Except String VerifiedMotionProfile := do

@@ -245,7 +245,8 @@ def simpleKindsA (kind contents : String) :
   else if kind == "risk" then some <| do
     let V ← verifyRiskJson contents
     pure ("below-limit",
-      s!"  ({V.n} parts, chance at most {V.data.limit}; ",
+      s!"  ({V.n} parts; {(fun (f, xs) => adviseOk f xs V.data.limit true "chance")
+        (riskModel V.data)}; ",
       ["chances of the parts", "all causes, independent parts"])
   else if kind == "bill" then some <| do
     let V ← verifyBillJson contents
@@ -480,7 +481,8 @@ def simpleKindsB (kind contents : String) :
   else if kind == "scaffold" then some <| do
     let V ← verifyScaffoldJson contents
     pure ("oxygen-everywhere",
-      s!"  ({V.L} m thick; ",
+      s!"  ({showShort V.L} m thick; {(fun (f, xs) => adviseOk f xs 1 true
+        "oxygen need over supply") (scaffoldModel V.C₀ V.Q V.D V.L)}; ",
       ["oxygen consumption of the cells", "diffusivity in the scaffold"])
   else if kind == "thermal-shock" then some <| do
     let V ← verifyThermalShockJson contents
@@ -1247,7 +1249,8 @@ def run (args : List String) : IO UInt32 := do
       | .ok V =>
         let evidence := ["loads and strength", "wind, temperature and anchors"]
         report true [("kind", kind), ("verdict", "cable-ok"), ("evidenceNeeded", toJson evidence)]
-          (s!"  (span {V.data.span}, sag at most {V.data.sag}; " ++
+          (s!"  (span {showShort V.data.span}; \
+            {(fun (f, xs) => adviseOk f xs V.data.sag true "sag") (cableModel V.data)}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true
@@ -1257,7 +1260,7 @@ def run (args : List String) : IO UInt32 := do
       | .ok V =>
         let evidence := ["side forces from a standard", "stiffness and strength"]
         report true [("kind", kind), ("verdict", "storeys-ok"), ("evidenceNeeded", toJson evidence)]
-          (s!"  ({V.data.floors} floors; " ++
+          (s!"  ({V.data.floors} floors; {storeysAdvice V.data}; " ++
             s!"evidence still needed: {evidence})")
       | .error e =>
         failed := true

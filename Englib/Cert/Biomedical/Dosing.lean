@@ -82,9 +82,17 @@ def verifyDosing (c : DosingLit) : Except String VerifiedDosing := do
   else
     unless decide p.Sound do throw "data: a value is out of its meaning"
     if p.high < p.dose / (1 - p.keepHigh) then
-      throw s!"peaks can reach {p.dose / (1 - p.keepHigh)}, more than {p.high}"
+      let peak := p.dose / (1 - p.keepHigh)
+      throw s!"peaks can reach {showShort peak}, more than {showShort p.high}\
+        {beyondText peak p.high}. Fix: a dose of at most \
+        {showShort (p.high * (1 - p.keepHigh))} (now {showShort p.dose})"
     let left := p.keepLow * Dosing.peak p.dose p.keepLow p.after
-    throw s!"only {showShort left} may be left, less than {showShort p.low}{beyondText left p.low}"
+    -- what is left grows in proportion to the dose
+    let fix := if left = 0 then "" else
+      s!". Fix: a dose of at least {showShort (roundSig (p.dose * p.low / left) true)} (now \
+        {showShort p.dose}), if the peaks stay below {showShort p.high}"
+    throw s!"only {showShort left} may be left, less than {showShort p.low}\
+      {beyondText left p.low}{fix}"
 
 /-- Parse a JSON string and `verifyDosing` it. -/
 def verifyDosingJson (s : String) : Except String VerifiedDosing := do

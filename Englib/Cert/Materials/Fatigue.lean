@@ -109,8 +109,13 @@ def verifyFatigue (c : FatigueLit) : Except String VerifiedFatigue := do
         Validity.InHull tests (("stress", x.1) :: others) then
       if h3 : Fatigue.damage k history ≤ limit then
         pure ⟨k, tests, others, history, limit, h1, h2, h3⟩
-      else throw s!"the damage {showShort (Fatigue.damage k history)} is above the limit \
-        {showShort limit}{beyondText (Fatigue.damage k history) limit}"
+      else
+        -- the damage grows in proportion to the number of cycles
+        let dmg := Fatigue.damage k history
+        throw s!"the damage {showShort dmg} is above the limit {showShort limit}\
+          {beyondText dmg limit}. Fix: at most \
+          {showShort (roundSig (limit / dmg * 100) false)}% of the cycles at every stress \
+          level, or lower stresses"
     else throw "out of range: a parameter of the tests is missing"
   else throw "data: the constant must be positive and the history must not be empty"
 

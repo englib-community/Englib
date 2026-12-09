@@ -117,7 +117,9 @@ def verifyHazard (c : HazardLit) : Except String VerifiedHazard := do
     unless decide (0 < BW * AT ∧ 0 ≤ IR * EF * ED) do
       throw "exposure: body weight and averaging time must be positive, the others not negative"
     unless decide (∀ i, 0 < R i) do throw "rfd: every reference dose must be positive"
-    throw s!"the hazard index is {showDec (hazardIndex C R IR EF ED BW AT) 3}, above 1"
+    let f (xs : Array ℚ) := hazardIndex C R (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) BW AT
+    throw s!"the hazard index is {showDec (hazardIndex C R IR EF ED BW AT) 3}, above 1.\
+      {adviseFail f #[("intake", IR), ("days per year", EF), ("years", ED)] 1 true}"
 
 /-- Parse a JSON string and `verifyHazard` it. -/
 def verifyHazardJson (s : String) : Except String VerifiedHazard := do

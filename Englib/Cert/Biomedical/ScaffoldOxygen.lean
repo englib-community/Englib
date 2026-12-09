@@ -68,6 +68,13 @@ theorem VerifiedScaffold.oxygen_everywhere (V : VerifiedScaffold) (x : ℚ) :
     0 ≤ ScaffoldOxygen.level V.C₀ V.Q V.D V.L x :=
   (ScaffoldOxygen.all_nonneg_iff V.ok.1 V.ok.2.1).2 V.ok.2.2 x
 
+/-- How many times the oxygen the cells use exceeds what diffusion brings to the middle
+(`L² Q / (2 D C₀)`, at most 1 to pass), as a function of thickness, consumption, diffusivity
+and surface oxygen, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
+def scaffoldModel (C₀ Q D L : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+  (fun xs => xs.getD 0 0 ^ 2 * xs.getD 1 0 / (2 * xs.getD 2 0 * xs.getD 3 0),
+    #[("thickness", L), ("oxygen use", Q), ("diffusivity", D), ("oxygen at the surface", C₀)])
+
 /-- Validate a raw `scaffold` certificate. -/
 def verifyScaffold (c : ScaffoldLit) : Except String VerifiedScaffold := do
   unless c.kind = "scaffold" do throw s!"kind: expected \"scaffold\", got \"{c.kind}\""
@@ -80,8 +87,10 @@ def verifyScaffold (c : ScaffoldLit) : Except String VerifiedScaffold := do
     pure ⟨C₀, Q, D, L, h⟩
   else
     unless decide (0 < Q ∧ 0 < D) do throw "consumption, diffusivity: must be positive"
-    throw s!"oxygen runs out inside: thickness² is {showDec (L ^ 2) 10}; at most {
-      showDec (2 * D * C₀ / Q) 10} is allowed"
+    let (f, xs) := scaffoldModel C₀ Q D L
+    throw s!"oxygen runs out inside: the cells use {showShort (f (xs.map (·.2)))} \
+      times what diffusion brings to the middle (at most 1 is allowed).\
+      {adviseFail f xs 1 true}"
 
 /-- Parse a JSON string and `verifyScaffold` it. -/
 def verifyScaffoldJson (s : String) : Except String VerifiedScaffold := do

@@ -88,8 +88,12 @@ def verifyLandauer (c : LandauerLit) : Except String VerifiedLandauer := do
     for i in List.finRange N do
       unless decide (0 ≤ T i ∧ T i ≤ 1) do
         throw s!"channel {i.val + 1}: the transmission must be between 0 and 1"
-    throw s!"the conductance is {showDec (Landauer.conductance G₀ T * 1000000) 3} µS; {
-      showDec (need * 1000000) 3} µS are required"
+    let more := if G₀ = 0 then "" else
+      s!". Fix: channels that let through at least \
+        {showShort (roundSig (need / G₀ - ∑ i, T i) true)} more in total (the sum of the \
+        transmissions is now {showShort (∑ i, T i)})"
+    throw s!"the conductance is {showDec (Landauer.conductance G₀ T * 1000000) 3} µS, below \
+      the {showDec (need * 1000000) 3} µS required{more}"
 
 /-- Parse a JSON string and `verifyLandauer` it. -/
 def verifyLandauerJson (s : String) : Except String VerifiedLandauer := do

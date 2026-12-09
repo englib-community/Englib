@@ -80,7 +80,9 @@ def verifyRecycling (c : RecyclingLit) : Except String VerifiedRecycling := do
   else
     unless decide (0 < ∑ i, g i) do throw "generated: the total must be positive"
     let rate := Recycling.rate (∑ i, r i) (∑ i, g i)
-    throw s!"the recycling rate is {showDec rate 3}; the target is {showDec t 3}"
+    throw s!"the recycling rate is {showDec rate 3}, below the target {showDec t 3}. Fix: \
+      recycle at least {showShort (roundSig (t * ∑ i, g i - ∑ i, r i) true)} more (now \
+      {showShort (∑ i, r i)} of {showShort (∑ i, g i)})"
 
 /-- Parse a JSON string and `verifyRecycling` it. -/
 def verifyRecyclingJson (s : String) : Except String VerifiedRecycling := do

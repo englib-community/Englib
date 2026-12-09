@@ -282,7 +282,8 @@ def adviseFail (f : Array ℚ → ℚ) (xs : Array (String × ℚ)) (limit : ℚ
         fixes := fixes ++ [(t, s!"{name} {word} {showShort v} ({pctText (v / x - 1)})")]
   let best := (fixes.mergeSort (fun a b => a.1 ≤ b.1)).take 2
   if best.isEmpty then
-    return " No change of a single input fixes it (searched from −99% to +1000%)."
+    return " Changing one input alone cannot fix it (tried from -99% to +1000%): change \
+      several."
   return s!" Fix (one input changed, the others as they are): \
     {" or ".intercalate (best.map (·.2))}."
 
