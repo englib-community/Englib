@@ -140,7 +140,7 @@ and what to add. Most useful first.
 8. **Operating envelope** (done: `operating-range`). Every part's rated range (temperature, humidity, altitude,
    vibration, radiation) must cover the environment the system will see. Name the part and
    the limit that is too narrow.
-9. **Interfaces.** Two sides of an interface must match: shaft and hole fits (ISO 286),
+9. **Interfaces** (done: `fit`, hole and shaft fits; next: voltage levels, connectors). Two sides of an interface must match: shaft and hole fits (ISO 286),
    voltage levels, pin assignments, connectors that cannot be plugged the wrong way.
 10. **Drift and ageing** (done: `drift` in `robust`). Widen each input's range by its drift over the service life, then
     rerun the margin checks: a design that passes only when new is flagged.

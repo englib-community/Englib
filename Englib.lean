@@ -159,6 +159,7 @@ import Englib.Cert.Materials.Fracture
 import Englib.Cert.Materials.ThermalShock
 import Englib.Cert.Mechanical.Machine.Bearing
 import Englib.Cert.Mechanical.Machine.Bolts
+import Englib.Cert.Mechanical.Machine.Fits
 import Englib.Cert.Mechanical.Machine.Group
 import Englib.Cert.Mechanical.Machine.Spring
 import Englib.Cert.Mechanical.Pressure.ThinVessel
@@ -500,6 +501,7 @@ import Englib.Mechanical.MEMS
 import Englib.Mechanical.Machine.Bearing
 import Englib.Mechanical.Machine.Belt
 import Englib.Mechanical.Machine.Fasteners
+import Englib.Mechanical.Machine.Fits
 import Englib.Mechanical.Machine.Group
 import Englib.Mechanical.Machine.Parts
 import Englib.Mechanical.Machine.Spring

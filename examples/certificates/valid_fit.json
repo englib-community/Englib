@@ -1,0 +1,16 @@
+{
+ "kind": "fit",
+ "diameter": {
+  "num": 40,
+  "den": 1
+ },
+ "fit": "H7/g6",
+ "minClearance": {
+  "num": 5,
+  "den": 1
+ },
+ "maxClearance": {
+  "num": 60,
+  "den": 1
+ }
+}

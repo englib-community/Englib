@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Fits between holes and shafts (`Mechanical.Machine.Fits`, kind `fit`): a fit such as `H7/g6`
+  gives the gap or overlap the design needs, for every pair of parts made within limits. A
+  refusal proposes a common fit that passes; a pass names an easier one if any.
 - Radioactive decay (`Resources.Nuclear.Decay`, kind `radioactive-decay`): after a wait, the
   substances left are below a limit. Counted on the safe side (whole half-lives). A refusal
   names the main substance and the shortest wait that passes.

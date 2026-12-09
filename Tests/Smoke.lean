@@ -2221,3 +2221,12 @@ def secondSourceEntry : Cert.DeratedLit where
 -- HEA and HEB catalogs: 24 profiles each; HEA 300 is 290 mm high.
 #guard Profiles.hea.items.length == 24 && Profiles.heb.items.length == 24
 #guard (Profiles.find? "HEA 300").map (·.h) == some 290
+
+-- Fits: H7/g6 at 40 mm gives a gap of 9 to 50 µm; H7/k6 is too tight for a gap of 5 to 60 µm
+-- and the fix proposes H7/g6.
+#guard (Fits.fitAt "H7/g6" 40).toOption.map (fun f => (f.minClear, f.maxClear)) == some (9, 50)
+#guard (match Cert.verifyFitJson "{\"kind\":\"fit\",\"diameter\":{\"num\":40,\"den\":1},
+  \"fit\":\"H7/k6\",\"minClearance\":{\"num\":5,\"den\":1},
+  \"maxClearance\":{\"num\":60,\"den\":1}}" with
+  | .error e => (e.splitOn "Fix: use H7/g6").length == 2
+  | .ok _ => false)

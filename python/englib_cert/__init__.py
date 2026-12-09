@@ -2998,6 +2998,17 @@ def radioactive_decay_certificate(substances, *, unit, time_unit, wait, limit) -
                             "halfLife": _rat(Fraction(s["half_life"]))} for s in substances]}
 
 
+def fit_certificate(diameter, fit, *, min_clearance=None, max_clearance=None) -> dict:
+    """A ``fit`` certificate: ``diameter`` in mm, ``fit`` like ``"H7/g6"``, clearances in µm
+    (negative: overlap)."""
+    out = {"kind": "fit", "diameter": _rat(Fraction(diameter)), "fit": fit}
+    if min_clearance is not None:
+        out["minClearance"] = _rat(Fraction(min_clearance))
+    if max_clearance is not None:
+        out["maxClearance"] = _rat(Fraction(max_clearance))
+    return out
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

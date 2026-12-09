@@ -107,6 +107,7 @@ import Englib.Cert.Maritime.FreshWater
 import Englib.Cert.Materials.Fatigue
 import Englib.Cert.Materials.Fracture
 import Englib.Cert.Materials.ThermalShock
+import Englib.Cert.Mechanical.Machine.Fits
 import Englib.Cert.Mechanical.Machine.Bolts
 import Englib.Cert.Mechanical.Machine.Bearing
 import Englib.Cert.Mechanical.Machine.Group
@@ -252,6 +253,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "fit" then some <| do
+    let V ← verifyFitJson contents
+    pure ("fit-within-limits", s!"  ({fitAdvice V}; ",
+      ["the clearance the design needs", "the parts are made within their tolerances",
+        "temperature and wear are allowed for in the clearance needed"])
   else if kind == "radioactive-decay" then some <| do
     let V ← verifyRadioDecayJson contents
     pure ("decayed-below-limit", s!"  ({V.text}; ",

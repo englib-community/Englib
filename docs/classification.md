@@ -32,7 +32,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 18 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 21 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 22 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 11 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 31 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
@@ -294,7 +294,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
 | 401706 Numerical modelling and mechanical characterisation | `Mechanical.Numerics.Quadrature` |
-| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft` |
+| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft` |
 | 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Belt` |
 | 401799 Mechanical engineering not elsewhere classified | `Mechanical.Flywheel` |
 

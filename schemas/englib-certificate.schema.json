@@ -59,6 +59,7 @@
         "fault-tree",
         "feature-control",
         "fibre",
+        "fit",
         "flash",
         "floating",
         "flow-network-balance",
@@ -930,6 +931,21 @@
       },
       "then": {
         "$ref": "fibre.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fit"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fit.schema.json"
       }
     },
     {

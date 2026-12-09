@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/fit.schema.json",
+  "title": "Englib fit certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "diameter",
+    "fit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "fit"
+    },
+    "diameter": {
+      "$ref": "#/$defs/rat",
+      "description": "Nominal size in mm (above 0, up to 120)."
+    },
+    "fit": {
+      "type": "string",
+      "description": "Hole/shaft, such as H7/g6."
+    },
+    "minClearance": {
+      "$ref": "#/$defs/rat",
+      "description": "Smallest clearance needed, µm (negative: interference)."
+    },
+    "maxClearance": {
+      "$ref": "#/$defs/rat",
+      "description": "Largest clearance allowed, µm."
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

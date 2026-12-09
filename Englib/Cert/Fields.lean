@@ -82,6 +82,7 @@ def knownFields : List (String × List String) := [
   ("fault-tree", ["events", "independent", "kind", "limit", "singleFailure", "top"]),
   ("feature-control", ["datums", "frames", "kind", "rules", "source"]),
   ("fibre", ["attenuation", "kind", "length", "losses", "margin", "power", "sensitivity"]),
+  ("fit", ["diameter", "fit", "kind", "maxClearance", "minClearance"]),
   ("flash", ["hi", "k", "kind", "lo", "z"]),
   ("floating", ["breadth", "centre", "deck", "kind", "length", "margin", "mass", "tilt", "water"]),
   ("flow-network-balance", ["kind", "lines", "nodes", "source", "unit"]),
