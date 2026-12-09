@@ -189,7 +189,7 @@ def verifyFmea (c : FmeaLit) : Except String VerifiedFmea := do
 /-- The modes with the highest risk numbers (after their actions, where given), in words. -/
 def fmeaAdvice (V : VerifiedFmea) : String :=
   let risk := fun (x : ModeLit) => ((x.after.map (·.toRatings)).getD x.ratings).rpn
-  let top := (V.modes.qsort (fun a b => risk b < risk a)).toList.take 3
+  let top := (V.modes.toList.mergeSort fun a b => decide (risk b ≤ risk a)).take 3
   let actions := (V.modes.filter (·.action.isSome)).size
   s!"{V.n} parts, {V.m} failure modes, {actions} with an action; highest risk numbers \
     (after actions): {", ".intercalate (top.map fun x => s!"\"{x.part}\" {x.mode} {risk x}")}"

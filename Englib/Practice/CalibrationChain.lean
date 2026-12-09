@@ -20,6 +20,8 @@ A step may have a limit: the instrument at that step must be known to within it.
 
 * `CalibrationChain.upTo s k`: `s₀² + … + sₖ²`.
 * `CalibrationChain.Check`: at every step with a limit, `c² (s₀² + … + sₖ²) ≤ limit²`.
+* `CalibrationChain.checkB`: the same check as one pass with a running total
+  (`check_of_checkB`).
 
 ## Main statements
 
@@ -50,6 +52,37 @@ def Check (n : ℕ) (s : ℕ → ℚ) (c : ℚ) (limit : ℕ → Option ℚ) : P
 instance (n : ℕ) (s : ℕ → ℚ) (c : ℚ) (limit : ℕ → Option ℚ) :
     Decidable (Check n s c limit) := by
   unfold Check; infer_instance
+
+/-- The check as a plain loop, fast on long chains. `acc k` is the running total
+`s₀² + … + sₖ²`, checked step by step. -/
+def checkB (n : ℕ) (s : ℕ → ℚ) (c : ℚ) (limit : ℕ → Option ℚ) (acc : ℕ → ℚ) : Bool :=
+  decide (0 ≤ c) && (List.range n).all fun k =>
+    decide (acc k = (if k = 0 then 0 else acc (k - 1)) + s k ^ 2) &&
+      (limit k).all fun L => decide (0 ≤ L) && decide (c ^ 2 * acc k ≤ L ^ 2)
+
+/-- A running total checked step by step is `upTo`. -/
+theorem acc_eq {n : ℕ} {s : ℕ → ℚ} {acc : ℕ → ℚ}
+    (h : ∀ k < n, acc k = (if k = 0 then 0 else acc (k - 1)) + s k ^ 2) :
+    ∀ k < n, acc k = upTo s k := by
+  intro k
+  induction k with
+  | zero => intro hk; simp [h 0 hk, upTo]
+  | succ k ih =>
+    intro hk
+    rw [h (k + 1) hk, ite_eq_right (by omega), show k + 1 - 1 = k by omega, ih (by omega), upTo,
+      upTo, Finset.sum_range_succ _ (k + 1)]
+
+/-- **The loop is sound**: when it says yes, the check holds. -/
+theorem check_of_checkB {n : ℕ} {s : ℕ → ℚ} {c : ℚ} {limit : ℕ → Option ℚ} {acc : ℕ → ℚ}
+    (h : checkB n s c limit acc = true) : Check n s c limit := by
+  simp only [checkB, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
+    Option.all_eq_true] at h
+  obtain ⟨hc, hall⟩ := h
+  have hacc := acc_eq (n := n) (s := s) (acc := acc) fun k hk => (hall k hk).1
+  refine ⟨hc, fun k hk L hL => ?_⟩
+  have hk' := List.mem_range.1 hk
+  obtain ⟨h0, hle⟩ := (hall k hk').2 L hL
+  exact ⟨h0, by rw [← hacc k hk']; exact hle⟩
 
 /-- **At every step with a limit, the expanded uncertainty is at most the limit.** -/
 theorem step_within {n : ℕ} {s : ℕ → ℚ} {c : ℚ} {limit : ℕ → Option ℚ}

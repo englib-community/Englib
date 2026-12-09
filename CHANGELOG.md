@@ -12,6 +12,10 @@ All notable changes to Englib are documented here. The format follows
 - `mix-ups`, `trade-off`, `end-of-life`, `testability` and `assembly` decide their checks with
   plain loops, so they stay fast on tens of thousands of parts. Before, 2,000 faults took 33 s
   to tell apart, and 5,000 parts took 38 s to plan; now both take seconds.
+- `uncertainty-budget` and `calibration-chain` also stay fast on long lists: 20,000 sources
+  took 110 s, now under 3 s; a chain of 5,000 steps took 34 s, now under 3 s. Reports that
+  rank items (uncertainty sources, FMEA modes, obstacles) sort with merge sort, which stays fast
+  when many values are equal.
 - Crane lifts (`Civil.Construction.Lifts`, kind `lifts`): every lift is within its crane's
   load chart, read at the next larger listed radius. A refusal says how close the load must
   come, or which other crane can lift it.

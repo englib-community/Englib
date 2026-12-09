@@ -148,7 +148,7 @@ def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
     checkVector o.name #[o.x, o.y, o.radius] 3
     unless 0 ≤ o.radius.toRat do throw s!"{o.name}: the radius cannot be negative"
   -- obstacles sorted along x, with their names
-  let sorted := c.obstacles.qsort fun a b => a.x.toRat < b.x.toRat
+  let sorted := (c.obstacles.toList.mergeSort fun a b => decide (a.x.toRat ≤ b.x.toRat)).toArray
   let obs := sorted.map fun o => (⟨o.x.toRat, o.y.toRat, o.radius.toRat⟩ : ToolRoom.Obstacle)
   let xs := obs.map (·.x)
   let rmax := obs.foldl (fun m o => max m o.r) 0

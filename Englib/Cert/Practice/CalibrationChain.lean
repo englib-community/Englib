@@ -105,11 +105,13 @@ def verifyCalibrationChain (c : CalibrationChainLit) :
   let limit : ℕ → Option ℚ := fun j => (c.steps.getD j default).limit.map (·.toRat)
   -- one pass: the sum of squares so far, the first step over its limit, the tightest step
   let mut sumSq : ℚ := 0
+  let mut accA : Array ℚ := #[]
   let mut tight : Option (ℚ × String) := none
   for j in List.range n do
     let st := c.steps.getD j default
     let before := sumSq
     sumSq := sumSq + s j * s j
+    accA := accA.push sumSq
     if let some (L : ℚ) := limit j then
       let U := k * budgetSqrtUp sumSq
       if L * L < k * k * sumSq then
@@ -128,12 +130,13 @@ def verifyCalibrationChain (c : CalibrationChainLit) :
       if (tight.map fun (q, _) => decide (q < used)).getD true then
         tight := some (used, s!"{st.name}, {showShort U} of the {showShort L} {c.unit} allowed \
           ({showShort (roundSig (used * 100) true)}% used)")
-  if h : CalibrationChain.Check n s k limit then
+  let acc : ℕ → ℚ := fun j => accA.getD j 0
+  if h : CalibrationChain.checkB n s k limit acc = true then
     let t := match tight with
       | some (_, txt) => s!"; closest to its limit: {txt}"
       | none => "; no step has a limit"
-    pure ⟨n, s, k, limit, h, s!"{n} steps, each within its limit{t}; at the end of the chain: \
-      {showShort (k * budgetSqrtUp sumSq)} {c.unit}"⟩
+    pure ⟨n, s, k, limit, CalibrationChain.check_of_checkB h, s!"{n} steps, each within its \
+      limit{t}; at the end of the chain: {showShort (k * budgetSqrtUp sumSq)} {c.unit}"⟩
   else throw "calibration-chain: the check does not close (a problem in the checker: please \
     report)"
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Rat.Cast.Order
@@ -51,6 +52,23 @@ def Check {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Prop :=
 
 instance {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Decidable (Check c u k Umax) := by
   unfold Check; infer_instance
+
+/-- The same sum as a plain list, fast to compute. -/
+def sumSqL {n : ℕ} (c u : Fin n → ℚ) : ℚ := (List.ofFn fun i => (c i * u i) ^ 2).sum
+
+/-- The two sums are equal. -/
+theorem sumSq_eq {n : ℕ} (c u : Fin n → ℚ) : sumSq c u = sumSqL c u :=
+  List.sum_ofFn.symm
+
+/-- The check as a plain loop, fast on long budgets. -/
+def checkB {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Bool :=
+  decide (0 ≤ k) && decide (0 ≤ Umax) && decide (k ^ 2 * sumSqL c u ≤ Umax ^ 2)
+
+/-- **The loop is sound**: when it says yes, the check holds. -/
+theorem check_of_checkB {n : ℕ} {c u : Fin n → ℚ} {k Umax : ℚ} (h : checkB c u k Umax = true) :
+    Check c u k Umax := by
+  simp only [checkB, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact ⟨h.1.1, h.1.2, by rw [sumSq_eq]; exact h.2⟩
 
 /-- **The expanded uncertainty `k √(Σ (cᵢ uᵢ)²)` is at most `U_max`.** -/
 theorem expanded_le {n : ℕ} {c u : Fin n → ℚ} {k Umax : ℚ} (h : Check c u k Umax) :

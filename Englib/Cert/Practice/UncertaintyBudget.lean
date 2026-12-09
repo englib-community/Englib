@@ -104,10 +104,10 @@ def budgetSqrtUp (q : ℚ) : ℚ :=
 
 /-- The share of each source in `Σ (cᵢ uᵢ)²`, largest first, in words. -/
 def shareText {n : ℕ} (c u : Fin n → ℚ) (names : Fin n → String) : String :=
-  let total := UncertaintyBudget.sumSq c u
+  let total := UncertaintyBudget.sumSqL c u
   if total = 0 then "" else
-  let xs := ((List.finRange n).map fun i => (names i, (c i * u i) ^ 2 / total)).toArray
-  let top := (xs.qsort (fun a b => b.2 < a.2)).toList.take 3
+  let xs := (List.finRange n).map fun i => (names i, (c i * u i) ^ 2 / total)
+  let top := (xs.mergeSort fun a b => decide (b.2 ≤ a.2)).take 3
   ", ".intercalate (top.map fun (nm, s) => s!"{nm} {showShort (roundSig (s * 100) true)}%")
 
 /-- Validate a raw `uncertainty-budget` certificate. -/
@@ -128,10 +128,10 @@ def verifyUncertaintyBudget (c : UncertaintyBudgetLit) :
   let cs : Fin n → ℚ := fun i => ((c.sources.getD i default).sensitivity.map (·.toRat)).getD 1
   let us : Fin n → ℚ := fun i => (c.sources.getD i default).u.toRat
   let names : Fin n → String := fun i => (c.sources.getD i default).name
-  if h : UncertaintyBudget.Check cs us k limit then
-    pure ⟨n, cs, us, k, limit, h, names, c.unit⟩
+  if h : UncertaintyBudget.checkB cs us k limit = true then
+    pure ⟨n, cs, us, k, limit, UncertaintyBudget.check_of_checkB h, names, c.unit⟩
   else
-    let total := UncertaintyBudget.sumSq cs us
+    let total := UncertaintyBudget.sumSqL cs us
     let U := k * budgetSqrtUp total
     -- the biggest source, and the standard uncertainty it would need, the others unchanged
     let big := (List.finRange n).foldl (fun b i => match b with
@@ -153,7 +153,7 @@ def verifyUncertaintyBudget (c : UncertaintyBudgetLit) :
 
 /-- The report: the expanded uncertainty, the room left, and the biggest sources. -/
 def uncertaintyAdvice (V : VerifiedUncertaintyBudget) : String :=
-  let U := V.k * budgetSqrtUp (UncertaintyBudget.sumSq V.c V.u)
+  let U := V.k * budgetSqrtUp (UncertaintyBudget.sumSqL V.c V.u)
   s!"expanded uncertainty at most {showShort U} {V.unit} (k = {showShort V.k}), limit \
     {showShort V.limit} {V.unit}; biggest sources: {shareText V.c V.u V.names}"
 
