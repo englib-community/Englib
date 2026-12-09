@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Uncertainty budgets (`Practice.UncertaintyBudget`, kind `uncertainty-budget`): the
+  expanded uncertainty `k √(Σ (c u)²)` of a measurement is within its limit, checked exactly on
+  squares. A refusal names the biggest sources and the target for the biggest one.
 - Catalogs: metric threads M1 to M64 with coarse and fine pitches, bolt property classes 4.6
   to 12.9 (`Mechanical.Machine.Fasteners`), and IPE steel beams IPE 80 to IPE 600
   (`Civil.Steel.Profiles`). All from public secondary sources, marked as such.

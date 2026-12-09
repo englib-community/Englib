@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/uncertainty-budget.schema.json",
+  "title": "Englib uncertainty-budget certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "quantity",
+    "unit",
+    "coverage",
+    "limit",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "uncertainty-budget"
+    },
+    "quantity": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "coverage": {
+      "$ref": "#/$defs/rat",
+      "description": "Coverage factor k (2 for about 95%)."
+    },
+    "limit": {
+      "$ref": "#/$defs/rat",
+      "description": "Largest expanded uncertainty allowed."
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "u"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "u": {
+            "$ref": "#/$defs/rat",
+            "description": "Standard uncertainty."
+          },
+          "sensitivity": {
+            "$ref": "#/$defs/rat",
+            "description": "Change of the result per unit of this source (default 1)."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

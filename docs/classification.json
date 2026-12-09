@@ -704,6 +704,7 @@
     "Practice.OperatingRange": "401005",
     "Practice.FaultSpread": "401005",
     "Practice.Testability": "401005",
+    "Practice.UncertaintyBudget": "401005",
     "Practice.Risk": "401005",
     "Practice.Rounding": "401099",
     "Practice.Tolerance": "401001",

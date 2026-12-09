@@ -2975,6 +2975,20 @@ def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> 
     return c
 
 
+def uncertainty_budget_certificate(sources, *, quantity, unit, coverage, limit) -> dict:
+    """An ``uncertainty-budget`` certificate. ``sources``: dicts with ``name``, ``u`` (standard
+    uncertainty) and optional ``sensitivity``."""
+    out = []
+    for s in sources:
+        d = {"name": s["name"], "u": _rat(Fraction(s["u"]))}
+        if s.get("sensitivity") is not None:
+            d["sensitivity"] = _rat(Fraction(s["sensitivity"]))
+        out.append(d)
+    return {"kind": "uncertainty-budget", "quantity": quantity, "unit": unit,
+            "coverage": _rat(Fraction(coverage)), "limit": _rat(Fraction(limit)),
+            "sources": out}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

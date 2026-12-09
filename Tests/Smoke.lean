@@ -2202,3 +2202,10 @@ def secondSourceEntry : Cert.DeratedLit where
   load := ⟨300, 1⟩
   factor := ⟨4, 5⟩
 #guard (Cert.secondSources #[secondSourceEntry]).endsWith "D1 (1N4004): 1N4005"
+
+-- Uncertainty budget: two sources of 0.003 and 0.004 combine to 0.005; with k = 2 that is
+-- 0.01, exactly at the limit.
+#guard (Cert.verifyUncertaintyBudgetJson "{\"kind\":\"uncertainty-budget\",\"quantity\":\"l\",
+  \"unit\":\"mm\",\"coverage\":{\"num\":2,\"den\":1},\"limit\":{\"num\":1,\"den\":100},
+  \"sources\":[{\"name\":\"a\",\"u\":{\"num\":3,\"den\":1000}},{\"name\":\"b\",
+  \"u\":{\"num\":4,\"den\":1000}}]}" |>.toOption |>.isSome)

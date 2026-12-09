@@ -353,6 +353,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.OperatingRange` | parts rated for where they are used | **every value the place reaches is within the rating** |
 | `Practice.FaultSpread` | faults that spread, and the barriers that stop them | **a closed set with no hazard: no fault reaches a hazard** |
 | `Practice.Testability` | faults and the tests that see them | **every fault is seen by some test** |
+| `Practice.UncertaintyBudget` | measurement uncertainty budgets (GUM) | **expanded uncertainty within the limit, exactly** |
 | `Practice.Risk` | accidents with several causes | **bound of the chance** |
 | `Practice.Tolerance` | stacks of tolerances | statistical stack ≤ worst case |
 | `Practice.Pareto` | choosing between designs | **best for weights is never beaten everywhere** |
@@ -673,6 +674,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.FaultSpread` | JSON fault-spread certificates; a refusal gives the path | soundness by construction |
 | `Cert.Practice.Testability` | JSON testability certificates | soundness by construction |
 | `Cert.Mechanical.Machine.Bolts` | JSON bolt certificates with catalog names in and out | soundness by construction |
+| `Cert.Practice.UncertaintyBudget` | JSON uncertainty-budget certificates | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
 | `Cert.Core.Water` | JSON water certificates | soundness by construction |

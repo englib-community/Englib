@@ -138,6 +138,7 @@
         "truss-equilibrium",
         "truss-stability",
         "turbine",
+        "uncertainty-budget",
         "vessel",
         "vibration-decay",
         "vibration-frequency",
@@ -2113,6 +2114,21 @@
       },
       "then": {
         "$ref": "turbine.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "uncertainty-budget"
+          }
+        }
+      },
+      "then": {
+        "$ref": "uncertainty-budget.schema.json"
       }
     },
     {

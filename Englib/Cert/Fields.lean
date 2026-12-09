@@ -179,6 +179,7 @@ def knownFields : List (String × List String) := [
     "rightInverse", "supports"]),
   ("turbine", ["flow", "inPressure", "inTemperature", "kind", "outPressure", "outTemperature",
     "power", "tolerance"]),
+  ("uncertainty-budget", ["coverage", "kind", "limit", "quantity", "sources", "unit"]),
   ("vessel", ["allowable", "kind", "pressure", "radius", "ratio", "thickness"]),
   ("vibration-decay", ["C", "D1", "D2", "K", "L1", "L2", "M", "Minv", "P", "alpha", "epsilon",
     "kind"]),

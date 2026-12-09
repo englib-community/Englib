@@ -25,7 +25,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 16 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 24 |
-| 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 17 |
+| 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 18 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 10 |
@@ -190,7 +190,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401002 Engineering education | `Practice.Grading` |
 | 401003 Engineering practice | `Practice.Estimate`, `Practice.Margin` |
 | 401004 Humanitarian engineering | `Practice.WaterSupply` |
-| 401005 Risk engineering | `Practice.Contingency`, `Practice.Budget`, `Practice.Requirements`, `Practice.FMEA`, `Practice.Derating`, `Practice.OperatingRange`, `Practice.FaultSpread`, `Practice.Testability`, `Practice.Risk` |
+| 401005 Risk engineering | `Practice.Contingency`, `Practice.Budget`, `Practice.Requirements`, `Practice.FMEA`, `Practice.Derating`, `Practice.OperatingRange`, `Practice.FaultSpread`, `Practice.Testability`, `Practice.UncertaintyBudget`, `Practice.Risk` |
 | 401006 Systems engineering | `Practice.Decision`, `Practice.Pareto` |
 | 401099 Engineering practice and education not elsewhere classified | `Practice.Rounding` |
 
