@@ -64,7 +64,18 @@ structure InputLit where
   lo : RatLit
   /-- Highest value. -/
   hi : RatLit
+  /-- How far the value may move over the service life, either way, as a fraction of it
+  (`1/50` = 2%): ageing, wear, drift. The range checked is widened by it. -/
+  drift : Option RatLit := none
   deriving FromJson, ToJson, Repr
+
+/-- The range of an input over its whole service life: `lo` to `hi`, each moved outwards by
+the drift (a fraction of its size). -/
+def InputLit.lifeRange (inp : InputLit) : ℚ × ℚ :=
+  let d := (inp.drift.map (·.toRat)).getD 0
+  let lo := inp.lo.toRat
+  let hi := inp.hi.toRat
+  (if 0 ≤ lo then lo * (1 - d) else lo * (1 + d), if 0 ≤ hi then hi * (1 + d) else hi * (1 - d))
 
 /-- Raw (untrusted) certificate. -/
 structure RobustLit where
@@ -413,12 +424,17 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
   for inp in c.inputs, k in [0:c.inputs.size] do
     checkVector s!"inputs[{k}]" #[inp.lo, inp.hi] 2
     unless decide (inp.lo.toRat ≤ inp.hi.toRat) do throw s!"input {inp.name}: lo is above hi"
+    if let some d := inp.drift then
+      if d.den == 0 then throw s!"input {inp.name}: zero denominator in drift"
+      unless decide (0 ≤ d.toRat ∧ d.toRat < 1) do
+        throw s!"input {inp.name}: the drift must be from 0 to below 1 (a fraction: 1/50 = 2%)"
   if c.low.isNone ∧ c.high.isNone then throw "low, high: give at least one limit"
   let low := c.low.map RatLit.toRat
   let high := c.high.map RatLit.toRat
   if let some l := c.low then checkVector "low" #[l] 1
   if let some u := c.high then checkVector "high" #[u] 1
-  let box : Array (Interval ℚ) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
+  -- the ranges over the service life (with drift)
+  let box : Array (Interval ℚ) := c.inputs.map fun inp => ⟨inp.lifeRange.1, inp.lifeRange.2⟩
   let depth := c.split.getD 12
   if maxSplit < depth then throw s!"split: at most {maxSplit}"
   let I := Formula.enclose box f
@@ -430,7 +446,10 @@ def verifyRobust (c : RobustLit) : Except String VerifiedRobust := do
     | none => throw s!"formula: an input is missing, a divisor range contains 0, a square root {
         ""}range goes below 0, a logarithm range is not above 0, or a table is read outside its {
         ""}points (or its x do not increase)"
-    | some _ => throw (robustFixes f (c.inputs.map (·.name)) low high depth box)
+    | some _ =>
+      let aged := c.inputs.any (·.drift.isSome)
+      throw (robustFixes f (c.inputs.map (·.name)) low high depth box ++
+        if aged then " (The ranges include each input's drift over the service life.)" else "")
 
 /-- Parse a JSON string and `verifyRobust` it. -/
 def verifyRobustJson (s : String) : Except String VerifiedRobust := do

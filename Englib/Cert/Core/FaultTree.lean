@@ -143,10 +143,10 @@ def verifyFaultTree (c : FaultTreeLit) : Except String VerifiedFaultTree := do
   checkVector "limit" #[c.limit] 1
   let t ← parseFaultTree c.events.size c.top
   let p : ℕ → ℚ × ℚ := fun i =>
-    let e := c.events.getD i ⟨"", ⟨0, 1⟩, ⟨1, 1⟩⟩
+    let e := c.events.getD i ⟨"", ⟨0, 1⟩, ⟨1, 1⟩, none⟩
     (e.lo.toRat, e.hi.toRat)
   let b := FaultTree.bounds c.independent p t
-  let names : ℕ → String := fun i => (c.events.getD i ⟨s!"event {i}", ⟨0, 1⟩, ⟨1, 1⟩⟩).name
+  let names : ℕ → String := fun i => (c.events.getD i ⟨s!"event {i}", ⟨0, 1⟩, ⟨1, 1⟩, none⟩).name
   let single := c.singleFailure == some true
   let singleOk : Decidable (single = true → FaultTree.singlePoints t = []) := inferInstance
   let .isTrue hs := singleOk

@@ -153,6 +153,11 @@ these, the checker also gives advice.
 Each number is found by search, then computed again exactly at the value shown. It is advice,
 not a proof: it holds at that value, with the other inputs unchanged. The engineer decides.
 
+**Drift and ageing (`robust`).** An input may give a `drift`: how far its value may move over
+the service life, either way, as a fraction (`1/50` = 2%). The checker widens that input's
+range by it, so the proof covers the part when old as well as when new. The report names the
+inputs with drift.
+
 Kinds with room, sensitivity and fixes: `beam`, `braking`, `cable`, `deadweight`, `footing`,
 `grade`, `pipe-loss`, `risk`, `scaffold`, `spring`, `sprayer`, `stall`, `thermal-shock`,
 `torsion-box`. Kinds with a fix on failure: `bill`, `dosing`, `fatigue`, `hazard`, `landauer`,

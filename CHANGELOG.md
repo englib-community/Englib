@@ -6,6 +6,8 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Drift and ageing in `robust`: an input's `drift` (a fraction, either way) widens its range,
+  so the proof covers the whole service life. The report names the inputs with drift.
 - Testability (`Practice.Testability`, kind `testability`): faults and the tests that see
   them. Proved: every fault is seen by some test. The report also lists faults that no test
   tells apart (advice).

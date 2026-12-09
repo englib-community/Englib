@@ -2161,3 +2161,7 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"tests\":[{\"name\":\"T1\",\"sees\":[\"a\"]}]}" with
   | .error e => e.startsWith "1 of 2 faults are seen by no test: \"b\""
   | .ok _ => false)
+
+-- Drift: 10% drift widens 1 to 2 into 0.9 to 2.2.
+#guard (({ lo := ⟨1, 1⟩, hi := ⟨2, 1⟩, drift := some ⟨1, 10⟩ } : Cert.InputLit).lifeRange ==
+  (9 / 10, 11 / 5))
