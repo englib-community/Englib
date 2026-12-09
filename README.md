@@ -247,7 +247,8 @@ checkers. Domains never import each other (checked in CI); see
 | `Civil.Geotech.Consolidation` | clay that sinks slowly | how fast the pressure dies out; **safe computing steps** |
 | `Civil.Hydraulic.OpenChannel` | water with a free surface | least energy at the critical depth; **water can only jump up** |
 | `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
-| `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, head loss `r Q \|Q\|` | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
+| `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, a named head-loss law | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
+| `Civil.Hydraulic.HeadLossLaw` | head-loss laws by name and version: quadratic, Hazen–Williams (`r Q \|Q\|^0.852`) | **the head drop is within the tolerance of the true loss**, checked with fractions on each side of the power; the loss never gives energy back |
 | `Civil.Construction.Earthwork` | volumes of cut and fill | **the prismoidal formula is exact** for areas that vary as a parabola; end areas overestimate |
 | `Civil.Fire.SteelHeating` | steel heating in a fire | **steel never gets hotter than the gas**; thin members heat faster |
 | `Civil.Dynamics.Spectrum` | earthquake force on a simple structure | mass times spectral acceleration equals stiffness times spectral displacement |

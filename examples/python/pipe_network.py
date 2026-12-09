@@ -14,7 +14,9 @@ Networks (heads in m, flows in m³/s, resistances in s²/m⁵, Darcy–Weisbach
 ``r = 8 f L / (g π² D⁵)`` rounded to integers):
 * a branched network fed by one reservoir: exact, tolerance 0;
 * a looped network with two loops;
-* a looped network fed by two reservoirs.
+* a looped network fed by two reservoirs;
+* the two-loop layout with the Hazen–Williams law (``r Q |Q|^0.852``, flow exponent 1.852 from
+  the US EPA Draft EPANET 2.2 Users Manual, Table 3.1); its resistances are illustrative.
 
 Usage:
     python3 pipe_network.py            # build, check, print a summary
@@ -55,7 +57,16 @@ def two_reservoirs() -> PipeNetwork:
     return PipeNetwork(6, pipes, {0: F(55), 5: F(52)}, demands)
 
 
-NETWORKS = {"branched": branched(), "two_loops": two_loops(), "two_reservoirs": two_reservoirs()}
+def hazen_williams() -> PipeNetwork:
+    """The two-loop layout with the Hazen–Williams law (illustrative resistances)."""
+    pipes = [(0, 1, F(1500)), (1, 2, F(13000)), (2, 3, F(13000)), (1, 4, F(13000)),
+             (4, 3, F(13000)), (4, 5, F(26000)), (3, 6, F(26000)), (5, 6, F(26000))]
+    demands = [F(0), F(5, 1000), F(10, 1000), F(10, 1000), F(10, 1000), F(8, 1000), F(7, 1000)]
+    return PipeNetwork(7, pipes, {0: F(60)}, demands, law="hazen-williams")
+
+
+NETWORKS = {"branched": branched(), "two_loops": two_loops(), "two_reservoirs": two_reservoirs(),
+            "hazen_williams": hazen_williams()}
 
 
 def tampered(certs: dict[str, dict]) -> dict[str, dict]:
@@ -70,6 +81,9 @@ def tampered(certs: dict[str, dict]) -> dict[str, dict]:
     c = copy.deepcopy(certs["two_reservoirs"])
     c["reservoirs"][1]["head"] = {"num": 60, "den": 1}  # another reservoir level
     bad["reservoir_head"] = c
+    c = copy.deepcopy(certs["hazen_williams"])
+    del c["law"]  # the same state checked with the quadratic law
+    bad["wrong_law"] = c
     return bad
 
 

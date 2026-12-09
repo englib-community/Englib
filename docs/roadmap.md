@@ -185,9 +185,9 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - `examples/python/design_code_gas_pipe.py`: 49 CFR 192.105, 192.111, 192.113 and 192.115
     (United States), copied from the Cornell LII text on 2026-12-06, because the official eCFR
     could not be read that day.
-- **Explicit laws**: design checks name their law and version (done); next: the
-  head-loss law of pipe networks (today fixed to `r Q |Q|`), the N−1 criterion,
-  and more member laws (a design code only with its edition and clause).
+- **Explicit laws**: design checks name their law and version (done); head-loss laws of pipe
+  networks, quadratic and Hazen–Williams (done: `HeadLossLaw`); the N−1 criterion (done:
+  `dc-power-flow`); next: more member laws (a design code only with its edition and clause).
 - **Graph** (done): the connectivity checker is complete, so `Connected` is
   decidable.
 - **Civil**:

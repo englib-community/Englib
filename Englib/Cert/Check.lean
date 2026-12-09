@@ -1718,10 +1718,12 @@ def run (args : List String) : IO UInt32 := do
       | .ok V =>
         let tol := toString V.tol
         let supply := toString (∑ i, V.state.supply i)
+        let law := s!"{V.law.name} {V.law.version}"
         report true [("kind", kind), ("verdict", "steady-state"), ("nodes", V.n),
-          ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply)]
-          (s!"  (steady state: continuity exact, energy within {tol} per pipe; " ++
-            s!"total supply = total demand = {supply}; nodes = {V.n})")
+          ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply),
+          ("law", law)]
+          (s!"  (steady state: continuity exact, energy within {tol} per pipe " ++
+            s!"(head-loss law {law}); total supply = total demand = {supply}; nodes = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

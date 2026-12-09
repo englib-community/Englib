@@ -129,8 +129,40 @@ def Valid (S : G.State) : Prop :=
 /-- Every line within its thermal limit. -/
 def WithinLimits (S : G.State) : Prop := ∀ j, |S.flow j| ≤ G.limit j
 
-instance [DecidableEq K] (S : G.State) : Decidable S.Valid := by
-  unfold Valid; infer_instance
+/-- The power on line `j`, reading the line from the array `E` (one step each; fast on large
+grids). With `E` the grid's lines, it is `flow` (`flowFast_eq`). -/
+def flowFast (S : G.State) (E : Array (Edge n)) (j : Fin G.graph.numEdges) : K :=
+  match E[j.val]? with
+  | some e => G.susceptance j * (S.angle e.u - S.angle e.v)
+  | none => 0
+
+/-- Reading the lines from their array gives the same flows. -/
+theorem flowFast_eq (S : G.State) : S.flowFast G.graph.edges.toArray = S.flow := by
+  funext j; simp [flowFast, flow, FinGraph.edge]
+
+end State
+
+/-- Kirchhoff's law at every bus but the slack, for flows `q` and injections `P`, checked in
+one pass over the lines and one over the buses (fast on large grids). -/
+def kclB [DecidableEq K] (G : DCGrid n K) (q : Fin G.graph.numEdges → K) (P : Fin n → K) :
+    Bool :=
+  let A := G.graph.outflowArr q
+  (List.finRange n).all fun i => decide (i = G.slack) || decide (A[i.val]?.getD 0 = P i)
+
+/-- **The one-pass check is exact.** -/
+theorem kclB_iff [DecidableEq K] (q : Fin G.graph.numEdges → K) (P : Fin n → K) :
+    G.kclB q P = true ↔ ∀ i, i ≠ G.slack → G.graph.netOutflow q i = P i := by
+  simp only [kclB, List.all_eq_true, List.mem_finRange, true_implies, Bool.or_eq_true,
+    decide_eq_true_eq, FinGraph.outflowArr_eq]
+  exact forall_congr' fun i => by tauto
+
+namespace State
+
+/-- Whether a state is valid is decided in one pass (fast on large grids). -/
+instance [DecidableEq K] (S : G.State) : Decidable S.Valid :=
+  decidable_of_iff (S.angle G.slack = 0 ∧
+      G.kclB (S.flowFast G.graph.edges.toArray) G.injection = true)
+    (by rw [kclB_iff, flowFast_eq]; rfl)
 
 instance (S : G.State) : Decidable S.WithinLimits := by
   unfold WithinLimits; infer_instance
@@ -200,9 +232,12 @@ def WithinLimitsWithout (S : G.State) (k : Fin G.graph.numEdges)
     (F : Fin G.graph.numEdges → K) : Prop :=
   ∀ j, j ≠ k → |S.flow j| ≤ F j
 
+/-- Whether a state is valid after the outage of line `k` is decided in one pass. -/
 instance [DecidableEq K] (S : G.State) (k : Fin G.graph.numEdges) :
-    Decidable (S.ValidWithout k) := by
-  unfold ValidWithout; infer_instance
+    Decidable (S.ValidWithout k) :=
+  decidable_of_iff (S.angle G.slack = 0 ∧ G.kclB (fun j => if j = k then 0 else
+      S.flowFast G.graph.edges.toArray j) G.injection = true)
+    (by rw [kclB_iff, flowFast_eq]; rfl)
 
 instance (S : G.State) (k : Fin G.graph.numEdges) (F : Fin G.graph.numEdges → K) :
     Decidable (S.WithinLimitsWithout k F) := by
@@ -297,8 +332,10 @@ law at every other bus). -/
 def ValidFor (S : G.State) (P : Fin n → K) : Prop :=
   S.angle G.slack = 0 ∧ ∀ i, i ≠ G.slack → G.graph.netOutflow S.flow i = P i
 
-instance [DecidableEq K] (S : G.State) (P : Fin n → K) : Decidable (S.ValidFor P) := by
-  unfold ValidFor; infer_instance
+/-- Whether a state is valid for the injections `P` is decided in one pass. -/
+instance [DecidableEq K] (S : G.State) (P : Fin n → K) : Decidable (S.ValidFor P) :=
+  decidable_of_iff (S.angle G.slack = 0 ∧ G.kclB (S.flowFast G.graph.edges.toArray) P = true)
+    (by rw [kclB_iff, flowFast_eq]; rfl)
 
 end State
 

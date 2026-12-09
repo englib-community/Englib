@@ -34,6 +34,8 @@ branched networks).
 * `PipeNetwork.State`: pipe flows and nodal heads; `State.supply`: the water
   each reservoir delivers.
 * `PipeNetwork.State.Valid tol` (decidable over `ℚ`).
+* `PipeNetwork.State.Balanced`: continuity and reservoir heads only, for any head-loss law
+  (`Civil.Hydraulic.HeadLossLaw`).
 
 ## Main statements
 
@@ -114,6 +116,18 @@ def supply (S : N.State) (i : Fin n) : K :=
 def drop (S : N.State) (j : Fin N.graph.numEdges) : K :=
   S.head (N.graph.edge j).u - S.head (N.graph.edge j).v
 
+/-- The head drop along pipe `j`, reading the pipe from the array `E` (one step each; fast
+on large networks). With `E` the network's pipes, it is `drop` (`dropFast_eq`). -/
+def dropFast (S : N.State) (E : Array (Edge n)) (j : Fin N.graph.numEdges) : K :=
+  match E[j.val]? with
+  | some e => S.head e.u - S.head e.v
+  | none => 0
+
+/-- Reading the pipes from their array gives the same head drop. -/
+theorem dropFast_eq (S : N.State) (j : Fin N.graph.numEdges) :
+    S.dropFast N.graph.edges.toArray j = S.drop j := by
+  simp [dropFast, drop, FinGraph.edge]
+
 /-- A valid state within tolerance `tol`: continuity at every junction,
 reservoir heads as given, and every pipe's head drop within `tol` of its
 head loss. -/
@@ -125,7 +139,61 @@ def Valid (S : N.State) (tol : K) : Prop :=
 instance [DecidableEq K] (S : N.State) (tol : K) : Decidable (S.Valid tol) := by
   unfold Valid; infer_instance
 
+/-- **Balanced**: continuity at every junction and reservoir heads as given. This part does not
+depend on the head-loss law. -/
+def Balanced (S : N.State) : Prop :=
+  (∀ i, N.reservoir i = false → N.graph.netOutflow S.flow i = -N.demand i) ∧
+    ∀ i, N.reservoir i = true → S.head i = N.reservoirHead i
+
+instance [DecidableEq K] (S : N.State) : Decidable S.Balanced := by
+  unfold Balanced; infer_instance
+
+/-- The balance check as one pass over the pipes, then one pass over the nodes (fast on large
+networks). -/
+def balancedB [DecidableEq K] (S : N.State) : Bool :=
+  let A := N.graph.outflowArr S.flow
+  (List.finRange n).all fun i =>
+    if N.reservoir i then decide (S.head i = N.reservoirHead i)
+    else decide (A[i.val]?.getD 0 = -N.demand i)
+
 variable {S : N.State} {tol : K}
+
+/-- **The fast check is sound**: when it says yes, the state is balanced. -/
+theorem balanced_of_balancedB [DecidableEq K] (h : S.balancedB = true) : S.Balanced := by
+  simp only [balancedB, List.all_eq_true, List.mem_finRange, true_implies] at h
+  constructor
+  · intro i hr
+    have := h i
+    rw [hr] at this
+    simp only [Bool.false_eq_true, ite_false, decide_eq_true_eq] at this
+    rwa [FinGraph.outflowArr_eq] at this
+  · intro i hr
+    have := h i
+    rw [hr] at this
+    simpa using this
+
+/-- A valid state is balanced. -/
+theorem Valid.balanced (h : S.Valid tol) : S.Balanced := ⟨h.1, h.2.1⟩
+
+/-- A balanced state conserves water, with injections `supply − demand`. -/
+theorem Balanced.conserves (h : S.Balanced) :
+    N.graph.Conserves S.flow fun i => S.supply i - N.demand i := by
+  intro i
+  unfold supply
+  by_cases hr : N.reservoir i = true
+  · simp [hr]
+  · simp [hr, h.1 i (by simpa using hr)]
+
+/-- **Mass balance** (any head-loss law): the reservoirs supply exactly the total demand. -/
+theorem Balanced.total_supply (h : S.Balanced) : ∑ i, S.supply i = ∑ i, N.demand i := by
+  have := h.conserves.sum_eq_zero
+  rw [Finset.sum_sub_distrib, sub_eq_zero] at this
+  exact this
+
+/-- **Power balance** (Tellegen, any head-loss law). -/
+theorem Balanced.power_balance (h : S.Balanced) :
+    ∑ j, S.flow j * S.drop j = ∑ i, S.head i * (S.supply i - N.demand i) :=
+  h.conserves.tellegen S.head
 
 /-- A valid state conserves water, with injections `supply − demand`. -/
 theorem Valid.conserves (h : S.Valid tol) :

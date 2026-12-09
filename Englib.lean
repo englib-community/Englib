@@ -238,6 +238,7 @@ import Englib.Civil.Geotech.Consolidation
 import Englib.Civil.Geotech.EarthPressure
 import Englib.Civil.Geotech.Footing
 import Englib.Civil.Geotech.Seepage
+import Englib.Civil.Hydraulic.HeadLossLaw
 import Englib.Civil.Hydraulic.OpenChannel
 import Englib.Civil.Hydraulic.PipeNetwork
 import Englib.Civil.Hydrology.Reservoir

@@ -65,14 +65,6 @@ structure MemberLit where
   secondMoment : RatLit
   deriving FromJson, ToJson, Repr, Inhabited
 
-/-- A law, by exact name and version. -/
-structure LawLit where
-  /-- Name of the law. -/
-  name : String
-  /-- Version of the law. -/
-  version : Nat
-  deriving FromJson, ToJson, Repr, DecidableEq
-
 /-- The only strength law so far: `|N| ≤ A σ_allow` (`Mesh.StrengthOK`). -/
 def allowableStressV1 : LawLit := ⟨"allowable-stress", 1⟩
 

@@ -107,6 +107,24 @@
     "tolerance": {
       "$ref": "#/$defs/rat",
       "description": "Bound on |H_u - H_v - r Q |Q|| for every pipe."
+    },
+    "law": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "description": "Head-loss law (default quadratic, version 1): quadratic 1 or hazen-williams 1.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   }
 }

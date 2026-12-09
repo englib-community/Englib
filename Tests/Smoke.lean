@@ -2305,6 +2305,18 @@ def secondSourceEntry : Cert.DeratedLit where
   | .ok _ => false
   | .error e => (e.splitOn "post is in the way").length > 1)
 
+-- Head-loss laws: 0.36 ^ 0.852 is about 0.419. The checker accepts 0.4 below it and 0.5 above
+-- it (checked with whole powers), and refuses 0.3 as the value above it.
+#guard Cert.pipeOk HeadLossLaw.hazenWilliamsV1 1 (36 / 100) (2 / 10) 1 (4 / 10) (5 / 10)
+#guard !(Cert.pipeOk HeadLossLaw.hazenWilliamsV1 1 (36 / 100) (2 / 10) 1 (4 / 10) (3 / 10))
+-- The quadratic law: a flow of 2 through a resistance of 3 loses 12; a drop of 12 passes with
+-- tolerance 0, a drop of 11 does not.
+#guard Cert.pipeOk HeadLossLaw.quadraticV1 3 2 12 0 2 2
+#guard !(Cert.pipeOk HeadLossLaw.quadraticV1 3 2 11 0 2 2)
+-- One-pass balance: on the path 0 → 1 → 2 with flows 5 and 3, node 1 has net outflow -2.
+#guard (FinGraph.outflowArr (⟨[⟨0, 1, by decide⟩, ⟨1, 2, by decide⟩]⟩ : FinGraph 3)
+  (R := ℚ) (fun j => if j.val = 0 then 5 else 3)).toList == [5, -2, -3]
+
 -- Logic levels: a 3.3 V output (high at least 2.9 V) is read as high by a TTL input (2 V), not
 -- by a 5 V CMOS input (3.5 V).
 #guard decide (LogicLevels.Ok ⟨2 / 5, 29 / 10, 33 / 10⟩ (LogicLevels.Input.ttl (11 / 2)) 0)

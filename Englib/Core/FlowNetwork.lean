@@ -8,6 +8,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 import Englib.Core.Graph
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Flows on networks: conservation and Tellegen's theorem
@@ -85,9 +86,77 @@ outflow equals the injection (continuity, Kirchhoff's current law). -/
 def Conserves (q : Fin g.numEdges → R) (s : Fin n → R) : Prop :=
   ∀ i, g.netOutflow q i = s i
 
+
+/-- What edge `j` adds to the net outflow of vertex `i`. -/
+def contrib (q : Fin g.numEdges → R) (j : Fin g.numEdges) (i : Fin n) : R :=
+  (if (g.edge j).u = i then q j else 0) - (if (g.edge j).v = i then q j else 0)
+
+/-- One edge added to the running totals: its flow leaves `u` and enters `v`. The edges are
+read from the array `E` (one step each, unlike the list). -/
+def addEdge (E : Array (Edge n)) (q : Fin g.numEdges → R) (A : Array R) (j : Fin g.numEdges) :
+    Array R :=
+  match E[j.val]? with
+  | some e => (A.modify e.u (· + q j)).modify e.v (· - q j)
+  | none => A
+
+/-- **The net outflow of every vertex, in one pass over the edges** (fast on large networks). -/
+def outflowArr (q : Fin g.numEdges → R) : Array R :=
+  let E := g.edges.toArray
+  (List.finRange g.numEdges).foldl (g.addEdge E q) (Array.replicate n 0)
+
+/-- Adding one edge keeps the size and adds its share at each vertex. -/
+theorem addEdge_spec (q : Fin g.numEdges → R) (A : Array R) (hA : A.size = n)
+    (j : Fin g.numEdges) (i : Fin n) :
+    (g.addEdge g.edges.toArray q A j).size = n ∧
+      (g.addEdge g.edges.toArray q A j)[i.val]?.getD 0 = A[i.val]?.getD 0 + g.contrib q j i := by
+  have hE : g.edges.toArray[j.val]? = some (g.edge j) := by simp [FinGraph.edge]
+  have hi : i.val < A.size := hA ▸ i.isLt
+  refine ⟨by simp [addEdge, hA], ?_⟩
+  simp only [addEdge, hE, contrib, Array.getElem?_modify, Array.getElem?_eq_getElem hi]
+  split_ifs <;> simp_all [Fin.ext_iff]
+  ring
+
+/-- After a list of edges, each total is the start value plus the shares of those edges. -/
+theorem foldl_addEdge (q : Fin g.numEdges → R) (L : List (Fin g.numEdges)) :
+    ∀ (A : Array R), A.size = n → ∀ i : Fin n,
+      (L.foldl (g.addEdge g.edges.toArray q) A).size = n ∧
+        (L.foldl (g.addEdge g.edges.toArray q) A)[i.val]?.getD 0 =
+          A[i.val]?.getD 0 + (L.map fun j => g.contrib q j i).sum := by
+  induction L with
+  | nil => intro A hA i; simp [hA]
+  | cons j L ih =>
+    intro A hA i
+    obtain ⟨hs, hv⟩ := g.addEdge_spec q A hA j i
+    obtain ⟨hs', hv'⟩ := ih (g.addEdge g.edges.toArray q A j) hs i
+    refine ⟨by simpa using hs', ?_⟩
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+    rw [hv', hv]; ring
+
+/-- **The one-pass totals are the net outflows.** -/
+theorem outflowArr_eq (q : Fin g.numEdges → R) (i : Fin n) :
+    (g.outflowArr q)[i.val]?.getD 0 = g.netOutflow q i := by
+  obtain ⟨_, h⟩ := g.foldl_addEdge q (List.finRange g.numEdges) (Array.replicate n 0)
+    (by simp) i
+  rw [outflowArr, h]
+  have h0 : (Array.replicate n (0 : R))[i.val]?.getD 0 = 0 := by simp
+  rw [h0, zero_add, netOutflow, ← List.sum_ofFn, List.ofFn_eq_map]
+  rfl
+
+/-- The balance check as one pass over the edges, then one pass over the vertices (fast on
+large networks). -/
+def conservesB [DecidableEq R] (q : Fin g.numEdges → R) (s : Fin n → R) : Bool :=
+  let A := g.outflowArr q
+  (List.finRange n).all fun i => decide (A[i.val]?.getD 0 = s i)
+
+/-- **The fast check is exact**: it says yes exactly when the flow conserves `s`. -/
+theorem conservesB_iff [DecidableEq R] (q : Fin g.numEdges → R) (s : Fin n → R) :
+    g.conservesB q s = true ↔ g.Conserves q s := by
+  simp [conservesB, Conserves, outflowArr_eq]
+
+/-- Whether a flow conserves `s` is decided by the fast check. -/
 instance [DecidableEq R] (q : Fin g.numEdges → R) (s : Fin n → R) :
-    Decidable (g.Conserves q s) := by
-  unfold Conserves; infer_instance
+    Decidable (g.Conserves q s) :=
+  decidable_of_iff _ (g.conservesB_iff q s)
 
 /-- **Tellegen's identity**: for any potentials `p`,
 `Σᵢ p i · netOutflow q i = Σₑ q e · (p u − p v)`. -/

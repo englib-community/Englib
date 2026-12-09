@@ -456,6 +456,7 @@
     "Civil.Geotech.Seepage": "400502",
     "Civil.Hydraulic.OpenChannel": "400513",
     "Civil.Hydraulic.PipeNetwork": "400513",
+    "Civil.Hydraulic.HeadLossLaw": "400513",
     "Civil.Hydrology.Reservoir": "400513",
     "Civil.Materials.ConcreteMix": "400505",
     "Civil.Pavement": "400599",

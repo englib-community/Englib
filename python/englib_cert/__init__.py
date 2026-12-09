@@ -823,15 +823,22 @@ def ct_lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
 # Water distribution networks (kind = "pipe-network")
 # ---------------------------------------------------------------------------
 
+#: Head-loss laws Englib knows: name -> (version, exponent of |Q|), ``h = r Q |Q|^e``.
+#: Flow exponents from the US EPA Draft EPANET 2.2 Users Manual (2019), Table 3.1.
+HEAD_LOSS_LAWS = {"quadratic": (1, Fraction(1)), "hazen-williams": (1, Fraction(213, 250))}
+
+
 @dataclass
 class PipeNetwork:
-    """Pipes ``(u, v, r)`` with head loss ``r Q |Q|``; reservoirs ``{node: head}``;
-    demand per node. Coherent units, e.g. m, m³/s, s²/m⁵."""
+    """Pipes ``(u, v, r)`` with head loss ``r Q |Q|^e`` (``law``: ``"quadratic"``, e = 1, or
+    ``"hazen-williams"``, e = 0.852); reservoirs ``{node: head}``; demand per node. Coherent
+    units, e.g. m, m³/s and the matching resistance."""
 
     n: int
     pipes: list[tuple[int, int, Fraction]]
     reservoirs: dict[int, Fraction]
     demands: list[Fraction]
+    law: str = "quadratic"
 
 
 def _solve_dense(M: list[list[float]], b: list[float]) -> list[float]:
@@ -851,6 +858,7 @@ def _solve_dense(M: list[list[float]], b: list[float]) -> list[float]:
 
 def solve_pipe_network(net: PipeNetwork, iters: int = 100) -> tuple[list[float], list[float]]:
     """Floating-point steady state by Newton's method (untrusted): flows and heads."""
+    ex = float(HEAD_LOSS_LAWS[net.law][1])
     m, junctions = len(net.pipes), [i for i in range(net.n) if i not in net.reservoirs]
     col = {i: m + k for k, i in enumerate(junctions)}
     Q = [0.01] * m
@@ -863,12 +871,12 @@ def solve_pipe_network(net: PipeNetwork, iters: int = 100) -> tuple[list[float],
         F, J = [], []
         for e, (u, v, r) in enumerate(net.pipes):
             row = [0.0] * (m + len(junctions))
-            row[e] = -2 * float(r) * max(abs(Q[e]), 1e-9)
+            row[e] = -(1 + ex) * float(r) * max(abs(Q[e]), 1e-9) ** ex
             if u in col:
                 row[col[u]] += 1
             if v in col:
                 row[col[v]] -= 1
-            F.append(H[u] - H[v] - float(r) * Q[e] * abs(Q[e]))
+            F.append(H[u] - H[v] - float(r) * Q[e] * abs(Q[e]) ** ex)
             J.append(row)
         for i in junctions:
             row = [0.0] * (m + len(junctions))
@@ -896,7 +904,16 @@ def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
     close loops, computes all other flows **exactly** from continuity on a
     spanning forest rooted at the reservoirs, and propagates heads exactly
     along that forest. Only loop-closing pipes keep an energy residual; the
-    tolerance is the largest residual (zero for branched networks)."""
+    tolerance is the largest residual (zero for branched networks with the quadratic law; with
+    another law, the losses are rounded and a small margin is added)."""
+    version, ex = HEAD_LOSS_LAWS[net.law]
+    exact = ex == 1
+
+    def loss_of(r: Fraction, q: Fraction) -> Fraction:
+        if exact:
+            return r * q * abs(q)
+        return r * q * Fraction(round(float(abs(q)) ** float(ex) * 10**15), 10**15)
+
     Qf, _ = solve_pipe_network(net)
     m = len(net.pipes)
     incident: list[list[int]] = [[] for _ in range(net.n)]
@@ -939,12 +956,17 @@ def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
         if e is None:
             continue
         u, v, r = net.pipes[e]
-        loss = r * Q[e] * abs(Q[e])
+        loss = loss_of(r, Q[e])
         H[i] = H[u] - loss if v == i else H[v] + loss
-    residual = max((abs(H[u] - H[v] - r * Q[e] * abs(Q[e])) for e, (u, v, r) in enumerate(net.pipes)),
+        if not exact:  # keep the numbers short: the tolerance covers the rounding
+            H[i] = Fraction(round(H[i] * 10**12), 10**12)
+    residual = max((abs(H[u] - H[v] - loss_of(r, Q[e])) for e, (u, v, r) in enumerate(net.pipes)),
                    default=Fraction(0))
+    if not exact:  # margin for the rounded powers
+        residual += Fraction(1, 10**9) * max((abs(loss_of(r, Q[e])) for e, (_, _, r)
+                                             in enumerate(net.pipes)), default=Fraction(1))
     tol = Fraction(-((-residual * 10**12) // 1), 10**12)  # round up to 1e-12
-    return {
+    out = {
         "kind": "pipe-network",
         "pipes": [{"u": u, "v": v, "resistance": _rat(r)} for u, v, r in net.pipes],
         "reservoirs": [{"node": i, "head": _rat(h)} for i, h in net.reservoirs.items()],
@@ -953,6 +975,9 @@ def pipe_network_certificate(net: PipeNetwork, max_den: int = 10**9) -> dict:
         "heads": [_rat(H[i]) for i in range(net.n)],
         "tolerance": _rat(tol),
     }
+    if net.law != "quadratic":
+        out["law"] = {"name": net.law, "version": version}
+    return out
 
 
 # ---------------------------------------------------------------------------

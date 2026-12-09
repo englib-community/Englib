@@ -326,4 +326,12 @@ def adviseOk (f : Array ℚ → ℚ) (xs : Array (String × ℚ)) (limit : ℚ) 
       {", ".intercalate ((sens.mergeSort (fun a b => b.1 ≤ a.1)).map (·.2))}"
   return use ++ mText ++ sText
 
+/-- A law, by exact name and version, as written in a certificate (`{"name", "version"}`). -/
+structure LawLit where
+  /-- Name of the law. -/
+  name : String
+  /-- Version of the law. -/
+  version : Nat
+  deriving FromJson, ToJson, Repr, DecidableEq, Inhabited
+
 end Englib.Cert

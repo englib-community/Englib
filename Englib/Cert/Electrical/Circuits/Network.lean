@@ -186,9 +186,10 @@ def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElect
         else throw "branches: the circuit is not connected"
       else
         let kcl (part : String) (q : Fin k.graph.numEdges → ℚ) (inj : Fin n → ℚ) :=
-          (List.finRange n).find? (fun i => k.graph.netOutflow q i ≠ inj i) |>.map fun i =>
+          let out := k.graph.outflowArr q
+          (List.finRange n).find? (fun i => out[i.val]?.getD 0 ≠ inj i) |>.map fun i =>
             s!"node {i}: the currents do not add up (Kirchhoff's current law, {part}). The \
-              current leaving it is {showShort (k.graph.netOutflow q i)}, but it should be the \
+              current leaving it is {showShort (out[i.val]?.getD 0)}, but it should be the \
               current injected there, {showShort (inj i)}"
         let ohm (part : String) (lhs rhs : Fin k.graph.numEdges → ℚ) :=
           (List.finRange k.graph.numEdges).find? (fun j => lhs j ≠ rhs j) |>.map fun j =>

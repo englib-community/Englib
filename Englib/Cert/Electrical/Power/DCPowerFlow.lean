@@ -313,10 +313,11 @@ def verifyDCPowerFlow (c : DCPowerFlowLit) : Except String VerifiedDCPowerFlow :
     let state : grid.State := ⟨fun i => vecEntry c.angles i⟩
     -- specific diagnostics first
     unless decide (state.angle slack = 0) do throw s!"angles[{slack}]: the slack angle must be 0"
+    let outflow := grid.graph.outflowArr (state.flowFast grid.graph.edges.toArray)
     if let some i := (List.finRange n).find? fun i =>
-        i ≠ slack ∧ grid.graph.netOutflow state.flow i ≠ grid.injection i then
+        i ≠ slack ∧ outflow[i.val]?.getD 0 ≠ grid.injection i then
       throw s!"Kirchhoff's current law fails at bus {i}: \
-        outflow {grid.graph.netOutflow state.flow i}, injection {grid.injection i}"
+        outflow {outflow[i.val]?.getD 0}, injection {grid.injection i}"
     if let some j := (List.finRange graph.numEdges).find? fun j =>
         ¬ |state.flow j| ≤ grid.limit j then
       throw s!"lines[{j}]: flow {showShort (state.flow j)} exceeds the limit \

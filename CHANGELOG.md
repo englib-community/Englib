@@ -6,6 +6,15 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Head-loss laws by name and version (`Civil.Hydraulic.HeadLossLaw`): `pipe-network` takes an
+  optional `law`, `quadratic` 1 (the default, as before) or `hazen-williams` 1 (flow exponent
+  1.852, from the US EPA Draft EPANET 2.2 Users Manual, Table 3.1). The checker proves two
+  fractions lie on each side of `|Q|^0.852` and checks the head drop against both. The balance
+  theorems now hold for any law.
+- Network balances are computed in one pass over the edges, with a proof
+  (`FinGraph.outflowArr_eq`). Pipe networks, DC power flow (and its N−1 checks), circuits and
+  flow balances used to add up every edge for every node: 40,000 pipes now take 8 s, 40,000
+  buses 9 s.
 - End of life (`Practice.EndOfLife`, kind `end-of-life`): the share of a product's mass that is
   reused or recycled meets the target. A refusal names the fewest parts that would close the
   gap. `radioactive-decay` is also documented for pollutants that break down at a steady rate.

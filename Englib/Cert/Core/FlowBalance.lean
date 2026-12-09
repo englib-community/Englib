@@ -196,8 +196,9 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
       unless decide (N.q j ≤ k) do
         throw s!"line {w.id}: carries {showDec (N.q j) 4}, more than its capacity \
           {showDec k 4}"
+  let outA := N.g.outflowArr N.q
   for i in List.finRange n do
-    let out := N.g.netOutflow N.q i
+    let out := outA[i.val]?.getD 0
     unless decide (out = N.s i) do
       let v := c.nodes[i]!
       let what := if v.type = "source" then
