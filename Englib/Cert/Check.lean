@@ -123,6 +123,7 @@ import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
+import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Risk
 import Englib.Cert.Resources.Nuclear.Containment
@@ -764,7 +765,32 @@ def run (args : List String) : IO UInt32 := do
         fields are in schemas/)"
       report false [("kind", kind), ("error", e)] s!": {e}"
       continue
-    if let some r := simpleKind kind contents then
+    if kind == "requirements" then
+      -- check each certificate it points to (relative to this file), then the tracing
+      let dir := (System.FilePath.mk path).parent.getD "."
+      let lit := Json.parse contents >>= fromJson? (α := RequirementsLit)
+      let mut results : List (String × Option String) := []
+      for ref in (lit.toOption.map requirementCertificates).getD [] do
+        let why ← try
+            let txt ← IO.FS.readFile (dir / ref)
+            let k := (certKind txt).toOption.getD "truss-equilibrium"
+            pure <| match simpleKind k txt with
+              | some (.ok _) => none
+              | some (.error e) => some e
+              | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
+          catch _ => pure (some "cannot read the file")
+        results := (ref, why) :: results
+      let certs := fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked")
+      match lit >>= fun c => verifyRequirements c certs with
+      | .ok V =>
+        let ev := V.unchecked
+        report true [("kind", kind), ("verdict", "traced"), ("evidenceNeeded", toJson ev)]
+          s!"  ({V.n} requirements, each shown or split; Englib certificates checked: \
+            {V.certificates}; evidence still needed: {ev})"
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if let some r := simpleKind kind contents then
       match r with
       | .ok (verdict, msg, evidence) =>
         report true [("kind", kind), ("verdict", verdict), ("evidenceNeeded", toJson evidence)]

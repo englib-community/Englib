@@ -1,0 +1,54 @@
+{
+ "kind": "requirements",
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "The rover weighs at most 200 kg, each subsystem within its share",
+   "evidence": [
+    {
+     "method": "certificate",
+     "ref": "valid_budget_rover.json"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "text": "The rover survives a 0.5 m drop"
+  },
+  {
+   "id": "R2.1",
+   "text": "The arm survives a 0.5 m drop",
+   "parent": "R2",
+   "evidence": [
+    {
+     "method": "test",
+     "ref": "T-12",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "id": "R2.2",
+   "text": "The chassis survives a 0.5 m drop",
+   "parent": "R2",
+   "evidence": [
+    {
+     "method": "analysis",
+     "ref": "A-7",
+     "status": "passed"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "text": "The battery lasts 4 hours",
+   "evidence": [
+    {
+     "method": "test",
+     "ref": "T-15",
+     "status": "passed"
+    }
+   ]
+  }
+ ]
+}

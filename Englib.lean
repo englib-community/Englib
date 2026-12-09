@@ -174,6 +174,7 @@ import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.Margin
+import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Risk
 import Englib.Cert.Resources.Nuclear.Containment
 import Englib.Cert.Resources.Nuclear.CoreCooling
@@ -529,6 +530,7 @@ import Englib.Practice.Estimate
 import Englib.Practice.Grading
 import Englib.Practice.Margin
 import Englib.Practice.Pareto
+import Englib.Practice.Requirements
 import Englib.Practice.Risk
 import Englib.Practice.Rounding
 import Englib.Practice.Tolerance

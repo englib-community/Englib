@@ -101,6 +101,7 @@
         "ramp",
         "recycling",
         "remediation",
+        "requirements",
         "retaining-wall",
         "reverberation",
         "risk",
@@ -1551,6 +1552,21 @@
       },
       "then": {
         "$ref": "remediation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "requirements"
+          }
+        }
+      },
+      "then": {
+        "$ref": "requirements.schema.json"
       }
     },
     {

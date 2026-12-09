@@ -121,7 +121,7 @@ and what to add. Most useful first.
 1. **Budgets** (done: `budget`). Mass, power, heat, data rate, delay and cost add up over the parts of a system.
    Check that each subsystem stays within its share and that the shares fit the total, at
    every level of a tree of subsystems. Advice: which part uses the most, and the room left.
-2. **Requirements traced to evidence.** Each requirement points to the parts that meet it and
+2. **Requirements traced to evidence** (done: `requirements`). Each requirement points to the parts that meet it and
    to its proof: an Englib certificate, a test, an inspection. Check that none is left
    without evidence, that each certificate passes, and list what is still missing.
 3. **Failure modes (FMEA).** A table of how each part can fail, how bad that is and how likely.

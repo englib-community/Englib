@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Requirements traced to evidence (`Practice.Requirements`, kind `requirements`): each
+  requirement is shown by evidence (an Englib certificate, checked in the same run, or a test,
+  analysis, inspection or demonstration) or split into requirements that are. Proved: every
+  requirement leads down to passing evidence. A refusal lists the requirements not shown yet
+  and why.
 - Budgets (`Practice.Budget`, kind `budget`): a quantity that adds up (mass, power, cost) over a
   tree of subsystems, with margins for what is not yet known. Proved: every total is within its
   allocation, the parts' shares fit within their parent's, and nothing is counted twice or

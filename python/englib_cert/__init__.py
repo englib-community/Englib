@@ -2884,6 +2884,22 @@ def budget_certificate(items, *, quantity, unit) -> dict:
     return {"kind": "budget", "quantity": quantity, "unit": unit, "items": out}
 
 
+def requirements_certificate(requirements) -> dict:
+    """A ``requirements`` certificate: a list of dicts with ``id``, ``text`` and, if needed,
+    ``parent`` (listed before) and ``evidence``: dicts with ``method`` (``certificate``,
+    ``test``, ``analysis``, ``inspection``, ``demonstration``), ``ref`` and, except for
+    certificates, ``status`` (``passed``, ``failed``, ``open``)."""
+    out = []
+    for r in requirements:
+        d = {"id": r["id"], "text": r["text"]}
+        if r.get("parent") is not None:
+            d["parent"] = r["parent"]
+        if r.get("evidence"):
+            d["evidence"] = [dict(e) for e in r["evidence"]]
+        out.append(d)
+    return {"kind": "requirements", "requirements": out}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

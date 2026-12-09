@@ -134,6 +134,7 @@ def knownFields : List (String × List String) := [
   ("ramp", ["kind", "maxSlope", "rise", "run"]),
   ("recycling", ["generated", "kind", "recycled", "target"]),
   ("remediation", ["kind", "rate", "start", "target", "time"]),
+  ("requirements", ["kind", "requirements"]),
   ("retaining-wall", ["arm", "factor", "friction", "height", "k", "kind", "soil", "weight"]),
   ("reverberation", ["area", "coefficient", "kind", "maxTime", "volume"]),
   ("risk", ["causes", "kind", "limit", "parts"]),

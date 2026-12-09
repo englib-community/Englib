@@ -2103,3 +2103,17 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"own\":{\"num\":50,\"den\":1}}]}" with
   | .error e => e.startsWith "mass: \"rover\" uses 60 kg"
   | .ok _ => false)
+
+-- Requirements: R1 split into R1.1 (tested, passed) passes; with R1.1 open it fails, naming it.
+#guard (Cert.verifyRequirements { kind := "requirements", requirements := #[
+  { id := "R1", text := "a" },
+  { id := "R1.1", text := "b", parent := some "R1",
+    evidence := some #[{ method := "test", ref := "T1", status := some "passed" }] }] }
+  (fun _ => none) |>.toOption |>.isSome)
+#guard (match Cert.verifyRequirements { kind := "requirements", requirements := #[
+  { id := "R1", text := "a" },
+  { id := "R1.1", text := "b", parent := some "R1",
+    evidence := some #[{ method := "test", ref := "T1", status := some "open" }] }] }
+  (fun _ => none) with
+  | .error e => e.startsWith "1 of 2 requirements are not shown yet: R1.1"
+  | .ok _ => false)
