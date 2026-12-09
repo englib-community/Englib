@@ -92,6 +92,7 @@
         "logic-schematic",
         "lp-optimal",
         "main-circuit",
+        "mix-ups",
         "mode-frequencies",
         "model-references",
         "motion-profile",
@@ -1435,6 +1436,21 @@
       },
       "then": {
         "$ref": "main-circuit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mix-ups"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mix-ups.schema.json"
       }
     },
     {

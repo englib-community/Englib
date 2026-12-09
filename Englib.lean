@@ -184,6 +184,7 @@ import Englib.Cert.Practice.Derating
 import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.Margin
+import Englib.Cert.Practice.MixUps
 import Englib.Cert.Practice.OperatingRange
 import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Risk
@@ -560,6 +561,7 @@ import Englib.Practice.FMEA
 import Englib.Practice.FaultSpread
 import Englib.Practice.Grading
 import Englib.Practice.Margin
+import Englib.Practice.MixUps
 import Englib.Practice.OperatingRange
 import Englib.Practice.Pareto
 import Englib.Practice.Requirements

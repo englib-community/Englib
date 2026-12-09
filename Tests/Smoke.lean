@@ -2312,3 +2312,9 @@ def secondSourceEntry : Cert.DeratedLit where
   {\"name\":\"b\",\"values\":[{\"num\":2,\"den\":1},{\"num\":5,\"den\":1}]}]}" with
   | .error e => e.startsWith "\"b\" is beaten by \"a\""
   | .ok _ => false)
+
+-- Mix-ups: two plugs with the same fit in one zone are refused.
+#guard (match Cert.verifyMixUpsJson "{\"kind\":\"mix-ups\",\"parts\":[{\"name\":\"a\",
+  \"fit\":\"2-pin\",\"way\":\"keyed\"},{\"name\":\"b\",\"fit\":\"2-pin\",\"way\":\"keyed\"}]}" with
+  | .error e => e.startsWith "in \"the assembly\", \"a\" and \"b\" have the same fit"
+  | .ok _ => false)

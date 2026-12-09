@@ -2978,6 +2978,17 @@ def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> 
     return c
 
 
+def mix_ups_certificate(parts, *, zones=None) -> dict:
+    """A ``mix-ups`` certificate. ``parts``: dicts with ``name``, ``fit`` and ``way``
+    (``"any"``, ``"keyed"`` or ``"unkeyed"``). ``zones``: a dict from zone name to part
+    names; all parts in one zone if left out."""
+    c = {"kind": "mix-ups",
+         "parts": [{"name": p["name"], "fit": p["fit"], "way": p["way"]} for p in parts]}
+    if zones is not None:
+        c["zones"] = [{"name": z, "parts": list(ps)} for z, ps in zones.items()]
+    return c
+
+
 def trade_off_certificate(criteria, options, *, chosen) -> dict:
     """A ``trade-off`` certificate. ``criteria``: dicts with ``name``, ``better`` (``"lower"``
     or ``"higher"``) and optional ``unit``. ``options``: a dict from name to the list of

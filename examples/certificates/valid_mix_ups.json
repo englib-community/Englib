@@ -1,0 +1,47 @@
+{
+ "kind": "mix-ups",
+ "parts": [
+  {
+   "name": "oil sensor plug",
+   "fit": "DT 2-pin, key A",
+   "way": "keyed"
+  },
+  {
+   "name": "water sensor plug",
+   "fit": "DT 2-pin, key B",
+   "way": "keyed"
+  },
+  {
+   "name": "fan plug",
+   "fit": "DT 3-pin, key A",
+   "way": "keyed"
+  },
+  {
+   "name": "cabin light plug",
+   "fit": "DT 2-pin, key A",
+   "way": "keyed"
+  },
+  {
+   "name": "drain plug",
+   "fit": "M14 x 1.5 thread",
+   "way": "any"
+  }
+ ],
+ "zones": [
+  {
+   "name": "engine bay",
+   "parts": [
+    "oil sensor plug",
+    "water sensor plug",
+    "fan plug",
+    "drain plug"
+   ]
+  },
+  {
+   "name": "cabin",
+   "parts": [
+    "cabin light plug"
+   ]
+  }
+ ]
+}

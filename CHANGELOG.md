@@ -6,6 +6,8 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Mix-ups (`Practice.MixUps`, kind `mix-ups`): no plug or part fits another's place within
+  reach, and none can go in the wrong way round. A refusal names the two parts and the fix.
 - Decay heat: `radioactive-decay` also checks that decay heat has fallen below the cooling
   capacity (documented, with an example). No decay-heat data is built in.
 - Trade-offs (`Practice.TradeOff`, kind `trade-off`): no option beats the chosen one on every

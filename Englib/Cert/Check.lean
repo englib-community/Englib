@@ -135,6 +135,7 @@ import Englib.Cert.Practice.ToolRoom
 import Englib.Cert.Practice.CalibrationChain
 import Englib.Cert.Practice.SinglePoints
 import Englib.Cert.Practice.TradeOff
+import Englib.Cert.Practice.MixUps
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
@@ -262,6 +263,10 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "mix-ups" then some <| do
+    let V ← verifyMixUpsJson contents
+    pure ("no-mix-ups", s!"  ({V.text}; ",
+      ["each fit key really keeps other parts out", "the zones list every part within reach"])
   else if kind == "trade-off" then some <| do
     let V ← verifyTradeOffJson contents
     pure ("not-beaten", s!"  ({V.text}; ",

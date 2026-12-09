@@ -121,6 +121,7 @@ def knownFields : List (String × List String) := [
   ("lp-optimal", ["A", "b", "c", "gap", "kind", "x", "y"]),
   ("main-circuit", ["allowed", "country", "design", "flaws", "kind", "law", "reached2",
     "reached3", "reached3Degraded", "test", "years"]),
+  ("mix-ups", ["kind", "parts", "zones"]),
   ("mode-frequencies", ["K", "M", "kind", "modes"]),
   ("model-references", ["elements", "hostTypes", "kind", "source"]),
   ("motion-profile", ["acceleration", "distance", "kind", "speed", "time"]),

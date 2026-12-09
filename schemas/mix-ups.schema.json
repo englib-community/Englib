@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/mix-ups.schema.json",
+  "title": "Englib mix-ups certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "mix-ups"
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "fit",
+          "way"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "fit": {
+            "type": "string",
+            "description": "What decides where the part fits (connector family, pins, coding, or shape)."
+          },
+          "way": {
+            "enum": [
+              "any",
+              "keyed",
+              "unkeyed"
+            ],
+            "description": "any: works either way round; keyed: fits one way only; unkeyed: direction matters but nothing stops the wrong way."
+          }
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "description": "Groups of parts within reach of each other. Default: all parts in one zone."
+    }
+  }
+}

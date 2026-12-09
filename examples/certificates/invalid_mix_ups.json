@@ -1,0 +1,53 @@
+{
+ "kind": "mix-ups",
+ "parts": [
+  {
+   "name": "oil sensor plug",
+   "fit": "DT 2-pin, key A",
+   "way": "keyed"
+  },
+  {
+   "name": "water sensor plug",
+   "fit": "DT 2-pin, key A",
+   "way": "keyed"
+  },
+  {
+   "name": "fan plug",
+   "fit": "DT 3-pin, key A",
+   "way": "keyed"
+  },
+  {
+   "name": "cabin light plug",
+   "fit": "DT 2-pin, key A",
+   "way": "keyed"
+  },
+  {
+   "name": "drain plug",
+   "fit": "M14 x 1.5 thread",
+   "way": "any"
+  },
+  {
+   "name": "bearing",
+   "fit": "6204 seat",
+   "way": "unkeyed"
+  }
+ ],
+ "zones": [
+  {
+   "name": "engine bay",
+   "parts": [
+    "oil sensor plug",
+    "water sensor plug",
+    "fan plug",
+    "drain plug",
+    "bearing"
+   ]
+  },
+  {
+   "name": "cabin",
+   "parts": [
+    "cabin light plug"
+   ]
+  }
+ ]
+}

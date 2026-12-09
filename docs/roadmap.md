@@ -140,7 +140,7 @@ and what to add. Most useful first.
 8. **Operating envelope** (done: `operating-range`). Every part's rated range (temperature, humidity, altitude,
    vibration, radiation) must cover the environment the system will see. Name the part and
    the limit that is too narrow.
-9. **Interfaces** (done: `fit`, hole and shaft fits; `logic-levels`; next: connectors). Two sides of an interface must match: shaft and hole fits (ISO 286),
+9. **Interfaces** (done: `fit`, hole and shaft fits; `logic-levels`; `mix-ups`, connectors that cannot be swapped or plugged the wrong way). Two sides of an interface must match: shaft and hole fits (ISO 286),
    voltage levels, pin assignments, connectors that cannot be plugged the wrong way.
 10. **Drift and ageing** (done: `drift` in `robust`). Widen each input's range by its drift over the service life, then
     rerun the margin checks: a design that passes only when new is flagged.
@@ -164,7 +164,8 @@ and what to add. Most useful first.
     - *machines and processes:* each part is within what a named machine or process can do
       (size, bend radius, hole size, tolerance grade), and each lift within the crane's
       capacity at its reach;
-    - *mistake-proofing:* parts that look alike cannot be mounted the wrong way or swapped.
+    - *mistake-proofing* (done: `mix-ups`): parts that look alike cannot be mounted the wrong
+      way or swapped.
 16. **Trade-offs** (done: `trade-off`). Among listed options, prove that the chosen one is not beaten on every
     criterion at once by another option.
 
