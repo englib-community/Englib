@@ -40,6 +40,7 @@ def knownFields : List (String × List String) := [
     "z"]),
   ("buckling", ["K", "KG", "displacement", "factor", "kind", "level", "limit", "load", "modes",
     "required", "trial"]),
+  ("budget", ["items", "kind", "quantity", "unit"]),
   ("cable", ["kind", "load", "pull", "sag", "span", "strength"]),
   ("cables", ["area", "current", "kind", "length", "maxDrop", "resistivity"]),
   ("capacity", ["capacity", "demand", "kind"]),

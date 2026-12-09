@@ -342,6 +342,7 @@ checkers. Domains never import each other (checked in CI); see
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `Practice.Budget` | mass, power or cost over a tree of subsystems | **every total within its allocation; nothing counted twice or missed** |
 | `Practice.Risk` | accidents with several causes | **bound of the chance** |
 | `Practice.Tolerance` | stacks of tolerances | statistical stack ≤ worst case |
 | `Practice.Pareto` | choosing between designs | **best for weights is never beaten everywhere** |
@@ -654,6 +655,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Chemical.Distillation` | JSON column certificates | soundness by construction |
 | `Cert.Automotive.Braking` | JSON braking certificates | soundness by construction |
 | `Cert.Communications.Routing` | JSON route certificates | soundness by construction |
+| `Cert.Practice.Budget` | JSON budget certificates (mass, power, cost) | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
 | `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
 | `Cert.Core.Water` | JSON water certificates | soundness by construction |

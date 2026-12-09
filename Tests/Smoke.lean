@@ -2091,3 +2091,15 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard (ESeries.resistors .e24).find? "4.7 kΩ" == some 4700
 #guard (ESeries.resistors .e24).find? "4.75 kΩ" == none
 #guard (ESeries.resistors .e96).find? "4.75 kΩ" == some 4750
+
+-- Budgets: a rover of 2 items within 100 kg passes; at 50 kg it fails, naming the rover.
+#guard (Cert.verifyBudgetJson "{\"kind\":\"budget\",\"quantity\":\"mass\",\"unit\":\"kg\",
+  \"items\":[{\"name\":\"rover\",\"own\":{\"num\":10,\"den\":1},
+  \"allocation\":{\"num\":100,\"den\":1}},{\"name\":\"arm\",\"parent\":\"rover\",
+  \"own\":{\"num\":50,\"den\":1}}]}" |>.toOption |>.isSome)
+#guard (match Cert.verifyBudgetJson "{\"kind\":\"budget\",\"quantity\":\"mass\",\"unit\":\"kg\",
+  \"items\":[{\"name\":\"rover\",\"own\":{\"num\":10,\"den\":1},
+  \"allocation\":{\"num\":50,\"den\":1}},{\"name\":\"arm\",\"parent\":\"rover\",
+  \"own\":{\"num\":50,\"den\":1}}]}" with
+  | .error e => e.startsWith "mass: \"rover\" uses 60 kg"
+  | .ok _ => false)

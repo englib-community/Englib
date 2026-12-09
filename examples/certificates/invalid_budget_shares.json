@@ -1,0 +1,102 @@
+{
+ "kind": "budget",
+ "quantity": "mass",
+ "unit": "kg",
+ "items": [
+  {
+   "name": "rover",
+   "own": {
+    "num": 12,
+    "den": 1
+   },
+   "allocation": {
+    "num": 140,
+    "den": 1
+   }
+  },
+  {
+   "name": "chassis",
+   "parent": "rover",
+   "own": {
+    "num": 30,
+    "den": 1
+   },
+   "margin": {
+    "num": 1,
+    "den": 10
+   },
+   "allocation": {
+    "num": 50,
+    "den": 1
+   }
+  },
+  {
+   "name": "wheels",
+   "parent": "chassis",
+   "own": {
+    "num": 4,
+    "den": 1
+   },
+   "margin": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "name": "power",
+   "parent": "rover",
+   "own": {
+    "num": 8,
+    "den": 1
+   },
+   "margin": {
+    "num": 1,
+    "den": 5
+   },
+   "allocation": {
+    "num": 60,
+    "den": 1
+   }
+  },
+  {
+   "name": "battery",
+   "parent": "power",
+   "own": {
+    "num": 36,
+    "den": 1
+   },
+   "margin": {
+    "num": 1,
+    "den": 20
+   }
+  },
+  {
+   "name": "arm",
+   "parent": "rover",
+   "own": {
+    "num": 15,
+    "den": 1
+   },
+   "margin": {
+    "num": 1,
+    "den": 5
+   },
+   "allocation": {
+    "num": 30,
+    "den": 1
+   }
+  },
+  {
+   "name": "camera",
+   "parent": "arm",
+   "own": {
+    "num": 2,
+    "den": 1
+   },
+   "margin": {
+    "num": 1,
+    "den": 5
+   }
+  }
+ ]
+}

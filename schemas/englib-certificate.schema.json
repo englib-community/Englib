@@ -22,6 +22,7 @@
         "break-even",
         "brick-error",
         "buckling",
+        "budget",
         "cable",
         "cables",
         "capacity",
@@ -365,6 +366,21 @@
       },
       "then": {
         "$ref": "buckling.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "budget"
+          }
+        }
+      },
+      "then": {
+        "$ref": "budget.schema.json"
       }
     },
     {

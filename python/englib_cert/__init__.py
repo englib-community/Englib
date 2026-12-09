@@ -2868,6 +2868,22 @@ def route_certificate(links, start: int, finish: int, *, route=None) -> dict:
             "route": list(route), "prices": [_rat(x) for x in price]}
 
 
+def budget_certificate(items, *, quantity, unit) -> dict:
+    """A ``budget`` certificate: ``items`` is a list of dicts with ``name``, ``own`` and, if
+    needed, ``parent`` (listed before), ``margin`` (fraction), ``allocation`` and ``total``."""
+    out = []
+    for it in items:
+        d = {"name": it["name"]}
+        if it.get("parent") is not None:
+            d["parent"] = it["parent"]
+        d["own"] = _rat(Fraction(it["own"]))
+        for k in ("margin", "allocation", "total"):
+            if it.get(k) is not None:
+                d[k] = _rat(Fraction(it[k]))
+        out.append(d)
+    return {"kind": "budget", "quantity": quantity, "unit": unit, "items": out}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

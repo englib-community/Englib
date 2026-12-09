@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Budgets (`Practice.Budget`, kind `budget`): a quantity that adds up (mass, power, cost) over a
+  tree of subsystems, with margins for what is not yet known. Proved: every total is within its
+  allocation, the parts' shares fit within their parent's, and nothing is counted twice or
+  missed. Checked in one pass. A refusal names each item over its allocation, how much to cut
+  and its biggest part.
 - Catalogs of standard parts (`Core.Catalog`), starting with the resistor values E6 to E96
   (`Electronics.ESeries`, IEC 60063:2015 as listed by a public secondary source, still to be
   checked against the standard). A `divider` certificate may name its series

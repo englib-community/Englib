@@ -113,10 +113,12 @@ and what to add. Most useful first.
 - tolerances: `tolerance`, `dimension-chain`, `divider`;
 - standards: `Core.Compliance`, `design-code`;
 - single failures and fault trees: `Core.Redundancy`, `fault-tree`;
-- catalogs of real parts: `Core.Catalog`, resistor values.
+- catalogs of real parts: `Core.Catalog`, resistor values;
+- choosing between options: `Practice.Pareto` (the best for given weights is never beaten on
+  every criterion).
 
 **To add:**
-1. **Budgets.** Mass, power, heat, data rate, delay and cost add up over the parts of a system.
+1. **Budgets** (done: `budget`). Mass, power, heat, data rate, delay and cost add up over the parts of a system.
    Check that each subsystem stays within its share and that the shares fit the total, at
    every level of a tree of subsystems. Advice: which part uses the most, and the room left.
 2. **Requirements traced to evidence.** Each requirement points to the parts that meet it and

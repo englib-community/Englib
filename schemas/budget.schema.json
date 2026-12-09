@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/budget.schema.json",
+  "title": "Englib budget certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "quantity",
+    "unit",
+    "items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "budget"
+    },
+    "quantity": {
+      "type": "string",
+      "description": "What is added up, such as mass."
+    },
+    "unit": {
+      "type": "string",
+      "description": "Its unit, such as kg."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "own"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string",
+            "description": "The item it belongs to; it must come before."
+          },
+          "own": {
+            "$ref": "#/$defs/rat"
+          },
+          "margin": {
+            "$ref": "#/$defs/rat",
+            "description": "Fraction added for what is not yet known (1/5 = 20%)."
+          },
+          "allocation": {
+            "$ref": "#/$defs/rat",
+            "description": "The most this item may use."
+          },
+          "total": {
+            "$ref": "#/$defs/rat",
+            "description": "The total the producer computed; checked."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
