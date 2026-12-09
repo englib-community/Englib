@@ -2175,3 +2175,11 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"count\":4,\"load\":{\"num\":1,\"den\":1},\"safetyFactor\":{\"num\":1,\"den\":1}}" with
   | .error e => e.endsWith "the nearest standard sizes are M12 and M14"
   | .ok _ => false)
+
+-- Beam by profile: a 5 m beam under 10 N/mm with IPE 180 fails and asks for IPE 220.
+#guard (match Cert.verifyBeamJson "{\"kind\":\"beam\",\"support\":\"simple\",
+  \"span\":{\"num\":5000,\"den\":1},\"uniform\":{\"num\":10,\"den\":1},\"point\":{\"num\":0,
+  \"den\":1},\"modulus\":{\"num\":210000,\"den\":1},\"profile\":\"IPE 180\",
+  \"stress\":{\"num\":160,\"den\":1},\"deflection\":{\"num\":20,\"den\":1}}" with
+  | .error e => e.endsWith "Fix: use IPE 220 (26.2 kg/m)"
+  | .ok _ => false)

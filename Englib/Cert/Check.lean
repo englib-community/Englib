@@ -1512,7 +1512,8 @@ def run (args : List String) : IO UInt32 := do
           "shear, sideways and local buckling, and supports are checked elsewhere"]
         report true [("kind", kind), ("verdict", "within-limits"),
           ("evidenceNeeded", toJson evidence)]
-          (s!"  ({beamAdvice V.design}; evidence still needed: {evidence})")
+          (s!"  ({profileNote contents V.design}{beamAdvice V.design}; evidence still needed: \
+            {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

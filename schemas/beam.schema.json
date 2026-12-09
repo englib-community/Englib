@@ -11,8 +11,6 @@
     "uniform",
     "point",
     "modulus",
-    "inertia",
-    "fibre",
     "stress",
     "deflection"
   ],
@@ -50,6 +48,10 @@
     },
     "deflection": {
       "$ref": "#/$defs/rat"
+    },
+    "profile": {
+      "type": "string",
+      "description": "A catalog profile such as IPE 240 (mm), instead of inertia and fibre."
     }
   },
   "$defs": {

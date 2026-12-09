@@ -838,6 +838,12 @@ itself. Schema: [`schemas/beam.schema.json`](../schemas/beam.schema.json); defin
 stress and deflection are within the limits along the beam (on half of it for `"simple"`, the
 other half being symmetric). Not checked: shear, sideways and local buckling, supports.
 
+**Steel profiles by name.** Instead of `inertia` and `fibre`, give `"profile": "IPE 240"`.
+Englib takes the section from its IPE catalog, in mm, so give the other values in N and mm.
+- A beam that fails gets the lightest IPE that passes: `Fix: use IPE 220 (26.2 kg/m)`.
+- A beam that passes is told of a lighter IPE that would also pass: `IPE 300; a lighter
+  profile that also passes: IPE 220 (26.2 kg/m instead of 42.2)`.
+
 # Frame certificates
 
 A `frame` certificate gives `coords` (two per node), `loads` and `reactions` (per node:

@@ -9,6 +9,9 @@ All notable changes to Englib are documented here. The format follows
 - Catalogs: metric threads M1 to M64 with coarse and fine pitches, bolt property classes 4.6
   to 12.9 (`Mechanical.Machine.Fasteners`), and IPE steel beams IPE 80 to IPE 600
   (`Civil.Steel.Profiles`). All from public secondary sources, marked as such.
+- Beams by profile name: a `beam` may give `"profile": "IPE 240"` instead of its section. A
+  refusal proposes the lightest IPE that passes; a pass names a lighter one that would also
+  pass.
 - Bolts (kind `bolts`): standard bolts named as sold (`"M12"`, class `"8.8"`) hold a pull.
   A refusal proposes real bolts that hold (a bigger size, a stronger class or more bolts); a
   pass points to a smaller size that would also hold; a size that does not exist is refused

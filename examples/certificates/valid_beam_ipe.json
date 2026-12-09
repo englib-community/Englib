@@ -1,0 +1,29 @@
+{
+ "kind": "beam",
+ "support": "simple",
+ "span": {
+  "num": 5000,
+  "den": 1
+ },
+ "uniform": {
+  "num": 10,
+  "den": 1
+ },
+ "point": {
+  "num": 0,
+  "den": 1
+ },
+ "modulus": {
+  "num": 210000,
+  "den": 1
+ },
+ "profile": "IPE 300",
+ "stress": {
+  "num": 160,
+  "den": 1
+ },
+ "deflection": {
+  "num": 20,
+  "den": 1
+ }
+}

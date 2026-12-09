@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Cert.Basic
 import Englib.Civil.Beam.Design
+import Englib.Civil.Steel.Profiles
 
 /-!
 # Beam certificates (JSON)
@@ -16,6 +17,11 @@ stay within the given limits. In consistent units (for example N and mm):
 { "kind": "beam", "support": "simple", "span": {}, "uniform": {}, "point": {},
   "modulus": {}, "inertia": {}, "fibre": {}, "stress": {}, "deflection": {} }
 ```
+
+A steel beam may be named by its profile instead: `"profile": "IPE 240"` (then leave out
+`inertia` and `fibre`; they come from the catalog `Profiles.ipe`, in mm, so give the other
+values in N and mm). A beam that fails then gets the lightest IPE that passes, and one that
+passes is told of a lighter IPE that would also pass.
 
 ## Main definitions
 
@@ -52,10 +58,12 @@ structure BeamLit where
   point : RatLit
   /-- Young's modulus. -/
   modulus : RatLit
-  /-- Second moment of area. -/
-  inertia : RatLit
-  /-- Distance from the axis to the farthest fibre. -/
-  fibre : RatLit
+  /-- Second moment of area (leave out with a `profile`). -/
+  inertia : Option RatLit := none
+  /-- Distance from the axis to the farthest fibre (leave out with a `profile`). -/
+  fibre : Option RatLit := none
+  /-- A catalog profile such as `IPE 240` (mm), instead of `inertia` and `fibre`. -/
+  profile : Option String := none
   /-- Largest allowed stress. -/
   stress : RatLit
   /-- Largest allowed deflection. -/
@@ -104,18 +112,47 @@ def beamAdvice (d : Beam.Design) : String :=
   let (fs, fd, xs) := beamModels d
   s!"{adviseOk fs xs d.stress true "stress"}. {adviseOk fd xs d.deflection true "deflection"}"
 
+/-- The beam with the section of a catalog profile (mm). -/
+def withSection (d : Beam.Design) (s : Profiles.Section) : Beam.Design :=
+  { d with inertia := s.iy, fibre := s.h / 2 }
+
+/-- Whether a beam passes both checks. -/
+def beamPasses (d : Beam.Design) : Bool :=
+  decide (d.maxMoment * d.fibre ≤ d.stress * d.inertia) &&
+    decide (d.maxDeflection ≤ d.deflection * (d.modulus * d.inertia))
+
+/-- The lightest IPE profile with which the beam passes, if any. -/
+def lightestIpe (d : Beam.Design) : Option (String × Profiles.Section) :=
+  Profiles.ipe.firstOk fun s => beamPasses (withSection d s)
+
 /-- Validate a raw beam certificate. -/
 def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
   unless c.kind = "beam" do throw s!"kind: expected \"beam\", got \"{c.kind}\""
-  checkVector "data" #[c.span, c.uniform, c.point, c.modulus, c.inertia, c.fibre, c.stress,
-    c.deflection] 8
+  checkVector "data" #[c.span, c.uniform, c.point, c.modulus, c.stress, c.deflection] 6
+  -- the section: from the catalog, or given
+  let (inertia, fibre) ← match c.profile, c.inertia, c.fibre with
+    | some p, none, none => match Profiles.ipe.find? p with
+      | some s => pure (s.iy, s.h / 2)
+      | none => throw s!"profile: \"{p}\" is not in the catalog \
+          ({", ".intercalate Profiles.ipe.names})"
+    | some _, _, _ => throw "profile: give either a profile or inertia and fibre, not both"
+    | none, some i, some f =>
+      checkVector "data" #[i, f] 2
+      pure (i.toRat, f.toRat)
+    | none, _, _ => throw "inertia, fibre: give both, or a profile such as \"IPE 240\""
   let support ← match c.support with
     | "simple" => pure Beam.Support.simple
     | "cantilever" => pure Beam.Support.cantilever
     | s => throw s!"support: expected \"simple\" or \"cantilever\", got \"{s}\""
   let d : Beam.Design :=
-    ⟨support, c.span.toRat, c.uniform.toRat, c.point.toRat, c.modulus.toRat, c.inertia.toRat,
-      c.fibre.toRat, c.stress.toRat, c.deflection.toRat⟩
+    ⟨support, c.span.toRat, c.uniform.toRat, c.point.toRat, c.modulus.toRat, inertia,
+      fibre, c.stress.toRat, c.deflection.toRat⟩
+  -- with a profile, the lightest one that passes replaces the one-input fix
+  let fix (other : String) : String := match c.profile with
+    | some _ => match lightestIpe d with
+      | some (n, s) => s!". Fix: use {n} ({showShort s.mass} kg/m)"
+      | none => ". No IPE profile is strong and stiff enough: use a deeper or wider section"
+    | none => other
   if hs : d.Sound then
     if h1 : d.maxMoment * d.fibre ≤ d.stress * d.inertia then
       if h2 : d.maxDeflection ≤ d.deflection * (d.modulus * d.inertia) then
@@ -123,15 +160,29 @@ def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
       else
         let v := d.maxDeflection / (d.modulus * d.inertia)
         throw s!"the beam may bend {showShort v}, more than the limit {showShort d.deflection}\
-          {beyondText v d.deflection}.{(fun (_, f, xs) => adviseFail f xs d.deflection true)
-            (beamModels d)}"
+          {beyondText v d.deflection}{fix ("." ++ (fun (_, f, xs) =>
+            adviseFail f xs d.deflection true) (beamModels d))}"
     else
       let v := d.maxMoment * d.fibre / d.inertia
       throw s!"the stress may reach {showShort v}, more than the limit {showShort d.stress}\
-        {beyondText v d.stress}.{(fun (f, _, xs) => adviseFail f xs d.stress true)
-          (beamModels d)}"
+        {beyondText v d.stress}{fix ("." ++ (fun (f, _, xs) => adviseFail f xs d.stress true)
+          (beamModels d))}"
   else throw ("data: span, modulus, inertia and fibre must be positive, " ++
     "loads must not be negative")
+
+/-- For a beam named by its profile: the profile, and a lighter one that also passes, if any. -/
+def profileNote (contents : String) (d : Beam.Design) : String :=
+  match (Json.parse contents >>= fromJson? (α := BeamLit)).toOption.bind (·.profile) with
+  | none => ""
+  | some p =>
+    let mass := ((Profiles.ipe.find? p).map (·.mass)).getD 0
+    match lightestIpe d with
+    | some (n, s) =>
+      if s.mass < mass then
+        s!"{p}; a lighter profile that also passes: {n} ({showShort s.mass} kg/m instead of \
+          {showShort mass}); "
+      else s!"{p}, the lightest IPE that passes; "
+    | none => s!"{p}; "
 
 /-- Parse a JSON string and `verifyBeam` it. -/
 def verifyBeamJson (s : String) : Except String VerifiedBeam := do
