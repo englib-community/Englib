@@ -131,7 +131,7 @@ and what to add. Most useful first.
    alone stops the system (a cut of size one), and name it.
 5. **Faults that spread.** In a graph of what affects what, check that no fault can reach a
    hazard without crossing a barrier, and name the path when one can.
-6. **Derating and part status.** Catalog parts carry their ratings and a derating rule
+6. **Derating and part status** (done: `derating`; next: ratings read from catalogs). Catalog parts carry their ratings and a derating rule
    (for example "use at most 50% of the rated power"), and their status (in production,
    end of life). A design that loads a part past its derated rating fails; strict mode
    refuses end-of-life parts.

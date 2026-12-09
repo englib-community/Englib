@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Derating (`Practice.Derating`, kind `derating`): every part stays within a share of its
+  rating set by the rule followed. Parts not recommended for new designs or no longer made
+  give a warning, or a refusal in strict mode. A refusal gives the rating needed.
 - FMEA (`Practice.FMEA`, kind `fmea`): a table of failure modes with severity, occurrence and
   detection ratings. Proved: every part has a mode, every serious mode has an action, and the
   risk after each action is below its level. The levels come from the file (the method or

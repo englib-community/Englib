@@ -173,6 +173,7 @@ import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
+import Englib.Cert.Practice.Derating
 import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Requirements
@@ -528,6 +529,7 @@ import Englib.OtherEngineering.Wheatstone
 import Englib.Practice.Budget
 import Englib.Practice.Contingency
 import Englib.Practice.Decision
+import Englib.Practice.Derating
 import Englib.Practice.Estimate
 import Englib.Practice.FMEA
 import Englib.Practice.Grading

@@ -1,0 +1,79 @@
+{
+ "kind": "derating",
+ "rule": "example rule (not from a standard)",
+ "parts": [
+  {
+   "name": "R3",
+   "quantity": "power",
+   "unit": "W",
+   "rating": {
+    "num": 1,
+    "den": 4
+   },
+   "load": {
+    "num": 1,
+    "den": 10
+   },
+   "factor": {
+    "num": 1,
+    "den": 2
+   },
+   "status": "active"
+  },
+  {
+   "name": "R3",
+   "quantity": "voltage",
+   "unit": "V",
+   "rating": {
+    "num": 200,
+    "den": 1
+   },
+   "load": {
+    "num": 12,
+    "den": 1
+   },
+   "factor": {
+    "num": 4,
+    "den": 5
+   },
+   "status": "active"
+  },
+  {
+   "name": "C12",
+   "quantity": "voltage",
+   "unit": "V",
+   "rating": {
+    "num": 25,
+    "den": 1
+   },
+   "load": {
+    "num": 15,
+    "den": 1
+   },
+   "factor": {
+    "num": 1,
+    "den": 2
+   },
+   "status": "active"
+  },
+  {
+   "name": "D1",
+   "quantity": "current",
+   "unit": "A",
+   "rating": {
+    "num": 1,
+    "den": 1
+   },
+   "load": {
+    "num": 7,
+    "den": 20
+   },
+   "factor": {
+    "num": 1,
+    "den": 2
+   },
+   "status": "nrnd"
+  }
+ ],
+ "strict": true
+}

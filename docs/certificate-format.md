@@ -60,6 +60,7 @@ The kinds:
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](#requirements-certificates) |
+| `"derating"` | every part stays within its derated rating; parts no longer made are flagged | [Derating certificates](#derating-certificates) |
 | `"fmea"` | a table of failure modes is complete and every serious mode has an action | [FMEA certificates](#fmea-certificates) |
 | `"budget"` | mass, power or cost adds up within every allocation of a tree of subsystems | [Budget certificates](#budget-certificates) |
 | `"bill"` | a bill of quantities stays within a budget | [Bill certificates](#bill-certificates) |
@@ -1730,6 +1731,29 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Derating certificates
+
+Designers keep each part well below its rating: for example at most 50% of a resistor's rated
+power. The share allowed is the *derating factor*, from the rule they follow (named in `rule`).
+
+A `derating` certificate lists `parts`. Each entry is one rated value of one part: `name`,
+`quantity` (such as `"power"`), `unit`, `rating` (from the datasheet), `load` (the worst case
+in the design), `factor` (`1/2` = 50%) and optionally `status`: `active`, `nrnd` (not
+recommended for new designs) or `obsolete` (no longer made). A part rated for power and voltage
+appears twice.
+
+**What it proves**: every load is at most the factor times the rating, so also within the
+rating.
+
+**Status.** An `nrnd` or `obsolete` part gives a warning. With `"strict": true` it is refused.
+
+**Report.** On a pass: the part closest to its derated rating. On a fail: each part over it and
+the rating needed: `C12 (voltage) carries 15 V, more than the 12.5 V allowed (50% of 25 V) (20%
+too high). Fix: a part rated at least 30 V`.
+
+Schema: [`schemas/derating.schema.json`](../schemas/derating.schema.json); definitions:
+`Englib/Practice/Derating.lean`, `Englib/Cert/Practice/Derating.lean`.
 
 # FMEA certificates
 

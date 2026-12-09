@@ -2912,6 +2912,27 @@ def fmea_certificate(parts, modes, *, scale, severity_level, rpn_level, method=N
     return c
 
 
+def derating_certificate(parts, *, rule=None, strict=None) -> dict:
+    """A ``derating`` certificate. ``parts`` is a list of dicts with ``name``, ``quantity``,
+    ``unit``, ``rating``, ``load``, ``factor`` and, if known, ``status`` (``active``,
+    ``nrnd``, ``obsolete``)."""
+    c = {"kind": "derating"}
+    if rule is not None:
+        c["rule"] = rule
+    if strict is not None:
+        c["strict"] = strict
+    out = []
+    for p in parts:
+        d = {"name": p["name"], "quantity": p["quantity"], "unit": p["unit"]}
+        for k in ("rating", "load", "factor"):
+            d[k] = _rat(Fraction(p[k]))
+        if p.get("status") is not None:
+            d["status"] = p["status"]
+        out.append(d)
+    c["parts"] = out
+    return c
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

@@ -64,6 +64,7 @@ def knownFields : List (String × List String) := [
   ("dc-power-flow", ["angles", "contingencies", "emergencyLimits", "generatorContingencies",
     "generators", "injections", "kind", "lines", "slack"]),
   ("deadweight", ["cargo", "consumables", "displacement", "kind", "lightship"]),
+  ("derating", ["kind", "parts", "rule", "strict"]),
   ("design-code", ["checks", "inputs", "kind", "rule", "split"]),
   ("dimension-chain", ["dimensions", "direction", "features", "kind", "references",
     "requirements", "source", "unit"]),

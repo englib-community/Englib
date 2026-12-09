@@ -43,6 +43,7 @@
         "ctlti-lyapunov",
         "dc-power-flow",
         "deadweight",
+        "derating",
         "design-code",
         "dimension-chain",
         "divider",
@@ -683,6 +684,21 @@
       },
       "then": {
         "$ref": "deadweight.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "derating"
+          }
+        }
+      },
+      "then": {
+        "$ref": "derating.schema.json"
       }
     },
     {

@@ -123,6 +123,7 @@ import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
+import Englib.Cert.Practice.Derating
 import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Margin
@@ -245,6 +246,10 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "derating" then some <| do
+    let V ← verifyDeratingJson contents
+    pure ("within-derated-rating", s!"  ({deratingAdvice V}; ",
+      ["ratings from the datasheets", "worst loads from the design", "the derating rule"])
   else if kind == "fmea" then some <| do
     let V ← verifyFmeaJson contents
     pure ("complete-fmea", s!"  ({fmeaAdvice V}; ",

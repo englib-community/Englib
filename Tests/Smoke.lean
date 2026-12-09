@@ -2129,3 +2129,10 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"effect\":\"no flow\",\"severity\":9,\"occurrence\":2,\"detection\":2}]}" with
   | .error e => e.endsWith "\"pump\" stops needs an action: severity 9 (level 9)"
   | .ok _ => false)
+
+-- Derating: 15 V on a 25 V part derated to 50% fails, asking for a 30 V part.
+#guard (match Cert.verifyDeratingJson "{\"kind\":\"derating\",\"parts\":[{\"name\":\"C1\",
+  \"quantity\":\"voltage\",\"unit\":\"V\",\"rating\":{\"num\":25,\"den\":1},
+  \"load\":{\"num\":15,\"den\":1},\"factor\":{\"num\":1,\"den\":2}}]}" with
+  | .error e => e.endsWith "Fix: a part rated at least 30 V"
+  | .ok _ => false)
