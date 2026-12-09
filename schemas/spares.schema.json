@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/spares.schema.json",
+  "title": "Englib spares certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "timeUnit",
+    "period",
+    "target",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "spares"
+    },
+    "timeUnit": {
+      "type": "string"
+    },
+    "period": {
+      "$ref": "#/$defs/rat",
+      "description": "How long the stock must last."
+    },
+    "target": {
+      "$ref": "#/$defs/rat",
+      "description": "Chance asked for, at most 1."
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "inService",
+          "rate",
+          "stock"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "inService": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many the system uses."
+          },
+          "rate": {
+            "$ref": "#/$defs/rat",
+            "description": "Failures per part per time unit."
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Spares at the start."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

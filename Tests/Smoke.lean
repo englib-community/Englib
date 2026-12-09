@@ -2230,3 +2230,12 @@ def secondSourceEntry : Cert.DeratedLit where
   \"maxClearance\":{\"num\":60,\"den\":1}}" with
   | .error e => (e.splitOn "Fix: use H7/g6").length == 2
   | .ok _ => false)
+
+-- Spares: with no failures expected, any stock lasts for sure; 4 pump seals at 1/5 a year
+-- each, 1 spare, 2 years: refused, and the fix asks for 3.
+#guard Spares.chanceLo 0 0 == 1
+#guard (match Cert.verifySparesJson "{\"kind\":\"spares\",\"timeUnit\":\"years\",
+  \"period\":{\"num\":2,\"den\":1},\"target\":{\"num\":9,\"den\":10},\"parts\":[{\"name\":
+  \"seal\",\"inService\":4,\"rate\":{\"num\":1,\"den\":5},\"stock\":1}]}" with
+  | .error e => (e.splitOn "seal to 3 (now 1)").length == 2
+  | .ok _ => false)

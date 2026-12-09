@@ -120,6 +120,7 @@
         "sampling",
         "scaffold",
         "schedule",
+        "spares",
         "sparse-system",
         "sprayer",
         "spring",
@@ -1846,6 +1847,21 @@
       },
       "then": {
         "$ref": "schedule.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "spares"
+          }
+        }
+      },
+      "then": {
+        "$ref": "spares.schema.json"
       }
     },
     {

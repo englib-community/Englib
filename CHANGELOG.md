@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Spare parts (`Practice.Spares`, kind `spares`): the stocks of spare parts last a period with
+  the chance asked for (random failures at a steady rate). A refusal gives the smallest stocks
+  that pass; a pass names spares you could do without.
 - Fits between holes and shafts (`Mechanical.Machine.Fits`, kind `fit`): a fit such as `H7/g6`
   gives the gap or overlap the design needs, for every pair of parts made within limits. A
   refusal proposes a common fit that passes; a pass names an easier one if any.

@@ -126,6 +126,7 @@ import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.UncertaintyBudget
+import Englib.Cert.Practice.Spares
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
@@ -253,6 +254,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "spares" then some <| do
+    let V ← verifySparesJson contents
+    pure ("spares-enough", s!"  ({sparesAdvice V}; ",
+      ["the failure rates (field data or datasheets)", "failures are random, at a steady rate, \
+        and independent", "no refill during the period"])
   else if kind == "fit" then some <| do
     let V ← verifyFitJson contents
     pure ("fit-within-limits", s!"  ({fitAdvice V}; ",

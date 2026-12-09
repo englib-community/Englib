@@ -60,6 +60,7 @@ The kinds:
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](#requirements-certificates) |
+| `"spares"` | the stocks of spare parts last a period, with the chance asked for | [Spares certificates](#spares-certificates) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](#fit-certificates) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](#radioactive-decay-certificates) |
 | `"uncertainty-budget"` | the uncertainty of a measurement is within what it needs | [Uncertainty-budget certificates](#uncertainty-budget-certificates) |
@@ -1754,6 +1755,31 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Spares certificates
+
+Parts fail now and then, and each failed part is replaced from a stock of spares. Do the spares
+last the period?
+
+A `spares` certificate gives `timeUnit`, `period`, `target` (the chance asked for, such as
+`9/10`) and `parts`. Each part has `name`, `inService` (how many the system uses), `rate`
+(failures per part per time unit, 1 / MTBF) and `stock` (spares at the start).
+
+**What it proves** (`VerifiedSpares.enough`): the chance that every stock lasts is at least the
+target. The model: failures are random, at a steady rate, and independent, and there is no
+refill during the period. With `m` failures expected, `s` spares last with chance
+`e^(−m) · (1 + m + m²/2! + … + mˢ/s!)`. The checker uses a fraction below `e^(−m)`, so its chance
+is never too high.
+
+**Report.**
+- A fail names the weakest part and the smallest stocks that pass: `not enough spares: the
+  chance that every stock lasts 2 years is only 52%, less than the 90% asked for. The weakest
+  part is pump seal (1.6 failures expected, 1 in stock). Fix: raise the stock of pump seal to 3
+  (now 1)`.
+- A pass names the parts where you could keep one spare fewer and still pass.
+
+Schema: [`schemas/spares.schema.json`](../schemas/spares.schema.json); definitions:
+`Englib/Practice/Spares.lean`, `Englib/Cert/Practice/Spares.lean`.
 
 # Fit certificates
 

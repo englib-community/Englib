@@ -3009,6 +3009,16 @@ def fit_certificate(diameter, fit, *, min_clearance=None, max_clearance=None) ->
     return out
 
 
+def spares_certificate(parts, *, time_unit, period, target) -> dict:
+    """A ``spares`` certificate. ``parts``: dicts with ``name``, ``in_service`` (count),
+    ``rate`` (failures per part per time unit) and ``stock`` (count)."""
+    return {"kind": "spares", "timeUnit": time_unit, "period": _rat(Fraction(period)),
+            "target": _rat(Fraction(target)),
+            "parts": [{"name": p["name"], "inService": int(p["in_service"]),
+                       "rate": _rat(Fraction(p["rate"])), "stock": int(p["stock"])}
+                      for p in parts]}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""
