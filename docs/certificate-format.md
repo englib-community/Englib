@@ -1973,6 +1973,11 @@ wait that passes: `most of it is Co-60 (67.6%). Fix: wait at least 60.2 years`.
 
 Not covered: substances made by the decay of others (decay chains).
 
+**Decay heat.** The same kind checks that a reactor's decay heat has fallen below what its
+cooling removes. Give each group's heat at shutdown as its `amount` (for example in kW), its
+half-life, and the cooling capacity as `limit`. Englib has no built-in decay-heat groups: take
+them from a named standard. The example `valid_decay_heat_cooling.json` uses made-up numbers.
+
 Schema: [`schemas/radioactive-decay.schema.json`](../schemas/radioactive-decay.schema.json);
 definitions: `Englib/Resources/Nuclear/Decay.lean`, `Englib/Cert/Resources/Nuclear/Decay.lean`.
 

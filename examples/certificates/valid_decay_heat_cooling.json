@@ -1,0 +1,48 @@
+{
+ "kind": "radioactive-decay",
+ "unit": "kW",
+ "timeUnit": "days",
+ "wait": {
+  "num": 41,
+  "den": 1
+ },
+ "limit": {
+  "num": 40,
+  "den": 1
+ },
+ "substances": [
+  {
+   "name": "group 1 (illustrative)",
+   "amount": {
+    "num": 2000,
+    "den": 1
+   },
+   "halfLife": {
+    "num": 1,
+    "den": 1
+   }
+  },
+  {
+   "name": "group 2 (illustrative)",
+   "amount": {
+    "num": 300,
+    "den": 1
+   },
+   "halfLife": {
+    "num": 10,
+    "den": 1
+   }
+  },
+  {
+   "name": "group 3 (illustrative)",
+   "amount": {
+    "num": 20,
+    "den": 1
+   },
+   "halfLife": {
+    "num": 300,
+    "den": 1
+   }
+  }
+ ]
+}

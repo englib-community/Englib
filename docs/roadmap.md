@@ -151,7 +151,7 @@ and what to add. Most useful first.
     and check the final uncertainty against the requirement.
 13. **Maintenance and spares** (done: `spares`, `availability`). From failure rates and service intervals, check that the
     system stays available enough and that the stock of spares covers the period.
-14. **End of life** (done: `radioactive-decay`; next: decay heat, pollutants, recycling). Time for activity, decay heat or a pollutant to fall below a limit
+14. **End of life** (done: `radioactive-decay`, which also checks decay heat; next: pollutants, recycling). Time for activity, decay heat or a pollutant to fall below a limit
     (nuclear first); shares of material recycled.
 15. **Ease of building, mounting and unmounting** (started: `tools`, a toolkit turns every
     fastener; `assembly`, assembly order and what comes off to reach a part; `tool-room`, room

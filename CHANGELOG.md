@@ -6,6 +6,8 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Decay heat: `radioactive-decay` also checks that decay heat has fallen below the cooling
+  capacity (documented, with an example). No decay-heat data is built in.
 - Trade-offs (`Practice.TradeOff`, kind `trade-off`): no option beats the chosen one on every
   criterion. A refusal names the option that does, with the numbers side by side.
 - Single points of failure in a network (`Practice.SinglePoints`, kind `single-points`): names
