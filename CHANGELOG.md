@@ -19,9 +19,10 @@ All notable changes to Englib are documented here. The format follows
   BC548, 2N2222A, 2N2907, NE555) with their maximum ratings. A `derating` entry may name the
   part (`"part": "1N4004"`) instead of its rating; a refusal proposes a part of the same kind
   that passes, and a pass names a second source for each part.
-- Beams by profile name: a `beam` may give `"profile": "IPE 240"` instead of its section. A
-  refusal proposes the lightest IPE that passes; a pass names a lighter one that would also
-  pass.
+- Beams by profile name: a `beam` may give `"profile": "IPE 240"` (or HEA, HEB) instead of
+  its section. A refusal proposes the lightest profile of its series that passes; a pass names
+  a lighter one that would also pass; both name a lighter profile of another series if any.
+- Catalogs of HEA 100–1000 and HEB 100–1000 steel profiles (`Civil.Steel.Profiles`).
 - Bolts (kind `bolts`): standard bolts named as sold (`"M12"`, class `"8.8"`) hold a pull.
   A refusal proposes real bolts that hold (a bigger size, a stronger class or more bolts); a
   pass points to a smaller size that would also hold; a size that does not exist is refused

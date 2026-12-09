@@ -51,7 +51,7 @@
     },
     "profile": {
       "type": "string",
-      "description": "A catalog profile such as IPE 240 (mm), instead of inertia and fibre."
+      "description": "A catalog profile such as IPE 240, HEA 300 or HEB 300 (mm), instead of inertia and fibre."
     }
   },
   "$defs": {

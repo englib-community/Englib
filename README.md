@@ -85,7 +85,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
 | `Mechanical.Machine.Fasteners` | metric threads M1–M64 and bolt classes 4.6–12.9 (catalogs) | **the stress area used is at most the true one** |
-| `Civil.Steel.Profiles` | IPE steel beams, IPE 80 to IPE 600 (catalog) | catalog data; secondary source, to be checked |
+| `Civil.Steel.Profiles` | steel beams: IPE 80–600, HEA and HEB 100–1000 (catalogs) | catalog data; secondary source, to be checked |
 | `Core.Catalog` | catalogs of standard parts (named items, version, source) | **a part found by name is in the catalog** |
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
 | `Core.Country` (Lean core only) | ISO 3166-1 country codes, jurisdictions | reading a code gives its country |

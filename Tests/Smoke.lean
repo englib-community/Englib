@@ -2217,3 +2217,7 @@ def secondSourceEntry : Cert.DeratedLit where
   \"timeUnit\":\"years\",\"wait\":{\"num\":29,\"den\":1},\"limit\":{\"num\":100,\"den\":1},
   \"substances\":[{\"name\":\"X\",\"amount\":{\"num\":800,\"den\":1},
   \"halfLife\":{\"num\":10,\"den\":1}}]}" |>.toOption |>.isNone)
+
+-- HEA and HEB catalogs: 24 profiles each; HEA 300 is 290 mm high.
+#guard Profiles.hea.items.length == 24 && Profiles.heb.items.length == 24
+#guard (Profiles.find? "HEA 300").map (·.h) == some 290

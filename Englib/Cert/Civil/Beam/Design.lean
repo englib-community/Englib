@@ -18,10 +18,11 @@ stay within the given limits. In consistent units (for example N and mm):
   "modulus": {}, "inertia": {}, "fibre": {}, "stress": {}, "deflection": {} }
 ```
 
-A steel beam may be named by its profile instead: `"profile": "IPE 240"` (then leave out
-`inertia` and `fibre`; they come from the catalog `Profiles.ipe`, in mm, so give the other
-values in N and mm). A beam that fails then gets the lightest IPE that passes, and one that
-passes is told of a lighter IPE that would also pass.
+A steel beam may be named by its profile instead: `"profile": "IPE 240"` or `"HEB 300"`
+(then leave out `inertia` and `fibre`; they come from the catalogs `Profiles.ipe`, `hea`,
+`heb`, in mm, so give the other values in N and mm). A beam that fails then gets the lightest
+profile of its series that passes, and one that passes is told of a lighter one that would also
+pass. Either way, a lighter profile of another series is named if there is one.
 
 ## Main definitions
 
@@ -121,9 +122,25 @@ def beamPasses (d : Beam.Design) : Bool :=
   decide (d.maxMoment * d.fibre ≤ d.stress * d.inertia) &&
     decide (d.maxDeflection ≤ d.deflection * (d.modulus * d.inertia))
 
-/-- The lightest IPE profile with which the beam passes, if any. -/
-def lightestIpe (d : Beam.Design) : Option (String × Profiles.Section) :=
-  Profiles.ipe.firstOk fun s => beamPasses (withSection d s)
+/-- The lightest profile of a catalog with which the beam passes, if any. -/
+def lightestIn (cat : Catalog Profiles.Section) (d : Beam.Design) :
+    Option (String × Profiles.Section) :=
+  cat.firstOk fun s => beamPasses (withSection d s)
+
+/-- The lightest profile of any series with which the beam passes, if any. -/
+def lightestAny (d : Beam.Design) : Option (String × Profiles.Section) :=
+  (Profiles.allSeries.filterMap fun (_, c) => lightestIn c d).foldl (fun b x => match b with
+    | some y => if x.2.mass < y.2.mass then some x else some y
+    | none => some x) none
+
+/-- A lighter profile of another series than `best` (mass `m`), in words, or nothing. -/
+def otherSeriesText (d : Beam.Design) (m : ℚ) (own : String) : String :=
+  match lightestAny d with
+  | some (n, s) =>
+    if s.mass < m && !(Profiles.seriesOf? n).any (·.ref.name == own) then
+      s!"; lighter in another series: {n} ({showShort s.mass} kg/m)"
+    else ""
+  | none => ""
 
 /-- Validate a raw beam certificate. -/
 def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
@@ -131,10 +148,10 @@ def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
   checkVector "data" #[c.span, c.uniform, c.point, c.modulus, c.stress, c.deflection] 6
   -- the section: from the catalog, or given
   let (inertia, fibre) ← match c.profile, c.inertia, c.fibre with
-    | some p, none, none => match Profiles.ipe.find? p with
+    | some p, none, none => match Profiles.find? p with
       | some s => pure (s.iy, s.h / 2)
-      | none => throw s!"profile: \"{p}\" is not in the catalog \
-          ({", ".intercalate Profiles.ipe.names})"
+      | none => throw s!"profile: \"{p}\" is not in the catalogs (IPE 80 to IPE 600, \
+          HEA 100 to HEA 1000, HEB 100 to HEB 1000; written like \"IPE 240\")"
     | some _, _, _ => throw "profile: give either a profile or inertia and fibre, not both"
     | none, some i, some f =>
       checkVector "data" #[i, f] 2
@@ -148,10 +165,15 @@ def verifyBeam (c : BeamLit) : Except String VerifiedBeam := do
     ⟨support, c.span.toRat, c.uniform.toRat, c.point.toRat, c.modulus.toRat, inertia,
       fibre, c.stress.toRat, c.deflection.toRat⟩
   -- with a profile, the lightest one that passes replaces the one-input fix
-  let fix (other : String) : String := match c.profile with
-    | some _ => match lightestIpe d with
-      | some (n, s) => s!". Fix: use {n} ({showShort s.mass} kg/m)"
-      | none => ". No IPE profile is strong and stiff enough: use a deeper or wider section"
+  let fix (other : String) : String := match c.profile.bind Profiles.seriesOf? with
+    | some cat => match lightestIn cat d with
+      | some (n, s) => s!". Fix: use {n} ({showShort s.mass} kg/m)\
+          {otherSeriesText d s.mass cat.ref.name}"
+      | none => match lightestAny d with
+        | some (n, s) => s!". No {cat.ref.name} profile is strong and stiff enough. Fix: use \
+            {n} ({showShort s.mass} kg/m)"
+        | none => ". No IPE, HEA or HEB profile is strong and stiff enough: use a built-up \
+            section, or shorten the span"
     | none => other
   if hs : d.Sound then
     if h1 : d.maxMoment * d.fibre ≤ d.stress * d.inertia then
@@ -175,14 +197,18 @@ def profileNote (contents : String) (d : Beam.Design) : String :=
   match (Json.parse contents >>= fromJson? (α := BeamLit)).toOption.bind (·.profile) with
   | none => ""
   | some p =>
-    let mass := ((Profiles.ipe.find? p).map (·.mass)).getD 0
-    match lightestIpe d with
-    | some (n, s) =>
-      if s.mass < mass then
-        s!"{p}; a lighter profile that also passes: {n} ({showShort s.mass} kg/m instead of \
-          {showShort mass}); "
-      else s!"{p}, the lightest IPE that passes; "
+    let mass := ((Profiles.find? p).map (·.mass)).getD 0
+    match Profiles.seriesOf? p with
     | none => s!"{p}; "
+    | some cat =>
+      let other := otherSeriesText d mass cat.ref.name
+      match lightestIn cat d with
+      | some (n, s) =>
+        if s.mass < mass then
+          s!"{p}; a lighter profile that also passes: {n} ({showShort s.mass} kg/m instead of \
+            {showShort mass}){other}; "
+        else s!"{p}, the lightest {cat.ref.name} that passes{other}; "
+      | none => s!"{p}{other}; "
 
 /-- Parse a JSON string and `verifyBeam` it. -/
 def verifyBeamJson (s : String) : Except String VerifiedBeam := do
