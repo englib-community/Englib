@@ -11,6 +11,7 @@
         "aeration",
         "ald",
         "amplifier",
+        "assembly",
         "availability",
         "bar-error",
         "beam",
@@ -214,6 +215,21 @@
       },
       "then": {
         "$ref": "amplifier.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "assembly"
+          }
+        }
+      },
+      "then": {
+        "$ref": "assembly.schema.json"
       }
     },
     {

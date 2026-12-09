@@ -129,6 +129,7 @@ import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.UncertaintyBudget
 import Englib.Cert.Practice.Spares
 import Englib.Cert.Practice.Availability
+import Englib.Cert.Practice.Assembly
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
@@ -256,6 +257,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "assembly" then some <| do
+    let V ← verifyAssemblyJson contents
+    pure ("assembly-order-ok", s!"  ({assemblyAdvice V}; ",
+      ["every part and every part in the way of another is listed", "there is room to move \
+        each part in and out", "tools and lifting are checked elsewhere"])
   else if kind == "tools" then some <| do
     let V ← verifyToolsJson contents
     pure ("toolkit-enough", s!"  ({toolsAdvice V}; ",

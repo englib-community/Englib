@@ -3009,6 +3009,18 @@ def fit_certificate(diameter, fit, *, min_clearance=None, max_clearance=None) ->
     return out
 
 
+def assembly_certificate(parts, in_the_way, *, order=None, reach=None) -> dict:
+    """An ``assembly`` certificate. ``in_the_way``: pairs ``(part, blocker)``, the blocker
+    being in the way of the part."""
+    out = {"kind": "assembly", "parts": list(parts),
+           "inTheWay": [{"part": a, "blocker": b} for a, b in in_the_way]}
+    if order is not None:
+        out["order"] = list(order)
+    if reach is not None:
+        out["reach"] = list(reach)
+    return out
+
+
 def tools_certificate(fasteners, *, kit=None, max_tools=None) -> dict:
     """A ``tools`` certificate. ``fasteners``: dicts with ``name``, ``thread`` (such as
     ``"M10"``) and ``head`` (``hex``, ``hex-din``, ``socket``, ``button``, ``grub``)."""

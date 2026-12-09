@@ -24,6 +24,7 @@ def knownFields : List (String × List String) := [
   ("aeration", ["kind", "kla", "minimum", "saturation", "uptake"]),
   ("ald", ["cycles", "growth", "kind", "target"]),
   ("amplifier", ["alone", "high", "kind", "low", "rHigh", "rLow", "sHigh", "sLow"]),
+  ("assembly", ["inTheWay", "kind", "order", "parts", "reach"]),
   ("availability", ["kind", "parts", "target", "timeUnit"]),
   ("bar-error", ["a", "c", "kind", "load", "nodes", "tol", "values"]),
   ("beam", ["deflection", "fibre", "inertia", "kind", "modulus", "point", "profile", "span",

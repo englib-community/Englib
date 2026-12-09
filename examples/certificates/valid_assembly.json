@@ -1,0 +1,50 @@
+{
+ "kind": "assembly",
+ "parts": [
+  "frame",
+  "motor",
+  "pump",
+  "coupling",
+  "coupling guard",
+  "pipe flange",
+  "cover"
+ ],
+ "inTheWay": [
+  {
+   "part": "motor",
+   "blocker": "coupling"
+  },
+  {
+   "part": "pump",
+   "blocker": "coupling"
+  },
+  {
+   "part": "coupling",
+   "blocker": "coupling guard"
+  },
+  {
+   "part": "pump",
+   "blocker": "pipe flange"
+  },
+  {
+   "part": "motor",
+   "blocker": "cover"
+  },
+  {
+   "part": "pump",
+   "blocker": "cover"
+  },
+  {
+   "part": "frame",
+   "blocker": "motor"
+  },
+  {
+   "part": "frame",
+   "blocker": "pump"
+  }
+ ],
+ "reach": [
+  "pump",
+  "coupling"
+ ]
+}

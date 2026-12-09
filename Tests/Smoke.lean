@@ -2249,3 +2249,17 @@ def secondSourceEntry : Cert.DeratedLit where
 #guard Tools.toolFor "M10" .hexDin == some "spanner 17"
 #guard Tools.toolFor "M6" .socket == some "hex key 5"
 #guard Tools.toolFor "M3" .hexIso == some "spanner 5.5"
+
+-- Assembly: B is in the way of A, C of B, A of C: no order, and the loop is named in the
+-- right direction (each in the way of the next).
+#guard (match Cert.verifyAssemblyJson "{\"kind\":\"assembly\",\"parts\":[\"A\",\"B\",\"C\"],
+  \"inTheWay\":[{\"part\":\"A\",\"blocker\":\"B\"},{\"part\":\"B\",\"blocker\":\"C\"},
+  {\"part\":\"C\",\"blocker\":\"A\"}]}" with
+  | .error e => ["A → C → B → A", "C → B → A → C", "B → A → C → B"].any fun l =>
+      (e.splitOn l).length == 2
+  | .ok _ => false)
+-- A cover in the way of a pump: to reach the pump, take off the cover.
+#guard (match Cert.verifyAssemblyJson "{\"kind\":\"assembly\",\"parts\":[\"pump\",\"cover\"],
+  \"inTheWay\":[{\"part\":\"pump\",\"blocker\":\"cover\"}],\"reach\":[\"pump\"]}" with
+  | .ok V => (Cert.assemblyAdvice V).endsWith "to reach pump, take off cover"
+  | .error _ => false)

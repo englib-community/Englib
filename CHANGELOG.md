@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Assembly order (`Practice.Assembly`, kind `assembly`): from which part is in the way of which,
+  an order in which every part can go in, and, for maintenance, exactly the parts to take off to
+  reach a given part. A loop that makes any order impossible is named.
 - Toolkits (`Mechanical.Machine.Tools`, kind `tools`): every fastener of a design can be turned
   with a tool from the kit, with at most so many different tools. Ships the spanner and hex key
   sizes for M1–M64. A refusal names the missing tools, or the least used ones.
