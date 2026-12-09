@@ -2292,3 +2292,15 @@ def secondSourceEntry : Cert.DeratedLit where
   \"coverage\":{\"num\":2,\"den\":1},\"steps\":[{\"name\":\"a\",\"u\":{\"num\":3,\"den\":1}},
   {\"name\":\"b\",\"u\":{\"num\":4,\"den\":1},\"limit\":{\"num\":10,\"den\":1}}]}"
   |>.toOption |>.isSome)
+
+-- Single points: in a - b - c, with a second route a - d - c, nothing is single; drop d and b is.
+#guard (match Cert.verifySinglePointsJson "{\"kind\":\"single-points\",\"source\":\"a\",
+  \"target\":\"c\",\"parts\":[\"a\",\"b\",\"c\",\"d\"],\"links\":[[\"a\",\"b\"],[\"b\",\"c\"],
+  [\"a\",\"d\"],[\"d\",\"c\"]]}" with
+  | .ok V => V.W.cut.size == 0
+  | .error _ => false)
+#guard (match Cert.verifySinglePointsJson "{\"kind\":\"single-points\",\"source\":\"a\",
+  \"target\":\"c\",\"parts\":[\"a\",\"b\",\"c\"],\"links\":[[\"a\",\"b\"],[\"b\",\"c\"]],
+  \"redundant\":true}" with
+  | .error e => e.startsWith "\"b\" is a single point of failure"
+  | .ok _ => false)

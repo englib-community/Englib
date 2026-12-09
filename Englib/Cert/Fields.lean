@@ -157,6 +157,7 @@ def knownFields : List (String × List String) := [
   ("sampling", ["allowed", "bad", "good", "kind", "miss", "refuse", "size"]),
   ("scaffold", ["consumption", "diffusivity", "kind", "surface", "thickness"]),
   ("schedule", ["before", "critical", "duration", "finish", "kind", "start"]),
+  ("single-points", ["kind", "links", "parts", "redundant", "source", "target"]),
   ("spares", ["kind", "parts", "period", "target", "timeUnit"]),
   ("sparse-system", ["K", "f", "factor", "kind", "limit", "mu", "source", "v"]),
   ("sprayer", ["flow", "kind", "maxRate", "speed", "width"]),

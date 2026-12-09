@@ -1,0 +1,40 @@
+{
+ "kind": "single-points",
+ "source": "grid",
+ "target": "pump",
+ "parts": [
+  "grid",
+  "breaker A",
+  "breaker B",
+  "panel",
+  "cable 3",
+  "pump"
+ ],
+ "links": [
+  [
+   "grid",
+   "breaker A"
+  ],
+  [
+   "grid",
+   "breaker B"
+  ],
+  [
+   "breaker A",
+   "panel"
+  ],
+  [
+   "breaker B",
+   "panel"
+  ],
+  [
+   "panel",
+   "cable 3"
+  ],
+  [
+   "cable 3",
+   "pump"
+  ]
+ ],
+ "redundant": true
+}

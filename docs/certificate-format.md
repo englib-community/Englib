@@ -68,6 +68,7 @@ The kinds:
 | `"spares"` | the stocks of spare parts last a period, with the chance asked for | [Spares certificates](#spares-certificates) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](#fit-certificates) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](#radioactive-decay-certificates) |
+| `"single-points"` | names every single point of failure in a network, exactly | [Single-point certificates](#single-point-certificates) |
 | `"calibration-chain"` | each step of a calibration chain is within its limit | [Calibration-chain certificates](#calibration-chain-certificates) |
 | `"uncertainty-budget"` | the uncertainty of a measurement is within what it needs | [Uncertainty-budget certificates](#uncertainty-budget-certificates) |
 | `"bolts"` | standard bolts, named as sold (M12, class 8.8), hold a pull | [Bolt certificates](#bolt-certificates) |
@@ -1973,6 +1974,33 @@ Not covered: substances made by the decay of others (decay chains).
 
 Schema: [`schemas/radioactive-decay.schema.json`](../schemas/radioactive-decay.schema.json);
 definitions: `Englib/Resources/Nuclear/Decay.lean`, `Englib/Cert/Resources/Nuclear/Decay.lean`.
+
+# Single-point certificates
+
+A network of parts joined by links: cables, pipes, switches, pumps. A *single point of failure*
+is a part that, if it fails alone, cuts the `target` off from the `source`.
+
+A `single-points` certificate gives `parts` (names), `links` (pairs of names; they work both
+ways), `source` and `target`. To check a cable or pipe too, list it as a part between its two
+ends. `redundant` (optional): refuse if there is any single point of failure.
+
+**What it proves.** The list of single points is exact:
+- every route from the source to the target passes through each part named
+  (`VerifiedSinglePoints.cut`);
+- every other part has a way around it (`VerifiedSinglePoints.avoid`).
+
+**Report.**
+- A pass names the single points: `2 single points of failure between "grid" and "pump":
+  "panel", "cable 3"`. Or it says there are none.
+- With `redundant`, a refusal names them and suggests a link around each, between the parts
+  just before and after it on a route.
+- If no route joins the source and the target at all, it says so.
+
+**Size.** The check stays fast on large networks: 30,000 parts in a few seconds. It never
+compares every pair of parts.
+
+Schema: [`schemas/single-points.schema.json`](../schemas/single-points.schema.json);
+definitions: `Englib/Practice/SinglePoints.lean`, `Englib/Cert/Practice/SinglePoints.lean`.
 
 # Calibration-chain certificates
 

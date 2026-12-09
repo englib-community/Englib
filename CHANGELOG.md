@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Single points of failure in a network (`Practice.SinglePoints`, kind `single-points`): names
+  every part whose failure alone cuts the target off from the source, and proves the list is
+  exact. Fast on large networks. `"redundant": true` refuses any single point and suggests a
+  link around it.
 - Testability can now prove that every two faults are told apart (some test sees one and not
   the other), so a pattern of failed tests points to one fault. `"isolate": true` refuses a table
   where two faults are seen by the same tests, and names them.

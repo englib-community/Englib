@@ -124,6 +124,7 @@
         "sampling",
         "scaffold",
         "schedule",
+        "single-points",
         "spares",
         "sparse-system",
         "sprayer",
@@ -1913,6 +1914,21 @@
       },
       "then": {
         "$ref": "schedule.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "single-points"
+          }
+        }
+      },
+      "then": {
+        "$ref": "single-points.schema.json"
       }
     },
     {

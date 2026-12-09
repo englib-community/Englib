@@ -2978,6 +2978,15 @@ def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> 
     return c
 
 
+def single_points_certificate(parts, links, *, source, target, redundant=None) -> dict:
+    """A ``single-points`` certificate. ``links``: pairs of part names (both ways)."""
+    c = {"kind": "single-points", "parts": list(parts),
+         "links": [[a, b] for a, b in links], "source": source, "target": target}
+    if redundant is not None:
+        c["redundant"] = bool(redundant)
+    return c
+
+
 def calibration_chain_certificate(steps, *, unit, coverage) -> dict:
     """A ``calibration-chain`` certificate. ``steps``, from the reference down: dicts with
     ``name``, ``u`` and optional ``limit``."""
