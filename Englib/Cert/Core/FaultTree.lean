@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Core.FaultTree
+import Englib.Core.SinglePoint
 import Englib.Cert.Core.Robust
 
 /-!
@@ -56,6 +57,8 @@ structure FaultTreeLit where
   top : Json
   /-- The claimed bound on the top event's probability. -/
   limit : RatLit
+  /-- Also claim that no basic event causes the top event on its own. -/
+  singleFailure : Option Bool := none
   deriving FromJson, ToJson
 
 /-- Read a tree; `n` is the number of basic events. -/
@@ -96,6 +99,12 @@ structure VerifiedFaultTree where
   limit : ℚ
   /-- **Proof**: the computed range is within the bound. -/
   ok : (FaultTree.bounds indep p t).2 ≤ limit
+  /-- Names of the basic events. -/
+  names : ℕ → String
+  /-- Whether the certificate claims that no single failure causes the top event. -/
+  single : Bool
+  /-- **Proof** of that claim, if made. -/
+  singleOk : single = true → FaultTree.singlePoints t = []
 
 /-- **The probability of the top event is at most `limit`**, for every probability `μ` in which
 the basic events `E i` are measurable, have probabilities in their ranges, and are independent
@@ -106,6 +115,23 @@ theorem VerifiedFaultTree.prob_le (V : VerifiedFaultTree) {Ω : Type*} [Measurab
     (hp : ∀ i, ((V.p i).1 : ℝ) ≤ μ.real (E i) ∧ μ.real (E i) ≤ (V.p i).2) :
     μ.real (FaultTree.event E V.t) ≤ V.limit :=
   (FaultTree.bounds_spec hE hI hp V.t).2.trans (by exact_mod_cast V.ok)
+
+/-- **No single failure causes the top event**, if the certificate claims it: for every basic
+event `i` of the tree, the top event does not happen when `i` happens alone. -/
+theorem VerifiedFaultTree.no_single_point (V : VerifiedFaultTree) (h : V.single = true)
+    {i : ℕ} (hi : i ∈ V.t.leaves) : FaultTree.alone i V.t = false := by
+  have e := V.singleOk h
+  by_contra hne
+  have : i ∈ FaultTree.singlePoints V.t :=
+    FaultTree.mem_singlePoints.2 ⟨hi, by simpa using hne⟩
+  simp [e] at this
+
+/-- The single points of failure of a checked tree, in words. -/
+def VerifiedFaultTree.singleText (V : VerifiedFaultTree) : String :=
+  match FaultTree.singlePoints V.t with
+  | [] => "no single failure causes it"
+  | l => s!"single points of failure (each causes it alone): \
+      {", ".intercalate (l.map V.names)}"
 
 /-- Validate a raw `fault-tree` certificate. -/
 def verifyFaultTree (c : FaultTreeLit) : Except String VerifiedFaultTree := do
@@ -120,8 +146,15 @@ def verifyFaultTree (c : FaultTreeLit) : Except String VerifiedFaultTree := do
     let e := c.events.getD i ⟨"", ⟨0, 1⟩, ⟨1, 1⟩⟩
     (e.lo.toRat, e.hi.toRat)
   let b := FaultTree.bounds c.independent p t
+  let names : ℕ → String := fun i => (c.events.getD i ⟨s!"event {i}", ⟨0, 1⟩, ⟨1, 1⟩⟩).name
+  let single := c.singleFailure == some true
+  let singleOk : Decidable (single = true → FaultTree.singlePoints t = []) := inferInstance
+  let .isTrue hs := singleOk
+    | throw s!"one failure alone causes the top event: \
+        {", ".intercalate ((FaultTree.singlePoints t).map names)}. Fix: give each of these a \
+        backup (an AND gate with a second, independent part)"
   if h : b.2 ≤ c.limit.toRat then
-    return ⟨t, p, c.independent, c.limit.toRat, h⟩
+    return ⟨t, p, c.independent, c.limit.toRat, h, names, single, hs⟩
   else
     throw s!"the top event's probability may reach {showDecUp b.2 9}, above the limit \
       {showDec c.limit.toRat 9}{if c.independent then "" else

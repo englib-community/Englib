@@ -45,6 +45,10 @@
     },
     "limit": {
       "$ref": "#/$defs/rat"
+    },
+    "singleFailure": {
+      "type": "boolean",
+      "description": "Also claim that no basic event causes the top event on its own (single failure criterion)."
     }
   },
   "$defs": {

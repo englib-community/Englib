@@ -316,6 +316,7 @@ import Englib.Core.Redundancy
 import Englib.Core.Reliability
 import Englib.Core.Root
 import Englib.Core.Saturation
+import Englib.Core.SinglePoint
 import Englib.Core.Slope
 import Englib.Core.SparseCheck
 import Englib.Core.SparseSolve

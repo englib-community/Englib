@@ -2333,6 +2333,11 @@ ranges (and are independent, if the certificate says so), the top event's probab
 independent. Every other gate uses bounds that hold whatever the dependence. **What it does not
 prove**: that the tree lists every way the system can fail, or that the ranges are right.
 
+**Single points of failure.** The report always names the basic events that cause the top event
+on their own, with everything else working. Add `"singleFailure": true` to claim there are none
+(the *single failure criterion*). The check then refuses a tree that has some and names them:
+`one failure alone causes the top event: outlet valve sticks. Fix: give each of these a backup`.
+
 # Design-code certificates
 
 A `design-code` certificate gives the exact reference of a law, regulation or standard (`rule`:

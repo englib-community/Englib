@@ -2117,3 +2117,8 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   (fun _ => none) with
   | .error e => e.startsWith "1 of 2 requirements are not shown yet: R1.1"
   | .ok _ => false)
+
+-- Single points of failure: in "0 or (1 and 2)", only event 0 causes the top event alone.
+#guard FaultTree.singlePoints (.or (.basic 0) (.and (.basic 1) (.basic 2))) == [0]
+#guard FaultTree.singlePoints (.vote 2 (.cons (.basic 0) (.cons (.basic 1) (.cons (.basic 2)
+  .nil)))) == []

@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Single points of failure (`Core.SinglePoint`): a `fault-tree` report names the basic events
+  that cause the top event on their own. With `"singleFailure": true` the certificate claims
+  there are none, and a refusal names them. Proved against the tree's meaning
+  (`FaultTree.alone_iff`).
 - Requirements traced to evidence (`Practice.Requirements`, kind `requirements`): each
   requirement is shown by evidence (an Englib certificate, checked in the same run, or a test,
   analysis, inspection or demonstration) or split into requirements that are. Proved: every
