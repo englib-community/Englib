@@ -2162,6 +2162,19 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   | .error e => e.startsWith "1 of 2 faults are seen by no test: \"b\""
   | .ok _ => false)
 
+-- Testability with isolate: two faults seen by the same test are refused.
+#guard (match Cert.verifyTestabilityJson "{\"kind\":\"testability\",\"faults\":[\"a\",\"b\"],
+  \"tests\":[{\"name\":\"T1\",\"sees\":[\"a\",\"b\"]}],\"isolate\":true}" with
+  | .error e => e.startsWith "some faults cannot be told apart"
+  | .ok _ => false)
+
+-- Testability: a second test that sees only "a" tells the two faults apart, with a proof.
+#guard (match Cert.verifyTestabilityJson "{\"kind\":\"testability\",\"faults\":[\"a\",\"b\"],
+  \"tests\":[{\"name\":\"T1\",\"sees\":[\"a\",\"b\"]},{\"name\":\"T2\",
+  \"sees\":[\"a\"]}],\"isolate\":true}" with
+  | .ok V => V.apart.isSome
+  | .error _ => false)
+
 -- Drift: 10% drift widens 1 to 2 into 0.9 to 2.2.
 #guard (({ lo := ⟨1, 1⟩, hi := ⟨2, 1⟩, drift := some ⟨1, 10⟩ } : Cert.InputLit).lifeRange ==
   (9 / 10, 11 / 5))

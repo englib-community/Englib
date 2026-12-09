@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Testability can now prove that every two faults are told apart (some test sees one and not
+  the other), so a pattern of failed tests points to one fault. `"isolate": true` refuses a table
+  where two faults are seen by the same tests, and names them.
 - Calibration chains (`Practice.CalibrationChain`, kind `calibration-chain`): from a reference
   standard down to the instrument in use, each step's uncertainty so far is within its limit. A
   refusal names the step and what to change.

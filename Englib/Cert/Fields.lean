@@ -170,7 +170,7 @@ def knownFields : List (String × List String) := [
   ("storage", ["capacity", "hours", "into", "kind", "maxBought", "maxCharge", "maxDischarge",
     "out", "reserve", "start"]),
   ("storeys", ["drift", "force", "kind", "stiffness", "strength"]),
-  ("testability", ["faults", "kind", "tests"]),
+  ("testability", ["faults", "isolate", "kind", "tests"]),
   ("thermal-shock", ["expansion", "jump", "kind", "modulus", "poisson", "strength"]),
   ("tolerance", ["high", "kind", "low", "parts"]),
   ("tool-room", ["fasteners", "kind", "obstacles", "tools", "unit"]),

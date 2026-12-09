@@ -42,6 +42,10 @@
           }
         }
       }
+    },
+    "isolate": {
+      "type": "boolean",
+      "description": "Refuse unless every two faults are told apart by some test."
     }
   }
 }

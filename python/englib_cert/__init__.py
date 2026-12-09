@@ -2958,11 +2958,14 @@ def fault_spread_certificate(parts, arrows) -> dict:
             "arrows": [[a, b] for a, b in arrows]}
 
 
-def testability_certificate(faults, tests) -> dict:
+def testability_certificate(faults, tests, *, isolate=None) -> dict:
     """A ``testability`` certificate. ``tests``: dicts with ``name`` and ``sees`` (fault
-    names)."""
-    return {"kind": "testability", "faults": list(faults),
-            "tests": [{"name": t["name"], "sees": list(t["sees"])} for t in tests]}
+    names). ``isolate=True``: also require every two faults to be told apart."""
+    c = {"kind": "testability", "faults": list(faults),
+         "tests": [{"name": t["name"], "sees": list(t["sees"])} for t in tests]}
+    if isolate is not None:
+        c["isolate"] = bool(isolate)
+    return c
 
 
 def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> dict:
