@@ -497,8 +497,11 @@ def simpleKindsB (kind contents : String) :
       ["speed and acceleration limits of the axis"])
   else if kind == "divider" then some <| do
     let V ← verifyDividerJson contents
+    let note ← match Lean.Json.parse contents >>= Lean.FromJson.fromJson? with
+      | .ok (c : DividerLit) => dividerSeriesNote c
+      | .error e => throw e
     pure ("within-window",
-      s!"  ({V.Vs} V supply; ",
+      s!"  ({V.Vs} V supply; {note}",
       ["tolerances from the resistor datasheets"])
   else if kind == "recycling" then some <| do
     let V ← verifyRecyclingJson contents

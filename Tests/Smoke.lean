@@ -2084,3 +2084,10 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   some "insulatedx"
 #guard Cert.unknownField "plate-error" "{\"kind\": \"plate-error\", \"insulatedX\": []}" == none
 
+
+-- The resistor catalog: E24 has 24 values per power of ten, 4.7 kΩ is one of them, 4.75 kΩ is
+-- an E96 value only.
+#guard (ESeries.resistors .e24).items.length == 24 * ESeries.decades.length
+#guard (ESeries.resistors .e24).find? "4.7 kΩ" == some 4700
+#guard (ESeries.resistors .e24).find? "4.75 kΩ" == none
+#guard (ESeries.resistors .e96).find? "4.75 kΩ" == some 4750

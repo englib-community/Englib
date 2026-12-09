@@ -259,6 +259,7 @@ import Englib.Control.RateLimiter
 import Englib.Control.Robotics.Arm
 import Englib.Core.Bounds
 import Englib.Core.Calculus
+import Englib.Core.Catalog
 import Englib.Core.Compliance
 import Englib.Core.Country
 import Englib.Core.Curve
@@ -353,6 +354,7 @@ import Englib.Electronics.Converter
 import Englib.Electronics.CurrentLoop
 import Englib.Electronics.Diode
 import Englib.Electronics.Divider
+import Englib.Electronics.ESeries
 import Englib.Electronics.Equivalence
 import Englib.Electronics.Filter
 import Englib.Electronics.Logic

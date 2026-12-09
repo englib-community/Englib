@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Catalogs of standard parts (`Core.Catalog`), starting with the resistor values E6 to E96
+  (`Electronics.ESeries`, IEC 60063:2015 as listed by a public secondary source, still to be
+  checked against the standard). A `divider` certificate may name its series
+  (`"series": "E24"`): a resistor outside it gives a warning, or a refusal with
+  `"strict": true`, and a refusal proposes a pair of real parts, from a tighter series if
+  needed ("R1 = 10 kΩ and R2 = 4.99 kΩ (E96, ±1%)").
 - Advice for checks of one value against a limit (`beam`, `braking`, `cable`, `deadweight`,
   `footing`, `grade`, `pipe-loss`, `risk`, `scaffold`, `spring`, `sprayer`, `stall`,
   `thermal-shock`, `torsion-box`):

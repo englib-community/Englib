@@ -83,6 +83,7 @@ checkers. Domains never import each other (checked in CI); see
 |---|---|---|
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
+| `Core.Catalog` | catalogs of standard parts (named items, version, source) | **a part found by name is in the catalog** |
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
 | `Core.Country` (Lean core only) | ISO 3166-1 country codes, jurisdictions | reading a code gives its country |
 | `Core.Validity` | range of validity computed from tests | outside the tests, **no proof** |
@@ -334,6 +335,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Electronics.SolarCell` | efficiency of a solar cell | **efficiency = fill factor × Voc × Isc / (G A)**; the fill factor is at most 1 |
 | `Electronics.TestCoverage` | chips that pass the test but are bad | **full test coverage, no bad chip shipped**; more coverage, fewer escapes |
 | `Electronics.Divider` | voltage dividers with resistor tolerances | **worst-case output bounds from the resistor tolerances** |
+| `Electronics.ESeries` | the resistor values sold (E6 to E96, IEC 60063) | catalog data; values from a secondary source, to be checked |
 | `Electronics.QuantumGates` | error budget of a quantum circuit | **`n` gates with error `p` succeed with probability at least `1 − n p`** |
 
 ### Engineering practice and education (4010)

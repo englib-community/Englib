@@ -47,6 +47,12 @@ without a theorem:
 
 In some domains the third kind is the one that counts (`Core.Compliance`).
 
+Parts are picked from catalogs set by standards or makers: steel profiles, screws, resistor
+values (`Core.Catalog`). A catalog is versioned data with its source, like a rule. A check can
+warn about a part that is not in its catalog, or refuse it in strict mode, and a fix proposes
+parts that exist. Whether the catalog copy is faithful is part of the evidence: catalogs taken
+from a secondary source say so.
+
 Checks on drawings and models (the validation track: `dimension-chain`, `circuit-topology`,
 `flow-network-balance`, `logic-schematic`, `logic-equivalence`, `logic-arithmetic`, `model-references`,
 `feature-control`) work on

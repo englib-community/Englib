@@ -39,6 +39,21 @@
     },
     "high": {
       "$ref": "#/$defs/rat"
+    },
+    "series": {
+      "type": "string",
+      "enum": [
+        "E6",
+        "E12",
+        "E24",
+        "E48",
+        "E96"
+      ],
+      "description": "The series the resistors are bought from (IEC 60063). The middle of each range should be a value of the series: if not, a warning, or a refusal with strict."
+    },
+    "strict": {
+      "type": "boolean",
+      "description": "Refuse resistors that are not values of the series (default: only warn)."
     }
   },
   "$defs": {

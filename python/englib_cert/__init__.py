@@ -1882,9 +1882,18 @@ def motion_profile_certificate(*, distance, speed, acceleration, time) -> dict:
     return {"kind": "motion-profile", "distance": _rat(Fraction(distance)), "speed": _rat(Fraction(speed)), "acceleration": _rat(Fraction(acceleration)), "time": _rat(Fraction(time))}
 
 
-def divider_certificate(*, supply, r1_low, r1_high, r2_low, r2_high, low, high) -> dict:
-    """A ``divider`` certificate (V, Ω, Ω, Ω, Ω, V, V)."""
-    return {"kind": "divider", "supply": _rat(Fraction(supply)), "r1Low": _rat(Fraction(r1_low)), "r1High": _rat(Fraction(r1_high)), "r2Low": _rat(Fraction(r2_low)), "r2High": _rat(Fraction(r2_high)), "low": _rat(Fraction(low)), "high": _rat(Fraction(high))}
+def divider_certificate(*, supply, r1_low, r1_high, r2_low, r2_high, low, high,
+                        series=None, strict=None) -> dict:
+    """A ``divider`` certificate (V, Ω, Ω, Ω, Ω, V, V).
+
+    ``series`` ("E6" to "E96") names the series the resistors are bought from; ``strict``
+    refuses resistors outside it instead of warning."""
+    c = {"kind": "divider", "supply": _rat(Fraction(supply)), "r1Low": _rat(Fraction(r1_low)), "r1High": _rat(Fraction(r1_high)), "r2Low": _rat(Fraction(r2_low)), "r2High": _rat(Fraction(r2_high)), "low": _rat(Fraction(low)), "high": _rat(Fraction(high))}
+    if series is not None:
+        c["series"] = series
+    if strict is not None:
+        c["strict"] = strict
+    return c
 
 
 def recycling_certificate(*, recycled, generated, target) -> dict:
