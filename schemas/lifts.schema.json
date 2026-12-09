@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/lifts.schema.json",
+  "title": "Englib lifts certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "radiusUnit",
+    "loadUnit",
+    "cranes",
+    "lifts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "lifts"
+    },
+    "radiusUnit": {
+      "type": "string"
+    },
+    "loadUnit": {
+      "type": "string"
+    },
+    "share": {
+      "$ref": "#/$defs/rat",
+      "description": "Share of the chart allowed (default 1), such as 3/4 for a critical lift."
+    },
+    "cranes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "chart"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "chart": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "radius",
+                "capacity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "radius": {
+                  "$ref": "#/$defs/rat"
+                },
+                "capacity": {
+                  "$ref": "#/$defs/rat"
+                }
+              }
+            },
+            "description": "Rows by increasing radius."
+          }
+        }
+      }
+    },
+    "lifts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "crane",
+          "radius",
+          "load"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "crane": {
+            "type": "string"
+          },
+          "radius": {
+            "$ref": "#/$defs/rat"
+          },
+          "load": {
+            "$ref": "#/$defs/rat",
+            "description": "With hook block and rigging."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

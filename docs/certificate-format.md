@@ -68,6 +68,8 @@ The kinds:
 | `"spares"` | the stocks of spare parts last a period, with the chance asked for | [Spares certificates](#spares-certificates) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](#fit-certificates) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](#radioactive-decay-certificates) |
+| `"lifts"` | each crane lift is within the crane's load chart | [Lift certificates](#lift-certificates) |
+| `"machines"` | each part is within what its machine can do | [Machine certificates](#machine-certificates) |
 | `"mix-ups"` | no part fits another's place, none goes in the wrong way round | [Mix-up certificates](#mix-up-certificates) |
 | `"trade-off"` | no option beats the chosen one on every point | [Trade-off certificates](#trade-off-certificates) |
 | `"single-points"` | names every single point of failure in a network, exactly | [Single-point certificates](#single-point-certificates) |
@@ -1981,6 +1983,59 @@ them from a named standard. The example `valid_decay_heat_cooling.json` uses mad
 
 Schema: [`schemas/radioactive-decay.schema.json`](../schemas/radioactive-decay.schema.json);
 definitions: `Englib/Resources/Nuclear/Decay.lean`, `Englib/Cert/Resources/Nuclear/Decay.lean`.
+
+# Lift certificates
+
+A crane's load chart, from its maker, gives the largest load it may lift at each radius. The
+radius is the distance from the crane's centre to the hook. Between two listed radii, the usual
+rule is to read the next larger listed radius, which gives the smaller capacity.
+
+A `lifts` certificate gives `radiusUnit`, `loadUnit`, `cranes` (each with a `name` and a
+`chart` of `radius` and `capacity` rows, by increasing radius) and `lifts` (each with a `name`,
+its `crane`, the `radius` and the `load`). The load includes the hook block and the rigging.
+`share` (optional, default 1) allows only part of the chart, such as 3/4 for a critical lift.
+
+**What it proves** (`VerifiedLifts.within_chart`): every lift is within its crane's chart, read
+at the next larger listed radius, times the share.
+
+**What it does not prove**: that the chart fits the crane's set-up (counterweight, outriggers,
+boom length), or that the ground holds the crane. Englib has no built-in cranes.
+
+**Report.**
+- A refusal names the lift, the numbers and two fixes: `"pump skid": 15 t at 9 m is more than
+  the 13 t "crane A" may lift there, read at 10 m. Fix: bring it within 8 m of the crane, or use
+  "crane B", which can`.
+- A radius beyond the chart is refused too.
+- A pass names the lift closest to its limit.
+
+Schema: [`schemas/lifts.schema.json`](../schemas/lifts.schema.json); definitions:
+`Englib/Civil/Construction/Lifts.lean`, `Englib/Cert/Civil/Construction/Lifts.lean`.
+
+# Machine certificates
+
+Can this machine make this part? A press brake bends sheets up to some length and thickness. A
+lathe turns parts up to some diameter and holds some tolerance grade. This check is done while
+designing, before anything is ordered.
+
+A `machines` certificate lists `machines`, each with its `limits`: a `property` (`length`,
+`thickness`, `inside bend radius`), a `unit`, and a `min`, a `max` or both. It lists `parts`,
+each with the `machine` that makes it and its `needs`: a `property` and a `value`, in the unit
+of that machine's limit. A tolerance grade is a number where lower is finer (IT6 is finer than
+IT9), so a machine's finest grade is its `min`.
+
+**What it proves** (`VerifiedMachines.within`): every value each part needs is within its
+machine's limits.
+
+**What it does not prove**: that the limits are right. They come from the machine's maker or
+from the shop. Englib has no built-in machines.
+
+**Report.** A refusal names the part, the machine and the value out of range. It suggests other
+listed machines that can make the part: `"bracket" cannot be made on "press brake PB-100":
+length 3500 mm is above its largest, 3000 mm. Fix: make it on "press brake PB-200", which can,
+or change the design`. If the machine has no limit for a property the part needs, it says so.
+
+Schema: [`schemas/machines.schema.json`](../schemas/machines.schema.json); definitions:
+`Englib/Manufacturing/Capability.lean`, `Englib/Cert/Manufacturing/Capability.lean`.
 
 # Mix-up certificates
 

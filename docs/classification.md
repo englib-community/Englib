@@ -20,7 +20,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 10 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 14 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 16 |
-| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 35 |
+| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 36 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 16 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
@@ -29,7 +29,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 10 |
-| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 18 |
+| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 19 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 23 |
@@ -106,7 +106,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400501 Architectural engineering | `Civil.Stair` |
 | 400502 Civil geotechnical engineering | `Civil.Geotech.Consolidation`, `Civil.Geotech.EarthPressure`, `Civil.Geotech.Footing`, `Civil.Geotech.Seepage` |
 | 400503 Complex civil systems | `Civil.Resilience` |
-| 400504 Construction engineering | `Civil.Construction.Earthwork` |
+| 400504 Construction engineering | `Civil.Construction.Earthwork`, `Civil.Construction.Lifts` |
 | 400505 Construction materials | `Civil.Materials.ConcreteMix` |
 | 400506 Earthquake engineering | `Civil.Seismic.Storeys` |
 | 400507 Fire safety engineering | `Civil.Fire.SteelHeating` |
@@ -245,7 +245,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401402 CAD/CAM systems | `Manufacturing.Bezier`, `Manufacturing.DimensionChain`, `Manufacturing.FeatureControl` |
 | 401403 Flexible manufacturing systems | `Manufacturing.Makespan` |
 | 401404 Industrial engineering | `Manufacturing.Maintenance`, `Manufacturing.Queue`, `Manufacturing.Schedule` |
-| 401405 Machine tools | `Manufacturing.Turning` |
+| 401405 Machine tools | `Manufacturing.Capability`, `Manufacturing.Turning` |
 | 401406 Machining | `Manufacturing.Machining` |
 | 401407 Manufacturing management | `Manufacturing.Inventory` |
 | 401408 Manufacturing processes and technologies (excl. textiles) | `Manufacturing.Casting` |

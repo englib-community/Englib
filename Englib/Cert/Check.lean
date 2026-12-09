@@ -136,6 +136,8 @@ import Englib.Cert.Practice.CalibrationChain
 import Englib.Cert.Practice.SinglePoints
 import Englib.Cert.Practice.TradeOff
 import Englib.Cert.Practice.MixUps
+import Englib.Cert.Manufacturing.Capability
+import Englib.Cert.Civil.Construction.Lifts
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
@@ -263,6 +265,15 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "lifts" then some <| do
+    let V ← verifyLiftsJson contents
+    pure ("within-load-chart", s!"  ({V.text}; ",
+      ["each crane's load chart, for its set-up (from the maker)", "each load, with hook block \
+        and rigging", "each radius, at its largest during the lift"])
+  else if kind == "machines" then some <| do
+    let V ← verifyMachinesJson contents
+    pure ("within-machine-limits", s!"  ({V.text}; ",
+      ["each machine's limits (from its maker or the shop)", "each part's values"])
   else if kind == "mix-ups" then some <| do
     let V ← verifyMixUpsJson contents
     pure ("no-mix-ups", s!"  ({V.text}; ",

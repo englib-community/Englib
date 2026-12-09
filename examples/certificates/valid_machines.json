@@ -1,0 +1,156 @@
+{
+ "kind": "machines",
+ "machines": [
+  {
+   "name": "press brake PB-100",
+   "limits": [
+    {
+     "property": "length",
+     "unit": "mm",
+     "max": {
+      "num": 3000,
+      "den": 1
+     }
+    },
+    {
+     "property": "thickness",
+     "unit": "mm",
+     "min": {
+      "num": 1,
+      "den": 2
+     },
+     "max": {
+      "num": 6,
+      "den": 1
+     }
+    },
+    {
+     "property": "inside bend radius",
+     "unit": "mm",
+     "min": {
+      "num": 2,
+      "den": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "press brake PB-200",
+   "limits": [
+    {
+     "property": "length",
+     "unit": "mm",
+     "max": {
+      "num": 4000,
+      "den": 1
+     }
+    },
+    {
+     "property": "thickness",
+     "unit": "mm",
+     "min": {
+      "num": 1,
+      "den": 1
+     },
+     "max": {
+      "num": 10,
+      "den": 1
+     }
+    },
+    {
+     "property": "inside bend radius",
+     "unit": "mm",
+     "min": {
+      "num": 3,
+      "den": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "lathe L-1",
+   "limits": [
+    {
+     "property": "diameter",
+     "unit": "mm",
+     "max": {
+      "num": 400,
+      "den": 1
+     }
+    },
+    {
+     "property": "length",
+     "unit": "mm",
+     "max": {
+      "num": 1000,
+      "den": 1
+     }
+    },
+    {
+     "property": "tolerance grade",
+     "unit": "IT",
+     "min": {
+      "num": 7,
+      "den": 1
+     }
+    }
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "bracket",
+   "machine": "press brake PB-100",
+   "needs": [
+    {
+     "property": "length",
+     "value": {
+      "num": 2500,
+      "den": 1
+     }
+    },
+    {
+     "property": "thickness",
+     "value": {
+      "num": 4,
+      "den": 1
+     }
+    },
+    {
+     "property": "inside bend radius",
+     "value": {
+      "num": 4,
+      "den": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "shaft",
+   "machine": "lathe L-1",
+   "needs": [
+    {
+     "property": "diameter",
+     "value": {
+      "num": 60,
+      "den": 1
+     }
+    },
+    {
+     "property": "length",
+     "value": {
+      "num": 800,
+      "den": 1
+     }
+    },
+    {
+     "property": "tolerance grade",
+     "value": {
+      "num": 7,
+      "den": 1
+     }
+    }
+   ]
+  }
+ ]
+}

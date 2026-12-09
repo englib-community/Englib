@@ -82,6 +82,7 @@
         "k-eff-bounds",
         "k-eff-validation",
         "landauer",
+        "lifts",
         "linear-system",
         "loan",
         "logic",
@@ -91,6 +92,7 @@
         "logic-property",
         "logic-schematic",
         "lp-optimal",
+        "machines",
         "main-circuit",
         "mix-ups",
         "mode-frequencies",
@@ -1295,6 +1297,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "lifts"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lifts.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "linear-system"
           }
         }
@@ -1421,6 +1438,21 @@
       },
       "then": {
         "$ref": "lp-optimal.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "machines"
+          }
+        }
+      },
+      "then": {
+        "$ref": "machines.schema.json"
       }
     },
     {

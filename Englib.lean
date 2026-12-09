@@ -70,6 +70,7 @@ import Englib.Cert.Chemical.Flash
 import Englib.Cert.Civil.Beam.Design
 import Englib.Cert.Civil.Cable.Cable
 import Englib.Cert.Civil.Concrete.Section
+import Englib.Cert.Civil.Construction.Lifts
 import Englib.Cert.Civil.Frame.Equilibrium
 import Englib.Cert.Civil.Geotech.EarthPressure
 import Englib.Cert.Civil.Geotech.Footing
@@ -147,6 +148,7 @@ import Englib.Cert.Geomatic.Traverse
 import Englib.Cert.IndustrialBiotech.Aeration
 import Englib.Cert.IndustrialBiotech.PCR
 import Englib.Cert.IndustrialBiotech.Sterilization
+import Englib.Cert.Manufacturing.Capability
 import Englib.Cert.Manufacturing.DimensionChain
 import Englib.Cert.Manufacturing.FeatureControl
 import Englib.Cert.Manufacturing.Quality
@@ -226,6 +228,7 @@ import Englib.Civil.Beam.Section
 import Englib.Civil.Cable.Cable
 import Englib.Civil.Concrete.Section
 import Englib.Civil.Construction.Earthwork
+import Englib.Civil.Construction.Lifts
 import Englib.Civil.Dynamics.Spectrum
 import Englib.Civil.Fire.SteelHeating
 import Englib.Civil.Frame.Equilibrium
@@ -465,6 +468,7 @@ import Englib.IndustrialBiotech.Recovery
 import Englib.IndustrialBiotech.Sterilization
 import Englib.Manufacturing.Additive
 import Englib.Manufacturing.Bezier
+import Englib.Manufacturing.Capability
 import Englib.Manufacturing.Casting
 import Englib.Manufacturing.DimensionChain
 import Englib.Manufacturing.FeatureControl

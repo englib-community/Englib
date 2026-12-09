@@ -1,0 +1,193 @@
+{
+ "kind": "lifts",
+ "radiusUnit": "m",
+ "loadUnit": "t",
+ "cranes": [
+  {
+   "name": "crane A (illustrative chart)",
+   "chart": [
+    {
+     "radius": {
+      "num": 3,
+      "den": 1
+     },
+     "capacity": {
+      "num": 40,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 5,
+      "den": 1
+     },
+     "capacity": {
+      "num": 28,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 8,
+      "den": 1
+     },
+     "capacity": {
+      "num": 17,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 10,
+      "den": 1
+     },
+     "capacity": {
+      "num": 13,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 12,
+      "den": 1
+     },
+     "capacity": {
+      "num": 10,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 15,
+      "den": 1
+     },
+     "capacity": {
+      "num": 7,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 20,
+      "den": 1
+     },
+     "capacity": {
+      "num": 4,
+      "den": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "crane B (illustrative chart)",
+   "chart": [
+    {
+     "radius": {
+      "num": 3,
+      "den": 1
+     },
+     "capacity": {
+      "num": 60,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 5,
+      "den": 1
+     },
+     "capacity": {
+      "num": 45,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 8,
+      "den": 1
+     },
+     "capacity": {
+      "num": 30,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 10,
+      "den": 1
+     },
+     "capacity": {
+      "num": 24,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 12,
+      "den": 1
+     },
+     "capacity": {
+      "num": 19,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 15,
+      "den": 1
+     },
+     "capacity": {
+      "num": 14,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 20,
+      "den": 1
+     },
+     "capacity": {
+      "num": 9,
+      "den": 1
+     }
+    },
+    {
+     "radius": {
+      "num": 25,
+      "den": 1
+     },
+     "capacity": {
+      "num": 6,
+      "den": 1
+     }
+    }
+   ]
+  }
+ ],
+ "lifts": [
+  {
+   "name": "pump skid",
+   "crane": "crane A (illustrative chart)",
+   "radius": {
+    "num": 9,
+    "den": 1
+   },
+   "load": {
+    "num": 15,
+    "den": 1
+   }
+  },
+  {
+   "name": "roof unit",
+   "crane": "crane A (illustrative chart)",
+   "radius": {
+    "num": 14,
+    "den": 1
+   },
+   "load": {
+    "num": 6,
+    "den": 1
+   }
+  }
+ ]
+}

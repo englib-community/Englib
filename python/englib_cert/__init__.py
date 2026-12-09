@@ -2978,6 +2978,43 @@ def bolts_certificate(*, thread, cls, count, load, safety_factor, rule=None) -> 
     return c
 
 
+def lifts_certificate(cranes, lifts, *, radius_unit="m", load_unit="t", share=None) -> dict:
+    """A ``lifts`` certificate. ``cranes``: a dict from name to a list of (radius, capacity)
+    rows by increasing radius. ``lifts``: dicts with ``name``, ``crane``, ``radius`` and
+    ``load`` (with hook block and rigging)."""
+    c = {"kind": "lifts", "radiusUnit": radius_unit, "loadUnit": load_unit,
+         "cranes": [{"name": n, "chart": [{"radius": _rat(Fraction(r)),
+                                           "capacity": _rat(Fraction(w))} for r, w in rows]}
+                    for n, rows in cranes.items()],
+         "lifts": [{"name": l["name"], "crane": l["crane"], "radius": _rat(Fraction(l["radius"])),
+                    "load": _rat(Fraction(l["load"]))} for l in lifts]}
+    if share is not None:
+        c["share"] = _rat(Fraction(share))
+    return c
+
+
+def machines_certificate(machines, parts) -> dict:
+    """A ``machines`` certificate. ``machines``: a dict from name to a list of limits, each a
+    dict with ``property`` and optional ``unit``, ``min``, ``max``. ``parts``: dicts with
+    ``name``, ``machine`` and ``needs`` (a dict from property to value)."""
+    ms = []
+    for name, limits in machines.items():
+        ls = []
+        for lim in limits:
+            d = {"property": lim["property"]}
+            if lim.get("unit"):
+                d["unit"] = lim["unit"]
+            for k in ("min", "max"):
+                if lim.get(k) is not None:
+                    d[k] = _rat(Fraction(lim[k]))
+            ls.append(d)
+        ms.append({"name": name, "limits": ls})
+    return {"kind": "machines", "machines": ms,
+            "parts": [{"name": p["name"], "machine": p["machine"],
+                       "needs": [{"property": k, "value": _rat(Fraction(v))}
+                                 for k, v in p["needs"].items()]} for p in parts]}
+
+
 def mix_ups_certificate(parts, *, zones=None) -> dict:
     """A ``mix-ups`` certificate. ``parts``: dicts with ``name``, ``fit`` and ``way``
     (``"any"``, ``"keyed"`` or ``"unkeyed"``). ``zones``: a dict from zone name to part

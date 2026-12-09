@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Crane lifts (`Civil.Construction.Lifts`, kind `lifts`): every lift is within its crane's
+  load chart, read at the next larger listed radius. A refusal says how close the load must
+  come, or which other crane can lift it.
+- Machines (`Manufacturing.Capability`, kind `machines`): each part is within what its machine
+  can do (length, thickness, bend radius, tolerance grade). A refusal names the value out of
+  range and the listed machines that can make the part.
 - Mix-ups (`Practice.MixUps`, kind `mix-ups`): no plug or part fits another's place within
   reach, and none can go in the wrong way round. A refusal names the two parts and the fix.
 - Decay heat: `radioactive-decay` also checks that decay heat has fallen below the cooling

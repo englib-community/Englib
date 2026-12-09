@@ -2318,3 +2318,20 @@ def secondSourceEntry : Cert.DeratedLit where
   \"fit\":\"2-pin\",\"way\":\"keyed\"},{\"name\":\"b\",\"fit\":\"2-pin\",\"way\":\"keyed\"}]}" with
   | .error e => e.startsWith "in \"the assembly\", \"a\" and \"b\" have the same fit"
   | .ok _ => false)
+
+-- Machines: a 3500 mm part on a press brake that bends up to 3000 mm is refused.
+#guard (match Cert.verifyMachinesJson "{\"kind\":\"machines\",\"machines\":[{\"name\":\"PB\",
+  \"limits\":[{\"property\":\"length\",\"unit\":\"mm\",\"max\":{\"num\":3000,\"den\":1}}]}],
+  \"parts\":[{\"name\":\"bracket\",\"machine\":\"PB\",\"needs\":[{\"property\":\"length\",
+  \"value\":{\"num\":3500,\"den\":1}}]}]}" with
+  | .error e => e.startsWith "\"bracket\" cannot be made on \"PB\": length 3500 mm is above"
+  | .ok _ => false)
+
+-- Lifts: at 9 m the chart is read at 10 m (8 t), so 9 t is refused and 8 t passes.
+#guard (match Cert.verifyLiftsJson "{\"kind\":\"lifts\",\"radiusUnit\":\"m\",\"loadUnit\":\"t\",
+  \"cranes\":[{\"name\":\"A\",\"chart\":[{\"radius\":{\"num\":5,\"den\":1},\"capacity\":
+  {\"num\":12,\"den\":1}},{\"radius\":{\"num\":10,\"den\":1},\"capacity\":{\"num\":8,\"den\":1}}]}],
+  \"lifts\":[{\"name\":\"x\",\"crane\":\"A\",\"radius\":{\"num\":9,\"den\":1},
+  \"load\":{\"num\":9,\"den\":1}}]}" with
+  | .error e => e.startsWith "\"x\": 9 t at 9 m is more than the 8 t"
+  | .ok _ => false)

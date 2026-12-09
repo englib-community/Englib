@@ -161,9 +161,9 @@ and what to add. Most useful first.
       for an M10 nut, its swing angle), checked like a clash between solids;
     - *assembly order:* an order exists in which every part can be put in place, and for
       maintenance, the list of parts to remove to reach a given part, shortest first;
-    - *machines and processes:* each part is within what a named machine or process can do
-      (size, bend radius, hole size, tolerance grade), and each lift within the crane's
-      capacity at its reach;
+    - *machines and processes* (done: `machines`, `lifts`): each part is within what a named
+      machine or process can do (size, bend radius, hole size, tolerance grade), and each lift
+      within the crane's capacity at its reach;
     - *mistake-proofing* (done: `mix-ups`): parts that look alike cannot be mounted the wrong
       way or swapped.
 16. **Trade-offs** (done: `trade-off`). Among listed options, prove that the chosen one is not beaten on every
