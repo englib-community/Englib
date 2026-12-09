@@ -150,7 +150,17 @@ and what to add. Most useful first.
     system stays available enough and that the stock of spares covers the period.
 14. **End of life.** Time for activity, decay heat or a pollutant to fall below a limit
     (nuclear first); shares of material recycled.
-15. **Trade-offs.** Among listed options, prove that the chosen one is not beaten on every
+15. **Ease of building, mounting and unmounting**, with the tools, procedures and machines
+    that exist (catalogs of tools and machines, like the catalogs of parts):
+    - *tool access:* around each fastener, room for a standard tool (the spanner or socket
+      for an M10 nut, its swing angle), checked like a clash between solids;
+    - *assembly order:* an order exists in which every part can be put in place, and for
+      maintenance, the list of parts to remove to reach a given part, shortest first;
+    - *machines and processes:* each part is within what a named machine or process can do
+      (size, bend radius, hole size, tolerance grade), and each lift within the crane's
+      capacity at its reach;
+    - *mistake-proofing:* parts that look alike cannot be mounted the wrong way or swapped.
+16. **Trade-offs.** Among listed options, prove that the chosen one is not beaten on every
     criterion at once by another option.
 
 **Not for Englib** (they need people, not proofs): gathering what users want, judging if the
