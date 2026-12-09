@@ -124,7 +124,7 @@ and what to add. Most useful first.
 2. **Requirements traced to evidence** (done: `requirements`). Each requirement points to the parts that meet it and
    to its proof: an Englib certificate, a test, an inspection. Check that none is left
    without evidence, that each certificate passes, and list what is still missing.
-3. **Failure modes (FMEA).** A table of how each part can fail, how bad that is and how likely.
+3. **Failure modes (FMEA)** (done: `fmea`). A table of how each part can fail, how bad that is and how likely.
    Check that every part has its modes, and that every mode above a set level has an action.
    The levels come from the standard followed (a parameter).
 4. **Single points of failure** (done in fault trees: `"singleFailure"`; networks next). In a fault tree or a network, find every part whose failure

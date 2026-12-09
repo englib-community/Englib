@@ -2900,6 +2900,18 @@ def requirements_certificate(requirements) -> dict:
     return {"kind": "requirements", "requirements": out}
 
 
+def fmea_certificate(parts, modes, *, scale, severity_level, rpn_level, method=None) -> dict:
+    """An ``fmea`` certificate. ``modes`` is a list of dicts with ``part``, ``mode``,
+    ``effect``, ``severity``, ``occurrence``, ``detection`` and, if any, ``action`` and
+    ``after`` (a dict of the three ratings expected after the action)."""
+    c = {"kind": "fmea"}
+    if method is not None:
+        c["method"] = method
+    c.update({"scale": scale, "severityLevel": severity_level, "rpnLevel": rpn_level,
+              "parts": list(parts), "modes": [dict(m) for m in modes]})
+    return c
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

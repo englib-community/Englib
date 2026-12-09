@@ -82,6 +82,7 @@ def knownFields : List (String × List String) := [
   ("flash", ["hi", "k", "kind", "lo", "z"]),
   ("floating", ["breadth", "centre", "deck", "kind", "length", "margin", "mass", "tilt", "water"]),
   ("flow-network-balance", ["kind", "lines", "nodes", "source", "unit"]),
+  ("fmea", ["kind", "method", "modes", "parts", "rpnLevel", "scale", "severityLevel"]),
   ("following", ["followerBraking", "gap", "kind", "leaderBraking", "reaction", "speed"]),
   ("footing", ["kind", "layers", "length", "load", "moment", "pressure", "settlement", "width"]),
   ("forced-vibration", ["C", "F", "K", "M", "a", "amplitudeLimits", "b", "kind", "omega"]),

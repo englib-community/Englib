@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/fmea.schema.json",
+  "title": "Englib fmea certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "scale",
+    "severityLevel",
+    "rpnLevel",
+    "parts",
+    "modes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "fmea"
+    },
+    "method": {
+      "type": "string",
+      "description": "The method or standard followed."
+    },
+    "scale": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "severityLevel": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rpnLevel": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "part",
+          "mode",
+          "effect",
+          "severity",
+          "occurrence",
+          "detection"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How bad the effect is."
+          },
+          "occurrence": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How likely the failure is."
+          },
+          "detection": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How hard it is to detect in time (high = hard)."
+          },
+          "action": {
+            "type": "string"
+          },
+          "after": {
+            "type": "object",
+            "required": [
+              "severity",
+              "occurrence",
+              "detection"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "severity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "occurrence": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "detection": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "description": "Ratings expected after the action."
+          }
+        }
+      }
+    }
+  }
+}

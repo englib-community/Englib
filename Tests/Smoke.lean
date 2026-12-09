@@ -2122,3 +2122,10 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
 #guard FaultTree.singlePoints (.or (.basic 0) (.and (.basic 1) (.basic 2))) == [0]
 #guard FaultTree.singlePoints (.vote 2 (.cons (.basic 0) (.cons (.basic 1) (.cons (.basic 2)
   .nil)))) == []
+
+-- FMEA: a severity-9 mode without an action fails, naming it.
+#guard (match Cert.verifyFmeaJson "{\"kind\":\"fmea\",\"scale\":10,\"severityLevel\":9,
+  \"rpnLevel\":100,\"parts\":[\"pump\"],\"modes\":[{\"part\":\"pump\",\"mode\":\"stops\",
+  \"effect\":\"no flow\",\"severity\":9,\"occurrence\":2,\"detection\":2}]}" with
+  | .error e => e.endsWith "\"pump\" stops needs an action: severity 9 (level 9)"
+  | .ok _ => false)

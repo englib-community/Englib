@@ -1,0 +1,64 @@
+{
+ "kind": "fmea",
+ "method": "example levels (not from a standard)",
+ "scale": 10,
+ "severityLevel": 9,
+ "rpnLevel": 100,
+ "parts": [
+  "pump",
+  "valve",
+  "flow sensor"
+ ],
+ "modes": [
+  {
+   "part": "pump",
+   "mode": "stops",
+   "effect": "no cooling flow",
+   "severity": 9,
+   "occurrence": 3,
+   "detection": 4,
+   "action": "a second pump that starts on low flow",
+   "after": {
+    "severity": 9,
+    "occurrence": 1,
+    "detection": 2
+   }
+  },
+  {
+   "part": "pump",
+   "mode": "leaks at the seal",
+   "effect": "coolant lost slowly",
+   "severity": 5,
+   "occurrence": 4,
+   "detection": 3
+  },
+  {
+   "part": "valve",
+   "mode": "sticks closed",
+   "effect": "no cooling flow",
+   "severity": 9,
+   "occurrence": 2,
+   "detection": 5,
+   "action": "a bypass line",
+   "after": {
+    "severity": 9,
+    "occurrence": 1,
+    "detection": 5
+   }
+  },
+  {
+   "part": "flow sensor",
+   "mode": "reads high",
+   "effect": "low flow not seen",
+   "severity": 7,
+   "occurrence": 3,
+   "detection": 6,
+   "action": "a second sensor of another type",
+   "after": {
+    "severity": 7,
+    "occurrence": 3,
+    "detection": 2
+   }
+  }
+ ]
+}

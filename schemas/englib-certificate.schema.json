@@ -59,6 +59,7 @@
         "flash",
         "floating",
         "flow-network-balance",
+        "fmea",
         "following",
         "footing",
         "forced-vibration",
@@ -922,6 +923,21 @@
       },
       "then": {
         "$ref": "flow-network-balance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fmea"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fmea.schema.json"
       }
     },
     {

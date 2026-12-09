@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- FMEA (`Practice.FMEA`, kind `fmea`): a table of failure modes with severity, occurrence and
+  detection ratings. Proved: every part has a mode, every serious mode has an action, and the
+  risk after each action is below its level. The levels come from the file (the method or
+  standard followed). A refusal lists every problem.
 - Single points of failure (`Core.SinglePoint`): a `fault-tree` report names the basic events
   that cause the top event on their own. With `"singleFailure": true` the certificate claims
   there are none, and a refusal names them. Proved against the tree's meaning

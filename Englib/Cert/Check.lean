@@ -123,6 +123,7 @@ import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
+import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Risk
@@ -244,6 +245,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "fmea" then some <| do
+    let V ← verifyFmeaJson contents
+    pure ("complete-fmea", s!"  ({fmeaAdvice V}; ",
+      ["every way each part can fail is listed", "the ratings are right",
+        "each action works as rated"])
   else if kind == "budget" then some <| do
     let V ← verifyBudgetJson contents
     pure ("within-allocation", s!"  ({budgetAdvice V}; ",
