@@ -133,6 +133,7 @@ import Englib.Cert.Practice.FMEA
 import Englib.Cert.Practice.Requirements
 import Englib.Cert.Practice.Margin
 import Englib.Cert.Practice.Risk
+import Englib.Cert.Resources.Nuclear.Decay
 import Englib.Cert.Resources.Nuclear.Containment
 import Englib.Cert.Resources.Nuclear.CoreCooling
 import Englib.Cert.Resources.Nuclear.KEff
@@ -251,6 +252,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "radioactive-decay" then some <| do
+    let V ← verifyRadioDecayJson contents
+    pure ("decayed-below-limit", s!"  ({V.text}; ",
+      ["the amounts at the start (measured or computed)", "the half-lives",
+        "no substance is made by the decay of another"])
   else if kind == "uncertainty-budget" then some <| do
     let V ← verifyUncertaintyBudgetJson contents
     pure ("uncertainty-within-limit", s!"  ({uncertaintyAdvice V}; ",

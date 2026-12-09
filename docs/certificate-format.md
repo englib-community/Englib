@@ -60,6 +60,7 @@ The kinds:
 | `"route"` | no route between two places is shorter | [Route certificates](#route-certificates) |
 | `"risk"` | the chance of an accident is below a limit | [Risk certificates](#risk-certificates) |
 | `"requirements"` | every requirement is shown by passing evidence, or split into requirements that are | [Requirements certificates](#requirements-certificates) |
+| `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](#radioactive-decay-certificates) |
 | `"uncertainty-budget"` | the uncertainty of a measurement is within what it needs | [Uncertainty-budget certificates](#uncertainty-budget-certificates) |
 | `"bolts"` | standard bolts, named as sold (M12, class 8.8), hold a pull | [Bolt certificates](#bolt-certificates) |
 | `"testability"` | every fault is seen by at least one test | [Testability certificates](#testability-certificates) |
@@ -1747,6 +1748,28 @@ Schema: [`schemas/risk.schema.json`](../schemas/risk.schema.json); definitions:
 `Englib/Practice/Risk.lean`, `Englib/Cert/Practice/Risk.lean`.
 
 **What it proves**: the chance of an accident is below a limit.
+
+# Radioactive-decay certificates
+
+A radioactive substance halves every *half-life*. Waste, a used part or a plant being taken
+apart holds several substances. It may be handled or released once their total is below a limit.
+
+A `radioactive-decay` certificate gives `unit` (of the amounts, e.g. `Bq`), `timeUnit`, `wait`,
+`limit` and `substances` (`name`, `amount` at the start, `halfLife`).
+
+**What it proves**: after `wait`, the total `Σ A₀ · 2^(−wait/T)` is at most `limit`.
+
+**On the safe side.** The checker counts only whole half-lives. It may count up to twice what is
+really left, so a borderline design can be refused. The wait it proposes can be up to one
+half-life longer than needed.
+
+**Report.** The amount left, the substance that makes most of it and, on a fail, the shortest
+wait that passes: `most of it is Co-60 (67.6%). Fix: wait at least 60.2 years`.
+
+Not covered: substances made by the decay of others (decay chains).
+
+Schema: [`schemas/radioactive-decay.schema.json`](../schemas/radioactive-decay.schema.json);
+definitions: `Englib/Resources/Nuclear/Decay.lean`, `Englib/Cert/Resources/Nuclear/Decay.lean`.
 
 # Uncertainty-budget certificates
 

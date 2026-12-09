@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Radioactive decay (`Resources.Nuclear.Decay`, kind `radioactive-decay`): after a wait, the
+  substances left are below a limit. Counted on the safe side (whole half-lives). A refusal
+  names the main substance and the shortest wait that passes.
 - Uncertainty budgets (`Practice.UncertaintyBudget`, kind `uncertainty-budget`): the
   expanded uncertainty `k √(Σ (c u)²)` of a measurement is within its limit, checked exactly on
   squares. A refusal names the biggest sources and the target for the biggest one.

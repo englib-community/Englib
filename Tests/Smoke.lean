@@ -2209,3 +2209,11 @@ def secondSourceEntry : Cert.DeratedLit where
   \"unit\":\"mm\",\"coverage\":{\"num\":2,\"den\":1},\"limit\":{\"num\":1,\"den\":100},
   \"sources\":[{\"name\":\"a\",\"u\":{\"num\":3,\"den\":1000}},{\"name\":\"b\",
   \"u\":{\"num\":4,\"den\":1000}}]}" |>.toOption |>.isSome)
+
+-- Radioactive decay: 800 Bq with a 10-year half-life is at most 100 Bq after 30 years
+-- (three half-lives), but not after 29 years (only two whole half-lives counted).
+#guard Decay.leftBound 800 10 30 == 100
+#guard (Cert.verifyRadioDecayJson "{\"kind\":\"radioactive-decay\",\"unit\":\"Bq\",
+  \"timeUnit\":\"years\",\"wait\":{\"num\":29,\"den\":1},\"limit\":{\"num\":100,\"den\":1},
+  \"substances\":[{\"name\":\"X\",\"amount\":{\"num\":800,\"den\":1},
+  \"halfLife\":{\"num\":10,\"den\":1}}]}" |>.toOption |>.isNone)

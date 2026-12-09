@@ -2989,6 +2989,15 @@ def uncertainty_budget_certificate(sources, *, quantity, unit, coverage, limit) 
             "sources": out}
 
 
+def radioactive_decay_certificate(substances, *, unit, time_unit, wait, limit) -> dict:
+    """A ``radioactive-decay`` certificate. ``substances``: dicts with ``name``, ``amount`` (at
+    the start, in ``unit``) and ``half_life`` (in ``time_unit``)."""
+    return {"kind": "radioactive-decay", "unit": unit, "timeUnit": time_unit,
+            "wait": _rat(Fraction(wait)), "limit": _rat(Fraction(limit)),
+            "substances": [{"name": s["name"], "amount": _rat(Fraction(s["amount"])),
+                            "halfLife": _rat(Fraction(s["half_life"]))} for s in substances]}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

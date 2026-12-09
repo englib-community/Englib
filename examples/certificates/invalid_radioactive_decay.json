@@ -1,0 +1,37 @@
+{
+ "kind": "radioactive-decay",
+ "unit": "Bq",
+ "timeUnit": "years",
+ "wait": {
+  "num": 20,
+  "den": 1
+ },
+ "limit": {
+  "num": 1000000,
+  "den": 1
+ },
+ "substances": [
+  {
+   "name": "Co-60",
+   "amount": {
+    "num": 50000000,
+    "den": 1
+   },
+   "halfLife": {
+    "num": 527,
+    "den": 100
+   }
+  },
+  {
+   "name": "Cs-137",
+   "amount": {
+    "num": 3000000,
+    "den": 1
+   },
+   "halfLife": {
+    "num": 301,
+    "den": 10
+   }
+  }
+ ]
+}

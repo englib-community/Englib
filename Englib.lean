@@ -185,6 +185,7 @@ import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.UncertaintyBudget
 import Englib.Cert.Resources.Nuclear.Containment
 import Englib.Cert.Resources.Nuclear.CoreCooling
+import Englib.Cert.Resources.Nuclear.Decay
 import Englib.Cert.Resources.Nuclear.KEff
 import Englib.Cert.Resources.Nuclear.PressureEquipment
 import Englib.Cert.Resources.Nuclear.SteamGenerator
@@ -563,6 +564,7 @@ import Englib.Resources.Nuclear.ContainmentTests
 import Englib.Resources.Nuclear.CoreCooling
 import Englib.Resources.Nuclear.CoreDesign
 import Englib.Resources.Nuclear.CriticalitySafety
+import Englib.Resources.Nuclear.Decay
 import Englib.Resources.Nuclear.DecayHeat
 import Englib.Resources.Nuclear.DoseLimits
 import Englib.Resources.Nuclear.FuelRod

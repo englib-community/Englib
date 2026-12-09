@@ -716,6 +716,7 @@
     "Resources.Mining.Balance": "401904",
     "Resources.Mining.Cutoff": "401905",
     "Resources.Nuclear.Containment": "401906",
+    "Resources.Nuclear.Decay": "401906",
     "Resources.Nuclear.ContainmentTests": "401906",
     "Resources.Nuclear.CoreCooling": "401906",
     "Resources.Nuclear.CoreDesign": "401906",

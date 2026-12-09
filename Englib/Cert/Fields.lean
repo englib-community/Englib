@@ -136,6 +136,7 @@ def knownFields : List (String × List String) := [
     "tests", "weight"]),
   ("pv-string", ["beta", "inverterMax", "kind", "modules", "tmin", "tref", "voc"]),
   ("queue", ["arrive", "kind", "lost", "places", "serve"]),
+  ("radioactive-decay", ["kind", "limit", "substances", "timeUnit", "unit", "wait"]),
   ("ramp", ["kind", "maxSlope", "rise", "run"]),
   ("recycling", ["generated", "kind", "recycled", "target"]),
   ("remediation", ["kind", "rate", "start", "target", "time"]),

@@ -536,6 +536,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Resources.Nuclear.ContainmentTests` | three steam tests of a real containment | the model never gives less than measured; other sizes refused |
 | `Resources.Nuclear.SteamGenerator` | hot water boils water through tubes | heat bounds; **fewer tubes never transfer more heat** |
 | `Resources.Nuclear.Containment` | pressure after a steam release; leaks | within the design pressure; bound of the loss |
+| `Resources.Nuclear.Decay` | waiting for radioactivity to fall below a limit | **what is left is at most the limit** (safe-side bound) |
 | `Resources.Nuclear.PressureEquipment` | pressure equipment rules by country (France: orders of 1999 and 2015) | compliance, with the evidence left visible |
 | `Resources.Nuclear.Plant` | fuel pool, supplies, safety trains, net power; France: ASN guide 22 (a recommendation) | time to boil; a store lasts; checks leave only the failure assumptions |
 | `Resources.Nuclear.Shielding` | attenuation through layers, build-up factor | a thickness test that meets a target |
@@ -638,7 +639,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
 | `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Resources.Nuclear.KEff`, `Cert.Resources.Nuclear.Validation`, `Cert.Resources.Nuclear.CoreCooling`, `Cert.Resources.Nuclear.SteamGenerator`, `Cert.Resources.Nuclear.Containment`, `Cert.Resources.Nuclear.PressureEquipment`, `Cert.Resources.Nuclear.WorkerDose` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment and worker dose certificates | soundness by construction |
+| `Cert.Resources.Nuclear.KEff`, `Cert.Resources.Nuclear.Validation`, `Cert.Resources.Nuclear.CoreCooling`, `Cert.Resources.Nuclear.SteamGenerator`, `Cert.Resources.Nuclear.Containment`, `Cert.Resources.Nuclear.PressureEquipment`, `Cert.Resources.Nuclear.WorkerDose`, `Cert.Resources.Nuclear.Decay` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment, worker dose and radioactive-decay certificates | soundness by construction |
 | `Cert.FluidThermal.Fluid.Pump`, `Cert.FluidThermal.Fluid.Turbulent`, `Cert.FluidThermal.Heat.HeatExchanger` | JSON pump, pipe loss and heat exchanger certificates | soundness by construction |
 | `Cert.Electrical.Circuits.Network` | JSON circuit certificates | soundness by construction |
 | `Cert.Control.Drift`, `Cert.Electrical.Power.Storage` | JSON drift and storage certificates | soundness by construction |
