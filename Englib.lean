@@ -173,6 +173,7 @@ import Englib.Cert.Nanotechnology.Landauer
 import Englib.Cert.OtherEngineering.Conveyor
 import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
+import Englib.Cert.Practice.Availability
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.Derating
@@ -538,6 +539,7 @@ import Englib.OtherEngineering.Silo
 import Englib.OtherEngineering.Similitude
 import Englib.OtherEngineering.Sprayer
 import Englib.OtherEngineering.Wheatstone
+import Englib.Practice.Availability
 import Englib.Practice.Budget
 import Englib.Practice.Contingency
 import Englib.Practice.Decision

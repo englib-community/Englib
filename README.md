@@ -354,6 +354,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Practice.OperatingRange` | parts rated for where they are used | **every value the place reaches is within the rating** |
 | `Practice.FaultSpread` | faults that spread, and the barriers that stop them | **a closed set with no hazard: no fault reaches a hazard** |
 | `Practice.Testability` | faults and the tests that see them | **every fault is seen by some test** |
+| `Practice.Availability` | share of the time a system works (MTBF, MTTR, copies) | **at least the target**; one more copy never hurts |
 | `Practice.Spares` | spare parts for a period (random failures) | **the chance that every stock lasts is at least the target** |
 | `Practice.UncertaintyBudget` | measurement uncertainty budgets (GUM) | **expanded uncertainty within the limit, exactly** |
 | `Practice.Risk` | accidents with several causes | **bound of the chance** |
@@ -677,6 +678,7 @@ checkers. Domains never import each other (checked in CI); see
 | `Cert.Practice.FaultSpread` | JSON fault-spread certificates; a refusal gives the path | soundness by construction |
 | `Cert.Practice.Testability` | JSON testability certificates | soundness by construction |
 | `Cert.Mechanical.Machine.Bolts` | JSON bolt certificates with catalog names in and out | soundness by construction |
+| `Cert.Practice.Availability` | JSON availability certificates | soundness by construction |
 | `Cert.Practice.Spares` | JSON spares certificates | soundness by construction |
 | `Cert.Practice.UncertaintyBudget` | JSON uncertainty-budget certificates | soundness by construction |
 | `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |

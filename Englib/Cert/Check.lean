@@ -127,6 +127,7 @@ import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
 import Englib.Cert.Practice.UncertaintyBudget
 import Englib.Cert.Practice.Spares
+import Englib.Cert.Practice.Availability
 import Englib.Cert.Practice.Testability
 import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
@@ -254,6 +255,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "availability" then some <| do
+    let V ← verifyAvailabilityJson contents
+    pure ("available-enough", s!"  ({availabilityAdvice V}; ",
+      ["the MTBF and MTTR of each part (field data or datasheets)", "failures are independent \
+        and switching to a copy always works", "every part the system needs is listed"])
   else if kind == "spares" then some <| do
     let V ← verifySparesJson contents
     pure ("spares-enough", s!"  ({sparesAdvice V}; ",

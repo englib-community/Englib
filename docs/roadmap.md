@@ -149,7 +149,7 @@ and what to add. Most useful first.
     seen by some test, and list the ones that are not.
 12. **Calibration** (done: `uncertainty-budget`; next: chains of calibrations). Carry the uncertainty of each instrument through a calibration chain,
     and check the final uncertainty against the requirement.
-13. **Maintenance and spares** (done: `spares`; next: availability). From failure rates and service intervals, check that the
+13. **Maintenance and spares** (done: `spares`, `availability`). From failure rates and service intervals, check that the
     system stays available enough and that the stock of spares covers the period.
 14. **End of life** (done: `radioactive-decay`; next: decay heat, pollutants, recycling). Time for activity, decay heat or a pollutant to fall below a limit
     (nuclear first); shares of material recycled.

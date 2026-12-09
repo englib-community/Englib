@@ -3009,6 +3009,20 @@ def fit_certificate(diameter, fit, *, min_clearance=None, max_clearance=None) ->
     return out
 
 
+def availability_certificate(parts, *, time_unit, target) -> dict:
+    """An ``availability`` certificate. ``parts``: dicts with ``name``, ``mtbf``, ``mttr`` and
+    optional ``copies``."""
+    out = []
+    for p in parts:
+        d = {"name": p["name"], "mtbf": _rat(Fraction(p["mtbf"])),
+             "mttr": _rat(Fraction(p["mttr"]))}
+        if p.get("copies") is not None:
+            d["copies"] = int(p["copies"])
+        out.append(d)
+    return {"kind": "availability", "timeUnit": time_unit, "target": _rat(Fraction(target)),
+            "parts": out}
+
+
 def spares_certificate(parts, *, time_unit, period, target) -> dict:
     """A ``spares`` certificate. ``parts``: dicts with ``name``, ``in_service`` (count),
     ``rate`` (failures per part per time unit) and ``stock`` (count)."""

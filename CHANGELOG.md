@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Availability (`Practice.Availability`, kind `availability`): a chain of parts, some with spare
+  copies, works at least a target share of the time. A refusal proposes more copies or a shorter
+  repair time for the weakest part; a pass names copies you could drop.
 - Spare parts (`Practice.Spares`, kind `spares`): the stocks of spare parts last a period with
   the chance asked for (random failures at a steady rate). A refusal gives the smallest stocks
   that pass; a pass names spares you could do without.

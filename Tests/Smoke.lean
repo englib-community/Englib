@@ -2239,3 +2239,7 @@ def secondSourceEntry : Cert.DeratedLit where
   \"seal\",\"inService\":4,\"rate\":{\"num\":1,\"den\":5},\"stock\":1}]}" with
   | .error e => (e.splitOn "seal to 3 (now 1)").length == 2
   | .ok _ => false)
+
+-- Availability: MTBF 99, MTTR 1 works 99% of the time; two such copies work 99.99%.
+#guard Availability.unit 99 1 == 99 / 100
+#guard Availability.group (99 / 100) 2 == 9999 / 10000
