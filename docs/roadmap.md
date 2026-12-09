@@ -99,6 +99,64 @@ See [state-of-the-art.md](state-of-the-art.md) §9. In short:
   (stoichiometry, treatment trains, chemostat design), and deeper content
   in 2.4 (reactor balances) and 2.7 (mass balances of water bodies).
 
+## Checks across the life of a project
+
+A project is checked at every stage, from the first requirements to the scrapyard. Below: the
+checks Englib can make exact (proved, or computed exactly and recomputed), what already exists,
+and what to add. Most useful first.
+
+**Already there:**
+- the limits of physics: conservation of mass, energy and flow, heat-cycle bounds;
+- margins and sensitivity: `robust` (proved over whole input ranges), and advice on 25 kinds;
+- worst-case combinations: `robust` checks every corner of the input box, `combinations` checks
+  load combinations;
+- tolerances: `tolerance`, `dimension-chain`, `divider`;
+- standards: `Core.Compliance`, `design-code`;
+- single failures and fault trees: `Core.Redundancy`, `fault-tree`;
+- catalogs of real parts: `Core.Catalog`, resistor values.
+
+**To add:**
+1. **Budgets.** Mass, power, heat, data rate, delay and cost add up over the parts of a system.
+   Check that each subsystem stays within its share and that the shares fit the total, at
+   every level of a tree of subsystems. Advice: which part uses the most, and the room left.
+2. **Requirements traced to evidence.** Each requirement points to the parts that meet it and
+   to its proof: an Englib certificate, a test, an inspection. Check that none is left
+   without evidence, that each certificate passes, and list what is still missing.
+3. **Failure modes (FMEA).** A table of how each part can fail, how bad that is and how likely.
+   Check that every part has its modes, and that every mode above a set level has an action.
+   The levels come from the standard followed (a parameter).
+4. **Single points of failure.** In a fault tree or a network, find every part whose failure
+   alone stops the system (a cut of size one), and name it.
+5. **Faults that spread.** In a graph of what affects what, check that no fault can reach a
+   hazard without crossing a barrier, and name the path when one can.
+6. **Derating and part status.** Catalog parts carry their ratings and a derating rule
+   (for example "use at most 50% of the rated power"), and their status (in production,
+   end of life). A design that loads a part past its derated rating fails; strict mode
+   refuses end-of-life parts.
+7. **Second sources.** For each catalog part, find other catalog parts that pass the same
+   checks, so a part that is no longer made can be replaced.
+8. **Operating envelope.** Every part's rated range (temperature, humidity, altitude,
+   vibration, radiation) must cover the environment the system will see. Name the part and
+   the limit that is too narrow.
+9. **Interfaces.** Two sides of an interface must match: shaft and hole fits (ISO 286),
+   voltage levels, pin assignments, connectors that cannot be plugged the wrong way.
+10. **Drift and ageing.** Widen each input's range by its drift over the service life, then
+    rerun the margin checks: a design that passes only when new is flagged.
+11. **Testability.** From a table of which test sees which fault, check that every fault is
+    seen by some test, and list the ones that are not.
+12. **Calibration.** Carry the uncertainty of each instrument through a calibration chain,
+    and check the final uncertainty against the requirement.
+13. **Maintenance and spares.** From failure rates and service intervals, check that the
+    system stays available enough and that the stock of spares covers the period.
+14. **End of life.** Time for activity, decay heat or a pollutant to fall below a limit
+    (nuclear first); shares of material recycled.
+15. **Trade-offs.** Among listed options, prove that the chosen one is not beaten on every
+    criterion at once by another option.
+
+**Not for Englib** (they need people, not proofs): gathering what users want, judging if the
+finished system solves the real problem, security against tampering, installation procedures,
+and why a trade-off was chosen. Englib can still hold the result of these as evidence.
+
 ## Next
 - **Compliance** (`Core.Compliance`, done: foundation; first Eurocode clauses in
   `Civil.Steel.EN1993Compression`, not yet independently reviewed): more clauses,
