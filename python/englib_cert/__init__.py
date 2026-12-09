@@ -2951,6 +2951,13 @@ def operating_range_certificate(zones, parts) -> dict:
                        "ratings": [cond(c) for c in p["ratings"]]} for p in parts]}
 
 
+def fault_spread_certificate(parts, arrows) -> dict:
+    """A ``fault-spread`` certificate. ``parts``: dicts with ``name`` and optional booleans
+    ``start``, ``barrier``, ``hazard``. ``arrows``: pairs ``(from, to)`` of part names."""
+    return {"kind": "fault-spread", "parts": [dict(p) for p in parts],
+            "arrows": [[a, b] for a, b in arrows]}
+
+
 def risk_certificate(parts, causes, *, limit) -> dict:
     """A ``risk`` certificate: ``parts`` are chances of failure, ``causes`` sets of parts that must
     all fail for the accident."""

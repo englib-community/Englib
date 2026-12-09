@@ -129,7 +129,7 @@ and what to add. Most useful first.
    The levels come from the standard followed (a parameter).
 4. **Single points of failure** (done in fault trees: `"singleFailure"`; networks next). In a fault tree or a network, find every part whose failure
    alone stops the system (a cut of size one), and name it.
-5. **Faults that spread.** In a graph of what affects what, check that no fault can reach a
+5. **Faults that spread** (done: `fault-spread`). In a graph of what affects what, check that no fault can reach a
    hazard without crossing a barrier, and name the path when one can.
 6. **Derating and part status** (done: `derating`; next: ratings read from catalogs). Catalog parts carry their ratings and a derating rule
    (for example "use at most 50% of the rated power"), and their status (in production,

@@ -123,6 +123,7 @@ import Englib.Cert.OtherEngineering.Irrigation
 import Englib.Cert.OtherEngineering.Sprayer
 import Englib.Cert.Practice.Budget
 import Englib.Cert.Practice.Contingency
+import Englib.Cert.Practice.FaultSpread
 import Englib.Cert.Practice.OperatingRange
 import Englib.Cert.Practice.Derating
 import Englib.Cert.Practice.FMEA
@@ -247,6 +248,11 @@ def simpleKindsA (kind contents : String) :
     pure ("shortest-route",
       s!"  (length {Englib.Routing.Network.length V.route}; ",
       ["the links and their lengths"])
+  else if kind == "fault-spread" then some <| do
+    let V ← verifyFaultSpreadJson contents
+    pure ("faults-contained", s!"  ({V.n} parts; a fault can reach {V.counts.1} of them; it \
+      reaches no hazard ({V.counts.2} listed); ",
+      ["every way a fault can spread is drawn as an arrow", "each barrier stops faults as drawn"])
   else if kind == "operating-range" then some <| do
     let V ← verifyOperatingRangeJson contents
     pure ("rated-for-environment", s!"  ({V.parts} parts, {V.pairs.length} ratings checked, each \

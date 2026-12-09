@@ -2145,3 +2145,13 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   \"hi\":{\"num\":70,\"den\":1}}]}]}" with
   | .error e => e.startsWith "U1 (temperature): box goes down to -20 °C"
   | .ok _ => false)
+
+-- Fault spread: a → b → c with c a hazard fails with the path; a barrier at b passes.
+#guard (match Cert.verifyFaultSpreadJson "{\"kind\":\"fault-spread\",\"parts\":[{\"name\":\"a\",
+  \"start\":true},{\"name\":\"b\"},{\"name\":\"c\",\"hazard\":true}],
+  \"arrows\":[[\"a\",\"b\"],[\"b\",\"c\"]]}" with
+  | .error e => e.startsWith "a fault can reach the hazard \"c\": a → b → c"
+  | .ok _ => false)
+#guard (Cert.verifyFaultSpreadJson "{\"kind\":\"fault-spread\",\"parts\":[{\"name\":\"a\",
+  \"start\":true},{\"name\":\"b\",\"barrier\":true},{\"name\":\"c\",\"hazard\":true}],
+  \"arrows\":[[\"a\",\"b\"],[\"b\",\"c\"]]}" |>.toOption |>.isSome)

@@ -1,0 +1,64 @@
+{
+ "kind": "fault-spread",
+ "parts": [
+  {
+   "name": "charger",
+   "start": true
+  },
+  {
+   "name": "charger fuse",
+   "barrier": true
+  },
+  {
+   "name": "cable"
+  },
+  {
+   "name": "battery",
+   "hazard": true
+  },
+  {
+   "name": "controller software",
+   "start": true
+  },
+  {
+   "name": "watchdog",
+   "barrier": true
+  },
+  {
+   "name": "motor"
+  },
+  {
+   "name": "display"
+  }
+ ],
+ "arrows": [
+  [
+   "charger",
+   "charger fuse"
+  ],
+  [
+   "charger fuse",
+   "cable"
+  ],
+  [
+   "cable",
+   "battery"
+  ],
+  [
+   "controller software",
+   "watchdog"
+  ],
+  [
+   "watchdog",
+   "motor"
+  ],
+  [
+   "controller software",
+   "display"
+  ],
+  [
+   "display",
+   "cable"
+  ]
+ ]
+}

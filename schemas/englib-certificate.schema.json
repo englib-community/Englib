@@ -54,6 +54,7 @@
         "equations",
         "erlang",
         "fatigue",
+        "fault-spread",
         "fault-tree",
         "feature-control",
         "fibre",
@@ -850,6 +851,21 @@
       },
       "then": {
         "$ref": "fatigue.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fault-spread"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fault-spread.schema.json"
       }
     },
     {

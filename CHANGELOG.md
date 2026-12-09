@@ -6,6 +6,9 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Faults that spread (`Practice.FaultSpread`, kind `fault-spread`): parts, arrows of what
+  affects what, barriers and hazards. Proved: no fault reaches a hazard. A refusal gives the
+  path the fault takes. Checked in one pass over the arrows.
 - Operating ranges (`Practice.OperatingRange`, kind `operating-range`): every part is rated
   for the conditions (temperature, humidity, …) of the place where it is used. A refusal names
   the part, the condition and the rating needed.
