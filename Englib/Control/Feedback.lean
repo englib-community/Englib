@@ -148,7 +148,7 @@ theorem outputFeedback_output (G : StateSpace R σ ι ο) (K : Matrix ι ο R) (
 `M` must be the inverse of `1 - D K` (hypothesis `(1 - D K) M = 1` in the theorems); then the
 output is `y = M (C x + D v)` and the closed loop is
 `A + B K M C`, `B + B K M D`, `M C`, `M D`. -/
-def outputFeedbackWith [DecidableEq ο] (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
+def outputFeedbackWith (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
     (M : Matrix ο ο R) : StateSpace R σ ι ο where
   A := G.A + G.B * K * M * G.C
   B := G.B + G.B * K * M * G.D
@@ -191,6 +191,7 @@ theorem outputFeedbackWith_unique (G : StateSpace R σ ι ο) (K : Matrix ι ο 
     _ = (G.outputFeedbackWith K M).output x v := by
       simp [outputFeedbackWith, output, mulVec_add, mulVec_mulVec]
 
+omit [DecidableEq ο] in
 /-- The closed loop steps the plant with the input `K y + v`, where `y` is the closed-loop
 output. This holds for any `M`; the loop equation itself needs `(1 - D K) M = 1`. -/
 theorem outputFeedbackWith_step (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
