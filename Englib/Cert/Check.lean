@@ -133,6 +133,7 @@ import Englib.Cert.Practice.Availability
 import Englib.Cert.Practice.Assembly
 import Englib.Cert.Practice.ToolRoom
 import Englib.Cert.Practice.SpannerSwing
+import Englib.Cert.Core.Dynamics.Controllability
 import Englib.Cert.Practice.CalibrationChain
 import Englib.Cert.Practice.SinglePoints
 import Englib.Cert.Practice.TradeOff
@@ -308,6 +309,10 @@ def simpleKindsA (kind contents : String) :
     pure ("tool-room-ok", s!"  ({V.text}; ",
       ["the tool sizes (from the maker)", "every obstacle in the tool's height range is listed",
         "the bolts point the same way"])
+  else if kind == "controllability" then some <| do
+    let V ← verifyControllabilityJson contents
+    pure ("controllability-ok", s!"  ({V.text}; ",
+      ["the model (A, B, C) describes the real system", "time is in whole steps (discrete time)"])
   else if kind == "spanner-swing" then some <| do
     let V ← verifySpannerSwingJson contents
     pure ("spanner-swing-ok", s!"  ({V.text}; ",

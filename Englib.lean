@@ -93,6 +93,7 @@ import Englib.Cert.Core.Buckling
 import Englib.Cert.Core.BucklingModes
 import Englib.Cert.Core.Combinations
 import Englib.Cert.Core.DesignCode
+import Englib.Cert.Core.Dynamics.Controllability
 import Englib.Cert.Core.Dynamics.Lyapunov
 import Englib.Cert.Core.Equations
 import Englib.Cert.Core.FaultTree
@@ -295,6 +296,7 @@ import Englib.Core.Curve2
 import Englib.Core.Derivative
 import Englib.Core.Div3
 import Englib.Core.DivTri
+import Englib.Core.Dynamics.Controllability
 import Englib.Core.Dynamics.Lyapunov.Continuous
 import Englib.Core.Dynamics.Lyapunov.Discrete
 import Englib.Core.Dynamics.Lyapunov.Disturbance

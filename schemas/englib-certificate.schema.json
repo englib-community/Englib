@@ -41,6 +41,7 @@
         "concrete-section",
         "containment",
         "contour",
+        "controllability",
         "conveyor",
         "core-cooling",
         "crack",
@@ -675,6 +676,21 @@
       },
       "then": {
         "$ref": "contour.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "controllability"
+          }
+        }
+      },
+      "then": {
+        "$ref": "controllability.schema.json"
       }
     },
     {

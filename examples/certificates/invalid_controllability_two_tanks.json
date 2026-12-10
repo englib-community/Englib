@@ -1,0 +1,43 @@
+{
+ "kind": "controllability",
+ "states": [
+  "level of tank 1",
+  "level of tank 2"
+ ],
+ "A": [
+  [
+   {
+    "num": 9,
+    "den": 10
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 9,
+    "den": 10
+   }
+  ]
+ ],
+ "B": [
+  [
+   {
+    "num": 1,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 1,
+    "den": 1
+   }
+  ]
+ ]
+}

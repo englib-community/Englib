@@ -61,6 +61,7 @@ def knownFields : List (String × List String) := [
   ("containment", ["airPressure", "airTemperature", "conditions", "design", "kind", "steam",
     "steamConstant", "temperature", "tests", "volume"]),
   ("contour", ["fraction", "height", "kind", "z1", "z2"]),
+  ("controllability", ["A", "B", "C", "kind", "states"]),
   ("conveyor", ["area", "demand", "density", "kind", "speed"]),
   ("core-cooling", ["cladding", "country", "hydrogen", "kind", "law", "oxidation"]),
   ("crack", ["kind", "shape", "size", "stress", "toughness"]),

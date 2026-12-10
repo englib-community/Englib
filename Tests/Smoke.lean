@@ -2378,3 +2378,27 @@ def secondSourceEntry : Cert.DeratedLit where
   \"den\":1},\"route\":\"landfill\"}]}" with
   | .error e => e.startsWith "only 60% of the mass is recycled, less than the 70% target: 1 kg"
   | .ok _ => false)
+
+-- Controllability: a cart (position, speed) pushed by a force, sampled every 0.1 s, is
+-- controllable and observable from its position; seen only through its speed, the position is
+-- hidden.
+#guard (match Cert.verifyControllabilityJson "{\"kind\":\"controllability\",\
+  \"A\":[[{\"num\":1,\"den\":1},{\"num\":1,\"den\":10}],\
+  [{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}]],\
+  \"B\":[[{\"num\":1,\"den\":200}],[{\"num\":1,\"den\":10}]],\
+  \"C\":[[{\"num\":1,\"den\":1},{\"num\":0,\"den\":1}]]}" with
+  | .ok V => V.ctrl.isSome && V.obs.isSome
+  | .error _ => false)
+#guard (match Cert.verifyControllabilityJson "{\"kind\":\"controllability\",\
+  \"A\":[[{\"num\":1,\"den\":1},{\"num\":1,\"den\":10}],\
+  [{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}]],\
+  \"C\":[[{\"num\":0,\"den\":1},{\"num\":1,\"den\":1}]]}" with
+  | .ok _ => false
+  | .error e => "differ only in x1".isPrefixOf ((e.splitOn "states that ").getD 1 ""))
+-- Two equal tanks fed by one pipe: the difference of the levels never changes.
+#guard (match Cert.verifyControllabilityJson "{\"kind\":\"controllability\",\
+  \"A\":[[{\"num\":9,\"den\":10},{\"num\":0,\"den\":1}],\
+  [{\"num\":0,\"den\":1},{\"num\":9,\"den\":10}]],\
+  \"B\":[[{\"num\":1,\"den\":1}],[{\"num\":1,\"den\":1}]]}" with
+  | .ok _ => false
+  | .error e => (e.splitOn "combination x1 − x2").length == 2)

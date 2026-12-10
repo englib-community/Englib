@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Controllability and observability (`Core.Dynamics.Controllability`, kind `controllability`).
+  For `x(k+1) = A x(k) + B u(k)`, `y(k) = C x(k)`: a pass proves the inputs reach any state in
+  `n` steps, or that the first `n` sensor readings give the starting state. A refusal names the
+  combination of states the inputs can never change, or the change the sensors can never see,
+  for all time (Cayley–Hamilton). Full rank is checked modulo the prime `2³¹ − 1`, which proves
+  it over the fractions (the determinant is not 0). Random dense systems with one input and
+  one sensor: 80 states in 12 s (415 s with exact fractions), 160 states in 76 s.
 - Head-loss laws by name and version (`Civil.Hydraulic.HeadLossLaw`): `pipe-network` takes an
   optional `law`, `quadratic` 1 (the default, as before) or `hazen-williams` 1 (flow exponent
   1.852, from the US EPA Draft EPANET 2.2 Users Manual, Table 3.1). The checker proves two

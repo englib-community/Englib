@@ -3191,6 +3191,24 @@ def spanner_swing_certificate(spanners, fasteners, obstacles, *, unit) -> dict:
             "fasteners": [site(f) for f in fasteners],
             "obstacles": [rats(o, ("x", "y", "radius")) for o in obstacles]}
 
+def controllability_certificate(A, *, B=None, C=None, states=None) -> dict:
+    """A ``controllability`` certificate for ``x(k+1) = A x(k) + B u(k)``, ``y(k) = C x(k)``.
+    Give ``B`` to ask whether the inputs can steer every state, ``C`` to ask whether the
+    sensors can see every state (at least one). Matrices are lists of rows of numbers;
+    ``states`` names the states for the messages. Englib finds the answer itself."""
+    if B is None and C is None:
+        raise ValueError("give B, C or both")
+    def mat(M):
+        return [[_rat(Fraction(x)) for x in row] for row in M]
+    cert = {"kind": "controllability", "A": mat(A)}
+    if states is not None:
+        cert["states"] = list(states)
+    if B is not None:
+        cert["B"] = mat(B)
+    if C is not None:
+        cert["C"] = mat(C)
+    return cert
+
 def assembly_order_certificate(parts, in_the_way, *, order=None, reach=None) -> dict:
     """An ``assembly`` certificate. ``in_the_way``: pairs ``(part, blocker)``, the blocker
     being in the way of the part."""

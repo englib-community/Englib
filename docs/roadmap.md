@@ -40,6 +40,9 @@
   kind `ctlti-lyapunov`): checked over `ℚ`, transported to `ℝ`; exponential
   decay `V(x(t)) ≤ e^{−2αt} V(x(0))`, transient bounds and convergence for
   every real solution of `ẋ = A x`; Python producer, corpus, schema.
+- Control: **controllability and observability** (`Core.Dynamics.Controllability`, kind
+  `controllability`): the inputs reach any state, or the sensors give the starting state; a
+  refusal names what can never be changed or seen. Full rank is checked modulo a prime.
 - Organisation: library reorganised by discipline (`Civil/Truss`,
   `Cert/Truss`, `Cert/Control`, `Control/Lyapunov`), Mathlib-style module
   docstrings, generated import file, `docs/organization.md`.
@@ -207,7 +210,6 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - notebook section rationalising a floating-point LMI solution;
   - output feedback with `D ≠ 0` under `WellPosed`;
   - general feedback interconnection of two systems;
-  - controllability / observability matrices and the rank tests;
   - continuous-time: matrix exponential solution (existence of solutions of
     `ẋ = A x`; the Lyapunov theorems already hold for any solution);
   - C++/Fortran/Java/Rust producers for `ctlti-lyapunov`;
