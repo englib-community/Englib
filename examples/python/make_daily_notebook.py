@@ -100,9 +100,42 @@ md("If the span may reach 6.6 m, the worst case is 244 MPa, and the check refuse
 code("""
 englib.within(stress, w=(20e3, 25e3), L=(5.8, 6.6), high=235e6, strict=False)
 """)
+md("""
+The beam must also not sag too much. Its deflection at mid-span is `5 w L⁴ / (384 E I)`; here
+it is divided by the span. It stays below span/200, but not below span/250: the beam is strong
+enough, yet too flexible for the stricter limit. The answer says which load would pass.
+""")
+code("""
+def sag(w, L):
+    \"\"\"Mid-span deflection divided by the span: IPE 300 (I = 8356 cm⁴), steel (E = 210 GPa).\"\"\"
+    return 5 * w * L**3 / (384 * 210e9 * 8356e-8)
+
+englib.within(sag, w=(20e3, 25e3), L=(5.8, 6.2), high=1 / 200)
+""")
+code("""
+englib.within(sag, w=(20e3, 25e3), L=(5.8, 6.2), high=1 / 250, strict=False)
+""")
 
 md("""
-## 4. Pipe friction: an equation solved by scipy
+## 4. A steel column: buckling
+
+A column pinned at both ends buckles at Euler's load `π² E I / L²`. For an HEB 200 about its
+weak axis (I = 2003 cm⁴), with a load of 1.0 to 1.2 MN, we want that load to be at least 2.5
+times the load. It is, for heights up to 3.5 m; at 4.5 m it is only 1.7 times.
+""")
+code("""
+def buckling_margin(P, L):
+    \"\"\"Euler buckling load divided by the load (π taken as 3.14159, a little low: safe).\"\"\"
+    return 3.14159**2 * 210e9 * 2003e-8 / L**2 / P
+
+englib.within(buckling_margin, P=(1.0e6, 1.2e6), L=(3.0, 3.5), low=2.5)
+""")
+code("""
+englib.within(buckling_margin, P=(1.0e6, 1.2e6), L=(3.0, 4.5), low=2.5, strict=False)
+""")
+
+md("""
+## 5. A pipe: friction, and the head the pump must give
 
 Colebrook's equation gives the friction factor of a pipe. `brentq` solves it; Englib proves
 that the true solution is within one part in a million and that it is the only one there.
@@ -120,9 +153,24 @@ code("""
 swamee_jain = 0.25 / np.log10(pipe["eps"] / (3.7 * pipe["D"]) + 5.74 / pipe["Re"]**0.9)**2
 englib.root(colebrook, swamee_jain, strict=False, **pipe)
 """)
+md("""
+Then the head lost along 500 m of that pipe (Darcy–Weisbach), for friction factors 0.016 to
+0.019 and every speed in the range. The pump gives 7 m. It is enough up to 1.6 m/s, not up to
+2 m/s.
+""")
+code("""
+def head_loss(lam, v):
+    \"\"\"Head loss (m) of 500 m of 200 mm pipe.\"\"\"
+    return lam * 500 / 0.2 * v**2 / (2 * 9.81)
+
+englib.within(head_loss, lam=(0.016, 0.019), v=(1.0, 1.6), high=7.0)
+""")
+code("""
+englib.within(head_loss, lam=(0.016, 0.019), v=(1.0, 2.0), high=7.0, strict=False)
+""")
 
 md("""
-## 5. Many checks at once
+## 6. Many checks at once
 
 A `with englib.checks()` block runs the checker once for all the checks inside, which is
 faster. At the end of the block it raises an error if any check failed.
