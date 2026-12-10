@@ -1,0 +1,332 @@
+# Examples by problem
+
+Each line is a question that one example answers. Each example has a case that is
+proved and a case that is refused, and says why. Run one with
+`python3 examples/python/<name>.py`; most take a few seconds. The data are invented
+but typical.
+
+Most examples write a certificate and check it. Those named `robust_…` check a
+formula for every input in a range; `root_…` check a solution of an equation;
+`trajectory_…` check a simulation over time. The [daily usage guide](daily-usage.md)
+shows how to do the same for your own calculations.
+
+Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams-columns-frames-and-trusses) · [Foundations, soil and slopes](#foundations-soil-and-slopes) · [Pipes, pumps, tanks and water](#pipes-pumps-tanks-and-water) · [Heating, buildings and comfort](#heating-buildings-and-comfort) · [Steam, turbines and heat exchangers](#steam-turbines-and-heat-exchangers) · [Machines and mechanical parts](#machines-and-mechanical-parts) · [Vibration](#vibration) · [Electrical power and wiring](#electrical-power-and-wiring) · [Electronics](#electronics) · [Logic circuits](#logic-circuits) · [Control](#control) · [Cars](#cars) · [Aircraft and satellites](#aircraft-and-satellites) · [Ships](#ships) · [Chemical and food processes](#chemical-and-food-processes) · [Biotechnology and health](#biotechnology-and-health) · [Environment and waste](#environment-and-waste) · [Nuclear and radiation](#nuclear-and-radiation) · [Reliability, risk and quality](#reliability-risk-and-quality) · [Surveying and drawings](#surveying-and-drawings) · [Materials, light and thin films](#materials-light-and-thin-films) · [Communications](#communications) · [Money, projects and planning](#money-projects-and-planning) · [How wrong can a computer model be?](#how-wrong-can-a-computer-model-be) · [Several fields at once](#several-fields-at-once)
+
+## Start here
+
+- Everyday checks in a few lines each: a beam, a column, a pipe, a frame, a tank, power plants [`daily_usage.py`](../examples/python/daily_usage.py)
+- Is a Warren truss in balance? From a solver to a checked certificate, in Python, C++, Fortran, Java and Rust [`warren_truss.py`](../examples/python/warren_truss.py)
+
+## Beams, columns, frames and trusses
+
+- How much margin does a beam have, and which input matters most? [`robust_margins_beam.py`](../examples/python/robust_margins_beam.py)
+- Do the joists of a timber floor bend too much? [`joists.py`](../examples/python/joists.py)
+- Does a two-span beam hold under every combination? [`combinations.py`](../examples/python/combinations.py)
+- Are these beams and plane frames in balance and strong enough? [`beam_frame.py`](../examples/python/beam_frame.py)
+- Is a reinforced concrete section strong enough in bending? [`concrete_section.py`](../examples/python/concrete_section.py)
+- Is a two-link column stable under its load? [`buckling.py`](../examples/python/buckling.py)
+- Where do the first three buckling loads of a column lie? [`buckling_column_modes.py`](../examples/python/buckling_column_modes.py)
+- How far does a slightly crooked column sway under its load? [`buckling_sway.py`](../examples/python/buckling_sway.py)
+- Does a crooked mast stay within its sway limit under a top load? [`buckling_mast_sway.py`](../examples/python/buckling_mast_sway.py)
+- Is a three-link mast stable under its top load? [`buckling_tower.py`](../examples/python/buckling_tower.py)
+- Does a three-bar hanger carry 1.5 times its load? [`plastic_collapse.py`](../examples/python/plastic_collapse.py)
+- Does every part carry its load? [`capacity.py`](../examples/python/capacity.py)
+- Is a truss design in balance, with every member strong enough and safe from buckling? [`truss_design.py`](../examples/python/truss_design.py)
+- Can a truss carry every load, or is it a mechanism? [`truss_stability.py`](../examples/python/truss_stability.py)
+- Do the loads and reactions of a 3D frame balance? [`equilibrium.py`](../examples/python/equilibrium.py)
+- How far does a building move when it is pushed sideways? [`storeys.py`](../examples/python/storeys.py)
+- Is the cable of a small suspension bridge strong enough? [`cable.py`](../examples/python/cable.py)
+- Does a silo wall carry the grain pressure for every friction and density? [`robust_silo.py`](../examples/python/robust_silo.py)
+- Is the wall of a tank thick enough? [`vessel.py`](../examples/python/vessel.py)
+- Does a steel tie still carry its load when it gets hot in a fire? [`robust_fire_steel.py`](../examples/python/robust_fire_steel.py)
+- Does a restrained bar stay below yield for every temperature rise? [`robust_thermal_stress.py`](../examples/python/robust_thermal_stress.py)
+- What is the torsion constant of a steel angle, within a guaranteed range? [`plate_torsion_angle.py`](../examples/python/plate_torsion_angle.py)
+- Where is each natural frequency of a three-storey frame, and what does each mode look like? [`mode_frequencies_frame.py`](../examples/python/mode_frequencies_frame.py)
+- A fan on the roof of a three-storey frame: do the frame's natural frequencies stay away from the fan's speed, with a 10 % margin? [`frequency_bands_frame.py`](../examples/python/frequency_bands_frame.py)
+- Does a water tower stay within its sway limit while its tank drains? [`trajectory_tower.py`](../examples/python/trajectory_tower.py)
+
+## Foundations, soil and slopes
+
+- Can the ground carry a footing, and how far does it sink? [`footing.py`](../examples/python/footing.py)
+- Does a garden retaining wall hold? [`retaining_wall.py`](../examples/python/retaining_wall.py)
+- Is a rock slope stable for every friction and slope angle? [`robust_slope.py`](../examples/python/robust_slope.py)
+- Does the water pressure under a dam stay below its limit? [`network_seepage.py`](../examples/python/network_seepage.py)
+
+## Pipes, pumps, tanks and water
+
+- Does the pressure drop of a pipe stay below the pump head for every flow? [`robust_pipe.py`](../examples/python/robust_pipe.py)
+- Is the friction factor of a pipe right (Colebrook equation)? [`root.py`](../examples/python/root.py)
+- How much head does a pipe lose with turbulent flow? [`pipe_loss.py`](../examples/python/pipe_loss.py)
+- Do the flows and heads of a water network balance? [`pipe_network.py`](../examples/python/pipe_network.py)
+- Three reservoirs joined at one junction: what is the head at the junction, and the flow in each pipe? [`equations_reservoirs.py`](../examples/python/equations_reservoirs.py)
+- Does a pump suit its pipes, and a heat exchanger its duty? [`pump_exchanger.py`](../examples/python/pump_exchanger.py)
+- Does a pump give enough head over its whole duty range, read on the maker's smooth curve? [`robust_pump_curve.py`](../examples/python/robust_pump_curve.py)
+- Does a pump beat the pipes for every flow and speed in their ranges? [`robust_pump_chart.py`](../examples/python/robust_pump_chart.py)
+- Where does a pump work on its pipe system (pump curve from a table)? [`root_pump_curve.py`](../examples/python/root_pump_curve.py)
+- Where does a fan settle on its duct, for any speed in a range? [`root_fan_chart.py`](../examples/python/root_fan_chart.py)
+- Does an orifice pass enough water for every pressure and discharge coefficient? [`robust_orifice.py`](../examples/python/robust_orifice.py)
+- At what angle must a water jet leave the nozzle to reach a window? [`root_jet_angle.py`](../examples/python/root_jet_angle.py)
+- A steel gas pipeline in the United States: is its pressure within the design pressure of 49 CFR 192.105, for every gas temperature in its range? [`design_code_gas_pipe.py`](../examples/python/design_code_gas_pipe.py)
+- Does a draining tank keep enough water for one minute? [`trajectory_tank.py`](../examples/python/trajectory_tank.py)
+- Does this P&ID balance, and does every vessel have a relief path? [`flow_network_plant.py`](../examples/python/flow_network_plant.py)
+- Does a field get enough water this month? [`irrigation.py`](../examples/python/irrigation.py)
+- Does a new site stay within a runoff limit? [`runoff.py`](../examples/python/runoff.py)
+
+## Heating, buildings and comfort
+
+- Does the heating of a small building cover its heat losses? [`heat_loss.py`](../examples/python/heat_loss.py)
+- Does a wall meet a U-value limit for every conductivity in its range? [`robust_uvalue.py`](../examples/python/robust_uvalue.py)
+- Does a wall with a thermal bridge stay above the dew point inside? [`network_wall.py`](../examples/python/network_wall.py)
+- Does an insulated pipe lose less than 500 W for every conductivity? [`robust_insulation.py`](../examples/python/robust_insulation.py)
+- Does a heat pump heat a house on a cold day? [`robust_heat_pump.py`](../examples/python/robust_heat_pump.py)
+- Do two rooms stay above 15 °C for a night after the heating stops? [`trajectory_house.py`](../examples/python/trajectory_house.py)
+- At what temperature does a sunlit roof settle, for every wind? [`root_roof.py`](../examples/python/root_roof.py)
+- Does a classroom stay below 1000 ppm of CO₂ for every air flow? [`robust_co2.py`](../examples/python/robust_co2.py)
+- Does the echo of a classroom die away fast enough? [`reverberation.py`](../examples/python/reverberation.py)
+- Is an entrance ramp gentle enough? [`ramp.py`](../examples/python/ramp.py)
+- Is the pitch of a roof within its range for every rise and run? [`robust_roof_pitch.py`](../examples/python/robust_roof_pitch.py)
+- Is the clash list of a small building model complete? [`clash.py`](../examples/python/clash.py)
+- Do the references in this building model hold together, and does every load reach the ground? [`model_references_house.py`](../examples/python/model_references_house.py)
+- Does a small building stay in its budget? [`bill.py`](../examples/python/bill.py)
+
+## Steam, turbines and heat exchangers
+
+- Are the water and steam values from another program right (IAPWS-IF97)? [`water.py`](../examples/python/water.py)
+- Water side of a steam generator: does the heat match the steam flow? [`boiler.py`](../examples/python/boiler.py)
+- Steam turbine: does the power match the steam flow? [`turbine.py`](../examples/python/turbine.py)
+- Wet steam in a condenser: is the enthalpy right? [`wet_steam.py`](../examples/python/wet_steam.py)
+- Turbine with wet steam at the outlet: does the power match? [`wet_turbine.py`](../examples/python/wet_turbine.py)
+- Does a heat exchanger meet its duty for every temperature difference? [`robust_lmtd.py`](../examples/python/robust_lmtd.py)
+
+## Machines and mechanical parts
+
+- Is a shaft strong enough in torsion for every torque and diameter? [`robust_shaft.py`](../examples/python/robust_shaft.py)
+- Does a shaft stay below yield for every bending and torsion stress? [`robust_vonmises.py`](../examples/python/robust_vonmises.py)
+- Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
+- Does a ball bearing last through its duty? [`bearing.py`](../examples/python/bearing.py)
+- Is the coil spring of a valve right? [`spring.py`](../examples/python/spring.py)
+- Does a metal part survive its repeated loads? [`fatigue.py`](../examples/python/fatigue.py)
+- Can a crack found in a steel part grow suddenly? [`crack.py`](../examples/python/crack.py)
+- Is a cracked plate safe for every value of its uncertain inputs? [`robust.py`](../examples/python/robust.py)
+- Does a ceramic plate survive a quench? [`thermal_shock.py`](../examples/python/thermal_shock.py)
+- Is a fine-grained steel strong enough for every grain size? [`robust_hall_petch.py`](../examples/python/robust_hall_petch.py)
+- Is the gap between a shaft and its parts right for every tolerance? [`tolerance.py`](../examples/python/tolerance.py)
+- Does an assembly keep its gap for every part within tolerance? [`robust_stackup.py`](../examples/python/robust_stackup.py)
+- Does a piston stay inside its cylinder for every crank angle? [`robust_slider_crank.py`](../examples/python/robust_slider_crank.py)
+- Does a crane reach the right distance for every boom angle? [`robust_crane.py`](../examples/python/robust_crane.py)
+- Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)
+- Does a lathe have enough power for every cutting condition? [`robust_cutting.py`](../examples/python/robust_cutting.py)
+- Does a belt carry enough grain? [`conveyor.py`](../examples/python/conveyor.py)
+- Does a conveyor carry enough for every load area and speed? [`robust_belt.py`](../examples/python/robust_belt.py)
+- Is the noise of a machine low enough at the fence for every source level and distance? [`robust_noise.py`](../examples/python/robust_noise.py)
+
+## Vibration
+
+- Are the natural frequencies high enough? [`vibration.py`](../examples/python/vibration.py)
+- How fast do free vibrations die out? [`vibration_decay.py`](../examples/python/vibration_decay.py)
+- Does a machine on an elastic foundation shake too much? [`forced_vibration.py`](../examples/python/forced_vibration.py)
+- Does a machine on springs stay clear of its running speed for every stiffness and mass? [`robust_frequency.py`](../examples/python/robust_frequency.py)
+- Does a machine stay within its vibration limit near resonance, for every speed, stiffness, mass, damping and unbalance in their ranges? [`robust_resonance.py`](../examples/python/robust_resonance.py)
+- Does a damped spring stay within 12 cm while it swings? [`trajectory_spring.py`](../examples/python/trajectory_spring.py)
+- Does a machine on a rubber mount stay within its travel while it shakes? [`trajectory_stiff_mount.py`](../examples/python/trajectory_stiff_mount.py)
+
+## Electrical power and wiring
+
+- Are the cables of a small workshop thick enough? [`cables.py`](../examples/python/cables.py)
+- Is the voltage drop of a cable below 3 % for every current? [`robust_cable_drop.py`](../examples/python/robust_cable_drop.py)
+- Are the currents and voltages of a circuit right, in DC and AC? [`circuit.py`](../examples/python/circuit.py)
+- Is the solution of a small AC grid right? [`ac_grid.py`](../examples/python/ac_grid.py)
+- Do the power flows of a transmission grid stay within the line limits? [`dc_power_flow.py`](../examples/python/dc_power_flow.py)
+- Power flow: a load fed by one line from a strong grid. What are the voltage and its angle at the load, for every load in its range? [`equations_power_flow.py`](../examples/python/equations_power_flow.py)
+- Is this one-line diagram sound? [`circuit_topology_building.py`](../examples/python/circuit_topology_building.py)
+- Does a string of solar modules stay below the inverter limit on a cold day? [`pv_string.py`](../examples/python/pv_string.py)
+- Does a solar panel never give more power than its inverter takes, at any voltage, light and temperature in their ranges? [`robust_solar_peak.py`](../examples/python/robust_solar_peak.py)
+- Do solar panels and a battery cover a short winter day? [`storage.py`](../examples/python/storage.py)
+- Does a single-phase load draw a real power within its range? [`robust_power_factor.py`](../examples/python/robust_power_factor.py)
+- Does a battery deliver no more power than a load can take, for every resistance? [`robust_split.py`](../examples/python/robust_split.py)
+- Does a resistor ladder stay within its current ratings? [`potential_network.py`](../examples/python/potential_network.py)
+
+## Electronics
+
+- Does a divider stay in its window with 1 % resistors? [`divider.py`](../examples/python/divider.py)
+- Does a voltage divider stay in the input range for every resistor tolerance? [`robust_divider.py`](../examples/python/robust_divider.py)
+- Does an LED get the right current for every supply and diode voltage? [`robust_led.py`](../examples/python/robust_led.py)
+- Is a filter cut-off frequency within its band for every part tolerance? [`robust_rc_filter.py`](../examples/python/robust_rc_filter.py)
+- Does an amplifier have a gain of about 10? [`amplifier.py`](../examples/python/amplifier.py)
+- Does a strain-gauge amplifier stay within its output range when every part varies? [`robust_bridge.py`](../examples/python/robust_bridge.py)
+- Are the currents and voltages of these SPICE circuits within their limits? [`spice_filter.py`](../examples/python/spice_filter.py)
+- Does a nanowire conduct enough? [`landauer.py`](../examples/python/landauer.py)
+
+## Logic circuits
+
+- Do two ways of building a logic circuit give the same outputs? [`logic.py`](../examples/python/logic.py)
+- Is this logic schematic sound, and does it do what its truth table says? [`logic_schematic_adder.py`](../examples/python/logic_schematic_adder.py)
+- Does this Verilog design, after synthesis, do what its spec says? [`logic_schematic_counter4.py`](../examples/python/logic_schematic_counter4.py)
+- Do these two 16-bit adders always give the same sum? [`logic_equivalence_adders.py`](../examples/python/logic_equivalence_adders.py)
+- A binary counter and a Gray-code counter: the same count at every clock step after reset? [`logic_equivalence_counters.py`](../examples/python/logic_equivalence_counters.py)
+- A multiplier and an adder: do the output bits compute the product and the sum? [`logic_arithmetic_multipliers.py`](../examples/python/logic_arithmetic_multipliers.py)
+- Does the alarm counter of a pump controller always stay at 9 or below? [`logic_property_alarm_counter.py`](../examples/python/logic_property_alarm_counter.py)
+
+## Control
+
+- Does a controller hold a mass on a spring and a damper? [`pid.py`](../examples/python/pid.py)
+- Does a control loop overshoot less than 10 % for every damping? [`robust_overshoot.py`](../examples/python/robust_overshoot.py)
+- Does a control loop settle within 2 s for every damping and speed? [`robust_settling.py`](../examples/python/robust_settling.py)
+- Does a control loop keep its steady error small for every plant gain? [`robust_servo.py`](../examples/python/robust_servo.py)
+- How far can a controlled machine drift from its target? [`drift.py`](../examples/python/drift.py)
+- Is a digital controller stable as built, with its delay and rounding? [`digital_controller.py`](../examples/python/digital_controller.py)
+- Is a system that moves in steps stable? [`lyapunov.py`](../examples/python/lyapunov.py)
+- Is a system that moves continuously stable? [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py)
+
+## Cars
+
+- Does a car stop in time? [`braking.py`](../examples/python/braking.py)
+- Does a car stop in time for every speed, reaction and grip in their ranges? [`robust_braking.py`](../examples/python/robust_braking.py)
+- Is the gap to the car in front enough? [`following.py`](../examples/python/following.py)
+- Can a car climb a 12 % grade? [`grade.py`](../examples/python/grade.py)
+- Does an electric car reach 300 km for every battery and consumption? [`robust_ev_range.py`](../examples/python/robust_ev_range.py)
+- Is a car safe from rolling over for every load height? [`robust_rollover.py`](../examples/python/robust_rollover.py)
+- Does a car wheel stay within its travel after a bump? [`trajectory_suspension.py`](../examples/python/trajectory_suspension.py)
+
+## Aircraft and satellites
+
+- Is a small aircraft loaded within its limits? [`weight_balance.py`](../examples/python/weight_balance.py)
+- Is the approach speed above the stall speed? [`stall.py`](../examples/python/stall.py)
+- Is the approach speed above the stall speed for every weight and air density? [`robust_stall.py`](../examples/python/robust_stall.py)
+- Does a banked turn stay within the load factor limit? [`robust_bank_turn.py`](../examples/python/robust_bank_turn.py)
+- Can an aircraft fly the route for every fuel burn and lift-to-drag ratio? [`robust_breguet.py`](../examples/python/robust_breguet.py)
+- Is a wing box strong enough in torsion? [`torsion_box.py`](../examples/python/torsion_box.py)
+- Does a fuselage frame hold under every mix of pressure, manoeuvre and gust? [`combinations_frame.py`](../examples/python/combinations_frame.py)
+- Where is a satellite on its orbit (Kepler equation)? [`root_kepler.py`](../examples/python/root_kepler.py)
+
+## Ships
+
+- Is a box-shaped barge stable? [`floating.py`](../examples/python/floating.py)
+- Does a ship keep its stability margin for every loading? [`robust_ship.py`](../examples/python/robust_ship.py)
+- Does a ship keep enough righting arm for every heel? [`robust_righting_arm.py`](../examples/python/robust_righting_arm.py)
+- Can a loaded ship go up the river? [`draught.py`](../examples/python/draught.py)
+- Does the cargo fit? [`deadweight.py`](../examples/python/deadweight.py)
+- Do mooring lines hold a ship for every wind? [`robust_mooring.py`](../examples/python/robust_mooring.py)
+- Is the engine strong enough for every hull resistance and speed? [`robust_propulsion.py`](../examples/python/robust_propulsion.py)
+
+## Chemical and food processes
+
+- Where does a chemical reaction stop? [`chemical_equilibrium.py`](../examples/python/chemical_equilibrium.py)
+- How much of a mixture turns to vapour when it is separated? [`flash.py`](../examples/python/flash.py)
+- Does a distillation column reach its purity? [`column.py`](../examples/python/column.py)
+- Does a stirred tank reactor reach its conversion for every rate and residence time? [`robust_reactor.py`](../examples/python/robust_reactor.py)
+- Is a reaction fast enough for every temperature and activation energy? [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py)
+- Does a batch make enough product for every yield? [`robust_yield.py`](../examples/python/robust_yield.py)
+- Are twelve decimal reductions enough? [`sterilization.py`](../examples/python/sterilization.py)
+- Does a sterilisation reach 12 log reductions for every temperature? [`robust_sterilize.py`](../examples/python/robust_sterilize.py)
+- Is a feed mix the cheapest? [`lp_optimal.py`](../examples/python/lp_optimal.py)
+
+## Biotechnology and health
+
+- Does a fermenter get enough oxygen? [`aeration.py`](../examples/python/aeration.py)
+- Does a fermenter supply enough oxygen for every transfer rate? [`robust_fermenter.py`](../examples/python/robust_fermenter.py)
+- Do bacteria grow faster than they are washed out, for every food level? [`robust_monod.py`](../examples/python/robust_monod.py)
+- At what food concentration do bacteria grow fast enough (Monod curve)? [`root_monod.py`](../examples/python/root_monod.py)
+- Are 30 cycles enough? [`pcr.py`](../examples/python/pcr.py)
+- Does oxygen reach every cell of a scaffold? [`scaffold.py`](../examples/python/scaffold.py)
+- Do repeated doses of a drug stay in range? (Not medical advice.) [`dosing.py`](../examples/python/dosing.py)
+- Does a drug infusion stay in the safe window for every patient clearance? [`robust_infusion.py`](../examples/python/robust_infusion.py)
+- Does a dialysis session reach its dose for every clearance and body water? [`robust_dialysis.py`](../examples/python/robust_dialysis.py)
+- Does a defibrillator deliver an energy within its window? [`robust_defibrillator.py`](../examples/python/robust_defibrillator.py)
+- Is an AFM cantilever stiffness in spec for every thickness? [`robust_cantilever.py`](../examples/python/robust_cantilever.py)
+- Is the Debye length short enough for a sensor for every salt level? [`robust_debye.py`](../examples/python/robust_debye.py)
+
+## Environment and waste
+
+- Is the ground-level pollution below its limit for every weather? [`robust_plume.py`](../examples/python/robust_plume.py)
+- Does a river stay below its limit downstream of a discharge for every flow? [`robust_discharge.py`](../examples/python/robust_discharge.py)
+- Is soil that a child might eat safe enough (hazard index)? [`hazard.py`](../examples/python/hazard.py)
+- Is a polluted soil clean in time? [`remediation.py`](../examples/python/remediation.py)
+- Does a town reach its recycling target? [`recycling.py`](../examples/python/recycling.py)
+- Is a compost mix in the right C:N range? [`compost.py`](../examples/python/compost.py)
+- Does a digester give enough energy? [`biogas.py`](../examples/python/biogas.py)
+- Does a digester keep the sludge long enough for every inflow? [`robust_digester.py`](../examples/python/robust_digester.py)
+- Does an activated sludge plant keep its food-to-biomass ratio in range? [`robust_sludge.py`](../examples/python/robust_sludge.py)
+- Does a sprayer stay within the label rate? [`sprayer.py`](../examples/python/sprayer.py)
+- Does a sprayer stay within the label rate for every flow and speed? [`robust_sprayer.py`](../examples/python/robust_sprayer.py)
+
+## Nuclear and radiation
+
+- Is the multiplication factor of a small reactor model in its range? [`k_eff.py`](../examples/python/k_eff.py)
+- Is a reactor calculation subcritical, inside the range of the experiments that validate it? [`nuclear_validation.py`](../examples/python/nuclear_validation.py)
+- Are a steam generator, a containment and nuclear pressure equipment within their limits? [`nuclear_plant.py`](../examples/python/nuclear_plant.py)
+- Can the cooling remove the decay heat one hour after shutdown? [`robust_decay_heat.py`](../examples/python/robust_decay_heat.py)
+- Does a spent-fuel pool stay below 60 °C for ten hours after its cooling stops? [`trajectory_pool.py`](../examples/python/trajectory_pool.py)
+- Has a radioactive source decayed enough for every half-life in its range? [`robust_decay.py`](../examples/python/robust_decay.py)
+- Is a shield thick enough for every source strength and attenuation? [`robust_shield.py`](../examples/python/robust_shield.py)
+- Are the doses of a worker within the rules of their country? [`worker_dose.py`](../examples/python/worker_dose.py)
+- What is the average neutron flux around a control-rod channel, within a guaranteed range? [`plate_rod_channel.py`](../examples/python/plate_rod_channel.py)
+- How wrong can a finite element neutron flux be? [`plate_error_diffusion.py`](../examples/python/plate_error_diffusion.py)
+- How wrong can a finite element neutron flux be in a plate of two materials? [`plate_error_reflector.py`](../examples/python/plate_error_reflector.py)
+- Is this 3D mesh fine enough? [`brick_source_block.py`](../examples/python/brick_source_block.py)
+
+## Reliability, risk and quality
+
+- Loss of cooling in a plant: is it less likely than 1 in 1,000 per year? [`fault_tree_cooling.py`](../examples/python/fault_tree_cooling.py)
+- A protection system with 2-out-of-3 voting: three pressure sensors watch a vessel, and the system acts when at least 2 of them see high pressure. It fails to act if at least 2 of the 3 sensors fail, or if both of its two relief valves fail. Is a failure to act on demand less likely than 1 in 50,000? [`fault_tree_voting.py`](../examples/python/fault_tree_voting.py)
+- How likely is an accident with several causes? [`risk.py`](../examples/python/risk.py)
+- Does a reserve cover the expected cost of the risks? [`risk_reserve.py`](../examples/python/risk_reserve.py)
+- Does a plan to accept or refuse batches of parts work? [`sampling.py`](../examples/python/sampling.py)
+- Is a process capable for every mean and spread in range? [`robust_capability.py`](../examples/python/robust_capability.py)
+
+## Surveying and drawings
+
+- Is the area of a parcel right? [`parcel_area.py`](../examples/python/parcel_area.py)
+- Is a surveyed parcel area within its tolerance for every measuring error? [`robust_parcel.py`](../examples/python/robust_parcel.py)
+- Is a triangular parcel area within tolerance for every side error? [`robust_heron.py`](../examples/python/robust_heron.py)
+- Is a traverse corrected by the Bowditch rule? [`traverse.py`](../examples/python/traverse.py)
+- Is an interpolated height right? [`contour.py`](../examples/python/contour.py)
+- Is a horizontal distance within tolerance for every measuring error? [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py)
+- Is a building height measured by angle within its tolerance? [`robust_survey_height.py`](../examples/python/robust_survey_height.py)
+- Is an angle found from three measured sides within its tolerance? [`robust_triangle_angle.py`](../examples/python/robust_triangle_angle.py)
+- Is this shaft drawing dimensioned right? [`dimension_chain_shaft.py`](../examples/python/dimension_chain_shaft.py)
+- Do the GD&T frames on this drawing follow the datum rules? [`feature_control_bracket.py`](../examples/python/feature_control_bracket.py)
+
+## Materials, light and thin films
+
+- Does a deposition recipe reach the film thickness? [`ald.py`](../examples/python/ald.py)
+- Does a film reach its thickness for every growth per cycle in its range? [`robust_ald.py`](../examples/python/robust_ald.py)
+- Are the layers of a mirror a quarter wave thick? [`bragg.py`](../examples/python/bragg.py)
+- How much does light bend when it passes from water into glass? [`robust_refraction.py`](../examples/python/robust_refraction.py)
+
+## Communications
+
+- Does the light of a fibre link reach the receiver? [`fibre.py`](../examples/python/fibre.py)
+- Does enough light reach the end of a fibre for every loss? [`robust_fibre.py`](../examples/python/robust_fibre.py)
+- Does a radio link receive enough power for every distance and gain? [`robust_link.py`](../examples/python/robust_link.py)
+- Can a channel carry the data rate for every noise level? [`robust_shannon.py`](../examples/python/robust_shannon.py)
+- How many lines does a small call centre need? [`erlang.py`](../examples/python/erlang.py)
+
+## Money, projects and planning
+
+- Does a project finish within budget for every cost performance in range? [`robust_budget.py`](../examples/python/robust_budget.py)
+- Does a task finish before its deadline for every estimate in range? [`robust_pert.py`](../examples/python/robust_pert.py)
+- What is the shortest plan of a small project? [`schedule.py`](../examples/python/schedule.py)
+- Does a production plan break even? [`break_even.py`](../examples/python/break_even.py)
+- Are the NPV and IRR of a retrofit investment right? [`cash_flow.py`](../examples/python/cash_flow.py)
+- Is a project worth it for every rate and cash flow in their ranges? [`robust_npv.py`](../examples/python/robust_npv.py)
+- Is the rate of return of a project right? [`root_irr.py`](../examples/python/root_irr.py)
+- Does a monthly payment repay a loan? [`loan.py`](../examples/python/loan.py)
+- Is a mortgage payment affordable for every interest rate? [`robust_mortgage.py`](../examples/python/robust_mortgage.py)
+- Does an investment beat inflation by 1 % for every rate? [`robust_real_return.py`](../examples/python/robust_real_return.py)
+- Does a mine deliver its contract for every grade and recovery? [`robust_ore.py`](../examples/python/robust_ore.py)
+- Is an ore blend the cheapest that meets the tonnage and metal targets? [`lp_blend.py`](../examples/python/lp_blend.py)
+- How many places does a waiting line need? [`waiting_line.py`](../examples/python/waiting_line.py)
+- What is the shortest route in a small network? [`route.py`](../examples/python/route.py)
+
+## How wrong can a computer model be?
+
+- Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
+- Does the temperature of a heated plate stay below its limit everywhere? [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py)
+- How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
+- How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
+- Is this mesh fine enough? [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py)
+
+## Several fields at once
+
+- One small example per field for the newer checks [`new_checks_by_field.py`](../examples/python/new_checks_by_field.py)

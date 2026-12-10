@@ -1,6 +1,14 @@
-# Englib examples: certificate checking from any language
+# Englib examples
 
-Every example follows the same pattern:
+**Looking for an example close to your problem?** [Examples by problem](../docs/examples-by-problem.md)
+lists every Python example by topic (beams, pipes, machines, circuits, ...), each with the
+question it answers. To check your own calculations in a few lines, read
+[daily usage](../docs/daily-usage.md).
+
+## Certificates from any language
+
+The examples below show the same truss and controller certificates written from Python, C++,
+Fortran, Java and Rust. Every one follows the same pattern:
 
 1. an **untrusted** solver computes a result (here: exact rational
    Gauss–Jordan elimination for a statically determinate Warren truss, the

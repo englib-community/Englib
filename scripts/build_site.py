@@ -39,6 +39,7 @@ PAGES = {  # source -> (output, navigation title or None)
     "CONTRIBUTING.md": ("contributing.html", None),
     "CHANGELOG.md": ("changelog.html", None),
     "docs/certificate-kinds.md": ("certificate-kinds.html", None),
+    "docs/examples-by-problem.md": ("examples-by-problem.html", "Examples"),
 }
 # One page per field (docs/fields/*.md), linked from the overview on the home page.
 PAGES.update({f"docs/fields/{p.name}": (f"field-{p.stem}.html", None)

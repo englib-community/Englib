@@ -51,6 +51,7 @@ nice -n 19 lake build --wfail && nice -n 19 lake test
 python3 scripts/mk_all.py            # after adding a file: regenerates Englib.lean
 python3 scripts/check_layers.py      # import rules, fields
 python3 scripts/classification.py    # after a new module: add its field to the JSON first
+python3 scripts/examples_index.py    # after a new example: add it to a group first
 lake env lean scripts/Lint.lean
 lake env lean --run scripts/CheckAxioms.lean
 scripts/englib-check examples/certificates/valid_*.json

@@ -11,6 +11,10 @@ All notable changes to Englib are documented here. The format follows
   kinds on `docs/certificate-kinds.md`. The daily-usage guide is organised by problem: beams
   (strength and deflection), columns, pipes, frames, tanks, dispatch. Its example adds beam
   deflection, column buckling and pipe head loss. The website now shows these pages.
+- Examples by problem (`docs/examples-by-problem.md`): all 241 Python examples, grouped by topic
+  (beams, pipes, machines, circuits, ships, ...), each shown as the question it answers. It is
+  written by `scripts/examples_index.py`, which also lists any example left out. The tutorial
+  and the examples page now send readers who only want to check a calculation to these guides.
 - Controllability and observability (`Core.Dynamics.Controllability`, kind `controllability`).
   For `x(k+1) = A x(k) + B u(k)`, `y(k) = C x(k)`: a pass proves the inputs reach any state in
   `n` steps, or that the first `n` sensor readings give the starting state. A refusal names the

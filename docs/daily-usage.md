@@ -256,6 +256,9 @@ and the producers in `python/englib_cert`.
 
 ## Worked examples
 
+[Examples by problem](examples-by-problem.md) lists about 240 examples by topic, each with the
+question it answers.
+
 * [`examples/python/daily_usage.py`](../examples/python/daily_usage.py): every problem on this
   page, each with a case that is proved and a case that is refused.
 * [`examples/python/Englib_daily_usage.ipynb`](../examples/python/Englib_daily_usage.ipynb) (a

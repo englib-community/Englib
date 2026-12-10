@@ -1,6 +1,10 @@
 # Tutorial: from zero to a verified truss
 
-This tutorial takes about 20 minutes. It assumes no prior Lean experience.
+This tutorial is for people who want to see the Lean side: how a certificate is checked, and how
+to state and prove a fact. It takes about 20 minutes and needs no Lean experience.
+
+To check your own calculations without Lean, read [daily usage](daily-usage.md) instead, and
+find a worked example close to your problem in [examples by problem](examples-by-problem.md).
 
 ## 1. Install
 

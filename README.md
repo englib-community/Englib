@@ -48,6 +48,10 @@ The [daily usage guide](docs/daily-usage.md) shows more everyday problems, each 
 - a building that must not sway or vibrate too much;
 - a tank that must not overflow.
 
+[Examples by problem](docs/examples-by-problem.md) lists about 240 more, each as the question it
+answers: "Does a car stop in time?", "Is a shaft strong enough in torsion?", "Does a heat pump
+heat a house on a cold day?"
+
 Larger problems (whole trusses, water networks, power grids, reactors) have their own
 certificates: your program writes a JSON file, and Englib checks it.
 
@@ -215,6 +219,8 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
 * [Beginner's guide](docs/beginners-guide.md): your first contribution, from zero
 * [Tutorial](docs/tutorial.md): first certificate, first theorem
 * [Daily usage](docs/daily-usage.md): check beams, columns, pipes, frames and tanks in a few lines
+* [Examples by problem](docs/examples-by-problem.md): about 240 worked examples, each with the
+  question it answers
 * [What is in each field](#what-is-in-englib) and the
   [list of certificate kinds](docs/certificate-kinds.md)
 * [Certificate format](docs/certificate-format.md)
