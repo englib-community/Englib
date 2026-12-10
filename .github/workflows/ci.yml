@@ -38,6 +38,7 @@ jobs:
           python3 scripts/check_layers.py
           python3 scripts/classification.py --check
           python3 scripts/check_guide.py
+          python3 scripts/examples_index.py --check
           python3 -m pip install --quiet jsonschema
           lake env lean scripts/LitFields.lean > "$RUNNER_TEMP/fields.json"
           python3 scripts/schemas.py --check --lean "$RUNNER_TEMP/fields.json"
