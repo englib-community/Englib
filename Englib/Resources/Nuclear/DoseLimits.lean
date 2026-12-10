@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Compliance
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
+
+public import Englib.Core.Compliance
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Dose limits of workers and the regulations that set them
@@ -54,6 +56,8 @@ whose law has another structure needs more fields.
 
 nuclear engineering, radiation protection, dose limit, regulation, compliance
 -/
+
+@[expose] public section
 
 namespace Englib
 
@@ -226,7 +230,7 @@ structure DoseRegulation where
   unborn : Option UnbornClause
 
 /-- An article of the French labour code. -/
-private def labourCode (article edition : String) : RuleRef where
+def labourCode (article edition : String) : RuleRef where
   issuer := "République française"
   identifier := "Code du travail"
   edition := "version shown as of " ++ edition

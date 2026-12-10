@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Std.Data.HashMap.Basic
-import Englib.Cert.Basic
-import Englib.Practice.Testability
+module
+
+public import Std.Data.HashMap.Basic
+public import Englib.Cert.Basic
+public import Englib.Practice.Testability
 
 /-!
 # Testability certificates (JSON)
@@ -36,6 +38,8 @@ then does not say which of them happened. That part is advice, computed but not 
 
 certificate, JSON, testability, fault coverage, diagnostics
 -/
+
+@[expose] public section
 
 open Lean
 

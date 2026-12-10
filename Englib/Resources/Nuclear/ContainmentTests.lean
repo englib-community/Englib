@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Resources.Nuclear.Containment
+module
+
+public import Englib.Resources.Nuclear.Containment
 
 /-!
 # Containment model against a published test series
@@ -37,6 +39,8 @@ reactor, so large reactors are outside the range: they need tests of their own s
 
 containment, steam release, validation, test data, range of validity
 -/
+
+@[expose] public section
 
 namespace Englib
 

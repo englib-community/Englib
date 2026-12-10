@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ODECoord
+module
+
+public import Englib.Core.ODECoord
 
 /-!
 # Trajectories drawn as curves
@@ -40,6 +42,8 @@ be cut in half `d` times and the bound taken on each piece (`DefectCut`, `Defect
 
 ordinary differential equation, cubic interpolation, defect, higher order
 -/
+
+@[expose] public section
 
 open Set
 

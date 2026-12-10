@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Availability: the share of the time a system works
@@ -44,6 +46,8 @@ repair crew per copy, switching to a copy is instant and never fails.
 
 availability, MTBF, MTTR, redundancy, maintenance, reliability
 -/
+
+@[expose] public section
 
 namespace Englib.Availability
 

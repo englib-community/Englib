@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Tactic.LinearCombination
-import Englib.Civil.Truss.Equilibrium
+module
+
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Tactic.LinearCombination
+public import Englib.Civil.Truss.Equilibrium
 
 /-!
 # Equilibrium matrix, virtual work and Maxwell's rule
@@ -58,6 +60,8 @@ Maxwell's count is not sufficient; the exact criterion (full row rank of
 
 equilibrium matrix, statics matrix, virtual work, Maxwell's rule
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

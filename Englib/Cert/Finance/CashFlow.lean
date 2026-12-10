@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Finance.DiscountedCashFlow
+module
+
+public import Englib.Cert.Basic
+public import Englib.Finance.DiscountedCashFlow
 
 /-!
 # Cash-flow certificates (JSON)
@@ -39,6 +41,8 @@ non-negative cash flows), in which case the IRR is unique.
 
 certificate, net present value, internal rate of return, JSON
 -/
+
+@[expose] public section
 
 open Lean
 

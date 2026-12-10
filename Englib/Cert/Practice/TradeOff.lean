@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.TradeOff
-import Std.Data.HashMap
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.TradeOff
+public import Std.Data.HashMap
 
 /-!
 # Trade-off certificates (JSON)
@@ -35,6 +37,8 @@ beats the chosen one: none is as good on every criterion and better on one.
 
 certificate, JSON, trade-off, Pareto, decision
 -/
+
+@[expose] public section
 
 open Lean
 

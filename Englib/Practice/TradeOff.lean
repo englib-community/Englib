@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Practice.Pareto
-import Mathlib.Data.List.FinRange
+module
+
+public import Englib.Practice.Pareto
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Trade-offs: is the chosen option beaten on every point?
@@ -32,6 +34,8 @@ turned into lower-is-better by changing its sign.
 
 trade-off, Pareto, decision, systems engineering
 -/
+
+@[expose] public section
 
 namespace Englib.TradeOff
 

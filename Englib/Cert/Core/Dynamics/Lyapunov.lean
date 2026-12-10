@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.Dynamics.Lyapunov.Continuous
-import Englib.Core.Dynamics.Lyapunov.Discrete
-import Englib.Core.Dynamics.Lyapunov.Disturbance
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.Dynamics.Lyapunov.Continuous
+public import Englib.Core.Dynamics.Lyapunov.Discrete
+public import Englib.Core.Dynamics.Lyapunov.Disturbance
 
 /-!
 # Lyapunov certificates for linear systems (JSON)
@@ -57,6 +59,8 @@ fields with `alpha` (`α > 0`) instead of `rho`, and
 certificate, Lyapunov function, exponential stability, discrete time,
 continuous time, JSON
 -/
+
+@[expose] public section
 
 open Lean Matrix Englib.StateSpace
 

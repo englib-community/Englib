@@ -3,160 +3,162 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Aerospace.StallSpeed
-import Englib.Cert.Aerospace.ThinWall
-import Englib.Cert.Aerospace.WeightBalance
-import Englib.Cert.Automotive.Braking
-import Englib.Cert.Automotive.Following
-import Englib.Cert.Automotive.Grade
-import Englib.Cert.Biomedical.Dosing
-import Englib.Cert.Biomedical.Ramp
-import Englib.Cert.Biomedical.ScaffoldOxygen
-import Englib.Cert.Building.Clash
-import Englib.Cert.Building.HeatLoss
-import Englib.Cert.Building.Quantities
-import Englib.Cert.Building.Reverberation
-import Englib.Cert.Chemical.Distillation
-import Englib.Cert.Chemical.Equilibrium
-import Englib.Cert.Chemical.Flash
-import Englib.Cert.Civil.Beam.Design
-import Englib.Cert.Civil.Cable.Cable
-import Englib.Cert.Civil.Concrete.Section
-import Englib.Cert.Civil.Frame.Equilibrium
-import Englib.Cert.Civil.Geotech.EarthPressure
-import Englib.Cert.Civil.Geotech.Footing
-import Englib.Cert.Civil.Hydraulic.PipeNetwork
-import Englib.Cert.Civil.Seismic.Storeys
-import Englib.Cert.Civil.Timber.Joist
-import Englib.Cert.Civil.Truss.Design
-import Englib.Cert.Civil.Truss.Stability
-import Englib.Cert.Communications.ErlangB
-import Englib.Cert.Communications.FibreLink
-import Englib.Cert.Communications.Routing
-import Englib.Cert.Control.Drift
-import Englib.Cert.Control.MotionProfile
-import Englib.Cert.Control.PID
-import Englib.Cert.Core.Buckling
-import Englib.Cert.Core.BucklingModes
-import Englib.Cert.Core.Combinations
-import Englib.Cert.Core.Dynamics.Lyapunov
-import Englib.Cert.Core.LinearProgram
-import Englib.Cert.Core.LinearSystem
-import Englib.Cert.Core.SparseSystem
-import Englib.Cert.Core.PlasticCollapse
-import Englib.Cert.Core.PotentialNetwork
-import Englib.Cert.Core.Robust
-import Englib.Cert.Core.Root
-import Englib.Cert.Core.Equations
-import Englib.Cert.Core.Modes
-import Englib.Cert.Core.BarError
-import Englib.Cert.Core.DesignCode
-import Englib.Cert.Core.FaultTree
-import Englib.Cert.Core.ModeFrequencies
-import Englib.Cert.Core.PlateError
-import Englib.Cert.Core.BrickError
-import Englib.Cert.Core.TriError
-import Englib.Cert.Fields
-import Englib.Cert.Core.Trajectory
-import Englib.Cert.Core.SteamBalance
-import Englib.Cert.Core.Uncertainty
-import Englib.Cert.Core.Water
-import Englib.Cert.Core.WetSteam
-import Englib.Cert.Electrical.Cable.VoltageDrop
-import Englib.Cert.Electrical.Circuits.Network
-import Englib.Cert.Electrical.Power.ACGrid
-import Englib.Cert.Electrical.Power.DCPowerFlow
-import Englib.Cert.Electrical.Power.Photovoltaic
-import Englib.Cert.Electrical.Power.Storage
-import Englib.Cert.Electronics.LogicLevels
-import Englib.Cert.Electronics.Amplifier
-import Englib.Cert.Electronics.Divider
-import Englib.Cert.Electronics.Logic
-import Englib.Cert.Environmental.HazardQuotient
-import Englib.Cert.Environmental.Recycling
-import Englib.Cert.Environmental.Runoff
-import Englib.Cert.EnvironmentalBiotech.Biogas
-import Englib.Cert.EnvironmentalBiotech.Bioremediation
-import Englib.Cert.EnvironmentalBiotech.Compost
-import Englib.Cert.Finance.BreakEven
-import Englib.Cert.Finance.CashFlow
-import Englib.Cert.Finance.Loan
-import Englib.Cert.FluidThermal.Fluid.Pump
-import Englib.Cert.FluidThermal.Fluid.Turbulent
-import Englib.Cert.FluidThermal.Heat.HeatExchanger
-import Englib.Cert.Geomatic.Contour
-import Englib.Cert.Geomatic.Shoelace
-import Englib.Cert.Geomatic.Traverse
-import Englib.Cert.IndustrialBiotech.Aeration
-import Englib.Cert.IndustrialBiotech.PCR
-import Englib.Cert.IndustrialBiotech.Sterilization
-import Englib.Cert.Manufacturing.Quality
-import Englib.Cert.Manufacturing.Queue
-import Englib.Cert.Manufacturing.DimensionChain
-import Englib.Cert.Electrical.Power.CircuitTopology
-import Englib.Cert.Core.FlowBalance
-import Englib.Cert.Electronics.Netlist
-import Englib.Cert.Building.ModelReferences
-import Englib.Cert.Manufacturing.FeatureControl
-import Englib.Cert.Electronics.Arithmetic
-import Englib.Cert.Electronics.Equivalence
-import Englib.Cert.Electronics.Property
-import Englib.Cert.Manufacturing.Schedule
-import Englib.Cert.Maritime.Deadweight
-import Englib.Cert.Maritime.Floating
-import Englib.Cert.Maritime.FreshWater
-import Englib.Cert.Materials.Fatigue
-import Englib.Cert.Materials.Fracture
-import Englib.Cert.Materials.ThermalShock
-import Englib.Cert.Mechanical.Machine.Fits
-import Englib.Cert.Mechanical.Machine.Tools
-import Englib.Cert.Mechanical.Machine.Bolts
-import Englib.Cert.Mechanical.Machine.Bearing
-import Englib.Cert.Mechanical.Machine.Group
-import Englib.Cert.Mechanical.Machine.Spring
-import Englib.Cert.Mechanical.Pressure.ThinVessel
-import Englib.Cert.Mechanical.Statics.Equilibrium
-import Englib.Cert.Mechanical.Vibration.Decay
-import Englib.Cert.Mechanical.Vibration.Forced
-import Englib.Cert.Mechanical.Vibration.Frequency
-import Englib.Cert.Nanotechnology.AtomicLayer
-import Englib.Cert.Nanotechnology.Bragg
-import Englib.Cert.Nanotechnology.Landauer
-import Englib.Cert.OtherEngineering.Conveyor
-import Englib.Cert.OtherEngineering.Irrigation
-import Englib.Cert.OtherEngineering.Sprayer
-import Englib.Cert.Practice.Budget
-import Englib.Cert.Practice.Contingency
-import Englib.Cert.Practice.UncertaintyBudget
-import Englib.Cert.Practice.Spares
-import Englib.Cert.Practice.Availability
-import Englib.Cert.Practice.Assembly
-import Englib.Cert.Practice.ToolRoom
-import Englib.Cert.Practice.SpannerSwing
-import Englib.Cert.Core.Dynamics.Controllability
-import Englib.Cert.Practice.CalibrationChain
-import Englib.Cert.Practice.SinglePoints
-import Englib.Cert.Practice.TradeOff
-import Englib.Cert.Practice.MixUps
-import Englib.Cert.Manufacturing.Capability
-import Englib.Cert.Civil.Construction.Lifts
-import Englib.Cert.Practice.EndOfLife
-import Englib.Cert.Practice.Testability
-import Englib.Cert.Practice.FaultSpread
-import Englib.Cert.Practice.OperatingRange
-import Englib.Cert.Practice.Derating
-import Englib.Cert.Practice.FMEA
-import Englib.Cert.Practice.Requirements
-import Englib.Cert.Practice.Margin
-import Englib.Cert.Practice.Risk
-import Englib.Cert.Resources.Nuclear.Decay
-import Englib.Cert.Resources.Nuclear.Containment
-import Englib.Cert.Resources.Nuclear.CoreCooling
-import Englib.Cert.Resources.Nuclear.KEff
-import Englib.Cert.Resources.Nuclear.PressureEquipment
-import Englib.Cert.Resources.Nuclear.SteamGenerator
-import Englib.Cert.Resources.Nuclear.Validation
-import Englib.Cert.Resources.Nuclear.WorkerDose
+module
+
+public import Englib.Cert.Aerospace.StallSpeed
+public import Englib.Cert.Aerospace.ThinWall
+public import Englib.Cert.Aerospace.WeightBalance
+public import Englib.Cert.Automotive.Braking
+public import Englib.Cert.Automotive.Following
+public import Englib.Cert.Automotive.Grade
+public import Englib.Cert.Biomedical.Dosing
+public import Englib.Cert.Biomedical.Ramp
+public import Englib.Cert.Biomedical.ScaffoldOxygen
+public import Englib.Cert.Building.Clash
+public import Englib.Cert.Building.HeatLoss
+public import Englib.Cert.Building.Quantities
+public import Englib.Cert.Building.Reverberation
+public import Englib.Cert.Chemical.Distillation
+public import Englib.Cert.Chemical.Equilibrium
+public import Englib.Cert.Chemical.Flash
+public import Englib.Cert.Civil.Beam.Design
+public import Englib.Cert.Civil.Cable.Cable
+public import Englib.Cert.Civil.Concrete.Section
+public import Englib.Cert.Civil.Frame.Equilibrium
+public import Englib.Cert.Civil.Geotech.EarthPressure
+public import Englib.Cert.Civil.Geotech.Footing
+public import Englib.Cert.Civil.Hydraulic.PipeNetwork
+public import Englib.Cert.Civil.Seismic.Storeys
+public import Englib.Cert.Civil.Timber.Joist
+public import Englib.Cert.Civil.Truss.Design
+public import Englib.Cert.Civil.Truss.Stability
+public import Englib.Cert.Communications.ErlangB
+public import Englib.Cert.Communications.FibreLink
+public import Englib.Cert.Communications.Routing
+public import Englib.Cert.Control.Drift
+public import Englib.Cert.Control.MotionProfile
+public import Englib.Cert.Control.PID
+public import Englib.Cert.Core.Buckling
+public import Englib.Cert.Core.BucklingModes
+public import Englib.Cert.Core.Combinations
+public import Englib.Cert.Core.Dynamics.Lyapunov
+public import Englib.Cert.Core.LinearProgram
+public import Englib.Cert.Core.LinearSystem
+public import Englib.Cert.Core.SparseSystem
+public import Englib.Cert.Core.PlasticCollapse
+public import Englib.Cert.Core.PotentialNetwork
+public import Englib.Cert.Core.Robust
+public import Englib.Cert.Core.Root
+public import Englib.Cert.Core.Equations
+public import Englib.Cert.Core.Modes
+public import Englib.Cert.Core.BarError
+public import Englib.Cert.Core.DesignCode
+public import Englib.Cert.Core.FaultTree
+public import Englib.Cert.Core.ModeFrequencies
+public import Englib.Cert.Core.PlateError
+public import Englib.Cert.Core.BrickError
+public import Englib.Cert.Core.TriError
+public import Englib.Cert.Fields
+public import Englib.Cert.Core.Trajectory
+public import Englib.Cert.Core.SteamBalance
+public import Englib.Cert.Core.Uncertainty
+public import Englib.Cert.Core.Water
+public import Englib.Cert.Core.WetSteam
+public import Englib.Cert.Electrical.Cable.VoltageDrop
+public import Englib.Cert.Electrical.Circuits.Network
+public import Englib.Cert.Electrical.Power.ACGrid
+public import Englib.Cert.Electrical.Power.DCPowerFlow
+public import Englib.Cert.Electrical.Power.Photovoltaic
+public import Englib.Cert.Electrical.Power.Storage
+public import Englib.Cert.Electronics.LogicLevels
+public import Englib.Cert.Electronics.Amplifier
+public import Englib.Cert.Electronics.Divider
+public import Englib.Cert.Electronics.Logic
+public import Englib.Cert.Environmental.HazardQuotient
+public import Englib.Cert.Environmental.Recycling
+public import Englib.Cert.Environmental.Runoff
+public import Englib.Cert.EnvironmentalBiotech.Biogas
+public import Englib.Cert.EnvironmentalBiotech.Bioremediation
+public import Englib.Cert.EnvironmentalBiotech.Compost
+public import Englib.Cert.Finance.BreakEven
+public import Englib.Cert.Finance.CashFlow
+public import Englib.Cert.Finance.Loan
+public import Englib.Cert.FluidThermal.Fluid.Pump
+public import Englib.Cert.FluidThermal.Fluid.Turbulent
+public import Englib.Cert.FluidThermal.Heat.HeatExchanger
+public import Englib.Cert.Geomatic.Contour
+public import Englib.Cert.Geomatic.Shoelace
+public import Englib.Cert.Geomatic.Traverse
+public import Englib.Cert.IndustrialBiotech.Aeration
+public import Englib.Cert.IndustrialBiotech.PCR
+public import Englib.Cert.IndustrialBiotech.Sterilization
+public import Englib.Cert.Manufacturing.Quality
+public import Englib.Cert.Manufacturing.Queue
+public import Englib.Cert.Manufacturing.DimensionChain
+public import Englib.Cert.Electrical.Power.CircuitTopology
+public import Englib.Cert.Core.FlowBalance
+public import Englib.Cert.Electronics.Netlist
+public import Englib.Cert.Building.ModelReferences
+public import Englib.Cert.Manufacturing.FeatureControl
+public import Englib.Cert.Electronics.Arithmetic
+public import Englib.Cert.Electronics.Equivalence
+public import Englib.Cert.Electronics.Property
+public import Englib.Cert.Manufacturing.Schedule
+public import Englib.Cert.Maritime.Deadweight
+public import Englib.Cert.Maritime.Floating
+public import Englib.Cert.Maritime.FreshWater
+public import Englib.Cert.Materials.Fatigue
+public import Englib.Cert.Materials.Fracture
+public import Englib.Cert.Materials.ThermalShock
+public import Englib.Cert.Mechanical.Machine.Fits
+public import Englib.Cert.Mechanical.Machine.Tools
+public import Englib.Cert.Mechanical.Machine.Bolts
+public import Englib.Cert.Mechanical.Machine.Bearing
+public import Englib.Cert.Mechanical.Machine.Group
+public import Englib.Cert.Mechanical.Machine.Spring
+public import Englib.Cert.Mechanical.Pressure.ThinVessel
+public import Englib.Cert.Mechanical.Statics.Equilibrium
+public import Englib.Cert.Mechanical.Vibration.Decay
+public import Englib.Cert.Mechanical.Vibration.Forced
+public import Englib.Cert.Mechanical.Vibration.Frequency
+public import Englib.Cert.Nanotechnology.AtomicLayer
+public import Englib.Cert.Nanotechnology.Bragg
+public import Englib.Cert.Nanotechnology.Landauer
+public import Englib.Cert.OtherEngineering.Conveyor
+public import Englib.Cert.OtherEngineering.Irrigation
+public import Englib.Cert.OtherEngineering.Sprayer
+public import Englib.Cert.Practice.Budget
+public import Englib.Cert.Practice.Contingency
+public import Englib.Cert.Practice.UncertaintyBudget
+public import Englib.Cert.Practice.Spares
+public import Englib.Cert.Practice.Availability
+public import Englib.Cert.Practice.Assembly
+public import Englib.Cert.Practice.ToolRoom
+public import Englib.Cert.Practice.SpannerSwing
+public import Englib.Cert.Core.Dynamics.Controllability
+public import Englib.Cert.Practice.CalibrationChain
+public import Englib.Cert.Practice.SinglePoints
+public import Englib.Cert.Practice.TradeOff
+public import Englib.Cert.Practice.MixUps
+public import Englib.Cert.Manufacturing.Capability
+public import Englib.Cert.Civil.Construction.Lifts
+public import Englib.Cert.Practice.EndOfLife
+public import Englib.Cert.Practice.Testability
+public import Englib.Cert.Practice.FaultSpread
+public import Englib.Cert.Practice.OperatingRange
+public import Englib.Cert.Practice.Derating
+public import Englib.Cert.Practice.FMEA
+public import Englib.Cert.Practice.Requirements
+public import Englib.Cert.Practice.Margin
+public import Englib.Cert.Practice.Risk
+public import Englib.Cert.Resources.Nuclear.Decay
+public import Englib.Cert.Resources.Nuclear.Containment
+public import Englib.Cert.Resources.Nuclear.CoreCooling
+public import Englib.Cert.Resources.Nuclear.KEff
+public import Englib.Cert.Resources.Nuclear.PressureEquipment
+public import Englib.Cert.Resources.Nuclear.SteamGenerator
+public import Englib.Cert.Resources.Nuclear.Validation
+public import Englib.Cert.Resources.Nuclear.WorkerDose
 
 /-!
 # `englib-check`: command-line certificate checker
@@ -238,6 +240,8 @@ built, which contains a proof term of the claimed property for the parsed
 data. This statement is about the *mathematical model* in the certificate;
 see `DISCLAIMER.md` for what it does not mean.
 -/
+
+@[expose] public section
 
 namespace Englib.Cert.Check
 

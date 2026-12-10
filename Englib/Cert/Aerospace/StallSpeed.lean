@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Aerospace.StallSpeed
+module
+
+public import Englib.Cert.Basic
+public import Englib.Aerospace.StallSpeed
 
 /-!
 # Stall certificates (JSON)
@@ -31,6 +33,8 @@ configuration (flaps, slats) from tests.
 
 certificate, JSON, lift, stall speed
 -/
+
+@[expose] public section
 
 open Lean
 

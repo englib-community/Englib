@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Airspeed from the pitot tube
@@ -35,11 +37,11 @@ Incompressible air (low Mach number); position and instrument errors are not inc
 airspeed, pitot, avionics, air data
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace AirData
-
-
 
 /-- True airspeed (m/s) from the equivalent airspeed `eas`, densities `ρ₀` and `ρ` (kg/m³). -/
 noncomputable def trueAirspeed (eas ρ₀ ρ : ℝ) : ℝ := eas * Real.sqrt (ρ₀ / ρ)

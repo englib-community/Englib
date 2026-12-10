@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Catalog
-import Mathlib.Data.Rat.Defs
+module
+
+public import Englib.Core.Catalog
+public import Mathlib.Data.Rat.Defs
 
 /-!
 # Common electronic parts and their maximum ratings
@@ -35,6 +37,8 @@ makers' datasheets; a real part's datasheet may differ by maker. The catalog is 
 
 diode, transistor, timer, maximum ratings, catalog, 1N4007, 2N2222, NE555
 -/
+
+@[expose] public section
 
 namespace Englib.Components
 

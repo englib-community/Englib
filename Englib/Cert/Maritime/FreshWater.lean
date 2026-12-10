@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Maritime.FreshWater
+module
+
+public import Englib.Cert.Basic
+public import Englib.Maritime.FreshWater
 
 /-!
 # Draught certificates (JSON)
@@ -32,6 +34,8 @@ comes from the load line rules or the port; this check is not a load line survey
 
 certificate, JSON, draught, fresh water allowance, load line
 -/
+
+@[expose] public section
 
 open Lean
 

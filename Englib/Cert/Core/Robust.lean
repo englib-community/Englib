@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.Pin
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.Pin
 
 /-!
 # Robust check certificates (JSON)
@@ -51,6 +53,8 @@ to `split` times deep (default 12, so at most 4096 pieces).
 
 certificate, JSON, robust design, interval arithmetic, tolerance
 -/
+
+@[expose] public section
 
 open Lean
 

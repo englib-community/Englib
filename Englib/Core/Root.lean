@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Formula
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Englib.Core.Formula
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Roots of nonlinear equations
@@ -37,6 +39,8 @@ the range with exact fractions.
 
 root, nonlinear equation, intermediate value theorem, bisection, continuity
 -/
+
+@[expose] public section
 
 namespace Englib
 

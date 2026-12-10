@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Matrix.Block
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Englib.Core.Dynamics.StateSpace
+module
+
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Englib.Core.Dynamics.StateSpace
 
 /-!
 # Interconnections: series, parallel and static output feedback
@@ -36,6 +38,8 @@ the roadmap.
 
 interconnection, series, parallel, feedback, block diagram
 -/
+
+@[expose] public section
 
 open Matrix
 

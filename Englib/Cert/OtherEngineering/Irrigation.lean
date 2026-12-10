@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.OtherEngineering.Irrigation
+module
+
+public import Englib.Cert.Basic
+public import Englib.OtherEngineering.Irrigation
 
 /-!
 # Irrigation certificates (JSON)
@@ -32,6 +34,8 @@ evapotranspiration of the period (from the method the user follows).
 
 certificate, JSON, irrigation, crop water need
 -/
+
+@[expose] public section
 
 open Lean
 

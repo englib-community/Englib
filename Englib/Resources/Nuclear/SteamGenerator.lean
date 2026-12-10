@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.SteamBalance
-import Englib.Core.Validity
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Englib.Core.SteamBalance
+public import Englib.Core.Validity
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Steam generator
@@ -43,6 +45,8 @@ conductance by the remaining fraction. Vibration, dry-out, tube cracks: not cove
 
 steam generator, heat exchanger, tube plugging, range of validity
 -/
+
+@[expose] public section
 
 namespace Englib
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.HypercircleTri
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import Englib.Core.HypercircleTri
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Triangles that do not overlap
@@ -35,6 +37,8 @@ over the region is the sum of the integrals over the triangles (`integral_union`
 * `HyperTri.Mesh.integral_union`: **the integral over the region is the sum over the
   triangles**.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 

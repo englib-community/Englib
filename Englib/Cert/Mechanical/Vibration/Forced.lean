@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Mechanical.Vibration.Forced
+module
+
+public import Englib.Cert.Basic
+public import Englib.Mechanical.Vibration.Forced
 
 /-!
 # Forced-vibration certificates (JSON)
@@ -36,6 +38,8 @@ with `x(t) = a cos(Ω t) + b sin(Ω t)`; all exact rationals.
 
 certificate, forced vibration, steady state, amplitude, JSON
 -/
+
+@[expose] public section
 
 open Lean Matrix
 

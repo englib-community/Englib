@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Catalog
-import Mathlib.Data.Rat.Defs
+module
+
+public import Englib.Core.Catalog
+public import Mathlib.Data.Rat.Defs
 
 /-!
 # Steel profiles: IPE, HEA and HEB beams
@@ -32,6 +34,8 @@ multiplied out). HEA and HEB: the same page with "Profile type" HEA or HEB. The 
 
 steel profile, IPE, HEA, HEB, I-beam, EN 10365, section properties, catalog
 -/
+
+@[expose] public section
 
 namespace Englib.Profiles
 

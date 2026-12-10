@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ODE
-import Englib.Core.Slope
+module
+
+public import Englib.Core.ODE
+public import Englib.Core.Slope
 
 /-!
 # Checking a trajectory with formulas
@@ -39,6 +41,8 @@ On each step the checker proves, with exact fractions:
 
 ordinary differential equation, Lipschitz, defect, validated integration
 -/
+
+@[expose] public section
 
 open Set
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Basic
 
 /-!
 # Failure modes and effects (FMEA)
@@ -47,6 +49,8 @@ action works: people judge that.
 
 FMEA, FMECA, failure mode, risk priority number, reliability, safety
 -/
+
+@[expose] public section
 
 namespace Englib.FMEA
 

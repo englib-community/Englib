@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Matrix.Block
-import Englib.Core.Dynamics.Lyapunov.Discrete
+module
+
+public import Mathlib.Data.Matrix.Block
+public import Englib.Core.Dynamics.Lyapunov.Discrete
 
 /-!
 # One-sample computation delay in sampled-data control
@@ -50,6 +52,8 @@ applied to the augmented system.
 
 sampled-data control, computation delay, real-time, Lyapunov
 -/
+
+@[expose] public section
 
 open Matrix
 

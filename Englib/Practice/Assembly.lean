@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Assembly order, and what must come off to reach a part
@@ -39,6 +41,8 @@ Only the order of parts is modelled: not the room to move a part in or out, nor 
 
 assembly, disassembly, maintenance, precedence, topological order
 -/
+
+@[expose] public section
 
 namespace Englib.Assembly
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Mechanical.Statics.Wrench
+module
+
+public import Englib.Cert.Basic
+public import Englib.Mechanical.Statics.Wrench
 
 /-!
 # Static-equilibrium certificates (JSON)
@@ -39,6 +41,8 @@ midpoint for a uniform load). The checker verifies `|Σ F_k| ≤ τ_F` and
 
 certificate, equilibrium, reactions, wrench, frame, JSON
 -/
+
+@[expose] public section
 
 open Lean
 
@@ -90,7 +94,8 @@ theorem VerifiedEquilibrium.abs_momentAbout_le (V : VerifiedEquilibrium) (A : Fi
 
 section Parse
 
-private def parseWrench (name : String) (w : WrenchLit) : Except String (Wrench ℚ) := do
+/-- Read one wrench (force and moment) of the certificate, refusing a bad entry by name. -/
+def parseWrench (name : String) (w : WrenchLit) : Except String (Wrench ℚ) := do
   checkVector s!"{name}.point" w.point 3
   checkVector s!"{name}.force" w.force 3
   checkVector s!"{name}.moment" w.moment 3

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Ring.Rat
+module
+
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Range of validity
@@ -36,6 +38,8 @@ recorded cannot be checked: choosing them is an engineering judgement.
 
 verification and validation, range of applicability, extrapolation
 -/
+
+@[expose] public section
 
 namespace Englib
 

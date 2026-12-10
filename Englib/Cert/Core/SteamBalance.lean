@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Core.Water
-import Englib.Cert.Core.WetSteam
-import Englib.Core.SteamEntropy
+module
+
+public import Englib.Cert.Core.Water
+public import Englib.Cert.Core.WetSteam
+public import Englib.Core.SteamEntropy
 
 /-!
 # Boiler and turbine certificates (JSON)
@@ -47,6 +49,8 @@ The hints for `p ^ (1/4)` are found by `Cert.fourthRoot`; the checks of `Core.Wa
 
 certificate, JSON, boiler, steam generator, turbine, IAPWS-IF97
 -/
+
+@[expose] public section
 
 open Lean
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Englib.Core.FlowNetwork
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Englib.Core.FlowNetwork
 
 /-!
 # Water distribution networks (steady state)
@@ -59,6 +61,8 @@ the friction factor on the Reynolds number are outside the statement.
 
 hydraulics, pipe network, water distribution, continuity, head loss
 -/
+
+@[expose] public section
 
 open Finset
 

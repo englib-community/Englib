@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ModeCount
-import Englib.Core.Stability
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Englib.Core.ModeCount
+public import Englib.Core.Stability
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # A full set of vibration modes exists
@@ -23,6 +25,8 @@ the form the checkers use; then `C = L √D`.
 
 * `ModeCount.exists_modeBasis`: **a full set of modes exists**.
 -/
+
+@[expose] public section
 
 open Matrix
 

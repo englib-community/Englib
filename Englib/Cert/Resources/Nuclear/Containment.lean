@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Resources.Nuclear.Containment
+module
+
+public import Englib.Cert.Basic
+public import Englib.Resources.Nuclear.Containment
 
 /-!
 # Containment certificates (JSON)
@@ -37,6 +39,8 @@ Other limits of the tests (such as the temperature) are checked if the tests rec
 
 certificate, containment, range of validity, JSON
 -/
+
+@[expose] public section
 
 open Lean
 

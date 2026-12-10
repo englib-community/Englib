@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Thermal processing of food: D, z and F values
@@ -51,6 +53,8 @@ penetration are not covered.
 food engineering, thermal processing, sterilisation, D value, z value,
 F value, lethality
 -/
+
+@[expose] public section
 
 open Finset
 

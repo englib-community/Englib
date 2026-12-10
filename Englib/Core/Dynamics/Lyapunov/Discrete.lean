@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.SpecificLimits.Basic
-import Englib.Core.Dynamics.Stability
-import Englib.Core.QuadForm
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Englib.Core.Dynamics.Stability
+public import Englib.Core.QuadForm
 
 /-!
 # Exact Lyapunov certificates for discrete-time linear systems
@@ -56,6 +58,8 @@ controller and model uncertainty are outside the statement.
 Lyapunov function, exponential stability, discrete time, LDL factorisation,
 certificate
 -/
+
+@[expose] public section
 
 open Matrix Finset Filter Topology
 

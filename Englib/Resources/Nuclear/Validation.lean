@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Validity
-import Englib.Resources.Nuclear.CriticalitySafety
+module
+
+public import Englib.Core.Validity
+public import Englib.Resources.Nuclear.CriticalitySafety
 
 /-!
 # Validation of a code against benchmark experiments
@@ -32,6 +34,8 @@ range the theorem does not apply and the checker refuses.
 
 nuclear engineering, verification and validation, benchmark, bias, k_eff
 -/
+
+@[expose] public section
 
 namespace Englib
 

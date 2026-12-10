@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.LogBounds
-import Englib.Core.SteamBalance
+module
+
+public import Englib.Core.LogBounds
+public import Englib.Core.SteamBalance
 
 /-!
 # Entropy of water and steam, and the second law for turbines
@@ -42,6 +44,8 @@ one too close to call with these bounds.
 
 entropy, second law, turbine, IAPWS-IF97
 -/
+
+@[expose] public section
 
 namespace Englib
 

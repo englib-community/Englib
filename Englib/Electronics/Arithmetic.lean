@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Electronics.Netlist
-import Mathlib.Algebra.BigOperators.Ring.List
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import Englib.Electronics.Netlist
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # Arithmetic circuits: the outputs compute a formula, proved by algebra
@@ -53,6 +55,8 @@ accepts a wrong formula). Wide OR and XOR gates give `2^k` terms for `k` inputs.
 
 multiplier verification, algebraic verification, backward rewriting, Gröbner basis
 -/
+
+@[expose] public section
 
 namespace Englib
 

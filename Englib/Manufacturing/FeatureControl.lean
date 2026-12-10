@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Ring.Rat
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Feature control frames on a drawing, checked against rule data
@@ -40,6 +42,8 @@ modifiers (maximum material condition and the like), nor how the datums are buil
 
 GD&T, geometric tolerancing, feature control frame, datum, drawing rules
 -/
+
+@[expose] public section
 
 namespace Englib
 

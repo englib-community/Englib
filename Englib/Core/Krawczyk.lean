@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.MeanValue
-import Englib.Core.ODECoord
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Nondegenerate
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
+module
+
+public import Englib.Core.MeanValue
+public import Englib.Core.ODECoord
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 
 /-!
 # Systems of equations: one true solution in a box (Krawczyk test)
@@ -48,6 +50,8 @@ its inputs as `ℕ → ℝ`: `pt x p` puts the unknowns `x` at inputs `0 … n �
 at the others. Each unknown has its own slope range, so the matrix of slopes is an `n × n` table of
 ranges `S`; the test computes `M = I − Y S` and needs each row of `|M|` to add up to less than 1.
 -/
+
+@[expose] public section
 
 namespace Englib
 

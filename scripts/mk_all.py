@@ -19,6 +19,8 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+module
+
 """
 FOOTER = """
 /-!
@@ -35,7 +37,7 @@ def render() -> str:
         ".".join(p.relative_to(ROOT).with_suffix("").parts)
         for p in (ROOT / "Englib").rglob("*.lean")
     )
-    return HEADER + "".join(f"import {m}\n" for m in mods) + FOOTER
+    return HEADER + "".join(f"public import {m}\n" for m in mods) + FOOTER
 
 
 def main() -> int:

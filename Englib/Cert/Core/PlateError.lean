@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.PlateGoal
-import Englib.Cert.Basic
+module
+
+public import Englib.Core.PlateGoal
+public import Englib.Cert.Basic
 
 /-!
 # Certificates: the error of a finite element solution on a rectangular plate
@@ -54,6 +56,8 @@ both sides of every cell edge.
 
 certificate, JSON, finite elements, error bound, a posteriori, Prager–Synge, plate, Poisson
 -/
+
+@[expose] public section
 
 open Lean
 

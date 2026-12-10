@@ -3,10 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # Energy theorems of linear structures
@@ -42,6 +45,8 @@ Any ordered field, any finite index type. The results are the basis of the finit
 
 potential energy, Maxwell–Betti, reciprocity, Clapeyron, stiffness matrix, finite elements
 -/
+
+@[expose] public section
 
 namespace Englib
 

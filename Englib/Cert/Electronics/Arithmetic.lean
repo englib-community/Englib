@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Electronics.Equivalence
-import Englib.Electronics.ArithAdder
+module
+
+public import Englib.Cert.Electronics.Equivalence
+public import Englib.Electronics.ArithAdder
 
 /-!
 # Logic-arithmetic certificates (JSON)
@@ -41,6 +43,8 @@ multiplier that keeps only `n` bits); without it, exactly.
 
 certificate, JSON, multiplier verification, algebraic verification
 -/
+
+@[expose] public section
 
 open Lean
 

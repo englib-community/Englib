@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Catalog
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
+module
+
+public import Englib.Core.Catalog
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Fits between holes and shafts (ISO 286)
@@ -46,6 +48,8 @@ catalog is `secondary`: still to be checked against ISO 286-2.
 
 fit, tolerance, ISO 286, hole, shaft, clearance, interference, catalog
 -/
+
+@[expose] public section
 
 namespace Englib.Fits
 

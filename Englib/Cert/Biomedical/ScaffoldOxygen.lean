@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Biomedical.ScaffoldOxygen
+module
+
+public import Englib.Cert.Basic
+public import Englib.Biomedical.ScaffoldOxygen
 
 /-!
 # Scaffold certificates (JSON)
@@ -31,6 +33,8 @@ m (thickness). Steady state, constant consumption, far face sealed.
 
 certificate, JSON, tissue engineering, oxygen
 -/
+
+@[expose] public section
 
 open Lean
 

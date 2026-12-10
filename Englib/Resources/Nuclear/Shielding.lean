@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Attenuation through layers
@@ -27,6 +29,8 @@ scattered part. `B` depends on the layers and energy: it is a parameter, and
 
 nuclear engineering, shielding, attenuation, build-up factor
 -/
+
+@[expose] public section
 
 namespace Englib
 

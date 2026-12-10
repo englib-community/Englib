@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Measuring flow with a venturi or an orifice
@@ -36,11 +38,11 @@ The discharge coefficient `Cd` comes from calibration or a standard for the devi
 venturi, orifice plate, flow measurement, discharge coefficient
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace Venturi
-
-
 
 /-- Flow (m³/s): discharge coefficient `Cd`, throat area `A₂` (m²), diameter ratio `β`, density `ρ`
 (kg/m³), pressure difference `Δp` (Pa). -/

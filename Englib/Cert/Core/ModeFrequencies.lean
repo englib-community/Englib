@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ModeBasis
-import Englib.Core.ModeShape
-import Englib.Cert.Core.Modes
+module
+
+public import Englib.Core.ModeBasis
+public import Englib.Core.ModeShape
+public import Englib.Cert.Core.Modes
 
 /-!
 # Certificates: where each natural frequency lies
@@ -40,6 +42,8 @@ number of frequencies below `σ` (`ModeCount.card_below`). So "at most `mode −
 
 certificate, JSON, vibration, natural frequency, eigenvalue, Sylvester, inertia, LDL
 -/
+
+@[expose] public section
 
 open Lean Matrix
 

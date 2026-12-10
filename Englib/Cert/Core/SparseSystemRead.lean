@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Lean.Data.Json
-import Englib.Core.SparseCheck
+module
+
+public import Lean.Data.Json
+public import Englib.Core.SparseCheck
 
 /-!
 # Reading sparse system certificates (no Mathlib)
@@ -26,6 +28,8 @@ same way, as `[row, numerator, …]`. A vector gives its numerators and one deno
 
 certificate, JSON, sparse matrix
 -/
+
+@[expose] public section
 
 open Lean
 

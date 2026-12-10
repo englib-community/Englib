@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Cert.Core.SparseSystemRead
-import Englib.Core.SparseSolve
+module
+
+public import Englib.Cert.Basic
+public import Englib.Cert.Core.SparseSystemRead
+public import Englib.Core.SparseSolve
 
 /-!
 # Sparse system certificates (JSON)
@@ -43,6 +45,8 @@ The reading is in `Englib.Cert.Core.SparseSystemRead` (no Mathlib), so that the 
 
 certificate, JSON, sparse matrix, finite elements, Cholesky, error bound
 -/
+
+@[expose] public section
 
 open Lean
 

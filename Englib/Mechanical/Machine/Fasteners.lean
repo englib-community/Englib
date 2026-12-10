@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Catalog
-import Englib.Core.TrigBounds
+module
+
+public import Englib.Core.Catalog
+public import Englib.Core.TrigBounds
 
 /-!
 # Metric screws and bolts: sizes, strength classes, and the pull a bolt takes
@@ -43,6 +45,8 @@ checked against the standards.
 
 screw, bolt, metric thread, ISO 261, property class, ISO 898-1, catalog
 -/
+
+@[expose] public section
 
 namespace Englib.Fasteners
 

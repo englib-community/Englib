@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Environmental.Recycling
+module
+
+public import Englib.Cert.Basic
+public import Englib.Environmental.Recycling
 
 /-!
 # Recycling certificates (JSON)
@@ -29,6 +31,8 @@ One `recycled` and one `generated` mass per stream (t, or any unit); `target` as
 
 certificate, JSON, recycling, waste
 -/
+
+@[expose] public section
 
 open Lean
 

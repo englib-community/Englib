@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Practice.ToolRoom
-import Mathlib.Tactic.Ring
+module
+
+public import Englib.Practice.ToolRoom
+public import Mathlib.Tactic.Ring
 
 /-!
 # Room to swing a spanner
@@ -53,6 +55,8 @@ and the obstacles listed are those at the height of the spanner.
 
 tool access, clearance, spanner, wrench, swing, assembly, maintenance
 -/
+
+@[expose] public section
 
 namespace Englib.SpannerSwing
 

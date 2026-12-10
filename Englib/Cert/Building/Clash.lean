@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Building.Clash
+module
+
+public import Englib.Cert.Basic
+public import Englib.Building.Clash
 
 /-!
 # Clash certificates (JSON)
@@ -33,6 +35,8 @@ numbered from 0 in the order given; each pair is listed once.
 
 certificate, JSON, BIM, clash detection
 -/
+
+@[expose] public section
 
 open Lean
 

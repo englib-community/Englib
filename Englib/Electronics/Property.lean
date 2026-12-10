@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Electronics.SeqEquivalence
+module
+
+public import Englib.Electronics.SeqEquivalence
 
 /-!
 # Properties of circuits with flip-flops: always true after reset, and reachable events
@@ -39,6 +41,8 @@ power and what the netlist was made from are not checked.
 
 hardware verification, assertion, k-induction, cover, LRAT
 -/
+
+@[expose] public section
 
 namespace Englib
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Poly3
-import Englib.Core.Div3
-import Englib.Core.Hypercircle2
+module
+
+public import Englib.Core.Poly3
+public import Englib.Core.Div3
+public import Englib.Core.Hypercircle2
 
 /-!
 # Error bounds for finite elements on a solid made of bricks (Prager–Synge in 3D)
@@ -58,6 +60,8 @@ a face changes from held to insulated. Neighbouring bricks have the same value a
 What is not covered: a point where the slope blows up faster than this, for example inside a
 brick; a bound at each point.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 
@@ -885,7 +889,6 @@ lemma integral_A (hf : P.Facts) (hi : i < P.N) (hj : j < P.M) (hk : k < P.K)
       (S.FX i j k w Div3.ux + S.FY i j k w Div3.uy + S.FZ i j k w Div3.uz) :=
     integral_congr_ae (P.ae_cell fun w hw => (S.div_eq hf hi hj hk hp hw).symm)
   exact e1.trans hd
-
 
 /-! ### Each face term is integrable -/
 

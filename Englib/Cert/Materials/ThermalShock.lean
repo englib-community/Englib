@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Materials.ThermalShock
+module
+
+public import Englib.Cert.Basic
+public import Englib.Materials.ThermalShock
 
 /-!
 # Thermal shock certificates (JSON)
@@ -32,6 +34,8 @@ strength from tests.
 
 certificate, JSON, thermal shock, ceramics
 -/
+
+@[expose] public section
 
 open Lean
 

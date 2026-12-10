@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electrical.Power.ACGrid
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electrical.Power.ACGrid
 
 /-!
 # Alternating current grid certificates (JSON)
@@ -35,6 +37,8 @@ Balanced phases, steady state, lines without capacitance. Stability is not check
 
 certificate, JSON, power flow
 -/
+
+@[expose] public section
 
 open Lean Finset
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Resources.Nuclear.SteamGenerator
+module
+
+public import Englib.Cert.Basic
+public import Englib.Resources.Nuclear.SteamGenerator
 
 /-!
 # Steam generator certificates (JSON)
@@ -35,6 +37,8 @@ values of the calculation: every test must be recorded with them.
 
 certificate, steam generator, range of validity, JSON
 -/
+
+@[expose] public section
 
 open Lean
 

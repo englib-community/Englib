@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.ToolRoom
-import Std.Data.HashMap
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.ToolRoom
+public import Std.Data.HashMap
 
 /-!
 # Tool-room certificates (JSON)
@@ -37,6 +39,8 @@ circles that stand in the tool's height range.
 
 certificate, JSON, tool access, clearance, assembly
 -/
+
+@[expose] public section
 
 open Lean
 

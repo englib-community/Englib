@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.WetSteam
+module
+
+public import Englib.Core.WetSteam
 
 /-!
 # Energy balances with water and steam
@@ -39,6 +41,8 @@ change of speed or height of the water. Wet steam (a mix of water and steam) is 
 
 boiler, steam generator, turbine, heat balance, IAPWS-IF97
 -/
+
+@[expose] public section
 
 namespace Englib
 

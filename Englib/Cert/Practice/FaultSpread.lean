@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Std.Data.HashMap.Basic
-import Englib.Cert.Basic
-import Englib.Practice.FaultSpread
+module
+
+public import Std.Data.HashMap.Basic
+public import Englib.Cert.Basic
+public import Englib.Practice.FaultSpread
 
 /-!
 # Fault-spread certificates (JSON)
@@ -39,6 +41,8 @@ hazard is reached, the refusal gives the path the fault takes.
 
 certificate, JSON, fault propagation, barrier, hazard
 -/
+
+@[expose] public section
 
 open Lean
 

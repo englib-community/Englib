@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Practice.UncertaintyBudget
-import Englib.Practice.CalibrationChain
+module
+
+public import Englib.Cert.Practice.UncertaintyBudget
+public import Englib.Practice.CalibrationChain
 
 /-!
 # Calibration-chain certificates (JSON)
@@ -36,6 +38,8 @@ uncertainty allowed at that step.
 
 certificate, JSON, calibration, traceability, measurement uncertainty
 -/
+
+@[expose] public section
 
 open Lean
 

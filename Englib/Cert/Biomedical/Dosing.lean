@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Biomedical.Dosing
+module
+
+public import Englib.Cert.Basic
+public import Englib.Biomedical.Dosing
 
 /-!
 # Dosing certificates (JSON)
@@ -32,6 +34,8 @@ Model only, **not medical advice**: the share kept must come from measurements.
 
 certificate, JSON, dose
 -/
+
+@[expose] public section
 
 open Lean
 

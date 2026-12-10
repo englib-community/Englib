@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Mechanical.Vibration.Linear
+module
+
+public import Englib.Cert.Basic
+public import Englib.Mechanical.Vibration.Linear
 
 /-!
 # Natural-frequency certificates (JSON)
@@ -47,6 +49,8 @@ period `T₁ ∈ [2π/√μ, 2π/√λ]`.
 
 certificate, natural frequency, vibration, JSON
 -/
+
+@[expose] public section
 
 open Lean Matrix
 

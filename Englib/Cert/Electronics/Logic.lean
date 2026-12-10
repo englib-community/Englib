@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electronics.Logic
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electronics.Logic
 
 /-!
 # Logic certificates (JSON)
@@ -33,6 +35,8 @@ Values only; delays are not modelled. All inputs are tried, so their number is l
 
 certificate, JSON, logic, equivalence
 -/
+
+@[expose] public section
 
 open Lean
 

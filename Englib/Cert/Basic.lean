@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Lean.Data.Json
-import Mathlib.Data.Rat.Init
-import Mathlib.Data.Rat.Floor
+module
+
+public import Lean.Data.Json
+public import Mathlib.Data.Rat.Init
+public import Mathlib.Data.Rat.Floor
 
 /-!
 # Certificates: shared JSON helpers
@@ -30,6 +32,8 @@ modules they check (e.g. `Englib.Cert.Civil.Truss.Stability` checks
 
 certificate, JSON, exact rational
 -/
+
+@[expose] public section
 
 open Lean
 

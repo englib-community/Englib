@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Budgets: mass, power, cost added up over a tree of subsystems
@@ -48,6 +50,8 @@ power at the same voltage, cost), not for a temperature or an efficiency.
 
 budget, mass budget, power budget, allocation, margin, systems engineering
 -/
+
+@[expose] public section
 
 namespace Englib.Budget
 

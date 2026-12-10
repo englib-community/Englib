@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.List.FinRange
+module
+
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Mix-ups: can a part go in the wrong place, or the wrong way round?
@@ -38,6 +40,8 @@ fit keys are data).
 
 mistake-proofing, poka-yoke, connector, keying, assembly
 -/
+
+@[expose] public section
 
 namespace Englib.MixUps
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Stability
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import Englib.Core.Stability
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Natural frequencies kept out of bands
@@ -35,6 +37,8 @@ results hold for every real mode, not only for modes a program found.
   `π` bounded by `3.141592 < π < 3.141593`.
 * `Modes.LDLCert.cast`: an exact factorisation over `ℚ` is one over `ℝ`.
 -/
+
+@[expose] public section
 
 open Matrix
 

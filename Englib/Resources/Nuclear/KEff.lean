@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Rat.BigOperators
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Rat.BigOperators
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Proved bounds of the effective multiplication factor
@@ -40,6 +42,8 @@ non-negative mode exists is not proved here (it is Perron–Frobenius theory).
 
 nuclear engineering, k_eff, eigenvalue, adjoint flux, importance
 -/
+
+@[expose] public section
 
 namespace Englib
 

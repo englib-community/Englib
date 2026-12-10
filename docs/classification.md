@@ -34,7 +34,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 23 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 11 |
-| 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 31 |
+| 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 32 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
 | 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 10 |
 | 3302 Building | `Englib/Building/` | 8 of 8 | 11 |
@@ -323,7 +323,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401903 Hydrometallurgy | `Resources.Washing` |
 | 401904 Mineral processing/beneficiation | `Resources.Mining.Balance` |
 | 401905 Mining engineering | `Resources.Mining.Cutoff` |
-| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.Decay`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Xenon` |
+| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.Decay`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.Guide22`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Xenon` |
 | 401907 Petroleum and reservoir engineering | `Resources.Petroleum.Inflow` |
 | 401908 Pyrometallurgy | `Resources.Ellingham` |
 | 401999 Resources engineering and extractive metallurgy not elsewhere classified | `Resources.Blending` |

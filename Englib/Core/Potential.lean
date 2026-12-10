@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Potential functions on step maps
@@ -49,6 +51,8 @@ as much as behind stability of controllers and decay of vibrations.
 potential function, ranking function, amortised analysis, Lyapunov function,
 termination, worst-case execution time
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Hypercircle
-import Englib.Cert.Basic
+module
+
+public import Englib.Core.Hypercircle
+public import Englib.Cert.Basic
 
 /-!
 # Certificates: the error of a finite element solution on a bar
@@ -40,6 +42,8 @@ nothing else from the program.
 
 certificate, JSON, finite elements, error bound, a posteriori, Prager–Synge, hypercircle
 -/
+
+@[expose] public section
 
 open Lean
 

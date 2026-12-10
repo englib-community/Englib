@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.Dynamics.Controllability
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.Dynamics.Controllability
 
 /-!
 # Controllability certificates (JSON)
@@ -41,6 +43,8 @@ The checker finds the answer itself (exact Gaussian elimination, untrusted) and 
 
 certificate, JSON, controllability, observability, state space
 -/
+
+@[expose] public section
 
 open Lean Matrix Finset
 
@@ -170,7 +174,6 @@ theorem inputFormula_of_ctrlB {n m : ℕ} {A B : Array (Array α)} {P Ks : Array
   exact sum_congr rfl fun k hk => by rw [hp k (mem_range.1 hk)]
 
 end Generic
-
 
 /-- **Observable**: the chain is right and `Σ_{k<n} L k C A^k = I`. -/
 def obsB (n p : ℕ) (A C : Array (Array ℚ)) (Q Ls : Array (Array (Array ℚ))) : Bool :=

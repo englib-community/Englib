@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Waiting for radioactivity to decay below a limit
@@ -35,6 +37,8 @@ added. Any unit, the same for every substance (becquerels, grams, watts of decay
 
 radioactive decay, half-life, waste, decommissioning, clearance
 -/
+
+@[expose] public section
 
 namespace Englib.Decay
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.MixUps
-import Std.Data.HashMap
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.MixUps
+public import Std.Data.HashMap
 
 /-!
 # Mix-up certificates (JSON)
@@ -38,6 +40,8 @@ one way only) or `unkeyed` (its direction matters, but nothing stops the wrong w
 
 certificate, JSON, mistake-proofing, poka-yoke, connector, keying
 -/
+
+@[expose] public section
 
 open Lean
 

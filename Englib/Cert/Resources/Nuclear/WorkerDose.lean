@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Resources.Nuclear.DoseLimits
+module
+
+public import Englib.Cert.Basic
+public import Englib.Resources.Nuclear.DoseLimits
 
 /-!
 # Worker dose certificates (JSON)
@@ -35,6 +37,8 @@ Oldest month first; the four lists have the same length. `unborn` is optional.
 
 certificate, radiation protection, dose limit, regulation, JSON
 -/
+
+@[expose] public section
 
 open Lean
 
@@ -90,19 +94,22 @@ theorem VerifiedWorkerDose.compliesGiven (V : VerifiedWorkerDose) {Area : Type} 
 
 section Parse
 
-private def parseDoses (name : String) (a : Array RatLit) (n : ℕ) : Except String (List ℚ) := do
+/-- Read `n` doses (one per month), refusing a list of the wrong length. -/
+def parseDoses (name : String) (a : Array RatLit) (n : ℕ) : Except String (List ℚ) := do
   checkVector name a n
   let l := a.toList.map RatLit.toRat
   if l.any (· < 0) then throw s!"{name}: negative dose"
   pure l
 
-private def checkLimit (n : ℕ) (r : Reading) (article name : String) (limit : ℚ) (l : List ℚ) :
+/-- Check one dose limit, naming the article of the regulation when it is exceeded. -/
+def checkLimit (n : ℕ) (r : Reading) (article name : String) (limit : ℚ) (l : List ℚ) :
     Except String Unit := do
   unless decide (MonthsOK n r limit l) do
     throw s!"{article}: {name} exceeds {limit} mSv over {r.span n} months \
       (see the reading of \"consecutive months\")"
 
-private def checkLimits (n : ℕ) (r : Reading) (article : String) (L : DoseLimits) (T : Totals) :
+/-- Check every dose limit of a country's regulation. -/
+def checkLimits (n : ℕ) (r : Reading) (article : String) (L : DoseLimits) (T : Totals) :
     Except String Unit := do
   checkLimit n r article "wholeBody" L.wholeBody T.wholeBody
   checkLimit n r article "skin" L.skinExtremities T.skin

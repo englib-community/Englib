@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Compliance
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Ring.Rat
+module
+
+public import Englib.Core.Compliance
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Nuclear pressure equipment: rules by country
@@ -47,6 +49,8 @@ the interval (article 15-I) and earlier tests (article 16) are not modelled. The
 nuclear pressure equipment, ESPN, hydrostatic test, toughness, flaw, regulation
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace Nuclear
@@ -80,7 +84,7 @@ structure MaterialRegulation where
   ref : RuleRef
 
 /-- An article of the French order on nuclear pressure equipment. -/
-private def espnRef (article : String) : RuleRef where
+def espnRef (article : String) : RuleRef where
   issuer := "Minister in charge of nuclear safety"
   identifier := "Arrêté du 30 décembre 2015, équipements sous pression nucléaires"
   edition := "amended by the order of 3 September 2018"
@@ -199,7 +203,7 @@ structure CircuitRegulation where
   remainingRef : RuleRef
 
 /-- An article of the French order on main circuits in service. -/
-private def circuitRef (article : String) : RuleRef where
+def circuitRef (article : String) : RuleRef where
   issuer := "Ministers in charge of industry and environment"
   identifier := "Arrêté du 10 novembre 1999, circuits primaire et secondaires principaux"
   edition := "amended by the order of 3 September 2018"

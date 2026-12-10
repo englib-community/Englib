@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.FaultTree
-import Englib.Core.SinglePoint
-import Englib.Cert.Core.Robust
+module
+
+public import Englib.Core.FaultTree
+public import Englib.Core.SinglePoint
+public import Englib.Cert.Core.Robust
 
 /-!
 # Certificates: a bound on the probability of failure (fault tree)
@@ -40,6 +42,8 @@ causes included), and the bounds are wider.
 
 certificate, JSON, reliability, fault tree, probability of failure, risk
 -/
+
+@[expose] public section
 
 open Lean MeasureTheory ProbabilityTheory
 

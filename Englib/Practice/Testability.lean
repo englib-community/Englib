@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.List.Sort
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.List.Sort
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /-!
 # Testability: is every fault seen by some test?
@@ -43,6 +45,8 @@ numbers strictly grow, so no two are equal; pointers both ways show each list is
 
 testability, fault coverage, built-in test, diagnostics
 -/
+
+@[expose] public section
 
 namespace Englib.Testability
 

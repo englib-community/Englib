@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Std.Data.HashMap.Basic
-import Englib.Cert.Basic
-import Englib.Practice.Requirements
+module
+
+public import Std.Data.HashMap.Basic
+public import Englib.Cert.Basic
+public import Englib.Practice.Requirements
 
 /-!
 # Requirements certificates (JSON)
@@ -41,6 +43,8 @@ other than certificates is listed under "evidence still needed": Englib cannot c
 
 certificate, JSON, requirements, traceability, verification
 -/
+
+@[expose] public section
 
 open Lean
 

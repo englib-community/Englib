@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Saturation
+module
+
+public import Englib.Core.Saturation
 
 /-!
 # Chemostat with Monod kinetics: steady state and washout
@@ -45,6 +47,8 @@ covered. The Monod function is `Englib.saturation` (`Core.Saturation`).
 
 chemostat, Monod kinetics, washout, biological treatment
 -/
+
+@[expose] public section
 
 namespace Englib
 

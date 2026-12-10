@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Head-loss laws of pipes, named and versioned
@@ -48,6 +50,8 @@ value checked separately).
 
 hydraulics, pipe, head loss, Hazen–Williams, Darcy–Weisbach, Manning, law
 -/
+
+@[expose] public section
 
 namespace Englib
 

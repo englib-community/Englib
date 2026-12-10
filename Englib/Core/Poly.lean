@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Data.Rat.Cast.Order
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Polynomials with fraction coefficients, and their exact integrals
@@ -29,6 +31,8 @@ integral of a polynomial from `a` to `b` is the difference of its antiderivative
   derivative of `p` is `deriv p`.
 * `Poly.integral_eq`: **`∫ₐᵇ p = anti p (b) − anti p (a)`**.
 -/
+
+@[expose] public section
 
 namespace Englib
 

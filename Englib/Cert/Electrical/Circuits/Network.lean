@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electrical.Circuits.Network
-import Englib.Electrical.Circuits.Waveform
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electrical.Circuits.Network
+public import Englib.Electrical.Circuits.Waveform
 
 /-!
 # Circuit certificates (JSON)
@@ -34,6 +36,8 @@ alternating current, stay within limits (peak values):
 
 certificate, circuit, alternating current, JSON
 -/
+
+@[expose] public section
 
 open Lean
 

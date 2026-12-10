@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Order.Fin.Basic
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Requirements traced to evidence
@@ -39,6 +41,8 @@ the requirements are.
 
 requirements, traceability, verification, evidence, systems engineering
 -/
+
+@[expose] public section
 
 namespace Englib.Requirements
 

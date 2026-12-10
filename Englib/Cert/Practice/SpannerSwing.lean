@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Practice.ToolRoom
-import Englib.Practice.SpannerSwing
+module
+
+public import Englib.Cert.Practice.ToolRoom
+public import Englib.Practice.SpannerSwing
 
 /-!
 # Spanner-swing certificates (JSON)
@@ -38,6 +40,8 @@ at the height of the spanner.
 
 certificate, JSON, tool access, spanner, wrench, clearance, assembly
 -/
+
+@[expose] public section
 
 open Lean
 

@@ -127,6 +127,8 @@ Three habits make a model useful:
 2. Choose the folder of your field with [this list](organization.md).
 3. Put your model in a new file, with the standard header ([rules](../CONTRIBUTING.md)).
    Copy the layout of a nearby file, such as `Englib/Mechanical/Pressure/ThinVessel.lean`.
+   Files in `Englib/` are *modules*: they start with `module`, and their imports read
+   `public import`. `python3 scripts/to_modules.py` with your file's path adds these lines.
 4. Move the `example` to `Tests/Smoke.lean`.
 5. Run:
 

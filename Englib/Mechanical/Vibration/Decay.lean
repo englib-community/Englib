@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Matrix.Block
-import Englib.Core.Dynamics.Lyapunov.Continuous
-import Englib.Mechanical.Vibration.Linear
+module
+
+public import Mathlib.Data.Matrix.Block
+public import Englib.Core.Dynamics.Lyapunov.Continuous
+public import Englib.Mechanical.Vibration.Linear
 
 /-!
 # Decay of free vibrations
@@ -49,6 +51,8 @@ rate `α` is a lower bound on the true decay rate (it depends on the chosen
 
 vibration, damping, decay rate, transient, Lyapunov
 -/
+
+@[expose] public section
 
 open Matrix
 

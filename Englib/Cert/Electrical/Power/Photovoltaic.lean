@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electrical.Power.Photovoltaic
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electrical.Power.Photovoltaic
 
 /-!
 # Solar string certificates (JSON)
@@ -33,6 +35,8 @@ Units: V, V, 1/K, °C, °C. `voc` is the open-circuit voltage of one module at `
 
 certificate, JSON, photovoltaic, string sizing
 -/
+
+@[expose] public section
 
 open Lean
 

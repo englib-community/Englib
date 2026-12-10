@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Order.Basic
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Data.Set.Defs
-import Englib.Core.Dynamics.StateSpace
-import Englib.Core.QuadForm
+module
+
+public import Mathlib.Order.Basic
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Data.Set.Defs
+public import Englib.Core.Dynamics.StateSpace
+public import Englib.Core.QuadForm
 
 /-!
 # Invariant sets and Lyapunov-style arguments (discrete time)
@@ -39,6 +41,8 @@ LTI systems, nonlinear maps and closed loops alike.
 
 invariant set, Lyapunov function, ranking function, reachability
 -/
+
+@[expose] public section
 
 namespace Englib
 

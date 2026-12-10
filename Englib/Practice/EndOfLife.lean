@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.List.FinRange
+module
+
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.List.FinRange
 
 /-!
 # End of life: is enough of the product reused or recycled?
@@ -35,6 +37,8 @@ sets the target. Masses are those at the end of life.
 
 end of life, recycling, circular economy, design for recycling
 -/
+
+@[expose] public section
 
 namespace Englib.EndOfLife
 

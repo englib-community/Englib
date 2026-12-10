@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Hypercircle2
+module
+
+public import Englib.Core.Hypercircle2
 
 /-!
 # A guaranteed range for a quantity of interest on a plate
@@ -45,6 +47,8 @@ The exact dual solution `z` must exist in the sense of `Plate.Sol`: matching acr
 with a slope that may grow without limit at cell corners, but more slowly than `1/r`. The
 integration by parts (`Parts`) allows the same corner growth.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 
@@ -479,9 +483,7 @@ noncomputable def partsDual (hd : (P.dual jl zh tx ty).Facts) (S : P.Sol) : P.Pa
       simp [this]
     · simp [(S.edgeL i hi j hj hp ho t ht).2 hb]
 
-
 /-! ### The bound -/
-
 
 /-- On one cell: `∫ j u = ∫ (polynomial of J_h) + ∫ cross + (two terms that sum to 0)`. -/
 lemma cell_goal (hf : P.Facts) (hd : (P.dual jl zh tx ty).Facts) (S : P.Sol)

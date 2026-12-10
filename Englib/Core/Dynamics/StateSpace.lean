@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Analysis.Calculus.Deriv.Basic
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Linear time-invariant state-space models
@@ -43,6 +45,8 @@ Everything holds over any commutative ring: `ℤ` for kernel computation,
 
 state space, linear time-invariant system, LTI, superposition
 -/
+
+@[expose] public section
 
 open Matrix
 

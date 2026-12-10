@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Civil.Truss.Equilibrium
-import Englib.Civil.Truss.Assembly
+module
+
+public import Englib.Cert.Civil.Truss.Equilibrium
+public import Englib.Civil.Truss.Assembly
 
 /-!
 # Truss stability, mechanism and assembly certificates
@@ -60,6 +62,8 @@ index lookups.
 
 certificate, truss, stability, mechanism, determinacy, assembly, JSON
 -/
+
+@[expose] public section
 
 open Lean
 
@@ -181,7 +185,7 @@ theorem mul_eq_sum_support {ι κ ν R : Type} [Fintype κ] [NonUnitalNonAssocSe
 section Parse
 
 /-- Find the first entry where `X * Y` differs from the identity (diagnostics). -/
-private def firstMismatch {ι κ : Type} [Fintype κ] [DecidableEq ι]
+def firstMismatch {ι κ : Type} [Fintype κ] [DecidableEq ι]
     (rows : List ι) (X : Matrix ι κ ℚ) (Y : Matrix κ ι ℚ) (name : ι → String) :
     Option String :=
   rows.firstM fun a => rows.firstM fun b =>
@@ -190,7 +194,7 @@ private def firstMismatch {ι κ : Type} [Fintype κ] [DecidableEq ι]
     if v = e then none else some s!"entry ({name a}, {name b}) is {v}, expected {e}"
 
 /-- Parse one assembly constraint. -/
-private def parseConstraint (m d t i : Nat) (cl : ConstraintLit) : Except String (Fin m ⊕ Fin d) :=
+def parseConstraint (m d t i : Nat) (cl : ConstraintLit) : Except String (Fin m ⊕ Fin d) :=
   match cl.element, cl.direction with
   | some j, none =>
     if h : j < m then pure (.inl ⟨j, h⟩)

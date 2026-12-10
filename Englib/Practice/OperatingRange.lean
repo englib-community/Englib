@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
 
 /-!
 # Operating ranges: is each part rated for where it is used?
@@ -33,6 +35,8 @@ humidity. Combined ratings need their own model.
 
 operating range, environmental envelope, rating, temperature range, qualification
 -/
+
+@[expose] public section
 
 namespace Englib.OperatingRange
 

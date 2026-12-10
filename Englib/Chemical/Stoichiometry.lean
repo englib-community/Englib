@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Tactic.Ring
 
 /-!
 # Reaction stoichiometry: element and mass balance
@@ -47,6 +49,8 @@ are not covered.
 
 stoichiometry, element balance, conservation of mass, extent of reaction
 -/
+
+@[expose] public section
 
 open Matrix Finset
 

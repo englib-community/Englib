@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Size effects at the nanoscale: confinement and surface-to-volume ratio
@@ -48,6 +50,8 @@ Coulomb terms (Brus equation) and three-dimensional shapes are not covered.
 
 nanotechnology, quantum confinement, particle in a box, surface-to-volume ratio
 -/
+
+@[expose] public section
 
 namespace Englib
 

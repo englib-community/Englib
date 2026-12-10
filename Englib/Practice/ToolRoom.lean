@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Room for the tool around each fastener
@@ -40,6 +42,8 @@ along `x`: not every pair.
 
 tool access, clearance, socket, assembly, maintenance, sweep
 -/
+
+@[expose] public section
 
 namespace Englib.ToolRoom
 

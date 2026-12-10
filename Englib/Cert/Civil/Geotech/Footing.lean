@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Civil.Geotech.Footing
+module
+
+public import Englib.Cert.Basic
+public import Englib.Civil.Geotech.Footing
 
 /-!
 # Footing certificates (JSON)
@@ -33,6 +35,8 @@ Every layer is assumed to get at most the largest pressure of the footing.
 
 certificate, JSON, footing, soil
 -/
+
+@[expose] public section
 
 open Lean Finset
 

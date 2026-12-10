@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.SparseCheck
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Englib.Core.SparseCheck
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Error bounds for large sparse symmetric models
@@ -49,6 +51,8 @@ in exact arithmetic.
 
 sparse matrix, finite elements, Cholesky, positive definite, error bound, verified numerics
 -/
+
+@[expose] public section
 
 open Matrix
 

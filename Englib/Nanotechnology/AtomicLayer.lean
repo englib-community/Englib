@@ -3,14 +3,16 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Data.Rat.Floor
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Atomic layer deposition
@@ -35,11 +37,11 @@ Steady growth per cycle (after the first cycles on a new surface).
 nanofabrication, atomic layer deposition, thin films
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace AtomicLayer
-
-
 
 /-- Cycles to grow at least `t` at `g` per cycle. -/
 def cycles (t g : ℚ) : ℕ := ⌈t / g⌉₊

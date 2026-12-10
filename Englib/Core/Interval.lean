@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Interval arithmetic
@@ -36,6 +38,8 @@ stays safe, only less sharp. `inv` needs an interval that does not contain 0.
 
 interval arithmetic, uncertainty, tolerance, enclosure
 -/
+
+@[expose] public section
 
 namespace Englib
 

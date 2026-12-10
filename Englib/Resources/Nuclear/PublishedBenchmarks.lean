@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Resources.Nuclear.Validation
-import Mathlib.Tactic.NormNum
+module
+
+public import Englib.Resources.Nuclear.Validation
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Published criticality benchmarks
@@ -38,6 +40,8 @@ most `10⁻⁵`, is not added.
 
 nuclear engineering, validation, benchmark, Godiva, Jezebel, k_eff
 -/
+
+@[expose] public section
 
 namespace Englib
 

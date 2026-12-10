@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Core.Robust
-import Englib.Core.ODEMatrix
-import Englib.Cert.Core.AutoCoord
+module
+
+public import Englib.Cert.Core.Robust
+public import Englib.Core.ODEMatrix
+public import Englib.Cert.Core.AutoCoord
 
 /-!
 # Trajectory certificates (JSON)
@@ -51,6 +53,8 @@ swing. The equations are not rewritten: on each step the checker turns the table
 
 certificate, JSON, differential equation, trajectory, Grönwall, simulation
 -/
+
+@[expose] public section
 
 open Lean Set
 

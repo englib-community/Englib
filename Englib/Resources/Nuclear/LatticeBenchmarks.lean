@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Resources.Nuclear.Validation
+module
+
+public import Englib.Resources.Nuclear.Validation
 
 /-!
 # Published benchmarks with their parameters: uranium rods in water
@@ -43,6 +45,8 @@ Table 46 "Eleven Cases" but it lists fifteen, as the text says.
 
 nuclear engineering, validation, benchmark, lattice, range of applicability, k_eff
 -/
+
+@[expose] public section
 
 namespace Englib
 

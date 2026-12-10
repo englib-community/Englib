@@ -3,6 +3,8 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+module
+
 /-!
 # Countries and jurisdictions
 
@@ -28,6 +30,8 @@ core (`Init`) is imported.
 
 country, ISO 3166, jurisdiction
 -/
+
+@[expose] public section
 
 namespace Englib
 

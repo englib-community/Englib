@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Compliance
-import Englib.Resources.Nuclear.Multiplication
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Set.Insert
+module
+
+public import Englib.Core.Compliance
+public import Englib.Resources.Nuclear.Multiplication
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Set.Insert
 
 /-!
 # Criticality safety cases and the regulations they follow
@@ -51,6 +53,8 @@ needs more fields.
 
 nuclear engineering, criticality, double contingency, regulation, compliance
 -/
+
+@[expose] public section
 
 namespace Englib
 
@@ -121,7 +125,7 @@ structure CriticalityRegulation where
   justificationRef : RuleRef
 
 /-- An article of the annex of the French decision 2014-DC-0462. -/
-private def asnRef (article : String) : RuleRef where
+def asnRef (article : String) : RuleRef where
   issuer := "Autorité de sûreté nucléaire (ASN)"
   identifier := "Décision 2014-DC-0462, annexe"
   edition := "7 October 2014, approved by the order of 20 November 2014"

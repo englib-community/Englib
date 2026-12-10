@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Data.Rat.Floor
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Data.Rat.Floor
 
 /-!
 # Exact bounds for the exponential and the logarithm
@@ -41,6 +43,8 @@ small. For `q < 0` the bounds come from `exp q = 1 / exp (−q)`. The two bounds
 
 exponential, logarithm, Taylor series, interval arithmetic, verified bounds
 -/
+
+@[expose] public section
 
 open Finset
 

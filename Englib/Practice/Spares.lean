@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ExpBounds
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Data.Rat.Cast.Order
+module
+
+public import Englib.Core.ExpBounds
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Enough spare parts for a period
@@ -46,6 +48,8 @@ independent of each other, no refill during the period, repairs not counted.
 
 spare parts, stock, Poisson, failure rate, maintenance, logistics
 -/
+
+@[expose] public section
 
 namespace Englib.Spares
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electrical.Power.DCPowerFlow
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electrical.Power.DCPowerFlow
 
 /-!
 # DC power flow certificates (JSON)
@@ -49,6 +51,8 @@ limit (`DCGrid.N1Secure`).
 
 certificate, power flow, DC approximation, line limits, JSON
 -/
+
+@[expose] public section
 
 open Lean
 
@@ -197,7 +201,7 @@ structure GenN1Result {n : ℕ} (grid : DCGrid n ℚ) (emergency : Fin grid.grap
     (∀ k, DCGrid.shareDen gens k ≠ 0) ∧ ∃ post, grid.GenSecure gens post emergency
 
 /-- Check the line outages (one post-contingency state per line). -/
-private def checkLineN1 {n : ℕ} (grid : DCGrid n ℚ) (state : grid.State)
+def checkLineN1 {n : ℕ} (grid : DCGrid n ℚ) (state : grid.State)
     (emergency : Fin grid.graph.numEdges → ℚ) :
     Option (Array ContingencyLit) → Except String (LineN1Result grid state emergency)
   | none => pure ⟨false, fun h => by simp at h⟩
@@ -229,7 +233,7 @@ private def checkLineN1 {n : ℕ} (grid : DCGrid n ℚ) (state : grid.State)
     else throw "certificate invalid (N-1)"
 
 /-- Check the generator outages (one post-contingency state per generator). -/
-private def checkGenN1 {n : ℕ} (grid : DCGrid n ℚ) (emergency : Fin grid.graph.numEdges → ℚ)
+def checkGenN1 {n : ℕ} (grid : DCGrid n ℚ) (emergency : Fin grid.graph.numEdges → ℚ)
     (c : DCPowerFlowLit) : Except String (GenN1Result grid emergency) := do
   let slack := grid.slack
   let gl := c.generators.getD #[]

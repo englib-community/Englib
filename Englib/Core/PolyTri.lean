@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Poly2
-import Englib.Core.DivTri
+module
+
+public import Englib.Core.Poly2
+public import Englib.Core.DivTri
 
 /-!
 # Polynomials on triangles: values along a side and exact integrals
@@ -30,6 +32,8 @@ a sum of three integrals along the sides, which are integrals of polynomials in 
 * `PolyTri.integral_tri`: **`intTri` is the integral over the triangle**, when the corners go
   counterclockwise.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 

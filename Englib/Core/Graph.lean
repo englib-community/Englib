@@ -3,6 +3,8 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+module
+
 /-!
 # Finite indexed graphs
 
@@ -41,6 +43,8 @@ there are only `n` vertices to mark.
 
 graph, connectivity, decision procedure
 -/
+
+@[expose] public section
 
 namespace Englib
 

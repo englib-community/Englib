@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Resources.Nuclear.PressureEquipment
+module
+
+public import Englib.Cert.Basic
+public import Englib.Resources.Nuclear.PressureEquipment
 
 /-!
 # Nuclear pressure equipment certificates (JSON)
@@ -34,6 +36,8 @@ circuit in service respects the rule of a country, except for the evidence.
 
 certificate, nuclear pressure equipment, regulation, JSON
 -/
+
+@[expose] public section
 
 open Lean
 

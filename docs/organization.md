@@ -138,8 +138,10 @@ An official table links its codes to FORD (OECD, *Frascati Manual 2015*).
 
 ## Writing a module
 
-Every file starts with the copyright header, then imports, then a module
-docstring with these sections (omit empty ones):
+Every file starts with the copyright header, then `module` and its imports (all `public import`),
+then a module docstring with these sections (omit empty ones), then `@[expose] public section`.
+Every file under `Englib/` is a module, as in Mathlib; `@[expose]` keeps the bodies of
+definitions visible to `decide` and to the checkers.
 
 ```lean
 /-
@@ -147,8 +149,10 @@ Copyright (c) 2026 Your Name (or your employer). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Your Name
 -/
-import Mathlib.Data.Matrix.Basic
-import Englib.Core.Graph
+module
+
+public import Mathlib.Data.Matrix.Basic
+public import Englib.Core.Graph
 
 /-!
 # Title in plain engineering language
@@ -175,6 +179,8 @@ Modelling choices, scope limits, why the definition looks the way it does.
 
 keyword, keyword
 -/
+
+@[expose] public section
 ```
 
 Rules, all checked or reviewed:

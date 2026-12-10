@@ -38,7 +38,7 @@ CLASSES = json.loads((ROOT / "docs" / "classification.json").read_text(encoding=
 DOMAINS = {g["folder"]: (code, g["name"]) for code, g in CLASSES["groups"].items()}
 LAYERS = {"Core", "Cert"}
 
-IMPORT = re.compile(r"^import\s+Englib\.([\w.]+)", re.M)
+IMPORT = re.compile(r"^(?:public\s+)?(?:meta\s+)?import\s+Englib\.([\w.]+)", re.M)
 
 
 def main() -> int:

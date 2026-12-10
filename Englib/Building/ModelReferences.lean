@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Building.Clash
-import Mathlib.Data.List.Basic
-import Mathlib.Order.Basic
-import Mathlib.Algebra.Order.Ring.Rat
+module
+
+public import Englib.Building.Clash
+public import Mathlib.Data.List.Basic
+public import Mathlib.Order.Basic
+public import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Building models: references that hold together, and a load path to the ground
@@ -48,6 +50,8 @@ that touch do not prove that the shapes inside them touch.
 
 BIM, IFC, references, load path, foundation, graph
 -/
+
+@[expose] public section
 
 namespace Englib
 

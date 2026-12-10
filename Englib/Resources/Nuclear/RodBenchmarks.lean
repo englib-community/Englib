@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Resources.Nuclear.Validation
+module
+
+public import Englib.Resources.Nuclear.Validation
 
 /-!
 # Published benchmarks with their parameters: light water reactor rods
@@ -42,6 +44,8 @@ Program and data are old (1997); results of another code are refused.
 
 nuclear engineering, validation, benchmark, light water reactor, range of applicability
 -/
+
+@[expose] public section
 
 namespace Englib
 

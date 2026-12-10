@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Electronics.Netlist
-import Std.Tactic.BVDecide.LRAT.Checker
+module
+
+public import Englib.Electronics.Netlist
+public import Std.Tactic.BVDecide.LRAT.Checker
 
 /-!
 # Two netlists do the same, for every input: a SAT proof, checked
@@ -50,6 +52,8 @@ step, with the flip-flops paired one to one.
 equivalence checking, miter, SAT, LRAT, netlist, logic
 -/
 
+@[expose] public section
+
 open Std.Sat
 
 namespace Englib
@@ -59,10 +63,18 @@ namespace Netlist
 /-- A formula from lists of literals (`(v, true)`: variable `v`; `(v, false)`: its negation). -/
 def toCNF (l : List (List (ℕ × Bool))) : CNF ℕ := ⟨(l.map CNF.Clause.ofLiterals).toArray⟩
 
+/-- A clause is true when one of its literals is true. (Lean core hides the body of
+`CNF.Clause.eval`; this follows from its lemmas for the empty clause and for adding a literal.) -/
+theorem clause_eval_eq (σ : ℕ → Bool) (c : CNF.Clause ℕ) :
+    c.eval σ = c.literals.any fun p => σ p.1 == p.2 := by
+  induction c using CNF.Clause.inductionOn with
+  | empty => simp [CNF.Clause.literals_empty]
+  | add c atom pol ih => simp [CNF.Clause.literals_add, ih, Bool.or_comm]
+
 /-- The value of `toCNF l` is that of the list of clauses. -/
 theorem eval_toCNF (σ : ℕ → Bool) (l : List (List (ℕ × Bool))) :
     (toCNF l).eval σ = l.all fun c => c.any fun p => σ p.1 == p.2 := by
-  simp [toCNF, CNF.eval, CNF.Clause.eval, Function.comp_def, CNF.Clause.literals_ofLiterals]
+  simp [toCNF, CNF.eval, clause_eval_eq, Function.comp_def, CNF.Clause.literals_ofLiterals]
 
 /-- The clauses that say variable `y` is `op` of the variables `xs`, one per row of the gate's
 table: for each combination `a` of the inputs, "the inputs are not `a`, or `y` is `op a`".

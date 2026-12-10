@@ -25,14 +25,28 @@ New here? Start with the [beginner's guide](docs/beginners-guide.md).
 5. **Every Bool checker has a soundness theorem** linking it to the `Prop`.
 6. **Mathlib conventions**: naming (`snake_case` theorems, `UpperCamelCase`
    types and `Prop`s), a docstring on every definition, lines of at most 100
-   characters, and the standard file header:
+   characters, and the standard file header. Every file under `Englib/` is a module, as in
+   Mathlib: `module`, then `public import` lines, then the module docstring, then
+   `@[expose] public section`:
    ```lean
    /-
    Copyright (c) 2026 Your Name (or your employer). All rights reserved.
    Released under Apache 2.0 license as described in the file LICENSE.
    Authors: Your Name
    -/
+   module
+
+   public import Mathlib.Data.Rat.Defs
+
+   /-!
+   # Title
+   -/
+
+   @[expose] public section
    ```
+   `@[expose]` lets other files see the bodies of your definitions, so `decide` and the
+   checkers can compute with them. `python3 scripts/to_modules.py FILE.lean` turns an ordinary
+   file into this form.
    Mathlib's style linters run on every build of the library
    (`lakefile.toml`); `lake env lean scripts/Lint.lean` runs the Batteries
    environment linters. CI fails on any warning.

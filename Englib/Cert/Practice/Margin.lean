@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.Margin
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.Margin
 
 /-!
 # Capacity certificates (JSON)
@@ -32,6 +34,8 @@ already be in the numbers.
 
 certificate, JSON, capacity, demand, utilization, margin
 -/
+
+@[expose] public section
 
 open Lean
 

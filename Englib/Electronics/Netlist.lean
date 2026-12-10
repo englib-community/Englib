@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.List.Basic
-import Mathlib.Order.Basic
-import Mathlib.Algebra.Order.Ring.Rat
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Order.Basic
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Logic schematics: one driver per net, no loop without a flip-flop, the truth table holds
@@ -64,6 +66,8 @@ its own rows.
 
 logic, netlist, schematic, combinational loop, fan-out, truth table, flip-flop
 -/
+
+@[expose] public section
 
 namespace Englib
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Physlib.Units.ISQDimensionBase
+module
+
+public import Physlib.Units.ISQDimensionBase
 
 /-!
 # Dimensional analysis at the type level
@@ -44,6 +46,8 @@ Physlib has its own quantity type, `WithDim`, whose products are defined over
 
 units, dimensional analysis, physical quantity
 -/
+
+@[expose] public section
 
 namespace Englib
 

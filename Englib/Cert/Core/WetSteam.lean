@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.WetSteam
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.WetSteam
 
 /-!
 # Wet steam certificates (JSON)
@@ -32,6 +34,8 @@ Units: K, kJ/kg; the dryness is the share of steam by mass, from 0 (boiling wate
 
 certificate, JSON, wet steam, IAPWS-IF97
 -/
+
+@[expose] public section
 
 open Lean
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Mechanical.Pressure.ThinVessel
+module
+
+public import Englib.Cert.Basic
+public import Englib.Mechanical.Pressure.ThinVessel
 
 /-!
 # Pressure vessel certificates (JSON)
@@ -35,6 +37,8 @@ Ends, nozzles, welds, corrosion and buckling under outer pressure are not checke
 
 certificate, JSON, pressure vessel, pipe, hoop stress
 -/
+
+@[expose] public section
 
 open Lean
 

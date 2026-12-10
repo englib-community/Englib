@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electronics.LogicLevels
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electronics.LogicLevels
 
 /-!
 # Logic-level certificates (JSON)
@@ -36,6 +38,8 @@ the largest voltage it takes. `margin` (optional, default 0): the noise margin w
 
 certificate, JSON, logic level, noise margin, interface
 -/
+
+@[expose] public section
 
 open Lean
 

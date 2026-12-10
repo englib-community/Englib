@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.LogBounds
-import Englib.EnvironmentalBiotech.Bioremediation
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.LogBounds
+public import Englib.EnvironmentalBiotech.Bioremediation
 
 /-!
 # Remediation certificates (JSON)
@@ -33,6 +35,8 @@ uses exact bounds of the logarithm (`LogBounds`), so it needs no floating point.
 
 certificate, JSON, bioremediation, first-order decay, logarithm
 -/
+
+@[expose] public section
 
 open Lean
 

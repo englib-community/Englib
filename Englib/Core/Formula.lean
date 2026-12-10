@@ -3,16 +3,18 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ExpBounds
-import Englib.Core.TrigBounds
-import Englib.Core.Table
-import Englib.Core.Table2
-import Englib.Core.Curve
-import Englib.Core.Curve2
-import Englib.Core.Interval
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Rat.Floor
+module
+
+public import Englib.Core.ExpBounds
+public import Englib.Core.TrigBounds
+public import Englib.Core.Table
+public import Englib.Core.Table2
+public import Englib.Core.Curve
+public import Englib.Core.Curve2
+public import Englib.Core.Interval
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Rat.Floor
 
 /-!
 # Formulas with uncertain inputs
@@ -60,6 +62,8 @@ the half width of the range is added: the range is tight for narrow angles only.
 
 interval arithmetic, robust design, tolerance, uncertainty, formula
 -/
+
+@[expose] public section
 
 namespace Englib
 

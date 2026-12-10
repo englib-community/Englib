@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Aerospace.WeightBalance
+module
+
+public import Englib.Cert.Basic
+public import Englib.Aerospace.WeightBalance
 
 /-!
 # Weight and balance certificates (JSON)
@@ -31,6 +33,8 @@ aircraft, crew, fuel, baggage). Only one axis; the limits come from the flight m
 
 certificate, JSON, weight and balance, centre of gravity
 -/
+
+@[expose] public section
 
 open Lean
 

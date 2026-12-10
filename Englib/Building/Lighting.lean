@@ -3,14 +3,16 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Data.Rat.Floor
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Lighting design (lumen method)
@@ -38,11 +40,11 @@ Mean illuminance only; uniformity and glare need a full calculation.
 building technology, lighting, lumen method, illuminance
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace Lighting
-
-
 
 /-- Mean illuminance (lux) of `N` luminaires. -/
 def illuminance (N : ℕ) (Φ U M A : ℚ) : ℚ := N * Φ * U * M / A

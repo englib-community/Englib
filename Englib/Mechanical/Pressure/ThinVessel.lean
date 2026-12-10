@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Validity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+module
+
+public import Englib.Core.Validity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Thin cylindrical pressure vessel
@@ -31,6 +33,8 @@ much more (fatigue, fracture, creep, local stress).
 
 pressure vessel, pipe, hoop stress, membrane, range of validity
 -/
+
+@[expose] public section
 
 namespace Englib
 

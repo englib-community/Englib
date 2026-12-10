@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Logic levels: does a chip read another chip's output right?
@@ -37,6 +39,8 @@ level" (read 2026-12-09). A real part's datasheet may differ: give its values in
 
 logic level, noise margin, TTL, CMOS, level shifter, interface
 -/
+
+@[expose] public section
 
 namespace Englib.LogicLevels
 

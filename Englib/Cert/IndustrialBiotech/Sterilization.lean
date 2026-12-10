@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.IndustrialBiotech.Sterilization
+module
+
+public import Englib.Cert.Basic
+public import Englib.IndustrialBiotech.Sterilization
 
 /-!
 # Sterilization certificates (JSON)
@@ -31,6 +33,8 @@ organism and the conditions.
 
 certificate, JSON, sterilization, D-value
 -/
+
+@[expose] public section
 
 open Lean
 

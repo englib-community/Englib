@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.FlowBalance
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.FlowBalance
 
 /-!
 # Flow-network-balance certificates (JSON)
@@ -46,6 +48,8 @@ with a valve that can be closed (a valve locked or sealed open does not count).
 
 certificate, JSON, P&ID, HVAC, mass balance, pressure relief
 -/
+
+@[expose] public section
 
 open Lean
 

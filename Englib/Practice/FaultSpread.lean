@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.List.Basic
 
 /-!
 # Faults that spread, and the barriers that stop them
@@ -36,6 +38,8 @@ the designer gives, and a missing arrow is a missing way for faults to spread.
 
 fault propagation, containment, barrier, defence in depth, hazard
 -/
+
+@[expose] public section
 
 namespace Englib.FaultSpread
 

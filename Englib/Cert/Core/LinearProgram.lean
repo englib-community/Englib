@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.LinearProgram
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.LinearProgram
 
 /-!
 # Optimal plan certificates (JSON)
@@ -34,6 +36,8 @@ equality as two inequalities.
 
 certificate, JSON, linear programming, optimisation, duality
 -/
+
+@[expose] public section
 
 open Lean Matrix
 

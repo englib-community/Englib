@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.HypercircleTri
+module
+
+public import Englib.Core.HypercircleTri
 
 /-!
 # Proved ranges for a quantity of interest on a triangle mesh
@@ -38,6 +40,8 @@ fractions.
 
 * `HyperTri.Sol.goal_near`: **the quantity is within `t · t_z` of `goalEst`**.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Curve
+module
+
+public import Englib.Core.Curve
 
 /-!
 # Tables of two inputs read on smooth curves
@@ -41,6 +43,8 @@ differences of neighbouring part control values.
 
 table, two inputs, bicubic Hermite interpolation, chart, Bernstein polynomial, blossom
 -/
+
+@[expose] public section
 
 namespace Englib
 

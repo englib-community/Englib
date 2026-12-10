@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.SinglePoints
-import Std.Data.HashMap
-import Std.Data.HashSet
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.SinglePoints
+public import Std.Data.HashMap
+public import Std.Data.HashSet
 
 /-!
 # Single-point certificates (JSON)
@@ -45,6 +47,8 @@ visited a bounded number of times, so the search grows with the size of the netw
 
 certificate, JSON, single point of failure, redundancy, network
 -/
+
+@[expose] public section
 
 open Lean
 

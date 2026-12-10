@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Nanotechnology.AtomicLayer
+module
+
+public import Englib.Cert.Basic
+public import Englib.Nanotechnology.AtomicLayer
 
 /-!
 # Atomic layer deposition certificates (JSON)
@@ -31,6 +33,8 @@ Units: nm and nm per cycle. The growth per cycle comes from the process (steady 
 
 certificate, JSON, atomic layer deposition, thin film
 -/
+
+@[expose] public section
 
 open Lean
 

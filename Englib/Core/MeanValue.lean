@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Slope
+module
+
+public import Englib.Core.Slope
 
 /-!
 # Tighter ranges from slopes (the mean-value form)
@@ -37,6 +39,8 @@ the excess shrinks with the square of the piece size, so far fewer pieces are ne
 
 interval arithmetic, mean value theorem, centred form, dependency problem
 -/
+
+@[expose] public section
 
 namespace Englib
 

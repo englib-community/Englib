@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Automotive.Following
+module
+
+public import Englib.Cert.Basic
+public import Englib.Automotive.Following
 
 /-!
 # Following distance certificates (JSON)
@@ -33,6 +35,8 @@ real values.
 
 certificate, JSON, following distance, braking, road safety
 -/
+
+@[expose] public section
 
 open Lean
 

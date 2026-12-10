@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Diffusion of nanoparticles
@@ -35,11 +37,11 @@ Spheres, dilute, much larger than the fluid molecules.
 nanometrology, Stokes–Einstein, diffusion, dynamic light scattering
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace NanoDiffusion
-
-
 
 /-- Diffusion coefficient (m²/s). -/
 noncomputable def coeff (kB T η r : ℝ) : ℝ := kB * T / (6 * Real.pi * η * r)

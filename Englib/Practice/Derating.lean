@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Derating: using parts well below their rating
@@ -34,6 +36,8 @@ worst case the design sees (a producer computes it, for example with `robust`).
 
 derating, rating, reliability, electronic parts, design rules
 -/
+
+@[expose] public section
 
 namespace Englib.Derating
 

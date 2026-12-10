@@ -10,8 +10,8 @@ licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
 defaultTargets = ["Englib"]
 testDriver = "Tests"
-# Mathlib uses the Lean module system; Englib files are deliberately not
-# modules yet (keeps definitions transparent to `decide`). See docs/roadmap.md.
+# Every file under Englib/ is a module, like Mathlib's (scripts/to_modules.py converts a file).
+# Tests, CheckCert.lean, FastCheck.lean and scripts/ are ordinary files, which this allows.
 allowNonModules = true
 
 [leanOptions]

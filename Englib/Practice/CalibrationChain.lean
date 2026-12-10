@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Practice.UncertaintyBudget
+module
+
+public import Englib.Practice.UncertaintyBudget
 
 /-!
 # Calibration chains
@@ -36,6 +38,8 @@ Independent steps, each uncertainty in the unit of the final measurement (sensit
 
 calibration, traceability, measurement uncertainty, GUM
 -/
+
+@[expose] public section
 
 namespace Englib.CalibrationChain
 

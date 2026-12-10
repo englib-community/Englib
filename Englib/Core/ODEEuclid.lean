@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ODE
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+module
+
+public import Englib.Core.ODE
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Trajectories measured as one length
@@ -33,6 +35,8 @@ any two nearby states together at rate `μ` in that length,
 
 ordinary differential equation, Euclidean norm, logarithmic norm, damped oscillator, Grönwall
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 
@@ -233,7 +237,6 @@ theorem tube_bound_en {F : ℝ → (Fin n → ℝ) → (Fin n → ℝ)} {x : ℝ
   rw [gronwallBound_split δ μ (ε + η), add_mul, ← add_assoc, ← gronwallBound_split] at this
   simp only [hφ, hg] at this
   linarith
-
 
 /-- The same for any path `y` with derivative `y'` (not only the solver's lines). -/
 theorem tube_bound_en_path {F : ℝ → (Fin n → ℝ) → (Fin n → ℝ)} {x : ℝ → Fin n → ℝ}

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Hypercircle3
-import Englib.Cert.Core.PlateError
+module
+
+public import Englib.Core.Hypercircle3
+public import Englib.Cert.Core.PlateError
 
 /-!
 # Certificates: the error of a finite element solution on a solid made of bricks
@@ -56,6 +58,8 @@ and at the corners of the bricks, but more slowly than `1/ρ` (`ρ` the distance
 
 certificate, JSON, finite elements, error bound, a posteriori, Prager–Synge, 3D, Poisson
 -/
+
+@[expose] public section
 
 open Lean
 

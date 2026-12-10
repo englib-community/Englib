@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Core.Robust
-import Englib.Core.Slope
+module
+
+public import Englib.Cert.Core.Robust
+public import Englib.Core.Slope
 
 /-!
 # Root certificates (JSON)
@@ -42,6 +44,8 @@ shows the same sign on every piece.
 
 certificate, JSON, root, nonlinear equation, intermediate value theorem
 -/
+
+@[expose] public section
 
 open Lean
 

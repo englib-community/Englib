@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Rat.Cast.Order
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Uncertainty budgets of a measurement
@@ -38,6 +40,8 @@ Independent sources only (no correlation terms), and a linear model around the m
 
 measurement uncertainty, GUM, uncertainty budget, calibration, coverage factor
 -/
+
+@[expose] public section
 
 namespace Englib.UncertaintyBudget
 

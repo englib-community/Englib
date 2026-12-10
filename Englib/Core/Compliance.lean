@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Country
+module
+
+public import Englib.Core.Country
 
 /-!
 # Compliance with laws, regulations and standards
@@ -48,6 +50,8 @@ either direction needs its own theorem (`Guarantees`). Rules are data of type
 
 regulation, standard, law, compliance, design code
 -/
+
+@[expose] public section
 
 namespace Englib
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Poly
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import Englib.Core.Poly
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Error bounds for finite elements on a bar (Prager–Synge)
@@ -46,6 +48,8 @@ derivatives, as for a solution on a slightly longer bar), with `u''` continuous 
 are covered here; `Englib.Core.Hypercircle2` covers rectangular plates. Triangles, solids and weak
 solutions are not formalised.
 -/
+
+@[expose] public section
 
 open Set intervalIntegral MeasureTheory
 

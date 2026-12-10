@@ -3,14 +3,16 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Round
-import Mathlib.Data.Rat.Floor
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Round
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Rounding to a step
@@ -36,11 +38,11 @@ Rounding to the nearest step. Rounding up to a safe size is `Nat.ceil`; see `Sta
 rounding, tolerance, engineering practice
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace Rounding
-
-
 
 /-- `x` rounded to a multiple of `h`. -/
 def toStep (h x : ℚ) : ℚ := h * round (x / h)

@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Dynamics.StateSpace
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import Englib.Core.Dynamics.StateSpace
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Controllability and observability, with proofs both ways
@@ -62,6 +64,8 @@ its continuous-time meaning is not proved here.
 
 controllability, observability, reachability, Kalman rank test, Cayley–Hamilton, state space
 -/
+
+@[expose] public section
 
 open Matrix Finset Polynomial
 

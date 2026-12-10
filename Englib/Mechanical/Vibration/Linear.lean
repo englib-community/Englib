@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.MeanValue
-import Englib.Core.QuadForm.Deriv
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Englib.Core.QuadForm.Deriv
 
 /-!
 # Linear vibrations of multi-degree-of-freedom systems
@@ -63,6 +65,8 @@ matrices with respect to the real structure.
 
 vibration, natural frequency, modal analysis, energy, Rayleigh quotient
 -/
+
+@[expose] public section
 
 open Matrix Finset
 

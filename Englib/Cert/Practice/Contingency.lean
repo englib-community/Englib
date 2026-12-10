@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.Contingency
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.Contingency
 
 /-!
 # Risk reserve certificates (JSON)
@@ -31,6 +33,8 @@ currency. The expected cost is a common basis, not a bound on what can happen.
 
 certificate, JSON, risk, contingency
 -/
+
+@[expose] public section
 
 open Lean
 

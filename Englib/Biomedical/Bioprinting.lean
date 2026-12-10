@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Bioprinting through a needle
@@ -37,11 +39,11 @@ Newtonian ink, laminar flow, long needle. Real bio-inks thin under shear (see `P
 bioprinting, bio-ink, needle, shear stress, cell viability
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace Bioprinting
-
-
 
 /-- Pressure drop (Pa): viscosity `μ` (Pa s), length `L` (m), flow `Q` (m³/s), radius `r` (m). -/
 noncomputable def pressure (μ L Q r : ℝ) : ℝ := 8 * μ * L * Q / (Real.pi * r ^ 4)

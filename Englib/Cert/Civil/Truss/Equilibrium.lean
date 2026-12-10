@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Civil.Truss.Equilibrium
+module
+
+public import Englib.Cert.Basic
+public import Englib.Civil.Truss.Equilibrium
 
 /-!
 # Truss equilibrium certificates
@@ -41,6 +43,8 @@ exposes. The format is documented in `docs/certificate-format.md`.
 
 certificate, truss, equilibrium, JSON, proof-carrying
 -/
+
+@[expose] public section
 
 open Lean
 
@@ -112,7 +116,8 @@ def parseEdgeUV (n : Nat) (j u v : Nat) : Except String (Edge n) := do
     else throw s!"elements[{j}]: node {v} out of range (n = {n})"
   else throw s!"elements[{j}]: node {u} out of range (n = {n})"
 
-private def parseEdge (n : Nat) (j : Nat) (el : ElementLit) : Except String (Edge n) := do
+/-- Read element `j` as an edge between two different nodes below `n`. -/
+def parseEdge (n : Nat) (j : Nat) (el : ElementLit) : Except String (Edge n) := do
   if el.q.den = 0 then throw s!"elements[{j}].q: zero denominator"
   parseEdgeUV n j el.u el.v
 

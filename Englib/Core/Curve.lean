@@ -3,16 +3,18 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Topology.Order.Lattice
-import Mathlib.Topology.Piecewise
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Topology.Order.Lattice
+public import Mathlib.Topology.Piecewise
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Tables read on smooth curves
@@ -50,6 +52,8 @@ bound gets tight as `[a, b]` gets small.
 
 table, cubic Hermite interpolation, spline, Bernstein polynomial, blossom, data
 -/
+
+@[expose] public section
 
 namespace Englib
 

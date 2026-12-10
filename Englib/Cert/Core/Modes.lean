@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Modes
-import Englib.Cert.Core.Buckling
+module
+
+public import Englib.Core.Modes
+public import Englib.Cert.Core.Buckling
 
 /-!
 # Certificates: natural frequencies kept out of bands
@@ -35,6 +37,8 @@ inverse of `M` and the `LDLᵀ` factorisations itself, and checks them exactly.
 
 certificate, JSON, vibration, natural frequency, resonance, eigenvalue, LDL
 -/
+
+@[expose] public section
 
 open Lean Matrix
 

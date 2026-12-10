@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.FluidThermal.Fluid.Pump
+module
+
+public import Englib.Cert.Basic
+public import Englib.FluidThermal.Fluid.Pump
 
 /-!
 # Pump certificates (JSON)
@@ -37,6 +39,8 @@ Both ends of the bracket are compared with the parameter `flow` of the tests.
 
 certificate, pump, range of validity, JSON
 -/
+
+@[expose] public section
 
 open Lean
 

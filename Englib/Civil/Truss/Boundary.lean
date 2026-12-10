@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Fintype.Prod
-import Englib.Civil.Truss.Mesh
+module
+
+public import Mathlib.Data.Fintype.Prod
+public import Englib.Civil.Truss.Mesh
 
 /-!
 # Supports and boundary conditions
@@ -40,6 +42,8 @@ truss to carry every load; its necessity is proved in
 
 support, boundary condition, restraint, Maxwell's rule
 -/
+
+@[expose] public section
 
 namespace Englib
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Analysis.Normed.Ring.Lemmas
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Analysis.Normed.Ring.Lemmas
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Checked trajectories of differential equations
@@ -43,6 +45,8 @@ component (`Fin n → ℝ`).
 
 ordinary differential equation, Grönwall, validated integration, a posteriori error, trajectory
 -/
+
+@[expose] public section
 
 open Set Filter Topology
 
@@ -383,7 +387,6 @@ theorem tube_bound_max {n : ℕ} {F : ℝ → (Fin n → ℝ) → (Fin n → ℝ
   have := main η hη hη1 t ht
   rw [gronwallBound_split δ μ (ε + η), add_mul, ← add_assoc, ← gronwallBound_split] at this
   linarith
-
 
 /-- The same for any path `y` with derivative `y'` (not only the solver's lines). -/
 theorem tube_bound_max_path {n : ℕ} {F : ℝ → (Fin n → ℝ) → (Fin n → ℝ)} {x : ℝ → Fin n → ℝ}

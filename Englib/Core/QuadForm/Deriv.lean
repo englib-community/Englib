@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Englib.Core.QuadForm
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Englib.Core.QuadForm
 
 /-!
 # Derivatives of quadratic forms along trajectories
@@ -25,6 +27,8 @@ functions in continuous time and the energy balance of mechanical systems.
 
 quadratic form, derivative, energy
 -/
+
+@[expose] public section
 
 open Matrix
 

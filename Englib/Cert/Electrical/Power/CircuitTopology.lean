@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electrical.Power.CircuitTopology
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electrical.Power.CircuitTopology
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Circuit-topology certificates (JSON)
@@ -42,6 +44,8 @@ cable marked `"open": true` (a normally open tie) is left out.
 
 certificate, JSON, one-line diagram, protection, radial network
 -/
+
+@[expose] public section
 
 open Lean
 

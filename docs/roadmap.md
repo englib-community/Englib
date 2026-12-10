@@ -220,8 +220,7 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - floating-point certificates converted to exact rationals with explicit
     error budgets.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
-- **Tooling**: migrate to the Lean module system (`module`, `public import`,
-  `@[expose]`), CI (GitHub Actions with `lake exe cache get`), doc-gen4.
+- **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets
   the same Lean toolchain as Mathlib. Requires system BLAS
   (`libopenblas-dev`).

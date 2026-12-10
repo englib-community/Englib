@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Compliance
-import Englib.Cert.Core.Robust
+module
+
+public import Englib.Core.Compliance
+public import Englib.Cert.Core.Robust
 
 /-!
 # Certificates: checks of a design code, with the text cited
@@ -48,6 +50,8 @@ review that copy. The verdict always says so.
 
 certificate, JSON, design code, compliance, regulation, standard
 -/
+
+@[expose] public section
 
 open Lean
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Lean.Data.Json
+module
+
+public import Lean.Data.Json
 
 /-!
 # The fields of each certificate kind
@@ -13,6 +15,8 @@ refuse a certificate with a top-level field its kind does not know, for example 
 misspelt one, which the JSON reader would otherwise ignore. This check can only refuse
 a certificate; it never accepts one.
 -/
+
+@[expose] public section
 
 open Lean
 

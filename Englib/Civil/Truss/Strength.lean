@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Data.Rat.Cast.Order
-import Englib.Civil.Truss.Equilibrium
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Data.Rat.Cast.Order
+public import Englib.Civil.Truss.Equilibrium
 
 /-!
 # Member strength and buckling checks under named, versioned laws
@@ -51,6 +53,8 @@ formula gets a new version. Units must be coherent.
 
 strength, buckling, Euler load, Johnson parabola, member check, truss design
 -/
+
+@[expose] public section
 
 open Finset
 

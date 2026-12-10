@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.TriCover
-import Englib.Core.TriGoal
-import Englib.Cert.Core.PlateError
-import Std.Data.HashMap
+module
+
+public import Englib.Core.TriCover
+public import Englib.Core.TriGoal
+public import Englib.Cert.Core.PlateError
+public import Std.Data.HashMap
 
 /-!
 # Certificates: the error of a finite element solution on a mesh of triangles
@@ -64,6 +66,8 @@ triangles are integrals over the region they make up.
 
 certificate, JSON, finite elements, triangles, error bound, a posteriori, Prager–Synge, Poisson
 -/
+
+@[expose] public section
 
 open Lean MeasureTheory
 

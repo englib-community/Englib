@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Electronics.Equivalence
+module
+
+public import Englib.Electronics.Equivalence
 
 /-!
 # Two circuits with memory do the same after reset, by k-induction
@@ -46,6 +48,8 @@ can break it. A larger `k` often helps; the checker never accepts a wrong claim 
 
 sequential equivalence, k-induction, bounded model checking, SAT, LRAT, netlist
 -/
+
+@[expose] public section
 
 open Std.Sat
 

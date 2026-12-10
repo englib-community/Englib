@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Communications.FibreLink
+module
+
+public import Englib.Cert.Basic
+public import Englib.Communications.FibreLink
 
 /-!
 # Fibre link certificates (JSON)
@@ -32,6 +34,8 @@ Units: dBm, dB/km, km, dB, dBm, dB. `losses` is the total loss of splices and co
 
 certificate, JSON, optical fibre, power budget
 -/
+
+@[expose] public section
 
 open Lean
 

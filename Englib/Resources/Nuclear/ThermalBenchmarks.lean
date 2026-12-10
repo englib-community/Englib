@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Resources.Nuclear.Validation
+module
+
+public import Englib.Resources.Nuclear.Validation
 
 /-!
 # Published benchmarks: low-enriched uranium in water
@@ -35,6 +37,8 @@ statistical error of each calculation is not added.
 
 nuclear engineering, validation, benchmark, thermal spectrum, k_eff
 -/
+
+@[expose] public section
 
 namespace Englib
 

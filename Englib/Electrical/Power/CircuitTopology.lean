@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Graph
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Data.Rat.BigOperators
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Linarith
+module
+
+public import Englib.Core.Graph
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Data.Rat.BigOperators
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Linarith
 
 /-!
 # The shape of an electrical network: fed, protected, no loops
@@ -59,6 +61,8 @@ be there (ring mains, meshed networks) are not covered.
 
 one-line diagram, radial network, protection, Kirchhoff, cable rating
 -/
+
+@[expose] public section
 
 namespace Englib
 

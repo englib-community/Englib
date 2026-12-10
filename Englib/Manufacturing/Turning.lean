@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Speeds and times on a lathe
@@ -34,11 +36,11 @@ speed `V` for a tool and a material; the machinist needs `N`.
 turning, lathe, cutting speed, spindle speed, machining time
 -/
 
+@[expose] public section
+
 namespace Englib
 
 namespace Turning
-
-
 
 /-- Spindle speed (rev/min): cutting speed `V` (m/min), diameter `D` (mm). -/
 noncomputable def spindle (V D : ℝ) : ℝ := 1000 * V / (Real.pi * D)

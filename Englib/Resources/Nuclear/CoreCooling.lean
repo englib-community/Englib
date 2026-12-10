@@ -3,10 +3,12 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Compliance
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic.NormNum
+module
+
+public import Englib.Core.Compliance
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Acceptance criteria of emergency core cooling, by country
@@ -45,6 +47,8 @@ Its other criteria (reactivity accidents, boiling crisis, overpressure) are not 
 
 nuclear engineering, emergency core cooling, LOCA, cladding, regulation
 -/
+
+@[expose] public section
 
 namespace Englib
 
@@ -98,7 +102,7 @@ structure CoolingRegulation where
   longTermRef : RuleRef
 
 /-- A paragraph of 10 CFR 50.46. -/
-private def cfrRef (paragraph : String) : RuleRef where
+def cfrRef (paragraph : String) : RuleRef where
   issuer := "United States Nuclear Regulatory Commission"
   identifier := "10 CFR 50.46"
   edition := "eCFR, 30 November 2026"
@@ -107,7 +111,7 @@ private def cfrRef (paragraph : String) : RuleRef where
   force := .binding
 
 /-- A section of the French and German technical guidelines, used in France. -/
-private def guidelinesRef (part : String) : RuleRef where
+def guidelinesRef (part : String) : RuleRef where
   issuer := "Groupe permanent chargé des réacteurs (GPR) and German experts"
   identifier := "Technical guidelines, next generation of pressurized water reactors"
   edition := "adopted on 19 and 26 October 2000"

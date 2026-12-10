@@ -3,14 +3,16 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.LinearAlgebra.Basis.Fin
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Mul
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.LinearAlgebra.Basis.Fin
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # The divergence theorem on a triangle
@@ -38,6 +40,8 @@ transform of the field.
 * `DivTri.integral_div_ref`: the theorem on the reference triangle.
 * `DivTri.integral_div_tri`: **the divergence theorem on a triangle**.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 
@@ -197,7 +201,6 @@ theorem integral_div_ref {W1 W2 W1s W2t : ℝ × ℝ → ℝ} (c1 : ContinuousOn
   rw [e1, part_t c2 d2 i2, intervalIntegral.integral_sub L1 L2,
     intervalIntegral.integral_sub L3 L4, intervalIntegral.integral_add L1 L5, e3]
   ring
-
 
 /-! ### Any triangle -/
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+module
 
 /-!
 # The check of a large sparse symmetric model (definitions only)
@@ -28,6 +29,8 @@ dominant. Then `xᵀ K x ≥ μ |x|²` with `μ = m / (cK dK)`.
 
 sparse matrix, Cholesky, positive definite, error bound
 -/
+
+@[expose] public section
 
 namespace Englib
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Krawczyk
-import Englib.Cert.Core.Robust
+module
+
+public import Englib.Core.Krawczyk
+public import Englib.Cert.Core.Robust
 
 /-!
 # Certificates: systems of equations with one solution in a box
@@ -48,6 +50,8 @@ piece the solution moves less, so its box can be small.
 
 certificate, JSON, nonlinear equations, Krawczyk, interval Newton, contraction
 -/
+
+@[expose] public section
 
 open Lean
 

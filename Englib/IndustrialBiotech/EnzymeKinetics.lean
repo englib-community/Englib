@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Saturation
+module
+
+public import Englib.Core.Saturation
 
 /-!
 # Enzyme kinetics: Michaelis–Menten and competitive inhibition
@@ -41,6 +43,8 @@ those of `Englib.saturation` (`Core.Saturation`).
 
 Michaelis–Menten, enzyme kinetics, Lineweaver–Burk, competitive inhibition
 -/
+
+@[expose] public section
 
 namespace Englib
 

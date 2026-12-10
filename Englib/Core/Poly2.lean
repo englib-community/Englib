@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Poly
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import Englib.Core.Poly
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Polynomials in two variables, with exact derivatives and integrals
@@ -29,6 +31,8 @@ derivatives, values along a line `x = constant` or `y = constant`, and integrals
 * `Poly2.hasFDerivAt_ev`: **the derivative of `p` has the parts `dx p` and `dy p`**.
 * `Poly2.integral_rect`: **`intRect` is the integral over the rectangle**.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Matrix.Diagonal
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Ring
 
 /-!
 # Quadratic forms and exact positive-semidefiniteness certificates
@@ -43,6 +45,8 @@ and `Englib.Mechanical.Vibration`.
 
 positive semidefinite, LDL factorisation, quadratic form, certificate
 -/
+
+@[expose] public section
 
 open Matrix Finset
 

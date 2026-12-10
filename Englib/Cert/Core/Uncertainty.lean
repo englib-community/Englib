@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Core.Uncertainty
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.Uncertainty
 
 /-!
 # Tolerance certificates (JSON)
@@ -32,6 +34,8 @@ Worst case, for every value of the parts within their tolerances.
 
 certificate, JSON, tolerance
 -/
+
+@[expose] public section
 
 open Lean Finset
 

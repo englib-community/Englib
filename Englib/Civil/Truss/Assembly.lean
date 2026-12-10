@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Civil.Truss.Determinacy
+module
+
+public import Englib.Civil.Truss.Determinacy
 
 /-!
 # Assembly sequences (Henneberg-type constructions)
@@ -62,6 +64,8 @@ Henneberg's type-II step; use a right inverse for those.
 
 Henneberg construction, method of joints, rigidity, assembly, certificate
 -/
+
+@[expose] public section
 
 open Matrix
 

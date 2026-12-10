@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.UncertaintyBudget
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.UncertaintyBudget
 
 /-!
 # Uncertainty-budget certificates (JSON)
@@ -35,6 +37,8 @@ rule ("the uncertainty is at most a quarter of the tolerance") is the `limit` to
 
 certificate, JSON, measurement uncertainty, GUM, calibration
 -/
+
+@[expose] public section
 
 open Lean
 

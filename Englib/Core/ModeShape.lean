@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.ModeCount
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import Englib.Core.ModeCount
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # How close a computed mode shape is to the true one
@@ -27,6 +29,8 @@ mode, measured with the mass matrix. In vibration testing this is the "modal ass
 
 Here `K` and `M` are symmetric. Nothing is assumed about how `v` was computed.
 -/
+
+@[expose] public section
 
 open Matrix
 

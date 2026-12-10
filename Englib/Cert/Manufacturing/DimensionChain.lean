@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Manufacturing.DimensionChain
-import Mathlib.Basic.Real.Basic
+module
+
+public import Englib.Cert.Basic
+public import Englib.Manufacturing.DimensionChain
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # Dimension-chain certificates (JSON)
@@ -45,6 +47,8 @@ of `B` minus the position of `A` is `d` (so `d` may be negative), within `d + lo
 
 certificate, JSON, dimensioning, tolerance stack-up, drawing check
 -/
+
+@[expose] public section
 
 open Lean
 

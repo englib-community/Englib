@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Electrical.Circuits.Network
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+module
+
+public import Englib.Electrical.Circuits.Network
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # From phasors to voltages and currents in time
@@ -31,6 +33,8 @@ Steady state only: switching on is in `Electrical.Circuits.Transient`.
 
 phasor, alternating current, waveform, inductor, capacitor
 -/
+
+@[expose] public section
 
 open Finset
 

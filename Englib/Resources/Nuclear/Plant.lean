@@ -3,10 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Compliance
-import Englib.Core.Redundancy
-import Englib.Resources.Nuclear.DecayHeat
-import Englib.Core.HeatCycle
+module
+
+public import Englib.Core.Compliance
+public import Englib.Resources.Nuclear.Guide22
+public import Englib.Core.Redundancy
+public import Englib.Resources.Nuclear.DecayHeat
+public import Englib.Core.HeatCycle
 
 /-!
 # The plant around the reactor
@@ -40,6 +43,8 @@ at the start: pessimistic for time, but levels and structures are not covered.
 
 nuclear power plant, spent fuel pool, autonomy, single failure criterion
 -/
+
+@[expose] public section
 
 namespace Englib
 
@@ -133,15 +138,6 @@ structure PlantRegulation where
   assumptionsRef : RuleRef
   /-- Autonomy. -/
   autonomyRef : RuleRef
-
-/-- An article of the French guide no. 22. -/
-private def guideRef (article : String) : RuleRef where
-  issuer := "Autorité de sûreté nucléaire (ASN)"
-  identifier := "Guide no. 22, conception des réacteurs à eau sous pression"
-  edition := "18 July 2017"
-  clause := article
-  jurisdiction := .country .france
-  force := .recommendation
 
 /-- Texts transcribed so far. -/
 def plantRegulations : List PlantRegulation := [

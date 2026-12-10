@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.List.Chain
-import Mathlib.Data.List.FinRange
+module
+
+public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.FinRange
 
 /-!
 # Single points of failure in a network
@@ -43,6 +45,8 @@ A failed link can be checked too: model the cable as a part between its two ends
 
 single point of failure, redundancy, network, cut vertex, reliability
 -/
+
+@[expose] public section
 
 namespace Englib.SinglePoints
 

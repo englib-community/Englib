@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
-import Englib.Core.Graph
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Ring
+public import Englib.Core.Graph
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Flows on networks: conservation and Tellegen's theorem
@@ -62,6 +64,8 @@ to every network model built on them, including approximate solutions.
 network, flow, conservation, Kirchhoff's current law, continuity, Tellegen
 -/
 
+@[expose] public section
+
 open Finset
 
 namespace Englib
@@ -85,7 +89,6 @@ def netOutflow (q : Fin g.numEdges → R) (i : Fin n) : R :=
 outflow equals the injection (continuity, Kirchhoff's current law). -/
 def Conserves (q : Fin g.numEdges → R) (s : Fin n → R) : Prop :=
   ∀ i, g.netOutflow q i = s i
-
 
 /-- What edge `j` adds to the net outflow of vertex `i`. -/
 def contrib (q : Fin g.numEdges → R) (j : Fin g.numEdges) (i : Fin n) : R :=

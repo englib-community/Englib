@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Probability.Independence.Basic
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Data.Rat.Cast.Order
+module
+
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Data.Rat.Cast.Order
 
 /-!
 # Fault trees: bounds on the probability of failure
@@ -43,6 +45,8 @@ bounds then also hold with common-cause failures.
 * `FaultTree.mem_voteEv`: a vote gate's event is "at least `k` of the inputs happen".
 * `FaultTree.bounds_spec`: **the probability of the top event is within the computed range**.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 

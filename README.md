@@ -186,9 +186,10 @@ system BLAS (`libopenblas-dev`). Lean packages must share one toolchain, so
 it cannot be combined with Mathlib `v4.36.0` today. The control modules use
 Mathlib's `Matrix`; a bridge is planned ([roadmap](docs/roadmap.md)).
 
-**Module system.** Mathlib `v4.36` uses Lean's module system; Englib files
-are not modules yet, so their definitions stay transparent to `decide`.
-`allowNonModules = true` silences the corresponding Lake warning.
+**Module system.** Like Mathlib, every Englib file is a module (`module`, `public import`). Each
+file opens `@[expose] public section`, so other files see the bodies of its definitions: `decide`
+and the certificate checkers compute with them. Tests, `CheckCert.lean` and the scripts are
+ordinary files; `allowNonModules = true` allows them.
 
 **Two checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
 prebuilt `.olean` files. It handles every kind. A native program for all kinds would need every

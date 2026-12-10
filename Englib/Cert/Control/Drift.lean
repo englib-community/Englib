@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Control.Drift
+module
+
+public import Englib.Cert.Basic
+public import Englib.Control.Drift
 
 /-!
 # Drift certificates (JSON)
@@ -32,6 +34,8 @@ The check is exact; the box is found by an untrusted program.
 
 certificate, JSON, control, invariant box
 -/
+
+@[expose] public section
 
 open Lean Finset
 

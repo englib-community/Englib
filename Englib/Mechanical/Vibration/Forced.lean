@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Data.Rat.Cast.Order
-import Englib.Mechanical.Vibration.Linear
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Data.Rat.Cast.Order
+public import Englib.Mechanical.Vibration.Linear
 
 /-!
 # Forced harmonic vibration: steady-state response and amplitude bounds
@@ -55,6 +57,8 @@ accuracy of the model with respect to the real structure.
 
 forced vibration, harmonic response, steady state, amplitude, resonance
 -/
+
+@[expose] public section
 
 open Matrix Real
 

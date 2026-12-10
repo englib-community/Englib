@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Poly2
+module
+
+public import Englib.Core.Poly2
 
 /-!
 # Polynomials in three variables, with exact derivatives and integrals
@@ -28,6 +30,8 @@ a plane `x`, `y` or `z` = constant, and integrals over boxes.
 * `Poly3.hasFDerivAt_ev`: **the derivative of `p` has the parts `dx p`, `dy p` and `dz p`**.
 * `Poly3.integral_box`: **`intBox` is the integral over the box**.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

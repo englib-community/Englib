@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Civil.Concrete.Section
+module
+
+public import Englib.Cert.Basic
+public import Englib.Civil.Concrete.Section
 
 /-!
 # Concrete section certificates (JSON)
@@ -33,6 +35,8 @@ The numbers of the concrete block are parameters. **No standard is checked.**
 
 certificate, JSON, reinforced concrete
 -/
+
+@[expose] public section
 
 open Lean
 

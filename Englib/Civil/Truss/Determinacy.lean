@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Englib.Civil.Truss.Statics
+module
+
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Englib.Civil.Truss.Statics
 
 /-!
 # Stability and determinacy certificates (rank of the statics matrix)
@@ -60,6 +62,8 @@ displacements, or how close a stable truss is to being a mechanism.
 
 static determinacy, mechanism, rigidity, Fredholm alternative, certificate
 -/
+
+@[expose] public section
 
 open Finset Matrix
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.QuadForm
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Positivity
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import Englib.Core.QuadForm
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Positivity
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Counting the natural frequencies below a value
@@ -44,6 +46,8 @@ show, for example, that the third frequency lies between 12.1 and 12.3 Hz.
 The count is the same for every full set of modes. That a full set exists (when `K` and `M` are
 symmetric and `M` is positive definite) is `ModeCount.exists_modeBasis`, in `Core.ModeBasis`.
 -/
+
+@[expose] public section
 
 open Matrix Module
 

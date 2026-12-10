@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Electronics.Netlist
+module
+
+public import Englib.Cert.Basic
+public import Englib.Electronics.Netlist
 
 /-!
 # Logic-schematic certificates (JSON)
@@ -42,6 +44,8 @@ input), `mux` (inputs `[a, b, select]`: `b` when `select` is 1, else `a`), `zero
 
 certificate, JSON, logic, schematic, netlist, truth table
 -/
+
+@[expose] public section
 
 open Lean
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Root
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+module
+
+public import Englib.Core.Root
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
 # Derivatives of formulas
@@ -46,6 +48,8 @@ and the argument of a square root or a logarithm is not 0. That is exactly where
 
 derivative, symbolic differentiation, chain rule, monotone, sensitivity
 -/
+
+@[expose] public section
 
 namespace Englib
 
@@ -206,7 +210,7 @@ theorem hasDerivAt_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ
   | atan a, J, h => by
     obtain ⟨_, Q, -, hQ⟩ := mul_parts h
     convert (hasDerivAt_eval hx a hQ).arctan using 1
-    all_goals rfl
+    all_goals first | rfl | simp [diff, eval]
   | asin a, J, h => by
     obtain ⟨P, Q, hP, hQ⟩ := mul_parts h
     obtain ⟨_, D, -, hD, hdiv⟩ := div_parts hP
@@ -221,7 +225,7 @@ theorem hasDerivAt_eval {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k : ℕ
     have h2 : eval (Function.update x0 k t) a ≠ 1 := by
       intro e; rw [e] at hpos; norm_num at hpos
     convert (Real.hasDerivAt_arcsin h1 h2).comp t (hasDerivAt_eval hx a hQ) using 1
-    all_goals rfl
+    all_goals first | rfl | simp [diff, eval]
 
 /-- **A slope range above 0 on `[a, b]` means the formula strictly grows on `[a, b]`** (in input
 `k`, the other inputs fixed). -/

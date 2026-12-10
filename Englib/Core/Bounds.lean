@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Algebra.Order.Field.Basic
-import Englib.Core.Units
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Englib.Core.Units
 
 /-!
 # Positivity, non-negativity and range refinements
@@ -36,6 +38,8 @@ floating-point data belong to the certificate layer (`Englib.Cert`).
 
 positivity, refinement type, physical parameter
 -/
+
+@[expose] public section
 
 namespace Englib
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Catalog
-import Mathlib.Data.Rat.Defs
+module
+
+public import Englib.Core.Catalog
+public import Mathlib.Data.Rat.Defs
 
 /-!
 # The E series of preferred values (resistors, capacitors)
@@ -34,6 +36,8 @@ edition), *as listed* on https://en.wikipedia.org/wiki/E_series_of_preferred_num
 
 E series, preferred numbers, resistor, capacitor, IEC 60063, catalog
 -/
+
+@[expose] public section
 
 namespace Englib
 

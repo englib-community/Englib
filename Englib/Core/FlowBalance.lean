@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.FlowNetwork
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Rat.BigOperators
+module
+
+public import Englib.Core.FlowNetwork
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Rat.BigOperators
 
 /-!
 # Flow diagrams: balance at every node, and a relief path for every vessel
@@ -47,6 +49,8 @@ standard (for example ISO 4126 or API 520/521) is transcribed.
 
 P&ID, HVAC, mass balance, continuity, pressure relief, graph reachability
 -/
+
+@[expose] public section
 
 open Finset
 

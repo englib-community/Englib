@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Resources.Nuclear.Validation
+module
+
+public import Englib.Cert.Basic
+public import Englib.Resources.Nuclear.Validation
 
 /-!
 # Validated subcriticality certificates (JSON)
@@ -34,6 +36,8 @@ benchmarks it is refused**, whatever the margin:
 
 certificate, validation, range of applicability, k_eff, JSON
 -/
+
+@[expose] public section
 
 open Lean
 

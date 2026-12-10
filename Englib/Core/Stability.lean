@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.QuadForm
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import Englib.Core.QuadForm
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Stability under load: the energy criterion
@@ -46,6 +48,8 @@ nothing about imperfections, plasticity or the behaviour after buckling.
 
 buckling, stability, energy criterion, geometric stiffness, positive definite, LDL
 -/
+
+@[expose] public section
 
 open Matrix Finset
 

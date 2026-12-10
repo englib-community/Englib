@@ -3,11 +3,13 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Core.Poly2
-import Englib.Core.Div3
-import Mathlib.MeasureTheory.Integral.DivergenceTheorem
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+module
+
+public import Englib.Core.Poly2
+public import Englib.Core.Div3
+public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
 /-!
 # Error bounds for finite elements on a rectangular plate (Prager–Synge in 2D)
@@ -81,6 +83,8 @@ What is not covered:
   point, and the solution has infinite energy for a point load.
 * A bound at each point: in two dimensions an energy bound does not give one.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 

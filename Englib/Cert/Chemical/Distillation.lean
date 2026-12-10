@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Chemical.Distillation
+module
+
+public import Englib.Cert.Basic
+public import Englib.Chemical.Distillation
 
 /-!
 # Column certificates (JSON)
@@ -32,6 +34,8 @@ Two parts, constant flows (McCabe and Thiele). Real stages are less efficient.
 
 certificate, JSON, distillation
 -/
+
+@[expose] public section
 
 open Lean
 

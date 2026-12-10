@@ -3,8 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Resources.Nuclear.CriticalitySafety
-import Mathlib.Order.Monotone.Defs
+module
+
+public import Englib.Resources.Nuclear.CriticalitySafety
+public import Englib.Resources.Nuclear.Guide22
+public import Mathlib.Order.Monotone.Defs
 
 /-!
 # Neutronic design of a reactor core, by country
@@ -44,6 +47,8 @@ for, which stays evidence. Not reviewed by a reactor physicist.
 
 nuclear engineering, reactivity coefficient, void coefficient, shutdown, design
 -/
+
+@[expose] public section
 
 namespace Englib
 
@@ -117,15 +122,6 @@ structure CoreDesignRegulation where
   shutdownRef : RuleRef
   /-- Adequate margin. -/
   marginRef : RuleRef
-
-/-- An article of the French guide no. 22. -/
-private def guideRef (article : String) : RuleRef where
-  issuer := "Autorité de sûreté nucléaire (ASN)"
-  identifier := "Guide no. 22, conception des réacteurs à eau sous pression"
-  edition := "18 July 2017"
-  clause := article
-  jurisdiction := .country .france
-  force := .recommendation
 
 /-- Regulations and guides transcribed so far. -/
 def coreDesignRegulations : List CoreDesignRegulation := [

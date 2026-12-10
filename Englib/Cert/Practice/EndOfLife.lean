@@ -3,8 +3,10 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Cert.Basic
-import Englib.Practice.EndOfLife
+module
+
+public import Englib.Cert.Basic
+public import Englib.Practice.EndOfLife
 
 /-!
 # End-of-life certificates (JSON)
@@ -33,6 +35,8 @@ target counts. `target`: a share between 0 and 1.
 
 certificate, JSON, end of life, recycling, design for recycling
 -/
+
+@[expose] public section
 
 open Lean
 

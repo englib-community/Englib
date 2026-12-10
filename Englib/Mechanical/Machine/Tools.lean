@@ -3,7 +3,9 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Englib.Mechanical.Machine.Fasteners
+module
+
+public import Englib.Mechanical.Machine.Fasteners
 
 /-!
 # Tools for fasteners, and toolkits
@@ -39,6 +41,8 @@ catalog is `secondary`: still to be checked against the standards.
 
 spanner, wrench, hex key, toolkit, assembly, maintenance, catalog
 -/
+
+@[expose] public section
 
 namespace Englib.Tools
 

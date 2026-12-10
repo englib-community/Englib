@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Card
-import Mathlib.Order.Monotone.Defs
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Order.Monotone.Defs
 
 /-!
 # Redundancy and single failure
@@ -33,6 +35,8 @@ Common-cause failures are covered only through declared supports.
 
 redundancy, single failure criterion, reliability, common cause
 -/
+
+@[expose] public section
 
 namespace Englib
 

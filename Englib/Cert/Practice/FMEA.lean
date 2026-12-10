@@ -3,9 +3,11 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Std.Data.HashMap.Basic
-import Englib.Cert.Basic
-import Englib.Practice.FMEA
+module
+
+public import Std.Data.HashMap.Basic
+public import Englib.Cert.Basic
+public import Englib.Practice.FMEA
 
 /-!
 # FMEA certificates (JSON)
@@ -36,6 +38,8 @@ levels has an action that brings its risk below the level.
 
 certificate, JSON, FMEA, failure mode, risk priority number
 -/
+
+@[expose] public section
 
 open Lean
 

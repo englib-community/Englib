@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Every Englib file is now a module of Lean's module system, like Mathlib's: `module`, then
+  `public import`, then `@[expose] public section` after the file's description. Other files
+  still see the bodies of definitions, so `decide` and the certificate checkers work as before.
+  Tests, `CheckCert.lean` and the scripts stay ordinary files. `scripts/to_modules.py` converts
+  a file; `scripts/mk_all.py` writes `Englib.lean` as a module.
 - Documentation for everyday use. The README starts with a beam check and is about a quarter of
   its old length. Each field's modules are on their own page (`docs/fields/`), the certificate
   kinds on `docs/certificate-kinds.md`. The daily-usage guide is organised by problem: beams

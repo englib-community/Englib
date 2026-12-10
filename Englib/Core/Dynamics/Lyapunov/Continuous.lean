@@ -3,12 +3,14 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Englib.Core.Dynamics.Stability
-import Englib.Core.QuadForm.Deriv
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Englib.Core.Dynamics.Stability
+public import Englib.Core.QuadForm.Deriv
 
 /-!
 # Exact Lyapunov certificates for continuous-time linear systems
@@ -66,6 +68,8 @@ are outside the statement.
 Lyapunov function, exponential stability, continuous time, LDL
 factorisation, certificate
 -/
+
+@[expose] public section
 
 open Matrix Finset Filter Topology
 
