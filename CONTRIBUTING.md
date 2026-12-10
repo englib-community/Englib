@@ -67,7 +67,7 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 - [ ] commits signed off (`git commit -s`, Developer Certificate of Origin)
 - [ ] docstrings for all new public declarations, including scope/limitations
 - [ ] a test in `Tests/` (a `decide +kernel` example or a `#guard`)
-- [ ] docs updated (`README.md` status table, `docs/`, `CHANGELOG.md`)
+- [ ] docs updated (the field's page in `docs/fields/`, `docs/`, `CHANGELOG.md`)
 - [ ] if the certificate format changed: `docs/certificate-format.md`, the JSON
       schema, and all language examples updated
 

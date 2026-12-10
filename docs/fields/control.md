@@ -1,0 +1,22 @@
+# Control engineering, mechatronics and robotics (4007)
+
+[Back to the overview](../../README.md#what-is-in-englib)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Control.Robotics.Arm` | robot arm with two links | reach; lost directions |
+| `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
+| `Control.Drift` | how far a controlled machine can drift | **a state that starts in the box stays in it**, tolerances and disturbances included; integral action |
+| `Control.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
+| `Control.PID` | controllers with three actions | **stable for every plant within limits** |
+| `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
+| `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
+| `Control.Interlock` | a guard interlock on a machine | **whatever the buttons, the machine never runs with the guard open** |
+| `Control.MotionProfile` | moving a robot axis from A to B | **the trapezoidal move covers exactly the distance**; it needs `d ≥ v²/a` |
+| `Control.GearRatio` | choosing a gear ratio for a motor | **the ratio `n` with `n² Jm = JL` gives the fastest acceleration** |
+| `Control.DiffDrive` | steering a robot with two wheels | **the wheel speeds found give the motion asked** |
+| `Control.GravityBalance` | arm balanced by a spring at every angle | **with `k a b = m g l`, the arm is balanced at every angle** |
+| `Control.Myoelectric` | muscle-signal control of a prosthesis | **a stronger muscle signal never gives a weaker command** |
+| `Control.MotionScaling` | motion scaling in surgical robots | **the tremor at the tool is within `ℓ` exactly when the scale is at least `a / ℓ`** |
+| `Control.Flexure` | lever amplification in micro-manipulators | **the lever trades force for motion: the work is the same** |
+| `Control.RateLimiter` | rate limiter | **each step moves by at most `d`; a target within `d` is reached at once** |

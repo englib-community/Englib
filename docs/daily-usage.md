@@ -1,67 +1,202 @@
 # Daily usage
 
-Compute as usual, with numpy, scipy, MATLAB or Octave. Then check the result in one line.
-Englib proves the claim again with exact fractions in Lean, or says why it cannot.
+You do your calculation as usual, in Python, MATLAB or Octave. Then one more line asks Englib to
+check it. Englib works the claim out again with exact fractions and a proof in Lean. It answers
+**proved**, or **not proved** with the reason and often a fix.
 
 You need Englib built once (`lake exe cache get && lake build`), and Python 3 with numpy and
-scipy.
+scipy. Every example below is in
+[`examples/python/daily_usage.py`](../examples/python/daily_usage.py), with its real output.
+The data are invented but typical.
 
-## Python
+## Is this steel beam strong enough, and stiff enough?
 
-```python
-import numpy as np
-import englib            # pip install ./python, or put python/ on the path
-
-u = np.linalg.solve(K, f)
-englib.solve(K, f, u, limit=0.018)       # proved, or raises englib.NotProven
-```
-
-| You computed | One line to check it | What is proved |
-|---|---|---|
-| `np.linalg.solve(K, f)` | `englib.solve(K, f, u, limit=m)` | `u` is close to the exact solution; every `\|u_i\| ≤ m` |
-| `scipy.linalg.eigh(K, M)` | `englib.frequencies(K, M, above=2, avoid=[(4.5, 5.5)])` | where the first frequencies are (Hz); all above 2 Hz; none in the band |
-| a buckling analysis | `englib.buckling(K, KG, factor=2.5)` | stable for every load factor up to 2.5; where the buckling factors are |
-| a design formula | `englib.within(f, w=(20e3, 25e3), L=(5.8, 6.2), high=235e6)` | the limit holds for **every** input in the ranges |
-| `scipy.optimize.brentq` | `englib.root(g, x, unique=True, **other_inputs)` | the equation has a solution within 1e-6 of `x`, and only one there |
-| `scipy.optimize.linprog` | `englib.linprog(c, A_ub, b_ub, A_eq, b_eq)` | the plan meets every constraint and no plan is cheaper |
-| `scipy.integrate.solve_ivp` | `englib.ivp(rhs, sol, high=[1.5], q=0.05)` | the true solution stays near the computed path, and below 1.5 |
-
-Each check returns a `Proof`: `ok`, `summary` (what was proved), `error` (why not), `evidence`
-(what you must still check by other means) and `value`. In a notebook it shows as a short
-report. `proof.save("frame.json")` keeps the certificate with your calculation file: anyone can
-check it again with `scripts/englib-check`.
-
-**Failing checks.** By default a check that fails raises `englib.NotProven`, so a script stops
-at the first problem. Pass `strict=False` to get the `Proof` back instead.
-
-### A design formula as a decorator
+A simply supported IPE 300 carries a uniform load of 20 to 25 kN/m over a span of 5.8 to 6.2 m.
+Write the formula as a normal Python function. Add the ranges and the limit on top:
 
 ```python
+import englib
+
 @englib.robust(w=(20e3, 25e3), L=(5.8, 6.2), high=235e6)
 def stress(w, L):
-    """Bending stress (Pa) of an IPE 300 beam, uniform load w (N/m), span L (m)."""
+    """Bending stress (Pa): w L² / 8 / W, with W = 557 cm³."""
     return w * L**2 / 8 / 557e-6
 
 stress(22e3, 6.0)    # 177.7e6: still a plain function
-stress.check()       # proved for the whole ranges, or raises englib.NotProven
+stress.check()       # checks every load and span in the ranges, not just a few
 ```
 
-Write the formula with `+ - * / **` and numpy functions (`np.sqrt`, `np.exp`, `np.log10`, ...),
-without `if`, `min` or `max`: Englib reads the formula once and bounds it over the whole ranges.
+```text
+PROVED      stress at most 235 MPa: 151 to 216 MPa over all loads and spans
+```
 
-### Many checks at once
+If the span can reach 6.6 m, the answer gives the worst case and a fix:
+
+```text
+NOT PROVED  at w = 25000, L = 6.6 it is 244000000 or more.
+            A fix that passes the check: keep L at 6.471 or less (now up to 6.6).
+```
+
+The same works for the deflection, `5 w L⁴ / (384 E I)`, divided by the span. Here the beam is
+strong enough but sags too much for a limit of span/250:
+
+```text
+PROVED      deflection at most span/200
+NOT PROVED  deflection at most span/250: at w = 25000, L = 6.2 it is 0.00442 or more.
+            A fix that passes the check: keep w at 22610 or less (now up to 25000).
+```
+
+The limits (235 MPa, span/200) are the ones you choose for your project. Englib does not pick
+them for you.
+
+## Does this column buckle?
+
+A steel column, pinned at both ends, HEB 200 about its weak axis. Its load is 1.0 to 1.2 MN. We
+want Euler's buckling load `π² E I / L²` to be at least 2.5 times the load:
 
 ```python
-with englib.checks() as block:      # one run of the checker for all of them
-    englib.solve(K, f, u, limit=0.018)
-    stress.check()
-print(block)                        # one line per check; raises at the end if one failed
+@englib.robust(P=(1.0e6, 1.2e6), L=(3.0, 3.5), low=2.5)
+def buckling_margin(P, L):
+    return 3.14159**2 * 210e9 * 2003e-8 / L**2 / P
 ```
 
-### Numbers
+```text
+PROVED      at least 2.82 times the load, for heights 3.0 to 3.5 m
+NOT PROVED  for heights up to 4.5 m: at P = 1200000, L = 4.5 it is 1.71 or less.
+            A fix that passes the check: keep L at 3.714 or less (now up to 4.5).
+```
 
-A float counts as the decimal it prints as: `0.1` is exactly 1/10. A `Fraction` or an `int` is
-exact. So the certificate is about the numbers you see.
+For a whole structure, compute the stiffness matrix `K` and the geometric matrix `KG` as usual,
+then `englib.buckling(K, KG, factor=2.5)` proves it stays stable for every load factor up to 2.5.
+
+## How much head does this pipe lose, and does the pump cover it?
+
+First the friction factor. You solve Colebrook's equation with `brentq`. Englib checks that the
+answer really solves it, and that there is no other solution nearby:
+
+```python
+lam = brentq(colebrook, 0.005, 0.1, args=(eps, D, Re))
+englib.root(colebrook, lam, unique=True, eps=0.045e-3, D=0.2, Re=2e5)
+```
+
+```text
+PROVED      the only root lies in [0.017259086, 0.017259121]
+NOT PROVED  the Swamee-Jain value 0.017303 is not a solution (to 1e-6)
+```
+
+Then the head lost along 500 m of 200 mm pipe (Darcy–Weisbach), for every friction factor and
+every speed in the range. The pump gives 7 m:
+
+```python
+@englib.robust(lam=(0.016, 0.019), v=(1.0, 1.6), high=7.0)
+def head_loss(lam, v):
+    return lam * 500 / 0.2 * v**2 / (2 * 9.81)
+```
+
+```text
+PROVED      head loss 2.0 to 6.2 m: the pump is enough
+NOT PROVED  with speeds up to 2 m/s: 9.68 m or more at lam = 0.019, v = 2.
+            A fix that passes the check: keep v at 1.699 or less (now up to 2).
+```
+
+For a whole water network (reservoirs, loops, demands), use the
+[`pipe-network` certificate](certificate-format.md): Englib checks that the flows balance at
+every node and that the head losses match the pipes.
+
+## Does this building sway or vibrate too much?
+
+A three-storey frame under wind. You solve `K u = f` with numpy. Englib checks the answer, and
+that every floor moves at most H/500 = 18 mm:
+
+```python
+u = np.linalg.solve(K, f)
+englib.solve(K, f, u, limit=9.0 / 500)
+```
+
+```text
+PROVED      every floor within 18 mm
+NOT PROVED  with H/600 = 15 mm: the top floor moves 17.5 mm
+```
+
+Its natural frequencies must stay clear of a fan running at 4.5 to 5.5 Hz:
+
+```python
+englib.frequencies(K, M, above=2.0, avoid=[(4.5, 5.5)])
+```
+
+```text
+PROVED      frequencies 2.85, 7.81 and 10.80 Hz: all above 2 Hz, none in the fan's band
+NOT PROVED  a band of 7.5 to 8.0 Hz: the second frequency (7.81 Hz) may lie in it
+```
+
+## Does this tank overflow?
+
+A tank of 2 m², filled at 50 L/s, empties through an outlet. You simulate it with `solve_ivp`.
+Englib checks that the true level, not only the computed one, stays below the overflow at 1.5 m:
+
+```python
+sol = solve_ivp(tank, (0, 600), [0.2], args=(0.05,), max_step=10)
+englib.ivp(tank, sol, q=0.05, high=[1.5], names=["h"])
+```
+
+```text
+PROVED      inflow 50 L/s: the level stays below 1.5 m for 10 minutes
+NOT PROVED  inflow 60 L/s: h may go up to 1.503 m after about 165 s
+```
+
+## Which plants should run?
+
+Three power plants, at 20, 35 and 50 €/MWh, must cover 500 MW. You get a plan from `linprog`.
+Englib checks that it meets every limit and that no plan is cheaper:
+
+```text
+PROVED      scipy's plan is the cheapest: 15 250 €/h
+NOT PROVED  a hand-made plan (200, 0, 300 MW) costs 3 750 €/h more than the best
+```
+
+## What a check gives back
+
+Each check returns a `Proof`:
+- `ok`: proved or not;
+- `summary`: what was proved;
+- `error`: why not, often with a fix;
+- `evidence`: what you must still check yourself, for example that `K` and `M` describe the
+  real structure;
+- `value`.
+
+In a notebook it shows as a short report. `proof.save("frame.json")` keeps the certificate next
+to your calculation, so anyone can check it again with `scripts/englib-check`.
+
+**When a check fails**, it raises `englib.NotProven` by default, so a script stops at the first
+problem. Pass `strict=False` to get the `Proof` back instead.
+
+**Many checks at once** run the checker only once:
+
+```python
+with englib.checks() as block:
+    englib.solve(K, f, u, limit=0.018)
+    stress.check()
+print(block)        # one line per check; raises at the end if one failed
+```
+
+**Formulas** for `robust` and `within` use `+ - * / **` and numpy functions (`np.sqrt`,
+`np.exp`, `np.log10`, ...), without `if`, `min` or `max`. Englib reads the formula once and
+bounds it over the whole ranges.
+
+**Numbers.** A float counts as the decimal it prints as: `0.1` is exactly 1/10. A `Fraction` or
+an `int` is exact. So the check is about the numbers you see.
+
+## The checks, by the tool you already use
+
+| You computed | One line to check it | What is proved |
+|---|---|---|
+| a design formula | `@englib.robust(...)` or `englib.within(f, w=(20e3, 25e3), high=235e6)` | the limit holds for **every** input in the ranges |
+| `np.linalg.solve(K, f)` | `englib.solve(K, f, u, limit=m)` | `u` is close to the exact solution; every `\|u_i\| ≤ m` |
+| `scipy.linalg.eigh(K, M)` | `englib.frequencies(K, M, above=2, avoid=[(4.5, 5.5)])` | where the first frequencies are (Hz); all above 2 Hz; none in the band |
+| a buckling analysis | `englib.buckling(K, KG, factor=2.5)` | stable for every load factor up to 2.5; where the buckling factors are |
+| `scipy.optimize.brentq` | `englib.root(g, x, unique=True, **other_inputs)` | the equation has a solution within 1e-6 of `x`, and only one there |
+| `scipy.optimize.linprog` | `englib.linprog(c, A_ub, b_ub, A_eq, b_eq)` | the plan meets every limit and no plan is cheaper |
+| `scipy.integrate.solve_ivp` | `englib.ivp(rhs, sol, high=[1.5], q=0.05)` | the true solution stays near the computed path, and below 1.5 |
 
 ## MATLAB and Octave
 
@@ -112,18 +247,20 @@ echo '{"check": "within", "args": {"formula": "w*L^2/8/557e-6",
   | python3 -m englib
 ```
 
-For the other kinds of certificate (trusses, reactors, power grids, plates, ...), write the
-certificate yourself: see the [certificate format](certificate-format.md) and the producers in
-`python/englib_cert`.
+## Bigger problems
+
+Whole trusses, pipe networks, power grids, reactors and many more have their own certificate
+kinds: your program writes a JSON file, and `scripts/englib-check` checks it. See the
+[list of certificate kinds](certificate-kinds.md), the [certificate format](certificate-format.md)
+and the producers in `python/englib_cert`.
 
 ## Worked examples
 
-Each has a case that is proved and a case that is refused, and why:
-
-* `examples/python/daily_usage.py` — a frame under wind, its frequencies, a steel beam, pipe
-  friction, power dispatch, a water tank.
-* `examples/python/Englib_daily_usage.ipynb` — the same in a notebook.
-* `examples/matlab/daily_usage.m` — the same in MATLAB or Octave.
+* [`examples/python/daily_usage.py`](../examples/python/daily_usage.py): every problem on this
+  page, each with a case that is proved and a case that is refused.
+* [`examples/python/Englib_daily_usage.ipynb`](../examples/python/Englib_daily_usage.ipynb) (a
+  notebook) and [`examples/matlab/daily_usage.m`](../examples/matlab/daily_usage.m) (MATLAB or
+  Octave): the frame, the beam's stress, the friction factor, the dispatch and the tank.
 
 ## What a proof means
 

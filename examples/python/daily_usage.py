@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Englib in daily use: check ordinary numpy and scipy calculations in one line each.
 
-Six small engineering checks, each with a case that is proved and a case that is refused
+Everyday engineering checks: a frame under wind, a steel beam, a column, a pipe, power
+dispatch and a water tank. Each has a case that is proved and a case that is refused
 (and why). All data are invented, but typical. The guide is docs/daily-usage.md.
 
     python3 daily_usage.py
@@ -74,6 +75,43 @@ case("beam: stress at most 235 MPa for w in 20-25 kN/m, L in 5.8-6.2 m", True, s
 case("beam: the same with spans up to 6.6 m (244 MPa at the worst)", False, stress_longer.check)
 
 
+
+# The same beam must not sag too much: deflection 5 w L⁴ / (384 E I), as a share of the span.
+@englib.robust(w=(20e3, 25e3), L=(5.8, 6.2), high=1 / 200)
+def sag(w, L):
+    """Mid-span deflection divided by the span, IPE 300 (I = 8356 cm⁴), steel E = 210 GPa."""
+    return 5 * w * L ** 3 / (384 * 210e9 * 8356e-8)
+
+
+@englib.robust(w=(20e3, 25e3), L=(5.8, 6.2), high=1 / 250)
+def sag_strict(w, L):
+    """The same, with the stricter limit span / 250."""
+    return 5 * w * L ** 3 / (384 * 210e9 * 8356e-8)
+
+
+case("beam: deflection at most span/200", True, sag.check)
+case("beam: deflection at most span/250 (span/226 at the worst)", False, sag_strict.check)
+
+
+# A steel column, pinned at both ends: Euler's buckling load π² E I / L², at least 2.5 times
+# the load P. HEB 200 about its weak axis (I = 2003 cm⁴).
+@englib.robust(P=(1.0e6, 1.2e6), L=(3.0, 3.5), low=2.5)
+def buckling_margin(P, L):
+    """Euler buckling load divided by the load (π taken as 3.14159, a little low: safe)."""
+    return 3.14159 ** 2 * 210e9 * 2003e-8 / L ** 2 / P
+
+
+@englib.robust(P=(1.0e6, 1.2e6), L=(3.0, 4.5), low=2.5)
+def buckling_margin_tall(P, L):
+    """The same column, up to 4.5 m tall."""
+    return 3.14159 ** 2 * 210e9 * 2003e-8 / L ** 2 / P
+
+
+case("column: buckling load at least 2.5 times the load, heights 3.0-3.5 m", True,
+     buckling_margin.check)
+case("column: the same up to 4.5 m (only 1.7 times at the worst)", False,
+     buckling_margin_tall.check)
+
 # 4. Pipe friction: the Colebrook equation (scipy.optimize.brentq) ----------------------------
 def colebrook(lam, eps, D, Re):
     """Colebrook's equation for the friction factor lam: 0 at the solution."""
@@ -87,6 +125,25 @@ case(f"pipe: brentq's friction factor {lam:.6f} solves Colebrook (to 1e-6, only 
      True, lambda: englib.root(colebrook, lam, unique=True, **pipe))
 case(f"pipe: the Swamee-Jain value {swamee_jain:.6f} solves Colebrook (to 1e-6)", False,
      lambda: englib.root(colebrook, swamee_jain, **pipe))
+
+
+
+# The head lost in 500 m of that pipe (Darcy-Weisbach, λ L / D · v² / 2g) stays below the 7 m the
+# pump gives, for friction factors 0.016-0.019 (Colebrook over the flow range) and every speed.
+@englib.robust(lam=(0.016, 0.019), v=(1.0, 1.6), high=7.0)
+def head_loss(lam, v):
+    """Head loss (m) of 500 m of 200 mm pipe."""
+    return lam * 500 / 0.2 * v ** 2 / (2 * 9.81)
+
+
+@englib.robust(lam=(0.016, 0.019), v=(1.0, 2.0), high=7.0)
+def head_loss_fast(lam, v):
+    """The same, with speeds up to 2 m/s."""
+    return lam * 500 / 0.2 * v ** 2 / (2 * 9.81)
+
+
+case("pipe: head loss at most 7 m (the pump's head), speeds 1.0-1.6 m/s", True, head_loss.check)
+case("pipe: the same up to 2 m/s (9.7 m at the worst)", False, head_loss_fast.check)
 
 # 5. Power dispatch: the cheapest plan (scipy.optimize.linprog) -------------------------------
 # Three plants at 20, 35 and 50 €/MWh, up to 200, 250 and 300 MW; demand 500 MW.

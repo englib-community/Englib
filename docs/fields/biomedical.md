@@ -1,0 +1,20 @@
+# Biomedical engineering (4003)
+
+[Back to the overview](../../README.md#what-is-in-englib)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Biomedical.Dosing` | check of repeated doses | peaks and troughs within limits |
+| `Biomedical.BloodFlow` | blood flow | **best radius of a vessel**; pressure between beats |
+| `Biomedical.Imaging` | X-rays, ultrasound, tracers | best matching layer; two energies separate two materials |
+| `Biomedical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
+| `Biomedical.Biomechanics` | forces in the body | muscle and joint |
+| `Biomedical.Infusion` | setting an infusion pump | **the pump rate found gives exactly the prescribed dose** |
+| `Biomedical.StressShielding` | implants that take load from the bone | **a stiffer implant takes more of the load** (stress shielding) |
+| `Biomedical.ScaffoldOxygen` | oxygen inside a tissue scaffold | **cells deep in the scaffold get oxygen exactly when `L² ≤ 2 D C₀ / Q`** |
+| `Biomedical.StrengthDuration` | nerve stimulation pulses | **at the chronaxie the current is twice the rheobase**; longer pulses need less current |
+| `Biomedical.Bioprinting` | pressure and cell shear in a bioprinter needle | **half the needle radius: 16 times the pressure, 8 times the shear on the cells** |
+| `Biomedical.HeartRate` | heart rate from the beat intervals | **the mean of the rates is at least the rate of the mean interval** |
+| `Biomedical.Mechanostat` | bone adapting to its strain (mechanostat) | **more strain never moves bone to a lower zone** |
+| `Biomedical.Ramp` | shortest wheelchair ramp | **the ramp is gentle enough exactly when it is at least `rise / slope` long** |
+| `Biomedical.Dilution` | blood flow by indicator dilution | **the flow times the area under the curve gives back the dose** |

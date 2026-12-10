@@ -4,8 +4,8 @@
     pip install markdown
     python3 scripts/build_site.py [--out site]
 
-Pages: README.md becomes `index.html`, every `docs/*.md` guide becomes
-`<name>.html`, and the paper PDF is copied. Links between these files are
+Pages: README.md becomes `index.html`, the guides in `docs/` become `<name>.html`, the
+pages of `docs/fields/` become `field-<name>.html`, and the paper PDF is copied. Links between these files are
 rewritten to the generated pages; links to other repository files point to
 GitHub. The API reference (doc-gen4) is added under `site/docs/` by the
 `Docs` GitHub Actions workflow (`leanprover-community/docgen-action`).
@@ -27,6 +27,7 @@ REPO = "https://github.com/englib-community/Englib"
 
 PAGES = {  # source -> (output, navigation title or None)
     "README.md": ("index.html", "Home"),
+    "docs/daily-usage.md": ("daily-usage.html", "Daily usage"),
     "docs/tutorial.md": ("tutorial.html", "Tutorial"),
     "docs/beginners-guide.md": ("beginners-guide.html", "Beginner's guide"),
     "docs/organization.md": ("organization.html", "Organisation"),
@@ -37,7 +38,11 @@ PAGES = {  # source -> (output, navigation title or None)
     "DISCLAIMER.md": ("disclaimer.html", "Disclaimer"),
     "CONTRIBUTING.md": ("contributing.html", None),
     "CHANGELOG.md": ("changelog.html", None),
+    "docs/certificate-kinds.md": ("certificate-kinds.html", None),
 }
+# One page per field (docs/fields/*.md), linked from the overview on the home page.
+PAGES.update({f"docs/fields/{p.name}": (f"field-{p.stem}.html", None)
+              for p in sorted((ROOT / "docs" / "fields").glob("*.md"))})
 
 CSS = """
 body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0;

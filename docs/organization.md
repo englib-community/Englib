@@ -197,7 +197,8 @@ Rules, all checked or reviewed:
 
 | Document | For |
 |---|---|
-| [README](../README.md) | overview, module table, quick start |
+| [README](../README.md) | overview, daily use, one link per field, quick start |
+| [`docs/fields/`](fields/core.md) | one page per field: its modules and what they prove |
 | [beginner's guide](beginners-guide.md) | add your own work, from zero |
 | [tutorial](tutorial.md) | first steps with the library |
 | [certificate format](certificate-format.md) | writing a certificate producer in any language |

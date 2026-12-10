@@ -61,7 +61,7 @@ Actions for full runs.
 
 ## When changing things
 
-- New module: run `mk_all.py`, add its field to `docs/classification.json`, add a test, update the README table, `docs/organization.md`,
+- New module: run `mk_all.py`, add its field to `docs/classification.json`, add a test, update the field's table in `docs/fields/`, `docs/organization.md`,
   `docs/architecture.md` and `CHANGELOG.md`.
 - New certificate kind: also the dispatch in `Englib/Cert/Check.lean`, schema, `docs/certificate-format.md`,
   Python producer, valid and invalid examples.

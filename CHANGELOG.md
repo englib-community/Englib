@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Documentation for everyday use. The README starts with a beam check and is about a quarter of
+  its old length. Each field's modules are on their own page (`docs/fields/`), the certificate
+  kinds on `docs/certificate-kinds.md`. The daily-usage guide is organised by problem: beams
+  (strength and deflection), columns, pipes, frames, tanks, dispatch. Its example adds beam
+  deflection, column buckling and pipe head loss. The website now shows these pages.
 - Controllability and observability (`Core.Dynamics.Controllability`, kind `controllability`).
   For `x(k+1) = A x(k) + B u(k)`, `y(k) = C x(k)`: a pass proves the inputs reach any state in
   `n` steps, or that the first `n` sensor readings give the starting state. A refusal names the

@@ -1,0 +1,41 @@
+# Civil engineering (4005)
+
+[Back to the overview](../../README.md#what-is-in-englib)
+
+| Module | Contents | Key proved results |
+|---|---|---|
+| `Civil.Truss.Mesh` | `Mesh n d R` | positive element length |
+| `Civil.Truss.Boundary` | `Support`, `Boundary`, Maxwell count | at least one restraint |
+| `Civil.Truss.Equilibrium` | force-density nodal equilibrium | **global force balance**, **2D moment balance**, checker soundness |
+| `Civil.Truss.Statics` | equilibrium matrix `A`, statics matrix `[A ∣ E]` | **virtual work**, **Maxwell's rule proved necessary**, mechanism detection |
+| `Civil.Truss.Determinacy` | stability, determinacy, mechanisms | right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n` |
+| `Civil.Truss.Strength` | member strength; buckling under a named, versioned law (Euler, Johnson) | `\|N\| ≤ A σ_allow` and `\|N\| ≤` capacity of the chosen law, over `ℝ`, from exact rational checks |
+| `Civil.Truss.Assembly` | assembly sequences (Henneberg type I, from the ground or relative to the rigid motions) | a valid sequence leaves **no mechanism**, hence carries every load; certificates linear in the truss size |
+| `Civil.Beam.Bending` | elastic beams on two supports, or held at one end | largest bending moment and deflection **proved as upper bounds along the beam** |
+| `Civil.Beam.Section` | cross-sections and bending stress | the stresses balance the bending moment; parallel axis theorem |
+| `Civil.Beam.Buckling` | columns pinned at both ends | **below the Euler load `π² EI / L²` the only shape is straight** |
+| `Civil.Beam.Design` | exact check of stress and deflection | the check holds at every point of the beam |
+| `Civil.Frame.Equilibrium` | plane frames with rigid joints | global balance; **strength everywhere in every member** from checks at its ends |
+| `Civil.Geotech.EarthPressure` | soil: friction, slopes, retaining walls | thrust `ka γ H² / 2` at a third of the height; **no sliding, no overturning** from an exact check |
+| `Civil.Geotech.Footing` | what the ground can carry, how far it sinks | two-zone balance of clay and sand; pressure under off-centre loads; bound of the settlement |
+| `Civil.Geotech.Seepage` | water in soil | **water passes along layers at least as easily as across them**; stress on the grains; critical gradient |
+| `Civil.Concrete.Section` | reinforced concrete in bending | **steel yields first**; moment carried |
+| `Civil.Hydrology.Reservoir` | reservoirs and floods | **never raises the peak of a flood** |
+| `Civil.Traffic.Flow` | road traffic | largest flow; speed of a front |
+| `Civil.Cable.Cable` | cables and arches | **parabolic shape**; an arch that does not bend |
+| `Civil.Plate.Circular` | clamped round plates | **shape under pressure** |
+| `Civil.Seismic.Storeys` | buildings shaken sideways | storeys strong and stiff enough; **bound of the sway** |
+| `Civil.Geotech.Consolidation` | clay that sinks slowly | how fast the pressure dies out; **safe computing steps** |
+| `Civil.Hydraulic.OpenChannel` | water with a free surface | least energy at the critical depth; **water can only jump up** |
+| `Civil.Steel.EN1993Compression` | Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors as parameters | reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give **compliance with the transcribed clauses** |
+| `Civil.Hydraulic.PipeNetwork` | water distribution networks: reservoirs, demands, a named head-loss law | **mass balance**, **power balance**, dissipation bound, certified flow direction, for states with an explicit energy tolerance |
+| `Civil.Hydraulic.HeadLossLaw` | head-loss laws by name and version: quadratic, Hazen–Williams (`r Q \|Q\|^0.852`) | **the head drop is within the tolerance of the true loss**, checked with fractions on each side of the power; the loss never gives energy back |
+| `Civil.Construction.Earthwork` | volumes of cut and fill | **the prismoidal formula is exact** for areas that vary as a parabola; end areas overestimate |
+| `Civil.Fire.SteelHeating` | steel heating in a fire | **steel never gets hotter than the gas**; thin members heat faster |
+| `Civil.Dynamics.Spectrum` | earthquake force on a simple structure | mass times spectral acceleration equals stiffness times spectral displacement |
+| `Civil.Asset.Depreciation` | value of an asset over time | straight line ends at the salvage value; **declining balance never reaches zero** |
+| `Civil.Materials.ConcreteMix` | proportions of a concrete mix | scaling a mix keeps the water–cement ratio and scales the volume |
+| `Civil.Timber.Joist` | how far a floor joist can span | **the joist bends less than `L/n` exactly when `L³ ≤ 384 E I / (5 w n)`** |
+| `Civil.Stair` | number of steps of a staircase | **`⌈H / r⌉` risers is the fewest that keeps every riser at most `r`** |
+| `Civil.Pavement` | road damage from axle loads (power law) | **two axles of half the load do less damage than one heavy axle** |
+| `Civil.Resilience` | resilience of infrastructure after a disaster | **twice as fast a recovery, half the loss of service** |
