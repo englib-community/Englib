@@ -190,8 +190,8 @@ stabilises, or follow the LAProof style of rounding-error bounds.
    counting rule necessary; Laman's theorem via Henneberg moves; static
    determinacy certificates; LP-based limit analysis using Lean LP duality.
 3. **Control:** exact Lyapunov/LMI certificate checker (LDLᵀ over ℚ), reusing
-   `leanprover/sos` ideas; align definitions with Doll & Shames; port
-   `outputFeedback` to `WellPosed` with `D ≠ 0`.
+   `leanprover/sos` ideas; align definitions with Doll & Shames; output feedback
+   with `D ≠ 0` is done (`outputFeedbackWith`).
 4. **Units:** `Core.Units` uses Physlib (done); contribute missing pieces there.
 5. **Certificates:** adopt the VIPR recipe (versioned format, corpus,
    reference and verified checkers); implement vorc-style cascaded

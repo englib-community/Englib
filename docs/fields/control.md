@@ -5,7 +5,7 @@
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Control.Robotics.Arm` | robot arm with two links | reach; lost directions |
-| `Control.Feedback` | series, parallel, output feedback | realisations agree with block-diagram semantics |
+| `Control.Feedback` | series, parallel, output feedback (also when the output reads the input directly, `D ≠ 0`) | realisations agree with block-diagram semantics; with `D ≠ 0` the loop has **exactly one** solution |
 | `Control.Drift` | how far a controlled machine can drift | **a state that starts in the box stays in it**, tolerances and disturbances included; integral action |
 | `Control.Delay` | sampled-data loop with a one-sample computation delay | augmented-state model, stability of the delayed loop |
 | `Control.PID` | controllers with three actions | **stable for every plant within limits** |

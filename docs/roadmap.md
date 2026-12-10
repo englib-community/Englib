@@ -208,7 +208,6 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     bounds), invariant ellipsoids with input bounds (continuous- and
     discrete-time stability certificates are done);
   - notebook section rationalising a floating-point LMI solution;
-  - output feedback with `D ≠ 0` under `WellPosed`;
   - general feedback interconnection of two systems;
   - continuous-time: matrix exponential solution (existence of solutions of
     `ẋ = A x`; the Lyapunov theorems already hold for any solution);

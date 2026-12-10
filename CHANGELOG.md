@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Output feedback around a plant whose output also reads its input directly (`D ≠ 0`):
+  `StateSpace.outputFeedbackWith G K M` in `Control.Feedback`. The output then appears on both
+  sides of the loop equation `y = C x + D (K y + v)`. Given `M`, the inverse of `1 - D K`, the
+  closed loop gives its only solution (`outputFeedbackWith_output`, `outputFeedbackWith_unique`)
+  and steps the plant with it (`outputFeedbackWith_step`). `M` is data, so a certificate can
+  supply it and the check `(1 - D K) M = 1` is exact. With `D = 0` it is `outputFeedback`.
 - Every Englib file is now a module of Lean's module system, like Mathlib's: `module`, then
   `public import`, then `@[expose] public section` after the file's description. Other files
   still see the bodies of definitions, so `decide` and the certificate checkers work as before.

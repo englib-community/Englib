@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Englib.Core.Dynamics.StateSpace
 
 /-!
@@ -21,6 +22,8 @@ block into a 2-input block does not typecheck.
 * `StateSpace.series`, `StateSpace.parallel`, `StateSpace.outputFeedback`:
   state-space realisations of the interconnections.
 * `StateSpace.WellPosed`: the feedback loop has no algebraic loop.
+* `StateSpace.outputFeedbackWith`: output feedback around any plant, also with `D ≠ 0`, given
+  the inverse `M` of `1 - D K`.
 
 ## Main statements
 
@@ -28,11 +31,17 @@ block into a 2-input block does not typecheck.
   `outputFeedback_step`, `outputFeedback_output`: each realisation agrees
   with the block-diagram semantics.
 * `wellPosed_of_D_eq_zero`: strictly proper plants give well-posed loops.
+* `outputFeedbackWith_output`, `outputFeedbackWith_unique`, `outputFeedbackWith_step`: with
+  `D ≠ 0` the output appears on both sides of the loop equation `y = C x + D (K y + v)`; when
+  `(1 - D K) M = 1`, the closed loop gives its only solution, and steps the plant with it.
+* `wellPosed_of_mul_eq_one`, `outputFeedbackWith_zero`: such an `M` makes the loop well posed,
+  and with `D = 0`, `M = 1` the closed loop is `outputFeedback`.
 
 ## Implementation notes
 
-Output feedback is realised for `D = 0`; the general well-posed case is on
-the roadmap.
+`outputFeedbackWith` takes the inverse `M` as data instead of computing it: a certificate can
+supply it, the check `(1 - D K) M = 1` is exact arithmetic, and the matrices stay computable
+(`decide` works on them). Mathlib's matrix inverse would not be.
 
 ## Tags
 
@@ -134,6 +143,74 @@ theorem outputFeedback_output (G : StateSpace R σ ι ο) (K : Matrix ι ο R) (
     (x : σ → R) (v : ι → R) :
     (G.outputFeedback K).output x v = G.output x (K *ᵥ G.output x 0 + v) := by
   simp [outputFeedback, output, hD]
+
+/-- Output feedback `u = K y + v` around any plant, also one with a direct term `D ≠ 0`.
+`M` must be the inverse of `1 - D K` (hypothesis `(1 - D K) M = 1` in the theorems); then the
+output is `y = M (C x + D v)` and the closed loop is
+`A + B K M C`, `B + B K M D`, `M C`, `M D`. -/
+def outputFeedbackWith [DecidableEq ο] (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
+    (M : Matrix ο ο R) : StateSpace R σ ι ο where
+  A := G.A + G.B * K * M * G.C
+  B := G.B + G.B * K * M * G.D
+  C := M * G.C
+  D := M * G.D
+
+variable [DecidableEq ο]
+
+/-- The closed-loop output solves the loop equation: it is the plant's output when the plant's
+input is `K y + v`, with `y` that same closed-loop output. Needs `(1 - D K) M = 1`. -/
+theorem outputFeedbackWith_output (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
+    (M : Matrix ο ο R) (hM : (1 - G.D * K) * M = 1) (x : σ → R) (v : ι → R) :
+    (G.outputFeedbackWith K M).output x v =
+      G.output x (K *ᵥ (G.outputFeedbackWith K M).output x v + v) := by
+  have hy : (G.outputFeedbackWith K M).output x v = M *ᵥ (G.C *ᵥ x + G.D *ᵥ v) := by
+    simp [outputFeedbackWith, output, mulVec_add, mulVec_mulVec]
+  -- `(1 - D K) M = 1` says `M w = w + D K M w` for every vector `w`
+  have hw : ∀ w, M *ᵥ w = w + G.D *ᵥ (K *ᵥ (M *ᵥ w)) := fun w => by
+    have h := congrArg (· *ᵥ w) hM
+    simp only [Matrix.sub_mul, one_mul, sub_mulVec, one_mulVec, ← mulVec_mulVec] at h
+    exact eq_add_of_sub_eq h
+  rw [hy]
+  conv_lhs => rw [hw]
+  simp only [output, mulVec_add]
+  abel
+
+/-- The loop equation has no other solution: any `y` with `y = C x + D (K y + v)` is the
+closed-loop output. Needs `(1 - D K) M = 1`. -/
+theorem outputFeedbackWith_unique (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
+    (M : Matrix ο ο R) (hM : (1 - G.D * K) * M = 1) (x : σ → R) (v : ι → R) (y : ο → R)
+    (hy : y = G.output x (K *ᵥ y + v)) : y = (G.outputFeedbackWith K M).output x v := by
+  have hM' : M * (1 - G.D * K) = 1 := mul_eq_one_comm.mp hM
+  have h : (1 - G.D * K) *ᵥ y = G.C *ᵥ x + G.D *ᵥ v := by
+    rw [sub_mulVec, one_mulVec, ← mulVec_mulVec]
+    nth_rewrite 1 [hy]
+    simp only [output, mulVec_add]
+    abel
+  calc y = (M * (1 - G.D * K)) *ᵥ y := by rw [hM', one_mulVec]
+    _ = M *ᵥ (G.C *ᵥ x + G.D *ᵥ v) := by rw [← mulVec_mulVec, h]
+    _ = (G.outputFeedbackWith K M).output x v := by
+      simp [outputFeedbackWith, output, mulVec_add, mulVec_mulVec]
+
+/-- The closed loop steps the plant with the input `K y + v`, where `y` is the closed-loop
+output. This holds for any `M`; the loop equation itself needs `(1 - D K) M = 1`. -/
+theorem outputFeedbackWith_step (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
+    (M : Matrix ο ο R) (x : σ → R) (v : ι → R) :
+    (G.outputFeedbackWith K M).step x v =
+      G.step x (K *ᵥ (G.outputFeedbackWith K M).output x v + v) := by
+  simp only [outputFeedbackWith, step, output, add_mulVec, mulVec_add, mulVec_mulVec,
+    Matrix.mul_assoc]
+  abel
+
+/-- An inverse of `1 - D K` makes the loop well posed. -/
+theorem wellPosed_of_mul_eq_one (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
+    (M : Matrix ο ο R) (hM : (1 - G.D * K) * M = 1) : G.WellPosed K :=
+  (isUnit_iff_isUnit_det _).mpr (isUnit_det_of_right_inverse hM)
+
+/-- With no direct term (`D = 0`), `M = 1` is the inverse, and the closed loop is
+`outputFeedback`. -/
+theorem outputFeedbackWith_zero (G : StateSpace R σ ι ο) (K : Matrix ι ο R) (hD : G.D = 0) :
+    G.outputFeedbackWith K 1 = G.outputFeedback K := by
+  simp [outputFeedbackWith, outputFeedback, hD]
 
 end StateSpace
 

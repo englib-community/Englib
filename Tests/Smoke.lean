@@ -70,6 +70,25 @@ example : StateSpace ℤ (Fin 2 ⊕ Fin 2) (Fin 1) (Fin 1) := StateSpace.series 
 /-- Output feedback `u = -y + v` around the double integrator. -/
 example : (dblInt.outputFeedback !![-1]).A = !![1, 1; -1, 1] := by decide +kernel
 
+/-- A plant whose output also reads the input directly: `y = x₀ + u` (`D = 1`). -/
+def dblIntD : DLTI ℤ 2 1 1 := { dblInt with D := !![1] }
+
+/-- With `u = 2 y + v`, the loop equation `y = x₀ + 2 y + v` gives `y = -x₀ - v`: the inverse
+of `1 - D K = -1` is `M = -1`. -/
+example : (1 - dblIntD.D * !![2]) * !![-1] = 1 := by decide +kernel
+
+/-- The closed loop: output `y = -x₀ - v`, and the plant gets `u = -2 x₀ - v`. -/
+example : let L := dblIntD.outputFeedbackWith !![2] !![-1]
+    L.A = !![1, 1; -2, 1] ∧ L.B = !![0; -1] ∧ L.C = !![-1, 0] ∧ L.D = !![-1] := by
+  decide +kernel
+
+open Matrix in
+/-- The closed loop solves the loop equation (by `outputFeedbackWith_output`). -/
+example (x : Fin 2 → ℤ) (v : Fin 1 → ℤ) :
+    (dblIntD.outputFeedbackWith !![2] !![-1]).output x v =
+      dblIntD.output x (!![2] *ᵥ (dblIntD.outputFeedbackWith !![2] !![-1]).output x v + v) :=
+  StateSpace.outputFeedbackWith_output _ _ _ (by decide +kernel) x v
+
 /-! ## Stability: ranking function -/
 
 /-- Countdown reaches 0 within `x` steps. -/
