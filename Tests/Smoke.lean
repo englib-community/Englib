@@ -89,6 +89,28 @@ example (x : Fin 2 → ℤ) (v : Fin 1 → ℤ) :
       dblIntD.output x (!![2] *ᵥ (dblIntD.outputFeedbackWith !![2] !![-1]).output x v + v) :=
   StateSpace.outputFeedbackWith_output _ _ _ (by decide +kernel) x v
 
+/-- A controller with a running sum `z` that also passes its input through, times 2:
+`z ← z + y`, output `z + 2 y` (`D = 2`). -/
+def sumCtl : DLTI ℤ 1 1 1 := { A := !![1], B := !![1], C := !![1], D := !![2] }
+
+/-- The cart `dblIntD` and `sumCtl` in a loop, `u = (controller output) + v`: the loop equation
+`u = z + 2 (p + u) + v` gives `u = -2 p - z - v`, since `1 - D₂ D₁ = -1` has inverse `N = -1`.
+So the cart's output is `-p - z - v`, its speed gains `-2 p - z - v`, and `z` becomes `-p - v`. -/
+example : (1 - sumCtl.D * dblIntD.D) * !![-1] = 1 := by decide +kernel
+
+example : let L := StateSpace.feedback dblIntD sumCtl !![-1]
+    L.A = Matrix.fromBlocks !![1, 1; -2, 1] !![0; -1] !![-1, 0] !![0] ∧
+      L.B = Matrix.fromRows !![0; -1] !![-1] ∧ L.C = Matrix.fromCols !![-1, 0] !![-1] ∧
+      L.D = !![-1] := by
+  decide +kernel
+
+/-- The loop input solves the loop equation (by `feedback_loop`). -/
+example (p : Fin 2 → ℤ) (z v : Fin 1 → ℤ) :
+    StateSpace.feedbackInput dblIntD sumCtl !![-1] p z v =
+      sumCtl.output z (dblIntD.output p (StateSpace.feedbackInput dblIntD sumCtl !![-1] p z v))
+        + v :=
+  StateSpace.feedback_loop _ _ _ (by decide +kernel) p z v
+
 /-! ## Stability: ranking function -/
 
 /-- Countdown reaches 0 within `x` steps. -/

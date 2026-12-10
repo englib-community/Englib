@@ -24,6 +24,7 @@ block into a 2-input block does not typecheck.
 * `StateSpace.WellPosed`: the feedback loop has no algebraic loop.
 * `StateSpace.outputFeedbackWith`: output feedback around any plant, also with `D ≠ 0`, given
   the inverse `M` of `1 - D K`.
+* `StateSpace.feedback`: a plant and a controller (both with state) in a feedback loop.
 
 ## Main statements
 
@@ -34,6 +35,10 @@ block into a 2-input block does not typecheck.
 * `outputFeedbackWith_output`, `outputFeedbackWith_unique`, `outputFeedbackWith_step`: with
   `D ≠ 0` the output appears on both sides of the loop equation `y = C x + D (K y + v)`; when
   `(1 - D K) M = 1`, the closed loop gives its only solution, and steps the plant with it.
+* `feedback_loop`, `feedback_unique`, `feedback_step`, `feedback_output`: a plant and a
+  controller in a loop (`u = y₂ + v`, the controller reads the plant's output). Given the
+  inverse `N` of `1 - D₂ D₁`, the input `feedbackInput` is the loop equation's only solution,
+  and the combined system steps both systems with it and outputs the plant's output.
 * `wellPosed_of_mul_eq_one`, `outputFeedbackWith_zero`: such an `M` makes the loop well posed,
   and with `D = 0`, `M = 1` the closed loop is `outputFeedback`.
 
@@ -212,6 +217,94 @@ theorem wellPosed_of_mul_eq_one (G : StateSpace R σ ι ο) (K : Matrix ι ο R)
 theorem outputFeedbackWith_zero (G : StateSpace R σ ι ο) (K : Matrix ι ο R) (hD : G.D = 0) :
     G.outputFeedbackWith K 1 = G.outputFeedback K := by
   simp [outputFeedbackWith, outputFeedback, hD]
+
+section Loop
+
+variable {σ₁ σ₂ ι ο : Type} [Fintype σ₁] [Fintype σ₂] [Fintype ι] [Fintype ο]
+
+/-- The plant's input in the loop of `feedback`: `u = N (D₂ C₁ x₁ + C₂ x₂ + v)`, where `x₁`,
+`x₂` are the states of the plant and the controller and `v` the outside input. It solves the
+loop equation when `N` is the inverse of `1 - D₂ D₁` (`feedback_loop`). -/
+def feedbackInput (G₁ : StateSpace R σ₁ ι ο) (G₂ : StateSpace R σ₂ ο ι) (N : Matrix ι ι R)
+    (x₁ : σ₁ → R) (x₂ : σ₂ → R) (v : ι → R) : ι → R :=
+  N *ᵥ (G₂.D *ᵥ (G₁.C *ᵥ x₁) + G₂.C *ᵥ x₂ + v)
+
+/-- A plant `G₁` and a controller `G₂` in a feedback loop: the controller reads the plant's
+output `y₁`, and the plant's input is the controller's output plus the outside input,
+`u = y₂ + v`. Both may have a direct term (`D₁`, `D₂`); `N` must be the inverse of
+`1 - D₂ D₁` (hypothesis `(1 - D₂ D₁) N = 1` in the theorems). The state is the plant's and
+the controller's together (`σ₁ ⊕ σ₂`); the output is the plant's. With `u = N w`,
+`w = D₂ C₁ x₁ + C₂ x₂ + v`, the matrices below are those of `x₁ ↦ A₁ x₁ + B₁ u`,
+`x₂ ↦ A₂ x₂ + B₂ (C₁ x₁ + D₁ u)` and `y₁ = C₁ x₁ + D₁ u`. -/
+def feedback (G₁ : StateSpace R σ₁ ι ο) (G₂ : StateSpace R σ₂ ο ι) (N : Matrix ι ι R) :
+    StateSpace R (σ₁ ⊕ σ₂) ι ο where
+  A := fromBlocks (G₁.A + G₁.B * N * G₂.D * G₁.C) (G₁.B * N * G₂.C)
+    (G₂.B * G₁.C + G₂.B * G₁.D * N * G₂.D * G₁.C) (G₂.A + G₂.B * G₁.D * N * G₂.C)
+  B := fromRows (G₁.B * N) (G₂.B * G₁.D * N)
+  C := fromCols (G₁.C + G₁.D * N * G₂.D * G₁.C) (G₁.D * N * G₂.C)
+  D := G₁.D * N
+
+/-- The combined system steps the plant with the loop input `u`, and the controller with the
+plant's output under `u`. This holds for any `N`; that `u` solves the loop equation needs
+`(1 - D₂ D₁) N = 1` (`feedback_loop`). -/
+theorem feedback_step (G₁ : StateSpace R σ₁ ι ο) (G₂ : StateSpace R σ₂ ο ι)
+    (N : Matrix ι ι R) (x₁ : σ₁ → R) (x₂ : σ₂ → R) (v : ι → R) :
+    (feedback G₁ G₂ N).step (Sum.elim x₁ x₂) v =
+      Sum.elim (G₁.step x₁ (feedbackInput G₁ G₂ N x₁ x₂ v))
+        (G₂.step x₂ (G₁.output x₁ (feedbackInput G₁ G₂ N x₁ x₂ v))) := by
+  funext i
+  cases i <;>
+  · simp only [feedback, feedbackInput, step, output, fromBlocks_mulVec, fromRows_mulVec,
+      Sum.elim_inl, Sum.elim_inr, Sum.elim_comp_inl, Sum.elim_comp_inr, Pi.add_apply,
+      add_mulVec, mulVec_add, mulVec_mulVec, Matrix.mul_assoc]
+    abel
+
+/-- The combined system's output is the plant's output under the loop input. -/
+theorem feedback_output (G₁ : StateSpace R σ₁ ι ο) (G₂ : StateSpace R σ₂ ο ι)
+    (N : Matrix ι ι R) (x₁ : σ₁ → R) (x₂ : σ₂ → R) (v : ι → R) :
+    (feedback G₁ G₂ N).output (Sum.elim x₁ x₂) v =
+      G₁.output x₁ (feedbackInput G₁ G₂ N x₁ x₂ v) := by
+  simp only [feedback, feedbackInput, output, fromCols_mulVec, Sum.elim_comp_inl,
+    Sum.elim_comp_inr, add_mulVec, mulVec_add, mulVec_mulVec, Matrix.mul_assoc]
+  abel
+
+variable [DecidableEq ι]
+
+/-- The loop input solves the loop equation: it equals the controller's output (the
+controller reading the plant's output under that same input) plus the outside input. Needs
+`(1 - D₂ D₁) N = 1`. -/
+theorem feedback_loop (G₁ : StateSpace R σ₁ ι ο) (G₂ : StateSpace R σ₂ ο ι)
+    (N : Matrix ι ι R) (hN : (1 - G₂.D * G₁.D) * N = 1) (x₁ : σ₁ → R) (x₂ : σ₂ → R)
+    (v : ι → R) :
+    feedbackInput G₁ G₂ N x₁ x₂ v =
+      G₂.output x₂ (G₁.output x₁ (feedbackInput G₁ G₂ N x₁ x₂ v)) + v := by
+  -- `(1 - D₂ D₁) N = 1` says `N w = w + D₂ D₁ N w` for every vector `w`
+  have hw : ∀ w, N *ᵥ w = w + G₂.D *ᵥ (G₁.D *ᵥ (N *ᵥ w)) := fun w => by
+    have h := congrArg (· *ᵥ w) hN
+    simp only [Matrix.sub_mul, one_mul, sub_mulVec, one_mulVec, ← mulVec_mulVec] at h
+    exact eq_add_of_sub_eq h
+  unfold feedbackInput
+  conv_lhs => rw [hw]
+  simp only [output, mulVec_add]
+  abel
+
+/-- The loop equation has no other solution: any input `u` with `u = y₂ + v`, where `y₂` is
+the controller's output when it reads the plant's output under `u`, is the loop input. Needs
+`(1 - D₂ D₁) N = 1`. -/
+theorem feedback_unique (G₁ : StateSpace R σ₁ ι ο) (G₂ : StateSpace R σ₂ ο ι)
+    (N : Matrix ι ι R) (hN : (1 - G₂.D * G₁.D) * N = 1) (x₁ : σ₁ → R) (x₂ : σ₂ → R)
+    (v u : ι → R) (hu : u = G₂.output x₂ (G₁.output x₁ u) + v) :
+    u = feedbackInput G₁ G₂ N x₁ x₂ v := by
+  have hN' : N * (1 - G₂.D * G₁.D) = 1 := mul_eq_one_comm.mp hN
+  have h : (1 - G₂.D * G₁.D) *ᵥ u = G₂.D *ᵥ (G₁.C *ᵥ x₁) + G₂.C *ᵥ x₂ + v := by
+    rw [sub_mulVec, one_mulVec, ← mulVec_mulVec]
+    nth_rewrite 1 [hu]
+    simp only [output, mulVec_add]
+    abel
+  calc u = (N * (1 - G₂.D * G₁.D)) *ᵥ u := by rw [hN', one_mulVec]
+    _ = feedbackInput G₁ G₂ N x₁ x₂ v := by rw [← mulVec_mulVec, h, feedbackInput]
+
+end Loop
 
 end StateSpace
 
