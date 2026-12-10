@@ -40,12 +40,13 @@ def fields_lean(props: dict[str, list[str]]) -> str:
     """The Lean file with the top-level fields of each kind."""
     lines = ["/-", "Copyright (c) 2026 Alter Ego Engineering. All rights reserved.",
              "Released under Apache 2.0 license as described in the file LICENSE.",
-             "Authors: Luca Dall'Olio", "-/", "import Lean.Data.Json", "",
+             "Authors: Luca Dall'Olio", "-/", "module", "", "public import Lean.Data.Json", "",
              "/-!", "# The fields of each certificate kind", "",
              "Generated from `schemas/` by `scripts/schemas.py`; do not edit. The checker uses it to",
              "refuse a certificate with a top-level field its kind does not know, for example a",
              "misspelt one, which the JSON reader would otherwise ignore. This check can only refuse",
-             "a certificate; it never accepts one.", "-/", "", "open Lean", "",
+             "a certificate; it never accepts one.", "-/", "", "@[expose] public section", "",
+             "open Lean", "",
              "namespace Englib.Cert", "",
              "/-- The top-level fields each kind accepts (from its JSON Schema). -/",
              "def knownFields : List (String × List String) := ["]
