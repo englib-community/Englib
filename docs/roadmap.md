@@ -208,8 +208,6 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     bounds), invariant ellipsoids with input bounds (continuous- and
     discrete-time stability certificates are done);
   - notebook section rationalising a floating-point LMI solution;
-  - continuous-time: matrix exponential solution (existence of solutions of
-    `ẋ = A x`; the Lyapunov theorems already hold for any solution);
   - C++/Fortran/Java/Rust producers for `ctlti-lyapunov`;
 - **Cert**:
   - code generator: `cert.json → Generated/Design.lean` with a

@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- The motion of `ẋ = A x` exists and is unique: `Core.Dynamics.MatrixExp`. From the starting
+  state `x₀`, the motion is `x(t) = exp(t A) x₀` (`ContLTI.freeResponse`). It solves the
+  equation at every time (`hasDerivAt_freeResponse`), and every solution is one of these
+  (`eq_freeResponse`). So the continuous-time Lyapunov theorems, which hold for any solution,
+  now say that the system returns to rest from **every** starting state
+  (`CTLyapunovCert.Valid.freeResponse_tendsto_zero`).
 - Output feedback around a plant whose output also reads its input directly (`D ≠ 0`):
   `StateSpace.outputFeedbackWith G K M` in `Control.Feedback`. The output then appears on both
   sides of the loop equation `y = C x + D (K y + v)`. Given `M`, the inverse of `1 - D K`, the

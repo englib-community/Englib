@@ -66,7 +66,7 @@ Choices by Englib, where several fields are possible:
 | `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map |
 | `Core.Saturation` | saturation (hyperbolic) kinetics `a s / (K + s)`, shared by enzyme and microbial kinetics |
-| `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time and under bounded disturbances (`Lyapunov/`) |
+| `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time and under bounded disturbances (`Lyapunov/`), the motion of `ẋ = A x` through the matrix exponential (`MatrixExp`) |
 
 ### Where does a new module go?
 

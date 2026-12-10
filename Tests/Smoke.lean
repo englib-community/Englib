@@ -412,6 +412,17 @@ example {x : ℝ → Fin 2 → ℝ}
     Filter.Tendsto (fun t => x t i) Filter.atTop (nhds 0) :=
   msdCert_valid.map_rat.tendsto_zero hx i
 
+/-- That motion exists from every starting state (it is `exp(t A) x₀`), so the
+mass-spring-damper returns to rest from anywhere. -/
+example (x₀ : Fin 2 → ℝ) (i : Fin 2) :
+    Filter.Tendsto (fun t => ContLTI.freeResponse (msdA.map (Rat.cast : ℚ → ℝ)) x₀ t i)
+      Filter.atTop (nhds 0) :=
+  msdCert_valid.map_rat.freeResponse_tendsto_zero x₀ i
+
+/-- With `A = 0` nothing moves: the free response stays at its starting state. -/
+example (x₀ : Fin 2 → ℝ) (t : ℝ) : ContLTI.freeResponse 0 x₀ t = x₀ := by
+  simp [ContLTI.freeResponse]
+
 /-- The certificate does not certify the undamped oscillator. -/
 example : ¬ msdCert.Valid !![(0 : ℚ), 1; -1, 0] := by decide +kernel
 
