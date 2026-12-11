@@ -8,7 +8,7 @@ question it answers. To check your own calculations in a few lines, read
 ## Certificates from any language
 
 The examples below show the same truss and controller certificates written from Python, C++,
-Fortran, Java and Rust. Every one follows the same pattern:
+Fortran, Java, Rust and TypeScript. Every one follows the same pattern:
 
 1. an **untrusted** solver computes a result (here: exact rational
    Gauss–Jordan elimination for a statically determinate Warren truss, the
@@ -22,10 +22,10 @@ Fortran, Java and Rust. Every one follows the same pattern:
 4. it tampers with one force density and confirms the checker rejects it.
 
 The Fortran program writes the same kinds, except the assembly sequence.
-The C++, Java and Rust programs each write four certificates
+The C++, Java, Rust and TypeScript programs each write four certificates
 (`truss-equilibrium`; `truss-stability` twice, with a right inverse and with
 an assembly sequence; `dlti-lyapunov`), check them in one call, and check a
-tampered copy. Python, C++, Java and Rust emit byte-identical equilibrium
+tampered copy. Python, C++, Java, Rust and TypeScript emit byte-identical equilibrium
 certificates, and stability / Lyapunov certificates with the same content as
 `certificates/valid_stability_warren4.json`,
 `certificates/valid_stability_assembly_warren4.json` and
@@ -43,6 +43,7 @@ covers indeterminate trusses and mechanisms.
 | `fortran/` | Fortran 2018 (tested with gfortran) | `int64` rationals, 128-bit overflow detection | `make run` |
 | `java/` | Java ≥ 17 | `BigInteger` rationals | `java WarrenTruss.java 4` |
 | `rust/` | Rust 2021, no crates | checked `i128` rationals | `cargo run --release -- 4` |
+| `typescript/` | TypeScript on Node ≥ 22.18 (runs `.ts` directly), no packages | `BigInt` rationals | `node warren_truss.ts 4` |
 | `python/truss_stability.py` | Python, stdlib only | exact rank analysis | `python3 truss_stability.py` |
 | `python/lyapunov.py` | Python, stdlib only | exact Lyapunov equation + `LDLᵀ` | `python3 lyapunov.py` |
 | `python/lyapunov_continuous.py` | Python, stdlib only | same, continuous time | `python3 lyapunov_continuous.py` |
@@ -52,7 +53,7 @@ covers indeterminate trusses and mechanisms.
 Run everything and check the expected outcomes:
 
 ```bash
-examples/run_all.sh                 # SKIP="java rust" to skip languages
+examples/run_all.sh                 # SKIP="java rust typescript" to skip languages
 ```
 
 The examples locate the repository via `ENGLIB_HOME` (default: `../..`
@@ -222,7 +223,7 @@ series RLC circuit and a coupled 3-state system. An undamped oscillator
 certificates are rejected. The theorems then hold for every **real**
 solution: `V(x(t)) ≤ e^{−2αt} V(x(0))` and convergence to 0. Files:
 `valid_ctlyapunov_*.json`, `invalid_ctlyapunov_{wrong_system,alpha_zero,negative_pivot}.json`.
-The C++, Fortran, Java and Rust examples produce discrete-time certificates only.
+The C++, Fortran, Java, Rust and TypeScript examples produce discrete-time certificates only.
 
 ## Truss design: member strength and buckling
 

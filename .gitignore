@@ -12,6 +12,8 @@ examples/fortran/*.json
 examples/java/*.json
 examples/rust/target/
 examples/rust/*.json
+examples/typescript/*.json
+!examples/typescript/package.json
 __pycache__/
 .ipynb_checkpoints/
 

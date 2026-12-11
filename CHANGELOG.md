@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- TypeScript producer example (`examples/typescript/warren_truss.ts`): the same truss
+  equilibrium, truss stability (right inverse and assembly sequence) and `dlti-lyapunov`
+  certificates as the C++, Java and Rust examples, byte-identical, on exact `BigInt`
+  rationals. No packages and no compiler: Node 22.18 or later runs the file directly. Run by
+  `examples/run_all.sh` and in CI.
 - Passivity certificates: a system that cannot create energy. `Control.Passivity` and
   `Control.Passivity.Continuous` (the positive-real lemma): a certificate (`P ≽ 0` and the
   passivity matrix `≽ 0`) proves the dissipation inequality for the supply rate

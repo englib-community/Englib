@@ -39,7 +39,7 @@ cd examples/python && python3 warren_truss.py 6
 
 Read `python/englib_cert/__init__.py`: the only Englib-specific parts are
 `to_certificate` (about 10 lines) and `check` (calls the CLI). Equivalent
-programs exist in C++, Fortran, Java and Rust under `examples/`. The notebook
+programs exist in C++, Fortran, Java, Rust and TypeScript under `examples/`. The notebook
 `Englib_truss_certificates.ipynb` shows how to certify a **floating-point**
 solution.
 

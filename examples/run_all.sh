@@ -2,7 +2,7 @@
 # Run every Englib example and check expected outcomes.
 #
 #   examples/run_all.sh            # all languages that are installed
-#   SKIP="java rust" examples/run_all.sh
+#   SKIP="java rust typescript" examples/run_all.sh
 #
 # Requires `lake exe cache get && lake build` at the repository root.
 # Languages whose toolchain is missing are skipped (reported, not failed).
@@ -92,6 +92,10 @@ else record java SKIPPED; fi
 if ! skip rust && command -v cargo >/dev/null; then
   (cd "$HERE/rust" && cargo run -q --release -- 4 >/dev/null) && record rust PASS || record rust FAIL
 else record rust SKIPPED; fi
+
+if ! skip typescript && command -v node >/dev/null; then
+  (cd "$HERE/typescript" && node warren_truss.ts 4 >/dev/null) && record typescript PASS || record typescript FAIL
+else record typescript SKIPPED; fi
 
 printf '%s\n' "${summary[@]}"
 exit $fail

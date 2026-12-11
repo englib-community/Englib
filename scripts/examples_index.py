@@ -114,7 +114,7 @@ QUESTIONS = {
     "daily_usage": "Everyday checks in a few lines each: a beam, a column, a pipe, a frame, a "
                    "tank, power plants",
     "warren_truss": "Is a Warren truss in balance? From a solver to a checked certificate, in "
-                    "Python, C++, Fortran, Java and Rust",
+                    "Python, C++, Fortran, Java, Rust and TypeScript",
     "beam_frame": "Are these beams and plane frames in balance and strong enough?",
     "concrete_section": "Is a reinforced concrete section strong enough in bending?",
     "truss_design": "Is a truss design in balance, with every member strong enough and safe "

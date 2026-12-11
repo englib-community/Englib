@@ -15,7 +15,7 @@ Goal: a complete, general and useful community library. Public repository:
 - `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`. Its code is in
   `Englib/Cert/Check.lean`, compiled by `lake build`.
 - `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
-- `python/englib_cert/`: Python producers. `examples/{python,cpp,fortran,java,rust}`: example producers.
+- `python/englib_cert/`: Python producers. `examples/{python,cpp,fortran,java,rust,typescript}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
 - `docs/organization.md` (layout, module template), `docs/roadmap.md`,
   `docs/certificate-format.md`, `docs/paper/`.

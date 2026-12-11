@@ -208,7 +208,7 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - invariant ellipsoids with input bounds (`H∞`, `H₂`, passivity and stability
     certificates, in discrete and continuous time, are done);
   - notebook section rationalising a floating-point LMI solution;
-  - C++/Fortran/Java/Rust producers for `ctlti-lyapunov`;
+  - C++/Fortran/Java/Rust/TypeScript producers for `ctlti-lyapunov`;
 - **Cert**:
   - code generator: `cert.json → Generated/Design.lean` with a
     `decide +kernel` theorem, for kernel-level checking in CI;

@@ -15,7 +15,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Start here
 
 - Everyday checks in a few lines each: a beam, a column, a pipe, a frame, a tank, power plants [`daily_usage.py`](../examples/python/daily_usage.py)
-- Is a Warren truss in balance? From a solver to a checked certificate, in Python, C++, Fortran, Java and Rust [`warren_truss.py`](../examples/python/warren_truss.py)
+- Is a Warren truss in balance? From a solver to a checked certificate, in Python, C++, Fortran, Java, Rust and TypeScript [`warren_truss.py`](../examples/python/warren_truss.py)
 
 ## Beams, columns, frames and trusses
 

@@ -137,7 +137,7 @@ checkers. Domains never import each other (checked in CI); see
 
 ## Certificates from other languages
 
-A program in Python, C++, Fortran, Java, Rust or any other language can write a certificate,
+A program in Python, C++, Fortran, Java, Rust, TypeScript or any other language can write a certificate,
 and Englib checks it. The [list of certificate kinds](docs/certificate-kinds.md) says what each
 kind proves and links an example producer in each language. The exact JSON format is in the
 [certificate format](docs/certificate-format.md).
