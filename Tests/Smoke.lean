@@ -850,6 +850,7 @@ example : intDelay2 (.inl 0) (.inr (1, 0)) = 0 := by decide
 example : intDelay2 (.inr (0, 0)) (.inr (1, 0)) = 1 := by decide
 example : intDelay2 (.inr (1, 0)) (.inl 0) = -1/4 := by decide +kernel
 
+open Matrix in
 /-- Any certificate for that matrix bounds the delayed integrator. -/
 example {c : StateSpace.LyapunovCert (Fin 1 ⊕ Fin 2 × Fin 1) ℚ} (h : c.Valid intDelay2)
     {x : ℕ → Fin 1 → ℚ}
@@ -878,6 +879,7 @@ def halfSwitched : StateSpace.SwitchedLyapunovCert (Fin 2) (Fin 1) ℚ where
 /-- Kernel-checked validity for both modes. -/
 theorem halfSwitched_valid : halfSwitched.Valid halfModes := by decide +kernel
 
+open Matrix in
 /-- Hence every trajectory goes to zero, for every switching sequence. -/
 example {s : ℕ → Fin 2} {x : ℕ → Fin 1 → ℚ} (hx : ∀ k, x (k + 1) = halfModes (s k) *ᵥ x k) :
     Filter.Tendsto (fun k => x k 0) Filter.atTop (nhds 0) :=
