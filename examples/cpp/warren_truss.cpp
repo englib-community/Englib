@@ -2,12 +2,17 @@
 //
 //   make && ./warren_truss [PANELS]
 //
-// Three certificates are produced for a Warren truss and a controller:
+// Certificates produced for a Warren truss, a controller and an oscillator:
 //   * truss-equilibrium: exact solve of the nodal equilibrium equations;
 //   * truss-stability:   exact inverse of the statics matrix [A | E]
 //                        (statically determinate trusses: m + r = d n);
 //   * dlti-lyapunov:     exact Lyapunov certificate for the closed loop of a
-//                        sampled double integrator under state feedback.
+//                        sampled double integrator under state feedback;
+//   * ctlti-lyapunov:    exact Lyapunov certificate for a damped oscillator;
+//   * dlti-bounded-real, ctlti-bounded-real: the H-infinity energy gain of the
+//                        oscillator (sampled and continuous): a floating-point
+//                        Riccati solve, the storage matrix rounded to fractions
+//                        and factorised exactly (the checker never trusts floats).
 // The producers (the untrusted, "imperative" part) use 64-bit rationals with
 // overflow detection. The Lean checker (`scripts/englib-check`) then verifies
 // the certificates independently. A tampered copy shows the rejection path.
@@ -16,8 +21,12 @@
 // not that a physical structure is safe. See DISCLAIMER.md.
 
 #include <algorithm>
+#include <cinttypes>
+#include <cmath>
+#include <optional>
 #include <cstdint>
 #include <deque>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -436,6 +445,275 @@ std::string lyapunovCertificate(const Mat& A) {
          ",\"D1\":" + vectorJson(D1) + ",\"L2\":" + matrixJson(L2) + ",\"D2\":" + vectorJson(D2) + "}";
 }
 
+// Continuous Lyapunov certificate: A^T P + P A = -I, eps = 1/(2 trace P^-1),
+// alpha = 1/(4 trace P), exact LDL^T factorisations.
+std::string ctLyapunovCertificate(const Mat& A) {
+  const int n = (int)A.size(), N = n * n;
+  Mat M(N, std::vector<Rat>(N));
+  std::vector<Rat> rhs(N);
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j) {
+      const int row = i * n + j;
+      for (int k = 0; k < n; ++k) {
+        M[row][k * n + j] = M[row][k * n + j] + A[k][i];
+        M[row][i * n + k] = M[row][i * n + k] + A[k][j];
+      }
+      rhs[row] = Rat(i == j ? -1 : 0);
+    }
+  Mat Minv = inverse(M);
+  Mat P(n, std::vector<Rat>(n));
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j)
+      for (int c = 0; c < N; ++c) P[i][j] = P[i][j] + Minv[i * n + j][c] * rhs[c];
+  Mat Pinv = inverse(P);
+  Rat tr(0), trInv(0);
+  for (int i = 0; i < n; ++i) { tr = tr + P[i][i]; trInv = trInv + Pinv[i][i]; }
+  const Rat eps = Rat(1) / (Rat(2) * trInv), alpha = Rat(1) / (Rat(4) * tr);
+  Mat AtP = matmul(transpose(A), P), PA = matmul(P, A), M1 = P, M2 = P;
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j) {
+      M1[i][j] = P[i][j] - (i == j ? eps : Rat(0));
+      M2[i][j] = -(AtP[i][j] + PA[i][j]) - Rat(2) * alpha * P[i][j];
+    }
+  Mat L1, L2;
+  std::vector<Rat> D1, D2;
+  ldl(M1, L1, D1);
+  ldl(M2, L2, D2);
+  return "{\"kind\":\"ctlti-lyapunov\",\"A\":" + matrixJson(A) + ",\"P\":" + matrixJson(P) +
+         ",\"epsilon\":" + eps.json() + ",\"alpha\":" + alpha.json() + ",\"L1\":" + matrixJson(L1) +
+         ",\"D1\":" + vectorJson(D1) + ",\"L2\":" + matrixJson(L2) + ",\"D2\":" + vectorJson(D2) + "}";
+}
+
+// ---- H-infinity (bounded-real) certificates: floating-point Riccati solve, exact check ----
+
+// Doubling steps; bisection steps on gamma; relative margin on gamma^2; grids of gamma^2 and P.
+constexpr int SDA_ITERATIONS = 100, BISECTION_STEPS = 30;
+constexpr double GAMMA2_MARGIN = 0.01;
+constexpr int64_t GAMMA2_GRID = 10000, P_GRID = 10000;
+// Strict margins delta tried in the Riccati equation, and the one used to estimate gamma.
+constexpr double DELTAS[] = {1e-3, 1e-2, 1e-4};
+constexpr double ESTIMATE_DELTA = 1e-6;
+
+using FMat = std::vector<std::vector<double>>;
+
+FMat fmat(const Mat& X) {
+  FMat Y(X.size(), std::vector<double>(X[0].size()));
+  for (size_t i = 0; i < X.size(); ++i)
+    for (size_t j = 0; j < X[0].size(); ++j) Y[i][j] = (double)X[i][j].num / (double)X[i][j].den;
+  return Y;
+}
+FMat fmm(const FMat& X, const FMat& Y) {
+  FMat Z(X.size(), std::vector<double>(Y[0].size(), 0.0));
+  for (size_t i = 0; i < X.size(); ++i)
+    for (size_t k = 0; k < Y.size(); ++k)
+      for (size_t j = 0; j < Y[0].size(); ++j) Z[i][j] += X[i][k] * Y[k][j];
+  return Z;
+}
+FMat ftr(const FMat& X) {
+  FMat T(X[0].size(), std::vector<double>(X.size()));
+  for (size_t i = 0; i < X.size(); ++i)
+    for (size_t j = 0; j < X[0].size(); ++j) T[j][i] = X[i][j];
+  return T;
+}
+// X + s Y with s = +1 or -1.
+FMat fcomb(const FMat& X, int s, const FMat& Y) {
+  FMat Z = X;
+  for (size_t i = 0; i < X.size(); ++i)
+    for (size_t j = 0; j < X[0].size(); ++j) Z[i][j] = s > 0 ? X[i][j] + Y[i][j] : X[i][j] - Y[i][j];
+  return Z;
+}
+FMat feye(size_t n) {
+  FMat I(n, std::vector<double>(n, 0.0));
+  for (size_t i = 0; i < n; ++i) I[i][i] = 1.0;
+  return I;
+}
+double amax(const FMat& X) {
+  double m = 0;
+  for (const auto& r : X)
+    for (double v : r) m = std::max(m, std::fabs(v));
+  return m;
+}
+
+// Inverse by Gauss-Jordan elimination with partial pivoting; nullopt when singular.
+std::optional<FMat> finv(const FMat& A) {
+  const size_t n = A.size();
+  FMat m = A;
+  for (size_t i = 0; i < n; ++i) { m[i].resize(2 * n, 0.0); m[i][n + i] = 1.0; }
+  for (size_t c = 0; c < n; ++c) {
+    size_t piv = c;
+    for (size_t r = c + 1; r < n; ++r)
+      if (std::fabs(m[r][c]) > std::fabs(m[piv][c])) piv = r;
+    if (m[piv][c] == 0.0) return std::nullopt;
+    std::swap(m[c], m[piv]);
+    const double p = m[c][c];
+    for (size_t j = 0; j < 2 * n; ++j) m[c][j] = m[c][j] / p;
+    for (size_t r = 0; r < n; ++r) {
+      if (r == c) continue;
+      const double f = m[r][c];
+      for (size_t j = 0; j < 2 * n; ++j) m[r][j] = m[r][j] - f * m[c][j];
+    }
+  }
+  FMat inv(n);
+  for (size_t i = 0; i < n; ++i) inv[i].assign(m[i].begin() + n, m[i].end());
+  return inv;
+}
+
+// Whether a symmetric float matrix is positive definite (Cholesky).
+bool cholOk(const FMat& M) {
+  const size_t n = M.size();
+  FMat L(n, std::vector<double>(n, 0.0));
+  for (size_t j = 0; j < n; ++j) {
+    double d = M[j][j];
+    for (size_t k = 0; k < j; ++k) d -= L[j][k] * L[j][k];
+    if (!(d > 0)) return false;
+    L[j][j] = std::sqrt(d);
+    for (size_t i = j + 1; i < n; ++i) {
+      double x = M[i][j];
+      for (size_t k = 0; k < j; ++k) x -= L[i][k] * L[j][k];
+      L[i][j] = x / L[j][j];
+    }
+  }
+  return true;
+}
+
+struct FSys { FMat A, B, C, D; };
+
+// The bounded-real storage P for gamma^2 = g2 (floats): the stabilising solution of
+// P = A^T P A + Q + X R^-1 X^T, X = A^T P B + C^T D, R = g2 I - B^T P B - D^T D,
+// Q = C^T C + delta I, by the structure-preserving doubling algorithm; nullopt when it fails.
+std::optional<FMat> sda(const FSys& s, double g2, double delta) {
+  const FMat &A = s.A, &B = s.B, &C = s.C, &D = s.D;
+  const size_t n = A.size();
+  const FMat I = feye(n), DtD = fmm(ftr(D), D);
+  FMat Rb = DtD;
+  for (size_t i = 0; i < Rb.size(); ++i)
+    for (size_t j = 0; j < Rb.size(); ++j) Rb[i][j] = DtD[i][j] - (i == j ? g2 : 0.0);
+  const auto Rbi = finv(Rb);
+  if (!Rbi) return std::nullopt;
+  const FMat S = fmm(ftr(C), D);
+  FMat dI = I;
+  for (auto& r : dI)
+    for (double& v : r) v = delta * v;
+  const FMat Q = fcomb(fmm(ftr(C), C), 1, dI);
+  FMat Ak = fcomb(A, -1, fmm(fmm(B, *Rbi), ftr(S)));
+  FMat Gk = fmm(fmm(B, *Rbi), ftr(B));
+  FMat Hk = fcomb(Q, -1, fmm(fmm(S, *Rbi), ftr(S)));
+  bool converged = false;
+  for (int it = 0; it < SDA_ITERATIONS && !converged; ++it) {
+    const auto W = finv(fcomb(I, 1, fmm(Gk, Hk)));
+    if (!W) return std::nullopt;
+    const FMat AW = fmm(Ak, *W), An = fmm(AW, Ak);
+    const FMat Gn = fcomb(Gk, 1, fmm(fmm(AW, Gk), ftr(Ak)));
+    const FMat Hn = fcomb(Hk, 1, fmm(fmm(ftr(Ak), Hk), fmm(*W, Ak)));
+    const double size = amax(Hn);
+    if (!std::isfinite(size) || size > 1e12) return std::nullopt;
+    converged = amax(fcomb(Hn, -1, Hk)) <= 1e-13 * size;
+    Ak = An; Gk = Gn; Hk = Hn;
+  }
+  if (!converged) return std::nullopt;
+  FMat P(n, std::vector<double>(n));
+  for (size_t i = 0; i < n; ++i)
+    for (size_t j = 0; j < n; ++j) P[i][j] = (Hk[i][j] + Hk[j][i]) / 2;
+  const FMat BtPB = fmm(fmm(ftr(B), P), B);
+  FMat R = BtPB;
+  for (size_t i = 0; i < R.size(); ++i)
+    for (size_t j = 0; j < R.size(); ++j) R[i][j] = (i == j ? g2 : 0.0) - BtPB[i][j] - DtD[i][j];
+  if (!cholOk(R) || !cholOk(P)) return std::nullopt;
+  const auto Ri = finv(R);
+  if (!Ri) return std::nullopt;
+  const FMat X = fcomb(fmm(fmm(ftr(A), P), B), 1, S);
+  const FMat res = fcomb(fcomb(fcomb(fmm(fmm(ftr(A), P), A), 1, Q), 1, fmm(fmm(X, *Ri), ftr(X))), -1, P);
+  if (amax(res) > 1e-9 * amax(P)) return std::nullopt;
+  return P;
+}
+
+// Floating-point estimate of the H-infinity norm: bisection on whether the Riccati solve settles.
+double hinfEstimate(const FSys& s) {
+  double lo = 0, hi = 1;
+  while (!sda(s, hi * hi, ESTIMATE_DELTA)) {
+    hi *= 2;
+    if (hi > 1e9) throw std::runtime_error("no finite gain found (is A unstable?)");
+  }
+  for (int k = 0; k < BISECTION_STEPS; ++k) {
+    const double mid = (lo + hi) / 2;
+    if (sda(s, mid * mid, ESTIMATE_DELTA)) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+
+// Cayley transform (alpha = 1): a discrete system with the same H-infinity norm and storage.
+FSys cayley(const FSys& s) {
+  const FMat I = feye(s.A.size());
+  const auto Fm = finv(fcomb(I, -1, s.A));
+  if (!Fm) throw std::runtime_error("I - A is singular");
+  const double r = std::sqrt(2.0);
+  FMat Bd = fmm(*Fm, s.B), CF = fmm(s.C, *Fm), Cd = CF;
+  for (auto& row : Bd)
+    for (double& v : row) v = r * v;
+  for (auto& row : Cd)
+    for (double& v : row) v = r * v;
+  return {fmm(fcomb(I, 1, s.A), *Fm), Bd, Cd, fcomb(s.D, 1, fmm(CF, s.B))};
+}
+
+// The exact bounded-real matrix (discrete or continuous).
+Mat brMatrix(const Mat& A, const Mat& B, const Mat& C, const Mat& D, const Mat& P, Rat g2, bool ct) {
+  const size_t n = A.size(), m = B[0].size();
+  const Mat CtC = matmul(transpose(C), C), CtD = matmul(transpose(C), D), DtD = matmul(transpose(D), D);
+  const Mat AtP = matmul(transpose(A), P), AtPA = matmul(AtP, A), AtPB = matmul(AtP, B);
+  const Mat PA = matmul(P, A), PB = matmul(P, B), BtPB = matmul(matmul(transpose(B), P), B);
+  Mat M(n + m, std::vector<Rat>(n + m));
+  for (size_t i = 0; i < n; ++i) {
+    for (size_t j = 0; j < n; ++j)
+      M[i][j] = ct ? -(AtP[i][j] + PA[i][j]) - CtC[i][j] : P[i][j] - AtPA[i][j] - CtC[i][j];
+    for (size_t j = 0; j < m; ++j) M[n + j][i] = M[i][n + j] = -((ct ? PB[i][j] : AtPB[i][j]) + CtD[i][j]);
+  }
+  for (size_t i = 0; i < m; ++i)
+    for (size_t j = 0; j < m; ++j) {
+      const Rat g = i == j ? g2 : Rat(0);
+      M[n + i][n + j] = ct ? g - DtD[i][j] : g - (BtPB[i][j] + DtD[i][j]);
+    }
+  return M;
+}
+
+// Bounded-real certificate: the energy gain from w to z is at most gamma (gamma^2 rounded up on a grid).
+std::string boundedRealCertificate(const Mat& A, const Mat& B, const Mat& C, const Mat& D, bool ct) {
+  FSys f{fmat(A), fmat(B), fmat(C), fmat(D)};
+  const FSys s = ct ? cayley(f) : f;
+  const double est = hinfEstimate(s);
+  const Rat g2((int64_t)std::ceil(est * est * (1 + GAMMA2_MARGIN) * GAMMA2_GRID), GAMMA2_GRID);
+  const size_t n = A.size();
+  for (double delta : DELTAS) {
+    const auto Pf = sda(s, (double)g2.num / (double)g2.den, delta);
+    if (!Pf) continue;
+    auto round = [](double v) { return Rat((int64_t)std::floor(v * P_GRID + 0.5), P_GRID); };
+    Mat P(n, std::vector<Rat>(n));
+    for (size_t i = 0; i < n; ++i)
+      for (size_t j = 0; j < n; ++j) P[i][j] = (round((*Pf)[i][j]) + round((*Pf)[j][i])) / Rat(2);
+    Mat L0, LM;
+    std::vector<Rat> D0, DM;
+    try {
+      ldl(P, L0, D0);
+      ldl(brMatrix(A, B, C, D, P, g2, ct), LM, DM);
+    } catch (const std::runtime_error&) {
+      continue;
+    }
+    return std::string("{\"kind\":\"") + (ct ? "ctlti" : "dlti") + "-bounded-real\",\"A\":" +
+           matrixJson(A) + ",\"B\":" + matrixJson(B) + ",\"C\":" + matrixJson(C) + ",\"D\":" +
+           matrixJson(D) + ",\"P\":" + matrixJson(P) + ",\"gamma2\":" + g2.json() + ",\"L0\":" +
+           matrixJson(L0) + ",\"D0\":" + vectorJson(D0) + ",\"LM\":" + matrixJson(LM) + ",\"DM\":" +
+           vectorJson(DM) + "}";
+  }
+  throw std::runtime_error("no bounded-real certificate found");
+}
+
+// A damped oscillator (omega0^2 = 4, 2 zeta omega0 = 2, zeta = 1/2) pushed by w, position out:
+// continuous (x' = v, v' = -4x - 2v + w) or sampled (h = 1/10, semi-implicit Euler).
+std::vector<Mat> oscillator(bool sampled) {
+  const Mat C = {{Rat(1), Rat(0)}}, D = {{Rat(0)}};
+  if (!sampled) return {{{Rat(0), Rat(1)}, {Rat(-4), Rat(-2)}}, {{Rat(0)}, {Rat(1)}}, C, D};
+  return {{{Rat(24, 25), Rat(2, 25)}, {Rat(-2, 5), Rat(4, 5)}}, {{Rat(1, 100)}, {Rat(1, 10)}}, C, D};
+}
+
 // Closed loop A - B K of the sampled double integrator (h = 1, K = (1/4, 7/8)).
 Mat doubleIntegratorClosedLoop() {
   const Rat h(1), k1(1, 4), k2(7, 8);
@@ -456,15 +734,29 @@ int main(int argc, char** argv) {
     std::ofstream("warren_cpp_stability.json") << stabilityCertificate(t);
     std::ofstream("warren_cpp_assembly.json") << assemblyCertificate(t);
     std::ofstream("lyapunov_cpp.json") << lyapunovCertificate(doubleIntegratorClosedLoop());
+    const auto osc = oscillator(false), sampled = oscillator(true);
+    std::ofstream("ctlyapunov_cpp.json") << ctLyapunovCertificate(osc[0]);
+    const std::string br = boundedRealCertificate(sampled[0], sampled[1], sampled[2], sampled[3], false);
+    std::ofstream("bounded_real_cpp.json") << br;
+    std::ofstream("bounded_real_ct_cpp.json") << boundedRealCertificate(osc[0], osc[1], osc[2], osc[3], true);
+    // tamper: claim a 10 % smaller gamma^2 with the same storage matrix
+    const size_t at = br.find("\"gamma2\":") + 9, end = br.find('}', at) + 1;
+    int64_t gn = 0, gd = 0;
+    std::sscanf(br.c_str() + at, "{\"num\":%" SCNd64 ",\"den\":%" SCNd64 "}", &gn, &gd);
+    std::ofstream("bounded_real_cpp_tampered.json") << br.substr(0, at) + Rat(gn * 9, gd * 10).json() + br.substr(end);
   } catch (const std::exception& e) {
     std::cerr << "solver error: " << e.what() << "\n";
     return 2;
   }
   const std::string checker = root + "/scripts/englib-check";
-  int good = std::system((checker + " warren_cpp.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json").c_str());
+  int good = std::system((checker + " warren_cpp.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json"
+                                    " ctlyapunov_cpp.json bounded_real_cpp.json bounded_real_ct_cpp.json").c_str());
   int bad = std::system((checker + " warren_cpp_tampered.json").c_str());
-  bool ok = WIFEXITED(good) && WEXITSTATUS(good) == 0 && WIFEXITED(bad) && WEXITSTATUS(bad) == 1;
-  std::cout << (ok ? "as expected: equilibrium, stability (inverse and assembly) and Lyapunov certificates verified, tampered rejected\n"
+  int badGain = std::system((checker + " bounded_real_cpp_tampered.json").c_str());
+  bool ok = WIFEXITED(good) && WEXITSTATUS(good) == 0 && WIFEXITED(bad) && WEXITSTATUS(bad) == 1 &&
+            WIFEXITED(badGain) && WEXITSTATUS(badGain) == 1;
+  std::cout << (ok ? "as expected: equilibrium, stability (inverse and assembly), Lyapunov (discrete and continuous) and"
+                     " H-infinity (discrete and continuous) certificates verified, tampered rejected\n"
                    : "UNEXPECTED checker result\n");
   return ok ? 0 : 1;
 }

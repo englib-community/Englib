@@ -4,7 +4,10 @@
 //
 // Produces a truss-equilibrium certificate (exact solve), two truss-stability certificates
 // (exact inverse of the statics matrix [A | E] for determinate trusses, and an assembly
-// sequence) and a dlti-lyapunov certificate (closed-loop double integrator).
+// sequence), a dlti-lyapunov certificate (closed-loop double integrator), a ctlti-lyapunov
+// certificate and two H∞ certificates (dlti-bounded-real and ctlti-bounded-real) for a damped
+// oscillator. The H∞ producer solves a Riccati equation in floating point, rounds the storage
+// matrix to fractions and factorises exactly: the checker never trusts the floats.
 //
 // No dependencies: exact rationals on the built-in BigInt, so nothing can overflow or round.
 // The same code runs in a browser (without the file writing and the check at the end), so a
@@ -343,6 +346,224 @@ function doubleIntegratorClosedLoop(): Mat {
   return [[ONE.sub(b0.mul(k1)), h.sub(b0.mul(k2))], [ZERO.sub(b1.mul(k1)), ONE.sub(b1.mul(k2))]];
 }
 
+/** Continuous Lyapunov certificate: `AᵀP + PA = −I`, `ε = 1/(2 trace P⁻¹)`,
+ * `α = 1/(4 trace P)`. */
+function ctLyapunovCertificate(A: Mat): string {
+  const n = A.length, size = n * n;
+  const M = zeros(size, size);
+  const rhs: Rat[] = [];
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const row = i * n + j;
+      for (let k = 0; k < n; k++) {
+        M[row][k * n + j] = M[row][k * n + j].add(A[k][i]);
+        M[row][i * n + k] = M[row][i * n + k].add(A[k][j]);
+      }
+      rhs.push(i === j ? Rat.of(-1) : ZERO);
+    }
+  const Minv = inverse(M);
+  const P = zeros(n, n);
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++)
+      for (let c = 0; c < size; c++) P[i][j] = P[i][j].add(Minv[i * n + j][c].mul(rhs[c]));
+  const Pinv = inverse(P);
+  let tr = ZERO, trInv = ZERO;
+  for (let i = 0; i < n; i++) { tr = tr.add(P[i][i]); trInv = trInv.add(Pinv[i][i]); }
+  const eps = ONE.div(Rat.of(2).mul(trInv)), alpha = ONE.div(Rat.of(4).mul(tr));
+  const AtP = matmul(transpose(A), P), PA = matmul(P, A);
+  const M1 = P.map((row, i) => row.map((x, j) => x.sub(i === j ? eps : ZERO)));
+  const M2 = P.map((row, i) => row.map((x, j) =>
+    AtP[i][j].add(PA[i][j]).neg().sub(Rat.of(2).mul(alpha).mul(x))));
+  const f1 = ldl(M1), f2 = ldl(M2);
+  return `{"kind":"ctlti-lyapunov","A":${matrix(A)},"P":${matrix(P)},"epsilon":${eps.json()},` +
+    `"alpha":${alpha.json()},"L1":${matrix(f1.L)},"D1":${vector(f1.D)},"L2":${matrix(f2.L)},` +
+    `"D2":${vector(f2.D)}}`;
+}
+
+// ---- H∞ (bounded-real) certificates: floating-point Riccati solve, exact check ----
+
+/** Doubling steps; bisection steps on γ; relative margin on γ²; grids of γ² and of `P`. */
+const SDA_ITERATIONS = 100, BISECTION_STEPS = 30, GAMMA2_MARGIN = 0.01;
+const GAMMA2_GRID = 10000, P_GRID = 10000;
+/** Strict margins `δ` tried in the Riccati equation, and the one used to estimate γ. */
+const DELTAS = [1e-3, 1e-2, 1e-4], ESTIMATE_DELTA = 1e-6;
+
+type FMat = number[][];
+const fmat = (X: Mat): FMat => X.map((r) => r.map((x) => Number(x.num) / Number(x.den)));
+function fmm(X: FMat, Y: FMat): FMat {
+  const Z = X.map(() => Y[0].map(() => 0));
+  for (let i = 0; i < X.length; i++)
+    for (let k = 0; k < Y.length; k++)
+      for (let j = 0; j < Y[0].length; j++) Z[i][j] += X[i][k] * Y[k][j];
+  return Z;
+}
+const ftr = (X: FMat): FMat => X[0].map((_, j) => X.map((r) => r[j]));
+const fadd = (X: FMat, Y: FMat): FMat => X.map((r, i) => r.map((v, j) => v + Y[i][j]));
+const fsub = (X: FMat, Y: FMat): FMat => X.map((r, i) => r.map((v, j) => v - Y[i][j]));
+const feye = (n: number): FMat =>
+  Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+const amax = (X: FMat): number => Math.max(...X.map((r) => Math.max(...r.map(Math.abs))));
+
+/** Inverse by Gauss-Jordan elimination with partial pivoting; `null` when singular. */
+function finv(A: FMat): FMat | null {
+  const n = A.length;
+  const m = A.map((r, i) => [...r, ...feye(n)[i]]);
+  for (let c = 0; c < n; c++) {
+    let piv = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[piv][c])) piv = r;
+    if (m[piv][c] === 0) return null;
+    [m[c], m[piv]] = [m[piv], m[c]];
+    const p = m[c][c];
+    m[c] = m[c].map((v) => v / p);
+    for (let r = 0; r < n; r++)
+      if (r !== c) { const f = m[r][c]; m[r] = m[r].map((v, j) => v - f * m[c][j]); }
+  }
+  return m.map((r) => r.slice(n));
+}
+
+/** Whether a symmetric float matrix is positive definite (Cholesky). */
+function cholOk(M: FMat): boolean {
+  const n = M.length;
+  const L = zeros(n, n).map((r) => r.map(() => 0));
+  for (let j = 0; j < n; j++) {
+    let d = M[j][j];
+    for (let k = 0; k < j; k++) d -= L[j][k] ** 2;
+    if (!(d > 0)) return false;
+    L[j][j] = Math.sqrt(d);
+    for (let i = j + 1; i < n; i++) {
+      let x = M[i][j];
+      for (let k = 0; k < j; k++) x -= L[i][k] * L[j][k];
+      L[i][j] = x / L[j][j];
+    }
+  }
+  return true;
+}
+
+/** The bounded-real storage `P` for `γ² = g2` (floats): the stabilising solution of
+ * `P = AᵀPA + Q + X R⁻¹ Xᵀ`, `X = AᵀPB + CᵀD`, `R = γ²I − BᵀPB − DᵀD`, `Q = CᵀC + δI`, by the
+ * structure-preserving doubling algorithm. `null` when it fails (then γ is too small). */
+function sda(A: FMat, B: FMat, C: FMat, D: FMat, g2: number, delta: number): FMat | null {
+  const n = A.length, I = feye(n);
+  const DtD = fmm(ftr(D), D);
+  const Rbi = finv(DtD.map((r, i) => r.map((v, j) => v - (i === j ? g2 : 0))));
+  if (Rbi === null) return null;
+  const S = fmm(ftr(C), D);
+  const Q = fadd(fmm(ftr(C), C), I.map((r) => r.map((v) => delta * v)));
+  let Ak = fsub(A, fmm(fmm(B, Rbi), ftr(S)));
+  let Gk = fmm(fmm(B, Rbi), ftr(B));
+  let Hk = fsub(Q, fmm(fmm(S, Rbi), ftr(S)));
+  let converged = false;
+  for (let it = 0; it < SDA_ITERATIONS && !converged; it++) {
+    const W = finv(fadd(I, fmm(Gk, Hk)));
+    if (W === null) return null;
+    const AW = fmm(Ak, W);
+    const An = fmm(AW, Ak);
+    const Gn = fadd(Gk, fmm(fmm(AW, Gk), ftr(Ak)));
+    const Hn = fadd(Hk, fmm(fmm(ftr(Ak), Hk), fmm(W, Ak)));
+    const size = amax(Hn);
+    if (!Number.isFinite(size) || size > 1e12) return null;
+    converged = amax(fsub(Hn, Hk)) <= 1e-13 * size;
+    [Ak, Gk, Hk] = [An, Gn, Hn];
+  }
+  if (!converged) return null;
+  const P = Hk.map((r, i) => r.map((v, j) => (v + Hk[j][i]) / 2));
+  const BtPB = fmm(fmm(ftr(B), P), B);
+  const R = BtPB.map((r, i) => r.map((v, j) => (i === j ? g2 : 0) - v - DtD[i][j]));
+  if (!cholOk(R) || !cholOk(P)) return null;
+  const Ri = finv(R);
+  if (Ri === null) return null;
+  const X = fadd(fmm(fmm(ftr(A), P), B), S);
+  const res = fsub(fadd(fadd(fmm(fmm(ftr(A), P), A), Q), fmm(fmm(X, Ri), ftr(X))), P);
+  return amax(res) > 1e-9 * amax(P) ? null : P;
+}
+
+/** Floating-point estimate of the H∞ norm: bisection on whether the Riccati solve settles. */
+function hinfEstimate(A: FMat, B: FMat, C: FMat, D: FMat): number {
+  let lo = 0, hi = 1;
+  while (sda(A, B, C, D, hi * hi, ESTIMATE_DELTA) === null) {
+    hi *= 2;
+    if (hi > 1e9) throw new Error("no finite gain found (is A unstable?)");
+  }
+  for (let k = 0; k < BISECTION_STEPS; k++) {
+    const mid = (lo + hi) / 2;
+    if (sda(A, B, C, D, mid * mid, ESTIMATE_DELTA) !== null) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+
+/** Cayley transform (`α = 1`): a discrete system with the same H∞ norm and storage matrix. */
+function cayley(A: FMat, B: FMat, C: FMat, D: FMat): FMat[] {
+  const n = A.length, I = feye(n);
+  const Fm = finv(fsub(I, A));
+  if (Fm === null) throw new Error("I − A is singular");
+  const Ad = fmm(fadd(I, A), Fm);
+  const r = Math.sqrt(2);
+  const Bd = fmm(Fm, B).map((row) => row.map((v) => r * v));
+  const CF = fmm(C, Fm);
+  const Cd = CF.map((row) => row.map((v) => r * v));
+  const CFB = fmm(CF, B);
+  return [Ad, Bd, Cd, D.map((row, i) => row.map((v, j) => v + CFB[i][j]))];
+}
+
+/** The exact bounded-real matrix (discrete or continuous). */
+function brMatrix(A: Mat, B: Mat, C: Mat, D: Mat, P: Mat, g2: Rat, ct: boolean): Mat {
+  const n = A.length, m = B[0].length;
+  const CtC = matmul(transpose(C), C), CtD = matmul(transpose(C), D);
+  const DtD = matmul(transpose(D), D);
+  let TL: Mat, TR: Mat, BR: Mat;
+  if (ct) {
+    const AtP = matmul(transpose(A), P), PA = matmul(P, A), PB = matmul(P, B);
+    TL = AtP.map((r, i) => r.map((v, j) => v.add(PA[i][j]).neg().sub(CtC[i][j])));
+    TR = PB.map((r, i) => r.map((v, j) => v.add(CtD[i][j]).neg()));
+    BR = DtD.map((r, i) => r.map((v, j) => (i === j ? g2 : ZERO).sub(v)));
+  } else {
+    const AtPA = matmul(matmul(transpose(A), P), A), AtPB = matmul(matmul(transpose(A), P), B);
+    const BtPB = matmul(matmul(transpose(B), P), B);
+    TL = P.map((r, i) => r.map((v, j) => v.sub(AtPA[i][j]).sub(CtC[i][j])));
+    TR = AtPB.map((r, i) => r.map((v, j) => v.add(CtD[i][j]).neg()));
+    BR = BtPB.map((r, i) => r.map((v, j) => (i === j ? g2 : ZERO).sub(v).sub(DtD[i][j])));
+  }
+  const TRt = transpose(TR);
+  return [...TL.map((r, i) => [...r, ...TR[i]]), ...BR.map((r, i) => [...TRt[i], ...r])];
+}
+
+/** Bounded-real certificate: the energy gain from `w` to `z` is at most γ, γ² rounded up
+ * on a grid with a relative margin. Throws when no certificate is found. */
+function boundedRealCertificate(A: Mat, B: Mat, C: Mat, D: Mat, ct: boolean): string {
+  const f = [fmat(A), fmat(B), fmat(C), fmat(D)];
+  const [Ad, Bd, Cd, Dd] = ct ? cayley(f[0], f[1], f[2], f[3]) : f;
+  const est = hinfEstimate(Ad, Bd, Cd, Dd);
+  const g2 = new Rat(BigInt(Math.ceil(est * est * (1 + GAMMA2_MARGIN) * GAMMA2_GRID)),
+    BigInt(GAMMA2_GRID));
+  for (const delta of DELTAS) {
+    const Pf = sda(Ad, Bd, Cd, Dd, Number(g2.num) / Number(g2.den), delta);
+    if (Pf === null) continue;
+    const Pr = Pf.map((r) => r.map((v) =>
+      new Rat(BigInt(Math.floor(v * P_GRID + 0.5)), BigInt(P_GRID))));
+    const P = Pr.map((r, i) => r.map((v, j) => v.add(Pr[j][i]).div(Rat.of(2))));
+    let f0, fm;
+    try {
+      f0 = ldl(P);
+      fm = ldl(brMatrix(A, B, C, D, P, g2, ct));
+    } catch {
+      continue;
+    }
+    return `{"kind":"${ct ? "ctlti" : "dlti"}-bounded-real","A":${matrix(A)},"B":${matrix(B)},` +
+      `"C":${matrix(C)},"D":${matrix(D)},"P":${matrix(P)},"gamma2":${g2.json()},` +
+      `"L0":${matrix(f0.L)},"D0":${vector(f0.D)},"LM":${matrix(fm.L)},"DM":${vector(fm.D)}}`;
+  }
+  throw new Error("no bounded-real certificate found");
+}
+
+/** A damped oscillator (`ω₀² = 4`, `2ζω₀ = 2`, `ζ = 1/2`) pushed by `w`, position out:
+ * continuous (`ẋ = v`, `v̇ = −4x − 2v + w`) and sampled (`h = 1/10`, semi-implicit Euler). */
+function oscillator(sampled: boolean): Mat[] {
+  const r = (a: number, b: number = 1): Rat => new Rat(BigInt(a), BigInt(b));
+  const C = [[ONE, ZERO]], D = [[ZERO]];
+  if (!sampled) return [[[ZERO, ONE], [r(-4), r(-2)]], [[ZERO], [ONE]], C, D];
+  return [[[r(24, 25), r(2, 25)], [r(-2, 5), r(4, 5)]], [[r(1, 100)], [r(1, 10)]], C, D];
+}
+
 /** Run englib-check on the files; returns its exit status. */
 function check(root: string, ...files: string[]): number {
   const p = spawnSync(`${root}/scripts/englib-check`, files, { stdio: "inherit" });
@@ -360,13 +581,25 @@ function main(): number {
   writeFileSync("warren_ts_stability.json", stabilityCertificate(t));
   writeFileSync("warren_ts_assembly.json", assemblyCertificate(t));
   writeFileSync("lyapunov_ts.json", lyapunovCertificate(doubleIntegratorClosedLoop()));
+  const osc = oscillator(false), sampled = oscillator(true);
+  writeFileSync("ctlyapunov_ts.json", ctLyapunovCertificate(osc[0]));
+  const br = boundedRealCertificate(sampled[0], sampled[1], sampled[2], sampled[3], false);
+  writeFileSync("bounded_real_ts.json", br);
+  writeFileSync("bounded_real_ct_ts.json",
+    boundedRealCertificate(osc[0], osc[1], osc[2], osc[3], true));
+  // tamper: claim a 10 % smaller γ² with the same storage matrix
+  const cert = JSON.parse(br);
+  const g2 = new Rat(BigInt(cert.gamma2.num) * 9n, BigInt(cert.gamma2.den) * 10n);
+  cert.gamma2 = JSON.parse(g2.json());
+  writeFileSync("bounded_real_ts_tampered.json", JSON.stringify(cert));
   const good = check(root, "warren_ts.json", "warren_ts_stability.json", "warren_ts_assembly.json",
-    "lyapunov_ts.json");
+    "lyapunov_ts.json", "ctlyapunov_ts.json", "bounded_real_ts.json", "bounded_real_ct_ts.json");
   const bad = check(root, "warren_ts_tampered.json");
-  const ok = good === 0 && bad === 1;
+  const badGain = check(root, "bounded_real_ts_tampered.json");
+  const ok = good === 0 && bad === 1 && badGain === 1;
   console.log(ok
-    ? "as expected: equilibrium, stability (inverse and assembly) and Lyapunov certificates " +
-      "verified, tampered rejected"
+    ? "as expected: equilibrium, stability (inverse and assembly), Lyapunov (discrete and " +
+      "continuous) and H∞ (discrete and continuous) certificates verified, tampered rejected"
     : "UNEXPECTED checker result");
   return ok ? 0 : 1;
 }

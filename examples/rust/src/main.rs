@@ -4,7 +4,11 @@
 //!
 //! Produces a truss-equilibrium certificate (exact solve), a truss-stability
 //! certificate (exact inverse of the statics matrix [A | E], determinate
-//! trusses) and a dlti-lyapunov certificate (closed-loop double integrator).
+//! trusses), a dlti-lyapunov certificate (closed-loop double integrator), a
+//! ctlti-lyapunov certificate and two H-infinity certificates (dlti-bounded-real
+//! and ctlti-bounded-real) for a damped oscillator. The H-infinity producer
+//! solves a Riccati equation in floating point, rounds the storage matrix to
+//! fractions and factorises exactly: the checker never trusts the floats.
 //!
 //! No external crates: a small `i128` rational with checked arithmetic (panics
 //! on overflow instead of silently wrapping). The Lean checker independently
@@ -553,6 +557,319 @@ fn double_integrator_closed_loop() -> Mat {
     vec![vec![Rat::int(1) - b0 * k1, h - b0 * k2], vec![Rat::int(0) - b1 * k1, Rat::int(1) - b1 * k2]]
 }
 
+/// Continuous Lyapunov certificate: A^T P + P A = -I, eps = 1/(2 trace P^-1), alpha = 1/(4 trace P).
+fn ct_lyapunov_certificate(a: &[Vec<Rat>]) -> Result<String, String> {
+    let n = a.len();
+    let size = n * n;
+    let mut m = vec![vec![Rat::int(0); size]; size];
+    let mut rhs = vec![Rat::int(0); size];
+    for i in 0..n {
+        for j in 0..n {
+            let row = i * n + j;
+            for k in 0..n {
+                m[row][k * n + j] = m[row][k * n + j] + a[k][i];
+                m[row][i * n + k] = m[row][i * n + k] + a[k][j];
+            }
+            rhs[row] = Rat::int(if i == j { -1 } else { 0 });
+        }
+    }
+    let minv = inverse(&m)?;
+    let mut p = vec![vec![Rat::int(0); n]; n];
+    for i in 0..n {
+        for j in 0..n {
+            for c in 0..size {
+                p[i][j] = p[i][j] + minv[i * n + j][c] * rhs[c];
+            }
+        }
+    }
+    let pinv = inverse(&p)?;
+    let tr = (0..n).fold(Rat::int(0), |acc, i| acc + p[i][i]);
+    let tr_inv = (0..n).fold(Rat::int(0), |acc, i| acc + pinv[i][i]);
+    let eps = Rat::int(1) / (Rat::int(2) * tr_inv);
+    let alpha = Rat::int(1) / (Rat::int(4) * tr);
+    let (atp, pa) = (matmul(&transpose(a), &p), matmul(&p, a));
+    let m1: Mat = (0..n).map(|i| (0..n).map(|j| p[i][j] - if i == j { eps } else { Rat::int(0) }).collect()).collect();
+    let m2: Mat =
+        (0..n).map(|i| (0..n).map(|j| -(atp[i][j] + pa[i][j]) - Rat::int(2) * alpha * p[i][j]).collect()).collect();
+    let (l1, d1) = ldl(&m1)?;
+    let (l2, d2) = ldl(&m2)?;
+    Ok(format!(
+        "{{\"kind\":\"ctlti-lyapunov\",\"A\":{},\"P\":{},\"epsilon\":{},\"alpha\":{},\"L1\":{},\"D1\":{},\"L2\":{},\"D2\":{}}}",
+        matrix(a),
+        matrix(&p),
+        eps.json(),
+        alpha.json(),
+        matrix(&l1),
+        vector(&d1),
+        matrix(&l2),
+        vector(&d2)
+    ))
+}
+
+// ---- H-infinity (bounded-real) certificates: floating-point Riccati solve, exact check ----
+
+/// Doubling steps; bisection steps on gamma; relative margin on gamma^2; grids of gamma^2 and P.
+const SDA_ITERATIONS: usize = 100;
+const BISECTION_STEPS: usize = 30;
+const GAMMA2_MARGIN: f64 = 0.01;
+const GAMMA2_GRID: i128 = 10000;
+const P_GRID: i128 = 10000;
+/// Strict margins delta tried in the Riccati equation, and the one used to estimate gamma.
+const DELTAS: [f64; 3] = [1e-3, 1e-2, 1e-4];
+const ESTIMATE_DELTA: f64 = 1e-6;
+
+type FMat = Vec<Vec<f64>>;
+
+fn fmat(x: &[Vec<Rat>]) -> FMat {
+    x.iter().map(|r| r.iter().map(|v| v.num as f64 / v.den as f64).collect()).collect()
+}
+fn fmm(x: &FMat, y: &FMat) -> FMat {
+    let mut z = vec![vec![0.0; y[0].len()]; x.len()];
+    for i in 0..x.len() {
+        for k in 0..y.len() {
+            for j in 0..y[0].len() {
+                z[i][j] += x[i][k] * y[k][j];
+            }
+        }
+    }
+    z
+}
+fn ftr(x: &FMat) -> FMat {
+    (0..x[0].len()).map(|j| x.iter().map(|r| r[j]).collect()).collect()
+}
+fn fadd(x: &FMat, y: &FMat) -> FMat {
+    x.iter().zip(y).map(|(r, s)| r.iter().zip(s).map(|(a, b)| a + b).collect()).collect()
+}
+fn fsub(x: &FMat, y: &FMat) -> FMat {
+    x.iter().zip(y).map(|(r, s)| r.iter().zip(s).map(|(a, b)| a - b).collect()).collect()
+}
+fn feye(n: usize) -> FMat {
+    (0..n).map(|i| (0..n).map(|j| if i == j { 1.0 } else { 0.0 }).collect()).collect()
+}
+fn amax(x: &FMat) -> f64 {
+    x.iter().flatten().fold(0.0, |m: f64, v| m.max(v.abs()))
+}
+
+/// Inverse by Gauss-Jordan elimination with partial pivoting; None when singular.
+fn finv(a: &FMat) -> Option<FMat> {
+    let n = a.len();
+    let mut m: FMat = a.iter().zip(feye(n)).map(|(r, e)| r.iter().copied().chain(e).collect()).collect();
+    for c in 0..n {
+        let mut piv = c;
+        for r in c + 1..n {
+            if m[r][c].abs() > m[piv][c].abs() {
+                piv = r;
+            }
+        }
+        if m[piv][c] == 0.0 {
+            return None;
+        }
+        m.swap(c, piv);
+        let p = m[c][c];
+        for j in 0..2 * n {
+            m[c][j] /= p;
+        }
+        for r in 0..n {
+            if r != c {
+                let f = m[r][c];
+                for j in 0..2 * n {
+                    m[r][j] -= f * m[c][j];
+                }
+            }
+        }
+    }
+    Some(m.into_iter().map(|r| r[n..].to_vec()).collect())
+}
+
+/// Whether a symmetric float matrix is positive definite (Cholesky).
+fn chol_ok(m: &FMat) -> bool {
+    let n = m.len();
+    let mut l = vec![vec![0.0; n]; n];
+    for j in 0..n {
+        let mut d = m[j][j];
+        for k in 0..j {
+            d -= l[j][k] * l[j][k];
+        }
+        if !(d > 0.0) {
+            return false;
+        }
+        l[j][j] = d.sqrt();
+        for i in j + 1..n {
+            let mut x = m[i][j];
+            for k in 0..j {
+                x -= l[i][k] * l[j][k];
+            }
+            l[i][j] = x / l[j][j];
+        }
+    }
+    true
+}
+
+/// The bounded-real storage P for gamma^2 = g2 (floats): the stabilising solution of
+/// P = A^T P A + Q + X R^-1 X^T, X = A^T P B + C^T D, R = g2 I - B^T P B - D^T D,
+/// Q = C^T C + delta I, by the structure-preserving doubling algorithm; None when it fails.
+fn sda(s: &[FMat; 4], g2: f64, delta: f64) -> Option<FMat> {
+    let (a, b, c, d) = (&s[0], &s[1], &s[2], &s[3]);
+    let n = a.len();
+    let id = feye(n);
+    let dtd = fmm(&ftr(d), d);
+    let rb: FMat = dtd
+        .iter()
+        .enumerate()
+        .map(|(i, r)| r.iter().enumerate().map(|(j, v)| v - if i == j { g2 } else { 0.0 }).collect())
+        .collect();
+    let rbi = finv(&rb)?;
+    let sm = fmm(&ftr(c), d);
+    let q = fadd(&fmm(&ftr(c), c), &id.iter().map(|r| r.iter().map(|v| delta * v).collect()).collect());
+    let mut ak = fsub(a, &fmm(&fmm(b, &rbi), &ftr(&sm)));
+    let mut gk = fmm(&fmm(b, &rbi), &ftr(b));
+    let mut hk = fsub(&q, &fmm(&fmm(&sm, &rbi), &ftr(&sm)));
+    let mut converged = false;
+    for _ in 0..SDA_ITERATIONS {
+        let w = finv(&fadd(&id, &fmm(&gk, &hk)))?;
+        let aw = fmm(&ak, &w);
+        let an = fmm(&aw, &ak);
+        let gn = fadd(&gk, &fmm(&fmm(&aw, &gk), &ftr(&ak)));
+        let hn = fadd(&hk, &fmm(&fmm(&ftr(&ak), &hk), &fmm(&w, &ak)));
+        let size = amax(&hn);
+        if !size.is_finite() || size > 1e12 {
+            return None;
+        }
+        converged = amax(&fsub(&hn, &hk)) <= 1e-13 * size;
+        ak = an;
+        gk = gn;
+        hk = hn;
+        if converged {
+            break;
+        }
+    }
+    if !converged {
+        return None;
+    }
+    let p: FMat = (0..n).map(|i| (0..n).map(|j| (hk[i][j] + hk[j][i]) / 2.0).collect()).collect();
+    let btpb = fmm(&fmm(&ftr(b), &p), b);
+    let r: FMat = btpb
+        .iter()
+        .enumerate()
+        .map(|(i, row)| row.iter().enumerate().map(|(j, v)| (if i == j { g2 } else { 0.0 }) - v - dtd[i][j]).collect())
+        .collect();
+    if !chol_ok(&r) || !chol_ok(&p) {
+        return None;
+    }
+    let ri = finv(&r)?;
+    let x = fadd(&fmm(&fmm(&ftr(a), &p), b), &sm);
+    let res = fsub(&fadd(&fadd(&fmm(&fmm(&ftr(a), &p), a), &q), &fmm(&fmm(&x, &ri), &ftr(&x))), &p);
+    if amax(&res) > 1e-9 * amax(&p) {
+        None
+    } else {
+        Some(p)
+    }
+}
+
+/// Floating-point estimate of the H-infinity norm: bisection on whether the Riccati solve settles.
+fn hinf_estimate(s: &[FMat; 4]) -> Result<f64, String> {
+    let (mut lo, mut hi) = (0.0, 1.0);
+    while sda(s, hi * hi, ESTIMATE_DELTA).is_none() {
+        hi *= 2.0;
+        if hi > 1e9 {
+            return Err("no finite gain found (is A unstable?)".into());
+        }
+    }
+    for _ in 0..BISECTION_STEPS {
+        let mid = (lo + hi) / 2.0;
+        if sda(s, mid * mid, ESTIMATE_DELTA).is_some() {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    Ok(hi)
+}
+
+/// Cayley transform (alpha = 1): a discrete system with the same H-infinity norm and storage.
+fn cayley(s: [FMat; 4]) -> Result<[FMat; 4], String> {
+    let [a, b, c, d] = s;
+    let id = feye(a.len());
+    let fm = finv(&fsub(&id, &a)).ok_or("I - A is singular")?;
+    let ad = fmm(&fadd(&id, &a), &fm);
+    let r = 2f64.sqrt();
+    let bd = fmm(&fm, &b).iter().map(|row| row.iter().map(|v| r * v).collect()).collect();
+    let cf = fmm(&c, &fm);
+    let cd = cf.iter().map(|row| row.iter().map(|v| r * v).collect()).collect();
+    let dd = fadd(&d, &fmm(&cf, &b));
+    Ok([ad, bd, cd, dd])
+}
+
+/// The exact bounded-real matrix (discrete or continuous).
+fn br_matrix(a: &Mat, b: &Mat, c: &Mat, d: &Mat, p: &Mat, g2: Rat, ct: bool) -> Mat {
+    let (n, m) = (a.len(), b[0].len());
+    let (ctc, ctd, dtd) = (matmul(&transpose(c), c), matmul(&transpose(c), d), matmul(&transpose(d), d));
+    let atp = matmul(&transpose(a), p);
+    let (atpa, atpb, pa, pb) = (matmul(&atp, a), matmul(&atp, b), matmul(p, a), matmul(p, b));
+    let btpb = matmul(&matmul(&transpose(b), p), b);
+    let mut x = vec![vec![Rat::int(0); n + m]; n + m];
+    for i in 0..n {
+        for j in 0..n {
+            x[i][j] = if ct { -(atp[i][j] + pa[i][j]) - ctc[i][j] } else { p[i][j] - atpa[i][j] - ctc[i][j] };
+        }
+        for j in 0..m {
+            x[i][n + j] = -((if ct { pb[i][j] } else { atpb[i][j] }) + ctd[i][j]);
+            x[n + j][i] = x[i][n + j];
+        }
+    }
+    for i in 0..m {
+        for j in 0..m {
+            let g = if i == j { g2 } else { Rat::int(0) };
+            x[n + i][n + j] = if ct { g - dtd[i][j] } else { g - (btpb[i][j] + dtd[i][j]) };
+        }
+    }
+    x
+}
+
+/// Bounded-real certificate: the energy gain from w to z is at most gamma (gamma^2 rounded up on a grid).
+fn bounded_real_certificate(sys: &[Mat; 4], ct: bool) -> Result<String, String> {
+    let [a, b, c, d] = sys;
+    let f = [fmat(a), fmat(b), fmat(c), fmat(d)];
+    let s = if ct { cayley(f)? } else { f };
+    let est = hinf_estimate(&s)?;
+    let g2 = Rat::new((est * est * (1.0 + GAMMA2_MARGIN) * GAMMA2_GRID as f64).ceil() as i128, GAMMA2_GRID);
+    let n = a.len();
+    for delta in DELTAS {
+        let Some(pf) = sda(&s, g2.num as f64 / g2.den as f64, delta) else { continue };
+        let round = |v: f64| Rat::new((v * P_GRID as f64 + 0.5).floor() as i128, P_GRID);
+        let p: Mat =
+            (0..n).map(|i| (0..n).map(|j| (round(pf[i][j]) + round(pf[j][i])) / Rat::int(2)).collect()).collect();
+        let (Ok((l0, d0)), Ok((lm, dm))) = (ldl(&p), ldl(&br_matrix(a, b, c, d, &p, g2, ct))) else { continue };
+        return Ok(format!(
+            "{{\"kind\":\"{}-bounded-real\",\"A\":{},\"B\":{},\"C\":{},\"D\":{},\"P\":{},\"gamma2\":{},\"L0\":{},\"D0\":{},\"LM\":{},\"DM\":{}}}",
+            if ct { "ctlti" } else { "dlti" },
+            matrix(a),
+            matrix(b),
+            matrix(c),
+            matrix(d),
+            matrix(&p),
+            g2.json(),
+            matrix(&l0),
+            vector(&d0),
+            matrix(&lm),
+            vector(&dm)
+        ));
+    }
+    Err("no bounded-real certificate found".into())
+}
+
+/// A damped oscillator (omega0^2 = 4, 2 zeta omega0 = 2, zeta = 1/2) pushed by w, position out:
+/// continuous (x' = v, v' = -4x - 2v + w) or sampled (h = 1/10, semi-implicit Euler).
+fn oscillator(sampled: bool) -> [Mat; 4] {
+    let r = Rat::new;
+    let (c, d) = (vec![vec![r(1, 1), r(0, 1)]], vec![vec![r(0, 1)]]);
+    if sampled {
+        [vec![vec![r(24, 25), r(2, 25)], vec![r(-2, 5), r(4, 5)]], vec![vec![r(1, 100)], vec![r(1, 10)]], c, d]
+    } else {
+        [vec![vec![r(0, 1), r(1, 1)], vec![r(-4, 1), r(-2, 1)]], vec![vec![r(0, 1)], vec![r(1, 1)]], c, d]
+    }
+}
+
 fn check(root: &str, files: &[&str]) -> i32 {
     Command::new(format!("{root}/scripts/englib-check"))
         .args(files)
@@ -576,6 +893,23 @@ fn main() {
         std::fs::write("warren_rust_stability.json", stability_certificate(&t)?).map_err(|e| e.to_string())?;
         std::fs::write("warren_rust_assembly.json", assembly_certificate(&t)?).map_err(|e| e.to_string())?;
         std::fs::write("lyapunov_rust.json", lyapunov_certificate(&double_integrator_closed_loop())?)
+            .map_err(|e| e.to_string())?;
+        std::fs::write("ctlyapunov_rust.json", ct_lyapunov_certificate(&oscillator(false)[0])?)
+            .map_err(|e| e.to_string())?;
+        let br = bounded_real_certificate(&oscillator(true), false)?;
+        std::fs::write("bounded_real_rust.json", &br).map_err(|e| e.to_string())?;
+        std::fs::write("bounded_real_ct_rust.json", bounded_real_certificate(&oscillator(false), true)?)
+            .map_err(|e| e.to_string())?;
+        // tamper: claim a 10 % smaller gamma^2 with the same storage matrix
+        let at = br.find("\"gamma2\":").ok_or("no gamma2")? + 9;
+        let end = at + br[at..].find('}').ok_or("bad gamma2")? + 1;
+        let nums: Vec<i128> = br[at..end]
+            .split(|ch: char| !(ch.is_ascii_digit() || ch == '-'))
+            .filter(|t| !t.is_empty())
+            .map(|t| t.parse().unwrap())
+            .collect();
+        let g2 = Rat::new(nums[0] * 9, nums[1] * 10);
+        std::fs::write("bounded_real_rust_tampered.json", format!("{}{}{}", &br[..at], g2.json(), &br[end..]))
             .map_err(|e| e.to_string())
     };
     produce().unwrap_or_else(|e| {
@@ -584,13 +918,22 @@ fn main() {
     });
     let ok = check(
         &root,
-        &["warren_rust.json", "warren_rust_stability.json", "warren_rust_assembly.json", "lyapunov_rust.json"],
+        &[
+            "warren_rust.json",
+            "warren_rust_stability.json",
+            "warren_rust_assembly.json",
+            "lyapunov_rust.json",
+            "ctlyapunov_rust.json",
+            "bounded_real_rust.json",
+            "bounded_real_ct_rust.json",
+        ],
     ) == 0
-        && check(&root, &["warren_rust_tampered.json"]) == 1;
+        && check(&root, &["warren_rust_tampered.json"]) == 1
+        && check(&root, &["bounded_real_rust_tampered.json"]) == 1;
     println!(
         "{}",
         if ok {
-            "as expected: equilibrium, stability (inverse and assembly) and Lyapunov certificates verified, tampered rejected"
+            "as expected: equilibrium, stability (inverse and assembly), Lyapunov (discrete and continuous) and H-infinity (discrete and continuous) certificates verified, tampered rejected"
         } else {
             "UNEXPECTED checker result"
         }

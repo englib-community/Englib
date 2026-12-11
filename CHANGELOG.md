@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Producers in every example language for `ctlti-lyapunov`, `dlti-bounded-real` and
+  `ctlti-bounded-real`: C++, Fortran, Java, Rust and TypeScript now also certify the
+  continuous stability and the `H∞` energy gain (sampled and continuous) of a damped
+  oscillator, and check a tampered `γ²`. One algorithm in all five (floating-point doubling
+  Riccati solve, `P` and `γ²` rounded on `1/10⁴` grids, exact `LDLᵀ`), byte-identical output;
+  fused multiply-add is turned off in the C++ and Fortran builds for that.
 - TypeScript producer example (`examples/typescript/warren_truss.ts`): the same truss
   equilibrium, truss stability (right inverse and assembly sequence) and `dlti-lyapunov`
   certificates as the C++, Java and Rust examples, byte-identical, on exact `BigInt`

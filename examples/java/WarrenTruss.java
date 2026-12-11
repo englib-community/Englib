@@ -4,7 +4,11 @@
 //
 // Produces a truss-equilibrium certificate (exact solve), a truss-stability
 // certificate (exact inverse of the statics matrix [A | E], determinate
-// trusses) and a dlti-lyapunov certificate (closed-loop double integrator).
+// trusses), a dlti-lyapunov certificate (closed-loop double integrator), a
+// ctlti-lyapunov certificate and two H-infinity certificates (dlti-bounded-real
+// and ctlti-bounded-real) for a damped oscillator. The H-infinity producer
+// solves a Riccati equation in floating point, rounds the storage matrix to
+// fractions and factorises exactly: the checker never trusts the floats.
 //
 // Uses arbitrary-precision BigInteger rationals, so it cannot overflow.
 // A verified certificate means the stated model is mathematically consistent,
@@ -430,6 +434,266 @@ public final class WarrenTruss {
     return new Rat[][] {{Rat.ONE.sub(b0.mul(k1)), h.sub(b0.mul(k2))}, {Rat.ZERO.sub(b1.mul(k1)), Rat.ONE.sub(b1.mul(k2))}};
   }
 
+  /** Continuous Lyapunov certificate: A^T P + P A = -I, eps = 1/(2 trace P^-1), alpha = 1/(4 trace P). */
+  static String ctLyapunovCertificate(Rat[][] A) {
+    int n = A.length, size = n * n;
+    Rat[][] M = zeros(size, size);
+    Rat[] rhs = new Rat[size];
+    for (int i = 0; i < n; i++)
+      for (int j = 0; j < n; j++) {
+        int row = i * n + j;
+        for (int k = 0; k < n; k++) {
+          M[row][k * n + j] = M[row][k * n + j].add(A[k][i]);
+          M[row][i * n + k] = M[row][i * n + k].add(A[k][j]);
+        }
+        rhs[row] = i == j ? Rat.of(-1) : Rat.ZERO;
+      }
+    Rat[][] Minv = inverse(M);
+    Rat[][] P = zeros(n, n);
+    for (int i = 0; i < n; i++)
+      for (int j = 0; j < n; j++)
+        for (int c = 0; c < size; c++) P[i][j] = P[i][j].add(Minv[i * n + j][c].mul(rhs[c]));
+    Rat[][] Pinv = inverse(P);
+    Rat tr = Rat.ZERO, trInv = Rat.ZERO;
+    for (int i = 0; i < n; i++) { tr = tr.add(P[i][i]); trInv = trInv.add(Pinv[i][i]); }
+    Rat eps = Rat.ONE.div(Rat.of(2).mul(trInv)), alpha = Rat.ONE.div(Rat.of(4).mul(tr));
+    Rat[][] AtP = matmul(transpose(A), P), PA = matmul(P, A), M1 = zeros(n, n), M2 = zeros(n, n);
+    for (int i = 0; i < n; i++)
+      for (int j = 0; j < n; j++) {
+        M1[i][j] = P[i][j].sub(i == j ? eps : Rat.ZERO);
+        M2[i][j] = AtP[i][j].add(PA[i][j]).neg().sub(Rat.of(2).mul(alpha).mul(P[i][j]));
+      }
+    Rat[][][] f1 = ldl(M1), f2 = ldl(M2);
+    return "{\"kind\":\"ctlti-lyapunov\",\"A\":" + matrix(A) + ",\"P\":" + matrix(P) + ",\"epsilon\":"
+        + eps.json() + ",\"alpha\":" + alpha.json() + ",\"L1\":" + matrix(f1[0]) + ",\"D1\":"
+        + vector(f1[1][0]) + ",\"L2\":" + matrix(f2[0]) + ",\"D2\":" + vector(f2[1][0]) + "}";
+  }
+
+  // ---- H-infinity (bounded-real) certificates: floating-point Riccati solve, exact check ----
+
+  /** Doubling steps; bisection steps on gamma; relative margin on gamma^2; grids of gamma^2 and P. */
+  static final int SDA_ITERATIONS = 100, BISECTION_STEPS = 30;
+  static final double GAMMA2_MARGIN = 0.01;
+  static final long GAMMA2_GRID = 10000, P_GRID = 10000;
+  /** Strict margins delta tried in the Riccati equation, and the one used to estimate gamma. */
+  static final double[] DELTAS = {1e-3, 1e-2, 1e-4};
+  static final double ESTIMATE_DELTA = 1e-6;
+
+  static double[][] fmat(Rat[][] X) {
+    double[][] Y = new double[X.length][X[0].length];
+    for (int i = 0; i < X.length; i++)
+      for (int j = 0; j < X[0].length; j++) Y[i][j] = X[i][j].num().doubleValue() / X[i][j].den().doubleValue();
+    return Y;
+  }
+
+  static double[][] fmm(double[][] X, double[][] Y) {
+    double[][] Z = new double[X.length][Y[0].length];
+    for (int i = 0; i < X.length; i++)
+      for (int k = 0; k < Y.length; k++)
+        for (int j = 0; j < Y[0].length; j++) Z[i][j] += X[i][k] * Y[k][j];
+    return Z;
+  }
+
+  static double[][] ftr(double[][] X) {
+    double[][] T = new double[X[0].length][X.length];
+    for (int i = 0; i < X.length; i++) for (int j = 0; j < X[0].length; j++) T[j][i] = X[i][j];
+    return T;
+  }
+
+  /** a X + b Y elementwise (a, b = +-1). */
+  static double[][] fcomb(double[][] X, double b, double[][] Y) {
+    double[][] Z = new double[X.length][X[0].length];
+    for (int i = 0; i < X.length; i++) for (int j = 0; j < X[0].length; j++) Z[i][j] = b > 0 ? X[i][j] + Y[i][j] : X[i][j] - Y[i][j];
+    return Z;
+  }
+
+  static double[][] feye(int n) {
+    double[][] I = new double[n][n];
+    for (int i = 0; i < n; i++) I[i][i] = 1;
+    return I;
+  }
+
+  static double amax(double[][] X) {
+    double m = 0;
+    for (double[] r : X) for (double v : r) m = Math.max(m, Math.abs(v));
+    return m;
+  }
+
+  /** Inverse by Gauss-Jordan elimination with partial pivoting; null when singular. */
+  static double[][] finv(double[][] A) {
+    int n = A.length;
+    double[][] m = new double[n][2 * n];
+    for (int i = 0; i < n; i++) { System.arraycopy(A[i], 0, m[i], 0, n); m[i][n + i] = 1; }
+    for (int c = 0; c < n; c++) {
+      int piv = c;
+      for (int r = c + 1; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[piv][c])) piv = r;
+      if (m[piv][c] == 0) return null;
+      double[] tmp = m[c]; m[c] = m[piv]; m[piv] = tmp;
+      double p = m[c][c];
+      for (int j = 0; j < 2 * n; j++) m[c][j] = m[c][j] / p;
+      for (int r = 0; r < n; r++) {
+        if (r == c) continue;
+        double f = m[r][c];
+        for (int j = 0; j < 2 * n; j++) m[r][j] = m[r][j] - f * m[c][j];
+      }
+    }
+    double[][] inv = new double[n][];
+    for (int i = 0; i < n; i++) inv[i] = Arrays.copyOfRange(m[i], n, 2 * n);
+    return inv;
+  }
+
+  /** Whether a symmetric float matrix is positive definite (Cholesky). */
+  static boolean cholOk(double[][] M) {
+    int n = M.length;
+    double[][] L = new double[n][n];
+    for (int j = 0; j < n; j++) {
+      double d = M[j][j];
+      for (int k = 0; k < j; k++) d -= L[j][k] * L[j][k];
+      if (!(d > 0)) return false;
+      L[j][j] = Math.sqrt(d);
+      for (int i = j + 1; i < n; i++) {
+        double x = M[i][j];
+        for (int k = 0; k < j; k++) x -= L[i][k] * L[j][k];
+        L[i][j] = x / L[j][j];
+      }
+    }
+    return true;
+  }
+
+  /**
+   * The bounded-real storage P for gamma^2 = g2 (floats): the stabilising solution of
+   * P = A^T P A + Q + X R^-1 X^T, X = A^T P B + C^T D, R = g2 I - B^T P B - D^T D,
+   * Q = C^T C + delta I, by the structure-preserving doubling algorithm; null when it fails.
+   */
+  static double[][] sda(double[][] A, double[][] B, double[][] C, double[][] D, double g2, double delta) {
+    int n = A.length;
+    double[][] I = feye(n), DtD = fmm(ftr(D), D), Rb = new double[DtD.length][DtD.length];
+    for (int i = 0; i < Rb.length; i++) for (int j = 0; j < Rb.length; j++) Rb[i][j] = DtD[i][j] - (i == j ? g2 : 0);
+    double[][] Rbi = finv(Rb);
+    if (Rbi == null) return null;
+    double[][] S = fmm(ftr(C), D), dI = new double[n][n];
+    for (int i = 0; i < n; i++) dI[i][i] = delta * 1.0;
+    double[][] Q = fcomb(fmm(ftr(C), C), 1, dI);
+    double[][] Ak = fcomb(A, -1, fmm(fmm(B, Rbi), ftr(S)));
+    double[][] Gk = fmm(fmm(B, Rbi), ftr(B));
+    double[][] Hk = fcomb(Q, -1, fmm(fmm(S, Rbi), ftr(S)));
+    boolean converged = false;
+    for (int it = 0; it < SDA_ITERATIONS && !converged; it++) {
+      double[][] W = finv(fcomb(I, 1, fmm(Gk, Hk)));
+      if (W == null) return null;
+      double[][] AW = fmm(Ak, W), An = fmm(AW, Ak);
+      double[][] Gn = fcomb(Gk, 1, fmm(fmm(AW, Gk), ftr(Ak)));
+      double[][] Hn = fcomb(Hk, 1, fmm(fmm(ftr(Ak), Hk), fmm(W, Ak)));
+      double size = amax(Hn);
+      if (!Double.isFinite(size) || size > 1e12) return null;
+      converged = amax(fcomb(Hn, -1, Hk)) <= 1e-13 * size;
+      Ak = An; Gk = Gn; Hk = Hn;
+    }
+    if (!converged) return null;
+    double[][] P = new double[n][n];
+    for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) P[i][j] = (Hk[i][j] + Hk[j][i]) / 2;
+    double[][] BtPB = fmm(fmm(ftr(B), P), B), R = new double[BtPB.length][BtPB.length];
+    for (int i = 0; i < R.length; i++) for (int j = 0; j < R.length; j++) R[i][j] = (i == j ? g2 : 0) - BtPB[i][j] - DtD[i][j];
+    if (!cholOk(R) || !cholOk(P)) return null;
+    double[][] Ri = finv(R);
+    if (Ri == null) return null;
+    double[][] X = fcomb(fmm(fmm(ftr(A), P), B), 1, S);
+    double[][] res = fcomb(fcomb(fcomb(fmm(fmm(ftr(A), P), A), 1, Q), 1, fmm(fmm(X, Ri), ftr(X))), -1, P);
+    return amax(res) > 1e-9 * amax(P) ? null : P;
+  }
+
+  /** Floating-point estimate of the H-infinity norm: bisection on whether the Riccati solve settles. */
+  static double hinfEstimate(double[][][] s) {
+    double lo = 0, hi = 1;
+    while (sda(s[0], s[1], s[2], s[3], hi * hi, ESTIMATE_DELTA) == null) {
+      hi *= 2;
+      if (hi > 1e9) throw new ArithmeticException("no finite gain found (is A unstable?)");
+    }
+    for (int k = 0; k < BISECTION_STEPS; k++) {
+      double mid = (lo + hi) / 2;
+      if (sda(s[0], s[1], s[2], s[3], mid * mid, ESTIMATE_DELTA) != null) hi = mid; else lo = mid;
+    }
+    return hi;
+  }
+
+  /** Cayley transform (alpha = 1): a discrete system with the same H-infinity norm and storage. */
+  static double[][][] cayley(double[][] A, double[][] B, double[][] C, double[][] D) {
+    int n = A.length;
+    double[][] I = feye(n), Fm = finv(fcomb(I, -1, A));
+    double[][] Ad = fmm(fcomb(I, 1, A), Fm), FB = fmm(Fm, B), CF = fmm(C, Fm), CFB = fmm(CF, B);
+    double r = Math.sqrt(2);
+    double[][] Bd = new double[FB.length][FB[0].length], Cd = new double[CF.length][CF[0].length];
+    for (int i = 0; i < FB.length; i++) for (int j = 0; j < FB[0].length; j++) Bd[i][j] = r * FB[i][j];
+    for (int i = 0; i < CF.length; i++) for (int j = 0; j < CF[0].length; j++) Cd[i][j] = r * CF[i][j];
+    return new double[][][] {Ad, Bd, Cd, fcomb(D, 1, CFB)};
+  }
+
+  /** The exact bounded-real matrix (discrete or continuous). */
+  static Rat[][] brMatrix(Rat[][] A, Rat[][] B, Rat[][] C, Rat[][] D, Rat[][] P, Rat g2, boolean ct) {
+    int n = A.length, m = B[0].length;
+    Rat[][] CtC = matmul(transpose(C), C), CtD = matmul(transpose(C), D), DtD = matmul(transpose(D), D);
+    Rat[][] M = zeros(n + m, n + m);
+    Rat[][] AtP = matmul(transpose(A), P), AtPA = matmul(AtP, A), AtPB = matmul(AtP, B);
+    Rat[][] PA = matmul(P, A), PB = matmul(P, B), BtPB = matmul(matmul(transpose(B), P), B);
+    for (int i = 0; i < n; i++) {
+      for (int j = 0; j < n; j++)
+        M[i][j] = ct ? AtP[i][j].add(PA[i][j]).neg().sub(CtC[i][j]) : P[i][j].sub(AtPA[i][j]).sub(CtC[i][j]);
+      for (int j = 0; j < m; j++) {
+        M[i][n + j] = (ct ? PB[i][j] : AtPB[i][j]).add(CtD[i][j]).neg();
+        M[n + j][i] = M[i][n + j];
+      }
+    }
+    for (int i = 0; i < m; i++)
+      for (int j = 0; j < m; j++)
+        M[n + i][n + j] = (i == j ? g2 : Rat.ZERO).sub(ct ? DtD[i][j] : BtPB[i][j].add(DtD[i][j]));
+    return M;
+  }
+
+  /** Bounded-real certificate: the energy gain from w to z is at most gamma (gamma^2 rounded up on a grid). */
+  static String boundedRealCertificate(Rat[][] A, Rat[][] B, Rat[][] C, Rat[][] D, boolean ct) {
+    double[][][] s = ct ? cayley(fmat(A), fmat(B), fmat(C), fmat(D))
+        : new double[][][] {fmat(A), fmat(B), fmat(C), fmat(D)};
+    double est = hinfEstimate(s);
+    Rat g2 = new Rat(BigInteger.valueOf((long) Math.ceil(est * est * (1 + GAMMA2_MARGIN) * GAMMA2_GRID)),
+        BigInteger.valueOf(GAMMA2_GRID));
+    int n = A.length;
+    for (double delta : DELTAS) {
+      double[][] Pf = sda(s[0], s[1], s[2], s[3], g2.num().doubleValue() / g2.den().doubleValue(), delta);
+      if (Pf == null) continue;
+      Rat[][] P = zeros(n, n);
+      for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) {
+          Rat a = new Rat(BigInteger.valueOf((long) Math.floor(Pf[i][j] * P_GRID + 0.5)), BigInteger.valueOf(P_GRID));
+          Rat b = new Rat(BigInteger.valueOf((long) Math.floor(Pf[j][i] * P_GRID + 0.5)), BigInteger.valueOf(P_GRID));
+          P[i][j] = a.add(b).div(Rat.of(2));
+        }
+      Rat[][][] f0, fm;
+      try {
+        f0 = ldl(P);
+        fm = ldl(brMatrix(A, B, C, D, P, g2, ct));
+      } catch (ArithmeticException e) {
+        continue;
+      }
+      return "{\"kind\":\"" + (ct ? "ctlti" : "dlti") + "-bounded-real\",\"A\":" + matrix(A) + ",\"B\":"
+          + matrix(B) + ",\"C\":" + matrix(C) + ",\"D\":" + matrix(D) + ",\"P\":" + matrix(P) + ",\"gamma2\":"
+          + g2.json() + ",\"L0\":" + matrix(f0[0]) + ",\"D0\":" + vector(f0[1][0]) + ",\"LM\":"
+          + matrix(fm[0]) + ",\"DM\":" + vector(fm[1][0]) + "}";
+    }
+    throw new ArithmeticException("no bounded-real certificate found");
+  }
+
+  static Rat r(long a, long b) { return new Rat(BigInteger.valueOf(a), BigInteger.valueOf(b)); }
+
+  /**
+   * A damped oscillator (omega0^2 = 4, 2 zeta omega0 = 2, zeta = 1/2) pushed by w, position
+   * out: continuous (x' = v, v' = -4x - 2v + w) and sampled (h = 1/10, semi-implicit Euler).
+   */
+  static Rat[][][] oscillator(boolean sampled) {
+    Rat[][] C = {{Rat.ONE, Rat.ZERO}}, D = {{Rat.ZERO}};
+    if (!sampled) return new Rat[][][] {{{Rat.ZERO, Rat.ONE}, {r(-4, 1), r(-2, 1)}}, {{Rat.ZERO}, {Rat.ONE}}, C, D};
+    return new Rat[][][] {{{r(24, 25), r(2, 25)}, {r(-2, 5), r(4, 5)}}, {{r(1, 100)}, {r(1, 10)}}, C, D};
+  }
+
   static int check(String root, String... files) throws IOException, InterruptedException {
     List<String> cmd = new ArrayList<>(List.of(root + "/scripts/englib-check"));
     cmd.addAll(Arrays.asList(files));
@@ -450,12 +714,23 @@ public final class WarrenTruss {
     Files.writeString(Path.of("warren_java_stability.json"), stabilityCertificate(t));
     Files.writeString(Path.of("warren_java_assembly.json"), assemblyCertificate(t));
     Files.writeString(Path.of("lyapunov_java.json"), lyapunovCertificate(doubleIntegratorClosedLoop()));
+    Rat[][][] osc = oscillator(false), sampled = oscillator(true);
+    Files.writeString(Path.of("ctlyapunov_java.json"), ctLyapunovCertificate(osc[0]));
+    String br = boundedRealCertificate(sampled[0], sampled[1], sampled[2], sampled[3], false);
+    Files.writeString(Path.of("bounded_real_java.json"), br);
+    Files.writeString(Path.of("bounded_real_ct_java.json"), boundedRealCertificate(osc[0], osc[1], osc[2], osc[3], true));
+    // tamper: claim a 10 % smaller gamma^2 with the same storage matrix
+    int at = br.indexOf("\"gamma2\":"), end = br.indexOf('}', at);
+    String[] g = br.substring(at + 9, end + 1).replaceAll("[^0-9,-]", "").split(",");
+    Rat g2 = new Rat(new BigInteger(g[0]).multiply(BigInteger.valueOf(9)), new BigInteger(g[1]).multiply(BigInteger.TEN));
+    Files.writeString(Path.of("bounded_real_java_tampered.json"), br.substring(0, at + 9) + g2.json() + br.substring(end + 1));
     int good = check(root, "warren_java.json", "warren_java_stability.json", "warren_java_assembly.json",
-        "lyapunov_java.json");
+        "lyapunov_java.json", "ctlyapunov_java.json", "bounded_real_java.json", "bounded_real_ct_java.json");
     int bad = check(root, "warren_java_tampered.json");
-    boolean ok = good == 0 && bad == 1;
-    System.out.println(ok ? "as expected: equilibrium, stability (inverse and assembly) and Lyapunov certificates verified,"
-        + " tampered rejected"
+    int badGain = check(root, "bounded_real_java_tampered.json");
+    boolean ok = good == 0 && bad == 1 && badGain == 1;
+    System.out.println(ok ? "as expected: equilibrium, stability (inverse and assembly), Lyapunov (discrete and continuous)"
+        + " and H-infinity (discrete and continuous) certificates verified, tampered rejected"
         : "UNEXPECTED checker result");
     System.exit(ok ? 0 : 1);
   }

@@ -22,10 +22,18 @@ Fortran, Java, Rust and TypeScript. Every one follows the same pattern:
 4. it tampers with one force density and confirms the checker rejects it.
 
 The Fortran program writes the same kinds, except the assembly sequence.
-The C++, Java, Rust and TypeScript programs each write four certificates
+The C++, Java, Rust and TypeScript programs each write seven certificates
 (`truss-equilibrium`; `truss-stability` twice, with a right inverse and with
-an assembly sequence; `dlti-lyapunov`), check them in one call, and check a
-tampered copy. Python, C++, Java, Rust and TypeScript emit byte-identical equilibrium
+an assembly sequence; `dlti-lyapunov`; `ctlti-lyapunov`; `dlti-bounded-real`
+and `ctlti-bounded-real` for a damped oscillator), check them in one call, and
+check two tampered copies (a force density, and a 10 % smaller `γ²`). The
+`H∞` producer is the same in every language: a floating-point Riccati solve
+(doubling algorithm, `γ` by bisection, `γ²` rounded up on a `1/10⁴` grid with a
+1 % margin), the storage matrix rounded to a `1/10⁴` grid, then exact `LDLᵀ`
+factorisations; with fused multiply-add turned off, all five languages write
+byte-identical certificates (`γ ≈ 0.281` sampled, `0.290` continuous, exact
+peak `1/√12 ≈ 0.2887`). The coarse grids keep the numbers within 64-bit
+rationals, which C++ and Fortran use. Python, C++, Java, Rust and TypeScript emit byte-identical equilibrium
 certificates, and stability / Lyapunov certificates with the same content as
 `certificates/valid_stability_warren4.json`,
 `certificates/valid_stability_assembly_warren4.json` and
@@ -223,7 +231,9 @@ series RLC circuit and a coupled 3-state system. An undamped oscillator
 certificates are rejected. The theorems then hold for every **real**
 solution: `V(x(t)) ≤ e^{−2αt} V(x(0))` and convergence to 0. Files:
 `valid_ctlyapunov_*.json`, `invalid_ctlyapunov_{wrong_system,alpha_zero,negative_pivot}.json`.
-The C++, Fortran, Java, Rust and TypeScript examples produce discrete-time certificates only.
+The C++, Fortran, Java, Rust and TypeScript examples also write a `ctlti-lyapunov` certificate
+for a damped oscillator, and two `H∞` certificates for it (see
+[Certificates from any language](#certificates-from-any-language)).
 
 ## Truss design: member strength and buckling
 
