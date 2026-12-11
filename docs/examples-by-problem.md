@@ -178,6 +178,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a system that moves in steps stable? [`lyapunov.py`](../examples/python/lyapunov.py)
 - Is a system that moves continuously stable? [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py)
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
+- How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 
 ## Cars
 

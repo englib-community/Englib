@@ -157,4 +157,10 @@ theorem const_isSolution (G : ContLTI σ ι ο) (xₑ : σ → ℝ) (uₑ : ι �
 
 end ContLTI
 
+/-- A system with rational entries, cast to `ℝ`: a certificate checked exactly over `ℚ`
+speaks about this real system. -/
+def StateSpace.castRat {σ ι ο : Type} [Fintype σ] [Fintype ι] (G : StateSpace ℚ σ ι ο) :
+    ContLTI σ ι ο :=
+  ⟨G.A.map Rat.cast, G.B.map Rat.cast, G.C.map Rat.cast, G.D.map Rat.cast⟩
+
 end Englib

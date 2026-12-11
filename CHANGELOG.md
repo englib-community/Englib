@@ -6,6 +6,14 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `H₂` certificates: how strongly a system responds to random disturbances. `Control.HTwo`
+  and `Control.HTwo.Continuous`: a certificate (`P ≽ 0`, the Lyapunov-type matrix
+  `≽ 0`, `trace(BᵀPB + DᵀD) ≤ ν`) bounds the output energy of every free motion by `V(x₀)`
+  and the total energy of the impulse responses by `ν`, for every horizon
+  (`H2Cert.Valid.impulse_energy_le`, `CTH2Cert.Valid.impulse_energy_le` over `ℝ`). New
+  certificate kinds `dlti-h2` and `ctlti-h2` (schemas, checker, exact Python producers
+  `h2_certificate` and `ct_h2_certificate`), example `examples/python/h2.py`.
+  `StateSpace.castRat` (a rational system cast to `ℝ`) moves to `Core.Dynamics.StateSpace`.
 - `H∞` energy gain in continuous time. `Control.HInfinity.Continuous`: the continuous
   bounded-real matrix (`StateSpace.ctBrMatrix`), its energy balance, the dissipation inequality
   `V̇ + |z|² ≤ γ² |w|²` and, from rest, `∫₀ᵀ |z|² ≤ γ² ∫₀ᵀ |w|²` for every continuous

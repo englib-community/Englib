@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ctlti-h2.schema.json",
+  "title": "Englib H2 certificate: squared H2 norm of dx/dt = A x + B w, z = C x (D = 0) at most nu",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "C",
+    "D",
+    "P",
+    "nu",
+    "L0",
+    "D0",
+    "LM",
+    "DM"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "ctlti-h2"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix"
+    },
+    "B": {
+      "$ref": "#/$defs/matrix"
+    },
+    "C": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D": {
+      "$ref": "#/$defs/matrix"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix"
+    },
+    "nu": {
+      "$ref": "#/$defs/rat",
+      "description": "The claimed bound on the squared H2 norm."
+    },
+    "L0": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D0": {
+      "$ref": "#/$defs/vector"
+    },
+    "LM": {
+      "$ref": "#/$defs/matrix",
+      "description": "Factor of the n x n H2 matrix."
+    },
+    "DM": {
+      "$ref": "#/$defs/vector"
+    }
+  }
+}

@@ -205,9 +205,8 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     lasts), and an exact producer for common Lyapunov matrices (fixed delays of any
     length, jitter through a common certificate, bounded disturbances and per-state
     bounds `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)` are done);
-  - `H₂` and passivity certificates, invariant ellipsoids with input bounds
-    (bounded-real `H∞` certificates and stability certificates, in discrete and continuous
-    time, are done);
+  - passivity certificates, invariant ellipsoids with input bounds (`H∞`, `H₂` and
+    stability certificates, in discrete and continuous time, are done);
   - notebook section rationalising a floating-point LMI solution;
   - C++/Fortran/Java/Rust producers for `ctlti-lyapunov`;
 - **Cert**:

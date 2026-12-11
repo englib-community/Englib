@@ -15,6 +15,8 @@ kind                      producer
 ``dlti-bounded-real``     ``bounded_real_certificate`` (``hinf_norm_estimate``)
 ``ctlti-lyapunov``        ``ct_lyapunov_certificate``
 ``ctlti-bounded-real``    ``ct_bounded_real_certificate`` (``ct_hinf_norm_estimate``)
+``dlti-h2``               ``h2_certificate``
+``ctlti-h2``              ``ct_h2_certificate``
 ``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
 ``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
 ``vibration-frequency``   ``frequency_certificate``
@@ -1101,6 +1103,63 @@ def ct_bounded_real_certificate(A, B, C, D, gamma: float | Fraction | None = Non
                 "P": q(P), "gamma2": _rat(g2), "L0": q(L0), "D0": [_rat(x) for x in D0],
                 "LM": q(LM), "DM": [_rat(x) for x in DM]}
     raise ValueError(f"no continuous bounded-real certificate for gamma = {float(gamma):.6g}")
+
+#: the strict margin ``ε`` of the ``H₂`` producers: ``P`` solves the Lyapunov equation with
+#: ``CᵀC + εI``, so the ``H₂`` matrix is ``εI`` (positive definite) and ``ν`` exceeds the
+#: exact squared norm by ``ε`` times a trace of the controllability Gramian
+H2_EPSILON = Fraction(1, 10**6)
+
+
+def _h2_cert(kind, A, B, C, D, P, M):
+    """Assemble an ``H₂`` certificate; ``ν`` is the exact trace ``trace(BᵀPB + DᵀD)``."""
+    m = len(B[0])
+    BtPB = _matmul(_matmul(_transpose(B), P), B)
+    DtD = _matmul(_transpose(D), D)
+    nu = sum((BtPB[j][j] + DtD[j][j] for j in range(m)), Fraction(0))
+    try:
+        L0, D0 = ldl(P)
+        LM, DM = ldl(M)
+    except ValueError:
+        raise ValueError("no H2 certificate: P is not positive definite (is A unstable?)") \
+            from None
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+    return {"kind": kind, "A": q(A), "B": q(B), "C": q(C), "D": q(D), "P": q(P),
+            "nu": _rat(nu), "L0": q(L0), "D0": [_rat(x) for x in D0], "LM": q(LM),
+            "DM": [_rat(x) for x in DM]}
+
+
+def h2_certificate(A, B, C, D, eps: Fraction = H2_EPSILON) -> dict:
+    """Build a ``dlti-h2`` certificate: the squared ``H₂`` norm of ``x[k+1] = A x + B w``,
+    ``z = C x + D w`` (the total energy of the impulse responses) is at most ``ν``.
+
+    ``P`` solves ``P − AᵀPA = CᵀC + εI`` exactly (``dlyap_exact``), so the certificate is
+    exact; ``ν = trace(BᵀPB + DᵀD)``. Raises ``ValueError`` when ``A`` is not stable."""
+    A, B, C, D = (_frac_matrix(X) for X in (A, B, C, D))
+    n = len(A)
+    eps = Fraction(eps)
+    CtC = _matmul(_transpose(C), C)
+    Q = [[CtC[i][j] + eps * (i == j) for j in range(n)] for i in range(n)]
+    P = dlyap_exact(A, Q)
+    M = [[eps * (i == j) for j in range(n)] for i in range(n)]
+    return _h2_cert("dlti-h2", A, B, C, D, P, M)
+
+
+def ct_h2_certificate(A, B, C, eps: Fraction = H2_EPSILON) -> dict:
+    """Build a ``ctlti-h2`` certificate: the squared ``H₂`` norm of ``ẋ = A x + B w``,
+    ``z = C x`` (the total energy of the impulse responses) is at most ``ν``.
+
+    ``P`` solves ``AᵀP + PA = −(CᵀC + εI)`` exactly (``clyap_exact``); ``D`` is zero (with a
+    direct feedthrough the continuous ``H₂`` norm is infinite). Raises ``ValueError`` when
+    ``A`` is not stable."""
+    A, B, C = (_frac_matrix(X) for X in (A, B, C))
+    n, m, p = len(A), len(B[0]), len(C)
+    eps = Fraction(eps)
+    CtC = _matmul(_transpose(C), C)
+    Q = [[CtC[i][j] + eps * (i == j) for j in range(n)] for i in range(n)]
+    P = clyap_exact(A, Q)
+    M = [[eps * (i == j) for j in range(n)] for i in range(n)]
+    D = [[Fraction(0)] * m for _ in range(p)]
+    return _h2_cert("ctlti-h2", A, B, C, D, P, M)
 
 def ultimate_bound(cert: dict) -> Fraction:
     """Exact ultimate bound ``(1 + 1/η) γ / ((1 − (1 + η) ρ) ε)`` on every

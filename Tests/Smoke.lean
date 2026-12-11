@@ -948,6 +948,39 @@ theorem lagBR_valid : lagBR.Valid lagPlant := by decide +kernel
 example : ¬ ({ lagBR with gamma2 := 1/2 } :
     StateSpace.CTBoundedRealCert (Fin 1) (Fin 1) ℚ).Valid lagPlant := by decide +kernel
 
+/-! ## `H₂` norm -/
+
+/-- An `H₂` certificate for `x[k+1] = x[k]/2 + w[k]`, `z = x`: the impulse response is
+`0, 1, 1/2, 1/4, …`, of energy `1 + 1/4 + 1/16 + … = 4/3`, met exactly by `P = 4/3`
+(`P − P/4 − 1 = 0`). -/
+def halfH2 : StateSpace.H2Cert (Fin 1) ℚ where
+  P := !![4/3]
+  nu := 4/3
+  L₀ := !![1]
+  D₀ := ![4/3]
+  L := !![1]
+  D := ![0]
+
+/-- Kernel-checked validity. -/
+theorem halfH2_valid : halfH2.Valid halfPlant := by decide +kernel
+
+/-- A bound below the true squared norm `4/3` is refused. -/
+example : ¬ ({ halfH2 with nu := 1 } : StateSpace.H2Cert (Fin 1) ℚ).Valid halfPlant := by
+  decide +kernel
+
+/-- An `H₂` certificate for `ẋ = −x + w`, `z = x`: the impulse response `e^{−t}` has energy
+`1/2`, met by `P = 1/2` (`2P − 1 = 0`). -/
+def lagH2 : StateSpace.CTH2Cert (Fin 1) ℚ where
+  P := !![1/2]
+  nu := 1/2
+  L₀ := !![1]
+  D₀ := ![1/2]
+  L := !![1]
+  D := ![0]
+
+/-- Kernel-checked validity. -/
+theorem lagH2_valid : lagH2.Valid lagPlant := by decide +kernel
+
 /-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
 `η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
 def halfJson (eta : String) : String :=

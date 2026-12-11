@@ -151,10 +151,6 @@ def castRat (c : CTBoundedRealCert σ ι ℚ) : CTBoundedRealCert σ ι ℝ :=
   ⟨c.P.map Rat.cast, c.gamma2, c.L₀.map Rat.cast, fun i => (c.D₀ i : ℝ), c.L.map Rat.cast,
     fun i => (c.D i : ℝ)⟩
 
-/-- The system cast from `ℚ` to `ℝ`. -/
-def _root_.Englib.StateSpace.castRat (G : StateSpace ℚ σ ι ο) : ContLTI σ ι ο :=
-  ⟨G.A.map Rat.cast, G.B.map Rat.cast, G.C.map Rat.cast, G.D.map Rat.cast⟩
-
 /-- A certificate checked over `ℚ` is valid over `ℝ` after casting. -/
 theorem Valid.map_rat {G : StateSpace ℚ σ ι ο} {c : CTBoundedRealCert σ ι ℚ}
     (h : c.Valid G) : c.castRat.Valid G.castRat := by

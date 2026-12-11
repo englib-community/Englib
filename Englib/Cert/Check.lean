@@ -44,6 +44,7 @@ public import Englib.Cert.Core.Combinations
 public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
+public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -178,7 +179,8 @@ The `kind` field selects the certificate kind:
 (see `Englib/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov`,
 `dlti-switched-lyapunov` and `ctlti-lyapunov` (see
 `Englib/Cert/Core/Dynamics/Lyapunov.lean`), `dlti-bounded-real` and `ctlti-bounded-real`
-(see `Englib/Cert/Control/HInfinity.lean` and `Englib/Cert/Control/HInfinity/`), and
+(see `Englib/Cert/Control/HInfinity.lean` and `Englib/Cert/Control/HInfinity/`), `dlti-h2`
+and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -268,6 +270,8 @@ def usage : String :=
   "  kind = dlti-bounded-real: energy gain (H-infinity) of x[k+1] = A x + B w, z = C x + D w\n" ++
   "                          is at most gamma (bounded-real lemma)\n" ++
   "  kind = ctlti-bounded-real: the same for dx/dt = A x + B w, z = C x + D w\n" ++
+  "  kind = dlti-h2 / ctlti-h2: squared H2 norm (energy of the impulse responses, mean\n" ++
+  "                          square output under unit white noise) is at most nu\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -1021,6 +1025,24 @@ def run (args : List String) : IO UInt32 := do
           (s!"  (energy gain from w to z at most gamma, gamma^2 = {g2} (gamma ≈ {gamma}): " ++
             s!"from rest, integral of |z|^2 ≤ gamma^2 integral of |w|^2 for every " ++
             s!"continuous disturbance; states = {V.n}, inputs = {V.m}, outputs = {V.p})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-h2" || kind == "ctlti-h2" then
+      let res : Except String (ℚ × ℕ × ℕ × ℕ) :=
+        if kind == "dlti-h2" then
+          (verifyH2Json contents).map fun V => (V.cert.nu, V.n, V.m, V.p)
+        else (verifyCTH2Json contents).map fun V => (V.cert.nu, V.n, V.m, V.p)
+      match res with
+      | .ok (nu, n, m, p) =>
+        let norm := Float.sqrt (Float.ofInt nu.num / Float.ofNat nu.den)
+        let energy := if kind == "dlti-h2" then "sum over k of |z_j[k]|^2"
+          else "integral of |z_j|^2"
+        report true [("kind", kind), ("verdict", "h2-bounded"), ("states", n),
+          ("inputs", m), ("outputs", p), ("nu", toString nu), ("h2NormApprox", toJson norm)]
+          (s!"  (squared H2 norm at most nu = {nu} (norm ≈ {norm}): the impulse responses " ++
+            s!"z_j from rest have total energy, sum over j of {energy}, at most nu; " ++
+            s!"states = {n}, inputs = {m}, outputs = {p})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

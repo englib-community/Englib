@@ -46,6 +46,7 @@
         "core-cooling",
         "crack",
         "ctlti-bounded-real",
+        "ctlti-h2",
         "ctlti-lyapunov",
         "dc-power-flow",
         "deadweight",
@@ -54,6 +55,7 @@
         "dimension-chain",
         "divider",
         "dlti-bounded-real",
+        "dlti-h2",
         "dlti-lyapunov",
         "dlti-switched-lyapunov",
         "dosing",
@@ -763,6 +765,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "ctlti-h2"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ctlti-h2.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "ctlti-lyapunov"
           }
         }
@@ -874,6 +891,21 @@
       },
       "then": {
         "$ref": "dlti-bounded-real.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-h2"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-h2.schema.json"
       }
     },
     {

@@ -88,6 +88,7 @@ public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Control.Drift
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
+public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Core.AutoCoord
@@ -283,6 +284,8 @@ public import Englib.Control.GearRatio
 public import Englib.Control.GravityBalance
 public import Englib.Control.HInfinity
 public import Englib.Control.HInfinity.Continuous
+public import Englib.Control.HTwo
+public import Englib.Control.HTwo.Continuous
 public import Englib.Control.Interlock
 public import Englib.Control.Kalman
 public import Englib.Control.MotionProfile

@@ -154,6 +154,21 @@ force in its position: from rest, `Σ z² ≤ γ² Σ w²` for every force histo
 | `valid_bounded_real_ct_damped.json` | continuous time, more damping: `γ ≈ 0.289` (exact peak `1/√12 ≈ 0.2887`) |
 | `invalid_bounded_real_ct_gain_too_small.json` | rejected: claims a 10 % smaller `γ²` (continuous time) |
 
+## Response to random shaking (`H₂`)
+
+`python/h2.py` certifies the mean square position of the same oscillators under a random force
+of unit intensity (the squared `H₂` norm, also the energy of the response to one sharp kick).
+The exact continuous value is `1/(4 ζ ω₀³)`.
+
+| File | Outcome |
+|---|---|
+| `valid_h2_ct_light.json` | continuous, ζ = 0.05: `ν = 0.625003` (exact 0.625) |
+| `valid_h2_ct_damped.json` | continuous, ζ = 0.5: `ν = 0.0625003` (exact 0.0625) |
+| `valid_h2_light.json`, `valid_h2_damped.json` | sampled (`h = 0.1 s`): `ν/h ≈ 0.631` and `0.0632` |
+| `invalid_h2_ct_nu_too_small.json` | rejected: claims a 10 % smaller bound |
+| `invalid_h2_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
+| `invalid_h2_ct_feedthrough.json` | rejected: continuous time with `D ≠ 0` (infinite `H₂` norm) |
+
 ## Lyapunov certificates (control)
 
 `python/lyapunov.py` certifies three discrete-time systems: a forward-Euler
