@@ -127,7 +127,9 @@ certified: position `≤ 0.044`, velocity `≤ 0.136`. When the delay **changes
 at every step**, 1 or 2 samples (jitter), one Lyapunov matrix must work for
 both delays (`dlti-switched-lyapunov`): it is found in floating point
 (`scipy`), rounded to fractions and checked exactly; the gentle gain is
-certified with `ρ ≈ 0.862`.
+certified (the stored certificate has `ρ ≈ 0.862`; the floating-point step may
+give a slightly different `ρ` with another `scipy` version, and Lean checks
+whichever it gets).
 
 | File | Outcome |
 |---|---|
