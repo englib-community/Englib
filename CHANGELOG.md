@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Dwell time with disturbances (`dlti-dwell-time-disturbance`): when switches are at least `τ`
+  steps apart and `|w|² ≤ μ` at every step, `x[k+1] = A_{s(k)} x + B_{s(k)} w` stays bounded,
+  `V(x[k]) ≤ jump · level`, with a bound on every state
+  (`Control.InvariantEllipsoid.DwellTime`). Exact Python producer
+  (`disturbed_dwell_certificate`); the dwell-time example adds a disturbance.
 - Invariant ellipsoids for switched closed loops (`dlti-switched-invariant-ellipsoid`): one
   ellipsoid that `x[k+1] = A_{s(k)} x + B_{s(k)} w` never leaves, whatever the mode at each step
   and every bounded disturbance, with every limit holding in it

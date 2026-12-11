@@ -48,6 +48,7 @@ public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.InvariantEllipsoid
+public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -187,7 +188,8 @@ The `kind` field selects the certificate kind:
 and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlti-passivity`
 (see `Englib/Cert/Control/Passivity.lean`), `dlti-invariant-ellipsoid` and
 `ctlti-invariant-ellipsoid` and `dlti-switched-invariant-ellipsoid` (see
-`Englib/Cert/Control/InvariantEllipsoid.lean`), and
+`Englib/Cert/Control/InvariantEllipsoid.lean`), `dlti-dwell-time-disturbance` (see
+`Englib/Cert/Control/InvariantEllipsoid/DwellTime.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -276,6 +278,8 @@ def usage : String :=
   "                          x[k+1] = A_s(k) x[k] (stable for every switching sequence)\n" ++
   "  kind = dlti-dwell-time: x[k+1] = A_s(k) x[k] decays whenever any two switches are at\n" ++
   "                          least dwell steps apart (one Lyapunov matrix per mode)\n" ++
+  "  kind = dlti-dwell-time-disturbance: x[k+1] = A_s(k) x + B_s(k) w stays bounded when\n" ++
+  "                          switches are at least dwell steps apart and |w|^2 <= mu\n" ++
   "  kind = dlti-bounded-real: energy gain (H-infinity) of x[k+1] = A x + B w, z = C x + D w\n" ++
   "                          is at most gamma (bounded-real lemma)\n" ++
   "  kind = ctlti-bounded-real: the same for dx/dt = A x + B w, z = C x + D w\n" ++
@@ -1030,6 +1034,28 @@ def run (args : List String) : IO UInt32 := do
             s!"V(x_k) ≤ jump · theta^(k/{c.dwell}) V(x_0), theta = jump·lambda^{c.dwell} ≈ " ++
             s!"{approx theta}, lambda = {c.lam}, jump = {c.jump}; modes = {V.m}, " ++
             s!"states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-dwell-time-disturbance" then
+      match verifyDisturbedDwellJson contents with
+      | .ok V =>
+        let c := V.cert
+        let bound := c.jump * c.level
+        let factor : Fin V.n → ℚ := fun i =>
+          ((List.finRange V.r).map fun j => V.Q j i i).foldl max 0 * bound
+        let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+        let stateText := ", ".intercalate ((List.finRange V.n).map fun i =>
+          s!"|x_{i}| ≤ {sq (factor i)}")
+        report true [("kind", kind), ("verdict", "bounded-with-dwell-time"), ("states", V.n),
+          ("disturbances", V.m), ("modes", V.r), ("dwell", c.dwell),
+          ("lambda", toString c.lam), ("jump", toString c.jump), ("mu", toString c.mu),
+          ("level", toString c.level), ("bound", toString bound),
+          ("stateBounds2", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+          (s!"  (bounded when any two switches are at least {c.dwell} steps apart and " ++
+            s!"|w|² ≤ mu = {c.mu} at each step: from V(x_0) ≤ level = {c.level}, " ++
+            s!"V(x_k) ≤ jump·level ≈ {sq bound ^ 2} at every step, so {stateText}; " ++
+            s!"modes = {V.r}, states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

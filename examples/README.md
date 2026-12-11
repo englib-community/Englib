@@ -199,7 +199,10 @@ rest), with input and output excesses `ν`, `ρ` as margins.
 `python/dwell_time.py` takes two modes that are each stable but blow up when alternated at
 every step (`|x| ≈ 4·10¹⁹` after 60 steps; every 2 steps, `2·10⁹`). No single Lyapunov
 function covers both, so `dlti-switched-lyapunov` refuses; the dwell-time certificate proves
-decay when each mode is kept at least 6 steps (`|x| ≈ 6·10⁻⁴` after 60 steps).
+decay when each mode is kept at least 6 steps (`|x| ≈ 6·10⁻⁴` after 60 steps). With a
+disturbance `|w| ≤ 0.1` on the second state and each mode kept at least 12 steps, every state
+stays below 23 (the largest seen with random switching and disturbances is about 1.7: dwell-time
+bounds are conservative).
 
 | File | Outcome |
 |---|---|
@@ -207,6 +210,9 @@ decay when each mode is kept at least 6 steps (`|x| ≈ 6·10⁻⁴` after 60 st
 | `invalid_dwell_time_dwell_too_short.json` | rejected: claims 3 steps; the message gives the shortest dwell time, 6 |
 | `invalid_dwell_time_switch_too_cheap.json` | rejected: claims a switch costs half as much |
 | `invalid_dwell_time_other_mode.json` | rejected: the certificate reused for a stronger coupling |
+| `valid_dwell_time_disturbance.json` | the same modes with `|w| ≤ 0.1` on `x₁`, kept at least 12 steps (`dlti-dwell-time-disturbance`): `|xᵢ| ≤ 23` at every step |
+| `invalid_dwell_time_faster_under_disturbance.json` | rejected: the same bound claimed for switching every 6 steps; with the slower `λ` that leaves room for the disturbance, the shortest dwell time is 9 |
+| `invalid_dwell_time_disturbance_too_large.json` | rejected: a disturbance twice as large |
 
 ## Safe operating regions: commands within the actuator limits
 

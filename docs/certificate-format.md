@@ -20,6 +20,7 @@ The kinds:
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched systems](#switched-systems-dlti-switched-lyapunov) |
 | `"dlti-dwell-time"` | `x[k+1] = A_{s(k)} x[k]` is stable when switches are at least `τ` steps apart | [Dwell time](#dwell-time-dlti-dwell-time) |
+| `"dlti-dwell-time-disturbance"` | `x[k+1] = A_{s(k)} x + B_{s(k)} w` stays bounded when switches are at least `τ` steps apart and `|w|² ≤ μ` | [Dwell time](#dwell-time-dlti-dwell-time) |
 | `"dlti-bounded-real"` | the energy gain (`H∞`) from `w` to `z` is at most `γ` | [Energy gain](#energy-gain-dlti-bounded-real) |
 | `"ctlti-bounded-real"` | the same in continuous time | [Energy gain](#energy-gain-dlti-bounded-real) |
 | `"dlti-h2"`, `"ctlti-h2"` | the squared `H₂` norm is at most `ν` | [`H₂` norm](#h2-norm-dlti-h2-ctlti-h2) |
@@ -596,6 +597,32 @@ decides, and when) is not modelled.
 | `mode j: lambda·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (mode j does not decay at lambda …)` | `λ` too small, or another `A` |
 | `switch a → b: jump·P_a - P_b ≠ L·diag(D)·Lᵀ (… may cost more than jump …)` | `jump` too small |
 | `mode j: P - epsilon·I ≠ L1·diag(D1)·L1ᵀ`, `… D[i] is negative` | positivity |
+
+**With disturbances (`dlti-dwell-time-disturbance`).** With a disturbance at every step,
+`x[k+1] = A_{s(k)} x[k] + B_{s(k)} w[k]` and `|w[k]|² ≤ μ`, the state no longer decays to
+zero, but a dwell time keeps it **bounded**. The certificate adds `kappa`, `mu`, `level`, and
+per mode `B`, and replaces `L2`, `D2` by the invariance factorisation `LM`, `DM` of
+`[[λP − AᵀPA, −AᵀPB], [−BᵀPA, κI − BᵀPB]]` (as for an
+[invariant ellipsoid](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid)),
+so that `V_m(A_m x + B_m w) ≤ λ V_m(x) + κ |w|²`. With `λ < 1`, `jump · λ^τ ≤ 1` and
+`κ μ ≤ (1 − λ)(1 − jump · λ^τ) · level`, it proves: from `V(x[0]) ≤ level`, for every
+switching sequence whose switches are at least `τ` steps apart and every such disturbance,
+`V(x[k]) ≤ jump · level` at every step, so `x[k]ᵢ² ≤ (P_{s(k)}⁻¹)ᵢᵢ · jump · level`
+(`Cert.VerifiedDisturbedDwell.sq_le`). Schema:
+[`schemas/dlti-dwell-time-disturbance.schema.json`](../schemas/dlti-dwell-time-disturbance.schema.json);
+definitions: `Englib/Control/InvariantEllipsoid/DwellTime.lean`. The proof follows the time
+since the last switch: right after one, `V` may be `jump · level`; it shrinks at every step, and
+after `τ` steps it is back below `level`, ready for the next switch.
+`disturbed_dwell_certificate(modes, mu, dwell, Ps=None)` (Python, exact) takes `dwell` as the
+machine's specification, the shapes of `dwell_time_certificate`, a few `λ` between the fastest
+decay and 1, and keeps the smallest bound on a state. Such bounds are conservative: in the
+example the bound is about 13 times the largest state seen in simulation, because one switch
+may cost a factor `jump ≈ 33`. Besides the messages above, it refuses with
+`kappa·mu = … > (1 − lambda)(1 − jump·lambda^dwell)·level …: between two switches the
+disturbance may push V above level; the smallest level these allow is …` (the disturbance too
+large, the level too small or the switching too fast), and with
+`mode j: the invariance matrix of P, lambda and kappa ≠ LM·diag(DM)·LMᵀ` (another `A` or
+`B`, or `κ` too small).
 
 ## Energy gain (`dlti-bounded-real`)
 

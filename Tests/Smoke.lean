@@ -1070,6 +1070,46 @@ example : ¬ ({ dwellCert with jump := 3/2 } :
 example : ¬ ({ dwellCert with lam := 1/2 } :
     StateSpace.DwellTimeCert (Fin 2) (Fin 1) ℚ).Valid dwellModes := by decide +kernel
 
+/-- `x[k+1] = x[k]/2 + w[k]` in two modes with `V₀ = x²` and `V₁ = 2x²` (`λ = 1/2`,
+`jump = 2`, `κ = 4`), switches at least 2 steps apart and `|w|² ≤ 1/16`: from `V ≤ 1`, `V`
+stays below 2 (`κμ = 1/4 = (1 − 1/2)(1 − 2 · 1/4) · 1`, the rule holds with equality). -/
+def ddCert : StateSpace.DisturbedDwellCert (Fin 2) (Fin 1) (Fin 1) ℚ where
+  P := fun m => if m = 0 then !![1] else !![2]
+  eps := 1/2
+  lam := 1/2
+  kappa := 4
+  mu := 1/16
+  jump := 2
+  level := 1
+  dwell := 2
+  L₁ := fun _ => 1
+  D₁ := fun m => if m = 0 then ![1/2] else ![3/2]
+  L := fun _ => Matrix.fromBlocks 1 0 !![-2] 1
+  D := fun m => if m = 0 then Sum.elim ![1/4] ![2] else Sum.elim ![1/2] ![0]
+  L₃ := fun _ _ => 1
+  D₃ := fun a _ => if a = 0 then ![0] else ![3]
+
+/-- Kernel-checked validity. -/
+theorem ddCert_valid : ddCert.Valid (fun _ => halfPlant) := by decide +kernel
+
+open Matrix in
+/-- Hence `V(x[k]) ≤ 2` at every step, for every such switching and disturbance. -/
+example {s : ℕ → Fin 2} {x : ℕ → Fin 1 → ℚ} {w : ℕ → Fin 1 → ℚ}
+    (hx : ∀ k, x (k + 1) = halfPlant.step (x k) (w k)) (hw : ∀ k, w k ⬝ᵥ w k ≤ ddCert.mu)
+    (hs : HasDwellTime s ddCert.dwell) (h0 : quadForm (ddCert.P (s 0)) (x 0) ≤ ddCert.level)
+    (k : ℕ) : quadForm (ddCert.P (s k)) (x k) ≤ ddCert.jump * ddCert.level :=
+  ddCert_valid.bound hx hw hs h0 k
+
+/-- A larger disturbance, `μ = 1/8`, is refused (`κμ = 1/2 > 1/4`). -/
+example : ¬ ({ ddCert with mu := 1/8 } :
+    StateSpace.DisturbedDwellCert (Fin 2) (Fin 1) (Fin 1) ℚ).Valid (fun _ => halfPlant) := by
+  decide +kernel
+
+/-- Faster switching, `dwell = 1`, is refused (`2 · 1/2 = 1` leaves no room). -/
+example : ¬ ({ ddCert with dwell := 1 } :
+    StateSpace.DisturbedDwellCert (Fin 2) (Fin 1) (Fin 1) ℚ).Valid (fun _ => halfPlant) := by
+  decide +kernel
+
 /-! ## Invariant ellipsoids -/
 
 /-- `x[k+1] = x[k]/2 + w[k]` with `|w|² ≤ 1/4`: the interval `x² ≤ 1` is invariant

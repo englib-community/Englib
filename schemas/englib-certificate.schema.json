@@ -58,6 +58,7 @@
         "divider",
         "dlti-bounded-real",
         "dlti-dwell-time",
+        "dlti-dwell-time-disturbance",
         "dlti-h2",
         "dlti-invariant-ellipsoid",
         "dlti-lyapunov",
@@ -942,6 +943,21 @@
       },
       "then": {
         "$ref": "dlti-dwell-time.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-dwell-time-disturbance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-dwell-time-disturbance.schema.json"
       }
     },
     {

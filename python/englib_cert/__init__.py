@@ -948,17 +948,7 @@ def dwell_time_certificate(As, dwell: int | None = None, Ps=None) -> dict:
         raise ValueError("a dwell time needs at least two modes")
     candidates = []
     given = Ps is not None
-    if given:
-        shapes = [[_frac_matrix(P) for P in Ps]]
-    else:
-        shapes = []
-        for r in DWELL_SHAPE_SCALES:
-            try:
-                Ps_r = [dlyap_exact([[a / r for a in row] for row in A]) for A in As]
-            except (ZeroDivisionError, ValueError, StopIteration):
-                continue
-            if all(_positive_definite(P) for P in Ps_r):
-                shapes.append(Ps_r)
+    shapes = [[_frac_matrix(P) for P in Ps]] if given else _dwell_shapes(As)
     for Ps_r in shapes:
         d = _dwell_design(As, Ps_r)
         if d is None:
@@ -977,11 +967,7 @@ def dwell_time_certificate(As, dwell: int | None = None, Ps=None) -> dict:
             raise ValueError(f"dwell time {dwell} is too short for these shapes: the shortest "
                              f"certified is {tau} steps")
         tau = dwell
-    # P_m ≽ I for the default shapes, so ε = 1/2 works; otherwise halve until it does
-    eps = Fraction(1, 2) if not given else min(min(P[i][i] for i in range(n)) for P in Ps)
-    while not all(_positive_definite([[P[i][j] - eps * (i == j) for j in range(n)]
-                                       for i in range(n)]) for P in Ps):
-        eps /= 2
+    eps = _dwell_eps(Ps, given)
     q = lambda X: [[_rat(x) for x in row] for row in X]
     T = _transpose
     modes = []
@@ -991,6 +977,40 @@ def dwell_time_certificate(As, dwell: int | None = None, Ps=None) -> dict:
         L2, D2 = _ldl_psd([[lam * P[i][j] - X[i][j] for j in range(n)] for i in range(n)])
         modes.append({"A": q(A), "P": q(P), "L1": q(L1), "D1": [_rat(x) for x in D1],
                       "L2": q(L2), "D2": [_rat(x) for x in D2]})
+    return {"kind": "dlti-dwell-time", "epsilon": _rat(eps), "lambda": _rat(lam),
+            "jump": _rat(jump), "dwell": tau, "modes": modes,
+            "switches": _dwell_switches(Ps, jump)}
+
+
+def _dwell_shapes(As):
+    """The candidate shapes ``P_m``: for each scale ``r`` in ``DWELL_SHAPE_SCALES``, the
+    solutions of the Lyapunov equations of ``A_m / r``, when all are positive definite."""
+    shapes = []
+    for r in DWELL_SHAPE_SCALES:
+        try:
+            Ps_r = [dlyap_exact([[a / r for a in row] for row in A]) for A in As]
+        except (ZeroDivisionError, ValueError, StopIteration):
+            continue
+        if all(_positive_definite(P) for P in Ps_r):
+            shapes.append(Ps_r)
+    return shapes
+
+
+def _dwell_eps(Ps, given: bool) -> Fraction:
+    """An ``ε > 0`` with ``P_m − ε I ≻ 0`` for every mode: ``1/2`` for the default shapes
+    (``P_m ≽ I``), otherwise the smallest diagonal entry, halved until it works."""
+    n = len(Ps[0])
+    eps = Fraction(1, 2) if not given else min(min(P[i][i] for i in range(n)) for P in Ps)
+    while not all(_positive_definite([[P[i][j] - eps * (i == j) for j in range(n)]
+                                       for i in range(n)]) for P in Ps):
+        eps /= 2
+    return eps
+
+
+def _dwell_switches(Ps, jump: Fraction) -> list[dict]:
+    """The factorisation of ``jump · P_a − P_b`` for every ordered pair of modes."""
+    n = len(Ps[0])
+    q = lambda X: [[_rat(x) for x in row] for row in X]
     switches = []
     for a, Pa in enumerate(Ps):
         for b, Pb in enumerate(Ps):
@@ -998,8 +1018,103 @@ def dwell_time_certificate(As, dwell: int | None = None, Ps=None) -> dict:
                 L, D = _ldl_psd([[jump * Pa[i][j] - Pb[i][j] for j in range(n)]
                                  for i in range(n)])
                 switches.append({"from": a, "to": b, "L": q(L), "D": [_rat(x) for x in D]})
-    return {"kind": "dlti-dwell-time", "epsilon": _rat(eps), "lambda": _rat(lam),
-            "jump": _rat(jump), "dwell": tau, "modes": modes, "switches": switches}
+    return switches
+
+
+#: fractions ``t`` of the room between the fastest common decay ``λ₀`` and 1 tried for
+#: ``λ = λ₀ + t (1 − λ₀)``: near ``λ₀`` the disturbance weight ``κ`` grows without bound,
+#: near 1 a switch is won back slowly; the ``t`` with the smallest bound on the states wins
+DWELL_RATE_FRACTIONS = (Fraction(1, 16), Fraction(1, 8), Fraction(1, 4), Fraction(1, 2),
+                        Fraction(3, 4))
+
+
+def disturbed_dwell_certificate(modes, mu, dwell: int, Ps=None) -> dict:
+    """Build a ``dlti-dwell-time-disturbance`` certificate: ``x[k+1] = A_{s(k)} x[k] +
+    B_{s(k)} w[k]`` stays bounded, ``V(x[k]) ≤ jump · level``, for every switching sequence
+    whose switches are at least ``dwell`` steps apart and every disturbance with
+    ``|w[k]|² ≤ mu``, from any start with ``V(x[0]) ≤ level``.
+
+    ``modes`` is a list of ``(A_m, B_m)`` (closed loops, the same number of disturbance
+    inputs in each); ``dwell`` is the shortest time the machine keeps a mode, in steps (a
+    specification, not a design choice). The shapes ``P_m`` are those of
+    ``dwell_time_certificate`` (or ``Ps``); for each, ``λ`` is tried at
+    ``DWELL_RATE_FRACTIONS`` of the room above the fastest decay, ``κ`` is the trace of the
+    Schur complement rounded up, and ``level`` the smallest that the rule
+    ``κ μ ≤ (1 − λ)(1 − jump λ^dwell) level`` allows, rounded up (``1`` when ``mu = 0``). The
+    choice with the smallest bound on a state wins. Raises ``ValueError`` when ``dwell`` is
+    too short for every shape (with the shortest found) or a mode is unstable.
+    """
+    modes = [(_frac_matrix(A), _frac_matrix(B)) for A, B in modes]
+    if len(modes) < 2:
+        raise ValueError("a dwell time needs at least two modes")
+    if len({len(B[0]) for _, B in modes}) != 1:
+        raise ValueError("every mode needs the same number of disturbance inputs")
+    if dwell < 1:
+        raise ValueError("dwell must be at least 1 step")
+    mu = Fraction(mu)
+    As = [A for A, _ in modes]
+    n, m = len(As[0]), len(modes[0][1][0])
+    T = _transpose
+    given = Ps is not None
+    shapes = [[_frac_matrix(P) for P in Ps]] if given else _dwell_shapes(As)
+    best, shortest = None, None
+    for Ps_r in shapes:
+        d = _dwell_design(As, Ps_r)
+        if d is None:
+            continue
+        lam0, jump = d
+        Pinv = [inverse(P) for P in Ps_r]
+        worst = max(Q[i][i] for Q in Pinv for i in range(n))
+        for t in DWELL_RATE_FRACTIONS:
+            lam = _ceil_sig(lam0 + t * (1 - lam0))
+            if lam >= 1:
+                continue
+            tau = 1
+            while jump * lam ** tau >= 1 and tau <= DWELL_MAX:
+                tau += 1
+            shortest = tau if shortest is None else min(shortest, tau)
+            theta = jump * lam ** dwell
+            if theta >= 1:
+                continue
+            kappa, blocks = Fraction(0), []
+            for (A, B), P in zip(modes, Ps_r):
+                AtPA = _matmul(_matmul(T(A), P), A)
+                TL = [[lam * P[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
+                if not _positive_definite(TL):
+                    break
+                X = _matmul(_matmul(T(A), P), B)
+                Y = _matmul(_matmul(T(B), P), B)
+                S = _matmul(_matmul(T(X), inverse(TL)), X)
+                tr = sum((S[i][i] + Y[i][i] for i in range(m)), Fraction(0))
+                if tr > 0:
+                    kappa = max(kappa, _ceil_sig(tr))
+                blocks.append((TL, X, Y))
+            else:
+                need = kappa * mu / ((1 - lam) * (1 - theta))
+                level = _ceil_sig(need) if need > 0 else Fraction(1)
+                score = worst * jump * level
+                if best is None or score < best[0]:
+                    best = (score, Ps_r, lam, jump, kappa, level, blocks)
+    if best is None:
+        if shortest is not None:
+            raise ValueError(f"dwell time {dwell} is too short: the shortest certified is "
+                             f"{shortest} steps")
+        raise ValueError("no dwell-time certificate found (is a mode unstable?)")
+    _, Ps, lam, jump, kappa, level, blocks = best
+    eps = _dwell_eps(Ps, given)
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+    out = []
+    for (A, B), P, (TL, X, Y) in zip(modes, Ps, blocks):
+        L1, D1 = _ldl_psd([[P[i][j] - eps * (i == j) for j in range(n)] for i in range(n)])
+        BR = [[kappa * (i == j) - Y[i][j] for j in range(m)] for i in range(m)]
+        M = [TL[i] + [-x for x in X[i]] for i in range(n)] + \
+            [[-X[j][i] for j in range(n)] + BR[i] for i in range(m)]
+        LM, DM = _ldl_psd(M)
+        out.append({"A": q(A), "B": q(B), "P": q(P), "L1": q(L1),
+                    "D1": [_rat(x) for x in D1], "LM": q(LM), "DM": [_rat(x) for x in DM]})
+    return {"kind": "dlti-dwell-time-disturbance", "epsilon": _rat(eps), "lambda": _rat(lam),
+            "kappa": _rat(kappa), "mu": _rat(mu), "jump": _rat(jump), "level": _rat(level),
+            "dwell": dwell, "modes": out, "switches": _dwell_switches(Ps, jump)}
 
 
 #: doubling steps, bisection steps on γ, and the relative margin added to the γ found
