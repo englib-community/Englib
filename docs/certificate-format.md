@@ -23,6 +23,7 @@ The kinds:
 | `"ctlti-bounded-real"` | the same in continuous time | [Energy gain](#energy-gain-dlti-bounded-real) |
 | `"dlti-h2"`, `"ctlti-h2"` | the squared `H₂` norm is at most `ν` | [`H₂` norm](#h2-norm-dlti-h2-ctlti-h2) |
 | `"dlti-passivity"`, `"ctlti-passivity"` | the system cannot create energy (passive, with excesses `ν`, `ρ`) | [Passivity](#passivity-dlti-passivity-ctlti-passivity) |
+| `"dlti-invariant-ellipsoid"`, `"ctlti-invariant-ellipsoid"` | a region of starting states that the closed loop never leaves under bounded disturbances, with every command and state within its limits there | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -716,6 +717,75 @@ usually not passive.
 | `the passivity matrix has M[input j, input j] = v < 0: ... a pulse on input j takes out more energy than it puts in` | `ν` or `ρ` too large, or the system is not passive |
 | `the passivity matrix has M[state i, state i] = v < 0: ... does not dissipate enough` | `P` is not a storage function with these excesses (`ρ` too large, another system) |
 | `the passivity matrix of P, nu and rho ≠ LM·diag(DM)·LMᵀ` | passivity not proved for this system (wrong `P` or factorisation, a non-collocated output) |
+
+## Invariant ellipsoids (`dlti-invariant-ellipsoid`, `ctlti-invariant-ellipsoid`)
+
+An invariant-ellipsoid certificate claims a **safe operating region** for a closed loop. A
+controller `u = K x` is designed for a linear model, but a real motor gives at most its rated
+force and a real valve opens at most fully. The certificate gives an ellipsoid of starting
+states `xᵀ P x ≤ 1` that the motion never leaves, even when a disturbance `w` with `|w|² ≤ μ`
+acts at every step (or every instant), and in which every named limit `|h · x| ≤ b` holds: with
+the rows of `K`, the commands never exceed the actuator limits, so the linear model stays
+valid. Schemas:
+[`schemas/dlti-invariant-ellipsoid.schema.json`](../schemas/dlti-invariant-ellipsoid.schema.json),
+[`schemas/ctlti-invariant-ellipsoid.schema.json`](../schemas/ctlti-invariant-ellipsoid.schema.json);
+authoritative definitions: `Englib/Control/InvariantEllipsoid.lean`,
+`Englib/Control/InvariantEllipsoid/Continuous.lean`,
+`Englib/Cert/Control/InvariantEllipsoid.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"dlti-invariant-ellipsoid"` or `"ctlti-invariant-ellipsoid"` | `x[k+1] = A x + B w` or `ẋ = A x + B w` |
+| `A`, `B` | `n × n`, `n × m` rationals | the closed loop (`A = A_plant + B_u K`) and the disturbance input (rows of length 0: none) |
+| `P` | `n × n` rationals | the ellipsoid `xᵀ P x ≤ 1` |
+| `lambda` (discrete) or `alpha` (continuous) | rational | decay factor per step, or decay rate |
+| `kappa`, `mu` | rationals | weight of the disturbance, and the bound on `|w|²` |
+| `LM`, `DM` | `(n + m) × (n + m)`, `n + m` | `M = LM · diag(DM) · LMᵀ`, `DM ≥ 0` (states first, then disturbances) |
+| `limits` | list of `{name, h, b2, L, D}` | `(h · x)² ≤ b2` in the ellipsoid; `[[b2, hᵀ], [h, P]] = L · diag(D) · Lᵀ`, `D ≥ 0` (the bound first) |
+
+where
+
+- discrete: `M = [[λP − AᵀPA, −AᵀPB], [·, κI − BᵀPB]]`, with `λ, κ ≥ 0` and `λ + κμ ≤ 1`,
+  so that `V(x[k+1]) ≤ λ V(x[k]) + κ |w[k]|²` keeps `V ≤ 1`;
+- continuous: `M = [[−(AᵀP + PA) − αP, −PB], [·, κI]]`, with `κ ≥ 0` and `κμ ≤ α`, so that
+  `V̇ ≤ −αV + κ|w|² ≤ 0` on the boundary `V = 1`;
+- each limit: `b2 > 0` and `[[b2, hᵀ], [h, P]] ≽ 0`, which gives `(h · x)² ≤ b2 · xᵀPx`.
+
+**What it proves.** From any `x₀` with `x₀ᵀ P x₀ ≤ 1`, under every disturbance with
+`|w|² ≤ μ` at every step (every instant), the state stays in the ellipsoid and
+`(h_j · x)² ≤ b_j²` for every limit `j`, at every step `k`
+(`Cert.VerifiedInvariantEllipsoid.limit_le`) or, over `ℝ`, every time `t ≥ 0`
+(`Cert.VerifiedCTInvariantEllipsoid.limit_le`). Without disturbance, `V` decays like `λᵏ` or
+`e^{−αt}` (`InvariantEllipsoidCert.Valid.decay`, `CTInvariantEllipsoidCert.Valid.decay`).
+`englib-check` reports the verdict `invariant`, the rate, `mu` and each limit with `b`.
+
+**Producing one.** `invariant_ellipsoid_certificate(A, B, limits, mu, P=None, continuous=False)`
+(Python, standard library only, exact) takes the closed loop, the disturbance input and a list
+of `(name, h, b)`. The shape `P₀` solves the exact Lyapunov equation (or is given); the largest
+decay rate of that shape is found by bisection with exact `LDLᵀ`; the disturbance weight is
+the trace of a Schur complement, rounded up; and `P₀` is scaled so that the ellipsoid touches
+the tightest limit (the largest ellipsoid of this shape). When `μ` is too large for the limits,
+it says so and gives the largest `μ` this shape can certify. `ellipsoid_contains(cert, x)` tells
+whether a starting state is covered.
+
+**Limits.** The claims hold for the linear closed loop inside the ellipsoid: they show that
+the commands never reach saturation from there, not how a saturated system behaves. Nothing is
+claimed for a start outside the ellipsoid. The ellipsoid has the shape of `P₀`; another shape
+may cover more starting states. The disturbance bound is on `|w|²` at every moment, not on its
+energy.
+
+**Error messages.**
+
+| Message | Cause |
+|---|---|
+| `lambda + kappa·mu = v > 1: a disturbance of size mu could push the state out` | `μ` too large for this `P` (discrete) |
+| `kappa·mu = v > alpha: ... could push the state out` | the same in continuous time |
+| `the invariance matrix has M[disturbance j, disturbance j] = v < 0: kappa is too small` | `κ` too small |
+| `the invariance matrix has M[state i, state i] = v < 0: ... does not decay at lambda` | `λ` too small or `α` too large for this `P` |
+| `the invariance matrix of P, ... ≠ LM·diag(DM)·LMᵀ` | invariance not proved (wrong `P` or factorisation) |
+| `limit "name": b2 = v must be positive` | a limit with a zero or negative bound |
+| `limit "name": [[b2, hᵀ], [h, P]] ≠ L·diag(D)·Lᵀ: the ellipsoid reaches (h · x)² = r along it, beyond b2` | the ellipsoid crosses this limit (shrink it by scaling `P` up) |
+| `limit "name": D[i] is negative` / `DM[i] is negative` | diagonal sign |
 
 ## Continuous time (`ctlti-lyapunov`)
 

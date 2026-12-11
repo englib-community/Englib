@@ -46,6 +46,7 @@ public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.Passivity
+public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -182,7 +183,8 @@ The `kind` field selects the certificate kind:
 `Englib/Cert/Core/Dynamics/Lyapunov.lean`), `dlti-bounded-real` and `ctlti-bounded-real`
 (see `Englib/Cert/Control/HInfinity.lean` and `Englib/Cert/Control/HInfinity/`), `dlti-h2`
 and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlti-passivity`
-(see `Englib/Cert/Control/Passivity.lean`), and
+(see `Englib/Cert/Control/Passivity.lean`), `dlti-invariant-ellipsoid` and
+`ctlti-invariant-ellipsoid` (see `Englib/Cert/Control/InvariantEllipsoid.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -276,6 +278,9 @@ def usage : String :=
   "                          square output under unit white noise) is at most nu\n" ++
   "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
   "                          the energy put in, sum or integral of w . z, is never negative)\n" ++
+  "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in the\n" ++
+  "                          ellipsoid x' P x <= 1 stays in it under bounded disturbances, and\n" ++
+  "                          every named limit |h . x| <= b (commands, states) holds there\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -1068,6 +1073,30 @@ def run (args : List String) : IO UInt32 := do
             s!"nu = {nu}, rho = {rho}" ++
             (if 0 ≤ nu ∧ 0 ≤ rho then "; the system never gives back more energy than it " ++
               "received" else "") ++ s!"; states = {n}, ports = {m})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-invariant-ellipsoid" || kind == "ctlti-invariant-ellipsoid" then
+      let res : Except String (ℚ × ℚ × ℕ × ℕ × List (String × ℚ)) :=
+        if kind == "dlti-invariant-ellipsoid" then
+          (verifyInvariantEllipsoidJson contents).map fun V => (V.cert.lam, V.cert.mu, V.n, V.m,
+            (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j))
+        else (verifyCTInvariantEllipsoidJson contents).map fun V => (V.cert.alpha, V.cert.mu,
+            V.n, V.m, (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j))
+      match res with
+      | .ok (rate, mu, n, m, lims) =>
+        let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+        let (when, rname) := if kind == "dlti-invariant-ellipsoid" then
+            ("at every step", "lambda") else ("at every time", "alpha")
+        let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
+        report true [("kind", kind), ("verdict", "invariant"), ("states", n),
+          ("disturbances", m), (rname, toString rate), ("mu", toString mu),
+          ("limits", toJson (lims.map fun (nm, b2) =>
+            Json.mkObj [("name", nm), ("b2", toString b2), ("bApprox", toJson (sq b2))]))]
+          (s!"  (invariant: a state that starts in x'Px ≤ 1 stays in it {when}, for every " ++
+            s!"disturbance with |w|² ≤ mu = {mu}, and there " ++
+            (if lims.isEmpty then "no limit was given" else limText) ++
+            s!"; {rname} = {rate}, states = {n}, disturbances = {m})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

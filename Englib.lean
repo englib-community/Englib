@@ -89,6 +89,7 @@ public import Englib.Cert.Control.Drift
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
+public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.Passivity
@@ -288,6 +289,8 @@ public import Englib.Control.HInfinity.Continuous
 public import Englib.Control.HTwo
 public import Englib.Control.HTwo.Continuous
 public import Englib.Control.Interlock
+public import Englib.Control.InvariantEllipsoid
+public import Englib.Control.InvariantEllipsoid.Continuous
 public import Englib.Control.Kalman
 public import Englib.Control.MotionProfile
 public import Englib.Control.MotionScaling

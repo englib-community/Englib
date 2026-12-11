@@ -26,6 +26,8 @@ One hundred and nineteen certificate kinds:
 | `ctlti-h2` | the same in continuous time | [`h2.py`](../examples/python/h2.py) |
 | `dlti-passivity` | the system cannot create energy: from rest, the energy put in (`Σ w · z`) is never negative, with input and output excesses `ν`, `ρ` | [`passivity.py`](../examples/python/passivity.py) |
 | `ctlti-passivity` | the same in continuous time | [`passivity.py`](../examples/python/passivity.py) |
+| `dlti-invariant-ellipsoid` | a safe operating region: a state that starts in the ellipsoid stays in it under bounded disturbances, and every command and state stays within its limit there | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
+| `ctlti-invariant-ellipsoid` | the same in continuous time | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py) |
 | `controllability` | the inputs can steer every state; the sensors can see every state | Python producer (`controllability_certificate`) |
 | `dc-power-flow` | a DC power flow solution, every line within its limit; optionally N−1 secure | [`dc_power_flow.py`](../examples/python/dc_power_flow.py) |
@@ -155,6 +157,8 @@ Interface: write JSON ([format](../docs/certificate-format.md), JSON Schemas for
 [H₂](../schemas/dlti-h2.schema.json), [continuous H₂](../schemas/ctlti-h2.schema.json),
 [passivity](../schemas/dlti-passivity.schema.json),
 [continuous passivity](../schemas/ctlti-passivity.schema.json),
+[invariant ellipsoid](../schemas/dlti-invariant-ellipsoid.schema.json),
+[continuous invariant ellipsoid](../schemas/ctlti-invariant-ellipsoid.schema.json),
 [continuous-time Lyapunov](../schemas/ctlti-lyapunov.schema.json),
 [pipe network](../schemas/pipe-network.schema.json),
 [DC power flow](../schemas/dc-power-flow.schema.json),

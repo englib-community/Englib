@@ -47,6 +47,7 @@
         "crack",
         "ctlti-bounded-real",
         "ctlti-h2",
+        "ctlti-invariant-ellipsoid",
         "ctlti-lyapunov",
         "ctlti-passivity",
         "dc-power-flow",
@@ -57,6 +58,7 @@
         "divider",
         "dlti-bounded-real",
         "dlti-h2",
+        "dlti-invariant-ellipsoid",
         "dlti-lyapunov",
         "dlti-passivity",
         "dlti-switched-lyapunov",
@@ -782,6 +784,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "ctlti-invariant-ellipsoid"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ctlti-invariant-ellipsoid.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "ctlti-lyapunov"
           }
         }
@@ -923,6 +940,21 @@
       },
       "then": {
         "$ref": "dlti-h2.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-invariant-ellipsoid"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-invariant-ellipsoid.schema.json"
       }
     },
     {

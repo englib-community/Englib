@@ -6,6 +6,15 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Invariant ellipsoids: a safe operating region of a closed loop (`dlti-invariant-ellipsoid`,
+  `ctlti-invariant-ellipsoid`). An ellipsoid of starting states that bounded disturbances
+  cannot push the state out of, with named limits on commands (actuator saturation) and states
+  that hold everywhere in it; proved for every step, or every `t ≥ 0`
+  (`Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`). The checker names
+  the limit the ellipsoid crosses and how far it reaches. Exact Python producer
+  (`invariant_ellipsoid_certificate`, `ellipsoid_contains`) and an example
+  (`examples/python/invariant_ellipsoid.py`: a sampled cart with a force and a speed limit, a
+  positioner with a voltage and an angle limit).
 - Producers in every example language for `ctlti-lyapunov`, `dlti-bounded-real` and
   `ctlti-bounded-real`: C++, Fortran, Java, Rust and TypeScript now also certify the
   continuous stability and the `H∞` energy gain (sampled and continuous) of a damped

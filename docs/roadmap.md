@@ -205,8 +205,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     lasts), and an exact producer for common Lyapunov matrices (fixed delays of any
     length, jitter through a common certificate, bounded disturbances and per-state
     bounds `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)` are done);
-  - invariant ellipsoids with input bounds (`H∞`, `H₂`, passivity and stability
-    certificates, in discrete and continuous time, are done);
+  - invariant ellipsoids: polytopic limits from several shapes, an LMI producer that
+    maximises the region (invariant ellipsoids with limits on commands and states under
+    bounded disturbances, `H∞`, `H₂`, passivity and stability certificates, in discrete and
+    continuous time, are done);
   - notebook section rationalising a floating-point LMI solution;
 - **Cert**:
   - code generator: `cert.json → Generated/Design.lean` with a

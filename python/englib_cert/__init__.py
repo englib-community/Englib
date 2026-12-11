@@ -19,6 +19,8 @@ kind                      producer
 ``ctlti-h2``              ``ct_h2_certificate``
 ``dlti-passivity``        ``passivity_certificate``
 ``ctlti-passivity``       ``ct_passivity_certificate``
+``dlti-invariant-ellipsoid`` ``invariant_ellipsoid_certificate`` (``ellipsoid_contains``)
+``ctlti-invariant-ellipsoid`` ``invariant_ellipsoid_certificate(continuous=True)``
 ``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
 ``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
 ``vibration-frequency``   ``frequency_certificate``
@@ -1448,6 +1450,162 @@ def ct_lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
         "L1": m(L1), "D1": [_rat(x) for x in D1],
         "L2": m(L2), "D2": [_rat(x) for x in D2],
     }
+
+
+# ---------------------------------------------------------------------------
+# Invariant ellipsoids with limits (kind = "dlti-/ctlti-invariant-ellipsoid")
+# ---------------------------------------------------------------------------
+
+#: fractions of the largest decay rate tried; the one that tolerates the largest disturbance
+#: wins (a faster decay leaves more room for the disturbance, but makes kappa larger)
+ELLIPSOID_RATE_FRACTIONS = (Fraction(1, 8), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4),
+                            Fraction(7, 8))
+#: bisection steps for the largest decay rate (exact LDLᵀ at each step)
+ELLIPSOID_BISECTION_STEPS = 30
+#: significant digits kept when kappa and the scale of P are rounded up
+ELLIPSOID_DIGITS = 6
+
+
+def _ceil_sig(x: Fraction, digits: int = ELLIPSOID_DIGITS) -> Fraction:
+    """The smallest number with ``digits`` significant digits that is ``>= x > 0``."""
+    e = math.floor(math.log10(x)) - digits + 1
+    step = Fraction(10) ** e
+    return -((-x) // step) * step
+
+
+def _floor_sig(x: Fraction, digits: int = ELLIPSOID_DIGITS) -> Fraction:
+    """The largest number with ``digits`` significant digits that is ``<= x``, for ``x > 0``."""
+    e = math.floor(math.log10(x)) - digits + 1
+    step = Fraction(10) ** e
+    return (x // step) * step
+
+
+def _ellipsoid_parts(A, B, P0, continuous):
+    """``Q₀`` (the dissipation of ``P₀``) and the blocks needed for the invariance matrix."""
+    T = _transpose
+    n = len(A)
+    if continuous:
+        AtP, PA = _matmul(T(A), P0), _matmul(P0, A)
+        Q0 = [[-(AtP[i][j] + PA[i][j]) for j in range(n)] for i in range(n)]
+        X = _matmul(P0, B)                                   # P B
+        Y = [[Fraction(0)] * len(B[0]) for _ in B[0]]
+    else:
+        AtPA = _matmul(_matmul(T(A), P0), A)
+        Q0 = [[P0[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
+        X = _matmul(_matmul(T(A), P0), B)                    # Aᵀ P B
+        Y = _matmul(_matmul(T(B), P0), B)                    # Bᵀ P B
+    return Q0, X, Y
+
+
+def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
+                                    continuous: bool = False) -> dict:
+    """Build a ``dlti-invariant-ellipsoid`` (or, with ``continuous=True``,
+    ``ctlti-invariant-ellipsoid``) certificate: the largest ellipsoid ``xᵀPx ≤ 1`` of the
+    shape ``P₀`` in which every limit holds, and which no disturbance with ``|w|² ≤ mu``
+    can leave.
+
+    ``A`` is the closed-loop matrix (``A_plant + B_u K`` for a state feedback ``u = K x``),
+    ``B`` the disturbance input (``None``: no disturbance). ``limits`` is a list of
+    ``(name, h, b)``: ``|h · x| ≤ b`` must hold everywhere in the ellipsoid (for a command
+    ``u_j = K_j x`` with ``|u_j| ≤ ū_j``, ``h = K_j`` and ``b = ū_j``). ``P`` gives the shape
+    ``P₀`` (default: the exact solution of ``AᵀP₀A − P₀ = −I``, or ``AᵀP₀ + P₀A = −I`` in
+    continuous time).
+
+    The construction is exact: the largest rate ``r`` with ``Q₀ − r P₀ ≻ 0`` by bisection,
+    a few fractions of it tried (``ELLIPSOID_RATE_FRACTIONS``), the disturbance weight from
+    the trace of a Schur complement, and the scale of ``P₀`` set by the tightest limit.
+    Raises ``ValueError`` when no certificate is found, saying why (for instance the largest
+    ``mu`` this shape can certify).
+    """
+    A = _frac_matrix(A)
+    n = len(A)
+    B = _frac_matrix(B) if B is not None else [[] for _ in range(n)]
+    m = len(B[0]) if n else 0
+    mu = Fraction(mu)
+    lims = [(name, [Fraction(v) for v in h], Fraction(b)) for name, h, b in limits]
+    for name, h, b in lims:
+        if len(h) != n:
+            raise ValueError(f"limit {name!r}: h needs {n} entries")
+        if b <= 0:
+            raise ValueError(f"limit {name!r}: the bound b = {b} must be positive")
+    if P is not None:
+        P0 = _frac_matrix(P)
+    else:
+        try:
+            P0 = clyap_exact(A) if continuous else dlyap_exact(A)
+        except (ZeroDivisionError, ValueError, StopIteration):
+            raise ValueError("the Lyapunov equation is singular (is A unstable?)") from None
+    Q0, X, Y = _ellipsoid_parts(A, B, P0, continuous)
+    if not _positive_definite(P0) or not _positive_definite(Q0):
+        raise ValueError("P does not decay along the closed loop (is A unstable, or the "
+                         "shape P wrong?)")
+    shifted = lambda r: [[Q0[i][j] - r * P0[i][j] for j in range(n)] for i in range(n)]
+    lo, hi = Fraction(0), min(Q0[i][i] / P0[i][i] for i in range(n))
+    if not continuous:
+        hi = min(hi, Fraction(1))
+    for _ in range(ELLIPSOID_BISECTION_STEPS):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _positive_definite(shifted(mid)) else (lo, mid)
+    if lo == 0:
+        raise ValueError("no positive decay rate for this shape P")
+    best = None
+    for t in ELLIPSOID_RATE_FRACTIONS:
+        r = _floor_sig(t * lo)
+        TL = shifted(r)
+        if m == 0:
+            kappa0 = Fraction(0)
+        else:
+            S = _matmul(_matmul(_transpose(X), inverse(TL)), X)
+            tr = sum((S[i][i] + Y[i][i] for i in range(m)), Fraction(0))
+            kappa0 = _ceil_sig(tr) if tr > 0 else Fraction(0)
+        # tolerance r / kappa0 (larger is better); with no disturbance, the fastest decay
+        score = (r / kappa0) if kappa0 > 0 else r
+        if best is None or score > best[0]:
+            best = (score, r, kappa0)
+    _, r, kappa0 = best
+    P0inv = inverse(P0)
+    reach = [sum((h[i] * P0inv[i][k] * h[k] for i in range(n) for k in range(n)), Fraction(0))
+             / (b * b) for _, h, b in lims]
+    scale = _ceil_sig(max(reach)) if reach and max(reach) > 0 else Fraction(1)
+    if kappa0 * mu * scale > r:
+        raise ValueError(f"the disturbance bound mu = {mu} is too large for these limits: "
+                         f"with this shape P, at most mu = {float(r / (kappa0 * scale)):.6g} "
+                         "can be certified (loosen a limit, or try another shape P)")
+    P = [[scale * x for x in row] for row in P0]
+    kappa = scale * kappa0
+    rate = r if continuous else 1 - r
+    T = _transpose
+    if continuous:
+        TLs = [[scale * x for x in row] for row in shifted(r)]   # −(AᵀP + PA) − αP
+    else:
+        AtPA = _matmul(_matmul(T(A), P), A)
+        TLs = [[rate * P[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
+    TR = [[-scale * X[i][j] for j in range(m)] for i in range(n)]
+    BR = [[kappa * (i == j) - scale * Y[i][j] for j in range(m)] for i in range(m)]
+    M = [TLs[i] + TR[i] for i in range(n)] + [T(TR)[i] + BR[i] for i in range(m)]
+    LM, DM = _ldl_psd(M)
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+    out_limits = []
+    for name, h, b in lims:
+        N = [[b * b] + h] + [[h[i]] + P[i] for i in range(n)]
+        L, D = _ldl_psd(N)
+        out_limits.append({"name": name, "h": [_rat(x) for x in h], "b2": _rat(b * b),
+                           "L": q(L), "D": [_rat(x) for x in D]})
+    cert = {"kind": ("ctlti" if continuous else "dlti") + "-invariant-ellipsoid",
+            "A": q(A), "B": q(B), "P": q(P)}
+    cert["alpha" if continuous else "lambda"] = _rat(rate)
+    cert.update({"kappa": _rat(kappa), "mu": _rat(mu), "LM": q(LM),
+                 "DM": [_rat(x) for x in DM], "limits": out_limits})
+    return cert
+
+
+def ellipsoid_contains(cert: dict, x) -> bool:
+    """Whether the state ``x`` lies in the certified ellipsoid ``xᵀPx ≤ 1`` (exact)."""
+    f = lambda r: Fraction(r["num"], r["den"])
+    P = [[f(v) for v in row] for row in cert["P"]]
+    x = [Fraction(v) for v in x]
+    n = len(P)
+    return sum((x[i] * P[i][j] * x[j] for i in range(n) for j in range(n)), Fraction(0)) <= 1
 
 
 # ---------------------------------------------------------------------------

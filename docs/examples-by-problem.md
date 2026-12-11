@@ -180,6 +180,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
+- From which starting states does a controller never saturate its motor, whatever the disturbance? [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py)
 
 ## Cars
 

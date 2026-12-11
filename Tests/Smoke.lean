@@ -1029,6 +1029,59 @@ example (w : ℕ → Fin 1 → ℚ) (N : ℕ) :
 example : ¬ ({ filterPas with nu := 2 } :
     StateSpace.PassivityCert (Fin 1) (Fin 1) ℚ).Valid filterPlant := by decide +kernel
 
+/-! ## Invariant ellipsoids -/
+
+/-- `x[k+1] = x[k]/2 + w[k]` with `|w|² ≤ 1/4`: the interval `x² ≤ 1` is invariant
+(`P = 1`, `λ = 1/2`, `κ = 2`), and the limit `x² ≤ 1` holds in it. The invariance matrix is
+`[[1/4, −1/2], [−1/2, 1]]`, the limit matrix `[[1, 1], [1, 1]]`, both singular. -/
+def halfIE : StateSpace.InvariantEllipsoidCert (Fin 1) (Fin 1) (Fin 1) ℚ where
+  P := !![1]
+  lam := 1/2
+  kappa := 2
+  mu := 1/4
+  L := Matrix.fromBlocks 1 0 !![-2] 1
+  D := Sum.elim ![1/4] ![0]
+  H := fun _ => ![1]
+  b2 := fun _ => 1
+  Lb := fun _ => Matrix.fromBlocks 1 0 (Matrix.of fun _ _ => 1) 1
+  Db := fun _ => Sum.elim (fun _ => 1) ![0]
+
+/-- Kernel-checked validity. -/
+theorem halfIE_valid : halfIE.Valid halfPlant := by decide +kernel
+
+/-- Hence, from `x₀² ≤ 1` and `|w[k]|² ≤ 1/4`, `x[k]² ≤ 1` at every step. -/
+example {x₀ : Fin 1 → ℚ} (h0 : quadForm halfIE.P x₀ ≤ 1) {w : ℕ → Fin 1 → ℚ}
+    (hw : ∀ k, w k ⬝ᵥ w k ≤ halfIE.mu) (k : ℕ) :
+    (halfIE.H 0 ⬝ᵥ halfPlant.traj x₀ w k) ^ 2 ≤ halfIE.b2 0 :=
+  halfIE_valid.limit_le h0 hw 0 k
+
+/-- A larger disturbance, `μ = 1/2`, is refused (`λ + κ μ = 3/2 > 1`). -/
+example : ¬ ({ halfIE with mu := 1/2 } :
+    StateSpace.InvariantEllipsoidCert (Fin 1) (Fin 1) (Fin 1) ℚ).Valid halfPlant := by
+  decide +kernel
+
+/-- `ẋ = −x + w` with `|w|² ≤ 1`: `x² ≤ 1` is invariant (`P = 1`, `α = 1`, `κ = 1`); the
+invariance matrix `[[1, −1], [−1, 1]]`. -/
+def lagIE : StateSpace.CTInvariantEllipsoidCert (Fin 1) (Fin 1) (Fin 1) ℚ where
+  P := !![1]
+  alpha := 1
+  kappa := 1
+  mu := 1
+  L := Matrix.fromBlocks 1 0 !![-1] 1
+  D := Sum.elim ![1] ![0]
+  H := fun _ => ![1]
+  b2 := fun _ => 1
+  Lb := fun _ => Matrix.fromBlocks 1 0 (Matrix.of fun _ _ => 1) 1
+  Db := fun _ => Sum.elim (fun _ => 1) ![0]
+
+/-- Kernel-checked validity. -/
+theorem lagIE_valid : lagIE.Valid lagPlant := by decide +kernel
+
+/-- A tighter limit, `b² = 1/2`, is refused. -/
+example : ¬ ({ lagIE with b2 := fun _ => 1/2 } :
+    StateSpace.CTInvariantEllipsoidCert (Fin 1) (Fin 1) (Fin 1) ℚ).Valid lagPlant := by
+  decide +kernel
+
 /-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
 `η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
 def halfJson (eta : String) : String :=
