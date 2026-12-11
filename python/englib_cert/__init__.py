@@ -715,6 +715,35 @@ def lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
     return cert
 
 
+def input_delay_loop(A: Sequence[Sequence[Fraction | int | str]],
+                     B: Sequence[Sequence[Fraction | int | str]],
+                     K: Sequence[Sequence[Fraction | int | str]], d: int) -> Mat:
+    """The loop ``x[k+1] = A x[k] + B K x[k−d]`` (a delay of ``d ≥ 1`` samples) as one
+    matrix, for a ``dlti-lyapunov`` certificate (``Englib.StateSpace.inputDelayLoop``).
+
+    The state is ``x`` (``n`` entries) followed by the last ``d`` commands (``m`` entries
+    each; slot ``s`` reaches the plant in ``s`` steps), ``n + d·m`` in all. ``B`` is
+    ``n × m`` and ``K`` is ``m × n``."""
+    A, B, K = _frac_matrix(A), _frac_matrix(B), _frac_matrix(K)
+    if d < 1:
+        raise ValueError("the delay d must be at least 1 sample")
+    n, m = len(A), len(K)
+    N = n + d * m
+    M = [[Fraction(0)] * N for _ in range(N)]
+    for i in range(n):
+        for j in range(n):
+            M[i][j] = A[i][j]
+        for a in range(m):
+            M[i][n + a] = B[i][a]  # slot 0 reaches the plant now
+    for s in range(d - 1):
+        for a in range(m):
+            M[n + s * m + a][n + (s + 1) * m + a] = Fraction(1)  # slots move down by one
+    for a in range(m):
+        for j in range(n):
+            M[n + (d - 1) * m + a][j] = K[a][j]  # the new command enters the last slot
+    return M
+
+
 def ultimate_bound(cert: dict) -> Fraction:
     """Exact ultimate bound ``(1 + 1/η) γ / ((1 − (1 + η) ρ) ε)`` on every
     ``x[k]ᵢ²`` of a ``dlti-lyapunov`` certificate with a ``disturbance``, where

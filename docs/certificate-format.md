@@ -478,7 +478,9 @@ conservative by one or two orders of magnitude
 (`examples/python/digital_controller.py` compares it with a simulation).
 A controller with a one-sample computation delay is certified by passing
 the augmented matrix `[[A, B K], [I, 0]]` as `A`
-(`Control.Delay`).
+(`Control.Delay`). A delay of `d` samples is certified by passing
+`inputDelayLoop A B K d` (Python: `input_delay_loop`), whose state is the
+plant state and the last `d` commands.
 
 `examples/python/lyapunov.py` produces certificates: it solves
 `AᵀPA − P = −I` exactly (so `P ≽ I`), and uses `ε = 1/2`,
@@ -489,8 +491,9 @@ checker arbitrates.
 **Limits.** Exact linear model only: sampling, saturation, model
 uncertainty and nonlinear effects are not covered. Quantisation and
 rounding are covered only through a `disturbance` whose bounds you must
-justify, and a computation delay only through the one-sample model, which
-assumes the control task always finishes within the sampling period. See [DISCLAIMER.md](../DISCLAIMER.md).
+justify, and a delay only through a fixed number of samples (one, or `d`),
+which assumes the command always arrives exactly that late: jitter and
+overruns are not covered. See [DISCLAIMER.md](../DISCLAIMER.md).
 
 ### Error messages
 

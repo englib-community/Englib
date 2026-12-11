@@ -6,6 +6,14 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Delays longer than one sample: `StateSpace.inputDelayLoop A B K d` in `Control.Delay`. When
+  the command computed from `x[k]` reaches the plant `d` samples later,
+  `x[k+1] = A x[k] + B K x[k−d]`, keeping the last `d` commands as extra states makes the loop
+  linear again (`n + d m` states). Each step of the delayed loop is one multiplication by this
+  matrix (`inputDelay_step`, `inputDelay_eq_pow`), so a `dlti-lyapunov` certificate for it
+  bounds every plant state (`LyapunovCert.Valid.inputDelay_sq_le`, `inputDelay_sq_le_inv`).
+  Python: `input_delay_loop`. `examples/python/digital_controller.py` shows that the moderate
+  gain, stable with a one-sample delay, is unstable with two, and certifies a gentler gain.
 - A tighter bound for each state of a stable linear system. Before, every state shared one
   bound, `xᵢ² ≤ V(x)/ε`. Now each state gets its own, `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)`
   (`sq_le_inv_mul_quadForm` in `Core.QuadForm`): the best bound the value of `V` alone can

@@ -201,7 +201,8 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - beams and plane frames (done: `Civil.Beam`, `Civil.Frame`); next: proof of the static
     theorem, other loads and supports, elastic state of frames, space frames, 3D moment balance.
 - **Control**:
-  - delays longer than one sample or with jitter (one-sample delay,
+  - delays that change from one sample to the next (jitter, overruns): a common
+    Lyapunov certificate for several matrices (fixed delays of any length,
     bounded disturbances and per-state bounds `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)` are done);
   - Lyapunov certificates for performance (bounded-real lemma, `H∞`
     bounds), invariant ellipsoids with input bounds (continuous- and

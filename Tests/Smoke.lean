@@ -837,6 +837,28 @@ the walk `0 → 1 → 2` costs at most `π 0 − π 2 = 2`. -/
 example : ([triE0, triE1].map fun _ => (1 : ℤ)).sum ≤ 2 - 0 :=
   FinGraph.IsWalk.cost_le (a := 0) (b := 2) (by decide) (fun _ => 1) ![2, 1, 0] (by decide)
 
+/-! ## Delays of several samples -/
+
+/-- An integrator `x[k+1] = x[k] + u[k]` with `u = −x/4` arriving two samples late: the loop
+matrix takes the command from slot `0`, moves slot `1` to slot `0` and puts the new command
+in slot `1`. -/
+def intDelay2 : Matrix (Fin 1 ⊕ Fin 2 × Fin 1) (Fin 1 ⊕ Fin 2 × Fin 1) ℚ :=
+  StateSpace.inputDelayLoop !![(1 : ℚ)] !![1] !![-1/4] 2
+
+example : intDelay2 (.inl 0) (.inr (0, 0)) = 1 := by decide
+example : intDelay2 (.inl 0) (.inr (1, 0)) = 0 := by decide
+example : intDelay2 (.inr (0, 0)) (.inr (1, 0)) = 1 := by decide
+example : intDelay2 (.inr (1, 0)) (.inl 0) = -1/4 := by decide +kernel
+
+/-- Any certificate for that matrix bounds the delayed integrator. -/
+example {c : StateSpace.LyapunovCert (Fin 1 ⊕ Fin 2 × Fin 1) ℚ} (h : c.Valid intDelay2)
+    {x : ℕ → Fin 1 → ℚ}
+    (hx : ∀ k, x (k + 2 + 1) = !![(1 : ℚ)] *ᵥ x (k + 2) + !![(1 : ℚ)] *ᵥ (!![-1/4] *ᵥ x k))
+    (k : ℕ) :
+    x (k + 2) 0 ^ 2 ≤
+      c.rho ^ k * quadForm c.P (StateSpace.delayState !![(-1/4 : ℚ)] 2 x 0) / c.eps :=
+  h.inputDelay_sq_le hx k 0
+
 /-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
 `η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
 def halfJson (eta : String) : String :=

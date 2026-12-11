@@ -18,10 +18,18 @@ field then makes the checker prove an explicit ultimate bound on every
 state component (input-to-state stability), and a tighter one for each state
 (from the diagonal of ``P⁻¹``).
 
+A longer delay (a slow task, a network) of ``d`` samples is
+``x[k+1] = A x[k] − B K x[k−d]``; keeping the last ``d`` commands as extra
+states makes it linear again (``input_delay_loop``,
+``Englib.StateSpace.inputDelayLoop``).
+
 Cases:
 * ``moderate``: stable with the delay; certified, with the quantisation bound;
 * ``aggressive``: stable in the ideal loop (spectral radius 0.5) but unstable
-  once the delay is taken into account: no certificate exists.
+  once the delay is taken into account: no certificate exists;
+* ``moderate, 2-sample delay``: the same moderate gain is unstable when the
+  command arrives two samples late: no certificate exists;
+* ``gentle, 2-sample delay``: a gentler gain is certified with that delay.
 
 Usage:
     python3 digital_controller.py            # build, check, print a summary
@@ -36,13 +44,17 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, dlyap_exact, lyapunov_certificate,
-                           ultimate_bound, ultimate_bounds)
+from englib_cert import (ENGLIB_HOME, check, dlyap_exact, input_delay_loop,
+                           lyapunov_certificate, ultimate_bound, ultimate_bounds)
 
 H = F(1, 10)
 A = [[F(1), H], [F(0), F(1)]]
 B = [H * H / 2, H]
 Q_STEP = F(1, 100)  # actuator quantisation step
+TRIES, BACKOFF = 20, 0.9  # retries of ε and 1 − ρ when the float estimates are too optimistic
+# Weight of the buffered commands in AᵀPA − P = −Q for longer delays: a small weight keeps the
+# bound on the plant states much tighter (chosen by trying 1, 1/100 and 1/1000 on the gentle case).
+BUFFER_WEIGHT = F(1, 100)
 
 
 def ideal_loop(K):
@@ -56,6 +68,14 @@ def delayed_loop(K):
             A[1] + [-B[1] * K[0], -B[1] * K[1]],
             [F(1), F(0), F(0), F(0)],
             [F(0), F(1), F(0), F(0)]]
+
+
+def loop(K, d: int):
+    """The loop with a delay of ``d`` samples: ``delayed_loop`` (a buffer of states) for one
+    sample, otherwise ``input_delay_loop`` (a buffer of ``d`` commands)."""
+    if d == 1:
+        return delayed_loop(K)
+    return input_delay_loop(A, [[B[0]], [B[1]]], [[-K[0], -K[1]]], d)
 
 
 def _matmul(X, Y):
@@ -95,22 +115,36 @@ def extreme_eigenvalues(P, iters: int = 2000) -> tuple[float, float]:
     return lo, hi
 
 
-def certificate(K):
+def certificate(K, d: int = 1):
     """Lyapunov certificate of the delayed loop with the quantisation disturbance.
 
     ``ε`` and ``ρ`` are taken just inside the extreme eigenvalues of ``P``
     (floating point, then rationalised: the checker re-verifies everything
-    exactly), and ``η`` is the best of a few candidates."""
-    M = delayed_loop(K)
-    P = dlyap_exact(M)  # exact; not positive definite if the loop is unstable
+    exactly), backing off by a factor ``BACKOFF`` while the floating-point estimates
+    are too optimistic, and ``η`` is the best of a few candidates."""
+    M = loop(K, d)
+    n = len(M)
+    weight = 1 if d == 1 else BUFFER_WEIGHT
+    Q = [[(F(1) if i < 2 else weight) if i == j else F(0) for j in range(n)] for i in range(n)]
+    P = dlyap_exact(M, Q)  # exact; not positive definite if the loop is unstable
     lo, hi = extreme_eigenvalues(P)
     if lo <= 0:
         raise ValueError("P is not positive definite: the delayed loop is not stable")
-    eps = F(lo * 0.999).limit_denominator(1000)
-    rho = 1 - F(1 / (hi * 1.001)).limit_denominator(10**6)
-    delta = [B[0] * Q_STEP / 2, B[1] * Q_STEP / 2, F(0), F(0)]
+    eps, margin = lo * 0.999, 1 / (hi * 1.001)
+    for _ in range(TRIES):
+        try:
+            lyapunov_certificate(M, P=P, eps=F(eps).limit_denominator(1000),
+                                 rho=1 - F(margin).limit_denominator(10**6))
+            break
+        except ValueError:
+            eps, margin = eps * BACKOFF, margin * BACKOFF
+    eps = F(eps).limit_denominator(1000)
+    rho = 1 - F(margin).limit_denominator(10**6)
+    delta = [B[0] * Q_STEP / 2, B[1] * Q_STEP / 2] + [F(0)] * (len(M) - 2)
     best = None
-    for eta in [F(1, 2**k) for k in range(1, 10)]:
+    limit = 1 / rho - 1  # (1 + η) ρ < 1 means η < limit
+    candidates = [F(1, 2**k) for k in range(1, 10)] + [limit * j / 8 for j in range(1, 8)]
+    for eta in candidates:
         if (1 + eta) * rho >= 1:
             continue
         c = lyapunov_certificate(M, P=P, eps=eps, rho=rho, disturbance=delta, eta=eta)
@@ -119,38 +153,40 @@ def certificate(K):
     return best
 
 
-def simulate(K, steps=2000, seed=1) -> list[float]:
+def simulate(K, d: int = 1, steps=2000, seed=1) -> list[float]:
     """Largest |position| and |velocity| after the transient, from rest, under random
-    quantisation errors."""
+    quantisation errors, with the command applied ``d`` samples late."""
     rnd = random.Random(seed)
-    x, xprev, worst = [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]
+    x, past, worst = [0.0, 0.0], [[0.0, 0.0]] * d, [0.0, 0.0]
     for k in range(steps):
-        u = -(float(K[0]) * xprev[0] + float(K[1]) * xprev[1])
+        u = -(float(K[0]) * past[0][0] + float(K[1]) * past[0][1])
         u += rnd.uniform(-float(Q_STEP) / 2, float(Q_STEP) / 2)
         xnew = [x[0] + float(H) * x[1] + float(B[0]) * u, x[1] + float(B[1]) * u]
-        xprev, x = x, xnew
+        past, x = past[1:] + [x], xnew
         if k > steps // 2:
             worst = [max(worst[0], abs(x[0])), max(worst[1], abs(x[1]))]
     return worst
 
 
-CASES = {"moderate": (F(10), F(5)), "aggressive": (F(50), F(10))}
+CASES = {"moderate": ((F(10), F(5)), 1), "aggressive": ((F(50), F(10)), 1),
+         "moderate, 2-sample delay": ((F(10), F(5)), 2),
+         "gentle, 2-sample delay": ((F(5), F(3)), 2)}
 
 
 def main() -> int:
     write = "--write" in sys.argv
     certs, ok = {}, True
-    for name, K in CASES.items():
-        ri, rd = spectral_radius(ideal_loop(K)), spectral_radius(delayed_loop(K))
+    for name, (K, d) in CASES.items():
+        ri, rd = spectral_radius(ideal_loop(K)), spectral_radius(loop(K, d))
         print(f"{name}: K = {K[0]}, {K[1]}; spectral radius ideal {ri:.2f}, with delay {rd:.2f}")
         try:
-            c = certificate(K)
+            c = certificate(K, d)
         except ValueError as e:
             print(f"  no certificate for the delayed loop ({e})")
             ok &= rd >= 1
             continue
         certs[name] = c
-        ub, ubs, sim = ultimate_bound(c), ultimate_bounds(c), simulate(K)
+        ub, ubs, sim = ultimate_bound(c), ultimate_bounds(c), simulate(K, d)
         print(f"  certificate: every |x_i| ≤ {float(ub) ** 0.5:.4f} eventually (quantisation "
               f"step {Q_STEP})")
         print(f"  per state: |position| ≤ {float(ubs[0]) ** 0.5:.4f}, |velocity| ≤ "
