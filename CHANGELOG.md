@@ -6,6 +6,17 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Stability when the delay changes at every step (jitter), and switched systems in general.
+  `Core.Dynamics.Lyapunov.Switched`: one Lyapunov certificate common to every mode of
+  `x[k+1] = A_{s(k)} x[k]` (`StateSpace.SwitchedLyapunovCert`) gives exponential decay,
+  per-state bounds and convergence for **every** switching sequence. `Control.Delay`:
+  `jitterLoop A B K D`, one matrix per delay from `1` to `D` samples (`jitter_step`), so a
+  common certificate bounds the loop whatever the delay at each step (`jitter_sq_le`,
+  `jitter_sq_le_inv`). New certificate kind `dlti-switched-lyapunov` (schema, checker,
+  Python `switched_lyapunov_certificate`, `jitter_loop`, `dlyap_switched_exact`).
+  `examples/python/digital_controller.py` certifies a gentle gain with a delay of 1 or 2
+  samples: its common `P` comes from a floating-point LMI solve (`scipy`), rounded to
+  fractions and checked exactly.
 - Delays longer than one sample: `StateSpace.inputDelayLoop A B K d` in `Control.Delay`. When
   the command computed from `x[k]` reaches the plant `d` samples later,
   `x[k+1] = A x[k] + B K x[k−d]`, keeping the last `d` commands as extra states makes the loop

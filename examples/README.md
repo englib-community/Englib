@@ -123,12 +123,18 @@ error. A moderate gain is certified, with the proved ultimate bound
 (spectral radius 0.50) is unstable with it (1.23): no certificate exists.
 With the command arriving **two** samples late (`input_delay_loop`), the
 moderate gain is unstable too (1.04), while a gentler gain `K = (5, 3)` is
-certified: position `≤ 0.044`, velocity `≤ 0.136`.
+certified: position `≤ 0.044`, velocity `≤ 0.136`. When the delay **changes
+at every step**, 1 or 2 samples (jitter), one Lyapunov matrix must work for
+both delays (`dlti-switched-lyapunov`): it is found in floating point
+(`scipy`), rounded to fractions and checked exactly; the gentle gain is
+certified with `ρ ≈ 0.862`.
 
 | File | Outcome |
 |---|---|
 | `valid_lyapunov_delayed_quantised.json` | exponentially stable; `ultimateBound ≈ 0.0219` on every `xᵢ²`, and `ultimateBounds` per state (position `≈ 0.00061`) |
 | `invalid_lyapunov_delayed_eta.json` | rejected: `(1 + η) ρ ≥ 1` |
+| `valid_switched_lyapunov_jitter.json` | stable for every sequence of delays of 1 or 2 samples, `ρ ≈ 0.862` |
+| `invalid_switched_lyapunov_wrong_mode.json` | rejected: the factorisation of mode 1 does not fit its matrix |
 
 ## Lyapunov certificates (control)
 

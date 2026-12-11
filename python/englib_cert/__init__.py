@@ -11,6 +11,7 @@ kind                      producer
 ``truss-design``          ``design_certificate`` (``Member``)
 ``truss-stability``       ``stability_certificate``, ``assembly_certificate``
 ``dlti-lyapunov``         ``lyapunov_certificate``
+``dlti-switched-lyapunov``  ``switched_lyapunov_certificate`` (``jitter_loop``)
 ``ctlti-lyapunov``        ``ct_lyapunov_certificate``
 ``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
 ``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
@@ -742,6 +743,139 @@ def input_delay_loop(A: Sequence[Sequence[Fraction | int | str]],
         for j in range(n):
             M[n + (d - 1) * m + a][j] = K[a][j]  # the new command enters the last slot
     return M
+
+
+def jitter_loop(A: Sequence[Sequence[Fraction | int | str]],
+                B: Sequence[Sequence[Fraction | int | str]],
+                K: Sequence[Sequence[Fraction | int | str]], D: int) -> list[Mat]:
+    """The loop ``x[k+1] = A x[k] + B K x[k−1−d(k)]`` whose delay may change at every step,
+    between ``1`` and ``D`` samples: one matrix per delay (``Englib.StateSpace.jitterLoop``),
+    for a ``dlti-switched-lyapunov`` certificate.
+
+    The state is ``x`` (``n`` entries) followed by the last ``D`` commands (``m`` entries
+    each; slot ``j`` holds ``u[k−1−j]``, ``u = K x``), ``n + D·m`` in all. Mode ``d`` (a delay
+    of ``d + 1`` samples) applies slot ``d``."""
+    A, B, K = _frac_matrix(A), _frac_matrix(B), _frac_matrix(K)
+    if D < 1:
+        raise ValueError("the largest delay D must be at least 1 sample")
+    n, m = len(A), len(K)
+    N = n + D * m
+    modes = []
+    for d in range(D):
+        M = [[Fraction(0)] * N for _ in range(N)]
+        for i in range(n):
+            for j in range(n):
+                M[i][j] = A[i][j]
+            for a in range(m):
+                M[i][n + d * m + a] = B[i][a]  # the command from d + 1 samples ago
+        for a in range(m):
+            for j in range(n):
+                M[n + a][j] = K[a][j]  # the new command enters slot 0
+        for t in range(D - 1):
+            for a in range(m):
+                M[n + (t + 1) * m + a][n + t * m + a] = Fraction(1)  # slots move up by one
+        modes.append(M)
+    return modes
+
+
+def dlyap_switched_exact(As: Sequence[Sequence[Sequence[Fraction]]],
+                         Q: Sequence[Sequence[Fraction]] | None = None) -> Mat:
+    """Exact solution ``P`` of ``Σ_m A_mᵀ P A_m − P = −Q`` (default ``Q = I``).
+
+    When ``P`` is positive definite, each ``A_mᵀ P A_m ≼ P − Q``, so ``P`` is a common
+    Lyapunov matrix for every mode. This needs more than each mode being stable (the sum
+    must be "stable"), so it can fail where a common ``P`` exists."""
+    As = [_frac_matrix(A) for A in As]
+    n = len(As[0])
+    Q = _frac_matrix(Q) if Q is not None else [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    idx = lambda k, l: k * n + l
+    N = n * n
+    M = [[Fraction(0)] * N for _ in range(N)]
+    rhs = [Fraction(0)] * N
+    for i in range(n):
+        for j in range(n):
+            row = idx(i, j)
+            for A in As:
+                for k in range(n):
+                    for l in range(n):
+                        M[row][idx(k, l)] += A[k][i] * A[l][j]
+            M[row][row] -= 1
+            rhs[row] = -Q[i][j]
+    sol = gauss_solve(M, rhs)
+    return [[sol[idx(i, j)] for j in range(n)] for i in range(n)]
+
+
+#: bisection steps used to choose ``ε`` and ``ρ`` exactly (each halves the gap)
+SWITCHED_BISECTION_STEPS = 30
+
+
+def _psd_ok(M: Mat) -> bool:
+    try:
+        ldl(M)
+        return True
+    except ValueError:
+        return False
+
+
+def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int | str]]],
+                                  P: Sequence[Sequence[Fraction]] | None = None) -> dict:
+    """Build a ``dlti-switched-lyapunov`` certificate: one ``P`` for every mode ``A_m`` of
+    ``x[k+1] = A_{s(k)} x[k]``, so the system is stable for every switching sequence.
+
+    Without ``P``, it tries, in order, the exact solution of ``Σ A_mᵀ P A_m − P = −I``
+    (``dlyap_switched_exact``) and each mode's own ``AᵀPA − P = −I``, and keeps the first
+    that works for every mode. ``ε`` and ``ρ`` are then chosen by exact bisection
+    (``SWITCHED_BISECTION_STEPS``). You may supply ``P`` instead (for example from an LMI
+    solver, rationalised): the checker arbitrates.
+    Raises ``ValueError`` when no common certificate is found."""
+    As = [_frac_matrix(A) for A in As]
+    if not As:
+        raise ValueError("at least one mode is needed")
+    n = len(As[0])
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    if P is not None:
+        candidates = [_frac_matrix(P)]
+    else:
+        candidates = []
+        for make in [lambda: dlyap_switched_exact(As)] + [lambda A=A: dlyap_exact(A) for A in As]:
+            try:
+                candidates.append(make())
+            except (ValueError, ZeroDivisionError):
+                pass
+    AtPA = lambda A, P: _matmul(_matmul(_transpose(A), P), A)
+    for P in candidates:
+        if not _psd_ok(P):
+            continue
+        sym = [[(P[i][j] + P[j][i]) / 2 for j in range(n)] for i in range(n)]
+        if sym != P:
+            continue
+        rho_ok = lambda r: all(_psd_ok([[r * P[i][j] - X[i][j] for j in range(n)]
+                                        for i in range(n)]) for X in [AtPA(A, P) for A in As])
+        if not rho_ok(Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)):
+            continue
+        lo, hi = Fraction(0), Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)
+        for _ in range(SWITCHED_BISECTION_STEPS):  # smallest rho that works
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if rho_ok(mid) else (mid, hi)
+        rho = hi
+        eps_ok = lambda e: _psd_ok([[P[i][j] - e * I[i][j] for j in range(n)] for i in range(n)])
+        lo, hi = Fraction(0), min(P[i][i] for i in range(n))
+        for _ in range(SWITCHED_BISECTION_STEPS):  # largest eps that works
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if eps_ok(mid) else (lo, mid)
+        eps = lo
+        if eps <= 0:
+            continue
+        L1, D1 = ldl([[P[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)])
+        m = lambda X: [[_rat(x) for x in row] for row in X]
+        modes = []
+        for A in As:
+            X = AtPA(A, P)
+            L2, D2 = ldl([[rho * P[i][j] - X[i][j] for j in range(n)] for i in range(n)])
+            modes.append({"A": m(A), "L2": m(L2), "D2": [_rat(x) for x in D2]})
+        return {"kind": "dlti-switched-lyapunov", "P": m(P), "epsilon": _rat(eps),
+                "rho": _rat(rho), "L1": m(L1), "D1": [_rat(x) for x in D1], "modes": modes}
+    raise ValueError("no common Lyapunov certificate found (try supplying P)")
 
 
 def ultimate_bound(cert: dict) -> Fraction:

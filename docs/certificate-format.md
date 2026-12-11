@@ -18,6 +18,7 @@ The kinds:
 | `"truss-design"` | equilibrium, plus member strength and a named buckling law | [Design certificates](#design-certificates) |
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
+| `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched systems](#switched-systems-dlti-switched-lyapunov) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -506,6 +507,40 @@ overruns are not covered. See [DISCLAIMER.md](../DISCLAIMER.md).
 | `rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ` | second factorisation wrong (e.g. certificate for another `A`) |
 | `disturbance.bound[i] is negative`, `disturbance.eta must be > 0` | disturbance data |
 | `disturbance: need (1 + eta)·rho < 1` | `η` too large for this `ρ` |
+
+## Switched systems (`dlti-switched-lyapunov`)
+
+A `dlti-switched-lyapunov` certificate claims that `x[k+1] = A_{s(k)} x[k]` is exponentially
+stable for **every** switching sequence `s`: the matrix may change at every step among the
+listed modes, and nobody controls which. Schema:
+[`schemas/dlti-switched-lyapunov.schema.json`](../schemas/dlti-switched-lyapunov.schema.json);
+authoritative definitions: `Englib/Core/Dynamics/Lyapunov/Switched.lean`,
+`Englib/Cert/Core/Dynamics/Lyapunov.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"dlti-switched-lyapunov"` | required |
+| `P`, `epsilon`, `rho`, `L1`, `D1` | as for `dlti-lyapunov` | one `P` for every mode; `P − ε I = L1 · diag(D1) · L1ᵀ` |
+| `modes` | list of `{ "A", "L2", "D2" }`, at least one | each mode's matrix and `ρ P − Aᵀ P A = L2 · diag(D2) · L2ᵀ`, `D2 ≥ 0` |
+
+**What it proves.** For every switching sequence and every starting state:
+`V(x[k]) ≤ ρᵏ V(x[0])`, `x[k]ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x[0])` (reported as `stateBoundFactors`), and
+every state tends to `0` (`Cert.VerifiedSwitched.sq_le_inv`, `.tendsto_zero`). A delay that
+changes at every step between `1` and `D` samples is certified by passing the `D` matrices of
+`jitterLoop A B K D` (Python: `jitter_loop`) as the modes.
+
+**Finding `P`.** `switched_lyapunov_certificate` tries the exact solution of
+`Σ A_mᵀ P A_m − P = −I` and each mode's own Lyapunov equation. These often fail even when a
+common `P` exists; then pass a `P` from an LMI solver, rounded to fractions
+(`examples/python/digital_controller.py` does this with `scipy`). The checker arbitrates.
+
+**Limits.** Each mode being stable on its own is not enough, and a common quadratic `V` is
+sufficient, not necessary: a system stable under every switching may have no certificate of
+this kind. Exact linear modes only; disturbances are not covered yet.
+
+**Error messages** are those of `dlti-lyapunov`, plus `modes: at least one mode is needed`,
+`modes[j].A: …` (shapes), `modes[j].D2[i] is negative` and
+`mode j: rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (the factorisation does not fit this mode's A)`.
 
 ## Continuous time (`ctlti-lyapunov`)
 

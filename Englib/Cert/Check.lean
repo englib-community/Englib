@@ -169,12 +169,13 @@ Run through the wrapper (no native build of Mathlib required):
 scripts/englib-check [--json] CERT.json [CERT.json ...]
 ```
 
-Twenty certificate kinds are recognised by the `kind` field:
+The `kind` field selects the certificate kind:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`
 (equilibrium plus member strength and buckling, see
 `Englib/Cert/Civil/Truss/Design.lean`), `truss-stability`
-(see `Englib/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov` and
-`ctlti-lyapunov` (see `Englib/Cert/Core/Dynamics/Lyapunov.lean`), and
+(see `Englib/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov`,
+`dlti-switched-lyapunov` and `ctlti-lyapunov` (see
+`Englib/Cert/Core/Dynamics/Lyapunov.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -259,6 +260,8 @@ def usage : String :=
   "                          or a mechanism mode (cannot carry every load)\n" ++
   "  kind = dlti-lyapunov:   Lyapunov certificate for x[k+1] = A x[k]\n" ++
   "                          (exponential stability with rate rho)\n" ++
+  "  kind = dlti-switched-lyapunov: one Lyapunov certificate for every mode of\n" ++
+  "                          x[k+1] = A_s(k) x[k] (stable for every switching sequence)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -970,6 +973,20 @@ def run (args : List String) : IO UInt32 := do
             (s!"  (exponentially stable, rho = {rho}; with the bounded disturbance each " ++
               s!"state ends up within x_i^2 ≤ {perStateText ubs} (all states: " ++
               s!"≤ {showShort ub}); states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-switched-lyapunov" then
+      match verifySwitchedJson contents with
+      | .ok V =>
+        let rho := toString V.cert.rho
+        let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+        report true [("kind", kind), ("verdict", "exponentially-stable-under-switching"),
+          ("states", V.n), ("modes", V.m), ("rho", rho),
+          ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+          (s!"  (exponentially stable for every switching sequence: V(x_k) ≤ rho^k V(x_0), " ++
+            s!"rho = {rho}; each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
+            s!"modes = {V.m}, states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

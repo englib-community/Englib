@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dlti-switched-lyapunov.schema.json",
+  "title": "Englib common Lyapunov certificate for x[k+1] = A_s(k) x[k] (switched system)",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "P",
+    "epsilon",
+    "rho",
+    "L1",
+    "D1",
+    "modes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dlti-switched-lyapunov"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix"
+    },
+    "epsilon": {
+      "$ref": "#/$defs/rat"
+    },
+    "rho": {
+      "$ref": "#/$defs/rat"
+    },
+    "L1": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D1": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The modes: each its matrix A and a factorisation rho P - A^T P A = L2 diag(D2) L2^T.",
+      "items": {
+        "type": "object",
+        "required": [
+          "A",
+          "L2",
+          "D2"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "A": {
+            "$ref": "#/$defs/matrix"
+          },
+          "L2": {
+            "$ref": "#/$defs/matrix"
+          },
+          "D2": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/rat"
+            }
+          }
+        }
+      }
+    }
+  }
+}

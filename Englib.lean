@@ -302,6 +302,7 @@ public import Englib.Core.Dynamics.Controllability
 public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 public import Englib.Core.Dynamics.Lyapunov.Disturbance
+public import Englib.Core.Dynamics.Lyapunov.Switched
 public import Englib.Core.Dynamics.MatrixExp
 public import Englib.Core.Dynamics.Stability
 public import Englib.Core.Dynamics.StateSpace

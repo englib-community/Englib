@@ -9,7 +9,7 @@ Module paths below are relative to `Englib/`; see
 Core (foundations)
   Compliance (Init)   Units (Physlib)   Bounds   Graph (Init) ── FlowNetwork   Potential   Saturation   Reliability   Water (IAPWS-IF97) ── WetSteam ── SteamBalance ── SteamEntropy (+ LogBounds)
   QuadForm ── QuadForm.Deriv
-  Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance} ── MatrixExp
+  Dynamics: StateSpace ── Stability ── Lyapunov.{Discrete, Continuous, Disturbance, Switched} ── MatrixExp
                 │                │                              │
 Domains (groups of ANZSRC 2020; each imports Core and its own modules only)
   One folder per group: see classification.md for every model.

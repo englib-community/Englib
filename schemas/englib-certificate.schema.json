@@ -53,6 +53,7 @@
         "dimension-chain",
         "divider",
         "dlti-lyapunov",
+        "dlti-switched-lyapunov",
         "dosing",
         "draught",
         "drift",
@@ -856,6 +857,21 @@
       },
       "then": {
         "$ref": "dlti-lyapunov.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-switched-lyapunov"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-switched-lyapunov.schema.json"
       }
     },
     {

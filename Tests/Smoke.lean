@@ -859,6 +859,44 @@ example {c : StateSpace.LyapunovCert (Fin 1 ⊕ Fin 2 × Fin 1) ℚ} (h : c.Vali
       c.rho ^ k * quadForm c.P (StateSpace.delayState !![(-1/4 : ℚ)] 2 x 0) / c.eps :=
   h.inputDelay_sq_le hx k 0
 
+/-! ## Switched systems and jitter -/
+
+/-- Two modes, `x ← x/2` and `x ← −x/2`, switched at will: `V(x) = x²` shrinks by `1/4` at
+every step, whatever the mode. -/
+def halfModes : Fin 2 → Matrix (Fin 1) (Fin 1) ℚ := ![!![1/2], !![-1/2]]
+
+/-- The common certificate: `P = 1`, `ε = 1`, `ρ = 1/4`. -/
+def halfSwitched : StateSpace.SwitchedLyapunovCert (Fin 2) (Fin 1) ℚ where
+  P := 1
+  eps := 1
+  rho := 1/4
+  L₁ := 1
+  D₁ := ![0]
+  L₂ := fun _ => 1
+  D₂ := fun _ => ![0]
+
+/-- Kernel-checked validity for both modes. -/
+theorem halfSwitched_valid : halfSwitched.Valid halfModes := by decide +kernel
+
+/-- Hence every trajectory goes to zero, for every switching sequence. -/
+example {s : ℕ → Fin 2} {x : ℕ → Fin 1 → ℚ} (hx : ∀ k, x (k + 1) = halfModes (s k) *ᵥ x k) :
+    Filter.Tendsto (fun k => x k 0) Filter.atTop (nhds 0) :=
+  halfSwitched_valid.tendsto_zero hx 0
+
+/-- With a faster claimed rate, `ρ = 1/8`, it is refused. -/
+example : ¬ ({ halfSwitched with rho := 1/8, D₂ := fun _ => ![-1/8] } :
+    StateSpace.SwitchedLyapunovCert (Fin 2) (Fin 1) ℚ).Valid halfModes := by decide +kernel
+
+/-- Jitter of 1 or 2 samples on the integrator: mode `0` applies the newest command (slot `0`),
+mode `1` the older one (slot `1`); the new command always enters slot `0`. -/
+def intJitter : Fin 2 → Matrix (Fin 1 ⊕ Fin 2 × Fin 1) (Fin 1 ⊕ Fin 2 × Fin 1) ℚ :=
+  StateSpace.jitterLoop !![(1 : ℚ)] !![1] !![-1/4] 2
+
+example : intJitter 0 (.inl 0) (.inr (0, 0)) = 1 := by decide
+example : intJitter 1 (.inl 0) (.inr (0, 0)) = 0 := by decide
+example : intJitter 1 (.inl 0) (.inr (1, 0)) = 1 := by decide
+example : intJitter 0 (.inr (1, 0)) (.inr (0, 0)) = 1 := by decide
+
 /-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
 `η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
 def halfJson (eta : String) : String :=

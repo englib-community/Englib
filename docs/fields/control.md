@@ -7,7 +7,7 @@
 | `Control.Robotics.Arm` | robot arm with two links | reach; lost directions |
 | `Control.Feedback` | series, parallel, output feedback, a plant and a controller in a loop (also when outputs read inputs directly, `D ≠ 0`) | realisations agree with block-diagram semantics; with `D ≠ 0` the loop has **exactly one** solution |
 | `Control.Drift` | how far a controlled machine can drift | **a state that starts in the box stays in it**, tolerances and disturbances included; integral action |
-| `Control.Delay` | sampled-data loop with a computation or transport delay of one or `d` samples | augmented-state models (a buffer of states, or of the last `d` commands), stability of the delayed loop, per-state bounds |
+| `Control.Delay` | sampled-data loop with a computation or transport delay of one or `d` samples, or a delay that changes at every step (jitter, `1` to `D` samples) | augmented-state models (a buffer of states, or of the last commands), stability of the delayed loop, **stability whatever the delay at each step** (one certificate common to every delay), per-state bounds |
 | `Control.PID` | controllers with three actions | **stable for every plant within limits** |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
