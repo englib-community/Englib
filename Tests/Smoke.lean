@@ -383,6 +383,18 @@ example (x : Fin 2 → ℚ) (i : Fin 2) :
     Filter.Tendsto (fun k => ((diA ^ k).mulVec x) i) Filter.atTop (nhds 0) :=
   diCert_valid.tendsto_zero x i
 
+/-- `P⁻¹` for `diCert`: its diagonal gives one bound per state. -/
+def diPinv : Matrix (Fin 2) (Fin 2) ℚ := !![(2619/5008 : ℚ), -765/2504; -765/2504, 843/1252]
+
+/-- Kernel check that `diPinv` is the inverse of `P`. -/
+theorem diPinv_spec : diCert.P * diPinv = 1 := by decide +kernel
+
+/-- Per-state bound: the position obeys `x² ≤ 0.52 ρᵏ V(x₀)`, tighter than the common
+`x² ≤ 2 ρᵏ V(x₀)` from `ε = 1/2`. -/
+example (x : Fin 2 → ℚ) (k : ℕ) :
+    ((diA ^ k).mulVec x) 0 ^ 2 ≤ 2619/5008 * (diCert.rho ^ k * quadForm diCert.P x) :=
+  diCert_valid.sq_le_inv diPinv_spec x k 0
+
 /-- A certificate for a stable system does not certify an unstable one. -/
 example : ¬ diCert.Valid !![(11/10 : ℚ), 1/10; 0, 9/10] := by decide +kernel
 
@@ -422,6 +434,21 @@ example (x₀ : Fin 2 → ℝ) (i : Fin 2) :
 /-- With `A = 0` nothing moves: the free response stays at its starting state. -/
 example (x₀ : Fin 2 → ℝ) (t : ℝ) : ContLTI.freeResponse 0 x₀ t = x₀ := by
   simp [ContLTI.freeResponse]
+
+/-- Per-state bound for the mass-spring-damper: with `P⁻¹ = [[8, −2], [−2, 9]] / 17`, the
+position obeys `x(t)² ≤ (8/17) e^{−2αt} V(x(0))`, tighter than `2 e^{−2αt} V(x(0))` from
+`ε = 1/2`. -/
+example {x : ℝ → Fin 2 → ℝ}
+    (hx : ∀ t, HasDerivAt x ((msdA.map (Rat.cast : ℚ → ℝ)).mulVec (x t)) t) {t : ℝ}
+    (ht : 0 ≤ t) :
+    x t 0 ^ 2 ≤ (8 / 17 : ℝ) * (Real.exp (-(2 * (msdCert.alpha : ℝ)) * t) *
+      quadForm (msdCert.P.map (Rat.cast : ℚ → ℝ)) (x 0)) := by
+  have hG : msdCert.P * !![(8/17 : ℚ), -2/17; -2/17, 9/17] = 1 := by decide +kernel
+  have e := congrArg (RingHom.mapMatrix (Rat.castHom ℝ)) hG
+  simp only [RingHom.map_mul, map_one] at e
+  have h := msdCert_valid.map_rat.sq_le_inv e hx ht 0
+  convert h using 2
+  simp
 
 /-- The certificate does not certify the undamped oscillator. -/
 example : ¬ msdCert.Valid !![(0 : ℚ), 1; -1, 0] := by decide +kernel
@@ -821,6 +848,11 @@ def halfJson (eta : String) : String :=
 
 #guard match Cert.verifyLyapunovJson (halfJson "{\"num\":1,\"den\":2}") with
   | .ok V => V.disturbance.map (fun d => (d.2.1, d.2.2)) == some ((1 : ℚ) / 2, 1 / 75)
+  | .error _ => false
+
+-- Per state: `P⁻¹ = 3/4`, so the ultimate bound tightens from `x² ≤ 4/25` to `x² ≤ 3/25`.
+#guard match Cert.verifyLyapunovJson (halfJson "{\"num\":1,\"den\":2}") with
+  | .ok V => V.n == 1 && (List.finRange V.n).all fun i => V.Pinv i i == 3 / 4
   | .error _ => false
 
 -- `η = 1` gives `(1 + η) ρ = 1`: rejected.

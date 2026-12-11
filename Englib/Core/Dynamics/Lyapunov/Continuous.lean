@@ -40,6 +40,8 @@ Over `ℝ`, for every `x : ℝ → σ → ℝ` with `ẋ(t) = A x(t)`:
 * `CTLyapunovCert.Valid.decay`: `V(x(t)) ≤ e^{−2α(t−s)} V(x(s))` for `s ≤ t`;
 * `CTLyapunovCert.Valid.sq_le`: `x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε` for `t ≥ 0`,
   an explicit transient bound;
+* `CTLyapunovCert.Valid.sq_le_inv`: the tighter bound `x(t)ᵢ² ≤ (P⁻¹)ᵢᵢ e^{−2αt} V(x(0))`,
+  one per component;
 * `CTLyapunovCert.Valid.tendsto_zero`: every state component tends to `0`;
 * `CTLyapunovCert.Valid.map_rat`: a certificate checked over `ℚ` is valid
   over `ℝ`, so all of the above applies to rational data;
@@ -123,6 +125,13 @@ theorem Valid.lower (h : c.Valid A) (x : σ → K) : c.eps * (x ⬝ᵥ x) ≤ qu
 theorem Valid.quadForm_nonneg (h : c.Valid A) (x : σ → K) : 0 ≤ quadForm c.P x := by
   have hx : 0 ≤ x ⬝ᵥ x := sum_nonneg fun i _ => mul_self_nonneg (x i)
   exact le_trans (mul_nonneg h.1.le hx) (h.lower x)
+
+omit [IsStrictOrderedRing K] in
+/-- The Lyapunov matrix of a valid certificate is symmetric. -/
+theorem Valid.symm (h : c.Valid A) : c.Pᵀ = c.P := by
+  have e := PSDCert.transpose_eq h.2.2.1
+  rw [transpose_sub, transpose_smul, transpose_one] at e
+  exact sub_left_inj.mp e
 
 omit [DecidableEq σ] [LinearOrder K] [IsStrictOrderedRing K] in
 /-- `xᵀ (Aᵀ P + P A) x = (A x)ᵀ P x + xᵀ P (A x)`: the derivative of `V`
@@ -216,6 +225,17 @@ theorem Valid.sq_le (h : c.Valid A) {x : ℝ → σ → ℝ} (hx : ∀ t, HasDer
     _ = c.eps * (x t ⬝ᵥ x t) := mul_comm _ _
     _ ≤ quadForm c.P (x t) := h.lower _
     _ ≤ _ := hd
+
+/-- **Tighter transient bound, per component**: if `P G = 1` (`G = P⁻¹`), then
+`x(t)ᵢ² ≤ Gᵢᵢ e^{−2αt} V(x(0))` for `t ≥ 0`. Since `Gᵢᵢ ≤ 1/ε`, this is never worse than
+`Valid.sq_le`, and each state gets its own bound. -/
+theorem Valid.sq_le_inv (h : c.Valid A) {G : Matrix σ σ ℝ} (hG : c.P * G = 1)
+    {x : ℝ → σ → ℝ} (hx : ∀ t, HasDerivAt x (A *ᵥ x t) t) {t : ℝ} (ht : 0 ≤ t) (i : σ) :
+    x t i ^ 2 ≤ G i i * (Real.exp (-(2 * c.alpha) * t) * quadForm c.P (x 0)) := by
+  have hd := h.decay hx ht
+  rw [sub_zero] at hd
+  exact (sq_le_inv_mul_quadForm h.symm h.quadForm_nonneg hG _ i).trans
+    (mul_le_mul_of_nonneg_left hd (inv_diag_nonneg h.quadForm_nonneg hG i))
 
 /-- **Asymptotic stability**: every state component tends to `0`. -/
 theorem Valid.tendsto_zero (h : c.Valid A) {x : ℝ → σ → ℝ}

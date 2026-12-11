@@ -32,6 +32,8 @@ For a disturbance bounded componentwise, `|w[k]ᵢ| ≤ δᵢ`, one can take
 * `StateSpace.LyapunovCert.Valid.disturbed_le`: the bound on `V(x[k])`.
 * `StateSpace.LyapunovCert.Valid.disturbed_sq_le`: the bound on every state
   component.
+* `StateSpace.LyapunovCert.Valid.disturbed_sq_le_inv`: a tighter bound, one per
+  component: `x[k]ᵢ² ≤ (P⁻¹)ᵢᵢ (ρ'ᵏ V(x[0]) + β / (1 − ρ'))`.
 
 ## Implementation notes
 
@@ -156,6 +158,20 @@ theorem Valid.disturbed_sq_le (h : c.Valid A) {x w : ℕ → σ → K}
     _ = c.eps * (x k ⬝ᵥ x k) := mul_comm _ _
     _ ≤ quadForm c.P (x k) := h.lower _
     _ ≤ _ := h.disturbed_le hx hw hη hρ' k
+
+/-- **Tighter ultimate bound, per component**: with `P G = 1` (`G = P⁻¹`), a disturbed
+trajectory obeys `x k i² ≤ Gᵢᵢ (ρ'ᵏ V(x 0) + (1 + 1/η) γ / (1 − ρ'))`. Since `Gᵢᵢ ≤ 1/ε`, this is
+never worse than `Valid.disturbed_sq_le`, and each state gets its own ultimate bound
+`Gᵢᵢ (1 + 1/η) γ / (1 − ρ')`. -/
+theorem Valid.disturbed_sq_le_inv (h : c.Valid A) {G : Matrix σ σ K} (hG : c.P * G = 1)
+    {x w : ℕ → σ → K} (hx : ∀ k, x (k + 1) = A *ᵥ x k + w k) {γ η : K}
+    (hw : ∀ k, quadForm c.P (w k) ≤ γ) (hη : 0 < η) (hρ' : (1 + η) * c.rho < 1) (k : ℕ)
+    (i : σ) :
+    x k i ^ 2 ≤ G i i * (((1 + η) * c.rho) ^ k * quadForm c.P (x 0) +
+      (1 + 1 / η) * γ / (1 - (1 + η) * c.rho)) :=
+  (sq_le_inv_mul_quadForm h.symm h.quadForm_nonneg hG _ i).trans
+    (mul_le_mul_of_nonneg_left (h.disturbed_le hx hw hη hρ' k)
+      (inv_diag_nonneg h.quadForm_nonneg hG i))
 
 end LyapunovCert
 

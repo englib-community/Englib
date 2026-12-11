@@ -6,6 +6,17 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- A tighter bound for each state of a stable linear system. Before, every state shared one
+  bound, `xᵢ² ≤ V(x)/ε`. Now each state gets its own, `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)`
+  (`sq_le_inv_mul_quadForm` in `Core.QuadForm`): the best bound the value of `V` alone can
+  give. It holds for the transient (`LyapunovCert.Valid.sq_le_inv`,
+  `CTLyapunovCert.Valid.sq_le_inv`) and for the ultimate bound under bounded disturbances
+  (`Valid.disturbed_sq_le_inv`). `englib-check` computes `P⁻¹` itself and checks it exactly,
+  so existing `dlti-lyapunov` and `ctlti-lyapunov` certificates get the new bounds with no
+  change. It reports them as `stateBoundFactors` and, with a disturbance, `ultimateBounds`
+  (Python: `ultimate_bounds`, `CheckResult.ultimate_bounds`). In
+  `examples/python/digital_controller.py` the position's guaranteed bound drops from 0.148 to
+  0.025.
 - The motion of `ẋ = A x` exists and is unique: `Core.Dynamics.MatrixExp`. From the starting
   state `x₀`, the motion is `x(t) = exp(t A) x₀` (`ContLTI.freeResponse`). It solves the
   equation at every time (`hasDerivAt_freeResponse`), and every solution is one of these

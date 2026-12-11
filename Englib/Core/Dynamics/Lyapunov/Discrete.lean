@@ -30,6 +30,8 @@ Over any ordered field:
 * `LyapunovCert.Valid.decay`: `V(Aᵏ x) ≤ ρᵏ V(x)` (exponential decay);
 * `LyapunovCert.Valid.sq_le`: every component obeys
   `(Aᵏ x)ᵢ² ≤ ρᵏ V(x) / ε`, an explicit transient bound;
+* `LyapunovCert.Valid.sq_le_inv`: the tighter bound `(Aᵏ x)ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x)`, one per
+  component;
 * `LyapunovCert.Valid.traj_sq_le`: the same bound for the zero-input
   trajectory of a `StateSpace` system.
 
@@ -139,6 +141,22 @@ theorem Valid.sq_le (h : c.Valid A) (x : σ → K) (k : ℕ) (i : σ) :
     _ = c.eps * (y ⬝ᵥ y) := mul_comm _ _
     _ ≤ quadForm c.P y := h.lower y
     _ ≤ c.rho ^ k * quadForm c.P x := h.decay x k
+
+omit [IsStrictOrderedRing K] in
+/-- The Lyapunov matrix of a valid certificate is symmetric. -/
+theorem Valid.symm (h : c.Valid A) : c.Pᵀ = c.P := by
+  have e := PSDCert.transpose_eq h.2.2.2.1
+  rw [transpose_sub, transpose_smul, transpose_one] at e
+  exact sub_left_inj.mp e
+
+/-- **Tighter transient bound, per component**: if `P G = 1` (`G = P⁻¹`), then
+`(Aᵏ x)ᵢ² ≤ Gᵢᵢ ρᵏ V(x)`. Since `Gᵢᵢ ≤ 1/ε`, this is never worse than `Valid.sq_le`, and each
+state gets its own bound. -/
+theorem Valid.sq_le_inv (h : c.Valid A) {G : Matrix σ σ K} (hG : c.P * G = 1) (x : σ → K)
+    (k : ℕ) (i : σ) :
+    ((A ^ k) *ᵥ x) i ^ 2 ≤ G i i * (c.rho ^ k * quadForm c.P x) :=
+  (sq_le_inv_mul_quadForm h.symm h.quadForm_nonneg hG _ i).trans
+    (mul_le_mul_of_nonneg_left (h.decay x k) (inv_diag_nonneg h.quadForm_nonneg hG i))
 
 /-- **Asymptotic stability**: every component of `Aᵏ x` tends to `0`. -/
 theorem Valid.tendsto_zero [Archimedean K] [TopologicalSpace K] [OrderTopology K]

@@ -10,6 +10,8 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Diagonal
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -32,6 +34,9 @@ with an `LDLᵀ` factorisation with a nonnegative diagonal:
 * `PSDCert.nonneg`: then `xᵀ M x ≥ 0` for every `x`.
 * `PSDCert.map_rat`: a certificate over `ℚ` is one over any
   ordered field, e.g. `ℝ`, after casting every entry.
+* `PSDCert.transpose_eq`: a certified matrix is symmetric.
+* `sq_le_inv_mul_quadForm`: `xᵢ² ≤ (P⁻¹)ᵢᵢ · xᵀ P x`, the tightest bound on one
+  component given the value of the quadratic form.
 * `quadForm_sub`, `quadForm_smul`, `quadForm_one`,
   `quadForm_ldl`: algebra of quadratic forms.
 
@@ -110,5 +115,62 @@ theorem PSDCert.map_rat {M L : Matrix σ σ ℚ} {D : σ → ℚ} (h : PSDCert M
   refine ⟨?_, fun i => Rat.cast_nonneg.2 (h.2 i)⟩
   have e := congrArg (RingHom.mapMatrix (Rat.castHom K)) h.1
   simpa [RingHom.map_mul, diagonal_map, transpose_map] using e
+
+omit [IsStrictOrderedRing K] in
+/-- A matrix with an `LDLᵀ` certificate is symmetric: `Mᵀ = M`. -/
+theorem PSDCert.transpose_eq {M L : Matrix σ σ K} {D : σ → K} (h : PSDCert M L D) : Mᵀ = M := by
+  rw [h.1]
+  simp [transpose_mul, Matrix.mul_assoc]
+
+omit [IsStrictOrderedRing K] in
+/-- If `P` is positive semidefinite and `P G = 1`, the diagonal of `G = P⁻¹` is nonnegative:
+`Gᵢᵢ = gᵀ P g` for `g` the `i`-th column of `G`. -/
+theorem inv_diag_nonneg {P G : Matrix σ σ K} (hpsd : ∀ z, 0 ≤ quadForm P z) (hG : P * G = 1)
+    (i : σ) : 0 ≤ G i i := by
+  simpa [quadForm, mulVec, dotProduct, ← Matrix.mul_apply, hG, Matrix.one_apply] using
+    hpsd (fun j => G j i)
+
+/-- **Tight bound on one component**: if `P` is symmetric and positive semidefinite and
+`P G = 1` (so `G = P⁻¹`), then `xᵢ² ≤ Gᵢᵢ · xᵀ P x`. This is the smallest bound of the form
+`xᵢ² ≤ c · xᵀ P x` (equality for `x` the `i`-th column of `G`); it never exceeds the bound
+`xᵀ P x / ε` from `P ≥ ε I`, and is usually much smaller for the states that `P` weighs
+heavily. -/
+theorem sq_le_inv_mul_quadForm {P G : Matrix σ σ K} (hsymm : Pᵀ = P)
+    (hpsd : ∀ z, 0 ≤ quadForm P z) (hG : P * G = 1) (x : σ → K) (i : σ) :
+    x i ^ 2 ≤ G i i * quadForm P x := by
+  set g : σ → K := fun j => G j i
+  have hg : P *ᵥ g = Pi.single i 1 := by
+    ext r
+    change ∑ j, P r j * G j i = _
+    rw [← Matrix.mul_apply, hG]
+    by_cases hr : r = i
+    · subst hr; simp
+    · simp [hr, Matrix.one_apply_ne hr]
+  have hxg : x ⬝ᵥ (P *ᵥ g) = x i := by rw [hg, dotProduct_single_one]
+  have hgx : g ⬝ᵥ (P *ᵥ x) = x i := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, hsymm, hg, single_one_dotProduct]
+  have hgg : g ⬝ᵥ (P *ᵥ g) = G i i := by rw [hg, dotProduct_single_one]
+  -- `V(a x + b g) = a² V(x) + 2 a b xᵢ + b² Gᵢᵢ`
+  have expand : ∀ a b : K,
+      quadForm P (a • x + b • g) = a ^ 2 * quadForm P x + 2 * a * b * x i + b ^ 2 * G i i := by
+    intro a b
+    simp only [quadForm, mulVec_add, mulVec_smul, dotProduct_add, add_dotProduct,
+      dotProduct_smul, smul_dotProduct, smul_eq_mul, hxg, hgx, hgg]
+    ring
+  have hGi : 0 ≤ G i i := hgg ▸ hpsd g
+  have h1 := expand (G i i) (-x i)
+  have h1' := hpsd (G i i • x + (-x i) • g)
+  rcases hGi.lt_or_eq with hpos | hzero
+  · nlinarith
+  · by_contra hlt
+    rw [← hzero, zero_mul, not_le] at hlt
+    have hx : x i ≠ 0 := fun e => by simp [e] at hlt
+    set V := quadForm P x
+    have h2 := expand 1 (-(V + 1) / (2 * x i))
+    have h2' := hpsd ((1 : K) • x + (-(V + 1) / (2 * x i)) • g)
+    rw [← hzero] at h2
+    have e : 2 * 1 * (-(V + 1) / (2 * x i)) * x i = -(V + 1) := by field_simp
+    rw [e] at h2
+    linarith
 
 end Englib

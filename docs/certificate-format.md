@@ -450,6 +450,12 @@ For every initial state `x₀`, with `x_k = Aᵏ x₀` and `V(x) = xᵀ P x`:
 
 * `V(x_k) ≤ ρᵏ V(x₀)` (`LyapunovCert.Valid.decay`);
 * `(x_k)ᵢ² ≤ ρᵏ V(x₀) / ε` for every component `i` (`Valid.sq_le`);
+* a tighter bound for each state, `(x_k)ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x₀)`
+  (`Valid.sq_le_inv`). The checker computes `P⁻¹` itself and checks
+  `P · P⁻¹ = 1` exactly, so the certificate needs no extra field. `(P⁻¹)ᵢᵢ`
+  is never more than `1/ε`, and can be much less for the states that `P`
+  weighs heavily. `englib-check` reports these numbers as
+  `stateBoundFactors`;
 * every component tends to `0` (`Valid.tendsto_zero`).
 
 With a `disturbance`, for every trajectory of `x[k+1] = A x[k] + w[k]` with
@@ -458,9 +464,16 @@ With a `disturbance`, for every trajectory of `x[k+1] = A x[k] + w[k]` with
 * `x[k]ᵢ² ≤ (ρ'ᵏ V(x[0]) + (1 + 1/η) γ / (1 − ρ')) / ε`
   (`Cert.VerifiedLyapunov.disturbed_sq_le`): exponential decay towards the
   **ultimate bound** `(1 + 1/η) γ / ((1 − ρ') ε)`, which `englib-check`
-  reports as `ultimateBound` (an exact rational).
+  reports as `ultimateBound` (an exact rational);
+* for each state, the tighter
+  `x[k]ᵢ² ≤ (P⁻¹)ᵢᵢ (ρ'ᵏ V(x[0]) + (1 + 1/η) γ / (1 − ρ'))`
+  (`Cert.VerifiedLyapunov.disturbed_sq_le_inv`), with ultimate bounds
+  `(P⁻¹)ᵢᵢ (1 + 1/η) γ / (1 − ρ')`, reported as `ultimateBounds` (one exact
+  rational per state; Python: `ultimate_bounds`).
 
-The bound is sufficient, not tight: an ellipsoid argument is usually
+For one state, `(P⁻¹)ᵢᵢ V` is the best bound that the value of `V` alone
+can give: it is reached on the edge of the ellipsoid `V(x) ≤ V`. Still, the
+bound is sufficient, not tight: an ellipsoid argument is usually
 conservative by one or two orders of magnitude
 (`examples/python/digital_controller.py` compares it with a simulation).
 A controller with a one-sample computation delay is certified by passing
@@ -512,6 +525,8 @@ authoritative definitions: `Englib/Core/Dynamics/Lyapunov/Continuous.lean`,
 
 * `V(x(t)) ≤ e^{−2α(t−s)} V(x(s))` for `s ≤ t` (`Valid.decay`);
 * `x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε` for `t ≥ 0` (`Valid.sq_le`);
+* for each state, the tighter `x(t)ᵢ² ≤ (P⁻¹)ᵢᵢ e^{−2αt} V(x(0))`
+  (`Valid.sq_le_inv`; `stateBoundFactors` in the output, as above);
 * every component tends to `0` (`Valid.tendsto_zero`).
 
 `examples/python/lyapunov_continuous.py` produces certificates: it solves

@@ -117,13 +117,14 @@ applied one sample later (the control task finishes within the period), and
 it is quantised with step `0.01`. The certificate is for the augmented
 matrix `[[A, −BK], [I, 0]]`, with a `disturbance` field for the quantisation
 error. A moderate gain is certified, with the proved ultimate bound
-`|xᵢ| ≤ 0.148` (a simulation shows about `0.002`: the bound is safe but
-conservative). An aggressive gain that is stable without the delay
+`|xᵢ| ≤ 0.148` for every state, and tighter per state: position
+`≤ 0.025`, velocity `≤ 0.087` (a simulation shows about `0.0004` and
+`0.002`: the bounds are safe but conservative). An aggressive gain that is stable without the delay
 (spectral radius 0.50) is unstable with it (1.23): no certificate exists.
 
 | File | Outcome |
 |---|---|
-| `valid_lyapunov_delayed_quantised.json` | exponentially stable; `ultimateBound ≈ 0.0219` on every `xᵢ²` |
+| `valid_lyapunov_delayed_quantised.json` | exponentially stable; `ultimateBound ≈ 0.0219` on every `xᵢ²`, and `ultimateBounds` per state (position `≈ 0.00061`) |
 | `invalid_lyapunov_delayed_eta.json` | rejected: `(1 + η) ρ ≥ 1` |
 
 ## Lyapunov certificates (control)

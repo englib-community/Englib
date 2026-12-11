@@ -950,20 +950,26 @@ def run (args : List String) : IO UInt32 := do
       match verifyLyapunovJson contents with
       | .ok V =>
         let rho := toString V.cert.rho
+        let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+        let factors := toJson ((List.finRange V.n).map fun i => toString (factor i))
         match V.disturbance with
         | none =>
           report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
-            ("rho", rho)]
-            s!"  (exponentially stable: V(x_k) ≤ rho^k V(x_0), rho = {rho}; states = {V.n})"
+            ("rho", rho), ("stateBoundFactors", factors)]
+            (s!"  (exponentially stable: V(x_k) ≤ rho^k V(x_0), rho = {rho}; each state " ++
+              s!"x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; states = {V.n})")
         | some (_, η, γ) =>
           let ρ' := (1 + η) * V.cert.rho
-          let ub := (1 + 1 / η) * γ / ((1 - ρ') * V.cert.eps)
+          let B := (1 + 1 / η) * γ / (1 - ρ')
+          let ub := B / V.cert.eps
+          let ubs : Fin V.n → ℚ := fun i => factor i * B
           report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
             ("rho", rho), ("disturbedRate", toString ρ'), ("gamma", toString γ),
-            ("ultimateBound", toString ub)]
-            (s!"  (exponentially stable, rho = {rho}; with the bounded disturbance " ++
-              s!"x_k,i^2 ≤ {ρ'}^k V(x_0)/eps + {ub} ≈ " ++
-              s!"{Float.ofInt ub.num / Float.ofNat ub.den}; states = {V.n})")
+            ("ultimateBound", toString ub), ("stateBoundFactors", factors),
+            ("ultimateBounds", toJson ((List.finRange V.n).map fun i => toString (ubs i)))]
+            (s!"  (exponentially stable, rho = {rho}; with the bounded disturbance each " ++
+              s!"state ends up within x_i^2 ≤ {perStateText ubs} (all states: " ++
+              s!"≤ {showShort ub}); states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
@@ -971,9 +977,12 @@ def run (args : List String) : IO UInt32 := do
       match verifyCTLyapunovJson contents with
       | .ok V =>
         let alpha := toString V.cert.alpha
+        let factor : Fin V.n → ℚ := fun i => V.Pinv i i
         report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
-          ("alpha", alpha)]
+          ("alpha", alpha),
+          ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
           (s!"  (exponentially stable: V(x(t)) ≤ exp(-2 alpha t) V(x(0)), alpha = {alpha}; " ++
+            s!"each state x_i(t)^2 ≤ c_i exp(-2 alpha t) V(x(0)), c = {perStateText factor}; " ++
             s!"states = {V.n})")
       | .error e =>
         failed := true

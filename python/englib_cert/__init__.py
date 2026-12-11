@@ -669,8 +669,9 @@ def lyapunov_certificate(A: Sequence[Sequence[Fraction | int | str]],
 
     With ``disturbance`` (componentwise bounds ``δ``, ``|w[k]ᵢ| ≤ δᵢ``), the
     certificate also covers ``x[k+1] = A x[k] + w[k]`` (fixed-point rounding,
-    quantisation): the checker then proves an explicit ultimate bound
-    (``ultimate_bound``). ``eta`` (default: halfway to the limit
+    quantisation): the checker then proves an explicit ultimate bound on every
+    state (``ultimate_bound``) and a tighter one per state (``ultimate_bounds``).
+    ``eta`` (default: halfway to the limit
     ``(1 + η) ρ < 1``) trades the decay rate for the size of the bound.
 
     By default ``P`` solves ``AᵀPA − P = −I`` exactly, so ``P ≽ I``; then
@@ -725,6 +726,19 @@ def ultimate_bound(cert: dict) -> Fraction:
     n = len(P)
     gamma = sum((abs(P[i][j]) * d[i] * d[j] for i in range(n) for j in range(n)), Fraction(0))
     return (1 + 1 / eta) * gamma / ((1 - (1 + eta) * rho) * eps)
+
+
+def ultimate_bounds(cert: dict) -> list[Fraction]:
+    """Exact ultimate bound on each ``x[k]ᵢ²``, one per state:
+    ``(P⁻¹)ᵢᵢ (1 + 1/η) γ / (1 − (1 + η) ρ)``. Never larger than ``ultimate_bound``
+    (``(P⁻¹)ᵢᵢ ≤ 1/ε``), often much smaller; these are the values ``englib-check``
+    proves and reports as ``ultimateBounds``."""
+    f = lambda r: Fraction(r["num"], r["den"])
+    P = [[f(x) for x in row] for row in cert["P"]]
+    eps = f(cert["epsilon"])
+    common = ultimate_bound(cert) * eps  # (1 + 1/η) γ / (1 − ρ')
+    G = inverse(P)
+    return [G[i][i] * common for i in range(len(P))]
 
 
 def clyap_exact(A: Sequence[Sequence[Fraction]], Q: Sequence[Sequence[Fraction]] | None = None) -> Mat:
@@ -3547,6 +3561,10 @@ class CheckResult:
     summary: str | None = None
     #: what the proof assumes and must be checked by other means
     evidence_needed: list | None = None
+    #: Lyapunov: (P⁻¹)ᵢᵢ per state, so that xᵢ² ≤ (P⁻¹)ᵢᵢ V(x); "num/den" strings
+    state_bound_factors: list | None = None
+    #: Lyapunov with a disturbance: the proved ultimate bound on each x[k]ᵢ², "num/den"
+    ultimate_bounds: list | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
@@ -3581,7 +3599,8 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
                                    o.get("supply"), o.get("slackInjection"),
                                    o.get("lambda"), o.get("upper"), o.get("npv"),
                                    o.get("irrBracket"), o.get("ultimateBound"),
-                                   o.get("summary"), o.get("evidenceNeeded")))
+                                   o.get("summary"), o.get("evidenceNeeded"),
+                                   o.get("stateBoundFactors"), o.get("ultimateBounds")))
     return results
 
 

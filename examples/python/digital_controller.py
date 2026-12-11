@@ -15,7 +15,8 @@ With the augmented state ``z = (x[k], x[k−1])`` the loop is linear,
 The actuator command is quantised with step ``q``, an error ``|e| ≤ q/2``
 that enters as the disturbance ``w = B e``; the certificate's ``disturbance``
 field then makes the checker prove an explicit ultimate bound on every
-state component (input-to-state stability).
+state component (input-to-state stability), and a tighter one for each state
+(from the diagonal of ``P⁻¹``).
 
 Cases:
 * ``moderate``: stable with the delay; certified, with the quantisation bound;
@@ -36,7 +37,7 @@ from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
 from englib_cert import (ENGLIB_HOME, check, dlyap_exact, lyapunov_certificate,
-                           ultimate_bound)
+                           ultimate_bound, ultimate_bounds)
 
 H = F(1, 10)
 A = [[F(1), H], [F(0), F(1)]]
@@ -118,17 +119,18 @@ def certificate(K):
     return best
 
 
-def simulate(K, steps=2000, seed=1) -> float:
-    """Largest |x_i| after the transient, from rest, under random quantisation errors."""
+def simulate(K, steps=2000, seed=1) -> list[float]:
+    """Largest |position| and |velocity| after the transient, from rest, under random
+    quantisation errors."""
     rnd = random.Random(seed)
-    x, xprev, worst = [0.0, 0.0], [0.0, 0.0], 0.0
+    x, xprev, worst = [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]
     for k in range(steps):
         u = -(float(K[0]) * xprev[0] + float(K[1]) * xprev[1])
         u += rnd.uniform(-float(Q_STEP) / 2, float(Q_STEP) / 2)
         xnew = [x[0] + float(H) * x[1] + float(B[0]) * u, x[1] + float(B[1]) * u]
         xprev, x = x, xnew
         if k > steps // 2:
-            worst = max(worst, abs(x[0]), abs(x[1]))
+            worst = [max(worst[0], abs(x[0])), max(worst[1], abs(x[1]))]
     return worst
 
 
@@ -148,14 +150,19 @@ def main() -> int:
             ok &= rd >= 1
             continue
         certs[name] = c
-        ub = ultimate_bound(c)
-        print(f"  certificate: |x_i| ≤ {float(ub) ** 0.5:.4f} eventually (quantisation step "
-              f"{Q_STEP}); simulated: {simulate(K):.4f}")
+        ub, ubs, sim = ultimate_bound(c), ultimate_bounds(c), simulate(K)
+        print(f"  certificate: every |x_i| ≤ {float(ub) ** 0.5:.4f} eventually (quantisation "
+              f"step {Q_STEP})")
+        print(f"  per state: |position| ≤ {float(ubs[0]) ** 0.5:.4f}, |velocity| ≤ "
+              f"{float(ubs[1]) ** 0.5:.4f}; simulated: {sim[0]:.4f}, {sim[1]:.4f}")
     results = check(list(certs.values()))
     for (name, c), r in zip(certs.items(), results):
         print(f"  Lean: {name}: {'OK' if r.ok else 'FAIL'} {r.verdict or r.error}; "
-              f"proved x_i^2 ≤ {float(F(r.ultimate_bound)):.6f} eventually")
-        ok &= r.ok and F(r.ultimate_bound) == ultimate_bound(c)
+              f"proved x_i^2 ≤ {float(F(r.ultimate_bound)):.6f} eventually, and per state "
+              f"position^2 ≤ {float(F(r.ultimate_bounds[0])):.6f}, "
+              f"velocity^2 ≤ {float(F(r.ultimate_bounds[1])):.6f}")
+        ok &= (r.ok and F(r.ultimate_bound) == ultimate_bound(c)
+               and [F(b) for b in r.ultimate_bounds] == ultimate_bounds(c))
     if write:
         out = ENGLIB_HOME / "examples" / "certificates"
         c = certs["moderate"]
