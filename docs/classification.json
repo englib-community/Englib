@@ -493,6 +493,7 @@
     "Control.GearRatio": "400708",
     "Control.GravityBalance": "400701",
     "Control.Interlock": "400702",
+    "Control.HInfinity": "400705",
     "Control.Kalman": "400705",
     "Control.MotionProfile": "400707",
     "Control.MotionScaling": "400709",

@@ -79,6 +79,7 @@ def knownFields : List (String × List String) := [
     "requirements", "source", "unit"]),
   ("divider", ["high", "kind", "low", "r1High", "r1Low", "r2High", "r2Low", "series", "strict",
     "supply"]),
+  ("dlti-bounded-real", ["A", "B", "C", "D", "D0", "DM", "L0", "LM", "P", "gamma2", "kind"]),
   ("dlti-lyapunov", ["A", "D1", "D2", "L1", "L2", "P", "disturbance", "epsilon", "kind", "rho"]),
   ("dlti-switched-lyapunov", ["D1", "L1", "P", "epsilon", "kind", "modes", "rho"]),
   ("dosing", ["after", "dose", "high", "keepHigh", "keepLow", "kind", "low"]),

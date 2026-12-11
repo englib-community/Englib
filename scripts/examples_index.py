@@ -63,7 +63,7 @@ GROUPS: list[tuple[str, list[str]]] = [
         "logic_arithmetic_multipliers", "logic_property_alarm_counter"]),
     ("Control", [
         "pid", "robust_overshoot", "robust_settling", "robust_servo", "drift",
-        "digital_controller", "lyapunov", "lyapunov_continuous"]),
+        "digital_controller", "lyapunov", "lyapunov_continuous", "hinf"]),
     ("Cars", [
         "braking", "robust_braking", "following", "grade", "robust_ev_range",
         "robust_rollover", "trajectory_suspension"]),
@@ -147,6 +147,7 @@ QUESTIONS = {
                           "rounding?",
     "lyapunov": "Is a system that moves in steps stable?",
     "lyapunov_continuous": "Is a system that moves continuously stable?",
+    "hinf": "How much can a disturbance shake a system (its H-infinity gain)?",
     "floating": "Is a box-shaped barge stable?",
     "chemical_equilibrium": "Where does a chemical reaction stop?",
     "flash": "How much of a mixture turns to vapour when it is separated?",

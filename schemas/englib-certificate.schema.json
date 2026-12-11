@@ -52,6 +52,7 @@
         "design-code",
         "dimension-chain",
         "divider",
+        "dlti-bounded-real",
         "dlti-lyapunov",
         "dlti-switched-lyapunov",
         "dosing",
@@ -842,6 +843,21 @@
       },
       "then": {
         "$ref": "divider.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-bounded-real"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-bounded-real.schema.json"
       }
     },
     {

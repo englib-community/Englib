@@ -12,6 +12,7 @@ kind                      producer
 ``truss-stability``       ``stability_certificate``, ``assembly_certificate``
 ``dlti-lyapunov``         ``lyapunov_certificate``
 ``dlti-switched-lyapunov``  ``switched_lyapunov_certificate`` (``jitter_loop``)
+``dlti-bounded-real``     ``bounded_real_certificate`` (``hinf_norm_estimate``)
 ``ctlti-lyapunov``        ``ct_lyapunov_certificate``
 ``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
 ``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
@@ -876,6 +877,147 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
         return {"kind": "dlti-switched-lyapunov", "P": m(P), "epsilon": _rat(eps),
                 "rho": _rat(rho), "L1": m(L1), "D1": [_rat(x) for x in D1], "modes": modes}
     raise ValueError("no common Lyapunov certificate found (try supplying P)")
+
+
+#: doubling steps, bisection steps on γ, and the relative margin added to the γ found
+BR_ITERATIONS, BR_BISECTION_STEPS, BR_GAMMA_MARGIN = 100, 30, 1e-3
+#: the strict margin δ in the Riccati equation (P − AᵀPA − CᵀC − … = δ I), so that the
+#: rounded certificate stays positive definite
+BR_DELTA = 1e-6
+#: largest accepted relative residual of the floating-point Riccati solution
+BR_RESIDUAL = 1e-9
+#: denominators used to round the floating-point P and γ² to fractions
+BR_ROUND_DENOMINATOR = 10**6
+
+
+def _br_riccati(A, B, C, D, g2: float, delta: float = BR_DELTA):
+    """The storage matrix ``P`` of the bounded-real lemma for ``γ² = g2``, in floating point:
+    the stabilising solution of ``P = AᵀPA + Q + X R⁻¹ Xᵀ``, ``X = AᵀPB + CᵀD``,
+    ``R = γ² I − BᵀPB − DᵀD``, ``Q = CᵀC + δI``, by the structure-preserving doubling
+    algorithm (quadratic convergence). ``None`` when it fails or the result does not satisfy
+    ``R ≻ 0`` (then ``γ`` is too small)."""
+    import math
+    n, m = len(A), len(B[0])
+    f = lambda X: [[float(v) for v in row] for row in X]
+    A, B, C, D = f(A), f(B), f(C), f(D)
+    I = [[float(i == j) for j in range(n)] for i in range(n)]
+    add = lambda X, Y: [[u + v for u, v in zip(r, q)] for r, q in zip(X, Y)]
+    sub = lambda X, Y: [[u - v for u, v in zip(r, q)] for r, q in zip(X, Y)]
+    T = _transpose
+    # standard form with Rbar = −(γ² I − DᵀD) and cross term S = CᵀD
+    Rb = [[-(g2 * (i == j)) + v for j, v in enumerate(row)]
+          for i, row in enumerate(_matmul(T(D), D))]
+    try:
+        Rbi = _inverse_float(Rb)
+    except ValueError:
+        return None
+    S = _matmul(T(C), D)
+    Q = add(_matmul(T(C), C), [[delta * v for v in row] for row in I])
+    Ak = sub(A, _matmul(_matmul(B, Rbi), T(S)))
+    Gk = _matmul(_matmul(B, Rbi), T(B))
+    Hk = sub(Q, _matmul(_matmul(S, Rbi), T(S)))
+    for _ in range(BR_ITERATIONS):
+        try:
+            W = _inverse_float(add(I, _matmul(Gk, Hk)))
+        except ValueError:
+            return None
+        AW = _matmul(Ak, W)
+        An = _matmul(AW, Ak)
+        Gn = add(Gk, _matmul(_matmul(AW, Gk), T(Ak)))
+        Hn = add(Hk, _matmul(_matmul(T(Ak), Hk), _matmul(W, Ak)))
+        size = max(abs(v) for row in Hn for v in row)
+        if not math.isfinite(size) or size > 1e12:
+            return None
+        done = max(abs(Hn[i][j] - Hk[i][j]) for i in range(n) for j in range(n)) <= 1e-13 * size
+        Ak, Gk, Hk = An, Gn, Hn
+        if done:
+            break
+    else:
+        return None
+    P = [[(Hk[i][j] + Hk[j][i]) / 2 for j in range(n)] for i in range(n)]
+    BtPB = _matmul(_matmul(T(B), P), B)
+    R = [[g2 * (i == j) - BtPB[i][j] - v for j, v in enumerate(row)]
+         for i, row in enumerate(_matmul(T(D), D))]
+    try:
+        _cholesky_float(R)
+        _cholesky_float(P)
+        Ri = _inverse_float(R)
+    except ValueError:
+        return None
+    # the doubling may stall without solving the equation: check the residual
+    X = add(_matmul(_matmul(T(A), P), B), S)
+    res = sub(add(add(_matmul(_matmul(T(A), P), A), Q), _matmul(_matmul(X, Ri), T(X))), P)
+    size = max(abs(v) for row in P for v in row)
+    if max(abs(v) for row in res for v in row) > BR_RESIDUAL * size:
+        return None
+    return P
+
+
+def _cholesky_float(M):
+    """Raise ``ValueError`` unless the symmetric float matrix ``M`` is positive definite."""
+    n = len(M)
+    L = [[0.0] * n for _ in range(n)]
+    for j in range(n):
+        d = M[j][j] - sum(L[j][k] ** 2 for k in range(j))
+        if d <= 0:
+            raise ValueError("not positive definite")
+        L[j][j] = d ** 0.5
+        for i in range(j + 1, n):
+            L[i][j] = (M[i][j] - sum(L[i][k] * L[j][k] for k in range(j))) / L[j][j]
+    return L
+
+
+def hinf_norm_estimate(A, B, C, D) -> float:
+    """Floating-point estimate of the smallest ``γ`` for which the bounded-real Riccati
+    iteration settles (bisection), i.e. of the ``H∞`` norm. Display and search only."""
+    lo, hi = 0.0, 1.0
+    while _br_riccati(A, B, C, D, hi * hi) is None:
+        hi *= 2
+        if hi > 1e9:
+            raise ValueError("no finite gain found (is A unstable?)")
+    for _ in range(BR_BISECTION_STEPS):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if _br_riccati(A, B, C, D, mid * mid) is not None else (mid, hi)
+    return hi
+
+
+def bounded_real_certificate(A, B, C, D, gamma: float | Fraction | None = None) -> dict:
+    """Build a ``dlti-bounded-real`` certificate: the energy gain from ``w`` to ``z`` of
+    ``x[k+1] = A x[k] + B w[k]``, ``z[k] = C x[k] + D w[k]`` is at most ``γ``.
+
+    Without ``gamma``, ``γ`` is the floating-point estimate ``hinf_norm_estimate`` plus a
+    relative margin ``BR_GAMMA_MARGIN``. ``P`` comes from a floating-point Riccati iteration
+    with a strict margin ``BR_DELTA``; ``P`` and ``γ²`` are rounded to fractions and the two
+    ``LDLᵀ`` factorisations are computed exactly, so the checker never trusts the floats.
+    Raises ``ValueError`` when no certificate is found for that ``γ``."""
+    A, B, C, D = (_frac_matrix(X) for X in (A, B, C, D))
+    n, m = len(A), len(B[0])
+    if gamma is None:
+        gamma = hinf_norm_estimate(A, B, C, D) * (1 + BR_GAMMA_MARGIN)
+    g2 = Fraction(float(gamma) ** 2).limit_denominator(BR_ROUND_DENOMINATOR)
+    Pf = _br_riccati(A, B, C, D, float(g2))
+    if Pf is None:
+        raise ValueError(f"no bounded-real certificate for gamma = {float(gamma):.6g}")
+    P = [[Fraction(Pf[i][j]).limit_denominator(BR_ROUND_DENOMINATOR) for j in range(n)]
+         for i in range(n)]
+    P = [[(P[i][j] + P[j][i]) / 2 for j in range(n)] for i in range(n)]
+    At, Bt, Ct, Dt = _transpose(A), _transpose(B), _transpose(C), _transpose(D)
+    TL = [[P[i][j] - a - c for j, (a, c) in enumerate(zip(ra, rc))]
+          for i, (ra, rc) in enumerate(zip(_matmul(_matmul(At, P), A), _matmul(Ct, C)))]
+    TR = [[-(a + c) for a, c in zip(ra, rc)]
+          for ra, rc in zip(_matmul(_matmul(At, P), B), _matmul(Ct, D))]
+    BR = [[g2 * (i == j) - a - c for j, (a, c) in enumerate(zip(ra, rc))]
+          for i, (ra, rc) in enumerate(zip(_matmul(_matmul(Bt, P), B), _matmul(Dt, D)))]
+    M = [TL[i] + TR[i] for i in range(n)] + [_transpose(TR)[i] + BR[i] for i in range(m)]
+    try:
+        L0, D0 = ldl(P)
+        LM, DM = ldl(M)
+    except ValueError as e:
+        raise ValueError(f"rounding broke the certificate ({e}); try a larger gamma") from None
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+    return {"kind": "dlti-bounded-real", "A": q(A), "B": q(B), "C": q(C), "D": q(D),
+            "P": q(P), "gamma2": _rat(g2), "L0": q(L0), "D0": [_rat(x) for x in D0],
+            "LM": q(LM), "DM": [_rat(x) for x in DM]}
 
 
 def ultimate_bound(cert: dict) -> Fraction:

@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Certify how much a system amplifies a disturbance: the H∞ (energy) gain.
+
+A mass on a spring with a damper, pushed by a disturbance force ``w``; the output ``z`` is
+the position. Sampled with period ``h`` (semi-implicit Euler), the system is
+``x[k+1] = A x[k] + B w[k]``, ``z[k] = C x[k]``. Its energy gain ``γ`` bounds the position
+energy by the force energy, ``Σ z² ≤ γ² Σ w²`` from rest, for **every** force history: the
+worst case is a force at the resonance frequency.
+
+``bounded_real_certificate`` (untrusted Python) finds ``γ`` and a storage matrix ``P`` with a
+floating-point Riccati solver, rounds them to fractions and factorises the bounded-real
+matrix exactly. Lean checks it (``dlti-bounded-real``); the solver is never trusted.
+
+Systems:
+* ``light``: light damping (ζ = 0.05), a sharp resonance and a large gain;
+* ``damped``: more damping (ζ = 0.5), a much smaller gain.
+
+For comparison, the script also sweeps the frequency response (floating point, display
+only): the certified ``γ`` sits just above its peak.
+
+Usage:
+    python3 hinf.py            # build, check, print a summary
+    python3 hinf.py --write    # also refresh examples/certificates/
+"""
+
+from __future__ import annotations
+
+import cmath
+import copy
+import json
+import math
+import sys
+from fractions import Fraction as F
+
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import ENGLIB_HOME, bounded_real_certificate, check
+
+H = F(1, 10)       # sampling period (s)
+OMEGA2 = F(4)      # ω₀² (rad²/s²): natural frequency 2 rad/s
+SWEEP_POINTS = 20000  # frequencies in the display-only sweep
+TAMPER = F(9, 10)  # the tampered certificate claims γ² this much smaller
+
+
+def oscillator(two_zeta_omega: F):
+    """Semi-implicit Euler: v ← v + h(−ω₀² x − 2ζω₀ v + w), then x ← x + h v."""
+    a = 1 - two_zeta_omega * H
+    A = [[1 - H * H * OMEGA2, H * a], [-H * OMEGA2, a]]
+    B = [[H * H], [H]]
+    return A, B, [[F(1), F(0)]], [[F(0)]]
+
+
+SYSTEMS = {"light": oscillator(F(2, 10)), "damped": oscillator(F(2))}
+
+
+def sweep_peak(A, B, C, D) -> float:
+    """Largest |C (zI − A)⁻¹ B + D| on the unit circle (2 × 2, one input, one output)."""
+    (a, b), (c, d) = [[float(v) for v in row] for row in A]
+    best = 0.0
+    for k in range(SWEEP_POINTS + 1):
+        z = cmath.exp(1j * math.pi * k / SWEEP_POINTS)
+        det = (z - a) * (z - d) - b * c
+        inv = [[(z - d) / det, b / det], [c / det, (z - a) / det]]
+        x = [inv[i][0] * float(B[0][0]) + inv[i][1] * float(B[1][0]) for i in range(2)]
+        g = float(C[0][0]) * x[0] + float(C[0][1]) * x[1] + float(D[0][0])
+        best = max(best, abs(g))
+    return best
+
+
+def main() -> int:
+    certs = {name: bounded_real_certificate(*sys_) for name, sys_ in SYSTEMS.items()}
+    for name, c in certs.items():
+        g2 = F(c["gamma2"]["num"], c["gamma2"]["den"])
+        print(f"{name:8s} certified gain gamma ≈ {math.sqrt(g2):.4f}; frequency sweep peak "
+              f"{sweep_peak(*SYSTEMS[name]):.4f}")
+    bad = {}
+    c = copy.deepcopy(certs["light"])
+    g2 = F(c["gamma2"]["num"], c["gamma2"]["den"]) * TAMPER
+    c["gamma2"] = {"num": g2.numerator, "den": g2.denominator}
+    bad["gain_too_small"] = c  # claims a smaller gain with the same P: the identity fails
+    c = copy.deepcopy(certs["damped"])
+    c["A"] = certs["light"]["A"]
+    bad["wrong_system"] = c  # the damped system's certificate reused for the light one
+    results = check(list(certs.values()) + list(bad.values()))
+    names = list(certs) + [f"(tampered) {k}" for k in bad]
+    ok_all = True
+    print()
+    for name, res in zip(names, results):
+        expected = not name.startswith("(tampered)")
+        print(f"{name:28s} {res.verdict if res.ok else 'REJECTED: ' + str(res.error)}")
+        ok_all &= res.ok == expected
+    if "--write" in sys.argv:
+        out = ENGLIB_HOME / "examples" / "certificates"
+        for name, c in certs.items():
+            (out / f"valid_bounded_real_{name}.json").write_text(json.dumps(c) + "\n")
+        for name, c in bad.items():
+            (out / f"invalid_bounded_real_{name}.json").write_text(json.dumps(c) + "\n")
+        print(f"\nwrote certificates to {out.relative_to(ENGLIB_HOME)}/")
+    print("\nall results as expected" if ok_all else "\nUNEXPECTED RESULT")
+    return 0 if ok_all else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

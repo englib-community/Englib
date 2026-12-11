@@ -6,6 +6,14 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Performance certificates: how much a system amplifies a disturbance (`H∞`, energy gain).
+  `Control.HInfinity`: the bounded-real matrix (`StateSpace.brMatrix`) and its energy balance
+  (`quadForm_brMatrix`); a certificate (`BoundedRealCert`: `P ≽ 0` and the bounded-real
+  matrix `≽ 0`) gives the dissipation inequality and, from rest,
+  `Σ |z|² ≤ γ² Σ |w|²` for every disturbance and every horizon (`Valid.gain_le`). New
+  certificate kind `dlti-bounded-real` (schema, checker, Python `bounded_real_certificate`
+  with a floating-point Riccati solver whose result is rounded and checked exactly,
+  `hinf_norm_estimate`), example `examples/python/hinf.py`.
 - Stability when the delay changes at every step (jitter), and switched systems in general.
   `Core.Dynamics.Lyapunov.Switched`: one Lyapunov certificate common to every mode of
   `x[k+1] = A_{s(k)} x[k]` (`StateSpace.SwitchedLyapunovCert`) gives exponential decay,

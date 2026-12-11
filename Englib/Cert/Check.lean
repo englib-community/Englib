@@ -42,6 +42,7 @@ public import Englib.Cert.Core.Buckling
 public import Englib.Cert.Core.BucklingModes
 public import Englib.Cert.Core.Combinations
 public import Englib.Cert.Core.Dynamics.Lyapunov
+public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -175,7 +176,8 @@ The `kind` field selects the certificate kind:
 `Englib/Cert/Civil/Truss/Design.lean`), `truss-stability`
 (see `Englib/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov`,
 `dlti-switched-lyapunov` and `ctlti-lyapunov` (see
-`Englib/Cert/Core/Dynamics/Lyapunov.lean`), and
+`Englib/Cert/Core/Dynamics/Lyapunov.lean`), `dlti-bounded-real` (see
+`Englib/Cert/Control/HInfinity.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -262,6 +264,8 @@ def usage : String :=
   "                          (exponential stability with rate rho)\n" ++
   "  kind = dlti-switched-lyapunov: one Lyapunov certificate for every mode of\n" ++
   "                          x[k+1] = A_s(k) x[k] (stable for every switching sequence)\n" ++
+  "  kind = dlti-bounded-real: energy gain (H-infinity) of x[k+1] = A x + B w, z = C x + D w\n" ++
+  "                          is at most gamma (bounded-real lemma)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -987,6 +991,20 @@ def run (args : List String) : IO UInt32 := do
           (s!"  (exponentially stable for every switching sequence: V(x_k) ≤ rho^k V(x_0), " ++
             s!"rho = {rho}; each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
             s!"modes = {V.m}, states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-bounded-real" then
+      match verifyBoundedRealJson contents with
+      | .ok V =>
+        let g2 := V.cert.gamma2
+        let gamma := Float.sqrt (Float.ofInt g2.num / Float.ofNat g2.den)
+        report true [("kind", kind), ("verdict", "gain-bounded"), ("states", V.n),
+          ("inputs", V.m), ("outputs", V.p), ("gamma2", toString g2),
+          ("gammaApprox", toJson gamma)]
+          (s!"  (energy gain from w to z at most gamma, gamma^2 = {g2} (gamma ≈ {gamma}): " ++
+            s!"from rest, sum |z_k|^2 ≤ gamma^2 sum |w_k|^2 for every disturbance; " ++
+            s!"states = {V.n}, inputs = {V.m}, outputs = {V.p})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

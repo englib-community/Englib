@@ -9,6 +9,7 @@
 | `Control.Drift` | how far a controlled machine can drift | **a state that starts in the box stays in it**, tolerances and disturbances included; integral action |
 | `Control.Delay` | sampled-data loop with a computation or transport delay of one or `d` samples, or a delay that changes at every step (jitter, `1` to `D` samples) | augmented-state models (a buffer of states, or of the last commands), stability of the delayed loop, **stability whatever the delay at each step** (one certificate common to every delay), per-state bounds |
 | `Control.PID` | controllers with three actions | **stable for every plant within limits** |
+| `Control.HInfinity` | performance: how much a system amplifies a disturbance (energy gain, `H∞`), bounded-real certificates | **dissipation inequality**; from rest, `Σ |z|² ≤ γ² Σ |w|²` for every disturbance and horizon |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
 | `Control.Interlock` | a guard interlock on a machine | **whatever the buttons, the machine never runs with the guard open** |

@@ -138,6 +138,19 @@ whichever it gets).
 | `valid_switched_lyapunov_jitter.json` | stable for every sequence of delays of 1 or 2 samples, `ρ ≈ 0.862` |
 | `invalid_switched_lyapunov_wrong_mode.json` | rejected: the factorisation of mode 1 does not fit its matrix |
 
+## Energy gain (`H∞`)
+
+`python/hinf.py` certifies how much a sampled mass-spring-damper amplifies a disturbance
+force in its position: from rest, `Σ z² ≤ γ² Σ w²` for every force history. The certified
+`γ` sits 0.1 % above the peak of the frequency response.
+
+| File | Outcome |
+|---|---|
+| `valid_bounded_real_light.json` | light damping (ζ = 0.05): gain `γ ≈ 2.506` (sweep peak 2.503) |
+| `valid_bounded_real_damped.json` | more damping (ζ = 0.5): gain `γ ≈ 0.280` (sweep peak 0.2795) |
+| `invalid_bounded_real_gain_too_small.json` | rejected: claims a 10 % smaller `γ²` with the same `P` |
+| `invalid_bounded_real_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
+
 ## Lyapunov certificates (control)
 
 `python/lyapunov.py` certifies three discrete-time systems: a forward-Euler

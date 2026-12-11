@@ -19,6 +19,7 @@ The kinds:
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched systems](#switched-systems-dlti-switched-lyapunov) |
+| `"dlti-bounded-real"` | the energy gain (`H∞`) from `w` to `z` is at most `γ` | [Energy gain](#energy-gain-dlti-bounded-real) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -541,6 +542,52 @@ this kind. Exact linear modes only; disturbances are not covered yet.
 **Error messages** are those of `dlti-lyapunov`, plus `modes: at least one mode is needed`,
 `modes[j].A: …` (shapes), `modes[j].D2[i] is negative` and
 `mode j: rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (the factorisation does not fit this mode's A)`.
+
+## Energy gain (`dlti-bounded-real`)
+
+A `dlti-bounded-real` certificate claims that the system
+`x[k+1] = A x[k] + B w[k]`, `z[k] = C x[k] + D w[k]` amplifies the energy of a disturbance `w`
+by at most `γ²` in its output `z`: from rest, `Σ |z[k]|² ≤ γ² Σ |w[k]|²` for every disturbance
+and every horizon. The smallest such `γ` is the `H∞` norm, the peak of the frequency response.
+Schema: [`schemas/dlti-bounded-real.schema.json`](../schemas/dlti-bounded-real.schema.json);
+authoritative definitions: `Englib/Control/HInfinity.lean`,
+`Englib/Cert/Control/HInfinity.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"dlti-bounded-real"` | required |
+| `A`, `B`, `C`, `D` | `n × n`, `n × m`, `p × n`, `p × m` rationals | the system, from disturbance `w` to output `z` |
+| `P` | `n × n` rationals | storage matrix, `V(x) = xᵀ P x` |
+| `gamma2` | rational | `γ²`, the square of the claimed gain (so that it stays rational) |
+| `L0`, `D0` | `n × n`, `n` | `P = L0 · diag(D0) · L0ᵀ`, `D0 ≥ 0` |
+| `LM`, `DM` | `(n+m) × (n+m)`, `n+m` | `M = LM · diag(DM) · LMᵀ`, `DM ≥ 0`, states first, then inputs |
+
+where `M = [[P − AᵀPA − CᵀC, −(AᵀPB + CᵀD)], [−(BᵀPA + DᵀC), γ² I − BᵀPB − DᵀD]]`.
+
+**What it proves.** The dissipation inequality `V(x[k+1]) + |z[k]|² ≤ V(x[k]) + γ² |w[k]|²`
+(`BoundedRealCert.Valid.dissipation`), hence `Σ_{k<N} |z[k]|² ≤ V(x[0]) + γ² Σ_{k<N} |w[k]|²`
+for every horizon (`Cert.VerifiedBoundedReal.energy_le`) and, from rest, the gain bound
+(`Cert.VerifiedBoundedReal.gain_le`). `englib-check` reports `gamma2` exactly and
+`gammaApprox` in floating point.
+
+**Producing one.** `bounded_real_certificate(A, B, C, D)` (Python, standard library only)
+finds `γ` by bisection with a floating-point Riccati solver (structure-preserving doubling),
+adds a margin of 0.1 %, rounds `P` and `γ²` to fractions and factorises exactly;
+`examples/python/hinf.py` compares the result with a frequency sweep.
+
+**Limits.** An upper bound on the gain, not the exact `H∞` norm, and by itself not a proof of
+stability (a part of the state that `z` does not see may grow; add a Lyapunov certificate).
+Discrete time and an exact linear model only.
+
+**Error messages.**
+
+| Message | Cause |
+|---|---|
+| `A: expected n rows ...` (and `B`, `C`, `D`, `P`, `L0`, `LM`, ...) | shapes |
+| `gamma2 must be ≥ 0` | `γ²` negative |
+| `D0[i] is negative` / `DM[i] is negative` | diagonal sign |
+| `P ≠ L0·diag(D0)·L0ᵀ` | `P` not certified positive semidefinite |
+| `the bounded-real matrix of P and gamma2 ≠ LM·diag(DM)·LMᵀ` | the gain is not proved for this system (too small `γ²`, another system, a wrong factorisation) |
 
 ## Continuous time (`ctlti-lyapunov`)
 

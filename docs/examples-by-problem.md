@@ -177,6 +177,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a digital controller stable as built, with its delay and rounding? [`digital_controller.py`](../examples/python/digital_controller.py)
 - Is a system that moves in steps stable? [`lyapunov.py`](../examples/python/lyapunov.py)
 - Is a system that moves continuously stable? [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py)
+- How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
 
 ## Cars
 

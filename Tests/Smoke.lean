@@ -899,6 +899,35 @@ example : intJitter 1 (.inl 0) (.inr (0, 0)) = 0 := by decide
 example : intJitter 1 (.inl 0) (.inr (1, 0)) = 1 := by decide
 example : intJitter 0 (.inr (1, 0)) (.inr (0, 0)) = 1 := by decide
 
+/-! ## Energy gain (bounded-real lemma) -/
+
+/-- `x[k+1] = x[k]/2 + w[k]`, `z[k] = x[k]`: its energy gain is `2` (the peak of
+`1/(z − 1/2)` on the unit circle, at `z = 1`). -/
+def halfPlant : StateSpace ℚ (Fin 1) (Fin 1) (Fin 1) := ⟨!![1/2], !![1], !![1], !![0]⟩
+
+/-- A certificate for `γ² = 5`: `P = 2`, and the bounded-real matrix
+`[[1/2, −1], [−1, 3]] = L diag(1/2, 1) Lᵀ` with `L = [[1, 0], [−2, 1]]`. -/
+def halfBR : StateSpace.BoundedRealCert (Fin 1) (Fin 1) ℚ where
+  P := !![2]
+  gamma2 := 5
+  L₀ := !![1]
+  D₀ := ![2]
+  L := Matrix.fromBlocks !![1] !![0] !![-2] !![1]
+  D := Sum.elim ![1/2] ![1]
+
+/-- Kernel-checked validity. -/
+theorem halfBR_valid : halfBR.Valid halfPlant := by decide +kernel
+
+/-- Hence, from rest, `Σ z² ≤ 5 Σ w²` for every disturbance and every horizon. -/
+example (w : ℕ → Fin 1 → ℚ) (N : ℕ) :
+    ∑ k ∈ Finset.range N, halfPlant.outputs 0 w k ⬝ᵥ halfPlant.outputs 0 w k ≤
+      5 * ∑ k ∈ Finset.range N, w k ⬝ᵥ w k :=
+  halfBR_valid.gain_le w N
+
+/-- The same `P` does not prove a gain below the true one, `γ² = 3`. -/
+example : ¬ ({ halfBR with gamma2 := 3 } : StateSpace.BoundedRealCert (Fin 1) (Fin 1) ℚ).Valid
+    halfPlant := by decide +kernel
+
 /-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
 `η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
 def halfJson (eta : String) : String :=
