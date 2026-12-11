@@ -19,6 +19,7 @@ The kinds:
 | `"truss-stability"` | the truss carries every load (or is a mechanism) | [Stability certificates](#stability-certificates) |
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched systems](#switched-systems-dlti-switched-lyapunov) |
+| `"dlti-dwell-time"` | `x[k+1] = A_{s(k)} x[k]` is stable when switches are at least `τ` steps apart | [Dwell time](#dwell-time-dlti-dwell-time) |
 | `"dlti-bounded-real"` | the energy gain (`H∞`) from `w` to `z` is at most `γ` | [Energy gain](#energy-gain-dlti-bounded-real) |
 | `"ctlti-bounded-real"` | the same in continuous time | [Energy gain](#energy-gain-dlti-bounded-real) |
 | `"dlti-h2"`, `"ctlti-h2"` | the squared `H₂` norm is at most `ν` | [`H₂` norm](#h2-norm-dlti-h2-ctlti-h2) |
@@ -546,6 +547,54 @@ this kind. Exact linear modes only; disturbances are not covered yet.
 **Error messages** are those of `dlti-lyapunov`, plus `modes: at least one mode is needed`,
 `modes[j].A: …` (shapes), `modes[j].D2[i] is negative` and
 `mode j: rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (the factorisation does not fit this mode's A)`.
+
+## Dwell time (`dlti-dwell-time`)
+
+A `dlti-dwell-time` certificate claims that `x[k+1] = A_{s(k)} x[k]` decays whenever the modes
+switch **slowly enough**: any two switches at least `τ` steps apart. Each mode can be stable
+while switching at every step makes the state grow; then no `dlti-switched-lyapunov`
+certificate exists, but a dwell time may. Schema:
+[`schemas/dlti-dwell-time.schema.json`](../schemas/dlti-dwell-time.schema.json);
+authoritative definitions: `Englib/Core/Dynamics/Lyapunov/DwellTime.lean`,
+`Englib/Cert/Core/Dynamics/Lyapunov/DwellTime.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `"dlti-dwell-time"` | required |
+| `epsilon` | rational `> 0` | `V_m(x) ≥ ε ‖x‖²` for every mode |
+| `lambda` | rational, `0 ≤ λ ≤ 1` | decay per step in every mode: `A_mᵀ P_m A_m ≼ λ P_m` |
+| `jump` | rational `≥ 1` | cost of a switch: `P_b ≼ jump · P_a` |
+| `dwell` | integer `≥ 1` | the dwell time `τ`, with `jump · λ^τ < 1` |
+| `modes` | list of `{ "A", "P", "L1", "D1", "L2", "D2" }`, at least two | each mode's matrix and Lyapunov matrix, `P − ε I = L1 · diag(D1) · L1ᵀ`, `λ P − Aᵀ P A = L2 · diag(D2) · L2ᵀ` |
+| `switches` | list of `{ "from", "to", "L", "D" }` | for every ordered pair of different modes, `jump · P_from − P_to = L · diag(D) · Lᵀ` |
+
+**What it proves.** For every switching sequence whose switches are at least `τ` steps apart,
+`V_{s(k)}(x[k]) ≤ jump · θ^{⌊k/τ⌋} V_{s(0)}(x[0])` with `θ = jump · λ^τ < 1`
+(`Cert.VerifiedDwellTime.decay_of_dwell`), so every state decays
+(`DwellTimeCert.Valid.sq_le_of_dwell`). The Lean library also proves the **average dwell
+time** form: at most `N₀ + k/τ` switches before each step `k` give
+`V ≤ jump^{N₀} θ^{⌊k/τ⌋} V(x[0])` (`DwellTimeCert.Valid.decay`).
+
+**Producing one.** `dwell_time_certificate(As, dwell=None, Ps=None)` (Python, exact) takes as
+shapes the Lyapunov solutions of `A_m / r` for a grid of scales `r` (a small `r` decays fast
+but makes switches costly), finds `λ` and `jump` by exact bisection, and keeps the shortest
+dwell time. A requested `dwell` that is too short is refused with the shortest one it can
+certify.
+
+**Limits.** Sufficient, not necessary: switching faster than `τ` may still be stable. Exact
+linear modes, no disturbance. The bound is for the given modes; the switching itself (who
+decides, and when) is not modelled.
+
+**Error messages.**
+
+| Message | Cause |
+|---|---|
+| `modes: a dwell time needs at least two modes` | one mode only |
+| `switches: the switch from mode a to mode b is missing` | every ordered pair needs a factorisation |
+| `jump·lambda^dwell = v ≥ 1: in τ steps a mode does not win back what a switch costs; … the shortest dwell time is t steps` | `dwell` too short for these `λ` and `jump` |
+| `mode j: lambda·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (mode j does not decay at lambda …)` | `λ` too small, or another `A` |
+| `switch a → b: jump·P_a - P_b ≠ L·diag(D)·Lᵀ (… may cost more than jump …)` | `jump` too small |
+| `mode j: P - epsilon·I ≠ L1·diag(D1)·L1ᵀ`, `… D[i] is negative` | positivity |
 
 ## Energy gain (`dlti-bounded-real`)
 

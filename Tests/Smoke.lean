@@ -1029,6 +1029,47 @@ example (w : ℕ → Fin 1 → ℚ) (N : ℕ) :
 example : ¬ ({ filterPas with nu := 2 } :
     StateSpace.PassivityCert (Fin 1) (Fin 1) ℚ).Valid filterPlant := by decide +kernel
 
+/-! ## Dwell time -/
+
+/-- Two modes `x[k+1] = x[k]/2` with the Lyapunov weights `P₀ = 1`, `P₁ = 2`: each step
+shrinks `V` by `λ = 1/4`, a switch costs at most `jump = 2`, and `2 · (1/4)¹ < 1`, so a dwell
+time of one step suffices. -/
+def dwellCert : StateSpace.DwellTimeCert (Fin 2) (Fin 1) ℚ where
+  P := ![!![1], !![2]]
+  eps := 1
+  lam := 1/4
+  jump := 2
+  dwell := 1
+  L₁ := fun _ => 1
+  D₁ := ![![0], ![1]]
+  L₂ := fun _ => 1
+  D₂ := fun _ => ![0]
+  L₃ := fun _ _ => 1
+  D₃ := fun a _ => if a = 0 then ![0] else ![3]
+
+/-- The modes of `dwellCert`. -/
+def dwellModes : Fin 2 → Matrix (Fin 1) (Fin 1) ℚ := fun _ => !![1/2]
+
+/-- Kernel-checked validity. -/
+theorem dwellCert_valid : dwellCert.Valid dwellModes := by decide +kernel
+
+open Matrix in
+/-- Hence `V(x[k]) ≤ 2 · (1/2)ᵏ V(x[0])` for every switching sequence. -/
+example {s : ℕ → Fin 2} {x : ℕ → Fin 1 → ℚ} (hx : ∀ k, x (k + 1) = dwellModes (s k) *ᵥ x k)
+    (hs : HasDwellTime s dwellCert.dwell) (k : ℕ) :
+    quadForm (dwellCert.P (s k)) (x k) ≤
+      dwellCert.jump * dwellCert.theta ^ (k / dwellCert.dwell) *
+        quadForm (dwellCert.P (s 0)) (x 0) :=
+  dwellCert_valid.decay_of_dwell hx hs k
+
+/-- A cheaper switch, `jump = 3/2`, is refused (`3/2 · P₀ − P₁ < 0`). -/
+example : ¬ ({ dwellCert with jump := 3/2 } :
+    StateSpace.DwellTimeCert (Fin 2) (Fin 1) ℚ).Valid dwellModes := by decide +kernel
+
+/-- A slower decay, `λ = 1/2`, with the same dwell time is refused (`2 · 1/2 = 1`). -/
+example : ¬ ({ dwellCert with lam := 1/2 } :
+    StateSpace.DwellTimeCert (Fin 2) (Fin 1) ℚ).Valid dwellModes := by decide +kernel
+
 /-! ## Invariant ellipsoids -/
 
 /-- `x[k+1] = x[k]/2 + w[k]` with `|w|² ≤ 1/4`: the interval `x² ≤ 1` is invariant

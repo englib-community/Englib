@@ -57,6 +57,7 @@
         "dimension-chain",
         "divider",
         "dlti-bounded-real",
+        "dlti-dwell-time",
         "dlti-h2",
         "dlti-invariant-ellipsoid",
         "dlti-lyapunov",
@@ -925,6 +926,21 @@
       },
       "then": {
         "$ref": "dlti-bounded-real.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-dwell-time"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-dwell-time.schema.json"
       }
     },
     {

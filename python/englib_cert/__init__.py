@@ -12,6 +12,7 @@ kind                      producer
 ``truss-stability``       ``stability_certificate``, ``assembly_certificate``
 ``dlti-lyapunov``         ``lyapunov_certificate``
 ``dlti-switched-lyapunov``  ``switched_lyapunov_certificate`` (``jitter_loop``)
+``dlti-dwell-time``      ``dwell_time_certificate``
 ``dlti-bounded-real``     ``bounded_real_certificate`` (``hinf_norm_estimate``)
 ``ctlti-lyapunov``        ``ct_lyapunov_certificate``
 ``ctlti-bounded-real``    ``ct_bounded_real_certificate`` (``ct_hinf_norm_estimate``)
@@ -884,6 +885,120 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
         return {"kind": "dlti-switched-lyapunov", "P": m(P), "epsilon": _rat(eps),
                 "rho": _rat(rho), "L1": m(L1), "D1": [_rat(x) for x in D1], "modes": modes}
     raise ValueError("no common Lyapunov certificate found (try supplying P)")
+
+
+#: scales r tried for the shapes P_m (Lyapunov equation of A_m / r, so that λ ≈ r²): a small
+#: r decays fast but makes a switch costly; the r with the shortest dwell time wins
+DWELL_SHAPE_SCALES = tuple(Fraction(k, 20) for k in range(2, 21))
+#: bisection steps for λ and for the cost of a switch (exact LDLᵀ at each step)
+DWELL_BISECTION_STEPS = 30
+#: the longest dwell time searched, in steps
+DWELL_MAX = 10**4
+
+
+def _dwell_design(As, Ps):
+    """``(λ, jump)`` for the shapes ``Ps``: the smallest ``λ`` with
+    ``λ P_m − A_mᵀ P_m A_m ≽ 0`` and the smallest ``jump`` with ``jump P_m − P_{m'} ≽ 0``,
+    both found by bisection and rounded up; ``None`` when ``λ ≥ 1``."""
+    n = len(As[0])
+    T = _transpose
+    AtPA = [_matmul(_matmul(T(A), P), A) for A, P in zip(As, Ps)]
+
+    def lam_ok(l):
+        return all(_positive_definite([[l * P[i][j] - X[i][j] for j in range(n)]
+                                       for i in range(n)]) for P, X in zip(Ps, AtPA))
+
+    def jump_ok(mu):
+        return all(_positive_definite([[mu * Ps[a][i][j] - Ps[b][i][j] for j in range(n)]
+                                       for i in range(n)])
+                   for a in range(len(Ps)) for b in range(len(Ps)) if a != b)
+
+    if not lam_ok(Fraction(1)):
+        return None
+    lo, hi = Fraction(0), Fraction(1)
+    for _ in range(DWELL_BISECTION_STEPS):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if lam_ok(mid) else (mid, hi)
+    lam = min(_ceil_sig(hi), Fraction(1))
+    hi = Fraction(2)
+    while not jump_ok(hi):
+        hi *= 2
+    lo = Fraction(1)
+    for _ in range(DWELL_BISECTION_STEPS):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if jump_ok(mid) else (mid, hi)
+    return lam, _ceil_sig(hi)
+
+
+def dwell_time_certificate(As, dwell: int | None = None, Ps=None) -> dict:
+    """Build a ``dlti-dwell-time`` certificate for ``x[k+1] = A_{s(k)} x[k]``: stability when
+    the modes switch slowly enough, even when switching at every step is unstable.
+
+    Each mode gets its own ``V_m(x) = xᵀ P_m x``: by default the solution of the Lyapunov
+    equation of ``A_m / r``, for the scale ``r`` in ``DWELL_SHAPE_SCALES`` that gives the
+    shortest dwell time. ``λ`` (the decay per step) and ``jump`` (the cost of a switch) are
+    found by exact bisection and rounded up; the dwell time is the smallest ``τ`` with
+    ``jump · λ^τ < 1``, or ``dwell`` when given (refused, with the shortest one, when too
+    short). ``Ps`` supplies the shapes instead. Raises ``ValueError`` when a mode is unstable.
+    """
+    As = [_frac_matrix(A) for A in As]
+    n = len(As[0])
+    if len(As) < 2:
+        raise ValueError("a dwell time needs at least two modes")
+    candidates = []
+    given = Ps is not None
+    if given:
+        shapes = [[_frac_matrix(P) for P in Ps]]
+    else:
+        shapes = []
+        for r in DWELL_SHAPE_SCALES:
+            try:
+                Ps_r = [dlyap_exact([[a / r for a in row] for row in A]) for A in As]
+            except (ZeroDivisionError, ValueError, StopIteration):
+                continue
+            if all(_positive_definite(P) for P in Ps_r):
+                shapes.append(Ps_r)
+    for Ps_r in shapes:
+        d = _dwell_design(As, Ps_r)
+        if d is None:
+            continue
+        lam, jump = d
+        tau = 1
+        while jump * lam ** tau >= 1 and tau <= DWELL_MAX:
+            tau += 1
+        if tau <= DWELL_MAX:
+            candidates.append((tau, lam, jump, Ps_r))
+    if not candidates:
+        raise ValueError("no dwell-time certificate found (is a mode unstable?)")
+    tau, lam, jump, Ps = min(candidates, key=lambda c: c[0])
+    if dwell is not None:
+        if jump * lam ** dwell >= 1:
+            raise ValueError(f"dwell time {dwell} is too short for these shapes: the shortest "
+                             f"certified is {tau} steps")
+        tau = dwell
+    # P_m ≽ I for the default shapes, so ε = 1/2 works; otherwise halve until it does
+    eps = Fraction(1, 2) if not given else min(min(P[i][i] for i in range(n)) for P in Ps)
+    while not all(_positive_definite([[P[i][j] - eps * (i == j) for j in range(n)]
+                                       for i in range(n)]) for P in Ps):
+        eps /= 2
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+    T = _transpose
+    modes = []
+    for A, P in zip(As, Ps):
+        L1, D1 = _ldl_psd([[P[i][j] - eps * (i == j) for j in range(n)] for i in range(n)])
+        X = _matmul(_matmul(T(A), P), A)
+        L2, D2 = _ldl_psd([[lam * P[i][j] - X[i][j] for j in range(n)] for i in range(n)])
+        modes.append({"A": q(A), "P": q(P), "L1": q(L1), "D1": [_rat(x) for x in D1],
+                      "L2": q(L2), "D2": [_rat(x) for x in D2]})
+    switches = []
+    for a, Pa in enumerate(Ps):
+        for b, Pb in enumerate(Ps):
+            if a != b:
+                L, D = _ldl_psd([[jump * Pa[i][j] - Pb[i][j] for j in range(n)]
+                                 for i in range(n)])
+                switches.append({"from": a, "to": b, "L": q(L), "D": [_rat(x) for x in D]})
+    return {"kind": "dlti-dwell-time", "epsilon": _rat(eps), "lambda": _rat(lam),
+            "jump": _rat(jump), "dwell": tau, "modes": modes, "switches": switches}
 
 
 #: doubling steps, bisection steps on γ, and the relative margin added to the γ found

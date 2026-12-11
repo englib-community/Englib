@@ -85,6 +85,7 @@ def knownFields : List (String × List String) := [
   ("divider", ["high", "kind", "low", "r1High", "r1Low", "r2High", "r2Low", "series", "strict",
     "supply"]),
   ("dlti-bounded-real", ["A", "B", "C", "D", "D0", "DM", "L0", "LM", "P", "gamma2", "kind"]),
+  ("dlti-dwell-time", ["dwell", "epsilon", "jump", "kind", "lambda", "modes", "switches"]),
   ("dlti-h2", ["A", "B", "C", "D", "D0", "DM", "L0", "LM", "P", "kind", "nu"]),
   ("dlti-invariant-ellipsoid", ["A", "B", "DM", "LM", "P", "kappa", "kind", "lambda", "limits",
     "mu"]),

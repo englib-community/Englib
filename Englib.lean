@@ -102,6 +102,7 @@ public import Englib.Cert.Core.Combinations
 public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Lyapunov
+public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Cert.Core.Equations
 public import Englib.Cert.Core.FaultTree
 public import Englib.Cert.Core.FlowBalance
@@ -315,6 +316,7 @@ public import Englib.Core.Dynamics.Controllability
 public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 public import Englib.Core.Dynamics.Lyapunov.Disturbance
+public import Englib.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Core.Dynamics.Lyapunov.Switched
 public import Englib.Core.Dynamics.MatrixExp
 public import Englib.Core.Dynamics.Stability

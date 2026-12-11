@@ -20,6 +20,7 @@ One hundred and nineteen certificate kinds:
 | `truss-stability` | the truss carries every load (right inverse of `[A ∣ E]`, or an assembly sequence) or is a mechanism | [`truss_stability.py`](../examples/python/truss_stability.py) |
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](../examples/python/lyapunov.py) |
 | `dlti-switched-lyapunov` | `x[k+1] = A_{s(k)} x[k]` is exponentially stable for every switching sequence (for example a delay that changes at every step) | [`digital_controller.py`](../examples/python/digital_controller.py) |
+| `dlti-dwell-time` | `x[k+1] = A_{s(k)} x[k]` decays when any two switches are at least `τ` steps apart, even if switching at every step is unstable | [`dwell_time.py`](../examples/python/dwell_time.py) |
 | `dlti-bounded-real` | the energy gain (`H∞`) from a disturbance `w` to an output `z` is at most `γ` | [`hinf.py`](../examples/python/hinf.py) |
 | `ctlti-bounded-real` | the same for a continuous-time system `ẋ = A x + B w` | [`hinf.py`](../examples/python/hinf.py) |
 | `dlti-h2` | the squared `H₂` norm (energy of the impulse responses) is at most `ν` | [`h2.py`](../examples/python/h2.py) |
@@ -152,6 +153,7 @@ Interface: write JSON ([format](../docs/certificate-format.md), JSON Schemas for
 [stability](../schemas/truss-stability.schema.json) and
 [Lyapunov](../schemas/dlti-lyapunov.schema.json),
 [switched Lyapunov](../schemas/dlti-switched-lyapunov.schema.json),
+[dwell time](../schemas/dlti-dwell-time.schema.json),
 [bounded-real](../schemas/dlti-bounded-real.schema.json),
 [continuous bounded-real](../schemas/ctlti-bounded-real.schema.json),
 [H₂](../schemas/dlti-h2.schema.json), [continuous H₂](../schemas/ctlti-h2.schema.json),

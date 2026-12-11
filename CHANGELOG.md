@@ -6,6 +6,14 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Dwell time: switching between modes slowly enough (`dlti-dwell-time`). One Lyapunov matrix per
+  mode, a bounded cost per switch, and a dwell time `τ` with `jump · λ^τ < 1` prove
+  `V(x[k]) ≤ jump · θ^{⌊k/τ⌋} V(x[0])` for every switching sequence whose switches are at least
+  `τ` steps apart, also with an average dwell time (`Core.Dynamics.Lyapunov.DwellTime`). The
+  checker names the mode or switch that fails, or the shortest dwell time that would work. Exact
+  Python producer (`dwell_time_certificate`) and an example (`examples/python/dwell_time.py`:
+  two stable modes that blow up when alternated at every step, certified with 6 steps between
+  switches).
 - Invariant ellipsoids: a safe operating region of a closed loop (`dlti-invariant-ellipsoid`,
   `ctlti-invariant-ellipsoid`). An ellipsoid of starting states that bounded disturbances
   cannot push the state out of, with named limits on commands (actuator saturation) and states

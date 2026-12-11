@@ -194,6 +194,20 @@ rest), with input and output excesses `ν`, `ρ` as margins.
 | `invalid_passivity_ct_excess_too_large.json` | rejected: claims an output excess 10 % above `2c` |
 | `invalid_passivity_nu_too_large.json` | rejected: claims an input excess 10 % above the exact `5/3` |
 
+## Switching slowly enough: dwell time
+
+`python/dwell_time.py` takes two modes that are each stable but blow up when alternated at
+every step (`|x| ≈ 4·10¹⁹` after 60 steps; every 2 steps, `2·10⁹`). No single Lyapunov
+function covers both, so `dlti-switched-lyapunov` refuses; the dwell-time certificate proves
+decay when each mode is kept at least 6 steps (`|x| ≈ 6·10⁻⁴` after 60 steps).
+
+| File | Outcome |
+|---|---|
+| `valid_dwell_time_two_modes.json` | `A₁ = [[1/2, 2], [0, 1/2]]`, `A₂ = A₁ᵀ`: stable with dwell time 6 (`λ ≈ 0.36`, `jump ≈ 341`) |
+| `invalid_dwell_time_dwell_too_short.json` | rejected: claims 3 steps; the message gives the shortest dwell time, 6 |
+| `invalid_dwell_time_switch_too_cheap.json` | rejected: claims a switch costs half as much |
+| `invalid_dwell_time_other_mode.json` | rejected: the certificate reused for a stronger coupling |
+
 ## Safe operating regions: commands within the actuator limits
 
 `python/invariant_ellipsoid.py` certifies, for a controller `u = K x`, an ellipsoid of starting

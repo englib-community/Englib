@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dlti-dwell-time.schema.json",
+  "title": "Englib dwell-time certificate: x[k+1] = A_s(k) x[k] decays whenever any two switches are at least dwell steps apart",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "epsilon",
+    "lambda",
+    "jump",
+    "dwell",
+    "modes",
+    "switches"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "mode": {
+      "type": "object",
+      "required": [
+        "A",
+        "P",
+        "L1",
+        "D1",
+        "L2",
+        "D2"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "A": {
+          "$ref": "#/$defs/matrix",
+          "description": "The mode's matrix A_m, n x n."
+        },
+        "P": {
+          "$ref": "#/$defs/matrix",
+          "description": "The mode's Lyapunov matrix P_m: V_m(x) = x^T P_m x."
+        },
+        "L1": {
+          "$ref": "#/$defs/matrix",
+          "description": "Factor of P_m - epsilon I."
+        },
+        "D1": {
+          "$ref": "#/$defs/vector"
+        },
+        "L2": {
+          "$ref": "#/$defs/matrix",
+          "description": "Factor of lambda P_m - A_m^T P_m A_m."
+        },
+        "D2": {
+          "$ref": "#/$defs/vector"
+        }
+      }
+    },
+    "switch": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "L",
+        "D"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The mode left (index into modes)."
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The mode entered."
+        },
+        "L": {
+          "$ref": "#/$defs/matrix",
+          "description": "Factor of jump P_from - P_to."
+        },
+        "D": {
+          "$ref": "#/$defs/vector"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dlti-dwell-time"
+    },
+    "epsilon": {
+      "$ref": "#/$defs/rat",
+      "description": "Lower bound: V_m(x) >= epsilon |x|^2, positive."
+    },
+    "lambda": {
+      "$ref": "#/$defs/rat",
+      "description": "Decay per step in every mode, 0 <= lambda <= 1."
+    },
+    "jump": {
+      "$ref": "#/$defs/rat",
+      "description": "Cost of a switch: V_to <= jump V_from, jump >= 1."
+    },
+    "dwell": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The dwell time in steps: jump lambda^dwell < 1."
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/mode"
+      }
+    },
+    "switches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/switch"
+      },
+      "description": "One entry for every ordered pair of different modes."
+    }
+  }
+}

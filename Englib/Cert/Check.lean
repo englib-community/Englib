@@ -42,6 +42,7 @@ public import Englib.Cert.Core.Buckling
 public import Englib.Cert.Core.BucklingModes
 public import Englib.Cert.Core.Combinations
 public import Englib.Cert.Core.Dynamics.Lyapunov
+public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
@@ -180,7 +181,8 @@ The `kind` field selects the certificate kind:
 `Englib/Cert/Civil/Truss/Design.lean`), `truss-stability`
 (see `Englib/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov`,
 `dlti-switched-lyapunov` and `ctlti-lyapunov` (see
-`Englib/Cert/Core/Dynamics/Lyapunov.lean`), `dlti-bounded-real` and `ctlti-bounded-real`
+`Englib/Cert/Core/Dynamics/Lyapunov.lean`), `dlti-dwell-time` (see
+`Englib/Cert/Core/Dynamics/Lyapunov/DwellTime.lean`), `dlti-bounded-real` and `ctlti-bounded-real`
 (see `Englib/Cert/Control/HInfinity.lean` and `Englib/Cert/Control/HInfinity/`), `dlti-h2`
 and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlti-passivity`
 (see `Englib/Cert/Control/Passivity.lean`), `dlti-invariant-ellipsoid` and
@@ -271,6 +273,8 @@ def usage : String :=
   "                          (exponential stability with rate rho)\n" ++
   "  kind = dlti-switched-lyapunov: one Lyapunov certificate for every mode of\n" ++
   "                          x[k+1] = A_s(k) x[k] (stable for every switching sequence)\n" ++
+  "  kind = dlti-dwell-time: x[k+1] = A_s(k) x[k] decays whenever any two switches are at\n" ++
+  "                          least dwell steps apart (one Lyapunov matrix per mode)\n" ++
   "  kind = dlti-bounded-real: energy gain (H-infinity) of x[k+1] = A x + B w, z = C x + D w\n" ++
   "                          is at most gamma (bounded-real lemma)\n" ++
   "  kind = ctlti-bounded-real: the same for dx/dt = A x + B w, z = C x + D w\n" ++
@@ -1006,6 +1010,23 @@ def run (args : List String) : IO UInt32 := do
           (s!"  (exponentially stable for every switching sequence: V(x_k) ≤ rho^k V(x_0), " ++
             s!"rho = {rho}; each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
             s!"modes = {V.m}, states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-dwell-time" then
+      match verifyDwellTimeJson contents with
+      | .ok V =>
+        let c := V.cert
+        let theta := c.theta
+        let approx (r : ℚ) : Float := Float.ofInt r.num / Float.ofNat r.den
+        report true [("kind", kind), ("verdict", "stable-with-dwell-time"), ("states", V.n),
+          ("modes", V.m), ("dwell", c.dwell), ("lambda", toString c.lam),
+          ("jump", toString c.jump), ("theta", toString theta),
+          ("thetaApprox", toJson (approx theta))]
+          (s!"  (stable when any two switches are at least {c.dwell} steps apart: " ++
+            s!"V(x_k) ≤ jump · theta^(k/{c.dwell}) V(x_0), theta = jump·lambda^{c.dwell} ≈ " ++
+            s!"{approx theta}, lambda = {c.lam}, jump = {c.jump}; modes = {V.m}, " ++
+            s!"states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
