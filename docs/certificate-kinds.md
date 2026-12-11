@@ -29,6 +29,7 @@ One hundred and nineteen certificate kinds:
 | `ctlti-passivity` | the same in continuous time | [`passivity.py`](../examples/python/passivity.py) |
 | `dlti-invariant-ellipsoid` | a safe operating region: a state that starts in the ellipsoid stays in it under bounded disturbances, and every command and state stays within its limit there | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
 | `ctlti-invariant-ellipsoid` | the same in continuous time | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
+| `dlti-switched-invariant-ellipsoid` | the same for a closed loop that changes among several modes at every step (for example a payload picked up and dropped) | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py) |
 | `controllability` | the inputs can steer every state; the sensors can see every state | Python producer (`controllability_certificate`) |
 | `dc-power-flow` | a DC power flow solution, every line within its limit; optionally N−1 secure | [`dc_power_flow.py`](../examples/python/dc_power_flow.py) |
@@ -161,6 +162,7 @@ Interface: write JSON ([format](../docs/certificate-format.md), JSON Schemas for
 [continuous passivity](../schemas/ctlti-passivity.schema.json),
 [invariant ellipsoid](../schemas/dlti-invariant-ellipsoid.schema.json),
 [continuous invariant ellipsoid](../schemas/ctlti-invariant-ellipsoid.schema.json),
+[switched invariant ellipsoid](../schemas/dlti-switched-invariant-ellipsoid.schema.json),
 [continuous-time Lyapunov](../schemas/ctlti-lyapunov.schema.json),
 [pipe network](../schemas/pipe-network.schema.json),
 [DC power flow](../schemas/dc-power-flow.schema.json),

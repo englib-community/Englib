@@ -186,7 +186,8 @@ The `kind` field selects the certificate kind:
 (see `Englib/Cert/Control/HInfinity.lean` and `Englib/Cert/Control/HInfinity/`), `dlti-h2`
 and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlti-passivity`
 (see `Englib/Cert/Control/Passivity.lean`), `dlti-invariant-ellipsoid` and
-`ctlti-invariant-ellipsoid` (see `Englib/Cert/Control/InvariantEllipsoid.lean`), and
+`ctlti-invariant-ellipsoid` and `dlti-switched-invariant-ellipsoid` (see
+`Englib/Cert/Control/InvariantEllipsoid.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -285,6 +286,8 @@ def usage : String :=
   "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in the\n" ++
   "                          ellipsoid x' P x <= 1 stays in it under bounded disturbances, and\n" ++
   "                          every named limit |h . x| <= b (commands, states) holds there\n" ++
+  "  kind = dlti-switched-invariant-ellipsoid: the same for x[k+1] = A_s(k) x + B_s(k) w,\n" ++
+  "                          whatever the mode at each step\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -1118,6 +1121,25 @@ def run (args : List String) : IO UInt32 := do
             s!"disturbance with |w|² ≤ mu = {mu}, and there " ++
             (if lims.isEmpty then "no limit was given" else limText) ++
             s!"; {rname} = {rate}, states = {n}, disturbances = {m})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-switched-invariant-ellipsoid" then
+      match verifySwitchedEllipsoidJson contents with
+      | .ok V =>
+        let lims := (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j)
+        let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+        let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
+        report true [("kind", kind), ("verdict", "invariant-under-switching"),
+          ("states", V.n), ("disturbances", V.m), ("modes", V.r),
+          ("lambda", toString V.cert.lam), ("mu", toString V.cert.mu),
+          ("limits", toJson (lims.map fun (nm, b2) =>
+            Json.mkObj [("name", nm), ("b2", toString b2), ("bApprox", toJson (sq b2))]))]
+          (s!"  (invariant under every switching sequence: a state that starts in " ++
+            s!"x'Px ≤ 1 stays in it at every step, whatever the mode, for every " ++
+            s!"disturbance with |w|² ≤ mu = {V.cert.mu}, and there " ++
+            (if lims.isEmpty then "no limit was given" else limText) ++
+            s!"; lambda = {V.cert.lam}, modes = {V.r}, states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

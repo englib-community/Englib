@@ -25,6 +25,7 @@ The kinds:
 | `"dlti-h2"`, `"ctlti-h2"` | the squared `H₂` norm is at most `ν` | [`H₂` norm](#h2-norm-dlti-h2-ctlti-h2) |
 | `"dlti-passivity"`, `"ctlti-passivity"` | the system cannot create energy (passive, with excesses `ν`, `ρ`) | [Passivity](#passivity-dlti-passivity-ctlti-passivity) |
 | `"dlti-invariant-ellipsoid"`, `"ctlti-invariant-ellipsoid"` | a region of starting states that the closed loop never leaves under bounded disturbances, with every command and state within its limits there | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
+| `"dlti-switched-invariant-ellipsoid"` | the same for a closed loop that changes among several modes at every step | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -831,10 +832,27 @@ energy.
 | `kappa·mu = v > alpha: ... could push the state out` | the same in continuous time |
 | `the invariance matrix has M[disturbance j, disturbance j] = v < 0: kappa is too small` | `κ` too small |
 | `the invariance matrix has M[state i, state i] = v < 0: ... does not decay at lambda` | `λ` too small or `α` too large for this `P` |
-| `the invariance matrix of P, ... ≠ LM·diag(DM)·LMᵀ` | invariance not proved (wrong `P` or factorisation) |
+| `the invariance matrix of P, ... ≠ LM·diag(DM)·LMᵀ (P is not shown invariant for this closed loop ...)` | invariance not proved (another `A` or `B`, a wrong `P` or factorisation) |
 | `limit "name": b2 = v must be positive` | a limit with a zero or negative bound |
 | `limit "name": [[b2, hᵀ], [h, P]] ≠ L·diag(D)·Lᵀ: the ellipsoid reaches (h · x)² = r along it, beyond b2` | the ellipsoid crosses this limit (shrink it by scaling `P` up) |
 | `limit "name": D[i] is negative` / `DM[i] is negative` | diagonal sign |
+
+**Switched closed loops (`dlti-switched-invariant-ellipsoid`).** When the closed loop changes
+at every step among several modes, `x[k+1] = A_{s(k)} x[k] + B_{s(k)} w[k]` (a payload
+picked up and dropped, a command that arrives one or two samples late), one ellipsoid can be
+certified for **every** switching sequence. The certificate has a common `P`, `lambda`,
+`kappa`, `mu` and `limits`, and `modes`, a list of `{ "A", "B", "LM", "DM" }` with one
+invariance factorisation per mode (the same number of disturbance inputs in each). Schema:
+[`schemas/dlti-switched-invariant-ellipsoid.schema.json`](../schemas/dlti-switched-invariant-ellipsoid.schema.json);
+definitions: `Englib/Control/InvariantEllipsoid/Switched.lean`. It proves that a state that
+starts in the ellipsoid stays in it and every limit holds, at every step, whatever the mode
+(`Cert.VerifiedSwitchedEllipsoid.limit_le`). Each mode is checked as a one-mode certificate
+first, so a refusal starts with `mode j:` and then the message of the table above.
+`switched_invariant_ellipsoid_certificate(modes, limits, mu, P=None)` (Python, exact) tries
+as common shape the exact solution of `Σ A_mᵀ P A_m − P = −I`, then each mode's own Lyapunov
+matrix; pass `P` (for instance from an LMI solver, rounded) when none works. When no common
+`P` exists at all, slow switching may still be stable: see
+[Dwell time](#dwell-time-dlti-dwell-time).
 
 ## Continuous time (`ctlti-lyapunov`)
 

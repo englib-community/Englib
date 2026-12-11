@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dlti-switched-invariant-ellipsoid.schema.json",
+  "title": "Englib switched invariant-ellipsoid certificate: a state of x[k+1] = A_s(k) x + B_s(k) w that starts in x^T P x <= 1 stays in it whatever the mode at each step, while |w|^2 <= mu, and every named limit |h . x| <= b holds there",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "P",
+    "lambda",
+    "kappa",
+    "mu",
+    "modes",
+    "limits"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "limit": {
+      "type": "object",
+      "required": [
+        "name",
+        "h",
+        "b2",
+        "L",
+        "D"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "What is limited (for instance \"motor command\"), used in the messages."
+        },
+        "h": {
+          "$ref": "#/$defs/vector",
+          "description": "The row h of the limit (h . x)^2 <= b2; for a command u_j = K_j x, the row K_j."
+        },
+        "b2": {
+          "$ref": "#/$defs/rat",
+          "description": "The bound b^2 (the square of the largest allowed |h . x|), positive."
+        },
+        "L": {
+          "$ref": "#/$defs/matrix",
+          "description": "Factor of the (1 + n) x (1 + n) limit matrix [[b2, h^T], [h, P]] (the bound first)."
+        },
+        "D": {
+          "$ref": "#/$defs/vector"
+        }
+      }
+    },
+    "mode": {
+      "type": "object",
+      "required": [
+        "A",
+        "B",
+        "LM",
+        "DM"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "A": {
+          "$ref": "#/$defs/matrix",
+          "description": "Closed-loop matrix, n x n (A_plant + B_u K for a state feedback u = K x)."
+        },
+        "B": {
+          "$ref": "#/$defs/matrix",
+          "description": "The mode's disturbance input, n x m (the same m in every mode)."
+        },
+        "LM": {
+          "$ref": "#/$defs/matrix",
+          "description": "Factor of the (n + m) x (n + m) invariance matrix (states first, then disturbances)."
+        },
+        "DM": {
+          "$ref": "#/$defs/vector"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dlti-switched-invariant-ellipsoid"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix",
+      "description": "Ellipsoid matrix, common to every mode: the region is x^T P x <= 1."
+    },
+    "lambda": {
+      "$ref": "#/$defs/rat",
+      "description": "Decay factor per step in every mode; lambda + kappa mu <= 1."
+    },
+    "kappa": {
+      "$ref": "#/$defs/rat",
+      "description": "Weight of the disturbance, nonnegative."
+    },
+    "mu": {
+      "$ref": "#/$defs/rat",
+      "description": "Bound on |w|^2 at every step or time."
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/mode"
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/limit"
+      }
+    }
+  }
+}

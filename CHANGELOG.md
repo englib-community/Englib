@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Invariant ellipsoids for switched closed loops (`dlti-switched-invariant-ellipsoid`): one
+  ellipsoid that `x[k+1] = A_{s(k)} x + B_{s(k)} w` never leaves, whatever the mode at each step
+  and every bounded disturbance, with every limit holding in it
+  (`Control.InvariantEllipsoid.Switched`). Exact Python producer
+  (`switched_invariant_ellipsoid_certificate`); the example adds a cart that picks up and drops
+  a payload at any step.
 - Dwell time: switching between modes slowly enough (`dlti-dwell-time`). One Lyapunov matrix per
   mode, a bounded cost per switch, and a dwell time `τ` with `jump · λ^τ < 1` prove
   `V(x[k]) ≤ jump · θ^{⌊k/τ⌋} V(x[0])` for every switching sequence whose switches are at least

@@ -91,6 +91,7 @@ def knownFields : List (String × List String) := [
     "mu"]),
   ("dlti-lyapunov", ["A", "D1", "D2", "L1", "L2", "P", "disturbance", "epsilon", "kind", "rho"]),
   ("dlti-passivity", ["A", "B", "C", "D", "D0", "DM", "L0", "LM", "P", "kind", "nu", "rho"]),
+  ("dlti-switched-invariant-ellipsoid", ["P", "kappa", "kind", "lambda", "limits", "modes", "mu"]),
   ("dlti-switched-lyapunov", ["D1", "L1", "P", "epsilon", "kind", "modes", "rho"]),
   ("dosing", ["after", "dose", "high", "keepHigh", "keepLow", "kind", "low"]),
   ("draught", ["density", "draught", "kind", "lowestDensity", "maxDraught"]),

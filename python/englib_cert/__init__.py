@@ -22,6 +22,7 @@ kind                      producer
 ``ctlti-passivity``       ``ct_passivity_certificate``
 ``dlti-invariant-ellipsoid`` ``invariant_ellipsoid_certificate`` (``ellipsoid_contains``)
 ``ctlti-invariant-ellipsoid`` ``invariant_ellipsoid_certificate(continuous=True)``
+``dlti-switched-invariant-ellipsoid`` ``switched_invariant_ellipsoid_certificate``
 ``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
 ``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
 ``vibration-frequency``   ``frequency_certificate``
@@ -1635,14 +1636,6 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
     A = _frac_matrix(A)
     n = len(A)
     B = _frac_matrix(B) if B is not None else [[] for _ in range(n)]
-    m = len(B[0]) if n else 0
-    mu = Fraction(mu)
-    lims = [(name, [Fraction(v) for v in h], Fraction(b)) for name, h, b in limits]
-    for name, h, b in lims:
-        if len(h) != n:
-            raise ValueError(f"limit {name!r}: h needs {n} entries")
-        if b <= 0:
-            raise ValueError(f"limit {name!r}: the bound b = {b} must be positive")
     if P is not None:
         P0 = _frac_matrix(P)
     else:
@@ -1650,29 +1643,56 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
             P0 = clyap_exact(A) if continuous else dlyap_exact(A)
         except (ZeroDivisionError, ValueError, StopIteration):
             raise ValueError("the Lyapunov equation is singular (is A unstable?)") from None
-    Q0, X, Y = _ellipsoid_parts(A, B, P0, continuous)
-    if not _positive_definite(P0) or not _positive_definite(Q0):
+    P, rate, kappa, mu, facts, out_limits = _ellipsoid_core([(A, B)], limits, mu, P0,
+                                                            continuous)
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+    LM, DM = facts[0]
+    cert = {"kind": ("ctlti" if continuous else "dlti") + "-invariant-ellipsoid",
+            "A": q(A), "B": q(B), "P": q(P)}
+    cert["alpha" if continuous else "lambda"] = _rat(rate)
+    cert.update({"kappa": _rat(kappa), "mu": _rat(mu), "LM": q(LM),
+                 "DM": [_rat(x) for x in DM], "limits": out_limits})
+    return cert
+
+
+def _ellipsoid_core(modes, limits, mu, P0, continuous):
+    """The common construction of the invariant-ellipsoid producers, for one or several
+    modes ``(A_m, B_m)`` sharing the shape ``P₀``: returns ``P``, the rate, ``κ``, ``μ``, the
+    factorisation of each mode's invariance matrix, and the limits with theirs."""
+    n = len(P0)
+    m = len(modes[0][1][0]) if n else 0
+    mu = Fraction(mu)
+    lims = [(name, [Fraction(v) for v in h], Fraction(b)) for name, h, b in limits]
+    for name, h, b in lims:
+        if len(h) != n:
+            raise ValueError(f"limit {name!r}: h needs {n} entries")
+        if b <= 0:
+            raise ValueError(f"limit {name!r}: the bound b = {b} must be positive")
+    parts = [_ellipsoid_parts(A, B, P0, continuous) for A, B in modes]
+    if not _positive_definite(P0) or not all(_positive_definite(Q0) for Q0, _, _ in parts):
         raise ValueError("P does not decay along the closed loop (is A unstable, or the "
                          "shape P wrong?)")
-    shifted = lambda r: [[Q0[i][j] - r * P0[i][j] for j in range(n)] for i in range(n)]
-    lo, hi = Fraction(0), min(Q0[i][i] / P0[i][i] for i in range(n))
+    shifted = lambda Q0, r: [[Q0[i][j] - r * P0[i][j] for j in range(n)] for i in range(n)]
+    lo = Fraction(0)
+    hi = min(Q0[i][i] / P0[i][i] for Q0, _, _ in parts for i in range(n))
     if not continuous:
         hi = min(hi, Fraction(1))
     for _ in range(ELLIPSOID_BISECTION_STEPS):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if _positive_definite(shifted(mid)) else (lo, mid)
+        ok = all(_positive_definite(shifted(Q0, mid)) for Q0, _, _ in parts)
+        lo, hi = (mid, hi) if ok else (lo, mid)
     if lo == 0:
         raise ValueError("no positive decay rate for this shape P")
     best = None
     for t in ELLIPSOID_RATE_FRACTIONS:
         r = _floor_sig(t * lo)
-        TL = shifted(r)
-        if m == 0:
-            kappa0 = Fraction(0)
-        else:
-            S = _matmul(_matmul(_transpose(X), inverse(TL)), X)
-            tr = sum((S[i][i] + Y[i][i] for i in range(m)), Fraction(0))
-            kappa0 = _ceil_sig(tr) if tr > 0 else Fraction(0)
+        kappa0 = Fraction(0)
+        for Q0, X, Y in parts:
+            if m:
+                S = _matmul(_matmul(_transpose(X), inverse(shifted(Q0, r))), X)
+                tr = sum((S[i][i] + Y[i][i] for i in range(m)), Fraction(0))
+                if tr > 0:
+                    kappa0 = max(kappa0, _ceil_sig(tr))
         # tolerance r / kappa0 (larger is better); with no disturbance, the fastest decay
         score = (r / kappa0) if kappa0 > 0 else r
         if best is None or score > best[0]:
@@ -1690,15 +1710,17 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
     kappa = scale * kappa0
     rate = r if continuous else 1 - r
     T = _transpose
-    if continuous:
-        TLs = [[scale * x for x in row] for row in shifted(r)]   # −(AᵀP + PA) − αP
-    else:
-        AtPA = _matmul(_matmul(T(A), P), A)
-        TLs = [[rate * P[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
-    TR = [[-scale * X[i][j] for j in range(m)] for i in range(n)]
-    BR = [[kappa * (i == j) - scale * Y[i][j] for j in range(m)] for i in range(m)]
-    M = [TLs[i] + TR[i] for i in range(n)] + [T(TR)[i] + BR[i] for i in range(m)]
-    LM, DM = _ldl_psd(M)
+    facts = []
+    for (A, _), (Q0, X, Y) in zip(modes, parts):
+        if continuous:
+            TLs = [[scale * x for x in row] for row in shifted(Q0, r)]   # −(AᵀP + PA) − αP
+        else:
+            AtPA = _matmul(_matmul(T(A), P), A)
+            TLs = [[rate * P[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
+        TR = [[-scale * X[i][j] for j in range(m)] for i in range(n)]
+        BR = [[kappa * (i == j) - scale * Y[i][j] for j in range(m)] for i in range(m)]
+        M = [TLs[i] + TR[i] for i in range(n)] + [T(TR)[i] + BR[i] for i in range(m)]
+        facts.append(_ldl_psd(M))
     q = lambda X: [[_rat(x) for x in row] for row in X]
     out_limits = []
     for name, h, b in lims:
@@ -1706,12 +1728,51 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
         L, D = _ldl_psd(N)
         out_limits.append({"name": name, "h": [_rat(x) for x in h], "b2": _rat(b * b),
                            "L": q(L), "D": [_rat(x) for x in D]})
-    cert = {"kind": ("ctlti" if continuous else "dlti") + "-invariant-ellipsoid",
-            "A": q(A), "B": q(B), "P": q(P)}
-    cert["alpha" if continuous else "lambda"] = _rat(rate)
-    cert.update({"kappa": _rat(kappa), "mu": _rat(mu), "LM": q(LM),
-                 "DM": [_rat(x) for x in DM], "limits": out_limits})
-    return cert
+    return P, rate, kappa, mu, facts, out_limits
+
+
+def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None) -> dict:
+    """Build a ``dlti-switched-invariant-ellipsoid`` certificate: one ellipsoid ``xᵀPx ≤ 1``
+    that ``x[k+1] = A_{s(k)} x[k] + B_{s(k)} w[k]`` never leaves, **whatever the mode at each
+    step** and every disturbance with ``|w|² ≤ mu``, with every limit holding in it.
+
+    ``modes`` is a list of ``(A_m, B_m)`` (closed loops, the same number of disturbance
+    inputs in each); ``limits`` as for ``invariant_ellipsoid_certificate``. The shape is
+    ``P`` when given, else the first of the exact solution of ``Σ_m A_mᵀ P A_m − P = −I`` and
+    each mode's own Lyapunov matrix that decays in every mode. Raises ``ValueError`` when none
+    does (then supply ``P``, for instance from an LMI solver, rounded to fractions).
+    """
+    modes = [(_frac_matrix(A), _frac_matrix(B) if B is not None
+              else [[] for _ in range(len(A))]) for A, B in modes]
+    if not modes:
+        raise ValueError("at least one mode is needed")
+    if len({len(B[0]) if B and B[0] is not None else 0 for _, B in modes}) != 1:
+        raise ValueError("every mode needs the same number of disturbance inputs")
+    As = [A for A, _ in modes]
+    if P is not None:
+        shapes = [_frac_matrix(P)]
+    else:
+        shapes = []
+        for f in [lambda: dlyap_switched_exact(As)] + [lambda A=A: dlyap_exact(A) for A in As]:
+            try:
+                shapes.append(f())
+            except (ZeroDivisionError, ValueError, StopIteration):
+                pass
+    err = None
+    for P0 in shapes:
+        try:
+            P, lam, kappa, mu_, facts, out_limits = _ellipsoid_core(modes, limits, mu, P0,
+                                                                    False)
+        except ValueError as e:
+            err = err or e
+            continue
+        q = lambda X: [[_rat(x) for x in row] for row in X]
+        return {"kind": "dlti-switched-invariant-ellipsoid", "P": q(P), "lambda": _rat(lam),
+                "kappa": _rat(kappa), "mu": _rat(mu_),
+                "modes": [{"A": q(A), "B": q(B), "LM": q(L), "DM": [_rat(x) for x in D]}
+                          for (A, B), (L, D) in zip(modes, facts)],
+                "limits": out_limits}
+    raise ValueError(f"no common ellipsoid found ({err}); supply a shape P")
 
 
 def ellipsoid_contains(cert: dict, x) -> bool:

@@ -25,6 +25,9 @@ Systems:
   must stay below ``V_MAX``, and a disturbance force of at most ``W_MAX`` acts with the motor.
 * ``positioner``: a motor turning an arm (continuous time), angle and angular speed, with a
   voltage limit and an angle limit, and a disturbance torque.
+* ``cart_payload``: the cart picks up and drops a payload at any step, so its mass is 1 kg or
+  2 kg, chosen by nobody (``dlti-switched-invariant-ellipsoid``): one ellipsoid works for both
+  masses, whatever the sequence, with a smaller disturbance ``W_PAYLOAD``.
 
 Usage:
     python3 invariant_ellipsoid.py            # build, check, print a summary
@@ -42,6 +45,7 @@ from fractions import Fraction as F
 import _englib_path  # noqa: F401  (repository copy of the library)
 from englib_cert import ENGLIB_HOME, check, ellipsoid_contains, inverse
 from englib_cert import invariant_ellipsoid_certificate as certificate
+from englib_cert import switched_invariant_ellipsoid_certificate as switched_certificate
 
 # cart (SI units: m, m/s, N, s)
 STEP = F(1, 10)                  # sampling period h
@@ -49,6 +53,9 @@ GAIN = [F(4), F(4)]              # feedback K: u = −(4 x + 4 v)
 U_MAX = F(10)                    # motor force limit
 V_MAX = F(2)                     # speed limit
 W_MAX = F(1)                     # disturbance force bound
+MASSES = (F(1), F(2))            # cart without and with the payload
+HEAVY = F(4)                     # a payload the certificate does not cover
+W_PAYLOAD = F(1, 2)              # disturbance force bound with the payload
 # positioner (rad, rad/s, V, s): θ̇ = ω, ω̇ = −2 ω + 2 u + w, u = −(4 θ + 1 ω)
 POS_A = [[F(0), F(1)], [F(-8), F(-4)]]   # closed loop
 POS_GAIN = [F(4), F(1)]
@@ -58,10 +65,10 @@ TORQUE_MAX = F(1, 4)              # disturbance bound (per unit inertia)
 TAMPER = F(4, 5)                  # the tampered certificate claims a speed limit 20 % lower
 
 
-def cart():
+def cart(mass=F(1)):
     """Closed loop x[k+1] = (A − B K) x[k] + B w[k] of the sampled cart (zero-order hold)."""
     A = [[F(1), STEP], [F(0), F(1)]]
-    B = [STEP * STEP / 2, STEP]
+    B = [STEP * STEP / (2 * mass), STEP / mass]
     Acl = [[A[i][j] - B[i] * GAIN[j] for j in range(2)] for i in range(2)]
     return Acl, [[B[0]], [B[1]]]
 
@@ -93,6 +100,13 @@ def main() -> int:
     for x in ([F(1, 2), 0], [F(-1, 2), F(1)], [F(1), 0]):
         print(f"  start at x = {float(x[0])} m, v = {float(x[1])} m/s: "
               f"{'covered' if ellipsoid_contains(c, x) else 'not covered'}")
+    good["cart_payload"] = switched_certificate(
+        [cart(m) for m in MASSES], [("motor force", GAIN, U_MAX), ("speed", [0, 1], V_MAX)],
+        mu=W_PAYLOAD * W_PAYLOAD)
+    c = good["cart_payload"]
+    print(f"cart with a payload picked up and dropped at any step: |u| ≤ {U_MAX} N and "
+          f"|v| ≤ {V_MAX} m/s for disturbances up to {W_PAYLOAD} N; the ellipsoid reaches "
+          f"{reach(c, 0):.3f} m, {reach(c, 1):.3f} m/s")
     c = good["positioner"]
     print(f"positioner: |u| ≤ {VOLT_MAX} V and |θ| ≤ {ANGLE_MAX} rad for every t ≥ 0; the "
           f"ellipsoid reaches {reach(c, 0):.3f} rad, {reach(c, 1):.3f} rad/s")
@@ -108,6 +122,11 @@ def main() -> int:
     c = copy.deepcopy(good["positioner"])
     c["alpha"] = rat(F(c["alpha"]["num"], c["alpha"]["den"]) * 2)
     bad["decay_too_fast"] = c  # claims a decay rate the loop does not have
+    c = copy.deepcopy(good["cart_payload"])
+    A, B = cart(HEAVY)
+    c["modes"][1]["A"] = [[rat(x) for x in row] for row in A]
+    c["modes"][1]["B"] = [[rat(x) for x in row] for row in B]
+    bad["payload_too_heavy"] = c  # the certificate reused for a 4 kg cart
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(tampered) {k}" for k in bad]
     ok_all = True

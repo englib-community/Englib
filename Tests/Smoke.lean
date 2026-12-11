@@ -1101,6 +1101,33 @@ example : ¬ ({ halfIE with mu := 1/2 } :
     StateSpace.InvariantEllipsoidCert (Fin 1) (Fin 1) (Fin 1) ℚ).Valid halfPlant := by
   decide +kernel
 
+/-- Two modes `x[k+1] = ±x[k]/2 + w[k]` with `|w|² ≤ 1/4`: the interval `x² ≤ 1` is invariant
+whatever the sign at each step (`P = 1`, `λ = 1/2`, `κ = 2`), and `x² ≤ 1` holds in it. -/
+def swIE : StateSpace.SwitchedInvariantEllipsoidCert (Fin 2) (Fin 1) (Fin 1) (Fin 1) ℚ where
+  P := !![1]
+  lam := 1/2
+  kappa := 2
+  mu := 1/4
+  L := ![Matrix.fromBlocks 1 0 !![-2] 1, Matrix.fromBlocks 1 0 !![2] 1]
+  D := fun _ => Sum.elim ![1/4] ![0]
+  H := fun _ => ![1]
+  b2 := fun _ => 1
+  Lb := fun _ => Matrix.fromBlocks 1 0 (Matrix.of fun _ _ => 1) 1
+  Db := fun _ => Sum.elim (fun _ => 1) ![0]
+
+/-- The modes of `swIE` (`C` and `D` unused). -/
+def swModes : Fin 2 → StateSpace ℚ (Fin 1) (Fin 1) (Fin 1) :=
+  ![⟨!![1/2], !![1], 0, 0⟩, ⟨!![-1/2], !![1], 0, 0⟩]
+
+/-- Kernel-checked validity. -/
+theorem swIE_valid : swIE.Valid swModes := by decide +kernel
+
+/-- A larger disturbance, `μ = 1/2`, is refused. -/
+example : ¬ ({ swIE with mu := 1/2 } :
+    StateSpace.SwitchedInvariantEllipsoidCert (Fin 2) (Fin 1) (Fin 1) (Fin 1) ℚ).Valid
+      swModes := by
+  decide +kernel
+
 /-- `ẋ = −x + w` with `|w|² ≤ 1`: `x² ≤ 1` is invariant (`P = 1`, `α = 1`, `κ = 1`); the
 invariance matrix `[[1, −1], [−1, 1]]`. -/
 def lagIE : StateSpace.CTInvariantEllipsoidCert (Fin 1) (Fin 1) (Fin 1) ℚ where

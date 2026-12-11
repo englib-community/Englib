@@ -7,6 +7,7 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Control.InvariantEllipsoid.Continuous
+public import Englib.Control.InvariantEllipsoid.Switched
 
 /-!
 # Invariant-ellipsoid certificates (JSON)
@@ -15,7 +16,9 @@ A `dlti-invariant-ellipsoid` certificate claims that the ellipsoid `xᵀ P x ≤
 for the closed loop `x[k+1] = A x[k] + B w[k]` under every disturbance with `|w[k]|² ≤ μ`,
 and that every named limit `(h · x)² ≤ b²` holds in it (`Englib.Control.InvariantEllipsoid`).
 A `ctlti-invariant-ellipsoid` certificate claims the same for `ẋ = A x + B w`
-(`Englib.Control.InvariantEllipsoid.Continuous`):
+(`Englib.Control.InvariantEllipsoid.Continuous`). A `dlti-switched-invariant-ellipsoid`
+certificate claims it for `x[k+1] = A_{s(k)} x[k] + B_{s(k)} w[k]` under every switching
+sequence, with one invariance factorisation per mode (`Englib.Control.InvariantEllipsoid.Switched`):
 
 ```json
 { "kind": "dlti-invariant-ellipsoid",
@@ -38,12 +41,16 @@ commands); `B` is the disturbance input (zero columns for none). `M = LM·diag(D
   untrusted schemas.
 * `Cert.VerifiedInvariantEllipsoid`, `Cert.verifyInvariantEllipsoidJson` (discrete).
 * `Cert.VerifiedCTInvariantEllipsoid`, `Cert.verifyCTInvariantEllipsoidJson` (continuous).
+* `Cert.SwitchedEllipsoidLit`, `Cert.VerifiedSwitchedEllipsoid`,
+  `Cert.verifySwitchedEllipsoidJson` (switched, discrete).
 
 ## Main statements
 
 * `Cert.VerifiedInvariantEllipsoid.limit_le`: from `xᵀPx ≤ 1`, with `|w[k]|² ≤ μ` at every
   step, `(h_j · x[k])² ≤ b_j²` for every limit and every step.
 * `Cert.VerifiedCTInvariantEllipsoid.limit_le`: over `ℝ`, the same for every `t ≥ 0`.
+* `Cert.VerifiedSwitchedEllipsoid.limit_le`: the same at every step, for every switching
+  sequence.
 
 ## Tags
 
@@ -123,6 +130,36 @@ the shape checks. -/
 def CTInvariantEllipsoidLit.toCommon (c : CTInvariantEllipsoidLit) : InvariantEllipsoidLit :=
   ⟨c.kind, c.A, c.B, c.P, c.alpha, c.kappa, c.mu, c.LM, c.DM, c.limits⟩
 
+/-- One mode of a switched closed loop: its matrices and its invariance factorisation. -/
+structure EllipsoidModeLit where
+  /-- The mode's closed-loop matrix, `n × n`. -/
+  A : Array (Array RatLit)
+  /-- The mode's disturbance input, `n × m` (the same `m` in every mode). -/
+  B : Array (Array RatLit)
+  /-- Factor of the mode's invariance matrix. -/
+  LM : Array (Array RatLit)
+  /-- Its diagonal. -/
+  DM : Array RatLit
+  deriving FromJson, ToJson, Repr, Inhabited
+
+/-- Raw (untrusted) invariant-ellipsoid certificate for a switched closed loop. -/
+structure SwitchedEllipsoidLit where
+  /-- `"dlti-switched-invariant-ellipsoid"`. -/
+  kind : String
+  /-- Ellipsoid matrix, common to every mode. -/
+  P : Array (Array RatLit)
+  /-- Decay factor per step, in every mode. -/
+  lambda : RatLit
+  /-- Weight of the disturbance. -/
+  kappa : RatLit
+  /-- Bound on `|w|²`. -/
+  mu : RatLit
+  /-- The modes, at least one. -/
+  modes : Array EllipsoidModeLit
+  /-- The limits. -/
+  limits : Array EllipsoidLimitLit
+  deriving FromJson, ToJson, Repr
+
 /-- A verified discrete-time invariant-ellipsoid certificate. -/
 structure VerifiedInvariantEllipsoid where
   /-- Number of states. -/
@@ -171,6 +208,34 @@ theorem VerifiedCTInvariantEllipsoid.limit_le (V : VerifiedCTInvariantEllipsoid)
     (hw : ∀ t, w t ⬝ᵥ w t ≤ V.cert.mu) (h0 : quadForm V.cert.castRat.P (x 0) ≤ 1)
     (j : Fin V.q) {t : ℝ} (ht : 0 ≤ t) : (V.cert.castRat.H j ⬝ᵥ x t) ^ 2 ≤ V.cert.b2 j :=
   V.valid.map_rat.limit_le hx hw h0 j ht
+
+/-- A verified invariant-ellipsoid certificate for a switched closed loop. -/
+structure VerifiedSwitchedEllipsoid where
+  /-- Number of states. -/
+  n : ℕ
+  /-- Number of disturbance inputs. -/
+  m : ℕ
+  /-- Number of modes. -/
+  r : ℕ
+  /-- Number of limits. -/
+  q : ℕ
+  /-- Names of the limits. -/
+  names : Fin q → String
+  /-- The modes (`C` and `D` unused). -/
+  G : Fin r → StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  /-- The witness. -/
+  cert : SwitchedInvariantEllipsoidCert (Fin r) (Fin n) (Fin m) (Fin q) ℚ
+  /-- **Proof** of validity. -/
+  valid : cert.Valid G
+
+/-- From `xᵀPx ≤ 1`, for every switching sequence and every disturbance with `|w[k]|² ≤ μ`,
+every limit holds at every step. -/
+theorem VerifiedSwitchedEllipsoid.limit_le (V : VerifiedSwitchedEllipsoid) {s : ℕ → Fin V.r}
+    {x : ℕ → Fin V.n → ℚ} {w : ℕ → Fin V.m → ℚ}
+    (hx : ∀ k, x (k + 1) = (V.G (s k)).step (x k) (w k)) (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu)
+    (h0 : quadForm V.cert.P (x 0) ≤ 1) (j : Fin V.q) (k : ℕ) :
+    (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
+  V.valid.limit_le hx hw h0 j k
 
 section Parse
 
@@ -297,7 +362,8 @@ def verifyInvariantEllipsoid (c : InvariantEllipsoidLit) :
   let M := invMatrix e.G e.P lam kappa
   if let some d := ellipsoidDiagnostic M "lambda" then throw d
   unless decide (M = e.L * Matrix.diagonal e.D * e.Lᵀ) do
-    throw "the invariance matrix of P, lambda and kappa ≠ LM·diag(DM)·LMᵀ"
+    throw "the invariance matrix of P, lambda and kappa ≠ LM·diag(DM)·LMᵀ (P is not shown \
+      invariant for this closed loop: another A or B, or a wrong factorisation)"
   checkEllipsoidLimits e
   let cert : InvariantEllipsoidCert (Fin e.n) (Fin e.m) (Fin e.q) ℚ :=
     ⟨e.P, lam, kappa, mu, e.L, e.D, e.H, e.b2, e.Lb, e.Db⟩
@@ -322,12 +388,53 @@ def verifyCTInvariantEllipsoid (c : CTInvariantEllipsoidLit) :
   let M := ctInvMatrix e.G e.P alpha kappa
   if let some d := ellipsoidDiagnostic M "alpha" then throw d
   unless decide (M = e.L * Matrix.diagonal e.D * e.Lᵀ) do
-    throw "the invariance matrix of P, alpha and kappa ≠ LM·diag(DM)·LMᵀ"
+    throw "the invariance matrix of P, alpha and kappa ≠ LM·diag(DM)·LMᵀ (P is not shown \
+      invariant for this closed loop: another A or B, or a wrong factorisation)"
   checkEllipsoidLimits e
   let cert : CTInvariantEllipsoidCert (Fin e.n) (Fin e.m) (Fin e.q) ℚ :=
     ⟨e.P, alpha, kappa, mu, e.L, e.D, e.H, e.b2, e.Lb, e.Db⟩
   if h : cert.Valid e.G then pure ⟨e.n, e.m, e.q, e.names, e.G, cert, h⟩
   else throw "certificate invalid"
+
+/-- Validate a raw switched invariant-ellipsoid certificate: each mode is checked as a
+one-mode certificate first (for a message naming the mode), then the whole. -/
+def verifySwitchedEllipsoid (c : SwitchedEllipsoidLit) :
+    Except String VerifiedSwitchedEllipsoid := do
+  unless c.kind = "dlti-switched-invariant-ellipsoid" do
+    throw s!"kind: expected \"dlti-switched-invariant-ellipsoid\", got \"{c.kind}\""
+  let r := c.modes.size
+  if r = 0 then throw "modes: at least one mode is needed"
+  let lit (md : EllipsoidModeLit) : InvariantEllipsoidLit :=
+    ⟨"dlti-invariant-ellipsoid", md.A, md.B, c.P, c.lambda, c.kappa, c.mu, md.LM, md.DM,
+      c.limits⟩
+  for j in [0:r] do
+    match verifyInvariantEllipsoid (lit c.modes[j]!) with
+    | .ok _ => pure ()
+    | .error e => throw s!"mode {j}: {e}"
+  let e ← ellipsoidParts (lit (c.modes.getD 0 default))
+  let n := e.n
+  let m := e.m
+  for j in [0:r] do
+    let md := c.modes[j]!
+    unless md.A.size = n ∧ (md.B.getD 0 #[]).size = m do
+      throw s!"mode {j}: {md.A.size} states and {(md.B.getD 0 #[]).size} disturbances, \
+        but mode 0 has {n} and {m}"
+  let mat {a b : ℕ} (x : Array (Array RatLit)) : Matrix (Fin a) (Fin b) ℚ :=
+    fun i k => entry x i k
+  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
+  let md (j : Fin r) : EllipsoidModeLit := c.modes.getD j default
+  let G : Fin r → StateSpace ℚ (Fin n) (Fin m) (Fin m) :=
+    fun j => ⟨mat (md j).A, mat (md j).B, 0, 0⟩
+  let cert : SwitchedInvariantEllipsoidCert (Fin r) (Fin n) (Fin m) (Fin e.q) ℚ :=
+    ⟨e.P, c.lambda.toRat, c.kappa.toRat, c.mu.toRat,
+      fun j a b => entry (md j).LM (idx a) (idx b), fun j a => vecEntry (md j).DM (idx a),
+      e.H, e.b2, e.Lb, e.Db⟩
+  if h : cert.Valid G then pure ⟨n, m, r, e.q, e.names, G, cert, h⟩
+  else throw "certificate invalid"
+
+/-- Parse a JSON string and `verifySwitchedEllipsoid` it. -/
+def verifySwitchedEllipsoidJson (s : String) : Except String VerifiedSwitchedEllipsoid := do
+  verifySwitchedEllipsoid (← fromJson? (α := SwitchedEllipsoidLit) (← Json.parse s))
 
 /-- Parse a JSON string and `verifyInvariantEllipsoid` it. -/
 def verifyInvariantEllipsoidJson (s : String) : Except String VerifiedInvariantEllipsoid := do

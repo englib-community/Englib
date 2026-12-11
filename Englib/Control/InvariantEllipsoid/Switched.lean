@@ -1,0 +1,128 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Control.InvariantEllipsoid
+
+/-!
+# Invariant ellipsoids for switched systems with disturbances
+
+A closed loop that changes at every step among several modes,
+`x[k+1] = A_{s(k)} x[k] + B_{s(k)} w[k]` (a payload picked up and dropped, a command that
+arrives one or two samples late, operating points), with a disturbance `|w[k]|² ≤ μ`. One
+ellipsoid `xᵀ P x ≤ 1` is certified for **every** switching sequence: the motion never leaves
+it, and every named limit `(h · x)² ≤ b²` holds in it, whatever the mode at each step.
+
+The certificate is that of `Englib.Control.InvariantEllipsoid` with one invariance matrix per
+mode, all with the same `P`, `λ` and `κ`:
+`[[λ P − A_mᵀPA_m, −A_mᵀPB_m], [·, κ I − B_mᵀPB_m]] ≽ 0` for every mode `m`.
+
+## Main definitions
+
+* `StateSpace.SwitchedInvariantEllipsoidCert`, `.Valid` (decidable over `ℚ`).
+* `StateSpace.SwitchedInvariantEllipsoidCert.toCert`: the part for one mode.
+
+## Main statements
+
+* `SwitchedInvariantEllipsoidCert.Valid.traj_le`: from `V(x[0]) ≤ 1`, for every switching
+  sequence and every disturbance with `|w[k]|² ≤ μ`, `V(x[k]) ≤ 1` at every step.
+* `SwitchedInvariantEllipsoidCert.Valid.limit_le`: then `(h_j · x[k])² ≤ b_j²`.
+
+## Implementation notes
+
+A common `P` is sufficient, not necessary; when none exists, slow switching may still be
+safe (`Englib.Core.Dynamics.Lyapunov.DwellTime`, without disturbance). As in the one-mode
+case, nothing is claimed outside the ellipsoid.
+
+## Tags
+
+switched system, invariant ellipsoid, bounded disturbance, actuator saturation, jitter
+-/
+
+@[expose] public section
+
+open Matrix
+
+namespace Englib
+
+namespace StateSpace
+
+variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+variable {σ ι μ β : Type} [Fintype σ] [Fintype ι] [DecidableEq σ] [DecidableEq ι]
+
+/-- A common invariant-ellipsoid certificate for the modes `G m` (see the module docstring):
+the data of `InvariantEllipsoidCert`, with one invariance factorisation per mode. -/
+structure SwitchedInvariantEllipsoidCert (μ σ ι β K : Type) where
+  /-- The ellipsoid matrix: the region is `xᵀ P x ≤ 1`. -/
+  P : Matrix σ σ K
+  /-- The decay factor `λ` per step, in every mode. -/
+  lam : K
+  /-- The weight `κ` of the disturbance. -/
+  kappa : K
+  /-- The bound `μ` on `|w|²` at each step. -/
+  mu : K
+  /-- Factor of each mode's invariance matrix. -/
+  L : μ → Matrix (σ ⊕ ι) (σ ⊕ ι) K
+  /-- Diagonal for each mode's invariance matrix. -/
+  D : μ → σ ⊕ ι → K
+  /-- The rows `h_j` of the limits. -/
+  H : β → σ → K
+  /-- The bounds `b_j²`. -/
+  b2 : β → K
+  /-- Factors of the limit matrices. -/
+  Lb : β → Matrix (Unit ⊕ σ) (Unit ⊕ σ) K
+  /-- Diagonals for the limit matrices. -/
+  Db : β → Unit ⊕ σ → K
+
+namespace SwitchedInvariantEllipsoidCert
+
+/-- The part of the certificate for the mode `m`: an ordinary invariant-ellipsoid
+certificate. -/
+def toCert (c : SwitchedInvariantEllipsoidCert μ σ ι β K) (m : μ) :
+    InvariantEllipsoidCert σ ι β K :=
+  ⟨c.P, c.lam, c.kappa, c.mu, c.L m, c.D m, c.H, c.b2, c.Lb, c.Db⟩
+
+/-- Validity: every mode's part is a valid invariant-ellipsoid certificate for that mode. -/
+def Valid (G : μ → StateSpace K σ ι ι)
+    (c : SwitchedInvariantEllipsoidCert μ σ ι β K) : Prop :=
+  ∀ m, (c.toCert m).Valid (G m)
+
+instance [Fintype β] [Fintype μ] (G : μ → StateSpace K σ ι ι)
+    (c : SwitchedInvariantEllipsoidCert μ σ ι β K) : Decidable (c.Valid G) :=
+  by unfold Valid; infer_instance
+
+variable {G : μ → StateSpace K σ ι ι}
+variable {c : SwitchedInvariantEllipsoidCert μ σ ι β K}
+
+/-- **The ellipsoid is invariant under every switching sequence**: if
+`x[k+1] = A_{s(k)} x[k] + B_{s(k)} w[k]` with `|w[k]|² ≤ μ` and `V(x[0]) ≤ 1`, then
+`V(x[k]) ≤ 1` for every `k`. -/
+theorem Valid.traj_le (h : c.Valid G) {s : ℕ → μ} {x : ℕ → σ → K} {w : ℕ → ι → K}
+    (hx : ∀ k, x (k + 1) = (G (s k)).step (x k) (w k)) (hw : ∀ k, w k ⬝ᵥ w k ≤ c.mu)
+    (h0 : quadForm c.P (x 0) ≤ 1) (k : ℕ) : quadForm c.P (x k) ≤ 1 := by
+  induction k with
+  | zero => exact h0
+  | succ k ih =>
+    rw [hx k]
+    exact (h (s k)).step_inv (c := c.toCert (s k)) ih (hw k)
+
+/-- **The limits hold under every switching sequence**: under the same conditions,
+`(h_j · x[k])² ≤ b_j²` for every limit `j` and every step `k`. -/
+theorem Valid.limit_le (h : c.Valid G) {s : ℕ → μ} {x : ℕ → σ → K}
+    {w : ℕ → ι → K} (hx : ∀ k, x (k + 1) = (G (s k)).step (x k) (w k))
+    (hw : ∀ k, w k ⬝ᵥ w k ≤ c.mu) (h0 : quadForm c.P (x 0) ≤ 1) (j : β) (k : ℕ) :
+    (c.H j ⬝ᵥ x k) ^ 2 ≤ c.b2 j := by
+  obtain ⟨hb, hN⟩ := (h (s 0)).2.2.2.2 j
+  have h1 := sq_le_of_limitMatrix hN hb (x k)
+  simp only [toCert] at hb h1
+  have h2 := h.traj_le hx hw h0 k
+  nlinarith [mul_le_mul_of_nonneg_left h2 hb.le]
+
+end SwitchedInvariantEllipsoidCert
+
+end StateSpace
+
+end Englib

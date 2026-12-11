@@ -292,6 +292,7 @@ public import Englib.Control.HTwo.Continuous
 public import Englib.Control.Interlock
 public import Englib.Control.InvariantEllipsoid
 public import Englib.Control.InvariantEllipsoid.Continuous
+public import Englib.Control.InvariantEllipsoid.Switched
 public import Englib.Control.Kalman
 public import Englib.Control.MotionProfile
 public import Englib.Control.MotionScaling

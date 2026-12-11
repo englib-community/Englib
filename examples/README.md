@@ -219,6 +219,8 @@ it, the motor never saturates, so the linear model behind the controller stays v
 |---|---|
 | `valid_invariant_ellipsoid_cart.json` | sampled cart (`h = 0.1 s`, `u = −4x − 4v`), force `|u| ≤ 10 N`, speed `|v| ≤ 2 m/s`, disturbance `|w| ≤ 1 N`: the ellipsoid reaches `0.79 m` and `2 m/s` |
 | `valid_invariant_ellipsoid_positioner.json` | motor turning an arm (continuous), voltage `|u| ≤ 12 V`, angle `|θ| ≤ 1 rad`, disturbance `|w| ≤ 0.25`: the ellipsoid reaches `1 rad` and `3.1 rad/s` |
+| `valid_invariant_ellipsoid_cart_payload.json` | the cart picks up and drops a 1 kg payload at any step (mass 1 or 2 kg, `dlti-switched-invariant-ellipsoid`), disturbance `|w| ≤ 0.5 N`: one ellipsoid for every sequence, reaching `1.11 m` and `2 m/s` |
+| `invalid_invariant_ellipsoid_payload_too_heavy.json` | rejected: the payload certificate reused for a 4 kg cart; the message names the mode |
 | `invalid_invariant_ellipsoid_speed_limit_too_tight.json` | rejected: claims a speed limit 20 % lower (`1.6 m/s`); the message says the ellipsoid reaches `(v)² = 4`, beyond `2.56` |
 | `invalid_invariant_ellipsoid_disturbance_too_large.json` | rejected: a `10 N` disturbance could push the state out |
 | `invalid_invariant_ellipsoid_decay_too_fast.json` | rejected: claims twice the decay rate the loop has |

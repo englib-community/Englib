@@ -17,6 +17,7 @@
 | `Control.Passivity.Continuous` | the same in continuous time (the positive-real lemma) | `V̇ ≤ 2 w·z − ν|w|² − ρ|z|²`; from rest, `0 ≤ ∫₀ᵀ w · z` for every continuous input |
 | `Control.InvariantEllipsoid` | a safe operating region: an ellipsoid of starting states, kept under bounded disturbances, with limits on commands (actuator saturation) and states | `V(x⁺) ≤ λV(x) + κ|w|²`; from `V(x₀) ≤ 1`, **every limit `(h · x[k])² ≤ b²` at every step** |
 | `Control.InvariantEllipsoid.Continuous` | the same in continuous time | `V̇ ≤ −αV + κ|w|²`; **`(h · x(t))² ≤ b²` for every `t ≥ 0`** |
+| `Control.InvariantEllipsoid.Switched` | the same for a closed loop that changes among several modes at every step, with disturbances | **the ellipsoid and every limit hold for every switching sequence** |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
 | `Control.Interlock` | a guard interlock on a machine | **whatever the buttons, the machine never runs with the guard open** |
