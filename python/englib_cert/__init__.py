@@ -14,6 +14,7 @@ kind                      producer
 ``dlti-switched-lyapunov``  ``switched_lyapunov_certificate`` (``jitter_loop``)
 ``dlti-bounded-real``     ``bounded_real_certificate`` (``hinf_norm_estimate``)
 ``ctlti-lyapunov``        ``ct_lyapunov_certificate``
+``ctlti-bounded-real``    ``ct_bounded_real_certificate`` (``ct_hinf_norm_estimate``)
 ``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
 ``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
 ``vibration-frequency``   ``frequency_certificate``
@@ -1019,6 +1020,87 @@ def bounded_real_certificate(A, B, C, D, gamma: float | Fraction | None = None) 
             "P": q(P), "gamma2": _rat(g2), "L0": q(L0), "D0": [_rat(x) for x in D0],
             "LM": q(LM), "DM": [_rat(x) for x in DM]}
 
+
+#: the pole ``α`` of the Cayley (bilinear) transform ``s = α (z − 1)/(z + 1)`` used to map a
+#: continuous system to a discrete one with the same ``H∞`` norm and storage matrix
+CT_CAYLEY_ALPHA = 1.0
+#: strict margins tried, in order, until the rounded continuous certificate factorises
+CT_DELTAS = (1e-6, 1e-4, 1e-3, 1e-2)
+#: denominators used to round the continuous-time ``P`` (finer: its margins are thinner)
+CT_ROUND_DENOMINATOR = 10**9
+
+
+def _cayley(A, B, C, D, alpha: float = CT_CAYLEY_ALPHA):
+    """Floating-point discrete system with the same ``H∞`` norm as ``ẋ = A x + B w``,
+    ``z = C x + D w``: ``Ad = (αI + A)(αI − A)⁻¹``, ``Bd = √(2α)(αI − A)⁻¹B``,
+    ``Cd = √(2α) C (αI − A)⁻¹``, ``Dd = D + C (αI − A)⁻¹ B``. Its bounded-real storage
+    matrix also proves the continuous inequality, up to rounding."""
+    import math
+    n = len(A)
+    f = lambda X: [[float(v) for v in row] for row in X]
+    A, B, C, D = f(A), f(B), f(C), f(D)
+    Fm = _inverse_float([[alpha * (i == j) - A[i][j] for j in range(n)] for i in range(n)])
+    Ad = _matmul([[alpha * (i == j) + A[i][j] for j in range(n)] for i in range(n)], Fm)
+    r = math.sqrt(2 * alpha)
+    Bd = [[r * v for v in row] for row in _matmul(Fm, B)]
+    Cd = [[r * v for v in row] for row in _matmul(C, Fm)]
+    CFB = _matmul(_matmul(C, Fm), B)
+    Dd = [[D[i][j] + CFB[i][j] for j in range(len(D[0]))] for i in range(len(D))]
+    return Ad, Bd, Cd, Dd
+
+
+def ct_hinf_norm_estimate(A, B, C, D) -> float:
+    """Floating-point estimate of the ``H∞`` norm of ``ẋ = A x + B w``, ``z = C x + D w``
+    (through the Cayley transform). Display and search only."""
+    return hinf_norm_estimate(*_cayley(A, B, C, D))
+
+
+def _ct_br_matrix(A, B, C, D, P, g2):
+    """Exact continuous bounded-real matrix
+    ``[[−(AᵀP + PA) − CᵀC, −(PB + CᵀD)], [−(BᵀP + DᵀC), γ² I − DᵀD]]``."""
+    n, m = len(A), len(B[0])
+    At, Ct, Dt = _transpose(A), _transpose(C), _transpose(D)
+    AtP, PA, CtC = _matmul(At, P), _matmul(P, A), _matmul(Ct, C)
+    TL = [[-(AtP[i][j] + PA[i][j]) - CtC[i][j] for j in range(n)] for i in range(n)]
+    PB, CtD = _matmul(P, B), _matmul(Ct, D)
+    TR = [[-(PB[i][j] + CtD[i][j]) for j in range(m)] for i in range(n)]
+    DtD = _matmul(Dt, D)
+    BR = [[g2 * (i == j) - DtD[i][j] for j in range(m)] for i in range(m)]
+    return [TL[i] + TR[i] for i in range(n)] + [_transpose(TR)[i] + BR[i] for i in range(m)]
+
+
+def ct_bounded_real_certificate(A, B, C, D, gamma: float | Fraction | None = None) -> dict:
+    """Build a ``ctlti-bounded-real`` certificate: the energy gain from ``w`` to ``z`` of
+    ``ẋ = A x + B w``, ``z = C x + D w`` is at most ``γ``.
+
+    Without ``gamma``, ``γ`` is ``ct_hinf_norm_estimate`` plus the relative margin
+    ``BR_GAMMA_MARGIN``. ``P`` is the discrete storage matrix of the Cayley transform
+    (``_cayley``), rounded to fractions; the strict margins ``CT_DELTAS`` are tried in turn
+    until the exact continuous bounded-real matrix factorises. Raises ``ValueError`` when
+    none does."""
+    A, B, C, D = (_frac_matrix(X) for X in (A, B, C, D))
+    n = len(A)
+    disc = _cayley(A, B, C, D)
+    if gamma is None:
+        gamma = hinf_norm_estimate(*disc) * (1 + BR_GAMMA_MARGIN)
+    g2 = Fraction(float(gamma) ** 2).limit_denominator(BR_ROUND_DENOMINATOR)
+    for delta in CT_DELTAS:
+        Pf = _br_riccati(*disc, float(g2), delta)
+        if Pf is None:
+            continue
+        P = [[Fraction(Pf[i][j]).limit_denominator(CT_ROUND_DENOMINATOR) for j in range(n)]
+             for i in range(n)]
+        P = [[(P[i][j] + P[j][i]) / 2 for j in range(n)] for i in range(n)]
+        try:
+            L0, D0 = ldl(P)
+            LM, DM = ldl(_ct_br_matrix(A, B, C, D, P, g2))
+        except ValueError:
+            continue
+        q = lambda X: [[_rat(x) for x in row] for row in X]
+        return {"kind": "ctlti-bounded-real", "A": q(A), "B": q(B), "C": q(C), "D": q(D),
+                "P": q(P), "gamma2": _rat(g2), "L0": q(L0), "D0": [_rat(x) for x in D0],
+                "LM": q(LM), "DM": [_rat(x) for x in DM]}
+    raise ValueError(f"no continuous bounded-real certificate for gamma = {float(gamma):.6g}")
 
 def ultimate_bound(cert: dict) -> Fraction:
     """Exact ultimate bound ``(1 + 1/η) γ / ((1 − (1 + η) ρ) ε)`` on every

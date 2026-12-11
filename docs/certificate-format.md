@@ -20,6 +20,7 @@ The kinds:
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Lyapunov certificates](#lyapunov-certificates) |
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched systems](#switched-systems-dlti-switched-lyapunov) |
 | `"dlti-bounded-real"` | the energy gain (`H∞`) from `w` to `z` is at most `γ` | [Energy gain](#energy-gain-dlti-bounded-real) |
+| `"ctlti-bounded-real"` | the same in continuous time | [Energy gain](#energy-gain-dlti-bounded-real) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -577,7 +578,17 @@ adds a margin of 0.1 %, rounds `P` and `γ²` to fractions and factorises exactl
 
 **Limits.** An upper bound on the gain, not the exact `H∞` norm, and by itself not a proof of
 stability (a part of the state that `z` does not see may grow; add a Lyapunov certificate).
-Discrete time and an exact linear model only.
+An exact linear model only.
+
+**Continuous time (`ctlti-bounded-real`).** The same fields for `ẋ = A x + B w`,
+`z = C x + D w` (schema [`schemas/ctlti-bounded-real.schema.json`](../schemas/ctlti-bounded-real.schema.json),
+`Englib/Control/HInfinity/Continuous.lean`), with the continuous bounded-real matrix
+`M = [[−(AᵀP + PA) − CᵀC, −(PB + CᵀD)], [−(BᵀP + DᵀC), γ² I − DᵀD]]`. It proves
+`V̇ + |z|² ≤ γ² |w|²` at every instant and, from rest, `∫₀ᵀ |z|² ≤ γ² ∫₀ᵀ |w|²` for every
+continuous disturbance and every `T ≥ 0` (`Cert.VerifiedCTBoundedReal.gain_le`, over `ℝ`).
+`ct_bounded_real_certificate(A, B, C, D)` maps the system to discrete time by the Cayley
+transform (same `H∞` norm, same storage matrix), solves there and checks the continuous
+matrix exactly. The rejection message reads `the continuous bounded-real matrix ...`.
 
 **Error messages.**
 

@@ -150,6 +150,9 @@ force in its position: from rest, `Σ z² ≤ γ² Σ w²` for every force histo
 | `valid_bounded_real_damped.json` | more damping (ζ = 0.5): gain `γ ≈ 0.280` (sweep peak 0.2795) |
 | `invalid_bounded_real_gain_too_small.json` | rejected: claims a 10 % smaller `γ²` with the same `P` |
 | `invalid_bounded_real_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
+| `valid_bounded_real_ct_light.json` | continuous time, light damping: `γ ≈ 2.506` (exact peak 2.503) |
+| `valid_bounded_real_ct_damped.json` | continuous time, more damping: `γ ≈ 0.289` (exact peak `1/√12 ≈ 0.2887`) |
+| `invalid_bounded_real_ct_gain_too_small.json` | rejected: claims a 10 % smaller `γ²` (continuous time) |
 
 ## Lyapunov certificates (control)
 

@@ -15,6 +15,10 @@ Systems:
 * ``light``: light damping (ζ = 0.05), a sharp resonance and a large gain;
 * ``damped``: more damping (ζ = 0.5), a much smaller gain.
 
+The same oscillators in continuous time, ``ẋ = A x + B w`` before sampling, get
+``ctlti-bounded-real`` certificates (``ct_bounded_real_certificate``), with the integral
+bound ``∫ z² ≤ γ² ∫ w²``.
+
 For comparison, the script also sweeps the frequency response (floating point, display
 only): the certified ``γ`` sits just above its peak.
 
@@ -33,11 +37,13 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, bounded_real_certificate, check
+from englib_cert import (ENGLIB_HOME, bounded_real_certificate, check,
+                         ct_bounded_real_certificate)
 
 H = F(1, 10)       # sampling period (s)
 OMEGA2 = F(4)      # ω₀² (rad²/s²): natural frequency 2 rad/s
 SWEEP_POINTS = 20000  # frequencies in the display-only sweep
+SWEEP_OMEGA_MAX = 20.0  # highest frequency (rad/s) of the continuous sweep
 TAMPER = F(9, 10)  # the tampered certificate claims γ² this much smaller
 
 
@@ -49,15 +55,26 @@ def oscillator(two_zeta_omega: F):
     return A, B, [[F(1), F(0)]], [[F(0)]]
 
 
-SYSTEMS = {"light": oscillator(F(2, 10)), "damped": oscillator(F(2))}
+def oscillator_ct(two_zeta_omega: F):
+    """The unsampled oscillator: ẋ = v, v̇ = −ω₀² x − 2ζω₀ v + w."""
+    return [[F(0), F(1)], [-OMEGA2, -two_zeta_omega]], [[F(0)], [F(1)]], [[F(1), F(0)]], [[F(0)]]
 
 
-def sweep_peak(A, B, C, D) -> float:
-    """Largest |C (zI − A)⁻¹ B + D| on the unit circle (2 × 2, one input, one output)."""
+DAMPING = {"light": F(2, 10), "damped": F(2)}  # 2ζω₀ (1/s): ζ = 0.05 and ζ = 0.5
+SYSTEMS = {name: oscillator(v) for name, v in DAMPING.items()}
+SYSTEMS_CT = {name: oscillator_ct(v) for name, v in DAMPING.items()}
+
+
+def sweep_peak(A, B, C, D, continuous: bool = False) -> float:
+    """Largest |C (zI − A)⁻¹ B + D| on the unit circle, or on the imaginary axis up to
+    ``SWEEP_OMEGA_MAX`` when ``continuous`` (2 × 2, one input, one output)."""
     (a, b), (c, d) = [[float(v) for v in row] for row in A]
     best = 0.0
     for k in range(SWEEP_POINTS + 1):
-        z = cmath.exp(1j * math.pi * k / SWEEP_POINTS)
+        if continuous:
+            z = 1j * SWEEP_OMEGA_MAX * k / SWEEP_POINTS
+        else:
+            z = cmath.exp(1j * math.pi * k / SWEEP_POINTS)
         det = (z - a) * (z - d) - b * c
         inv = [[(z - d) / det, b / det], [c / det, (z - a) / det]]
         x = [inv[i][0] * float(B[0][0]) + inv[i][1] * float(B[1][0]) for i in range(2)]
@@ -68,10 +85,13 @@ def sweep_peak(A, B, C, D) -> float:
 
 def main() -> int:
     certs = {name: bounded_real_certificate(*sys_) for name, sys_ in SYSTEMS.items()}
-    for name, c in certs.items():
-        g2 = F(c["gamma2"]["num"], c["gamma2"]["den"])
-        print(f"{name:8s} certified gain gamma ≈ {math.sqrt(g2):.4f}; frequency sweep peak "
-              f"{sweep_peak(*SYSTEMS[name]):.4f}")
+    certs_ct = {name: ct_bounded_real_certificate(*s) for name, s in SYSTEMS_CT.items()}
+    for label, cs, systems, ct in (("sampled", certs, SYSTEMS, False),
+                                   ("continuous", certs_ct, SYSTEMS_CT, True)):
+        for name, c in cs.items():
+            g2 = F(c["gamma2"]["num"], c["gamma2"]["den"])
+            print(f"{name:8s} {label:10s} certified gain gamma ≈ {math.sqrt(g2):.4f}; "
+                  f"frequency sweep peak {sweep_peak(*systems[name], continuous=ct):.4f}")
     bad = {}
     c = copy.deepcopy(certs["light"])
     g2 = F(c["gamma2"]["num"], c["gamma2"]["den"]) * TAMPER
@@ -80,8 +100,13 @@ def main() -> int:
     c = copy.deepcopy(certs["damped"])
     c["A"] = certs["light"]["A"]
     bad["wrong_system"] = c  # the damped system's certificate reused for the light one
-    results = check(list(certs.values()) + list(bad.values()))
-    names = list(certs) + [f"(tampered) {k}" for k in bad]
+    c = copy.deepcopy(certs_ct["light"])
+    g2 = F(c["gamma2"]["num"], c["gamma2"]["den"]) * TAMPER
+    c["gamma2"] = {"num": g2.numerator, "den": g2.denominator}
+    bad["ct_gain_too_small"] = c
+    good = {**certs, **{f"ct_{k}": v for k, v in certs_ct.items()}}
+    results = check(list(good.values()) + list(bad.values()))
+    names = list(good) + [f"(tampered) {k}" for k in bad]
     ok_all = True
     print()
     for name, res in zip(names, results):
@@ -90,7 +115,7 @@ def main() -> int:
         ok_all &= res.ok == expected
     if "--write" in sys.argv:
         out = ENGLIB_HOME / "examples" / "certificates"
-        for name, c in certs.items():
+        for name, c in good.items():
             (out / f"valid_bounded_real_{name}.json").write_text(json.dumps(c) + "\n")
         for name, c in bad.items():
             (out / f"invalid_bounded_real_{name}.json").write_text(json.dumps(c) + "\n")

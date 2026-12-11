@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ctlti-bounded-real.schema.json",
+  "title": "Englib continuous bounded-real certificate: energy gain of dx/dt = A x + B w, z = C x + D w",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "C",
+    "D",
+    "P",
+    "gamma2",
+    "L0",
+    "D0",
+    "LM",
+    "DM"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "ctlti-bounded-real"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix"
+    },
+    "B": {
+      "$ref": "#/$defs/matrix"
+    },
+    "C": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D": {
+      "$ref": "#/$defs/matrix"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix"
+    },
+    "gamma2": {
+      "$ref": "#/$defs/rat",
+      "description": "The square of the claimed gain."
+    },
+    "L0": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D0": {
+      "$ref": "#/$defs/vector"
+    },
+    "LM": {
+      "$ref": "#/$defs/matrix",
+      "description": "Factor of the (n+m) x (n+m) bounded-real matrix, states first."
+    },
+    "DM": {
+      "$ref": "#/$defs/vector"
+    }
+  }
+}

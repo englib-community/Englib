@@ -45,6 +45,7 @@
         "conveyor",
         "core-cooling",
         "crack",
+        "ctlti-bounded-real",
         "ctlti-lyapunov",
         "dc-power-flow",
         "deadweight",
@@ -738,6 +739,21 @@
       },
       "then": {
         "$ref": "crack.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ctlti-bounded-real"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ctlti-bounded-real.schema.json"
       }
     },
     {

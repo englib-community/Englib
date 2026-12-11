@@ -928,6 +928,26 @@ example (w : ℕ → Fin 1 → ℚ) (N : ℕ) :
 example : ¬ ({ halfBR with gamma2 := 3 } : StateSpace.BoundedRealCert (Fin 1) (Fin 1) ℚ).Valid
     halfPlant := by decide +kernel
 
+/-- `ẋ = −x + w`, `z = x`: its energy gain is `1` (the peak of `1/(s + 1)`, at `s = 0`). -/
+def lagPlant : StateSpace ℚ (Fin 1) (Fin 1) (Fin 1) := ⟨!![-1], !![1], !![1], !![0]⟩
+
+/-- A continuous certificate for `γ² = 2`: `P = 1`, and the bounded-real matrix
+`[[1, −1], [−1, 2]] = L diag(1, 1) Lᵀ` with `L = [[1, 0], [−1, 1]]`. -/
+def lagBR : StateSpace.CTBoundedRealCert (Fin 1) (Fin 1) ℚ where
+  P := !![1]
+  gamma2 := 2
+  L₀ := !![1]
+  D₀ := ![1]
+  L := Matrix.fromBlocks !![1] !![0] !![-1] !![1]
+  D := Sum.elim ![1] ![1]
+
+/-- Kernel-checked validity. -/
+theorem lagBR_valid : lagBR.Valid lagPlant := by decide +kernel
+
+/-- The same `P` does not prove a gain below the true one, `γ² = 1/2`. -/
+example : ¬ ({ lagBR with gamma2 := 1/2 } :
+    StateSpace.CTBoundedRealCert (Fin 1) (Fin 1) ℚ).Valid lagPlant := by decide +kernel
+
 /-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
 `η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
 def halfJson (eta : String) : String :=

@@ -69,6 +69,7 @@ def knownFields : List (String × List String) := [
   ("conveyor", ["area", "demand", "density", "kind", "speed"]),
   ("core-cooling", ["cladding", "country", "hydrogen", "kind", "law", "oxidation"]),
   ("crack", ["kind", "shape", "size", "stress", "toughness"]),
+  ("ctlti-bounded-real", ["A", "B", "C", "D", "D0", "DM", "L0", "LM", "P", "gamma2", "kind"]),
   ("ctlti-lyapunov", ["A", "D1", "D2", "L1", "L2", "P", "alpha", "epsilon", "kind"]),
   ("dc-power-flow", ["angles", "contingencies", "emergencyLimits", "generatorContingencies",
     "generators", "injections", "kind", "lines", "slack"]),

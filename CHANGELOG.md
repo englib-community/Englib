@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `H∞` energy gain in continuous time. `Control.HInfinity.Continuous`: the continuous
+  bounded-real matrix (`StateSpace.ctBrMatrix`), its energy balance, the dissipation inequality
+  `V̇ + |z|² ≤ γ² |w|²` and, from rest, `∫₀ᵀ |z|² ≤ γ² ∫₀ᵀ |w|²` for every continuous
+  disturbance (`CTBoundedRealCert.Valid.gain_le`). New certificate kind `ctlti-bounded-real`
+  (schema, checker, Python `ct_bounded_real_certificate` through the Cayley transform,
+  `ct_hinf_norm_estimate`); `hinf.py` certifies the oscillators before sampling too.
 - Performance certificates: how much a system amplifies a disturbance (`H∞`, energy gain).
   `Control.HInfinity`: the bounded-real matrix (`StateSpace.brMatrix`) and its energy balance
   (`quadForm_brMatrix`); a certificate (`BoundedRealCert`: `P ≽ 0` and the bounded-real

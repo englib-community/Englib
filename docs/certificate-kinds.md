@@ -21,6 +21,7 @@ One hundred and nineteen certificate kinds:
 | `dlti-lyapunov` | `x[k+1] = A x[k]` is exponentially stable with rate `ρ` | [`lyapunov.py`](../examples/python/lyapunov.py) |
 | `dlti-switched-lyapunov` | `x[k+1] = A_{s(k)} x[k]` is exponentially stable for every switching sequence (for example a delay that changes at every step) | [`digital_controller.py`](../examples/python/digital_controller.py) |
 | `dlti-bounded-real` | the energy gain (`H∞`) from a disturbance `w` to an output `z` is at most `γ` | [`hinf.py`](../examples/python/hinf.py) |
+| `ctlti-bounded-real` | the same for a continuous-time system `ẋ = A x + B w` | [`hinf.py`](../examples/python/hinf.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py) |
 | `controllability` | the inputs can steer every state; the sensors can see every state | Python producer (`controllability_certificate`) |
 | `dc-power-flow` | a DC power flow solution, every line within its limit; optionally N−1 secure | [`dc_power_flow.py`](../examples/python/dc_power_flow.py) |
@@ -146,6 +147,7 @@ Interface: write JSON ([format](../docs/certificate-format.md), JSON Schemas for
 [Lyapunov](../schemas/dlti-lyapunov.schema.json),
 [switched Lyapunov](../schemas/dlti-switched-lyapunov.schema.json),
 [bounded-real](../schemas/dlti-bounded-real.schema.json),
+[continuous bounded-real](../schemas/ctlti-bounded-real.schema.json),
 [continuous-time Lyapunov](../schemas/ctlti-lyapunov.schema.json),
 [pipe network](../schemas/pipe-network.schema.json),
 [DC power flow](../schemas/dc-power-flow.schema.json),
