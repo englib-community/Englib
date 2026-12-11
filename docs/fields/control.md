@@ -13,6 +13,8 @@
 | `Control.HTwo` | performance under random disturbances: the `H₂` norm (energy of the impulse responses, mean square output under white noise) | free motions: `Σ |z|² ≤ V(x₀)`; impulse responses: **total energy `≤ ν`** for every horizon |
 | `Control.HTwo.Continuous` | the same in continuous time (`D = 0`) | `∫₀ᵀ |C x|² ≤ V(x(0))`; `Σ_j ∫₀ᵀ |z_j|² ≤ ν` |
 | `Control.HInfinity.Continuous` | the same in continuous time, `ẋ = A x + B w` | `V̇ + |z|² ≤ γ² |w|²`; from rest, `∫₀ᵀ |z|² ≤ γ² ∫₀ᵀ |w|²` for every continuous disturbance |
+| `Control.Passivity` | passivity: a system that cannot create energy (force in, velocity out), with input and output excesses `ν`, `ρ` | `V(x⁺) ≤ V(x) + 2 w·z − ν|w|² − ρ|z|²`; from rest, **`0 ≤ Σ w · z`** for every input and horizon |
+| `Control.Passivity.Continuous` | the same in continuous time (the positive-real lemma) | `V̇ ≤ 2 w·z − ν|w|² − ρ|z|²`; from rest, `0 ≤ ∫₀ᵀ w · z` for every continuous input |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
 | `Control.Interlock` | a guard interlock on a machine | **whatever the buttons, the machine never runs with the guard open** |

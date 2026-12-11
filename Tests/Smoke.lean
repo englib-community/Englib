@@ -981,6 +981,54 @@ def lagH2 : StateSpace.CTH2Cert (Fin 1) ℚ where
 /-- Kernel-checked validity. -/
 theorem lagH2_valid : lagH2.Valid lagPlant := by decide +kernel
 
+/-! ## Passivity -/
+
+/-- A passivity certificate for `ẋ = −x + w`, `z = x` with output excess `ρ = 2`: `P = 1`
+makes the passivity matrix `[[2 − ρ, 1 − P], [1 − P, 0]]` exactly zero. -/
+def lagPas : StateSpace.CTPassivityCert (Fin 1) (Fin 1) ℚ where
+  P := !![1]
+  nu := 0
+  rho := 2
+  L₀ := !![1]
+  D₀ := ![1]
+  L := 1
+  D := 0
+
+/-- Kernel-checked validity. -/
+theorem lagPas_valid : lagPas.Valid lagPlant := by decide +kernel
+
+/-- An output excess larger than the true one, `ρ = 3`, is refused. -/
+example : ¬ ({ lagPas with rho := 3 } :
+    StateSpace.CTPassivityCert (Fin 1) (Fin 1) ℚ).Valid lagPlant := by decide +kernel
+
+/-- `x[k+1] = x[k]/2 + w[k]`, `z[k] = x[k]/4 + w[k]`: a digital filter with a direct term. -/
+def filterPlant : StateSpace ℚ (Fin 1) (Fin 1) (Fin 1) := ⟨!![1/2], !![1], !![1/4], !![1]⟩
+
+/-- A passivity certificate with input excess `ν = 1`: `P = 1/2` makes the passivity matrix
+`[[3P/4, 1/4 − P/2], [1/4 − P/2, 1 − P]] = diag(3/8, 1/2)`. -/
+def filterPas : StateSpace.PassivityCert (Fin 1) (Fin 1) ℚ where
+  P := !![1/2]
+  nu := 1
+  rho := 0
+  L₀ := !![1]
+  D₀ := ![1/2]
+  L := 1
+  D := Sum.elim ![3/8] ![1/2]
+
+/-- Kernel-checked validity. -/
+theorem filterPas_valid : filterPas.Valid filterPlant := by decide +kernel
+
+/-- Hence, from rest, `Σ w² ≤ 2 Σ w z` for every input and every horizon. -/
+example (w : ℕ → Fin 1 → ℚ) (N : ℕ) :
+    1 * ∑ k ∈ Finset.range N, w k ⬝ᵥ w k +
+        0 * ∑ k ∈ Finset.range N, filterPlant.outputs 0 w k ⬝ᵥ filterPlant.outputs 0 w k ≤
+      2 * ∑ k ∈ Finset.range N, w k ⬝ᵥ filterPlant.outputs 0 w k :=
+  filterPas_valid.passive w N
+
+/-- An input excess above the true limit `5/3`, `ν = 2`, is refused. -/
+example : ¬ ({ filterPas with nu := 2 } :
+    StateSpace.PassivityCert (Fin 1) (Fin 1) ℚ).Valid filterPlant := by decide +kernel
+
 /-- `x[k+1] = x[k]/2 + w[k]`, `|w[k]| ≤ 1/10`: `P = 4/3`, `ε = 1`, `ρ = 1/2`,
 `η = 1/2` (so `ρ' = 3/4`, `γ = 1/75`, ultimate bound `x² ≤ 4/25`). -/
 def halfJson (eta : String) : String :=

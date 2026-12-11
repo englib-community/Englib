@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dlti-passivity.schema.json",
+  "title": "Englib passivity certificate: x[k+1] = A x + B w, z = C x + D w (as many outputs as inputs) is passive with input excess nu and output excess rho",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "C",
+    "D",
+    "P",
+    "nu",
+    "rho",
+    "L0",
+    "D0",
+    "LM",
+    "DM"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dlti-passivity"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix"
+    },
+    "B": {
+      "$ref": "#/$defs/matrix"
+    },
+    "C": {
+      "$ref": "#/$defs/matrix",
+      "description": "Output matrix, m x n: one output per input, so that w . z is a power."
+    },
+    "D": {
+      "$ref": "#/$defs/matrix"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix",
+      "description": "Storage matrix: V(x) = x^T P x is the stored energy."
+    },
+    "nu": {
+      "$ref": "#/$defs/rat",
+      "description": "The input excess (0 for plain passivity; negative bounds a shortage)."
+    },
+    "rho": {
+      "$ref": "#/$defs/rat",
+      "description": "The output excess (0 for plain passivity; negative bounds a shortage)."
+    },
+    "L0": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D0": {
+      "$ref": "#/$defs/vector"
+    },
+    "LM": {
+      "$ref": "#/$defs/matrix",
+      "description": "Factor of the (n + m) x (n + m) passivity matrix (states first, then inputs)."
+    },
+    "DM": {
+      "$ref": "#/$defs/vector"
+    }
+  }
+}

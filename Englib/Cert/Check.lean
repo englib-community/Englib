@@ -45,6 +45,7 @@ public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
+public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -180,7 +181,8 @@ The `kind` field selects the certificate kind:
 `dlti-switched-lyapunov` and `ctlti-lyapunov` (see
 `Englib/Cert/Core/Dynamics/Lyapunov.lean`), `dlti-bounded-real` and `ctlti-bounded-real`
 (see `Englib/Cert/Control/HInfinity.lean` and `Englib/Cert/Control/HInfinity/`), `dlti-h2`
-and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), and
+and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlti-passivity`
+(see `Englib/Cert/Control/Passivity.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -272,6 +274,8 @@ def usage : String :=
   "  kind = ctlti-bounded-real: the same for dx/dt = A x + B w, z = C x + D w\n" ++
   "  kind = dlti-h2 / ctlti-h2: squared H2 norm (energy of the impulse responses, mean\n" ++
   "                          square output under unit white noise) is at most nu\n" ++
+  "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
+  "                          the energy put in, sum or integral of w . z, is never negative)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -1043,6 +1047,27 @@ def run (args : List String) : IO UInt32 := do
           (s!"  (squared H2 norm at most nu = {nu} (norm ≈ {norm}): the impulse responses " ++
             s!"z_j from rest have total energy, sum over j of {energy}, at most nu; " ++
             s!"states = {n}, inputs = {m}, outputs = {p})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-passivity" || kind == "ctlti-passivity" then
+      let res : Except String (ℚ × ℚ × ℕ × ℕ) :=
+        if kind == "dlti-passivity" then
+          (verifyPassivityJson contents).map fun V => (V.cert.nu, V.cert.rho, V.n, V.m)
+        else (verifyCTPassivityJson contents).map fun V => (V.cert.nu, V.cert.rho, V.n, V.m)
+      match res with
+      | .ok (nu, rho, n, m) =>
+        let (s, ww, zz) := if kind == "dlti-passivity" then
+            ("sum over k of", "sum |w_k|^2", "sum |z_k|^2")
+          else ("integral of", "integral of |w|^2", "integral of |z|^2")
+        let verdict := if nu = 0 ∧ rho = 0 then "passive"
+          else if 0 ≤ nu ∧ 0 ≤ rho then "strictly-passive" else "passive-with-shortage"
+        report true [("kind", kind), ("verdict", verdict), ("states", n), ("ports", m),
+          ("nu", toString nu), ("rho", toString rho)]
+          (s!"  ({verdict}: from rest, nu {ww} + rho {zz} ≤ 2 {s} w . z for every input, " ++
+            s!"nu = {nu}, rho = {rho}" ++
+            (if 0 ≤ nu ∧ 0 ≤ rho then "; the system never gives back more energy than it " ++
+              "received" else "") ++ s!"; states = {n}, ports = {m})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

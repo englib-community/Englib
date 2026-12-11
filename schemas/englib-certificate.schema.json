@@ -48,6 +48,7 @@
         "ctlti-bounded-real",
         "ctlti-h2",
         "ctlti-lyapunov",
+        "ctlti-passivity",
         "dc-power-flow",
         "deadweight",
         "derating",
@@ -57,6 +58,7 @@
         "dlti-bounded-real",
         "dlti-h2",
         "dlti-lyapunov",
+        "dlti-passivity",
         "dlti-switched-lyapunov",
         "dosing",
         "draught",
@@ -795,6 +797,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "ctlti-passivity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ctlti-passivity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "dc-power-flow"
           }
         }
@@ -921,6 +938,21 @@
       },
       "then": {
         "$ref": "dlti-lyapunov.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-passivity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-passivity.schema.json"
       }
     },
     {

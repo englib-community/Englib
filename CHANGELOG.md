@@ -6,6 +6,19 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Passivity certificates: a system that cannot create energy. `Control.Passivity` and
+  `Control.Passivity.Continuous` (the positive-real lemma): a certificate (`P ≽ 0` and the
+  passivity matrix `≽ 0`) proves the dissipation inequality for the supply rate
+  `2 w · z − ν |w|² − ρ |z|²` and, from rest, `ν Σ |w|² + ρ Σ |z|² ≤ 2 Σ w · z` for every
+  input and horizon (`PassivityCert.Valid.passive`; over `ℝ`, `CTPassivityCert.Valid.passive`
+  for every continuous input), so `0 ≤ Σ w · z` when `ν, ρ ≥ 0`. New certificate kinds
+  `dlti-passivity` and `ctlti-passivity` (schemas, checker naming the input or state where the
+  energy balance fails, Python producers `passivity_certificate` and
+  `ct_passivity_certificate`), example `examples/python/passivity.py` (a mechanism whose
+  physical energy is recovered as the storage, a two-mass chain with collocated and
+  non-collocated sensors, a digital virtual damper). The floating-point Riccati solver of the
+  `H∞` producers now takes any quadratic supply (`_supply_riccati`); the `H∞` certificates are
+  unchanged.
 - `H₂` certificates: how strongly a system responds to random disturbances. `Control.HTwo`
   and `Control.HTwo.Continuous`: a certificate (`P ≽ 0`, the Lyapunov-type matrix
   `≽ 0`, `trace(BᵀPB + DᵀD) ≤ ν`) bounds the output energy of every free motion by `V(x₀)`

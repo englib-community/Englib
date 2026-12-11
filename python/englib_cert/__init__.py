@@ -17,6 +17,8 @@ kind                      producer
 ``ctlti-bounded-real``    ``ct_bounded_real_certificate`` (``ct_hinf_norm_estimate``)
 ``dlti-h2``               ``h2_certificate``
 ``ctlti-h2``              ``ct_h2_certificate``
+``dlti-passivity``        ``passivity_certificate``
+``ctlti-passivity``       ``ct_passivity_certificate``
 ``pipe-network``          ``pipe_network_certificate`` (``PipeNetwork``)
 ``dc-power-flow``         ``dc_power_flow_certificate`` (``DCGrid``; N−1, generators)
 ``vibration-frequency``   ``frequency_certificate``
@@ -895,27 +897,42 @@ BR_ROUND_DENOMINATOR = 10**6
 
 def _br_riccati(A, B, C, D, g2: float, delta: float = BR_DELTA):
     """The storage matrix ``P`` of the bounded-real lemma for ``γ² = g2``, in floating point:
-    the stabilising solution of ``P = AᵀPA + Q + X R⁻¹ Xᵀ``, ``X = AᵀPB + CᵀD``,
-    ``R = γ² I − BᵀPB − DᵀD``, ``Q = CᵀC + δI``, by the structure-preserving doubling
-    algorithm (quadratic convergence). ``None`` when it fails or the result does not satisfy
-    ``R ≻ 0`` (then ``γ`` is too small)."""
-    import math
-    n, m = len(A), len(B[0])
+    ``_supply_riccati`` with the supply ``γ² |w|² − |C x + D w|²``. ``None`` when it fails
+    (then ``γ`` is too small)."""
     f = lambda X: [[float(v) for v in row] for row in X]
     A, B, C, D = f(A), f(B), f(C), f(D)
+    T = _transpose
+    CtC, CtD, DtD = _matmul(T(C), C), _matmul(T(C), D), _matmul(T(D), D)
+    m = len(B[0])
+    return _supply_riccati(A, B, [[-v for v in row] for row in CtC],
+                           [[-v for v in row] for row in CtD],
+                           [[g2 * (i == j) - v for j, v in enumerate(row)]
+                            for i, row in enumerate(DtD)], delta)
+
+
+def _supply_riccati(A, B, Qh, Sh, Rh, delta: float = BR_DELTA):
+    """A storage matrix ``P`` for the quadratic supply ``s(x, w) = xᵀQ̂x + 2xᵀŜw + wᵀR̂w`` of
+    ``x[k+1] = A x + B w``, in floating point: the stabilising solution of
+    ``P = AᵀPA + Q + X R⁻¹ Xᵀ``, ``X = AᵀPB − Ŝ``, ``R = R̂ − BᵀPB``, ``Q = −Q̂ + δI``, by
+    the structure-preserving doubling algorithm (quadratic convergence), so that
+    ``V(x⁺) − V(x) ≤ s(x, w) − δ|x|²``. ``None`` when it fails or the result does not satisfy
+    ``R ≻ 0`` and ``P ≻ 0``."""
+    import math
+    n = len(A)
+    f = lambda X: [[float(v) for v in row] for row in X]
+    A, B, Qh, Sh, Rh = f(A), f(B), f(Qh), f(Sh), f(Rh)
     I = [[float(i == j) for j in range(n)] for i in range(n)]
     add = lambda X, Y: [[u + v for u, v in zip(r, q)] for r, q in zip(X, Y)]
     sub = lambda X, Y: [[u - v for u, v in zip(r, q)] for r, q in zip(X, Y)]
     T = _transpose
-    # standard form with Rbar = −(γ² I − DᵀD) and cross term S = CᵀD
-    Rb = [[-(g2 * (i == j)) + v for j, v in enumerate(row)]
-          for i, row in enumerate(_matmul(T(D), D))]
+    # standard form with Rbar = −R̂ and cross term S = −Ŝ
+    Rb = [[-v for v in row] for row in Rh]
     try:
         Rbi = _inverse_float(Rb)
     except ValueError:
         return None
-    S = _matmul(T(C), D)
-    Q = add(_matmul(T(C), C), [[delta * v for v in row] for row in I])
+    S = [[-v for v in row] for row in Sh]
+    Q = add([[-v for v in row] for row in Qh], [[delta * v for v in row] for row in I])
     Ak = sub(A, _matmul(_matmul(B, Rbi), T(S)))
     Gk = _matmul(_matmul(B, Rbi), T(B))
     Hk = sub(Q, _matmul(_matmul(S, Rbi), T(S)))
@@ -939,8 +956,7 @@ def _br_riccati(A, B, C, D, g2: float, delta: float = BR_DELTA):
         return None
     P = [[(Hk[i][j] + Hk[j][i]) / 2 for j in range(n)] for i in range(n)]
     BtPB = _matmul(_matmul(T(B), P), B)
-    R = [[g2 * (i == j) - BtPB[i][j] - v for j, v in enumerate(row)]
-         for i, row in enumerate(_matmul(T(D), D))]
+    R = sub(Rh, BtPB)
     try:
         _cholesky_float(R)
         _cholesky_float(P)
@@ -1160,6 +1176,161 @@ def ct_h2_certificate(A, B, C, eps: Fraction = H2_EPSILON) -> dict:
     M = [[eps * (i == j) for j in range(n)] for i in range(n)]
     D = [[Fraction(0)] * m for _ in range(p)]
     return _h2_cert("ctlti-h2", A, B, C, D, P, M)
+
+#: small shortages ``ε`` subtracted from ``ν`` in the floating-point solve only, so that it
+#: stays regular when the system has no margin to spare; the exact check never uses them
+PAS_SHORTAGES = (0.0, 1e-8, 1e-6, 1e-4)
+#: denominators tried, in order, to round the floating-point ``P``: fine rounding keeps a
+#: strict margin, coarse rounding recovers an exact storage that is unique (with ``D = 0``
+#: and damping on few states, ``P B = Cᵀ`` and a singular dissipation leave no slack, and
+#: simple rational data often have a simple rational ``P``, such as the physical energy)
+PAS_ROUND_DENOMINATORS = (10**9, 10**6, 10**4, 10**2)
+
+
+def _ldl_psd(M: Mat) -> tuple[Mat, list[Fraction]]:
+    """Exact ``M = L·diag(D)·Lᵀ`` with ``D ≥ 0`` for a symmetric positive *semi*definite
+    ``M``: a zero pivot is accepted when the rest of its column is zero too. Raises
+    ``ValueError`` otherwise."""
+    n = len(M)
+    L = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    D = [Fraction(0)] * n
+    for j in range(n):
+        D[j] = M[j][j] - sum((L[j][k] ** 2 * D[k] for k in range(j)), Fraction(0))
+        if D[j] < 0:
+            raise ValueError(f"not positive semidefinite (pivot {j} = {D[j]})")
+        for i in range(j + 1, n):
+            r = M[i][j] - sum((L[i][k] * L[j][k] * D[k] for k in range(j)), Fraction(0))
+            if D[j] == 0:
+                if r != 0:
+                    raise ValueError(f"not positive semidefinite (zero pivot {j})")
+            else:
+                L[i][j] = r / D[j]
+    return L, D
+
+
+def _pas_matrix(A, B, C, D, P, nu, rho, continuous: bool):
+    """Exact passivity matrix ``[[S − ρCᵀC, Cᵀ − X − ρCᵀD], [·, D + Dᵀ − Y − νI − ρDᵀD]]``
+    with ``S = P − AᵀPA``, ``X = AᵀPB``, ``Y = BᵀPB`` (discrete) or ``S = −(AᵀP + PA)``,
+    ``X = PB``, ``Y = 0`` (continuous)."""
+    n, m = len(A), len(B[0])
+    T = _transpose
+    if continuous:
+        AtP, PA = _matmul(T(A), P), _matmul(P, A)
+        S = [[-(AtP[i][j] + PA[i][j]) for j in range(n)] for i in range(n)]
+        X = _matmul(P, B)
+        Y = [[Fraction(0)] * m for _ in range(m)]
+    else:
+        AtPA = _matmul(_matmul(T(A), P), A)
+        S = [[P[i][j] - AtPA[i][j] for j in range(n)] for i in range(n)]
+        X = _matmul(_matmul(T(A), P), B)
+        Y = _matmul(_matmul(T(B), P), B)
+    CtC, CtD, DtD = _matmul(T(C), C), _matmul(T(C), D), _matmul(T(D), D)
+    TL = [[S[i][j] - rho * CtC[i][j] for j in range(n)] for i in range(n)]
+    TR = [[C[j][i] - X[i][j] - rho * CtD[i][j] for j in range(m)] for i in range(n)]
+    BR = [[D[i][j] + D[j][i] - Y[i][j] - nu * (i == j) - rho * DtD[i][j] for j in range(m)]
+          for i in range(m)]
+    return [TL[i] + TR[i] for i in range(n)] + [T(TR)[i] + BR[i] for i in range(m)]
+
+
+def _project_pb(P, B, C):
+    """The symmetric matrix nearest to ``P`` with ``P B = Cᵀ`` exactly (when ``BᵀB`` is
+    invertible and ``C B`` symmetric): a passive system with a singular ``D + Dᵀ − νI``
+    needs that equality. ``None`` when it does not exist."""
+    T = _transpose
+    n = len(P)
+    try:
+        Gi = inverse(_matmul(T(B), B))
+    except (ValueError, ZeroDivisionError):
+        return None
+    E = [[C[j][i] - v for j, v in enumerate(row)] for i, row in enumerate(_matmul(P, B))]
+    K = _matmul(B, Gi)                                   # B (BᵀB)⁻¹
+    BtE = _matmul(T(B), E)
+    if any(BtE[i][j] != BtE[j][i] for i in range(len(BtE)) for j in range(len(BtE))):
+        return None
+    D1 = _matmul(E, T(K))
+    D2 = _matmul(_matmul(K, BtE), T(K))
+    return [[P[i][j] + D1[i][j] + D1[j][i] - D2[i][j] for j in range(n)] for i in range(n)]
+
+
+def _passivity_certificate(kind, A, B, C, D, nu, rho, P, continuous):
+    A, B, C, D = (_frac_matrix(X) for X in (A, B, C, D))
+    n, m = len(A), len(B[0])
+    if len(C) != m or len(D) != m or any(len(r) != m for r in D):
+        raise ValueError("passivity needs as many outputs as inputs (C is m x n, D is m x m)")
+    nu, rho = Fraction(nu), Fraction(rho)
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+
+    def attempt(P):
+        P = [[(P[i][j] + P[j][i]) / 2 for j in range(n)] for i in range(n)]
+        for cand in (P, _project_pb(P, B, C)):
+            if cand is None:
+                continue
+            try:
+                L0, D0 = _ldl_psd(cand)
+                LM, DM = _ldl_psd(_pas_matrix(A, B, C, D, cand, nu, rho, continuous))
+            except ValueError:
+                continue
+            return {"kind": kind, "A": q(A), "B": q(B), "C": q(C), "D": q(D), "P": q(cand),
+                    "nu": _rat(nu), "rho": _rat(rho), "L0": q(L0), "D0": [_rat(x) for x in D0],
+                    "LM": q(LM), "DM": [_rat(x) for x in DM]}
+        return None
+
+    if P is not None:
+        cert = attempt(_frac_matrix(P))
+        if cert is None:
+            raise ValueError("the supplied P does not prove passivity with these excesses")
+        return cert
+    Af, Bf, Cf, Df = _cayley(A, B, C, D) if continuous else (
+        [[float(v) for v in row] for row in X] for X in (A, B, C, D))
+    T = _transpose
+    CtC, CtD, DtD = _matmul(T(Cf), Cf), _matmul(T(Cf), Df), _matmul(T(Df), Df)
+    r = float(rho)
+    Qh = [[-r * v for v in row] for row in CtC]
+    Sh = [[Cf[j][i] - r * CtD[i][j] for j in range(m)] for i in range(n)]
+    for eps in PAS_SHORTAGES:
+        nus = float(nu) - eps
+        Rh = [[Df[i][j] + Df[j][i] - nus * (i == j) - r * DtD[i][j] for j in range(m)]
+              for i in range(m)]
+        for delta in CT_DELTAS:
+            Pf = _supply_riccati(Af, Bf, Qh, Sh, Rh, delta)
+            if Pf is None:
+                continue
+            for den in PAS_ROUND_DENOMINATORS:
+                cert = attempt([[Fraction(v).limit_denominator(den) for v in row]
+                                for row in Pf])
+                if cert is not None:
+                    return cert
+    raise ValueError(f"no passivity certificate with nu = {nu}, rho = {rho} "
+                     "(try smaller excesses, or supply P)")
+
+
+def passivity_certificate(A, B, C, D, nu=0, rho=0, P=None) -> dict:
+    """Build a ``dlti-passivity`` certificate: ``x[k+1] = A x + B w``, ``z = C x + D w`` (as
+    many outputs as inputs) is passive with input excess ``ν`` and output excess ``ρ``:
+    from rest, ``ν Σ|w|² + ρ Σ|z|² ≤ 2 Σ w·z``.
+
+    ``P`` comes from a floating-point Riccati solver for the passivity supply
+    (``_supply_riccati``, ``PAS_SHORTAGES``, ``CT_DELTAS``), rounded to fractions (``PAS_ROUND_DENOMINATORS``); both factorisations are then
+    computed exactly, so the checker never trusts the floats. You may supply ``P`` instead
+    (for example the physical energy). A discrete passive system needs ``D + Dᵀ`` large
+    enough: with ``D = 0`` only ``ν ≤ 0`` and ``BᵀPB = 0`` are possible. Raises
+    ``ValueError`` when no certificate is found."""
+    return _passivity_certificate("dlti-passivity", A, B, C, D, nu, rho, P, False)
+
+
+def ct_passivity_certificate(A, B, C, D, nu=0, rho=0, P=None) -> dict:
+    """Build a ``ctlti-passivity`` certificate: ``ẋ = A x + B w``, ``z = C x + D w`` (as many
+    outputs as inputs) is passive with input excess ``ν`` and output excess ``ρ``: from rest,
+    ``ν ∫|w|² + ρ ∫|z|² ≤ 2 ∫ w·z``.
+
+    As ``passivity_certificate``, through the Cayley transform (``_cayley``). With ``D = 0``
+    (a force driving a mechanism, measured by its velocity) the exact ``P`` must satisfy
+    ``P B = Cᵀ``: the rounded ``P`` is projected onto that equality (``_project_pb``)
+    before the exact check. You may supply ``P`` instead (for example the physical energy,
+    ``diag(k, m)`` for a spring ``k`` and a mass ``m``). Supplying it is the way when the
+    system has no margin to spare (damping on a few states only, several modes): the
+    floating-point solve then converges too slowly to round onto the exact storage."""
+    return _passivity_certificate("ctlti-passivity", A, B, C, D, nu, rho, P, True)
 
 def ultimate_bound(cert: dict) -> Fraction:
     """Exact ultimate bound ``(1 + 1/η) γ / ((1 − (1 + η) ρ) ε)`` on every

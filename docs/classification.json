@@ -498,6 +498,8 @@
     "Control.HTwo": "400705",
     "Control.HTwo.Continuous": "400705",
     "Control.Kalman": "400705",
+    "Control.Passivity": "400705",
+    "Control.Passivity.Continuous": "400705",
     "Control.MotionProfile": "400707",
     "Control.MotionScaling": "400709",
     "Control.Myoelectric": "400704",

@@ -169,6 +169,22 @@ The exact continuous value is `1/(4 ζ ω₀³)`.
 | `invalid_h2_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
 | `invalid_h2_ct_feedthrough.json` | rejected: continuous time with `D ≠ 0` (infinite `H₂` norm) |
 
+## Passivity: systems that cannot create energy
+
+`python/passivity.py` certifies that pushing on a mechanism with a force and measuring the
+velocity at the same point never gives back more energy than was put in (`0 ≤ Σ w · z` from
+rest), with input and output excesses `ν`, `ρ` as margins.
+
+| File | Outcome |
+|---|---|
+| `valid_passivity_ct_mechanism.json` | mass, spring `k = 4`, damper `c = 0.2`: passive; the storage found is the physical energy `4 q² + v²` |
+| `valid_passivity_ct_mechanism_excess.json` | the same with the exact output excess `ρ = 2c = 0.4` |
+| `valid_passivity_ct_two_mass.json` | two masses, damper on the second, force and sensor on the first (collocated); storage supplied: the physical energy |
+| `valid_passivity_digital_damper.json` | digital filter used as a virtual damper: input excess `ν = 1.65`, 99 % of the exact `5/3` |
+| `invalid_passivity_ct_noncollocated.json` | rejected: the sensor moved to the second mass (not passive) |
+| `invalid_passivity_ct_excess_too_large.json` | rejected: claims an output excess 10 % above `2c` |
+| `invalid_passivity_nu_too_large.json` | rejected: claims an input excess 10 % above the exact `5/3` |
+
 ## Lyapunov certificates (control)
 
 `python/lyapunov.py` certifies three discrete-time systems: a forward-Euler
