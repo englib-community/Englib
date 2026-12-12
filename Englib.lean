@@ -114,6 +114,7 @@ public import Englib.Cert.Core.Dynamics.Lyapunov.SOSDiscrete
 public import Englib.Cert.Core.Equations
 public import Englib.Cert.Core.FaultTree
 public import Englib.Cert.Core.FlowBalance
+public import Englib.Cert.Core.FormulaCases
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.ModalCombination
@@ -322,6 +323,7 @@ public import Englib.Control.Sector.Continuous
 public import Englib.Control.Sector.Popov
 public import Englib.Core.Bounds
 public import Englib.Core.Calculus
+public import Englib.Core.CaseTable
 public import Englib.Core.Catalog
 public import Englib.Core.Compliance
 public import Englib.Core.Country

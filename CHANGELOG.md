@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Case tables of formulas (`formula-cases`, `Core.CaseTable`): a design rule written as cases on
+  ranges of its inputs. Proved: **exactly one case applies at every real point of the domain**
+  (an exact finite check on the ends and the midpoints between them); each formula has a range
+  on its region (no division by zero there) and stays within limits; it strictly increases or
+  decreases with an input; two cases meet with a jump of at most a tolerance (0: continuous).
+  Messages name the point of a gap or an overlap. Python `formula_cases_certificate`, `case`,
+  `when`; new example `formula_cases.py`.
 - Modal combination (`modal-combination`, `Core.ModalCombination`): SRSS and CQC with Der
   Kiureghian's correlation; `0 ≤ ρ ≤ 1`, `ρ(1) = 1` and the symmetry in `β` and `1/β` proved;
   the checker brackets every `ρ` between exact rationals and **proves that each combined value

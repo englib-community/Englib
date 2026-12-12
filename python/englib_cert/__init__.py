@@ -6934,3 +6934,4 @@ from .section import polygon_section_certificate, section_properties  # noqa: E4
 from .rc import (ConcreteLaw, SteelLaw, rc_interaction_certificate,  # noqa: E402,F401
                  rc_section_forces, rc_ultimate_planes)
 from .modal import cqc, modal_combination_certificate, srss  # noqa: E402,F401
+from .cases import case, formula_cases_certificate, when  # noqa: E402,F401

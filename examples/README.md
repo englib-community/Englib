@@ -375,6 +375,13 @@ country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 `python/beam_frame.py`: a timber beam and two frames, accepted, and wrong variants, refused.
 All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid_frame_*.json`.
 
+## Case tables of formulas
+
+`python/formula_cases.py`: an invented reduction factor in two cases of slenderness, with an
+imperfection factor: no gap or overlap, defined and between 0 and 1, falling with slenderness,
+and continuous where the cases meet, accepted; a gap, an overlap, a jump at the join, a wrong
+direction and a division by zero, refused. Files: `*_cases_*.json`.
+
 ## Combining modal peaks (SRSS, CQC)
 
 `python/modal_combination.py`: a building with two close modes. The CQC values of its base

@@ -88,6 +88,7 @@
         "following",
         "footing",
         "forced-vibration",
+        "formula-cases",
         "frame",
         "frequency-bands",
         "grade",
@@ -1403,6 +1404,21 @@
       },
       "then": {
         "$ref": "forced-vibration.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "formula-cases"
+          }
+        }
+      },
+      "then": {
+        "$ref": "formula-cases.schema.json"
       }
     },
     {

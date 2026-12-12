@@ -314,7 +314,7 @@ def Admissible (e0 k εcu εsu : K) : Prop :=
   (∀ l ∈ S.layers, e0 + k * l.top ≤ εcu ∧ e0 + k * l.bottom ≤ εcu) ∧
     ∀ b ∈ S.bars, -εsu ≤ e0 + k * b.depth ∧ e0 + k * b.depth ≤ εsu
 
-instance [DecidableEq K] (e0 k εcu εsu : K) : Decidable (S.Admissible e0 k εcu εsu) := by
+instance (e0 k εcu εsu : K) : Decidable (S.Admissible e0 k εcu εsu) := by
   unfold Admissible; infer_instance
 
 /-- **In an admissible plane, the concrete strain is at most `εcu` at every depth of every

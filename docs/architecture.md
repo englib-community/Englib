@@ -23,7 +23,7 @@ Cert (mirrors the tree above)
            Mechanical.Fluid.{Pump, Turbulent}, Chemical.Flash, Civil.Building.HeatLoss,
            Civil.Geotech.Footing, Electrical.Control.Drift, Electrical.Power.Storage, Mechanical.Thermal.HeatExchanger,
            Finance.CashFlow, Civil.Concrete.Interaction, Core.PolygonSection,
-           Core.ModalCombination
+           Core.ModalCombination, Core.FormulaCases
 
 Cert.Check imports all Cert.* checkers; CheckCert.lean (run by scripts/englib-check) calls it.
 ```

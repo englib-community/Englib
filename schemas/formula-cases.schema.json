@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/formula-cases.schema.json",
+  "title": "Englib case table of formulas: complete, disjoint, defined, monotone, continuous at joins",
+  "description": "Structural shape only; formulas are written as for robust. See docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inputs",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "formula-cases"
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "lo",
+          "hi"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "lo": {
+            "$ref": "#/$defs/rat"
+          },
+          "hi": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "when",
+          "formula"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "when": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "input"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "input": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "gt": {
+                  "$ref": "#/$defs/rat"
+                },
+                "ge": {
+                  "$ref": "#/$defs/rat"
+                },
+                "lt": {
+                  "$ref": "#/$defs/rat"
+                },
+                "le": {
+                  "$ref": "#/$defs/rat"
+                }
+              }
+            }
+          },
+          "formula": {},
+          "low": {
+            "$ref": "#/$defs/rat"
+          },
+          "high": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "monotone": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "input",
+          "direction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "direction": {
+            "enum": [
+              "increasing",
+              "decreasing"
+            ]
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "The cases it is claimed for (default all)."
+          }
+        }
+      }
+    },
+    "joins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "between",
+          "input",
+          "at",
+          "tolerance"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "between": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "input": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "$ref": "#/$defs/rat"
+          },
+          "tolerance": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "split": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

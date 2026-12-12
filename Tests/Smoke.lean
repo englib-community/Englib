@@ -3148,3 +3148,11 @@ example : 8074520 / 10 ^ 7 ≤ rhoLo (1 / 20) (21 / 20) ∧
     rhoHi (1 / 20) (21 / 20) ≤ 8074521 / 10 ^ 7 ∧
     rhoHi (1 / 20) (21 / 20) - rhoLo (1 / 20) (21 / 20) ≤ 3 / 10 ^ 12 := by
   decide +kernel
+
+/-! ## Case tables: no gap, no overlap -/
+
+open CaseTable in
+/-- `x ≤ 1` and `1 < x` cover `[0, 2]` exactly once; `x < 1` and `1 < x` leave a gap at 1. -/
+example : partitionOk #[⟨0, 2⟩] [[⟨0, none, some (1, false)⟩], [⟨0, some (1, true), none⟩]] ∧
+    partitionOk #[⟨0, 2⟩] [[⟨0, none, some (1, true)⟩], [⟨0, some (1, true), none⟩]] = false := by
+  decide +kernel

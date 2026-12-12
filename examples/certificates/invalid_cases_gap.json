@@ -1,0 +1,189 @@
+{
+ "kind": "formula-cases",
+ "inputs": [
+  {
+   "name": "slenderness",
+   "lo": {
+    "num": 0,
+    "den": 1
+   },
+   "hi": {
+    "num": 3,
+    "den": 1
+   }
+  },
+  {
+   "name": "imperfection",
+   "lo": {
+    "num": 1,
+    "den": 5
+   },
+   "hi": {
+    "num": 4,
+    "den": 5
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "stocky",
+   "when": [
+    {
+     "input": 0,
+     "lt": {
+      "num": 1,
+      "den": 5
+     }
+    }
+   ],
+   "formula": {
+    "op": "add",
+    "args": [
+     {
+      "const": {
+       "num": 1,
+       "den": 1
+      }
+     },
+     {
+      "op": "mul",
+      "args": [
+       {
+        "const": {
+         "num": 0,
+         "den": 1
+        }
+       },
+       {
+        "input": 0
+       }
+      ]
+     }
+    ]
+   },
+   "low": {
+    "num": 0,
+    "den": 1
+   },
+   "high": {
+    "num": 1,
+    "den": 1
+   }
+  },
+  {
+   "name": "slender",
+   "when": [
+    {
+     "input": 0,
+     "gt": {
+      "num": 1,
+      "den": 5
+     }
+    }
+   ],
+   "formula": {
+    "op": "div",
+    "args": [
+     {
+      "const": {
+       "num": 1,
+       "den": 1
+      }
+     },
+     {
+      "op": "add",
+      "args": [
+       {
+        "op": "add",
+        "args": [
+         {
+          "const": {
+           "num": 1,
+           "den": 1
+          }
+         },
+         {
+          "op": "mul",
+          "args": [
+           {
+            "input": 1
+           },
+           {
+            "op": "sub",
+            "args": [
+             {
+              "input": 0
+             },
+             {
+              "const": {
+               "num": 1,
+               "den": 5
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "op": "pow",
+        "args": [
+         {
+          "op": "sub",
+          "args": [
+           {
+            "input": 0
+           },
+           {
+            "const": {
+             "num": 1,
+             "den": 5
+            }
+           }
+          ]
+         }
+        ],
+        "n": 2
+       }
+      ]
+     }
+    ]
+   },
+   "low": {
+    "num": 0,
+    "den": 1
+   },
+   "high": {
+    "num": 1,
+    "den": 1
+   }
+  }
+ ],
+ "monotone": [
+  {
+   "input": 0,
+   "direction": "decreasing",
+   "cases": [
+    1
+   ]
+  }
+ ],
+ "joins": [
+  {
+   "between": [
+    0,
+    1
+   ],
+   "input": 0,
+   "at": {
+    "num": 1,
+    "den": 5
+   },
+   "tolerance": {
+    "num": 0,
+    "den": 1
+   }
+  }
+ ]
+}

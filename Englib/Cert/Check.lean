@@ -60,6 +60,7 @@ public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
 public import Englib.Cert.Core.PlasticCollapse
+public import Englib.Cert.Core.FormulaCases
 public import Englib.Cert.Core.ModalCombination
 public import Englib.Cert.Core.PolygonSection
 public import Englib.Cert.Core.PotentialNetwork
@@ -955,6 +956,15 @@ def simpleKindsC (kind contents : String) :
           force and the two bending moments is safe for these sections",
         "buckling (of members, lateral-torsional, local), warping, deflections and \
           second-order effects are checked elsewhere"])
+  else if kind == "formula-cases" then some <| do
+    let V ← verifyFormulaCasesJson contents
+    pure ("table-exact",
+      s!"  ({V.cases.length} cases: exactly one applies at every point of the domain; each \
+        formula has a range on its region{if V.monotone.isEmpty then "" else
+          s!"; {V.monotone.length} monotonicity claims hold"}{if V.joins.isEmpty then "" else
+          s!"; {V.joins.length} joins within their tolerance"}; ",
+      ["that the cases and formulas are a faithful copy of the rule cited (review by a \
+          qualified person)", "that the domain covers the real cases"])
   else if kind == "modal-combination" then some <| do
     let V ← verifyModalCombinationJson contents
     pure ("bounds-exact",
