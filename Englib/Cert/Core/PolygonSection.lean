@@ -183,11 +183,6 @@ def simpleWhy (name : String) (r : Ring) : String := Id.run do
         previous one"
   return s!"{name}: not a simple ring"
 
-/-- A value for a message: exact, and rounded when the exact form is long. -/
-def exactText (q : ℚ) : String :=
-  let e := toString q
-  if e.length ≤ 30 then e else s!"{e} (about {showShort q})"
-
 /-- Compare a claimed value with the exact one (for messages). -/
 def claimCheck (name : String) (claimed exact : ℚ) : Except String Unit := do
   unless claimed = exact do

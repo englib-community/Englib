@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Reinforced concrete interaction points (`rc-interaction`, `Civil.Concrete.Interaction`): for a
+  section of concrete layers and steel bars, a parabola-rectangle concrete law and elastic-plastic
+  steel, each plane of strain gives an exact axial force and moment, **proved equal to the
+  integrals of the stresses over the section** (fundamental theorem of calculus with one-sided
+  derivatives at the kinks of the law, change of variables); strains checked within their limits.
+  No code rule is applied. Python `rc_interaction_certificate`, `rc_section_forces`,
+  `rc_ultimate_planes`; new example `rc_interaction.py`.
 - Cross-sections bounded by polygons, with holes (`polygon-section`, `Core.PolygonSection`):
   exact area, centroid, second moments about the centroid and section moduli, as sums over the
   edges; proved: triangle moments add like signed areas, the sums do not depend on the fan

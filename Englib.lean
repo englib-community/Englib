@@ -71,6 +71,7 @@ public import Englib.Cert.Chemical.Equilibrium
 public import Englib.Cert.Chemical.Flash
 public import Englib.Cert.Civil.Beam.Design
 public import Englib.Cert.Civil.Cable.Cable
+public import Englib.Cert.Civil.Concrete.Interaction
 public import Englib.Cert.Civil.Concrete.Section
 public import Englib.Cert.Civil.Construction.Lifts
 public import Englib.Cert.Civil.Frame.Equilibrium
@@ -246,6 +247,7 @@ public import Englib.Civil.Beam.Buckling
 public import Englib.Civil.Beam.Design
 public import Englib.Civil.Beam.Section
 public import Englib.Civil.Cable.Cable
+public import Englib.Civil.Concrete.Interaction
 public import Englib.Civil.Concrete.Section
 public import Englib.Civil.Construction.Earthwork
 public import Englib.Civil.Construction.Lifts

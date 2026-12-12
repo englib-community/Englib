@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/rc-interaction.schema.json",
+  "title": "Englib reinforced concrete section: axial force and moment for planes of strain",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "concrete",
+    "steel",
+    "layers",
+    "bars",
+    "reference",
+    "points"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "rc-interaction"
+    },
+    "concrete": {
+      "type": "object",
+      "required": [
+        "fc",
+        "strainPeak",
+        "strainUltimate",
+        "exponent"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fc": {
+          "$ref": "#/$defs/rat"
+        },
+        "strainPeak": {
+          "$ref": "#/$defs/rat"
+        },
+        "strainUltimate": {
+          "$ref": "#/$defs/rat"
+        },
+        "exponent": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "steel": {
+      "type": "object",
+      "required": [
+        "fy",
+        "modulus",
+        "strainUltimate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fy": {
+          "$ref": "#/$defs/rat"
+        },
+        "modulus": {
+          "$ref": "#/$defs/rat"
+        },
+        "strainUltimate": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "top",
+          "bottom",
+          "width"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "top": {
+            "$ref": "#/$defs/rat"
+          },
+          "bottom": {
+            "$ref": "#/$defs/rat"
+          },
+          "width": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "bars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "depth",
+          "area"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "$ref": "#/$defs/rat"
+          },
+          "area": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    },
+    "reference": {
+      "$ref": "#/$defs/rat",
+      "description": "Depth about which moments are taken."
+    },
+    "points": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "strainTop",
+          "slope",
+          "N",
+          "M"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "strainTop": {
+            "$ref": "#/$defs/rat",
+            "description": "Strain at depth 0 (shortening positive)."
+          },
+          "slope": {
+            "$ref": "#/$defs/rat",
+            "description": "Change of strain per unit depth."
+          },
+          "N": {
+            "$ref": "#/$defs/rat"
+          },
+          "M": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

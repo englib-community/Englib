@@ -121,17 +121,29 @@ namespace Moments
 
 variable (m n : Moments)
 
+/-- `A` of a sum. -/
 @[simp] theorem add_A : (m + n).A = m.A + n.A := rfl
+/-- `Y` of a sum. -/
 @[simp] theorem add_Y : (m + n).Y = m.Y + n.Y := rfl
+/-- `Z` of a sum. -/
 @[simp] theorem add_Z : (m + n).Z = m.Z + n.Z := rfl
+/-- `YY` of a sum. -/
 @[simp] theorem add_YY : (m + n).YY = m.YY + n.YY := rfl
+/-- `ZZ` of a sum. -/
 @[simp] theorem add_ZZ : (m + n).ZZ = m.ZZ + n.ZZ := rfl
+/-- `YZ` of a sum. -/
 @[simp] theorem add_YZ : (m + n).YZ = m.YZ + n.YZ := rfl
+/-- `A` of zero. -/
 @[simp] theorem zero_A : (0 : Moments).A = 0 := rfl
+/-- `Y` of zero. -/
 @[simp] theorem zero_Y : (0 : Moments).Y = 0 := rfl
+/-- `Z` of zero. -/
 @[simp] theorem zero_Z : (0 : Moments).Z = 0 := rfl
+/-- `YY` of zero. -/
 @[simp] theorem zero_YY : (0 : Moments).YY = 0 := rfl
+/-- `ZZ` of zero. -/
 @[simp] theorem zero_ZZ : (0 : Moments).ZZ = 0 := rfl
+/-- `YZ` of zero. -/
 @[simp] theorem zero_YZ : (0 : Moments).YZ = 0 := rfl
 
 end Moments

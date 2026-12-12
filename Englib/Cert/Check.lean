@@ -23,6 +23,7 @@ public import Englib.Cert.Chemical.Equilibrium
 public import Englib.Cert.Chemical.Flash
 public import Englib.Cert.Civil.Beam.Design
 public import Englib.Cert.Civil.Cable.Cable
+public import Englib.Cert.Civil.Concrete.Interaction
 public import Englib.Cert.Civil.Concrete.Section
 public import Englib.Cert.Civil.Frame.Equilibrium
 public import Englib.Cert.Civil.Frame.Space
@@ -953,6 +954,16 @@ def simpleKindsC (kind contents : String) :
           force and the two bending moments is safe for these sections",
         "buckling (of members, lateral-torsional, local), warping, deflections and \
           second-order effects are checked elsewhere"])
+  else if kind == "rc-interaction" then some <| do
+    let V ← verifyRCInteractionJson contents
+    pure ("points-exact",
+      s!"  ({V.points.length} planes of strain, each within the strain limits, give exactly \
+        the claimed axial forces and moments (integrals of the stresses over the section); ",
+      ["the laws of the concrete and the steel and their numbers (from a code or tests)",
+        "plane sections, no slip of the bars, no tension in the concrete; the concrete where \
+          the bars are is not subtracted",
+        "the rules of a code on the planes of strain (for example in uniform compression) \
+          are checked elsewhere"])
   else if kind == "polygon-section" then some <| do
     let V ← verifyPolygonSectionJson contents
     pure ("properties-exact",

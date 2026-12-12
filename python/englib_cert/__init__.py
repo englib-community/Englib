@@ -6931,3 +6931,5 @@ from .tri import (tri_boundary, tri_error_certificate, tri_fem, tri_goal,  # noq
                   tri_grid)
 from .frame3d import SpaceMember, space_frame_certificate  # noqa: E402,F401
 from .section import polygon_section_certificate, section_properties  # noqa: E402,F401
+from .rc import (ConcreteLaw, SteelLaw, rc_interaction_certificate,  # noqa: E402,F401
+                 rc_section_forces, rc_ultimate_planes)

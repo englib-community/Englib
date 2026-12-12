@@ -102,6 +102,12 @@ def showShort (q : ℚ) : String :=
     let sign := if q < 0 then "-" else ""
     return s!"{sign}{trim (showDec m 4)}e-{e}"
 
+/-- A value for a message: exact, followed by its short form when the exact form is long or is
+not a whole number (`5780000/7 (about 825714.285714)`). -/
+def exactText (q : ℚ) : String :=
+  let e := toString q
+  if q.den = 1 && e.length ≤ 30 then e else s!"{e} (about {showShort q})"
+
 /-- How far `v` is from `limit`, as a share of the limit: ` (9.2% too high)` or
 ` (3% too low)`; empty when the limit is 0 (no share can be given). -/
 def beyondText (v limit : ℚ) : String :=

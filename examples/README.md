@@ -375,6 +375,14 @@ country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 `python/beam_frame.py`: a timber beam and two frames, accepted, and wrong variants, refused.
 All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid_frame_*.json`.
 
+## Reinforced concrete interaction points
+
+`python/rc_interaction.py`: a column section, 300 by 500 mm with three bars near each face, and
+fourteen planes of strain at the limits of its materials, with their exact axial forces and
+moments, accepted; an axial force from the rectangular stress block, a plane that crushes the
+concrete beyond its limit and a moment about the wrong depth, refused. The laws' numbers are
+invented. Files: `*_rc_interaction_*.json`.
+
 ## Cross-sections bounded by polygons
 
 `python/polygon_section.py`: an I-section, a hollow tube, an unequal angle and a box with two

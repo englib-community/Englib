@@ -21,6 +21,7 @@
 | `Civil.Geotech.Footing` | what the ground can carry, how far it sinks | two-zone balance of clay and sand; pressure under off-centre loads; bound of the settlement |
 | `Civil.Geotech.Seepage` | water in soil | **water passes along layers at least as easily as across them**; stress on the grains; critical gradient |
 | `Civil.Concrete.Section` | reinforced concrete in bending | **steel yields first**; moment carried |
+| `Civil.Concrete.Interaction` | reinforced concrete sections of layers and bars, parabola-rectangle concrete, elastic-plastic steel, planes of strain | **the exact axial force and moment are the integrals of the stresses over the section** (fundamental theorem of calculus at the law's kinks, change of variables); strains within limits everywhere |
 | `Civil.Hydrology.Reservoir` | reservoirs and floods | **never raises the peak of a flood** |
 | `Civil.Traffic.Flow` | road traffic | largest flow; speed of a front |
 | `Civil.Cable.Cable` | cables and arches | **parabolic shape**; an arch that does not bend |

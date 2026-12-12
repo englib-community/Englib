@@ -132,6 +132,7 @@
         "queue",
         "radioactive-decay",
         "ramp",
+        "rc-interaction",
         "recycling",
         "remediation",
         "requirements",
@@ -2061,6 +2062,21 @@
       },
       "then": {
         "$ref": "ramp.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "rc-interaction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "rc-interaction.schema.json"
       }
     },
     {

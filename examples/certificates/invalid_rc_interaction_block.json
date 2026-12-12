@@ -1,0 +1,94 @@
+{
+ "kind": "rc-interaction",
+ "concrete": {
+  "fc": {
+   "num": 17,
+   "den": 1
+  },
+  "strainPeak": {
+   "num": 1,
+   "den": 500
+  },
+  "strainUltimate": {
+   "num": 7,
+   "den": 2000
+  },
+  "exponent": 2
+ },
+ "steel": {
+  "fy": {
+   "num": 400,
+   "den": 1
+  },
+  "modulus": {
+   "num": 200000,
+   "den": 1
+  },
+  "strainUltimate": {
+   "num": 1,
+   "den": 100
+  }
+ },
+ "layers": [
+  {
+   "top": {
+    "num": 0,
+    "den": 1
+   },
+   "bottom": {
+    "num": 500,
+    "den": 1
+   },
+   "width": {
+    "num": 300,
+    "den": 1
+   }
+  }
+ ],
+ "bars": [
+  {
+   "depth": {
+    "num": 50,
+    "den": 1
+   },
+   "area": {
+    "num": 603,
+    "den": 1
+   }
+  },
+  {
+   "depth": {
+    "num": 450,
+    "den": 1
+   },
+   "area": {
+    "num": 603,
+    "den": 1
+   }
+  }
+ ],
+ "reference": {
+  "num": 250,
+  "den": 1
+ },
+ "points": [
+  {
+   "strainTop": {
+    "num": 7,
+    "den": 2000
+   },
+   "slope": {
+    "num": -7,
+    "den": 400000
+   },
+   "N": {
+    "num": 816000,
+    "den": 1
+   },
+   "M": {
+    "num": 11476520000,
+    "den": 49
+   }
+  }
+ ]
+}

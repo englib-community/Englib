@@ -19,7 +19,7 @@
 | `Cert.Civil.Geotech.Footing`, `Cert.Building.HeatLoss` | JSON footing and heat loss certificates | soundness by construction |
 | `Cert.Chemical.Flash` | JSON flash certificates | soundness by construction |
 | `Cert.Core.Uncertainty` | JSON tolerance certificates | soundness by construction |
-| `Cert.Civil.Concrete.Section` | JSON concrete section certificates | soundness by construction |
+| `Cert.Civil.Concrete.Section`, `Cert.Civil.Concrete.Interaction` | JSON concrete section and interaction certificates | soundness by construction |
 | `Cert.Manufacturing.Schedule` | JSON schedule certificates | soundness by construction |
 | `Cert.Manufacturing.DimensionChain` | JSON dimension-chain certificates | soundness by construction |
 | `Cert.Core.FlowBalance`, `Cert.Electronics.Netlist`, `Cert.Building.ModelReferences`, `Cert.Manufacturing.FeatureControl`, `Cert.Electronics.Equivalence`, `Cert.Electronics.Arithmetic`, `Cert.Electronics.Property` | JSON flow-network-balance, logic-schematic, model-references, feature-control logic-equivalence, logic-arithmetic and logic-property certificates | soundness by construction |
