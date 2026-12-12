@@ -145,6 +145,7 @@
         "scaffold",
         "schedule",
         "single-points",
+        "sos-lyapunov",
         "spanner-swing",
         "spares",
         "sparse-system",
@@ -2251,6 +2252,21 @@
       },
       "then": {
         "$ref": "single-points.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sos-lyapunov"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sos-lyapunov.schema.json"
       }
     },
     {

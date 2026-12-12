@@ -107,6 +107,7 @@ public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
+public import Englib.Cert.Core.Dynamics.Lyapunov.SOS
 public import Englib.Cert.Core.Equations
 public import Englib.Cert.Core.FaultTree
 public import Englib.Cert.Core.FlowBalance
@@ -327,6 +328,7 @@ public import Englib.Core.Dynamics.Lyapunov.Discrete
 public import Englib.Core.Dynamics.Lyapunov.Disturbance
 public import Englib.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Core.Dynamics.Lyapunov.Polytopic
+public import Englib.Core.Dynamics.Lyapunov.SOS
 public import Englib.Core.Dynamics.Lyapunov.Switched
 public import Englib.Core.Dynamics.MatrixExp
 public import Englib.Core.Dynamics.Stability
@@ -354,6 +356,7 @@ public import Englib.Core.ModeBasis
 public import Englib.Core.ModeCount
 public import Englib.Core.ModeShape
 public import Englib.Core.Modes
+public import Englib.Core.MvPoly
 public import Englib.Core.ODE
 public import Englib.Core.ODECheck
 public import Englib.Core.ODECoord

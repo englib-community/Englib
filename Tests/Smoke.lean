@@ -1004,6 +1004,37 @@ example {f : Fin 1 → ℝ → ℝ} (hfc : ∀ i, Continuous (f i))
 example : ¬ ({ decayPopov with alpha := 1 } : Lure.PopovCert (Fin 1) (Fin 1) ℚ).Valid
     decayLure := by decide +kernel
 
+/-! ## Polynomial Lyapunov functions (sums of squares) -/
+
+/-- `ẋ = −x − x³`. -/
+def cubicField : Fin 1 → MvPoly := ![[(-1, [1]), (-1, [3])]]
+
+/-- `V = x²`, `ε = 1`, `α = 1`: `V − x² = 0` (Gram form with `D₁ = 0`), and
+`−V̇ − 2V = 2x² + 2x⁴ − 2x² = 2x⁴`, the Gram form of `z₂ = [x²]` with `Q₂ = 2`. -/
+def cubicSOS : SOSLyapunovCert 1 1 1 where
+  V := [(1, [2])]
+  eps := 1
+  alpha := 1
+  z₁ := ![[1]]
+  L₁ := 1
+  D₁ := ![0]
+  z₂ := ![[2]]
+  L₂ := 1
+  D₂ := ![2]
+
+/-- Kernel-checked validity. -/
+theorem cubicSOS_valid : cubicSOS.Valid cubicField := by decide +kernel
+
+/-- Hence every motion goes to zero. -/
+example {x : ℝ → Fin 1 → ℝ}
+    (hx : ∀ t, HasDerivAt x (fun j => MvPoly.ev (cubicField j) (MvPoly.env (x t))) t) :
+    Filter.Tendsto (fun t => x t 0) Filter.atTop (nhds 0) :=
+  cubicSOS_valid.tendsto_zero (by decide) hx 0
+
+/-- A faster claimed decay, `α = 2`, is refused. -/
+example : ¬ ({ cubicSOS with alpha := 2 } : SOSLyapunovCert 1 1 1).Valid cubicField := by
+  decide +kernel
+
 /-- Jitter of 1 or 2 samples on the integrator: mode `0` applies the newest command (slot `0`),
 mode `1` the older one (slot `1`); the new command always enters slot `0`. -/
 def intJitter : Fin 2 → Matrix (Fin 1 ⊕ Fin 2 × Fin 1) (Fin 1 ⊕ Fin 2 × Fin 1) ℚ :=

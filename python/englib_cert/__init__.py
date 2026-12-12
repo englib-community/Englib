@@ -146,6 +146,7 @@ see DISCLAIMER.md in the Englib repository.
 from __future__ import annotations
 
 import json
+import itertools
 import math
 import os
 import subprocess
@@ -1487,6 +1488,272 @@ def popov_certificate(A, B, C, slopes, P=None, eta=None, tau=None) -> dict:
                 "tau": vj(tq), "L1": mj(L1), "D1": vj(D1), "L2": mj(L2), "D2": vj(D2)}
     raise ValueError("no exact Popov certificate from the rounded proposals (supply P, eta "
                      "and tau, for instance from an LMI solver)")
+
+
+#: bisection steps on the decay rate ``α`` in ``sos_lyapunov_certificate`` (exact LDLᵀ
+#: checks of ``Q2 − 2αP``, no new search)
+SOS_ALPHA_STEPS = 30
+#: a Gram monomial whose diagonal entry is below this fraction of the largest one at the best
+#: point found is dropped, and the search is repeated without it (facial reduction)
+SOS_DROP_TOL = 1e-3
+
+
+def _monomials(n: int, lo: int, hi: int) -> list[tuple[int, ...]]:
+    """Every exponent tuple in ``n`` variables with total degree in ``[lo, hi]``, by degree."""
+    every = itertools.product(range(hi + 1), repeat=n)
+    keep = (m for m in every if lo <= sum(m) <= hi)
+    return sorted(keep, key=lambda m: (sum(m), [-a for a in m]))
+
+
+def _padd(p: dict, q: dict, c=1) -> dict:
+    """``p + c·q`` for polynomials as ``{exponents: coefficient}``."""
+    r = dict(p)
+    for m, v in q.items():
+        r[m] = r.get(m, 0) + c * v
+    return {m: v for m, v in r.items() if v != 0}
+
+
+def _pmul(p: dict, q: dict) -> dict:
+    r: dict = {}
+    for a, u in p.items():
+        for b, v in q.items():
+            m = tuple(x + y for x, y in zip(a, b))
+            r[m] = r.get(m, 0) + u * v
+    return {m: v for m, v in r.items() if v != 0}
+
+
+def _pd(p: dict, i: int) -> dict:
+    r: dict = {}
+    for m, v in p.items():
+        if m[i]:
+            e = list(m)
+            e[i] -= 1
+            r[tuple(e)] = r.get(tuple(e), 0) + v * m[i]
+    return r
+
+
+def _gram_poly(z, Q) -> dict:
+    r: dict = {}
+    for a in range(len(z)):
+        for b in range(len(z)):
+            if Q[a][b]:
+                m = tuple(x + y for x, y in zip(z[a], z[b]))
+                r[m] = r.get(m, 0) + Q[a][b]
+    return {m: v for m, v in r.items() if v != 0}
+
+
+def _nullspace(rows: list[list[Fraction]], ncols: int) -> list[list[Fraction]]:
+    """An exact basis of ``{y : rows · y = 0}`` (Gaussian elimination over fractions)."""
+    R = [list(r) for r in rows]
+    pivots, r = [], 0
+    for c in range(ncols):
+        piv = next((i for i in range(r, len(R)) if R[i][c] != 0), None)
+        if piv is None:
+            continue
+        R[r], R[piv] = R[piv], R[r]
+        inv = 1 / R[r][c]
+        R[r] = [x * inv for x in R[r]]
+        for i in range(len(R)):
+            if i != r and R[i][c] != 0:
+                f = R[i][c]
+                R[i] = [x - f * y for x, y in zip(R[i], R[r])]
+        pivots.append(c)
+        r += 1
+    free = [c for c in range(ncols) if c not in pivots]
+    basis = []
+    for fc in free:
+        y = [Fraction(0)] * ncols
+        y[fc] = Fraction(1)
+        for i, pc in enumerate(pivots):
+            y[pc] = -R[i][fc]
+        basis.append(y)
+    return basis
+
+
+def _sos_reduce(z2: list, support: set) -> list:
+    """Drop monomials ``m`` of the Gram basis that cannot carry a positive diagonal entry:
+    ``x^{2m}`` never appears on the left (not in ``support``) and no other pair of the basis
+    sums to ``2m``. Repeats until nothing changes (a simple Newton-polytope reduction; sound,
+    since a positive semidefinite matrix with a zero diagonal entry has a zero row)."""
+    z = list(z2)
+    while True:
+        keep = []
+        for m in z:
+            two = tuple(2 * a for a in m)
+            other = any(a != b and tuple(x + y for x, y in zip(a, b)) == two
+                        for a in z for b in z)
+            if two in support or other:
+                keep.append(m)
+        if len(keep) == len(z):
+            return z
+        z = keep
+
+
+def _sym_index(m: int) -> list[tuple[int, int]]:
+    return [(i, j) for i in range(m) for j in range(i, m)]
+
+
+def _sym_from(vals, m: int):
+    S = [[0 * vals[0] if vals else 0] * m for _ in range(m)]
+    for (i, j), v in zip(_sym_index(m), vals):
+        S[i][j] = S[j][i] = v
+    return S
+
+
+def _sos_setup(f: list[dict], n: int, zV, z2, alpha: Fraction):
+    """The exact affine parametrisation of ``(P, Q2)`` with ``V = zVᵀPzV`` and
+    ``−∇V·f − 2αV = z2ᵀQ2z2`` (coefficient matching): a basis of the solutions."""
+    iP, iQ = _sym_index(len(zV)), _sym_index(len(z2))
+    one = Fraction(1)
+    cols = []
+    for (i, j) in iP:
+        E = [[Fraction(0)] * len(zV) for _ in zV]
+        E[i][j] = E[j][i] = one
+        V = _gram_poly(zV, E)
+        lie: dict = {}
+        for k in range(n):
+            lie = _padd(lie, _pmul(_pd(V, k), f[k]))
+        cols.append(_padd(_padd({}, lie, -1), V, -2 * alpha))
+    for (i, j) in iQ:
+        E = [[Fraction(0)] * len(z2) for _ in z2]
+        E[i][j] = E[j][i] = one
+        cols.append(_padd({}, _gram_poly(z2, E), -1))
+    monos = sorted({m for c in cols for m in c})
+    rows = [[c.get(m, Fraction(0)) for c in cols] for m in monos]
+    return _nullspace(rows, len(cols)), len(iP), len(iQ)
+
+
+def sos_lyapunov_certificate(f, degree: int = 4, alpha=None) -> dict:
+    """Build a ``sos-lyapunov`` certificate for the polynomial system ``ẋ = f(x)``: a
+    polynomial Lyapunov function ``V`` of the given even ``degree`` with
+    ``V(x) ≥ ε|x|²`` and ``−∇V·f − 2αV`` a sum of squares (Gram forms), so that every state
+    obeys ``x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε`` (``Englib.Core.Dynamics.Lyapunov.SOS``).
+
+    ``f`` lists one polynomial per state, each a dict ``{exponents: coefficient}`` with
+    exponent tuples of length ``n`` (for instance ``{(1, 0): -1, (0, 3): 1}`` for
+    ``−x₀ + x₁³``); ``f(0) = 0`` is required. The search is untrusted and pure Python: the
+    coefficient identities of ``−∇V·f = z2ᵀ Q2 z2`` are solved exactly (a rational basis of
+    their solutions), and the ellipsoid method looks for ``P ≽ I`` on the linear monomials and
+    ``Q2 ≻ 0`` in that basis. Since ``V = z2ᵀ P̃ z2`` (``P`` padded with zeros), the rate is
+    then exact: the largest ``α`` with ``Q2 − 2αP̃ ≽ 0`` (bisection, ``SOS_ALPHA_STEPS``),
+    or ``alpha`` if given. The search grows quickly with the number of states and the
+    degree: beyond small systems, use an SDP solver for ``P`` and ``Q2``. Raises
+    ``ValueError`` when nothing is found: this does not prove instability (a higher
+    ``degree`` may work)."""
+    n = len(f)
+    fs = [{tuple(m): Fraction(c) for m, c in p.items() if Fraction(c) != 0} for p in f]
+    if any(len(m) != n for p in fs for m in p):
+        raise ValueError(f"every exponent tuple must have length n = {n}")
+    if any(sum(m) == 0 for p in fs for m in p):
+        raise ValueError("f(0) must be 0: the origin must be an equilibrium")
+    if degree < 2 or degree % 2:
+        raise ValueError("degree must be even and at least 2")
+    zV = _monomials(n, 1, degree // 2)
+    df = max(sum(m) for p in fs for m in p)
+    z2 = _monomials(n, 1, max(degree // 2, (degree + df) // 2))
+    R = COMMON_BOX
+    while True:  # exact structural reduction of both bases
+        support = set()  # monomials that −∇V·f − 2αV can contain, for some V on zV
+        for a in range(len(zV)):
+            for b in range(a, len(zV)):
+                V = {tuple(x + y for x, y in zip(zV[a], zV[b])): Fraction(1)}
+                for k in range(n):
+                    support |= set(_pmul(_pd(V, k), fs[k]))
+                support |= set(V)
+        z2 = _sos_reduce(z2, support)
+        zV = [m for m in zV if m in z2 or sum(m) == 1]
+        if any(m not in z2 for m in zV):
+            raise ValueError(f"no SOS Lyapunov function of degree {degree}: a linear monomial "
+                             "cannot appear in the decay")
+        basis, nP, _ = _sos_setup(fs, n, zV, z2, Fraction(0))
+        if not basis:
+            raise ValueError("no polynomial V of this degree matches a Gram form (try a "
+                             "higher degree)")
+        iP, iQ = _sym_index(len(zV)), _sym_index(len(z2))
+        zeroP = [m for a, m in enumerate(zV) if sum(m) > 1 and
+                 all(b[iP.index((a, a))] == 0 for b in basis)]
+        zeroQ = [m for a, m in enumerate(z2) if m not in zV and
+                 all(b[nP + iQ.index((a, a))] == 0 for b in basis)]
+        if not zeroP and not zeroQ:
+            break
+        zV = [m for m in zV if m not in zeroP]
+        z2 = [m for m in z2 if m not in zeroQ]
+    lin = [i for i, m in enumerate(zV) if sum(m) == 1]
+    IV = [[float(i == j) for j in range(len(zV))] for i in range(len(zV))]
+    Elin = [[float(i == j and i in lin) for j in range(len(zV))] for i in range(len(zV))]
+    neg = lambda M: [[-x for x in row] for row in M]
+    while True:
+        basis, nP, _ = _sos_setup(fs, n, zV, z2, Fraction(0))
+        if not basis:
+            raise ValueError("no polynomial V of this degree matches a Gram form (try a "
+                             "higher degree)")
+        d = len(basis)
+        Bf = [[float(x) for x in b] for b in basis]
+        PF = [_sym_from(b[:nP], len(zV)) for b in Bf]
+        QF = [_sym_from(b[nP:], len(z2)) for b in Bf]
+        I2 = [[float(i == j) for j in range(len(z2))] for i in range(len(z2))]
+        lmis = [(neg(Elin), PF, False),
+                ([[R * x for x in row] for row in IV], [neg(M) for M in PF], False),
+                ([[R * x for x in row] for row in I2], [neg(M) for M in QF], False),
+                ([[0.0] * len(z2) for _ in z2], QF, True)]
+        found = _lmi_margin(d, lmis, [0.0] * d, 2 * R * math.sqrt(d + 1), COMMON_ENOUGH)
+        if found is None:
+            raise ValueError(f"no SOS Lyapunov function of degree {degree} found (try a "
+                             "higher degree; no certificate does not prove instability)")
+        if found[0] > 0:
+            break
+        diag = [sum(w * Q[i][i] for w, Q in zip(found[1], QF)) for i in range(len(z2))]
+        top = max(diag)
+        drop = [m for m, v in zip(z2, diag) if m not in zV and v <= SOS_DROP_TOL * top]
+        if not drop:
+            raise ValueError(f"no SOS Lyapunov function of degree {degree} found (try a "
+                             "higher degree; no certificate does not prove instability)")
+        z2 = [m for m in z2 if m not in drop]
+    pos = [z2.index(m) for m in zV]  # zV ⊆ z2
+    E = [[Fraction(int(i == j and i in lin)) for j in range(len(zV))] for i in range(len(zV))]
+    for den in COMMON_ROUND_DENOMINATORS:
+        wq = [Fraction(x).limit_denominator(den) for x in found[1]]
+        y = [sum(wk * b[i] for wk, b in zip(wq, basis)) for i in range(len(basis[0]))]
+        P, Q0 = _sym_from(y[:nP], len(zV)), _sym_from(y[nP:], len(z2))
+        Pt = [[Fraction(0)] * len(z2) for _ in z2]
+        for a, pa in enumerate(pos):
+            for b, pb in enumerate(pos):
+                Pt[pa][pb] = P[a][b]
+        Q = lambda a: [[Q0[i][j] - 2 * a * Pt[i][j] for j in range(len(z2))]
+                       for i in range(len(z2))]
+        if alpha is not None:
+            a = Fraction(alpha)
+            if not _psd_ok_semi(Q(a)):
+                continue
+        else:
+            if not _psd_ok_semi(Q(Fraction(0))):
+                continue
+            lo, hi = Fraction(0), Fraction(1)
+            while _psd_ok_semi(Q(hi)) and hi < 2 ** CT_SECTOR_ALPHA_DOUBLINGS:
+                lo, hi = hi, 2 * hi
+            for _ in range(SOS_ALPHA_STEPS):  # largest alpha that works
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if _psd_ok_semi(Q(mid)) else (lo, mid)
+            a = lo
+        sub = lambda e: [[P[i][j] - e * E[i][j] for j in range(len(zV))]
+                         for i in range(len(zV))]
+        lo, hi = Fraction(0), min(P[i][i] for i in lin)
+        for _ in range(SWITCHED_BISECTION_STEPS):  # largest eps that works
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _psd_ok_semi(sub(mid)) else (lo, mid)
+        if lo <= 0:
+            continue
+        L1, D1 = _ldl_psd(sub(lo))
+        L2, D2 = _ldl_psd(Q(a))
+        V = _gram_poly(zV, P)
+        mj = lambda X: [[_rat(x) for x in row] for row in X]
+        pj = lambda p: [{"c": _rat(c), "e": list(m)} for m, c in sorted(p.items())]
+        return {"kind": "sos-lyapunov", "f": [pj(p) for p in fs], "V": pj(V),
+                "epsilon": _rat(lo), "alpha": _rat(a), "z1": [list(m) for m in zV],
+                "L1": mj(L1), "D1": [_rat(x) for x in D1], "z2": [list(m) for m in z2],
+                "L2": mj(L2), "D2": [_rat(x) for x in D2]}
+    raise ValueError("no exact SOS certificate from the rounded proposals (supply a "
+                     "certificate from an SDP solver)")
 
 
 def _psd_ok_semi(M: Mat) -> bool:

@@ -15,6 +15,12 @@ All notable changes to Englib are documented here. The format follows
 - The circle criterion in continuous time (`ctlti-sector`, `Control.Sector.Continuous`):
   `ẋ = A x + B φ(t)` with `V̇ ≤ −2αV` for every nonlinearity in the sectors;
   `sector_certificate(..., continuous=True)` searches the largest rate `α`.
+- Polynomial Lyapunov functions by sums of squares (`sos-lyapunov`, `Core.MvPoly`,
+  `Core.Dynamics.Lyapunov.SOS`): for `ẋ = f(x)` with `f` polynomial, a polynomial `V` with
+  `V − ε|x|²` and `−∇V·f − 2αV` written as Gram forms, checked coefficient by coefficient,
+  proves `x(t)ᵢ² ≤ e^{−2αt} V(x(0))/ε` for every motion. Python `sos_lyapunov_certificate`
+  (pure Python, exact identities); new example `sos_lyapunov.py` (a hardening spring that no
+  quadratic `V` covers).
 - The Popov criterion (`ctlti-popov`, `Control.Sector.Popov`): `ẋ = A x + B f(C x)` is
   exponentially stable for every fixed, continuous nonlinearity in the sectors `[0, k]`,
   proved with the Lur'e–Postnikov function `xᵀPx + 2Σηᵢ∫₀^{yᵢ}fᵢ`. Python

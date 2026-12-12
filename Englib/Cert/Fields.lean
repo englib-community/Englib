@@ -190,6 +190,7 @@ def knownFields : List (String × List String) := [
   ("scaffold", ["consumption", "diffusivity", "kind", "surface", "thickness"]),
   ("schedule", ["before", "critical", "duration", "finish", "kind", "start"]),
   ("single-points", ["kind", "links", "parts", "redundant", "source", "target"]),
+  ("sos-lyapunov", ["D1", "D2", "L1", "L2", "V", "alpha", "epsilon", "f", "kind", "z1", "z2"]),
   ("spanner-swing", ["fasteners", "kind", "obstacles", "spanners", "unit"]),
   ("spares", ["kind", "parts", "period", "target", "timeUnit"]),
   ("sparse-system", ["K", "f", "factor", "kind", "limit", "mu", "source", "v"]),

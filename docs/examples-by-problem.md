@@ -177,6 +177,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a digital controller stable as built, with its delay and rounding? [`digital_controller.py`](../examples/python/digital_controller.py)
 - Is a system that moves in steps stable? [`lyapunov.py`](../examples/python/lyapunov.py)
 - Is a system that moves continuously stable? [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py)
+- Is a nonlinear system (polynomial forces, a hardening spring) stable, and how far can its states go? [`sos_lyapunov.py`](../examples/python/sos_lyapunov.py)
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)

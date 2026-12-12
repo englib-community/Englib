@@ -42,6 +42,7 @@ public import Englib.Cert.Core.Buckling
 public import Englib.Cert.Core.BucklingModes
 public import Englib.Cert.Core.Combinations
 public import Englib.Cert.Core.Dynamics.Lyapunov
+public import Englib.Cert.Core.Dynamics.Lyapunov.SOS
 public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
@@ -185,7 +186,8 @@ The `kind` field selects the certificate kind:
 `Englib/Cert/Civil/Truss/Design.lean`), `truss-stability`
 (see `Englib/Cert/Civil/Truss/Stability.lean`), `dlti-lyapunov`,
 `dlti-switched-lyapunov` and `ctlti-lyapunov` (see
-`Englib/Cert/Core/Dynamics/Lyapunov.lean`), `dlti-dwell-time` (see
+`Englib/Cert/Core/Dynamics/Lyapunov.lean`), `sos-lyapunov` (see
+`Englib/Cert/Core/Dynamics/Lyapunov/SOS.lean`), `dlti-dwell-time` (see
 `Englib/Cert/Core/Dynamics/Lyapunov/DwellTime.lean`), `dlti-bounded-real` and `ctlti-bounded-real`
 (see `Englib/Cert/Control/HInfinity.lean` and `Englib/Cert/Control/HInfinity/`), `dlti-h2`
 and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlti-passivity`
@@ -279,6 +281,8 @@ def usage : String :=
   "                          or a mechanism mode (cannot carry every load)\n" ++
   "  kind = dlti-lyapunov:   Lyapunov certificate for x[k+1] = A x[k]\n" ++
   "                          (exponential stability with rate rho)\n" ++
+  "  kind = sos-lyapunov: polynomial Lyapunov function for dx/dt = f(x), f polynomial\n" ++
+  "                          (sums of squares): every state bounded, or decaying\n" ++
   "  kind = dlti-switched-lyapunov: one Lyapunov certificate for every mode of\n" ++
   "                          x[k+1] = A_s(k) x[k] (stable for every switching sequence)\n" ++
   "  kind = dlti-dwell-time: x[k+1] = A_s(k) x[k] decays whenever any two switches are at\n" ++
@@ -1248,6 +1252,21 @@ def run (args : List String) : IO UInt32 := do
           (s!"  (exponentially stable: V(x(t)) ≤ exp(-2 alpha t) V(x(0)), alpha = {alpha}; " ++
             s!"each state x_i(t)^2 ≤ c_i exp(-2 alpha t) V(x(0)), c = {perStateText factor}; " ++
             s!"states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "sos-lyapunov" then
+      match verifySOSLyapunovJson contents with
+      | .ok W =>
+        let alpha := toString W.cert.alpha
+        let eps := toString W.cert.eps
+        let verdict := if W.cert.alpha > 0 then "exponentially-stable" else "bounded"
+        report true [("kind", kind), ("verdict", verdict), ("states", W.n), ("alpha", alpha),
+          ("epsilon", eps), ("gramSizes", toJson [W.m₁, W.m₂])]
+          (s!"  ({verdict}: V(x(t)) ≤ exp(-2 alpha t) V(x(0)) and each state " ++
+            s!"x_i(t)^2 ≤ exp(-2 alpha t) V(x(0)) / epsilon, alpha = {alpha}, " ++
+            s!"epsilon = {eps}; polynomial V with {W.cert.V.length} terms; " ++
+            s!"states = {W.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

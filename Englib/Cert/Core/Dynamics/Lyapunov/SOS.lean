@@ -1,0 +1,177 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Cert.Basic
+public import Englib.Core.Dynamics.Lyapunov.SOS
+
+/-!
+# Certificates: polynomial Lyapunov functions by sums of squares (`sos-lyapunov`)
+
+Parses an untrusted JSON certificate for a polynomial system `ẋ = f(x)` and a polynomial
+Lyapunov function `V` with two Gram forms (`Englib.Core.Dynamics.Lyapunov.SOS`), and checks
+it exactly. A verified certificate comes with a **proof** that every motion obeys
+`x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε`, and goes to `0` when `α > 0`.
+
+## Main definitions
+
+* `Cert.PolyTermLit`, `Cert.SOSLyapunovLit`: the raw, untrusted schema.
+* `Cert.VerifiedSOSLyapunov`: the parsed system and certificate with a **proof** of validity.
+* `Cert.verifySOSLyapunov`, `Cert.verifySOSLyapunovJson`.
+* `Cert.monoText`, `Cert.polyMismatch`: the first monomial where two polynomials differ,
+  for refusals.
+
+## Main statements
+
+* `Cert.VerifiedSOSLyapunov.sq_le`, `Cert.VerifiedSOSLyapunov.tendsto_zero`.
+
+## Tags
+
+certificate, sum of squares, polynomial Lyapunov function, nonlinear system
+-/
+
+@[expose] public section
+
+open Lean Matrix Englib.MvPoly
+
+namespace Englib.Cert
+
+/-- One term of a polynomial: the coefficient `c` times `x₀^e₀ x₁^e₁ ⋯`. -/
+structure PolyTermLit where
+  /-- The coefficient. -/
+  c : RatLit
+  /-- The exponents, variable `0` first (missing ones are `0`). -/
+  e : Array Nat
+  deriving FromJson, ToJson, Repr
+
+/-- Raw (untrusted) SOS Lyapunov certificate. -/
+structure SOSLyapunovLit where
+  /-- Must be `"sos-lyapunov"`. -/
+  kind : String
+  /-- The vector field: `ẋⱼ = f[j](x)`, one polynomial per state. -/
+  f : Array (Array PolyTermLit)
+  /-- The Lyapunov function. -/
+  V : Array PolyTermLit
+  /-- `ε > 0` with `V(x) ≥ ε |x|²`. -/
+  epsilon : RatLit
+  /-- `α ≥ 0` with `V̇ ≤ −2α V`. -/
+  alpha : RatLit
+  /-- Monomials (exponent lists) of the first Gram form. -/
+  z1 : Array (Array Nat)
+  /-- Factor of `Q1`. -/
+  L1 : Array (Array RatLit)
+  /-- Diagonal of `Q1 = L1·diag(D1)·L1ᵀ`. -/
+  D1 : Array RatLit
+  /-- Monomials of the second Gram form. -/
+  z2 : Array (Array Nat)
+  /-- Factor of `Q2`. -/
+  L2 : Array (Array RatLit)
+  /-- Diagonal of `Q2 = L2·diag(D2)·L2ᵀ`. -/
+  D2 : Array RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- A verified SOS Lyapunov certificate. -/
+structure VerifiedSOSLyapunov where
+  /-- Number of states. -/
+  n : ℕ
+  /-- Size of the first Gram basis. -/
+  m₁ : ℕ
+  /-- Size of the second Gram basis. -/
+  m₂ : ℕ
+  /-- The vector field. -/
+  f : Fin n → MvPoly
+  /-- The witness. -/
+  cert : SOSLyapunovCert n m₁ m₂
+  /-- **Proof** of validity. -/
+  valid : cert.Valid f
+
+/-- Every motion `ẋ(t) = f(x(t))` (defined for every `t`) obeys
+`x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε` for `t ≥ 0`. -/
+theorem VerifiedSOSLyapunov.sq_le (W : VerifiedSOSLyapunov) {x : ℝ → Fin W.n → ℝ}
+    (hx : ∀ t, HasDerivAt x (fun j => ev (W.f j) (env (x t))) t) {t : ℝ} (ht : 0 ≤ t)
+    (i : Fin W.n) :
+    x t i ^ 2 ≤ Real.exp (-(2 * W.cert.alpha) * t) * ev W.cert.V (env (x 0)) / W.cert.eps :=
+  W.valid.sq_le hx ht i
+
+/-- When `α > 0`, every such motion goes to `0`. -/
+theorem VerifiedSOSLyapunov.tendsto_zero (W : VerifiedSOSLyapunov) (ha : 0 < W.cert.alpha)
+    {x : ℝ → Fin W.n → ℝ} (hx : ∀ t, HasDerivAt x (fun j => ev (W.f j) (env (x t))) t)
+    (i : Fin W.n) : Filter.Tendsto (fun t => x t i) Filter.atTop (nhds 0) :=
+  W.valid.tendsto_zero ha hx i
+
+section Parse
+
+/-- A monomial as text: `x0^2·x1`, or `1`. -/
+def monoText (e : List ℕ) : String :=
+  let parts := (e.zipIdx.filter (·.1 ≠ 0)).map fun (k, i) =>
+    if k = 1 then s!"x{i}" else s!"x{i}^{k}"
+  if parts.isEmpty then "1" else "·".intercalate parts
+
+/-- The first monomial whose coefficients differ in `p` and `q`, with both coefficients. -/
+def polyMismatch (p q : MvPoly) : Option (List ℕ × ℚ × ℚ) :=
+  ((keys p ++ keys q).find? fun e => coeff p e != coeff q e).map
+    fun e => (e, coeff p e, coeff q e)
+
+/-- Parse a polynomial. -/
+def parsePoly (a : Array PolyTermLit) : Except String MvPoly := do
+  for t in a do
+    if t.c.den = 0 then throw "a polynomial coefficient has a zero denominator"
+  pure (a.toList.map fun t => (t.c.toRat, t.e.toList))
+
+/-- Validate a raw SOS Lyapunov certificate, naming the first condition that fails. -/
+def verifySOSLyapunov (c : SOSLyapunovLit) : Except String VerifiedSOSLyapunov := do
+  unless c.kind = "sos-lyapunov" do
+    throw s!"kind: expected \"sos-lyapunov\", got \"{c.kind}\""
+  let n := c.f.size
+  if n = 0 then throw "f: at least one state is needed"
+  let m₁ := c.z1.size
+  let m₂ := c.z2.size
+  checkMatrix "L1" c.L1 m₁ m₁
+  checkVector "D1" c.D1 m₁
+  checkMatrix "L2" c.L2 m₂ m₂
+  checkVector "D2" c.D2 m₂
+  if c.epsilon.den = 0 then throw "epsilon: zero denominator"
+  if c.alpha.den = 0 then throw "alpha: zero denominator"
+  let fs ← c.f.toList.mapM parsePoly
+  let V ← parsePoly c.V
+  let f : Fin n → MvPoly := fun j => fs.getD j.val []
+  let mat {r : ℕ} (x : Array (Array RatLit)) : Matrix (Fin r) (Fin r) ℚ :=
+    fun i j => entry x i j
+  let vec {r : ℕ} (x : Array RatLit) : Fin r → ℚ := fun i => vecEntry x i
+  let zs {r : ℕ} (x : Array (Array Nat)) : Fin r → List ℕ := fun i => (x.getD i #[]).toList
+  let cert : SOSLyapunovCert n m₁ m₂ :=
+    { V := V, eps := c.epsilon.toRat, alpha := c.alpha.toRat, z₁ := zs c.z1, L₁ := mat c.L1,
+      D₁ := vec c.D1, z₂ := zs c.z2, L₂ := mat c.L2, D₂ := vec c.D2 }
+  -- specific diagnostics first
+  unless decide (0 < cert.eps) do throw "epsilon must be > 0"
+  unless decide (0 ≤ cert.alpha) do throw s!"alpha = {cert.alpha} must be ≥ 0"
+  if let some i := (List.finRange m₁).find? (fun i => decide (cert.D₁ i < 0)) then
+    throw s!"D1[{i}] = {cert.D₁ i} is negative: the first Gram matrix is not shown positive \
+      semidefinite, so V ≥ epsilon·|x|² is not proved"
+  if let some i := (List.finRange m₂).find? (fun i => decide (cert.D₂ i < 0)) then
+    throw s!"D2[{i}] = {cert.D₂ i} is negative: the second Gram matrix is not shown positive \
+      semidefinite, so the decay of V is not proved"
+  let G₁ := gram cert.z₁ (cert.L₁ * diagonal cert.D₁ * cert.L₁ᵀ)
+  if let some (e, a, b) := polyMismatch cert.lowerPoly G₁ then
+    throw s!"V − epsilon·|x|² ≠ z1ᵀ·Q1·z1: the coefficient of {monoText e} is {a} on the \
+      left and {b} on the right (V, epsilon or the first Gram form is wrong)"
+  let G₂ := gram cert.z₂ (cert.L₂ * diagonal cert.D₂ * cert.L₂ᵀ)
+  if let some (e, a, b) := polyMismatch (cert.decayPoly f) G₂ then
+    throw s!"−∇V·f − 2·alpha·V ≠ z2ᵀ·Q2·z2: the coefficient of {monoText e} is {a} on the \
+      left and {b} on the right (V does not decay at rate 2·alpha = {2 * cert.alpha} along \
+      this f, or the second Gram form is wrong)"
+  if h : cert.Valid f then pure ⟨n, m₁, m₂, f, cert, h⟩
+  else throw "certificate invalid"
+
+/-- Parse a JSON string and `verifySOSLyapunov` it. -/
+def verifySOSLyapunovJson (s : String) : Except String VerifiedSOSLyapunov := do
+  let j ← Json.parse s
+  let c ← fromJson? (α := SOSLyapunovLit) j
+  verifySOSLyapunov c
+
+end Parse
+
+end Englib.Cert
