@@ -5,6 +5,7 @@
 [![Mathlib](https://img.shields.io/badge/Mathlib-v4.36.0-blue)](https://github.com/leanprover-community/mathlib4)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-website-informational)](https://englib-community.github.io/Englib/)
+[![Reservoir](https://img.shields.io/badge/Reservoir-englib-blueviolet)](https://reservoir.lean-lang.org/@englib-community/englib)
 
 **Website:** <https://englib-community.github.io/Englib/> (guides) and
 <https://englib-community.github.io/Englib/docs/> (API reference of every module,
@@ -144,18 +145,26 @@ kind proves and links an example producer in each language. The exact JSON forma
 
 ## Using Englib in your Lean project
 
-The Lake package is `englib`; the library and namespace are `Englib`.
-In your `lakefile.toml`:
+Englib is listed on [Reservoir](https://reservoir.lean-lang.org/@englib-community/englib), the
+Lean package index, as `englib-community/englib`. In your `lakefile.toml`:
 
 ```toml
 [[require]]
 name = "englib"
-git = "https://github.com/englib-community/Englib"
-rev = "main"   # or a release tag
+scope = "englib-community"
+rev = "v0.7.0"   # a release tag, or "main"
 ```
 
-Then `import Englib` (or a single module, e.g. `import Englib.Civil.Truss.Assembly`).
-Your project must use the same Lean and Mathlib versions (below).
+Then, in your project:
+
+```bash
+lake update englib     # fetch Englib, Mathlib and Physlib
+lake exe cache get     # prebuilt Mathlib (never build it from source)
+```
+
+and `import Englib` (or a single module, e.g. `import Englib.Civil.Truss.Assembly`).
+Your project must use the same Lean version as Englib: copy its
+[`lean-toolchain`](lean-toolchain) (versions below).
 
 ## Using Englib from other software
 
