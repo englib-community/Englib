@@ -232,6 +232,9 @@ it, the motor never saturates, so the linear model behind the controller stays v
 | `valid_sector_cart_uncertain_actuator.json` | a cart whose actuator gives between 50 % and 100 % of the command (sector `[1/2, 1]`), stable whatever the actuator does within that range (with `[0, 1]` no certificate exists: a cart without force drifts) |
 | `invalid_sector_actuator_weaker.json` | rejected: the cart's certificate reused for an actuator down to 25 %; the sector matrix no longer fits |
 | `invalid_sector_decay_too_fast.json` | rejected: the damper's certificate with a halved `ρ` |
+| `valid_sector_ct_damper_saturation.json` | the damper in continuous time (`ctlti-sector`): `V̇ ≤ −2αV` with `α` just below the open-loop rate `0.1`, the best possible since `φ = 0` is in the sector |
+| `valid_sector_ct_cart_uncertain_actuator.json` | the cart in continuous time with an actuator between 50 % and 100 %: `α ≈ 1`, the rate of the loop with the weakest actuator |
+| `invalid_sector_ct_faster_than_damping.json` | rejected: the continuous damper's certificate claiming `α = 0.2`, twice its damping rate |
 | `invalid_invariant_ellipsoid_start_outside.json` | rejected: the same certificate with a start at `1.5 m` added; the message names the start and its `xᵀPx` |
 | `invalid_invariant_ellipsoid_payload_too_heavy.json` | rejected: the payload certificate reused for a 4 kg cart; the message names the mode |
 | `invalid_invariant_ellipsoid_speed_limit_too_tight.json` | rejected: claims a speed limit 20 % lower (`1.6 m/s`); the message says the ellipsoid reaches `(v)² = 4`, beyond `2.56` |

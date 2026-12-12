@@ -12,6 +12,9 @@ All notable changes to Englib are documented here. The format follows
   the discrete-time circle criterion, with an exact certificate (`P`, multipliers `τ`).
   Python `sector_certificate` searches `P` and `τ` by an LMI in pure Python; new example
   `sector.py`.
+- The circle criterion in continuous time (`ctlti-sector`, `Control.Sector.Continuous`):
+  `ẋ = A x + B φ(t)` with `V̇ ≤ −2αV` for every nonlinearity in the sectors;
+  `sector_certificate(..., continuous=True)` searches the largest rate `α`.
 - Bounded uncertain parameters (`Core.Dynamics.Lyapunov.Polytopic`): a switched Lyapunov
   certificate, or a switched invariant ellipsoid, for the corner models covers every model in
   their convex hull, even with parameters changing at every step

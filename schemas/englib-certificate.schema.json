@@ -50,6 +50,7 @@
         "ctlti-invariant-ellipsoid",
         "ctlti-lyapunov",
         "ctlti-passivity",
+        "ctlti-sector",
         "dc-power-flow",
         "deadweight",
         "derating",
@@ -824,6 +825,21 @@
       },
       "then": {
         "$ref": "ctlti-passivity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ctlti-sector"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ctlti-sector.schema.json"
       }
     },
     {

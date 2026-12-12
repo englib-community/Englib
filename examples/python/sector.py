@@ -22,6 +22,11 @@ Systems (SI units, sampled every ``STEP`` seconds):
   feedback ``u = −φ(K x)``, where the actuator gives between ``ACT_LOW`` and 100 % of the
   command. With ``[0, 1]`` (the actuator may give nothing) no certificate exists: indeed a
   cart without force drifts.
+* ``ct_damper_saturation`` and ``ct_cart_uncertain_actuator``: the same two loops in
+  continuous time, ``ẋ = A x + B φ(t)`` (``ctlti-sector``), certified with a decay rate ``α``
+  (``V̇ ≤ −2αV``). Since the sector ``[0, 1]`` includes ``φ = 0``, the damper's ``α`` cannot
+  exceed its own damping rate ``DAMPING / 2``; the cart's ``α`` is close to ``1``, the rate of
+  the loop with the weakest actuator (poles of ``s² + 2s + 2``).
 
 Usage:
     python3 sector.py            # build, check, print a summary
@@ -65,6 +70,20 @@ def cart():
     return [[F(1), STEP], [F(0), F(1)]], [[STEP * STEP / 2], [STEP]]
 
 
+def ct_damper():
+    """``ẍ = −k x − c ẋ + u`` in continuous time; returns ``A`` and the input column."""
+    return [[F(0), F(1)], [-SPRING, -DAMPING]], [[F(0)], [F(1)]]
+
+
+def ct_cart():
+    """The cart in continuous time, mass 1 kg."""
+    return [[F(0), F(1)], [F(0), F(0)]], [[F(0)], [F(1)]]
+
+
+def frac(r: dict) -> F:
+    return F(r["num"], r["den"])
+
+
 def simulate(A, Bu, K, phi, steps=SIM_STEPS):
     """Exact simulation of ``x⁺ = A x − Bu φ(K x)``; returns the final ``|x|²``."""
     x = list(START)
@@ -94,6 +113,21 @@ def main() -> int:
     except ValueError as e:
         print(f"cart, actuator between 0 % and 100 %: refused ({e}); without force the cart "
               f"drifts")
+    A, Bu = ct_damper()
+    good["ct_damper_saturation"] = sector_certificate(A, [[-b[0]] for b in Bu], [DAMPER_GAIN],
+                                                      [(0, 1)], continuous=True)
+    alpha = frac(good["ct_damper_saturation"]["alpha"])
+    print(f"damper in continuous time, sector [0, 1]: certified, alpha = {float(alpha):.4f} "
+          f"(at most DAMPING / 2 = {float(DAMPING / 2)})")
+    if alpha > DAMPING / 2:
+        print("UNEXPECTED: alpha above the open-loop damping rate")
+        return 1
+    A, Bu = ct_cart()
+    good["ct_cart_uncertain_actuator"] = sector_certificate(
+        A, [[-b[0]] for b in Bu], [CART_GAIN], [(ACT_LOW, 1)], continuous=True)
+    alpha = frac(good["ct_cart_uncertain_actuator"]["alpha"])
+    print(f"cart in continuous time, actuator between {float(ACT_LOW) * 100:.0f} % and 100 %: "
+          f"certified, alpha = {float(alpha):.4f}")
     bad = {}
     c = copy.deepcopy(good["cart_uncertain_actuator"])
     c["a"] = [rat(ACT_LOW / 2)]
@@ -101,6 +135,9 @@ def main() -> int:
     c = copy.deepcopy(good["damper_saturation"])
     c["rho"] = rat(F(c["rho"]["num"], c["rho"]["den"]) / 2)
     bad["decay_too_fast"] = c  # claims a decay the loop does not have
+    c = copy.deepcopy(good["ct_damper_saturation"])
+    c["alpha"] = rat(DAMPING)
+    bad["ct_faster_than_damping"] = c  # claims twice the open-loop rate, impossible here
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(tampered) {k}" for k in bad]
     ok_all = True

@@ -940,6 +940,39 @@ example {x : ℕ → Fin 1 → ℚ} {φ : ℕ → Fin 1 → ℚ}
 example : ¬ ({ halfSector with rho := 1/2 } : Lure.SectorCert (Fin 1) (Fin 1) ℚ).Valid halfLure :=
   by decide +kernel
 
+/-- In continuous time: `ẋ = −x − φ`, `y = x`, with `φ` anywhere in the sector `[0, 1]`. -/
+def decayLure : Lure ℚ (Fin 1) (Fin 1) := ⟨!![-1], !![-1], !![1]⟩
+
+/-- `P = 1`, `ε = 1/2`, `α = 1/2`, `τ = 2`: the continuous sector matrix is
+`[[2 − 2α, 1 − τ/2], [·, τ]] = diag(1, 2)`. -/
+def decaySector : Lure.CTSectorCert (Fin 1) (Fin 1) ℚ where
+  P := 1
+  eps := 1/2
+  alpha := 1/2
+  tau := ![2]
+  a := ![0]
+  b := ![1]
+  L₁ := 1
+  D₁ := ![1/2]
+  L₂ := 1
+  D₂ := Sum.elim ![1] ![2]
+
+/-- Kernel-checked validity. -/
+theorem decaySector_valid : decaySector.Valid decayLure := by decide +kernel
+
+open Matrix in
+/-- Hence every real motion goes to zero, for every nonlinearity in the sector. -/
+example {x : ℝ → Fin 1 → ℝ} {φ : ℝ → Fin 1 → ℝ}
+    (hx : ∀ t, HasDerivAt x (decayLure.castRat.step (x t) (φ t)) t)
+    (hφ : ∀ t i, InSector (decaySector.castRat.a i) (decaySector.castRat.b i)
+      ((decayLure.castRat.C *ᵥ x t) i) (φ t i)) :
+    Filter.Tendsto (fun t => x t 0) Filter.atTop (nhds 0) :=
+  decaySector_valid.map_rat.tendsto_zero hx hφ 0
+
+/-- A faster claimed decay, `α = 3/2`, is refused. -/
+example : ¬ ({ decaySector with alpha := 3/2 } : Lure.CTSectorCert (Fin 1) (Fin 1) ℚ).Valid
+    decayLure := by decide +kernel
+
 /-- Jitter of 1 or 2 samples on the integrator: mode `0` applies the newest command (slot `0`),
 mode `1` the older one (slot `1`); the new command always enters slot `0`. -/
 def intJitter : Fin 2 → Matrix (Fin 1 ⊕ Fin 2 × Fin 1) (Fin 1 ⊕ Fin 2 × Fin 1) ℚ :=

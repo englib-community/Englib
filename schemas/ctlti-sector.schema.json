@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ctlti-sector.schema.json",
+  "title": "Englib continuous sector certificate: dx/dt = A x + B phi(t), y = C x, stable for every nonlinearity phi in the sectors (circle criterion)",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "C",
+    "a",
+    "b",
+    "P",
+    "epsilon",
+    "alpha",
+    "tau",
+    "L1",
+    "D1",
+    "L2",
+    "D2"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "ctlti-sector"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix",
+      "description": "State matrix (n × n)."
+    },
+    "B": {
+      "$ref": "#/$defs/matrix",
+      "description": "Input matrix of the nonlinearities' outputs phi (n × m)."
+    },
+    "C": {
+      "$ref": "#/$defs/matrix",
+      "description": "Output matrix: the nonlinearities' inputs are y = C x (m × n)."
+    },
+    "a": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "minItems": 1,
+      "description": "Lower slopes of the sectors: (phi_i - a_i y_i)(phi_i - b_i y_i) <= 0."
+    },
+    "b": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "Upper slopes of the sectors."
+    },
+    "P": {
+      "$ref": "#/$defs/matrix"
+    },
+    "epsilon": {
+      "$ref": "#/$defs/rat"
+    },
+    "alpha": {
+      "$ref": "#/$defs/rat",
+      "description": "Decay rate alpha > 0: dV/dt <= -2 alpha V."
+    },
+    "tau": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "Multipliers tau_i >= 0, one per channel."
+    },
+    "L1": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D1": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "L2": {
+      "$ref": "#/$defs/matrix",
+      "description": "Factor of the sector matrix [[-(A^T P + P A) - 2 alpha P + C^T diag(tau a b) C, -P B - C^T diag(tau (a+b))/2], [., diag(tau)]], states first."
+    },
+    "D2": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  }
+}

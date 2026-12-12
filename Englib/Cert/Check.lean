@@ -50,6 +50,7 @@ public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
 public import Englib.Cert.Control.Sector
+public import Englib.Cert.Control.Sector.Continuous
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -190,8 +191,8 @@ and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlt
 (see `Englib/Cert/Control/Passivity.lean`), `dlti-invariant-ellipsoid` and
 `ctlti-invariant-ellipsoid` and `dlti-switched-invariant-ellipsoid` (see
 `Englib/Cert/Control/InvariantEllipsoid.lean`), `dlti-dwell-time-disturbance` (see
-`Englib/Cert/Control/InvariantEllipsoid/DwellTime.lean`), `dlti-sector` (see
-`Englib/Cert/Control/Sector.lean`), and
+`Englib/Cert/Control/InvariantEllipsoid/DwellTime.lean`), `dlti-sector` and
+`ctlti-sector` (see `Englib/Cert/Control/Sector.lean` and `Englib/Cert/Control/Sector/`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -296,6 +297,7 @@ def usage : String :=
   "                          whatever the mode at each step\n" ++
   "  kind = dlti-sector: x[k+1] = A x + B phi, y = C x, is stable for every nonlinearity\n" ++
   "                          phi in the sectors [a, b] (saturation, dead zone; circle crit.)\n" ++
+  "  kind = ctlti-sector: the same in continuous time, dx/dt = A x + B phi(t)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -1039,6 +1041,22 @@ def run (args : List String) : IO UInt32 := do
             s!"changes with time: V(x_k) ≤ rho^k V(x_0), " ++
             s!"rho = {rho} ≈ {Float.ofInt V.cert.rho.num / Float.ofNat V.cert.rho.den}; " ++
             s!"each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
+            s!"channels = {V.m}, states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "ctlti-sector" then
+      match verifyCTSectorJson contents with
+      | .ok V =>
+        let alpha := toString V.cert.alpha
+        let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+        report true [("kind", kind), ("verdict", "stable-for-every-sector-nonlinearity"),
+          ("states", V.n), ("channels", V.m), ("alpha", alpha),
+          ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+          (s!"  (exponentially stable for every nonlinearity in the sectors, even one that " ++
+            s!"changes with time: V(x(t)) ≤ e^(-2 alpha t) V(x(0)), " ++
+            s!"alpha = {alpha} ≈ {Float.ofInt V.cert.alpha.num / Float.ofNat V.cert.alpha.den}; " ++
+            s!"each state x_i(t)^2 ≤ c_i e^(-2 alpha t) V(x(0)), c = {perStateText factor}; " ++
             s!"channels = {V.m}, states = {V.n})")
       | .error e =>
         failed := true

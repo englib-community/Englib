@@ -28,6 +28,7 @@ The kinds:
 | `"dlti-invariant-ellipsoid"`, `"ctlti-invariant-ellipsoid"` | a region of starting states that the closed loop never leaves under bounded disturbances, with every command and state within its limits there | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
 | `"dlti-switched-invariant-ellipsoid"` | the same for a closed loop that changes among several modes at every step | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
 | `"dlti-sector"` | `x[k+1] = A x + B φ`, `y = C x`, is stable for every nonlinearity `φ` in the sectors (saturation, dead zone, uncertain gain) | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
+| `"ctlti-sector"` | the same in continuous time, `ẋ = A x + B φ(t)` | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -949,8 +950,21 @@ Python: `sector_certificate(A, B, C, sectors, P=None, tau=None)` searches `P` an
 LMI in pure Python (the ellipsoid method with a bisection on `ρ`), rounds them to fractions
 and chooses the smallest exact `ρ` that works for them. Refusals name the condition:
 `tau[i]` negative, a negative `D2` (the sector matrix is not positive semidefinite: `ρ` too
-small, a sector too wide, or another `P` or `τ`), or a factorisation that does not fit the
-system, the sectors or `P`.
+small, a sector too wide, or another `P` or `τ`), a negative diagonal entry of the sector
+matrix (named by state or channel: then no factorisation can exist), or a factorisation that
+does not fit the system, the sectors or `P`.
+
+**Continuous time (`ctlti-sector`).** The same claim for `ẋ = A x + B φ(t)`, `y = C x`:
+the fields are those of `dlti-sector` with `alpha` (`α > 0`) instead of `rho`, and the sector
+matrix `[[−(AᵀP + PA) − 2αP + Cᵀ diag(τab) C, −PB − Cᵀ diag(τ(a+b))/2], [·, diag(τ)]]`.
+The checker proves `V̇ ≤ −2αV` for every nonlinearity in the sectors, hence
+`x(t)ᵢ² ≤ (P⁻¹)ᵢᵢ e^{−2αt} V(x(0))` and convergence to `0` along every real motion whose
+nonlinearities stay in their sectors at every time (`Cert.VerifiedCTSector.sq_le_inv`,
+`Cert.VerifiedCTSector.tendsto_zero`; `Englib/Control/Sector/Continuous.lean`). Schema:
+[`schemas/ctlti-sector.schema.json`](../schemas/ctlti-sector.schema.json). Python:
+`sector_certificate(..., continuous=True)` searches the largest `α` (doubling, then bisection)
+and chooses the largest exact `α` that works for the rounded `P` and `τ`. A negative `D2` now
+means `α` too large, a sector too wide, or another `P` or `τ`.
 
 ## Continuous time (`ctlti-lyapunov`)
 

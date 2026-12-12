@@ -108,6 +108,23 @@ section Parse
 /-- A decimal approximation of `r`, for messages only. -/
 def sectorApprox (r : ℚ) : String := toString (Float.ofInt r.num / Float.ofNat r.den)
 
+/-- A precise reason when a sector matrix (states first, then channels) has a negative
+diagonal entry: then it is not positive semidefinite, whatever the factorisation. `what`
+names the claim that fails (for instance the decay). -/
+def sectorDiagnostic {n m : ℕ} (M : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℚ)
+    (what : String) : Option String :=
+  match (List.finRange n).find? (fun i => decide (M (.inl i) (.inl i) < 0)) with
+  | some i => some s!"the sector matrix has M[state {i}, state {i}] = \
+      {M (.inl i) (.inl i)} ≈ {sectorApprox (M (.inl i) (.inl i))} < 0, so it is not \
+      positive semidefinite: along state {i}, this P and tau do not prove {what} (a \
+      slower decay, a narrower sector, or another P or tau)"
+  | none =>
+    match (List.finRange m).find? (fun j => decide (M (.inr j) (.inr j) < 0)) with
+    | some j => some s!"the sector matrix has M[channel {j}, channel {j}] = \
+        {M (.inr j) (.inr j)} ≈ {sectorApprox (M (.inr j) (.inr j))} < 0: tau[{j}] is too \
+        small for the effect of channel {j} on P"
+    | none => none
+
 /-- Validate a raw sector certificate, naming the first condition that fails. -/
 def verifySector (c : SectorLit) : Except String VerifiedSector := do
   unless c.kind = "dlti-sector" do
@@ -152,8 +169,10 @@ def verifySector (c : SectorLit) : Except String VerifiedSector := do
     throw s!"D2[{idx s}] is negative: the sector matrix is not positive semidefinite, so V \
       may not shrink by rho = {cert.rho} ≈ {sectorApprox cert.rho} for some nonlinearity in \
       the sectors (rho too small, a sector too wide, or another P or tau)"
-  unless decide (Lure.sectorMatrix G cert.P cert.rho cert.tau cert.a cert.b =
-      cert.L₂ * diagonal cert.D₂ * cert.L₂ᵀ) do
+  let M := Lure.sectorMatrix G cert.P cert.rho cert.tau cert.a cert.b
+  if let some msg := sectorDiagnostic M s!"the decay by rho ≈ {sectorApprox cert.rho} per step" then
+    throw msg
+  unless decide (M = cert.L₂ * diagonal cert.D₂ * cert.L₂ᵀ) do
     throw "the sector matrix [[rho·P − AᵀPA + Cᵀ·diag(tau·a·b)·C, −AᵀPB − Cᵀ·diag(tau·(a+b))/2], \
       [·, diag(tau) − BᵀPB]] ≠ L2·diag(D2)·L2ᵀ (the factorisation does not fit this system, \
       these sectors or this P)"

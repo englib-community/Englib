@@ -505,6 +505,7 @@
     "Control.InvariantEllipsoid.DwellTime": "400705",
     "Control.InvariantEllipsoid.Switched": "400705",
     "Control.Sector": "400705",
+    "Control.Sector.Continuous": "400705",
     "Control.MotionProfile": "400707",
     "Control.MotionScaling": "400709",
     "Control.Myoelectric": "400704",

@@ -1148,13 +1148,31 @@ DWELL_SHAPE_SCALES = tuple(Fraction(k, 20) for k in range(2, 21))
 #: upper bound on each multiplier ``τᵢ`` in the float search of ``sector_certificate``, as a
 #: multiple of ``COMMON_BOX`` (``P`` is searched in ``I ≼ P ≼ COMMON_BOX · I``)
 SECTOR_TAU_BOX = 10.0
+#: in continuous time, how many times the trial rate ``α`` is doubled (from
+#: ``CT_SECTOR_ALPHA_START``) before the search stops looking for a faster one
+CT_SECTOR_ALPHA_DOUBLINGS = 20
+#: the first trial rate ``α`` of the continuous-time search (``V̇ ≤ −2αV``)
+CT_SECTOR_ALPHA_START = 1 / 64
 
 
-def _sector_matrix(A, B, C, a, b, P, rho, tau):
+def _sector_matrix(A, B, C, a, b, P, rho, tau, continuous=False):
     """``[[ρP − AᵀPA + Cᵀ T_ab C, −AᵀPB − Cᵀ T_s / 2], [·, T − BᵀPB]]`` (exact or float)
     with ``T = diag(τ)``, ``T_ab = diag(τᵢaᵢbᵢ)``, ``T_s = diag(τᵢ(aᵢ + bᵢ))``; states
-    first, as ``Lure.sectorMatrix`` in Lean."""
+    first, as ``Lure.sectorMatrix`` in Lean. With ``continuous``, ``rho`` is the rate ``α``
+    and the matrix is ``[[−(AᵀP + PA) − 2αP + Cᵀ T_ab C, −PB − Cᵀ T_s / 2], [·, T]]``
+    (``Lure.ctSectorMatrix``)."""
     n, m = len(A), len(a)
+    if continuous:
+        PA = [[sum(P[i][k] * A[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+        PB = [[sum(P[i][k] * B[k][j] for k in range(n)) for j in range(m)] for i in range(n)]
+        tl = [[-(PA[j][i] + PA[i][j]) - 2 * rho * P[i][j] +
+               sum(C[k][i] * tau[k] * a[k] * b[k] * C[k][j] for k in range(m))
+               for j in range(n)] for i in range(n)]
+        tr = [[-PB[i][j] - C[j][i] * tau[j] * (a[j] + b[j]) / 2 for j in range(m)]
+              for i in range(n)]
+        br = [[(tau[i] if i == j else 0 * tau[i]) for j in range(m)] for i in range(m)]
+        return ([tl[i] + tr[i] for i in range(n)] +
+                [[tr[j][i] for j in range(n)] + br[i] for i in range(m)])
     At = [list(r) for r in zip(*A)]
     PA = [[sum(P[i][k] * A[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
     PB = [[sum(P[i][k] * B[k][j] for k in range(n)) for j in range(m)] for i in range(n)]
@@ -1171,11 +1189,13 @@ def _sector_matrix(A, B, C, a, b, P, rho, tau):
             [[tr[j][i] for j in range(n)] + br[i] for i in range(m)])
 
 
-def _sector_search(A, B, C, a, b):
+def _sector_search(A, B, C, a, b, continuous=False):
     """Float proposal ``(P, τ)`` for ``sector_certificate``: the smallest ``ρ`` (bisection,
     ``COMMON_RHO_STEPS``) for which the ellipsoid method finds ``I ≼ P ≼ COMMON_BOX · I``,
     ``0 ≤ τᵢ ≤ SECTOR_TAU_BOX · COMMON_BOX`` and a positive margin of the sector matrix.
-    Returns ``None`` when none is found with ``ρ < 1``. Untrusted."""
+    Returns ``None`` when none is found with ``ρ < 1``. With ``continuous``, the largest
+    rate ``α`` instead (doubling from ``CT_SECTOR_ALPHA_START``, then bisection), and
+    ``None`` when not even ``α = 0`` works. Untrusted."""
     n, m = len(A), len(a)
     f = lambda X: [[float(x) for x in row] for row in X]
     Af, Bf, Cf = f(A), f(B), f(C)
@@ -1196,9 +1216,10 @@ def _sector_search(A, B, C, a, b):
     zero_tau, zero_P = [0.0] * m, [[0.0] * n for _ in range(n)]
 
     def margin(rho):
-        Fs = [_sector_matrix(Af, Bf, Cf, af, bf, E, rho, zero_tau) for E in basis]
+        Fs = [_sector_matrix(Af, Bf, Cf, af, bf, E, rho, zero_tau, continuous) for E in basis]
         Fs += [_sector_matrix(Af, Bf, Cf, af, bf, zero_P, rho,
-                              [float(t == i) for t in range(m)]) for i in range(m)]
+                              [float(t == i) for t in range(m)], continuous)
+               for i in range(m)]
         F0 = [[0.0] * (n + m) for _ in range(n + m)]
         center = [((R + 1) / 2 if i == j else 0.0) for i in range(n) for j in range(i, n)]
         r = _lmi_margin(d, lmis + [(F0, Fs, True)], center + [T / 2] * m,
@@ -1207,6 +1228,28 @@ def _sector_search(A, B, C, a, b):
             return None
         z = r[1]
         return _sym_of(z[:len(basis)], n), [max(0.0, t) for t in z[len(basis):]]
+
+    if continuous:
+        best = margin(0.0)
+        if best is None:
+            return None
+        lo, hi = 0.0, None
+        alpha = CT_SECTOR_ALPHA_START
+        for _ in range(CT_SECTOR_ALPHA_DOUBLINGS):
+            r = margin(alpha)
+            if r is None:
+                hi = alpha
+                break
+            best, lo, alpha = r, alpha, 2 * alpha
+        if hi is not None:
+            for _ in range(COMMON_RHO_STEPS):
+                mid = (lo + hi) / 2
+                r = margin(mid)
+                if r is not None:
+                    best, lo = r, mid
+                else:
+                    hi = mid
+        return best
 
     lo, hi, best = 0.0, 1.0, None
     for _ in range(COMMON_RHO_STEPS):
@@ -1221,10 +1264,13 @@ def _sector_search(A, B, C, a, b):
     return best
 
 
-def sector_certificate(A, B, C, sectors, P=None, tau=None) -> dict:
+def sector_certificate(A, B, C, sectors, P=None, tau=None, continuous=False) -> dict:
     """Build a ``dlti-sector`` certificate: ``x[k+1] = A x + B φ`` with ``y = C x`` is
     exponentially stable **for every nonlinearity** whose channels stay in their sectors,
     ``(φᵢ − aᵢyᵢ)(φᵢ − bᵢyᵢ) ≤ 0`` (discrete-time circle criterion, ``Englib.Control.Sector``).
+    With ``continuous``, a ``ctlti-sector`` certificate for ``ẋ = A x + B φ(t)`` instead
+    (``Englib.Control.Sector.Continuous``), with the largest rate ``α`` (``V̇ ≤ −2αV``) that
+    works for the rounded ``P`` and ``tau``.
 
     ``sectors`` lists ``(aᵢ, bᵢ)`` per channel; a saturation or a dead zone is ``(0, 1)``.
     For a loop ``u = −sat(K x)`` on ``x[k+1] = A x + B_u u``, take ``B = −B_u`` and ``C = K``.
@@ -1241,7 +1287,7 @@ def sector_certificate(A, B, C, sectors, P=None, tau=None) -> dict:
     if P is not None and tau is not None:
         proposals = [(_frac_matrix(P), [Fraction(t) for t in tau])]
     else:
-        found = _sector_search(A, B, C, a, b)
+        found = _sector_search(A, B, C, a, b, continuous)
         if found is None:
             raise ValueError("no sector certificate found: the circle criterion may fail for "
                              "these sectors (narrow a sector, or soften the gain)")
@@ -1251,14 +1297,29 @@ def sector_certificate(A, B, C, sectors, P=None, tau=None) -> dict:
     I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
     top = Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)
     for Pq, tq in proposals:
-        ok = lambda r: _psd_ok_semi(_sector_matrix(A, B, C, a, b, Pq, r, tq))
-        if not _psd_ok(Pq) or not ok(top):
-            continue
-        lo, hi = Fraction(0), top
-        for _ in range(SWITCHED_BISECTION_STEPS):  # smallest rho that works
-            mid = (lo + hi) / 2
-            lo, hi = (lo, mid) if ok(mid) else (mid, hi)
-        rho = hi
+        ok = lambda r: _psd_ok_semi(_sector_matrix(A, B, C, a, b, Pq, r, tq, continuous))
+        if continuous:
+            if not _psd_ok(Pq) or not ok(Fraction(0)):
+                continue
+            lo, hi = Fraction(0), Fraction(1)
+            for _ in range(CT_SECTOR_ALPHA_DOUBLINGS):  # a rate that fails
+                if not ok(hi):
+                    break
+                lo, hi = hi, 2 * hi
+            for _ in range(SWITCHED_BISECTION_STEPS):  # largest alpha that works
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+            rho = lo
+            if rho <= 0:
+                continue
+        else:
+            if not _psd_ok(Pq) or not ok(top):
+                continue
+            lo, hi = Fraction(0), top
+            for _ in range(SWITCHED_BISECTION_STEPS):  # smallest rho that works
+                mid = (lo + hi) / 2
+                lo, hi = (lo, mid) if ok(mid) else (mid, hi)
+            rho = hi
         lo, hi = Fraction(0), min(Pq[i][i] for i in range(n))
         for _ in range(SWITCHED_BISECTION_STEPS):  # largest eps that works
             mid = (lo + hi) / 2
@@ -1268,9 +1329,13 @@ def sector_certificate(A, B, C, sectors, P=None, tau=None) -> dict:
         if eps <= 0:
             continue
         L1, D1 = ldl([[Pq[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)])
-        L2, D2 = _ldl_psd(_sector_matrix(A, B, C, a, b, Pq, rho, tq))
+        L2, D2 = _ldl_psd(_sector_matrix(A, B, C, a, b, Pq, rho, tq, continuous))
         mj = lambda X: [[_rat(x) for x in row] for row in X]
         vj = lambda v: [_rat(x) for x in v]
+        if continuous:
+            return {"kind": "ctlti-sector", "A": mj(A), "B": mj(B), "C": mj(C), "a": vj(a),
+                    "b": vj(b), "P": mj(Pq), "epsilon": _rat(eps), "alpha": _rat(rho),
+                    "tau": vj(tq), "L1": mj(L1), "D1": vj(D1), "L2": mj(L2), "D2": vj(D2)}
         return {"kind": "dlti-sector", "A": mj(A), "B": mj(B), "C": mj(C), "a": vj(a),
                 "b": vj(b), "P": mj(Pq), "epsilon": _rat(eps), "rho": _rat(rho),
                 "tau": vj(tq), "L1": mj(L1), "D1": vj(D1), "L2": mj(L2), "D2": vj(D2)}
