@@ -340,7 +340,9 @@ def verifyLyapunov (c : LyapunovLit) : Except String VerifiedLyapunov := do
   if let some i := (List.finRange n).find? (fun i => decide (cert.D₁ i < 0)) then
     throw s!"D1[{i}] is negative"
   if let some i := (List.finRange n).find? (fun i => decide (cert.D₂ i < 0)) then
-    throw s!"D2[{i}] is negative"
+    throw s!"D2[{i}] is negative: rho·P - Aᵀ·P·A is not positive semidefinite, so V may \
+      not shrink by rho = {cert.rho} ≈ {Float.ofInt cert.rho.num / Float.ofNat cert.rho.den} \
+      at every step (rho too small for this P)"
   unless decide (cert.P - cert.eps • 1 = cert.L₁ * Matrix.diagonal cert.D₁ * cert.L₁ᵀ) do
     throw "P - epsilon·I ≠ L1·diag(D1)·L1ᵀ"
   unless decide (cert.rho • cert.P - Aᵀ * cert.P * A =
@@ -468,7 +470,9 @@ def verifySwitched (c : SwitchedLyapunovLit) : Except String VerifiedSwitched :=
     throw "P - epsilon·I ≠ L1·diag(D1)·L1ᵀ"
   for j in List.finRange m do
     if let some i := (List.finRange n).find? (fun i => decide (cert.D₂ j i < 0)) then
-      throw s!"modes[{j}].D2[{i}] is negative"
+      throw s!"modes[{j}].D2[{i}] is negative: rho·P - Aᵀ·P·A is not positive \
+        semidefinite in mode {j}, so V may not shrink by rho = {cert.rho} ≈ \
+        {Float.ofInt cert.rho.num / Float.ofNat cert.rho.den} there (rho too small for this P)"
     unless decide (cert.rho • cert.P - (A j)ᵀ * cert.P * A j =
         cert.L₂ j * Matrix.diagonal (cert.D₂ j) * (cert.L₂ j)ᵀ) do
       throw s!"mode {j}: rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (the factorisation does not fit \

@@ -10,7 +10,8 @@ numerical program is never trusted: the checker proves the claim again, or says 
 
 Three ways to use it:
 
-* **Check functions** (`solve`, `frequencies`, `buckling`, `root`, `linprog`, `ivp`, `within`)
+* **Check functions** (`solve`, `frequencies`, `buckling`, `root`, `linprog`, `ivp`,
+  `lyapunov`, `within`)
   return a `Proof`. By default they raise `NotProven` when the claim cannot be proved; pass
   `strict=False` to get the `Proof` back instead.
 * **A decorator**, `@englib.robust(...)`, for a design formula written as a plain Python
@@ -39,7 +40,7 @@ import englib_cert as _ec
 from englib_cert import PI, Formula, acos, asin, atan, cos, exp, inp, log, sin, sqrt, tan
 
 __all__ = ["Proof", "NotProven", "checks", "solve", "frequencies", "buckling", "root",
-           "linprog", "ivp", "within", "robust", "formula", "PI", "sqrt", "exp", "log", "sin",
+           "linprog", "ivp", "lyapunov", "within", "robust", "formula", "PI", "sqrt", "exp", "log", "sin",
            "cos", "tan", "atan", "asin", "acos"]
 
 
@@ -548,6 +549,50 @@ def linprog(c, A_ub=None, b_ub=None, A_eq=None, b_eq=None, *, result=None, gap=0
     cert = _ec.lp_optimal_certificate(A=rows, b=rhs, c=cq, x=x, y=yq, gap=_q(gap))
     return _submit(Proof(f"plan cost {float(sum(a * b for a, b in zip(cq, x))):.9g} is the "
                          f"lowest (within {_show(gap)})", [cert], value=xs), strict)
+
+
+# ---------------------------------------------------------------------------------------------
+# Stability (a Lyapunov matrix from an LMI solver)
+# ---------------------------------------------------------------------------------------------
+
+def lyapunov(A, P=None, *, rho=None, strict: bool = True) -> Proof:
+    """Prove that `x[k+1] = A x[k]` is exponentially stable; with a list of matrices (the
+    modes of a switched system), that it is stable **whatever the mode at each step**: one
+    `V(x) = xᵀ P x` shrinks at least by a factor `rho < 1` at every step, in every mode.
+
+    `P` is a Lyapunov matrix from any solver, typically an LMI solved in floating point. It is
+    rounded to fractions (coarse roundings first), made exactly symmetric, and the rate is then
+    chosen exactly for the rounded `P`: a solver's own optimal rate sits where the LMI is
+    singular, so the rounded `P` usually misses it by a little. With `rho` as well, exactly
+    that rate is claimed for `P` read as printed, without a margin, and the checker says
+    whether it holds. Without `P`, the library finds one itself. The proof's `value` is the
+    rate proved."""
+    a = _list(A)
+    As = [_mat(M) for M in a] if hasattr(a[0][0], "__len__") else [_mat(a)]   # modes or one
+    n = len(As[0])
+    what = (f"x[k+1] = A x[k] stable ({n} states)" if len(As) == 1 else
+            f"x[k+1] = A_s(k) x[k] stable for every switching ({len(As)} modes, {n} states)")
+    if P is None:
+        cert = _ec.switched_lyapunov_certificate(As)
+    elif rho is not None:
+        Pq = _mat(P)
+        Pq = [[(Pq[i][j] + Pq[j][i]) / 2 for j in range(n)] for i in range(n)]
+        cert = _ec.switched_lyapunov_certificate(As, P=Pq, rho=_q(rho))
+        what += f", rho = {_show(rho)} claimed"
+    else:
+        Pf = _flt(P).tolist()
+        cert = None
+        for Pq in _ec._rounded_symmetric(Pf):
+            try:
+                cert = _ec.switched_lyapunov_certificate(As, P=Pq)
+                break
+            except ValueError:
+                continue
+        if cert is None:
+            raise ValueError("no rounding of P to fractions is a Lyapunov matrix for every "
+                             "mode (is the solver's P accurate? try a solution with a margin)")
+    r = cert["rho"]
+    return _submit(Proof(what, [cert], value=r["num"] / r["den"]), strict)
 
 
 # ---------------------------------------------------------------------------------------------

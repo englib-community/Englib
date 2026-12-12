@@ -154,6 +154,30 @@ PROVED      scipy's plan is the cheapest: 15 250 €/h
 NOT PROVED  a hand-made plan (200, 0, 300 MW) costs 3 750 €/h more than the best
 ```
 
+## Can a machine switch between two controllers at any time?
+
+Each controller alone is stable, but switching between them can still make the state grow. A
+proof is one matrix `P` with `A_mᵀ P A_m ≼ ρ P` in both modes and `ρ < 1`: a linear matrix
+inequality (LMI). A solver gives `P` and `ρ` in floating point. At its optimum the LMI is
+singular, so claiming the solver's own `ρ` exactly fails by a hair. Let Englib round `P` and
+choose `ρ` exactly instead, or let it find `P` itself:
+
+```python
+englib.lyapunov([A1, A2], P, rho=rho)   # the solver's exact claim: refused
+englib.lyapunov([A1, A2], P)            # P rounded, rate chosen exactly: proved
+englib.lyapunov([A1, A2])               # no solver: Englib searches for P
+```
+
+```text
+NOT PROVED  the solver's P with its own rate 0.7915843
+            modes[0].D2[1] is negative: rho·P - Aᵀ·P·A is not positive semidefinite in mode 0,
+            so V may not shrink by rho ≈ 0.791584 there (rho too small for this P)
+PROVED      the solver's P, rounded, with the rate chosen exactly
+            exponentially stable for every switching sequence: rho ≈ 0.791585
+PROVED      no solver, Englib finds P
+            exponentially stable for every switching sequence: rho ≈ 0.791604
+```
+
 ## What a check gives back
 
 Each check returns a `Proof`:
@@ -197,6 +221,7 @@ an `int` is exact. So the check is about the numbers you see.
 | `scipy.optimize.brentq` | `englib.root(g, x, unique=True, **other_inputs)` | the equation has a solution within 1e-6 of `x`, and only one there |
 | `scipy.optimize.linprog` | `englib.linprog(c, A_ub, b_ub, A_eq, b_eq)` | the plan meets every limit and no plan is cheaper |
 | `scipy.integrate.solve_ivp` | `englib.ivp(rhs, sol, high=[1.5], q=0.05)` | the true solution stays near the computed path, and below 1.5 |
+| an LMI solver (cvxpy, MATLAB, scipy) | `englib.lyapunov([A1, A2], P)` | `V(x) = xᵀPx` shrinks by `ρ < 1` at every step, whatever the mode |
 
 ## MATLAB and Octave
 

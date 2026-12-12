@@ -15,7 +15,7 @@ import sys
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.linalg import eigh
-from scipy.optimize import brentq
+from scipy.optimize import brentq, minimize
 
 import _englib_path  # noqa: F401  (repository copy of the library)
 import englib
@@ -169,6 +169,33 @@ for q, expect in ((0.05, True), (0.06, False)):
     case(f"tank: inflow {q * 1000:.0f} L/s, level stays below 1.5 m over 10 minutes "
          f"(computed top {top:.3f} m)", expect,
          lambda sol=sol, q=q: englib.ivp(tank, sol, q=q, high=[1.5], names=["h"]))
+
+# 7. Two controllers switched at any step: a Lyapunov matrix from an LMI solver ---------------
+A1 = np.array([[0.6, 0.5], [-0.3, 0.7]])
+A2 = np.array([[0.7, -0.2], [0.6, 0.5]])
+modes = [A1, A2]
+iu = np.triu_indices(2)
+
+
+def sym(v):
+    """The symmetric 2 × 2 matrix with upper triangle v."""
+    S = np.zeros((2, 2))
+    S[iu] = v
+    return S + np.triu(S, 1).T
+
+
+# minimise rho subject to P ≽ I and rho P − AᵀPA ≽ 0 in both modes (an LMI, floating point)
+lmi = [{"type": "ineq", "fun": lambda z: min(np.linalg.eigvalsh(sym(z[:-1]) - np.eye(2)))}]
+lmi += [{"type": "ineq", "fun": lambda z, A=A: min(np.linalg.eigvalsh(
+    z[-1] * sym(z[:-1]) - A.T @ sym(z[:-1]) @ A))} for A in modes]
+r = minimize(lambda z: z[-1], np.append(np.eye(2)[iu], 2.0), constraints=lmi, method="SLSQP",
+             options={"maxiter": 2000})
+P, rho = sym(r.x[:-1]), r.x[-1]
+case(f"switching: the solver's P with its own rate {rho:.7f}", False,
+     lambda: englib.lyapunov(modes, P, rho=rho))
+case("switching: the solver's P, rounded, with the rate chosen exactly", True,
+     lambda: englib.lyapunov(modes, P))
+case("switching: no solver, Englib finds P", True, lambda: englib.lyapunov(modes))
 
 # Many checks with one call of the checker: a block ------------------------------------------
 with englib.checks() as block:

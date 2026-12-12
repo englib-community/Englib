@@ -976,8 +976,28 @@ def _then_search(candidates, As, search: bool):
             yield from _rounded_symmetric(Pf)
 
 
+def _ldl_signed(M: Mat) -> tuple[Mat, list[Fraction]]:
+    """Exact ``M = L·diag(D)·Lᵀ`` with pivots of any sign, for a certificate that claims a
+    rate as given: the checker then refuses a negative pivot with its own message. Raises
+    ``ValueError`` on a zero pivot whose column is not zero."""
+    n = len(M)
+    L = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    D = [Fraction(0)] * n
+    for j in range(n):
+        D[j] = M[j][j] - sum((L[j][k] ** 2 * D[k] for k in range(j)), Fraction(0))
+        for i in range(j + 1, n):
+            r = M[i][j] - sum((L[i][k] * L[j][k] * D[k] for k in range(j)), Fraction(0))
+            if D[j] == 0:
+                if r != 0:
+                    raise ValueError(f"no LDLᵀ factorisation (zero pivot {j})")
+            else:
+                L[i][j] = r / D[j]
+    return L, D
+
+
 def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int | str]]],
-                                  P: Sequence[Sequence[Fraction]] | None = None) -> dict:
+                                  P: Sequence[Sequence[Fraction]] | None = None,
+                                  rho: Fraction | None = None) -> dict:
     """Build a ``dlti-switched-lyapunov`` certificate: one ``P`` for every mode ``A_m`` of
     ``x[k+1] = A_{s(k)} x[k]``, so the system is stable for every switching sequence.
 
@@ -986,7 +1006,9 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
     that works for every mode; when none does, it searches for one
     (``common_lyapunov_search``) and rounds it to fractions. ``ε`` and ``ρ`` are then chosen
     by exact bisection (``SWITCHED_BISECTION_STEPS``). You may supply ``P`` instead (for
-    example from an LMI solver, rationalised): the checker arbitrates.
+    example from an LMI solver, rationalised): the checker arbitrates. With ``P`` and
+    ``rho``, exactly that rate is claimed, without a margin, and the certificate is written
+    even when it does not hold, so that the checker says why (``D2[i] is negative``).
     Raises ``ValueError`` when no common certificate is found."""
     As = [_frac_matrix(A) for A in As]
     if not As:
@@ -1003,6 +1025,8 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
             except (ValueError, ZeroDivisionError):
                 pass
     AtPA = lambda A, P: _matmul(_matmul(_transpose(A), P), A)
+    claimed = rho is not None and P is not None
+    given_rho = Fraction(rho) if rho is not None else None
     for P in _then_search(candidates, As, P is None):
         if not _psd_ok(P):
             continue
@@ -1011,13 +1035,16 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
             continue
         rho_ok = lambda r: all(_psd_ok([[r * P[i][j] - X[i][j] for j in range(n)]
                                         for i in range(n)]) for X in [AtPA(A, P) for A in As])
-        if not rho_ok(Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)):
-            continue
-        lo, hi = Fraction(0), Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)
-        for _ in range(SWITCHED_BISECTION_STEPS):  # smallest rho that works
-            mid = (lo + hi) / 2
-            lo, hi = (lo, mid) if rho_ok(mid) else (mid, hi)
-        rho = hi
+        if claimed:
+            rho = given_rho
+        else:
+            if not rho_ok(Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)):
+                continue
+            lo, hi = Fraction(0), Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)
+            for _ in range(SWITCHED_BISECTION_STEPS):  # smallest rho that works
+                mid = (lo + hi) / 2
+                lo, hi = (lo, mid) if rho_ok(mid) else (mid, hi)
+            rho = hi
         eps_ok = lambda e: _psd_ok([[P[i][j] - e * I[i][j] for j in range(n)] for i in range(n)])
         lo, hi = Fraction(0), min(P[i][i] for i in range(n))
         for _ in range(SWITCHED_BISECTION_STEPS):  # largest eps that works
@@ -1031,7 +1058,8 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
         modes = []
         for A in As:
             X = AtPA(A, P)
-            L2, D2 = ldl([[rho * P[i][j] - X[i][j] for j in range(n)] for i in range(n)])
+            M2 = [[rho * P[i][j] - X[i][j] for j in range(n)] for i in range(n)]
+            L2, D2 = _ldl_signed(M2) if claimed else ldl(M2)
             modes.append({"A": m(A), "L2": m(L2), "D2": [_rat(x) for x in D2]})
         return {"kind": "dlti-switched-lyapunov", "P": m(P), "epsilon": _rat(eps),
                 "rho": _rat(rho), "L1": m(L1), "D1": [_rat(x) for x in D1], "modes": modes}

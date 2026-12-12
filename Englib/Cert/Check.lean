@@ -1015,7 +1015,8 @@ def run (args : List String) : IO UInt32 := do
           ("states", V.n), ("modes", V.m), ("rho", rho),
           ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
           (s!"  (exponentially stable for every switching sequence: V(x_k) ≤ rho^k V(x_0), " ++
-            s!"rho = {rho}; each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
+            s!"rho = {rho} ≈ {Float.ofInt V.cert.rho.num / Float.ofNat V.cert.rho.den}; " ++
+            s!"each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
             s!"modes = {V.m}, states = {V.n})")
       | .error e =>
         failed := true

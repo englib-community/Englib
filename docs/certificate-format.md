@@ -510,7 +510,8 @@ overruns are not covered. See [DISCLAIMER.md](../DISCLAIMER.md).
 |---|---|
 | `A: expected n rows ...`, `D1: expected n entries ...` | shape (`n` is the number of rows of `A`) |
 | `epsilon must be > 0` / `rho must satisfy 0 ≤ rho < 1` | scalars |
-| `D1[i] is negative` / `D2[i] is negative` | diagonal sign |
+| `D1[i] is negative` | diagonal sign |
+| `D2[i] is negative: rho·P - Aᵀ·P·A is not positive semidefinite, …` | `ρ` too small for this `P` (for instance the optimum of a floating-point LMI solver, claimed exactly) |
 | `P - epsilon·I ≠ L1·diag(D1)·L1ᵀ` | first factorisation wrong |
 | `rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ` | second factorisation wrong (e.g. certificate for another `A`) |
 | `disturbance.bound[i] is negative`, `disturbance.eta must be > 0` | disturbance data |
@@ -553,7 +554,7 @@ sufficient, not necessary: a system stable under every switching may have no cer
 this kind. Exact linear modes only; disturbances are not covered yet.
 
 **Error messages** are those of `dlti-lyapunov`, plus `modes: at least one mode is needed`,
-`modes[j].A: …` (shapes), `modes[j].D2[i] is negative` and
+`modes[j].A: …` (shapes), `modes[j].D2[i] is negative: … (rho too small for this P)` and
 `mode j: rho·P - Aᵀ·P·A ≠ L2·diag(D2)·L2ᵀ (the factorisation does not fit this mode's A)`.
 
 ## Dwell time (`dlti-dwell-time`)

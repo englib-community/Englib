@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- `englib.lyapunov(modes, P)`: stability of one system, or of a switched system whatever the
+  mode at each step, from a Lyapunov matrix found by any LMI solver. `P` is rounded to
+  fractions and the rate chosen exactly for it; claiming the solver's own optimal rate is
+  refused, with the reason. A new notebook section and `docs/daily-usage.md` section show
+  both. The checker's message for a negative pivot of `ρP − AᵀPA` now says that `ρ` is too
+  small for this `P`.
 - Common Lyapunov matrices without an LMI solver: `common_lyapunov_search` (pure Python)
   finds a `P` common to every mode by the ellipsoid method with a bisection on the decay rate,
   when the exact constructions fail. `switched_lyapunov_certificate` and

@@ -33,7 +33,7 @@ invented but typical.
 code("""
 import numpy as np
 from scipy.linalg import eigh
-from scipy.optimize import brentq
+from scipy.optimize import brentq, minimize
 from scipy.integrate import solve_ivp
 
 import _englib_path  # the repository copy; not needed after `pip install ./python`
@@ -181,6 +181,60 @@ with englib.checks() as block:
     englib.frequencies(K, M, above=2.0)
     stress.check()
 block
+""")
+
+md("""
+## 7. A machine with two controllers: a Lyapunov matrix from an LMI solver
+
+A machine switches between two controllers at any step, `x[k+1] = A₁ x[k]` or `A₂ x[k]`.
+Each alone is stable, but that is not enough: switching can make the state grow. A proof is
+a matrix `P` with `A_mᵀ P A_m ≼ ρ P` for both modes and some `ρ < 1`, so that `V(x) = xᵀPx`
+shrinks at every step whatever the controller. Finding `P` is a linear matrix inequality
+(LMI). Solvers (cvxpy, MATLAB, here a small scipy optimisation) return floating-point
+numbers.
+""")
+code("""
+A1 = np.array([[0.6, 0.5], [-0.3, 0.7]])
+A2 = np.array([[0.7, -0.2], [0.6, 0.5]])
+modes = [A1, A2]
+
+iu = np.triu_indices(2)
+def sym(v):
+    P = np.zeros((2, 2)); P[iu] = v
+    return P + np.triu(P, 1).T
+
+# minimise rho subject to P ≽ I and rho P − AᵀPA ≽ 0 for both modes
+cons = [{"type": "ineq", "fun": lambda z: min(np.linalg.eigvalsh(sym(z[:-1]) - np.eye(2)))}]
+cons += [{"type": "ineq", "fun": lambda z, A=A: min(np.linalg.eigvalsh(
+    z[-1] * sym(z[:-1]) - A.T @ sym(z[:-1]) @ A))} for A in modes]
+r = minimize(lambda z: z[-1], np.append(np.eye(2)[iu], 2.0), constraints=cons,
+             method="SLSQP", options={"maxiter": 2000})
+P, rho = sym(r.x[:-1]), r.x[-1]
+print("solver: rho =", rho)
+print("smallest eigenvalue of rho P − AᵀPA:",
+      [f"{min(np.linalg.eigvalsh(rho * P - A.T @ P @ A)):.1e}" for A in modes])
+""")
+md("""
+At its optimum an LMI is singular, and the floating-point answer misses it by a little (the
+eigenvalues above are slightly negative). Claiming the solver's rate exactly is therefore
+refused, and the checker says why:
+""")
+code("""
+englib.lyapunov(modes, P, rho=rho, strict=False)
+""")
+md("""
+Instead, let Englib round `P` to fractions and choose the rate exactly for the rounded `P`.
+The proved rate is a little above the solver's (here by about 3·10⁻⁷), and it is proved:
+""")
+code("""
+p = englib.lyapunov(modes, P)
+print("proved rho =", p.value, " solver rho =", rho)
+p
+""")
+md("""
+Without a solver at all, `englib.lyapunov(modes)` searches for `P` itself (pure Python, a
+few seconds for a few states). Either way, what is proved does not depend on how `P` was
+found.
 """)
 
 md("""
