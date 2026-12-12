@@ -63,6 +63,7 @@
         "dlti-invariant-ellipsoid",
         "dlti-lyapunov",
         "dlti-passivity",
+        "dlti-sector",
         "dlti-switched-invariant-ellipsoid",
         "dlti-switched-lyapunov",
         "dosing",
@@ -1018,6 +1019,21 @@
       },
       "then": {
         "$ref": "dlti-passivity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-sector"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-sector.schema.json"
       }
     },
     {

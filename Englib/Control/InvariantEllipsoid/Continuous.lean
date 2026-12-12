@@ -215,6 +215,17 @@ theorem Valid.limit_le (h : c.Valid G) {w : ℝ → ι → ℝ} {x : ℝ → σ 
   nlinarith [mul_le_mul_of_nonneg_left h2 hb.le]
 
 omit [Fintype β] in
+/-- **The limits hold from every start in the hull of a few**: if every point of `S` is in the
+ellipsoid, the conclusion of `Valid.limit_le` holds from every `x(0)` in the convex hull of
+`S`. -/
+theorem Valid.limit_le_of_mem_convexHull (h : c.Valid G) {S : Set (σ → ℝ)}
+    (hS : ∀ s ∈ S, quadForm c.P s ≤ 1) {w : ℝ → ι → ℝ} {x : ℝ → σ → ℝ}
+    (hx : G.IsSolution w x) (hw : ∀ t, w t ⬝ᵥ w t ≤ c.mu) (h0 : x 0 ∈ convexHull ℝ S)
+    (j : β) {t : ℝ} (ht : 0 ≤ t) : (c.H j ⬝ᵥ x t) ^ 2 ≤ c.b2 j :=
+  h.limit_le hx hw (quadForm_le_of_mem_convexHull
+    (quadForm_nonneg_of_limitMatrix (h.2.2.2 j).2) hS h0) j ht
+
+omit [Fintype β] in
 /-- **Decay without disturbance**: `V(x(t)) ≤ e^{−αt} V(x(0))` for `t ≥ 0`. -/
 theorem Valid.decay (h : c.Valid G) {x : ℝ → σ → ℝ} (hx : G.IsSolution (fun _ => 0) x)
     {t : ℝ} (ht : 0 ≤ t) :

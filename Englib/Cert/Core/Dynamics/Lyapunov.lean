@@ -10,6 +10,7 @@ public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 public import Englib.Core.Dynamics.Lyapunov.Disturbance
 public import Englib.Core.Dynamics.Lyapunov.Switched
+public import Englib.Core.Dynamics.Lyapunov.Polytopic
 
 /-!
 # Lyapunov certificates for linear systems (JSON)
@@ -69,6 +70,8 @@ stable for **every** switching sequence `s`, with the witness of
 
 * `Cert.VerifiedSwitched.sq_le_inv`, `Cert.VerifiedSwitched.tendsto_zero`: the per-state
   bound and convergence for every switching sequence.
+* `Cert.VerifiedSwitched.robust_sq_le_inv`: the per-state bound for every time-varying
+  matrix in the convex hull of the modes (uncertain parameters within bounds).
 
 ## Tags
 
@@ -299,6 +302,18 @@ theorem VerifiedSwitched.sq_le_inv (V : VerifiedSwitched) {s : ℕ → Fin V.m}
     {x : ℕ → Fin V.n → ℚ} (hx : ∀ k, x (k + 1) = V.A (s k) *ᵥ x k) (k : ℕ) (i : Fin V.n) :
     x k i ^ 2 ≤ V.Pinv i i * (V.cert.rho ^ k * quadForm V.cert.P (x 0)) :=
   V.valid.sq_le_inv V.Pinv_spec hx k i
+
+/-- **Bounded uncertain parameters**: every trajectory of `x[k+1] = M[k] x[k]`, with each
+`M[k]` in the convex hull of the modes (for a model affine in parameters known within bounds,
+the corner matrices; the parameters may change at every step), obeys
+`x[k]ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x[0])`. -/
+theorem VerifiedSwitched.robust_sq_le_inv (V : VerifiedSwitched)
+    {M : ℕ → Matrix (Fin V.n) (Fin V.n) ℚ} (hM : ∀ k, M k ∈ convexHull ℚ (Set.range V.A))
+    {x : ℕ → Fin V.n → ℚ} (hx : ∀ k, x (k + 1) = M k *ᵥ x k) (k : ℕ) (i : Fin V.n) :
+    x k i ^ 2 ≤ V.Pinv i i * (V.cert.rho ^ k * quadForm V.cert.P (x 0)) :=
+  (sq_le_inv_mul_quadForm V.valid.symm V.valid.quadForm_nonneg V.Pinv_spec (x k) i).trans
+    (mul_le_mul_of_nonneg_left (V.valid.decay_of_mem_convexHull hM hx k)
+      (inv_diag_nonneg V.valid.quadForm_nonneg V.Pinv_spec i))
 
 /-- Every trajectory tends to `0`, for every switching sequence. -/
 theorem VerifiedSwitched.tendsto_zero (V : VerifiedSwitched) {s : ℕ → Fin V.m}

@@ -31,6 +31,7 @@ One hundred and nineteen certificate kinds:
 | `ctlti-invariant-ellipsoid` | the same in continuous time | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
 | `dlti-dwell-time-disturbance` | a machine that switches between stable modes, slowly enough, under bounded disturbances: every state stays bounded | [`dwell_time.py`](../examples/python/dwell_time.py) |
 | `dlti-switched-invariant-ellipsoid` | the same for a closed loop that changes among several modes at every step (for example a payload picked up and dropped) | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
+| `dlti-sector` | a loop with a nonlinear part (saturation, dead zone, uncertain actuator gain) is stable for every nonlinearity in a sector | [`sector.py`](../examples/python/sector.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py) |
 | `controllability` | the inputs can steer every state; the sensors can see every state | Python producer (`controllability_certificate`) |
 | `dc-power-flow` | a DC power flow solution, every line within its limit; optionally N−1 secure | [`dc_power_flow.py`](../examples/python/dc_power_flow.py) |

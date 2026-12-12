@@ -998,6 +998,50 @@ def _psd_ok(M: Mat) -> bool:
         return False
 
 
+def parameter_corners(f, **ranges) -> list:
+    """The model ``f`` at every corner of a box of parameters, for certificates that hold for
+    every parameter within its bounds: ``f(**params)`` returns a matrix (or a tuple of
+    matrices, such as ``(A, B)``), and ``ranges`` gives each parameter's ``(low, high)``.
+
+    A switched certificate for the corners covers every matrix in their convex hull (Lean:
+    ``SwitchedLyapunovCert.Valid.decay_of_mem_convexHull``), even when the parameters change
+    at every step. The hull contains every ``f(params)`` when ``f`` is affine in the
+    parameters; this is checked exactly at the centre of the box and at the middle of every
+    edge, and a ``ValueError`` says so otherwise (reparametrise, for instance by ``1/m``
+    instead of a mass ``m``)."""
+    names = list(ranges)
+    box = [(Fraction(lo), Fraction(hi)) for lo, hi in ranges.values()]
+    frac = lambda v: (tuple(_frac_matrix(x) for x in v) if isinstance(v, tuple)
+                      else _frac_matrix(v))
+    corners, values = [], []
+    for k in range(2 ** len(names)):
+        point = [box[i][(k >> i) & 1] for i in range(len(names))]
+        corners.append(point)
+        values.append(frac(f(**dict(zip(names, point)))))
+
+    def flat(v):
+        return [x for M in (v if isinstance(v, tuple) else (v,)) for row in M for x in row]
+
+    def mean(vs):
+        fl = [flat(v) for v in vs]
+        return [sum(col, Fraction(0)) / len(fl) for col in zip(*fl)]
+
+    tests = [([(lo + hi) / 2 for lo, hi in box], values)]
+    for i in range(len(names)):          # the middle of every edge along parameter i
+        for k, point in enumerate(corners):
+            if (k >> i) & 1 == 0:
+                mid = list(point)
+                mid[i] = (box[i][0] + box[i][1]) / 2
+                tests.append((mid, [values[k], values[k | (1 << i)]]))
+    for point, ends in tests:
+        if flat(frac(f(**dict(zip(names, point))))) != mean(ends):
+            shown = ", ".join(f"{n} = {float(v):.6g}" for n, v in zip(names, point))
+            raise ValueError(f"the model is not affine in the parameters (at {shown} it is not "
+                             "the average of the corners), so the corners' hull may miss some "
+                             "parameters: reparametrise, for instance by 1/m for a mass m")
+    return values
+
+
 def _then_search(candidates, As, search: bool):
     """The ``candidates``, then, when ``search`` and none was used, the rounded results of
     ``common_lyapunov_search`` (computed only if needed)."""
@@ -1101,6 +1145,147 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
 #: scales r tried for the shapes P_m (Lyapunov equation of A_m / r, so that λ ≈ r²): a small
 #: r decays fast but makes a switch costly; the r with the shortest dwell time wins
 DWELL_SHAPE_SCALES = tuple(Fraction(k, 20) for k in range(2, 21))
+#: upper bound on each multiplier ``τᵢ`` in the float search of ``sector_certificate``, as a
+#: multiple of ``COMMON_BOX`` (``P`` is searched in ``I ≼ P ≼ COMMON_BOX · I``)
+SECTOR_TAU_BOX = 10.0
+
+
+def _sector_matrix(A, B, C, a, b, P, rho, tau):
+    """``[[ρP − AᵀPA + Cᵀ T_ab C, −AᵀPB − Cᵀ T_s / 2], [·, T − BᵀPB]]`` (exact or float)
+    with ``T = diag(τ)``, ``T_ab = diag(τᵢaᵢbᵢ)``, ``T_s = diag(τᵢ(aᵢ + bᵢ))``; states
+    first, as ``Lure.sectorMatrix`` in Lean."""
+    n, m = len(A), len(a)
+    At = [list(r) for r in zip(*A)]
+    PA = [[sum(P[i][k] * A[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+    PB = [[sum(P[i][k] * B[k][j] for k in range(n)) for j in range(m)] for i in range(n)]
+    AtPA = [[sum(At[i][k] * PA[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+    AtPB = [[sum(At[i][k] * PB[k][j] for k in range(n)) for j in range(m)] for i in range(n)]
+    BtPB = [[sum(B[k][i] * PB[k][j] for k in range(n)) for j in range(m)] for i in range(m)]
+    tl = [[rho * P[i][j] - AtPA[i][j] + sum(C[k][i] * tau[k] * a[k] * b[k] * C[k][j]
+                                            for k in range(m)) for j in range(n)]
+          for i in range(n)]
+    tr = [[-AtPB[i][j] - C[j][i] * tau[j] * (a[j] + b[j]) / 2 for j in range(m)]
+          for i in range(n)]
+    br = [[(tau[i] if i == j else 0 * tau[i]) - BtPB[i][j] for j in range(m)] for i in range(m)]
+    return ([tl[i] + tr[i] for i in range(n)] +
+            [[tr[j][i] for j in range(n)] + br[i] for i in range(m)])
+
+
+def _sector_search(A, B, C, a, b):
+    """Float proposal ``(P, τ)`` for ``sector_certificate``: the smallest ``ρ`` (bisection,
+    ``COMMON_RHO_STEPS``) for which the ellipsoid method finds ``I ≼ P ≼ COMMON_BOX · I``,
+    ``0 ≤ τᵢ ≤ SECTOR_TAU_BOX · COMMON_BOX`` and a positive margin of the sector matrix.
+    Returns ``None`` when none is found with ``ρ < 1``. Untrusted."""
+    n, m = len(A), len(a)
+    f = lambda X: [[float(x) for x in row] for row in X]
+    Af, Bf, Cf = f(A), f(B), f(C)
+    af, bf = [float(x) for x in a], [float(x) for x in b]
+    basis = _sym_basis(n)
+    d = len(basis) + m
+    R, T = COMMON_BOX, SECTOR_TAU_BOX * COMMON_BOX
+    Id = [[float(i == j) for j in range(n)] for i in range(n)]
+    zn = [[0.0] * n for _ in range(n)]
+    zm = [[0.0]]
+    lmis = [([[-x for x in row] for row in Id], basis + [zn] * m, False),
+            ([[R * x for x in row] for row in Id],
+             [[[-x for x in row] for row in E] for E in basis] + [zn] * m, False)]
+    for i in range(m):
+        unit = [[[float(t == i)]] for t in range(m)]
+        lmis.append((zm, [zm] * len(basis) + unit, False))
+        lmis.append(([[T]], [zm] * len(basis) + [[[-u[0][0]]] for u in unit], False))
+    zero_tau, zero_P = [0.0] * m, [[0.0] * n for _ in range(n)]
+
+    def margin(rho):
+        Fs = [_sector_matrix(Af, Bf, Cf, af, bf, E, rho, zero_tau) for E in basis]
+        Fs += [_sector_matrix(Af, Bf, Cf, af, bf, zero_P, rho,
+                              [float(t == i) for t in range(m)]) for i in range(m)]
+        F0 = [[0.0] * (n + m) for _ in range(n + m)]
+        center = [((R + 1) / 2 if i == j else 0.0) for i in range(n) for j in range(i, n)]
+        r = _lmi_margin(d, lmis + [(F0, Fs, True)], center + [T / 2] * m,
+                        2 * max(R, T) * math.sqrt(d + 1), COMMON_ENOUGH)
+        if r is None or r[0] <= 0:
+            return None
+        z = r[1]
+        return _sym_of(z[:len(basis)], n), [max(0.0, t) for t in z[len(basis):]]
+
+    lo, hi, best = 0.0, 1.0, None
+    for _ in range(COMMON_RHO_STEPS):
+        mid = (lo + hi) / 2 if best is not None else 1.0
+        r = margin(mid)
+        if r is not None:
+            best, hi = r, mid
+        elif best is None:
+            return None
+        else:
+            lo = mid
+    return best
+
+
+def sector_certificate(A, B, C, sectors, P=None, tau=None) -> dict:
+    """Build a ``dlti-sector`` certificate: ``x[k+1] = A x + B φ`` with ``y = C x`` is
+    exponentially stable **for every nonlinearity** whose channels stay in their sectors,
+    ``(φᵢ − aᵢyᵢ)(φᵢ − bᵢyᵢ) ≤ 0`` (discrete-time circle criterion, ``Englib.Control.Sector``).
+
+    ``sectors`` lists ``(aᵢ, bᵢ)`` per channel; a saturation or a dead zone is ``(0, 1)``.
+    For a loop ``u = −sat(K x)`` on ``x[k+1] = A x + B_u u``, take ``B = −B_u`` and ``C = K``.
+    ``P`` and ``tau`` are found by an LMI search in pure Python (``_sector_search``) unless
+    given; they are rounded to fractions, and the smallest ``ρ`` that works for them is
+    chosen exactly. Raises ``ValueError`` when no certificate is found: this does not prove
+    instability (the criterion is only sufficient)."""
+    A, B, C = _frac_matrix(A), _frac_matrix(B), _frac_matrix(C)
+    a = [Fraction(lo) for lo, _ in sectors]
+    b = [Fraction(hi) for _, hi in sectors]
+    n, m = len(A), len(a)
+    if len(B) != n or any(len(r) != m for r in B) or len(C) != m:
+        raise ValueError(f"B must be {n} × {m} and C {m} × {n} for {m} sectors")
+    if P is not None and tau is not None:
+        proposals = [(_frac_matrix(P), [Fraction(t) for t in tau])]
+    else:
+        found = _sector_search(A, B, C, a, b)
+        if found is None:
+            raise ValueError("no sector certificate found: the circle criterion may fail for "
+                             "these sectors (narrow a sector, or soften the gain)")
+        Pf, tf = found
+        proposals = [(Pq, [max(Fraction(0), Fraction(t).limit_denominator(den)) for t in tf])
+                     for Pq, den in zip(_rounded_symmetric(Pf), COMMON_ROUND_DENOMINATORS)]
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    top = Fraction(1) - Fraction(1, 2 ** SWITCHED_BISECTION_STEPS)
+    for Pq, tq in proposals:
+        ok = lambda r: _psd_ok_semi(_sector_matrix(A, B, C, a, b, Pq, r, tq))
+        if not _psd_ok(Pq) or not ok(top):
+            continue
+        lo, hi = Fraction(0), top
+        for _ in range(SWITCHED_BISECTION_STEPS):  # smallest rho that works
+            mid = (lo + hi) / 2
+            lo, hi = (lo, mid) if ok(mid) else (mid, hi)
+        rho = hi
+        lo, hi = Fraction(0), min(Pq[i][i] for i in range(n))
+        for _ in range(SWITCHED_BISECTION_STEPS):  # largest eps that works
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _psd_ok([[Pq[i][j] - mid * I[i][j] for j in range(n)]
+                                           for i in range(n)]) else (lo, mid)
+        eps = lo
+        if eps <= 0:
+            continue
+        L1, D1 = ldl([[Pq[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)])
+        L2, D2 = _ldl_psd(_sector_matrix(A, B, C, a, b, Pq, rho, tq))
+        mj = lambda X: [[_rat(x) for x in row] for row in X]
+        vj = lambda v: [_rat(x) for x in v]
+        return {"kind": "dlti-sector", "A": mj(A), "B": mj(B), "C": mj(C), "a": vj(a),
+                "b": vj(b), "P": mj(Pq), "epsilon": _rat(eps), "rho": _rat(rho),
+                "tau": vj(tq), "L1": mj(L1), "D1": vj(D1), "L2": mj(L2), "D2": vj(D2)}
+    raise ValueError("no exact sector certificate from the rounded proposals (supply P and "
+                     "tau, for instance from an LMI solver)")
+
+
+def _psd_ok_semi(M: Mat) -> bool:
+    try:
+        _ldl_psd(M)
+        return True
+    except ValueError:
+        return False
+
+
 #: bisection steps for λ and for the cost of a switch (exact LDLᵀ at each step)
 DWELL_BISECTION_STEPS = 30
 #: the longest dwell time searched, in steps
@@ -1938,6 +2123,59 @@ def _ellipsoid_parts(A, B, P0, continuous):
     return Q0, X, Y
 
 
+#: bisection steps on the size of the box in ``largest_operating_box`` (relative precision
+#: ``2⁻ᵏ``), and the most doublings tried to find a box that fails
+BOX_GROW_STEPS, BOX_GROW_DOUBLINGS = 8, 20
+
+
+def largest_operating_box(A, B=None, limits=(), mu=0, corners=(), continuous=False):
+    """The largest box of the given proportions that a safe operating region can contain:
+    the largest factor ``t`` (bisection, ``BOX_GROW_STEPS``) for which
+    ``invariant_ellipsoid_certificate`` finds an ellipsoid containing every ``t · corner``.
+    Returns ``(t, certificate)``; the certificate's ``starts`` are the scaled corners, so the
+    checker proves the limits from the whole scaled box.
+
+    ``t`` is the largest the search finds, not a proof that no larger box can be certified:
+    the search tries a grid of rates and one shape per rate. Raises ``ValueError`` when not
+    even a tiny box fits (an unstable loop, or a disturbance too large for the limits)."""
+    corners = [[Fraction(v) for v in c0] for c0 in corners]
+    if not corners:
+        raise ValueError("give the corners of the box (or any points) to scale")
+
+    def attempt(t):
+        try:
+            return invariant_ellipsoid_certificate(A, B, limits, mu, continuous=continuous,
+                                                   starts=[[t * v for v in c0]
+                                                           for c0 in corners])
+        except ValueError:
+            return None
+
+    lo, hi, best = Fraction(0), Fraction(1), None
+    for _ in range(BOX_GROW_DOUBLINGS):
+        c = attempt(hi)
+        if c is None:
+            break
+        lo, best, hi = hi, c, hi * 2
+    else:
+        raise ValueError("the box can grow without bound (are the limits too loose?)")
+    if best is None:
+        hi = Fraction(1)
+        for _ in range(BOX_GROW_DOUBLINGS):
+            lo = hi / 2
+            c = attempt(lo)
+            if c is not None:
+                best = c
+                break
+            hi = lo
+        else:
+            raise ValueError("not even a tiny box fits in a safe operating region")
+    for _ in range(BOX_GROW_STEPS):
+        mid = (lo + hi) / 2
+        c = attempt(mid)
+        lo, hi, best = (mid, hi, c) if c is not None else (lo, mid, best)
+    return lo, best
+
+
 def _inside(P, s0) -> bool:
     """``s₀ᵀ P s₀ ≤ 1``, exactly."""
     n = len(P)
@@ -1964,7 +2202,7 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
     Raises ``ValueError`` when no certificate is found, saying why (for instance the largest
     ``mu`` this shape can certify).
 
-    ``starts`` (discrete time only) lists states that must lie in the ellipsoid, for instance
+    ``starts`` lists states that must lie in the ellipsoid, for instance
     the corners of a box of operating states: the limits then hold from every state in their
     convex hull. When the ellipsoid of the shape ``P₀`` misses one, an LMI search
     (``_ellipsoid_lmi``, pure Python) looks for another shape that contains them all.
@@ -1980,8 +2218,6 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
         except (ZeroDivisionError, ValueError, StopIteration):
             raise ValueError("the Lyapunov equation is singular (is A unstable?)") from None
     starts = [[Fraction(v) for v in s0] for s0 in starts]
-    if starts and continuous:
-        raise ValueError("starts are supported in discrete time only")
     try:
         core = _ellipsoid_core([(A, B)], limits, mu, P0, continuous)
     except ValueError:
@@ -1989,7 +2225,7 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
             raise
         core = None
     if starts and (core is None or not all(_inside(core[0], s0) for s0 in starts)):
-        core = _ellipsoid_lmi([(A, B)], limits, mu, starts)
+        core = _ellipsoid_lmi([(A, B)], limits, mu, starts, continuous, P0)
     P, rate, kappa, mu, facts, out_limits = core
     q = lambda X: [[_rat(x) for x in row] for row in X]
     LM, DM = facts[0]
@@ -2083,13 +2319,18 @@ def _ellipsoid_core(modes, limits, mu, P0, continuous):
 #: leaves room for the disturbance, a slow one allows larger regions; the largest margin wins
 ELLIPSOID_LMI_RATES = tuple(1 - Fraction(1, k)
                             for k in (2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 32, 50, 64, 100))
+#: multiples of the decay rate of the default shape tried as ``α`` by the continuous-time
+#: region search (``α`` has a time scale, so the grid is relative)
+ELLIPSOID_LMI_ALPHA_MULTIPLES = (Fraction(1, 16), Fraction(1, 8), Fraction(1, 4),
+                                 Fraction(1, 2), Fraction(3, 4), Fraction(1), Fraction(3, 2),
+                                 Fraction(2))
 #: relative increases of the disturbance weight ``κ`` tried when the rounded certificate
 #: misses by rounding
 ELLIPSOID_KAPPA_BUMPS = (Fraction(0), Fraction(1, 10**6), Fraction(1, 10**4),
                          Fraction(1, 10**2))
 
 
-def _ellipsoid_from(modes, lims, mu, P, lam, kappa_f):
+def _ellipsoid_from(modes, lims, mu, P, lam, kappa_f, continuous=False):
     """The exact parts of a discrete invariant-ellipsoid certificate for a given ``P`` and
     ``λ`` (the result of ``_ellipsoid_lmi``): ``κ`` is ``kappa_f`` rounded up, raised by
     ``ELLIPSOID_KAPPA_BUMPS`` until every invariance matrix factorises. Raises
@@ -2100,16 +2341,23 @@ def _ellipsoid_from(modes, lims, mu, P, lam, kappa_f):
     base = _ceil_sig(Fraction(kappa_f)) if kappa_f > 0 else Fraction(0)
     for bump in ELLIPSOID_KAPPA_BUMPS:
         kappa = base * (1 + bump)
-        if lam + kappa * mu > 1:
+        if (kappa * mu > lam) if continuous else (lam + kappa * mu > 1):
             break
         try:
             facts = []
             for A, B in modes:
                 AtP = _matmul(T(A), P)
-                TL = [[lam * P[i][j] - x for j, x in enumerate(row)]
-                      for i, row in enumerate(_matmul(AtP, A))]
-                X = _matmul(AtP, B)
-                Y = _matmul(_matmul(T(B), P), B)
+                if continuous:   # [[−(AᵀP + PA) − αP, −PB], [·, κI]]
+                    PA = _matmul(P, A)
+                    TL = [[-(AtP[i][j] + PA[i][j]) - lam * P[i][j] for j in range(n)]
+                          for i in range(n)]
+                    X = _matmul(P, B)
+                    Y = [[Fraction(0)] * m for _ in range(m)]
+                else:            # [[λP − AᵀPA, −AᵀPB], [·, κI − BᵀPB]]
+                    TL = [[lam * P[i][j] - x for j, x in enumerate(row)]
+                          for i, row in enumerate(_matmul(AtP, A))]
+                    X = _matmul(AtP, B)
+                    Y = _matmul(_matmul(T(B), P), B)
                 M = [TL[i] + [-x for x in X[i]] for i in range(n)] + \
                     [[-X[j][i] for j in range(n)] + [kappa * (i == j) - Y[i][j]
                                                       for j in range(m)] for i in range(m)]
@@ -2127,13 +2375,17 @@ def _ellipsoid_from(modes, lims, mu, P, lam, kappa_f):
     raise ValueError("the rounded ellipsoid is not invariant")
 
 
-def _ellipsoid_lmi(modes, limits, mu, starts):
+def _ellipsoid_lmi(modes, limits, mu, starts, continuous=False, P0=None):
     """An invariant ellipsoid that contains every start, found by an LMI search: for each
     rate ``λ`` in ``ELLIPSOID_LMI_RATES``, the ellipsoid method (``_lmi_margin``) looks for
     ``P`` and ``κ`` with every invariance matrix, every limit matrix and ``1 − sᵀPs`` (each
     start) positive, and ``λ + κμ ≤ 1``; the largest margin wins. ``P`` is then rounded to
     fractions and the certificate built exactly (``_ellipsoid_from``). Returns the parts as
-    ``_ellipsoid_core`` does. Raises ``ValueError`` when no such ellipsoid is found."""
+    ``_ellipsoid_core`` does. Raises ``ValueError`` when no such ellipsoid is found.
+
+    In continuous time (``continuous=True``) the rate is ``α``, the invariance matrix
+    ``[[−(AᵀP + PA) − αP, −PB], [·, κI]]`` and the condition ``κμ ≤ α``; the rates tried are
+    ``ELLIPSOID_LMI_ALPHA_MULTIPLES`` of the decay rate of the shape ``P0``."""
     n = len(modes[0][0])
     m = len(modes[0][1][0]) if n else 0
     mu = Fraction(mu)
@@ -2147,17 +2399,41 @@ def _ellipsoid_lmi(modes, limits, mu, starts):
                 + [sum(float(v) ** 2 for v in h) / float(b) ** 2 for _, h, b in lims])
     R = COMMON_BOX * scale
     Rk = R * (1.0 + max([sum(float(x) ** 2 for row in B for x in row) for _, B in fmodes]))
+    if continuous:
+        Id = [[float(i == j) for j in range(n)] for i in range(n)]
+        P0f = [[float(x) for x in row] for row in P0]
+        A0 = fmodes[0][0]
+        Q0 = [[-(sum(A0[k][i] * P0f[k][j] for k in range(n)) +
+                 sum(P0f[i][k] * A0[k][j] for k in range(n))) for j in range(n)]
+              for i in range(n)]
+        lo, hi = 0.0, max(Q0[i][i] / P0f[i][i] for i in range(n))
+        for _ in range(ELLIPSOID_BISECTION_STEPS):   # decay rate of P0: Q0 − rP0 ≻ 0
+            mid = (lo + hi) / 2
+            ok = _eig_min_float([[Q0[i][j] - mid * P0f[i][j] for j in range(n)]
+                                 for i in range(n)])[0] > 0
+            lo, hi = (mid, hi) if ok else (lo, mid)
+        rates = [_floor_sig(Fraction(lo) * t) for t in ELLIPSOID_LMI_ALPHA_MULTIPLES if lo > 0]
+    else:
+        rates = list(ELLIPSOID_LMI_RATES)
     best = None
-    for lam in ELLIPSOID_LMI_RATES:
+    for lam in rates:
         lf = float(lam)
         lmis = []
         for A, B in fmodes:
             Fs = []
             for E in basis:
-                TL = [[lf * E[i][j] - x for j, x in enumerate(row)]
-                      for i, row in enumerate(_congruence(A, E, A))]
-                X = _congruence(A, E, B) if m else zero(n, 0)
-                Y = _congruence(B, E, B) if m else zero(0, 0)
+                if continuous:
+                    AtE = _congruence(A, E, Id)
+                    TL = [[-(AtE[i][j] + AtE[j][i]) - lf * E[i][j] for j in range(n)]
+                          for i in range(n)]
+                    X = [[sum(E[i][k] * B[k][j] for k in range(n)) for j in range(m)]
+                         for i in range(n)]
+                    Y = zero(m, m)
+                else:
+                    TL = [[lf * E[i][j] - x for j, x in enumerate(row)]
+                          for i, row in enumerate(_congruence(A, E, A))]
+                    X = _congruence(A, E, B) if m else zero(n, 0)
+                    Y = _congruence(B, E, B) if m else zero(0, 0)
                 Fs.append([TL[i] + [-x for x in X[i]] for i in range(n)] +
                           [[-X[j][i] for j in range(n)] + [-y for y in Y[i]] for i in range(m)])
             Fs.append([[0.0] * (n + m) for _ in range(n)] +
@@ -2172,7 +2448,8 @@ def _ellipsoid_lmi(modes, limits, mu, starts):
             Fs = [[[-sum(sf[i] * E[i][j] * sf[j] for i in range(n) for j in range(n))]]
                   for E in basis]
             lmis.append(([[1.0]], Fs + [[[0.0]]], True))
-        lmis.append(([[1.0 - lf]], [[[0.0]] for _ in basis] + [[[-float(mu)]]], True))
+        lmis.append(([[lf if continuous else 1.0 - lf]],
+                     [[[0.0]] for _ in basis] + [[[-float(mu)]]], True))
         lmis.append((zero(n, n), basis + [zero(n, n)], True))                   # P ≽ s I
         lmis.append(([[R * (i == j) for j in range(n)] for i in range(n)],
                      [[[-x for x in row] for row in E] for E in basis] + [zero(n, n)], False))
@@ -2191,7 +2468,7 @@ def _ellipsoid_lmi(modes, limits, mu, starts):
                    for s0 in starts):
             continue
         try:
-            return _ellipsoid_from(modes, lims, mu, Pq, lam, kf)
+            return _ellipsoid_from(modes, lims, mu, Pq, lam, kf, continuous)
         except ValueError as e:
             err = e
     raise ValueError(f"the ellipsoid found does not survive rounding ({err})")
@@ -2208,8 +2485,14 @@ def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None,
     ``P`` when given, else the first of the exact solution of ``Σ_m A_mᵀ P A_m − P = −I``,
     each mode's own Lyapunov matrix, and the rounded result of ``common_lyapunov_search``
     that works. ``starts`` as for ``invariant_ellipsoid_certificate``: when no such shape
-    contains them, an LMI search (``_ellipsoid_lmi``) looks for one that does. Raises ``ValueError`` when none does (then supply ``P``, for instance from an
-    LMI solver, rounded to fractions).
+    contains them, an LMI search (``_ellipsoid_lmi``) looks for one that does. Raises
+    ``ValueError`` when none does (then supply ``P``, for instance from an LMI solver, rounded
+    to fractions).
+
+    For a model affine in parameters known within bounds, give the corner models
+    (``parameter_corners``): the certificate then covers every closed loop in their convex
+    hull, even with parameters changing at every step (Lean:
+    ``VerifiedSwitchedEllipsoid.robust_limit_le``).
     """
     modes = [(_frac_matrix(A), _frac_matrix(B) if B is not None
               else [[] for _ in range(len(A))]) for A, B in modes]

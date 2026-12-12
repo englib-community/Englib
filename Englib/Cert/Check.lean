@@ -49,6 +49,7 @@ public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
+public import Englib.Cert.Control.Sector
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -189,7 +190,8 @@ and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlt
 (see `Englib/Cert/Control/Passivity.lean`), `dlti-invariant-ellipsoid` and
 `ctlti-invariant-ellipsoid` and `dlti-switched-invariant-ellipsoid` (see
 `Englib/Cert/Control/InvariantEllipsoid.lean`), `dlti-dwell-time-disturbance` (see
-`Englib/Cert/Control/InvariantEllipsoid/DwellTime.lean`), and
+`Englib/Cert/Control/InvariantEllipsoid/DwellTime.lean`), `dlti-sector` (see
+`Englib/Cert/Control/Sector.lean`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -292,6 +294,8 @@ def usage : String :=
   "                          every named limit |h . x| <= b (commands, states) holds there\n" ++
   "  kind = dlti-switched-invariant-ellipsoid: the same for x[k+1] = A_s(k) x + B_s(k) w,\n" ++
   "                          whatever the mode at each step\n" ++
+  "  kind = dlti-sector: x[k+1] = A x + B phi, y = C x, is stable for every nonlinearity\n" ++
+  "                          phi in the sectors [a, b] (saturation, dead zone; circle crit.)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -1014,10 +1018,28 @@ def run (args : List String) : IO UInt32 := do
         report true [("kind", kind), ("verdict", "exponentially-stable-under-switching"),
           ("states", V.n), ("modes", V.m), ("rho", rho),
           ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
-          (s!"  (exponentially stable for every switching sequence: V(x_k) ≤ rho^k V(x_0), " ++
+          (s!"  (exponentially stable for every switching sequence, and for every matrix in " ++
+            s!"the convex hull of the modes, even changing at every step: V(x_k) ≤ " ++
+            s!"rho^k V(x_0), " ++
             s!"rho = {rho} ≈ {Float.ofInt V.cert.rho.num / Float.ofNat V.cert.rho.den}; " ++
             s!"each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
             s!"modes = {V.m}, states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-sector" then
+      match verifySectorJson contents with
+      | .ok V =>
+        let rho := toString V.cert.rho
+        let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+        report true [("kind", kind), ("verdict", "stable-for-every-sector-nonlinearity"),
+          ("states", V.n), ("channels", V.m), ("rho", rho),
+          ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+          (s!"  (exponentially stable for every nonlinearity in the sectors, even one that " ++
+            s!"changes with time: V(x_k) ≤ rho^k V(x_0), " ++
+            s!"rho = {rho} ≈ {Float.ofInt V.cert.rho.num / Float.ofNat V.cert.rho.den}; " ++
+            s!"each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
+            s!"channels = {V.m}, states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
@@ -1133,7 +1155,8 @@ def run (args : List String) : IO UInt32 := do
           (verifyInvariantEllipsoidJson contents).map fun V => (V.cert.lam, V.cert.mu, V.n, V.m,
             (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)), V.starts.length)
         else (verifyCTInvariantEllipsoidJson contents).map fun V => (V.cert.alpha, V.cert.mu,
-            V.n, V.m, (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)), 0)
+            V.n, V.m, (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)),
+            V.starts.length)
       match res with
       | .ok (rate, mu, n, m, lims, ns) =>
         let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
@@ -1165,7 +1188,8 @@ def run (args : List String) : IO UInt32 := do
           ("lambda", toString V.cert.lam), ("mu", toString V.cert.mu),
           ("limits", toJson (lims.map fun (nm, b2) =>
             Json.mkObj [("name", nm), ("b2", toString b2), ("bApprox", toJson (sq b2))]))]
-          (s!"  (invariant under every switching sequence: a state that starts in " ++
+          (s!"  (invariant under every switching sequence, and for every closed loop in the " ++
+            s!"convex hull of the modes: a state that starts in " ++
             s!"x'Px ≤ 1 stays in it at every step, whatever the mode, for every " ++
             s!"disturbance with |w|² ≤ mu = {V.cert.mu}, and there " ++
             (if lims.isEmpty then "no limit was given" else limText) ++

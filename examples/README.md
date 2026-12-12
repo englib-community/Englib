@@ -223,8 +223,15 @@ it, the motor never saturates, so the linear model behind the controller stays v
 |---|---|
 | `valid_invariant_ellipsoid_cart.json` | sampled cart (`h = 0.1 s`, `u = −4x − 4v`), force `|u| ≤ 10 N`, speed `|v| ≤ 2 m/s`, disturbance `|w| ≤ 1 N`: the ellipsoid reaches `0.79 m` and `2 m/s` |
 | `valid_invariant_ellipsoid_positioner.json` | motor turning an arm (continuous), voltage `|u| ≤ 12 V`, angle `|θ| ≤ 1 rad`, disturbance `|w| ≤ 0.25`: the ellipsoid reaches `1 rad` and `3.1 rad/s` |
-| `valid_invariant_ellipsoid_cart_payload.json` | the cart picks up and drops a 1 kg payload at any step (mass 1 or 2 kg, `dlti-switched-invariant-ellipsoid`), disturbance `|w| ≤ 0.5 N`: one ellipsoid for every sequence, reaching `1.11 m` and `2 m/s` |
+| `valid_invariant_ellipsoid_cart_payload.json` | the cart picks up and drops a 1 kg payload at any step (mass 1 or 2 kg, `dlti-switched-invariant-ellipsoid`), disturbance `|w| ≤ 0.5 N`: one ellipsoid for every sequence, reaching `1.11 m` and `2 m/s`; the model is affine in `1/m`, so every mass between 1 and 2 kg is covered too, even changing |
+| `valid_invariant_ellipsoid_cart_uncertain_mass.json` | a cart whose mass is only known to lie between 0.5 and 4 kg (`parameter_corners`): one ellipsoid for the two ends covers every mass in the range, reaching `1.67 m` and `2 m/s` |
 | `valid_invariant_ellipsoid_cart_operating_box.json` | the cart must handle every start with `|x| ≤ 1 m` and `|v| ≤ 0.5 m/s`: the default ellipsoid covers none of the 4 corners; an LMI search finds one that covers all of them, so the limits hold from the whole box |
+| `valid_invariant_ellipsoid_cart_largest_box.json` | the largest box of the same proportions the search certifies: `|x| ≤ 1.09 m`, `|v| ≤ 0.54 m/s` |
+| `valid_invariant_ellipsoid_positioner_operating_box.json` | continuous time: the box `|θ| ≤ 0.3 rad`, `|ω| ≤ 3 rad/s`, which the default ellipsoid half misses |
+| `valid_sector_damper_saturation.json` | a lightly damped mass on a spring with a velocity feedback through a saturating amplifier (sector `[0, 1]`): stable for every saturation, dead zone or other nonlinearity in the sector |
+| `valid_sector_cart_uncertain_actuator.json` | a cart whose actuator gives between 50 % and 100 % of the command (sector `[1/2, 1]`), stable whatever the actuator does within that range (with `[0, 1]` no certificate exists: a cart without force drifts) |
+| `invalid_sector_actuator_weaker.json` | rejected: the cart's certificate reused for an actuator down to 25 %; the sector matrix no longer fits |
+| `invalid_sector_decay_too_fast.json` | rejected: the damper's certificate with a halved `ρ` |
 | `invalid_invariant_ellipsoid_start_outside.json` | rejected: the same certificate with a start at `1.5 m` added; the message names the start and its `xᵀPx` |
 | `invalid_invariant_ellipsoid_payload_too_heavy.json` | rejected: the payload certificate reused for a 4 kg cart; the message names the mode |
 | `invalid_invariant_ellipsoid_speed_limit_too_tight.json` | rejected: claims a speed limit 20 % lower (`1.6 m/s`); the message says the ellipsoid reaches `(v)² = 4`, beyond `2.56` |

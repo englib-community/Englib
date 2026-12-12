@@ -206,10 +206,15 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     time and average dwell time, dwell time with disturbances, invariant ellipsoids for
     switched systems with disturbances, and a dependency-free search for common Lyapunov
     matrices;
-  - invariant ellipsoids: polytopic regions from several shapes, starts in continuous time,
-    the largest region (invariant ellipsoids with limits on commands and states under bounded
-    disturbances, a whole box of starting states through an LMI search in pure Python, `H∞`,
-    `H₂`, passivity and stability certificates, in discrete and continuous time, are done);
+  - nonlinear layer: the circle criterion in continuous time and the Popov criterion, then
+    polynomial Lyapunov functions by sums of squares (bounded uncertain parameters are done:
+    a certificate common to the corner models covers every model in their convex hull,
+    `Core.Dynamics.Lyapunov.Polytopic`, `parameter_corners`; and the discrete-time circle
+    criterion, `dlti-sector`);
+  - invariant ellipsoids: a proof that a region is the largest (invariant ellipsoids with
+    limits on commands and states under bounded disturbances, a whole box of starting states
+    and the largest box found by an LMI search in pure Python, in discrete and continuous time,
+    `H∞`, `H₂`, passivity and stability certificates, are done);
 - **Cert**:
   - code generator: `cert.json → Generated/Design.lean` with a
     `decide +kernel` theorem, for kernel-level checking in CI;

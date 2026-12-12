@@ -6,13 +6,28 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Sector nonlinearities (`dlti-sector`, `Control.Sector`): a loop `x[k+1] = A x + B φ`,
+  `y = C x`, is exponentially stable for every nonlinearity whose channels stay in their
+  sectors (saturation, dead zone, uncertain actuator gain), even one that changes with time:
+  the discrete-time circle criterion, with an exact certificate (`P`, multipliers `τ`).
+  Python `sector_certificate` searches `P` and `τ` by an LMI in pure Python; new example
+  `sector.py`.
+- Bounded uncertain parameters (`Core.Dynamics.Lyapunov.Polytopic`): a switched Lyapunov
+  certificate, or a switched invariant ellipsoid, for the corner models covers every model in
+  their convex hull, even with parameters changing at every step
+  (`VerifiedSwitched.robust_sq_le_inv`, `VerifiedSwitchedEllipsoid.robust_limit_le`).
+  `parameter_corners` builds the corner models and checks exactly that the model is affine in
+  the parameters (else it says to reparametrise, for instance by `1/m`). The cart example adds
+  a mass known only to lie between 0.5 and 4 kg.
 - Safe operating regions that contain a whole box of starting states: optional `starts` in
   `dlti-invariant-ellipsoid` and `dlti-switched-invariant-ellipsoid`, each checked exactly;
   Lean proves the limits from every state in their convex hull (`Core.QuadForm.Convex`:
   sublevel sets of a positive semidefinite form are convex). When the default ellipsoid misses
   a start, the producers search for another shape with an LMI solved in pure Python (the
   ellipsoid method, shared with `common_lyapunov_search`). The cart example certifies the box
-  `|x| ≤ 1 m`, `|v| ≤ 0.5 m/s`, which the default ellipsoid misses.
+  `|x| ≤ 1 m`, `|v| ≤ 0.5 m/s`, which the default ellipsoid misses. `starts` also work in
+  continuous time (`ctlti-invariant-ellipsoid`, proved over `ℝ`), and
+  `largest_operating_box` grows a box to the largest the search certifies.
 - `englib.lyapunov(modes, P)`: stability of one system, or of a switched system whatever the
   mode at each step, from a Lyapunov matrix found by any LMI solver. `P` is rounded to
   fractions and the rate chosen exactly for it; claiming the solver's own optimal rate is

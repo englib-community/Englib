@@ -30,7 +30,7 @@ sequence, with one invariance factorisation per mode (`Englib.Control.InvariantE
   "starts": [[...], [...]] }
 ```
 
-The optional `starts` (discrete time only) lists states that must lie in the ellipsoid
+The optional `starts` lists states that must lie in the ellipsoid
 (`sᵀPs ≤ 1`, checked exactly), for instance the corners of a box of operating states: the
 limits then hold from every state in their convex hull.
 
@@ -56,8 +56,11 @@ commands); `B` is the disturbance input (zero columns for none). `M = LM·diag(D
 * `Cert.VerifiedCTInvariantEllipsoid.limit_le`: over `ℝ`, the same for every `t ≥ 0`.
 * `Cert.VerifiedSwitchedEllipsoid.limit_le`: the same at every step, for every switching
   sequence.
-* `Cert.VerifiedInvariantEllipsoid.hull_limit_le`, `Cert.VerifiedSwitchedEllipsoid.hull_limit_le`:
-  the same from every state in the convex hull of the `starts`.
+* `Cert.VerifiedInvariantEllipsoid.hull_limit_le`, `Cert.VerifiedSwitchedEllipsoid.hull_limit_le`,
+  `Cert.VerifiedCTInvariantEllipsoid.hull_limit_le`: the same from every state in the convex
+  hull of the `starts`.
+* `Cert.VerifiedSwitchedEllipsoid.robust_limit_le`: the same for every time-varying closed
+  loop in the convex hull of the modes (uncertain parameters within bounds).
 
 ## Tags
 
@@ -132,12 +135,14 @@ structure CTInvariantEllipsoidLit where
   DM : Array RatLit
   /-- The limits. -/
   limits : Array EllipsoidLimitLit
-  deriving FromJson, ToJson, Repr, Inhabited
+  /-- Optional states that must lie in the ellipsoid, each of length `n`. -/
+  starts : Option (Array (Array RatLit)) := none
+    deriving FromJson, ToJson, Repr, Inhabited
 
 /-- The continuous certificate in the discrete reader's form (the rate in `lambda`), to share
 the shape checks. -/
 def CTInvariantEllipsoidLit.toCommon (c : CTInvariantEllipsoidLit) : InvariantEllipsoidLit :=
-  ⟨c.kind, c.A, c.B, c.P, c.alpha, c.kappa, c.mu, c.LM, c.DM, c.limits, none⟩
+  ⟨c.kind, c.A, c.B, c.P, c.alpha, c.kappa, c.mu, c.LM, c.DM, c.limits, c.starts⟩
 
 /-- One mode of a switched closed loop: its matrices and its invariance factorisation. -/
 structure EllipsoidModeLit where
@@ -223,6 +228,10 @@ structure VerifiedCTInvariantEllipsoid where
   cert : CTInvariantEllipsoidCert (Fin n) (Fin m) (Fin q) ℚ
   /-- **Proof** of validity. -/
   valid : cert.Valid G
+  /-- The given starting states. -/
+  starts : List (Fin n → ℚ)
+  /-- **Proof** that each is in the ellipsoid. -/
+  hstarts : ∀ s ∈ starts, quadForm cert.P s ≤ 1
 
 /-- For the real closed loop, from `xᵀPx ≤ 1` at `t = 0`, with `|w(t)|² ≤ μ`, every limit
 holds for every `t ≥ 0`. -/
@@ -231,6 +240,19 @@ theorem VerifiedCTInvariantEllipsoid.limit_le (V : VerifiedCTInvariantEllipsoid)
     (hw : ∀ t, w t ⬝ᵥ w t ≤ V.cert.mu) (h0 : quadForm V.cert.castRat.P (x 0) ≤ 1)
     (j : Fin V.q) {t : ℝ} (ht : 0 ≤ t) : (V.cert.castRat.H j ⬝ᵥ x t) ^ 2 ≤ V.cert.b2 j :=
   V.valid.map_rat.limit_le hx hw h0 j ht
+
+/-- For the real closed loop, from every `x(0)` in the convex hull of the `starts` (cast to
+`ℝ`), with `|w(t)|² ≤ μ`, every limit holds for every `t ≥ 0`. -/
+theorem VerifiedCTInvariantEllipsoid.hull_limit_le (V : VerifiedCTInvariantEllipsoid)
+    {w : ℝ → Fin V.m → ℝ} {x : ℝ → Fin V.n → ℝ} (hx : V.G.castRat.IsSolution w x)
+    (hw : ∀ t, w t ⬝ᵥ w t ≤ V.cert.mu)
+    (h0 : x 0 ∈ convexHull ℝ ((fun s i => (s i : ℝ)) '' {s | s ∈ V.starts}))
+    (j : Fin V.q) {t : ℝ} (ht : 0 ≤ t) : (V.cert.castRat.H j ⬝ᵥ x t) ^ 2 ≤ V.cert.b2 j := by
+  refine V.valid.map_rat.limit_le_of_mem_convexHull ?_ hx hw h0 j ht
+  rintro _ ⟨s, hs, rfl⟩
+  change quadForm (V.cert.P.map Rat.cast) (fun i => (s i : ℝ)) ≤ 1
+  rw [quadForm_map_ratCast]
+  exact_mod_cast V.hstarts s hs
 
 /-- A verified invariant-ellipsoid certificate for a switched closed loop. -/
 structure VerifiedSwitchedEllipsoid where
@@ -263,6 +285,18 @@ theorem VerifiedSwitchedEllipsoid.limit_le (V : VerifiedSwitchedEllipsoid) {s : 
     (h0 : quadForm V.cert.P (x 0) ≤ 1) (j : Fin V.q) (k : ℕ) :
     (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
   V.valid.limit_le hx hw h0 j k
+
+/-- **Bounded uncertain parameters**: if `x[k+1] = M[k] x[k] + N[k] w[k]` with every
+`(M[k], N[k])` in the convex hull of the modes' pairs `(A, B)` (parameters within their bounds,
+possibly changing at every step), `|w[k]|² ≤ μ` and `x[0]ᵀPx[0] ≤ 1`, every limit holds at
+every step. -/
+theorem VerifiedSwitchedEllipsoid.robust_limit_le (V : VerifiedSwitchedEllipsoid)
+    {M : ℕ → Matrix (Fin V.n) (Fin V.n) ℚ} {N : ℕ → Matrix (Fin V.n) (Fin V.m) ℚ}
+    (hMN : ∀ k, (M k, N k) ∈ convexHull ℚ (Set.range fun j => ((V.G j).A, (V.G j).B)))
+    {x : ℕ → Fin V.n → ℚ} {w : ℕ → Fin V.m → ℚ} (hx : ∀ k, x (k + 1) = M k *ᵥ x k + N k *ᵥ w k)
+    (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu) (h0 : quadForm V.cert.P (x 0) ≤ 1) (j : Fin V.q)
+    (k : ℕ) : (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
+  V.valid.limit_le_of_mem_convexHull_modes hMN hx hw h0 j k
 
 /-- From every `x[0]` in the convex hull of the `starts`, for every switching sequence and
 every disturbance with `|w[k]|² ≤ μ`, every limit holds at every step. -/
@@ -450,7 +484,11 @@ def verifyCTInvariantEllipsoid (c : CTInvariantEllipsoidLit) :
   checkEllipsoidLimits e
   let cert : CTInvariantEllipsoidCert (Fin e.n) (Fin e.m) (Fin e.q) ℚ :=
     ⟨e.P, alpha, kappa, mu, e.L, e.D, e.H, e.b2, e.Lb, e.Db⟩
-  if h : cert.Valid e.G then pure ⟨e.n, e.m, e.q, e.names, e.G, cert, h⟩
+  let ss ← checkStarts e.n e.P c.starts
+  if h : cert.Valid e.G then
+    if hs : ∀ s ∈ ss, quadForm cert.P s ≤ 1 then
+      pure ⟨e.n, e.m, e.q, e.names, e.G, cert, h, ss, hs⟩
+    else throw "a start is outside the ellipsoid (internal)"
   else throw "certificate invalid"
 
 /-- Validate a raw switched invariant-ellipsoid certificate: each mode is checked as a

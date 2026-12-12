@@ -123,6 +123,13 @@
       "items": {
         "$ref": "#/$defs/limit"
       }
+    },
+    "starts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vector"
+      },
+      "description": "Optional states that must lie in the ellipsoid (x^T P x <= 1), each of length n, for instance the corners of a box of operating states: the limits then hold from every state in their convex hull."
     }
   }
 }

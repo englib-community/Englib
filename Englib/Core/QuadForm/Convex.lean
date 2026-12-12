@@ -20,6 +20,7 @@ corners of a box of starting states, holds for every point of their convex hull.
 * `quadForm_convex_comb`: `q(θa + ηb) = θ q(a) + η q(b) − θη q(a − b)` when `θ + η = 1`.
 * `convex_quadForm_le`: the sublevel set is convex.
 * `quadForm_le_of_mem_convexHull`: a bound at the points of `S` holds on `convexHull S`.
+* `quadForm_map_ratCast`: the form commutes with the cast from `ℚ`.
 
 ## Implementation notes
 
@@ -69,5 +70,12 @@ theorem quadForm_le_of_mem_convexHull {P : Matrix σ σ K} (hpsd : ∀ z, 0 ≤ 
     {c : K} {S : Set (σ → K)} (hS : ∀ s ∈ S, quadForm P s ≤ c) {x : σ → K}
     (hx : x ∈ convexHull K S) : quadForm P x ≤ c :=
   convexHull_min (fun s hs => hS s hs) (convex_quadForm_le hpsd c) hx
+
+omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- **Casting from `ℚ`**: `(x : K)ᵀ (P : K) (x : K) = ((xᵀ P x : ℚ) : K)`, for any field of
+characteristic zero (for instance `ℝ`). -/
+theorem quadForm_map_ratCast [CharZero K] (P : Matrix σ σ ℚ) (x : σ → ℚ) :
+    quadForm (P.map (Rat.cast : ℚ → K)) (fun i => (x i : K)) = ((quadForm P x : ℚ) : K) := by
+  simp [quadForm, dotProduct, mulVec, Rat.cast_sum, Rat.cast_mul]
 
 end Englib

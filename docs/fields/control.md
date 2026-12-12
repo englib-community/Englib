@@ -19,6 +19,7 @@
 | `Control.InvariantEllipsoid.Continuous` | the same in continuous time | `V̇ ≤ −αV + κ|w|²`; **`(h · x(t))² ≤ b²` for every `t ≥ 0`** |
 | `Control.InvariantEllipsoid.DwellTime` | a closed loop that switches between modes at least `τ` steps apart, with bounded disturbances | from `V(x₀) ≤ ℓ`, **`V(x[k]) ≤ jump · ℓ` and `xᵢ² ≤ (P⁻¹)ᵢᵢ jump ℓ` at every step** |
 | `Control.InvariantEllipsoid.Switched` | the same for a closed loop that changes among several modes at every step, with disturbances | **the ellipsoid and every limit hold for every switching sequence** |
+| `Control.Sector` | a loop with a nonlinear part known only by a sector (saturation, dead zone, uncertain gain): `x⁺ = A x + B φ`, `y = C x` | `V(x⁺) ≤ ρV(x)` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
 | `Control.Interlock` | a guard interlock on a machine | **whatever the buttons, the machine never runs with the guard open** |

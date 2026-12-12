@@ -64,7 +64,7 @@ GROUPS: list[tuple[str, list[str]]] = [
     ("Control", [
         "pid", "robust_overshoot", "robust_settling", "robust_servo", "drift",
         "digital_controller", "lyapunov", "lyapunov_continuous", "hinf", "h2",
-        "passivity", "invariant_ellipsoid", "dwell_time"]),
+        "passivity", "invariant_ellipsoid", "dwell_time", "sector"]),
     ("Cars", [
         "braking", "robust_braking", "following", "grade", "robust_ev_range",
         "robust_rollover", "trajectory_suspension"]),
@@ -155,6 +155,8 @@ QUESTIONS = {
                   "becoming unstable?",
     "invariant_ellipsoid": "From which starting states does a controller never saturate its "
                            "motor, whatever the disturbance?",
+    "sector": "Is a loop with a saturating or uncertain actuator stable, whatever its exact "
+              "nonlinearity?",
     "floating": "Is a box-shaped barge stable?",
     "chemical_equilibrium": "Where does a chemical reaction stop?",
     "flash": "How much of a mixture turns to vapour when it is separated?",

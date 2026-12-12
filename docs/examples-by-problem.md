@@ -182,6 +182,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
 - From which starting states does a controller never saturate its motor, whatever the disturbance? [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py)
 - How often may a machine switch between two stable controllers without becoming unstable? [`dwell_time.py`](../examples/python/dwell_time.py)
+- Is a loop with a saturating or uncertain actuator stable, whatever its exact nonlinearity? [`sector.py`](../examples/python/sector.py)
 
 ## Cars
 

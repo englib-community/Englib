@@ -121,6 +121,51 @@ theorem Valid.limit_le (h : c.Valid G) {s : ℕ → μ} {x : ℕ → σ → K}
   have h2 := h.traj_le hx hw h0 k
   nlinarith [mul_le_mul_of_nonneg_left h2 hb.le]
 
+/-- **One step for every closed loop in the hull of the modes**: if `(M, N)` is in the convex
+hull of the pairs `(A_m, B_m)` (uncertain parameters within their bounds), then from
+`xᵀPx ≤ 1` and `|w|² ≤ μ`, `(M x + N w)ᵀ P (M x + N w) ≤ 1`. The limit `j₀` makes `P`
+positive semidefinite. -/
+theorem Valid.step_inv_of_mem_convexHull (h : c.Valid G) (j₀ : β) {M : Matrix σ σ K}
+    {N : Matrix σ ι K} (hMN : (M, N) ∈ convexHull K (Set.range fun m => ((G m).A, (G m).B)))
+    {x : σ → K} {w : ι → K} (hx : quadForm c.P x ≤ 1) (hw : w ⬝ᵥ w ≤ c.mu) :
+    quadForm c.P (M *ᵥ x + N *ᵥ w) ≤ 1 := by
+  obtain ⟨_, m₀, -⟩ := convexHull_nonempty_iff.mp ⟨_, hMN⟩
+  let f : Matrix σ σ K × Matrix σ ι K →ₗ[K] (σ → K) :=
+    { toFun := fun p => p.1 *ᵥ x + p.2 *ᵥ w
+      map_add' := fun p q => by
+        simp only [Prod.fst_add, Prod.snd_add, Matrix.add_mulVec]; abel
+      map_smul' := fun r p => by
+        simp only [Prod.smul_fst, Prod.smul_snd, Matrix.smul_mulVec, RingHom.id_apply,
+          smul_add] }
+  have hy : M *ᵥ x + N *ᵥ w ∈ convexHull K (f '' Set.range fun m => ((G m).A, (G m).B)) := by
+    rw [← f.image_convexHull]
+    exact ⟨_, hMN, rfl⟩
+  refine quadForm_le_of_mem_convexHull
+    (quadForm_nonneg_of_limitMatrix ((h m₀).2.2.2.2 j₀).2) ?_ hy
+  rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
+  exact (h m).step_inv hx hw
+
+/-- **Robust safe operating region**: if `x[k+1] = M[k] x[k] + N[k] w[k]` with every
+`(M[k], N[k])` in the convex hull of the pairs `(A_m, B_m)` (parameters within their bounds,
+possibly changing at every step), `|w[k]|² ≤ μ` and `x[0]ᵀPx[0] ≤ 1`, then the limit `j`
+holds at every step: `(h_j · x[k])² ≤ b_j²`. -/
+theorem Valid.limit_le_of_mem_convexHull_modes (h : c.Valid G) {M : ℕ → Matrix σ σ K}
+    {N : ℕ → Matrix σ ι K}
+    (hMN : ∀ k, (M k, N k) ∈ convexHull K (Set.range fun m => ((G m).A, (G m).B)))
+    {x : ℕ → σ → K} {w : ℕ → ι → K} (hx : ∀ k, x (k + 1) = M k *ᵥ x k + N k *ᵥ w k)
+    (hw : ∀ k, w k ⬝ᵥ w k ≤ c.mu) (h0 : quadForm c.P (x 0) ≤ 1) (j : β) (k : ℕ) :
+    (c.H j ⬝ᵥ x k) ^ 2 ≤ c.b2 j := by
+  have hin : ∀ k, quadForm c.P (x k) ≤ 1 := by
+    intro k
+    induction k with
+    | zero => exact h0
+    | succ k ih => rw [hx k]; exact h.step_inv_of_mem_convexHull j (hMN k) ih (hw k)
+  obtain ⟨_, m₀, -⟩ := convexHull_nonempty_iff.mp ⟨_, hMN 0⟩
+  obtain ⟨hb, hN⟩ := (h m₀).2.2.2.2 j
+  have h1 := sq_le_of_limitMatrix hN hb (x k)
+  simp only [toCert] at hb h1
+  nlinarith [mul_le_mul_of_nonneg_left (hin k) hb.le]
+
 /-- **The limits hold from every start in the hull of a few**, for every switching sequence:
 if every point of `S` is in the ellipsoid, the same conclusion as `Valid.limit_le` holds from
 every `x[0]` in the convex hull of `S`. -/

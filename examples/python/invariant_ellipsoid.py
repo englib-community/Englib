@@ -27,12 +27,20 @@ Systems:
   voltage limit and an angle limit, and a disturbance torque.
 * ``cart_payload``: the cart picks up and drops a payload at any step, so its mass is 1 kg or
   2 kg, chosen by nobody (``dlti-switched-invariant-ellipsoid``): one ellipsoid works for both
-  masses, whatever the sequence, with a smaller disturbance ``W_PAYLOAD``.
+  masses, whatever the sequence, with a smaller disturbance ``W_PAYLOAD``. The model is affine
+  in ``1/m``, so the same certificate covers every mass between 1 and 2 kg, even one that
+  changes at every step (Lean: ``VerifiedSwitchedEllipsoid.robust_limit_le``).
+* ``cart_uncertain_mass``: the mass is known only to lie in ``UNCERTAIN_MASS``; the producer
+  builds the models at the two ends of the range of ``1/m`` (``parameter_corners``), and one
+  ellipsoid for both covers every mass in the range.
 * ``cart_operating_box``: the cart must handle every start in a box of positions and speeds,
   ``|x| ≤ BOX_POSITION`` and ``|v| ≤ BOX_SPEED``. The ellipsoid of the default shape misses
   its corners; the producer then searches for another shape (an LMI, solved in pure Python)
   that contains the four corners. Lean proves the limits from every state in their convex
-  hull, which is the whole box.
+  hull, which is the whole box. ``cart_largest_box``: the largest box of the same proportions
+  that the search can certify (``largest_operating_box``).
+* ``positioner_operating_box``: the same in continuous time, for the box
+  ``|θ| ≤ POS_BOX_ANGLE``, ``|ω| ≤ POS_BOX_SPEED``, which the default ellipsoid misses.
 
 Usage:
     python3 invariant_ellipsoid.py            # build, check, print a summary
@@ -48,7 +56,8 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, ellipsoid_contains, inverse
+from englib_cert import (ENGLIB_HOME, check, ellipsoid_contains, inverse, largest_operating_box,
+                         parameter_corners)
 from englib_cert import invariant_ellipsoid_certificate as certificate
 from englib_cert import switched_invariant_ellipsoid_certificate as switched_certificate
 
@@ -61,6 +70,7 @@ W_MAX = F(1)                     # disturbance force bound
 MASSES = (F(1), F(2))            # cart without and with the payload
 HEAVY = F(4)                     # a payload the certificate does not cover
 W_PAYLOAD = F(1, 2)              # disturbance force bound with the payload
+UNCERTAIN_MASS = (F(1, 2), F(4))  # a cart whose mass is only known to be in this range (kg)
 # positioner (rad, rad/s, V, s): θ̇ = ω, ω̇ = −2 ω + 2 u + w, u = −(4 θ + 1 ω)
 POS_A = [[F(0), F(1)], [F(-8), F(-4)]]   # closed loop
 POS_GAIN = [F(4), F(1)]
@@ -71,6 +81,8 @@ TAMPER = F(4, 5)                  # the tampered certificate claims a speed limi
 BOX_POSITION = F(1)               # operating box of the cart: |x| ≤ 1 m ...
 BOX_SPEED = F(1, 2)               # ... and |v| ≤ 0.5 m/s
 OUTSIDE = [F(3, 2), F(0)]         # a start the tampered certificate adds: 1.5 m, at rest
+POS_BOX_ANGLE = F(3, 10)          # operating box of the positioner: |θ| ≤ 0.3 rad ...
+POS_BOX_SPEED = F(3)              # ... and |ω| ≤ 3 rad/s
 
 
 def cart(mass=F(1)):
@@ -114,6 +126,15 @@ def main() -> int:
     c = good["cart_payload"]
     print(f"cart with a payload picked up and dropped at any step: |u| ≤ {U_MAX} N and "
           f"|v| ≤ {V_MAX} m/s for disturbances up to {W_PAYLOAD} N; the ellipsoid reaches "
+          f"{reach(c, 0):.3f} m, {reach(c, 1):.3f} m/s; it also covers every mass between "
+          f"{MASSES[0]} and {MASSES[1]} kg (the model is affine in 1/m)")
+    lo, hi = UNCERTAIN_MASS
+    good["cart_uncertain_mass"] = switched_certificate(
+        parameter_corners(lambda inv_mass: cart(1 / inv_mass), inv_mass=(1 / hi, 1 / lo)),
+        [("motor force", GAIN, U_MAX), ("speed", [0, 1], V_MAX)], mu=W_PAYLOAD * W_PAYLOAD)
+    c = good["cart_uncertain_mass"]
+    print(f"cart of unknown mass between {float(lo)} and {float(hi)} kg (even changing): the "
+          f"limits hold for disturbances up to {W_PAYLOAD} N; the ellipsoid reaches "
           f"{reach(c, 0):.3f} m, {reach(c, 1):.3f} m/s")
     corners = [[sx * BOX_POSITION, sv * BOX_SPEED] for sx in (1, -1) for sv in (1, -1)]
     print(f"operating box |x| ≤ {float(BOX_POSITION)} m, |v| ≤ {float(BOX_SPEED)} m/s: "
@@ -125,6 +146,20 @@ def main() -> int:
     c = good["cart_operating_box"]
     print(f"  another ellipsoid, found by an LMI search, contains all 4 (it reaches "
           f"{reach(c, 0):.3f} m, {reach(c, 1):.3f} m/s): the limits hold from the whole box")
+    t, good["cart_largest_box"] = largest_operating_box(
+        A, B, [("motor force", GAIN, U_MAX), ("speed", [0, 1], V_MAX)], mu=W_MAX * W_MAX,
+        corners=corners)
+    print(f"  the largest box of these proportions the search certifies: "
+          f"|x| ≤ {float(t * BOX_POSITION):.3f} m, |v| ≤ {float(t * BOX_SPEED):.3f} m/s")
+    pos_limits = [("motor voltage", POS_GAIN, VOLT_MAX), ("angle", [1, 0], ANGLE_MAX)]
+    pos_corners = [[sa * POS_BOX_ANGLE, sw * POS_BOX_SPEED] for sa in (1, -1) for sw in (1, -1)]
+    print(f"positioner box |θ| ≤ {float(POS_BOX_ANGLE)} rad, |ω| ≤ {float(POS_BOX_SPEED)} "
+          f"rad/s: the default ellipsoid covers "
+          f"{sum(ellipsoid_contains(good['positioner'], x) for x in pos_corners)} of 4 corners")
+    good["positioner_operating_box"] = certificate(
+        POS_A, [[0], [1]], pos_limits, mu=TORQUE_MAX * TORQUE_MAX, continuous=True,
+        starts=pos_corners)
+    print("  an ellipsoid found by the search contains all 4")
     c = good["positioner"]
     print(f"positioner: |u| ≤ {VOLT_MAX} V and |θ| ≤ {ANGLE_MAX} rad for every t ≥ 0; the "
           f"ellipsoid reaches {reach(c, 0):.3f} rad, {reach(c, 1):.3f} rad/s")

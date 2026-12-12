@@ -27,6 +27,7 @@ The kinds:
 | `"dlti-passivity"`, `"ctlti-passivity"` | the system cannot create energy (passive, with excesses `ν`, `ρ`) | [Passivity](#passivity-dlti-passivity-ctlti-passivity) |
 | `"dlti-invariant-ellipsoid"`, `"ctlti-invariant-ellipsoid"` | a region of starting states that the closed loop never leaves under bounded disturbances, with every command and state within its limits there | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
 | `"dlti-switched-invariant-ellipsoid"` | the same for a closed loop that changes among several modes at every step | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
+| `"dlti-sector"` | `x[k+1] = A x + B φ`, `y = C x`, is stable for every nonlinearity `φ` in the sectors (saturation, dead zone, uncertain gain) | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -526,6 +527,12 @@ listed modes, and nobody controls which. Schema:
 authoritative definitions: `Englib/Core/Dynamics/Lyapunov/Switched.lean`,
 `Englib/Cert/Core/Dynamics/Lyapunov.lean`.
 
+**Uncertain parameters.** The proof covers more than the listed modes: every matrix in their
+convex hull, even one that changes at every step (`Cert.VerifiedSwitched.robust_sq_le_inv`;
+for invariant ellipsoids `Cert.VerifiedSwitchedEllipsoid.robust_limit_le`). For a model affine
+in parameters known within bounds, list the models at the corners of the box of parameters
+(Python: `parameter_corners`, which checks that the model is affine).
+
 | Field | Type | Meaning |
 |---|---|---|
 | `kind` | `"dlti-switched-lyapunov"` | required |
@@ -843,13 +850,16 @@ where
 `e^{−αt}` (`InvariantEllipsoidCert.Valid.decay`, `CTInvariantEllipsoidCert.Valid.decay`).
 `englib-check` reports the verdict `invariant`, the rate, `mu` and each limit with `b`.
 
-**Operating boxes (`starts`, discrete time).** An optional `"starts": [[...], ...]` lists
+**Operating boxes (`starts`).** An optional `"starts": [[...], ...]` lists
 states that must lie in the ellipsoid, for instance the corners of a box of operating states;
 each is checked exactly (`sᵀPs ≤ 1`). Since any limit makes `P` positive semidefinite, the
 ellipsoid is convex (`Core.QuadForm.Convex`), so the limits hold from **every state in the
 convex hull of the starts** (`Cert.VerifiedInvariantEllipsoid.hull_limit_le`,
-`Cert.VerifiedSwitchedEllipsoid.hull_limit_le`): four corners cover a whole box of positions
-and speeds. A start outside is refused with
+`Cert.VerifiedSwitchedEllipsoid.hull_limit_le`, and over `ℝ`
+`Cert.VerifiedCTInvariantEllipsoid.hull_limit_le`): four corners cover a whole box of positions
+and speeds. Several certificates with the same `starts`, each with some of the limits, prove
+all their limits together from the hull (each claim holds on its own); this helps when
+different limits bind in different directions. A start outside is refused with
 `starts[j] = (…) is outside the ellipsoid: xᵀPx = v > 1, so nothing is proved from it`.
 
 **Producing one.** `invariant_ellipsoid_certificate(A, B, limits, mu, P=None, continuous=False)`
@@ -859,12 +869,15 @@ decay rate of that shape is found by bisection with exact `LDLᵀ`; the disturba
 the trace of a Schur complement, rounded up; and `P₀` is scaled so that the ellipsoid touches
 the tightest limit (the largest ellipsoid of this shape). When `μ` is too large for the limits,
 it says so and gives the largest `μ` this shape can certify. `ellipsoid_contains(cert, x)` tells
-whether a starting state is covered. With `starts=[…]` (discrete time), when the ellipsoid of
-the shape `P₀` misses a start, an LMI search in pure Python looks for another shape: for each
-rate `λ = 1 − 1/k` of a grid, the ellipsoid method maximises a common margin of every
-invariance matrix, every limit matrix and every `1 − sᵀPs`; the best `P` is rounded to
-fractions and the certificate built exactly. `switched_invariant_ellipsoid_certificate` takes
-`starts` too.
+whether a starting state is covered. With `starts=[…]`, when the ellipsoid of the shape `P₀`
+misses a start, an LMI search in pure Python looks for another shape: for each rate of a grid
+(`λ = 1 − 1/k` in discrete time; multiples of the decay rate of `P₀` for `α`), the ellipsoid
+method maximises a common margin of every invariance matrix, every limit matrix and every
+`1 − sᵀPs`; the best `P` is rounded to fractions and the certificate built exactly.
+`switched_invariant_ellipsoid_certificate` takes `starts` too.
+`largest_operating_box(A, B, limits, mu, corners, continuous=False)` scales a box (its
+corners) up or down by bisection to the largest the search certifies, and returns the factor
+and the certificate; it is the largest found, not a proof that no larger box exists.
 
 **Limits.** The claims hold for the linear closed loop inside the ellipsoid: they show that
 the commands never reach saturation from there, not how a saturated system behaves. Nothing is
@@ -903,6 +916,41 @@ matrix, then the result of `common_lyapunov_search`; pass `P` (for instance from
 solver, rounded) when none works. When no common
 `P` exists at all, slow switching may still be stable: see
 [Dwell time](#dwell-time-dlti-dwell-time).
+
+## Sector nonlinearities (`dlti-sector`)
+
+A `dlti-sector` certificate claims that the Lur'e system `x[k+1] = A x[k] + B φ[k]`,
+`y = C x`, is exponentially stable **for every nonlinearity** whose channels stay in their
+sectors: `(φᵢ − aᵢ yᵢ)(φᵢ − bᵢ yᵢ) ≤ 0`, so `φᵢ` lies between `aᵢ yᵢ` and `bᵢ yᵢ`. A
+saturation or a dead zone is in `[0, 1]`; an actuator that gives between 50 % and 100 % of the
+command is in `[1/2, 1]`. The nonlinearity may change with time. Schema:
+[`schemas/dlti-sector.schema.json`](../schemas/dlti-sector.schema.json); definitions:
+`Englib/Control/Sector.lean`, `Englib/Cert/Control/Sector.lean`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `A`, `B`, `C` | matrices | `n × n`, `n × m`, `m × n`: the linear part, `m` nonlinear channels |
+| `a`, `b` | `m` rationals | lower and upper slopes of the sectors |
+| `P` | `n × n` | the Lyapunov matrix, `V(x) = xᵀPx` |
+| `epsilon`, `L1`, `D1` | | `P − εI = L1·diag(D1)·L1ᵀ`, `ε > 0`, `D1 ≥ 0` |
+| `rho` | rational | `0 ≤ ρ < 1`: `V` shrinks by `ρ` per step |
+| `tau` | `m` rationals | multipliers `τᵢ ≥ 0` (S-procedure) |
+| `L2`, `D2` | `(n+m) × (n+m)`, `n+m` | the sector matrix `[[ρP − AᵀPA + Cᵀ diag(τab) C, −AᵀPB − Cᵀ diag(τ(a+b))/2], [·, diag(τ) − BᵀPB]] = L2·diag(D2)·L2ᵀ`, `D2 ≥ 0` (states first) |
+
+The checker proves `V(x[k]) ≤ ρᵏ V(x[0])`, `x[k]ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x[0])` and convergence to
+`0` for every motion whose nonlinearities stay in their sectors
+(`Cert.VerifiedSector.sq_le_inv`, `Cert.VerifiedSector.tendsto_zero`). This is the
+discrete-time circle criterion: it is sufficient, not necessary, so a missing certificate does
+not prove instability. A sector that holds only for small `y` (for example around an
+operating point) gives nothing here. For a loop `u = −sat(K x)` on `x[k+1] = A x + B_u u`,
+take `B = −B_u` and `C = K`.
+
+Python: `sector_certificate(A, B, C, sectors, P=None, tau=None)` searches `P` and `τ` by an
+LMI in pure Python (the ellipsoid method with a bisection on `ρ`), rounds them to fractions
+and chooses the smallest exact `ρ` that works for them. Refusals name the condition:
+`tau[i]` negative, a negative `D2` (the sector matrix is not positive semidefinite: `ρ` too
+small, a sector too wide, or another `P` or `τ`), or a factorisation that does not fit the
+system, the sectors or `P`.
 
 ## Continuous time (`ctlti-lyapunov`)
 

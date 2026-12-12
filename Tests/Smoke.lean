@@ -889,6 +889,57 @@ example {s : ℕ → Fin 2} {x : ℕ → Fin 1 → ℚ} (hx : ∀ k, x (k + 1) =
 example : ¬ ({ halfSwitched with rho := 1/8, D₂ := fun _ => ![-1/8] } :
     StateSpace.SwitchedLyapunovCert (Fin 2) (Fin 1) ℚ).Valid halfModes := by decide +kernel
 
+open Matrix in
+/-- Bounded uncertain parameters: the same certificate covers `x[k+1] = a[k] x[k]` for any gain
+`a[k]` between `−1/2` and `1/2`, changing at every step (each is in the hull of the modes). -/
+example {a : ℕ → ℚ} (ha : ∀ k, a k ∈ Set.Icc (-1/2 : ℚ) (1/2)) {x : ℕ → Fin 1 → ℚ}
+    (hx : ∀ k, x (k + 1) = !![a k] *ᵥ x k) (k : ℕ) :
+    x k 0 ^ 2 ≤ (1/4) ^ k * quadForm 1 (x 0) / 1 := by
+  refine halfSwitched_valid.sq_le_of_mem_convexHull (fun k => ?_) hx k 0
+  have hseg : segment ℚ (halfModes 1) (halfModes 0) ⊆ convexHull ℚ (Set.range halfModes) :=
+    segment_subset_convexHull ⟨1, rfl⟩ ⟨0, rfl⟩
+  apply hseg
+  obtain ⟨h1, h2⟩ := ha k
+  refine ⟨1/2 - a k, 1/2 + a k, by linarith, by linarith, by ring, ?_⟩
+  ext i j
+  fin_cases i; fin_cases j
+  simp [halfModes]
+  ring
+
+/-! ## Sector nonlinearities (circle criterion) -/
+
+/-- `x[k+1] = x/2 + φ/4`, `y = x`, with `φ` anywhere in the sector `[0, 1]`. -/
+def halfLure : Lure ℚ (Fin 1) (Fin 1) := ⟨!![1/2], !![1/4], !![1]⟩
+
+/-- `P = 1`, `ε = 1/2`, `ρ = 3/4`, `τ = 1/2`; the sector matrix
+`[[1/2, −3/8], [−3/8, 7/16]] = L diag(1/2, 5/32) Lᵀ` with `L = [[1, 0], [−3/4, 1]]`. -/
+def halfSector : Lure.SectorCert (Fin 1) (Fin 1) ℚ where
+  P := 1
+  eps := 1/2
+  rho := 3/4
+  tau := ![1/2]
+  a := ![0]
+  b := ![1]
+  L₁ := 1
+  D₁ := ![1/2]
+  L₂ := Matrix.fromBlocks !![1] 0 !![-3/4] !![1]
+  D₂ := Sum.elim ![1/2] ![5/32]
+
+/-- Kernel-checked validity. -/
+theorem halfSector_valid : halfSector.Valid halfLure := by decide +kernel
+
+open Matrix in
+/-- Hence every motion goes to zero, for every nonlinearity in the sector. -/
+example {x : ℕ → Fin 1 → ℚ} {φ : ℕ → Fin 1 → ℚ}
+    (hx : ∀ k, x (k + 1) = halfLure.step (x k) (φ k))
+    (hφ : ∀ k i, InSector (halfSector.a i) (halfSector.b i) ((halfLure.C *ᵥ x k) i) (φ k i)) :
+    Filter.Tendsto (fun k => x k 0) Filter.atTop (nhds 0) :=
+  halfSector_valid.tendsto_zero hx hφ 0
+
+/-- A faster claimed decay, `ρ = 1/2`, is refused. -/
+example : ¬ ({ halfSector with rho := 1/2 } : Lure.SectorCert (Fin 1) (Fin 1) ℚ).Valid halfLure :=
+  by decide +kernel
+
 /-- Jitter of 1 or 2 samples on the integrator: mode `0` applies the newest command (slot `0`),
 mode `1` the older one (slot `1`); the new command always enters slot `0`. -/
 def intJitter : Fin 2 → Matrix (Fin 1 ⊕ Fin 2 × Fin 1) (Fin 1 ⊕ Fin 2 × Fin 1) ℚ :=

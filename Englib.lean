@@ -94,6 +94,7 @@ public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.Passivity
+public import Englib.Cert.Control.Sector
 public import Englib.Cert.Core.AutoCoord
 public import Englib.Cert.Core.BarError
 public import Englib.Cert.Core.BrickError
@@ -305,6 +306,7 @@ public import Englib.Control.Passivity.Continuous
 public import Englib.Control.PurePursuit
 public import Englib.Control.RateLimiter
 public import Englib.Control.Robotics.Arm
+public import Englib.Control.Sector
 public import Englib.Core.Bounds
 public import Englib.Core.Calculus
 public import Englib.Core.Catalog
@@ -320,6 +322,7 @@ public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 public import Englib.Core.Dynamics.Lyapunov.Disturbance
 public import Englib.Core.Dynamics.Lyapunov.DwellTime
+public import Englib.Core.Dynamics.Lyapunov.Polytopic
 public import Englib.Core.Dynamics.Lyapunov.Switched
 public import Englib.Core.Dynamics.MatrixExp
 public import Englib.Core.Dynamics.Stability
