@@ -102,6 +102,15 @@ def showShort (q : ℚ) : String :=
     let sign := if q < 0 then "-" else ""
     return s!"{sign}{trim (showDec m 4)}e-{e}"
 
+/-- Read the field `k` of a JSON object, or `d` when it is missing or `null`. A derived
+`FromJson` ignores the defaults of a structure's fields, so readers of fields that may be left
+out use this. -/
+def getOpt {α : Type} [FromJson α] (j : Json) (k : String) (d : α) : Except String α :=
+  match j.getObjVal? k with
+  | .ok .null => pure d
+  | .ok v => (fromJson? v).mapError (s!"{k}: " ++ ·)
+  | .error _ => pure d
+
 /-- A value for a message: exact, followed by its short form when the exact form is long or is
 not a whole number (`5780000/7 (about 825714.285714)`). -/
 def exactText (q : ℚ) : String :=

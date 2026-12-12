@@ -69,7 +69,13 @@ structure EquationsLit where
   parameters : Array InputLit := #[]
   /-- The pieces (JSON tree, see above). -/
   pieces : Json
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson EquationsLit where
+  fromJson? j := do
+    pure { kind := ← j.getObjValAs? _ "kind", equations := ← j.getObjValAs? _ "equations"
+           unknowns := ← j.getObjValAs? _ "unknowns", parameters := ← getOpt j "parameters" #[]
+           pieces := ← j.getObjValAs? _ "pieces" }
 
 /-- The pieces: one box with a guess and an inverse, or a cut of parameter `k` at `a`. -/
 inductive Pieces where

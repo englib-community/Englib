@@ -56,7 +56,13 @@ structure FrequencyBandsLit where
   above : Option RatLit := none
   /-- Bands `[low, high]` (hertz) that must hold no frequency. -/
   bands : Array (Array RatLit) := #[]
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson FrequencyBandsLit where
+  fromJson? j := do
+    pure { kind := ← j.getObjValAs? _ "kind", K := ← j.getObjValAs? _ "K"
+           M := ← j.getObjValAs? _ "M", above := ← getOpt j "above" none
+           bands := ← getOpt j "bands" #[] }
 
 /-- The matrix `A` has an exact `LDLᵀ` factorisation with positive pivots (computed here). -/
 def ldlOk {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) : Bool :=

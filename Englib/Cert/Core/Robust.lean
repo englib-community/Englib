@@ -71,7 +71,12 @@ structure InputLit where
   /-- How far the value may move over the service life, either way, as a fraction of it
   (`1/50` = 2%): ageing, wear, drift. The range checked is widened by it. -/
   drift : Option RatLit := none
-  deriving FromJson, ToJson, Repr
+  deriving ToJson, Repr
+
+instance : FromJson InputLit where
+  fromJson? j := do
+    pure { name := ← getOpt j "name" "", lo := ← j.getObjValAs? _ "lo"
+           hi := ← j.getObjValAs? _ "hi", drift := ← getOpt j "drift" none }
 
 /-- The range of an input over its whole service life: `lo` to `hi`, each moved outwards by
 the drift (a fraction of its size). -/

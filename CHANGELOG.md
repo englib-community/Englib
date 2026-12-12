@@ -18,7 +18,11 @@ All notable changes to Englib are documented here. The format follows
   the checker brackets every `ρ` between exact rationals and **proves that each combined value
   lies between its claimed bounds**. Python `modal_combination_certificate`, `srss`, `cqc`; new
   example `modal_combination.py`.
-- Fix: `polygon-section` refused a certificate without `holes`, which the schema allows.
+- Fix: a derived JSON reader ignores the defaults of a structure's fields, so certificates that
+  left out a field the schema marks optional were refused (`holes` of `polygon-section`, `name`
+  of inputs, `parameters` of `equations`, `bands`, `moment` of wrenches, `den`, `rows`, `cols` of
+  sparse systems, `properties`, `covers`, `steps`, `words`, `nets` of logic certificates).
+  These readers now apply the defaults (`Cert.getOpt`).
 - Reinforced concrete interaction points (`rc-interaction`, `Civil.Concrete.Interaction`): for a
   section of concrete layers and steel bars, a parabola-rectangle concrete law and elastic-plastic
   steel, each plane of strain gives an exact axial force and moment, **proved equal to the

@@ -56,7 +56,12 @@ structure WrenchLit where
   force : Array RatLit
   /-- Moment; default zero. -/
   moment : Array RatLit := #[⟨0, 1⟩, ⟨0, 1⟩, ⟨0, 1⟩]
-  deriving FromJson, ToJson, Repr, Inhabited
+  deriving ToJson, Repr, Inhabited
+
+instance : FromJson WrenchLit where
+  fromJson? j := do
+    pure { point := ← j.getObjValAs? _ "point", force := ← j.getObjValAs? _ "force"
+           moment := ← getOpt j "moment" #[⟨0, 1⟩, ⟨0, 1⟩, ⟨0, 1⟩] }
 
 /-- Raw (untrusted) static-equilibrium certificate. -/
 structure EquilibriumLit where

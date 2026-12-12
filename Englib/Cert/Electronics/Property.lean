@@ -85,7 +85,15 @@ structure LogicPropertyLit where
   invariant : Option (Array (Array PropLitLit)) := none
   /-- Events that can happen. -/
   covers : Array CoverLit := #[]
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson LogicPropertyLit where
+  fromJson? j := do
+    pure { kind := ← j.getObjValAs? _ "kind", source := ← getOpt j "source" none
+           netlist := ← j.getObjValAs? _ "netlist", properties := ← getOpt j "properties" #[]
+           depth := ← getOpt j "depth" none, proof := ← getOpt j "proof" none
+           stepProof := ← getOpt j "stepProof" none, invariant := ← getOpt j "invariant" none
+           covers := ← getOpt j "covers" #[] }
 
 /-- A checked certificate. -/
 structure VerifiedLogicProperty where

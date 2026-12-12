@@ -35,13 +35,24 @@ open Lean
 
 namespace Englib.Cert
 
+/-- Read the field `k` of a JSON object, or `d` when it is missing or `null` (as
+`Cert.getOpt`, which this file cannot import: it imports no Mathlib). -/
+def getOptR {α : Type} [FromJson α] (j : Json) (k : String) (d : α) : Except String α :=
+  match j.getObjVal? k with
+  | .ok .null => pure d
+  | .ok v => (fromJson? v).mapError (s!"{k}: " ++ ·)
+  | .error _ => pure d
+
 /-- A sparse matrix (untrusted): each row as `[index, numerator, …]`. -/
 structure SparseMatLit where
   /-- The denominator of every entry (default 1). -/
   den : Nat := 1
   /-- The rows, as flat lists of pairs `index, numerator`. -/
   rows : Array (Array Int) := #[]
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson SparseMatLit where
+  fromJson? j := do pure { den := ← getOptR j "den" 1, rows := ← getOptR j "rows" #[] }
 
 /-- A sparse factor (untrusted): its columns as `[row, numerator, …]`. -/
 structure SparseFactorLit where
@@ -49,7 +60,10 @@ structure SparseFactorLit where
   den : Nat := 1
   /-- The columns, as flat lists of pairs `row, numerator`. -/
   cols : Array (Array Int) := #[]
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson SparseFactorLit where
+  fromJson? j := do pure { den := ← getOptR j "den" 1, cols := ← getOptR j "cols" #[] }
 
 /-- A vector (untrusted): numerators with one denominator. -/
 structure DenVecLit where
@@ -57,7 +71,10 @@ structure DenVecLit where
   den : Nat := 1
   /-- The numerators. -/
   num : Array Int
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson DenVecLit where
+  fromJson? j := do pure { den := ← getOptR j "den" 1, num := ← j.getObjValAs? _ "num" }
 
 /-- A fraction (untrusted). -/
 structure FracLit where

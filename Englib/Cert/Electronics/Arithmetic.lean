@@ -64,7 +64,11 @@ structure ArithTermLit where
   coeff : Option Int := none
   /-- The words multiplied together (none: the term is the constant). -/
   words : Array WordLit := #[]
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson ArithTermLit where
+  fromJson? j := do
+    pure { coeff := ← getOpt j "coeff" none, words := ← getOpt j "words" #[] }
 
 /-- A term of a rule's polynomial (untrusted): a constant times a product of nets. -/
 structure ArithPolyTermLit where
@@ -72,7 +76,11 @@ structure ArithPolyTermLit where
   coeff : Int
   /-- The nets multiplied together (none: the term is the constant). -/
   nets : Array String := #[]
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson ArithPolyTermLit where
+  fromJson? j := do
+    pure { coeff := ← j.getObjValAs? _ "coeff", nets := ← getOpt j "nets" #[] }
 
 /-- A rule (untrusted): the net equals the polynomial, on the cone of gates between the
 leaves and the nets named. Checked by trying every value of the leaves. -/
@@ -135,7 +143,14 @@ structure LogicArithmeticLit where
   /-- The order in which nets are replaced, with rules (for example one per full adder); they
   make the check fast on large designs. Left out: every gate from the last to the first. -/
   steps : Array ArithStepLit := #[]
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson LogicArithmeticLit where
+  fromJson? j := do
+    pure { kind := ← j.getObjValAs? _ "kind", source := ← getOpt j "source" none
+           netlist := ← j.getObjValAs? _ "netlist", lhs := ← j.getObjValAs? _ "lhs"
+           rhs := ← j.getObjValAs? _ "rhs", modulusBits := ← getOpt j "modulusBits" none
+           steps := ← getOpt j "steps" #[] }
 
 /-- A checked certificate. -/
 structure VerifiedLogicArithmetic where
