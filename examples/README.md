@@ -241,6 +241,11 @@ it, the motor never saturates, so the linear model behind the controller stays v
 | `valid_sos_lyapunov_hardening_spring.json` | a damped spring that hardens (`ẍ = −x − ẋ − x³`): no quadratic `V` works, a quartic one does; every state is bounded by `e^{−2αt} V(x(0))/ε` |
 | `invalid_sos_lyapunov_softening_spring.json` | rejected: the same `V` claimed for a softening spring (`+x³`); the checker names the monomial `x0^3·x1` whose coefficients differ |
 | `invalid_sos_lyapunov_decay_too_fast.json` | rejected: the cubic system's certificate with a doubled `α` |
+| `valid_sos_softening_spring_region.json` | a softening spring (`ẍ = −x − ẋ + x³`), not stable everywhere (`sos-region`): every start in `V(x) < c` returns to rest |
+| `valid_sos_sampled_cubic_region.json` | `ẋ = −x + x³` sampled by the Euler rule with step 1/2 (`dt-sos-lyapunov`): stable for `x² ≤ 0.9` |
+| `valid_sos_cascade_global.json` | a cascade `x₀ ↦ x₀/2`, `x₁ ↦ x₁/2 + x₀²` (`dt-sos-lyapunov`): stable from every state, quartic `V` |
+| `invalid_sos_spring_region_too_large.json` | rejected: the spring's region claimed with 4 times the level (it would include states that diverge) |
+| `invalid_sos_cascade_faster.json` | rejected: the cascade's certificate with half the `ρ` |
 | `invalid_invariant_ellipsoid_start_outside.json` | rejected: the same certificate with a start at `1.5 m` added; the message names the start and its `xᵀPx` |
 | `invalid_invariant_ellipsoid_payload_too_heavy.json` | rejected: the payload certificate reused for a 4 kg cart; the message names the mode |
 | `invalid_invariant_ellipsoid_speed_limit_too_tight.json` | rejected: claims a speed limit 20 % lower (`1.6 m/s`); the message says the ellipsoid reaches `(v)² = 4`, beyond `2.56` |

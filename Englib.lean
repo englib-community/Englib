@@ -108,6 +108,7 @@ public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Cert.Core.Dynamics.Lyapunov.SOS
+public import Englib.Cert.Core.Dynamics.Lyapunov.SOSDiscrete
 public import Englib.Cert.Core.Equations
 public import Englib.Cert.Core.FaultTree
 public import Englib.Cert.Core.FlowBalance
@@ -329,6 +330,7 @@ public import Englib.Core.Dynamics.Lyapunov.Disturbance
 public import Englib.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Core.Dynamics.Lyapunov.Polytopic
 public import Englib.Core.Dynamics.Lyapunov.SOS
+public import Englib.Core.Dynamics.Lyapunov.SOSDiscrete
 public import Englib.Core.Dynamics.Lyapunov.Switched
 public import Englib.Core.Dynamics.MatrixExp
 public import Englib.Core.Dynamics.Stability

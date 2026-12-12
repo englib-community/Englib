@@ -293,6 +293,46 @@ theorem ev_gram {m : ℕ} (z : Fin m → List ℕ) (Q : Matrix (Fin m) (Fin m) �
     dotProduct, Matrix.mulVec, Matrix.map_apply]
   exact sum_congr rfl fun a _ => by rw [mul_sum]; exact sum_congr rfl fun b _ => by ring
 
+/-- The constant polynomial `c`. -/
+def const (c : ℚ) : MvPoly := [(c, [])]
+
+@[simp] lemma ev_const (c : ℚ) (x : ℕ → ℝ) : ev (const c) x = c := by
+  simp [const, ev_cons, mono]
+
+/-- The `k`-th power of `p`. -/
+def pow (p : MvPoly) : ℕ → MvPoly
+  | 0 => const 1
+  | k + 1 => mul p (pow p k)
+
+lemma ev_pow (p : MvPoly) (x : ℕ → ℝ) : ∀ k, ev (pow p k) x = ev p x ^ k
+  | 0 => by simp [pow]
+  | k + 1 => by rw [pow, ev_mul, ev_pow p x k, pow_succ']
+
+/-- The monomial `e` with each variable `xᵢ` replaced by the polynomial `fs i`. -/
+def compMono : List ℕ → (ℕ → MvPoly) → MvPoly
+  | [], _ => const 1
+  | k :: e, fs => mul (pow (fs 0) k) (compMono e fun i => fs (i + 1))
+
+lemma ev_compMono : ∀ (e : List ℕ) (fs : ℕ → MvPoly) (x : ℕ → ℝ),
+    ev (compMono e fs) x = mono e fun i => ev (fs i) x
+  | [], fs, x => by simp [compMono, mono]
+  | k :: e, fs, x => by
+    rw [compMono, ev_mul, ev_pow, ev_compMono e, mono]
+
+/-- **Substitution**: `p` with each variable `xᵢ` replaced by the polynomial `fs i`. -/
+def comp (p : MvPoly) (fs : ℕ → MvPoly) : MvPoly :=
+  p.flatMap fun t => smul t.1 (compMono t.2 fs)
+
+/-- The value of a substitution is the value of `p` at the values of the `fs i`. -/
+theorem ev_comp (p : MvPoly) (fs : ℕ → MvPoly) (x : ℕ → ℝ) :
+    ev (comp p fs) x = ev p fun i => ev (fs i) x := by
+  rw [comp, ev_flatMap]
+  induction p with
+  | nil => rfl
+  | cons t p ih =>
+    simp only [List.map_cons, List.sum_cons, ev_smul, ev_compMono, ev_cons] at ih ⊢
+    rw [ih]
+
 end MvPoly
 
 end Englib

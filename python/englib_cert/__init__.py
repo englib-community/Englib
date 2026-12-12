@@ -1756,6 +1756,393 @@ def sos_lyapunov_certificate(f, degree: int = 4, alpha=None) -> dict:
                      "certificate from an SDP solver)")
 
 
+#: doublings (and halvings) of the level ``c`` when looking for the largest region
+SOS_LEVEL_DOUBLINGS = 20
+#: bisection steps on the level ``c`` (one ellipsoid search each)
+SOS_LEVEL_STEPS = 12
+#: the region is certified at this fraction of the largest level found, which leaves a
+#: positive decay rate (at the largest level the rate is about 0)
+SOS_LEVEL_FRACTION = Fraction(9, 10)
+
+
+def _ppow(p: dict, k: int, n: int) -> dict:
+    r = {(0,) * n: Fraction(1)}
+    for _ in range(k):
+        r = _pmul(r, p)
+    return r
+
+
+def _pcomp(p: dict, fs: list[dict]) -> dict:
+    """``p`` with each variable ``xᵢ`` replaced by the polynomial ``fs[i]`` (exact)."""
+    n = len(fs)
+    r: dict = {}
+    for m, c in p.items():
+        t = {(0,) * n: Fraction(c)}
+        for i, k in enumerate(m):
+            if k:
+                t = _pmul(t, _ppow(fs[i], k, n))
+        r = _padd(r, t)
+    return r
+
+
+def _unit_sym(m: int, i: int, j: int) -> list[list[Fraction]]:
+    E = [[Fraction(0)] * m for _ in range(m)]
+    E[i][j] = E[j][i] = Fraction(1)
+    return E
+
+
+def _drop_monos(blocks: list[dict], drop: list) -> bool:
+    """Drop the monomials ``(block, monomial)`` of ``drop``, and from the ``follow`` blocks;
+    ``False`` if a monomial that must be kept would go."""
+    todo = list(drop)
+    while todo:
+        bi, mono = todo.pop()
+        if mono not in blocks[bi]["z"]:
+            continue
+        if mono in blocks[bi]["keep"]:
+            return False
+        blocks[bi]["z"] = [m for m in blocks[bi]["z"] if m != mono]
+        if blocks[bi].get("follow") is not None:
+            todo.append((blocks[bi]["follow"], mono))
+    return True
+
+
+def _gram_search(blocks: list[dict], const: dict, R: float = COMMON_BOX):
+    """Find symmetric matrices ``G_b``, one per block, with
+    ``Σ_b img_b(z_b, G_b) + const = 0`` coefficient by coefficient (exact), ``G_b ≽ low_b``,
+    and ``G_b ≻ 0`` for the blocks with ``margin``. Each block is a dict with ``z`` (its
+    monomials), ``img`` (a linear map from a Gram matrix to a polynomial), ``low`` (``None`` or
+    a function of ``z`` giving a Fraction matrix), ``margin`` (bool) and ``keep`` (monomials
+    that may not be dropped; the others are dropped when their diagonal entry is forced to 0,
+    exactly or at the best point of the search) and optionally ``follow``, the index of a
+    block whose monomials must stay among this block's (a monomial dropped here is dropped
+    there too). Untrusted: the exact identity is built in, the
+    signs are checked exactly. Returns the blocks' ``z`` and exact matrices, or ``None``."""
+    blocks = [dict(b) for b in blocks]
+    while True:
+        cols = []
+        for b in blocks:
+            m = len(b["z"])
+            cols += [b["img"](b["z"], _unit_sym(m, i, j)) for i, j in _sym_index(m)]
+        cols.append(const)
+        monos = sorted({m for c in cols for m in c})
+        null = _nullspace([[c.get(m, Fraction(0)) for c in cols] for m in monos], len(cols))
+        piv = next((v for v in null if v[-1] != 0), None)
+        if piv is None:
+            return None
+        y0 = [x / piv[-1] for x in piv]
+        basis = [[x - v[-1] * y for x, y in zip(v, y0)][:-1] for v in null if v is not piv]
+        basis = [v for v in basis if any(v)]
+        y0 = y0[:-1]
+        offs, o = [], 0
+        for b in blocks:
+            offs.append(o)
+            o += len(_sym_index(len(b["z"])))
+        drop = []
+        for bi, b in enumerate(blocks):
+            idx = _sym_index(len(b["z"]))
+            for a, mono in enumerate(b["z"]):
+                k = offs[bi] + idx.index((a, a))
+                if mono not in b["keep"] and y0[k] == 0 and all(v[k] == 0 for v in basis):
+                    drop.append((bi, mono))
+        if drop:
+            if not _drop_monos(blocks, drop):
+                return None
+            continue
+        d = len(basis)
+        sym = lambda bi, y: _sym_from(y[offs[bi]:offs[bi] + len(_sym_index(len(
+            blocks[bi]["z"])))], len(blocks[bi]["z"]))
+        lmis = []
+        for bi, b in enumerate(blocks):
+            m = len(b["z"])
+            low = b["low"](b["z"]) if b["low"] else [[0] * m for _ in range(m)]
+            G0 = sym(bi, [float(x) for x in y0])
+            Gs = [sym(bi, [float(x) for x in v]) for v in basis]
+            lmis.append(([[G0[i][j] - float(low[i][j]) for j in range(m)] for i in range(m)],
+                         Gs, b["margin"]))
+            lmis.append(([[R * (i == j) - G0[i][j] for j in range(m)] for i in range(m)],
+                         [[[-x for x in row] for row in G] for G in Gs], False))
+        found = (_lmi_margin(d, lmis, [0.0] * d, 2 * R * math.sqrt(d + 1), COMMON_ENOUGH)
+                 if d else (1.0, []))  # no freedom: check the only solution exactly
+        if found is None:
+            return None
+        if found[0] <= 0:
+            for bi, b in enumerate(blocks):
+                if not b["margin"]:
+                    continue
+                G = sym(bi, [float(x) + sum(w * float(v[i]) for w, v in zip(found[1], basis))
+                             for i, x in enumerate(y0)])
+                top = max(G[i][i] for i in range(len(G))) if G else 0
+                drop += [(bi, mono) for a, mono in enumerate(b["z"])
+                         if mono not in b["keep"] and G[a][a] <= SOS_DROP_TOL * top]
+            if not drop:
+                return None
+            if not _drop_monos(blocks, drop):
+                return None
+            continue
+        for den in COMMON_ROUND_DENOMINATORS:
+            wq = [Fraction(x).limit_denominator(den) for x in found[1]]
+            y = [x + sum(w * v[i] for w, v in zip(wq, basis)) for i, x in enumerate(y0)]
+            Gs = [sym(bi, y) for bi in range(len(blocks))]
+            ok = True
+            for b, G in zip(blocks, Gs):
+                m = len(b["z"])
+                low = b["low"](b["z"]) if b["low"] else [[0] * m for _ in range(m)]
+                if m and not _psd_ok_semi([[G[i][j] - low[i][j] for j in range(m)]
+                                           for i in range(m)]):
+                    ok = False
+                    break
+            if ok:
+                return [b["z"] for b in blocks], Gs
+        return None
+
+
+def _linear_part(fs: list[dict], n: int) -> list[list[Fraction]]:
+    """The Jacobian ``A`` of ``f`` at ``0``: ``A[j][i]`` is the coefficient of ``xᵢ`` in
+    ``f[j]``."""
+    unit = lambda i: tuple(int(k == i) for k in range(n))
+    return [[Fraction(fs[j].get(unit(i), 0)) for i in range(n)] for j in range(n)]
+
+
+def _lyapunov_quadratic(A: list[list[Fraction]], discrete: bool) -> list[list[Fraction]]:
+    """The exact solution ``P`` of ``AᵀP + PA = −I`` (or ``AᵀPA − P = −I`` in discrete
+    time); ``ValueError`` unless ``P ≻ 0`` (the linearisation is then stable)."""
+    n = len(A)
+    idx = _sym_index(n)
+    cols = []
+    for i, j in idx:
+        E = _unit_sym(n, i, j)
+        AtE = _matmul(_transpose(A), E)
+        EA = _matmul(E, A)
+        M = _matmul(AtE, A) if discrete else [[x + y for x, y in zip(r, q)]
+                                               for r, q in zip(AtE, EA)]
+        if discrete:
+            M = [[M[a][b] - E[a][b] for b in range(n)] for a in range(n)]
+        cols.append([M[a][b] for a, b in idx])
+    rhs = [Fraction(1) if a == b else Fraction(0) for a, b in idx]  # moved: ... + I = 0
+    rows = [[cols[k][r] for k in range(len(idx))] + [rhs[r]] for r in range(len(idx))]
+    null = _nullspace(rows, len(idx) + 1)
+    piv = next((v for v in null if v[-1] != 0), None)
+    if piv is None:
+        raise ValueError("the linearisation at 0 has no quadratic Lyapunov function")
+    P = _sym_from([x / piv[-1] for x in piv[:-1]], n)
+    if not all(x > 0 for x in _ldl_psd(P)[1]):
+        raise ValueError("the linearisation at 0 is not stable: no region of attraction "
+                         "from a quadratic V")
+    return P
+
+
+def _largest_eps(P: list[list[Fraction]], lin: list[int]) -> Fraction:
+    """The largest ``ε`` (bisection, rounded down) with ``P − ε E ≽ 0``, ``E`` the identity
+    on the positions ``lin``."""
+    m = len(P)
+    sub = lambda e: [[P[i][j] - e * (i == j and i in lin) for j in range(m)] for i in range(m)]
+    lo, hi = Fraction(0), min(P[i][i] for i in lin)
+    for _ in range(SWITCHED_BISECTION_STEPS):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _psd_ok_semi(sub(mid)) else (lo, mid)
+    return lo
+
+
+def _largest_shift(Q: list[list[Fraction]], Pt: list[list[Fraction]], top: Fraction):
+    """The largest ``t ∈ [0, top]`` (bisection, rounded down) with ``Q − t·Pt ≽ 0``."""
+    m = len(Q)
+    sh = lambda t: [[Q[i][j] - t * Pt[i][j] for j in range(m)] for i in range(m)]
+    lo, hi = Fraction(0), Fraction(top)
+    if _psd_ok_semi(sh(hi)):
+        return hi
+    for _ in range(SOS_ALPHA_STEPS):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _psd_ok_semi(sh(mid)) else (lo, mid)
+    return lo
+
+
+def _embed(P, zV, z2):
+    """``P`` (on the monomials ``zV``) as a matrix on ``z2 ⊇ zV``, zero elsewhere."""
+    pos = [z2.index(m) for m in zV]
+    Pt = [[Fraction(0)] * len(z2) for _ in z2]
+    for a, pa in enumerate(pos):
+        for b, pb in enumerate(pos):
+            Pt[pa][pb] = P[a][b]
+    return Pt
+
+
+def _sos_json(m):
+    return [list(x) for x in m]
+
+
+def _region_search(fs, n, P, const_of, s_factor, degree):
+    """Largest level ``c`` for which ``const_of(c) − s·s_factor(c) = z2ᵀQ2z2`` has a solution
+    (multiplier ``s = z3ᵀSz3``), by doubling then bisection; returns the exact solution at
+    ``SOS_LEVEL_FRACTION`` of that level."""
+    lin = [tuple(int(k == i) for k in range(n)) for i in range(n)]
+    z3 = _monomials(n, 1, max(1, (degree - 2 + 1) // 2))
+    z2 = _monomials(n, 1, max(1, (degree + 1) // 2))
+
+    def solve(c):
+        blocks = [
+            {"z": z3, "img": lambda z, E: _padd({}, _pmul(_gram_poly(z, E), s_factor(c)), -1),
+             "low": None, "margin": True, "keep": set()},
+            {"z": z2, "img": lambda z, E: _padd({}, _gram_poly(z, E), -1), "low": None,
+             "margin": True, "keep": set(lin)}]
+        return _gram_search(blocks, const_of(c))
+
+    c = Fraction(1)
+    if solve(c) is None:
+        for _ in range(SOS_LEVEL_DOUBLINGS):
+            c /= 2
+            if solve(c) is not None:
+                break
+        else:
+            raise ValueError("no region of attraction found around 0")
+        lo, hi = c, 2 * c
+    else:
+        lo, hi = c, 2 * c
+        for _ in range(SOS_LEVEL_DOUBLINGS):
+            if solve(hi) is None:
+                break
+            lo, hi = hi, 2 * hi
+        else:
+            raise ValueError("the region grows without bound: try sos_lyapunov_certificate "
+                             "(global)")
+    for _ in range(SOS_LEVEL_STEPS):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if solve(mid) is not None else (lo, mid)
+    c = Fraction(lo * SOS_LEVEL_FRACTION).limit_denominator(COMMON_ROUND_DENOMINATORS[-1])
+    sol = solve(c)
+    while sol is None:  # rounding moved c: shrink a little more
+        c = c * SOS_LEVEL_FRACTION
+        sol = solve(c)
+    (z3, z2), (S, Q) = sol
+    return c, z3, S, z2, Q
+
+
+def _quad_poly(P, n):
+    lin = [tuple(int(k == i) for k in range(n)) for i in range(n)]
+    return _gram_poly(lin, P), lin
+
+
+def _ldl_json(M):
+    L, D = _ldl_psd(M) if M else ([], [])
+    return [[_rat(x) for x in row] for row in L], [_rat(x) for x in D]
+
+
+def sos_region_certificate(f, alpha=None) -> dict:
+    """Build a ``sos-region`` certificate (a **region of attraction**) for the polynomial
+    system ``ẋ = f(x)``, ``f`` as in ``sos_lyapunov_certificate``: ``V = xᵀPx`` with
+    ``AᵀP + PA = −I`` for the linearisation ``A`` (exact), then the largest level ``c`` for
+    which a multiplier ``s ≥ 0`` makes ``−∇V·f − 2αV − s·(c − V)`` a sum of squares
+    (``SOS_LEVEL_DOUBLINGS``, ``SOS_LEVEL_STEPS``); the certificate uses
+    ``SOS_LEVEL_FRACTION`` of it and the largest exact ``α`` (or ``alpha``). Every motion that
+    starts with ``V(x(0)) < c`` stays there and decays
+    (``Englib.Core.Dynamics.Lyapunov.SOS``). Untrusted search; the region is an estimate from
+    inside, not the whole region of attraction. ``ValueError`` when the linearisation is not
+    stable or nothing is found."""
+    n = len(f)
+    fs = [{tuple(m): Fraction(c) for m, c in p.items() if Fraction(c) != 0} for p in f]
+    if any(len(m) != n for p in fs for m in p) or any(sum(m) == 0 for p in fs for m in p):
+        raise ValueError(f"exponent tuples of length n = {n}, and f(0) = 0, are required")
+    P = _lyapunov_quadratic(_linear_part(fs, n), discrete=False)
+    V, lin = _quad_poly(P, n)
+    lie: dict = {}
+    for k in range(n):
+        lie = _padd(lie, _pmul(_pd(V, k), fs[k]))
+    a0 = Fraction(alpha) if alpha is not None else Fraction(0)
+    const_of = lambda c: _padd(_padd({}, lie, -1), V, -2 * a0)
+    s_factor = lambda c: _padd({(0,) * n: c}, V, -1)
+    degree = max(sum(m) for p in fs for m in p) + 1
+    c, z3, S, z2, Q = _region_search(fs, n, P, const_of, s_factor, degree)
+    Pt = _embed(P, lin, z2)
+    a = a0
+    if alpha is None:  # exact rate: Q − 2(α − a0)·P̃ ≽ 0
+        a = _largest_shift(Q, Pt, Fraction(2 ** CT_SECTOR_ALPHA_DOUBLINGS)) / 2
+        Q = [[Q[i][j] - 2 * a * Pt[i][j] for j in range(len(z2))] for i in range(len(z2))]
+    eps = _largest_eps(P, list(range(n)))
+    Q1 = [[P[i][j] - eps * (i == j) for j in range(n)] for i in range(n)]
+    pj = lambda p: [{"c": _rat(v), "e": list(m)} for m, v in sorted(p.items())]
+    L1, D1 = _ldl_json(Q1)
+    L2, D2 = _ldl_json(Q)
+    L3, D3 = _ldl_json(S)
+    return {"kind": "sos-region", "f": [pj(p) for p in fs], "V": pj(V), "epsilon": _rat(eps),
+            "alpha": _rat(a), "level": _rat(c), "z1": _sos_json(lin), "L1": L1, "D1": D1,
+            "z2": _sos_json(z2), "L2": L2, "D2": D2, "z3": _sos_json(z3), "L3": L3, "D3": D3}
+
+
+def dt_sos_lyapunov_certificate(f, degree: int = 2, region: bool = False) -> dict:
+    """Build a ``dt-sos-lyapunov`` certificate for the polynomial map ``x[k+1] = f(x[k])``
+    (``f`` as in ``sos_lyapunov_certificate``), checked by
+    ``Englib.Core.Dynamics.Lyapunov.SOSDiscrete``.
+
+    * ``region=False``: a **global** certificate, a polynomial ``V`` of the given even
+      ``degree`` with ``V ≥ ε|x|²`` and ``ρV − V∘f`` a sum of squares (ellipsoid search for
+      ``V``, then the smallest exact ``ρ``). Every motion obeys ``x[k]ᵢ² ≤ ρᵏ V(x[0]) / ε``.
+    * ``region=True``: ``V = xᵀPx`` with ``AᵀPA − P = −I`` for the linearisation ``A``
+      (exact), and the largest level ``c`` with a multiplier ``s ≥ 0`` making
+      ``ρV − V∘f − s·(c − V)`` a sum of squares (as in ``sos_region_certificate``). Every
+      motion that starts with ``V(x[0]) ≤ c`` stays there and decays.
+
+    Untrusted search; ``V∘f`` has degree ``degree × deg f``: keep both small. ``ValueError``
+    when nothing is found (this does not prove instability)."""
+    n = len(f)
+    fs = [{tuple(m): Fraction(c) for m, c in p.items() if Fraction(c) != 0} for p in f]
+    if any(len(m) != n for p in fs for m in p) or any(sum(m) == 0 for p in fs for m in p):
+        raise ValueError(f"exponent tuples of length n = {n}, and f(0) = 0, are required")
+    df = max(sum(m) for p in fs for m in p)
+    pj = lambda p: [{"c": _rat(v), "e": list(m)} for m, v in sorted(p.items())]
+    lin = [tuple(int(k == i) for k in range(n)) for i in range(n)]
+    if region:
+        P = _lyapunov_quadratic(_linear_part(fs, n), discrete=True)
+        V, _ = _quad_poly(P, n)
+        Vf = _pcomp(V, fs)
+        c, z3, S, z2, Q = _region_search(fs, n, P, lambda c: _padd(V, Vf, -1),
+                                         lambda c: _padd({(0,) * n: c}, V, -1), 2 * df)
+        zV = lin
+    else:
+        if degree < 2 or degree % 2:
+            raise ValueError("degree must be even and at least 2")
+        zV = _monomials(n, 1, degree // 2)
+        z2 = _monomials(n, 1, max(degree // 2, degree * df // 2))
+        support = set()
+        for a in range(len(zV)):
+            for b in range(a, len(zV)):
+                W = {tuple(x + y for x, y in zip(zV[a], zV[b])): Fraction(1)}
+                support |= set(W) | set(_pcomp(W, fs))
+        z2 = _sos_reduce(z2, support)
+        if any(m not in z2 for m in zV):
+            raise ValueError(f"no global polynomial V of degree {degree} (a monomial of V "
+                             "cannot appear in the decay)")
+        blocks = [
+            {"z": zV, "img": lambda z, E: _padd(_gram_poly(z, E), _pcomp(_gram_poly(z, E), fs),
+                                                -1),
+             "low": lambda z: [[Fraction(int(i == j and z[i] in lin)) for j in range(len(z))]
+                               for i in range(len(z))], "margin": False, "keep": set(lin)},
+            {"z": z2, "img": lambda z, E: _padd({}, _gram_poly(z, E), -1), "low": None,
+             "margin": True, "keep": set(lin), "follow": 0}]
+        sol = _gram_search(blocks, {})
+        if sol is None:
+            raise ValueError(f"no global polynomial V of degree {degree} found (try region=True "
+                             "or another degree; no certificate does not prove instability)")
+        (zV, z2), (P, Q) = sol
+        V = _gram_poly(zV, P)
+        c, z3, S = Fraction(0), [], []
+    Pt = _embed(P, zV, z2)
+    t = _largest_shift(Q, Pt, Fraction(1))  # ρ = 1 − t
+    Q = [[Q[i][j] - t * Pt[i][j] for j in range(len(z2))] for i in range(len(z2))]
+    pos = [i for i, m in enumerate(zV) if m in lin]
+    eps = _largest_eps(P, pos)
+    if eps <= 0:
+        raise ValueError("V is not shown to grow like |x|² (epsilon = 0)")
+    Q1 = [[P[i][j] - eps * (i == j and i in pos) for j in range(len(zV))]
+          for i in range(len(zV))]
+    L1, D1 = _ldl_json(Q1)
+    L2, D2 = _ldl_json(Q)
+    L3, D3 = _ldl_json(S)
+    return {"kind": "dt-sos-lyapunov", "f": [pj(p) for p in fs], "V": pj(V),
+            "epsilon": _rat(eps), "rho": _rat(1 - t), "level": _rat(c), "z1": _sos_json(zV),
+            "L1": L1, "D1": D1, "z2": _sos_json(z2), "L2": L2, "D2": D2, "z3": _sos_json(z3),
+            "L3": L3, "D3": D3}
+
+
 def _psd_ok_semi(M: Mat) -> bool:
     try:
         _ldl_psd(M)

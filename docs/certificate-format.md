@@ -30,6 +30,8 @@ The kinds:
 | `"dlti-sector"` | `x[k+1] = A x + B φ`, `y = C x`, is stable for every nonlinearity `φ` in the sectors (saturation, dead zone, uncertain gain) | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
 | `"ctlti-sector"` | the same in continuous time, `ẋ = A x + B φ(t)` | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Polynomial systems](#polynomial-systems-sums-of-squares-sos-lyapunov) |
+| `"sos-region"` | a polynomial system is stable inside a region `V(x) < c` (region of attraction) | [Regions of attraction](#regions-of-attraction-sos-region) |
+| `"dt-sos-lyapunov"` | a polynomial map `x[k+1] = f(x[k])` is stable, globally or in a region | [Polynomial maps](#polynomial-maps-in-discrete-time-dt-sos-lyapunov) |
 | `"ctlti-popov"` | `ẋ = A x + B f(C x)` is stable for every fixed continuous `f` in the sectors `[0, k]` (Popov criterion) | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
@@ -1016,6 +1018,46 @@ monomials that cannot carry a positive entry (Newton polytope, then the search i
 searches `P` and `Q2` with the pure-Python ellipsoid method; the rate `α` is then the largest
 with `Q2 − 2αP ≽ 0`, exact. The search grows quickly with the number of states and the degree:
 for larger systems, compute `V` and the Gram matrices with an SDP solver and write them in.
+
+## Regions of attraction (`sos-region`)
+
+A system that is not stable from every state (a softening spring, a pendulum) may be stable
+near rest. A `sos-region` certificate has the fields of `sos-lyapunov` plus a level `level`
+(`c`) and a multiplier `s = z3ᵀ Q3 z3` (`z3`, `L3`, `D3`, `D3 ≥ 0`), with
+
+* `V − ε|x|² = z1ᵀ Q1 z1`,
+* `−∇V·f − 2αV − s·(c − V) = z2ᵀ Q2 z2` (S-procedure: `V̇ ≤ −2αV` wherever `V ≤ c`).
+
+Schema: [`schemas/sos-region.schema.json`](../schemas/sos-region.schema.json). The checker
+proves that every motion with `V(x(0)) < c` stays in the region and obeys
+`x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε` (`Cert.VerifiedSOSRegion.sq_le`, `.tendsto_zero`); nothing is
+claimed for other starts. Verdicts: `exponentially-stable-in-region`, `bounded-in-region`.
+
+Python: `sos_region_certificate(f, alpha=None)`. `V = xᵀPx` solves `AᵀP + PA = −I` for the
+linearisation `A` (exact), the largest level is found by doubling and bisection, and the
+certificate uses `SOS_LEVEL_FRACTION` (9/10) of it so that the decay rate stays positive.
+The region found is an estimate from inside: the true region of attraction may be larger.
+
+## Polynomial maps in discrete time (`dt-sos-lyapunov`)
+
+For `x[k+1] = f(x[k])` with `f` polynomial: fields `f`, `V`, `epsilon`, `rho` (`0 ≤ ρ ≤ 1`),
+`level`, and three Gram forms (`z1`… `D3`) with
+
+* `V − ε|x|² = z1ᵀ Q1 z1`,
+* `ρV − V∘f − s·(c − V) = z2ᵀ Q2 z2`, `s = z3ᵀ Q3 z3`.
+
+With `z3` empty there is no multiplier, the level plays no part and the claim is **global**.
+`V∘f` is computed exactly by substitution, so its degree is `deg V × deg f`. Schema:
+[`schemas/dt-sos-lyapunov.schema.json`](../schemas/dt-sos-lyapunov.schema.json); definitions:
+`Englib/Core/Dynamics/Lyapunov/SOSDiscrete.lean`, `Englib/Cert/Core/Dynamics/Lyapunov/SOSDiscrete.lean`.
+The checker proves `x[k]ᵢ² ≤ ρᵏ V(x[0]) / ε` for every motion (global) or every motion with
+`V(x[0]) ≤ c` (`Cert.VerifiedDTSOS.sq_le`, `.tendsto_zero` when `ρ < 1`). Verdicts:
+`exponentially-stable`, `bounded`, or the same with `-in-region`.
+
+Python: `dt_sos_lyapunov_certificate(f, degree=2, region=False)`; with `region=True`, `V`
+solves `AᵀPA − P = −I`. The pure-Python search is practical for one or two states and low
+degrees (a two-state sampled system with a cubic term takes minutes): beyond that, compute
+the Gram matrices with an SDP solver.
 
 ## Continuous time (`ctlti-lyapunov`)
 

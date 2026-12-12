@@ -66,7 +66,7 @@ Choices by Englib, where several fields are possible:
 | `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories, convexity of their sublevel sets |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map |
 | `Core.Saturation` | saturation (hyperbolic) kinetics `a s / (K + s)`, shared by enzyme and microbial kinetics |
-| `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time, under bounded disturbances, for switched systems, for uncertain parameters within bounds and polynomial Lyapunov functions for polynomial systems by sums of squares (`Lyapunov/`), the motion of `ẋ = A x` through the matrix exponential (`MatrixExp`) |
+| `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time, under bounded disturbances, for switched systems, for uncertain parameters within bounds and polynomial Lyapunov functions for polynomial systems by sums of squares, globally or in a region of attraction, in continuous and discrete time (`Lyapunov/`), the motion of `ẋ = A x` through the matrix exponential (`MatrixExp`) |
 
 ### Where does a new module go?
 

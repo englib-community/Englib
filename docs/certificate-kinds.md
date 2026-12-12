@@ -35,6 +35,8 @@ One hundred and nineteen certificate kinds:
 | `ctlti-sector` | the same in continuous time | [`sector.py`](../examples/python/sector.py) |
 | `ctlti-popov` | a loop with a fixed nonlinear part (a spring that hardens, a saturation) is stable: less conservative than the circle criterion | [`sector.py`](../examples/python/sector.py) |
 | `sos-lyapunov` | a nonlinear system with polynomial forces (a hardening spring, a cubic damper) is stable, with a bound on every state | [`sos_lyapunov.py`](../examples/python/sos_lyapunov.py) |
+| `sos-region` | a nonlinear system that is not stable everywhere (a softening spring) returns to rest from every start in a region | [`sos_region.py`](../examples/python/sos_region.py) |
+| `dt-sos-lyapunov` | a nonlinear system that moves in steps (a sampled system, a cascade) is stable, globally or in a region | [`sos_region.py`](../examples/python/sos_region.py) |
 | `ctlti-lyapunov` | `ẋ = A x` is exponentially stable with decay rate `α` | [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py) |
 | `controllability` | the inputs can steer every state; the sensors can see every state | Python producer (`controllability_certificate`) |
 | `dc-power-flow` | a DC power flow solution, every line within its limit; optionally N−1 secure | [`dc_power_flow.py`](../examples/python/dc_power_flow.py) |

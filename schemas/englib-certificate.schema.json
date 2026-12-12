@@ -71,6 +71,7 @@
         "dosing",
         "draught",
         "drift",
+        "dt-sos-lyapunov",
         "end-of-life",
         "equations",
         "erlang",
@@ -146,6 +147,7 @@
         "schedule",
         "single-points",
         "sos-lyapunov",
+        "sos-region",
         "spanner-swing",
         "spares",
         "sparse-system",
@@ -1142,6 +1144,21 @@
       },
       "then": {
         "$ref": "drift.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dt-sos-lyapunov"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dt-sos-lyapunov.schema.json"
       }
     },
     {
@@ -2267,6 +2284,21 @@
       },
       "then": {
         "$ref": "sos-lyapunov.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sos-region"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sos-region.schema.json"
       }
     },
     {

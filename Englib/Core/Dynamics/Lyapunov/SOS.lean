@@ -246,4 +246,187 @@ theorem Valid.tendsto_zero (h : c.Valid f) (ha : 0 < c.alpha) {x : ℝ → Fin n
 
 end SOSLyapunovCert
 
+/-- A **region-of-attraction** certificate for a polynomial system: the Lyapunov function
+`V`, a level `c` and a multiplier `s(x) = z₃ᵀ Q₃ z₃ ≥ 0` with
+`V − ε|x|² = z₁ᵀ Q₁ z₁` and `−∇V·f − 2αV − s·(c − V) = z₂ᵀ Q₂ z₂`. Then `V̇ ≤ −2αV`
+wherever `V ≤ c` (S-procedure), and every motion that starts with `V < c` stays there and
+decays. -/
+structure SOSRegionCert (n m₁ m₂ m₃ : ℕ) where
+  /-- The Lyapunov function, a polynomial. -/
+  V : MvPoly
+  /-- Lower bound: `V(x) ≥ ε |x|²`. -/
+  eps : ℚ
+  /-- Decay rate inside the region: `V̇ ≤ −2α V` (`α = 0` allowed). -/
+  alpha : ℚ
+  /-- The level `c`: the region is `V(x) < c`. -/
+  level : ℚ
+  /-- Monomials of the first Gram form. -/
+  z₁ : Fin m₁ → List ℕ
+  /-- Factor of `Q₁`. -/
+  L₁ : Matrix (Fin m₁) (Fin m₁) ℚ
+  /-- Diagonal of `Q₁`. -/
+  D₁ : Fin m₁ → ℚ
+  /-- Monomials of the second Gram form. -/
+  z₂ : Fin m₂ → List ℕ
+  /-- Factor of `Q₂`. -/
+  L₂ : Matrix (Fin m₂) (Fin m₂) ℚ
+  /-- Diagonal of `Q₂`. -/
+  D₂ : Fin m₂ → ℚ
+  /-- Monomials of the multiplier. -/
+  z₃ : Fin m₃ → List ℕ
+  /-- Factor of `Q₃`. -/
+  L₃ : Matrix (Fin m₃) (Fin m₃) ℚ
+  /-- Diagonal of `Q₃`. -/
+  D₃ : Fin m₃ → ℚ
+
+namespace SOSRegionCert
+
+variable {n m₁ m₂ m₃ : ℕ}
+
+/-- The multiplier `s = z₃ᵀ Q₃ z₃`. -/
+def mult (c : SOSRegionCert n m₁ m₂ m₃) : MvPoly := gram c.z₃ (c.L₃ * diagonal c.D₃ * c.L₃ᵀ)
+
+/-- The polynomial `V − ε |x|²`. -/
+def lowerPoly (c : SOSRegionCert n m₁ m₂ m₃) : MvPoly := add c.V (smul (-c.eps) (sqNorm n))
+
+/-- The polynomial `−∇V·f − 2αV − s·(c − V)`. -/
+def regionPoly (f : Fin n → MvPoly) (c : SOSRegionCert n m₁ m₂ m₃) : MvPoly :=
+  add (add (smul (-1) (lie c.V f)) (smul (-2 * c.alpha) c.V))
+    (smul (-1) (mul c.mult (add (const c.level) (smul (-1) c.V))))
+
+/-- Validity of a region-of-attraction certificate for `ẋ = f(x)`. -/
+def Valid (f : Fin n → MvPoly) (c : SOSRegionCert n m₁ m₂ m₃) : Prop :=
+  0 < c.eps ∧ 0 ≤ c.alpha ∧ (∀ i, 0 ≤ c.D₁ i) ∧ (∀ i, 0 ≤ c.D₂ i) ∧ (∀ i, 0 ≤ c.D₃ i) ∧
+    eqv c.lowerPoly (gram c.z₁ (c.L₁ * diagonal c.D₁ * c.L₁ᵀ)) = true ∧
+    eqv (c.regionPoly f) (gram c.z₂ (c.L₂ * diagonal c.D₂ * c.L₂ᵀ)) = true
+
+instance (f : Fin n → MvPoly) (c : SOSRegionCert n m₁ m₂ m₃) : Decidable (c.Valid f) :=
+  by unfold Valid; infer_instance
+
+variable {f : Fin n → MvPoly} {c : SOSRegionCert n m₁ m₂ m₃}
+
+/-- `ε |x|² ≤ V(x)`. -/
+theorem Valid.lower (h : c.Valid f) (v : Fin n → ℝ) :
+    c.eps * ∑ i, v i ^ 2 ≤ ev c.V (env v) := by
+  have := SOSLyapunovCert.ev_gram_nonneg c.z₁ c.L₁ c.D₁ h.2.2.1 (env v)
+  rw [← ev_eq_of_eqv h.2.2.2.2.2.1, lowerPoly, ev_add, ev_smul, ev_sqNorm] at this
+  push_cast at this
+  linarith
+
+/-- **The Lyapunov inequality inside the region**: where `V(x) ≤ c`,
+`(∇V · f)(x) ≤ −2α V(x)`. -/
+theorem Valid.lie_le (h : c.Valid f) {x : ℕ → ℝ} (hx : ev c.V x ≤ c.level) :
+    ev (lie c.V f) x ≤ -(2 * c.alpha) * ev c.V x := by
+  have hg := SOSLyapunovCert.ev_gram_nonneg c.z₂ c.L₂ c.D₂ h.2.2.2.1 x
+  have hs := SOSLyapunovCert.ev_gram_nonneg c.z₃ c.L₃ c.D₃ h.2.2.2.2.1 x
+  rw [← ev_eq_of_eqv h.2.2.2.2.2.2, regionPoly, ev_add, ev_add, ev_smul, ev_smul, ev_smul,
+    ev_mul, ev_add, ev_const, ev_smul] at hg
+  rw [← mult] at hs
+  have hm : 0 ≤ ev c.mult x * ((c.level : ℝ) + ((-1 : ℚ) : ℝ) * ev c.V x) :=
+    mul_nonneg hs (by push_cast; linarith)
+  push_cast at hg hm
+  nlinarith
+
+/-- **Decay inside the region of attraction**: a motion of `ẋ = f(x)` that starts with
+`V(x(0)) < c` obeys `V(x(t)) ≤ e^{−2αt} V(x(0))` for `t ≥ 0`, so it never leaves the region.
+The proof compares `V(x(t))` with `e^{−2αt}(V(x(0)) + δ) + δt` for every small `δ > 0`. -/
+theorem Valid.decay (h : c.Valid f) {x : ℝ → Fin n → ℝ}
+    (hx : ∀ t, HasDerivAt x (fun j => ev (f j) (env (x t))) t)
+    (h0 : ev c.V (env (x 0)) < c.level) {T : ℝ} (hT : 0 ≤ T) :
+    ev c.V (env (x T)) ≤ Real.exp (-(2 * c.alpha) * T) * ev c.V (env (x 0)) := by
+  set a : ℝ := 2 * c.alpha
+  have ha : 0 ≤ a := by simp only [a]; exact_mod_cast (by linarith [h.2.1] : (0 : ℚ) ≤ 2 * c.alpha)
+  set V0 := ev c.V (env (x 0))
+  set F := fun s => ev c.V (env (x s))
+  have hF : ∀ s, HasDerivAt F (ev (lie c.V f) (env (x s))) s :=
+    fun s => hasDerivAt_lie c.V f (hx s)
+  have key : ∀ δ, 0 < δ → δ * (1 + T) ≤ c.level - V0 →
+      F T ≤ Real.exp (-a * T) * (V0 + δ) + δ * T := by
+    intro δ hδ hδc
+    set B := fun s => Real.exp (-a * s) * (V0 + δ) + δ * s
+    have hB : ∀ s, HasDerivAt B (Real.exp (-a * s) * (-a) * (V0 + δ) + δ) s := fun s => by
+      have h1 : HasDerivAt (fun s => Real.exp (-a * s)) (Real.exp (-a * s) * (-a)) s := by
+        simpa using ((hasDerivAt_id s).const_mul (-a)).exp
+      have h2 : HasDerivAt (fun s => δ * s) δ s := by
+        simpa using (hasDerivAt_id s).const_mul δ
+      exact (h1.mul_const (V0 + δ)).add h2
+    have := image_le_of_deriv_right_lt_deriv_boundary (a := 0) (b := T)
+      (f := F) (f' := fun s => ev (lie c.V f) (env (x s)))
+      (fun s _ => (hF s).continuousAt.continuousWithinAt)
+      (fun s _ => (hF s).hasDerivWithinAt) (by simp [F, B, V0]; linarith) hB
+      (fun s hs hFB => by
+        have hs0 : 0 ≤ s := hs.1
+        have he : Real.exp (-a * s) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+        have hep := Real.exp_pos (-a * s)
+        have hV0 : 0 ≤ V0 := le_trans (mul_nonneg (by exact_mod_cast h.1.le)
+          (Finset.sum_nonneg fun i _ => sq_nonneg _)) (h.lower (x 0))
+        have hin : F s ≤ c.level := by
+          rw [hFB]
+          have : Real.exp (-a * s) * (V0 + δ) ≤ V0 + δ := by nlinarith
+          have : δ * s ≤ δ * T := mul_le_mul_of_nonneg_left hs.2.le hδ.le
+          nlinarith
+        have hd := h.lie_le (x := env (x s)) hin
+        change ev (lie c.V f) (env (x s)) < _
+        have : ev (lie c.V f) (env (x s)) ≤ -a * F s := by simpa [a, F] using hd
+        rw [hFB] at this
+        have : 0 ≤ a * δ * s := by positivity
+        nlinarith) (Set.right_mem_Icc.2 hT)
+    simpa [B] using this
+  have hpos : 0 < c.level - V0 := by linarith
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  set δ := min ((c.level - V0) / (1 + T)) (ε / (1 + T))
+  have h1T : 0 < 1 + T := by linarith
+  have hδ : 0 < δ := lt_min (div_pos hpos h1T) (div_pos hε h1T)
+  have hδc : δ * (1 + T) ≤ c.level - V0 := by
+    have := min_le_left ((c.level - V0) / (1 + T)) (ε / (1 + T))
+    rwa [le_div_iff₀ h1T] at this
+  have hδε : δ * (1 + T) ≤ ε := by
+    have := min_le_right ((c.level - V0) / (1 + T)) (ε / (1 + T))
+    rwa [le_div_iff₀ h1T] at this
+  have hk := key δ hδ hδc
+  have he : Real.exp (-a * T) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+  have : Real.exp (-a * T) * δ ≤ δ := by nlinarith [Real.exp_pos (-a * T)]
+  calc F T ≤ Real.exp (-a * T) * (V0 + δ) + δ * T := hk
+    _ ≤ Real.exp (-a * T) * V0 + ε := by nlinarith
+    _ = Real.exp (-(2 * c.alpha) * T) * V0 + ε := by simp only [a]
+
+/-- **Bound on every state inside the region**: under the same conditions,
+`x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε` for `t ≥ 0`. -/
+theorem Valid.sq_le (h : c.Valid f) {x : ℝ → Fin n → ℝ}
+    (hx : ∀ t, HasDerivAt x (fun j => ev (f j) (env (x t))) t)
+    (h0 : ev c.V (env (x 0)) < c.level) {t : ℝ} (ht : 0 ≤ t) (i : Fin n) :
+    x t i ^ 2 ≤ Real.exp (-(2 * c.alpha) * t) * ev c.V (env (x 0)) / c.eps := by
+  have he : (0 : ℝ) < c.eps := by exact_mod_cast h.1
+  have hi : x t i ^ 2 ≤ ∑ j, x t j ^ 2 :=
+    single_le_sum (f := fun j => x t j ^ 2) (fun j _ => sq_nonneg _) (mem_univ i)
+  rw [le_div_iff₀ he]
+  calc x t i ^ 2 * c.eps ≤ c.eps * ∑ j, x t j ^ 2 := by nlinarith
+    _ ≤ ev c.V (env (x t)) := h.lower _
+    _ ≤ _ := h.decay hx h0 ht
+
+/-- **Convergence** when `α > 0`: every motion that starts in the region goes to `0`. -/
+theorem Valid.tendsto_zero (h : c.Valid f) (ha : 0 < c.alpha) {x : ℝ → Fin n → ℝ}
+    (hx : ∀ t, HasDerivAt x (fun j => ev (f j) (env (x t))) t)
+    (h0 : ev c.V (env (x 0)) < c.level) (i : Fin n) :
+    Tendsto (fun t => x t i) atTop (𝓝 0) := by
+  set C := ev c.V (env (x 0)) / c.eps
+  have ha' : (0 : ℝ) < c.alpha := by exact_mod_cast ha
+  have hexp : Tendsto (fun t : ℝ => Real.exp (-(2 * (c.alpha : ℝ)) * t)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by linarith))
+  have hC : Tendsto (fun t : ℝ => Real.exp (-(2 * (c.alpha : ℝ)) * t) * C) atTop (𝓝 0) := by
+    simpa using hexp.mul_const C
+  have hsq : Tendsto (fun t => x t i ^ 2) atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hC
+      (Eventually.of_forall fun t => sq_nonneg _) ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have := h.sq_le hx h0 ht i
+    simp only [C]
+    linarith [this, show Real.exp (-(2 * (c.alpha : ℝ)) * t) * ev c.V (env (x 0)) / c.eps =
+      Real.exp (-(2 * (c.alpha : ℝ)) * t) * (ev c.V (env (x 0)) / c.eps) by ring]
+  have habs : Tendsto (fun t => |x t i|) atTop (𝓝 0) := by
+    simpa [Real.sqrt_sq_eq_abs] using hsq.sqrt
+  exact (tendsto_zero_iff_abs_tendsto_zero _).2 habs
+
+end SOSRegionCert
+
 end Englib

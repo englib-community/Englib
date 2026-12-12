@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dt-sos-lyapunov.schema.json",
+  "title": "Englib sum-of-squares certificate in discrete time: a polynomial V for x[k+1] = f(x[k]), f polynomial, globally or in a region",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "f",
+    "V",
+    "epsilon",
+    "rho",
+    "level",
+    "z1",
+    "L1",
+    "D1",
+    "z2",
+    "L2",
+    "D2",
+    "z3",
+    "L3",
+    "D3"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "exponents": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Exponents of x0, x1, ... (missing ones are 0)."
+    },
+    "poly": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "c",
+          "e"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "c": {
+            "$ref": "#/$defs/rat"
+          },
+          "e": {
+            "$ref": "#/$defs/exponents"
+          }
+        }
+      },
+      "description": "A polynomial: the sum of c * x0^e0 * x1^e1 * ..."
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dt-sos-lyapunov"
+    },
+    "f": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly"
+      },
+      "minItems": 1,
+      "description": "The map: x[k+1]_j = f[j](x[k]), one polynomial per state."
+    },
+    "V": {
+      "$ref": "#/$defs/poly",
+      "description": "The Lyapunov function, a polynomial."
+    },
+    "epsilon": {
+      "$ref": "#/$defs/rat",
+      "description": "epsilon > 0 with V(x) >= epsilon |x|^2."
+    },
+    "rho": {
+      "$ref": "#/$defs/rat",
+      "description": "0 <= rho <= 1 with V(f(x)) <= rho V(x)."
+    },
+    "level": {
+      "$ref": "#/$defs/rat",
+      "description": "The level c of the region V(x) <= c (ignored when z3 is empty: global)."
+    },
+    "z1": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exponents"
+      },
+      "description": "Monomials of the first Gram form: V - epsilon |x|^2 = z1^T Q1 z1."
+    },
+    "L1": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D1": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "z2": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exponents"
+      },
+      "description": "Monomials of the second Gram form: rho V - V(f(x)) - s (c - V) = z2^T Q2 z2."
+    },
+    "L2": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D2": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "z3": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exponents"
+      },
+      "description": "Monomials of the multiplier s = z3^T Q3 z3 >= 0; empty for a global certificate."
+    },
+    "L3": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D3": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  }
+}

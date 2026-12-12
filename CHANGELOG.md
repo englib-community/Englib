@@ -15,6 +15,14 @@ All notable changes to Englib are documented here. The format follows
 - The circle criterion in continuous time (`ctlti-sector`, `Control.Sector.Continuous`):
   `ẋ = A x + B φ(t)` with `V̇ ≤ −2αV` for every nonlinearity in the sectors;
   `sector_certificate(..., continuous=True)` searches the largest rate `α`.
+- Regions of attraction (`sos-region`): a level `c` and a multiplier `s ≥ 0` with
+  `−∇V·f − 2αV − s·(c − V)` a sum of squares prove that every motion that starts with
+  `V < c` stays there and decays (comparison lemma). Polynomial maps in discrete time
+  (`dt-sos-lyapunov`, `Core.Dynamics.Lyapunov.SOSDiscrete`): `ρV − V∘f − s·(c − V)` a sum of
+  squares, globally (no multiplier) or in a region; `MvPoly.comp` substitutes polynomials
+  exactly. Python `sos_region_certificate`, `dt_sos_lyapunov_certificate`; new example
+  `sos_region.py` (a softening spring refused globally and certified near rest; a sampled
+  system; a cascade).
 - Polynomial Lyapunov functions by sums of squares (`sos-lyapunov`, `Core.MvPoly`,
   `Core.Dynamics.Lyapunov.SOS`): for `ẋ = f(x)` with `f` polynomial, a polynomial `V` with
   `V − ε|x|²` and `−∇V·f − 2αV` written as Gram forms, checked coefficient by coefficient,

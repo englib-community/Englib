@@ -63,7 +63,8 @@ GROUPS: list[tuple[str, list[str]]] = [
         "logic_arithmetic_multipliers", "logic_property_alarm_counter"]),
     ("Control", [
         "pid", "robust_overshoot", "robust_settling", "robust_servo", "drift",
-        "digital_controller", "lyapunov", "lyapunov_continuous", "sos_lyapunov", "hinf", "h2",
+        "digital_controller", "lyapunov", "lyapunov_continuous", "sos_lyapunov", "sos_region",
+        "hinf", "h2",
         "passivity", "invariant_ellipsoid", "dwell_time", "sector"]),
     ("Cars", [
         "braking", "robust_braking", "following", "grade", "robust_ev_range",
@@ -148,6 +149,8 @@ QUESTIONS = {
                           "rounding?",
     "lyapunov": "Is a system that moves in steps stable?",
     "lyapunov_continuous": "Is a system that moves continuously stable?",
+    "sos_region": "Where is a nonlinear system stable (a softening spring near rest), and is a "
+                  "system that moves in steps with polynomial updates stable?",
     "sos_lyapunov": "Is a nonlinear system (polynomial forces, a hardening spring) stable, and "
                     "how far can its states go?",
     "hinf": "How much can a disturbance shake a system (its H-infinity gain)?",
