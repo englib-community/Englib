@@ -113,6 +113,7 @@
         "machines",
         "main-circuit",
         "mix-ups",
+        "modal-combination",
         "mode-frequencies",
         "model-references",
         "motion-profile",
@@ -1777,6 +1778,21 @@
       },
       "then": {
         "$ref": "mix-ups.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "modal-combination"
+          }
+        }
+      },
+      "then": {
+        "$ref": "modal-combination.schema.json"
       }
     },
     {

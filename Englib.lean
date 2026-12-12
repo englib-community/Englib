@@ -116,6 +116,7 @@ public import Englib.Cert.Core.FaultTree
 public import Englib.Cert.Core.FlowBalance
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
+public import Englib.Cert.Core.ModalCombination
 public import Englib.Cert.Core.ModeFrequencies
 public import Englib.Cert.Core.Modes
 public import Englib.Cert.Core.PlasticCollapse
@@ -360,6 +361,7 @@ public import Englib.Core.LimitAnalysis
 public import Englib.Core.LinearProgram
 public import Englib.Core.LogBounds
 public import Englib.Core.MeanValue
+public import Englib.Core.ModalCombination
 public import Englib.Core.ModeBasis
 public import Englib.Core.ModeCount
 public import Englib.Core.ModeShape

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/modal-combination.schema.json",
+  "title": "Englib modal combination: bounds of SRSS or CQC combined values",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rule",
+    "responses"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "modal-combination"
+    },
+    "rule": {
+      "enum": [
+        "srss",
+        "cqc"
+      ]
+    },
+    "damping": {
+      "$ref": "#/$defs/rat",
+      "description": "Damping ratio of every mode (CQC)."
+    },
+    "frequencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "Natural frequency of each mode (CQC); only ratios matter."
+    },
+    "responses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "peaks",
+          "upper"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "peaks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/rat"
+            },
+            "description": "Peak of the quantity in each mode, with its sign."
+          },
+          "upper": {
+            "$ref": "#/$defs/rat"
+          },
+          "lower": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

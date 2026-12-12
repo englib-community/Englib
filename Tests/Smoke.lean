@@ -3138,3 +3138,13 @@ concrete carries `17/21 · f_c · 300 · 200 = 5780000/7` (the classical factor 
 example : (Section.axial ⟨⟨17, 2 / 1000, 2⟩, ⟨400, 200000⟩, [⟨0, 500, 300⟩], []⟩
     (35 / 10000) (-(35 / 10000) / 200) : ℚ) = 5780000 / 7 := by
   decide +kernel
+
+/-! ## Modal combination: exact bounds of the correlation -/
+
+open ModalCombination in
+/-- Two modes 5 % apart, 5 % damping: `ρ ≈ 0.807452` (Der Kiureghian 1981); the exact bounds
+bracket it within `10⁻¹²`. -/
+example : 8074520 / 10 ^ 7 ≤ rhoLo (1 / 20) (21 / 20) ∧
+    rhoHi (1 / 20) (21 / 20) ≤ 8074521 / 10 ^ 7 ∧
+    rhoHi (1 / 20) (21 / 20) - rhoLo (1 / 20) (21 / 20) ≤ 3 / 10 ^ 12 := by
+  decide +kernel

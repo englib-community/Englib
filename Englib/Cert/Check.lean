@@ -60,6 +60,7 @@ public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
 public import Englib.Cert.Core.PlasticCollapse
+public import Englib.Cert.Core.ModalCombination
 public import Englib.Cert.Core.PolygonSection
 public import Englib.Cert.Core.PotentialNetwork
 public import Englib.Cert.Core.Robust
@@ -954,6 +955,15 @@ def simpleKindsC (kind contents : String) :
           force and the two bending moments is safe for these sections",
         "buckling (of members, lateral-torsional, local), warping, deflections and \
           second-order effects are checked elsewhere"])
+  else if kind == "modal-combination" then some <| do
+    let V ← verifyModalCombinationJson contents
+    pure ("bounds-exact",
+      s!"  ({V.responses.length} combined values by {if V.cqc then "CQC" else "SRSS"} lie \
+        between their claimed bounds; ",
+      ["the peak of each mode, from a response spectrum (checked elsewhere)",
+        "that the rule estimates the peak of the total response (random vibration theory)"] ++
+        (if V.cqc then ["one damping ratio for all modes; Der Kiureghian's (1981) correlation"]
+         else ["the modes are well apart (SRSS ignores their correlation)"]))
   else if kind == "rc-interaction" then some <| do
     let V ← verifyRCInteractionJson contents
     pure ("points-exact",

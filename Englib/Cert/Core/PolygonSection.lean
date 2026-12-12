@@ -58,7 +58,7 @@ structure PolygonSectionLit where
   /-- Corners of the outer ring `(y, z)`, anticlockwise. -/
   outer : Array (Array RatLit)
   /-- Corners of each hole, clockwise. -/
-  holes : Array (Array (Array RatLit)) := #[]
+  holes : Option (Array (Array (Array RatLit))) := none
   /-- Claimed area. -/
   area : RatLit
   /-- Claimed centroid `(c_y, c_z)`. -/
@@ -194,7 +194,7 @@ def verifyPolygonSection (c : PolygonSectionLit) : Except String VerifiedPolygon
   unless c.kind = "polygon-section" do
     throw s!"kind: expected \"polygon-section\", got \"{c.kind}\""
   let ⟨n, outer⟩ ← ringOf "outer" c.outer
-  let hs ← c.holes.toList.zipIdx.mapM fun (a, k) => ringOf s!"holes[{k}]" a
+  let hs ← (c.holes.getD #[]).toList.zipIdx.mapM fun (a, k) => ringOf s!"holes[{k}]" a
   let h := hs.length
   let holes : Fin h → Ring := fun a => hs.get a
   checkVector "centroid" c.centroid 2

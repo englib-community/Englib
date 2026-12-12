@@ -61,6 +61,7 @@ One hundred and nineteen certificate kinds:
 | `flash` | the share of vapour of a mixture lies in a bracket | [`flash.py`](../examples/python/flash.py) |
 | `storage` | solar panels and a battery meet a demand | [`storage.py`](../examples/python/storage.py) |
 | `tolerance` | a weighted sum of parts with tolerances stays within limits | [`tolerance.py`](../examples/python/tolerance.py) |
+| `modal-combination` | the SRSS or CQC combination of modal peaks lies between claimed bounds (each correlation bracketed exactly) | [`modal_combination.py`](../examples/python/modal_combination.py) |
 | `rc-interaction` | planes of strain of a reinforced concrete section, each within the strain limits, give exactly the claimed axial force and moment (points of its interaction diagram; no code rule) | [`rc_interaction.py`](../examples/python/rc_interaction.py) |
 | `concrete-section` | a reinforced concrete section carries a moment and its steel yields first (no standard is checked) | [`concrete_section.py`](../examples/python/concrete_section.py) |
 | `schedule` | a plan is possible and no plan is shorter | [`schedule.py`](../examples/python/schedule.py) |
@@ -264,7 +265,7 @@ Interface: write JSON ([format](../docs/certificate-format.md), JSON Schemas for
 [logic](../schemas/logic.schema.json), [amplifier](../schemas/amplifier.schema.json),
 [queue](../schemas/queue.schema.json), [sampling](../schemas/sampling.schema.json),
 [dosing](../schemas/dosing.schema.json), [tolerance](../schemas/tolerance.schema.json),
-[concrete section](../schemas/concrete-section.schema.json), [rc-interaction](../schemas/rc-interaction.schema.json), [schedule](../schemas/schedule.schema.json),
+[concrete section](../schemas/concrete-section.schema.json), [rc-interaction](../schemas/rc-interaction.schema.json), [modal-combination](../schemas/modal-combination.schema.json), [schedule](../schemas/schedule.schema.json),
 [floating](../schemas/floating.schema.json), [drift](../schemas/drift.schema.json), [footing](../schemas/footing.schema.json),
 [heat loss](../schemas/heat-loss.schema.json), [flash](../schemas/flash.schema.json),
 [storage](../schemas/storage.schema.json), [pipe loss](../schemas/pipe-loss.schema.json),

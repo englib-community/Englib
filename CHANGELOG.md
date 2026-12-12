@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Modal combination (`modal-combination`, `Core.ModalCombination`): SRSS and CQC with Der
+  Kiureghian's correlation; `0 ≤ ρ ≤ 1`, `ρ(1) = 1` and the symmetry in `β` and `1/β` proved;
+  the checker brackets every `ρ` between exact rationals and **proves that each combined value
+  lies between its claimed bounds**. Python `modal_combination_certificate`, `srss`, `cqc`; new
+  example `modal_combination.py`.
+- Fix: `polygon-section` refused a certificate without `holes`, which the schema allows.
 - Reinforced concrete interaction points (`rc-interaction`, `Civil.Concrete.Interaction`): for a
   section of concrete layers and steel bars, a parabola-rectangle concrete law and elastic-plastic
   steel, each plane of strain gives an exact axial force and moment, **proved equal to the

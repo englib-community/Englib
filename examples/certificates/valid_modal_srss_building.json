@@ -1,0 +1,56 @@
+{
+ "kind": "modal-combination",
+ "rule": "srss",
+ "responses": [
+  {
+   "name": "base shear (kN)",
+   "peaks": [
+    {
+     "num": 1000,
+     "den": 1
+    },
+    {
+     "num": 800,
+     "den": 1
+    },
+    {
+     "num": 200,
+     "den": 1
+    }
+   ],
+   "upper": {
+    "num": 4050467,
+    "den": 3125
+   },
+   "lower": {
+    "num": 32403671,
+    "den": 25000
+   }
+  },
+  {
+   "name": "torsion (kNm)",
+   "peaks": [
+    {
+     "num": 500,
+     "den": 1
+    },
+    {
+     "num": -450,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "upper": {
+    "num": 673350509,
+    "den": 1000000
+   },
+   "lower": {
+    "num": 673349161,
+    "den": 1000000
+   }
+  }
+ ]
+}

@@ -26,6 +26,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a two-storey frame in three dimensions in balance, and is every member strong enough? [`space_frame.py`](../examples/python/space_frame.py)
 - What are the area, centroid and second moments of these cross-sections, exactly? [`polygon_section.py`](../examples/python/polygon_section.py)
 - Which axial forces and moments does a reinforced concrete column section give at its limits? [`rc_interaction.py`](../examples/python/rc_interaction.py)
+- How large can the base shear and the torsion of a building get, from its modes? [`modal_combination.py`](../examples/python/modal_combination.py)
 - Is a reinforced concrete section strong enough in bending? [`concrete_section.py`](../examples/python/concrete_section.py)
 - Is a two-link column stable under its load? [`buckling.py`](../examples/python/buckling.py)
 - Where do the first three buckling loads of a column lie? [`buckling_column_modes.py`](../examples/python/buckling_column_modes.py)

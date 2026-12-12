@@ -375,6 +375,13 @@ country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 `python/beam_frame.py`: a timber beam and two frames, accepted, and wrong variants, refused.
 All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid_frame_*.json`.
 
+## Combining modal peaks (SRSS, CQC)
+
+`python/modal_combination.py`: a building with two close modes. The CQC values of its base
+shear and torsion, and their SRSS values, each between exact bounds, accepted; the SRSS base
+shear claimed as the CQC value (too low with close modes), a CQC certificate without damping and
+an SRSS lower bound too high, refused. Files: `*_modal_*.json`.
+
 ## Reinforced concrete interaction points
 
 `python/rc_interaction.py`: a column section, 300 by 500 mm with three bars near each face, and
