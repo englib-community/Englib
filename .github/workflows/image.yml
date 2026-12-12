@@ -44,7 +44,8 @@ jobs:
         run: |
           set -u
           docker run --rm -v "$PWD/examples/certificates:/work:ro" englib-check \
-            $(cd examples/certificates && ls valid_*.json) > "$RUNNER_TEMP/valid.txt"
+            $(cd examples/certificates && ls valid_*.json) > "$RUNNER_TEMP/valid.txt" ||
+            { grep -v '^OK' "$RUNNER_TEMP/valid.txt" | head -40; exit 1; }
           tail -3 "$RUNNER_TEMP/valid.txt"
           # One run for all the invalid ones: each line must say "ok": false.
           docker run --rm -v "$PWD/examples/certificates:/work:ro" englib-check --json \
