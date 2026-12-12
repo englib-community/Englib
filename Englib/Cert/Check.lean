@@ -71,6 +71,7 @@ public import Englib.Cert.Core.PlateError
 public import Englib.Cert.Core.BrickError
 public import Englib.Cert.Core.TriError
 public import Englib.Cert.Fields
+public import Englib.Cert.Sha256
 public import Englib.Cert.Core.Trajectory
 public import Englib.Cert.Core.SteamBalance
 public import Englib.Cert.Core.Uncertainty
@@ -259,6 +260,13 @@ report `"verdict"` (`"subcritical"`, `"supercritical"` or `"k-bounded"`), `"unkn
 `"irrBracket"` and `"conventional"`), or
 `{"file": ..., "ok": false, "error": "..."}`.
 
+With `--report`, each line also has `"sha256"` (the SHA-256 of the file's bytes), `"englib"`
+(the version), `"commit"` (the value of the environment variable `ENGLIB_COMMIT`, which
+`scripts/englib-check` sets from git, or `null`), `"lean"` (the Lean version), `"verifier"` (the
+function that checked the certificate) and `"guarantee"` (the type it returned, whose proof
+fields are the theorems the verdict rests on). A record built from this line ties a verdict to
+one exact file and one exact version of the checker.
+
 The guarantee: on `ok`, a `VerifiedTruss` / `VerifiedStability` value was
 built, which contains a proof term of the claimed property for the parsed
 data. This statement is about the *mathematical model* in the certificate;
@@ -276,7 +284,10 @@ def piFloat : Float := 3.141592653589793
 
 /-- The help text. -/
 def usage : String :=
-  "usage: englib-check [--json] CERT.json [CERT.json ...]\n\n" ++
+  "usage: englib-check [--json | --report] CERT.json [CERT.json ...]\n\n" ++
+  "  --json:   one JSON line per certificate\n" ++
+  "  --report: the same, plus the SHA-256 of the file, the Englib version and commit, and the\n" ++
+  "            Lean function and type (its proofs) the verdict rests on\n\n" ++
   "Checks Englib truss certificates (exact rationals):\n" ++
   "  kind = truss-equilibrium (default): nodal equilibrium of a claimed solution\n" ++
   "  kind = truss-stability: right inverse of [A | E] (stable / determinate)\n" ++
@@ -940,8 +951,10 @@ def run (args : List String) : IO UInt32 := do
   if args.isEmpty || args.contains "--help" || args.contains "-h" then
     IO.eprintln usage
     return 2
-  let json := args.contains "--json"
-  let files := args.filter (· != "--json")
+  let full := args.contains "--report"
+  let json := args.contains "--json" || full
+  let files := args.filter fun a => a != "--json" && a != "--report"
+  let commit ← IO.getEnv "ENGLIB_COMMIT"
   if files.isEmpty then
     IO.eprintln usage
     return 2
@@ -953,9 +966,16 @@ def run (args : List String) : IO UInt32 := do
     let report (ok : Bool) (fields : List (String × Json)) (text : String) : IO Unit := do
       if json then
         let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
+        let k := (certKind contents).toOption.getD "truss-equilibrium"
+        let g := kindGuarantees.lookup k
+        let extra : List (String × Json) := if full then
+            [("sha256", toJson (Sha256.hex contents.toUTF8)), ("englib", toJson englibVersion),
+              ("commit", toJson commit), ("lean", toJson Lean.versionString),
+              ("verifier", toJson (g.map (·.1))), ("guarantee", toJson (g.map (·.2)))]
+          else []
         IO.println <| Json.compress <|
           Json.mkObj ([("file", toJson path), ("ok", toJson ok), ("summary", toJson summary)] ++
-            fields)
+            fields ++ extra)
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
     let kind := (certKind contents).toOption.getD "truss-equilibrium"

@@ -1,0 +1,9 @@
+# Only the sources are sent to `docker build` (see Dockerfile).
+.git
+.lake
+references
+**/__pycache__
+python/build
+python/*.egg-info
+docs/paper
+examples/rust/target

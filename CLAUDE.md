@@ -67,7 +67,9 @@ Actions for full runs.
 - New certificate kind: also the dispatch in `Englib/Cert/Check.lean`, schema, `docs/certificate-format.md`,
   Python producer, valid and invalid examples.
 - Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
-  and `CHANGELOG.md`. Tag `vX.Y.Z`; Reservoir reads these tags.
+  and `CHANGELOG.md`; then run `python3 scripts/schemas.py` (it copies the version into
+  `Englib/Cert/Fields.lean`). Tag `vX.Y.Z`; Reservoir reads these tags. The tag starts
+  `image.yml` (container image on ghcr.io) and `pypi.yml` (`englib-cert` on PyPI).
 - Sign commits off (`git commit -s`).
 
 ## Reservoir

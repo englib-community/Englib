@@ -13,10 +13,10 @@ u = np.linalg.solve(K, f)
 englib.solve(K, f, u, limit=0.018)     # proved, or raises englib.NotProven
 ```
 
-See [daily usage](../docs/daily-usage.md).
+See [daily usage](https://github.com/englib-community/Englib/blob/main/docs/daily-usage.md).
 
 ```bash
-pip install "englib-cert @ git+https://github.com/englib-community/Englib@v0.5.0#subdirectory=python"
+pip install englib-cert
 ```
 
 ```python
@@ -24,9 +24,14 @@ from fractions import Fraction as F
 from englib_cert import cash_flow_certificate, check
 
 cert = cash_flow_certificate([-12000] + [900] * 20, discount_rate=F(1, 25))
-# check() needs a built Englib checkout: export ENGLIB_HOME=/path/to/Englib
-print(check([cert])[0])
+# The checker's container image: only docker (or podman) is needed
+print(check([cert], image="ghcr.io/englib-community/englib-check:latest")[0])
+# Or a built Englib checkout: export ENGLIB_HOME=/path/to/Englib, then check([cert])
 ```
+
+`check(certs, report=True)` also returns, in each result's `raw`, the SHA-256 of the
+certificate file, the Englib version and commit, and the Lean function and type that the
+verdict rests on, so that a signed record can name exactly what was checked and by what.
 
 Certificates can also be checked in GitHub Actions without a local Lean
 installation:

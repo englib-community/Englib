@@ -1,0 +1,70 @@
+# The Python package englib-cert (python/). Every run builds it, installs the wheel in a fresh
+# environment and makes a certificate with it; for a release tag vX.Y.Z it is then published
+# on PyPI by trusted publishing (no token is stored: PyPI trusts this workflow of this repository,
+# in the environment "pypi", as set in the project's settings on pypi.org).
+name: Python package
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test the package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: The version is the release's
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v=$(python3 -c "import tomllib; print(tomllib.load(open('python/pyproject.toml','rb'))['project']['version'])")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "pyproject.toml has $v, tag $GITHUB_REF_NAME"; exit 1; }
+
+      - name: Build
+        run: |
+          python3 -m pip install --quiet build twine
+          python3 -m build python --outdir dist
+          python3 -m twine check --strict dist/*
+
+      - name: Install the wheel in a fresh environment and make a certificate
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/venv/bin/python" - <<'END'
+          from fractions import Fraction as F
+          from englib_cert import cash_flow_certificate
+          cert = cash_flow_certificate([-12000] + [900] * 20, discount_rate=F(1, 25))
+          assert cert["kind"] == "cash-flow", cert
+          print("englib_cert OK")
+          END
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish on PyPI (release tags only)
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

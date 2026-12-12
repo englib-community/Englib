@@ -169,8 +169,16 @@ Your project must use the same Lean version as Englib: copy its
 ## Using Englib from other software
 
 * **Python producers** (standard library only):
-  `pip install "englib-cert @ git+https://github.com/englib-community/Englib@v0.7.0#subdirectory=python"`,
+  `pip install "englib-cert @ git+https://github.com/englib-community/Englib@v0.7.0#subdirectory=python"`
+  (from the next release: `pip install englib-cert`),
   then `from englib_cert import ...` (see [`python/README.md`](python/README.md)).
+* **Checking without installing Lean**: from the next release, each release publishes the
+  checker as a container image, `ghcr.io/englib-community/englib-check:<version>`
+  ([`Dockerfile`](Dockerfile)):
+  ```bash
+  docker run --rm -v "$PWD:/work" ghcr.io/englib-community/englib-check:<version> certificates/*.json
+  ```
+  From Python: `check(certs, image="ghcr.io/englib-community/englib-check:<version>")`.
 * **Checking in CI without installing Lean**: the repository is a GitHub
   Action:
   ```yaml
@@ -180,6 +188,11 @@ Your project must use the same Lean version as Englib: copy its
   ```
   It fails on any rejected certificate and writes a summary table.
 * **Locally**: `scripts/englib-check [--json] FILE...` in a built checkout.
+* **A record of each check**: `englib-check --report FILE...` (or `check(certs, report=True)`)
+  adds to each JSON line the SHA-256 of the file, the Englib version and commit, the Lean
+  version, and the Lean function and type that the verdict rests on, so that a signed record
+  can tie a verdict to one exact file and one exact checker
+  ([certificate format](docs/certificate-format.md#the-report)).
 
 ## Pinned versions
 

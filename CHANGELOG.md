@@ -6,6 +6,19 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- The checker's report (`englib-check --report`, `check(certs, report=True)`): each verdict
+  also names the SHA-256 of the certificate file (`Cert.Sha256`, FIPS 180-4, compared with the
+  standard's test messages), the Englib version and commit, the Lean version, and the Lean
+  function and type (its proofs) that the verdict rests on, so a signed record can tie a
+  verdict to one exact file and one exact checker.
+- The checker as a container image (`Dockerfile`, `scripts/prune_checker.py`, which keeps only
+  the files the checker loads): `.github/workflows/image.yml` builds it, checks every example
+  certificate with it, and publishes it for each release as
+  `ghcr.io/englib-community/englib-check:<version>`. Python `check(certs, image=...)` (or
+  `ENGLIB_IMAGE`) runs it, with only `docker` or `podman` installed.
+- `englib-cert` on PyPI: `.github/workflows/pypi.yml` builds the package, tests the wheel in a
+  fresh environment and publishes it for each release by trusted publishing.
+
 - Sector nonlinearities (`dlti-sector`, `Control.Sector`): a loop `x[k+1] = A x + B φ`,
   `y = C x`, is exponentially stable for every nonlinearity whose channels stay in their
   sectors (saturation, dead zone, uncertain actuator gain), even one that changes with time:

@@ -221,6 +221,7 @@ public import Englib.Cert.Resources.Nuclear.PressureEquipment
 public import Englib.Cert.Resources.Nuclear.SteamGenerator
 public import Englib.Cert.Resources.Nuclear.Validation
 public import Englib.Cert.Resources.Nuclear.WorkerDose
+public import Englib.Cert.Sha256
 public import Englib.Chemical.BatteryPack
 public import Englib.Chemical.CarbonCapture
 public import Englib.Chemical.Combustion

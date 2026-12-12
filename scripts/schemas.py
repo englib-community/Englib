@@ -34,10 +34,41 @@ DEFAULT_KIND = "truss-equilibrium"          # certificates without "kind"
 FIELDS_LEAN = ROOT / "Englib" / "Cert" / "Fields.lean"
 # Kinds read with more than one Lean structure (the others match one structure exactly).
 READERS = {"truss-design": ["Englib.Cert.TrussCert", "Englib.Cert.DesignLit"]}
+CHECK_LEAN = ROOT / "Englib" / "Cert" / "Check.lean"
+LAKEFILE = ROOT / "lakefile.toml"
+# The function that checks the default kind (Check.lean has no `kind == "..."` test for it).
+DEFAULT_VERIFIER = "verifyJson"
+VERIFIER = re.compile(r"\bverify[A-Z]\w*")
 
 
-def fields_lean(props: dict[str, list[str]]) -> str:
-    """The Lean file with the top-level fields of each kind."""
+def version() -> str:
+    """The version of Englib, from lakefile.toml."""
+    return re.search(r'^version\s*=\s*"([^"]+)"', LAKEFILE.read_text(), re.M).group(1)
+
+
+def guarantees() -> dict[str, tuple[str, str]]:
+    """Each kind, the function of Englib.Cert that checks it (the first `verify...` after the
+    kind's test in Check.lean) and the type of what that function returns on success, whose
+    proof fields are the theorems the verdict rests on. Tests/Smoke.lean checks both names
+    against the compiled library."""
+    src = CHECK_LEAN.read_text()
+    defs = "\n".join(f.read_text() for f in sorted((ROOT / "Englib" / "Cert").rglob("*.lean")))
+    found = {DEFAULT_KIND: DEFAULT_VERIFIER}
+    for m in re.finditer(r'kind == "([a-z0-9-]+)"', src):
+        found.setdefault(m.group(1), VERIFIER.search(src, m.end()).group(0))
+    out = {}
+    for k, f in found.items():
+        d = re.search(r"\bdef " + f + r"\b(.*?):=", defs, re.S)
+        ty = d.group(1).split("Except String")[-1].strip() if d else "?"
+        ty = re.sub(r"^\((.*)\)$", r"\1", ty)
+        ty = re.sub(r"\b(Verified\w*)", r"Englib.Cert.\1", ty)
+        out[k] = ("Englib.Cert." + f, ty)
+    return out
+
+
+def fields_lean(props: dict[str, list[str]], ver: str,
+                guar: dict[str, tuple[str, str]]) -> str:
+    """The Lean file with the top-level fields of each kind, the version and the guarantees."""
     lines = ["/-", "Copyright (c) 2026 Alter Ego Engineering. All rights reserved.",
              "Released under Apache 2.0 license as described in the file LICENSE.",
              "Authors: Luca Dall'Olio", "-/", "module", "", "public import Lean.Data.Json", "",
@@ -45,9 +76,15 @@ def fields_lean(props: dict[str, list[str]]) -> str:
              "Generated from `schemas/` by `scripts/schemas.py`; do not edit. The checker uses it to",
              "refuse a certificate with a top-level field its kind does not know, for example a",
              "misspelt one, which the JSON reader would otherwise ignore. This check can only refuse",
-             "a certificate; it never accepts one.", "-/", "", "@[expose] public section", "",
+             "a certificate; it never accepts one.", "",
+             "It also holds what the report of `englib-check --report` names: the version of",
+             "Englib (from `lakefile.toml`) and, for each kind, the function that checks it and",
+             "the type it returns, whose proof fields are the theorems a verdict rests on.",
+             "-/", "", "@[expose] public section", "",
              "open Lean", "",
              "namespace Englib.Cert", "",
+             "/-- The version of Englib (from `lakefile.toml`). -/",
+             f'def englibVersion : String := "{ver}"', "",
              "/-- The top-level fields each kind accepts (from its JSON Schema). -/",
              "def knownFields : List (String × List String) := ["]
     items = sorted(props.items())
@@ -71,7 +108,19 @@ def fields_lean(props: dict[str, list[str]]) -> str:
               "  let j ← (Json.parse contents).toOption",
               "  let o ← j.getObj?.toOption",
               "  o.toArray.findSome? fun (k, _) => if fs.contains k then none else some k",
-              "", "end Englib.Cert", ""]
+              "",
+              "/-- For each kind: the function that checks it and the type it returns on success",
+              "(its proof fields are the theorems the verdict rests on). -/",
+              "def kindGuarantees : List (String × String × String) := ["]
+    gs = sorted(guar.items())
+    for n, (k, (f, ty)) in enumerate(gs):
+        end = "," if n < len(gs) - 1 else "]"
+        one = f'  ("{k}", "{f}", "{ty}"){end}'
+        if len(one) <= 100:
+            lines.append(one)
+        else:
+            lines += [f'  ("{k}", "{f}",', f'    "{ty}"){end}']
+    lines += ["", "end Englib.Cert", ""]
     return "\n".join(lines)
 
 
@@ -134,7 +183,7 @@ def main() -> int:
     props = {}
     for k, f in kinds.items():
         props[k] = sorted(set(json.loads((SCHEMAS / f).read_text())["properties"]) | {"kind"})
-    want_lean = fields_lean(props)
+    want_lean = fields_lean(props, version(), guarantees())
     if check:
         if not FIELDS_LEAN.exists() or FIELDS_LEAN.read_text() != want_lean:
             problems.append("Englib/Cert/Fields.lean is out of date: run python3 scripts/schemas.py")

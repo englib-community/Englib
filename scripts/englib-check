@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # englib-check: verify Englib JSON certificates.
 #
-#   scripts/englib-check CERT.json [CERT.json ...]
+#   scripts/englib-check [--json | --report] CERT.json [CERT.json ...]
 #
 # Exit status: 0 = all certificates verified, 1 = at least one rejected,
 #              2 = usage / environment error.
@@ -17,4 +17,10 @@ if [ ! -d "$ROOT/.lake/build/lib/lean/Englib" ]; then
 fi
 LP="$ROOT/.lake/build/lib/lean"
 for p in "$ROOT"/.lake/packages/*/.lake/build/lib/lean; do LP="$LP:$p"; done
+# The commit of this checkout, named by --report (with "-modified" when the Lean sources
+# differ from it); left as it is when already set, and empty outside a git checkout.
+if [ -z "${ENGLIB_COMMIT:-}" ] && C="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null)"; then
+  git -C "$ROOT" diff --quiet HEAD -- Englib CheckCert.lean 2>/dev/null || C="$C-modified"
+  export ENGLIB_COMMIT="$C"
+fi
 LEAN_PATH="$LP" exec "${LEAN:-lean}" --run "$ROOT/CheckCert.lean" "$@"

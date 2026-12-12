@@ -131,11 +131,14 @@ kind                      producer
 ``cash-flow``             ``cash_flow_certificate``
 ========================  ==========================================================
 
-``check(certs)`` runs ``englib-check`` from a built Englib checkout and
-returns one ``CheckResult`` per certificate. Inside the repository the
-checkout is found automatically; for an installed package set the
-environment variable ``ENGLIB_HOME`` (or pass ``checker=``). The producers
-themselves need no Lean installation.
+``check(certs)`` runs ``englib-check`` and returns one ``CheckResult`` per
+certificate. It uses the checker's container image when ``image=`` or the
+environment variable ``ENGLIB_IMAGE`` is set (only ``docker`` or ``podman``
+needed), otherwise a built Englib checkout: inside the repository it is found
+automatically; for an installed package set ``ENGLIB_HOME`` (or pass
+``checker=``). ``check(certs, report=True)`` adds the SHA-256 of each
+certificate, the Englib version and commit, and the Lean function and type
+the verdict rests on. The producers themselves need no Lean installation.
 
 The producers are **untrusted**: the Lean checker decides. A verified
 certificate establishes that the *stated mathematical model* has the claimed
@@ -149,6 +152,7 @@ import json
 import itertools
 import math
 import os
+import shutil
 import subprocess
 import tempfile
 from collections import deque
@@ -162,6 +166,10 @@ Vec = list[Fraction]
 #: Englib checkout used by ``check`` (default: the repository containing this
 #: package; set the ENGLIB_HOME environment variable for an installed package).
 ENGLIB_HOME = Path(os.environ.get("ENGLIB_HOME", Path(__file__).resolve().parents[2]))
+#: Container image of the checker used by ``check`` when set (no Lean installation needed).
+ENGLIB_IMAGE = os.environ.get("ENGLIB_IMAGE")
+#: Program that runs the container image (``docker`` or ``podman``).
+CONTAINER_TOOL = os.environ.get("ENGLIB_CONTAINER_TOOL", "docker")
 
 
 @dataclass
@@ -6145,42 +6153,78 @@ class CheckResult:
     state_bound_factors: list | None = None
     #: Lyapunov with a disturbance: the proved ultimate bound on each x[k]ᵢ², "num/den"
     ultimate_bounds: list | None = None
+    #: the checker's whole JSON line; with ``report=True`` it also holds "sha256" (of the
+    #: certificate file), "englib" (version), "commit", "lean", "verifier" (the Lean function
+    #: that checked it) and "guarantee" (the type it returned, whose proofs the verdict rests on)
+    raw: dict | None = None
 
 
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
-          timeout: float = 600) -> list[CheckResult]:
+          timeout: float = 600, *, image: str | None = None,
+          report: bool = False) -> list[CheckResult]:
     """Check certificates (dicts or paths) with the Lean checker.
+
+    The checker is ``checker`` (a path to ``englib-check``), else the container image ``image``
+    or ``ENGLIB_IMAGE`` (for example ``ghcr.io/englib-community/englib-check:0.8.0``, run with
+    ``docker``, or the program named by ``ENGLIB_CONTAINER_TOOL``, such as ``podman``), else
+    ``scripts/englib-check`` of the checkout ``ENGLIB_HOME``. With an image, nothing needs to be
+    installed but the container tool: the certificates are copied to a temporary folder that the
+    container reads. With ``report=True``, each result's ``raw`` also holds the SHA-256 of the
+    certificate, the Englib version and commit and the Lean function and type the verdict rests
+    on. Each result's ``file`` is the path given, or ``<certificate j>`` for a dict.
 
     Raises ``RuntimeError`` on usage or environment errors (exit status 2).
     """
-    checker = checker or ENGLIB_HOME / "scripts" / "englib-check"
-    if not Path(checker).exists():
-        raise RuntimeError(f"englib-check not found at {checker}: set ENGLIB_HOME to a built "
-                           "Englib checkout (lake exe cache get && lake build) or pass checker=")
+    image = None if checker else (image or ENGLIB_IMAGE)
+    if not image:
+        checker = checker or ENGLIB_HOME / "scripts" / "englib-check"
+        if not Path(checker).exists():
+            raise RuntimeError(f"englib-check not found at {checker}: set ENGLIB_HOME to a "
+                               "built Englib checkout (lake exe cache get && lake build), pass "
+                               "checker=, or use the container image (image= or ENGLIB_IMAGE)")
+    flag = "--report" if report else "--json"
     with tempfile.TemporaryDirectory(prefix="englib-") as tmp:
-        paths = []
+        names, paths = [], []
         for j, c in enumerate(certs):
             if isinstance(c, dict):
+                names.append(f"<certificate {j}>")
                 path = Path(tmp) / f"cert{j}.json"
                 path.write_text(json.dumps(c))
-                paths.append(str(path))
             else:
-                paths.append(str(c))
-        proc = subprocess.run([str(checker), "--json", *paths], capture_output=True,
-                              text=True, timeout=timeout)
-    if proc.returncode == 2:
+                names.append(str(c))
+                path = Path(c)
+                if image:      # the container sees only the temporary folder
+                    path = Path(tmp) / f"cert{j}-{Path(c).name}"
+                    shutil.copyfile(c, path)
+            paths.append(path)
+        if image:
+            os.chmod(tmp, 0o755)
+            for path in paths:
+                os.chmod(path, 0o644)
+            cmd = [CONTAINER_TOOL, "run", "--rm", "-v", f"{tmp}:/work:ro", image, flag,
+                   *(p.name for p in paths)]
+        else:
+            cmd = [str(checker), flag, *map(str, paths)]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        except FileNotFoundError as e:
+            raise RuntimeError(f"cannot run {cmd[0]}: {e}") from e
+    if proc.returncode not in (0, 1):
         raise RuntimeError(f"englib-check failed: {proc.stderr.strip()}")
     results = []
-    for line in proc.stdout.splitlines():
+    for line, name in zip(proc.stdout.splitlines(), names):
         o = json.loads(line)
-        results.append(CheckResult(o["file"], o["ok"], o.get("error"), o.get("nodes"),
+        results.append(CheckResult(name, o["ok"], o.get("error"), o.get("nodes"),
                                    o.get("elements"), o.get("kind"), o.get("verdict"),
                                    o.get("rho"), o.get("alpha"), o.get("tolerance"),
                                    o.get("supply"), o.get("slackInjection"),
                                    o.get("lambda"), o.get("upper"), o.get("npv"),
                                    o.get("irrBracket"), o.get("ultimateBound"),
                                    o.get("summary"), o.get("evidenceNeeded"),
-                                   o.get("stateBoundFactors"), o.get("ultimateBounds")))
+                                   o.get("stateBoundFactors"), o.get("ultimateBounds"), o))
+    if len(results) != len(names):
+        raise RuntimeError(f"englib-check gave {len(results)} results for {len(names)} "
+                           f"certificates: {proc.stderr.strip()}")
     return results
 
 
