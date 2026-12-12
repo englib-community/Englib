@@ -16,6 +16,7 @@
 | `Civil.Beam.Buckling` | columns pinned at both ends | **below the Euler load `π² EI / L²` the only shape is straight** |
 | `Civil.Beam.Design` | exact check of stress and deflection | the check holds at every point of the beam |
 | `Civil.Frame.Equilibrium` | plane frames with rigid joints | global balance; **strength everywhere in every member** from checks at its ends |
+| `Civil.Frame.Space` | frames in three dimensions with rigid joints; member axes without square roots | global balance of forces and moments; **strength everywhere in every member** (axial, two shears, torque, two bending moments) from checks at its ends |
 | `Civil.Geotech.EarthPressure` | soil: friction, slopes, retaining walls | thrust `ka γ H² / 2` at a third of the height; **no sliding, no overturning** from an exact check |
 | `Civil.Geotech.Footing` | what the ground can carry, how far it sinks | two-zone balance of clay and sand; pressure under off-centre loads; bound of the settlement |
 | `Civil.Geotech.Seepage` | water in soil | **water passes along layers at least as easily as across them**; stress on the grains; critical gradient |

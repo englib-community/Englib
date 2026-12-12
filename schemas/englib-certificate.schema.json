@@ -148,6 +148,7 @@
         "single-points",
         "sos-lyapunov",
         "sos-region",
+        "space-frame",
         "spanner-swing",
         "spares",
         "sparse-system",
@@ -2299,6 +2300,21 @@
       },
       "then": {
         "$ref": "sos-region.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "space-frame"
+          }
+        }
+      },
+      "then": {
+        "$ref": "space-frame.schema.json"
       }
     },
     {

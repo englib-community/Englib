@@ -16,7 +16,7 @@ Domains (groups of ANZSRC 2020; each imports Core and its own modules only)
 
 Cert (mirrors the tree above)
   Basic ── Core.Dynamics.Lyapunov, Civil.Truss.{Equilibrium, Design, Stability},
-           Civil.Beam.Design, Civil.Frame.Equilibrium, Materials.Fatigue,
+           Civil.Beam.Design, Civil.Frame.Equilibrium, Civil.Frame.Space, Materials.Fatigue,
            Civil.Hydraulic.PipeNetwork, Electrical.Power.DCPowerFlow,
            Electrical.Circuits.Network,
            Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},

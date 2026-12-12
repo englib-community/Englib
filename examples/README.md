@@ -375,6 +375,13 @@ country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 `python/beam_frame.py`: a timber beam and two frames, accepted, and wrong variants, refused.
 All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid_frame_*.json`.
 
+## Space frames (civil)
+
+`python/space_frame.py`: a two-storey frame in three dimensions with fixed and with pinned
+bases, and the same frame from another program's member end forces, accepted; weak beams, a
+spoiled moment, a wrong bound, a wrong cross-section axis and a missing support, refused. All
+designs are invented. Files: `*_space_frame_*.json`.
+
 ## Pump and heat exchanger (mechanics)
 
 `python/pump_exchanger.py`: a pump with its pipes and two heat exchangers, accepted, and wrong

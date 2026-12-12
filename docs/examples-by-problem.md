@@ -23,6 +23,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do the joists of a timber floor bend too much? [`joists.py`](../examples/python/joists.py)
 - Does a two-span beam hold under every combination? [`combinations.py`](../examples/python/combinations.py)
 - Are these beams and plane frames in balance and strong enough? [`beam_frame.py`](../examples/python/beam_frame.py)
+- Is a two-storey frame in three dimensions in balance, and is every member strong enough? [`space_frame.py`](../examples/python/space_frame.py)
 - Is a reinforced concrete section strong enough in bending? [`concrete_section.py`](../examples/python/concrete_section.py)
 - Is a two-link column stable under its load? [`buckling.py`](../examples/python/buckling.py)
 - Where do the first three buckling loads of a column lie? [`buckling_column_modes.py`](../examples/python/buckling_column_modes.py)

@@ -25,6 +25,7 @@ public import Englib.Cert.Civil.Beam.Design
 public import Englib.Cert.Civil.Cable.Cable
 public import Englib.Cert.Civil.Concrete.Section
 public import Englib.Cert.Civil.Frame.Equilibrium
+public import Englib.Cert.Civil.Frame.Space
 public import Englib.Cert.Civil.Geotech.EarthPressure
 public import Englib.Cert.Civil.Geotech.Footing
 public import Englib.Cert.Civil.Hydraulic.PipeNetwork
@@ -229,7 +230,7 @@ and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlt
 `fibre`, `joists`, `reverberation`, `vessel`, `retaining-wall`,
 `heat-exchanger` and `worker-dose` (see `Englib/Cert/Mechanical/`),
 `fatigue` (see `Englib/Cert/Materials/`), `circuit` (see `Englib/Cert/Electrical/`),
-`beam` and `frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
+`beam`, `frame` and `space-frame` (see `Englib/Cert/Civil/`), and `cash-flow` (see
 `Englib/Cert/Finance/CashFlow.lean`).
 
 Exit status: `0` all certificates verified, `1` at least one rejected,
@@ -1989,6 +1990,21 @@ def run (args : List String) : IO UInt32 := do
           ("nodes", V.n), ("members", V.m), ("evidenceNeeded", toJson evidence)]
           (s!"  (equilibrium and strength of {V.m} members; " ++
             s!"evidence still needed: {evidence})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "space-frame" then
+      match verifySpaceFrameJson contents with
+      | .ok V =>
+        let evidence := ["ductile members and joints (static theorem), or an elastic state",
+          "the loads and strengths are the right ones, and the linear interaction of axial \
+            force and the two bending moments is safe for these sections",
+          "buckling (of members, lateral-torsional, local), warping, deflections and \
+            second-order effects are checked elsewhere"]
+        report true [("kind", kind), ("verdict", "balanced-and-strong"),
+          ("nodes", V.n), ("members", V.m), ("evidenceNeeded", toJson evidence)]
+          (s!"  (equilibrium of every member and node, six components each, and strength of " ++
+            s!"{V.m} members in their own axes; evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

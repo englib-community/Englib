@@ -49,6 +49,7 @@ One hundred and nineteen certificate kinds:
 | `core-cooling` | accident results respect the criteria of a country (United States; France, from a guide) | [`nuclear_validation.py`](../examples/python/nuclear_validation.py) |
 | `beam` | bending stress and deflection within limits | [`beam_frame.py`](../examples/python/beam_frame.py) |
 | `frame` | a plane frame is in equilibrium and every member is strong enough | [`beam_frame.py`](../examples/python/beam_frame.py) |
+| `space-frame` | a frame in three dimensions is in equilibrium (six components at every member and node) and every member is strong enough in its own axes (axial force, two shears, torque, two bending moments) | [`space_frame.py`](../examples/python/space_frame.py) |
 | `pump` | flow, suction and motor of a pump; **refused outside the tests** | [`pump_exchanger.py`](../examples/python/pump_exchanger.py) |
 | `heat-exchanger` | enough heat passes between two streams; **refused outside the tests** | [`pump_exchanger.py`](../examples/python/pump_exchanger.py) |
 | `circuit` | currents and voltages of a circuit (direct or alternating current) within limits | [`circuit.py`](../examples/python/circuit.py) |

@@ -74,6 +74,7 @@ public import Englib.Cert.Civil.Cable.Cable
 public import Englib.Cert.Civil.Concrete.Section
 public import Englib.Cert.Civil.Construction.Lifts
 public import Englib.Cert.Civil.Frame.Equilibrium
+public import Englib.Cert.Civil.Frame.Space
 public import Englib.Cert.Civil.Geotech.EarthPressure
 public import Englib.Cert.Civil.Geotech.Footing
 public import Englib.Cert.Civil.Hydraulic.PipeNetwork
@@ -250,6 +251,7 @@ public import Englib.Civil.Construction.Lifts
 public import Englib.Civil.Dynamics.Spectrum
 public import Englib.Civil.Fire.SteelHeating
 public import Englib.Civil.Frame.Equilibrium
+public import Englib.Civil.Frame.Space
 public import Englib.Civil.Geotech.Consolidation
 public import Englib.Civil.Geotech.EarthPressure
 public import Englib.Civil.Geotech.Footing

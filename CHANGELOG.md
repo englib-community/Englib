@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Space frames (`space-frame`, `Civil.Frame.Space`): frames in three dimensions with rigid
+  joints, six components of balance at every member and node, and the strength of every member
+  everywhere along it in its own axes (axial force, two shears, torque, two bending moments,
+  linear interaction), from exact checks at its ends; the axes need no square roots. Python
+  `space_frame_certificate` computes the elastic state or takes another program's member end
+  forces (`forces=`), and makes the balance exact by carrying rounding along a tree of members
+  to a fixed support; new example `space_frame.py`.
 - The checker's report (`englib-check --report`, `check(certs, report=True)`): each verdict
   also names the SHA-256 of the certificate file (`Cert.Sha256`, FIPS 180-4, compared with the
   standard's test messages), the Englib version and commit, the Lean version, and the Lean

@@ -6,7 +6,7 @@
 |---|---|---|
 | `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
 | `Cert.Civil.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
-| `Cert.Civil.Beam.Design`, `Cert.Civil.Frame.Equilibrium` | JSON beam and plane frame certificates | soundness by construction |
+| `Cert.Civil.Beam.Design`, `Cert.Civil.Frame.Equilibrium`, `Cert.Civil.Frame.Space` | JSON beam, plane frame and space frame certificates | soundness by construction |
 | `Cert.Civil.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
 | `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
 | `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |

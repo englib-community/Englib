@@ -6929,3 +6929,4 @@ from .equivalence import (NotEquivalent, StepFails, logic_equivalence_certificat
                           miter as logic_miter)
 from .tri import (tri_boundary, tri_error_certificate, tri_fem, tri_goal,  # noqa: E402,F401
                   tri_grid)
+from .frame3d import SpaceMember, space_frame_certificate  # noqa: E402,F401

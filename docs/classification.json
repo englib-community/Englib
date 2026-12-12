@@ -450,6 +450,7 @@
     "Civil.Dynamics.Spectrum": "400509",
     "Civil.Fire.SteelHeating": "400507",
     "Civil.Frame.Equilibrium": "400510",
+    "Civil.Frame.Space": "400510",
     "Civil.Geotech.Consolidation": "400502",
     "Civil.Geotech.EarthPressure": "400502",
     "Civil.Geotech.Footing": "400502",
