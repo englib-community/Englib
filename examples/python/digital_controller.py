@@ -32,9 +32,9 @@ Cases:
 * ``gentle, 2-sample delay``: a gentler gain is certified with that delay;
 * ``gentle, jitter``: the delay changes at every step, 1 or 2 samples, chosen by
   nobody. One Lyapunov matrix must work for both delays
-  (``dlti-switched-lyapunov``). It is found in floating point (``scipy``, an
-  LMI solved as a small optimisation), rounded to fractions, and checked
-  exactly: the solver is never trusted.
+  (``dlti-switched-lyapunov``). The library searches for it in floating point
+  (``common_lyapunov_search``, pure Python), rounds it to fractions, and the checker
+  verifies it exactly: the search is never trusted.
 
 Usage:
     python3 digital_controller.py            # build, check, print a summary
@@ -62,7 +62,6 @@ TRIES, BACKOFF = 20, 0.9  # retries of ε and 1 − ρ when the float estimates 
 # bound on the plant states much tighter (chosen by trying 1, 1/100 and 1/1000 on the gentle case).
 BUFFER_WEIGHT = F(1, 100)
 JITTER_GAIN, JITTER_MAX_DELAY = (F(5), F(3)), 2  # the gentle gain; delays of 1 or 2 samples
-ROUND_DENOMINATOR = 10**4  # the floating-point P is rounded to fractions with this denominator
 
 
 def ideal_loop(K):
@@ -161,40 +160,13 @@ def certificate(K, d: int = 1):
     return best
 
 
-def common_lyapunov_float(modes):
-    """A common Lyapunov matrix for ``modes`` in floating point: minimise ``t`` subject to
-    ``P ≽ I`` and ``t P − AᵀPA ≽ 0`` for every mode (an LMI, solved here as a small smooth
-    optimisation with ``scipy``). Only a guess: the exact certificate is checked by Lean."""
-    import numpy as np
-    from scipy.optimize import minimize
-    n = len(modes[0])
-    iu = np.triu_indices(n)
-
-    def sym(v):
-        P = np.zeros((n, n))
-        P[iu] = v
-        return P + np.triu(P, 1).T
-
-    Ms = [np.array(M, dtype=float) for M in modes]
-    cons = [{"type": "ineq", "fun": lambda z: min(np.linalg.eigvalsh(sym(z[:-1]) - np.eye(n)))}]
-    cons += [{"type": "ineq", "fun": lambda z, M=M: min(np.linalg.eigvalsh(
-        z[-1] * sym(z[:-1]) - M.T @ sym(z[:-1]) @ M))} for M in Ms]
-    P0 = np.array(dlyap_exact(modes[0]), dtype=float)
-    r = minimize(lambda z: z[-1], np.append(P0[iu], 2.0), constraints=cons, method="SLSQP",
-                 options={"maxiter": 2000})
-    return sym(r.x[:-1]).tolist()
-
-
 def jitter_certificate(K, D: int):
     """``dlti-switched-lyapunov`` certificate for the loop whose delay is 1 to ``D`` samples
-    at each step: the float ``P`` is rounded to fractions (made exactly symmetric), then
-    ``ε`` and ``ρ`` are chosen exactly."""
+    at each step. No exact construction works for these modes, so the library searches for
+    a common ``P`` in floating point and rounds it; ``ε`` and ``ρ`` are then chosen
+    exactly."""
     modes = jitter_loop(A, [[B[0]], [B[1]]], [[-K[0], -K[1]]], D)
-    Pf = common_lyapunov_float(modes)
-    n = len(Pf)
-    Pq = [[F(Pf[i][j]).limit_denominator(ROUND_DENOMINATOR) for j in range(n)] for i in range(n)]
-    Pq = [[(Pq[i][j] + Pq[j][i]) / 2 for j in range(n)] for i in range(n)]
-    return switched_lyapunov_certificate(modes, P=Pq)
+    return switched_lyapunov_certificate(modes)
 
 
 def simulate_jitter(K, D: int, steps=2000, seed=1) -> float:

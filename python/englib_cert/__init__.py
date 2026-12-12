@@ -818,6 +818,145 @@ def dlyap_switched_exact(As: Sequence[Sequence[Sequence[Fraction]]],
 #: bisection steps used to choose ``ε`` and ``ρ`` exactly (each halves the gap)
 SWITCHED_BISECTION_STEPS = 30
 
+#: the search box of ``common_lyapunov_search``: ``I ≼ P ≼ COMMON_BOX · I`` (``P`` is only
+#: defined up to scale, so the box costs nothing unless the best ``P`` is very elongated)
+COMMON_BOX = 1000.0
+#: bisection steps on the decay rate ``ρ`` in ``common_lyapunov_search``
+COMMON_RHO_STEPS = 12
+#: the margin ``s`` in ``ρP − AᵀPA ≽ sI`` at which a search stops: ample for rounding ``P`` to
+#: fractions (``P ≽ I``)
+COMMON_ENOUGH = 1.0
+#: volume reduction of the ellipsoid method, as ``ln`` of the radius ratio: the number of
+#: steps of one search is ``2 d² · COMMON_LOG_RATIO`` for ``d`` unknowns
+COMMON_LOG_RATIO = math.log(1e7)
+#: denominators tried, in order, to round the floating-point ``P`` found by the search
+COMMON_ROUND_DENOMINATORS = (10**6, 10**4, 10**2)
+
+
+def _eig_min_float(M: list[list[float]]) -> tuple[float, list[float]]:
+    """Smallest eigenvalue and a unit eigenvector of a symmetric float matrix (cyclic
+    Jacobi rotations; floating point, used only to guide the search)."""
+    n = len(M)
+    A = [row[:] for row in M]
+    V = [[float(i == j) for j in range(n)] for i in range(n)]
+    for _ in range(100):
+        off = sum(A[i][j] ** 2 for i in range(n) for j in range(i + 1, n))
+        if off < 1e-22 * (1 + sum(A[i][i] ** 2 for i in range(n))):
+            break
+        for p in range(n):
+            for q in range(p + 1, n):
+                if A[p][q] == 0:
+                    continue
+                th = (A[q][q] - A[p][p]) / (2 * A[p][q])
+                t = (1 if th >= 0 else -1) / (abs(th) + math.sqrt(th * th + 1))
+                c = 1 / math.sqrt(t * t + 1)
+                sn = t * c
+                for k in range(n):
+                    akp, akq = A[k][p], A[k][q]
+                    A[k][p], A[k][q] = c * akp - sn * akq, sn * akp + c * akq
+                for k in range(n):
+                    apk, aqk = A[p][k], A[q][k]
+                    A[p][k], A[q][k] = c * apk - sn * aqk, sn * apk + c * aqk
+                for k in range(n):
+                    vkp, vkq = V[k][p], V[k][q]
+                    V[k][p], V[k][q] = c * vkp - sn * vkq, sn * vkp + c * vkq
+    i = min(range(n), key=lambda i: A[i][i])
+    return A[i][i], [V[k][i] for k in range(n)]
+
+
+def _common_margin(As: list[list[list[float]]], rho: float):
+    """The ellipsoid method on the entries of a symmetric ``P`` and a margin ``s``: maximise
+    ``s`` subject to ``I ≼ P ≼ COMMON_BOX · I`` and ``ρP − A_mᵀPA_m ≽ sI`` for every mode.
+    Each violated constraint gives a cut through an eigenvector. Returns ``(s, P)`` for the
+    best point that meets the box, or ``None``."""
+    n = len(As[0])
+    idx = [(i, j) for i in range(n) for j in range(i, n)]
+    d = len(idx) + 1
+    R = COMMON_BOX
+
+    def coef(u):  # ∂(uᵀPu)/∂p_ij
+        return [u[i] * u[j] * (1 if i == j else 2) for i, j in idx]
+
+    radius = 2 * R * math.sqrt(d)
+    z = [((R + 1) / 2 if i == j else 0.0) for i, j in idx] + [0.0]
+    E = [[radius * radius * (a == b) for b in range(d)] for a in range(d)]
+    best = None
+    for _ in range(int(2 * d * d * COMMON_LOG_RATIO) + 1):
+        P = [[0.0] * n for _ in range(n)]
+        for k, (i, j) in enumerate(idx):
+            P[i][j] = P[j][i] = z[k]
+        s = z[-1]
+        g = None
+        lam, v = _eig_min_float([[P[i][j] - (i == j) for j in range(n)] for i in range(n)])
+        if lam < 0:
+            g = coef(v) + [0.0]
+        if g is None:
+            lam, v = _eig_min_float([[R * (i == j) - P[i][j] for j in range(n)]
+                                     for i in range(n)])
+            if lam < 0:
+                g = [-x for x in coef(v)] + [0.0]
+        if g is None:
+            for A in As:
+                X = [[sum(A[k][i] * P[k][l] * A[l][j] for k in range(n) for l in range(n))
+                      for j in range(n)] for i in range(n)]
+                lam, v = _eig_min_float([[rho * P[i][j] - X[i][j] - s * (i == j)
+                                          for j in range(n)] for i in range(n)])
+                if lam < 0:
+                    Av = [sum(A[i][j] * v[j] for j in range(n)) for i in range(n)]
+                    g = [rho * a - b for a, b in zip(coef(v), coef(Av))] + [-1.0]
+                    break
+        if g is None:  # every constraint holds: keep it, then ask for a larger margin
+            if best is None or s > best[0]:
+                best = (s, P)
+            if s >= COMMON_ENOUGH:
+                break
+            g = [0.0] * (d - 1) + [1.0]
+        # keep the half g·(z' − z) ≥ 0 (central cut)
+        Eg = [sum(E[p][q] * g[q] for q in range(d)) for p in range(d)]
+        gEg = sum(g[p] * Eg[p] for p in range(d))
+        if gEg <= 0:
+            break
+        b = [x / math.sqrt(gEg) for x in Eg]
+        z = [z[p] + b[p] / (d + 1) for p in range(d)]
+        f, h = d * d / (d * d - 1.0), 2.0 / (d + 1)
+        E = [[f * (E[p][q] - h * b[p] * b[q]) for q in range(d)] for p in range(d)]
+    return best
+
+
+def common_lyapunov_search(As) -> list[list[float]] | None:
+    """A common Lyapunov matrix for the modes ``A_m``, found in floating point: the
+    smallest ``ρ`` (bisection, ``COMMON_RHO_STEPS``) for which the ellipsoid method finds
+    ``P`` with ``I ≼ P`` and ``ρP − A_mᵀPA_m ≻ 0`` in every mode. Returns ``P`` (floats), or
+    ``None`` when none is found with ``ρ < 1``.
+
+    Untrusted and approximate: it only proposes ``P``; the producers round it to fractions
+    and build an exact certificate that the checker arbitrates. Pure Python, no dependency:
+    about ``2 d²·COMMON_LOG_RATIO`` steps per ``ρ`` for ``d = n(n+1)/2 + 1`` unknowns, seconds
+    for a few states, minutes beyond about eight."""
+    Af = [[[float(x) for x in row] for row in A] for A in As]
+    lo, hi, best = 0.0, 1.0, None
+    for _ in range(COMMON_RHO_STEPS):
+        mid = (lo + hi) / 2 if best is not None else 1.0
+        r = _common_margin(Af, mid)
+        if r is not None and r[0] > 0:
+            best, hi = r[1], mid
+        elif best is None:
+            return None
+        else:
+            lo = mid
+    return best
+
+
+def _rounded_symmetric(P: list[list[float]]) -> list[Mat]:
+    """``P`` rounded to fractions with each of ``COMMON_ROUND_DENOMINATORS``, made exactly
+    symmetric."""
+    n = len(P)
+    out = []
+    for den in COMMON_ROUND_DENOMINATORS:
+        Q = [[Fraction(P[i][j]).limit_denominator(den) for j in range(n)] for i in range(n)]
+        out.append([[(Q[i][j] + Q[j][i]) / 2 for j in range(n)] for i in range(n)])
+    return out
+
 
 def _psd_ok(M: Mat) -> bool:
     try:
@@ -827,6 +966,16 @@ def _psd_ok(M: Mat) -> bool:
         return False
 
 
+def _then_search(candidates, As, search: bool):
+    """The ``candidates``, then, when ``search`` and none was used, the rounded results of
+    ``common_lyapunov_search`` (computed only if needed)."""
+    yield from candidates
+    if search:
+        Pf = common_lyapunov_search(As)
+        if Pf is not None:
+            yield from _rounded_symmetric(Pf)
+
+
 def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int | str]]],
                                   P: Sequence[Sequence[Fraction]] | None = None) -> dict:
     """Build a ``dlti-switched-lyapunov`` certificate: one ``P`` for every mode ``A_m`` of
@@ -834,9 +983,10 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
 
     Without ``P``, it tries, in order, the exact solution of ``Σ A_mᵀ P A_m − P = −I``
     (``dlyap_switched_exact``) and each mode's own ``AᵀPA − P = −I``, and keeps the first
-    that works for every mode. ``ε`` and ``ρ`` are then chosen by exact bisection
-    (``SWITCHED_BISECTION_STEPS``). You may supply ``P`` instead (for example from an LMI
-    solver, rationalised): the checker arbitrates.
+    that works for every mode; when none does, it searches for one
+    (``common_lyapunov_search``) and rounds it to fractions. ``ε`` and ``ρ`` are then chosen
+    by exact bisection (``SWITCHED_BISECTION_STEPS``). You may supply ``P`` instead (for
+    example from an LMI solver, rationalised): the checker arbitrates.
     Raises ``ValueError`` when no common certificate is found."""
     As = [_frac_matrix(A) for A in As]
     if not As:
@@ -853,7 +1003,7 @@ def switched_lyapunov_certificate(As: Sequence[Sequence[Sequence[Fraction | int 
             except (ValueError, ZeroDivisionError):
                 pass
     AtPA = lambda A, P: _matmul(_matmul(_transpose(A), P), A)
-    for P in candidates:
+    for P in _then_search(candidates, As, P is None):
         if not _psd_ok(P):
             continue
         sym = [[(P[i][j] + P[j][i]) / 2 for j in range(n)] for i in range(n)]
@@ -1853,9 +2003,10 @@ def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None) -> 
 
     ``modes`` is a list of ``(A_m, B_m)`` (closed loops, the same number of disturbance
     inputs in each); ``limits`` as for ``invariant_ellipsoid_certificate``. The shape is
-    ``P`` when given, else the first of the exact solution of ``Σ_m A_mᵀ P A_m − P = −I`` and
-    each mode's own Lyapunov matrix that decays in every mode. Raises ``ValueError`` when none
-    does (then supply ``P``, for instance from an LMI solver, rounded to fractions).
+    ``P`` when given, else the first of the exact solution of ``Σ_m A_mᵀ P A_m − P = −I``,
+    each mode's own Lyapunov matrix, and the rounded result of ``common_lyapunov_search``
+    that works. Raises ``ValueError`` when none does (then supply ``P``, for instance from an
+    LMI solver, rounded to fractions).
     """
     modes = [(_frac_matrix(A), _frac_matrix(B) if B is not None
               else [[] for _ in range(len(A))]) for A, B in modes]
@@ -1874,7 +2025,7 @@ def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None) -> 
             except (ZeroDivisionError, ValueError, StopIteration):
                 pass
     err = None
-    for P0 in shapes:
+    for P0 in _then_search(shapes, As, P is None):
         try:
             P, lam, kappa, mu_, facts, out_limits = _ellipsoid_core(modes, limits, mu, P0,
                                                                     False)

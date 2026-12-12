@@ -201,10 +201,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - beams and plane frames (done: `Civil.Beam`, `Civil.Frame`); next: proof of the static
     theorem, other loads and supports, elastic state of frames, space frames, 3D moment balance.
 - **Control**:
-  - an exact producer for common Lyapunov matrices (fixed delays of any length, jitter
-    through a common certificate, bounded disturbances and per-state bounds
-    `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)`, dwell time and average dwell time, dwell time with disturbances,
-    and invariant ellipsoids for switched systems with disturbances, are done);
+  - switched and delayed systems are done: fixed delays of any length, jitter through a
+    common certificate, bounded disturbances and per-state bounds `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)`, dwell
+    time and average dwell time, dwell time with disturbances, invariant ellipsoids for
+    switched systems with disturbances, and a dependency-free search for common Lyapunov
+    matrices;
   - invariant ellipsoids: polytopic limits from several shapes, an LMI producer that
     maximises the region (invariant ellipsoids with limits on commands and states under
     bounded disturbances, `H∞`, `H₂`, passivity and stability certificates, in discrete and

@@ -539,8 +539,14 @@ changes at every step between `1` and `D` samples is certified by passing the `D
 
 **Finding `P`.** `switched_lyapunov_certificate` tries the exact solution of
 `Σ A_mᵀ P A_m − P = −I` and each mode's own Lyapunov equation. These often fail even when a
-common `P` exists; then pass a `P` from an LMI solver, rounded to fractions
-(`examples/python/digital_controller.py` does this with `scipy`). The checker arbitrates.
+common `P` exists; it then searches for one (`common_lyapunov_search`, pure Python, no
+dependency): the smallest `ρ`, by bisection, for which the ellipsoid method finds `P` with
+`I ≼ P ≼ 1000 I` and `ρP − A_mᵀPA_m ≻ 0` in every mode. Each violated constraint gives a cut
+through an eigenvector. The search is in floating point and untrusted: `P` is rounded to
+fractions and the certificate is built and checked exactly. It takes seconds for a few states
+and minutes beyond about eight (`examples/python/digital_controller.py`: 4 states, 2 modes,
+about 7 s). A `P` from an LMI solver, rounded to fractions, can still be passed instead. The
+same search is the last shape tried by `switched_invariant_ellipsoid_certificate`.
 
 **Limits.** Each mode being stable on its own is not enough, and a common quadratic `V` is
 sufficient, not necessary: a system stable under every switching may have no certificate of
@@ -877,7 +883,8 @@ starts in the ellipsoid stays in it and every limit holds, at every step, whatev
 first, so a refusal starts with `mode j:` and then the message of the table above.
 `switched_invariant_ellipsoid_certificate(modes, limits, mu, P=None)` (Python, exact) tries
 as common shape the exact solution of `Σ A_mᵀ P A_m − P = −I`, then each mode's own Lyapunov
-matrix; pass `P` (for instance from an LMI solver, rounded) when none works. When no common
+matrix, then the result of `common_lyapunov_search`; pass `P` (for instance from an LMI
+solver, rounded) when none works. When no common
 `P` exists at all, slow switching may still be stable: see
 [Dwell time](#dwell-time-dlti-dwell-time).
 

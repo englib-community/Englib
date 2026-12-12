@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Common Lyapunov matrices without an LMI solver: `common_lyapunov_search` (pure Python)
+  finds a `P` common to every mode by the ellipsoid method with a bisection on the decay rate,
+  when the exact constructions fail. `switched_lyapunov_certificate` and
+  `switched_invariant_ellipsoid_certificate` use it as a last resort; the result is rounded to
+  fractions and checked exactly. The digital-controller example no longer needs `scipy`, and
+  its jitter certificate improves from `ρ ≈ 0.862` to `ρ ≈ 0.852`.
 - Dwell time with disturbances (`dlti-dwell-time-disturbance`): when switches are at least `τ`
   steps apart and `|w|² ≤ μ` at every step, `x[k+1] = A_{s(k)} x + B_{s(k)} w` stays bounded,
   `V(x[k]) ≤ jump · level`, with a bound on every state
