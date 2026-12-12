@@ -6930,3 +6930,4 @@ from .equivalence import (NotEquivalent, StepFails, logic_equivalence_certificat
 from .tri import (tri_boundary, tri_error_certificate, tri_fem, tri_goal,  # noqa: E402,F401
                   tri_grid)
 from .frame3d import SpaceMember, space_frame_certificate  # noqa: E402,F401
+from .section import polygon_section_certificate, section_properties  # noqa: E402,F401

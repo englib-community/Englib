@@ -6,6 +6,12 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Cross-sections bounded by polygons, with holes (`polygon-section`, `Core.PolygonSection`):
+  exact area, centroid, second moments about the centroid and section moduli, as sums over the
+  edges; proved: triangle moments add like signed areas, the sums do not depend on the fan
+  point, parallel axis laws, centroidal moments are those of the centred section; checked
+  exactly: rings simple, apart, holes inside. Python `polygon_section_certificate`,
+  `section_properties`; new example `polygon_section.py`.
 - Space frames (`space-frame`, `Civil.Frame.Space`): frames in three dimensions with rigid
   joints, six components of balance at every member and node, and the strength of every member
   everywhere along it in its own axes (axial force, two shears, torque, two bending moments,

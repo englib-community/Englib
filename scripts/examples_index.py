@@ -24,7 +24,7 @@ GROUPS: list[tuple[str, list[str]]] = [
     ("Start here", ["daily_usage", "warren_truss"]),
     ("Beams, columns, frames and trusses", [
         "robust_margins_beam", "joists", "combinations", "beam_frame", "space_frame",
-        "concrete_section",
+        "polygon_section", "concrete_section",
         "buckling", "buckling_column_modes", "buckling_sway", "buckling_mast_sway",
         "buckling_tower", "plastic_collapse", "capacity", "truss_design", "truss_stability",
         "equilibrium", "storeys", "cable", "robust_silo", "vessel", "robust_fire_steel",

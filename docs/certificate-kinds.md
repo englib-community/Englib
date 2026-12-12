@@ -133,6 +133,7 @@ One hundred and nineteen certificate kinds:
 | `landauer` | a nanoscale conductor conducts at least a required conductance | [`landauer.py`](../examples/python/landauer.py) |
 | `linear-system` | the floating-point answer of a linear model is close to the exact one, and within limits | [`linear_system.py`](../examples/python/linear_system.py) |
 | `sparse-system` | the same for a large sparse model (a heated plate with 900 unknowns; 10,000 with `--large 100`) | [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py) |
+| `polygon-section` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [`polygon_section.py`](../examples/python/polygon_section.py) |
 | `plastic-collapse` | a ductile structure carries a required load factor, with its collapse factor bracketed | [`plastic_collapse.py`](../examples/python/plastic_collapse.py) |
 | `lp-optimal` | a plan is the cheapest within a gap, among all plans that meet the constraints | [`lp_optimal.py`](../examples/python/lp_optimal.py) |
 | `combinations` | a linear structure holds under every combination of its actions | [`combinations.py`](../examples/python/combinations.py) |
@@ -211,6 +212,8 @@ Interface: write JSON ([format](../docs/certificate-format.md), JSON Schemas for
 [linear-system](../schemas/linear-system.schema.json),
 [sparse-system](../schemas/sparse-system.schema.json),
 [plastic-collapse](../schemas/plastic-collapse.schema.json),
+[space-frame](../schemas/space-frame.schema.json),
+[polygon-section](../schemas/polygon-section.schema.json),
 [lp-optimal](../schemas/lp-optimal.schema.json),
 [sprayer](../schemas/sprayer.schema.json),
 [stall](../schemas/stall.schema.json),

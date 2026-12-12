@@ -119,6 +119,7 @@ public import Englib.Cert.Core.ModeFrequencies
 public import Englib.Cert.Core.Modes
 public import Englib.Cert.Core.PlasticCollapse
 public import Englib.Cert.Core.PlateError
+public import Englib.Cert.Core.PolygonSection
 public import Englib.Cert.Core.PotentialNetwork
 public import Englib.Cert.Core.Robust
 public import Englib.Cert.Core.Root
@@ -374,6 +375,7 @@ public import Englib.Core.Poly
 public import Englib.Core.Poly2
 public import Englib.Core.Poly3
 public import Englib.Core.PolyTri
+public import Englib.Core.PolygonSection
 public import Englib.Core.Potential
 public import Englib.Core.QuadForm
 public import Englib.Core.QuadForm.Convex

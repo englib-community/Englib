@@ -125,6 +125,7 @@
         "pipe-network",
         "plastic-collapse",
         "plate-error",
+        "polygon-section",
         "potential-network",
         "pump",
         "pv-string",
@@ -1955,6 +1956,21 @@
       },
       "then": {
         "$ref": "plate-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "polygon-section"
+          }
+        }
+      },
+      "then": {
+        "$ref": "polygon-section.schema.json"
       }
     },
     {

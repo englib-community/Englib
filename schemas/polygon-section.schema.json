@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/polygon-section.schema.json",
+  "title": "Englib cross-section bounded by polygons: area, centroid, second moments",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "outer",
+    "area",
+    "centroid",
+    "Iy",
+    "Iz",
+    "Iyz"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "polygon-section"
+    },
+    "outer": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      },
+      "description": "Corners (y, z) of the outer ring, anticlockwise."
+    },
+    "holes": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/rat"
+          }
+        }
+      },
+      "description": "Corners of each hole, clockwise."
+    },
+    "area": {
+      "$ref": "#/$defs/rat"
+    },
+    "centroid": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "Iy": {
+      "$ref": "#/$defs/rat",
+      "description": "Integral of (z - c_z)^2."
+    },
+    "Iz": {
+      "$ref": "#/$defs/rat",
+      "description": "Integral of (y - c_y)^2."
+    },
+    "Iyz": {
+      "$ref": "#/$defs/rat",
+      "description": "Integral of (y - c_y)(z - c_z)."
+    },
+    "Wy": {
+      "$ref": "#/$defs/rat",
+      "description": "Iy / max |z - c_z| over the corners (optional)."
+    },
+    "Wz": {
+      "$ref": "#/$defs/rat",
+      "description": "Iz / max |y - c_y| over the corners (optional)."
+    }
+  },
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

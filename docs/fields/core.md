@@ -49,6 +49,7 @@
 | `Core.Poly3`, `Core.Div3` | polynomials in three variables; the divergence theorem on a box | **the flow out of a box equals the integral of the divergence**, also for fields that blow up along the box's edges |
 | `Core.Hypercircle3` | finite element error on a solid made of bricks | **the energy of the error of every exact solution is at most `η²`**, also when the slope blows up along edges |
 | `Core.DivTri` | the divergence theorem on a triangle | **the flow out through the three sides equals the integral of the divergence**, for any triangle; the derivatives need only be integrable |
+| `Core.PolygonSection` | cross-sections bounded by polygons, with holes: area, centroid, second moments as exact sums over the edges; exact checks that rings are simple, apart and nested | triangle moments add like signed areas; **the moments do not depend on the fan point**; **parallel axis laws**; centroidal moments are those of the centred section |
 | `Core.MvPoly` | polynomials in any number of variables (lists of terms) | sums, products, powers, substitution, partial derivatives, Gram forms `z(x)ᵀQz(x)`; **the chain rule** along a curve; **same coefficients, same values** (exact identity check) |
 | `Core.PolyTri` | polynomials on triangles | values along a side, and **the exact integral over a triangle** |
 | `Core.HypercircleTri` | error bounds for finite elements on triangle meshes | **the error in energy is at most a number the checker computes exactly**, whatever the true solution; its slope may blow up near corners |

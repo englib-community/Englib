@@ -59,6 +59,7 @@ public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
 public import Englib.Cert.Core.PlasticCollapse
+public import Englib.Cert.Core.PolygonSection
 public import Englib.Cert.Core.PotentialNetwork
 public import Englib.Cert.Core.Robust
 public import Englib.Cert.Core.Root
@@ -939,12 +940,38 @@ def simpleKindsB (kind contents : String) :
         "the parameter ranges cover the real values"])
   else none
 
+/-- Kinds reported by a verdict, a message and the evidence still needed (3). -/
+def simpleKindsC (kind contents : String) :
+    Option (Except String (String × String × List String)) :=
+  if kind == "space-frame" then some <| do
+    let V ← verifySpaceFrameJson contents
+    pure ("balanced-and-strong",
+      s!"  (equilibrium of every member and node, six components each, and strength of \
+        {V.m} members in their own axes; ",
+      ["ductile members and joints (static theorem), or an elastic state",
+        "the loads and strengths are the right ones, and the linear interaction of axial \
+          force and the two bending moments is safe for these sections",
+        "buckling (of members, lateral-torsional, local), warping, deflections and \
+          second-order effects are checked elsewhere"])
+  else if kind == "polygon-section" then some <| do
+    let V ← verifyPolygonSectionJson contents
+    pure ("properties-exact",
+      s!"  (area {showShort V.area}, centroid ({showShort V.cy}, {showShort V.cz}), \
+        Iy {showShort V.Iy}, Iz {showShort V.Iz}, Iyz {showShort V.Iyz}, exact; {V.h} holes; \
+        rings simple and apart, holes inside; ",
+      ["the corners are those of the real cross-section (from the drawing)",
+        "the sums over the edges are the integrals over the region (Green's theorem), and a \
+          simple ring bounds one region (Jordan curve theorem): standard mathematics"])
+  else none
+
 /-- Kinds reported by a verdict, a message and the evidence still needed. -/
 def simpleKind (kind contents : String) :
     Option (Except String (String × String × List String)) :=
   match simpleKindsA kind contents with
   | some r => some r
-  | none => simpleKindsB kind contents
+  | none => match simpleKindsB kind contents with
+    | some r => some r
+    | none => simpleKindsC kind contents
 
 /-- Check the certificate files named in `args` and print one verdict per file. Returns the exit
 status: `0` all verified, `1` at least one rejected, `2` usage or I/O error. -/
@@ -1990,21 +2017,6 @@ def run (args : List String) : IO UInt32 := do
           ("nodes", V.n), ("members", V.m), ("evidenceNeeded", toJson evidence)]
           (s!"  (equilibrium and strength of {V.m} members; " ++
             s!"evidence still needed: {evidence})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "space-frame" then
-      match verifySpaceFrameJson contents with
-      | .ok V =>
-        let evidence := ["ductile members and joints (static theorem), or an elastic state",
-          "the loads and strengths are the right ones, and the linear interaction of axial \
-            force and the two bending moments is safe for these sections",
-          "buckling (of members, lateral-torsional, local), warping, deflections and \
-            second-order effects are checked elsewhere"]
-        report true [("kind", kind), ("verdict", "balanced-and-strong"),
-          ("nodes", V.n), ("members", V.m), ("evidenceNeeded", toJson evidence)]
-          (s!"  (equilibrium of every member and node, six components each, and strength of " ++
-            s!"{V.m} members in their own axes; evidence still needed: {evidence})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

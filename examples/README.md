@@ -375,6 +375,13 @@ country. Files: `*_validation_*.json`, `*_cooling_*.json`.
 `python/beam_frame.py`: a timber beam and two frames, accepted, and wrong variants, refused.
 All designs are invented. Files: `*_beam_*.json`, `valid_frame_*.json`, `invalid_frame_*.json`.
 
+## Cross-sections bounded by polygons
+
+`python/polygon_section.py`: an I-section, a hollow tube, an unequal angle and a box with two
+openings, accepted with their exact properties; a thin-wall approximation of `Iy`, a hole that
+sticks out, a ring that crosses itself, a hole the wrong way round and a wrong centroid,
+refused. All dimensions are invented. Files: `*_section_*.json`.
+
 ## Space frames (civil)
 
 `python/space_frame.py`: a two-storey frame in three dimensions with fixed and with pinned

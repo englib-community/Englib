@@ -3113,3 +3113,18 @@ which moment and what bound would do. -/
   | .ok _ => false
   | .error e => (e.splitOn "bending moment about e2 at its start").length == 2 &&
       (e.splitOn "bound2 of at least 2").length == 2
+
+/-! ## Cross-sections bounded by polygons -/
+
+open PolygonSection in
+/-- A rectangle 4 wide and 6 high: area 24, `∫ (z − c_z)² = 4 · 6³ / 12 = 72`,
+`∫ (y − c_y)² = 6 · 4³ / 12 = 32`. -/
+example : (ringMoments ![((0 : ℚ), (0 : ℚ)), (4, 0), (4, 6), (0, 6)]).centroidal =
+    ⟨24, 0, 0, 32, 72, 0⟩ := by
+  decide +kernel
+
+open PolygonSection in
+/-- The rectangle is a simple ring; the same corners in a crossing order are not. -/
+example : Simple ![((0 : ℚ), (0 : ℚ)), (4, 0), (4, 6), (0, 6)] ∧
+    ¬ Simple ![((0 : ℚ), (0 : ℚ)), (4, 0), (0, 6), (4, 6)] := by
+  decide +kernel
