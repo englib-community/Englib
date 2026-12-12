@@ -96,6 +96,7 @@ public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
+public import Englib.Cert.Control.Sector.Popov
 public import Englib.Cert.Core.AutoCoord
 public import Englib.Cert.Core.BarError
 public import Englib.Cert.Core.BrickError
@@ -309,6 +310,7 @@ public import Englib.Control.RateLimiter
 public import Englib.Control.Robotics.Arm
 public import Englib.Control.Sector
 public import Englib.Control.Sector.Continuous
+public import Englib.Control.Sector.Popov
 public import Englib.Core.Bounds
 public import Englib.Core.Calculus
 public import Englib.Core.Catalog

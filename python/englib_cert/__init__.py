@@ -1343,6 +1343,152 @@ def sector_certificate(A, B, C, sectors, P=None, tau=None, continuous=False) -> 
                      "tau, for instance from an LMI solver)")
 
 
+def _popov_matrix(A, B, C, k, P, alpha, eta, tau):
+    """The Popov matrix ``[[−(AᵀP + PA) − 2αQ, −PB − AᵀCᵀN − Cᵀ T_k / 2],
+    [·, T − NCB − BᵀCᵀN]]`` (exact or float), ``N = diag(η)``, ``T = diag(τ)``,
+    ``T_k = diag(τᵢkᵢ)``, ``Q = P + Cᵀ diag(ηᵢkᵢ) C``; states first, as
+    ``Lure.popovMatrix`` in Lean."""
+    n, m = len(A), len(k)
+    PA = [[sum(P[i][r] * A[r][j] for r in range(n)) for j in range(n)] for i in range(n)]
+    PB = [[sum(P[i][r] * B[r][j] for r in range(n)) for j in range(m)] for i in range(n)]
+    CA = [[sum(C[i][r] * A[r][j] for r in range(n)) for j in range(n)] for i in range(m)]
+    CB = [[sum(C[i][r] * B[r][j] for r in range(n)) for j in range(m)] for i in range(m)]
+    Q = [[P[i][j] + sum(C[r][i] * eta[r] * k[r] * C[r][j] for r in range(m))
+          for j in range(n)] for i in range(n)]
+    tl = [[-(PA[j][i] + PA[i][j]) - 2 * alpha * Q[i][j] for j in range(n)] for i in range(n)]
+    tr = [[-PB[i][j] - CA[j][i] * eta[j] - C[j][i] * tau[j] * k[j] / 2 for j in range(m)]
+          for i in range(n)]
+    br = [[(tau[i] if i == j else 0 * tau[i]) - eta[i] * CB[i][j] - CB[j][i] * eta[j]
+           for j in range(m)] for i in range(m)]
+    return ([tl[i] + tr[i] for i in range(n)] +
+            [[tr[j][i] for j in range(n)] + br[i] for i in range(m)])
+
+
+def _popov_search(A, B, C, k):
+    """Float proposal ``(P, η, τ)`` for ``popov_certificate``: the largest rate ``α``
+    (doubling from ``CT_SECTOR_ALPHA_START``, then bisection) for which the ellipsoid method
+    finds ``I ≼ P ≼ COMMON_BOX · I``, ``0 ≤ ηᵢ, τᵢ ≤ SECTOR_TAU_BOX · COMMON_BOX`` and a
+    positive margin of the Popov matrix. ``None`` when not even ``α = 0`` works. Untrusted."""
+    n, m = len(A), len(k)
+    f = lambda X: [[float(x) for x in row] for row in X]
+    Af, Bf, Cf, kf = f(A), f(B), f(C), [float(x) for x in k]
+    basis = _sym_basis(n)
+    nb = len(basis)
+    d = nb + 2 * m
+    R, T = COMMON_BOX, SECTOR_TAU_BOX * COMMON_BOX
+    Id = [[float(i == j) for j in range(n)] for i in range(n)]
+    zn, zm = [[0.0] * n for _ in range(n)], [[0.0]]
+    lmis = [([[-x for x in row] for row in Id], basis + [zn] * (2 * m), False),
+            ([[R * x for x in row] for row in Id],
+             [[[-x for x in row] for row in E] for E in basis] + [zn] * (2 * m), False)]
+    for v in range(2 * m):
+        unit = [[[float(t == v)]] for t in range(2 * m)]
+        lmis.append((zm, [zm] * nb + unit, False))
+        lmis.append(([[T]], [zm] * nb + [[[-u[0][0]]] for u in unit], False))
+    zero_m, zero_P = [0.0] * m, [[0.0] * n for _ in range(n)]
+    e = lambda i: [float(t == i) for t in range(m)]
+
+    def margin(alpha):
+        Fs = [_popov_matrix(Af, Bf, Cf, kf, E, alpha, zero_m, zero_m) for E in basis]
+        Fs += [_popov_matrix(Af, Bf, Cf, kf, zero_P, alpha, e(i), zero_m) for i in range(m)]
+        Fs += [_popov_matrix(Af, Bf, Cf, kf, zero_P, alpha, zero_m, e(i)) for i in range(m)]
+        F0 = [[0.0] * (n + m) for _ in range(n + m)]
+        center = [((R + 1) / 2 if i == j else 0.0) for i in range(n) for j in range(i, n)]
+        r = _lmi_margin(d, lmis + [(F0, Fs, True)], center + [T / 2] * (2 * m),
+                        2 * max(R, T) * math.sqrt(d + 1), COMMON_ENOUGH)
+        if r is None or r[0] <= 0:
+            return None
+        z = r[1]
+        return (_sym_of(z[:nb], n), [max(0.0, t) for t in z[nb:nb + m]],
+                [max(0.0, t) for t in z[nb + m:]])
+
+    best = margin(0.0)
+    if best is None:
+        return None
+    lo, hi, alpha = 0.0, None, CT_SECTOR_ALPHA_START
+    for _ in range(CT_SECTOR_ALPHA_DOUBLINGS):
+        r = margin(alpha)
+        if r is None:
+            hi = alpha
+            break
+        best, lo, alpha = r, alpha, 2 * alpha
+    if hi is not None:
+        for _ in range(COMMON_RHO_STEPS):
+            mid = (lo + hi) / 2
+            r = margin(mid)
+            if r is not None:
+                best, lo = r, mid
+            else:
+                hi = mid
+    return best
+
+
+def popov_certificate(A, B, C, slopes, P=None, eta=None, tau=None) -> dict:
+    """Build a ``ctlti-popov`` certificate: ``ẋ = A x + B f(C x)`` is exponentially stable
+    for **every continuous, memoryless, time-invariant** nonlinearity with each ``fᵢ`` in the
+    sector ``[0, kᵢ]`` (Popov criterion with the Lur'e–Postnikov function
+    ``V = xᵀPx + 2 Σᵢ ηᵢ ∫₀^{yᵢ} fᵢ``, ``Englib.Control.Sector.Popov``). Less conservative than
+    the circle criterion (``sector_certificate(..., continuous=True)``), which also covers
+    nonlinearities that change with time.
+
+    ``slopes`` lists ``kᵢ ≥ 0``. For a feedback ``u = −f(K x)`` on ``ẋ = A x + B_u u``, take
+    ``B = −B_u`` and ``C = K``. ``P``, ``eta`` and ``tau`` are searched by an LMI in pure Python
+    unless given; they are rounded to fractions, and the largest exact rate ``α``
+    (``V̇ ≤ −2α V``) that works for them is chosen. Raises ``ValueError`` when none is found:
+    this does not prove instability (the criterion is only sufficient)."""
+    A, B, C = _frac_matrix(A), _frac_matrix(B), _frac_matrix(C)
+    k = [Fraction(x) for x in slopes]
+    n, m = len(A), len(k)
+    if len(B) != n or any(len(r) != m for r in B) or len(C) != m:
+        raise ValueError(f"B must be {n} × {m} and C {m} × {n} for {m} slopes")
+    if any(x < 0 for x in k):
+        raise ValueError("every slope k_i must be ≥ 0 (the sector is [0, k_i])")
+    if P is not None and eta is not None and tau is not None:
+        proposals = [(_frac_matrix(P), [Fraction(t) for t in eta], [Fraction(t) for t in tau])]
+    else:
+        found = _popov_search(A, B, C, k)
+        if found is None:
+            raise ValueError("no Popov certificate found: the Popov criterion may fail for "
+                             "these sectors (narrow a sector, or soften the gain)")
+        Pf, ef, tf = found
+        rd = lambda v, den: [max(Fraction(0), Fraction(t).limit_denominator(den)) for t in v]
+        proposals = [(Pq, rd(ef, den), rd(tf, den))
+                     for Pq, den in zip(_rounded_symmetric(Pf), COMMON_ROUND_DENOMINATORS)]
+    I = [[Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    for Pq, eq, tq in proposals:
+        ok = lambda a: _psd_ok_semi(_popov_matrix(A, B, C, k, Pq, a, eq, tq))
+        if not _psd_ok(Pq) or not ok(Fraction(0)):
+            continue
+        lo, hi = Fraction(0), Fraction(1)
+        for _ in range(CT_SECTOR_ALPHA_DOUBLINGS):  # a rate that fails
+            if not ok(hi):
+                break
+            lo, hi = hi, 2 * hi
+        for _ in range(SWITCHED_BISECTION_STEPS):  # largest alpha that works
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+        alpha = lo
+        if alpha <= 0:
+            continue
+        lo, hi = Fraction(0), min(Pq[i][i] for i in range(n))
+        for _ in range(SWITCHED_BISECTION_STEPS):  # largest eps that works
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if _psd_ok([[Pq[i][j] - mid * I[i][j] for j in range(n)]
+                                           for i in range(n)]) else (lo, mid)
+        eps = lo
+        if eps <= 0:
+            continue
+        L1, D1 = ldl([[Pq[i][j] - eps * I[i][j] for j in range(n)] for i in range(n)])
+        L2, D2 = _ldl_psd(_popov_matrix(A, B, C, k, Pq, alpha, eq, tq))
+        mj = lambda X: [[_rat(x) for x in row] for row in X]
+        vj = lambda v: [_rat(x) for x in v]
+        return {"kind": "ctlti-popov", "A": mj(A), "B": mj(B), "C": mj(C), "k": vj(k),
+                "P": mj(Pq), "epsilon": _rat(eps), "alpha": _rat(alpha), "eta": vj(eq),
+                "tau": vj(tq), "L1": mj(L1), "D1": vj(D1), "L2": mj(L2), "D2": vj(D2)}
+    raise ValueError("no exact Popov certificate from the rounded proposals (supply P, eta "
+                     "and tau, for instance from an LMI solver)")
+
+
 def _psd_ok_semi(M: Mat) -> bool:
     try:
         _ldl_psd(M)

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ctlti-popov.schema.json",
+  "title": "Englib Popov certificate: dx/dt = A x + B f(C x), stable for every continuous, time-invariant nonlinearity f in the sectors [0, k]",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "C",
+    "k",
+    "P",
+    "epsilon",
+    "alpha",
+    "eta",
+    "tau",
+    "L1",
+    "D1",
+    "L2",
+    "D2"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "ctlti-popov"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix",
+      "description": "State matrix (n × n)."
+    },
+    "B": {
+      "$ref": "#/$defs/matrix",
+      "description": "Input matrix of the nonlinearities' outputs phi (n × m)."
+    },
+    "C": {
+      "$ref": "#/$defs/matrix",
+      "description": "Output matrix: the nonlinearities' inputs are y = C x (m × n)."
+    },
+    "k": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "minItems": 1,
+      "description": "Slopes k_i >= 0: channel i is in the sector [0, k_i], 0 <= f_i(s) s <= k_i s^2."
+    },
+    "P": {
+      "$ref": "#/$defs/matrix"
+    },
+    "epsilon": {
+      "$ref": "#/$defs/rat"
+    },
+    "alpha": {
+      "$ref": "#/$defs/rat",
+      "description": "Decay rate alpha > 0: dV/dt <= -2 alpha V."
+    },
+    "eta": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "Weights eta_i >= 0 of the integral terms 2 eta_i int_0^{y_i} f_i of the Lur'e-Postnikov function."
+    },
+    "tau": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "Multipliers tau_i >= 0, one per channel."
+    },
+    "L1": {
+      "$ref": "#/$defs/matrix"
+    },
+    "D1": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    },
+    "L2": {
+      "$ref": "#/$defs/matrix",
+      "description": "Factor of the Popov matrix [[-(A^T P + P A) - 2 alpha Q, -P B - A^T C^T diag(eta) - C^T diag(tau k)/2], [., diag(tau) - diag(eta) C B - B^T C^T diag(eta)]], Q = P + C^T diag(eta k) C, states first."
+    },
+    "D2": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  }
+}

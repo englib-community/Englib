@@ -29,6 +29,7 @@ The kinds:
 | `"dlti-switched-invariant-ellipsoid"` | the same for a closed loop that changes among several modes at every step | [Invariant ellipsoids](#invariant-ellipsoids-dlti-invariant-ellipsoid-ctlti-invariant-ellipsoid) |
 | `"dlti-sector"` | `x[k+1] = A x + B φ`, `y = C x`, is stable for every nonlinearity `φ` in the sectors (saturation, dead zone, uncertain gain) | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
 | `"ctlti-sector"` | the same in continuous time, `ẋ = A x + B φ(t)` | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
+| `"ctlti-popov"` | `ẋ = A x + B f(C x)` is stable for every fixed continuous `f` in the sectors `[0, k]` (Popov criterion) | [Sector nonlinearities](#sector-nonlinearities-dlti-sector) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous time](#continuous-time-ctlti-lyapunov) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](#dc-power-flow-certificates) |
 | `"vibration-frequency"` | every natural frequency is at least a bound | [Natural-frequency certificates](#natural-frequency-certificates) |
@@ -965,6 +966,22 @@ nonlinearities stay in their sectors at every time (`Cert.VerifiedCTSector.sq_le
 `sector_certificate(..., continuous=True)` searches the largest `α` (doubling, then bisection)
 and chooses the largest exact `α` that works for the rounded `P` and `τ`. A negative `D2` now
 means `α` too large, a sector too wide, or another `P` or `τ`.
+
+**Fixed nonlinearities: the Popov criterion (`ctlti-popov`).** When each nonlinearity is a
+fixed, continuous function of its input, `φᵢ(t) = fᵢ(yᵢ(t))` with `0 ≤ fᵢ(s) s ≤ kᵢ s²`
+(sector `[0, kᵢ]`), the Lur'e–Postnikov function `V(x) = xᵀPx + 2 Σᵢ ηᵢ ∫₀^{yᵢ} fᵢ` proves
+more than the circle criterion: for instance a spring with an extra nonlinear stiffness,
+which a stiffness changing with time could destabilise. Fields: `A`, `B`, `C`, `k` (the
+slopes), `P`, `epsilon`, `L1`, `D1`, `alpha`, `eta` (`ηᵢ ≥ 0`), `tau` (`τᵢ ≥ 0`), and `L2`,
+`D2` factoring the Popov matrix
+`[[−(AᵀP + PA) − 2αQ, −PB − AᵀCᵀN − Cᵀ T_k/2], [·, T − NCB − BᵀCᵀN]]`, with `N = diag(η)`,
+`T = diag(τ)`, `T_k = diag(τᵢkᵢ)` and `Q = P + Cᵀ diag(ηᵢkᵢ) C`. The checker proves
+`V̇ ≤ −2αV`, hence `x(t)ᵢ² ≤ (P⁻¹)ᵢᵢ e^{−2αt} x(0)ᵀQx(0)` and convergence to `0` for every
+such `f` (`Cert.VerifiedPopov.sq_le_inv`, `Cert.VerifiedPopov.tendsto_zero`;
+`Englib/Control/Sector/Popov.lean`). Nothing is claimed for a nonlinearity that changes
+with time or has memory. Schema:
+[`schemas/ctlti-popov.schema.json`](../schemas/ctlti-popov.schema.json). Python:
+`popov_certificate(A, B, C, slopes, P=None, eta=None, tau=None)`.
 
 ## Continuous time (`ctlti-lyapunov`)
 

@@ -51,6 +51,7 @@ public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
 public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
+public import Englib.Cert.Control.Sector.Popov
 public import Englib.Cert.Core.LinearProgram
 public import Englib.Cert.Core.LinearSystem
 public import Englib.Cert.Core.SparseSystem
@@ -191,8 +192,9 @@ and `ctlti-h2` (see `Englib/Cert/Control/HTwo.lean`), `dlti-passivity` and `ctlt
 (see `Englib/Cert/Control/Passivity.lean`), `dlti-invariant-ellipsoid` and
 `ctlti-invariant-ellipsoid` and `dlti-switched-invariant-ellipsoid` (see
 `Englib/Cert/Control/InvariantEllipsoid.lean`), `dlti-dwell-time-disturbance` (see
-`Englib/Cert/Control/InvariantEllipsoid/DwellTime.lean`), `dlti-sector` and
-`ctlti-sector` (see `Englib/Cert/Control/Sector.lean` and `Englib/Cert/Control/Sector/`), and
+`Englib/Cert/Control/InvariantEllipsoid/DwellTime.lean`), `dlti-sector`,
+`ctlti-sector` and `ctlti-popov` (see `Englib/Cert/Control/Sector.lean` and
+`Englib/Cert/Control/Sector/`), and
 `pipe-network` (see `Englib/Cert/Civil/Hydraulic/`), `dc-power-flow` (see
 `Englib/Cert/Electrical/Power/`), `vibration-frequency`, `forced-vibration`,
 `vibration-decay`, `static-equilibrium`, `k-eff-bounds`,
@@ -298,6 +300,8 @@ def usage : String :=
   "  kind = dlti-sector: x[k+1] = A x + B phi, y = C x, is stable for every nonlinearity\n" ++
   "                          phi in the sectors [a, b] (saturation, dead zone; circle crit.)\n" ++
   "  kind = ctlti-sector: the same in continuous time, dx/dt = A x + B phi(t)\n" ++
+  "  kind = ctlti-popov: dx/dt = A x + B f(C x) is stable for every continuous, fixed\n" ++
+  "                          nonlinearity f in the sectors [0, k] (Popov criterion)\n" ++
   "Exit status: 0 = all verified, 1 = some rejected, 2 = usage/IO error.\n\n" ++
   "A verified certificate means the stated model is mathematically consistent\n" ++
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
@@ -1058,6 +1062,22 @@ def run (args : List String) : IO UInt32 := do
             s!"alpha = {alpha} ≈ {Float.ofInt V.cert.alpha.num / Float.ofNat V.cert.alpha.den}; " ++
             s!"each state x_i(t)^2 ≤ c_i e^(-2 alpha t) V(x(0)), c = {perStateText factor}; " ++
             s!"channels = {V.m}, states = {V.n})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "ctlti-popov" then
+      match verifyPopovJson contents with
+      | .ok V =>
+        let alpha := toString V.cert.alpha
+        let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+        report true [("kind", kind), ("verdict", "stable-for-every-fixed-sector-nonlinearity"),
+          ("states", V.n), ("channels", V.m), ("alpha", alpha),
+          ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+          (s!"  (exponentially stable for every continuous nonlinearity f(y) in the sectors " ++
+            s!"[0, k] that does not change with time: each state " ++
+            s!"x_i(t)^2 ≤ c_i e^(-2 alpha t) x(0)ᵀQx(0), " ++
+            s!"alpha = {alpha} ≈ {Float.ofInt V.cert.alpha.num / Float.ofNat V.cert.alpha.den}; " ++
+            s!"c = {perStateText factor}; channels = {V.m}, states = {V.n})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

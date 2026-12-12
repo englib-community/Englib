@@ -27,6 +27,12 @@ Systems (SI units, sampled every ``STEP`` seconds):
   (``V̇ ≤ −2αV``). Since the sector ``[0, 1]`` includes ``φ = 0``, the damper's ``α`` cannot
   exceed its own damping rate ``DAMPING / 2``; the cart's ``α`` is close to ``1``, the rate of
   the loop with the weakest actuator (poles of ``s² + 2s + 2``).
+* ``popov_spring``: the lightly damped spring with an extra nonlinear stiffness ``f(x)``
+  anywhere in ``[0, STIFF_K]`` (a spring that hardens, a contact). The circle criterion
+  refuses it: a stiffness that may change with time can pump energy in (parametric
+  resonance). A **fixed** nonlinear stiffness cannot, and the Popov criterion
+  (``ctlti-popov``, ``popov_certificate``) proves it, with the Lur'e–Postnikov function
+  ``V = xᵀPx + 2η ∫₀^{x} f``.
 
 Usage:
     python3 sector.py            # build, check, print a summary
@@ -41,7 +47,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, sector_certificate
+from englib_cert import ENGLIB_HOME, check, popov_certificate, sector_certificate
 
 STEP = F(1, 10)                  # sampling period h (s)
 SPRING = F(4)                    # spring stiffness per unit mass (N/m/kg)
@@ -49,6 +55,7 @@ DAMPING = F(1, 5)                # damping per unit mass (N·s/m/kg)
 DAMPER_GAIN = [F(0), F(2)]       # velocity feedback through the saturating amplifier
 CART_GAIN = [F(4), F(4)]         # cart feedback u = −φ(4 x + 4 v)
 ACT_LOW = F(1, 2)                # the actuator gives at least 50 % of the command
+STIFF_K = F(2)                   # extra nonlinear stiffness in [0, STIFF_K] (N/m/kg)
 SAT_LEVEL = F(1, 10)             # saturation level of the simulated amplifier (N)
 SIM_STEPS = 400                  # simulated steps (40 s)
 START = [F(1), F(0)]             # simulated start: 1 m, at rest
@@ -128,6 +135,19 @@ def main() -> int:
     alpha = frac(good["ct_cart_uncertain_actuator"]["alpha"])
     print(f"cart in continuous time, actuator between {float(ACT_LOW) * 100:.0f} % and 100 %: "
           f"certified, alpha = {float(alpha):.4f}")
+    A, Bu = ct_damper()
+    stiff = [[F(1), F(0)]]  # the nonlinearity acts on the position
+    try:
+        sector_certificate(A, [[-b[0]] for b in Bu], stiff, [(0, STIFF_K)], continuous=True)
+        print("spring, stiffness changing with time: certified (UNEXPECTED)")
+        return 1
+    except ValueError:
+        print(f"spring with an extra stiffness in [0, {STIFF_K}] that may change with time: "
+              f"refused by the circle criterion")
+    good["popov_spring"] = popov_certificate(A, [[-b[0]] for b in Bu], stiff, [STIFF_K])
+    alpha = frac(good["popov_spring"]["alpha"])
+    print(f"the same with a fixed nonlinear stiffness: certified by the Popov criterion, "
+          f"alpha = {float(alpha):.4f}")
     bad = {}
     c = copy.deepcopy(good["cart_uncertain_actuator"])
     c["a"] = [rat(ACT_LOW / 2)]
@@ -138,6 +158,9 @@ def main() -> int:
     c = copy.deepcopy(good["ct_damper_saturation"])
     c["alpha"] = rat(DAMPING)
     bad["ct_faster_than_damping"] = c  # claims twice the open-loop rate, impossible here
+    c = copy.deepcopy(good["popov_spring"])
+    c["k"] = [rat(10 * STIFF_K)]
+    bad["popov_wider_sector"] = c  # the same proof claimed for a stiffness up to 20
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(tampered) {k}" for k in bad]
     ok_all = True

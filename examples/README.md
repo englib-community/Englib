@@ -234,6 +234,8 @@ it, the motor never saturates, so the linear model behind the controller stays v
 | `invalid_sector_decay_too_fast.json` | rejected: the damper's certificate with a halved `ρ` |
 | `valid_sector_ct_damper_saturation.json` | the damper in continuous time (`ctlti-sector`): `V̇ ≤ −2αV` with `α` just below the open-loop rate `0.1`, the best possible since `φ = 0` is in the sector |
 | `valid_sector_ct_cart_uncertain_actuator.json` | the cart in continuous time with an actuator between 50 % and 100 %: `α ≈ 1`, the rate of the loop with the weakest actuator |
+| `valid_sector_popov_spring.json` | the lightly damped spring with an extra fixed nonlinear stiffness in `[0, 2]` (`ctlti-popov`): refused by the circle criterion, proved by the Popov criterion |
+| `invalid_sector_popov_wider_sector.json` | rejected: the spring's Popov certificate claimed for a stiffness up to `20` |
 | `invalid_sector_ct_faster_than_damping.json` | rejected: the continuous damper's certificate claiming `α = 0.2`, twice its damping rate |
 | `invalid_invariant_ellipsoid_start_outside.json` | rejected: the same certificate with a start at `1.5 m` added; the message names the start and its `xᵀPx` |
 | `invalid_invariant_ellipsoid_payload_too_heavy.json` | rejected: the payload certificate reused for a 4 kg cart; the message names the mode |

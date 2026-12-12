@@ -206,11 +206,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     time and average dwell time, dwell time with disturbances, invariant ellipsoids for
     switched systems with disturbances, and a dependency-free search for common Lyapunov
     matrices;
-  - nonlinear layer: the Popov criterion, then polynomial Lyapunov functions by sums of
-    squares (bounded uncertain parameters are done: a certificate common to the corner models
-    covers every model in their convex hull, `Core.Dynamics.Lyapunov.Polytopic`,
-    `parameter_corners`; and the circle criterion in discrete and continuous time,
-    `dlti-sector`, `ctlti-sector`);
+  - nonlinear layer: polynomial Lyapunov functions by sums of squares (bounded uncertain
+    parameters are done: a certificate common to the corner models covers every model in
+    their convex hull, `Core.Dynamics.Lyapunov.Polytopic`, `parameter_corners`; the circle
+    criterion in discrete and continuous time, `dlti-sector`, `ctlti-sector`; and the Popov
+    criterion, `ctlti-popov`);
   - invariant ellipsoids: a proof that a region is the largest (invariant ellipsoids with
     limits on commands and states under bounded disturbances, a whole box of starting states
     and the largest box found by an LMI search in pure Python, in discrete and continuous time,

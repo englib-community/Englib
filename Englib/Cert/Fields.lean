@@ -75,6 +75,8 @@ def knownFields : List (String × List String) := [
     "mu", "starts"]),
   ("ctlti-lyapunov", ["A", "D1", "D2", "L1", "L2", "P", "alpha", "epsilon", "kind"]),
   ("ctlti-passivity", ["A", "B", "C", "D", "D0", "DM", "L0", "LM", "P", "kind", "nu", "rho"]),
+  ("ctlti-popov", ["A", "B", "C", "D1", "D2", "L1", "L2", "P", "alpha", "epsilon", "eta", "k",
+    "kind", "tau"]),
   ("ctlti-sector", ["A", "B", "C", "D1", "D2", "L1", "L2", "P", "a", "alpha", "b", "epsilon",
     "kind", "tau"]),
   ("dc-power-flow", ["angles", "contingencies", "emergencyLimits", "generatorContingencies",

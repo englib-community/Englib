@@ -21,6 +21,7 @@
 | `Control.InvariantEllipsoid.Switched` | the same for a closed loop that changes among several modes at every step, with disturbances | **the ellipsoid and every limit hold for every switching sequence** |
 | `Control.Sector` | a loop with a nonlinear part known only by a sector (saturation, dead zone, uncertain gain): `x⁺ = A x + B φ`, `y = C x` | `V(x⁺) ≤ ρV(x)` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Sector.Continuous` | the same in continuous time, `ẋ = A x + B φ(t)` | `V̇ ≤ −2αV` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
+| `Control.Sector.Popov` | a loop with a fixed, continuous nonlinearity `f(y)` in the sector `[0, k]`: `ẋ = A x + B f(C x)` | Lur'e–Postnikov function `xᵀPx + 2Σηᵢ∫₀^{yᵢ}fᵢ`; `V̇ ≤ −2αV`, decay, per-state bounds, convergence (Popov criterion) |
 | `Control.Kalman` | mixing prediction and measurement | **no mix is better** |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
 | `Control.Interlock` | a guard interlock on a machine | **whatever the buttons, the machine never runs with the guard open** |

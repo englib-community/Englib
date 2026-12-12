@@ -973,6 +973,37 @@ example {x : ℝ → Fin 1 → ℝ} {φ : ℝ → Fin 1 → ℝ}
 example : ¬ ({ decaySector with alpha := 3/2 } : Lure.CTSectorCert (Fin 1) (Fin 1) ℚ).Valid
     decayLure := by decide +kernel
 
+/-- The Popov criterion for the same loop, `ẋ = −x − f(x)` with a fixed continuous `f` in
+`[0, 1]`: `P = 1`, `η = 1/2`, `τ = 3`, `α = 1/3`. Then `Q = 3/2` and the Popov matrix is
+`[[2 − 2αQ, 1 + η − τ/2], [·, τ + 2η]] = diag(1, 4)`. -/
+def decayPopov : Lure.PopovCert (Fin 1) (Fin 1) ℚ where
+  P := 1
+  eps := 1/2
+  alpha := 1/3
+  eta := ![1/2]
+  tau := ![3]
+  k := ![1]
+  L₁ := 1
+  D₁ := ![1/2]
+  L₂ := 1
+  D₂ := Sum.elim ![1] ![4]
+
+/-- Kernel-checked validity. -/
+theorem decayPopov_valid : decayPopov.Valid decayLure := by decide +kernel
+
+open Matrix in
+/-- Hence every real motion goes to zero, for every continuous `f` in the sector. -/
+example {f : Fin 1 → ℝ → ℝ} (hfc : ∀ i, Continuous (f i))
+    (hf : ∀ i s, InSector 0 (decayPopov.castRat.k i) s (f i s)) {x : ℝ → Fin 1 → ℝ}
+    (hx : ∀ t, HasDerivAt x
+      (decayLure.castRat.step (x t) (fun i => f i ((decayLure.castRat.C *ᵥ x t) i))) t) :
+    Filter.Tendsto (fun t => x t 0) Filter.atTop (nhds 0) :=
+  decayPopov_valid.map_rat.tendsto_zero hfc hf hx 0
+
+/-- A faster claimed decay, `α = 1`, is refused. -/
+example : ¬ ({ decayPopov with alpha := 1 } : Lure.PopovCert (Fin 1) (Fin 1) ℚ).Valid
+    decayLure := by decide +kernel
+
 /-- Jitter of 1 or 2 samples on the integrator: mode `0` applies the newest command (slot `0`),
 mode `1` the older one (slot `1`); the new command always enters slot `0`. -/
 def intJitter : Fin 2 → Matrix (Fin 1 ⊕ Fin 2 × Fin 1) (Fin 1 ⊕ Fin 2 × Fin 1) ℚ :=
