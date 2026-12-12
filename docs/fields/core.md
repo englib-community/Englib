@@ -65,7 +65,7 @@
 | `Core.SteamEntropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |
 | `Core.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
-| `Core.QuadForm`, `Core.QuadForm.Deriv` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories | transfer from `ℚ` to `ℝ`; **bound on one component** `xᵢ² ≤ (P⁻¹)ᵢᵢ xᵀPx` |
+| `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories, convexity | transfer from `ℚ` to `ℝ`; **bound on one component** `xᵢ² ≤ (P⁻¹)ᵢᵢ xᵀPx`; a bound `xᵀPx ≤ c` at a few points **holds on their convex hull** |
 | `Core.Dynamics.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Core.Dynamics.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
 | `Core.Dynamics.Lyapunov.Discrete` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **tighter bound for each state** `(Aᵏx)ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x)`, **convergence to 0** |

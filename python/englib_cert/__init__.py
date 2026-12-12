@@ -864,63 +864,95 @@ def _eig_min_float(M: list[list[float]]) -> tuple[float, list[float]]:
     return A[i][i], [V[k][i] for k in range(n)]
 
 
-def _common_margin(As: list[list[list[float]]], rho: float):
-    """The ellipsoid method on the entries of a symmetric ``P`` and a margin ``s``: maximise
-    ``s`` subject to ``I ≼ P ≼ COMMON_BOX · I`` and ``ρP − A_mᵀPA_m ≽ sI`` for every mode.
-    Each violated constraint gives a cut through an eigenvector. Returns ``(s, P)`` for the
-    best point that meets the box, or ``None``."""
-    n = len(As[0])
-    idx = [(i, j) for i in range(n) for j in range(i, n)]
-    d = len(idx) + 1
-    R = COMMON_BOX
+def _sym_basis(n: int) -> list[list[list[float]]]:
+    """The symmetric unit matrices ``E_ij`` (``i ≤ j``) of size ``n``: the coordinates of a
+    symmetric matrix in the LMI searches."""
+    out = []
+    for i in range(n):
+        for j in range(i, n):
+            E = [[0.0] * n for _ in range(n)]
+            E[i][j] = E[j][i] = 1.0
+            out.append(E)
+    return out
 
-    def coef(u):  # ∂(uᵀPu)/∂p_ij
-        return [u[i] * u[j] * (1 if i == j else 2) for i, j in idx]
 
-    radius = 2 * R * math.sqrt(d)
-    z = [((R + 1) / 2 if i == j else 0.0) for i, j in idx] + [0.0]
-    E = [[radius * radius * (a == b) for b in range(d)] for a in range(d)]
+def _lmi_margin(d: int, lmis, center: list[float], radius: float, enough: float):
+    """The ellipsoid method for linear matrix inequalities: maximise a margin ``s`` over
+    ``z ∈ ℝ^d`` subject to ``F_k(z) = F_k0 + Σ_i z_i F_ki ≽ s I`` (or ``≽ 0`` for the
+    inequalities given without margin). ``lmis`` is a list of ``(F0, [F_1 … F_d], margin)``
+    (float matrices). A violated inequality gives a cut through an eigenvector; a feasible
+    point gives a cut on ``s``. Stops when ``s ≥ enough`` or after
+    ``2 D² · COMMON_LOG_RATIO`` steps (``D = d + 1``). Returns the best feasible ``(s, z)``,
+    or ``None``. Floating point, untrusted: only a proposal for an exact certificate."""
+    D = d + 1
+    z = list(center) + [0.0]
+    E = [[radius * radius * (a == b) for b in range(D)] for a in range(D)]
     best = None
-    for _ in range(int(2 * d * d * COMMON_LOG_RATIO) + 1):
-        P = [[0.0] * n for _ in range(n)]
-        for k, (i, j) in enumerate(idx):
-            P[i][j] = P[j][i] = z[k]
-        s = z[-1]
+    for _ in range(int(2 * D * D * COMMON_LOG_RATIO) + 1):
         g = None
-        lam, v = _eig_min_float([[P[i][j] - (i == j) for j in range(n)] for i in range(n)])
-        if lam < 0:
-            g = coef(v) + [0.0]
-        if g is None:
-            lam, v = _eig_min_float([[R * (i == j) - P[i][j] for j in range(n)]
-                                     for i in range(n)])
+        for F0, Fs, margin in lmis:
+            k = len(F0)
+            F = [[F0[i][j] + sum(z[t] * Fs[t][i][j] for t in range(d))
+                  - (z[-1] if margin and i == j else 0.0) for j in range(k)] for i in range(k)]
+            lam, v = _eig_min_float(F)
             if lam < 0:
-                g = [-x for x in coef(v)] + [0.0]
-        if g is None:
-            for A in As:
-                X = [[sum(A[k][i] * P[k][l] * A[l][j] for k in range(n) for l in range(n))
-                      for j in range(n)] for i in range(n)]
-                lam, v = _eig_min_float([[rho * P[i][j] - X[i][j] - s * (i == j)
-                                          for j in range(n)] for i in range(n)])
-                if lam < 0:
-                    Av = [sum(A[i][j] * v[j] for j in range(n)) for i in range(n)]
-                    g = [rho * a - b for a, b in zip(coef(v), coef(Av))] + [-1.0]
-                    break
-        if g is None:  # every constraint holds: keep it, then ask for a larger margin
-            if best is None or s > best[0]:
-                best = (s, P)
-            if s >= COMMON_ENOUGH:
+                vFv = lambda M: sum(v[i] * M[i][j] * v[j] for i in range(k) for j in range(k))
+                g = [vFv(Fi) for Fi in Fs] + [-sum(x * x for x in v) if margin else 0.0]
                 break
-            g = [0.0] * (d - 1) + [1.0]
+        if g is None:  # every inequality holds: keep it, then ask for a larger margin
+            if best is None or z[-1] > best[0]:
+                best = (z[-1], z[:-1])
+            if z[-1] >= enough:
+                break
+            g = [0.0] * d + [1.0]
         # keep the half g·(z' − z) ≥ 0 (central cut)
-        Eg = [sum(E[p][q] * g[q] for q in range(d)) for p in range(d)]
-        gEg = sum(g[p] * Eg[p] for p in range(d))
+        Eg = [sum(E[p][q] * g[q] for q in range(D)) for p in range(D)]
+        gEg = sum(g[p] * Eg[p] for p in range(D))
         if gEg <= 0:
             break
-        b = [x / math.sqrt(gEg) for x in Eg]
-        z = [z[p] + b[p] / (d + 1) for p in range(d)]
-        f, h = d * d / (d * d - 1.0), 2.0 / (d + 1)
-        E = [[f * (E[p][q] - h * b[p] * b[q]) for q in range(d)] for p in range(d)]
+        bv = [x / math.sqrt(gEg) for x in Eg]
+        z = [z[p] + bv[p] / (D + 1) for p in range(D)]
+        f, h = D * D / (D * D - 1.0), 2.0 / (D + 1)
+        E = [[f * (E[p][q] - h * bv[p] * bv[q]) for q in range(D)] for p in range(D)]
     return best
+
+
+def _sym_of(z: list[float], n: int) -> list[list[float]]:
+    """The symmetric ``n × n`` matrix with coordinates ``z`` in ``_sym_basis(n)``."""
+    P = [[0.0] * n for _ in range(n)]
+    k = 0
+    for i in range(n):
+        for j in range(i, n):
+            P[i][j] = P[j][i] = z[k]
+            k += 1
+    return P
+
+
+def _congruence(A: list[list[float]], E: list[list[float]], C: list[list[float]]):
+    """``Aᵀ E C`` in floats."""
+    rows, cols, n = len(A[0]), len(C[0]), len(E)
+    EC = [[sum(E[i][k] * C[k][j] for k in range(n)) for j in range(cols)] for i in range(n)]
+    return [[sum(A[k][i] * EC[k][j] for k in range(n)) for j in range(cols)] for i in range(rows)]
+
+
+def _common_margin(As: list[list[list[float]]], rho: float):
+    """Maximise ``s`` subject to ``I ≼ P ≼ COMMON_BOX · I`` and ``ρP − A_mᵀPA_m ≽ sI`` for
+    every mode (``_lmi_margin``). Returns ``(s, P)`` or ``None``."""
+    n = len(As[0])
+    basis = _sym_basis(n)
+    R = COMMON_BOX
+    Id = [[float(i == j) for j in range(n)] for i in range(n)]
+    lmis = [([[-x for x in row] for row in Id], basis, False),
+            ([[R * x for x in row] for row in Id], [[[-x for x in row] for row in E]
+                                                   for E in basis], False)]
+    for A in As:
+        lmis.append(([[0.0] * n for _ in range(n)],
+                     [[[rho * E[i][j] - X[i][j] for j in range(n)] for i in range(n)]
+                      for E, X in ((E, _congruence(A, E, A)) for E in basis)], True))
+    center = [((R + 1) / 2 if i == j else 0.0) for i in range(n) for j in range(i, n)]
+    r = _lmi_margin(len(basis), lmis, center, 2 * R * math.sqrt(len(basis) + 1),
+                    COMMON_ENOUGH)
+    return None if r is None else (r[0], _sym_of(r[1], n))
 
 
 def common_lyapunov_search(As) -> list[list[float]] | None:
@@ -1906,8 +1938,14 @@ def _ellipsoid_parts(A, B, P0, continuous):
     return Q0, X, Y
 
 
+def _inside(P, s0) -> bool:
+    """``s₀ᵀ P s₀ ≤ 1``, exactly."""
+    n = len(P)
+    return sum(s0[i] * P[i][j] * s0[j] for i in range(n) for j in range(n)) <= 1
+
+
 def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
-                                    continuous: bool = False) -> dict:
+                                    continuous: bool = False, starts=()) -> dict:
     """Build a ``dlti-invariant-ellipsoid`` (or, with ``continuous=True``,
     ``ctlti-invariant-ellipsoid``) certificate: the largest ellipsoid ``xᵀPx ≤ 1`` of the
     shape ``P₀`` in which every limit holds, and which no disturbance with ``|w|² ≤ mu``
@@ -1925,6 +1963,11 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
     the trace of a Schur complement, and the scale of ``P₀`` set by the tightest limit.
     Raises ``ValueError`` when no certificate is found, saying why (for instance the largest
     ``mu`` this shape can certify).
+
+    ``starts`` (discrete time only) lists states that must lie in the ellipsoid, for instance
+    the corners of a box of operating states: the limits then hold from every state in their
+    convex hull. When the ellipsoid of the shape ``P₀`` misses one, an LMI search
+    (``_ellipsoid_lmi``, pure Python) looks for another shape that contains them all.
     """
     A = _frac_matrix(A)
     n = len(A)
@@ -1936,8 +1979,18 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
             P0 = clyap_exact(A) if continuous else dlyap_exact(A)
         except (ZeroDivisionError, ValueError, StopIteration):
             raise ValueError("the Lyapunov equation is singular (is A unstable?)") from None
-    P, rate, kappa, mu, facts, out_limits = _ellipsoid_core([(A, B)], limits, mu, P0,
-                                                            continuous)
+    starts = [[Fraction(v) for v in s0] for s0 in starts]
+    if starts and continuous:
+        raise ValueError("starts are supported in discrete time only")
+    try:
+        core = _ellipsoid_core([(A, B)], limits, mu, P0, continuous)
+    except ValueError:
+        if not starts:
+            raise
+        core = None
+    if starts and (core is None or not all(_inside(core[0], s0) for s0 in starts)):
+        core = _ellipsoid_lmi([(A, B)], limits, mu, starts)
+    P, rate, kappa, mu, facts, out_limits = core
     q = lambda X: [[_rat(x) for x in row] for row in X]
     LM, DM = facts[0]
     cert = {"kind": ("ctlti" if continuous else "dlti") + "-invariant-ellipsoid",
@@ -1945,6 +1998,8 @@ def invariant_ellipsoid_certificate(A, B=None, limits=(), mu=0, P=None,
     cert["alpha" if continuous else "lambda"] = _rat(rate)
     cert.update({"kappa": _rat(kappa), "mu": _rat(mu), "LM": q(LM),
                  "DM": [_rat(x) for x in DM], "limits": out_limits})
+    if starts:
+        cert["starts"] = q(starts)
     return cert
 
 
@@ -2024,7 +2079,126 @@ def _ellipsoid_core(modes, limits, mu, P0, continuous):
     return P, rate, kappa, mu, facts, out_limits
 
 
-def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None) -> dict:
+#: decay rates ``λ = 1 − 1/k`` tried by the region search (``_ellipsoid_lmi``): a fast rate
+#: leaves room for the disturbance, a slow one allows larger regions; the largest margin wins
+ELLIPSOID_LMI_RATES = tuple(1 - Fraction(1, k)
+                            for k in (2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 32, 50, 64, 100))
+#: relative increases of the disturbance weight ``κ`` tried when the rounded certificate
+#: misses by rounding
+ELLIPSOID_KAPPA_BUMPS = (Fraction(0), Fraction(1, 10**6), Fraction(1, 10**4),
+                         Fraction(1, 10**2))
+
+
+def _ellipsoid_from(modes, lims, mu, P, lam, kappa_f):
+    """The exact parts of a discrete invariant-ellipsoid certificate for a given ``P`` and
+    ``λ`` (the result of ``_ellipsoid_lmi``): ``κ`` is ``kappa_f`` rounded up, raised by
+    ``ELLIPSOID_KAPPA_BUMPS`` until every invariance matrix factorises. Raises
+    ``ValueError`` when it does not, or when ``λ + κμ > 1`` or a limit fails."""
+    T = _transpose
+    n = len(P)
+    m = len(modes[0][1][0]) if n else 0
+    base = _ceil_sig(Fraction(kappa_f)) if kappa_f > 0 else Fraction(0)
+    for bump in ELLIPSOID_KAPPA_BUMPS:
+        kappa = base * (1 + bump)
+        if lam + kappa * mu > 1:
+            break
+        try:
+            facts = []
+            for A, B in modes:
+                AtP = _matmul(T(A), P)
+                TL = [[lam * P[i][j] - x for j, x in enumerate(row)]
+                      for i, row in enumerate(_matmul(AtP, A))]
+                X = _matmul(AtP, B)
+                Y = _matmul(_matmul(T(B), P), B)
+                M = [TL[i] + [-x for x in X[i]] for i in range(n)] + \
+                    [[-X[j][i] for j in range(n)] + [kappa * (i == j) - Y[i][j]
+                                                      for j in range(m)] for i in range(m)]
+                facts.append(_ldl_psd(M))
+        except ValueError:
+            continue
+        q = lambda X: [[_rat(x) for x in row] for row in X]
+        out_limits = []
+        for name, h, b in lims:
+            N = [[b * b] + h] + [[h[i]] + P[i] for i in range(n)]
+            L, D = _ldl_psd(N)
+            out_limits.append({"name": name, "h": [_rat(x) for x in h], "b2": _rat(b * b),
+                               "L": q(L), "D": [_rat(x) for x in D]})
+        return P, lam, kappa, mu, facts, out_limits
+    raise ValueError("the rounded ellipsoid is not invariant")
+
+
+def _ellipsoid_lmi(modes, limits, mu, starts):
+    """An invariant ellipsoid that contains every start, found by an LMI search: for each
+    rate ``λ`` in ``ELLIPSOID_LMI_RATES``, the ellipsoid method (``_lmi_margin``) looks for
+    ``P`` and ``κ`` with every invariance matrix, every limit matrix and ``1 − sᵀPs`` (each
+    start) positive, and ``λ + κμ ≤ 1``; the largest margin wins. ``P`` is then rounded to
+    fractions and the certificate built exactly (``_ellipsoid_from``). Returns the parts as
+    ``_ellipsoid_core`` does. Raises ``ValueError`` when no such ellipsoid is found."""
+    n = len(modes[0][0])
+    m = len(modes[0][1][0]) if n else 0
+    mu = Fraction(mu)
+    lims = [(name, [Fraction(v) for v in h], Fraction(b)) for name, h, b in limits]
+    fl = lambda X: [[float(x) for x in row] for row in X]
+    fmodes = [(fl(A), fl(B)) for A, B in modes]
+    basis = _sym_basis(n)
+    d = len(basis) + 1                                   # P, then κ
+    zero = lambda r, c: [[0.0] * c for _ in range(r)]
+    scale = max([1.0] + [1.0 / max(1e-300, sum(float(v) ** 2 for v in s0)) for s0 in starts]
+                + [sum(float(v) ** 2 for v in h) / float(b) ** 2 for _, h, b in lims])
+    R = COMMON_BOX * scale
+    Rk = R * (1.0 + max([sum(float(x) ** 2 for row in B for x in row) for _, B in fmodes]))
+    best = None
+    for lam in ELLIPSOID_LMI_RATES:
+        lf = float(lam)
+        lmis = []
+        for A, B in fmodes:
+            Fs = []
+            for E in basis:
+                TL = [[lf * E[i][j] - x for j, x in enumerate(row)]
+                      for i, row in enumerate(_congruence(A, E, A))]
+                X = _congruence(A, E, B) if m else zero(n, 0)
+                Y = _congruence(B, E, B) if m else zero(0, 0)
+                Fs.append([TL[i] + [-x for x in X[i]] for i in range(n)] +
+                          [[-X[j][i] for j in range(n)] + [-y for y in Y[i]] for i in range(m)])
+            Fs.append([[0.0] * (n + m) for _ in range(n)] +
+                      [[0.0] * n + [float(i == j) for j in range(m)] for i in range(m)])
+            lmis.append((zero(n + m, n + m), Fs, True))
+        for _, h, b in lims:
+            F0 = [[float(b * b)] + [float(v) for v in h]] + [[float(v)] + [0.0] * n for v in h]
+            Fs = [[[0.0] * (n + 1)] + [[0.0] + E[i] for i in range(n)] for E in basis]
+            lmis.append((F0, Fs + [zero(n + 1, n + 1)], True))
+        for s0 in starts:
+            sf = [float(v) for v in s0]
+            Fs = [[[-sum(sf[i] * E[i][j] * sf[j] for i in range(n) for j in range(n))]]
+                  for E in basis]
+            lmis.append(([[1.0]], Fs + [[[0.0]]], True))
+        lmis.append(([[1.0 - lf]], [[[0.0]] for _ in basis] + [[[-float(mu)]]], True))
+        lmis.append((zero(n, n), basis + [zero(n, n)], True))                   # P ≽ s I
+        lmis.append(([[R * (i == j) for j in range(n)] for i in range(n)],
+                     [[[-x for x in row] for row in E] for E in basis] + [zero(n, n)], False))
+        lmis.append(([[Rk]], [[[0.0]] for _ in basis] + [[[-1.0]]], False))
+        center = [(R / 2 if i == j else 0.0) for i in range(n) for j in range(i, n)] + [Rk / 2]
+        r = _lmi_margin(d, lmis, center, 2 * max(R, Rk) * math.sqrt(d + 1), COMMON_ENOUGH)
+        if r is not None and r[0] > 0 and (best is None or r[0] > best[0]):
+            best = (r[0], lam, _sym_of(r[1][:-1], n), r[1][-1])
+    if best is None:
+        raise ValueError("no invariant ellipsoid contains every start within the limits "
+                         "(loosen a limit, shrink the starts or the disturbance)")
+    _, lam, Pf, kf = best
+    err = None
+    for Pq in _rounded_symmetric(Pf):
+        if not all(sum(s0[i] * Pq[i][j] * s0[j] for i in range(n) for j in range(n)) <= 1
+                   for s0 in starts):
+            continue
+        try:
+            return _ellipsoid_from(modes, lims, mu, Pq, lam, kf)
+        except ValueError as e:
+            err = e
+    raise ValueError(f"the ellipsoid found does not survive rounding ({err})")
+
+
+def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None,
+                                             starts=()) -> dict:
     """Build a ``dlti-switched-invariant-ellipsoid`` certificate: one ellipsoid ``xᵀPx ≤ 1``
     that ``x[k+1] = A_{s(k)} x[k] + B_{s(k)} w[k]`` never leaves, **whatever the mode at each
     step** and every disturbance with ``|w|² ≤ mu``, with every limit holding in it.
@@ -2033,7 +2207,8 @@ def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None) -> 
     inputs in each); ``limits`` as for ``invariant_ellipsoid_certificate``. The shape is
     ``P`` when given, else the first of the exact solution of ``Σ_m A_mᵀ P A_m − P = −I``,
     each mode's own Lyapunov matrix, and the rounded result of ``common_lyapunov_search``
-    that works. Raises ``ValueError`` when none does (then supply ``P``, for instance from an
+    that works. ``starts`` as for ``invariant_ellipsoid_certificate``: when no such shape
+    contains them, an LMI search (``_ellipsoid_lmi``) looks for one that does. Raises ``ValueError`` when none does (then supply ``P``, for instance from an
     LMI solver, rounded to fractions).
     """
     modes = [(_frac_matrix(A), _frac_matrix(B) if B is not None
@@ -2052,20 +2227,32 @@ def switched_invariant_ellipsoid_certificate(modes, limits=(), mu=0, P=None) -> 
                 shapes.append(f())
             except (ZeroDivisionError, ValueError, StopIteration):
                 pass
-    err = None
-    for P0 in _then_search(shapes, As, P is None):
-        try:
-            P, lam, kappa, mu_, facts, out_limits = _ellipsoid_core(modes, limits, mu, P0,
-                                                                    False)
-        except ValueError as e:
-            err = err or e
-            continue
-        q = lambda X: [[_rat(x) for x in row] for row in X]
-        return {"kind": "dlti-switched-invariant-ellipsoid", "P": q(P), "lambda": _rat(lam),
+    starts = [[Fraction(v) for v in s0] for s0 in starts]
+    q = lambda X: [[_rat(x) for x in row] for row in X]
+
+    def done(core):
+        P, lam, kappa, mu_, facts, out_limits = core
+        cert = {"kind": "dlti-switched-invariant-ellipsoid", "P": q(P), "lambda": _rat(lam),
                 "kappa": _rat(kappa), "mu": _rat(mu_),
                 "modes": [{"A": q(A), "B": q(B), "LM": q(L), "DM": [_rat(x) for x in D]}
                           for (A, B), (L, D) in zip(modes, facts)],
                 "limits": out_limits}
+        if starts:
+            cert["starts"] = q(starts)
+        return cert
+
+    err = None
+    for P0 in _then_search(shapes, As, P is None and not starts):
+        try:
+            core = _ellipsoid_core(modes, limits, mu, P0, False)
+        except ValueError as e:
+            err = err or e
+            continue
+        if all(_inside(core[0], s0) for s0 in starts):
+            return done(core)
+        err = err or ValueError("a start lies outside the ellipsoid of this shape")
+    if starts:
+        return done(_ellipsoid_lmi(modes, limits, mu, starts))
     raise ValueError(f"no common ellipsoid found ({err}); supply a shape P")
 
 

@@ -843,6 +843,15 @@ where
 `e^{−αt}` (`InvariantEllipsoidCert.Valid.decay`, `CTInvariantEllipsoidCert.Valid.decay`).
 `englib-check` reports the verdict `invariant`, the rate, `mu` and each limit with `b`.
 
+**Operating boxes (`starts`, discrete time).** An optional `"starts": [[...], ...]` lists
+states that must lie in the ellipsoid, for instance the corners of a box of operating states;
+each is checked exactly (`sᵀPs ≤ 1`). Since any limit makes `P` positive semidefinite, the
+ellipsoid is convex (`Core.QuadForm.Convex`), so the limits hold from **every state in the
+convex hull of the starts** (`Cert.VerifiedInvariantEllipsoid.hull_limit_le`,
+`Cert.VerifiedSwitchedEllipsoid.hull_limit_le`): four corners cover a whole box of positions
+and speeds. A start outside is refused with
+`starts[j] = (…) is outside the ellipsoid: xᵀPx = v > 1, so nothing is proved from it`.
+
 **Producing one.** `invariant_ellipsoid_certificate(A, B, limits, mu, P=None, continuous=False)`
 (Python, standard library only, exact) takes the closed loop, the disturbance input and a list
 of `(name, h, b)`. The shape `P₀` solves the exact Lyapunov equation (or is given); the largest
@@ -850,12 +859,18 @@ decay rate of that shape is found by bisection with exact `LDLᵀ`; the disturba
 the trace of a Schur complement, rounded up; and `P₀` is scaled so that the ellipsoid touches
 the tightest limit (the largest ellipsoid of this shape). When `μ` is too large for the limits,
 it says so and gives the largest `μ` this shape can certify. `ellipsoid_contains(cert, x)` tells
-whether a starting state is covered.
+whether a starting state is covered. With `starts=[…]` (discrete time), when the ellipsoid of
+the shape `P₀` misses a start, an LMI search in pure Python looks for another shape: for each
+rate `λ = 1 − 1/k` of a grid, the ellipsoid method maximises a common margin of every
+invariance matrix, every limit matrix and every `1 − sᵀPs`; the best `P` is rounded to
+fractions and the certificate built exactly. `switched_invariant_ellipsoid_certificate` takes
+`starts` too.
 
 **Limits.** The claims hold for the linear closed loop inside the ellipsoid: they show that
 the commands never reach saturation from there, not how a saturated system behaves. Nothing is
-claimed for a start outside the ellipsoid. The ellipsoid has the shape of `P₀`; another shape
-may cover more starting states. The disturbance bound is on `|w|²` at every moment, not on its
+claimed for a start outside the ellipsoid. Without `starts`, the ellipsoid has the shape of
+`P₀`; another shape may cover more starting states. With `starts`, the search finds one
+ellipsoid that contains them, not the largest one. The disturbance bound is on `|w|²` at every moment, not on its
 energy.
 
 **Error messages.**

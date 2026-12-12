@@ -6,6 +6,13 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Safe operating regions that contain a whole box of starting states: optional `starts` in
+  `dlti-invariant-ellipsoid` and `dlti-switched-invariant-ellipsoid`, each checked exactly;
+  Lean proves the limits from every state in their convex hull (`Core.QuadForm.Convex`:
+  sublevel sets of a positive semidefinite form are convex). When the default ellipsoid misses
+  a start, the producers search for another shape with an LMI solved in pure Python (the
+  ellipsoid method, shared with `common_lyapunov_search`). The cart example certifies the box
+  `|x| ≤ 1 m`, `|v| ≤ 0.5 m/s`, which the default ellipsoid misses.
 - `englib.lyapunov(modes, P)`: stability of one system, or of a switched system whatever the
   mode at each step, from a Lyapunov matrix found by any LMI solver. `P` is rounded to
   fractions and the rate chosen exactly for it; claiming the solver's own optimal rate is

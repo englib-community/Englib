@@ -361,6 +361,7 @@ public import Englib.Core.Poly3
 public import Englib.Core.PolyTri
 public import Englib.Core.Potential
 public import Englib.Core.QuadForm
+public import Englib.Core.QuadForm.Convex
 public import Englib.Core.QuadForm.Deriv
 public import Englib.Core.Redundancy
 public import Englib.Core.Reliability

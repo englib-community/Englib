@@ -26,8 +26,13 @@ sequence, with one invariance factorisation per mode (`Englib.Control.InvariantE
   "lambda": {...}, "kappa": {...}, "mu": {...},
   "LM": [[...]], "DM": [...],
   "limits": [ { "name": "motor command", "h": [...], "b2": {...},
-                "L": [[...]], "D": [...] } ] }
+                "L": [[...]], "D": [...] } ],
+  "starts": [[...], [...]] }
 ```
+
+The optional `starts` (discrete time only) lists states that must lie in the ellipsoid
+(`sᵀPs ≤ 1`, checked exactly), for instance the corners of a box of operating states: the
+limits then hold from every state in their convex hull.
 
 (`"alpha"` instead of `"lambda"` in continuous time). `A` is the closed-loop matrix (for a
 state feedback `u = K x`, `A = A_plant + B_u K`, and the rows of `K` are the limits on the
@@ -51,6 +56,8 @@ commands); `B` is the disturbance input (zero columns for none). `M = LM·diag(D
 * `Cert.VerifiedCTInvariantEllipsoid.limit_le`: over `ℝ`, the same for every `t ≥ 0`.
 * `Cert.VerifiedSwitchedEllipsoid.limit_le`: the same at every step, for every switching
   sequence.
+* `Cert.VerifiedInvariantEllipsoid.hull_limit_le`, `Cert.VerifiedSwitchedEllipsoid.hull_limit_le`:
+  the same from every state in the convex hull of the `starts`.
 
 ## Tags
 
@@ -99,6 +106,8 @@ structure InvariantEllipsoidLit where
   DM : Array RatLit
   /-- The limits. -/
   limits : Array EllipsoidLimitLit
+  /-- Optional states that must lie in the ellipsoid, each of length `n`. -/
+  starts : Option (Array (Array RatLit)) := none
   deriving FromJson, ToJson, Repr, Inhabited
 
 /-- Raw (untrusted) continuous-time invariant-ellipsoid certificate. -/
@@ -128,7 +137,7 @@ structure CTInvariantEllipsoidLit where
 /-- The continuous certificate in the discrete reader's form (the rate in `lambda`), to share
 the shape checks. -/
 def CTInvariantEllipsoidLit.toCommon (c : CTInvariantEllipsoidLit) : InvariantEllipsoidLit :=
-  ⟨c.kind, c.A, c.B, c.P, c.alpha, c.kappa, c.mu, c.LM, c.DM, c.limits⟩
+  ⟨c.kind, c.A, c.B, c.P, c.alpha, c.kappa, c.mu, c.LM, c.DM, c.limits, none⟩
 
 /-- One mode of a switched closed loop: its matrices and its invariance factorisation. -/
 structure EllipsoidModeLit where
@@ -158,6 +167,8 @@ structure SwitchedEllipsoidLit where
   modes : Array EllipsoidModeLit
   /-- The limits. -/
   limits : Array EllipsoidLimitLit
+  /-- Optional states that must lie in the ellipsoid, each of length `n`. -/
+  starts : Option (Array (Array RatLit)) := none
   deriving FromJson, ToJson, Repr
 
 /-- A verified discrete-time invariant-ellipsoid certificate. -/
@@ -176,6 +187,10 @@ structure VerifiedInvariantEllipsoid where
   cert : InvariantEllipsoidCert (Fin n) (Fin m) (Fin q) ℚ
   /-- **Proof** of validity. -/
   valid : cert.Valid G
+  /-- The given starting states. -/
+  starts : List (Fin n → ℚ)
+  /-- **Proof** that each is in the ellipsoid. -/
+  hstarts : ∀ s ∈ starts, quadForm cert.P s ≤ 1
 
 /-- From `xᵀPx ≤ 1`, with `|w[k]|² ≤ μ` at every step, every limit holds at every step. -/
 theorem VerifiedInvariantEllipsoid.limit_le (V : VerifiedInvariantEllipsoid)
@@ -183,6 +198,14 @@ theorem VerifiedInvariantEllipsoid.limit_le (V : VerifiedInvariantEllipsoid)
     (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu) (j : Fin V.q) (k : ℕ) :
     (V.cert.H j ⬝ᵥ V.G.traj x₀ w k) ^ 2 ≤ V.cert.b2 j :=
   V.valid.limit_le h0 hw j k
+
+/-- From every state in the convex hull of the `starts`, with `|w[k]|² ≤ μ` at every step,
+every limit holds at every step. -/
+theorem VerifiedInvariantEllipsoid.hull_limit_le (V : VerifiedInvariantEllipsoid)
+    {x₀ : Fin V.n → ℚ} (hx : x₀ ∈ convexHull ℚ {s | s ∈ V.starts}) {w : ℕ → Fin V.m → ℚ}
+    (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu) (j : Fin V.q) (k : ℕ) :
+    (V.cert.H j ⬝ᵥ V.G.traj x₀ w k) ^ 2 ≤ V.cert.b2 j :=
+  V.valid.limit_le_of_mem_convexHull (fun s hs => V.hstarts s hs) hx hw j k
 
 /-- A verified continuous-time invariant-ellipsoid certificate. -/
 structure VerifiedCTInvariantEllipsoid where
@@ -227,6 +250,10 @@ structure VerifiedSwitchedEllipsoid where
   cert : SwitchedInvariantEllipsoidCert (Fin r) (Fin n) (Fin m) (Fin q) ℚ
   /-- **Proof** of validity. -/
   valid : cert.Valid G
+  /-- The given starting states. -/
+  starts : List (Fin n → ℚ)
+  /-- **Proof** that each is in the ellipsoid. -/
+  hstarts : ∀ s ∈ starts, quadForm cert.P s ≤ 1
 
 /-- From `xᵀPx ≤ 1`, for every switching sequence and every disturbance with `|w[k]|² ≤ μ`,
 every limit holds at every step. -/
@@ -236,6 +263,15 @@ theorem VerifiedSwitchedEllipsoid.limit_le (V : VerifiedSwitchedEllipsoid) {s : 
     (h0 : quadForm V.cert.P (x 0) ≤ 1) (j : Fin V.q) (k : ℕ) :
     (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
   V.valid.limit_le hx hw h0 j k
+
+/-- From every `x[0]` in the convex hull of the `starts`, for every switching sequence and
+every disturbance with `|w[k]|² ≤ μ`, every limit holds at every step. -/
+theorem VerifiedSwitchedEllipsoid.hull_limit_le (V : VerifiedSwitchedEllipsoid)
+    {s : ℕ → Fin V.r} {x : ℕ → Fin V.n → ℚ} {w : ℕ → Fin V.m → ℚ}
+    (hx : ∀ k, x (k + 1) = (V.G (s k)).step (x k) (w k)) (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu)
+    (h0 : x 0 ∈ convexHull ℚ {s | s ∈ V.starts}) (j : Fin V.q) (k : ℕ) :
+    (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
+  V.valid.limit_le_of_mem_convexHull (fun s hs => V.hstarts s hs) hx hw h0 j k
 
 section Parse
 
@@ -343,6 +379,23 @@ def ellipsoidDiagnostic {n m : ℕ} (M : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin
         (try a slower {rate}, or another P)"
     | none => none
 
+/-- Read the optional starting states and check that each lies in the ellipsoid of `P`; the
+refusal names the first that does not. -/
+def checkStarts (n : ℕ) (P : Matrix (Fin n) (Fin n) ℚ)
+    (starts : Option (Array (Array RatLit))) : Except String (List (Fin n → ℚ)) := do
+  let rows := starts.getD #[]
+  for j in [0:rows.size] do
+    checkVector s!"starts[{j}]" rows[j]! n
+  let pts : List (Fin n → ℚ) := rows.toList.map fun row i => vecEntry row i
+  for (x, j) in pts.zip (List.range pts.length) do
+    let v := quadForm P x
+    unless v ≤ 1 do
+      let shown := ", ".intercalate ((List.finRange n).map fun i => ellipsoidApprox (x i))
+      throw s!"starts[{j}] = ({shown}) is outside the ellipsoid: xᵀPx = {v} ≈ \
+        {ellipsoidApprox v} > 1, so nothing is proved from it (a larger region, a smaller \
+        disturbance or looser limits may include it)"
+  pure pts
+
 /-- Validate a raw discrete-time invariant-ellipsoid certificate. -/
 def verifyInvariantEllipsoid (c : InvariantEllipsoidLit) :
     Except String VerifiedInvariantEllipsoid := do
@@ -367,7 +420,11 @@ def verifyInvariantEllipsoid (c : InvariantEllipsoidLit) :
   checkEllipsoidLimits e
   let cert : InvariantEllipsoidCert (Fin e.n) (Fin e.m) (Fin e.q) ℚ :=
     ⟨e.P, lam, kappa, mu, e.L, e.D, e.H, e.b2, e.Lb, e.Db⟩
-  if h : cert.Valid e.G then pure ⟨e.n, e.m, e.q, e.names, e.G, cert, h⟩
+  let ss ← checkStarts e.n e.P c.starts
+  if h : cert.Valid e.G then
+    if hs : ∀ s ∈ ss, quadForm cert.P s ≤ 1 then
+      pure ⟨e.n, e.m, e.q, e.names, e.G, cert, h, ss, hs⟩
+    else throw "a start is outside the ellipsoid (internal)"
   else throw "certificate invalid"
 
 /-- Validate a raw continuous-time invariant-ellipsoid certificate. -/
@@ -406,7 +463,7 @@ def verifySwitchedEllipsoid (c : SwitchedEllipsoidLit) :
   if r = 0 then throw "modes: at least one mode is needed"
   let lit (md : EllipsoidModeLit) : InvariantEllipsoidLit :=
     ⟨"dlti-invariant-ellipsoid", md.A, md.B, c.P, c.lambda, c.kappa, c.mu, md.LM, md.DM,
-      c.limits⟩
+      c.limits, none⟩
   for j in [0:r] do
     match verifyInvariantEllipsoid (lit c.modes[j]!) with
     | .ok _ => pure ()
@@ -429,7 +486,11 @@ def verifySwitchedEllipsoid (c : SwitchedEllipsoidLit) :
     ⟨e.P, c.lambda.toRat, c.kappa.toRat, c.mu.toRat,
       fun j a b => entry (md j).LM (idx a) (idx b), fun j a => vecEntry (md j).DM (idx a),
       e.H, e.b2, e.Lb, e.Db⟩
-  if h : cert.Valid G then pure ⟨n, m, r, e.q, e.names, G, cert, h⟩
+  let ss ← checkStarts n e.P c.starts
+  if h : cert.Valid G then
+    if hs : ∀ s ∈ ss, quadForm cert.P s ≤ 1 then
+      pure ⟨n, m, r, e.q, e.names, G, cert, h, ss, hs⟩
+    else throw "a start is outside the ellipsoid (internal)"
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifySwitchedEllipsoid` it. -/

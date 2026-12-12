@@ -1128,25 +1128,27 @@ def run (args : List String) : IO UInt32 := do
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"
     else if kind == "dlti-invariant-ellipsoid" || kind == "ctlti-invariant-ellipsoid" then
-      let res : Except String (ℚ × ℚ × ℕ × ℕ × List (String × ℚ)) :=
+      let res : Except String (ℚ × ℚ × ℕ × ℕ × List (String × ℚ) × ℕ) :=
         if kind == "dlti-invariant-ellipsoid" then
           (verifyInvariantEllipsoidJson contents).map fun V => (V.cert.lam, V.cert.mu, V.n, V.m,
-            (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j))
+            (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)), V.starts.length)
         else (verifyCTInvariantEllipsoidJson contents).map fun V => (V.cert.alpha, V.cert.mu,
-            V.n, V.m, (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j))
+            V.n, V.m, (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)), 0)
       match res with
-      | .ok (rate, mu, n, m, lims) =>
+      | .ok (rate, mu, n, m, lims, ns) =>
         let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
         let (when, rname) := if kind == "dlti-invariant-ellipsoid" then
             ("at every step", "lambda") else ("at every time", "alpha")
         let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
         report true [("kind", kind), ("verdict", "invariant"), ("states", n),
-          ("disturbances", m), (rname, toString rate), ("mu", toString mu),
+          ("disturbances", m), (rname, toString rate), ("mu", toString mu), ("starts", ns),
           ("limits", toJson (lims.map fun (nm, b2) =>
             Json.mkObj [("name", nm), ("b2", toString b2), ("bApprox", toJson (sq b2))]))]
           (s!"  (invariant: a state that starts in x'Px ≤ 1 stays in it {when}, for every " ++
             s!"disturbance with |w|² ≤ mu = {mu}, and there " ++
             (if lims.isEmpty then "no limit was given" else limText) ++
+            (if ns = 0 then "" else s!"; the {ns} given starts lie in it, so these limits " ++
+              "hold from every state in their convex hull") ++
             s!"; {rname} = {rate}, states = {n}, disturbances = {m})")
       | .error e =>
         failed := true
@@ -1157,8 +1159,9 @@ def run (args : List String) : IO UInt32 := do
         let lims := (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j)
         let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
         let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
+        let ns := V.starts.length
         report true [("kind", kind), ("verdict", "invariant-under-switching"),
-          ("states", V.n), ("disturbances", V.m), ("modes", V.r),
+          ("states", V.n), ("disturbances", V.m), ("modes", V.r), ("starts", ns),
           ("lambda", toString V.cert.lam), ("mu", toString V.cert.mu),
           ("limits", toJson (lims.map fun (nm, b2) =>
             Json.mkObj [("name", nm), ("b2", toString b2), ("bApprox", toJson (sq b2))]))]
@@ -1166,6 +1169,8 @@ def run (args : List String) : IO UInt32 := do
             s!"x'Px ≤ 1 stays in it at every step, whatever the mode, for every " ++
             s!"disturbance with |w|² ≤ mu = {V.cert.mu}, and there " ++
             (if lims.isEmpty then "no limit was given" else limText) ++
+            (if ns = 0 then "" else s!"; the {ns} given starts lie in it, so these limits " ++
+              "hold from every state in their convex hull") ++
             s!"; lambda = {V.cert.lam}, modes = {V.r}, states = {V.n})")
       | .error e =>
         failed := true

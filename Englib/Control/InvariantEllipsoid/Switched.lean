@@ -121,6 +121,17 @@ theorem Valid.limit_le (h : c.Valid G) {s : ℕ → μ} {x : ℕ → σ → K}
   have h2 := h.traj_le hx hw h0 k
   nlinarith [mul_le_mul_of_nonneg_left h2 hb.le]
 
+/-- **The limits hold from every start in the hull of a few**, for every switching sequence:
+if every point of `S` is in the ellipsoid, the same conclusion as `Valid.limit_le` holds from
+every `x[0]` in the convex hull of `S`. -/
+theorem Valid.limit_le_of_mem_convexHull (h : c.Valid G) {S : Set (σ → K)}
+    (hS : ∀ s ∈ S, quadForm c.P s ≤ 1) {s : ℕ → μ} {x : ℕ → σ → K}
+    {w : ℕ → ι → K} (hx : ∀ k, x (k + 1) = (G (s k)).step (x k) (w k))
+    (hw : ∀ k, w k ⬝ᵥ w k ≤ c.mu) (h0 : x 0 ∈ convexHull K S) (j : β) (k : ℕ) :
+    (c.H j ⬝ᵥ x k) ^ 2 ≤ c.b2 j :=
+  h.limit_le hx hw (quadForm_le_of_mem_convexHull
+    (quadForm_nonneg_of_limitMatrix ((h (s 0)).2.2.2.2 j).2) hS h0) j k
+
 end SwitchedInvariantEllipsoidCert
 
 end StateSpace

@@ -206,11 +206,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     time and average dwell time, dwell time with disturbances, invariant ellipsoids for
     switched systems with disturbances, and a dependency-free search for common Lyapunov
     matrices;
-  - invariant ellipsoids: polytopic limits from several shapes, an LMI producer that
-    maximises the region (invariant ellipsoids with limits on commands and states under
-    bounded disturbances, `H∞`, `H₂`, passivity and stability certificates, in discrete and
-    continuous time, are done);
-  - notebook section rationalising a floating-point LMI solution;
+  - invariant ellipsoids: polytopic regions from several shapes, starts in continuous time,
+    the largest region (invariant ellipsoids with limits on commands and states under bounded
+    disturbances, a whole box of starting states through an LMI search in pure Python, `H∞`,
+    `H₂`, passivity and stability certificates, in discrete and continuous time, are done);
 - **Cert**:
   - code generator: `cert.json → Generated/Design.lean` with a
     `decide +kernel` theorem, for kernel-level checking in CI;

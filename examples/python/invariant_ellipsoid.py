@@ -28,6 +28,11 @@ Systems:
 * ``cart_payload``: the cart picks up and drops a payload at any step, so its mass is 1 kg or
   2 kg, chosen by nobody (``dlti-switched-invariant-ellipsoid``): one ellipsoid works for both
   masses, whatever the sequence, with a smaller disturbance ``W_PAYLOAD``.
+* ``cart_operating_box``: the cart must handle every start in a box of positions and speeds,
+  ``|x| ≤ BOX_POSITION`` and ``|v| ≤ BOX_SPEED``. The ellipsoid of the default shape misses
+  its corners; the producer then searches for another shape (an LMI, solved in pure Python)
+  that contains the four corners. Lean proves the limits from every state in their convex
+  hull, which is the whole box.
 
 Usage:
     python3 invariant_ellipsoid.py            # build, check, print a summary
@@ -63,6 +68,9 @@ VOLT_MAX = F(12)
 ANGLE_MAX = F(1)
 TORQUE_MAX = F(1, 4)              # disturbance bound (per unit inertia)
 TAMPER = F(4, 5)                  # the tampered certificate claims a speed limit 20 % lower
+BOX_POSITION = F(1)               # operating box of the cart: |x| ≤ 1 m ...
+BOX_SPEED = F(1, 2)               # ... and |v| ≤ 0.5 m/s
+OUTSIDE = [F(3, 2), F(0)]         # a start the tampered certificate adds: 1.5 m, at rest
 
 
 def cart(mass=F(1)):
@@ -107,6 +115,16 @@ def main() -> int:
     print(f"cart with a payload picked up and dropped at any step: |u| ≤ {U_MAX} N and "
           f"|v| ≤ {V_MAX} m/s for disturbances up to {W_PAYLOAD} N; the ellipsoid reaches "
           f"{reach(c, 0):.3f} m, {reach(c, 1):.3f} m/s")
+    corners = [[sx * BOX_POSITION, sv * BOX_SPEED] for sx in (1, -1) for sv in (1, -1)]
+    print(f"operating box |x| ≤ {float(BOX_POSITION)} m, |v| ≤ {float(BOX_SPEED)} m/s: "
+          f"the default ellipsoid covers "
+          f"{sum(ellipsoid_contains(good['cart'], x) for x in corners)} of its 4 corners")
+    good["cart_operating_box"] = certificate(
+        A, B, [("motor force", GAIN, U_MAX), ("speed", [0, 1], V_MAX)], mu=W_MAX * W_MAX,
+        starts=corners)
+    c = good["cart_operating_box"]
+    print(f"  another ellipsoid, found by an LMI search, contains all 4 (it reaches "
+          f"{reach(c, 0):.3f} m, {reach(c, 1):.3f} m/s): the limits hold from the whole box")
     c = good["positioner"]
     print(f"positioner: |u| ≤ {VOLT_MAX} V and |θ| ≤ {ANGLE_MAX} rad for every t ≥ 0; the "
           f"ellipsoid reaches {reach(c, 0):.3f} rad, {reach(c, 1):.3f} rad/s")
@@ -127,6 +145,9 @@ def main() -> int:
     c["modes"][1]["A"] = [[rat(x) for x in row] for row in A]
     c["modes"][1]["B"] = [[rat(x) for x in row] for row in B]
     bad["payload_too_heavy"] = c  # the certificate reused for a 4 kg cart
+    c = copy.deepcopy(good["cart_operating_box"])
+    c["starts"].append([rat(x) for x in OUTSIDE])
+    bad["start_outside"] = c  # claims a start at 1.5 m too
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(tampered) {k}" for k in bad]
     ok_all = True

@@ -175,7 +175,7 @@ NOT PROVED  the solver's P with its own rate 0.7915843
 PROVED      the solver's P, rounded, with the rate chosen exactly
             exponentially stable for every switching sequence: rho ≈ 0.791585
 PROVED      no solver, Englib finds P
-            exponentially stable for every switching sequence: rho ≈ 0.791604
+            exponentially stable for every switching sequence: rho ≈ 0.791602
 ```
 
 ## What a check gives back

@@ -1130,6 +1130,15 @@ def halfIE : StateSpace.InvariantEllipsoidCert (Fin 1) (Fin 1) (Fin 1) ℚ where
 /-- Kernel-checked validity. -/
 theorem halfIE_valid : halfIE.Valid halfPlant := by decide +kernel
 
+open Matrix in
+/-- From every start between `−1` and `1` (the convex hull of the two ends, both on the
+boundary `x² = 1`), the limit `x² ≤ 1` holds at every step. -/
+example {x₀ : Fin 1 → ℚ} (hx : x₀ ∈ convexHull ℚ {![1], ![-1]}) {w : ℕ → Fin 1 → ℚ}
+    (hw : ∀ k, w k ⬝ᵥ w k ≤ halfIE.mu) (k : ℕ) :
+    (halfIE.H 0 ⬝ᵥ halfPlant.traj x₀ w k) ^ 2 ≤ halfIE.b2 0 :=
+  halfIE_valid.limit_le_of_mem_convexHull (S := {![1], ![-1]})
+    (by rintro s (rfl | rfl) <;> decide +kernel) hx hw 0 k
+
 /-- Hence, from `x₀² ≤ 1` and `|w[k]|² ≤ 1/4`, `x[k]² ≤ 1` at every step. -/
 example {x₀ : Fin 1 → ℚ} (h0 : quadForm halfIE.P x₀ ≤ 1) {w : ℕ → Fin 1 → ℚ}
     (hw : ∀ k, w k ⬝ᵥ w k ≤ halfIE.mu) (k : ℕ) :

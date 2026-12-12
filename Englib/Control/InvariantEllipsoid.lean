@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Matrix.Block
 public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.QuadForm
+public import Englib.Core.QuadForm.Convex
 
 /-!
 # Invariant ellipsoids: a safe operating region with limits on inputs and states
@@ -149,6 +150,15 @@ theorem sq_le_of_limitMatrix [LinearOrder K] [IsStrictOrderedRing K] [DecidableE
   have h2 : (h ⬝ᵥ x) ^ 2 / b2 ≤ quadForm P x := by linarith
   rwa [div_le_iff₀ hb, mul_comm] at h2
 
+/-- **A limit matrix makes `P` positive semidefinite**: its lower-right block is `P`. -/
+theorem quadForm_nonneg_of_limitMatrix [LinearOrder K] [IsStrictOrderedRing K] [DecidableEq σ]
+    {P : Matrix σ σ K} {h : σ → K} {b2 : K} {L : Matrix (Unit ⊕ σ) (Unit ⊕ σ) K}
+    {D : Unit ⊕ σ → K} (hN : PSDCert (limitMatrix P h b2) L D) (x : σ → K) :
+    0 ≤ quadForm P x := by
+  have := hN.nonneg (Sum.elim (fun _ => 0) x)
+  rw [quadForm_limitMatrix] at this
+  simpa using this
+
 end StateSpace
 
 end Limit
@@ -235,6 +245,18 @@ theorem Valid.limit_le (h : c.Valid G) {x₀ : σ → K} (h0 : quadForm c.P x₀
   have h1 := sq_le_of_limitMatrix hN hb (G.traj x₀ w k)
   have h2 := h.traj_le h0 hw k
   nlinarith [mul_le_mul_of_nonneg_left h2 hb.le]
+
+omit [Fintype β] in
+/-- **The limits hold from every start in the hull of a few**: if every point of `S` is in the
+ellipsoid (`sᵀPs ≤ 1`), then from every `x₀` in the convex hull of `S`, for every disturbance
+with `|w[k]|² ≤ μ`, `(h_j · x[k])² ≤ b_j²` at every step. For instance, the corners of a box
+of starting states cover the whole box. -/
+theorem Valid.limit_le_of_mem_convexHull (h : c.Valid G) {S : Set (σ → K)}
+    (hS : ∀ s ∈ S, quadForm c.P s ≤ 1) {x₀ : σ → K} (hx : x₀ ∈ convexHull K S)
+    {w : ℕ → ι → K} (hw : ∀ k, w k ⬝ᵥ w k ≤ c.mu) (j : β) (k : ℕ) :
+    (c.H j ⬝ᵥ G.traj x₀ w k) ^ 2 ≤ c.b2 j :=
+  h.limit_le (quadForm_le_of_mem_convexHull
+    (quadForm_nonneg_of_limitMatrix (h.2.2.2.2 j).2) hS hx) hw j k
 
 omit [Fintype β] in
 /-- **Decay without disturbance**: `V(x[k]) ≤ λᵏ V(x₀)`. -/
