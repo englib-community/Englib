@@ -1,0 +1,1 @@
+{"kind": "rankine-cycle", "pressure": {"num": 69, "den": 10}, "steamTemperature": {"num": 11263, "den": 20}, "condenserTemperature": {"num": 6263, "den": 20}, "dryness": {"num": 4, "den": 5}, "feedTemperature": {"num": 6283, "den": 20}, "flow": {"num": 500, "den": 1}, "minPower": {"num": 340000, "den": 1}, "minEfficiency": {"num": 13, "den": 50}}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/rankine-cycle.schema.json",
+  "title": "Englib rankine-cycle certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "pressure",
+    "steamTemperature",
+    "condenserTemperature",
+    "dryness",
+    "feedTemperature",
+    "flow",
+    "minPower",
+    "minEfficiency"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "rankine-cycle"
+    },
+    "pressure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Boiler pressure, MPa."
+    },
+    "steamTemperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Steam temperature at the turbine inlet, K."
+    },
+    "condenserTemperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Condenser temperature, K."
+    },
+    "dryness": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Dryness at the turbine outlet, from 0 to 1."
+    },
+    "feedTemperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Feed water temperature after the pump, K."
+    },
+    "flow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Water flow, kg/s."
+    },
+    "minPower": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest net power claimed, kW."
+    },
+    "minEfficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest efficiency claimed, a fraction (0.3 for 30%)."
+    }
+  }
+}
