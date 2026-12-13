@@ -117,7 +117,7 @@ def verifyLevelling (c : LevellingLit) : Except String VerifiedLevelling := do
     unless decide (0 < L) do throw "lengths: the loop has no length"
     unless decide (0 ≤ k) do throw "coefficient: must not be negative"
     let m := Levelling.misclosure d
-    throw s!"misclosure: the loop does not close by {showShort (m * 1000)} mm, more than the \
+    throw s!"misclosure: the loop misses closing by {showShort (|m| * 1000)} mm, more than the \
       tolerance of {showShort (k * 1000)} mm × √{showShort L} km (about \
       {showShort (k * 1000 * SqrtBounds.hi L)} mm). The loop must be measured again"
 
