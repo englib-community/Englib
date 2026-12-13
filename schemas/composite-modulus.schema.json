@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/composite-modulus.schema.json",
+  "title": "Englib composite-modulus certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "phases",
+    "minModulus"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "composite-modulus"
+    },
+    "minModulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest modulus claimed (for the Reuss estimate)."
+    },
+    "maxModulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest modulus claimed (for the Voigt estimate; optional)."
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "fraction",
+          "modulus"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "fraction": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Volume fraction (the fractions add up to 1)."
+          },
+          "modulus": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Modulus of the phase."
+          }
+        }
+      }
+    }
+  }
+}

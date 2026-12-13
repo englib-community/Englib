@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/weibull-survival.schema.json",
+  "title": "Englib weibull-survival certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "referenceVolume",
+    "referenceStress",
+    "weibullModulus",
+    "volume",
+    "stress",
+    "minSurvival"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "weibull-survival"
+    },
+    "referenceVolume": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Volume of the test samples, V0."
+    },
+    "referenceStress": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Stress at which the samples hold with chance 1/e, sigma0 (same unit as stress)."
+    },
+    "volume": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Volume of the part under stress (same unit as referenceVolume)."
+    },
+    "stress": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Stress in the part, the same everywhere."
+    },
+    "minSurvival": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest chance of survival claimed (a fraction)."
+    },
+    "weibullModulus": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Weibull modulus m (a whole number)."
+    }
+  }
+}

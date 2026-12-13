@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/creep-strain.schema.json",
+  "title": "Englib creep-strain certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "stress",
+    "modulus",
+    "timeConstant",
+    "time",
+    "maxStrain"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "creep-strain"
+    },
+    "stress": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Constant stress."
+    },
+    "modulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Modulus E of the spring (same unit as stress)."
+    },
+    "timeConstant": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time constant tau."
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time until which the claim holds (same unit)."
+    },
+    "maxStrain": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest strain claimed."
+    }
+  }
+}
