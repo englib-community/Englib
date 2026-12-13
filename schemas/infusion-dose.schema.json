@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/infusion-dose.schema.json",
+  "title": "Englib infusion-dose certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rate",
+    "concentration",
+    "weight",
+    "hours",
+    "minDose",
+    "maxDose"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "infusion-dose"
+    },
+    "rate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Pump rate, mL/h."
+    },
+    "concentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Concentration, mg/mL."
+    },
+    "weight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Body weight, kg."
+    },
+    "hours": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time, h."
+    },
+    "minDose": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest dose claimed, mg/kg."
+    },
+    "maxDose": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest dose claimed, mg/kg."
+    }
+  }
+}

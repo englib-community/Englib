@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ultrasound-echo.schema.json",
+  "title": "Englib ultrasound-echo certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "impedance1",
+    "impedance2",
+    "maxEcho"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "ultrasound-echo"
+    },
+    "impedance1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acoustic impedance of the first material."
+    },
+    "impedance2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acoustic impedance of the second material (same unit)."
+    },
+    "maxEcho": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest share of the energy claimed sent back."
+    }
+  }
+}

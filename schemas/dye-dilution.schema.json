@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dye-dilution.schema.json",
+  "title": "Englib dye-dilution certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "dose",
+    "step",
+    "samples",
+    "minFlow",
+    "maxFlow"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "dye-dilution"
+    },
+    "dose": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Indicator injected, mg."
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time between samples, s."
+    },
+    "minFlow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest flow claimed, L/s."
+    },
+    "maxFlow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest flow claimed, L/s."
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Concentrations sampled, mg/L, recirculation removed."
+    }
+  }
+}
