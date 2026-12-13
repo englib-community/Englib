@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/hull-girder.schema.json",
+  "title": "Englib hull-girder certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "cases",
+    "sectionModulus",
+    "allowedStress"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "hull-girder"
+    },
+    "sectionModulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Section modulus, m³."
+    },
+    "allowedStress": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Allowed stress, Pa."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "stillWater",
+          "wave"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stillWater": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Still-water bending moment, N·m."
+          },
+          "wave": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Wave bending moment, N·m."
+          }
+        }
+      }
+    }
+  }
+}

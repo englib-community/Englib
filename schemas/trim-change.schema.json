@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/trim-change.schema.json",
+  "title": "Englib trim-change certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "weights",
+    "levers",
+    "mct",
+    "maxChange"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "trim-change"
+    },
+    "mct": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Moment to change trim by one centimetre, t·m/cm."
+    },
+    "maxChange": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest trim change claimed, cm."
+    },
+    "weights": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Weights, t (negative when removed)."
+    },
+    "levers": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Levers from the centre of flotation, m, positive forward (one per weight)."
+    }
+  }
+}
