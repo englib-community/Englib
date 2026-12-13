@@ -82,7 +82,7 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 - [ ] docstrings for all new public declarations, including scope/limitations
 - [ ] a test in `Tests/` (a `decide +kernel` example or a `#guard`)
 - [ ] docs updated (the field's page in `docs/fields/`, `docs/`, `CHANGELOG.md`)
-- [ ] if the certificate format changed: `docs/certificate-format.md`, the JSON
+- [ ] if the certificate format changed: its page `docs/kinds/<kind>.md`, the JSON
       schema, and all language examples updated
 
 ## Labels

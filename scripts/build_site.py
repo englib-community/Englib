@@ -44,6 +44,9 @@ PAGES = {  # source -> (output, navigation title or None)
 # One page per field (docs/fields/*.md), linked from the overview on the home page.
 PAGES.update({f"docs/fields/{p.name}": (f"field-{p.stem}.html", None)
               for p in sorted((ROOT / "docs" / "fields").glob("*.md"))})
+# One page per certificate kind (docs/kinds/*.md), linked from the certificate format page.
+PAGES.update({f"docs/kinds/{p.name}": (f"kind-{p.stem}.html", None)
+              for p in sorted((ROOT / "docs" / "kinds").glob("*.md"))})
 
 CSS = """
 body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0;

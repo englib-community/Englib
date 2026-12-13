@@ -17,5 +17,5 @@
 - [ ] every definition and theorem has a docstring stating meaning, assumptions and limitations
 - [ ] tests added in `Tests/`
 - [ ] docs / CHANGELOG updated; DISCLAIMER updated if the scope of a claim changed
-- [ ] certificate format changes reflected in `docs/certificate-format.md`, the schema and all examples
+- [ ] certificate format changes reflected in its page `docs/kinds/<kind>.md`, the schema and all examples
 - [ ] commits signed off (`git commit -s`, Developer Certificate of Origin)

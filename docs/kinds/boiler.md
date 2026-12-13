@@ -1,0 +1,19 @@
+# Boiler and turbine certificates
+
+| `kind` | Claim |
+|---|---|
+| `"boiler"` | a heat power turns a steam flow of feed water into steam (IAPWS-IF97 values) |
+| `"turbine"` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) |
+
+A `boiler` certificate gives `feedPressure`, `feedTemperature`, `steamPressure`,
+`steamTemperature` (MPa, K), `flow` (kg/s), `heat` (kW) and a relative `tolerance`. A `turbine`
+certificate gives `inPressure`, `inTemperature`, `outPressure`, `outTemperature`, `flow`, `power`
+and `tolerance`. Schemas: [`schemas/boiler.schema.json`](../../schemas/boiler.schema.json),
+[`schemas/turbine.schema.json`](../../schemas/turbine.schema.json); definitions:
+`Englib/Core/SteamBalance.lean`, `Englib/Cert/Core/SteamBalance.lean`.
+
+**What it proves**: the water states are in range (liquid feed water in region 1, steam in region 2
+of IAPWS-IF97), and flow times enthalpy difference is within the tolerance of the heat or power.
+A `turbine` must also pass the **second law**: the entropy of the steam may not fall (Englib
+bounds it exactly; see `Core.SteamEntropy`). Wet steam is handled by `wet-turbine`. Heat losses
+are not modelled.

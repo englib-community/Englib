@@ -100,7 +100,7 @@ NOT PROVED  with speeds up to 2 m/s: 9.68 m or more at lam = 0.019, v = 2.
 ```
 
 For a whole water network (reservoirs, loops, demands), use the
-[`pipe-network` certificate](certificate-format.md): Englib checks that the flows balance at
+[`pipe-network` certificate](kinds/pipe-network.md): Englib checks that the flows balance at
 every node and that the head losses match the pipes.
 
 ## Does this building sway or vibrate too much?

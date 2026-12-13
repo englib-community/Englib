@@ -23,7 +23,7 @@ Goal: a complete, general and useful community library. Public repository:
   helpers); each module lists its exports in `__all__`, and `__init__.py` is generated from them. `examples/{python,cpp,fortran,java,rust,typescript}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
 - `docs/organization.md` (layout, module template), `docs/roadmap.md`,
-  `docs/certificate-format.md`, `docs/paper/`.
+  `docs/certificate-format.md` (general rules; one page per kind in `docs/kinds/`), `docs/paper/`.
 
 ## Rules (CONTRIBUTING.md has the full list)
 
@@ -70,9 +70,11 @@ Actions for full runs.
 
 - New module: give it a `## Field` section, run `regen.py`, add a test in `Tests/`, update the
   field's table in `docs/fields/`, `docs/organization.md`,
-  `docs/architecture.md` and `CHANGELOG.md`.
+  `docs/architecture.md`, and a fragment in `changelog.d/`.
 - New certificate kind: also its handler and help line at the end of its own checker module (copy
-  the section of a similar module; `Check.lean` is never touched, `regen.py` updates the registry), schema (shared pieces from `schemas/common.schema.json`), `docs/certificate-format.md`,
+  the section of a similar module; `Check.lean` is never touched, `regen.py` updates the
+  registry), schema (shared pieces from `schemas/common.schema.json`), its page
+  `docs/kinds/<kind>.md` (title, then the table `| `kind` | Claim |`; `regen.py` lists it),
   Python producer, valid and invalid examples.
 - Every change: a fragment in `changelog.d/` (never edit `CHANGELOG.md` by hand between releases).
 - Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
