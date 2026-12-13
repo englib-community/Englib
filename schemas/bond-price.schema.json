@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/bond-price.schema.json",
+  "title": "Englib bond-price certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "coupon",
+    "face",
+    "yield",
+    "years",
+    "minPrice"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "bond-price"
+    },
+    "coupon": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Coupon paid each year."
+    },
+    "face": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Face value repaid at the end."
+    },
+    "yield": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Yield, a fraction a year."
+    },
+    "minPrice": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest price claimed."
+    },
+    "years": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Years to maturity."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/capital-ratio.schema.json",
+  "title": "Englib capital-ratio certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "capital",
+    "exposures",
+    "weights",
+    "minimum"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "capital-ratio"
+    },
+    "capital": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Capital."
+    },
+    "minimum": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest ratio required, a fraction (from the prudential rules that apply)."
+    },
+    "exposures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Exposures."
+    },
+    "weights": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Risk weights, one per exposure (from the prudential rules that apply)."
+    }
+  }
+}

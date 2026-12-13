@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/endowment-spending.schema.json",
+  "title": "Englib endowment-spending certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "growth",
+    "spending"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "endowment-spending"
+    },
+    "growth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Return a year, a fraction."
+    },
+    "spending": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share spent each year."
+    }
+  }
+}
