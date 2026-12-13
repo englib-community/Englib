@@ -25,7 +25,7 @@
         "minItems": 3,
         "maxItems": 3,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -37,7 +37,7 @@
         "minItems": 6,
         "maxItems": 6,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       },
       "description": "Per node: force along x, y, z, then moment about x, y, z."
@@ -50,7 +50,7 @@
         "minItems": 6,
         "maxItems": 6,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -116,7 +116,7 @@
             "minItems": 3,
             "maxItems": 3,
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "Second axis e2 of the cross-section, perpendicular to the member."
           },
@@ -125,7 +125,7 @@
             "minItems": 3,
             "maxItems": 3,
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "Force at the start, acting on the member (global axes)."
           },
@@ -134,7 +134,7 @@
             "minItems": 3,
             "maxItems": 3,
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "Moment at the start, acting on the member (global axes)."
           },
@@ -143,56 +143,37 @@
             "minItems": 3,
             "maxItems": 3,
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "Moment at the end, acting on the member (global axes)."
           },
           "axial": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "shear2": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "shear3": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "torsion": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "bending2": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "bending3": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "boundN": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "bound2": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "bound3": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

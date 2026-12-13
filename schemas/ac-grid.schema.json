@@ -32,16 +32,16 @@
         "additionalProperties": false,
         "properties": {
           "re": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "im": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "active": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "reactive": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "free": {
             "type": "boolean"
@@ -72,44 +72,25 @@
             "minimum": 0
           },
           "r": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "x": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "limit": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
     },
     "tolerance": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "low": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "high": {
-      "$ref": "#/$defs/rat"
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
+      "$ref": "common.schema.json#/$defs/rat"
     }
   }
 }

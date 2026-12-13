@@ -16,67 +16,39 @@
     "D2"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "ctlti-lyapunov"
     },
     "A": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "P": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "epsilon": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "alpha": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "decay rate alpha > 0: -(A^T P + P A) - 2 alpha P = L2 diag(D2) L2^T"
     },
     "L1": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D1": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "L2": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D2": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     }
   }

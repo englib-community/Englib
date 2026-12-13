@@ -24,10 +24,10 @@
       "type": "string"
     },
     "wait": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "limit": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "substances": {
       "type": "array",
@@ -45,30 +45,11 @@
             "type": "string"
           },
           "amount": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "halfLife": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

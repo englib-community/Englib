@@ -22,7 +22,7 @@
         "minItems": 3,
         "maxItems": 3,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -33,7 +33,7 @@
         "minItems": 3,
         "maxItems": 3,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -46,25 +46,6 @@
         "items": {
           "type": "integer",
           "minimum": 0
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

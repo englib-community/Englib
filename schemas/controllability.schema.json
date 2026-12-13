@@ -9,34 +9,6 @@
     "A"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "controllability"
@@ -48,13 +20,13 @@
       }
     },
     "A": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "B": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "C": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     }
   }
 }

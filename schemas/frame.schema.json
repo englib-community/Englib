@@ -25,7 +25,7 @@
         "minItems": 2,
         "maxItems": 2,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -37,7 +37,7 @@
         "minItems": 3,
         "maxItems": 3,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -49,7 +49,7 @@
         "minItems": 3,
         "maxItems": 3,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -106,48 +106,29 @@
             "minimum": 0
           },
           "fx": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "fy": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "ms": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "me": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "axial": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "shear": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "bending": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "bound": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

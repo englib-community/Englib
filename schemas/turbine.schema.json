@@ -20,44 +20,25 @@
       "const": "turbine"
     },
     "inPressure": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "inTemperature": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "outPressure": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "outTemperature": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "flow": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "power": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "tolerance": {
-      "$ref": "#/$defs/rat"
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
+      "$ref": "common.schema.json#/$defs/rat"
     }
   }
 }

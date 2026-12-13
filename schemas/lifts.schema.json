@@ -23,7 +23,7 @@
       "type": "string"
     },
     "share": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Share of the chart allowed (default 1), such as 3/4 for a critical lift."
     },
     "cranes": {
@@ -51,10 +51,10 @@
               "additionalProperties": false,
               "properties": {
                 "radius": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 },
                 "capacity": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 }
               }
             },
@@ -83,31 +83,12 @@
             "type": "string"
           },
           "radius": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "load": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "With hook block and rigging."
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

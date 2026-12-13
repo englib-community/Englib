@@ -25,38 +25,19 @@
       ]
     },
     "pressure": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "temperature": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "enthalpy": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "volume": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "tolerance": {
-      "$ref": "#/$defs/rat"
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
+      "$ref": "common.schema.json#/$defs/rat"
     }
   }
 }

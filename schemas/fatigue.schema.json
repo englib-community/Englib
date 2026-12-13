@@ -19,14 +19,14 @@
       "const": "fatigue"
     },
     "constant": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "slope": {
       "type": "integer",
       "minimum": 0
     },
     "limit": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "history": {
       "type": "array",
@@ -40,10 +40,10 @@
         "additionalProperties": false,
         "properties": {
           "stress": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "cycles": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -66,23 +66,6 @@
     }
   },
   "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
     "parameter": {
       "type": "object",
       "required": [
@@ -95,7 +78,7 @@
           "type": "string"
         },
         "value": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     }

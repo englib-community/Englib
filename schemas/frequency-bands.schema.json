@@ -19,7 +19,7 @@
       "items": {
         "type": "array",
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -28,41 +28,22 @@
       "items": {
         "type": "array",
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
     "above": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "bands": {
       "type": "array",
       "items": {
         "type": "array",
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "minItems": 2,
         "maxItems": 2
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
       }
     }
   }

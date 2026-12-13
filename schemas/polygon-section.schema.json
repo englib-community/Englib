@@ -26,7 +26,7 @@
         "minItems": 2,
         "maxItems": 2,
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       },
       "description": "Corners (y, z) of the outer ring, anticlockwise."
@@ -41,61 +41,42 @@
           "minItems": 2,
           "maxItems": 2,
           "items": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       },
       "description": "Corners of each hole, clockwise."
     },
     "area": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "centroid": {
       "type": "array",
       "minItems": 2,
       "maxItems": 2,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "Iy": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Integral of (z - c_z)^2."
     },
     "Iz": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Integral of (y - c_y)^2."
     },
     "Iyz": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Integral of (y - c_y)(z - c_z)."
     },
     "Wy": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Iy / max |z - c_z| over the corners (optional)."
     },
     "Wz": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Iz / max |y - c_y| over the corners (optional)."
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
     }
   }
 }

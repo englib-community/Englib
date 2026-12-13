@@ -70,10 +70,10 @@
             "type": "string"
           },
           "delay": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "minDelay": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -155,19 +155,19 @@
           "type": "string"
         },
         "period": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "setup": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "clockToQ": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "inputDelay": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "outputRequired": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "gateDelays": {
           "type": "array",
@@ -183,19 +183,19 @@
                 "type": "string"
               },
               "delay": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               }
             }
           }
         },
         "hold": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "clockToQMin": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "inputDelayMin": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "gateMinDelays": {
           "type": "array",
@@ -211,29 +211,10 @@
                 "type": "string"
               },
               "delay": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               }
             }
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

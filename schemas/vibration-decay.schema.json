@@ -19,79 +19,48 @@
     "D2"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "vector": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rat"
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/vector"
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "vibration-decay"
     },
     "M": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "mass matrix (n x n)"
     },
     "C": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "damping matrix"
     },
     "K": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "stiffness matrix"
     },
     "Minv": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "inverse of M (checked)"
     },
     "P": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "Lyapunov matrix for the state (x, x') (2n x 2n, displacements first)"
     },
     "epsilon": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "alpha": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "certified decay rate: every component decays at least like exp(-alpha t)"
     },
     "L1": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D1": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     },
     "L2": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D2": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     }
   }
 }

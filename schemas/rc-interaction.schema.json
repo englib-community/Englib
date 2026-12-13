@@ -29,13 +29,13 @@
       "additionalProperties": false,
       "properties": {
         "fc": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "strainPeak": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "strainUltimate": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "exponent": {
           "type": "integer",
@@ -53,13 +53,13 @@
       "additionalProperties": false,
       "properties": {
         "fy": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "modulus": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         },
         "strainUltimate": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -76,13 +76,13 @@
         "additionalProperties": false,
         "properties": {
           "top": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "bottom": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "width": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -98,16 +98,16 @@
         "additionalProperties": false,
         "properties": {
           "depth": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "area": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
     },
     "reference": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Depth about which moments are taken."
     },
     "points": {
@@ -124,38 +124,19 @@
         "additionalProperties": false,
         "properties": {
           "strainTop": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "Strain at depth 0 (shortening positive)."
           },
           "slope": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "Change of strain per unit depth."
           },
           "N": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "M": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

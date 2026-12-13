@@ -21,54 +21,26 @@
     "D2"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "ctlti-sector"
     },
     "A": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "State matrix (n × n)."
     },
     "B": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "Input matrix of the nonlinearities' outputs phi (n × m)."
     },
     "C": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "Output matrix: the nonlinearities' inputs are y = C x (m × n)."
     },
     "a": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       },
       "minItems": 1,
       "description": "Lower slopes of the sectors: (phi_i - a_i y_i)(phi_i - b_i y_i) <= 0."
@@ -76,44 +48,44 @@
     "b": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       },
       "description": "Upper slopes of the sectors."
     },
     "P": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "epsilon": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "alpha": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Decay rate alpha > 0: dV/dt <= -2 alpha V."
     },
     "tau": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       },
       "description": "Multipliers tau_i >= 0, one per channel."
     },
     "L1": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D1": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "L2": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "Factor of the sector matrix [[-(A^T P + P A) - 2 alpha P + C^T diag(tau a b) C, -P B - C^T diag(tau (a+b))/2], [., diag(tau)]], states first."
     },
     "D2": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     }
   }

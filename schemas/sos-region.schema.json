@@ -22,62 +22,6 @@
     "D3"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    },
-    "exponents": {
-      "type": "array",
-      "items": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "description": "Exponents of x0, x1, ... (missing ones are 0)."
-    },
-    "poly": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "c",
-          "e"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "c": {
-            "$ref": "#/$defs/rat"
-          },
-          "e": {
-            "$ref": "#/$defs/exponents"
-          }
-        }
-      },
-      "description": "A polynomial: the sum of c * x0^e0 * x1^e1 * ..."
-    }
-  },
   "properties": {
     "kind": {
       "const": "sos-region"
@@ -85,73 +29,73 @@
     "f": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/poly"
+        "$ref": "common.schema.json#/$defs/poly"
       },
       "minItems": 1,
       "description": "The vector field: dx_j/dt = f[j](x), one polynomial per state."
     },
     "V": {
-      "$ref": "#/$defs/poly",
+      "$ref": "common.schema.json#/$defs/poly",
       "description": "The Lyapunov function, a polynomial."
     },
     "epsilon": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "epsilon > 0 with V(x) >= epsilon |x|^2."
     },
     "alpha": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "alpha >= 0 with dV/dt <= -2 alpha V wherever V <= c."
     },
     "level": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "The level c: the region is V(x) < c."
     },
     "z1": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/exponents"
+        "$ref": "common.schema.json#/$defs/exponents"
       },
       "description": "Monomials of the first Gram form: V - epsilon |x|^2 = z1^T Q1 z1."
     },
     "L1": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D1": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "z2": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/exponents"
+        "$ref": "common.schema.json#/$defs/exponents"
       },
       "description": "Monomials of the second Gram form: -grad V . f - 2 alpha V - s (c - V) = z2^T Q2 z2."
     },
     "L2": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D2": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "z3": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/exponents"
+        "$ref": "common.schema.json#/$defs/exponents"
       },
       "description": "Monomials of the multiplier s = z3^T Q3 z3 >= 0."
     },
     "L3": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D3": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     }
   }

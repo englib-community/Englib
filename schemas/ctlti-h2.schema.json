@@ -18,75 +18,41 @@
     "DM"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    },
-    "vector": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rat"
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "ctlti-h2"
     },
     "A": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "B": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "C": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "P": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "nu": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "The claimed bound on the squared H2 norm."
     },
     "L0": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D0": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     },
     "LM": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "Factor of the n x n H2 matrix."
     },
     "DM": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     }
   }
 }

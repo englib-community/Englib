@@ -12,37 +12,6 @@
     "angles"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "vector": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rat"
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/vector"
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "dc-power-flow"
@@ -68,11 +37,11 @@
             "minimum": 0
           },
           "susceptance": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "b > 0 (p.u.); flow = b (theta_u - theta_v)"
           },
           "limit": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "thermal limit (p.u.)"
           }
         }
@@ -84,15 +53,15 @@
       "description": "slack bus (angle 0)"
     },
     "injections": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "generation minus load at each bus (p.u.); slack entry ignored"
     },
     "angles": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "bus voltage angles (rad); n = number of entries"
     },
     "emergencyLimits": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "Optional (N-1): emergency limit of each line after an outage (p.u.); default: limit."
     },
     "contingencies": {
@@ -111,7 +80,7 @@
             "minimum": 0
           },
           "angles": {
-            "$ref": "#/$defs/vector"
+            "$ref": "common.schema.json#/$defs/vector"
           }
         }
       }
@@ -134,13 +103,13 @@
             "minimum": 0
           },
           "output": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "participation": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "capacity": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -161,7 +130,7 @@
             "minimum": 0
           },
           "angles": {
-            "$ref": "#/$defs/vector"
+            "$ref": "common.schema.json#/$defs/vector"
           }
         }
       }

@@ -20,34 +20,6 @@
     "supports"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "truss-design"
@@ -57,7 +29,7 @@
       "minimum": 0
     },
     "coords": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "elements": {
       "type": "array",
@@ -79,13 +51,13 @@
             "minimum": 0
           },
           "q": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
     },
     "loads": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "supports": {
       "type": "array",
@@ -111,7 +83,7 @@
       }
     },
     "reactions": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "members": {
       "type": "array",
@@ -128,25 +100,25 @@
         "additionalProperties": false,
         "properties": {
           "area": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "allowableStress": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "youngModulus": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "secondMoment": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "yieldStress": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
     },
     "bucklingFactor": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Safety factor gamma > 0 on the buckling load."
     },
     "strengthLaw": {
@@ -189,11 +161,11 @@
       }
     },
     "effectiveLengthFactor": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Effective length factor k > 0 (1 for pinned ends)."
     },
     "piSqLower": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Rational lower bound of pi squared."
     }
   }

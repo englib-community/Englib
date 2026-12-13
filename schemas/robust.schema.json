@@ -17,10 +17,10 @@
     "formula": {},
     "inputs": {},
     "low": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "high": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "split": {
       "type": "integer",
@@ -30,25 +30,6 @@
     "margins": {
       "type": "boolean",
       "description": "Also prove how far the result stays from the limits, how far each input range can grow, and the effect of each input."
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
     }
   }
 }

@@ -13,29 +13,12 @@
   ],
   "additionalProperties": false,
   "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
     "vec3": {
       "type": "array",
       "minItems": 3,
       "maxItems": 3,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "wrench": {
@@ -76,11 +59,11 @@
       }
     },
     "forceTolerance": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "bound on each component of the resultant force"
     },
     "momentTolerance": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "bound on each component of the moment about the origin"
     }
   }

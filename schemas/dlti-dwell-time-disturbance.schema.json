@@ -18,38 +18,6 @@
   ],
   "additionalProperties": false,
   "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    },
-    "vector": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rat"
-      }
-    },
     "mode": {
       "type": "object",
       "required": [
@@ -64,30 +32,30 @@
       "additionalProperties": false,
       "properties": {
         "A": {
-          "$ref": "#/$defs/matrix",
+          "$ref": "common.schema.json#/$defs/matrix",
           "description": "The mode's matrix A_m, n x n."
         },
         "B": {
-          "$ref": "#/$defs/matrix",
+          "$ref": "common.schema.json#/$defs/matrix",
           "description": "The mode's disturbance input B_m, n x m (the same m in every mode)."
         },
         "P": {
-          "$ref": "#/$defs/matrix",
+          "$ref": "common.schema.json#/$defs/matrix",
           "description": "The mode's Lyapunov matrix P_m: V_m(x) = x^T P_m x."
         },
         "L1": {
-          "$ref": "#/$defs/matrix",
+          "$ref": "common.schema.json#/$defs/matrix",
           "description": "Factor of P_m - epsilon I."
         },
         "D1": {
-          "$ref": "#/$defs/vector"
+          "$ref": "common.schema.json#/$defs/vector"
         },
         "LM": {
-          "$ref": "#/$defs/matrix",
+          "$ref": "common.schema.json#/$defs/matrix",
           "description": "Factor of the invariance matrix [[lambda P - A^T P A, -A^T P B], [-B^T P A, kappa I - B^T P B]], (n+m) x (n+m)."
         },
         "DM": {
-          "$ref": "#/$defs/vector"
+          "$ref": "common.schema.json#/$defs/vector"
         }
       }
     },
@@ -112,11 +80,11 @@
           "description": "The mode entered."
         },
         "L": {
-          "$ref": "#/$defs/matrix",
+          "$ref": "common.schema.json#/$defs/matrix",
           "description": "Factor of jump P_from - P_to."
         },
         "D": {
-          "$ref": "#/$defs/vector"
+          "$ref": "common.schema.json#/$defs/vector"
         }
       }
     }
@@ -126,27 +94,27 @@
       "const": "dlti-dwell-time-disturbance"
     },
     "epsilon": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Lower bound: V_m(x) >= epsilon |x|^2, positive."
     },
     "lambda": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Decay per step in every mode, 0 <= lambda < 1."
     },
     "kappa": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Weight of the disturbance, nonnegative."
     },
     "mu": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Bound on |w|^2 at each step, nonnegative."
     },
     "jump": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Cost of a switch: V_to <= jump V_from, jump >= 1."
     },
     "level": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "The level of the start, positive: from V(x[0]) <= level, V(x[k]) <= jump level; kappa mu <= (1 - lambda)(1 - jump lambda^dwell) level."
     },
     "dwell": {

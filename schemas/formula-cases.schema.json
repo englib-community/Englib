@@ -28,10 +28,10 @@
             "type": "string"
           },
           "lo": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "hi": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -64,26 +64,26 @@
                   "minimum": 0
                 },
                 "gt": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 },
                 "ge": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 },
                 "lt": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 },
                 "le": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 }
               }
             }
           },
           "formula": {},
           "low": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "high": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -145,10 +145,10 @@
             "minimum": 0
           },
           "at": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "tolerance": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -157,25 +157,6 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 20
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
     }
   }
 }

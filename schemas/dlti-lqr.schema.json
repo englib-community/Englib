@@ -24,106 +24,72 @@
     "DG"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    },
-    "vector": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rat"
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "dlti-lqr"
     },
     "A": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "state matrix, n x n"
     },
     "B": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "input matrix, n x m"
     },
     "Q": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "state weight, n x n"
     },
     "R": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "command weight, m x m"
     },
     "F": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "the gain, m x n: u = F x"
     },
     "P": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "upper bound on the cost of F, n x n"
     },
     "Pl": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "lower bound on every controller's cost, n x n"
     },
     "gap": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "the claimed gap: F costs at most 1 + gap times the best"
     },
     "L0": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "factor of P"
     },
     "D0": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "diagonal for P"
     },
     "LU": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "factor of P - (A+BF)'P(A+BF) - Q - F'RF"
     },
     "DU": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "its diagonal"
     },
     "LL": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "factor of [[Q + A'PlA - Pl, A'PlB], [B'PlA, R + B'PlB]], (n+m) x (n+m), states first"
     },
     "DL": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "its diagonal"
     },
     "LG": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "factor of (1 + gap) Pl - P"
     },
     "DG": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "its diagonal"
     }
   }

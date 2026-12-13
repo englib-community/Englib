@@ -20,7 +20,7 @@
       "items": {
         "type": "array",
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -29,7 +29,7 @@
       "items": {
         "type": "array",
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
@@ -50,19 +50,19 @@
             "minimum": 1
           },
           "lo": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "hi": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "shape": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             }
           },
           "mac": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         },
         "dependentRequired": {
@@ -72,25 +72,6 @@
           "mac": [
             "shape"
           ]
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

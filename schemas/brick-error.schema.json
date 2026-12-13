@@ -23,7 +23,7 @@
       "const": "brick-error"
     },
     "a": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "f": {
       "$ref": "#/$defs/poly3"
@@ -32,21 +32,21 @@
       "type": "array",
       "minItems": 2,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "y": {
       "type": "array",
       "minItems": 2,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "z": {
       "type": "array",
       "minItems": 2,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "uh": {
@@ -98,7 +98,7 @@
       }
     },
     "tol": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "g": {
       "$ref": "#/$defs/poly3"
@@ -118,7 +118,7 @@
       }
     },
     "c": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "aCells": {
       "type": "array",
@@ -127,7 +127,7 @@
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -139,7 +139,7 @@
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -206,23 +206,6 @@
     }
   },
   "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
     "poly3": {
       "type": "array",
       "items": {
@@ -230,7 +213,7 @@
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }

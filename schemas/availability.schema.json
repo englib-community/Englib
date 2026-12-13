@@ -19,7 +19,7 @@
       "type": "string"
     },
     "target": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Share of the time the system must work, at most 1."
     },
     "parts": {
@@ -38,11 +38,11 @@
             "type": "string"
           },
           "mtbf": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "Mean time between failures."
           },
           "mttr": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "Mean time to repair."
           },
           "copies": {
@@ -50,25 +50,6 @@
             "minimum": 1,
             "description": "Identical copies, one is enough (default 1)."
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

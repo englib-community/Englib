@@ -58,7 +58,7 @@
           "values": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "One value per criterion, in order."
           }
@@ -68,25 +68,6 @@
     "chosen": {
       "type": "string",
       "description": "The name of the chosen option."
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
     }
   }
 }

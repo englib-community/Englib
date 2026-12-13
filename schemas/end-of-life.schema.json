@@ -20,7 +20,7 @@
       "type": "string"
     },
     "target": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "The share wanted, between 0 and 1."
     },
     "counts": {
@@ -52,7 +52,7 @@
             "type": "string"
           },
           "mass": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "route": {
             "enum": [
@@ -63,25 +63,6 @@
             ],
             "description": "reuse, recycle, energy (burnt for energy) or landfill (thrown away)."
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

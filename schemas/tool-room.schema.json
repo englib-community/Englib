@@ -34,11 +34,11 @@
             "type": "string"
           },
           "radius": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "Circle the tool takes around the bolt."
           },
           "length": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
         }
       }
@@ -61,16 +61,16 @@
             "type": "string"
           },
           "x": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "y": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "tool": {
             "type": "string"
           },
           "headroom": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "Free height above the bolt."
           }
         }
@@ -92,33 +92,14 @@
             "type": "string"
           },
           "x": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "y": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "radius": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

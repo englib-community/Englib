@@ -45,10 +45,10 @@
                   "type": "string"
                 },
                 "lo": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 },
                 "hi": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 }
               }
             }
@@ -92,33 +92,14 @@
                   "type": "string"
                 },
                 "lo": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 },
                 "hi": {
-                  "$ref": "#/$defs/rat"
+                  "$ref": "common.schema.json#/$defs/rat"
                 }
               }
             }
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

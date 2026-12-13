@@ -18,75 +18,41 @@
     "DM"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    },
-    "vector": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rat"
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "dlti-bounded-real"
     },
     "A": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "B": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "C": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "P": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "gamma2": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "The square of the claimed gain."
     },
     "L0": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D0": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     },
     "LM": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "Factor of the (n+m) x (n+m) bounded-real matrix, states first."
     },
     "DM": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     }
   }
 }

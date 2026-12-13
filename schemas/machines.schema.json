@@ -43,11 +43,11 @@
                   "type": "string"
                 },
                 "min": {
-                  "$ref": "#/$defs/rat",
+                  "$ref": "common.schema.json#/$defs/rat",
                   "description": "Smallest value the machine can do."
                 },
                 "max": {
-                  "$ref": "#/$defs/rat",
+                  "$ref": "common.schema.json#/$defs/rat",
                   "description": "Largest value the machine can do."
                 }
               }
@@ -88,31 +88,12 @@
                   "type": "string"
                 },
                 "value": {
-                  "$ref": "#/$defs/rat",
+                  "$ref": "common.schema.json#/$defs/rat",
                   "description": "In the unit of the machine's limit."
                 }
               }
             }
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

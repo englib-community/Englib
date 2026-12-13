@@ -12,34 +12,6 @@
     "supports"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "items": {
-          "$ref": "#/$defs/rat"
-        }
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "truss-stability"
@@ -49,7 +21,7 @@
       "minimum": 0
     },
     "coords": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "elements": {
       "type": "array",
@@ -96,11 +68,11 @@
       }
     },
     "rightInverse": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "(m + r) x (d n): rows = elements then restrained DOFs sorted by node*d+dir; columns = node*d+dir."
     },
     "mechanism": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "n x d nodal displacements."
     },
     "assembly": {

@@ -16,71 +16,40 @@
     "D"
   ],
   "additionalProperties": false,
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
-    },
-    "vector": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rat"
-      }
-    },
-    "matrix": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/vector"
-      }
-    }
-  },
   "properties": {
     "kind": {
       "const": "vibration-frequency"
     },
     "M": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "mass matrix (n x n)"
     },
     "K": {
-      "$ref": "#/$defs/matrix",
+      "$ref": "common.schema.json#/$defs/matrix",
       "description": "stiffness matrix (n x n)"
     },
     "lambda": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "claimed lower bound on every omega^2: K - lambda M = L diag(D) L^T"
     },
     "epsilon": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "epsilon > 0: M - epsilon I = L0 diag(D0) L0^T"
     },
     "L0": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D0": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     },
     "L": {
-      "$ref": "#/$defs/matrix"
+      "$ref": "common.schema.json#/$defs/matrix"
     },
     "D": {
-      "$ref": "#/$defs/vector"
+      "$ref": "common.schema.json#/$defs/vector"
     },
     "trialVector": {
-      "$ref": "#/$defs/vector",
+      "$ref": "common.schema.json#/$defs/vector",
       "description": "Optional trial mode shape phi (phi^T M phi > 0): its Rayleigh quotient bounds the smallest omega^2 from above."
     }
   }

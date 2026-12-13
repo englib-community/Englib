@@ -17,7 +17,7 @@
   ],
   "additionalProperties": false,
   "$defs": {
-    "rat": {
+    "nonNegativeRat": {
       "type": "object",
       "required": [
         "num",
@@ -65,32 +65,32 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "#/$defs/nonNegativeRat"
       }
     },
     "skin": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "#/$defs/nonNegativeRat"
       }
     },
     "extremities": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "#/$defs/nonNegativeRat"
       }
     },
     "lens": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "#/$defs/nonNegativeRat"
       }
     },
     "unborn": {
-      "$ref": "#/$defs/rat"
+      "$ref": "#/$defs/nonNegativeRat"
     }
   }
 }

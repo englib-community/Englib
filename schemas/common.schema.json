@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/common.schema.json",
+  "title": "Englib: definitions shared by the certificate schemas",
+  "description": "Referenced as common.schema.json#/$defs/<name>. Not a certificate kind.",
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "An exact fraction num/den (den >= 1)."
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      },
+      "description": "A list of exact fractions."
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vector"
+      },
+      "description": "A matrix of exact fractions, row by row."
+    },
+    "exponents": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Exponents of x0, x1, ... (missing ones are 0)."
+    },
+    "poly": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "c",
+          "e"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "c": {
+            "$ref": "#/$defs/rat"
+          },
+          "e": {
+            "$ref": "#/$defs/exponents"
+          }
+        }
+      },
+      "description": "A polynomial: a list of terms, the coefficient c times x0^e0 x1^e1 ..."
+    }
+  }
+}

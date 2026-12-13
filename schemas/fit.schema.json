@@ -15,7 +15,7 @@
       "const": "fit"
     },
     "diameter": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Nominal size in mm (above 0, up to 120)."
     },
     "fit": {
@@ -23,31 +23,12 @@
       "description": "Hole/shaft, such as H7/g6."
     },
     "minClearance": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Smallest clearance needed, µm (negative: interference)."
     },
     "maxClearance": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest clearance allowed, µm."
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
     }
   }
 }

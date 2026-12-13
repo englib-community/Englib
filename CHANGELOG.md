@@ -6,6 +6,10 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Schemas: the definitions shared by several kinds (`rat`, `vector`, `matrix`, `exponents`,
+  `poly`) are written once, in `schemas/common.schema.json`, and referred to from each kind's
+  schema (they were copied into up to 171 files). `scripts/schemas.py --check` refuses a schema
+  that defines its own copy. The accepted certificates do not change.
 - Optimal control (`dlti-lqr`, `Control.LQR`): for `x[k+1] = A x + B u` and the cost
   `Σ xᵀQx + uᵀRu`, a gain `u = F x` **costs at most `x₀ᵀPx₀`**, **no input sequence costs less
   than `x₀ᵀPl x₀`** (counting its end state), so the gain is **within `1 + gap` of the best**;

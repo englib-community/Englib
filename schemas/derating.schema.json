@@ -45,14 +45,14 @@
             "type": "string"
           },
           "rating": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "load": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "The worst load in the design."
           },
           "factor": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "The share of the rating allowed (1/2 = 50%)."
           },
           "status": {
@@ -66,25 +66,6 @@
             "type": "string",
             "description": "A part number from the catalog, such as 1N4007; then leave out rating."
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

@@ -13,6 +13,10 @@ without "kind" is a truss-equilibrium certificate). The check also makes sure th
 checker accepts has a schema, and, when the Python package jsonschema is installed, that every
 example certificate in examples/certificates/valid_*.json matches its schema.
 
+Definitions used by several kinds (an exact fraction, a vector, a matrix, a polynomial) live once
+in common.schema.json; a kind's schema refers to them as "common.schema.json#/$defs/<name>", and
+the check refuses a schema that defines its own copy under the same name.
+
 It also writes Englib/Cert/Fields.lean: the top-level fields of each kind, so that the checker
 can refuse a certificate with a field it does not know (a misspelt field would otherwise be
 ignored, and the proof would be about a different model than the one meant). With --lean, it
@@ -30,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "schemas"
 BASE = "https://englib-community.github.io/Englib/schemas/"
 COMBINED = "englib-certificate.schema.json"
+COMMON = "common.schema.json"               # shared definitions, not a kind
 DEFAULT_KIND = "truss-equilibrium"          # certificates without "kind"
 FIELDS_LEAN = ROOT / "Englib" / "Cert" / "Fields.lean"
 # Kinds read with more than one Lean structure (the others match one structure exactly).
@@ -128,7 +133,7 @@ def kind_files() -> dict[str, str]:
     """Each certificate kind and the file of its schema."""
     out = {}
     for f in sorted(SCHEMAS.glob("*.schema.json")):
-        if f.name == COMBINED:
+        if f.name in (COMBINED, COMMON):
             continue
         k = json.loads(f.read_text())["properties"]["kind"]["const"]
         out[k] = f.name
@@ -171,6 +176,16 @@ def main() -> int:
             else:
                 s["$id"] = BASE + f.name
                 f.write_text(text(s))
+    # Shared definitions are referenced, never copied.
+    common = set(json.loads((SCHEMAS / COMMON).read_text())["$defs"])
+    for f in sorted(kinds.values()):
+        s = json.loads((SCHEMAS / f).read_text())
+        for n in sorted(set(s.get("$defs", {})) & common):
+            problems.append(f"{f}: defines its own {n!r}; use "
+                            f'"$ref": "{COMMON}#/$defs/{n}" instead')
+        for r in re.findall(r'"\$ref": "([^"#]*)#', (SCHEMAS / f).read_text()):
+            if r and r != COMMON:
+                problems.append(f"{f}: refers to {r}; only {COMMON} may be referenced")
     # 2. The combined schema.
     want = text(combined(kinds))
     path = SCHEMAS / COMBINED

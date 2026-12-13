@@ -21,13 +21,13 @@
       ]
     },
     "damping": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Damping ratio of every mode (CQC)."
     },
     "frequencies": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       },
       "description": "Natural frequency of each mode (CQC); only ratios matter."
     },
@@ -48,35 +48,16 @@
           "peaks": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             },
             "description": "Peak of the quantity in each mode, with its sign."
           },
           "upper": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "lower": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

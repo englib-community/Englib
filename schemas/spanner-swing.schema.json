@@ -34,11 +34,11 @@
             "type": "string"
           },
           "length": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "From the bolt's centre to the far end."
           },
           "width": {
-            "$ref": "#/$defs/rat",
+            "$ref": "common.schema.json#/$defs/rat",
             "description": "The spanner's widest part (usually the head)."
           }
         }
@@ -63,10 +63,10 @@
             "type": "string"
           },
           "x": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "y": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "spanner": {
             "type": "string"
@@ -80,10 +80,10 @@
             "additionalProperties": false,
             "properties": {
               "x": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               },
               "y": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               }
             },
             "description": "Where the handle points at the start of the swing (only the direction counts)."
@@ -97,10 +97,10 @@
             "additionalProperties": false,
             "properties": {
               "x": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               },
               "y": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               }
             },
             "description": "Where the handle points at the end of the swing."
@@ -124,33 +124,14 @@
             "type": "string"
           },
           "x": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "y": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           "radius": {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }

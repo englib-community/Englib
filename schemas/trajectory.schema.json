@@ -34,7 +34,7 @@
       "type": "array",
       "minItems": 2,
       "items": {
-        "$ref": "#/$defs/rat"
+        "$ref": "common.schema.json#/$defs/rat"
       }
     },
     "states": {
@@ -43,22 +43,22 @@
       "items": {
         "type": "array",
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
     "startError": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "radius": {
-      "$ref": "#/$defs/rat"
+      "$ref": "common.schema.json#/$defs/rat"
     },
     "low": {
       "type": "array",
       "items": {
         "oneOf": [
           {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           {
             "type": "null"
@@ -71,7 +71,7 @@
       "items": {
         "oneOf": [
           {
-            "$ref": "#/$defs/rat"
+            "$ref": "common.schema.json#/$defs/rat"
           },
           {
             "type": "null"
@@ -93,7 +93,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             }
           }
         },
@@ -103,7 +103,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/rat"
+              "$ref": "common.schema.json#/$defs/rat"
             }
           }
         }
@@ -114,31 +114,12 @@
       "items": {
         "type": "array",
         "items": {
-          "$ref": "#/$defs/rat"
+          "$ref": "common.schema.json#/$defs/rat"
         }
       }
     },
     "findCoordinates": {
       "type": "boolean"
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
     }
   }
 }

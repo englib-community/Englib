@@ -14,7 +14,7 @@
       "const": "logic-levels"
     },
     "margin": {
-      "$ref": "#/$defs/rat",
+      "$ref": "common.schema.json#/$defs/rat",
       "description": "Noise margin wanted, V (default 0)."
     },
     "links": {
@@ -42,13 +42,13 @@
             "additionalProperties": false,
             "properties": {
               "vol": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               },
               "voh": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               },
               "top": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               }
             }
           },
@@ -66,38 +66,19 @@
                 ]
               },
               "supply": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               },
               "vil": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               },
               "vih": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               },
               "vmax": {
-                "$ref": "#/$defs/rat"
+                "$ref": "common.schema.json#/$defs/rat"
               }
             }
           }
-        }
-      }
-    }
-  },
-  "$defs": {
-    "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }
