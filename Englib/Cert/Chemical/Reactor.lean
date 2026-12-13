@@ -140,7 +140,7 @@ def verifyReactor (c : ReactorLit) : Except String VerifiedReactor := do
     unless decide (0 ≤ k ∧ 0 ≤ τ) do throw "rateConstant, residenceTime: must not be negative"
     let conv := 1 - reactorLeft plug n k τ
     let what := if plug then "the tube" else if n = 1 then "the tank" else s!"the {n} tanks"
-    throw s!"conversion: {what} convert only {showShort (conv * 100)}% (at least), less than \
+    throw s!"conversion: only {showShort (conv * 100)}% is shown converted by {what}, less than \
       the {showShort (X * 100)}% claimed. A longer residence time, {if plug then "" else
         "more tanks in a row, "}or a faster reaction (warmer) converts more"
 
