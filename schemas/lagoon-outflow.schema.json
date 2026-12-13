@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/lagoon-outflow.schema.json",
+  "title": "Englib lagoon-outflow certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inflow",
+    "rate",
+    "detention",
+    "target"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "lagoon-outflow"
+    },
+    "inflow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Inflow concentration, mg/L."
+    },
+    "rate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "First-order decay rate, 1/d."
+    },
+    "detention": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Detention time, d."
+    },
+    "target": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest outflow claimed, mg/L."
+    }
+  }
+}

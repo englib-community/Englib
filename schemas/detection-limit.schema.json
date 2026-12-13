@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/detection-limit.schema.json",
+  "title": "Englib detection-limit certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "blank",
+    "slope",
+    "sigma",
+    "factor",
+    "concentration"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "detection-limit"
+    },
+    "blank": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mean signal of the blank."
+    },
+    "slope": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Slope of the calibration (signal per concentration)."
+    },
+    "sigma": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Standard deviation of the blank."
+    },
+    "factor": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Factor k of the method that applies (often 3)."
+    },
+    "concentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Concentration claimed detected."
+    }
+  }
+}
