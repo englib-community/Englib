@@ -173,6 +173,14 @@ The exact continuous value is `1/(4 ζ ω₀³)`.
 | `valid_h2_ct_damped.json` | continuous, ζ = 0.5: `ν = 0.0625003` (exact 0.0625) |
 | `valid_h2_light.json`, `valid_h2_damped.json` | sampled (`h = 0.1 s`): `ν/h ≈ 0.631` and `0.0632` |
 | `invalid_h2_ct_nu_too_small.json` | rejected: claims a 10 % smaller bound |
+
+## How far from the best is a gain (optimal control, LQR)
+
+`python/lqr_servo.py`: a position servo (angle error and speed, sampled every 10 ms) judged by
+the cost `Σ 100 θ² + ω² + 0.1 u²`. The rounded optimal gain is proved within `1 + 1.3·10⁻⁷` of
+the best, a hand-tuned gain within `1.025`; the hand-tuned gain claimed with the optimal gap, a
+lower bound raised by 1 % and a gain changed after its bound was computed, refused. Files:
+`*_lqr_*.json`.
 | `invalid_h2_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
 | `invalid_h2_ct_feedthrough.json` | rejected: continuous time with `D ≠ 0` (infinite `H₂` norm) |
 

@@ -1173,6 +1173,39 @@ theorem halfH2_valid : halfH2.Valid halfPlant := by decide +kernel
 example : ¬ ({ halfH2 with nu := 1 } : StateSpace.H2Cert (Fin 1) ℚ).Valid halfPlant := by
   decide +kernel
 
+/-! ## Optimal control (LQR) -/
+
+/-- `x[k+1] = x[k] + u[k]`, no outputs. -/
+def walkPlant : StateSpace ℚ (Fin 1) (Fin 1) (Fin 0) := ⟨!![1], !![1], 0, 0⟩
+
+/-- For the cost `Σ x² + u²` the best cost is `φ x₀²` (`φ` the golden ratio, irrational) with
+the gain `−1/φ`. The gain `−3/5` costs `34/21 x₀²` (closed loop `2/5`); `Pl = 8/5 < φ` is a
+lower bound, so the gain is within `1 + 1/84` of the best. -/
+def walkLQR : StateSpace.LQRCert (Fin 1) (Fin 1) ℚ where
+  F := !![-3/5]
+  P := !![34/21]
+  Pl := !![8/5]
+  gap := 1/84
+  L₀ := !![1]
+  D₀ := ![34/21]
+  LU := !![1]
+  DU := ![0]
+  LL := Matrix.fromBlocks !![1] 0 !![8/5] !![1]
+  DL := Sum.elim ![1] ![1/25]
+  LG := !![1]
+  DG := ![0]
+
+/-- Kernel-checked validity. -/
+theorem walkLQR_valid : walkLQR.Valid walkPlant !![1] !![1] := by decide +kernel
+
+/-- A smaller gap is refused. -/
+example : ¬ ({ walkLQR with gap := 1/85 } : StateSpace.LQRCert (Fin 1) (Fin 1) ℚ).Valid
+    walkPlant !![1] !![1] := by decide +kernel
+
+/-- A lower bound above the best cost (`5/3 > φ`) is refused. -/
+example : ¬ ({ walkLQR with Pl := !![5/3] } : StateSpace.LQRCert (Fin 1) (Fin 1) ℚ).Valid
+    walkPlant !![1] !![1] := by decide +kernel
+
 /-- An `H₂` certificate for `ẋ = −x + w`, `z = x`: the impulse response `e^{−t}` has energy
 `1/2`, met by `P = 1/2` (`2P − 1 = 0`). -/
 def lagH2 : StateSpace.CTH2Cert (Fin 1) ℚ where

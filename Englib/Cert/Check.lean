@@ -50,6 +50,7 @@ public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
+public import Englib.Cert.Control.LQR
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
@@ -315,6 +316,8 @@ def usage : String :=
   "  kind = ctlti-bounded-real: the same for dx/dt = A x + B w, z = C x + D w\n" ++
   "  kind = dlti-h2 / ctlti-h2: squared H2 norm (energy of the impulse responses, mean\n" ++
   "                          square output under unit white noise) is at most nu\n" ++
+  "  kind = dlti-lqr: the state feedback u = F x costs at most x0' P x0 for the cost\n" ++
+  "                          sum of x'Qx + u'Ru, and at most 1 + gap times the best\n" ++
   "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
   "                          the energy put in, sum or integral of w . z, is never negative)\n" ++
   "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in the\n" ++
@@ -1251,6 +1254,19 @@ def run (args : List String) : IO UInt32 := do
           (s!"  (squared H2 norm at most nu = {nu} (norm ≈ {norm}): the impulse responses " ++
             s!"z_j from rest have total energy, sum over j of {energy}, at most nu; " ++
             s!"states = {n}, inputs = {m}, outputs = {p})")
+      | .error e =>
+        failed := true
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    else if kind == "dlti-lqr" then
+      match verifyLQRJson contents with
+      | .ok V =>
+        let g := V.cert.gap
+        report true [("kind", kind), ("verdict", "near-optimal"), ("states", V.n),
+          ("inputs", V.m), ("gap", toString g),
+          ("gapApprox", toJson (Float.ofInt g.num / Float.ofNat g.den))]
+          (s!"  (the gain F is within the factor 1 + {exactText g} of the best: from every " ++
+            s!"starting state x0 it costs at most x0' P x0, and no input that brings the " ++
+            s!"state to rest costs less than x0' Pl x0; states = {V.n}, inputs = {V.m})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

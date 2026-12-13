@@ -6,6 +6,11 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Optimal control (`dlti-lqr`, `Control.LQR`): for `x[k+1] = A x + B u` and the cost
+  `Σ xᵀQx + uᵀRu`, a gain `u = F x` **costs at most `x₀ᵀPx₀`**, **no input sequence costs less
+  than `x₀ᵀPl x₀`** (counting its end state), so the gain is **within `1 + gap` of the best**;
+  three matrix inequalities, each proved by an `LDLᵀ` factorisation. Python `lqr_certificate`,
+  `lqr_gain`, `dare`, `lqr_cost_bounds`; new example `lqr_servo.py`.
 - Case tables of formulas (`formula-cases`, `Core.CaseTable`): a design rule written as cases on
   ranges of its inputs. Proved: **exactly one case applies at every real point of the domain**
   (an exact finite check on the ends and the midpoints between them); each formula has a range

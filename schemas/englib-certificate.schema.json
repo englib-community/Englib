@@ -63,6 +63,7 @@
         "dlti-dwell-time-disturbance",
         "dlti-h2",
         "dlti-invariant-ellipsoid",
+        "dlti-lqr",
         "dlti-lyapunov",
         "dlti-passivity",
         "dlti-sector",
@@ -1029,6 +1030,21 @@
       },
       "then": {
         "$ref": "dlti-invariant-ellipsoid.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-lqr"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-lqr.schema.json"
       }
     },
     {

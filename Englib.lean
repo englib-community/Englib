@@ -93,6 +93,7 @@ public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
+public import Englib.Cert.Control.LQR
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.Passivity
@@ -309,6 +310,7 @@ public import Englib.Control.InvariantEllipsoid.Continuous
 public import Englib.Control.InvariantEllipsoid.DwellTime
 public import Englib.Control.InvariantEllipsoid.Switched
 public import Englib.Control.Kalman
+public import Englib.Control.LQR
 public import Englib.Control.MotionProfile
 public import Englib.Control.MotionScaling
 public import Englib.Control.Myoelectric

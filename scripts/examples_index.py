@@ -65,7 +65,7 @@ GROUPS: list[tuple[str, list[str]]] = [
     ("Control", [
         "pid", "robust_overshoot", "robust_settling", "robust_servo", "drift",
         "digital_controller", "lyapunov", "lyapunov_continuous", "sos_lyapunov", "sos_region",
-        "hinf", "h2",
+        "hinf", "h2", "lqr_servo",
         "passivity", "invariant_ellipsoid", "dwell_time", "sector"]),
     ("Cars", [
         "braking", "robust_braking", "following", "grade", "robust_ev_range",
@@ -156,6 +156,7 @@ QUESTIONS = {
                     "how far can its states go?",
     "hinf": "How much can a disturbance shake a system (its H-infinity gain)?",
     "h2": "How much does a system shake under random forces (its H2 norm)?",
+    "lqr_servo": "How far from the best is the gain of a position servo (LQR)?",
     "passivity": "Can a system give back more energy than it received (passivity)?",
     "dwell_time": "How often may a machine switch between two stable controllers without "
                   "becoming unstable?",

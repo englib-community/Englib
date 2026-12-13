@@ -498,6 +498,7 @@
     "Control.HInfinity": "400705",
     "Control.HInfinity.Continuous": "400705",
     "Control.HTwo": "400705",
+    "Control.LQR": "400705",
     "Control.HTwo.Continuous": "400705",
     "Control.Kalman": "400705",
     "Control.Passivity": "400705",

@@ -186,6 +186,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Where is a nonlinear system stable (a softening spring near rest), and is a system that moves in steps with polynomial updates stable? [`sos_region.py`](../examples/python/sos_region.py)
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
+- How far from the best is the gain of a position servo (LQR)? [`lqr_servo.py`](../examples/python/lqr_servo.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
 - From which starting states does a controller never saturate its motor, whatever the disturbance? [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py)
 - How often may a machine switch between two stable controllers without becoming unstable? [`dwell_time.py`](../examples/python/dwell_time.py)

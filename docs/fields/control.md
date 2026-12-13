@@ -13,6 +13,7 @@
 | `Control.HTwo` | performance under random disturbances: the `H₂` norm (energy of the impulse responses, mean square output under white noise) | free motions: `Σ |z|² ≤ V(x₀)`; impulse responses: **total energy `≤ ν`** for every horizon |
 | `Control.HTwo.Continuous` | the same in continuous time (`D = 0`) | `∫₀ᵀ |C x|² ≤ V(x(0))`; `Σ_j ∫₀ᵀ |z_j|² ≤ ν` |
 | `Control.HInfinity.Continuous` | the same in continuous time, `ẋ = A x + B w` | `V̇ + |z|² ≤ γ² |w|²`; from rest, `∫₀ᵀ |z|² ≤ γ² ∫₀ᵀ |w|²` for every continuous disturbance |
+| `Control.LQR` | optimal state feedback (linear-quadratic regulator): the cost `Σ xᵀQx + uᵀRu` of a gain `u = F x`, bounds from three matrix inequalities | the gain costs **at most `x₀ᵀPx₀`**; **no input sequence costs less than `x₀ᵀPl x₀`** (with its end state); so **within `1 + gap` of the best** |
 | `Control.Passivity` | passivity: a system that cannot create energy (force in, velocity out), with input and output excesses `ν`, `ρ` | `V(x⁺) ≤ V(x) + 2 w·z − ν|w|² − ρ|z|²`; from rest, **`0 ≤ Σ w · z`** for every input and horizon |
 | `Control.Passivity.Continuous` | the same in continuous time (the positive-real lemma) | `V̇ ≤ 2 w·z − ν|w|² − ρ|z|²`; from rest, `0 ≤ ∫₀ᵀ w · z` for every continuous input |
 | `Control.InvariantEllipsoid` | a safe operating region: an ellipsoid of starting states, kept under bounded disturbances, with limits on commands (actuator saturation) and states | `V(x⁺) ≤ λV(x) + κ|w|²`; from `V(x₀) ≤ 1`, **every limit `(h · x[k])² ≤ b²` at every step** |

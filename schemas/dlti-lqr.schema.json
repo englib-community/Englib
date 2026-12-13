@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dlti-lqr.schema.json",
+  "title": "Englib optimal-control certificate: the state feedback u = F x on x[k+1] = A x + B u is within 1 + gap of the best for the cost sum of x'Qx + u'Ru",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "Q",
+    "R",
+    "F",
+    "P",
+    "Pl",
+    "gap",
+    "L0",
+    "D0",
+    "LU",
+    "DU",
+    "LL",
+    "DL",
+    "LG",
+    "DG"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rat"
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "dlti-lqr"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix",
+      "description": "state matrix, n x n"
+    },
+    "B": {
+      "$ref": "#/$defs/matrix",
+      "description": "input matrix, n x m"
+    },
+    "Q": {
+      "$ref": "#/$defs/matrix",
+      "description": "state weight, n x n"
+    },
+    "R": {
+      "$ref": "#/$defs/matrix",
+      "description": "command weight, m x m"
+    },
+    "F": {
+      "$ref": "#/$defs/matrix",
+      "description": "the gain, m x n: u = F x"
+    },
+    "P": {
+      "$ref": "#/$defs/matrix",
+      "description": "upper bound on the cost of F, n x n"
+    },
+    "Pl": {
+      "$ref": "#/$defs/matrix",
+      "description": "lower bound on every controller's cost, n x n"
+    },
+    "gap": {
+      "$ref": "#/$defs/rat",
+      "description": "the claimed gap: F costs at most 1 + gap times the best"
+    },
+    "L0": {
+      "$ref": "#/$defs/matrix",
+      "description": "factor of P"
+    },
+    "D0": {
+      "$ref": "#/$defs/vector",
+      "description": "diagonal for P"
+    },
+    "LU": {
+      "$ref": "#/$defs/matrix",
+      "description": "factor of P - (A+BF)'P(A+BF) - Q - F'RF"
+    },
+    "DU": {
+      "$ref": "#/$defs/vector",
+      "description": "its diagonal"
+    },
+    "LL": {
+      "$ref": "#/$defs/matrix",
+      "description": "factor of [[Q + A'PlA - Pl, A'PlB], [B'PlA, R + B'PlB]], (n+m) x (n+m), states first"
+    },
+    "DL": {
+      "$ref": "#/$defs/vector",
+      "description": "its diagonal"
+    },
+    "LG": {
+      "$ref": "#/$defs/matrix",
+      "description": "factor of (1 + gap) Pl - P"
+    },
+    "DG": {
+      "$ref": "#/$defs/vector",
+      "description": "its diagonal"
+    }
+  }
+}
