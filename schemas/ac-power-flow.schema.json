@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ac-power-flow.schema.json",
+  "title": "Englib ac-power-flow certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "buses",
+    "lines",
+    "inverse"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "ac-power-flow"
+    },
+    "buses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "re",
+          "im",
+          "guess"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "slack",
+              "pq",
+              "pv"
+            ]
+          },
+          "voltage": {
+            "type": "object",
+            "required": [
+              "re",
+              "im"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "re": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "im": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "The given voltage of a slack bus (real and imaginary parts)."
+          },
+          "active": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Range [lo, hi] of the active power sent into the grid (pq, pv)."
+          },
+          "reactive": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Range [lo, hi] of the reactive power sent into the grid (pq)."
+          },
+          "magnitude": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Range [lo, hi] of the voltage magnitude (pv)."
+          },
+          "re": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Range of the real part of the voltage (the box)."
+          },
+          "im": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Range of the imaginary part of the voltage (the box)."
+          },
+          "guess": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "The solver's voltage [re, im]."
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "r",
+          "x"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "r": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "x": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "inverse": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "Approximate inverse of the Jacobian at the guess, 2n x 2n (not trusted)."
+    }
+  }
+}

@@ -11,7 +11,7 @@ Layering (on the ``import Englib.*`` lines of every module):
 * a domain imports ``Core`` and modules of the same domain only (shared
   material moves to ``Core`` when a second domain needs it);
 * ``Cert/<path>`` checks modules under ``<path>``: it imports ``Cert.Basic``,
-  checkers of the same domain, ``Core`` and any domain; ``Cert.Check`` (the
+  checkers of the same domain or of ``Core`` (``Cert.Core``), ``Core`` and any domain; ``Cert.Check`` (the
   command-line checker) and ``Cert.Registry`` (its generated list of kinds) import every checker;
 * nothing outside ``Cert`` imports ``Cert``; ``Englib.lean`` is exempt.
 
@@ -60,7 +60,7 @@ def main() -> int:
                 (top == "Core" and it == "Core")
                 or (top in DOMAINS and it in ("Core", top))
                 or (top == "Cert" and (it != "Cert" or imp == "Cert.Basic"
-                                       or imp.split(".")[1] == rel[1]))
+                                       or imp.split(".")[1] in (rel[1], "Core")))
                 or (mod in ("Englib.Cert.Check", "Englib.Cert.Registry") and it == "Cert")
             )
             if not ok:

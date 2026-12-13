@@ -7,7 +7,7 @@ import Englib
 import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
-# Tests: DC power flow
+# Tests: power flow (DC and AC)
 
 Checked when `Tests` is built (`lake build Tests` or `lake test`): `decide +kernel` goals
 are checked by the kernel, and `#guard` fails the build if its Boolean is `false`.
@@ -99,5 +99,34 @@ def triFlowN1Json : String :=
 #guard (Cert.verifyDCPowerFlowJson (triFlowJson.replace
   "\"limit\":{\"num\":1,\"den\":1}}," "\"limit\":{\"num\":1,\"den\":4}},")
   matches .error "lines[0]: flow 0.5 exceeds the limit 0.25 (100% too high)")
+
+/-! ## AC power flow: one solution in the box -/
+
+/-- A fraction in JSON. -/
+def pfq (n d : Int) : String := s!"\{\"num\": {n}, \"den\": {d}}"
+
+/-- Two buses joined by a line of reactance `1/10` p.u.: bus 0 is the slack (`1 + 0 j`), bus 1
+takes `1/2` p.u. of active power; `half` is the half-width of the box of bus 1, in thousandths. -/
+def twoBusCert (half : Int) : String :=
+  let r (a b : Int × Int) : String := s!"[{pfq a.1 a.2}, {pfq b.1 b.2}]"
+  "{\"kind\": \"ac-power-flow\", \"buses\": [" ++
+  s!"\{\"type\": \"slack\", \"voltage\": \{\"re\": {pfq 1 1}, \"im\": {pfq 0 1}}, " ++
+  s!"\"re\": {r (9999, 10000) (10001, 10000)}, \"im\": {r (-1, 10000) (1, 10000)}, " ++
+  s!"\"guess\": {r (1, 1) (0, 1)}}, " ++
+  s!"\{\"type\": \"pq\", \"active\": {r (-1, 2) (-1, 2)}, \"reactive\": {r (0, 1) (0, 1)}, " ++
+  s!"\"re\": {r (9975 - 10 * half, 10000) (9975 + 10 * half, 10000)}, " ++
+  s!"\"im\": {r (-50 - half, 1000) (-50 + half, 1000)}, " ++
+  s!"\"guess\": {r (9975, 10000) (-1, 20)}}], " ++
+  s!"\"lines\": [\{\"u\": 0, \"v\": 1, \"r\": {pfq 0 1}, \"x\": {pfq 1 10}}], " ++
+  s!"\"inverse\": [[{pfq 1 1}, {pfq 0 1}, {pfq 0 1}, {pfq 0 1}], " ++
+  s!"[{pfq 1008 1000}, {pfq 1 100}, {pfq 1 20}, {pfq 1 10}], " ++
+  s!"[{pfq 0 1}, {pfq 0 1}, {pfq 1 1}, {pfq 0 1}], " ++
+  s!"[{pfq 1 20}, {pfq 1 10}, {pfq 997 1000}, {pfq 0 1}]]}"
+
+/- A box of half-width 1/1000 around the guess: accepted. -/
+#guard (Cert.verifyPowerFlowJson (twoBusCert 1)).toBool
+
+/- A box of no width: refused. -/
+#guard !(Cert.verifyPowerFlowJson (twoBusCert 0)).toBool
 
 end Englib.Tests
