@@ -38,6 +38,7 @@ public import Englib.Cert.Communications.ErlangB
 public import Englib.Cert.Communications.FibreLink
 public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Control.Drift
+public import Englib.Cert.Control.FeedbackLinearization
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Core.Buckling
@@ -324,6 +325,8 @@ def usage : String :=
   "                          command correction) at every step, for every planned motion r\n" ++
   "  kind = dlti-small-gain: two systems in a loop, each with a proved energy gain,\n" ++
   "                          gamma1 gamma2 < 1: the loop cannot build up energy\n" ++
+  "  kind = feedback-linearization: the feedback u = alpha(x) + beta(x) v makes the\n" ++
+  "                          polynomial system exactly linear in z = T(x): z' = A z + B v\n" ++
   "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
   "                          the energy put in, sum or integral of w . z, is never negative)\n" ++
   "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in the\n" ++
@@ -1025,6 +1028,17 @@ def simpleKindsC (kind contents : String) :
       ["each model is the real system, or the second bounds every error the first leaves \
           out (its gain from tests or a model of the neglected dynamics)",
         "the loop has a solution (with direct feedthroughs in both systems)"])
+  else if kind == "feedback-linearization" then some <| do
+    let V ← verifyFeedbackLinJson contents
+    pure ((if V.closed.isSome then "linearized-and-decaying" else "linearized"),
+      s!"  (in the coordinates z = T(x), {V.r} of them, the feedback makes the {V.n}-state \
+        system exactly linear, z' = A z + B v, for every motion{if V.closed.isSome then
+          "; with v = K z the coordinates decay exponentially (Lyapunov certificate of \
+            A + B K)" else ""}; ",
+      ["the polynomial model f, g is the real system (a non-polynomial term, such as a sine, \
+          replaced by a polynomial leaves an error to bound)",
+        "the commands the feedback asks for stay within the actuator's limits",
+        "that T(x) determines x, if a bound on x is wanted"])
   else if kind == "polygon-section" then some <| do
     let V ← verifyPolygonSectionJson contents
     pure ("properties-exact",

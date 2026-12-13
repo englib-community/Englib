@@ -196,6 +196,14 @@ far inside); a tolerance ten times tighter, larger loads and a changed gain, ref
 energy by at most 1.11; amplifier errors modelled as lags of gain 0.2 and 0.8 leave the loop
 stable, accepted; an error of gain 1 (loop gain above one), a gain claimed below the true one and
 a loop whose shapes do not match, refused. Files: `*_small_gain_*.json`.
+
+## Making a nonlinear arm exactly linear (feedback linearization)
+
+`python/feedback_linearization.py`: an arm against a hardening spring, driven by a motor with a
+torque lag. In the coordinates angle, speed and acceleration, a feedback cancels the spring and
+the lag exactly, and a linear gain then makes them decay, accepted; a feedback that forgets one
+term of the spring (the monomial is named), a gain changed after its Lyapunov certificate was
+made, and a coordinate that uses the new input, refused. Files: `*_feedback_lin_*.json`.
 | `invalid_h2_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
 | `invalid_h2_ct_feedthrough.json` | rejected: continuous time with `D ≠ 0` (infinite `H₂` norm) |
 

@@ -81,6 +81,7 @@
         "fault-spread",
         "fault-tree",
         "feature-control",
+        "feedback-linearization",
         "fibre",
         "fit",
         "flash",
@@ -1302,6 +1303,21 @@
       },
       "then": {
         "$ref": "feature-control.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "feedback-linearization"
+          }
+        }
+      },
+      "then": {
+        "$ref": "feedback-linearization.schema.json"
       }
     },
     {

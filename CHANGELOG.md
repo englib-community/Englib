@@ -22,6 +22,13 @@ All notable changes to Englib are documented here. The format follows
   `(1 − γ₁²γ₂²) Σ |z₁|² ≤ V₁ + γ₁² V₂`, with outside inputs a finite energy gain over every
   horizon; for every pair of trajectories of the loop. Python `small_gain_certificate`; new
   example `small_gain.py`.
+- Feedback linearization (`feedback-linearization`, `Control.FeedbackLinearization`): for a
+  polynomial system `ẋ = f(x) + g(x) u`, a feedback `u = α(x) + β(x) v` and coordinates
+  `z = T(x)`, the identity `ż = A z + B v` is checked as polynomials, so **along every motion
+  the coordinates move exactly linearly**; with `v = K z` and a Lyapunov certificate of
+  `A + B K`, **they decay exponentially**. `MvPoly.ev_congr`: a polynomial depends only on its
+  variables. Python `feedback_linearization_certificate`; new example
+  `feedback_linearization.py`.
 - Case tables of formulas (`formula-cases`, `Core.CaseTable`): a design rule written as cases on
   ranges of its inputs. Proved: **exactly one case applies at every real point of the domain**
   (an exact finite check on the ends and the midpoints between them); each formula has a range

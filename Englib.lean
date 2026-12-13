@@ -88,6 +88,7 @@ public import Englib.Cert.Communications.ErlangB
 public import Englib.Cert.Communications.FibreLink
 public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Control.Drift
+public import Englib.Cert.Control.FeedbackLinearization
 public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
@@ -299,6 +300,7 @@ public import Englib.Control.Delay
 public import Englib.Control.DiffDrive
 public import Englib.Control.Drift
 public import Englib.Control.Feedback
+public import Englib.Control.FeedbackLinearization
 public import Englib.Control.Flexure
 public import Englib.Control.GearRatio
 public import Englib.Control.GravityBalance

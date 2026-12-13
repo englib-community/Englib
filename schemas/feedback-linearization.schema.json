@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/feedback-linearization.schema.json",
+  "title": "Englib feedback-linearization certificate: u = alpha(x) + beta(x) v makes x' = f(x) + g(x) u exactly linear in z = T(x)",
+  "description": "Structural shape only. The polynomial identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "f",
+    "g",
+    "alpha",
+    "beta",
+    "T",
+    "A",
+    "B"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "poly": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "c",
+          "e"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "c": {
+            "$ref": "#/$defs/rat"
+          },
+          "e": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/rat"
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "feedback-linearization"
+    },
+    "f": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly"
+      },
+      "description": "the drift, n polynomials"
+    },
+    "g": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/poly"
+        }
+      },
+      "description": "the input fields, n x m polynomials"
+    },
+    "alpha": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly"
+      },
+      "description": "m polynomials"
+    },
+    "beta": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/poly"
+        }
+      },
+      "description": "m x m polynomials"
+    },
+    "T": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poly"
+      },
+      "description": "the new coordinates, r polynomials"
+    },
+    "A": {
+      "$ref": "#/$defs/matrix",
+      "description": "r x r"
+    },
+    "B": {
+      "$ref": "#/$defs/matrix",
+      "description": "r x m"
+    },
+    "K": {
+      "$ref": "#/$defs/matrix",
+      "description": "optional gain v = K z, m x r"
+    },
+    "closedLoop": {
+      "type": "object",
+      "description": "optional Lyapunov certificate of A + B K: the fields of ctlti-lyapunov without kind and A",
+      "required": ["P", "epsilon", "alpha", "L1", "D1", "L2", "D2"],
+      "additionalProperties": false,
+      "properties": {"P": {"$ref": "#/$defs/matrix"}, "epsilon": {"$ref": "#/$defs/rat"}, "alpha": {"$ref": "#/$defs/rat"}, "L1": {"$ref": "#/$defs/matrix"}, "D1": {"type": "array", "items": {"$ref": "#/$defs/rat"}}, "L2": {"$ref": "#/$defs/matrix"}, "D2": {"type": "array", "items": {"$ref": "#/$defs/rat"}}}
+    }
+  }
+}

@@ -28,6 +28,7 @@ One hundred and nineteen certificate kinds:
 | `dlti-lqr` | a state feedback `u = F x` costs at most `x₀ᵀPx₀`, no input sequence costs less than `x₀ᵀPl x₀`, so the gain is within `1 + gap` of the best (linear-quadratic regulator) | [`lqr_servo.py`](../examples/python/lqr_servo.py) |
 | `servo-tracking` | a servo's following error and command correction stay within their limits at every step, for every planned motion of the model, under bounded loads and feedforward errors | [`servo_tracking.py`](../examples/python/servo_tracking.py) |
 | `dlti-small-gain` | two systems in a loop, each with a proved energy gain, `γ₁γ₂ < 1`: the loop cannot build up energy (robust stability against unmodelled dynamics) | [`small_gain.py`](../examples/python/small_gain.py) |
+| `feedback-linearization` | a feedback makes a polynomial system exactly linear in new coordinates (`ż = A z + B v`); with a gain and a Lyapunov certificate, the coordinates decay | [`feedback_linearization.py`](../examples/python/feedback_linearization.py) |
 | `dlti-passivity` | the system cannot create energy: from rest, the energy put in (`Σ w · z`) is never negative, with input and output excesses `ν`, `ρ` | [`passivity.py`](../examples/python/passivity.py) |
 | `ctlti-passivity` | the same in continuous time | [`passivity.py`](../examples/python/passivity.py) |
 | `dlti-invariant-ellipsoid` | a safe operating region: a state that starts in the ellipsoid stays in it under bounded disturbances, and every command and state stays within its limit there | [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py) |
@@ -176,6 +177,7 @@ Interface: write JSON ([format](../docs/certificate-format.md), JSON Schemas for
 [optimal control](../schemas/dlti-lqr.schema.json),
 [servo](../schemas/servo-tracking.schema.json),
 [small gain](../schemas/dlti-small-gain.schema.json),
+[feedback linearization](../schemas/feedback-linearization.schema.json),
 [passivity](../schemas/dlti-passivity.schema.json),
 [continuous passivity](../schemas/ctlti-passivity.schema.json),
 [invariant ellipsoid](../schemas/dlti-invariant-ellipsoid.schema.json),

@@ -1133,6 +1133,25 @@ example (w : ℕ → Fin 1 → ℚ) (N : ℕ) :
 example : ¬ ({ halfBR with gamma2 := 3 } : StateSpace.BoundedRealCert (Fin 1) (Fin 1) ℚ).Valid
     halfPlant := by decide +kernel
 
+/-! ## Feedback linearization -/
+
+/-- `ẋ = x² + u` with `u = −x² + v`: in `z = x`, `ż = v` exactly. -/
+def squareLin : LinearizingFeedback 1 1 1 where
+  f := fun _ => [(1, [2])]
+  g := fun _ _ => [(1, [])]
+  α := fun _ => [(-1, [2])]
+  β := fun _ _ => [(1, [])]
+  T := fun _ => [(1, [1])]
+  A := 0
+  B := 1
+
+/-- Kernel-checked validity. -/
+theorem squareLin_valid : squareLin.Valid := by decide +kernel
+
+/-- Without the cancelling term, the identity fails. -/
+example : ¬ ({ squareLin with α := fun _ => [] } : LinearizingFeedback 1 1 1).Valid := by
+  decide +kernel
+
 /-! ## Small-gain theorem -/
 
 /-- A static gain `z = w/3`, without states. -/
