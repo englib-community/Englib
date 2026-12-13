@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/response-time-jitter.schema.json",
+  "title": "Englib response-time certificate: x[t+1] = A x + B K x[held t] is exponentially stable for every sequence of response times of the control task up to a bound",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/kinds/response-time-jitter.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "K",
+    "period",
+    "maxResponseTime",
+    "P",
+    "epsilon",
+    "rho",
+    "L1",
+    "D1",
+    "modes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "mode": {
+      "type": "object",
+      "required": [
+        "L2",
+        "D2"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "L2": {
+          "$ref": "common.schema.json#/$defs/matrix",
+          "description": "Factor of rho P - M_d^T P M_d for the delay d + 1 (the loop built by the checker)."
+        },
+        "D2": {
+          "$ref": "common.schema.json#/$defs/vector",
+          "description": "Its diagonal, all entries >= 0."
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "response-time-jitter"
+    },
+    "A": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Plant state matrix, n x n."
+    },
+    "B": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Plant input matrix, n x m."
+    },
+    "K": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "State feedback u = K x, m x n."
+    },
+    "period": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Sampling period h > 0."
+    },
+    "maxResponseTime": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Bound R > 0 on the response time of the control task (same unit as the period)."
+    },
+    "P": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Common Lyapunov matrix, (n + D m) x (n + D m), D = ceil(R / h): the states, then the last D commands."
+    },
+    "epsilon": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "epsilon > 0, with P - epsilon I = L1 diag(D1) L1^T."
+    },
+    "rho": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Decay factor per step, 0 <= rho < 1."
+    },
+    "L1": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Factor of P - epsilon I."
+    },
+    "D1": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Its diagonal, all entries >= 0."
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mode"
+      },
+      "description": "One per delay of 1 to D samples, in order."
+    }
+  }
+}

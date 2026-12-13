@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/fixed-point-controller.schema.json",
+  "title": "Englib fixed-point controller certificate: a state feedback computed with integers keeps the plant x[k+1] = A x + B u in an ellipsoid, every state within its bound and every reading and accumulator within its integer type, at every step",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/kinds/fixed-point-controller.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "gain",
+    "scale",
+    "step",
+    "measurementError",
+    "commandError",
+    "stateBound",
+    "measurementBits",
+    "accumulatorBits",
+    "P",
+    "lambda",
+    "kappa",
+    "mu",
+    "LM",
+    "DM",
+    "stateLimits"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "stateLimit": {
+      "type": "object",
+      "required": [
+        "L",
+        "D"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "L": {
+          "$ref": "common.schema.json#/$defs/matrix",
+          "description": "Factor of the (1 + n) x (1 + n) matrix [[X_j^2, e_j^T], [e_j, P]] (the bound first)."
+        },
+        "D": {
+          "$ref": "common.schema.json#/$defs/vector",
+          "description": "Its diagonal, all entries >= 0."
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "fixed-point-controller"
+    },
+    "A": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Plant state matrix, n x n."
+    },
+    "B": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Plant input matrix, n x m."
+    },
+    "gain": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "description": "Integer gains as stored in the controller, m x n."
+    },
+    "scale": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Scale of the commands: u_i is about scale * sum_j gain_ij y_j."
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Step of each reading: x_j is about step_j * y_j; nonzero."
+    },
+    "measurementError": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Bound on |step_j y_j - x_j| for each reading (rounding and sensor error), >= 0."
+    },
+    "commandError": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Bound on |u_i - scale * accumulator_i| (rounding of the command), >= 0."
+    },
+    "stateBound": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Bound X_j > 0 on |x_j| in the ellipsoid."
+    },
+    "measurementBits": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Width of the signed integer type of the readings."
+    },
+    "accumulatorBits": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Width of the signed integer type of the accumulators."
+    },
+    "P": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "The ellipsoid x^T P x <= 1, n x n."
+    },
+    "lambda": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Decay factor per step."
+    },
+    "kappa": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Weight of the error of the commands."
+    },
+    "mu": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Bound on the squared error of the commands; at least sum_i delta_i^2."
+    },
+    "LM": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Factor of the invariance matrix of the loop A + B K_q, (n + m) x (n + m) (states first)."
+    },
+    "DM": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "Its diagonal, all entries >= 0."
+    },
+    "stateLimits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stateLimit"
+      },
+      "description": "One per state, in order."
+    }
+  }
+}
