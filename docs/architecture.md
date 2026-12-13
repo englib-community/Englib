@@ -93,7 +93,8 @@ imperative solver ──► cert.json ──► Cert.verifyJson ──► Verifi
 `scripts/englib-check` runs `CheckCert.lean` in the Lean interpreter
 against the prebuilt `.olean` files (about 1.4–1.6 s per call on a GitHub-hosted
 runner, depending on its CPU; dominated by loading the environment, so pass many certificates per
-call; slower on older or busy machines).
+call; slower on older or busy machines). `lake build englib-check` compiles the same code to a
+native program that reads no `.olean` file (the container image, `Dockerfile`).
 
 Large models need much computing, and the interpreter is slow at it. So the checks of such kinds
 (today `sparse-system`) are split in two: the computation in a file that imports no Mathlib

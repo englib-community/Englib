@@ -19,6 +19,7 @@ kind                      producer
 ``dlti-h2``               ``h2_certificate``
 ``ctlti-h2``              ``ct_h2_certificate``
 ``dlti-lqr``              ``lqr_certificate`` (``lqr_gain``, ``lqr_cost_bounds``)
+``servo-tracking``        ``servo_certificate`` (``following_bound``)
 ``dlti-passivity``        ``passivity_certificate``
 ``ctlti-passivity``       ``ct_passivity_certificate``
 ``dlti-invariant-ellipsoid`` ``invariant_ellipsoid_certificate`` (``ellipsoid_contains``)
@@ -6937,3 +6938,4 @@ from .rc import (ConcreteLaw, SteelLaw, rc_interaction_certificate,  # noqa: E40
 from .modal import cqc, modal_combination_certificate, srss  # noqa: E402,F401
 from .cases import case, formula_cases_certificate, when  # noqa: E402,F401
 from .optimal import dare, lqr_certificate, lqr_cost_bounds, lqr_gain  # noqa: E402,F401
+from .servo import following_bound, servo_certificate  # noqa: E402,F401

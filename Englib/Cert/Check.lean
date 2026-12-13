@@ -51,6 +51,7 @@ public import Englib.Cert.Control.HInfinity
 public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.LQR
+public import Englib.Cert.Control.Servo
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
@@ -318,6 +319,8 @@ def usage : String :=
   "                          square output under unit white noise) is at most nu\n" ++
   "  kind = dlti-lqr: the state feedback u = F x costs at most x0' P x0 for the cost\n" ++
   "                          sum of x'Qx + u'Ru, and at most 1 + gap times the best\n" ++
+  "  kind = servo-tracking: a servo keeps every limit on its error x - r (following error,\n" ++
+  "                          command correction) at every step, for every planned motion r\n" ++
   "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
   "                          the energy put in, sum or integral of w . z, is never negative)\n" ++
   "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in the\n" ++
@@ -987,6 +990,28 @@ def simpleKindsC (kind contents : String) :
           the bars are is not subtracted",
         "the rules of a code on the planes of strain (for example in uniform compression) \
           are checked elsewhere"])
+  else if kind == "dlti-lqr" then some <| do
+    let V ← verifyLQRJson contents
+    pure ("near-optimal",
+      s!"  (the gain F is within the factor 1 + {exactText V.cert.gap} of the best: from every \
+        starting state x0 it costs at most x0' P x0, and no input that brings the state to \
+        rest costs less than x0' Pl x0; states = {V.n}, inputs = {V.m}; ",
+      ["the model A, B is the real plant (an uncertain plant needs a robust certificate)",
+        "the weights Q, R express what matters"])
+  else if kind == "servo-tracking" then some <| do
+    let V ← verifyServoJson contents
+    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    let shown := ", ".intercalate ((List.finRange V.p).map fun j =>
+      s!"|{V.names j}| ≤ {sq (V.cert.b2 j)}")
+    pure ("tracking-bounded",
+      s!"  (at every step, for every planned motion of the model, every feedforward error \
+        and load with |δ|² + |d|² ≤ {exactText V.cert.mu}, from an error in the ellipsoid: \
+        {shown}; ",
+      ["the model A, B, E is the real axis, and the planned motion is a motion of it \
+          (a mismatch counts in δ)",
+        "the bound on the loads and on the feedforward error",
+        "no saturation of the motor: the feedforward plus the bound on the correction stays \
+          within its limit"])
   else if kind == "polygon-section" then some <| do
     let V ← verifyPolygonSectionJson contents
     pure ("properties-exact",
@@ -1254,19 +1279,6 @@ def run (args : List String) : IO UInt32 := do
           (s!"  (squared H2 norm at most nu = {nu} (norm ≈ {norm}): the impulse responses " ++
             s!"z_j from rest have total energy, sum over j of {energy}, at most nu; " ++
             s!"states = {n}, inputs = {m}, outputs = {p})")
-      | .error e =>
-        failed := true
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else if kind == "dlti-lqr" then
-      match verifyLQRJson contents with
-      | .ok V =>
-        let g := V.cert.gap
-        report true [("kind", kind), ("verdict", "near-optimal"), ("states", V.n),
-          ("inputs", V.m), ("gap", toString g),
-          ("gapApprox", toJson (Float.ofInt g.num / Float.ofNat g.den))]
-          (s!"  (the gain F is within the factor 1 + {exactText g} of the best: from every " ++
-            s!"starting state x0 it costs at most x0' P x0, and no input that brings the " ++
-            s!"state to rest costs less than x0' Pl x0; states = {V.n}, inputs = {V.m})")
       | .error e =>
         failed := true
         report false [("kind", kind), ("error", e)] s!": {e}"

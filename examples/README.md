@@ -181,6 +181,14 @@ the cost `Σ 100 θ² + ω² + 0.1 u²`. The rounded optimal gain is proved with
 the best, a hand-tuned gain within `1.025`; the hand-tuned gain claimed with the optimal gap, a
 lower bound raised by 1 % and a gain changed after its bound was computed, refused. Files:
 `*_lqr_*.json`.
+
+## How far a position servo lags its planned motion
+
+`python/servo_tracking.py`: the same motor following any planned motion with feedforward,
+under loads and feedforward errors with `|δ|² + |d|² ≤ 0.01`: the following error stays within
+0.08 rad and the correction within 4 at every step, accepted (a simulated trapezoidal move stays
+far inside); a tolerance ten times tighter, larger loads and a changed gain, refused. Files:
+`*_servo_*.json`.
 | `invalid_h2_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
 | `invalid_h2_ct_feedthrough.json` | rejected: continuous time with `D ≠ 0` (infinite `H₂` norm) |
 

@@ -11,6 +11,12 @@ All notable changes to Englib are documented here. The format follows
   than `x₀ᵀPl x₀`** (counting its end state), so the gain is **within `1 + gap` of the best**;
   three matrix inequalities, each proved by an `LDLᵀ` factorisation. Python `lqr_certificate`,
   `lqr_gain`, `dare`, `lqr_cost_bounds`; new example `lqr_servo.py`.
+- Position control (`servo-tracking`, `Control.Servo`): a servo that follows a planned motion of
+  its model with feedforward and a correction `F (x − r)`; **the reference drops out of the
+  error**, so an invariant ellipsoid of the error system proves that **the following error and
+  the command correction stay within their limits at every step, for every planned motion**,
+  under bounded loads and feedforward errors. Python `servo_certificate`, `following_bound`;
+  new example `servo_tracking.py`.
 - Case tables of formulas (`formula-cases`, `Core.CaseTable`): a design rule written as cases on
   ranges of its inputs. Proved: **exactly one case applies at every real point of the domain**
   (an exact finite check on the ends and the midpoints between them); each formula has a range

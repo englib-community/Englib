@@ -213,11 +213,12 @@ file opens `@[expose] public section`, so other files see the bodies of its defi
 and the certificate checkers compute with them. Tests, `CheckCert.lean` and the scripts are
 ordinary files; `allowNonModules = true` allows them.
 
-**Two checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
-prebuilt `.olean` files. It handles every kind. A native program for all kinds would need every
-imported Mathlib module compiled to machine code: hours of CPU. The checker's code lives in
+**Checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
+prebuilt `.olean` files. It handles every kind. The checker's code lives in
 `Englib/Cert/Check.lean`, which `lake build` compiles once; `CheckCert.lean` only calls it, so a
-run starts in a few seconds.
+run starts in a few seconds. `lake build englib-check` compiles the same checker, Mathlib's
+code included, to one native program (about 12 minutes on a 4-core runner with Mathlib's cache);
+it needs no Lean or `.olean` file to run, and is what the container image holds (about 130 MB).
 
 For large models, `lake build englib-check-fast` builds a native program (`FastCheck.lean`) for
 the kinds that need much computing (today `sparse-system`). Their checks are written in files

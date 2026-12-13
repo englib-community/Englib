@@ -1206,6 +1206,38 @@ example : ¬ ({ walkLQR with gap := 1/85 } : StateSpace.LQRCert (Fin 1) (Fin 1) 
 example : ¬ ({ walkLQR with Pl := !![5/3] } : StateSpace.LQRCert (Fin 1) (Fin 1) ℚ).Valid
     walkPlant !![1] !![1] := by decide +kernel
 
+/-! ## Position control (servo) -/
+
+/-- States, then commands, then loads, as `0, 1, 2`. -/
+def servoIdx : Fin 1 ⊕ (Fin 1 ⊕ Fin 1) → Fin 3 :=
+  Sum.elim (fun _ => 0) (Sum.elim (fun _ => 1) (fun _ => 2))
+
+/-- The servo `x⁺ = x + u + d` with `u = u_ff + δ − (x − r)/2`: the error follows
+`e⁺ = e/2 + δ + d`. With `V = e²`, `λ = 1/2`, `κ = 4` and `μ = 1/8`, the ellipsoid `e² ≤ 1` is
+invariant and gives the following error `|e| ≤ 1`. -/
+def halfServo : StateSpace.InvariantEllipsoidCert (Fin 1) (Fin 1 ⊕ Fin 1) (Fin 1) ℚ where
+  P := !![1]
+  lam := 1/2
+  kappa := 4
+  mu := 1/8
+  L := fun i j => !![1, 0, 0; -2, 1, 0; -2, -1, 1] (servoIdx i) (servoIdx j)
+  D := fun i => ![1/4, 2, 0] (servoIdx i)
+  H := fun _ => ![1]
+  b2 := fun _ => 1
+  Lb := fun _ => Matrix.fromBlocks (fun _ _ => 1) 0 (fun _ _ => 1) !![1]
+  Db := fun _ => Sum.elim (fun _ => 1) (fun _ => 0)
+
+/-- Kernel-checked validity for the error system. -/
+theorem halfServo_valid :
+    halfServo.Valid (StateSpace.servoError !![1] !![1] !![-1/2] (Matrix.fromCols !![1] !![1])) :=
+  by decide +kernel
+
+/-- Larger loads (`μ = 1/4`) are refused. -/
+example : ¬ ({ halfServo with mu := 1/4 } :
+    StateSpace.InvariantEllipsoidCert (Fin 1) (Fin 1 ⊕ Fin 1) (Fin 1) ℚ).Valid
+    (StateSpace.servoError !![1] !![1] !![-1/2] (Matrix.fromCols !![1] !![1])) := by
+  decide +kernel
+
 /-- An `H₂` certificate for `ẋ = −x + w`, `z = x`: the impulse response `e^{−t}` has energy
 `1/2`, met by `P = 1/2` (`2P − 1 = 0`). -/
 def lagH2 : StateSpace.CTH2Cert (Fin 1) ℚ where
