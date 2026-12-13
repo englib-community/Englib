@@ -27,7 +27,8 @@ RUN curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init
  && find . -mindepth 1 -maxdepth 1 ! -name .lake ! -name CheckCert.lean ! -name scripts \
       ! -name LICENSE ! -name NOTICE ! -name DISCLAIMER.md -exec rm -rf {} + \
  && find scripts -mindepth 1 ! -name englib-check -exec rm -rf {} + \
- && rm -rf /root/.elan /root/.cache
+ && rm -rf /root/.elan /root/.cache \
+ && chmod -R a+rX /englib /opt/lean
 
 FROM debian:bookworm-slim
 ARG ENGLIB_COMMIT=""
