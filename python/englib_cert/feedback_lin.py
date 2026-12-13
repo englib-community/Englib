@@ -14,7 +14,12 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from . import _frac_matrix, _matmul, _rat, ct_lyapunov_certificate
+from ._common import _frac_matrix, _matmul, _rat, ct_lyapunov_certificate
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "feedback_linearization_certificate",
+]
 
 
 def _poly(p: dict) -> list:

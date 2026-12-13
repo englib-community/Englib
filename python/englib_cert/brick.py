@@ -15,7 +15,14 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from . import _GAUSS4, _frac, _rat, _solve
+from ._common import _GAUSS4, _frac, _rat, _solve
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "brick_error_certificate",
+    "brick_eta2",
+    "brick_fem",
+]
 
 FACES = ("xMin", "xMax", "yMin", "yMax", "zMin", "zMax")
 

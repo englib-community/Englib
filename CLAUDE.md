@@ -18,7 +18,8 @@ Goal: a complete, general and useful community library. Public repository:
   their handlers (`namespace Englib.Cert.Kinds.<Module>`); `Englib/Cert/Registry.lean` joins them
   and is generated.
 - `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
-- `python/englib_cert/`: Python producers. `examples/{python,cpp,fortran,java,rust,typescript}`: example producers.
+- `python/englib_cert/`: Python producers, one module per field or topic (`_common.py`: shared
+  helpers); each module lists its exports in `__all__`, and `__init__.py` is generated from them. `examples/{python,cpp,fortran,java,rust,typescript}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
 - `docs/organization.md` (layout, module template), `docs/roadmap.md`,
   `docs/certificate-format.md`, `docs/paper/`.

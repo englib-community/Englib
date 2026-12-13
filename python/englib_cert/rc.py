@@ -20,7 +20,16 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Sequence
 
-from . import _rat
+from ._common import _rat
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "ConcreteLaw",
+    "SteelLaw",
+    "rc_interaction_certificate",
+    "rc_section_forces",
+    "rc_ultimate_planes",
+]
 
 
 @dataclass

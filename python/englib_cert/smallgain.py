@@ -8,7 +8,12 @@ product of their energy gains is below one (the small-gain theorem). Each gain i
 
 from __future__ import annotations
 
-from . import bounded_real_certificate
+from .control import bounded_real_certificate
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "small_gain_certificate",
+]
 
 
 def small_gain_certificate(first, second, gamma1=None, gamma2=None) -> dict:

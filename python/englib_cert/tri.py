@@ -18,8 +18,17 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from . import _GAUSS4, _frac, _rat
-from . import _solve as _solve_py
+from ._common import _GAUSS4, _frac, _rat
+from ._common import _solve as _solve_py
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "tri_boundary",
+    "tri_error_certificate",
+    "tri_fem",
+    "tri_goal",
+    "tri_grid",
+]
 
 
 def _solve(A, b):

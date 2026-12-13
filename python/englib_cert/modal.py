@@ -14,7 +14,14 @@ import math
 from fractions import Fraction
 from typing import Mapping, Sequence
 
-from . import _rat
+from ._common import _rat
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "cqc",
+    "modal_combination_certificate",
+    "srss",
+]
 
 #: Relative width added on each side of the computed value (the checker's own rounding of
 #: ``ρ`` is about 1e-12, far below).

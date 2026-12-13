@@ -13,7 +13,14 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Sequence
 
-from . import Formula, _rat
+from ._common import Formula, _rat
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "case",
+    "formula_cases_certificate",
+    "when",
+]
 
 
 def _q(x) -> dict:

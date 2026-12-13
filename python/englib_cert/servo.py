@@ -12,7 +12,13 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from . import _frac_matrix, _matmul, invariant_ellipsoid_certificate
+from ._common import _frac_matrix, _matmul, invariant_ellipsoid_certificate
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "following_bound",
+    "servo_certificate",
+]
 
 
 def servo_certificate(A, B, E, F, mu, limits, P=None) -> dict:

@@ -26,6 +26,12 @@ import re
 from fractions import Fraction
 from pathlib import Path
 
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "spice_circuit_certificate",
+    "spice_parse",
+]
+
 PI_DIGITS = 15
 _SUFFIX = [("meg", Fraction(10) ** 6), ("mil", Fraction(254, 10 ** 7)),
            ("f", Fraction(1, 10 ** 15)), ("p", Fraction(1, 10 ** 12)), ("n", Fraction(1, 10 ** 9)), ("u", Fraction(1, 10 ** 6)),

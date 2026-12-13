@@ -21,6 +21,16 @@ from __future__ import annotations
 import csv
 from fractions import Fraction
 
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "cable_currents",
+    "cables_from_topology",
+    "circuit_topology_certificate",
+    "dimension_chain_certificate",
+    "dimension_chain_from_csv",
+    "dimension_chain_from_dxf",
+]
+
 
 def _num(x) -> Fraction:
     """An exact number: floats through their shortest decimal text."""

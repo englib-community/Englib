@@ -16,7 +16,13 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Sequence
 
-from . import _rat
+from ._common import _rat
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "polygon_section_certificate",
+    "section_properties",
+]
 
 
 def _num(x) -> Fraction:

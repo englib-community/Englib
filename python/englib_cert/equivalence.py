@@ -21,6 +21,14 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "NotEquivalent",
+    "StepFails",
+    "logic_equivalence_certificate",
+    "logic_miter",
+]
+
 
 class NotEquivalent(Exception):
     """The two netlists differ: ``inputs`` and ``state`` give an example."""
@@ -466,3 +474,7 @@ def _with_invariant(left, right, k, reset, solver, source, options):
         cert["source"] = source
     cert.update(left=left, right=right, proof=base, depth=k, stepProof=step, invariant=inv_json)
     return cert
+
+
+#: The miter of two circuits, under the name the package exports.
+logic_miter = miter

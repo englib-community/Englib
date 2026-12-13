@@ -23,7 +23,13 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Sequence
 
-from . import _rat, gauss_solve
+from ._common import _rat, gauss_solve
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "SpaceMember",
+    "space_frame_certificate",
+]
 
 #: Rounding of forces and moments taken from floating point: the largest denominator kept.
 FORCE_DENOMINATOR = 10 ** 9

@@ -13,7 +13,12 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from . import _rat
+from ._common import _rat
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "sliding_mode_certificate",
+]
 
 
 def sliding_mode_certificate(F, eta, phi, lam, s0, e0, k=None) -> dict:

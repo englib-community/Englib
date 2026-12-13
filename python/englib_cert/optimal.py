@@ -14,7 +14,15 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Sequence
 
-from . import _frac_matrix, _ldl_psd, _matmul, _rat, _transpose, dlyap_exact, ldl
+from ._common import _frac_matrix, _ldl_psd, _matmul, _rat, _transpose, dlyap_exact, ldl
+
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "dare",
+    "lqr_certificate",
+    "lqr_cost_bounds",
+    "lqr_gain",
+]
 
 #: Riccati iterations at most, and the relative change at which they stop.
 RICCATI_ITERATIONS, RICCATI_TOLERANCE = 100000, 1e-13

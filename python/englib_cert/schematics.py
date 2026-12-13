@@ -20,6 +20,17 @@ import itertools
 import json
 from fractions import Fraction
 
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "flow_network_certificate",
+    "flow_network_from_csv",
+    "logic_schematic_certificate",
+    "logic_schematic_from_yosys",
+    "logic_truth_table",
+    "model_references_certificate",
+    "model_references_from_ifc",
+]
+
 
 def _rat(x) -> dict:
     x = Fraction(repr(x)) if isinstance(x, float) else Fraction(x)

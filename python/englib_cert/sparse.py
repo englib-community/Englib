@@ -19,6 +19,13 @@ import math
 from collections import deque
 from fractions import Fraction
 
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "nested_dissection",
+    "solve_spd",
+    "sparse_system_certificate",
+]
+
 #: Factor of safety between the estimated smallest stiffness and the shift ``μ'`` used for the
 #: factor (inverse iteration estimates it from above).
 SHIFT_FRACTION = 0.8

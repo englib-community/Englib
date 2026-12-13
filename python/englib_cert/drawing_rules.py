@@ -9,6 +9,12 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+#: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
+__all__ = [
+    "GDT_DATUM_RULES",
+    "feature_control_certificate",
+]
+
 # Which GD&T symbols take a datum. From a secondary source (a manufacturer's tutorial), not
 # from ISO 1101 or ASME Y14.5. "stated": the source says so for that group of symbols;
 # "inferred": it follows from the source's definition of the group, without being said for the
