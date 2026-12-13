@@ -21,7 +21,9 @@
 | `Mechanical.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |
 | `Mechanical.Strength.PlaneStress` | stresses at a point | **Mohr's circle**, principal stress, von Mises independent of the axes |
 | `Mechanical.Strength.Shaft` | torsion of round shafts | stresses balance the torque; largest at the surface |
+| `Mechanical.Strength.ShaftStress` | round shafts, solid or hollow, under bending, torsion and axial force | **the von Mises stress is within the allowed stress at every point of a section**, from an exact test with a lower bound of `π` |
 | `Mechanical.Thermal.Engine` | petrol engines, gas turbines | efficiency; **compression that gives the most work** |
+| `Mechanical.Thermal.Rankine` | the steam (Rankine) cycle: pump, boiler, turbine with wet outlet, condenser | **net power and efficiency at least those asked**, with IAPWS-IF97 enthalpies; the second law in the turbine and the pump; the energy balance closes |
 | `Mechanical.Thermal.Refrigeration` | refrigerators, heat pumps | **none beats Carnot** |
 | `Mechanical.Vibration.Decay` | first-order form `ż = A z` of a damped system | **exponential decay** of every free vibration at a certified rate `α` |
 | `Mechanical.Vibration.Forced` | harmonic load `F cos Ωt` | exact **steady-state response** solves the equation of motion; **amplitude bounds** `\|xᵢ(t)\| ≤ Aᵢ` for all `t` |

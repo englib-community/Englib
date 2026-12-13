@@ -22,8 +22,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 16 |
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 39 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
-| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 35 |
-| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 16 |
+| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 38 |
+| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 17 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 25 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 28 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
@@ -32,7 +32,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 19 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 23 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 25 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 11 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 32 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
@@ -140,7 +140,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400702 Automation engineering | `Control.Interlock` |
 | 400703 Autonomous vehicle systems | `Control.PurePursuit` |
 | 400704 Biomechatronics | `Control.Myoelectric` |
-| 400705 Control engineering | `Control.Adaptive`, `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.Kalman`, `Control.LQR`, `Control.PID`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SmallGain` |
+| 400705 Control engineering | `Control.Adaptive`, `Control.Contraction`, `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.FixedPoint`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.Kalman`, `Control.LQR`, `Control.PID`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.ResponseTime`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SmallGain` |
 | 400706 Field robotics | `Control.DiffDrive` |
 | 400707 Manufacturing robotics | `Control.MotionProfile` |
 | 400708 Mechatronics hardware design and architecture | `Control.GearRatio` |
@@ -157,7 +157,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400802 Electrical circuits and systems | `Electrical.Circuits.Network`, `Electrical.Circuits.Transient`, `Electrical.Circuits.Waveform` |
 | 400803 Electrical energy generation (incl. renewables, excl. photovoltaics) | `Electrical.Generation.Hydro` |
 | 400804 Electrical energy storage | `Electrical.Power.Storage` |
-| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.CircuitTopology`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.Line`, `Electrical.Power.ThreePhase` |
+| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.CircuitTopology`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.Line`, `Electrical.Power.PowerFlow`, `Electrical.Power.ThreePhase` |
 | 400806 Electrical machines and drives | `Electrical.Machines.DCMotor`, `Electrical.Machines.Transformer` |
 | 400807 Engineering electromagnetics | `Electrical.Electromagnetics` |
 | 400808 Photovoltaic power systems | `Electrical.Power.Photovoltaic` |
@@ -290,11 +290,11 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics` |
 | 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Linear` |
-| 401703 Energy generation, conversion and storage (excl. chemical and electrical) | `Mechanical.Thermal.Engine`, `Mechanical.Thermal.Refrigeration`, `Mechanical.Wind.Betz` |
+| 401703 Energy generation, conversion and storage (excl. chemical and electrical) | `Mechanical.Thermal.Engine`, `Mechanical.Thermal.Rankine`, `Mechanical.Thermal.Refrigeration`, `Mechanical.Wind.Betz` |
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
 | 401706 Numerical modelling and mechanical characterisation | `Mechanical.Numerics.Quadrature` |
-| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Tools`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft` |
+| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Tools`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft`, `Mechanical.Strength.ShaftStress` |
 | 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Belt` |
 | 401799 Mechanical engineering not elsewhere classified | `Mechanical.Flywheel` |
 

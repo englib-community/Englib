@@ -5,11 +5,13 @@
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Control.Adaptive` | model-reference adaptive control with unknown constant parameters and the update law `θ̂̇ = −γ e φ` (Slotine and Li) | **`V = e² + (b/γ)|θ̂ − θ*|²` never increases** (`V̇ = −2 a e²`), so the tracking error and the parameter errors stay bounded, whatever the true parameters (convergence is not proved) |
+| `Control.Contraction` | contraction of Lur'e systems whose nonlinearities have slopes within bounds; the metric is a sector certificate's `P` | **any two motions with the same input approach each other exponentially**, `V(x[k] − y[k]) ≤ ρᵏ V(x[0] − y[0])`, for every nonlinearity with slopes in the bounds (it may change with time); a derivative in `[a, b]` gives such slopes |
 | `Control.Delay` | sampled-data loop with a computation or transport delay of one or `d` samples, or a delay that changes at every step (jitter, `1` to `D` samples) | augmented-state models (a buffer of states, or of the last commands), stability of the delayed loop, **stability whatever the delay at each step** (one certificate common to every delay), per-state bounds |
 | `Control.DiffDrive` | steering a robot with two wheels | **the wheel speeds found give the motion asked** |
 | `Control.Drift` | how far a controlled machine can drift | **a state that starts in the box stays in it**, tolerances and disturbances included; integral action |
 | `Control.Feedback` | series, parallel, output feedback, a plant and a controller in a loop (also when outputs read inputs directly, `D ≠ 0`) | realisations agree with block-diagram semantics; with `D ≠ 0` the loop has **exactly one** solution |
 | `Control.FeedbackLinearization` | feedback linearization of a polynomial system `ẋ = f(x) + g(x) u`: a feedback `u = α(x) + β(x) v` and coordinates `z = T(x)` (Slotine and Li) | **along every motion, `ż = A z + B v` exactly** (a polynomial identity); with `v = K z` and a Lyapunov certificate of `A + B K`, **`z(t)` decays exponentially** |
+| `Control.FixedPoint` | state feedback computed with integers: readings with a step, integer gains, an integer accumulator, a scaled and rounded command | the rounding is a bounded disturbance of the exact loop; with an invariant ellipsoid, **the states, readings, accumulators and commands stay within bounds at every step** (no overflow); certificates checked with fractions hold over the reals |
 | `Control.Flexure` | lever amplification in micro-manipulators | **the lever trades force for motion: the work is the same** |
 | `Control.GearRatio` | choosing a gear ratio for a motor | **the ratio `n` with `n² Jm = JL` gives the fastest acceleration** |
 | `Control.GravityBalance` | arm balanced by a spring at every angle | **with `k a b = m g l`, the arm is balanced at every angle** |
@@ -32,6 +34,7 @@
 | `Control.Passivity.Continuous` | the same in continuous time (the positive-real lemma) | `V̇ ≤ 2 w·z − ν|w|² − ρ|z|²`; from rest, `0 ≤ ∫₀ᵀ w · z` for every continuous input |
 | `Control.PurePursuit` | steering a robot or car to a point | **the arc chosen passes exactly through the goal** |
 | `Control.RateLimiter` | rate limiter | **each step moves by at most `d`; a target within `d` is reached at once** |
+| `Control.ResponseTime` | from a bound on the response time of a control task to the delays of the loop: the latest command ready is applied at each sample | **a response time in `(0, R]` gives a delay of `1` to `⌈R / h⌉` samples at every step**, also when commands overtake each other; **a certificate for those delays bounds every state** for every sequence of response times |
 | `Control.Robotics.Arm` | robot arm with two links | reach; lost directions |
 | `Control.Sector` | a loop with a nonlinear part known only by a sector (saturation, dead zone, uncertain gain): `x⁺ = A x + B φ`, `y = C x` | `V(x⁺) ≤ ρV(x)` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |
 | `Control.Sector.Continuous` | the same in continuous time, `ẋ = A x + B φ(t)` | `V̇ ≤ −2αV` **for every nonlinearity in the sector**, decay, per-state bounds, convergence (circle criterion) |

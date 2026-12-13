@@ -97,6 +97,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Steam, turbines and heat exchangers
 
 - Water side of a steam generator: does the heat match the steam flow? [`boiler.py`](../examples/python/boiler.py)
+- What net power and efficiency does my steam cycle give, at least? [`rankine_cycle.py`](../examples/python/rankine_cycle.py)
 - Does a heat exchanger meet its duty for every temperature difference? [`robust_lmtd.py`](../examples/python/robust_lmtd.py)
 - Steam turbine: does the power match the steam flow? [`turbine.py`](../examples/python/turbine.py)
 - Are the water and steam values from another program right (IAPWS-IF97)? [`water.py`](../examples/python/water.py)
@@ -121,6 +122,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a piston stay inside its cylinder for every crank angle? [`robust_slider_crank.py`](../examples/python/robust_slider_crank.py)
 - Does an assembly keep its gap for every part within tolerance? [`robust_stackup.py`](../examples/python/robust_stackup.py)
 - Does a shaft stay below yield for every bending and torsion stress? [`robust_vonmises.py`](../examples/python/robust_vonmises.py)
+- Is my shaft strong enough under bending and torsion together? [`shaft_strength.py`](../examples/python/shaft_strength.py)
 - Is the coil spring of a valve right? [`spring.py`](../examples/python/spring.py)
 - Does a ceramic plate survive a quench? [`thermal_shock.py`](../examples/python/thermal_shock.py)
 - Is the gap between a shaft and its parts right for every tolerance? [`tolerance.py`](../examples/python/tolerance.py)
@@ -144,6 +146,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do the power flows of a transmission grid stay within the line limits? [`dc_power_flow.py`](../examples/python/dc_power_flow.py)
 - Power flow: a load fed by one line from a strong grid. What are the voltage and its angle at the load, for every load in its range? [`equations_power_flow.py`](../examples/python/equations_power_flow.py)
 - Does a resistor ladder stay within its current ratings? [`potential_network.py`](../examples/python/potential_network.py)
+- Does a grid have exactly one operating point near my power-flow solution, for every [`power_flow.py`](../examples/python/power_flow.py)
 - Does a string of solar modules stay below the inverter limit on a cold day? [`pv_string.py`](../examples/python/pv_string.py)
 - Is the voltage drop of a cable below 3 % for every current? [`robust_cable_drop.py`](../examples/python/robust_cable_drop.py)
 - Does a single-phase load draw a real power within its range? [`robust_power_factor.py`](../examples/python/robust_power_factor.py)
@@ -174,10 +177,12 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## Control
 
+- Does a system with a saturating actuator forget its starting state? [`contraction.py`](../examples/python/contraction.py)
 - Is a digital controller stable as built, with its delay and rounding? [`digital_controller.py`](../examples/python/digital_controller.py)
 - How far can a controlled machine drift from its target? [`drift.py`](../examples/python/drift.py)
 - How often may a machine switch between two stable controllers without becoming unstable? [`dwell_time.py`](../examples/python/dwell_time.py)
 - Can a feedback make a nonlinear arm exactly linear? [`feedback_linearization.py`](../examples/python/feedback_linearization.py)
+- Does a controller computed with integers keep its states within bounds and never overflow? [`fixed_point_controller.py`](../examples/python/fixed_point_controller.py)
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
 - From which starting states does a controller never saturate its motor, whatever the disturbance? [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py)
@@ -186,6 +191,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a system that moves continuously stable? [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
 - Does a controller hold a mass on a spring and a damper? [`pid.py`](../examples/python/pid.py)
+- Is a control loop stable for every response time of its task up to a bound? [`response_time.py`](../examples/python/response_time.py)
 - Does a control loop overshoot less than 10 % for every damping? [`robust_overshoot.py`](../examples/python/robust_overshoot.py)
 - Does a control loop keep its steady error small for every plant gain? [`robust_servo.py`](../examples/python/robust_servo.py)
 - Does a control loop settle within 2 s for every damping and speed? [`robust_settling.py`](../examples/python/robust_settling.py)

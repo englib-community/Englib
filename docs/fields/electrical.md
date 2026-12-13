@@ -18,5 +18,6 @@
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 | `Electrical.Power.Line` | lines and ideal transformers | exact voltage and losses; **a higher voltage, less loss** |
 | `Electrical.Power.Photovoltaic` | solar modules in a string | **the string stays below the inverter limit on the coldest day** |
+| `Electrical.Power.PowerFlow` | the AC power-flow equations of a grid as formulas: slack, PQ and PV buses, loads given as ranges | **for every load in its range, exactly one set of voltages in the box solves the equations** (Krawczyk test); the formulas are the powers of `ACGrid` |
 | `Electrical.Power.Storage` | solar power and batteries | **demand met, battery within its limits** at every step; round trip |
 | `Electrical.Power.ThreePhase` | balanced three-phase power | the phases sum to zero; **constant power** |

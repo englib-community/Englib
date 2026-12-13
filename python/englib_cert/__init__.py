@@ -8,6 +8,7 @@ repository); each producer's docstring says what it needs and returns:
 kind                                   producers
 =====================================  ==================================================================
 ``ac-grid``                            ``ac_grid_certificate``
+``ac-power-flow``                      ``power_flow_certificate``
 ``aeration``                           ``aeration_certificate``
 ``ald``                                ``ald_certificate``
 ``amplifier``                          ``amplifier_certificate``
@@ -59,6 +60,7 @@ kind                                   producers
 ``dimension-chain``                    ``dimension_chain_certificate``
 ``divider``                            ``divider_certificate``
 ``dlti-bounded-real``                  ``bounded_real_certificate``
+``dlti-contraction``                   ``contraction_certificate``
 ``dlti-dwell-time``                    ``dwell_time_certificate``
 ``dlti-dwell-time-disturbance``        ``disturbed_dwell_certificate``
 ``dlti-h2``                            ``h2_certificate``
@@ -84,6 +86,7 @@ kind                                   producers
 ``feedback-linearization``             ``feedback_linearization_certificate``
 ``fibre``                              ``fibre_certificate``
 ``fit``                                ``fit_certificate``
+``fixed-point-controller``             ``fixed_point_controller_certificate``
 ``flash``                              ``flash_certificate``
 ``floating``                           ``floating_certificate``
 ``flow-network-balance``               ``flow_network_certificate``
@@ -137,10 +140,12 @@ kind                                   producers
 ``queue``                              ``queue_certificate``
 ``radioactive-decay``                  ``radioactive_decay_certificate``
 ``ramp``                               ``ramp_certificate``
+``rankine-cycle``                      ``rankine_cycle_certificate``
 ``rc-interaction``                     ``rc_interaction_certificate``
 ``recycling``                          ``recycling_certificate``
 ``remediation``                        ``remediation_certificate``
 ``requirements``                       ``requirements_certificate``
+``response-time-jitter``               ``response_time_certificate``
 ``retaining-wall``                     ``retaining_wall_certificate``
 ``reverberation``                      ``reverberation_certificate``
 ``risk``                               ``risk_certificate``
@@ -153,6 +158,7 @@ kind                                   producers
 ``scaffold``                           ``scaffold_certificate``
 ``schedule``                           ``schedule_certificate``
 ``servo-tracking``                     ``servo_certificate``
+``shaft-strength``                     ``shaft_strength_certificate``
 ``single-points``                      ``single_points_certificate``
 ``sliding-mode``                       ``sliding_mode_certificate``
 ``sos-lyapunov``                       ``sos_lyapunov_certificate``
@@ -450,6 +456,9 @@ from .communications import (  # noqa: F401
     fibre_certificate,
     route_certificate,
 )
+from .contraction import (  # noqa: F401
+    contraction_certificate,
+)
 from .control import (  # noqa: F401
     BR_ROUND_DENOMINATOR,
     CT_ROUND_DENOMINATOR,
@@ -612,6 +621,10 @@ from .geomatic import (  # noqa: F401
     parcel_area_certificate,
     traverse_certificate,
 )
+from .implementation import (  # noqa: F401
+    fixed_point_controller_certificate,
+    response_time_certificate,
+)
 from .industrialbiotech import (  # noqa: F401
     aeration_certificate,
     pcr_certificate,
@@ -672,6 +685,9 @@ from .otherengineering import (  # noqa: F401
     irrigation_certificate,
     sprayer_certificate,
 )
+from .power_flow import (  # noqa: F401
+    power_flow_certificate,
+)
 from .practice import (  # noqa: F401
     assembly_order_certificate,
     availability_certificate,
@@ -700,6 +716,9 @@ from .property import (  # noqa: F401
     CoverNotFound,
     PropertyFails,
     logic_property_certificate,
+)
+from .rankine import (  # noqa: F401
+    rankine_cycle_certificate,
 )
 from .rc import (  # noqa: F401
     ConcreteLaw,
@@ -735,6 +754,9 @@ from .section import (  # noqa: F401
 from .servo import (  # noqa: F401
     following_bound,
     servo_certificate,
+)
+from .shaft import (  # noqa: F401
+    shaft_strength_certificate,
 )
 from .sliding import (  # noqa: F401
     sliding_mode_certificate,

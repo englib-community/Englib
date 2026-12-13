@@ -8,6 +8,7 @@
     "kind": {
       "enum": [
         "ac-grid",
+        "ac-power-flow",
         "aeration",
         "ald",
         "amplifier",
@@ -59,6 +60,7 @@
         "dimension-chain",
         "divider",
         "dlti-bounded-real",
+        "dlti-contraction",
         "dlti-dwell-time",
         "dlti-dwell-time-disturbance",
         "dlti-h2",
@@ -84,6 +86,7 @@
         "feedback-linearization",
         "fibre",
         "fit",
+        "fixed-point-controller",
         "flash",
         "floating",
         "flow-network-balance",
@@ -137,10 +140,12 @@
         "queue",
         "radioactive-decay",
         "ramp",
+        "rankine-cycle",
         "rc-interaction",
         "recycling",
         "remediation",
         "requirements",
+        "response-time-jitter",
         "retaining-wall",
         "reverberation",
         "risk",
@@ -153,6 +158,7 @@
         "scaffold",
         "schedule",
         "servo-tracking",
+        "shaft-strength",
         "single-points",
         "sliding-mode",
         "sos-lyapunov",
@@ -209,6 +215,21 @@
       },
       "then": {
         "$ref": "ac-grid.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ac-power-flow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ac-power-flow.schema.json"
       }
     },
     {
@@ -983,6 +1004,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "dlti-contraction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-contraction.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "dlti-dwell-time"
           }
         }
@@ -1349,6 +1385,21 @@
       },
       "then": {
         "$ref": "fit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fixed-point-controller"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fixed-point-controller.schema.json"
       }
     },
     {
@@ -2153,6 +2204,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "rankine-cycle"
+          }
+        }
+      },
+      "then": {
+        "$ref": "rankine-cycle.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "rc-interaction"
           }
         }
@@ -2204,6 +2270,21 @@
       },
       "then": {
         "$ref": "requirements.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "response-time-jitter"
+          }
+        }
+      },
+      "then": {
+        "$ref": "response-time-jitter.schema.json"
       }
     },
     {
@@ -2384,6 +2465,21 @@
       },
       "then": {
         "$ref": "servo-tracking.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "shaft-strength"
+          }
+        }
+      },
+      "then": {
+        "$ref": "shaft-strength.schema.json"
       }
     },
     {

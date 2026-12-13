@@ -41,8 +41,10 @@
 | `Cert.Communications.ErlangB` | [`"erlang"`](../kinds/erlang.md) |
 | `Cert.Communications.FibreLink` | [`"fibre"`](../kinds/fibre.md) |
 | `Cert.Communications.Routing` | [`"route"`](../kinds/route.md) |
+| `Cert.Control.Contraction` | [`"dlti-sector"`](../kinds/dlti-sector.md), [`"dlti-contraction"`](../kinds/dlti-contraction.md) |
 | `Cert.Control.Drift` | [`"drift"`](../kinds/drift.md) |
 | `Cert.Control.FeedbackLinearization` | [`"feedback-linearization"`](../kinds/feedback-linearization.md) |
+| `Cert.Control.FixedPoint` | [`"fixed-point-controller"`](../kinds/fixed-point-controller.md) |
 | `Cert.Control.HInfinity.Continuous` | [`"ctlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
 | `Cert.Control.HInfinity` | [`"dlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
 | `Cert.Control.HTwo` | [`"dlti-h2"`](../kinds/dlti-h2.md), [`"ctlti-h2"`](../kinds/dlti-h2.md) |
@@ -52,53 +54,55 @@
 | `Cert.Control.MotionProfile` | [`"motion-profile"`](../kinds/motion-profile.md) |
 | `Cert.Control.PID` | [`"pid"`](../kinds/pid.md) |
 | `Cert.Control.Passivity` | [`"dlti-passivity"`](../kinds/dlti-passivity.md), [`"ctlti-passivity"`](../kinds/dlti-passivity.md) |
+| `Cert.Control.ResponseTime` | [`"response-time-jitter"`](../kinds/response-time-jitter.md) |
 | `Cert.Control.Sector.Continuous` | [`"ctlti-sector"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Sector.Popov` | [`"ctlti-popov"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Sector` | [`"dlti-sector"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Servo` | [`"servo-tracking"`](../kinds/servo-tracking.md) |
 | `Cert.Control.SlidingMode` | [`"sliding-mode"`](../kinds/sliding-mode.md) |
 | `Cert.Control.SmallGain` | [`"dlti-small-gain"`](../kinds/dlti-small-gain.md) |
-| `Cert.Core.AutoCoord` | Finding new coordinates for a trajectory |
-| `Cert.Core.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
-| `Cert.Core.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
-| `Cert.Core.Buckling` | Buckling certificates (JSON) |
-| `Cert.Core.BucklingModes` | [`"buckling"`](../kinds/buckling.md) |
-| `Cert.Core.Combinations` | [`"combinations"`](../kinds/combinations.md) |
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
 | `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
 | `Cert.Core.Dynamics.Lyapunov.DwellTime` | [`"dlti-dwell-time"`](../kinds/dlti-dwell-time.md) |
 | `Cert.Core.Dynamics.Lyapunov.SOS` | [`"sos-lyapunov"`](../kinds/sos-lyapunov.md), [`"sos-region"`](../kinds/sos-region.md) |
 | `Cert.Core.Dynamics.Lyapunov.SOSDiscrete` | [`"dt-sos-lyapunov"`](../kinds/dt-sos-lyapunov.md) |
 | `Cert.Core.Dynamics.Lyapunov` | [`"dlti-lyapunov"`](../kinds/dlti-lyapunov.md), [`"dlti-switched-lyapunov"`](../kinds/dlti-switched-lyapunov.md), [`"ctlti-lyapunov"`](../kinds/ctlti-lyapunov.md) |
-| `Cert.Core.Equations` | [`"equations"`](../kinds/equations.md) |
-| `Cert.Core.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
-| `Cert.Core.FlowBalance` | [`"flow-network-balance"`](../kinds/flow-network-balance.md) |
-| `Cert.Core.FormulaCases` | [`"formula-cases"`](../kinds/formula-cases.md) |
-| `Cert.Core.LinearProgram` | [`"lp-optimal"`](../kinds/lp-optimal.md) |
-| `Cert.Core.LinearSystem` | [`"linear-system"`](../kinds/linear-system.md) |
-| `Cert.Core.ModalCombination` | [`"modal-combination"`](../kinds/modal-combination.md) |
-| `Cert.Core.ModeFrequencies` | [`"mode-frequencies"`](../kinds/mode-frequencies.md) |
+| `Cert.Core.Equations.Root` | [`"root"`](../kinds/root.md) |
+| `Cert.Core.Equations.Systems` | [`"equations"`](../kinds/equations.md) |
+| `Cert.Core.FiniteElement.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
+| `Cert.Core.FiniteElement.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
+| `Cert.Core.FiniteElement.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
+| `Cert.Core.FiniteElement.TriError` | [`"tri-error"`](../kinds/tri-error.md) |
+| `Cert.Core.FlowNetwork.Balance` | [`"flow-network-balance"`](../kinds/flow-network-balance.md) |
+| `Cert.Core.Formula.Cases` | [`"formula-cases"`](../kinds/formula-cases.md) |
+| `Cert.Core.Formula.Robust` | [`"robust"`](../kinds/robust.md) |
+| `Cert.Core.Linear.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
+| `Cert.Core.Linear.Program` | [`"lp-optimal"`](../kinds/lp-optimal.md) |
+| `Cert.Core.Linear.SparseSystem` | [`"sparse-system"`](../kinds/sparse-system.md) |
+| `Cert.Core.Linear.SparseSystemRead` | Reading sparse system certificates (no Mathlib) |
+| `Cert.Core.Linear.System` | [`"linear-system"`](../kinds/linear-system.md) |
+| `Cert.Core.Modes.Buckling` | [`"buckling"`](../kinds/buckling.md) |
+| `Cert.Core.Modes.Combination` | [`"modal-combination"`](../kinds/modal-combination.md) |
+| `Cert.Core.Modes.Frequencies` | [`"mode-frequencies"`](../kinds/mode-frequencies.md) |
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
-| `Cert.Core.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
-| `Cert.Core.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
-| `Cert.Core.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
-| `Cert.Core.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
-| `Cert.Core.Robust` | [`"robust"`](../kinds/robust.md) |
-| `Cert.Core.Root` | [`"root"`](../kinds/root.md) |
-| `Cert.Core.SparseSystem` | [`"sparse-system"`](../kinds/sparse-system.md) |
-| `Cert.Core.SparseSystemRead` | Reading sparse system certificates (no Mathlib) |
-| `Cert.Core.SteamBalance` | [`"boiler"`](../kinds/boiler.md), [`"turbine"`](../kinds/boiler.md), [`"wet-turbine"`](../kinds/wet-steam.md) |
-| `Cert.Core.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
-| `Cert.Core.TriError` | [`"tri-error"`](../kinds/tri-error.md) |
+| `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |
+| `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
+| `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
+| `Cert.Core.Structure.Buckling` | Buckling certificates (JSON) |
+| `Cert.Core.Structure.Combinations` | [`"combinations"`](../kinds/combinations.md) |
+| `Cert.Core.Structure.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
+| `Cert.Core.Structure.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
 | `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
+| `Cert.Core.Water.Balance` | [`"boiler"`](../kinds/boiler.md), [`"turbine"`](../kinds/boiler.md), [`"wet-turbine"`](../kinds/wet-steam.md) |
+| `Cert.Core.Water.Wet` | [`"wet-steam"`](../kinds/wet-steam.md) |
 | `Cert.Core.Water` | [`"water"`](../kinds/water.md) |
-| `Cert.Core.WetSteam` | [`"wet-steam"`](../kinds/wet-steam.md) |
 | `Cert.Electrical.Cable.VoltageDrop` | [`"cables"`](../kinds/cables.md) |
 | `Cert.Electrical.Circuits.Network` | [`"circuit"`](../kinds/circuit.md) |
 | `Cert.Electrical.Power.ACGrid` | [`"ac-grid"`](../kinds/ac-grid.md) |
 | `Cert.Electrical.Power.CircuitTopology` | [`"circuit-topology"`](../kinds/circuit-topology.md) |
 | `Cert.Electrical.Power.DCPowerFlow` | [`"dc-power-flow"`](../kinds/dc-power-flow.md) |
 | `Cert.Electrical.Power.Photovoltaic` | [`"pv-string"`](../kinds/pv-string.md) |
+| `Cert.Electrical.Power.PowerFlow` | [`"ac-power-flow"`](../kinds/ac-power-flow.md) |
 | `Cert.Electrical.Power.Storage` | [`"storage"`](../kinds/storage.md) |
 | `Cert.Electronics.Amplifier` | [`"amplifier"`](../kinds/amplifier.md) |
 | `Cert.Electronics.Arithmetic` | [`"logic-arithmetic"`](../kinds/logic-arithmetic.md) |
@@ -147,6 +151,8 @@
 | `Cert.Mechanical.Machine.Tools` | [`"tools"`](../kinds/tools.md) |
 | `Cert.Mechanical.Pressure.ThinVessel` | [`"vessel"`](../kinds/vessel.md) |
 | `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
+| `Cert.Mechanical.Strength.ShaftStress` | [`"shaft-strength"`](../kinds/shaft-strength.md) |
+| `Cert.Mechanical.Thermal.Rankine` | [`"rankine-cycle"`](../kinds/rankine-cycle.md) |
 | `Cert.Mechanical.Vibration.Decay` | [`"vibration-decay"`](../kinds/vibration-decay.md) |
 | `Cert.Mechanical.Vibration.Forced` | [`"forced-vibration"`](../kinds/forced-vibration.md) |
 | `Cert.Mechanical.Vibration.Frequency` | [`"vibration-frequency"`](../kinds/vibration-frequency.md) |
