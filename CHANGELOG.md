@@ -29,6 +29,11 @@ All notable changes to Englib are documented here. The format follows
   `A + B K`, **they decay exponentially**. `MvPoly.ev_congr`: a polynomial depends only on its
   variables. Python `feedback_linearization_certificate`; new example
   `feedback_linearization.py`.
+- Sliding-mode control (`sliding-mode`, `Control.SlidingMode`): with the sliding condition
+  `s ṡ ≤ −η |s|` outside a boundary layer `φ`, **`|s(t)| ≤ max(|s(a)| − η (t − a), φ)`**, and
+  the tracking error is bounded by `|e(a)| e^{−λ(t−a)} + (S/λ)(1 − e^{−λ(t−a)})`, for every
+  model error within the bound. `SlidingMode.le_of_fence`: a non-strict comparison principle.
+  Python `sliding_mode_certificate`; new example `sliding_mode.py`.
 - Case tables of formulas (`formula-cases`, `Core.CaseTable`): a design rule written as cases on
   ranges of its inputs. Proved: **exactly one case applies at every real point of the domain**
   (an exact finite check on the ends and the midpoints between them); each formula has a range

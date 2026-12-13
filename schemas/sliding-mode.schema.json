@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/sliding-mode.schema.json",
+  "title": "Englib sliding-mode certificate: the boundary layer is reached in time and the tracking error stays bounded, for every bounded model error",
+  "description": "Structural shape only. The conditions are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "F",
+    "eta",
+    "k",
+    "phi",
+    "lambda",
+    "s0",
+    "e0",
+    "reach",
+    "peak"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "rat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "sliding-mode"
+    },
+    "F": {
+      "$ref": "#/$defs/rat",
+      "description": "bound on the model error |d|"
+    },
+    "eta": {
+      "$ref": "#/$defs/rat",
+      "description": "reaching margin, > 0"
+    },
+    "k": {
+      "$ref": "#/$defs/rat",
+      "description": "switching gain, at least F + eta"
+    },
+    "phi": {
+      "$ref": "#/$defs/rat",
+      "description": "boundary layer, >= 0 (0: ideal switching)"
+    },
+    "lambda": {
+      "$ref": "#/$defs/rat",
+      "description": "surface slope in s = e' + lambda e, > 0"
+    },
+    "s0": {
+      "$ref": "#/$defs/rat",
+      "description": "bound on the initial |s|"
+    },
+    "e0": {
+      "$ref": "#/$defs/rat",
+      "description": "bound on the initial |e|"
+    },
+    "reach": {
+      "$ref": "#/$defs/rat",
+      "description": "claimed time by which |s| <= phi"
+    },
+    "peak": {
+      "$ref": "#/$defs/rat",
+      "description": "claimed bound on the tracking error |e|"
+    }
+  }
+}

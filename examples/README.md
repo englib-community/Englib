@@ -204,6 +204,14 @@ torque lag. In the coordinates angle, speed and acceleration, a feedback cancels
 the lag exactly, and a linear gain then makes them decay, accepted; a feedback that forgets one
 term of the spring (the monomial is named), a gain changed after its Lyapunov certificate was
 made, and a coordinate that uses the new input, refused. Files: `*_feedback_lin_*.json`.
+
+## Holding a target despite an unknown load (sliding mode)
+
+`python/sliding_mode.py`: a positioning stage with an unknown load at most 2, under
+sliding-mode control with a boundary layer: the layer is reached within 1.8 s and the error
+stays within 0.05 rad for every load within the bound, accepted (a simulation with one load
+agrees); a gain below `F + η`, a reaching time shorter than the guarantee and a peak error below
+the guaranteed bound, refused. Files: `*_sliding_*.json`.
 | `invalid_h2_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
 | `invalid_h2_ct_feedthrough.json` | rejected: continuous time with `D ≠ 0` (infinite `H₂` norm) |
 

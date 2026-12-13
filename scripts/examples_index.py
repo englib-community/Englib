@@ -66,7 +66,7 @@ GROUPS: list[tuple[str, list[str]]] = [
         "pid", "robust_overshoot", "robust_settling", "robust_servo", "drift",
         "digital_controller", "lyapunov", "lyapunov_continuous", "sos_lyapunov", "sos_region",
         "hinf", "h2", "lqr_servo", "servo_tracking", "small_gain",
-        "feedback_linearization",
+        "feedback_linearization", "sliding_mode",
         "passivity", "invariant_ellipsoid", "dwell_time", "sector"]),
     ("Cars", [
         "braking", "robust_braking", "following", "grade", "robust_ev_range",
@@ -161,6 +161,7 @@ QUESTIONS = {
     "servo_tracking": "How far can a position servo lag its planned motion?",
     "small_gain": "Can unmodelled actuator dynamics destabilise a servo (small gain)?",
     "feedback_linearization": "Can a feedback make a nonlinear arm exactly linear?",
+    "sliding_mode": "Does a positioning stage hold its target despite an unknown load?",
     "passivity": "Can a system give back more energy than it received (passivity)?",
     "dwell_time": "How often may a machine switch between two stable controllers without "
                   "becoming unstable?",

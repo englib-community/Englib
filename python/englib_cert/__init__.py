@@ -22,6 +22,7 @@ kind                      producer
 ``servo-tracking``        ``servo_certificate`` (``following_bound``)
 ``dlti-small-gain``       ``small_gain_certificate``
 ``feedback-linearization`` ``feedback_linearization_certificate``
+``sliding-mode`` ``sliding_mode_certificate``
 ``dlti-passivity``        ``passivity_certificate``
 ``ctlti-passivity``       ``ct_passivity_certificate``
 ``dlti-invariant-ellipsoid`` ``invariant_ellipsoid_certificate`` (``ellipsoid_contains``)
@@ -6943,3 +6944,4 @@ from .optimal import dare, lqr_certificate, lqr_cost_bounds, lqr_gain  # noqa: E
 from .servo import following_bound, servo_certificate  # noqa: E402,F401
 from .smallgain import small_gain_certificate  # noqa: E402,F401
 from .feedback_lin import feedback_linearization_certificate  # noqa: E402,F401
+from .sliding import sliding_mode_certificate  # noqa: E402,F401

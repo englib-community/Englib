@@ -39,6 +39,7 @@ public import Englib.Cert.Communications.FibreLink
 public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Control.Drift
 public import Englib.Cert.Control.FeedbackLinearization
+public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Core.Buckling
@@ -327,6 +328,8 @@ def usage : String :=
   "                          gamma1 gamma2 < 1: the loop cannot build up energy\n" ++
   "  kind = feedback-linearization: the feedback u = alpha(x) + beta(x) v makes the\n" ++
   "                          polynomial system exactly linear in z = T(x): z' = A z + B v\n" ++
+  "  kind = sliding-mode: a sliding-mode design reaches its boundary layer in time and keeps\n" ++
+  "                          the tracking error within a bound, for every bounded load\n" ++
   "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
   "                          the energy put in, sum or integral of w . z, is never negative)\n" ++
   "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in the\n" ++
@@ -1028,6 +1031,18 @@ def simpleKindsC (kind contents : String) :
       ["each model is the real system, or the second bounds every error the first leaves \
           out (its gain from tests or a model of the neglected dynamics)",
         "the loop has a solution (with direct feedthroughs in both systems)"])
+  else if kind == "sliding-mode" then some <| do
+    let V ← verifySlidingModeJson contents
+    let t := exactText
+    pure ("robust-tracking",
+      s!"  (for every model error |d| ≤ {t V.D.F}: the sliding variable is within the layer \
+        {t V.D.phi} from t = {t V.D.reach} on, and the tracking error never exceeds \
+        {t V.D.peak}, then tends to within phi/lambda = {t (V.D.phi / V.D.lam)}; ",
+      ["the model error stays within F (the model of the plant and the bound on the load)",
+        "the switching term delivers s·c ≥ k·|s| outside the layer, so the command is not \
+          saturated by the actuator",
+        "continuous time: the sampling of a digital controller and measurement noise are not \
+          modelled"])
   else if kind == "feedback-linearization" then some <| do
     let V ← verifyFeedbackLinJson contents
     pure ((if V.closed.isSome then "linearized-and-decaying" else "linearized"),

@@ -1152,6 +1152,21 @@ theorem squareLin_valid : squareLin.Valid := by decide +kernel
 example : ¬ ({ squareLin with α := fun _ => [] } : LinearizingFeedback 1 1 1).Valid := by
   decide +kernel
 
+/-! ## Sliding mode -/
+
+/-- `F = 2`, `η = 1/2`, `k = 5/2`, `φ = 1/10`, `λ = 20`, `s0 = 1`, `e0 = 1/20`: reaching by
+`9/5`, peak `1/20`. -/
+def stageDesign : SlidingMode.Design := ⟨2, 1/2, 5/2, 1/10, 20, 1, 1/20, 9/5, 1/20⟩
+
+/-- Kernel-checked validity. -/
+theorem stageDesign_valid : stageDesign.Valid := by decide +kernel
+
+/-- A gain below `F + η` is refused. -/
+example : ¬ ({ stageDesign with k := 12/5 } : SlidingMode.Design).Valid := by decide +kernel
+
+/-- A reaching time below `(s0 − φ)/η` is refused. -/
+example : ¬ ({ stageDesign with reach := 1 } : SlidingMode.Design).Valid := by decide +kernel
+
 /-! ## Small-gain theorem -/
 
 /-- A static gain `z = w/3`, without states. -/

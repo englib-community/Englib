@@ -154,6 +154,7 @@
         "schedule",
         "servo-tracking",
         "single-points",
+        "sliding-mode",
         "sos-lyapunov",
         "sos-region",
         "space-frame",
@@ -2398,6 +2399,21 @@
       },
       "then": {
         "$ref": "single-points.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sliding-mode"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sliding-mode.schema.json"
       }
     },
     {

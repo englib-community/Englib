@@ -102,6 +102,7 @@ public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.Sector.Continuous
 public import Englib.Cert.Control.Sector.Popov
 public import Englib.Cert.Control.Servo
+public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.SmallGain
 public import Englib.Cert.Core.AutoCoord
 public import Englib.Cert.Core.BarError
@@ -328,6 +329,7 @@ public import Englib.Control.Sector
 public import Englib.Control.Sector.Continuous
 public import Englib.Control.Sector.Popov
 public import Englib.Control.Servo
+public import Englib.Control.SlidingMode
 public import Englib.Control.SmallGain
 public import Englib.Core.Bounds
 public import Englib.Core.Calculus
