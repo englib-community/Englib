@@ -5,12 +5,12 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.ExpBounds
-public import Englib.Core.TrigBounds
+public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Trig
 public import Englib.Core.Table
-public import Englib.Core.Table2
-public import Englib.Core.Curve
-public import Englib.Core.Curve2
+public import Englib.Core.Table.TwoInputs
+public import Englib.Core.Table.Curve
+public import Englib.Core.Table.CurveTwoInputs
 public import Englib.Core.Interval
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Analysis.Real.Sqrt
@@ -55,8 +55,8 @@ The ends are fractions, so the enclosure is computed exactly. For a square root,
 fractions within `10⁻⁹` of the true roots, checked by squaring them. The enclosure can be wider
 than the true range when an input appears several times (the dependency problem). A check that
 fails can then be split into smaller ranges, each with its own certificate. For `sin` and `cos`,
-the value at the centre of the range is computed to about `10⁻¹⁹` (`Englib.Core.TrigBounds`) and
-the half width of the range is added: the range is tight for narrow angles only.
+the value at the centre of the range is computed to about `10⁻¹⁹` (`Englib.Core.Elementary.Trig`)
+and the half width of the range is added: the range is tight for narrow angles only.
 
 ## Tags
 
@@ -109,8 +109,9 @@ inductive Formula where
   | table2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ)))
   /-- A table of points `(x, y, slope)` read at `a` on a smooth curve (cubic Hermite). -/
   | curve (a : Formula) (pts : List (ℚ × ℚ × ℚ))
-  /-- A table of two inputs read at `(a, b)` on smooth curves (`Englib.Core.Curve2`): rows
-  `(y, values along x, slopes along y)`, each a curve table along `x`, and a cubic between rows. -/
+  /-- A table of two inputs read at `(a, b)` on smooth curves (`Englib.Core.Table.CurveTwoInputs`):
+  rows `(y, values along x, slopes along y)`, each a curve table along `x`, and a cubic between
+  rows. -/
   | curve2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ × ℚ) × List (ℚ × ℚ × ℚ)))
   /-- Arctangent (radians). -/
   | atan (a : Formula)

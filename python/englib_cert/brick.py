@@ -3,7 +3,7 @@
 The model: ``-a (u_xx + u_yy + u_zz) + c u = f`` in a solid built from the bricks of a grid.
 ``brick_fem`` solves it with trilinear elements (floats, not trusted). ``brick_error_certificate``
 turns its answer into a certificate: the solution as exact polynomials, and a balanced flux.
-The Lean checker then proves a bound on the energy of the error (``Englib.Core.Hypercircle3``).
+The Lean checker then proves a bound on the energy of the error (``Englib.Core.FiniteElement.Brick``).
 
 A polynomial is kept here as a dict ``{(i, j, k): coefficient}`` for ``x^i y^j z^k``. In JSON it is
 a list over the powers of ``x``; entry ``i`` is a list of rows, and row ``j`` holds the

@@ -9,7 +9,7 @@ probability (over the same period), whether they are `independent`, the tree `to
 (`{"event": i}`, `{"and": [...]}`, `{"or": [...]}`, or `{"atLeast": k, "of": [...]}` for "at
 least `k` of the inputs") and a `limit`. Schema:
 [`schemas/fault-tree.schema.json`](../../schemas/fault-tree.schema.json); definitions:
-`Englib/Core/FaultTree.lean`, `Englib/Cert/Core/FaultTree.lean`.
+`Englib/Core/Reliability/FaultTree.lean`, `Englib/Cert/Core/Reliability/FaultTree.lean`.
 
 **What it proves**: in every probability model where the basic events have probabilities in their
 ranges (and are independent, if the certificate says so), the top event's probability is at most

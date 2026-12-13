@@ -33,7 +33,7 @@ integral of a polynomial from `a` to `b` is the difference of its antiderivative
 
 ## Summary
 
-- Listed as: `Core.Poly`, `Core.Hypercircle`
+- Listed as: `Core.Poly`, `Core.FiniteElement.Bar`
 - Contents: exact integrals of polynomials; error bounds of finite elements on a bar
 - Results: **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤
   tol²`**

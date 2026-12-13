@@ -4,7 +4,7 @@ The model: ``-div (a grad u) + c u = f`` on a region made of triangles; each sid
 the region is either fixed (``u = g``) or insulated (nothing flows across it). ``tri_fem`` solves
 it with linear elements (floats, not trusted). ``tri_error_certificate`` turns its answer into a
 certificate: the solution as exact polynomials, and a balanced flux. The Lean checker then proves
-a bound on the energy of the error (``Englib.Core.HypercircleTri``).
+a bound on the energy of the error (``Englib.Core.FiniteElement.Tri``).
 
 A polynomial is kept here as a dict ``{(i, j): coefficient}`` for ``x^i y^j``. In JSON it is a
 list of rows: row ``i`` holds the coefficients of ``x^i y^0, x^i y^1, ...``.

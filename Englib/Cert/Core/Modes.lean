@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Modes
-public import Englib.Cert.Core.Buckling
+public import Englib.Cert.Core.Structure.Buckling
 
 /-!
 # Certificates: natural frequencies kept out of bands

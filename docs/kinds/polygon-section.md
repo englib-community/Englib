@@ -10,7 +10,7 @@ claimed `area`, `centroid` (`[c_y, c_z]`), `Iy = ∫ (z − c_z)²`, `Iz = ∫ (
 `Iyz = ∫ (y − c_y)(z − c_z)`; optionally `Wy = Iy / max |z − c_z|` and `Wz = Iz / max |y − c_y|`
 (largest distances over the corners). Schema:
 [`schemas/polygon-section.schema.json`](../../schemas/polygon-section.schema.json); definitions:
-`Englib/Core/PolygonSection.lean`, `Englib/Cert/Core/PolygonSection.lean`.
+`Englib/Core/Structure/PolygonSection.lean`, `Englib/Cert/Core/Structure/PolygonSection.lean`.
 
 The checker computes every value exactly, as sums over the edges of the moments of the triangle
 each edge makes with the origin, and compares. It also checks, exactly, that each ring is simple

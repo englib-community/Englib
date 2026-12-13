@@ -24,8 +24,8 @@ It gives `a`, the load `f`, the grid lines `x` and `y`, and for each cell `(i, j
 polynomials in `x` and `y`: the finite element solution `uh[i][j]` and a balanced flux
 `sx[i][j]`, `sy[i][j]`. A polynomial is a list of rows: row `k` holds the coefficients of
 `xᵏ y⁰, xᵏ y¹, …`. Schema: [`schemas/plate-error.schema.json`](../../schemas/plate-error.schema.json);
-definitions: `Englib/Core/Poly2.lean`, `Englib/Core/Hypercircle2.lean`,
-`Englib/Cert/Core/PlateError.lean`.
+definitions: `Englib/Core/Poly/Two.lean`, `Englib/Core/FiniteElement/Plate.lean`,
+`Englib/Cert/Core/FiniteElement/PlateError.lean`.
 
 **What the checker tests**, exactly, on the cells of the plate: `uh` is continuous and equals
 `g` on the held sides; in each cell `∂sx/∂x + ∂sy/∂y = c uh − f`; `sx` is continuous across
@@ -63,5 +63,5 @@ The checker tests the dual problem like the first one. Then it computes, exactly
 `J_h = Σ ∫ (weight · uh + f · zh − a ∇zh · ∇uh − c zh uh)`, and checks that `J_h` lies in
 `[lo, hi]` with room `m` on both sides, where `η² η*² ≤ m²` (the two energy bounds).
 It proves that for every exact solution `u` and every exact dual solution `z` (both of the kind
-above), `J(u)` lies in `[lo, hi]` (`Core.PlateGoal`, `Cert.VerifiedPlateGoal.within`).
+above), `J(u)` lies in `[lo, hi]` (`Core.FiniteElement.PlateGoal`, `Cert.VerifiedPlateGoal.within`).
 It does not prove that the exact dual solution exists. The Python helper `plate_goal` adds a goal to a certificate.

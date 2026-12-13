@@ -8,8 +8,8 @@ A `mode-frequencies` certificate gives the stiffness matrix `K` (symmetric), the
 and `modes`: claims `{"mode": k, "lo": a, "hi": b}`, "frequency number `k` lies in `[a, b)` hertz"
 (number 1 is the lowest; repeated frequencies count once each). Schema:
 [`schemas/mode-frequencies.schema.json`](../../schemas/mode-frequencies.schema.json); definitions:
-`Englib/Core/ModeCount.lean`, `Englib/Core/ModeBasis.lean`,
-`Englib/Cert/Core/ModeFrequencies.lean`.
+`Englib/Core/Modes/Count.lean`, `Englib/Core/Modes/Basis.lean`,
+`Englib/Cert/Core/Modes/Frequencies.lean`.
 
 **What it proves**: the structure has a full set of modes, and in every full set at most `k − 1`
 frequencies are below `a` and at least `k` are below `b`. The checker never computes a frequency.
@@ -24,4 +24,4 @@ fractions, `μ = vᵀKv / vᵀMv`, the leftover `r = K v − μ M v`, and `w` wi
 that in every full set of modes, the MAC between `v` and the one mode `φ` in the range is at
 least `mac`. Here MAC = `(φᵀ M v)² / (vᵀ M v · φᵀ M φ)`: it weighs each point by its mass, and 1
 means the same shape. The proof: write `v` as a sum of modes. The part made of other modes is at
-most `wᵀ M w / γ²`, where `γ` is how far `μ` sits inside the range (`Core.ModeShape`).
+most `wᵀ M w / γ²`, where `γ` is how far `μ` sits inside the range (`Core.Modes.Shape`).

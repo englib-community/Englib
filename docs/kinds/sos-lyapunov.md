@@ -8,7 +8,7 @@ A `sos-lyapunov` certificate claims that the polynomial system `ẋ = f(x)` (eac
 polynomial with fraction coefficients) has a polynomial Lyapunov function `V`. Polynomials are
 lists of terms `{"c": rational, "e": [e₀, e₁, …]}` for `c·x₀^e₀·x₁^e₁⋯`. Schema:
 [`schemas/sos-lyapunov.schema.json`](../../schemas/sos-lyapunov.schema.json); definitions:
-`Englib/Core/MvPoly.lean`, `Englib/Core/Dynamics/Lyapunov/SOS.lean`,
+`Englib/Core/Poly/Multi.lean`, `Englib/Core/Dynamics/Lyapunov/SOS.lean`,
 `Englib/Cert/Core/Dynamics/Lyapunov/SOS.lean`.
 
 | Field | Type | Meaning |

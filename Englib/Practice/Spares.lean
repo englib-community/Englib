@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.ExpBounds
+public import Englib.Core.Elementary.Exp
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Nat.Factorial.Basic

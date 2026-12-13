@@ -10,7 +10,7 @@ A `wet-steam` certificate gives `temperature` (K), `dryness` (share of steam by 
 `inPressure`, `inTemperature`, `outTemperature`, `outDryness`, `flow`, `power` and a relative
 `tolerance`. Schemas: [`schemas/wet-steam.schema.json`](../../schemas/wet-steam.schema.json),
 [`schemas/wet-turbine.schema.json`](../../schemas/wet-turbine.schema.json); definitions:
-`Englib/Core/WetSteam.lean`, `Englib/Core/SteamBalance.lean`, and their `Cert` files.
+`Englib/Core/Water/Wet.lean`, `Englib/Core/Water/Balance.lean`, and their `Cert` files.
 
 **What it proves**: the enthalpy (or the power) agrees with IAPWS-IF97 within the tolerance. The
 saturation pressure is not a rational number; it is bounded between two rationals, and a proved

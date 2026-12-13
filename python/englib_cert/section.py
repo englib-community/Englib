@@ -4,7 +4,7 @@ A section is an outer ring of corners ``(y, z)`` minus holes (rings inside it). 
 centroid and second moments about the centroid are computed exactly here, from the corners as
 exact fractions (a float is read as the decimal it prints as: ``0.1`` is ``1/10``); the Lean
 checker computes them again, checks that the rings are simple, apart and nested as they should
-be, and compares (``Englib.Core.PolygonSection``).
+be, and compares (``Englib.Core.Structure.PolygonSection``).
 
 ``Iy = ∫ (z − c_z)²``, ``Iz = ∫ (y − c_y)²``, ``Iyz = ∫ (y − c_y)(z − c_z)``; ``Wy`` and
 ``Wz`` are ``Iy`` and ``Iz`` divided by the largest distance of a corner from the centroid

@@ -47,8 +47,8 @@ ordinary differential equation, Grönwall, validated integration, a posteriori e
 
 ## Summary
 
-- Listed as: `Core.ODE`, `Core.ODECheck`, `Core.ODEEuclid`, `Core.ODECoord`, `Core.ODEPath`,
-  `Core.ODEMatrix`
+- Listed as: `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`,
+  `Core.ODE.Matrix`
 - Contents: trajectories of differential equations
 - Results: **every true solution stays within the Grönwall bound of a solver's path; errors shrink
   when the system damps them, also when it swings (in new coordinates); one path covers a range of

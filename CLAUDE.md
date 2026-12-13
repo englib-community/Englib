@@ -22,7 +22,8 @@ Goal: a complete, general and useful community library. Public repository:
 - `python/englib_cert/`: Python producers, one module per field or topic (`_common.py`: shared
   helpers); each module lists its exports in `__all__`, and `__init__.py` is generated from them. `examples/{python,cpp,fortran,java,rust,typescript}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
-- `docs/organization.md` (layout, module template), `docs/roadmap.md`,
+- `docs/organization.md` (layout, module template), `docs/methods.md` (which Core method to build
+  on), `docs/roadmap.md`,
   `docs/certificate-format.md` (general rules; one page per kind in `docs/kinds/`), `docs/paper/`.
 
 ## Rules (CONTRIBUTING.md has the full list)
@@ -71,11 +72,12 @@ Actions for full runs.
 - New module: give it `## Summary` (its row in `docs/fields/`) and `## Field` sections, run
   `regen.py`, add a test in `Tests/` and a fragment in `changelog.d/`. No shared file is edited
   by hand.
-- New certificate kind: also its handler and help line at the end of its own checker module (copy
-  the section of a similar module; `Check.lean` is never touched, `regen.py` updates the
-  registry), schema (shared pieces from `schemas/common.schema.json`), its page
-  `docs/kinds/<kind>.md` (title, then the table `| `kind` | Claim |`; `regen.py` lists it),
-  Python producer, valid and invalid examples.
+- New certificate kind: start with `python3 scripts/new_kind.py OLD-KIND NEW-KIND Field.Module`
+  (copies a similar kind into new files; `docs/methods.md` says which Core method fits). It has
+  its handler and help line at the end of its own checker module (`Check.lean` is never
+  touched, `regen.py` updates the registry), schema (shared pieces from
+  `schemas/common.schema.json`), its page `docs/kinds/<kind>.md` (title, then the table
+  `| `kind` | Claim |`; `regen.py` lists it), Python producer, valid and invalid examples.
 - `README.md` and `examples/README.md` stay small: general text only, no entry per module, kind
   or example.
 - Every change: a fragment in `changelog.d/` (never edit `CHANGELOG.md` by hand between releases).

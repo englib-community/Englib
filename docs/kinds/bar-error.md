@@ -9,7 +9,7 @@ A `bar-error` certificate gives the model `−a u'' + c u = load(x)` on `[0, L]`
 `values` (the program's solution, joined by straight lines, whose first and last values are the
 fixed end values), and a bound `tol`. Schema:
 [`schemas/bar-error.schema.json`](../../schemas/bar-error.schema.json); definitions:
-`Englib/Core/Hypercircle.lean`, `Englib/Cert/Core/BarError.lean`.
+`Englib/Core/FiniteElement/Bar.lean`, `Englib/Cert/Core/FiniteElement/BarError.lean`.
 
 **What it proves**: every exact solution `u` (twice differentiable, with a continuous second
 derivative) is within `tol` of the finite element solution at every point of the bar. The checker

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Catalog
-public import Englib.Core.TrigBounds
+public import Englib.Core.Elementary.Trig
 
 /-!
 # Metric screws and bolts: sizes, strength classes, and the pull a bolt takes

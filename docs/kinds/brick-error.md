@@ -28,8 +28,8 @@ finite element solution `uh[i][j][k]` and a balanced flux `sx`, `sy`, `sz`. A po
 over the powers of `x`. Entry `n` is a list of rows, and row `m` holds the coefficients of
 `xⁿ yᵐ z⁰, xⁿ yᵐ z¹, …`. Schema:
 [`schemas/brick-error.schema.json`](../../schemas/brick-error.schema.json); definitions:
-`Englib/Core/Poly3.lean`, `Englib/Core/Div3.lean`, `Englib/Core/Hypercircle3.lean`,
-`Englib/Cert/Core/BrickError.lean`.
+`Englib/Core/Poly/Three.lean`, `Englib/Core/FiniteElement/DivBox.lean`, `Englib/Core/FiniteElement/Brick.lean`,
+`Englib/Cert/Core/FiniteElement/BrickError.lean`.
 
 **What the checker tests**, exactly, on the bricks of the solid:
 - `uh` is continuous, and equals `g` on the held faces;

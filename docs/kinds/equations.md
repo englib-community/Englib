@@ -8,7 +8,7 @@ An `equations` certificate gives several `equations` (formulas as for `robust`, 
 `formula = 0`), the names of as many `unknowns`, the `parameters` with their ranges, and the
 `pieces`. Unknown `i` is input `i` of the formulas; parameter `j` is input `n + j`, with `n`
 unknowns. Schema: [`schemas/equations.schema.json`](../../schemas/equations.schema.json);
-definitions: `Englib/Core/Krawczyk.lean`, `Englib/Cert/Core/Equations.lean`.
+definitions: `Englib/Core/Equations/Krawczyk.lean`, `Englib/Cert/Core/Equations/Systems.lean`.
 
 A piece is either one box, `{"box": [[lo, hi], ...], "guess": [...], "inverse": [[...], ...]}`,
 or a cut of one parameter range in two, `{"parameter": j, "at": v, "below": <piece>, "above":

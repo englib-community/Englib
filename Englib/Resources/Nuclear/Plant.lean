@@ -7,7 +7,7 @@ module
 
 public import Englib.Core.Compliance
 public import Englib.Resources.Nuclear.Guide22
-public import Englib.Core.Redundancy
+public import Englib.Core.Reliability.Redundancy
 public import Englib.Resources.Nuclear.DecayHeat
 public import Englib.Core.HeatCycle
 

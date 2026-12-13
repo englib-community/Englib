@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 185 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 191 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -151,6 +151,7 @@ The 185 kinds, by the field of the module that checks them. Each page gives the 
 | `"ctlti-popov"` | `ẋ = A x + B f(C x)` is stable for every fixed continuous `f` in the sectors `[0, k]` (Popov criterion) | [Sector nonlinearity certificates](kinds/dlti-sector.md) |
 | `"ctlti-sector"` | the same in continuous time, `ẋ = A x + B φ(t)` | [Sector nonlinearity certificates](kinds/dlti-sector.md) |
 | `"dlti-bounded-real"` | the energy gain (`H∞`) from `w` to `z` is at most `γ` | [Energy gain (bounded-real) certificates](kinds/dlti-bounded-real.md) |
+| `"dlti-contraction"` | any two motions of a system with nonlinearities whose slopes stay within bounds approach each other, whatever the common input | [Contraction certificates](kinds/dlti-contraction.md) |
 | `"dlti-dwell-time-disturbance"` | `x[k+1] = A_{s(k)} x + B_{s(k)} w` stays bounded when switches are at least `τ` steps apart and `|w|² ≤ μ` | [Dwell-time certificates](kinds/dlti-dwell-time.md) |
 | `"dlti-h2"` | the squared `H₂` norm is at most `ν` | [H2 norm certificates](kinds/dlti-h2.md) |
 | `"dlti-invariant-ellipsoid"` | a region of starting states that the closed loop never leaves under bounded disturbances, with every command and state within its limits there | [Invariant ellipsoid certificates](kinds/dlti-invariant-ellipsoid.md) |
@@ -161,8 +162,10 @@ The 185 kinds, by the field of the module that checks them. Each page gives the 
 | `"dlti-switched-invariant-ellipsoid"` | the same for a closed loop that changes among several modes at every step | [Invariant ellipsoid certificates](kinds/dlti-invariant-ellipsoid.md) |
 | `"drift"` | a controlled machine never goes beyond its limits | [Drift certificates](kinds/drift.md) |
 | `"feedback-linearization"` | a feedback makes a polynomial system exactly linear in new coordinates (`ż = A z + B v`); with a gain and a Lyapunov certificate, the coordinates decay | [Feedback linearization certificates](kinds/feedback-linearization.md) |
+| `"fixed-point-controller"` | a state feedback computed with integers keeps every state within its bound, and its readings and accumulators within their integer types, at every step | [Fixed-point controller certificates](kinds/fixed-point-controller.md) |
 | `"motion-profile"` | a trapezoidal move covers a distance within a time limit | [Motion profile certificates](kinds/motion-profile.md) |
 | `"pid"` | a controller with three actions keeps a mass stable | [PID certificates](kinds/pid.md) |
+| `"response-time-jitter"` | a control loop is stable for every sequence of response times of its task up to a bound, the delay changing at every step | [Response-time certificates](kinds/response-time-jitter.md) |
 | `"servo-tracking"` | a servo's following error and command correction stay within their limits at every step, for every planned motion of the model, under bounded loads and feedforward errors | [Position control (servo) certificates](kinds/servo-tracking.md) |
 | `"sliding-mode"` | a sliding-mode design reaches its boundary layer in time and keeps the tracking error bounded, for every model error within a bound | [Sliding-mode control certificates](kinds/sliding-mode.md) |
 
@@ -171,6 +174,7 @@ The 185 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"ac-grid"` | a grid in alternating current gives the powers asked, within its limits | [AC grid certificates](kinds/ac-grid.md) |
+| `"ac-power-flow"` | for every load in its range, exactly one set of bus voltages in a box around a solver's answer solves the AC power-flow equations | [AC power-flow certificates](kinds/ac-power-flow.md) |
 | `"cables"` | every circuit stays within its voltage-drop limit | [Cable voltage-drop certificates](kinds/cables.md) |
 | `"circuit"` | currents and voltages of a linear circuit stay within limits | [Circuit certificates](kinds/circuit.md) |
 | `"circuit-topology"` | every load of a one-line diagram is fed and protected, and no cable or device carries more than its rating for any currents within the design ones | [Circuit-topology certificates](kinds/circuit-topology.md) |
@@ -293,6 +297,8 @@ The 185 kinds, by the field of the module that checks them. Each page gives the 
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](kinds/fit.md) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](kinds/forced-vibration.md) |
 | `"joint-group"` | a group of bolts or welds carries its load (no standard is checked) | [Joint group certificates](kinds/joint-group.md) |
+| `"rankine-cycle"` | a steam cycle gives at least a net power and an efficiency, with the water and steam values of IAPWS-IF97, and its turbine and pump obey the second law | [Steam cycle certificates](kinds/rankine-cycle.md) |
+| `"shaft-strength"` | the von Mises stress of a round shaft under bending, torsion and axial force is within the allowed stress at every point of every section listed | [Shaft strength certificates](kinds/shaft-strength.md) |
 | `"spring"` | the stress of a coil spring is allowed and its coils do not touch | [Spring certificates](kinds/spring.md) |
 | `"static-equilibrium"` | applied loads and reactions balance (3D, within tolerances) | [Static-equilibrium certificates](kinds/static-equilibrium.md) |
 | `"tools"` | a toolkit turns every fastener, with few different tools | [Toolkit certificates](kinds/tools.md) |

@@ -54,20 +54,29 @@ Choices by Englib, where several fields are possible:
 
 ### Core
 
-| Module | Contents |
+One file per foundation, grouped by method. Each module's row is in the generated
+[Core table](fields/core.md); [methods.md](methods.md) says which one to build on for a question.
+
+| Folder | Contents |
 |---|---|
-| `Core.Units`, `Core.Bounds` | physical dimensions and units; positivity and range refinements |
-| `Core.Validity`, `Core.Redundancy`, `Core.Reliability` | range of validity of a model; redundancy and single failure; probability that a system works |
-| `Core.Country` | ISO 3166 country codes, jurisdictions |
-| `Core.Compliance` | compliance with laws, regulations and standards |
-| `Core.SinglePoint` | single points of failure in a fault tree |
-| `Core.Catalog` | catalogs of standard parts: named items, version and source |
-| `Core.Graph`, `Core.FlowNetwork`, `Core.FlowBalance` | finite graphs and connectivity; flows, continuity, Tellegen's theorem, walks as unit flows; balance and relief paths on P&ID and HVAC diagrams |
-| `Core.VerifiedSolve`, `Core.SparseCheck`, `Core.SparseSolve`, `Core.LinearProgram`, `Core.Energy`, `Core.LimitAnalysis`, `Core.Envelope`, `Core.Interval`, `Core.Formula`, `Core.ExpBounds`, `Core.Stability`, `Core.Root`, `Core.TrigBounds`, `Core.Table`, `Core.Table2`, `Core.Curve`, `Core.Curve2`, `Core.Krawczyk`, `Core.Modes`, `Core.ModeCount`, `Core.ModeBasis`, `Core.ModeShape`, `Core.Poly2`, `Core.Hypercircle2`, `Core.PlateGoal`, `Core.Poly3`, `Core.Div3`, `Core.Hypercircle3`, `Core.DivTri`, `Core.PolyTri`, `Core.HypercircleTri`, `Core.TriCover`, `Core.TriGoal`, `Core.Poly`, `Core.Hypercircle`, `Core.FaultTree`, `Core.MeanValue`, `Core.Pin`, `Core.Derivative`, `Core.Slope`, `Core.ODE`, `Core.ODECheck`, `Core.ODEEuclid`, `Core.ODECoord`, `Core.ODEPath`, `Core.ODEMatrix` | error bounds of linear solves, also large and sparse; optimality certificates; energy theorems of structures; bounds of plastic collapse; load combinations; interval arithmetic; formulas with uncertain inputs; bounds for exp and log; buckling by the energy criterion; roots of equations; systems of equations; natural frequencies out of bands and counted; error bounds of finite elements on a bar and on a plate; polynomials in three variables and the divergence theorem on a box; error bounds of finite elements on a solid made of bricks; the divergence theorem on a triangle; error bounds of finite elements on triangle meshes; triangles that do not overlap; a range for a quantity such as an average; probability of failure (fault trees); bounds for sin, cos and π; tables; derivatives and slopes of formulas; trajectories of differential equations |
-| `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex` | quadratic forms, exact positive-semidefiniteness certificates, derivatives along trajectories, convexity of their sublevel sets |
-| `Core.Potential` | potential, ranking and Lyapunov functions on any step map |
-| `Core.Saturation` | saturation (hyperbolic) kinetics `a s / (K + s)`, shared by enzyme and microbial kinetics |
-| `Core.Dynamics.*` | state-space systems (`StateSpace`), invariance and Lyapunov arguments (`Stability`), exact Lyapunov certificates in discrete and continuous time, under bounded disturbances, for switched systems, for uncertain parameters within bounds and polynomial Lyapunov functions for polynomial systems by sums of squares, globally or in a region of attraction, in continuous and discrete time (`Lyapunov/`), the motion of `ẋ = A x` through the matrix exponential (`MatrixExp`) |
+| `Core/` (top level) | units, positivity, validity ranges, countries, compliance, catalogs, graphs, interval arithmetic, tolerances, and the base file of each folder below (`Core/Formula.lean` for `Core/Formula/`, …) |
+| `Core/Formula/` | formulas with uncertain inputs: derivatives, slopes, mean-value ranges, case tables |
+| `Core/Elementary/` | exact bounds of `exp`, `log`, `sin`, `cos`, `π` |
+| `Core/Equations/` | roots of one equation, systems of equations (Krawczyk) |
+| `Core/Linear/` | error bounds of linear solves, also large and sparse; linear programs |
+| `Core/Table/` | tables and charts read by interpolation |
+| `Core/Poly/` | polynomials in one, two, three or any number of variables, and on triangles |
+| `Core/FiniteElement/` | error bounds of finite elements on bars, plates, bricks and triangle meshes; divergence theorems |
+| `Core/ODE/` | trajectories of differential equations |
+| `Core/QuadForm/`, `Core/Dynamics/` | quadratic forms; state space, Lyapunov certificates, controllability, potentials |
+| `Core/Modes/` | natural frequencies: bands, counts, shapes, modal combination |
+| `Core/Structure/` | energy theorems, stability under load, plastic collapse, load combinations, cross-sections |
+| `Core/FlowNetwork/` | flows on graphs, balance on diagrams |
+| `Core/Reliability/` | fault trees, single points of failure, redundancy |
+| `Core/Water/` | water and steam, boilers and turbines |
+
+A new Core module goes in the folder of its method; a new folder needs a base file of the same
+name.
 
 ### Where does a new module go?
 
@@ -119,7 +128,7 @@ Checked in CI by `scripts/check_layers.py`:
 * A domain imports `Core` and its own modules only. Domains never import
   each other: shared material moves to `Core`.
 * `Cert/<path>/` checks the modules under `<path>/`; it imports `Cert.Basic`,
-  checkers of the same domain, `Core` and the domains it checks. Only
+  checkers of the same domain or of `Cert/Core/`, `Core` and the domains it checks. Only
   `Cert.Check` (the command-line checker) imports every checker. Nothing
   outside `Cert` imports `Cert`. `Cert.Fields` (generated by `scripts/schemas.py`: the fields
   of each kind, the version, the function and type behind each verdict) and `Cert.Sha256` (the
@@ -134,7 +143,9 @@ Import the specific Mathlib files you need, never `import Mathlib`.
 Separate teams (people or agents) add modules and certificate kinds without editing the same
 files. A new module or kind only adds files: the module and its test file in `Tests/`, its
 checker section, schema, page in `docs/kinds/`, Python module, examples and a note in
-`changelog.d/`. What lists them all is generated from those files:
+`changelog.d/`. `python3 scripts/new_kind.py OLD-KIND NEW-KIND Field.Module` writes the files of
+a new kind as a copy of an existing one, ready to edit. What lists them all is generated from
+those files:
 
 | Generated file | From | Script |
 |---|---|---|

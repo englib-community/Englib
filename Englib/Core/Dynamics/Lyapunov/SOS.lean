@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Englib.Core.MvPoly
+public import Englib.Core.Poly.Multi
 
 /-!
 # Polynomial Lyapunov functions by sums of squares

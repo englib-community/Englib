@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.LogBounds
+public import Englib.Core.Elementary.Log
 public import Englib.EnvironmentalBiotech.Bioremediation
 
 /-!

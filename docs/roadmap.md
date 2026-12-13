@@ -115,7 +115,7 @@ and what to add. Most useful first.
   load combinations;
 - tolerances: `tolerance`, `dimension-chain`, `divider`;
 - standards: `Core.Compliance`, `design-code`;
-- single failures and fault trees: `Core.Redundancy`, `fault-tree`;
+- single failures and fault trees: `Core.Reliability.Redundancy`, `fault-tree`;
 - catalogs of real parts: `Core.Catalog`, resistor values;
 - choosing between options: `Practice.Pareto` (the best for given weights is never beaten on
   every criterion).

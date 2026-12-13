@@ -14,7 +14,7 @@ factor number `k` lies in `[a, b)`" (1 is the lowest; repeated factors count onc
 The checker factorises `K − a KG` and `K − b KG` exactly. The number of negative pivots is the
 number of buckling factors below that value (Sylvester's law of inertia,
 `ModeCount.card_buckle`). It needs `K` positive definite and `KG` symmetric. Definitions:
-`Englib/Cert/Core/BucklingModes.lean`. The Python helper `buckling_brackets` finds the ranges.
+`Englib/Cert/Core/Modes/Buckling.lean`. The Python helper `buckling_brackets` finds the ranges.
 This says where the factors of the model lie, not how the structure behaves after buckling.
 
 **Buckled shapes**: a claim can also carry a computed `shape` and a lowest `mac`. The checker then

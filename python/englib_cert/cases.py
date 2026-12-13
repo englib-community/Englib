@@ -4,8 +4,8 @@ Design rules are often tables of cases: "if λ ≤ 0.2 then …, if 0.2 < λ the
 proves, with exact numbers, that exactly one case applies at every point of the domain (the
 table has no gap and no overlap), that each formula has a range on its region (no division by
 zero there), and optionally that it stays within limits, that it increases or decreases with an
-input, and that two cases meet without a jump (``Englib.Core.CaseTable``,
-``Englib.Cert.Core.FormulaCases``).
+input, and that two cases meet without a jump (``Englib.Core.Formula.CaseTable``,
+``Englib.Cert.Core.Formula.Cases``).
 """
 
 from __future__ import annotations

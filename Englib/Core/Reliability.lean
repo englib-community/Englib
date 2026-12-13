@@ -30,7 +30,7 @@ Probability that a system works, from the probabilities of its parts.
 ## Implementation notes
 
 **Parts must fail independently.** A common cause (fire, flood, same mistake) breaks this, and makes
-redundant systems much worse than computed here. See also `Core.Redundancy`.
+redundant systems much worse than computed here. See also `Core.Reliability.Redundancy`.
 
 ## Tags
 

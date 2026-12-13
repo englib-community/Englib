@@ -1,0 +1,36 @@
+# Methods: which part of Core to build on
+
+A new model in any field usually needs one of a few general methods that Englib already proves.
+Find your question below, build on the Core module it names, and copy the checker of a kind that
+already uses it. Do not write a new method in a field folder: if a second field needs it, it
+belongs in `Core` (see [organization.md](organization.md)).
+
+Each module's docstring says what it proves and what it does not; the generated
+[Core table](fields/core.md) lists them all, and each kind has its page in [kinds/](kinds/).
+
+| Your question | Core module | Kinds to copy (checker in `Englib/Cert/Core/`, or in `Englib/Cert/` when a field is named) |
+|---|---|---|
+| Does a formula hold for every input in its range? | `Core.Formula`, `Core.Formula.Slope`, `Core.Formula.MeanValue`, `Core.Formula.Pin` | `robust` (`Formula/Robust`) |
+| Does exactly one case of a table of rules apply everywhere? | `Core.Formula.CaseTable` | `formula-cases` (`Formula/Cases`) |
+| Does one equation have a root in a range (and only one)? | `Core.Equations.Root`, `Core.Formula.Derivative` | `root` (`Equations/Root`) |
+| Do several nonlinear equations have exactly one solution near the program's answer? | `Core.Equations.Krawczyk` | `equations` (`Equations/Systems`); a field's own equations built by the checker: `ac-power-flow` (`Electrical/Power/PowerFlow`) |
+| Is a solver's answer to `K u = f` within a proved distance of the exact one? | `Core.Linear.VerifiedSolve`; large sparse symmetric `K`: `Core.Linear.SparseSolve`, `Core.Linear.SparseCheck` | `linear-system` (`Linear/System`), `sparse-system` (`Linear/SparseSystem`), `potential-network` (`Linear/PotentialNetwork`) |
+| Is a plan the cheapest, within a gap? | `Core.Linear.Program` | `lp-optimal` (`Linear/Program`) |
+| Does every true solution of `x' = F(t, x, p)` stay near a solver's path? | `Core.ODE` and `Core.ODE.*` | `trajectory` (`ODE/Trajectory`) |
+| Is a linear or polynomial system stable, with a bound on every state? | `Core.QuadForm`, `Core.Dynamics.Lyapunov.*`, `Core.Poly.Multi` | `dlti-lyapunov`, `ctlti-lyapunov`, `sos-lyapunov`, `sos-region` (`Dynamics/Lyapunov*`) |
+| Can the inputs reach every state, can the sensors see it? | `Core.Dynamics.Controllability` | `controllability` (`Dynamics/Controllability`) |
+| How far is a finite element solution from every exact solution? | `Core.FiniteElement.*`, `Core.Poly.*` | `bar-error`, `plate-error`, `tri-error`, `brick-error` (`FiniteElement/`) |
+| Where are the natural frequencies; is one in a band? | `Core.Modes`, `Core.Modes.*` | `frequency-bands` (`Modes`), `mode-frequencies`, `buckling`, `modal-combination` (`Modes/`) |
+| Does every combination of loads stay below a limit? | `Core.Structure.Envelope` | `combinations` (`Structure/Combinations`) |
+| What load makes a ductile structure collapse? | `Core.Structure.LimitAnalysis` | `plastic-collapse` (`Structure/PlasticCollapse`) |
+| Do flows balance at every node of a network? | `Core.FlowNetwork`, `Core.FlowNetwork.Balance` | `flow-network-balance` (`FlowNetwork/Balance`) |
+| Is the probability of a failure below a limit? | `Core.Reliability`, `Core.Reliability.*` | `fault-tree` (`Reliability/FaultTree`) |
+| Does a design satisfy every check of a cited rule? | `Core.Compliance`, `Core.Country` | `design-code` (`DesignCode`) |
+| Is a value read from a table or chart within bounds? | `Core.Table`, `Core.Table.*` | used inside `robust` and `root` formulas |
+| Bounds for `exp`, `log`, `sin`, `cos`, `π` with exact fractions | `Core.Elementary.Exp`, `.Log`, `.Trig` | used inside formulas |
+| Water and steam properties, boilers and turbines | `Core.Water`, `Core.Water.*` | `water`, `wet-steam`, `boiler`, `turbine` (`Water*`); a whole cycle: `rankine-cycle` (`Mechanical/Thermal/Rankine`) |
+| May the model be used at this point? | `Core.Validity` | (a proof obligation of every validated model) |
+
+To start a new kind from an existing one, run `python3 scripts/new_kind.py <existing-kind>
+<new-kind> <Field.Module>`: it copies the checker section, schema, page, producer and examples
+under the new names, for you to edit.

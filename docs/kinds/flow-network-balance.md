@@ -8,7 +8,7 @@ A `flow-network-balance` certificate lists the parts and lines of a P&ID (piping
 instrumentation diagram) or an HVAC duct diagram, with the design flows, as exported from the
 drawing or model. The checker never sees the drawing. Schema:
 [`schemas/flow-network-balance.schema.json`](../../schemas/flow-network-balance.schema.json);
-definitions: `Englib/Core/FlowBalance.lean`, `Englib/Cert/Core/FlowBalance.lean`.
+definitions: `Englib/Core/FlowNetwork/Balance.lean`, `Englib/Cert/Core/FlowNetwork/Balance.lean`.
 
 - `nodes`: `{id, type}`. `type` is one of:
   - `source` or `sink`, with the `flow` it gives or takes;

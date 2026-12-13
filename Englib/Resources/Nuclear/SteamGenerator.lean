@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.SteamBalance
+public import Englib.Core.Water.Balance
 public import Englib.Core.Validity
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Tactic.FieldSimp

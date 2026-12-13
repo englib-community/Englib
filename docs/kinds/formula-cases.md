@@ -12,7 +12,7 @@ for `robust`) and optional limits `low` and `high`. Optional claims: `monotone` 
 and `joins` (two cases `between`, an `input`, the value `at` which they meet and a
 `tolerance`). `split` bounds how many times ranges may be cut in two (default 12). Schema:
 [`schemas/formula-cases.schema.json`](../../schemas/formula-cases.schema.json); definitions:
-`Englib/Core/CaseTable.lean`, `Englib/Cert/Core/FormulaCases.lean`.
+`Englib/Core/Formula/CaseTable.lean`, `Englib/Cert/Core/Formula/Cases.lean`.
 
 The *region* of a case is the domain cut by its conditions, ends included.
 

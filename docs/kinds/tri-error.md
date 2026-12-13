@@ -27,8 +27,8 @@ triangle by triangle in `aCells`, `cCells` and `fCells`.
 finite element solution `uh[k]` and a balanced flux `sx[k]`, `sy[k]`. A polynomial is a list of
 rows: row `n` holds the coefficients of `xⁿ y⁰, xⁿ y¹, …`. Schema:
 [`schemas/tri-error.schema.json`](../../schemas/tri-error.schema.json); definitions:
-`Englib/Core/DivTri.lean`, `Englib/Core/PolyTri.lean`, `Englib/Core/HypercircleTri.lean`,
-`Englib/Cert/Core/TriError.lean`.
+`Englib/Core/FiniteElement/DivTri.lean`, `Englib/Core/Poly/Tri.lean`, `Englib/Core/FiniteElement/Tri.lean`,
+`Englib/Cert/Core/FiniteElement/TriError.lean`.
 
 **What the checker tests**, exactly, with fractions:
 - each triangle has its corners counterclockwise, `a > 0` and `c ≥ 0`;
@@ -47,7 +47,7 @@ slope of `u` may jump between triangles and grow without limit near corners, as 
 inner corner of an L-shaped region. This is not a bound at each point.
 
 **The mesh itself.** The checker also proves that no two triangles overlap: for each pair, it
-finds a straight line with one triangle on each side (`Englib/Core/TriCover.lean`). Then the
+finds a straight line with one triangle on each side (`Englib/Core/FiniteElement/TriCover.lean`). Then the
 sums over the triangles are integrals over the region they make up. It also refuses a corner
 of one triangle in the middle of a side on the edge (a "hanging" corner). **Not checked:** that
 this region is the right shape, that is, that it matches the drawing of the part. The checker
@@ -69,7 +69,7 @@ The checker tests the dual problem like the first one (with the weights on the s
 `E = Σ ∫ (weight · uh + weightX · ∂uh/∂x + weightY · ∂uh/∂y + f zh − a ∇uh · ∇zh − c uh zh)`
 exactly, and checks `lo ≤ E − tol · goal.tol` and `E + tol · goal.tol ≤ hi`.
 **What it proves:** for every solution `u` of the model and every solution of the dual problem,
-`Q(u)` lies in `[lo, hi]` (`Englib/Core/TriGoal.lean`, `Cert.VerifiedTriGoal.within`).
+`Q(u)` lies in `[lo, hi]` (`Englib/Core/FiniteElement/TriGoal.lean`, `Cert.VerifiedTriGoal.within`).
 It does not prove that the dual problem has a solution.
 
 **The stress at a point.** At a sharp inner corner the true stress has no upper limit: it is

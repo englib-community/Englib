@@ -9,7 +9,7 @@ ratio (the same for every mode) and the `frequencies` of the modes (any unit: on
 matter), and `responses`: for each quantity, an optional `name`, its `peaks` in each mode (with
 their signs) and claimed bounds `upper` and `lower` (default 0) of the combined value. Schema:
 [`schemas/modal-combination.schema.json`](../../schemas/modal-combination.schema.json); definitions:
-`Englib/Core/ModalCombination.lean`, `Englib/Cert/Core/ModalCombination.lean`.
+`Englib/Core/Modes/Combination.lean`, `Englib/Cert/Core/Modes/Combination.lean`.
 
 SRSS is `√(Σ rᵢ²)`. CQC is `√(Σᵢ Σⱼ ρᵢⱼ rᵢ rⱼ)` with Der Kiureghian's correlation (A. Der
 Kiureghian, Earthquake Engineering and Structural Dynamics 9 (1981) 419–435)

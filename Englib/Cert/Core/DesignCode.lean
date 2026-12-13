@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Compliance
-public import Englib.Cert.Core.Robust
+public import Englib.Cert.Core.Formula.Robust
 
 /-!
 # Certificates: checks of a design code, with the text cited

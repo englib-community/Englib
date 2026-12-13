@@ -83,6 +83,7 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 - [ ] a test in `Tests/` (a `decide +kernel` example or a `#guard`)
 - [ ] the module's docstring has `## Summary` and `## Field` (its row in `docs/fields/` is
       generated), a fragment in `changelog.d/`, and `python3 scripts/regen.py` was run
+- [ ] a new kind: started with `scripts/new_kind.py`, and every copied docstring rewritten
 - [ ] if the certificate format changed: its page `docs/kinds/<kind>.md`, the JSON
       schema, and all language examples updated
 

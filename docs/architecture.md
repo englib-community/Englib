@@ -22,8 +22,8 @@ Cert (mirrors the tree above)
            Mechanical.Statics.Equilibrium, Mechanical.Vibration.{Frequency, Forced, Decay},
            Mechanical.Fluid.{Pump, Turbulent}, Chemical.Flash, Civil.Building.HeatLoss,
            Civil.Geotech.Footing, Electrical.Control.Drift, Electrical.Power.Storage, Mechanical.Thermal.HeatExchanger,
-           Finance.CashFlow, Civil.Concrete.Interaction, Core.PolygonSection,
-           Core.ModalCombination, Core.FormulaCases
+           Finance.CashFlow, Civil.Concrete.Interaction, Core.Structure.PolygonSection,
+           Core.Modes.Combination, Core.FormulaCases
 
 Cert.Check imports all Cert.* checkers; CheckCert.lean (run by scripts/englib-check) calls it.
 ```
@@ -98,8 +98,8 @@ native program that reads no `.olean` file (the container image, `Dockerfile`).
 
 Large models need much computing, and the interpreter is slow at it. So the checks of such kinds
 (today `sparse-system`) are split in two: the computation in a file that imports no Mathlib
-(`Core.SparseCheck`, read by `Cert.Core.SparseSystemRead`), and the proofs about it in another
-(`Core.SparseSolve`). `lake build englib-check-fast` compiles the first part to a native program
+(`Core.Linear.SparseCheck`, read by `Cert.Core.Linear.SparseSystemRead`), and the proofs about it in another
+(`Core.Linear.SparseSolve`). `lake build englib-check-fast` compiles the first part to a native program
 (`FastCheck.lean`), many times faster; `englib-check` runs the same functions in the
 interpreter.
 
