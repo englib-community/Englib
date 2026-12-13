@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/wheatstone-bridge.schema.json",
+  "title": "Englib wheatstone-bridge certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "supply",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "minOutput",
+    "maxOutput"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "wheatstone-bridge"
+    },
+    "supply": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Supply voltage, V."
+    },
+    "r1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Resistance R1, ohm."
+    },
+    "r2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Resistance R2, ohm."
+    },
+    "r3": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Resistance R3, ohm."
+    },
+    "r4": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Resistance R4, ohm."
+    },
+    "minOutput": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest output claimed, V."
+    },
+    "maxOutput": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest output claimed, V."
+    }
+  }
+}

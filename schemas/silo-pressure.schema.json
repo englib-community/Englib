@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/silo-pressure.schema.json",
+  "title": "Englib silo-pressure certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "weight",
+    "friction",
+    "depth",
+    "maxPressure"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "silo-pressure"
+    },
+    "weight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Weight per volume of the stored material, N/m³."
+    },
+    "friction": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Coefficient k of Janssen's model, 1/m."
+    },
+    "depth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Depth below the surface, m."
+    },
+    "maxPressure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest pressure claimed, Pa."
+    }
+  }
+}
