@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/levelling-loop.schema.json",
+  "title": "Englib levelling-loop certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "steps",
+    "lengths",
+    "coefficient"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "levelling-loop"
+    },
+    "coefficient": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Coefficient c of the tolerance c·sqrt(L), m per sqrt(km), from the specification of the survey."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Height steps measured around the loop, m."
+    },
+    "lengths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lengths of the legs, km (one per step)."
+    }
+  }
+}

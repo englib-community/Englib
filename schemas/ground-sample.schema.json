@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ground-sample.schema.json",
+  "title": "Englib ground-sample certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "height",
+    "pixel",
+    "focalLength",
+    "maxGsd"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "ground-sample"
+    },
+    "height": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Flying height above the ground, m."
+    },
+    "pixel": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Pixel pitch of the sensor, m."
+    },
+    "focalLength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Focal length, m."
+    },
+    "maxGsd": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest ground sample distance claimed, m."
+    }
+  }
+}
