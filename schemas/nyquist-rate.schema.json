@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/nyquist-rate.schema.json",
+  "title": "Englib nyquist-rate certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "bandwidth",
+    "bitsPerSymbol",
+    "bitRate"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "nyquist-rate"
+    },
+    "bandwidth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Bandwidth, Hz."
+    },
+    "bitRate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Bit rate claimed, bit/s."
+    },
+    "bitsPerSymbol": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Bits per symbol k (2^k levels)."
+    }
+  }
+}

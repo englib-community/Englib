@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/link-window.schema.json",
+  "title": "Englib link-window certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "window",
+    "propagationDelay",
+    "frameTime",
+    "minUtilization"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "link-window"
+    },
+    "window": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Window, frames."
+    },
+    "propagationDelay": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "One-way propagation delay, s."
+    },
+    "frameTime": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time to send one frame, s."
+    },
+    "minUtilization": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest share of the time claimed busy."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/radio-link.schema.json",
+  "title": "Englib radio-link certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "power",
+    "gainTx",
+    "gainRx",
+    "wavelength",
+    "distance",
+    "sensitivity",
+    "margin"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "radio-link"
+    },
+    "power": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Power sent, W."
+    },
+    "gainTx": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gain of the transmitting antenna (linear, not dB)."
+    },
+    "gainRx": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gain of the receiving antenna (linear)."
+    },
+    "wavelength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wavelength, m."
+    },
+    "distance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Distance, m."
+    },
+    "sensitivity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Sensitivity of the receiver, W."
+    },
+    "margin": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Margin (linear, at least 1)."
+    }
+  }
+}

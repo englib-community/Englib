@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.LinearCombination
@@ -19,6 +20,7 @@ public import Mathlib.Tactic.Ring
 ## Main definitions
 
 * `Radio.received`: power received in free space.
+* `Radio.friis`: the constant of a free-space link from its power, gains and wavelength.
 
 ## Main statements
 
@@ -55,6 +57,10 @@ variable {K : Type} [Field K]
 /-- Power received at the distance `d`: `g` groups power sent, antennas and wavelength
 (`P G G' (λ / 4π)²`). -/
 def received (g d : K) : K := g / d ^ 2
+
+/-- The constant `g` of a free-space link (Friis): power sent `P` (W), antenna gains `Gt`, `Gr`
+(linear, not in dB), wavelength `w` (m): `P Gt Gr (w / 4π)²`. -/
+noncomputable def friis (P Gt Gr w : ℝ) : ℝ := P * Gt * Gr * (w / (4 * Real.pi)) ^ 2
 
 /-- **`n` times as far, `n²` times less power.** -/
 theorem received_far (g d n : K) : received g (n * d) = received g d / n ^ 2 := by
