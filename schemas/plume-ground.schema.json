@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/plume-ground.schema.json",
+  "title": "Englib plume-ground certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "emission",
+    "wind",
+    "spreadY",
+    "spreadZ",
+    "height",
+    "limit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "plume-ground"
+    },
+    "emission": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Emission, g/s."
+    },
+    "wind": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wind speed at the stack height, m/s."
+    },
+    "spreadY": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Horizontal spread sigma_y at the distance of interest, m."
+    },
+    "spreadZ": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Vertical spread sigma_z, m."
+    },
+    "height": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Effective stack height (chimney plus plume rise), m."
+    },
+    "limit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest concentration claimed, g/m³ (from the regulation that applies)."
+    }
+  }
+}

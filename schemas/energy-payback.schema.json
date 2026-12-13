@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/energy-payback.schema.json",
+  "title": "Englib energy-payback certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "embodied",
+    "yearly",
+    "life",
+    "maxPayback",
+    "minReturn"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "energy-payback"
+    },
+    "embodied": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Energy spent to make, install and dismantle the device."
+    },
+    "yearly": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Energy produced a year (same unit)."
+    },
+    "life": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Life, years."
+    },
+    "maxPayback": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest payback time claimed, years."
+    },
+    "minReturn": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest energy return claimed (multiple of the embodied energy)."
+    }
+  }
+}
