@@ -4,9 +4,9 @@ Standard library only (exact arithmetic with ``fractions.Fraction``). The produc
 certificate kind of the Lean checker (see ``docs/certificate-format.md`` in the Englib
 repository); each producer's docstring says what it needs and returns:
 
-=====================================  ===========================================================================================================================================================================================================================================================================================
+=====================================  ==================================================================
 kind                                   producers
-=====================================  ===========================================================================================================================================================================================================================================================================================
+=====================================  ==================================================================
 ``ac-grid``                            ``ac_grid_certificate``
 ``aeration``                           ``aeration_certificate``
 ``ald``                                ``ald_certificate``
@@ -25,14 +25,14 @@ kind                                   producers
 ``break-even``                         ``break_even_certificate``
 ``brick-error``                        ``brick_error_certificate``
 ``buckling``                           ``buckling_certificate``
-``budget``                             ``bill_certificate``, ``budget_certificate``
+``budget``                             ``budget_certificate``
 ``cable``                              ``cable_certificate``
-``cables``                             ``cable_currents``, ``cables_certificate``, ``cables_from_topology``, ``circuit_topology_certificate``
+``cables``                             ``cables_certificate``, ``cables_from_topology``
 ``calibration-chain``                  ``calibration_chain_certificate``
-``capacity``                           ``capacity_certificate``, ``combinations_certificate``, ``dc_power_flow_certificate``, ``design_code_certificate``, ``flow_network_certificate``, ``flow_network_from_csv``, ``lifts_certificate``, ``plastic_collapse_certificate``, ``storage_certificate``
+``capacity``                           ``capacity_certificate``
 ``cash-flow``                          ``cash_flow_certificate``
 ``chemical-equilibrium``               ``chemical_equilibrium_certificate``
-``circuit``                            ``circuit_certificate``
+``circuit``                            ``circuit_certificate``, ``spice_circuit_certificate``
 ``circuit-topology``                   ``circuit_topology_certificate``
 ``clash``                              ``clash_certificate``
 ``column``                             ``column_certificate``
@@ -47,10 +47,12 @@ kind                                   producers
 ``crack``                              ``crack_certificate``
 ``ctlti-bounded-real``                 ``ct_bounded_real_certificate``
 ``ctlti-h2``                           ``ct_h2_certificate``
+``ctlti-invariant-ellipsoid``          ``invariant_ellipsoid_certificate``
 ``ctlti-lyapunov``                     ``ct_lyapunov_certificate``
 ``ctlti-passivity``                    ``ct_passivity_certificate``
 ``ctlti-popov``                        ``popov_certificate``
 ``ctlti-sector``                       ``sector_certificate``
+``dc-power-flow``                      ``dc_power_flow_certificate``
 ``deadweight``                         ``deadweight_certificate``
 ``derating``                           ``derating_certificate``
 ``design-code``                        ``design_code_certificate``
@@ -60,6 +62,7 @@ kind                                   producers
 ``dlti-dwell-time``                    ``dwell_time_certificate``
 ``dlti-dwell-time-disturbance``        ``disturbed_dwell_certificate``
 ``dlti-h2``                            ``h2_certificate``
+``dlti-invariant-ellipsoid``           ``invariant_ellipsoid_certificate``
 ``dlti-lqr``                           ``lqr_certificate``
 ``dlti-lyapunov``                      ``lyapunov_certificate``
 ``dlti-passivity``                     ``passivity_certificate``
@@ -69,18 +72,18 @@ kind                                   producers
 ``dlti-switched-lyapunov``             ``switched_lyapunov_certificate``
 ``dosing``                             ``dosing_certificate``
 ``draught``                            ``draught_certificate``
-``drift``                              ``drift_certificate``, ``storeys_certificate``
+``drift``                              ``drift_certificate``
 ``dt-sos-lyapunov``                    ``dt_sos_lyapunov_certificate``
 ``end-of-life``                        ``end_of_life_certificate``
-``equations``                          ``equations_certificate``, ``trajectory_certificate``
+``equations``                          ``equations_certificate``
 ``erlang``                             ``erlang_certificate``
 ``fatigue``                            ``fatigue_certificate``
 ``fault-spread``                       ``fault_spread_certificate``
 ``fault-tree``                         ``fault_tree_certificate``
 ``feature-control``                    ``feature_control_certificate``
 ``feedback-linearization``             ``feedback_linearization_certificate``
-``fibre``                              ``beam_certificate``, ``fibre_certificate``
-``fit``                                ``fit_certificate``, ``mix_ups_certificate``
+``fibre``                              ``fibre_certificate``
+``fit``                                ``fit_certificate``
 ``flash``                              ``flash_certificate``
 ``floating``                           ``floating_certificate``
 ``flow-network-balance``               ``flow_network_certificate``
@@ -109,7 +112,7 @@ kind                                   producers
 ``logic-equivalence``                  ``logic_equivalence_certificate``
 ``logic-levels``                       ``logic_levels_certificate``
 ``logic-property``                     ``logic_property_certificate``
-``logic-schematic``                    ``logic_schematic_certificate``
+``logic-schematic``                    ``logic_equivalence_certificate``, ``logic_schematic_certificate``
 ``lp-optimal``                         ``lp_optimal_certificate``
 ``machines``                           ``machines_certificate``
 ``main-circuit``                       ``main_circuit_certificate``
@@ -137,14 +140,14 @@ kind                                   producers
 ``rc-interaction``                     ``rc_interaction_certificate``
 ``recycling``                          ``recycling_certificate``
 ``remediation``                        ``remediation_certificate``
-``requirements``                       ``dimension_chain_certificate``, ``requirements_certificate``
+``requirements``                       ``requirements_certificate``
 ``retaining-wall``                     ``retaining_wall_certificate``
 ``reverberation``                      ``reverberation_certificate``
 ``risk``                               ``risk_certificate``
 ``risk-reserve``                       ``risk_reserve_certificate``
 ``robust``                             ``robust_certificate``
 ``root``                               ``root_certificate``
-``route``                              ``end_of_life_certificate``, ``route_certificate``
+``route``                              ``route_certificate``
 ``runoff``                             ``runoff_certificate``
 ``sampling``                           ``sampling_certificate``
 ``scaffold``                           ``scaffold_certificate``
@@ -154,6 +157,7 @@ kind                                   producers
 ``sliding-mode``                       ``sliding_mode_certificate``
 ``sos-lyapunov``                       ``sos_lyapunov_certificate``
 ``sos-region``                         ``sos_region_certificate``
+``space-frame``                        ``space_frame_certificate``
 ``spanner-swing``                      ``spanner_swing_certificate``
 ``spares``                             ``spares_certificate``
 ``sparse-system``                      ``sparse_system_certificate``
@@ -167,9 +171,9 @@ kind                                   producers
 ``storeys``                            ``storeys_certificate``
 ``testability``                        ``testability_certificate``
 ``thermal-shock``                      ``thermal_shock_certificate``
-``tolerance``                          ``ac_grid_certificate``, ``boiler_certificate``, ``check``, ``feature_control_certificate``, ``formula_cases_certificate``, ``pipe_network_certificate``, ``tolerance_certificate``, ``turbine_certificate``, ``water_certificate``, ``wet_steam_certificate``, ``wet_turbine_certificate``
+``tolerance``                          ``tolerance_certificate``
 ``tool-room``                          ``tool_room_certificate``
-``tools``                              ``tool_room_certificate``, ``tools_certificate``
+``tools``                              ``tools_certificate``
 ``torsion-box``                        ``torsion_box_certificate``
 ``trade-off``                          ``trade_off_certificate``
 ``trajectory``                         ``trajectory_certificate``
@@ -182,12 +186,12 @@ kind                                   producers
 ``vessel``                             ``vessel_certificate``
 ``vibration-decay``                    ``vibration_decay_certificate``
 ``vibration-frequency``                ``frequency_certificate``
-``water``                              ``floating_certificate``, ``water_certificate``
+``water``                              ``water_certificate``
 ``weight-balance``                     ``weight_balance_certificate``
 ``wet-steam``                          ``wet_steam_certificate``
 ``wet-turbine``                        ``wet_turbine_certificate``
 ``worker-dose``                        ``worker_dose_certificate``
-=====================================  ===========================================================================================================================================================================================================================================================================================
+=====================================  ==================================================================
 
 ``check(certs)`` runs the Lean checker on certificates and returns one ``CheckResult`` each.
 

@@ -6,7 +6,9 @@
 
 Each module of the package defines its own functions and constants and lists the names it exports
 in `__all__`; __init__.py only re-exports them (so that `from englib_cert import x` works), and its
-docstring lists, for each certificate kind, the exported functions whose code names that kind. A new producer is a new module (or a function in an existing one): run this
+docstring lists, for each certificate kind, the exported functions whose code names that kind
+(directly, or in a private function of the same module that they call; a ``*_certificate``
+function also counts the ``kind`` names of its docstring's first clause). A new producer is a new module (or a function in an existing one): run this
 script (scripts/regen.py does), never edit __init__.py by hand.
 
 Rules checked: every module has an `__all__`, no name is exported by two modules, and modules import what they need from the
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -51,6 +54,30 @@ def kinds() -> set[str]:
     return out
 
 
+def keys(tree: ast.AST) -> set[int]:
+    """The string constants used as dictionary keys or indices (`{"tolerance": ...}`,
+    `c["tolerance"]`) or in a list of names (`("id", "tolerance")`): field names that may look
+    like a kind but are not one."""
+    out = set()
+    for x in ast.walk(tree):
+        if isinstance(x, ast.Dict):
+            out |= {id(k) for k in x.keys if k is not None}
+        elif isinstance(x, ast.Subscript):
+            out.add(id(x.slice))
+        elif isinstance(x, (ast.Tuple, ast.List, ast.Set)) and len(x.elts) > 1 and \
+                all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in x.elts):
+            out |= {id(e) for e in x.elts}
+        elif isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) and \
+                x.func.attr in ("get", "pop", "setdefault") and x.args:
+            out.add(id(x.args[0]))
+    return out
+
+
+def first_clause(f: ast.FunctionDef) -> str:
+    """A docstring up to its first colon or full stop: "A ``hazard`` certificate (...)"."""
+    return re.split(r"[:.](?:\s|$)", ast.get_docstring(f) or "", maxsplit=1)[0]
+
+
 def scan() -> tuple[dict[str, list[str]], dict[str, set[str]], list[str]]:
     """Each module's top-level names, the public functions naming each kind, and problems."""
     names: dict[str, list[str]] = {}
@@ -71,11 +98,31 @@ def scan() -> tuple[dict[str, list[str]], dict[str, set[str]], list[str]]:
                                 " import from the module that defines the name")
         if not own:
             problems.append(f"{m}.py: no __all__ (the names it exports)")
-        for n in tree.body:
-            if isinstance(n, ast.FunctionDef) and n.name in own and not n.name.startswith("_"):
-                for x in ast.walk(n):
-                    if isinstance(x, ast.Constant) and x.value in all_kinds:
-                        producers.setdefault(x.value, set()).add(n.name)
+        # The kinds each function names, directly or through the functions of this module it
+        # calls (a producer often leaves the dictionary to a private helper).
+        funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+        direct = {f: {x.value for x in ast.walk(n)
+                      if isinstance(x, ast.Constant) and x.value in all_kinds
+                      and id(x) not in keys(n)}
+                  | {k for k in re.findall(r"``([a-z0-9-]+)``", first_clause(n))
+                     if k in all_kinds and f.endswith("_certificate")}
+                  for f, n in funcs.items()}
+        calls = {f: {x.func.id for x in ast.walk(n) if isinstance(x, ast.Call)
+                     and isinstance(x.func, ast.Name) and x.func.id in funcs}
+                 for f, n in funcs.items()}
+        for f in funcs:
+            if f not in own or f.startswith("_"):
+                continue
+            seen_f, todo, named = {f}, [f], set()
+            while todo:
+                g = todo.pop()
+                named |= direct[g]
+                for h in calls[g] - seen_f:
+                    if h.startswith("_"):
+                        seen_f.add(h)
+                        todo.append(h)
+            for k in named:
+                producers.setdefault(k, set()).add(f)
         names[m] = sorted(dict.fromkeys(own))
     seen: dict[str, str] = {}
     for m, ns in names.items():
