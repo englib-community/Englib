@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/ev-range.schema.json",
+  "title": "Englib ev-range certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "energy",
+    "rolling",
+    "drag",
+    "speed",
+    "minRange"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "ev-range"
+    },
+    "energy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Usable energy at the wheels, J."
+    },
+    "rolling": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Rolling resistance, N."
+    },
+    "drag": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Air drag coefficient k in k v², kg/m."
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Steady speed, m/s."
+    },
+    "minRange": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest range claimed, m."
+    }
+  }
+}

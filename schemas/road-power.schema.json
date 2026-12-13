@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/road-power.schema.json",
+  "title": "Englib road-power certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rolling",
+    "mass",
+    "gravity",
+    "drag",
+    "speed",
+    "power"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "road-power"
+    },
+    "rolling": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Rolling resistance coefficient."
+    },
+    "mass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass, kg."
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acceleration of gravity, m/s²."
+    },
+    "drag": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Drag q = ½ ρ Cd A, kg/m."
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed, m/s."
+    },
+    "power": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Power available at the wheels, W."
+    }
+  }
+}

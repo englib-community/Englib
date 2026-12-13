@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cornering.schema.json",
+  "title": "Englib cornering certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "grip",
+    "gravity",
+    "radius",
+    "speed",
+    "track",
+    "centreHeight"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cornering"
+    },
+    "grip": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Tyre-road friction coefficient."
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acceleration of gravity, m/s²."
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Radius of the curve, m."
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed, m/s."
+    },
+    "track": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Track width, m."
+    },
+    "centreHeight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Height of the centre of mass, m."
+    }
+  }
+}
