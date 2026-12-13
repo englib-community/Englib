@@ -128,9 +128,27 @@ Checked in CI by `scripts/check_layers.py`:
   `classification.json`; every model states a field of its group (`## Field`).
 
 Import the specific Mathlib files you need, never `import Mathlib`.
-`Englib.lean` imports every module. It is generated: run
-`python3 scripts/mk_all.py` after adding a file (CI checks it with
-`--check`).
+
+### Working in parallel: only new files, shared files generated
+
+Separate teams (people or agents) add modules and certificate kinds without editing the same
+files. A new module or kind only adds files: the module and its test file in `Tests/`, its
+checker section, schema, page in `docs/kinds/`, Python module, examples and a note in
+`changelog.d/`. What lists them all is generated from those files:
+
+| Generated file | From | Script |
+|---|---|---|
+| `Englib.lean`, `Englib/Cert/Registry.lean` | the modules; each checker's `kinds` | `mk_all.py` |
+| `docs/classification.md` | `classification.json`, each module's `## Field` | `classification.py` |
+| `schemas/englib-certificate.schema.json`, `Englib/Cert/Fields.lean` | the schemas | `schemas.py` |
+| `python/englib_cert/__init__.py` | each Python module's `__all__` | `py_exports.py` |
+| the tables of kinds in `docs/certificate-format.md` and `docs/certificate-kinds.md` | `docs/kinds/*.md` | `kinds_index.py` |
+| the tables of `docs/fields/` | each module's `## Summary` | `field_tables.py` |
+| `docs/examples-by-problem.md` | each example's `Question:` and `Topic:` | `examples_index.py` |
+| `CHANGELOG.md` (at a release) | `changelog.d/*.md` | `changelog.py --release` |
+
+Run `python3 scripts/regen.py` after any change (CI runs it with `--check`). After a merge
+conflict in a generated file, take either side and run it again: never resolve one by hand.
 
 ### Reference
 
