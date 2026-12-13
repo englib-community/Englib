@@ -1,0 +1,1 @@
+{"kind": "venturi-flow", "dischargeCoefficient": {"num": 49, "den": 50}, "throatArea": {"num": 3927, "den": 2000000}, "beta": {"num": 1, "den": 2}, "density": {"num": 1000, "den": 1}, "pressureDifference": {"num": 20000, "den": 1}, "minFlow": {"num": 1, "den": 80}, "maxFlow": {"num": 127, "den": 10000}}

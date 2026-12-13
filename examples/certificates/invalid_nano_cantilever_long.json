@@ -1,0 +1,1 @@
+{"kind": "cantilever-frequency", "modulus": {"num": 169000000000, "den": 1}, "density": {"num": 2330, "den": 1}, "massShare": {"num": 6, "den": 25}, "width": {"num": 3, "den": 100000}, "thickness": {"num": 1, "den": 500000}, "length": {"num": 1, "den": 4000}, "minFrequency": {"num": 65000, "den": 1}}

@@ -1,0 +1,1 @@
+{"kind": "composite-modulus", "phases": [{"fraction": {"num": 3, "den": 5}, "modulus": {"num": 230, "den": 1}}, {"fraction": {"num": 2, "den": 5}, "modulus": {"num": 7, "den": 2}}], "minModulus": {"num": 100, "den": 1}, "maxModulus": {"num": 140, "den": 1}}

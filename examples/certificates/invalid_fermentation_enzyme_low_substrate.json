@@ -1,0 +1,1 @@
+{"kind": "enzyme-rate", "vmax": {"num": 10, "den": 1}, "km": {"num": 1, "den": 2}, "substrate": {"num": 1, "den": 5}, "minRate": {"num": 15, "den": 2}}

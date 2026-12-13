@@ -1,0 +1,1 @@
+{"kind": "radio-link", "power": {"num": 1, "den": 10}, "gainTx": {"num": 100, "den": 1}, "gainRx": {"num": 100, "den": 1}, "wavelength": {"num": 1, "den": 8}, "distance": {"num": 40000, "den": 1}, "sensitivity": {"num": 1, "den": 100000000000}, "margin": {"num": 10, "den": 1}}

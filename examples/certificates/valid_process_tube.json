@@ -1,0 +1,1 @@
+{"kind": "reactor-conversion", "reactor": "plug", "rateConstant": {"num": 1, "den": 100}, "residenceTime": {"num": 300, "den": 1}, "minConversion": {"num": 19, "den": 20}}

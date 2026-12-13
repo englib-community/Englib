@@ -1,0 +1,1 @@
+{"kind": "packed-bed", "viscosity": {"num": 9, "den": 500000}, "density": {"num": 6, "den": 5}, "voidFraction": {"num": 2, "den": 5}, "particleDiameter": {"num": 2, "den": 1000}, "speed": {"num": 1, "den": 2}, "length": {"num": 2, "den": 1}, "maxPressureDrop": {"num": 5000, "den": 1}}

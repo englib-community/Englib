@@ -1,0 +1,1 @@
+{"kind": "lagoon-outflow", "inflow": {"num": 200, "den": 1}, "rate": {"num": 3, "den": 10}, "detention": {"num": 20, "den": 1}, "target": {"num": 30, "den": 1}}
