@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.LinearCombination
@@ -19,11 +20,15 @@ public import Mathlib.Tactic.Ring
 ## Main definitions
 
 * `Transfer.IsEllipse`: lowest and highest points of an orbit.
+* `Transfer.circular`, `lowSpeed`, `highSpeed`, `deltaV`: speeds and total push of the two-burn
+  (Hohmann) transfer between round orbits.
 
 ## Main statements
 
 * `Transfer.IsEllipse.speed_low`, `speed_high`: **speeds on the way** (Hohmann transfer).
 * `Transfer.IsEllipse.faster`: an engine push is needed to leave the low orbit.
+* `Transfer.IsEllipse.low_eq`, `high_eq`: the speeds of any such orbit are `lowSpeed` and
+  `highSpeed`, so `deltaV` is the push the transfer needs.
 
 ## Implementation notes
 
@@ -94,6 +99,33 @@ theorem faster (h : IsEllipse μ r R v u) (hμ : 0 < μ) (hr : 0 < r) (hR : r < 
   nlinarith [mul_pos (mul_pos hμ hr) (sub_pos.mpr hR)]
 
 end IsEllipse
+
+/-! ### The two-burn (Hohmann) transfer -/
+
+/-- Speed on a round orbit of radius `r`: `√(μ / r)` (m/s for `μ` in m³/s², `r` in m). -/
+noncomputable def circular (μ r : ℝ) : ℝ := √(μ / r)
+
+/-- Speed at the low point `r` of the ellipse reaching `R`: `√(2 μ R / (r (r + R)))`. -/
+noncomputable def lowSpeed (μ r R : ℝ) : ℝ := √(2 * μ * R / (r * (r + R)))
+
+/-- Speed at the high point `R` of the ellipse from `r`: `√(2 μ r / (R (r + R)))`. -/
+noncomputable def highSpeed (μ r R : ℝ) : ℝ := √(2 * μ * r / (R * (r + R)))
+
+/-- Total push of the transfer from the round orbit `r` to the round orbit `R` (`r < R`): speed
+up from `circular μ r` to `lowSpeed`, coast to `R`, speed up from `highSpeed` to
+`circular μ R`. Two short pushes, no losses (gravity, steering), one round planet. -/
+noncomputable def deltaV (μ r R : ℝ) : ℝ :=
+  (lowSpeed μ r R - circular μ r) + (circular μ R - highSpeed μ r R)
+
+/-- The speed at the low point of any such orbit is `lowSpeed`. -/
+theorem IsEllipse.low_eq {μ r R v u : ℝ} (h : IsEllipse μ r R v u) (hr : 0 < r) (hR : r < R)
+    (hv : 0 ≤ v) : v = lowSpeed μ r R := by
+  rw [lowSpeed, ← h.speed_low hr hR, Real.sqrt_sq hv]
+
+/-- The speed at the high point of any such orbit is `highSpeed`. -/
+theorem IsEllipse.high_eq {μ r R v u : ℝ} (h : IsEllipse μ r R v u) (hr : 0 < r) (hR : r < R)
+    (hu : 0 ≤ u) : u = highSpeed μ r R := by
+  rw [highSpeed, ← h.speed_high hr hR, Real.sqrt_sq hu]
 
 end Transfer
 

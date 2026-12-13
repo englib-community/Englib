@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/stagnation-temperature.schema.json",
+  "title": "Englib stagnation-temperature certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "airTemperature",
+    "gamma",
+    "mach",
+    "maxTemperature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "stagnation-temperature"
+    },
+    "airTemperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Air temperature, K."
+    },
+    "gamma": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Ratio of heat capacities."
+    },
+    "mach": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest Mach number."
+    },
+    "maxTemperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest temperature claimed, K."
+    }
+  }
+}

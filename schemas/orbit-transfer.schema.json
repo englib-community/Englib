@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/orbit-transfer.schema.json",
+  "title": "Englib orbit-transfer certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "mu",
+    "r1",
+    "r2",
+    "budget"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "orbit-transfer"
+    },
+    "mu": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gravity parameter of the planet, m³/s²."
+    },
+    "r1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Radius of the starting round orbit, m."
+    },
+    "r2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Radius of the final round orbit, m (above r1)."
+    },
+    "budget": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Push available, m/s."
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/breguet-range.schema.json",
+  "title": "Englib breguet-range certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "speed",
+    "fuelConsumption",
+    "liftToDrag",
+    "startWeight",
+    "endWeight",
+    "minRange"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "breguet-range"
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cruise speed, m/s."
+    },
+    "fuelConsumption": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Thrust specific fuel consumption, 1/s."
+    },
+    "liftToDrag": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lift-to-drag ratio."
+    },
+    "startWeight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Weight at the start of the cruise."
+    },
+    "endWeight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Weight at the end of the cruise, same unit."
+    },
+    "minRange": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest range claimed, m."
+    }
+  }
+}
