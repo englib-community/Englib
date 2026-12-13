@@ -67,6 +67,7 @@
         "dlti-lyapunov",
         "dlti-passivity",
         "dlti-sector",
+        "dlti-small-gain",
         "dlti-switched-invariant-ellipsoid",
         "dlti-switched-lyapunov",
         "dosing",
@@ -1091,6 +1092,21 @@
       },
       "then": {
         "$ref": "dlti-sector.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dlti-small-gain"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dlti-small-gain.schema.json"
       }
     },
     {

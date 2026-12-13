@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dlti-small-gain.schema.json",
+  "title": "Englib small-gain certificate: two systems in a loop with proved energy gains whose product is below one",
+  "description": "Structural shape only. Each of first and second is a dlti-bounded-real certificate (see dlti-bounded-real.schema.json); the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "first",
+    "second"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "dlti-small-gain"
+    },
+    "first": {
+      "type": "object",
+      "description": "a dlti-bounded-real certificate: m inputs, p outputs"
+    },
+    "second": {
+      "type": "object",
+      "description": "a dlti-bounded-real certificate: p inputs, m outputs"
+    }
+  }
+}

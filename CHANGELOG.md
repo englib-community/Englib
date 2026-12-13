@@ -17,6 +17,11 @@ All notable changes to Englib are documented here. The format follows
   the command correction stay within their limits at every step, for every planned motion**,
   under bounded loads and feedforward errors. Python `servo_certificate`, `following_bound`;
   new example `servo_tracking.py`.
+- Small-gain theorem (`dlti-small-gain`, `Control.SmallGain`): two systems in a loop with
+  proved energy gains and `γ₁γ₂ < 1` **cannot build up energy**: without outside inputs
+  `(1 − γ₁²γ₂²) Σ |z₁|² ≤ V₁ + γ₁² V₂`, with outside inputs a finite energy gain over every
+  horizon; for every pair of trajectories of the loop. Python `small_gain_certificate`; new
+  example `small_gain.py`.
 - Case tables of formulas (`formula-cases`, `Core.CaseTable`): a design rule written as cases on
   ranges of its inputs. Proved: **exactly one case applies at every real point of the domain**
   (an exact finite check on the ends and the midpoints between them); each formula has a range

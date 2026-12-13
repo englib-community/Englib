@@ -1133,6 +1133,32 @@ example (w : ℕ → Fin 1 → ℚ) (N : ℕ) :
 example : ¬ ({ halfBR with gamma2 := 3 } : StateSpace.BoundedRealCert (Fin 1) (Fin 1) ℚ).Valid
     halfPlant := by decide +kernel
 
+/-! ## Small-gain theorem -/
+
+/-- A static gain `z = w/3`, without states. -/
+def thirdGain : StateSpace ℚ (Fin 0) (Fin 1) (Fin 1) := ⟨0, 0, 0, !![1/3]⟩
+
+/-- Its energy gain is `1/3`: `γ² = 1/9`, the bounded-real matrix is `1/9 − 1/9 = 0`. -/
+def thirdBR : StateSpace.BoundedRealCert (Fin 0) (Fin 1) ℚ where
+  P := 0
+  gamma2 := 1/9
+  L₀ := 0
+  D₀ := 0
+  L := 1
+  D := 0
+
+/-- Kernel-checked validity. -/
+theorem thirdBR_valid : thirdBR.Valid thirdGain := by decide +kernel
+
+/-- `halfPlant` in a loop with `thirdGain` (`5 · 1/9 < 1`): from rest, without outside inputs,
+`(4/9) Σ z₁² ≤ 0`, so the outputs stay zero. -/
+example {w₁ w₂ : ℕ → Fin 1 → ℚ} (h₁ : ∀ k, w₁ k = thirdGain.outputs 0 w₂ k)
+    (h₂ : ∀ k, w₂ k = halfPlant.outputs 0 w₁ k) (N : ℕ) :
+    (1 - 5 * (1/9)) * ∑ k ∈ Finset.range N, halfPlant.outputs 0 w₁ k ⬝ᵥ
+      halfPlant.outputs 0 w₁ k ≤ 0 := by
+  have := StateSpace.small_gain_free halfBR_valid thirdBR_valid (by decide) 0 0 h₁ h₂ N
+  simpa [halfBR, thirdBR, quadForm] using this
+
 /-- `ẋ = −x + w`, `z = x`: its energy gain is `1` (the peak of `1/(s + 1)`, at `s = 0`). -/
 def lagPlant : StateSpace ℚ (Fin 1) (Fin 1) (Fin 1) := ⟨!![-1], !![1], !![1], !![0]⟩
 

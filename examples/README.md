@@ -189,6 +189,13 @@ under loads and feedforward errors with `|δ|² + |d|² ≤ 0.01`: the following
 0.08 rad and the correction within 4 at every step, accepted (a simulated trapezoidal move stays
 far inside); a tolerance ten times tighter, larger loads and a changed gain, refused. Files:
 `*_servo_*.json`.
+
+## Can unmodelled dynamics destabilise a loop (small gain)
+
+`python/small_gain.py`: the same servo, seen from an error added to its command, amplifies
+energy by at most 1.11; amplifier errors modelled as lags of gain 0.2 and 0.8 leave the loop
+stable, accepted; an error of gain 1 (loop gain above one), a gain claimed below the true one and
+a loop whose shapes do not match, refused. Files: `*_small_gain_*.json`.
 | `invalid_h2_wrong_system.json` | rejected: the damped system's certificate reused for the light one |
 | `invalid_h2_ct_feedthrough.json` | rejected: continuous time with `D ≠ 0` (infinite `H₂` norm) |
 

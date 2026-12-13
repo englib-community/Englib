@@ -188,6 +188,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 - How far from the best is the gain of a position servo (LQR)? [`lqr_servo.py`](../examples/python/lqr_servo.py)
 - How far can a position servo lag its planned motion? [`servo_tracking.py`](../examples/python/servo_tracking.py)
+- Can unmodelled actuator dynamics destabilise a servo (small gain)? [`small_gain.py`](../examples/python/small_gain.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
 - From which starting states does a controller never saturate its motor, whatever the disturbance? [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py)
 - How often may a machine switch between two stable controllers without becoming unstable? [`dwell_time.py`](../examples/python/dwell_time.py)

@@ -52,6 +52,7 @@ public import Englib.Cert.Control.HInfinity.Continuous
 public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.LQR
 public import Englib.Cert.Control.Servo
+public import Englib.Cert.Control.SmallGain
 public import Englib.Cert.Control.Passivity
 public import Englib.Cert.Control.InvariantEllipsoid
 public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
@@ -321,6 +322,8 @@ def usage : String :=
   "                          sum of x'Qx + u'Ru, and at most 1 + gap times the best\n" ++
   "  kind = servo-tracking: a servo keeps every limit on its error x - r (following error,\n" ++
   "                          command correction) at every step, for every planned motion r\n" ++
+  "  kind = dlti-small-gain: two systems in a loop, each with a proved energy gain,\n" ++
+  "                          gamma1 gamma2 < 1: the loop cannot build up energy\n" ++
   "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
   "                          the energy put in, sum or integral of w . z, is never negative)\n" ++
   "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in the\n" ++
@@ -1012,6 +1015,16 @@ def simpleKindsC (kind contents : String) :
         "the bound on the loads and on the feedforward error",
         "no saturation of the motor: the feedforward plus the bound on the correction stays \
           within its limit"])
+  else if kind == "dlti-small-gain" then some <| do
+    let V ← verifySmallGainJson contents
+    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    pure ("loop-gain-below-one",
+      s!"  (gains γ₁ ≤ {sq V.c₁.gamma2} and γ₂ ≤ {sq V.c₂.gamma2}, loop gain \
+        γ₁γ₂ ≤ {sq (V.c₁.gamma2 * V.c₂.gamma2)} < 1: the loop cannot build up energy, and from \
+        rest without outside inputs its outputs stay zero; ",
+      ["each model is the real system, or the second bounds every error the first leaves \
+          out (its gain from tests or a model of the neglected dynamics)",
+        "the loop has a solution (with direct feedthroughs in both systems)"])
   else if kind == "polygon-section" then some <| do
     let V ← verifyPolygonSectionJson contents
     pure ("properties-exact",
