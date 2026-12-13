@@ -3,7 +3,59 @@ name: CI
 on:
   push:
     branches: [main]
+    paths:
+      - "**"
+      # Not read by any job: prose, changelog fragments, legal files, other workflows.
+      - "!**.md"
+      - "!docs/**"
+      - "!changelog.d/**"
+      - "!LICENSE"
+      - "!NOTICE"
+      - "!CITATION.cff"
+      - "!mathematica/**"
+      - "!.github/ISSUE_TEMPLATE/**"
+      - "!.github/workflows/benchmarks.yml"
+      - "!.github/workflows/docs.yml"
+      - "!.github/workflows/fresh-install.yml"
+      - "!.github/workflows/image.yml"
+      - "!.github/workflows/pypi.yml"
+      # Read by CI: sources of generated pages (regen.py --check), the guide's code
+      # (check_guide.py) and the paper.
+      - "docs/kinds/**"
+      - "docs/fields/**"
+      - "docs/classification.*"
+      - "docs/certificate-format.md"
+      - "docs/certificate-kinds.md"
+      - "docs/examples-by-problem.md"
+      - "docs/beginners-guide.md"
+      - "docs/paper/**"
   pull_request:
+    paths:
+      - "**"
+      # Not read by any job: prose, changelog fragments, legal files, other workflows.
+      - "!**.md"
+      - "!docs/**"
+      - "!changelog.d/**"
+      - "!LICENSE"
+      - "!NOTICE"
+      - "!CITATION.cff"
+      - "!mathematica/**"
+      - "!.github/ISSUE_TEMPLATE/**"
+      - "!.github/workflows/benchmarks.yml"
+      - "!.github/workflows/docs.yml"
+      - "!.github/workflows/fresh-install.yml"
+      - "!.github/workflows/image.yml"
+      - "!.github/workflows/pypi.yml"
+      # Read by CI: sources of generated pages (regen.py --check), the guide's code
+      # (check_guide.py) and the paper.
+      - "docs/kinds/**"
+      - "docs/fields/**"
+      - "docs/classification.*"
+      - "docs/certificate-format.md"
+      - "docs/certificate-kinds.md"
+      - "docs/examples-by-problem.md"
+      - "docs/beginners-guide.md"
+      - "docs/paper/**"
   workflow_dispatch:
 
 concurrency:
