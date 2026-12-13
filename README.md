@@ -230,7 +230,7 @@ The proofs about the same functions are in Englib (for example
 ## Trust model (short version)
 
 * **Kernel-checked**: all theorems, and `decide +kernel` claims on fixed data
-  (see `Tests/Smoke.lean` and the tutorial). CI checks that every Englib
+  (see the files of `Tests/` and the tutorial). CI checks that every Englib
   declaration depends only on the three standard axioms.
 * **Proof-carrying**: `Cert.verify` returns a `VerifiedTruss` that contains a
   proof of validity. Trusted additionally: the JSON-to-object mapping in

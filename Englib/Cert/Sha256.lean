@@ -13,7 +13,7 @@ public import Init.Data.ByteArray
 The checker's report (`englib-check --report`) names the certificate it checked by the SHA-256
 digest of the file's bytes, so a signed record can tie a verdict to one exact file. The
 function follows FIPS 180-4 (Secure Hash Standard, NIST, August 2015, sections 4.1.2, 4.2.2,
-5.1.1, 5.3.3 and 6.2); `Tests/Smoke.lean` compares it with the standard's test messages.
+5.1.1, 5.3.3 and 6.2); `Tests/CheckerReport.lean` compares it with the standard's test messages.
 
 This is an identifier, not part of any proof: no theorem depends on it, and a wrong digest
 could only make a report name the wrong file, never make a certificate pass.

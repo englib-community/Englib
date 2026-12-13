@@ -3,7 +3,8 @@
 #
 #   scripts/check_fast.sh           # generated files, layers, guide, line lengths
 #   scripts/check_fast.sh --lean    # also the Lean ones: schema fields against the readers,
-#                                   # Lint.lean, Tests/Smoke.lean (needs `lake build` first)
+#                                   # Lint.lean, and the test files that differ from main
+#                                   # (needs `lake build` first)
 #
 # It does not build Englib: run `nice -n 19 lake build --wfail` for the modules you changed,
 # and leave the full build and the examples to CI.
@@ -32,7 +33,10 @@ if [ "${1:-}" = "--lean" ]; then
     python3 scripts/schemas.py --check --lean '$tmp'"
   rm -f "$tmp"
   step nice -n 19 lake env lean scripts/Lint.lean
-  step nice -n 19 lake env lean Tests/Smoke.lean
+  for t in $( (git diff --name-only --diff-filter=d origin/main -- 'Tests/*.lean'; \
+      git ls-files --others --exclude-standard -- 'Tests/*.lean') | sort -u); do
+    step nice -n 19 lake env lean "$t"
+  done
 fi
 [ $fail = 0 ] && echo "check_fast: OK" || echo "check_fast: FAILED"
 exit $fail

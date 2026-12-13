@@ -55,7 +55,7 @@ def guarantees() -> dict[str, tuple[str, str]]:
     """Each kind, the function of Englib.Cert that checks it (the first `verify...` in the
     handler that its checker module lists for it, or after the kind's test in
     Check.lean) and the type of what that function returns on success, whose
-    proof fields are the theorems the verdict rests on. Tests/Smoke.lean checks both names
+    proof fields are the theorems the verdict rests on. Tests/CheckerReport.lean checks both names
     against the compiled library."""
     src = CHECK_LEAN.read_text()
     defs = "\n".join(f.read_text() for f in sorted((ROOT / "Englib" / "Cert").rglob("*.lean")))

@@ -129,7 +129,7 @@ Three habits make a model useful:
    Copy the layout of a nearby file, such as `Englib/Mechanical/Pressure/ThinVessel.lean`.
    Files in `Englib/` are *modules*: they start with `module`, and their imports read
    `public import`. `python3 scripts/to_modules.py` with your file's path adds these lines.
-4. Move the `example` to `Tests/Smoke.lean`.
+4. Move the `example` to a test file of its own topic in `Tests/` (or a new one).
 5. Run:
 
 ```bash

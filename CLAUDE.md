@@ -17,7 +17,8 @@ Goal: a complete, general and useful community library. Public repository:
   `Englib/Cert/Check.lean`, compiled by `lake build`. Each checker module ends with its kinds and
   their handlers (`namespace Englib.Cert.Kinds.<Module>`); `Englib/Cert/Registry.lean` joins them
   and is generated.
-- `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
+- `Tests/`: checked when built, one file per topic (`Tests/LQR.lean`, …); a new module's tests go
+  in the file of its topic or a new one. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
 - `python/englib_cert/`: Python producers, one module per field or topic (`_common.py`: shared
   helpers); each module lists its exports in `__all__`, and `__init__.py` is generated from them. `examples/{python,cpp,fortran,java,rust,typescript}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
@@ -67,7 +68,8 @@ Actions for full runs.
 
 ## When changing things
 
-- New module: give it a `## Field` section, run `regen.py`, add a test, update the field's table in `docs/fields/`, `docs/organization.md`,
+- New module: give it a `## Field` section, run `regen.py`, add a test in `Tests/`, update the
+  field's table in `docs/fields/`, `docs/organization.md`,
   `docs/architecture.md` and `CHANGELOG.md`.
 - New certificate kind: also its handler and help line at the end of its own checker module (copy
   the section of a similar module; `Check.lean` is never touched, `regen.py` updates the registry), schema (shared pieces from `schemas/common.schema.json`), `docs/certificate-format.md`,

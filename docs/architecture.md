@@ -105,5 +105,5 @@ interpreter.
 
 For a kernel-level guarantee on a specific design, state
 `theorem my_design_valid : mySol.Valid := by decide +kernel` over typed data
-(see `Tests/Smoke.lean`). A code generator that emits such a Lean file from
+(see the files of `Tests/`). A code generator that emits such a Lean file from
 a certificate is on the roadmap.
