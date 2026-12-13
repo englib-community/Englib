@@ -17,7 +17,10 @@
 | `Cert.Automotive.Grade` | [`"grade"`](../kinds/grade.md) |
 | `Cert.Automotive.RoadLoad` | [`"road-power"`](../kinds/road-power.md) |
 | `Cert.Basic` | Certificates: shared JSON helpers |
+| `Cert.Biomedical.Dilution` | [`"dye-dilution"`](../kinds/dye-dilution.md) |
 | `Cert.Biomedical.Dosing` | [`"dosing"`](../kinds/dosing.md) |
+| `Cert.Biomedical.Echo` | [`"ultrasound-echo"`](../kinds/ultrasound-echo.md) |
+| `Cert.Biomedical.Infusion` | [`"infusion-dose"`](../kinds/infusion-dose.md) |
 | `Cert.Biomedical.Ramp` | [`"ramp"`](../kinds/ramp.md) |
 | `Cert.Biomedical.ScaffoldOxygen` | [`"scaffold"`](../kinds/scaffold.md) |
 | `Cert.Building.Clash` | [`"clash"`](../kinds/clash.md) |
@@ -136,8 +139,11 @@
 | `Cert.EnvironmentalBiotech.Bioremediation` | [`"remediation"`](../kinds/remediation.md) |
 | `Cert.EnvironmentalBiotech.Compost` | [`"compost"`](../kinds/compost.md) |
 | `Cert.Fields` | The fields of each certificate kind |
+| `Cert.Finance.Bond` | [`"bond-price"`](../kinds/bond-price.md) |
 | `Cert.Finance.BreakEven` | [`"break-even"`](../kinds/break-even.md) |
+| `Cert.Finance.CapitalRatio` | [`"capital-ratio"`](../kinds/capital-ratio.md) |
 | `Cert.Finance.CashFlow` | [`"cash-flow"`](../kinds/cash-flow.md) |
+| `Cert.Finance.Endowment` | [`"endowment-spending"`](../kinds/endowment-spending.md) |
 | `Cert.Finance.Loan` | [`"loan"`](../kinds/loan.md) |
 | `Cert.FluidThermal.Fluid.Pump` | [`"pump"`](../kinds/pump.md) |
 | `Cert.FluidThermal.Fluid.Turbulent` | [`"pipe-loss"`](../kinds/pipe-loss.md) |
@@ -146,6 +152,9 @@
 | `Cert.FluidThermal.Heat.HeatExchanger` | [`"heat-exchanger"`](../kinds/heat-exchanger.md) |
 | `Cert.FluidThermal.Heat.Insulation` | [`"pipe-insulation"`](../kinds/pipe-insulation.md) |
 | `Cert.Geomatic.Contour` | [`"contour"`](../kinds/contour.md) |
+| `Cert.Geomatic.GroundSample` | [`"ground-sample"`](../kinds/ground-sample.md) |
+| `Cert.Geomatic.Helmert` | [`"helmert-fit"`](../kinds/helmert-fit.md) |
+| `Cert.Geomatic.Levelling` | [`"levelling-loop"`](../kinds/levelling-loop.md) |
 | `Cert.Geomatic.Shoelace` | [`"parcel-area"`](../kinds/parcel-area.md) |
 | `Cert.Geomatic.Traverse` | [`"traverse"`](../kinds/traverse.md) |
 | `Cert.IndustrialBiotech.Aeration` | [`"aeration"`](../kinds/aeration.md) |
@@ -184,7 +193,10 @@
 | `Cert.Mechanical.Vibration.Frequency` | [`"vibration-frequency"`](../kinds/vibration-frequency.md) |
 | `Cert.Nanotechnology.AtomicLayer` | [`"ald"`](../kinds/ald.md) |
 | `Cert.Nanotechnology.Bragg` | [`"bragg"`](../kinds/bragg.md) |
+| `Cert.Nanotechnology.Cantilever` | [`"cantilever-frequency"`](../kinds/cantilever-frequency.md) |
+| `Cert.Nanotechnology.ChipYield` | [`"chip-yield"`](../kinds/chip-yield.md) |
 | `Cert.Nanotechnology.Landauer` | [`"landauer"`](../kinds/landauer.md) |
+| `Cert.Nanotechnology.MassSensor` | [`"mass-sensor"`](../kinds/mass-sensor.md) |
 | `Cert.OtherEngineering.Conveyor` | [`"conveyor"`](../kinds/conveyor.md) |
 | `Cert.OtherEngineering.Irrigation` | [`"irrigation"`](../kinds/irrigation.md) |
 | `Cert.OtherEngineering.Sprayer` | [`"sprayer"`](../kinds/sprayer.md) |

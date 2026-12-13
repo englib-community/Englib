@@ -18,7 +18,10 @@ public import Englib.Cert.Automotive.Electric
 public import Englib.Cert.Automotive.Following
 public import Englib.Cert.Automotive.Grade
 public import Englib.Cert.Automotive.RoadLoad
+public import Englib.Cert.Biomedical.Dilution
 public import Englib.Cert.Biomedical.Dosing
+public import Englib.Cert.Biomedical.Echo
+public import Englib.Cert.Biomedical.Infusion
 public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.ScaffoldOxygen
 public import Englib.Cert.Building.Clash
@@ -131,8 +134,11 @@ public import Englib.Cert.Environmental.Runoff
 public import Englib.Cert.EnvironmentalBiotech.Biogas
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
 public import Englib.Cert.EnvironmentalBiotech.Compost
+public import Englib.Cert.Finance.Bond
 public import Englib.Cert.Finance.BreakEven
+public import Englib.Cert.Finance.CapitalRatio
 public import Englib.Cert.Finance.CashFlow
+public import Englib.Cert.Finance.Endowment
 public import Englib.Cert.Finance.Loan
 public import Englib.Cert.FluidThermal.Fluid.Pump
 public import Englib.Cert.FluidThermal.Fluid.Turbulent
@@ -141,6 +147,9 @@ public import Englib.Cert.FluidThermal.Fluid.VortexShedding
 public import Englib.Cert.FluidThermal.Heat.HeatExchanger
 public import Englib.Cert.FluidThermal.Heat.Insulation
 public import Englib.Cert.Geomatic.Contour
+public import Englib.Cert.Geomatic.GroundSample
+public import Englib.Cert.Geomatic.Helmert
+public import Englib.Cert.Geomatic.Levelling
 public import Englib.Cert.Geomatic.Shoelace
 public import Englib.Cert.Geomatic.Traverse
 public import Englib.Cert.IndustrialBiotech.Aeration
@@ -179,7 +188,10 @@ public import Englib.Cert.Mechanical.Vibration.Forced
 public import Englib.Cert.Mechanical.Vibration.Frequency
 public import Englib.Cert.Nanotechnology.AtomicLayer
 public import Englib.Cert.Nanotechnology.Bragg
+public import Englib.Cert.Nanotechnology.Cantilever
+public import Englib.Cert.Nanotechnology.ChipYield
 public import Englib.Cert.Nanotechnology.Landauer
+public import Englib.Cert.Nanotechnology.MassSensor
 public import Englib.Cert.OtherEngineering.Conveyor
 public import Englib.Cert.OtherEngineering.Irrigation
 public import Englib.Cert.OtherEngineering.Sprayer
@@ -242,7 +254,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.AutomotiveFollowing.kinds,
   Englib.Cert.Kinds.AutomotiveGrade.kinds,
   Englib.Cert.Kinds.AutomotiveRoadLoad.kinds,
+  Englib.Cert.Kinds.BiomedicalDilution.kinds,
   Englib.Cert.Kinds.BiomedicalDosing.kinds,
+  Englib.Cert.Kinds.BiomedicalEcho.kinds,
+  Englib.Cert.Kinds.BiomedicalInfusion.kinds,
   Englib.Cert.Kinds.BiomedicalRamp.kinds,
   Englib.Cert.Kinds.BiomedicalScaffoldOxygen.kinds,
   Englib.Cert.Kinds.BuildingClash.kinds,
@@ -355,8 +370,11 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.EnvironmentalBiotechBiogas.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBioremediation.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechCompost.kinds,
+  Englib.Cert.Kinds.FinanceBond.kinds,
   Englib.Cert.Kinds.FinanceBreakEven.kinds,
+  Englib.Cert.Kinds.FinanceCapitalRatio.kinds,
   Englib.Cert.Kinds.FinanceCashFlow.kinds,
+  Englib.Cert.Kinds.FinanceEndowment.kinds,
   Englib.Cert.Kinds.FinanceLoan.kinds,
   Englib.Cert.Kinds.FluidThermalFluidPump.kinds,
   Englib.Cert.Kinds.FluidThermalFluidTurbulent.kinds,
@@ -365,6 +383,9 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FluidThermalHeatHeatExchanger.kinds,
   Englib.Cert.Kinds.FluidThermalHeatInsulation.kinds,
   Englib.Cert.Kinds.GeomaticContour.kinds,
+  Englib.Cert.Kinds.GeomaticGroundSample.kinds,
+  Englib.Cert.Kinds.GeomaticHelmert.kinds,
+  Englib.Cert.Kinds.GeomaticLevelling.kinds,
   Englib.Cert.Kinds.GeomaticShoelace.kinds,
   Englib.Cert.Kinds.GeomaticTraverse.kinds,
   Englib.Cert.Kinds.IndustrialBiotechAeration.kinds,
@@ -403,7 +424,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MechanicalVibrationFrequency.kinds,
   Englib.Cert.Kinds.NanotechnologyAtomicLayer.kinds,
   Englib.Cert.Kinds.NanotechnologyBragg.kinds,
+  Englib.Cert.Kinds.NanotechnologyCantilever.kinds,
+  Englib.Cert.Kinds.NanotechnologyChipYield.kinds,
   Englib.Cert.Kinds.NanotechnologyLandauer.kinds,
+  Englib.Cert.Kinds.NanotechnologyMassSensor.kinds,
   Englib.Cert.Kinds.OtherEngineeringConveyor.kinds,
   Englib.Cert.Kinds.OtherEngineeringIrrigation.kinds,
   Englib.Cert.Kinds.OtherEngineeringSprayer.kinds,

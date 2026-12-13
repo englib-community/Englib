@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 217 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 229 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -90,8 +90,11 @@ The 217 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"bond-price"` | a bond is worth at least a given price at a yield, and at any lower yield | [Bond price certificates](kinds/bond-price.md) |
 | `"break-even"` | a planned quantity makes no loss | [Break-even certificates](kinds/break-even.md) |
+| `"capital-ratio"` | a bank's capital is at least a minimum share of its risk-weighted assets | [Capital ratio certificates](kinds/capital-ratio.md) |
 | `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](kinds/cash-flow.md) |
+| `"endowment-spending"` | a fund growing by `g` a year and spending a share `s` each year keeps its value | [Endowment spending certificates](kinds/endowment-spending.md) |
 | `"loan"` | equal payments repay a loan in time | [Loan certificates](kinds/loan.md) |
 
 ### Biomedical engineering
@@ -99,8 +102,11 @@ The 217 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](kinds/dosing.md) |
+| `"dye-dilution"` | a flow measured by indicator dilution (cardiac output, river discharge) is between two values | [Indicator dilution certificates](kinds/dye-dilution.md) |
+| `"infusion-dose"` | an infusion pump set to a rate gives, over a time, a dose between two values | [Infusion dose certificates](kinds/infusion-dose.md) |
 | `"ramp"` | a ramp is no steeper than allowed | [Ramp certificates](kinds/ramp.md) |
 | `"scaffold"` | oxygen reaches every cell of a scaffold fed from one face | [Scaffold certificates](kinds/scaffold.md) |
+| `"ultrasound-echo"` | at the border of two materials at most a given share of the ultrasound energy is sent back | [Ultrasound echo certificates](kinds/ultrasound-echo.md) |
 
 ### Building
 
@@ -270,6 +276,9 @@ The 217 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"contour"` | the height of a point between two surveyed points is the interpolated one | [Contour certificates](kinds/contour.md) |
+| `"ground-sample"` | an aerial camera at a height sees the ground with pixels at most a given size, and at any lower height | [Ground sample distance certificates](kinds/ground-sample.md) |
+| `"helmert-fit"` | a plane Helmert transformation maps every control point within a tolerance of its known coordinates | [Helmert transformation certificates](kinds/helmert-fit.md) |
+| `"levelling-loop"` | a loop of levelling closes within `c √L`, the tolerance of a specification | [Levelling loop certificates](kinds/levelling-loop.md) |
 | `"parcel-area"` | the area of a land parcel is exactly the one claimed | [Parcel area certificates](kinds/parcel-area.md) |
 | `"traverse"` | the corrected legs of a traverse follow the Bowditch rule, so the traverse closes | [Traverse certificates](kinds/traverse.md) |
 
@@ -338,7 +347,10 @@ The 217 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"ald"` | enough deposition cycles to reach a film thickness | [ALD certificates](kinds/ald.md) |
 | `"bragg"` | every layer of a mirror is a quarter-wave layer | [Bragg mirror certificates](kinds/bragg.md) |
+| `"cantilever-frequency"` | a beam fixed at one end (an AFM tip, a MEMS resonator) vibrates at least at a given frequency | [Cantilever frequency certificates](kinds/cantilever-frequency.md) |
+| `"chip-yield"` | at least a given share of the dies on a wafer are free of defects, for a die and any smaller one | [Chip yield certificates](kinds/chip-yield.md) |
 | `"landauer"` | a nanoscale conductor conducts at least a required conductance | [Landauer certificates](kinds/landauer.md) |
+| `"mass-sensor"` | the mass added on a resonator, read from its frequency before and after, is between two values | [Resonant mass sensor certificates](kinds/mass-sensor.md) |
 
 ### Other engineering
 

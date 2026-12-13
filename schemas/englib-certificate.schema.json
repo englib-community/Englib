@@ -21,6 +21,7 @@
         "biogas",
         "boiler",
         "bolts",
+        "bond-price",
         "bragg",
         "braking",
         "break-even",
@@ -31,9 +32,12 @@
         "cable",
         "cables",
         "calibration-chain",
+        "cantilever-frequency",
         "capacity",
+        "capital-ratio",
         "cash-flow",
         "chemical-equilibrium",
+        "chip-yield",
         "circuit",
         "circuit-topology",
         "clash",
@@ -80,7 +84,9 @@
         "draught",
         "drift",
         "dt-sos-lyapunov",
+        "dye-dilution",
         "end-of-life",
+        "endowment-spending",
         "energy-payback",
         "equations",
         "erlang",
@@ -106,10 +112,13 @@
         "frequency-bands",
         "gas-heating",
         "grade",
+        "ground-sample",
         "hazard",
         "heat-exchanger",
         "heat-loss",
+        "helmert-fit",
         "hull-girder",
+        "infusion-dose",
         "irrigation",
         "joint-group",
         "joists",
@@ -117,6 +126,7 @@
         "k-eff-validation",
         "landauer",
         "landfill-life",
+        "levelling-loop",
         "lifts",
         "linear-system",
         "link-window",
@@ -130,6 +140,7 @@
         "lp-optimal",
         "machines",
         "main-circuit",
+        "mass-sensor",
         "measurement-uncertainty",
         "mix-ups",
         "modal-combination",
@@ -211,6 +222,7 @@
         "truss-equilibrium",
         "truss-stability",
         "turbine",
+        "ultrasound-echo",
         "uncertainty-budget",
         "venturi-flow",
         "vessel",
@@ -445,6 +457,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "bond-price"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bond-price.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "bragg"
           }
         }
@@ -595,12 +622,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "cantilever-frequency"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cantilever-frequency.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "capacity"
           }
         }
       },
       "then": {
         "$ref": "capacity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "capital-ratio"
+          }
+        }
+      },
+      "then": {
+        "$ref": "capital-ratio.schema.json"
       }
     },
     {
@@ -631,6 +688,21 @@
       },
       "then": {
         "$ref": "chemical-equilibrium.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "chip-yield"
+          }
+        }
+      },
+      "then": {
+        "$ref": "chip-yield.schema.json"
       }
     },
     {
@@ -1330,12 +1402,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "dye-dilution"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dye-dilution.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "end-of-life"
           }
         }
       },
       "then": {
         "$ref": "end-of-life.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "endowment-spending"
+          }
+        }
+      },
+      "then": {
+        "$ref": "endowment-spending.schema.json"
       }
     },
     {
@@ -1720,6 +1822,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "ground-sample"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ground-sample.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "hazard"
           }
         }
@@ -1765,12 +1882,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "helmert-fit"
+          }
+        }
+      },
+      "then": {
+        "$ref": "helmert-fit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "hull-girder"
           }
         }
       },
       "then": {
         "$ref": "hull-girder.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "infusion-dose"
+          }
+        }
+      },
+      "then": {
+        "$ref": "infusion-dose.schema.json"
       }
     },
     {
@@ -1876,6 +2023,21 @@
       },
       "then": {
         "$ref": "landfill-life.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "levelling-loop"
+          }
+        }
+      },
+      "then": {
+        "$ref": "levelling-loop.schema.json"
       }
     },
     {
@@ -2071,6 +2233,21 @@
       },
       "then": {
         "$ref": "main-circuit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mass-sensor"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mass-sensor.schema.json"
       }
     },
     {
@@ -3286,6 +3463,21 @@
       },
       "then": {
         "$ref": "turbine.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ultrasound-echo"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ultrasound-echo.schema.json"
       }
     },
     {

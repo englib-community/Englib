@@ -254,6 +254,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Biotechnology and health
 
 - Does a fermenter get enough oxygen? [`aeration.py`](../examples/python/aeration.py)
+- Does my pump give the dose, is my dilution flow right, how much ultrasound comes back? [`biomedical_checks.py`](../examples/python/biomedical_checks.py)
 - Do repeated doses of a drug stay in range? (Not medical advice.) [`dosing.py`](../examples/python/dosing.py)
 - Are 30 cycles enough? [`pcr.py`](../examples/python/pcr.py)
 - Is an AFM cantilever stiffness in spec for every thickness? [`robust_cantilever.py`](../examples/python/robust_cantilever.py)
@@ -317,6 +318,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a horizontal distance within tolerance for every measuring error? [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py)
 - Is a building height measured by angle within its tolerance? [`robust_survey_height.py`](../examples/python/robust_survey_height.py)
 - Is an angle found from three measured sides within its tolerance? [`robust_triangle_angle.py`](../examples/python/robust_triangle_angle.py)
+- Does my levelling loop close, do my control points fit, are my drone pixels small enough? [`survey_checks.py`](../examples/python/survey_checks.py)
 - Is a traverse corrected by the Bowditch rule? [`traverse.py`](../examples/python/traverse.py)
 
 ## Materials, light and thin films
@@ -324,6 +326,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a deposition recipe reach the film thickness? [`ald.py`](../examples/python/ald.py)
 - Are the layers of a mirror a quarter wave thick? [`bragg.py`](../examples/python/bragg.py)
 - Will my ceramic part break, my plastic part creep too far, my composite be stiff enough? [`material_checks.py`](../examples/python/material_checks.py)
+- How many of my chips are good, how fast does my cantilever vibrate, how much mass did my sensor catch? [`nano_checks.py`](../examples/python/nano_checks.py)
 - Does a film reach its thickness for every growth per cycle in its range? [`robust_ald.py`](../examples/python/robust_ald.py)
 - How much does light bend when it passes from water into glass? [`robust_refraction.py`](../examples/python/robust_refraction.py)
 
@@ -340,6 +343,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Does a production plan break even? [`break_even.py`](../examples/python/break_even.py)
 - Are the NPV and IRR of a retrofit investment right? [`cash_flow.py`](../examples/python/cash_flow.py)
+- What is my bond worth, does my bank hold enough capital, can my fund spend this much? [`finance_checks.py`](../examples/python/finance_checks.py)
 - Does a monthly payment repay a loan? [`loan.py`](../examples/python/loan.py)
 - Is an ore blend the cheapest that meets the tonnage and metal targets? [`lp_blend.py`](../examples/python/lp_blend.py)
 - Does a project finish within budget for every cost performance in range? [`robust_budget.py`](../examples/python/robust_budget.py)
