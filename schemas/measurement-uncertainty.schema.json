@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/measurement-uncertainty.schema.json",
+  "title": "Englib measurement-uncertainty certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "formula",
+    "inputs",
+    "uncertainty"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "measurement-uncertainty"
+    },
+    "formula": {
+      "type": "object",
+      "description": "The measurement model, a formula tree as for robust."
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "estimate",
+          "uncertainty",
+          "lo",
+          "hi"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "estimate": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The estimate of the input."
+          },
+          "uncertainty": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Its standard uncertainty (positive)."
+          },
+          "lo": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The lowest value the input can take."
+          },
+          "hi": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The highest value it can take."
+          }
+        }
+      }
+    },
+    "uncertainty": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The combined standard uncertainty claimed for the result."
+    },
+    "independent": {
+      "type": "boolean",
+      "description": "Inputs pairwise independent (then the model must be linear over the ranges). Default false."
+    }
+  }
+}
