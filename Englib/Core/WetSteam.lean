@@ -41,6 +41,11 @@ and 1.
 ## Tags
 
 wet steam, saturation, dryness, quality, IAPWS-IF97
+
+## Summary
+
+- Contents: wet steam: boiling water, dry steam and their mix
+- Results: **exact bounds** although the saturation pressure is irrational
 -/
 
 @[expose] public section

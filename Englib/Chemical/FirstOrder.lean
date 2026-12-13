@@ -39,6 +39,11 @@ No dead time; `G u ≥ 0` (the other sign is symmetric).
 
 first-order system, time constant, step response, process control
 
+## Summary
+
+- Contents: how a process answers a step
+- Results: **after one time constant, more than 63 % of the change**; never overshoots
+
 ## Field
 
 ANZSRC 2020 `400407`

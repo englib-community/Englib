@@ -37,6 +37,11 @@ Parallel plates, linear spring, no fringe field.
 
 MEMS, pull-in, electrostatic actuator
 
+## Summary
+
+- Contents: electrostatic micro-actuators
+- Results: **pull-in: no balance above `8 k g³ / (27 ε A)`**, which is reached at a third of the gap
+
 ## Field
 
 ANZSRC 2020 `401705`

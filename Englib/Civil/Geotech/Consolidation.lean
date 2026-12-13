@@ -43,6 +43,11 @@ modelled.
 
 consolidation, Terzaghi, settlement, diffusion
 
+## Summary
+
+- Contents: clay that sinks slowly
+- Results: how fast the pressure dies out; **safe computing steps**
+
 ## Field
 
 ANZSRC 2020 `400502`

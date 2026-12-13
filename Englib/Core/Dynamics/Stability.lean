@@ -40,6 +40,11 @@ LTI systems, nonlinear maps and closed loops alike.
 ## Tags
 
 invariant set, Lyapunov function, ranking function, reachability
+
+## Summary
+
+- Contents: invariant sets, Lyapunov functions
+- Results: sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P`
 -/
 
 @[expose] public section

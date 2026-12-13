@@ -38,6 +38,11 @@ One kind of cells, well mixed, constant conditions.
 
 growth, logistic, harvest
 
+## Summary
+
+- Contents: growth of cells
+- Results: logistic curve; **largest harvest**
+
 ## Field
 
 ANZSRC 2020 `310603`

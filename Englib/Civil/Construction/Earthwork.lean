@@ -33,6 +33,12 @@ Between two cross-sections a distance `L` apart, with areas `A₁`, `A₂` and `
 
 earthwork, prismoidal formula, average end area, cut and fill
 
+## Summary
+
+- Contents: volumes of cut and fill
+- Results: **the prismoidal formula is exact** for areas that vary as a parabola; end areas
+  overestimate
+
 ## Field
 
 ANZSRC 2020 `400504`

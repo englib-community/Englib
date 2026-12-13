@@ -35,6 +35,11 @@ The drag coefficient `Cd` is taken constant (it changes with the Reynolds number
 
 drag, aerodynamics, terminal velocity
 
+## Summary
+
+- Contents: air resistance
+- Results: twice the speed: four times the drag, **eight times the power**
+
 ## Field
 
 ANZSRC 2020 `401201`

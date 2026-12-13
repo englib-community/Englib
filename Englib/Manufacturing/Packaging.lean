@@ -38,6 +38,11 @@ and the safety factor `s` must cover that.
 
 packaging, stacking, box compression, warehouse
 
+## Summary
+
+- Contents: stacking boxes
+- Results: **the bottom box holds the stack**; one more box would be too many
+
 ## Field
 
 ANZSRC 2020 `401411`

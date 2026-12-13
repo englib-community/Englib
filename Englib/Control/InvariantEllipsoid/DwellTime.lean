@@ -56,6 +56,12 @@ switching.
 
 switched system, dwell time, bounded disturbance, ultimate bound, multiple Lyapunov functions
 
+## Summary
+
+- Contents: a closed loop that switches between modes at least `τ` steps apart, with bounded
+  disturbances
+- Results: from `V(x₀) ≤ ℓ`, **`V(x[k]) ≤ jump · ℓ` and `xᵢ² ≤ (P⁻¹)ᵢᵢ jump ℓ` at every step**
+
 ## Field
 
 ANZSRC 2020 `400705`

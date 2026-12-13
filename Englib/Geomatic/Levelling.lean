@@ -38,6 +38,11 @@ enough is a rule of the survey, not checked here.
 
 levelling, misclosure, survey
 
+## Summary
+
+- Contents: closing a levelling loop
+- Results: **the loop closes exactly**
+
 ## Field
 
 ANZSRC 2020 `401306`

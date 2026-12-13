@@ -39,6 +39,12 @@ fractions.
 ## Main statements
 
 * `HyperTri.Sol.goal_near`: **the quantity is within `t · t_z` of `goalEst`**.
+
+## Summary
+
+- Contents: a range for one number on triangle meshes
+- Results: **a quantity such as a torsion constant or an average stress lies in a range computed
+  exactly**, whatever the true solution
 -/
 
 @[expose] public section

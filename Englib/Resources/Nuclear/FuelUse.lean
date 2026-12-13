@@ -36,6 +36,11 @@ cores change composition and spectrum, and are limited by reactivity.
 
 nuclear engineering, fuel cycle, conversion ratio, breeding
 
+## Summary
+
+- Contents: fissile stock at constant power
+- Results: cycle length; breeding
+
 ## Field
 
 ANZSRC 2020 `401906`

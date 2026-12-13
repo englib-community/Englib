@@ -46,6 +46,12 @@ where its logarithm rises.
 ## Tags
 
 interval arithmetic, monotonicity, branch and bound, global optimisation
+
+## Summary
+
+- Contents: fixing an input at one end of its range
+- Results: **where a formula only rises in an input, its lowest value is at the low end of that
+  input's range**
 -/
 
 @[expose] public section

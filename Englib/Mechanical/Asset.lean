@@ -32,6 +32,11 @@ OEE multiplies three shares: time running (availability), speed (performance) an
 
 OEE, availability, performance, quality, asset management
 
+## Summary
+
+- Contents: overall equipment effectiveness
+- Results: **OEE is good parts times ideal cycle over planned time**
+
 ## Field
 
 ANZSRC 2020 `401704`

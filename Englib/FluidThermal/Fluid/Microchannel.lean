@@ -35,6 +35,11 @@ Laminar, fully developed flow, Newtonian fluid, rigid tube.
 
 Hagen–Poiseuille, microfluidics, hydraulic resistance, laminar flow
 
+## Summary
+
+- Contents: flow in thin tubes and channels
+- Results: **half the radius, sixteen times the resistance**
+
 ## Field
 
 ANZSRC 2020 `401210`

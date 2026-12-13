@@ -56,6 +56,12 @@ none); the uniqueness results need `Conventional`.
 
 net present value, internal rate of return, discounting, life-cycle cost
 
+## Summary
+
+- Contents: NPV, IRR, conventional cash flows
+- Results: IRR in a certified bracket (intermediate value theorem), **unique** and decisive for
+  conventional cash flows
+
 ## Field
 
 ANZSRC 2020 `350208`

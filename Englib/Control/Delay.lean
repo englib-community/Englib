@@ -81,6 +81,14 @@ applied to the augmented system.
 
 sampled-data control, computation delay, real-time, Lyapunov
 
+## Summary
+
+- Contents: sampled-data loop with a computation or transport delay of one or `d` samples, or a
+  delay that changes at every step (jitter, `1` to `D` samples)
+- Results: augmented-state models (a buffer of states, or of the last commands), stability of the
+  delayed loop, **stability whatever the delay at each step** (one certificate common to every
+  delay), per-state bounds
+
 ## Field
 
 ANZSRC 2020 `400705`

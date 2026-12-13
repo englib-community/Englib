@@ -45,6 +45,11 @@ floating-point model: everything is checked in exact arithmetic over any ordered
 ## Tags
 
 linear system, error bound, residual, verified numerics, finite elements
+
+## Summary
+
+- Contents: error bounds for approximate solutions of `K u = f`
+- Results: **every entry of `u − v` is at most `ρ / (1 − q)`**; `K` is invertible
 -/
 
 @[expose] public section

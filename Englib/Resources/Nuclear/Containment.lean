@@ -40,6 +40,11 @@ walls are not covered. The mass of steam and the highest temperature are inputs.
 
 containment, pressure, steam release, leak rate, range of validity
 
+## Summary
+
+- Contents: pressure after a steam release; leaks
+- Results: within the design pressure; bound of the loss
+
 ## Field
 
 ANZSRC 2020 `401906`

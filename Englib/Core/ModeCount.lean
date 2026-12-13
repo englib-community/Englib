@@ -45,6 +45,13 @@ show, for example, that the third frequency lies between 12.1 and 12.3 Hz.
 
 The count is the same for every full set of modes. That a full set exists (when `K` and `M` are
 symmetric and `M` is positive definite) is `ModeCount.exists_modeBasis`, in `Core.ModeBasis`.
+
+## Summary
+
+- Listed as: `Core.ModeCount`, `Core.ModeBasis`, `Core.ModeShape`
+- Contents: counting natural frequencies below a value; a full set of modes exists; how close a
+  computed shape is
+- Results: **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots**
 -/
 
 @[expose] public section

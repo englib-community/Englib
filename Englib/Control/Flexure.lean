@@ -35,6 +35,11 @@ Ideal lever: the stiffness and losses of the hinges are not modelled.
 
 micro-manipulation, flexure, lever, piezo
 
+## Summary
+
+- Contents: lever amplification in micro-manipulators
+- Results: **the lever trades force for motion: the work is the same**
+
 ## Field
 
 ANZSRC 2020 `400710`

@@ -29,6 +29,12 @@ core (`Init`) is imported.
 ## Tags
 
 country, ISO 3166, jurisdiction
+
+## Summary
+
+- Listed as: `Core.Country` (Lean core only)
+- Contents: ISO 3166-1 country codes, jurisdictions
+- Results: reading a code gives its country
 -/
 
 @[expose] public section

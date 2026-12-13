@@ -42,6 +42,11 @@ truss to carry every load; its necessity is proved in
 
 support, boundary condition, restraint, Maxwell's rule
 
+## Summary
+
+- Contents: `Support`, `Boundary`, Maxwell count
+- Results: at least one restraint
+
 ## Field
 
 ANZSRC 2020 `400510`

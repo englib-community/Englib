@@ -39,6 +39,11 @@ One-dimensional, steady, constant properties. Shields have the same emissivity a
 
 fin, insulation, critical radius, radiation shield
 
+## Summary
+
+- Contents: fins, insulation, radiation shields
+- Results: **insulation can lose more heat on thin pipes**
+
 ## Field
 
 ANZSRC 2020 `401299`

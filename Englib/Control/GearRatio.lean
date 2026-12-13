@@ -35,6 +35,11 @@ Rigid, lossless gear; friction and the inertia of the gear itself are not includ
 
 gear ratio, inertia matching, servo motor, mechatronics
 
+## Summary
+
+- Contents: choosing a gear ratio for a motor
+- Results: **the ratio `n` with `n² Jm = JL` gives the fastest acceleration**
+
 ## Field
 
 ANZSRC 2020 `400708`

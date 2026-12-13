@@ -36,6 +36,11 @@ they are parameters here.
 
 humanitarian engineering, water supply, WASH
 
+## Summary
+
+- Contents: water for a camp or a village
+- Results: **the taps planned are enough**; the tank lasts the days computed
+
 ## Field
 
 ANZSRC 2020 `401004`

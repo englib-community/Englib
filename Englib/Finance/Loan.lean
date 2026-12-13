@@ -35,6 +35,11 @@ not covered.
 
 loan, annuity, levelised cost
 
+## Summary
+
+- Contents: loans, levelised cost
+- Results: **the payment repays exactly the loan**
+
 ## Field
 
 ANZSRC 2020 `350208`

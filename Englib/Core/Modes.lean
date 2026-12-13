@@ -36,6 +36,12 @@ results hold for every real mode, not only for modes a program found.
 * `Modes.freq_out_of_band`, `Modes.freq_above`: the same claims for frequencies in hertz, with
   `π` bounded by `3.141592 < π < 3.141593`.
 * `Modes.LDLCert.cast`: an exact factorisation over `ℚ` is one over `ℝ`.
+
+## Summary
+
+- Contents: natural frequencies kept out of bands (resonance)
+- Results: **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a,
+  b]`**
 -/
 
 @[expose] public section

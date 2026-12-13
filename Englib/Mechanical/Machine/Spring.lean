@@ -39,6 +39,11 @@ spring and repeated loads are not checked.
 
 spring, shear stress, stiffness
 
+## Summary
+
+- Contents: coil springs
+- Results: **stress allowed and coils apart**
+
 ## Field
 
 ANZSRC 2020 `401707`

@@ -44,6 +44,11 @@ outside this module.
 
 water treatment, removal efficiency, log removal, treatment train
 
+## Summary
+
+- Contents: treatment stages in series
+- Results: overall removal between the best stage and the sum of stages; **log removal values add**
+
 ## Field
 
 ANZSRC 2020 `400411`

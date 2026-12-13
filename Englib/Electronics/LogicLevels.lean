@@ -39,6 +39,11 @@ level" (read 2026-12-09). A real part's datasheet may differ: give its values in
 
 logic level, noise margin, TTL, CMOS, level shifter, interface
 
+## Summary
+
+- Contents: logic levels between chips (TTL, CMOS)
+- Results: **every high read as high, every low as low, no overvoltage**
+
 ## Field
 
 ANZSRC 2020 `400999`

@@ -35,6 +35,11 @@ First-order instrument (thermometer, filter); the true value does not change.
 
 instrument, time constant, response
 
+## Summary
+
+- Contents: slow instruments
+- Results: error shrinks exponentially
+
 ## Field
 
 ANZSRC 2020 `409902`

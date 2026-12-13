@@ -66,6 +66,12 @@ its own rows.
 
 logic, netlist, schematic, combinational loop, fan-out, truth table, flip-flop
 
+## Summary
+
+- Contents: logic schematics (netlists)
+- Results: **one driver per net, no loop without a flip-flop, so the inputs and the state fix every
+  net**; fan-out within a limit; **each row of the truth or state table holds**
+
 ## Field
 
 ANZSRC 2020 `400902`

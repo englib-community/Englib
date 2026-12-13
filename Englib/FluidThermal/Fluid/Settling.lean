@@ -33,6 +33,11 @@ Very slow flow around one small ball.
 
 settling, Stokes, sedimentation
 
+## Summary
+
+- Contents: particles that sink
+- Results: sinking speed; what a tank catches
+
 ## Field
 
 ANZSRC 2020 `401211`

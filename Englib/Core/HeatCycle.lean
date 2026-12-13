@@ -31,6 +31,11 @@ temperature for each side. Temperatures are absolute (kelvin).
 ## Tags
 
 power plant, steam cycle, efficiency, Carnot, condenser
+
+## Summary
+
+- Contents: heat cycle of any power plant
+- Results: **no cycle beats Carnot**; waste heat and cooling water
 -/
 
 @[expose] public section

@@ -54,6 +54,13 @@ sufficient, not necessary: a shorter dwell time may also be stable.
 ## Tags
 
 switched system, dwell time, average dwell time, multiple Lyapunov functions, certificate
+
+## Summary
+
+- Contents: switching slowly enough: one Lyapunov matrix per mode, a cost per switch, a dwell time
+  `τ`
+- Results: switches `τ` apart give at most `1 + k/τ` switches; **`V(x[k]) ≤ jump θ^{⌊k/τ⌋}
+  V(x[0])`** with dwell time, and with average dwell time
 -/
 
 @[expose] public section

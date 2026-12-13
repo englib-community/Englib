@@ -37,6 +37,12 @@ operation.
 
 anaerobic digestion, biogas, methane
 
+## Summary
+
+- Contents: biogas from a digester
+- Results: **a digester gives the energy `E` exactly when the volatile solids fed are at least `E /
+  (B H)`**
+
 ## Field
 
 ANZSRC 2020 `410303`

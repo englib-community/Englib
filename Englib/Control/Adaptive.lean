@@ -48,6 +48,13 @@ zone is then needed), which this module does not cover.
 
 adaptive control, model reference, MRAC, Lyapunov, parameter estimation
 
+## Summary
+
+- Contents: model-reference adaptive control with unknown constant parameters and the update law
+  `θ̂̇ = −γ e φ` (Slotine and Li)
+- Results: **`V = e² + (b/γ)|θ̂ − θ*|²` never increases** (`V̇ = −2 a e²`), so the tracking error
+  and the parameter errors stay bounded, whatever the true parameters (convergence is not proved)
+
 ## Field
 
 ANZSRC 2020 `400705`

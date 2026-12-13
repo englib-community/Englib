@@ -33,6 +33,11 @@ Voltmeter that draws no current; resistors only.
 
 Wheatstone bridge, strain gauge
 
+## Summary
+
+- Contents: measuring bridges
+- Results: when they read zero
+
 ## Field
 
 ANZSRC 2020 `400906`

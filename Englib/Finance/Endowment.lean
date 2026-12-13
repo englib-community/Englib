@@ -35,6 +35,11 @@ Constant growth; real returns vary (see `Returns`).
 
 not-for-profit finance, endowment, spending rule
 
+## Summary
+
+- Contents: spending rule of an endowment
+- Results: **the endowment keeps its value exactly when `(1 + g)(1 - s) ≥ 1`**
+
 ## Field
 
 ANZSRC 2020 `350209`

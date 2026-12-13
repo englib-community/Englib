@@ -36,6 +36,11 @@ edition), *as listed* on https://en.wikipedia.org/wiki/E_series_of_preferred_num
 
 E series, preferred numbers, resistor, capacitor, IEC 60063, catalog
 
+## Summary
+
+- Contents: the resistor values sold (E6 to E96, IEC 60063)
+- Results: catalog data; values from a secondary source, to be checked
+
 ## Field
 
 ANZSRC 2020 `400999`

@@ -39,6 +39,11 @@ A rough rule (accuracy of about ±30 %); escalation to the present year is a sep
 
 cost estimation, six-tenths rule, economy of scale, plant design
 
+## Summary
+
+- Contents: cost of a bigger plant (six-tenths rule)
+- Results: **twice the size costs less than twice as much** when the exponent is below 1
+
 ## Field
 
 ANZSRC 2020 `400403`

@@ -41,6 +41,11 @@ outside the statement. Starting, water hammer and several pumps together are not
 
 pump, operating point, cavitation, NPSH, range of validity
 
+## Summary
+
+- Contents: a pump joined to its pipes: flow, suction, motor
+- Results: **the flow lies in a checked bracket**, errors included; refused outside the tests
+
 ## Field
 
 ANZSRC 2020 `401209`

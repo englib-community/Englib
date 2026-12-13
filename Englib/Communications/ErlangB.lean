@@ -37,6 +37,11 @@ Poisson arrivals, blocked calls cleared (the Erlang B assumptions).
 
 Erlang B, blocking probability, teletraffic, call centre
 
+## Summary
+
+- Contents: how many lines a telephone exchange or call centre needs
+- Results: **more lines, fewer blocked calls**; the blocking stays between 0 and 1
+
 ## Field
 
 ANZSRC 2020 `400699`

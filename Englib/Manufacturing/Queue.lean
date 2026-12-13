@@ -40,6 +40,11 @@ One server, random arrivals and services (exponential times), steady state.
 
 queue, waiting line, M/M/1
 
+## Summary
+
+- Contents: waiting lines
+- Results: mean length; **share of customers lost**
+
 ## Field
 
 ANZSRC 2020 `401404`

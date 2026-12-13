@@ -38,6 +38,11 @@ Constant speed, `L/D` and `c` during the cruise; climb, descent and reserves are
 
 Breguet, range, aircraft performance
 
+## Summary
+
+- Contents: how far an aircraft flies (Breguet)
+- Results: **more fuel, more range**; the fuel needed for a given range
+
 ## Field
 
 ANZSRC 2020 `400103`

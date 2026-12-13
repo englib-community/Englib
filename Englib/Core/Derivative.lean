@@ -47,6 +47,11 @@ and the argument of a square root or a logarithm is not 0. That is exactly where
 ## Tags
 
 derivative, symbolic differentiation, chain rule, monotone, sensitivity
+
+## Summary
+
+- Contents: derivatives of formulas
+- Results: **the rules give the true derivative; a slope above 0 means only one root**
 -/
 
 @[expose] public section

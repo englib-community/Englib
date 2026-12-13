@@ -47,6 +47,12 @@ for, which stays evidence. Not reviewed by a reactor physicist.
 
 nuclear engineering, reactivity coefficient, void coefficient, shutdown, design
 
+## Summary
+
+- Contents: feedback coefficients and shutdown, country as data; France: ASN guide 22 (a
+  recommendation)
+- Results: checks leave only evidence; negative coefficients make reactivity **fall** with power
+
 ## Field
 
 ANZSRC 2020 `401906`

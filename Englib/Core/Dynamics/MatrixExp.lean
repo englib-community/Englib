@@ -50,6 +50,12 @@ integrator follows it.
 ## Tags
 
 matrix exponential, linear system, free response, existence, uniqueness, ODE
+
+## Summary
+
+- Contents: the motion `x(t) = exp(t A) x₀` of `ẋ = A x` (matrix exponential)
+- Results: **it solves the equation**, and **no other motion does**: one per starting state; with a
+  Lyapunov certificate, **it returns to rest from every starting state**
 -/
 
 @[expose] public section

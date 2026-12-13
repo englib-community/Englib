@@ -36,6 +36,11 @@ Smooth, equal, non-porous spheres.
 
 nanotechnology, specific surface area, particles
 
+## Summary
+
+- Contents: surface area of small particles
+- Results: **half the particle size, twice the surface per gram**
+
 ## Field
 
 ANZSRC 2020 `401899`

@@ -36,6 +36,11 @@ Shear, cracks, deflection and fire are not covered. **This is not a check agains
 
 reinforced concrete, bending, ductility
 
+## Summary
+
+- Contents: reinforced concrete in bending
+- Results: **steel yields first**; moment carried
+
 ## Field
 
 ANZSRC 2020 `400510`

@@ -31,6 +31,11 @@ a sum of three integrals along the sides, which are integrals of polynomials in 
 * `PolyTri.ev_onSide`: `onSide` gives the values of `p` along the side.
 * `PolyTri.integral_tri`: **`intTri` is the integral over the triangle**, when the corners go
   counterclockwise.
+
+## Summary
+
+- Contents: polynomials on triangles
+- Results: values along a side, and **the exact integral over a triangle**
 -/
 
 @[expose] public section

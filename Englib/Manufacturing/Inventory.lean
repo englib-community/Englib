@@ -35,6 +35,11 @@ Steady demand, no shortage, instant delivery, no quantity discount.
 
 EOQ, inventory, Harris–Wilson
 
+## Summary
+
+- Contents: how much to order at once
+- Results: **the economic order quantity has the lowest cost**
+
 ## Field
 
 ANZSRC 2020 `401407`

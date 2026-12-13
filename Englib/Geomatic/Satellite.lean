@@ -33,6 +33,11 @@ Signals at the speed `c` in a straight line; no air delay; the satellite clocks 
 
 GNSS, GPS, pseudorange
 
+## Summary
+
+- Contents: satellite positioning
+- Results: clock error cancels in differences
+
 ## Field
 
 ANZSRC 2020 `401305`

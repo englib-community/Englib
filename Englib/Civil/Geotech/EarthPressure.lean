@@ -35,6 +35,12 @@ capacity and settlement are not covered. Soil data are evidence, and they vary a
 
 soil, retaining wall, Rankine, earth pressure, slope
 
+## Summary
+
+- Contents: soil: friction, slopes, retaining walls
+- Results: thrust `ka γ H² / 2` at a third of the height; **no sliding, no overturning** from an
+  exact check
+
 ## Field
 
 ANZSRC 2020 `400502`

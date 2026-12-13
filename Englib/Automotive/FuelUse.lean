@@ -32,6 +32,11 @@ Engines are rated by their specific fuel consumption `b` (grams of fuel per kWh 
 
 BSFC, engine efficiency, fuel consumption
 
+## Summary
+
+- Contents: engine efficiency and fuel use
+- Results: **efficiency × consumption × heating value = 3600**
+
 ## Field
 
 ANZSRC 2020 `400201`

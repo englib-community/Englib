@@ -54,6 +54,11 @@ and variability between patients are not covered.
 
 pharmacokinetics, repeated dosing, accumulation, steady state
 
+## Summary
+
+- Contents: repeated intravenous dosing, first-order elimination (not medical advice)
+- Results: peaks increase and stay below the **steady-state peak** `d / (1 − r)`
+
 ## Field
 
 ANZSRC 2020 `400306`

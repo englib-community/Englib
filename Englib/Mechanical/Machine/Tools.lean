@@ -41,6 +41,11 @@ catalog is `secondary`: still to be checked against the standards.
 
 spanner, wrench, hex key, toolkit, assembly, maintenance, catalog
 
+## Summary
+
+- Contents: spanner and hex key sizes for M1–M64 (catalog); toolkits
+- Results: **every fastener can be turned with a tool from the kit**
+
 ## Field
 
 ANZSRC 2020 `401707`

@@ -46,6 +46,12 @@ the inputs, of their numbers: fine for tables of a few inputs.
 ## Tags
 
 case table, decision table, complete, disjoint, partition, design rule
+
+## Summary
+
+- Contents: case tables: conditions are ranges of inputs with open or closed ends
+- Results: **if the finite check passes, exactly one case applies at every real point of the box**
+  (complete and disjoint)
 -/
 
 @[expose] public section

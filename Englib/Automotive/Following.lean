@@ -36,6 +36,11 @@ positions.
 
 following distance, time gap, autonomous driving, ACC
 
+## Summary
+
+- Contents: keeping a safe gap to the car ahead
+- Results: **a gap of one reaction distance is enough** if you brake at least as hard
+
 ## Field
 
 ANZSRC 2020 `400203`

@@ -38,6 +38,12 @@ the excess shrinks with the square of the piece size, so far fewer pieces are ne
 ## Tags
 
 interval arithmetic, mean value theorem, centred form, dependency problem
+
+## Summary
+
+- Contents: ranges of formulas from their slopes (mean-value form)
+- Results: **every value on the box lies in the value at the centre plus slope ranges times
+  distances**
 -/
 
 @[expose] public section

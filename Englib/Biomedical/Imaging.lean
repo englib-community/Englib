@@ -39,6 +39,11 @@ full. Models only, **not medical advice**.
 
 imaging, attenuation, ultrasound, tracer
 
+## Summary
+
+- Contents: X-rays, ultrasound, tracers
+- Results: best matching layer; two energies separate two materials
+
 ## Field
 
 ANZSRC 2020 `400304`

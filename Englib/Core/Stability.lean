@@ -47,6 +47,12 @@ nothing about imperfections, plasticity or the behaviour after buckling.
 ## Tags
 
 buckling, stability, energy criterion, geometric stiffness, positive definite, LDL
+
+## Summary
+
+- Contents: stability under load (energy criterion)
+- Results: **stable at 0 and at `λ` ⇒ stable between; a trial shape bounds the critical factor from
+  above**
 -/
 
 @[expose] public section

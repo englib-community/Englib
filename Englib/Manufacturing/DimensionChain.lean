@@ -61,6 +61,12 @@ unit, mm for example).
 
 dimensioning, tolerance stack-up, drawing check, redundant dimension, missing dimension
 
+## Summary
+
+- Contents: dimensions on a drawing, tolerance stack-up
+- Results: **every feature placed exactly once** (no missing, no redundant dimension); **the worst
+  case meets each limit, and can happen**
+
 ## Field
 
 ANZSRC 2020 `401402`

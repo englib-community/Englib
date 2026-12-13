@@ -38,6 +38,11 @@ A zero-length spring (its force is `k` times its full length) is built with a ca
 
 assistive technology, gravity balancing, zero-length spring, exoskeleton
 
+## Summary
+
+- Contents: arm balanced by a spring at every angle
+- Results: **with `k a b = m g l`, the arm is balanced at every angle**
+
 ## Field
 
 ANZSRC 2020 `400701`

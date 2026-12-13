@@ -62,6 +62,13 @@ mean instability.
 Lur'e system, absolute stability, circle criterion, sector nonlinearity, saturation,
 dead zone, S-procedure, Lyapunov
 
+## Summary
+
+- Contents: a loop with a nonlinear part known only by a sector (saturation, dead zone, uncertain
+  gain): `x⁺ = A x + B φ`, `y = C x`
+- Results: `V(x⁺) ≤ ρV(x)` **for every nonlinearity in the sector**, decay, per-state bounds,
+  convergence (circle criterion)
+
 ## Field
 
 ANZSRC 2020 `400705`

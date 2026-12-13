@@ -35,6 +35,11 @@ Ideal voltmeter (no current in the output), ideal wires.
 
 instrumentation, strain gauge, bridge circuit
 
+## Summary
+
+- Contents: Wheatstone bridge
+- Results: **the bridge reads zero exactly when `R₁ R₃ = R₂ R₄`**
+
 ## Field
 
 ANZSRC 2020 `409902`

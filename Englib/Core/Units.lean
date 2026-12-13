@@ -45,6 +45,11 @@ Physlib has its own quantity type, `WithDim`, whose products are defined over
 ## Tags
 
 units, dimensional analysis, physical quantity
+
+## Summary
+
+- Contents: `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units
+- Results: dimension identities (`stiffness * length = force`, …)
 -/
 
 @[expose] public section

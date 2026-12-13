@@ -38,6 +38,11 @@ Needs proportional to what is made; no change in time.
 
 life cycle, input-output, recycling
 
+## Summary
+
+- Contents: life cycle, recycling
+- Results: bound of all that is made
+
 ## Field
 
 ANZSRC 2020 `401105`

@@ -41,6 +41,11 @@ conductivity falls with temperature and burnup; use a lower bound.
 
 nuclear engineering, fuel rod, heat conduction, DNBR, thermal hydraulics
 
+## Summary
+
+- Contents: pellet temperature, coolant heating, boiling margin (DNBR)
+- Results: heat balance; hottest at the centre; margin survives a bounded correlation error
+
 ## Field
 
 ANZSRC 2020 `401906`

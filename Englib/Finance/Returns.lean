@@ -32,6 +32,11 @@ overstates the compounded growth when they vary.
 
 financial econometrics, returns, compounding, volatility drag
 
+## Summary
+
+- Contents: compounding of returns
+- Results: **the compounded growth is at most the square of the mean growth**
+
 ## Field
 
 ANZSRC 2020 `350203`

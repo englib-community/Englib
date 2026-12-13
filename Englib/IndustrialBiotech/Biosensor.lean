@@ -36,6 +36,11 @@ Equilibrium, one site per receptor, no transport limit.
 
 biosensor, Langmuir, binding, dissociation constant
 
+## Summary
+
+- Contents: binding in an affinity biosensor (Langmuir)
+- Results: **half the sites are bound when the concentration equals `K_D`**
+
 ## Field
 
 ANZSRC 2020 `310604`

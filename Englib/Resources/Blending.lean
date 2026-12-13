@@ -34,6 +34,11 @@ mass-weighted mean.
 
 ore blending, grade control, stockpile
 
+## Summary
+
+- Contents: grade of blended ore
+- Results: **the blend grade lies between the lowest and the highest grade**
+
 ## Field
 
 ANZSRC 2020 `401999`

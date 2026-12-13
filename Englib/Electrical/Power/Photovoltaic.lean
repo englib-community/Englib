@@ -41,6 +41,11 @@ level and ageing are not included; take the coldest cell temperature expected on
 
 photovoltaic, string sizing, open-circuit voltage
 
+## Summary
+
+- Contents: solar modules in a string
+- Results: **the string stays below the inverter limit on the coldest day**
+
 ## Field
 
 ANZSRC 2020 `400808`

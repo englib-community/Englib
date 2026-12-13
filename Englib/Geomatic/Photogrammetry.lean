@@ -36,6 +36,11 @@ Vertical photos over flat ground; lens distortion is not included.
 
 photogrammetry, ground sample distance, drone survey, remote sensing
 
+## Summary
+
+- Contents: aerial photos and drones
+- Results: **the flying height found gives the pixel size asked**
+
 ## Field
 
 ANZSRC 2020 `401304`

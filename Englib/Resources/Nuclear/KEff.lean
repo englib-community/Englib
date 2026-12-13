@@ -42,6 +42,11 @@ non-negative mode exists is not proved here (it is Perron–Frobenius theory).
 
 nuclear engineering, k_eff, eigenvalue, adjoint flux, importance
 
+## Summary
+
+- Contents: discrete criticality problem `F φ = k M φ`
+- Results: an importance vector **brackets `k`**, whatever program found it
+
 ## Field
 
 ANZSRC 2020 `401906`

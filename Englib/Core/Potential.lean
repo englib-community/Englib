@@ -50,6 +50,11 @@ as much as behind stability of controllers and decay of vibrations.
 
 potential function, ranking function, amortised analysis, Lyapunov function,
 termination, worst-case execution time
+
+## Summary
+
+- Contents: potential, ranking and Lyapunov functions on any step map
+- Results: **amortised cost bound**, **ranking (iteration) bound**, geometric contraction
 -/
 
 @[expose] public section

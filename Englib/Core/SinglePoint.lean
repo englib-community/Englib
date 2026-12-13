@@ -39,6 +39,11 @@ cost is the number of events times the size of the tree.
 ## Tags
 
 single point of failure, single failure criterion, fault tree, redundancy
+
+## Summary
+
+- Contents: single points of failure in a fault tree
+- Results: **an event listed causes the top event alone; with the claim, none does**
 -/
 
 @[expose] public section

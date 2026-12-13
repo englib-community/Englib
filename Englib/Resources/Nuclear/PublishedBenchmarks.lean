@@ -40,6 +40,11 @@ most `10⁻⁵`, is not added.
 
 nuclear engineering, validation, benchmark, Godiva, Jezebel, k_eff
 
+## Summary
+
+- Contents: three published critical experiments and a calculation of each
+- Results: the worst bias, exactly
+
 ## Field
 
 ANZSRC 2020 `401906`

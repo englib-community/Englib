@@ -37,6 +37,11 @@ Steady state, zero-order consumption, no flow through the slab, far face sealed.
 
 tissue engineering, scaffold, oxygen diffusion
 
+## Summary
+
+- Contents: oxygen inside a tissue scaffold
+- Results: **cells deep in the scaffold get oxygen exactly when `L² ≤ 2 D C₀ / Q`**
+
 ## Field
 
 ANZSRC 2020 `400311`

@@ -46,6 +46,14 @@ section in uniform compression).
 
 reinforced concrete, interaction diagram, strain compatibility, parabola-rectangle
 
+## Summary
+
+- Contents: reinforced concrete sections of layers and bars, parabola-rectangle concrete,
+  elastic-plastic steel, planes of strain
+- Results: **the exact axial force and moment are the integrals of the stresses over the section**
+  (fundamental theorem of calculus at the law's kinks, change of variables); strains within limits
+  everywhere
+
 ## Field
 
 ANZSRC 2020 `400510`

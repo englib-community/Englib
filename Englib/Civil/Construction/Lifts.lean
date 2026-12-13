@@ -37,6 +37,11 @@ rigging.
 
 crane, lifting, load chart, construction
 
+## Summary
+
+- Contents: crane lifts against the load chart
+- Results: **every lift within the chart, read at the next larger radius**
+
 ## Field
 
 ANZSRC 2020 `400504`

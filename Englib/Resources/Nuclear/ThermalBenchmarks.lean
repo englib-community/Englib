@@ -37,6 +37,11 @@ statistical error of each calculation is not added.
 
 nuclear engineering, validation, benchmark, thermal spectrum, k_eff
 
+## Summary
+
+- Contents: 140 published experiments with low-enriched uranium in water
+- Results: the worst bias; refused for applications, since no range was published
+
 ## Field
 
 ANZSRC 2020 `401906`

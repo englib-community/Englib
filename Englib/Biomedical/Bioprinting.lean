@@ -38,6 +38,11 @@ Newtonian ink, laminar flow, long needle. Real bio-inks thin under shear (see `P
 
 bioprinting, bio-ink, needle, shear stress, cell viability
 
+## Summary
+
+- Contents: pressure and cell shear in a bioprinter needle
+- Results: **half the needle radius: 16 times the pressure, 8 times the shear on the cells**
+
 ## Field
 
 ANZSRC 2020 `400301`

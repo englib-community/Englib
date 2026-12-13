@@ -42,6 +42,12 @@ modifiers (maximum material condition and the like), nor how the datums are buil
 
 GD&T, geometric tolerancing, feature control frame, datum, drawing rules
 
+## Summary
+
+- Contents: GD&T frames on a drawing, checked against rule data
+- Results: **every frame obeys the rule set given**: defined datums, none twice, a datum exactly
+  when the symbol's rule asks; the rule set carries its sources and a review flag
+
 ## Field
 
 ANZSRC 2020 `401402`

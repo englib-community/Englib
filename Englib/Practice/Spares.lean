@@ -48,6 +48,11 @@ independent of each other, no refill during the period, repairs not counted.
 
 spare parts, stock, Poisson, failure rate, maintenance, logistics
 
+## Summary
+
+- Contents: spare parts for a period (random failures)
+- Results: **the chance that every stock lasts is at least the target**
+
 ## Field
 
 ANZSRC 2020 `401005`

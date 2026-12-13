@@ -37,6 +37,12 @@ Resistive load and lossless line; reactances (complex impedances) are not includ
 
 reflection coefficient, VSWR, impedance matching, radio frequency
 
+## Summary
+
+- Contents: cables and loads at radio frequency
+- Results: **a passive load never reflects more than it receives**; no reflection exactly when
+  matched
+
 ## Field
 
 ANZSRC 2020 `400913`

@@ -36,6 +36,11 @@ An empirical law; the design method of the road owner decides.
 
 pavement, axle load, equivalent standard axle, fourth power law
 
+## Summary
+
+- Contents: road damage from axle loads (power law)
+- Results: **two axles of half the load do less damage than one heavy axle**
+
 ## Field
 
 ANZSRC 2020 `400599`

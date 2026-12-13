@@ -34,6 +34,11 @@ Flat ground, exact distances. With measurement errors, use the tolerances of `Co
 
 positioning, trilateration, surveying
 
+## Summary
+
+- Contents: position from distances
+- Results: **three points fix it**
+
 ## Field
 
 ANZSRC 2020 `401303`

@@ -41,6 +41,11 @@ Only the order of parts is modelled: not the room to move a part in or out, nor 
 
 assembly, disassembly, maintenance, precedence, topological order
 
+## Summary
+
+- Contents: assembly order; what must come off to reach a part
+- Results: **every part goes in before the parts in its way**; the removal list is exact
+
 ## Field
 
 ANZSRC 2020 `401005`

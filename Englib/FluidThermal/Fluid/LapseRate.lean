@@ -36,6 +36,12 @@ Dry air; moist air cools more slowly once it condenses.
 
 lapse rate, atmospheric stability, dry adiabatic
 
+## Summary
+
+- Contents: when the air is stable
+- Results: **a lifted parcel of air falls back exactly when the air cools slower than the dry
+  adiabatic rate**
+
 ## Field
 
 ANZSRC 2020 `401208`

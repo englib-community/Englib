@@ -36,6 +36,11 @@ Point mass at the tip, lumped into `m`; the stiffness does not change.
 
 micro- and nanosystems, cantilever, mass sensing, resonance
 
+## Summary
+
+- Contents: resonant mass sensors
+- Results: **the added mass is read exactly from the two frequencies**
+
 ## Field
 
 ANZSRC 2020 `401801`

@@ -40,6 +40,12 @@ inputs. Flat ground, steady wind.
 
 Gaussian plume, air pollution, dispersion, stack height
 
+## Summary
+
+- Contents: smoke from a chimney
+- Results: **a taller stack gives less pollution on the ground**; twice the wind, half the
+  concentration
+
 ## Field
 
 ANZSRC 2020 `401101`

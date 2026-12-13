@@ -36,6 +36,11 @@ Four parameters (plane); the 3D version has seven.
 
 Helmert transformation, similarity, coordinate transformation, surveying
 
+## Summary
+
+- Contents: moving coordinates between two systems (Helmert)
+- Results: **the transformation multiplies every distance by the same scale**: shapes are kept
+
 ## Field
 
 ANZSRC 2020 `401399`

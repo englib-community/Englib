@@ -52,6 +52,11 @@ is checked with the bounds of `sin g` and `cos g`. When a check fails, the bound
 ## Tags
 
 sine, cosine, pi, Taylor series, interval arithmetic, verified bounds
+
+## Summary
+
+- Contents: exact bounds for `sin`, `cos` and `π`
+- Results: **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`**
 -/
 
 @[expose] public section

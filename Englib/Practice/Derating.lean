@@ -36,6 +36,11 @@ worst case the design sees (a producer computes it, for example with `robust`).
 
 derating, rating, reliability, electronic parts, design rules
 
+## Summary
+
+- Contents: parts kept below their rating
+- Results: **a derated part is also within its rating**
+
 ## Field
 
 ANZSRC 2020 `401005`

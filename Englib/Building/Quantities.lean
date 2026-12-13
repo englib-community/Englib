@@ -41,6 +41,11 @@ Cost is quantity times price for each item; no discounts for large orders.
 
 quantity surveying, cost, budget
 
+## Summary
+
+- Contents: bill of quantities
+- Results: **stays in the budget**
+
 ## Field
 
 ANZSRC 2020 `330207`

@@ -36,6 +36,11 @@ Thin, flexible belt at low speed; the same friction everywhere.
 
 belt, capstan, friction
 
+## Summary
+
+- Contents: belts around a drum
+- Results: **pull grows exponentially**
+
 ## Field
 
 ANZSRC 2020 `401708`

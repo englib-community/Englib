@@ -37,6 +37,11 @@ Arithmetic only. Prescribing is not engineering: the numbers come from the presc
 
 infusion pump, dose rate, medical devices
 
+## Summary
+
+- Contents: setting an infusion pump
+- Results: **the pump rate found gives exactly the prescribed dose**
+
 ## Field
 
 ANZSRC 2020 `400308`

@@ -35,6 +35,11 @@ Landings, width and handrails are other parts of the rules and are not covered.
 
 rehabilitation engineering, accessibility, ramp, wheelchair
 
+## Summary
+
+- Contents: shortest wheelchair ramp
+- Results: **the ramp is gentle enough exactly when it is at least `rise / slope` long**
+
 ## Field
 
 ANZSRC 2020 `400310`

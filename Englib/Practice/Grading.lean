@@ -32,6 +32,11 @@ A course mark is the weighted mean of the marks `x i` with weights `w i`.
 
 engineering education, weighted mean, marks
 
+## Summary
+
+- Contents: weighted marks
+- Results: **the weighted mean lies between the lowest and the highest mark**
+
 ## Field
 
 ANZSRC 2020 `401002`

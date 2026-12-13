@@ -37,6 +37,11 @@ cycle.
 
 CMOS, dynamic power, voltage scaling
 
+## Summary
+
+- Contents: power of digital chips
+- Results: half the voltage, a quarter of the power
+
 ## Field
 
 ANZSRC 2020 `400908`

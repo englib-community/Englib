@@ -35,6 +35,11 @@ Ties only. For panels and beams in bending the index is different (`ρ / E^(1/3)
 
 material selection, specific stiffness, lightweight design, Ashby
 
+## Summary
+
+- Contents: lightest material for a given stiffness
+- Results: **for the same stiffness, the lighter part is the one with the smaller `ρ / E`**
+
 ## Field
 
 ANZSRC 2020 `400202`

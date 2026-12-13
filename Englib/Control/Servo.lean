@@ -51,6 +51,14 @@ follow exactly adds its mismatch to `δ`.
 
 servo, position control, following error, tracking, feedforward, motion control
 
+## Summary
+
+- Contents: position control: a servo follows a planned motion of its model with feedforward and a
+  correction `F (x − r)`, under loads and feedforward errors
+- Results: **the reference drops out of the error** (`e⁺ = (A + BF) e + B δ + E d`); with an
+  invariant ellipsoid, **the following error and the correction stay within their limits at every
+  step, for every planned motion**
+
 ## Field
 
 ANZSRC 2020 `400705`

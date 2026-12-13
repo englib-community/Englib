@@ -36,6 +36,11 @@ the rules of a classification society, which Englib does not transcribe.
 
 hull girder, longitudinal strength, section modulus, ship structures
 
+## Summary
+
+- Contents: bending of a ship hull
+- Results: **the hull is safe exactly when still-water plus wave moment is within `σa Z`**
+
 ## Field
 
 ANZSRC 2020 `401504`

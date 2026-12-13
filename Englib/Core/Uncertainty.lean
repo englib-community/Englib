@@ -37,6 +37,11 @@ Worst case, not statistics: nothing is assumed on how the errors are spread.
 ## Tags
 
 tolerance, measurement, error propagation
+
+## Summary
+
+- Contents: tolerances, measurement errors
+- Results: worst case of sums (**it can happen**) and products
 -/
 
 @[expose] public section

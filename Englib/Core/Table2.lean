@@ -44,6 +44,11 @@ refuses points outside the table (`covers`).
 ## Tags
 
 table, bilinear interpolation, grid, chart, lookup, data
+
+## Summary
+
+- Contents: tables of two inputs (one row per value of the second input)
+- Results: **the value stays within the ranges of the rows in use; it is continuous in both inputs**
 -/
 
 @[expose] public section

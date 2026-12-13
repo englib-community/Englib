@@ -36,6 +36,11 @@ bounds are never closer than about `|k| × 5 × 10⁻¹⁰`. The series part shr
 ## Tags
 
 logarithm, interval, exact arithmetic
+
+## Summary
+
+- Contents: exact bounds of logarithms
+- Results: **`lo ≤ log q ≤ hi`** for any positive rational
 -/
 
 @[expose] public section

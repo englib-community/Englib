@@ -62,6 +62,12 @@ condition is sufficient, not necessary.
 Lur'e system, absolute stability, circle criterion, sector nonlinearity, saturation,
 continuous time, S-procedure, Lyapunov
 
+## Summary
+
+- Contents: the same in continuous time, `ẋ = A x + B φ(t)`
+- Results: `V̇ ≤ −2αV` **for every nonlinearity in the sector**, decay, per-state bounds,
+  convergence (circle criterion)
+
 ## Field
 
 ANZSRC 2020 `400705`

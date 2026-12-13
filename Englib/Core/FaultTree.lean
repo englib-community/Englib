@@ -44,6 +44,12 @@ bounds then also hold with common-cause failures.
 
 * `FaultTree.mem_voteEv`: a vote gate's event is "at least `k` of the inputs happen".
 * `FaultTree.bounds_spec`: **the probability of the top event is within the computed range**.
+
+## Summary
+
+- Contents: fault trees: AND and OR gates over basic events
+- Results: **the top event's probability is within the computed range, for every probability model
+  that fits the data**
 -/
 
 @[expose] public section

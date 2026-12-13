@@ -35,6 +35,11 @@ Linear costs and a fixed price.
 
 break-even, fixed cost, contribution margin
 
+## Summary
+
+- Contents: break-even point
+- Results: **the profit is not negative exactly from the break-even quantity on**
+
 ## Field
 
 ANZSRC 2020 `350299`

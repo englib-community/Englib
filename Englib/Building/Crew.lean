@@ -34,6 +34,11 @@ Only when the work can really be shared: space, learning and coordination limit 
 
 building organisation, crew, productivity, duration
 
+## Summary
+
+- Contents: duration of work for a crew
+- Results: **twice the crew, half the time (when the work can be shared)**
+
 ## Field
 
 ANZSRC 2020 `330205`

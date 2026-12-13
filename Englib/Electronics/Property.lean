@@ -41,6 +41,12 @@ power and what the netlist was made from are not checked.
 
 hardware verification, assertion, k-induction, cover, LRAT
 
+## Summary
+
+- Contents: assertions and covers of circuits with flip-flops
+- Results: **every property signal is 1 at every clock step after reset, for every input sequence**,
+  by k-induction with checked SAT proofs; covers: an input sequence that makes an event happen
+
 ## Field
 
 ANZSRC 2020 `400902`

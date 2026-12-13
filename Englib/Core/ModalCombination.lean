@@ -46,6 +46,12 @@ and `1/β`) are checks that it was copied right.
 ## Tags
 
 response spectrum, modal combination, SRSS, CQC, correlation coefficient
+
+## Summary
+
+- Contents: combining modal peaks: SRSS, CQC with Der Kiureghian's correlation
+- Results: `0 ≤ ρ ≤ 1`, `ρ(1) = 1`, symmetric in `β` and `1/β`; **exact bounds of the combined
+  value** from rational bounds of each `ρ`
 -/
 
 @[expose] public section

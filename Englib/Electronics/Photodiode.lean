@@ -35,6 +35,11 @@ Below the cut-off wavelength of the material; dark current is not included.
 
 photodiode, responsivity, quantum efficiency
 
+## Summary
+
+- Contents: light sensors
+- Results: **same efficiency, longer wavelength, more current per watt**
+
 ## Field
 
 ANZSRC 2020 `400909`

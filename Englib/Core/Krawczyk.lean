@@ -49,6 +49,12 @@ Vectors of unknowns are functions `Fin n → ℝ` with the largest-coordinate di
 its inputs as `ℕ → ℝ`: `pt x p` puts the unknowns `x` at inputs `0 … n − 1` and the parameters `p`
 at the others. Each unknown has its own slope range, so the matrix of slopes is an `n × n` table of
 ranges `S`; the test computes `M = I − Y S` and needs each row of `|M|` to add up to less than 1.
+
+## Summary
+
+- Contents: systems of equations solved by a program (Krawczyk test)
+- Results: **if the test passes, the equations have exactly one solution in the box, for every value
+  of the parameters**
 -/
 
 @[expose] public section

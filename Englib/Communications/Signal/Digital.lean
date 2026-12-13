@@ -38,6 +38,11 @@ change symbols, never lose them.
 
 quantisation, error correction, Hamming distance
 
+## Summary
+
+- Contents: rounding and error correction
+- Results: **few errors are corrected**
+
 ## Field
 
 ANZSRC 2020 `400607`

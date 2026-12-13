@@ -35,6 +35,11 @@ Even spray across the swath, constant speed. SI units: multiply by 10⁷ to get 
 
 agricultural engineering, sprayer, calibration
 
+## Summary
+
+- Contents: sprayer application rate
+- Results: **a sprayer applies at most `R` exactly when its flow is at most `R v w`**
+
 ## Field
 
 ANZSRC 2020 `409901`

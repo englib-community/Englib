@@ -37,6 +37,11 @@ No wheel slip; `η` is one number for the whole driveline.
 
 gear ratio, tractive force, powertrain
 
+## Summary
+
+- Contents: gears, road speed and tractive force
+- Results: **tractive force × road speed = efficiency × engine power, in every gear**
+
 ## Field
 
 ANZSRC 2020 `400299`

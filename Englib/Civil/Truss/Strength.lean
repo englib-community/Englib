@@ -53,6 +53,12 @@ formula gets a new version. Units must be coherent.
 
 strength, buckling, Euler load, Johnson parabola, member check, truss design
 
+## Summary
+
+- Contents: member strength; buckling under a named, versioned law (Euler, Johnson)
+- Results: `\|N\| ≤ A σ_allow` and `\|N\| ≤` capacity of the chosen law, over `ℝ`, from exact
+  rational checks
+
 ## Field
 
 ANZSRC 2020 `400510`

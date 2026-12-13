@@ -36,6 +36,12 @@ Perfect mixing of the air in the room.
 
 ventilation, air changes, indoor air
 
+## Summary
+
+- Contents: ventilation rate of a room
+- Results: **a fresh air flow meets both the air change and the per-person rate exactly when it
+  meets each**
+
 ## Field
 
 ANZSRC 2020 `330206`

@@ -42,6 +42,12 @@ the soil beside the footing. The allowed pressure and the stiffness of the layer
 
 footing, bearing capacity, settlement, kern, clay, sand
 
+## Summary
+
+- Contents: what the ground can carry, how far it sinks
+- Results: two-zone balance of clay and sand; pressure under off-centre loads; bound of the
+  settlement
+
 ## Field
 
 ANZSRC 2020 `400502`

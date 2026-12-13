@@ -35,6 +35,11 @@ Linear expansion, uniform temperature.
 
 thermal expansion, metrology, precision engineering
 
+## Summary
+
+- Contents: measuring when it is warm
+- Results: **a part and a scale of the same material read true at any temperature**
+
 ## Field
 
 ANZSRC 2020 `401412`

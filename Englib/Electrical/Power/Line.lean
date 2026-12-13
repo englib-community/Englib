@@ -38,6 +38,11 @@ real direction.
 
 power line, voltage drop, losses, power factor, transformer
 
+## Summary
+
+- Contents: lines and ideal transformers
+- Results: exact voltage and losses; **a higher voltage, less loss**
+
 ## Field
 
 ANZSRC 2020 `400805`

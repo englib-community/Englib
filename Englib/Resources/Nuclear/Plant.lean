@@ -43,6 +43,11 @@ at the start: pessimistic for time, but levels and structures are not covered.
 
 nuclear power plant, spent fuel pool, autonomy, single failure criterion
 
+## Summary
+
+- Contents: fuel pool, supplies, safety trains, net power; France: ASN guide 22 (a recommendation)
+- Results: time to boil; a store lasts; checks leave only the failure assumptions
+
 ## Field
 
 ANZSRC 2020 `401906`

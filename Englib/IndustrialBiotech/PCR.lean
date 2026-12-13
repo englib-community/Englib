@@ -36,6 +36,11 @@ Exponential phase only; the reaction saturates later.
 
 PCR, nucleic acids, amplification, efficiency
 
+## Summary
+
+- Contents: copies made by PCR
+- Results: **at full efficiency each cycle doubles the DNA**
+
 ## Field
 
 ANZSRC 2020 `310606`

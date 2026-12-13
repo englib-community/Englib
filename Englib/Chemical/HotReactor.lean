@@ -36,6 +36,11 @@ safe.
 
 reactor, exothermic reaction, thermal runaway, steady state
 
+## Summary
+
+- Contents: reactors that heat up
+- Results: one steady temperature when cooling grows faster; **runaway** when it does not
+
 ## Field
 
 ANZSRC 2020 `400408`

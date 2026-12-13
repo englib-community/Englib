@@ -36,6 +36,11 @@ Edge effects of the plates and the ends of the coil are neglected; materials are
 
 capacitance, inductance, energy
 
+## Summary
+
+- Contents: capacitors and coils
+- Results: two in series hold less than either; twice the turns, four times the inductance
+
 ## Field
 
 ANZSRC 2020 `400807`

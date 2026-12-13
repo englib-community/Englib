@@ -46,6 +46,11 @@ Cauchy–Schwarz inequality for the energy product.
 The exact dual solution `z` must exist in the sense of `Plate.Sol`: matching across cell sides,
 with a slope that may grow without limit at cell corners, but more slowly than `1/r`. The
 integration by parts (`Parts`) allows the same corner growth.
+
+## Summary
+
+- Contents: one number from a plate solution, such as an average over a region
+- Results: **the number lies within `η η*` of a value computed exactly** (a second, dual problem)
 -/
 
 @[expose] public section

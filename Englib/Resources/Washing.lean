@@ -36,6 +36,11 @@ Ideal mixing at each wash; counter-current washing does better and is not modell
 
 washing, hydrometallurgy, leaching, dilution
 
+## Summary
+
+- Contents: washing a solution out of solids
+- Results: **each wash leaves less**; more wash water leaves less
+
 ## Field
 
 ANZSRC 2020 `401903`

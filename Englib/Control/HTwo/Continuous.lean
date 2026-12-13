@@ -55,6 +55,11 @@ statement about white noise; `ν` bounds the squared norm from above.
 
 H2 norm, impulse response, output energy, observability Gramian, continuous time
 
+## Summary
+
+- Contents: the same in continuous time (`D = 0`)
+- Results: `∫₀ᵀ |C x|² ≤ V(x(0))`; `Σ_j ∫₀ᵀ |z_j|² ≤ ν`
+
 ## Field
 
 ANZSRC 2020 `400705`

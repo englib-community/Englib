@@ -37,6 +37,12 @@ One point; tellurium decays at once; fission rate proportional to flux,
 
 nuclear engineering, xenon, iodine, poisoning, shutdown
 
+## Summary
+
+- Contents: iodine and xenon
+- Results: equilibrium and saturation; xenon rises after a shutdown **exactly** when `γ_X λ_X < γ_I
+  s`
+
 ## Field
 
 ANZSRC 2020 `401906`

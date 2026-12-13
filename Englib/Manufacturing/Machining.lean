@@ -33,6 +33,11 @@ Tool life `C / v ^ (k + 1)` with a whole number `k`; other costs do not depend o
 
 machining, tool life, Taylor
 
+## Summary
+
+- Contents: cutting metal
+- Results: **best speed**
+
 ## Field
 
 ANZSRC 2020 `401406`

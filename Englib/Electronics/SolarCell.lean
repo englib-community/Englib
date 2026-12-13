@@ -34,6 +34,11 @@ Test conditions (irradiance, temperature) are those of the datasheet.
 
 solar cell, fill factor, efficiency, photovoltaic devices
 
+## Summary
+
+- Contents: efficiency of a solar cell
+- Results: **efficiency = fill factor × Voc × Isc / (G A)**; the fill factor is at most 1
+
 ## Field
 
 ANZSRC 2020 `400910`

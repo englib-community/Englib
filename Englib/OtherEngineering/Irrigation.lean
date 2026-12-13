@@ -37,6 +37,11 @@ covers part of it; the system delivers a share `e` of what it takes.
 
 irrigation, evapotranspiration, agricultural engineering
 
+## Summary
+
+- Contents: how much water a crop needs
+- Results: **the water applied plus the rain covers the crop**
+
 ## Field
 
 ANZSRC 2020 `409901`

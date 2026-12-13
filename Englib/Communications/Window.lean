@@ -35,6 +35,11 @@ No errors, no retransmissions, acknowledgements of negligible size.
 
 sliding window, stop-and-wait, link utilization, data communications
 
+## Summary
+
+- Contents: keeping a data link busy
+- Results: **a window of `1 + 2a` frames keeps the link fully busy**
+
 ## Field
 
 ANZSRC 2020 `400602`

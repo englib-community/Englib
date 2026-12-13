@@ -33,6 +33,11 @@ perfect and bend earlier: design uses rules such as those of `EN1993Compression`
 
 buckling, column, Euler load, stability
 
+## Summary
+
+- Contents: columns pinned at both ends
+- Results: **below the Euler load `π² EI / L²` the only shape is straight**
+
 ## Field
 
 ANZSRC 2020 `400510`

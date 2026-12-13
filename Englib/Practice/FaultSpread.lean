@@ -38,6 +38,11 @@ the designer gives, and a missing arrow is a missing way for faults to spread.
 
 fault propagation, containment, barrier, defence in depth, hazard
 
+## Summary
+
+- Contents: faults that spread, and the barriers that stop them
+- Results: **a closed set with no hazard: no fault reaches a hazard**
+
 ## Field
 
 ANZSRC 2020 `401005`

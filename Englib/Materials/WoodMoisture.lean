@@ -37,6 +37,11 @@ from tables for the species.
 
 timber, moisture content, shrinkage, fibre saturation point
 
+## Summary
+
+- Contents: wood that shrinks as it dries
+- Results: **no shrinkage above the fibre saturation point**; drying never makes it grow
+
 ## Field
 
 ANZSRC 2020 `401610`

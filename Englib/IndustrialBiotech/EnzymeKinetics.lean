@@ -43,6 +43,12 @@ those of `Englib.saturation` (`Core.Saturation`).
 
 Michaelis–Menten, enzyme kinetics, Lineweaver–Burk, competitive inhibition
 
+## Summary
+
+- Contents: Michaelis–Menten kinetics, competitive inhibition
+- Results: `v < V_max`, `v(K_m) = V_max / 2`, substrate for a given fraction, **Lineweaver–Burk**,
+  inhibition never increases the rate
+
 ## Field
 
 ANZSRC 2020 `310601`

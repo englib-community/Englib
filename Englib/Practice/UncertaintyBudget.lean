@@ -40,6 +40,11 @@ Independent sources only (no correlation terms), and a linear model around the m
 
 measurement uncertainty, GUM, uncertainty budget, calibration, coverage factor
 
+## Summary
+
+- Contents: measurement uncertainty budgets (GUM)
+- Results: **expanded uncertainty within the limit, exactly**
+
 ## Field
 
 ANZSRC 2020 `401005`

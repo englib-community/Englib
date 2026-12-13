@@ -29,6 +29,11 @@ scattered part. `B` depends on the layers and energy: it is a parameter, and
 
 nuclear engineering, shielding, attenuation, build-up factor
 
+## Summary
+
+- Contents: attenuation through layers, build-up factor
+- Results: a thickness test that meets a target
+
 ## Field
 
 ANZSRC 2020 `401906`

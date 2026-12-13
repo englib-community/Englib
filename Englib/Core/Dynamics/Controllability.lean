@@ -63,6 +63,12 @@ its continuous-time meaning is not proved here.
 ## Tags
 
 controllability, observability, reachability, Kalman rank test, Cayley–Hamilton, state space
+
+## Summary
+
+- Contents: controllability and observability (rank tests), checked modulo a prime
+- Results: **the inputs reach any state in `n` steps**, **the first `n` readings give the starting
+  state**; otherwise **a combination the inputs never change**, **a change the sensors never see**
 -/
 
 @[expose] public section

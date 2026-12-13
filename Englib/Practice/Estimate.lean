@@ -37,6 +37,11 @@ mean of a sum is the sum of the means; the most likely values do not add up that
 
 estimating, PERT, project planning
 
+## Summary
+
+- Contents: three-point (PERT) estimate
+- Results: **the PERT mean lies between the optimistic and pessimistic values, and adds over tasks**
+
 ## Field
 
 ANZSRC 2020 `401003`

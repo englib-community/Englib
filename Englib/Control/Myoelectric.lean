@@ -35,6 +35,11 @@ Proportional control of one motion; pattern recognition is not covered.
 
 biomechatronics, myoelectric, prosthesis, deadband
 
+## Summary
+
+- Contents: muscle-signal control of a prosthesis
+- Results: **a stronger muscle signal never gives a weaker command**
+
 ## Field
 
 ANZSRC 2020 `400704`

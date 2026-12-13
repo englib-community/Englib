@@ -58,6 +58,13 @@ error, which then enters as a disturbance).
 
 feedback linearization, nonlinear control, exact linearization, computed torque, polynomial
 
+## Summary
+
+- Contents: feedback linearization of a polynomial system `ẋ = f(x) + g(x) u`: a feedback `u = α(x)
+  + β(x) v` and coordinates `z = T(x)` (Slotine and Li)
+- Results: **along every motion, `ż = A z + B v` exactly** (a polynomial identity); with `v = K z`
+  and a Lyapunov certificate of `A + B K`, **`z(t)` decays exponentially**
+
 ## Field
 
 ANZSRC 2020 `400705`

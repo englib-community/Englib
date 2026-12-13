@@ -38,6 +38,12 @@ Two simple models of polymers:
 
 viscoelasticity, creep, stress relaxation, polymers
 
+## Summary
+
+- Contents: plastics that creep and relax
+- Results: **creep never exceeds the elastic strain of the spring**; relaxed stress halves every `τ
+  log 2`
+
 ## Field
 
 ANZSRC 2020 `401609`

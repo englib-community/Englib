@@ -30,6 +30,13 @@ derivatives, values along a line `x = constant` or `y = constant`, and integrals
 
 * `Poly2.hasFDerivAt_ev`: **the derivative of `p` has the parts `dx p` and `dy p`**.
 * `Poly2.integral_rect`: **`intRect` is the integral over the rectangle**.
+
+## Summary
+
+- Listed as: `Core.Poly2`, `Core.Hypercircle2`
+- Contents: polynomials in two variables; finite element error on a rectangle
+- Results: **the energy of the error of every exact solution is at most `η²`** (divergence theorem
+  on each cell)
 -/
 
 @[expose] public section

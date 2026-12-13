@@ -40,6 +40,11 @@ fit keys are data).
 
 mistake-proofing, poka-yoke, connector, keying, assembly
 
+## Summary
+
+- Contents: mistake-proofing: plugs and parts that could be swapped or turned round
+- Results: **no part fits another's place; none goes in the wrong way round**
+
 ## Field
 
 ANZSRC 2020 `401005`

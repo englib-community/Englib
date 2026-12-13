@@ -46,6 +46,11 @@ be reached.
 ## Tags
 
 load combination, envelope, partial factors, superposition
+
+## Summary
+
+- Contents: load combinations with factor ranges; superposition
+- Results: **every combination gives at most `worst`**, and one reaches it
 -/
 
 @[expose] public section

@@ -35,6 +35,11 @@ Normal incidence.
 
 nanophotonics, Bragg mirror, quarter-wave stack, thin films
 
+## Summary
+
+- Contents: quarter-wave layers of a Bragg mirror
+- Results: **two quarter-wave layers make half a wave**
+
 ## Field
 
 ANZSRC 2020 `401809`

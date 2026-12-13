@@ -40,6 +40,11 @@ and the standards that apply (for example ISO 13849 or IEC 62061); Englib does n
 
 interlock, PLC, machine safety, invariant
 
+## Summary
+
+- Contents: a guard interlock on a machine
+- Results: **whatever the buttons, the machine never runs with the guard open**
+
 ## Field
 
 ANZSRC 2020 `400702`

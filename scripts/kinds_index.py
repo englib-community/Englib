@@ -35,14 +35,15 @@ PAGE = ROOT / "docs" / "certificate-format.md"
 KINDS = ROOT / "docs" / "kinds"
 CERT = ROOT / "Englib" / "Cert"
 BEGIN, END = "<!-- kinds:begin -->", "<!-- kinds:end -->"
-#: Kinds that Englib/Cert/Check.lean reads itself, with the folder of the module behind them.
-BUILT_IN = {"truss-equilibrium": "Civil", "requirements": "Practice"}
+#: Kinds that Englib/Cert/Check.lean reads itself, with the checker module behind them.
+BUILT_IN = {"truss-equilibrium": "Cert.Civil.Truss.Equilibrium",
+            "requirements": "Cert.Practice.Requirements"}
 ROW = re.compile(r'^\| `"([a-z0-9-]+)"` \| (.+) \|$')
 
 
 def handlers() -> dict[str, str]:
     """Each kind a checker module lists, and the folder (group) of that module."""
-    out = dict(BUILT_IN)
+    out = {k: m.split(".")[1] for k, m in BUILT_IN.items()}
     for f in sorted(CERT.rglob("*.lean")):
         for m in re.finditer(r'kind := "([a-z0-9-]+)"', f.read_text(encoding="utf-8")):
             rel = f.relative_to(CERT).parts

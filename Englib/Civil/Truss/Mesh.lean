@@ -34,6 +34,11 @@ node indices (from `Edge.ne`) and, via `nondegenerate`, two distinct
 
 truss, mesh, node, element
 
+## Summary
+
+- Contents: `Mesh n d R`
+- Results: positive element length
+
 ## Field
 
 ANZSRC 2020 `400510`

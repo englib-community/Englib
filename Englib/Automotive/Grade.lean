@@ -35,6 +35,11 @@ Small-angle approximation (sine ≈ tangent); at constant low speed, so no air d
 
 grade, gradeability, traction
 
+## Summary
+
+- Contents: climbing a grade
+- Results: **a vehicle climbs a grade `s` exactly when `s ≤ F / (m g) − f`**
+
 ## Field
 
 ANZSRC 2020 `400299`

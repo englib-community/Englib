@@ -35,6 +35,11 @@ humidity. Combined ratings need their own model.
 
 operating range, environmental envelope, rating, temperature range, qualification
 
+## Summary
+
+- Contents: parts rated for where they are used
+- Results: **every value the place reaches is within the rating**
+
 ## Field
 
 ANZSRC 2020 `401005`

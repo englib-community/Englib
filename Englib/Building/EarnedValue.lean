@@ -34,6 +34,11 @@ public import Mathlib.Tactic.Ring
 
 earned value, project control, cost
 
+## Summary
+
+- Contents: cost of a project
+- Results: **over budget exactly when…**
+
 ## Field
 
 ANZSRC 2020 `330202`

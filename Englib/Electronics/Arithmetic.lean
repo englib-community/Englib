@@ -55,6 +55,13 @@ accepts a wrong formula). Wide OR and XOR gates give `2^k` terms for `k` inputs.
 
 multiplier verification, algebraic verification, backward rewriting, Gröbner basis
 
+## Summary
+
+- Contents: arithmetic circuits (multipliers, adders)
+- Results: **the outputs compute the formula (for example `p = a · b`) for every input**, by
+  algebra: gate polynomials rewritten from the outputs to the inputs, with adder rules checked on
+  small cones
+
 ## Field
 
 ANZSRC 2020 `400902`

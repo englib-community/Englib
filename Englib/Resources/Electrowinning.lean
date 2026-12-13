@@ -33,6 +33,12 @@ current efficiency `e`.
 
 electrowinning, electrometallurgy, Faraday's law, current efficiency
 
+## Summary
+
+- Contents: metal plated by a current
+- Results: Faraday: the time found gives the mass asked; **energy per kilogram does not depend on
+  the current**
+
 ## Field
 
 ANZSRC 2020 `401901`

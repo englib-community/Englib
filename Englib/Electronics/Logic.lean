@@ -35,6 +35,11 @@ tried, so the check is slow beyond about 20 inputs.
 
 logic, NAND, adder, equivalence
 
+## Summary
+
+- Contents: logic circuits
+- Results: **two circuits do the same**; the adder adds
+
 ## Field
 
 ANZSRC 2020 `400902`

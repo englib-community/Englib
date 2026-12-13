@@ -34,6 +34,11 @@ centripetal acceleration `v² / r` with `v = 2π r / T`.
 
 orbit, Kepler, geostationary, satellite communications
 
+## Summary
+
+- Contents: orbits of communication satellites
+- Results: **gravity holds a satellite on a circle exactly when `r³ = μ T² / (4π²)`**
+
 ## Field
 
 ANZSRC 2020 `400606`

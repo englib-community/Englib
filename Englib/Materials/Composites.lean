@@ -48,6 +48,11 @@ Voigt). Fractions are assumed positive (phases that are present).
 
 composite, rule of mixtures, Voigt bound, Reuss bound, effective modulus
 
+## Summary
+
+- Contents: Voigt (rule of mixtures) and Reuss estimates
+- Results: `min Eᵢ ≤ E_Reuss ≤ E_Voigt ≤ max Eᵢ`
+
 ## Field
 
 ANZSRC 2020 `401602`

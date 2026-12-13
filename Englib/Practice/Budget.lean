@@ -50,6 +50,11 @@ power at the same voltage, cost), not for a temperature or an efficiency.
 
 budget, mass budget, power budget, allocation, margin, systems engineering
 
+## Summary
+
+- Contents: mass, power or cost over a tree of subsystems
+- Results: **every total within its allocation; nothing counted twice or missed**
+
 ## Field
 
 ANZSRC 2020 `401005`

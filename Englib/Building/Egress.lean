@@ -35,6 +35,11 @@ Width only: travel distance, number of exits and their position are separate rul
 
 egress, exits, fire safety
 
+## Summary
+
+- Contents: width of exits
+- Results: **exits let `P` people out exactly when `P w ≤ W`**
+
 ## Field
 
 ANZSRC 2020 `330299`

@@ -70,6 +70,13 @@ claimed. The continuous-time version is `Englib.Control.InvariantEllipsoid.Conti
 invariant ellipsoid, actuator saturation, input bounds, state constraints, S-procedure,
 bounded disturbance, reachable set
 
+## Summary
+
+- Contents: a safe operating region: an ellipsoid of starting states, kept under bounded
+  disturbances, with limits on commands (actuator saturation) and states
+- Results: `V(x⁺) ≤ λV(x) + κ|w|²`; from `V(x₀) ≤ 1`, **every limit `(h · x[k])² ≤ b²` at every
+  step**
+
 ## Field
 
 ANZSRC 2020 `400705`

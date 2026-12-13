@@ -38,6 +38,11 @@ matter (dust, respiration).
 
 agricultural engineering, grain drying, moisture content
 
+## Summary
+
+- Contents: grain drying mass balance
+- Results: **drying from moisture `w₁` to `w₂` removes `m (w₁ − w₂) / (1 − w₂)` of water**
+
 ## Field
 
 ANZSRC 2020 `409901`

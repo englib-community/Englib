@@ -35,6 +35,11 @@ Bone and implant bonded and loaded along their length; a simple parallel-spring 
 
 stress shielding, implant, biomaterials, bone
 
+## Summary
+
+- Contents: implants that take load from the bone
+- Results: **a stiffer implant takes more of the load** (stress shielding)
+
 ## Field
 
 ANZSRC 2020 `400302`

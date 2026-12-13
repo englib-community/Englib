@@ -37,6 +37,11 @@ Sludge leaving with the treated water is neglected; design values (age, load) ar
 
 activated sludge, sludge age, SRT, F/M, wastewater
 
+## Summary
+
+- Contents: activated sludge tanks
+- Results: the waste flow sets the sludge age; twice the tank, half the load
+
 ## Field
 
 ANZSRC 2020 `400410`

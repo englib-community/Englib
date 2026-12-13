@@ -32,6 +32,11 @@ numerical aperture `NA`. The depth of focus is `k₂ w / NA²`. `k₁`, `k₂` d
 
 microtechnology, lithography, Rayleigh, depth of focus
 
+## Summary
+
+- Contents: resolution and depth of focus in lithography
+- Results: **finer resolution costs depth of focus**
+
 ## Field
 
 ANZSRC 2020 `401410`

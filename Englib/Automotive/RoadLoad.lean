@@ -37,6 +37,11 @@ Level road, no wind, constant speed (no acceleration). The coefficients `f` and 
 
 road load, drag, rolling resistance
 
+## Summary
+
+- Contents: road load and power at the wheels
+- Results: **road load and power at the wheels grow with speed**
+
 ## Field
 
 ANZSRC 2020 `400205`

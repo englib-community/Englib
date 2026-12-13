@@ -50,6 +50,11 @@ Coulomb terms (Brus equation) and three-dimensional shapes are not covered.
 
 nanotechnology, quantum confinement, particle in a box, surface-to-volume ratio
 
+## Summary
+
+- Contents: particle in a box, nanoparticle surface
+- Results: levels scale as `1/L²` (**quantum confinement**), gap `3h²/(8mL²)`, sphere `S/V = 3/r`
+
 ## Field
 
 ANZSRC 2020 `401807`

@@ -36,6 +36,13 @@ it need not otherwise. The theorems are about the hull, whatever the parameters.
 ## Tags
 
 robust stability, polytopic uncertainty, uncertain parameters, convex hull, Lyapunov
+
+## Summary
+
+- Contents: bounded uncertain parameters: every matrix in the convex hull of the corner models,
+  possibly changing at every step
+- Results: a certificate common to the corners gives **decay and per-state bounds for every matrix
+  in their hull**
 -/
 
 @[expose] public section

@@ -35,6 +35,11 @@ lower limit.
 
 manufacturing, machine capability, process capability, design for manufacture
 
+## Summary
+
+- Contents: can this machine make this part?
+- Results: **every value a part needs is within its machine's limits**
+
 ## Field
 
 ANZSRC 2020 `401405`

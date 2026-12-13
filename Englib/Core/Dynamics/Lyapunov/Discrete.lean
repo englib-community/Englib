@@ -59,6 +59,12 @@ controller and model uncertainty are outside the statement.
 
 Lyapunov function, exponential stability, discrete time, LDL factorisation,
 certificate
+
+## Summary
+
+- Contents: exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations)
+- Results: **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **tighter bound for
+  each state** `(Aᵏx)ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x)`, **convergence to 0**
 -/
 
 @[expose] public section

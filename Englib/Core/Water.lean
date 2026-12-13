@@ -51,6 +51,11 @@ included: their points are refused. Entropy needs a logarithm and is not include
 ## Tags
 
 water, steam, IAPWS-IF97, thermodynamic properties
+
+## Summary
+
+- Contents: water and steam (IAPWS-IF97, regions 1, 2, 4)
+- Results: **values only with a proof that the point is in range**; exact saturation side
 -/
 
 @[expose] public section

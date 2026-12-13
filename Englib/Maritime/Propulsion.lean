@@ -37,6 +37,11 @@ rotation and shaft efficiencies.
 
 ship propulsion, effective power, brake power, admiralty
 
+## Summary
+
+- Contents: engine power for a ship
+- Results: **10 % more speed costs 33 % more power**
+
 ## Field
 
 ANZSRC 2020 `401501`

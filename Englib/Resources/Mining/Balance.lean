@@ -34,6 +34,11 @@ Steady plant; the samples represent the whole flow.
 
 ore, mineral processing, recovery
 
+## Summary
+
+- Contents: separating ore
+- Results: share and recovery from samples
+
 ## Field
 
 ANZSRC 2020 `401904`

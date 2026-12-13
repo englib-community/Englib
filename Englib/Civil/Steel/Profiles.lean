@@ -34,6 +34,11 @@ multiplied out). HEA and HEB: the same page with "Profile type" HEA or HEB. The 
 
 steel profile, IPE, HEA, HEB, I-beam, EN 10365, section properties, catalog
 
+## Summary
+
+- Contents: steel beams: IPE 80–600, HEA and HEB 100–1000 (catalogs)
+- Results: catalog data; secondary source, to be checked
+
 ## Field
 
 ANZSRC 2020 `400510`

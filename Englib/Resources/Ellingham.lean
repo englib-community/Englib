@@ -38,6 +38,11 @@ kinetics are not included.
 
 Ellingham diagram, Gibbs energy, reduction, pyrometallurgy
 
+## Summary
+
+- Contents: when a metal oxide can be reduced
+- Results: **the reaction runs exactly above `ΔH / ΔS`** when the entropy grows
+
 ## Field
 
 ANZSRC 2020 `401908`

@@ -36,6 +36,12 @@ over the region is the sum of the integrals over the triangles (`integral_union`
 * `HyperTri.Mesh.inter_null`: **two triangles of the mesh meet on a set of zero area**.
 * `HyperTri.Mesh.integral_union`: **the integral over the region is the sum over the
   triangles**.
+
+## Summary
+
+- Contents: triangles that do not overlap
+- Results: **if a line separates each pair of triangles, the integral over the region is the sum
+  over the triangles**
 -/
 
 @[expose] public section

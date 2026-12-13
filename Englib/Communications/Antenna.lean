@@ -35,6 +35,11 @@ The legal limits are national data (Englib keeps the country as a parameter else
 
 dipole, EIRP, far field, antennas
 
+## Summary
+
+- Contents: antenna size and radiated power
+- Results: twice the frequency, half the dipole; **EIRP adds in decibels**
+
 ## Field
 
 ANZSRC 2020 `400601`

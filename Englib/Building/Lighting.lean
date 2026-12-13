@@ -39,6 +39,11 @@ Mean illuminance only; uniformity and glare need a full calculation.
 
 building technology, lighting, lumen method, illuminance
 
+## Summary
+
+- Contents: number of luminaires (lumen method)
+- Results: **`⌈E A / (Φ U M)⌉` luminaires give at least the illuminance `E`**
+
 ## Field
 
 ANZSRC 2020 `330201`

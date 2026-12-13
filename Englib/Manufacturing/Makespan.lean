@@ -37,6 +37,11 @@ Lower bounds only, to judge how good a plan is; finding the best plan is hard in
 
 flexible manufacturing, scheduling, makespan, lower bound
 
+## Summary
+
+- Contents: lower bounds for the length of a production plan
+- Results: **no plan on `m` machines finishes before the total work over `m`**
+
 ## Field
 
 ANZSRC 2020 `401403`

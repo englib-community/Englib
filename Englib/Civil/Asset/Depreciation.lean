@@ -35,6 +35,11 @@ Accounting rules (tax lives, rates) depend on the country and are data, not part
 
 depreciation, asset management, book value
 
+## Summary
+
+- Contents: value of an asset over time
+- Results: straight line ends at the salvage value; **declining balance never reaches zero**
+
 ## Field
 
 ANZSRC 2020 `400508`

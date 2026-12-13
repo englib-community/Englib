@@ -37,6 +37,11 @@ stays safe, only less sharp. `inv` needs an interval that does not contain 0.
 ## Tags
 
 interval arithmetic, uncertainty, tolerance, enclosure
+
+## Summary
+
+- Contents: interval arithmetic over any ordered field
+- Results: **`+ − × ÷` keep every value inside the result**
 -/
 
 @[expose] public section

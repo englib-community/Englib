@@ -37,6 +37,11 @@ Perfect gas with constant heat ratio `g`, no friction and no heat exchange outsi
 
 gas, Mach, choked flow, shock wave
 
+## Summary
+
+- Contents: fast gas flow, shock waves
+- Results: **choked at the speed of sound**; shocks slow the gas down
+
 ## Field
 
 ANZSRC 2020 `401207`

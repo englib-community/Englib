@@ -37,6 +37,11 @@ The Strouhal number depends on the Reynolds number and the shape.
 
 vortex shedding, Strouhal, fluid-structure interaction, wind
 
+## Summary
+
+- Contents: wind making chimneys and cables vibrate
+- Results: **at the critical wind speed the vortices shed exactly at the natural frequency**
+
 ## Field
 
 ANZSRC 2020 `401206`

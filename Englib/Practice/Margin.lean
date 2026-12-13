@@ -38,6 +38,11 @@ The values of the factors come from the code of each country; Englib keeps them 
 
 factor of safety, margin of safety, utilization, partial factors
 
+## Summary
+
+- Contents: factor of safety and margin
+- Results: **margin ≥ 0 exactly when the demand is within the capacity**; partial factors multiply
+
 ## Field
 
 ANZSRC 2020 `401003`

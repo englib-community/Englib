@@ -48,6 +48,12 @@ can break it. A larger `k` often helps; the checker never accepts a wrong claim 
 
 sequential equivalence, k-induction, bounded model checking, SAT, LRAT, netlist
 
+## Summary
+
+- Contents: equivalence after reset
+- Results: **the same outputs at every clock step after reset, for every input sequence**
+  (k-induction, two checked SAT proofs, with an invariant if needed); the flip-flops need not match
+
 ## Field
 
 ANZSRC 2020 `400902`

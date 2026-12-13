@@ -182,6 +182,11 @@ Modelling choices, scope limits, why the definition looks the way it does.
 
 keyword, keyword
 
+## Summary
+
+- Contents: what the module holds, in a few words (its row in docs/fields/)
+- Results: the key proved results, in a few words
+
 ## Field
 
 ANZSRC 2020 `400705`   -- the module's 6-digit field (docs/classification.md); domain modules only

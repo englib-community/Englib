@@ -57,6 +57,13 @@ measurement noise are not modelled.
 
 sliding mode, robust control, variable structure, boundary layer, chattering, reaching time
 
+## Summary
+
+- Contents: sliding-mode control of a second-order plant with a bounded model error, with a boundary
+  layer (Slotine and Li)
+- Results: **the layer is reached by `(s0 − φ)/η` and never left**; **the tracking error stays
+  within `max(e0, max(s0, φ)/λ)`** and tends to within `φ/λ`, for every model error within the bound
+
 ## Field
 
 ANZSRC 2020 `400705`

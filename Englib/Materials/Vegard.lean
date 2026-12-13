@@ -36,6 +36,11 @@ Vegard's law is an approximation; some alloys bow away from it.
 
 Vegard's law, lattice matching, compound semiconductors
 
+## Summary
+
+- Contents: alloys of compound semiconductors
+- Results: **the composition found matches the lattice of the substrate**
+
 ## Field
 
 ANZSRC 2020 `401603`

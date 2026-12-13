@@ -37,6 +37,11 @@ Laminar flow in round, rigid vessels. Models only, **not medical advice**.
 
 blood flow, Murray, Windkessel, Fick
 
+## Summary
+
+- Contents: blood flow
+- Results: **best radius of a vessel**; pressure between beats
+
 ## Field
 
 ANZSRC 2020 `400306`

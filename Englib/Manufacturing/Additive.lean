@@ -36,6 +36,11 @@ Constant time per layer; recoating and cooling are inside that time.
 
 additive manufacturing, 3D printing, layer, build time
 
+## Summary
+
+- Contents: 3D printing in layers
+- Results: **the layers cover the part**, with less than one layer to spare
+
 ## Field
 
 ANZSRC 2020 `401401`

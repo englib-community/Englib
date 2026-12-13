@@ -41,6 +41,11 @@ the requirements are.
 
 requirements, traceability, verification, evidence, systems engineering
 
+## Summary
+
+- Contents: requirements traced to evidence
+- Results: **every requirement leads down to passing evidence**
+
 ## Field
 
 ANZSRC 2020 `401005`

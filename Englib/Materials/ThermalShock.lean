@@ -37,6 +37,11 @@ conservative for the stress.
 
 thermal shock, glass, thermal stress
 
+## Summary
+
+- Contents: glass under sudden temperature change
+- Results: **a plate survives a jump exactly up to `σf (1 − ν) / (E α)`**
+
 ## Field
 
 ANZSRC 2020 `401606`

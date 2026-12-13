@@ -47,6 +47,13 @@ two systems.
 
 small-gain theorem, robust stability, unmodelled dynamics, loop gain, H-infinity
 
+## Summary
+
+- Contents: robust stability of a loop of two systems with proved energy gains (a model and its
+  unmodelled dynamics)
+- Results: **small-gain theorem**: with `γ₁γ₂ < 1`, `(1 − γ₁²γ₂²) Σ |z₁|² ≤ V₁ + γ₁² V₂` (from rest,
+  outputs stay zero); with outside inputs, **a finite energy gain** over every horizon
+
 ## Field
 
 ANZSRC 2020 `400705`

@@ -36,6 +36,11 @@ Faults are independent and equally likely (the assumption of the model).
 
 defect level, fault coverage, yield, test
 
+## Summary
+
+- Contents: chips that pass the test but are bad
+- Results: **full test coverage, no bad chip shipped**; more coverage, fewer escapes
+
 ## Field
 
 ANZSRC 2020 `400904`

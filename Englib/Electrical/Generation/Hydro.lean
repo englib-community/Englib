@@ -36,6 +36,11 @@ fully turbulent pipe.
 
 hydropower, head loss, optimal flow
 
+## Summary
+
+- Contents: water turbines
+- Results: **best flow: the pipe then loses a third of the head**
+
 ## Field
 
 ANZSRC 2020 `400803`

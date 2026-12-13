@@ -35,6 +35,11 @@ One-dimensional mean square displacement; a typical time, not a guaranteed one.
 
 molecular communication, diffusion, mean square displacement
 
+## Summary
+
+- Contents: molecules as messengers (diffusion)
+- Results: **twice the distance, four times the time**
+
 ## Field
 
 ANZSRC 2020 `400603`

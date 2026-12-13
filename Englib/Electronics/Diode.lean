@@ -37,6 +37,11 @@ Constant temperature; breakdown in reverse is not modelled.
 
 diode, Shockley, operating point
 
+## Summary
+
+- Contents: diodes
+- Results: **exactly one operating point**
+
 ## Field
 
 ANZSRC 2020 `400901`

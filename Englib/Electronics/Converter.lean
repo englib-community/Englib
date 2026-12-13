@@ -34,6 +34,11 @@ Ideal switches, current that never stops, voltage constant over a cycle.
 
 buck, boost, switching converter
 
+## Summary
+
+- Contents: power converters
+- Results: output voltage; ripple
+
 ## Field
 
 ANZSRC 2020 `400911`

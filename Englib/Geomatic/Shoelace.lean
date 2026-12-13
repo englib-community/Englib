@@ -38,6 +38,11 @@ Plane coordinates (a projection); the sign gives the direction of the corners.
 
 shoelace formula, polygon area, GIS, cadastre
 
+## Summary
+
+- Contents: area of a parcel from its corners (shoelace)
+- Results: **moving the parcel does not change its area**
+
 ## Field
 
 ANZSRC 2020 `401302`

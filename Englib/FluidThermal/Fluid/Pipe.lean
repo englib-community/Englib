@@ -36,6 +36,11 @@ hypothesis: the Reynolds number below which it holds is an experimental fact, no
 
 pipe, laminar flow, Hagen-Poiseuille, Reynolds number, head loss
 
+## Summary
+
+- Contents: smooth, slow (laminar) flow in a round pipe; pipes in series and in parallel
+- Results: **Hagen-Poiseuille flow**; friction factor `64 / Re`
+
 ## Field
 
 ANZSRC 2020 `401207`

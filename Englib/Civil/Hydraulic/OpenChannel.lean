@@ -37,6 +37,11 @@ the squared flow per unit width over gravity.
 
 open channel, critical depth, hydraulic jump
 
+## Summary
+
+- Contents: water with a free surface
+- Results: least energy at the critical depth; **water can only jump up**
+
 ## Field
 
 ANZSRC 2020 `400513`

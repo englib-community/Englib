@@ -37,6 +37,12 @@ Dilute solutions; seawater is close to the limit of the formula.
 
 osmotic pressure, van 't Hoff, reverse osmosis, bio-fluids
 
+## Summary
+
+- Contents: osmotic pressure of a solution
+- Results: osmotic pressure grows with concentration; **reverse osmosis needs more pressure than
+  that**
+
 ## Field
 
 ANZSRC 2020 `401202`

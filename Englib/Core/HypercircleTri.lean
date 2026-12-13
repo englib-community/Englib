@@ -45,6 +45,12 @@ safety.
 ## Main statements
 
 * `HyperTri.Sol.energy_le`: **the error in energy is at most `eta2`**.
+
+## Summary
+
+- Contents: error bounds for finite elements on triangle meshes
+- Results: **the error in energy is at most a number the checker computes exactly**, whatever the
+  true solution; its slope may blow up near corners
 -/
 
 @[expose] public section

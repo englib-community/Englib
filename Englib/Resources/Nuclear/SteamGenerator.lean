@@ -45,6 +45,11 @@ conductance by the remaining fraction. Vibration, dry-out, tube cracks: not cove
 
 steam generator, heat exchanger, tube plugging, range of validity
 
+## Summary
+
+- Contents: hot water boils water through tubes
+- Results: heat bounds; **fewer tubes never transfer more heat**
+
 ## Field
 
 ANZSRC 2020 `401906`

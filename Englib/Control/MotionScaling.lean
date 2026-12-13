@@ -36,6 +36,11 @@ Scaling alone; tremor filters are a separate stage.
 
 medical robotics, motion scaling, tremor
 
+## Summary
+
+- Contents: motion scaling in surgical robots
+- Results: **the tremor at the tool is within `ℓ` exactly when the scale is at least `a / ℓ`**
+
 ## Field
 
 ANZSRC 2020 `400709`

@@ -36,6 +36,11 @@ A qualitative model: it tells the direction of the change, not its speed.
 
 mechanobiology, bone remodelling, mechanostat, strain
 
+## Summary
+
+- Contents: bone adapting to its strain (mechanostat)
+- Results: **more strain never moves bone to a lower zone**
+
 ## Field
 
 ANZSRC 2020 `400307`

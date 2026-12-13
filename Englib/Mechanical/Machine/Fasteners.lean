@@ -45,6 +45,11 @@ checked against the standards.
 
 screw, bolt, metric thread, ISO 261, property class, ISO 898-1, catalog
 
+## Summary
+
+- Contents: metric threads M1–M64 and bolt classes 4.6–12.9 (catalogs)
+- Results: **the stress area used is at most the true one**
+
 ## Field
 
 ANZSRC 2020 `401707`

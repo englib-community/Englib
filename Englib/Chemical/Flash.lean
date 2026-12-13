@@ -46,6 +46,11 @@ constants here, independent of the composition.
 
 separation, distillation, flash, Rachford-Rice, Fenske
 
+## Summary
+
+- Contents: separating a mixture
+- Results: **exactly one split**, in a checked bracket; Fenske
+
 ## Field
 
 ANZSRC 2020 `400409`

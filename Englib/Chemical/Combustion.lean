@@ -37,6 +37,12 @@ parameter. Complete combustion: no CO, no soot, no NOx.
 
 combustion, stoichiometry, excess air, flue gas
 
+## Summary
+
+- Contents: burning a fuel in air
+- Results: **every atom is accounted for**; oxygen is left over exactly when the air ratio is at
+  least 1
+
 ## Field
 
 ANZSRC 2020 `400402`

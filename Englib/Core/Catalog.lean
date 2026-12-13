@@ -43,6 +43,11 @@ catalog entry.
 ## Tags
 
 catalog, standard part, preferred values, profile, fastener
+
+## Summary
+
+- Contents: catalogs of standard parts (named items, version, source)
+- Results: **a part found by name is in the catalog**
 -/
 
 @[expose] public section

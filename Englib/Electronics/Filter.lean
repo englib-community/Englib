@@ -35,6 +35,11 @@ Steady sine waves; frequencies relative to the cutoff or to the resonance.
 
 filter, Butterworth, resonance
 
+## Summary
+
+- Contents: filters and resonance
+- Results: peak of a resonance; sharper with a higher order
+
 ## Field
 
 ANZSRC 2020 `400901`

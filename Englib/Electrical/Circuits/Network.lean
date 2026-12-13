@@ -45,6 +45,12 @@ the answer may not be unique (resonance). Transformers, diodes and transistors a
 
 circuit, Kirchhoff, Ohm, phasor, alternating current, power balance
 
+## Summary
+
+- Contents: linear circuits in direct and alternating current
+- Results: **only one answer** when resistances are positive; power balance; limits hold in every
+  real answer
+
 ## Field
 
 ANZSRC 2020 `400802`

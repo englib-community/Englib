@@ -32,6 +32,11 @@ taken from a named standard by the user. Fission after shutdown is not included.
 
 nuclear engineering, radioactive decay, decay heat, residual heat removal
 
+## Summary
+
+- Contents: decay heat after shutdown
+- Results: never rises: cooling that suffices once **suffices ever after**
+
 ## Field
 
 ANZSRC 2020 `401906`

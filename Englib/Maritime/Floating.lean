@@ -37,6 +37,11 @@ tilt. The formulas hold while the deck stays dry and the bottom stays wet, which
 
 ship stability, metacentre, barge
 
+## Summary
+
+- Contents: floating boxes
+- Results: **a checked barge comes back** after a tilt
+
 ## Field
 
 ANZSRC 2020 `401502`

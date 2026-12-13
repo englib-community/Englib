@@ -34,6 +34,11 @@ no hills, no braking.
 
 electric vehicle, range, drag
 
+## Summary
+
+- Contents: range of an electric car
+- Results: **faster, shorter range**
+
 ## Field
 
 ANZSRC 2020 `400205`

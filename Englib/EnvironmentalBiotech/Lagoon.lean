@@ -36,6 +36,12 @@ depends on temperature and is fitted to data.
 
 wastewater, lagoon, first-order decay
 
+## Summary
+
+- Contents: treatment lagoon (one mixed tank)
+- Results: **a lagoon meets the target `Cₜ` exactly when the detention time `τ ≥ (C₀ / Cₜ − 1) /
+  k`**
+
 ## Field
 
 ANZSRC 2020 `410303`

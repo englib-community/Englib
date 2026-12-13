@@ -36,6 +36,11 @@ Unloaded diameter; a loaded tyre rolls on a slightly smaller radius.
 
 tyre, speedometer, wheel diameter
 
+## Summary
+
+- Contents: tyre size and speedometer error
+- Results: **bigger tyres than the original ones: the car goes faster than the speedometer shows**
+
 ## Field
 
 ANZSRC 2020 `400299`

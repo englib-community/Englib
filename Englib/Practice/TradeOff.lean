@@ -34,6 +34,11 @@ turned into lower-is-better by changing its sign.
 
 trade-off, Pareto, decision, systems engineering
 
+## Summary
+
+- Contents: trade-offs between options
+- Results: **no option beats the chosen one on every point**
+
 ## Field
 
 ANZSRC 2020 `401005`

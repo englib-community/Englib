@@ -55,6 +55,12 @@ and the obstacles listed are those at the height of the spanner.
 
 tool access, clearance, spanner, wrench, swing, assembly, maintenance
 
+## Summary
+
+- Contents: room to swing an open-end spanner around each bolt
+- Results: **no obstacle in the slice the spanner sweeps**; each obstacle out of reach or kept apart
+  by a straight line
+
 ## Field
 
 ANZSRC 2020 `401005`

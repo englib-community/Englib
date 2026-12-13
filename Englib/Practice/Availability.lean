@@ -46,6 +46,11 @@ repair crew per copy, switching to a copy is instant and never fails.
 
 availability, MTBF, MTTR, redundancy, maintenance, reliability
 
+## Summary
+
+- Contents: share of the time a system works (MTBF, MTTR, copies)
+- Results: **at least the target**; one more copy never hurts
+
 ## Field
 
 ANZSRC 2020 `401005`

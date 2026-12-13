@@ -36,6 +36,11 @@ Ideal gears without friction; linear springs for bolt and parts, load along the 
 
 gears, bolt, preload
 
+## Summary
+
+- Contents: gears and bolts
+- Results: **a joint stays closed exactly when** the preload suffices
+
 ## Field
 
 ANZSRC 2020 `401707`

@@ -38,6 +38,11 @@ Two parts, total condenser, boiling liquid feed, the same flows of vapour and li
 
 distillation, McCabe-Thiele, reflux
 
+## Summary
+
+- Contents: distillation columns
+- Results: **enough stages**
+
 ## Field
 
 ANZSRC 2020 `400409`

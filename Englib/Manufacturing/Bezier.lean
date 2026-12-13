@@ -32,6 +32,11 @@ CAD programs draw smooth curves from control points. A quadratic Bézier curve i
 
 Bézier curve, CAD, convex hull
 
+## Summary
+
+- Contents: curves in CAD (Bézier)
+- Results: **the curve stays inside its control points**; it starts and ends on them
+
 ## Field
 
 ANZSRC 2020 `401402`

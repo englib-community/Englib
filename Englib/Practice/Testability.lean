@@ -45,6 +45,11 @@ numbers strictly grow, so no two are equal; pointers both ways show each list is
 
 testability, fault coverage, built-in test, diagnostics
 
+## Summary
+
+- Contents: faults and the tests that see them
+- Results: **every fault is seen by some test**
+
 ## Field
 
 ANZSRC 2020 `401005`

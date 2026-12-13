@@ -53,6 +53,11 @@ penetration are not covered.
 food engineering, thermal processing, sterilisation, D value, z value,
 F value, lethality
 
+## Summary
+
+- Contents: D, z and F values of thermal processing (not a process approval)
+- Results: decimal reductions add up to `F / D_ref`; an `n`-D process leaves at most `N₀ 10⁻ⁿ`
+
 ## Field
 
 ANZSRC 2020 `400405`

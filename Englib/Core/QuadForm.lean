@@ -49,6 +49,14 @@ and `Englib.Mechanical.Vibration`.
 ## Tags
 
 positive semidefinite, LDL factorisation, quadratic form, certificate
+
+## Summary
+
+- Listed as: `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex`
+- Contents: quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives
+  along trajectories, convexity
+- Results: transfer from `ℚ` to `ℝ`; **bound on one component** `xᵢ² ≤ (P⁻¹)ᵢᵢ xᵀPx`; a bound `xᵀPx
+  ≤ c` at a few points **holds on their convex hull**
 -/
 
 @[expose] public section

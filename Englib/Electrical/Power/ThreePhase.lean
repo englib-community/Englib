@@ -31,6 +31,11 @@ Balanced, perfect sine waves. `x` is the angle `ω t`, `φ` the delay of the cur
 
 three-phase, power, alternating current
 
+## Summary
+
+- Contents: balanced three-phase power
+- Results: the phases sum to zero; **constant power**
+
 ## Field
 
 ANZSRC 2020 `400805`

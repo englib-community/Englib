@@ -25,6 +25,11 @@ Used by models given by differential equations.
 ## Tags
 
 derivative, uniqueness
+
+## Summary
+
+- Contents: functions with the same derivative
+- Results: same derivative and start, so equal
 -/
 
 @[expose] public section

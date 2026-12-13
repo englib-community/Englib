@@ -36,6 +36,11 @@ Uniform water; `k` changes with plankton and silt.
 
 marine biotechnology, algae, light, Beer–Lambert, euphotic depth
 
+## Summary
+
+- Contents: light for algae under water
+- Results: **algae get enough light exactly down to the compensation depth**
+
 ## Field
 
 ANZSRC 2020 `410305`

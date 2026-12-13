@@ -37,6 +37,11 @@ Rounding to the nearest step. Rounding up to a safe size is `Nat.ceil`; see `Sta
 
 rounding, tolerance, engineering practice
 
+## Summary
+
+- Contents: rounding to a step
+- Results: **rounding to a step `h` moves a value by at most `h / 2`**
+
 ## Field
 
 ANZSRC 2020 `401099`

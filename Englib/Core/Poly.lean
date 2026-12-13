@@ -30,6 +30,13 @@ integral of a polynomial from `a` to `b` is the difference of its antiderivative
 * `Poly.hasDerivAt_anti`: **the derivative of `anti p` is `p`**; `Poly.hasDerivAt_ev`: the
   derivative of `p` is `deriv p`.
 * `Poly.integral_eq`: **`∫ₐᵇ p = anti p (b) − anti p (a)`**.
+
+## Summary
+
+- Listed as: `Core.Poly`, `Core.Hypercircle`
+- Contents: exact integrals of polynomials; error bounds of finite elements on a bar
+- Results: **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤
+  tol²`**
 -/
 
 @[expose] public section

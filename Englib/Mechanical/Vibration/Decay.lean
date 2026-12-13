@@ -51,6 +51,11 @@ rate `α` is a lower bound on the true decay rate (it depends on the chosen
 
 vibration, damping, decay rate, transient, Lyapunov
 
+## Summary
+
+- Contents: first-order form `ż = A z` of a damped system
+- Results: **exponential decay** of every free vibration at a certified rate `α`
+
 ## Field
 
 ANZSRC 2020 `401702`

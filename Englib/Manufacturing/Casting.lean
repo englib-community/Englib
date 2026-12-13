@@ -37,6 +37,11 @@ The mould constant `B` depends on the metal and the mould; the exponent 2 is the
 
 casting, solidification, Chvorinov, riser
 
+## Summary
+
+- Contents: when a casting freezes (Chvorinov)
+- Results: **a riser with a larger modulus freezes after the casting**
+
 ## Field
 
 ANZSRC 2020 `401408`

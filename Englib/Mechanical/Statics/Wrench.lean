@@ -56,6 +56,12 @@ and reactions are both wrenches; which is which only matters for reporting.
 
 statics, equilibrium, wrench, moment, reactions, frame
 
+## Summary
+
+- Contents: 3D wrench systems (force and moment at a point)
+- Results: moment balance about **any** point from balance about the origin, with tolerance
+  propagation
+
 ## Field
 
 ANZSRC 2020 `401707`

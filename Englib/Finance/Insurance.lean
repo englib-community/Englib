@@ -34,6 +34,11 @@ public import Mathlib.Tactic.Ring
 
 insurance, premium, expected loss, risk pooling
 
+## Summary
+
+- Contents: premiums and pooling of risks
+- Results: **more policies, less spread of the average loss**
+
 ## Field
 
 ANZSRC 2020 `350206`

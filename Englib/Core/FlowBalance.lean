@@ -48,6 +48,12 @@ standard (for example ISO 4126 or API 520/521) is transcribed.
 ## Tags
 
 P&ID, HVAC, mass balance, continuity, pressure relief, graph reachability
+
+## Summary
+
+- Contents: P&ID and HVAC diagrams: balance, relief paths
+- Results: **balance at every node**, so sources give what sinks take; **every vessel has a relief
+  path** with no isolation valve, and enough relief capacity
 -/
 
 @[expose] public section

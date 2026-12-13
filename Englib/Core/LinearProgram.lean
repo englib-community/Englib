@@ -43,6 +43,11 @@ property of the solver, not of the certificate.
 ## Tags
 
 linear programming, duality, optimality certificate, optimisation
+
+## Summary
+
+- Contents: linear programs and their prices (duality)
+- Results: **every plan costs at least `b ⬝ y`**; a small gap proves a plan nearly optimal
 -/
 
 @[expose] public section

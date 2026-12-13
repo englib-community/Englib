@@ -37,6 +37,11 @@ Independent errors; correlated noise and error correction are not included.
 
 quantum computing, gate error, fidelity, error budget
 
+## Summary
+
+- Contents: error budget of a quantum circuit
+- Results: **`n` gates with error `p` succeed with probability at least `1 − n p`**
+
 ## Field
 
 ANZSRC 2020 `400912`

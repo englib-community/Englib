@@ -38,6 +38,11 @@ Small changes only: `MCT` and the centre of flotation are taken as constant.
 
 naval architecture, trim, stability
 
+## Summary
+
+- Contents: trim from moving weights
+- Results: **the ship stays on even keel exactly when the moments `∑ wᵢ dᵢ` cancel**
+
 ## Field
 
 ANZSRC 2020 `401502`

@@ -69,6 +69,12 @@ are outside the statement.
 
 Lyapunov function, exponential stability, continuous time, LDL
 factorisation, certificate
+
+## Summary
+
+- Contents: exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations)
+- Results: **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient
+  bound per state, **tighter bound for each state** (`(P⁻¹)ᵢᵢ`), **convergence to 0**
 -/
 
 @[expose] public section

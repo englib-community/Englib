@@ -40,6 +40,11 @@ temperature and `h`. It explains the trend, not a fire rating.
 
 fire, steel, lumped capacitance, section factor
 
+## Summary
+
+- Contents: steel heating in a fire
+- Results: **steel never gets hotter than the gas**; thin members heat faster
+
 ## Field
 
 ANZSRC 2020 `400507`

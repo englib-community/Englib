@@ -35,6 +35,11 @@ Power budget only; dispersion can limit the length further at high bit rates.
 
 optical fibre, link budget, attenuation
 
+## Summary
+
+- Contents: power budget of an optical fibre link
+- Results: **the link works exactly when it is no longer than `maxLength`**
+
 ## Field
 
 ANZSRC 2020 `400605`

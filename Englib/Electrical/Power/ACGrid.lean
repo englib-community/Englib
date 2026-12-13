@@ -40,6 +40,11 @@ exact solution for powers that close to the ones asked. Stability is not checked
 
 power flow, alternating current, grid
 
+## Summary
+
+- Contents: grids in alternating current
+- Results: **powers add up to the losses**; limits
+
 ## Field
 
 ANZSRC 2020 `400805`

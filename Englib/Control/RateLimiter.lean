@@ -31,6 +31,11 @@ valve, a motor or a process).
 
 rate limiter, slew rate, control
 
+## Summary
+
+- Contents: rate limiter
+- Results: **each step moves by at most `d`; a target within `d` is reached at once**
+
 ## Field
 
 ANZSRC 2020 `400799`

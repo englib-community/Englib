@@ -38,6 +38,11 @@ measure.
 
 complex civil systems, resilience, infrastructure, recovery
 
+## Summary
+
+- Contents: resilience of infrastructure after a disaster
+- Results: **twice as fast a recovery, half the loss of service**
+
 ## Field
 
 ANZSRC 2020 `400503`

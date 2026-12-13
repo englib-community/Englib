@@ -36,6 +36,11 @@ country, which Englib does not transcribe.
 
 response spectrum, structural dynamics, earthquake
 
+## Summary
+
+- Contents: earthquake force on a simple structure
+- Results: mass times spectral acceleration equals stiffness times spectral displacement
+
 ## Field
 
 ANZSRC 2020 `400509`

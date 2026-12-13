@@ -35,6 +35,11 @@ Straight ground between the two points.
 
 contours, interpolation, digital terrain model
 
+## Summary
+
+- Contents: height between two points (contours)
+- Results: **a height interpolated between two points lies between their heights**
+
 ## Field
 
 ANZSRC 2020 `401302`

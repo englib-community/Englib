@@ -32,6 +32,11 @@ its upstream neighbour: `u - ν (u - uL)`, with the Courant number `ν = c Δt /
 
 upwind, CFL condition, Courant number, finite volume, CFD
 
+## Summary
+
+- Contents: a stable step for flow simulations (CFL)
+- Results: **with a Courant number between 0 and 1 the scheme creates no new highs or lows**
+
 ## Field
 
 ANZSRC 2020 `401204`

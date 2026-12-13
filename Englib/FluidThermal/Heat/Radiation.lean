@@ -37,6 +37,12 @@ Absolute temperatures (K). Grey, diffuse surfaces; the surroundings are much lar
 
 radiation, Stefan–Boltzmann, emissivity
 
+## Summary
+
+- Contents: heat lost by radiation
+- Results: **heat flows from hot to cold**: the net exchange is positive exactly when the body is
+  hotter
+
 ## Field
 
 ANZSRC 2020 `401299`

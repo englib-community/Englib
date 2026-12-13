@@ -65,6 +65,12 @@ energies with the right derivatives.
 
 H-infinity, bounded-real lemma, dissipation inequality, energy gain, continuous time
 
+## Summary
+
+- Contents: the same in continuous time, `ẋ = A x + B w`
+- Results: `V̇ + |z|² ≤ γ² |w|²`; from rest, `∫₀ᵀ |z|² ≤ γ² ∫₀ᵀ |w|²` for every continuous
+  disturbance
+
 ## Field
 
 ANZSRC 2020 `400705`

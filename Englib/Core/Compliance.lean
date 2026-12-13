@@ -49,6 +49,12 @@ either direction needs its own theorem (`Guarantees`). Rules are data of type
 ## Tags
 
 regulation, standard, law, compliance, design code
+
+## Summary
+
+- Listed as: `Core.Compliance` (Lean core only)
+- Contents: laws, regulations and standards: exact references, scope, requirements
+- Results: compliance from checks **plus explicit evidence**; stricter rules
 -/
 
 @[expose] public section

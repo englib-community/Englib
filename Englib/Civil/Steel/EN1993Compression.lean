@@ -55,6 +55,13 @@ The transcription has not been reviewed by an independent engineer.
 
 Eurocode 3, EN 1993-1-1, steel, compression, buckling, compliance
 
+## Summary
+
+- Contents: Eurocode 3 (EN 1993-1-1:2005): class 1–3 members in axial compression, national factors
+  as parameters
+- Results: reduction factor well defined, `0 < χ ≤ 1`; exact checks plus explicit evidence give
+  **compliance with the transcribed clauses**
+
 ## Field
 
 ANZSRC 2020 `400510`

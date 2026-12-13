@@ -33,6 +33,11 @@ Absolute temperatures, two constant ones. Real machines stay well below these bo
 
 refrigerator, heat pump, second law
 
+## Summary
+
+- Contents: refrigerators, heat pumps
+- Results: **none beats Carnot**
+
 ## Field
 
 ANZSRC 2020 `401703`

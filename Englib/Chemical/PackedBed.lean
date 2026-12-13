@@ -37,6 +37,11 @@ Empirical; `a` and `b` are parameters because other fits exist. Spheres of one s
 
 Ergun, packed bed, porous media, pressure drop
 
+## Summary
+
+- Contents: flow through a bed of particles
+- Results: pressure drop never falls when the flow rises
+
 ## Field
 
 ANZSRC 2020 `400406`

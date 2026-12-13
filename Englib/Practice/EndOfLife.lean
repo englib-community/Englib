@@ -37,6 +37,11 @@ sets the target. Masses are those at the end of life.
 
 end of life, recycling, circular economy, design for recycling
 
+## Summary
+
+- Contents: end of life: how much of a product is reused or recycled
+- Results: **the share that counts meets the target**
+
 ## Field
 
 ANZSRC 2020 `401005`

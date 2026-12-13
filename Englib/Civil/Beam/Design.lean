@@ -30,6 +30,11 @@ fatigue and vibration are not checked.
 
 beam, design, bending stress, deflection limit
 
+## Summary
+
+- Contents: exact check of stress and deflection
+- Results: the check holds at every point of the beam
+
 ## Field
 
 ANZSRC 2020 `400510`

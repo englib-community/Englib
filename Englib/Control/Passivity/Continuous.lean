@@ -67,6 +67,11 @@ with the right derivative.
 
 passivity, positive-real lemma, dissipation inequality, supply rate, continuous time
 
+## Summary
+
+- Contents: the same in continuous time (the positive-real lemma)
+- Results: `V̇ ≤ 2 w·z − ν|w|² − ρ|z|²`; from rest, `0 ≤ ∫₀ᵀ w · z` for every continuous input
+
 ## Field
 
 ANZSRC 2020 `400705`

@@ -42,6 +42,11 @@ Equations are written on the whole line, for convenience; only the span is used.
 
 beam, bending, deflection, bending moment, Euler-Bernoulli
 
+## Summary
+
+- Contents: elastic beams on two supports, or held at one end
+- Results: largest bending moment and deflection **proved as upper bounds along the beam**
+
 ## Field
 
 ANZSRC 2020 `400510`

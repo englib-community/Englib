@@ -37,6 +37,11 @@ Constant rates and flow along the river; sources of noise without fixed phase, w
 
 water quality, oxygen, noise, decibel
 
+## Summary
+
+- Contents: oxygen in rivers, noise
+- Results: Streeter-Phelps; decibels add
+
 ## Field
 
 ANZSRC 2020 `401199`

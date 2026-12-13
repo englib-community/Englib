@@ -36,6 +36,11 @@ One state, independent errors with known variances. With wrong variances nothing
 
 Kalman filter, estimation, variance
 
+## Summary
+
+- Contents: mixing prediction and measurement
+- Results: **no mix is better**
+
 ## Field
 
 ANZSRC 2020 `400705`

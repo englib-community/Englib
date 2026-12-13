@@ -41,6 +41,12 @@ ten between soils. Suction above the water table is not covered.
 
 soil, seepage, Darcy, permeability, effective stress, critical gradient
 
+## Summary
+
+- Contents: water in soil
+- Results: **water passes along layers at least as easily as across them**; stress on the grains;
+  critical gradient
+
 ## Field
 
 ANZSRC 2020 `400502`

@@ -39,6 +39,12 @@ transform of the field.
 
 * `DivTri.integral_div_ref`: the theorem on the reference triangle.
 * `DivTri.integral_div_tri`: **the divergence theorem on a triangle**.
+
+## Summary
+
+- Contents: the divergence theorem on a triangle
+- Results: **the flow out through the three sides equals the integral of the divergence**, for any
+  triangle; the derivatives need only be integrable
 -/
 
 @[expose] public section

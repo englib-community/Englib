@@ -36,6 +36,11 @@ clipping).
 
 ADC, quantization, resolution
 
+## Summary
+
+- Contents: analogue-to-digital converters
+- Results: **the error is less than one step**; one more bit halves the step
+
 ## Field
 
 ANZSRC 2020 `400905`

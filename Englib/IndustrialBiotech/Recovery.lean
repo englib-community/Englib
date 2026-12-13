@@ -38,6 +38,11 @@ Yields are fractions measured on each step; losses are taken as independent of e
 
 downstream processing, yield, purification
 
+## Summary
+
+- Contents: overall yield of a purification train
+- Results: **the overall yield of a train of steps is at most the yield of any one step**
+
 ## Field
 
 ANZSRC 2020 `310602`

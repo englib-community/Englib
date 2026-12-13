@@ -32,6 +32,11 @@ both are equal.
 
 oxygen transfer, kLa, bioreactor, bioprocessing
 
+## Summary
+
+- Contents: oxygen for cells in a fermenter
+- Results: **the cells get enough oxygen exactly when their demand is below `kLa C*`**
+
 ## Field
 
 ANZSRC 2020 `310602`

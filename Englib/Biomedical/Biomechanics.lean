@@ -33,6 +33,11 @@ One muscle, pulling straight up, steady. Model only, **not medical advice**.
 
 biomechanics, lever, joint
 
+## Summary
+
+- Contents: forces in the body
+- Results: muscle and joint
+
 ## Field
 
 ANZSRC 2020 `400303`

@@ -34,6 +34,11 @@ Shear stress `τ = k γ̇ⁿ`. For `n < 1` the fluid is shear-thinning (paint, b
 
 non-Newtonian, power law, rheology, shear thinning
 
+## Summary
+
+- Contents: fluids like paint, blood or mud
+- Results: **shear-thinning fluids get thinner when stirred faster**
+
 ## Field
 
 ANZSRC 2020 `401212`

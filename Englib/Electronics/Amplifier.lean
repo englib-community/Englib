@@ -36,6 +36,11 @@ Steady, no input current, output far from its limits. Frequency and noise are no
 
 operational amplifier, feedback, gain
 
+## Summary
+
+- Contents: amplifiers with feedback
+- Results: **gain within limits** despite tolerances
+
 ## Field
 
 ANZSRC 2020 `400901`

@@ -36,6 +36,11 @@ Dry grains: the voids hold air only.
 
 granular mechanics, porosity, void ratio, bulk density
 
+## Summary
+
+- Contents: porosity, void ratio and bulk density
+- Results: **porosity and void ratio are two views of the same packing: `n = e / (1 + e)`**
+
 ## Field
 
 ANZSRC 2020 `409903`

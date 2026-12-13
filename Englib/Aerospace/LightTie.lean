@@ -34,6 +34,11 @@ Tension only; for parts in bending or buckling other indices apply (`E^(1/2) / Ï
 
 material selection, specific strength, Ashby, aerospace materials
 
+## Summary
+
+- Contents: choosing the lightest material
+- Results: **the material with the higher strength per weight gives the lighter part**
+
 ## Field
 
 ANZSRC 2020 `400101`

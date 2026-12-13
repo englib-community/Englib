@@ -39,6 +39,11 @@ wire.
 
 4-20 mA, current loop, instrumentation, scaling
 
+## Summary
+
+- Contents: industrial 4–20 mA signals
+- Results: reading back the value is exact; **a broken wire reads below the range**
+
 ## Field
 
 ANZSRC 2020 `400907`

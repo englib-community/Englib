@@ -35,6 +35,11 @@ Still grain, the same at each depth. **Emptying a silo can give much larger pres
 
 silo, grain, Janssen
 
+## Summary
+
+- Contents: grain in a silo
+- Results: **pressure has a limit**
+
 ## Field
 
 ANZSRC 2020 `409903`

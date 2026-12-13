@@ -49,6 +49,12 @@ are not covered.
 
 stoichiometry, element balance, conservation of mass, extent of reaction
 
+## Summary
+
+- Contents: reactions: composition matrix, stoichiometric coefficients
+- Results: **element balance** (decidable) ⇒ **conservation of mass** for any atomic masses; element
+  amounts invariant along the extent of reaction
+
 ## Field
 
 ANZSRC 2020 `400408`

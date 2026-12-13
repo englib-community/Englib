@@ -37,6 +37,11 @@ checked too. The limit `n` comes from the code of the country.
 
 joist, span, deflection, timber
 
+## Summary
+
+- Contents: how far a floor joist can span
+- Results: **the joist bends less than `L/n` exactly when `L³ ≤ 384 E I / (5 w n)`**
+
 ## Field
 
 ANZSRC 2020 `400511`

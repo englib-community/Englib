@@ -37,6 +37,11 @@ order reaction; other orders can reverse the comparison.
 
 reactor, stirred tank, plug flow, conversion
 
+## Summary
+
+- Contents: tanks and tubes, first order reaction
+- Results: **a tube converts at least as much as tanks in a row**
+
 ## Field
 
 ANZSRC 2020 `400408`

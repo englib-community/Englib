@@ -34,6 +34,11 @@ A flat map of a small area; projections change the scale across a large map.
 
 cartography, map scale
 
+## Summary
+
+- Contents: map scale
+- Results: **at scale 1 : `S`, lengths grow by `S` and areas by `S²`**
+
 ## Field
 
 ANZSRC 2020 `401301`

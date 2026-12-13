@@ -35,6 +35,11 @@ Constant wall thickness, one closed cell, no buckling of the skin.
 
 Bredt–Batho, torsion, thin-walled, aerospace structures
 
+## Summary
+
+- Contents: twisting a closed thin-walled tube
+- Results: **the shear stress is safe exactly when `T ≤ 2 A t τa`**
+
 ## Field
 
 ANZSRC 2020 `400102`

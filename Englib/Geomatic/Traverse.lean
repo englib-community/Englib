@@ -40,6 +40,11 @@ find a blunder.
 
 surveying, traverse, Bowditch rule, compass rule
 
+## Summary
+
+- Contents: closing a traverse (Bowditch rule)
+- Results: **after the Bowditch correction, the legs of a traverse sum to zero**
+
 ## Field
 
 ANZSRC 2020 `401306`

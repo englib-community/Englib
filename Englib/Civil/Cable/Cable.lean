@@ -39,6 +39,11 @@ Load uniform along the span (a bridge deck), not along the cable. No wind and no
 
 cable, suspension bridge, arch
 
+## Summary
+
+- Contents: cables and arches
+- Results: **parabolic shape**; an arch that does not bend
+
 ## Field
 
 ANZSRC 2020 `400510`

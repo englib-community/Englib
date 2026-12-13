@@ -35,6 +35,11 @@ redundant systems much worse than computed here. See also `Core.Redundancy`.
 ## Tags
 
 reliability, redundancy, voting, series, parallel
+
+## Summary
+
+- Contents: systems of parts that fail independently
+- Results: weakest link; spare parts; **voting helps only if each part works more often than not**
 -/
 
 @[expose] public section

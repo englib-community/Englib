@@ -40,6 +40,11 @@ real part die out.
 
 PID, stability, Routh, Hurwitz
 
+## Summary
+
+- Contents: controllers with three actions
+- Results: **stable for every plant within limits**
+
 ## Field
 
 ANZSRC 2020 `400705`

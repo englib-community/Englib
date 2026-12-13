@@ -36,6 +36,11 @@ Annual coupons, price on a coupon date (no accrued interest), no default.
 
 bond, yield, present value, finance
 
+## Summary
+
+- Contents: bond prices
+- Results: **a bond paying its yield is worth its face value**; higher yields, lower prices
+
 ## Field
 
 ANZSRC 2020 `350202`

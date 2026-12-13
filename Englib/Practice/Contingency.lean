@@ -38,6 +38,11 @@ Risks treated one by one; the expected cost is not a bound on what can happen.
 
 risk, contingency, expected value
 
+## Summary
+
+- Contents: risk contingency
+- Results: **the expected cost of risks is at most the cost if all of them happen**
+
 ## Field
 
 ANZSRC 2020 `401005`

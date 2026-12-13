@@ -38,6 +38,11 @@ pieces. **No standard is checked.**
 
 bolt group, weld, joint
 
+## Summary
+
+- Contents: groups of bolts and welds
+- Results: **stresses balance the load**
+
 ## Field
 
 ANZSRC 2020 `401707`

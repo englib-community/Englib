@@ -28,6 +28,13 @@ dominant. Then `xᵀ K x ≥ μ |x|²` with `μ = m / (cK dK)`.
 ## Tags
 
 sparse matrix, Cholesky, positive definite, error bound
+
+## Summary
+
+- Listed as: `Core.SparseCheck`, `Core.SparseSolve`
+- Contents: error bounds for large sparse symmetric models, from a rounded Cholesky factor
+- Results: **`K` is at least `μ` stiff; every entry of `u − v` is at most `|r| / μ`**; the solution
+  exists
 -/
 
 @[expose] public section

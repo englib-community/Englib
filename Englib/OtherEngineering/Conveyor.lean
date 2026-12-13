@@ -36,6 +36,11 @@ surcharge angle of the material. No spillage or slip.
 
 conveyor, bulk material, granular flow
 
+## Summary
+
+- Contents: belt conveyor capacity
+- Results: **a belt carries at least `Q` exactly when its speed is at least `Q / (ρ A)`**
+
 ## Field
 
 ANZSRC 2020 `409903`

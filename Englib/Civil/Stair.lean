@@ -39,6 +39,11 @@ Headroom, landings and handrails are not covered.
 
 architectural engineering, stairs, risers, Blondel
 
+## Summary
+
+- Contents: number of steps of a staircase
+- Results: **`⌈H / r⌉` risers is the fewest that keeps every riser at most `r`**
+
 ## Field
 
 ANZSRC 2020 `400501`

@@ -35,6 +35,11 @@ Valid for usual grain sizes; for very fine grains (a few nanometres) the trend r
 
 Hall–Petch, grain size, yield strength, metals
 
+## Summary
+
+- Contents: stronger metals with smaller grains
+- Results: **smaller grains, stronger metal**; a quarter of the size doubles the gain
+
 ## Field
 
 ANZSRC 2020 `401607`

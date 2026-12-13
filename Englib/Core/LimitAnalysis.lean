@@ -49,6 +49,11 @@ Drucker, Greenberg and Prager (1952).
 ## Tags
 
 limit analysis, plastic collapse, lower bound theorem, upper bound theorem, load factor
+
+## Summary
+
+- Contents: plastic collapse of structures
+- Results: **every static load factor is at most every kinematic one**
 -/
 
 @[expose] public section

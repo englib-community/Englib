@@ -40,6 +40,11 @@ worst case is a bound**.
 
 tolerance, stack-up, design
 
+## Summary
+
+- Contents: stacks of tolerances
+- Results: statistical stack ≤ worst case
+
 ## Field
 
 ANZSRC 2020 `401001`

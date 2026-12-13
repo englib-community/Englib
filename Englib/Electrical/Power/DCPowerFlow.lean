@@ -80,6 +80,13 @@ Per-unit values must be coherent.
 
 power flow, DC approximation, transmission grid, Kirchhoff, line limits
 
+## Summary
+
+- Contents: transmission grids in the DC approximation: susceptances, line limits, slack bus, line
+  and generator outages, redispatch
+- Results: **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1
+  security** for line and generator outages
+
 ## Field
 
 ANZSRC 2020 `400805`

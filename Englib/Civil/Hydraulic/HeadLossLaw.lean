@@ -50,6 +50,12 @@ value checked separately).
 
 hydraulics, pipe, head loss, Hazen–Williams, Darcy–Weisbach, Manning, law
 
+## Summary
+
+- Contents: head-loss laws by name and version: quadratic, Hazen–Williams (`r Q \|Q\|^0.852`)
+- Results: **the head drop is within the tolerance of the true loss**, checked with fractions on
+  each side of the power; the loss never gives energy back
+
 ## Field
 
 ANZSRC 2020 `400513`

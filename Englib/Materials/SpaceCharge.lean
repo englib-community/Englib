@@ -36,6 +36,11 @@ Trap-free, single carrier, ohmic contacts.
 
 organic semiconductors, Mott–Gurney, mobility, space charge
 
+## Summary
+
+- Contents: current in organic semiconductors (Mott–Gurney)
+- Results: **twice as thick, eight times less current**
+
 ## Field
 
 ANZSRC 2020 `401608`

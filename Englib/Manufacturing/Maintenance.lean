@@ -35,6 +35,11 @@ Constant failure and repair rates. A planned stop costs `a`; waiting a time `t` 
 
 availability, repair, maintenance
 
+## Summary
+
+- Contents: machines that break down
+- Results: share of time working; best time between stops
+
 ## Field
 
 ANZSRC 2020 `401404`

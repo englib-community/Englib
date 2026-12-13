@@ -37,6 +37,11 @@ The weights and scores are the judgement of the people deciding; the matrix only
 
 decision making, weighted sum, systems engineering
 
+## Summary
+
+- Contents: weighted decision matrix
+- Results: **an option at least as good on every criterion scores at least as high**
+
 ## Field
 
 ANZSRC 2020 `401006`

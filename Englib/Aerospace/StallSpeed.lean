@@ -37,6 +37,11 @@ Level flight, load factor 1. `C_L` comes from tests of the wing.
 
 lift, stall speed, aircraft performance
 
+## Summary
+
+- Contents: lift and stall speed
+- Results: **the wing carries the weight exactly when `V² ≥ 2 W / (ρ S C_L)`**
+
 ## Field
 
 ANZSRC 2020 `400103`

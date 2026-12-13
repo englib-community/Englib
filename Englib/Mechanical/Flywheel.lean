@@ -34,6 +34,11 @@ back the energy `I (ω₁² - ω₂²) / 2`.
 
 flywheel, coefficient of fluctuation, kinetic energy
 
+## Summary
+
+- Contents: sizing a flywheel
+- Results: **energy swing = I ωm² Cs**; the inertia found absorbs the swing asked
+
 ## Field
 
 ANZSRC 2020 `401799`

@@ -43,6 +43,11 @@ one too close to call with these bounds.
 ## Tags
 
 entropy, second law, turbine, IAPWS-IF97
+
+## Summary
+
+- Contents: entropy of water, steam and wet steam; second law for turbines
+- Results: **a turbine that lowers the entropy is refused**
 -/
 
 @[expose] public section

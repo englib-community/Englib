@@ -49,6 +49,12 @@ action works: people judge that.
 
 FMEA, FMECA, failure mode, risk priority number, reliability, safety
 
+## Summary
+
+- Contents: failure modes and effects
+- Results: **every part has a mode; every serious mode has an action that brings its risk below the
+  level**
+
 ## Field
 
 ANZSRC 2020 `401005`

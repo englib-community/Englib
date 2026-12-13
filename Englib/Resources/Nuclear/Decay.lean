@@ -37,6 +37,11 @@ added. Any unit, the same for every substance (becquerels, grams, watts of decay
 
 radioactive decay, half-life, waste, decommissioning, clearance
 
+## Summary
+
+- Contents: waiting for radioactivity to fall below a limit
+- Results: **what is left is at most the limit** (safe-side bound)
+
 ## Field
 
 ANZSRC 2020 `401906`

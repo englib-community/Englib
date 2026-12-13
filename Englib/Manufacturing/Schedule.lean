@@ -38,6 +38,11 @@ Known durations, enough workers and machines for everything that overlaps.
 
 critical path, schedule, inventory
 
+## Summary
+
+- Contents: project planning, orders
+- Results: **a checked plan is the shortest**
+
 ## Field
 
 ANZSRC 2020 `401404`

@@ -35,6 +35,11 @@ Still air, best glide speed, constant `E`. Wind and turns change the distance.
 
 glide ratio, flight dynamics, engine failure
 
+## Summary
+
+- Contents: gliding distance
+- Results: **from height `h` with glide ratio `E` an aircraft reaches `d` exactly when `h ≥ d / E`**
+
 ## Field
 
 ANZSRC 2020 `400105`

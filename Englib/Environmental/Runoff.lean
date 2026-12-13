@@ -38,6 +38,11 @@ The coefficients come from the method or local rules followed; they are inputs h
 
 stormwater, rational method, runoff
 
+## Summary
+
+- Contents: composite runoff coefficient
+- Results: **the area-weighted runoff coefficient lies between the smallest and the largest**
+
 ## Field
 
 ANZSRC 2020 `401102`

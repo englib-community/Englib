@@ -36,6 +36,11 @@ Spheres, dilute, much larger than the fluid molecules.
 
 nanometrology, Stokes–Einstein, diffusion, dynamic light scattering
 
+## Summary
+
+- Contents: diffusion of nanoparticles (Stokes–Einstein)
+- Results: **half the size, twice the diffusion**
+
 ## Field
 
 ANZSRC 2020 `410306`

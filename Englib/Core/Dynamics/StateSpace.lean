@@ -44,6 +44,11 @@ Everything holds over any commutative ring: `ℤ` for kernel computation,
 ## Tags
 
 state space, linear time-invariant system, LTI, superposition
+
+## Summary
+
+- Contents: `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI`
+- Results: superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria
 -/
 
 @[expose] public section

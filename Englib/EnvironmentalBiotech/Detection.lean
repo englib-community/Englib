@@ -36,6 +36,11 @@ Linear calibration near zero.
 
 environmental diagnostics, biosensor, limit of detection, calibration
 
+## Summary
+
+- Contents: limit of detection of a test
+- Results: **a signal above the blank plus `k σ` means a concentration above the limit**
+
 ## Field
 
 ANZSRC 2020 `410304`

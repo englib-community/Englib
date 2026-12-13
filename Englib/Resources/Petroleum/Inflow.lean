@@ -38,6 +38,11 @@ One phase, steady state, homogeneous reservoir, no skin. SI units: permeability 
 
 Darcy, radial flow, well, productivity index
 
+## Summary
+
+- Contents: oil or water flowing into a well
+- Results: the rate is proportional to the drawdown; a larger drainage area gives less per bar
+
 ## Field
 
 ANZSRC 2020 `401907`

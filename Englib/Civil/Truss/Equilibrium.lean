@@ -49,6 +49,11 @@ certificates are checked exactly.
 
 truss, static equilibrium, force density, reaction
 
+## Summary
+
+- Contents: force-density nodal equilibrium
+- Results: **global force balance**, **2D moment balance**, checker soundness
+
 ## Field
 
 ANZSRC 2020 `400510`

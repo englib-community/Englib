@@ -36,6 +36,11 @@ Laminar (Poiseuille) flow, Newtonian blood, rigid vessels.
 
 Murray's law, wall shear stress, blood vessels, biomedical fluid mechanics
 
+## Summary
+
+- Contents: branching blood vessels (Murray)
+- Results: **vessels that follow Murray's law all have the same wall shear stress**
+
 ## Field
 
 ANZSRC 2020 `401203`

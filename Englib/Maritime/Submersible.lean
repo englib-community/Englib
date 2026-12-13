@@ -38,6 +38,11 @@ Rigid hull (no compression with depth).
 
 special vehicles, submersible, buoyancy, hovercraft
 
+## Summary
+
+- Contents: ballast of submersibles and hovercraft cushions
+- Results: **with the ballast `ρ V - m`, the craft hangs still under water**
+
 ## Field
 
 ANZSRC 2020 `401505`

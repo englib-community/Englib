@@ -34,6 +34,11 @@ Constant field, no iron losses nor friction.
 
 motor, torque, efficiency
 
+## Summary
+
+- Contents: direct current motors
+- Results: energy; largest power
+
 ## Field
 
 ANZSRC 2020 `400806`

@@ -37,6 +37,12 @@ Emissions of the extra fuel are inside `e`; transport and storage of the CO₂ a
 
 carbon capture, CCS, energy penalty, emission intensity
 
+## Summary
+
+- Contents: carbon capture at a power plant
+- Results: **capture lowers the emissions per useful MWh exactly when it captures a larger share
+  than it costs in output**
+
 ## Field
 
 ANZSRC 2020 `400401`

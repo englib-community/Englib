@@ -50,6 +50,11 @@ table.
 ## Tags
 
 table, linear interpolation, piecewise linear, lookup, data
+
+## Summary
+
+- Contents: tables read by linear interpolation
+- Results: **the value on `[a, b]` lies between the computed ends; the interpolation is continuous**
 -/
 
 @[expose] public section

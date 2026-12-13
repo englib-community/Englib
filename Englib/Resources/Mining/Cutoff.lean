@@ -37,6 +37,11 @@ Break-even only: no time value of money, no capacity limits (Lane's method is no
 
 cut-off grade, mining, stripping ratio
 
+## Summary
+
+- Contents: which rock is worth processing
+- Results: **ore pays exactly from the cut-off grade**
+
 ## Field
 
 ANZSRC 2020 `401905`

@@ -35,6 +35,11 @@ The same stress everywhere; `k` and `m` from tests on many samples.
 
 ceramics, glass, Weibull, brittle
 
+## Summary
+
+- Contents: brittle materials
+- Results: larger parts are weaker
+
 ## Field
 
 ANZSRC 2020 `401601`

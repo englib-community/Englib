@@ -34,6 +34,11 @@ range the theorem does not apply and the checker refuses.
 
 nuclear engineering, verification and validation, benchmark, bias, k_eff
 
+## Summary
+
+- Contents: code against benchmark experiments
+- Results: bias bound; validated subcriticality, **only with a proof of being in range**
+
 ## Field
 
 ANZSRC 2020 `401906`

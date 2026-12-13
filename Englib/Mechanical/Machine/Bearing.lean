@@ -39,6 +39,11 @@ fail earlier. Speed, oil and dirt are not modelled.
 
 bearing, life, mean load
 
+## Summary
+
+- Contents: rolling bearings
+- Results: life; one load that damages as much as many
+
 ## Field
 
 ANZSRC 2020 `401708`

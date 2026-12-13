@@ -37,6 +37,11 @@ Small strains, the same properties in every direction, principal directions.
 
 elasticity, Hooke, Poisson ratio, thermal stress
 
+## Summary
+
+- Contents: elastic solids
+- Results: energy never negative; heated bars
+
 ## Field
 
 ANZSRC 2020 `401699`

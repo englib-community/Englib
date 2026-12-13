@@ -38,6 +38,11 @@ Only along one axis. The limits of the envelope come from the flight manual of t
 
 weight and balance, centre of gravity, loading
 
+## Summary
+
+- Contents: weight and balance of a loaded aircraft
+- Results: **if every item sits within the limits, so does the centre of gravity**
+
 ## Field
 
 ANZSRC 2020 `400199`

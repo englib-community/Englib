@@ -35,6 +35,12 @@ Constant yearly output; ageing and recycling are not included.
 
 energy payback, EROI, sustainable engineering, life cycle
 
+## Summary
+
+- Contents: energy payback of a solar panel or a wind turbine
+- Results: **the device returns more energy than it cost exactly when it lasts longer than its
+  payback time**
+
 ## Field
 
 ANZSRC 2020 `401102`

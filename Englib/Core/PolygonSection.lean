@@ -49,6 +49,13 @@ fan is drawn from, and that they obey the parallel axis laws; the checks `Simple
 ## Tags
 
 cross-section, polygon, area, centroid, second moment of area, product of inertia, holes
+
+## Summary
+
+- Contents: cross-sections bounded by polygons, with holes: area, centroid, second moments as exact
+  sums over the edges; exact checks that rings are simple, apart and nested
+- Results: triangle moments add like signed areas; **the moments do not depend on the fan point**;
+  **parallel axis laws**; centroidal moments are those of the centred section
 -/
 
 @[expose] public section

@@ -36,6 +36,11 @@ Direct current, or alternating current with resistances only (no reactance).
 
 maximum power transfer, Thevenin, matching
 
+## Summary
+
+- Contents: most power a source can give a load
+- Results: **never more than `V²/(4r)`**, reached when the load equals the source
+
 ## Field
 
 ANZSRC 2020 `400801`

@@ -33,6 +33,11 @@ Actuator disc: one tube of air, no rotation, no duct, constant density, steady w
 
 wind turbine, Betz limit, actuator disc
 
+## Summary
+
+- Contents: ideal wind turbine
+- Results: **at most 16/27 of the wind power**
+
 ## Field
 
 ANZSRC 2020 `401703`

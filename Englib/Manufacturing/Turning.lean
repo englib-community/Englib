@@ -35,6 +35,11 @@ speed `V` for a tool and a material; the machinist needs `N`.
 
 turning, lathe, cutting speed, spindle speed, machining time
 
+## Summary
+
+- Contents: speeds and times on a lathe
+- Results: the spindle speed found gives the cutting speed asked
+
 ## Field
 
 ANZSRC 2020 `401405`

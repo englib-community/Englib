@@ -33,6 +33,11 @@ One dimension, walls that hold the electron completely. `c` groups `h² / (8 m)`
 
 quantum dot, confinement
 
+## Summary
+
+- Contents: electrons in a tiny box
+- Results: **half the size, four times the energy**
+
 ## Field
 
 ANZSRC 2020 `401804`

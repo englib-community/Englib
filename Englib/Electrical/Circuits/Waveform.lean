@@ -33,6 +33,11 @@ Steady state only: switching on is in `Electrical.Circuits.Transient`.
 
 phasor, alternating current, waveform, inductor, capacitor
 
+## Summary
+
+- Contents: from phasors to values in time
+- Results: Kirchhoff's and Ohm's laws **at every moment**; coils and capacitors
+
 ## Field
 
 ANZSRC 2020 `400802`

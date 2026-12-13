@@ -61,6 +61,11 @@ the half width of the range is added: the range is tight for narrow angles only.
 ## Tags
 
 interval arithmetic, robust design, tolerance, uncertainty, formula
+
+## Summary
+
+- Contents: formulas with uncertain inputs (`+ − × ÷`, powers, `√`, `exp`, `log`)
+- Results: **every value lies in the interval the checker computes**
 -/
 
 @[expose] public section

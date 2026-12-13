@@ -35,6 +35,11 @@ Current along the track only; a cross current also needs a heading correction.
 
 passage planning, current, navigation
 
+## Summary
+
+- Contents: passage time with a current
+- Results: **a ship arrives on time exactly when its speed is at least `d / T − c`**
+
 ## Field
 
 ANZSRC 2020 `401599`

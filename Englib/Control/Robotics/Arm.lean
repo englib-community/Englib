@@ -35,6 +35,11 @@ Plane motion, rigid links, no limits of the joints.
 
 robot, kinematics, singularity
 
+## Summary
+
+- Contents: robot arm with two links
+- Results: reach; lost directions
+
 ## Field
 
 ANZSRC 2020 `400711`

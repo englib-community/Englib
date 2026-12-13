@@ -37,6 +37,11 @@ recorded cannot be checked: choosing them is an engineering judgement.
 ## Tags
 
 verification and validation, range of applicability, extrapolation
+
+## Summary
+
+- Contents: range of validity computed from tests
+- Results: outside the tests, **no proof**
 -/
 
 @[expose] public section

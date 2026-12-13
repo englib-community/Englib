@@ -31,6 +31,11 @@ pieces over running time) and quality (good pieces over all pieces).
 
 manufacturing, OEE, availability, performance, quality
 
+## Summary
+
+- Contents: overall equipment effectiveness (OEE)
+- Results: **OEE is good output over the output possible in the planned time**
+
 ## Field
 
 ANZSRC 2020 `401499`

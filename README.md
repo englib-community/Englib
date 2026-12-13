@@ -109,7 +109,7 @@ checkers. Domains never import each other (checked in CI); see
 
 | Field | What it covers |
 |---|---|
-| [Core](docs/fields/core.md) | what the fields share: units, catalogs of standard parts (steel beams, bolts, fits), graphs and flows, water and steam, reliability |
+| [Core](docs/fields/core.md) | what the fields share: units, the format of catalogs of standard parts, graphs and flows, water and steam, reliability |
 | [Aerospace engineering (4001)](docs/fields/aerospace.md) | flight range, lift and stall, orbits, aircraft weight and balance |
 | [Automotive engineering (4002)](docs/fields/automotive.md) | stopping distance, electric range, cornering, gears and road load |
 | [Biomedical engineering (4003)](docs/fields/biomedical.md) | drug dosing, blood flow, implants, infusion pumps |

@@ -32,6 +32,11 @@ minute (60 s in a minute).
 
 heart rate, RR interval, ECG, biomedical instrumentation
 
+## Summary
+
+- Contents: heart rate from the beat intervals
+- Results: **the mean of the rates is at least the rate of the mean interval**
+
 ## Field
 
 ANZSRC 2020 `400305`

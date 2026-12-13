@@ -45,6 +45,11 @@ Table 46 "Eleven Cases" but it lists fifteen, as the text says.
 
 nuclear engineering, validation, benchmark, lattice, range of applicability, k_eff
 
+## Summary
+
+- Contents: 34 published experiments, with their range
+- Results: worst bias; **anything outside the range is refused**
+
 ## Field
 
 ANZSRC 2020 `401906`

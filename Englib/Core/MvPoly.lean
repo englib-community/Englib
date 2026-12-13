@@ -44,6 +44,12 @@ coefficients (`MvPoly.eqv`, a Boolean check) take the same value everywhere.
 The check `eqv` compares coefficients term by term (quadratic in the number of terms); it
 is sound but not complete when the same monomial is written in two ways that `trim` does
 not identify (it identifies every way, since only trailing zeros can differ).
+
+## Summary
+
+- Contents: polynomials in any number of variables (lists of terms)
+- Results: sums, products, powers, substitution, partial derivatives, Gram forms `z(x)ᵀQz(x)`; **the
+  chain rule** along a curve; **same coefficients, same values** (exact identity check)
 -/
 
 @[expose] public section

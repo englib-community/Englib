@@ -40,6 +40,11 @@ covered, and nothing is claimed inside a step. The forecasts of sun and demand a
 
 solar power, photovoltaic, battery, storage, schedule
 
+## Summary
+
+- Contents: solar power and batteries
+- Results: **demand met, battery within its limits** at every step; round trip
+
 ## Field
 
 ANZSRC 2020 `400804`

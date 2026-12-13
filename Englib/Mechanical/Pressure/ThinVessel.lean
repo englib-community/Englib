@@ -33,6 +33,11 @@ much more (fatigue, fracture, creep, local stress).
 
 pressure vessel, pipe, hoop stress, membrane, range of validity
 
+## Summary
+
+- Contents: thin cylinder under pressure
+- Results: force balance; **thick vessels are refused**
+
 ## Field
 
 ANZSRC 2020 `401707`

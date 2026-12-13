@@ -37,6 +37,11 @@ floating-point data belong to the certificate layer (`Englib.Cert`).
 ## Tags
 
 positivity, refinement type, physical parameter
+
+## Summary
+
+- Contents: `Pos`, `NonNeg`, `InRange`, `PosUnit`
+- Results: closure of positivity, unit conversion round trip
 -/
 
 @[expose] public section

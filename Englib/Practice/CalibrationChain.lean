@@ -38,6 +38,11 @@ Independent steps, each uncertainty in the unit of the final measurement (sensit
 
 calibration, traceability, measurement uncertainty, GUM
 
+## Summary
+
+- Contents: calibration chains, from a reference standard down
+- Results: **each step within its limit**
+
 ## Field
 
 ANZSRC 2020 `401005`

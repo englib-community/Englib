@@ -33,6 +33,11 @@ Elastic round shaft. Keyways, steps, bending and vibration are not covered.
 
 shaft, torsion, shear stress
 
+## Summary
+
+- Contents: torsion of round shafts
+- Results: stresses balance the torque; largest at the surface
+
 ## Field
 
 ANZSRC 2020 `401707`

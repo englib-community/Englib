@@ -31,6 +31,11 @@ Of a drug mass `a` added, `d` ends up in carriers of mass `c`. The encapsulation
 
 nanobiotechnology, drug delivery, encapsulation efficiency, loading
 
+## Summary
+
+- Contents: drug loading of nanocarriers
+- Results: **the drug content is always below 1**
+
 ## Field
 
 ANZSRC 2020 `310607`

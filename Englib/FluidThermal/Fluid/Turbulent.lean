@@ -42,6 +42,11 @@ roughness, both computed from the data. Bends, valves and water hammer are not c
 
 turbulent flow, Darcy-Weisbach, friction factor, range of validity
 
+## Summary
+
+- Contents: fast flow in pipes, measured friction
+- Results: bound of the head loss; **refused outside the tests**
+
 ## Field
 
 ANZSRC 2020 `401213`

@@ -36,6 +36,11 @@ Viscous effects (Reynolds number) do not scale alike; that is the scale effect o
 
 similitude, Froude number, scale model, dimensional analysis
 
+## Summary
+
+- Contents: scale models (Froude similarity)
+- Results: **the model speed found gives the same Froude number as the full-size flow**
+
 ## Field
 
 ANZSRC 2020 `409999`

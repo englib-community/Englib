@@ -2,87 +2,190 @@
 
 [Back to the overview](../../README.md#what-is-in-englib)
 
-| Module | Contents | Key proved results |
-|---|---|---|
-| `Cert.Basic` | shared JSON helpers (exact rationals, shape checks, untrusted small inverses) | — |
-| `Cert.Civil.Truss.Equilibrium` | JSON equilibrium certificates, `VerifiedTruss` | soundness by construction |
-| `Cert.Civil.Beam.Design`, `Cert.Civil.Frame.Equilibrium`, `Cert.Civil.Frame.Space` | JSON beam, plane frame and space frame certificates | soundness by construction |
-| `Cert.Civil.Truss.Design` | JSON design certificates (equilibrium + member checks) | soundness by construction |
-| `Cert.Civil.Truss.Stability` | JSON stability / mechanism / assembly certificates | soundness by construction |
-| `Cert.Core.Dynamics.Lyapunov` | JSON Lyapunov certificates (discrete and continuous time) | soundness by construction |
-| `Cert.Core.Dynamics.Controllability` | JSON controllability and observability certificates | soundness by construction |
-| `Cert.Civil.Hydraulic.PipeNetwork`, `Cert.Electrical.Power.DCPowerFlow` | JSON pipe network and DC power flow certificates | soundness by construction |
-| `Cert.Resources.Nuclear.KEff`, `Cert.Resources.Nuclear.Validation`, `Cert.Resources.Nuclear.CoreCooling`, `Cert.Resources.Nuclear.SteamGenerator`, `Cert.Resources.Nuclear.Containment`, `Cert.Resources.Nuclear.PressureEquipment`, `Cert.Resources.Nuclear.WorkerDose`, `Cert.Resources.Nuclear.Decay` | JSON multiplication factor, validation, core cooling, steam generator, containment, pressure equipment, worker dose and radioactive-decay certificates | soundness by construction |
-| `Cert.FluidThermal.Fluid.Pump`, `Cert.FluidThermal.Fluid.Turbulent`, `Cert.FluidThermal.Heat.HeatExchanger` | JSON pump, pipe loss and heat exchanger certificates | soundness by construction |
-| `Cert.Electrical.Circuits.Network` | JSON circuit certificates | soundness by construction |
-| `Cert.Control.Drift`, `Cert.Electrical.Power.Storage` | JSON drift and storage certificates | soundness by construction |
-| `Cert.Civil.Geotech.Footing`, `Cert.Building.HeatLoss` | JSON footing and heat loss certificates | soundness by construction |
-| `Cert.Chemical.Flash` | JSON flash certificates | soundness by construction |
-| `Cert.Core.Uncertainty` | JSON tolerance certificates | soundness by construction |
-| `Cert.Civil.Concrete.Section`, `Cert.Civil.Concrete.Interaction` | JSON concrete section and interaction certificates | soundness by construction |
-| `Cert.Manufacturing.Schedule` | JSON schedule certificates | soundness by construction |
-| `Cert.Manufacturing.DimensionChain` | JSON dimension-chain certificates | soundness by construction |
-| `Cert.Core.FlowBalance`, `Cert.Electronics.Netlist`, `Cert.Building.ModelReferences`, `Cert.Manufacturing.FeatureControl`, `Cert.Electronics.Equivalence`, `Cert.Electronics.Arithmetic`, `Cert.Electronics.Property` | JSON flow-network-balance, logic-schematic, model-references, feature-control logic-equivalence, logic-arithmetic and logic-property certificates | soundness by construction |
-| `Cert.Maritime.Floating` | JSON floating certificates | soundness by construction |
-| `Cert.Civil.Cable.Cable` | JSON cable certificates | soundness by construction |
-| `Cert.Civil.Seismic.Storeys` | JSON storeys certificates | soundness by construction |
-| `Cert.Electronics.Logic` | JSON logic certificates | soundness by construction |
-| `Cert.Electronics.Amplifier` | JSON amplifier certificates | soundness by construction |
-| `Cert.Manufacturing.Queue` | JSON queue certificates | soundness by construction |
-| `Cert.Manufacturing.Quality` | JSON sampling certificates | soundness by construction |
-| `Cert.Biomedical.Dosing` | JSON dosing certificates | soundness by construction |
-| `Cert.Electrical.Power.ACGrid` | JSON ac-grid certificates | soundness by construction |
-| `Cert.Electrical.Power.CircuitTopology` | JSON circuit-topology certificates | soundness by construction |
-| `Cert.Mechanical.Machine.Spring` | JSON spring certificates | soundness by construction |
-| `Cert.Mechanical.Machine.Group` | JSON joint-group certificates | soundness by construction |
-| `Cert.Control.PID` | JSON pid certificates | soundness by construction |
-| `Cert.Chemical.Equilibrium` | JSON chemical-equilibrium certificates | soundness by construction |
-| `Cert.Chemical.Distillation` | JSON column certificates | soundness by construction |
-| `Cert.Automotive.Braking` | JSON braking certificates | soundness by construction |
-| `Cert.Communications.Routing` | JSON route certificates | soundness by construction |
-| `Cert.Practice.Budget` | JSON budget certificates (mass, power, cost) | soundness by construction |
-| `Cert.Practice.Requirements` | JSON requirements certificates; the certificates they cite are checked too | soundness by construction |
-| `Cert.Practice.FMEA` | JSON FMEA certificates | soundness by construction |
-| `Cert.Practice.Derating` | JSON derating certificates; parts no longer made are flagged | soundness by construction |
-| `Cert.Practice.OperatingRange` | JSON operating-range certificates | soundness by construction |
-| `Cert.Practice.FaultSpread` | JSON fault-spread certificates; a refusal gives the path | soundness by construction |
-| `Cert.Practice.Testability` | JSON testability certificates | soundness by construction |
-| `Cert.Mechanical.Machine.Bolts` | JSON bolt certificates with catalog names in and out | soundness by construction |
-| `Cert.Practice.ToolRoom` | JSON tool-room certificates | soundness by construction |
-| `Cert.Practice.SpannerSwing` | JSON spanner-swing certificates | soundness by construction |
-| `Cert.Practice.Assembly` | JSON assembly certificates | soundness by construction |
-| `Cert.Practice.Availability` | JSON availability certificates | soundness by construction |
-| `Cert.Practice.Spares` | JSON spares certificates | soundness by construction |
-| `Cert.Civil.Construction.Lifts` | JSON lift certificates | soundness by construction |
-| `Cert.Manufacturing.Capability` | JSON machine certificates | soundness by construction |
-| `Cert.Practice.EndOfLife` | JSON end-of-life certificates | soundness by construction |
-| `Cert.Practice.MixUps` | JSON mix-up certificates | soundness by construction |
-| `Cert.Practice.TradeOff` | JSON trade-off certificates | soundness by construction |
-| `Cert.Practice.SinglePoints` | JSON single-point certificates | soundness by construction |
-| `Cert.Practice.CalibrationChain` | JSON calibration-chain certificates | soundness by construction |
-| `Cert.Practice.UncertaintyBudget` | JSON uncertainty-budget certificates | soundness by construction |
-| `Cert.Practice.Risk` | JSON risk certificates | soundness by construction |
-| `Cert.Building.Quantities` | JSON bill certificates | soundness by construction |
-| `Cert.Core.Water` | JSON water certificates | soundness by construction |
-| `Cert.Core.SteamBalance` | JSON boiler and turbine certificates | soundness by construction |
-| `Cert.Core.WetSteam` | JSON wet steam certificates | soundness by construction |
-| `Cert.Electrical.Cable.VoltageDrop`, `Cert.Electrical.Power.Photovoltaic`, `Cert.Communications.ErlangB`, `Cert.Building.Clash` | JSON cables, solar string, Erlang and clash certificates | soundness by construction |
-| `Cert.Communications.FibreLink`, `Cert.Civil.Timber.Joist`, `Cert.Building.Reverberation`, `Cert.Mechanical.Pressure.ThinVessel`, `Cert.Civil.Geotech.EarthPressure` | JSON fibre link budget, joist deflection, room reverberation, thin pressure vessel, retaining wall certificates | soundness by construction |
-| `Cert.Materials.Fracture`, `Cert.Mechanical.Machine.Bearing` | JSON crack size, bearing life certificates | soundness by construction |
-| `Cert.Aerospace.WeightBalance`, `Cert.Environmental.HazardQuotient`, `Cert.Geomatic.Shoelace`, `Cert.Nanotechnology.AtomicLayer`, `Cert.OtherEngineering.Irrigation`, `Cert.IndustrialBiotech.Aeration`, `Cert.EnvironmentalBiotech.Bioremediation` | JSON aircraft weight and balance, hazard index, parcel area, atomic layer deposition, irrigation, aeration, remediation time certificates | soundness by construction |
-| `Cert.Automotive.Following`, `Cert.Biomedical.Ramp`, `Cert.Practice.Margin`, `Cert.Maritime.FreshWater`, `Cert.Finance.Loan` | JSON following distance, wheelchair ramp, capacity and demand, draught in fresh water, loan repayment certificates | soundness by construction |
-| `Cert.Geomatic.Traverse`, `Cert.Environmental.Runoff`, `Cert.EnvironmentalBiotech.Compost`, `Cert.OtherEngineering.Conveyor`, `Cert.Aerospace.ThinWall`, `Cert.IndustrialBiotech.PCR`, `Cert.Nanotechnology.Bragg` | JSON traverse closure, runoff coefficient, compost C:N ratio, belt conveyor, torsion of a thin-walled box, PCR amplification, Bragg mirror layers certificates | soundness by construction |
-| `Cert.OtherEngineering.Sprayer`, `Cert.Aerospace.StallSpeed`, `Cert.IndustrialBiotech.Sterilization`, `Cert.Maritime.Deadweight`, `Cert.Automotive.Grade`, `Cert.EnvironmentalBiotech.Biogas`, `Cert.Geomatic.Contour`, `Cert.Finance.BreakEven`, `Cert.Biomedical.ScaffoldOxygen`, `Cert.Materials.ThermalShock`, `Cert.Control.MotionProfile`, `Cert.Electronics.Divider`, `Cert.Environmental.Recycling`, `Cert.Practice.Contingency`, `Cert.Nanotechnology.Landauer` | JSON sprayer application rate, stall speed, sterilization, deadweight and cargo, climbing a grade, biogas energy, height by interpolation, break-even quantity, oxygen in a tissue scaffold, thermal shock, trapezoidal move, voltage divider tolerance, recycling rate, risk contingency, quantum conductance certificates | soundness by construction |
-| `Cert.Core.LinearSystem`, `Cert.Core.SparseSystem`, `Cert.Core.PlasticCollapse`, `Cert.Core.LinearProgram`, `Cert.Core.PolygonSection`, `Cert.Core.ModalCombination`, `Cert.Core.FormulaCases` | JSON linear system and sparse system error bound, plastic collapse, optimal plan, cross-section, modal combination, case table certificates | soundness by construction |
-| `Cert.Core.Combinations` | JSON load combinations certificates | soundness by construction |
-| `Cert.Core.Robust` | JSON robust formula check certificates | soundness by construction |
-| `Cert.Core.PotentialNetwork` | JSON networks from solver output certificates | soundness by construction |
-| `Cert.Core.Buckling` | JSON buckling load factor certificates | soundness by construction |
-| `Cert.Core.Root` | JSON root of an equation certificates | soundness by construction |
-| `Cert.Core.Trajectory` | JSON trajectory certificates | soundness by construction |
-| `Cert.Materials.Fatigue` | JSON fatigue certificates | soundness by construction |
-| `Cert.Mechanical.Vibration.Frequency`, `Cert.Mechanical.Vibration.Forced`, `Cert.Mechanical.Vibration.Decay`, `Cert.Mechanical.Statics.Equilibrium` | JSON natural-frequency, forced-vibration, decay and static-equilibrium certificates | soundness by construction |
-| `Cert.Finance.CashFlow` | JSON cash-flow certificates | soundness by construction |
+| Module | Reads |
+|---|---|
+| `Cert.Aerospace.StallSpeed` | [`"stall"`](../kinds/stall.md) |
+| `Cert.Aerospace.ThinWall` | [`"torsion-box"`](../kinds/torsion-box.md) |
+| `Cert.Aerospace.WeightBalance` | [`"weight-balance"`](../kinds/weight-balance.md) |
+| `Cert.Automotive.Braking` | [`"braking"`](../kinds/braking.md) |
+| `Cert.Automotive.Following` | [`"following"`](../kinds/following.md) |
+| `Cert.Automotive.Grade` | [`"grade"`](../kinds/grade.md) |
+| `Cert.Basic` | Certificates: shared JSON helpers |
+| `Cert.Biomedical.Dosing` | [`"dosing"`](../kinds/dosing.md) |
+| `Cert.Biomedical.Ramp` | [`"ramp"`](../kinds/ramp.md) |
+| `Cert.Biomedical.ScaffoldOxygen` | [`"scaffold"`](../kinds/scaffold.md) |
+| `Cert.Building.Clash` | [`"clash"`](../kinds/clash.md) |
+| `Cert.Building.HeatLoss` | [`"heat-loss"`](../kinds/heat-loss.md) |
+| `Cert.Building.ModelReferences` | [`"model-references"`](../kinds/model-references.md) |
+| `Cert.Building.Quantities` | [`"bill"`](../kinds/bill.md) |
+| `Cert.Building.Reverberation` | [`"reverberation"`](../kinds/reverberation.md) |
+| `Cert.Check` | `englib-check`: command-line certificate checker |
+| `Cert.Chemical.Distillation` | [`"column"`](../kinds/column.md) |
+| `Cert.Chemical.Equilibrium` | [`"chemical-equilibrium"`](../kinds/chemical-equilibrium.md) |
+| `Cert.Chemical.Flash` | [`"flash"`](../kinds/flash.md) |
+| `Cert.Civil.Beam.Design` | [`"beam"`](../kinds/beam.md) |
+| `Cert.Civil.Cable.Cable` | [`"cable"`](../kinds/cable.md) |
+| `Cert.Civil.Concrete.Interaction` | [`"rc-interaction"`](../kinds/rc-interaction.md) |
+| `Cert.Civil.Concrete.Section` | [`"concrete-section"`](../kinds/concrete-section.md) |
+| `Cert.Civil.Construction.Lifts` | [`"lifts"`](../kinds/lifts.md) |
+| `Cert.Civil.Frame.Equilibrium` | [`"frame"`](../kinds/frame.md) |
+| `Cert.Civil.Frame.Space` | [`"space-frame"`](../kinds/space-frame.md) |
+| `Cert.Civil.Geotech.EarthPressure` | [`"retaining-wall"`](../kinds/retaining-wall.md) |
+| `Cert.Civil.Geotech.Footing` | [`"footing"`](../kinds/footing.md) |
+| `Cert.Civil.Hydraulic.PipeNetwork` | [`"pipe-network"`](../kinds/pipe-network.md) |
+| `Cert.Civil.Seismic.Storeys` | [`"storeys"`](../kinds/storeys.md) |
+| `Cert.Civil.Timber.Joist` | [`"joists"`](../kinds/joists.md) |
+| `Cert.Civil.Truss.Design` | [`"truss-design"`](../kinds/truss-design.md) |
+| `Cert.Civil.Truss.Equilibrium` | [`"truss-equilibrium"`](../kinds/truss-equilibrium.md) |
+| `Cert.Civil.Truss.Stability` | [`"truss-stability"`](../kinds/truss-stability.md) |
+| `Cert.Communications.ErlangB` | [`"erlang"`](../kinds/erlang.md) |
+| `Cert.Communications.FibreLink` | [`"fibre"`](../kinds/fibre.md) |
+| `Cert.Communications.Routing` | [`"route"`](../kinds/route.md) |
+| `Cert.Control.Drift` | [`"drift"`](../kinds/drift.md) |
+| `Cert.Control.FeedbackLinearization` | [`"feedback-linearization"`](../kinds/feedback-linearization.md) |
+| `Cert.Control.HInfinity.Continuous` | [`"ctlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
+| `Cert.Control.HInfinity` | [`"dlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
+| `Cert.Control.HTwo` | [`"dlti-h2"`](../kinds/dlti-h2.md), [`"ctlti-h2"`](../kinds/dlti-h2.md) |
+| `Cert.Control.InvariantEllipsoid.DwellTime` | [`"dlti-dwell-time-disturbance"`](../kinds/dlti-dwell-time.md) |
+| `Cert.Control.InvariantEllipsoid` | [`"dlti-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md), [`"ctlti-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md), [`"dlti-switched-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md) |
+| `Cert.Control.LQR` | [`"dlti-lqr"`](../kinds/dlti-lqr.md) |
+| `Cert.Control.MotionProfile` | [`"motion-profile"`](../kinds/motion-profile.md) |
+| `Cert.Control.PID` | [`"pid"`](../kinds/pid.md) |
+| `Cert.Control.Passivity` | [`"dlti-passivity"`](../kinds/dlti-passivity.md), [`"ctlti-passivity"`](../kinds/dlti-passivity.md) |
+| `Cert.Control.Sector.Continuous` | [`"ctlti-sector"`](../kinds/dlti-sector.md) |
+| `Cert.Control.Sector.Popov` | [`"ctlti-popov"`](../kinds/dlti-sector.md) |
+| `Cert.Control.Sector` | [`"dlti-sector"`](../kinds/dlti-sector.md) |
+| `Cert.Control.Servo` | [`"servo-tracking"`](../kinds/servo-tracking.md) |
+| `Cert.Control.SlidingMode` | [`"sliding-mode"`](../kinds/sliding-mode.md) |
+| `Cert.Control.SmallGain` | [`"dlti-small-gain"`](../kinds/dlti-small-gain.md) |
+| `Cert.Core.AutoCoord` | Finding new coordinates for a trajectory |
+| `Cert.Core.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
+| `Cert.Core.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
+| `Cert.Core.Buckling` | Buckling certificates (JSON) |
+| `Cert.Core.BucklingModes` | [`"buckling"`](../kinds/buckling.md) |
+| `Cert.Core.Combinations` | [`"combinations"`](../kinds/combinations.md) |
+| `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
+| `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
+| `Cert.Core.Dynamics.Lyapunov.DwellTime` | [`"dlti-dwell-time"`](../kinds/dlti-dwell-time.md) |
+| `Cert.Core.Dynamics.Lyapunov.SOS` | [`"sos-lyapunov"`](../kinds/sos-lyapunov.md), [`"sos-region"`](../kinds/sos-region.md) |
+| `Cert.Core.Dynamics.Lyapunov.SOSDiscrete` | [`"dt-sos-lyapunov"`](../kinds/dt-sos-lyapunov.md) |
+| `Cert.Core.Dynamics.Lyapunov` | [`"dlti-lyapunov"`](../kinds/dlti-lyapunov.md), [`"dlti-switched-lyapunov"`](../kinds/dlti-switched-lyapunov.md), [`"ctlti-lyapunov"`](../kinds/ctlti-lyapunov.md) |
+| `Cert.Core.Equations` | [`"equations"`](../kinds/equations.md) |
+| `Cert.Core.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
+| `Cert.Core.FlowBalance` | [`"flow-network-balance"`](../kinds/flow-network-balance.md) |
+| `Cert.Core.FormulaCases` | [`"formula-cases"`](../kinds/formula-cases.md) |
+| `Cert.Core.LinearProgram` | [`"lp-optimal"`](../kinds/lp-optimal.md) |
+| `Cert.Core.LinearSystem` | [`"linear-system"`](../kinds/linear-system.md) |
+| `Cert.Core.ModalCombination` | [`"modal-combination"`](../kinds/modal-combination.md) |
+| `Cert.Core.ModeFrequencies` | [`"mode-frequencies"`](../kinds/mode-frequencies.md) |
+| `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
+| `Cert.Core.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
+| `Cert.Core.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
+| `Cert.Core.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
+| `Cert.Core.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
+| `Cert.Core.Robust` | [`"robust"`](../kinds/robust.md) |
+| `Cert.Core.Root` | [`"root"`](../kinds/root.md) |
+| `Cert.Core.SparseSystem` | [`"sparse-system"`](../kinds/sparse-system.md) |
+| `Cert.Core.SparseSystemRead` | Reading sparse system certificates (no Mathlib) |
+| `Cert.Core.SteamBalance` | [`"boiler"`](../kinds/boiler.md), [`"turbine"`](../kinds/boiler.md), [`"wet-turbine"`](../kinds/wet-steam.md) |
+| `Cert.Core.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
+| `Cert.Core.TriError` | [`"tri-error"`](../kinds/tri-error.md) |
+| `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
+| `Cert.Core.Water` | [`"water"`](../kinds/water.md) |
+| `Cert.Core.WetSteam` | [`"wet-steam"`](../kinds/wet-steam.md) |
+| `Cert.Electrical.Cable.VoltageDrop` | [`"cables"`](../kinds/cables.md) |
+| `Cert.Electrical.Circuits.Network` | [`"circuit"`](../kinds/circuit.md) |
+| `Cert.Electrical.Power.ACGrid` | [`"ac-grid"`](../kinds/ac-grid.md) |
+| `Cert.Electrical.Power.CircuitTopology` | [`"circuit-topology"`](../kinds/circuit-topology.md) |
+| `Cert.Electrical.Power.DCPowerFlow` | [`"dc-power-flow"`](../kinds/dc-power-flow.md) |
+| `Cert.Electrical.Power.Photovoltaic` | [`"pv-string"`](../kinds/pv-string.md) |
+| `Cert.Electrical.Power.Storage` | [`"storage"`](../kinds/storage.md) |
+| `Cert.Electronics.Amplifier` | [`"amplifier"`](../kinds/amplifier.md) |
+| `Cert.Electronics.Arithmetic` | [`"logic-arithmetic"`](../kinds/logic-arithmetic.md) |
+| `Cert.Electronics.Divider` | [`"divider"`](../kinds/divider.md) |
+| `Cert.Electronics.Equivalence` | [`"logic-equivalence"`](../kinds/logic-equivalence.md) |
+| `Cert.Electronics.Logic` | [`"logic"`](../kinds/logic.md) |
+| `Cert.Electronics.LogicLevels` | [`"logic-levels"`](../kinds/logic-levels.md) |
+| `Cert.Electronics.Netlist` | [`"logic-schematic"`](../kinds/logic-schematic.md) |
+| `Cert.Electronics.Property` | [`"logic-property"`](../kinds/logic-property.md) |
+| `Cert.Environmental.HazardQuotient` | [`"hazard"`](../kinds/hazard.md) |
+| `Cert.Environmental.Recycling` | [`"recycling"`](../kinds/recycling.md) |
+| `Cert.Environmental.Runoff` | [`"runoff"`](../kinds/runoff.md) |
+| `Cert.EnvironmentalBiotech.Biogas` | [`"biogas"`](../kinds/biogas.md) |
+| `Cert.EnvironmentalBiotech.Bioremediation` | [`"remediation"`](../kinds/remediation.md) |
+| `Cert.EnvironmentalBiotech.Compost` | [`"compost"`](../kinds/compost.md) |
+| `Cert.Fields` | The fields of each certificate kind |
+| `Cert.Finance.BreakEven` | [`"break-even"`](../kinds/break-even.md) |
+| `Cert.Finance.CashFlow` | [`"cash-flow"`](../kinds/cash-flow.md) |
+| `Cert.Finance.Loan` | [`"loan"`](../kinds/loan.md) |
+| `Cert.FluidThermal.Fluid.Pump` | [`"pump"`](../kinds/pump.md) |
+| `Cert.FluidThermal.Fluid.Turbulent` | [`"pipe-loss"`](../kinds/pipe-loss.md) |
+| `Cert.FluidThermal.Heat.HeatExchanger` | [`"heat-exchanger"`](../kinds/heat-exchanger.md) |
+| `Cert.Geomatic.Contour` | [`"contour"`](../kinds/contour.md) |
+| `Cert.Geomatic.Shoelace` | [`"parcel-area"`](../kinds/parcel-area.md) |
+| `Cert.Geomatic.Traverse` | [`"traverse"`](../kinds/traverse.md) |
+| `Cert.IndustrialBiotech.Aeration` | [`"aeration"`](../kinds/aeration.md) |
+| `Cert.IndustrialBiotech.PCR` | [`"pcr"`](../kinds/pcr.md) |
+| `Cert.IndustrialBiotech.Sterilization` | [`"sterilization"`](../kinds/sterilization.md) |
+| `Cert.Manufacturing.Capability` | [`"machines"`](../kinds/machines.md) |
+| `Cert.Manufacturing.DimensionChain` | [`"dimension-chain"`](../kinds/dimension-chain.md) |
+| `Cert.Manufacturing.FeatureControl` | [`"feature-control"`](../kinds/feature-control.md) |
+| `Cert.Manufacturing.Quality` | [`"sampling"`](../kinds/sampling.md) |
+| `Cert.Manufacturing.Queue` | [`"queue"`](../kinds/queue.md) |
+| `Cert.Manufacturing.Schedule` | [`"schedule"`](../kinds/schedule.md) |
+| `Cert.Maritime.Deadweight` | [`"deadweight"`](../kinds/deadweight.md) |
+| `Cert.Maritime.Floating` | [`"floating"`](../kinds/floating.md) |
+| `Cert.Maritime.FreshWater` | [`"draught"`](../kinds/draught.md) |
+| `Cert.Materials.Fatigue` | [`"fatigue"`](../kinds/fatigue.md) |
+| `Cert.Materials.Fracture` | [`"crack"`](../kinds/crack.md) |
+| `Cert.Materials.ThermalShock` | [`"thermal-shock"`](../kinds/thermal-shock.md) |
+| `Cert.Mechanical.Machine.Bearing` | [`"bearing"`](../kinds/bearing.md) |
+| `Cert.Mechanical.Machine.Bolts` | [`"bolts"`](../kinds/bolts.md) |
+| `Cert.Mechanical.Machine.Fits` | [`"fit"`](../kinds/fit.md) |
+| `Cert.Mechanical.Machine.Group` | [`"joint-group"`](../kinds/joint-group.md) |
+| `Cert.Mechanical.Machine.Spring` | [`"spring"`](../kinds/spring.md) |
+| `Cert.Mechanical.Machine.Tools` | [`"tools"`](../kinds/tools.md) |
+| `Cert.Mechanical.Pressure.ThinVessel` | [`"vessel"`](../kinds/vessel.md) |
+| `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
+| `Cert.Mechanical.Vibration.Decay` | [`"vibration-decay"`](../kinds/vibration-decay.md) |
+| `Cert.Mechanical.Vibration.Forced` | [`"forced-vibration"`](../kinds/forced-vibration.md) |
+| `Cert.Mechanical.Vibration.Frequency` | [`"vibration-frequency"`](../kinds/vibration-frequency.md) |
+| `Cert.Nanotechnology.AtomicLayer` | [`"ald"`](../kinds/ald.md) |
+| `Cert.Nanotechnology.Bragg` | [`"bragg"`](../kinds/bragg.md) |
+| `Cert.Nanotechnology.Landauer` | [`"landauer"`](../kinds/landauer.md) |
+| `Cert.OtherEngineering.Conveyor` | [`"conveyor"`](../kinds/conveyor.md) |
+| `Cert.OtherEngineering.Irrigation` | [`"irrigation"`](../kinds/irrigation.md) |
+| `Cert.OtherEngineering.Sprayer` | [`"sprayer"`](../kinds/sprayer.md) |
+| `Cert.Practice.Assembly` | [`"assembly"`](../kinds/assembly.md) |
+| `Cert.Practice.Availability` | [`"availability"`](../kinds/availability.md) |
+| `Cert.Practice.Budget` | [`"budget"`](../kinds/budget.md) |
+| `Cert.Practice.CalibrationChain` | [`"calibration-chain"`](../kinds/calibration-chain.md) |
+| `Cert.Practice.Contingency` | [`"risk-reserve"`](../kinds/risk-reserve.md) |
+| `Cert.Practice.Derating` | [`"derating"`](../kinds/derating.md) |
+| `Cert.Practice.EndOfLife` | [`"end-of-life"`](../kinds/end-of-life.md) |
+| `Cert.Practice.FMEA` | [`"fmea"`](../kinds/fmea.md) |
+| `Cert.Practice.FaultSpread` | [`"fault-spread"`](../kinds/fault-spread.md) |
+| `Cert.Practice.Margin` | [`"capacity"`](../kinds/capacity.md) |
+| `Cert.Practice.MixUps` | [`"mix-ups"`](../kinds/mix-ups.md) |
+| `Cert.Practice.OperatingRange` | [`"operating-range"`](../kinds/operating-range.md) |
+| `Cert.Practice.Requirements` | [`"requirements"`](../kinds/requirements.md) |
+| `Cert.Practice.Risk` | [`"risk"`](../kinds/risk.md) |
+| `Cert.Practice.SinglePoints` | [`"single-points"`](../kinds/single-points.md) |
+| `Cert.Practice.SpannerSwing` | [`"spanner-swing"`](../kinds/spanner-swing.md) |
+| `Cert.Practice.Spares` | [`"spares"`](../kinds/spares.md) |
+| `Cert.Practice.Testability` | [`"testability"`](../kinds/testability.md) |
+| `Cert.Practice.ToolRoom` | [`"tool-room"`](../kinds/tool-room.md) |
+| `Cert.Practice.TradeOff` | [`"trade-off"`](../kinds/trade-off.md) |
+| `Cert.Practice.UncertaintyBudget` | [`"uncertainty-budget"`](../kinds/uncertainty-budget.md) |
+| `Cert.Registry` | Registry of certificate kinds |
+| `Cert.Resources.Nuclear.Containment` | [`"containment"`](../kinds/containment.md) |
+| `Cert.Resources.Nuclear.CoreCooling` | [`"core-cooling"`](../kinds/core-cooling.md) |
+| `Cert.Resources.Nuclear.Decay` | [`"radioactive-decay"`](../kinds/radioactive-decay.md) |
+| `Cert.Resources.Nuclear.KEff` | [`"k-eff-bounds"`](../kinds/k-eff-bounds.md) |
+| `Cert.Resources.Nuclear.PressureEquipment` | [`"nuclear-steel"`](../kinds/nuclear-steel.md), [`"main-circuit"`](../kinds/nuclear-steel.md) |
+| `Cert.Resources.Nuclear.SteamGenerator` | [`"steam-generator"`](../kinds/steam-generator.md) |
+| `Cert.Resources.Nuclear.Validation` | [`"k-eff-validation"`](../kinds/k-eff-validation.md) |
+| `Cert.Resources.Nuclear.WorkerDose` | [`"worker-dose"`](../kinds/worker-dose.md) |
+| `Cert.Sha256` | SHA-256 of a certificate file |
 
-1821 theorems in about 63,100 lines of Lean (`scripts/module_stats.py`). CI audits the axioms of all ~4,700
-declarations (`scripts/CheckAxioms.lean`).
+`scripts/module_stats.py` counts the theorems and lines of Lean; CI audits the axioms of every declaration (`scripts/CheckAxioms.lean`).

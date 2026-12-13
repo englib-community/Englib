@@ -35,6 +35,11 @@ One temperature for the whole planet (zero-dimensional model).
 
 energy balance, albedo, climate, planetary
 
+## Summary
+
+- Contents: temperature of a planet
+- Results: **a brighter planet (higher albedo) is cooler**
+
 ## Field
 
 ANZSRC 2020 `401103`

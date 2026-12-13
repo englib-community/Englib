@@ -39,6 +39,11 @@ easily they break down.
 
 composting, carbon to nitrogen ratio, mixing
 
+## Summary
+
+- Contents: C:N ratio of a compost mix
+- Results: **a mix has C:N at most `r` exactly when `∑ mᵢ (cᵢ − r nᵢ) ≤ 0`**
+
 ## Field
 
 ANZSRC 2020 `410399`

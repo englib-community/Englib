@@ -35,6 +35,11 @@ Linear, quasi-static; charge leakage (sensors drift under a constant force) is n
 
 piezoelectric, sensor, actuator, functional materials
 
+## Summary
+
+- Contents: piezoelectric sensors
+- Results: charge proportional to force; **a stack of `n` layers moves `n` times further**
+
 ## Field
 
 ANZSRC 2020 `401605`

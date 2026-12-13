@@ -35,6 +35,11 @@ Sources that are not coherent (their intensities add). Free field, point sources
 
 decibel, sound level, noise, inverse square law
 
+## Summary
+
+- Contents: adding noise levels in decibels
+- Results: **two equal sources: +10 log₁₀ 2 dB**; doubling the distance: −20 log₁₀ 2 dB
+
 ## Field
 
 ANZSRC 2020 `401701`

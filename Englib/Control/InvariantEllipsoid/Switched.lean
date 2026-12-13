@@ -41,6 +41,12 @@ case, nothing is claimed outside the ellipsoid.
 
 switched system, invariant ellipsoid, bounded disturbance, actuator saturation, jitter
 
+## Summary
+
+- Contents: the same for a closed loop that changes among several modes at every step, with
+  disturbances
+- Results: **the ellipsoid and every limit hold for every switching sequence**
+
 ## Field
 
 ANZSRC 2020 `400705`

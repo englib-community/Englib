@@ -37,6 +37,11 @@ Defects independent and uniform; clustered defects give higher yields (negative 
 
 nanomanufacturing, yield, defect density, Poisson
 
+## Summary
+
+- Contents: yield of chips (Poisson defects)
+- Results: **a die twice as large has the square of the yield**
+
 ## Field
 
 ANZSRC 2020 `401806`

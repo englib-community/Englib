@@ -61,6 +61,13 @@ be there (ring mains, meshed networks) are not covered.
 
 one-line diagram, radial network, protection, Kirchhoff, cable rating
 
+## Summary
+
+- Contents: one-line diagrams: fed, protected, no loops
+- Results: **every load fed and behind a breaker or fuse**; **in a radial network each cable carries
+  at most the sum of the loads it feeds**, for any phase angles; every cable rated at least the
+  nearest device upstream
+
 ## Field
 
 ANZSRC 2020 `400805`

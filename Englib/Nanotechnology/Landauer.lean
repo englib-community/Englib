@@ -39,6 +39,11 @@ Coherent transport at low voltage and low temperature.
 
 molecular electronics, Landauer, conductance quantum, transmission
 
+## Summary
+
+- Contents: conductance of a molecular junction (Landauer)
+- Results: **a junction with `N` channels conducts at most `N G₀`**
+
 ## Field
 
 ANZSRC 2020 `401802`

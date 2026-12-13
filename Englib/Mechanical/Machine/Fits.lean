@@ -48,6 +48,11 @@ catalog is `secondary`: still to be checked against ISO 286-2.
 
 fit, tolerance, ISO 286, hole, shaft, clearance, interference, catalog
 
+## Summary
+
+- Contents: hole and shaft fits (H7/g6, …), 0 to 120 mm (catalog)
+- Results: **any pair made within limits has a gap in the computed range**
+
 ## Field
 
 ANZSRC 2020 `401707`

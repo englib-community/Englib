@@ -36,6 +36,11 @@ Whole numbers of D-values. The factor 10 is the definition of the D-value. First
 
 sterilization, D-value, log reduction
 
+## Summary
+
+- Contents: decimal reductions in sterilization
+- Results: **after `n` decimal reductions `N₀ / 10ⁿ` survive; more reductions, fewer survivors**
+
 ## Field
 
 ANZSRC 2020 `310699`

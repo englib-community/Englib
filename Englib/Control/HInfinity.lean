@@ -60,6 +60,13 @@ continuous-time version is future work.
 
 H-infinity, bounded-real lemma, dissipation inequality, energy gain, performance, certificate
 
+## Summary
+
+- Contents: performance: how much a system amplifies a disturbance (energy gain, `H∞`), bounded-real
+  certificates
+- Results: **dissipation inequality**; from rest, `Σ |z|² ≤ γ² Σ |w|²` for every disturbance and
+  horizon
+
 ## Field
 
 ANZSRC 2020 `400705`

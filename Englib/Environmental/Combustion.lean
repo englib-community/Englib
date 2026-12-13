@@ -37,6 +37,12 @@ for carbon and 44.009 for CO₂).
 
 emissions, carbon dioxide, combustion
 
+## Summary
+
+- Contents: CO₂ from burning fuel
+- Results: **burning `m` of fuel stays within an emission cap `E` exactly when `m ≤ E M_C / (c
+  M_CO₂)`**
+
 ## Field
 
 ANZSRC 2020 `401101`

@@ -36,6 +36,11 @@ Constant resistivity; real composites also change their resistivity.
 
 wearable materials, stretchable electronics, strain sensor, gauge factor
 
+## Summary
+
+- Contents: stretchable conductors for wearables
+- Results: **stretched `s` times at constant volume, the resistance grows `s²` times**
+
 ## Field
 
 ANZSRC 2020 `401611`

@@ -62,6 +62,12 @@ to every network model built on them, including approximate solutions.
 ## Tags
 
 network, flow, conservation, Kirchhoff's current law, continuity, Tellegen
+
+## Summary
+
+- Contents: flows on graphs, continuity (Kirchhoff's current law), directed walks
+- Results: **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows,
+  **weak duality along walks**
 -/
 
 @[expose] public section

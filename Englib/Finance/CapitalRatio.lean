@@ -39,6 +39,11 @@ One ratio only; real rules add buffers, leverage and liquidity ratios.
 
 banking, capital adequacy, risk-weighted assets
 
+## Summary
+
+- Contents: capital ratio of a bank
+- Results: **the ratio is met exactly while the risk-weighted assets stay below `C / k`**
+
 ## Field
 
 ANZSRC 2020 `350204`

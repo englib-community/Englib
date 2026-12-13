@@ -39,6 +39,11 @@ country.
 
 voltage drop, cable sizing, conductor
 
+## Summary
+
+- Contents: voltage drop in a cable
+- Results: **the cable is within the drop limit exactly when its section is at least `minSection`**
+
 ## Field
 
 ANZSRC 2020 `400899`

@@ -38,6 +38,11 @@ First-order decay with a constant rate; temperature, nutrients and oxygen change
 
 bioremediation, first-order decay, half-life
 
+## Summary
+
+- Contents: cleaning soil with microbes
+- Results: **the time found brings the pollution down to the target**
+
 ## Field
 
 ANZSRC 2020 `410303`

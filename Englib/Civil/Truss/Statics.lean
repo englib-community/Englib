@@ -60,6 +60,11 @@ Maxwell's count is not sufficient; the exact criterion (full row rank of
 
 equilibrium matrix, statics matrix, virtual work, Maxwell's rule
 
+## Summary
+
+- Contents: equilibrium matrix `A`, statics matrix `[A ∣ E]`
+- Results: **virtual work**, **Maxwell's rule proved necessary**, mechanism detection
+
 ## Field
 
 ANZSRC 2020 `400510`

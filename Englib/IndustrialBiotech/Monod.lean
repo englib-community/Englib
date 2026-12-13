@@ -36,6 +36,11 @@ One limiting substrate; no inhibition.
 
 industrial microbiology, Monod, growth rate, yield
 
+## Summary
+
+- Contents: microbial growth (Monod)
+- Results: **growth never exceeds `μmax`; half of it at `S = Ks`**
+
 ## Field
 
 ANZSRC 2020 `310605`

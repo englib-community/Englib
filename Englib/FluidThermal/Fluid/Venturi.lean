@@ -37,6 +37,11 @@ The discharge coefficient `Cd` comes from calibration or a standard for the devi
 
 venturi, orifice plate, flow measurement, discharge coefficient
 
+## Summary
+
+- Contents: measuring flow with a venturi or an orifice
+- Results: **four times the pressure difference, twice the flow**
+
 ## Field
 
 ANZSRC 2020 `401205`

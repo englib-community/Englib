@@ -37,6 +37,11 @@ separate checks.
 
 naval architecture, deadweight, cargo
 
+## Summary
+
+- Contents: deadweight and cargo capacity
+- Results: **a cargo fits exactly when lightship + consumables + cargo ≤ displacement**
+
 ## Field
 
 ANZSRC 2020 `401502`

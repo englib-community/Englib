@@ -38,6 +38,11 @@ the range with exact fractions.
 ## Tags
 
 root, nonlinear equation, intermediate value theorem, bisection, continuity
+
+## Summary
+
+- Contents: roots of nonlinear equations
+- Results: **formulas are continuous where their range exists; a sign change means a root**
 -/
 
 @[expose] public section

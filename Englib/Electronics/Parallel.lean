@@ -35,6 +35,11 @@ The cost of communication between processors is ignored, so real speed-ups are l
 
 Amdahl's law, parallel computing, speed-up
 
+## Summary
+
+- Contents: running a program on many processors
+- Results: **Amdahl: the serial part caps the speed-up**
+
 ## Field
 
 ANZSRC 2020 `400903`

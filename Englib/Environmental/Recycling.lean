@@ -36,6 +36,11 @@ Mass only, not the quality of the recycled material.
 
 recycling, waste, circular economy
 
+## Summary
+
+- Contents: recycling rate
+- Results: **if every stream recycles at least a rate `t`, so does the whole**
+
 ## Field
 
 ANZSRC 2020 `401106`

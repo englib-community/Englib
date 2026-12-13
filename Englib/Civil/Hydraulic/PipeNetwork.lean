@@ -61,6 +61,12 @@ the friction factor on the Reynolds number are outside the statement.
 
 hydraulics, pipe network, water distribution, continuity, head loss
 
+## Summary
+
+- Contents: water distribution networks: reservoirs, demands, a named head-loss law
+- Results: **mass balance**, **power balance**, dissipation bound, certified flow direction, for
+  states with an explicit energy tolerance
+
 ## Field
 
 ANZSRC 2020 `400513`

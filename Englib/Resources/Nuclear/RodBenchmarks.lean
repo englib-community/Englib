@@ -44,6 +44,11 @@ Program and data are old (1997); results of another code are refused.
 
 nuclear engineering, validation, benchmark, light water reactor, range of applicability
 
+## Summary
+
+- Contents: 25 published experiments with light water reactor rods
+- Results: worst bias; **refused outside the range**
+
 ## Field
 
 ANZSRC 2020 `401906`

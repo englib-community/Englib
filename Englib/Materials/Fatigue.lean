@@ -40,6 +40,11 @@ curve are evidence. Corrosion, welds and mean stress must be in the tests that g
 
 fatigue, Basquin, Palmgren-Miner, range of validity
 
+## Summary
+
+- Contents: repeated loads (Basquin, Palmgren-Miner)
+- Results: exact damage; **refused outside the tests**
+
 ## Field
 
 ANZSRC 2020 `401699`

@@ -35,6 +35,11 @@ The index must match the kind of work.
 
 building industry, cost index, escalation
 
+## Summary
+
+- Contents: updating costs with a price index
+- Results: **updating in two steps is the same as in one**
+
 ## Field
 
 ANZSRC 2020 `330203`

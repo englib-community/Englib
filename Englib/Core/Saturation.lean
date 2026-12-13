@@ -50,6 +50,11 @@ and `Englib.EnvironmentalBiotech` (microbial growth).
 ## Tags
 
 Michaelis–Menten, Monod, saturation kinetics, half-saturation constant
+
+## Summary
+
+- Contents: saturation kinetics `a s / (K + s)`
+- Results: bounds, monotonicity, half-saturation, inverse, double-reciprocal form
 -/
 
 @[expose] public section

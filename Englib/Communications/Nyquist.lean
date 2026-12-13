@@ -35,6 +35,11 @@ Noiseless channel: noise limits the number of levels (Shannon).
 
 data communications, Nyquist, bit rate
 
+## Summary
+
+- Contents: Nyquist bit rate
+- Results: **a noiseless channel of bandwidth `B` with `2ᵏ` levels carries up to `2 B k` bit/s**
+
 ## Field
 
 ANZSRC 2020 `400602`

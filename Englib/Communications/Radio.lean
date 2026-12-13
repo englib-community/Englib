@@ -34,6 +34,11 @@ Free space, far from the antennas: no ground, walls, rain nor noise model.
 
 radio, Friis, link budget, range
 
+## Summary
+
+- Contents: radio links
+- Results: range; twice as far, a quarter of the power
+
 ## Field
 
 ANZSRC 2020 `400608`

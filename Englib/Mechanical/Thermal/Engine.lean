@@ -36,6 +36,11 @@ Ideal gas, no friction, no heat lost; real engines reach less.
 
 engine, Otto, Brayton, efficiency
 
+## Summary
+
+- Contents: petrol engines, gas turbines
+- Results: efficiency; **compression that gives the most work**
+
 ## Field
 
 ANZSRC 2020 `401703`

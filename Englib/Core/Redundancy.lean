@@ -34,6 +34,11 @@ Common-cause failures are covered only through declared supports.
 ## Tags
 
 redundancy, single failure criterion, reliability, common cause
+
+## Summary
+
+- Contents: redundancy, single failure
+- Results: `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n`
 -/
 
 @[expose] public section

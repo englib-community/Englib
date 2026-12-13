@@ -49,6 +49,12 @@ forces (second order) are not covered.
 
 space frame, rigid joint, equilibrium, static theorem, interaction, torsion
 
+## Summary
+
+- Contents: frames in three dimensions with rigid joints; member axes without square roots
+- Results: global balance of forces and moments; **strength everywhere in every member** (axial, two
+  shears, torque, two bending moments) from checks at its ends
+
 ## Field
 
 ANZSRC 2020 `400510`

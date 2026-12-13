@@ -46,6 +46,13 @@ polynomial, in one step, instead of rewriting the adder gate by gate.
 
 multiplier verification, final stage adder, carry look-ahead, SAT, LRAT, algebraic verification
 
+## Summary
+
+- Contents: fast adders inside arithmetic circuits
+- Results: **a group of gates claimed to be an adder adds** (`s + 2^n · cout = a + b + cin`), by a
+  checked SAT proof against a ripple-carry adder that is itself proved by algebra; then multipliers
+  with a carry look-ahead or prefix final adder are proved
+
 ## Field
 
 ANZSRC 2020 `400902`

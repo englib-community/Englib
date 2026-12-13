@@ -33,6 +33,11 @@ Constant waste flow and density; cover soil and settlement are not included.
 
 landfill, recycling, waste management
 
+## Summary
+
+- Contents: how long a landfill lasts
+- Results: **recycling more makes the landfill last longer**
+
 ## Field
 
 ANZSRC 2020 `401106`

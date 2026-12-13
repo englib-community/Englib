@@ -44,6 +44,11 @@ The side forces are given: **no seismic standard is checked**. Elastic, no secon
 
 earthquake, storey, drift
 
+## Summary
+
+- Contents: buildings shaken sideways
+- Results: storeys strong and stiff enough; **bound of the sway**
+
 ## Field
 
 ANZSRC 2020 `400506`

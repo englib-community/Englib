@@ -68,6 +68,13 @@ above, without noise (`Englib.Control.HTwo` treats white noise as impulses).
 
 LQR, linear-quadratic regulator, optimal control, Riccati inequality, optimality gap, certificate
 
+## Summary
+
+- Contents: optimal state feedback (linear-quadratic regulator): the cost `Σ xᵀQx + uᵀRu` of a gain
+  `u = F x`, bounds from three matrix inequalities
+- Results: the gain costs **at most `x₀ᵀPx₀`**; **no input sequence costs less than `x₀ᵀPl x₀`**
+  (with its end state); so **within `1 + gap` of the best**
+
 ## Field
 
 ANZSRC 2020 `400705`

@@ -37,6 +37,13 @@ of the degrees: keep both small.
 ## Tags
 
 sum of squares, polynomial map, discrete time, region of attraction, Lyapunov function
+
+## Summary
+
+- Contents: polynomial Lyapunov functions for `x[k+1] = f(x[k])` with `f` polynomial (`V`, `ε`, `ρ`,
+  a level and a multiplier, three Gram forms; `V∘f` computed exactly by substitution)
+- Results: `V(f(x)) ≤ ρ V(x)` in the region, **every motion that starts in it stays there**, `x[k]ᵢ²
+  ≤ ρᵏ V(x[0])/ε`, **convergence to 0** when `ρ < 1`; global without multiplier
 -/
 
 @[expose] public section

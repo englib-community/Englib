@@ -51,6 +51,12 @@ step, with the flip-flops paired one to one.
 
 equivalence checking, miter, SAT, LRAT, netlist, logic
 
+## Summary
+
+- Contents: equivalence of two netlists
+- Results: **the same outputs and next state for every input and state**, from a SAT solver's proof
+  checked by Lean's verified LRAT checker
+
 ## Field
 
 ANZSRC 2020 `400902`

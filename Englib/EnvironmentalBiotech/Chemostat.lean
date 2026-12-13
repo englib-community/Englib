@@ -47,6 +47,11 @@ covered. The Monod function is `Englib.saturation` (`Core.Saturation`).
 
 chemostat, Monod kinetics, washout, biological treatment
 
+## Summary
+
+- Contents: chemostat with Monod kinetics
+- Results: steady states; biomass survives **iff** `D < μ(S_in)` (**washout** criterion)
+
 ## Field
 
 ANZSRC 2020 `410399`

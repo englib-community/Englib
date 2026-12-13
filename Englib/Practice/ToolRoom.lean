@@ -42,6 +42,11 @@ along `x`: not every pair.
 
 tool access, clearance, socket, assembly, maintenance, sweep
 
+## Summary
+
+- Contents: room for a socket or key over each bolt
+- Results: **no obstacle in the tool's way, enough height**; checked without comparing every pair
+
 ## Field
 
 ANZSRC 2020 `401005`

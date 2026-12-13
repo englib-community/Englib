@@ -50,6 +50,12 @@ that touch do not prove that the shapes inside them touch.
 
 BIM, IFC, references, load path, foundation, graph
 
+## Summary
+
+- Contents: references in building models (BIM)
+- Results: **every reference holds** (storeys, hosts, supports); **every structural element has a
+  load path to a foundation**
+
 ## Field
 
 ANZSRC 2020 `330204`

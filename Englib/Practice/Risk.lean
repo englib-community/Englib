@@ -44,6 +44,11 @@ part of its own. Each cause is a set of parts that must all fail.
 
 risk, fault tree, cut set
 
+## Summary
+
+- Contents: accidents with several causes
+- Results: **bound of the chance**
+
 ## Field
 
 ANZSRC 2020 `401005`

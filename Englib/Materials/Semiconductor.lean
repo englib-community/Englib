@@ -34,6 +34,11 @@ Equilibrium, all impurities active, low densities.
 
 semiconductor, doping, carriers
 
+## Summary
+
+- Contents: semiconductors
+- Results: number of carriers
+
 ## Field
 
 ANZSRC 2020 `401604`

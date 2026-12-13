@@ -38,6 +38,11 @@ Same acceleration and deceleration; jerk is not limited.
 
 motion profile, trapezoidal, robot, servo axis
 
+## Summary
+
+- Contents: moving a robot axis from A to B
+- Results: **the trapezoidal move covers exactly the distance**; it needs `d ≥ v²/a`
+
 ## Field
 
 ANZSRC 2020 `400707`

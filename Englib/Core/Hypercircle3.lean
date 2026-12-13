@@ -59,6 +59,12 @@ a face changes from held to insulated. Neighbouring bricks have the same value a
 
 What is not covered: a point where the slope blows up faster than this, for example inside a
 brick; a bound at each point.
+
+## Summary
+
+- Contents: finite element error on a solid made of bricks
+- Results: **the energy of the error of every exact solution is at most `η²`**, also when the slope
+  blows up along edges
 -/
 
 @[expose] public section

@@ -37,6 +37,11 @@ Constant values; equations are written on the whole time line, used from the sta
 
 transient, RC circuit, RL circuit, RLC circuit, time constant
 
+## Summary
+
+- Contents: switching on and off: capacitor, coil, RLC loop
+- Results: exponential approach, settling time, **stored energy never grows**
+
 ## Field
 
 ANZSRC 2020 `400802`

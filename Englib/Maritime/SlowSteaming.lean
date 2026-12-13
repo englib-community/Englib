@@ -38,6 +38,11 @@ weather. A slower voyage takes longer: the time cost is not counted.
 
 marine engineering, fuel, slow steaming
 
+## Summary
+
+- Contents: fuel of a voyage with the cube law
+- Results: **with fuel per hour `k V³`, a voyage uses `k V² d`: slower is cheaper**
+
 ## Field
 
 ANZSRC 2020 `401501`

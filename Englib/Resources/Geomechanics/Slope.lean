@@ -36,6 +36,11 @@ No water pressure, no earthquake; slopes given as gradients so that no trigonome
 
 slope stability, infinite slope, factor of safety, geomechanics
 
+## Summary
+
+- Contents: long natural slopes
+- Results: **a dry sand slope stands exactly when it is no steeper than its friction**
+
 ## Field
 
 ANZSRC 2020 `401902`

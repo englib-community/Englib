@@ -46,6 +46,11 @@ state the conductance of the dirty wall. Crossflow and several passes are not co
 
 heat exchanger, counterflow, logarithmic mean temperature difference, range of validity
 
+## Summary
+
+- Contents: two streams, parallel or counterflow
+- Results: logarithmic mean difference; **exact lower bound of the heat**; refused outside the tests
+
 ## Field
 
 ANZSRC 2020 `401299`

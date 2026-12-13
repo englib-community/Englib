@@ -36,6 +36,11 @@ Perfect gas with constant `γ`; at very high speeds the air dissociates and `γ`
 
 stagnation temperature, Mach number, hypersonic, aerothermodynamics
 
+## Summary
+
+- Contents: heating of very fast flight
+- Results: **at Mach 5 the air stopped on the nose is six times hotter** (in kelvin)
+
 ## Field
 
 ANZSRC 2020 `400106`

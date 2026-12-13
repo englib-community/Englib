@@ -33,6 +33,11 @@ not covered. `π` is replaced by a proved upper bound.
 
 fracture, crack, stress intensity, toughness
 
+## Summary
+
+- Contents: cracks
+- Results: exact check bounds the stress intensity
+
 ## Field
 
 ANZSRC 2020 `401699`

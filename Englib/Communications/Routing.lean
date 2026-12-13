@@ -36,6 +36,11 @@ Lengths are fixed (delay, cost, distance) and add up. Links that fail or fill up
 
 network, routing, shortest path
 
+## Summary
+
+- Contents: shortest routes
+- Results: **no route is shorter**
+
 ## Field
 
 ANZSRC 2020 `400604`

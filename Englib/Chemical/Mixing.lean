@@ -36,6 +36,11 @@ Ideal mixing (no reaction, no volume change; for temperatures, equal heat capaci
 
 mixing, weighted average, mass balance
 
+## Summary
+
+- Contents: mixing streams
+- Results: **a mix is never richer than its richest stream nor poorer than its poorest**
+
 ## Field
 
 ANZSRC 2020 `400499`

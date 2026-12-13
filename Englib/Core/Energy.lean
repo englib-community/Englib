@@ -44,6 +44,11 @@ Any ordered field, any finite index type. The results are the basis of the finit
 ## Tags
 
 potential energy, Maxwell–Betti, reciprocity, Clapeyron, stiffness matrix, finite elements
+
+## Summary
+
+- Contents: energy of linear structures
+- Results: **Maxwell–Betti**, **minimum potential energy**, Clapeyron
 -/
 
 @[expose] public section

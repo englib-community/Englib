@@ -48,6 +48,12 @@ matrices can make the state grow.
 ## Tags
 
 switched system, common Lyapunov function, arbitrary switching, jitter, certificate
+
+## Summary
+
+- Contents: switched systems `x[k+1] = A_{s(k)} x[k]`: one Lyapunov certificate common to every mode
+- Results: **exponential decay for every switching sequence**, per-state bounds, **convergence to
+  0**
 -/
 
 @[expose] public section

@@ -54,6 +54,15 @@ untrusted solver; Lean only checks the identities and the signs.
 ## Tags
 
 sum of squares, SOS, polynomial Lyapunov function, nonlinear system, Gram matrix, certificate
+
+## Summary
+
+- Contents: polynomial Lyapunov functions for `ẋ = f(x)` with `f` polynomial, by sums of squares
+  (`V`, `ε`, `α`, two Gram forms)
+- Results: `V(x(t)) ≤ e^{−2αt} V(x(0))` along every motion, **a bound on every state** `x(t)ᵢ² ≤
+  e^{−2αt} V(x(0))/ε`, **convergence to 0** when `α > 0`; with a level `c` and a multiplier
+  (`SOSRegionCert`), the same for **every motion that starts in the region** `V < c` (a region of
+  attraction; comparison lemma)
 -/
 
 @[expose] public section

@@ -37,6 +37,11 @@ Two rules to approximate `∫ f` from `a` to `b`, checked on polynomials whose i
 
 numerical integration, Simpson, trapezoid, quadrature
 
+## Summary
+
+- Contents: numerical integration
+- Results: **Simpson's rule is exact for cubics**; the trapezoid rule errs by `c (b − a)³ / 6`
+
 ## Field
 
 ANZSRC 2020 `401706`

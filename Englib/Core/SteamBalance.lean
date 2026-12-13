@@ -40,6 +40,11 @@ change of speed or height of the water. Wet steam (a mix of water and steam) is 
 ## Tags
 
 boiler, steam generator, turbine, heat balance, IAPWS-IF97
+
+## Summary
+
+- Contents: energy balances of boilers and turbines
+- Results: **heat matches the steam flow**, with water states proved in range
 -/
 
 @[expose] public section

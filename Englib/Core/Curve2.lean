@@ -42,6 +42,12 @@ differences of neighbouring part control values.
 ## Tags
 
 table, two inputs, bicubic Hermite interpolation, chart, Bernstein polynomial, blossom
+
+## Summary
+
+- Contents: tables of two inputs read on smooth curves (pump and heat pump charts)
+- Results: **on any box, the value and its slopes along both inputs stay within bounds from the
+  rows' curves; the table has no jumps**
 -/
 
 @[expose] public section

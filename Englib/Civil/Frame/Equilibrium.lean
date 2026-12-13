@@ -41,6 +41,11 @@ deflections on the forces (second order) are not covered.
 
 frame, rigid joint, equilibrium, static theorem, interaction
 
+## Summary
+
+- Contents: plane frames with rigid joints
+- Results: global balance; **strength everywhere in every member** from checks at its ends
+
 ## Field
 
 ANZSRC 2020 `400510`

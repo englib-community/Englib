@@ -35,6 +35,11 @@ Whole batches only.
 
 industrial biotechnology, fermentation, productivity
 
+## Summary
+
+- Contents: productivity of batch fermenters
+- Results: **a shorter turnaround between batches raises the productivity**
+
 ## Field
 
 ANZSRC 2020 `310699`

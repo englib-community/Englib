@@ -52,6 +52,12 @@ behaviour of the controlled system.
 
 input-to-state stability, disturbance, quantisation, ultimate bound,
 Lyapunov function
+
+## Summary
+
+- Contents: `x[k+1] = A x[k] + w[k]` with bounded `w` (rounding, quantisation)
+- Results: **input-to-state stability with an explicit ultimate bound**, and a tighter one for each
+  state
 -/
 
 @[expose] public section

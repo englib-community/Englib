@@ -64,6 +64,12 @@ Henneberg's type-II step; use a right inverse for those.
 
 Henneberg construction, method of joints, rigidity, assembly, certificate
 
+## Summary
+
+- Contents: assembly sequences (Henneberg type I, from the ground or relative to the rigid motions)
+- Results: a valid sequence leaves **no mechanism**, hence carries every load; certificates linear
+  in the truss size
+
 ## Field
 
 ANZSRC 2020 `400510`

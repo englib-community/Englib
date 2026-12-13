@@ -42,6 +42,11 @@ small. For `q < 0` the bounds come from `exp q = 1 / exp (−q)`. The two bounds
 ## Tags
 
 exponential, logarithm, Taylor series, interval arithmetic, verified bounds
+
+## Summary
+
+- Contents: exact bounds for `exp` and `log`
+- Results: **`expLo q ≤ eᑫ ≤ expHi q`, within about 10⁻¹⁵**
 -/
 
 @[expose] public section

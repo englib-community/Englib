@@ -36,6 +36,11 @@ Screening method; the reference dose and the exposure factors come from the agen
 
 hazard quotient, risk assessment, exposure, reference dose
 
+## Summary
+
+- Contents: health risk of a contaminant
+- Results: **the hazard quotient is at most 1 exactly below the computed safe concentration**
+
 ## Field
 
 ANZSRC 2020 `401104`

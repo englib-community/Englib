@@ -35,6 +35,11 @@ One period; discounting of later savings is in `Finance.DiscountedCashFlow`.
 
 carbon price, abatement cost, climate finance
 
+## Summary
+
+- Contents: is cutting emissions worth it at a carbon price
+- Results: **a project pays exactly when its cost per tonne is at most the carbon price**
+
 ## Field
 
 ANZSRC 2020 `350201`

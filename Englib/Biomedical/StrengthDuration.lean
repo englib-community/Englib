@@ -37,6 +37,11 @@ Empirical law; tissue and electrode properties are inside `Irh` and `c`.
 
 neural stimulation, strength-duration, chronaxie, rheobase
 
+## Summary
+
+- Contents: nerve stimulation pulses
+- Results: **at the chronaxie the current is twice the rheobase**; longer pulses need less current
+
 ## Field
 
 ANZSRC 2020 `400309`

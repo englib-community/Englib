@@ -38,6 +38,11 @@ A box test finds candidates; the real shapes inside the boxes are checked after.
 
 BIM, clash detection, bounding box, building information modelling
 
+## Summary
+
+- Contents: clash detection in building models (BIM)
+- Results: **two boxes share a point exactly when they overlap on every axis**
+
 ## Field
 
 ANZSRC 2020 `330204`

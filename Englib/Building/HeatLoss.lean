@@ -39,6 +39,11 @@ coefficient. Sun, people and the heat stored in walls are not counted. Data are 
 
 building, insulation, thermal resistance, heat loss, condensation
 
+## Summary
+
+- Contents: insulation and heating of buildings
+- Results: **the heating suffices** whenever it is no colder than planned; warm surfaces
+
 ## Field
 
 ANZSRC 2020 `330206`

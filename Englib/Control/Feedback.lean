@@ -52,6 +52,13 @@ supply it, the check `(1 - D K) M = 1` is exact arithmetic, and the matrices sta
 
 interconnection, series, parallel, feedback, block diagram
 
+## Summary
+
+- Contents: series, parallel, output feedback, a plant and a controller in a loop (also when outputs
+  read inputs directly, `D ≠ 0`)
+- Results: realisations agree with block-diagram semantics; with `D ≠ 0` the loop has **exactly
+  one** solution
+
 ## Field
 
 ANZSRC 2020 `400705`

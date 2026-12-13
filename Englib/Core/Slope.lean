@@ -41,6 +41,12 @@ refused.
 ## Tags
 
 slope, divided difference, mean value theorem, monotone, unique root, interval arithmetic
+
+## Summary
+
+- Contents: slopes of formulas between two points
+- Results: **the change is the slope range times the change of input; a range above 0 means only one
+  root, also with tables**
 -/
 
 @[expose] public section

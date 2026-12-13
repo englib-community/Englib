@@ -35,6 +35,11 @@ Geometry only: no tyre slip, no speed limit on the steering.
 
 pure pursuit, path tracking, autonomous vehicle, curvature
 
+## Summary
+
+- Contents: steering a robot or car to a point
+- Results: **the arc chosen passes exactly through the goal**
+
 ## Field
 
 ANZSRC 2020 `400703`

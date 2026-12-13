@@ -42,6 +42,11 @@ equilibrium constant given as an input. Species are either reactants or products
 
 equilibrium, mass action, extent of reaction
 
+## Summary
+
+- Contents: where a reaction stops
+- Results: **bracket of every equilibrium**
+
 ## Field
 
 ANZSRC 2020 `400408`

@@ -68,9 +68,9 @@ Actions for full runs.
 
 ## When changing things
 
-- New module: give it a `## Field` section, run `regen.py`, add a test in `Tests/`, update the
-  field's table in `docs/fields/`, `docs/organization.md`,
-  `docs/architecture.md`, and a fragment in `changelog.d/`.
+- New module: give it `## Summary` (its row in `docs/fields/`) and `## Field` sections, run
+  `regen.py`, add a test in `Tests/` and a fragment in `changelog.d/`. No shared file is edited
+  by hand.
 - New certificate kind: also its handler and help line at the end of its own checker module (copy
   the section of a similar module; `Check.lean` is never touched, `regen.py` updates the
   registry), schema (shared pieces from `schemas/common.schema.json`), its page

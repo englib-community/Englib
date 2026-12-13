@@ -29,6 +29,13 @@ a plane `x`, `y` or `z` = constant, and integrals over boxes.
 
 * `Poly3.hasFDerivAt_ev`: **the derivative of `p` has the parts `dx p`, `dy p` and `dz p`**.
 * `Poly3.integral_box`: **`intBox` is the integral over the box**.
+
+## Summary
+
+- Listed as: `Core.Poly3`, `Core.Div3`
+- Contents: polynomials in three variables; the divergence theorem on a box
+- Results: **the flow out of a box equals the integral of the divergence**, also for fields that
+  blow up along the box's edges
 -/
 
 @[expose] public section

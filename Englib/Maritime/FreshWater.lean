@@ -35,6 +35,11 @@ Wall-sided hull near the waterline (a usual approximation for small changes).
 
 maritime, draught, fresh water allowance, density
 
+## Summary
+
+- Contents: draught in fresh and in sea water
+- Results: **a ship sinks deeper when it sails from the sea into fresh water**
+
 ## Field
 
 ANZSRC 2020 `401599`

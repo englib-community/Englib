@@ -70,6 +70,13 @@ continuous-time version is `Englib.Control.Passivity.Continuous`.
 
 passivity, positive-real lemma, dissipation inequality, supply rate, storage function
 
+## Summary
+
+- Contents: passivity: a system that cannot create energy (force in, velocity out), with input and
+  output excesses `ν`, `ρ`
+- Results: `V(x⁺) ≤ V(x) + 2 w·z − ν|w|² − ρ|z|²`; from rest, **`0 ≤ Σ w · z`** for every input and
+  horizon
+
 ## Field
 
 ANZSRC 2020 `400705`

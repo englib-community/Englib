@@ -62,6 +62,12 @@ displacements, or how close a stable truss is to being a mechanism.
 
 static determinacy, mechanism, rigidity, Fredholm alternative, certificate
 
+## Summary
+
+- Contents: stability, determinacy, mechanisms
+- Results: right inverse ⇒ carries every load; mechanism ⇒ some load cannot be carried; over a field
+  **exactly one exists** (Fredholm alternative); determinate ⇔ carries every load ∧ `m + r = d n`
+
 ## Field
 
 ANZSRC 2020 `400510`

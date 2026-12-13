@@ -35,6 +35,11 @@ of thin parts are not covered.
 
 cross-section, second moment of area, bending stress, parallel axis theorem
 
+## Summary
+
+- Contents: cross-sections and bending stress
+- Results: the stresses balance the bending moment; parallel axis theorem
+
 ## Field
 
 ANZSRC 2020 `400510`

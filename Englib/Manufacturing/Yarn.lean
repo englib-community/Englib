@@ -36,6 +36,11 @@ Plying ignores the shortening by the twist.
 
 textile technology, yarn count, tex, denier
 
+## Summary
+
+- Contents: yarn counts (tex, denier, metric count)
+- Results: **denier is 9 times tex; tex times metric count is 1000**
+
 ## Field
 
 ANZSRC 2020 `401413`

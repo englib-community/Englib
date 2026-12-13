@@ -36,6 +36,11 @@ No load on the output.
 
 voltage divider, tolerance, worst case
 
+## Summary
+
+- Contents: voltage dividers with resistor tolerances
+- Results: **worst-case output bounds from the resistor tolerances**
+
 ## Field
 
 ANZSRC 2020 `400999`

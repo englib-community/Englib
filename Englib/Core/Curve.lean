@@ -51,6 +51,12 @@ bound gets tight as `[a, b]` gets small.
 ## Tags
 
 table, cubic Hermite interpolation, spline, Bernstein polynomial, blossom, data
+
+## Summary
+
+- Contents: tables read on smooth curves (cubic Hermite)
+- Results: **on any range, the curve lies between the lowest and highest control value of the part
+  read; its slope between those of its control polygon**
 -/
 
 @[expose] public section

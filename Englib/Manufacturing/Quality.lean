@@ -44,6 +44,11 @@ Parts are independent, and the batch is much larger than the sample. No standard
 
 quality, acceptance sampling, Chebyshev
 
+## Summary
+
+- Contents: quality control
+- Results: **both risks of a sampling plan**; Chebyshev
+
 ## Field
 
 ANZSRC 2020 `401409`

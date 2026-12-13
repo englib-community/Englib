@@ -34,6 +34,11 @@ source neutrons per generation.
 
 nuclear engineering, criticality, subcritical multiplication, k_eff
 
+## Summary
+
+- Contents: neutron generations with factor `k` and a source
+- Results: a margin below 1 **bounds the population for ever**; at `k ≥ 1` it grows without bound
+
 ## Field
 
 ANZSRC 2020 `401906`

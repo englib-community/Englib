@@ -35,6 +35,11 @@ is neglected.
 
 plate, deflection
 
+## Summary
+
+- Contents: clamped round plates
+- Results: **shape under pressure**
+
 ## Field
 
 ANZSRC 2020 `400510`

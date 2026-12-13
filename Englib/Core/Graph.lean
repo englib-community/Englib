@@ -42,6 +42,12 @@ there are only `n` vertices to mark.
 ## Tags
 
 graph, connectivity, decision procedure
+
+## Summary
+
+- Listed as: `Core.Graph` (Lean core only)
+- Contents: `Edge n`, `FinGraph n`, reachability
+- Results: **decidable connectivity**: the checker is sound and complete
 -/
 
 @[expose] public section

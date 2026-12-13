@@ -56,6 +56,12 @@ whose law has another structure needs more fields.
 
 nuclear engineering, radiation protection, dose limit, regulation, compliance
 
+## Summary
+
+- Contents: dose limits of workers, country as data; France: Code du travail R. 4451-6 to R. 4451-8
+- Results: monthly totals bound **every** period of consecutive months; compliance for a named
+  reading of the law
+
 ## Field
 
 ANZSRC 2020 `401906`

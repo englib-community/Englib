@@ -38,6 +38,11 @@ ductile metals, not brittle materials.
 
 plane stress, Mohr circle, principal stress, von Mises
 
+## Summary
+
+- Contents: stresses at a point
+- Results: **Mohr's circle**, principal stress, von Mises independent of the axes
+
 ## Field
 
 ANZSRC 2020 `401707`

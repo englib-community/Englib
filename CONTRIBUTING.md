@@ -81,7 +81,8 @@ whole library (as CI does): `lake env lean --run scripts/CheckAxioms.lean`.
 - [ ] commits signed off (`git commit -s`, Developer Certificate of Origin)
 - [ ] docstrings for all new public declarations, including scope/limitations
 - [ ] a test in `Tests/` (a `decide +kernel` example or a `#guard`)
-- [ ] docs updated (the field's page in `docs/fields/`, `docs/`, `CHANGELOG.md`)
+- [ ] the module's docstring has `## Summary` and `## Field` (its row in `docs/fields/` is
+      generated), a fragment in `changelog.d/`, and `python3 scripts/regen.py` was run
 - [ ] if the certificate format changed: its page `docs/kinds/<kind>.md`, the JSON
       schema, and all language examples updated
 

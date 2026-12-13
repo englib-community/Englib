@@ -140,9 +140,9 @@ lake test
 lake env lean scripts/Lint.lean
 ```
 
-6. Add your module to the table of its field in [`docs/fields/`](fields/core.md) and of the
-   [other pages that list modules](../CONTRIBUTING.md#pull-request-checklist), and a line to the
-   [changelog](../CHANGELOG.md).
+6. Give your module's docstring a `## Summary` (what it contains, what it proves: this becomes
+   its row in [`docs/fields/`](fields/core.md)), add a note in
+   [`changelog.d/`](../changelog.d/README.md), and run `python3 scripts/regen.py`.
 7. Save with `git commit -s`. The `-s` says that you have the right to share your work.
 8. Open a pull request. The project's computers run the checks again.
 

@@ -39,6 +39,11 @@ reactor, so large reactors are outside the range: they need tests of their own s
 
 containment, steam release, validation, test data, range of validity
 
+## Summary
+
+- Contents: three steam tests of a real containment
+- Results: the model never gives less than measured; other sizes refused
+
 ## Field
 
 ANZSRC 2020 `401906`

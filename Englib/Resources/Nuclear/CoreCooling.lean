@@ -47,6 +47,11 @@ Its other criteria (reactivity accidents, boiling crisis, overpressure) are not 
 
 nuclear engineering, emergency core cooling, LOCA, cladding, regulation
 
+## Summary
+
+- Contents: emergency core cooling criteria, country as data; United States: 10 CFR 50.46(b)
+- Results: exact checks leave only the criteria that need evidence
+
 ## Field
 
 ANZSRC 2020 `401906`

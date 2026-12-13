@@ -57,6 +57,13 @@ state that `z` does not see may grow).
 
 H2 norm, impulse response, output energy, observability Gramian, white noise, certificate
 
+## Summary
+
+- Contents: performance under random disturbances: the `H₂` norm (energy of the impulse responses,
+  mean square output under white noise)
+- Results: free motions: `Σ |z|² ≤ V(x₀)`; impulse responses: **total energy `≤ ν`** for every
+  horizon
+
 ## Field
 
 ANZSRC 2020 `400705`

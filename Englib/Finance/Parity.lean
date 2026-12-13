@@ -36,6 +36,11 @@ No fees, no default, same term for both rates.
 
 interest rate parity, forward rate, exchange rate, international finance
 
+## Summary
+
+- Contents: forward exchange rates (interest rate parity)
+- Results: **at the parity forward rate, investing at home or abroad gives the same**
+
 ## Field
 
 ANZSRC 2020 `350207`

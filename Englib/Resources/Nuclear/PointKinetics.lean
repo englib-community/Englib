@@ -38,6 +38,12 @@ stability are not covered. Only the slow root `ω > −λ_i` is studied.
 
 nuclear engineering, point kinetics, inhour equation, delayed neutrons, feedback
 
+## Summary
+
+- Contents: point kinetics with delayed neutrons, power feedback
+- Results: inhour solutions solve the equations; power grows **exactly** when reactivity is
+  positive; a negative coefficient self-corrects
+
 ## Field
 
 ANZSRC 2020 `401906`

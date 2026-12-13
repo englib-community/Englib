@@ -65,6 +65,12 @@ matrices with respect to the real structure.
 
 vibration, natural frequency, modal analysis, energy, Rayleigh quotient
 
+## Summary
+
+- Contents: `M ẍ + C ẋ + K x = 0`
+- Results: **energy never increases** (dissipative damping), conserved without damping;
+  **natural-frequency certificates** `ω² ≥ λ`, Rayleigh upper bounds (two-sided period bounds)
+
 ## Field
 
 ANZSRC 2020 `401702`

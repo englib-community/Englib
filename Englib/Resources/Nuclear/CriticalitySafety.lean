@@ -53,6 +53,13 @@ needs more fields.
 
 nuclear engineering, criticality, double contingency, regulation, compliance
 
+## Summary
+
+- Contents: criticality regulations, country as data; France: ASN decision 2014-DC-0462, articles
+  2-3, 2-4, 3-2.2
+- Results: exact checks plus explicit evidence give compliance; **compliance implies
+  subcriticality** if the uncertainties are right
+
 ## Field
 
 ANZSRC 2020 `401906`

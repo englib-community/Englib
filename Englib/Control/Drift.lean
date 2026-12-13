@@ -42,6 +42,12 @@ have no such box: a refusal does not prove that it drifts. Between two steps not
 
 control, robustness, invariant box, bounded disturbance, integral action
 
+## Summary
+
+- Contents: how far a controlled machine can drift
+- Results: **a state that starts in the box stays in it**, tolerances and disturbances included;
+  integral action
+
 ## Field
 
 ANZSRC 2020 `400705`

@@ -35,6 +35,11 @@ Independent samples with the same chance.
 
 biodiscovery, screening, hit rate, probability
 
+## Summary
+
+- Contents: chance of finding an active compound
+- Results: **more samples never lower the chance of a hit**
+
 ## Field
 
 ANZSRC 2020 `410301`

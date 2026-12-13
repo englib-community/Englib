@@ -35,6 +35,11 @@ Instrument broadening must be removed from `β` first; strain also broadens peak
 
 Scherrer equation, crystallite size, X-ray diffraction, nanometrology
 
+## Summary
+
+- Contents: crystal size from an X-ray peak (Scherrer)
+- Results: **a broader peak means smaller crystals**
+
 ## Field
 
 ANZSRC 2020 `401808`

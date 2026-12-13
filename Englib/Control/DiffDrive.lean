@@ -40,6 +40,11 @@ No wheel slip.
 
 differential drive, mobile robot, kinematics
 
+## Summary
+
+- Contents: steering a robot with two wheels
+- Results: **the wheel speeds found give the motion asked**
+
 ## Field
 
 ANZSRC 2020 `400706`

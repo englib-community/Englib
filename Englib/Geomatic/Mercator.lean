@@ -36,6 +36,11 @@ Sphere; on the ellipsoid the factor differs slightly.
 
 Mercator, map projection, scale factor, cartography
 
+## Summary
+
+- Contents: how maps stretch
+- Results: **a Mercator map never shrinks**: it enlarges away from the equator, areas by the square
+
 ## Field
 
 ANZSRC 2020 `401301`

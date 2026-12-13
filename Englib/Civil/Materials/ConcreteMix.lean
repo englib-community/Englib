@@ -39,6 +39,11 @@ The strength for a water–cement ratio comes from tests or tables; it is not pa
 
 concrete, mix design, absolute volume, water–cement ratio
 
+## Summary
+
+- Contents: proportions of a concrete mix
+- Results: scaling a mix keeps the water–cement ratio and scales the volume
+
 ## Field
 
 ANZSRC 2020 `400505`

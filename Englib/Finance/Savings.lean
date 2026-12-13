@@ -31,6 +31,11 @@ A sum `P` at a rate `r` a year grows to `P (1 + r)ⁿ` with compounding, `P (1 +
 
 compound interest, savings, financial literacy
 
+## Summary
+
+- Contents: savings with compound interest
+- Results: **compound interest is never less than simple interest**
+
 ## Field
 
 ANZSRC 2020 `350205`

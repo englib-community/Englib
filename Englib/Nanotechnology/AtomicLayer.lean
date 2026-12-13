@@ -36,6 +36,11 @@ Steady growth per cycle (after the first cycles on a new surface).
 
 nanofabrication, atomic layer deposition, thin films
 
+## Summary
+
+- Contents: cycles of atomic layer deposition
+- Results: **`⌈t / g⌉` cycles is the fewest that reaches the thickness `t`**
+
 ## Field
 
 ANZSRC 2020 `401805`

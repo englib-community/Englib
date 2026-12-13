@@ -38,6 +38,11 @@ for any weights.
 
 trade-off, Pareto, systems engineering
 
+## Summary
+
+- Contents: choosing between designs
+- Results: **best for weights is never beaten everywhere**
+
 ## Field
 
 ANZSRC 2020 `401006`

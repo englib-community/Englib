@@ -38,6 +38,11 @@ The curve must be complete (recirculation removed); the area is a simple sum.
 
 cardiac output, indicator dilution, thermodilution, Stewart–Hamilton
 
+## Summary
+
+- Contents: blood flow by indicator dilution
+- Results: **the flow times the area under the curve gives back the dose**
+
 ## Field
 
 ANZSRC 2020 `400399`

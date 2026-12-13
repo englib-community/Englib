@@ -40,6 +40,11 @@ Diffuse sound field; for very absorbing rooms the Eyring formula is better.
 
 reverberation, Sabine, room acoustics, architectural acoustics
 
+## Summary
+
+- Contents: echo time of a room
+- Results: **twice the absorption, half the reverberation time**
+
 ## Field
 
 ANZSRC 2020 `330299`

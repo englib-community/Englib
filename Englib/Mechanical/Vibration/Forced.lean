@@ -57,6 +57,12 @@ accuracy of the model with respect to the real structure.
 
 forced vibration, harmonic response, steady state, amplitude, resonance
 
+## Summary
+
+- Contents: harmonic load `F cos Ωt`
+- Results: exact **steady-state response** solves the equation of motion; **amplitude bounds**
+  `\|xᵢ(t)\| ≤ Aᵢ` for all `t`
+
 ## Field
 
 ANZSRC 2020 `401702`

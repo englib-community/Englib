@@ -35,6 +35,12 @@ A straight line only: a nonlinear sensor needs more points.
 
 instrumentation, calibration, linear interpolation
 
+## Summary
+
+- Contents: two-point calibration of a sensor
+- Results: **a two-point calibration line passes through both points and keeps the order of
+  readings**
+
 ## Field
 
 ANZSRC 2020 `409902`

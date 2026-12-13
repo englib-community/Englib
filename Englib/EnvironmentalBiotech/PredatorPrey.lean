@@ -36,6 +36,11 @@ The classical model; real populations have limits and delays.
 
 biological control, Lotka–Volterra, predator, pest
 
+## Summary
+
+- Contents: biological control: predator and pest balance
+- Results: **at the balance point neither population changes**
+
 ## Field
 
 ANZSRC 2020 `410302`
