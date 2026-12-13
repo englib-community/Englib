@@ -62,6 +62,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - A steel gas pipeline in the United States: is its pressure within the design pressure of 49 CFR 192.105, for every gas temperature in its range? [`design_code_gas_pipe.py`](../examples/python/design_code_gas_pipe.py)
 - Three reservoirs joined at one junction: what is the head at the junction, and the flow in each pipe? [`equations_reservoirs.py`](../examples/python/equations_reservoirs.py)
 - Does this P&ID balance, and does every vessel have a relief path? [`flow_network_plant.py`](../examples/python/flow_network_plant.py)
+- Will the wind shake my chimney, how much heat does my pipe lose, does my flowmeter cover the flow? [`fluid_heat_checks.py`](../examples/python/fluid_heat_checks.py)
 - Does a field get enough water this month? [`irrigation.py`](../examples/python/irrigation.py)
 - How much head does a pipe lose with turbulent flow? [`pipe_loss.py`](../examples/python/pipe_loss.py)
 - Do the flows and heads of a water network balance? [`pipe_network.py`](../examples/python/pipe_network.py)
@@ -97,6 +98,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Steam, turbines and heat exchangers
 
 - Water side of a steam generator: does the heat match the steam flow? [`boiler.py`](../examples/python/boiler.py)
+- How much heat does a gas flow need to reach a temperature? [`gas_heating.py`](../examples/python/gas_heating.py)
 - What net power and efficiency does my steam cycle give, at least? [`rankine_cycle.py`](../examples/python/rankine_cycle.py)
 - Does a heat exchanger meet its duty for every temperature difference? [`robust_lmtd.py`](../examples/python/robust_lmtd.py)
 - Steam turbine: does the power match the steam flow? [`turbine.py`](../examples/python/turbine.py)
@@ -211,10 +213,12 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does an electric car reach 300 km for every battery and consumption? [`robust_ev_range.py`](../examples/python/robust_ev_range.py)
 - Is a car safe from rolling over for every load height? [`robust_rollover.py`](../examples/python/robust_rollover.py)
 - Does a car wheel stay within its travel after a bump? [`trajectory_suspension.py`](../examples/python/trajectory_suspension.py)
+- How far does my electric car go, can it take this curve, does it reach that speed? [`vehicle_checks.py`](../examples/python/vehicle_checks.py)
 
 ## Aircraft and satellites
 
 - Does a fuselage frame hold under every mix of pressure, manoeuvre and gust? [`combinations_frame.py`](../examples/python/combinations_frame.py)
+- Can my aircraft fly that far, my spacecraft reach that orbit, my skin take the heat? [`flight_performance.py`](../examples/python/flight_performance.py)
 - Does a banked turn stay within the load factor limit? [`robust_bank_turn.py`](../examples/python/robust_bank_turn.py)
 - Can an aircraft fly the route for every fuel burn and lift-to-drag ratio? [`robust_breguet.py`](../examples/python/robust_breguet.py)
 - Is the approach speed above the stall speed for every weight and air density? [`robust_stall.py`](../examples/python/robust_stall.py)
@@ -232,10 +236,12 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is the engine strong enough for every hull resistance and speed? [`robust_propulsion.py`](../examples/python/robust_propulsion.py)
 - Does a ship keep enough righting arm for every heel? [`robust_righting_arm.py`](../examples/python/robust_righting_arm.py)
 - Does a ship keep its stability margin for every loading? [`robust_ship.py`](../examples/python/robust_ship.py)
+- Does my loading keep the trim, my hull hold the bending, my ship have fuel enough? [`ship_checks.py`](../examples/python/ship_checks.py)
 
 ## Chemical and food processes
 
 - Where does a chemical reaction stop? [`chemical_equilibrium.py`](../examples/python/chemical_equilibrium.py)
+- How hot is my flame, how much does my reactor convert, what does my bed cost in pressure? [`chemical_process.py`](../examples/python/chemical_process.py)
 - Does a distillation column reach its purity? [`column.py`](../examples/python/column.py)
 - How much of a mixture turns to vapour when it is separated? [`flash.py`](../examples/python/flash.py)
 - Is a feed mix the cheapest? [`lp_optimal.py`](../examples/python/lp_optimal.py)
@@ -264,6 +270,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Does a digester give enough energy? [`biogas.py`](../examples/python/biogas.py)
 - Is a compost mix in the right C:N range? [`compost.py`](../examples/python/compost.py)
+- Is my chimney tall enough, how long does my landfill last, does my solar panel pay back its energy? [`environment_checks.py`](../examples/python/environment_checks.py)
 - Is soil that a child might eat safe enough (hazard index)? [`hazard.py`](../examples/python/hazard.py)
 - Does a town reach its recycling target? [`recycling.py`](../examples/python/recycling.py)
 - Is a polluted soil clean in time? [`remediation.py`](../examples/python/remediation.py)
@@ -293,6 +300,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Loss of cooling in a plant: is it less likely than 1 in 1,000 per year? [`fault_tree_cooling.py`](../examples/python/fault_tree_cooling.py)
 - A protection system with 2-out-of-3 voting: three pressure sensors watch a vessel, and the system acts when at least 2 of them see high pressure. It fails to act if at least 2 of the 3 sensors fail, or if both of its two relief valves fail. Is a failure to act on demand less likely than 1 in 50,000? [`fault_tree_voting.py`](../examples/python/fault_tree_voting.py)
+- How uncertain is my measurement result, given the uncertainty of each input? [`measurement_uncertainty.py`](../examples/python/measurement_uncertainty.py)
 - How likely is an accident with several causes? [`risk.py`](../examples/python/risk.py)
 - Does a reserve cover the expected cost of the risks? [`risk_reserve.py`](../examples/python/risk_reserve.py)
 - Is a process capable for every mean and spread in range? [`robust_capability.py`](../examples/python/robust_capability.py)
@@ -315,6 +323,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Does a deposition recipe reach the film thickness? [`ald.py`](../examples/python/ald.py)
 - Are the layers of a mirror a quarter wave thick? [`bragg.py`](../examples/python/bragg.py)
+- Will my ceramic part break, my plastic part creep too far, my composite be stiff enough? [`material_checks.py`](../examples/python/material_checks.py)
 - Does a film reach its thickness for every growth per cycle in its range? [`robust_ald.py`](../examples/python/robust_ald.py)
 - How much does light bend when it passes from water into glass? [`robust_refraction.py`](../examples/python/robust_refraction.py)
 
@@ -322,6 +331,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - How many lines does a small call centre need? [`erlang.py`](../examples/python/erlang.py)
 - Does the light of a fibre link reach the receiver? [`fibre.py`](../examples/python/fibre.py)
+- Does my radio link close, does my channel carry the bit rate, is my window big enough? [`link_checks.py`](../examples/python/link_checks.py)
 - Does enough light reach the end of a fibre for every loss? [`robust_fibre.py`](../examples/python/robust_fibre.py)
 - Does a radio link receive enough power for every distance and gain? [`robust_link.py`](../examples/python/robust_link.py)
 - Can a channel carry the data rate for every noise level? [`robust_shannon.py`](../examples/python/robust_shannon.py)

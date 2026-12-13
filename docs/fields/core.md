@@ -24,6 +24,7 @@
 | `Core.Dynamics.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
 | `Core.Elementary.Exp` | exact bounds for `exp` and `log` | **`expLo q ≤ eᑫ ≤ expHi q`, within about 10⁻¹⁵** |
 | `Core.Elementary.Log` | exact bounds of logarithms | **`lo ≤ log q ≤ hi`** for any positive rational |
+| `Core.Elementary.Sqrt` | exact bounds of square roots | **`lo ≤ √q ≤ hi`**, checked by squaring |
 | `Core.Elementary.Trig` | exact bounds for `sin`, `cos` and `π` | **`sin c` and `cos c` within a proved error, about 10⁻¹⁹; `piLo < π < piHi`** |
 | `Core.Equations.Krawczyk` | systems of equations solved by a program (Krawczyk test) | **if the test passes, the equations have exactly one solution in the box, for every value of the parameters** |
 | `Core.Equations.Root` | roots of nonlinear equations | **formulas are continuous where their range exists; a sign change means a root** |
@@ -41,6 +42,10 @@
 | `Core.Formula.MeanValue` | ranges of formulas from their slopes (mean-value form) | **every value on the box lies in the value at the centre plus slope ranges times distances** |
 | `Core.Formula.Pin` | fixing an input at one end of its range | **where a formula only rises in an input, its lowest value is at the low end of that input's range** |
 | `Core.Formula.Slope` | slopes of formulas between two points | **the change is the slope range times the change of input; a range above 0 means only one root, also with tables** |
+| `Core.Formula.Uncertainty` | measurement uncertainty: combining the uncertainties of inputs through a formula | **the mean square deviation of the result is at most `(Σ Lᵢ uᵢ)²` whatever the correlations**; for a linear model with independent inputs, the GUM formula exactly |
+| `Core.Gas` | ideal gases with heat capacities that change with temperature (NASA Glenn polynomials); ideal mixtures | **enthalpy is the antiderivative of the heat capacity, entropy that of `c_p/T`**; exact bounds at any rational temperature |
+| `Core.Gas.Mixture` | heat and entropy changes of ideal gas mixtures (air, flue gas, fuel gas) | **exact bounds of the heat and the entropy change** |
+| `Core.Gas.Nasa` | NASA Glenn coefficients of N₂, O₂, Ar, CO₂, H₂O, CO, H₂, CH₄, 200 K to 6000 K | data, checked against the report's table at 298.15 K |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Core.Interval` | interval arithmetic over any ordered field | **`+ − × ÷` keep every value inside the result** |

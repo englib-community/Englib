@@ -4,12 +4,18 @@
 
 | Module | Reads |
 |---|---|
+| `Cert.Aerospace.Range` | [`"breguet-range"`](../kinds/breguet-range.md) |
+| `Cert.Aerospace.Stagnation` | [`"stagnation-temperature"`](../kinds/stagnation-temperature.md) |
 | `Cert.Aerospace.StallSpeed` | [`"stall"`](../kinds/stall.md) |
 | `Cert.Aerospace.ThinWall` | [`"torsion-box"`](../kinds/torsion-box.md) |
+| `Cert.Aerospace.Transfer` | [`"orbit-transfer"`](../kinds/orbit-transfer.md) |
 | `Cert.Aerospace.WeightBalance` | [`"weight-balance"`](../kinds/weight-balance.md) |
 | `Cert.Automotive.Braking` | [`"braking"`](../kinds/braking.md) |
+| `Cert.Automotive.Cornering` | [`"cornering"`](../kinds/cornering.md) |
+| `Cert.Automotive.Electric` | [`"ev-range"`](../kinds/ev-range.md) |
 | `Cert.Automotive.Following` | [`"following"`](../kinds/following.md) |
 | `Cert.Automotive.Grade` | [`"grade"`](../kinds/grade.md) |
+| `Cert.Automotive.RoadLoad` | [`"road-power"`](../kinds/road-power.md) |
 | `Cert.Basic` | Certificates: shared JSON helpers |
 | `Cert.Biomedical.Dosing` | [`"dosing"`](../kinds/dosing.md) |
 | `Cert.Biomedical.Ramp` | [`"ramp"`](../kinds/ramp.md) |
@@ -22,7 +28,10 @@
 | `Cert.Check` | `englib-check`: command-line certificate checker |
 | `Cert.Chemical.Distillation` | [`"column"`](../kinds/column.md) |
 | `Cert.Chemical.Equilibrium` | [`"chemical-equilibrium"`](../kinds/chemical-equilibrium.md) |
+| `Cert.Chemical.FlameTemperature` | [`"flame-temperature"`](../kinds/flame-temperature.md) |
 | `Cert.Chemical.Flash` | [`"flash"`](../kinds/flash.md) |
+| `Cert.Chemical.PackedBed` | [`"packed-bed"`](../kinds/packed-bed.md) |
+| `Cert.Chemical.Reactor` | [`"reactor-conversion"`](../kinds/reactor-conversion.md) |
 | `Cert.Civil.Beam.Design` | [`"beam"`](../kinds/beam.md) |
 | `Cert.Civil.Cable.Cable` | [`"cable"`](../kinds/cable.md) |
 | `Cert.Civil.Concrete.Interaction` | [`"rc-interaction"`](../kinds/rc-interaction.md) |
@@ -40,7 +49,10 @@
 | `Cert.Civil.Truss.Stability` | [`"truss-stability"`](../kinds/truss-stability.md) |
 | `Cert.Communications.ErlangB` | [`"erlang"`](../kinds/erlang.md) |
 | `Cert.Communications.FibreLink` | [`"fibre"`](../kinds/fibre.md) |
+| `Cert.Communications.Nyquist` | [`"nyquist-rate"`](../kinds/nyquist-rate.md) |
+| `Cert.Communications.Radio` | [`"radio-link"`](../kinds/radio-link.md) |
 | `Cert.Communications.Routing` | [`"route"`](../kinds/route.md) |
+| `Cert.Communications.Window` | [`"link-window"`](../kinds/link-window.md) |
 | `Cert.Control.Contraction` | [`"dlti-sector"`](../kinds/dlti-sector.md), [`"dlti-contraction"`](../kinds/dlti-contraction.md) |
 | `Cert.Control.Drift` | [`"drift"`](../kinds/drift.md) |
 | `Cert.Control.FeedbackLinearization` | [`"feedback-linearization"`](../kinds/feedback-linearization.md) |
@@ -76,6 +88,8 @@
 | `Cert.Core.FlowNetwork.Balance` | [`"flow-network-balance"`](../kinds/flow-network-balance.md) |
 | `Cert.Core.Formula.Cases` | [`"formula-cases"`](../kinds/formula-cases.md) |
 | `Cert.Core.Formula.Robust` | [`"robust"`](../kinds/robust.md) |
+| `Cert.Core.Formula.Uncertainty` | [`"measurement-uncertainty"`](../kinds/measurement-uncertainty.md) |
+| `Cert.Core.Gas.Mixture` | [`"gas-heating"`](../kinds/gas-heating.md) |
 | `Cert.Core.Linear.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
 | `Cert.Core.Linear.Program` | [`"lp-optimal"`](../kinds/lp-optimal.md) |
 | `Cert.Core.Linear.SparseSystem` | [`"sparse-system"`](../kinds/sparse-system.md) |
@@ -112,7 +126,10 @@
 | `Cert.Electronics.LogicLevels` | [`"logic-levels"`](../kinds/logic-levels.md) |
 | `Cert.Electronics.Netlist` | [`"logic-schematic"`](../kinds/logic-schematic.md) |
 | `Cert.Electronics.Property` | [`"logic-property"`](../kinds/logic-property.md) |
+| `Cert.Environmental.EnergyPayback` | [`"energy-payback"`](../kinds/energy-payback.md) |
 | `Cert.Environmental.HazardQuotient` | [`"hazard"`](../kinds/hazard.md) |
+| `Cert.Environmental.Landfill` | [`"landfill-life"`](../kinds/landfill-life.md) |
+| `Cert.Environmental.Plume` | [`"plume-ground"`](../kinds/plume-ground.md) |
 | `Cert.Environmental.Recycling` | [`"recycling"`](../kinds/recycling.md) |
 | `Cert.Environmental.Runoff` | [`"runoff"`](../kinds/runoff.md) |
 | `Cert.EnvironmentalBiotech.Biogas` | [`"biogas"`](../kinds/biogas.md) |
@@ -124,7 +141,10 @@
 | `Cert.Finance.Loan` | [`"loan"`](../kinds/loan.md) |
 | `Cert.FluidThermal.Fluid.Pump` | [`"pump"`](../kinds/pump.md) |
 | `Cert.FluidThermal.Fluid.Turbulent` | [`"pipe-loss"`](../kinds/pipe-loss.md) |
+| `Cert.FluidThermal.Fluid.Venturi` | [`"venturi-flow"`](../kinds/venturi-flow.md) |
+| `Cert.FluidThermal.Fluid.VortexShedding` | [`"vortex-shedding"`](../kinds/vortex-shedding.md) |
 | `Cert.FluidThermal.Heat.HeatExchanger` | [`"heat-exchanger"`](../kinds/heat-exchanger.md) |
+| `Cert.FluidThermal.Heat.Insulation` | [`"pipe-insulation"`](../kinds/pipe-insulation.md) |
 | `Cert.Geomatic.Contour` | [`"contour"`](../kinds/contour.md) |
 | `Cert.Geomatic.Shoelace` | [`"parcel-area"`](../kinds/parcel-area.md) |
 | `Cert.Geomatic.Traverse` | [`"traverse"`](../kinds/traverse.md) |
@@ -140,9 +160,15 @@
 | `Cert.Maritime.Deadweight` | [`"deadweight"`](../kinds/deadweight.md) |
 | `Cert.Maritime.Floating` | [`"floating"`](../kinds/floating.md) |
 | `Cert.Maritime.FreshWater` | [`"draught"`](../kinds/draught.md) |
+| `Cert.Maritime.HullGirder` | [`"hull-girder"`](../kinds/hull-girder.md) |
+| `Cert.Maritime.SlowSteaming` | [`"voyage-fuel"`](../kinds/voyage-fuel.md) |
+| `Cert.Maritime.Trim` | [`"trim-change"`](../kinds/trim-change.md) |
+| `Cert.Materials.Ceramics` | [`"weibull-survival"`](../kinds/weibull-survival.md) |
+| `Cert.Materials.Composites` | [`"composite-modulus"`](../kinds/composite-modulus.md) |
 | `Cert.Materials.Fatigue` | [`"fatigue"`](../kinds/fatigue.md) |
 | `Cert.Materials.Fracture` | [`"crack"`](../kinds/crack.md) |
 | `Cert.Materials.ThermalShock` | [`"thermal-shock"`](../kinds/thermal-shock.md) |
+| `Cert.Materials.Viscoelastic` | [`"creep-strain"`](../kinds/creep-strain.md) |
 | `Cert.Mechanical.Machine.Bearing` | [`"bearing"`](../kinds/bearing.md) |
 | `Cert.Mechanical.Machine.Bolts` | [`"bolts"`](../kinds/bolts.md) |
 | `Cert.Mechanical.Machine.Fits` | [`"fit"`](../kinds/fit.md) |

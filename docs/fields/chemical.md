@@ -11,6 +11,7 @@
 | `Chemical.Distillation` | distillation columns | **enough stages** |
 | `Chemical.Equilibrium` | where a reaction stops | **bracket of every equilibrium** |
 | `Chemical.FirstOrder` | how a process answers a step | **after one time constant, more than 63 % of the change**; never overshoots |
+| `Chemical.FlameTemperature` | adiabatic flame temperature of methane, hydrogen or carbon monoxide in air | **exact bracket of the flame temperature by the energy balance** |
 | `Chemical.Flash` | separating a mixture | **exactly one split**, in a checked bracket; Fenske |
 | `Chemical.Food.ThermalProcessing` | D, z and F values of thermal processing (not a process approval) | decimal reductions add up to `F / D_ref`; an `n`-D process leaves at most `N₀ 10⁻ⁿ` |
 | `Chemical.HotReactor` | reactors that heat up | one steady temperature when cooling grows faster; **runaway** when it does not |

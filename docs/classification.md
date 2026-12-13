@@ -19,7 +19,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4001 Aerospace engineering | `Englib/Aerospace/` | 8 of 8 | 10 |
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 10 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 14 |
-| 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 16 |
+| 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 17 |
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 39 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 38 |
@@ -87,7 +87,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 400401 Carbon capture engineering (excl. sequestration) | `Chemical.CarbonCapture` |
-| 400402 Chemical and thermal processes in energy and combustion | `Chemical.Combustion` |
+| 400402 Chemical and thermal processes in energy and combustion | `Chemical.Combustion`, `Chemical.FlameTemperature` |
 | 400403 Chemical engineering design | `Chemical.CostScaling` |
 | 400404 Electrochemical energy storage and conversion | `Chemical.BatteryPack` |
 | 400405 Food engineering | `Chemical.Food.ThermalProcessing` |

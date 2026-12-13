@@ -6,12 +6,18 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
+public import Englib.Cert.Aerospace.Range
+public import Englib.Cert.Aerospace.Stagnation
 public import Englib.Cert.Aerospace.StallSpeed
 public import Englib.Cert.Aerospace.ThinWall
+public import Englib.Cert.Aerospace.Transfer
 public import Englib.Cert.Aerospace.WeightBalance
 public import Englib.Cert.Automotive.Braking
+public import Englib.Cert.Automotive.Cornering
+public import Englib.Cert.Automotive.Electric
 public import Englib.Cert.Automotive.Following
 public import Englib.Cert.Automotive.Grade
+public import Englib.Cert.Automotive.RoadLoad
 public import Englib.Cert.Biomedical.Dosing
 public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.ScaffoldOxygen
@@ -22,7 +28,10 @@ public import Englib.Cert.Building.Quantities
 public import Englib.Cert.Building.Reverberation
 public import Englib.Cert.Chemical.Distillation
 public import Englib.Cert.Chemical.Equilibrium
+public import Englib.Cert.Chemical.FlameTemperature
 public import Englib.Cert.Chemical.Flash
+public import Englib.Cert.Chemical.PackedBed
+public import Englib.Cert.Chemical.Reactor
 public import Englib.Cert.Civil.Beam.Design
 public import Englib.Cert.Civil.Cable.Cable
 public import Englib.Cert.Civil.Concrete.Interaction
@@ -39,7 +48,10 @@ public import Englib.Cert.Civil.Truss.Design
 public import Englib.Cert.Civil.Truss.Stability
 public import Englib.Cert.Communications.ErlangB
 public import Englib.Cert.Communications.FibreLink
+public import Englib.Cert.Communications.Nyquist
+public import Englib.Cert.Communications.Radio
 public import Englib.Cert.Communications.Routing
+public import Englib.Cert.Communications.Window
 public import Englib.Cert.Control.Contraction
 public import Englib.Cert.Control.Drift
 public import Englib.Cert.Control.FeedbackLinearization
@@ -75,6 +87,8 @@ public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Cert.Core.FlowNetwork.Balance
 public import Englib.Cert.Core.Formula.Cases
 public import Englib.Cert.Core.Formula.Robust
+public import Englib.Cert.Core.Formula.Uncertainty
+public import Englib.Cert.Core.Gas.Mixture
 public import Englib.Cert.Core.Linear.PotentialNetwork
 public import Englib.Cert.Core.Linear.Program
 public import Englib.Cert.Core.Linear.SparseSystem
@@ -108,7 +122,10 @@ public import Englib.Cert.Electronics.Logic
 public import Englib.Cert.Electronics.LogicLevels
 public import Englib.Cert.Electronics.Netlist
 public import Englib.Cert.Electronics.Property
+public import Englib.Cert.Environmental.EnergyPayback
 public import Englib.Cert.Environmental.HazardQuotient
+public import Englib.Cert.Environmental.Landfill
+public import Englib.Cert.Environmental.Plume
 public import Englib.Cert.Environmental.Recycling
 public import Englib.Cert.Environmental.Runoff
 public import Englib.Cert.EnvironmentalBiotech.Biogas
@@ -119,7 +136,10 @@ public import Englib.Cert.Finance.CashFlow
 public import Englib.Cert.Finance.Loan
 public import Englib.Cert.FluidThermal.Fluid.Pump
 public import Englib.Cert.FluidThermal.Fluid.Turbulent
+public import Englib.Cert.FluidThermal.Fluid.Venturi
+public import Englib.Cert.FluidThermal.Fluid.VortexShedding
 public import Englib.Cert.FluidThermal.Heat.HeatExchanger
+public import Englib.Cert.FluidThermal.Heat.Insulation
 public import Englib.Cert.Geomatic.Contour
 public import Englib.Cert.Geomatic.Shoelace
 public import Englib.Cert.Geomatic.Traverse
@@ -135,9 +155,15 @@ public import Englib.Cert.Manufacturing.Schedule
 public import Englib.Cert.Maritime.Deadweight
 public import Englib.Cert.Maritime.Floating
 public import Englib.Cert.Maritime.FreshWater
+public import Englib.Cert.Maritime.HullGirder
+public import Englib.Cert.Maritime.SlowSteaming
+public import Englib.Cert.Maritime.Trim
+public import Englib.Cert.Materials.Ceramics
+public import Englib.Cert.Materials.Composites
 public import Englib.Cert.Materials.Fatigue
 public import Englib.Cert.Materials.Fracture
 public import Englib.Cert.Materials.ThermalShock
+public import Englib.Cert.Materials.Viscoelastic
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bolts
 public import Englib.Cert.Mechanical.Machine.Fits
@@ -204,12 +230,18 @@ namespace Englib.Cert
 
 /-- Every certificate kind of every checker module, with its handler and help lines. -/
 def allKinds : List KindEntry := List.flatten [
+  Englib.Cert.Kinds.AerospaceRange.kinds,
+  Englib.Cert.Kinds.AerospaceStagnation.kinds,
   Englib.Cert.Kinds.AerospaceStallSpeed.kinds,
   Englib.Cert.Kinds.AerospaceThinWall.kinds,
+  Englib.Cert.Kinds.AerospaceTransfer.kinds,
   Englib.Cert.Kinds.AerospaceWeightBalance.kinds,
   Englib.Cert.Kinds.AutomotiveBraking.kinds,
+  Englib.Cert.Kinds.AutomotiveCornering.kinds,
+  Englib.Cert.Kinds.AutomotiveElectric.kinds,
   Englib.Cert.Kinds.AutomotiveFollowing.kinds,
   Englib.Cert.Kinds.AutomotiveGrade.kinds,
+  Englib.Cert.Kinds.AutomotiveRoadLoad.kinds,
   Englib.Cert.Kinds.BiomedicalDosing.kinds,
   Englib.Cert.Kinds.BiomedicalRamp.kinds,
   Englib.Cert.Kinds.BiomedicalScaffoldOxygen.kinds,
@@ -220,7 +252,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BuildingReverberation.kinds,
   Englib.Cert.Kinds.ChemicalDistillation.kinds,
   Englib.Cert.Kinds.ChemicalEquilibrium.kinds,
+  Englib.Cert.Kinds.ChemicalFlameTemperature.kinds,
   Englib.Cert.Kinds.ChemicalFlash.kinds,
+  Englib.Cert.Kinds.ChemicalPackedBed.kinds,
+  Englib.Cert.Kinds.ChemicalReactor.kinds,
   Englib.Cert.Kinds.CivilBeamDesign.kinds,
   Englib.Cert.Kinds.CivilCableCable.kinds,
   Englib.Cert.Kinds.CivilConcreteInteraction.kinds,
@@ -237,7 +272,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CivilTrussStability.kinds,
   Englib.Cert.Kinds.CommunicationsErlangB.kinds,
   Englib.Cert.Kinds.CommunicationsFibreLink.kinds,
+  Englib.Cert.Kinds.CommunicationsNyquist.kinds,
+  Englib.Cert.Kinds.CommunicationsRadio.kinds,
   Englib.Cert.Kinds.CommunicationsRouting.kinds,
+  Englib.Cert.Kinds.CommunicationsWindow.kinds,
   Englib.Cert.Kinds.ControlContraction.kinds,
   Englib.Cert.Kinds.ControlDrift.kinds,
   Englib.Cert.Kinds.ControlFeedbackLinearization.kinds,
@@ -273,6 +311,8 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreFlowNetworkBalance.kinds,
   Englib.Cert.Kinds.CoreFormulaCases.kinds,
   Englib.Cert.Kinds.CoreRobust.kinds,
+  Englib.Cert.Kinds.CoreFormulaUncertainty.kinds,
+  Englib.Cert.Kinds.CoreGasMixture.kinds,
   Englib.Cert.Kinds.CorePotentialNetwork.kinds,
   Englib.Cert.Kinds.CoreLinearProgram.kinds,
   Englib.Cert.Kinds.CoreSparseSystem.kinds,
@@ -306,7 +346,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ElectronicsLogicLevels.kinds,
   Englib.Cert.Kinds.ElectronicsNetlist.kinds,
   Englib.Cert.Kinds.ElectronicsProperty.kinds,
+  Englib.Cert.Kinds.EnvironmentalEnergyPayback.kinds,
   Englib.Cert.Kinds.EnvironmentalHazardQuotient.kinds,
+  Englib.Cert.Kinds.EnvironmentalLandfill.kinds,
+  Englib.Cert.Kinds.EnvironmentalPlume.kinds,
   Englib.Cert.Kinds.EnvironmentalRecycling.kinds,
   Englib.Cert.Kinds.EnvironmentalRunoff.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiogas.kinds,
@@ -317,7 +360,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FinanceLoan.kinds,
   Englib.Cert.Kinds.FluidThermalFluidPump.kinds,
   Englib.Cert.Kinds.FluidThermalFluidTurbulent.kinds,
+  Englib.Cert.Kinds.FluidThermalFluidVenturi.kinds,
+  Englib.Cert.Kinds.FluidThermalFluidVortexShedding.kinds,
   Englib.Cert.Kinds.FluidThermalHeatHeatExchanger.kinds,
+  Englib.Cert.Kinds.FluidThermalHeatInsulation.kinds,
   Englib.Cert.Kinds.GeomaticContour.kinds,
   Englib.Cert.Kinds.GeomaticShoelace.kinds,
   Englib.Cert.Kinds.GeomaticTraverse.kinds,
@@ -333,9 +379,15 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MaritimeDeadweight.kinds,
   Englib.Cert.Kinds.MaritimeFloating.kinds,
   Englib.Cert.Kinds.MaritimeFreshWater.kinds,
+  Englib.Cert.Kinds.MaritimeHullGirder.kinds,
+  Englib.Cert.Kinds.MaritimeSlowSteaming.kinds,
+  Englib.Cert.Kinds.MaritimeTrim.kinds,
+  Englib.Cert.Kinds.MaterialsCeramics.kinds,
+  Englib.Cert.Kinds.MaterialsComposites.kinds,
   Englib.Cert.Kinds.MaterialsFatigue.kinds,
   Englib.Cert.Kinds.MaterialsFracture.kinds,
   Englib.Cert.Kinds.MaterialsThermalShock.kinds,
+  Englib.Cert.Kinds.MaterialsViscoelastic.kinds,
   Englib.Cert.Kinds.MechanicalMachineBearing.kinds,
   Englib.Cert.Kinds.MechanicalMachineBolts.kinds,
   Englib.Cert.Kinds.MechanicalMachineFits.kinds,

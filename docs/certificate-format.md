@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 191 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 217 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -41,8 +41,10 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 | `"flow-network-balance"` | the design flows of a P&ID or duct diagram balance at every part | [Flow-network-balance certificates](kinds/flow-network-balance.md) |
 | `"formula-cases"` | a design rule written as a table of cases has no gap and no overlap; each formula is defined on its region, within limits, monotone, and the cases meet without a jump | [Formula case table certificates](kinds/formula-cases.md) |
 | `"frequency-bands"` | every natural frequency of a structure is above a limit and outside given bands | [Frequency-bands certificates](kinds/frequency-bands.md) |
+| `"gas-heating"` | a flow of an ideal gas mixture warmed or cooled at constant pressure takes a given heat (and has a given entropy change), within a tolerance | [Gas heating certificates](kinds/gas-heating.md) |
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](kinds/linear-system.md) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](kinds/lp-optimal.md) |
+| `"measurement-uncertainty"` | the combined standard uncertainty of a measurement result is at most the one claimed, from the standard uncertainties of its inputs | [Measurement uncertainty certificates](kinds/measurement-uncertainty.md) |
 | `"modal-combination"` | the SRSS or CQC combination of modal peaks lies between claimed bounds (each correlation bracketed exactly) | [Modal combination certificates](kinds/modal-combination.md) |
 | `"mode-frequencies"` | each natural frequency, by its number, lies in a given range; a computed mode shape matches the true one (MAC) | [Mode-frequencies certificates](kinds/mode-frequencies.md) |
 | `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](kinds/plastic-collapse.md) |
@@ -66,6 +68,9 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"breguet-range"` | an aircraft in cruise flies at least a given distance (Breguet range) | [Aircraft range certificates](kinds/breguet-range.md) |
+| `"orbit-transfer"` | the two-burn (Hohmann) transfer between two round orbits needs at most the push available | [Orbit transfer certificates](kinds/orbit-transfer.md) |
+| `"stagnation-temperature"` | the air stopped on the nose of a vehicle stays at or below a temperature, at every Mach number up to the one given | [Stagnation temperature certificates](kinds/stagnation-temperature.md) |
 | `"stall"` | a speed is above the stall speed | [Stall certificates](kinds/stall.md) |
 | `"torsion-box"` | the shear stress in a closed thin-walled section under torque is within an allowed stress | [Torsion box certificates](kinds/torsion-box.md) |
 | `"weight-balance"` | a loaded aircraft is within its mass and centre of gravity limits | [Weight and balance certificates](kinds/weight-balance.md) |
@@ -75,8 +80,11 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"braking"` | a car stops within a free distance | [Braking certificates](kinds/braking.md) |
+| `"cornering"` | a car takes a flat curve at a given speed without sliding and without tipping | [Cornering certificates](kinds/cornering.md) |
+| `"ev-range"` | an electric car goes at least a given distance on one charge, at a steady speed and every lower one | [Electric car range certificates](kinds/ev-range.md) |
 | `"following"` | a car behind stops before the car in front does | [Following certificates](kinds/following.md) |
 | `"grade"` | a vehicle can climb a grade | [Grade certificates](kinds/grade.md) |
+| `"road-power"` | a vehicle holds a speed on a level road with the power available at its wheels | [Road power certificates](kinds/road-power.md) |
 
 ### Banking, finance and investment
 
@@ -110,7 +118,10 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"chemical-equilibrium"` | a chemical reaction stops inside a bracket | [Chemical equilibrium certificates](kinds/chemical-equilibrium.md) |
 | `"column"` | a distillation column has enough ideal stages | [Column certificates](kinds/column.md) |
+| `"flame-temperature"` | the adiabatic flame temperature of a fuel burnt completely in air lies between two temperatures | [Flame temperature certificates](kinds/flame-temperature.md) |
 | `"flash"` | the share of vapour of a mixture lies in a bracket | [Flash certificates](kinds/flash.md) |
+| `"packed-bed"` | a fluid crossing a bed of particles loses at most a given pressure (Ergun) | [Packed bed pressure drop certificates](kinds/packed-bed.md) |
+| `"reactor-conversion"` | stirred tanks in a row, or a tube, convert at least a share of a reactant (first order reaction) | [Reactor conversion certificates](kinds/reactor-conversion.md) |
 
 ### Civil engineering
 
@@ -138,6 +149,9 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"erlang"` | enough lines: the share of blocked calls stays below a target | [Erlang certificates](kinds/erlang.md) |
 | `"fibre"` | an optical fibre link delivers enough light, with a margin | [Fibre certificates](kinds/fibre.md) |
+| `"link-window"` | a data link with a sliding window is busy at least a given share of the time | [Sliding window certificates](kinds/link-window.md) |
+| `"nyquist-rate"` | a channel of a given bandwidth carries a bit rate with `2ᵏ` signal levels (Nyquist) | [Bit rate certificates](kinds/nyquist-rate.md) |
+| `"radio-link"` | a free-space radio link delivers at least the receiver's sensitivity times a margin, at a distance and every shorter one | [Radio link certificates](kinds/radio-link.md) |
 | `"route"` | no route between two places is shorter | [Route certificates](kinds/route.md) |
 
 ### Control engineering, mechatronics and robotics
@@ -233,7 +247,10 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"energy-payback"` | a device pays back the energy spent to make it within a time, and returns at least a multiple of it over its life | [Energy payback certificates](kinds/energy-payback.md) |
 | `"hazard"` | the hazard index of several chemicals at a site is at most 1 | [Hazard certificates](kinds/hazard.md) |
+| `"landfill-life"` | a landfill lasts at least a given number of years, with a share recycled or any larger one | [Landfill life certificates](kinds/landfill-life.md) |
+| `"plume-ground"` | the smoke of a chimney gives at most a given concentration on the ground, for an effective height and any taller one | [Chimney plume certificates](kinds/plume-ground.md) |
 | `"recycling"` | several waste streams together reach a recycling target | [Recycling certificates](kinds/recycling.md) |
 | `"runoff"` | the area-weighted runoff coefficient of a site is at most a limit | [Runoff certificates](kinds/runoff.md) |
 
@@ -242,8 +259,11 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"heat-exchanger"` | enough heat passes between two streams, inside the range of the tests | [Heat exchanger certificates](kinds/heat-exchanger.md) |
+| `"pipe-insulation"` | an insulated pipe loses at most a given heat per metre | [Pipe insulation certificates](kinds/pipe-insulation.md) |
 | `"pipe-loss"` | the head loss of a pipe is within a limit, inside the range of the tests | [Pipe loss certificates](kinds/pipe-loss.md) |
 | `"pump"` | flow, suction and motor of a pump, inside the range of the tests | [Pump certificates](kinds/pump.md) |
+| `"venturi-flow"` | a venturi or an orifice plate passes a flow between two values at a given pressure difference | [Flowmeter certificates](kinds/venturi-flow.md) |
+| `"vortex-shedding"` | wind up to a given speed cannot set a cylinder into resonance by shedding vortices, with a margin on the frequency | [Vortex shedding certificates](kinds/vortex-shedding.md) |
 
 ### Geomatic engineering
 
@@ -279,14 +299,20 @@ The 191 kinds, by the field of the module that checks them. Each page gives the 
 | `"deadweight"` | a cargo fits within the deadweight of a ship | [Deadweight certificates](kinds/deadweight.md) |
 | `"draught"` | a ship stays within its largest draught in less dense water | [Draught certificates](kinds/draught.md) |
 | `"floating"` | a box-shaped barge comes back after a tilt | [Floating certificates](kinds/floating.md) |
+| `"hull-girder"` | in every load case, the bending stress of a ship's hull stays at most the allowed stress | [Hull girder certificates](kinds/hull-girder.md) |
+| `"trim-change"` | loading, unloading or moving weights changes the trim of a ship by at most a given amount | [Trim certificates](kinds/trim-change.md) |
+| `"voyage-fuel"` | a ship has enough fuel for a voyage at a given speed, and at any lower one (cube law) | [Voyage fuel certificates](kinds/voyage-fuel.md) |
 
 ### Materials engineering
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"composite-modulus"` | the Reuss estimate of a composite's modulus is at least a value (and the Voigt estimate at most another) | [Composite stiffness certificates](kinds/composite-modulus.md) |
 | `"crack"` | a crack is too small to grow suddenly (fracture mechanics) | [Crack certificates](kinds/crack.md) |
+| `"creep-strain"` | a plastic part under a constant stress creeps at most to a given strain by a given time (Kelvin–Voigt) | [Creep certificates](kinds/creep-strain.md) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](kinds/fatigue.md) |
 | `"thermal-shock"` | a restrained plate survives a sudden temperature change | [Thermal shock certificates](kinds/thermal-shock.md) |
+| `"weibull-survival"` | a brittle part under a uniform stress holds with at least a given chance (Weibull) | [Brittle part survival certificates](kinds/weibull-survival.md) |
 
 ### Mechanical engineering
 

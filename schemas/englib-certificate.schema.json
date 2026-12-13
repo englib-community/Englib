@@ -24,6 +24,7 @@
         "bragg",
         "braking",
         "break-even",
+        "breguet-range",
         "brick-error",
         "buckling",
         "budget",
@@ -38,6 +39,7 @@
         "clash",
         "column",
         "combinations",
+        "composite-modulus",
         "compost",
         "concrete-section",
         "containment",
@@ -45,7 +47,9 @@
         "controllability",
         "conveyor",
         "core-cooling",
+        "cornering",
         "crack",
+        "creep-strain",
         "ctlti-bounded-real",
         "ctlti-h2",
         "ctlti-invariant-ellipsoid",
@@ -77,8 +81,10 @@
         "drift",
         "dt-sos-lyapunov",
         "end-of-life",
+        "energy-payback",
         "equations",
         "erlang",
+        "ev-range",
         "fatigue",
         "fault-spread",
         "fault-tree",
@@ -87,6 +93,7 @@
         "fibre",
         "fit",
         "fixed-point-controller",
+        "flame-temperature",
         "flash",
         "floating",
         "flow-network-balance",
@@ -97,18 +104,22 @@
         "formula-cases",
         "frame",
         "frequency-bands",
+        "gas-heating",
         "grade",
         "hazard",
         "heat-exchanger",
         "heat-loss",
+        "hull-girder",
         "irrigation",
         "joint-group",
         "joists",
         "k-eff-bounds",
         "k-eff-validation",
         "landauer",
+        "landfill-life",
         "lifts",
         "linear-system",
+        "link-window",
         "loan",
         "logic",
         "logic-arithmetic",
@@ -119,29 +130,37 @@
         "lp-optimal",
         "machines",
         "main-circuit",
+        "measurement-uncertainty",
         "mix-ups",
         "modal-combination",
         "mode-frequencies",
         "model-references",
         "motion-profile",
         "nuclear-steel",
+        "nyquist-rate",
         "operating-range",
+        "orbit-transfer",
+        "packed-bed",
         "parcel-area",
         "pcr",
         "pid",
+        "pipe-insulation",
         "pipe-loss",
         "pipe-network",
         "plastic-collapse",
         "plate-error",
+        "plume-ground",
         "polygon-section",
         "potential-network",
         "pump",
         "pv-string",
         "queue",
+        "radio-link",
         "radioactive-decay",
         "ramp",
         "rankine-cycle",
         "rc-interaction",
+        "reactor-conversion",
         "recycling",
         "remediation",
         "requirements",
@@ -150,6 +169,7 @@
         "reverberation",
         "risk",
         "risk-reserve",
+        "road-power",
         "robust",
         "root",
         "route",
@@ -169,6 +189,7 @@
         "sparse-system",
         "sprayer",
         "spring",
+        "stagnation-temperature",
         "stall",
         "static-equilibrium",
         "steam-generator",
@@ -185,15 +206,20 @@
         "trajectory",
         "traverse",
         "tri-error",
+        "trim-change",
         "truss-design",
         "truss-equilibrium",
         "truss-stability",
         "turbine",
         "uncertainty-budget",
+        "venturi-flow",
         "vessel",
         "vibration-decay",
         "vibration-frequency",
+        "vortex-shedding",
+        "voyage-fuel",
         "water",
+        "weibull-survival",
         "weight-balance",
         "wet-steam",
         "wet-turbine",
@@ -464,6 +490,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "breguet-range"
+          }
+        }
+      },
+      "then": {
+        "$ref": "breguet-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "brick-error"
           }
         }
@@ -674,6 +715,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "composite-modulus"
+          }
+        }
+      },
+      "then": {
+        "$ref": "composite-modulus.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "compost"
           }
         }
@@ -779,12 +835,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "cornering"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cornering.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "crack"
           }
         }
       },
       "then": {
         "$ref": "crack.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "creep-strain"
+          }
+        }
+      },
+      "then": {
+        "$ref": "creep-strain.schema.json"
       }
     },
     {
@@ -1259,6 +1345,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "energy-payback"
+          }
+        }
+      },
+      "then": {
+        "$ref": "energy-payback.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "equations"
           }
         }
@@ -1280,6 +1381,21 @@
       },
       "then": {
         "$ref": "erlang.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ev-range"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ev-range.schema.json"
       }
     },
     {
@@ -1400,6 +1516,21 @@
       },
       "then": {
         "$ref": "fixed-point-controller.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "flame-temperature"
+          }
+        }
+      },
+      "then": {
+        "$ref": "flame-temperature.schema.json"
       }
     },
     {
@@ -1559,6 +1690,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "gas-heating"
+          }
+        }
+      },
+      "then": {
+        "$ref": "gas-heating.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "grade"
           }
         }
@@ -1610,6 +1756,21 @@
       },
       "then": {
         "$ref": "heat-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "hull-girder"
+          }
+        }
+      },
+      "then": {
+        "$ref": "hull-girder.schema.json"
       }
     },
     {
@@ -1709,6 +1870,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "landfill-life"
+          }
+        }
+      },
+      "then": {
+        "$ref": "landfill-life.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "lifts"
           }
         }
@@ -1730,6 +1906,21 @@
       },
       "then": {
         "$ref": "linear-system.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "link-window"
+          }
+        }
+      },
+      "then": {
+        "$ref": "link-window.schema.json"
       }
     },
     {
@@ -1889,6 +2080,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "measurement-uncertainty"
+          }
+        }
+      },
+      "then": {
+        "$ref": "measurement-uncertainty.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "mix-ups"
           }
         }
@@ -1979,12 +2185,57 @@
         ],
         "properties": {
           "kind": {
+            "const": "nyquist-rate"
+          }
+        }
+      },
+      "then": {
+        "$ref": "nyquist-rate.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "operating-range"
           }
         }
       },
       "then": {
         "$ref": "operating-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "orbit-transfer"
+          }
+        }
+      },
+      "then": {
+        "$ref": "orbit-transfer.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "packed-bed"
+          }
+        }
+      },
+      "then": {
+        "$ref": "packed-bed.schema.json"
       }
     },
     {
@@ -2030,6 +2281,21 @@
       },
       "then": {
         "$ref": "pid.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pipe-insulation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pipe-insulation.schema.json"
       }
     },
     {
@@ -2090,6 +2356,21 @@
       },
       "then": {
         "$ref": "plate-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "plume-ground"
+          }
+        }
+      },
+      "then": {
+        "$ref": "plume-ground.schema.json"
       }
     },
     {
@@ -2174,6 +2455,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "radio-link"
+          }
+        }
+      },
+      "then": {
+        "$ref": "radio-link.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "radioactive-decay"
           }
         }
@@ -2225,6 +2521,21 @@
       },
       "then": {
         "$ref": "rc-interaction.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "reactor-conversion"
+          }
+        }
+      },
+      "then": {
+        "$ref": "reactor-conversion.schema.json"
       }
     },
     {
@@ -2345,6 +2656,21 @@
       },
       "then": {
         "$ref": "risk-reserve.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "road-power"
+          }
+        }
+      },
+      "then": {
+        "$ref": "road-power.schema.json"
       }
     },
     {
@@ -2639,6 +2965,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "stagnation-temperature"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stagnation-temperature.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "stall"
           }
         }
@@ -2879,6 +3220,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "trim-change"
+          }
+        }
+      },
+      "then": {
+        "$ref": "trim-change.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "truss-design"
           }
         }
@@ -2954,6 +3310,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "venturi-flow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "venturi-flow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "vessel"
           }
         }
@@ -2999,12 +3370,57 @@
         ],
         "properties": {
           "kind": {
+            "const": "vortex-shedding"
+          }
+        }
+      },
+      "then": {
+        "$ref": "vortex-shedding.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "voyage-fuel"
+          }
+        }
+      },
+      "then": {
+        "$ref": "voyage-fuel.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "water"
           }
         }
       },
       "then": {
         "$ref": "water.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "weibull-survival"
+          }
+        }
+      },
+      "then": {
+        "$ref": "weibull-survival.schema.json"
       }
     },
     {
