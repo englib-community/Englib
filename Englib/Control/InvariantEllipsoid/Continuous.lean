@@ -52,6 +52,10 @@ linear closed loop is never left inside the ellipsoid; nothing is claimed outsid
 ## Tags
 
 invariant ellipsoid, actuator saturation, input bounds, bounded disturbance, continuous time
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

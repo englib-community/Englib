@@ -35,6 +35,10 @@ Ideal mixing (no reaction, no volume change; for temperatures, equal heat capaci
 ## Tags
 
 mixing, weighted average, mass balance
+
+## Field
+
+ANZSRC 2020 `400499`
 -/
 
 @[expose] public section

@@ -30,6 +30,8 @@ checks. This says nothing about a real bar or its safety.
 Usage:
     python3 tri_angle_torsion.py            # build, check, print a summary
     python3 tri_angle_torsion.py --write    # also refresh examples/certificates/
+
+Topic: How wrong can a computer model be?
 """
 
 from __future__ import annotations

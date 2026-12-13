@@ -29,6 +29,9 @@ Systems:
 Usage:
     python3 passivity.py            # build, check, print a summary
     python3 passivity.py --write    # also refresh examples/certificates/
+
+Question: Can a system give back more energy than it received (passivity)?
+Topic: Control
 """
 
 from __future__ import annotations

@@ -36,6 +36,10 @@ separate checks.
 ## Tags
 
 naval architecture, deadweight, cargo
+
+## Field
+
+ANZSRC 2020 `401502`
 -/
 
 @[expose] public section

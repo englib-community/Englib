@@ -32,6 +32,10 @@ Actuator disc: one tube of air, no rotation, no duct, constant density, steady w
 ## Tags
 
 wind turbine, Betz limit, actuator disc
+
+## Field
+
+ANZSRC 2020 `401703`
 -/
 
 @[expose] public section

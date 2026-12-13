@@ -55,6 +55,10 @@ and reactions are both wrenches; which is which only matters for reporting.
 ## Tags
 
 statics, equilibrium, wrench, moment, reactions, frame
+
+## Field
+
+ANZSRC 2020 `401707`
 -/
 
 @[expose] public section

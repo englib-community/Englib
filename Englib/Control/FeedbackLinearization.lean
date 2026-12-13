@@ -57,6 +57,10 @@ error, which then enters as a disturbance).
 ## Tags
 
 feedback linearization, nonlinear control, exact linearization, computed torque, polynomial
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

@@ -22,6 +22,9 @@ the exact Ω it uses.
 Usage:
     python3 forced_vibration.py            # build, check, print a summary
     python3 forced_vibration.py --write    # also refresh examples/certificates/
+
+Question: Does a machine on an elastic foundation shake too much?
+Topic: Vibration
 """
 
 from __future__ import annotations

@@ -45,6 +45,10 @@ polynomial, in one step, instead of rewriting the adder gate by gate.
 ## Tags
 
 multiplier verification, final stage adder, carry look-ahead, SAT, LRAT, algebraic verification
+
+## Field
+
+ANZSRC 2020 `400902`
 -/
 
 @[expose] public section

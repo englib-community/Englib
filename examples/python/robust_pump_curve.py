@@ -6,6 +6,8 @@ gives the head of flow Q n0/n on the curve, times (n/n0)². All data are invente
 Usage:
     python3 robust_pump_curve.py            # build, check, print a summary
     python3 robust_pump_curve.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

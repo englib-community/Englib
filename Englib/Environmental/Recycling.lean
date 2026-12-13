@@ -35,6 +35,10 @@ Mass only, not the quality of the recycled material.
 ## Tags
 
 recycling, waste, circular economy
+
+## Field
+
+ANZSRC 2020 `401106`
 -/
 
 @[expose] public section

@@ -48,6 +48,10 @@ action works: people judge that.
 ## Tags
 
 FMEA, FMECA, failure mode, risk priority number, reliability, safety
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

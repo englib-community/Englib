@@ -35,6 +35,10 @@ The classical model; real populations have limits and delays.
 ## Tags
 
 biological control, Lotka–Volterra, predator, pest
+
+## Field
+
+ANZSRC 2020 `410302`
 -/
 
 @[expose] public section

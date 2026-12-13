@@ -33,6 +33,10 @@ back the energy `I (ω₁² - ω₂²) / 2`.
 ## Tags
 
 flywheel, coefficient of fluctuation, kinetic energy
+
+## Field
+
+ANZSRC 2020 `401799`
 -/
 
 @[expose] public section

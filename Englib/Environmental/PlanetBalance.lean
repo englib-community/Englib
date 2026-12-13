@@ -34,6 +34,10 @@ One temperature for the whole planet (zero-dimensional model).
 ## Tags
 
 energy balance, albedo, climate, planetary
+
+## Field
+
+ANZSRC 2020 `401103`
 -/
 
 @[expose] public section

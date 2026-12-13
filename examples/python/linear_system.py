@@ -4,6 +4,8 @@
 Usage:
     python3 linear_system.py            # build, check, print a summary
     python3 linear_system.py --write    # also refresh examples/certificates/
+
+Topic: How wrong can a computer model be?
 """
 
 from __future__ import annotations

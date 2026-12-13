@@ -27,6 +27,9 @@ Usage:
     python3 sparse_system_plate.py            # build, check, print a summary
     python3 sparse_system_plate.py --write    # also refresh examples/certificates/
     python3 sparse_system_plate.py --large 100
+
+Question: Does the temperature of a heated plate stay below its limit everywhere?
+Topic: How wrong can a computer model be?
 """
 
 from __future__ import annotations

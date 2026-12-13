@@ -4,6 +4,8 @@
 Usage:
     python3 bragg.py            # build, check, print a summary
     python3 bragg.py --write    # also refresh examples/certificates/
+
+Topic: Materials, light and thin films
 """
 
 from __future__ import annotations

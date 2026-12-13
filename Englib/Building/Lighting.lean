@@ -38,6 +38,10 @@ Mean illuminance only; uniformity and glare need a full calculation.
 ## Tags
 
 building technology, lighting, lumen method, illuminance
+
+## Field
+
+ANZSRC 2020 `330201`
 -/
 
 @[expose] public section

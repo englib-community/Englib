@@ -39,6 +39,10 @@ find a blunder.
 ## Tags
 
 surveying, traverse, Bowditch rule, compass rule
+
+## Field
+
+ANZSRC 2020 `401306`
 -/
 
 @[expose] public section

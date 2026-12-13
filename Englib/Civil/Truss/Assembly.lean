@@ -63,6 +63,10 @@ Henneberg's type-II step; use a right inverse for those.
 ## Tags
 
 Henneberg construction, method of joints, rigidity, assembly, certificate
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

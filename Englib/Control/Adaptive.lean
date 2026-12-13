@@ -47,6 +47,10 @@ zone is then needed), which this module does not cover.
 ## Tags
 
 adaptive control, model reference, MRAC, Lyapunov, parameter estimation
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

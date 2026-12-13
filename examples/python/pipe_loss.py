@@ -4,6 +4,9 @@
 Usage:
     python3 pipe_loss.py            # build, check, print a summary
     python3 pipe_loss.py --write    # also refresh examples/certificates/
+
+Question: How much head does a pipe lose with turbulent flow?
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

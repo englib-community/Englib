@@ -7,6 +7,10 @@ All designs are invented. The range of the containment is the one of real tests
 Usage:
     python3 nuclear_plant.py            # build, check, print a summary
     python3 nuclear_plant.py --write    # also refresh examples/certificates/
+
+Question: Are a steam generator, a containment and nuclear pressure equipment within their
+    limits?
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

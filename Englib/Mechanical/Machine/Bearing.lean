@@ -38,6 +38,10 @@ fail earlier. Speed, oil and dirt are not modelled.
 ## Tags
 
 bearing, life, mean load
+
+## Field
+
+ANZSRC 2020 `401708`
 -/
 
 @[expose] public section

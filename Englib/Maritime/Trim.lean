@@ -37,6 +37,10 @@ Small changes only: `MCT` and the centre of flotation are taken as constant.
 ## Tags
 
 naval architecture, trim, stability
+
+## Field
+
+ANZSRC 2020 `401502`
 -/
 
 @[expose] public section

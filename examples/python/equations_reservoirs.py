@@ -6,6 +6,8 @@ roughness in their ranges. All data are invented.
 Usage:
     python3 equations_reservoirs.py            # build, check, print a summary
     python3 equations_reservoirs.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

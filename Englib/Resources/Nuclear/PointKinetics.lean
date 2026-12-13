@@ -37,6 +37,10 @@ stability are not covered. Only the slow root `ω > −λ_i` is studied.
 ## Tags
 
 nuclear engineering, point kinetics, inhour equation, delayed neutrons, feedback
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

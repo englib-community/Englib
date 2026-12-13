@@ -35,6 +35,10 @@ surcharge angle of the material. No spillage or slip.
 ## Tags
 
 conveyor, bulk material, granular flow
+
+## Field
+
+ANZSRC 2020 `409903`
 -/
 
 @[expose] public section

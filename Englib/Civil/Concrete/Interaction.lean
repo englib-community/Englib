@@ -45,6 +45,10 @@ section in uniform compression).
 ## Tags
 
 reinforced concrete, interaction diagram, strain compatibility, parabola-rectangle
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

@@ -33,6 +33,10 @@ Test conditions (irradiance, temperature) are those of the datasheet.
 ## Tags
 
 solar cell, fill factor, efficiency, photovoltaic devices
+
+## Field
+
+ANZSRC 2020 `400910`
 -/
 
 @[expose] public section

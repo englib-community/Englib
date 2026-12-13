@@ -38,6 +38,10 @@ spring and repeated loads are not checked.
 ## Tags
 
 spring, shear stress, stiffness
+
+## Field
+
+ANZSRC 2020 `401707`
 -/
 
 @[expose] public section

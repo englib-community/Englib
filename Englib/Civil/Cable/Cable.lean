@@ -38,6 +38,10 @@ Load uniform along the span (a bridge deck), not along the cable. No wind and no
 ## Tags
 
 cable, suspension bridge, arch
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

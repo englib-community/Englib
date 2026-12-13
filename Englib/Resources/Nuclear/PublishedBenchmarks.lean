@@ -39,6 +39,10 @@ most `10⁻⁵`, is not added.
 ## Tags
 
 nuclear engineering, validation, benchmark, Godiva, Jezebel, k_eff
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

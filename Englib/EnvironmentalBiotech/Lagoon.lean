@@ -35,6 +35,10 @@ depends on temperature and is fitted to data.
 ## Tags
 
 wastewater, lagoon, first-order decay
+
+## Field
+
+ANZSRC 2020 `410303`
 -/
 
 @[expose] public section

@@ -40,6 +40,10 @@ power and what the netlist was made from are not checked.
 ## Tags
 
 hardware verification, assertion, k-induction, cover, LRAT
+
+## Field
+
+ANZSRC 2020 `400902`
 -/
 
 @[expose] public section

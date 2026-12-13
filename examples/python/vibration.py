@@ -20,6 +20,9 @@ rejected.
 Usage:
     python3 vibration.py            # build, check, print a summary
     python3 vibration.py --write    # also refresh examples/certificates/
+
+Question: Are the natural frequencies high enough?
+Topic: Vibration
 """
 
 from __future__ import annotations

@@ -38,6 +38,10 @@ coefficient. Sun, people and the heat stored in walls are not counted. Data are 
 ## Tags
 
 building, insulation, thermal resistance, heat loss, condensation
+
+## Field
+
+ANZSRC 2020 `330206`
 -/
 
 @[expose] public section

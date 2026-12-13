@@ -4,6 +4,9 @@
 Usage:
     python3 footing.py            # build, check, print a summary
     python3 footing.py --write    # also refresh examples/certificates/
+
+Question: Can the ground carry a footing, and how far does it sink?
+Topic: Foundations, soil and slopes
 """
 
 from __future__ import annotations

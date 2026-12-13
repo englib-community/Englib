@@ -36,6 +36,10 @@ from tables for the species.
 ## Tags
 
 timber, moisture content, shrinkage, fibre saturation point
+
+## Field
+
+ANZSRC 2020 `401610`
 -/
 
 @[expose] public section

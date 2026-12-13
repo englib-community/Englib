@@ -33,6 +33,10 @@ public import Mathlib.Tactic.Ring
 ## Tags
 
 insurance, premium, expected loss, risk pooling
+
+## Field
+
+ANZSRC 2020 `350206`
 -/
 
 @[expose] public section

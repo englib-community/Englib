@@ -34,6 +34,10 @@ Linear costs and a fixed price.
 ## Tags
 
 break-even, fixed cost, contribution margin
+
+## Field
+
+ANZSRC 2020 `350299`
 -/
 
 @[expose] public section

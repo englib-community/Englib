@@ -37,6 +37,10 @@ pieces. **No standard is checked.**
 ## Tags
 
 bolt group, weld, joint
+
+## Field
+
+ANZSRC 2020 `401707`
 -/
 
 @[expose] public section

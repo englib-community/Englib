@@ -32,6 +32,10 @@ Elastic round shaft. Keyways, steps, bending and vibration are not covered.
 ## Tags
 
 shaft, torsion, shear stress
+
+## Field
+
+ANZSRC 2020 `401707`
 -/
 
 @[expose] public section

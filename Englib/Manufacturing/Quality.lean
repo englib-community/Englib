@@ -43,6 +43,10 @@ Parts are independent, and the batch is much larger than the sample. No standard
 ## Tags
 
 quality, acceptance sampling, Chebyshev
+
+## Field
+
+ANZSRC 2020 `401409`
 -/
 
 @[expose] public section

@@ -37,6 +37,10 @@ Two parts, total condenser, boiling liquid feed, the same flows of vapour and li
 ## Tags
 
 distillation, McCabe-Thiele, reflux
+
+## Field
+
+ANZSRC 2020 `400409`
 -/
 
 @[expose] public section

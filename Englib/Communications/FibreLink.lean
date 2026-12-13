@@ -34,6 +34,10 @@ Power budget only; dispersion can limit the length further at high bit rates.
 ## Tags
 
 optical fibre, link budget, attenuation
+
+## Field
+
+ANZSRC 2020 `400605`
 -/
 
 @[expose] public section

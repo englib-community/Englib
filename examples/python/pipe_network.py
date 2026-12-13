@@ -21,6 +21,9 @@ Networks (heads in m, flows in m³/s, resistances in s²/m⁵, Darcy–Weisbach
 Usage:
     python3 pipe_network.py            # build, check, print a summary
     python3 pipe_network.py --write    # also refresh examples/certificates/
+
+Question: Do the flows and heads of a water network balance?
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

@@ -4,6 +4,8 @@
 Usage:
     python3 robust_frequency.py            # build, check, print a summary
     python3 robust_frequency.py --write    # also refresh examples/certificates/
+
+Topic: Vibration
 """
 
 from __future__ import annotations

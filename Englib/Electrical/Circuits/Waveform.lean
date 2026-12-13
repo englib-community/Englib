@@ -32,6 +32,10 @@ Steady state only: switching on is in `Electrical.Circuits.Transient`.
 ## Tags
 
 phasor, alternating current, waveform, inductor, capacitor
+
+## Field
+
+ANZSRC 2020 `400802`
 -/
 
 @[expose] public section

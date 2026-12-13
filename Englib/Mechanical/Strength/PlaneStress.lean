@@ -37,6 +37,10 @@ ductile metals, not brittle materials.
 ## Tags
 
 plane stress, Mohr circle, principal stress, von Mises
+
+## Field
+
+ANZSRC 2020 `401707`
 -/
 
 @[expose] public section

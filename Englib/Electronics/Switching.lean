@@ -36,6 +36,10 @@ cycle.
 ## Tags
 
 CMOS, dynamic power, voltage scaling
+
+## Field
+
+ANZSRC 2020 `400908`
 -/
 
 @[expose] public section

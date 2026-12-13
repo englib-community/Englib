@@ -37,6 +37,10 @@ Needs proportional to what is made; no change in time.
 ## Tags
 
 life cycle, input-output, recycling
+
+## Field
+
+ANZSRC 2020 `401105`
 -/
 
 @[expose] public section

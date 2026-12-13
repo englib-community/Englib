@@ -14,6 +14,8 @@ the wrong way round and a wrong centroid.
 Usage:
     python3 polygon_section.py            # build, check, print a summary
     python3 polygon_section.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

@@ -18,6 +18,8 @@ The numbers are invented for the example; no code is applied.
 Usage:
     python3 modal_combination.py            # build, check, print a summary
     python3 modal_combination.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

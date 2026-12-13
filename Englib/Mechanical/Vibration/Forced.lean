@@ -56,6 +56,10 @@ accuracy of the model with respect to the real structure.
 ## Tags
 
 forced vibration, harmonic response, steady state, amplitude, resonance
+
+## Field
+
+ANZSRC 2020 `401702`
 -/
 
 @[expose] public section

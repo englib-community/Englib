@@ -35,6 +35,10 @@ safe.
 ## Tags
 
 reactor, exothermic reaction, thermal runaway, steady state
+
+## Field
+
+ANZSRC 2020 `400408`
 -/
 
 @[expose] public section

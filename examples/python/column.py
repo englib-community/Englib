@@ -4,6 +4,9 @@
 Usage:
     python3 column.py            # build, check, print a summary
     python3 column.py --write    # also refresh examples/certificates/
+
+Question: Does a distillation column reach its purity?
+Topic: Chemical and food processes
 """
 
 from __future__ import annotations

@@ -4,6 +4,8 @@
 Usage:
     python3 parcel_area.py            # build, check, print a summary
     python3 parcel_area.py --write    # also refresh examples/certificates/
+
+Topic: Surveying and drawings
 """
 
 from __future__ import annotations

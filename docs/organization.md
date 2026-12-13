@@ -26,8 +26,9 @@ changes its import path, never the names of its declarations.
 ### Domains
 
 [classification.md](classification.md) lists every group, folder, field and model. It is made from
-`classification.json`, the only file to change. A folder is created with its first module; no empty
-placeholder files. Subfolders name topics (`Truss`, `Power`, `Vibration`).
+`classification.json` (the groups and fields) and from the `## Field` section of each model's
+docstring, so a new module changes no shared file. A folder is created with its first module; no
+empty placeholder files. Subfolders name topics (`Truss`, `Power`, `Vibration`).
 
 Why this classification? We compared the ones below.
 
@@ -124,7 +125,7 @@ Checked in CI by `scripts/check_layers.py`:
   of each kind, the version, the function and type behind each verdict) and `Cert.Sha256` (the
   digest named by `englib-check --report`) import no other Englib module.
 * Every top-level folder is `Core`, `Cert`, or the folder of a group in
-  `classification.json`; every model has a field of its group there.
+  `classification.json`; every model states a field of its group (`## Field`).
 
 Import the specific Mathlib files you need, never `import Mathlib`.
 `Englib.lean` imports every module. It is generated: run
@@ -180,6 +181,10 @@ Modelling choices, scope limits, why the definition looks the way it does.
 ## Tags
 
 keyword, keyword
+
+## Field
+
+ANZSRC 2020 `400705`   -- the module's 6-digit field (docs/classification.md); domain modules only
 -/
 
 @[expose] public section

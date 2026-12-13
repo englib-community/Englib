@@ -37,6 +37,10 @@ Newtonian ink, laminar flow, long needle. Real bio-inks thin under shear (see `P
 ## Tags
 
 bioprinting, bio-ink, needle, shear stress, cell viability
+
+## Field
+
+ANZSRC 2020 `400301`
 -/
 
 @[expose] public section

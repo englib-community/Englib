@@ -22,6 +22,10 @@ nothing about a real reactor's rod worth or its safety.
 Usage:
     python3 plate_rod_channel.py            # build, check, print a summary
     python3 plate_rod_channel.py --write    # also refresh examples/certificates/
+
+Question: What is the average neutron flux around a control-rod channel, within a guaranteed
+    range?
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

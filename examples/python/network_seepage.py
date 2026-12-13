@@ -4,6 +4,8 @@
 Usage:
     python3 network_seepage.py            # build, check, print a summary
     python3 network_seepage.py --write    # also refresh examples/certificates/
+
+Topic: Foundations, soil and slopes
 """
 
 from __future__ import annotations

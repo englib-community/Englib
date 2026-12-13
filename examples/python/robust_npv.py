@@ -4,6 +4,8 @@
 Usage:
     python3 robust_npv.py            # build, check, print a summary
     python3 robust_npv.py --write    # also refresh examples/certificates/
+
+Topic: Money, projects and planning
 """
 
 from __future__ import annotations

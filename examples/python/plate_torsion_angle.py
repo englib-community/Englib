@@ -24,6 +24,9 @@ angle's fillets and tolerances.
 Usage:
     python3 plate_torsion_angle.py            # build, check, print a summary
     python3 plate_torsion_angle.py --write    # also refresh examples/certificates/
+
+Question: What is the torsion constant of a steel angle, within a guaranteed range?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

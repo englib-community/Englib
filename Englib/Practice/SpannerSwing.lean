@@ -54,6 +54,10 @@ and the obstacles listed are those at the height of the spanner.
 ## Tags
 
 tool access, clearance, spanner, wrench, swing, assembly, maintenance
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

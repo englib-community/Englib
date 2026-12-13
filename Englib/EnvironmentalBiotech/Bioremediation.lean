@@ -37,6 +37,10 @@ First-order decay with a constant rate; temperature, nutrients and oxygen change
 ## Tags
 
 bioremediation, first-order decay, half-life
+
+## Field
+
+ANZSRC 2020 `410303`
 -/
 
 @[expose] public section

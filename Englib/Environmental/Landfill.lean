@@ -32,6 +32,10 @@ Constant waste flow and density; cover soil and settlement are not included.
 ## Tags
 
 landfill, recycling, waste management
+
+## Field
+
+ANZSRC 2020 `401106`
 -/
 
 @[expose] public section

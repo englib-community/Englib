@@ -36,6 +36,10 @@ tilt. The formulas hold while the deck stays dry and the bottom stays wet, which
 ## Tags
 
 ship stability, metacentre, barge
+
+## Field
+
+ANZSRC 2020 `401502`
 -/
 
 @[expose] public section

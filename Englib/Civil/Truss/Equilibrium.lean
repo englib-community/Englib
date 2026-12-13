@@ -48,6 +48,10 @@ certificates are checked exactly.
 ## Tags
 
 truss, static equilibrium, force density, reaction
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

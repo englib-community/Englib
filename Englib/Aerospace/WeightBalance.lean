@@ -37,6 +37,10 @@ Only along one axis. The limits of the envelope come from the flight manual of t
 ## Tags
 
 weight and balance, centre of gravity, loading
+
+## Field
+
+ANZSRC 2020 `400199`
 -/
 
 @[expose] public section

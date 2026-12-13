@@ -4,6 +4,8 @@
 Usage:
     python3 robust_shield.py            # build, check, print a summary
     python3 robust_shield.py --write    # also refresh examples/certificates/
+
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

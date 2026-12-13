@@ -4,6 +4,8 @@
 Usage:
     python3 robust_uvalue.py            # build, check, print a summary
     python3 robust_uvalue.py --write    # also refresh examples/certificates/
+
+Topic: Heating, buildings and comfort
 """
 
 from __future__ import annotations

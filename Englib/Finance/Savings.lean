@@ -30,6 +30,10 @@ A sum `P` at a rate `r` a year grows to `P (1 + r)ⁿ` with compounding, `P (1 +
 ## Tags
 
 compound interest, savings, financial literacy
+
+## Field
+
+ANZSRC 2020 `350205`
 -/
 
 @[expose] public section

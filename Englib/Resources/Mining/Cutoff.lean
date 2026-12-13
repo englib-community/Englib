@@ -36,6 +36,10 @@ Break-even only: no time value of money, no capacity limits (Lane's method is no
 ## Tags
 
 cut-off grade, mining, stripping ratio
+
+## Field
+
+ANZSRC 2020 `401905`
 -/
 
 @[expose] public section

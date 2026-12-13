@@ -13,6 +13,9 @@ Here France: Code du travail, R. 4451-6 to R. 4451-8; doses in mSv per month, al
 Usage:
     python3 worker_dose.py            # build, check, print a summary
     python3 worker_dose.py --write    # also refresh examples/certificates/
+
+Question: Are the doses of a worker within the rules of their country?
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

@@ -4,6 +4,8 @@
 Usage:
     python3 sprayer.py            # build, check, print a summary
     python3 sprayer.py --write    # also refresh examples/certificates/
+
+Topic: Environment and waste
 """
 
 from __future__ import annotations

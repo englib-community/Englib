@@ -29,6 +29,10 @@ fatigue and vibration are not checked.
 ## Tags
 
 beam, design, bending stress, deflection limit
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

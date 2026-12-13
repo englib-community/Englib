@@ -37,6 +37,10 @@ Known durations, enough workers and machines for everything that overlaps.
 ## Tags
 
 critical path, schedule, inventory
+
+## Field
+
+ANZSRC 2020 `401404`
 -/
 
 @[expose] public section

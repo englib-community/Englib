@@ -34,6 +34,10 @@ Steady demand, no shortage, instant delivery, no quantity discount.
 ## Tags
 
 EOQ, inventory, Harris–Wilson
+
+## Field
+
+ANZSRC 2020 `401407`
 -/
 
 @[expose] public section

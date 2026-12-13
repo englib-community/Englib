@@ -35,6 +35,10 @@ edition), *as listed* on https://en.wikipedia.org/wiki/E_series_of_preferred_num
 ## Tags
 
 E series, preferred numbers, resistor, capacitor, IEC 60063, catalog
+
+## Field
+
+ANZSRC 2020 `400999`
 -/
 
 @[expose] public section

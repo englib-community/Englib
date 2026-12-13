@@ -34,6 +34,10 @@ First-order instrument (thermometer, filter); the true value does not change.
 ## Tags
 
 instrument, time constant, response
+
+## Field
+
+ANZSRC 2020 `409902`
 -/
 
 @[expose] public section

@@ -47,6 +47,10 @@ independent of each other, no refill during the period, repairs not counted.
 ## Tags
 
 spare parts, stock, Poisson, failure rate, maintenance, logistics
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

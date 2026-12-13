@@ -34,6 +34,10 @@ Normal incidence.
 ## Tags
 
 nanophotonics, Bragg mirror, quarter-wave stack, thin films
+
+## Field
+
+ANZSRC 2020 `401809`
 -/
 
 @[expose] public section

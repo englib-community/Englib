@@ -26,6 +26,9 @@ redispatched power flow, every line and every remaining generator.
 Usage:
     python3 dc_power_flow.py            # build, check, print a summary
     python3 dc_power_flow.py --write    # also refresh examples/certificates/
+
+Question: Do the power flows of a transmission grid stay within the line limits?
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

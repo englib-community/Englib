@@ -28,6 +28,9 @@ this is not a design-code check.
 Usage:
     python3 truss_design.py            # build, check, print a summary
     python3 truss_design.py --write    # also refresh examples/certificates/
+
+Question: Is a truss design in balance, with every member strong enough and safe from buckling?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

@@ -46,6 +46,10 @@ Its other criteria (reactivity accidents, boiling crisis, overpressure) are not 
 ## Tags
 
 nuclear engineering, emergency core cooling, LOCA, cladding, regulation
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

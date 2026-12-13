@@ -20,6 +20,9 @@ few percent of the true decay rate of the slowest mode.
 Usage:
     python3 vibration_decay.py            # build, check, print a summary
     python3 vibration_decay.py --write    # also refresh examples/certificates/
+
+Question: How fast do free vibrations die out?
+Topic: Vibration
 """
 
 from __future__ import annotations

@@ -36,6 +36,10 @@ order reaction; other orders can reverse the comparison.
 ## Tags
 
 reactor, stirred tank, plug flow, conversion
+
+## Field
+
+ANZSRC 2020 `400408`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 robust_plume.py            # build, check, print a summary
     python3 robust_plume.py --write    # also refresh examples/certificates/
+
+Topic: Environment and waste
 """
 
 from __future__ import annotations

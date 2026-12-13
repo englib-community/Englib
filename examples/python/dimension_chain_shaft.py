@@ -33,6 +33,8 @@ the drawing data hold together.
 Usage:
     python3 dimension_chain_shaft.py            # build, check, print a summary
     python3 dimension_chain_shaft.py --write    # also refresh examples/certificates/
+
+Topic: Surveying and drawings
 """
 
 from __future__ import annotations

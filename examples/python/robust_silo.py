@@ -4,6 +4,8 @@
 Usage:
     python3 robust_silo.py            # build, check, print a summary
     python3 robust_silo.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

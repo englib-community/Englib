@@ -4,6 +4,8 @@
 Usage:
     python3 robust_sterilize.py            # build, check, print a summary
     python3 robust_sterilize.py --write    # also refresh examples/certificates/
+
+Topic: Chemical and food processes
 """
 
 from __future__ import annotations

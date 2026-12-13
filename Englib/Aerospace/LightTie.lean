@@ -33,6 +33,10 @@ Tension only; for parts in bending or buckling other indices apply (`E^(1/2) / Ï
 ## Tags
 
 material selection, specific strength, Ashby, aerospace materials
+
+## Field
+
+ANZSRC 2020 `400101`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 network_wall.py            # build, check, print a summary
     python3 network_wall.py --write    # also refresh examples/certificates/
+
+Topic: Heating, buildings and comfort
 """
 
 from __future__ import annotations

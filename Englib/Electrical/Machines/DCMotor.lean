@@ -33,6 +33,10 @@ Constant field, no iron losses nor friction.
 ## Tags
 
 motor, torque, efficiency
+
+## Field
+
+ANZSRC 2020 `400806`
 -/
 
 @[expose] public section

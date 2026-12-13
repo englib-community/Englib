@@ -4,6 +4,9 @@
 Usage:
     python3 joint_group.py            # build, check, print a summary
     python3 joint_group.py --write    # also refresh examples/certificates/
+
+Question: Do four bolts carry a force that is away from their centre?
+Topic: Machines and mechanical parts
 """
 
 from __future__ import annotations

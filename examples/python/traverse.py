@@ -4,6 +4,8 @@
 Usage:
     python3 traverse.py            # build, check, print a summary
     python3 traverse.py --write    # also refresh examples/certificates/
+
+Topic: Surveying and drawings
 """
 
 from __future__ import annotations

@@ -36,6 +36,10 @@ the squared flow per unit width over gravity.
 ## Tags
 
 open channel, critical depth, hydraulic jump
+
+## Field
+
+ANZSRC 2020 `400513`
 -/
 
 @[expose] public section

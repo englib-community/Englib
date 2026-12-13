@@ -34,6 +34,10 @@ Current along the track only; a cross current also needs a heading correction.
 ## Tags
 
 passage planning, current, navigation
+
+## Field
+
+ANZSRC 2020 `401599`
 -/
 
 @[expose] public section

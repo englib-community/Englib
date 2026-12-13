@@ -4,6 +4,9 @@
 Usage:
     python3 concrete_section.py            # build, check, print a summary
     python3 concrete_section.py --write    # also refresh examples/certificates/
+
+Question: Is a reinforced concrete section strong enough in bending?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

@@ -5,6 +5,8 @@ All data are invented.
 Usage:
     python3 robust_heat_pump.py            # build, check, print a summary
     python3 robust_heat_pump.py --write    # also refresh examples/certificates/
+
+Topic: Heating, buildings and comfort
 """
 
 from __future__ import annotations

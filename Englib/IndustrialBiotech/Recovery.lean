@@ -37,6 +37,10 @@ Yields are fractions measured on each step; losses are taken as independent of e
 ## Tags
 
 downstream processing, yield, purification
+
+## Field
+
+ANZSRC 2020 `310602`
 -/
 
 @[expose] public section

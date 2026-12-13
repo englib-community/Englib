@@ -38,6 +38,10 @@ level" (read 2026-12-09). A real part's datasheet may differ: give its values in
 ## Tags
 
 logic level, noise margin, TTL, CMOS, level shifter, interface
+
+## Field
+
+ANZSRC 2020 `400999`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 robust_lmtd.py            # build, check, print a summary
     python3 robust_lmtd.py --write    # also refresh examples/certificates/
+
+Topic: Steam, turbines and heat exchangers
 """
 
 from __future__ import annotations

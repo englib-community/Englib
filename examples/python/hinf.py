@@ -25,6 +25,9 @@ only): the certified ``γ`` sits just above its peak.
 Usage:
     python3 hinf.py            # build, check, print a summary
     python3 hinf.py --write    # also refresh examples/certificates/
+
+Question: How much can a disturbance shake a system (its H-infinity gain)?
+Topic: Control
 """
 
 from __future__ import annotations

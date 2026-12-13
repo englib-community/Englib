@@ -33,6 +33,10 @@ Steady plant; the samples represent the whole flow.
 ## Tags
 
 ore, mineral processing, recovery
+
+## Field
+
+ANZSRC 2020 `401904`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 robust_monod.py            # build, check, print a summary
     python3 robust_monod.py --write    # also refresh examples/certificates/
+
+Topic: Biotechnology and health
 """
 
 from __future__ import annotations

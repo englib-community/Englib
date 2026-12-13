@@ -37,6 +37,10 @@ for any weights.
 ## Tags
 
 trade-off, Pareto, systems engineering
+
+## Field
+
+ANZSRC 2020 `401006`
 -/
 
 @[expose] public section

@@ -28,11 +28,14 @@ import re
 import sys
 from pathlib import Path
 
+from module_fields import module_fields
+
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "Englib"
 
-#: Field and modules of each group: docs/classification.json.
+#: Groups and fields: docs/classification.json; each module's field: its own docstring.
 CLASSES = json.loads((ROOT / "docs" / "classification.json").read_text(encoding="utf-8"))
+FIELDS = module_fields()
 
 #: Domains: folder -> (code, name) of the group.
 DOMAINS = {g["folder"]: (code, g["name"]) for code, g in CLASSES["groups"].items()}
@@ -70,14 +73,15 @@ def main() -> int:
     modules = {".".join(f.relative_to(LIB).with_suffix("").parts) for f in LIB.rglob("*.lean")}
     for m in sorted(modules):
         if m.split(".")[0] in DOMAINS:
-            code = CLASSES["modules"].get(m)
+            code = FIELDS.get(m)
             if code is None:
-                errors.append(f"Englib.{m} has no field in docs/classification.json")
+                errors.append(f"Englib.{m} has no field: end its docstring with "
+                              "\"## Field\\n\\nANZSRC 2020 `<6-digit code>`\"")
             elif (code not in CLASSES["groups"][code[:4]]["fields"]
                   or CLASSES["groups"][code[:4]]["folder"] != m.split(".")[0]):
                 errors.append(f"Englib.{m}: field {code} does not belong to its folder")
-    for m in sorted(set(CLASSES["modules"]) - modules):
-        errors.append(f"docs/classification.json: there is no module Englib.{m}")
+    for m in sorted(set(FIELDS) - modules):
+        errors.append(f"Englib.{m}: states a field but is not a domain module")
     for e in errors:
         print(e)
     if not errors:

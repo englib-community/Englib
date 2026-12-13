@@ -31,6 +31,10 @@ Engines are rated by their specific fuel consumption `b` (grams of fuel per kWh 
 ## Tags
 
 BSFC, engine efficiency, fuel consumption
+
+## Field
+
+ANZSRC 2020 `400201`
 -/
 
 @[expose] public section

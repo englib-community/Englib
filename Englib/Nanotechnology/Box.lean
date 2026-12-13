@@ -32,6 +32,10 @@ One dimension, walls that hold the electron completely. `c` groups `h² / (8 m)`
 ## Tags
 
 quantum dot, confinement
+
+## Field
+
+ANZSRC 2020 `401804`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 ald.py            # build, check, print a summary
     python3 ald.py --write    # also refresh examples/certificates/
+
+Topic: Materials, light and thin films
 """
 
 from __future__ import annotations

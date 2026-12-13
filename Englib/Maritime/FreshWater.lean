@@ -34,6 +34,10 @@ Wall-sided hull near the waterline (a usual approximation for small changes).
 ## Tags
 
 maritime, draught, fresh water allowance, density
+
+## Field
+
+ANZSRC 2020 `401599`
 -/
 
 @[expose] public section

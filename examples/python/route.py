@@ -4,6 +4,9 @@
 Usage:
     python3 route.py            # build, check, print a summary
     python3 route.py --write    # also refresh examples/certificates/
+
+Question: What is the shortest route in a small network?
+Topic: Money, projects and planning
 """
 
 from __future__ import annotations

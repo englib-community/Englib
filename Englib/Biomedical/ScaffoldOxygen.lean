@@ -36,6 +36,10 @@ Steady state, zero-order consumption, no flow through the slab, far face sealed.
 ## Tags
 
 tissue engineering, scaffold, oxygen diffusion
+
+## Field
+
+ANZSRC 2020 `400311`
 -/
 
 @[expose] public section

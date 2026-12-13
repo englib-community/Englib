@@ -27,6 +27,8 @@ The model is made up for the example. This says nothing about a real building or
 Usage:
     python3 model_references_house.py            # build, check, print a summary
     python3 model_references_house.py --write    # also refresh examples/certificates/
+
+Topic: Heating, buildings and comfort
 """
 
 from __future__ import annotations

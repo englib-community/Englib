@@ -36,6 +36,10 @@ Lower bounds only, to judge how good a plan is; finding the best plan is hard in
 ## Tags
 
 flexible manufacturing, scheduling, makespan, lower bound
+
+## Field
+
+ANZSRC 2020 `401403`
 -/
 
 @[expose] public section

@@ -31,6 +31,10 @@ numerical aperture `NA`. The depth of focus is `k₂ w / NA²`. `k₁`, `k₂` d
 ## Tags
 
 microtechnology, lithography, Rayleigh, depth of focus
+
+## Field
+
+ANZSRC 2020 `401410`
 -/
 
 @[expose] public section

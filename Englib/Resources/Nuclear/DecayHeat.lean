@@ -31,6 +31,10 @@ taken from a named standard by the user. Fission after shutdown is not included.
 ## Tags
 
 nuclear engineering, radioactive decay, decay heat, residual heat removal
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

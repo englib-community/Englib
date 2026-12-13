@@ -39,6 +39,10 @@ No wheel slip.
 ## Tags
 
 differential drive, mobile robot, kinematics
+
+## Field
+
+ANZSRC 2020 `400706`
 -/
 
 @[expose] public section

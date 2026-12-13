@@ -35,6 +35,10 @@ Ideal mixing at each wash; counter-current washing does better and is not modell
 ## Tags
 
 washing, hydrometallurgy, leaching, dilution
+
+## Field
+
+ANZSRC 2020 `401903`
 -/
 
 @[expose] public section

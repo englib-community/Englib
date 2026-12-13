@@ -4,6 +4,8 @@
 Usage:
     python3 ramp.py            # build, check, print a summary
     python3 ramp.py --write    # also refresh examples/certificates/
+
+Topic: Heating, buildings and comfort
 """
 
 from __future__ import annotations

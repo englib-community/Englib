@@ -34,6 +34,10 @@ tried, so the check is slow beyond about 20 inputs.
 ## Tags
 
 logic, NAND, adder, equivalence
+
+## Field
+
+ANZSRC 2020 `400902`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 buckling_mast_sway.py            # build, check, print a summary
     python3 buckling_mast_sway.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

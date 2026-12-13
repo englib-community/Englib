@@ -45,6 +45,10 @@ state the conductance of the dirty wall. Crossflow and several passes are not co
 ## Tags
 
 heat exchanger, counterflow, logarithmic mean temperature difference, range of validity
+
+## Field
+
+ANZSRC 2020 `401299`
 -/
 
 @[expose] public section

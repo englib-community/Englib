@@ -39,6 +39,10 @@ covered, and nothing is claimed inside a step. The forecasts of sun and demand a
 ## Tags
 
 solar power, photovoltaic, battery, storage, schedule
+
+## Field
+
+ANZSRC 2020 `400804`
 -/
 
 @[expose] public section

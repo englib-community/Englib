@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write docs/classification.md: the fields of docs/classification.json, with the modules of each.
+"""Write docs/classification.md: the fields of docs/classification.json, with the modules of each
+(each module states its field in its own docstring, see module_fields.py).
 
 Every model has exactly one field; its group must be the one of its folder (scripts/check_layers.py).
 
@@ -12,6 +13,8 @@ import json
 import sys
 from pathlib import Path
 
+from module_fields import module_fields
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "docs" / "classification.json"
 PAGE = ROOT / "docs" / "classification.md"
@@ -20,7 +23,7 @@ PAGE = ROOT / "docs" / "classification.md"
 def render() -> str:
     data = json.loads(DATA.read_text(encoding="utf-8"))
     by_field: dict[str, list[str]] = {}
-    for module, code in data["modules"].items():
+    for module, code in module_fields().items():
         by_field.setdefault(code, []).append(module)
     groups, total = data["groups"], sum(len(g["fields"]) for g in data["groups"].values())
     out = ["# Classification", "",

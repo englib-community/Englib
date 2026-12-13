@@ -34,6 +34,10 @@ Proportional control of one motion; pattern recognition is not covered.
 ## Tags
 
 biomechatronics, myoelectric, prosthesis, deadband
+
+## Field
+
+ANZSRC 2020 `400704`
 -/
 
 @[expose] public section

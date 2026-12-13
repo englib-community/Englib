@@ -30,6 +30,10 @@ pieces over running time) and quality (good pieces over all pieces).
 ## Tags
 
 manufacturing, OEE, availability, performance, quality
+
+## Field
+
+ANZSRC 2020 `401499`
 -/
 
 @[expose] public section

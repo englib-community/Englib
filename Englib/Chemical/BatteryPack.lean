@@ -35,6 +35,10 @@ Identical cells; the voltage is taken constant during the discharge (nominal vol
 ## Tags
 
 battery, series, parallel, capacity, energy
+
+## Field
+
+ANZSRC 2020 `400404`
 -/
 
 @[expose] public section

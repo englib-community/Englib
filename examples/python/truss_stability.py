@@ -22,6 +22,9 @@ mechanism: the count is necessary, not sufficient.
 Usage:
     python3 truss_stability.py            # build, check, print a summary
     python3 truss_stability.py --write    # also refresh examples/certificates/
+
+Question: Can a truss carry every load, or is it a mechanism?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

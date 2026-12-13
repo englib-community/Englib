@@ -31,6 +31,10 @@ both are equal.
 ## Tags
 
 oxygen transfer, kLa, bioreactor, bioprocessing
+
+## Field
+
+ANZSRC 2020 `310602`
 -/
 
 @[expose] public section

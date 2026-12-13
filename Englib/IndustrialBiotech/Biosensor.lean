@@ -35,6 +35,10 @@ Equilibrium, one site per receptor, no transport limit.
 ## Tags
 
 biosensor, Langmuir, binding, dissociation constant
+
+## Field
+
+ANZSRC 2020 `310604`
 -/
 
 @[expose] public section

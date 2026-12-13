@@ -34,6 +34,10 @@ One period; discounting of later savings is in `Finance.DiscountedCashFlow`.
 ## Tags
 
 carbon price, abatement cost, climate finance
+
+## Field
+
+ANZSRC 2020 `350201`
 -/
 
 @[expose] public section

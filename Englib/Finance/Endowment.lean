@@ -34,6 +34,10 @@ Constant growth; real returns vary (see `Returns`).
 ## Tags
 
 not-for-profit finance, endowment, spending rule
+
+## Field
+
+ANZSRC 2020 `350209`
 -/
 
 @[expose] public section

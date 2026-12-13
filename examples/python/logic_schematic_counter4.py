@@ -20,6 +20,8 @@ the Verilog.
 Usage:
     python3 logic_schematic_counter4.py            # build, check, print a summary
     python3 logic_schematic_counter4.py --write    # also refresh examples/certificates/
+
+Topic: Logic circuits
 """
 
 from __future__ import annotations

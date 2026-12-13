@@ -4,6 +4,9 @@
 Usage:
     python3 chemical_equilibrium.py            # build, check, print a summary
     python3 chemical_equilibrium.py --write    # also refresh examples/certificates/
+
+Question: Where does a chemical reaction stop?
+Topic: Chemical and food processes
 """
 
 from __future__ import annotations

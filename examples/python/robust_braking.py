@@ -4,6 +4,8 @@
 Usage:
     python3 robust_braking.py            # build, check, print a summary
     python3 robust_braking.py --write    # also refresh examples/certificates/
+
+Topic: Cars
 """
 
 from __future__ import annotations

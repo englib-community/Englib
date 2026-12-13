@@ -36,6 +36,10 @@ added. Any unit, the same for every substance (becquerels, grams, watts of decay
 ## Tags
 
 radioactive decay, half-life, waste, decommissioning, clearance
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

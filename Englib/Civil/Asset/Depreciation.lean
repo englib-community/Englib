@@ -34,6 +34,10 @@ Accounting rules (tax lives, rates) depend on the country and are data, not part
 ## Tags
 
 depreciation, asset management, book value
+
+## Field
+
+ANZSRC 2020 `400508`
 -/
 
 @[expose] public section

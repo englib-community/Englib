@@ -48,6 +48,10 @@ are not covered.
 ## Tags
 
 stoichiometry, element balance, conservation of mass, extent of reaction
+
+## Field
+
+ANZSRC 2020 `400408`
 -/
 
 @[expose] public section

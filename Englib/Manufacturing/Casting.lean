@@ -36,6 +36,10 @@ The mould constant `B` depends on the metal and the mould; the exponent 2 is the
 ## Tags
 
 casting, solidification, Chvorinov, riser
+
+## Field
+
+ANZSRC 2020 `401408`
 -/
 
 @[expose] public section

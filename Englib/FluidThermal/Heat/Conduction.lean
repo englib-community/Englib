@@ -38,6 +38,10 @@ One-dimensional, steady, constant properties. Shields have the same emissivity a
 ## Tags
 
 fin, insulation, critical radius, radiation shield
+
+## Field
+
+ANZSRC 2020 `401299`
 -/
 
 @[expose] public section

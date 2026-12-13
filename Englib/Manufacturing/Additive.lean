@@ -35,6 +35,10 @@ Constant time per layer; recoating and cooling are inside that time.
 ## Tags
 
 additive manufacturing, 3D printing, layer, build time
+
+## Field
+
+ANZSRC 2020 `401401`
 -/
 
 @[expose] public section

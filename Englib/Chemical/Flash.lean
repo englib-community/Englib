@@ -45,6 +45,10 @@ constants here, independent of the composition.
 ## Tags
 
 separation, distillation, flash, Rachford-Rice, Fenske
+
+## Field
+
+ANZSRC 2020 `400409`
 -/
 
 @[expose] public section

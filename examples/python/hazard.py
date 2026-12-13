@@ -4,6 +4,9 @@
 Usage:
     python3 hazard.py            # build, check, print a summary
     python3 hazard.py --write    # also refresh examples/certificates/
+
+Question: Is soil that a child might eat safe enough (hazard index)?
+Topic: Environment and waste
 """
 
 from __future__ import annotations

@@ -37,6 +37,10 @@ Same acceleration and deceleration; jerk is not limited.
 ## Tags
 
 motion profile, trapezoidal, robot, servo axis
+
+## Field
+
+ANZSRC 2020 `400707`
 -/
 
 @[expose] public section

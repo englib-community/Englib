@@ -54,6 +54,10 @@ accepts a wrong formula). Wide OR and XOR gates give `2^k` terms for `k` inputs.
 ## Tags
 
 multiplier verification, algebraic verification, backward rewriting, Gröbner basis
+
+## Field
+
+ANZSRC 2020 `400902`
 -/
 
 @[expose] public section

@@ -35,6 +35,10 @@ Annual coupons, price on a coupon date (no accrued interest), no default.
 ## Tags
 
 bond, yield, present value, finance
+
+## Field
+
+ANZSRC 2020 `350202`
 -/
 
 @[expose] public section

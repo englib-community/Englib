@@ -40,6 +40,10 @@ Only the order of parts is modelled: not the room to move a part in or out, nor 
 ## Tags
 
 assembly, disassembly, maintenance, precedence, topological order
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

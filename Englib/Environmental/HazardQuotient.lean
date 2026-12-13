@@ -35,6 +35,10 @@ Screening method; the reference dose and the exposure factors come from the agen
 ## Tags
 
 hazard quotient, risk assessment, exposure, reference dose
+
+## Field
+
+ANZSRC 2020 `401104`
 -/
 
 @[expose] public section

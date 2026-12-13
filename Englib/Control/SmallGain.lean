@@ -46,6 +46,10 @@ two systems.
 ## Tags
 
 small-gain theorem, robust stability, unmodelled dynamics, loop gain, H-infinity
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

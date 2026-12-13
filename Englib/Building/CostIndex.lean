@@ -34,6 +34,10 @@ The index must match the kind of work.
 ## Tags
 
 building industry, cost index, escalation
+
+## Field
+
+ANZSRC 2020 `330203`
 -/
 
 @[expose] public section

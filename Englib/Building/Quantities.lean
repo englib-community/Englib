@@ -40,6 +40,10 @@ Cost is quantity times price for each item; no discounts for large orders.
 ## Tags
 
 quantity surveying, cost, budget
+
+## Field
+
+ANZSRC 2020 `330207`
 -/
 
 @[expose] public section

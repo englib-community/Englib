@@ -4,6 +4,9 @@
 Usage:
     python3 drift.py            # build, check, print a summary
     python3 drift.py --write    # also refresh examples/certificates/
+
+Question: How far can a controlled machine drift from its target?
+Topic: Control
 """
 
 from __future__ import annotations

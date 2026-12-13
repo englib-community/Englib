@@ -8,6 +8,8 @@ claimed value. All data are invented.
 Usage:
     python3 mode_frequencies_frame.py            # build, check, print a summary
     python3 mode_frequencies_frame.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

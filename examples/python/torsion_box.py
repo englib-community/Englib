@@ -4,6 +4,8 @@
 Usage:
     python3 torsion_box.py            # build, check, print a summary
     python3 torsion_box.py --write    # also refresh examples/certificates/
+
+Topic: Aircraft and satellites
 """
 
 from __future__ import annotations

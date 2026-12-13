@@ -64,6 +64,10 @@ energies with the right derivatives.
 ## Tags
 
 H-infinity, bounded-real lemma, dissipation inequality, energy gain, continuous time
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

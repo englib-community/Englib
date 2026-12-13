@@ -41,6 +41,10 @@ the soil beside the footing. The allowed pressure and the stiffness of the layer
 ## Tags
 
 footing, bearing capacity, settlement, kern, clay, sand
+
+## Field
+
+ANZSRC 2020 `400502`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 scaffold.py            # build, check, print a summary
     python3 scaffold.py --write    # also refresh examples/certificates/
+
+Topic: Biotechnology and health
 """
 
 from __future__ import annotations

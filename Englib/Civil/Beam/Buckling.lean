@@ -32,6 +32,10 @@ perfect and bend earlier: design uses rules such as those of `EN1993Compression`
 ## Tags
 
 buckling, column, Euler load, stability
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

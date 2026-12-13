@@ -4,6 +4,9 @@
 Usage:
     python3 fatigue.py            # build, check, print a summary
     python3 fatigue.py --write    # also refresh examples/certificates/
+
+Question: Does a metal part survive its repeated loads?
+Topic: Machines and mechanical parts
 """
 
 from __future__ import annotations

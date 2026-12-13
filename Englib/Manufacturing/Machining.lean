@@ -32,6 +32,10 @@ Tool life `C / v ^ (k + 1)` with a whole number `k`; other costs do not depend o
 ## Tags
 
 machining, tool life, Taylor
+
+## Field
+
+ANZSRC 2020 `401406`
 -/
 
 @[expose] public section

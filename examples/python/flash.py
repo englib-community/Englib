@@ -4,6 +4,9 @@
 Usage:
     python3 flash.py            # build, check, print a summary
     python3 flash.py --write    # also refresh examples/certificates/
+
+Question: How much of a mixture turns to vapour when it is separated?
+Topic: Chemical and food processes
 """
 
 from __future__ import annotations

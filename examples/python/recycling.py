@@ -4,6 +4,8 @@
 Usage:
     python3 recycling.py            # build, check, print a summary
     python3 recycling.py --write    # also refresh examples/certificates/
+
+Topic: Environment and waste
 """
 
 from __future__ import annotations

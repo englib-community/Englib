@@ -33,6 +33,10 @@ Free space, far from the antennas: no ground, walls, rain nor noise model.
 ## Tags
 
 radio, Friis, link budget, range
+
+## Field
+
+ANZSRC 2020 `400608`
 -/
 
 @[expose] public section

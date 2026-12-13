@@ -4,6 +4,8 @@
 Usage:
     python3 robust_defibrillator.py            # build, check, print a summary
     python3 robust_defibrillator.py --write    # also refresh examples/certificates/
+
+Topic: Biotechnology and health
 """
 
 from __future__ import annotations

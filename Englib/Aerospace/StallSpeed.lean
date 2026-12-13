@@ -36,6 +36,10 @@ Level flight, load factor 1. `C_L` comes from tests of the wing.
 ## Tags
 
 lift, stall speed, aircraft performance
+
+## Field
+
+ANZSRC 2020 `400103`
 -/
 
 @[expose] public section

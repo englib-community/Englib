@@ -4,6 +4,8 @@
 Usage:
     python3 robust_divider.py            # build, check, print a summary
     python3 robust_divider.py --write    # also refresh examples/certificates/
+
+Topic: Electronics
 """
 
 from __future__ import annotations

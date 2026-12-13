@@ -4,6 +4,8 @@
 Usage:
     python3 combinations.py            # build, check, print a summary
     python3 combinations.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

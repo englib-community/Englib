@@ -36,6 +36,10 @@ Small strains, the same properties in every direction, principal directions.
 ## Tags
 
 elasticity, Hooke, Poisson ratio, thermal stress
+
+## Field
+
+ANZSRC 2020 `401699`
 -/
 
 @[expose] public section

@@ -34,6 +34,10 @@ The legal limits are national data (Englib keeps the country as a parameter else
 ## Tags
 
 dipole, EIRP, far field, antennas
+
+## Field
+
+ANZSRC 2020 `400601`
 -/
 
 @[expose] public section

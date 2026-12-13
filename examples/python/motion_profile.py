@@ -4,6 +4,8 @@
 Usage:
     python3 motion_profile.py            # build, check, print a summary
     python3 motion_profile.py --write    # also refresh examples/certificates/
+
+Topic: Machines and mechanical parts
 """
 
 from __future__ import annotations

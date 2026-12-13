@@ -4,6 +4,8 @@
 Usage:
     python3 robust_hall_petch.py            # build, check, print a summary
     python3 robust_hall_petch.py --write    # also refresh examples/certificates/
+
+Topic: Machines and mechanical parts
 """
 
 from __future__ import annotations

@@ -12,6 +12,8 @@ Model: -D (u_xx + u_yy) + Σa u = S(x, y), with u the flux (n/cm²/s).
 Usage:
     python3 plate_error_diffusion.py            # build, check, print a summary
     python3 plate_error_diffusion.py --write    # also refresh examples/certificates/
+
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

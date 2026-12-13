@@ -34,6 +34,10 @@ The drag coefficient `Cd` is taken constant (it changes with the Reynolds number
 ## Tags
 
 drag, aerodynamics, terminal velocity
+
+## Field
+
+ANZSRC 2020 `401201`
 -/
 
 @[expose] public section

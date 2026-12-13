@@ -4,6 +4,8 @@
 Usage:
     python3 trajectory_house.py            # build, check, print a summary
     python3 trajectory_house.py --write    # also refresh examples/certificates/
+
+Topic: Heating, buildings and comfort
 """
 
 from __future__ import annotations

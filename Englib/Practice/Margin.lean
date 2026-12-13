@@ -37,6 +37,10 @@ The values of the factors come from the code of each country; Englib keeps them 
 ## Tags
 
 factor of safety, margin of safety, utilization, partial factors
+
+## Field
+
+ANZSRC 2020 `401003`
 -/
 
 @[expose] public section

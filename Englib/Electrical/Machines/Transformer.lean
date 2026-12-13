@@ -34,6 +34,10 @@ Steady state. Iron losses constant, copper losses grow with the square of the lo
 ## Tags
 
 transformer, efficiency, induction motor, slip
+
+## Field
+
+ANZSRC 2020 `400806`
 -/
 
 @[expose] public section

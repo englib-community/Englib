@@ -37,6 +37,10 @@ The curve must be complete (recirculation removed); the area is a simple sum.
 ## Tags
 
 cardiac output, indicator dilution, thermodilution, Stewart–Hamilton
+
+## Field
+
+ANZSRC 2020 `400399`
 -/
 
 @[expose] public section

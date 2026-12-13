@@ -39,6 +39,10 @@ fit keys are data).
 ## Tags
 
 mistake-proofing, poka-yoke, connector, keying, assembly
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

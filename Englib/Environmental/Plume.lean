@@ -39,6 +39,10 @@ inputs. Flat ground, steady wind.
 ## Tags
 
 Gaussian plume, air pollution, dispersion, stack height
+
+## Field
+
+ANZSRC 2020 `401101`
 -/
 
 @[expose] public section

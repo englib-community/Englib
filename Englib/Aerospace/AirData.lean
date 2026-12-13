@@ -35,6 +35,10 @@ Incompressible air (low Mach number); position and instrument errors are not inc
 ## Tags
 
 airspeed, pitot, avionics, air data
+
+## Field
+
+ANZSRC 2020 `400104`
 -/
 
 @[expose] public section

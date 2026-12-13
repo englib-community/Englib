@@ -4,6 +4,9 @@
 Usage:
     python3 heat_loss.py            # build, check, print a summary
     python3 heat_loss.py --write    # also refresh examples/certificates/
+
+Question: Does the heating of a small building cover its heat losses?
+Topic: Heating, buildings and comfort
 """
 
 from __future__ import annotations

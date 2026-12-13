@@ -35,6 +35,10 @@ Thin, flexible belt at low speed; the same friction everywhere.
 ## Tags
 
 belt, capstan, friction
+
+## Field
+
+ANZSRC 2020 `401708`
 -/
 
 @[expose] public section

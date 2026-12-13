@@ -19,6 +19,9 @@ Systems (natural frequency ω₀ = 2 rad/s):
 Usage:
     python3 h2.py            # build, check, print a summary
     python3 h2.py --write    # also refresh examples/certificates/
+
+Question: How much does a system shake under random forces (its H2 norm)?
+Topic: Control
 """
 
 from __future__ import annotations

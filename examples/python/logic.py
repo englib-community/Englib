@@ -4,6 +4,9 @@
 Usage:
     python3 logic.py            # build, check, print a summary
     python3 logic.py --write    # also refresh examples/certificates/
+
+Question: Do two ways of building a logic circuit give the same outputs?
+Topic: Logic circuits
 """
 
 from __future__ import annotations

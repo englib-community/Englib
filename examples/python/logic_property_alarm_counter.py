@@ -16,6 +16,8 @@ Refused:
 Usage:
     python3 logic_property_alarm_counter.py            # build, check, print a summary
     python3 logic_property_alarm_counter.py --write    # also refresh examples/certificates/
+
+Topic: Logic circuits
 """
 
 from __future__ import annotations

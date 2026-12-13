@@ -40,6 +40,10 @@ ten between soils. Suction above the water table is not covered.
 ## Tags
 
 soil, seepage, Darcy, permeability, effective stress, critical gradient
+
+## Field
+
+ANZSRC 2020 `400502`
 -/
 
 @[expose] public section

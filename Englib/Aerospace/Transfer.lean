@@ -32,6 +32,10 @@ One round planet, short engine pushes in the direction of flight.
 ## Tags
 
 orbit, Hohmann transfer
+
+## Field
+
+ANZSRC 2020 `400107`
 -/
 
 @[expose] public section

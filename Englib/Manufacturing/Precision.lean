@@ -34,6 +34,10 @@ Linear expansion, uniform temperature.
 ## Tags
 
 thermal expansion, metrology, precision engineering
+
+## Field
+
+ANZSRC 2020 `401412`
 -/
 
 @[expose] public section

@@ -115,7 +115,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Concrete.Interaction`, `Civil.Concrete.Section`, `Civil.Frame.Equilibrium`, `Civil.Frame.Space`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Mesh`, `Civil.Truss.Statics`, `Civil.Truss.Strength` |
 | 400511 Timber engineering | `Civil.Timber.Joist` |
 | 400512 Transport engineering | `Civil.Traffic.Flow` |
-| 400513 Water resources engineering | `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydrology.Reservoir` |
+| 400513 Water resources engineering | `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydrology.Reservoir` |
 | 400599 Civil engineering not elsewhere classified | `Civil.Pavement` |
 
 ## 4006 Communications engineering
@@ -140,7 +140,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400702 Automation engineering | `Control.Interlock` |
 | 400703 Autonomous vehicle systems | `Control.PurePursuit` |
 | 400704 Biomechatronics | `Control.Myoelectric` |
-| 400705 Control engineering | `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HTwo`, `Control.LQR`, `Control.Servo`, `Control.SmallGain`, `Control.FeedbackLinearization`, `Control.SlidingMode`, `Control.Adaptive`, `Control.HTwo.Continuous`, `Control.Kalman`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Popov`, `Control.PID` |
+| 400705 Control engineering | `Control.Adaptive`, `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.Kalman`, `Control.LQR`, `Control.PID`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SmallGain` |
 | 400706 Field robotics | `Control.DiffDrive` |
 | 400707 Manufacturing robotics | `Control.MotionProfile` |
 | 400708 Mechatronics hardware design and architecture | `Control.GearRatio` |
@@ -168,7 +168,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 400901 Analog electronics and interfaces | `Electronics.Amplifier`, `Electronics.Diode`, `Electronics.Filter` |
-| 400902 Digital electronic devices | `Electronics.Logic`, `Electronics.Netlist`, `Electronics.Equivalence`, `Electronics.SeqEquivalence`, `Electronics.ArithAdder`, `Electronics.Property`, `Electronics.Arithmetic` |
+| 400902 Digital electronic devices | `Electronics.ArithAdder`, `Electronics.Arithmetic`, `Electronics.Equivalence`, `Electronics.Logic`, `Electronics.Netlist`, `Electronics.Property`, `Electronics.SeqEquivalence` |
 | 400903 Digital processor architectures | `Electronics.Parallel` |
 | 400904 Electronic device and system performance evaluation, testing and simulation | `Electronics.TestCoverage` |
 | 400905 Electronic instrumentation | `Electronics.Quantizer` |
@@ -180,7 +180,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400911 Power electronics | `Electronics.Converter` |
 | 400912 Quantum engineering systems (incl. computing and communications) | `Electronics.QuantumGates` |
 | 400913 Radio frequency engineering | `Electronics.Matching` |
-| 400999 Electronics, sensors and digital hardware not elsewhere classified | `Electronics.Divider`, `Electronics.ESeries`, `Electronics.Components`, `Electronics.LogicLevels` |
+| 400999 Electronics, sensors and digital hardware not elsewhere classified | `Electronics.Components`, `Electronics.Divider`, `Electronics.ESeries`, `Electronics.LogicLevels` |
 
 ## 4010 Engineering practice and education
 
@@ -190,7 +190,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401002 Engineering education | `Practice.Grading` |
 | 401003 Engineering practice | `Practice.Estimate`, `Practice.Margin` |
 | 401004 Humanitarian engineering | `Practice.WaterSupply` |
-| 401005 Risk engineering | `Practice.Contingency`, `Practice.Budget`, `Practice.Requirements`, `Practice.FMEA`, `Practice.Derating`, `Practice.OperatingRange`, `Practice.FaultSpread`, `Practice.Testability`, `Practice.UncertaintyBudget`, `Practice.CalibrationChain`, `Practice.SinglePoints`, `Practice.TradeOff`, `Practice.MixUps`, `Practice.EndOfLife`, `Practice.Spares`, `Practice.Availability`, `Practice.Assembly`, `Practice.ToolRoom`, `Practice.SpannerSwing`, `Practice.Risk` |
+| 401005 Risk engineering | `Practice.Assembly`, `Practice.Availability`, `Practice.Budget`, `Practice.CalibrationChain`, `Practice.Contingency`, `Practice.Derating`, `Practice.EndOfLife`, `Practice.FMEA`, `Practice.FaultSpread`, `Practice.MixUps`, `Practice.OperatingRange`, `Practice.Requirements`, `Practice.Risk`, `Practice.SinglePoints`, `Practice.SpannerSwing`, `Practice.Spares`, `Practice.Testability`, `Practice.ToolRoom`, `Practice.TradeOff`, `Practice.UncertaintyBudget` |
 | 401006 Systems engineering | `Practice.Decision`, `Practice.Pareto` |
 | 401099 Engineering practice and education not elsewhere classified | `Practice.Rounding` |
 
@@ -294,7 +294,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
 | 401706 Numerical modelling and mechanical characterisation | `Mechanical.Numerics.Quadrature` |
-| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Tools`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft` |
+| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Tools`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft` |
 | 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Belt` |
 | 401799 Mechanical engineering not elsewhere classified | `Mechanical.Flywheel` |
 
@@ -323,7 +323,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401903 Hydrometallurgy | `Resources.Washing` |
 | 401904 Mineral processing/beneficiation | `Resources.Mining.Balance` |
 | 401905 Mining engineering | `Resources.Mining.Cutoff` |
-| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.Decay`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.Guide22`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Xenon` |
+| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.Decay`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.Guide22`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Xenon` |
 | 401907 Petroleum and reservoir engineering | `Resources.Petroleum.Inflow` |
 | 401908 Pyrometallurgy | `Resources.Ellingham` |
 | 401999 Resources engineering and extractive metallurgy not elsewhere classified | `Resources.Blending` |

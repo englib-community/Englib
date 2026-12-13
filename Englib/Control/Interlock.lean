@@ -39,6 +39,10 @@ and the standards that apply (for example ISO 13849 or IEC 62061); Englib does n
 ## Tags
 
 interlock, PLC, machine safety, invariant
+
+## Field
+
+ANZSRC 2020 `400702`
 -/
 
 @[expose] public section

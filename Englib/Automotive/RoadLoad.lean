@@ -36,6 +36,10 @@ Level road, no wind, constant speed (no acceleration). The coefficients `f` and 
 ## Tags
 
 road load, drag, rolling resistance
+
+## Field
+
+ANZSRC 2020 `400205`
 -/
 
 @[expose] public section

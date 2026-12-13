@@ -4,6 +4,9 @@
 Usage:
     python3 storage.py            # build, check, print a summary
     python3 storage.py --write    # also refresh examples/certificates/
+
+Question: Do solar panels and a battery cover a short winter day?
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

@@ -34,6 +34,10 @@ humidity. Combined ratings need their own model.
 ## Tags
 
 operating range, environmental envelope, rating, temperature range, qualification
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

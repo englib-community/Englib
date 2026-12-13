@@ -4,6 +4,8 @@
 Usage:
     python3 retaining_wall.py            # build, check, print a summary
     python3 retaining_wall.py --write    # also refresh examples/certificates/
+
+Topic: Foundations, soil and slopes
 """
 
 from __future__ import annotations

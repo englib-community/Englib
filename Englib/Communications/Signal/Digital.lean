@@ -37,6 +37,10 @@ change symbols, never lose them.
 ## Tags
 
 quantisation, error correction, Hamming distance
+
+## Field
+
+ANZSRC 2020 `400607`
 -/
 
 @[expose] public section

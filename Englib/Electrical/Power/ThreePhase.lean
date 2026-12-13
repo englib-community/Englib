@@ -30,6 +30,10 @@ Balanced, perfect sine waves. `x` is the angle `ω t`, `φ` the delay of the cur
 ## Tags
 
 three-phase, power, alternating current
+
+## Field
+
+ANZSRC 2020 `400805`
 -/
 
 @[expose] public section

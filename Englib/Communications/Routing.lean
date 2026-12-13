@@ -35,6 +35,10 @@ Lengths are fixed (delay, cost, distance) and add up. Links that fail or fill up
 ## Tags
 
 network, routing, shortest path
+
+## Field
+
+ANZSRC 2020 `400604`
 -/
 
 @[expose] public section

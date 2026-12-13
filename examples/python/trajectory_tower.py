@@ -6,6 +6,8 @@ coordinates again along the way. All data are invented.
 Usage:
     python3 trajectory_tower.py            # build, check, print a summary
     python3 trajectory_tower.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

@@ -4,6 +4,9 @@
 Usage:
     python3 dosing.py            # build, check, print a summary
     python3 dosing.py --write    # also refresh examples/certificates/
+
+Question: Do repeated doses of a drug stay in range? (Not medical advice.)
+Topic: Biotechnology and health
 """
 
 from __future__ import annotations

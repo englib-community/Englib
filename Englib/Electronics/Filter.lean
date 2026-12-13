@@ -34,6 +34,10 @@ Steady sine waves; frequencies relative to the cutoff or to the resonance.
 ## Tags
 
 filter, Butterworth, resonance
+
+## Field
+
+ANZSRC 2020 `400901`
 -/
 
 @[expose] public section

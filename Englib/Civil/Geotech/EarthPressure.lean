@@ -34,6 +34,10 @@ capacity and settlement are not covered. Soil data are evidence, and they vary a
 ## Tags
 
 soil, retaining wall, Rankine, earth pressure, slope
+
+## Field
+
+ANZSRC 2020 `400502`
 -/
 
 @[expose] public section

@@ -32,6 +32,10 @@ Signals at the speed `c` in a straight line; no air delay; the satellite clocks 
 ## Tags
 
 GNSS, GPS, pseudorange
+
+## Field
+
+ANZSRC 2020 `401305`
 -/
 
 @[expose] public section

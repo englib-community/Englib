@@ -11,6 +11,10 @@ All data are invented. The range is the one of the benchmarks: enrichment
 Usage:
     python3 nuclear_validation.py            # build, check, print a summary
     python3 nuclear_validation.py --write    # also refresh examples/certificates/
+
+Question: Is a reactor calculation subcritical, inside the range of the experiments that
+    validate it?
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

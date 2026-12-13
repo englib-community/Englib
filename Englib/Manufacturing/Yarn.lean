@@ -35,6 +35,10 @@ Plying ignores the shortening by the twist.
 ## Tags
 
 textile technology, yarn count, tex, denier
+
+## Field
+
+ANZSRC 2020 `401413`
 -/
 
 @[expose] public section

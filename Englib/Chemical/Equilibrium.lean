@@ -41,6 +41,10 @@ equilibrium constant given as an input. Species are either reactants or products
 ## Tags
 
 equilibrium, mass action, extent of reaction
+
+## Field
+
+ANZSRC 2020 `400408`
 -/
 
 @[expose] public section

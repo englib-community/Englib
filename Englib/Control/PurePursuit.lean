@@ -34,6 +34,10 @@ Geometry only: no tyre slip, no speed limit on the steering.
 ## Tags
 
 pure pursuit, path tracking, autonomous vehicle, curvature
+
+## Field
+
+ANZSRC 2020 `400703`
 -/
 
 @[expose] public section

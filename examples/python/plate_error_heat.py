@@ -10,6 +10,8 @@ solution is known, so the script also prints the true error. All data are invent
 Usage:
     python3 plate_error_heat.py            # build, check, print a summary
     python3 plate_error_heat.py --write    # also refresh examples/certificates/
+
+Topic: How wrong can a computer model be?
 """
 
 from __future__ import annotations

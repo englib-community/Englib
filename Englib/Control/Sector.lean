@@ -61,6 +61,10 @@ mean instability.
 
 Lur'e system, absolute stability, circle criterion, sector nonlinearity, saturation,
 dead zone, S-procedure, Lyapunov
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

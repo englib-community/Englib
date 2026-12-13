@@ -35,6 +35,10 @@ the rules of a classification society, which Englib does not transcribe.
 ## Tags
 
 hull girder, longitudinal strength, section modulus, ship structures
+
+## Field
+
+ANZSRC 2020 `401504`
 -/
 
 @[expose] public section

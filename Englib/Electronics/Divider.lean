@@ -35,6 +35,10 @@ No load on the output.
 ## Tags
 
 voltage divider, tolerance, worst case
+
+## Field
+
+ANZSRC 2020 `400999`
 -/
 
 @[expose] public section

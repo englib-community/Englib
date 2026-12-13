@@ -34,6 +34,10 @@ Ideal voltmeter (no current in the output), ideal wires.
 ## Tags
 
 instrumentation, strain gauge, bridge circuit
+
+## Field
+
+ANZSRC 2020 `409902`
 -/
 
 @[expose] public section

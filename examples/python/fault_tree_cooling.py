@@ -11,6 +11,8 @@ That is the point of the example: redundancy helps only as much as failures are 
 Usage:
     python3 fault_tree_cooling.py            # build, check, print a summary
     python3 fault_tree_cooling.py --write    # also refresh examples/certificates/
+
+Topic: Reliability, risk and quality
 """
 
 from __future__ import annotations

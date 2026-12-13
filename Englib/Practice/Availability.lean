@@ -45,6 +45,10 @@ repair crew per copy, switching to a copy is instant and never fails.
 ## Tags
 
 availability, MTBF, MTTR, redundancy, maintenance, reliability
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

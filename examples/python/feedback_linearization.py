@@ -23,6 +23,9 @@ The numbers are invented for the example.
 Usage:
     python3 feedback_linearization.py            # build, check, print a summary
     python3 feedback_linearization.py --write    # also refresh examples/certificates/
+
+Question: Can a feedback make a nonlinear arm exactly linear?
+Topic: Control
 """
 
 from __future__ import annotations

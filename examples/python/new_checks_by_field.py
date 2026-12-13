@@ -7,6 +7,9 @@ says what it proves. Nothing here says that a real device or structure is safe.
 Usage:
     python3 new_checks_by_field.py            # build, check, print a summary
     python3 new_checks_by_field.py --write    # also refresh examples/certificates/
+
+Question: One small example per field for the newer checks
+Topic: Several fields at once
 """
 
 from __future__ import annotations

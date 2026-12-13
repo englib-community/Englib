@@ -31,6 +31,10 @@ OEE multiplies three shares: time running (availability), speed (performance) an
 ## Tags
 
 OEE, availability, performance, quality, asset management
+
+## Field
+
+ANZSRC 2020 `401704`
 -/
 
 @[expose] public section

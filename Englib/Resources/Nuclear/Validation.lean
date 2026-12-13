@@ -33,6 +33,10 @@ range the theorem does not apply and the checker refuses.
 ## Tags
 
 nuclear engineering, verification and validation, benchmark, bias, k_eff
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

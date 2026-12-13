@@ -34,6 +34,10 @@ Plane motion, rigid links, no limits of the joints.
 ## Tags
 
 robot, kinematics, singularity
+
+## Field
+
+ANZSRC 2020 `400711`
 -/
 
 @[expose] public section

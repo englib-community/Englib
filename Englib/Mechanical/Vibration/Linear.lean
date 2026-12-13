@@ -64,6 +64,10 @@ matrices with respect to the real structure.
 ## Tags
 
 vibration, natural frequency, modal analysis, energy, Rayleigh quotient
+
+## Field
+
+ANZSRC 2020 `401702`
 -/
 
 @[expose] public section

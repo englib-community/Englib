@@ -31,6 +31,10 @@ minute (60 s in a minute).
 ## Tags
 
 heart rate, RR interval, ECG, biomedical instrumentation
+
+## Field
+
+ANZSRC 2020 `400305`
 -/
 
 @[expose] public section

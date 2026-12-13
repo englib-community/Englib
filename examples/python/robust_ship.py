@@ -4,6 +4,8 @@
 Usage:
     python3 robust_ship.py            # build, check, print a summary
     python3 robust_ship.py --write    # also refresh examples/certificates/
+
+Topic: Ships
 """
 
 from __future__ import annotations

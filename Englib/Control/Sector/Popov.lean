@@ -56,6 +56,10 @@ criterion for the sector `[0, k]`. The condition is sufficient, not necessary.
 
 Lur'e system, absolute stability, Popov criterion, Lur'e–Postnikov function, sector
 nonlinearity, saturation, continuous time, S-procedure
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

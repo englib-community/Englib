@@ -35,6 +35,10 @@ cores change composition and spectrum, and are limited by reactivity.
 ## Tags
 
 nuclear engineering, fuel cycle, conversion ratio, breeding
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

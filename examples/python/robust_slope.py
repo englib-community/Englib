@@ -4,6 +4,8 @@
 Usage:
     python3 robust_slope.py            # build, check, print a summary
     python3 robust_slope.py --write    # also refresh examples/certificates/
+
+Topic: Foundations, soil and slopes
 """
 
 from __future__ import annotations

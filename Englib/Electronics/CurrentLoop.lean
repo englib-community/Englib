@@ -38,6 +38,10 @@ wire.
 ## Tags
 
 4-20 mA, current loop, instrumentation, scaling
+
+## Field
+
+ANZSRC 2020 `400907`
 -/
 
 @[expose] public section

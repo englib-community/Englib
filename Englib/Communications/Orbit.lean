@@ -33,6 +33,10 @@ centripetal acceleration `v² / r` with `v = 2π r / T`.
 ## Tags
 
 orbit, Kepler, geostationary, satellite communications
+
+## Field
+
+ANZSRC 2020 `400606`
 -/
 
 @[expose] public section

@@ -35,6 +35,10 @@ No water pressure, no earthquake; slopes given as gradients so that no trigonome
 ## Tags
 
 slope stability, infinite slope, factor of safety, geomechanics
+
+## Field
+
+ANZSRC 2020 `401902`
 -/
 
 @[expose] public section

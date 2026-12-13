@@ -35,6 +35,10 @@ Sphere; on the ellipsoid the factor differs slightly.
 ## Tags
 
 Mercator, map projection, scale factor, cartography
+
+## Field
+
+ANZSRC 2020 `401301`
 -/
 
 @[expose] public section

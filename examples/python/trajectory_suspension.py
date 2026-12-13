@@ -6,6 +6,8 @@ invented.
 Usage:
     python3 trajectory_suspension.py            # build, check, print a summary
     python3 trajectory_suspension.py --write    # also refresh examples/certificates/
+
+Topic: Cars
 """
 
 from __future__ import annotations

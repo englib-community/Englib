@@ -34,6 +34,10 @@ Even spray across the swath, constant speed. SI units: multiply by 10⁷ to get 
 ## Tags
 
 agricultural engineering, sprayer, calibration
+
+## Field
+
+ANZSRC 2020 `409901`
 -/
 
 @[expose] public section

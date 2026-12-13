@@ -31,6 +31,8 @@ The numbers are made up for the example. This says nothing about a real plant or
 Usage:
     python3 flow_network_plant.py            # build, check, print a summary
     python3 flow_network_plant.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

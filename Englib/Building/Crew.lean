@@ -33,6 +33,10 @@ Only when the work can really be shared: space, learning and coordination limit 
 ## Tags
 
 building organisation, crew, productivity, duration
+
+## Field
+
+ANZSRC 2020 `330205`
 -/
 
 @[expose] public section

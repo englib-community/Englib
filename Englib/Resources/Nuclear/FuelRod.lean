@@ -40,6 +40,10 @@ conductivity falls with temperature and burnup; use a lower bound.
 ## Tags
 
 nuclear engineering, fuel rod, heat conduction, DNBR, thermal hydraulics
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

@@ -47,6 +47,10 @@ catalog is `secondary`: still to be checked against ISO 286-2.
 ## Tags
 
 fit, tolerance, ISO 286, hole, shaft, clearance, interference, catalog
+
+## Field
+
+ANZSRC 2020 `401707`
 -/
 
 @[expose] public section

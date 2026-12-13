@@ -34,6 +34,10 @@ The cost of communication between processors is ignored, so real speed-ups are l
 ## Tags
 
 Amdahl's law, parallel computing, speed-up
+
+## Field
+
+ANZSRC 2020 `400903`
 -/
 
 @[expose] public section

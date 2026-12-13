@@ -39,6 +39,10 @@ One server, random arrivals and services (exponential times), steady state.
 ## Tags
 
 queue, waiting line, M/M/1
+
+## Field
+
+ANZSRC 2020 `401404`
 -/
 
 @[expose] public section

@@ -32,6 +32,10 @@ current efficiency `e`.
 ## Tags
 
 electrowinning, electrometallurgy, Faraday's law, current efficiency
+
+## Field
+
+ANZSRC 2020 `401901`
 -/
 
 @[expose] public section

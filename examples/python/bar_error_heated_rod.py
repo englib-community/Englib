@@ -9,6 +9,9 @@ Written as -a u'' + c u = load(x) with u = T, a = kA, c = hP, load = q(x) + hP T
 Usage:
     python3 bar_error_heated_rod.py            # build, check, print a summary
     python3 bar_error_heated_rod.py --write    # also refresh examples/certificates/
+
+Question: How far can a finite element answer for a heated rod be from the true one?
+Topic: How wrong can a computer model be?
 """
 
 from __future__ import annotations

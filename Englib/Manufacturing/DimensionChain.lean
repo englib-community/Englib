@@ -60,6 +60,10 @@ unit, mm for example).
 ## Tags
 
 dimensioning, tolerance stack-up, drawing check, redundant dimension, missing dimension
+
+## Field
+
+ANZSRC 2020 `401402`
 -/
 
 @[expose] public section

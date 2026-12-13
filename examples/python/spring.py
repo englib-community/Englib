@@ -4,6 +4,9 @@
 Usage:
     python3 spring.py            # build, check, print a summary
     python3 spring.py --write    # also refresh examples/certificates/
+
+Question: Is the coil spring of a valve right?
+Topic: Machines and mechanical parts
 """
 
 from __future__ import annotations

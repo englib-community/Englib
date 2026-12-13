@@ -55,6 +55,10 @@ whose law has another structure needs more fields.
 ## Tags
 
 nuclear engineering, radiation protection, dose limit, regulation, compliance
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

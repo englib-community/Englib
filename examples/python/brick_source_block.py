@@ -25,6 +25,8 @@ this says nothing about a real reactor or its safety.
 Usage:
     python3 brick_source_block.py            # build, check, print a summary
     python3 brick_source_block.py --write    # also refresh examples/certificates/
+
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

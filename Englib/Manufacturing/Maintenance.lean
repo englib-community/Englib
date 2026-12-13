@@ -34,6 +34,10 @@ Constant failure and repair rates. A planned stop costs `a`; waiting a time `t` 
 ## Tags
 
 availability, repair, maintenance
+
+## Field
+
+ANZSRC 2020 `401404`
 -/
 
 @[expose] public section

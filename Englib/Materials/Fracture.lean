@@ -32,6 +32,10 @@ not covered. `π` is replaced by a proved upper bound.
 ## Tags
 
 fracture, crack, stress intensity, toughness
+
+## Field
+
+ANZSRC 2020 `401699`
 -/
 
 @[expose] public section

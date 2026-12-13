@@ -4,6 +4,9 @@
 Usage:
     python3 amplifier.py            # build, check, print a summary
     python3 amplifier.py --write    # also refresh examples/certificates/
+
+Question: Does an amplifier have a gain of about 10?
+Topic: Electronics
 """
 
 from __future__ import annotations

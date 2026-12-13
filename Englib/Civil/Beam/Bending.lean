@@ -41,6 +41,10 @@ Equations are written on the whole line, for convenience; only the span is used.
 ## Tags
 
 beam, bending, deflection, bending moment, Euler-Bernoulli
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

@@ -35,6 +35,10 @@ Faults are independent and equally likely (the assumption of the model).
 ## Tags
 
 defect level, fault coverage, yield, test
+
+## Field
+
+ANZSRC 2020 `400904`
 -/
 
 @[expose] public section

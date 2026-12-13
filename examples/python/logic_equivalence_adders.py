@@ -28,6 +28,8 @@ Refused:
 Usage:
     python3 logic_equivalence_adders.py            # build, check, print a summary
     python3 logic_equivalence_adders.py --write    # also refresh examples/certificates/
+
+Topic: Logic circuits
 """
 
 from __future__ import annotations

@@ -36,6 +36,10 @@ for carbon and 44.009 for CO₂).
 ## Tags
 
 emissions, carbon dioxide, combustion
+
+## Field
+
+ANZSRC 2020 `401101`
 -/
 
 @[expose] public section

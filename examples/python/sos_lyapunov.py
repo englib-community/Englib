@@ -20,6 +20,10 @@ Systems (states and time in consistent units; unit mass):
 Usage:
     python3 sos_lyapunov.py            # build, check, print a summary
     python3 sos_lyapunov.py --write    # also refresh examples/certificates/
+
+Question: Is a nonlinear system (polynomial forces, a hardening spring) stable, and how far can
+    its states go?
+Topic: Control
 """
 
 from __future__ import annotations

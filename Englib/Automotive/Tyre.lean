@@ -35,6 +35,10 @@ Unloaded diameter; a loaded tyre rolls on a slightly smaller radius.
 ## Tags
 
 tyre, speedometer, wheel diameter
+
+## Field
+
+ANZSRC 2020 `400299`
 -/
 
 @[expose] public section

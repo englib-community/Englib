@@ -4,6 +4,9 @@
 Usage:
     python3 sampling.py            # build, check, print a summary
     python3 sampling.py --write    # also refresh examples/certificates/
+
+Question: Does a plan to accept or refuse batches of parts work?
+Topic: Reliability, risk and quality
 """
 
 from __future__ import annotations

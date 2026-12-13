@@ -18,6 +18,9 @@ with the propagated tolerance.
 Usage:
     python3 equilibrium.py            # build, check, print a summary
     python3 equilibrium.py --write    # also refresh examples/certificates/
+
+Question: Do the loads and reactions of a 3D frame balance?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

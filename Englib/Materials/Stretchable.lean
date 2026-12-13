@@ -35,6 +35,10 @@ Constant resistivity; real composites also change their resistivity.
 ## Tags
 
 wearable materials, stretchable electronics, strain sensor, gauge factor
+
+## Field
+
+ANZSRC 2020 `401611`
 -/
 
 @[expose] public section

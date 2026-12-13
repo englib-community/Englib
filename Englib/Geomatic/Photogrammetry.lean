@@ -35,6 +35,10 @@ Vertical photos over flat ground; lens distortion is not included.
 ## Tags
 
 photogrammetry, ground sample distance, drone survey, remote sensing
+
+## Field
+
+ANZSRC 2020 `401304`
 -/
 
 @[expose] public section

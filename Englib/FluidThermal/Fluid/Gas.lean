@@ -36,6 +36,10 @@ Perfect gas with constant heat ratio `g`, no friction and no heat exchange outsi
 ## Tags
 
 gas, Mach, choked flow, shock wave
+
+## Field
+
+ANZSRC 2020 `401207`
 -/
 
 @[expose] public section

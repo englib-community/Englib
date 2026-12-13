@@ -37,6 +37,10 @@ Rigid hull (no compression with depth).
 ## Tags
 
 special vehicles, submersible, buoyancy, hovercraft
+
+## Field
+
+ANZSRC 2020 `401505`
 -/
 
 @[expose] public section

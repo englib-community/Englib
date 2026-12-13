@@ -27,6 +27,10 @@ disturbance.
 Usage:
     python3 dwell_time.py            # build, check, print a summary
     python3 dwell_time.py --write    # also refresh examples/certificates/
+
+Question: How often may a machine switch between two stable controllers without becoming
+    unstable?
+Topic: Control
 """
 
 from __future__ import annotations

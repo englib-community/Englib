@@ -4,6 +4,8 @@
 Usage:
     python3 wet_steam.py            # build, check, print a summary
     python3 wet_steam.py --write    # also refresh examples/certificates/
+
+Topic: Steam, turbines and heat exchangers
 """
 
 from __future__ import annotations

@@ -13,6 +13,9 @@
 Usage:
     python3 cash_flow.py            # build, check, print a summary
     python3 cash_flow.py --write    # also refresh examples/certificates/
+
+Question: Are the NPV and IRR of a retrofit investment right?
+Topic: Money, projects and planning
 """
 
 from __future__ import annotations

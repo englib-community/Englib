@@ -43,6 +43,10 @@ Program and data are old (1997); results of another code are refused.
 ## Tags
 
 nuclear engineering, validation, benchmark, light water reactor, range of applicability
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

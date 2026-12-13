@@ -47,6 +47,10 @@ the interval (article 15-I) and earlier tests (article 16) are not modelled. The
 ## Tags
 
 nuclear pressure equipment, ESPN, hydrostatic test, toughness, flaw, regulation
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

@@ -21,6 +21,10 @@ recommendation, in force in France.
 ## Tags
 
 nuclear, regulation, France, ASN, guide
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

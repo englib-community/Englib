@@ -4,6 +4,8 @@
 Usage:
     python3 risk_reserve.py            # build, check, print a summary
     python3 risk_reserve.py --write    # also refresh examples/certificates/
+
+Topic: Reliability, risk and quality
 """
 
 from __future__ import annotations

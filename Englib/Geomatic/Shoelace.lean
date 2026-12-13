@@ -37,6 +37,10 @@ Plane coordinates (a projection); the sign gives the direction of the corners.
 ## Tags
 
 shoelace formula, polygon area, GIS, cadastre
+
+## Field
+
+ANZSRC 2020 `401302`
 -/
 
 @[expose] public section

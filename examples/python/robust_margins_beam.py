@@ -15,6 +15,8 @@ Refused, with a fix that passes the check: a beam whose height can be as low as 
 Usage:
     python3 robust_margins_beam.py            # build, check, print a summary
     python3 robust_margins_beam.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

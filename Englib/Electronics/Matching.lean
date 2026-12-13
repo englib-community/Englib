@@ -36,6 +36,10 @@ Resistive load and lossless line; reactances (complex impedances) are not includ
 ## Tags
 
 reflection coefficient, VSWR, impedance matching, radio frequency
+
+## Field
+
+ANZSRC 2020 `400913`
 -/
 
 @[expose] public section

@@ -4,6 +4,9 @@
 Usage:
     python3 pid.py            # build, check, print a summary
     python3 pid.py --write    # also refresh examples/certificates/
+
+Question: Does a controller hold a mass on a spring and a damper?
+Topic: Control
 """
 
 from __future__ import annotations

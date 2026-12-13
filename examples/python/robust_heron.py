@@ -4,6 +4,8 @@
 Usage:
     python3 robust_heron.py            # build, check, print a summary
     python3 robust_heron.py --write    # also refresh examples/certificates/
+
+Topic: Surveying and drawings
 """
 
 from __future__ import annotations

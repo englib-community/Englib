@@ -4,6 +4,9 @@
 Usage:
     python3 water.py            # build, check, print a summary
     python3 water.py --write    # also refresh examples/certificates/
+
+Question: Are the water and steam values from another program right (IAPWS-IF97)?
+Topic: Steam, turbines and heat exchangers
 """
 
 from __future__ import annotations

@@ -10,7 +10,8 @@ Goal: a complete, general and useful community library. Public repository:
 ## Where things are
 
 - `Englib/Core/`: shared foundations. `Englib/<Field>/`: one folder per group of ANZSRC 2020
-  (`docs/classification.json` gives each model its 6-digit field; `docs/classification.md` is generated).
+  (each model states its 6-digit field in the last section of its docstring, `## Field`;
+  `docs/classification.json` holds the classification, `docs/classification.md` is generated).
   `Englib/Cert/`: JSON checkers, same tree as the models they check.
 - `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`. Its code is in
   `Englib/Cert/Check.lean`, compiled by `lake build`. Each checker module ends with its kinds and
@@ -52,10 +53,9 @@ lake exe cache get                   # first time; never build Mathlib
 nice -n 19 lake build --wfail && nice -n 19 lake test
 python3 scripts/regen.py             # after any change: every generated file (Englib.lean, the
                                      # registry of kinds, schemas, indexes); also after a merge
-                                     # conflict in a generated file (never resolve those by hand)
+                                     # conflict in a generated file (never resolve those by hand);
+                                     # a new example names its topic in its docstring ("Topic: ...")
 scripts/check_fast.sh [--lean]       # the quick checks of CI in one command
-python3 scripts/classification.py    # after a new module: add its field to the JSON first
-python3 scripts/examples_index.py    # after a new example: add it to a group first
 lake env lean scripts/Lint.lean
 lake env lean --run scripts/CheckAxioms.lean
 scripts/englib-check examples/certificates/valid_*.json
@@ -66,13 +66,15 @@ Actions for full runs.
 
 ## When changing things
 
-- New module: run `mk_all.py`, add its field to `docs/classification.json`, add a test, update the field's table in `docs/fields/`, `docs/organization.md`,
+- New module: give it a `## Field` section, run `regen.py`, add a test, update the field's table in `docs/fields/`, `docs/organization.md`,
   `docs/architecture.md` and `CHANGELOG.md`.
 - New certificate kind: also its handler and help line at the end of its own checker module (copy
   the section of a similar module; `Check.lean` is never touched, `regen.py` updates the registry), schema (shared pieces from `schemas/common.schema.json`), `docs/certificate-format.md`,
   Python producer, valid and invalid examples.
+- Every change: a fragment in `changelog.d/` (never edit `CHANGELOG.md` by hand between releases).
 - Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
-  and `CHANGELOG.md`; then run `python3 scripts/schemas.py` (it copies the version into
+  and `CHANGELOG.md` (`python3 scripts/changelog.py --release X.Y.Z` assembles the fragments);
+  then run `python3 scripts/schemas.py` (it copies the version into
   `Englib/Cert/Fields.lean`). Tag `vX.Y.Z`; Reservoir reads these tags. The tag starts
   `image.yml` (container image on ghcr.io) and `pypi.yml` (`englib-cert` on PyPI).
 - Sign commits off (`git commit -s`).

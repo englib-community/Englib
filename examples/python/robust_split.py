@@ -4,6 +4,8 @@
 Usage:
     python3 robust_split.py            # build, check, print a summary
     python3 robust_split.py --write    # also refresh examples/certificates/
+
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

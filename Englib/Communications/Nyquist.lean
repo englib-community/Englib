@@ -34,6 +34,10 @@ Noiseless channel: noise limits the number of levels (Shannon).
 ## Tags
 
 data communications, Nyquist, bit rate
+
+## Field
+
+ANZSRC 2020 `400602`
 -/
 
 @[expose] public section

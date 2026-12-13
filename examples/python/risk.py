@@ -4,6 +4,9 @@
 Usage:
     python3 risk.py            # build, check, print a summary
     python3 risk.py --write    # also refresh examples/certificates/
+
+Question: How likely is an accident with several causes?
+Topic: Reliability, risk and quality
 """
 
 from __future__ import annotations

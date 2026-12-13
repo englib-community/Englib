@@ -49,6 +49,10 @@ Coulomb terms (Brus equation) and three-dimensional shapes are not covered.
 ## Tags
 
 nanotechnology, quantum confinement, particle in a box, surface-to-volume ratio
+
+## Field
+
+ANZSRC 2020 `401807`
 -/
 
 @[expose] public section

@@ -20,6 +20,8 @@ Model: -D (u_xx + u_yy) + Σa u = S(x, y), with D, Σa and S given per cell.
 Usage:
     python3 plate_error_reflector.py            # build, check, print a summary
     python3 plate_error_reflector.py --write    # also refresh examples/certificates/
+
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

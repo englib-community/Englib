@@ -37,6 +37,10 @@ kinetics are not included.
 ## Tags
 
 Ellingham diagram, Gibbs energy, reduction, pyrometallurgy
+
+## Field
+
+ANZSRC 2020 `401908`
 -/
 
 @[expose] public section

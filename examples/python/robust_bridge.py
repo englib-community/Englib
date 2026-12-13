@@ -6,6 +6,8 @@ appears twice in the formula. All data are invented.
 Usage:
     python3 robust_bridge.py            # build, check, print a summary
     python3 robust_bridge.py --write    # also refresh examples/certificates/
+
+Topic: Electronics
 """
 
 from __future__ import annotations

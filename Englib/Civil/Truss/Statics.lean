@@ -59,6 +59,10 @@ Maxwell's count is not sufficient; the exact criterion (full row rank of
 ## Tags
 
 equilibrium matrix, statics matrix, virtual work, Maxwell's rule
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

@@ -4,6 +4,9 @@
 Usage:
     python3 schedule.py            # build, check, print a summary
     python3 schedule.py --write    # also refresh examples/certificates/
+
+Question: What is the shortest plan of a small project?
+Topic: Money, projects and planning
 """
 
 from __future__ import annotations

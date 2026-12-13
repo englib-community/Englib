@@ -4,6 +4,9 @@
 Usage:
     python3 cable.py            # build, check, print a summary
     python3 cable.py --write    # also refresh examples/certificates/
+
+Question: Is the cable of a small suspension bridge strong enough?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

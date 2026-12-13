@@ -31,6 +31,10 @@ overstates the compounded growth when they vary.
 ## Tags
 
 financial econometrics, returns, compounding, volatility drag
+
+## Field
+
+ANZSRC 2020 `350203`
 -/
 
 @[expose] public section

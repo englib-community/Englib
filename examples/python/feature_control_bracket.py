@@ -26,6 +26,8 @@ The drawing is made up for the example.
 Usage:
     python3 feature_control_bracket.py            # build, check, print a summary
     python3 feature_control_bracket.py --write    # also refresh examples/certificates/
+
+Topic: Surveying and drawings
 """
 
 from __future__ import annotations

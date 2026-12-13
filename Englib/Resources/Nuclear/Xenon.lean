@@ -36,6 +36,10 @@ One point; tellurium decays at once; fission rate proportional to flux,
 ## Tags
 
 nuclear engineering, xenon, iodine, poisoning, shutdown
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

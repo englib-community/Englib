@@ -36,6 +36,10 @@ Parallel plates, linear spring, no fringe field.
 ## Tags
 
 MEMS, pull-in, electrostatic actuator
+
+## Field
+
+ANZSRC 2020 `401705`
 -/
 
 @[expose] public section

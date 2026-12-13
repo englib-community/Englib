@@ -59,6 +59,10 @@ continuous-time version is future work.
 ## Tags
 
 H-infinity, bounded-real lemma, dissipation inequality, energy gain, performance, certificate
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

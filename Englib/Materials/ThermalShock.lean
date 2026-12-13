@@ -36,6 +36,10 @@ conservative for the stress.
 ## Tags
 
 thermal shock, glass, thermal stress
+
+## Field
+
+ANZSRC 2020 `401606`
 -/
 
 @[expose] public section

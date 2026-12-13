@@ -35,6 +35,10 @@ Direct current, or alternating current with resistances only (no reactance).
 ## Tags
 
 maximum power transfer, Thevenin, matching
+
+## Field
+
+ANZSRC 2020 `400801`
 -/
 
 @[expose] public section

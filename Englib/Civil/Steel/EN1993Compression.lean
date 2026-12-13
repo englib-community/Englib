@@ -54,6 +54,10 @@ The transcription has not been reviewed by an independent engineer.
 ## Tags
 
 Eurocode 3, EN 1993-1-1, steel, compression, buckling, compliance
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

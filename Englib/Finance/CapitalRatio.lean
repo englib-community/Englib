@@ -38,6 +38,10 @@ One ratio only; real rules add buffers, leverage and liquidity ratios.
 ## Tags
 
 banking, capital adequacy, risk-weighted assets
+
+## Field
+
+ANZSRC 2020 `350204`
 -/
 
 @[expose] public section

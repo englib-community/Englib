@@ -36,6 +36,10 @@ statistical error of each calculation is not added.
 ## Tags
 
 nuclear engineering, validation, benchmark, thermal spectrum, k_eff
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

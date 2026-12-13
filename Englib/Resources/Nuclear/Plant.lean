@@ -42,6 +42,10 @@ at the start: pessimistic for time, but levels and structures are not covered.
 ## Tags
 
 nuclear power plant, spent fuel pool, autonomy, single failure criterion
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

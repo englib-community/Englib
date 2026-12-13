@@ -52,6 +52,10 @@ needs more fields.
 ## Tags
 
 nuclear engineering, criticality, double contingency, regulation, compliance
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

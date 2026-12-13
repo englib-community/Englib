@@ -34,6 +34,10 @@ Constant yearly output; ageing and recycling are not included.
 ## Tags
 
 energy payback, EROI, sustainable engineering, life cycle
+
+## Field
+
+ANZSRC 2020 `401102`
 -/
 
 @[expose] public section

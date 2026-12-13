@@ -36,6 +36,10 @@ Emissions of the extra fuel are inside `e`; transport and storage of the CO₂ a
 ## Tags
 
 carbon capture, CCS, energy penalty, emission intensity
+
+## Field
+
+ANZSRC 2020 `400401`
 -/
 
 @[expose] public section

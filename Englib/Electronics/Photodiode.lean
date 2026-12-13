@@ -34,6 +34,10 @@ Below the cut-off wavelength of the material; dark current is not included.
 ## Tags
 
 photodiode, responsivity, quantum efficiency
+
+## Field
+
+ANZSRC 2020 `400909`
 -/
 
 @[expose] public section

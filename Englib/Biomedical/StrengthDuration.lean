@@ -36,6 +36,10 @@ Empirical law; tissue and electrode properties are inside `Irh` and `c`.
 ## Tags
 
 neural stimulation, strength-duration, chronaxie, rheobase
+
+## Field
+
+ANZSRC 2020 `400309`
 -/
 
 @[expose] public section

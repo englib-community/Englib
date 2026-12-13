@@ -4,6 +4,8 @@
 Usage:
     python3 robust_fibre.py            # build, check, print a summary
     python3 robust_fibre.py --write    # also refresh examples/certificates/
+
+Topic: Communications
 """
 
 from __future__ import annotations

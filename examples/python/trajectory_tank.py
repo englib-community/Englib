@@ -4,6 +4,8 @@
 Usage:
     python3 trajectory_tank.py            # build, check, print a summary
     python3 trajectory_tank.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

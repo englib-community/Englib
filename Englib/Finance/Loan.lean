@@ -34,6 +34,10 @@ not covered.
 ## Tags
 
 loan, annuity, levelised cost
+
+## Field
+
+ANZSRC 2020 `350208`
 -/
 
 @[expose] public section

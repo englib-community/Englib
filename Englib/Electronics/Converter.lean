@@ -33,6 +33,10 @@ Ideal switches, current that never stops, voltage constant over a cycle.
 ## Tags
 
 buck, boost, switching converter
+
+## Field
+
+ANZSRC 2020 `400911`
 -/
 
 @[expose] public section

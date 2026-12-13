@@ -36,6 +36,10 @@ Sludge leaving with the treated water is neglected; design values (age, load) ar
 ## Tags
 
 activated sludge, sludge age, SRT, F/M, wastewater
+
+## Field
+
+ANZSRC 2020 `400410`
 -/
 
 @[expose] public section

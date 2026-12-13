@@ -4,6 +4,8 @@
 Usage:
     python3 draught.py            # build, check, print a summary
     python3 draught.py --write    # also refresh examples/certificates/
+
+Topic: Ships
 """
 
 from __future__ import annotations

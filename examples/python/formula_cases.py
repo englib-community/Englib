@@ -17,6 +17,8 @@ formula that divides by zero inside its region.
 Usage:
     python3 formula_cases.py            # build, check, print a summary
     python3 formula_cases.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

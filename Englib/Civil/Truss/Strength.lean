@@ -52,6 +52,10 @@ formula gets a new version. Units must be coherent.
 ## Tags
 
 strength, buckling, Euler load, Johnson parabola, member check, truss design
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

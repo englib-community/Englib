@@ -37,6 +37,10 @@ A zero-length spring (its force is `k` times its full length) is built with a ca
 ## Tags
 
 assistive technology, gravity balancing, zero-length spring, exoskeleton
+
+## Field
+
+ANZSRC 2020 `400701`
 -/
 
 @[expose] public section

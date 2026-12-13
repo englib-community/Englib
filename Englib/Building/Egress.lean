@@ -34,6 +34,10 @@ Width only: travel distance, number of exits and their position are separate rul
 ## Tags
 
 egress, exits, fire safety
+
+## Field
+
+ANZSRC 2020 `330299`
 -/
 
 @[expose] public section

@@ -11,6 +11,8 @@ bound then grows past the limit.
 Usage:
     python3 fault_tree_voting.py            # build, check, print a summary
     python3 fault_tree_voting.py --write    # also refresh examples/certificates/
+
+Topic: Reliability, risk and quality
 """
 
 from __future__ import annotations

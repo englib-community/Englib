@@ -36,6 +36,10 @@ The Strouhal number depends on the Reynolds number and the shape.
 ## Tags
 
 vortex shedding, Strouhal, fluid-structure interaction, wind
+
+## Field
+
+ANZSRC 2020 `401206`
 -/
 
 @[expose] public section

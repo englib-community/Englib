@@ -17,6 +17,9 @@ The numbers are invented for the example.
 Usage:
     python3 small_gain.py            # build, check, print a summary
     python3 small_gain.py --write    # also refresh examples/certificates/
+
+Question: Can unmodelled actuator dynamics destabilise a servo (small gain)?
+Topic: Control
 """
 
 from __future__ import annotations

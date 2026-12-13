@@ -4,6 +4,9 @@
 Usage:
     python3 waiting_line.py            # build, check, print a summary
     python3 waiting_line.py --write    # also refresh examples/certificates/
+
+Question: How many places does a waiting line need?
+Topic: Money, projects and planning
 """
 
 from __future__ import annotations

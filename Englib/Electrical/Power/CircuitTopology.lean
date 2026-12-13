@@ -60,6 +60,10 @@ be there (ring mains, meshed networks) are not covered.
 ## Tags
 
 one-line diagram, radial network, protection, Kirchhoff, cable rating
+
+## Field
+
+ANZSRC 2020 `400805`
 -/
 
 @[expose] public section

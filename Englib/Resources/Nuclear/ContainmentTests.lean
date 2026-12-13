@@ -38,6 +38,10 @@ reactor, so large reactors are outside the range: they need tests of their own s
 ## Tags
 
 containment, steam release, validation, test data, range of validity
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

@@ -20,6 +20,9 @@ Systems:
 Usage:
     python3 lyapunov_continuous.py            # build, check, print a summary
     python3 lyapunov_continuous.py --write    # also refresh examples/certificates/
+
+Question: Is a system that moves continuously stable?
+Topic: Control
 """
 
 from __future__ import annotations

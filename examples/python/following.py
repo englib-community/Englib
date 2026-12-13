@@ -4,6 +4,8 @@
 Usage:
     python3 following.py            # build, check, print a summary
     python3 following.py --write    # also refresh examples/certificates/
+
+Topic: Cars
 """
 
 from __future__ import annotations

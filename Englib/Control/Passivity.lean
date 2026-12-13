@@ -69,6 +69,10 @@ continuous-time version is `Englib.Control.Passivity.Continuous`.
 ## Tags
 
 passivity, positive-real lemma, dissipation inequality, supply rate, storage function
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

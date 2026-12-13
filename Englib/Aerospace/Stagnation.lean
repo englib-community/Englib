@@ -35,6 +35,10 @@ Perfect gas with constant `γ`; at very high speeds the air dissociates and `γ`
 ## Tags
 
 stagnation temperature, Mach number, hypersonic, aerothermodynamics
+
+## Field
+
+ANZSRC 2020 `400106`
 -/
 
 @[expose] public section

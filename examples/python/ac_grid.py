@@ -4,6 +4,9 @@
 Usage:
     python3 ac_grid.py            # build, check, print a summary
     python3 ac_grid.py --write    # also refresh examples/certificates/
+
+Question: Is the solution of a small AC grid right?
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

@@ -36,6 +36,10 @@ The weights and scores are the judgement of the people deciding; the matrix only
 ## Tags
 
 decision making, weighted sum, systems engineering
+
+## Field
+
+ANZSRC 2020 `401006`
 -/
 
 @[expose] public section

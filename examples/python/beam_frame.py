@@ -4,6 +4,9 @@
 Usage:
     python3 beam_frame.py            # build, check, print a summary
     python3 beam_frame.py --write    # also refresh examples/certificates/
+
+Question: Are these beams and plane frames in balance and strong enough?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

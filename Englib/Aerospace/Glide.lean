@@ -34,6 +34,10 @@ Still air, best glide speed, constant `E`. Wind and turns change the distance.
 ## Tags
 
 glide ratio, flight dynamics, engine failure
+
+## Field
+
+ANZSRC 2020 `400105`
 -/
 
 @[expose] public section

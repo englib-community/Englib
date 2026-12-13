@@ -44,6 +44,10 @@ the answer may not be unique (resonance). Transformers, diodes and transistors a
 ## Tags
 
 circuit, Kirchhoff, Ohm, phasor, alternating current, power balance
+
+## Field
+
+ANZSRC 2020 `400802`
 -/
 
 @[expose] public section

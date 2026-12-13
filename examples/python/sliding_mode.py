@@ -20,6 +20,9 @@ The numbers are invented for the example.
 Usage:
     python3 sliding_mode.py            # build, check, print a summary
     python3 sliding_mode.py --write    # also refresh examples/certificates/
+
+Question: Does a positioning stage hold its target despite an unknown load?
+Topic: Control
 """
 
 from __future__ import annotations

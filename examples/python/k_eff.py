@@ -11,6 +11,9 @@ trusted: Lean checks the bracket of k exactly.
 Usage:
     python3 k_eff.py            # build, check, print a summary
     python3 k_eff.py --write    # also refresh examples/certificates/
+
+Question: Is the multiplication factor of a small reactor model in its range?
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

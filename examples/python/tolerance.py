@@ -4,6 +4,9 @@
 Usage:
     python3 tolerance.py            # build, check, print a summary
     python3 tolerance.py --write    # also refresh examples/certificates/
+
+Question: Is the gap between a shaft and its parts right for every tolerance?
+Topic: Machines and mechanical parts
 """
 
 from __future__ import annotations

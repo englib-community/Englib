@@ -34,6 +34,10 @@ Rigid, lossless gear; friction and the inertia of the gear itself are not includ
 ## Tags
 
 gear ratio, inertia matching, servo motor, mechatronics
+
+## Field
+
+ANZSRC 2020 `400708`
 -/
 
 @[expose] public section

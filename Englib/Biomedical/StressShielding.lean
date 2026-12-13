@@ -34,6 +34,10 @@ Bone and implant bonded and loaded along their length; a simple parallel-spring 
 ## Tags
 
 stress shielding, implant, biomaterials, bone
+
+## Field
+
+ANZSRC 2020 `400302`
 -/
 
 @[expose] public section

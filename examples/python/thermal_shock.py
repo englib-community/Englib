@@ -4,6 +4,8 @@
 Usage:
     python3 thermal_shock.py            # build, check, print a summary
     python3 thermal_shock.py --write    # also refresh examples/certificates/
+
+Topic: Machines and mechanical parts
 """
 
 from __future__ import annotations

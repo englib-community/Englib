@@ -6,6 +6,10 @@ dispatch and a water tank. Each has a case that is proved and a case that is ref
 (and why). All data are invented, but typical. The guide is docs/daily-usage.md.
 
     python3 daily_usage.py
+
+Question: Everyday checks in a few lines each: a beam, a column, a pipe, a frame, a tank, power
+    plants
+Topic: Start here
 """
 
 from __future__ import annotations

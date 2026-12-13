@@ -48,6 +48,10 @@ forces (second order) are not covered.
 ## Tags
 
 space frame, rigid joint, equilibrium, static theorem, interaction, torsion
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

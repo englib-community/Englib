@@ -50,6 +50,10 @@ step, with the flip-flops paired one to one.
 ## Tags
 
 equivalence checking, miter, SAT, LRAT, netlist, logic
+
+## Field
+
+ANZSRC 2020 `400902`
 -/
 
 @[expose] public section

@@ -35,6 +35,10 @@ Steady, no input current, output far from its limits. Frequency and noise are no
 ## Tags
 
 operational amplifier, feedback, gain
+
+## Field
+
+ANZSRC 2020 `400901`
 -/
 
 @[expose] public section

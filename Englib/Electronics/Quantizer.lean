@@ -35,6 +35,10 @@ clipping).
 ## Tags
 
 ADC, quantization, resolution
+
+## Field
+
+ANZSRC 2020 `400905`
 -/
 
 @[expose] public section

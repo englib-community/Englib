@@ -4,6 +4,9 @@
 Usage:
     python3 circuit.py            # build, check, print a summary
     python3 circuit.py --write    # also refresh examples/certificates/
+
+Question: Are the currents and voltages of a circuit right, in DC and AC?
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

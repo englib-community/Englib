@@ -36,6 +36,10 @@ rigging.
 ## Tags
 
 crane, lifting, load chart, construction
+
+## Field
+
+ANZSRC 2020 `400504`
 -/
 
 @[expose] public section

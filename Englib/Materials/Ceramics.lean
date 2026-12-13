@@ -34,6 +34,10 @@ The same stress everywhere; `k` and `m` from tests on many samples.
 ## Tags
 
 ceramics, glass, Weibull, brittle
+
+## Field
+
+ANZSRC 2020 `401601`
 -/
 
 @[expose] public section

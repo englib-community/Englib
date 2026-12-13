@@ -7,6 +7,8 @@ one holds exactly one. Per-unit values, all invented.
 Usage:
     python3 equations_power_flow.py            # build, check, print a summary
     python3 equations_power_flow.py --write    # also refresh examples/certificates/
+
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

@@ -40,6 +40,10 @@ deflections on the forces (second order) are not covered.
 ## Tags
 
 frame, rigid joint, equilibrium, static theorem, interaction
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

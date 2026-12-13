@@ -4,6 +4,10 @@
 Usage:  python3 warren_truss.py [PANELS]
 
 Also demonstrates that a tampered certificate is rejected.
+
+Question: Is a Warren truss in balance? From a solver to a checked certificate, in Python, C++,
+    Fortran, Java, Rust and TypeScript
+Topic: Start here
 """
 
 import json

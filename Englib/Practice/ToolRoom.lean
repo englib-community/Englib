@@ -41,6 +41,10 @@ along `x`: not every pair.
 ## Tags
 
 tool access, clearance, socket, assembly, maintenance, sweep
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

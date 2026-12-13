@@ -39,6 +39,10 @@ temperature and `h`. It explains the trend, not a fire rating.
 ## Tags
 
 fire, steel, lumped capacitance, section factor
+
+## Field
+
+ANZSRC 2020 `400507`
 -/
 
 @[expose] public section

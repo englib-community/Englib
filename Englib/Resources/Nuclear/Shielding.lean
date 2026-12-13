@@ -28,6 +28,10 @@ scattered part. `B` depends on the layers and energy: it is a parameter, and
 ## Tags
 
 nuclear engineering, shielding, attenuation, build-up factor
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

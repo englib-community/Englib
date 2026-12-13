@@ -4,6 +4,9 @@
 Usage:
     python3 floating.py            # build, check, print a summary
     python3 floating.py --write    # also refresh examples/certificates/
+
+Question: Is a box-shaped barge stable?
+Topic: Ships
 """
 
 from __future__ import annotations

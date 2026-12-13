@@ -37,6 +37,10 @@ enough is a rule of the survey, not checked here.
 ## Tags
 
 levelling, misclosure, survey
+
+## Field
+
+ANZSRC 2020 `401306`
 -/
 
 @[expose] public section

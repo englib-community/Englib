@@ -37,6 +37,10 @@ weather. A slower voyage takes longer: the time cost is not counted.
 ## Tags
 
 marine engineering, fuel, slow steaming
+
+## Field
+
+ANZSRC 2020 `401501`
 -/
 
 @[expose] public section

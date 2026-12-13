@@ -5,6 +5,8 @@ mass, damping and unbalance in their ranges? All data are invented.
 Usage:
     python3 robust_resonance.py            # build, check, print a summary
     python3 robust_resonance.py --write    # also refresh examples/certificates/
+
+Topic: Vibration
 """
 
 from __future__ import annotations

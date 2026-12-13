@@ -35,6 +35,10 @@ One state, independent errors with known variances. With wrong variances nothing
 ## Tags
 
 Kalman filter, estimation, variance
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

@@ -65,6 +65,10 @@ its own rows.
 ## Tags
 
 logic, netlist, schematic, combinational loop, fan-out, truth table, flip-flop
+
+## Field
+
+ANZSRC 2020 `400902`
 -/
 
 @[expose] public section

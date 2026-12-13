@@ -41,6 +41,10 @@ modifiers (maximum material condition and the like), nor how the datums are buil
 ## Tags
 
 GD&T, geometric tolerancing, feature control frame, datum, drawing rules
+
+## Field
+
+ANZSRC 2020 `401402`
 -/
 
 @[expose] public section

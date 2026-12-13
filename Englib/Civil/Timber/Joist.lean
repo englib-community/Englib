@@ -36,6 +36,10 @@ checked too. The limit `n` comes from the code of the country.
 ## Tags
 
 joist, span, deflection, timber
+
+## Field
+
+ANZSRC 2020 `400511`
 -/
 
 @[expose] public section

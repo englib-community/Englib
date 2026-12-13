@@ -35,6 +35,10 @@ country, which Englib does not transcribe.
 ## Tags
 
 response spectrum, structural dynamics, earthquake
+
+## Field
+
+ANZSRC 2020 `400509`
 -/
 
 @[expose] public section

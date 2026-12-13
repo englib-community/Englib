@@ -43,6 +43,10 @@ outside this module.
 ## Tags
 
 water treatment, removal efficiency, log removal, treatment train
+
+## Field
+
+ANZSRC 2020 `400411`
 -/
 
 @[expose] public section

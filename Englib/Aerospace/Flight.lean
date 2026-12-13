@@ -37,6 +37,10 @@ No gravity nor air for the rocket; two bodies for orbits; parabolic polar for dr
 ## Tags
 
 rocket equation, orbit, drag
+
+## Field
+
+ANZSRC 2020 `400105`
 -/
 
 @[expose] public section

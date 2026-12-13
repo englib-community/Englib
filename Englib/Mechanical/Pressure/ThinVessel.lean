@@ -32,6 +32,10 @@ much more (fatigue, fracture, creep, local stress).
 ## Tags
 
 pressure vessel, pipe, hoop stress, membrane, range of validity
+
+## Field
+
+ANZSRC 2020 `401707`
 -/
 
 @[expose] public section

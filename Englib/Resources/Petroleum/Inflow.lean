@@ -37,6 +37,10 @@ One phase, steady state, homogeneous reservoir, no skin. SI units: permeability 
 ## Tags
 
 Darcy, radial flow, well, productivity index
+
+## Field
+
+ANZSRC 2020 `401907`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 vessel.py            # build, check, print a summary
     python3 vessel.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

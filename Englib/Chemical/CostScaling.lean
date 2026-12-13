@@ -38,6 +38,10 @@ A rough rule (accuracy of about ±30 %); escalation to the present year is a sep
 ## Tags
 
 cost estimation, six-tenths rule, economy of scale, plant design
+
+## Field
+
+ANZSRC 2020 `400403`
 -/
 
 @[expose] public section

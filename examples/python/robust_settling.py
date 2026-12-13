@@ -4,6 +4,8 @@
 Usage:
     python3 robust_settling.py            # build, check, print a summary
     python3 robust_settling.py --write    # also refresh examples/certificates/
+
+Topic: Control
 """
 
 from __future__ import annotations

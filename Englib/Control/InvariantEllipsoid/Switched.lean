@@ -40,6 +40,10 @@ case, nothing is claimed outside the ellipsoid.
 ## Tags
 
 switched system, invariant ellipsoid, bounded disturbance, actuator saturation, jitter
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

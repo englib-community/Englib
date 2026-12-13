@@ -38,6 +38,10 @@ easily they break down.
 ## Tags
 
 composting, carbon to nitrogen ratio, mixing
+
+## Field
+
+ANZSRC 2020 `410399`
 -/
 
 @[expose] public section

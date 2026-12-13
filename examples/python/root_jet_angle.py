@@ -4,6 +4,8 @@
 Usage:
     python3 root_jet_angle.py            # build, check, print a summary
     python3 root_jet_angle.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

@@ -21,6 +21,8 @@ that they do not is part of the review.
 Usage:
     python3 design_code_gas_pipe.py            # build, check, print a summary
     python3 design_code_gas_pipe.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

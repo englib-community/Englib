@@ -5,6 +5,8 @@ chart with one curve per speed (a table with two inputs). All data are invented.
 Usage:
     python3 root_fan_chart.py            # build, check, print a summary
     python3 root_fan_chart.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

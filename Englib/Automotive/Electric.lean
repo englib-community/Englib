@@ -33,6 +33,10 @@ no hills, no braking.
 ## Tags
 
 electric vehicle, range, drag
+
+## Field
+
+ANZSRC 2020 `400205`
 -/
 
 @[expose] public section

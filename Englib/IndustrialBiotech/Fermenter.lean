@@ -34,6 +34,10 @@ Whole batches only.
 ## Tags
 
 industrial biotechnology, fermentation, productivity
+
+## Field
+
+ANZSRC 2020 `310699`
 -/
 
 @[expose] public section

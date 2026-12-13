@@ -18,6 +18,9 @@ gain changed after its bound was computed.
 Usage:
     python3 lqr_servo.py            # build, check, print a summary
     python3 lqr_servo.py --write    # also refresh examples/certificates/
+
+Question: How far from the best is the gain of a position servo (LQR)?
+Topic: Control
 """
 
 from __future__ import annotations

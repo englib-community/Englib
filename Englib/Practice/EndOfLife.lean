@@ -36,6 +36,10 @@ sets the target. Masses are those at the end of life.
 ## Tags
 
 end of life, recycling, circular economy, design for recycling
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

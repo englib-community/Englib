@@ -37,6 +37,10 @@ Systems (SI units, sampled every ``STEP`` seconds):
 Usage:
     python3 sector.py            # build, check, print a summary
     python3 sector.py --write    # also refresh examples/certificates/
+
+Question: Is a loop with a saturating or uncertain actuator stable, whatever its exact
+    nonlinearity?
+Topic: Control
 """
 
 from __future__ import annotations

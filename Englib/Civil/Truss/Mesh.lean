@@ -33,6 +33,10 @@ node indices (from `Edge.ne`) and, via `nondegenerate`, two distinct
 ## Tags
 
 truss, mesh, node, element
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

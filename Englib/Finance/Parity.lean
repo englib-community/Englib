@@ -35,6 +35,10 @@ No fees, no default, same term for both rates.
 ## Tags
 
 interest rate parity, forward rate, exchange rate, international finance
+
+## Field
+
+ANZSRC 2020 `350207`
 -/
 
 @[expose] public section

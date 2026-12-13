@@ -36,6 +36,10 @@ Two rules to approximate `∫ f` from `a` to `b`, checked on polynomials whose i
 ## Tags
 
 numerical integration, Simpson, trapezoid, quadrature
+
+## Field
+
+ANZSRC 2020 `401706`
 -/
 
 @[expose] public section

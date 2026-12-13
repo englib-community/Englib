@@ -36,6 +36,10 @@ rotation and shaft efficiencies.
 ## Tags
 
 ship propulsion, effective power, brake power, admiralty
+
+## Field
+
+ANZSRC 2020 `401501`
 -/
 
 @[expose] public section

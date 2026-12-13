@@ -33,6 +33,10 @@ Shear stress `τ = k γ̇ⁿ`. For `n < 1` the fluid is shear-thinning (paint, b
 ## Tags
 
 non-Newtonian, power law, rheology, shear thinning
+
+## Field
+
+ANZSRC 2020 `401212`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 robust_stall.py            # build, check, print a summary
     python3 robust_stall.py --write    # also refresh examples/certificates/
+
+Topic: Aircraft and satellites
 """
 
 from __future__ import annotations

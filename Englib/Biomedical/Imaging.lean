@@ -38,6 +38,10 @@ full. Models only, **not medical advice**.
 ## Tags
 
 imaging, attenuation, ultrasound, tracer
+
+## Field
+
+ANZSRC 2020 `400304`
 -/
 
 @[expose] public section

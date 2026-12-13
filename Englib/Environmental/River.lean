@@ -36,6 +36,10 @@ Constant rates and flow along the river; sources of noise without fixed phase, w
 ## Tags
 
 water quality, oxygen, noise, decibel
+
+## Field
+
+ANZSRC 2020 `401199`
 -/
 
 @[expose] public section

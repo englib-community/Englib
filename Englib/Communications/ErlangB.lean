@@ -36,6 +36,10 @@ Poisson arrivals, blocked calls cleared (the Erlang B assumptions).
 ## Tags
 
 Erlang B, blocking probability, teletraffic, call centre
+
+## Field
+
+ANZSRC 2020 `400699`
 -/
 
 @[expose] public section

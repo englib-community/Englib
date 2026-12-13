@@ -26,6 +26,8 @@ installation or its safety.
 Usage:
     python3 circuit_topology_building.py            # build, check, print a summary
     python3 circuit_topology_building.py --write    # also refresh examples/certificates/
+
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

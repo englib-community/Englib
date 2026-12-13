@@ -44,6 +44,10 @@ Table 46 "Eleven Cases" but it lists fifteen, as the text says.
 ## Tags
 
 nuclear engineering, validation, benchmark, lattice, range of applicability, k_eff
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

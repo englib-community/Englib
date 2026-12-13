@@ -37,6 +37,10 @@ and the safety factor `s` must cover that.
 ## Tags
 
 packaging, stacking, box compression, warehouse
+
+## Field
+
+ANZSRC 2020 `401411`
 -/
 
 @[expose] public section

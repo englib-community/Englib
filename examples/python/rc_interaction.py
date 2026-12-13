@@ -16,6 +16,8 @@ that shortens the concrete beyond its limit, and a moment taken about the wrong 
 Usage:
     python3 rc_interaction.py            # build, check, print a summary
     python3 rc_interaction.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

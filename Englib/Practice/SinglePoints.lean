@@ -44,6 +44,10 @@ A failed link can be checked too: model the cable as a part between its two ends
 ## Tags
 
 single point of failure, redundancy, network, cut vertex, reliability
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

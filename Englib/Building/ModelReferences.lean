@@ -49,6 +49,10 @@ that touch do not prove that the shapes inside them touch.
 ## Tags
 
 BIM, IFC, references, load path, foundation, graph
+
+## Field
+
+ANZSRC 2020 `330204`
 -/
 
 @[expose] public section

@@ -18,6 +18,10 @@ In discrete time (``dt-sos-lyapunov``), ``x[k+1] = f(x[k])`` with ``f`` polynomi
 Usage:
     python3 sos_region.py            # build, check, print a summary
     python3 sos_region.py --write    # also refresh examples/certificates/
+
+Question: Where is a nonlinear system stable (a softening spring near rest), and is a system
+    that moves in steps with polynomial updates stable?
+Topic: Control
 """
 
 from __future__ import annotations

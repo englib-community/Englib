@@ -36,6 +36,10 @@ Constant values; equations are written on the whole time line, used from the sta
 ## Tags
 
 transient, RC circuit, RL circuit, RLC circuit, time constant
+
+## Field
+
+ANZSRC 2020 `400802`
 -/
 
 @[expose] public section

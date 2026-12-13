@@ -4,6 +4,9 @@
 Usage:
     python3 storeys.py            # build, check, print a summary
     python3 storeys.py --write    # also refresh examples/certificates/
+
+Question: How far does a building move when it is pushed sideways?
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

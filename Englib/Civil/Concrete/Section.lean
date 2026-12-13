@@ -35,6 +35,10 @@ Shear, cracks, deflection and fire are not covered. **This is not a check agains
 ## Tags
 
 reinforced concrete, bending, ductility
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

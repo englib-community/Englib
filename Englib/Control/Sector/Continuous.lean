@@ -61,6 +61,10 @@ condition is sufficient, not necessary.
 
 Lur'e system, absolute stability, circle criterion, sector nonlinearity, saturation,
 continuous time, S-procedure, Lyapunov
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

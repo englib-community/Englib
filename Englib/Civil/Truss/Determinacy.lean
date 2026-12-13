@@ -61,6 +61,10 @@ displacements, or how close a stable truss is to being a mechanism.
 ## Tags
 
 static determinacy, mechanism, rigidity, Fredholm alternative, certificate
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

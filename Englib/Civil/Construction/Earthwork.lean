@@ -32,6 +32,10 @@ Between two cross-sections a distance `L` apart, with areas `A₁`, `A₂` and `
 ## Tags
 
 earthwork, prismoidal formula, average end area, cut and fill
+
+## Field
+
+ANZSRC 2020 `400504`
 -/
 
 @[expose] public section

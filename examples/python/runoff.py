@@ -4,6 +4,8 @@
 Usage:
     python3 runoff.py            # build, check, print a summary
     python3 runoff.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

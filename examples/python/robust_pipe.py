@@ -4,6 +4,8 @@
 Usage:
     python3 robust_pipe.py            # build, check, print a summary
     python3 robust_pipe.py --write    # also refresh examples/certificates/
+
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

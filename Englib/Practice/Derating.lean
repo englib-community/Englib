@@ -35,6 +35,10 @@ worst case the design sees (a producer computes it, for example with `robust`).
 ## Tags
 
 derating, rating, reliability, electronic parts, design rules
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

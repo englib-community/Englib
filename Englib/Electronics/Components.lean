@@ -36,6 +36,10 @@ makers' datasheets; a real part's datasheet may differ by maker. The catalog is 
 ## Tags
 
 diode, transistor, timer, maximum ratings, catalog, 1N4007, 2N2222, NE555
+
+## Field
+
+ANZSRC 2020 `400999`
 -/
 
 @[expose] public section

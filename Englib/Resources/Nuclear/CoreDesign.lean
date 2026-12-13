@@ -46,6 +46,10 @@ for, which stays evidence. Not reviewed by a reactor physicist.
 ## Tags
 
 nuclear engineering, reactivity coefficient, void coefficient, shutdown, design
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

@@ -4,6 +4,8 @@
 Usage:
     python3 trajectory_pool.py            # build, check, print a summary
     python3 trajectory_pool.py --write    # also refresh examples/certificates/
+
+Topic: Nuclear and radiation
 """
 
 from __future__ import annotations

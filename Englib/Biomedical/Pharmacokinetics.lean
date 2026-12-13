@@ -53,6 +53,10 @@ and variability between patients are not covered.
 ## Tags
 
 pharmacokinetics, repeated dosing, accumulation, steady state
+
+## Field
+
+ANZSRC 2020 `400306`
 -/
 
 @[expose] public section

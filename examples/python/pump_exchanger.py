@@ -4,6 +4,9 @@
 Usage:
     python3 pump_exchanger.py            # build, check, print a summary
     python3 pump_exchanger.py --write    # also refresh examples/certificates/
+
+Question: Does a pump suit its pipes, and a heat exchanger its duty?
+Topic: Pipes, pumps, tanks and water
 """
 
 from __future__ import annotations

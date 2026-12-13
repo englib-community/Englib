@@ -40,6 +40,10 @@ level and ageing are not included; take the coldest cell temperature expected on
 ## Tags
 
 photovoltaic, string sizing, open-circuit voltage
+
+## Field
+
+ANZSRC 2020 `400808`
 -/
 
 @[expose] public section

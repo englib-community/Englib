@@ -6,6 +6,8 @@ exact fractions, without computing the frequencies. All data are invented.
 Usage:
     python3 frequency_bands_frame.py            # build, check, print a summary
     python3 frequency_bands_frame.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

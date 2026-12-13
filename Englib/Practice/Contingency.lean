@@ -37,6 +37,10 @@ Risks treated one by one; the expected cost is not a bound on what can happen.
 ## Tags
 
 risk, contingency, expected value
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

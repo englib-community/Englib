@@ -33,6 +33,10 @@ source neutrons per generation.
 ## Tags
 
 nuclear engineering, criticality, subcritical multiplication, k_eff
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

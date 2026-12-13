@@ -34,6 +34,10 @@ Constant wall thickness, one closed cell, no buckling of the skin.
 ## Tags
 
 Bredt–Batho, torsion, thin-walled, aerospace structures
+
+## Field
+
+ANZSRC 2020 `400102`
 -/
 
 @[expose] public section

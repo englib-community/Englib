@@ -66,6 +66,10 @@ with the right derivative.
 ## Tags
 
 passivity, positive-real lemma, dissipation inequality, supply rate, continuous time
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

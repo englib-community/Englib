@@ -36,6 +36,10 @@ parameter. Complete combustion: no CO, no soot, no NOx.
 ## Tags
 
 combustion, stoichiometry, excess air, flue gas
+
+## Field
+
+ANZSRC 2020 `400402`
 -/
 
 @[expose] public section

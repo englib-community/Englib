@@ -67,6 +67,10 @@ above, without noise (`Englib.Control.HTwo` treats white noise as impulses).
 ## Tags
 
 LQR, linear-quadratic regulator, optimal control, Riccati inequality, optimality gap, certificate
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

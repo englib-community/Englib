@@ -45,6 +45,10 @@ Systems:
 Usage:
     python3 invariant_ellipsoid.py            # build, check, print a summary
     python3 invariant_ellipsoid.py --write    # also refresh examples/certificates/
+
+Question: From which starting states does a controller never saturate its motor, whatever the
+    disturbance?
+Topic: Control
 """
 
 from __future__ import annotations

@@ -47,6 +47,10 @@ Voigt). Fractions are assumed positive (phases that are present).
 ## Tags
 
 composite, rule of mixtures, Voigt bound, Reuss bound, effective modulus
+
+## Field
+
+ANZSRC 2020 `401602`
 -/
 
 @[expose] public section

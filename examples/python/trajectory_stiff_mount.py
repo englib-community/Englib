@@ -5,6 +5,8 @@ stiffer when pressed far (the force grows with the cube of the travel). All data
 Usage:
     python3 trajectory_stiff_mount.py            # build, check, print a summary
     python3 trajectory_stiff_mount.py --write    # also refresh examples/certificates/
+
+Topic: Vibration
 """
 
 from __future__ import annotations

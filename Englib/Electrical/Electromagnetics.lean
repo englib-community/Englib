@@ -35,6 +35,10 @@ Edge effects of the plates and the ends of the coil are neglected; materials are
 ## Tags
 
 capacitance, inductance, energy
+
+## Field
+
+ANZSRC 2020 `400807`
 -/
 
 @[expose] public section

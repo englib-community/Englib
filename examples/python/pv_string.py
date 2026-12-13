@@ -4,6 +4,8 @@
 Usage:
     python3 pv_string.py            # build, check, print a summary
     python3 pv_string.py --write    # also refresh examples/certificates/
+
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

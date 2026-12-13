@@ -5,6 +5,8 @@ temperature in their ranges? All data are invented.
 Usage:
     python3 robust_solar_peak.py            # build, check, print a summary
     python3 robust_solar_peak.py --write    # also refresh examples/certificates/
+
+Topic: Electrical power and wiring
 """
 
 from __future__ import annotations

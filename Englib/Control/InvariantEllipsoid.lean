@@ -69,6 +69,10 @@ claimed. The continuous-time version is `Englib.Control.InvariantEllipsoid.Conti
 
 invariant ellipsoid, actuator saturation, input bounds, state constraints, S-procedure,
 bounded disturbance, reachable set
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

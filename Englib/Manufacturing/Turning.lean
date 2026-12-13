@@ -34,6 +34,10 @@ speed `V` for a tool and a material; the machinist needs `N`.
 ## Tags
 
 turning, lathe, cutting speed, spindle speed, machining time
+
+## Field
+
+ANZSRC 2020 `401405`
 -/
 
 @[expose] public section

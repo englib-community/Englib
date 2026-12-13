@@ -22,6 +22,9 @@ The numbers are invented for the example.
 Usage:
     python3 servo_tracking.py            # build, check, print a summary
     python3 servo_tracking.py --write    # also refresh examples/certificates/
+
+Question: How far can a position servo lag its planned motion?
+Topic: Control
 """
 
 from __future__ import annotations

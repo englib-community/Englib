@@ -35,6 +35,10 @@ One limiting substrate; no inhibition.
 ## Tags
 
 industrial microbiology, Monod, growth rate, yield
+
+## Field
+
+ANZSRC 2020 `310605`
 -/
 
 @[expose] public section

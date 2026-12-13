@@ -33,6 +33,10 @@ mass-weighted mean.
 ## Tags
 
 ore blending, grade control, stockpile
+
+## Field
+
+ANZSRC 2020 `401999`
 -/
 
 @[expose] public section

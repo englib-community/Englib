@@ -39,6 +39,9 @@ Cases:
 Usage:
     python3 digital_controller.py            # build, check, print a summary
     python3 digital_controller.py --write    # also refresh examples/certificates/
+
+Question: Is a digital controller stable as built, with its delay and rounding?
+Topic: Control
 """
 
 from __future__ import annotations

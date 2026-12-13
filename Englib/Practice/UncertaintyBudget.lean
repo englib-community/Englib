@@ -39,6 +39,10 @@ Independent sources only (no correlation terms), and a linear model around the m
 ## Tags
 
 measurement uncertainty, GUM, uncertainty budget, calibration, coverage factor
+
+## Field
+
+ANZSRC 2020 `401005`
 -/
 
 @[expose] public section

@@ -16,6 +16,8 @@ The same certificate can be made from the member end forces of another program
 Usage:
     python3 space_frame.py            # build, check, print a summary
     python3 space_frame.py --write    # also refresh examples/certificates/
+
+Topic: Beams, columns, frames and trusses
 """
 
 from __future__ import annotations

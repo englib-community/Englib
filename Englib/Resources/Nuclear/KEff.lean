@@ -41,6 +41,10 @@ non-negative mode exists is not proved here (it is Perron–Frobenius theory).
 ## Tags
 
 nuclear engineering, k_eff, eigenvalue, adjoint flux, importance
+
+## Field
+
+ANZSRC 2020 `401906`
 -/
 
 @[expose] public section

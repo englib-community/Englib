@@ -38,6 +38,10 @@ country.
 ## Tags
 
 voltage drop, cable sizing, conductor
+
+## Field
+
+ANZSRC 2020 `400899`
 -/
 
 @[expose] public section

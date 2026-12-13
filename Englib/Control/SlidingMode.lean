@@ -56,6 +56,10 @@ measurement noise are not modelled.
 ## Tags
 
 sliding mode, robust control, variable structure, boundary layer, chattering, reaching time
+
+## Field
+
+ANZSRC 2020 `400705`
 -/
 
 @[expose] public section

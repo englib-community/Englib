@@ -34,6 +34,10 @@ of thin parts are not covered.
 ## Tags
 
 cross-section, second moment of area, bending stress, parallel axis theorem
+
+## Field
+
+ANZSRC 2020 `400510`
 -/
 
 @[expose] public section

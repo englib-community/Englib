@@ -4,6 +4,8 @@
 Usage:
     python3 robust_refraction.py            # build, check, print a summary
     python3 robust_refraction.py --write    # also refresh examples/certificates/
+
+Topic: Materials, light and thin films
 """
 
 from __future__ import annotations

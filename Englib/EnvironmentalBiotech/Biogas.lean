@@ -36,6 +36,10 @@ operation.
 ## Tags
 
 anaerobic digestion, biogas, methane
+
+## Field
+
+ANZSRC 2020 `410303`
 -/
 
 @[expose] public section

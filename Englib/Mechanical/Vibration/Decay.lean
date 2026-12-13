@@ -50,6 +50,10 @@ rate `α` is a lower bound on the true decay rate (it depends on the chosen
 ## Tags
 
 vibration, damping, decay rate, transient, Lyapunov
+
+## Field
+
+ANZSRC 2020 `401702`
 -/
 
 @[expose] public section

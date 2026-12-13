@@ -36,6 +36,10 @@ Defects independent and uniform; clustered defects give higher yields (negative 
 ## Tags
 
 nanomanufacturing, yield, defect density, Poisson
+
+## Field
+
+ANZSRC 2020 `401806`
 -/
 
 @[expose] public section

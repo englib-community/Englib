@@ -39,6 +39,10 @@ exact solution for powers that close to the ones asked. Stability is not checked
 ## Tags
 
 power flow, alternating current, grid
+
+## Field
+
+ANZSRC 2020 `400805`
 -/
 
 @[expose] public section

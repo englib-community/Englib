@@ -34,6 +34,10 @@ Valid for usual grain sizes; for very fine grains (a few nanometres) the trend r
 ## Tags
 
 Hall–Petch, grain size, yield strength, metals
+
+## Field
+
+ANZSRC 2020 `401607`
 -/
 
 @[expose] public section

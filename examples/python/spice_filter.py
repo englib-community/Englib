@@ -23,6 +23,8 @@ reactances. The parts and limits are made up for the example.
 Usage:
     python3 spice_filter.py            # build, check, print a summary
     python3 spice_filter.py --write    # also refresh examples/certificates/
+
+Topic: Electronics
 """
 
 from __future__ import annotations

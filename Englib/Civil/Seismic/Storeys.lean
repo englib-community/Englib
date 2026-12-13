@@ -43,6 +43,10 @@ The side forces are given: **no seismic standard is checked**. Elastic, no secon
 ## Tags
 
 earthquake, storey, drift
+
+## Field
+
+ANZSRC 2020 `400506`
 -/
 
 @[expose] public section

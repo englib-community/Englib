@@ -37,6 +37,10 @@ A box test finds candidates; the real shapes inside the boxes are checked after.
 ## Tags
 
 BIM, clash detection, bounding box, building information modelling
+
+## Field
+
+ANZSRC 2020 `330204`
 -/
 
 @[expose] public section
