@@ -503,6 +503,7 @@
     "Control.SmallGain": "400705",
     "Control.FeedbackLinearization": "400705",
     "Control.SlidingMode": "400705",
+    "Control.Adaptive": "400705",
     "Control.HTwo.Continuous": "400705",
     "Control.Kalman": "400705",
     "Control.Passivity": "400705",

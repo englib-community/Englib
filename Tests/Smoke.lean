@@ -1167,6 +1167,15 @@ example : ¬ ({ stageDesign with k := 12/5 } : SlidingMode.Design).Valid := by d
 /-- A reaching time below `(s0 − φ)/η` is refused. -/
 example : ¬ ({ stageDesign with reach := 1 } : SlidingMode.Design).Valid := by decide +kernel
 
+/-! ## Adaptive control -/
+
+/-- The adaptive bound applies to any error and estimates that satisfy the two equations. -/
+example {e : ℝ → ℝ} {θ φ : ℝ → Fin 2 → ℝ} {θs : Fin 2 → ℝ}
+    (he : ∀ t, HasDerivAt e (-3 * e t + 2 * ∑ i, (θ t i - θs i) * φ t i) t)
+    (hθ : ∀ i t, HasDerivAt (fun s => θ s i) (-5 * e t * φ t i) t) {t : ℝ} (ht : 0 ≤ t) :
+    |e t| ≤ Real.sqrt (Adaptive.lyapunov e θ θs 2 5 0) :=
+  Adaptive.abs_error_le (by norm_num) (by norm_num) (by norm_num) he hθ ht
+
 /-! ## Small-gain theorem -/
 
 /-- A static gain `z = w/3`, without states. -/

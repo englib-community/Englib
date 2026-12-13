@@ -297,6 +297,7 @@ public import Englib.Communications.Radio
 public import Englib.Communications.Routing
 public import Englib.Communications.Signal.Digital
 public import Englib.Communications.Window
+public import Englib.Control.Adaptive
 public import Englib.Control.Delay
 public import Englib.Control.DiffDrive
 public import Englib.Control.Drift

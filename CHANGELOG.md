@@ -34,6 +34,10 @@ All notable changes to Englib are documented here. The format follows
   the tracking error is bounded by `|e(a)| e^{−λ(t−a)} + (S/λ)(1 − e^{−λ(t−a)})`, for every
   model error within the bound. `SlidingMode.le_of_fence`: a non-strict comparison principle.
   Python `sliding_mode_certificate`; new example `sliding_mode.py`.
+- Adaptive control (`Control.Adaptive`, theorems): with the error equation
+  `ė = −a e + b ⟨θ̂ − θ*, φ⟩` and the update law `θ̂̇ = −γ e φ`,
+  **`V = e² + (b/γ)|θ̂ − θ*|²` never increases**, so the tracking error and the parameter
+  errors stay bounded whatever the true parameters.
 - Case tables of formulas (`formula-cases`, `Core.CaseTable`): a design rule written as cases on
   ranges of its inputs. Proved: **exactly one case applies at every real point of the domain**
   (an exact finite check on the ends and the midpoints between them); each formula has a range
