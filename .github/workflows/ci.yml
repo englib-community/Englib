@@ -34,12 +34,10 @@ jobs:
       # Mathlib's style linters are enabled for the library in lakefile.toml.
       - name: Lints (Mathlib style linters, Batteries environment linters)
         run: |
-          python3 scripts/mk_all.py --check
-          python3 scripts/check_layers.py
-          python3 scripts/classification.py --check
-          python3 scripts/check_guide.py
-          python3 scripts/examples_index.py --check
           python3 -m pip install --quiet jsonschema
+          python3 scripts/regen.py --check
+          python3 scripts/check_layers.py
+          python3 scripts/check_guide.py
           lake env lean scripts/LitFields.lean > "$RUNNER_TEMP/fields.json"
           python3 scripts/schemas.py --check --lean "$RUNNER_TEMP/fields.json"
           lake build --wfail Englib
