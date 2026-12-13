@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/chip-yield.schema.json",
+  "title": "Englib chip-yield certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "density",
+    "area",
+    "minYield"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "chip-yield"
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Defect density, per cm²."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Area of a die, cm²."
+    },
+    "minYield": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest yield claimed (a fraction)."
+    }
+  }
+}

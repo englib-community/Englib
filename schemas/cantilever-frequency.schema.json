@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cantilever-frequency.schema.json",
+  "title": "Englib cantilever-frequency certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "modulus",
+    "density",
+    "massShare",
+    "width",
+    "thickness",
+    "length",
+    "minFrequency"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cantilever-frequency"
+    },
+    "modulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Young's modulus, Pa."
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Density, kg/m³."
+    },
+    "massShare": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share of the mass moving with the tip."
+    },
+    "width": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Width, m."
+    },
+    "thickness": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Thickness, m."
+    },
+    "length": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Length, m."
+    },
+    "minFrequency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest frequency claimed, Hz."
+    }
+  }
+}
