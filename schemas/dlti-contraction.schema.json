@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dlti-contraction.schema.json",
+  "title": "Englib contraction certificate: any two motions of x[k+1] = A x + B phi(C x) + d with the same input d approach each other, for every nonlinearity whose slopes lie in [a, b]",
+  "description": "Structural shape only. Sizes and the exact identities are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "A",
+    "B",
+    "C",
+    "a",
+    "b",
+    "P",
+    "epsilon",
+    "rho",
+    "tau",
+    "L1",
+    "D1",
+    "L2",
+    "D2"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "dlti-contraction"
+    },
+    "A": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "State matrix (n × n)."
+    },
+    "B": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Input matrix of the nonlinearities' outputs phi (n × m)."
+    },
+    "C": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Output matrix: the nonlinearities' inputs are y = C x (m × n)."
+    },
+    "a": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 1,
+      "description": "Lower bound a_i on every slope of nonlinearity i: (phi_i(u) - phi_i(v)) / (u - v) >= a_i."
+    },
+    "b": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper bound b_i on every slope of nonlinearity i: (phi_i(u) - phi_i(v)) / (u - v) <= b_i."
+    },
+    "P": {
+      "$ref": "common.schema.json#/$defs/matrix"
+    },
+    "epsilon": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "rho": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "tau": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Multipliers tau_i >= 0, one per channel."
+    },
+    "L1": {
+      "$ref": "common.schema.json#/$defs/matrix"
+    },
+    "D1": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
+    },
+    "L2": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "Factor of the sector matrix [[rho P - A^T P A + C^T diag(tau a b) C, -A^T P B - C^T diag(tau (a+b))/2], [., diag(tau) - B^T P B]], states first."
+    },
+    "D2": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      }
+    }
+  }
+}

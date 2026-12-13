@@ -115,4 +115,19 @@ example {f : Fin 1 → ℝ → ℝ} (hfc : ∀ i, Continuous (f i))
 example : ¬ ({ decayPopov with alpha := 1 } : Lure.PopovCert (Fin 1) (Fin 1) ℚ).Valid
     decayLure := by decide +kernel
 
+/-! ## Contraction -/
+
+/-- The identity has every slope equal to `1`, so in `[0, 1]`. -/
+example : Contraction.SlopeIn (0 : ℚ) 1 id := fun u v => by
+  simp only [InSector, id]
+  nlinarith [sq_nonneg (u - v)]
+
+/-- A saturation at `±1` has every slope in `[0, 1]`. -/
+example : Contraction.SlopeIn (0 : ℚ) 1 (fun y => max (-1) (min 1 y)) := fun u v => by
+  simp only [InSector]
+  rcases le_total u 1 with hu | hu <;> rcases le_total (-1) u with hu' | hu' <;>
+  rcases le_total v 1 with hv | hv <;> rcases le_total (-1) v with hv' | hv' <;>
+  simp [*] <;>
+  nlinarith
+
 end Englib.Tests
