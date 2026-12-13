@@ -95,3 +95,31 @@ def verifyBrakingJson (s : String) : Except String VerifiedBraking := do
   verifyBraking c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.AutomotiveBraking
+
+open Lean Englib.Cert
+
+/-- Checks `braking` certificates. -/
+def checkBraking : KindCheck := .custom fun kind contents report => do
+  match verifyBrakingJson contents with
+  | .ok V =>
+    let evidence := ["grip, reaction time and speed"]
+    report true [("kind", kind), ("verdict", "stops"), ("evidenceNeeded", toJson evidence)]
+      (s!"  (stops within {showShort V.data.distance}; \
+        {(fun (f, xs) => adviseOk f xs V.data.distance true "stopping distance")
+          (brakingModel V.data)}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "braking", check := checkBraking }]
+
+end Englib.Cert.Kinds.AutomotiveBraking

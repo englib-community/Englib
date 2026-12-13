@@ -219,3 +219,41 @@ def verifyLogicPropertyJson (s : String) : Except String VerifiedLogicProperty :
   verifyLogicProperty (← fromJson? (α := LogicPropertyLit) j)
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsProperty
+
+open Lean Englib.Cert
+
+/-- Checks `logic-property` certificates. -/
+def checkLogicProperty : KindCheck := .custom fun kind contents report => do
+  match verifyLogicPropertyJson contents with
+  | .ok V =>
+    let evidence := ["the netlist was read correctly from the design (the extraction \
+        step)",
+      "the properties say what the design must do (its specification)",
+      "timing, voltage levels and loading are not checked"]
+    let count (m : ℕ) (one many : String) := if m = 1 then s!"1 {one}" else s!"{m} {many}"
+    let props := if V.props.isEmpty then "" else
+      s!"{count V.props.length "property is" "properties are"} 1 at every clock step \
+        after reset, for every input sequence (k-induction of depth {V.k}, checked SAT \
+        proofs)"
+    let covers := if V.covers.isEmpty then "" else
+      s!"{if V.props.isEmpty then "" else "; "}\
+        {count V.covers.length "cover is" "covers are"} reached"
+    report true [("kind", kind), ("verdict", "properties hold"),
+      ("evidenceNeeded", toJson evidence)]
+      s!"  ({V.C.gates.length} gates, {V.C.nFF} flip-flops: {props}{covers}; evidence \
+        still needed: {evidence})"
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "logic-property", check := checkLogicProperty }]
+
+end Englib.Cert.Kinds.ElectronicsProperty

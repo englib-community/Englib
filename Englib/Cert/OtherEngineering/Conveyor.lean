@@ -91,3 +91,25 @@ def verifyConveyorJson (s : String) : Except String VerifiedConveyor := do
   verifyConveyor c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.OtherEngineeringConveyor
+
+open Lean Englib.Cert
+
+/-- Checks `conveyor` certificates. -/
+def checkConveyor : KindCheck := .simple fun contents => do
+  let V ← verifyConveyorJson contents
+  pure ("enough-flow",
+    s!"  ({V.v} m/s; ",
+    ["bulk density of the material", "filled cross-section of the belt"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "conveyor", check := checkConveyor }]
+
+end Englib.Cert.Kinds.OtherEngineeringConveyor

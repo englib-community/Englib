@@ -402,3 +402,38 @@ def verifyStabilityJson (s : String) : Except String VerifiedStability := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilTrussStability
+
+open Lean Englib.Cert
+
+/-- Checks `truss-stability` certificates. -/
+def checkTrussStability : KindCheck := .custom fun kind contents report => do
+  match verifyStabilityJson contents with
+  | .ok (.stable V) =>
+    let verdict := if V.determinate then "determinate" else "stable"
+    report true [("kind", kind), ("verdict", verdict), ("nodes", V.n), ("dim", V.d),
+      ("elements", V.mesh.numElements)]
+      (s!"  ({verdict}: carries every load; nodes = {V.n}, dim = {V.d}, " ++
+        s!"elements = {V.mesh.numElements})")
+  | .ok (.mechanism V) =>
+    report true [("kind", kind), ("verdict", "mechanism"), ("nodes", V.n), ("dim", V.d),
+      ("elements", V.mesh.numElements)]
+      (s!"  (mechanism: some load cannot be carried; nodes = {V.n}, dim = {V.d}, " ++
+        s!"elements = {V.mesh.numElements})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "truss-stability", check := checkTrussStability,
+    help :=
+      "  kind = truss-stability: right inverse of [A | E] (stable / determinate)\n" ++
+      "                          or a mechanism mode (cannot carry every load)\n" }]
+
+end Englib.Cert.Kinds.CivilTrussStability

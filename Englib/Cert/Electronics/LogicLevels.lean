@@ -196,3 +196,24 @@ def verifyLogicLevelsJson (s : String) : Except String VerifiedLogicLevels := do
   verifyLogicLevels c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsLogicLevels
+
+open Lean Englib.Cert
+
+/-- Checks `logic-levels` certificates. -/
+def checkLogicLevels : KindCheck := .simple fun contents => do
+  let V ← verifyLogicLevelsJson contents
+  pure ("levels-ok", s!"  ({V.text}; ",
+    ["the levels from the datasheets, at the real load current", "every link is listed"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "logic-levels", check := checkLogicLevels }]
+
+end Englib.Cert.Kinds.ElectronicsLogicLevels

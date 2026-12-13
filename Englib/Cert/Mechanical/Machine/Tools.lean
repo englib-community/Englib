@@ -173,3 +173,25 @@ def verifyToolsJson (s : String) : Except String VerifiedTools := do
   verifyTools c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalMachineTools
+
+open Lean Englib.Cert
+
+/-- Checks `tools` certificates. -/
+def checkTools : KindCheck := .simple fun contents => do
+  let V ← verifyToolsJson contents
+  pure ("toolkit-enough", s!"  ({toolsAdvice V}; ",
+    ["every fastener is listed with its thread and head", "there is room to reach each \
+      fastener with its tool"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "tools", check := checkTools }]
+
+end Englib.Cert.Kinds.MechanicalMachineTools

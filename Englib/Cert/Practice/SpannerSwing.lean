@@ -325,3 +325,25 @@ def verifySpannerSwingJson (s : String) : Except String VerifiedSpannerSwing := 
   verifySpannerSwing c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeSpannerSwing
+
+open Lean Englib.Cert
+
+/-- Checks `spanner-swing` certificates. -/
+def checkSpannerSwing : KindCheck := .simple fun contents => do
+  let V ← verifySpannerSwingJson contents
+  pure ("spanner-swing-ok", s!"  ({V.text}; ",
+    ["the spanner sizes (from the maker)", "every obstacle at the spanner's height is listed",
+      "the bolts point the same way"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "spanner-swing", check := checkSpannerSwing }]
+
+end Englib.Cert.Kinds.PracticeSpannerSwing

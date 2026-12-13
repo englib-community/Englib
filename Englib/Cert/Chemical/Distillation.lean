@@ -93,3 +93,31 @@ def verifyColumnJson (s : String) : Except String VerifiedColumn := do
   verifyColumn c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ChemicalDistillation
+
+open Lean Englib.Cert
+
+/-- Checks `column` certificates. -/
+def checkColumn : KindCheck := .custom fun kind contents report => do
+  match verifyColumnJson contents with
+  | .ok V =>
+    let evidence :=
+      ["volatility", "efficiency of real stages"]
+    report true [("kind", kind), ("verdict", "enough-stages"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.data.stages} ideal stages; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "column", check := checkColumn }]
+
+end Englib.Cert.Kinds.ChemicalDistillation

@@ -467,3 +467,35 @@ def verifyRobustJson (s : String) : Except String VerifiedRobust := do
   verifyRobust c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreRobust
+
+open Lean Englib.Cert
+
+/-- Checks `robust` certificates. -/
+def checkRobust : KindCheck := .simple fun contents => do
+  let V ← verifyRobustJson contents
+  let lit ← (Json.parse contents >>= fromJson? (α := RobustLit))
+  let margins := if lit.margins == some true then
+    s!"; {(robustMargins V (lit.inputs.map (·.name))).text}" else ""
+  let aged := lit.inputs.filter (·.drift.isSome)
+  let life := if aged.isEmpty then "" else
+    s!"; with drift over the service life for {", ".intercalate
+      (aged.toList.map fun i => s!"{i.name} (±{showShort (((i.drift.map (·.toRat)).getD 0)
+        * 100)}%)")}"
+  pure ("within-limits-for-all-inputs",
+    s!"  ({match V.I with
+      | some I => s!"formula in [{showDec I.lo 4}, {showDecUp I.hi 4}] on the whole box"
+      | none => "checked piece by piece"}{life}{margins}; ",
+    ["the formula is the right model", "the input ranges cover the real values"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "robust", check := checkRobust }]
+
+end Englib.Cert.Kinds.CoreRobust

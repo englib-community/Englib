@@ -107,3 +107,26 @@ def verifyStallJson (s : String) : Except String VerifiedStall := do
   verifyStall c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.AerospaceStallSpeed
+
+open Lean Englib.Cert
+
+/-- Checks `stall` certificates. -/
+def checkStall : KindCheck := .simple fun contents => do
+  let V ← verifyStallJson contents
+  pure ("above-stall",
+    s!"  ({showShort V.v} m/s; \
+      {(fun (f, xs) => adviseOk f xs V.W false "lift") (stallModel V.ρ V.v V.S V.CL)}; ",
+    ["largest lift coefficient from tests", "weight from the weighing report"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "stall", check := checkStall }]
+
+end Englib.Cert.Kinds.AerospaceStallSpeed

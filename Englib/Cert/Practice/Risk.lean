@@ -112,3 +112,26 @@ def verifyRiskJson (s : String) : Except String VerifiedRisk := do
   verifyRisk c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeRisk
+
+open Lean Englib.Cert
+
+/-- Checks `risk` certificates. -/
+def checkRisk : KindCheck := .simple fun contents => do
+  let V ← verifyRiskJson contents
+  pure ("below-limit",
+    s!"  ({V.n} parts; {(fun (f, xs) => adviseOk f xs V.data.limit true "chance")
+      (riskModel V.data)}; ",
+    ["chances of the parts", "all causes, independent parts"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "risk", check := checkRisk }]
+
+end Englib.Cert.Kinds.PracticeRisk

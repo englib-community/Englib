@@ -147,3 +147,32 @@ def verifyPumpJson (s : String) : Except String VerifiedPump := do
   verifyPump c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.FluidThermalFluidPump
+
+open Lean Englib.Cert
+
+/-- Checks `pump` certificates. -/
+def checkPump : KindCheck := .custom fun kind contents report => do
+  match verifyPumpJson contents with
+  | .ok V =>
+    let evidence := ["the head falls with the flow, and the pipes ask for more",
+      "the errors of the two curves at the ends of the bracket",
+      "the suction head required and the efficiency are bounds in the bracket"]
+    report true [("kind", kind), ("verdict", "operating-point-ok"),
+      ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
+      (s!"  (flow between {V.pump.lo} and {V.pump.hi}, in the range of " ++
+        s!"{V.tests.length} tests; evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "pump", check := checkPump }]
+
+end Englib.Cert.Kinds.FluidThermalFluidPump

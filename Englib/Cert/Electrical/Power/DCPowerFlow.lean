@@ -351,3 +351,35 @@ def verifyDCPowerFlowJson (s : String) : Except String VerifiedDCPowerFlow := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectricalPowerDCPowerFlow
+
+open Lean Englib.Cert
+
+/-- Checks `dc-power-flow` certificates. -/
+def checkDcPowerFlow : KindCheck := .custom fun kind contents report => do
+  match verifyDCPowerFlowJson contents with
+  | .ok V =>
+    let ps := toString V.state.slackInjection
+    let verdict := if V.n1 || V.genN1 then "n-1-secure" else "secure"
+    report true [("kind", kind), ("verdict", verdict), ("buses", V.n),
+      ("lines", V.grid.graph.numEdges), ("slackInjection", ps)]
+      (s!"  ({verdict}: DC power flow exact, every line within its limit" ++
+        (if V.n1 then ", and within its emergency limit after any single line outage"
+          else "") ++
+        (if V.genN1 then ", and after any single generator outage with redispatch"
+          else "") ++
+        s!"; slack injection = {ps}; buses = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dc-power-flow", check := checkDcPowerFlow }]
+
+end Englib.Cert.Kinds.ElectricalPowerDCPowerFlow

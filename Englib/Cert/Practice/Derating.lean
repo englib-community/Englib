@@ -219,3 +219,24 @@ def verifyDeratingJson (s : String) : Except String VerifiedDerating := do
   verifyDerating c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeDerating
+
+open Lean Englib.Cert
+
+/-- Checks `derating` certificates. -/
+def checkDerating : KindCheck := .simple fun contents => do
+  let V ← verifyDeratingJson contents
+  pure ("within-derated-rating", s!"  ({deratingAdvice V}; ",
+    ["ratings from the datasheets", "worst loads from the design", "the derating rule"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "derating", check := checkDerating }]
+
+end Englib.Cert.Kinds.PracticeDerating

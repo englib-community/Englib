@@ -261,3 +261,34 @@ def verifyFeedbackLinJson (s : String) : Except String VerifiedFeedbackLin := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlFeedbackLinearization
+
+open Lean Englib.Cert
+
+/-- Checks `feedback-linearization` certificates. -/
+def checkFeedbackLinearization : KindCheck := .simple fun contents => do
+  let V ← verifyFeedbackLinJson contents
+  pure ((if V.closed.isSome then "linearized-and-decaying" else "linearized"),
+    s!"  (in the coordinates z = T(x), {V.r} of them, the feedback makes the {V.n}-state \
+      system exactly linear, z' = A z + B v, for every motion{if V.closed.isSome then
+        "; with v = K z the coordinates decay exponentially (Lyapunov certificate of \
+          A + B K)" else ""}; ",
+    ["the polynomial model f, g is the real system (a non-polynomial term, such as a sine, \
+        replaced by a polynomial leaves an error to bound)",
+      "the commands the feedback asks for stay within the actuator's limits",
+      "that T(x) determines x, if a bound on x is wanted"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "feedback-linearization", check := checkFeedbackLinearization,
+    help :=
+      "  kind = feedback-linearization: the feedback u = alpha(x) + beta(x) v makes the\n" ++
+      "                          polynomial system exactly linear in z = T(x): z' = A z + B v\n" }]
+
+end Englib.Cert.Kinds.ControlFeedbackLinearization

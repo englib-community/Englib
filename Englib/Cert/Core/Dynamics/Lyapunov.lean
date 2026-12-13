@@ -388,21 +388,6 @@ def verifyLyapunov (c : LyapunovLit) : Except String VerifiedLyapunov := do
   else throw "certificate invalid"
   else throw "P is not invertible (internal: the inverse found does not check)"
 
-/-- At most this many per-state values are written out in the one-line summary; beyond that,
-the summary gives the largest and the smallest (the JSON output always lists all of them). -/
-def perStateShown : ℕ := 6
-
-/-- One value per state, briefly: `[0.5, 2, 0.25]` for a few states, otherwise the largest and
-the smallest with their states. -/
-def perStateText {n : ℕ} (b : Fin n → ℚ) : String :=
-  let l := List.finRange n
-  if n ≤ perStateShown then "[" ++ ", ".intercalate (l.map fun i => showShort (b i)) ++ "]"
-  else
-    match l.argmax b, l.argmin b with
-    | some i, some j =>
-      s!"largest {showShort (b i)} (state {i}), smallest {showShort (b j)} (state {j})"
-    | _, _ => ""
-
 /-- Parse a JSON string and `verifyLyapunov` it. -/
 def verifyLyapunovJson (s : String) : Except String VerifiedLyapunov := do
   let j ← Json.parse s
@@ -507,3 +492,87 @@ def verifySwitchedJson (s : String) : Except String VerifiedSwitched := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreDynamicsLyapunov
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-lyapunov` certificates. -/
+def checkDltiLyapunov : KindCheck := .custom fun kind contents report => do
+  match verifyLyapunovJson contents with
+  | .ok V =>
+    let rho := toString V.cert.rho
+    let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+    let factors := toJson ((List.finRange V.n).map fun i => toString (factor i))
+    match V.disturbance with
+    | none =>
+      report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
+        ("rho", rho), ("stateBoundFactors", factors)]
+        (s!"  (exponentially stable: V(x_k) ≤ rho^k V(x_0), rho = {rho}; each state " ++
+          s!"x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; states = {V.n})")
+    | some (_, η, γ) =>
+      let ρ' := (1 + η) * V.cert.rho
+      let B := (1 + 1 / η) * γ / (1 - ρ')
+      let ub := B / V.cert.eps
+      let ubs : Fin V.n → ℚ := fun i => factor i * B
+      report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
+        ("rho", rho), ("disturbedRate", toString ρ'), ("gamma", toString γ),
+        ("ultimateBound", toString ub), ("stateBoundFactors", factors),
+        ("ultimateBounds", toJson ((List.finRange V.n).map fun i => toString (ubs i)))]
+        (s!"  (exponentially stable, rho = {rho}; with the bounded disturbance each " ++
+          s!"state ends up within x_i^2 ≤ {perStateText ubs} (all states: " ++
+          s!"≤ {showShort ub}); states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- Checks `dlti-switched-lyapunov` certificates. -/
+def checkDltiSwitchedLyapunov : KindCheck := .custom fun kind contents report => do
+  match verifySwitchedJson contents with
+  | .ok V =>
+    let rho := toString V.cert.rho
+    let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+    report true [("kind", kind), ("verdict", "exponentially-stable-under-switching"),
+      ("states", V.n), ("modes", V.m), ("rho", rho),
+      ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+      (s!"  (exponentially stable for every switching sequence, and for every matrix in " ++
+        s!"the convex hull of the modes, even changing at every step: V(x_k) ≤ " ++
+        s!"rho^k V(x_0), " ++
+        s!"rho = {rho} ≈ {Float.ofInt V.cert.rho.num / Float.ofNat V.cert.rho.den}; " ++
+        s!"each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
+        s!"modes = {V.m}, states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- Checks `ctlti-lyapunov` certificates. -/
+def checkCtltiLyapunov : KindCheck := .custom fun kind contents report => do
+  match verifyCTLyapunovJson contents with
+  | .ok V =>
+    let alpha := toString V.cert.alpha
+    let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+    report true [("kind", kind), ("verdict", "exponentially-stable"), ("states", V.n),
+      ("alpha", alpha),
+      ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+      (s!"  (exponentially stable: V(x(t)) ≤ exp(-2 alpha t) V(x(0)), alpha = {alpha}; " ++
+        s!"each state x_i(t)^2 ≤ c_i exp(-2 alpha t) V(x(0)), c = {perStateText factor}; " ++
+        s!"states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-lyapunov", check := checkDltiLyapunov,
+    help :=
+      "  kind = dlti-lyapunov:   Lyapunov certificate for x[k+1] = A x[k]\n" ++
+      "                          (exponential stability with rate rho)\n" },
+  { kind := "dlti-switched-lyapunov", check := checkDltiSwitchedLyapunov,
+    help :=
+      "  kind = dlti-switched-lyapunov: one Lyapunov certificate for every mode of\n" ++
+      "                          x[k+1] = A_s(k) x[k] (stable for every switching sequence)\n" },
+  { kind := "ctlti-lyapunov", check := checkCtltiLyapunov }]
+
+end Englib.Cert.Kinds.CoreDynamicsLyapunov

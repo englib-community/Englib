@@ -90,3 +90,25 @@ def verifyCrackJson (s : String) : Except String VerifiedCrack := do
   verifyCrack c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MaterialsFracture
+
+open Lean Englib.Cert
+
+/-- Checks `crack` certificates. -/
+def checkCrack : KindCheck := .simple fun contents => do
+  let V ← verifyCrackJson contents
+  pure ("below-critical",
+    s!"  (crack {V.c.size} m; ",
+    ["toughness test of the material", "inspection that finds cracks of this size"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "crack", check := checkCrack }]
+
+end Englib.Cert.Kinds.MaterialsFracture

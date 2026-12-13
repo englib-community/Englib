@@ -103,3 +103,26 @@ def verifyScaffoldJson (s : String) : Except String VerifiedScaffold := do
   verifyScaffold c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BiomedicalScaffoldOxygen
+
+open Lean Englib.Cert
+
+/-- Checks `scaffold` certificates. -/
+def checkScaffold : KindCheck := .simple fun contents => do
+  let V ← verifyScaffoldJson contents
+  pure ("oxygen-everywhere",
+    s!"  ({showShort V.L} m thick; {(fun (f, xs) => adviseOk f xs 1 true
+      "oxygen need over supply") (scaffoldModel V.C₀ V.Q V.D V.L)}; ",
+    ["oxygen consumption of the cells", "diffusivity in the scaffold"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "scaffold", check := checkScaffold }]
+
+end Englib.Cert.Kinds.BiomedicalScaffoldOxygen

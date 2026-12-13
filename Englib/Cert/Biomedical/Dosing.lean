@@ -105,3 +105,29 @@ def verifyDosingJson (s : String) : Except String VerifiedDosing := do
   verifyDosing c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BiomedicalDosing
+
+open Lean Englib.Cert
+
+/-- Checks `dosing` certificates. -/
+def checkDosing : KindCheck := .custom fun kind contents report => do
+  match verifyDosingJson contents with
+  | .ok V =>
+    let evidence := ["share kept, measured on people", "medical judgement"]
+    report true [("kind", kind), ("verdict", "dosing-ok"), ("evidenceNeeded", toJson evidence)]
+      (s!"  (between {V.data.low} and {V.data.high}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dosing", check := checkDosing }]
+
+end Englib.Cert.Kinds.BiomedicalDosing

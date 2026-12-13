@@ -8,6 +8,7 @@ module
 public import Lean.Data.Json
 public import Mathlib.Data.Rat.Init
 public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.List.MinMax
 
 /-!
 # Certificates: shared JSON helpers
@@ -352,5 +353,55 @@ structure LawLit where
   /-- Version of the law. -/
   version : Nat
   deriving FromJson, ToJson, Repr, DecidableEq, Inhabited
+
+section Kinds
+
+/-- At most this many per-state values are written out in the one-line summary; beyond that,
+the summary gives the largest and the smallest (the JSON output always lists all of them). -/
+def perStateShown : ℕ := 6
+
+/-- One value per state, briefly: `[0.5, 2, 0.25]` for a few states, otherwise the largest and
+the smallest with their states. -/
+def perStateText {n : ℕ} (b : Fin n → ℚ) : String :=
+  let l := List.finRange n
+  if n ≤ perStateShown then "[" ++ ", ".intercalate (l.map fun i => showShort (b i)) ++ "]"
+  else
+    match l.argmax b, l.argmin b with
+    | some i, some j =>
+      s!"largest {showShort (b i)} (state {i}), smallest {showShort (b j)} (state {j})"
+    | _, _ => ""
+
+/-- `π` in floating point, used only to print frequencies, never in a check. -/
+def piFloat : Float := 3.141592653589793
+
+/-- How the command-line checker reports one certificate: whether it is accepted, the fields of
+its JSON line, and the text printed after the file name. Reporting `false` marks the run as
+failed. -/
+abbrev Report := Bool → List (String × Json) → String → IO Unit
+
+/-- The result of a kind reported by a verdict, a message (ending with `"; "`) and the evidence
+still needed, or the reason it is refused. -/
+abbrev SimpleResult := Except String (String × String × List String)
+
+/-- How a kind is checked: `simple` returns a verdict, a message and the evidence still needed
+(and may serve as evidence for a requirements certificate); `custom` reports its own JSON fields,
+given the kind, the file's contents and the report function. -/
+inductive KindCheck where
+  /-- A verdict, a message and the evidence still needed. -/
+  | simple (f : String → SimpleResult)
+  /-- Its own report. -/
+  | custom (f : String → String → Report → IO Unit)
+
+/-- One certificate kind of the command-line checker: its name, its handler and its lines in the
+help text (empty for none). Each field lists its kinds in `Englib.Cert.<Field>.kinds`. -/
+structure KindEntry where
+  /-- The value of the certificate's `kind` field. -/
+  kind : String
+  /-- The handler. -/
+  check : KindCheck
+  /-- Its lines in the help text, each ending with a newline. -/
+  help : String := ""
+
+end Kinds
 
 end Englib.Cert

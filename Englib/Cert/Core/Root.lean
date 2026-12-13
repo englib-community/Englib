@@ -245,3 +245,29 @@ def verifyRootJson (s : String) : Except String VerifiedRoot := do
   verifyRoot c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreRoot
+
+open Lean Englib.Cert
+
+/-- Checks `root` certificates. -/
+def checkRoot : KindCheck := .simple fun contents => do
+  let V ← verifyRootJson contents
+  pure (if V.unique then "unique-root-in-range" else "root-in-range",
+    s!"  ({if V.unique then "the only root" else "a root"} lies in [{
+      showDec (V.box[V.k]'V.hk).lo 9}, {showDecUp (V.box[V.k]'V.hk).hi 9}]; ",
+    ["the equation is the right model",
+      "the other input ranges cover the real values",
+      if V.unique then "a root outside the range is not ruled out"
+      else "if several roots exist, the right one was bracketed"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "root", check := checkRoot }]
+
+end Englib.Cert.Kinds.CoreRoot

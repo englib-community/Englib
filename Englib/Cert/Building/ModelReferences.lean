@@ -246,3 +246,35 @@ def verifyModelRefsJson (s : String) : Except String VerifiedModelRefs := do
   verifyModelRefs c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BuildingModelReferences
+
+open Lean Englib.Cert
+
+/-- Checks `model-references` certificates. -/
+def checkModelReferences : KindCheck := .custom fun kind contents report => do
+  match verifyModelRefsJson contents with
+  | .ok V =>
+    let evidence := ["the elements and references were read correctly from the model \
+        (the extraction step)",
+      "a load path exists; its strength is not checked (that is the structural analysis)",
+      "boxes that touch do not prove that the shapes inside them touch; a refusal for \
+        boxes that do not touch is certain (see also the clash kind)"]
+    let structural := (List.range V.M.n).countP fun k => V.M.struct k
+    report true [("kind", kind), ("verdict", "references-hold-load-paths"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.M.n} elements: every reference holds; {structural} structural elements, " ++
+        s!"each with a load path to a foundation; evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "model-references", check := checkModelReferences }]
+
+end Englib.Cert.Kinds.BuildingModelReferences

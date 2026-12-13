@@ -171,3 +171,25 @@ def verifySparesJson (s : String) : Except String VerifiedSpares := do
   verifySpares c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeSpares
+
+open Lean Englib.Cert
+
+/-- Checks `spares` certificates. -/
+def checkSpares : KindCheck := .simple fun contents => do
+  let V ← verifySparesJson contents
+  pure ("spares-enough", s!"  ({sparesAdvice V}; ",
+    ["the failure rates (field data or datasheets)", "failures are random, at a steady rate, \
+      and independent", "no refill during the period"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "spares", check := checkSpares }]
+
+end Englib.Cert.Kinds.PracticeSpares

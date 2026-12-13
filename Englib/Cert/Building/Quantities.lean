@@ -97,3 +97,25 @@ def verifyBillJson (s : String) : Except String VerifiedBill := do
   verifyBill c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BuildingQuantities
+
+open Lean Englib.Cert
+
+/-- Checks `bill` certificates. -/
+def checkBill : KindCheck := .simple fun contents => do
+  let V ← verifyBillJson contents
+  pure ("within-budget",
+    s!"  ({V.n} items, budget {V.data.budget}; ",
+    ["largest quantities", "largest prices"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "bill", check := checkBill }]
+
+end Englib.Cert.Kinds.BuildingQuantities

@@ -183,3 +183,38 @@ def verifyCTSectorJson (s : String) : Except String VerifiedCTSector := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlSectorContinuous
+
+open Lean Englib.Cert
+
+/-- Checks `ctlti-sector` certificates. -/
+def checkCtltiSector : KindCheck := .custom fun kind contents report => do
+  match verifyCTSectorJson contents with
+  | .ok V =>
+    let alpha := toString V.cert.alpha
+    let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+    report true [("kind", kind), ("verdict", "stable-for-every-sector-nonlinearity"),
+      ("states", V.n), ("channels", V.m), ("alpha", alpha),
+      ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+      (s!"  (exponentially stable for every nonlinearity in the sectors, even one that " ++
+        s!"changes with time: V(x(t)) ≤ e^(-2 alpha t) V(x(0)), " ++
+        s!"alpha = {alpha} ≈ {Float.ofInt V.cert.alpha.num / Float.ofNat V.cert.alpha.den}; " ++
+        s!"each state x_i(t)^2 ≤ c_i e^(-2 alpha t) V(x(0)), c = {perStateText factor}; " ++
+        s!"channels = {V.m}, states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "ctlti-sector", check := checkCtltiSector,
+    help :=
+      "  kind = ctlti-sector: dx/dt = A x + B phi(t), y = C x, is stable for every\n" ++
+      "                          nonlinearity phi in the sectors [a, b] (circle criterion)\n" }]
+
+end Englib.Cert.Kinds.ControlSectorContinuous

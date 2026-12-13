@@ -156,3 +156,31 @@ def verifyACGridJson (s : String) : Except String VerifiedACGrid := do
   verifyACGrid c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectricalPowerACGrid
+
+open Lean Englib.Cert
+
+/-- Checks `ac-grid` certificates. -/
+def checkAcGrid : KindCheck := .custom fun kind contents report => do
+  match verifyACGridJson contents with
+  | .ok V =>
+    let evidence :=
+      ["impedances, powers and limits", "stability and protections"]
+    report true [("kind", kind), ("verdict", "grid-ok"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.n} buses, powers within {V.data.tolerance}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "ac-grid", check := checkAcGrid }]
+
+end Englib.Cert.Kinds.ElectricalPowerACGrid

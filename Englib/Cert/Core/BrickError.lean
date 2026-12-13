@@ -258,3 +258,32 @@ def verifyBrickErrorJson (s : String) : Except String VerifiedBrickError := do
   verifyBrickError c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreBrickError
+
+open Lean Englib.Cert
+
+/-- Checks `brick-error` certificates. -/
+def checkBrickError : KindCheck := .simple fun contents => do
+  let V ← verifyBrickErrorJson contents
+  pure ("error-bounded",
+    s!"  (the energy of the error of every exact solution, \
+      Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
+      on {V.P.N} × {V.P.M} × {V.P.K} bricks); ",
+    ["the equation -a Δu + c u = f, its constants, its load and its face conditions are the \
+        right model",
+      "the exact solution is smooth inside each brick (continuous second derivatives), with \
+        the same value and flow on both sides of each face; its slope may grow without limit \
+        along edges and at corners, but more slowly than 1/distance",
+      "the bound is on the energy of the error, not on the error at each point"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "brick-error", check := checkBrickError }]
+
+end Englib.Cert.Kinds.CoreBrickError

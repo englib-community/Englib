@@ -413,3 +413,38 @@ def verifyLogicArithmeticJson (s : String) : Except String VerifiedLogicArithmet
   verifyLogicArithmetic (← fromJson? (α := LogicArithmeticLit) j)
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsArithmetic
+
+open Lean Englib.Cert
+
+/-- Checks `logic-arithmetic` certificates. -/
+def checkLogicArithmetic : KindCheck := .custom fun kind contents report => do
+  match verifyLogicArithmeticJson contents with
+  | .ok V =>
+    let evidence := ["the netlist was read correctly from the design (the extraction \
+        step)",
+      "the formula says what the design should do (its specification)",
+      "timing, voltage levels and loading are not checked"]
+    let modText := if V.M = 0 then "exactly"
+      else if Netlist.Arith.exactOk V.lhs V.rhs V.M then
+        s!"exactly (it holds modulo {V.M}, and the two sides always differ by less than \
+          that)"
+      else s!"modulo {V.M}"
+    report true [("kind", kind), ("verdict", "computes the formula"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.C.gates.length} gates, {V.C.nIn} inputs: the formula holds {modText} " ++
+        s!"for every input, by algebra; evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "logic-arithmetic", check := checkLogicArithmetic }]
+
+end Englib.Cert.Kinds.ElectronicsArithmetic

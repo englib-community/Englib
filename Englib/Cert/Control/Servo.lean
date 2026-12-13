@@ -171,3 +171,37 @@ def verifyServoJson (s : String) : Except String VerifiedServo := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlServo
+
+open Lean Englib.Cert
+
+/-- Checks `servo-tracking` certificates. -/
+def checkServoTracking : KindCheck := .simple fun contents => do
+  let V ← verifyServoJson contents
+  let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+  let shown := ", ".intercalate ((List.finRange V.p).map fun j =>
+    s!"|{V.names j}| ≤ {sq (V.cert.b2 j)}")
+  pure ("tracking-bounded",
+    s!"  (at every step, for every planned motion of the model, every feedforward error \
+      and load with |δ|² + |d|² ≤ {exactText V.cert.mu}, from an error in the ellipsoid: \
+      {shown}; ",
+    ["the model A, B, E is the real axis, and the planned motion is a motion of it \
+        (a mismatch counts in δ)",
+      "the bound on the loads and on the feedforward error",
+      "no saturation of the motor: the feedforward plus the bound on the correction stays \
+        within its limit"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "servo-tracking", check := checkServoTracking,
+    help :=
+      "  kind = servo-tracking: a servo keeps every limit on its error x - r (following error,\n" ++
+      "                          command correction) at every step, for every planned motion r\n" }]
+
+end Englib.Cert.Kinds.ControlServo

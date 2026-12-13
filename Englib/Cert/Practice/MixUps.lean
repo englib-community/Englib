@@ -171,3 +171,24 @@ def verifyMixUpsJson (s : String) : Except String VerifiedMixUps := do
   verifyMixUps c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeMixUps
+
+open Lean Englib.Cert
+
+/-- Checks `mix-ups` certificates. -/
+def checkMixUps : KindCheck := .simple fun contents => do
+  let V ← verifyMixUpsJson contents
+  pure ("no-mix-ups", s!"  ({V.text}; ",
+    ["each fit key really keeps other parts out", "the zones list every part within reach"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "mix-ups", check := checkMixUps }]
+
+end Englib.Cert.Kinds.PracticeMixUps

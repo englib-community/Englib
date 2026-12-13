@@ -6,6 +6,14 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+- Checker: each checker module ends with its own certificate kinds, handlers and help lines
+  (`Cert.KindEntry`, in `namespace Englib.Cert.Kinds.<Module>`); the generated
+  `Englib/Cert/Registry.lean` joins them, and `Englib/Cert/Check.lean` went from 2,254 lines to
+  about 230. A new kind touches only its own module, so separate teams no longer edit one shared
+  file, and the chains of `else if kind == ...` that reached Lean's recursion limit are gone.
+  The verdicts, messages and `--report` lines are unchanged on all 1,007 example certificates.
+- `scripts/regen.py` rewrites every generated file (and resolves a merge conflict in one);
+  `scripts/check_fast.sh [--lean]` runs the quick checks of CI in one command.
 - Schemas: the definitions shared by several kinds (`rat`, `vector`, `matrix`, `exponents`,
   `poly`) are written once, in `schemas/common.schema.json`, and referred to from each kind's
   schema (they were copied into up to 171 files). `scripts/schemas.py --check` refuses a schema

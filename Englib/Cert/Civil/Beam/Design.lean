@@ -221,3 +221,32 @@ def verifyBeamJson (s : String) : Except String VerifiedBeam := do
   verifyBeam c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilBeamDesign
+
+open Lean Englib.Cert
+
+/-- Checks `beam` certificates. -/
+def checkBeam : KindCheck := .custom fun kind contents report => do
+  match verifyBeamJson contents with
+  | .ok V =>
+    let evidence := ["small elastic deflections, straight beam of constant section",
+      "the loads and limits are the right ones",
+      "shear, sideways and local buckling, and supports are checked elsewhere"]
+    report true [("kind", kind), ("verdict", "within-limits"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({profileNote contents V.design}{beamAdvice V.design}; evidence still needed: \
+        {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "beam", check := checkBeam }]
+
+end Englib.Cert.Kinds.CivilBeamDesign

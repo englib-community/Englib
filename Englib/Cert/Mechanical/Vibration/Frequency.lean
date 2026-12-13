@@ -161,3 +161,39 @@ def verifyFrequencyJson (s : String) : Except String VerifiedFrequency := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalVibrationFrequency
+
+open Lean Englib.Cert
+
+/-- Checks `vibration-frequency` certificates. -/
+def checkVibrationFrequency : KindCheck := .custom fun kind contents report => do
+  match verifyFrequencyJson contents with
+  | .ok V =>
+    let lam := toString V.cert.lam
+    let fmin := Float.sqrt (Float.ofInt V.cert.lam.num / Float.ofNat V.cert.lam.den) /
+      (2 * piFloat)
+    let upper := V.upper.map toString
+    let fmax := V.upper.map fun μ =>
+      Float.sqrt (Float.ofInt μ.num / Float.ofNat μ.den) / (2 * piFloat)
+    report true ([("kind", toJson kind), ("verdict", toJson "frequency-bound"),
+      ("dofs", toJson V.n), ("lambda", toJson lam)] ++
+      (upper.map fun u => [("upper", toJson u)]).getD [])
+      (s!"  (every natural frequency satisfies ω² ≥ {lam}, i.e. f ≥ {fmin} Hz" ++
+        (match upper, fmax with
+          | some u, some f => s!"; Rayleigh bracket ω₁² ≤ {u}, i.e. f₁ ≤ {f} Hz"
+          | _, _ => "") ++
+        s!" (floating-point display); dofs = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "vibration-frequency", check := checkVibrationFrequency }]
+
+end Englib.Cert.Kinds.MechanicalVibrationFrequency

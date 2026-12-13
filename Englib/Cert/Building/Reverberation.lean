@@ -120,3 +120,25 @@ def verifyReverbJson (s : String) : Except String VerifiedReverb := do
   verifyReverb c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BuildingReverberation
+
+open Lean Englib.Cert
+
+/-- Checks `reverberation` certificates. -/
+def checkReverberation : KindCheck := .simple fun contents => do
+  let V ← verifyReverbJson contents
+  pure ("within-target",
+    s!"  ({V.n} surfaces, target {V.T} s; ",
+    ["absorption coefficients of the materials", "room geometry"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "reverberation", check := checkReverberation }]
+
+end Englib.Cert.Kinds.BuildingReverberation

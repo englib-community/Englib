@@ -108,3 +108,26 @@ def verifyThermalShockJson (s : String) : Except String VerifiedThermalShock := 
   verifyThermalShock c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MaterialsThermalShock
+
+open Lean Englib.Cert
+
+/-- Checks `thermal-shock` certificates. -/
+def checkThermalShock : KindCheck := .simple fun contents => do
+  let V ← verifyThermalShockJson contents
+  pure ("survives",
+    s!"  (jump {showShort V.ΔT} K; {(fun (f, xs) => adviseOk f xs V.σf true
+      "thermal stress") (thermalShockModel V.E V.α V.ν V.ΔT)}; ",
+    ["strength from tests of the material", "elastic and thermal data of the material"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "thermal-shock", check := checkThermalShock }]
+
+end Englib.Cert.Kinds.MaterialsThermalShock

@@ -193,3 +193,46 @@ def verifyCircuitJson (s : String) : Except String VerifiedCircuit := do
   verifyCircuit c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ResourcesNuclearPressureEquipment
+
+open Lean Englib.Cert
+
+/-- Checks `nuclear-steel` certificates. -/
+def checkNuclearSteel : KindCheck := .custom fun kind contents report => do
+  match verifySteelJson contents with
+  | .ok V =>
+    let evidence := ["the steel is in the scope of the rule", "the measured properties"]
+    report true [("kind", kind), ("verdict", "complies"),
+      ("country", V.regulation.country.code), ("law", V.regulation.name),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (complies with {V.regulation.country.code} {V.regulation.name}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- Checks `main-circuit` certificates. -/
+def checkMainCircuit : KindCheck := .custom fun kind contents report => do
+  match verifyCircuitJson contents with
+  | .ok V =>
+    let evidence :=
+      [s!"{V.regulation.remainingRef.identifier} {V.regulation.remainingRef.clause}"]
+    report true [("kind", kind), ("verdict", "within-limits"),
+      ("country", V.regulation.country.code), ("law", V.regulation.name),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (within the limits of {V.regulation.country.code} {V.regulation.name}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "nuclear-steel", check := checkNuclearSteel },
+  { kind := "main-circuit", check := checkMainCircuit }]
+
+end Englib.Cert.Kinds.ResourcesNuclearPressureEquipment

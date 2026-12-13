@@ -172,3 +172,32 @@ def verifyDesignJson (s : String) : Except String VerifiedDesign := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilTrussDesign
+
+open Lean Englib.Cert
+
+/-- Checks `truss-design` certificates. -/
+def checkTrussDesign : KindCheck := .custom fun kind contents report => do
+  match verifyDesignJson contents with
+  | .ok V =>
+    let γ := toString V.params.factor
+    let law := s!"{V.law.name} v{V.law.version}"
+    report true [("kind", kind), ("verdict", "design-ok"), ("nodes", V.truss.n),
+      ("dim", V.truss.d), ("elements", V.truss.mesh.numElements), ("bucklingFactor", γ),
+      ("bucklingLaw", law)]
+      (s!"  (design ok: equilibrium, member strength and buckling law {law} " ++
+        s!"(factor {γ}) verified; nodes = {V.truss.n}, elements = {V.truss.mesh.numElements})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "truss-design", check := checkTrussDesign }]
+
+end Englib.Cert.Kinds.CivilTrussDesign

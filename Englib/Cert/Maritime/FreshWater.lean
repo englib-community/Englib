@@ -98,3 +98,25 @@ def verifyDraughtJson (s : String) : Except String VerifiedDraught := do
   verifyDraught c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MaritimeFreshWater
+
+open Lean Englib.Cert
+
+/-- Checks `draught` certificates. -/
+def checkDraught : KindCheck := .simple fun contents => do
+  let V ← verifyDraughtJson contents
+  pure ("within-draught",
+    s!"  ({V.T} m measured; ",
+    ["draught read at the marks", "density of the water"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "draught", check := checkDraught }]
+
+end Englib.Cert.Kinds.MaritimeFreshWater

@@ -247,3 +247,44 @@ def verifyDisturbedDwellJson (s : String) : Except String VerifiedDisturbedDwell
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlInvariantEllipsoidDwellTime
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-dwell-time-disturbance` certificates. -/
+def checkDltiDwellTimeDisturbance : KindCheck := .custom fun kind contents report => do
+  match verifyDisturbedDwellJson contents with
+  | .ok V =>
+    let c := V.cert
+    let bound := c.jump * c.level
+    let factor : Fin V.n → ℚ := fun i =>
+      ((List.finRange V.r).map fun j => V.Q j i i).foldl max 0 * bound
+    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    let stateText := ", ".intercalate ((List.finRange V.n).map fun i =>
+      s!"|x_{i}| ≤ {sq (factor i)}")
+    report true [("kind", kind), ("verdict", "bounded-with-dwell-time"), ("states", V.n),
+      ("disturbances", V.m), ("modes", V.r), ("dwell", c.dwell),
+      ("lambda", toString c.lam), ("jump", toString c.jump), ("mu", toString c.mu),
+      ("level", toString c.level), ("bound", toString bound),
+      ("stateBounds2", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+      (s!"  (bounded when any two switches are at least {c.dwell} steps apart and " ++
+        s!"|w|² ≤ mu = {c.mu} at each step: from V(x_0) ≤ level = {c.level}, " ++
+        s!"V(x_k) ≤ jump·level ≈ {sq bound ^ 2} at every step, so {stateText}; " ++
+        s!"modes = {V.r}, states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-dwell-time-disturbance", check := checkDltiDwellTimeDisturbance,
+    help :=
+      "  kind = dlti-dwell-time-disturbance: x[k+1] = A_s(k) x + B_s(k) w stays bounded when\n" ++
+      "                          switches are at least dwell steps apart and |w|^2 <= mu\n" }]
+
+end Englib.Cert.Kinds.ControlInvariantEllipsoidDwellTime

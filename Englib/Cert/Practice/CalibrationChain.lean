@@ -151,3 +151,25 @@ def verifyCalibrationChainJson (s : String) : Except String VerifiedCalibrationC
   verifyCalibrationChain c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeCalibrationChain
+
+open Lean Englib.Cert
+
+/-- Checks `calibration-chain` certificates. -/
+def checkCalibrationChain : KindCheck := .simple fun contents => do
+  let V ← verifyCalibrationChainJson contents
+  pure ("chain-within-limits", s!"  ({V.text}; ",
+    ["each step's uncertainty (from its calibration certificate)", "the steps are \
+      independent", "no step of the chain is left out"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "calibration-chain", check := checkCalibrationChain }]
+
+end Englib.Cert.Kinds.PracticeCalibrationChain

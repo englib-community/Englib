@@ -153,3 +153,25 @@ def verifyLinearSystemJson (s : String) : Except String VerifiedLinearSystem := 
   verifyLinearSystem c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreLinearSystem
+
+open Lean Englib.Cert
+
+/-- Checks `linear-system` certificates. -/
+def checkLinearSystem : KindCheck := .simple fun contents => do
+  let V ← verifyLinearSystemJson contents
+  pure ("error-bounded",
+    s!"  ({V.n} unknowns, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
+    ["the model K and f describe the real system"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "linear-system", check := checkLinearSystem }]
+
+end Englib.Cert.Kinds.CoreLinearSystem

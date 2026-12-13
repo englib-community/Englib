@@ -94,3 +94,25 @@ def verifyPcrJson (s : String) : Except String VerifiedPcr := do
   verifyPcr c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.IndustrialBiotechPCR
+
+open Lean Englib.Cert
+
+/-- Checks `pcr` certificates. -/
+def checkPcr : KindCheck := .simple fun contents => do
+  let V ← verifyPcrJson contents
+  pure ("target-reached",
+    s!"  ({V.n} cycles; ",
+    ["efficiency measured on the assay"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "pcr", check := checkPcr }]
+
+end Englib.Cert.Kinds.IndustrialBiotechPCR

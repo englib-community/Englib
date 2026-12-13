@@ -315,3 +315,36 @@ def verifyDimChainJson (s : String) : Except String VerifiedDimChain := do
   verifyDimChain c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ManufacturingDimensionChain
+
+open Lean Englib.Cert
+
+/-- Checks `dimension-chain` certificates. -/
+def checkDimensionChain : KindCheck := .custom fun kind contents report => do
+  match verifyDimChainJson contents with
+  | .ok V =>
+    let evidence := ["the features and dimensions were read correctly from the drawing or \
+        model (the extraction step)",
+      "the limits (requirements) are the right ones for what the part must do",
+      "only one direction: angles, form and position tolerances and statistical stack-up \
+        are not checked",
+      "the part is made within its tolerances (inspection)"]
+    report true [("kind", kind), ("verdict", "dimensioned"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.C.n} features, each placed exactly once from the datum; " ++
+        s!"{V.refs.length} reference dimensions add up; {V.reqs.length} limits met in the " ++
+        s!"worst case; evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dimension-chain", check := checkDimensionChain }]
+
+end Englib.Cert.Kinds.ManufacturingDimensionChain

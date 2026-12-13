@@ -223,6 +223,7 @@ public import Englib.Cert.Practice.Testability
 public import Englib.Cert.Practice.ToolRoom
 public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Practice.UncertaintyBudget
+public import Englib.Cert.Registry
 public import Englib.Cert.Resources.Nuclear.Containment
 public import Englib.Cert.Resources.Nuclear.CoreCooling
 public import Englib.Cert.Resources.Nuclear.Decay

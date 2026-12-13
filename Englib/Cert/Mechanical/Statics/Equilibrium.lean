@@ -139,3 +139,29 @@ def verifyEquilibriumJson (s : String) : Except String VerifiedEquilibrium := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalStaticsEquilibrium
+
+open Lean Englib.Cert
+
+/-- Checks `static-equilibrium` certificates. -/
+def checkStaticEquilibrium : KindCheck := .custom fun kind contents report => do
+  match verifyEquilibriumJson contents with
+  | .ok V =>
+    report true [("kind", kind), ("verdict", "balanced"), ("wrenches", V.n),
+      ("forceTolerance", toString V.τF), ("momentTolerance", toString V.τM)]
+      (s!"  (balanced: |ΣF| ≤ {V.τF} and |ΣM_O| ≤ {V.τM} per axis, hence about any point " ++
+        s!"with the propagated tolerance; wrenches = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "static-equilibrium", check := checkStaticEquilibrium }]
+
+end Englib.Cert.Kinds.MechanicalStaticsEquilibrium

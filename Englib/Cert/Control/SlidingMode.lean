@@ -123,3 +123,36 @@ def verifySlidingModeJson (s : String) : Except String VerifiedSlidingMode := do
   verifySlidingMode (← fromJson? (α := SlidingModeLit) (← Json.parse s))
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlSlidingMode
+
+open Lean Englib.Cert
+
+/-- Checks `sliding-mode` certificates. -/
+def checkSlidingMode : KindCheck := .simple fun contents => do
+  let V ← verifySlidingModeJson contents
+  let t := exactText
+  pure ("robust-tracking",
+    s!"  (for every model error |d| ≤ {t V.D.F}: the sliding variable is within the layer \
+      {t V.D.phi} from t = {t V.D.reach} on, and the tracking error never exceeds \
+      {t V.D.peak}, then tends to within phi/lambda = {t (V.D.phi / V.D.lam)}; ",
+    ["the model error stays within F (the model of the plant and the bound on the load)",
+      "the switching term delivers s·c ≥ k·|s| outside the layer, so the command is not \
+        saturated by the actuator",
+      "continuous time: the sampling of a digital controller and measurement noise are not \
+        modelled"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "sliding-mode", check := checkSlidingMode,
+    help :=
+      "  kind = sliding-mode: a sliding-mode design reaches its boundary layer in time and" ++
+      " keeps\n" ++
+      "                          the tracking error within a bound, for every bounded load\n" }]
+
+end Englib.Cert.Kinds.ControlSlidingMode

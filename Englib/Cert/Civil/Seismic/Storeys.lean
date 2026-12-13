@@ -114,3 +114,29 @@ def verifyStoreysJson (s : String) : Except String VerifiedStoreys := do
   verifyStoreys c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilSeismicStoreys
+
+open Lean Englib.Cert
+
+/-- Checks `storeys` certificates. -/
+def checkStoreys : KindCheck := .custom fun kind contents report => do
+  match verifyStoreysJson contents with
+  | .ok V =>
+    let evidence := ["side forces from a standard", "stiffness and strength"]
+    report true [("kind", kind), ("verdict", "storeys-ok"), ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.data.floors} floors; {storeysAdvice V.data}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "storeys", check := checkStoreys }]
+
+end Englib.Cert.Kinds.CivilSeismicStoreys

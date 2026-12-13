@@ -152,3 +152,43 @@ def verifyDTSOSJson (s : String) : Except String VerifiedDTSOS := do
   verifyDTSOS c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreDynamicsLyapunovSOSDiscrete
+
+open Lean Englib.Cert
+
+/-- Checks `dt-sos-lyapunov` certificates. -/
+def checkDtSosLyapunov : KindCheck := .custom fun kind contents report => do
+  match verifyDTSOSJson contents with
+  | .ok W =>
+    let rho := toString W.cert.rho
+    let eps := toString W.cert.eps
+    let global : Bool := W.m₃ == 0
+    let level := toString W.cert.level
+    let base := if W.cert.rho < 1 then "exponentially-stable" else "bounded"
+    let verdict := if global then base else base ++ "-in-region"
+    let start := if global then "every motion" else
+      s!"every motion that starts with V(x[0]) ≤ {level} stays there and"
+    let fields : List (String × Json) := [("kind", kind), ("verdict", verdict),
+      ("states", W.n), ("rho", rho), ("epsilon", eps),
+      ("gramSizes", toJson [W.m₁, W.m₂, W.m₃])]
+    report true (if global then fields else fields ++ [("level", toJson level)])
+      (s!"  ({verdict}: {start} obeys V(x[k]) ≤ rho^k V(x[0]) and " ++
+        s!"x_i[k]^2 ≤ rho^k V(x[0]) / epsilon, rho = {rho}, epsilon = {eps}; " ++
+        s!"states = {W.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dt-sos-lyapunov", check := checkDtSosLyapunov,
+    help :=
+      "  kind = dt-sos-lyapunov: polynomial Lyapunov function for x[k+1] = f(x[k]),\n" ++
+      "                          f polynomial: global, or inside V(x) <= level\n" }]
+
+end Englib.Cert.Kinds.CoreDynamicsLyapunovSOSDiscrete

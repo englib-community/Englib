@@ -125,3 +125,25 @@ def verifyRemediationJson (s : String) : Except String VerifiedRemediation := do
   verifyRemediation c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.EnvironmentalBiotechBioremediation
+
+open Lean Englib.Cert
+
+/-- Checks `remediation` certificates. -/
+def checkRemediation : KindCheck := .simple fun contents => do
+  let V ← verifyRemediationJson contents
+  pure ("target-reached",
+    s!"  (at {V.t} days; ",
+    ["decay rate measured on the site", "start level"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "remediation", check := checkRemediation }]
+
+end Englib.Cert.Kinds.EnvironmentalBiotechBioremediation

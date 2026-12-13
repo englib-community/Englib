@@ -222,3 +222,45 @@ def verifyCTPassivityJson (s : String) : Except String VerifiedCTPassivity := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlPassivity
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-passivity` and `ctlti-passivity` certificates. -/
+def checkDltiPassivity : KindCheck := .custom fun kind contents report => do
+  let res : Except String (ℚ × ℚ × ℕ × ℕ) :=
+    if kind == "dlti-passivity" then
+      (verifyPassivityJson contents).map fun V => (V.cert.nu, V.cert.rho, V.n, V.m)
+    else (verifyCTPassivityJson contents).map fun V => (V.cert.nu, V.cert.rho, V.n, V.m)
+  match res with
+  | .ok (nu, rho, n, m) =>
+    let (s, ww, zz) := if kind == "dlti-passivity" then
+        ("sum over k of", "sum |w_k|^2", "sum |z_k|^2")
+      else ("integral of", "integral of |w|^2", "integral of |z|^2")
+    let verdict := if nu = 0 ∧ rho = 0 then "passive"
+      else if 0 ≤ nu ∧ 0 ≤ rho then "strictly-passive" else "passive-with-shortage"
+    report true [("kind", kind), ("verdict", verdict), ("states", n), ("ports", m),
+      ("nu", toString nu), ("rho", toString rho)]
+      (s!"  ({verdict}: from rest, nu {ww} + rho {zz} ≤ 2 {s} w . z for every input, " ++
+        s!"nu = {nu}, rho = {rho}" ++
+        (if 0 ≤ nu ∧ 0 ≤ rho then "; the system never gives back more energy than it " ++
+          "received" else "") ++ s!"; states = {n}, ports = {m})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-passivity", check := checkDltiPassivity,
+    help :=
+      "  kind = dlti-passivity / ctlti-passivity: the system cannot create energy (from rest,\n" ++
+      "                          the energy put in, sum or integral of w . z, is never" ++
+      " negative)\n" },
+  { kind := "ctlti-passivity", check := checkDltiPassivity }]
+
+end Englib.Cert.Kinds.ControlPassivity

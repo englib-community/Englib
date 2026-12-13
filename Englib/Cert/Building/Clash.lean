@@ -119,3 +119,25 @@ def verifyClashJson (s : String) : Except String VerifiedClash := do
   verifyClash c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BuildingClash
+
+open Lean Englib.Cert
+
+/-- Checks `clash` certificates. -/
+def checkClash : KindCheck := .simple fun contents => do
+  let V ← verifyClashJson contents
+  pure ("list-exact",
+    s!"  ({V.n} boxes, {V.pairs.length} clashes; ",
+    ["boxes taken from the model"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "clash", check := checkClash }]
+
+end Englib.Cert.Kinds.BuildingClash

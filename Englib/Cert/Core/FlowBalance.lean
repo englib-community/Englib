@@ -234,3 +234,36 @@ def verifyFlowBalanceJson (s : String) : Except String VerifiedFlowBalance := do
   verifyFlowBalance c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreFlowBalance
+
+open Lean Englib.Cert
+
+/-- Checks `flow-network-balance` certificates. -/
+def checkFlowNetworkBalance : KindCheck := .custom fun kind contents report => do
+  match verifyFlowBalanceJson contents with
+  | .ok V =>
+    let evidence := ["the parts, lines and flows were read correctly from the diagram or \
+        model (the extraction step)",
+      "the flows come from a process or air-flow calculation (not checked here)",
+      "the relief loads and capacities come from the relief study (not checked here)",
+      "the relief path is checked as joined lines, not as a direction of flow"]
+    let vessels := (List.finRange V.N.n).countP fun i => V.N.vessel i
+    report true [("kind", kind), ("verdict", "balanced-relieved"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.N.n} parts, {V.N.g.numEdges} lines: balanced at every part, every flow " ++
+        s!"within its line; {vessels} vessels, each with a relief path and enough relief " ++
+        s!"capacity; evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "flow-network-balance", check := checkFlowNetworkBalance }]
+
+end Englib.Cert.Kinds.CoreFlowBalance

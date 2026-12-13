@@ -195,3 +195,41 @@ def verifyCTH2Json (s : String) : Except String VerifiedCTH2 := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlHTwo
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-h2` and `ctlti-h2` certificates. -/
+def checkDltiH2 : KindCheck := .custom fun kind contents report => do
+  let res : Except String (ℚ × ℕ × ℕ × ℕ) :=
+    if kind == "dlti-h2" then
+      (verifyH2Json contents).map fun V => (V.cert.nu, V.n, V.m, V.p)
+    else (verifyCTH2Json contents).map fun V => (V.cert.nu, V.n, V.m, V.p)
+  match res with
+  | .ok (nu, n, m, p) =>
+    let norm := Float.sqrt (Float.ofInt nu.num / Float.ofNat nu.den)
+    let energy := if kind == "dlti-h2" then "sum over k of |z_j[k]|^2"
+      else "integral of |z_j|^2"
+    report true [("kind", kind), ("verdict", "h2-bounded"), ("states", n),
+      ("inputs", m), ("outputs", p), ("nu", toString nu), ("h2NormApprox", toJson norm)]
+      (s!"  (squared H2 norm at most nu = {nu} (norm ≈ {norm}): the impulse responses " ++
+        s!"z_j from rest have total energy, sum over j of {energy}, at most nu; " ++
+        s!"states = {n}, inputs = {m}, outputs = {p})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-h2", check := checkDltiH2,
+    help :=
+      "  kind = dlti-h2 / ctlti-h2: squared H2 norm (energy of the impulse responses, mean\n" ++
+      "                          square output under unit white noise) is at most nu\n" },
+  { kind := "ctlti-h2", check := checkDltiH2 }]
+
+end Englib.Cert.Kinds.ControlHTwo

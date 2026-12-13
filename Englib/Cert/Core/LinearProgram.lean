@@ -133,3 +133,25 @@ def verifyLPOptimalJson (s : String) : Except String VerifiedLPOptimal := do
   verifyLPOptimal c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreLinearProgram
+
+open Lean Englib.Cert
+
+/-- Checks `lp-optimal` certificates. -/
+def checkLpOptimal : KindCheck := .simple fun contents => do
+  let V ← verifyLPOptimalJson contents
+  pure ("optimal-within-gap",
+    s!"  (cost {showDec (V.c ⬝ᵥ V.x) 4}; ",
+    ["the model A, b, c describes the real problem"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "lp-optimal", check := checkLpOptimal }]
+
+end Englib.Cert.Kinds.CoreLinearProgram

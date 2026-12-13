@@ -158,3 +158,37 @@ def verifyWorkerDoseJson (s : String) : Except String VerifiedWorkerDose := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ResourcesNuclearWorkerDose
+
+open Lean Englib.Cert
+
+/-- Checks `worker-dose` certificates. -/
+def checkWorkerDose : KindCheck := .custom fun kind contents report => do
+  match verifyWorkerDoseJson contents with
+  | .ok V =>
+    let reading := match V.reading with
+      | .calendarMonths => "calendar-months"
+      | .anyDay => "any-day"
+    let months := V.totals.wholeBody.length
+    let evidence := if V.unborn.isSome then
+      V.regulation.evidence.map (·.clause) else []
+    report true [("kind", kind), ("verdict", "within-limits"),
+      ("country", V.regulation.country.code), ("law", V.regulation.name),
+      ("reading", reading), ("months", months), ("evidenceNeeded", toJson evidence)]
+      (s!"  (within the limits of {V.regulation.country.code} " ++
+        s!"{V.regulation.name}, reading {reading}, for the recorded doses; " ++
+        s!"evidence still needed: {evidence}; months = {months})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "worker-dose", check := checkWorkerDose }]
+
+end Englib.Cert.Kinds.ResourcesNuclearWorkerDose

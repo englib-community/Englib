@@ -99,3 +99,26 @@ def verifyDeadweightJson (s : String) : Except String VerifiedDeadweight := do
   verifyDeadweight c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MaritimeDeadweight
+
+open Lean Englib.Cert
+
+/-- Checks `deadweight` certificates. -/
+def checkDeadweight : KindCheck := .simple fun contents => do
+  let V ← verifyDeadweightJson contents
+  pure ("cargo-fits",
+    s!"  ({showShort V.x} t of cargo; {(fun (f, xs) => adviseOk f xs V.x false
+      "cargo the ship can take") (deadweightModel V.Δ V.L V.w)}; ",
+    ["displacement from the hydrostatic tables", "lightship from the inclining test"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "deadweight", check := checkDeadweight }]
+
+end Englib.Cert.Kinds.MaritimeDeadweight

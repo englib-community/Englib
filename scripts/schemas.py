@@ -52,8 +52,9 @@ def version() -> str:
 
 
 def guarantees() -> dict[str, tuple[str, str]]:
-    """Each kind, the function of Englib.Cert that checks it (the first `verify...` after the
-    kind's test in Check.lean) and the type of what that function returns on success, whose
+    """Each kind, the function of Englib.Cert that checks it (the first `verify...` in the
+    handler that its checker module lists for it, or after the kind's test in
+    Check.lean) and the type of what that function returns on success, whose
     proof fields are the theorems the verdict rests on. Tests/Smoke.lean checks both names
     against the compiled library."""
     src = CHECK_LEAN.read_text()
@@ -61,6 +62,8 @@ def guarantees() -> dict[str, tuple[str, str]]:
     found = {DEFAULT_KIND: DEFAULT_VERIFIER}
     for m in re.finditer(r'kind == "([a-z0-9-]+)"', src):
         found.setdefault(m.group(1), VERIFIER.search(src, m.end()).group(0))
+    for k, v in kind_handlers().items():
+        found.setdefault(k, v)
     out = {}
     for k, f in found.items():
         d = re.search(r"\bdef " + f + r"\b(.*?):=", defs, re.S)
@@ -127,6 +130,18 @@ def fields_lean(props: dict[str, list[str]], ver: str,
             lines += [f'  ("{k}", "{f}",', f'    "{ty}"){end}']
     lines += ["", "end Englib.Cert", ""]
     return "\n".join(lines)
+
+
+def kind_handlers() -> dict[str, str]:
+    """Each kind that a checker module lists (`def kinds : List KindEntry`, in its section
+    `namespace Englib.Cert.Kinds.<Module>`), and the first `verify...` called by its handler."""
+    out = {}
+    for f in sorted((ROOT / "Englib" / "Cert").rglob("*.lean")):
+        src = f.read_text()
+        for m in re.finditer(r'kind := "([a-z0-9-]+)", check := (\w+)', src):
+            d = re.search(r"^def " + m.group(2) + r"\b", src, re.M)
+            out[m.group(1)] = VERIFIER.search(src, d.end()).group(0)
+    return out
 
 
 def kind_files() -> dict[str, str]:
@@ -220,7 +235,8 @@ def main() -> int:
                                 f"schema {sorted(p - sets[best])}")
     # 3. Every kind the checker accepts has a schema.
     src = (ROOT / "Englib" / "Cert" / "Check.lean").read_text()
-    for k in sorted(set(re.findall(r'kind == "([a-z0-9-]+)"', src)) - set(kinds)):
+    accepted = set(re.findall(r'kind == "([a-z0-9-]+)"', src)) | set(kind_handlers())
+    for k in sorted(accepted - set(kinds)):
         problems.append(f"kind {k}: no schema in schemas/")
     # 4. Example certificates match their schemas.
     try:

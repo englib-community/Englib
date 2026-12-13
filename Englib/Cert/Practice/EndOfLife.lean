@@ -158,3 +158,25 @@ def verifyEndOfLifeJson (s : String) : Except String VerifiedEndOfLife := do
   verifyEndOfLife c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeEndOfLife
+
+open Lean Englib.Cert
+
+/-- Checks `end-of-life` certificates. -/
+def checkEndOfLife : KindCheck := .simple fun contents => do
+  let V ← verifyEndOfLifeJson contents
+  pure ("target-met", s!"  ({V.text}; ",
+    ["each part's mass at the end of life", "each part really goes the way given (a \
+      recycler takes it)", "which routes count, from whoever sets the target"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "end-of-life", check := checkEndOfLife }]
+
+end Englib.Cert.Kinds.PracticeEndOfLife

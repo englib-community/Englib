@@ -139,3 +139,31 @@ def verifyFootingJson (s : String) : Except String VerifiedFooting := do
   verifyFooting c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilGeotechFooting
+
+open Lean Englib.Cert
+
+/-- Checks `footing` certificates. -/
+def checkFooting : KindCheck := .custom fun kind contents report => do
+  match verifyFootingJson contents with
+  | .ok V =>
+    let evidence := ["the allowed pressure comes from a soil study (it is an input here)",
+      "stiffness of the layers, and loads"]
+    report true [("kind", kind), ("verdict", "footing-ok"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.n} layers; {footingAdvice V.footing}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "footing", check := checkFooting }]
+
+end Englib.Cert.Kinds.CivilGeotechFooting

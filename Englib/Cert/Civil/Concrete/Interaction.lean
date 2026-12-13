@@ -260,3 +260,30 @@ def verifyRCInteractionJson (s : String) : Except String VerifiedRCInteraction :
   verifyRCInteraction c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilConcreteInteraction
+
+open Lean Englib.Cert
+
+/-- Checks `rc-interaction` certificates. -/
+def checkRcInteraction : KindCheck := .simple fun contents => do
+  let V ← verifyRCInteractionJson contents
+  pure ("points-exact",
+    s!"  ({V.points.length} planes of strain, each within the strain limits, give exactly \
+      the claimed axial forces and moments (integrals of the stresses over the section); ",
+    ["the laws of the concrete and the steel and their numbers (from a code or tests)",
+      "plane sections, no slip of the bars, no tension in the concrete; the concrete where \
+        the bars are is not subtracted",
+      "the rules of a code on the planes of strain (for example in uniform compression) \
+        are checked elsewhere"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "rc-interaction", check := checkRcInteraction }]
+
+end Englib.Cert.Kinds.CivilConcreteInteraction

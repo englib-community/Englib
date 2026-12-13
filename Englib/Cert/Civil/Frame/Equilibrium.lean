@@ -241,3 +241,32 @@ def verifyFrameJson (s : String) : Except String VerifiedFrame := do
   verifyFrame c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilFrameEquilibrium
+
+open Lean Englib.Cert
+
+/-- Checks `frame` certificates. -/
+def checkFrame : KindCheck := .custom fun kind contents report => do
+  match verifyFrameJson contents with
+  | .ok V =>
+    let evidence := ["ductile members and joints (static theorem), or an elastic state",
+      "the loads and strengths are the right ones",
+      "buckling, deflections and second-order effects are checked elsewhere"]
+    report true [("kind", kind), ("verdict", "balanced-and-strong"),
+      ("nodes", V.n), ("members", V.m), ("evidenceNeeded", toJson evidence)]
+      (s!"  (equilibrium and strength of {V.m} members; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "frame", check := checkFrame }]
+
+end Englib.Cert.Kinds.CivilFrameEquilibrium

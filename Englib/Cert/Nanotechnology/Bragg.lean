@@ -97,3 +97,25 @@ def verifyBraggJson (s : String) : Except String VerifiedBragg := do
   verifyBragg c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.NanotechnologyBragg
+
+open Lean Englib.Cert
+
+/-- Checks `bragg` certificates. -/
+def checkBragg : KindCheck := .simple fun contents => do
+  let V ← verifyBraggJson contents
+  pure ("quarter-wave",
+    s!"  ({V.k} layers; ",
+    ["refractive indices measured at the wavelength"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "bragg", check := checkBragg }]
+
+end Englib.Cert.Kinds.NanotechnologyBragg

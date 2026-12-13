@@ -100,3 +100,25 @@ def verifyVesselJson (s : String) : Except String VerifiedVessel := do
   verifyVessel c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalPressureThinVessel
+
+open Lean Englib.Cert
+
+/-- Checks `vessel` certificates. -/
+def checkVessel : KindCheck := .simple fun contents => do
+  let V ← verifyVesselJson contents
+  pure ("within-allowable",
+    s!"  (hoop stress {V.v.hoop}; ",
+    ["allowable stress from the design code", "measured thickness"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "vessel", check := checkVessel }]
+
+end Englib.Cert.Kinds.MechanicalPressureThinVessel

@@ -1603,13 +1603,15 @@ example (h m L : ℝ) (hm : m ≠ 0) (hL : L ≠ 0) :
 /-- 2.11: a 12-D process leaves at most `N₀ · 10⁻¹²` survivors. -/
 example {ι : Type} [Fintype ι] (Dref Tref z N₀ : ℝ) (hD : 0 < Dref) (hN : 0 ≤ N₀) (t T : ι → ℝ)
     (hF : 12 * Dref ≤ Thermal.lethality 10 Tref z t T) :
-    N₀ * ∏ i, (10 : ℝ) ^ (-(t i / Thermal.dValue 10 Dref Tref z (T i))) ≤ N₀ * (10 : ℝ) ^ (-12 : ℝ) :=
+    N₀ * ∏ i, (10 : ℝ) ^ (-(t i / Thermal.dValue 10 Dref Tref z (T i))) ≤
+      N₀ * (10 : ℝ) ^ (-12 : ℝ) :=
   Thermal.survivors_le (by norm_num) hD Tref z N₀ 12 hN t T hF
 
 /-! ## Compliance (an invented rule, for the test only) -/
 
 /-- A reference to the invented rule. -/
-def testRef (clause : String) : RuleRef := ⟨"Englib tests", "invented", "1", clause, .none, .standard⟩
+def testRef (clause : String) : RuleRef :=
+  ⟨"Englib tests", "invented", "1", clause, .none, .standard⟩
 
 /-- Cases `(height, inspected)`: above 10, the height is limited to 20 and an
 inspection is required. -/
@@ -2459,7 +2461,8 @@ example : (1 / 3 : ℚ) ≤ Englib.Cert.roundUp (1 / 3) := Englib.Cert.le_roundU
     \"low\": [{\"num\": 0, \"den\": 1}], \"findCoordinates\": true}").isOk
 
 -- Substituting into a formula: x² with x replaced by 2y is 4y² (at y = 3: 36).
-example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mul (.const 2) (.var 0))
+example : Formula.eval (fun _ => 3)
+    ((Formula.pow (.var 0) 2).subst fun _ => .mul (.const 2) (.var 0))
     = 36 := by
   rw [Formula.eval_subst]; norm_num [Formula.eval]
 
@@ -2469,14 +2472,16 @@ example : Formula.eval (fun _ => 3) ((Formula.pow (.var 0) 2).subst fun _ => .mu
     \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
     \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
-    \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \"Q\": [[{\"num\": 1, \"den\": 1}]]}}").isOk
+    \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \
+    \"Q\": [[{\"num\": 1, \"den\": 1}]]}}").isOk
 -- With P = 2 and Q = 1/2 the same path passes.
 #guard (Englib.Cert.verifyTrajectoryJson
   "{\"kind\": \"trajectory\", \"equations\": [{\"const\": {\"num\": 1, \"den\": 1}}],
     \"state\": [\"x\"], \"times\": [{\"num\": 0, \"den\": 1}, {\"num\": 1, \"den\": 1}],
     \"states\": [[{\"num\": 0, \"den\": 1}], [{\"num\": 1, \"den\": 1}]],
     \"startError\": {\"num\": 0, \"den\": 1}, \"radius\": {\"num\": 1, \"den\": 1},
-    \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \"Q\": [[{\"num\": 1, \"den\": 2}]]}}").isOk
+    \"coordinates\": {\"P\": [[{\"num\": 2, \"den\": 1}]], \
+    \"Q\": [[{\"num\": 1, \"den\": 2}]]}}").isOk
 
 -- x' = 2t from 0 over one second (true x = t², up to 1), claimed below 1.01, with no middle
 -- state. The checker takes the middle from the slopes at both ends (0 and 2): 1/4, so the path is

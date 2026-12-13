@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Regenerate every generated file, in the right order. Run it after adding or changing a module,
+a certificate kind, a schema or an example, and after a merge conflict in a generated file
+(never resolve those by hand).
+
+    python3 scripts/regen.py           # rewrite them
+    python3 scripts/regen.py --check   # fail if one is out of date (what CI checks)
+
+Generated: Englib.lean and Englib/Cert/Registry.lean (mk_all.py), docs/classification.md
+(classification.py), schemas/englib-certificate.schema.json and Englib/Cert/Fields.lean
+(schemas.py), docs/examples-by-problem.md (examples_index.py).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STEPS = ["mk_all.py", "classification.py", "schemas.py", "examples_index.py"]
+
+
+def main() -> int:
+    flag = ["--check"] if "--check" in sys.argv else []
+    failed = [s for s in STEPS
+              if subprocess.run([sys.executable, str(ROOT / "scripts" / s), *flag]).returncode]
+    if failed:
+        print(f"regen: failed: {', '.join(failed)}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

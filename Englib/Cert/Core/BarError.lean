@@ -146,3 +146,30 @@ def verifyBarErrorJson (s : String) : Except String VerifiedBarError := do
   verifyBarError c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreBarError
+
+open Lean Englib.Cert
+
+/-- Checks `bar-error` certificates. -/
+def checkBarError : KindCheck := .simple fun contents => do
+  let V ← verifyBarErrorJson contents
+  pure ("error-bounded",
+    s!"  (every exact solution is within {showDecUp V.tol 9} of the finite element solution, \
+      at every point of the bar, {V.B.N} elements; the smallest bound this check can prove \
+      is about {showDecUp V.tolMin 9}); ",
+    ["the equation -a u'' + c u = load, its constants and its end values are the right model",
+      "the exact solution is smooth (twice differentiable, with a continuous second \
+        derivative)",
+      "the bound is for this model only, not for modelling errors"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "bar-error", check := checkBarError }]
+
+end Englib.Cert.Kinds.CoreBarError

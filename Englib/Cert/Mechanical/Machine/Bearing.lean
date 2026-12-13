@@ -122,3 +122,25 @@ def verifyBearingJson (s : String) : Except String VerifiedBearing := do
   verifyBearing c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalMachineBearing
+
+open Lean Englib.Cert
+
+/-- Checks `bearing` certificates. -/
+def checkBearing : KindCheck := .simple fun contents => do
+  let V ← verifyBearingJson contents
+  pure ("within-life",
+    s!"  ({V.n} loads; ",
+    ["catalogue rating", "measured duty"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "bearing", check := checkBearing }]
+
+end Englib.Cert.Kinds.MechanicalMachineBearing

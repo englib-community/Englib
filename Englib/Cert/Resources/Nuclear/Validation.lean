@@ -147,3 +147,32 @@ def verifyValidationJson (s : String) : Except String VerifiedValidation := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ResourcesNuclearValidation
+
+open Lean Englib.Cert
+
+/-- Checks `k-eff-validation` certificates. -/
+def checkKEffValidation : KindCheck := .custom fun kind contents report => do
+  match verifyValidationJson contents with
+  | .ok V =>
+    let n := V.code.benchmarks.length
+    let evidence := ["in range, the code errs no more than on the benchmarks",
+      "the margin is sufficient"]
+    report true [("kind", kind), ("verdict", "validated-subcritical"), ("benchmarks", n),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (subcritical, in the range of {n} benchmarks; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "k-eff-validation", check := checkKEffValidation }]
+
+end Englib.Cert.Kinds.ResourcesNuclearValidation

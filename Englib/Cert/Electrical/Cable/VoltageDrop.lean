@@ -130,3 +130,25 @@ def verifyCablesJson (s : String) : Except String VerifiedCables := do
   verifyCables c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectricalCableVoltageDrop
+
+open Lean Englib.Cert
+
+/-- Checks `cables` certificates. -/
+def checkCables : KindCheck := .simple fun contents => do
+  let V ← verifyCablesJson contents
+  pure ("within-limit",
+    s!"  ({V.n} circuits; ",
+    ["resistivity at the working temperature", "lengths", "largest currents"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "cables", check := checkCables }]
+
+end Englib.Cert.Kinds.ElectricalCableVoltageDrop

@@ -436,3 +436,41 @@ def verifyTriErrorJson (s : String) : Except String VerifiedTriError := do
   verifyTriError c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreTriError
+
+open Lean Englib.Cert
+
+/-- Checks `tri-error` certificates. -/
+def checkTriError : KindCheck := .simple fun contents => do
+  let lit ← (Json.parse contents >>= fromJson? (α := TriErrorLit))
+  let V ← verifyTriError lit
+  let G ← verifyTriGoal lit
+  let goal := match G with
+    | some G => s!"; for every solution, the quantity Σ ∫ (weight · u + weightX · ∂u/∂x + \
+        weightY · ∂u/∂y) lies in [{showDec G.lo 9}, {showDecUp G.hi 9}]"
+    | none => ""
+  pure ("error-bounded",
+    s!"  (the energy of the error of every solution, \
+      Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
+      on {V.M.n} triangles{goal}); ",
+    ["the equation -div (a ∇u) + c u = f, its constants, its load and its side conditions \
+        are the right model",
+      "the region made of the triangles has the right shape (the checker proves that they \
+        do not overlap, but not that they match the drawing of the part)",
+      "the true solution has a slope of finite energy and solves the model in the weak sense; \
+        its slope may grow without limit near corners",
+      "the bound is on the energy of the error, not on the error at each point; a \
+        quantity of interest (goal) is an integral, never the value at one point",
+      "with a goal: the dual problem has a solution of the same kind"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "tri-error", check := checkTriError }]
+
+end Englib.Cert.Kinds.CoreTriError

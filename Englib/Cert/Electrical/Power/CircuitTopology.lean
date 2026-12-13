@@ -247,3 +247,35 @@ def verifyTopoJson (s : String) : Except String VerifiedTopo := do
   verifyTopo c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectricalPowerCircuitTopology
+
+open Lean Englib.Cert
+
+/-- Checks `circuit-topology` certificates. -/
+def checkCircuitTopology : KindCheck := .custom fun kind contents report => do
+  match verifyTopoJson contents with
+  | .ok V =>
+    let evidence := ["the parts and cables were read correctly from the diagram or model \
+        (the extraction step)",
+      "the design currents of the loads, and the ratings of the cables and devices (for \
+        the way each cable is laid)",
+      "the devices trip fast enough on overload and short circuit (not checked here)",
+      "loops that are meant to be there (ring mains) are not covered"]
+    report true [("kind", kind), ("verdict", "fed-protected-within-rating"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.N.n} parts: every load fed and behind a protective device, no loop, " ++
+        s!"every cable and device within its rating; evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "circuit-topology", check := checkCircuitTopology }]
+
+end Englib.Cert.Kinds.ElectricalPowerCircuitTopology

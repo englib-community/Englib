@@ -163,3 +163,25 @@ def verifyFaultSpreadJson (s : String) : Except String VerifiedFaultSpread := do
   verifyFaultSpread c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeFaultSpread
+
+open Lean Englib.Cert
+
+/-- Checks `fault-spread` certificates. -/
+def checkFaultSpread : KindCheck := .simple fun contents => do
+  let V ← verifyFaultSpreadJson contents
+  pure ("faults-contained", s!"  ({V.n} parts; a fault can reach {V.counts.1} of them; it \
+    reaches no hazard ({V.counts.2} listed); ",
+    ["every way a fault can spread is drawn as an arrow", "each barrier stops faults as drawn"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "fault-spread", check := checkFaultSpread }]
+
+end Englib.Cert.Kinds.PracticeFaultSpread

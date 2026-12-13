@@ -547,3 +547,81 @@ def verifyCTInvariantEllipsoidJson (s : String) :
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlInvariantEllipsoid
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-invariant-ellipsoid` and `ctlti-invariant-ellipsoid` certificates. -/
+def checkDltiInvariantEllipsoid : KindCheck := .custom fun kind contents report => do
+  let res : Except String (ℚ × ℚ × ℕ × ℕ × List (String × ℚ) × ℕ) :=
+    if kind == "dlti-invariant-ellipsoid" then
+      (verifyInvariantEllipsoidJson contents).map fun V => (V.cert.lam, V.cert.mu, V.n, V.m,
+        (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)), V.starts.length)
+    else (verifyCTInvariantEllipsoidJson contents).map fun V => (V.cert.alpha, V.cert.mu,
+        V.n, V.m, (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)),
+        V.starts.length)
+  match res with
+  | .ok (rate, mu, n, m, lims, ns) =>
+    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    let (when, rname) := if kind == "dlti-invariant-ellipsoid" then
+        ("at every step", "lambda") else ("at every time", "alpha")
+    let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
+    report true [("kind", kind), ("verdict", "invariant"), ("states", n),
+      ("disturbances", m), (rname, toString rate), ("mu", toString mu), ("starts", ns),
+      ("limits", toJson (lims.map fun (nm, b2) =>
+        Json.mkObj [("name", nm), ("b2", toString b2), ("bApprox", toJson (sq b2))]))]
+      (s!"  (invariant: a state that starts in x'Px ≤ 1 stays in it {when}, for every " ++
+        s!"disturbance with |w|² ≤ mu = {mu}, and there " ++
+        (if lims.isEmpty then "no limit was given" else limText) ++
+        (if ns = 0 then "" else s!"; the {ns} given starts lie in it, so these limits " ++
+          "hold from every state in their convex hull") ++
+        s!"; {rname} = {rate}, states = {n}, disturbances = {m})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- Checks `dlti-switched-invariant-ellipsoid` certificates. -/
+def checkDltiSwitchedInvariantEllipsoid : KindCheck := .custom fun kind contents report => do
+  match verifySwitchedEllipsoidJson contents with
+  | .ok V =>
+    let lims := (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j)
+    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
+    let ns := V.starts.length
+    report true [("kind", kind), ("verdict", "invariant-under-switching"),
+      ("states", V.n), ("disturbances", V.m), ("modes", V.r), ("starts", ns),
+      ("lambda", toString V.cert.lam), ("mu", toString V.cert.mu),
+      ("limits", toJson (lims.map fun (nm, b2) =>
+        Json.mkObj [("name", nm), ("b2", toString b2), ("bApprox", toJson (sq b2))]))]
+      (s!"  (invariant under every switching sequence, and for every closed loop in the " ++
+        s!"convex hull of the modes: a state that starts in " ++
+        s!"x'Px ≤ 1 stays in it at every step, whatever the mode, for every " ++
+        s!"disturbance with |w|² ≤ mu = {V.cert.mu}, and there " ++
+        (if lims.isEmpty then "no limit was given" else limText) ++
+        (if ns = 0 then "" else s!"; the {ns} given starts lie in it, so these limits " ++
+          "hold from every state in their convex hull") ++
+        s!"; lambda = {V.cert.lam}, modes = {V.r}, states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-invariant-ellipsoid", check := checkDltiInvariantEllipsoid,
+    help :=
+      "  kind = dlti-invariant-ellipsoid / ctlti-invariant-ellipsoid: a state that starts in" ++
+      " the\n" ++
+      "                          ellipsoid x' P x <= 1 stays in it under bounded" ++
+      " disturbances, and\n" ++
+      "                          every named limit |h . x| <= b (commands, states) holds there\n" },
+  { kind := "ctlti-invariant-ellipsoid", check := checkDltiInvariantEllipsoid },
+  { kind := "dlti-switched-invariant-ellipsoid", check := checkDltiSwitchedInvariantEllipsoid,
+    help :=
+      "  kind = dlti-switched-invariant-ellipsoid: an invariant ellipsoid and its limits for\n" ++
+      "                          x[k+1] = A_s(k) x + B_s(k) w, whatever the mode at each step\n" }]
+
+end Englib.Cert.Kinds.ControlInvariantEllipsoid

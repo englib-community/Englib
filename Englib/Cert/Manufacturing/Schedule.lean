@@ -115,3 +115,30 @@ def verifyScheduleJson (s : String) : Except String VerifiedSchedule := do
   verifySchedule c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ManufacturingSchedule
+
+open Lean Englib.Cert
+
+/-- Checks `schedule` certificates. -/
+def checkSchedule : KindCheck := .custom fun kind contents report => do
+  match verifyScheduleJson contents with
+  | .ok V =>
+    let evidence := ["durations, and enough workers and machines"]
+    report true [("kind", kind), ("verdict", "shortest-plan"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (shortest plan: {V.finish}, {V.n} tasks; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "schedule", check := checkSchedule }]
+
+end Englib.Cert.Kinds.ManufacturingSchedule

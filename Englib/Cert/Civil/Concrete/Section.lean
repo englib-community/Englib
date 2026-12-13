@@ -105,3 +105,31 @@ def verifyConcreteSectionJson (s : String) : Except String VerifiedConcreteSecti
   verifyConcreteSection c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilConcreteSection
+
+open Lean Englib.Cert
+
+/-- Checks `concrete-section` certificates. -/
+def checkConcreteSection : KindCheck := .custom fun kind contents report => do
+  match verifyConcreteSectionJson contents with
+  | .ok V =>
+    let evidence :=
+      ["strengths and numbers of the concrete block", "shear, cracks and deflection"]
+    report true [("kind", kind), ("verdict", "section-ok"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (moment {V.data.moment} carried, steel yields first; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "concrete-section", check := checkConcreteSection }]
+
+end Englib.Cert.Kinds.CivilConcreteSection

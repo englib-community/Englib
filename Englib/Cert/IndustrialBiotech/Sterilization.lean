@@ -89,3 +89,25 @@ def verifySterilizationJson (s : String) : Except String VerifiedSterilization :
   verifySterilization c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.IndustrialBiotechSterilization
+
+open Lean Englib.Cert
+
+/-- Checks `sterilization` certificates. -/
+def checkSterilization : KindCheck := .simple fun contents => do
+  let V ← verifySterilizationJson contents
+  pure ("target-reached",
+    s!"  ({V.n} reductions; ",
+    ["D-value measured for the organism and the conditions"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "sterilization", check := checkSterilization }]
+
+end Englib.Cert.Kinds.IndustrialBiotechSterilization

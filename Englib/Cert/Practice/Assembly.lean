@@ -275,3 +275,25 @@ def verifyAssemblyJson (s : String) : Except String VerifiedAssembly := do
   verifyAssembly c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeAssembly
+
+open Lean Englib.Cert
+
+/-- Checks `assembly` certificates. -/
+def checkAssembly : KindCheck := .simple fun contents => do
+  let V ← verifyAssemblyJson contents
+  pure ("assembly-order-ok", s!"  ({assemblyAdvice V}; ",
+    ["every part and every part in the way of another is listed", "there is room to move \
+      each part in and out", "tools and lifting are checked elsewhere"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "assembly", check := checkAssembly }]
+
+end Englib.Cert.Kinds.PracticeAssembly

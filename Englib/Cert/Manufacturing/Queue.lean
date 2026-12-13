@@ -94,3 +94,29 @@ def verifyQueueJson (s : String) : Except String VerifiedQueue := do
   verifyQueue c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ManufacturingQueue
+
+open Lean Englib.Cert
+
+/-- Checks `queue` certificates. -/
+def checkQueue : KindCheck := .custom fun kind contents report => do
+  match verifyQueueJson contents with
+  | .ok V =>
+    let evidence := ["rates, random arrivals and services"]
+    report true [("kind", kind), ("verdict", "few-lost"), ("evidenceNeeded", toJson evidence)]
+      (s!"  (share lost at most {V.data.lost}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "queue", check := checkQueue }]
+
+end Englib.Cert.Kinds.ManufacturingQueue

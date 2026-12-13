@@ -91,3 +91,30 @@ def verifySamplingJson (s : String) : Except String VerifiedSampling := do
   verifySampling c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ManufacturingQuality
+
+open Lean Englib.Cert
+
+/-- Checks `sampling` certificates. -/
+def checkSampling : KindCheck := .custom fun kind contents report => do
+  match verifySamplingJson contents with
+  | .ok V =>
+    let evidence := ["parts are independent, the batch is large"]
+    report true [("kind", kind), ("verdict", "risks-within-limits"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (sample {V.data.size}, {V.data.allowed} bad allowed; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "sampling", check := checkSampling }]
+
+end Englib.Cert.Kinds.ManufacturingQuality

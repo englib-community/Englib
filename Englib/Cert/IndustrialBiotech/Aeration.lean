@@ -97,3 +97,25 @@ def verifyAerationJson (s : String) : Except String VerifiedAeration := do
   verifyAeration c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.IndustrialBiotechAeration
+
+open Lean Englib.Cert
+
+/-- Checks `aeration` certificates. -/
+def checkAeration : KindCheck := .simple fun contents => do
+  let V ← verifyAerationJson contents
+  pure ("enough-oxygen",
+    s!"  (kLa {V.kLa} per hour; ",
+    ["kLa measured in the tank", "largest uptake of the culture"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "aeration", check := checkAeration }]
+
+end Englib.Cert.Kinds.IndustrialBiotechAeration

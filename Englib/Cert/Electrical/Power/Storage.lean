@@ -128,3 +128,31 @@ def verifyStorageJson (s : String) : Except String VerifiedStorage := do
   verifyStorage c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectricalPowerStorage
+
+open Lean Englib.Cert
+
+/-- Checks `storage` certificates. -/
+def checkStorage : KindCheck := .custom fun kind contents report => do
+  match verifyStorageJson contents with
+  | .ok V =>
+    let evidence := ["there is at least as much sun and at most as much demand as forecast",
+      "efficiencies of the battery"]
+    report true [("kind", kind), ("verdict", "demand-met"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (demand met in {V.plant.hours.length} steps; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "storage", check := checkStorage }]
+
+end Englib.Cert.Kinds.ElectricalPowerStorage

@@ -204,3 +204,25 @@ def verifyToolRoomJson (s : String) : Except String VerifiedToolRoom := do
   verifyToolRoom c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeToolRoom
+
+open Lean Englib.Cert
+
+/-- Checks `tool-room` certificates. -/
+def checkToolRoom : KindCheck := .simple fun contents => do
+  let V ← verifyToolRoomJson contents
+  pure ("tool-room-ok", s!"  ({V.text}; ",
+    ["the tool sizes (from the maker)", "every obstacle in the tool's height range is listed",
+      "the bolts point the same way"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "tool-room", check := checkToolRoom }]
+
+end Englib.Cert.Kinds.PracticeToolRoom

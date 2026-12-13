@@ -186,3 +186,35 @@ def verifyFeatureControlJson (s : String) : Except String VerifiedFeatureControl
   verifyFeatureControl c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ManufacturingFeatureControl
+
+open Lean Englib.Cert
+
+/-- Checks `feature-control` certificates. -/
+def checkFeatureControl : KindCheck := .custom fun kind contents report => do
+  match verifyFeatureControlJson contents with
+  | .ok V =>
+    let review := if V.reviewed then "the certificate says it was checked against the \
+        standard; Englib did not check that" else "it is NOT checked against the standard"
+    let evidence := ["the frames and datums were read correctly from the drawing (the \
+        extraction step)",
+      s!"the rule set \"{V.ruleName}\" comes from {V.sources.toList}; {review}",
+      "the tolerance values, modifiers and datum construction are not checked"]
+    report true [("kind", kind), ("verdict", "frames-follow-rules"),
+      ("rules", toJson V.ruleName), ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.D.frames.length} frames, {V.D.nDatum} datums: every frame follows the " ++
+        s!"rule set; evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "feature-control", check := checkFeatureControl }]
+
+end Englib.Cert.Kinds.ManufacturingFeatureControl

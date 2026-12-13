@@ -136,3 +136,30 @@ def verifyToleranceJson (s : String) : Except String VerifiedTolerance := do
   verifyTolerance c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreUncertainty
+
+open Lean Englib.Cert
+
+/-- Checks `tolerance` certificates. -/
+def checkTolerance : KindCheck := .custom fun kind contents report => do
+  match verifyToleranceJson contents with
+  | .ok V =>
+    let evidence := ["every part is within its tolerance"]
+    report true [("kind", kind), ("verdict", "sum-within-limits"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (sum within [{V.stack.low}, {V.stack.high}], {V.n} parts; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "tolerance", check := checkTolerance }]
+
+end Englib.Cert.Kinds.CoreUncertainty

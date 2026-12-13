@@ -95,3 +95,25 @@ def verifyRecyclingJson (s : String) : Except String VerifiedRecycling := do
   verifyRecycling c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.EnvironmentalRecycling
+
+open Lean Englib.Cert
+
+/-- Checks `recycling` certificates. -/
+def checkRecycling : KindCheck := .simple fun contents => do
+  let V ← verifyRecyclingJson contents
+  pure ("target-reached",
+    s!"  ({V.n} streams; ",
+    ["weighbridge records of the streams"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "recycling", check := checkRecycling }]
+
+end Englib.Cert.Kinds.EnvironmentalRecycling

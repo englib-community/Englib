@@ -13,7 +13,9 @@ Goal: a complete, general and useful community library. Public repository:
   (`docs/classification.json` gives each model its 6-digit field; `docs/classification.md` is generated).
   `Englib/Cert/`: JSON checkers, same tree as the models they check.
 - `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`. Its code is in
-  `Englib/Cert/Check.lean`, compiled by `lake build`.
+  `Englib/Cert/Check.lean`, compiled by `lake build`. Each checker module ends with its kinds and
+  their handlers (`namespace Englib.Cert.Kinds.<Module>`); `Englib/Cert/Registry.lean` joins them
+  and is generated.
 - `Tests/`: checked when built. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
 - `python/englib_cert/`: Python producers. `examples/{python,cpp,fortran,java,rust,typescript}`: example producers.
 - `schemas/`: JSON Schemas. `action.yml`: the reusable GitHub Action.
@@ -48,8 +50,10 @@ Goal: a complete, general and useful community library. Public repository:
 ```bash
 lake exe cache get                   # first time; never build Mathlib
 nice -n 19 lake build --wfail && nice -n 19 lake test
-python3 scripts/mk_all.py            # after adding a file: regenerates Englib.lean
-python3 scripts/check_layers.py      # import rules, fields
+python3 scripts/regen.py             # after any change: every generated file (Englib.lean, the
+                                     # registry of kinds, schemas, indexes); also after a merge
+                                     # conflict in a generated file (never resolve those by hand)
+scripts/check_fast.sh [--lean]       # the quick checks of CI in one command
 python3 scripts/classification.py    # after a new module: add its field to the JSON first
 python3 scripts/examples_index.py    # after a new example: add it to a group first
 lake env lean scripts/Lint.lean
@@ -64,7 +68,8 @@ Actions for full runs.
 
 - New module: run `mk_all.py`, add its field to `docs/classification.json`, add a test, update the field's table in `docs/fields/`, `docs/organization.md`,
   `docs/architecture.md` and `CHANGELOG.md`.
-- New certificate kind: also the dispatch in `Englib/Cert/Check.lean`, schema, `docs/certificate-format.md`,
+- New certificate kind: also its handler and help line at the end of its own checker module (copy
+  the section of a similar module; `Check.lean` is never touched, `regen.py` updates the registry), schema (shared pieces from `schemas/common.schema.json`), `docs/certificate-format.md`,
   Python producer, valid and invalid examples.
 - Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
   and `CHANGELOG.md`; then run `python3 scripts/schemas.py` (it copies the version into

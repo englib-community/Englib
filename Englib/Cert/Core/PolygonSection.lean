@@ -273,3 +273,29 @@ def verifyPolygonSectionJson (s : String) : Except String VerifiedPolygonSection
   verifyPolygonSection c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CorePolygonSection
+
+open Lean Englib.Cert
+
+/-- Checks `polygon-section` certificates. -/
+def checkPolygonSection : KindCheck := .simple fun contents => do
+  let V ← verifyPolygonSectionJson contents
+  pure ("properties-exact",
+    s!"  (area {showShort V.area}, centroid ({showShort V.cy}, {showShort V.cz}), \
+      Iy {showShort V.Iy}, Iz {showShort V.Iz}, Iyz {showShort V.Iyz}, exact; {V.h} holes; \
+      rings simple and apart, holes inside; ",
+    ["the corners are those of the real cross-section (from the drawing)",
+      "the sums over the edges are the integrals over the region (Green's theorem), and a \
+        simple ring bounds one region (Jordan curve theorem): standard mathematics"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "polygon-section", check := checkPolygonSection }]
+
+end Englib.Cert.Kinds.CorePolygonSection

@@ -194,3 +194,39 @@ def verifySectorJson (s : String) : Except String VerifiedSector := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlSector
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-sector` certificates. -/
+def checkDltiSector : KindCheck := .custom fun kind contents report => do
+  match verifySectorJson contents with
+  | .ok V =>
+    let rho := toString V.cert.rho
+    let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+    report true [("kind", kind), ("verdict", "stable-for-every-sector-nonlinearity"),
+      ("states", V.n), ("channels", V.m), ("rho", rho),
+      ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+      (s!"  (exponentially stable for every nonlinearity in the sectors, even one that " ++
+        s!"changes with time: V(x_k) ≤ rho^k V(x_0), " ++
+        s!"rho = {rho} ≈ {Float.ofInt V.cert.rho.num / Float.ofNat V.cert.rho.den}; " ++
+        s!"each state x_k,i^2 ≤ c_i rho^k V(x_0), c = {perStateText factor}; " ++
+        s!"channels = {V.m}, states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-sector", check := checkDltiSector,
+    help :=
+      "  kind = dlti-sector: x[k+1] = A x + B phi, y = C x, is stable for every nonlinearity\n" ++
+      "                          phi in the sectors [a, b] (saturation, dead zone; circle" ++
+      " crit.)\n" }]
+
+end Englib.Cert.Kinds.ControlSector

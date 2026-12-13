@@ -160,3 +160,40 @@ def verifyCashFlowJson (s : String) : Except String VerifiedCashFlow := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.FinanceCashFlow
+
+open Lean Englib.Cert
+
+/-- Checks `cash-flow` certificates. -/
+def checkCashFlow : KindCheck := .custom fun kind contents report => do
+  match verifyCashFlowJson contents with
+  | .ok V =>
+    let verdict := if V.bracket.isSome then "irr-bracketed" else "npv"
+    let npvS := V.rate.map fun r => toString (Englib.npv r V.cf)
+    let brS := V.bracket.map fun (lo, hi) => s!"[{lo}, {hi}]"
+    report true ([("kind", toJson kind), ("verdict", toJson verdict),
+      ("periods", toJson V.n), ("conventional", toJson V.conventional)] ++
+      (npvS.map fun v => [("npv", toJson v)]).getD [] ++
+      (brS.map fun b => [("irrBracket", toJson b)]).getD [])
+      (s!"  ({verdict}:" ++
+        (match V.rate, npvS with
+          | some r, some v => s!" NPV at {r} = {v} (exact);" | _, _ => "") ++
+        (match brS with
+          | some b => s!" an IRR lies in {b}" ++
+            (if V.conventional then " and is unique (conventional cash flows);" else ";")
+          | none => "") ++
+        s!" periods = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "cash-flow", check := checkCashFlow }]
+
+end Englib.Cert.Kinds.FinanceCashFlow

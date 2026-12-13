@@ -96,3 +96,30 @@ def verifyAmplifierJson (s : String) : Except String VerifiedAmplifier := do
   verifyAmplifier c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsAmplifier
+
+open Lean Englib.Cert
+
+/-- Checks `amplifier` certificates. -/
+def checkAmplifier : KindCheck := .custom fun kind contents report => do
+  match verifyAmplifierJson contents with
+  | .ok V =>
+    let evidence := ["gain and resistances", "frequency and noise"]
+    report true [("kind", kind), ("verdict", "gain-within-limits"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (gain within [{V.data.low}, {V.data.high}]; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "amplifier", check := checkAmplifier }]
+
+end Englib.Cert.Kinds.ElectronicsAmplifier

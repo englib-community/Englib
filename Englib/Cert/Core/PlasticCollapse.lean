@@ -158,3 +158,25 @@ def verifyPlasticCollapseJson (s : String) : Except String VerifiedPlasticCollap
   verifyPlasticCollapse c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CorePlasticCollapse
+
+open Lean Englib.Cert
+
+/-- Checks `plastic-collapse` certificates. -/
+def checkPlasticCollapse : KindCheck := .simple fun contents => do
+  let V ← verifyPlasticCollapseJson contents
+  pure ("carries-required",
+    s!"  (collapse factor between {showDec V.μ 4} and {showDecUp V.upper 4}; ",
+    ["capacities of the members", "ductility of the members", "separate buckling checks"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "plastic-collapse", check := checkPlasticCollapse }]
+
+end Englib.Cert.Kinds.CorePlasticCollapse

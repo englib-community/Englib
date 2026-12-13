@@ -111,3 +111,25 @@ def verifyCompostJson (s : String) : Except String VerifiedCompost := do
   verifyCompost c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.EnvironmentalBiotechCompost
+
+open Lean Englib.Cert
+
+/-- Checks `compost` certificates. -/
+def checkCompost : KindCheck := .simple fun contents => do
+  let V ← verifyCompostJson contents
+  pure ("in-range",
+    s!"  ({V.k} ingredients; ",
+    ["carbon and nitrogen measured on the ingredients"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "compost", check := checkCompost }]
+
+end Englib.Cert.Kinds.EnvironmentalBiotechCompost

@@ -105,3 +105,31 @@ def verifyChemicalEquilibriumJson (s : String) : Except String VerifiedChemicalE
   verifyChemicalEquilibrium c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ChemicalEquilibrium
+
+open Lean Englib.Cert
+
+/-- Checks `chemical-equilibrium` certificates. -/
+def checkChemicalEquilibrium : KindCheck := .custom fun kind contents report => do
+  match verifyChemicalEquilibriumJson contents with
+  | .ok V =>
+    let evidence :=
+      ["equilibrium constant", "ideal mixture"]
+    report true [("kind", kind), ("verdict", "inside-bracket"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (extent within [{V.data.lo}, {V.data.hi}]; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "chemical-equilibrium", check := checkChemicalEquilibrium }]
+
+end Englib.Cert.Kinds.ChemicalEquilibrium

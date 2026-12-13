@@ -301,3 +301,41 @@ def verifyWetTurbineJson (s : String) : Except String VerifiedWetTurbine := do
   verifyWetTurbine c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreSteamBalance
+
+open Lean Englib.Cert
+
+/-- Checks `boiler` certificates. -/
+def checkBoiler : KindCheck := .simple fun contents => do
+  let V ← verifyBoilerJson contents
+  pure ("heat-balance",
+    s!"  ({V.data.flow} kg/s from {V.data.heat} kW; ",
+    ["measured pressures, temperatures, flow", "heat losses"])
+
+/-- Checks `turbine` certificates. -/
+def checkTurbine : KindCheck := .simple fun contents => do
+  let V ← verifyTurbineJson contents
+  pure ("power-balance",
+    s!"  ({V.data.flow} kg/s, {V.data.power} kW; ",
+    ["measured pressures, temperatures, flow"])
+
+/-- Checks `wet-turbine` certificates. -/
+def checkWetTurbine : KindCheck := .simple fun contents => do
+  let V ← verifyWetTurbineJson contents
+  pure ("power-balance",
+    s!"  ({V.data.flow} kg/s, {V.data.power} kW, wet outlet; ",
+    ["measured pressures, temperatures, flow, outlet dryness"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "boiler", check := checkBoiler },
+  { kind := "turbine", check := checkTurbine },
+  { kind := "wet-turbine", check := checkWetTurbine }]
+
+end Englib.Cert.Kinds.CoreSteamBalance

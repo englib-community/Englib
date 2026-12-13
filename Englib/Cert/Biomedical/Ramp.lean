@@ -85,3 +85,25 @@ def verifyRampJson (s : String) : Except String VerifiedRamp := do
   verifyRamp c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BiomedicalRamp
+
+open Lean Englib.Cert
+
+/-- Checks `ramp` certificates. -/
+def checkRamp : KindCheck := .simple fun contents => do
+  let V ← verifyRampJson contents
+  pure ("within-slope",
+    s!"  ({V.L} m long; ",
+    ["largest slope from the accessibility rule that applies"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "ramp", check := checkRamp }]
+
+end Englib.Cert.Kinds.BiomedicalRamp

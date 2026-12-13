@@ -290,3 +290,30 @@ def verifySpaceFrameJson (s : String) : Except String VerifiedSpaceFrame := do
   verifySpaceFrame c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilFrameSpace
+
+open Lean Englib.Cert
+
+/-- Checks `space-frame` certificates. -/
+def checkSpaceFrame : KindCheck := .simple fun contents => do
+  let V ← verifySpaceFrameJson contents
+  pure ("balanced-and-strong",
+    s!"  (equilibrium of every member and node, six components each, and strength of \
+      {V.m} members in their own axes; ",
+    ["ductile members and joints (static theorem), or an elastic state",
+      "the loads and strengths are the right ones, and the linear interaction of axial \
+        force and the two bending moments is safe for these sections",
+      "buckling (of members, lateral-torsional, local), warping, deflections and \
+        second-order effects are checked elsewhere"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "space-frame", check := checkSpaceFrame }]
+
+end Englib.Cert.Kinds.CivilFrameSpace

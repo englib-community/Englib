@@ -187,3 +187,38 @@ def verifyPopovJson (s : String) : Except String VerifiedPopov := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlSectorPopov
+
+open Lean Englib.Cert
+
+/-- Checks `ctlti-popov` certificates. -/
+def checkCtltiPopov : KindCheck := .custom fun kind contents report => do
+  match verifyPopovJson contents with
+  | .ok V =>
+    let alpha := toString V.cert.alpha
+    let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+    report true [("kind", kind), ("verdict", "stable-for-every-fixed-sector-nonlinearity"),
+      ("states", V.n), ("channels", V.m), ("alpha", alpha),
+      ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]
+      (s!"  (exponentially stable for every continuous nonlinearity f(y) in the sectors " ++
+        s!"[0, k] that does not change with time: each state " ++
+        s!"x_i(t)^2 ≤ c_i e^(-2 alpha t) x(0)ᵀQx(0), " ++
+        s!"alpha = {alpha} ≈ {Float.ofInt V.cert.alpha.num / Float.ofNat V.cert.alpha.den}; " ++
+        s!"c = {perStateText factor}; channels = {V.m}, states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "ctlti-popov", check := checkCtltiPopov,
+    help :=
+      "  kind = ctlti-popov: dx/dt = A x + B f(C x) is stable for every continuous, fixed\n" ++
+      "                          nonlinearity f in the sectors [0, k] (Popov criterion)\n" }]
+
+end Englib.Cert.Kinds.ControlSectorPopov

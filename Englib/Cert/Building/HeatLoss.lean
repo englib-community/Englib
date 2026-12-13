@@ -127,3 +127,31 @@ def verifyHeatLossJson (s : String) : Except String VerifiedHeatLoss := do
   verifyHeatLoss c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.BuildingHeatLoss
+
+open Lean Englib.Cert
+
+/-- Checks `heat-loss` certificates. -/
+def checkHeatLoss : KindCheck := .custom fun kind contents report => do
+  match verifyHeatLossJson contents with
+  | .ok V =>
+    let evidence := ["conductivities, joints and air changes",
+      "coldest outside temperature"]
+    report true [("kind", kind), ("verdict", "heating-ok"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (loss within {V.house.heating}, {V.house.walls.length} parts; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "heat-loss", check := checkHeatLoss }]
+
+end Englib.Cert.Kinds.BuildingHeatLoss

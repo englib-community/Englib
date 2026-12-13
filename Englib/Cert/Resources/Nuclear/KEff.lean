@@ -111,3 +111,30 @@ def verifyKEffJson (s : String) : Except String VerifiedKEff := do
   verifyKEff c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ResourcesNuclearKEff
+
+open Lean Englib.Cert
+
+/-- Checks `k-eff-bounds` certificates. -/
+def checkKEffBounds : KindCheck := .custom fun kind contents report => do
+  match verifyKEffJson contents with
+  | .ok V =>
+    let verdict := if V.hi < 1 then "subcritical" else
+      if 1 < V.lo then "supercritical" else "k-bounded"
+    report true [("kind", kind), ("verdict", verdict), ("unknowns", V.n),
+      ("lower", toString V.lo), ("upper", toString V.hi)]
+      s!"  ({verdict}: {V.lo} ≤ k ≤ {V.hi} for the discrete model; unknowns = {V.n})"
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "k-eff-bounds", check := checkKEffBounds }]
+
+end Englib.Cert.Kinds.ResourcesNuclearKEff

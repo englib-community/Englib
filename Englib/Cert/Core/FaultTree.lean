@@ -171,3 +171,31 @@ def verifyFaultTreeJson (s : String) : Except String VerifiedFaultTree := do
   verifyFaultTree c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreFaultTree
+
+open Lean Englib.Cert
+
+/-- Checks `fault-tree` certificates. -/
+def checkFaultTree : KindCheck := .simple fun contents => do
+  let V ← verifyFaultTreeJson contents
+  let hi := (FaultTree.bounds V.indep V.p V.t).2
+  pure ("probability-bounded",
+    s!"  (the top event's probability is at most {showDecUp hi 12}, within the limit \
+      {showDec V.limit 12}; {if V.indep then "independent basic events" else
+        "no independence assumed"}; {V.singleText}); ",
+    ["the tree lists every way the system can fail (no missing event or path)",
+      "the probability ranges of the basic events are right, over the same period",
+      if V.indep then "the basic events are independent (no common cause)"
+      else "nothing (any dependence is covered)"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "fault-tree", check := checkFaultTree }]
+
+end Englib.Cert.Kinds.CoreFaultTree

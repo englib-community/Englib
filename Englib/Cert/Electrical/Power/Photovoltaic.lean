@@ -110,3 +110,25 @@ def verifyPVStringJson (s : String) : Except String VerifiedPVString := do
   verifyPVString c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectricalPowerPhotovoltaic
+
+open Lean Englib.Cert
+
+/-- Checks `pv-string` certificates. -/
+def checkPvString : KindCheck := .simple fun contents => do
+  let V ← verifyPVStringJson contents
+  pure ("within-limit",
+    s!"  ({V.n} modules, limit {V.vmax} V; ",
+    ["datasheet values", "coldest cell temperature on site"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "pv-string", check := checkPvString }]
+
+end Englib.Cert.Kinds.ElectricalPowerPhotovoltaic

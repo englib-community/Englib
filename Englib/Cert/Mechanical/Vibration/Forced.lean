@@ -134,3 +134,29 @@ def verifyForcedJson (s : String) : Except String VerifiedForced := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalVibrationForced
+
+open Lean Englib.Cert
+
+/-- Checks `forced-vibration` certificates. -/
+def checkForcedVibration : KindCheck := .custom fun kind contents report => do
+  match verifyForcedJson contents with
+  | .ok V =>
+    let om := toString V.cert.Ω
+    report true [("kind", kind), ("verdict", "amplitude-ok"), ("dofs", V.n), ("omega", om)]
+      (s!"  (amplitude ok: exact steady-state response at Ω = {om}, every displacement " ++
+        s!"within its limit at all times; dofs = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "forced-vibration", check := checkForcedVibration }]
+
+end Englib.Cert.Kinds.MechanicalVibrationForced

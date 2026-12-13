@@ -97,3 +97,31 @@ def verifyCoolingJson (s : String) : Except String VerifiedCooling := do
   verifyCooling c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ResourcesNuclearCoreCooling
+
+open Lean Englib.Cert
+
+/-- Checks `core-cooling` certificates. -/
+def checkCoreCooling : KindCheck := .custom fun kind contents report => do
+  match verifyCoolingJson contents with
+  | .ok V =>
+    let evidence := V.regulation.evidence.map fun r => s!"{r.identifier} {r.clause}"
+    report true [("kind", kind), ("verdict", "within-limits"),
+      ("country", V.regulation.country.code), ("law", V.regulation.name),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (within the limits of {V.regulation.country.code} {V.regulation.name}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "core-cooling", check := checkCoreCooling }]
+
+end Englib.Cert.Kinds.ResourcesNuclearCoreCooling

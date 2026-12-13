@@ -117,3 +117,31 @@ def verifySpringJson (s : String) : Except String VerifiedSpring := do
   verifySpring c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalMachineSpring
+
+open Lean Englib.Cert
+
+/-- Checks `spring` certificates. -/
+def checkSpring : KindCheck := .custom fun kind contents report => do
+  match verifySpringJson contents with
+  | .ok V =>
+    let evidence :=
+      ["allowed stress and correction factor", "repeated loads"]
+    report true [("kind", kind), ("verdict", "spring-ok"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (force up to {showShort V.data.force}; {springAdvice V.data}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "spring", check := checkSpring }]
+
+end Englib.Cert.Kinds.MechanicalMachineSpring

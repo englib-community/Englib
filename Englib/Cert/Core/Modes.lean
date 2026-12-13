@@ -215,3 +215,32 @@ def verifyFrequencyBandsJson (s : String) : Except String VerifiedFrequencyBands
   verifyFrequencyBands c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreModes
+
+open Lean Englib.Cert
+
+/-- Checks `frequency-bands` certificates. -/
+def checkFrequencyBands : KindCheck := .simple fun contents => do
+  let V ← verifyFrequencyBandsJson contents
+  let above := match V.above with
+    | some f => s!"every natural frequency is above {showDec f 6} Hz"
+    | none => "no lower limit asked"
+  let bands := V.bands.map fun (a, b) => s!"[{showDec a 6}, {showDecUp b 6}]"
+  pure ("frequencies-out-of-bands",
+    s!"  ({above}{if bands.isEmpty then "" else
+      s!"; none lies in {", ".intercalate bands} Hz"}; ",
+    ["K and M are the right model of the structure (stiffness, mass, supports)",
+      "the bands cover every exciting frequency, with margins",
+      "damping and nonlinear effects are not included"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "frequency-bands", check := checkFrequencyBands }]
+
+end Englib.Cert.Kinds.CoreModes

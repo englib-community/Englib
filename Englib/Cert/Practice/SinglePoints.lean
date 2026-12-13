@@ -350,3 +350,25 @@ def verifySinglePointsJson (s : String) : Except String VerifiedSinglePoints := 
   verifySinglePoints c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeSinglePoints
+
+open Lean Englib.Cert
+
+/-- Checks `single-points` certificates. -/
+def checkSinglePoints : KindCheck := .simple fun contents => do
+  let V ← verifySinglePointsJson contents
+  pure ("single-points-exact", s!"  ({V.text}; ",
+    ["the list of parts and links is complete", "a failed part stops carrying; it does not \
+      make new links"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "single-points", check := checkSinglePoints }]
+
+end Englib.Cert.Kinds.PracticeSinglePoints

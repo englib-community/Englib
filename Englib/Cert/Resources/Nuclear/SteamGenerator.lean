@@ -119,3 +119,30 @@ def verifySteamGeneratorJson (s : String) : Except String VerifiedSteamGenerator
   verifySteamGenerator c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ResourcesNuclearSteamGenerator
+
+open Lean Englib.Cert
+
+/-- Checks `steam-generator` certificates. -/
+def checkSteamGenerator : KindCheck := .custom fun kind contents report => do
+  match verifySteamGeneratorJson contents with
+  | .ok V =>
+    let evidence := ["in range, the model and its conductance are right"]
+    report true [("kind", kind), ("verdict", "enough-heat"), ("tests", V.tests.length),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (enough heat, in the range of {V.tests.length} tests; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "steam-generator", check := checkSteamGenerator }]
+
+end Englib.Cert.Kinds.ResourcesNuclearSteamGenerator

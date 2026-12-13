@@ -104,3 +104,25 @@ def verifyMotionProfileJson (s : String) : Except String VerifiedMotionProfile :
   verifyMotionProfile c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlMotionProfile
+
+open Lean Englib.Cert
+
+/-- Checks `motion-profile` certificates. -/
+def checkMotionProfile : KindCheck := .simple fun contents => do
+  let V ← verifyMotionProfileJson contents
+  pure ("within-time",
+    s!"  ({V.d} m; ",
+    ["speed and acceleration limits of the axis"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "motion-profile", check := checkMotionProfile }]
+
+end Englib.Cert.Kinds.ControlMotionProfile

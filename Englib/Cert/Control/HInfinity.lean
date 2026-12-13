@@ -152,3 +152,37 @@ def verifyBoundedRealJson (s : String) : Except String VerifiedBoundedReal := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlHInfinity
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-bounded-real` certificates. -/
+def checkDltiBoundedReal : KindCheck := .custom fun kind contents report => do
+  match verifyBoundedRealJson contents with
+  | .ok V =>
+    let g2 := V.cert.gamma2
+    let gamma := Float.sqrt (Float.ofInt g2.num / Float.ofNat g2.den)
+    report true [("kind", kind), ("verdict", "gain-bounded"), ("states", V.n),
+      ("inputs", V.m), ("outputs", V.p), ("gamma2", toString g2),
+      ("gammaApprox", toJson gamma)]
+      (s!"  (energy gain from w to z at most gamma, gamma^2 = {g2} (gamma ≈ {gamma}): " ++
+        s!"from rest, sum |z_k|^2 ≤ gamma^2 sum |w_k|^2 for every disturbance; " ++
+        s!"states = {V.n}, inputs = {V.m}, outputs = {V.p})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-bounded-real", check := checkDltiBoundedReal,
+    help :=
+      "  kind = dlti-bounded-real: energy gain (H-infinity) of x[k+1] = A x + B w, z = C x +" ++
+      " D w\n" ++
+      "                          is at most gamma (bounded-real lemma)\n" }]
+
+end Englib.Cert.Kinds.ControlHInfinity

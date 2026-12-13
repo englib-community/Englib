@@ -93,3 +93,25 @@ def verifyBreakEvenJson (s : String) : Except String VerifiedBreakEven := do
   verifyBreakEven c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.FinanceBreakEven
+
+open Lean Englib.Cert
+
+/-- Checks `break-even` certificates. -/
+def checkBreakEven : KindCheck := .simple fun contents => do
+  let V ← verifyBreakEvenJson contents
+  pure ("no-loss",
+    s!"  ({V.q} units; ",
+    ["prices and costs from the business plan"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "break-even", check := checkBreakEven }]
+
+end Englib.Cert.Kinds.FinanceBreakEven

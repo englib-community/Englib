@@ -365,3 +365,39 @@ def verifyPlateGoal (c : PlateErrorLit) : Except String (Option VerifiedPlateGoa
     throw "goal: the check failed"
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CorePlateError
+
+open Lean Englib.Cert
+
+/-- Checks `plate-error` certificates. -/
+def checkPlateError : KindCheck := .simple fun contents => do
+  let V ← verifyPlateErrorJson contents
+  let lit ← (Json.parse contents >>= fromJson? (α := PlateErrorLit))
+  let G ← verifyPlateGoal lit
+  let goal := match G with
+    | some G => s!"; for every exact solution, Σ ∫ weight · u lies in [{showDec G.lo 9}, \
+        {showDecUp G.hi 9}]"
+    | none => ""
+  pure ("error-bounded",
+    s!"  (the energy of the error of every exact solution, \
+      Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
+      on {V.P.N} × {V.P.M} cells{goal}); ",
+    ["the equation -a Δu + c u = f, its constants, its load and its edge conditions are the \
+        right model",
+      "the exact solution is smooth inside each cell (continuous second derivatives), with \
+        the same value and flow on both sides of each cell edge",
+      if lit.goal.isSome then "the dual problem (load = weight, held edges at 0) has an exact \
+        solution of the same kind"
+      else "the bound is on the energy of the error, not on the error at each point"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "plate-error", check := checkPlateError }]
+
+end Englib.Cert.Kinds.CorePlateError

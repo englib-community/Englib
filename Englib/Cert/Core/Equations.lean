@@ -300,3 +300,30 @@ def verifyEquationsJson (s : String) : Except String VerifiedEquations := do
   verifyEquations c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreEquations
+
+open Lean Englib.Cert
+
+/-- Checks `equations` certificates. -/
+def checkEquations : KindCheck := .simple fun contents => do
+  let V ← verifyEquationsJson contents
+  let ranges := V.hull.toList.map fun I => s!"[{showDec I.lo 9}, {showDecUp I.hi 9}]"
+  pure ("unique-solution-in-box",
+    s!"  (for every value of the parameters, exactly one solution in the box of its piece; {
+      V.boxes} box{if V.boxes = 1 then "" else "es"}; the unknowns lie in {
+      ", ".intercalate ranges}; ",
+    ["the equations are the right model",
+      "the parameter ranges cover the real values",
+      "a solution outside the boxes is not ruled out"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "equations", check := checkEquations }]
+
+end Englib.Cert.Kinds.CoreEquations

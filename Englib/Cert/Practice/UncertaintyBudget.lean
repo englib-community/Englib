@@ -168,3 +168,25 @@ def verifyUncertaintyBudgetJson (s : String) : Except String VerifiedUncertainty
   verifyUncertaintyBudget c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeUncertaintyBudget
+
+open Lean Englib.Cert
+
+/-- Checks `uncertainty-budget` certificates. -/
+def checkUncertaintyBudget : KindCheck := .simple fun contents => do
+  let V ← verifyUncertaintyBudgetJson contents
+  pure ("uncertainty-within-limit", s!"  ({uncertaintyAdvice V}; ",
+    ["every source of uncertainty is listed", "the sources are independent",
+      "each standard uncertainty is right (calibration certificates, resolution, ...)"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "uncertainty-budget", check := checkUncertaintyBudget }]
+
+end Englib.Cert.Kinds.PracticeUncertaintyBudget

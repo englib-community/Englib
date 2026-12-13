@@ -136,3 +136,25 @@ def verifyWetSteamJson (s : String) : Except String VerifiedWetSteam := do
   verifyWetSteam c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreWetSteam
+
+open Lean Englib.Cert
+
+/-- Checks `wet-steam` certificates. -/
+def checkWetSteam : KindCheck := .simple fun contents => do
+  let V ← verifyWetSteamJson contents
+  pure ("iapws-if97",
+    s!"  (wet steam at {V.T} K, dryness {V.x}; ",
+    ["the measured temperature and dryness"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "wet-steam", check := checkWetSteam }]
+
+end Englib.Cert.Kinds.CoreWetSteam

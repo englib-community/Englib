@@ -190,3 +190,24 @@ def verifyMachinesJson (s : String) : Except String VerifiedMachines := do
   verifyMachines c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ManufacturingCapability
+
+open Lean Englib.Cert
+
+/-- Checks `machines` certificates. -/
+def checkMachines : KindCheck := .simple fun contents => do
+  let V ← verifyMachinesJson contents
+  pure ("within-machine-limits", s!"  ({V.text}; ",
+    ["each machine's limits (from its maker or the shop)", "each part's values"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "machines", check := checkMachines }]
+
+end Englib.Cert.Kinds.ManufacturingCapability

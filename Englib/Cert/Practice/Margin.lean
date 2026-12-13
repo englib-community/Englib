@@ -93,3 +93,25 @@ def verifyCapacityJson (s : String) : Except String VerifiedCapacity := do
   verifyCapacity c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeMargin
+
+open Lean Englib.Cert
+
+/-- Checks `capacity` certificates. -/
+def checkCapacity : KindCheck := .simple fun contents => do
+  let V ← verifyCapacityJson contents
+  pure ("within-capacity",
+    s!"  ({V.n} items; ",
+    ["capacities from the design", "demands from the loads"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "capacity", check := checkCapacity }]
+
+end Englib.Cert.Kinds.PracticeMargin

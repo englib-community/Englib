@@ -130,3 +130,31 @@ def verifyFatigueJson (s : String) : Except String VerifiedFatigue := do
   verifyFatigue c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MaterialsFatigue
+
+open Lean Englib.Cert
+
+/-- Checks `fatigue` certificates. -/
+def checkFatigue : KindCheck := .custom fun kind contents report => do
+  match verifyFatigueJson contents with
+  | .ok V =>
+    let evidence := ["the curve is a safe one for this part (welds, corrosion, mean stress)",
+      "the history contains every load", "the damage rule (Palmgren-Miner) and its limit"]
+    report true [("kind", kind), ("verdict", "damage-within-limit"),
+      ("tests", V.tests.length), ("evidenceNeeded", toJson evidence)]
+      (s!"  (damage within {V.limit}, in the range of {V.tests.length} tests; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "fatigue", check := checkFatigue }]
+
+end Englib.Cert.Kinds.MaterialsFatigue

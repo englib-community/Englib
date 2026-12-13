@@ -305,3 +305,59 @@ def verifySOSRegionJson (s : String) : Except String VerifiedSOSRegion := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreDynamicsLyapunovSOS
+
+open Lean Englib.Cert
+
+/-- Checks `sos-lyapunov` certificates. -/
+def checkSosLyapunov : KindCheck := .custom fun kind contents report => do
+  match verifySOSLyapunovJson contents with
+  | .ok W =>
+    let alpha := toString W.cert.alpha
+    let eps := toString W.cert.eps
+    let verdict := if W.cert.alpha > 0 then "exponentially-stable" else "bounded"
+    report true [("kind", kind), ("verdict", verdict), ("states", W.n), ("alpha", alpha),
+      ("epsilon", eps), ("gramSizes", toJson [W.m₁, W.m₂])]
+      (s!"  ({verdict}: V(x(t)) ≤ exp(-2 alpha t) V(x(0)) and each state " ++
+        s!"x_i(t)^2 ≤ exp(-2 alpha t) V(x(0)) / epsilon, alpha = {alpha}, " ++
+        s!"epsilon = {eps}; polynomial V with {W.cert.V.length} terms; " ++
+        s!"states = {W.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- Checks `sos-region` certificates. -/
+def checkSosRegion : KindCheck := .custom fun kind contents report => do
+  match verifySOSRegionJson contents with
+  | .ok W =>
+    let alpha := toString W.cert.alpha
+    let eps := toString W.cert.eps
+    let level := toString W.cert.level
+    let verdict := if W.cert.alpha > 0 then "exponentially-stable-in-region"
+      else "bounded-in-region"
+    report true [("kind", kind), ("verdict", verdict), ("states", W.n), ("alpha", alpha),
+      ("epsilon", eps), ("level", level), ("gramSizes", toJson [W.m₁, W.m₂, W.m₃])]
+      (s!"  ({verdict}: every motion that starts with V(x(0)) < {level} stays there, " ++
+        s!"V(x(t)) ≤ exp(-2 alpha t) V(x(0)) and x_i(t)^2 ≤ exp(-2 alpha t) V(x(0)) / " ++
+        s!"epsilon, alpha = {alpha}, epsilon = {eps}; states = {W.n}; nothing is claimed " ++
+        "outside the region)")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "sos-lyapunov", check := checkSosLyapunov,
+    help :=
+      "  kind = sos-lyapunov: polynomial Lyapunov function for dx/dt = f(x), f polynomial\n" ++
+      "                          (sums of squares): every state bounded, or decaying\n" },
+  { kind := "sos-region", check := checkSosRegion,
+    help :=
+      "  kind = sos-region: polynomial Lyapunov function for dx/dt = f(x) inside a region\n" ++
+      "                          V(x) < level (region of attraction)\n" }]
+
+end Englib.Cert.Kinds.CoreDynamicsLyapunovSOS

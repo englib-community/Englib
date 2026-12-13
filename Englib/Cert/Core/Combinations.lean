@@ -113,3 +113,27 @@ def verifyCombinationsJson (s : String) : Except String VerifiedCombinations := 
   verifyCombinations c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreCombinations
+
+open Lean Englib.Cert
+
+/-- Checks `combinations` certificates. -/
+def checkCombinations : KindCheck := .simple fun contents => do
+  let V ← verifyCombinationsJson contents
+  pure ("all-combinations",
+    s!"  ({V.p} points, {V.a} actions; ",
+    ["effects from a linear analysis of the structure",
+      "factor ranges from the standard followed",
+      "capacities from the design checks"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "combinations", check := checkCombinations }]
+
+end Englib.Cert.Kinds.CoreCombinations

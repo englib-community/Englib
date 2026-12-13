@@ -88,3 +88,27 @@ def verifySparseSystemJson (s : String) : Except String VerifiedSparseSystem := 
   verifySparseSystem (← fromJson? (α := SparseSystemLit) j)
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreSparseSystem
+
+open Lean Englib.Cert
+
+/-- Checks `sparse-system` certificates. -/
+def checkSparseSystem : KindCheck := .simple fun contents => do
+  let V ← verifySparseSystemJson contents
+  pure ("error-bounded",
+    s!"  ({V.I.K.size} unknowns, {V.I.nnzK} entries in K, {V.I.nnzL} in the factor; \
+      stiffness at least {showDec V.μ 9}, error at most {showDecUp V.I.bound 9} in every \
+      entry; ",
+    ["the model K and f describe the real system"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "sparse-system", check := checkSparseSystem }]
+
+end Englib.Cert.Kinds.CoreSparseSystem

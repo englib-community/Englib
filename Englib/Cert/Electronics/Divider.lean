@@ -208,3 +208,28 @@ def verifyDividerJson (s : String) : Except String VerifiedDivider := do
   verifyDivider c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsDivider
+
+open Lean Englib.Cert
+
+/-- Checks `divider` certificates. -/
+def checkDivider : KindCheck := .simple fun contents => do
+  let V ← verifyDividerJson contents
+  let note ← match Lean.Json.parse contents >>= Lean.FromJson.fromJson? with
+    | .ok (c : DividerLit) => dividerSeriesNote c
+    | .error e => throw e
+  pure ("within-window",
+    s!"  ({V.Vs} V supply; {note}",
+    ["tolerances from the resistor datasheets"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "divider", check := checkDivider }]
+
+end Englib.Cert.Kinds.ElectronicsDivider

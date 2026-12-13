@@ -130,3 +130,25 @@ def verifyJoistsJson (s : String) : Except String VerifiedJoists := do
   verifyJoists c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilTimberJoist
+
+open Lean Englib.Cert
+
+/-- Checks `joists` certificates. -/
+def checkJoists : KindCheck := .simple fun contents => do
+  let V ← verifyJoistsJson contents
+  pure ("within-limit",
+    s!"  ({V.k} joists; ",
+    ["loads", "modulus of the timber grade", "sections"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "joists", check := checkJoists }]
+
+end Englib.Cert.Kinds.CivilTimberJoist

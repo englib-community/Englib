@@ -196,3 +196,25 @@ def verifyAvailabilityJson (s : String) : Except String VerifiedAvailability := 
   verifyAvailability c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeAvailability
+
+open Lean Englib.Cert
+
+/-- Checks `availability` certificates. -/
+def checkAvailability : KindCheck := .simple fun contents => do
+  let V ← verifyAvailabilityJson contents
+  pure ("available-enough", s!"  ({availabilityAdvice V}; ",
+    ["the MTBF and MTTR of each part (field data or datasheets)", "failures are independent \
+      and switching to a copy always works", "every part the system needs is listed"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "availability", check := checkAvailability }]
+
+end Englib.Cert.Kinds.PracticeAvailability

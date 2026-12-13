@@ -105,3 +105,26 @@ def verifyGradeJson (s : String) : Except String VerifiedGrade := do
   verifyGrade c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.AutomotiveGrade
+
+open Lean Englib.Cert
+
+/-- Checks `grade` certificates. -/
+def checkGrade : KindCheck := .simple fun contents => do
+  let V ← verifyGradeJson contents
+  pure ("climbs",
+    s!"  (grade {showShort V.s}; \
+      {(fun (f, xs) => adviseOk f xs V.F true "force needed") (gradeModel V.m V.g V.f V.s)}; ",
+    ["force at the wheels from the powertrain data", "rolling coefficient of the tyres"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "grade", check := checkGrade }]
+
+end Englib.Cert.Kinds.AutomotiveGrade

@@ -110,3 +110,26 @@ def verifyTorsionBoxJson (s : String) : Except String VerifiedTorsionBox := do
   verifyTorsionBox c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.AerospaceThinWall
+
+open Lean Englib.Cert
+
+/-- Checks `torsion-box` certificates. -/
+def checkTorsionBox : KindCheck := .simple fun contents => do
+  let V ← verifyTorsionBoxJson contents
+  pure ("within-allowable",
+    s!"  (wall {showShort V.t} m; {(fun (f, xs) => adviseOk f xs (V.τa / pascalsPerMPa) true
+      "shear stress in MPa") (torsionModel V.T V.A V.t)}; ",
+    ["allowed shear stress of the material", "torque from the load cases"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "torsion-box", check := checkTorsionBox }]
+
+end Englib.Cert.Kinds.AerospaceThinWall

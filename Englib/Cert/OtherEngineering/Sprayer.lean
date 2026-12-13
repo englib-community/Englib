@@ -104,3 +104,26 @@ def verifySprayerJson (s : String) : Except String VerifiedSprayer := do
   verifySprayer c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.OtherEngineeringSprayer
+
+open Lean Englib.Cert
+
+/-- Checks `sprayer` certificates. -/
+def checkSprayer : KindCheck := .simple fun contents => do
+  let V ← verifySprayerJson contents
+  pure ("within-rate",
+    s!"  ({showShort V.v} m/s; {(fun (f, xs) => adviseOk f xs (V.R * litresPerHectare) true
+      "rate in L/ha") (sprayerModel V.q V.v V.w)}; ",
+    ["nozzle flow measured on the sprayer", "largest rate from the product label"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "sprayer", check := checkSprayer }]
+
+end Englib.Cert.Kinds.OtherEngineeringSprayer

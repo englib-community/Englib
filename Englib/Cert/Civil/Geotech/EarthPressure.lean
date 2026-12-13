@@ -103,3 +103,25 @@ def verifyRetainingWallJson (s : String) : Except String VerifiedRetainingWall :
   verifyRetainingWall c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilGeotechEarthPressure
+
+open Lean Englib.Cert
+
+/-- Checks `retaining-wall` certificates. -/
+def checkRetainingWall : KindCheck := .simple fun contents => do
+  let V ← verifyRetainingWallJson contents
+  pure ("stable",
+    s!"  (factor {V.w.factor}; ",
+    ["soil tests", "friction under the base"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "retaining-wall", check := checkRetainingWall }]
+
+end Englib.Cert.Kinds.CivilGeotechEarthPressure

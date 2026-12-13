@@ -106,3 +106,25 @@ def verifyLandauerJson (s : String) : Except String VerifiedLandauer := do
   verifyLandauer c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.NanotechnologyLandauer
+
+open Lean Englib.Cert
+
+/-- Checks `landauer` certificates. -/
+def checkLandauer : KindCheck := .simple fun contents => do
+  let V ← verifyLandauerJson contents
+  pure ("enough-conductance",
+    s!"  ({V.N} channels; ",
+    ["transmissions measured or computed for the device"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "landauer", check := checkLandauer }]
+
+end Englib.Cert.Kinds.NanotechnologyLandauer

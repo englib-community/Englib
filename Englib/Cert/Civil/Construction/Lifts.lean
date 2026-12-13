@@ -222,3 +222,25 @@ def verifyLiftsJson (s : String) : Except String VerifiedLifts := do
   verifyLifts c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilConstructionLifts
+
+open Lean Englib.Cert
+
+/-- Checks `lifts` certificates. -/
+def checkLifts : KindCheck := .simple fun contents => do
+  let V ← verifyLiftsJson contents
+  pure ("within-load-chart", s!"  ({V.text}; ",
+    ["each crane's load chart, for its set-up (from the maker)", "each load, with hook block \
+      and rigging", "each radius, at its largest during the lift"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "lifts", check := checkLifts }]
+
+end Englib.Cert.Kinds.CivilConstructionLifts

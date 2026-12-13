@@ -103,3 +103,30 @@ def verifyFloatingJson (s : String) : Except String VerifiedFloating := do
   verifyFloating c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MaritimeFloating
+
+open Lean Englib.Cert
+
+/-- Checks `floating` certificates. -/
+def checkFloating : KindCheck := .custom fun kind contents report => do
+  match verifyFloatingJson contents with
+  | .ok V =>
+    let evidence := ["masses and their position", "calm water, fixed cargo"]
+    report true [("kind", kind), ("verdict", "stable"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (stable up to the tilt {V.barge.tilt}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "floating", check := checkFloating }]
+
+end Englib.Cert.Kinds.MaritimeFloating

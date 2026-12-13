@@ -371,3 +371,48 @@ def verifyLogicEquivalenceJson (s : String) :
   verifyLogicEquivalence c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsEquivalence
+
+open Lean Englib.Cert
+
+/-- Checks `logic-equivalence` certificates. -/
+def checkLogicEquivalence : KindCheck := .custom fun kind contents report => do
+  match verifyLogicEquivalenceJson contents with
+  | .ok (.inl V) =>
+    let evidence := ["the two netlists were read correctly from the designs (the \
+        extraction step)",
+      "the flip-flops of the two netlists are matched as given",
+      "timing, voltage levels and loading are not checked"]
+    report true [("kind", kind), ("verdict", "equivalent"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.L.gates.length} and {V.R.gates.length} gates, {V.L.nIn} inputs, " ++
+        s!"{V.L.nFF} flip-flops: the same outputs and next state for every input and " ++
+        s!"state, by a checked SAT proof of {V.proof.size} steps; " ++
+        s!"evidence still needed: {evidence})")
+  | .ok (.inr V) =>
+    let evidence := ["the two netlists were read correctly from the designs (the \
+        extraction step)",
+      "the flip-flops really start in the reset values given",
+      "timing, voltage levels and loading are not checked"]
+    report true [("kind", kind), ("verdict", "equivalent after reset"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.L.gates.length} and {V.R.gates.length} gates, {V.L.nFF} and " ++
+        s!"{V.R.nFF} flip-flops: the same outputs at every clock step after reset, for " ++
+        s!"every input sequence, by k-induction with k = {V.k}" ++
+        (if V.inv.isEmpty then "" else s!" and an invariant of {V.inv.length} clauses") ++
+        s!" (checked SAT proofs of " ++
+        s!"{V.pb.size} and {V.ps.size} steps); evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "logic-equivalence", check := checkLogicEquivalence }]
+
+end Englib.Cert.Kinds.ElectronicsEquivalence

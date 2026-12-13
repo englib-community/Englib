@@ -93,3 +93,25 @@ def verifyContourJson (s : String) : Except String VerifiedContour := do
   verifyContour c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.GeomaticContour
+
+open Lean Englib.Cert
+
+/-- Checks `contour` certificates. -/
+def checkContour : KindCheck := .simple fun contents => do
+  let V ← verifyContourJson contents
+  pure ("height-exact",
+    s!"  ({V.z} m; ",
+    ["surveyed heights of the two points"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "contour", check := checkContour }]
+
+end Englib.Cert.Kinds.GeomaticContour

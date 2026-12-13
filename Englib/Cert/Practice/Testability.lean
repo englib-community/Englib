@@ -194,3 +194,26 @@ def verifyTestabilityJson (s : String) : Except String VerifiedTestability := do
   verifyTestability c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeTestability
+
+open Lean Englib.Cert
+
+/-- Checks `testability` certificates. -/
+def checkTestability : KindCheck := .simple fun contents => do
+  let V ← verifyTestabilityJson contents
+  let nTests := ((Json.parse contents).toOption.bind fun j =>
+    (j.getObjValAs? (Array Json) "tests").toOption).map (·.size) |>.getD 0
+  pure ("every-fault-seen", s!"  ({testabilityAdvice V nTests}; ",
+    ["each test sees the faults listed for it (for example, shown by injecting each fault)"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "testability", check := checkTestability }]
+
+end Englib.Cert.Kinds.PracticeTestability

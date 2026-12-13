@@ -170,3 +170,25 @@ def verifyFitJson (s : String) : Except String VerifiedFit := do
   verifyFit c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalMachineFits
+
+open Lean Englib.Cert
+
+/-- Checks `fit` certificates. -/
+def checkFit : KindCheck := .simple fun contents => do
+  let V ← verifyFitJson contents
+  pure ("fit-within-limits", s!"  ({fitAdvice V}; ",
+    ["the clearance the design needs", "the parts are made within their tolerances",
+      "temperature and wear are allowed for in the clearance needed"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "fit", check := checkFit }]
+
+end Englib.Cert.Kinds.MechanicalMachineFits

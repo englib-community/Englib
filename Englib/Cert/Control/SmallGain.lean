@@ -152,3 +152,33 @@ def verifySmallGainJson (s : String) : Except String VerifiedSmallGain := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlSmallGain
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-small-gain` certificates. -/
+def checkDltiSmallGain : KindCheck := .simple fun contents => do
+  let V ← verifySmallGainJson contents
+  let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+  pure ("loop-gain-below-one",
+    s!"  (gains γ₁ ≤ {sq V.c₁.gamma2} and γ₂ ≤ {sq V.c₂.gamma2}, loop gain \
+      γ₁γ₂ ≤ {sq (V.c₁.gamma2 * V.c₂.gamma2)} < 1: the loop cannot build up energy, and from \
+      rest without outside inputs its outputs stay zero; ",
+    ["each model is the real system, or the second bounds every error the first leaves \
+        out (its gain from tests or a model of the neglected dynamics)",
+      "the loop has a solution (with direct feedthroughs in both systems)"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-small-gain", check := checkDltiSmallGain,
+    help :=
+      "  kind = dlti-small-gain: two systems in a loop, each with a proved energy gain,\n" ++
+      "                          gamma1 gamma2 < 1: the loop cannot build up energy\n" }]
+
+end Englib.Cert.Kinds.ControlSmallGain

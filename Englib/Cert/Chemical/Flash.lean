@@ -98,3 +98,30 @@ def verifyFlashJson (s : String) : Except String VerifiedFlash := do
   verifyFlash c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ChemicalFlash
+
+open Lean Englib.Cert
+
+/-- Checks `flash` certificates. -/
+def checkFlash : KindCheck := .custom fun kind contents report => do
+  match verifyFlashJson contents with
+  | .ok V =>
+    let evidence := ["equilibrium numbers at this temperature and pressure"]
+    report true [("kind", kind), ("verdict", "share-in-bracket"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  (share of vapour in [{V.feed.lo}, {V.feed.hi}]; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "flash", check := checkFlash }]
+
+end Englib.Cert.Kinds.ChemicalFlash

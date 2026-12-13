@@ -247,3 +247,25 @@ def verifyPotentialNetworkJson (s : String) : Except String VerifiedPotentialNet
   verifyPotentialNetwork c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CorePotentialNetwork
+
+open Lean Englib.Cert
+
+/-- Checks `potential-network` certificates. -/
+def checkPotentialNetwork : KindCheck := .simple fun contents => do
+  let V ← verifyPotentialNetworkJson contents
+  pure ("network-within-limits",
+    s!"  ({V.n} free nodes, {V.B} branches, error at most {showDecUp (V.ρ / (1 - V.q)) 9}; ",
+    ["the network is the right model of the system", "the conductances and sources are right"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "potential-network", check := checkPotentialNetwork }]
+
+end Englib.Cert.Kinds.CorePotentialNetwork

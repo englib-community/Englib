@@ -168,3 +168,25 @@ def verifyRadioDecayJson (s : String) : Except String VerifiedRadioDecay := do
   verifyRadioDecay c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ResourcesNuclearDecay
+
+open Lean Englib.Cert
+
+/-- Checks `radioactive-decay` certificates. -/
+def checkRadioactiveDecay : KindCheck := .simple fun contents => do
+  let V ← verifyRadioDecayJson contents
+  pure ("decayed-below-limit", s!"  ({V.text}; ",
+    ["the amounts at the start (measured or computed)", "the half-lives",
+      "no substance is made by the decay of another"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "radioactive-decay", check := checkRadioactiveDecay }]
+
+end Englib.Cert.Kinds.ResourcesNuclearDecay

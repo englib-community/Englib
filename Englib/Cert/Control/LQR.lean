@@ -194,3 +194,31 @@ def verifyLQRJson (s : String) : Except String VerifiedLQR := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ControlLQR
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-lqr` certificates. -/
+def checkDltiLqr : KindCheck := .simple fun contents => do
+  let V ← verifyLQRJson contents
+  pure ("near-optimal",
+    s!"  (the gain F is within the factor 1 + {exactText V.cert.gap} of the best: from every \
+      starting state x0 it costs at most x0' P x0, and no input that brings the state to \
+      rest costs less than x0' Pl x0; states = {V.n}, inputs = {V.m}; ",
+    ["the model A, B is the real plant (an uncertain plant needs a robust certificate)",
+      "the weights Q, R express what matters"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-lqr", check := checkDltiLqr,
+    help :=
+      "  kind = dlti-lqr: the state feedback u = F x costs at most x0' P x0 for the cost\n" ++
+      "                          sum of x'Qx + u'Ru, and at most 1 + gap times the best\n" }]
+
+end Englib.Cert.Kinds.ControlLQR

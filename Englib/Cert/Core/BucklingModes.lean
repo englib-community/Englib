@@ -344,3 +344,40 @@ def verifyBucklingModes (c : BucklingLit) : Except String (Option VerifiedBuckli
     throw "the check failed"
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreBucklingModes
+
+open Lean Englib.Cert
+
+/-- Checks `buckling` certificates. -/
+def checkBuckling : KindCheck := .simple fun contents => do
+  let V ← verifyBucklingJson contents
+  let lit ← (Json.parse contents >>= fromJson? (α := BucklingLit))
+  let W ← verifyBucklingModes lit
+  let modes := match W with
+    | some W => String.join (W.claims.map fun (c : ℕ × ℚ × ℚ) =>
+        s!"; buckling factor {c.1} lies in [{showDec c.2.1 4}, {showDecUp c.2.2 4})") ++
+      String.join (W.shapes.map fun (s : ℕ × ℚ × ℚ × (Fin W.n → ℚ) × ℚ) =>
+        s!"; buckled shape {s.1} has MAC at least {showDec s.2.2.2.2 9} with the true one")
+    | none => ""
+  pure ("stable-up-to-factor",
+    s!"  (stable for every load factor up to {showDec V.factor 4}{modes}{
+      if V.hasTrial then s!", not stable from {showDecUp (Englib.quadForm V.K V.x /
+        Englib.quadForm V.B V.x) 4}" else ""}{
+      if V.hasSecond then s!"; at factor {showDec V.level 4} the only displacement is within {
+        showDec V.limit 6}" else ""}; ",
+    ["K and KG are the right model of the structure",
+      "loads keep their direction (no follower loads)",
+      if V.hasSecond then "the load includes the imperfections; no yielding or large rotations"
+      else "imperfections and plasticity are checked separately"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "buckling", check := checkBuckling }]
+
+end Englib.Cert.Kinds.CoreBucklingModes

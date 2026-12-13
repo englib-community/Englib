@@ -210,3 +210,30 @@ def verifyDesignCodeJson (s : String) : Except String VerifiedDesignCode := do
   verifyDesignCode c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreDesignCode
+
+open Lean Englib.Cert
+
+/-- Checks `design-code` certificates. -/
+def checkDesignCode : KindCheck := .simple fun contents => do
+  let V ← verifyDesignCodeJson contents
+  let clauses := V.checks.map fun c => s!"{c.name} ({c.clause})"
+  pure ("complies-as-transcribed",
+    s!"  ({V.checks.length} checks of {V.ref.identifier}, {V.ref.edition}, hold for every \
+      input in range: {", ".intercalate clauses}); ",
+    [s!"NEEDS REVIEW: the formulas and constants are a faithful copy of the cited clauses of \
+        {V.ref.identifier} (Englib does not check this)",
+      "the text is in force for this case, place and date, and its scope covers the case",
+      "the input ranges cover the real case (materials, dimensions, loads)"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "design-code", check := checkDesignCode }]
+
+end Englib.Cert.Kinds.CoreDesignCode

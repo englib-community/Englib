@@ -274,3 +274,33 @@ def verifyPipeNetworkJson (s : String) : Except String VerifiedPipeNetwork := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CivilHydraulicPipeNetwork
+
+open Lean Englib.Cert
+
+/-- Checks `pipe-network` certificates. -/
+def checkPipeNetwork : KindCheck := .custom fun kind contents report => do
+  match verifyPipeNetworkJson contents with
+  | .ok V =>
+    let tol := toString V.tol
+    let supply := toString (∑ i, V.state.supply i)
+    let law := s!"{V.law.name} {V.law.version}"
+    report true [("kind", kind), ("verdict", "steady-state"), ("nodes", V.n),
+      ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply),
+      ("law", law)]
+      (s!"  (steady state: continuity exact, energy within {tol} per pipe " ++
+        s!"(head-loss law {law}); total supply = total demand = {supply}; nodes = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "pipe-network", check := checkPipeNetwork }]
+
+end Englib.Cert.Kinds.CivilHydraulicPipeNetwork

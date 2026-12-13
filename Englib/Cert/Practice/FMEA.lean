@@ -205,3 +205,25 @@ def verifyFmeaJson (s : String) : Except String VerifiedFmea := do
   verifyFmea c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeFMEA
+
+open Lean Englib.Cert
+
+/-- Checks `fmea` certificates. -/
+def checkFmea : KindCheck := .simple fun contents => do
+  let V ← verifyFmeaJson contents
+  pure ("complete-fmea", s!"  ({fmeaAdvice V}; ",
+    ["every way each part can fail is listed", "the ratings are right",
+      "each action works as rated"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "fmea", check := checkFmea }]
+
+end Englib.Cert.Kinds.PracticeFMEA

@@ -217,3 +217,32 @@ def verifyElectricCircuitJson (s : String) : Except String VerifiedElectricCircu
   verifyElectricCircuit c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectricalCircuitsNetwork
+
+open Lean Englib.Cert
+
+/-- Checks `circuit` certificates. -/
+def checkCircuit : KindCheck := .custom fun kind contents report => do
+  match verifyElectricCircuitJson contents with
+  | .ok V =>
+    let evidence := ["linear parts in steady state, at one frequency",
+      "resistances, reactances and sources are the right ones",
+      "the limits (peak values) are the right ones"]
+    report true [("kind", kind), ("verdict", "within-limits"), ("nodes", V.n),
+      ("branches", V.circuit.graph.numEdges), ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.circuit.graph.numEdges} currents and {V.n} voltages within the limits; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "circuit", check := checkCircuit }]
+
+end Englib.Cert.Kinds.ElectricalCircuitsNetwork

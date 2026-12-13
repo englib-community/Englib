@@ -157,3 +157,29 @@ def verifyDecayJson (s : String) : Except String VerifiedDecay := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalVibrationDecay
+
+open Lean Englib.Cert
+
+/-- Checks `vibration-decay` certificates. -/
+def checkVibrationDecay : KindCheck := .custom fun kind contents report => do
+  match verifyDecayJson contents with
+  | .ok V =>
+    let al := toString V.cert.alpha
+    report true [("kind", kind), ("verdict", "decays"), ("dofs", V.n), ("alpha", al)]
+      (s!"  (decays: every free vibration decays at least like exp(-{al} t); " ++
+        s!"dofs = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "vibration-decay", check := checkVibrationDecay }]
+
+end Englib.Cert.Kinds.MechanicalVibrationDecay

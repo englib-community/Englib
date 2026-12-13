@@ -122,3 +122,31 @@ def verifyJointGroupJson (s : String) : Except String VerifiedJointGroup := do
   verifyJointGroup c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalMachineGroup
+
+open Lean Englib.Cert
+
+/-- Checks `joint-group` certificates. -/
+def checkJointGroup : KindCheck := .custom fun kind contents report => do
+  match verifyJointGroupJson contents with
+  | .ok V =>
+    let evidence :=
+      ["load and allowed stress", "a rigid plate"]
+    report true [("kind", kind), ("verdict", "joint-ok"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.n} pieces, stress at most {V.allowed}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "joint-group", check := checkJointGroup }]
+
+end Englib.Cert.Kinds.MechanicalMachineGroup

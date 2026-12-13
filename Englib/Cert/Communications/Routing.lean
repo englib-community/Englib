@@ -117,3 +117,25 @@ def verifyRouteJson (s : String) : Except String VerifiedRoute := do
   verifyRoute c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CommunicationsRouting
+
+open Lean Englib.Cert
+
+/-- Checks `route` certificates. -/
+def checkRoute : KindCheck := .simple fun contents => do
+  let V ← verifyRouteJson contents
+  pure ("shortest-route",
+    s!"  (length {Englib.Routing.Network.length V.route}; ",
+    ["the links and their lengths"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "route", check := checkRoute }]
+
+end Englib.Cert.Kinds.CommunicationsRouting

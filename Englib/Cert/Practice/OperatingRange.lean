@@ -167,3 +167,25 @@ def verifyOperatingRangeJson (s : String) : Except String VerifiedOperatingRange
   verifyOperatingRange c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.PracticeOperatingRange
+
+open Lean Englib.Cert
+
+/-- Checks `operating-range` certificates. -/
+def checkOperatingRange : KindCheck := .simple fun contents => do
+  let V ← verifyOperatingRangeJson contents
+  pure ("rated-for-environment", s!"  ({V.parts} parts, {V.pairs.length} ratings checked, each \
+    covering its place; least room: {V.tightest}; ",
+    ["ratings from the datasheets", "the conditions of each place (measured or specified)"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "operating-range", check := checkOperatingRange }]
+
+end Englib.Cert.Kinds.PracticeOperatingRange

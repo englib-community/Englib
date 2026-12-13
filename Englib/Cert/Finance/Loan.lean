@@ -98,3 +98,25 @@ def verifyLoanJson (s : String) : Except String VerifiedLoan := do
   verifyLoan c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.FinanceLoan
+
+open Lean Englib.Cert
+
+/-- Checks `loan` certificates. -/
+def checkLoan : KindCheck := .simple fun contents => do
+  let V ← verifyLoanJson contents
+  pure ("repaid",
+    s!"  ({V.n} payments; ",
+    ["loan contract"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "loan", check := checkLoan }]
+
+end Englib.Cert.Kinds.FinanceLoan

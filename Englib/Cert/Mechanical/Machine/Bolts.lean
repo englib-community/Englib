@@ -203,3 +203,25 @@ def verifyBoltsJson (s : String) : Except String VerifiedBolts := do
   verifyBolts c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.MechanicalMachineBolts
+
+open Lean Englib.Cert
+
+/-- Checks `bolts` certificates. -/
+def checkBolts : KindCheck := .simple fun contents => do
+  let V ← verifyBoltsJson contents
+  pure ("bolts-hold", s!"  ({boltsAdvice V}; ",
+    ["the bolts bought match their catalog size and class", "tension only, shared equally",
+      "the safety factor from the rule followed"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "bolts", check := checkBolts }]
+
+end Englib.Cert.Kinds.MechanicalMachineBolts

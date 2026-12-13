@@ -210,3 +210,29 @@ def verifyModalCombinationJson (s : String) : Except String VerifiedModalCombina
   verifyModalCombination c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreModalCombination
+
+open Lean Englib.Cert
+
+/-- Checks `modal-combination` certificates. -/
+def checkModalCombination : KindCheck := .simple fun contents => do
+  let V ← verifyModalCombinationJson contents
+  pure ("bounds-exact",
+    s!"  ({V.responses.length} combined values by {if V.cqc then "CQC" else "SRSS"} lie \
+      between their claimed bounds; ",
+    ["the peak of each mode, from a response spectrum (checked elsewhere)",
+      "that the rule estimates the peak of the total response (random vibration theory)"] ++
+      (if V.cqc then ["one damping ratio for all modes; Der Kiureghian's (1981) correlation"]
+       else ["the modes are well apart (SRSS ignores their correlation)"]))
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "modal-combination", check := checkModalCombination }]
+
+end Englib.Cert.Kinds.CoreModalCombination

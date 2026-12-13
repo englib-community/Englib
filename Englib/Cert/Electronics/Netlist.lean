@@ -543,3 +543,56 @@ def verifyLogicSchematicJson (s : String) : Except String VerifiedLogicSchematic
   verifyLogicSchematic c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsNetlist
+
+open Lean Englib.Cert
+
+/-- Checks `logic-schematic` certificates. -/
+def checkLogicSchematic : KindCheck := .custom fun kind contents report => do
+  match verifyLogicSchematicJson contents with
+  | .ok V =>
+    let tableNote := if V.complete then "the table lists every input and state, so \
+        the schematic does exactly what it says"
+      else "the table rows checked are those given; the table does not list every input"
+    let timingNote := match V.timing with
+      | some t => match t.holdCheck with
+        | some _ => "clock skew and glitches are not checked; the gate delays come from \
+            the data sheets"
+        | none => "hold times are not checked (no shortest delays given); clock skew and \
+            glitches are not checked; the gate delays come from the data sheets"
+      | none => "timing is not checked (no timing data)"
+    let evidence := ["the gates and nets were read correctly from the schematic (the \
+        extraction step)", timingNote, "voltage levels and loading are not checked",
+      tableNote]
+    let fan := match V.maxFanout with
+      | some m => s!"fan-out at most {m}"
+      | none => "fan-out not checked"
+    let tim := match V.timing with
+      | some t => s!", latest flip-flop input at {showDec t.worst 3} for a period of " ++
+          s!"{showDec t.period 3} and set-up {showDec t.setup 3}" ++
+          (match t.holdCheck with
+            | some hd => s!", earliest change at {showDec hd.first 3} for a hold of " ++
+                s!"{showDec hd.hold 3}"
+            | none => "")
+      | none => ""
+    report true [("kind", kind), ("verdict", "driven-loop-free-table-holds"),
+      ("rows", toJson V.rows.length), ("complete", toJson V.complete),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.C.gates.length} gates, {V.C.nFF} flip-flops: one driver per net, no " ++
+        s!"loop without a flip-flop, {fan}, {V.rows.length} table rows hold" ++
+        s!"{if V.complete then " (complete)" else ""}{tim}; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "logic-schematic", check := checkLogicSchematic }]
+
+end Englib.Cert.Kinds.ElectronicsNetlist

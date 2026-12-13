@@ -205,3 +205,39 @@ def verifyDwellTimeJson (s : String) : Except String VerifiedDwellTime := do
 end Parse
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreDynamicsLyapunovDwellTime
+
+open Lean Englib.Cert
+
+/-- Checks `dlti-dwell-time` certificates. -/
+def checkDltiDwellTime : KindCheck := .custom fun kind contents report => do
+  match verifyDwellTimeJson contents with
+  | .ok V =>
+    let c := V.cert
+    let theta := c.theta
+    let approx (r : ℚ) : Float := Float.ofInt r.num / Float.ofNat r.den
+    report true [("kind", kind), ("verdict", "stable-with-dwell-time"), ("states", V.n),
+      ("modes", V.m), ("dwell", c.dwell), ("lambda", toString c.lam),
+      ("jump", toString c.jump), ("theta", toString theta),
+      ("thetaApprox", toJson (approx theta))]
+      (s!"  (stable when any two switches are at least {c.dwell} steps apart: " ++
+        s!"V(x_k) ≤ jump · theta^(k/{c.dwell}) V(x_0), theta = jump·lambda^{c.dwell} ≈ " ++
+        s!"{approx theta}, lambda = {c.lam}, jump = {c.jump}; modes = {V.m}, " ++
+        s!"states = {V.n})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "dlti-dwell-time", check := checkDltiDwellTime,
+    help :=
+      "  kind = dlti-dwell-time: x[k+1] = A_s(k) x[k] decays whenever any two switches are at\n" ++
+      "                          least dwell steps apart (one Lyapunov matrix per mode)\n" }]
+
+end Englib.Cert.Kinds.CoreDynamicsLyapunovDwellTime

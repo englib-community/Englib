@@ -135,3 +135,30 @@ def verifyLogicJson (s : String) : Except String VerifiedLogic := do
   verifyLogic c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ElectronicsLogic
+
+open Lean Englib.Cert
+
+/-- Checks `logic` certificates. -/
+def checkLogic : KindCheck := .custom fun kind contents report => do
+  match verifyLogicJson contents with
+  | .ok V =>
+    let evidence := ["the circuits are the ones built", "delays"]
+    report true [("kind", kind), ("verdict", "same-outputs"),
+      ("evidenceNeeded", toJson evidence)]
+      (s!"  ({V.data.inputs} inputs; " ++
+        s!"evidence still needed: {evidence})")
+  | .error e =>
+    report false [("kind", kind), ("error", e)] s!": {e}"
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "logic", check := checkLogic }]
+
+end Englib.Cert.Kinds.ElectronicsLogic

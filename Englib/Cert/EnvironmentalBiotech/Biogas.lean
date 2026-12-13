@@ -91,3 +91,25 @@ def verifyBiogasJson (s : String) : Except String VerifiedBiogas := do
   verifyBiogas c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.EnvironmentalBiotechBiogas
+
+open Lean Englib.Cert
+
+/-- Checks `biogas` certificates. -/
+def checkBiogas : KindCheck := .simple fun contents => do
+  let V ← verifyBiogasJson contents
+  pure ("enough-energy",
+    s!"  ({V.VS} kg fed; ",
+    ["methane yield measured on the feed"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "biogas", check := checkBiogas }]
+
+end Englib.Cert.Kinds.EnvironmentalBiotechBiogas

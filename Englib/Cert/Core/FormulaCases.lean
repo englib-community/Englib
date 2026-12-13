@@ -489,3 +489,29 @@ def verifyFormulaCasesJson (s : String) : Except String VerifiedFormulaCases := 
   verifyFormulaCases c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreFormulaCases
+
+open Lean Englib.Cert
+
+/-- Checks `formula-cases` certificates. -/
+def checkFormulaCases : KindCheck := .simple fun contents => do
+  let V ← verifyFormulaCasesJson contents
+  pure ("table-exact",
+    s!"  ({V.cases.length} cases: exactly one applies at every point of the domain; each \
+      formula has a range on its region{if V.monotone.isEmpty then "" else
+        s!"; {V.monotone.length} monotonicity claims hold"}{if V.joins.isEmpty then "" else
+        s!"; {V.joins.length} joins within their tolerance"}; ",
+    ["that the cases and formulas are a faithful copy of the rule cited (review by a \
+        qualified person)", "that the domain covers the real cases"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "formula-cases", check := checkFormulaCases }]
+
+end Englib.Cert.Kinds.CoreFormulaCases

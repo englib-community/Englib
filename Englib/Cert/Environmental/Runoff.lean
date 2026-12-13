@@ -97,3 +97,25 @@ def verifyRunoffJson (s : String) : Except String VerifiedRunoff := do
   verifyRunoff c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.EnvironmentalRunoff
+
+open Lean Englib.Cert
+
+/-- Checks `runoff` certificates. -/
+def checkRunoff : KindCheck := .simple fun contents => do
+  let V ← verifyRunoffJson contents
+  pure ("within-limit",
+    s!"  ({V.n} surfaces; ",
+    ["runoff coefficients from the method followed", "limit from the drainage rule"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "runoff", check := checkRunoff }]
+
+end Englib.Cert.Kinds.EnvironmentalRunoff

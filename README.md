@@ -216,8 +216,9 @@ ordinary files; `allowNonModules = true` allows them.
 **Checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
 prebuilt `.olean` files. It handles every kind. The checker's code lives in
 `Englib/Cert/Check.lean`, which `lake build` compiles once; `CheckCert.lean` only calls it, so a
-run starts in a few seconds. `lake build englib-check` compiles the same checker, Mathlib's
-code included, to one native program (about 12 minutes on a 4-core runner with Mathlib's cache);
+run starts in a few seconds. Each checker module lists its own kinds and their handlers; the
+generated `Englib/Cert/Registry.lean` joins them. `lake build englib-check` compiles the same
+checker, Mathlib's code included, to one native program (about 12 minutes on a 4-core runner with Mathlib's cache);
 it needs no Lean or `.olean` file to run, and is what the container image holds (about 130 MB).
 
 For large models, `lake build englib-check-fast` builds a native program (`FastCheck.lean`) for

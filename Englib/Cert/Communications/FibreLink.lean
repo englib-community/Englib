@@ -109,3 +109,25 @@ def verifyFibreJson (s : String) : Except String VerifiedFibre := do
   verifyFibre c
 
 end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CommunicationsFibreLink
+
+open Lean Englib.Cert
+
+/-- Checks `fibre` certificates. -/
+def checkFibre : KindCheck := .simple fun contents => do
+  let V ← verifyFibreJson contents
+  pure ("link-works",
+    s!"  ({V.L} km; ",
+    ["measured losses", "datasheet of the receiver"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "fibre", check := checkFibre }]
+
+end Englib.Cert.Kinds.CommunicationsFibreLink
