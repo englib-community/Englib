@@ -10,35 +10,28 @@
 
 FROM debian:bookworm-slim AS build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl git python3 \
+ && apt-get install -y --no-install-recommends binutils ca-certificates curl git \
  && rm -rf /var/lib/apt/lists/*
 ENV PATH=/root/.elan/bin:$PATH
 WORKDIR /englib
 COPY . .
-# One step, so that the image layers never hold the whole Mathlib cache: build the checker,
-# keep only the files it loads (scripts/prune_checker.py), then move the toolchain to /opt/lean.
+# The checker compiled to one native program (lakefile.toml, `englib-check`): its C code and that
+# of every module it imports, Mathlib's included, linked with Lean's runtime. It reads no `.olean`
+# file when it runs, so the image holds only this program, its licence files and a C library.
 RUN curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
       | sh -s -- -y --default-toolchain none \
  && lake exe cache get \
- && lake build Englib.Cert.Check \
- && lake env lean --run scripts/CheckerModules.lean > /tmp/modules.txt \
- && python3 scripts/prune_checker.py /tmp/modules.txt "$(lean --print-prefix)" \
- && cp -a "$(lean --print-prefix)" /opt/lean \
- && find . -mindepth 1 -maxdepth 1 ! -name .lake ! -name CheckCert.lean ! -name scripts \
-      ! -name LICENSE ! -name NOTICE ! -name DISCLAIMER.md -exec rm -rf {} + \
- && find scripts -mindepth 1 ! -name englib-check -exec rm -rf {} + \
- && rm -rf /root/.elan /root/.cache \
- && chmod -R a+rX /englib /opt/lean
+ && lake build englib-check \
+ && mkdir -p /out \
+ && strip -o /out/englib-check .lake/build/bin/englib-check \
+ && cp LICENSE NOTICE DISCLAIMER.md /out/
 
-FROM debian:bookworm-slim
+FROM gcr.io/distroless/cc-debian12:nonroot
 ARG ENGLIB_COMMIT=""
 LABEL org.opencontainers.image.source="https://github.com/englib-community/Englib" \
       org.opencontainers.image.description="Englib certificate checker (Lean 4)" \
       org.opencontainers.image.licenses="Apache-2.0"
-COPY --from=build /opt/lean /opt/lean
-COPY --from=build /englib /englib
-ENV LEAN=/opt/lean/bin/lean \
-    ENGLIB_COMMIT=$ENGLIB_COMMIT
-USER 65534:65534
+COPY --from=build /out /englib
+ENV ENGLIB_COMMIT=$ENGLIB_COMMIT
 WORKDIR /work
-ENTRYPOINT ["/englib/scripts/englib-check"]
+ENTRYPOINT ["/englib/englib-check"]

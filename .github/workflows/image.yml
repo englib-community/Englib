@@ -19,7 +19,7 @@ jobs:
   image:
     name: Build, test and (for a release) publish the checker image
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 330
     permissions:
       contents: read
       packages: write
@@ -28,7 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The build needs the Mathlib cache (about 7 GB) besides the toolchain.
+      # The build needs the Mathlib cache (about 7 GB) and the compiled C of every module the checker
+      # imports.
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL

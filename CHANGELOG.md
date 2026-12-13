@@ -48,8 +48,9 @@ All notable changes to Englib are documented here. The format follows
   standard's test messages), the Englib version and commit, the Lean version, and the Lean
   function and type (its proofs) that the verdict rests on, so a signed record can tie a
   verdict to one exact file and one exact checker.
-- The checker as a container image (`Dockerfile`, `scripts/prune_checker.py`, which keeps only
-  the files the checker loads): `.github/workflows/image.yml` builds it, checks every example
+- The checker as a container image (`Dockerfile`): the whole checker compiled to one native
+  program (`lake build englib-check`), which needs no Lean, Mathlib or `.olean` file when it
+  runs, on a minimal base image. `.github/workflows/image.yml` builds it, checks every example
   certificate with it, and publishes it for each release as
   `ghcr.io/englib-community/englib-check:<version>`. Python `check(certs, image=...)` (or
   `ENGLIB_IMAGE`) runs it, with only `docker` or `podman` installed.

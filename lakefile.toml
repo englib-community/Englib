@@ -44,3 +44,11 @@ globs = ["Tests.+"]
 [[lean_exe]]
 name = "englib-check-fast"
 root = "FastCheck"
+
+# The whole checker as one native program (CheckCert.lean), for the container image: it needs no
+# Lean, Mathlib or `.olean` file when it runs. Building it compiles the C code of every module the
+# checker imports (Mathlib's comes with `lake exe cache get`), so it is left to
+# .github/workflows/image.yml; `scripts/englib-check` runs the same code in the interpreter.
+[[lean_exe]]
+name = "englib-check"
+root = "CheckCert"
