@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/downstream-recovery.schema.json",
+  "title": "Englib downstream-recovery certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "yields",
+    "minOverall"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "downstream-recovery"
+    },
+    "minOverall": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest overall yield claimed (a fraction)."
+    },
+    "yields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Yields of the steps, fractions."
+    }
+  }
+}

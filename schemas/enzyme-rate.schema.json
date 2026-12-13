@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/enzyme-rate.schema.json",
+  "title": "Englib enzyme-rate certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "vmax",
+    "km",
+    "substrate",
+    "minRate"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "enzyme-rate"
+    },
+    "vmax": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Maximum rate."
+    },
+    "km": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Michaelis constant (same unit as the substrate)."
+    },
+    "substrate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Substrate concentration."
+    },
+    "minRate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest rate claimed (same unit as vmax)."
+    }
+  }
+}
