@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/gas-heating.schema.json",
+  "title": "Englib gas-heating certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "composition",
+    "flow",
+    "t1",
+    "t2",
+    "heat",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "gas-heating"
+    },
+    "composition": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "gas",
+          "fraction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gas": {
+            "enum": [
+              "N2",
+              "O2",
+              "Ar",
+              "CO2",
+              "H2O",
+              "CO",
+              "H2",
+              "CH4"
+            ],
+            "description": "Chemical formula."
+          },
+          "fraction": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Mole fraction (the fractions add up to 1)."
+          }
+        }
+      }
+    },
+    "flow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Molar flow, mol/s."
+    },
+    "t1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Inlet temperature, K."
+    },
+    "t2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Outlet temperature, K."
+    },
+    "heat": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Heat claimed, W (negative when cooled)."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Tolerance on the heat, W."
+    },
+    "p1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Inlet pressure, any unit (optional, with p2, entropy, entropyTolerance)."
+    },
+    "p2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Outlet pressure, same unit."
+    },
+    "entropy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Entropy change claimed, W/K."
+    },
+    "entropyTolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Tolerance on the entropy change, W/K."
+    }
+  }
+}

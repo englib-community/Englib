@@ -11,6 +11,8 @@ Each module's docstring says what it proves and what it does not; the generated
 | Your question | Core module | Kinds to copy (checker in `Englib/Cert/Core/`, or in `Englib/Cert/` when a field is named) |
 |---|---|---|
 | Does a formula hold for every input in its range? | `Core.Formula`, `Core.Formula.Slope`, `Core.Formula.MeanValue`, `Core.Formula.Pin` | `robust` (`Formula/Robust`) |
+| What heat or entropy change does a gas mixture have between two temperatures? | `Core.Gas`, `Core.Gas.Mixture` | `gas-heating` (`Gas/Mixture`) |
+| How uncertain is a result computed from measured inputs (GUM)? | `Core.Formula.Uncertainty` | `measurement-uncertainty` (`Formula/Uncertainty`) |
 | Does exactly one case of a table of rules apply everywhere? | `Core.Formula.CaseTable` | `formula-cases` (`Formula/Cases`) |
 | Does one equation have a root in a range (and only one)? | `Core.Equations.Root`, `Core.Formula.Derivative` | `root` (`Equations/Root`) |
 | Do several nonlinear equations have exactly one solution near the program's answer? | `Core.Equations.Krawczyk` | `equations` (`Equations/Systems`); a field's own equations built by the checker: `ac-power-flow` (`Electrical/Power/PowerFlow`) |
