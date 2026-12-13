@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/flame-temperature.schema.json",
+  "title": "Englib flame-temperature certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "fuel",
+    "airRatio",
+    "nitrogenPerOxygen",
+    "inletTemperature",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "flame-temperature"
+    },
+    "airRatio": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Air supplied over the air needed (at least 1)."
+    },
+    "nitrogenPerOxygen": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Moles of N2 per mole of O2 in the air."
+    },
+    "inletTemperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Temperature of the fuel and air coming in, K."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lowest flame temperature claimed, K."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest flame temperature claimed, K."
+    },
+    "fuel": {
+      "enum": [
+        "CH4",
+        "H2",
+        "CO"
+      ],
+      "description": "The fuel."
+    }
+  }
+}

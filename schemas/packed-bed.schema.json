@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/packed-bed.schema.json",
+  "title": "Englib packed-bed certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "viscosity",
+    "density",
+    "voidFraction",
+    "particleDiameter",
+    "speed",
+    "length",
+    "maxPressureDrop"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "packed-bed"
+    },
+    "viscosity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Viscosity of the fluid, Pa·s."
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Density of the fluid, kg/m³."
+    },
+    "voidFraction": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Void fraction of the bed."
+    },
+    "particleDiameter": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Particle diameter, m."
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Superficial speed, m/s (the highest of the operation)."
+    },
+    "length": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Bed length along the flow, m."
+    },
+    "maxPressureDrop": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest pressure drop claimed, Pa."
+    }
+  }
+}

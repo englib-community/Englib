@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/reactor-conversion.schema.json",
+  "title": "Englib reactor-conversion certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "reactor",
+    "rateConstant",
+    "residenceTime",
+    "minConversion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "reactor-conversion"
+    },
+    "rateConstant": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "First order rate constant, 1/s."
+    },
+    "residenceTime": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Total residence time, s."
+    },
+    "minConversion": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest conversion claimed (a fraction)."
+    },
+    "reactor": {
+      "enum": [
+        "tanks",
+        "plug"
+      ],
+      "description": "Equal stirred tanks in a row, or a tube (plug flow)."
+    },
+    "tanks": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of equal tanks (for tanks; 1 by default)."
+    }
+  }
+}
