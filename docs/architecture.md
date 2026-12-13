@@ -107,3 +107,29 @@ For a kernel-level guarantee on a specific design, state
 `theorem my_design_valid : mySol.Valid := by decide +kernel` over typed data
 (see the files of `Tests/`). A code generator that emits such a Lean file from
 a certificate is on the roadmap.
+
+## Build and checker
+
+**SciLean.** Its `master` currently targets Lean `v4.28.0-rc1` and needs a
+system BLAS (`libopenblas-dev`). Lean packages must share one toolchain, so
+it cannot be combined with Mathlib `v4.36.0` today. The control modules use
+Mathlib's `Matrix`; a bridge is planned ([roadmap](roadmap.md)).
+
+**Module system.** Like Mathlib, every Englib file is a module (`module`, `public import`). Each
+file opens `@[expose] public section`, so other files see the bodies of its definitions: `decide`
+and the certificate checkers compute with them. Tests, `CheckCert.lean` and the scripts are
+ordinary files; `allowNonModules = true` allows them.
+
+**Checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
+prebuilt `.olean` files. It handles every kind. The checker's code lives in
+`Englib/Cert/Check.lean`, which `lake build` compiles once; `CheckCert.lean` only calls it, so a
+run starts in a few seconds. Each checker module lists its own kinds and their handlers; the
+generated `Englib/Cert/Registry.lean` joins them. `lake build englib-check` compiles the same
+checker, Mathlib's code included, to one native program (about 12 minutes on a 4-core runner with Mathlib's cache);
+it needs no Lean or `.olean` file to run, and is what the container image holds (about 130 MB).
+
+For large models, `lake build englib-check-fast` builds a native program (`FastCheck.lean`) for
+the kinds that need much computing (today `sparse-system`). Their checks are written in files
+that import no Mathlib, so this program builds in about a minute and runs many times faster.
+The proofs about the same functions are in Englib (for example
+`Englib.SparseSolve.solveOk_sound`).

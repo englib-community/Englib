@@ -76,6 +76,8 @@ Actions for full runs.
   registry), schema (shared pieces from `schemas/common.schema.json`), its page
   `docs/kinds/<kind>.md` (title, then the table `| `kind` | Claim |`; `regen.py` lists it),
   Python producer, valid and invalid examples.
+- `README.md` and `examples/README.md` stay small: general text only, no entry per module, kind
+  or example.
 - Every change: a fragment in `changelog.d/` (never edit `CHANGELOG.md` by hand between releases).
 - Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
   and `CHANGELOG.md` (`python3 scripts/changelog.py --release X.Y.Z` assembles the fragments);

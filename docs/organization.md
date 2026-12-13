@@ -147,6 +147,9 @@ checker section, schema, page in `docs/kinds/`, Python module, examples and a no
 | `docs/examples-by-problem.md` | each example's `Question:` and `Topic:` | `examples_index.py` |
 | `CHANGELOG.md` (at a release) | `changelog.d/*.md` | `changelog.py --release` |
 
+`README.md` and `examples/README.md` hold general text only: no entry per module, kind or
+example (those live in their own files and the generated pages).
+
 Run `python3 scripts/regen.py` after any change (CI runs it with `--check`). After a merge
 conflict in a generated file, take either side and run it again: never resolve one by hand.
 

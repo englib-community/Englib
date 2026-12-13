@@ -49,8 +49,8 @@ The [daily usage guide](docs/daily-usage.md) shows more everyday problems, each 
 - a building that must not sway or vibrate too much;
 - a tank that must not overflow.
 
-[Examples by problem](docs/examples-by-problem.md) lists about 240 more, each as the question it
-answers: "Does a car stop in time?", "Is a shaft strong enough in torsion?", "Does a heat pump
+[Examples by problem](docs/examples-by-problem.md) lists more than 200 others, each as the
+question it answers: "Does a car stop in time?", "Is a shaft strong enough in torsion?", "Does a heat pump
 heat a house on a cold day?"
 
 Larger problems (whole trusses, water networks, power grids, reactors) have their own
@@ -203,29 +203,8 @@ Your project must use the same Lean version as Englib: copy its
 | Physlib | `v4.36.0` (units only: three small files are built) |
 | SciLean | not yet (see below) |
 
-**SciLean.** Its `master` currently targets Lean `v4.28.0-rc1` and needs a
-system BLAS (`libopenblas-dev`). Lean packages must share one toolchain, so
-it cannot be combined with Mathlib `v4.36.0` today. The control modules use
-Mathlib's `Matrix`; a bridge is planned ([roadmap](docs/roadmap.md)).
-
-**Module system.** Like Mathlib, every Englib file is a module (`module`, `public import`). Each
-file opens `@[expose] public section`, so other files see the bodies of its definitions: `decide`
-and the certificate checkers compute with them. Tests, `CheckCert.lean` and the scripts are
-ordinary files; `allowNonModules = true` allows them.
-
-**Checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
-prebuilt `.olean` files. It handles every kind. The checker's code lives in
-`Englib/Cert/Check.lean`, which `lake build` compiles once; `CheckCert.lean` only calls it, so a
-run starts in a few seconds. Each checker module lists its own kinds and their handlers; the
-generated `Englib/Cert/Registry.lean` joins them. `lake build englib-check` compiles the same
-checker, Mathlib's code included, to one native program (about 12 minutes on a 4-core runner with Mathlib's cache);
-it needs no Lean or `.olean` file to run, and is what the container image holds (about 130 MB).
-
-For large models, `lake build englib-check-fast` builds a native program (`FastCheck.lean`) for
-the kinds that need much computing (today `sparse-system`). Their checks are written in files
-that import no Mathlib, so this program builds in about a minute and runs many times faster.
-The proofs about the same functions are in Englib (for example
-`Englib.SparseSolve.solveOk_sound`).
+Why SciLean is not used yet, the module system, and how the checker is built: see
+[architecture](docs/architecture.md#build-and-checker).
 
 ## Trust model (short version)
 
@@ -244,8 +223,8 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
 * [Beginner's guide](docs/beginners-guide.md): your first contribution, from zero
 * [Tutorial](docs/tutorial.md): first certificate, first theorem
 * [Daily usage](docs/daily-usage.md): check beams, columns, pipes, frames and tanks in a few lines
-* [Examples by problem](docs/examples-by-problem.md): about 240 worked examples, each with the
-  question it answers
+* [Examples by problem](docs/examples-by-problem.md): more than 200 worked examples, each with
+  the question it answers
 * [What is in each field](#what-is-in-englib) and the
   [list of certificate kinds](docs/certificate-kinds.md)
 * [Certificate format](docs/certificate-format.md)
