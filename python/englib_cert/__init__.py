@@ -65,6 +65,7 @@ kind                                   producers
 ``deadweight``                         ``deadweight_certificate``
 ``derating``                           ``derating_certificate``
 ``design-code``                        ``design_code_certificate``
+``detection-limit``                    ``detection_limit_certificate``
 ``dimension-chain``                    ``dimension_chain_certificate``
 ``divider``                            ``divider_certificate``
 ``dlti-bounded-real``                  ``bounded_real_certificate``
@@ -81,13 +82,17 @@ kind                                   producers
 ``dlti-switched-invariant-ellipsoid``  ``switched_invariant_ellipsoid_certificate``
 ``dlti-switched-lyapunov``             ``switched_lyapunov_certificate``
 ``dosing``                             ``dosing_certificate``
+``downstream-recovery``                ``downstream_recovery_certificate``
 ``draught``                            ``draught_certificate``
 ``drift``                              ``drift_certificate``
+``drying-water``                       ``drying_water_certificate``
 ``dt-sos-lyapunov``                    ``dt_sos_lyapunov_certificate``
 ``dye-dilution``                       ``dye_dilution_certificate``
+``egress-width``                       ``egress_width_certificate``
 ``end-of-life``                        ``end_of_life_certificate``
 ``endowment-spending``                 ``endowment_spending_certificate``
 ``energy-payback``                     ``energy_payback_certificate``
+``enzyme-rate``                        ``enzyme_rate_certificate``
 ``equations``                          ``equations_certificate``
 ``erlang``                             ``erlang_certificate``
 ``ev-range``                           ``ev_range_certificate``
@@ -96,6 +101,7 @@ kind                                   producers
 ``fault-tree``                         ``fault_tree_certificate``
 ``feature-control``                    ``feature_control_certificate``
 ``feedback-linearization``             ``feedback_linearization_certificate``
+``fermenter-productivity``             ``fermenter_productivity_certificate``
 ``fibre``                              ``fibre_certificate``
 ``fit``                                ``fit_certificate``
 ``fixed-point-controller``             ``fixed_point_controller_certificate``
@@ -124,10 +130,12 @@ kind                                   producers
 ``joists``                             ``joists_certificate``
 ``k-eff-bounds``                       ``k_eff_certificate``
 ``k-eff-validation``                   ``k_eff_validation_certificate``
+``lagoon-outflow``                     ``lagoon_outflow_certificate``
 ``landauer``                           ``landauer_certificate``
 ``landfill-life``                      ``landfill_life_certificate``
 ``levelling-loop``                     ``levelling_loop_certificate``
 ``lifts``                              ``lifts_certificate``
+``light-depth``                        ``light_depth_certificate``
 ``linear-system``                      ``linear_system_certificate``
 ``link-window``                        ``link_window_certificate``
 ``loan``                               ``loan_certificate``
@@ -190,6 +198,7 @@ kind                                   producers
 ``schedule``                           ``schedule_certificate``
 ``servo-tracking``                     ``servo_certificate``
 ``shaft-strength``                     ``shaft_strength_certificate``
+``silo-pressure``                      ``silo_pressure_certificate``
 ``single-points``                      ``single_points_certificate``
 ``sliding-mode``                       ``sliding_mode_certificate``
 ``sos-lyapunov``                       ``sos_lyapunov_certificate``
@@ -223,6 +232,7 @@ kind                                   producers
 ``turbine``                            ``turbine_certificate``
 ``ultrasound-echo``                    ``ultrasound_echo_certificate``
 ``uncertainty-budget``                 ``uncertainty_budget_certificate``
+``ventilation-flow``                   ``ventilation_flow_certificate``
 ``venturi-flow``                       ``venturi_flow_certificate``
 ``vessel``                             ``vessel_certificate``
 ``vibration-decay``                    ``vibration_decay_certificate``
@@ -234,6 +244,7 @@ kind                                   producers
 ``weight-balance``                     ``weight_balance_certificate``
 ``wet-steam``                          ``wet_steam_certificate``
 ``wet-turbine``                        ``wet_turbine_certificate``
+``wheatstone-bridge``                  ``wheatstone_bridge_certificate``
 ``worker-dose``                        ``worker_dose_certificate``
 =====================================  ==================================================================
 
@@ -418,6 +429,11 @@ from .aerospace import (  # noqa: F401
     torsion_box_certificate,
     weight_balance_certificate,
 )
+from .agri_instrument import (  # noqa: F401
+    drying_water_certificate,
+    silo_pressure_certificate,
+    wheatstone_bridge_certificate,
+)
 from .arithmetic import (  # noqa: F401
     adder_spec,
     adder_steps,
@@ -443,6 +459,11 @@ from .biomedical_checks import (  # noqa: F401
     infusion_dose_certificate,
     ultrasound_echo_certificate,
 )
+from .bioprocess_checks import (  # noqa: F401
+    detection_limit_certificate,
+    lagoon_outflow_certificate,
+    light_depth_certificate,
+)
 from .brick import (  # noqa: F401
     brick_error_certificate,
     brick_eta2,
@@ -453,6 +474,10 @@ from .building import (  # noqa: F401
     clash_certificate,
     heat_loss_certificate,
     reverberation_certificate,
+)
+from .building_checks import (  # noqa: F401
+    egress_width_certificate,
+    ventilation_flow_certificate,
 )
 from .cases import (  # noqa: F401
     case,
@@ -648,6 +673,11 @@ from .equivalence import (  # noqa: F401
 )
 from .feedback_lin import (  # noqa: F401
     feedback_linearization_certificate,
+)
+from .fermentation import (  # noqa: F401
+    downstream_recovery_certificate,
+    enzyme_rate_certificate,
+    fermenter_productivity_certificate,
 )
 from .finance import (  # noqa: F401
     break_even_certificate,

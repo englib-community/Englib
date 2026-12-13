@@ -24,10 +24,12 @@
 | `Cert.Biomedical.Ramp` | [`"ramp"`](../kinds/ramp.md) |
 | `Cert.Biomedical.ScaffoldOxygen` | [`"scaffold"`](../kinds/scaffold.md) |
 | `Cert.Building.Clash` | [`"clash"`](../kinds/clash.md) |
+| `Cert.Building.Egress` | [`"egress-width"`](../kinds/egress-width.md) |
 | `Cert.Building.HeatLoss` | [`"heat-loss"`](../kinds/heat-loss.md) |
 | `Cert.Building.ModelReferences` | [`"model-references"`](../kinds/model-references.md) |
 | `Cert.Building.Quantities` | [`"bill"`](../kinds/bill.md) |
 | `Cert.Building.Reverberation` | [`"reverberation"`](../kinds/reverberation.md) |
+| `Cert.Building.Ventilation` | [`"ventilation-flow"`](../kinds/ventilation-flow.md) |
 | `Cert.Check` | `englib-check`: command-line certificate checker |
 | `Cert.Chemical.Distillation` | [`"column"`](../kinds/column.md) |
 | `Cert.Chemical.Equilibrium` | [`"chemical-equilibrium"`](../kinds/chemical-equilibrium.md) |
@@ -138,6 +140,9 @@
 | `Cert.EnvironmentalBiotech.Biogas` | [`"biogas"`](../kinds/biogas.md) |
 | `Cert.EnvironmentalBiotech.Bioremediation` | [`"remediation"`](../kinds/remediation.md) |
 | `Cert.EnvironmentalBiotech.Compost` | [`"compost"`](../kinds/compost.md) |
+| `Cert.EnvironmentalBiotech.Detection` | [`"detection-limit"`](../kinds/detection-limit.md) |
+| `Cert.EnvironmentalBiotech.Lagoon` | [`"lagoon-outflow"`](../kinds/lagoon-outflow.md) |
+| `Cert.EnvironmentalBiotech.LightDepth` | [`"light-depth"`](../kinds/light-depth.md) |
 | `Cert.Fields` | The fields of each certificate kind |
 | `Cert.Finance.Bond` | [`"bond-price"`](../kinds/bond-price.md) |
 | `Cert.Finance.BreakEven` | [`"break-even"`](../kinds/break-even.md) |
@@ -158,7 +163,10 @@
 | `Cert.Geomatic.Shoelace` | [`"parcel-area"`](../kinds/parcel-area.md) |
 | `Cert.Geomatic.Traverse` | [`"traverse"`](../kinds/traverse.md) |
 | `Cert.IndustrialBiotech.Aeration` | [`"aeration"`](../kinds/aeration.md) |
+| `Cert.IndustrialBiotech.Enzyme` | [`"enzyme-rate"`](../kinds/enzyme-rate.md) |
+| `Cert.IndustrialBiotech.Fermenter` | [`"fermenter-productivity"`](../kinds/fermenter-productivity.md) |
 | `Cert.IndustrialBiotech.PCR` | [`"pcr"`](../kinds/pcr.md) |
+| `Cert.IndustrialBiotech.Recovery` | [`"downstream-recovery"`](../kinds/downstream-recovery.md) |
 | `Cert.IndustrialBiotech.Sterilization` | [`"sterilization"`](../kinds/sterilization.md) |
 | `Cert.Manufacturing.Capability` | [`"machines"`](../kinds/machines.md) |
 | `Cert.Manufacturing.DimensionChain` | [`"dimension-chain"`](../kinds/dimension-chain.md) |
@@ -198,8 +206,11 @@
 | `Cert.Nanotechnology.Landauer` | [`"landauer"`](../kinds/landauer.md) |
 | `Cert.Nanotechnology.MassSensor` | [`"mass-sensor"`](../kinds/mass-sensor.md) |
 | `Cert.OtherEngineering.Conveyor` | [`"conveyor"`](../kinds/conveyor.md) |
+| `Cert.OtherEngineering.Drying` | [`"drying-water"`](../kinds/drying-water.md) |
 | `Cert.OtherEngineering.Irrigation` | [`"irrigation"`](../kinds/irrigation.md) |
+| `Cert.OtherEngineering.Silo` | [`"silo-pressure"`](../kinds/silo-pressure.md) |
 | `Cert.OtherEngineering.Sprayer` | [`"sprayer"`](../kinds/sprayer.md) |
+| `Cert.OtherEngineering.Wheatstone` | [`"wheatstone-bridge"`](../kinds/wheatstone-bridge.md) |
 | `Cert.Practice.Assembly` | [`"assembly"`](../kinds/assembly.md) |
 | `Cert.Practice.Availability` | [`"availability"`](../kinds/availability.md) |
 | `Cert.Practice.Budget` | [`"budget"`](../kinds/budget.md) |

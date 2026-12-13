@@ -81,6 +81,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Heating, buildings and comfort
 
 - Does a small building stay in its budget? [`bill.py`](../examples/python/bill.py)
+- Does my room get enough fresh air, are my exits wide enough? [`building_services_checks.py`](../examples/python/building_services_checks.py)
 - Is the clash list of a small building model complete? [`clash.py`](../examples/python/clash.py)
 - Does the heating of a small building cover its heat losses? [`heat_loss.py`](../examples/python/heat_loss.py)
 - Do the references in this building model hold together, and does every load reach the ground? [`model_references_house.py`](../examples/python/model_references_house.py)
@@ -111,6 +112,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a ball bearing last through its duty? [`bearing.py`](../examples/python/bearing.py)
 - Does a belt carry enough grain? [`conveyor.py`](../examples/python/conveyor.py)
 - Can a crack found in a steel part grow suddenly? [`crack.py`](../examples/python/crack.py)
+- How much water does my dryer remove, what does my bridge read, how hard does grain push on my silo? [`farm_instrument_checks.py`](../examples/python/farm_instrument_checks.py)
 - Does a metal part survive its repeated loads? [`fatigue.py`](../examples/python/fatigue.py)
 - Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
 - Does an axis finish a move in time? [`motion_profile.py`](../examples/python/motion_profile.py)
@@ -255,7 +257,9 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Does a fermenter get enough oxygen? [`aeration.py`](../examples/python/aeration.py)
 - Does my pump give the dose, is my dilution flow right, how much ultrasound comes back? [`biomedical_checks.py`](../examples/python/biomedical_checks.py)
+- Does my lagoon clean enough, does my sensor see this, does light reach my algae? [`bioprocess_checks.py`](../examples/python/bioprocess_checks.py)
 - Do repeated doses of a drug stay in range? (Not medical advice.) [`dosing.py`](../examples/python/dosing.py)
+- Is my enzyme fast enough, does my fermenter produce enough, how much product do I keep? [`fermentation_checks.py`](../examples/python/fermentation_checks.py)
 - Are 30 cycles enough? [`pcr.py`](../examples/python/pcr.py)
 - Is an AFM cantilever stiffness in spec for every thickness? [`robust_cantilever.py`](../examples/python/robust_cantilever.py)
 - Is the Debye length short enough for a sensor for every salt level? [`robust_debye.py`](../examples/python/robust_debye.py)

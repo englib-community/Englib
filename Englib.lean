@@ -70,10 +70,12 @@ public import Englib.Cert.Biomedical.Infusion
 public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.ScaffoldOxygen
 public import Englib.Cert.Building.Clash
+public import Englib.Cert.Building.Egress
 public import Englib.Cert.Building.HeatLoss
 public import Englib.Cert.Building.ModelReferences
 public import Englib.Cert.Building.Quantities
 public import Englib.Cert.Building.Reverberation
+public import Englib.Cert.Building.Ventilation
 public import Englib.Cert.Check
 public import Englib.Cert.Chemical.Distillation
 public import Englib.Cert.Chemical.Equilibrium
@@ -184,6 +186,9 @@ public import Englib.Cert.Environmental.Runoff
 public import Englib.Cert.EnvironmentalBiotech.Biogas
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
 public import Englib.Cert.EnvironmentalBiotech.Compost
+public import Englib.Cert.EnvironmentalBiotech.Detection
+public import Englib.Cert.EnvironmentalBiotech.Lagoon
+public import Englib.Cert.EnvironmentalBiotech.LightDepth
 public import Englib.Cert.Fields
 public import Englib.Cert.Finance.Bond
 public import Englib.Cert.Finance.BreakEven
@@ -204,7 +209,10 @@ public import Englib.Cert.Geomatic.Levelling
 public import Englib.Cert.Geomatic.Shoelace
 public import Englib.Cert.Geomatic.Traverse
 public import Englib.Cert.IndustrialBiotech.Aeration
+public import Englib.Cert.IndustrialBiotech.Enzyme
+public import Englib.Cert.IndustrialBiotech.Fermenter
 public import Englib.Cert.IndustrialBiotech.PCR
+public import Englib.Cert.IndustrialBiotech.Recovery
 public import Englib.Cert.IndustrialBiotech.Sterilization
 public import Englib.Cert.Manufacturing.Capability
 public import Englib.Cert.Manufacturing.DimensionChain
@@ -244,8 +252,11 @@ public import Englib.Cert.Nanotechnology.ChipYield
 public import Englib.Cert.Nanotechnology.Landauer
 public import Englib.Cert.Nanotechnology.MassSensor
 public import Englib.Cert.OtherEngineering.Conveyor
+public import Englib.Cert.OtherEngineering.Drying
 public import Englib.Cert.OtherEngineering.Irrigation
+public import Englib.Cert.OtherEngineering.Silo
 public import Englib.Cert.OtherEngineering.Sprayer
+public import Englib.Cert.OtherEngineering.Wheatstone
 public import Englib.Cert.Practice.Assembly
 public import Englib.Cert.Practice.Availability
 public import Englib.Cert.Practice.Budget

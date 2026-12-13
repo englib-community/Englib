@@ -65,6 +65,7 @@
         "deadweight",
         "derating",
         "design-code",
+        "detection-limit",
         "dimension-chain",
         "divider",
         "dlti-bounded-real",
@@ -81,13 +82,17 @@
         "dlti-switched-invariant-ellipsoid",
         "dlti-switched-lyapunov",
         "dosing",
+        "downstream-recovery",
         "draught",
         "drift",
+        "drying-water",
         "dt-sos-lyapunov",
         "dye-dilution",
+        "egress-width",
         "end-of-life",
         "endowment-spending",
         "energy-payback",
+        "enzyme-rate",
         "equations",
         "erlang",
         "ev-range",
@@ -96,6 +101,7 @@
         "fault-tree",
         "feature-control",
         "feedback-linearization",
+        "fermenter-productivity",
         "fibre",
         "fit",
         "fixed-point-controller",
@@ -124,10 +130,12 @@
         "joists",
         "k-eff-bounds",
         "k-eff-validation",
+        "lagoon-outflow",
         "landauer",
         "landfill-life",
         "levelling-loop",
         "lifts",
+        "light-depth",
         "linear-system",
         "link-window",
         "loan",
@@ -190,6 +198,7 @@
         "schedule",
         "servo-tracking",
         "shaft-strength",
+        "silo-pressure",
         "single-points",
         "sliding-mode",
         "sos-lyapunov",
@@ -224,6 +233,7 @@
         "turbine",
         "ultrasound-echo",
         "uncertainty-budget",
+        "ventilation-flow",
         "venturi-flow",
         "vessel",
         "vibration-decay",
@@ -235,6 +245,7 @@
         "weight-balance",
         "wet-steam",
         "wet-turbine",
+        "wheatstone-bridge",
         "worker-dose"
       ]
     }
@@ -1117,6 +1128,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "detection-limit"
+          }
+        }
+      },
+      "then": {
+        "$ref": "detection-limit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "dimension-chain"
           }
         }
@@ -1357,6 +1383,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "downstream-recovery"
+          }
+        }
+      },
+      "then": {
+        "$ref": "downstream-recovery.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "draught"
           }
         }
@@ -1387,6 +1428,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "drying-water"
+          }
+        }
+      },
+      "then": {
+        "$ref": "drying-water.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "dt-sos-lyapunov"
           }
         }
@@ -1408,6 +1464,21 @@
       },
       "then": {
         "$ref": "dye-dilution.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "egress-width"
+          }
+        }
+      },
+      "then": {
+        "$ref": "egress-width.schema.json"
       }
     },
     {
@@ -1453,6 +1524,21 @@
       },
       "then": {
         "$ref": "energy-payback.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "enzyme-rate"
+          }
+        }
+      },
+      "then": {
+        "$ref": "enzyme-rate.schema.json"
       }
     },
     {
@@ -1573,6 +1659,21 @@
       },
       "then": {
         "$ref": "feedback-linearization.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "fermenter-productivity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fermenter-productivity.schema.json"
       }
     },
     {
@@ -2002,6 +2103,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "lagoon-outflow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lagoon-outflow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "landauer"
           }
         }
@@ -2053,6 +2169,21 @@
       },
       "then": {
         "$ref": "lifts.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "light-depth"
+          }
+        }
+      },
+      "then": {
+        "$ref": "light-depth.schema.json"
       }
     },
     {
@@ -2992,6 +3123,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "silo-pressure"
+          }
+        }
+      },
+      "then": {
+        "$ref": "silo-pressure.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "single-points"
           }
         }
@@ -3502,6 +3648,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "ventilation-flow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ventilation-flow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "venturi-flow"
           }
         }
@@ -3658,6 +3819,21 @@
       },
       "then": {
         "$ref": "wet-turbine.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "wheatstone-bridge"
+          }
+        }
+      },
+      "then": {
+        "$ref": "wheatstone-bridge.schema.json"
       }
     },
     {

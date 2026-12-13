@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 229 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 240 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -114,9 +114,11 @@ The 229 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"bill"` | a bill of quantities stays within a budget | [Bill certificates](kinds/bill.md) |
 | `"clash"` | the list of clashes of a building model is exactly right | [Clash certificates](kinds/clash.md) |
+| `"egress-width"` | the exits of a room or a floor are wide enough for its occupants | [Egress width certificates](kinds/egress-width.md) |
 | `"heat-loss"` | the heating of a building is strong enough | [Heat loss certificates](kinds/heat-loss.md) |
 | `"model-references"` | the references of a building model hold, and every structural element rests on a foundation through a chain of supports | [Model-references certificates](kinds/model-references.md) |
 | `"reverberation"` | a room's echo dies away fast enough (Sabine) | [Reverberation certificates](kinds/reverberation.md) |
+| `"ventilation-flow"` | a fresh air flow meets both the air changes and the air per person required for a room | [Ventilation flow certificates](kinds/ventilation-flow.md) |
 
 ### Chemical engineering
 
@@ -247,6 +249,9 @@ The 229 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"biogas"` | a digester feed gives at least the energy needed | [Biogas certificates](kinds/biogas.md) |
 | `"compost"` | the C:N ratio of a compost mix lies in a target range | [Compost certificates](kinds/compost.md) |
+| `"detection-limit"` | a sensor or an assay detects a concentration: its signal is at least the blank plus `k` standard deviations | [Detection limit certificates](kinds/detection-limit.md) |
+| `"lagoon-outflow"` | a well-mixed lagoon brings a pollutant down to a target, for a detention time and any longer one | [Treatment lagoon certificates](kinds/lagoon-outflow.md) |
+| `"light-depth"` | enough light reaches a depth in a pond, a lake or a photobioreactor, and every shallower depth | [Light at depth certificates](kinds/light-depth.md) |
 | `"remediation"` | a decaying pollutant falls below a target by a given time | [Remediation certificates](kinds/remediation.md) |
 
 ### Environmental engineering
@@ -287,6 +292,9 @@ The 229 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"aeration"` | a tank supplies enough oxygen to its microbes | [Aeration certificates](kinds/aeration.md) |
+| `"downstream-recovery"` | a train of purification steps keeps at least a given share of the product | [Downstream recovery certificates](kinds/downstream-recovery.md) |
+| `"enzyme-rate"` | an enzyme reaction runs at least at a given rate at a substrate concentration, and every higher one | [Enzyme rate certificates](kinds/enzyme-rate.md) |
+| `"fermenter-productivity"` | a batch fermenter makes at least a given product per time, counting the turnaround, and so with any shorter turnaround | [Fermenter productivity certificates](kinds/fermenter-productivity.md) |
 | `"pcr"` | a PCR run gives at least a target number of copies | [PCR certificates](kinds/pcr.md) |
 | `"sterilization"` | a number of decimal reductions leaves at most a target number of survivors | [Sterilization certificates](kinds/sterilization.md) |
 
@@ -357,8 +365,11 @@ The 229 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"conveyor"` | a belt conveyor carries at least the required mass flow | [Conveyor certificates](kinds/conveyor.md) |
+| `"drying-water"` | drying a batch from one moisture content to another removes at most a given mass of water | [Drying certificates](kinds/drying-water.md) |
 | `"irrigation"` | the water applied plus the rain covers the need of a crop | [Irrigation certificates](kinds/irrigation.md) |
+| `"silo-pressure"` | the pressure of a stored material in a silo stays at most a given value down to a depth | [Silo pressure certificates](kinds/silo-pressure.md) |
 | `"sprayer"` | a sprayer applies no more than the largest rate allowed | [Sprayer certificates](kinds/sprayer.md) |
+| `"wheatstone-bridge"` | the output of a Wheatstone bridge is between two values | [Wheatstone bridge certificates](kinds/wheatstone-bridge.md) |
 
 ### Resources engineering and extractive metallurgy
 
