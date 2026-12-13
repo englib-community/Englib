@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/venturi-flow.schema.json",
+  "title": "Englib venturi-flow certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "dischargeCoefficient",
+    "throatArea",
+    "beta",
+    "density",
+    "pressureDifference",
+    "minFlow",
+    "maxFlow"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "venturi-flow"
+    },
+    "dischargeCoefficient": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Discharge coefficient Cd."
+    },
+    "throatArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Throat area, m²."
+    },
+    "beta": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Diameter ratio, throat over pipe."
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Density of the fluid, kg/m³."
+    },
+    "pressureDifference": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Pressure difference, Pa."
+    },
+    "minFlow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest flow claimed, m³/s."
+    },
+    "maxFlow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest flow claimed, m³/s."
+    }
+  }
+}

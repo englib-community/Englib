@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/pipe-insulation.schema.json",
+  "title": "Englib pipe-insulation certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "conductivity",
+    "outsideCoefficient",
+    "pipeRadius",
+    "outerRadius",
+    "temperatureDifference",
+    "maxLoss"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "pipe-insulation"
+    },
+    "conductivity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Conductivity of the insulation, W/(m·K)."
+    },
+    "outsideCoefficient": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Heat transfer coefficient to the air outside, W/(m²·K)."
+    },
+    "pipeRadius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Outer radius of the pipe, m."
+    },
+    "outerRadius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Outer radius of the insulation, m."
+    },
+    "temperatureDifference": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Temperature of the pipe wall above the air, K."
+    },
+    "maxLoss": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest heat loss claimed, W/m."
+    }
+  }
+}

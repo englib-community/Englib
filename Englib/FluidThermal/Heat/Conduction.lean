@@ -24,6 +24,7 @@ public import Mathlib.Tactic.Ring
 
 * `Conduction.IsFin`: cooling fin, insulated at its tip.
 * `Conduction.IsShielded`: heat radiated through shields.
+* `Conduction.insulation`, `Conduction.lossPerLength`: an insulated pipe and the heat it loses.
 
 ## Main statements
 
@@ -128,6 +129,11 @@ end IsFin
 /-- Resistance of insulation from the radius `a` to `r` around a pipe, with the air outside
 (conductivity `k`, transfer `t`; per length, times `2π`). -/
 noncomputable def insulation (k t a r : ℝ) : ℝ := Real.log (r / a) / k + 1 / (r * t)
+
+/-- Heat lost per length of an insulated pipe (W/m): `2π ΔT / insulation`, with `ΔT` the
+temperature of the pipe's outer wall above the air (K), `k` in W/(m·K), `t` in W/(m²·K) and the
+radii in m. -/
+noncomputable def lossPerLength (k t a r ΔT : ℝ) : ℝ := 2 * Real.pi * ΔT / insulation k t a r
 
 /-- **The worst radius is `k / t`**: it lets the most heat through. A pipe thinner than that loses
 more heat with a little insulation than without. -/
