@@ -10,7 +10,6 @@
     "pressure",
     "vantHoff",
     "concentration",
-    "gasConstant",
     "temperature",
     "minFlux"
   ],
@@ -34,10 +33,6 @@
     "concentration": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Concentration difference (mol/m³)."
-    },
-    "gasConstant": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Gas constant (J/(mol·K))."
     },
     "temperature": {
       "$ref": "common.schema.json#/$defs/rat",

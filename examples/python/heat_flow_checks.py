@@ -47,7 +47,7 @@ def main() -> int:
                                         diameter="0.0001", depth=3, length=30, flow_speed="0.01")
     desalination = reverse_osmosis_certificate(permeability="0.000000000003", pressure=6000000,
                                                vant_hoff=2, concentration=600,
-                                               gas_constant="8.314462618", temperature=298,
+                                               temperature=298,
                                                min_flux="0.000009")
     good = {"tank": tank, "car": car, "grit": grit, "desalination": desalination}
     bad = {}

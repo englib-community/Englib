@@ -21,8 +21,8 @@ A small grey body (emissivity `ε`, area `A`, temperature `T₁`) in large surro
 ## Main definitions
 
 * `Radiation.net`: the net exchange (W).
-* `Radiation.stefanBoltzmann`: `σ ≈ 5.670374419 × 10⁻⁸` W/(m² K⁴) (CODATA 2018, rounded: σ is
-  derived from exact constants but is not itself a rational number).
+* `Radiation.stefanBoltzmann`: deprecated; `σ ≈ 5.670374419 × 10⁻⁸` W/(m² K⁴) (CODATA 2018,
+  rounded down). Use the exact `Constants.stefanBoltzmann` and its bounds.
 
 ## Main statements
 
@@ -56,7 +56,10 @@ namespace Radiation
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Stefan–Boltzmann constant, W/(m² K⁴), rounded (CODATA 2018). -/
+/-- Stefan–Boltzmann constant, W/(m² K⁴), rounded (CODATA 2018). Deprecated: it is **below** the
+exact `σ` (`Constants.codata_lt_stefanBoltzmann`), so an upper bound computed with it can be too
+low. Use `Constants.stefanBoltzmann` with `Constants.stefanLo` or `Constants.stefanHi`. -/
+@[deprecated "use Constants.stefanBoltzmann and its bounds" (since := "2026-12-14")]
 def stefanBoltzmann : ℚ := 5670374419 / 10 ^ 17
 
 /-- Net heat lost by radiation (W). -/

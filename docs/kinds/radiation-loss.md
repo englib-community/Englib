@@ -6,12 +6,13 @@
 
 A `radiation-loss` certificate claims that a hot surface loses at most a given heat flow by
 radiation to cooler surroundings, and so at any lower surface temperature
-(`Englib.FluidThermal.Heat.Radiation`): the net loss is `ε σ A (T₁⁴ − T₂⁴)`, with the
-Stefan–Boltzmann constant `Radiation.stefanBoltzmann` (CODATA 2018). Units: m², K, W.
+(`Englib.FluidThermal.Heat.Radiation`): the net loss is `ε σ A (T₁⁴ − T₂⁴)`, with the exact
+Stefan–Boltzmann constant `Constants.stefanBoltzmann`. The loss is linear in `σ`, so the checker
+evaluates it at both rational bounds of `σ`. Units: m², K, W.
 
 **What it does not prove**: a grey surface that sees only large surroundings at one temperature;
 convection and conduction are other heat losses. The emissivity is an input.
 
 Schema: [`schemas/radiation-loss.schema.json`](../../schemas/radiation-loss.schema.json);
-authoritative definitions: `Englib/FluidThermal/Heat/Radiation.lean`,
+authoritative definitions: `Englib/FluidThermal/Heat/Radiation.lean`, `Englib/Core/Constants.lean`,
 `Englib/Cert/FluidThermal/RadiationLoss.lean`.

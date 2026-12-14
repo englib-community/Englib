@@ -1,1 +1,1 @@
-{"kind": "electrowinning-mass", "efficiency": {"num": 23, "den": 25}, "current": {"num": 30000, "den": 1}, "time": {"num": 86400, "den": 1}, "molarMass": {"num": 31773, "den": 500}, "charge": {"num": 2, "den": 1}, "faraday": {"num": 2412133303, "den": 25000}, "minMass": {"num": 780000, "den": 1}}
+{"kind": "electrowinning-mass", "efficiency": {"num": 23, "den": 25}, "current": {"num": 30000, "den": 1}, "time": {"num": 86400, "den": 1}, "molarMass": {"num": 31773, "den": 500}, "charge": {"num": 2, "den": 1}, "minMass": {"num": 780000, "den": 1}}

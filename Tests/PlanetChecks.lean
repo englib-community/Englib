@@ -21,9 +21,9 @@ namespace Englib.Tests
 #guard decide (Cert.FuelCo2Check 12 1 44 12 44)
 #guard !decide (Cert.FuelCo2Check 12 1 44 12 43)
 
-/- Balance: S (1 − a) / 4 = 1 with σ = ε = 1 gives T = 1. -/
-#guard decide (Cert.PlanetTemperatureCheck 4 0 1 1 1)
-#guard !decide (Cert.PlanetTemperatureCheck 4 0 1 1 (99 / 100))
+/- Balance: S (1 − a) / 4 = 1 W/m² with ε = 1 and the exact σ gives T ≈ 64.8 K. -/
+#guard decide (Cert.PlanetTemperatureCheck 4 0 1 65)
+#guard !decide (Cert.PlanetTemperatureCheck 4 0 1 64)
 
 /- Oxygen sag: 0.23, 0.4, 20 mg/L, 1 mg/L, 2 d: about 5.37 mg/L. -/
 #guard decide (Cert.OxygenSagCheck (23 / 100) (4 / 10) 20 1 2 (538 / 100))

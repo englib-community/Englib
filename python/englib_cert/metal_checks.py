@@ -19,12 +19,12 @@ def _q(x) -> dict:
     return _rat(Fraction(str(x)) if isinstance(x, float) else Fraction(x))
 
 
-def electrowinning_mass_certificate(*, efficiency, current, time, molar_mass, charge, faraday,
+def electrowinning_mass_certificate(*, efficiency, current, time, molar_mass, charge,
                                     min_mass) -> dict:
-    """An ``electrowinning-mass`` certificate: A, s, g/mol, C/mol, g."""
+    """An ``electrowinning-mass`` certificate: A, s, g/mol, g; the Faraday constant is exact."""
     return {"kind": "electrowinning-mass", "efficiency": _q(efficiency), "current": _q(current),
             "time": _q(time), "molarMass": _q(molar_mass), "charge": _q(charge),
-            "faraday": _q(faraday), "minMass": _q(min_mass)}
+            "minMass": _q(min_mass)}
 
 
 def wash_stages_certificate(*, ratio, washes, max_left) -> dict:

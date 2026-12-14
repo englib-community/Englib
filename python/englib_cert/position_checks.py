@@ -29,10 +29,10 @@ def trilateration_certificate(*, a_east, a_north, b_east, b_north, c_east, c_nor
             "y": _q(y)}
 
 
-def clock_bias_certificate(*, pseudorange, distance, light_speed, max_bias) -> dict:
-    """A ``clock-bias`` certificate: m, m, m/s, s."""
+def clock_bias_certificate(*, pseudorange, distance, max_bias) -> dict:
+    """A ``clock-bias`` certificate: m, m, s."""
     return {"kind": "clock-bias", "pseudorange": _q(pseudorange), "distance": _q(distance),
-            "lightSpeed": _q(light_speed), "maxBias": _q(max_bias)}
+            "maxBias": _q(max_bias)}
 
 
 def map_area_certificate(*, scale, map_length, map_width, min_area, max_area) -> dict:

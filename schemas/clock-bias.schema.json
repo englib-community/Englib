@@ -8,7 +8,6 @@
     "kind",
     "pseudorange",
     "distance",
-    "lightSpeed",
     "maxBias"
   ],
   "additionalProperties": false,
@@ -23,10 +22,6 @@
     "distance": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Known true distance (m)."
-    },
-    "lightSpeed": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Speed of the signal (m/s)."
     },
     "maxBias": {
       "$ref": "common.schema.json#/$defs/rat",

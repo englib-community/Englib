@@ -4,7 +4,7 @@
 1. **Trilateration**: stations at (0, 0), (100, 0) and (0, 100) m, squared distances 2500, 6500
    and 4500 m²: the point is (30, 40) and no other.
 2. **Receiver clock**: a pseudorange 300 m longer than the known distance: a clock error of at
-   most 2 µs (speed of light 299 792 458 m/s, the SI value).
+   most 2 µs (the checker uses the exact speed of light).
 3. **Map sheet**: 4 cm by 2 cm at 1:25 000: between 49 and 51 ha on the ground.
 4. **Total station**: 150 m slope distance, 12.5 m height difference: between 149.47 and
    149.49 m horizontal.
@@ -41,7 +41,7 @@ def main() -> int:
                                               c_east=0, c_north=100, d_a=2500, d_b=6500,
                                               d_c=4500, x=30, y=40)
     receiver = clock_bias_certificate(pseudorange=20200300, distance=20200000,
-                                      light_speed=299792458, max_bias="0.000002")
+                                      max_bias="0.000002")
     sheet = map_area_certificate(scale=25000, map_length="0.04", map_width="0.02",
                                  min_area=490000, max_area=510000)
     total_station = slope_reduction_certificate(slope=150, height="12.5", low="149.47",

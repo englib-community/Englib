@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
+public import Englib.Core.Constants
 public import Englib.Resources.Electrowinning
 
 /-!
@@ -13,14 +14,14 @@ public import Englib.Resources.Electrowinning
 
 An `electrowinning-mass` certificate claims that a current plates at least a mass of metal in a time
 (`Englib.Resources.Electrowinning`, Faraday): `e I t M / (z F)`, with the current efficiency `e`.
-The Faraday constant is an input carried in the certificate.
+The Faraday constant is the exact value `Constants.faraday` (`N_A e`).
 
 ```json
 { "kind": "electrowinning-mass", "efficiency": {...}, "current": {...}, "time": {...},
-  "molarMass": {...}, "charge": {...}, "faraday": {...}, "minMass": {...} }
+  "molarMass": {...}, "charge": {...}, "minMass": {...} }
 ```
 
-Units: A, s, g/mol, C/mol, g.
+Units: A, s, g/mol, g.
 
 ## Main definitions
 
@@ -56,17 +57,15 @@ structure ElectrowinningMassLit where
   molarMass : RatLit
   /-- Electrons per ion. -/
   charge : RatLit
-  /-- Faraday constant (C/mol). -/
-  faraday : RatLit
   /-- Smallest mass claimed (g). -/
   minMass : RatLit
   deriving FromJson, ToJson, Repr
 
-/-- The check: positive charge and constant, and the mass at least the claim. -/
-def ElectrowinningMassCheck (e I t M z F m : ℚ) : Prop :=
-  0 < z ∧ 0 < F ∧ m ≤ Electrowinning.mass e I t M z F
+/-- The check: a positive charge number and the mass at least the claim. -/
+def ElectrowinningMassCheck (e I t M z m : ℚ) : Prop :=
+  0 < z ∧ m ≤ Electrowinning.mass e I t M z Constants.faraday
 
-instance (e I t M z F m : ℚ) : Decidable (ElectrowinningMassCheck e I t M z F m) := by
+instance (e I t M z m : ℚ) : Decidable (ElectrowinningMassCheck e I t M z m) := by
   unfold ElectrowinningMassCheck; infer_instance
 
 /-- A verified `electrowinning-mass` certificate. -/
@@ -81,17 +80,15 @@ structure VerifiedElectrowinningMass where
   M : ℚ
   /-- Electrons per ion. -/
   z : ℚ
-  /-- Faraday constant (C/mol). -/
-  F : ℚ
   /-- Smallest mass claimed (g). -/
   m : ℚ
   /-- **Proof** of the check. -/
-  ok : ElectrowinningMassCheck e I t M z F m
+  ok : ElectrowinningMassCheck e I t M z m
 
 /-- **The cell plates at least the mass claimed.** -/
 theorem VerifiedElectrowinningMass.plates (V : VerifiedElectrowinningMass) :
-    V.m ≤ Electrowinning.mass V.e V.I V.t V.M V.z V.F :=
-  V.ok.2.2
+    V.m ≤ Electrowinning.mass V.e V.I V.t V.M V.z Constants.faraday :=
+  V.ok.2
 
 /-- Validate a raw `electrowinning-mass` certificate. -/
 def verifyElectrowinningMass (cert : ElectrowinningMassLit) :
@@ -99,19 +96,18 @@ def verifyElectrowinningMass (cert : ElectrowinningMassLit) :
   unless cert.kind = "electrowinning-mass" do
     throw s!"kind: expected \"electrowinning-mass\", got \"{cert.kind}\""
   checkVector "data" #[cert.efficiency, cert.current, cert.time, cert.molarMass, cert.charge,
-    cert.faraday, cert.minMass] 7
+    cert.minMass] 6
   let e := cert.efficiency.toRat
   let I := cert.current.toRat
   let t := cert.time.toRat
   let M := cert.molarMass.toRat
   let z := cert.charge.toRat
-  let F := cert.faraday.toRat
   let m := cert.minMass.toRat
-  if hok : ElectrowinningMassCheck e I t M z F m then
-    pure ⟨e, I, t, M, z, F, m, hok⟩
+  if hok : ElectrowinningMassCheck e I t M z m then
+    pure ⟨e, I, t, M, z, m, hok⟩
   else
-    unless decide (0 < z ∧ 0 < F) do throw "charge, faraday: must be positive"
-    let got := Electrowinning.mass e I t M z F
+    unless decide (0 < z) do throw "charge: must be positive"
+    let got := Electrowinning.mass e I t M z Constants.faraday
     throw s!"mass: {showShort got} g, less than the {showShort m} g claimed{beyondText got m}"
 
 /-- Parse a JSON string and `verifyElectrowinningMass` it. -/
@@ -135,9 +131,9 @@ open Lean Englib.Cert
 def checkElectrowinningMass : KindCheck := .simple fun contents => do
   let V ← verifyElectrowinningMassJson contents
   pure ("plates",
-    s!"  ({showShort (Electrowinning.mass V.e V.I V.t V.M V.z V.F)} g; ",
+    s!"  ({showShort (Electrowinning.mass V.e V.I V.t V.M V.z Constants.faraday)} g; ",
     ["the current efficiency measured for this cell: side reactions take the rest",
-      "the Faraday constant as given in the certificate"])
+      "the whole current through the cathodes considered"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

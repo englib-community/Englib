@@ -2,9 +2,9 @@
 """Certify four nanotechnology claims. All data are invented, for illustration only.
 
 1. **Quantum well**: 5 nm wide, effective mass 0.067 times the electron's, level 1: at most
-   4 × 10⁻²⁰ J (Planck's constant given as data).
+   4 × 10⁻²⁰ J (the checker uses the exact Planck constant).
 2. **Single-electron island**: 1 aF: charging energy at least 10 times the thermal energy at
-   77 K (charge and Boltzmann's constant given as data).
+   77 K (exact elementary charge and Boltzmann constant).
 3. **Nanobubble**: radius 100 nm in water (0.072 N/m): at most 1.5 MPa above the outside.
 4. **Sputtered film**: 0.1 nm/s for 1000 s: between 95 and 105 nm.
 
@@ -37,10 +37,9 @@ from englib_cert import (ENGLIB_HOME, check, confinement_energy_certificate,
 
 
 def main() -> int:
-    well = confinement_energy_certificate(planck="6.62607015e-34", mass="6.1037e-32",
+    well = confinement_energy_certificate(mass="6.1037e-32",
                                           width="5e-9", level=1, max_energy="4e-20")
-    island = coulomb_blockade_certificate(charge="1.602176634e-19", capacitance="1e-18",
-                                          boltzmann="1.380649e-23", temperature=77, ratio=10)
+    island = coulomb_blockade_certificate(capacitance="1e-18", temperature=77, ratio=10)
     bubble = laplace_pressure_certificate(tension="0.072", radius="1e-7", max_pressure=1500000)
     film = film_thickness_certificate(rate="0.1", time=1000, low=95, high=105)
     good = {"well": well, "island": island, "bubble": bubble, "film": film}

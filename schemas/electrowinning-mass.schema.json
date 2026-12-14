@@ -11,7 +11,6 @@
     "time",
     "molarMass",
     "charge",
-    "faraday",
     "minMass"
   ],
   "additionalProperties": false,
@@ -38,10 +37,6 @@
     "charge": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Electrons per ion."
-    },
-    "faraday": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Faraday constant (C/mol)."
     },
     "minMass": {
       "$ref": "common.schema.json#/$defs/rat",

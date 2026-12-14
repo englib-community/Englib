@@ -18,8 +18,9 @@ namespace Englib.Tests
 
 /- Faraday: 1 × 2 × 3 × 4 / (2 × 6) = 2. -/
 #guard Electrowinning.mass (1 : ℚ) 2 3 4 2 6 = 2
-#guard decide (Cert.ElectrowinningMassCheck 1 2 3 4 2 6 2)
-#guard !decide (Cert.ElectrowinningMassCheck 1 2 3 4 2 6 3)
+/- With the exact Faraday constant: 965 A for 100 s, 2 g/mol, one electron: about 2.0003 g. -/
+#guard decide (Cert.ElectrowinningMassCheck 1 965 100 2 1 2)
+#guard !decide (Cert.ElectrowinningMassCheck 1 965 100 2 1 (2001 / 1000))
 
 /- Washing: (1/(1+2))³ = 1/27. -/
 #guard decide (Cert.WashStagesCheck 2 3 (1 / 27))

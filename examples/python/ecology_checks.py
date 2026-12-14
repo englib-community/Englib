@@ -45,8 +45,7 @@ def main() -> int:
                                               dilution="0.3", feed=10, min_biomass="4.9")
     greenhouse = pest_balance_certificate(growth="0.5", attack="0.02", conversion="0.1",
                                           death="0.1", max_pest=60)
-    particles = particle_diffusion_certificate(boltzmann="0.00000000000000000000001380649",
-                                               temperature=298, viscosity="0.00089",
+    particles = particle_diffusion_certificate(temperature=298, viscosity="0.00089",
                                                radius="0.00000005",
                                                min_diffusivity="0.0000000000048")
     good = {"soil": soil, "chemostat": chemostat, "greenhouse": greenhouse, "particles": particles}

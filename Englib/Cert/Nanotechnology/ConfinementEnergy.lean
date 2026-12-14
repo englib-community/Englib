@@ -6,21 +6,21 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
+public import Englib.Core.Constants
 public import Englib.Nanotechnology.SizeEffects
 
 /-!
 # Confinement energy certificates (JSON)
 
 A `confinement-energy` certificate claims that a level of a particle in a box is at most an energy,
-and so in any wider box (`Englib.Nanotechnology.SizeEffects`): `n² h² / (8 m L²)`. Planck's constant
-is an input carried in the certificate.
+and so in any wider box (`Englib.Nanotechnology.SizeEffects`): `n² h² / (8 m L²)`, with the exact SI
+value `Constants.planck`.
 
 ```json
-{ "kind": "confinement-energy", "planck": {...}, "mass": {...}, "width": {...}, "level": 1,
-  "maxEnergy": {...} }
+{ "kind": "confinement-energy", "mass": {...}, "width": {...}, "level": 1, "maxEnergy": {...} }
 ```
 
-Units: J·s, kg, m, J.
+Units: kg, m, J.
 
 ## Main definitions
 
@@ -45,8 +45,6 @@ namespace Englib.Cert
 structure ConfinementEnergyLit where
   /-- Must be `"confinement-energy"`. -/
   kind : String
-  /-- Planck's constant (J·s). -/
-  planck : RatLit
   /-- Particle mass (kg). -/
   mass : RatLit
   /-- Box width (m). -/
@@ -57,17 +55,15 @@ structure ConfinementEnergyLit where
   maxEnergy : RatLit
   deriving FromJson, ToJson, Repr
 
-/-- The check: nonzero `h`, positive mass and width, level from 1, energy at most the claim. -/
-def ConfinementEnergyCheck (h m L : ℚ) (n : ℕ) (E : ℚ) : Prop :=
-  h ≠ 0 ∧ 0 < m ∧ 0 < L ∧ 1 ≤ n ∧ (n : ℚ) ^ 2 * h ^ 2 / (8 * m * L ^ 2) ≤ E
+/-- The check: positive mass and width, level from 1, energy at most the claim. -/
+def ConfinementEnergyCheck (m L : ℚ) (n : ℕ) (E : ℚ) : Prop :=
+  0 < m ∧ 0 < L ∧ 1 ≤ n ∧ (n : ℚ) ^ 2 * Constants.planck ^ 2 / (8 * m * L ^ 2) ≤ E
 
-instance (h m L : ℚ) (n : ℕ) (E : ℚ) : Decidable (ConfinementEnergyCheck h m L n E) := by
+instance (m L : ℚ) (n : ℕ) (E : ℚ) : Decidable (ConfinementEnergyCheck m L n E) := by
   unfold ConfinementEnergyCheck; infer_instance
 
 /-- A verified `confinement-energy` certificate. -/
 structure VerifiedConfinementEnergy where
-  /-- Planck's constant (J·s). -/
-  h : ℚ
   /-- Particle mass (kg). -/
   m : ℚ
   /-- Box width (m). -/
@@ -77,18 +73,19 @@ structure VerifiedConfinementEnergy where
   /-- Largest energy claimed (J). -/
   E : ℚ
   /-- **Proof** of the check. -/
-  ok : ConfinementEnergyCheck h m L n E
+  ok : ConfinementEnergyCheck m L n E
 
 /-- **The level is at most the energy claimed**, in this box and any wider one. -/
 theorem VerifiedConfinementEnergy.within (V : VerifiedConfinementEnergy) {L' : ℝ}
-    (h : (V.L : ℝ) ≤ L') : Nano.boxEnergy V.h V.m L' V.n ≤ V.E := by
-  obtain ⟨hh, hm, hL, hn, hE⟩ := V.ok
-  have a : (((V.n : ℚ) ^ 2 * V.h ^ 2 / (8 * V.m * V.L ^ 2) : ℚ) : ℝ) ≤ (V.E : ℝ) := by
-    exact_mod_cast hE
+    (h : (V.L : ℝ) ≤ L') : Nano.boxEnergy Constants.planck V.m L' V.n ≤ V.E := by
+  obtain ⟨hm, hL, hn, hE⟩ := V.ok
+  have a : (((V.n : ℚ) ^ 2 * Constants.planck ^ 2 / (8 * V.m * V.L ^ 2) : ℚ) : ℝ) ≤ (V.E : ℝ) :=
+    by exact_mod_cast hE
   push_cast at a
-  have b : Nano.boxEnergy V.h V.m V.L V.n ≤ V.E := by unfold Nano.boxEnergy; exact a
+  have b : Nano.boxEnergy Constants.planck V.m V.L V.n ≤ V.E := by
+    unfold Nano.boxEnergy; exact a
   rcases h.lt_or_eq with h | h
-  · exact (Nano.boxEnergy_lt (by exact_mod_cast hh) (by exact_mod_cast hm)
+  · exact (Nano.boxEnergy_lt (by exact_mod_cast Constants.pos.2.1.ne') (by exact_mod_cast hm)
       (by exact_mod_cast hL) h hn).le.trans b
   · rw [← h]; exact b
 
@@ -97,19 +94,18 @@ def verifyConfinementEnergy (cert : ConfinementEnergyLit) :
     Except String VerifiedConfinementEnergy := do
   unless cert.kind = "confinement-energy" do
     throw s!"kind: expected \"confinement-energy\", got \"{cert.kind}\""
-  checkVector "data" #[cert.planck, cert.mass, cert.width, cert.maxEnergy] 4
-  let h := cert.planck.toRat
+  checkVector "data" #[cert.mass, cert.width, cert.maxEnergy] 3
   let m := cert.mass.toRat
   let L := cert.width.toRat
   let n := cert.level
   let E := cert.maxEnergy.toRat
-  if hok : ConfinementEnergyCheck h m L n E then
-    pure ⟨h, m, L, n, E, hok⟩
+  if hok : ConfinementEnergyCheck m L n E then
+    pure ⟨m, L, n, E, hok⟩
   else
-    unless decide (h ≠ 0) do throw "planck: must not be zero"
     unless decide (0 < m ∧ 0 < L) do throw "mass, width: must be positive"
     unless decide (1 ≤ n) do throw "level: from 1"
-    throw s!"energy: {showShort ((n : ℚ) ^ 2 * h ^ 2 / (8 * m * L ^ 2))} J, above the \
+    throw s!"energy: {showShort ((n : ℚ) ^ 2 * Constants.planck ^ 2 / (8 * m * L ^ 2))} J, above \
+      the \
       {showShort E} J claimed. A wider box lowers it"
 
 /-- Parse a JSON string and `verifyConfinementEnergy` it. -/
@@ -133,7 +129,7 @@ open Lean Englib.Cert
 def checkConfinementEnergy : KindCheck := .simple fun contents => do
   let V ← verifyConfinementEnergyJson contents
   pure ("within",
-    s!"  ({showShort ((V.n : ℚ) ^ 2 * V.h ^ 2 / (8 * V.m * V.L ^ 2))} J; ",
+    s!"  ({showShort ((V.n : ℚ) ^ 2 * Constants.planck ^ 2 / (8 * V.m * V.L ^ 2))} J; ",
     ["an infinitely deep one-dimensional box: real wells are finite",
       "the particle mass is the effective mass in the material, an input"])
 

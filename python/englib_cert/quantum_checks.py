@@ -21,16 +21,16 @@ def _q(x) -> dict:
     return _rat(Fraction(str(x)) if isinstance(x, float) else Fraction(x))
 
 
-def confinement_energy_certificate(*, planck, mass, width, level, max_energy) -> dict:
-    """A ``confinement-energy`` certificate: J·s, kg, m, a level, J."""
-    return {"kind": "confinement-energy", "planck": _q(planck), "mass": _q(mass),
-            "width": _q(width), "level": int(level), "maxEnergy": _q(max_energy)}
+def confinement_energy_certificate(*, mass, width, level, max_energy) -> dict:
+    """A ``confinement-energy`` certificate: kg, m, a level, J."""
+    return {"kind": "confinement-energy", "mass": _q(mass), "width": _q(width),
+            "level": int(level), "maxEnergy": _q(max_energy)}
 
 
-def coulomb_blockade_certificate(*, charge, capacitance, boltzmann, temperature, ratio) -> dict:
-    """A ``coulomb-blockade`` certificate: C, F, J/K, K, a ratio."""
-    return {"kind": "coulomb-blockade", "charge": _q(charge), "capacitance": _q(capacitance),
-            "boltzmann": _q(boltzmann), "temperature": _q(temperature), "ratio": _q(ratio)}
+def coulomb_blockade_certificate(*, capacitance, temperature, ratio) -> dict:
+    """A ``coulomb-blockade`` certificate: F, K, a ratio."""
+    return {"kind": "coulomb-blockade", "capacitance": _q(capacitance),
+            "temperature": _q(temperature), "ratio": _q(ratio)}
 
 
 def laplace_pressure_certificate(*, tension, radius, max_pressure) -> dict:

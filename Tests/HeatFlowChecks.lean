@@ -30,8 +30,8 @@ namespace Englib.Tests
 #guard decide (Cert.SettlingCaptureCheck 18 1 1 1 1 1 1)
 #guard !decide (Cert.SettlingCaptureCheck 18 1 1 1 2 1 1)
 
-/- Osmosis: 1 × (10 − 2 × 1 × 1 × 3) = 4. -/
-#guard decide (Cert.ReverseOsmosisCheck 1 10 2 1 1 3 4)
-#guard !decide (Cert.ReverseOsmosisCheck 1 10 2 1 1 3 5)
+/- Osmosis: 1 × (10 − 2 × 1 × R × 0.1) ≈ 8.337 with the exact gas constant `R`. -/
+#guard decide (Cert.ReverseOsmosisCheck 1 10 2 1 (1 / 10) (833 / 100))
+#guard !decide (Cert.ReverseOsmosisCheck 1 10 2 1 (1 / 10) (834 / 100))
 
 end Englib.Tests

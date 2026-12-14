@@ -6,9 +6,7 @@
   "type": "object",
   "required": [
     "kind",
-    "charge",
     "capacitance",
-    "boltzmann",
     "temperature",
     "ratio"
   ],
@@ -17,17 +15,9 @@
     "kind": {
       "const": "coulomb-blockade"
     },
-    "charge": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Elementary charge (C)."
-    },
     "capacitance": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Island capacitance (F)."
-    },
-    "boltzmann": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Boltzmann's constant (J/K)."
     },
     "temperature": {
       "$ref": "common.schema.json#/$defs/rat",

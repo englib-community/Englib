@@ -8,6 +8,7 @@
 | `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
 | `Core.Catalog` | catalogs of standard parts (named items, version, source) | **a part found by name is in the catalog** |
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
+| `Core.Constants` | the seven defining constants of the SI, Faraday and molar gas constants, standard gravity, all exact fractions; the Stefan–Boltzmann constant with exact bounds | agreement with Physlib's constants |
 | `Core.Country` (Lean core only) | ISO 3166-1 country codes, jurisdictions | reading a code gives its country |
 | `Core.Dynamics.Controllability` | controllability and observability (rank tests), checked modulo a prime | **the inputs reach any state in `n` steps**, **the first `n` readings give the starting state**; otherwise **a combination the inputs never change**, **a change the sensors never see** |
 | `Core.Dynamics.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **tighter bound for each state** (`(P⁻¹)ᵢᵢ`), **convergence to 0** |

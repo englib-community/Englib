@@ -41,10 +41,9 @@ def settling_capture_certificate(*, extra_density, gravity, viscosity, diameter,
             "length": _q(length), "flowSpeed": _q(flow_speed)}
 
 
-def reverse_osmosis_certificate(*, permeability, pressure, vant_hoff, concentration, gas_constant,
-                                temperature, min_flux) -> dict:
-    """A ``reverse-osmosis`` certificate: SI units."""
+def reverse_osmosis_certificate(*, permeability, pressure, vant_hoff, concentration, temperature,
+                                min_flux) -> dict:
+    """A ``reverse-osmosis`` certificate: SI units; the gas constant is the checker's exact one."""
     return {"kind": "reverse-osmosis", "permeability": _q(permeability), "pressure": _q(pressure),
             "vantHoff": _q(vant_hoff), "concentration": _q(concentration),
-            "gasConstant": _q(gas_constant), "temperature": _q(temperature),
-            "minFlux": _q(min_flux)}
+            "temperature": _q(temperature), "minFlux": _q(min_flux)}

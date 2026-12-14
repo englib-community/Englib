@@ -6,7 +6,6 @@
   "type": "object",
   "required": [
     "kind",
-    "boltzmann",
     "temperature",
     "viscosity",
     "radius",
@@ -16,10 +15,6 @@
   "properties": {
     "kind": {
       "const": "particle-diffusion"
-    },
-    "boltzmann": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Boltzmann constant (J/K)."
     },
     "temperature": {
       "$ref": "common.schema.json#/$defs/rat",

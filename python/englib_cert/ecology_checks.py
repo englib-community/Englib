@@ -41,9 +41,8 @@ def pest_balance_certificate(*, growth, attack, conversion, death, max_pest) -> 
             "conversion": _q(conversion), "death": _q(death), "maxPest": _q(max_pest)}
 
 
-def particle_diffusion_certificate(*, boltzmann, temperature, viscosity, radius,
-                                   min_diffusivity) -> dict:
+def particle_diffusion_certificate(*, temperature, viscosity, radius, min_diffusivity) -> dict:
     """A ``particle-diffusion`` certificate: SI units."""
-    return {"kind": "particle-diffusion", "boltzmann": _q(boltzmann),
-            "temperature": _q(temperature), "viscosity": _q(viscosity), "radius": _q(radius),
+    return {"kind": "particle-diffusion", "temperature": _q(temperature),
+            "viscosity": _q(viscosity), "radius": _q(radius),
             "minDiffusivity": _q(min_diffusivity)}

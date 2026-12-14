@@ -21,9 +21,9 @@ namespace Englib.Tests
 #guard !decide (Cert.TrilaterationCheck 0 0 100 0 0 100 2500 6500 4600 30 40)
 #guard !decide (Cert.TrilaterationCheck 0 0 100 0 200 0 2500 6500 32500 30 40)
 
-/- Clock: 300 m at 3 × 10⁸ m/s is 1 µs. -/
-#guard decide (Cert.ClockBiasCheck 300 0 300000000 (1 / 1000000))
-#guard !decide (Cert.ClockBiasCheck 300 0 300000000 (99 / 100000000))
+/- Clock: 300 m at the exact speed of light is about 1.0007 µs. -/
+#guard decide (Cert.ClockBiasCheck 300 0 (1001 / 10 ^ 9))
+#guard !decide (Cert.ClockBiasCheck 300 0 (1 / 10 ^ 6))
 
 /- Map: 0.04 m × 0.02 m at 1:25 000 is 500 000 m². -/
 #guard decide (Cert.MapAreaCheck 25000 (4 / 100) (2 / 100) 500000 500000)

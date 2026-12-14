@@ -29,8 +29,8 @@ namespace Englib.Tests
 #guard decide (Cert.PestBalanceCheck (1 / 2) (2 / 100) (1 / 10) (1 / 10) 50)
 #guard !decide (Cert.PestBalanceCheck (1 / 2) (2 / 100) (1 / 10) (1 / 10) 49)
 
-/- Diffusion: k_B T = 6 π with η = r = 1 gives D = 1 (π below 3.1416). -/
-#guard decide (Cert.ParticleDiffusionCheck (188496 / 10000) 1 1 1 1)
-#guard !decide (Cert.ParticleDiffusionCheck (188495 / 10000) 1 1 1 1)
+/- Diffusion: 298 K, 0.89 mPa s, 50 nm: D ≈ 4.905 × 10⁻¹² m²/s (exact k_B). -/
+#guard decide (Cert.ParticleDiffusionCheck 298 (89 / 100000) (5 / 10 ^ 8) (49 / 10 ^ 13))
+#guard !decide (Cert.ParticleDiffusionCheck 298 (89 / 100000) (5 / 10 ^ 8) (491 / 10 ^ 14))
 
 end Englib.Tests

@@ -16,15 +16,16 @@ open Englib
 
 namespace Englib.Tests
 
-/- Box: 2² × 1² / (8 × 1 × 1²) = 1/2. -/
-#guard decide (Cert.ConfinementEnergyCheck 1 1 1 2 (1 / 2))
-#guard !decide (Cert.ConfinementEnergyCheck 1 1 1 2 (1 / 3))
-#guard !decide (Cert.ConfinementEnergyCheck 1 1 1 0 1)
+/- Box: h² / 8 ≈ 5.49 × 10⁻⁶⁸ J for 1 kg in 1 m, with the exact Planck constant. -/
+#guard decide (Cert.ConfinementEnergyCheck 1 1 1 (1 / 10 ^ 67))
+#guard !decide (Cert.ConfinementEnergyCheck 1 1 1 (1 / 10 ^ 68))
+#guard !decide (Cert.ConfinementEnergyCheck 1 1 0 1)
 
 /- Charging: 2² / (2 × 1) = 2. -/
 #guard CoulombBlockade.charging (2 : ℚ) 1 = 2
-#guard decide (Cert.CoulombBlockadeCheck 2 1 1 1 2)
-#guard !decide (Cert.CoulombBlockadeCheck 2 1 1 1 3)
+/- An island of 1 aF at 77 K: the charging energy is about 12.07 times `k_B T`. -/
+#guard decide (Cert.CoulombBlockadeCheck (1 / 10 ^ 18) 77 12)
+#guard !decide (Cert.CoulombBlockadeCheck (1 / 10 ^ 18) 77 13)
 
 /- Laplace: 2 × 3 / 2 = 3. -/
 #guard Laplace.pressure (3 : ℚ) 2 = 3

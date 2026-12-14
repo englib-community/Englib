@@ -563,6 +563,7 @@ public import Englib.Core.Bounds
 public import Englib.Core.Calculus
 public import Englib.Core.Catalog
 public import Englib.Core.Compliance
+public import Englib.Core.Constants
 public import Englib.Core.Country
 public import Englib.Core.Dynamics.Controllability
 public import Englib.Core.Dynamics.Lyapunov.Continuous

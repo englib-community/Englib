@@ -42,7 +42,7 @@ def main() -> int:
     generator = fuel_co2_certificate(fuel=1000, carbon_share="0.86", co2_molar="44.01",
                                      carbon_molar="12.011", cap=3200)
     earth = planet_temperature_certificate(solar=1361, albedo="0.3", emissivity=1,
-                                           sigma="0.00000005670374419", max_temperature=255)
+                                           max_temperature=255)
     river = oxygen_sag_certificate(deoxygenation="0.23", reaeration="0.4", demand=20,
                                    initial_deficit=1, time=2, max_deficit="5.5")
     recycling = recycling_cap_certificate(virgin=100, recovered="0.6", max_total=250)

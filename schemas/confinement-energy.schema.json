@@ -6,7 +6,6 @@
   "type": "object",
   "required": [
     "kind",
-    "planck",
     "mass",
     "width",
     "level",
@@ -16,10 +15,6 @@
   "properties": {
     "kind": {
       "const": "confinement-energy"
-    },
-    "planck": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Planck's constant (J·s)."
     },
     "mass": {
       "$ref": "common.schema.json#/$defs/rat",

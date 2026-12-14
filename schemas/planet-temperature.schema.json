@@ -9,7 +9,6 @@
     "solar",
     "albedo",
     "emissivity",
-    "sigma",
     "maxTemperature"
   ],
   "additionalProperties": false,
@@ -28,10 +27,6 @@
     "emissivity": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Emissivity."
-    },
-    "sigma": {
-      "$ref": "common.schema.json#/$defs/rat",
-      "description": "Stefan–Boltzmann constant (W/m²/K⁴)."
     },
     "maxTemperature": {
       "$ref": "common.schema.json#/$defs/rat",

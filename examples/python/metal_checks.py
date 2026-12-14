@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Certify three mineral processing claims. All data are invented, for illustration only.
 
-1. **Copper cell**: 30 kA for a day at 92% current efficiency (63.546 g/mol, 2 electrons, Faraday
-   constant 96 485.33212 C/mol given as data): at least 780 kg.
+1. **Copper cell**: 30 kA for a day at 92% current efficiency (63.546 g/mol, 2 electrons; the
+   checker uses the exact Faraday constant): at least 780 kg.
 2. **Leach residue**: three washes with twice the retained liquor: at most 4% left.
 3. **Spoil heap**: tan φ = 0.6249, gradient 0.5317, 18 kN/m³, slip plane 3 m deep, dry: stands.
 
@@ -34,7 +34,7 @@ from englib_cert import (ENGLIB_HOME, check, dry_slope_certificate,
 def main() -> int:
     cell = electrowinning_mass_certificate(efficiency="0.92", current=30000, time=86400,
                                            molar_mass="63.546", charge=2,
-                                           faraday="96485.33212", min_mass=780000)
+                                           min_mass=780000)
     residue = wash_stages_certificate(ratio=2, washes=3, max_left="0.04")
     heap = dry_slope_certificate(unit_weight=18, depth=3, friction="0.6249", gradient="0.5317")
     good = {"cell": cell, "residue": residue, "heap": heap}

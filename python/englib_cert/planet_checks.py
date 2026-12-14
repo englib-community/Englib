@@ -27,11 +27,10 @@ def fuel_co2_certificate(*, fuel, carbon_share, co2_molar, carbon_molar, cap) ->
             "co2Molar": _q(co2_molar), "carbonMolar": _q(carbon_molar), "cap": _q(cap)}
 
 
-def planet_temperature_certificate(*, solar, albedo, emissivity, sigma, max_temperature) -> dict:
-    """A ``planet-temperature`` certificate: W/m², fractions, W/m²/K⁴, K."""
+def planet_temperature_certificate(*, solar, albedo, emissivity, max_temperature) -> dict:
+    """A ``planet-temperature`` certificate: W/m², fractions, K."""
     return {"kind": "planet-temperature", "solar": _q(solar), "albedo": _q(albedo),
-            "emissivity": _q(emissivity), "sigma": _q(sigma),
-            "maxTemperature": _q(max_temperature)}
+            "emissivity": _q(emissivity), "maxTemperature": _q(max_temperature)}
 
 
 def oxygen_sag_certificate(*, deoxygenation, reaeration, demand, initial_deficit, time,

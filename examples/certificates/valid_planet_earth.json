@@ -1,1 +1,1 @@
-{"kind": "planet-temperature", "solar": {"num": 1361, "den": 1}, "albedo": {"num": 3, "den": 10}, "emissivity": {"num": 1, "den": 1}, "sigma": {"num": 5670374419, "den": 100000000000000000}, "maxTemperature": {"num": 255, "den": 1}}
+{"kind": "planet-temperature", "solar": {"num": 1361, "den": 1}, "albedo": {"num": 3, "den": 10}, "emissivity": {"num": 1, "den": 1}, "maxTemperature": {"num": 255, "den": 1}}
