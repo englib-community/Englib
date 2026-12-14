@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/oxide-reduction.schema.json",
+  "title": "Englib oxide-reduction certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "enthalpy",
+    "entropy",
+    "temperature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "oxide-reduction"
+    },
+    "enthalpy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Enthalpy of reaction ΔH (J/mol)."
+    },
+    "entropy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Entropy of reaction ΔS (J/(mol·K))."
+    },
+    "temperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Temperature (K)."
+    }
+  }
+}
