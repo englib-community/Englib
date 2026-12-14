@@ -1,0 +1,1 @@
+{"kind": "coulomb-blockade", "charge": {"num": 801088317, "den": 5000000000000000000000000000}, "capacitance": {"num": 1, "den": 1000000000000000000}, "boltzmann": {"num": 1380649, "den": 100000000000000000000000000000}, "temperature": {"num": 77, "den": 1}, "ratio": {"num": 10, "den": 1}}

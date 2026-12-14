@@ -1,0 +1,1 @@
+{"kind": "switching-power", "activity": {"num": 1, "den": 10}, "capacitance": {"num": 1, "den": 500000000}, "voltage": {"num": 1, "den": 1}, "frequency": {"num": 1000000000, "den": 1}, "maxPower": {"num": 1, "den": 4}}

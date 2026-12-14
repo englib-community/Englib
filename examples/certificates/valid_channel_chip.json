@@ -1,0 +1,1 @@
+{"kind": "microchannel-flow", "pressure": {"num": 10000, "den": 1}, "viscosity": {"num": 1, "den": 1000}, "length": {"num": 1, "den": 100}, "radius": {"num": 1, "den": 20000}, "minFlow": {"num": 3, "den": 1250000000}}

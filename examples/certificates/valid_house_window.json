@@ -1,0 +1,1 @@
+{"kind": "solar-gain", "shading": {"num": 1, "den": 2}, "transmittance": {"num": 3, "den": 5}, "area": {"num": 4, "den": 1}, "irradiance": {"num": 600, "den": 1}, "maxGain": {"num": 750, "den": 1}}

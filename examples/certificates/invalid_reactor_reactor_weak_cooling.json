@@ -1,0 +1,1 @@
+{"kind": "reactor-temperature", "feedTemperature": {"num": 300, "den": 1}, "coolantTemperature": {"num": 290, "den": 1}, "adiabaticRise": {"num": 200, "den": 1}, "cooling": {"num": 1, "den": 1}, "conversion": {"num": 9, "den": 10}, "maxTemperature": {"num": 360, "den": 1}}

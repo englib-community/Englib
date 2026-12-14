@@ -1,0 +1,1 @@
+{"kind": "rtd-temperature", "reference": {"num": 100, "den": 1}, "coefficient": {"num": 77, "den": 20000}, "resistance": {"num": 277, "den": 2}, "minTemperature": {"num": 100, "den": 1}}

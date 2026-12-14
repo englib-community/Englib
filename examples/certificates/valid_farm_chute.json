@@ -1,0 +1,1 @@
+{"kind": "chute-slide", "gravity": {"num": 981, "den": 100}, "sine": {"num": 3, "den": 5}, "cosine": {"num": 4, "den": 5}, "friction": {"num": 2, "den": 5}, "minAccel": {"num": 2, "den": 1}}

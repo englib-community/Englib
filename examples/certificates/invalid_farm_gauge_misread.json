@@ -1,0 +1,1 @@
+{"kind": "strain-gauge", "gaugeFactor": {"num": 2, "den": 1}, "resistance": {"num": 120, "den": 1}, "change": {"num": 3, "den": 1000}, "strain": {"num": 1, "den": 100000}}

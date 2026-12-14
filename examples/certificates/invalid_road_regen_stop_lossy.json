@@ -1,0 +1,1 @@
+{"kind": "regen-energy", "efficiency": {"num": 55, "den": 100}, "mass": {"num": 1800, "den": 1}, "fromSpeed": {"num": 25, "den": 1}, "toSpeed": {"num": 0, "den": 1}, "minEnergy": {"num": 330000, "den": 1}}

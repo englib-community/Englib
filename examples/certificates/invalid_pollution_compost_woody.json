@@ -1,0 +1,1 @@
+{"kind": "carbon-nitrogen", "mass1": {"num": 100, "den": 1}, "carbon1": {"num": 9, "den": 20}, "nitrogen1": {"num": 3, "den": 100}, "mass2": {"num": 300, "den": 1}, "carbon2": {"num": 1, "den": 2}, "nitrogen2": {"num": 1, "den": 200}, "low": {"num": 25, "den": 1}, "high": {"num": 35, "den": 1}}

@@ -1,0 +1,1 @@
+{"kind": "cancer-risk", "slopeFactor": {"num": 3, "den": 2}, "concentration": {"num": 1, "den": 1000}, "intakeRate": {"num": 2, "den": 1}, "frequency": {"num": 350, "den": 1}, "duration": {"num": 30, "den": 1}, "bodyWeight": {"num": 70, "den": 1}, "averaging": {"num": 25550, "den": 1}, "maxRisk": {"num": 1, "den": 50000}}

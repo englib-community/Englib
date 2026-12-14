@@ -1,0 +1,1 @@
+{"kind": "space-charge", "permittivity": {"num": 83, "den": 3125000000000}, "mobility": {"num": 1, "den": 100000000}, "voltage": {"num": 5, "den": 1}, "thickness": {"num": 1, "den": 10000000}, "minCurrent": {"num": 7000, "den": 1}}

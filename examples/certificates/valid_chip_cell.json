@@ -1,0 +1,1 @@
+{"kind": "solar-efficiency", "maxPower": {"num": 26, "den": 5}, "openVoltage": {"num": 17, "den": 25}, "shortCurrent": {"num": 49, "den": 5}, "irradiance": {"num": 1000, "den": 1}, "area": {"num": 61, "den": 2500}, "minEfficiency": {"num": 21, "den": 100}}

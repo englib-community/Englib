@@ -1,0 +1,1 @@
+{"kind": "langmuir-uptake", "capacity": {"num": 100, "den": 1}, "affinity": {"num": 1, "den": 20}, "concentration": {"num": 50, "den": 1}, "minUptake": {"num": 70, "den": 1}}

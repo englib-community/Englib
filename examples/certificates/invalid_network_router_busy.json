@@ -1,0 +1,1 @@
+{"kind": "queue-delay", "arrival": {"num": 900, "den": 1}, "service": {"num": 1000, "den": 1}, "maxDelay": {"num": 1, "den": 200}}

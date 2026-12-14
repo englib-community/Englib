@@ -1,0 +1,1 @@
+{"kind": "bioprint-shear", "viscosity": {"num": 1, "den": 1}, "flow": {"num": 1, "den": 1000000000}, "radius": {"num": 1, "den": 10000}, "maxShear": {"num": 1300, "den": 1}}
