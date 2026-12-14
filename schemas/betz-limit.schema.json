@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/betz-limit.schema.json",
+  "title": "Englib betz-limit certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "density",
+    "area",
+    "wind",
+    "power"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "betz-limit"
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Air density (kg/m³)."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Rotor area (m²)."
+    },
+    "wind": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wind speed (m/s)."
+    },
+    "power": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Power claimed (W)."
+    }
+  }
+}
