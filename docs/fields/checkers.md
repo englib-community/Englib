@@ -46,6 +46,7 @@
 | `Cert.Building.Reverberation` | [`"reverberation"`](../kinds/reverberation.md) |
 | `Cert.Building.Ventilation` | [`"ventilation-flow"`](../kinds/ventilation-flow.md) |
 | `Cert.Check` | `englib-check`: command-line certificate checker |
+| `Cert.Chemical.BatteryPack` | [`"battery-pack"`](../kinds/battery-pack.md) |
 | `Cert.Chemical.CaptureIntensity` | [`"capture-intensity"`](../kinds/capture-intensity.md) |
 | `Cert.Chemical.CombustionAir` | [`"combustion-air"`](../kinds/combustion-air.md) |
 | `Cert.Chemical.Distillation` | [`"column"`](../kinds/column.md) |
@@ -54,7 +55,10 @@
 | `Cert.Chemical.Flash` | [`"flash"`](../kinds/flash.md) |
 | `Cert.Chemical.PackedBed` | [`"packed-bed"`](../kinds/packed-bed.md) |
 | `Cert.Chemical.Reactor` | [`"reactor-conversion"`](../kinds/reactor-conversion.md) |
+| `Cert.Chemical.ReactorTemperature` | [`"reactor-temperature"`](../kinds/reactor-temperature.md) |
+| `Cert.Chemical.SludgeAge` | [`"sludge-age"`](../kinds/sludge-age.md) |
 | `Cert.Chemical.StepResponse` | [`"step-response"`](../kinds/step-response.md) |
+| `Cert.Chemical.StreamMix` | [`"stream-mix"`](../kinds/stream-mix.md) |
 | `Cert.Chemical.TreatmentTrain` | [`"treatment-train"`](../kinds/treatment-train.md) |
 | `Cert.Civil.Beam.Design` | [`"beam"`](../kinds/beam.md) |
 | `Cert.Civil.Cable.Cable` | [`"cable"`](../kinds/cable.md) |
@@ -140,7 +144,11 @@
 | `Cert.Core.Water` | [`"water"`](../kinds/water.md) |
 | `Cert.Electrical.Cable.VoltageDrop` | [`"cables"`](../kinds/cables.md) |
 | `Cert.Electrical.Circuits.Network` | [`"circuit"`](../kinds/circuit.md) |
+| `Cert.Electrical.DcMotorSpeed` | [`"dc-motor-speed"`](../kinds/dc-motor-speed.md) |
 | `Cert.Electrical.HydroPower` | [`"hydro-power"`](../kinds/hydro-power.md) |
+| `Cert.Electrical.LineLoss` | [`"line-loss"`](../kinds/line-loss.md) |
+| `Cert.Electrical.LoadPower` | [`"load-power"`](../kinds/load-power.md) |
+| `Cert.Electrical.PlateCapacitor` | [`"plate-capacitor"`](../kinds/plate-capacitor.md) |
 | `Cert.Electrical.Power.ACGrid` | [`"ac-grid"`](../kinds/ac-grid.md) |
 | `Cert.Electrical.Power.CircuitTopology` | [`"circuit-topology"`](../kinds/circuit-topology.md) |
 | `Cert.Electrical.Power.DCPowerFlow` | [`"dc-power-flow"`](../kinds/dc-power-flow.md) |
@@ -157,8 +165,11 @@
 | `Cert.Electronics.GateBudget` | [`"gate-budget"`](../kinds/gate-budget.md) |
 | `Cert.Electronics.Logic` | [`"logic"`](../kinds/logic.md) |
 | `Cert.Electronics.LogicLevels` | [`"logic-levels"`](../kinds/logic-levels.md) |
+| `Cert.Electronics.LoopLoad` | [`"loop-load"`](../kinds/loop-load.md) |
 | `Cert.Electronics.Netlist` | [`"logic-schematic"`](../kinds/logic-schematic.md) |
 | `Cert.Electronics.Property` | [`"logic-property"`](../kinds/logic-property.md) |
+| `Cert.Electronics.SolarEfficiency` | [`"solar-efficiency"`](../kinds/solar-efficiency.md) |
+| `Cert.Electronics.SwitchingPower` | [`"switching-power"`](../kinds/switching-power.md) |
 | `Cert.Environmental.EnergyPayback` | [`"energy-payback"`](../kinds/energy-payback.md) |
 | `Cert.Environmental.FuelCo2` | [`"fuel-co2"`](../kinds/fuel-co2.md) |
 | `Cert.Environmental.HazardQuotient` | [`"hazard"`](../kinds/hazard.md) |
@@ -221,11 +232,15 @@
 | `Cert.IndustrialBiotech.Recovery` | [`"downstream-recovery"`](../kinds/downstream-recovery.md) |
 | `Cert.IndustrialBiotech.Sterilization` | [`"sterilization"`](../kinds/sterilization.md) |
 | `Cert.Manufacturing.BoxStack` | [`"box-stack"`](../kinds/box-stack.md) |
+| `Cert.Manufacturing.BuildTime` | [`"build-time"`](../kinds/build-time.md) |
 | `Cert.Manufacturing.Capability` | [`"machines"`](../kinds/machines.md) |
 | `Cert.Manufacturing.CastingRiser` | [`"casting-riser"`](../kinds/casting-riser.md) |
 | `Cert.Manufacturing.DimensionChain` | [`"dimension-chain"`](../kinds/dimension-chain.md) |
 | `Cert.Manufacturing.Effectiveness` | [`"equipment-effectiveness"`](../kinds/equipment-effectiveness.md) |
 | `Cert.Manufacturing.FeatureControl` | [`"feature-control"`](../kinds/feature-control.md) |
+| `Cert.Manufacturing.GaugeTemperature` | [`"gauge-temperature"`](../kinds/gauge-temperature.md) |
+| `Cert.Manufacturing.LithographyResolution` | [`"lithography-resolution"`](../kinds/lithography-resolution.md) |
+| `Cert.Manufacturing.MachiningCost` | [`"machining-cost"`](../kinds/machining-cost.md) |
 | `Cert.Manufacturing.OrderCost` | [`"order-cost"`](../kinds/order-cost.md) |
 | `Cert.Manufacturing.Quality` | [`"sampling"`](../kinds/sampling.md) |
 | `Cert.Manufacturing.Queue` | [`"queue"`](../kinds/queue.md) |

@@ -18,6 +18,7 @@
         "availability",
         "ballast-capacity",
         "bar-error",
+        "battery-pack",
         "beam",
         "bearing",
         "bill",
@@ -36,6 +37,7 @@
         "brick-error",
         "buckling",
         "budget",
+        "build-time",
         "cable",
         "cables",
         "calibration-chain",
@@ -79,6 +81,7 @@
         "ctlti-popov",
         "ctlti-sector",
         "cutoff-grade",
+        "dc-motor-speed",
         "dc-power-flow",
         "deadweight",
         "derating",
@@ -148,6 +151,7 @@
         "fuel-co2",
         "gas-heating",
         "gate-budget",
+        "gauge-temperature",
         "glide-reach",
         "grade",
         "ground-sample",
@@ -175,8 +179,11 @@
         "lifts",
         "light-depth",
         "lighting-count",
+        "line-loss",
         "linear-system",
         "link-window",
+        "lithography-resolution",
+        "load-power",
         "loan",
         "logic",
         "logic-arithmetic",
@@ -184,8 +191,10 @@
         "logic-levels",
         "logic-property",
         "logic-schematic",
+        "loop-load",
         "lp-optimal",
         "machines",
+        "machining-cost",
         "main-circuit",
         "map-area",
         "mass-sensor",
@@ -219,6 +228,7 @@
         "pipe-network",
         "planet-temperature",
         "plastic-collapse",
+        "plate-capacitor",
         "plate-error",
         "plume-ground",
         "polygon-section",
@@ -233,6 +243,7 @@
         "rankine-cycle",
         "rc-interaction",
         "reactor-conversion",
+        "reactor-temperature",
         "recycling",
         "recycling-cap",
         "remediation",
@@ -261,6 +272,8 @@
         "single-points",
         "sliding-mode",
         "slope-reduction",
+        "sludge-age",
+        "solar-efficiency",
         "sos-lyapunov",
         "sos-region",
         "space-frame",
@@ -281,8 +294,10 @@
         "stimulus-current",
         "storage",
         "storeys",
+        "stream-mix",
         "stretch-resistance",
         "sustainable-harvest",
+        "switching-power",
         "testability",
         "thermal-shock",
         "tolerance",
@@ -488,6 +503,21 @@
       },
       "then": {
         "$ref": "bar-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "battery-pack"
+          }
+        }
+      },
+      "then": {
+        "$ref": "battery-pack.schema.json"
       }
     },
     {
@@ -758,6 +788,21 @@
       },
       "then": {
         "$ref": "budget.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "build-time"
+          }
+        }
+      },
+      "then": {
+        "$ref": "build-time.schema.json"
       }
     },
     {
@@ -1403,6 +1448,21 @@
       },
       "then": {
         "$ref": "cutoff-grade.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dc-motor-speed"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dc-motor-speed.schema.json"
       }
     },
     {
@@ -2447,6 +2507,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "gauge-temperature"
+          }
+        }
+      },
+      "then": {
+        "$ref": "gauge-temperature.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "glide-reach"
           }
         }
@@ -2852,6 +2927,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "line-loss"
+          }
+        }
+      },
+      "then": {
+        "$ref": "line-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "linear-system"
           }
         }
@@ -2873,6 +2963,36 @@
       },
       "then": {
         "$ref": "link-window.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "lithography-resolution"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lithography-resolution.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "load-power"
+          }
+        }
+      },
+      "then": {
+        "$ref": "load-power.schema.json"
       }
     },
     {
@@ -2987,6 +3107,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "loop-load"
+          }
+        }
+      },
+      "then": {
+        "$ref": "loop-load.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "lp-optimal"
           }
         }
@@ -3008,6 +3143,21 @@
       },
       "then": {
         "$ref": "machines.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "machining-cost"
+          }
+        }
+      },
+      "then": {
+        "$ref": "machining-cost.schema.json"
       }
     },
     {
@@ -3512,6 +3662,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "plate-capacitor"
+          }
+        }
+      },
+      "then": {
+        "$ref": "plate-capacitor.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "plate-error"
           }
         }
@@ -3713,6 +3878,21 @@
       },
       "then": {
         "$ref": "reactor-conversion.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "reactor-temperature"
+          }
+        }
+      },
+      "then": {
+        "$ref": "reactor-temperature.schema.json"
       }
     },
     {
@@ -4142,6 +4322,36 @@
         ],
         "properties": {
           "kind": {
+            "const": "sludge-age"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sludge-age.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "solar-efficiency"
+          }
+        }
+      },
+      "then": {
+        "$ref": "solar-efficiency.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "sos-lyapunov"
           }
         }
@@ -4442,6 +4652,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "stream-mix"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stream-mix.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "stretch-resistance"
           }
         }
@@ -4463,6 +4688,21 @@
       },
       "then": {
         "$ref": "sustainable-harvest.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "switching-power"
+          }
+        }
+      },
+      "then": {
+        "$ref": "switching-power.schema.json"
       }
     },
     {

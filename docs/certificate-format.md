@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 314 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 329 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -143,6 +143,7 @@ The 314 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"battery-pack"` | a battery pack holds at least an energy and runs at least a time at a current | [Battery pack certificates](kinds/battery-pack.md) |
 | `"capture-intensity"` | a power plant with carbon capture emits at most a mass of CO₂ per useful MWh, and so with any larger captured share | [Carbon capture intensity certificates](kinds/capture-intensity.md) |
 | `"chemical-equilibrium"` | a chemical reaction stops inside a bracket | [Chemical equilibrium certificates](kinds/chemical-equilibrium.md) |
 | `"column"` | a distillation column has enough ideal stages | [Column certificates](kinds/column.md) |
@@ -151,7 +152,10 @@ The 314 kinds, by the field of the module that checks them. Each page gives the 
 | `"flash"` | the share of vapour of a mixture lies in a bracket | [Flash certificates](kinds/flash.md) |
 | `"packed-bed"` | a fluid crossing a bed of particles loses at most a given pressure (Ergun) | [Packed bed pressure drop certificates](kinds/packed-bed.md) |
 | `"reactor-conversion"` | stirred tanks in a row, or a tube, convert at least a share of a reactant (first order reaction) | [Reactor conversion certificates](kinds/reactor-conversion.md) |
+| `"reactor-temperature"` | every steady state of a cooled stirred tank with these data is at most at a temperature | [Cooled reactor temperature certificates](kinds/reactor-temperature.md) |
+| `"sludge-age"` | an activated sludge tank keeps its sludge at least a number of days and its food-to-microorganism ratio at most a value | [Activated sludge certificates](kinds/sludge-age.md) |
 | `"step-response"` | a first-order process has made at least a share of its change a time after a step, and at every later time | [First-order step response certificates](kinds/step-response.md) |
+| `"stream-mix"` | mixing two streams gives a concentration at most a limit | [Two-stream mixing certificates](kinds/stream-mix.md) |
 | `"treatment-train"` | stages of treatment in series remove at least a share of a contaminant | [Treatment train certificates](kinds/treatment-train.md) |
 
 ### Civil engineering
@@ -227,8 +231,12 @@ The 314 kinds, by the field of the module that checks them. Each page gives the 
 | `"cables"` | every circuit stays within its voltage-drop limit | [Cable voltage-drop certificates](kinds/cables.md) |
 | `"circuit"` | currents and voltages of a linear circuit stay within limits | [Circuit certificates](kinds/circuit.md) |
 | `"circuit-topology"` | every load of a one-line diagram is fed and protected, and no cable or device carries more than its rating for any currents within the design ones | [Circuit-topology certificates](kinds/circuit-topology.md) |
+| `"dc-motor-speed"` | every steady state of a DC motor under a load torque turns at least at a speed, with a mechanical power at most `V²/(4R)` | [DC motor speed certificates](kinds/dc-motor-speed.md) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](kinds/dc-power-flow.md) |
 | `"hydro-power"` | a small hydro plant gives at least a power at a flow, and so at its best flow | [Hydro power certificates](kinds/hydro-power.md) |
+| `"line-loss"` | a line delivering a power at a voltage loses at most a power, and less at a higher voltage | [Line loss certificates](kinds/line-loss.md) |
+| `"load-power"` | a source with an internal resistance gives a load at least a power | [Load power certificates](kinds/load-power.md) |
+| `"plate-capacitor"` | two parallel plates hold at least a capacitance | [Plate capacitor certificates](kinds/plate-capacitor.md) |
 | `"pv-string"` | a solar string stays below the inverter limit on the coldest day | [Solar string certificates](kinds/pv-string.md) |
 | `"storage"` | solar panels and a battery meet a demand | [Storage certificates](kinds/storage.md) |
 | `"transformer-efficiency"` | a transformer is at least a given efficiency at a load, and so at its best load | [Transformer efficiency certificates](kinds/transformer-efficiency.md) |
@@ -248,6 +256,9 @@ The 314 kinds, by the field of the module that checks them. Each page gives the 
 | `"logic-levels"` | each chip input reads the output driving it right, and is never overdriven | [Logic-level certificates](kinds/logic-levels.md) |
 | `"logic-property"` | some signals of a circuit with flip-flops are 1 at every clock step after reset, for every input sequence | [Logic-property certificates](kinds/logic-property.md) |
 | `"logic-schematic"` | the inputs and the state fix the value of every net of a logic schematic (it cannot oscillate or latch on its own) | [Logic-schematic certificates](kinds/logic-schematic.md) |
+| `"loop-load"` | a 4–20 mA loop can drive its full-scale current through the loop resistance | [Current loop load certificates](kinds/loop-load.md) |
+| `"solar-efficiency"` | a solar cell converts at least a share of the light, with a fill factor at most 1 | [Solar cell efficiency certificates](kinds/solar-efficiency.md) |
+| `"switching-power"` | a digital chip uses at most a dynamic power | [Switching power certificates](kinds/switching-power.md) |
 
 ### Engineering practice and education
 
@@ -355,11 +366,15 @@ The 314 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"box-stack"` | a stack of boxes can stand: the bottom box carries the others within its compression strength and a safety factor | [Box stacking certificates](kinds/box-stack.md) |
+| `"build-time"` | printing a part layer by layer takes at most a time, and the layers cover the part | [Additive build time certificates](kinds/build-time.md) |
 | `"casting-riser"` | a riser freezes after the casting it feeds, with a margin on the moduli | [Casting riser certificates](kinds/casting-riser.md) |
 | `"dimension-chain"` | the dimensions of a drawing fix every feature, and never one twice | [Dimension-chain certificates](kinds/dimension-chain.md) |
 | `"equipment-effectiveness"` | a machine's overall equipment effectiveness is at least a value | [Overall equipment effectiveness certificates](kinds/equipment-effectiveness.md) |
 | `"feature-control"` | every GD&T feature control frame of a drawing obeys the rule set given | [Feature-control certificates](kinds/feature-control.md) |
+| `"gauge-temperature"` | measuring a part away from the reference temperature reads within a tolerance of its length | [Measurement temperature error certificates](kinds/gauge-temperature.md) |
+| `"lithography-resolution"` | an exposure tool prints a feature size with at least a depth of focus, and so does any shorter wavelength | [Lithography resolution certificates](kinds/lithography-resolution.md) |
 | `"machines"` | each part is within what its machine can do | [Machine certificates](kinds/machines.md) |
+| `"machining-cost"` | cutting at a speed costs at most an amount per part, and so does the best speed | [Machining cost certificates](kinds/machining-cost.md) |
 | `"order-cost"` | ordering a quantity at a time costs at most an amount per year in ordering and holding | [Order quantity cost certificates](kinds/order-cost.md) |
 | `"queue"` | a waiting line with few places loses few customers | [Queue certificates](kinds/queue.md) |
 | `"sampling"` | both risks of a sampling plan are small | [Sampling certificates](kinds/sampling.md) |

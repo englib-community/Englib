@@ -46,6 +46,7 @@ public import Englib.Cert.Building.ModelReferences
 public import Englib.Cert.Building.Quantities
 public import Englib.Cert.Building.Reverberation
 public import Englib.Cert.Building.Ventilation
+public import Englib.Cert.Chemical.BatteryPack
 public import Englib.Cert.Chemical.CaptureIntensity
 public import Englib.Cert.Chemical.CombustionAir
 public import Englib.Cert.Chemical.Distillation
@@ -54,7 +55,10 @@ public import Englib.Cert.Chemical.FlameTemperature
 public import Englib.Cert.Chemical.Flash
 public import Englib.Cert.Chemical.PackedBed
 public import Englib.Cert.Chemical.Reactor
+public import Englib.Cert.Chemical.ReactorTemperature
+public import Englib.Cert.Chemical.SludgeAge
 public import Englib.Cert.Chemical.StepResponse
+public import Englib.Cert.Chemical.StreamMix
 public import Englib.Cert.Chemical.TreatmentTrain
 public import Englib.Cert.Civil.Beam.Design
 public import Englib.Cert.Civil.Cable.Cable
@@ -136,7 +140,11 @@ public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
 public import Englib.Cert.Electrical.Cable.VoltageDrop
 public import Englib.Cert.Electrical.Circuits.Network
+public import Englib.Cert.Electrical.DcMotorSpeed
 public import Englib.Cert.Electrical.HydroPower
+public import Englib.Cert.Electrical.LineLoss
+public import Englib.Cert.Electrical.LoadPower
+public import Englib.Cert.Electrical.PlateCapacitor
 public import Englib.Cert.Electrical.Power.ACGrid
 public import Englib.Cert.Electrical.Power.CircuitTopology
 public import Englib.Cert.Electrical.Power.DCPowerFlow
@@ -153,8 +161,11 @@ public import Englib.Cert.Electronics.Equivalence
 public import Englib.Cert.Electronics.GateBudget
 public import Englib.Cert.Electronics.Logic
 public import Englib.Cert.Electronics.LogicLevels
+public import Englib.Cert.Electronics.LoopLoad
 public import Englib.Cert.Electronics.Netlist
 public import Englib.Cert.Electronics.Property
+public import Englib.Cert.Electronics.SolarEfficiency
+public import Englib.Cert.Electronics.SwitchingPower
 public import Englib.Cert.Environmental.EnergyPayback
 public import Englib.Cert.Environmental.FuelCo2
 public import Englib.Cert.Environmental.HazardQuotient
@@ -216,11 +227,15 @@ public import Englib.Cert.IndustrialBiotech.PCR
 public import Englib.Cert.IndustrialBiotech.Recovery
 public import Englib.Cert.IndustrialBiotech.Sterilization
 public import Englib.Cert.Manufacturing.BoxStack
+public import Englib.Cert.Manufacturing.BuildTime
 public import Englib.Cert.Manufacturing.Capability
 public import Englib.Cert.Manufacturing.CastingRiser
 public import Englib.Cert.Manufacturing.DimensionChain
 public import Englib.Cert.Manufacturing.Effectiveness
 public import Englib.Cert.Manufacturing.FeatureControl
+public import Englib.Cert.Manufacturing.GaugeTemperature
+public import Englib.Cert.Manufacturing.LithographyResolution
+public import Englib.Cert.Manufacturing.MachiningCost
 public import Englib.Cert.Manufacturing.OrderCost
 public import Englib.Cert.Manufacturing.Quality
 public import Englib.Cert.Manufacturing.Queue
@@ -367,6 +382,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BuildingQuantities.kinds,
   Englib.Cert.Kinds.BuildingReverberation.kinds,
   Englib.Cert.Kinds.BuildingVentilation.kinds,
+  Englib.Cert.Kinds.ChemicalBatteryPack.kinds,
   Englib.Cert.Kinds.ChemicalCaptureIntensity.kinds,
   Englib.Cert.Kinds.ChemicalCombustionAir.kinds,
   Englib.Cert.Kinds.ChemicalDistillation.kinds,
@@ -375,7 +391,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ChemicalFlash.kinds,
   Englib.Cert.Kinds.ChemicalPackedBed.kinds,
   Englib.Cert.Kinds.ChemicalReactor.kinds,
+  Englib.Cert.Kinds.ChemicalReactorTemperature.kinds,
+  Englib.Cert.Kinds.ChemicalSludgeAge.kinds,
   Englib.Cert.Kinds.ChemicalStepResponse.kinds,
+  Englib.Cert.Kinds.ChemicalStreamMix.kinds,
   Englib.Cert.Kinds.ChemicalTreatmentTrain.kinds,
   Englib.Cert.Kinds.CivilBeamDesign.kinds,
   Englib.Cert.Kinds.CivilCableCable.kinds,
@@ -457,7 +476,11 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreWater.kinds,
   Englib.Cert.Kinds.ElectricalCableVoltageDrop.kinds,
   Englib.Cert.Kinds.ElectricalCircuitsNetwork.kinds,
+  Englib.Cert.Kinds.ElectricalDcMotorSpeed.kinds,
   Englib.Cert.Kinds.ElectricalHydroPower.kinds,
+  Englib.Cert.Kinds.ElectricalLineLoss.kinds,
+  Englib.Cert.Kinds.ElectricalLoadPower.kinds,
+  Englib.Cert.Kinds.ElectricalPlateCapacitor.kinds,
   Englib.Cert.Kinds.ElectricalPowerACGrid.kinds,
   Englib.Cert.Kinds.ElectricalPowerCircuitTopology.kinds,
   Englib.Cert.Kinds.ElectricalPowerDCPowerFlow.kinds,
@@ -474,8 +497,11 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ElectronicsGateBudget.kinds,
   Englib.Cert.Kinds.ElectronicsLogic.kinds,
   Englib.Cert.Kinds.ElectronicsLogicLevels.kinds,
+  Englib.Cert.Kinds.ElectronicsLoopLoad.kinds,
   Englib.Cert.Kinds.ElectronicsNetlist.kinds,
   Englib.Cert.Kinds.ElectronicsProperty.kinds,
+  Englib.Cert.Kinds.ElectronicsSolarEfficiency.kinds,
+  Englib.Cert.Kinds.ElectronicsSwitchingPower.kinds,
   Englib.Cert.Kinds.EnvironmentalEnergyPayback.kinds,
   Englib.Cert.Kinds.EnvironmentalFuelCo2.kinds,
   Englib.Cert.Kinds.EnvironmentalHazardQuotient.kinds,
@@ -537,11 +563,15 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.IndustrialBiotechRecovery.kinds,
   Englib.Cert.Kinds.IndustrialBiotechSterilization.kinds,
   Englib.Cert.Kinds.ManufacturingBoxStack.kinds,
+  Englib.Cert.Kinds.ManufacturingBuildTime.kinds,
   Englib.Cert.Kinds.ManufacturingCapability.kinds,
   Englib.Cert.Kinds.ManufacturingCastingRiser.kinds,
   Englib.Cert.Kinds.ManufacturingDimensionChain.kinds,
   Englib.Cert.Kinds.ManufacturingEffectiveness.kinds,
   Englib.Cert.Kinds.ManufacturingFeatureControl.kinds,
+  Englib.Cert.Kinds.ManufacturingGaugeTemperature.kinds,
+  Englib.Cert.Kinds.ManufacturingLithographyResolution.kinds,
+  Englib.Cert.Kinds.ManufacturingMachiningCost.kinds,
   Englib.Cert.Kinds.ManufacturingOrderCost.kinds,
   Englib.Cert.Kinds.ManufacturingQuality.kinds,
   Englib.Cert.Kinds.ManufacturingQueue.kinds,

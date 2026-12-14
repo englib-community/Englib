@@ -18,6 +18,7 @@ kind                                   producers
 ``availability``                       ``availability_certificate``
 ``ballast-capacity``                   ``ballast_capacity_certificate``
 ``bar-error``                          ``bar_error_certificate``
+``battery-pack``                       ``battery_pack_certificate``
 ``beam``                               ``beam_certificate``
 ``bearing``                            ``bearing_certificate``
 ``bill``                               ``bill_certificate``
@@ -36,6 +37,7 @@ kind                                   producers
 ``brick-error``                        ``brick_error_certificate``
 ``buckling``                           ``buckling_certificate``
 ``budget``                             ``budget_certificate``
+``build-time``                         ``build_time_certificate``
 ``cable``                              ``cable_certificate``
 ``cables``                             ``cables_certificate``, ``cables_from_topology``
 ``calibration-chain``                  ``calibration_chain_certificate``
@@ -79,6 +81,7 @@ kind                                   producers
 ``ctlti-popov``                        ``popov_certificate``
 ``ctlti-sector``                       ``sector_certificate``
 ``cutoff-grade``                       ``cutoff_grade_certificate``
+``dc-motor-speed``                     ``dc_motor_speed_certificate``
 ``dc-power-flow``                      ``dc_power_flow_certificate``
 ``deadweight``                         ``deadweight_certificate``
 ``derating``                           ``derating_certificate``
@@ -148,6 +151,7 @@ kind                                   producers
 ``fuel-co2``                           ``fuel_co2_certificate``
 ``gas-heating``                        ``gas_heating_certificate``
 ``gate-budget``                        ``gate_budget_certificate``
+``gauge-temperature``                  ``gauge_temperature_certificate``
 ``glide-reach``                        ``glide_reach_certificate``
 ``grade``                              ``grade_certificate``
 ``ground-sample``                      ``ground_sample_certificate``
@@ -175,8 +179,11 @@ kind                                   producers
 ``lifts``                              ``lifts_certificate``
 ``light-depth``                        ``light_depth_certificate``
 ``lighting-count``                     ``lighting_count_certificate``
+``line-loss``                          ``line_loss_certificate``
 ``linear-system``                      ``linear_system_certificate``
 ``link-window``                        ``link_window_certificate``
+``lithography-resolution``             ``lithography_resolution_certificate``
+``load-power``                         ``load_power_certificate``
 ``loan``                               ``loan_certificate``
 ``logic``                              ``logic_certificate``
 ``logic-arithmetic``                   ``logic_arithmetic_certificate``
@@ -184,8 +191,10 @@ kind                                   producers
 ``logic-levels``                       ``logic_levels_certificate``
 ``logic-property``                     ``logic_property_certificate``
 ``logic-schematic``                    ``logic_equivalence_certificate``, ``logic_schematic_certificate``
+``loop-load``                          ``loop_load_certificate``
 ``lp-optimal``                         ``lp_optimal_certificate``
 ``machines``                           ``machines_certificate``
+``machining-cost``                     ``machining_cost_certificate``
 ``main-circuit``                       ``main_circuit_certificate``
 ``map-area``                           ``map_area_certificate``
 ``mass-sensor``                        ``mass_sensor_certificate``
@@ -219,6 +228,7 @@ kind                                   producers
 ``pipe-network``                       ``pipe_network_certificate``
 ``planet-temperature``                 ``planet_temperature_certificate``
 ``plastic-collapse``                   ``plastic_collapse_certificate``
+``plate-capacitor``                    ``plate_capacitor_certificate``
 ``plate-error``                        ``plate_error_certificate``
 ``plume-ground``                       ``plume_ground_certificate``
 ``polygon-section``                    ``polygon_section_certificate``
@@ -233,6 +243,7 @@ kind                                   producers
 ``rankine-cycle``                      ``rankine_cycle_certificate``
 ``rc-interaction``                     ``rc_interaction_certificate``
 ``reactor-conversion``                 ``reactor_conversion_certificate``
+``reactor-temperature``                ``reactor_temperature_certificate``
 ``recycling``                          ``recycling_certificate``
 ``recycling-cap``                      ``recycling_cap_certificate``
 ``remediation``                        ``remediation_certificate``
@@ -261,6 +272,8 @@ kind                                   producers
 ``single-points``                      ``single_points_certificate``
 ``sliding-mode``                       ``sliding_mode_certificate``
 ``slope-reduction``                    ``slope_reduction_certificate``
+``sludge-age``                         ``sludge_age_certificate``
+``solar-efficiency``                   ``solar_efficiency_certificate``
 ``sos-lyapunov``                       ``sos_lyapunov_certificate``
 ``sos-region``                         ``sos_region_certificate``
 ``space-frame``                        ``space_frame_certificate``
@@ -281,8 +294,10 @@ kind                                   producers
 ``stimulus-current``                   ``stimulus_current_certificate``
 ``storage``                            ``storage_certificate``
 ``storeys``                            ``storeys_certificate``
+``stream-mix``                         ``stream_mix_certificate``
 ``stretch-resistance``                 ``stretch_resistance_certificate``
 ``sustainable-harvest``                ``sustainable_harvest_certificate``
+``switching-power``                    ``switching_power_certificate``
 ``testability``                        ``testability_certificate``
 ``thermal-shock``                      ``thermal_shock_certificate``
 ``tolerance``                          ``tolerance_certificate``
@@ -586,6 +601,11 @@ from .chemical import (  # noqa: F401
     chemical_equilibrium_certificate,
     column_certificate,
     flash_certificate,
+)
+from .chip_checks import (  # noqa: F401
+    loop_load_certificate,
+    solar_efficiency_certificate,
+    switching_power_certificate,
 )
 from .civil import (  # noqa: F401
     ALLOWABLE_STRESS_V1,
@@ -1017,6 +1037,12 @@ from .rc import (  # noqa: F401
     rc_section_forces,
     rc_ultimate_planes,
 )
+from .reactor_checks import (  # noqa: F401
+    battery_pack_certificate,
+    reactor_temperature_certificate,
+    sludge_age_certificate,
+    stream_mix_certificate,
+)
 from .resources import (  # noqa: F401
     containment_certificate,
     core_cooling_certificate,
@@ -1104,4 +1130,16 @@ from .vehicle import (  # noqa: F401
     cornering_certificate,
     ev_range_certificate,
     road_power_certificate,
+)
+from .wiring_checks import (  # noqa: F401
+    dc_motor_speed_certificate,
+    line_loss_certificate,
+    load_power_certificate,
+    plate_capacitor_certificate,
+)
+from .workshop_checks import (  # noqa: F401
+    build_time_certificate,
+    gauge_temperature_certificate,
+    lithography_resolution_certificate,
+    machining_cost_certificate,
 )

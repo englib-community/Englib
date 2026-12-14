@@ -133,6 +133,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is the coil spring of a valve right? [`spring.py`](../examples/python/spring.py)
 - Does a ceramic plate survive a quench? [`thermal_shock.py`](../examples/python/thermal_shock.py)
 - Is the gap between a shaft and its parts right for every tolerance? [`tolerance.py`](../examples/python/tolerance.py)
+- How long does my print take, what does a cut cost, can my scanner print this, does the shop temperature spoil my measurement? [`workshop_checks.py`](../examples/python/workshop_checks.py)
 
 ## Vibration
 
@@ -161,10 +162,12 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a solar panel never give more power than its inverter takes, at any voltage, light and temperature in their ranges? [`robust_solar_peak.py`](../examples/python/robust_solar_peak.py)
 - Does a battery deliver no more power than a load can take, for every resistance? [`robust_split.py`](../examples/python/robust_split.py)
 - Do solar panels and a battery cover a short winter day? [`storage.py`](../examples/python/storage.py)
+- How much charge do my plates hold, how fast does my motor turn, how much power reaches my load, how much does my line lose? [`wiring_checks.py`](../examples/python/wiring_checks.py)
 
 ## Electronics
 
 - Does an amplifier have a gain of about 10? [`amplifier.py`](../examples/python/amplifier.py)
+- How much power does my chip use, how efficient is my cell, can my loop drive the transmitter? [`chip_checks.py`](../examples/python/chip_checks.py)
 - How much faster on more processors, how fine is my converter, how deep can my quantum circuit be? [`computing_checks.py`](../examples/python/computing_checks.py)
 - Does a divider stay in its window with 1 % resistors? [`divider.py`](../examples/python/divider.py)
 - Does a nanowire conduct enough? [`landauer.py`](../examples/python/landauer.py)
@@ -257,6 +260,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a feed mix the cheapest? [`lp_optimal.py`](../examples/python/lp_optimal.py)
 - Does this rock pay, how hot must my furnace be? [`ore_checks.py`](../examples/python/ore_checks.py)
 - Has my tank settled, does my burner get enough air, what does capture leave, how clean is my water? [`process_checks.py`](../examples/python/process_checks.py)
+- How hot does my reactor get, is my sludge old enough, how long does my pack last, is my discharge within its limit? [`reactor_checks.py`](../examples/python/reactor_checks.py)
 - Is a reaction fast enough for every temperature and activation energy? [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py)
 - Does a stirred tank reactor reach its conversion for every rate and residence time? [`robust_reactor.py`](../examples/python/robust_reactor.py)
 - Does a sterilisation reach 12 log reductions for every temperature? [`robust_sterilize.py`](../examples/python/robust_sterilize.py)
