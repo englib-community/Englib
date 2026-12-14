@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/wetland-outflow.schema.json",
+  "title": "Englib wetland-outflow certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inflow",
+    "rate",
+    "area",
+    "flow",
+    "maxOutflow"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "wetland-outflow"
+    },
+    "inflow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Inflow concentration."
+    },
+    "rate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Areal removal rate (m/day)."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wetland area (m²)."
+    },
+    "flow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Flow (m³/day)."
+    },
+    "maxOutflow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest outflow concentration claimed."
+    }
+  }
+}

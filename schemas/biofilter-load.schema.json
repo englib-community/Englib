@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/biofilter-load.schema.json",
+  "title": "Englib biofilter-load certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "bed",
+    "flow",
+    "inlet",
+    "minResidence",
+    "maxLoading"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "biofilter-load"
+    },
+    "bed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Bed volume (m³)."
+    },
+    "flow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gas flow (m³/s)."
+    },
+    "inlet": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Inlet concentration (g/m³)."
+    },
+    "minResidence": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shortest residence time claimed (s)."
+    },
+    "maxLoading": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest loading claimed (g/(m³·s))."
+    }
+  }
+}
