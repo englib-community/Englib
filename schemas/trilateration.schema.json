@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/trilateration.schema.json",
+  "title": "Englib trilateration certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "aEast",
+    "aNorth",
+    "bEast",
+    "bNorth",
+    "cEast",
+    "cNorth",
+    "dA",
+    "dB",
+    "dC",
+    "x",
+    "y"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "trilateration"
+    },
+    "aEast": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "East coordinate of station A."
+    },
+    "aNorth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "North coordinate of station A."
+    },
+    "bEast": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "East coordinate of station B."
+    },
+    "bNorth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "North coordinate of station B."
+    },
+    "cEast": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "East coordinate of station C."
+    },
+    "cNorth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "North coordinate of station C."
+    },
+    "dA": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Squared distance to A."
+    },
+    "dB": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Squared distance to B."
+    },
+    "dC": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Squared distance to C."
+    },
+    "x": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "East coordinate of the point."
+    },
+    "y": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "North coordinate of the point."
+    }
+  }
+}

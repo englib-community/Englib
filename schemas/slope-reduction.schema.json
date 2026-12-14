@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/slope-reduction.schema.json",
+  "title": "Englib slope-reduction certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "slope",
+    "height",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "slope-reduction"
+    },
+    "slope": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Slope distance."
+    },
+    "height": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Height difference."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shortest horizontal distance claimed."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Longest horizontal distance claimed."
+    }
+  }
+}

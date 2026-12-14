@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/map-area.schema.json",
+  "title": "Englib map-area certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "scale",
+    "mapLength",
+    "mapWidth",
+    "minArea",
+    "maxArea"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "map-area"
+    },
+    "scale": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Scale denominator `S` of 1 : S."
+    },
+    "mapLength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Length on the map."
+    },
+    "mapWidth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Width on the map."
+    },
+    "minArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest ground area claimed."
+    },
+    "maxArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest ground area claimed."
+    }
+  }
+}
