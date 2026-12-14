@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/plate-capacitor.schema.json",
+  "title": "Englib plate-capacitor certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "permittivity",
+    "area",
+    "gap",
+    "minCapacitance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "plate-capacitor"
+    },
+    "permittivity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Permittivity of the dielectric (F/m)."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Plate area (m²)."
+    },
+    "gap": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gap (m)."
+    },
+    "minCapacitance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest capacitance claimed (F)."
+    }
+  }
+}

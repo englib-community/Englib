@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/load-power.schema.json",
+  "title": "Englib load-power certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "voltage",
+    "source",
+    "load",
+    "minPower"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "load-power"
+    },
+    "voltage": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Open-circuit voltage (V)."
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Internal resistance (ohm)."
+    },
+    "load": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Load resistance (ohm)."
+    },
+    "minPower": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest power claimed (W)."
+    }
+  }
+}
