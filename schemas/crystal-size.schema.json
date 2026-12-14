@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/crystal-size.schema.json",
+  "title": "Englib crystal-size certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "shapeFactor",
+    "wavelength",
+    "width",
+    "cosTheta",
+    "maxSize"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "crystal-size"
+    },
+    "shapeFactor": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shape factor `K` (about 0.9)."
+    },
+    "wavelength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "X-ray wavelength."
+    },
+    "width": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Peak width `β` (radians, instrument broadening removed)."
+    },
+    "cosTheta": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cosine of the Bragg angle."
+    },
+    "maxSize": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest size claimed."
+    }
+  }
+}

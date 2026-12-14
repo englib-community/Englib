@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/specific-surface.schema.json",
+  "title": "Englib specific-surface certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "density",
+    "radius",
+    "minSurface"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "specific-surface"
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Density of the material."
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Radius of the particles."
+    },
+    "minSurface": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest specific surface claimed."
+    }
+  }
+}
