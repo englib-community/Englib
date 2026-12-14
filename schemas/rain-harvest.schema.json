@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/rain-harvest.schema.json",
+  "title": "Englib rain-harvest certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "coefficient",
+    "area",
+    "rainfall",
+    "demand"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "rain-harvest"
+    },
+    "coefficient": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Runoff coefficient."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Roof plan area (m²)."
+    },
+    "rainfall": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Rainfall over the period (m)."
+    },
+    "demand": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Demand over the period (m³)."
+    }
+  }
+}

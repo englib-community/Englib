@@ -1,0 +1,16 @@
+# Rainwater harvesting certificates
+
+| `kind` | Claim |
+|---|---|
+| `"rain-harvest"` | a roof collects at least a demand of rainwater over a period, and so does any larger roof |
+
+A `rain-harvest` certificate claims that a roof collects at least a demand of rainwater over a
+period, and so does any larger roof (`Englib.Building.RainHarvest`): it collects `c A R`. Units: m²,
+m of rain, m³.
+
+**What it does not prove**: totals over the period; whether a tank bridges the dry months is another
+check.
+
+Schema: [`schemas/rain-harvest.schema.json`](../../schemas/rain-harvest.schema.json);
+authoritative definitions: `Englib/Building/RainHarvest.lean`,
+`Englib/Cert/Building/RainHarvest.lean`.

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/solar-gain.schema.json",
+  "title": "Englib solar-gain certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "shading",
+    "transmittance",
+    "area",
+    "irradiance",
+    "maxGain"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "solar-gain"
+    },
+    "shading": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shading factor (1 without shading)."
+    },
+    "transmittance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Total solar energy transmittance."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Window area (m²)."
+    },
+    "irradiance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Irradiance on the window (W/m²)."
+    },
+    "maxGain": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest gain claimed (W)."
+    }
+  }
+}
