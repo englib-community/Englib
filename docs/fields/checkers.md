@@ -4,15 +4,19 @@
 
 | Module | Reads |
 |---|---|
+| `Cert.Aerospace.EclipseBattery` | [`"eclipse-battery"`](../kinds/eclipse-battery.md) |
 | `Cert.Aerospace.Escape` | [`"escape-speed"`](../kinds/escape-speed.md) |
 | `Cert.Aerospace.GlideReach` | [`"glide-reach"`](../kinds/glide-reach.md) |
+| `Cert.Aerospace.LightTie` | [`"light-tie"`](../kinds/light-tie.md) |
 | `Cert.Aerospace.Range` | [`"breguet-range"`](../kinds/breguet-range.md) |
 | `Cert.Aerospace.RocketDeltaV` | [`"rocket-delta-v"`](../kinds/rocket-delta-v.md) |
+| `Cert.Aerospace.RocketThrust` | [`"rocket-thrust"`](../kinds/rocket-thrust.md) |
 | `Cert.Aerospace.Stagnation` | [`"stagnation-temperature"`](../kinds/stagnation-temperature.md) |
 | `Cert.Aerospace.StallSpeed` | [`"stall"`](../kinds/stall.md) |
 | `Cert.Aerospace.ThinWall` | [`"torsion-box"`](../kinds/torsion-box.md) |
 | `Cert.Aerospace.Transfer` | [`"orbit-transfer"`](../kinds/orbit-transfer.md) |
 | `Cert.Aerospace.TrueAirspeed` | [`"true-airspeed"`](../kinds/true-airspeed.md) |
+| `Cert.Aerospace.TurnRadius` | [`"turn-radius"`](../kinds/turn-radius.md) |
 | `Cert.Aerospace.WeightBalance` | [`"weight-balance"`](../kinds/weight-balance.md) |
 | `Cert.Automotive.Braking` | [`"braking"`](../kinds/braking.md) |
 | `Cert.Automotive.Cornering` | [`"cornering"`](../kinds/cornering.md) |
@@ -40,14 +44,18 @@
 | `Cert.Biomedical.ScaffoldOxygen` | [`"scaffold"`](../kinds/scaffold.md) |
 | `Cert.Biomedical.Stimulus` | [`"stimulus-current"`](../kinds/stimulus-current.md) |
 | `Cert.Building.Clash` | [`"clash"`](../kinds/clash.md) |
+| `Cert.Building.CostIndex` | [`"cost-index"`](../kinds/cost-index.md) |
 | `Cert.Building.CrewDuration` | [`"crew-duration"`](../kinds/crew-duration.md) |
 | `Cert.Building.EarnedValue` | [`"earned-value"`](../kinds/earned-value.md) |
 | `Cert.Building.Egress` | [`"egress-width"`](../kinds/egress-width.md) |
 | `Cert.Building.HeatLoss` | [`"heat-loss"`](../kinds/heat-loss.md) |
+| `Cert.Building.HotWater` | [`"hot-water"`](../kinds/hot-water.md) |
 | `Cert.Building.LightingCount` | [`"lighting-count"`](../kinds/lighting-count.md) |
 | `Cert.Building.ModelReferences` | [`"model-references"`](../kinds/model-references.md) |
 | `Cert.Building.Quantities` | [`"bill"`](../kinds/bill.md) |
+| `Cert.Building.RainHarvest` | [`"rain-harvest"`](../kinds/rain-harvest.md) |
 | `Cert.Building.Reverberation` | [`"reverberation"`](../kinds/reverberation.md) |
+| `Cert.Building.SolarGain` | [`"solar-gain"`](../kinds/solar-gain.md) |
 | `Cert.Building.Ventilation` | [`"ventilation-flow"`](../kinds/ventilation-flow.md) |
 | `Cert.Check` | `englib-check`: command-line certificate checker |
 | `Cert.Chemical.BatteryPack` | [`"battery-pack"`](../kinds/battery-pack.md) |
@@ -79,6 +87,7 @@
 | `Cert.Civil.Truss.Design` | [`"truss-design"`](../kinds/truss-design.md) |
 | `Cert.Civil.Truss.Equilibrium` | [`"truss-equilibrium"`](../kinds/truss-equilibrium.md) |
 | `Cert.Civil.Truss.Stability` | [`"truss-stability"`](../kinds/truss-stability.md) |
+| `Cert.Communications.AlohaThroughput` | [`"aloha-throughput"`](../kinds/aloha-throughput.md) |
 | `Cert.Communications.DiffusionTime` | [`"diffusion-time"`](../kinds/diffusion-time.md) |
 | `Cert.Communications.Eirp` | [`"eirp-limit"`](../kinds/eirp-limit.md) |
 | `Cert.Communications.ErlangB` | [`"erlang"`](../kinds/erlang.md) |
@@ -86,7 +95,10 @@
 | `Cert.Communications.FibreLink` | [`"fibre"`](../kinds/fibre.md) |
 | `Cert.Communications.Nyquist` | [`"nyquist-rate"`](../kinds/nyquist-rate.md) |
 | `Cert.Communications.OrbitPeriod` | [`"orbit-period"`](../kinds/orbit-period.md) |
+| `Cert.Communications.QuantiseError` | [`"quantise-error"`](../kinds/quantise-error.md) |
+| `Cert.Communications.QueueDelay` | [`"queue-delay"`](../kinds/queue-delay.md) |
 | `Cert.Communications.Radio` | [`"radio-link"`](../kinds/radio-link.md) |
+| `Cert.Communications.RepetitionCode` | [`"repetition-code"`](../kinds/repetition-code.md) |
 | `Cert.Communications.Routing` | [`"route"`](../kinds/route.md) |
 | `Cert.Communications.Window` | [`"link-window"`](../kinds/link-window.md) |
 | `Cert.Control.Contraction` | [`"dlti-sector"`](../kinds/dlti-sector.md), [`"dlti-contraction"`](../kinds/dlti-contraction.md) |
@@ -200,10 +212,14 @@
 | `Cert.Finance.CapitalRatio` | [`"capital-ratio"`](../kinds/capital-ratio.md) |
 | `Cert.Finance.CarbonAbatement` | [`"carbon-abatement"`](../kinds/carbon-abatement.md) |
 | `Cert.Finance.CashFlow` | [`"cash-flow"`](../kinds/cash-flow.md) |
+| `Cert.Finance.CompoundReturn` | [`"compound-return"`](../kinds/compound-return.md) |
 | `Cert.Finance.Endowment` | [`"endowment-spending"`](../kinds/endowment-spending.md) |
+| `Cert.Finance.ExpectedLoss` | [`"expected-loss"`](../kinds/expected-loss.md) |
 | `Cert.Finance.ForwardRate` | [`"forward-rate"`](../kinds/forward-rate.md) |
 | `Cert.Finance.InsurancePool` | [`"insurance-pool"`](../kinds/insurance-pool.md) |
 | `Cert.Finance.Loan` | [`"loan"`](../kinds/loan.md) |
+| `Cert.Finance.PortfolioRisk` | [`"portfolio-risk"`](../kinds/portfolio-risk.md) |
+| `Cert.Finance.RealRate` | [`"real-rate"`](../kinds/real-rate.md) |
 | `Cert.Finance.SavingsGoal` | [`"savings-goal"`](../kinds/savings-goal.md) |
 | `Cert.FluidThermal.DragPower` | [`"drag-power"`](../kinds/drag-power.md) |
 | `Cert.FluidThermal.Fluid.Pump` | [`"pump"`](../kinds/pump.md) |

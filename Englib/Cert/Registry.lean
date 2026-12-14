@@ -6,15 +6,19 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
+public import Englib.Cert.Aerospace.EclipseBattery
 public import Englib.Cert.Aerospace.Escape
 public import Englib.Cert.Aerospace.GlideReach
+public import Englib.Cert.Aerospace.LightTie
 public import Englib.Cert.Aerospace.Range
 public import Englib.Cert.Aerospace.RocketDeltaV
+public import Englib.Cert.Aerospace.RocketThrust
 public import Englib.Cert.Aerospace.Stagnation
 public import Englib.Cert.Aerospace.StallSpeed
 public import Englib.Cert.Aerospace.ThinWall
 public import Englib.Cert.Aerospace.Transfer
 public import Englib.Cert.Aerospace.TrueAirspeed
+public import Englib.Cert.Aerospace.TurnRadius
 public import Englib.Cert.Aerospace.WeightBalance
 public import Englib.Cert.Automotive.Braking
 public import Englib.Cert.Automotive.Cornering
@@ -41,14 +45,18 @@ public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.ScaffoldOxygen
 public import Englib.Cert.Biomedical.Stimulus
 public import Englib.Cert.Building.Clash
+public import Englib.Cert.Building.CostIndex
 public import Englib.Cert.Building.CrewDuration
 public import Englib.Cert.Building.EarnedValue
 public import Englib.Cert.Building.Egress
 public import Englib.Cert.Building.HeatLoss
+public import Englib.Cert.Building.HotWater
 public import Englib.Cert.Building.LightingCount
 public import Englib.Cert.Building.ModelReferences
 public import Englib.Cert.Building.Quantities
+public import Englib.Cert.Building.RainHarvest
 public import Englib.Cert.Building.Reverberation
+public import Englib.Cert.Building.SolarGain
 public import Englib.Cert.Building.Ventilation
 public import Englib.Cert.Chemical.BatteryPack
 public import Englib.Cert.Chemical.CaptureIntensity
@@ -78,6 +86,7 @@ public import Englib.Cert.Civil.Seismic.Storeys
 public import Englib.Cert.Civil.Timber.Joist
 public import Englib.Cert.Civil.Truss.Design
 public import Englib.Cert.Civil.Truss.Stability
+public import Englib.Cert.Communications.AlohaThroughput
 public import Englib.Cert.Communications.DiffusionTime
 public import Englib.Cert.Communications.Eirp
 public import Englib.Cert.Communications.ErlangB
@@ -85,7 +94,10 @@ public import Englib.Cert.Communications.FarField
 public import Englib.Cert.Communications.FibreLink
 public import Englib.Cert.Communications.Nyquist
 public import Englib.Cert.Communications.OrbitPeriod
+public import Englib.Cert.Communications.QuantiseError
+public import Englib.Cert.Communications.QueueDelay
 public import Englib.Cert.Communications.Radio
+public import Englib.Cert.Communications.RepetitionCode
 public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Communications.Window
 public import Englib.Cert.Control.Contraction
@@ -195,10 +207,14 @@ public import Englib.Cert.Finance.BreakEven
 public import Englib.Cert.Finance.CapitalRatio
 public import Englib.Cert.Finance.CarbonAbatement
 public import Englib.Cert.Finance.CashFlow
+public import Englib.Cert.Finance.CompoundReturn
 public import Englib.Cert.Finance.Endowment
+public import Englib.Cert.Finance.ExpectedLoss
 public import Englib.Cert.Finance.ForwardRate
 public import Englib.Cert.Finance.InsurancePool
 public import Englib.Cert.Finance.Loan
+public import Englib.Cert.Finance.PortfolioRisk
+public import Englib.Cert.Finance.RealRate
 public import Englib.Cert.Finance.SavingsGoal
 public import Englib.Cert.FluidThermal.DragPower
 public import Englib.Cert.FluidThermal.Fluid.Pump
@@ -355,15 +371,19 @@ namespace Englib.Cert
 
 /-- Every certificate kind of every checker module, with its handler and help lines. -/
 def allKinds : List KindEntry := List.flatten [
+  Englib.Cert.Kinds.AerospaceEclipseBattery.kinds,
   Englib.Cert.Kinds.AerospaceEscape.kinds,
   Englib.Cert.Kinds.AerospaceGlideReach.kinds,
+  Englib.Cert.Kinds.AerospaceLightTie.kinds,
   Englib.Cert.Kinds.AerospaceRange.kinds,
   Englib.Cert.Kinds.AerospaceRocketDeltaV.kinds,
+  Englib.Cert.Kinds.AerospaceRocketThrust.kinds,
   Englib.Cert.Kinds.AerospaceStagnation.kinds,
   Englib.Cert.Kinds.AerospaceStallSpeed.kinds,
   Englib.Cert.Kinds.AerospaceThinWall.kinds,
   Englib.Cert.Kinds.AerospaceTransfer.kinds,
   Englib.Cert.Kinds.AerospaceTrueAirspeed.kinds,
+  Englib.Cert.Kinds.AerospaceTurnRadius.kinds,
   Englib.Cert.Kinds.AerospaceWeightBalance.kinds,
   Englib.Cert.Kinds.AutomotiveBraking.kinds,
   Englib.Cert.Kinds.AutomotiveCornering.kinds,
@@ -390,14 +410,18 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BiomedicalScaffoldOxygen.kinds,
   Englib.Cert.Kinds.BiomedicalStimulus.kinds,
   Englib.Cert.Kinds.BuildingClash.kinds,
+  Englib.Cert.Kinds.BuildingCostIndex.kinds,
   Englib.Cert.Kinds.BuildingCrewDuration.kinds,
   Englib.Cert.Kinds.BuildingEarnedValue.kinds,
   Englib.Cert.Kinds.BuildingEgress.kinds,
   Englib.Cert.Kinds.BuildingHeatLoss.kinds,
+  Englib.Cert.Kinds.BuildingHotWater.kinds,
   Englib.Cert.Kinds.BuildingLightingCount.kinds,
   Englib.Cert.Kinds.BuildingModelReferences.kinds,
   Englib.Cert.Kinds.BuildingQuantities.kinds,
+  Englib.Cert.Kinds.BuildingRainHarvest.kinds,
   Englib.Cert.Kinds.BuildingReverberation.kinds,
+  Englib.Cert.Kinds.BuildingSolarGain.kinds,
   Englib.Cert.Kinds.BuildingVentilation.kinds,
   Englib.Cert.Kinds.ChemicalBatteryPack.kinds,
   Englib.Cert.Kinds.ChemicalCaptureIntensity.kinds,
@@ -427,6 +451,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CivilTimberJoist.kinds,
   Englib.Cert.Kinds.CivilTrussDesign.kinds,
   Englib.Cert.Kinds.CivilTrussStability.kinds,
+  Englib.Cert.Kinds.CommunicationsAlohaThroughput.kinds,
   Englib.Cert.Kinds.CommunicationsDiffusionTime.kinds,
   Englib.Cert.Kinds.CommunicationsEirp.kinds,
   Englib.Cert.Kinds.CommunicationsErlangB.kinds,
@@ -434,7 +459,10 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CommunicationsFibreLink.kinds,
   Englib.Cert.Kinds.CommunicationsNyquist.kinds,
   Englib.Cert.Kinds.CommunicationsOrbitPeriod.kinds,
+  Englib.Cert.Kinds.CommunicationsQuantiseError.kinds,
+  Englib.Cert.Kinds.CommunicationsQueueDelay.kinds,
   Englib.Cert.Kinds.CommunicationsRadio.kinds,
+  Englib.Cert.Kinds.CommunicationsRepetitionCode.kinds,
   Englib.Cert.Kinds.CommunicationsRouting.kinds,
   Englib.Cert.Kinds.CommunicationsWindow.kinds,
   Englib.Cert.Kinds.ControlContraction.kinds,
@@ -544,10 +572,14 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FinanceCapitalRatio.kinds,
   Englib.Cert.Kinds.FinanceCarbonAbatement.kinds,
   Englib.Cert.Kinds.FinanceCashFlow.kinds,
+  Englib.Cert.Kinds.FinanceCompoundReturn.kinds,
   Englib.Cert.Kinds.FinanceEndowment.kinds,
+  Englib.Cert.Kinds.FinanceExpectedLoss.kinds,
   Englib.Cert.Kinds.FinanceForwardRate.kinds,
   Englib.Cert.Kinds.FinanceInsurancePool.kinds,
   Englib.Cert.Kinds.FinanceLoan.kinds,
+  Englib.Cert.Kinds.FinancePortfolioRisk.kinds,
+  Englib.Cert.Kinds.FinanceRealRate.kinds,
   Englib.Cert.Kinds.FinanceSavingsGoal.kinds,
   Englib.Cert.Kinds.FluidThermalDragPower.kinds,
   Englib.Cert.Kinds.FluidThermalFluidPump.kinds,

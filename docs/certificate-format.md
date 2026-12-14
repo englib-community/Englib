@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 342 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 358 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -69,14 +69,18 @@ The 342 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"breguet-range"` | an aircraft in cruise flies at least a given distance (Breguet range) | [Aircraft range certificates](kinds/breguet-range.md) |
+| `"eclipse-battery"` | a spacecraft battery carries its load through an eclipse within its depth of discharge | [Eclipse battery certificates](kinds/eclipse-battery.md) |
 | `"escape-speed"` | a body moving at a speed at a distance from a planet escapes it, and so from any greater distance | [Escape speed certificates](kinds/escape-speed.md) |
 | `"glide-reach"` | an aircraft without power reaches a landing site from a height, and from any greater height | [Glide reach certificates](kinds/glide-reach.md) |
+| `"light-tie"` | a tie carrying a force over a length weighs at most a mass, and so does one of any material with a higher specific strength | [Lightweight tie certificates](kinds/light-tie.md) |
 | `"orbit-transfer"` | the two-burn (Hohmann) transfer between two round orbits needs at most the push available | [Orbit transfer certificates](kinds/orbit-transfer.md) |
 | `"rocket-delta-v"` | a rocket stage gains at least a speed while its mass falls from one value to another | [Rocket Δv certificates](kinds/rocket-delta-v.md) |
+| `"rocket-thrust"` | a rocket engine gives at least a thrust at an ambient pressure and at every lower one | [Rocket thrust certificates](kinds/rocket-thrust.md) |
 | `"stagnation-temperature"` | the air stopped on the nose of a vehicle stays at or below a temperature, at every Mach number up to the one given | [Stagnation temperature certificates](kinds/stagnation-temperature.md) |
 | `"stall"` | a speed is above the stall speed | [Stall certificates](kinds/stall.md) |
 | `"torsion-box"` | the shear stress in a closed thin-walled section under torque is within an allowed stress | [Torsion box certificates](kinds/torsion-box.md) |
 | `"true-airspeed"` | the true airspeed stays at most a limit, at this air density and in any denser air | [True airspeed certificates](kinds/true-airspeed.md) |
+| `"turn-radius"` | an aircraft turning level at a speed with a load factor turns within a radius, and so with any higher load factor | [Level turn radius certificates](kinds/turn-radius.md) |
 | `"weight-balance"` | a loaded aircraft is within its mass and centre of gravity limits | [Weight and balance certificates](kinds/weight-balance.md) |
 
 ### Automotive engineering
@@ -103,10 +107,14 @@ The 342 kinds, by the field of the module that checks them. Each page gives the 
 | `"capital-ratio"` | a bank's capital is at least a minimum share of its risk-weighted assets | [Capital ratio certificates](kinds/capital-ratio.md) |
 | `"carbon-abatement"` | a project that avoids CO₂ pays for itself at a carbon price, and at any higher price | [Carbon abatement certificates](kinds/carbon-abatement.md) |
 | `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](kinds/cash-flow.md) |
+| `"compound-return"` | two successive returns compound to at least a return, in either order | [Compounded return certificates](kinds/compound-return.md) |
 | `"endowment-spending"` | a fund growing by `g` a year and spending a share `s` each year keeps its value | [Endowment spending certificates](kinds/endowment-spending.md) |
+| `"expected-loss"` | a loan's expected loss is at most an amount, and so with any lower probability of default | [Expected credit loss certificates](kinds/expected-loss.md) |
 | `"forward-rate"` | the forward exchange rate given by interest rate parity lies in a range | [Forward exchange rate certificates](kinds/forward-rate.md) |
 | `"insurance-pool"` | a pool of independent policies keeps the variance of the average loss at most a value, and so does any larger pool | [Insurance pool certificates](kinds/insurance-pool.md) |
 | `"loan"` | equal payments repay a loan in time | [Loan certificates](kinds/loan.md) |
+| `"portfolio-risk"` | a two-asset portfolio has at most a volatility, never more than the weighted volatilities | [Two-asset portfolio risk certificates](kinds/portfolio-risk.md) |
+| `"real-rate"` | a nominal rate with an inflation gives at least a real rate (Fisher) | [Real interest rate certificates](kinds/real-rate.md) |
 | `"savings-goal"` | a sum invested at a compound rate reaches a goal after a number of periods, and so at any higher rate | [Savings goal certificates](kinds/savings-goal.md) |
 
 ### Biomedical engineering
@@ -134,13 +142,17 @@ The 342 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"bill"` | a bill of quantities stays within a budget | [Bill certificates](kinds/bill.md) |
 | `"clash"` | the list of clashes of a building model is exactly right | [Clash certificates](kinds/clash.md) |
+| `"cost-index"` | a cost brought to another date with a price index stays within a budget, also through any intermediate index | [Cost index update certificates](kinds/cost-index.md) |
 | `"crew-duration"` | a number of crews finishes a quantity of work within a time, and so do more crews | [Crew duration certificates](kinds/crew-duration.md) |
 | `"earned-value"` | a project's forecast cost at completion stays within a cap | [Earned value forecast certificates](kinds/earned-value.md) |
 | `"egress-width"` | the exits of a room or a floor are wide enough for its occupants | [Egress width certificates](kinds/egress-width.md) |
 | `"heat-loss"` | the heating of a building is strong enough | [Heat loss certificates](kinds/heat-loss.md) |
+| `"hot-water"` | heating water uses at most an energy, and so does any more efficient heater | [Hot water energy certificates](kinds/hot-water.md) |
 | `"lighting-count"` | a number of luminaires gives a room at least a mean illuminance, and so do more | [Lighting count certificates](kinds/lighting-count.md) |
 | `"model-references"` | the references of a building model hold, and every structural element rests on a foundation through a chain of supports | [Model-references certificates](kinds/model-references.md) |
+| `"rain-harvest"` | a roof collects at least a demand of rainwater over a period, and so does any larger roof | [Rainwater harvesting certificates](kinds/rain-harvest.md) |
 | `"reverberation"` | a room's echo dies away fast enough (Sabine) | [Reverberation certificates](kinds/reverberation.md) |
+| `"solar-gain"` | a window lets in at most a solar gain, and so does any more shaded window | [Window solar gain certificates](kinds/solar-gain.md) |
 | `"ventilation-flow"` | a fresh air flow meets both the air changes and the air per person required for a room | [Ventilation flow certificates](kinds/ventilation-flow.md) |
 
 ### Chemical engineering
@@ -186,6 +198,7 @@ The 342 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"aloha-throughput"` | pure ALOHA at an offered load gets at least a throughput, at most `1/(2e)` | [ALOHA throughput certificates](kinds/aloha-throughput.md) |
 | `"diffusion-time"` | molecules sent as a message cover a distance within a time, and so every shorter distance | [Molecular message time certificates](kinds/diffusion-time.md) |
 | `"eirp-limit"` | a transmitter with its antenna radiates at most a limit of EIRP, and so at any lower power | [EIRP limit certificates](kinds/eirp-limit.md) |
 | `"erlang"` | enough lines: the share of blocked calls stays below a target | [Erlang certificates](kinds/erlang.md) |
@@ -194,7 +207,10 @@ The 342 kinds, by the field of the module that checks them. Each page gives the 
 | `"link-window"` | a data link with a sliding window is busy at least a given share of the time | [Sliding window certificates](kinds/link-window.md) |
 | `"nyquist-rate"` | a channel of a given bandwidth carries a bit rate with `2ᵏ` signal levels (Nyquist) | [Bit rate certificates](kinds/nyquist-rate.md) |
 | `"orbit-period"` | a satellite on a circular orbit of a given radius goes round in at most a time | [Orbit period certificates](kinds/orbit-period.md) |
+| `"quantise-error"` | rounding samples to a step keeps every sample within a tolerance | [Quantisation error certificates](kinds/quantise-error.md) |
+| `"queue-delay"` | packets wait at most a mean time in a single-server queue, and so with less traffic; Little's law holds | [Queue delay certificates](kinds/queue-delay.md) |
 | `"radio-link"` | a free-space radio link delivers at least the receiver's sensitivity times a margin, at a distance and every shorter one | [Radio link certificates](kinds/radio-link.md) |
+| `"repetition-code"` | sending each bit three times with a majority vote fails at most with a probability, never more than one copy | [Repetition code certificates](kinds/repetition-code.md) |
 | `"route"` | no route between two places is shorter | [Route certificates](kinds/route.md) |
 
 ### Control engineering, mechatronics and robotics

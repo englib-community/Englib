@@ -16,12 +16,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Group | Folder | Fields with a model | Models |
 |---|---|---|---|
-| 4001 Aerospace engineering | `Englib/Aerospace/` | 8 of 8 | 10 |
+| 4001 Aerospace engineering | `Englib/Aerospace/` | 8 of 8 | 13 |
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 10 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 14 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 17 |
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 39 |
-| 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 10 |
+| 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 13 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 38 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 17 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 25 |
@@ -37,8 +37,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 32 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
 | 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 10 |
-| 3302 Building | `Englib/Building/` | 8 of 8 | 11 |
-| 3502 Banking, finance and investment | `Englib/Finance/` | 10 of 10 | 11 |
+| 3302 Building | `Englib/Building/` | 8 of 8 | 14 |
+| 3502 Banking, finance and investment | `Englib/Finance/` | 10 of 10 | 14 |
 | 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 7 of 7 | 10 |
 
 ## 4001 Aerospace engineering
@@ -49,9 +49,9 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400102 Aerospace structures | `Aerospace.ThinWall` |
 | 400103 Aircraft performance and flight control systems | `Aerospace.Range`, `Aerospace.StallSpeed` |
 | 400104 Avionics | `Aerospace.AirData` |
-| 400105 Flight dynamics | `Aerospace.Flight`, `Aerospace.Glide` |
+| 400105 Flight dynamics | `Aerospace.Flight`, `Aerospace.Glide`, `Aerospace.TurnRadius` |
 | 400106 Hypersonic propulsion and hypersonic aerothermodynamics | `Aerospace.Stagnation` |
-| 400107 Satellite, space vehicle and missile design and testing | `Aerospace.Transfer` |
+| 400107 Satellite, space vehicle and missile design and testing | `Aerospace.EclipseBattery`, `Aerospace.RocketThrust`, `Aerospace.Transfer` |
 | 400199 Aerospace engineering not elsewhere classified | `Aerospace.WeightBalance` |
 
 ## 4002 Automotive engineering
@@ -123,9 +123,9 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 400601 Antennas and propagation | `Communications.Antenna` |
-| 400602 Data communications | `Communications.Nyquist`, `Communications.Window` |
+| 400602 Data communications | `Communications.Aloha`, `Communications.Nyquist`, `Communications.Repetition`, `Communications.Window` |
 | 400603 Molecular, biological, and multi-scale communications | `Communications.Diffusion` |
-| 400604 Network engineering | `Communications.Routing` |
+| 400604 Network engineering | `Communications.Queue`, `Communications.Routing` |
 | 400605 Optical fibre communication systems and technologies | `Communications.FibreLink` |
 | 400606 Satellite communications | `Communications.Orbit` |
 | 400607 Signal processing | `Communications.Signal.Digital` |
@@ -359,7 +359,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 330203 Building industry studies | `Building.CostIndex` |
 | 330204 Building information modelling and management | `Building.Clash`, `Building.ModelReferences` |
 | 330205 Building organisational studies | `Building.Crew` |
-| 330206 Building science, technologies and systems | `Building.HeatLoss`, `Building.Ventilation` |
+| 330206 Building science, technologies and systems | `Building.HeatLoss`, `Building.HotWater`, `Building.RainHarvest`, `Building.SolarGain`, `Building.Ventilation` |
 | 330207 Quantity surveying | `Building.Quantities` |
 | 330299 Building not elsewhere classified | `Building.Egress`, `Building.Reverberation` |
 
@@ -368,13 +368,13 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 350201 Environment and climate finance | `Finance.CarbonPrice` |
-| 350202 Finance | `Finance.Bond` |
+| 350202 Finance | `Finance.Bond`, `Finance.RealRate` |
 | 350203 Financial econometrics | `Finance.Returns` |
-| 350204 Financial institutions (incl. banking) | `Finance.CapitalRatio` |
+| 350204 Financial institutions (incl. banking) | `Finance.CapitalRatio`, `Finance.ExpectedLoss` |
 | 350205 Household finance and financial literacy | `Finance.Savings` |
 | 350206 Insurance studies | `Finance.Insurance` |
 | 350207 International finance | `Finance.Parity` |
-| 350208 Investment and risk management | `Finance.DiscountedCashFlow`, `Finance.Loan` |
+| 350208 Investment and risk management | `Finance.DiscountedCashFlow`, `Finance.Loan`, `Finance.Portfolio` |
 | 350209 Not-for-profit finance and risk | `Finance.Endowment` |
 | 350299 Banking, finance and investment not elsewhere classified | `Finance.BreakEven` |
 

@@ -12,6 +12,7 @@
         "adc-resolution",
         "aeration",
         "ald",
+        "aloha-throughput",
         "amdahl-speedup",
         "amplifier",
         "assembly",
@@ -66,6 +67,7 @@
         "combustion-air",
         "composite-modulus",
         "compost",
+        "compound-return",
         "concrete-section",
         "containment",
         "contour",
@@ -73,6 +75,7 @@
         "conveyor",
         "core-cooling",
         "cornering",
+        "cost-index",
         "crack",
         "creep-strain",
         "crew-duration",
@@ -118,6 +121,7 @@
         "dt-sos-lyapunov",
         "dye-dilution",
         "earned-value",
+        "eclipse-battery",
         "egress-width",
         "eirp-limit",
         "elastic-strain",
@@ -131,6 +135,7 @@
         "erlang",
         "escape-speed",
         "ev-range",
+        "expected-loss",
         "far-field",
         "fatigue",
         "fault-spread",
@@ -167,6 +172,7 @@
         "heat-exchanger",
         "heat-loss",
         "helmert-fit",
+        "hot-water",
         "hover-cushion",
         "hull-girder",
         "hydro-power",
@@ -187,6 +193,7 @@
         "levelling-loop",
         "lifts",
         "light-depth",
+        "light-tie",
         "lighting-count",
         "line-loss",
         "linear-system",
@@ -243,21 +250,27 @@
         "plume-ground",
         "poiseuille-flow",
         "polygon-section",
+        "portfolio-risk",
         "potential-network",
         "pump",
         "pv-string",
+        "quantise-error",
         "queue",
+        "queue-delay",
         "radiation-loss",
         "radio-link",
         "radioactive-decay",
+        "rain-harvest",
         "ramp",
         "rankine-cycle",
         "rc-interaction",
         "reactor-conversion",
         "reactor-temperature",
+        "real-rate",
         "recycling",
         "recycling-cap",
         "remediation",
+        "repetition-code",
         "requirements",
         "response-time-jitter",
         "retaining-wall",
@@ -268,6 +281,7 @@
         "road-power",
         "robust",
         "rocket-delta-v",
+        "rocket-thrust",
         "root",
         "route",
         "runoff",
@@ -285,6 +299,7 @@
         "slope-reduction",
         "sludge-age",
         "solar-efficiency",
+        "solar-gain",
         "sos-lyapunov",
         "sos-region",
         "space-charge",
@@ -331,6 +346,7 @@
         "truss-stability",
         "tunnel-current",
         "turbine",
+        "turn-radius",
         "ultrasound-echo",
         "uncertainty-budget",
         "upwind-courant",
@@ -426,6 +442,21 @@
       },
       "then": {
         "$ref": "ald.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "aloha-throughput"
+          }
+        }
+      },
+      "then": {
+        "$ref": "aloha-throughput.schema.json"
       }
     },
     {
@@ -1245,6 +1276,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "compound-return"
+          }
+        }
+      },
+      "then": {
+        "$ref": "compound-return.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "concrete-section"
           }
         }
@@ -1341,6 +1387,21 @@
       },
       "then": {
         "$ref": "cornering.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cost-index"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cost-index.schema.json"
       }
     },
     {
@@ -2025,6 +2086,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "eclipse-battery"
+          }
+        }
+      },
+      "then": {
+        "$ref": "eclipse-battery.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "egress-width"
           }
         }
@@ -2211,6 +2287,21 @@
       },
       "then": {
         "$ref": "ev-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "expected-loss"
+          }
+        }
+      },
+      "then": {
+        "$ref": "expected-loss.schema.json"
       }
     },
     {
@@ -2760,6 +2851,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "hot-water"
+          }
+        }
+      },
+      "then": {
+        "$ref": "hot-water.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "hover-cushion"
           }
         }
@@ -3051,6 +3157,21 @@
       },
       "then": {
         "$ref": "light-depth.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "light-tie"
+          }
+        }
+      },
+      "then": {
+        "$ref": "light-tie.schema.json"
       }
     },
     {
@@ -3900,6 +4021,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "portfolio-risk"
+          }
+        }
+      },
+      "then": {
+        "$ref": "portfolio-risk.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "potential-network"
           }
         }
@@ -3945,12 +4081,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "quantise-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "quantise-error.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "queue"
           }
         }
       },
       "then": {
         "$ref": "queue.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "queue-delay"
+          }
+        }
+      },
+      "then": {
+        "$ref": "queue-delay.schema.json"
       }
     },
     {
@@ -3996,6 +4162,21 @@
       },
       "then": {
         "$ref": "radioactive-decay.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "rain-harvest"
+          }
+        }
+      },
+      "then": {
+        "$ref": "rain-harvest.schema.json"
       }
     },
     {
@@ -4080,6 +4261,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "real-rate"
+          }
+        }
+      },
+      "then": {
+        "$ref": "real-rate.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "recycling"
           }
         }
@@ -4116,6 +4312,21 @@
       },
       "then": {
         "$ref": "remediation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "repetition-code"
+          }
+        }
+      },
+      "then": {
+        "$ref": "repetition-code.schema.json"
       }
     },
     {
@@ -4266,6 +4477,21 @@
       },
       "then": {
         "$ref": "rocket-delta-v.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "rocket-thrust"
+          }
+        }
+      },
+      "then": {
+        "$ref": "rocket-thrust.schema.json"
       }
     },
     {
@@ -4521,6 +4747,21 @@
       },
       "then": {
         "$ref": "solar-efficiency.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "solar-gain"
+          }
+        }
+      },
+      "then": {
+        "$ref": "solar-gain.schema.json"
       }
     },
     {
@@ -5211,6 +5452,21 @@
       },
       "then": {
         "$ref": "turbine.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "turn-radius"
+          }
+        }
+      },
+      "then": {
+        "$ref": "turn-radius.schema.json"
       }
     },
     {
