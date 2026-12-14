@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/real-rate.schema.json",
+  "title": "Englib real-rate certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "nominal",
+    "inflation",
+    "minReal"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "real-rate"
+    },
+    "nominal": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Nominal rate."
+    },
+    "inflation": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Inflation over the same period."
+    },
+    "minReal": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest real rate claimed."
+    }
+  }
+}

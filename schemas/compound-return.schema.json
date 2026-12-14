@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/compound-return.schema.json",
+  "title": "Englib compound-return certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "first",
+    "second",
+    "minReturn"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "compound-return"
+    },
+    "first": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "First return."
+    },
+    "second": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Second return."
+    },
+    "minReturn": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest compounded return claimed."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/expected-loss.schema.json",
+  "title": "Englib expected-loss certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "probability",
+    "lossGivenDefault",
+    "exposure",
+    "maxLoss"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "expected-loss"
+    },
+    "probability": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Probability of default."
+    },
+    "lossGivenDefault": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Loss given default."
+    },
+    "exposure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Exposure at default."
+    },
+    "maxLoss": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest expected loss claimed."
+    }
+  }
+}

@@ -1,0 +1,128 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Cert.Basic
+public import Englib.Finance.ExpectedLoss
+
+/-!
+# Expected credit loss certificates (JSON)
+
+An `expected-loss` certificate claims that a loan's expected loss is at most an amount, and so with
+any lower probability of default (`Englib.Finance.ExpectedLoss`): `PD · LGD · EAD`.
+
+```json
+{ "kind": "expected-loss", "probability": {...}, "lossGivenDefault": {...}, "exposure": {...},
+  "maxLoss": {...} }
+```
+
+Units: probabilities and shares as fractions, one currency.
+
+## Main definitions
+
+* `Cert.ExpectedLossLit`, `Cert.VerifiedExpectedLoss`, `Cert.verifyExpectedLossJson`.
+
+## Main statements
+
+* `Cert.VerifiedExpectedLoss.within`: **the expected loss is at most the claim**.
+
+## Tags
+
+certificate, JSON, credit risk, expected loss, probability of default
+-/
+
+@[expose] public section
+
+open Lean
+
+namespace Englib.Cert
+
+/-- Raw (untrusted) certificate. -/
+structure ExpectedLossLit where
+  /-- Must be `"expected-loss"`. -/
+  kind : String
+  /-- Probability of default. -/
+  probability : RatLit
+  /-- Loss given default. -/
+  lossGivenDefault : RatLit
+  /-- Exposure at default. -/
+  exposure : RatLit
+  /-- Largest expected loss claimed. -/
+  maxLoss : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- The check: `LGD · EAD ≥ 0` and the expected loss at most the claim. -/
+def ExpectedLossCheck (pd lgd ead L : ℚ) : Prop :=
+  0 ≤ lgd * ead ∧ ExpectedLoss.loss pd lgd ead ≤ L
+
+instance (pd lgd ead L : ℚ) : Decidable (ExpectedLossCheck pd lgd ead L) := by
+  unfold ExpectedLossCheck; infer_instance
+
+/-- A verified `expected-loss` certificate. -/
+structure VerifiedExpectedLoss where
+  /-- Probability of default. -/
+  pd : ℚ
+  /-- Loss given default. -/
+  lgd : ℚ
+  /-- Exposure at default. -/
+  ead : ℚ
+  /-- Largest expected loss claimed. -/
+  L : ℚ
+  /-- **Proof** of the check. -/
+  ok : ExpectedLossCheck pd lgd ead L
+
+/-- **The expected loss is at most the claim**, and so with any lower probability of default. -/
+theorem VerifiedExpectedLoss.within (V : VerifiedExpectedLoss) {p : ℚ} (h : p ≤ V.pd) :
+    ExpectedLoss.loss p V.lgd V.ead ≤ V.L :=
+  (ExpectedLoss.loss_mono V.ok.1 h).trans V.ok.2
+
+/-- Validate a raw `expected-loss` certificate. -/
+def verifyExpectedLoss (cert : ExpectedLossLit) : Except String VerifiedExpectedLoss := do
+  unless cert.kind = "expected-loss" do
+    throw s!"kind: expected \"expected-loss\", got \"{cert.kind}\""
+  checkVector "data" #[cert.probability, cert.lossGivenDefault, cert.exposure, cert.maxLoss] 4
+  let pd := cert.probability.toRat
+  let lgd := cert.lossGivenDefault.toRat
+  let ead := cert.exposure.toRat
+  let L := cert.maxLoss.toRat
+  if hok : ExpectedLossCheck pd lgd ead L then
+    pure ⟨pd, lgd, ead, L, hok⟩
+  else
+    unless decide (0 ≤ lgd * ead) do
+      throw "lossGivenDefault, exposure: their product must not be negative"
+    let got := ExpectedLoss.loss pd lgd ead
+    throw s!"expected loss: {showShort got}, above the {showShort L} claimed{beyondText got L}"
+
+/-- Parse a JSON string and `verifyExpectedLoss` it. -/
+def verifyExpectedLossJson (s : String) : Except String VerifiedExpectedLoss := do
+  let j ← Json.parse s
+  let cert ← fromJson? (α := ExpectedLossLit) j
+  verifyExpectedLoss cert
+
+end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.FinanceExpectedLoss
+
+open Lean Englib.Cert
+
+/-- Checks `expected-loss` certificates. -/
+def checkExpectedLoss : KindCheck := .simple fun contents => do
+  let V ← verifyExpectedLossJson contents
+  pure ("within",
+    s!"  (expected loss {showShort (ExpectedLoss.loss V.pd V.lgd V.ead)}; ",
+    ["the probability, the loss given default and the exposure come from the lender's models",
+      "an expected value: capital for unexpected losses follows the regulator's own rules"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "expected-loss", check := checkExpectedLoss }]
+
+end Englib.Cert.Kinds.FinanceExpectedLoss
