@@ -20,7 +20,8 @@
       "description": "Variance of the loss of one policy."
     },
     "policies": {
-      "$ref": "common.schema.json#/$defs/rat",
+      "type": "integer",
+      "minimum": 0,
       "description": "Number of policies."
     },
     "maxVariance": {

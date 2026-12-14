@@ -20,7 +20,8 @@
       "description": "Chance that one sample is active."
     },
     "samples": {
-      "$ref": "common.schema.json#/$defs/rat",
+      "type": "integer",
+      "minimum": 0,
       "description": "Number of samples."
     },
     "minChance": {

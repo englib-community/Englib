@@ -17,7 +17,8 @@
       "const": "piezo-stroke"
     },
     "layers": {
-      "$ref": "common.schema.json#/$defs/rat",
+      "type": "integer",
+      "minimum": 0,
       "description": "Number of layers."
     },
     "coefficient": {
