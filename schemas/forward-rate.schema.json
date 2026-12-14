@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/forward-rate.schema.json",
+  "title": "Englib forward-rate certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "spot",
+    "homeRate",
+    "foreignRate",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "forward-rate"
+    },
+    "spot": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Spot rate."
+    },
+    "homeRate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Interest rate at home for the period."
+    },
+    "foreignRate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Interest rate abroad for the period."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lowest forward rate claimed."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest forward rate claimed."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/carbon-abatement.schema.json",
+  "title": "Englib carbon-abatement certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "cost",
+    "tonnes",
+    "price"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "carbon-abatement"
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cost of the project."
+    },
+    "tonnes": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Tonnes of CO₂ avoided."
+    },
+    "price": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Carbon price per tonne."
+    }
+  }
+}
