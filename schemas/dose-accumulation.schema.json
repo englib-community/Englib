@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/dose-accumulation.schema.json",
+  "title": "Englib dose-accumulation certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rise",
+    "retained",
+    "maxPeak"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "dose-accumulation"
+    },
+    "rise": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Rise of concentration from one dose."
+    },
+    "retained": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Fraction left after one interval."
+    },
+    "maxPeak": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest peak claimed."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/bioprint-shear.schema.json",
+  "title": "Englib bioprint-shear certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "viscosity",
+    "flow",
+    "radius",
+    "maxShear"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "bioprint-shear"
+    },
+    "viscosity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Viscosity of the ink (Pa·s)."
+    },
+    "flow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Flow (m³/s)."
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Nozzle radius (m)."
+    },
+    "maxShear": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest wall shear claimed (Pa)."
+    }
+  }
+}

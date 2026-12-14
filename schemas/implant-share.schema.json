@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/implant-share.schema.json",
+  "title": "Englib implant-share certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "implantModulus",
+    "implantArea",
+    "boneModulus",
+    "boneArea",
+    "minBoneShare"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "implant-share"
+    },
+    "implantModulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Modulus of the implant."
+    },
+    "implantArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Section of the implant."
+    },
+    "boneModulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Modulus of the bone."
+    },
+    "boneArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Section of the bone."
+    },
+    "minBoneShare": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest share claimed for the bone."
+    }
+  }
+}

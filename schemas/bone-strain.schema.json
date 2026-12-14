@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/bone-strain.schema.json",
+  "title": "Englib bone-strain certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "stress",
+    "modulus",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "bone-strain"
+    },
+    "stress": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Stress in the bone."
+    },
+    "modulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Modulus of the bone."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lower end of the band."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Upper end of the band."
+    }
+  }
+}
