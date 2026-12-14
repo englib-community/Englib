@@ -1,0 +1,137 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Cert.Basic
+public import Englib.Automotive.Regen
+
+/-!
+# Regenerative braking certificates (JSON)
+
+A `regen-energy` certificate claims that regenerative braking returns at least an energy when a
+vehicle slows down, never more than the kinetic energy released (`Englib.Automotive.Regen`): `η m
+(v₁² − v₂²) / 2`.
+
+```json
+{ "kind": "regen-energy", "efficiency": {...}, "mass": {...}, "fromSpeed": {...}, "toSpeed":
+  {...}, "minEnergy": {...} }
+```
+
+Units: kg, m/s, J.
+
+## Main definitions
+
+* `Cert.RegenEnergyLit`, `Cert.VerifiedRegenEnergy`, `Cert.verifyRegenEnergyJson`.
+
+## Main statements
+
+* `Cert.VerifiedRegenEnergy.returns`: **the battery gets at least the energy claimed**.
+
+## Tags
+
+certificate, JSON, regenerative braking, energy, electric vehicle
+-/
+
+@[expose] public section
+
+open Lean
+
+namespace Englib.Cert
+
+/-- Raw (untrusted) certificate. -/
+structure RegenEnergyLit where
+  /-- Must be `"regen-energy"`. -/
+  kind : String
+  /-- Efficiency from wheel to battery. -/
+  efficiency : RatLit
+  /-- Vehicle mass (kg). -/
+  mass : RatLit
+  /-- Speed before (m/s). -/
+  fromSpeed : RatLit
+  /-- Speed after (m/s). -/
+  toSpeed : RatLit
+  /-- Smallest energy claimed (J). -/
+  minEnergy : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- The check: `η ≤ 1`, energy released not negative and the energy returned at least the claim. -/
+def RegenEnergyCheck (eta m v1 v2 E : ℚ) : Prop :=
+  eta ≤ 1 ∧ 0 ≤ m * (v1 ^ 2 - v2 ^ 2) / 2 ∧ E ≤ Regen.recovered eta m v1 v2
+
+instance (eta m v1 v2 E : ℚ) : Decidable (RegenEnergyCheck eta m v1 v2 E) := by
+  unfold RegenEnergyCheck; infer_instance
+
+/-- A verified `regen-energy` certificate. -/
+structure VerifiedRegenEnergy where
+  /-- Efficiency from wheel to battery. -/
+  eta : ℚ
+  /-- Vehicle mass (kg). -/
+  m : ℚ
+  /-- Speed before (m/s). -/
+  v1 : ℚ
+  /-- Speed after (m/s). -/
+  v2 : ℚ
+  /-- Smallest energy claimed (J). -/
+  E : ℚ
+  /-- **Proof** of the check. -/
+  ok : RegenEnergyCheck eta m v1 v2 E
+
+/-- **The battery gets at least the energy claimed**, never more than the energy released. -/
+theorem VerifiedRegenEnergy.returns (V : VerifiedRegenEnergy) :
+    V.E ≤ Regen.recovered V.eta V.m V.v1 V.v2 ∧
+      Regen.recovered V.eta V.m V.v1 V.v2 ≤ V.m * (V.v1 ^ 2 - V.v2 ^ 2) / 2 :=
+  ⟨V.ok.2.2, Regen.recovered_le V.ok.1 V.ok.2.1⟩
+
+/-- Validate a raw `regen-energy` certificate. -/
+def verifyRegenEnergy (cert : RegenEnergyLit) : Except String VerifiedRegenEnergy := do
+  unless cert.kind = "regen-energy" do
+    throw s!"kind: expected \"regen-energy\", got \"{cert.kind}\""
+  checkVector "data" #[cert.efficiency, cert.mass, cert.fromSpeed, cert.toSpeed, cert.minEnergy] 5
+  let eta := cert.efficiency.toRat
+  let m := cert.mass.toRat
+  let v1 := cert.fromSpeed.toRat
+  let v2 := cert.toSpeed.toRat
+  let E := cert.minEnergy.toRat
+  if hok : RegenEnergyCheck eta m v1 v2 E then
+    pure ⟨eta, m, v1, v2, E, hok⟩
+  else
+    unless decide (eta ≤ 1) do throw "efficiency: at most 1"
+    unless decide (0 ≤ m * (v1 ^ 2 - v2 ^ 2) / 2) do
+      throw "fromSpeed, toSpeed: the vehicle must slow down"
+    throw s!"energy: {showShort (Regen.recovered eta m v1 v2)} J returned, less than the \
+      {showShort E} \
+      J claimed"
+
+/-- Parse a JSON string and `verifyRegenEnergy` it. -/
+def verifyRegenEnergyJson (s : String) : Except String VerifiedRegenEnergy := do
+  let j ← Json.parse s
+  let cert ← fromJson? (α := RegenEnergyLit) j
+  verifyRegenEnergy cert
+
+end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.AutomotiveRegen
+
+open Lean Englib.Cert
+
+/-- Checks `regen-energy` certificates. -/
+def checkRegenEnergy : KindCheck := .simple fun contents => do
+  let V ← verifyRegenEnergyJson contents
+  pure ("returns",
+    s!"  ({showShort (Regen.recovered V.eta V.m V.v1 V.v2)} J; ",
+    ["the efficiency covers motor, inverter and battery together",
+      "drag, rolling and friction brakes take part of the energy first"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "regen-energy", check := checkRegenEnergy }]
+
+end Englib.Cert.Kinds.AutomotiveRegen

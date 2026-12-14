@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/charge-time.schema.json",
+  "title": "Englib charge-time certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "energy",
+    "power",
+    "efficiency",
+    "maxTime"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "charge-time"
+    },
+    "energy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Energy to charge (kWh)."
+    },
+    "power": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Charger power (kW)."
+    },
+    "efficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Charging efficiency."
+    },
+    "maxTime": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Longest time claimed (h)."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/crash-pulse.schema.json",
+  "title": "Englib crash-pulse certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "speed",
+    "crush",
+    "maxDeceleration"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "crash-pulse"
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Impact speed (m/s)."
+    },
+    "crush": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Crush distance (m)."
+    },
+    "maxDeceleration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest mean deceleration claimed (m/s²)."
+    }
+  }
+}

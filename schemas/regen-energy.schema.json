@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/regen-energy.schema.json",
+  "title": "Englib regen-energy certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "efficiency",
+    "mass",
+    "fromSpeed",
+    "toSpeed",
+    "minEnergy"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "regen-energy"
+    },
+    "efficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Efficiency from wheel to battery."
+    },
+    "mass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Vehicle mass (kg)."
+    },
+    "fromSpeed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed before (m/s)."
+    },
+    "toSpeed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed after (m/s)."
+    },
+    "minEnergy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest energy claimed (J)."
+    }
+  }
+}
