@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/recycling-cap.schema.json",
+  "title": "Englib recycling-cap certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "virgin",
+    "recovered",
+    "maxTotal"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "recycling-cap"
+    },
+    "virgin": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass of new material."
+    },
+    "recovered": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share recovered each round."
+    },
+    "maxTotal": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Total use claimed as the bound."
+    }
+  }
+}

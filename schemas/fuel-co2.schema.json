@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/fuel-co2.schema.json",
+  "title": "Englib fuel-co2 certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "fuel",
+    "carbonShare",
+    "co2Molar",
+    "carbonMolar",
+    "cap"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "fuel-co2"
+    },
+    "fuel": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass of fuel burnt."
+    },
+    "carbonShare": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share of carbon in the fuel, by mass."
+    },
+    "co2Molar": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Molar mass of CO₂ (g/mol)."
+    },
+    "carbonMolar": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Molar mass of carbon (g/mol)."
+    },
+    "cap": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest emission claimed."
+    }
+  }
+}

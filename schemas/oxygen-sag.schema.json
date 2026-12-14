@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/oxygen-sag.schema.json",
+  "title": "Englib oxygen-sag certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "deoxygenation",
+    "reaeration",
+    "demand",
+    "initialDeficit",
+    "time",
+    "maxDeficit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "oxygen-sag"
+    },
+    "deoxygenation": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Deoxygenation rate (1/d)."
+    },
+    "reaeration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Reaeration rate (1/d)."
+    },
+    "demand": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Oxygen demand of the mixed water (mg/L)."
+    },
+    "initialDeficit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Deficit at the discharge (mg/L)."
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Travel time to the point checked (d)."
+    },
+    "maxDeficit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest deficit claimed (mg/L)."
+    }
+  }
+}

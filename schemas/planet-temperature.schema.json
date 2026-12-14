@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/planet-temperature.schema.json",
+  "title": "Englib planet-temperature certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "solar",
+    "albedo",
+    "emissivity",
+    "sigma",
+    "maxTemperature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "planet-temperature"
+    },
+    "solar": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Sunlight arriving (W/m²)."
+    },
+    "albedo": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share reflected."
+    },
+    "emissivity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Emissivity."
+    },
+    "sigma": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Stefan–Boltzmann constant (W/m²/K⁴)."
+    },
+    "maxTemperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest temperature claimed (K)."
+    }
+  }
+}
