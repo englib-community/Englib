@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/confinement-energy.schema.json",
+  "title": "Englib confinement-energy certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "planck",
+    "mass",
+    "width",
+    "level",
+    "maxEnergy"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "confinement-energy"
+    },
+    "planck": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Planck's constant (J·s)."
+    },
+    "mass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Particle mass (kg)."
+    },
+    "width": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Box width (m)."
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Level, from 1."
+    },
+    "maxEnergy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest energy claimed (J)."
+    }
+  }
+}
