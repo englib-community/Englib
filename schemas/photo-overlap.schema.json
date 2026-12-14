@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/photo-overlap.schema.json",
+  "title": "Englib photo-overlap certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "base",
+    "side",
+    "height",
+    "focal",
+    "minOverlap"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "photo-overlap"
+    },
+    "base": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Air base (m)."
+    },
+    "side": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Image side along the flight (mm)."
+    },
+    "height": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Flying height (m)."
+    },
+    "focal": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Focal length (mm)."
+    },
+    "minOverlap": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest overlap claimed."
+    }
+  }
+}

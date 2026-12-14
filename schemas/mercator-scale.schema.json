@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/mercator-scale.schema.json",
+  "title": "Englib mercator-scale certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "latitude",
+    "maxScale"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "mercator-scale"
+    },
+    "latitude": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Latitude (rad)."
+    },
+    "maxScale": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest scale factor claimed."
+    }
+  }
+}

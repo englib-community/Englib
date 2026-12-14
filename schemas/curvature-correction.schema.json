@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/curvature-correction.schema.json",
+  "title": "Englib curvature-correction certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "refraction",
+    "distance",
+    "radius",
+    "maxCorrection"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "curvature-correction"
+    },
+    "refraction": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Refraction coefficient."
+    },
+    "distance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Sight length (m)."
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Earth radius (m)."
+    },
+    "maxCorrection": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest correction claimed (m)."
+    }
+  }
+}

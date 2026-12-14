@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/horizon-range.schema.json",
+  "title": "Englib horizon-range certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "radius",
+    "height",
+    "distance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "horizon-range"
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Earth radius (m)."
+    },
+    "height": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Eye height (m)."
+    },
+    "distance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Distance claimed visible (m)."
+    }
+  }
+}
