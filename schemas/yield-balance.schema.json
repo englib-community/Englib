@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/yield-balance.schema.json",
+  "title": "Englib yield-balance certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "initialBiomass",
+    "yield",
+    "substrate",
+    "target"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "yield-balance"
+    },
+    "initialBiomass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Initial biomass (g/L)."
+    },
+    "yield": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Yield (g biomass / g substrate)."
+    },
+    "substrate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Substrate fed (g/L)."
+    },
+    "target": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Biomass aimed at (g/L)."
+    }
+  }
+}
