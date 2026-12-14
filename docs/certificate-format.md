@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 288 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 304 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -346,9 +346,13 @@ The 288 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"box-stack"` | a stack of boxes can stand: the bottom box carries the others within its compression strength and a safety factor | [Box stacking certificates](kinds/box-stack.md) |
+| `"casting-riser"` | a riser freezes after the casting it feeds, with a margin on the moduli | [Casting riser certificates](kinds/casting-riser.md) |
 | `"dimension-chain"` | the dimensions of a drawing fix every feature, and never one twice | [Dimension-chain certificates](kinds/dimension-chain.md) |
+| `"equipment-effectiveness"` | a machine's overall equipment effectiveness is at least a value | [Overall equipment effectiveness certificates](kinds/equipment-effectiveness.md) |
 | `"feature-control"` | every GD&T feature control frame of a drawing obeys the rule set given | [Feature-control certificates](kinds/feature-control.md) |
 | `"machines"` | each part is within what its machine can do | [Machine certificates](kinds/machines.md) |
+| `"order-cost"` | ordering a quantity at a time costs at most an amount per year in ordering and holding | [Order quantity cost certificates](kinds/order-cost.md) |
 | `"queue"` | a waiting line with few places loses few customers | [Queue certificates](kinds/queue.md) |
 | `"sampling"` | both risks of a sampling plan are small | [Sampling certificates](kinds/sampling.md) |
 | `"schedule"` | a plan is possible and no plan is shorter | [Schedule certificates](kinds/schedule.md) |
@@ -376,8 +380,12 @@ The 288 kinds, by the field of the module that checks them. Each page gives the 
 | `"crack"` | a crack is too small to grow suddenly (fracture mechanics) | [Crack certificates](kinds/crack.md) |
 | `"creep-strain"` | a plastic part under a constant stress creeps at most to a given strain by a given time (Kelvin–Voigt) | [Creep certificates](kinds/creep-strain.md) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](kinds/fatigue.md) |
+| `"lattice-match"` | an alloy of two compound semiconductors with a composition matches the lattice of the substrate within a tolerance | [Lattice match certificates](kinds/lattice-match.md) |
+| `"piezo-stroke"` | a stack of piezoelectric layers moves at least a distance at a voltage, and so does any stack with more layers | [Piezoelectric stack certificates](kinds/piezo-stroke.md) |
+| `"stretch-resistance"` | a stretchable conductor keeps its resistance at most a limit for every stretch up to a ratio | [Stretchable conductor certificates](kinds/stretch-resistance.md) |
 | `"thermal-shock"` | a restrained plate survives a sudden temperature change | [Thermal shock certificates](kinds/thermal-shock.md) |
 | `"weibull-survival"` | a brittle part under a uniform stress holds with at least a given chance (Weibull) | [Brittle part survival certificates](kinds/weibull-survival.md) |
+| `"wood-shrinkage"` | a piece of wood drying from one moisture content to another shrinks at most by an amount, and so with any less drying | [Wood shrinkage certificates](kinds/wood-shrinkage.md) |
 
 ### Mechanical engineering
 
@@ -402,19 +410,27 @@ The 288 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"ald"` | enough deposition cycles to reach a film thickness | [ALD certificates](kinds/ald.md) |
+| `"box-gap"` | an electron confined in a box has at least a gap between two neighbouring levels, and so does any smaller box | [Quantum confinement gap certificates](kinds/box-gap.md) |
 | `"bragg"` | every layer of a mirror is a quarter-wave layer | [Bragg mirror certificates](kinds/bragg.md) |
 | `"cantilever-frequency"` | a beam fixed at one end (an AFM tip, a MEMS resonator) vibrates at least at a given frequency | [Cantilever frequency certificates](kinds/cantilever-frequency.md) |
 | `"chip-yield"` | at least a given share of the dies on a wafer are free of defects, for a die and any smaller one | [Chip yield certificates](kinds/chip-yield.md) |
+| `"crystal-size"` | the crystallites of a sample are at most a size, from the width of an X-ray peak, and so are those giving any broader peak | [Crystallite size certificates](kinds/crystal-size.md) |
 | `"landauer"` | a nanoscale conductor conducts at least a required conductance | [Landauer certificates](kinds/landauer.md) |
 | `"mass-sensor"` | the mass added on a resonator, read from its frequency before and after, is between two values | [Resonant mass sensor certificates](kinds/mass-sensor.md) |
+| `"specific-surface"` | spherical particles have at least a surface per mass, and so do any smaller ones | [Specific surface area certificates](kinds/specific-surface.md) |
+| `"tunnel-current"` | the current across a gap is at most a value, and so across any wider gap | [Tunnel current certificates](kinds/tunnel-current.md) |
 
 ### Other engineering
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"calibration-line"` | a sensor calibrated at two points reports values within a range for every raw reading in a span | [Two-point calibration certificates](kinds/calibration-line.md) |
 | `"conveyor"` | a belt conveyor carries at least the required mass flow | [Conveyor certificates](kinds/conveyor.md) |
 | `"drying-water"` | drying a batch from one moisture content to another removes at most a given mass of water | [Drying certificates](kinds/drying-water.md) |
+| `"froude-model"` | a scale model runs at the speed that keeps the Froude number of the full-size flow | [Froude scale model certificates](kinds/froude-model.md) |
+| `"instrument-lag"` | a first-order instrument reads within a tolerance of a steady value after a waiting time, and at every later time | [Instrument lag certificates](kinds/instrument-lag.md) |
 | `"irrigation"` | the water applied plus the rain covers the need of a crop | [Irrigation certificates](kinds/irrigation.md) |
+| `"packing-density"` | a packed bed of a porosity has a bulk density and a void ratio in ranges | [Packing density certificates](kinds/packing-density.md) |
 | `"silo-pressure"` | the pressure of a stored material in a silo stays at most a given value down to a depth | [Silo pressure certificates](kinds/silo-pressure.md) |
 | `"sprayer"` | a sprayer applies no more than the largest rate allowed | [Sprayer certificates](kinds/sprayer.md) |
 | `"wheatstone-bridge"` | the output of a Wheatstone bridge is between two values | [Wheatstone bridge certificates](kinds/wheatstone-bridge.md) |

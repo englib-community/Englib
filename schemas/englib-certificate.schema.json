@@ -24,6 +24,8 @@
         "boiler",
         "bolts",
         "bond-price",
+        "box-gap",
+        "box-stack",
         "bragg",
         "brake-power",
         "braking",
@@ -35,6 +37,7 @@
         "cable",
         "cables",
         "calibration-chain",
+        "calibration-line",
         "cantilever-frequency",
         "capacity",
         "capital-ratio",
@@ -42,6 +45,7 @@
         "carbon-abatement",
         "cardiac-output",
         "cash-flow",
+        "casting-riser",
         "chemical-equilibrium",
         "chemostat-biomass",
         "chip-yield",
@@ -63,6 +67,7 @@
         "cornering",
         "crack",
         "creep-strain",
+        "crystal-size",
         "ctlti-bounded-real",
         "ctlti-h2",
         "ctlti-invariant-ellipsoid",
@@ -108,6 +113,7 @@
         "engine-efficiency",
         "enzyme-rate",
         "equations",
+        "equipment-effectiveness",
         "erlang",
         "escape-speed",
         "ev-range",
@@ -133,6 +139,7 @@
         "forward-rate",
         "frame",
         "frequency-bands",
+        "froude-model",
         "fuel-co2",
         "gas-heating",
         "glide-reach",
@@ -146,6 +153,7 @@
         "hover-cushion",
         "hull-girder",
         "infusion-dose",
+        "instrument-lag",
         "insurance-pool",
         "irrigation",
         "joint-group",
@@ -155,6 +163,7 @@
         "lagoon-outflow",
         "landauer",
         "landfill-life",
+        "lattice-match",
         "levelling-loop",
         "lifts",
         "light-depth",
@@ -185,14 +194,17 @@
         "operating-range",
         "orbit-period",
         "orbit-transfer",
+        "order-cost",
         "oxygen-sag",
         "packed-bed",
+        "packing-density",
         "parcel-area",
         "particle-diffusion",
         "passage-time",
         "pcr",
         "pest-balance",
         "pid",
+        "piezo-stroke",
         "pipe-insulation",
         "pipe-loss",
         "pipe-network",
@@ -246,6 +258,7 @@
         "spanner-swing",
         "spares",
         "sparse-system",
+        "specific-surface",
         "speedometer-error",
         "sprayer",
         "spring",
@@ -259,6 +272,7 @@
         "stimulus-current",
         "storage",
         "storeys",
+        "stretch-resistance",
         "sustainable-harvest",
         "testability",
         "thermal-shock",
@@ -278,6 +292,7 @@
         "truss-design",
         "truss-equilibrium",
         "truss-stability",
+        "tunnel-current",
         "turbine",
         "ultrasound-echo",
         "uncertainty-budget",
@@ -294,6 +309,7 @@
         "wet-steam",
         "wet-turbine",
         "wheatstone-bridge",
+        "wood-shrinkage",
         "worker-dose"
       ]
     }
@@ -561,6 +577,36 @@
         ],
         "properties": {
           "kind": {
+            "const": "box-gap"
+          }
+        }
+      },
+      "then": {
+        "$ref": "box-gap.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "box-stack"
+          }
+        }
+      },
+      "then": {
+        "$ref": "box-stack.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "bragg"
           }
         }
@@ -726,6 +772,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "calibration-line"
+          }
+        }
+      },
+      "then": {
+        "$ref": "calibration-line.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "cantilever-frequency"
           }
         }
@@ -822,6 +883,21 @@
       },
       "then": {
         "$ref": "cash-flow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "casting-riser"
+          }
+        }
+      },
+      "then": {
+        "$ref": "casting-riser.schema.json"
       }
     },
     {
@@ -1137,6 +1213,21 @@
       },
       "then": {
         "$ref": "creep-strain.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "crystal-size"
+          }
+        }
+      },
+      "then": {
+        "$ref": "crystal-size.schema.json"
       }
     },
     {
@@ -1821,6 +1912,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "equipment-effectiveness"
+          }
+        }
+      },
+      "then": {
+        "$ref": "equipment-effectiveness.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "erlang"
           }
         }
@@ -2196,6 +2302,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "froude-model"
+          }
+        }
+      },
+      "then": {
+        "$ref": "froude-model.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "fuel-co2"
           }
         }
@@ -2391,6 +2512,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "instrument-lag"
+          }
+        }
+      },
+      "then": {
+        "$ref": "instrument-lag.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "insurance-pool"
           }
         }
@@ -2517,6 +2653,21 @@
       },
       "then": {
         "$ref": "landfill-life.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "lattice-match"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lattice-match.schema.json"
       }
     },
     {
@@ -2976,6 +3127,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "order-cost"
+          }
+        }
+      },
+      "then": {
+        "$ref": "order-cost.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "oxygen-sag"
           }
         }
@@ -2997,6 +3163,21 @@
       },
       "then": {
         "$ref": "packed-bed.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "packing-density"
+          }
+        }
+      },
+      "then": {
+        "$ref": "packing-density.schema.json"
       }
     },
     {
@@ -3087,6 +3268,21 @@
       },
       "then": {
         "$ref": "pid.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "piezo-stroke"
+          }
+        }
+      },
+      "then": {
+        "$ref": "piezo-stroke.schema.json"
       }
     },
     {
@@ -3891,6 +4087,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "specific-surface"
+          }
+        }
+      },
+      "then": {
+        "$ref": "specific-surface.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "speedometer-error"
           }
         }
@@ -4077,6 +4288,21 @@
       },
       "then": {
         "$ref": "storeys.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "stretch-resistance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stretch-resistance.schema.json"
       }
     },
     {
@@ -4371,6 +4597,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "tunnel-current"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tunnel-current.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "turbine"
           }
         }
@@ -4602,6 +4843,21 @@
       },
       "then": {
         "$ref": "wheatstone-bridge.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "wood-shrinkage"
+          }
+        }
+      },
+      "then": {
+        "$ref": "wood-shrinkage.schema.json"
       }
     },
     {

@@ -113,6 +113,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a ball bearing last through its duty? [`bearing.py`](../examples/python/bearing.py)
 - Does a belt carry enough grain? [`conveyor.py`](../examples/python/conveyor.py)
 - Can a crack found in a steel part grow suddenly? [`crack.py`](../examples/python/crack.py)
+- Does my riser feed the casting, what does my ordering cost, how effective is my line, can I stack these boxes? [`factory_checks.py`](../examples/python/factory_checks.py)
 - How much water does my dryer remove, what does my bridge read, how hard does grain push on my silo? [`farm_instrument_checks.py`](../examples/python/farm_instrument_checks.py)
 - Does a metal part survive its repeated loads? [`fatigue.py`](../examples/python/fatigue.py)
 - Do four bolts carry a force that is away from their centre? [`joint_group.py`](../examples/python/joint_group.py)
@@ -314,6 +315,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Loss of cooling in a plant: is it less likely than 1 in 1,000 per year? [`fault_tree_cooling.py`](../examples/python/fault_tree_cooling.py)
 - A protection system with 2-out-of-3 voting: three pressure sensors watch a vessel, and the system acts when at least 2 of them see high pressure. It fails to act if at least 2 of the 3 sensors fail, or if both of its two relief valves fail. Is a failure to act on demand less likely than 1 in 50,000? [`fault_tree_voting.py`](../examples/python/fault_tree_voting.py)
+- Is my calibration right over the span, how dense is my packing, when can I read my thermometer, how fast should my model run? [`instrument_checks.py`](../examples/python/instrument_checks.py)
 - How uncertain is my measurement result, given the uncertainty of each input? [`measurement_uncertainty.py`](../examples/python/measurement_uncertainty.py)
 - How likely is an accident with several causes? [`risk.py`](../examples/python/risk.py)
 - Does a reserve cover the expected cost of the risks? [`risk_reserve.py`](../examples/python/risk_reserve.py)
@@ -341,8 +343,10 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Are the layers of a mirror a quarter wave thick? [`bragg.py`](../examples/python/bragg.py)
 - Will my ceramic part break, my plastic part creep too far, my composite be stiff enough? [`material_checks.py`](../examples/python/material_checks.py)
 - How many of my chips are good, how fast does my cantilever vibrate, how much mass did my sensor catch? [`nano_checks.py`](../examples/python/nano_checks.py)
+- How big are my crystals, how wide is my gap, how much surface do my particles have, how much current leaks? [`nanoscale_checks.py`](../examples/python/nanoscale_checks.py)
 - Does a film reach its thickness for every growth per cycle in its range? [`robust_ald.py`](../examples/python/robust_ald.py)
 - How much does light bend when it passes from water into glass? [`robust_refraction.py`](../examples/python/robust_refraction.py)
+- Does my alloy match the substrate, how much does my board shrink, does my trace still conduct, how far does my stack move? [`solid_checks.py`](../examples/python/solid_checks.py)
 
 ## Communications
 

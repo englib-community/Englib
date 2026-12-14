@@ -207,9 +207,13 @@ public import Englib.Cert.IndustrialBiotech.MonodGrowth
 public import Englib.Cert.IndustrialBiotech.PCR
 public import Englib.Cert.IndustrialBiotech.Recovery
 public import Englib.Cert.IndustrialBiotech.Sterilization
+public import Englib.Cert.Manufacturing.BoxStack
 public import Englib.Cert.Manufacturing.Capability
+public import Englib.Cert.Manufacturing.CastingRiser
 public import Englib.Cert.Manufacturing.DimensionChain
+public import Englib.Cert.Manufacturing.Effectiveness
 public import Englib.Cert.Manufacturing.FeatureControl
+public import Englib.Cert.Manufacturing.OrderCost
 public import Englib.Cert.Manufacturing.Quality
 public import Englib.Cert.Manufacturing.Queue
 public import Englib.Cert.Manufacturing.Schedule
@@ -227,8 +231,12 @@ public import Englib.Cert.Materials.Ceramics
 public import Englib.Cert.Materials.Composites
 public import Englib.Cert.Materials.Fatigue
 public import Englib.Cert.Materials.Fracture
+public import Englib.Cert.Materials.LatticeMatch
+public import Englib.Cert.Materials.PiezoStroke
+public import Englib.Cert.Materials.StretchResistance
 public import Englib.Cert.Materials.ThermalShock
 public import Englib.Cert.Materials.Viscoelastic
+public import Englib.Cert.Materials.WoodShrinkage
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bolts
 public import Englib.Cert.Mechanical.Machine.Fits
@@ -243,14 +251,22 @@ public import Englib.Cert.Mechanical.Vibration.Decay
 public import Englib.Cert.Mechanical.Vibration.Forced
 public import Englib.Cert.Mechanical.Vibration.Frequency
 public import Englib.Cert.Nanotechnology.AtomicLayer
+public import Englib.Cert.Nanotechnology.BoxGap
 public import Englib.Cert.Nanotechnology.Bragg
 public import Englib.Cert.Nanotechnology.Cantilever
 public import Englib.Cert.Nanotechnology.ChipYield
+public import Englib.Cert.Nanotechnology.CrystalSize
 public import Englib.Cert.Nanotechnology.Landauer
 public import Englib.Cert.Nanotechnology.MassSensor
+public import Englib.Cert.Nanotechnology.SpecificSurface
+public import Englib.Cert.Nanotechnology.TunnelCurrent
+public import Englib.Cert.OtherEngineering.CalibrationLine
 public import Englib.Cert.OtherEngineering.Conveyor
 public import Englib.Cert.OtherEngineering.Drying
+public import Englib.Cert.OtherEngineering.FroudeModel
+public import Englib.Cert.OtherEngineering.InstrumentLag
 public import Englib.Cert.OtherEngineering.Irrigation
+public import Englib.Cert.OtherEngineering.PackingDensity
 public import Englib.Cert.OtherEngineering.Silo
 public import Englib.Cert.OtherEngineering.Sprayer
 public import Englib.Cert.OtherEngineering.Wheatstone
@@ -502,9 +518,13 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.IndustrialBiotechPCR.kinds,
   Englib.Cert.Kinds.IndustrialBiotechRecovery.kinds,
   Englib.Cert.Kinds.IndustrialBiotechSterilization.kinds,
+  Englib.Cert.Kinds.ManufacturingBoxStack.kinds,
   Englib.Cert.Kinds.ManufacturingCapability.kinds,
+  Englib.Cert.Kinds.ManufacturingCastingRiser.kinds,
   Englib.Cert.Kinds.ManufacturingDimensionChain.kinds,
+  Englib.Cert.Kinds.ManufacturingEffectiveness.kinds,
   Englib.Cert.Kinds.ManufacturingFeatureControl.kinds,
+  Englib.Cert.Kinds.ManufacturingOrderCost.kinds,
   Englib.Cert.Kinds.ManufacturingQuality.kinds,
   Englib.Cert.Kinds.ManufacturingQueue.kinds,
   Englib.Cert.Kinds.ManufacturingSchedule.kinds,
@@ -522,8 +542,12 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MaterialsComposites.kinds,
   Englib.Cert.Kinds.MaterialsFatigue.kinds,
   Englib.Cert.Kinds.MaterialsFracture.kinds,
+  Englib.Cert.Kinds.MaterialsLatticeMatch.kinds,
+  Englib.Cert.Kinds.MaterialsPiezoStroke.kinds,
+  Englib.Cert.Kinds.MaterialsStretchResistance.kinds,
   Englib.Cert.Kinds.MaterialsThermalShock.kinds,
   Englib.Cert.Kinds.MaterialsViscoelastic.kinds,
+  Englib.Cert.Kinds.MaterialsWoodShrinkage.kinds,
   Englib.Cert.Kinds.MechanicalMachineBearing.kinds,
   Englib.Cert.Kinds.MechanicalMachineBolts.kinds,
   Englib.Cert.Kinds.MechanicalMachineFits.kinds,
@@ -538,14 +562,22 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MechanicalVibrationForced.kinds,
   Englib.Cert.Kinds.MechanicalVibrationFrequency.kinds,
   Englib.Cert.Kinds.NanotechnologyAtomicLayer.kinds,
+  Englib.Cert.Kinds.NanotechnologyBoxGap.kinds,
   Englib.Cert.Kinds.NanotechnologyBragg.kinds,
   Englib.Cert.Kinds.NanotechnologyCantilever.kinds,
   Englib.Cert.Kinds.NanotechnologyChipYield.kinds,
+  Englib.Cert.Kinds.NanotechnologyCrystalSize.kinds,
   Englib.Cert.Kinds.NanotechnologyLandauer.kinds,
   Englib.Cert.Kinds.NanotechnologyMassSensor.kinds,
+  Englib.Cert.Kinds.NanotechnologySpecificSurface.kinds,
+  Englib.Cert.Kinds.NanotechnologyTunnelCurrent.kinds,
+  Englib.Cert.Kinds.OtherEngineeringCalibrationLine.kinds,
   Englib.Cert.Kinds.OtherEngineeringConveyor.kinds,
   Englib.Cert.Kinds.OtherEngineeringDrying.kinds,
+  Englib.Cert.Kinds.OtherEngineeringFroudeModel.kinds,
+  Englib.Cert.Kinds.OtherEngineeringInstrumentLag.kinds,
   Englib.Cert.Kinds.OtherEngineeringIrrigation.kinds,
+  Englib.Cert.Kinds.OtherEngineeringPackingDensity.kinds,
   Englib.Cert.Kinds.OtherEngineeringSilo.kinds,
   Englib.Cert.Kinds.OtherEngineeringSprayer.kinds,
   Englib.Cert.Kinds.OtherEngineeringWheatstone.kinds,

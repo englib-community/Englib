@@ -24,6 +24,8 @@ kind                                   producers
 ``boiler``                             ``boiler_certificate``
 ``bolts``                              ``bolts_certificate``
 ``bond-price``                         ``bond_price_certificate``
+``box-gap``                            ``box_gap_certificate``
+``box-stack``                          ``box_stack_certificate``
 ``bragg``                              ``bragg_certificate``
 ``brake-power``                        ``brake_power_certificate``
 ``braking``                            ``braking_certificate``
@@ -35,6 +37,7 @@ kind                                   producers
 ``cable``                              ``cable_certificate``
 ``cables``                             ``cables_certificate``, ``cables_from_topology``
 ``calibration-chain``                  ``calibration_chain_certificate``
+``calibration-line``                   ``calibration_line_certificate``
 ``cantilever-frequency``               ``cantilever_frequency_certificate``
 ``capacity``                           ``capacity_certificate``
 ``capital-ratio``                      ``capital_ratio_certificate``
@@ -42,6 +45,7 @@ kind                                   producers
 ``carbon-abatement``                   ``carbon_abatement_certificate``
 ``cardiac-output``                     ``cardiac_output_certificate``
 ``cash-flow``                          ``cash_flow_certificate``
+``casting-riser``                      ``casting_riser_certificate``
 ``chemical-equilibrium``               ``chemical_equilibrium_certificate``
 ``chemostat-biomass``                  ``chemostat_biomass_certificate``
 ``chip-yield``                         ``chip_yield_certificate``
@@ -63,6 +67,7 @@ kind                                   producers
 ``cornering``                          ``cornering_certificate``
 ``crack``                              ``crack_certificate``
 ``creep-strain``                       ``creep_strain_certificate``
+``crystal-size``                       ``crystal_size_certificate``
 ``ctlti-bounded-real``                 ``ct_bounded_real_certificate``
 ``ctlti-h2``                           ``ct_h2_certificate``
 ``ctlti-invariant-ellipsoid``          ``invariant_ellipsoid_certificate``
@@ -108,6 +113,7 @@ kind                                   producers
 ``engine-efficiency``                  ``engine_efficiency_certificate``
 ``enzyme-rate``                        ``enzyme_rate_certificate``
 ``equations``                          ``equations_certificate``
+``equipment-effectiveness``            ``equipment_effectiveness_certificate``
 ``erlang``                             ``erlang_certificate``
 ``escape-speed``                       ``escape_speed_certificate``
 ``ev-range``                           ``ev_range_certificate``
@@ -133,6 +139,7 @@ kind                                   producers
 ``forward-rate``                       ``forward_rate_certificate``
 ``frame``                              ``frame_certificate``
 ``frequency-bands``                    ``frequency_bands_certificate``
+``froude-model``                       ``froude_model_certificate``
 ``fuel-co2``                           ``fuel_co2_certificate``
 ``gas-heating``                        ``gas_heating_certificate``
 ``glide-reach``                        ``glide_reach_certificate``
@@ -146,6 +153,7 @@ kind                                   producers
 ``hover-cushion``                      ``hover_cushion_certificate``
 ``hull-girder``                        ``hull_girder_certificate``
 ``infusion-dose``                      ``infusion_dose_certificate``
+``instrument-lag``                     ``instrument_lag_certificate``
 ``insurance-pool``                     ``insurance_pool_certificate``
 ``irrigation``                         ``irrigation_certificate``
 ``joint-group``                        ``joint_group_certificate``
@@ -155,6 +163,7 @@ kind                                   producers
 ``lagoon-outflow``                     ``lagoon_outflow_certificate``
 ``landauer``                           ``landauer_certificate``
 ``landfill-life``                      ``landfill_life_certificate``
+``lattice-match``                      ``lattice_match_certificate``
 ``levelling-loop``                     ``levelling_loop_certificate``
 ``lifts``                              ``lifts_certificate``
 ``light-depth``                        ``light_depth_certificate``
@@ -185,14 +194,17 @@ kind                                   producers
 ``operating-range``                    ``operating_range_certificate``
 ``orbit-period``                       ``orbit_period_certificate``
 ``orbit-transfer``                     ``orbit_transfer_certificate``
+``order-cost``                         ``order_cost_certificate``
 ``oxygen-sag``                         ``oxygen_sag_certificate``
 ``packed-bed``                         ``packed_bed_certificate``
+``packing-density``                    ``packing_density_certificate``
 ``parcel-area``                        ``parcel_area_certificate``
 ``particle-diffusion``                 ``particle_diffusion_certificate``
 ``passage-time``                       ``passage_time_certificate``
 ``pcr``                                ``pcr_certificate``
 ``pest-balance``                       ``pest_balance_certificate``
 ``pid``                                ``pid_certificate``
+``piezo-stroke``                       ``piezo_stroke_certificate``
 ``pipe-insulation``                    ``pipe_insulation_certificate``
 ``pipe-loss``                          ``pipe_loss_certificate``
 ``pipe-network``                       ``pipe_network_certificate``
@@ -246,6 +258,7 @@ kind                                   producers
 ``spanner-swing``                      ``spanner_swing_certificate``
 ``spares``                             ``spares_certificate``
 ``sparse-system``                      ``sparse_system_certificate``
+``specific-surface``                   ``specific_surface_certificate``
 ``speedometer-error``                  ``speedometer_error_certificate``
 ``sprayer``                            ``sprayer_certificate``
 ``spring``                             ``spring_certificate``
@@ -259,6 +272,7 @@ kind                                   producers
 ``stimulus-current``                   ``stimulus_current_certificate``
 ``storage``                            ``storage_certificate``
 ``storeys``                            ``storeys_certificate``
+``stretch-resistance``                 ``stretch_resistance_certificate``
 ``sustainable-harvest``                ``sustainable_harvest_certificate``
 ``testability``                        ``testability_certificate``
 ``thermal-shock``                      ``thermal_shock_certificate``
@@ -277,6 +291,7 @@ kind                                   producers
 ``true-airspeed``                      ``true_airspeed_certificate``
 ``truss-design``                       ``design_certificate``
 ``truss-stability``                    ``assembly_certificate``, ``stability_certificate``
+``tunnel-current``                     ``tunnel_current_certificate``
 ``turbine``                            ``turbine_certificate``
 ``ultrasound-echo``                    ``ultrasound_echo_certificate``
 ``uncertainty-budget``                 ``uncertainty_budget_certificate``
@@ -293,6 +308,7 @@ kind                                   producers
 ``wet-steam``                          ``wet_steam_certificate``
 ``wet-turbine``                        ``wet_turbine_certificate``
 ``wheatstone-bridge``                  ``wheatstone_bridge_certificate``
+``wood-shrinkage``                     ``wood_shrinkage_certificate``
 ``worker-dose``                        ``worker_dose_certificate``
 =====================================  ==================================================================
 
@@ -749,6 +765,12 @@ from .equivalence import (  # noqa: F401
     logic_equivalence_certificate,
     logic_miter,
 )
+from .factory_checks import (  # noqa: F401
+    box_stack_certificate,
+    casting_riser_certificate,
+    equipment_effectiveness_certificate,
+    order_cost_certificate,
+)
 from .feedback_lin import (  # noqa: F401
     feedback_linearization_certificate,
 )
@@ -813,6 +835,12 @@ from .industrialbiotech import (  # noqa: F401
     pcr_certificate,
     sterilization_certificate,
 )
+from .instrument_checks import (  # noqa: F401
+    calibration_line_certificate,
+    froude_model_certificate,
+    instrument_lag_certificate,
+    packing_density_certificate,
+)
 from .link import (  # noqa: F401
     link_window_certificate,
     nyquist_rate_certificate,
@@ -872,6 +900,12 @@ from .nano_checks import (  # noqa: F401
     cantilever_frequency_certificate,
     chip_yield_certificate,
     mass_sensor_certificate,
+)
+from .nanoscale_checks import (  # noqa: F401
+    box_gap_certificate,
+    crystal_size_certificate,
+    specific_surface_certificate,
+    tunnel_current_certificate,
 )
 from .nanotechnology import (  # noqa: F401
     ald_certificate,
@@ -1007,6 +1041,12 @@ from .sliding import (  # noqa: F401
 )
 from .smallgain import (  # noqa: F401
     small_gain_certificate,
+)
+from .solid_checks import (  # noqa: F401
+    lattice_match_certificate,
+    piezo_stroke_certificate,
+    stretch_resistance_certificate,
+    wood_shrinkage_certificate,
 )
 from .sparse import (  # noqa: F401
     nested_dissection,
