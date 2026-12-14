@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/reverse-osmosis.schema.json",
+  "title": "Englib reverse-osmosis certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "permeability",
+    "pressure",
+    "vantHoff",
+    "concentration",
+    "gasConstant",
+    "temperature",
+    "minFlux"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "reverse-osmosis"
+    },
+    "permeability": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Water permeability of the membrane."
+    },
+    "pressure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Applied pressure difference (Pa)."
+    },
+    "vantHoff": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Van 't Hoff factor."
+    },
+    "concentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Concentration difference (mol/m³)."
+    },
+    "gasConstant": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gas constant (J/(mol·K))."
+    },
+    "temperature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Temperature (K)."
+    },
+    "minFlux": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest flux claimed (m/s)."
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Reverse osmosis flux certificates
+
+| `kind` | Claim |
+|---|---|
+| `"reverse-osmosis"` | a membrane gives at least a water flux at an applied pressure, and so at any higher pressure |
+
+A `reverse-osmosis` certificate claims that a membrane gives at least a water flux at an applied
+pressure, and so at any higher pressure (`Englib.FluidThermal.Fluid.Osmosis`): the osmotic pressure
+is `i c R T` (van 't Hoff), and the flux `A (Δp − Δπ)`. The gas constant is an input, with its
+source. Units: SI (m/(s·Pa) for the permeability, Pa, mol/m³, J/(mol·K), K, m/s).
+
+**What it does not prove**: a dilute solution (van 't Hoff) with the concentration at the membrane
+surface given, so polarisation must be included in it; fouling lowers the permeability over time.
+The gas constant is an input.
+
+Schema: [`schemas/reverse-osmosis.schema.json`](../../schemas/reverse-osmosis.schema.json);
+authoritative definitions: `Englib/FluidThermal/Fluid/Osmosis.lean`,
+`Englib/Cert/FluidThermal/ReverseOsmosis.lean`.

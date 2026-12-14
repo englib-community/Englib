@@ -1,0 +1,17 @@
+# Settling tank capture certificates
+
+| `kind` | Claim |
+|---|---|
+| `"settling-capture"` | a settling tank catches particles of a given size |
+
+A `settling-capture` certificate claims that a settling tank catches particles of a given size: a
+particle sinking at Stokes' speed `v = ρ g d² / (18 μ)` reaches the floor (depth `H`) before the
+water carries it out (length `L`, speed `u`) exactly when `u H / L ≤ v`
+(`Englib.FluidThermal.Fluid.Settling`). Units: SI (kg/m³ for the extra density, m/s², Pa·s, m, m/s).
+
+**What it does not prove**: Stokes' law for small spheres (Reynolds number well below 1) in an ideal
+tank with even flow; turbulence, short-circuiting, scour and flocculation change what is caught.
+
+Schema: [`schemas/settling-capture.schema.json`](../../schemas/settling-capture.schema.json);
+authoritative definitions: `Englib/FluidThermal/Fluid/Settling.lean`,
+`Englib/Cert/FluidThermal/SettlingCapture.lean`.

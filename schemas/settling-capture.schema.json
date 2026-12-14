@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/settling-capture.schema.json",
+  "title": "Englib settling-capture certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "extraDensity",
+    "gravity",
+    "viscosity",
+    "diameter",
+    "depth",
+    "length",
+    "flowSpeed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "settling-capture"
+    },
+    "extraDensity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Density of the particle less that of the water (kg/m³)."
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acceleration of gravity (m/s²)."
+    },
+    "viscosity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Viscosity of the water (Pa·s)."
+    },
+    "diameter": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Diameter of the particle (m)."
+    },
+    "depth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Depth of the tank (m)."
+    },
+    "length": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Length of the tank (m)."
+    },
+    "flowSpeed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed of the water along the tank (m/s)."
+    }
+  }
+}
