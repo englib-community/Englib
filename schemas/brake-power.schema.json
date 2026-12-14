@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/brake-power.schema.json",
+  "title": "Englib brake-power certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "resistance",
+    "speed",
+    "hull",
+    "openWater",
+    "rotative",
+    "shaft",
+    "installed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "brake-power"
+    },
+    "resistance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Total resistance at the speed (kN)."
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed (m/s)."
+    },
+    "hull": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Hull efficiency."
+    },
+    "openWater": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Open-water propeller efficiency."
+    },
+    "rotative": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Relative rotative efficiency."
+    },
+    "shaft": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shaft efficiency."
+    },
+    "installed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Installed brake power (kW)."
+    }
+  }
+}

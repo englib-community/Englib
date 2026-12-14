@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/hover-cushion.schema.json",
+  "title": "Englib hover-cushion certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "weight",
+    "area",
+    "maxPressure"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "hover-cushion"
+    },
+    "weight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Weight carried (N)."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cushion area (m²)."
+    },
+    "maxPressure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest pressure the fans give (Pa)."
+    }
+  }
+}
