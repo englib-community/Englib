@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/far-field.schema.json",
+  "title": "Englib far-field certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "size",
+    "wavelength",
+    "distance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "far-field"
+    },
+    "size": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest dimension of the antenna (m)."
+    },
+    "wavelength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wavelength (m)."
+    },
+    "distance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Distance to the antenna (m)."
+    }
+  }
+}

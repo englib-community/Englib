@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/orbit-period.schema.json",
+  "title": "Englib orbit-period certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "mu",
+    "radius",
+    "maxPeriod"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "orbit-period"
+    },
+    "mu": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gravitational constant of the planet `μ = G M`."
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Radius of the orbit, from the centre."
+    },
+    "maxPeriod": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest period claimed."
+    }
+  }
+}

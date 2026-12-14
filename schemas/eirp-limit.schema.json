@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/eirp-limit.schema.json",
+  "title": "Englib eirp-limit certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "power",
+    "gain",
+    "losses",
+    "limit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "eirp-limit"
+    },
+    "power": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Transmitter power (dBW or dBm)."
+    },
+    "gain": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Antenna gain (dBi)."
+    },
+    "losses": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Feeder and connector losses (dB)."
+    },
+    "limit": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest EIRP allowed, same unit as the power."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/diffusion-time.schema.json",
+  "title": "Englib diffusion-time certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "distance",
+    "diffusivity",
+    "maxTime"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "diffusion-time"
+    },
+    "distance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Distance (m)."
+    },
+    "diffusivity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Diffusion coefficient (m²/s)."
+    },
+    "maxTime": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest time claimed (s)."
+    }
+  }
+}
