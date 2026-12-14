@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/carrier-density.schema.json",
+  "title": "Englib carrier-density certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "doping",
+    "intrinsic",
+    "minElectrons"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "carrier-density"
+    },
+    "doping": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Net donor density."
+    },
+    "intrinsic": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Intrinsic density."
+    },
+    "minElectrons": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest electron density claimed."
+    }
+  }
+}

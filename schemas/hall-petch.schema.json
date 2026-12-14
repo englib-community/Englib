@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/hall-petch.schema.json",
+  "title": "Englib hall-petch certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "friction",
+    "coefficient",
+    "grain",
+    "minYield"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "hall-petch"
+    },
+    "friction": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Friction stress σ₀ (MPa)."
+    },
+    "coefficient": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Hall–Petch coefficient."
+    },
+    "grain": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Grain size."
+    },
+    "minYield": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest yield stress claimed (MPa)."
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/space-charge.schema.json",
+  "title": "Englib space-charge certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "permittivity",
+    "mobility",
+    "voltage",
+    "thickness",
+    "minCurrent"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "space-charge"
+    },
+    "permittivity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Permittivity of the film (F/m)."
+    },
+    "mobility": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Carrier mobility (m²/(V·s))."
+    },
+    "voltage": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Voltage (V)."
+    },
+    "thickness": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Film thickness (m)."
+    },
+    "minCurrent": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest current density claimed (A/m²)."
+    }
+  }
+}

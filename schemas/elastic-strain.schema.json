@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/elastic-strain.schema.json",
+  "title": "Englib elastic-strain certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "modulus",
+    "poisson",
+    "stress1",
+    "stress2",
+    "stress3",
+    "maxStrain"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "elastic-strain"
+    },
+    "modulus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Young's modulus."
+    },
+    "poisson": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Poisson's ratio."
+    },
+    "stress1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "First principal stress."
+    },
+    "stress2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Second principal stress."
+    },
+    "stress3": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Third principal stress."
+    },
+    "maxStrain": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest strain claimed."
+    }
+  }
+}
