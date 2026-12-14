@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/rocket-delta-v.schema.json",
+  "title": "Englib rocket-delta-v certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "exhaustSpeed",
+    "initialMass",
+    "finalMass",
+    "deltaV"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "rocket-delta-v"
+    },
+    "exhaustSpeed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Effective exhaust speed."
+    },
+    "initialMass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass at ignition."
+    },
+    "finalMass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass at burnout."
+    },
+    "deltaV": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest speed gain claimed."
+    }
+  }
+}
