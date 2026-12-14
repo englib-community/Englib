@@ -87,16 +87,16 @@ theorem VerifiedSlopeReduction.horizontal_mem (V : VerifiedSlopeReduction) :
   exact ⟨Real.le_sqrt_of_sq_le hl', Real.sqrt_le_iff.2 ⟨h1', hh'⟩⟩
 
 /-- Validate a raw `slope-reduction` certificate. -/
-def verifySlopeReduction (c : SlopeReductionLit) : Except String VerifiedSlopeReduction := do
-  unless c.kind = "slope-reduction" do
-    throw s!"kind: expected \"slope-reduction\", got \"{c.kind}\""
-  checkVector "data" #[c.slope, c.height, c.low, c.high] 4
-  let s := c.slope.toRat
-  let h := c.height.toRat
-  let lo := c.low.toRat
-  let hi := c.high.toRat
-  if h : SlopeReductionCheck s h lo hi then
-    pure ⟨s, h, lo, hi, h⟩
+def verifySlopeReduction (cert : SlopeReductionLit) : Except String VerifiedSlopeReduction := do
+  unless cert.kind = "slope-reduction" do
+    throw s!"kind: expected \"slope-reduction\", got \"{cert.kind}\""
+  checkVector "data" #[cert.slope, cert.height, cert.low, cert.high] 4
+  let s := cert.slope.toRat
+  let h := cert.height.toRat
+  let lo := cert.low.toRat
+  let hi := cert.high.toRat
+  if hok : SlopeReductionCheck s h lo hi then
+    pure ⟨s, h, lo, hi, hok⟩
   else
     unless decide (0 ≤ lo ∧ 0 ≤ hi) do throw "low, high: must not be negative"
     let q := s ^ 2 - h ^ 2
@@ -107,8 +107,8 @@ def verifySlopeReduction (c : SlopeReductionLit) : Except String VerifiedSlopeRe
 /-- Parse a JSON string and `verifySlopeReduction` it. -/
 def verifySlopeReductionJson (s : String) : Except String VerifiedSlopeReduction := do
   let j ← Json.parse s
-  let c ← fromJson? (α := SlopeReductionLit) j
-  verifySlopeReduction c
+  let cert ← fromJson? (α := SlopeReductionLit) j
+  verifySlopeReduction cert
 
 end Englib.Cert
 
