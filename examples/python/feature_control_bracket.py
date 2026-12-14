@@ -6,9 +6,9 @@ flatness of the bottom face; the side face perpendicular to A; four holes positi
 B and C; the outer diameter in circular run-out to C; the curved top in surface profile to A
 and B.
 
-The rule set says which symbols take a datum. It comes from a secondary source (a
-manufacturer's tutorial), with its source named, and is marked as not checked against the
-standard (ISO 1101). Englib proves only that every frame obeys the rule set it is given.
+The rule set says which symbols take a datum and how many datums a frame may list. It comes
+from ISO 1101:2017 (Table 2 and 8.2), cited by clause, and is marked as not reviewed by an
+expert. Englib proves only that every frame obeys the rule set it is given.
 
 Proved: every frame uses a symbol of the rule set, a tolerance above zero, datums that the
 drawing defines, none twice, and a datum exactly when the symbol's rule asks for one.
@@ -18,7 +18,8 @@ Refused, each with the reason a checker of drawings would give:
 * a hole position with no datum;
 * a frame that refers to datum D, which the drawing does not define;
 * datum A listed twice in one frame;
-* "roundness", a name the rule set does not use (it says "circularity");
+* "circularity", a name the rule set does not use (ISO 1101 says "roundness");
+* four datums in one frame (ISO 1101 allows at most three);
 * a tolerance of zero.
 
 The drawing is made up for the example.
@@ -41,13 +42,13 @@ from englib_cert import ENGLIB_HOME, check, feature_control_certificate
 FRAMES = [("F1", "bottom face", "flatness", "0.05", []),
           ("F2", "side face", "perpendicularity", "0.1", ["A"]),
           ("F3", "4 holes Ø8", "position", "0.2", ["A", "B", "C"]),
-          ("F4", "outer diameter", "circular runout", "0.05", ["C"]),
+          ("F4", "outer diameter", "circular run-out", "0.05", ["C"]),
           ("F5", "curved top", "surface profile", "0.3", ["A", "B"])]
 
 
-def bracket(frames=FRAMES):
+def bracket(frames=FRAMES, datums=("A", "B", "C")):
     """The certificate for these frames."""
-    return feature_control_certificate(datums=["A", "B", "C"], frames=frames,
+    return feature_control_certificate(datums=list(datums), frames=frames,
                                        source="bracket drawing (made up)")
 
 
@@ -67,7 +68,10 @@ BAD = {
     "feature_control_bracket_datum_twice": bracket(
         swap("F5", ("F5", "curved top", "surface profile", "0.3", ["A", "A"]))),
     "feature_control_bracket_unknown_symbol": bracket(
-        swap("F4", ("F4", "outer diameter", "roundness", "0.05", []))),
+        swap("F4", ("F4", "outer diameter", "circularity", "0.05", []))),
+    "feature_control_bracket_four_datums": bracket(
+        swap("F3", ("F3", "4 holes Ø8", "position", "0.2", ["A", "B", "C", "D"])),
+        datums=["A", "B", "C", "D"]),
     "feature_control_bracket_zero_tolerance": bracket(
         swap("F2", ("F2", "side face", "perpendicularity", 0, ["A"]))),
 }

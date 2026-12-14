@@ -2,87 +2,88 @@
  "kind": "feature-control",
  "source": "bracket drawing (made up)",
  "rules": {
-  "name": "GD&T datum rules, from a secondary source (not checked against the standard)",
+  "name": "GD&T datum rules, ISO 1101:2017 Table 2 and 8.2 (not reviewed by an expert)",
   "sources": [
-   "KEYENCE, 'GD&T Drawings and Symbols', GD&T Fundamentals, https://www.keyence.com/ss/products/measure-sys/gd-and-t/basic/drawing-symbol.jsp (read 2026-12-07): single features 'do not require reference datum indication'; associated features are related to a datum",
-   "To check against: ISO 1101 (geometrical tolerancing) and ISO 5459 (datums), as listed in PTC Creo help, 'ISO 1101 Rule Set', https://support.ptc.com/help/creo/creo_pma/r12/usascii/model-based_definition/rule_set_2.html"
+   "ISO 1101:2017, 4th edition (2017-02), Geometrical product specifications (GPS) - Geometrical tolerancing - Tolerances of form, orientation, location and run-out, ISO, Table 2 (symbols for geometrical characteristics, column 'datum needed') and 8.2 (datum section of one to three compartments); read 2026-12-14",
+   "Position without datum for patterns: ISO 1101:2017 Table 2, note b, refers to ISO 5458; not modelled here (position requires a datum)"
   ],
   "reviewed": false,
+  "maxDatums": 3,
   "symbols": [
    {
     "symbol": "straightness",
     "datum": "forbidden",
-    "basis": "stated (single feature)"
+    "basis": "ISO 1101:2017 Table 2, 17.2"
    },
    {
     "symbol": "flatness",
     "datum": "forbidden",
-    "basis": "stated (single feature)"
+    "basis": "ISO 1101:2017 Table 2, 17.3"
    },
    {
-    "symbol": "circularity",
+    "symbol": "roundness",
     "datum": "forbidden",
-    "basis": "stated (single feature)"
+    "basis": "ISO 1101:2017 Table 2, 17.4"
    },
    {
     "symbol": "cylindricity",
     "datum": "forbidden",
-    "basis": "stated (single feature)"
+    "basis": "ISO 1101:2017 Table 2, 17.5"
    },
    {
     "symbol": "line profile",
     "datum": "optional",
-    "basis": "the source lists it both with and without a datum"
+    "basis": "ISO 1101:2017 Table 2: none as form (17.6), needed as orientation or location (17.7)"
    },
    {
     "symbol": "surface profile",
     "datum": "optional",
-    "basis": "the source lists it both with and without a datum"
+    "basis": "ISO 1101:2017 Table 2: none as form (17.8), needed as orientation or location (17.9)"
    },
    {
     "symbol": "parallelism",
     "datum": "required",
-    "basis": "stated (requires datum)"
+    "basis": "ISO 1101:2017 Table 2, 17.10"
    },
    {
     "symbol": "perpendicularity",
     "datum": "required",
-    "basis": "stated (requires datum)"
+    "basis": "ISO 1101:2017 Table 2, 17.11"
    },
    {
     "symbol": "angularity",
     "datum": "required",
-    "basis": "stated (requires datum)"
+    "basis": "ISO 1101:2017 Table 2, 17.12"
    },
    {
     "symbol": "position",
     "datum": "required",
-    "basis": "inferred (location)"
-   },
-   {
-    "symbol": "coaxiality",
-    "datum": "required",
-    "basis": "inferred (location)"
+    "basis": "ISO 1101:2017 Table 2, 17.13; patterns without datum (ISO 5458) refused here"
    },
    {
     "symbol": "concentricity",
     "datum": "required",
-    "basis": "inferred (location)"
+    "basis": "ISO 1101:2017 Table 2, 17.14 (centre points)"
+   },
+   {
+    "symbol": "coaxiality",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.14 (median lines)"
    },
    {
     "symbol": "symmetry",
     "datum": "required",
-    "basis": "inferred (location)"
+    "basis": "ISO 1101:2017 Table 2, 17.15"
    },
    {
-    "symbol": "circular runout",
+    "symbol": "circular run-out",
     "datum": "required",
-    "basis": "inferred (run-out)"
+    "basis": "ISO 1101:2017 Table 2, 17.16"
    },
    {
-    "symbol": "total runout",
+    "symbol": "total run-out",
     "datum": "required",
-    "basis": "inferred (run-out)"
+    "basis": "ISO 1101:2017 Table 2, 17.17"
    }
   ]
  },
@@ -127,7 +128,7 @@
   {
    "id": "F4",
    "feature": "outer diameter",
-   "symbol": "circular runout",
+   "symbol": "circular run-out",
    "tolerance": {
     "num": 1,
     "den": 20

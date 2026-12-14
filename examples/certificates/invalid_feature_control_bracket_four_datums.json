@@ -1,0 +1,160 @@
+{
+ "kind": "feature-control",
+ "source": "bracket drawing (made up)",
+ "rules": {
+  "name": "GD&T datum rules, ISO 1101:2017 Table 2 and 8.2 (not reviewed by an expert)",
+  "sources": [
+   "ISO 1101:2017, 4th edition (2017-02), Geometrical product specifications (GPS) - Geometrical tolerancing - Tolerances of form, orientation, location and run-out, ISO, Table 2 (symbols for geometrical characteristics, column 'datum needed') and 8.2 (datum section of one to three compartments); read 2026-12-14",
+   "Position without datum for patterns: ISO 1101:2017 Table 2, note b, refers to ISO 5458; not modelled here (position requires a datum)"
+  ],
+  "reviewed": false,
+  "maxDatums": 3,
+  "symbols": [
+   {
+    "symbol": "straightness",
+    "datum": "forbidden",
+    "basis": "ISO 1101:2017 Table 2, 17.2"
+   },
+   {
+    "symbol": "flatness",
+    "datum": "forbidden",
+    "basis": "ISO 1101:2017 Table 2, 17.3"
+   },
+   {
+    "symbol": "roundness",
+    "datum": "forbidden",
+    "basis": "ISO 1101:2017 Table 2, 17.4"
+   },
+   {
+    "symbol": "cylindricity",
+    "datum": "forbidden",
+    "basis": "ISO 1101:2017 Table 2, 17.5"
+   },
+   {
+    "symbol": "line profile",
+    "datum": "optional",
+    "basis": "ISO 1101:2017 Table 2: none as form (17.6), needed as orientation or location (17.7)"
+   },
+   {
+    "symbol": "surface profile",
+    "datum": "optional",
+    "basis": "ISO 1101:2017 Table 2: none as form (17.8), needed as orientation or location (17.9)"
+   },
+   {
+    "symbol": "parallelism",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.10"
+   },
+   {
+    "symbol": "perpendicularity",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.11"
+   },
+   {
+    "symbol": "angularity",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.12"
+   },
+   {
+    "symbol": "position",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.13; patterns without datum (ISO 5458) refused here"
+   },
+   {
+    "symbol": "concentricity",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.14 (centre points)"
+   },
+   {
+    "symbol": "coaxiality",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.14 (median lines)"
+   },
+   {
+    "symbol": "symmetry",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.15"
+   },
+   {
+    "symbol": "circular run-out",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.16"
+   },
+   {
+    "symbol": "total run-out",
+    "datum": "required",
+    "basis": "ISO 1101:2017 Table 2, 17.17"
+   }
+  ]
+ },
+ "datums": [
+  "A",
+  "B",
+  "C",
+  "D"
+ ],
+ "frames": [
+  {
+   "id": "F1",
+   "feature": "bottom face",
+   "symbol": "flatness",
+   "tolerance": {
+    "num": 1,
+    "den": 20
+   },
+   "datums": []
+  },
+  {
+   "id": "F2",
+   "feature": "side face",
+   "symbol": "perpendicularity",
+   "tolerance": {
+    "num": 1,
+    "den": 10
+   },
+   "datums": [
+    "A"
+   ]
+  },
+  {
+   "id": "F3",
+   "feature": "4 holes \u00d88",
+   "symbol": "position",
+   "tolerance": {
+    "num": 1,
+    "den": 5
+   },
+   "datums": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "id": "F4",
+   "feature": "outer diameter",
+   "symbol": "circular run-out",
+   "tolerance": {
+    "num": 1,
+    "den": 20
+   },
+   "datums": [
+    "C"
+   ]
+  },
+  {
+   "id": "F5",
+   "feature": "curved top",
+   "symbol": "surface profile",
+   "tolerance": {
+    "num": 3,
+    "den": 10
+   },
+   "datums": [
+    "A",
+    "B"
+   ]
+  }
+ ]
+}

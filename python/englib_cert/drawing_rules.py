@@ -1,4 +1,5 @@
-"""Rule data for drawings, with their sources. Nothing here is copied from a standard.
+"""Rule data for drawings, with their sources. Nothing here is copied from a standard: only facts
+(which symbol takes a datum) are taken, cited by clause.
 
 Each rule set says where it comes from and whether someone has checked it against the standard
 (``"reviewed": False`` until then). The Lean checker proves that a drawing obeys the rule set it
@@ -15,40 +16,51 @@ __all__ = [
     "feature_control_certificate",
 ]
 
-# Which GD&T symbols take a datum. From a secondary source (a manufacturer's tutorial), not
-# from ISO 1101 or ASME Y14.5. "stated": the source says so for that group of symbols;
-# "inferred": it follows from the source's definition of the group, without being said for the
-# symbol. Not checked against the standard: see references/HELP_NEEDED.md.
+# Which GD&T symbols take a datum, from ISO 1101:2017, Table 2 (column "datum needed"), and the
+# most datums in one frame, from its 8.2 (the datum section has one to three compartments).
+# Only these yes/no facts are taken, in our own words; nothing is copied from the standard.
+# Two entries need one flag where the standard depends on the use: profiles take no datum as a
+# form tolerance and need one for orientation or location ("optional"); position needs one
+# except for patterns under ISO 5458 ("required" here, so such patterns are refused).
+# Symbol names are those of ISO 1101 ("roundness", "circular run-out"). ASME Y14.5-2018 differs:
+# it removed concentricity and symmetry (its A-8.4). Not reviewed by a GD&T expert.
 GDT_DATUM_RULES = {
-    "name": "GD&T datum rules, from a secondary source (not checked against the standard)",
+    "name": "GD&T datum rules, ISO 1101:2017 Table 2 and 8.2 (not reviewed by an expert)",
     "sources": [
-        "KEYENCE, 'GD&T Drawings and Symbols', GD&T Fundamentals, "
-        "https://www.keyence.com/ss/products/measure-sys/gd-and-t/basic/drawing-symbol.jsp "
-        "(read 2026-12-07): single features 'do not require reference datum indication'; "
-        "associated features are related to a datum",
-        "To check against: ISO 1101 (geometrical tolerancing) and ISO 5459 (datums), as listed "
-        "in PTC Creo help, 'ISO 1101 Rule Set', https://support.ptc.com/help/creo/creo_pma/r12/"
-        "usascii/model-based_definition/rule_set_2.html",
+        "ISO 1101:2017, 4th edition (2017-02), Geometrical product specifications (GPS) - "
+        "Geometrical tolerancing - Tolerances of form, orientation, location and run-out, ISO, "
+        "Table 2 (symbols for geometrical characteristics, column 'datum needed') and 8.2 "
+        "(datum section of one to three compartments); read 2026-12-14",
+        "Position without datum for patterns: ISO 1101:2017 Table 2, note b, refers to ISO 5458; "
+        "not modelled here (position requires a datum)",
     ],
     "reviewed": False,
+    "maxDatums": 3,
     "symbols": [
-        {"symbol": "straightness", "datum": "forbidden", "basis": "stated (single feature)"},
-        {"symbol": "flatness", "datum": "forbidden", "basis": "stated (single feature)"},
-        {"symbol": "circularity", "datum": "forbidden", "basis": "stated (single feature)"},
-        {"symbol": "cylindricity", "datum": "forbidden", "basis": "stated (single feature)"},
+        {"symbol": "straightness", "datum": "forbidden", "basis": "ISO 1101:2017 Table 2, 17.2"},
+        {"symbol": "flatness", "datum": "forbidden", "basis": "ISO 1101:2017 Table 2, 17.3"},
+        {"symbol": "roundness", "datum": "forbidden", "basis": "ISO 1101:2017 Table 2, 17.4"},
+        {"symbol": "cylindricity", "datum": "forbidden", "basis": "ISO 1101:2017 Table 2, 17.5"},
         {"symbol": "line profile", "datum": "optional",
-         "basis": "the source lists it both with and without a datum"},
+         "basis": "ISO 1101:2017 Table 2: none as form (17.6), needed as orientation or "
+                  "location (17.7)"},
         {"symbol": "surface profile", "datum": "optional",
-         "basis": "the source lists it both with and without a datum"},
-        {"symbol": "parallelism", "datum": "required", "basis": "stated (requires datum)"},
-        {"symbol": "perpendicularity", "datum": "required", "basis": "stated (requires datum)"},
-        {"symbol": "angularity", "datum": "required", "basis": "stated (requires datum)"},
-        {"symbol": "position", "datum": "required", "basis": "inferred (location)"},
-        {"symbol": "coaxiality", "datum": "required", "basis": "inferred (location)"},
-        {"symbol": "concentricity", "datum": "required", "basis": "inferred (location)"},
-        {"symbol": "symmetry", "datum": "required", "basis": "inferred (location)"},
-        {"symbol": "circular runout", "datum": "required", "basis": "inferred (run-out)"},
-        {"symbol": "total runout", "datum": "required", "basis": "inferred (run-out)"},
+         "basis": "ISO 1101:2017 Table 2: none as form (17.8), needed as orientation or "
+                  "location (17.9)"},
+        {"symbol": "parallelism", "datum": "required", "basis": "ISO 1101:2017 Table 2, 17.10"},
+        {"symbol": "perpendicularity", "datum": "required",
+         "basis": "ISO 1101:2017 Table 2, 17.11"},
+        {"symbol": "angularity", "datum": "required", "basis": "ISO 1101:2017 Table 2, 17.12"},
+        {"symbol": "position", "datum": "required",
+         "basis": "ISO 1101:2017 Table 2, 17.13; patterns without datum (ISO 5458) refused here"},
+        {"symbol": "concentricity", "datum": "required",
+         "basis": "ISO 1101:2017 Table 2, 17.14 (centre points)"},
+        {"symbol": "coaxiality", "datum": "required",
+         "basis": "ISO 1101:2017 Table 2, 17.14 (median lines)"},
+        {"symbol": "symmetry", "datum": "required", "basis": "ISO 1101:2017 Table 2, 17.15"},
+        {"symbol": "circular run-out", "datum": "required",
+         "basis": "ISO 1101:2017 Table 2, 17.16"},
+        {"symbol": "total run-out", "datum": "required", "basis": "ISO 1101:2017 Table 2, 17.17"},
     ],
 }
 

@@ -33,9 +33,11 @@ whether it was reviewed.
 values; modifiers such as maximum material condition; how the datums are built.
 
 The Python producer is `feature_control_certificate`. Its default rule set,
-`GDT_DATUM_RULES`, says which symbols take a datum. It comes from a manufacturer's tutorial and
-marks each rule as stated by the source or inferred from it. It is **not checked against ISO
-1101** (see `references/HELP_NEEDED.md`). Example:
+`GDT_DATUM_RULES`, says which symbols take a datum and allows at most three datums in a frame,
+from ISO 1101:2017, Table 2 and 8.2, each rule cited by clause and **not reviewed by an expert**.
+Profiles are `optional` (no datum as form, one for orientation or location); position is
+`required`, so a pattern positioned without datum (ISO 5458) is refused. ASME Y14.5-2018 differs
+(it removed concentricity and symmetry): give another rule set for it. Example:
 [`feature_control_bracket.py`](../../examples/python/feature_control_bracket.py), a bracket. The
 refused versions:
 - flatness with a datum;
@@ -43,4 +45,5 @@ refused versions:
 - a datum the drawing does not define;
 - a datum listed twice;
 - a symbol name the rule set does not use;
+- four datums in one frame;
 - a zero tolerance.
