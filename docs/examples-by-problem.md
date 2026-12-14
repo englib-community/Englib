@@ -413,3 +413,4 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Several fields at once
 
 - One small example per field for the newer checks [`new_checks_by_field.py`](../examples/python/new_checks_by_field.py)
+- Does my city's air, my tap water or my workshop's noise comply with the law? [`regulation_checks.py`](../examples/python/regulation_checks.py)

@@ -4,10 +4,12 @@
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `Environmental.AirQuality` | limit values of ambient air quality, jurisdiction as data; EU: Directive (EU) 2024/2881, Annex I, Tables 1 and 2 | compliance of a year of averages with every limit value on that pollutant and period |
 | `Environmental.BoxModel` | steady concentration over a city | **a deeper mixed layer, cleaner air** |
 | `Environmental.CancerRisk` | excess cancer risk from a chronic exposure | **a higher concentration, a higher risk** |
 | `Environmental.CarbonNitrogen` | carbon to nitrogen ratio of a blend | **the blend lies between the two materials** |
 | `Environmental.Combustion` | CO₂ from burning fuel | **burning `m` of fuel stays within an emission cap `E` exactly when `m ≤ E M_C / (c M_CO₂)`** |
+| `Environmental.DrinkingWater` | parametric values of drinking water, jurisdiction as data; EU: Directive (EU) 2020/2184, Annex I, Part B (nitrate, nitrite, arsenic, antimony, benzene, lead) | compliance of a sample with every clause that applies; the combined nitrate and nitrite condition |
 | `Environmental.EnergyPayback` | energy payback of a solar panel or a wind turbine | **the device returns more energy than it cost exactly when it lasts longer than its payback time** |
 | `Environmental.HazardQuotient` | health risk of a contaminant | **the hazard quotient is at most 1 exactly below the computed safe concentration** |
 | `Environmental.LakeBalance` | steady pollutant level in a lake | **faster decay, a cleaner lake** |

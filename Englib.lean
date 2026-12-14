@@ -246,9 +246,11 @@ public import Englib.Cert.Electronics.Netlist
 public import Englib.Cert.Electronics.Property
 public import Englib.Cert.Electronics.SolarEfficiency
 public import Englib.Cert.Electronics.SwitchingPower
+public import Englib.Cert.Environmental.AirQuality
 public import Englib.Cert.Environmental.BoxModel
 public import Englib.Cert.Environmental.CancerRisk
 public import Englib.Cert.Environmental.CarbonNitrogen
+public import Englib.Cert.Environmental.DrinkingWater
 public import Englib.Cert.Environmental.EnergyPayback
 public import Englib.Cert.Environmental.FuelCo2
 public import Englib.Cert.Environmental.HazardQuotient
@@ -380,6 +382,7 @@ public import Englib.Cert.Mechanical.Machine.Fits
 public import Englib.Cert.Mechanical.Machine.Group
 public import Englib.Cert.Mechanical.Machine.Spring
 public import Englib.Cert.Mechanical.Machine.Tools
+public import Englib.Cert.Mechanical.NoiseExposure
 public import Englib.Cert.Mechanical.Pressure.ThinVessel
 public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Strength.ShaftStress
@@ -694,10 +697,12 @@ public import Englib.Electronics.SeqEquivalence
 public import Englib.Electronics.SolarCell
 public import Englib.Electronics.Switching
 public import Englib.Electronics.TestCoverage
+public import Englib.Environmental.AirQuality
 public import Englib.Environmental.BoxModel
 public import Englib.Environmental.CancerRisk
 public import Englib.Environmental.CarbonNitrogen
 public import Englib.Environmental.Combustion
+public import Englib.Environmental.DrinkingWater
 public import Englib.Environmental.EnergyPayback
 public import Englib.Environmental.HazardQuotient
 public import Englib.Environmental.LakeBalance
@@ -839,6 +844,7 @@ public import Englib.Mechanical.Machine.Group
 public import Englib.Mechanical.Machine.Parts
 public import Englib.Mechanical.Machine.Spring
 public import Englib.Mechanical.Machine.Tools
+public import Englib.Mechanical.NoiseExposure
 public import Englib.Mechanical.Numerics.Quadrature
 public import Englib.Mechanical.Pressure.ThinVessel
 public import Englib.Mechanical.Statics.Wrench

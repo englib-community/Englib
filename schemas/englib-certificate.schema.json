@@ -11,6 +11,7 @@
         "ac-power-flow",
         "adc-resolution",
         "aeration",
+        "air-quality",
         "ald",
         "aloha-throughput",
         "amdahl-speedup",
@@ -130,6 +131,7 @@
         "draught",
         "drawbar-power",
         "drift",
+        "drinking-water",
         "drug-loading",
         "dry-slope",
         "drying-water",
@@ -249,6 +251,7 @@
         "mooring-wind",
         "motion-profile",
         "muscle-force",
+        "noise-dose",
         "nuclear-steel",
         "nyquist-rate",
         "operating-range",
@@ -463,6 +466,21 @@
       },
       "then": {
         "$ref": "aeration.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "air-quality"
+          }
+        }
+      },
+      "then": {
+        "$ref": "air-quality.schema.json"
       }
     },
     {
@@ -2257,6 +2275,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "drinking-water"
+          }
+        }
+      },
+      "then": {
+        "$ref": "drinking-water.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "drug-loading"
           }
         }
@@ -4033,6 +4066,21 @@
       },
       "then": {
         "$ref": "muscle-force.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "noise-dose"
+          }
+        }
+      },
+      "then": {
+        "$ref": "noise-dose.schema.json"
       }
     },
     {

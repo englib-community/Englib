@@ -190,9 +190,11 @@
 | `Cert.Electronics.Property` | [`"logic-property"`](../kinds/logic-property.md) |
 | `Cert.Electronics.SolarEfficiency` | [`"solar-efficiency"`](../kinds/solar-efficiency.md) |
 | `Cert.Electronics.SwitchingPower` | [`"switching-power"`](../kinds/switching-power.md) |
+| `Cert.Environmental.AirQuality` | [`"air-quality"`](../kinds/air-quality.md) |
 | `Cert.Environmental.BoxModel` | [`"box-model"`](../kinds/box-model.md) |
 | `Cert.Environmental.CancerRisk` | [`"cancer-risk"`](../kinds/cancer-risk.md) |
 | `Cert.Environmental.CarbonNitrogen` | [`"carbon-nitrogen"`](../kinds/carbon-nitrogen.md) |
+| `Cert.Environmental.DrinkingWater` | [`"drinking-water"`](../kinds/drinking-water.md) |
 | `Cert.Environmental.EnergyPayback` | [`"energy-payback"`](../kinds/energy-payback.md) |
 | `Cert.Environmental.FuelCo2` | [`"fuel-co2"`](../kinds/fuel-co2.md) |
 | `Cert.Environmental.HazardQuotient` | [`"hazard"`](../kinds/hazard.md) |
@@ -324,6 +326,7 @@
 | `Cert.Mechanical.Machine.Group` | [`"joint-group"`](../kinds/joint-group.md) |
 | `Cert.Mechanical.Machine.Spring` | [`"spring"`](../kinds/spring.md) |
 | `Cert.Mechanical.Machine.Tools` | [`"tools"`](../kinds/tools.md) |
+| `Cert.Mechanical.NoiseExposure` | [`"noise-dose"`](../kinds/noise-dose.md) |
 | `Cert.Mechanical.Pressure.ThinVessel` | [`"vessel"`](../kinds/vessel.md) |
 | `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
 | `Cert.Mechanical.Strength.ShaftStress` | [`"shaft-strength"`](../kinds/shaft-strength.md) |

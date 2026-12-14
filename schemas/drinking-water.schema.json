@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/drinking-water.schema.json",
+  "title": "Englib drinking water certificate",
+  "description": "Structural shape only; concentrations in mg/L, date as yyyymmdd. The parametric values are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "jurisdiction",
+    "law",
+    "date",
+    "exWorks",
+    "measured"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "nonNegativeRat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "drinking-water"
+    },
+    "jurisdiction": {
+      "type": "string",
+      "pattern": "^([A-Z]{2}|EU)$",
+      "description": "ISO 3166-1 two-letter code or EU"
+    },
+    "law": {
+      "type": "string",
+      "description": "name of a regulation of the jurisdiction"
+    },
+    "date": {
+      "type": "integer",
+      "minimum": 19000101,
+      "maximum": 99991231,
+      "description": "date of the sample, yyyymmdd"
+    },
+    "exWorks": {
+      "type": "boolean",
+      "description": "taken at the outlet of a water treatment works"
+    },
+    "measured": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "parameter",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parameter": {
+            "enum": [
+              "nitrate",
+              "nitrite",
+              "arsenic",
+              "antimony",
+              "benzene",
+              "lead"
+            ]
+          },
+          "value": {
+            "$ref": "#/$defs/nonNegativeRat"
+          }
+        }
+      }
+    }
+  }
+}

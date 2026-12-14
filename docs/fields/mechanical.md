@@ -16,6 +16,7 @@
 | `Mechanical.Machine.Parts` | gears and bolts | **a joint stays closed exactly when** the preload suffices |
 | `Mechanical.Machine.Spring` | coil springs | **stress allowed and coils apart** |
 | `Mechanical.Machine.Tools` | spanner and hex key sizes for M1–M64 (catalog); toolkits | **every fastener can be turned with a tool from the kit** |
+| `Mechanical.NoiseExposure` | permissible noise exposure, country as data; US: 29 CFR 1910.95, Table G-16 | compliance of a day's exposure through the combined dose, read conservatively |
 | `Mechanical.Numerics.Quadrature` | numerical integration | **Simpson's rule is exact for cubics**; the trapezoid rule errs by `c (b − a)³ / 6` |
 | `Mechanical.Pressure.ThinVessel` | thin cylinder under pressure | force balance; **thick vessels are refused** |
 | `Mechanical.Statics.Wrench` | 3D wrench systems (force and moment at a point) | moment balance about **any** point from balance about the origin, with tolerance propagation |

@@ -11,6 +11,7 @@ kind                                   producers
 ``ac-power-flow``                      ``power_flow_certificate``
 ``adc-resolution``                     ``adc_resolution_certificate``
 ``aeration``                           ``aeration_certificate``
+``air-quality``                        ``air_quality_certificate``
 ``ald``                                ``ald_certificate``
 ``aloha-throughput``                   ``aloha_throughput_certificate``
 ``amdahl-speedup``                     ``amdahl_speedup_certificate``
@@ -130,6 +131,7 @@ kind                                   producers
 ``draught``                            ``draught_certificate``
 ``drawbar-power``                      ``drawbar_power_certificate``
 ``drift``                              ``drift_certificate``
+``drinking-water``                     ``drinking_water_certificate``
 ``drug-loading``                       ``drug_loading_certificate``
 ``dry-slope``                          ``dry_slope_certificate``
 ``drying-water``                       ``drying_water_certificate``
@@ -249,6 +251,7 @@ kind                                   producers
 ``mooring-wind``                       ``mooring_wind_certificate``
 ``motion-profile``                     ``motion_profile_certificate``
 ``muscle-force``                       ``muscle_force_certificate``
+``noise-dose``                         ``noise_dose_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
 ``nyquist-rate``                       ``nyquist_rate_certificate``
 ``operating-range``                    ``operating_range_certificate``
@@ -1185,6 +1188,11 @@ from .reactor_checks import (  # noqa: F401
     reactor_temperature_certificate,
     sludge_age_certificate,
     stream_mix_certificate,
+)
+from .regulation_checks import (  # noqa: F401
+    air_quality_certificate,
+    drinking_water_certificate,
+    noise_dose_certificate,
 )
 from .remediation_checks import (  # noqa: F401
     biofilter_load_certificate,

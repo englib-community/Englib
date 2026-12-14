@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/noise-dose.schema.json",
+  "title": "Englib occupational noise dose certificate",
+  "description": "Structural shape only; levels in dBA (slow response), times in hours. The permissible exposure is checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "country",
+    "law",
+    "periods"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "nonNegativeRat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "noise-dose"
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 two-letter code"
+    },
+    "law": {
+      "type": "string",
+      "description": "name of a regulation of the country"
+    },
+    "periods": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "hours"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "$ref": "#/$defs/nonNegativeRat"
+          },
+          "hours": {
+            "$ref": "#/$defs/nonNegativeRat"
+          }
+        }
+      }
+    }
+  }
+}

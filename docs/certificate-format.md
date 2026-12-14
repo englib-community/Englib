@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 394 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 397 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -333,9 +333,11 @@ The 394 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"air-quality"` | a year of averages of one pollutant respects the limit values of a chosen jurisdiction | [Ambient air quality certificates](kinds/air-quality.md) |
 | `"box-model"` | the air over a city stays at most at a concentration, and so with any deeper mixed layer | [Urban air box model certificates](kinds/box-model.md) |
 | `"cancer-risk"` | a chronic exposure gives at most an excess lifetime cancer risk, and so at a lower concentration | [Excess cancer risk certificates](kinds/cancer-risk.md) |
 | `"carbon-nitrogen"` | a blend of two compost materials has a carbon to nitrogen ratio in a range | [Compost blend ratio certificates](kinds/carbon-nitrogen.md) |
+| `"drinking-water"` | a sample respects the parametric values of a chosen jurisdiction | [Drinking water certificates](kinds/drinking-water.md) |
 | `"energy-payback"` | a device pays back the energy spent to make it within a time, and returns at least a multiple of it over its life | [Energy payback certificates](kinds/energy-payback.md) |
 | `"fuel-co2"` | burning a mass of fuel emits at most a cap of CO₂, and so does burning less | [Fuel CO₂ cap certificates](kinds/fuel-co2.md) |
 | `"hazard"` | the hazard index of several chemicals at a site is at most 1 | [Hazard certificates](kinds/hazard.md) |
@@ -472,6 +474,7 @@ The 394 kinds, by the field of the module that checks them. Each page gives the 
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](kinds/fit.md) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](kinds/forced-vibration.md) |
 | `"joint-group"` | a group of bolts or welds carries its load (no standard is checked) | [Joint group certificates](kinds/joint-group.md) |
+| `"noise-dose"` | a worker's day respects the permissible noise exposure of a chosen country | [Occupational noise dose certificates](kinds/noise-dose.md) |
 | `"rankine-cycle"` | a steam cycle gives at least a net power and an efficiency, with the water and steam values of IAPWS-IF97, and its turbine and pump obey the second law | [Steam cycle certificates](kinds/rankine-cycle.md) |
 | `"shaft-strength"` | the von Mises stress of a round shaft under bending, torsion and axial force is within the allowed stress at every point of every section listed | [Shaft strength certificates](kinds/shaft-strength.md) |
 | `"spring"` | the stress of a coil spring is allowed and its coils do not touch | [Spring certificates](kinds/spring.md) |

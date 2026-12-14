@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/air-quality.schema.json",
+  "title": "Englib air quality certificate",
+  "description": "Structural shape only; averages in µg/m³ over one period for one calendar year. The limit values are checked by englib-check; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "jurisdiction",
+    "law",
+    "pollutant",
+    "period",
+    "values"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "nonNegativeRat": {
+      "type": "object",
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "air-quality"
+    },
+    "jurisdiction": {
+      "type": "string",
+      "pattern": "^([A-Z]{2}|EU)$",
+      "description": "ISO 3166-1 two-letter code or EU"
+    },
+    "law": {
+      "type": "string",
+      "description": "name of a regulation of the jurisdiction"
+    },
+    "pollutant": {
+      "enum": [
+        "pm25",
+        "pm10",
+        "no2",
+        "so2",
+        "benzene"
+      ]
+    },
+    "period": {
+      "enum": [
+        "hour",
+        "day",
+        "year"
+      ]
+    },
+    "values": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/nonNegativeRat"
+      }
+    }
+  }
+}

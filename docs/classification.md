@@ -26,13 +26,13 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 17 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 25 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 28 |
-| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 14 |
+| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 16 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 14 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 19 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 13 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 25 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 26 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 14 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 32 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 15 |
@@ -198,13 +198,13 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401101 Air pollution modelling and control | `Environmental.BoxModel`, `Environmental.Combustion`, `Environmental.Plume` |
+| 401101 Air pollution modelling and control | `Environmental.AirQuality`, `Environmental.BoxModel`, `Environmental.Combustion`, `Environmental.Plume` |
 | 401102 Environmentally sustainable engineering | `Environmental.EnergyPayback`, `Environmental.Runoff` |
 | 401103 Global and planetary environmental engineering | `Environmental.PlanetBalance` |
 | 401104 Health and ecological risk assessment | `Environmental.CancerRisk`, `Environmental.HazardQuotient` |
 | 401105 Life cycle assessment and industrial ecology | `Environmental.LifeCycle` |
 | 401106 Waste management, reduction, reuse and recycling | `Environmental.CarbonNitrogen`, `Environmental.Landfill`, `Environmental.Recycling` |
-| 401199 Environmental engineering not elsewhere classified | `Environmental.LakeBalance`, `Environmental.River` |
+| 401199 Environmental engineering not elsewhere classified | `Environmental.DrinkingWater`, `Environmental.LakeBalance`, `Environmental.River` |
 
 ## 4012 Fluid mechanics and thermal engineering
 
@@ -288,7 +288,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics` |
+| 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics`, `Mechanical.NoiseExposure` |
 | 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Linear` |
 | 401703 Energy generation, conversion and storage (excl. chemical and electrical) | `Mechanical.Thermal.Engine`, `Mechanical.Thermal.Rankine`, `Mechanical.Thermal.Refrigeration`, `Mechanical.Wind.Betz` |
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |

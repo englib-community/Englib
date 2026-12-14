@@ -186,9 +186,11 @@ public import Englib.Cert.Electronics.Netlist
 public import Englib.Cert.Electronics.Property
 public import Englib.Cert.Electronics.SolarEfficiency
 public import Englib.Cert.Electronics.SwitchingPower
+public import Englib.Cert.Environmental.AirQuality
 public import Englib.Cert.Environmental.BoxModel
 public import Englib.Cert.Environmental.CancerRisk
 public import Englib.Cert.Environmental.CarbonNitrogen
+public import Englib.Cert.Environmental.DrinkingWater
 public import Englib.Cert.Environmental.EnergyPayback
 public import Englib.Cert.Environmental.FuelCo2
 public import Englib.Cert.Environmental.HazardQuotient
@@ -319,6 +321,7 @@ public import Englib.Cert.Mechanical.Machine.Fits
 public import Englib.Cert.Mechanical.Machine.Group
 public import Englib.Cert.Mechanical.Machine.Spring
 public import Englib.Cert.Mechanical.Machine.Tools
+public import Englib.Cert.Mechanical.NoiseExposure
 public import Englib.Cert.Mechanical.Pressure.ThinVessel
 public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Strength.ShaftStress
@@ -587,9 +590,11 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ElectronicsProperty.kinds,
   Englib.Cert.Kinds.ElectronicsSolarEfficiency.kinds,
   Englib.Cert.Kinds.ElectronicsSwitchingPower.kinds,
+  Englib.Cert.Kinds.EnvironmentalAirQuality.kinds,
   Englib.Cert.Kinds.EnvironmentalBoxModel.kinds,
   Englib.Cert.Kinds.EnvironmentalCancerRisk.kinds,
   Englib.Cert.Kinds.EnvironmentalCarbonNitrogen.kinds,
+  Englib.Cert.Kinds.EnvironmentalDrinkingWater.kinds,
   Englib.Cert.Kinds.EnvironmentalEnergyPayback.kinds,
   Englib.Cert.Kinds.EnvironmentalFuelCo2.kinds,
   Englib.Cert.Kinds.EnvironmentalHazardQuotient.kinds,
@@ -720,6 +725,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MechanicalMachineGroup.kinds,
   Englib.Cert.Kinds.MechanicalMachineSpring.kinds,
   Englib.Cert.Kinds.MechanicalMachineTools.kinds,
+  Englib.Cert.Kinds.MechanicalNoiseExposure.kinds,
   Englib.Cert.Kinds.MechanicalPressureThinVessel.kinds,
   Englib.Cert.Kinds.MechanicalStaticsEquilibrium.kinds,
   Englib.Cert.Kinds.MechanicalStrengthShaftStress.kinds,
