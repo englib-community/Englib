@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/repetition-code.schema.json",
+  "title": "Englib repetition-code certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "flip",
+    "maxError"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "repetition-code"
+    },
+    "flip": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Probability that one copy flips."
+    },
+    "maxError": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest error claimed."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/quantise-error.schema.json",
+  "title": "Englib quantise-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "step",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "quantise-error"
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Quantisation step."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest error claimed."
+    }
+  }
+}

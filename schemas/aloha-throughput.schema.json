@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/aloha-throughput.schema.json",
+  "title": "Englib aloha-throughput certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "load",
+    "minThroughput"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "aloha-throughput"
+    },
+    "load": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Offered load."
+    },
+    "minThroughput": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest throughput claimed."
+    }
+  }
+}
