@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/amdahl-speedup.schema.json",
+  "title": "Englib amdahl-speedup certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "parallel",
+    "processors",
+    "minSpeedup"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "amdahl-speedup"
+    },
+    "parallel": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share of the work that runs in parallel."
+    },
+    "processors": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Number of processors."
+    },
+    "minSpeedup": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest speed-up claimed."
+    }
+  }
+}

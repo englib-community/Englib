@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/adc-resolution.schema.json",
+  "title": "Englib adc-resolution certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "fullScale",
+    "bits",
+    "maxStep"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "adc-resolution"
+    },
+    "fullScale": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Full scale."
+    },
+    "bits": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Number of bits."
+    },
+    "maxStep": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest step claimed."
+    }
+  }
+}
