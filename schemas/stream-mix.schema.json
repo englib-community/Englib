@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/stream-mix.schema.json",
+  "title": "Englib stream-mix certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "flow1",
+    "concentration1",
+    "flow2",
+    "concentration2",
+    "maxConcentration"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "stream-mix"
+    },
+    "flow1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Flow of the first stream."
+    },
+    "concentration1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Its concentration."
+    },
+    "flow2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Flow of the second stream."
+    },
+    "concentration2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Its concentration."
+    },
+    "maxConcentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest concentration claimed."
+    }
+  }
+}

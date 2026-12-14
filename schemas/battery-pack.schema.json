@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/battery-pack.schema.json",
+  "title": "Englib battery-pack certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "series",
+    "parallel",
+    "cellVoltage",
+    "cellCapacity",
+    "current",
+    "minEnergy",
+    "minHours"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "battery-pack"
+    },
+    "series": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Cells in series."
+    },
+    "parallel": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Strings in parallel."
+    },
+    "cellVoltage": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Nominal voltage of one cell (V)."
+    },
+    "cellCapacity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Capacity of one cell (Ah)."
+    },
+    "current": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Current drawn (A)."
+    },
+    "minEnergy": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest energy claimed (Wh)."
+    },
+    "minHours": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shortest running time claimed (h)."
+    }
+  }
+}
