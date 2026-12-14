@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/hydro-power.schema.json",
+  "title": "Englib hydro-power certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "efficiency",
+    "density",
+    "gravity",
+    "flow",
+    "grossHead",
+    "lossCoefficient",
+    "minPower"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "hydro-power"
+    },
+    "efficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Efficiency of turbine and generator."
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Density of water (kg/m³)."
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acceleration of gravity (m/s²)."
+    },
+    "flow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Flow (m³/s)."
+    },
+    "grossHead": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gross head (m)."
+    },
+    "lossCoefficient": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Pipe loss coefficient: loss = k Q²."
+    },
+    "minPower": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest power claimed (W)."
+    }
+  }
+}
