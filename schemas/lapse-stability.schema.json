@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/lapse-stability.schema.json",
+  "title": "Englib lapse-stability certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "lapse",
+    "gravity",
+    "heatCapacity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "lapse-stability"
+    },
+    "lapse": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Measured lapse rate (K/m, cooling with height)."
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acceleration of gravity (m/s²)."
+    },
+    "heatCapacity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Heat capacity of air at constant pressure (J/(kg·K))."
+    }
+  }
+}

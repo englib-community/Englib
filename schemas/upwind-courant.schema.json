@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/upwind-courant.schema.json",
+  "title": "Englib upwind-courant certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "speed",
+    "timeStep",
+    "cellSize"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "upwind-courant"
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Advection speed."
+    },
+    "timeStep": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time step."
+    },
+    "cellSize": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cell size."
+    }
+  }
+}
