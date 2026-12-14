@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/wood-shrinkage.schema.json",
+  "title": "Englib wood-shrinkage certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "size",
+    "totalShrinkage",
+    "fibreSaturation",
+    "moistureFrom",
+    "moistureTo",
+    "maxShrinkage"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "wood-shrinkage"
+    },
+    "size": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Size across the grain."
+    },
+    "totalShrinkage": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shrinkage from green to oven-dry, a fraction."
+    },
+    "fibreSaturation": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Fibre saturation point."
+    },
+    "moistureFrom": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Moisture content before."
+    },
+    "moistureTo": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Moisture content after."
+    },
+    "maxShrinkage": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest shrinkage claimed."
+    }
+  }
+}

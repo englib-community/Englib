@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/lattice-match.schema.json",
+  "title": "Englib lattice-match certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "latticeA",
+    "latticeB",
+    "composition",
+    "substrate",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "lattice-match"
+    },
+    "latticeA": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lattice constant of compound A."
+    },
+    "latticeB": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lattice constant of compound B."
+    },
+    "composition": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share `x` of compound B."
+    },
+    "substrate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lattice constant of the substrate."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest mismatch claimed."
+    }
+  }
+}

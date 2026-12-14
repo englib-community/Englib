@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/stretch-resistance.schema.json",
+  "title": "Englib stretch-resistance certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "resistance",
+    "stretch",
+    "maxResistance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "stretch-resistance"
+    },
+    "resistance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Resistance unstretched (ohm)."
+    },
+    "stretch": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest stretch ratio (length / original)."
+    },
+    "maxResistance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest resistance claimed (ohm)."
+    }
+  }
+}
