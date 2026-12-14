@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/binding-fraction.schema.json",
+  "title": "Englib binding-fraction certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "kd",
+    "concentration",
+    "minBound"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "binding-fraction"
+    },
+    "kd": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Dissociation constant `K_D`."
+    },
+    "concentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Concentration of the analyte."
+    },
+    "minBound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest share bound claimed."
+    }
+  }
+}
