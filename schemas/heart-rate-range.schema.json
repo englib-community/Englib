@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/heart-rate-range.schema.json",
+  "title": "Englib heart-rate-range certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "intervals",
+    "minRate",
+    "maxRate"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "heart-rate-range"
+    },
+    "intervals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Intervals between beats, s."
+    },
+    "minRate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lowest rate of the range, beats per minute."
+    },
+    "maxRate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest rate of the range, beats per minute."
+    }
+  }
+}

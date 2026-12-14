@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cardiac-output.schema.json",
+  "title": "Englib cardiac-output certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "oxygenUse",
+    "arterial",
+    "venous",
+    "minFlow"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cardiac-output"
+    },
+    "oxygenUse": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Oxygen used (mL/min)."
+    },
+    "arterial": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Arterial oxygen content (mL/L)."
+    },
+    "venous": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mixed venous oxygen content (mL/L)."
+    },
+    "minFlow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest flow claimed (L/min)."
+    }
+  }
+}
