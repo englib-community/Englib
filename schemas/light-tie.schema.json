@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/light-tie.schema.json",
+  "title": "Englib light-tie certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "density",
+    "strength",
+    "length",
+    "force",
+    "maxMass"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "light-tie"
+    },
+    "density": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Density (kg/m³)."
+    },
+    "strength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Allowable stress (Pa)."
+    },
+    "length": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Length (m)."
+    },
+    "force": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Force carried (N)."
+    },
+    "maxMass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest mass claimed (kg)."
+    }
+  }
+}

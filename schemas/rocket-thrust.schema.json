@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/rocket-thrust.schema.json",
+  "title": "Englib rocket-thrust certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "massFlow",
+    "exhaustSpeed",
+    "exitPressure",
+    "ambientPressure",
+    "exitArea",
+    "minThrust"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "rocket-thrust"
+    },
+    "massFlow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass flow (kg/s)."
+    },
+    "exhaustSpeed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Exhaust speed at the exit (m/s)."
+    },
+    "exitPressure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Exit pressure (Pa)."
+    },
+    "ambientPressure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest ambient pressure (Pa)."
+    },
+    "exitArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Exit area (m²)."
+    },
+    "minThrust": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest thrust claimed (N)."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/turn-radius.schema.json",
+  "title": "Englib turn-radius certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "speed",
+    "gravity",
+    "loadFactor",
+    "maxRadius"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "turn-radius"
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "True airspeed (m/s)."
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acceleration of gravity (m/s²)."
+    },
+    "loadFactor": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Load factor (lift over weight)."
+    },
+    "maxRadius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest radius claimed (m)."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Eclipse battery certificates
+
+| `kind` | Claim |
+|---|---|
+| `"eclipse-battery"` | a spacecraft battery carries its load through an eclipse within its depth of discharge |
+
+An `eclipse-battery` certificate claims that a spacecraft battery carries its load through an
+eclipse within its depth of discharge (`Englib.Aerospace.EclipseBattery`): `P t ≤ d η C`. Units: W,
+h, Wh; depth and efficiency are fractions.
+
+**What it does not prove**: one eclipse at constant load; ageing reduces the capacity, and the depth
+allowed comes from cycle-life data.
+
+Schema: [`schemas/eclipse-battery.schema.json`](../../schemas/eclipse-battery.schema.json);
+authoritative definitions: `Englib/Aerospace/EclipseBattery.lean`,
+`Englib/Cert/Aerospace/EclipseBattery.lean`.
