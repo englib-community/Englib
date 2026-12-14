@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/combustion-air.schema.json",
+  "title": "Englib combustion-air certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "carbon",
+    "hydrogen",
+    "oxygenAtoms",
+    "supplied",
+    "minRatio"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "combustion-air"
+    },
+    "carbon": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Carbon atoms per molecule `x`."
+    },
+    "hydrogen": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Hydrogen atoms `y`."
+    },
+    "oxygenAtoms": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Oxygen atoms `z`."
+    },
+    "supplied": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Moles of O₂ supplied per mole of fuel."
+    },
+    "minRatio": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest ratio of supplied to needed oxygen claimed, at least 1."
+    }
+  }
+}

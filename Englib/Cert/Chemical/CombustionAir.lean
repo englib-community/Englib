@@ -1,0 +1,141 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Cert.Basic
+public import Englib.Chemical.Combustion
+
+/-!
+# Combustion air certificates (JSON)
+
+A `combustion-air` certificate claims that a burner supplies at least a given ratio of the oxygen
+needed to burn a fuel `CₓHᵧO_z` completely, at least 1 (`Englib.Chemical.Combustion`): one mole of
+fuel needs `x + y/4 − z/2` moles of O₂, and with at least that much supplied oxygen is left in the
+flue gas.
+
+```json
+{ "kind": "combustion-air", "carbon": {...}, "hydrogen": {...}, "oxygenAtoms": {...}, "supplied":
+  {...}, "minRatio": {...} }
+```
+
+Units: moles per mole of fuel; the ratios have none.
+
+## Main definitions
+
+* `Cert.CombustionAirLit`, `Cert.VerifiedCombustionAir`, `Cert.verifyCombustionAirJson`.
+
+## Main statements
+
+* `Cert.VerifiedCombustionAir.ratio_ge`: **the air ratio is at least the claim and oxygen is left
+  over**.
+
+## Tags
+
+certificate, JSON, combustion, excess air, stoichiometry
+-/
+
+@[expose] public section
+
+open Lean
+
+namespace Englib.Cert
+
+/-- Raw (untrusted) certificate. -/
+structure CombustionAirLit where
+  /-- Must be `"combustion-air"`. -/
+  kind : String
+  /-- Carbon atoms per molecule `x`. -/
+  carbon : RatLit
+  /-- Hydrogen atoms `y`. -/
+  hydrogen : RatLit
+  /-- Oxygen atoms `z`. -/
+  oxygenAtoms : RatLit
+  /-- Moles of O₂ supplied per mole of fuel. -/
+  supplied : RatLit
+  /-- Smallest ratio of supplied to needed oxygen claimed, at least 1. -/
+  minRatio : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- The check: some oxygen needed, a ratio at least 1, and `n × needed ≤ supplied`. -/
+def CombustionAirCheck (x y z s n : ℚ) : Prop :=
+  0 < Combustion.oxygen x y z ∧ 1 ≤ n ∧ n * Combustion.oxygen x y z ≤ s
+
+instance (x y z s n : ℚ) : Decidable (CombustionAirCheck x y z s n) := by
+  unfold CombustionAirCheck; infer_instance
+
+/-- A verified `combustion-air` certificate. -/
+structure VerifiedCombustionAir where
+  /-- Carbon atoms per molecule `x`. -/
+  x : ℚ
+  /-- Hydrogen atoms `y`. -/
+  y : ℚ
+  /-- Oxygen atoms `z`. -/
+  z : ℚ
+  /-- Moles of O₂ supplied per mole of fuel. -/
+  s : ℚ
+  /-- Smallest ratio of supplied to needed oxygen claimed, at least 1. -/
+  n : ℚ
+  /-- **Proof** of the check. -/
+  ok : CombustionAirCheck x y z s n
+
+/-- **The air ratio is at least the claim and oxygen is left over** in the flue gas, whatever the
+nitrogen in the air. -/
+theorem VerifiedCombustionAir.ratio_ge (V : VerifiedCombustionAir) (r : ℚ) :
+    V.n ≤ V.s / Combustion.oxygen V.x V.y V.z ∧
+      0 ≤ (Combustion.flue V.x V.y V.z (V.s / Combustion.oxygen V.x V.y V.z) r).o2 := by
+  obtain ⟨ho, hn, hs⟩ := V.ok
+  have h1 : V.n ≤ V.s / Combustion.oxygen V.x V.y V.z := (le_div_iff₀ ho).2 hs
+  exact ⟨h1, (Combustion.o2_nonneg_iff ho).2 (hn.trans h1)⟩
+
+/-- Validate a raw `combustion-air` certificate. -/
+def verifyCombustionAir (c : CombustionAirLit) : Except String VerifiedCombustionAir := do
+  unless c.kind = "combustion-air" do
+    throw s!"kind: expected \"combustion-air\", got \"{c.kind}\""
+  checkVector "data" #[c.carbon, c.hydrogen, c.oxygenAtoms, c.supplied, c.minRatio] 5
+  let x := c.carbon.toRat
+  let y := c.hydrogen.toRat
+  let z := c.oxygenAtoms.toRat
+  let s := c.supplied.toRat
+  let n := c.minRatio.toRat
+  if h : CombustionAirCheck x y z s n then
+    pure ⟨x, y, z, s, n, h⟩
+  else
+    unless decide (0 < Combustion.oxygen x y z) do throw "fuel: it needs no oxygen"
+    unless decide (1 ≤ n) do throw "minRatio: must be at least 1 for complete burning"
+    let need := Combustion.oxygen x y z
+    throw s!"air: {showShort (s / need)} times the oxygen needed, less than the {showShort n} \
+      claimed. {showShort (n * need)} mol O₂ per mol of fuel is needed"
+
+/-- Parse a JSON string and `verifyCombustionAir` it. -/
+def verifyCombustionAirJson (s : String) : Except String VerifiedCombustionAir := do
+  let j ← Json.parse s
+  let c ← fromJson? (α := CombustionAirLit) j
+  verifyCombustionAir c
+
+end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ChemicalCombustionAir
+
+open Lean Englib.Cert
+
+/-- Checks `combustion-air` certificates. -/
+def checkCombustionAir : KindCheck := .simple fun contents => do
+  let V ← verifyCombustionAirJson contents
+  pure ("air-ok",
+    s!"  (air ratio {showShort (V.s / Combustion.oxygen V.x V.y V.z)}; ",
+    ["complete burning to CO2 and H2O; mixing is another check",
+      "carbon monoxide, soot and NOx are not modelled"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "combustion-air", check := checkCombustionAir }]
+
+end Englib.Cert.Kinds.ChemicalCombustionAir

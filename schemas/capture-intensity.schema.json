@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/capture-intensity.schema.json",
+  "title": "Englib capture-intensity certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "intensity",
+    "captured",
+    "penalty",
+    "maxIntensity"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "capture-intensity"
+    },
+    "intensity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Intensity without capture (t/MWh)."
+    },
+    "captured": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share of the CO₂ captured."
+    },
+    "penalty": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Share of the output used by the capture."
+    },
+    "maxIntensity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest intensity claimed (t/MWh)."
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/step-response.schema.json",
+  "title": "Englib step-response certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "gain",
+    "step",
+    "timeConstant",
+    "time",
+    "share"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "step-response"
+    },
+    "gain": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Steady-state gain."
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Size of the input step."
+    },
+    "timeConstant": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time constant."
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time after the step."
+    },
+    "share": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest share of the final change claimed."
+    }
+  }
+}
