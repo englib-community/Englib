@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/lithography-resolution.schema.json",
+  "title": "Englib lithography-resolution certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "k1",
+    "k2",
+    "wavelength",
+    "aperture",
+    "feature",
+    "minFocus"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "lithography-resolution"
+    },
+    "k1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Process factor k₁."
+    },
+    "k2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Process factor k₂."
+    },
+    "wavelength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wavelength (nm)."
+    },
+    "aperture": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Numerical aperture."
+    },
+    "feature": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Feature size to print (nm)."
+    },
+    "minFocus": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest depth of focus claimed (nm)."
+    }
+  }
+}

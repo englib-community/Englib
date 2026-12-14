@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/gauge-temperature.schema.json",
+  "title": "Englib gauge-temperature certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "length",
+    "partExpansion",
+    "scaleExpansion",
+    "offset",
+    "tolerance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "gauge-temperature"
+    },
+    "length": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Length at the reference temperature (mm)."
+    },
+    "partExpansion": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Expansion coefficient of the part (1/K)."
+    },
+    "scaleExpansion": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Expansion coefficient of the scale (1/K)."
+    },
+    "offset": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Temperature minus the reference (K)."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest error claimed (mm)."
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/machining-cost.schema.json",
+  "title": "Englib machining-cost certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "timeCost",
+    "toolCost",
+    "exponent",
+    "speed",
+    "maxCost"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "machining-cost"
+    },
+    "timeCost": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time cost coefficient: cost a / v."
+    },
+    "toolCost": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Tool cost coefficient: cost b vᵏ."
+    },
+    "exponent": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Exponent from Taylor's law."
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cutting speed."
+    },
+    "maxCost": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest cost per part claimed."
+    }
+  }
+}
