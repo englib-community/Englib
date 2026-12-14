@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/screening-hits.schema.json",
+  "title": "Englib screening-hits certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "probability",
+    "samples",
+    "minChance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "screening-hits"
+    },
+    "probability": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Chance that one sample is active."
+    },
+    "samples": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Number of samples."
+    },
+    "minChance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest chance of a hit claimed."
+    }
+  }
+}

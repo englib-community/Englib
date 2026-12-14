@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/pest-balance.schema.json",
+  "title": "Englib pest-balance certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "growth",
+    "attack",
+    "conversion",
+    "death",
+    "maxPest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "pest-balance"
+    },
+    "growth": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Growth rate of the pest."
+    },
+    "attack": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Attack rate of the enemy."
+    },
+    "conversion": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Conversion of prey into enemies."
+    },
+    "death": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Death rate of the enemy."
+    },
+    "maxPest": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest pest level claimed."
+    }
+  }
+}

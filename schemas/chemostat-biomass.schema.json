@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/chemostat-biomass.schema.json",
+  "title": "Englib chemostat-biomass certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "muMax",
+    "halfSaturation",
+    "yield",
+    "dilution",
+    "feed",
+    "minBiomass"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "chemostat-biomass"
+    },
+    "muMax": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Maximum specific growth rate."
+    },
+    "halfSaturation": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Half-saturation constant."
+    },
+    "yield": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Yield (biomass per substrate)."
+    },
+    "dilution": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Dilution rate (flow / volume)."
+    },
+    "feed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Substrate in the feed."
+    },
+    "minBiomass": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest steady biomass claimed."
+    }
+  }
+}
