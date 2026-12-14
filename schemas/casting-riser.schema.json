@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/casting-riser.schema.json",
+  "title": "Englib casting-riser certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "castingVolume",
+    "castingArea",
+    "riserVolume",
+    "riserArea",
+    "factor"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "casting-riser"
+    },
+    "castingVolume": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Volume of the casting."
+    },
+    "castingArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cooling area of the casting."
+    },
+    "riserVolume": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Volume of the riser."
+    },
+    "riserArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cooling area of the riser."
+    },
+    "factor": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest ratio of moduli asked (often 1.2), from the method that applies."
+    }
+  }
+}

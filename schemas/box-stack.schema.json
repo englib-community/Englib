@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/box-stack.schema.json",
+  "title": "Englib box-stack certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "boxes",
+    "weight",
+    "strength",
+    "safety"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "box-stack"
+    },
+    "boxes": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Number of boxes in the stack."
+    },
+    "weight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Weight of one filled box."
+    },
+    "strength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Compression strength of a box (BCT)."
+    },
+    "safety": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Safety factor, from the method that applies (storage time, humidity)."
+    }
+  }
+}

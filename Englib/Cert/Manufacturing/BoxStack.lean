@@ -1,0 +1,132 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Cert.Basic
+public import Englib.Manufacturing.Packaging
+
+/-!
+# Box stacking certificates (JSON)
+
+A `box-stack` certificate claims that `n` boxes of weight `w` can be stacked: the bottom box carries
+`(n − 1) w`, which times a safety factor `s` stays at most its compression strength (BCT)
+(`Englib.Manufacturing.Packaging`); fewer boxes are safe too.
+
+```json
+{ "kind": "box-stack", "boxes": 1, "weight": {...}, "strength": {...}, "safety": {...} }
+```
+
+Units: N (or kgf) for the weight and the strength; the factor has none.
+
+## Main definitions
+
+* `Cert.BoxStackLit`, `Cert.VerifiedBoxStack`, `Cert.verifyBoxStackJson`.
+
+## Main statements
+
+* `Cert.VerifiedBoxStack.holds`: **the bottom box holds the stack**, and every lower stack.
+
+## Tags
+
+certificate, JSON, packaging, box compression test, stacking
+-/
+
+@[expose] public section
+
+open Lean
+
+namespace Englib.Cert
+
+/-- Raw (untrusted) certificate. -/
+structure BoxStackLit where
+  /-- Must be `"box-stack"`. -/
+  kind : String
+  /-- Number of boxes in the stack. -/
+  boxes : Nat
+  /-- Weight of one filled box. -/
+  weight : RatLit
+  /-- Compression strength of a box (BCT). -/
+  strength : RatLit
+  /-- Safety factor, from the method that applies (storage time, humidity). -/
+  safety : RatLit
+  deriving FromJson, ToJson, Repr
+
+/-- The check: positive weight and factor and `s (n − 1) w ≤ BCT`. -/
+def BoxStackCheck (n : ℕ) (w bct s : ℚ) : Prop :=
+  0 < w ∧ 0 < s ∧ s * Packaging.bottomLoad n w ≤ bct
+
+instance (n : ℕ) (w bct s : ℚ) : Decidable (BoxStackCheck n w bct s) := by
+  unfold BoxStackCheck; infer_instance
+
+/-- A verified `box-stack` certificate. -/
+structure VerifiedBoxStack where
+  /-- Number of boxes in the stack. -/
+  n : ℕ
+  /-- Weight of one filled box. -/
+  w : ℚ
+  /-- Compression strength of a box (BCT). -/
+  bct : ℚ
+  /-- Safety factor, from the method that applies (storage time, humidity). -/
+  s : ℚ
+  /-- **Proof** of the check. -/
+  ok : BoxStackCheck n w bct s
+
+/-- **The bottom box holds the stack**, and every lower stack. -/
+theorem VerifiedBoxStack.holds (V : VerifiedBoxStack) {m : ℕ} (h : m ≤ V.n) :
+    V.s * Packaging.bottomLoad m V.w ≤ V.bct := by
+  obtain ⟨hw, hs, hc⟩ := V.ok
+  refine le_trans ?_ hc
+  unfold Packaging.bottomLoad
+  have : (m : ℚ) ≤ V.n := by exact_mod_cast h
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by linarith) hw.le) hs.le
+
+/-- Validate a raw `box-stack` certificate. -/
+def verifyBoxStack (cert : BoxStackLit) : Except String VerifiedBoxStack := do
+  unless cert.kind = "box-stack" do
+    throw s!"kind: expected \"box-stack\", got \"{cert.kind}\""
+  checkVector "data" #[cert.weight, cert.strength, cert.safety] 3
+  let n := cert.boxes
+  let w := cert.weight.toRat
+  let bct := cert.strength.toRat
+  let s := cert.safety.toRat
+  if hok : BoxStackCheck n w bct s then
+    pure ⟨n, w, bct, s, hok⟩
+  else
+    unless decide (0 < w ∧ 0 < s) do throw "weight, safety: must be positive"
+    throw s!"stack: the bottom box carries {showShort (Packaging.bottomLoad n w)}, times \
+      {showShort s} above its strength of {showShort bct}. At most \
+      {Packaging.maxStack bct s w} boxes"
+
+/-- Parse a JSON string and `verifyBoxStack` it. -/
+def verifyBoxStackJson (s : String) : Except String VerifiedBoxStack := do
+  let j ← Json.parse s
+  let cert ← fromJson? (α := BoxStackLit) j
+  verifyBoxStack cert
+
+end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.ManufacturingBoxStack
+
+open Lean Englib.Cert
+
+/-- Checks `box-stack` certificates. -/
+def checkBoxStack : KindCheck := .simple fun contents => do
+  let V ← verifyBoxStackJson contents
+  pure ("stack-ok",
+    s!"  (bottom load {showShort (Packaging.bottomLoad V.n V.w)}; ",
+    ["boxes stacked squarely, corners on corners",
+      "the safety factor covers time, humidity and handling: it comes from the method used"])
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "box-stack", check := checkBoxStack }]
+
+end Englib.Cert.Kinds.ManufacturingBoxStack

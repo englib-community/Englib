@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/order-cost.schema.json",
+  "title": "Englib order-cost certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "demand",
+    "orderCost",
+    "holdingCost",
+    "quantity",
+    "maxCost"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "order-cost"
+    },
+    "demand": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Demand per year."
+    },
+    "orderCost": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cost of one order."
+    },
+    "holdingCost": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Holding cost per unit and year."
+    },
+    "quantity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Quantity ordered at a time."
+    },
+    "maxCost": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest yearly cost claimed."
+    }
+  }
+}
