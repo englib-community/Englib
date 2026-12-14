@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/speedometer-error.schema.json",
+  "title": "Englib speedometer-error certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "shown",
+    "originalDiameter",
+    "fittedDiameter",
+    "maxTrue"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "speedometer-error"
+    },
+    "shown": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed shown."
+    },
+    "originalDiameter": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Diameter the speedometer was set for."
+    },
+    "fittedDiameter": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Diameter of the tyres fitted."
+    },
+    "maxTrue": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest true speed claimed."
+    }
+  }
+}

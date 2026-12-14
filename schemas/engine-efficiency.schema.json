@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/engine-efficiency.schema.json",
+  "title": "Englib engine-efficiency certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "consumption",
+    "heatingValue",
+    "minEfficiency"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "engine-efficiency"
+    },
+    "consumption": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Specific fuel consumption (g/kWh)."
+    },
+    "heatingValue": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lower heating value (MJ/kg)."
+    },
+    "minEfficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest efficiency claimed."
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/tractive-force.schema.json",
+  "title": "Englib tractive-force certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "torque",
+    "ratio",
+    "efficiency",
+    "wheelRadius",
+    "minForce"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "tractive-force"
+    },
+    "torque": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Engine or motor torque (N·m)."
+    },
+    "ratio": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Overall gear ratio."
+    },
+    "efficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Driveline efficiency."
+    },
+    "wheelRadius": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Rolling radius of the driven wheels (m)."
+    },
+    "minForce": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest force claimed at the wheels (N)."
+    }
+  }
+}
