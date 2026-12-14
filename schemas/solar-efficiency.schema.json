@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/solar-efficiency.schema.json",
+  "title": "Englib solar-efficiency certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "maxPower",
+    "openVoltage",
+    "shortCurrent",
+    "irradiance",
+    "area",
+    "minEfficiency"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "solar-efficiency"
+    },
+    "maxPower": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Power at the maximum power point (W)."
+    },
+    "openVoltage": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Open-circuit voltage (V)."
+    },
+    "shortCurrent": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Short-circuit current (A)."
+    },
+    "irradiance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Irradiance (W/m²)."
+    },
+    "area": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cell area (m²)."
+    },
+    "minEfficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest efficiency claimed."
+    }
+  }
+}

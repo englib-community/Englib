@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/switching-power.schema.json",
+  "title": "Englib switching-power certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "activity",
+    "capacitance",
+    "voltage",
+    "frequency",
+    "maxPower"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "switching-power"
+    },
+    "activity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Activity factor."
+    },
+    "capacitance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Switched capacitance (F)."
+    },
+    "voltage": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Supply voltage (V)."
+    },
+    "frequency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Clock frequency (Hz)."
+    },
+    "maxPower": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest power claimed (W)."
+    }
+  }
+}
