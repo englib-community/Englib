@@ -95,6 +95,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is the pitch of a roof within its range for every rise and run? [`robust_roof_pitch.py`](../examples/python/robust_roof_pitch.py)
 - Does a wall meet a U-value limit for every conductivity in its range? [`robust_uvalue.py`](../examples/python/robust_uvalue.py)
 - At what temperature does a sunlit roof settle, for every wind? [`root_roof.py`](../examples/python/root_roof.py)
+- Are there enough luminaires, will the crews finish in time, will the project stay within budget? [`site_checks.py`](../examples/python/site_checks.py)
 - Do two rooms stay above 15 °C for a night after the heating stops? [`trajectory_house.py`](../examples/python/trajectory_house.py)
 
 ## Steam, turbines and heat exchangers
@@ -152,6 +153,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do the power flows of a transmission grid stay within the line limits? [`dc_power_flow.py`](../examples/python/dc_power_flow.py)
 - Power flow: a load fed by one line from a strong grid. What are the voltage and its angle at the load, for every load in its range? [`equations_power_flow.py`](../examples/python/equations_power_flow.py)
 - Does a resistor ladder stay within its current ratings? [`potential_network.py`](../examples/python/potential_network.py)
+- How efficient is my transformer, how much power does my hydro plant give? [`power_checks.py`](../examples/python/power_checks.py)
 - Does a grid have exactly one operating point near my power-flow solution, for every [`power_flow.py`](../examples/python/power_flow.py)
 - Does a string of solar modules stay below the inverter limit on a cold day? [`pv_string.py`](../examples/python/pv_string.py)
 - Is the voltage drop of a cable below 3 % for every current? [`robust_cable_drop.py`](../examples/python/robust_cable_drop.py)
@@ -163,6 +165,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Electronics
 
 - Does an amplifier have a gain of about 10? [`amplifier.py`](../examples/python/amplifier.py)
+- How much faster on more processors, how fine is my converter, how deep can my quantum circuit be? [`computing_checks.py`](../examples/python/computing_checks.py)
 - Does a divider stay in its window with 1 % resistors? [`divider.py`](../examples/python/divider.py)
 - Does a nanowire conduct enough? [`landauer.py`](../examples/python/landauer.py)
 - Does a strain-gauge amplifier stay within its output range when every part varies? [`robust_bridge.py`](../examples/python/robust_bridge.py)
@@ -252,6 +255,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a distillation column reach its purity? [`column.py`](../examples/python/column.py)
 - How much of a mixture turns to vapour when it is separated? [`flash.py`](../examples/python/flash.py)
 - Is a feed mix the cheapest? [`lp_optimal.py`](../examples/python/lp_optimal.py)
+- Does this rock pay, how hot must my furnace be? [`ore_checks.py`](../examples/python/ore_checks.py)
 - Has my tank settled, does my burner get enough air, what does capture leave, how clean is my water? [`process_checks.py`](../examples/python/process_checks.py)
 - Is a reaction fast enough for every temperature and activation energy? [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py)
 - Does a stirred tank reactor reach its conversion for every rate and residence time? [`robust_reactor.py`](../examples/python/robust_reactor.py)

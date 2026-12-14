@@ -9,8 +9,10 @@ kind                                   producers
 =====================================  ==================================================================
 ``ac-grid``                            ``ac_grid_certificate``
 ``ac-power-flow``                      ``power_flow_certificate``
+``adc-resolution``                     ``adc_resolution_certificate``
 ``aeration``                           ``aeration_certificate``
 ``ald``                                ``ald_certificate``
+``amdahl-speedup``                     ``amdahl_speedup_certificate``
 ``amplifier``                          ``amplifier_certificate``
 ``assembly``                           ``assembly_certificate``, ``assembly_order_certificate``
 ``availability``                       ``availability_certificate``
@@ -67,6 +69,7 @@ kind                                   producers
 ``cornering``                          ``cornering_certificate``
 ``crack``                              ``crack_certificate``
 ``creep-strain``                       ``creep_strain_certificate``
+``crew-duration``                      ``crew_duration_certificate``
 ``crystal-size``                       ``crystal_size_certificate``
 ``ctlti-bounded-real``                 ``ct_bounded_real_certificate``
 ``ctlti-h2``                           ``ct_h2_certificate``
@@ -75,6 +78,7 @@ kind                                   producers
 ``ctlti-passivity``                    ``ct_passivity_certificate``
 ``ctlti-popov``                        ``popov_certificate``
 ``ctlti-sector``                       ``sector_certificate``
+``cutoff-grade``                       ``cutoff_grade_certificate``
 ``dc-power-flow``                      ``dc_power_flow_certificate``
 ``deadweight``                         ``deadweight_certificate``
 ``derating``                           ``derating_certificate``
@@ -105,6 +109,7 @@ kind                                   producers
 ``drying-water``                       ``drying_water_certificate``
 ``dt-sos-lyapunov``                    ``dt_sos_lyapunov_certificate``
 ``dye-dilution``                       ``dye_dilution_certificate``
+``earned-value``                       ``earned_value_certificate``
 ``egress-width``                       ``egress_width_certificate``
 ``eirp-limit``                         ``eirp_limit_certificate``
 ``end-of-life``                        ``end_of_life_certificate``
@@ -142,6 +147,7 @@ kind                                   producers
 ``froude-model``                       ``froude_model_certificate``
 ``fuel-co2``                           ``fuel_co2_certificate``
 ``gas-heating``                        ``gas_heating_certificate``
+``gate-budget``                        ``gate_budget_certificate``
 ``glide-reach``                        ``glide_reach_certificate``
 ``grade``                              ``grade_certificate``
 ``ground-sample``                      ``ground_sample_certificate``
@@ -152,6 +158,7 @@ kind                                   producers
 ``helmert-fit``                        ``helmert_fit_certificate``
 ``hover-cushion``                      ``hover_cushion_certificate``
 ``hull-girder``                        ``hull_girder_certificate``
+``hydro-power``                        ``hydro_power_certificate``
 ``infusion-dose``                      ``infusion_dose_certificate``
 ``instrument-lag``                     ``instrument_lag_certificate``
 ``insurance-pool``                     ``insurance_pool_certificate``
@@ -167,6 +174,7 @@ kind                                   producers
 ``levelling-loop``                     ``levelling_loop_certificate``
 ``lifts``                              ``lifts_certificate``
 ``light-depth``                        ``light_depth_certificate``
+``lighting-count``                     ``lighting_count_certificate``
 ``linear-system``                      ``linear_system_certificate``
 ``link-window``                        ``link_window_certificate``
 ``loan``                               ``loan_certificate``
@@ -195,6 +203,7 @@ kind                                   producers
 ``orbit-period``                       ``orbit_period_certificate``
 ``orbit-transfer``                     ``orbit_transfer_certificate``
 ``order-cost``                         ``order_cost_certificate``
+``oxide-reduction``                    ``oxide_reduction_certificate``
 ``oxygen-sag``                         ``oxygen_sag_certificate``
 ``packed-bed``                         ``packed_bed_certificate``
 ``packing-density``                    ``packing_density_certificate``
@@ -283,6 +292,7 @@ kind                                   producers
 ``tractive-force``                     ``tractive_force_certificate``
 ``trade-off``                          ``trade_off_certificate``
 ``trajectory``                         ``trajectory_certificate``
+``transformer-efficiency``             ``transformer_efficiency_certificate``
 ``traverse``                           ``traverse_certificate``
 ``treatment-train``                    ``treatment_train_certificate``
 ``tri-error``                          ``tri_error_certificate``
@@ -612,6 +622,11 @@ from .communications import (  # noqa: F401
     fibre_certificate,
     route_certificate,
 )
+from .computing_checks import (  # noqa: F401
+    adc_resolution_certificate,
+    amdahl_speedup_certificate,
+    gate_budget_certificate,
+)
 from .contraction import (  # noqa: F401
     contraction_certificate,
 )
@@ -918,6 +933,10 @@ from .optimal import (  # noqa: F401
     lqr_cost_bounds,
     lqr_gain,
 )
+from .ore_checks import (  # noqa: F401
+    cutoff_grade_certificate,
+    oxide_reduction_certificate,
+)
 from .otherengineering import (  # noqa: F401
     conveyor_certificate,
     irrigation_certificate,
@@ -934,6 +953,10 @@ from .position_checks import (  # noqa: F401
     map_area_certificate,
     slope_reduction_certificate,
     trilateration_certificate,
+)
+from .power_checks import (  # noqa: F401
+    hydro_power_certificate,
+    transformer_efficiency_certificate,
 )
 from .power_flow import (  # noqa: F401
     power_flow_certificate,
@@ -1035,6 +1058,11 @@ from .ship import (  # noqa: F401
     hull_girder_certificate,
     trim_change_certificate,
     voyage_fuel_certificate,
+)
+from .site_checks import (  # noqa: F401
+    crew_duration_certificate,
+    earned_value_certificate,
+    lighting_count_certificate,
 )
 from .sliding import (  # noqa: F401
     sliding_mode_certificate,

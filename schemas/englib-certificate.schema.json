@@ -9,8 +9,10 @@
       "enum": [
         "ac-grid",
         "ac-power-flow",
+        "adc-resolution",
         "aeration",
         "ald",
+        "amdahl-speedup",
         "amplifier",
         "assembly",
         "availability",
@@ -67,6 +69,7 @@
         "cornering",
         "crack",
         "creep-strain",
+        "crew-duration",
         "crystal-size",
         "ctlti-bounded-real",
         "ctlti-h2",
@@ -75,6 +78,7 @@
         "ctlti-passivity",
         "ctlti-popov",
         "ctlti-sector",
+        "cutoff-grade",
         "dc-power-flow",
         "deadweight",
         "derating",
@@ -105,6 +109,7 @@
         "drying-water",
         "dt-sos-lyapunov",
         "dye-dilution",
+        "earned-value",
         "egress-width",
         "eirp-limit",
         "end-of-life",
@@ -142,6 +147,7 @@
         "froude-model",
         "fuel-co2",
         "gas-heating",
+        "gate-budget",
         "glide-reach",
         "grade",
         "ground-sample",
@@ -152,6 +158,7 @@
         "helmert-fit",
         "hover-cushion",
         "hull-girder",
+        "hydro-power",
         "infusion-dose",
         "instrument-lag",
         "insurance-pool",
@@ -167,6 +174,7 @@
         "levelling-loop",
         "lifts",
         "light-depth",
+        "lighting-count",
         "linear-system",
         "link-window",
         "loan",
@@ -195,6 +203,7 @@
         "orbit-period",
         "orbit-transfer",
         "order-cost",
+        "oxide-reduction",
         "oxygen-sag",
         "packed-bed",
         "packing-density",
@@ -283,6 +292,7 @@
         "tractive-force",
         "trade-off",
         "trajectory",
+        "transformer-efficiency",
         "traverse",
         "treatment-train",
         "tri-error",
@@ -352,6 +362,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "adc-resolution"
+          }
+        }
+      },
+      "then": {
+        "$ref": "adc-resolution.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "aeration"
           }
         }
@@ -373,6 +398,21 @@
       },
       "then": {
         "$ref": "ald.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "amdahl-speedup"
+          }
+        }
+      },
+      "then": {
+        "$ref": "amdahl-speedup.schema.json"
       }
     },
     {
@@ -1222,6 +1262,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "crew-duration"
+          }
+        }
+      },
+      "then": {
+        "$ref": "crew-duration.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "crystal-size"
           }
         }
@@ -1333,6 +1388,21 @@
       },
       "then": {
         "$ref": "ctlti-sector.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cutoff-grade"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cutoff-grade.schema.json"
       }
     },
     {
@@ -1783,6 +1853,21 @@
       },
       "then": {
         "$ref": "dye-dilution.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "earned-value"
+          }
+        }
+      },
+      "then": {
+        "$ref": "earned-value.schema.json"
       }
     },
     {
@@ -2347,6 +2432,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "gate-budget"
+          }
+        }
+      },
+      "then": {
+        "$ref": "gate-budget.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "glide-reach"
           }
         }
@@ -2488,6 +2588,21 @@
       },
       "then": {
         "$ref": "hull-girder.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "hydro-power"
+          }
+        }
+      },
+      "then": {
+        "$ref": "hydro-power.schema.json"
       }
     },
     {
@@ -2713,6 +2828,21 @@
       },
       "then": {
         "$ref": "light-depth.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "lighting-count"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lighting-count.schema.json"
       }
     },
     {
@@ -3133,6 +3263,21 @@
       },
       "then": {
         "$ref": "order-cost.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "oxide-reduction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "oxide-reduction.schema.json"
       }
     },
     {
@@ -4453,6 +4598,21 @@
       },
       "then": {
         "$ref": "trajectory.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "transformer-efficiency"
+          }
+        }
+      },
+      "then": {
+        "$ref": "transformer-efficiency.schema.json"
       }
     },
     {

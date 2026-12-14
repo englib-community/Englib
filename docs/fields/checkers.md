@@ -36,8 +36,11 @@
 | `Cert.Biomedical.ScaffoldOxygen` | [`"scaffold"`](../kinds/scaffold.md) |
 | `Cert.Biomedical.Stimulus` | [`"stimulus-current"`](../kinds/stimulus-current.md) |
 | `Cert.Building.Clash` | [`"clash"`](../kinds/clash.md) |
+| `Cert.Building.CrewDuration` | [`"crew-duration"`](../kinds/crew-duration.md) |
+| `Cert.Building.EarnedValue` | [`"earned-value"`](../kinds/earned-value.md) |
 | `Cert.Building.Egress` | [`"egress-width"`](../kinds/egress-width.md) |
 | `Cert.Building.HeatLoss` | [`"heat-loss"`](../kinds/heat-loss.md) |
+| `Cert.Building.LightingCount` | [`"lighting-count"`](../kinds/lighting-count.md) |
 | `Cert.Building.ModelReferences` | [`"model-references"`](../kinds/model-references.md) |
 | `Cert.Building.Quantities` | [`"bill"`](../kinds/bill.md) |
 | `Cert.Building.Reverberation` | [`"reverberation"`](../kinds/reverberation.md) |
@@ -137,16 +140,21 @@
 | `Cert.Core.Water` | [`"water"`](../kinds/water.md) |
 | `Cert.Electrical.Cable.VoltageDrop` | [`"cables"`](../kinds/cables.md) |
 | `Cert.Electrical.Circuits.Network` | [`"circuit"`](../kinds/circuit.md) |
+| `Cert.Electrical.HydroPower` | [`"hydro-power"`](../kinds/hydro-power.md) |
 | `Cert.Electrical.Power.ACGrid` | [`"ac-grid"`](../kinds/ac-grid.md) |
 | `Cert.Electrical.Power.CircuitTopology` | [`"circuit-topology"`](../kinds/circuit-topology.md) |
 | `Cert.Electrical.Power.DCPowerFlow` | [`"dc-power-flow"`](../kinds/dc-power-flow.md) |
 | `Cert.Electrical.Power.Photovoltaic` | [`"pv-string"`](../kinds/pv-string.md) |
 | `Cert.Electrical.Power.PowerFlow` | [`"ac-power-flow"`](../kinds/ac-power-flow.md) |
 | `Cert.Electrical.Power.Storage` | [`"storage"`](../kinds/storage.md) |
+| `Cert.Electrical.TransformerEfficiency` | [`"transformer-efficiency"`](../kinds/transformer-efficiency.md) |
+| `Cert.Electronics.AdcResolution` | [`"adc-resolution"`](../kinds/adc-resolution.md) |
+| `Cert.Electronics.Amdahl` | [`"amdahl-speedup"`](../kinds/amdahl-speedup.md) |
 | `Cert.Electronics.Amplifier` | [`"amplifier"`](../kinds/amplifier.md) |
 | `Cert.Electronics.Arithmetic` | [`"logic-arithmetic"`](../kinds/logic-arithmetic.md) |
 | `Cert.Electronics.Divider` | [`"divider"`](../kinds/divider.md) |
 | `Cert.Electronics.Equivalence` | [`"logic-equivalence"`](../kinds/logic-equivalence.md) |
+| `Cert.Electronics.GateBudget` | [`"gate-budget"`](../kinds/gate-budget.md) |
 | `Cert.Electronics.Logic` | [`"logic"`](../kinds/logic.md) |
 | `Cert.Electronics.LogicLevels` | [`"logic-levels"`](../kinds/logic-levels.md) |
 | `Cert.Electronics.Netlist` | [`"logic-schematic"`](../kinds/logic-schematic.md) |
@@ -297,6 +305,7 @@
 | `Cert.Practice.TradeOff` | [`"trade-off"`](../kinds/trade-off.md) |
 | `Cert.Practice.UncertaintyBudget` | [`"uncertainty-budget"`](../kinds/uncertainty-budget.md) |
 | `Cert.Registry` | Registry of certificate kinds |
+| `Cert.Resources.CutoffGrade` | [`"cutoff-grade"`](../kinds/cutoff-grade.md) |
 | `Cert.Resources.Nuclear.Containment` | [`"containment"`](../kinds/containment.md) |
 | `Cert.Resources.Nuclear.CoreCooling` | [`"core-cooling"`](../kinds/core-cooling.md) |
 | `Cert.Resources.Nuclear.Decay` | [`"radioactive-decay"`](../kinds/radioactive-decay.md) |
@@ -305,6 +314,7 @@
 | `Cert.Resources.Nuclear.SteamGenerator` | [`"steam-generator"`](../kinds/steam-generator.md) |
 | `Cert.Resources.Nuclear.Validation` | [`"k-eff-validation"`](../kinds/k-eff-validation.md) |
 | `Cert.Resources.Nuclear.WorkerDose` | [`"worker-dose"`](../kinds/worker-dose.md) |
+| `Cert.Resources.OxideReduction` | [`"oxide-reduction"`](../kinds/oxide-reduction.md) |
 | `Cert.Sha256` | SHA-256 of a certificate file |
 
 `scripts/module_stats.py` counts the theorems and lines of Lean; CI audits the axioms of every declaration (`scripts/CheckAxioms.lean`).

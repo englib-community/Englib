@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 304 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 314 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -130,8 +130,11 @@ The 304 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"bill"` | a bill of quantities stays within a budget | [Bill certificates](kinds/bill.md) |
 | `"clash"` | the list of clashes of a building model is exactly right | [Clash certificates](kinds/clash.md) |
+| `"crew-duration"` | a number of crews finishes a quantity of work within a time, and so do more crews | [Crew duration certificates](kinds/crew-duration.md) |
+| `"earned-value"` | a project's forecast cost at completion stays within a cap | [Earned value forecast certificates](kinds/earned-value.md) |
 | `"egress-width"` | the exits of a room or a floor are wide enough for its occupants | [Egress width certificates](kinds/egress-width.md) |
 | `"heat-loss"` | the heating of a building is strong enough | [Heat loss certificates](kinds/heat-loss.md) |
+| `"lighting-count"` | a number of luminaires gives a room at least a mean illuminance, and so do more | [Lighting count certificates](kinds/lighting-count.md) |
 | `"model-references"` | the references of a building model hold, and every structural element rests on a foundation through a chain of supports | [Model-references certificates](kinds/model-references.md) |
 | `"reverberation"` | a room's echo dies away fast enough (Sabine) | [Reverberation certificates](kinds/reverberation.md) |
 | `"ventilation-flow"` | a fresh air flow meets both the air changes and the air per person required for a room | [Ventilation flow certificates](kinds/ventilation-flow.md) |
@@ -225,15 +228,20 @@ The 304 kinds, by the field of the module that checks them. Each page gives the 
 | `"circuit"` | currents and voltages of a linear circuit stay within limits | [Circuit certificates](kinds/circuit.md) |
 | `"circuit-topology"` | every load of a one-line diagram is fed and protected, and no cable or device carries more than its rating for any currents within the design ones | [Circuit-topology certificates](kinds/circuit-topology.md) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](kinds/dc-power-flow.md) |
+| `"hydro-power"` | a small hydro plant gives at least a power at a flow, and so at its best flow | [Hydro power certificates](kinds/hydro-power.md) |
 | `"pv-string"` | a solar string stays below the inverter limit on the coldest day | [Solar string certificates](kinds/pv-string.md) |
 | `"storage"` | solar panels and a battery meet a demand | [Storage certificates](kinds/storage.md) |
+| `"transformer-efficiency"` | a transformer is at least a given efficiency at a load, and so at its best load | [Transformer efficiency certificates](kinds/transformer-efficiency.md) |
 
 ### Electronics, sensors and digital hardware
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"adc-resolution"` | an analogue-to-digital converter has a step at most a size, and every reading is within one step below the input | [ADC resolution certificates](kinds/adc-resolution.md) |
+| `"amdahl-speedup"` | a program speeds up at least by a factor on a number of processors | [Parallel speed-up certificates](kinds/amdahl-speedup.md) |
 | `"amplifier"` | the gain of an amplifier with feedback stays within limits | [Amplifier certificates](kinds/amplifier.md) |
 | `"divider"` | the output of a voltage divider stays in a window for every resistor value within tolerance | [Divider certificates](kinds/divider.md) |
+| `"gate-budget"` | a quantum circuit succeeds with at least a probability, and so does any shorter one | [Quantum gate error budget certificates](kinds/gate-budget.md) |
 | `"logic"` | two circuits of NAND gates give the same outputs | [Logic certificates](kinds/logic.md) |
 | `"logic-arithmetic"` | a netlist computes a formula over words of bits (for example a multiplier) | [Logic-arithmetic certificates](kinds/logic-arithmetic.md) |
 | `"logic-equivalence"` | two netlists give the same outputs and the same next state, for every input and every state | [Logic-equivalence certificates](kinds/logic-equivalence.md) |
@@ -441,10 +449,12 @@ The 304 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](kinds/containment.md) |
 | `"core-cooling"` | accident results respect the criteria of a country | [Core cooling certificates](kinds/core-cooling.md) |
+| `"cutoff-grade"` | rock of a grade pays for its processing, and so at any higher metal price | [Cut-off grade certificates](kinds/cutoff-grade.md) |
 | `"k-eff-bounds"` | the multiplication factor of a discrete reactor model lies in a bracket | [Multiplication factor certificates](kinds/k-eff-bounds.md) |
 | `"k-eff-validation"` | a calculation is subcritical, inside the range of its benchmarks | [Validation certificates](kinds/k-eff-validation.md) |
 | `"main-circuit"` | a main circuit in service respects the rule of a country | [Pressure equipment certificates](kinds/nuclear-steel.md) |
 | `"nuclear-steel"` | a steel respects the rule of a country | [Pressure equipment certificates](kinds/nuclear-steel.md) |
+| `"oxide-reduction"` | a reduction reaction can run at a temperature and at any higher one | [Oxide reduction certificates](kinds/oxide-reduction.md) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](kinds/radioactive-decay.md) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](kinds/steam-generator.md) |
 | `"worker-dose"` | monthly doses respect the limits for workers of a chosen country | [Worker dose certificates](kinds/worker-dose.md) |

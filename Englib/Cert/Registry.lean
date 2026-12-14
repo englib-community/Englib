@@ -37,8 +37,11 @@ public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.ScaffoldOxygen
 public import Englib.Cert.Biomedical.Stimulus
 public import Englib.Cert.Building.Clash
+public import Englib.Cert.Building.CrewDuration
+public import Englib.Cert.Building.EarnedValue
 public import Englib.Cert.Building.Egress
 public import Englib.Cert.Building.HeatLoss
+public import Englib.Cert.Building.LightingCount
 public import Englib.Cert.Building.ModelReferences
 public import Englib.Cert.Building.Quantities
 public import Englib.Cert.Building.Reverberation
@@ -133,16 +136,21 @@ public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
 public import Englib.Cert.Electrical.Cable.VoltageDrop
 public import Englib.Cert.Electrical.Circuits.Network
+public import Englib.Cert.Electrical.HydroPower
 public import Englib.Cert.Electrical.Power.ACGrid
 public import Englib.Cert.Electrical.Power.CircuitTopology
 public import Englib.Cert.Electrical.Power.DCPowerFlow
 public import Englib.Cert.Electrical.Power.Photovoltaic
 public import Englib.Cert.Electrical.Power.PowerFlow
 public import Englib.Cert.Electrical.Power.Storage
+public import Englib.Cert.Electrical.TransformerEfficiency
+public import Englib.Cert.Electronics.AdcResolution
+public import Englib.Cert.Electronics.Amdahl
 public import Englib.Cert.Electronics.Amplifier
 public import Englib.Cert.Electronics.Arithmetic
 public import Englib.Cert.Electronics.Divider
 public import Englib.Cert.Electronics.Equivalence
+public import Englib.Cert.Electronics.GateBudget
 public import Englib.Cert.Electronics.Logic
 public import Englib.Cert.Electronics.LogicLevels
 public import Englib.Cert.Electronics.Netlist
@@ -290,6 +298,7 @@ public import Englib.Cert.Practice.Testability
 public import Englib.Cert.Practice.ToolRoom
 public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Practice.UncertaintyBudget
+public import Englib.Cert.Resources.CutoffGrade
 public import Englib.Cert.Resources.Nuclear.Containment
 public import Englib.Cert.Resources.Nuclear.CoreCooling
 public import Englib.Cert.Resources.Nuclear.Decay
@@ -298,6 +307,7 @@ public import Englib.Cert.Resources.Nuclear.PressureEquipment
 public import Englib.Cert.Resources.Nuclear.SteamGenerator
 public import Englib.Cert.Resources.Nuclear.Validation
 public import Englib.Cert.Resources.Nuclear.WorkerDose
+public import Englib.Cert.Resources.OxideReduction
 
 /-!
 # Registry of certificate kinds
@@ -348,8 +358,11 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BiomedicalScaffoldOxygen.kinds,
   Englib.Cert.Kinds.BiomedicalStimulus.kinds,
   Englib.Cert.Kinds.BuildingClash.kinds,
+  Englib.Cert.Kinds.BuildingCrewDuration.kinds,
+  Englib.Cert.Kinds.BuildingEarnedValue.kinds,
   Englib.Cert.Kinds.BuildingEgress.kinds,
   Englib.Cert.Kinds.BuildingHeatLoss.kinds,
+  Englib.Cert.Kinds.BuildingLightingCount.kinds,
   Englib.Cert.Kinds.BuildingModelReferences.kinds,
   Englib.Cert.Kinds.BuildingQuantities.kinds,
   Englib.Cert.Kinds.BuildingReverberation.kinds,
@@ -444,16 +457,21 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreWater.kinds,
   Englib.Cert.Kinds.ElectricalCableVoltageDrop.kinds,
   Englib.Cert.Kinds.ElectricalCircuitsNetwork.kinds,
+  Englib.Cert.Kinds.ElectricalHydroPower.kinds,
   Englib.Cert.Kinds.ElectricalPowerACGrid.kinds,
   Englib.Cert.Kinds.ElectricalPowerCircuitTopology.kinds,
   Englib.Cert.Kinds.ElectricalPowerDCPowerFlow.kinds,
   Englib.Cert.Kinds.ElectricalPowerPhotovoltaic.kinds,
   Englib.Cert.Kinds.ElectricalPowerPowerFlow.kinds,
   Englib.Cert.Kinds.ElectricalPowerStorage.kinds,
+  Englib.Cert.Kinds.ElectricalTransformerEfficiency.kinds,
+  Englib.Cert.Kinds.ElectronicsAdcResolution.kinds,
+  Englib.Cert.Kinds.ElectronicsAmdahl.kinds,
   Englib.Cert.Kinds.ElectronicsAmplifier.kinds,
   Englib.Cert.Kinds.ElectronicsArithmetic.kinds,
   Englib.Cert.Kinds.ElectronicsDivider.kinds,
   Englib.Cert.Kinds.ElectronicsEquivalence.kinds,
+  Englib.Cert.Kinds.ElectronicsGateBudget.kinds,
   Englib.Cert.Kinds.ElectronicsLogic.kinds,
   Englib.Cert.Kinds.ElectronicsLogicLevels.kinds,
   Englib.Cert.Kinds.ElectronicsNetlist.kinds,
@@ -601,6 +619,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.PracticeToolRoom.kinds,
   Englib.Cert.Kinds.PracticeTradeOff.kinds,
   Englib.Cert.Kinds.PracticeUncertaintyBudget.kinds,
+  Englib.Cert.Kinds.ResourcesCutoffGrade.kinds,
   Englib.Cert.Kinds.ResourcesNuclearContainment.kinds,
   Englib.Cert.Kinds.ResourcesNuclearCoreCooling.kinds,
   Englib.Cert.Kinds.ResourcesNuclearDecay.kinds,
@@ -608,6 +627,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ResourcesNuclearPressureEquipment.kinds,
   Englib.Cert.Kinds.ResourcesNuclearSteamGenerator.kinds,
   Englib.Cert.Kinds.ResourcesNuclearValidation.kinds,
-  Englib.Cert.Kinds.ResourcesNuclearWorkerDose.kinds]
+  Englib.Cert.Kinds.ResourcesNuclearWorkerDose.kinds,
+  Englib.Cert.Kinds.ResourcesOxideReduction.kinds]
 
 end Englib.Cert
