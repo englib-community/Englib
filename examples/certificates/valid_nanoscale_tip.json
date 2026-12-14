@@ -1,0 +1,1 @@
+{"kind": "tunnel-current", "prefactor": {"num": 1000, "den": 1}, "decay": {"num": 10, "den": 1}, "gap": {"num": 1, "den": 2}, "maxCurrent": {"num": 1, "den": 20}}

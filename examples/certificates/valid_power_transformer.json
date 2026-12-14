@@ -1,0 +1,1 @@
+{"kind": "transformer-efficiency", "rated": {"num": 1000, "den": 1}, "ironLoss": {"num": 2, "den": 1}, "copperLoss": {"num": 10, "den": 1}, "load": {"num": 1, "den": 2}, "minEfficiency": {"num": 99, "den": 100}}

@@ -1,0 +1,1 @@
+{"kind": "trilateration", "aEast": {"num": 0, "den": 1}, "aNorth": {"num": 0, "den": 1}, "bEast": {"num": 100, "den": 1}, "bNorth": {"num": 0, "den": 1}, "cEast": {"num": 0, "den": 1}, "cNorth": {"num": 100, "den": 1}, "dA": {"num": 2500, "den": 1}, "dB": {"num": 6500, "den": 1}, "dC": {"num": 4500, "den": 1}, "x": {"num": 30, "den": 1}, "y": {"num": 40, "den": 1}}

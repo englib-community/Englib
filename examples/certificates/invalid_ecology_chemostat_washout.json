@@ -1,0 +1,1 @@
+{"kind": "chemostat-biomass", "muMax": {"num": 3, "den": 5}, "halfSaturation": {"num": 1, "den": 10}, "yield": {"num": 1, "den": 2}, "dilution": {"num": 6, "den": 10}, "feed": {"num": 10, "den": 1}, "minBiomass": {"num": 49, "den": 10}}

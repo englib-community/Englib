@@ -1,0 +1,1 @@
+{"kind": "forward-rate", "spot": {"num": 11, "den": 10}, "homeRate": {"num": 1, "den": 20}, "foreignRate": {"num": 6, "den": 100}, "low": {"num": 28, "den": 25}, "high": {"num": 113, "den": 100}}

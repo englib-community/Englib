@@ -1,0 +1,1 @@
+{"kind": "step-response", "gain": {"num": 2, "den": 1}, "step": {"num": 5, "den": 1}, "timeConstant": {"num": 120, "den": 1}, "time": {"num": 240, "den": 1}, "share": {"num": 19, "den": 20}}

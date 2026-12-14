@@ -1,0 +1,1 @@
+{"kind": "particle-diffusion", "boltzmann": {"num": 1380649, "den": 100000000000000000000000000000}, "temperature": {"num": 298, "den": 1}, "viscosity": {"num": 89, "den": 100000}, "radius": {"num": 1, "den": 10000000}, "minDiffusivity": {"num": 3, "den": 625000000000}}

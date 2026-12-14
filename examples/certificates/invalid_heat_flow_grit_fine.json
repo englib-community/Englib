@@ -1,0 +1,1 @@
+{"kind": "settling-capture", "extraDensity": {"num": 1650, "den": 1}, "gravity": {"num": 981, "den": 100}, "viscosity": {"num": 1, "den": 1000}, "diameter": {"num": 2, "den": 100000}, "depth": {"num": 3, "den": 1}, "length": {"num": 30, "den": 1}, "flowSpeed": {"num": 1, "den": 100}}

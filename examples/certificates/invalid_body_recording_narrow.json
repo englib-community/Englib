@@ -1,0 +1,1 @@
+{"kind": "heart-rate-range", "intervals": [{"num": 4, "den": 5}, {"num": 41, "den": 50}, {"num": 79, "den": 100}, {"num": 17, "den": 20}, {"num": 39, "den": 50}], "minRate": {"num": 60, "den": 1}, "maxRate": {"num": 75, "den": 1}}

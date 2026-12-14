@@ -1,0 +1,1 @@
+{"kind": "brake-power", "resistance": {"num": 300, "den": 1}, "speed": {"num": 36, "den": 5}, "hull": {"num": 21, "den": 20}, "openWater": {"num": 3, "den": 5}, "rotative": {"num": 1, "den": 1}, "shaft": {"num": 49, "den": 50}, "installed": {"num": 3600, "den": 1}}

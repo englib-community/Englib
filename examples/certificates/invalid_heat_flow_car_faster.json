@@ -1,0 +1,1 @@
+{"kind": "drag-power", "density": {"num": 6, "den": 5}, "dragCoefficient": {"num": 3, "den": 10}, "area": {"num": 11, "den": 5}, "speed": {"num": 40, "den": 1}, "maxPower": {"num": 11000, "den": 1}}

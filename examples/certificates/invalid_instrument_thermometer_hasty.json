@@ -1,0 +1,1 @@
+{"kind": "instrument-lag", "timeConstant": {"num": 5, "den": 1}, "initialError": {"num": 50, "den": 1}, "time": {"num": 20, "den": 1}, "tolerance": {"num": 1, "den": 5}}

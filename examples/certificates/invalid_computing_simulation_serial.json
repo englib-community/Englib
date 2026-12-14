@@ -1,0 +1,1 @@
+{"kind": "amdahl-speedup", "parallel": {"num": 9, "den": 10}, "processors": {"num": 16, "den": 1}, "minSpeedup": {"num": 9, "den": 1}}

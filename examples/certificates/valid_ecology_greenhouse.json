@@ -1,0 +1,1 @@
+{"kind": "pest-balance", "growth": {"num": 1, "den": 2}, "attack": {"num": 1, "den": 50}, "conversion": {"num": 1, "den": 10}, "death": {"num": 1, "den": 10}, "maxPest": {"num": 60, "den": 1}}
