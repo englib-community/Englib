@@ -6,24 +6,36 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
+public import Englib.Cert.Aerospace.Escape
+public import Englib.Cert.Aerospace.GlideReach
 public import Englib.Cert.Aerospace.Range
+public import Englib.Cert.Aerospace.RocketDeltaV
 public import Englib.Cert.Aerospace.Stagnation
 public import Englib.Cert.Aerospace.StallSpeed
 public import Englib.Cert.Aerospace.ThinWall
 public import Englib.Cert.Aerospace.Transfer
+public import Englib.Cert.Aerospace.TrueAirspeed
 public import Englib.Cert.Aerospace.WeightBalance
 public import Englib.Cert.Automotive.Braking
 public import Englib.Cert.Automotive.Cornering
 public import Englib.Cert.Automotive.Electric
+public import Englib.Cert.Automotive.EngineEfficiency
 public import Englib.Cert.Automotive.Following
 public import Englib.Cert.Automotive.Grade
 public import Englib.Cert.Automotive.RoadLoad
+public import Englib.Cert.Automotive.Speedometer
+public import Englib.Cert.Automotive.TieMass
+public import Englib.Cert.Automotive.Tractive
+public import Englib.Cert.Biomedical.CardiacOutput
 public import Englib.Cert.Biomedical.Dilution
 public import Englib.Cert.Biomedical.Dosing
 public import Englib.Cert.Biomedical.Echo
+public import Englib.Cert.Biomedical.HeartRateRange
 public import Englib.Cert.Biomedical.Infusion
+public import Englib.Cert.Biomedical.Muscle
 public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.ScaffoldOxygen
+public import Englib.Cert.Biomedical.Stimulus
 public import Englib.Cert.Building.Clash
 public import Englib.Cert.Building.Egress
 public import Englib.Cert.Building.HeatLoss
@@ -31,12 +43,16 @@ public import Englib.Cert.Building.ModelReferences
 public import Englib.Cert.Building.Quantities
 public import Englib.Cert.Building.Reverberation
 public import Englib.Cert.Building.Ventilation
+public import Englib.Cert.Chemical.CaptureIntensity
+public import Englib.Cert.Chemical.CombustionAir
 public import Englib.Cert.Chemical.Distillation
 public import Englib.Cert.Chemical.Equilibrium
 public import Englib.Cert.Chemical.FlameTemperature
 public import Englib.Cert.Chemical.Flash
 public import Englib.Cert.Chemical.PackedBed
 public import Englib.Cert.Chemical.Reactor
+public import Englib.Cert.Chemical.StepResponse
+public import Englib.Cert.Chemical.TreatmentTrain
 public import Englib.Cert.Civil.Beam.Design
 public import Englib.Cert.Civil.Cable.Cable
 public import Englib.Cert.Civil.Concrete.Interaction
@@ -51,9 +67,13 @@ public import Englib.Cert.Civil.Seismic.Storeys
 public import Englib.Cert.Civil.Timber.Joist
 public import Englib.Cert.Civil.Truss.Design
 public import Englib.Cert.Civil.Truss.Stability
+public import Englib.Cert.Communications.DiffusionTime
+public import Englib.Cert.Communications.Eirp
 public import Englib.Cert.Communications.ErlangB
+public import Englib.Cert.Communications.FarField
 public import Englib.Cert.Communications.FibreLink
 public import Englib.Cert.Communications.Nyquist
+public import Englib.Cert.Communications.OrbitPeriod
 public import Englib.Cert.Communications.Radio
 public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Communications.Window
@@ -128,10 +148,14 @@ public import Englib.Cert.Electronics.LogicLevels
 public import Englib.Cert.Electronics.Netlist
 public import Englib.Cert.Electronics.Property
 public import Englib.Cert.Environmental.EnergyPayback
+public import Englib.Cert.Environmental.FuelCo2
 public import Englib.Cert.Environmental.HazardQuotient
 public import Englib.Cert.Environmental.Landfill
+public import Englib.Cert.Environmental.OxygenSag
+public import Englib.Cert.Environmental.PlanetTemperature
 public import Englib.Cert.Environmental.Plume
 public import Englib.Cert.Environmental.Recycling
+public import Englib.Cert.Environmental.RecyclingCap
 public import Englib.Cert.Environmental.Runoff
 public import Englib.Cert.EnvironmentalBiotech.Biogas
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
@@ -142,21 +166,29 @@ public import Englib.Cert.EnvironmentalBiotech.LightDepth
 public import Englib.Cert.Finance.Bond
 public import Englib.Cert.Finance.BreakEven
 public import Englib.Cert.Finance.CapitalRatio
+public import Englib.Cert.Finance.CarbonAbatement
 public import Englib.Cert.Finance.CashFlow
 public import Englib.Cert.Finance.Endowment
+public import Englib.Cert.Finance.ForwardRate
+public import Englib.Cert.Finance.InsurancePool
 public import Englib.Cert.Finance.Loan
+public import Englib.Cert.Finance.SavingsGoal
 public import Englib.Cert.FluidThermal.Fluid.Pump
 public import Englib.Cert.FluidThermal.Fluid.Turbulent
 public import Englib.Cert.FluidThermal.Fluid.Venturi
 public import Englib.Cert.FluidThermal.Fluid.VortexShedding
 public import Englib.Cert.FluidThermal.Heat.HeatExchanger
 public import Englib.Cert.FluidThermal.Heat.Insulation
+public import Englib.Cert.Geomatic.ClockBias
 public import Englib.Cert.Geomatic.Contour
 public import Englib.Cert.Geomatic.GroundSample
 public import Englib.Cert.Geomatic.Helmert
 public import Englib.Cert.Geomatic.Levelling
+public import Englib.Cert.Geomatic.MapArea
 public import Englib.Cert.Geomatic.Shoelace
+public import Englib.Cert.Geomatic.SlopeReduction
 public import Englib.Cert.Geomatic.Traverse
+public import Englib.Cert.Geomatic.Trilateration
 public import Englib.Cert.IndustrialBiotech.Aeration
 public import Englib.Cert.IndustrialBiotech.Enzyme
 public import Englib.Cert.IndustrialBiotech.Fermenter
@@ -253,24 +285,36 @@ namespace Englib.Cert
 
 /-- Every certificate kind of every checker module, with its handler and help lines. -/
 def allKinds : List KindEntry := List.flatten [
+  Englib.Cert.Kinds.AerospaceEscape.kinds,
+  Englib.Cert.Kinds.AerospaceGlideReach.kinds,
   Englib.Cert.Kinds.AerospaceRange.kinds,
+  Englib.Cert.Kinds.AerospaceRocketDeltaV.kinds,
   Englib.Cert.Kinds.AerospaceStagnation.kinds,
   Englib.Cert.Kinds.AerospaceStallSpeed.kinds,
   Englib.Cert.Kinds.AerospaceThinWall.kinds,
   Englib.Cert.Kinds.AerospaceTransfer.kinds,
+  Englib.Cert.Kinds.AerospaceTrueAirspeed.kinds,
   Englib.Cert.Kinds.AerospaceWeightBalance.kinds,
   Englib.Cert.Kinds.AutomotiveBraking.kinds,
   Englib.Cert.Kinds.AutomotiveCornering.kinds,
   Englib.Cert.Kinds.AutomotiveElectric.kinds,
+  Englib.Cert.Kinds.AutomotiveEngineEfficiency.kinds,
   Englib.Cert.Kinds.AutomotiveFollowing.kinds,
   Englib.Cert.Kinds.AutomotiveGrade.kinds,
   Englib.Cert.Kinds.AutomotiveRoadLoad.kinds,
+  Englib.Cert.Kinds.AutomotiveSpeedometer.kinds,
+  Englib.Cert.Kinds.AutomotiveTieMass.kinds,
+  Englib.Cert.Kinds.AutomotiveTractive.kinds,
+  Englib.Cert.Kinds.BiomedicalCardiacOutput.kinds,
   Englib.Cert.Kinds.BiomedicalDilution.kinds,
   Englib.Cert.Kinds.BiomedicalDosing.kinds,
   Englib.Cert.Kinds.BiomedicalEcho.kinds,
+  Englib.Cert.Kinds.BiomedicalHeartRateRange.kinds,
   Englib.Cert.Kinds.BiomedicalInfusion.kinds,
+  Englib.Cert.Kinds.BiomedicalMuscle.kinds,
   Englib.Cert.Kinds.BiomedicalRamp.kinds,
   Englib.Cert.Kinds.BiomedicalScaffoldOxygen.kinds,
+  Englib.Cert.Kinds.BiomedicalStimulus.kinds,
   Englib.Cert.Kinds.BuildingClash.kinds,
   Englib.Cert.Kinds.BuildingEgress.kinds,
   Englib.Cert.Kinds.BuildingHeatLoss.kinds,
@@ -278,12 +322,16 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BuildingQuantities.kinds,
   Englib.Cert.Kinds.BuildingReverberation.kinds,
   Englib.Cert.Kinds.BuildingVentilation.kinds,
+  Englib.Cert.Kinds.ChemicalCaptureIntensity.kinds,
+  Englib.Cert.Kinds.ChemicalCombustionAir.kinds,
   Englib.Cert.Kinds.ChemicalDistillation.kinds,
   Englib.Cert.Kinds.ChemicalEquilibrium.kinds,
   Englib.Cert.Kinds.ChemicalFlameTemperature.kinds,
   Englib.Cert.Kinds.ChemicalFlash.kinds,
   Englib.Cert.Kinds.ChemicalPackedBed.kinds,
   Englib.Cert.Kinds.ChemicalReactor.kinds,
+  Englib.Cert.Kinds.ChemicalStepResponse.kinds,
+  Englib.Cert.Kinds.ChemicalTreatmentTrain.kinds,
   Englib.Cert.Kinds.CivilBeamDesign.kinds,
   Englib.Cert.Kinds.CivilCableCable.kinds,
   Englib.Cert.Kinds.CivilConcreteInteraction.kinds,
@@ -298,9 +346,13 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CivilTimberJoist.kinds,
   Englib.Cert.Kinds.CivilTrussDesign.kinds,
   Englib.Cert.Kinds.CivilTrussStability.kinds,
+  Englib.Cert.Kinds.CommunicationsDiffusionTime.kinds,
+  Englib.Cert.Kinds.CommunicationsEirp.kinds,
   Englib.Cert.Kinds.CommunicationsErlangB.kinds,
+  Englib.Cert.Kinds.CommunicationsFarField.kinds,
   Englib.Cert.Kinds.CommunicationsFibreLink.kinds,
   Englib.Cert.Kinds.CommunicationsNyquist.kinds,
+  Englib.Cert.Kinds.CommunicationsOrbitPeriod.kinds,
   Englib.Cert.Kinds.CommunicationsRadio.kinds,
   Englib.Cert.Kinds.CommunicationsRouting.kinds,
   Englib.Cert.Kinds.CommunicationsWindow.kinds,
@@ -375,10 +427,14 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ElectronicsNetlist.kinds,
   Englib.Cert.Kinds.ElectronicsProperty.kinds,
   Englib.Cert.Kinds.EnvironmentalEnergyPayback.kinds,
+  Englib.Cert.Kinds.EnvironmentalFuelCo2.kinds,
   Englib.Cert.Kinds.EnvironmentalHazardQuotient.kinds,
   Englib.Cert.Kinds.EnvironmentalLandfill.kinds,
+  Englib.Cert.Kinds.EnvironmentalOxygenSag.kinds,
+  Englib.Cert.Kinds.EnvironmentalPlanetTemperature.kinds,
   Englib.Cert.Kinds.EnvironmentalPlume.kinds,
   Englib.Cert.Kinds.EnvironmentalRecycling.kinds,
+  Englib.Cert.Kinds.EnvironmentalRecyclingCap.kinds,
   Englib.Cert.Kinds.EnvironmentalRunoff.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiogas.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBioremediation.kinds,
@@ -389,21 +445,29 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FinanceBond.kinds,
   Englib.Cert.Kinds.FinanceBreakEven.kinds,
   Englib.Cert.Kinds.FinanceCapitalRatio.kinds,
+  Englib.Cert.Kinds.FinanceCarbonAbatement.kinds,
   Englib.Cert.Kinds.FinanceCashFlow.kinds,
   Englib.Cert.Kinds.FinanceEndowment.kinds,
+  Englib.Cert.Kinds.FinanceForwardRate.kinds,
+  Englib.Cert.Kinds.FinanceInsurancePool.kinds,
   Englib.Cert.Kinds.FinanceLoan.kinds,
+  Englib.Cert.Kinds.FinanceSavingsGoal.kinds,
   Englib.Cert.Kinds.FluidThermalFluidPump.kinds,
   Englib.Cert.Kinds.FluidThermalFluidTurbulent.kinds,
   Englib.Cert.Kinds.FluidThermalFluidVenturi.kinds,
   Englib.Cert.Kinds.FluidThermalFluidVortexShedding.kinds,
   Englib.Cert.Kinds.FluidThermalHeatHeatExchanger.kinds,
   Englib.Cert.Kinds.FluidThermalHeatInsulation.kinds,
+  Englib.Cert.Kinds.GeomaticClockBias.kinds,
   Englib.Cert.Kinds.GeomaticContour.kinds,
   Englib.Cert.Kinds.GeomaticGroundSample.kinds,
   Englib.Cert.Kinds.GeomaticHelmert.kinds,
   Englib.Cert.Kinds.GeomaticLevelling.kinds,
+  Englib.Cert.Kinds.GeomaticMapArea.kinds,
   Englib.Cert.Kinds.GeomaticShoelace.kinds,
+  Englib.Cert.Kinds.GeomaticSlopeReduction.kinds,
   Englib.Cert.Kinds.GeomaticTraverse.kinds,
+  Englib.Cert.Kinds.GeomaticTrilateration.kinds,
   Englib.Cert.Kinds.IndustrialBiotechAeration.kinds,
   Englib.Cert.Kinds.IndustrialBiotechEnzyme.kinds,
   Englib.Cert.Kinds.IndustrialBiotechFermenter.kinds,

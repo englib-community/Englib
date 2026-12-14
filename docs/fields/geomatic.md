@@ -13,4 +13,5 @@
 | `Geomatic.Satellite` | satellite positioning | clock error cancels in differences |
 | `Geomatic.Scale` | map scale | **at scale 1 : `S`, lengths grow by `S` and areas by `S²`** |
 | `Geomatic.Shoelace` | area of a parcel from its corners (shoelace) | **moving the parcel does not change its area** |
+| `Geomatic.SlopeDistance` | reducing a slope distance to the horizontal | **the horizontal distance is `√(s² − h²)`**, never longer than the slope distance |
 | `Geomatic.Traverse` | closing a traverse (Bowditch rule) | **after the Bowditch correction, the legs of a traverse sum to zero** |

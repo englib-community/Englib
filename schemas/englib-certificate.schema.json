@@ -35,14 +35,19 @@
         "cantilever-frequency",
         "capacity",
         "capital-ratio",
+        "capture-intensity",
+        "carbon-abatement",
+        "cardiac-output",
         "cash-flow",
         "chemical-equilibrium",
         "chip-yield",
         "circuit",
         "circuit-topology",
         "clash",
+        "clock-bias",
         "column",
         "combinations",
+        "combustion-air",
         "composite-modulus",
         "compost",
         "concrete-section",
@@ -66,6 +71,7 @@
         "derating",
         "design-code",
         "detection-limit",
+        "diffusion-time",
         "dimension-chain",
         "divider",
         "dlti-bounded-real",
@@ -89,13 +95,17 @@
         "dt-sos-lyapunov",
         "dye-dilution",
         "egress-width",
+        "eirp-limit",
         "end-of-life",
         "endowment-spending",
         "energy-payback",
+        "engine-efficiency",
         "enzyme-rate",
         "equations",
         "erlang",
+        "escape-speed",
         "ev-range",
+        "far-field",
         "fatigue",
         "fault-spread",
         "fault-tree",
@@ -114,17 +124,22 @@
         "footing",
         "forced-vibration",
         "formula-cases",
+        "forward-rate",
         "frame",
         "frequency-bands",
+        "fuel-co2",
         "gas-heating",
+        "glide-reach",
         "grade",
         "ground-sample",
         "hazard",
+        "heart-rate-range",
         "heat-exchanger",
         "heat-loss",
         "helmert-fit",
         "hull-girder",
         "infusion-dose",
+        "insurance-pool",
         "irrigation",
         "joint-group",
         "joists",
@@ -148,6 +163,7 @@
         "lp-optimal",
         "machines",
         "main-circuit",
+        "map-area",
         "mass-sensor",
         "measurement-uncertainty",
         "mix-ups",
@@ -155,10 +171,13 @@
         "mode-frequencies",
         "model-references",
         "motion-profile",
+        "muscle-force",
         "nuclear-steel",
         "nyquist-rate",
         "operating-range",
+        "orbit-period",
         "orbit-transfer",
+        "oxygen-sag",
         "packed-bed",
         "parcel-area",
         "pcr",
@@ -166,6 +185,7 @@
         "pipe-insulation",
         "pipe-loss",
         "pipe-network",
+        "planet-temperature",
         "plastic-collapse",
         "plate-error",
         "plume-ground",
@@ -181,6 +201,7 @@
         "rc-interaction",
         "reactor-conversion",
         "recycling",
+        "recycling-cap",
         "remediation",
         "requirements",
         "response-time-jitter",
@@ -190,10 +211,12 @@
         "risk-reserve",
         "road-power",
         "robust",
+        "rocket-delta-v",
         "root",
         "route",
         "runoff",
         "sampling",
+        "savings-goal",
         "scaffold",
         "schedule",
         "servo-tracking",
@@ -201,19 +224,24 @@
         "silo-pressure",
         "single-points",
         "sliding-mode",
+        "slope-reduction",
         "sos-lyapunov",
         "sos-region",
         "space-frame",
         "spanner-swing",
         "spares",
         "sparse-system",
+        "speedometer-error",
         "sprayer",
         "spring",
         "stagnation-temperature",
         "stall",
         "static-equilibrium",
         "steam-generator",
+        "step-response",
         "sterilization",
+        "stiff-tie-mass",
+        "stimulus-current",
         "storage",
         "storeys",
         "testability",
@@ -222,11 +250,15 @@
         "tool-room",
         "tools",
         "torsion-box",
+        "tractive-force",
         "trade-off",
         "trajectory",
         "traverse",
+        "treatment-train",
         "tri-error",
+        "trilateration",
         "trim-change",
+        "true-airspeed",
         "truss-design",
         "truss-equilibrium",
         "truss-stability",
@@ -678,6 +710,51 @@
         ],
         "properties": {
           "kind": {
+            "const": "capture-intensity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "capture-intensity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "carbon-abatement"
+          }
+        }
+      },
+      "then": {
+        "$ref": "carbon-abatement.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cardiac-output"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cardiac-output.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "cash-flow"
           }
         }
@@ -768,6 +845,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "clock-bias"
+          }
+        }
+      },
+      "then": {
+        "$ref": "clock-bias.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "column"
           }
         }
@@ -789,6 +881,21 @@
       },
       "then": {
         "$ref": "combinations.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "combustion-air"
+          }
+        }
+      },
+      "then": {
+        "$ref": "combustion-air.schema.json"
       }
     },
     {
@@ -1143,6 +1250,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "diffusion-time"
+          }
+        }
+      },
+      "then": {
+        "$ref": "diffusion-time.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "dimension-chain"
           }
         }
@@ -1488,6 +1610,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "eirp-limit"
+          }
+        }
+      },
+      "then": {
+        "$ref": "eirp-limit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "end-of-life"
           }
         }
@@ -1524,6 +1661,21 @@
       },
       "then": {
         "$ref": "energy-payback.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "engine-efficiency"
+          }
+        }
+      },
+      "then": {
+        "$ref": "engine-efficiency.schema.json"
       }
     },
     {
@@ -1578,12 +1730,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "escape-speed"
+          }
+        }
+      },
+      "then": {
+        "$ref": "escape-speed.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "ev-range"
           }
         }
       },
       "then": {
         "$ref": "ev-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "far-field"
+          }
+        }
+      },
+      "then": {
+        "$ref": "far-field.schema.json"
       }
     },
     {
@@ -1863,6 +2045,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "forward-rate"
+          }
+        }
+      },
+      "then": {
+        "$ref": "forward-rate.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "frame"
           }
         }
@@ -1893,12 +2090,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "fuel-co2"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fuel-co2.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "gas-heating"
           }
         }
       },
       "then": {
         "$ref": "gas-heating.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "glide-reach"
+          }
+        }
+      },
+      "then": {
+        "$ref": "glide-reach.schema.json"
       }
     },
     {
@@ -1944,6 +2171,21 @@
       },
       "then": {
         "$ref": "hazard.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "heart-rate-range"
+          }
+        }
+      },
+      "then": {
+        "$ref": "heart-rate-range.schema.json"
       }
     },
     {
@@ -2019,6 +2261,21 @@
       },
       "then": {
         "$ref": "infusion-dose.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "insurance-pool"
+          }
+        }
+      },
+      "then": {
+        "$ref": "insurance-pool.schema.json"
       }
     },
     {
@@ -2373,6 +2630,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "map-area"
+          }
+        }
+      },
+      "then": {
+        "$ref": "map-area.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "mass-sensor"
           }
         }
@@ -2478,6 +2750,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "muscle-force"
+          }
+        }
+      },
+      "then": {
+        "$ref": "muscle-force.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "nuclear-steel"
           }
         }
@@ -2523,12 +2810,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "orbit-period"
+          }
+        }
+      },
+      "then": {
+        "$ref": "orbit-period.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "orbit-transfer"
           }
         }
       },
       "then": {
         "$ref": "orbit-transfer.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "oxygen-sag"
+          }
+        }
+      },
+      "then": {
+        "$ref": "oxygen-sag.schema.json"
       }
     },
     {
@@ -2634,6 +2951,21 @@
       },
       "then": {
         "$ref": "pipe-network.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "planet-temperature"
+          }
+        }
+      },
+      "then": {
+        "$ref": "planet-temperature.schema.json"
       }
     },
     {
@@ -2868,6 +3200,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "recycling-cap"
+          }
+        }
+      },
+      "then": {
+        "$ref": "recycling-cap.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "remediation"
           }
         }
@@ -3003,6 +3350,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "rocket-delta-v"
+          }
+        }
+      },
+      "then": {
+        "$ref": "rocket-delta-v.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "root"
           }
         }
@@ -3054,6 +3416,21 @@
       },
       "then": {
         "$ref": "sampling.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "savings-goal"
+          }
+        }
+      },
+      "then": {
+        "$ref": "savings-goal.schema.json"
       }
     },
     {
@@ -3168,6 +3545,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "slope-reduction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "slope-reduction.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "sos-lyapunov"
           }
         }
@@ -3249,6 +3641,21 @@
       },
       "then": {
         "$ref": "sparse-system.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "speedometer-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "speedometer-error.schema.json"
       }
     },
     {
@@ -3348,12 +3755,57 @@
         ],
         "properties": {
           "kind": {
+            "const": "step-response"
+          }
+        }
+      },
+      "then": {
+        "$ref": "step-response.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "sterilization"
           }
         }
       },
       "then": {
         "$ref": "sterilization.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "stiff-tie-mass"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stiff-tie-mass.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "stimulus-current"
+          }
+        }
+      },
+      "then": {
+        "$ref": "stimulus-current.schema.json"
       }
     },
     {
@@ -3483,6 +3935,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "tractive-force"
+          }
+        }
+      },
+      "then": {
+        "$ref": "tractive-force.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "trade-off"
           }
         }
@@ -3528,6 +3995,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "treatment-train"
+          }
+        }
+      },
+      "then": {
+        "$ref": "treatment-train.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "tri-error"
           }
         }
@@ -3543,12 +4025,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "trilateration"
+          }
+        }
+      },
+      "then": {
+        "$ref": "trilateration.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "trim-change"
           }
         }
       },
       "then": {
         "$ref": "trim-change.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "true-airspeed"
+          }
+        }
+      },
+      "then": {
+        "$ref": "true-airspeed.schema.json"
       }
     },
     {

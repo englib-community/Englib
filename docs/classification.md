@@ -28,7 +28,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 28 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
-| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 10 |
+| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 11 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 19 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
@@ -234,7 +234,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401303 Navigation and position fixing | `Geomatic.Position` |
 | 401304 Photogrammetry and remote sensing | `Geomatic.Photogrammetry` |
 | 401305 Satellite-based positioning | `Geomatic.Satellite` |
-| 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Levelling`, `Geomatic.Traverse` |
+| 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Levelling`, `Geomatic.SlopeDistance`, `Geomatic.Traverse` |
 | 401399 Geomatic engineering not elsewhere classified | `Geomatic.Helmert` |
 
 ## 4014 Manufacturing engineering

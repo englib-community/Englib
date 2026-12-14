@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 240 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 272 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -69,10 +69,14 @@ The 240 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"breguet-range"` | an aircraft in cruise flies at least a given distance (Breguet range) | [Aircraft range certificates](kinds/breguet-range.md) |
+| `"escape-speed"` | a body moving at a speed at a distance from a planet escapes it, and so from any greater distance | [Escape speed certificates](kinds/escape-speed.md) |
+| `"glide-reach"` | an aircraft without power reaches a landing site from a height, and from any greater height | [Glide reach certificates](kinds/glide-reach.md) |
 | `"orbit-transfer"` | the two-burn (Hohmann) transfer between two round orbits needs at most the push available | [Orbit transfer certificates](kinds/orbit-transfer.md) |
+| `"rocket-delta-v"` | a rocket stage gains at least a speed while its mass falls from one value to another | [Rocket Δv certificates](kinds/rocket-delta-v.md) |
 | `"stagnation-temperature"` | the air stopped on the nose of a vehicle stays at or below a temperature, at every Mach number up to the one given | [Stagnation temperature certificates](kinds/stagnation-temperature.md) |
 | `"stall"` | a speed is above the stall speed | [Stall certificates](kinds/stall.md) |
 | `"torsion-box"` | the shear stress in a closed thin-walled section under torque is within an allowed stress | [Torsion box certificates](kinds/torsion-box.md) |
+| `"true-airspeed"` | the true airspeed stays at most a limit, at this air density and in any denser air | [True airspeed certificates](kinds/true-airspeed.md) |
 | `"weight-balance"` | a loaded aircraft is within its mass and centre of gravity limits | [Weight and balance certificates](kinds/weight-balance.md) |
 
 ### Automotive engineering
@@ -81,10 +85,14 @@ The 240 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"braking"` | a car stops within a free distance | [Braking certificates](kinds/braking.md) |
 | `"cornering"` | a car takes a flat curve at a given speed without sliding and without tipping | [Cornering certificates](kinds/cornering.md) |
+| `"engine-efficiency"` | an engine has at least an efficiency, and so does any engine burning less fuel per kWh | [Engine efficiency certificates](kinds/engine-efficiency.md) |
 | `"ev-range"` | an electric car goes at least a given distance on one charge, at a steady speed and every lower one | [Electric car range certificates](kinds/ev-range.md) |
 | `"following"` | a car behind stops before the car in front does | [Following certificates](kinds/following.md) |
 | `"grade"` | a vehicle can climb a grade | [Grade certificates](kinds/grade.md) |
 | `"road-power"` | a vehicle holds a speed on a level road with the power available at its wheels | [Road power certificates](kinds/road-power.md) |
+| `"speedometer-error"` | with tyres of another diameter, the true speed stays at most a limit whenever the speedometer shows at most a speed | [Speedometer error certificates](kinds/speedometer-error.md) |
+| `"stiff-tie-mass"` | a tie with a given stiffness weighs at most a mass, in this material and in any with a lower density-to-modulus ratio | [Stiff tie mass certificates](kinds/stiff-tie-mass.md) |
+| `"tractive-force"` | an engine torque through a gear ratio pushes the vehicle with at least a force at the wheels, and so with any higher ratio | [Tractive force certificates](kinds/tractive-force.md) |
 
 ### Banking, finance and investment
 
@@ -93,19 +101,27 @@ The 240 kinds, by the field of the module that checks them. Each page gives the 
 | `"bond-price"` | a bond is worth at least a given price at a yield, and at any lower yield | [Bond price certificates](kinds/bond-price.md) |
 | `"break-even"` | a planned quantity makes no loss | [Break-even certificates](kinds/break-even.md) |
 | `"capital-ratio"` | a bank's capital is at least a minimum share of its risk-weighted assets | [Capital ratio certificates](kinds/capital-ratio.md) |
+| `"carbon-abatement"` | a project that avoids CO₂ pays for itself at a carbon price, and at any higher price | [Carbon abatement certificates](kinds/carbon-abatement.md) |
 | `"cash-flow"` | exact NPV; an IRR lies in a bracket (unique for conventional cash flows) | [Cash-flow certificates](kinds/cash-flow.md) |
 | `"endowment-spending"` | a fund growing by `g` a year and spending a share `s` each year keeps its value | [Endowment spending certificates](kinds/endowment-spending.md) |
+| `"forward-rate"` | the forward exchange rate given by interest rate parity lies in a range | [Forward exchange rate certificates](kinds/forward-rate.md) |
+| `"insurance-pool"` | a pool of independent policies keeps the variance of the average loss at most a value, and so does any larger pool | [Insurance pool certificates](kinds/insurance-pool.md) |
 | `"loan"` | equal payments repay a loan in time | [Loan certificates](kinds/loan.md) |
+| `"savings-goal"` | a sum invested at a compound rate reaches a goal after a number of periods, and so at any higher rate | [Savings goal certificates](kinds/savings-goal.md) |
 
 ### Biomedical engineering
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"cardiac-output"` | the blood flow is at least a value, from the oxygen used and the oxygen in arterial and venous blood | [Cardiac output certificates](kinds/cardiac-output.md) |
 | `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](kinds/dosing.md) |
 | `"dye-dilution"` | a flow measured by indicator dilution (cardiac output, river discharge) is between two values | [Indicator dilution certificates](kinds/dye-dilution.md) |
+| `"heart-rate-range"` | every beat of a recording has a rate inside a range | [Heart rate range certificates](kinds/heart-rate-range.md) |
 | `"infusion-dose"` | an infusion pump set to a rate gives, over a time, a dose between two values | [Infusion dose certificates](kinds/infusion-dose.md) |
+| `"muscle-force"` | holding a weight needs at most a muscle force, and the joint carries at most that force less the weight | [Muscle force certificates](kinds/muscle-force.md) |
 | `"ramp"` | a ramp is no steeper than allowed | [Ramp certificates](kinds/ramp.md) |
 | `"scaffold"` | oxygen reaches every cell of a scaffold fed from one face | [Scaffold certificates](kinds/scaffold.md) |
+| `"stimulus-current"` | a stimulator reaches the threshold of a nerve or muscle within its current limit, with a pulse width and every longer one | [Nerve stimulus certificates](kinds/stimulus-current.md) |
 | `"ultrasound-echo"` | at the border of two materials at most a given share of the ultrasound energy is sent back | [Ultrasound echo certificates](kinds/ultrasound-echo.md) |
 
 ### Building
@@ -124,12 +140,16 @@ The 240 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"capture-intensity"` | a power plant with carbon capture emits at most a mass of CO₂ per useful MWh, and so with any larger captured share | [Carbon capture intensity certificates](kinds/capture-intensity.md) |
 | `"chemical-equilibrium"` | a chemical reaction stops inside a bracket | [Chemical equilibrium certificates](kinds/chemical-equilibrium.md) |
 | `"column"` | a distillation column has enough ideal stages | [Column certificates](kinds/column.md) |
+| `"combustion-air"` | a burner supplies at least a given ratio of the oxygen needed to burn a fuel completely, so oxygen is left over | [Combustion air certificates](kinds/combustion-air.md) |
 | `"flame-temperature"` | the adiabatic flame temperature of a fuel burnt completely in air lies between two temperatures | [Flame temperature certificates](kinds/flame-temperature.md) |
 | `"flash"` | the share of vapour of a mixture lies in a bracket | [Flash certificates](kinds/flash.md) |
 | `"packed-bed"` | a fluid crossing a bed of particles loses at most a given pressure (Ergun) | [Packed bed pressure drop certificates](kinds/packed-bed.md) |
 | `"reactor-conversion"` | stirred tanks in a row, or a tube, convert at least a share of a reactant (first order reaction) | [Reactor conversion certificates](kinds/reactor-conversion.md) |
+| `"step-response"` | a first-order process has made at least a share of its change a time after a step, and at every later time | [First-order step response certificates](kinds/step-response.md) |
+| `"treatment-train"` | stages of treatment in series remove at least a share of a contaminant | [Treatment train certificates](kinds/treatment-train.md) |
 
 ### Civil engineering
 
@@ -155,10 +175,14 @@ The 240 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"diffusion-time"` | molecules sent as a message cover a distance within a time, and so every shorter distance | [Molecular message time certificates](kinds/diffusion-time.md) |
+| `"eirp-limit"` | a transmitter with its antenna radiates at most a limit of EIRP, and so at any lower power | [EIRP limit certificates](kinds/eirp-limit.md) |
 | `"erlang"` | enough lines: the share of blocked calls stays below a target | [Erlang certificates](kinds/erlang.md) |
+| `"far-field"` | a point lies in the far field of an antenna, and so does every point farther away | [Far-field distance certificates](kinds/far-field.md) |
 | `"fibre"` | an optical fibre link delivers enough light, with a margin | [Fibre certificates](kinds/fibre.md) |
 | `"link-window"` | a data link with a sliding window is busy at least a given share of the time | [Sliding window certificates](kinds/link-window.md) |
 | `"nyquist-rate"` | a channel of a given bandwidth carries a bit rate with `2ᵏ` signal levels (Nyquist) | [Bit rate certificates](kinds/nyquist-rate.md) |
+| `"orbit-period"` | a satellite on a circular orbit of a given radius goes round in at most a time | [Orbit period certificates](kinds/orbit-period.md) |
 | `"radio-link"` | a free-space radio link delivers at least the receiver's sensitivity times a margin, at a distance and every shorter one | [Radio link certificates](kinds/radio-link.md) |
 | `"route"` | no route between two places is shorter | [Route certificates](kinds/route.md) |
 
@@ -259,10 +283,14 @@ The 240 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"energy-payback"` | a device pays back the energy spent to make it within a time, and returns at least a multiple of it over its life | [Energy payback certificates](kinds/energy-payback.md) |
+| `"fuel-co2"` | burning a mass of fuel emits at most a cap of CO₂, and so does burning less | [Fuel CO₂ cap certificates](kinds/fuel-co2.md) |
 | `"hazard"` | the hazard index of several chemicals at a site is at most 1 | [Hazard certificates](kinds/hazard.md) |
 | `"landfill-life"` | a landfill lasts at least a given number of years, with a share recycled or any larger one | [Landfill life certificates](kinds/landfill-life.md) |
+| `"oxygen-sag"` | the oxygen deficit of a river downstream of a discharge stays at most a value at a travel time | [River oxygen sag certificates](kinds/oxygen-sag.md) |
+| `"planet-temperature"` | a planet or a surface in radiative balance is at most at a temperature, and so with any higher albedo | [Planet temperature certificates](kinds/planet-temperature.md) |
 | `"plume-ground"` | the smoke of a chimney gives at most a given concentration on the ground, for an effective height and any taller one | [Chimney plume certificates](kinds/plume-ground.md) |
 | `"recycling"` | several waste streams together reach a recycling target | [Recycling certificates](kinds/recycling.md) |
+| `"recycling-cap"` | a mass of new material, with a share recovered each round, gives at most a total use after any number of rounds | [Recycling cap certificates](kinds/recycling-cap.md) |
 | `"runoff"` | the area-weighted runoff coefficient of a site is at most a limit | [Runoff certificates](kinds/runoff.md) |
 
 ### Fluid mechanics and thermal engineering
@@ -280,12 +308,16 @@ The 240 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"clock-bias"` | the clock error of a satellite receiver, from a pseudorange to a known distance, is at most a value | [Receiver clock bias certificates](kinds/clock-bias.md) |
 | `"contour"` | the height of a point between two surveyed points is the interpolated one | [Contour certificates](kinds/contour.md) |
 | `"ground-sample"` | an aerial camera at a height sees the ground with pixels at most a given size, and at any lower height | [Ground sample distance certificates](kinds/ground-sample.md) |
 | `"helmert-fit"` | a plane Helmert transformation maps every control point within a tolerance of its known coordinates | [Helmert transformation certificates](kinds/helmert-fit.md) |
 | `"levelling-loop"` | a loop of levelling closes within `c √L`, the tolerance of a specification | [Levelling loop certificates](kinds/levelling-loop.md) |
+| `"map-area"` | a rectangle measured on a map at a scale covers a ground area within a range | [Map area certificates](kinds/map-area.md) |
 | `"parcel-area"` | the area of a land parcel is exactly the one claimed | [Parcel area certificates](kinds/parcel-area.md) |
+| `"slope-reduction"` | a slope distance with a height difference reduces to a horizontal distance within a range | [Slope distance reduction certificates](kinds/slope-reduction.md) |
 | `"traverse"` | the corrected legs of a traverse follow the Bowditch rule, so the traverse closes | [Traverse certificates](kinds/traverse.md) |
+| `"trilateration"` | a point is fixed by its distances to three stations not in line: it has the squared distances given and no other point has them | [Trilateration certificates](kinds/trilateration.md) |
 
 ### Industrial biotechnology
 

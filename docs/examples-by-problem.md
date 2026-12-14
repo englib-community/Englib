@@ -209,6 +209,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 ## Cars
 
 - Does a car stop in time? [`braking.py`](../examples/python/braking.py)
+- Enough pull in first gear, how wrong is my speedometer, how efficient is my engine? [`car_checks.py`](../examples/python/car_checks.py)
 - Is the gap to the car in front enough? [`following.py`](../examples/python/following.py)
 - Can a car climb a 12 % grade? [`grade.py`](../examples/python/grade.py)
 - Does a car stop in time for every speed, reaction and grip in their ranges? [`robust_braking.py`](../examples/python/robust_braking.py)
@@ -219,6 +220,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## Aircraft and satellites
 
+- Can I glide there, how fast am I really flying, is my stage strong enough, do I escape? [`aircraft_checks.py`](../examples/python/aircraft_checks.py)
 - Does a fuselage frame hold under every mix of pressure, manoeuvre and gust? [`combinations_frame.py`](../examples/python/combinations_frame.py)
 - Can my aircraft fly that far, my spacecraft reach that orbit, my skin take the heat? [`flight_performance.py`](../examples/python/flight_performance.py)
 - Does a banked turn stay within the load factor limit? [`robust_bank_turn.py`](../examples/python/robust_bank_turn.py)
@@ -247,6 +249,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a distillation column reach its purity? [`column.py`](../examples/python/column.py)
 - How much of a mixture turns to vapour when it is separated? [`flash.py`](../examples/python/flash.py)
 - Is a feed mix the cheapest? [`lp_optimal.py`](../examples/python/lp_optimal.py)
+- Has my tank settled, does my burner get enough air, what does capture leave, how clean is my water? [`process_checks.py`](../examples/python/process_checks.py)
 - Is a reaction fast enough for every temperature and activation energy? [`robust_arrhenius.py`](../examples/python/robust_arrhenius.py)
 - Does a stirred tank reactor reach its conversion for every rate and residence time? [`robust_reactor.py`](../examples/python/robust_reactor.py)
 - Does a sterilisation reach 12 log reductions for every temperature? [`robust_sterilize.py`](../examples/python/robust_sterilize.py)
@@ -258,6 +261,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a fermenter get enough oxygen? [`aeration.py`](../examples/python/aeration.py)
 - Does my pump give the dose, is my dilution flow right, how much ultrasound comes back? [`biomedical_checks.py`](../examples/python/biomedical_checks.py)
 - Does my lagoon clean enough, does my sensor see this, does light reach my algae? [`bioprocess_checks.py`](../examples/python/bioprocess_checks.py)
+- Does my stimulator reach the nerve, how hard does the muscle pull, how much blood flows, is every beat in range? [`body_checks.py`](../examples/python/body_checks.py)
 - Do repeated doses of a drug stay in range? (Not medical advice.) [`dosing.py`](../examples/python/dosing.py)
 - Is my enzyme fast enough, does my fermenter produce enough, how much product do I keep? [`fermentation_checks.py`](../examples/python/fermentation_checks.py)
 - Are 30 cycles enough? [`pcr.py`](../examples/python/pcr.py)
@@ -277,6 +281,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a compost mix in the right C:N range? [`compost.py`](../examples/python/compost.py)
 - Is my chimney tall enough, how long does my landfill last, does my solar panel pay back its energy? [`environment_checks.py`](../examples/python/environment_checks.py)
 - Is soil that a child might eat safe enough (hazard index)? [`hazard.py`](../examples/python/hazard.py)
+- How much CO₂ does my fuel make, how warm is a planet, how low does oxygen fall in my river, how much can recycling give? [`planet_checks.py`](../examples/python/planet_checks.py)
 - Does a town reach its recycling target? [`recycling.py`](../examples/python/recycling.py)
 - Is a polluted soil clean in time? [`remediation.py`](../examples/python/remediation.py)
 - Does a digester keep the sludge long enough for every inflow? [`robust_digester.py`](../examples/python/robust_digester.py)
@@ -317,6 +322,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is this shaft drawing dimensioned right? [`dimension_chain_shaft.py`](../examples/python/dimension_chain_shaft.py)
 - Do the GD&T frames on this drawing follow the datum rules? [`feature_control_bracket.py`](../examples/python/feature_control_bracket.py)
 - Is the area of a parcel right? [`parcel_area.py`](../examples/python/parcel_area.py)
+- Where am I from three distances, how wrong is my receiver clock, how big is this on the ground, what is the horizontal distance? [`position_checks.py`](../examples/python/position_checks.py)
 - Is a triangular parcel area within tolerance for every side error? [`robust_heron.py`](../examples/python/robust_heron.py)
 - Is a surveyed parcel area within its tolerance for every measuring error? [`robust_parcel.py`](../examples/python/robust_parcel.py)
 - Is a horizontal distance within tolerance for every measuring error? [`robust_slope_distance.py`](../examples/python/robust_slope_distance.py)
@@ -339,6 +345,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How many lines does a small call centre need? [`erlang.py`](../examples/python/erlang.py)
 - Does the light of a fibre link reach the receiver? [`fibre.py`](../examples/python/fibre.py)
 - Does my radio link close, does my channel carry the bit rate, is my window big enough? [`link_checks.py`](../examples/python/link_checks.py)
+- Is my transmitter within its limit, am I in the far field, how long do molecules take, how long is my orbit? [`radio_checks.py`](../examples/python/radio_checks.py)
 - Does enough light reach the end of a fibre for every loss? [`robust_fibre.py`](../examples/python/robust_fibre.py)
 - Does a radio link receive enough power for every distance and gain? [`robust_link.py`](../examples/python/robust_link.py)
 - Can a channel carry the data rate for every noise level? [`robust_shannon.py`](../examples/python/robust_shannon.py)
@@ -350,6 +357,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - What is my bond worth, does my bank hold enough capital, can my fund spend this much? [`finance_checks.py`](../examples/python/finance_checks.py)
 - Does a monthly payment repay a loan? [`loan.py`](../examples/python/loan.py)
 - Is an ore blend the cheapest that meets the tonnage and metal targets? [`lp_blend.py`](../examples/python/lp_blend.py)
+- Do I reach my savings goal, what forward rate is fair, does my project pay at the carbon price, is my pool large enough? [`money_checks.py`](../examples/python/money_checks.py)
 - Does a project finish within budget for every cost performance in range? [`robust_budget.py`](../examples/python/robust_budget.py)
 - Is a mortgage payment affordable for every interest rate? [`robust_mortgage.py`](../examples/python/robust_mortgage.py)
 - Is a project worth it for every rate and cash flow in their ranges? [`robust_npv.py`](../examples/python/robust_npv.py)
