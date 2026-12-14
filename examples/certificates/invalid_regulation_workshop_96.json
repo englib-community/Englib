@@ -1,0 +1,1 @@
+{"kind": "noise-dose", "country": "US", "law": "29-cfr-1910-95", "periods": [{"level": {"num": 90, "den": 1}, "hours": {"num": 4, "den": 1}}, {"level": {"num": 96, "den": 1}, "hours": {"num": 2, "den": 1}}]}

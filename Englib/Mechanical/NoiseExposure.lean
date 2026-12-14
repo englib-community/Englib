@@ -167,7 +167,7 @@ theorem dose_le_of_le {R : Regulation} (hpos : ∀ r ∈ R.rows, 0 < r.hours) :
     exact add_le_add (fraction_mono hpos hh) (dose_le_of_le hpos a b h)
 
 /-- 29 CFR 1910.95, Table G-16 and footnote 1. -/
-def cfr1910_95 : RuleRef where
+def cfr1910Noise : RuleRef where
   issuer := "Occupational Safety and Health Administration (US Department of Labor)"
   identifier := "29 CFR 1910.95"
   edition := "as shown on osha.gov, last amended 73 FR 75584 (12 December 2008)"
@@ -179,7 +179,7 @@ def cfr1910_95 : RuleRef where
 def regulations : List Regulation := [
   { country := .unitedStates
     name := "29-cfr-1910-95"
-    ref := cfr1910_95
+    ref := cfr1910Noise
     rows := [⟨90, 8⟩, ⟨92, 6⟩, ⟨95, 4⟩, ⟨97, 3⟩, ⟨100, 2⟩, ⟨102, 3 / 2⟩, ⟨105, 1⟩, ⟨110, 1 / 2⟩,
       ⟨115, 1 / 4⟩]
     floor := 80 }]

@@ -1,0 +1,1 @@
+{"kind": "drinking-water", "jurisdiction": "EU", "law": "eu-2020-2184", "date": 20261214, "exWorks": false, "measured": [{"parameter": "nitrate", "value": {"num": 45, "den": 1}}, {"parameter": "nitrite", "value": {"num": 2, "den": 5}}, {"parameter": "lead", "value": {"num": 1, "den": 125}}]}
