@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/fuel-range.schema.json",
+  "title": "Englib fuel-range certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "speed",
+    "fuel",
+    "consumption",
+    "minRange"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "fuel-range"
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed (kn)."
+    },
+    "fuel": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Fuel carried (t)."
+    },
+    "consumption": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Consumption (t/h)."
+    },
+    "minRange": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Shortest range claimed (nmi)."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/wave-speed.schema.json",
+  "title": "Englib wave-speed certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "gravity",
+    "waveNumber",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "wave-speed"
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Acceleration of gravity (m/s²)."
+    },
+    "waveNumber": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wave number (rad/m)."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lowest speed claimed (m/s)."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest speed claimed (m/s)."
+    }
+  }
+}
