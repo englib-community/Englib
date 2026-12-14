@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/froude-model.schema.json",
+  "title": "Englib froude-model certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "scale",
+    "fullSpeed",
+    "modelSpeed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "froude-model"
+    },
+    "scale": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Length scale, model over full size."
+    },
+    "fullSpeed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Full-size speed."
+    },
+    "modelSpeed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Model speed."
+    }
+  }
+}

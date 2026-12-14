@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/calibration-line.schema.json",
+  "title": "Englib calibration-line certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "raw1",
+    "value1",
+    "raw2",
+    "value2",
+    "rawLow",
+    "rawHigh",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "calibration-line"
+    },
+    "raw1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "First calibration reading."
+    },
+    "value1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "First calibration value."
+    },
+    "raw2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Second calibration reading."
+    },
+    "value2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Second calibration value."
+    },
+    "rawLow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lowest raw reading of the span."
+    },
+    "rawHigh": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest raw reading of the span."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lowest value claimed."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest value claimed."
+    }
+  }
+}
