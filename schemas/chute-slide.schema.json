@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/chute-slide.schema.json",
+  "title": "Englib chute-slide certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "gravity",
+    "sine",
+    "cosine",
+    "friction",
+    "minAccel"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "chute-slide"
+    },
+    "gravity": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gravity (m/s²)."
+    },
+    "sine": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Sine of the chute angle."
+    },
+    "cosine": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Cosine of the chute angle."
+    },
+    "friction": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wall friction coefficient."
+    },
+    "minAccel": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest acceleration claimed, positive (m/s²)."
+    }
+  }
+}

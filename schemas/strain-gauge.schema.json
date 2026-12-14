@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/strain-gauge.schema.json",
+  "title": "Englib strain-gauge certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "gaugeFactor",
+    "resistance",
+    "change",
+    "strain"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "strain-gauge"
+    },
+    "gaugeFactor": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gauge factor."
+    },
+    "resistance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Gauge resistance (Ω)."
+    },
+    "change": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Resistance change (Ω)."
+    },
+    "strain": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Strain claimed."
+    }
+  }
+}

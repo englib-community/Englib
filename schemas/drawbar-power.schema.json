@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/drawbar-power.schema.json",
+  "title": "Englib drawbar-power certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "force",
+    "speed",
+    "efficiency",
+    "power"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "drawbar-power"
+    },
+    "force": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Drawbar force (N)."
+    },
+    "speed": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Speed (m/s)."
+    },
+    "efficiency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Tractive efficiency."
+    },
+    "power": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Engine power available (W)."
+    }
+  }
+}
