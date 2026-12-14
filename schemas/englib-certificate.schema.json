@@ -25,6 +25,7 @@
         "betz-limit",
         "bill",
         "binding-fraction",
+        "biofilter-load",
         "biogas",
         "bioprint-shear",
         "boiler",
@@ -32,6 +33,7 @@
         "bond-price",
         "bone-strain",
         "box-gap",
+        "box-model",
         "box-stack",
         "bragg",
         "brake-power",
@@ -46,15 +48,18 @@
         "cables",
         "calibration-chain",
         "calibration-line",
+        "cancer-risk",
         "cantilever-frequency",
         "capacity",
         "capital-ratio",
         "capture-intensity",
         "carbon-abatement",
+        "carbon-nitrogen",
         "cardiac-output",
         "carrier-density",
         "cash-flow",
         "casting-riser",
+        "charge-time",
         "chemical-equilibrium",
         "chemostat-biomass",
         "chip-yield",
@@ -63,6 +68,7 @@
         "clash",
         "clock-bias",
         "column",
+        "column-capacity",
         "combinations",
         "combustion-air",
         "composite-modulus",
@@ -77,6 +83,7 @@
         "cornering",
         "cost-index",
         "crack",
+        "crash-pulse",
         "creep-strain",
         "crew-duration",
         "crystal-size",
@@ -94,6 +101,7 @@
         "derating",
         "design-code",
         "detection-limit",
+        "diafiltration",
         "diffusion-time",
         "dimension-chain",
         "divider",
@@ -117,6 +125,7 @@
         "draught",
         "drift",
         "drug-loading",
+        "dry-slope",
         "drying-water",
         "dt-sos-lyapunov",
         "dye-dilution",
@@ -125,10 +134,12 @@
         "egress-width",
         "eirp-limit",
         "elastic-strain",
+        "electrowinning-mass",
         "end-of-life",
         "endowment-spending",
         "energy-payback",
         "engine-efficiency",
+        "enzyme-activity",
         "enzyme-rate",
         "equations",
         "equipment-effectiveness",
@@ -186,8 +197,10 @@
         "k-eff-bounds",
         "k-eff-validation",
         "lagoon-outflow",
+        "lake-balance",
         "landauer",
         "landfill-life",
+        "langmuir-uptake",
         "lapse-stability",
         "lattice-match",
         "levelling-loop",
@@ -269,6 +282,7 @@
         "real-rate",
         "recycling",
         "recycling-cap",
+        "regen-energy",
         "remediation",
         "repetition-code",
         "requirements",
@@ -282,6 +296,7 @@
         "robust",
         "rocket-delta-v",
         "rocket-thrust",
+        "rollover-threshold",
         "root",
         "route",
         "runoff",
@@ -316,6 +331,7 @@
         "static-equilibrium",
         "steam-generator",
         "step-response",
+        "sterile-release",
         "sterilization",
         "stiff-tie-mass",
         "stimulus-current",
@@ -357,14 +373,17 @@
         "vibration-frequency",
         "vortex-shedding",
         "voyage-fuel",
+        "wash-stages",
         "water",
         "weibull-survival",
         "weight-balance",
         "wet-steam",
         "wet-turbine",
+        "wetland-outflow",
         "wheatstone-bridge",
         "wood-shrinkage",
-        "worker-dose"
+        "worker-dose",
+        "yield-balance"
       ]
     }
   },
@@ -646,6 +665,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "biofilter-load"
+          }
+        }
+      },
+      "then": {
+        "$ref": "biofilter-load.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "biogas"
           }
         }
@@ -742,6 +776,21 @@
       },
       "then": {
         "$ref": "box-gap.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "box-model"
+          }
+        }
+      },
+      "then": {
+        "$ref": "box-model.schema.json"
       }
     },
     {
@@ -961,6 +1010,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "cancer-risk"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cancer-risk.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "cantilever-frequency"
           }
         }
@@ -1036,6 +1100,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "carbon-nitrogen"
+          }
+        }
+      },
+      "then": {
+        "$ref": "carbon-nitrogen.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "cardiac-output"
           }
         }
@@ -1087,6 +1166,21 @@
       },
       "then": {
         "$ref": "casting-riser.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "charge-time"
+          }
+        }
+      },
+      "then": {
+        "$ref": "charge-time.schema.json"
       }
     },
     {
@@ -1207,6 +1301,21 @@
       },
       "then": {
         "$ref": "column.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "column-capacity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "column-capacity.schema.json"
       }
     },
     {
@@ -1417,6 +1526,21 @@
       },
       "then": {
         "$ref": "crack.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "crash-pulse"
+          }
+        }
+      },
+      "then": {
+        "$ref": "crash-pulse.schema.json"
       }
     },
     {
@@ -1672,6 +1796,21 @@
       },
       "then": {
         "$ref": "detection-limit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "diafiltration"
+          }
+        }
+      },
+      "then": {
+        "$ref": "diafiltration.schema.json"
       }
     },
     {
@@ -2026,6 +2165,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "dry-slope"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dry-slope.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "drying-water"
           }
         }
@@ -2146,6 +2300,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "electrowinning-mass"
+          }
+        }
+      },
+      "then": {
+        "$ref": "electrowinning-mass.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "end-of-life"
           }
         }
@@ -2197,6 +2366,21 @@
       },
       "then": {
         "$ref": "engine-efficiency.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "enzyme-activity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "enzyme-activity.schema.json"
       }
     },
     {
@@ -3061,6 +3245,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "lake-balance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lake-balance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "landauer"
           }
         }
@@ -3082,6 +3281,21 @@
       },
       "then": {
         "$ref": "landfill-life.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "langmuir-uptake"
+          }
+        }
+      },
+      "then": {
+        "$ref": "langmuir-uptake.schema.json"
       }
     },
     {
@@ -4306,6 +4520,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "regen-energy"
+          }
+        }
+      },
+      "then": {
+        "$ref": "regen-energy.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "remediation"
           }
         }
@@ -4492,6 +4721,21 @@
       },
       "then": {
         "$ref": "rocket-thrust.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "rollover-threshold"
+          }
+        }
+      },
+      "then": {
+        "$ref": "rollover-threshold.schema.json"
       }
     },
     {
@@ -5002,6 +5246,21 @@
       },
       "then": {
         "$ref": "step-response.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sterile-release"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sterile-release.schema.json"
       }
     },
     {
@@ -5626,6 +5885,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "wash-stages"
+          }
+        }
+      },
+      "then": {
+        "$ref": "wash-stages.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "water"
           }
         }
@@ -5701,6 +5975,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "wetland-outflow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "wetland-outflow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "wheatstone-bridge"
           }
         }
@@ -5737,6 +6026,21 @@
       },
       "then": {
         "$ref": "worker-dose.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "yield-balance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "yield-balance.schema.json"
       }
     },
     {

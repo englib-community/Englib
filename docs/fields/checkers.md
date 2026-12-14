@@ -19,12 +19,16 @@
 | `Cert.Aerospace.TurnRadius` | [`"turn-radius"`](../kinds/turn-radius.md) |
 | `Cert.Aerospace.WeightBalance` | [`"weight-balance"`](../kinds/weight-balance.md) |
 | `Cert.Automotive.Braking` | [`"braking"`](../kinds/braking.md) |
+| `Cert.Automotive.ChargeTime` | [`"charge-time"`](../kinds/charge-time.md) |
 | `Cert.Automotive.Cornering` | [`"cornering"`](../kinds/cornering.md) |
+| `Cert.Automotive.CrashPulse` | [`"crash-pulse"`](../kinds/crash-pulse.md) |
 | `Cert.Automotive.Electric` | [`"ev-range"`](../kinds/ev-range.md) |
 | `Cert.Automotive.EngineEfficiency` | [`"engine-efficiency"`](../kinds/engine-efficiency.md) |
 | `Cert.Automotive.Following` | [`"following"`](../kinds/following.md) |
 | `Cert.Automotive.Grade` | [`"grade"`](../kinds/grade.md) |
+| `Cert.Automotive.Regen` | [`"regen-energy"`](../kinds/regen-energy.md) |
 | `Cert.Automotive.RoadLoad` | [`"road-power"`](../kinds/road-power.md) |
+| `Cert.Automotive.Rollover` | [`"rollover-threshold"`](../kinds/rollover-threshold.md) |
 | `Cert.Automotive.Speedometer` | [`"speedometer-error"`](../kinds/speedometer-error.md) |
 | `Cert.Automotive.TieMass` | [`"stiff-tie-mass"`](../kinds/stiff-tie-mass.md) |
 | `Cert.Automotive.Tractive` | [`"tractive-force"`](../kinds/tractive-force.md) |
@@ -186,9 +190,13 @@
 | `Cert.Electronics.Property` | [`"logic-property"`](../kinds/logic-property.md) |
 | `Cert.Electronics.SolarEfficiency` | [`"solar-efficiency"`](../kinds/solar-efficiency.md) |
 | `Cert.Electronics.SwitchingPower` | [`"switching-power"`](../kinds/switching-power.md) |
+| `Cert.Environmental.BoxModel` | [`"box-model"`](../kinds/box-model.md) |
+| `Cert.Environmental.CancerRisk` | [`"cancer-risk"`](../kinds/cancer-risk.md) |
+| `Cert.Environmental.CarbonNitrogen` | [`"carbon-nitrogen"`](../kinds/carbon-nitrogen.md) |
 | `Cert.Environmental.EnergyPayback` | [`"energy-payback"`](../kinds/energy-payback.md) |
 | `Cert.Environmental.FuelCo2` | [`"fuel-co2"`](../kinds/fuel-co2.md) |
 | `Cert.Environmental.HazardQuotient` | [`"hazard"`](../kinds/hazard.md) |
+| `Cert.Environmental.LakeBalance` | [`"lake-balance"`](../kinds/lake-balance.md) |
 | `Cert.Environmental.Landfill` | [`"landfill-life"`](../kinds/landfill-life.md) |
 | `Cert.Environmental.OxygenSag` | [`"oxygen-sag"`](../kinds/oxygen-sag.md) |
 | `Cert.Environmental.PlanetTemperature` | [`"planet-temperature"`](../kinds/planet-temperature.md) |
@@ -196,16 +204,20 @@
 | `Cert.Environmental.Recycling` | [`"recycling"`](../kinds/recycling.md) |
 | `Cert.Environmental.RecyclingCap` | [`"recycling-cap"`](../kinds/recycling-cap.md) |
 | `Cert.Environmental.Runoff` | [`"runoff"`](../kinds/runoff.md) |
+| `Cert.EnvironmentalBiotech.Biofilter` | [`"biofilter-load"`](../kinds/biofilter-load.md) |
 | `Cert.EnvironmentalBiotech.Biogas` | [`"biogas"`](../kinds/biogas.md) |
 | `Cert.EnvironmentalBiotech.Bioremediation` | [`"remediation"`](../kinds/remediation.md) |
 | `Cert.EnvironmentalBiotech.ChemostatBiomass` | [`"chemostat-biomass"`](../kinds/chemostat-biomass.md) |
 | `Cert.EnvironmentalBiotech.Compost` | [`"compost"`](../kinds/compost.md) |
 | `Cert.EnvironmentalBiotech.Detection` | [`"detection-limit"`](../kinds/detection-limit.md) |
 | `Cert.EnvironmentalBiotech.Lagoon` | [`"lagoon-outflow"`](../kinds/lagoon-outflow.md) |
+| `Cert.EnvironmentalBiotech.Langmuir` | [`"langmuir-uptake"`](../kinds/langmuir-uptake.md) |
 | `Cert.EnvironmentalBiotech.LightDepth` | [`"light-depth"`](../kinds/light-depth.md) |
 | `Cert.EnvironmentalBiotech.ParticleDiffusion` | [`"particle-diffusion"`](../kinds/particle-diffusion.md) |
 | `Cert.EnvironmentalBiotech.PestBalance` | [`"pest-balance"`](../kinds/pest-balance.md) |
 | `Cert.EnvironmentalBiotech.ScreeningHits` | [`"screening-hits"`](../kinds/screening-hits.md) |
+| `Cert.EnvironmentalBiotech.SterileInsect` | [`"sterile-release"`](../kinds/sterile-release.md) |
+| `Cert.EnvironmentalBiotech.Wetland` | [`"wetland-outflow"`](../kinds/wetland-outflow.md) |
 | `Cert.Fields` | The fields of each certificate kind |
 | `Cert.Finance.Bond` | [`"bond-price"`](../kinds/bond-price.md) |
 | `Cert.Finance.BreakEven` | [`"break-even"`](../kinds/break-even.md) |
@@ -247,14 +259,18 @@
 | `Cert.Geomatic.Trilateration` | [`"trilateration"`](../kinds/trilateration.md) |
 | `Cert.IndustrialBiotech.Aeration` | [`"aeration"`](../kinds/aeration.md) |
 | `Cert.IndustrialBiotech.Binding` | [`"binding-fraction"`](../kinds/binding-fraction.md) |
+| `Cert.IndustrialBiotech.ColumnCapacity` | [`"column-capacity"`](../kinds/column-capacity.md) |
+| `Cert.IndustrialBiotech.Diafiltration` | [`"diafiltration"`](../kinds/diafiltration.md) |
 | `Cert.IndustrialBiotech.DrugLoading` | [`"drug-loading"`](../kinds/drug-loading.md) |
 | `Cert.IndustrialBiotech.Enzyme` | [`"enzyme-rate"`](../kinds/enzyme-rate.md) |
+| `Cert.IndustrialBiotech.EnzymeStability` | [`"enzyme-activity"`](../kinds/enzyme-activity.md) |
 | `Cert.IndustrialBiotech.Fermenter` | [`"fermenter-productivity"`](../kinds/fermenter-productivity.md) |
 | `Cert.IndustrialBiotech.Harvest` | [`"sustainable-harvest"`](../kinds/sustainable-harvest.md) |
 | `Cert.IndustrialBiotech.MonodGrowth` | [`"monod-growth"`](../kinds/monod-growth.md) |
 | `Cert.IndustrialBiotech.PCR` | [`"pcr"`](../kinds/pcr.md) |
 | `Cert.IndustrialBiotech.Recovery` | [`"downstream-recovery"`](../kinds/downstream-recovery.md) |
 | `Cert.IndustrialBiotech.Sterilization` | [`"sterilization"`](../kinds/sterilization.md) |
+| `Cert.IndustrialBiotech.YieldBalance` | [`"yield-balance"`](../kinds/yield-balance.md) |
 | `Cert.Manufacturing.BoxStack` | [`"box-stack"`](../kinds/box-stack.md) |
 | `Cert.Manufacturing.BuildTime` | [`"build-time"`](../kinds/build-time.md) |
 | `Cert.Manufacturing.Capability` | [`"machines"`](../kinds/machines.md) |
@@ -350,6 +366,8 @@
 | `Cert.Practice.UncertaintyBudget` | [`"uncertainty-budget"`](../kinds/uncertainty-budget.md) |
 | `Cert.Registry` | Registry of certificate kinds |
 | `Cert.Resources.CutoffGrade` | [`"cutoff-grade"`](../kinds/cutoff-grade.md) |
+| `Cert.Resources.DrySlope` | [`"dry-slope"`](../kinds/dry-slope.md) |
+| `Cert.Resources.Electrowinning` | [`"electrowinning-mass"`](../kinds/electrowinning-mass.md) |
 | `Cert.Resources.Nuclear.Containment` | [`"containment"`](../kinds/containment.md) |
 | `Cert.Resources.Nuclear.CoreCooling` | [`"core-cooling"`](../kinds/core-cooling.md) |
 | `Cert.Resources.Nuclear.Decay` | [`"radioactive-decay"`](../kinds/radioactive-decay.md) |
@@ -359,6 +377,7 @@
 | `Cert.Resources.Nuclear.Validation` | [`"k-eff-validation"`](../kinds/k-eff-validation.md) |
 | `Cert.Resources.Nuclear.WorkerDose` | [`"worker-dose"`](../kinds/worker-dose.md) |
 | `Cert.Resources.OxideReduction` | [`"oxide-reduction"`](../kinds/oxide-reduction.md) |
+| `Cert.Resources.Washing` | [`"wash-stages"`](../kinds/wash-stages.md) |
 | `Cert.Sha256` | SHA-256 of a certificate file |
 
 `scripts/module_stats.py` counts the theorems and lines of Lean; CI audits the axioms of every declaration (`scripts/CheckAxioms.lean`).

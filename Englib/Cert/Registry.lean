@@ -21,12 +21,16 @@ public import Englib.Cert.Aerospace.TrueAirspeed
 public import Englib.Cert.Aerospace.TurnRadius
 public import Englib.Cert.Aerospace.WeightBalance
 public import Englib.Cert.Automotive.Braking
+public import Englib.Cert.Automotive.ChargeTime
 public import Englib.Cert.Automotive.Cornering
+public import Englib.Cert.Automotive.CrashPulse
 public import Englib.Cert.Automotive.Electric
 public import Englib.Cert.Automotive.EngineEfficiency
 public import Englib.Cert.Automotive.Following
 public import Englib.Cert.Automotive.Grade
+public import Englib.Cert.Automotive.Regen
 public import Englib.Cert.Automotive.RoadLoad
+public import Englib.Cert.Automotive.Rollover
 public import Englib.Cert.Automotive.Speedometer
 public import Englib.Cert.Automotive.TieMass
 public import Englib.Cert.Automotive.Tractive
@@ -182,9 +186,13 @@ public import Englib.Cert.Electronics.Netlist
 public import Englib.Cert.Electronics.Property
 public import Englib.Cert.Electronics.SolarEfficiency
 public import Englib.Cert.Electronics.SwitchingPower
+public import Englib.Cert.Environmental.BoxModel
+public import Englib.Cert.Environmental.CancerRisk
+public import Englib.Cert.Environmental.CarbonNitrogen
 public import Englib.Cert.Environmental.EnergyPayback
 public import Englib.Cert.Environmental.FuelCo2
 public import Englib.Cert.Environmental.HazardQuotient
+public import Englib.Cert.Environmental.LakeBalance
 public import Englib.Cert.Environmental.Landfill
 public import Englib.Cert.Environmental.OxygenSag
 public import Englib.Cert.Environmental.PlanetTemperature
@@ -192,16 +200,20 @@ public import Englib.Cert.Environmental.Plume
 public import Englib.Cert.Environmental.Recycling
 public import Englib.Cert.Environmental.RecyclingCap
 public import Englib.Cert.Environmental.Runoff
+public import Englib.Cert.EnvironmentalBiotech.Biofilter
 public import Englib.Cert.EnvironmentalBiotech.Biogas
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
 public import Englib.Cert.EnvironmentalBiotech.ChemostatBiomass
 public import Englib.Cert.EnvironmentalBiotech.Compost
 public import Englib.Cert.EnvironmentalBiotech.Detection
 public import Englib.Cert.EnvironmentalBiotech.Lagoon
+public import Englib.Cert.EnvironmentalBiotech.Langmuir
 public import Englib.Cert.EnvironmentalBiotech.LightDepth
 public import Englib.Cert.EnvironmentalBiotech.ParticleDiffusion
 public import Englib.Cert.EnvironmentalBiotech.PestBalance
 public import Englib.Cert.EnvironmentalBiotech.ScreeningHits
+public import Englib.Cert.EnvironmentalBiotech.SterileInsect
+public import Englib.Cert.EnvironmentalBiotech.Wetland
 public import Englib.Cert.Finance.Bond
 public import Englib.Cert.Finance.BreakEven
 public import Englib.Cert.Finance.CapitalRatio
@@ -242,14 +254,18 @@ public import Englib.Cert.Geomatic.Traverse
 public import Englib.Cert.Geomatic.Trilateration
 public import Englib.Cert.IndustrialBiotech.Aeration
 public import Englib.Cert.IndustrialBiotech.Binding
+public import Englib.Cert.IndustrialBiotech.ColumnCapacity
+public import Englib.Cert.IndustrialBiotech.Diafiltration
 public import Englib.Cert.IndustrialBiotech.DrugLoading
 public import Englib.Cert.IndustrialBiotech.Enzyme
+public import Englib.Cert.IndustrialBiotech.EnzymeStability
 public import Englib.Cert.IndustrialBiotech.Fermenter
 public import Englib.Cert.IndustrialBiotech.Harvest
 public import Englib.Cert.IndustrialBiotech.MonodGrowth
 public import Englib.Cert.IndustrialBiotech.PCR
 public import Englib.Cert.IndustrialBiotech.Recovery
 public import Englib.Cert.IndustrialBiotech.Sterilization
+public import Englib.Cert.IndustrialBiotech.YieldBalance
 public import Englib.Cert.Manufacturing.BoxStack
 public import Englib.Cert.Manufacturing.BuildTime
 public import Englib.Cert.Manufacturing.Capability
@@ -343,6 +359,8 @@ public import Englib.Cert.Practice.ToolRoom
 public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Practice.UncertaintyBudget
 public import Englib.Cert.Resources.CutoffGrade
+public import Englib.Cert.Resources.DrySlope
+public import Englib.Cert.Resources.Electrowinning
 public import Englib.Cert.Resources.Nuclear.Containment
 public import Englib.Cert.Resources.Nuclear.CoreCooling
 public import Englib.Cert.Resources.Nuclear.Decay
@@ -352,6 +370,7 @@ public import Englib.Cert.Resources.Nuclear.SteamGenerator
 public import Englib.Cert.Resources.Nuclear.Validation
 public import Englib.Cert.Resources.Nuclear.WorkerDose
 public import Englib.Cert.Resources.OxideReduction
+public import Englib.Cert.Resources.Washing
 
 /-!
 # Registry of certificate kinds
@@ -386,12 +405,16 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.AerospaceTurnRadius.kinds,
   Englib.Cert.Kinds.AerospaceWeightBalance.kinds,
   Englib.Cert.Kinds.AutomotiveBraking.kinds,
+  Englib.Cert.Kinds.AutomotiveChargeTime.kinds,
   Englib.Cert.Kinds.AutomotiveCornering.kinds,
+  Englib.Cert.Kinds.AutomotiveCrashPulse.kinds,
   Englib.Cert.Kinds.AutomotiveElectric.kinds,
   Englib.Cert.Kinds.AutomotiveEngineEfficiency.kinds,
   Englib.Cert.Kinds.AutomotiveFollowing.kinds,
   Englib.Cert.Kinds.AutomotiveGrade.kinds,
+  Englib.Cert.Kinds.AutomotiveRegen.kinds,
   Englib.Cert.Kinds.AutomotiveRoadLoad.kinds,
+  Englib.Cert.Kinds.AutomotiveRollover.kinds,
   Englib.Cert.Kinds.AutomotiveSpeedometer.kinds,
   Englib.Cert.Kinds.AutomotiveTieMass.kinds,
   Englib.Cert.Kinds.AutomotiveTractive.kinds,
@@ -547,9 +570,13 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ElectronicsProperty.kinds,
   Englib.Cert.Kinds.ElectronicsSolarEfficiency.kinds,
   Englib.Cert.Kinds.ElectronicsSwitchingPower.kinds,
+  Englib.Cert.Kinds.EnvironmentalBoxModel.kinds,
+  Englib.Cert.Kinds.EnvironmentalCancerRisk.kinds,
+  Englib.Cert.Kinds.EnvironmentalCarbonNitrogen.kinds,
   Englib.Cert.Kinds.EnvironmentalEnergyPayback.kinds,
   Englib.Cert.Kinds.EnvironmentalFuelCo2.kinds,
   Englib.Cert.Kinds.EnvironmentalHazardQuotient.kinds,
+  Englib.Cert.Kinds.EnvironmentalLakeBalance.kinds,
   Englib.Cert.Kinds.EnvironmentalLandfill.kinds,
   Englib.Cert.Kinds.EnvironmentalOxygenSag.kinds,
   Englib.Cert.Kinds.EnvironmentalPlanetTemperature.kinds,
@@ -557,16 +584,20 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.EnvironmentalRecycling.kinds,
   Englib.Cert.Kinds.EnvironmentalRecyclingCap.kinds,
   Englib.Cert.Kinds.EnvironmentalRunoff.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechBiofilter.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiogas.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBioremediation.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechChemostatBiomass.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechCompost.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechDetection.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLagoon.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechLangmuir.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLightDepth.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechParticleDiffusion.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechPestBalance.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechScreeningHits.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechSterileInsect.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechWetland.kinds,
   Englib.Cert.Kinds.FinanceBond.kinds,
   Englib.Cert.Kinds.FinanceBreakEven.kinds,
   Englib.Cert.Kinds.FinanceCapitalRatio.kinds,
@@ -607,14 +638,18 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.GeomaticTrilateration.kinds,
   Englib.Cert.Kinds.IndustrialBiotechAeration.kinds,
   Englib.Cert.Kinds.IndustrialBiotechBinding.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechColumnCapacity.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechDiafiltration.kinds,
   Englib.Cert.Kinds.IndustrialBiotechDrugLoading.kinds,
   Englib.Cert.Kinds.IndustrialBiotechEnzyme.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechEnzymeStability.kinds,
   Englib.Cert.Kinds.IndustrialBiotechFermenter.kinds,
   Englib.Cert.Kinds.IndustrialBiotechHarvest.kinds,
   Englib.Cert.Kinds.IndustrialBiotechMonodGrowth.kinds,
   Englib.Cert.Kinds.IndustrialBiotechPCR.kinds,
   Englib.Cert.Kinds.IndustrialBiotechRecovery.kinds,
   Englib.Cert.Kinds.IndustrialBiotechSterilization.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechYieldBalance.kinds,
   Englib.Cert.Kinds.ManufacturingBoxStack.kinds,
   Englib.Cert.Kinds.ManufacturingBuildTime.kinds,
   Englib.Cert.Kinds.ManufacturingCapability.kinds,
@@ -708,6 +743,8 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.PracticeTradeOff.kinds,
   Englib.Cert.Kinds.PracticeUncertaintyBudget.kinds,
   Englib.Cert.Kinds.ResourcesCutoffGrade.kinds,
+  Englib.Cert.Kinds.ResourcesDrySlope.kinds,
+  Englib.Cert.Kinds.ResourcesElectrowinning.kinds,
   Englib.Cert.Kinds.ResourcesNuclearContainment.kinds,
   Englib.Cert.Kinds.ResourcesNuclearCoreCooling.kinds,
   Englib.Cert.Kinds.ResourcesNuclearDecay.kinds,
@@ -716,6 +753,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ResourcesNuclearSteamGenerator.kinds,
   Englib.Cert.Kinds.ResourcesNuclearValidation.kinds,
   Englib.Cert.Kinds.ResourcesNuclearWorkerDose.kinds,
-  Englib.Cert.Kinds.ResourcesOxideReduction.kinds]
+  Englib.Cert.Kinds.ResourcesOxideReduction.kinds,
+  Englib.Cert.Kinds.ResourcesWashing.kinds]
 
 end Englib.Cert

@@ -17,7 +17,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Group | Folder | Fields with a model | Models |
 |---|---|---|---|
 | 4001 Aerospace engineering | `Englib/Aerospace/` | 8 of 8 | 13 |
-| 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 10 |
+| 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 14 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 14 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 17 |
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 39 |
@@ -26,7 +26,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 17 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 25 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 28 |
-| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 10 |
+| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 14 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 11 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 19 |
@@ -36,10 +36,10 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 11 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 32 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
-| 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 10 |
+| 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 14 |
 | 3302 Building | `Englib/Building/` | 8 of 8 | 14 |
 | 3502 Banking, finance and investment | `Englib/Finance/` | 10 of 10 | 14 |
-| 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 7 of 7 | 10 |
+| 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 7 of 7 | 14 |
 
 ## 4001 Aerospace engineering
 
@@ -61,8 +61,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400201 Automotive combustion and fuel engineering | `Automotive.FuelUse` |
 | 400202 Automotive engineering materials | `Automotive.Lightweight` |
 | 400203 Automotive mechatronics and autonomous systems | `Automotive.Following` |
-| 400204 Automotive safety engineering | `Automotive.Braking`, `Automotive.Cornering` |
-| 400205 Hybrid and electric vehicles and powertrains | `Automotive.Electric`, `Automotive.RoadLoad` |
+| 400204 Automotive safety engineering | `Automotive.Braking`, `Automotive.Cornering`, `Automotive.CrashPulse`, `Automotive.Rollover` |
+| 400205 Hybrid and electric vehicles and powertrains | `Automotive.ChargeTime`, `Automotive.Electric`, `Automotive.Regen`, `Automotive.RoadLoad` |
 | 400299 Automotive engineering not elsewhere classified | `Automotive.Gearing`, `Automotive.Grade`, `Automotive.Tyre` |
 
 ## 4003 Biomedical engineering
@@ -198,13 +198,13 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401101 Air pollution modelling and control | `Environmental.Combustion`, `Environmental.Plume` |
+| 401101 Air pollution modelling and control | `Environmental.BoxModel`, `Environmental.Combustion`, `Environmental.Plume` |
 | 401102 Environmentally sustainable engineering | `Environmental.EnergyPayback`, `Environmental.Runoff` |
 | 401103 Global and planetary environmental engineering | `Environmental.PlanetBalance` |
-| 401104 Health and ecological risk assessment | `Environmental.HazardQuotient` |
+| 401104 Health and ecological risk assessment | `Environmental.CancerRisk`, `Environmental.HazardQuotient` |
 | 401105 Life cycle assessment and industrial ecology | `Environmental.LifeCycle` |
-| 401106 Waste management, reduction, reuse and recycling | `Environmental.Landfill`, `Environmental.Recycling` |
-| 401199 Environmental engineering not elsewhere classified | `Environmental.River` |
+| 401106 Waste management, reduction, reuse and recycling | `Environmental.CarbonNitrogen`, `Environmental.Landfill`, `Environmental.Recycling` |
+| 401199 Environmental engineering not elsewhere classified | `Environmental.LakeBalance`, `Environmental.River` |
 
 ## 4012 Fluid mechanics and thermal engineering
 
@@ -341,8 +341,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 310601 Biocatalysis and enzyme technology | `IndustrialBiotech.EnzymeKinetics` |
-| 310602 Bioprocessing, bioproduction and bioproducts | `IndustrialBiotech.Aeration`, `IndustrialBiotech.Recovery` |
+| 310601 Biocatalysis and enzyme technology | `IndustrialBiotech.EnzymeKinetics`, `IndustrialBiotech.EnzymeStability` |
+| 310602 Bioprocessing, bioproduction and bioproducts | `IndustrialBiotech.Aeration`, `IndustrialBiotech.ColumnCapacity`, `IndustrialBiotech.Diafiltration`, `IndustrialBiotech.Recovery`, `IndustrialBiotech.YieldBalance` |
 | 310603 Fermentation | `IndustrialBiotech.Growth` |
 | 310604 Industrial biotechnology diagnostics (incl. biosensors) | `IndustrialBiotech.Biosensor` |
 | 310605 Industrial microbiology (incl. biofeedstocks) | `IndustrialBiotech.Monod` |
@@ -383,8 +383,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 410301 Biodiscovery | `EnvironmentalBiotech.Screening` |
-| 410302 Biological control | `EnvironmentalBiotech.PredatorPrey` |
-| 410303 Bioremediation | `EnvironmentalBiotech.Biogas`, `EnvironmentalBiotech.Bioremediation`, `EnvironmentalBiotech.Lagoon` |
+| 410302 Biological control | `EnvironmentalBiotech.PredatorPrey`, `EnvironmentalBiotech.SterileInsect` |
+| 410303 Bioremediation | `EnvironmentalBiotech.Biofilter`, `EnvironmentalBiotech.Biogas`, `EnvironmentalBiotech.Bioremediation`, `EnvironmentalBiotech.Lagoon`, `EnvironmentalBiotech.Langmuir`, `EnvironmentalBiotech.Wetland` |
 | 410304 Environmental biotechnology diagnostics (incl. biosensors) | `EnvironmentalBiotech.Detection` |
 | 410305 Environmental marine biotechnology | `EnvironmentalBiotech.LightDepth` |
 | 410306 Environmental nanotechnology and nanometrology | `EnvironmentalBiotech.NanoDiffusion` |

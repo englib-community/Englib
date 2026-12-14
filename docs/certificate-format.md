@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 358 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 377 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -88,12 +88,16 @@ The 358 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"braking"` | a car stops within a free distance | [Braking certificates](kinds/braking.md) |
+| `"charge-time"` | charging an energy at a power takes at most a time, and so with any more powerful charger | [Charging time certificates](kinds/charge-time.md) |
 | `"cornering"` | a car takes a flat curve at a given speed without sliding and without tipping | [Cornering certificates](kinds/cornering.md) |
+| `"crash-pulse"` | stopping from a speed over a crush distance decelerates on average by at most a value, and so with any longer crush | [Crash pulse certificates](kinds/crash-pulse.md) |
 | `"engine-efficiency"` | an engine has at least an efficiency, and so does any engine burning less fuel per kWh | [Engine efficiency certificates](kinds/engine-efficiency.md) |
 | `"ev-range"` | an electric car goes at least a given distance on one charge, at a steady speed and every lower one | [Electric car range certificates](kinds/ev-range.md) |
 | `"following"` | a car behind stops before the car in front does | [Following certificates](kinds/following.md) |
 | `"grade"` | a vehicle can climb a grade | [Grade certificates](kinds/grade.md) |
+| `"regen-energy"` | regenerative braking returns at least an energy, never more than the kinetic energy released | [Regenerative braking certificates](kinds/regen-energy.md) |
 | `"road-power"` | a vehicle holds a speed on a level road with the power available at its wheels | [Road power certificates](kinds/road-power.md) |
+| `"rollover-threshold"` | a rigid vehicle does not lift its inner wheels below a lateral acceleration | [Static rollover threshold certificates](kinds/rollover-threshold.md) |
 | `"speedometer-error"` | with tyres of another diameter, the true speed stays at most a limit whenever the speedometer shows at most a speed | [Speedometer error certificates](kinds/speedometer-error.md) |
 | `"stiff-tie-mass"` | a tie with a given stiffness weighs at most a mass, in this material and in any with a lower density-to-modulus ratio | [Stiff tie mass certificates](kinds/stiff-tie-mass.md) |
 | `"tractive-force"` | an engine torque through a gear ratio pushes the vehicle with at least a force at the wheels, and so with any higher ratio | [Tractive force certificates](kinds/tractive-force.md) |
@@ -310,24 +314,32 @@ The 358 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"biofilter-load"` | a biofilter gives at least a residence time and receives at most a mass loading | [Biofilter loading certificates](kinds/biofilter-load.md) |
 | `"biogas"` | a digester feed gives at least the energy needed | [Biogas certificates](kinds/biogas.md) |
 | `"chemostat-biomass"` | a continuous culture keeps at least a biomass at steady state instead of washing out | [Chemostat biomass certificates](kinds/chemostat-biomass.md) |
 | `"compost"` | the C:N ratio of a compost mix lies in a target range | [Compost certificates](kinds/compost.md) |
 | `"detection-limit"` | a sensor or an assay detects a concentration: its signal is at least the blank plus `k` standard deviations | [Detection limit certificates](kinds/detection-limit.md) |
 | `"lagoon-outflow"` | a well-mixed lagoon brings a pollutant down to a target, for a detention time and any longer one | [Treatment lagoon certificates](kinds/lagoon-outflow.md) |
+| `"langmuir-uptake"` | a biosorbent holds at least an uptake at a concentration and above, never more than its capacity | [Biosorption uptake certificates](kinds/langmuir-uptake.md) |
 | `"light-depth"` | enough light reaches a depth in a pond, a lake or a photobioreactor, and every shallower depth | [Light at depth certificates](kinds/light-depth.md) |
 | `"particle-diffusion"` | a nanoparticle diffuses at least at a rate in a liquid, and so does any smaller one | [Nanoparticle diffusion certificates](kinds/particle-diffusion.md) |
 | `"pest-balance"` | a natural enemy holds a pest at most at a level at the balance point, and so does any enemy converting prey better | [Biological control balance certificates](kinds/pest-balance.md) |
 | `"remediation"` | a decaying pollutant falls below a target by a given time | [Remediation certificates](kinds/remediation.md) |
 | `"screening-hits"` | screening independent samples finds at least one hit with at least a chance, and so does screening more | [Screening hit certificates](kinds/screening-hits.md) |
+| `"sterile-release"` | releasing sterile males keeps the share of fertile matings at most a value, and so with a larger release | [Sterile insect release certificates](kinds/sterile-release.md) |
+| `"wetland-outflow"` | a treatment wetland's outflow stays at most at a concentration, and so for a larger wetland | [Treatment wetland certificates](kinds/wetland-outflow.md) |
 
 ### Environmental engineering
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"box-model"` | the air over a city stays at most at a concentration, and so with any deeper mixed layer | [Urban air box model certificates](kinds/box-model.md) |
+| `"cancer-risk"` | a chronic exposure gives at most an excess lifetime cancer risk, and so at a lower concentration | [Excess cancer risk certificates](kinds/cancer-risk.md) |
+| `"carbon-nitrogen"` | a blend of two compost materials has a carbon to nitrogen ratio in a range | [Compost blend ratio certificates](kinds/carbon-nitrogen.md) |
 | `"energy-payback"` | a device pays back the energy spent to make it within a time, and returns at least a multiple of it over its life | [Energy payback certificates](kinds/energy-payback.md) |
 | `"fuel-co2"` | burning a mass of fuel emits at most a cap of CO₂, and so does burning less | [Fuel CO₂ cap certificates](kinds/fuel-co2.md) |
 | `"hazard"` | the hazard index of several chemicals at a site is at most 1 | [Hazard certificates](kinds/hazard.md) |
+| `"lake-balance"` | a well-mixed lake settles at most at a pollutant concentration, and so with faster decay | [Lake pollutant balance certificates](kinds/lake-balance.md) |
 | `"landfill-life"` | a landfill lasts at least a given number of years, with a share recycled or any larger one | [Landfill life certificates](kinds/landfill-life.md) |
 | `"oxygen-sag"` | the oxygen deficit of a river downstream of a discharge stays at most a value at a travel time | [River oxygen sag certificates](kinds/oxygen-sag.md) |
 | `"planet-temperature"` | a planet or a surface in radiative balance is at most at a temperature, and so with any higher albedo | [Planet temperature certificates](kinds/planet-temperature.md) |
@@ -376,14 +388,18 @@ The 358 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"aeration"` | a tank supplies enough oxygen to its microbes | [Aeration certificates](kinds/aeration.md) |
 | `"binding-fraction"` | at least a share of the sites of an affinity biosensor is bound at a concentration, and at every higher one | [Binding fraction certificates](kinds/binding-fraction.md) |
+| `"column-capacity"` | a chromatography column binds the product of one cycle, and so does any larger column | [Chromatography column capacity certificates](kinds/column-capacity.md) |
+| `"diafiltration"` | washing with a number of diavolumes leaves at most a concentration of a small solute, and so with more | [Diafiltration certificates](kinds/diafiltration.md) |
 | `"downstream-recovery"` | a train of purification steps keeps at least a given share of the product | [Downstream recovery certificates](kinds/downstream-recovery.md) |
 | `"drug-loading"` | nanocarriers hold at least a share of drug by mass, and so with any more drug loaded | [Drug loading certificates](kinds/drug-loading.md) |
+| `"enzyme-activity"` | an enzyme keeps at least an activity after a time and at every earlier time | [Enzyme stability certificates](kinds/enzyme-activity.md) |
 | `"enzyme-rate"` | an enzyme reaction runs at least at a given rate at a substrate concentration, and every higher one | [Enzyme rate certificates](kinds/enzyme-rate.md) |
 | `"fermenter-productivity"` | a batch fermenter makes at least a given product per time, counting the turnaround, and so with any shorter turnaround | [Fermenter productivity certificates](kinds/fermenter-productivity.md) |
 | `"monod-growth"` | microbes grow at least at a specific rate at a substrate concentration, and at every higher one | [Monod growth certificates](kinds/monod-growth.md) |
 | `"pcr"` | a PCR run gives at least a target number of copies | [PCR certificates](kinds/pcr.md) |
 | `"sterilization"` | a number of decimal reductions leaves at most a target number of survivors | [Sterilization certificates](kinds/sterilization.md) |
 | `"sustainable-harvest"` | a steady harvest from a population with logistic growth is at most its largest growth, reached at half the capacity | [Sustainable harvest certificates](kinds/sustainable-harvest.md) |
+| `"yield-balance"` | a culture can reach a biomass from its substrate, and no culture with substrate left gives more | [Biomass yield certificates](kinds/yield-balance.md) |
 
 ### Manufacturing engineering
 
@@ -494,6 +510,8 @@ The 358 kinds, by the field of the module that checks them. Each page gives the 
 | `"containment"` | the pressure stays within the design one, inside the range of the tests | [Containment certificates](kinds/containment.md) |
 | `"core-cooling"` | accident results respect the criteria of a country | [Core cooling certificates](kinds/core-cooling.md) |
 | `"cutoff-grade"` | rock of a grade pays for its processing, and so at any higher metal price | [Cut-off grade certificates](kinds/cutoff-grade.md) |
+| `"dry-slope"` | a long dry cohesionless slope stands with a safety factor of at least 1 | [Dry infinite slope certificates](kinds/dry-slope.md) |
+| `"electrowinning-mass"` | a current plates at least a mass of metal in a time | [Electrowinning certificates](kinds/electrowinning-mass.md) |
 | `"k-eff-bounds"` | the multiplication factor of a discrete reactor model lies in a bracket | [Multiplication factor certificates](kinds/k-eff-bounds.md) |
 | `"k-eff-validation"` | a calculation is subcritical, inside the range of its benchmarks | [Validation certificates](kinds/k-eff-validation.md) |
 | `"main-circuit"` | a main circuit in service respects the rule of a country | [Pressure equipment certificates](kinds/nuclear-steel.md) |
@@ -501,6 +519,7 @@ The 358 kinds, by the field of the module that checks them. Each page gives the 
 | `"oxide-reduction"` | a reduction reaction can run at a temperature and at any higher one | [Oxide reduction certificates](kinds/oxide-reduction.md) |
 | `"radioactive-decay"` | after a wait, radioactive substances are below a limit | [Radioactive-decay certificates](kinds/radioactive-decay.md) |
 | `"steam-generator"` | enough heat is transferred, inside the range of the tests | [Steam generator certificates](kinds/steam-generator.md) |
+| `"wash-stages"` | washing solids a number of times leaves at most a share of the solution, and so with more water per wash | [Washing stage certificates](kinds/wash-stages.md) |
 | `"worker-dose"` | monthly doses respect the limits for workers of a chosen country | [Worker dose certificates](kinds/worker-dose.md) |
 
 A certificate without `kind` is a `truss-equilibrium` one. Any other `kind` is rejected.
