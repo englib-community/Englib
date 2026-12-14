@@ -244,10 +244,14 @@ public import Englib.Cert.FluidThermal.SettlingCapture
 public import Englib.Cert.FluidThermal.UpwindCourant
 public import Englib.Cert.Geomatic.ClockBias
 public import Englib.Cert.Geomatic.Contour
+public import Englib.Cert.Geomatic.CurvatureCorrection
 public import Englib.Cert.Geomatic.GroundSample
 public import Englib.Cert.Geomatic.Helmert
+public import Englib.Cert.Geomatic.HorizonRange
 public import Englib.Cert.Geomatic.Levelling
 public import Englib.Cert.Geomatic.MapArea
+public import Englib.Cert.Geomatic.MercatorScale
+public import Englib.Cert.Geomatic.PhotoOverlap
 public import Englib.Cert.Geomatic.Shoelace
 public import Englib.Cert.Geomatic.SlopeReduction
 public import Englib.Cert.Geomatic.Traverse
@@ -284,12 +288,16 @@ public import Englib.Cert.Maritime.Ballast
 public import Englib.Cert.Maritime.BrakePower
 public import Englib.Cert.Maritime.Cushion
 public import Englib.Cert.Maritime.Deadweight
+public import Englib.Cert.Maritime.DiveDepth
 public import Englib.Cert.Maritime.Floating
 public import Englib.Cert.Maritime.FreshWater
+public import Englib.Cert.Maritime.FuelRange
 public import Englib.Cert.Maritime.HullGirder
+public import Englib.Cert.Maritime.MooringWind
 public import Englib.Cert.Maritime.PassageTime
 public import Englib.Cert.Maritime.SlowSteaming
 public import Englib.Cert.Maritime.Trim
+public import Englib.Cert.Maritime.WaveSpeed
 public import Englib.Cert.Materials.CarrierDensity
 public import Englib.Cert.Materials.Ceramics
 public import Englib.Cert.Materials.Composites
@@ -323,20 +331,29 @@ public import Englib.Cert.Nanotechnology.BoxGap
 public import Englib.Cert.Nanotechnology.Bragg
 public import Englib.Cert.Nanotechnology.Cantilever
 public import Englib.Cert.Nanotechnology.ChipYield
+public import Englib.Cert.Nanotechnology.ConfinementEnergy
+public import Englib.Cert.Nanotechnology.CoulombBlockade
 public import Englib.Cert.Nanotechnology.CrystalSize
+public import Englib.Cert.Nanotechnology.FilmThickness
 public import Englib.Cert.Nanotechnology.Landauer
+public import Englib.Cert.Nanotechnology.LaplacePressure
 public import Englib.Cert.Nanotechnology.MassSensor
 public import Englib.Cert.Nanotechnology.SpecificSurface
 public import Englib.Cert.Nanotechnology.TunnelCurrent
 public import Englib.Cert.OtherEngineering.CalibrationLine
+public import Englib.Cert.OtherEngineering.ChuteSlide
 public import Englib.Cert.OtherEngineering.Conveyor
+public import Englib.Cert.OtherEngineering.DrawbarPower
 public import Englib.Cert.OtherEngineering.Drying
+public import Englib.Cert.OtherEngineering.FieldCapacity
 public import Englib.Cert.OtherEngineering.FroudeModel
 public import Englib.Cert.OtherEngineering.InstrumentLag
 public import Englib.Cert.OtherEngineering.Irrigation
 public import Englib.Cert.OtherEngineering.PackingDensity
+public import Englib.Cert.OtherEngineering.RtdTemperature
 public import Englib.Cert.OtherEngineering.Silo
 public import Englib.Cert.OtherEngineering.Sprayer
+public import Englib.Cert.OtherEngineering.StrainGauge
 public import Englib.Cert.OtherEngineering.Wheatstone
 public import Englib.Cert.Practice.Assembly
 public import Englib.Cert.Practice.Availability
@@ -628,10 +645,14 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FluidThermalUpwindCourant.kinds,
   Englib.Cert.Kinds.GeomaticClockBias.kinds,
   Englib.Cert.Kinds.GeomaticContour.kinds,
+  Englib.Cert.Kinds.GeomaticCurvatureCorrection.kinds,
   Englib.Cert.Kinds.GeomaticGroundSample.kinds,
   Englib.Cert.Kinds.GeomaticHelmert.kinds,
+  Englib.Cert.Kinds.GeomaticHorizonRange.kinds,
   Englib.Cert.Kinds.GeomaticLevelling.kinds,
   Englib.Cert.Kinds.GeomaticMapArea.kinds,
+  Englib.Cert.Kinds.GeomaticMercatorScale.kinds,
+  Englib.Cert.Kinds.GeomaticPhotoOverlap.kinds,
   Englib.Cert.Kinds.GeomaticShoelace.kinds,
   Englib.Cert.Kinds.GeomaticSlopeReduction.kinds,
   Englib.Cert.Kinds.GeomaticTraverse.kinds,
@@ -668,12 +689,16 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MaritimeBrakePower.kinds,
   Englib.Cert.Kinds.MaritimeCushion.kinds,
   Englib.Cert.Kinds.MaritimeDeadweight.kinds,
+  Englib.Cert.Kinds.MaritimeDiveDepth.kinds,
   Englib.Cert.Kinds.MaritimeFloating.kinds,
   Englib.Cert.Kinds.MaritimeFreshWater.kinds,
+  Englib.Cert.Kinds.MaritimeFuelRange.kinds,
   Englib.Cert.Kinds.MaritimeHullGirder.kinds,
+  Englib.Cert.Kinds.MaritimeMooringWind.kinds,
   Englib.Cert.Kinds.MaritimePassageTime.kinds,
   Englib.Cert.Kinds.MaritimeSlowSteaming.kinds,
   Englib.Cert.Kinds.MaritimeTrim.kinds,
+  Englib.Cert.Kinds.MaritimeWaveSpeed.kinds,
   Englib.Cert.Kinds.MaterialsCarrierDensity.kinds,
   Englib.Cert.Kinds.MaterialsCeramics.kinds,
   Englib.Cert.Kinds.MaterialsComposites.kinds,
@@ -707,20 +732,29 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.NanotechnologyBragg.kinds,
   Englib.Cert.Kinds.NanotechnologyCantilever.kinds,
   Englib.Cert.Kinds.NanotechnologyChipYield.kinds,
+  Englib.Cert.Kinds.NanotechnologyConfinementEnergy.kinds,
+  Englib.Cert.Kinds.NanotechnologyCoulombBlockade.kinds,
   Englib.Cert.Kinds.NanotechnologyCrystalSize.kinds,
+  Englib.Cert.Kinds.NanotechnologyFilmThickness.kinds,
   Englib.Cert.Kinds.NanotechnologyLandauer.kinds,
+  Englib.Cert.Kinds.NanotechnologyLaplacePressure.kinds,
   Englib.Cert.Kinds.NanotechnologyMassSensor.kinds,
   Englib.Cert.Kinds.NanotechnologySpecificSurface.kinds,
   Englib.Cert.Kinds.NanotechnologyTunnelCurrent.kinds,
   Englib.Cert.Kinds.OtherEngineeringCalibrationLine.kinds,
+  Englib.Cert.Kinds.OtherEngineeringChuteSlide.kinds,
   Englib.Cert.Kinds.OtherEngineeringConveyor.kinds,
+  Englib.Cert.Kinds.OtherEngineeringDrawbarPower.kinds,
   Englib.Cert.Kinds.OtherEngineeringDrying.kinds,
+  Englib.Cert.Kinds.OtherEngineeringFieldCapacity.kinds,
   Englib.Cert.Kinds.OtherEngineeringFroudeModel.kinds,
   Englib.Cert.Kinds.OtherEngineeringInstrumentLag.kinds,
   Englib.Cert.Kinds.OtherEngineeringIrrigation.kinds,
   Englib.Cert.Kinds.OtherEngineeringPackingDensity.kinds,
+  Englib.Cert.Kinds.OtherEngineeringRtdTemperature.kinds,
   Englib.Cert.Kinds.OtherEngineeringSilo.kinds,
   Englib.Cert.Kinds.OtherEngineeringSprayer.kinds,
+  Englib.Cert.Kinds.OtherEngineeringStrainGauge.kinds,
   Englib.Cert.Kinds.OtherEngineeringWheatstone.kinds,
   Englib.Cert.Kinds.PracticeAssembly.kinds,
   Englib.Cert.Kinds.PracticeAvailability.kinds,

@@ -28,14 +28,14 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 28 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 14 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 17 |
-| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 11 |
+| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 14 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 19 |
-| 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 10 |
+| 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 13 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 25 |
-| 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 11 |
+| 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 14 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 32 |
-| 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 10 |
+| 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 15 |
 | 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 14 |
 | 3302 Building | `Englib/Building/` | 8 of 8 | 14 |
 | 3502 Banking, finance and investment | `Englib/Finance/` | 10 of 10 | 14 |
@@ -231,10 +231,10 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 401301 Cartography and digital mapping | `Geomatic.Mercator`, `Geomatic.Scale` |
 | 401302 Geospatial information systems and geospatial data modelling | `Geomatic.Contour`, `Geomatic.Shoelace` |
-| 401303 Navigation and position fixing | `Geomatic.Position` |
-| 401304 Photogrammetry and remote sensing | `Geomatic.Photogrammetry` |
+| 401303 Navigation and position fixing | `Geomatic.Horizon`, `Geomatic.Position` |
+| 401304 Photogrammetry and remote sensing | `Geomatic.Overlap`, `Geomatic.Photogrammetry` |
 | 401305 Satellite-based positioning | `Geomatic.Satellite` |
-| 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Levelling`, `Geomatic.SlopeDistance`, `Geomatic.Traverse` |
+| 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Curvature`, `Geomatic.Levelling`, `Geomatic.SlopeDistance`, `Geomatic.Traverse` |
 | 401399 Geomatic engineering not elsewhere classified | `Geomatic.Helmert` |
 
 ## 4014 Manufacturing engineering
@@ -260,11 +260,11 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401501 Marine engineering | `Maritime.Propulsion`, `Maritime.SlowSteaming` |
+| 401501 Marine engineering | `Maritime.Endurance`, `Maritime.Propulsion`, `Maritime.SlowSteaming` |
 | 401502 Naval architecture | `Maritime.Deadweight`, `Maritime.Floating`, `Maritime.Trim` |
-| 401503 Ocean engineering | `Maritime.Waves` |
+| 401503 Ocean engineering | `Maritime.Mooring`, `Maritime.Waves` |
 | 401504 Ship and platform structures (incl. maritime hydrodynamics) | `Maritime.HullGirder` |
-| 401505 Special vehicles | `Maritime.Submersible` |
+| 401505 Special vehicles | `Maritime.DiveDepth`, `Maritime.Submersible` |
 | 401599 Maritime engineering not elsewhere classified | `Maritime.FreshWater`, `Maritime.Passage` |
 
 ## 4016 Materials engineering
@@ -305,10 +305,10 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401801 Micro- and nanosystems | `Nanotechnology.MassSensor` |
 | 401802 Molecular and organic electronics | `Nanotechnology.Landauer` |
 | 401803 Nanoelectromechanical systems | `Nanotechnology.Cantilever` |
-| 401804 Nanoelectronics | `Nanotechnology.Box` |
-| 401805 Nanofabrication, growth and self assembly | `Nanotechnology.AtomicLayer` |
+| 401804 Nanoelectronics | `Nanotechnology.Box`, `Nanotechnology.CoulombBlockade` |
+| 401805 Nanofabrication, growth and self assembly | `Nanotechnology.AtomicLayer`, `Nanotechnology.Deposition` |
 | 401806 Nanomanufacturing | `Nanotechnology.ChipYield` |
-| 401807 Nanomaterials | `Nanotechnology.SizeEffects` |
+| 401807 Nanomaterials | `Nanotechnology.Laplace`, `Nanotechnology.SizeEffects` |
 | 401808 Nanometrology | `Nanotechnology.Scherrer` |
 | 401809 Nanophotonics | `Nanotechnology.Bragg` |
 | 401810 Nanoscale characterisation | `Nanotechnology.Tunneling` |
@@ -332,9 +332,9 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 409901 Agricultural engineering | `OtherEngineering.Drying`, `OtherEngineering.Irrigation`, `OtherEngineering.Sprayer` |
-| 409902 Engineering instrumentation | `OtherEngineering.Calibration`, `OtherEngineering.Instrument`, `OtherEngineering.Wheatstone` |
-| 409903 Granular mechanics | `OtherEngineering.Conveyor`, `OtherEngineering.Packing`, `OtherEngineering.Silo` |
+| 409901 Agricultural engineering | `OtherEngineering.Drying`, `OtherEngineering.FieldCapacity`, `OtherEngineering.Irrigation`, `OtherEngineering.Sprayer`, `OtherEngineering.Tractive` |
+| 409902 Engineering instrumentation | `OtherEngineering.Calibration`, `OtherEngineering.Instrument`, `OtherEngineering.Rtd`, `OtherEngineering.StrainGauge`, `OtherEngineering.Wheatstone` |
+| 409903 Granular mechanics | `OtherEngineering.Chute`, `OtherEngineering.Conveyor`, `OtherEngineering.Packing`, `OtherEngineering.Silo` |
 | 409999 Other engineering not elsewhere classified | `OtherEngineering.Similitude` |
 
 ## 3106 Industrial biotechnology

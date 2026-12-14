@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 377 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 394 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -373,11 +373,15 @@ The 377 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"clock-bias"` | the clock error of a satellite receiver, from a pseudorange to a known distance, is at most a value | [Receiver clock bias certificates](kinds/clock-bias.md) |
 | `"contour"` | the height of a point between two surveyed points is the interpolated one | [Contour certificates](kinds/contour.md) |
+| `"curvature-correction"` | the curvature and refraction correction of a level sight is at most a value, and so for any shorter sight | [Levelling curvature correction certificates](kinds/curvature-correction.md) |
 | `"ground-sample"` | an aerial camera at a height sees the ground with pixels at most a given size, and at any lower height | [Ground sample distance certificates](kinds/ground-sample.md) |
 | `"helmert-fit"` | a plane Helmert transformation maps every control point within a tolerance of its known coordinates | [Helmert transformation certificates](kinds/helmert-fit.md) |
+| `"horizon-range"` | a point at a distance is within the geometric horizon from a height, and so from any higher eye | [Horizon distance certificates](kinds/horizon-range.md) |
 | `"levelling-loop"` | a loop of levelling closes within `c √L`, the tolerance of a specification | [Levelling loop certificates](kinds/levelling-loop.md) |
 | `"map-area"` | a rectangle measured on a map at a scale covers a ground area within a range | [Map area certificates](kinds/map-area.md) |
+| `"mercator-scale"` | the Mercator scale factor at a latitude lies between 1 and a value | [Mercator scale factor certificates](kinds/mercator-scale.md) |
 | `"parcel-area"` | the area of a land parcel is exactly the one claimed | [Parcel area certificates](kinds/parcel-area.md) |
+| `"photo-overlap"` | aerial photographs overlap forward by at least a share, and so when flown higher | [Aerial photo overlap certificates](kinds/photo-overlap.md) |
 | `"slope-reduction"` | a slope distance with a height difference reduces to a horizontal distance within a range | [Slope distance reduction certificates](kinds/slope-reduction.md) |
 | `"traverse"` | the corrected legs of a traverse follow the Bowditch rule, so the traverse closes | [Traverse certificates](kinds/traverse.md) |
 | `"trilateration"` | a point is fixed by its distances to three stations not in line: it has the squared distances given and no other point has them | [Trilateration certificates](kinds/trilateration.md) |
@@ -427,13 +431,17 @@ The 377 kinds, by the field of the module that checks them. Each page gives the 
 | `"ballast-capacity"` | the ballast tanks of a submersible can make it hang still under water, and need no more in less dense water | [Submersible ballast certificates](kinds/ballast-capacity.md) |
 | `"brake-power"` | the installed engine power covers the power needed to push a ship at a speed | [Ship brake power certificates](kinds/brake-power.md) |
 | `"deadweight"` | a cargo fits within the deadweight of a ship | [Deadweight certificates](kinds/deadweight.md) |
+| `"dive-depth"` | a pressure hull at a depth carries at most its allowable pressure, and so at any shallower depth | [Diving depth certificates](kinds/dive-depth.md) |
 | `"draught"` | a ship stays within its largest draught in less dense water | [Draught certificates](kinds/draught.md) |
 | `"floating"` | a box-shaped barge comes back after a tilt | [Floating certificates](kinds/floating.md) |
+| `"fuel-range"` | a ship goes at least a distance on its fuel, and so with any lower consumption | [Fuel range certificates](kinds/fuel-range.md) |
 | `"hover-cushion"` | the air cushion of a hovercraft needs at most a pressure to carry a weight, and so does any larger cushion | [Hovercraft cushion certificates](kinds/hover-cushion.md) |
 | `"hull-girder"` | in every load case, the bending stress of a ship's hull stays at most the allowed stress | [Hull girder certificates](kinds/hull-girder.md) |
+| `"mooring-wind"` | wind pushes a moored ship with at most a force, and so in any lighter wind | [Mooring wind load certificates](kinds/mooring-wind.md) |
 | `"passage-time"` | a ship covers a distance within a time with a current along its track, and so at any higher speed | [Passage time certificates](kinds/passage-time.md) |
 | `"trim-change"` | loading, unloading or moving weights changes the trim of a ship by at most a given amount | [Trim certificates](kinds/trim-change.md) |
 | `"voyage-fuel"` | a ship has enough fuel for a voyage at a given speed, and at any lower one (cube law) | [Voyage fuel certificates](kinds/voyage-fuel.md) |
+| `"wave-speed"` | deep-water waves of a wave number travel at a speed in a range | [Deep-water wave speed certificates](kinds/wave-speed.md) |
 
 ### Materials engineering
 
@@ -482,8 +490,12 @@ The 377 kinds, by the field of the module that checks them. Each page gives the 
 | `"bragg"` | every layer of a mirror is a quarter-wave layer | [Bragg mirror certificates](kinds/bragg.md) |
 | `"cantilever-frequency"` | a beam fixed at one end (an AFM tip, a MEMS resonator) vibrates at least at a given frequency | [Cantilever frequency certificates](kinds/cantilever-frequency.md) |
 | `"chip-yield"` | at least a given share of the dies on a wafer are free of defects, for a die and any smaller one | [Chip yield certificates](kinds/chip-yield.md) |
+| `"confinement-energy"` | a level of a particle in a box is at most an energy, and so in any wider box | [Confinement energy certificates](kinds/confinement-energy.md) |
+| `"coulomb-blockade"` | an island's charging energy is at least a multiple of the thermal energy, and so for any smaller island | [Coulomb blockade certificates](kinds/coulomb-blockade.md) |
 | `"crystal-size"` | the crystallites of a sample are at most a size, from the width of an X-ray peak, and so are those giving any broader peak | [Crystallite size certificates](kinds/crystal-size.md) |
+| `"film-thickness"` | a film grown at a rate for a time has a thickness in a range | [Deposited film thickness certificates](kinds/film-thickness.md) |
 | `"landauer"` | a nanoscale conductor conducts at least a required conductance | [Landauer certificates](kinds/landauer.md) |
+| `"laplace-pressure"` | the pressure inside a droplet or bubble exceeds the outside by at most a value, and so for any larger one | [Laplace pressure certificates](kinds/laplace-pressure.md) |
 | `"mass-sensor"` | the mass added on a resonator, read from its frequency before and after, is between two values | [Resonant mass sensor certificates](kinds/mass-sensor.md) |
 | `"specific-surface"` | spherical particles have at least a surface per mass, and so do any smaller ones | [Specific surface area certificates](kinds/specific-surface.md) |
 | `"tunnel-current"` | the current across a gap is at most a value, and so across any wider gap | [Tunnel current certificates](kinds/tunnel-current.md) |
@@ -493,14 +505,19 @@ The 377 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"calibration-line"` | a sensor calibrated at two points reports values within a range for every raw reading in a span | [Two-point calibration certificates](kinds/calibration-line.md) |
+| `"chute-slide"` | bulk material slides down a chute with at least an acceleration | [Chute sliding certificates](kinds/chute-slide.md) |
 | `"conveyor"` | a belt conveyor carries at least the required mass flow | [Conveyor certificates](kinds/conveyor.md) |
+| `"drawbar-power"` | a tractor engine can sustain a drawbar pull at a speed | [Drawbar power certificates](kinds/drawbar-power.md) |
 | `"drying-water"` | drying a batch from one moisture content to another removes at most a given mass of water | [Drying certificates](kinds/drying-water.md) |
+| `"field-capacity"` | a farm machine covers at least an area per hour, and so at any higher speed | [Field capacity certificates](kinds/field-capacity.md) |
 | `"froude-model"` | a scale model runs at the speed that keeps the Froude number of the full-size flow | [Froude scale model certificates](kinds/froude-model.md) |
 | `"instrument-lag"` | a first-order instrument reads within a tolerance of a steady value after a waiting time, and at every later time | [Instrument lag certificates](kinds/instrument-lag.md) |
 | `"irrigation"` | the water applied plus the rain covers the need of a crop | [Irrigation certificates](kinds/irrigation.md) |
 | `"packing-density"` | a packed bed of a porosity has a bulk density and a void ratio in ranges | [Packing density certificates](kinds/packing-density.md) |
+| `"rtd-temperature"` | a resistance thermometer reading a resistance is at least at a temperature, and so at any higher reading | [Resistance thermometer certificates](kinds/rtd-temperature.md) |
 | `"silo-pressure"` | the pressure of a stored material in a silo stays at most a given value down to a depth | [Silo pressure certificates](kinds/silo-pressure.md) |
 | `"sprayer"` | a sprayer applies no more than the largest rate allowed | [Sprayer certificates](kinds/sprayer.md) |
+| `"strain-gauge"` | a gauge's resistance change gives a strain, and that strain gives back the change | [Strain gauge certificates](kinds/strain-gauge.md) |
 | `"wheatstone-bridge"` | the output of a Wheatstone bridge is between two values | [Wheatstone bridge certificates](kinds/wheatstone-bridge.md) |
 
 ### Resources engineering and extractive metallurgy

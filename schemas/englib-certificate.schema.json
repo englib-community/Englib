@@ -63,6 +63,7 @@
         "chemical-equilibrium",
         "chemostat-biomass",
         "chip-yield",
+        "chute-slide",
         "circuit",
         "circuit-topology",
         "clash",
@@ -75,6 +76,7 @@
         "compost",
         "compound-return",
         "concrete-section",
+        "confinement-energy",
         "containment",
         "contour",
         "controllability",
@@ -82,6 +84,7 @@
         "core-cooling",
         "cornering",
         "cost-index",
+        "coulomb-blockade",
         "crack",
         "crash-pulse",
         "creep-strain",
@@ -94,6 +97,7 @@
         "ctlti-passivity",
         "ctlti-popov",
         "ctlti-sector",
+        "curvature-correction",
         "cutoff-grade",
         "dc-motor-speed",
         "dc-power-flow",
@@ -104,6 +108,7 @@
         "diafiltration",
         "diffusion-time",
         "dimension-chain",
+        "dive-depth",
         "divider",
         "dlti-bounded-real",
         "dlti-contraction",
@@ -123,6 +128,7 @@
         "downstream-recovery",
         "drag-power",
         "draught",
+        "drawbar-power",
         "drift",
         "drug-loading",
         "dry-slope",
@@ -155,6 +161,8 @@
         "feedback-linearization",
         "fermenter-productivity",
         "fibre",
+        "field-capacity",
+        "film-thickness",
         "fit",
         "fixed-point-controller",
         "flame-temperature",
@@ -171,6 +179,7 @@
         "frequency-bands",
         "froude-model",
         "fuel-co2",
+        "fuel-range",
         "gas-heating",
         "gate-budget",
         "gauge-temperature",
@@ -183,6 +192,7 @@
         "heat-exchanger",
         "heat-loss",
         "helmert-fit",
+        "horizon-range",
         "hot-water",
         "hover-cushion",
         "hull-girder",
@@ -201,6 +211,7 @@
         "landauer",
         "landfill-life",
         "langmuir-uptake",
+        "laplace-pressure",
         "lapse-stability",
         "lattice-match",
         "levelling-loop",
@@ -228,12 +239,14 @@
         "map-area",
         "mass-sensor",
         "measurement-uncertainty",
+        "mercator-scale",
         "microchannel-flow",
         "mix-ups",
         "modal-combination",
         "mode-frequencies",
         "model-references",
         "monod-growth",
+        "mooring-wind",
         "motion-profile",
         "muscle-force",
         "nuclear-steel",
@@ -251,6 +264,7 @@
         "passage-time",
         "pcr",
         "pest-balance",
+        "photo-overlap",
         "pid",
         "piezo-stroke",
         "pipe-insulation",
@@ -299,6 +313,7 @@
         "rollover-threshold",
         "root",
         "route",
+        "rtd-temperature",
         "runoff",
         "sampling",
         "savings-goal",
@@ -337,6 +352,7 @@
         "stimulus-current",
         "storage",
         "storeys",
+        "strain-gauge",
         "stream-mix",
         "stretch-resistance",
         "sustainable-harvest",
@@ -375,6 +391,7 @@
         "voyage-fuel",
         "wash-stages",
         "water",
+        "wave-speed",
         "weibull-survival",
         "weight-balance",
         "wet-steam",
@@ -1235,6 +1252,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "chute-slide"
+          }
+        }
+      },
+      "then": {
+        "$ref": "chute-slide.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "circuit"
           }
         }
@@ -1415,6 +1447,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "confinement-energy"
+          }
+        }
+      },
+      "then": {
+        "$ref": "confinement-energy.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "containment"
           }
         }
@@ -1511,6 +1558,21 @@
       },
       "then": {
         "$ref": "cost-index.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "coulomb-blockade"
+          }
+        }
+      },
+      "then": {
+        "$ref": "coulomb-blockade.schema.json"
       }
     },
     {
@@ -1700,6 +1762,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "curvature-correction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "curvature-correction.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "cutoff-grade"
           }
         }
@@ -1841,6 +1918,21 @@
       },
       "then": {
         "$ref": "dimension-chain.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dive-depth"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dive-depth.schema.json"
       }
     },
     {
@@ -2126,6 +2218,21 @@
       },
       "then": {
         "$ref": "draught.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "drawbar-power"
+          }
+        }
+      },
+      "then": {
+        "$ref": "drawbar-power.schema.json"
       }
     },
     {
@@ -2615,6 +2722,36 @@
         ],
         "properties": {
           "kind": {
+            "const": "field-capacity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "field-capacity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "film-thickness"
+          }
+        }
+      },
+      "then": {
+        "$ref": "film-thickness.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "fit"
           }
         }
@@ -2855,6 +2992,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "fuel-range"
+          }
+        }
+      },
+      "then": {
+        "$ref": "fuel-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "gas-heating"
           }
         }
@@ -3026,6 +3178,21 @@
       },
       "then": {
         "$ref": "helmert-fit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "horizon-range"
+          }
+        }
+      },
+      "then": {
+        "$ref": "horizon-range.schema.json"
       }
     },
     {
@@ -3296,6 +3463,21 @@
       },
       "then": {
         "$ref": "langmuir-uptake.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "laplace-pressure"
+          }
+        }
+      },
+      "then": {
+        "$ref": "laplace-pressure.schema.json"
       }
     },
     {
@@ -3710,6 +3892,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "mercator-scale"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mercator-scale.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "microchannel-flow"
           }
         }
@@ -3791,6 +3988,21 @@
       },
       "then": {
         "$ref": "monod-growth.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mooring-wind"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mooring-wind.schema.json"
       }
     },
     {
@@ -4046,6 +4258,21 @@
       },
       "then": {
         "$ref": "pest-balance.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "photo-overlap"
+          }
+        }
+      },
+      "then": {
+        "$ref": "photo-overlap.schema.json"
       }
     },
     {
@@ -4775,6 +5002,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "rtd-temperature"
+          }
+        }
+      },
+      "then": {
+        "$ref": "rtd-temperature.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "runoff"
           }
         }
@@ -5345,6 +5587,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "strain-gauge"
+          }
+        }
+      },
+      "then": {
+        "$ref": "strain-gauge.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "stream-mix"
           }
         }
@@ -5906,6 +6163,21 @@
       },
       "then": {
         "$ref": "water.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "wave-speed"
+          }
+        }
+      },
+      "then": {
+        "$ref": "wave-speed.schema.json"
       }
     },
     {
