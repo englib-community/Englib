@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/wash-stages.schema.json",
+  "title": "Englib wash-stages certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "ratio",
+    "washes",
+    "maxLeft"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "wash-stages"
+    },
+    "ratio": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wash water over retained liquor."
+    },
+    "washes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of washes."
+    },
+    "maxLeft": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest share left claimed."
+    }
+  }
+}
