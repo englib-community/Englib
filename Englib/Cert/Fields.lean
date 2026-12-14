@@ -27,7 +27,7 @@ open Lean
 namespace Englib.Cert
 
 /-- The version of Englib (from `lakefile.toml`). -/
-def englibVersion : String := "0.7.0"
+def englibVersion : String := "0.8.0"
 
 /-- The top-level fields each kind accepts (from its JSON Schema). -/
 def knownFields : List (String × List String) := [

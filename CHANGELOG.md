@@ -6,6 +6,8 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-14
+
 - Checker: each checker module ends with its own certificate kinds, handlers and help lines
   (`Cert.KindEntry`, in `namespace Englib.Cert.Kinds.<Module>`); the generated
   `Englib/Cert/Registry.lean` joins them, and `Englib/Cert/Check.lean` went from 2,254 lines to
@@ -719,6 +721,353 @@ All notable changes to Englib are documented here. The format follows
   is above a limit and outside bands where something shakes it (a fan, footsteps), proved with
   exact fractions for every mode, without computing a frequency. Example: a three-storey frame
   with a fan on its roof.
+- Electrical: AC power flow (`Electrical.Power.PowerFlow`, kind `ac-power-flow`): for every
+  load in its range, exactly one set of bus voltages in a box around a solver's answer solves
+  the AC power-flow equations (slack, PQ and PV buses; Krawczyk test). The checker builds the
+  equations itself; they are proved equal to the powers of `ACGrid`. Producer
+  `power_flow_certificate`, example `examples/python/power_flow.py`.
+- A field's checker may import the checkers of `Cert/Core/` (to share their diagnostics).
+- Aerospace: four new kinds. `glide-reach` (reach of a glide from a height), `true-airspeed`
+  (true airspeed under a limit, worked in squares), `rocket-delta-v` (speed gain of a stage from the
+  rocket equation, exponential bounded exactly) and `escape-speed`. Producers in
+  `englib_cert.aircraft_checks`, example `examples/python/aircraft_checks.py`.
+- Industrial biotechnology: new models `EnzymeStability`, `YieldBalance`, `Diafiltration` and
+  `ColumnCapacity`, and four new kinds: `enzyme-activity`, `yield-balance`, `diafiltration` and
+  `column-capacity`. Producers in `englib_cert.biofactory_checks`, example
+  `examples/python/biofactory_checks.py`.
+- Biomedical: three new kinds. `infusion-dose` (an infusion pump gives a dose in a range),
+  `dye-dilution` (a flow by indicator dilution, cardiac output or discharge, in a range) and
+  `ultrasound-echo` (the share of ultrasound sent back at a border). Producers in
+  `englib_cert.biomedical_checks`, example `examples/python/biomedical_checks.py`. Models only,
+  not medical advice.
+- Environmental biotechnology: three new kinds. `lagoon-outflow` (a well-mixed lagoon meets a
+  target, for a detention time and any longer one), `detection-limit` (a sensor or an assay
+  detects a concentration, with the factor of the method carried by the certificate) and
+  `light-depth` (enough light reaches a depth, Beer–Lambert). Producers in
+  `englib_cert.bioprocess_checks`, example `examples/python/bioprocess_checks.py`.
+- Biomedical: four new kinds. `stimulus-current` (strength-duration threshold within a
+  stimulator's limit), `muscle-force` (static lever of a joint), `cardiac-output` (Fick principle)
+  and `heart-rate-range` (every beat of a recording in a range). Producers in
+  `englib_cert.body_checks`, example `examples/python/body_checks.py`. Models only, not medical
+  advice.
+- Building: two new kinds. `ventilation-flow` (fresh air meets both the air changes and the air
+  per person required) and `egress-width` (exits wide enough for the occupants); the rates and
+  widths of the code that applies are carried by the certificate. Producers in
+  `englib_cert.building_checks`, example `examples/python/building_services_checks.py`.
+- Automotive: four new kinds. `tractive-force` (force at the wheels in a gear), `speedometer-error`
+  (true speed with other tyres), `engine-efficiency` (from the specific fuel consumption) and
+  `stiff-tie-mass` (mass of a tie of given stiffness). Producers in `englib_cert.car_checks`,
+  example `examples/python/car_checks.py`.
+- Industrial biotechnology: four new kinds. `monod-growth` (specific growth rate), `binding-fraction`
+  (Langmuir binding of a biosensor), `drug-loading` (drug content of nanocarriers) and
+  `sustainable-harvest` (harvest within the largest logistic growth). Producers in
+  `englib_cert.cell_checks`, example `examples/python/cell_checks.py`.
+- Fluids and heat: four new kinds. `lapse-stability` (dry atmospheric stability),
+  `microchannel-flow` and `poiseuille-flow` (laminar flow in round channels; the second holds for
+  every velocity profile solving the balance) and `upwind-courant` (no new extrema for Courant
+  numbers in [0, 1]). Producers in `englib_cert.channel_checks`, example
+  `examples/python/channel_checks.py`.
+- Chemical: adiabatic flame temperature of methane, hydrogen or carbon monoxide in air
+  (`Chemical.FlameTemperature`), bracketed by an exact energy balance with the NASA Glenn
+  enthalpies, and three new kinds: `flame-temperature`, `reactor-conversion` (stirred tanks in
+  a row or a tube, first order reaction) and `packed-bed` (Ergun pressure drop). Producers in
+  `englib_cert.process`, example `examples/python/chemical_process.py`.
+- Electronics: three new kinds. `switching-power` (dynamic power of a chip), `solar-efficiency`
+  (efficiency and fill factor) and `loop-load` (4–20 mA loop resistance). Producers in
+  `englib_cert.chip_checks`, example `examples/python/chip_checks.py`.
+- CI: no run for changes that touch only prose (Markdown files, `docs/` except the pages that
+  CI checks or builds, changelog fragments, legal files, the other workflows).
+- Electronics: three new kinds. `amdahl-speedup` (Amdahl's law), `adc-resolution` (step of an ideal
+  converter) and `gate-budget` (error budget of a quantum circuit). Producers in
+  `englib_cert.computing_checks`, example `examples/python/computing_checks.py`.
+- Control: contraction (`Control.Contraction`, kind `dlti-contraction`): any two motions of a
+  Lur'e system whose nonlinearities have slopes within bounds approach each other, for every
+  common input; a derivative within bounds gives such slopes.
+- Core grouped by method into folders (`Core/Formula/`, `Core/Equations/`, `Core/Linear/`,
+  `Core/ODE/`, `Core/FiniteElement/`, `Core/Modes/`, `Core/Structure/`, …), and the checkers
+  of `Cert/Core/` with them; modules renamed accordingly (for example `Core.ODECheck` is now
+  `Core.ODE.Check`, `Core.Hypercircle` is `Core.FiniteElement.Bar`). Certificate kinds and JSON
+  are unchanged.
+- Aerospace: new models `TurnRadius` (radius of a level turn), `RocketThrust` (momentum and pressure
+  thrust) and `EclipseBattery` (battery energy for an eclipse), and four new kinds: `turn-radius`,
+  `rocket-thrust`, `eclipse-battery` and `light-tie` (on `LightTie`). Producers in
+  `englib_cert.craft_checks`, example `examples/python/craft_checks.py`.
+- Environmental biotechnology: four new kinds. `screening-hits` (chance of a hit),
+  `chemostat-biomass` (steady biomass without washout), `pest-balance` (pest level held by a natural
+  enemy) and `particle-diffusion` (Stokes–Einstein, with `π` bounded). Producers in
+  `englib_cert.ecology_checks`, example `examples/python/ecology_checks.py`.
+- Environmental: three new kinds. `plume-ground` (Gaussian plume concentration on the ground at
+  most a limit, for an effective height and any taller one), `landfill-life` (years until a
+  landfill is full, with any larger share recycled) and `energy-payback` (payback time and
+  energy returned by a device). Producers in `englib_cert.environment_checks`, example
+  `examples/python/environment_checks.py`.
+- Physical constants: new module `Core.Constants` with the seven defining constants of the SI as
+  exact fractions (BIPM, SI Brochure, 9th edition, Table 1), the Faraday and molar gas constants
+  (exact products), standard gravity (3rd CGPM, 1901), and the Stefan–Boltzmann constant, exact
+  over `ℝ` with rational bounds on both sides. The speed of light and the Boltzmann constant are
+  proved equal to Physlib's. Checks that took a constant as input now use these values, and their
+  certificates no longer carry it: `clock-bias` (`lightSpeed`), `particle-diffusion`
+  (`boltzmann`), `reverse-osmosis` (`gasConstant`), `electrowinning-mass` (`faraday`),
+  `confinement-energy` (`planck`), `coulomb-blockade` (`charge`, `boltzmann`) and
+  `planet-temperature` (`sigma`).
+- Fix: `radiation-loss` used the rounded CODATA value of `σ`, which is slightly below the exact
+  one, so a claimed upper bound on the loss could be too low by a few parts in 10¹¹. It now checks
+  the claim at both bounds of the exact `σ`, and its theorem is about the exact value.
+  `Radiation.stefanBoltzmann` is deprecated.
+- Manufacturing: four new kinds. `casting-riser` (Chvorinov's rule), `order-cost` (ordering and
+  holding cost), `equipment-effectiveness` (OEE) and `box-stack` (load on the bottom box). Producers
+  in `englib_cert.factory_checks`, example `examples/python/factory_checks.py`.
+- Other engineering: new models `FieldCapacity`, `StrainGauge`, `Rtd`, `Chute` and `Tractive`,
+  and five new kinds: `field-capacity`, `strain-gauge`, `rtd-temperature`, `chute-slide` and
+  `drawbar-power`. Producers in `englib_cert.farm_checks`, example
+  `examples/python/farm_checks.py`.
+- Other engineering: three new kinds. `drying-water` (water removed by drying, wet basis),
+  `wheatstone-bridge` (output of a bridge in a range) and `silo-pressure` (Janssen pressure at
+  every depth down to a given one). Producers in `englib_cert.agri_instrument`, example
+  `examples/python/farm_instrument_checks.py`.
+- Industrial biotechnology: three new kinds. `enzyme-rate` (Michaelis–Menten rate at a
+  substrate concentration and every higher one), `fermenter-productivity` (product per time
+  counting the turnaround) and `downstream-recovery` (overall yield of purification steps).
+  Producers in `englib_cert.fermentation`, example `examples/python/fermentation_checks.py`.
+- Documentation: the tables of modules in `docs/fields/` are generated by
+  `scripts/field_tables.py` (run by `scripts/regen.py`) from a `## Summary` section in each
+  module's docstring (`- Contents:`, `- Results:`), so a new module edits no shared page. Each
+  module is listed on the page of its folder: the catalogs of bolts, fits, tools and steel
+  profiles move from Core to Mechanical and Civil, crane lifts to Civil and machine capability to
+  Manufacturing. The page of the checkers lists every checker module with the kinds it reads,
+  linked to their pages.
+- Materials: four new kinds. `space-charge` (Mott–Gurney current), `elastic-strain` (Hooke's law
+  under three principal stresses), `carrier-density` (doped semiconductor, with an exact square
+  root bound) and `hall-petch` (yield stress from grain size). Producers in
+  `englib_cert.film_checks`, example `examples/python/film_checks.py`.
+- Finance: three new kinds. `bond-price` (a bond is worth at least a price at a yield and any
+  lower one), `capital-ratio` (capital at least a minimum share of risk-weighted assets, with
+  the weights and minimum carried by the certificate) and `endowment-spending` (a fund keeps
+  its value under a spending rule). Producers in `englib_cert.finance_checks`, example
+  `examples/python/finance_checks.py`.
+- Control: controllers as implemented. `Control.FixedPoint` and kind `fixed-point-controller`:
+  a state feedback computed with integers (quantised readings, integer gains and accumulator,
+  rounded command) keeps every state within its bound and every reading and accumulator
+  within its integer type, at every step, proved over the reals. `Control.ResponseTime` and
+  kind `response-time-jitter`: from a bound on the response time of the control task to the
+  delays of the loop (the latest command ready is applied), stable for every sequence of
+  response times up to the bound.
+- Aerospace: three new kinds. `breguet-range` (an aircraft flies at least a distance, with exact
+  logarithm bounds), `orbit-transfer` (the two pushes of a Hohmann transfer fit the push
+  available; `Transfer.deltaV`, with `IsEllipse.low_eq` and `high_eq`) and
+  `stagnation-temperature` (the air stopped on the nose stays below a limit at every Mach
+  number up to the one given). Producers in `englib_cert.flight`, example
+  `examples/python/flight_performance.py`.
+- Fluid and thermal: three new kinds. `vortex-shedding` (wind cannot set a cylinder into
+  resonance, with a margin), `pipe-insulation` (heat lost per metre of an insulated pipe, with
+  a warning below the critical radius; `Conduction.lossPerLength`) and `venturi-flow` (a
+  flowmeter passes a flow between two values). Core: exact square root bounds
+  (`Core.Elementary.Sqrt`), now used by `orbit-transfer` too. Producers in
+  `englib_cert.fluid_checks`, example `examples/python/fluid_heat_checks.py`.
+- Core: ideal gases with heat capacities that change with temperature (`Core.Gas`): NASA Glenn
+  polynomials, with the enthalpy proved to be the antiderivative of the heat capacity and the
+  entropy that of `c_p/T`, and exact bounds at any rational temperature; the coefficients of
+  N₂, O₂, Ar, CO₂, H₂O, CO, H₂ and CH₄ from NASA TP-2002-211556, checked against its Table B1
+  (`Core.Gas.Nasa`); ideal mixtures (`Core.Gas.Mixture`). New kind `gas-heating` (heat and
+  entropy change of a gas mixture flow), producer `gas_heating_certificate`, example
+  `examples/python/gas_heating.py`.
+- Maritime: new models `DiveDepth`, `Endurance` and `Mooring`, and four new kinds: `wave-speed`
+  (on `Waves`), `dive-depth`, `fuel-range` and `mooring-wind`. Producers in
+  `englib_cert.harbour_checks`, example `examples/python/harbour_checks.py`.
+- Fluids and heat: four new kinds. `radiation-loss` (net radiation from a hot surface),
+  `drag-power` (power against drag), `settling-capture` (Stokes settling in a tank) and
+  `reverse-osmosis` (membrane flux against the osmotic pressure). Producers in
+  `englib_cert.heat_flow_checks`, example `examples/python/heat_flow_checks.py`.
+- Building: new models `RainHarvest`, `HotWater` and `SolarGain`, and four new kinds:
+  `rain-harvest`, `hot-water`, `solar-gain` and `cost-index` (on `CostIndex`). Producers in
+  `englib_cert.house_checks`, example `examples/python/house_checks.py`.
+- Other engineering: four new kinds. `calibration-line` (two-point calibration over a span),
+  `packing-density` (bulk density and void ratio), `instrument-lag` (first-order settling, with the
+  exponential bounded exactly) and `froude-model` (Froude similarity of scale models). Producers in
+  `englib_cert.instrument_checks`, example `examples/python/instrument_checks.py`.
+- Schemas: counts in the kinds `adc-resolution`, `box-gap`, `box-stack`, `gate-budget`,
+  `insurance-pool`, `lighting-count`, `piezo-stroke`, `savings-goal` and `screening-hits` are
+  integers, as their checkers read them; the schemas asked for fractions.
+- Documentation: the list of kinds in `docs/certificate-kinds.md` is generated
+  (`scripts/kinds_index.py`): all 185 kinds instead of 150, each linked to its page, with the
+  Python examples that call one of its producers. The producer table of `englib_cert` is more
+  exact: a producer is found through the private helpers it calls, and a field name such as
+  `"tolerance"` no longer makes a function look like a `tolerance` producer.
+- Documentation: `docs/certificate-format.md` (4,500 lines) is split into one page per kind,
+  `docs/kinds/<kind>.md`, each starting with the kinds it documents and what they claim. The
+  table of kinds is generated from those pages by `scripts/kinds_index.py` (run by
+  `scripts/regen.py`), grouped by field, and now lists all 185 kinds; the hand-kept table missed
+  28 and linked `truss-equilibrium` to the wrong section. The website has a page per kind.
+- Communications: three new kinds. `radio-link` (a free-space link budget by Friis, with
+  `Radio.friis`, at a distance and every shorter one), `nyquist-rate` (a bandwidth carries a bit
+  rate) and `link-window` (a sliding window keeps a link busy). Producers in
+  `englib_cert.link`, example `examples/python/link_checks.py`.
+- Geomatic: new models `Curvature` (levelling correction), `Horizon` (distance to the horizon) and
+  `Overlap` (forward overlap of aerial photographs), and four new kinds: `mercator-scale` (on
+  `Mercator`, with exact cosine bounds), `curvature-correction`, `horizon-range` and
+  `photo-overlap`. Producers in `englib_cert.mapping_checks`, example
+  `examples/python/mapping_checks.py`.
+- Materials: three new kinds. `weibull-survival` (a brittle part holds with at least a chance,
+  for any smaller volume and lower stress), `creep-strain` (Kelvin–Voigt creep stays below a
+  strain until a time) and `composite-modulus` (Reuss and Voigt estimates, which bracket the
+  modulus of any arrangement by Hill's theorem). Producers in `englib_cert.material_strength`,
+  example `examples/python/material_checks.py`.
+- Core: measurement uncertainty (`Core.Formula.Uncertainty`, kind `measurement-uncertainty`),
+  following the GUM (JCGM 100:2008) but without its first-order approximation: the mean square
+  deviation of a result is at most `(Σ Lᵢ uᵢ)²` whatever the correlations, with `Lᵢ` the exact
+  slope bounds of the model over the input ranges; for a linear model with independent inputs,
+  the GUM formula `Σ cᵢ² uᵢ²` exactly. Producer `measurement_uncertainty_certificate`, example
+  `examples/python/measurement_uncertainty.py`.
+- Resources: three new kinds on existing models: `electrowinning-mass` (Faraday's law, the
+  constant carried as data), `wash-stages` (cross-current washing) and `dry-slope` (dry infinite
+  slope). Producers in `englib_cert.metal_checks`, example `examples/python/metal_checks.py`.
+- `docs/methods.md`: which Core method to build on for each kind of question, and which kind to
+  copy. `scripts/new_kind.py` starts a new certificate kind as a copy of an existing one, in new
+  files only.
+- Shared lists removed, so that separate teams adding modules or examples never edit the same
+  file: each model states its ANZSRC field in its own docstring (`## Field`; the module list left
+  `docs/classification.json`), each Python example names its topic in its own docstring
+  (`Topic: ...`, and `Question: ...` when it does not open with one), and each change adds a
+  fragment in `changelog.d/` instead of editing `CHANGELOG.md` (`scripts/changelog.py --release`
+  assembles them).
+- Finance: four new kinds. `savings-goal` (compound interest reaching a goal), `forward-rate`
+  (interest rate parity), `carbon-abatement` (a project paying at a carbon price) and
+  `insurance-pool` (variance of the average loss of a pool). Producers in
+  `englib_cert.money_checks`, example `examples/python/money_checks.py`.
+- Nanotechnology: three new kinds. `chip-yield` (share of dies free of defects, Poisson model,
+  for a die and any smaller one), `cantilever-frequency` (a beam fixed at one end vibrates at
+  least at a frequency) and `mass-sensor` (the mass added on a resonator from its frequencies,
+  with `π` bounded on both sides). Producers in `englib_cert.nano_checks`, example
+  `examples/python/nano_checks.py`.
+- Nanotechnology: four new kinds. `crystal-size` (Scherrer), `box-gap` (quantum confinement),
+  `specific-surface` (surface per mass of spheres) and `tunnel-current` (exponential decay across a
+  gap, bounded exactly). Producers in `englib_cert.nanoscale_checks`, example
+  `examples/python/nanoscale_checks.py`.
+- Communications: new models `Queue` (M/M/1 delay, Little's law), `Repetition` (triple repetition
+  code, never worse than one copy) and `Aloha` (pure ALOHA, at most 1/(2e)), and four new kinds:
+  `queue-delay`, `repetition-code`, `aloha-throughput` and `quantise-error` (on `Signal.Digital`).
+  Producers in `englib_cert.network_checks`, example `examples/python/network_checks.py`.
+- Resources: two new kinds. `cutoff-grade` (rock that pays for its processing) and
+  `oxide-reduction` (Ellingham: the temperature from which a reduction can run). Producers in
+  `englib_cert.ore_checks`, example `examples/python/ore_checks.py`.
+- Environmental: four new kinds. `fuel-co2` (CO₂ from burning a fuel within a cap),
+  `planet-temperature` (radiative balance), `oxygen-sag` (Streeter–Phelps deficit at a travel
+  time, exponentials bounded exactly) and `recycling-cap` (upper bound of the use recycling gives).
+  Producers in `englib_cert.planet_checks`, example `examples/python/planet_checks.py`.
+- Environmental: new models `BoxModel` (urban air), `LakeBalance` (pollutant in a mixed lake),
+  `CarbonNitrogen` (compost blends) and `CancerRisk` (excess risk from a chronic exposure), and
+  four new kinds: `box-model`, `lake-balance`, `carbon-nitrogen` and `cancer-risk`. Producers in
+  `englib_cert.pollution_checks`, example `examples/python/pollution_checks.py`.
+- Geomatic: four new kinds and a model. `trilateration` (a point fixed by three distances),
+  `clock-bias` (receiver clock error from a pseudorange), `map-area` (ground area from a map) and
+  `slope-reduction` (horizontal distance from a slope distance, new model
+  `Englib.Geomatic.SlopeDistance`). Producers in `englib_cert.position_checks`, example
+  `examples/python/position_checks.py`.
+- Electrical: two new kinds. `transformer-efficiency` (efficiency at a load, and at the best load)
+  and `hydro-power` (small hydro plant with pipe losses, and its best flow). Producers in
+  `englib_cert.power_checks`, example `examples/python/power_checks.py`.
+- Chemical: four new kinds. `step-response` (share of a first-order change made after a time),
+  `combustion-air` (air ratio of a burner), `capture-intensity` (CO₂ per useful MWh with carbon
+  capture) and `treatment-train` (overall removal of stages in series). Producers in
+  `englib_cert.process_checks`, example `examples/python/process_checks.py`.
+- Python package `englib_cert`: the producers moved out of one 6,947-line `__init__.py` into one
+  module per field (`control.py`, `civil.py`, …) and `_common.py` for the shared helpers. Each
+  module lists its exports in `__all__`, and `__init__.py`, with its table of producers by kind,
+  is generated by `scripts/py_exports.py` (run by `scripts/regen.py`). Every name importable from
+  `englib_cert` before still is, except standard-library names that leaked through it
+  (`Fraction`, `Path`, …: import them from the standard library).
+- Nanotechnology: new models `CoulombBlockade`, `Laplace` and `Deposition`, and four new kinds:
+  `confinement-energy` (on `SizeEffects`), `coulomb-blockade`, `laplace-pressure` and
+  `film-thickness`. Producers in `englib_cert.quantum_checks`, example
+  `examples/python/quantum_checks.py`.
+- Communications: four new kinds. `eirp-limit` (EIRP within a limit), `far-field` (Fraunhofer
+  distance), `diffusion-time` (time of a molecular message) and `orbit-period` (period of a
+  circular orbit, with `π` bounded). Producers in `englib_cert.radio_checks`, example
+  `examples/python/radio_checks.py`.
+- Mechanical: steam (Rankine) cycles (`Mechanical.Thermal.Rankine`, kind `rankine-cycle`): pump,
+  boiler, turbine with a wet outlet and condenser, with the water and steam values of
+  IAPWS-IF97. Proves that the net power and the efficiency are at least those claimed, that the
+  entropy does not fall in the turbine nor in the pump, and that the energy balance closes.
+  Producer `rankine_cycle_certificate`, example `examples/python/rankine_cycle.py`.
+- Finance: new models `RealRate` (Fisher), `Portfolio` (two-asset variance, diversification never
+  adds risk) and `ExpectedLoss` (PD × LGD × EAD), and four new kinds: `real-rate`,
+  `portfolio-risk`, `expected-loss` and `compound-return` (on `Returns`). Producers in
+  `englib_cert.rate_checks`, example `examples/python/rate_checks.py`.
+- Chemical: four new kinds. `reactor-temperature` (steady cooled stirred tank), `sludge-age`
+  (activated sludge age and food-to-microorganism ratio), `battery-pack` (energy and running time)
+  and `stream-mix` (two streams mixed). Producers in `englib_cert.reactor_checks`, example
+  `examples/python/reactor_checks.py`.
+- Documentation: `examples/README.md` keeps only the general text (languages, the corpus, writing a
+  producer, the notebook); each example's docstring and the generated
+  `docs/examples-by-problem.md` describe the examples. The build and checker details of
+  `README.md` move to `docs/architecture.md`.
+- Compliance with transcribed regulations, the jurisdiction as data, each read from its published
+  text and cited by clause (not yet reviewed by a lawyer):
+  - `Environmental.AirQuality` and the kind `air-quality`: limit values of ambient air quality,
+    EU Directive (EU) 2024/2881, Annex I, Section 1, Tables 1 and 2 (PM2.5, PM10, NO₂, SO₂,
+    benzene);
+  - `Environmental.DrinkingWater` and the kind `drinking-water`: parametric values of drinking
+    water, EU Directive (EU) 2020/2184, Annex I, Part B (nitrate, nitrite and their combined
+    condition, arsenic, antimony, benzene, lead with its 2036 transition);
+  - `Mechanical.NoiseExposure` and the kind `noise-dose`: permissible noise exposure, US
+    29 CFR 1910.95, Table G-16 and footnote 1, read conservatively between table rows.
+  Producers in `englib_cert.regulation_checks`, example `examples/python/regulation_checks.py`.
+- Environmental biotechnology: new models `Wetland` (treatment wetlands), `Langmuir`
+  (biosorption), `SterileInsect` (sterile insect releases) and `Biofilter` (residence time and
+  loading), and four new kinds: `wetland-outflow`, `langmuir-uptake`, `sterile-release` and
+  `biofilter-load`. Producers in `englib_cert.remediation_checks`, example
+  `examples/python/remediation_checks.py`.
+- Automotive: new models `Rollover` (static rollover threshold), `CrashPulse` (mean deceleration
+  over a crush), `Regen` (regenerative braking) and `ChargeTime` (charging time), and four new
+  kinds: `rollover-threshold`, `crash-pulse`, `regen-energy` and `charge-time`. Producers in
+  `englib_cert.road_checks`, example `examples/python/road_checks.py`.
+- Maritime: four new kinds. `passage-time` (arrival with a current), `ballast-capacity`
+  (submersible ballast), `hover-cushion` (cushion pressure) and `brake-power` (installed power
+  against resistance and efficiencies). Producers in `englib_cert.sea_checks`, example
+  `examples/python/sea_checks.py`.
+- Mechanical: shafts under bending, torsion and axial force (`Mechanical.Strength.ShaftStress`,
+  kind `shaft-strength`): the von Mises stress of a round shaft, solid or hollow, is within the
+  allowed stress at every point of every section listed, from an exact test with a proved lower
+  bound of `π`. A refusal names the section and the outer diameter that would pass. Producer
+  `shaft_strength_certificate`, example `examples/python/shaft_strength.py`.
+- Maritime: three new kinds. `trim-change` (weights loaded, unloaded or moved change the trim by
+  at most an amount), `hull-girder` (bending stress in every load case, with the values of the
+  class rules carried by the certificate) and `voyage-fuel` (fuel for a voyage by the cube law,
+  at the speed and any lower one). Producers in `englib_cert.ship`, example
+  `examples/python/ship_checks.py`.
+- Building: three new kinds. `lighting-count` (lumen method), `crew-duration` (work shared by crews)
+  and `earned-value` (forecast cost at completion). Producers in `englib_cert.site_checks`, example
+  `examples/python/site_checks.py`.
+- Materials: four new kinds. `lattice-match` (Vegard's law against a substrate), `wood-shrinkage`
+  (shrinkage on drying below fibre saturation), `stretch-resistance` (resistance of a stretched
+  conductor) and `piezo-stroke` (stroke of a piezoelectric stack). Producers in
+  `englib_cert.solid_checks`, example `examples/python/solid_checks.py`.
+- Geomatic: three new kinds. `levelling-loop` (a levelling loop closes within `c √L`, with the
+  coefficient of the specification carried by the certificate), `helmert-fit` (a plane Helmert
+  transformation maps every control point within a tolerance) and `ground-sample` (the ground
+  sample distance of an aerial camera, at a height and any lower one). Producers in
+  `englib_cert.survey`, example `examples/python/survey_checks.py`.
+- Tests: the 3,292-line `Tests/Smoke.lean` is split into one file per topic (`Tests/LQR.lean`,
+  `Tests/SlidingMode.lean`, …; sections that use each other's definitions stay together), so
+  separate teams add tests without editing one shared file, and each file builds in parallel.
+- Biomedical: four new kinds. `dose-accumulation` (peaks of repeated doses), `implant-share` (stress
+  shielding), `bone-strain` (strain inside a band given with the certificate) and `bioprint-shear`
+  (wall shear in a printing nozzle, with π bounded exactly). Producers in
+  `englib_cert.therapy_checks`, example `examples/python/therapy_checks.py`.
+- Automotive: three new kinds. `ev-range` (an electric car's range at a steady speed and every
+  lower one), `cornering` (a flat curve without sliding or tipping, saying which comes first)
+  and `road-power` (power at the wheels for a speed on a level road). Producers in
+  `englib_cert.vehicle`, example `examples/python/vehicle_checks.py`.
+- Mechanical: new kind `betz-limit` (a power claimed for a wind rotor is not above the Betz limit).
+  Producer in `englib_cert.wind_checks`, example `examples/python/wind_checks.py`.
+- Electrical: four new kinds. `plate-capacitor`, `dc-motor-speed` (speed under a load torque, and
+  the largest power), `load-power` (source with internal resistance) and `line-loss` (losses from
+  active and reactive power). Producers in `englib_cert.wiring_checks`, example
+  `examples/python/wiring_checks.py`.
+- Manufacturing: four new kinds. `build-time` (additive layers), `machining-cost` (cutting speed with
+  Taylor's tool life, and the best speed), `lithography-resolution` (Rayleigh resolution and depth
+  of focus) and `gauge-temperature` (measuring away from the reference temperature). Producers in
+  `englib_cert.workshop_checks`, example `examples/python/workshop_checks.py`.
 
 ## [0.7.0] - 2026-12-06
 
