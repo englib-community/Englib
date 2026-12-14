@@ -21,12 +21,15 @@
         "battery-pack",
         "beam",
         "bearing",
+        "betz-limit",
         "bill",
         "binding-fraction",
         "biogas",
+        "bioprint-shear",
         "boiler",
         "bolts",
         "bond-price",
+        "bone-strain",
         "box-gap",
         "box-stack",
         "bragg",
@@ -48,6 +51,7 @@
         "capture-intensity",
         "carbon-abatement",
         "cardiac-output",
+        "carrier-density",
         "cash-flow",
         "casting-riser",
         "chemical-equilibrium",
@@ -103,6 +107,7 @@
         "dlti-small-gain",
         "dlti-switched-invariant-ellipsoid",
         "dlti-switched-lyapunov",
+        "dose-accumulation",
         "dosing",
         "downstream-recovery",
         "drag-power",
@@ -115,6 +120,7 @@
         "earned-value",
         "egress-width",
         "eirp-limit",
+        "elastic-strain",
         "end-of-life",
         "endowment-spending",
         "energy-payback",
@@ -155,6 +161,7 @@
         "glide-reach",
         "grade",
         "ground-sample",
+        "hall-petch",
         "hazard",
         "heart-rate-range",
         "heat-exchanger",
@@ -163,6 +170,7 @@
         "hover-cushion",
         "hull-girder",
         "hydro-power",
+        "implant-share",
         "infusion-dose",
         "instrument-lag",
         "insurance-pool",
@@ -174,6 +182,7 @@
         "lagoon-outflow",
         "landauer",
         "landfill-life",
+        "lapse-stability",
         "lattice-match",
         "levelling-loop",
         "lifts",
@@ -199,6 +208,7 @@
         "map-area",
         "mass-sensor",
         "measurement-uncertainty",
+        "microchannel-flow",
         "mix-ups",
         "modal-combination",
         "mode-frequencies",
@@ -231,6 +241,7 @@
         "plate-capacitor",
         "plate-error",
         "plume-ground",
+        "poiseuille-flow",
         "polygon-section",
         "potential-network",
         "pump",
@@ -276,6 +287,7 @@
         "solar-efficiency",
         "sos-lyapunov",
         "sos-region",
+        "space-charge",
         "space-frame",
         "spanner-swing",
         "spares",
@@ -321,6 +333,7 @@
         "turbine",
         "ultrasound-echo",
         "uncertainty-budget",
+        "upwind-courant",
         "ventilation-flow",
         "venturi-flow",
         "vessel",
@@ -557,6 +570,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "betz-limit"
+          }
+        }
+      },
+      "then": {
+        "$ref": "betz-limit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "bill"
           }
         }
@@ -602,6 +630,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "bioprint-shear"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bioprint-shear.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "boiler"
           }
         }
@@ -638,6 +681,21 @@
       },
       "then": {
         "$ref": "bond-price.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "bone-strain"
+          }
+        }
+      },
+      "then": {
+        "$ref": "bone-strain.schema.json"
       }
     },
     {
@@ -953,6 +1011,21 @@
       },
       "then": {
         "$ref": "cardiac-output.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "carrier-density"
+          }
+        }
+      },
+      "then": {
+        "$ref": "carrier-density.schema.json"
       }
     },
     {
@@ -1787,6 +1860,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "dose-accumulation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "dose-accumulation.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "dosing"
           }
         }
@@ -1958,6 +2046,21 @@
       },
       "then": {
         "$ref": "eirp-limit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "elastic-strain"
+          }
+        }
+      },
+      "then": {
+        "$ref": "elastic-strain.schema.json"
       }
     },
     {
@@ -2567,6 +2670,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "hall-petch"
+          }
+        }
+      },
+      "then": {
+        "$ref": "hall-petch.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "hazard"
           }
         }
@@ -2678,6 +2796,21 @@
       },
       "then": {
         "$ref": "hydro-power.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "implant-share"
+          }
+        }
+      },
+      "then": {
+        "$ref": "implant-share.schema.json"
       }
     },
     {
@@ -2843,6 +2976,21 @@
       },
       "then": {
         "$ref": "landfill-life.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "lapse-stability"
+          }
+        }
+      },
+      "then": {
+        "$ref": "lapse-stability.schema.json"
       }
     },
     {
@@ -3218,6 +3366,21 @@
       },
       "then": {
         "$ref": "measurement-uncertainty.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "microchannel-flow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "microchannel-flow.schema.json"
       }
     },
     {
@@ -3698,6 +3861,21 @@
       },
       "then": {
         "$ref": "plume-ground.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "poiseuille-flow"
+          }
+        }
+      },
+      "then": {
+        "$ref": "poiseuille-flow.schema.json"
       }
     },
     {
@@ -4382,6 +4560,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "space-charge"
+          }
+        }
+      },
+      "then": {
+        "$ref": "space-charge.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "space-frame"
           }
         }
@@ -5048,6 +5241,21 @@
       },
       "then": {
         "$ref": "uncertainty-budget.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "upwind-courant"
+          }
+        }
+      },
+      "then": {
+        "$ref": "upwind-courant.schema.json"
       }
     },
     {

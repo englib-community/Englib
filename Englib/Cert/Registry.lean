@@ -26,11 +26,15 @@ public import Englib.Cert.Automotive.RoadLoad
 public import Englib.Cert.Automotive.Speedometer
 public import Englib.Cert.Automotive.TieMass
 public import Englib.Cert.Automotive.Tractive
+public import Englib.Cert.Biomedical.BioprintShear
+public import Englib.Cert.Biomedical.BoneStrain
 public import Englib.Cert.Biomedical.CardiacOutput
 public import Englib.Cert.Biomedical.Dilution
+public import Englib.Cert.Biomedical.DoseAccumulation
 public import Englib.Cert.Biomedical.Dosing
 public import Englib.Cert.Biomedical.Echo
 public import Englib.Cert.Biomedical.HeartRateRange
+public import Englib.Cert.Biomedical.ImplantShare
 public import Englib.Cert.Biomedical.Infusion
 public import Englib.Cert.Biomedical.Muscle
 public import Englib.Cert.Biomedical.Ramp
@@ -203,9 +207,13 @@ public import Englib.Cert.FluidThermal.Fluid.Venturi
 public import Englib.Cert.FluidThermal.Fluid.VortexShedding
 public import Englib.Cert.FluidThermal.Heat.HeatExchanger
 public import Englib.Cert.FluidThermal.Heat.Insulation
+public import Englib.Cert.FluidThermal.LapseStability
+public import Englib.Cert.FluidThermal.MicrochannelFlow
+public import Englib.Cert.FluidThermal.PoiseuilleFlow
 public import Englib.Cert.FluidThermal.RadiationLoss
 public import Englib.Cert.FluidThermal.ReverseOsmosis
 public import Englib.Cert.FluidThermal.SettlingCapture
+public import Englib.Cert.FluidThermal.UpwindCourant
 public import Englib.Cert.Geomatic.ClockBias
 public import Englib.Cert.Geomatic.Contour
 public import Englib.Cert.Geomatic.GroundSample
@@ -250,16 +258,21 @@ public import Englib.Cert.Maritime.HullGirder
 public import Englib.Cert.Maritime.PassageTime
 public import Englib.Cert.Maritime.SlowSteaming
 public import Englib.Cert.Maritime.Trim
+public import Englib.Cert.Materials.CarrierDensity
 public import Englib.Cert.Materials.Ceramics
 public import Englib.Cert.Materials.Composites
+public import Englib.Cert.Materials.ElasticStrain
 public import Englib.Cert.Materials.Fatigue
 public import Englib.Cert.Materials.Fracture
+public import Englib.Cert.Materials.HallPetch
 public import Englib.Cert.Materials.LatticeMatch
 public import Englib.Cert.Materials.PiezoStroke
+public import Englib.Cert.Materials.SpaceCharge
 public import Englib.Cert.Materials.StretchResistance
 public import Englib.Cert.Materials.ThermalShock
 public import Englib.Cert.Materials.Viscoelastic
 public import Englib.Cert.Materials.WoodShrinkage
+public import Englib.Cert.Mechanical.BetzLimit
 public import Englib.Cert.Mechanical.Machine.Bearing
 public import Englib.Cert.Mechanical.Machine.Bolts
 public import Englib.Cert.Mechanical.Machine.Fits
@@ -362,11 +375,15 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.AutomotiveSpeedometer.kinds,
   Englib.Cert.Kinds.AutomotiveTieMass.kinds,
   Englib.Cert.Kinds.AutomotiveTractive.kinds,
+  Englib.Cert.Kinds.BiomedicalBioprintShear.kinds,
+  Englib.Cert.Kinds.BiomedicalBoneStrain.kinds,
   Englib.Cert.Kinds.BiomedicalCardiacOutput.kinds,
   Englib.Cert.Kinds.BiomedicalDilution.kinds,
+  Englib.Cert.Kinds.BiomedicalDoseAccumulation.kinds,
   Englib.Cert.Kinds.BiomedicalDosing.kinds,
   Englib.Cert.Kinds.BiomedicalEcho.kinds,
   Englib.Cert.Kinds.BiomedicalHeartRateRange.kinds,
+  Englib.Cert.Kinds.BiomedicalImplantShare.kinds,
   Englib.Cert.Kinds.BiomedicalInfusion.kinds,
   Englib.Cert.Kinds.BiomedicalMuscle.kinds,
   Englib.Cert.Kinds.BiomedicalRamp.kinds,
@@ -539,9 +556,13 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FluidThermalFluidVortexShedding.kinds,
   Englib.Cert.Kinds.FluidThermalHeatHeatExchanger.kinds,
   Englib.Cert.Kinds.FluidThermalHeatInsulation.kinds,
+  Englib.Cert.Kinds.FluidThermalLapseStability.kinds,
+  Englib.Cert.Kinds.FluidThermalMicrochannelFlow.kinds,
+  Englib.Cert.Kinds.FluidThermalPoiseuilleFlow.kinds,
   Englib.Cert.Kinds.FluidThermalRadiationLoss.kinds,
   Englib.Cert.Kinds.FluidThermalReverseOsmosis.kinds,
   Englib.Cert.Kinds.FluidThermalSettlingCapture.kinds,
+  Englib.Cert.Kinds.FluidThermalUpwindCourant.kinds,
   Englib.Cert.Kinds.GeomaticClockBias.kinds,
   Englib.Cert.Kinds.GeomaticContour.kinds,
   Englib.Cert.Kinds.GeomaticGroundSample.kinds,
@@ -586,16 +607,21 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MaritimePassageTime.kinds,
   Englib.Cert.Kinds.MaritimeSlowSteaming.kinds,
   Englib.Cert.Kinds.MaritimeTrim.kinds,
+  Englib.Cert.Kinds.MaterialsCarrierDensity.kinds,
   Englib.Cert.Kinds.MaterialsCeramics.kinds,
   Englib.Cert.Kinds.MaterialsComposites.kinds,
+  Englib.Cert.Kinds.MaterialsElasticStrain.kinds,
   Englib.Cert.Kinds.MaterialsFatigue.kinds,
   Englib.Cert.Kinds.MaterialsFracture.kinds,
+  Englib.Cert.Kinds.MaterialsHallPetch.kinds,
   Englib.Cert.Kinds.MaterialsLatticeMatch.kinds,
   Englib.Cert.Kinds.MaterialsPiezoStroke.kinds,
+  Englib.Cert.Kinds.MaterialsSpaceCharge.kinds,
   Englib.Cert.Kinds.MaterialsStretchResistance.kinds,
   Englib.Cert.Kinds.MaterialsThermalShock.kinds,
   Englib.Cert.Kinds.MaterialsViscoelastic.kinds,
   Englib.Cert.Kinds.MaterialsWoodShrinkage.kinds,
+  Englib.Cert.Kinds.MechanicalBetzLimit.kinds,
   Englib.Cert.Kinds.MechanicalMachineBearing.kinds,
   Englib.Cert.Kinds.MechanicalMachineBolts.kinds,
   Englib.Cert.Kinds.MechanicalMachineFits.kinds,

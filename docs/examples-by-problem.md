@@ -59,6 +59,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## Pipes, pumps, tanks and water
 
+- Is the air stable, how much flows through my channel or pipe, is my time step small enough? [`channel_checks.py`](../examples/python/channel_checks.py)
 - A steel gas pipeline in the United States: is its pressure within the design pressure of 49 CFR 192.105, for every gas temperature in its range? [`design_code_gas_pipe.py`](../examples/python/design_code_gas_pipe.py)
 - Three reservoirs joined at one junction: what is the head at the junction, and the flow in each pipe? [`equations_reservoirs.py`](../examples/python/equations_reservoirs.py)
 - Does this P&ID balance, and does every vessel have a relief path? [`flow_network_plant.py`](../examples/python/flow_network_plant.py)
@@ -108,6 +109,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Are the water and steam values from another program right (IAPWS-IF97)? [`water.py`](../examples/python/water.py)
 - Wet steam in a condenser: is the enthalpy right? [`wet_steam.py`](../examples/python/wet_steam.py)
 - Turbine with wet steam at the outlet: does the power match? [`wet_turbine.py`](../examples/python/wet_turbine.py)
+- Is the power claimed for my rotor possible at all? [`wind_checks.py`](../examples/python/wind_checks.py)
 
 ## Machines and mechanical parts
 
@@ -287,6 +289,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Do bacteria grow faster than they are washed out, for every food level? [`robust_monod.py`](../examples/python/robust_monod.py)
 - At what food concentration do bacteria grow fast enough (Monod curve)? [`root_monod.py`](../examples/python/root_monod.py)
 - Does oxygen reach every cell of a scaffold? [`scaffold.py`](../examples/python/scaffold.py)
+- Does my dosing accumulate too much, does my implant shield the bone, is the bone strained within its band, does my nozzle hurt the cells? [`therapy_checks.py`](../examples/python/therapy_checks.py)
 
 ## Environment and waste
 
@@ -349,6 +352,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - Does a deposition recipe reach the film thickness? [`ald.py`](../examples/python/ald.py)
 - Are the layers of a mirror a quarter wave thick? [`bragg.py`](../examples/python/bragg.py)
+- How much current does my film carry, how much does my block strain, how many electrons in my wafer, how strong is my steel? [`film_checks.py`](../examples/python/film_checks.py)
 - Will my ceramic part break, my plastic part creep too far, my composite be stiff enough? [`material_checks.py`](../examples/python/material_checks.py)
 - How many of my chips are good, how fast does my cantilever vibrate, how much mass did my sensor catch? [`nano_checks.py`](../examples/python/nano_checks.py)
 - How big are my crystals, how wide is my gap, how much surface do my particles have, how much current leaks? [`nanoscale_checks.py`](../examples/python/nanoscale_checks.py)

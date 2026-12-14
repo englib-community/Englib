@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 329 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 342 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -113,10 +113,14 @@ The 329 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"bioprint-shear"` | cells pushed through a printing nozzle feel at most a wall shear stress | [Bioprinting nozzle shear certificates](kinds/bioprint-shear.md) |
+| `"bone-strain"` | a bone under a stress strains within a band given with the certificate | [Bone strain zone certificates](kinds/bone-strain.md) |
 | `"cardiac-output"` | the blood flow is at least a value, from the oxygen used and the oxygen in arterial and venous blood | [Cardiac output certificates](kinds/cardiac-output.md) |
+| `"dose-accumulation"` | repeated equal doses never raise the peak concentration above a limit | [Repeated dosing certificates](kinds/dose-accumulation.md) |
 | `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](kinds/dosing.md) |
 | `"dye-dilution"` | a flow measured by indicator dilution (cardiac output, river discharge) is between two values | [Indicator dilution certificates](kinds/dye-dilution.md) |
 | `"heart-rate-range"` | every beat of a recording has a rate inside a range | [Heart rate range certificates](kinds/heart-rate-range.md) |
+| `"implant-share"` | a bone with an implant alongside still carries at least a share of the load | [Stress shielding certificates](kinds/implant-share.md) |
 | `"infusion-dose"` | an infusion pump set to a rate gives, over a time, a dose between two values | [Infusion dose certificates](kinds/infusion-dose.md) |
 | `"muscle-force"` | holding a weight needs at most a muscle force, and the joint carries at most that force less the weight | [Muscle force certificates](kinds/muscle-force.md) |
 | `"ramp"` | a ramp is no steeper than allowed | [Ramp certificates](kinds/ramp.md) |
@@ -322,12 +326,16 @@ The 329 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"drag-power"` | pushing a body through a fluid at a speed takes at most a power against drag, and so at any lower speed | [Drag power certificates](kinds/drag-power.md) |
 | `"heat-exchanger"` | enough heat passes between two streams, inside the range of the tests | [Heat exchanger certificates](kinds/heat-exchanger.md) |
+| `"lapse-stability"` | a layer of dry air is stable: a lifted parcel is never warmer than the air around it | [Atmospheric stability certificates](kinds/lapse-stability.md) |
+| `"microchannel-flow"` | a pressure difference drives at least a flow through a round microchannel | [Microchannel flow certificates](kinds/microchannel-flow.md) |
 | `"pipe-insulation"` | an insulated pipe loses at most a given heat per metre | [Pipe insulation certificates](kinds/pipe-insulation.md) |
 | `"pipe-loss"` | the head loss of a pipe is within a limit, inside the range of the tests | [Pipe loss certificates](kinds/pipe-loss.md) |
+| `"poiseuille-flow"` | every laminar velocity profile in a round pipe with a pressure gradient carries at least a flow | [Laminar pipe flow certificates](kinds/poiseuille-flow.md) |
 | `"pump"` | flow, suction and motor of a pump, inside the range of the tests | [Pump certificates](kinds/pump.md) |
 | `"radiation-loss"` | a hot surface loses at most a heat flow by radiation, and so at any lower surface temperature | [Radiation loss certificates](kinds/radiation-loss.md) |
 | `"reverse-osmosis"` | a membrane gives at least a water flux at an applied pressure, and so at any higher pressure | [Reverse osmosis flux certificates](kinds/reverse-osmosis.md) |
 | `"settling-capture"` | a settling tank catches particles of a given size | [Settling tank capture certificates](kinds/settling-capture.md) |
+| `"upwind-courant"` | a first-order upwind step of the advection equation makes no new highs or lows | [Upwind scheme step certificates](kinds/upwind-courant.md) |
 | `"venturi-flow"` | a venturi or an orifice plate passes a flow between two values at a given pressure difference | [Flowmeter certificates](kinds/venturi-flow.md) |
 | `"vortex-shedding"` | wind up to a given speed cannot set a cylinder into resonance by shedding vortices, with a margin on the frequency | [Vortex shedding certificates](kinds/vortex-shedding.md) |
 
@@ -399,12 +407,16 @@ The 329 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"carrier-density"` | every equilibrium of a doped semiconductor has at least a density of electrons | [Doped semiconductor carrier certificates](kinds/carrier-density.md) |
 | `"composite-modulus"` | the Reuss estimate of a composite's modulus is at least a value (and the Voigt estimate at most another) | [Composite stiffness certificates](kinds/composite-modulus.md) |
 | `"crack"` | a crack is too small to grow suddenly (fracture mechanics) | [Crack certificates](kinds/crack.md) |
 | `"creep-strain"` | a plastic part under a constant stress creeps at most to a given strain by a given time (Kelvin–Voigt) | [Creep certificates](kinds/creep-strain.md) |
+| `"elastic-strain"` | a linear elastic material under three principal stresses strains at most a value in each direction, and stores no negative energy | [Elastic strain certificates](kinds/elastic-strain.md) |
 | `"fatigue"` | the damage of repeated loads is within a limit, inside the range of the tests | [Fatigue certificates](kinds/fatigue.md) |
+| `"hall-petch"` | a metal with a grain size yields at least at a stress, and so does any finer-grained one | [Hall–Petch yield strength certificates](kinds/hall-petch.md) |
 | `"lattice-match"` | an alloy of two compound semiconductors with a composition matches the lattice of the substrate within a tolerance | [Lattice match certificates](kinds/lattice-match.md) |
 | `"piezo-stroke"` | a stack of piezoelectric layers moves at least a distance at a voltage, and so does any stack with more layers | [Piezoelectric stack certificates](kinds/piezo-stroke.md) |
+| `"space-charge"` | a film carries at least a current density when the current is limited by its own space charge | [Space-charge-limited current certificates](kinds/space-charge.md) |
 | `"stretch-resistance"` | a stretchable conductor keeps its resistance at most a limit for every stretch up to a ratio | [Stretchable conductor certificates](kinds/stretch-resistance.md) |
 | `"thermal-shock"` | a restrained plate survives a sudden temperature change | [Thermal shock certificates](kinds/thermal-shock.md) |
 | `"weibull-survival"` | a brittle part under a uniform stress holds with at least a given chance (Weibull) | [Brittle part survival certificates](kinds/weibull-survival.md) |
@@ -415,6 +427,7 @@ The 329 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"bearing"` | a rolling bearing survives its mix of loads | [Bearing certificates](kinds/bearing.md) |
+| `"betz-limit"` | a power claimed for a wind rotor is not above the Betz limit | [Wind turbine power plausibility certificates](kinds/betz-limit.md) |
 | `"bolts"` | standard bolts, named as sold (M12, class 8.8), hold a pull | [Bolt certificates](kinds/bolts.md) |
 | `"fit"` | a hole-and-shaft fit (`H7/g6`) gives the gap or overlap the design needs | [Fit certificates](kinds/fit.md) |
 | `"forced-vibration"` | the steady-state response to a harmonic load stays within amplitude limits | [Forced-vibration certificates](kinds/forced-vibration.md) |
