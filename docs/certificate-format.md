@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 272 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 288 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -272,11 +272,15 @@ The 272 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"biogas"` | a digester feed gives at least the energy needed | [Biogas certificates](kinds/biogas.md) |
+| `"chemostat-biomass"` | a continuous culture keeps at least a biomass at steady state instead of washing out | [Chemostat biomass certificates](kinds/chemostat-biomass.md) |
 | `"compost"` | the C:N ratio of a compost mix lies in a target range | [Compost certificates](kinds/compost.md) |
 | `"detection-limit"` | a sensor or an assay detects a concentration: its signal is at least the blank plus `k` standard deviations | [Detection limit certificates](kinds/detection-limit.md) |
 | `"lagoon-outflow"` | a well-mixed lagoon brings a pollutant down to a target, for a detention time and any longer one | [Treatment lagoon certificates](kinds/lagoon-outflow.md) |
 | `"light-depth"` | enough light reaches a depth in a pond, a lake or a photobioreactor, and every shallower depth | [Light at depth certificates](kinds/light-depth.md) |
+| `"particle-diffusion"` | a nanoparticle diffuses at least at a rate in a liquid, and so does any smaller one | [Nanoparticle diffusion certificates](kinds/particle-diffusion.md) |
+| `"pest-balance"` | a natural enemy holds a pest at most at a level at the balance point, and so does any enemy converting prey better | [Biological control balance certificates](kinds/pest-balance.md) |
 | `"remediation"` | a decaying pollutant falls below a target by a given time | [Remediation certificates](kinds/remediation.md) |
+| `"screening-hits"` | screening independent samples finds at least one hit with at least a chance, and so does screening more | [Screening hit certificates](kinds/screening-hits.md) |
 
 ### Environmental engineering
 
@@ -297,10 +301,14 @@ The 272 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"drag-power"` | pushing a body through a fluid at a speed takes at most a power against drag, and so at any lower speed | [Drag power certificates](kinds/drag-power.md) |
 | `"heat-exchanger"` | enough heat passes between two streams, inside the range of the tests | [Heat exchanger certificates](kinds/heat-exchanger.md) |
 | `"pipe-insulation"` | an insulated pipe loses at most a given heat per metre | [Pipe insulation certificates](kinds/pipe-insulation.md) |
 | `"pipe-loss"` | the head loss of a pipe is within a limit, inside the range of the tests | [Pipe loss certificates](kinds/pipe-loss.md) |
 | `"pump"` | flow, suction and motor of a pump, inside the range of the tests | [Pump certificates](kinds/pump.md) |
+| `"radiation-loss"` | a hot surface loses at most a heat flow by radiation, and so at any lower surface temperature | [Radiation loss certificates](kinds/radiation-loss.md) |
+| `"reverse-osmosis"` | a membrane gives at least a water flux at an applied pressure, and so at any higher pressure | [Reverse osmosis flux certificates](kinds/reverse-osmosis.md) |
+| `"settling-capture"` | a settling tank catches particles of a given size | [Settling tank capture certificates](kinds/settling-capture.md) |
 | `"venturi-flow"` | a venturi or an orifice plate passes a flow between two values at a given pressure difference | [Flowmeter certificates](kinds/venturi-flow.md) |
 | `"vortex-shedding"` | wind up to a given speed cannot set a cylinder into resonance by shedding vortices, with a margin on the frequency | [Vortex shedding certificates](kinds/vortex-shedding.md) |
 
@@ -324,11 +332,15 @@ The 272 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"aeration"` | a tank supplies enough oxygen to its microbes | [Aeration certificates](kinds/aeration.md) |
+| `"binding-fraction"` | at least a share of the sites of an affinity biosensor is bound at a concentration, and at every higher one | [Binding fraction certificates](kinds/binding-fraction.md) |
 | `"downstream-recovery"` | a train of purification steps keeps at least a given share of the product | [Downstream recovery certificates](kinds/downstream-recovery.md) |
+| `"drug-loading"` | nanocarriers hold at least a share of drug by mass, and so with any more drug loaded | [Drug loading certificates](kinds/drug-loading.md) |
 | `"enzyme-rate"` | an enzyme reaction runs at least at a given rate at a substrate concentration, and every higher one | [Enzyme rate certificates](kinds/enzyme-rate.md) |
 | `"fermenter-productivity"` | a batch fermenter makes at least a given product per time, counting the turnaround, and so with any shorter turnaround | [Fermenter productivity certificates](kinds/fermenter-productivity.md) |
+| `"monod-growth"` | microbes grow at least at a specific rate at a substrate concentration, and at every higher one | [Monod growth certificates](kinds/monod-growth.md) |
 | `"pcr"` | a PCR run gives at least a target number of copies | [PCR certificates](kinds/pcr.md) |
 | `"sterilization"` | a number of decimal reductions leaves at most a target number of survivors | [Sterilization certificates](kinds/sterilization.md) |
+| `"sustainable-harvest"` | a steady harvest from a population with logistic growth is at most its largest growth, reached at half the capacity | [Sustainable harvest certificates](kinds/sustainable-harvest.md) |
 
 ### Manufacturing engineering
 
@@ -345,10 +357,14 @@ The 272 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"ballast-capacity"` | the ballast tanks of a submersible can make it hang still under water, and need no more in less dense water | [Submersible ballast certificates](kinds/ballast-capacity.md) |
+| `"brake-power"` | the installed engine power covers the power needed to push a ship at a speed | [Ship brake power certificates](kinds/brake-power.md) |
 | `"deadweight"` | a cargo fits within the deadweight of a ship | [Deadweight certificates](kinds/deadweight.md) |
 | `"draught"` | a ship stays within its largest draught in less dense water | [Draught certificates](kinds/draught.md) |
 | `"floating"` | a box-shaped barge comes back after a tilt | [Floating certificates](kinds/floating.md) |
+| `"hover-cushion"` | the air cushion of a hovercraft needs at most a pressure to carry a weight, and so does any larger cushion | [Hovercraft cushion certificates](kinds/hover-cushion.md) |
 | `"hull-girder"` | in every load case, the bending stress of a ship's hull stays at most the allowed stress | [Hull girder certificates](kinds/hull-girder.md) |
+| `"passage-time"` | a ship covers a distance within a time with a current along its track, and so at any higher speed | [Passage time certificates](kinds/passage-time.md) |
 | `"trim-change"` | loading, unloading or moving weights changes the trim of a ship by at most a given amount | [Trim certificates](kinds/trim-change.md) |
 | `"voyage-fuel"` | a ship has enough fuel for a voyage at a given speed, and at any lower one (cube law) | [Voyage fuel certificates](kinds/voyage-fuel.md) |
 

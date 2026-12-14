@@ -63,6 +63,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Three reservoirs joined at one junction: what is the head at the junction, and the flow in each pipe? [`equations_reservoirs.py`](../examples/python/equations_reservoirs.py)
 - Does this P&ID balance, and does every vessel have a relief path? [`flow_network_plant.py`](../examples/python/flow_network_plant.py)
 - Will the wind shake my chimney, how much heat does my pipe lose, does my flowmeter cover the flow? [`fluid_heat_checks.py`](../examples/python/fluid_heat_checks.py)
+- How much heat does my tank radiate, how much power does drag take, does my tank catch the sand, how much water does my membrane give? [`heat_flow_checks.py`](../examples/python/heat_flow_checks.py)
 - Does a field get enough water this month? [`irrigation.py`](../examples/python/irrigation.py)
 - How much head does a pipe lose with turbulent flow? [`pipe_loss.py`](../examples/python/pipe_loss.py)
 - Do the flows and heads of a water network balance? [`pipe_network.py`](../examples/python/pipe_network.py)
@@ -240,6 +241,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is the engine strong enough for every hull resistance and speed? [`robust_propulsion.py`](../examples/python/robust_propulsion.py)
 - Does a ship keep enough righting arm for every heel? [`robust_righting_arm.py`](../examples/python/robust_righting_arm.py)
 - Does a ship keep its stability margin for every loading? [`robust_ship.py`](../examples/python/robust_ship.py)
+- Do I arrive on time, can my vehicle hover under water, does my cushion lift, is my engine big enough? [`sea_checks.py`](../examples/python/sea_checks.py)
 - Does my loading keep the trim, my hull hold the bending, my ship have fuel enough? [`ship_checks.py`](../examples/python/ship_checks.py)
 
 ## Chemical and food processes
@@ -262,7 +264,9 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does my pump give the dose, is my dilution flow right, how much ultrasound comes back? [`biomedical_checks.py`](../examples/python/biomedical_checks.py)
 - Does my lagoon clean enough, does my sensor see this, does light reach my algae? [`bioprocess_checks.py`](../examples/python/bioprocess_checks.py)
 - Does my stimulator reach the nerve, how hard does the muscle pull, how much blood flows, is every beat in range? [`body_checks.py`](../examples/python/body_checks.py)
+- Do my cells grow fast enough, is my sensor bound, are my carriers loaded, can I keep harvesting? [`cell_checks.py`](../examples/python/cell_checks.py)
 - Do repeated doses of a drug stay in range? (Not medical advice.) [`dosing.py`](../examples/python/dosing.py)
+- Will my screening find something, does my chemostat wash out, does my enemy hold the pest, how fast do my particles move? [`ecology_checks.py`](../examples/python/ecology_checks.py)
 - Is my enzyme fast enough, does my fermenter produce enough, how much product do I keep? [`fermentation_checks.py`](../examples/python/fermentation_checks.py)
 - Are 30 cycles enough? [`pcr.py`](../examples/python/pcr.py)
 - Is an AFM cantilever stiffness in spec for every thickness? [`robust_cantilever.py`](../examples/python/robust_cantilever.py)

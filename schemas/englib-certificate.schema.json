@@ -14,15 +14,18 @@
         "amplifier",
         "assembly",
         "availability",
+        "ballast-capacity",
         "bar-error",
         "beam",
         "bearing",
         "bill",
+        "binding-fraction",
         "biogas",
         "boiler",
         "bolts",
         "bond-price",
         "bragg",
+        "brake-power",
         "braking",
         "break-even",
         "breguet-range",
@@ -40,6 +43,7 @@
         "cardiac-output",
         "cash-flow",
         "chemical-equilibrium",
+        "chemostat-biomass",
         "chip-yield",
         "circuit",
         "circuit-topology",
@@ -89,8 +93,10 @@
         "dlti-switched-lyapunov",
         "dosing",
         "downstream-recovery",
+        "drag-power",
         "draught",
         "drift",
+        "drug-loading",
         "drying-water",
         "dt-sos-lyapunov",
         "dye-dilution",
@@ -137,6 +143,7 @@
         "heat-exchanger",
         "heat-loss",
         "helmert-fit",
+        "hover-cushion",
         "hull-girder",
         "infusion-dose",
         "insurance-pool",
@@ -170,6 +177,7 @@
         "modal-combination",
         "mode-frequencies",
         "model-references",
+        "monod-growth",
         "motion-profile",
         "muscle-force",
         "nuclear-steel",
@@ -180,7 +188,10 @@
         "oxygen-sag",
         "packed-bed",
         "parcel-area",
+        "particle-diffusion",
+        "passage-time",
         "pcr",
+        "pest-balance",
         "pid",
         "pipe-insulation",
         "pipe-loss",
@@ -194,6 +205,7 @@
         "pump",
         "pv-string",
         "queue",
+        "radiation-loss",
         "radio-link",
         "radioactive-decay",
         "ramp",
@@ -207,6 +219,7 @@
         "response-time-jitter",
         "retaining-wall",
         "reverberation",
+        "reverse-osmosis",
         "risk",
         "risk-reserve",
         "road-power",
@@ -219,7 +232,9 @@
         "savings-goal",
         "scaffold",
         "schedule",
+        "screening-hits",
         "servo-tracking",
+        "settling-capture",
         "shaft-strength",
         "silo-pressure",
         "single-points",
@@ -244,6 +259,7 @@
         "stimulus-current",
         "storage",
         "storeys",
+        "sustainable-harvest",
         "testability",
         "thermal-shock",
         "tolerance",
@@ -395,6 +411,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "ballast-capacity"
+          }
+        }
+      },
+      "then": {
+        "$ref": "ballast-capacity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "bar-error"
           }
         }
@@ -446,6 +477,21 @@
       },
       "then": {
         "$ref": "bill.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "binding-fraction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "binding-fraction.schema.json"
       }
     },
     {
@@ -521,6 +567,21 @@
       },
       "then": {
         "$ref": "bragg.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "brake-power"
+          }
+        }
+      },
+      "then": {
+        "$ref": "brake-power.schema.json"
       }
     },
     {
@@ -776,6 +837,21 @@
       },
       "then": {
         "$ref": "chemical-equilibrium.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "chemostat-biomass"
+          }
+        }
+      },
+      "then": {
+        "$ref": "chemostat-biomass.schema.json"
       }
     },
     {
@@ -1520,6 +1596,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "drag-power"
+          }
+        }
+      },
+      "then": {
+        "$ref": "drag-power.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "draught"
           }
         }
@@ -1541,6 +1632,21 @@
       },
       "then": {
         "$ref": "drift.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "drug-loading"
+          }
+        }
+      },
+      "then": {
+        "$ref": "drug-loading.schema.json"
       }
     },
     {
@@ -2240,6 +2346,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "hover-cushion"
+          }
+        }
+      },
+      "then": {
+        "$ref": "hover-cushion.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "hull-girder"
           }
         }
@@ -2735,6 +2856,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "monod-growth"
+          }
+        }
+      },
+      "then": {
+        "$ref": "monod-growth.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "motion-profile"
           }
         }
@@ -2885,12 +3021,57 @@
         ],
         "properties": {
           "kind": {
+            "const": "particle-diffusion"
+          }
+        }
+      },
+      "then": {
+        "$ref": "particle-diffusion.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "passage-time"
+          }
+        }
+      },
+      "then": {
+        "$ref": "passage-time.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "pcr"
           }
         }
       },
       "then": {
         "$ref": "pcr.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pest-balance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pest-balance.schema.json"
       }
     },
     {
@@ -3095,6 +3276,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "radiation-loss"
+          }
+        }
+      },
+      "then": {
+        "$ref": "radiation-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "radio-link"
           }
         }
@@ -3290,6 +3486,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "reverse-osmosis"
+          }
+        }
+      },
+      "then": {
+        "$ref": "reverse-osmosis.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "risk"
           }
         }
@@ -3470,12 +3681,42 @@
         ],
         "properties": {
           "kind": {
+            "const": "screening-hits"
+          }
+        }
+      },
+      "then": {
+        "$ref": "screening-hits.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "servo-tracking"
           }
         }
       },
       "then": {
         "$ref": "servo-tracking.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "settling-capture"
+          }
+        }
+      },
+      "then": {
+        "$ref": "settling-capture.schema.json"
       }
     },
     {
@@ -3836,6 +4077,21 @@
       },
       "then": {
         "$ref": "storeys.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sustainable-harvest"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sustainable-harvest.schema.json"
       }
     },
     {

@@ -159,10 +159,14 @@ public import Englib.Cert.Environmental.RecyclingCap
 public import Englib.Cert.Environmental.Runoff
 public import Englib.Cert.EnvironmentalBiotech.Biogas
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
+public import Englib.Cert.EnvironmentalBiotech.ChemostatBiomass
 public import Englib.Cert.EnvironmentalBiotech.Compost
 public import Englib.Cert.EnvironmentalBiotech.Detection
 public import Englib.Cert.EnvironmentalBiotech.Lagoon
 public import Englib.Cert.EnvironmentalBiotech.LightDepth
+public import Englib.Cert.EnvironmentalBiotech.ParticleDiffusion
+public import Englib.Cert.EnvironmentalBiotech.PestBalance
+public import Englib.Cert.EnvironmentalBiotech.ScreeningHits
 public import Englib.Cert.Finance.Bond
 public import Englib.Cert.Finance.BreakEven
 public import Englib.Cert.Finance.CapitalRatio
@@ -173,12 +177,16 @@ public import Englib.Cert.Finance.ForwardRate
 public import Englib.Cert.Finance.InsurancePool
 public import Englib.Cert.Finance.Loan
 public import Englib.Cert.Finance.SavingsGoal
+public import Englib.Cert.FluidThermal.DragPower
 public import Englib.Cert.FluidThermal.Fluid.Pump
 public import Englib.Cert.FluidThermal.Fluid.Turbulent
 public import Englib.Cert.FluidThermal.Fluid.Venturi
 public import Englib.Cert.FluidThermal.Fluid.VortexShedding
 public import Englib.Cert.FluidThermal.Heat.HeatExchanger
 public import Englib.Cert.FluidThermal.Heat.Insulation
+public import Englib.Cert.FluidThermal.RadiationLoss
+public import Englib.Cert.FluidThermal.ReverseOsmosis
+public import Englib.Cert.FluidThermal.SettlingCapture
 public import Englib.Cert.Geomatic.ClockBias
 public import Englib.Cert.Geomatic.Contour
 public import Englib.Cert.Geomatic.GroundSample
@@ -190,8 +198,12 @@ public import Englib.Cert.Geomatic.SlopeReduction
 public import Englib.Cert.Geomatic.Traverse
 public import Englib.Cert.Geomatic.Trilateration
 public import Englib.Cert.IndustrialBiotech.Aeration
+public import Englib.Cert.IndustrialBiotech.Binding
+public import Englib.Cert.IndustrialBiotech.DrugLoading
 public import Englib.Cert.IndustrialBiotech.Enzyme
 public import Englib.Cert.IndustrialBiotech.Fermenter
+public import Englib.Cert.IndustrialBiotech.Harvest
+public import Englib.Cert.IndustrialBiotech.MonodGrowth
 public import Englib.Cert.IndustrialBiotech.PCR
 public import Englib.Cert.IndustrialBiotech.Recovery
 public import Englib.Cert.IndustrialBiotech.Sterilization
@@ -201,10 +213,14 @@ public import Englib.Cert.Manufacturing.FeatureControl
 public import Englib.Cert.Manufacturing.Quality
 public import Englib.Cert.Manufacturing.Queue
 public import Englib.Cert.Manufacturing.Schedule
+public import Englib.Cert.Maritime.Ballast
+public import Englib.Cert.Maritime.BrakePower
+public import Englib.Cert.Maritime.Cushion
 public import Englib.Cert.Maritime.Deadweight
 public import Englib.Cert.Maritime.Floating
 public import Englib.Cert.Maritime.FreshWater
 public import Englib.Cert.Maritime.HullGirder
+public import Englib.Cert.Maritime.PassageTime
 public import Englib.Cert.Maritime.SlowSteaming
 public import Englib.Cert.Maritime.Trim
 public import Englib.Cert.Materials.Ceramics
@@ -438,10 +454,14 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.EnvironmentalRunoff.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiogas.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBioremediation.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechChemostatBiomass.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechCompost.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechDetection.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLagoon.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLightDepth.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechParticleDiffusion.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechPestBalance.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechScreeningHits.kinds,
   Englib.Cert.Kinds.FinanceBond.kinds,
   Englib.Cert.Kinds.FinanceBreakEven.kinds,
   Englib.Cert.Kinds.FinanceCapitalRatio.kinds,
@@ -452,12 +472,16 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FinanceInsurancePool.kinds,
   Englib.Cert.Kinds.FinanceLoan.kinds,
   Englib.Cert.Kinds.FinanceSavingsGoal.kinds,
+  Englib.Cert.Kinds.FluidThermalDragPower.kinds,
   Englib.Cert.Kinds.FluidThermalFluidPump.kinds,
   Englib.Cert.Kinds.FluidThermalFluidTurbulent.kinds,
   Englib.Cert.Kinds.FluidThermalFluidVenturi.kinds,
   Englib.Cert.Kinds.FluidThermalFluidVortexShedding.kinds,
   Englib.Cert.Kinds.FluidThermalHeatHeatExchanger.kinds,
   Englib.Cert.Kinds.FluidThermalHeatInsulation.kinds,
+  Englib.Cert.Kinds.FluidThermalRadiationLoss.kinds,
+  Englib.Cert.Kinds.FluidThermalReverseOsmosis.kinds,
+  Englib.Cert.Kinds.FluidThermalSettlingCapture.kinds,
   Englib.Cert.Kinds.GeomaticClockBias.kinds,
   Englib.Cert.Kinds.GeomaticContour.kinds,
   Englib.Cert.Kinds.GeomaticGroundSample.kinds,
@@ -469,8 +493,12 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.GeomaticTraverse.kinds,
   Englib.Cert.Kinds.GeomaticTrilateration.kinds,
   Englib.Cert.Kinds.IndustrialBiotechAeration.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechBinding.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechDrugLoading.kinds,
   Englib.Cert.Kinds.IndustrialBiotechEnzyme.kinds,
   Englib.Cert.Kinds.IndustrialBiotechFermenter.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechHarvest.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechMonodGrowth.kinds,
   Englib.Cert.Kinds.IndustrialBiotechPCR.kinds,
   Englib.Cert.Kinds.IndustrialBiotechRecovery.kinds,
   Englib.Cert.Kinds.IndustrialBiotechSterilization.kinds,
@@ -480,10 +508,14 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ManufacturingQuality.kinds,
   Englib.Cert.Kinds.ManufacturingQueue.kinds,
   Englib.Cert.Kinds.ManufacturingSchedule.kinds,
+  Englib.Cert.Kinds.MaritimeBallast.kinds,
+  Englib.Cert.Kinds.MaritimeBrakePower.kinds,
+  Englib.Cert.Kinds.MaritimeCushion.kinds,
   Englib.Cert.Kinds.MaritimeDeadweight.kinds,
   Englib.Cert.Kinds.MaritimeFloating.kinds,
   Englib.Cert.Kinds.MaritimeFreshWater.kinds,
   Englib.Cert.Kinds.MaritimeHullGirder.kinds,
+  Englib.Cert.Kinds.MaritimePassageTime.kinds,
   Englib.Cert.Kinds.MaritimeSlowSteaming.kinds,
   Englib.Cert.Kinds.MaritimeTrim.kinds,
   Englib.Cert.Kinds.MaterialsCeramics.kinds,
