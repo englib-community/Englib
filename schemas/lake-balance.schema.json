@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/lake-balance.schema.json",
+  "title": "Englib lake-balance certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "load",
+    "outflow",
+    "decay",
+    "volume",
+    "maxConcentration"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "lake-balance"
+    },
+    "load": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Pollutant load (g/day)."
+    },
+    "outflow": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Outflow (m³/day)."
+    },
+    "decay": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Decay rate (1/day)."
+    },
+    "volume": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lake volume (m³)."
+    },
+    "maxConcentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest concentration claimed (g/m³)."
+    }
+  }
+}

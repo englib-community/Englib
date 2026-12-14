@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/carbon-nitrogen.schema.json",
+  "title": "Englib carbon-nitrogen certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "mass1",
+    "carbon1",
+    "nitrogen1",
+    "mass2",
+    "carbon2",
+    "nitrogen2",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "carbon-nitrogen"
+    },
+    "mass1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass of the first material."
+    },
+    "carbon1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Its carbon content."
+    },
+    "nitrogen1": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Its nitrogen content."
+    },
+    "mass2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mass of the second material."
+    },
+    "carbon2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Its carbon content."
+    },
+    "nitrogen2": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Its nitrogen content."
+    },
+    "low": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Lowest ratio claimed."
+    },
+    "high": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Highest ratio claimed."
+    }
+  }
+}

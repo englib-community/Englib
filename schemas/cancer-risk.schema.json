@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cancer-risk.schema.json",
+  "title": "Englib cancer-risk certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "slopeFactor",
+    "concentration",
+    "intakeRate",
+    "frequency",
+    "duration",
+    "bodyWeight",
+    "averaging",
+    "maxRisk"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cancer-risk"
+    },
+    "slopeFactor": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Slope factor."
+    },
+    "concentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Concentration."
+    },
+    "intakeRate": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Intake rate."
+    },
+    "frequency": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Exposure frequency."
+    },
+    "duration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Exposure duration."
+    },
+    "bodyWeight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Body weight (kg)."
+    },
+    "averaging": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Averaging time (days)."
+    },
+    "maxRisk": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest risk claimed."
+    }
+  }
+}

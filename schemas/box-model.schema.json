@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/box-model.schema.json",
+  "title": "Englib box-model certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "background",
+    "flux",
+    "length",
+    "wind",
+    "mixingHeight",
+    "maxConcentration"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "box-model"
+    },
+    "background": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Background concentration."
+    },
+    "flux": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Emission flux per area."
+    },
+    "length": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "City length along the wind (m)."
+    },
+    "wind": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Wind speed (m/s)."
+    },
+    "mixingHeight": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Mixing height (m)."
+    },
+    "maxConcentration": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest concentration claimed."
+    }
+  }
+}
