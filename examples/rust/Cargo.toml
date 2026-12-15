@@ -5,5 +5,6 @@ edition = "2021"
 license = "Apache-2.0"
 description = "Warren truss solver emitting Englib certificates checked in Lean"
 publish = false
+default-run = "englib-warren"
 
 [dependencies]

@@ -15,6 +15,7 @@ step() { echo "== $*"; "$@" || fail=1; }
 step python3 scripts/regen.py --check
 step python3 scripts/check_layers.py
 step python3 scripts/check_guide.py
+step python3 scripts/check_slides.py
 # Lines of at most 100 characters in the Lean files that differ from main.
 step python3 - <<'PY'
 import subprocess, sys

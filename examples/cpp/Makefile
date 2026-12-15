@@ -6,11 +6,14 @@ CXXFLAGS ?= -std=gnu++17 -O2 -Wall -Wextra -ffp-contract=off
 warren_truss: warren_truss.cpp
 	$(CXX) $(CXXFLAGS) -o $@ $<
 
+noise_dose: noise_dose.cpp englib.hpp
+	$(CXX) $(CXXFLAGS) -Wpedantic -o $@ $<
+
 run: warren_truss
 	./warren_truss 4
 
 clean:
-	rm -f warren_truss warren_cpp.json warren_cpp_tampered.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json \
+	rm -f warren_truss noise_dose warren_cpp.json warren_cpp_tampered.json warren_cpp_stability.json warren_cpp_assembly.json lyapunov_cpp.json \
 	  ctlyapunov_cpp.json bounded_real_cpp.json bounded_real_ct_cpp.json bounded_real_cpp_tampered.json
 
 .PHONY: run clean

@@ -106,7 +106,7 @@ def render(source: str) -> tuple[str, str]:
 def page(title: str, body: str) -> str:
     nav = "".join(f'<a href="{out}">{name}</a>' for out, name in PAGES.values() if name)
     nav += '<a href="docs/index.html">API reference</a><a href="englib.pdf">Paper (PDF)</a>'
-    nav += '<a href="slides/englib-slides.html">Slides</a>'
+    nav += '<a href="slides/">Slides</a>'
     nav += f'<a href="{REPO}">GitHub</a>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -132,12 +132,19 @@ def main() -> int:
     pdf = ROOT / "docs" / "paper" / "englib.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "englib.pdf")
-    # The slides, when built (scripts/build_slides.py; the Docs workflow builds them).
-    built = ROOT / "docs" / "slides" / "build"
-    for name in ("englib-slides.html", "englib-slides.pdf"):
-        if (built / name).exists():
-            (out / "slides").mkdir(exist_ok=True)
-            shutil.copy(built / name, out / "slides" / name)
+    # The slides: the text version (docs/slides/index.html) and the PDF, when built (the Docs
+    # workflow builds it in docs/slides/; latexmk -outdir=build locally). The first address of
+    # the slides, englib-slides.html, sends to the text version.
+    slides = ROOT / "docs" / "slides"
+    (out / "slides").mkdir(exist_ok=True)
+    shutil.copy(slides / "index.html", out / "slides" / "index.html")
+    for pdf in (slides / "englib-slides.pdf", slides / "build" / "englib-slides.pdf"):
+        if pdf.exists():
+            shutil.copy(pdf, out / "slides" / "englib-slides.pdf")
+            break
+    (out / "slides" / "englib-slides.html").write_text(
+        '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./">'
+        '<link rel="canonical" href="./"><a href="./">Englib slides</a>\n', encoding="utf-8")
     # The JSON Schemas of the certificates, at BASE/schemas/<kind>.schema.json.
     shutil.copytree(ROOT / "schemas", out / "schemas", dirs_exist_ok=True)
     (out / ".nojekyll").write_text("")

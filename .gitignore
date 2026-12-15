@@ -5,8 +5,10 @@
 # Example outputs
 examples/python/out/
 examples/cpp/warren_truss
+examples/cpp/noise_dose
 examples/cpp/*.json
 examples/fortran/warren_truss
+examples/fortran/noise_dose
 examples/fortran/*.mod
 examples/fortran/*.json
 examples/java/*.json

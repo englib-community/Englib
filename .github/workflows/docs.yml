@@ -55,19 +55,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The slides: Beamer PDF (LuaLaTeX, full TeX Live), then a self-contained HTML page
-      # (pdftocairo); build_site.py copies both to site/slides/.
+      # The slides: the Beamer PDF (LuaLaTeX, full TeX Live); build_site.py copies it and the
+      # text version (docs/slides/index.html) to site/slides/.
       - uses: xu-cheng/latex-action@v3
         with:
           root_file: englib-slides.tex
           working_directory: docs/slides
           latexmk_use_lualatex: true
 
-      - name: Build the HTML slides
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends poppler-utils
-          python3 scripts/build_slides.py --pdf docs/slides/englib-slides.pdf
+      - name: Check that the text slides follow the PDF
+        run: python3 scripts/check_slides.py
 
       - name: Build the homepage into site/
         run: |

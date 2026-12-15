@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Englib: engineering calculations you can trust (slides)</title>
+<meta name="description" content="Englib slides for engineers new to Lean. The text version of englib-slides.pdf.">
+<!--
+  The HTML version of docs/slides/englib-slides.tex. Self-contained: no outside fonts, scripts
+  or styles. Keep the <h2> titles equal to the frame titles of the .tex, in order:
+  scripts/check_slides.py checks it in CI.
+-->
+<style>
+:root {
+  --blue: #1f4e79; --green: #2e7d32; --red: #b23b3b; --grey: #5f6b76;
+  --light: #edf2f7; --page: #dfe5ea; --card: #ffffff; --fg: #1d2329;
+  --codebg: #f4f6f8; --border: #c9d3dc; --head-fg: #ffffff; --okbg: #e8f3e9; --nobg: #f8eaea;
+  --mono: ui-monospace, "DejaVu Sans Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #9cc3ea; --green: #7cc982; --red: #ff8a7a; --grey: #a7b3bf;
+    --light: #1d2a38; --page: #0b0f14; --card: #121820; --fg: #e6ebf0;
+    --codebg: #18212b; --border: #33414f; --head-fg: #0b0f14; --okbg: #17301b; --nobg: #3a1f1f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--fg); background: var(--page);
+  line-height: 1.45; }
+a { color: var(--blue); }
+.slide a { overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--green); outline-offset: 2px; }
+code, pre { font-family: var(--mono); }
+code { font-size: 0.92em; }
+.alert { color: var(--red); font-weight: 600; }
+.muted { color: var(--grey); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; background: var(--card); padding: 6px 10px; }
+
+/* header of the page */
+.topbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+  justify-content: space-between; padding: 10px 16px; background: var(--blue);
+  color: var(--head-fg); }
+.topbar a { color: var(--head-fg); font-weight: 600; }
+.topbar .brand { font-weight: 700; font-size: 18px; }
+.topbar nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px; }
+.note { font-size: 14px; color: var(--grey); margin: 10px 16px 0; }
+
+/* slides */
+.slide { background: var(--card); position: relative; }
+.slide > header { background: var(--blue); color: var(--head-fg); padding: 12px 18px;
+  border-bottom: 3px solid var(--green); }
+.slide h2 { margin: 0; font-size: 1.2em; line-height: 1.25; }
+.slide .body { padding: 14px 18px 12px; }
+.slide .slidenum { display: block; text-align: right; padding: 0 12px 6px; font-size: 13px;
+  color: var(--grey); }
+.slide ul { margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.slide li { margin: 0.18em 0; }
+.slide h3 { margin: 0.1em 0 0.3em; font-size: 1em; color: var(--blue); }
+.slide p { margin: 0.35em 0; }
+.box { background: var(--light); border-left: 4px solid var(--blue); border-radius: 4px;
+  padding: 0.5em 0.8em; margin: 0 0 0.6em; }
+.box.ok { border-left-color: var(--green); }
+.box.warn { border-left-color: var(--red); }
+.box h3 { margin-top: 0; }
+.cols, .three { display: grid; grid-template-columns: 1fr; gap: 0.6em 1.4em; }
+.cols > *, .three > * { min-width: 0; }
+.small { font-size: 0.9em; }
+.smaller { font-size: 0.82em; }
+
+pre { background: var(--codebg); border: 1px solid var(--border); border-radius: 3px;
+  padding: 8px 10px; margin: 0.3em 0 0.6em; overflow-x: auto; font-size: 13px;
+  line-height: 1.35; }
+pre.ok { background: var(--okbg); }
+pre.no { background: var(--nobg); }
+pre .k { color: var(--blue); font-weight: 700; }
+pre .c { color: var(--grey); font-style: italic; }
+pre .s { color: var(--green); }
+.okw { color: var(--green); font-weight: 700; }
+.now { color: var(--red); font-weight: 700; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.88em; }
+th, td { text-align: left; vertical-align: top; padding: 4px 6px;
+  border-bottom: 1px solid var(--border); }
+thead th { border-bottom: 2px solid var(--blue); }
+
+/* a row of boxes with arrows (the chain of libraries, the flow of a check) */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 0.3em 0 0.7em; }
+.flow .step { flex: 1 1 150px; background: var(--light); border: 1.5px solid var(--blue);
+  border-radius: 5px; padding: 0.45em 0.6em; text-align: center; }
+.flow .step.ok { border-color: var(--green); }
+.flow .step b { display: block; }
+.flow .arrow { align-self: center; color: var(--blue); font-size: 1.4em; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; text-align: center;
+  margin: 0.4em 0 0.8em; }
+.stats .n { display: block; font-size: 2.2em; font-weight: 700; color: var(--blue);
+  line-height: 1.1; }
+.taxo { columns: 1; column-gap: 2em; margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.taxo li { break-inside: avoid; }
+
+.titleslide .band { background: var(--blue); color: var(--head-fg); padding: 28px 22px 18px;
+  border-bottom: 4px solid var(--green); }
+.titleslide h1 { margin: 0; font-size: 52px; line-height: 1; }
+.titleslide .tag { color: var(--blue); font-size: 1.25em; padding: 18px 22px 4px; margin: 0; }
+.titleslide .meta { color: var(--grey); padding: 4px 22px 22px; margin: 0; }
+
+/* narrow screens: a column of cards */
+.deck { max-width: 980px; margin: 0 auto; padding: 12px 10px 40px; }
+.deck .slide { margin: 0 0 18px; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18); font-size: 17px; }
+.controls { display: none; }
+@media (min-width: 640px) {
+  .cols { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: 1fr 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr 1fr; }
+  .taxo { columns: 3; }
+}
+
+/* wide screens: one 16:9 slide at a time */
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present, html.present body { height: 100%; overflow: hidden; background: #0d1218; }
+  html.present .topbar, html.present .note { display: none; }
+  html.present .deck { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; }
+  html.present .deck .slide {
+    display: none; position: absolute; left: 50%; top: calc(50% - 22px); width: 1280px;
+    height: 720px; margin: 0; transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center center; border-radius: 0; box-shadow: none; font-size: 29px;
+    overflow: auto; }
+  html.present .deck .slide.active { display: block; }
+  html.present .slide > header { padding: 14px 34px; }
+  html.present .slide h2 { font-size: 36px; }
+  html.present .slide .body { padding: 16px 34px 40px; }
+  html.present .cols { grid-template-columns: 1fr 1fr; }
+  html.present .cols.wr { grid-template-columns: 0.75fr 1.25fr; }
+  html.present .cols.wl { grid-template-columns: 1.4fr 0.6fr; }
+  html.present .cols.wc { grid-template-columns: 1.1fr 0.9fr; }
+  html.present .taxo { font-size: 20px; }
+  html.present .three { grid-template-columns: 1fr 1fr 1fr; }
+  html.present pre { font-size: 21px; white-space: pre; }
+  html.present pre.tight { font-size: 17.5px; }
+  html.present .small { font-size: 25px; }
+  html.present .smaller { font-size: 23px; }
+  html.present table { font-size: 26px; }
+  html.present .slide .slidenum { position: absolute; padding: 0; font-size: 14px; right: 18px;
+    bottom: 10px; }
+  html.present .titleslide .band { padding: 130px 70px 34px; }
+  html.present .titleslide h1 { font-size: 110px; }
+  html.present .titleslide .tag { font-size: 34px; padding: 40px 70px 10px; }
+  html.present .titleslide .meta { font-size: 22px; padding: 10px 70px; }
+  html.present .controls { display: flex; position: fixed; left: 0; right: 0; bottom: 0;
+    height: 44px; padding: 0 14px; gap: 10px; align-items: center; justify-content: flex-end;
+    z-index: 10; font-size: 15px; color: #e9eef3; background: #0d1218; }
+  html.present .controls button, html.present .controls a { background: #24313f;
+    color: #e9eef3; border: 1px solid #3c4d5e; border-radius: 4px; padding: 5px 11px;
+    font-size: 14px; cursor: pointer; text-decoration: none; }
+  html.present .controls button:disabled { opacity: 0.4; cursor: default; }
+}
+
+/* print: one slide per page */
+@media print {
+  @page { size: 297mm 167mm; margin: 0; }
+  html, body { background: #fff !important; height: auto !important;
+    overflow: visible !important; }
+  .topbar, .note, .controls, .skip { display: none !important; }
+  .deck { max-width: none; margin: 0; padding: 0; position: static !important; }
+  .deck .slide, html.present .deck .slide { display: block !important;
+    position: relative !important; left: auto !important; top: auto !important;
+    transform: none !important; width: auto !important; height: auto !important;
+    min-height: 160mm; margin: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; overflow: visible !important; font-size: 13pt;
+    break-after: page; page-break-after: always; break-inside: avoid; }
+  .cols { grid-template-columns: 1fr 1fr !important; }
+  .three, .stats { grid-template-columns: 1fr 1fr 1fr !important; }
+  pre { white-space: pre-wrap !important; font-size: 8.5pt !important; }
+  .slide .slidenum { position: static !important; }
+  .slide > header, .titleslide .band { -webkit-print-color-adjust: exact;
+    print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#2">Skip to the slides</a>
+<div class="topbar" role="banner">
+  <span class="brand">Englib slides</span>
+  <nav aria-label="Links">
+    <a href="englib-slides.pdf">PDF (for offline use)</a>
+    <a href="../">Website</a>
+    <a href="https://github.com/englib-community/Englib">GitHub</a>
+  </nav>
+</div>
+<p class="note">On a wide screen the slides show one at a time (arrow keys, space or swipe). On a
+phone they follow one another as cards. The typeset deck, for offline use, is
+<a href="englib-slides.pdf">englib-slides.pdf</a>.</p>
+
+<main class="deck" id="deck">
+
+<!-- 1 title -->
+<section class="slide titleslide" id="1">
+  <div class="band"><h1>Englib</h1></div>
+  <p class="tag">Engineering calculations you can trust</p>
+  <p class="meta">An open library of checked engineering models, rules and checkers<br>
+  Free and open source (Apache 2.0) ·
+  <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></p>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="2">
+  <header><h2>Engineers sign numbers they cannot re-check</h2></header>
+  <div class="body cols">
+    <div>
+      <p>A design rests on numbers from many places:</p>
+      <ul>
+        <li>a finite element solver, a spreadsheet, a script;</li>
+        <li>a formula used outside the tests it came from;</li>
+        <li>a rule copied from the wrong edition of a standard;</li>
+        <li>a value rounded, a unit mixed up, a sign flipped;</li>
+        <li>more and more: code or calculations written by AI.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="box"><h3>The usual answer</h3>
+        <p>Review, experience, a second calculation. Slow, costly, and it still trusts the
+        tools.</p></div>
+      <div class="box ok"><h3>The question of this talk</h3>
+        <p>Can a computer <strong>prove</strong> that a result is right, without trusting the
+        program that produced it?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="3">
+  <header><h2>Trust by design: check the answer, not the solver</h2></header>
+  <div class="body cols">
+    <div>
+      <p><strong>Checking is much easier than solving.</strong></p>
+      <ul>
+        <li>Solving <i>K u = f</i> for a million unknowns takes a solver. Checking a given
+          <i>u</i> is a multiplication.</li>
+        <li>Finding the worst load case takes a search. Checking that no case is worse needs a
+          proof once.</li>
+      </ul>
+      <p>So the solver writes its answer and the evidence (a <strong>certificate</strong>). A
+      small, trusted <strong>checker</strong> accepts it, or says what is wrong.</p>
+    </div>
+    <div>
+      <div class="box"><h3>Trust by design</h3>
+        <ul>
+          <li>The solver is <span class="alert">never trusted</span>: any language, any method,
+            floats, AI.</li>
+          <li>The checker works with <strong>exact fractions</strong>: no rounding.</li>
+          <li>The checker itself is <strong>proved correct</strong>, in Lean.</li>
+        </ul></div>
+      <p class="small muted">Computer science calls this <em>certifying algorithms</em> or
+      <em>proof-carrying code</em>. Englib brings it to engineering.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="4">
+  <header><h2>Lean in one slide</h2></header>
+  <div class="body cols">
+    <div>
+      <p><strong>Lean</strong> is an open-source programming language that also checks
+      proofs.</p>
+      <ul>
+        <li>You write a statement and its proof as code.</li>
+        <li>A small <strong>kernel</strong> checks every step.</li>
+        <li>If the file compiles, the statement is proved: no reviewer has to trust the
+          author.</li>
+        <li>A wrong statement does not compile.</li>
+      </ul>
+      <p>Mathematicians already use it at scale: <strong>Mathlib</strong>, a library of formal
+      mathematics with hundreds of contributors.</p>
+    </div>
+    <div>
+      <p class="small"><strong>A rod: 1000 N on 20 mm², allowed 60 MPa</strong></p>
+<pre><span class="k">example</span> : (1000 : ℚ) / 20 ≤ 60 := <span class="k">by</span>
+  norm_num
+<span class="c">-- accepted: 50 ≤ 60</span>
+
+<span class="k">example</span> : (1000 : ℚ) / 10 ≤ 60 := <span class="k">by</span>
+  norm_num
+<span class="c">-- <span class="now">refused</span>: 100 ≤ 60 is false</span></pre>
+      <p class="small">ℚ: exact fractions. <code>norm_num</code>: a tactic that does the
+      arithmetic, checked by the kernel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="5">
+  <header><h2>Mathlib for mathematics, Englib for engineering</h2></header>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><b>Mathlib</b>numbers, algebra, analysis, matrices, graphs: proved</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Physlib</b>physics: units and dimensions, constants</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step ok"><b>Englib</b>engineering models, rules of standards and laws,
+        checkers</div>
+    </div>
+    <div class="cols">
+      <p><strong>The goal</strong>: one shared, reviewed library of engineering knowledge that
+      a computer can check, as Mathlib is for mathematics.</p>
+      <p><strong>Today</strong>: a young library (version 0.8) that already covers every field
+      of engineering. The rest is for the community to build.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="6">
+  <header><h2>Englib today (release 0.8.0)</h2></header>
+  <div class="body">
+    <div class="stats">
+      <div><span class="n">229</span>fields of engineering, each with a model</div>
+      <div><span class="n">397</span>kinds of certificate a checker accepts</div>
+      <div><span class="n">3 000+</span>theorems and lemmas</div>
+      <div><span class="n">6</span>languages with example producers</div>
+      <div><span class="n">0</span>unproved steps (no <code>sorry</code>)</div>
+      <div><span class="n">3</span>standard axioms only, checked on 44 000+ declarations</div>
+    </div>
+    <p class="small muted" style="text-align:center">Every change to the code runs the whole
+    build, the tests, the linters and the axiom audit on GitHub Actions.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="7">
+  <header><h2>A map of engineering: the taxonomy</h2></header>
+  <div class="body">
+    <p class="smaller">Every model has a 6-digit field of the <strong>ANZSRC 2020</strong>
+    research classification (Australian Bureau of Statistics and Stats NZ, CC BY 4.0). One
+    folder per group:</p>
+    <ul class="taxo smaller">
+      <li>4001 Aerospace</li><li>4002 Automotive</li><li>4003 Biomedical</li>
+      <li>4004 Chemical</li><li>4005 Civil</li><li>4006 Communications</li>
+      <li>4007 Control, mechatronics, robotics</li><li>4008 Electrical</li>
+      <li>4009 Electronics, sensors, digital hardware</li>
+      <li>4010 Engineering practice and education</li><li>4011 Environmental</li>
+      <li>4012 Fluid mechanics and thermal</li><li>4013 Geomatic</li>
+      <li>4014 Manufacturing</li><li>4015 Maritime</li><li>4016 Materials</li>
+      <li>4017 Mechanical</li><li>4018 Nanotechnology</li>
+      <li>4019 Resources, extractive metallurgy</li><li>4099 Other engineering</li>
+      <li>and neighbours: 3106 Industrial biotechnology, 3302 Building, 3502 Banking and
+        finance, 4103 Environmental biotechnology</li>
+    </ul>
+    <div class="box small"><strong>All 229 fields have at least one model.</strong> The thin
+    ones are the best places to start contributing.</div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="8">
+  <header><h2>How a check works</h2></header>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><b>Your solver</b>any language, floats, FEM, AI,
+        <span class="alert">untrusted</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Certificate</b>JSON with exact fractions: data, claim, evidence</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step ok"><b>Checker</b>Lean, proved correct, exact arithmetic</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b><span class="okw">proved</span></b>or <span class="now">not
+        proved</span> with the reason, often a fix</div>
+    </div>
+    <div class="cols">
+      <ul>
+        <li>The certificate is a small file: archive it with the design, and anyone can check
+          it again, years later.</li>
+        <li>The checker never computes <em>your</em> result: it only checks it.</li>
+      </ul>
+      <ul>
+        <li>Behind each “proved” is a <strong>theorem</strong>: what the check guarantees,
+          stated in Lean.</li>
+        <li>The report lists the <strong>evidence still needed</strong> (data, measurements,
+          that the model fits).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="9">
+  <header><h2>Three independent parts: use only what you need</h2></header>
+  <div class="body">
+    <div class="three">
+      <div class="box"><h3>Python library</h3><p><code style="font-size:0.8em">pip install englib-cert</code></p>
+        <p class="small">Builds certificates and calls a checker. Standard library only:
+        <strong>no Lean needed</strong>.</p></div>
+      <div class="box ok"><h3>Checker</h3><p class="small">A program:
+        <code>englib-check</code>. Runs from a container image, a GitHub Action or a local
+        build. Reads JSON from <strong>any language</strong>.</p></div>
+      <div class="box"><h3>Lean library</h3><p class="small">The models and their proofs. For
+        those who write new checks or want the guarantee as a Lean theorem.</p></div>
+    </div>
+    <p class="small"><strong>Check certificates without installing Lean</strong></p>
+<pre>pip install englib-cert                     <span class="c"># producers, for Python</span>
+docker run --rm -v "$PWD:/work" \
+  ghcr.io/englib-community/englib-check:0.8.0 certificates/*.json
+<span class="c"># exit status 0: every certificate proved; 1: one was refused, with the reason</span></pre>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="10">
+  <header><h2>Example 1: the engineering check and its Lean version</h2></header>
+  <div class="body cols wr">
+    <div class="small">
+      <p><strong>A rod holds a weight.</strong></p>
+      <ul>
+        <li>Data: largest load <i>F</i>, area <i>A</i>, allowed stress <i>σ<sub>a</sub></i>.</li>
+        <li><strong>Rule</strong>: <i>A</i> &gt; 0 and <i>F</i> ≤ <i>σ<sub>a</sub> A</i>.</li>
+        <li><strong>Promise</strong>: every weight <i>W</i> ≤ <i>F</i> gives a stress
+          <i>W/A</i> ≤ <i>σ<sub>a</sub></i> (for all real <i>W</i>, not a few samples).</li>
+        <li><strong>Not covered</strong>: bending, holes, rust, repeated loads. Said in the
+          docstring.</li>
+      </ul>
+      <p class="muted">From the beginners' guide (comments shortened).</p>
+    </div>
+<pre class="tight"><span class="k">structure</span> Rod <span class="k">where</span>
+  load : ℚ        <span class="c">-- largest weight</span>
+  area : ℚ        <span class="c">-- area of the cut across the rod</span>
+  allowed : ℚ     <span class="c">-- largest allowed stress</span>
+
+<span class="c">-- the rule</span>
+<span class="k">def</span> Rod.Check (r : Rod) : Prop :=
+  0 &lt; r.area ∧ r.load ≤ r.allowed * r.area
+
+<span class="c">-- the promise, for every real weight up to the largest</span>
+<span class="k">theorem</span> Rod.stress_le {r : Rod} (h : r.Check) {weight : ℝ}
+    (hw : weight ≤ r.load) : weight / r.area ≤ r.allowed := <span class="k">by</span>
+  <span class="k">have</span> area_pos : (0 : ℝ) &lt; r.area := <span class="k">by</span> exact_mod_cast h.1
+  <span class="k">have</span> strong : (r.load : ℝ) ≤ r.allowed * r.area := <span class="k">by</span>
+    exact_mod_cast h.2
+  rw [div_le_iff₀ area_pos]
+  exact hw.trans strong
+
+<span class="c">-- a good rod is accepted, a thinner one is refused</span>
+<span class="k">example</span> : (⟨1000, 20, 60⟩ : Rod).Check ∧
+    ¬ (⟨1000, 10, 60⟩ : Rod).Check := <span class="k">by</span> decide +kernel</pre>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="11">
+  <header><h2>Example 2: your Python formula, proved for every case in a range</h2></header>
+  <div class="body">
+    <p class="small">A simply supported IPE 300 beam: load 20 to 25 kN/m, span 5.8 to 6.2 m,
+    steel limit 235 MPa. Write the formula as usual and add the ranges:</p>
+<pre><span class="k">import</span> englib
+
+@englib.robust(w=(20e3, 25e3), L=(5.8, 6.2), high=235e6)
+<span class="k">def</span> stress(w, L):
+    <span class="c">"""Bending stress (Pa): w L² / 8 / W, with W = 557 cm³."""</span>
+    <span class="k">return</span> w * L**2 / 8 / 557e-6
+
+stress.check()     <span class="c"># every load and span in the ranges, not a few samples</span></pre>
+<pre class="ok"><span class="okw">PROVED</span>      stress at most 235 MPa: 151 to 216 MPa over all loads and spans</pre>
+    <p class="small">If the span can reach 6.6 m, you get the worst case and a fix:</p>
+<pre class="no"><span class="now">NOT PROVED</span>  at w = 25000, L = 6.6 it is 244000000 or more.
+            A fix that passes the check: keep L at 6.471 or less (now up to 6.6).</pre>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="12">
+  <header><h2>Example 3: compliance with a law, in Python</h2></header>
+  <div class="body">
+    <p class="small">US occupational noise, 29 CFR 1910.95, Table G-16: hours permitted at each
+    level; a mixed day passes if Σ C<sub>i</sub>/T<sub>i</sub> ≤ 1. The rule is
+    <strong>data</strong> with its citation (issuer, edition, clause); the country is a
+    parameter.</p>
+<pre><span class="k">from</span> englib_cert <span class="k">import</span> check, noise_dose_certificate
+
+cert = noise_dose_certificate(country=<span class="s">"US"</span>, law=<span class="s">"29-cfr-1910-95"</span>,
+                              periods=[(90, 4), (95, 2)])     <span class="c"># (dBA, hours)</span>
+[result] = check([cert], image=<span class="s">"ghcr.io/englib-community/englib-check:0.8.0"</span>)
+print(result.ok, result.verdict)                              <span class="c"># True complies</span></pre>
+    <p class="small">Two hours at 96 dBA instead of 95:</p>
+<pre class="no tight"><span class="now">REJECTED</span>: Table G-16 and its footnote 1: the combined dose is 1.166666, more than 1
+          (levels between rows read at the next row up, see the kind's page)</pre>
+    <p class="small">Also transcribed: EU air quality (Directive 2024/2881), EU drinking water
+    (Directive 2020/2184). Each says it is <strong>not yet reviewed by a lawyer</strong>: that
+    is a job for the community.</p>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="13">
+  <header><h2>Example 4: the same certificate from C++, Rust or any language</h2></header>
+  <div class="body cols wc">
+    <div>
+      <p class="small"><strong>C++</strong>: one header, no dependencies</p>
+<pre class="tight"><span class="k">#include</span> "englib.hpp"
+<span class="k">using</span> englib::q;      <span class="c">// q(90) = 90/1, q(1, 3) = 1/3</span>
+
+englib::Json day = {
+  {"kind", "noise-dose"}, {"country", "US"},
+  {"law", "29-cfr-1910-95"},
+  {"periods", {{{"level", q(90)}, {"hours", q(4)}},
+               {{"level", q(95)}, {"hours", q(2)}}}}};
+
+<span class="k">auto</span> result = englib::check(day);
+std::cout &lt;&lt; result.verdict;   <span class="c">// complies</span></pre>
+    </div>
+    <div>
+      <p class="small"><strong>Rust</strong>: one module, a <code>json!</code> macro</p>
+<pre class="tight"><span class="k">let</span> day = json!({
+  "kind": "noise-dose", "country": "US",
+  "law": "29-cfr-1910-95",
+  "periods": [
+    {"level": q!(90), "hours": q!(4)},
+    {"level": q!(95), "hours": q!(2)}]});
+<span class="k">let</span> result = englib::check(&amp;day)?;</pre>
+      <ul class="smaller">
+        <li>The same small helper in Java (<code>obj(…)</code>), TypeScript, Fortran: build,
+          check, read the verdict.</li>
+        <li>Plain JSON with exact fractions <code>{"num", "den"}</code>: floats are
+          refused.</li>
+        <li>The same certificate as the Python producer writes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" id="14">
+  <header><h2>Example 5: whole structures and controllers</h2></header>
+  <div class="body">
+    <div class="cols">
+      <div>
+        <p><strong>Structures.</strong> Compute the stiffness matrix <i>K</i> and the geometric
+        matrix <i>K<sub>G</sub></i> as usual, then</p>
+<pre>englib.buckling(K, KG, factor=2.5)</pre>
+        <p>proves the structure stays stable for <strong>every</strong> load factor up to 2.5.
+        Also: linear systems, natural frequencies, truss equilibrium and stability.</p>
+      </div>
+      <div>
+        <p><strong>Control.</strong> A controller designed in floating point:</p>
+        <ul class="small">
+          <li>stability: a Lyapunov matrix, factorised exactly;</li>
+          <li>H<sub>∞</sub> performance: a Riccati solution rounded to fractions, then checked
+            exactly (bounded-real lemma).</li>
+        </ul>
+        <p class="small">The floats are never trusted: only the rounded certificate is checked.
+        Python, C++, Java, Rust and TypeScript write byte-identical truss certificates.</p>
+      </div>
+    </div>
+    <div class="box">Also in the library: pipe networks, heat exchangers, circuits, digital
+    logic, signal processing, reactor physics benchmarks, finance, … 397 kinds in all.</div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" id="15">
+  <header><h2>Example 6: models that know their limits</h2></header>
+  <div class="body cols">
+    <div>
+      <p>An empirical formula is only good inside the tests it came from.</p>
+      <ul>
+        <li>A validated model carries its <strong>range of validity</strong>, computed from the
+          published tests.</li>
+        <li>The Lean statement of a prediction <strong>needs a proof</strong> that the case is
+          in range: outside, there is nothing to call.</li>
+        <li>So the checker <span class="alert">refuses</span>: “outside the tested
+          range”.</li>
+      </ul>
+    </div>
+    <div>
+      <p><strong>Seen in Englib</strong></p>
+      <ul class="small">
+        <li>Containment pressure: tests in a building ten times smaller than a large reactor
+          building, so large ones are refused.</li>
+        <li>Criticality benchmarks: refused when the table gives no parameter to define a
+          range.</li>
+        <li>Noise above 115 dBA: not in the regulation's table, so refused.</li>
+      </ul>
+      <p class="small muted">A refusal is honest: it says “not proved”, not “unsafe”.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" id="16">
+  <header><h2>The engineering side: what Englib takes seriously</h2></header>
+  <div class="body three smaller">
+    <div>
+      <div class="box"><h3>Robustness</h3>Prove for every value in a range, not for a few
+        samples.</div>
+      <div class="box"><h3>Sensitivity</h3>Bounds on how much a result moves when one input
+        moves (proved derivatives).</div>
+      <div class="box"><h3>Uncertainty</h3>Propagation as in the GUM (JCGM 100:2008), cited
+        by clause.</div>
+    </div>
+    <div>
+      <div class="box"><h3>Law and standards</h3>A rule is versioned data: issuer, edition,
+        clause, country. A released rule never changes: it gets a new version.</div>
+      <div class="box"><h3>Validity ranges</h3>Empirical models refuse cases outside their
+        tests.</div>
+      <div class="box"><h3>Units and constants</h3>Physical dimensions from Physlib; exact SI
+        constants.</div>
+    </div>
+    <div>
+      <div class="box"><h3>Exact numbers</h3>Fractions, not floats: a check never depends on
+        rounding.</div>
+      <div class="box"><h3>Catalogs</h3>Steel profiles, screws, resistor values: versioned,
+        with their source; a fix proposes parts that exist.</div>
+      <div class="box warn"><h3>Honesty</h3>Every model says what it does not cover. Englib
+        never claims that a real object is safe.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" id="17">
+  <header><h2>What a proof says, and what it does not</h2></header>
+  <div class="body">
+    <p>Englib keeps three kinds of claim apart, and never turns one into another without a
+    theorem:</p>
+    <table>
+      <thead><tr><th>Claim</th><th>Example</th><th>It rests on</th></tr></thead>
+      <tbody>
+        <tr><td>mathematical</td><td>a balanced flow conserves mass</td><td>Lean</td></tr>
+        <tr><td>about a model</td><td>the force is below Euler's buckling load</td>
+          <td>Lean, and the model being suitable</td></tr>
+        <tr><td>compliance</td><td>the case meets clause X of law Y, edition Z</td>
+          <td>Lean, a faithful transcription, true data, evidence</td></tr>
+      </tbody>
+    </table>
+    <div class="box" style="margin-top:0.8em">The checker proves the mathematics. The engineer
+    still answers for the model, the data and the evidence, and the report lists exactly which
+    of them are still needed.</div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" id="18">
+  <header><h2>Why it matters, even without AI</h2></header>
+  <div class="body cols">
+    <ul>
+      <li><strong>Reviews</strong> focus on the model and the assumptions, not on redoing the
+        arithmetic.</li>
+      <li><strong>Audits and regulators</strong> get a file they can check themselves, with the
+        clause it rests on.</li>
+      <li><strong>Long-lived records</strong>: a certificate archived with the design can be
+        checked again in 30 years, by anyone.</li>
+    </ul>
+    <ul>
+      <li><strong>Tool independence</strong>: change solver, language or vendor; the check
+        stays the same.</li>
+      <li><strong>Shared knowledge</strong>: a model proved once, with its limits written down,
+        serves every user.</li>
+      <li><strong>Teaching</strong>: the rule, its range and what it ignores are explicit.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" id="19">
+  <header><h2>Why it matters even more with AI</h2></header>
+  <div class="body cols">
+    <div>
+      <p><strong>AI writes calculations and code fast.</strong></p>
+      <ul>
+        <li>Its answers look right, and are sometimes wrong.</li>
+        <li>Reading every line again costs what it saved.</li>
+      </ul>
+      <p><strong>With a checker</strong>, the AI must also produce the certificate. A wrong
+      answer is refused, whoever wrote it.</p>
+    </div>
+    <div>
+      <div class="box"><h3>A division of labour</h3>
+        <ul>
+          <li><strong>AI</strong>: proposes designs, writes producers, even drafts Lean
+            proofs.</li>
+          <li><strong>Lean</strong>: accepts only what is proved.</li>
+          <li><strong>Engineers</strong>: decide the rules, the models, the limits, and review
+            them.</li>
+        </ul></div>
+      <p class="small muted">The Lean kernel does not care who wrote the proof: it only checks
+      it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide" id="20">
+  <header><h2>A community to build and to validate</h2></header>
+  <div class="body">
+    <p class="small">Mathlib became what it is through its community. Englib needs engineers
+    from <strong>every field</strong>, and most contributions need <strong>no Lean</strong>:</p>
+    <div class="cols">
+      <ul>
+        <li><strong>Review a rule</strong>: is our reading of a law or standard right? (Every
+          transcribed rule waits for an expert.)</li>
+        <li><strong>Check a model</strong>: its assumptions, its range, what it ignores.</li>
+        <li><strong>Bring test data</strong>: published tests give the ranges of
+          validity.</li>
+      </ul>
+      <ul>
+        <li><strong>Write a producer</strong> in your language or for your tool.</li>
+        <li><strong>Propose a model</strong> from your field; someone can help with the
+          Lean.</li>
+        <li><strong>Find a mistake</strong>: one of the most useful contributions of all.</li>
+      </ul>
+    </div>
+    <div class="box">Guides for every level on the website: a beginners' guide (no Lean
+    needed), a tutorial, daily usage, how to add a certificate kind.</div>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide" id="21">
+  <header><h2>Get started</h2></header>
+  <div class="body cols">
+    <div>
+      <p class="small"><strong>Python (PyPI)</strong></p>
+<pre>pip install englib-cert</pre>
+      <p class="small"><strong>Checker, no install (container)</strong></p>
+<pre class="tight">docker run --rm -v "$PWD:/work" \
+  ghcr.io/englib-community/englib-check:0.8.0 \
+  certificates/*.json</pre>
+    </div>
+    <div>
+      <p class="small"><strong>Lean (Reservoir): <code>lakefile.toml</code></strong></p>
+<pre>[[require]]
+name = "englib"
+scope = "englib-community"
+rev = "v0.8.0"</pre>
+      <p class="small"><strong>Continuous integration (GitHub Action)</strong></p>
+<pre>- uses: englib-community/Englib@v0.8.0
+  with:
+    certificates: certificates/*.json</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide" id="22">
+  <header><h2>Free, open, and waiting for you</h2></header>
+  <div class="body">
+    <ul>
+      <li><strong>Free</strong>, under the permissive <strong>Apache License 2.0</strong>: use
+        it in commercial work, change it, ship it.</li>
+      <li>On <a href="https://pypi.org/project/englib-cert/"><strong>PyPI</strong></a>
+        (<code>englib-cert</code>),
+        <a href="https://reservoir.lean-lang.org/@englib-community/englib"><strong>Reservoir</strong></a>,
+        the Lean package index (<code>englib-community/englib</code>), and as a container
+        image.</li>
+      <li>Code and issues:
+        <a href="https://github.com/englib-community/Englib">github.com/englib-community/Englib</a></li>
+      <li>Guides, API, these slides:
+        <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></li>
+    </ul>
+    <div class="box ok"><strong>Join us</strong>: pick a field you know, read one model, and
+    tell us what is wrong or missing.</div>
+  </div>
+</section>
+
+</main>
+
+<div class="controls" role="navigation" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
+  <span id="counter" aria-live="polite">1 / 22</span>
+  <button type="button" id="next" aria-label="Next slide">Next ›</button>
+  <a href="englib-slides.pdf">PDF</a>
+  <a href="../">Website</a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll("section.slide"));
+  var n = slides.length, cur = 0;
+  var wide = window.matchMedia("(min-width: 900px) and (orientation: landscape)");
+  var root = document.documentElement;
+  var counter = document.getElementById("counter");
+  var prev = document.getElementById("prev"), next = document.getElementById("next");
+
+  slides.forEach(function (s, i) {
+    s.id = String(i + 1);
+    var h = s.querySelector("h1, h2");
+    s.setAttribute("aria-label", "Slide " + (i + 1) + ": " + (h ? h.textContent.trim() : ""));
+    var num = document.createElement("span");
+    num.className = "slidenum";
+    num.textContent = (i + 1) + " / " + n;
+    num.setAttribute("aria-hidden", "true");
+    s.appendChild(num);
+  });
+
+  function fromHash() {
+    var k = parseInt((location.hash || "").replace("#", ""), 10);
+    return (k >= 1 && k <= n) ? k - 1 : 0;
+  }
+  function fit() {
+    var scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 44) / 720);
+    root.style.setProperty("--scale", String(scale));
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === cur); });
+    counter.textContent = (cur + 1) + " / " + n;
+    prev.disabled = cur === 0;
+    next.disabled = cur === n - 1;
+    if (location.hash !== "#" + (cur + 1)) {
+      history.replaceState(null, "", "#" + (cur + 1));
+    }
+  }
+  function mode() {
+    if (wide.matches) {
+      root.classList.add("present");
+      fit();
+      show(fromHash());
+    } else {
+      root.classList.remove("present");
+      slides.forEach(function (s) { s.classList.remove("active"); });
+    }
+  }
+
+  window.addEventListener("resize", function () { if (wide.matches) { fit(); } });
+  if (wide.addEventListener) { wide.addEventListener("change", mode); }
+  else { wide.addListener(mode); }
+  window.addEventListener("hashchange", function () { if (wide.matches) { show(fromHash()); } });
+  prev.addEventListener("click", function () { show(cur - 1); });
+  next.addEventListener("click", function () { show(cur + 1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!wide.matches || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var k = e.key;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) {
+      e.preventDefault(); show(cur + 1);
+    } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) {
+      e.preventDefault(); show(cur - 1);
+    } else if (k === "Home") {
+      e.preventDefault(); show(0);
+    } else if (k === "End") {
+      e.preventDefault(); show(n - 1);
+    }
+  });
+
+  var x0 = null, y0 = null;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!wide.matches || x0 === null) { return; }
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { show(cur + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+
+  // In the column of cards, the address follows the card being read.
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (wide.matches) { return; }
+      entries.forEach(function (en) {
+        if (en.isIntersecting && location.hash !== "#" + en.target.id) {
+          history.replaceState(null, "", "#" + en.target.id);
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    slides.forEach(function (s) { io.observe(s); });
+  }
+
+  window.addEventListener("beforeprint", function () { root.classList.remove("present"); });
+  window.addEventListener("afterprint", mode);
+
+  mode();
+})();
+</script>
+</body>
+</html>

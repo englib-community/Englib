@@ -1,5 +1,6 @@
 % Englib pitch slides for engineers who do not know Lean.
-% Build: python3 scripts/build_slides.py   (LuaLaTeX; writes the PDF and a self-contained HTML)
+% Build: latexmk -lualatex -outdir=build englib-slides.tex   (in this folder)
+% The text version, docs/slides/index.html, keeps the same frame titles (scripts/check_slides.py).
 % Every number and every code sample here was checked against the repository at release 0.8.0.
 \documentclass[aspectratio=169,10pt]{beamer}
 
@@ -40,7 +41,7 @@
 \newcommand{\site}{https://englib-community.github.io/Englib/}
 
 \title{Englib}
-\subtitle{Engineering calculations you do not have to take on trust}
+\subtitle{Engineering calculations you can trust}
 \author{An open library of checked engineering models, rules and checkers}
 \date{Free and open source (Apache 2.0) \quad·\quad \url{englib-community.github.io/Englib}}
 
@@ -422,39 +423,44 @@ print(result.ok, result.verdict)                              §cm«# True compl
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}[fragile]{Example 4: the same certificate from C++ (or any language)}
+\begin{frame}[fragile]{Example 4: the same certificate from C++, Rust or any language}
   \begin{columns}[T]
-    \begin{column}{0.62\textwidth}
+    \begin{column}{0.53\textwidth}
+      \textbf{C++}: one header, no dependencies
 \begin{code}
 \begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
-§kw«#include» <cstdio>
-§kw«#include» <cstdlib>
+§kw«#include» "englib.hpp"
+§kw«using» englib::q;      §cm«// q(90) = 90/1, q(1, 3) = 1/3»
 
-§kw«int» main() {
-  §kw«const int» periods[][2] = {{90, 4}, {95, 2}};  §cm«// dBA, hours»
-  std::FILE* f = std::fopen("noise.json", "w");
-  std::fprintf(f, "{\"kind\":\"noise-dose\",\"country\":\"US\","
-                  "\"law\":\"29-cfr-1910-95\",\"periods\":[");
-  §kw«for» (§kw«int» i = 0; i < 2; ++i)
-    std::fprintf(f, "%s{\"level\":{\"num\":%d,\"den\":1},"
-                    "\"hours\":{\"num\":%d,\"den\":1}}",
-                 i ? "," : "", periods[i][0], periods[i][1]);
-  std::fprintf(f, "]}\n");
-  std::fclose(f);
-  §kw«return» std::system("englib-check noise.json");  §cm«// 0: proved»
-}
+englib::Json day = {
+  {"kind", "noise-dose"}, {"country", "US"},
+  {"law", "29-cfr-1910-95"},
+  {"periods", {{{"level", q(90)}, {"hours", q(4)}},
+               {{"level", q(95)}, {"hours", q(2)}}}}};
+
+§kw«auto» result = englib::check(day);
+std::cout << result.verdict;   §cm«// complies»
 \end{Verbatim}
 \end{code}
     \end{column}
-    \begin{column}{0.35\textwidth}
+    \begin{column}{0.44\textwidth}
+      \textbf{Rust}: one module, a \texttt{json!} macro
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§kw«let» day = json!({
+  "kind": "noise-dose", "country": "US",
+  "law": "29-cfr-1910-95",
+  "periods": [
+    {"level": q!(90), "hours": q!(4)},
+    {"level": q!(95), "hours": q!(2)}]});
+§kw«let» result = englib::check(&day)?;
+\end{Verbatim}
+\end{code}
       \begin{itemize}\small
-        \item The certificate is plain JSON: numbers are exact fractions
-          \texttt{\{"num":…, "den":…\}}.
-        \item This program writes \textbf{exactly} the file that the Python producer
-          writes.
-        \item Every kind has a JSON Schema and a documentation page.
-        \item Example producers: Python, C++, Fortran, Java, Rust, TypeScript; MATLAB and
-          Octave through the Python library.
+        \item The same small helper in Java (\texttt{obj(…)}), TypeScript, Fortran:
+          build, check, read the verdict.
+        \item Plain JSON with exact fractions \texttt{\{"num", "den"\}}: floats are refused.
+        \item The same certificate as the Python producer writes.
       \end{itemize}
     \end{column}
   \end{columns}

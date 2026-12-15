@@ -29,6 +29,27 @@ done < <("$CHECK" --json "$HERE"/certificates/*.json)
 record corpus "$corpus_ok"
 
 # 2. Language examples (each exits 0 iff original verified and tampered rejected).
+# The one-file helpers of each language (englib.hpp, englib.f90, englib/Englib.java, englib.rs,
+# englib.ts) on the same noise-dose certificate: one day complies, a louder one is refused.
+helper() {  # helper LANGUAGE COMMAND...
+  if skip "$1"; then record "$1-helper" SKIPPED; return; fi
+  local lang=$1; shift
+  ( "$@" ) >/dev/null && record "$lang-helper" PASS || record "$lang-helper" FAIL
+}
+JBUILD="$(mktemp -d)"
+command -v "${CXX:-g++}" >/dev/null && helper cpp bash -c \
+  "cd '$HERE/cpp' && make -s noise_dose && ./noise_dose"
+command -v "${FC:-gfortran}" >/dev/null && helper fortran bash -c \
+  "cd '$HERE/fortran' && make -s FC='${FC:-gfortran}' noise_dose && ./noise_dose"
+command -v javac >/dev/null && helper java bash -c \
+  "cd '$HERE/java' && javac -Xlint:all -Werror -d '$JBUILD' englib/Englib.java NoiseDose.java \
+   && java -cp '$JBUILD' NoiseDose"
+command -v cargo >/dev/null && helper rust bash -c \
+  "cd '$HERE/rust' && cargo run -q --release --bin noise_dose"
+command -v node >/dev/null && helper typescript bash -c \
+  "cd '$HERE/typescript' && node noise_dose.ts"
+rm -rf "$JBUILD"
+
 if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 warren_truss.py 4 >/dev/null) && record python PASS || record python FAIL
 else record python SKIPPED; fi
