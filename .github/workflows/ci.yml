@@ -29,6 +29,7 @@ on:
       - "docs/examples-by-problem.md"
       - "docs/beginners-guide.md"
       - "docs/paper/**"
+      - "docs/slides/**"
   pull_request:
     paths:
       - "**"
@@ -56,6 +57,7 @@ on:
       - "docs/examples-by-problem.md"
       - "docs/beginners-guide.md"
       - "docs/paper/**"
+      - "docs/slides/**"
   workflow_dispatch:
 
 concurrency:
@@ -176,6 +178,27 @@ jobs:
         with:
           name: executed-notebook
           path: ${{ runner.temp }}/*.ipynb
+
+  slides:
+    name: Build the slides
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: englib-slides.tex
+          working_directory: docs/slides
+          latexmk_use_lualatex: true
+      - name: Build the HTML slides
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          python3 scripts/build_slides.py --pdf docs/slides/englib-slides.pdf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: englib-slides
+          path: docs/slides/build/englib-slides.*
 
   paper:
     name: Build the paper

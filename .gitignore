@@ -20,6 +20,7 @@ __pycache__/
 # Paper build
 docs/paper/build/
 docs/paper/build.log
+docs/slides/build/
 
 # Editors / OS
 .vscode/

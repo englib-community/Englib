@@ -106,6 +106,7 @@ def render(source: str) -> tuple[str, str]:
 def page(title: str, body: str) -> str:
     nav = "".join(f'<a href="{out}">{name}</a>' for out, name in PAGES.values() if name)
     nav += '<a href="docs/index.html">API reference</a><a href="englib.pdf">Paper (PDF)</a>'
+    nav += '<a href="slides/englib-slides.html">Slides</a>'
     nav += f'<a href="{REPO}">GitHub</a>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -131,6 +132,12 @@ def main() -> int:
     pdf = ROOT / "docs" / "paper" / "englib.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "englib.pdf")
+    # The slides, when built (scripts/build_slides.py; the Docs workflow builds them).
+    built = ROOT / "docs" / "slides" / "build"
+    for name in ("englib-slides.html", "englib-slides.pdf"):
+        if (built / name).exists():
+            (out / "slides").mkdir(exist_ok=True)
+            shutil.copy(built / name, out / "slides" / name)
     # The JSON Schemas of the certificates, at BASE/schemas/<kind>.schema.json.
     shutil.copytree(ROOT / "schemas", out / "schemas", dirs_exist_ok=True)
     (out / ".nojekyll").write_text("")
