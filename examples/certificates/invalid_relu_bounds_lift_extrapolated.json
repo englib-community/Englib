@@ -1,0 +1,139 @@
+{
+ "kind": "relu-bounds",
+ "layers": [
+  {
+   "weights": [
+    [
+     {
+      "num": 1,
+      "den": 1
+     }
+    ],
+    [
+     {
+      "num": 1,
+      "den": 1
+     }
+    ],
+    [
+     {
+      "num": 1,
+      "den": 1
+     }
+    ],
+    [
+     {
+      "num": 1,
+      "den": 1
+     }
+    ]
+   ],
+   "bias": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -4,
+     "den": 1
+    },
+    {
+     "num": -8,
+     "den": 1
+    },
+    {
+     "num": -12,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "weights": [
+    [
+     {
+      "num": 11,
+      "den": 100
+     },
+     {
+      "num": -1,
+      "den": 200
+     },
+     {
+      "num": -13,
+      "den": 400
+     },
+     {
+      "num": -27,
+      "den": 200
+     }
+    ]
+   ],
+   "bias": [
+    {
+     "num": 1,
+     "den": 5
+    }
+   ]
+  }
+ ],
+ "inputLow": [
+  {
+   "num": 0,
+   "den": 1
+  }
+ ],
+ "inputHigh": [
+  {
+   "num": 20,
+   "den": 1
+  }
+ ],
+ "splits": [
+  12
+ ],
+ "outputLow": [
+  {
+   "num": 3,
+   "den": 20
+  }
+ ],
+ "outputHigh": [
+  {
+   "num": 7,
+   "den": 5
+  }
+ ],
+ "training": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 4,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 8,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 12,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 16,
+    "den": 1
+   }
+  ]
+ ],
+ "name": "lift coefficient surrogate"
+}

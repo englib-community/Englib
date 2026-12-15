@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cardiac-ep-convergence.schema.json",
+  "title": "Englib cardiac-ep-convergence certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "problem",
+    "time",
+    "formalOrder",
+    "tolerance",
+    "levels"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cardiac-ep-convergence"
+    },
+    "problem": {
+      "enum": [
+        "monodomain-1d",
+        "monodomain-2d",
+        "monodomain-3d",
+        "bidomain-1d",
+        "bidomain-2d",
+        "bidomain-3d"
+      ],
+      "description": "FDA test problem (FDA/CDRH 2023, Sections 3.1-3.2)."
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time of the comparison (at least 0)."
+    },
+    "formalOrder": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Formal order of convergence in the refinement parameter."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest accepted difference between observed and formal order."
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 2,
+      "description": "The grids, coarse to fine.",
+      "items": {
+        "type": "object",
+        "required": [
+          "spacing",
+          "axes",
+          "V"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "spacing": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Mesh spacing (the refinement parameter)."
+          },
+          "axes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "Coordinates along each direction, in [0, 1]."
+          },
+          "V": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Computed transmembrane voltage at the nodes, the last direction varying fastest."
+          }
+        }
+      }
+    },
+    "solver": {
+      "type": "string"
+    }
+  }
+}

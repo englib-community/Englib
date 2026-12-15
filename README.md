@@ -229,6 +229,8 @@ Details: [docs/architecture.md](docs/architecture.md), [DISCLAIMER.md](DISCLAIME
   [list of certificate kinds](docs/certificate-kinds.md)
 * [Certificate format](docs/certificate-format.md)
 * [Advanced checks by field](docs/advanced-checks.md)
+* [Research simulation: verification and validation](docs/research-vv.md) (CFD, multiphysics,
+  machine learning, cardiac models)
 * [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md)
 * [State of the art and related projects](docs/state-of-the-art.md)
 * [Examples](examples/README.md)

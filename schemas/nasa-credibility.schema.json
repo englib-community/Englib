@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/nasa-credibility.schema.json",
+  "title": "Englib nasa-credibility certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rule",
+    "assessment",
+    "application",
+    "assessed",
+    "thresholds"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "nasa-credibility"
+    },
+    "rule": {
+      "const": "nasa-std-7009b-2024"
+    },
+    "assessment": {
+      "enum": [
+        "capability",
+        "results"
+      ],
+      "description": "capability: 5 factors ([M&S 48]); results: 6 factors ([M&S 31])."
+    },
+    "application": {
+      "type": "string",
+      "description": "The M&S and its use."
+    },
+    "assessed": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 6,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4
+      },
+      "description": "Assessed level of each factor, in the order of the standard."
+    },
+    "thresholds": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 6,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4
+      },
+      "description": "Threshold of each factor set by the project ([M&S 43e])."
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "factor",
+          "reference"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "factor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "reference": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -18,12 +18,13 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 397 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 405 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"area-metric"` | the area between the distributions of a model's predictions and of measured data is at most a required value | [Validation: area metric](kinds/area-metric.md) |
 | `"bar-error"` | a finite element solution on a bar is within a bound of every exact solution, at every point | [Bar-error certificates](kinds/bar-error.md) |
 | `"boiler"` | a heat power turns a steam flow of feed water into steam (IAPWS-IF97 values) | [Boiler and turbine certificates](kinds/boiler.md) |
 | `"brick-error"` | the energy of the error of an approximate 3D solution is at most `tol²` | [Brick-error certificates](kinds/brick-error.md) |
@@ -42,15 +43,20 @@ The 397 kinds, by the field of the module that checks them. Each page gives the 
 | `"formula-cases"` | a design rule written as a table of cases has no gap and no overlap; each formula is defined on its region, within limits, monotone, and the cases meet without a jump | [Formula case table certificates](kinds/formula-cases.md) |
 | `"frequency-bands"` | every natural frequency of a structure is above a limit and outside given bands | [Frequency-bands certificates](kinds/frequency-bands.md) |
 | `"gas-heating"` | a flow of an ideal gas mixture warmed or cooled at constant pressure takes a given heat (and has a given entropy change), within a tolerance | [Gas heating certificates](kinds/gas-heating.md) |
+| `"grid-convergence"` | a claimed numerical uncertainty is at least Roache's grid convergence index, with the rule of Oberkampf and Roy (2010), Table 8.1 | [Solution verification: grid convergence index](kinds/grid-convergence.md) |
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](kinds/linear-system.md) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](kinds/lp-optimal.md) |
 | `"measurement-uncertainty"` | the combined standard uncertainty of a measurement result is at most the one claimed, from the standard uncertainties of its inputs | [Measurement uncertainty certificates](kinds/measurement-uncertainty.md) |
 | `"modal-combination"` | the SRSS or CQC combination of modal peaks lies between claimed bounds (each correlation bracketed exactly) | [Modal combination certificates](kinds/modal-combination.md) |
 | `"mode-frequencies"` | each natural frequency, by its number, lies in a given range; a computed mode shape matches the true one (MAC) | [Mode-frequencies certificates](kinds/mode-frequencies.md) |
+| `"nasa-credibility"` | every factor of a NASA-STD-7009B capability or results assessment reaches the threshold set by the project | [Credibility of models and simulations: NASA-STD-7009B assessment levels](kinds/nasa-credibility.md) |
+| `"order-of-accuracy"` | on the two finest meshes, the observed order of accuracy is within a tolerance of the formal order | [Code verification: observed order of accuracy](kinds/order-of-accuracy.md) |
+| `"pcmm"` | every element of a simulation effort is assessed at or above the maturity its project requires | [Simulation maturity: predictive capability maturity model](kinds/pcmm.md) |
 | `"plastic-collapse"` | a ductile structure carries a required load factor, with its collapse factor bracketed | [Plastic collapse certificates](kinds/plastic-collapse.md) |
 | `"plate-error"` | the energy of the error of a finite element solution on a rectangular plate is at most `tol²` | [Plate-error certificates](kinds/plate-error.md) |
 | `"polygon-section"` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [Cross-section certificates](kinds/polygon-section.md) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](kinds/potential-network.md) |
+| `"relu-bounds"` | every input in a box gives outputs of a feed-forward ReLU network within the claimed bounds | [Neural networks: output bounds over a box of inputs](kinds/relu-bounds.md) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](kinds/robust.md) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](kinds/root.md) |
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Sum-of-squares certificates for polynomial systems](kinds/sos-lyapunov.md) |
@@ -60,6 +66,7 @@ The 397 kinds, by the field of the module that checks them. Each page gives the 
 | `"trajectory"` | every true solution of a differential equation stays near a solver's path and within limits | [Trajectory certificates](kinds/trajectory.md) |
 | `"tri-error"` | the energy of the error of an approximate solution on a mesh of triangles is at most `tol²` | [Tri-error certificates](kinds/tri-error.md) |
 | `"turbine"` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) | [Boiler and turbine certificates](kinds/boiler.md) |
+| `"validation-comparison"` | the model error of a simulation, compared with one experimental value, is at most a required bound, given the numerical, input and experimental uncertainties | [Validation comparison: model error from one experiment](kinds/validation-comparison.md) |
 | `"water"` | a water or steam state agrees with IAPWS-IF97, inside its range | [Water certificates](kinds/water.md) |
 | `"wet-steam"` | the enthalpy of wet steam (IAPWS-IF97 on the saturation line) | [Wet steam certificates](kinds/wet-steam.md) |
 | `"wet-turbine"` | a steam flow through a turbine with a wet outlet gives a shaft power | [Wet steam certificates](kinds/wet-steam.md) |
@@ -127,6 +134,7 @@ The 397 kinds, by the field of the module that checks them. Each page gives the 
 |---|---|---|
 | `"bioprint-shear"` | cells pushed through a printing nozzle feel at most a wall shear stress | [Bioprinting nozzle shear certificates](kinds/bioprint-shear.md) |
 | `"bone-strain"` | a bone under a stress strains within a band given with the certificate | [Bone strain zone certificates](kinds/bone-strain.md) |
+| `"cardiac-ep-convergence"` | a cardiac electrophysiology solver converges to the exact solution of an FDA test problem at its formal order | [Cardiac electrophysiology: convergence on the FDA test problems](kinds/cardiac-ep-convergence.md) |
 | `"cardiac-output"` | the blood flow is at least a value, from the oxygen used and the oxygen in arterial and venous blood | [Cardiac output certificates](kinds/cardiac-output.md) |
 | `"dose-accumulation"` | repeated equal doses never raise the peak concentration above a limit | [Repeated dosing certificates](kinds/dose-accumulation.md) |
 | `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](kinds/dosing.md) |

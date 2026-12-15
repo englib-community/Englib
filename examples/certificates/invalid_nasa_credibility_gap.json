@@ -1,0 +1,30 @@
+{
+ "kind": "nasa-credibility",
+ "rule": "nasa-std-7009b-2024",
+ "assessment": "capability",
+ "application": "wall heat flux model (invented)",
+ "assessed": [
+  2,
+  3,
+  1,
+  0,
+  3
+ ],
+ "thresholds": [
+  2,
+  2,
+  2,
+  2,
+  2
+ ],
+ "evidence": [
+  {
+   "factor": 2,
+   "reference": "valid_grid_convergence_heun.json"
+  },
+  {
+   "factor": 3,
+   "reference": "valid_validation_comparison_heat_flux.json"
+  }
+ ]
+}

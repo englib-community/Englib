@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/order-of-accuracy.schema.json",
+  "title": "Englib order-of-accuracy certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "formalOrder",
+    "tolerance",
+    "levels"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "order-of-accuracy"
+    },
+    "formalOrder": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Formal order of accuracy of the scheme."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest accepted difference between observed and formal order."
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 2,
+      "description": "The meshes, coarse to fine.",
+      "items": {
+        "type": "object",
+        "required": [
+          "spacing",
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "spacing": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Mesh spacing or time step (any unit)."
+          },
+          "error": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Discretization error against the exact solution (positive)."
+          }
+        }
+      }
+    },
+    "quantity": {
+      "type": "string",
+      "description": "What the error measures."
+    }
+  }
+}

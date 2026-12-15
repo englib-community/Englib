@@ -55,11 +55,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The slides: the Beamer PDF (LuaLaTeX, full TeX Live); build_site.py copies it and the
-      # text version (docs/slides/index.html) to site/slides/.
+      # The slides: the Beamer PDFs (LuaLaTeX, full TeX Live); build_site.py copies them and
+      # their text versions (docs/slides/*.html) to site/slides/.
       - uses: xu-cheng/latex-action@v3
         with:
-          root_file: englib-slides.tex
+          root_file: |
+            englib-slides.tex
+            research-vv.tex
           working_directory: docs/slides
           latexmk_use_lualatex: true
 

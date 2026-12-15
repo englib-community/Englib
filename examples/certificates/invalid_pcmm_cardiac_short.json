@@ -1,0 +1,67 @@
+{
+ "kind": "pcmm",
+ "rule": "oberkampf-roy-2010-section-15.2",
+ "application": "action potential duration of a virtual cohort",
+ "assessed": [
+  {
+   "num": 1,
+   "den": 1
+  },
+  {
+   "num": 3,
+   "den": 2
+  },
+  {
+   "num": 2,
+   "den": 1
+  },
+  {
+   "num": 1,
+   "den": 1
+  },
+  {
+   "num": 1,
+   "den": 1
+  },
+  {
+   "num": 1,
+   "den": 2
+  }
+ ],
+ "required": [
+  {
+   "num": 1,
+   "den": 1
+  },
+  {
+   "num": 2,
+   "den": 1
+  },
+  {
+   "num": 2,
+   "den": 1
+  },
+  {
+   "num": 2,
+   "den": 1
+  },
+  {
+   "num": 2,
+   "den": 1
+  },
+  {
+   "num": 2,
+   "den": 1
+  }
+ ],
+ "evidence": [
+  {
+   "element": 3,
+   "reference": "valid_cardiac_ep_convergence.json"
+  },
+  {
+   "element": 5,
+   "reference": "valid_area_metric_apd.json"
+  }
+ ]
+}

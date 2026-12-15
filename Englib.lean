@@ -35,6 +35,7 @@ public import Englib.Automotive.Tyre
 public import Englib.Biomedical.Biomechanics
 public import Englib.Biomedical.Bioprinting
 public import Englib.Biomedical.BloodFlow
+public import Englib.Biomedical.CardiacTestProblems
 public import Englib.Biomedical.Dilution
 public import Englib.Biomedical.Dosing
 public import Englib.Biomedical.HeartRate
@@ -91,6 +92,7 @@ public import Englib.Cert.Automotive.Tractive
 public import Englib.Cert.Basic
 public import Englib.Cert.Biomedical.BioprintShear
 public import Englib.Cert.Biomedical.BoneStrain
+public import Englib.Cert.Biomedical.CardiacEpConvergence
 public import Englib.Cert.Biomedical.CardiacOutput
 public import Englib.Cert.Biomedical.Dilution
 public import Englib.Cert.Biomedical.DoseAccumulation
@@ -181,6 +183,7 @@ public import Englib.Cert.Control.Sector.Popov
 public import Englib.Cert.Control.Servo
 public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.SmallGain
+public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Lyapunov
@@ -207,6 +210,7 @@ public import Englib.Cert.Core.Modes
 public import Englib.Cert.Core.Modes.Buckling
 public import Englib.Cert.Core.Modes.Combination
 public import Englib.Cert.Core.Modes.Frequencies
+public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.ODE.AutoCoord
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.Reliability.FaultTree
@@ -215,6 +219,8 @@ public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PolygonSection
 public import Englib.Cert.Core.Uncertainty
+public import Englib.Cert.Core.Validation
+public import Englib.Cert.Core.Verification
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
@@ -568,6 +574,7 @@ public import Englib.Core.Catalog
 public import Englib.Core.Compliance
 public import Englib.Core.Constants
 public import Englib.Core.Country
+public import Englib.Core.Credibility
 public import Englib.Core.Dynamics.Controllability
 public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Core.Dynamics.Lyapunov.Discrete
@@ -581,6 +588,7 @@ public import Englib.Core.Dynamics.MatrixExp
 public import Englib.Core.Dynamics.Potential
 public import Englib.Core.Dynamics.Stability
 public import Englib.Core.Dynamics.StateSpace
+public import Englib.Core.Elementary.CosPi
 public import Englib.Core.Elementary.Exp
 public import Englib.Core.Elementary.Log
 public import Englib.Core.Elementary.Sqrt
@@ -620,6 +628,7 @@ public import Englib.Core.Modes.Basis
 public import Englib.Core.Modes.Combination
 public import Englib.Core.Modes.Count
 public import Englib.Core.Modes.Shape
+public import Englib.Core.NeuralNet
 public import Englib.Core.ODE
 public import Englib.Core.ODE.Check
 public import Englib.Core.ODE.Coord
@@ -650,7 +659,11 @@ public import Englib.Core.Table.CurveTwoInputs
 public import Englib.Core.Table.TwoInputs
 public import Englib.Core.Uncertainty
 public import Englib.Core.Units
+public import Englib.Core.Validation.AreaMetric
+public import Englib.Core.Validation.Comparison
 public import Englib.Core.Validity
+public import Englib.Core.Verification.GridConvergence
+public import Englib.Core.Verification.Order
 public import Englib.Core.Water
 public import Englib.Core.Water.Balance
 public import Englib.Core.Water.Entropy

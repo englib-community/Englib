@@ -10,6 +10,7 @@
 | `Core.Compliance` (Lean core only) | laws, regulations and standards: exact references, scope, requirements | compliance from checks **plus explicit evidence**; stricter rules |
 | `Core.Constants` | the seven defining constants of the SI, Faraday and molar gas constants, standard gravity, all exact fractions; the Stefan–Boltzmann constant with exact bounds | agreement with Physlib's constants |
 | `Core.Country` (Lean core only) | ISO 3166-1 country codes, jurisdictions | reading a code gives its country |
+| `Core.Credibility` | PCMM scores, requirements and colours (Oberkampf and Roy 2010, Section 15.2–15.3); NASA-STD-7009B factor levels and thresholds | **green exactly when every assessment meets its requirement; the aggregation triple is ordered; no NASA gap exactly when the level reaches its threshold** |
 | `Core.Dynamics.Controllability` | controllability and observability (rank tests), checked modulo a prime | **the inputs reach any state in `n` steps**, **the first `n` readings give the starting state**; otherwise **a combination the inputs never change**, **a change the sensors never see** |
 | `Core.Dynamics.Lyapunov.Continuous` | exact Lyapunov certificates for `ẋ = A x` (`P`, `ε`, `α`, two `LDLᵀ` factorisations) | **exponential decay** `V(x(t)) ≤ e^{−2αt} V(x(0))` for every real solution, transient bound per state, **tighter bound for each state** (`(P⁻¹)ᵢᵢ`), **convergence to 0** |
 | `Core.Dynamics.Lyapunov.Discrete` | exact Lyapunov certificates (`P`, `ε`, `ρ`, two `LDLᵀ` factorisations) | **exponential decay** `V(x_k) ≤ ρᵏ V(x₀)`, transient bound per state, **tighter bound for each state** `(Aᵏx)ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x)`, **convergence to 0** |
@@ -23,6 +24,7 @@
 | `Core.Dynamics.Potential` | potential, ranking and Lyapunov functions on any step map | **amortised cost bound**, **ranking (iteration) bound**, geometric contraction |
 | `Core.Dynamics.Stability` | invariant sets, Lyapunov functions | sublevel invariance, ranking-function reachability, quadratic test `AᵀPA ≼ P` |
 | `Core.Dynamics.StateSpace` | `StateSpace R σ ι ο`, `DLTI R n m p`, `ContLTI` | superposition, free/forced split, `x_k = Aᵏ x₀`, CT equilibria |
+| `Core.Elementary.CosPi` | exact bounds for `cos (π c)` at a fraction `c` | **`cos (π c)` within about `10⁻¹⁹ (1 + |c|)`** |
 | `Core.Elementary.Exp` | exact bounds for `exp` and `log` | **`expLo q ≤ eᑫ ≤ expHi q`, within about 10⁻¹⁵** |
 | `Core.Elementary.Log` | exact bounds of logarithms | **`lo ≤ log q ≤ hi`** for any positive rational |
 | `Core.Elementary.Sqrt` | exact bounds of square roots | **`lo ≤ √q ≤ hi`**, checked by squaring |
@@ -56,6 +58,7 @@
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |
 | `Core.Modes.Combination` | combining modal peaks: SRSS, CQC with Der Kiureghian's correlation | `0 ≤ ρ ≤ 1`, `ρ(1) = 1`, symmetric in `β` and `1/β`; **exact bounds of the combined value** from rational bounds of each `ρ` |
 | `Core.Modes.Count`, `Core.Modes.Basis`, `Core.Modes.Shape` | counting natural frequencies below a value; a full set of modes exists; how close a computed shape is | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
+| `Core.NeuralNet` | feed-forward ReLU networks, interval bound propagation, input splitting | **every input in a box gives an output within the computed bounds** |
 | `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`, `Core.ODE.Matrix` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
 | `Core.Poly`, `Core.FiniteElement.Bar` | exact integrals of polynomials; error bounds of finite elements on a bar | **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤ tol²`** |
 | `Core.Poly.Multi` | polynomials in any number of variables (lists of terms) | sums, products, powers, substitution, partial derivatives, Gram forms `z(x)ᵀQz(x)`; **the chain rule** along a curve; **same coefficients, same values** (exact identity check) |
@@ -79,7 +82,11 @@
 | `Core.Table.TwoInputs` | tables of two inputs (one row per value of the second input) | **the value stays within the ranges of the rows in use; it is continuous in both inputs** |
 | `Core.Uncertainty` | tolerances, measurement errors | worst case of sums (**it can happen**) and products |
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
+| `Core.Validation.AreaMetric` | area validation metric of Oberkampf and Roy (2010), Eq. (12.52), with p-boxes | **the exact sum is the integral of the area between the distributions** |
+| `Core.Validation.Comparison` | validation comparison error and validation uncertainty (ASME V&V 20-2009 as quoted by Roache 2017; Roache's conservative aggregation and cases 1A and 2*) | **exact decision of `U_val ≤ b`; the model error bound `|δ| ≤ U_val + |E|`** |
 | `Core.Validity` | range of validity computed from tests | outside the tests, **no proof** |
+| `Core.Verification.GridConvergence` | Roache's grid convergence index, rule of Oberkampf and Roy (2010), Table 8.1 | **a claimed numerical uncertainty is at least the GCI, checked exactly** |
+| `Core.Verification.Order` | observed order of accuracy from two meshes | **a bound on the observed order is an exact comparison of fractions** |
 | `Core.Water` | water and steam (IAPWS-IF97, regions 1, 2, 4) | **values only with a proof that the point is in range**; exact saturation side |
 | `Core.Water.Balance` | energy balances of boilers and turbines | **heat matches the steam flow**, with water states proved in range |
 | `Core.Water.Entropy` | entropy of water, steam and wet steam; second law for turbines | **a turbine that lowers the entropy is refused** |

@@ -16,6 +16,7 @@
         "aloha-throughput",
         "amdahl-speedup",
         "amplifier",
+        "area-metric",
         "assembly",
         "availability",
         "ballast-capacity",
@@ -56,6 +57,7 @@
         "capture-intensity",
         "carbon-abatement",
         "carbon-nitrogen",
+        "cardiac-ep-convergence",
         "cardiac-output",
         "carrier-density",
         "cash-flow",
@@ -187,6 +189,7 @@
         "gauge-temperature",
         "glide-reach",
         "grade",
+        "grid-convergence",
         "ground-sample",
         "hall-petch",
         "hazard",
@@ -251,6 +254,7 @@
         "mooring-wind",
         "motion-profile",
         "muscle-force",
+        "nasa-credibility",
         "noise-dose",
         "nuclear-steel",
         "nyquist-rate",
@@ -258,6 +262,7 @@
         "orbit-period",
         "orbit-transfer",
         "order-cost",
+        "order-of-accuracy",
         "oxide-reduction",
         "oxygen-sag",
         "packed-bed",
@@ -265,6 +270,7 @@
         "parcel-area",
         "particle-diffusion",
         "passage-time",
+        "pcmm",
         "pcr",
         "pest-balance",
         "photo-overlap",
@@ -300,6 +306,7 @@
         "recycling",
         "recycling-cap",
         "regen-energy",
+        "relu-bounds",
         "remediation",
         "repetition-code",
         "requirements",
@@ -385,6 +392,7 @@
         "ultrasound-echo",
         "uncertainty-budget",
         "upwind-courant",
+        "validation-comparison",
         "ventilation-flow",
         "venturi-flow",
         "vessel",
@@ -541,6 +549,21 @@
       },
       "then": {
         "$ref": "amplifier.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "area-metric"
+          }
+        }
+      },
+      "then": {
+        "$ref": "area-metric.schema.json"
       }
     },
     {
@@ -1141,6 +1164,21 @@
       },
       "then": {
         "$ref": "carbon-nitrogen.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cardiac-ep-convergence"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cardiac-ep-convergence.schema.json"
       }
     },
     {
@@ -3115,6 +3153,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "grid-convergence"
+          }
+        }
+      },
+      "then": {
+        "$ref": "grid-convergence.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "ground-sample"
           }
         }
@@ -4075,6 +4128,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "nasa-credibility"
+          }
+        }
+      },
+      "then": {
+        "$ref": "nasa-credibility.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "noise-dose"
           }
         }
@@ -4180,6 +4248,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "order-of-accuracy"
+          }
+        }
+      },
+      "then": {
+        "$ref": "order-of-accuracy.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "oxide-reduction"
           }
         }
@@ -4276,6 +4359,21 @@
       },
       "then": {
         "$ref": "passage-time.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "pcmm"
+          }
+        }
+      },
+      "then": {
+        "$ref": "pcmm.schema.json"
       }
     },
     {
@@ -4801,6 +4899,21 @@
       },
       "then": {
         "$ref": "regen-energy.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "relu-bounds"
+          }
+        }
+      },
+      "then": {
+        "$ref": "relu-bounds.schema.json"
       }
     },
     {
@@ -6076,6 +6189,21 @@
       },
       "then": {
         "$ref": "upwind-courant.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "validation-comparison"
+          }
+        }
+      },
+      "then": {
+        "$ref": "validation-comparison.schema.json"
       }
     },
     {

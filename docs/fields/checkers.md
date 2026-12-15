@@ -35,6 +35,7 @@
 | `Cert.Basic` | Certificates: shared JSON helpers |
 | `Cert.Biomedical.BioprintShear` | [`"bioprint-shear"`](../kinds/bioprint-shear.md) |
 | `Cert.Biomedical.BoneStrain` | [`"bone-strain"`](../kinds/bone-strain.md) |
+| `Cert.Biomedical.CardiacEpConvergence` | [`"cardiac-ep-convergence"`](../kinds/cardiac-ep-convergence.md) |
 | `Cert.Biomedical.CardiacOutput` | [`"cardiac-output"`](../kinds/cardiac-output.md) |
 | `Cert.Biomedical.Dilution` | [`"dye-dilution"`](../kinds/dye-dilution.md) |
 | `Cert.Biomedical.DoseAccumulation` | [`"dose-accumulation"`](../kinds/dose-accumulation.md) |
@@ -125,6 +126,7 @@
 | `Cert.Control.Servo` | [`"servo-tracking"`](../kinds/servo-tracking.md) |
 | `Cert.Control.SlidingMode` | [`"sliding-mode"`](../kinds/sliding-mode.md) |
 | `Cert.Control.SmallGain` | [`"dlti-small-gain"`](../kinds/dlti-small-gain.md) |
+| `Cert.Core.Credibility` | [`"pcmm"`](../kinds/pcmm.md), [`"nasa-credibility"`](../kinds/nasa-credibility.md) |
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
 | `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
 | `Cert.Core.Dynamics.Lyapunov.DwellTime` | [`"dlti-dwell-time"`](../kinds/dlti-dwell-time.md) |
@@ -151,6 +153,7 @@
 | `Cert.Core.Modes.Combination` | [`"modal-combination"`](../kinds/modal-combination.md) |
 | `Cert.Core.Modes.Frequencies` | [`"mode-frequencies"`](../kinds/mode-frequencies.md) |
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
+| `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |
 | `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
 | `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
@@ -159,6 +162,8 @@
 | `Cert.Core.Structure.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
 | `Cert.Core.Structure.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
 | `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
+| `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
+| `Cert.Core.Verification` | [`"order-of-accuracy"`](../kinds/order-of-accuracy.md), [`"grid-convergence"`](../kinds/grid-convergence.md) |
 | `Cert.Core.Water.Balance` | [`"boiler"`](../kinds/boiler.md), [`"turbine"`](../kinds/boiler.md), [`"wet-turbine"`](../kinds/wet-steam.md) |
 | `Cert.Core.Water.Wet` | [`"wet-steam"`](../kinds/wet-steam.md) |
 | `Cert.Core.Water` | [`"water"`](../kinds/water.md) |

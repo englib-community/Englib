@@ -18,7 +18,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|---|---|
 | 4001 Aerospace engineering | `Englib/Aerospace/` | 8 of 8 | 13 |
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 14 |
-| 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 14 |
+| 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 15 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 17 |
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 39 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 13 |
@@ -74,7 +74,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400303 Biomechanical engineering | `Biomedical.Biomechanics` |
 | 400304 Biomedical imaging | `Biomedical.Imaging` |
 | 400305 Biomedical instrumentation | `Biomedical.HeartRate` |
-| 400306 Computational physiology | `Biomedical.BloodFlow`, `Biomedical.Dosing`, `Biomedical.Pharmacokinetics` |
+| 400306 Computational physiology | `Biomedical.BloodFlow`, `Biomedical.CardiacTestProblems`, `Biomedical.Dosing`, `Biomedical.Pharmacokinetics` |
 | 400307 Mechanobiology | `Biomedical.Mechanostat` |
 | 400308 Medical devices | `Biomedical.Infusion` |
 | 400309 Neural engineering | `Biomedical.StrengthDuration` |

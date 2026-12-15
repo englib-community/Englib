@@ -282,6 +282,8 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does my pump give the dose, is my dilution flow right, how much ultrasound comes back? [`biomedical_checks.py`](../examples/python/biomedical_checks.py)
 - Does my lagoon clean enough, does my sensor see this, does light reach my algae? [`bioprocess_checks.py`](../examples/python/bioprocess_checks.py)
 - Does my stimulator reach the nerve, how hard does the muscle pull, how much blood flows, is every beat in range? [`body_checks.py`](../examples/python/body_checks.py)
+- Is the numerical error of a published cardiac result covered by its grid study? [`cardiac_published_studies.py`](../examples/python/cardiac_published_studies.py)
+- Does a cardiac solver converge to the exact solution at its formal order? [`cardiac_verification.py`](../examples/python/cardiac_verification.py)
 - Do my cells grow fast enough, is my sensor bound, are my carriers loaded, can I keep harvesting? [`cell_checks.py`](../examples/python/cell_checks.py)
 - Do repeated doses of a drug stay in range? (Not medical advice.) [`dosing.py`](../examples/python/dosing.py)
 - Will my screening find something, does my chemostat wash out, does my enemy hold the pest, how fast do my particles move? [`ecology_checks.py`](../examples/python/ecology_checks.py)
@@ -406,9 +408,12 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 - How far can a finite element answer for a heated rod be from the true one? [`bar_error_heated_rod.py`](../examples/python/bar_error_heated_rod.py)
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
+- Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
 - Does the temperature of a heated plate stay below its limit everywhere? [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py)
+- Do the outputs of a neural network stay within bounds for every input in a range? [`surrogate_bounds.py`](../examples/python/surrogate_bounds.py)
 - Is this mesh fine enough? [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py)
+- Is a model's error, seen through one experiment, within what the use allows? [`validation_comparison.py`](../examples/python/validation_comparison.py)
 
 ## Several fields at once
 

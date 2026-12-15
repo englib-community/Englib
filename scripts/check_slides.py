@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check that the text slides (docs/slides/index.html) follow the Beamer slides.
+"""Check that each deck of text slides follows its Beamer slides.
 
     python3 scripts/check_slides.py
 
+The decks are in DECKS: (Beamer source, text version) in docs/slides/. For each:
 - the HTML parses;
 - it has one <h1> (the title slide) and one <section> per frame of the .tex;
-- its <h2> titles, in order, equal the frame titles of docs/slides/englib-slides.tex with the
-  LaTeX markup removed.
+- its <h2> titles, in order, equal the frame titles of the .tex with the LaTeX markup removed.
 
 Exits 1 with a message on any mismatch. Run by scripts/check_fast.sh and the Docs workflow.
 """
@@ -19,8 +19,11 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEX = ROOT / "docs" / "slides" / "englib-slides.tex"
-HTML = ROOT / "docs" / "slides" / "index.html"
+SLIDES = ROOT / "docs" / "slides"
+DECKS = [
+    (SLIDES / "englib-slides.tex", SLIDES / "index.html"),
+    (SLIDES / "research-vv.tex", SLIDES / "research-vv.html"),
+]
 
 
 def group(text: str, start: int) -> str:
@@ -84,33 +87,44 @@ class Headings(HTMLParser):
             self.current[1].append(data)
 
 
-def main() -> int:
+def check_deck(tex: Path, html: Path) -> tuple[list[str], int]:
+    """The mismatches between one Beamer deck and its text version, and its title count."""
     errors = []
-    titles = frame_titles(TEX.read_text(encoding="utf-8"))
+    titles = frame_titles(tex.read_text(encoding="utf-8"))
     expected = [t for t in titles if t is not None]
     parser = Headings()
     try:
-        parser.feed(HTML.read_text(encoding="utf-8"))
+        parser.feed(html.read_text(encoding="utf-8"))
         parser.close()
     except Exception as e:  # html.parser is lenient: report whatever it raises
-        errors.append(f"{HTML.name}: does not parse: {e}")
+        errors.append(f"{html.name}: does not parse: {e}")
     if len(parser.h1) != 1:
-        errors.append(f"{HTML.name}: one <h1> expected (the title slide), {len(parser.h1)} found")
+        errors.append(f"{html.name}: one <h1> expected (the title slide), {len(parser.h1)} found")
     if parser.sections != len(titles):
-        errors.append(f"{HTML.name}: {parser.sections} <section> elements, but {TEX.name} has "
+        errors.append(f"{html.name}: {parser.sections} <section> elements, but {tex.name} has "
                       f"{len(titles)} frames")
     for i, (want, got) in enumerate(zip(expected, parser.h2), start=1):
         if want != got:
-            errors.append(f"title {i}: {TEX.name} has {want!r}, {HTML.name} has {got!r}")
+            errors.append(f"title {i}: {tex.name} has {want!r}, {html.name} has {got!r}")
     if len(expected) != len(parser.h2):
-        errors.append(f"{len(expected)} frame titles in {TEX.name}, {len(parser.h2)} <h2> in "
-                      f"{HTML.name}")
+        errors.append(f"{len(expected)} frame titles in {tex.name}, {len(parser.h2)} <h2> in "
+                      f"{html.name}")
+    return errors, len(expected)
+
+
+def main() -> int:
+    errors = []
+    total = 0
+    for tex, html in DECKS:
+        deck_errors, count = check_deck(tex, html)
+        errors += deck_errors
+        total += count
     if errors:
         print("check_slides: the text slides do not follow the Beamer slides:", file=sys.stderr)
         for e in errors:
             print("  " + e, file=sys.stderr)
         return 1
-    print(f"check_slides: {len(expected)} slide titles agree")
+    print(f"check_slides: {total} slide titles agree in {len(DECKS)} decks")
     return 0
 
 

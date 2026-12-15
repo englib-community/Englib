@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/validation-comparison.schema.json",
+  "title": "Englib validation-comparison certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rule",
+    "simulation",
+    "data",
+    "uNum",
+    "uInput",
+    "uData",
+    "maxModelError"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "validation-comparison"
+    },
+    "rule": {
+      "enum": [
+        "roache-2017-eq-3",
+        "roache-2017-eq-4"
+      ],
+      "description": "Aggregation of U_val: root-sum-square (Eq. 3) or U_num plus the root-sum-square of the others (Eq. 4)."
+    },
+    "simulation": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Simulation result S."
+    },
+    "data": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Experimental value D, same quantity and units."
+    },
+    "uNum": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Numerical uncertainty U_num, at least 0."
+    },
+    "uInput": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Input uncertainty U_input, at least 0."
+    },
+    "uData": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Experimental uncertainty U_D, at least 0."
+    },
+    "maxModelError": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest acceptable model error, in absolute value."
+    },
+    "quantity": {
+      "type": "string"
+    },
+    "units": {
+      "type": "string"
+    }
+  }
+}

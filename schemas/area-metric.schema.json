@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/area-metric.schema.json",
+  "title": "Englib area-metric certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "model",
+    "data",
+    "maxArea"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "area-metric"
+    },
+    "model": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Samples of the model's prediction (lower ends of intervals with modelHigh)."
+    },
+    "modelHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the model's interval samples, as many as model."
+    },
+    "data": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Measured values."
+    },
+    "maxArea": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest acceptable area, in the units of the quantity (the user's requirement)."
+    },
+    "quantity": {
+      "type": "string"
+    },
+    "units": {
+      "type": "string"
+    }
+  }
+}

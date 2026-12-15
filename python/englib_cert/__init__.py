@@ -16,6 +16,7 @@ kind                                   producers
 ``aloha-throughput``                   ``aloha_throughput_certificate``
 ``amdahl-speedup``                     ``amdahl_speedup_certificate``
 ``amplifier``                          ``amplifier_certificate``
+``area-metric``                        ``area_metric_certificate``
 ``assembly``                           ``assembly_certificate``, ``assembly_order_certificate``
 ``availability``                       ``availability_certificate``
 ``ballast-capacity``                   ``ballast_capacity_certificate``
@@ -56,6 +57,7 @@ kind                                   producers
 ``capture-intensity``                  ``capture_intensity_certificate``
 ``carbon-abatement``                   ``carbon_abatement_certificate``
 ``carbon-nitrogen``                    ``carbon_nitrogen_certificate``
+``cardiac-ep-convergence``             ``cardiac_ep_certificate``
 ``cardiac-output``                     ``cardiac_output_certificate``
 ``carrier-density``                    ``carrier_density_certificate``
 ``cash-flow``                          ``cash_flow_certificate``
@@ -187,6 +189,7 @@ kind                                   producers
 ``gauge-temperature``                  ``gauge_temperature_certificate``
 ``glide-reach``                        ``glide_reach_certificate``
 ``grade``                              ``grade_certificate``
+``grid-convergence``                   ``grid_convergence_certificate``
 ``ground-sample``                      ``ground_sample_certificate``
 ``hall-petch``                         ``hall_petch_certificate``
 ``hazard``                             ``hazard_certificate``
@@ -251,6 +254,7 @@ kind                                   producers
 ``mooring-wind``                       ``mooring_wind_certificate``
 ``motion-profile``                     ``motion_profile_certificate``
 ``muscle-force``                       ``muscle_force_certificate``
+``nasa-credibility``                   ``nasa_credibility_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
 ``nyquist-rate``                       ``nyquist_rate_certificate``
@@ -258,6 +262,7 @@ kind                                   producers
 ``orbit-period``                       ``orbit_period_certificate``
 ``orbit-transfer``                     ``orbit_transfer_certificate``
 ``order-cost``                         ``order_cost_certificate``
+``order-of-accuracy``                  ``order_of_accuracy_certificate``
 ``oxide-reduction``                    ``oxide_reduction_certificate``
 ``oxygen-sag``                         ``oxygen_sag_certificate``
 ``packed-bed``                         ``packed_bed_certificate``
@@ -265,6 +270,7 @@ kind                                   producers
 ``parcel-area``                        ``parcel_area_certificate``
 ``particle-diffusion``                 ``particle_diffusion_certificate``
 ``passage-time``                       ``passage_time_certificate``
+``pcmm``                               ``pcmm_certificate``
 ``pcr``                                ``pcr_certificate``
 ``pest-balance``                       ``pest_balance_certificate``
 ``photo-overlap``                      ``photo_overlap_certificate``
@@ -300,6 +306,7 @@ kind                                   producers
 ``recycling``                          ``recycling_certificate``
 ``recycling-cap``                      ``recycling_cap_certificate``
 ``regen-energy``                       ``regen_energy_certificate``
+``relu-bounds``                        ``relu_bounds_certificate``
 ``remediation``                        ``remediation_certificate``
 ``repetition-code``                    ``repetition_code_certificate``
 ``requirements``                       ``requirements_certificate``
@@ -384,6 +391,7 @@ kind                                   producers
 ``ultrasound-echo``                    ``ultrasound_echo_certificate``
 ``uncertainty-budget``                 ``uncertainty_budget_certificate``
 ``upwind-courant``                     ``upwind_courant_certificate``
+``validation-comparison``              ``validation_comparison_certificate``
 ``ventilation-flow``                   ``ventilation_flow_certificate``
 ``venturi-flow``                       ``venturi_flow_certificate``
 ``vessel``                             ``vessel_certificate``
@@ -659,6 +667,11 @@ from .car_checks import (  # noqa: F401
     speedometer_error_certificate,
     stiff_tie_mass_certificate,
     tractive_force_certificate,
+)
+from .cardiac import (  # noqa: F401
+    FDA_CARDIAC_PROBLEMS,
+    cardiac_ep_certificate,
+    fda_exact_v,
 )
 from .cases import (  # noqa: F401
     case,
@@ -1075,6 +1088,11 @@ from .network_checks import (  # noqa: F401
     queue_delay_certificate,
     repetition_code_certificate,
 )
+from .neural_net import (  # noqa: F401
+    relu_bounds,
+    relu_bounds_certificate,
+    relu_eval,
+)
 from .optimal import (  # noqa: F401
     dare,
     lqr_certificate,
@@ -1299,6 +1317,25 @@ from .vehicle import (  # noqa: F401
     cornering_certificate,
     ev_range_certificate,
     road_power_certificate,
+)
+from .verification import (  # noqa: F401
+    GCI_RULE,
+    NASA_CAPABILITY_FACTORS,
+    NASA_RESULTS_FACTORS,
+    NASA_RULE,
+    PCMM_ELEMENTS,
+    PCMM_RULE,
+    VALIDATION_RULES,
+    area_metric,
+    area_metric_certificate,
+    grid_convergence_certificate,
+    grid_convergence_index,
+    nasa_credibility_certificate,
+    observed_order,
+    order_of_accuracy_certificate,
+    pcmm_certificate,
+    validation_comparison,
+    validation_comparison_certificate,
 )
 from .wind_checks import (  # noqa: F401
     betz_limit_certificate,

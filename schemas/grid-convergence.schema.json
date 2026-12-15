@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/grid-convergence.schema.json",
+  "title": "Englib grid-convergence certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "rule",
+    "refinementRatio",
+    "formalOrder",
+    "solutions",
+    "uncertainty"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "grid-convergence"
+    },
+    "rule": {
+      "const": "oberkampf-roy-2010-table-8.1",
+      "description": "Oberkampf and Roy (2010), Section 8.6.2, Table 8.1."
+    },
+    "refinementRatio": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Constant refinement factor r > 1 (coarse spacing / fine spacing)."
+    },
+    "formalOrder": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Formal order of accuracy of the scheme."
+    },
+    "solutions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "The result on each mesh, fine first."
+    },
+    "uncertainty": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Claimed numerical uncertainty of the finest result, in its units."
+    },
+    "quantity": {
+      "type": "string",
+      "description": "What the result is."
+    }
+  }
+}

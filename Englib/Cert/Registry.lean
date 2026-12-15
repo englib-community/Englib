@@ -36,6 +36,7 @@ public import Englib.Cert.Automotive.TieMass
 public import Englib.Cert.Automotive.Tractive
 public import Englib.Cert.Biomedical.BioprintShear
 public import Englib.Cert.Biomedical.BoneStrain
+public import Englib.Cert.Biomedical.CardiacEpConvergence
 public import Englib.Cert.Biomedical.CardiacOutput
 public import Englib.Cert.Biomedical.Dilution
 public import Englib.Cert.Biomedical.DoseAccumulation
@@ -124,6 +125,7 @@ public import Englib.Cert.Control.Sector.Popov
 public import Englib.Cert.Control.Servo
 public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.SmallGain
+public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Lyapunov
@@ -149,12 +151,15 @@ public import Englib.Cert.Core.Modes
 public import Englib.Cert.Core.Modes.Buckling
 public import Englib.Cert.Core.Modes.Combination
 public import Englib.Cert.Core.Modes.Frequencies
+public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PolygonSection
 public import Englib.Cert.Core.Uncertainty
+public import Englib.Cert.Core.Validation
+public import Englib.Cert.Core.Verification
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
@@ -440,6 +445,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.AutomotiveTractive.kinds,
   Englib.Cert.Kinds.BiomedicalBioprintShear.kinds,
   Englib.Cert.Kinds.BiomedicalBoneStrain.kinds,
+  Englib.Cert.Kinds.BiomedicalCardiacEpConvergence.kinds,
   Englib.Cert.Kinds.BiomedicalCardiacOutput.kinds,
   Englib.Cert.Kinds.BiomedicalDilution.kinds,
   Englib.Cert.Kinds.BiomedicalDoseAccumulation.kinds,
@@ -528,6 +534,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ControlServo.kinds,
   Englib.Cert.Kinds.ControlSlidingMode.kinds,
   Englib.Cert.Kinds.ControlSmallGain.kinds,
+  Englib.Cert.Kinds.CoreCredibility.kinds,
   Englib.Cert.Kinds.CoreDesignCode.kinds,
   Englib.Cert.Kinds.CoreDynamicsControllability.kinds,
   Englib.Cert.Kinds.CoreDynamicsLyapunovDwellTime.kinds,
@@ -553,12 +560,15 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreModesCombination.kinds,
   Englib.Cert.Kinds.CoreModeFrequencies.kinds,
   Englib.Cert.Kinds.CoreModes.kinds,
+  Englib.Cert.Kinds.CoreNeuralNet.kinds,
   Englib.Cert.Kinds.CoreTrajectory.kinds,
   Englib.Cert.Kinds.CoreReliabilityFaultTree.kinds,
   Englib.Cert.Kinds.CoreCombinations.kinds,
   Englib.Cert.Kinds.CorePlasticCollapse.kinds,
   Englib.Cert.Kinds.CoreStructurePolygonSection.kinds,
   Englib.Cert.Kinds.CoreUncertainty.kinds,
+  Englib.Cert.Kinds.CoreValidation.kinds,
+  Englib.Cert.Kinds.CoreVerification.kinds,
   Englib.Cert.Kinds.CoreWaterBalance.kinds,
   Englib.Cert.Kinds.CoreWaterWet.kinds,
   Englib.Cert.Kinds.CoreWater.kinds,

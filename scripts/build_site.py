@@ -35,6 +35,7 @@ PAGES = {  # source -> (output, navigation title or None)
     "docs/architecture.md": ("architecture.html", "Architecture"),
     "docs/roadmap.md": ("roadmap.html", "Roadmap"),
     "docs/state-of-the-art.md": ("state-of-the-art.html", None),
+    "docs/research-vv.md": ("research-vv.html", None),
     "DISCLAIMER.md": ("disclaimer.html", "Disclaimer"),
     "CONTRIBUTING.md": ("contributing.html", None),
     "CHANGELOG.md": ("changelog.html", None),
@@ -132,16 +133,17 @@ def main() -> int:
     pdf = ROOT / "docs" / "paper" / "englib.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "englib.pdf")
-    # The slides: the text version (docs/slides/index.html) and the PDF, when built (the Docs
-    # workflow builds it in docs/slides/; latexmk -outdir=build locally). The first address of
-    # the slides, englib-slides.html, sends to the text version.
+    # The slides: each deck's text version and its PDF, when built (the Docs workflow builds
+    # them in docs/slides/; latexmk -outdir=build locally). The general deck's text version is
+    # slides/index.html; its first address, englib-slides.html, sends to it.
     slides = ROOT / "docs" / "slides"
     (out / "slides").mkdir(exist_ok=True)
-    shutil.copy(slides / "index.html", out / "slides" / "index.html")
-    for pdf in (slides / "englib-slides.pdf", slides / "build" / "englib-slides.pdf"):
-        if pdf.exists():
-            shutil.copy(pdf, out / "slides" / "englib-slides.pdf")
-            break
+    for deck, html in (("englib-slides", "index.html"), ("research-vv", "research-vv.html")):
+        shutil.copy(slides / html, out / "slides" / html)
+        for pdf in (slides / f"{deck}.pdf", slides / "build" / f"{deck}.pdf"):
+            if pdf.exists():
+                shutil.copy(pdf, out / "slides" / f"{deck}.pdf")
+                break
     (out / "slides" / "englib-slides.html").write_text(
         '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./">'
         '<link rel="canonical" href="./"><a href="./">Englib slides</a>\n', encoding="utf-8")

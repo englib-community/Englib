@@ -29,7 +29,13 @@ Each module's docstring says what it proves and what it does not; the generated
 | Is the probability of a failure below a limit? | `Core.Reliability`, `Core.Reliability.*` | `fault-tree` (`Reliability/FaultTree`) |
 | Does a design satisfy every check of a cited rule? | `Core.Compliance`, `Core.Country` | `design-code` (`DesignCode`) |
 | Is a value read from a table or chart within bounds? | `Core.Table`, `Core.Table.*` | used inside `robust` and `root` formulas |
-| Bounds for `exp`, `log`, `sin`, `cos`, `π` with exact fractions | `Core.Elementary.Exp`, `.Log`, `.Trig` | used inside formulas |
+| Bounds for `exp`, `log`, `sin`, `cos`, `π` with exact fractions | `Core.Elementary.Exp`, `.Log`, `.Trig`, `.CosPi`, `.Sqrt` | used inside formulas; `cos (k π x)` at grid points: `cardiac-ep-convergence` (`Biomedical/CardiacEpConvergence`) |
+| Does a code reach its formal order of accuracy against an exact solution? | `Core.Verification.Order` | `order-of-accuracy` (`Verification`); the checker computing the exact solution itself: `cardiac-ep-convergence` (`Biomedical/CardiacEpConvergence`) |
+| How large is the discretization error of a result (grid convergence index)? | `Core.Verification.GridConvergence` | `grid-convergence` (`Verification`) |
+| How far are a model's predictions from measured data (validation metric)? | `Core.Validation.AreaMetric` | `area-metric` (`Validation`) |
+| Is a model's error, seen through one experiment, within a bound (ASME V&V 20)? | `Core.Validation.Comparison` | `validation-comparison` (`Validation`) |
+| Does a neural network keep its outputs within bounds over a box of inputs? | `Core.NeuralNet` | `relu-bounds` (`NeuralNet`) |
+| Is each element of a simulation effort as mature as the project requires? | `Core.Credibility` | `pcmm`, `nasa-credibility` (`Credibility`) |
 | Water and steam properties, boilers and turbines | `Core.Water`, `Core.Water.*` | `water`, `wet-steam`, `boiler`, `turbine` (`Water*`); a whole cycle: `rankine-cycle` (`Mechanical/Thermal/Rankine`) |
 | May the model be used at this point? | `Core.Validity` | (a proof obligation of every validated model) |
 

@@ -1,0 +1,54 @@
+{
+ "kind": "order-of-accuracy",
+ "formalOrder": {
+  "num": 2,
+  "den": 1
+ },
+ "tolerance": {
+  "num": 1,
+  "den": 10
+ },
+ "levels": [
+  {
+   "spacing": {
+    "num": 1,
+    "den": 4
+   },
+   "error": {
+    "num": 11713069,
+    "den": 500000000
+   }
+  },
+  {
+   "spacing": {
+    "num": 1,
+    "den": 8
+   },
+   "error": {
+    "num": 644059,
+    "den": 100000000
+   }
+  },
+  {
+   "spacing": {
+    "num": 1,
+    "den": 16
+   },
+   "error": {
+    "num": 844153,
+    "den": 500000000
+   }
+  },
+  {
+   "spacing": {
+    "num": 1,
+    "den": 32
+   },
+   "error": {
+    "num": 216077,
+    "den": 500000000
+   }
+  }
+ ],
+ "quantity": "error of y(1)"
+}

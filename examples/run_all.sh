@@ -72,6 +72,11 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 nuclear_validation.py >/dev/null) && record python-nuclear-validation PASS || record python-nuclear-validation FAIL
   (cd "$HERE/python" && python3 nuclear_plant.py >/dev/null) && record python-nuclear-plant PASS || record python-nuclear-plant FAIL
   (cd "$HERE/python" && python3 worker_dose.py >/dev/null) && record python-worker-dose PASS || record python-worker-dose FAIL
+  (cd "$HERE/python" && python3 mesh_study.py >/dev/null) && record python-mesh-study PASS || record python-mesh-study FAIL
+  (cd "$HERE/python" && python3 surrogate_bounds.py >/dev/null) && record python-surrogate-bounds PASS || record python-surrogate-bounds FAIL
+  (cd "$HERE/python" && python3 cardiac_verification.py >/dev/null) && record python-cardiac PASS || record python-cardiac FAIL
+  (cd "$HERE/python" && python3 cardiac_published_studies.py >/dev/null) && record python-cardiac-published PASS || record python-cardiac-published FAIL
+  (cd "$HERE/python" && python3 validation_comparison.py >/dev/null) && record python-validation-comparison PASS || record python-validation-comparison FAIL
   (cd "$HERE/python" && python3 equilibrium.py >/dev/null) && record python-equilibrium PASS || record python-equilibrium FAIL
   (cd "$HERE/python" && python3 digital_controller.py >/dev/null) && record python-digital_controller PASS || record python-digital_controller FAIL
   (cd "$HERE/python" && python3 daily_usage.py >/dev/null) && record python-daily-usage PASS || record python-daily-usage FAIL

@@ -1,0 +1,498 @@
+% Englib slides for engineers in research: verification and validation of simulations.
+% Build: latexmk -lualatex -outdir=build research-vv.tex   (in this folder)
+% The text version, docs/slides/research-vv.html, keeps the same frame titles
+% (scripts/check_slides.py). Every number and every output line here comes from the examples
+% mesh_study.py, surrogate_bounds.py, cardiac_verification.py, cardiac_published_studies.py and
+% validation_comparison.py, checked by englib-check.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{fontspec}
+\setsansfont{FiraSans}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, BoldFont=*-Bold, Scale=0.88]
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{qrcode}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage[document]{ragged2e}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{elblue}{HTML}{1F4E79}
+\definecolor{elgreen}{HTML}{2E7D32}
+\definecolor{elred}{HTML}{B23B3B}
+\definecolor{elgray}{HTML}{6B6B6B}
+\definecolor{codebg}{HTML}{F4F6F8}
+\setbeamercolor{frametitle}{bg=elblue}
+\setbeamercolor{progress bar}{fg=elgreen}
+\setbeamercolor{alerted text}{fg=elred}
+
+% Code: Verbatim, with § « » as command characters (code needs \ { }).
+\newcommand{\cm}[1]{\textcolor{elgray}{#1}}
+\newcommand{\kw}[1]{\textcolor{elblue}{\textbf{#1}}}
+\newcommand{\ok}[1]{\textcolor{elgreen}{\textbf{#1}}}
+\newcommand{\no}[1]{\textcolor{elred}{\textbf{#1}}}
+\newtcolorbox{code}[1][]{halign=left, colback=codebg, colframe=codebg, boxrule=0pt, arc=2pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, #1}
+\newtcolorbox{idea}[1][]{halign=left, colback=elblue!6, colframe=elblue, boxrule=0.6pt, arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries, #1}
+\newcommand{\site}{https://englib-community.github.io/Englib/}
+
+\title{Englib for research simulation}
+\subtitle{Verification and validation you can check: CFD, multiphysics, machine learning,
+  cardiac models}
+\author{An open library of checked engineering models, rules and checkers}
+\date{Free and open source (Apache 2.0) \quad·\quad \url{englib-community.github.io/Englib}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south east, xshift=-8mm, yshift=8mm] at (current page.south east)
+      {\qrcode[height=2.2cm]{\site research-vv.html}};
+  \end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Research codes produce numbers that others build on}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      A simulation result ends up in:
+      \begin{itemize}
+        \item a paper, that reviewers cannot re-run;
+        \item a design decision, made by someone who did not write the code;
+        \item a regulatory submission (medical devices, energy, aerospace);
+        \item the training data of the next model.
+      \end{itemize}
+      \vspace{4pt}
+      Each asks the same: \textbf{is the code right, how large is the numerical error, does the
+      model match reality, and how mature is the whole effort?}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{idea}[title=Today]
+        Convergence plots in a figure, a factor of safety copied from a paper, a validation
+        ``by eye''. Hard to check, easy to get wrong.
+      \end{idea}
+      \vspace{4pt}
+      \begin{idea}[title=With Englib, colframe=elgreen, colback=elgreen!6]
+        Each claim becomes a small file that anyone can check, with a proof, without trusting
+        or re-running your code.
+      \end{idea}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Verification and validation in four questions}
+  \small After Oberkampf and Roy, \emph{Verification and Validation in Scientific Computing}
+  (Cambridge University Press, 2010):
+  \vspace{4pt}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}p{0.40\textwidth}p{0.20\textwidth}p{0.34\textwidth}@{}}
+    \toprule
+    Question & Activity & Englib certificate kinds \\
+    \midrule
+    Does the code solve its equations correctly? & code verification &
+      \texttt{order-of-accuracy}, \texttt{cardiac-ep-convergence} \\
+    How large is the numerical error of a result? & solution verification &
+      \texttt{grid-convergence}, \texttt{trajectory} \\
+    Do the equations match reality? & validation &
+      \texttt{area-metric}, \texttt{validation-comparison} \\
+    What do unknown inputs do to the result? & uncertainty &
+      \texttt{measurement-uncertainty}, \texttt{robust} \\
+    Does a network surrogate stay in bounds? & ML verification & \texttt{relu-bounds} \\
+    Is the effort mature enough for its use? & credibility &
+      \texttt{pcmm}, \texttt{nasa-credibility} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{4pt}
+  Each kind cites the equation or table it implements, and says what it does not prove.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Certificates: your code writes, a proved checker decides}
+  \begin{center}
+  \begin{tikzpicture}[node distance=6mm, every node/.style={font=\small},
+      box/.style={draw=elblue, rounded corners=2pt, fill=elblue!6, minimum height=11mm,
+        text width=27mm, align=center}]
+    \node[box] (solver) {Your solver\\\footnotesize any language, floats, GPU};
+    \node[box, right=of solver] (cert) {Certificate (JSON)\\\footnotesize exact fractions};
+    \node[box, right=of cert, fill=elgreen!8, draw=elgreen] (check)
+      {Lean checker\\\footnotesize proved correct};
+    \node[box, right=of check, text width=22mm] (out)
+      {\ok{OK} or \no{FAIL}\\\footnotesize with the reason};
+    \draw[-Latex, thick] (solver) -- (cert);
+    \draw[-Latex, thick] (cert) -- (check);
+    \draw[-Latex, thick] (check) -- (out);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{6pt}
+  \begin{itemize}
+    \item The solver is \alert{never trusted}: only the numbers it reports are used.
+    \item The checker recomputes what it can (an exact solution, a GCI, an area) in exact
+      arithmetic, and each acceptance comes with a theorem about the real formulas.
+    \item Every report lists the \textbf{evidence still needed}: what the certificate cannot
+      contain (that the values are really your code's, that the meshes are refined
+      systematically, \ldots).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Code verification: the observed order of accuracy}
+  \small Errors against an exact solution on meshes refined by $r$: the observed order is
+  $\hat p = \ln(e_c/e_f)/\ln r$ (Oberkampf and Roy, Eq.~5.22). It is irrational, yet
+  $m/q \le \hat p \iff r^m \le (e_c/e_f)^q$: a comparison of fractions, \textbf{proved}.
+  \vspace{2pt}
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§kw«from» englib_cert §kw«import» order_of_accuracy_certificate, check
+
+§cm«# Heun's method on y' = y up to t = 1: (step, error against e), coarse to fine»
+cert = order_of_accuracy_certificate(levels=LEVELS, formal_order=2, tolerance=§ok«"0.1"»)
+check([cert])
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   observed order ≈ 1.966 on the two finest meshes, formal 2 ± 0.1
+     evidence still needed: errors computed against an exact solution of the same model,
+     systematic mesh refinement, round-off and iterative errors at most 1% of the error
+\end{Verbatim}
+\end{code}
+  \small Claim first order instead and it is refused: \no{observed order $\approx$ 1.966, not
+  within 0.1 of the formal order 1}.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Solution verification: the grid convergence index}
+  \small Three meshes, fine first, refined by $r$: $R = (f_3-f_2)/(f_2-f_1)$, $\hat p = \ln R /
+  \ln r$, and Roache's $\mathrm{GCI} = F_s\,|f_2-f_1|/(r^p-1)$ (Eq.~8.78). The rule
+  \texttt{oberkampf-roy-2010-table-8.1}: if $|\hat p - p_f|/p_f \le 0.1$, then $F_s = 1.25$ and
+  $p = p_f$; otherwise $F_s = 3$ and $p = \min(\max(0.5, \hat p), p_f)$.
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+cert = grid_convergence_certificate(solutions=[f1, f2, f3], refinement_ratio=2,
+                                    formal_order=2)   §cm«# claims the GCI itself»
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   three meshes: observed order ≈ 1.920: observed and formal orders agree within 10%,
+     p = p_f, factor of safety 1.25, Richardson estimate 2.718268; U = 5.2339e-4
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§no«FAIL» solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = -1.5 ≤ 0): the
+     observed order is undefined and Table 8.1 does not apply
+\end{Verbatim}
+\end{code}
+  \small Here the true error of $y(1)$ is $4.3\cdot 10^{-4}$, below the GCI. The GCI estimates an
+  uncertainty; it does not bound the error, and the report says so.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Proved against the real formulas, not a float computation}
+  \small Every case of Table 8.1 is decided with fractions: $r^{\hat p} = R$ exactly, the 10\%
+  test is $r^{9p_f} \le R^{10} \le r^{11p_f}$, and $\sqrt r$ is squared out. The theorem is
+  about the real logarithm, power and square root:
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§cm«-- the factor of safety and the order of Table 8.1, over the reals»
+§kw«noncomputable def» table81 (r : ℝ) (pf : ℕ) (f₁ f₂ f₃ : ℝ) : ℝ × ℝ :=
+  §kw«let» p := observedOrder r (ratio f₁ f₂ f₃) 1
+  §kw«if» |p - pf| / pf ≤ (agreement : ℝ) §kw«then» ((fsAsymptotic : ℝ), (pf : ℝ))
+  §kw«else» ((fsOther : ℝ), min (max (minOrder : ℝ) p) pf)
+
+§cm«-- a passed check (on fractions) gives GCI ≤ U for the real GCI of Eq. 8.78»
+§kw«theorem» Check.gci_le {r : ℚ} {pf : ℕ} {f₁ f₂ f₃ U : ℚ} (h : Check r pf f₁ f₂ f₃ U) :
+    gci (table81 r pf f₁ f₂ f₃).1 r (table81 r pf f₁ f₂ f₃).2 f₁ f₂ ≤ U
+\end{Verbatim}
+\end{code}
+  \small The constants 1.25, 3, 0.1 and 0.5 are named and cited
+  (\texttt{fsAsymptotic}, \texttt{fsOther}, \texttt{agreement}, \texttt{minOrder}). Another rule
+  (least squares, Eça and Hoekstra) would be another rule name, never a silent change.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Validation: the area between prediction and data}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \small The area metric (Oberkampf and Roy, Eq.~12.52) compares whole distributions: the
+      model's samples (simulations with uncertain inputs) against the measurements,
+      \[ d(F, S_n) = \int |F(x) - S_n(x)|\,dx. \]
+      In the units of the quantity; no sign; with interval samples, the area outside the
+      probability box.
+      \vspace{4pt}
+
+      Englib computes it exactly as a sum over the pieces between sample values, and
+      \textbf{proves the sum equal to the integral}
+      (\texttt{AreaMetric.areaMetric\_eq}).
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{idea}[title=Example (invented data)]
+        \small Action potential duration APD90 of a virtual cohort (12 simulations) against 8
+        measurements:\\[3pt]
+        \ok{OK} area metric 2.416666 ms $\le$ 15 ms\\[3pt]
+        With a requirement of 2 ms: \no{FAIL}.
+      \end{idea}
+      \vspace{4pt}
+      \small The required area is the user's, for the intended use. The checker keeps the
+      requirement and the result apart.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Validation against one experiment: ASME V\&V 20}
+  \small Comparison error $E = S - D$; validation uncertainty from the numerical (a GCI), input
+  and experimental uncertainties, $U_{val} = U_{num} + \sqrt{U_{input}^2 + U_D^2}$ (Roache 2017,
+  Eq.~4, after ASME V\&V~20-2009); the model error is bounded by $U_{val} + |E|$ (Eq.~9),
+  decided with fractions against the real square root. Invented heat-flux data:
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   E = S − D = 2.4, U_val ≈ 2.2, U_val + |E| ≤ 5; case 2*: the model error is within
+     the noise of the exercise (Roache 2017)
+§ok«OK»   E = S − D = 19.4, U_val ≈ 2.2, U_val + |E| ≤ 25; case 1A: |E| ≥ 7 U_val, E estimates
+     the model error (Roache 2017)
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§no«FAIL» model error bound: U_val + |E| ≈ 8.953 kW/m2 (U_val ≈ 6.553, E = 2.4), above
+     maxModelError = 5 kW/m2 (Roache 2017, Eq. (9)); U_val alone exceeds the requirement:
+     the validation exercise is too uncertain to decide
+\end{Verbatim}
+\end{code}
+  \small The last refusal blames the experiment, not the model: Roache's distinction between
+  the quality of the model and the quality of the validation exercise.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Machine learning surrogates: bounds for every input}
+  \small A ReLU network is checked like any function. With the weights as stored (floats are
+  exact binary fractions), interval propagation bounds the outputs over a box of inputs;
+  splitting the box tightens the bound. Inputs outside the training range are refused.
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+layers = [(m.weight.tolist(), m.bias.tolist())     §cm«# e.g. from PyTorch»
+          §kw«for» m §kw«in» model §kw«if» isinstance(m, nn.Linear)]
+cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
+                               splits=[12], output_low=[0.15], output_high=[1.40],
+                               training=TRAINING)
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   2 layers, 12 cells, inside the range of the training inputs
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§no«FAIL» outputLow[0]: the propagated bound 0.03 on the cell from [0] to [12] is below the
+     claimed 0.15; a finer split (splits) may tighten it
+§no«FAIL» inputLow, inputHigh: the box goes outside the range of the training inputs
+     (a network is not validated there)
+\end{Verbatim}
+\end{code}
+  \small Proved: every input in the box gives outputs in the bounds (\texttt{eval\_mem\_of\_cells}).
+  Not covered: float rounding at inference (leave a margin), other activations.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Cardiac simulation: the FDA test problems}
+  \small The U.S. FDA publishes test problems with exact solutions for cardiac
+  electrophysiology software (FDA/CDRH, \emph{Verification Test Problems Cardiac
+  Electrophysiology Modeling Software}, 2023; Pathmanathan and Gray, 2014). Monodomain, with
+  zero stimulus and zero flux on $[0,1]^d$:
+  \[ \chi\Big(C_m \frac{\partial V}{\partial t} + I_{\mathrm{ion}}(u, V)\Big) - \nabla\cdot(\sigma\nabla V) = 0,
+     \qquad \frac{\partial u}{\partial t} = f(u, V), \]
+  with a three-variable cell model ($w = u_1 + u_3 - V$):
+  \[ f = \big(w^2u_2^2 + \tfrac12 w u_2^2 (V-u_3),\ -w u_2^3,\ 0\big), \quad
+     I_{\mathrm{ion}} = -\tfrac{C_m}{2} w u_2^2 (V-u_3) + \beta (V-u_3)/\chi. \]
+  Exact solution, with $F = \prod_j \cos(j\pi x_j)$ and $G > 0$:
+  \[ V = \sqrt{1+t}\,F, \quad u_1 = (1+t)G + \sqrt{1+t}\,F, \quad u_2 = \frac{1}{(1+t)\sqrt G},
+     \quad u_3 = 0, \]
+  provided $\beta = -\sum_j s_j j^2$ with $\sigma = \mathrm{diag}(s_j)/\pi^2$: $-1.1$, $-5.9$,
+  $-8.6$ in 1D, 2D, 3D. The cell model is not physiological: it tests the solver, not a heart.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Proved: the exact solution solves the equations}
+  \small In \texttt{Englib/Biomedical/CardiacTestProblems.lean}, for any dimension, any $\chi
+  \neq 0$, $C_m$, conductivities and $G > 0$, at every $t > -1$:
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§kw«theorem» monodomain (k : Fin d → ℕ) (s : Fin d → ℝ) (G : (Fin d → ℝ) → ℝ)
+    (Cm χ : ℝ) (hχ : χ ≠ 0) {t : ℝ} (ht : -1 < t) (x : Fin d → ℝ) (hG : 0 < G x) :
+    χ * (Cm * deriv (§kw«fun» t => V k t x) t
+        + iIon Cm χ (beta k s) (u₁ k G t x) (u₂ G t x) 0 (V k t x))
+      - ∑ j, s j / π ^ 2
+          * deriv (deriv §kw«fun» y => V k t (Function.update x j y)) (x j) = 0
+\end{Verbatim}
+\end{code}
+  \small Also proved: the cell equations (\texttt{hasDerivAt\_u₁}, \texttt{hasDerivAt\_u₂}),
+  zero flux on every face (\texttt{flux\_zero}), the initial conditions, the bidomain equations
+  (\texttt{bidomain\_voltage}, \texttt{bidomain\_extracellular}) and the three values of
+  $\beta$ (\texttt{fda\_beta\_1d}, \ldots). The proof also checks our transcription: a wrong
+  sign or factor in Eq.~(11) or (12) (such as the $C_m/2$) would make it fail.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Checking a cardiac solver}
+  \small A small explicit finite-difference solver, four grids, $t = 1$. The checker computes
+  the exact $V$ at every node with proved bounds of $\cos$ and $\sqrt{\cdot}$, bounds the largest
+  nodal error, and checks the order on the two finest grids:
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   monodomain-1d, FDA 2023; largest nodal errors of V at t = 1: h = 0.125: 0.002484,
+     h = 0.0625: 6.2522e-4, h = 0.03125: 1.5656e-4, h = 0.015625: 3.9156e-5
+\end{Verbatim}
+\end{code}
+  \small The same solver with a first-order zero-flux condition (a copied boundary value
+  instead of a mirror node), a classic mistake:
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§no«FAIL» observed order on the two finest grids ≈ 0.934 (largest nodal errors 0.033825 and
+     0.017702), not within 0.1 of the formal order 2
+\end{Verbatim}
+\end{code}
+  \small Proved: \texttt{VerifiedCardiacEp.order}, the true observed order is within the
+  tolerance, and \texttt{exact\_eq}, the reference is the proved exact solution. Your solver
+  writes \texttt{V} on its grids; any language.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Published cardiac grid studies, re-checked}
+  \small Pathmanathan and Gray (2014), the original paper of the FDA problems, report grid
+  studies of the Chaste code with each mesh halved. Their tables, as published, in
+  \texttt{grid-convergence} certificates:
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§cm«Table III, problem M-1D (exact value 1):»
+§ok«OK»   observed order ≈ 1.950: observed and formal orders agree within 10%, factor of
+     safety 1.25, Richardson estimate 0.999976; U = 0.003745     §cm«(true error 0.00302)»
+§cm«Table II, conduction velocity, three finest meshes (formal order 1):»
+§ok«OK»   observed order ≈ 1.474: orders disagree, factor of safety 3; U = 5.4e-5 cm/ms
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§cm«Table II, three coarsest meshes:»
+§no«FAIL» solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = -2.206724 ≤ 0): the
+     observed order is undefined and Table 8.1 does not apply
+\end{Verbatim}
+\end{code}
+  \small The paper itself warns that the physiological problem is not in the asymptotic range;
+  the checker turns that warning into a refusal or a larger factor of safety.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Credibility: the maturity model, with checked evidence}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \small The predictive capability maturity model (Oberkampf and Roy, Section 15.2; Sandia
+      2007) scores six elements from 0 to 3, in tenths: representation and geometry, physics
+      and material models, code verification, solution verification, validation, uncertainty
+      quantification.
+      \vspace{4pt}
+
+      The project sets a required level per element. The checker colours each as in Table
+      15.4 and never averages them:
+      \textcolor{elgreen}{\textbf{green}} meets it, yellow short by $\le 1$, pink $\le 2$,
+      \textcolor{elred}{\textbf{red}} $\le 3$.
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{idea}[title=Evidence that is itself checked]
+        \small Code verification: \texttt{cardiac-ep-convergence}.\\
+        Validation: \texttt{area-metric}.\\
+        Each listed in the \texttt{pcmm} certificate, each checked on its own.
+      \end{idea}
+      \vspace{4pt}
+      \small NASA-STD-7009B (2024): five capability and six results factors, levels 0--4,
+      against project thresholds: \texttt{nasa-credibility} lists the gaps.\\[3pt]
+      Scores are judgements; maturity of the process is not accuracy of the predictions.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{In your research workflow}
+  \begin{itemize}
+    \item \textbf{Write} certificates from your code: Python producers (\texttt{pip install
+      englib-cert}), or one-file helpers for C++, Fortran, Java, Rust and TypeScript.
+    \item \textbf{Check} them locally, in the container image, or at every commit with the
+      GitHub Action: a convergence test that fails the build when the order drops.
+    \item \textbf{Publish} them with the paper or the data set: a reviewer runs the checker,
+      not your code, and reads what is proved and what is not.
+    \item \textbf{Collect} them as evidence of a credibility assessment.
+  \end{itemize}
+  \vspace{4pt}
+  \begin{idea}[title=Worked examples in the repository]
+    \small \texttt{examples/python/mesh\_study.py} (order and GCI),
+    \texttt{surrogate\_bounds.py} (neural networks), \texttt{cardiac\_verification.py} (FDA
+    problems, area metric, PCMM), \texttt{cardiac\_published\_studies.py},
+    \texttt{validation\_comparison.py} (V\&V 20, NASA-STD-7009B). Guide:
+    \texttt{docs/research-vv.md}.
+  \end{idea}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What is proved, and what is not}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{idea}[title=Proved, colframe=elgreen, colback=elgreen!6]
+        \small
+        \begin{itemize}
+          \item the formulas: observed order, GCI rule, area as an integral, network bounds;
+          \item that the FDA exact solutions solve their equations;
+          \item that the reported numbers satisfy the claim, exactly.
+        \end{itemize}
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{idea}[title=Not proved, colframe=elred, colback=elred!6]
+        \small
+        \begin{itemize}
+          \item that the numbers come from your code, for the case described;
+          \item that the meshes are in the asymptotic range (a GCI is an estimate);
+          \item that the experiments are relevant, the requirements adequate, the scores fair;
+          \item that any device or patient model is safe.
+        \end{itemize}
+      \end{idea}
+    \end{column}
+  \end{columns}
+  \vspace{6pt}
+  \small Every report lists the evidence still needed, so the gap is written down, not hidden.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Next steps, and how you can help}
+  \begin{itemize}
+    \item \textbf{Cardiac}: the N-version benchmark of Niederer et al.\ (2011) and the
+      mechanics benchmark of Land et al.\ (2015), once their result data are found; the
+      bidomain with bath; quantities of interest (activation times).
+    \item \textbf{CFD and multiphysics}: the least-squares GCI of Eça and Hoekstra (2014);
+      exact-solution tests such as the Sedov blast wave; manufactured solutions for coupled
+      problems.
+    \item \textbf{Machine learning}: more activations, tighter bounds (linear relaxations),
+      error bounds of surrogates against their reference model.
+    \item \textbf{Credibility}: ASME V\&V~40, cited clause by clause (the standard is
+      still needed).
+  \end{itemize}
+  \vspace{4pt}
+  \begin{idea}[title=Join us, colframe=elgreen, colback=elgreen!6]
+    \small Send a benchmark, a convergence study or a standard you use: we turn it into a
+    checker. \url{github.com/englib-community/Englib}
+  \end{idea}
+\end{frame}
+
+\end{document}

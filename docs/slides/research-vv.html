@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Englib for research simulation: verification and validation (slides)</title>
+<meta name="description" content="Englib slides for engineers in research: verification and
+validation of CFD, multiphysics, machine learning and cardiac models. The text version of
+research-vv.pdf.">
+<!--
+  The HTML version of docs/slides/research-vv.tex. Self-contained: no outside fonts, scripts
+  or styles (the style and script are those of index.html). Keep the <h2> titles equal to the
+  frame titles of the .tex, in order: scripts/check_slides.py checks it in CI.
+-->
+<style>
+:root {
+  --blue: #1f4e79; --green: #2e7d32; --red: #b23b3b; --grey: #5f6b76;
+  --light: #edf2f7; --page: #dfe5ea; --card: #ffffff; --fg: #1d2329;
+  --codebg: #f4f6f8; --border: #c9d3dc; --head-fg: #ffffff; --okbg: #e8f3e9; --nobg: #f8eaea;
+  --mono: ui-monospace, "DejaVu Sans Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #9cc3ea; --green: #7cc982; --red: #ff8a7a; --grey: #a7b3bf;
+    --light: #1d2a38; --page: #0b0f14; --card: #121820; --fg: #e6ebf0;
+    --codebg: #18212b; --border: #33414f; --head-fg: #0b0f14; --okbg: #17301b; --nobg: #3a1f1f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--fg); background: var(--page);
+  line-height: 1.45; }
+a { color: var(--blue); }
+.slide a { overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--green); outline-offset: 2px; }
+code, pre { font-family: var(--mono); }
+code { font-size: 0.92em; }
+.alert { color: var(--red); font-weight: 600; }
+.muted { color: var(--grey); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; background: var(--card); padding: 6px 10px; }
+
+/* header of the page */
+.topbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+  justify-content: space-between; padding: 10px 16px; background: var(--blue);
+  color: var(--head-fg); }
+.topbar a { color: var(--head-fg); font-weight: 600; }
+.topbar .brand { font-weight: 700; font-size: 18px; }
+.topbar nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px; }
+.note { font-size: 14px; color: var(--grey); margin: 10px 16px 0; }
+
+/* slides */
+.slide { background: var(--card); position: relative; }
+.slide > header { background: var(--blue); color: var(--head-fg); padding: 12px 18px;
+  border-bottom: 3px solid var(--green); }
+.slide h2 { margin: 0; font-size: 1.2em; line-height: 1.25; }
+.slide .body { padding: 14px 18px 12px; }
+.slide .slidenum { display: block; text-align: right; padding: 0 12px 6px; font-size: 13px;
+  color: var(--grey); }
+.slide ul { margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.slide li { margin: 0.18em 0; }
+.slide h3 { margin: 0.1em 0 0.3em; font-size: 1em; color: var(--blue); }
+.slide p { margin: 0.35em 0; }
+.box { background: var(--light); border-left: 4px solid var(--blue); border-radius: 4px;
+  padding: 0.5em 0.8em; margin: 0 0 0.6em; }
+.box.ok { border-left-color: var(--green); }
+.box.warn { border-left-color: var(--red); }
+.box h3 { margin-top: 0; }
+.cols, .three { display: grid; grid-template-columns: 1fr; gap: 0.6em 1.4em; }
+.cols > *, .three > * { min-width: 0; }
+.small { font-size: 0.9em; }
+.smaller { font-size: 0.82em; }
+
+pre { background: var(--codebg); border: 1px solid var(--border); border-radius: 3px;
+  padding: 8px 10px; margin: 0.3em 0 0.6em; overflow-x: auto; font-size: 13px;
+  line-height: 1.35; }
+pre.ok { background: var(--okbg); }
+pre.no { background: var(--nobg); }
+pre .k { color: var(--blue); font-weight: 700; }
+pre .c { color: var(--grey); font-style: italic; }
+pre .s { color: var(--green); }
+.okw { color: var(--green); font-weight: 700; }
+.now { color: var(--red); font-weight: 700; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.88em; }
+th, td { text-align: left; vertical-align: top; padding: 4px 6px;
+  border-bottom: 1px solid var(--border); }
+thead th { border-bottom: 2px solid var(--blue); }
+
+/* a row of boxes with arrows (the chain of libraries, the flow of a check) */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 0.3em 0 0.7em; }
+.flow .step { flex: 1 1 150px; background: var(--light); border: 1.5px solid var(--blue);
+  border-radius: 5px; padding: 0.45em 0.6em; text-align: center; }
+.flow .step.ok { border-color: var(--green); }
+.flow .step b { display: block; }
+.flow .arrow { align-self: center; color: var(--blue); font-size: 1.4em; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; text-align: center;
+  margin: 0.4em 0 0.8em; }
+.stats .n { display: block; font-size: 2.2em; font-weight: 700; color: var(--blue);
+  line-height: 1.1; }
+.taxo { columns: 1; column-gap: 2em; margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.taxo li { break-inside: avoid; }
+
+.titleslide .band { background: var(--blue); color: var(--head-fg); padding: 28px 22px 18px;
+  border-bottom: 4px solid var(--green); }
+.titleslide h1 { margin: 0; font-size: 52px; line-height: 1; }
+.titleslide .tag { color: var(--blue); font-size: 1.25em; padding: 18px 22px 4px; margin: 0; }
+.titleslide .meta { color: var(--grey); padding: 4px 22px 22px; margin: 0; }
+
+/* narrow screens: a column of cards */
+.deck { max-width: 980px; margin: 0 auto; padding: 12px 10px 40px; }
+.deck .slide { margin: 0 0 18px; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18); font-size: 17px; }
+.controls { display: none; }
+@media (min-width: 640px) {
+  .cols { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: 1fr 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr 1fr; }
+  .taxo { columns: 3; }
+}
+
+/* wide screens: one 16:9 slide at a time */
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present, html.present body { height: 100%; overflow: hidden; background: #0d1218; }
+  html.present .topbar, html.present .note { display: none; }
+  html.present .deck { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; }
+  html.present .deck .slide {
+    display: none; position: absolute; left: 50%; top: calc(50% - 22px); width: 1280px;
+    height: 720px; margin: 0; transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center center; border-radius: 0; box-shadow: none; font-size: 29px;
+    overflow: auto; }
+  html.present .deck .slide.active { display: block; }
+  html.present .slide > header { padding: 14px 34px; }
+  html.present .slide h2 { font-size: 36px; }
+  html.present .slide .body { padding: 16px 34px 40px; }
+  html.present .cols { grid-template-columns: 1fr 1fr; }
+  html.present .cols.wr { grid-template-columns: 0.75fr 1.25fr; }
+  html.present .cols.wl { grid-template-columns: 1.4fr 0.6fr; }
+  html.present .cols.wc { grid-template-columns: 1.1fr 0.9fr; }
+  html.present .taxo { font-size: 20px; }
+  html.present .three { grid-template-columns: 1fr 1fr 1fr; }
+  html.present pre { font-size: 21px; white-space: pre; }
+  html.present pre.tight { font-size: 17.5px; }
+  html.present .small { font-size: 25px; }
+  html.present .smaller { font-size: 23px; }
+  html.present table { font-size: 26px; }
+  html.present .slide .slidenum { position: absolute; padding: 0; font-size: 14px; right: 18px;
+    bottom: 10px; }
+  html.present .titleslide .band { padding: 130px 70px 34px; }
+  html.present .titleslide h1 { font-size: 110px; }
+  html.present .titleslide .tag { font-size: 34px; padding: 40px 70px 10px; }
+  html.present .titleslide .meta { font-size: 22px; padding: 10px 70px; }
+  html.present .controls { display: flex; position: fixed; left: 0; right: 0; bottom: 0;
+    height: 44px; padding: 0 14px; gap: 10px; align-items: center; justify-content: flex-end;
+    z-index: 10; font-size: 15px; color: #e9eef3; background: #0d1218; }
+  html.present .controls button, html.present .controls a { background: #24313f;
+    color: #e9eef3; border: 1px solid #3c4d5e; border-radius: 4px; padding: 5px 11px;
+    font-size: 14px; cursor: pointer; text-decoration: none; }
+  html.present .controls button:disabled { opacity: 0.4; cursor: default; }
+}
+
+/* print: one slide per page */
+@media print {
+  @page { size: 297mm 167mm; margin: 0; }
+  html, body { background: #fff !important; height: auto !important;
+    overflow: visible !important; }
+  .topbar, .note, .controls, .skip { display: none !important; }
+  .deck { max-width: none; margin: 0; padding: 0; position: static !important; }
+  .deck .slide, html.present .deck .slide { display: block !important;
+    position: relative !important; left: auto !important; top: auto !important;
+    transform: none !important; width: auto !important; height: auto !important;
+    min-height: 160mm; margin: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; overflow: visible !important; font-size: 13pt;
+    break-after: page; page-break-after: always; break-inside: avoid; }
+  .cols { grid-template-columns: 1fr 1fr !important; }
+  .three, .stats { grid-template-columns: 1fr 1fr 1fr !important; }
+  pre { white-space: pre-wrap !important; font-size: 8.5pt !important; }
+  .slide .slidenum { position: static !important; }
+  .slide > header, .titleslide .band { -webkit-print-color-adjust: exact;
+    print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#2">Skip to the slides</a>
+<div class="topbar" role="banner">
+  <span class="brand">Englib slides: research V&amp;V</span>
+  <nav aria-label="Links">
+    <a href="research-vv.pdf">PDF (for offline use)</a>
+    <a href="./">General slides</a>
+    <a href="../research-vv.html">Guide</a>
+    <a href="../">Website</a>
+  </nav>
+</div>
+<p class="note">On a wide screen the slides show one at a time (arrow keys, space or swipe). On a
+phone they follow one another as cards. The typeset deck, for offline use, is
+<a href="research-vv.pdf">research-vv.pdf</a>.</p>
+
+<main class="deck" id="deck">
+
+<!-- 1 title -->
+<section class="slide titleslide" id="1">
+  <div class="band"><h1>Englib for research simulation</h1></div>
+  <p class="tag">Verification and validation you can check: CFD, multiphysics, machine learning,
+  cardiac models</p>
+  <p class="meta">An open library of checked engineering models, rules and checkers<br>
+  Free and open source (Apache 2.0) ·
+  <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></p>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="2">
+  <header><h2>Research codes produce numbers that others build on</h2></header>
+  <div class="body cols">
+    <div>
+      <p>A simulation result ends up in:</p>
+      <ul>
+        <li>a paper, that reviewers cannot re-run;</li>
+        <li>a design decision, made by someone who did not write the code;</li>
+        <li>a regulatory submission (medical devices, energy, aerospace);</li>
+        <li>the training data of the next model.</li>
+      </ul>
+      <p>Each asks the same: <strong>is the code right, how large is the numerical error, does
+      the model match reality, and how mature is the whole effort?</strong></p>
+    </div>
+    <div>
+      <div class="box"><h3>Today</h3>
+        <p>Convergence plots in a figure, a factor of safety copied from a paper, a validation
+        “by eye”. Hard to check, easy to get wrong.</p></div>
+      <div class="box ok"><h3>With Englib</h3>
+        <p>Each claim becomes a small file that anyone can check, with a proof, without trusting
+        or re-running your code.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="3">
+  <header><h2>Verification and validation in four questions</h2></header>
+  <div class="body">
+    <p class="small">After Oberkampf and Roy, <em>Verification and Validation in Scientific
+    Computing</em> (Cambridge University Press, 2010):</p>
+    <table style="font-size: 0.78em">
+      <thead><tr><th>Question</th><th>Activity</th><th>Englib certificate kinds</th></tr></thead>
+      <tbody>
+        <tr><td>Does the code solve its equations correctly?</td><td>code verification</td>
+          <td><code>order-of-accuracy</code>, <code>cardiac-ep-convergence</code></td></tr>
+        <tr><td>How large is the numerical error of a result?</td><td>solution verification</td>
+          <td><code>grid-convergence</code>, <code>trajectory</code></td></tr>
+        <tr><td>Do the equations match reality?</td><td>validation</td>
+          <td><code>area-metric</code>, <code>validation-comparison</code></td></tr>
+        <tr><td>What do unknown inputs do to the result?</td><td>uncertainty</td>
+          <td><code>measurement-uncertainty</code>, <code>robust</code></td></tr>
+        <tr><td>Does a network surrogate stay in bounds?</td><td>ML verification</td>
+          <td><code>relu-bounds</code></td></tr>
+        <tr><td>Is the effort mature enough for its use?</td><td>credibility</td>
+          <td><code>pcmm</code>, <code>nasa-credibility</code></td></tr>
+      </tbody>
+    </table>
+    <p>Each kind cites the equation or table it implements, and says what it does not prove.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="4">
+  <header><h2>Certificates: your code writes, a proved checker decides</h2></header>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><b>Your solver</b>any language, floats, GPU</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Certificate (JSON)</b>exact fractions</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step ok"><b>Lean checker</b>proved correct</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b><span class="okw">OK</span> or <span class="now">FAIL</span></b>with
+        the reason</div>
+    </div>
+    <ul>
+      <li>The solver is <span class="alert">never trusted</span>: only the numbers it reports
+        are used.</li>
+      <li>The checker recomputes what it can (an exact solution, a GCI, an area) in exact
+        arithmetic, and each acceptance comes with a theorem about the real formulas.</li>
+      <li>Every report lists the <strong>evidence still needed</strong>: what the certificate
+        cannot contain (that the values are really your code's, that the meshes are refined
+        systematically, …).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="5">
+  <header><h2>Code verification: the observed order of accuracy</h2></header>
+  <div class="body">
+    <p class="small">Errors against an exact solution on meshes refined by <i>r</i>: the
+    observed order is <i>p̂</i> = ln(<i>e<sub>c</sub></i>/<i>e<sub>f</sub></i>) / ln <i>r</i>
+    (Oberkampf and Roy, Eq. 5.22). It is irrational, yet <i>m</i>/<i>q</i> ≤ <i>p̂</i> ⟺
+    <i>r<sup>m</sup></i> ≤ (<i>e<sub>c</sub></i>/<i>e<sub>f</sub></i>)<sup><i>q</i></sup>: a
+    comparison of fractions, <strong>proved</strong>.</p>
+<pre class="tight"><span class="k">from</span> englib_cert <span class="k">import</span> order_of_accuracy_certificate, check
+
+<span class="c"># Heun's method on y' = y up to t = 1: (step, error against e), coarse to fine</span>
+cert = order_of_accuracy_certificate(levels=LEVELS, formal_order=2, tolerance=<span class="s">"0.1"</span>)
+check([cert])</pre>
+<pre class="ok tight"><span class="okw">OK</span>   observed order ≈ 1.966 on the two finest meshes, formal 2 ± 0.1
+     evidence still needed: errors computed against an exact solution of the same model,
+     systematic mesh refinement, round-off and iterative errors at most 1% of the error</pre>
+    <p class="small">Claim first order instead and it is refused: <span class="alert">observed
+    order ≈ 1.966, not within 0.1 of the formal order 1</span>.</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="6">
+  <header><h2>Solution verification: the grid convergence index</h2></header>
+  <div class="body">
+    <p class="small">Three meshes, fine first, refined by <i>r</i>: <i>R</i> =
+    (<i>f</i><sub>3</sub> − <i>f</i><sub>2</sub>) / (<i>f</i><sub>2</sub> −
+    <i>f</i><sub>1</sub>), <i>p̂</i> = ln <i>R</i> / ln <i>r</i>, and Roache's GCI =
+    <i>F<sub>s</sub></i> |<i>f</i><sub>2</sub> − <i>f</i><sub>1</sub>| / (<i>r<sup>p</sup></i> −
+    1) (Eq. 8.78). The rule <code>oberkampf-roy-2010-table-8.1</code>: if |<i>p̂</i> −
+    <i>p<sub>f</sub></i>| / <i>p<sub>f</sub></i> ≤ 0.1, then <i>F<sub>s</sub></i> = 1.25 and
+    <i>p</i> = <i>p<sub>f</sub></i>; otherwise <i>F<sub>s</sub></i> = 3 and <i>p</i> =
+    min(max(0.5, <i>p̂</i>), <i>p<sub>f</sub></i>).</p>
+<pre class="tight">cert = grid_convergence_certificate(solutions=[f1, f2, f3], refinement_ratio=2,
+                                    formal_order=2)   <span class="c"># claims the GCI itself</span></pre>
+<pre class="ok tight"><span class="okw">OK</span>   three meshes: observed order ≈ 1.920: observed and formal orders agree within 10%,
+     p = p_f, factor of safety 1.25, Richardson estimate 2.718268; U = 5.2339e-4</pre>
+<pre class="no tight"><span class="now">FAIL</span> solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = -1.5 ≤ 0): the
+     observed order is undefined and Table 8.1 does not apply</pre>
+    <p class="small">Here the true error of <i>y</i>(1) is 4.3 · 10<sup>−4</sup>, below the
+    GCI. The GCI estimates an uncertainty; it does not bound the error, and the report says
+    so.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="7">
+  <header><h2>Proved against the real formulas, not a float computation</h2></header>
+  <div class="body">
+    <p class="small">Every case of Table 8.1 is decided with fractions: <i>r<sup>p̂</sup></i> =
+    <i>R</i> exactly, the 10% test is <i>r</i><sup>9<i>p<sub>f</sub></i></sup> ≤
+    <i>R</i><sup>10</sup> ≤ <i>r</i><sup>11<i>p<sub>f</sub></i></sup>, and √<i>r</i> is squared
+    out. The theorem is about the real logarithm, power and square root:</p>
+<pre class="tight"><span class="c">-- the factor of safety and the order of Table 8.1, over the reals</span>
+<span class="k">noncomputable def</span> table81 (r : ℝ) (pf : ℕ) (f₁ f₂ f₃ : ℝ) : ℝ × ℝ :=
+  <span class="k">let</span> p := observedOrder r (ratio f₁ f₂ f₃) 1
+  <span class="k">if</span> |p - pf| / pf ≤ (agreement : ℝ) <span class="k">then</span> ((fsAsymptotic : ℝ), (pf : ℝ))
+  <span class="k">else</span> ((fsOther : ℝ), min (max (minOrder : ℝ) p) pf)
+
+<span class="c">-- a passed check (on fractions) gives GCI ≤ U for the real GCI of Eq. 8.78</span>
+<span class="k">theorem</span> Check.gci_le {r : ℚ} {pf : ℕ} {f₁ f₂ f₃ U : ℚ} (h : Check r pf f₁ f₂ f₃ U) :
+    gci (table81 r pf f₁ f₂ f₃).1 r (table81 r pf f₁ f₂ f₃).2 f₁ f₂ ≤ U</pre>
+    <p class="small">The constants 1.25, 3, 0.1 and 0.5 are named and cited
+    (<code>fsAsymptotic</code>, <code>fsOther</code>, <code>agreement</code>,
+    <code>minOrder</code>). Another rule (least squares, Eça and Hoekstra) would be another rule
+    name, never a silent change.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="8">
+  <header><h2>Validation: the area between prediction and data</h2></header>
+  <div class="body cols">
+    <div class="small">
+      <p>The area metric (Oberkampf and Roy, Eq. 12.52) compares whole distributions: the
+      model's samples (simulations with uncertain inputs) against the measurements,
+      <i>d</i>(<i>F</i>, <i>S<sub>n</sub></i>) = ∫ |<i>F</i>(<i>x</i>) −
+      <i>S<sub>n</sub></i>(<i>x</i>)| d<i>x</i>.</p>
+      <p>In the units of the quantity; no sign; with interval samples, the area outside the
+      probability box.</p>
+      <p>Englib computes it exactly as a sum over the pieces between sample values, and
+      <strong>proves the sum equal to the integral</strong>
+      (<code>AreaMetric.areaMetric_eq</code>).</p>
+    </div>
+    <div>
+      <div class="box"><h3>Example (invented data)</h3>
+        <p class="small">Action potential duration APD90 of a virtual cohort (12 simulations)
+        against 8 measurements:</p>
+        <p class="small"><span class="okw">OK</span> area metric 2.416666 ms ≤ 15 ms</p>
+        <p class="small">With a requirement of 2 ms: <span class="now">FAIL</span>.</p></div>
+      <p class="small">The required area is the user's, for the intended use. The checker keeps
+      the requirement and the result apart.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="9">
+  <header><h2>Validation against one experiment: ASME V&amp;V 20</h2></header>
+  <div class="body">
+    <p class="small">Comparison error <i>E</i> = <i>S</i> − <i>D</i>; validation uncertainty from
+    the numerical (a GCI), input and experimental uncertainties, <i>U</i><sub>val</sub> =
+    <i>U</i><sub>num</sub> + √(<i>U</i><sub>input</sub>² + <i>U<sub>D</sub></i>²) (Roache 2017,
+    Eq. 4, after ASME V&amp;V 20-2009); the model error is bounded by <i>U</i><sub>val</sub> +
+    |<i>E</i>| (Eq. 9), decided with fractions against the real square root. Invented heat-flux
+    data:</p>
+<pre class="ok tight"><span class="okw">OK</span>   E = S − D = 2.4, U_val ≈ 2.2, U_val + |E| ≤ 5; case 2*: the model error is within
+     the noise of the exercise (Roache 2017)
+<span class="okw">OK</span>   E = S − D = 19.4, U_val ≈ 2.2, U_val + |E| ≤ 25; case 1A: |E| ≥ 7 U_val, E estimates
+     the model error (Roache 2017)</pre>
+<pre class="no tight"><span class="now">FAIL</span> model error bound: U_val + |E| ≈ 8.953 kW/m2 (U_val ≈ 6.553, E = 2.4), above
+     maxModelError = 5 kW/m2 (Roache 2017, Eq. (9)); U_val alone exceeds the requirement:
+     the validation exercise is too uncertain to decide</pre>
+    <p class="small">The last refusal blames the experiment, not the model: Roache's distinction
+    between the quality of the model and the quality of the validation exercise.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="10">
+  <header><h2>Machine learning surrogates: bounds for every input</h2></header>
+  <div class="body">
+    <p class="small">A ReLU network is checked like any function. With the weights as stored
+    (floats are exact binary fractions), interval propagation bounds the outputs over a box of
+    inputs; splitting the box tightens the bound. Inputs outside the training range are
+    refused.</p>
+<pre class="tight">layers = [(m.weight.tolist(), m.bias.tolist())     <span class="c"># e.g. from PyTorch</span>
+          <span class="k">for</span> m <span class="k">in</span> model <span class="k">if</span> isinstance(m, nn.Linear)]
+cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
+                               splits=[12], output_low=[0.15], output_high=[1.40],
+                               training=TRAINING)</pre>
+<pre class="ok tight"><span class="okw">OK</span>   2 layers, 12 cells, inside the range of the training inputs</pre>
+<pre class="no tight"><span class="now">FAIL</span> outputLow[0]: the propagated bound 0.03 on the cell from [0] to [12] is below the
+     claimed 0.15; a finer split (splits) may tighten it
+<span class="now">FAIL</span> inputLow, inputHigh: the box goes outside the range of the training inputs
+     (a network is not validated there)</pre>
+    <p class="small">Proved: every input in the box gives outputs in the bounds
+    (<code>eval_mem_of_cells</code>). Not covered: float rounding at inference (leave a
+    margin), other activations.</p>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="11">
+  <header><h2>Cardiac simulation: the FDA test problems</h2></header>
+  <div class="body small">
+    <p>The U.S. FDA publishes test problems with exact solutions for cardiac electrophysiology
+    software (FDA/CDRH, <em>Verification Test Problems Cardiac Electrophysiology Modeling
+    Software</em>, 2023; Pathmanathan and Gray, 2014). Monodomain, with zero stimulus and zero
+    flux on [0, 1]<sup><i>d</i></sup>:</p>
+    <p class="muted" style="text-align:center"><i>χ</i> (<i>C<sub>m</sub></i> ∂<i>V</i>/∂<i>t</i>
+    + <i>I</i><sub>ion</sub>(<i>u</i>, <i>V</i>)) − ∇ · (<i>σ</i> ∇<i>V</i>) = 0, &nbsp;&nbsp;
+    ∂<i>u</i>/∂<i>t</i> = <i>f</i>(<i>u</i>, <i>V</i>),</p>
+    <p>with a three-variable cell model (<i>w</i> = <i>u</i><sub>1</sub> + <i>u</i><sub>3</sub>
+    − <i>V</i>):</p>
+    <p class="muted" style="text-align:center"><i>f</i> = (<i>w</i>²<i>u</i><sub>2</sub>² + ½
+    <i>w u</i><sub>2</sub>² (<i>V</i> − <i>u</i><sub>3</sub>), −<i>w u</i><sub>2</sub>³, 0),
+    &nbsp;&nbsp; <i>I</i><sub>ion</sub> = −(<i>C<sub>m</sub></i>/2) <i>w u</i><sub>2</sub>²
+    (<i>V</i> − <i>u</i><sub>3</sub>) + <i>β</i> (<i>V</i> − <i>u</i><sub>3</sub>) / <i>χ</i>.</p>
+    <p>Exact solution, with <i>F</i> = ∏<sub><i>j</i></sub> cos(<i>jπx<sub>j</sub></i>) and
+    <i>G</i> &gt; 0:</p>
+    <p class="muted" style="text-align:center"><i>V</i> = √(1+<i>t</i>) <i>F</i>, &nbsp;
+    <i>u</i><sub>1</sub> = (1+<i>t</i>) <i>G</i> + √(1+<i>t</i>) <i>F</i>, &nbsp;
+    <i>u</i><sub>2</sub> = 1 / ((1+<i>t</i>) √<i>G</i>), &nbsp; <i>u</i><sub>3</sub> = 0,</p>
+    <p>provided <i>β</i> = −Σ<sub><i>j</i></sub> <i>s<sub>j</sub> j</i>² with <i>σ</i> =
+    diag(<i>s<sub>j</sub></i>) / <i>π</i>²: −1.1, −5.9, −8.6 in 1D, 2D, 3D. The cell model is
+    not physiological: it tests the solver, not a heart.</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="12">
+  <header><h2>Proved: the exact solution solves the equations</h2></header>
+  <div class="body">
+    <p class="small">In <code>Englib/Biomedical/CardiacTestProblems.lean</code>, for any
+    dimension, any <i>χ</i> ≠ 0, <i>C<sub>m</sub></i>, conductivities and <i>G</i> &gt; 0, at
+    every <i>t</i> &gt; −1:</p>
+<pre class="tight"><span class="k">theorem</span> monodomain (k : Fin d → ℕ) (s : Fin d → ℝ) (G : (Fin d → ℝ) → ℝ)
+    (Cm χ : ℝ) (hχ : χ ≠ 0) {t : ℝ} (ht : -1 &lt; t) (x : Fin d → ℝ) (hG : 0 &lt; G x) :
+    χ * (Cm * deriv (<span class="k">fun</span> t => V k t x) t
+        + iIon Cm χ (beta k s) (u₁ k G t x) (u₂ G t x) 0 (V k t x))
+      - ∑ j, s j / π ^ 2
+          * deriv (deriv <span class="k">fun</span> y => V k t (Function.update x j y)) (x j) = 0</pre>
+    <p class="small">Also proved: the cell equations (<code>hasDerivAt_u₁</code>,
+    <code>hasDerivAt_u₂</code>), zero flux on every face (<code>flux_zero</code>), the initial
+    conditions, the bidomain equations (<code>bidomain_voltage</code>,
+    <code>bidomain_extracellular</code>) and the three values of <i>β</i>
+    (<code>fda_beta_1d</code>, …). The proof also checks our transcription: a wrong sign or
+    factor in Eq. (11) or (12) (such as the <i>C<sub>m</sub></i>/2) would make it fail.</p>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="13">
+  <header><h2>Checking a cardiac solver</h2></header>
+  <div class="body">
+    <p class="small">A small explicit finite-difference solver, four grids, <i>t</i> = 1. The
+    checker computes the exact <i>V</i> at every node with proved bounds of cos and √, bounds
+    the largest nodal error, and checks the order on the two finest grids:</p>
+<pre class="ok tight"><span class="okw">OK</span>   monodomain-1d, FDA 2023; largest nodal errors of V at t = 1: h = 0.125: 0.002484,
+     h = 0.0625: 6.2522e-4, h = 0.03125: 1.5656e-4, h = 0.015625: 3.9156e-5</pre>
+    <p class="small">The same solver with a first-order zero-flux condition (a copied boundary
+    value instead of a mirror node), a classic mistake:</p>
+<pre class="no tight"><span class="now">FAIL</span> observed order on the two finest grids ≈ 0.934 (largest nodal errors 0.033825 and
+     0.017702), not within 0.1 of the formal order 2</pre>
+    <p class="small">Proved: <code>VerifiedCardiacEp.order</code>, the true observed order is
+    within the tolerance, and <code>exact_eq</code>, the reference is the proved exact
+    solution. Your solver writes <code>V</code> on its grids; any language.</p>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" id="14">
+  <header><h2>Published cardiac grid studies, re-checked</h2></header>
+  <div class="body">
+    <p class="small">Pathmanathan and Gray (2014), the original paper of the FDA problems, report
+    grid studies of the Chaste code with each mesh halved. Their tables, as published, in
+    <code>grid-convergence</code> certificates:</p>
+<pre class="ok tight"><span class="c">Table III, problem M-1D (exact value 1):</span>
+<span class="okw">OK</span>   observed order ≈ 1.950: observed and formal orders agree within 10%, factor of
+     safety 1.25, Richardson estimate 0.999976; U = 0.003745     <span class="c">(true error 0.00302)</span>
+<span class="c">Table II, conduction velocity, three finest meshes (formal order 1):</span>
+<span class="okw">OK</span>   observed order ≈ 1.474: orders disagree, factor of safety 3; U = 5.4e-5 cm/ms</pre>
+<pre class="no tight"><span class="c">Table II, three coarsest meshes:</span>
+<span class="now">FAIL</span> solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = -2.206724 ≤ 0): the
+     observed order is undefined and Table 8.1 does not apply</pre>
+    <p class="small">The paper itself warns that the physiological problem is not in the
+    asymptotic range; the checker turns that warning into a refusal or a larger factor of
+    safety.</p>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" id="15">
+  <header><h2>Credibility: the maturity model, with checked evidence</h2></header>
+  <div class="body cols">
+    <div class="small">
+      <p>The predictive capability maturity model (Oberkampf and Roy, Section 15.2; Sandia 2007)
+      scores six elements from 0 to 3, in tenths: representation and geometry, physics and
+      material models, code verification, solution verification, validation, uncertainty
+      quantification.</p>
+      <p>The project sets a required level per element. The checker colours each as in Table
+      15.4 and never averages them: <span class="okw">green</span> meets it, yellow short by
+      ≤ 1, pink ≤ 2, <span class="now">red</span> ≤ 3.</p>
+    </div>
+    <div>
+      <div class="box"><h3>Evidence that is itself checked</h3>
+        <p class="small">Code verification: <code>cardiac-ep-convergence</code>.<br>
+        Validation: <code>area-metric</code>.<br>
+        Each listed in the <code>pcmm</code> certificate, each checked on its own.</p></div>
+      <p class="small">NASA-STD-7009B (2024): five capability and six results factors, levels 0–4,
+      against project thresholds: <code>nasa-credibility</code> lists the gaps.</p>
+      <p class="small">Scores are judgements; maturity of the process is not accuracy of the
+      predictions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" id="16">
+  <header><h2>In your research workflow</h2></header>
+  <div class="body">
+    <ul>
+      <li><strong>Write</strong> certificates from your code: Python producers (<code>pip
+        install englib-cert</code>), or one-file helpers for C++, Fortran, Java, Rust and
+        TypeScript.</li>
+      <li><strong>Check</strong> them locally, in the container image, or at every commit with
+        the GitHub Action: a convergence test that fails the build when the order drops.</li>
+      <li><strong>Publish</strong> them with the paper or the data set: a reviewer runs the
+        checker, not your code, and reads what is proved and what is not.</li>
+      <li><strong>Collect</strong> them as evidence of a credibility assessment.</li>
+    </ul>
+    <div class="box"><h3>Worked examples in the repository</h3>
+      <p class="small"><code>examples/python/mesh_study.py</code> (order and GCI),
+      <code>surrogate_bounds.py</code> (neural networks), <code>cardiac_verification.py</code>
+      (FDA problems, area metric, PCMM), <code>cardiac_published_studies.py</code>,
+      <code>validation_comparison.py</code> (V&amp;V 20, NASA-STD-7009B). Guide:
+      <a href="../research-vv.html">research-vv.html</a>.</p></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" id="17">
+  <header><h2>What is proved, and what is not</h2></header>
+  <div class="body">
+    <div class="cols">
+      <div class="box ok"><h3>Proved</h3>
+        <ul class="small">
+          <li>the formulas: observed order, GCI rule, area as an integral, network bounds;</li>
+          <li>that the FDA exact solutions solve their equations;</li>
+          <li>that the reported numbers satisfy the claim, exactly.</li>
+        </ul></div>
+      <div class="box warn"><h3>Not proved</h3>
+        <ul class="small">
+          <li>that the numbers come from your code, for the case described;</li>
+          <li>that the meshes are in the asymptotic range (a GCI is an estimate);</li>
+          <li>that the experiments are relevant, the requirements adequate, the scores fair;</li>
+          <li>that any device or patient model is safe.</li>
+        </ul></div>
+    </div>
+    <p class="small">Every report lists the evidence still needed, so the gap is written down,
+    not hidden.</p>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" id="18">
+  <header><h2>Next steps, and how you can help</h2></header>
+  <div class="body">
+    <ul>
+      <li><strong>Cardiac</strong>: the N-version benchmark of Niederer et al. (2011) and the
+        mechanics benchmark of Land et al. (2015), once their result data are found; the
+        bidomain with bath; quantities of interest (activation times).</li>
+      <li><strong>CFD and multiphysics</strong>: the least-squares GCI of Eça and Hoekstra
+        (2014); exact-solution tests such as the Sedov blast wave; manufactured solutions for
+        coupled problems.</li>
+      <li><strong>Machine learning</strong>: more activations, tighter bounds (linear
+        relaxations), error bounds of surrogates against their reference model.</li>
+      <li><strong>Credibility</strong>: ASME V&amp;V 40, cited clause by clause (the standard
+        is still needed).</li>
+    </ul>
+    <div class="box ok"><strong>Join us</strong>: send a benchmark, a convergence study or a
+    standard you use: we turn it into a checker.
+    <a href="https://github.com/englib-community/Englib">github.com/englib-community/Englib</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="controls" role="navigation" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
+  <span id="counter" aria-live="polite">1 / 18</span>
+  <button type="button" id="next" aria-label="Next slide">Next ›</button>
+  <a href="research-vv.pdf">PDF</a>
+  <a href="./">General slides</a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll("section.slide"));
+  var n = slides.length, cur = 0;
+  var wide = window.matchMedia("(min-width: 900px) and (orientation: landscape)");
+  var root = document.documentElement;
+  var counter = document.getElementById("counter");
+  var prev = document.getElementById("prev"), next = document.getElementById("next");
+
+  slides.forEach(function (s, i) {
+    s.id = String(i + 1);
+    var h = s.querySelector("h1, h2");
+    s.setAttribute("aria-label", "Slide " + (i + 1) + ": " + (h ? h.textContent.trim() : ""));
+    var num = document.createElement("span");
+    num.className = "slidenum";
+    num.textContent = (i + 1) + " / " + n;
+    num.setAttribute("aria-hidden", "true");
+    s.appendChild(num);
+  });
+
+  function fromHash() {
+    var k = parseInt((location.hash || "").replace("#", ""), 10);
+    return (k >= 1 && k <= n) ? k - 1 : 0;
+  }
+  function fit() {
+    var scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 44) / 720);
+    root.style.setProperty("--scale", String(scale));
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === cur); });
+    counter.textContent = (cur + 1) + " / " + n;
+    prev.disabled = cur === 0;
+    next.disabled = cur === n - 1;
+    if (location.hash !== "#" + (cur + 1)) {
+      history.replaceState(null, "", "#" + (cur + 1));
+    }
+  }
+  function mode() {
+    if (wide.matches) {
+      root.classList.add("present");
+      fit();
+      show(fromHash());
+    } else {
+      root.classList.remove("present");
+      slides.forEach(function (s) { s.classList.remove("active"); });
+    }
+  }
+
+  window.addEventListener("resize", function () { if (wide.matches) { fit(); } });
+  if (wide.addEventListener) { wide.addEventListener("change", mode); }
+  else { wide.addListener(mode); }
+  window.addEventListener("hashchange", function () { if (wide.matches) { show(fromHash()); } });
+  prev.addEventListener("click", function () { show(cur - 1); });
+  next.addEventListener("click", function () { show(cur + 1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!wide.matches || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var k = e.key;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) {
+      e.preventDefault(); show(cur + 1);
+    } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) {
+      e.preventDefault(); show(cur - 1);
+    } else if (k === "Home") {
+      e.preventDefault(); show(0);
+    } else if (k === "End") {
+      e.preventDefault(); show(n - 1);
+    }
+  });
+
+  var x0 = null, y0 = null;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!wide.matches || x0 === null) { return; }
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { show(cur + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+
+  // In the column of cards, the address follows the card being read.
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (wide.matches) { return; }
+      entries.forEach(function (en) {
+        if (en.isIntersecting && location.hash !== "#" + en.target.id) {
+          history.replaceState(null, "", "#" + en.target.id);
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    slides.forEach(function (s) { io.observe(s); });
+  }
+
+  window.addEventListener("beforeprint", function () { root.classList.remove("present"); });
+  window.addEventListener("afterprint", mode);
+
+  mode();
+})();
+</script>
+</body>
+</html>
