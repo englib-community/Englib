@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.Elasticity.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -58,6 +59,10 @@ variable {K : Type} [Field K]
 /-- Strain along the stress `s`, with the stresses `t` and `u` across. -/
 def strain (E ν s t u : K) : K := (s - ν * (t + u)) / E
 
+/-- The checker's `strainQ` (over `ℚ`, in `Defs`) is `strain`. -/
+theorem strainQ_eq (E ν s t u : ℚ) :
+    strainQ E ν s t u = strain E ν s t u := rfl
+
 /-- Change of volume. -/
 theorem volume (E ν s t u : K) :
     strain E ν s t u + strain E ν t u s + strain E ν u s t = (1 - 2 * ν) * (s + t + u) / E := by
@@ -76,6 +81,10 @@ theorem stress_eq {E ν s t u : K} (hE : E ≠ 0) (h1 : 1 + ν ≠ 0) (h2 : 1 - 
 /-- Stored energy per unit volume. -/
 def energy (E ν s t u : K) : K :=
   (s * strain E ν s t u + t * strain E ν t u s + u * strain E ν u s t) / 2
+
+/-- The checker's `energyQ` (over `ℚ`, in `Defs`) is `energy`. -/
+theorem energyQ_eq (E ν s t u : ℚ) :
+    energyQ E ν s t u = energy E ν s t u := by simp only [energyQ, energy, strainQ_eq]
 
 variable [LinearOrder K] [IsStrictOrderedRing K]
 

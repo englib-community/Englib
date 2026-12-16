@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Lithography
+public import Englib.Manufacturing.Lithography.Defs
 
 /-!
 # Lithography resolution certificates (JSON)
@@ -29,7 +29,9 @@ Units: nm.
 
 ## Main statements
 
-* `Cert.VerifiedLithographyResolution.prints`: **the feature prints with the depth of focus
+* `Cert.VerifiedLithographyResolution.prints` (in
+  `Englib.Cert.Manufacturing.LithographyResolution.Meaning`): **the feature prints with the depth of
+  focus
   claimed**.
 
 ## Tags
@@ -63,36 +65,28 @@ structure LithographyResolutionLit where
 
 /-- The check: positive aperture, the resolution at most the feature and the depth at least the
 claim. -/
-def LithographyResolutionCheck (k1 k2 w NA F D : ℚ) : Prop :=
-  0 ≤ k1 ∧ 0 < NA ∧ Lithography.resolution k1 w NA ≤ F ∧ D ≤ Lithography.depthOfFocus k2 w NA
+def LithographyResolutionCheck (k1 k2 w NA F D : Rat) : Prop :=
+  0 ≤ k1 ∧ 0 < NA ∧ Lithography.resolutionQ k1 w NA ≤ F ∧ D ≤ Lithography.depthOfFocusQ k2 w NA
 
-instance (k1 k2 w NA F D : ℚ) : Decidable (LithographyResolutionCheck k1 k2 w NA F D) := by
+instance (k1 k2 w NA F D : Rat) : Decidable (LithographyResolutionCheck k1 k2 w NA F D) := by
   unfold LithographyResolutionCheck; infer_instance
 
 /-- A verified `lithography-resolution` certificate. -/
 structure VerifiedLithographyResolution where
   /-- Process factor k₁. -/
-  k1 : ℚ
+  k1 : Rat
   /-- Process factor k₂. -/
-  k2 : ℚ
+  k2 : Rat
   /-- Wavelength (nm). -/
-  w : ℚ
+  w : Rat
   /-- Numerical aperture. -/
-  NA : ℚ
+  NA : Rat
   /-- Feature size to print (nm). -/
-  F : ℚ
+  F : Rat
   /-- Smallest depth of focus claimed (nm). -/
-  D : ℚ
+  D : Rat
   /-- **Proof** of the check. -/
   ok : LithographyResolutionCheck k1 k2 w NA F D
-
-/-- **The feature prints with the depth of focus claimed**, and any shorter wavelength resolves
-it. -/
-theorem VerifiedLithographyResolution.prints (V : VerifiedLithographyResolution) {w' : ℚ}
-    (h : w' ≤ V.w) :
-    Lithography.resolution V.k1 w' V.NA ≤ V.F ∧ V.D ≤ Lithography.depthOfFocus V.k2 V.w V.NA := by
-  obtain ⟨hk, hNA, hF, hD⟩ := V.ok
-  exact ⟨(Lithography.resolution_mono hk hNA h).trans hF, hD⟩
 
 /-- Validate a raw `lithography-resolution` certificate. -/
 def verifyLithographyResolution (cert : LithographyResolutionLit) :
@@ -112,10 +106,10 @@ def verifyLithographyResolution (cert : LithographyResolutionLit) :
   else
     unless decide (0 ≤ k1) do throw "k1: must not be negative"
     unless decide (0 < NA) do throw "aperture: must be positive"
-    unless decide (Lithography.resolution k1 w NA ≤ F) do
-      throw s!"resolution: {showShort (Lithography.resolution k1 w NA)} nm, larger than the \
+    unless decide (Lithography.resolutionQ k1 w NA ≤ F) do
+      throw s!"resolution: {showShort (Lithography.resolutionQ k1 w NA)} nm, larger than the \
         {showShort F} nm feature"
-    throw s!"depth of focus: {showShort (Lithography.depthOfFocus k2 w NA)} nm, less than the \
+    throw s!"depth of focus: {showShort (Lithography.depthOfFocusQ k2 w NA)} nm, less than the \
       {showShort D} nm claimed"
 
 /-- Parse a JSON string and `verifyLithographyResolution` it. -/
@@ -139,7 +133,7 @@ open Englib.Run Englib.Cert
 def checkLithographyResolution : KindCheck := .simple fun contents => do
   let V ← verifyLithographyResolutionJson contents
   pure ("prints",
-    s!"  (resolution {showShort (Lithography.resolution V.k1 V.w V.NA)} nm; ",
+    s!"  (resolution {showShort (Lithography.resolutionQ V.k1 V.w V.NA)} nm; ",
     ["the Rayleigh scaling with process factors k₁, k₂ measured for this process and resist",
       "overlay, line edge roughness and dose are other checks"])
 

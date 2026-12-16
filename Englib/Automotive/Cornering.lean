@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Cornering.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -54,8 +55,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- The tyres hold at the speed `v` in a curve of radius `r`: grip `μ`, gravity `g`. -/
 def Grips (μ g r v : K) : Prop := v ^ 2 ≤ μ * g * r
 
+/-- The checker's `GripsQ` (over `ℚ`, in `Defs`) is `Grips`. -/
+theorem GripsQ_eq (μ g r v : ℚ) :
+    GripsQ μ g r v = Grips μ g r v := rfl
+
 /-- The car does not tip: centre of mass at the height `h`, wheels `b` apart. -/
 def Upright (g r b h v : K) : Prop := v ^ 2 * h ≤ g * r * (b / 2)
+
+/-- The checker's `UprightQ` (over `ℚ`, in `Defs`) is `Upright`. -/
+theorem UprightQ_eq (g r b h v : ℚ) :
+    UprightQ g r b h v = Upright g r b h v := rfl
 
 /-- **A wider curve also holds.** -/
 theorem Grips.wider {μ g r r' v : K} (h : Grips μ g r v) (hμ : 0 ≤ μ * g) (hr : r ≤ r') :

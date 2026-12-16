@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Grade
+public import Englib.Automotive.Grade.Defs
 
 /-!
 # Grade certificates (JSON)
@@ -27,7 +27,7 @@ takes the sine of the angle as the grade).
 
 ## Main statements
 
-* `Cert.VerifiedGrade.climbs`: **`s ≤ F / (m g) − f`**.
+* `Cert.VerifiedGrade.climbs` (in `Englib.Cert.Automotive.Grade.Meaning`): **`s ≤ F / (m g) − f`**.
 
 ## Tags
 
@@ -59,26 +59,22 @@ structure GradeLit where
 /-- A verified `grade` certificate. -/
 structure VerifiedGrade where
   /-- Mass (kg). -/
-  m : ℚ
+  m : Rat
   /-- Gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Rolling coefficient. -/
-  f : ℚ
+  f : Rat
   /-- Grade (rise over run). -/
-  s : ℚ
+  s : Rat
   /-- Force at the wheels (N). -/
-  F : ℚ
+  F : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < m * g ∧ Grade.force m g f s ≤ F
-
-/-- **The grade is at most `F / (m g) − f`.** -/
-theorem VerifiedGrade.climbs (V : VerifiedGrade) : V.s ≤ V.F / (V.m * V.g) - V.f :=
-  (Grade.climbs_iff V.ok.1).1 V.ok.2
+  ok : 0 < m * g ∧ Grade.forceQ m g f s ≤ F
 
 /-- The force needed to climb as a function of mass, rolling coefficient and grade, and those
 inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def gradeModel (m g f s : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => Grade.force (xs.getD 0 0) g (xs.getD 1 0) (xs.getD 2 0),
+def gradeModel (m g f s : Rat) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => Grade.forceQ (xs.getD 0 0) g (xs.getD 1 0) (xs.getD 2 0),
     #[("mass", m), ("rolling coefficient", f), ("grade", s)])
 
 /-- Validate a raw `grade` certificate. -/
@@ -90,13 +86,13 @@ def verifyGrade (c : GradeLit) : Except String VerifiedGrade := do
   let f := c.rolling.toRat
   let s := c.grade.toRat
   let F := c.force.toRat
-  if h : 0 < m * g ∧ Grade.force m g f s ≤ F then
+  if h : 0 < m * g ∧ Grade.forceQ m g f s ≤ F then
     pure ⟨m, g, f, s, F, h⟩
   else
     unless decide (0 < m * g) do throw "mass, gravity: must be positive"
     let (fm, xs) := gradeModel m g f s
-    throw s!"climbing needs {showDecUp (Grade.force m g f s) 0} N, but only {showDec F 0} N are \
-      available{beyondText (Grade.force m g f s) F}.{adviseFail fm xs F true}"
+    throw s!"climbing needs {showDecUp (Grade.forceQ m g f s) 0} N, but only {showDec F 0} N are \
+      available{beyondText (Grade.forceQ m g f s) F}.{adviseFail fm xs F true}"
 
 /-- Parse a JSON string and `verifyGrade` it. -/
 def verifyGradeJson (s : String) : Except String VerifiedGrade := do

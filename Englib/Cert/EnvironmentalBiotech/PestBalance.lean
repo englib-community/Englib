@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.PredatorPrey
+public import Englib.EnvironmentalBiotech.PredatorPrey.Defs
 
 /-!
 # Biological control balance certificates (JSON)
@@ -28,7 +28,8 @@ Units: per time for the rates; pests per area for the level.
 
 ## Main statements
 
-* `Cert.VerifiedPestBalance.balance`: **at the balance point the pest is at most at the level
+* `Cert.VerifiedPestBalance.balance` (in `Englib.Cert.EnvironmentalBiotech.PestBalance.Meaning`):
+  **at the balance point the pest is at most at the level
   claimed**.
 
 ## Tags
@@ -59,34 +60,26 @@ structure PestBalanceLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `d / (c b)` at most the claim. -/
-def PestBalanceCheck (a b cv d P : ℚ) : Prop :=
-  0 ≤ a ∧ 0 ≤ d ∧ 0 < b ∧ 0 < cv ∧ PredatorPrey.pestStar b cv d ≤ P
+def PestBalanceCheck (a b cv d P : Rat) : Prop :=
+  0 ≤ a ∧ 0 ≤ d ∧ 0 < b ∧ 0 < cv ∧ PredatorPrey.pestStarQ b cv d ≤ P
 
-instance (a b cv d P : ℚ) : Decidable (PestBalanceCheck a b cv d P) := by
+instance (a b cv d P : Rat) : Decidable (PestBalanceCheck a b cv d P) := by
   unfold PestBalanceCheck; infer_instance
 
 /-- A verified `pest-balance` certificate. -/
 structure VerifiedPestBalance where
   /-- Growth rate of the pest. -/
-  a : ℚ
+  a : Rat
   /-- Attack rate of the enemy. -/
-  b : ℚ
+  b : Rat
   /-- Conversion of prey into enemies. -/
-  cv : ℚ
+  cv : Rat
   /-- Death rate of the enemy. -/
-  d : ℚ
+  d : Rat
   /-- Largest pest level claimed. -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : PestBalanceCheck a b cv d P
-
-/-- **At the balance point neither population changes, and the pest is at most at the level
-claimed**, with this conversion and any better one. -/
-theorem VerifiedPestBalance.balance (V : VerifiedPestBalance) {c' : ℚ} (h : V.cv ≤ c') :
-    PredatorPrey.dx V.a V.b (PredatorPrey.pestStar V.b V.cv V.d)
-        (PredatorPrey.enemyStar V.a V.b) = 0 ∧ PredatorPrey.pestStar V.b c' V.d ≤ V.P :=
-  ⟨(PredatorPrey.balance V.a V.d V.ok.2.2.1.ne' V.ok.2.2.2.1.ne').1,
-    (PredatorPrey.pestStar_anti V.ok.2.1 V.ok.2.2.1 V.ok.2.2.2.1 h).trans V.ok.2.2.2.2⟩
 
 /-- Validate a raw `pest-balance` certificate. -/
 def verifyPestBalance (cert : PestBalanceLit) : Except String VerifiedPestBalance := do
@@ -103,7 +96,7 @@ def verifyPestBalance (cert : PestBalanceLit) : Except String VerifiedPestBalanc
   else
     unless decide (0 ≤ a ∧ 0 ≤ d) do throw "growth, death: must not be negative"
     unless decide (0 < b ∧ 0 < cv) do throw "attack, conversion: must be positive"
-    throw s!"pest: {showShort (PredatorPrey.pestStar b cv d)} at balance, above the {showShort P} \
+    throw s!"pest: {showShort (PredatorPrey.pestStarQ b cv d)} at balance, above the {showShort P} \
       claimed"
 
 /-- Parse a JSON string and `verifyPestBalance` it. -/
@@ -127,7 +120,7 @@ open Englib.Run Englib.Cert
 def checkPestBalance : KindCheck := .simple fun contents => do
   let V ← verifyPestBalanceJson contents
   pure ("pest-held",
-    s!"  (pest at {showShort (PredatorPrey.pestStar V.b V.cv V.d)}; ",
+    s!"  (pest at {showShort (PredatorPrey.pestStarQ V.b V.cv V.d)}; ",
     ["Lotka-Volterra: the populations cycle around the balance point rather than settle",
       "one pest, one enemy, no refuges or other prey"])
 

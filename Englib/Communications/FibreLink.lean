@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.FibreLink.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 connector loss `S` (dB). -/
 def received (P α L S : K) : K := P - α * L - S
 
+/-- The checker's `receivedQ` (over `ℚ`, in `Defs`) is `received`. -/
+theorem receivedQ_eq (P α L S : ℚ) :
+    receivedQ P α L S = received P α L S := rfl
+
 /-- Longest link (km) for a sensitivity `s` and a margin `m` (dB). -/
 def maxLength (P α S s m : K) : K := (P - S - s - m) / α
+
+/-- The checker's `maxLengthQ` (over `ℚ`, in `Defs`) is `maxLength`. -/
+theorem maxLengthQ_eq (P α S s m : ℚ) :
+    maxLengthQ P α S s m = maxLength P α S s m := rfl
 
 /-- **The link works exactly when it is no longer than `maxLength`.** -/
 theorem works_iff {P α L S s m : K} (hα : 0 < α) :

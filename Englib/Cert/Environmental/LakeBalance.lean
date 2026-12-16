@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.LakeBalance
+public import Englib.Environmental.LakeBalance.Defs
 
 /-!
 # Lake pollutant balance certificates (JSON)
@@ -27,7 +27,8 @@ Units: g/day, m³/day, 1/day, m³, g/m³.
 
 ## Main statements
 
-* `Cert.VerifiedLakeBalance.within`: **the lake settles at most at the concentration claimed**.
+* `Cert.VerifiedLakeBalance.within` (in `Englib.Cert.Environmental.LakeBalance.Meaning`): **the lake
+  settles at most at the concentration claimed**.
 
 ## Tags
 
@@ -57,32 +58,26 @@ structure LakeBalanceLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the concentration at most the claim. -/
-def LakeBalanceCheck (W Q k Vl C : ℚ) : Prop :=
-  0 ≤ W ∧ 0 ≤ Vl ∧ 0 < Q + k * Vl ∧ LakeBalance.concentration W Q k Vl ≤ C
+def LakeBalanceCheck (W Q k Vl C : Rat) : Prop :=
+  0 ≤ W ∧ 0 ≤ Vl ∧ 0 < Q + k * Vl ∧ LakeBalance.concentrationQ W Q k Vl ≤ C
 
-instance (W Q k Vl C : ℚ) : Decidable (LakeBalanceCheck W Q k Vl C) := by
+instance (W Q k Vl C : Rat) : Decidable (LakeBalanceCheck W Q k Vl C) := by
   unfold LakeBalanceCheck; infer_instance
 
 /-- A verified `lake-balance` certificate. -/
 structure VerifiedLakeBalance where
   /-- Pollutant load (g/day). -/
-  W : ℚ
+  W : Rat
   /-- Outflow (m³/day). -/
-  Q : ℚ
+  Q : Rat
   /-- Decay rate (1/day). -/
-  k : ℚ
+  k : Rat
   /-- Lake volume (m³). -/
-  Vl : ℚ
+  Vl : Rat
   /-- Largest concentration claimed (g/m³). -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : LakeBalanceCheck W Q k Vl C
-
-/-- **The lake settles at most at the concentration claimed**, and so with faster decay. -/
-theorem VerifiedLakeBalance.within (V : VerifiedLakeBalance) {k' : ℚ} (h : V.k ≤ k') :
-    LakeBalance.concentration V.W V.Q k' V.Vl ≤ V.C := by
-  obtain ⟨hW, hV, hp, hC⟩ := V.ok
-  exact (LakeBalance.concentration_anti hW hV hp h).trans hC
 
 /-- Validate a raw `lake-balance` certificate. -/
 def verifyLakeBalance (cert : LakeBalanceLit) : Except String VerifiedLakeBalance := do
@@ -99,7 +94,7 @@ def verifyLakeBalance (cert : LakeBalanceLit) : Except String VerifiedLakeBalanc
   else
     unless decide (0 ≤ W ∧ 0 ≤ Vl) do throw "load, volume: must not be negative"
     unless decide (0 < Q + k * Vl) do throw "outflow, decay: Q + k V must be positive"
-    let got := LakeBalance.concentration W Q k Vl
+    let got := LakeBalance.concentrationQ W Q k Vl
     throw s!"concentration: {showShort got} g/m³, above the {showShort C} claimed{beyondText got C}"
 
 /-- Parse a JSON string and `verifyLakeBalance` it. -/
@@ -123,7 +118,7 @@ open Englib.Run Englib.Cert
 def checkLakeBalance : KindCheck := .simple fun contents => do
   let V ← verifyLakeBalanceJson contents
   pure ("within",
-    s!"  ({showShort (LakeBalance.concentration V.W V.Q V.k V.Vl)} g/m³; ",
+    s!"  ({showShort (LakeBalance.concentrationQ V.W V.Q V.k V.Vl)} g/m³; ",
     ["steady state of one mixed tank: stratification and sediments need more boxes",
       "the limit compared with comes from the water quality standard that applies"])
 

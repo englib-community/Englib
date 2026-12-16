@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.Bragg
+public import Englib.Nanotechnology.Bragg.Defs
 
 /-!
 # Bragg mirror certificates (JSON)
@@ -26,7 +26,8 @@ Units: nm for the wavelength and the thicknesses; the refractive indices at that
 
 ## Main statements
 
-* `Cert.VerifiedBragg.quarter_wave`: **every layer has optical thickness `w / 4`**.
+* `Cert.VerifiedBragg.quarter_wave` (in `Englib.Cert.Nanotechnology.Bragg.Meaning`): **every layer
+  has optical thickness `w / 4`**.
 
 ## Tags
 
@@ -54,20 +55,15 @@ structure BraggLit where
 /-- A verified Bragg mirror certificate. -/
 structure VerifiedBragg where
   /-- Number of layers. -/
-  k : ℕ
+  k : Nat
   /-- Wavelength. -/
-  w : ℚ
+  w : Rat
   /-- Indices. -/
-  n : Fin k → ℚ
+  n : Fin k → Rat
   /-- Thicknesses. -/
-  t : Fin k → ℚ
+  t : Fin k → Rat
   /-- **Proof** of the check. -/
-  ok : 0 < w ∧ ∀ i, 0 < n i ∧ t i = Bragg.thickness w (n i)
-
-/-- **Every layer has optical thickness `w / 4`.** -/
-theorem VerifiedBragg.quarter_wave (V : VerifiedBragg) (i : Fin V.k) : V.n i * V.t i = V.w / 4 := by
-  rw [(V.ok.2 i).2]
-  exact Bragg.optical V.w (V.ok.2 i).1.ne'
+  ok : 0 < w ∧ ∀ i, 0 < n i ∧ t i = Bragg.thicknessQ w (n i)
 
 /-- Validate a raw `bragg` certificate. -/
 def verifyBragg (c : BraggLit) : Except String VerifiedBragg := do
@@ -78,16 +74,16 @@ def verifyBragg (c : BraggLit) : Except String VerifiedBragg := do
   checkVector "index" c.index k
   checkVector "thickness" c.thickness k
   let w := c.wavelength.toRat
-  let n : Fin k → ℚ := fun i => vecEntry c.index i
-  let t : Fin k → ℚ := fun i => vecEntry c.thickness i
-  if h : 0 < w ∧ ∀ i, 0 < n i ∧ t i = Bragg.thickness w (n i) then pure ⟨k, w, n, t, h⟩
+  let n : Fin k → Rat := fun i => vecEntry c.index i
+  let t : Fin k → Rat := fun i => vecEntry c.thickness i
+  if h : 0 < w ∧ ∀ i, 0 < n i ∧ t i = Bragg.thicknessQ w (n i) then pure ⟨k, w, n, t, h⟩
   else
     unless decide (0 < w) do throw "wavelength: must be positive"
     for i in List.finRange k do
       unless decide (0 < n i) do throw s!"layer {i.val + 1}: the index must be positive"
-      unless decide (t i = Bragg.thickness w (n i)) do
+      unless decide (t i = Bragg.thicknessQ w (n i)) do
         throw s!"layer {i.val + 1}: thickness {showDec (t i) 3} nm, a quarter wave is {
-          showDec (Bragg.thickness w (n i)) 3} nm"
+          showDec (Bragg.thicknessQ w (n i)) 3} nm"
     throw "a layer fails the check"
 
 /-- Parse a JSON string and `verifyBragg` it. -/

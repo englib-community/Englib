@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.Quantizer
+public import Englib.Electronics.Quantizer.Defs
 
 /-!
 # ADC resolution certificates (JSON)
@@ -28,7 +28,8 @@ Units: the unit of the full scale (V).
 
 ## Main statements
 
-* `Cert.VerifiedAdcResolution.step_le`: **the step is at most the claim**, and every reading is
+* `Cert.VerifiedAdcResolution.step_le` (in `Englib.Cert.Electronics.AdcResolution.Meaning`): **the
+  step is at most the claim**, and every reading is
   within one step.
 
 ## Tags
@@ -55,35 +56,22 @@ structure AdcResolutionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive full scale and `F / 2ᵇ ≤ q`. -/
-def AdcResolutionCheck (F : ℚ) (b : ℕ) (q : ℚ) : Prop :=
+def AdcResolutionCheck (F : Rat) (b : Nat) (q : Rat) : Prop :=
   0 < F ∧ Quantizer.lsb F b ≤ q
 
-instance (F : ℚ) (b : ℕ) (q : ℚ) : Decidable (AdcResolutionCheck F b q) := by
+instance (F : Rat) (b : Nat) (q : Rat) : Decidable (AdcResolutionCheck F b q) := by
   unfold AdcResolutionCheck; infer_instance
 
 /-- A verified `adc-resolution` certificate. -/
 structure VerifiedAdcResolution where
   /-- Full scale. -/
-  F : ℚ
+  F : Rat
   /-- Number of bits. -/
-  b : ℕ
+  b : Nat
   /-- Largest step claimed. -/
-  q : ℚ
+  q : Rat
   /-- **Proof** of the check. -/
   ok : AdcResolutionCheck F b q
-
-/-- **The step is at most the claim** with these bits and any more, and every reading is within
-one step below the input. -/
-theorem VerifiedAdcResolution.step_le (V : VerifiedAdcResolution) {c : ℕ} (h : V.b ≤ c) (x : ℚ) :
-    Quantizer.lsb V.F c ≤ V.q ∧
-      0 ≤ x - Quantizer.code x (Quantizer.lsb V.F V.b) * Quantizer.lsb V.F V.b ∧
-      x - Quantizer.code x (Quantizer.lsb V.F V.b) * Quantizer.lsb V.F V.b < V.q := by
-  obtain ⟨hF, hq⟩ := V.ok
-  have hl : 0 < Quantizer.lsb V.F V.b := by unfold Quantizer.lsb; positivity
-  obtain ⟨e0, e1⟩ := Quantizer.error_bounds (V := x) hl
-  refine ⟨le_trans ?_ hq, e0, e1.trans_le hq⟩
-  unfold Quantizer.lsb
-  exact div_le_div_of_nonneg_left hF.le (by positivity) (pow_le_pow_right₀ (by norm_num) h)
 
 /-- Validate a raw `adc-resolution` certificate. -/
 def verifyAdcResolution (cert : AdcResolutionLit) : Except String VerifiedAdcResolution := do

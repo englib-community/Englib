@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Portfolio.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Variance of the portfolio: share `w`, volatilities `s₁`, `s₂`, correlation `ρ`. -/
 def variance (w s₁ s₂ ρ : K) : K :=
   w ^ 2 * s₁ ^ 2 + (1 - w) ^ 2 * s₂ ^ 2 + 2 * w * (1 - w) * ρ * s₁ * s₂
+
+/-- The checker's `varianceQ` (over `ℚ`, in `Defs`) is `variance`. -/
+theorem varianceQ_eq (w s₁ s₂ ρ : ℚ) :
+    varianceQ w s₁ s₂ ρ = variance w s₁ s₂ ρ := rfl
 
 /-- **Diversification never adds risk**: the variance is at most that of the weighted
 volatility. -/

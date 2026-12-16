@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.SpaceCharge.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Current density (A/m²): permittivity `ε`, mobility `μ`, voltage `V`, thickness `L`. -/
 def current (ε μ V L : K) : K := 9 / 8 * ε * μ * V ^ 2 / L ^ 3
 
+/-- The checker's `currentQ` (over `ℚ`, in `Defs`) is `current`. -/
+theorem currentQ_eq (ε μ V L : ℚ) :
+    currentQ ε μ V L = current ε μ V L := rfl
+
 /-- Mobility from the measured current density `J`. -/
 def mobility (J ε V L : K) : K := 8 * J * L ^ 3 / (9 * ε * V ^ 2)
+
+/-- The checker's `mobilityQ` (over `ℚ`, in `Defs`) is `mobility`. -/
+theorem mobilityQ_eq (J ε V L : ℚ) :
+    mobilityQ J ε V L = mobility J ε V L := rfl
 
 /-- **Twice as thick, eight times less current.** -/
 theorem current_double (ε μ V : K) {L : K} (hL : L ≠ 0) :

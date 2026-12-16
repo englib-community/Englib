@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Curvature
+public import Englib.Geomatic.Curvature.Defs
 
 /-!
 # Levelling curvature correction certificates (JSON)
@@ -29,7 +29,8 @@ Units: m.
 
 ## Main statements
 
-* `Cert.VerifiedCurvatureCorrection.within`: **the correction is at most the value claimed**.
+* `Cert.VerifiedCurvatureCorrection.within` (in `Englib.Cert.Geomatic.CurvatureCorrection.Meaning`):
+  **the correction is at most the value claimed**.
 
 ## Tags
 
@@ -57,30 +58,24 @@ structure CurvatureCorrectionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `k ≤ 1`, positive radius, sight not negative, correction at most the claim. -/
-def CurvatureCorrectionCheck (kr d R c : ℚ) : Prop :=
-  kr ≤ 1 ∧ 0 < R ∧ 0 ≤ d ∧ Curvature.correction kr d R ≤ c
+def CurvatureCorrectionCheck (kr d R c : Rat) : Prop :=
+  kr ≤ 1 ∧ 0 < R ∧ 0 ≤ d ∧ Curvature.correctionQ kr d R ≤ c
 
-instance (kr d R c : ℚ) : Decidable (CurvatureCorrectionCheck kr d R c) := by
+instance (kr d R c : Rat) : Decidable (CurvatureCorrectionCheck kr d R c) := by
   unfold CurvatureCorrectionCheck; infer_instance
 
 /-- A verified `curvature-correction` certificate. -/
 structure VerifiedCurvatureCorrection where
   /-- Refraction coefficient. -/
-  kr : ℚ
+  kr : Rat
   /-- Sight length (m). -/
-  d : ℚ
+  d : Rat
   /-- Earth radius (m). -/
-  R : ℚ
+  R : Rat
   /-- Largest correction claimed (m). -/
-  c : ℚ
+  c : Rat
   /-- **Proof** of the check. -/
   ok : CurvatureCorrectionCheck kr d R c
-
-/-- **The correction is at most the value claimed**, for this sight and any shorter one. -/
-theorem VerifiedCurvatureCorrection.within (V : VerifiedCurvatureCorrection) {d' : ℚ}
-    (h0 : 0 ≤ d') (h : d' ≤ V.d) : Curvature.correction V.kr d' V.R ≤ V.c := by
-  obtain ⟨hk, hR, _, hc⟩ := V.ok
-  exact (Curvature.correction_mono hk hR h0 h).trans hc
 
 /-- Validate a raw `curvature-correction` certificate. -/
 def verifyCurvatureCorrection (cert : CurvatureCorrectionLit) :
@@ -97,7 +92,7 @@ def verifyCurvatureCorrection (cert : CurvatureCorrectionLit) :
   else
     unless decide (kr ≤ 1) do throw "refraction: at most 1"
     unless decide (0 < R ∧ 0 ≤ d) do throw "radius, distance: must be positive"
-    throw s!"correction: {showShort (Curvature.correction kr d R)} m, above the {showShort c} m \
+    throw s!"correction: {showShort (Curvature.correctionQ kr d R)} m, above the {showShort c} m \
       claimed. Shorter sights reduce it"
 
 /-- Parse a JSON string and `verifyCurvatureCorrection` it. -/
@@ -121,7 +116,7 @@ open Englib.Run Englib.Cert
 def checkCurvatureCorrection : KindCheck := .simple fun contents => do
   let V ← verifyCurvatureCorrectionJson contents
   pure ("within",
-    s!"  ({showShort (Curvature.correction V.kr V.d V.R)} m; ",
+    s!"  ({showShort (Curvature.correctionQ V.kr V.d V.R)} m; ",
     ["a spherical Earth and small angles",
       "the refraction coefficient changes with the weather"])
 

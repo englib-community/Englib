@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.MassSensor
+public import Englib.Nanotechnology.MassSensor.Defs
 public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -30,7 +30,8 @@ Units: N/m, Hz, Hz, kg, kg.
 
 ## Main statements
 
-* `Cert.VerifiedMassSensor.mass_mem`: **the added mass is between the two values**.
+* `Cert.VerifiedMassSensor.mass_mem` (in `Englib.Cert.Nanotechnology.MassSensor.Meaning`): **the
+  added mass is between the two values**.
 
 ## Tags
 
@@ -60,83 +61,37 @@ structure MassSensorLit where
   deriving FromJson, ToJson, Repr
 
 /-- A lower bound of `π` (Mathlib's `Real.pi_gt_d6`). -/
-def sensorPiLo : ℚ := 3141592 / 1000000
+def sensorPiLo : Rat := 3141592 / 1000000
 
 /-- An upper bound of `π` (Mathlib's `Real.pi_lt_d6`). -/
-def sensorPiHi : ℚ := 3141593 / 1000000
+def sensorPiHi : Rat := 3141593 / 1000000
 
 /-- `k / (4 f²) (1/f₁² − 1/f₀²)` without the `π²`: the added mass is this over `π²`. -/
-def sensorCore (k f0 f1 : ℚ) : ℚ := k / 4 * (1 / f1 ^ 2 - 1 / f0 ^ 2)
-
-/-- The real added mass, read from the frequencies in Hz. -/
-noncomputable def sensorMass (k f0 f1 : ℚ) : ℝ :=
-  MassSensor.added (k : ℝ) ((2 * Real.pi * f1) ^ 2) ((2 * Real.pi * f0) ^ 2)
-
-/-- The added mass is the core over `π²`. -/
-lemma sensorMass_eq (k f0 f1 : ℚ) :
-    sensorMass k f0 f1 = (sensorCore k f0 f1 : ℝ) / Real.pi ^ 2 := by
-  have : Real.pi ≠ 0 := Real.pi_pos.ne'
-  unfold sensorMass sensorCore MassSensor.added
-  push_cast
-  rcases eq_or_ne (f0 : ℝ) 0 with h0 | h0 <;> rcases eq_or_ne (f1 : ℝ) 0 with h1 | h1 <;>
-    simp [h0, h1] <;> field_simp <;> ring
+def sensorCore (k f0 f1 : Rat) : Rat := k / 4 * (1 / f1 ^ 2 - 1 / f0 ^ 2)
 
 /-- The check: positive stiffness, the frequency lower after than before, and the bounds of the
 added mass from both bounds of `π` within the claim. -/
-def MassSensorCheck (k f0 f1 lo hi : ℚ) : Prop :=
+def MassSensorCheck (k f0 f1 lo hi : Rat) : Prop :=
   0 < k ∧ 0 < f1 ∧ f1 ≤ f0 ∧ lo * sensorPiHi ^ 2 ≤ sensorCore k f0 f1 ∧
     sensorCore k f0 f1 ≤ hi * sensorPiLo ^ 2
 
-instance (k f0 f1 lo hi : ℚ) : Decidable (MassSensorCheck k f0 f1 lo hi) := by
+instance (k f0 f1 lo hi : Rat) : Decidable (MassSensorCheck k f0 f1 lo hi) := by
   unfold MassSensorCheck; infer_instance
 
 /-- A verified `mass-sensor` certificate. -/
 structure VerifiedMassSensor where
   /-- Effective stiffness (N/m). -/
-  k : ℚ
+  k : Rat
   /-- Frequency before (Hz). -/
-  f0 : ℚ
+  f0 : Rat
   /-- Frequency after (Hz). -/
-  f1 : ℚ
+  f1 : Rat
   /-- Smallest added mass claimed (kg). -/
-  lo : ℚ
+  lo : Rat
   /-- Largest added mass claimed (kg). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : MassSensorCheck k f0 f1 lo hi
-
-/-- **The added mass is between the two values.** -/
-theorem VerifiedMassSensor.mass_mem (V : VerifiedMassSensor) :
-    (V.lo : ℝ) ≤ sensorMass V.k V.f0 V.f1 ∧ sensorMass V.k V.f0 V.f1 ≤ V.hi := by
-  obtain ⟨hk, hf1, hf, hlo, hhi⟩ := V.ok
-  have pl : (sensorPiLo : ℝ) < Real.pi := by
-    have := Real.pi_gt_d6
-    simp only [sensorPiLo]; push_cast; linarith
-  have ph : Real.pi < (sensorPiHi : ℝ) := by
-    have := Real.pi_lt_d6
-    simp only [sensorPiHi]; push_cast; linarith
-  have p0 : (0 : ℝ) < sensorPiLo := by simp only [sensorPiLo]; norm_num
-  have hc : (0 : ℚ) ≤ sensorCore V.k V.f0 V.f1 := by
-    unfold sensorCore
-    have : 1 / V.f0 ^ 2 ≤ 1 / V.f1 ^ 2 :=
-      one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ hf1.le hf 2)
-    have : (0 : ℚ) ≤ V.k / 4 := by positivity
-    nlinarith
-  have hc' : (0 : ℝ) ≤ (sensorCore V.k V.f0 V.f1 : ℝ) := by exact_mod_cast hc
-  have hlo' : (V.lo : ℝ) * sensorPiHi ^ 2 ≤ sensorCore V.k V.f0 V.f1 := by exact_mod_cast hlo
-  have hhi' : (sensorCore V.k V.f0 V.f1 : ℝ) ≤ V.hi * sensorPiLo ^ 2 := by exact_mod_cast hhi
-  have hp : (0 : ℝ) < Real.pi ^ 2 := by positivity
-  rw [sensorMass_eq]
-  constructor
-  · rw [le_div_iff₀ hp]
-    rcases le_or_gt (V.lo : ℝ) 0 with hl | hl
-    · nlinarith
-    · nlinarith [pow_le_pow_left₀ Real.pi_pos.le ph.le 2]
-  · rw [div_le_iff₀ hp]
-    have : (0 : ℝ) ≤ V.hi := by
-      have := sq_nonneg (sensorPiLo : ℝ)
-      nlinarith [pow_pos p0 2]
-    nlinarith [pow_le_pow_left₀ p0.le pl.le 2]
 
 /-- Validate a raw `mass-sensor` certificate. -/
 def verifyMassSensor (c : MassSensorLit) : Except String VerifiedMassSensor := do

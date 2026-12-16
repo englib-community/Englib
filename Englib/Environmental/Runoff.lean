@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.Runoff.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -60,6 +62,10 @@ open Finset
 
 /-- Area-weighted runoff coefficient `∑ Cⱼ Aⱼ / ∑ Aⱼ`. -/
 def composite {n : ℕ} (C A : Fin n → K) : K := (∑ j, C j * A j) / ∑ j, A j
+
+/-- The checker's `compositeQ` (over `ℚ`, in `Defs`) is `composite`. -/
+theorem compositeQ_eq {n : ℕ} (C A : Fin n → ℚ) :
+    compositeQ C A = composite C A := by simp only [compositeQ, composite, Fin.sum_ofFn]
 
 /-- **The composite coefficient is at most any upper bound `c` of the coefficients.** -/
 theorem composite_le {n : ℕ} {C A : Fin n → K} {c : K} (hA : ∀ j, 0 ≤ A j)

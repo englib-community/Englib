@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.Lighting.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Data.Rat.Floor
@@ -54,9 +55,6 @@ ANZSRC 2020 `330201`
 namespace Englib
 
 namespace Lighting
-
-/-- Mean illuminance (lux) of `N` luminaires. -/
-def illuminance (N : ℕ) (Φ U M A : ℚ) : ℚ := N * Φ * U * M / A
 
 /-- Number of luminaires. -/
 def count (E A Φ U M : ℚ) : ℕ := ⌈E * A / (Φ * U * M)⌉₊

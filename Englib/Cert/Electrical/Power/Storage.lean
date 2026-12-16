@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Power.Storage
+public import Englib.Electrical.Power.Storage.Defs
 
 /-!
 # Storage certificates (JSON)
@@ -25,7 +25,8 @@ A `storage` certificate claims that solar panels, a battery and bought energy me
 
 ## Main statements
 
-* `Cert.VerifiedStorage.supplied`, `level_mem`: what is proved.
+* `Cert.VerifiedStorage.supplied` (in `Englib.Cert.Electrical.Power.Storage.Meaning`), `level_mem`:
+  what is proved.
 
 ## Implementation notes
 
@@ -86,16 +87,6 @@ structure VerifiedStorage where
   plant : Storage.Plant
   /-- **Proof** of the check. -/
   ok : plant.Check
-
-/-- **The demand is met at every step**, if the forecasts are cautious. -/
-theorem VerifiedStorage.supplied (V : VerifiedStorage) {h : Storage.Hour}
-    (hm : h ∈ V.plant.hours) {sun need : ℚ} (hs : h.solar ≤ sun) (hn : need ≤ h.demand) :
-    need + h.charge ≤ sun + h.bought + h.discharge := Storage.Plant.supplied V.ok hm hs hn
-
-/-- **Never below the reserve, never overfull.** -/
-theorem VerifiedStorage.level_mem (V : VerifiedStorage) (m : ℕ) :
-    V.plant.reserve ≤ V.plant.after m ∧ V.plant.after m ≤ V.plant.capacity :=
-  Storage.Plant.level_mem V.ok m
 
 /-- Validate a raw `storage` certificate. -/
 def verifyStorage (c : StorageLit) : Except String VerifiedStorage := do

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.Egress.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- People served by a total exit width `W` at `w` per person: `W / w`. -/
 def capacity (W w : K) : K := W / w
+
+/-- The checker's `capacityQ` (over `ℚ`, in `Defs`) is `capacity`. -/
+theorem capacityQ_eq (W w : ℚ) :
+    capacityQ W w = capacity W w := rfl
 
 /-- **Enough for `P` people exactly when `P w ≤ W`.** -/
 theorem enough_iff {W w P : K} (hw : 0 < w) : P ≤ capacity W w ↔ P * w ≤ W :=

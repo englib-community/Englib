@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.EnergyPayback.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Payback time (years): embodied energy `Ein`, yearly output `Ey`. -/
 def payback (Ein Ey : K) : K := Ein / Ey
 
+/-- The checker's `paybackQ` (over `ℚ`, in `Defs`) is `payback`. -/
+theorem paybackQ_eq (Ein Ey : ℚ) :
+    paybackQ Ein Ey = payback Ein Ey := rfl
+
 /-- Energy returned over energy invested in `N` years. -/
 def returnRatio (Ein Ey N : K) : K := N * Ey / Ein
+
+/-- The checker's `returnRatioQ` (over `ℚ`, in `Defs`) is `returnRatio`. -/
+theorem returnRatioQ_eq (Ein Ey N : ℚ) :
+    returnRatioQ Ein Ey N = returnRatio Ein Ey N := rfl
 
 /-- **Returns more than it cost exactly when it lasts at least the payback time.** -/
 theorem returnRatio_ge_one_iff {Ein Ey N : K} (hin : 0 < Ein) (hy : 0 < Ey) :

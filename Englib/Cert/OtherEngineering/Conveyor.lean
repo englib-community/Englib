@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Conveyor
+public import Englib.OtherEngineering.Conveyor.Defs
 
 /-!
 # Conveyor certificates (JSON)
@@ -26,7 +26,8 @@ depends on the belt and the material and is an input.
 
 ## Main statements
 
-* `Cert.VerifiedConveyor.fast_enough`: **the belt runs at least at `Q / (ρ A)`**.
+* `Cert.VerifiedConveyor.fast_enough` (in `Englib.Cert.OtherEngineering.Conveyor.Meaning`): **the
+  belt runs at least at `Q / (ρ A)`**.
 
 ## Tags
 
@@ -56,19 +57,15 @@ structure ConveyorLit where
 /-- A verified conveyor certificate. -/
 structure VerifiedConveyor where
   /-- Bulk density. -/
-  ρ : ℚ
+  ρ : Rat
   /-- Filled cross-section. -/
-  A : ℚ
+  A : Rat
   /-- Speed. -/
-  v : ℚ
+  v : Rat
   /-- Demand. -/
-  Q : ℚ
+  Q : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < ρ ∧ 0 < A ∧ Q ≤ Conveyor.flow ρ A v
-
-/-- **The belt runs at least at the speed `Q / (ρ A)`.** -/
-theorem VerifiedConveyor.fast_enough (V : VerifiedConveyor) : V.Q / (V.ρ * V.A) ≤ V.v :=
-  (Conveyor.enough_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
+  ok : 0 < ρ ∧ 0 < A ∧ Q ≤ Conveyor.flowQ ρ A v
 
 /-- Validate a raw `conveyor` certificate. -/
 def verifyConveyor (c : ConveyorLit) : Except String VerifiedConveyor := do
@@ -78,10 +75,10 @@ def verifyConveyor (c : ConveyorLit) : Except String VerifiedConveyor := do
   let A := c.area.toRat
   let v := c.speed.toRat
   let Q := c.demand.toRat
-  if h : 0 < ρ ∧ 0 < A ∧ Q ≤ Conveyor.flow ρ A v then pure ⟨ρ, A, v, Q, h⟩
+  if h : 0 < ρ ∧ 0 < A ∧ Q ≤ Conveyor.flowQ ρ A v then pure ⟨ρ, A, v, Q, h⟩
   else
     unless decide (0 < ρ ∧ 0 < A) do throw "density, area: must be positive"
-    throw s!"the belt carries {showDec (Conveyor.flow ρ A v) 2} kg/s; a speed of at least {
+    throw s!"the belt carries {showDec (Conveyor.flowQ ρ A v) 2} kg/s; a speed of at least {
       showDecUp (Q / (ρ * A)) 3} m/s is needed"
 
 /-- Parse a JSON string and `verifyConveyor` it. -/

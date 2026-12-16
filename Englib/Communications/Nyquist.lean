@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Nyquist.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Highest bit rate `2 B k` (bit/s). -/
 def rate (B : K) (k : ℕ) : K := 2 * B * k
+
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq (B : ℚ) (k : ℕ) :
+    rateQ B k = rate B k := rfl
 
 /-- **The bit rate `R` fits exactly when `R / (2 k) ≤ B`.** -/
 theorem enough_iff {B R : K} {k : ℕ} (hk : 0 < k) : R ≤ rate B k ↔ R / (2 * k) ≤ B := by

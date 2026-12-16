@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Contour.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Height `z₁ + (z₂ − z₁) t` at the fraction `t` of the way. -/
 def height (z₁ z₂ t : K) : K := z₁ + (z₂ - z₁) * t
+
+/-- The checker's `heightQ` (over `ℚ`, in `Defs`) is `height`. -/
+theorem heightQ_eq (z₁ z₂ t : ℚ) :
+    heightQ z₁ z₂ t = height z₁ z₂ t := rfl
 
 /-- **For `0 ≤ t ≤ 1` the height lies between `z₁` and `z₂`.** -/
 theorem between {z₁ z₂ t : K} (h₀ : 0 ≤ t) (h₁ : t ≤ 1) :

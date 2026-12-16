@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.LightTie.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Mass (kg) of a tie: density `ρ` (kg/m³), allowed stress `σ` (Pa), length `L` (m), force
 `F` (N). -/
 def mass (ρ σ L F : K) : K := ρ * L * F / σ
+
+/-- The checker's `massQ` (over `ℚ`, in `Defs`) is `mass`. -/
+theorem massQ_eq (ρ σ L F : ℚ) :
+    massQ ρ σ L F = mass ρ σ L F := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Only the specific strength `σ / ρ` matters. -/

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.RainHarvest
+public import Englib.Building.RainHarvest.Defs
 
 /-!
 # Rainwater harvesting certificates (JSON)
@@ -27,7 +27,8 @@ Units: m², m of rain, m³.
 
 ## Main statements
 
-* `Cert.VerifiedRainHarvest.meets`: **the roof collects at least the demand**.
+* `Cert.VerifiedRainHarvest.meets` (in `Englib.Cert.Building.RainHarvest.Meaning`): **the roof
+  collects at least the demand**.
 
 ## Tags
 
@@ -55,29 +56,24 @@ structure RainHarvestLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `c R ≥ 0` and the water collected at least the demand. -/
-def RainHarvestCheck (c A R D : ℚ) : Prop :=
-  0 ≤ c * R ∧ D ≤ RainHarvest.collected c A R
+def RainHarvestCheck (c A R D : Rat) : Prop :=
+  0 ≤ c * R ∧ D ≤ RainHarvest.collectedQ c A R
 
-instance (c A R D : ℚ) : Decidable (RainHarvestCheck c A R D) := by
+instance (c A R D : Rat) : Decidable (RainHarvestCheck c A R D) := by
   unfold RainHarvestCheck; infer_instance
 
 /-- A verified `rain-harvest` certificate. -/
 structure VerifiedRainHarvest where
   /-- Runoff coefficient. -/
-  c : ℚ
+  c : Rat
   /-- Roof plan area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Rainfall over the period (m). -/
-  R : ℚ
+  R : Rat
   /-- Demand over the period (m³). -/
-  D : ℚ
+  D : Rat
   /-- **Proof** of the check. -/
   ok : RainHarvestCheck c A R D
-
-/-- **The roof collects at least the demand**, and so does any larger one. -/
-theorem VerifiedRainHarvest.meets (V : VerifiedRainHarvest) {A' : ℚ} (h : V.A ≤ A') :
-    V.D ≤ RainHarvest.collected V.c A' V.R :=
-  V.ok.2.trans (RainHarvest.collected_mono V.ok.1 h)
 
 /-- Validate a raw `rain-harvest` certificate. -/
 def verifyRainHarvest (cert : RainHarvestLit) : Except String VerifiedRainHarvest := do
@@ -92,7 +88,7 @@ def verifyRainHarvest (cert : RainHarvestLit) : Except String VerifiedRainHarves
     pure ⟨c, A, R, D, hok⟩
   else
     unless decide (0 ≤ c * R) do throw "coefficient, rainfall: their product must not be negative"
-    throw s!"water: {showShort (RainHarvest.collected c A R)} m³, less than the {showShort D} m³ \
+    throw s!"water: {showShort (RainHarvest.collectedQ c A R)} m³, less than the {showShort D} m³ \
       demand"
 
 /-- Parse a JSON string and `verifyRainHarvest` it. -/
@@ -116,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkRainHarvest : KindCheck := .simple fun contents => do
   let V ← verifyRainHarvestJson contents
   pure ("meets",
-    s!"  ({showShort (RainHarvest.collected V.c V.A V.R)} m³; ",
+    s!"  ({showShort (RainHarvest.collectedQ V.c V.A V.R)} m³; ",
     ["totals over the period: a tank must also bridge the dry months, another check",
       "the rainfall from records for the site, and a coefficient for this roof"])
 

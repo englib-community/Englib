@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Antenna.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,11 +58,23 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 (Hz). -/
 def dipole (k c f : K) : K := k * c / (2 * f)
 
+/-- The checker's `dipoleQ` (over `ℚ`, in `Defs`) is `dipole`. -/
+theorem dipoleQ_eq (k c f : ℚ) :
+    dipoleQ k c f = dipole k c f := rfl
+
 /-- Radiated power (dBm): transmitter `P` (dBm), antenna gain `G` (dBi), cable loss `L` (dB). -/
 def eirp (P G L : K) : K := P + G - L
 
+/-- The checker's `eirpQ` (over `ℚ`, in `Defs`) is `eirp`. -/
+theorem eirpQ_eq (P G L : ℚ) :
+    eirpQ P G L = eirp P G L := rfl
+
 /-- Start of the far field (m): antenna size `D` (m), wavelength `w` (m). -/
 def farField (D w : K) : K := 2 * D ^ 2 / w
+
+/-- The checker's `farFieldQ` (over `ℚ`, in `Defs`) is `farField`. -/
+theorem farFieldQ_eq (D w : ℚ) :
+    farFieldQ D w = farField D w := rfl
 
 /-- Twice the frequency, half the length. -/
 theorem dipole_double (k c f : K) : dipole k c (2 * f) = dipole k c f / 2 := by

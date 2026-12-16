@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.WoodMoisture.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Moisture content: wet and dry masses. -/
 def moisture (wet dry : K) : K := (wet - dry) / dry
 
+/-- The checker's `moistureQ` (over `ℚ`, in `Defs`) is `moisture`. -/
+theorem moistureQ_eq (wet dry : ℚ) :
+    moistureQ wet dry = moisture wet dry := rfl
+
 /-- Shrinkage of a size `D` from moisture `m` to `m'`: total shrinkage `s`, fibre saturation `f`. -/
 def shrink (D s f m m' : K) : K := D * s * (min m f - min m' f) / f
+
+/-- The checker's `shrinkQ` (over `ℚ`, in `Defs`) is `shrink`. -/
+theorem shrinkQ_eq (D s f m m' : ℚ) :
+    shrinkQ D s f m m' = shrink D s f m m' := rfl
 
 omit [IsStrictOrderedRing K] in
 /-- **No shrinkage above the fibre saturation point.** -/

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.PackedBed.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,16 +56,14 @@ namespace PackedBed
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Ergun's viscous constant. -/
-def ergunA : ℚ := 150
-
-/-- Ergun's inertial constant. -/
-def ergunB : ℚ := 7 / 4
-
 /-- Pressure drop per length (Pa/m): constants `a`, `b`, viscosity `μ` (Pa s), density `ρ`
 (kg/m³), void fraction `ε`, particle size `d` (m), superficial speed `v` (m/s). -/
 def gradient (a b μ ρ ε d v : K) : K :=
   a * μ * (1 - ε) ^ 2 * v / (ε ^ 3 * d ^ 2) + b * (1 - ε) * ρ * v ^ 2 / (ε ^ 3 * d)
+
+/-- The checker's `gradientQ` (over `ℚ`, in `Defs`) is `gradient`. -/
+theorem gradientQ_eq (a b μ ρ ε d v : ℚ) :
+    gradientQ a b μ ρ ε d v = gradient a b μ ρ ε d v := rfl
 
 /-- **More flow, more pressure drop.** -/
 theorem gradient_mono {a b μ ρ ε d v v' : K} (ha : 0 ≤ a) (hb : 0 ≤ b) (hμ : 0 ≤ μ) (hρ : 0 ≤ ρ)

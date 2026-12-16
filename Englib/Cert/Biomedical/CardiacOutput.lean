@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.BloodFlow
+public import Englib.Biomedical.BloodFlow.Defs
 
 /-!
 # Cardiac output certificates (JSON)
@@ -28,7 +28,8 @@ Units: mL O₂/min for the use; mL O₂ per L of blood for the contents; L/min f
 
 ## Main statements
 
-* `Cert.VerifiedCardiacOutput.flow_ge`: **every flow that balances the oxygen is at least the
+* `Cert.VerifiedCardiacOutput.flow_ge` (in `Englib.Cert.Biomedical.CardiacOutput.Meaning`): **every
+  flow that balances the oxygen is at least the
   claim**.
 
 ## Tags
@@ -57,30 +58,24 @@ structure CardiacOutputLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: arterial content above venous and `use / (a − v)` at least the claim. -/
-def CardiacOutputCheck (use ca cv Q : ℚ) : Prop :=
+def CardiacOutputCheck (use ca cv Q : Rat) : Prop :=
   cv < ca ∧ Q ≤ use / (ca - cv)
 
-instance (use ca cv Q : ℚ) : Decidable (CardiacOutputCheck use ca cv Q) := by
+instance (use ca cv Q : Rat) : Decidable (CardiacOutputCheck use ca cv Q) := by
   unfold CardiacOutputCheck; infer_instance
 
 /-- A verified `cardiac-output` certificate. -/
 structure VerifiedCardiacOutput where
   /-- Oxygen used (mL/min). -/
-  use : ℚ
+  use : Rat
   /-- Arterial oxygen content (mL/L). -/
-  ca : ℚ
+  ca : Rat
   /-- Mixed venous oxygen content (mL/L). -/
-  cv : ℚ
+  cv : Rat
   /-- Smallest flow claimed (L/min). -/
-  Q : ℚ
+  Q : Rat
   /-- **Proof** of the check. -/
   ok : CardiacOutputCheck use ca cv Q
-
-/-- **Every flow that balances the oxygen is at least the claim.** -/
-theorem VerifiedCardiacOutput.flow_ge (V : VerifiedCardiacOutput) {F : ℚ}
-    (h : F * V.ca = F * V.cv + V.use) : V.Q ≤ F := by
-  rw [Blood.fick h (sub_ne_zero.2 V.ok.1.ne')]
-  exact V.ok.2
 
 /-- Validate a raw `cardiac-output` certificate. -/
 def verifyCardiacOutput (c : CardiacOutputLit) : Except String VerifiedCardiacOutput := do

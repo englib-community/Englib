@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Chute
+public import Englib.OtherEngineering.Chute.Defs
 
 /-!
 # Chute sliding certificates (JSON)
@@ -27,7 +27,8 @@ Units: m/s²; sine, cosine and friction have none.
 
 ## Main statements
 
-* `Cert.VerifiedChuteSlide.slides`: **the material slides**.
+* `Cert.VerifiedChuteSlide.slides` (in `Englib.Cert.OtherEngineering.ChuteSlide.Meaning`): **the
+  material slides**.
 
 ## Tags
 
@@ -57,32 +58,26 @@ structure ChuteSlideLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive gravity and claim, and the acceleration at least the claim. -/
-def ChuteSlideCheck (g s c mu a : ℚ) : Prop :=
-  0 < g ∧ 0 < a ∧ a ≤ Chute.accel g s c mu
+def ChuteSlideCheck (g s c mu a : Rat) : Prop :=
+  0 < g ∧ 0 < a ∧ a ≤ Chute.accelQ g s c mu
 
-instance (g s c mu a : ℚ) : Decidable (ChuteSlideCheck g s c mu a) := by
+instance (g s c mu a : Rat) : Decidable (ChuteSlideCheck g s c mu a) := by
   unfold ChuteSlideCheck; infer_instance
 
 /-- A verified `chute-slide` certificate. -/
 structure VerifiedChuteSlide where
   /-- Gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Sine of the chute angle. -/
-  s : ℚ
+  s : Rat
   /-- Cosine of the chute angle. -/
-  c : ℚ
+  c : Rat
   /-- Wall friction coefficient. -/
-  mu : ℚ
+  mu : Rat
   /-- Smallest acceleration claimed, positive (m/s²). -/
-  a : ℚ
+  a : Rat
   /-- **Proof** of the check. -/
   ok : ChuteSlideCheck g s c mu a
-
-/-- **The material slides**, at least as fast as claimed: the friction is below the slope. -/
-theorem VerifiedChuteSlide.slides (V : VerifiedChuteSlide) :
-    V.a ≤ Chute.accel V.g V.s V.c V.mu ∧ V.mu * V.c < V.s := by
-  obtain ⟨hg, ha, hle⟩ := V.ok
-  exact ⟨hle, (Chute.slides_iff hg).1 (ha.trans_le hle)⟩
 
 /-- Validate a raw `chute-slide` certificate. -/
 def verifyChuteSlide (cert : ChuteSlideLit) : Except String VerifiedChuteSlide := do
@@ -98,7 +93,7 @@ def verifyChuteSlide (cert : ChuteSlideLit) : Except String VerifiedChuteSlide :
     pure ⟨g, s, c, mu, a, hok⟩
   else
     unless decide (0 < g ∧ 0 < a) do throw "gravity, minAccel: must be positive"
-    throw s!"acceleration: {showShort (Chute.accel g s c mu)} m/s², less than the {showShort a} \
+    throw s!"acceleration: {showShort (Chute.accelQ g s c mu)} m/s², less than the {showShort a} \
       claimed. A steeper chute or a smoother liner helps"
 
 /-- Parse a JSON string and `verifyChuteSlide` it. -/
@@ -122,7 +117,7 @@ open Englib.Run Englib.Cert
 def checkChuteSlide : KindCheck := .simple fun contents => do
   let V ← verifyChuteSlideJson contents
   pure ("slides",
-    s!"  ({showShort (Chute.accel V.g V.s V.c V.mu)} m/s²; ",
+    s!"  ({showShort (Chute.accelQ V.g V.s V.c V.mu)} m/s²; ",
     ["a sliding block with Coulomb friction: cohesion and internal friction change real flow",
       "the wall friction measured on this material and liner"])
 

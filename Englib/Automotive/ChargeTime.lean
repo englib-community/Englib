@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.ChargeTime.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Time (h): energy `E` (kWh), power `P` (kW), efficiency `η`. -/
 def time (E P η : K) : K := E / (P * η)
+
+/-- The checker's `timeQ` (over `ℚ`, in `Defs`) is `time`. -/
+theorem timeQ_eq (E P η : ℚ) :
+    timeQ E P η = time E P η := rfl
 
 /-- **More power, less time.** -/
 theorem time_anti {E P P' η : K} (hE : 0 ≤ E) (hP : 0 < P) (hη : 0 < η) (h : P ≤ P') :

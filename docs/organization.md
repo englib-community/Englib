@@ -42,6 +42,13 @@ Mathlib is for proofs. So a model whose checker computes something is split:
 checks that it has no Mathlib code and gives the same answers (`scripts/check_light.py`). When
 every kind is light, it replaces `englib-check`.
 
+`scripts/lightify.py CHECKER...` does the split as far as it goes alone, and Lean decides: a
+definition that does not compile without Mathlib stays in the model, a checker theorem that does
+not moves to `Meaning`. A definition over any field gets a copy over `Rat` (`∑` as a sum of
+`List.ofFn`, `⌊x⌋`, `⌈x⌉`, `|x|` in core Lean's words) and a theorem `xQ_eq` proving them equal,
+so a copy that says something else fails to build. A checker it cannot make light is left as it
+was, with the reason; those, and `Core`, are done by hand.
+
 Namespaces follow the objects (`Englib.Mesh`, `Englib.StateSpace`,
 `Englib.LinearVibration`), not the folders, as in Mathlib: moving a file
 changes its import path, never the names of its declarations.

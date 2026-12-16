@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.ThermalShock
+public import Englib.Materials.ThermalShock.Defs
 
 /-!
 # Thermal shock certificates (JSON)
@@ -28,7 +28,8 @@ strength from tests.
 
 ## Main statements
 
-* `Cert.VerifiedThermalShock.within`: **the jump is at most the largest jump allowed**.
+* `Cert.VerifiedThermalShock.within` (in `Englib.Cert.Materials.ThermalShock.Meaning`): **the jump
+  is at most the largest jump allowed**.
 
 ## Tags
 
@@ -60,27 +61,22 @@ structure ThermalShockLit where
 /-- A verified `thermal-shock` certificate. -/
 structure VerifiedThermalShock where
   /-- Young modulus (Pa). -/
-  E : ℚ
+  E : Rat
   /-- Thermal expansion (1/K). -/
-  α : ℚ
+  α : Rat
   /-- Poisson ratio. -/
-  ν : ℚ
+  ν : Rat
   /-- Temperature jump (K). -/
-  ΔT : ℚ
+  ΔT : Rat
   /-- Strength (Pa). -/
-  σf : ℚ
+  σf : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < E * α ∧ ν < 1 ∧ ThermalShock.stress E α ν ΔT ≤ σf
-
-/-- **The jump is at most the largest jump allowed.** -/
-theorem VerifiedThermalShock.within (V : VerifiedThermalShock) :
-    V.ΔT ≤ ThermalShock.maxJump V.σf V.ν V.E V.α :=
-  (ThermalShock.survives_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
+  ok : 0 < E * α ∧ ν < 1 ∧ ThermalShock.stressQ E α ν ΔT ≤ σf
 
 /-- The thermal stress as a function of the temperature jump, modulus, expansion and Poisson's
 ratio, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def thermalShockModel (E α ν ΔT : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => ThermalShock.stress (xs.getD 1 0) (xs.getD 2 0) (xs.getD 3 0) (xs.getD 0 0),
+def thermalShockModel (E α ν ΔT : Rat) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => ThermalShock.stressQ (xs.getD 1 0) (xs.getD 2 0) (xs.getD 3 0) (xs.getD 0 0),
     #[("temperature jump", ΔT), ("modulus", E), ("expansion", α), ("Poisson's ratio", ν)])
 
 /-- Validate a raw `thermal-shock` certificate. -/
@@ -92,14 +88,14 @@ def verifyThermalShock (c : ThermalShockLit) : Except String VerifiedThermalShoc
   let ν := c.poisson.toRat
   let ΔT := c.jump.toRat
   let σf := c.strength.toRat
-  if h : 0 < E * α ∧ ν < 1 ∧ ThermalShock.stress E α ν ΔT ≤ σf then
+  if h : 0 < E * α ∧ ν < 1 ∧ ThermalShock.stressQ E α ν ΔT ≤ σf then
     pure ⟨E, α, ν, ΔT, σf, h⟩
   else
     unless decide (0 < E * α ∧ ν < 1) do
       throw "modulus and expansion must be positive, poisson below 1"
     let (f, xs) := thermalShockModel E α ν ΔT
     throw s!"the jump is {showDec ΔT 1} K, but the material survives at most \
-      {showDec (ThermalShock.maxJump σf ν E α) 1} K.{adviseFail f xs σf true}"
+      {showDec (ThermalShock.maxJumpQ σf ν E α) 1} K.{adviseFail f xs σf true}"
 
 /-- Parse a JSON string and `verifyThermalShock` it. -/
 def verifyThermalShockJson (s : String) : Except String VerifiedThermalShock := do

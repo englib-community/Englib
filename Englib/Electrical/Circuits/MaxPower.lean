@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Circuits.MaxPower.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Power in the load (W) for a source voltage `V` (V), source resistance `r` and load `R` (Ω). -/
 def power (V r R : K) : K := V ^ 2 * R / (r + R) ^ 2
 
+/-- The checker's `powerQ` (over `ℚ`, in `Defs`) is `power`. -/
+theorem powerQ_eq (V r R : ℚ) :
+    powerQ V r R = power V r R := rfl
+
 /-- Share of the power of the source that reaches the load. -/
 def efficiency (r R : K) : K := R / (r + R)
+
+/-- The checker's `efficiencyQ` (over `ℚ`, in `Defs`) is `efficiency`. -/
+theorem efficiencyQ_eq (r R : ℚ) :
+    efficiencyQ r R = efficiency r R := rfl
 
 /-- **The load never gets more than `V² / (4 r)`.** -/
 theorem power_le {V r R : K} (hr : 0 < r) (hR : 0 ≤ R) : power V r R ≤ V ^ 2 / (4 * r) := by

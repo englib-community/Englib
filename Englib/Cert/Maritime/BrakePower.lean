@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Propulsion
+public import Englib.Maritime.Propulsion.Defs
 
 /-!
 # Ship brake power certificates (JSON)
@@ -28,7 +28,8 @@ Units: kN, m/s, kW; the efficiencies are fractions.
 
 ## Main statements
 
-* `Cert.VerifiedBrakePower.covers`: **the installed power covers the brake power**.
+* `Cert.VerifiedBrakePower.covers` (in `Englib.Cert.Maritime.BrakePower.Meaning`): **the installed
+  power covers the brake power**.
 
 ## Tags
 
@@ -63,37 +64,31 @@ structure BrakePowerLit where
 
 /-- The check: the efficiencies with a positive product at most 1, `R v ≥ 0` and the brake
 power at most the installed power. -/
-def BrakePowerCheck (R v eH eO eR eS P : ℚ) : Prop :=
+def BrakePowerCheck (R v eH eO eR eS P : Rat) : Prop :=
   0 < eH * eO * eR * eS ∧ eH * eO * eR * eS ≤ 1 ∧ 0 ≤ R * v ∧
-    Propulsion.brake R v eH eO eR eS ≤ P
+    Propulsion.brakeQ R v eH eO eR eS ≤ P
 
-instance (R v eH eO eR eS P : ℚ) : Decidable (BrakePowerCheck R v eH eO eR eS P) := by
+instance (R v eH eO eR eS P : Rat) : Decidable (BrakePowerCheck R v eH eO eR eS P) := by
   unfold BrakePowerCheck; infer_instance
 
 /-- A verified `brake-power` certificate. -/
 structure VerifiedBrakePower where
   /-- Total resistance at the speed (kN). -/
-  R : ℚ
+  R : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Hull efficiency. -/
-  eH : ℚ
+  eH : Rat
   /-- Open-water propeller efficiency. -/
-  eO : ℚ
+  eO : Rat
   /-- Relative rotative efficiency. -/
-  eR : ℚ
+  eR : Rat
   /-- Shaft efficiency. -/
-  eS : ℚ
+  eS : Rat
   /-- Installed brake power (kW). -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : BrakePowerCheck R v eH eO eR eS P
-
-/-- **The installed power covers the brake power**, which is at least the effective power. -/
-theorem VerifiedBrakePower.covers (V : VerifiedBrakePower) :
-    Propulsion.effective V.R V.v ≤ Propulsion.brake V.R V.v V.eH V.eO V.eR V.eS ∧
-      Propulsion.brake V.R V.v V.eH V.eO V.eR V.eS ≤ V.P :=
-  ⟨Propulsion.effective_le_brake V.ok.2.2.1 V.ok.1 V.ok.2.1, V.ok.2.2.2⟩
 
 /-- Validate a raw `brake-power` certificate. -/
 def verifyBrakePower (cert : BrakePowerLit) : Except String VerifiedBrakePower := do
@@ -114,7 +109,7 @@ def verifyBrakePower (cert : BrakePowerLit) : Except String VerifiedBrakePower :
     unless decide (0 < eH * eO * eR * eS ∧ eH * eO * eR * eS ≤ 1) do
       throw "efficiencies: their product must be positive and at most 1"
     unless decide (0 ≤ R * v) do throw "resistance, speed: R v must not be negative"
-    let got := Propulsion.brake R v eH eO eR eS
+    let got := Propulsion.brakeQ R v eH eO eR eS
     throw s!"power: {showShort got} kW needed, more than the {showShort P} kW installed\
       {beyondText got P}"
 
@@ -139,7 +134,7 @@ open Englib.Run Englib.Cert
 def checkBrakePower : KindCheck := .simple fun contents => do
   let V ← verifyBrakePowerJson contents
   pure ("power-ok",
-    s!"  ({showShort (Propulsion.brake V.R V.v V.eH V.eO V.eR V.eS)} kW; ",
+    s!"  ({showShort (Propulsion.brakeQ V.R V.v V.eH V.eO V.eR V.eS)} kW; ",
     ["calm water resistance: a sea margin for waves, wind and fouling comes on top",
       "efficiencies from model tests or a cited method"])
 

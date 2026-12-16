@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+/-!
+# Analogue-to-digital converters: definitions
+
+The definitions of `Englib.Electronics.Quantizer` (see there for what they mean), without its
+theorems, so that the checker runs them without Mathlib.
+
+## Field
+
+ANZSRC 2020 `400905`
+-/
+
+@[expose] public section
+
+namespace Englib
+
+namespace Quantizer
+
+/-- Step (V) of a `b`-bit converter over a full scale `F` (V). -/
+def lsb (F : Rat) (b : Nat) : Rat := F / 2 ^ b
+
+end Quantizer
+
+end Englib

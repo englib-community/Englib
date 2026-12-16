@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.Pharmacokinetics.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Field.GeomSum
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -76,6 +78,10 @@ variable {F : Type} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 
 /-- Peak concentration just after dose `n + 1`: `d (1 + r + ⋯ + rⁿ)`. -/
 def peak (d r : F) (n : ℕ) : F := d * ∑ i ∈ range (n + 1), r ^ i
+
+/-- The checker's `peakQ` (over `ℚ`, in `Defs`) is `peak`. -/
+theorem peakQ_eq (d r : ℚ) (n : ℕ) :
+    peakQ d r n = peak d r n := by simp only [peakQ, peak, Fin.sum_ofFn, Finset.sum_range]
 
 variable {d r : F}
 

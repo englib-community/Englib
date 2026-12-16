@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.CancerRisk
+public import Englib.Environmental.CancerRisk.Defs
 
 /-!
 # Excess cancer risk certificates (JSON)
@@ -29,7 +29,8 @@ Units: mg/L or mg/m³, L/day or m³/day, days/year, years, kg, days, (mg/(kg·da
 
 ## Main statements
 
-* `Cert.VerifiedCancerRisk.within`: **the risk is at most the claim**.
+* `Cert.VerifiedCancerRisk.within` (in `Englib.Cert.Environmental.CancerRisk.Meaning`): **the risk
+  is at most the claim**.
 
 ## Tags
 
@@ -65,38 +66,32 @@ structure CancerRiskLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the risk at most the claim. -/
-def CancerRiskCheck (SF C IR EF ED BW AT R : ℚ) : Prop :=
-  0 ≤ SF ∧ 0 ≤ IR * EF * ED ∧ 0 < BW * AT ∧ CancerRisk.risk SF C IR EF ED BW AT ≤ R
+def CancerRiskCheck (SF C IR EF ED BW AT R : Rat) : Prop :=
+  0 ≤ SF ∧ 0 ≤ IR * EF * ED ∧ 0 < BW * AT ∧ CancerRisk.riskQ SF C IR EF ED BW AT ≤ R
 
-instance (SF C IR EF ED BW AT R : ℚ) : Decidable (CancerRiskCheck SF C IR EF ED BW AT R) := by
+instance (SF C IR EF ED BW AT R : Rat) : Decidable (CancerRiskCheck SF C IR EF ED BW AT R) := by
   unfold CancerRiskCheck; infer_instance
 
 /-- A verified `cancer-risk` certificate. -/
 structure VerifiedCancerRisk where
   /-- Slope factor. -/
-  SF : ℚ
+  SF : Rat
   /-- Concentration. -/
-  C : ℚ
+  C : Rat
   /-- Intake rate. -/
-  IR : ℚ
+  IR : Rat
   /-- Exposure frequency. -/
-  EF : ℚ
+  EF : Rat
   /-- Exposure duration. -/
-  ED : ℚ
+  ED : Rat
   /-- Body weight (kg). -/
-  BW : ℚ
+  BW : Rat
   /-- Averaging time (days). -/
-  AT : ℚ
+  AT : Rat
   /-- Largest risk claimed. -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
   ok : CancerRiskCheck SF C IR EF ED BW AT R
-
-/-- **The risk is at most the claim**, and so at any lower concentration. -/
-theorem VerifiedCancerRisk.within (V : VerifiedCancerRisk) {c : ℚ} (h : c ≤ V.C) :
-    CancerRisk.risk V.SF c V.IR V.EF V.ED V.BW V.AT ≤ V.R := by
-  obtain ⟨hSF, hx, hd, hR⟩ := V.ok
-  exact (CancerRisk.risk_mono hSF hx hd h).trans hR
 
 /-- Validate a raw `cancer-risk` certificate. -/
 def verifyCancerRisk (cert : CancerRiskLit) : Except String VerifiedCancerRisk := do
@@ -118,7 +113,7 @@ def verifyCancerRisk (cert : CancerRiskLit) : Except String VerifiedCancerRisk :
     unless decide (0 ≤ SF ∧ 0 ≤ IR * EF * ED) do
       throw "slopeFactor, intakeRate, frequency, duration: must not be negative"
     unless decide (0 < BW * AT) do throw "bodyWeight, averaging: must be positive"
-    throw s!"risk: {showShort (CancerRisk.risk SF C IR EF ED BW AT)}, above the {showShort R} \
+    throw s!"risk: {showShort (CancerRisk.riskQ SF C IR EF ED BW AT)}, above the {showShort R} \
       claimed"
 
 /-- Parse a JSON string and `verifyCancerRisk` it. -/
@@ -142,7 +137,7 @@ open Englib.Run Englib.Cert
 def checkCancerRisk : KindCheck := .simple fun contents => do
   let V ← verifyCancerRiskJson contents
   pure ("within",
-    s!"  (risk {showShort (CancerRisk.risk V.SF V.C V.IR V.EF V.ED V.BW V.AT)}; ",
+    s!"  (risk {showShort (CancerRisk.riskQ V.SF V.C V.IR V.EF V.ED V.BW V.AT)}; ",
     ["the linear low-dose model with the authority's slope factor and exposure values",
       "the acceptable risk is set by that authority, not by this check"])
 

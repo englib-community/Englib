@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.EnergyPayback
+public import Englib.Environmental.EnergyPayback.Defs
 
 /-!
 # Energy payback certificates (JSON)
@@ -60,34 +60,34 @@ structure PaybackLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive energies, payback and return as claimed. -/
-def PaybackCheck (Ein Ey N P R : ℚ) : Prop :=
-  0 < Ein ∧ 0 < Ey ∧ EnergyPayback.payback Ein Ey ≤ P ∧ R ≤ EnergyPayback.returnRatio Ein Ey N
+def PaybackCheck (Ein Ey N P R : Rat) : Prop :=
+  0 < Ein ∧ 0 < Ey ∧ EnergyPayback.paybackQ Ein Ey ≤ P ∧ R ≤ EnergyPayback.returnRatioQ Ein Ey N
 
-instance (Ein Ey N P R : ℚ) : Decidable (PaybackCheck Ein Ey N P R) := by
+instance (Ein Ey N P R : Rat) : Decidable (PaybackCheck Ein Ey N P R) := by
   unfold PaybackCheck; infer_instance
 
 /-- A verified `energy-payback` certificate. -/
 structure VerifiedPayback where
   /-- Embodied energy. -/
-  Ein : ℚ
+  Ein : Rat
   /-- Yearly output. -/
-  Ey : ℚ
+  Ey : Rat
   /-- Life (years). -/
-  N : ℚ
+  N : Rat
   /-- Payback claimed (years). -/
-  P : ℚ
+  P : Rat
   /-- Return claimed. -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
   ok : PaybackCheck Ein Ey N P R
 
 /-- **The payback time is at most the one claimed.** -/
 theorem VerifiedPayback.payback_le (V : VerifiedPayback) :
-    EnergyPayback.payback V.Ein V.Ey ≤ V.P := V.ok.2.2.1
+    EnergyPayback.paybackQ V.Ein V.Ey ≤ V.P := V.ok.2.2.1
 
 /-- **The energy returned over the life is at least the multiple claimed.** -/
 theorem VerifiedPayback.return_ge (V : VerifiedPayback) :
-    V.R ≤ EnergyPayback.returnRatio V.Ein V.Ey V.N := V.ok.2.2.2
+    V.R ≤ EnergyPayback.returnRatioQ V.Ein V.Ey V.N := V.ok.2.2.2
 
 /-- Validate a raw `energy-payback` certificate. -/
 def verifyPayback (c : PaybackLit) : Except String VerifiedPayback := do
@@ -103,11 +103,11 @@ def verifyPayback (c : PaybackLit) : Except String VerifiedPayback := do
     pure ⟨Ein, Ey, N, P, R, h⟩
   else
     unless decide (0 < Ein ∧ 0 < Ey) do throw "embodied, yearly: must be positive"
-    let pb := EnergyPayback.payback Ein Ey
+    let pb := EnergyPayback.paybackQ Ein Ey
     unless decide (pb ≤ P) do
       throw s!"payback: {showShort pb} years, more than the {showShort P} claimed\
         {beyondText pb P}"
-    let ret := EnergyPayback.returnRatio Ein Ey N
+    let ret := EnergyPayback.returnRatioQ Ein Ey N
     throw s!"return: over {showShort N} years the device gives back {showShort ret} times the \
       energy it cost, less than the {showShort R} claimed{beyondText ret R}"
 
@@ -132,8 +132,8 @@ open Englib.Run Englib.Cert
 def checkPayback : KindCheck := .simple fun contents => do
   let V ← verifyPaybackJson contents
   pure ("payback-ok",
-    s!"  (payback {showShort (EnergyPayback.payback V.Ein V.Ey)} years, return " ++
-      s!"{showShort (EnergyPayback.returnRatio V.Ein V.Ey V.N)} over " ++
+    s!"  (payback {showShort (EnergyPayback.paybackQ V.Ein V.Ey)} years, return " ++
+      s!"{showShort (EnergyPayback.returnRatioQ V.Ein V.Ey V.N)} over " ++
       s!"{showShort V.N} years; ",
     ["constant yearly output; ageing and recycling not included",
       "the embodied energy from a life cycle inventory"])

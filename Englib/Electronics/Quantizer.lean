@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.Quantizer.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Data.Rat.Floor
@@ -51,9 +52,6 @@ ANZSRC 2020 `400905`
 namespace Englib
 
 namespace Quantizer
-
-/-- Step (V) of a `b`-bit converter over a full scale `F` (V). -/
-def lsb (F : ℚ) (b : ℕ) : ℚ := F / 2 ^ b
 
 /-- Output code for an input `V` with a step `q`. -/
 def code (V q : ℚ) : ℤ := ⌊V / q⌋

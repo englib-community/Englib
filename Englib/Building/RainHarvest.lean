@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.RainHarvest.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Water collected (m³): runoff coefficient `c`, plan area `A` (m²), rainfall `R` (m). -/
 def collected (c A R : K) : K := c * A * R
+
+/-- The checker's `collectedQ` (over `ℚ`, in `Defs`) is `collected`. -/
+theorem collectedQ_eq (c A R : ℚ) :
+    collectedQ c A R = collected c A R := rfl
 
 /-- **A larger roof collects more.** -/
 theorem collected_mono {c A A' R : K} (hcR : 0 ≤ c * R) (h : A ≤ A') :

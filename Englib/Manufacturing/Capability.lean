@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Capability.Defs
 public import Mathlib.Algebra.Order.Field.Rat
 
 /-!
@@ -48,26 +49,6 @@ ANZSRC 2020 `401405`
 @[expose] public section
 
 namespace Englib.Capability
-
-/-- One value a part needs, with the machine's limits for it. -/
-structure Need where
-  /-- The value the part needs. -/
-  value : ℚ
-  /-- The machine's lower limit, if any. -/
-  lo : Option ℚ
-  /-- The machine's upper limit, if any. -/
-  hi : Option ℚ
-  deriving DecidableEq, Repr
-
-/-- The value is within the limits. -/
-def Within (x : Need) : Prop := (∀ l ∈ x.lo, l ≤ x.value) ∧ ∀ h ∈ x.hi, x.value ≤ h
-
-instance (x : Need) : Decidable (Within x) := by unfold Within; infer_instance
-
-/-- **The exact check**: every need is within its limits. -/
-def Check (ns : Array Need) : Prop := ∀ x ∈ ns.toList, Within x
-
-instance (ns : Array Need) : Decidable (Check ns) := by unfold Check; infer_instance
 
 /-- **Every value a part needs is within its machine's limits.** -/
 theorem within {ns : Array Need} (h : Check ns) {x : Need} (hx : x ∈ ns) :

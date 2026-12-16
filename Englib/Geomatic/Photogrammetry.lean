@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Photogrammetry.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K]
 /-- Ground sample distance (m): height `H` (m), pixel `p` (m), focal length `f` (m). -/
 def gsd (H p f : K) : K := H * p / f
 
+/-- The checker's `gsdQ` (over `ℚ`, in `Defs`) is `gsd`. -/
+theorem gsdQ_eq (H p f : ℚ) :
+    gsdQ H p f = gsd H p f := rfl
+
 /-- Flying height (m) for a ground sample distance `g`. -/
 def height (g p f : K) : K := g * f / p
+
+/-- The checker's `heightQ` (over `ℚ`, in `Defs`) is `height`. -/
+theorem heightQ_eq (g p f : ℚ) :
+    heightQ g p f = height g p f := rfl
 
 /-- **Flying at that height gives the pixel size asked.** -/
 theorem gsd_height {g p f : K} (hp : p ≠ 0) (hf : f ≠ 0) : gsd (height g p f) p f = g := by

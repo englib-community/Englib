@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.SterileInsect
+public import Englib.EnvironmentalBiotech.SterileInsect.Defs
 
 /-!
 # Sterile insect release certificates (JSON)
@@ -27,7 +27,9 @@ Units: insects per area (any consistent count).
 
 ## Main statements
 
-* `Cert.VerifiedSterileRelease.within`: **at most the share of fertile matings claimed**.
+* `Cert.VerifiedSterileRelease.within` (in
+  `Englib.Cert.EnvironmentalBiotech.SterileInsect.Meaning`): **at most the share of fertile matings
+  claimed**.
 
 ## Tags
 
@@ -53,27 +55,22 @@ structure SterileReleaseLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: wild males not negative, a positive total and the share at most the claim. -/
-def SterileReleaseCheck (W S f : ℚ) : Prop :=
-  0 ≤ W ∧ 0 < W + S ∧ SterileInsect.fertile W S ≤ f
+def SterileReleaseCheck (W S f : Rat) : Prop :=
+  0 ≤ W ∧ 0 < W + S ∧ SterileInsect.fertileQ W S ≤ f
 
-instance (W S f : ℚ) : Decidable (SterileReleaseCheck W S f) := by
+instance (W S f : Rat) : Decidable (SterileReleaseCheck W S f) := by
   unfold SterileReleaseCheck; infer_instance
 
 /-- A verified `sterile-release` certificate. -/
 structure VerifiedSterileRelease where
   /-- Wild males. -/
-  W : ℚ
+  W : Rat
   /-- Sterile males released. -/
-  S : ℚ
+  S : Rat
   /-- Largest share of fertile matings claimed. -/
-  f : ℚ
+  f : Rat
   /-- **Proof** of the check. -/
   ok : SterileReleaseCheck W S f
-
-/-- **At most the share of fertile matings claimed**, and so with any larger release. -/
-theorem VerifiedSterileRelease.within (V : VerifiedSterileRelease) {S' : ℚ} (h : V.S ≤ S') :
-    SterileInsect.fertile V.W S' ≤ V.f :=
-  (SterileInsect.fertile_anti V.ok.1 V.ok.2.1 h).trans V.ok.2.2
 
 /-- Validate a raw `sterile-release` certificate. -/
 def verifySterileRelease (cert : SterileReleaseLit) : Except String VerifiedSterileRelease := do
@@ -88,7 +85,7 @@ def verifySterileRelease (cert : SterileReleaseLit) : Except String VerifiedSter
   else
     unless decide (0 ≤ W) do throw "wild: must not be negative"
     unless decide (0 < W + S) do throw "wild, sterile: the total must be positive"
-    throw s!"fertile: {showShort (SterileInsect.fertile W S * 100)}%, above the \
+    throw s!"fertile: {showShort (SterileInsect.fertileQ W S * 100)}%, above the \
       {showShort (f * 100)}% \
       claimed"
 
@@ -113,7 +110,7 @@ open Englib.Run Englib.Cert
 def checkSterileRelease : KindCheck := .simple fun contents => do
   let V ← verifySterileReleaseJson contents
   pure ("within",
-    s!"  (fertile {showShort (SterileInsect.fertile V.W V.S * 100)}%; ",
+    s!"  (fertile {showShort (SterileInsect.fertileQ V.W V.S * 100)}%; ",
     ["equal competitiveness and full mixing: released males are often less competitive",
       "the share needed to suppress a population comes from the programme's own studies"])
 

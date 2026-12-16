@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.Ventilation.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Required flow `max (n V) (q p)` (m³/h). -/
 def required (n V q p : K) : K := max (n * V) (q * p)
 
+/-- The checker's `requiredQ` (over `ℚ`, in `Defs`) is `required`. -/
+theorem requiredQ_eq (n V q p : ℚ) :
+    requiredQ n V q p = required n V q p := rfl
+
 /-- Air changes per hour `Q / V`. -/
 def ach (Q V : K) : K := Q / V
+
+/-- The checker's `achQ` (over `ℚ`, in `Defs`) is `ach`. -/
+theorem achQ_eq (Q V : ℚ) :
+    achQ Q V = ach Q V := rfl
 
 omit [IsStrictOrderedRing K] in
 /-- **`Q` meets the requirement exactly when it meets each part.** -/

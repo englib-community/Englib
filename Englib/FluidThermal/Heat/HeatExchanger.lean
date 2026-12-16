@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Heat.HeatExchanger.Defs
 public import Englib.Core.Validity
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -62,25 +63,7 @@ namespace Englib
 
 namespace Thermal
 
-/-- How the cold stream flows. -/
-inductive Arrangement where
-  /-- Same way as the hot stream. -/
-  | parallel
-  /-- Opposite way. -/
-  | counter
-  deriving DecidableEq, Repr
-
 namespace Arrangement
-
-/-- Direction of the cold stream. -/
-def sign : Arrangement → ℚ
-  | parallel => 1
-  | counter => -1
-
-/-- Where the cold stream enters. -/
-def inlet : Arrangement → ℚ
-  | parallel => 0
-  | counter => 1
 
 end Arrangement
 
@@ -224,56 +207,9 @@ theorem heat_nonneg (e : Exchange a H C G h c) (hH : 0 < H) (hG : 0 ≤ G) (h0 :
 
 end Exchange
 
-/-- A heat exchanger. Consistent units. -/
-structure Exchanger where
-  /-- How the cold stream flows. -/
-  arrangement : Arrangement
-  /-- Heat capacity flow of the hot stream (mass flow times heat capacity). -/
-  hotFlow : ℚ
-  /-- Heat capacity flow of the cold stream. -/
-  coldFlow : ℚ
-  /-- Conductance of the wall, dirt included. -/
-  conductance : ℚ
-  /-- Inlet temperature of the hot stream. -/
-  hot : ℚ
-  /-- Inlet temperature of the cold stream. -/
-  cold : ℚ
-
 namespace Exchanger
 
 variable (x : Exchanger)
-
-/-- Physically meaningful data. -/
-def Sound : Prop := 0 < x.hotFlow ∧ 0 < x.coldFlow ∧ 0 < x.conductance ∧ x.cold < x.hot
-
-instance decidableSound : Decidable x.Sound := by unfold Sound; infer_instance
-
-/-- Difference at the inlet of the hot stream, for the heat `q`. -/
-def first (q : ℚ) : ℚ :=
-  match x.arrangement with
-  | .parallel => x.hot - x.cold
-  | .counter => x.hot - x.cold - q / x.coldFlow
-
-/-- Difference at the other end. -/
-def last (q : ℚ) : ℚ :=
-  match x.arrangement with
-  | .parallel => x.hot - x.cold - (q / x.hotFlow + q / x.coldFlow)
-  | .counter => x.hot - x.cold - q / x.hotFlow
-
-/-- Enough heat: exact, without logarithm. -/
-def Enough (needed : ℚ) : Prop :=
-  0 ≤ needed ∧ 0 < x.first needed ∧ 0 < x.last needed ∧
-    needed ^ 2 ≤ x.conductance ^ 2 * (x.first needed * x.last needed)
-
-instance decidableEnough (needed : ℚ) : Decidable (x.Enough needed) := by
-  unfold Enough; infer_instance
-
-/-- **Exact check**: in the range of the tests, and enough heat. -/
-def Check (tests : List Validity.Point) (use : Validity.Point) (needed : ℚ) : Prop :=
-  Validity.InHull tests use ∧ x.Sound ∧ x.Enough needed
-
-instance decidableCheck (tests : List Validity.Point) (use : Validity.Point) (needed : ℚ) :
-    Decidable (x.Check tests use needed) := by unfold Check; infer_instance
 
 variable {x}
 

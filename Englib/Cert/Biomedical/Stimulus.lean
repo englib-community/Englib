@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.StrengthDuration
+public import Englib.Biomedical.StrengthDuration.Defs
 
 /-!
 # Nerve stimulus certificates (JSON)
@@ -30,7 +30,8 @@ and the width.
 
 ## Main statements
 
-* `Cert.VerifiedStimulus.current_le`: **the threshold is reached within the limit**, with this
+* `Cert.VerifiedStimulus.current_le` (in `Englib.Cert.Biomedical.Stimulus.Meaning`): **the threshold
+  is reached within the limit**, with this
   pulse width and every longer one.
 
 ## Tags
@@ -59,29 +60,24 @@ structure StimulusLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the threshold current at most the limit. -/
-def StimulusCheck (Irh chron t Imax : ℚ) : Prop :=
-  0 ≤ Irh ∧ 0 ≤ chron ∧ 0 < t ∧ StrengthDuration.current Irh chron t ≤ Imax
+def StimulusCheck (Irh chron t Imax : Rat) : Prop :=
+  0 ≤ Irh ∧ 0 ≤ chron ∧ 0 < t ∧ StrengthDuration.currentQ Irh chron t ≤ Imax
 
-instance (Irh chron t Imax : ℚ) : Decidable (StimulusCheck Irh chron t Imax) := by
+instance (Irh chron t Imax : Rat) : Decidable (StimulusCheck Irh chron t Imax) := by
   unfold StimulusCheck; infer_instance
 
 /-- A verified `stimulus-current` certificate. -/
 structure VerifiedStimulus where
   /-- Rheobase: threshold for very long pulses. -/
-  Irh : ℚ
+  Irh : Rat
   /-- Chronaxie: width at twice the rheobase. -/
-  chron : ℚ
+  chron : Rat
   /-- Pulse width. -/
-  t : ℚ
+  t : Rat
   /-- Largest current of the stimulator. -/
-  Imax : ℚ
+  Imax : Rat
   /-- **Proof** of the check. -/
   ok : StimulusCheck Irh chron t Imax
-
-/-- **The threshold is reached within the limit**, with this pulse width and every longer one. -/
-theorem VerifiedStimulus.current_le (V : VerifiedStimulus) {t' : ℚ} (h : V.t ≤ t') :
-    StrengthDuration.current V.Irh V.chron t' ≤ V.Imax :=
-  (StrengthDuration.current_anti V.ok.1 V.ok.2.1 V.ok.2.2.1 h).trans V.ok.2.2.2
 
 /-- Validate a raw `stimulus-current` certificate. -/
 def verifyStimulus (c : StimulusLit) : Except String VerifiedStimulus := do
@@ -97,7 +93,7 @@ def verifyStimulus (c : StimulusLit) : Except String VerifiedStimulus := do
   else
     unless decide (0 ≤ Irh ∧ 0 ≤ chron) do throw "rheobase, chronaxie: must not be negative"
     unless decide (0 < t) do throw "width: must be positive"
-    let got := StrengthDuration.current Irh chron t
+    let got := StrengthDuration.currentQ Irh chron t
     let need := if Irh < Imax then
       s!" A width of {showShort (Irh * chron / (Imax - Irh))} reaches it" else
       " No width reaches it: the limit is not above the rheobase"
@@ -124,7 +120,7 @@ open Englib.Run Englib.Cert
 def checkStimulus : KindCheck := .simple fun contents => do
   let V ← verifyStimulusJson contents
   pure ("threshold-reached",
-    s!"  (threshold {showShort (StrengthDuration.current V.Irh V.chron V.t)}; ",
+    s!"  (threshold {showShort (StrengthDuration.currentQ V.Irh V.chron V.t)}; ",
     ["Lapicque's strength-duration curve fitted to this nerve or muscle",
       "not medical advice: the safety limits on charge and current density are other checks"])
 

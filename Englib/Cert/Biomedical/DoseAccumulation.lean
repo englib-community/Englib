@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.Pharmacokinetics
+public import Englib.Biomedical.Pharmacokinetics.Defs
 
 /-!
 # Repeated dosing certificates (JSON)
@@ -27,7 +27,8 @@ Units: one concentration unit; the fraction has none.
 
 ## Main statements
 
-* `Cert.VerifiedDoseAccumulation.peak_le`: **every peak, after any number of doses, is at most
+* `Cert.VerifiedDoseAccumulation.peak_le` (in `Englib.Cert.Biomedical.DoseAccumulation.Meaning`):
+  **every peak, after any number of doses, is at most
   the claim**.
 
 ## Tags
@@ -54,28 +55,22 @@ structure DoseAccumulationLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ d`, `0 ≤ r < 1` and the steady peak at most the claim. -/
-def DoseAccumulationCheck (d r cmax : ℚ) : Prop :=
+def DoseAccumulationCheck (d r cmax : Rat) : Prop :=
   0 ≤ d ∧ 0 ≤ r ∧ r < 1 ∧ d / (1 - r) ≤ cmax
 
-instance (d r cmax : ℚ) : Decidable (DoseAccumulationCheck d r cmax) := by
+instance (d r cmax : Rat) : Decidable (DoseAccumulationCheck d r cmax) := by
   unfold DoseAccumulationCheck; infer_instance
 
 /-- A verified `dose-accumulation` certificate. -/
 structure VerifiedDoseAccumulation where
   /-- Rise of concentration from one dose. -/
-  d : ℚ
+  d : Rat
   /-- Fraction left after one interval. -/
-  r : ℚ
+  r : Rat
   /-- Highest peak claimed. -/
-  cmax : ℚ
+  cmax : Rat
   /-- **Proof** of the check. -/
   ok : DoseAccumulationCheck d r cmax
-
-/-- **Every peak, after any number of doses, is at most the claim.** -/
-theorem VerifiedDoseAccumulation.peak_le (V : VerifiedDoseAccumulation) (n : ℕ) :
-    Dosing.peak V.d V.r n ≤ V.cmax := by
-  obtain ⟨hd, hr, hr1, h⟩ := V.ok
-  exact (Dosing.peak_le hd hr hr1 n).trans h
 
 /-- Validate a raw `dose-accumulation` certificate. -/
 def verifyDoseAccumulation (cert : DoseAccumulationLit) :

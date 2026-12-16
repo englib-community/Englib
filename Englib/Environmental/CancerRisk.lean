@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.CancerRisk.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Chronic daily intake (mg/(kg day)). -/
 def intake (C IR EF ED BW AT : K) : K := C * IR * EF * ED / (BW * AT)
 
+/-- The checker's `intakeQ` (over `ℚ`, in `Defs`) is `intake`. -/
+theorem intakeQ_eq (C IR EF ED BW AT : ℚ) :
+    intakeQ C IR EF ED BW AT = intake C IR EF ED BW AT := rfl
+
 /-- Excess lifetime risk: slope factor `SF` ((mg/(kg day))⁻¹). -/
 def risk (SF C IR EF ED BW AT : K) : K := SF * intake C IR EF ED BW AT
+
+/-- The checker's `riskQ` (over `ℚ`, in `Defs`) is `risk`. -/
+theorem riskQ_eq (SF C IR EF ED BW AT : ℚ) :
+    riskQ SF C IR EF ED BW AT = risk SF C IR EF ED BW AT := by simp only [riskQ, risk, intakeQ_eq]
 
 /-- **A higher concentration, a higher risk.** -/
 theorem risk_mono {SF C C' IR EF ED BW AT : K} (hSF : 0 ≤ SF) (hx : 0 ≤ IR * EF * ED)

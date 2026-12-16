@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.ChargeTime
+public import Englib.Automotive.ChargeTime.Defs
 
 /-!
 # Charging time certificates (JSON)
@@ -26,7 +26,8 @@ Units: kWh, kW, h.
 
 ## Main statements
 
-* `Cert.VerifiedChargeTime.within`: **the charge takes at most the time claimed**.
+* `Cert.VerifiedChargeTime.within` (in `Englib.Cert.Automotive.ChargeTime.Meaning`): **the charge
+  takes at most the time claimed**.
 
 ## Tags
 
@@ -55,30 +56,24 @@ structure ChargeTimeLit where
 
 /-- The check: energy not negative, positive power and efficiency, and the time at most the claim.
 -/
-def ChargeTimeCheck (E P eta T : ℚ) : Prop :=
-  0 ≤ E ∧ 0 < P ∧ 0 < eta ∧ ChargeTime.time E P eta ≤ T
+def ChargeTimeCheck (E P eta T : Rat) : Prop :=
+  0 ≤ E ∧ 0 < P ∧ 0 < eta ∧ ChargeTime.timeQ E P eta ≤ T
 
-instance (E P eta T : ℚ) : Decidable (ChargeTimeCheck E P eta T) := by
+instance (E P eta T : Rat) : Decidable (ChargeTimeCheck E P eta T) := by
   unfold ChargeTimeCheck; infer_instance
 
 /-- A verified `charge-time` certificate. -/
 structure VerifiedChargeTime where
   /-- Energy to charge (kWh). -/
-  E : ℚ
+  E : Rat
   /-- Charger power (kW). -/
-  P : ℚ
+  P : Rat
   /-- Charging efficiency. -/
-  eta : ℚ
+  eta : Rat
   /-- Longest time claimed (h). -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
   ok : ChargeTimeCheck E P eta T
-
-/-- **The charge takes at most the time claimed**, and so with any more powerful charger. -/
-theorem VerifiedChargeTime.within (V : VerifiedChargeTime) {P' : ℚ} (h : V.P ≤ P') :
-    ChargeTime.time V.E P' V.eta ≤ V.T := by
-  obtain ⟨hE, hP, hη, hT⟩ := V.ok
-  exact (ChargeTime.time_anti hE hP hη h).trans hT
 
 /-- Validate a raw `charge-time` certificate. -/
 def verifyChargeTime (cert : ChargeTimeLit) : Except String VerifiedChargeTime := do
@@ -94,7 +89,8 @@ def verifyChargeTime (cert : ChargeTimeLit) : Except String VerifiedChargeTime :
   else
     unless decide (0 ≤ E) do throw "energy: must not be negative"
     unless decide (0 < P ∧ 0 < eta) do throw "power, efficiency: must be positive"
-    throw s!"time: {showShort (ChargeTime.time E P eta)} h, more than the {showShort T} h claimed. \
+    throw s!"time: {showShort (ChargeTime.timeQ E P eta)} h, more than the {showShort T} h \
+      claimed. \
       {showShort (E / (T * eta))} kW does it"
 
 /-- Parse a JSON string and `verifyChargeTime` it. -/
@@ -118,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkChargeTime : KindCheck := .simple fun contents => do
   let V ← verifyChargeTimeJson contents
   pure ("within",
-    s!"  ({showShort (ChargeTime.time V.E V.P V.eta)} h; ",
+    s!"  ({showShort (ChargeTime.timeQ V.E V.P V.eta)} h; ",
     ["constant power: charging slows near full, so the bulk of a charge only",
       "the charger and the car both limit the power"])
 

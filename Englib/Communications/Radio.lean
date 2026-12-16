@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Radio.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -57,6 +58,10 @@ variable {K : Type} [Field K]
 /-- Power received at the distance `d`: `g` groups power sent, antennas and wavelength
 (`P G G' (λ / 4π)²`). -/
 def received (g d : K) : K := g / d ^ 2
+
+/-- The checker's `receivedQ` (over `ℚ`, in `Defs`) is `received`. -/
+theorem receivedQ_eq (g d : ℚ) :
+    receivedQ g d = received g d := rfl
 
 /-- The constant `g` of a free-space link (Friis): power sent `P` (W), antenna gains `Gt`, `Gr`
 (linear, not in dB), wavelength `w` (m): `P Gt Gr (w / 4π)²`. -/

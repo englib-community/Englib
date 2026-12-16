@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Circuits.MaxPower
+public import Englib.Electrical.Circuits.MaxPower.Defs
 
 /-!
 # Load power certificates (JSON)
@@ -26,7 +26,8 @@ Units: V, ohm, W.
 
 ## Main statements
 
-* `Cert.VerifiedLoadPower.power_ge`: **the load gets at least the power claimed**.
+* `Cert.VerifiedLoadPower.power_ge` (in `Englib.Cert.Electrical.LoadPower.Meaning`): **the load gets
+  at least the power claimed**.
 
 ## Tags
 
@@ -54,30 +55,24 @@ structure LoadPowerLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive source resistance, a load not negative and the power at least the claim. -/
-def LoadPowerCheck (Vs r R P : ℚ) : Prop :=
-  0 < r ∧ 0 ≤ R ∧ P ≤ MaxPower.power Vs r R
+def LoadPowerCheck (Vs r R P : Rat) : Prop :=
+  0 < r ∧ 0 ≤ R ∧ P ≤ MaxPower.powerQ Vs r R
 
-instance (Vs r R P : ℚ) : Decidable (LoadPowerCheck Vs r R P) := by
+instance (Vs r R P : Rat) : Decidable (LoadPowerCheck Vs r R P) := by
   unfold LoadPowerCheck; infer_instance
 
 /-- A verified `load-power` certificate. -/
 structure VerifiedLoadPower where
   /-- Open-circuit voltage (V). -/
-  Vs : ℚ
+  Vs : Rat
   /-- Internal resistance (ohm). -/
-  r : ℚ
+  r : Rat
   /-- Load resistance (ohm). -/
-  R : ℚ
+  R : Rat
   /-- Smallest power claimed (W). -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : LoadPowerCheck Vs r R P
-
-/-- **The load gets at least the power claimed**, and the claim is at most `V² / (4 r)`. -/
-theorem VerifiedLoadPower.power_ge (V : VerifiedLoadPower) :
-    V.P ≤ MaxPower.power V.Vs V.r V.R ∧ V.P ≤ V.Vs ^ 2 / (4 * V.r) := by
-  obtain ⟨hr, hR, hP⟩ := V.ok
-  exact ⟨hP, hP.trans (MaxPower.power_le hr hR)⟩
 
 /-- Validate a raw `load-power` certificate. -/
 def verifyLoadPower (cert : LoadPowerLit) : Except String VerifiedLoadPower := do
@@ -93,7 +88,7 @@ def verifyLoadPower (cert : LoadPowerLit) : Except String VerifiedLoadPower := d
   else
     unless decide (0 < r) do throw "source: must be positive"
     unless decide (0 ≤ R) do throw "load: must not be negative"
-    throw s!"power: {showShort (MaxPower.power Vs r R)} W, less than the {showShort P} W \
+    throw s!"power: {showShort (MaxPower.powerQ Vs r R)} W, less than the {showShort P} W \
       claimed. No load gets more than {showShort (Vs ^ 2 / (4 * r))} W"
 
 /-- Parse a JSON string and `verifyLoadPower` it. -/
@@ -117,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkLoadPower : KindCheck := .simple fun contents => do
   let V ← verifyLoadPowerJson contents
   pure ("power-ok",
-    s!"  ({showShort (MaxPower.power V.Vs V.r V.R)} W; ",
+    s!"  ({showShort (MaxPower.powerQ V.Vs V.r V.R)} W; ",
     ["a linear source with a constant internal resistance (Thévenin)",
       "DC or resistive AC; reactive loads need the complex impedances"])
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.Combustion
+public import Englib.Environmental.Combustion.Defs
 
 /-!
 # Fuel CO₂ cap certificates (JSON)
@@ -29,7 +29,8 @@ masses.
 
 ## Main statements
 
-* `Cert.VerifiedFuelCo2.co2_le`: **the emission is at most the cap**, for this mass of fuel and
+* `Cert.VerifiedFuelCo2.co2_le` (in `Englib.Cert.Environmental.FuelCo2.Meaning`): **the emission is
+  at most the cap**, for this mass of fuel and
   any smaller one.
 
 ## Tags
@@ -60,32 +61,26 @@ structure FuelCo2Lit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the emission at most the cap. -/
-def FuelCo2Check (m cs Mco2 Mc E : ℚ) : Prop :=
-  0 < cs ∧ 0 < Mco2 ∧ 0 < Mc ∧ Combustion.co2 m cs Mco2 Mc ≤ E
+def FuelCo2Check (m cs Mco2 Mc E : Rat) : Prop :=
+  0 < cs ∧ 0 < Mco2 ∧ 0 < Mc ∧ Combustion.co2Q m cs Mco2 Mc ≤ E
 
-instance (m cs Mco2 Mc E : ℚ) : Decidable (FuelCo2Check m cs Mco2 Mc E) := by
+instance (m cs Mco2 Mc E : Rat) : Decidable (FuelCo2Check m cs Mco2 Mc E) := by
   unfold FuelCo2Check; infer_instance
 
 /-- A verified `fuel-co2` certificate. -/
 structure VerifiedFuelCo2 where
   /-- Mass of fuel burnt. -/
-  m : ℚ
+  m : Rat
   /-- Share of carbon in the fuel, by mass. -/
-  cs : ℚ
+  cs : Rat
   /-- Molar mass of CO₂ (g/mol). -/
-  Mco2 : ℚ
+  Mco2 : Rat
   /-- Molar mass of carbon (g/mol). -/
-  Mc : ℚ
+  Mc : Rat
   /-- Largest emission claimed. -/
-  E : ℚ
+  E : Rat
   /-- **Proof** of the check. -/
   ok : FuelCo2Check m cs Mco2 Mc E
-
-/-- **The emission is at most the cap**, for this mass of fuel and any smaller one. -/
-theorem VerifiedFuelCo2.co2_le (V : VerifiedFuelCo2) {m' : ℚ} (h : m' ≤ V.m) :
-    Combustion.co2 m' V.cs V.Mco2 V.Mc ≤ V.E := by
-  obtain ⟨hc, hM, hMc, hE⟩ := V.ok
-  exact (Combustion.le_cap_iff hc hM hMc).2 (h.trans ((Combustion.le_cap_iff hc hM hMc).1 hE))
 
 /-- Validate a raw `fuel-co2` certificate. -/
 def verifyFuelCo2 (c : FuelCo2Lit) : Except String VerifiedFuelCo2 := do
@@ -102,7 +97,7 @@ def verifyFuelCo2 (c : FuelCo2Lit) : Except String VerifiedFuelCo2 := do
   else
     unless decide (0 < cs ∧ 0 < Mco2 ∧ 0 < Mc) do
       throw "carbonShare, co2Molar, carbonMolar: must be positive"
-    let got := Combustion.co2 m cs Mco2 Mc
+    let got := Combustion.co2Q m cs Mco2 Mc
     throw s!"CO₂: {showShort got}, above the cap of {showShort E}{beyondText got E}. At most \
       {showShort (E * Mc / (cs * Mco2))} of fuel stays within it"
 
@@ -127,7 +122,7 @@ open Englib.Run Englib.Cert
 def checkFuelCo2 : KindCheck := .simple fun contents => do
   let V ← verifyFuelCo2Json contents
   pure ("within-cap",
-    s!"  ({showShort (Combustion.co2 V.m V.cs V.Mco2 V.Mc)} CO₂; ",
+    s!"  ({showShort (Combustion.co2Q V.m V.cs V.Mco2 V.Mc)} CO₂; ",
     ["all the carbon burnt to CO2: unburnt carbon and CO lower the figure",
       "the carbon share measured for this fuel"])
 

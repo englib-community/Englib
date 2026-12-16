@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Gearing.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Road speed `ω r / G` (m/s). -/
 def speed (ω r G : K) : K := ω * r / G
 
+/-- The checker's `speedQ` (over `ℚ`, in `Defs`) is `speed`. -/
+theorem speedQ_eq (ω r G : ℚ) :
+    speedQ ω r G = speed ω r G := rfl
+
 /-- Tractive force `T G η / r` (N). -/
 def force (T G η r : K) : K := T * G * η / r
+
+/-- The checker's `forceQ` (over `ℚ`, in `Defs`) is `force`. -/
+theorem forceQ_eq (T G η r : ℚ) :
+    forceQ T G η r = force T G η r := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Force × speed = `η T ω`, whatever the gear.** -/

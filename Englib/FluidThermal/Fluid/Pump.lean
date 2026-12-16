@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Fluid.Pump.Defs
 public import Englib.Core.Validity
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
@@ -86,81 +87,9 @@ theorem exists_operating {pump pipes : ℝ → ℝ} {lo hi : ℝ} (hle : lo ≤ 
     (show (0 : ℝ) ∈ Icc _ _ from ⟨by simpa using h2, by simpa using h1⟩)
   exact ⟨q, hq, sub_eq_zero.mp e⟩
 
-/-- A pump with its pipes. Heads in length of fluid, consistent units. -/
-structure Pump where
-  /-- Head of the pump without flow, from the tests. -/
-  shutoff : ℚ
-  /-- Fall of the head: the curve is `shutoff - fall * Q²`. -/
-  fall : ℚ
-  /-- Largest error of the curve. -/
-  curveError : ℚ
-  /-- Height to overcome. -/
-  static : ℚ
-  /-- Resistance of the pipes: the loss is `loss * Q²`. -/
-  loss : ℚ
-  /-- Largest error of the head asked by the pipes. -/
-  pipeError : ℚ
-  /-- Suction head above boiling (NPSH), without flow. -/
-  suction : ℚ
-  /-- Resistance of the suction pipe. -/
-  suctionLoss : ℚ
-  /-- Largest suction head that the pump requires in the bracket. -/
-  required : ℚ
-  /-- Margin on the suction head. -/
-  margin : ℚ
-  /-- Weight of the fluid per unit volume. -/
-  weight : ℚ
-  /-- Smallest efficiency in the bracket. -/
-  efficiency : ℚ
-  /-- Power of the motor. -/
-  motor : ℚ
-  /-- Start of the bracket of the flow. -/
-  lo : ℚ
-  /-- End of the bracket. -/
-  hi : ℚ
-
 namespace Pump
 
 variable (p : Pump)
-
-/-- Pump curve. -/
-def curve (q : ℚ) : ℚ := p.shutoff - p.fall * q ^ 2
-
-/-- Head asked by the pipes. -/
-def pipes (q : ℚ) : ℚ := p.static + p.loss * q ^ 2
-
-/-- Physically meaningful data. -/
-def Sound : Prop :=
-  0 ≤ p.fall ∧ 0 ≤ p.curveError ∧ 0 ≤ p.loss ∧ 0 ≤ p.pipeError ∧ 0 ≤ p.suctionLoss ∧
-    0 ≤ p.margin ∧ 0 < p.weight ∧ 0 < p.efficiency ∧ p.efficiency ≤ 1 ∧ 0 < p.lo ∧ p.lo ≤ p.hi
-
-instance decidableSound : Decidable p.Sound := by unfold Sound; infer_instance
-
-/-- The bracket holds, errors included. -/
-def Bracket : Prop :=
-  p.pipes p.lo + p.pipeError ≤ p.curve p.lo - p.curveError ∧
-    p.curve p.hi + p.curveError ≤ p.pipes p.hi - p.pipeError
-
-instance decidableBracket : Decidable p.Bracket := by unfold Bracket; infer_instance
-
-/-- Enough suction head at the largest flow. -/
-def Suction : Prop := p.required + p.margin ≤ p.suction - p.suctionLoss * p.hi ^ 2
-
-instance decidableSuction : Decidable p.Suction := by unfold Suction; infer_instance
-
-/-- Motor strong enough. -/
-def Motor : Prop := p.weight * p.hi * (p.curve p.lo + p.curveError) ≤ p.motor * p.efficiency
-
-instance decidableMotor : Decidable p.Motor := by unfold Motor; infer_instance
-
-/-- **Exact check**: both ends of the bracket are between two tests. -/
-def Check (tests : List Validity.Point) (others : Validity.Point) : Prop :=
-  (Validity.InHull tests (("flow", p.lo) :: others) ∧
-    Validity.InHull tests (("flow", p.hi) :: others)) ∧
-  p.Sound ∧ p.Bracket ∧ p.Suction ∧ p.Motor
-
-instance decidableCheck (tests : List Validity.Point) (others : Validity.Point) :
-    Decidable (p.Check tests others) := by unfold Check; infer_instance
 
 /-- What tests and calculations must show about the real curves `pump` and `pipes`. -/
 structure Evidence (pump pipes : ℝ → ℝ) : Prop where

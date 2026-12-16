@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.Sludge.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,11 +60,23 @@ variable {K : Type} [Field K]
 (kg/m³). -/
 def sludgeAge (V X Qw Xw : K) : K := V * X / (Qw * Xw)
 
+/-- The checker's `sludgeAgeQ` (over `ℚ`, in `Defs`) is `sludgeAge`. -/
+theorem sludgeAgeQ_eq (V X Qw Xw : ℚ) :
+    sludgeAgeQ V X Qw Xw = sludgeAge V X Qw Xw := rfl
+
 /-- Food-to-microorganism ratio (1/day): flow `Q` (m³/day), pollution `S₀` (kg/m³). -/
 def foodToMass (Q S₀ V X : K) : K := Q * S₀ / (V * X)
 
+/-- The checker's `foodToMassQ` (over `ℚ`, in `Defs`) is `foodToMass`. -/
+theorem foodToMassQ_eq (Q S₀ V X : ℚ) :
+    foodToMassQ Q S₀ V X = foodToMass Q S₀ V X := rfl
+
 /-- Waste flow (m³/day) for a sludge age `θ`. -/
 def wasteFlow (V X θ Xw : K) : K := V * X / (θ * Xw)
+
+/-- The checker's `wasteFlowQ` (over `ℚ`, in `Defs`) is `wasteFlow`. -/
+theorem wasteFlowQ_eq (V X θ Xw : ℚ) :
+    wasteFlowQ V X θ Xw = wasteFlow V X θ Xw := rfl
 
 /-- **That waste flow gives the chosen sludge age.** -/
 theorem sludgeAge_wasteFlow {V X θ Xw : K} (hV : V ≠ 0) (hX : X ≠ 0) (hθ : θ ≠ 0) (hw : Xw ≠ 0) :

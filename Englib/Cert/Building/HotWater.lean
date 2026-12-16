@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.HotWater
+public import Englib.Building.HotWater.Defs
 
 /-!
 # Hot water energy certificates (JSON)
@@ -27,7 +27,8 @@ Units: kg, J/(kg·K), K, J (or consistent kWh units).
 
 ## Main statements
 
-* `Cert.VerifiedHotWater.within`: **the heating uses at most the energy claimed**.
+* `Cert.VerifiedHotWater.within` (in `Englib.Cert.Building.HotWater.Meaning`): **the heating uses at
+  most the energy claimed**.
 
 ## Tags
 
@@ -57,31 +58,26 @@ structure HotWaterLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `m c ΔT ≥ 0`, a positive efficiency and the energy at most the claim. -/
-def HotWaterCheck (m c dT eta E : ℚ) : Prop :=
-  0 ≤ m * c * dT ∧ 0 < eta ∧ HotWater.energy m c dT eta ≤ E
+def HotWaterCheck (m c dT eta E : Rat) : Prop :=
+  0 ≤ m * c * dT ∧ 0 < eta ∧ HotWater.energyQ m c dT eta ≤ E
 
-instance (m c dT eta E : ℚ) : Decidable (HotWaterCheck m c dT eta E) := by
+instance (m c dT eta E : Rat) : Decidable (HotWaterCheck m c dT eta E) := by
   unfold HotWaterCheck; infer_instance
 
 /-- A verified `hot-water` certificate. -/
 structure VerifiedHotWater where
   /-- Water heated (kg). -/
-  m : ℚ
+  m : Rat
   /-- Specific heat (J/(kg·K)). -/
-  c : ℚ
+  c : Rat
   /-- Temperature rise (K). -/
-  dT : ℚ
+  dT : Rat
   /-- Heater efficiency. -/
-  eta : ℚ
+  eta : Rat
   /-- Largest energy claimed (J). -/
-  E : ℚ
+  E : Rat
   /-- **Proof** of the check. -/
   ok : HotWaterCheck m c dT eta E
-
-/-- **The heating uses at most the energy claimed**, and so with any more efficient heater. -/
-theorem VerifiedHotWater.within (V : VerifiedHotWater) {η : ℚ} (h : V.eta ≤ η) :
-    HotWater.energy V.m V.c V.dT η ≤ V.E :=
-  (HotWater.energy_anti V.ok.1 V.ok.2.1 h).trans V.ok.2.2
 
 /-- Validate a raw `hot-water` certificate. -/
 def verifyHotWater (cert : HotWaterLit) : Except String VerifiedHotWater := do
@@ -98,7 +94,7 @@ def verifyHotWater (cert : HotWaterLit) : Except String VerifiedHotWater := do
   else
     unless decide (0 ≤ m * c * dT) do throw "mass, heat, rise: their product must not be negative"
     unless decide (0 < eta) do throw "efficiency: must be positive"
-    let got := HotWater.energy m c dT eta
+    let got := HotWater.energyQ m c dT eta
     throw s!"energy: {showShort got} J, more than the {showShort E} J claimed{beyondText got E}"
 
 /-- Parse a JSON string and `verifyHotWater` it. -/
@@ -122,7 +118,7 @@ open Englib.Run Englib.Cert
 def checkHotWater : KindCheck := .simple fun contents => do
   let V ← verifyHotWaterJson contents
   pure ("within",
-    s!"  ({showShort (HotWater.energy V.m V.c V.dT V.eta)} J; ",
+    s!"  ({showShort (HotWater.energyQ V.m V.c V.dT V.eta)} J; ",
     ["storage and distribution losses are not counted",
       "the specific heat of water is an input: it changes slightly with temperature"])
 

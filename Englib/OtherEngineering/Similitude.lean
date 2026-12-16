@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Similitude.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K]
 
 /-- Square of the Froude number, from the square of the speed `vSq`. -/
 def froudeSq (vSq g L : K) : K := vSq / (g * L)
+
+/-- The checker's `froudeSqQ` (over `ℚ`, in `Defs`) is `froudeSq`. -/
+theorem froudeSqQ_eq (vSq g L : ℚ) :
+    froudeSqQ vSq g L = froudeSq vSq g L := rfl
 
 /-- **The model has the same Froude number.** -/
 theorem froude_same {vp Lp g s : K} (hs : s ≠ 0) :

@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.Derating
-public import Englib.Electronics.Components
+public import Englib.Practice.Derating.Defs
+public import Englib.Electronics.Components.Defs
 
 /-!
 # Derating certificates (JSON)
@@ -34,7 +34,8 @@ longer made). An `nrnd` or `obsolete` part gives a warning, or a refusal with `"
 
 ## Main statements
 
-* `Cert.VerifiedDerating.within`: every part's load is within its derated rating, and so within
+* `Cert.VerifiedDerating.within` (in `Englib.Cert.Practice.Derating.Meaning`): every part's load is
+  within its derated rating, and so within
   its rating.
 
 ## Tags
@@ -83,7 +84,7 @@ structure DeratingLit where
 /-- A verified derating certificate. -/
 structure VerifiedDerating where
   /-- Number of entries. -/
-  n : ℕ
+  n : Nat
   /-- The entries. -/
   parts : Fin n → Derating.Part
   /-- **Proof** of the check. -/
@@ -93,25 +94,19 @@ structure VerifiedDerating where
   /-- Warnings about part status. -/
   warnings : List String
 
-/-- **Every part's load is within its derated rating, and so within its rating.** -/
-theorem VerifiedDerating.within (V : VerifiedDerating) (i : Fin V.n) :
-    (V.parts i).load ≤ (V.parts i).factor * (V.parts i).rating ∧
-      (V.parts i).load ≤ (V.parts i).rating :=
-  ⟨(V.ok i).2.2.2, Derating.Part.load_le_rating (V.ok i)⟩
-
 /-- The statuses that are not for new designs, with their meaning. -/
 def statusWords : List (String × String) :=
   [("nrnd", "not recommended for new designs"), ("obsolete", "no longer made")]
 
 /-- How many problems a refusal lists at most. -/
-def deratingShown : ℕ := 5
+def deratingShown : Nat := 5
 
 /-- The unit of each rated quantity in the parts catalog. -/
 def catalogUnits : List (String × String) :=
   [("voltage", "V"), ("current", "A"), ("power", "W"), ("temperature", "°C")]
 
 /-- The rating of an entry: given, or read from the parts catalog. -/
-def ratingOf (x : DeratedLit) : Except String ℚ :=
+def ratingOf (x : DeratedLit) : Except String Rat :=
   match x.part, x.rating with
   | none, some r => if r.den == 0 then throw s!"{x.name}: zero denominator" else pure r.toRat
   | none, none => throw s!"{x.name}: give its rating, or a catalog part such as \"1N4007\""
@@ -145,7 +140,7 @@ def verifyDerating (c : DeratingLit) : Except String VerifiedDerating := do
   if n = 0 then throw "parts: none given"
   let mut bad : Array String := #[]
   let mut warn : Array String := #[]
-  let mut ratings : Array ℚ := #[]
+  let mut ratings : Array Rat := #[]
   for x in c.parts do
     let rating ← ratingOf x
     ratings := ratings.push rating

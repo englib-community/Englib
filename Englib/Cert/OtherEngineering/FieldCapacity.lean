@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.FieldCapacity
+public import Englib.OtherEngineering.FieldCapacity.Defs
 
 /-!
 # Field capacity certificates (JSON)
@@ -27,7 +27,8 @@ Units: m, m/h, m²/h.
 
 ## Main statements
 
-* `Cert.VerifiedFieldCapacity.covers`: **the machine covers at least the area claimed**.
+* `Cert.VerifiedFieldCapacity.covers` (in `Englib.Cert.OtherEngineering.FieldCapacity.Meaning`):
+  **the machine covers at least the area claimed**.
 
 ## Tags
 
@@ -55,29 +56,24 @@ structure FieldCapacityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: width and efficiency not negative, rate at least the claim. -/
-def FieldCapacityCheck (w v e a : ℚ) : Prop :=
-  0 ≤ w ∧ 0 ≤ e ∧ a ≤ FieldCapacity.rate w v e
+def FieldCapacityCheck (w v e a : Rat) : Prop :=
+  0 ≤ w ∧ 0 ≤ e ∧ a ≤ FieldCapacity.rateQ w v e
 
-instance (w v e a : ℚ) : Decidable (FieldCapacityCheck w v e a) := by
+instance (w v e a : Rat) : Decidable (FieldCapacityCheck w v e a) := by
   unfold FieldCapacityCheck; infer_instance
 
 /-- A verified `field-capacity` certificate. -/
 structure VerifiedFieldCapacity where
   /-- Working width (m). -/
-  w : ℚ
+  w : Rat
   /-- Speed (m/h). -/
-  v : ℚ
+  v : Rat
   /-- Field efficiency. -/
-  e : ℚ
+  e : Rat
   /-- Smallest area rate claimed (m²/h). -/
-  a : ℚ
+  a : Rat
   /-- **Proof** of the check. -/
   ok : FieldCapacityCheck w v e a
-
-/-- **The machine covers at least the area claimed**, and so faster. -/
-theorem VerifiedFieldCapacity.covers (V : VerifiedFieldCapacity) {v' : ℚ} (h : V.v ≤ v') :
-    V.a ≤ FieldCapacity.rate V.w v' V.e :=
-  V.ok.2.2.trans (FieldCapacity.rate_mono V.ok.1 V.ok.2.1 h)
 
 /-- Validate a raw `field-capacity` certificate. -/
 def verifyFieldCapacity (cert : FieldCapacityLit) : Except String VerifiedFieldCapacity := do
@@ -92,7 +88,8 @@ def verifyFieldCapacity (cert : FieldCapacityLit) : Except String VerifiedFieldC
     pure ⟨w, v, e, a, hok⟩
   else
     unless decide (0 ≤ w ∧ 0 ≤ e) do throw "width, efficiency: must not be negative"
-    throw s!"rate: {showShort (FieldCapacity.rate w v e)} m²/h, less than the {showShort a} claimed"
+    throw s!"rate: {showShort (FieldCapacity.rateQ w v e)} m²/h, less than the {showShort a} \
+      claimed"
 
 /-- Parse a JSON string and `verifyFieldCapacity` it. -/
 def verifyFieldCapacityJson (s : String) : Except String VerifiedFieldCapacity := do
@@ -115,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkFieldCapacity : KindCheck := .simple fun contents => do
   let V ← verifyFieldCapacityJson contents
   pure ("covers",
-    s!"  ({showShort (FieldCapacity.rate V.w V.v V.e)} m²/h; ",
+    s!"  ({showShort (FieldCapacity.rateQ V.w V.v V.e)} m²/h; ",
     ["the field efficiency measured or taken from the method used for this machine and field",
       "the speed the soil and the operation allow"])
 

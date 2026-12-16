@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.PCR.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Copies after `n` cycles. -/
 def copies (N₀ e : K) (n : ℕ) : K := N₀ * (1 + e) ^ n
+
+/-- The checker's `copiesQ` (over `ℚ`, in `Defs`) is `copies`. -/
+theorem copiesQ_eq (N₀ e : ℚ) (n : ℕ) :
+    copiesQ N₀ e n = copies N₀ e n := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **At full efficiency each cycle doubles the DNA.** -/

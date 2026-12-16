@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.CarbonNitrogen.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Ratio of the blend: masses `m₁`, `m₂`, carbon `c₁`, `c₂` and nitrogen `n₁`, `n₂` contents. -/
 def ratio (m₁ c₁ n₁ m₂ c₂ n₂ : K) : K := (m₁ * c₁ + m₂ * c₂) / (m₁ * n₁ + m₂ * n₂)
+
+/-- The checker's `ratioQ` (over `ℚ`, in `Defs`) is `ratio`. -/
+theorem ratioQ_eq (m₁ c₁ n₁ m₂ c₂ n₂ : ℚ) :
+    ratioQ m₁ c₁ n₁ m₂ c₂ n₂ = ratio m₁ c₁ n₁ m₂ c₂ n₂ := rfl
 
 /-- **The blend is never above the higher of the two ratios** `R`. -/
 theorem ratio_le {m₁ c₁ n₁ m₂ c₂ n₂ R : K} (h1 : 0 ≤ m₁) (h2 : 0 ≤ m₂)

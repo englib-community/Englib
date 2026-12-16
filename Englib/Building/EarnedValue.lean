@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.EarnedValue.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Cost at the end: budget `B`, worth of the work done `V`, what it cost `C`. -/
 def estimate (B V C : K) : K := B * C / V
+
+/-- The checker's `estimateQ` (over `ℚ`, in `Defs`) is `estimate`. -/
+theorem estimateQ_eq (B V C : ℚ) :
+    estimateQ B V C = estimate B V C := rfl
 
 /-- **Over budget at the end exactly when the work done cost more than it was worth.** -/
 theorem lt_estimate {B V C : K} (hB : 0 < B) (hV : 0 < V) : B < estimate B V C ↔ V < C := by

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.RealRate.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Real rate: nominal rate `i`, inflation `π`. -/
 def real (i π : K) : K := (i - π) / (1 + π)
+
+/-- The checker's `realQ` (over `ℚ`, in `Defs`) is `real`. -/
+theorem realQ_eq (i π : ℚ) :
+    realQ i π = real i π := rfl
 
 omit [IsStrictOrderedRing K] in
 /-- **Fisher's relation.** -/

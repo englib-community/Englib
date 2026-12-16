@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.SolarGain.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Solar gain (W): shading factor `f`, transmittance `g`, area `A` (m²), irradiance `I` (W/m²). -/
 def gain (f g A I : K) : K := f * g * A * I
+
+/-- The checker's `gainQ` (over `ℚ`, in `Defs`) is `gain`. -/
+theorem gainQ_eq (f g A I : ℚ) :
+    gainQ f g A I = gain f g A I := rfl
 
 /-- **Shading never adds gain**: with `f ≤ 1` the gain is at most the unshaded one. -/
 theorem gain_shaded_le {f g A I : K} (hgAI : 0 ≤ g * A * I) (hf : f ≤ 1) :

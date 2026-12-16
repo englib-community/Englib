@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.Deposition
+public import Englib.Nanotechnology.Deposition.Defs
 
 /-!
 # Deposited film thickness certificates (JSON)
@@ -54,28 +54,28 @@ structure FilmThicknessLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the thickness in the range. -/
-def FilmThicknessCheck (g t lo hi : ℚ) : Prop :=
-  lo ≤ Deposition.thickness g t ∧ Deposition.thickness g t ≤ hi
+def FilmThicknessCheck (g t lo hi : Rat) : Prop :=
+  lo ≤ Deposition.thicknessQ g t ∧ Deposition.thicknessQ g t ≤ hi
 
-instance (g t lo hi : ℚ) : Decidable (FilmThicknessCheck g t lo hi) := by
+instance (g t lo hi : Rat) : Decidable (FilmThicknessCheck g t lo hi) := by
   unfold FilmThicknessCheck; infer_instance
 
 /-- A verified `film-thickness` certificate. -/
 structure VerifiedFilmThickness where
   /-- Growth rate (nm/s). -/
-  g : ℚ
+  g : Rat
   /-- Time (s). -/
-  t : ℚ
+  t : Rat
   /-- Thinnest claimed (nm). -/
-  lo : ℚ
+  lo : Rat
   /-- Thickest claimed (nm). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : FilmThicknessCheck g t lo hi
 
 /-- **The film is in the range claimed.** -/
 theorem VerifiedFilmThickness.in_range (V : VerifiedFilmThickness) :
-    V.lo ≤ Deposition.thickness V.g V.t ∧ Deposition.thickness V.g V.t ≤ V.hi :=
+    V.lo ≤ Deposition.thicknessQ V.g V.t ∧ Deposition.thicknessQ V.g V.t ≤ V.hi :=
   V.ok
 
 /-- Validate a raw `film-thickness` certificate. -/
@@ -90,7 +90,7 @@ def verifyFilmThickness (cert : FilmThicknessLit) : Except String VerifiedFilmTh
   if hok : FilmThicknessCheck g t lo hi then
     pure ⟨g, t, lo, hi, hok⟩
   else
-    throw s!"thickness: {showShort (Deposition.thickness g t)} nm, outside {showShort lo} to \
+    throw s!"thickness: {showShort (Deposition.thicknessQ g t)} nm, outside {showShort lo} to \
       {showShort hi} nm"
 
 /-- Parse a JSON string and `verifyFilmThickness` it. -/
@@ -114,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkFilmThickness : KindCheck := .simple fun contents => do
   let V ← verifyFilmThicknessJson contents
   pure ("in-range",
-    s!"  ({showShort (Deposition.thickness V.g V.t)} nm; ",
+    s!"  ({showShort (Deposition.thicknessQ V.g V.t)} nm; ",
     ["a constant rate: nucleation delay and drift are measured separately",
       "uniformity over the wafer is another check"])
 

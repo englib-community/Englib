@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.RoadLoad.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Ring.Pow
 public import Mathlib.Tactic.FieldSimp
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Road load `f m g + q v²` (N): rolling coefficient `f`, mass `m`, gravity `g`, drag `q`. -/
 def load (f m g q v : K) : K := f * m * g + q * v ^ 2
 
+/-- The checker's `loadQ` (over `ℚ`, in `Defs`) is `load`. -/
+theorem loadQ_eq (f m g q v : ℚ) :
+    loadQ f m g q v = load f m g q v := rfl
+
 /-- Power at the wheels `load × v` (W). -/
 def power (f m g q v : K) : K := load f m g q v * v
+
+/-- The checker's `powerQ` (over `ℚ`, in `Defs`) is `power`. -/
+theorem powerQ_eq (f m g q v : ℚ) :
+    powerQ f m g q v = power f m g q v := by simp only [powerQ, power, loadQ_eq]
 
 /-- **The load grows with speed.** -/
 theorem load_mono {f m g q v v' : K} (hq : 0 ≤ q) (h0 : 0 ≤ v) (h : v ≤ v') :

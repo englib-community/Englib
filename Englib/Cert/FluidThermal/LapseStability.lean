@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Fluid.LapseRate
+public import Englib.FluidThermal.Fluid.LapseRate.Defs
 
 /-!
 # Atmospheric stability certificates (JSON)
@@ -27,7 +27,8 @@ Units: K/m, m/s², J/(kg·K).
 
 ## Main statements
 
-* `Cert.VerifiedLapseStability.stable`: **a lifted parcel is never warmer than the air around
+* `Cert.VerifiedLapseStability.stable` (in `Englib.Cert.FluidThermal.LapseStability.Meaning`): **a
+  lifted parcel is never warmer than the air around
   it**.
 
 ## Tags
@@ -54,27 +55,22 @@ structure LapseStabilityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive heat capacity and the lapse rate at most `g / cp`. -/
-def LapseStabilityCheck (G g cp : ℚ) : Prop :=
-  0 < cp ∧ G ≤ LapseRate.dryAdiabatic g cp
+def LapseStabilityCheck (G g cp : Rat) : Prop :=
+  0 < cp ∧ G ≤ LapseRate.dryAdiabaticQ g cp
 
-instance (G g cp : ℚ) : Decidable (LapseStabilityCheck G g cp) := by
+instance (G g cp : Rat) : Decidable (LapseStabilityCheck G g cp) := by
   unfold LapseStabilityCheck; infer_instance
 
 /-- A verified `lapse-stability` certificate. -/
 structure VerifiedLapseStability where
   /-- Measured lapse rate (K/m, cooling with height). -/
-  G : ℚ
+  G : Rat
   /-- Acceleration of gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Heat capacity of air at constant pressure (J/(kg·K)). -/
-  cp : ℚ
+  cp : Rat
   /-- **Proof** of the check. -/
   ok : LapseStabilityCheck G g cp
-
-/-- **A lifted parcel is never warmer than the air around it**, at every height above. -/
-theorem VerifiedLapseStability.stable (V : VerifiedLapseStability) (T₀ : ℚ) {dz : ℚ} (hz : 0 < dz) :
-    T₀ - LapseRate.dryAdiabatic V.g V.cp * dz ≤ T₀ - V.G * dz :=
-  (LapseRate.stable_iff hz).2 V.ok.2
 
 /-- Validate a raw `lapse-stability` certificate. -/
 def verifyLapseStability (cert : LapseStabilityLit) : Except String VerifiedLapseStability := do
@@ -89,7 +85,7 @@ def verifyLapseStability (cert : LapseStabilityLit) : Except String VerifiedLaps
   else
     unless decide (0 < cp) do throw "heatCapacity: must be positive"
     throw s!"lapse: {showShort G} K/m, more than the dry adiabatic \
-      {showShort (LapseRate.dryAdiabatic g cp)} K/m: a lifted parcel rises on its own"
+      {showShort (LapseRate.dryAdiabaticQ g cp)} K/m: a lifted parcel rises on its own"
 
 /-- Parse a JSON string and `verifyLapseStability` it. -/
 def verifyLapseStabilityJson (s : String) : Except String VerifiedLapseStability := do
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkLapseStability : KindCheck := .simple fun contents => do
   let V ← verifyLapseStabilityJson contents
   pure ("stable",
-    s!"  (dry adiabatic {showShort (LapseRate.dryAdiabatic V.g V.cp)} K/m; ",
+    s!"  (dry adiabatic {showShort (LapseRate.dryAdiabaticQ V.g V.cp)} K/m; ",
     ["dry air: moisture that condenses lowers the parcel's lapse rate",
       "a uniform lapse rate across the layer checked"])
 

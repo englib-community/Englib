@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.RocketThrust
+public import Englib.Aerospace.RocketThrust.Defs
 
 /-!
 # Rocket thrust certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg/s, m/s, Pa, m², N.
 
 ## Main statements
 
-* `Cert.VerifiedRocketThrust.thrust_ge`: **the engine gives at least the thrust claimed**.
+* `Cert.VerifiedRocketThrust.thrust_ge` (in `Englib.Cert.Aerospace.RocketThrust.Meaning`): **the
+  engine gives at least the thrust claimed**.
 
 ## Tags
 
@@ -60,34 +61,28 @@ structure RocketThrustLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: an exit area not negative and the thrust at least the claim. -/
-def RocketThrustCheck (m ve pe pa Ae F : ℚ) : Prop :=
-  0 ≤ Ae ∧ F ≤ RocketThrust.thrust m ve pe pa Ae
+def RocketThrustCheck (m ve pe pa Ae F : Rat) : Prop :=
+  0 ≤ Ae ∧ F ≤ RocketThrust.thrustQ m ve pe pa Ae
 
-instance (m ve pe pa Ae F : ℚ) : Decidable (RocketThrustCheck m ve pe pa Ae F) := by
+instance (m ve pe pa Ae F : Rat) : Decidable (RocketThrustCheck m ve pe pa Ae F) := by
   unfold RocketThrustCheck; infer_instance
 
 /-- A verified `rocket-thrust` certificate. -/
 structure VerifiedRocketThrust where
   /-- Mass flow (kg/s). -/
-  m : ℚ
+  m : Rat
   /-- Exhaust speed at the exit (m/s). -/
-  ve : ℚ
+  ve : Rat
   /-- Exit pressure (Pa). -/
-  pe : ℚ
+  pe : Rat
   /-- Highest ambient pressure (Pa). -/
-  pa : ℚ
+  pa : Rat
   /-- Exit area (m²). -/
-  Ae : ℚ
+  Ae : Rat
   /-- Smallest thrust claimed (N). -/
-  F : ℚ
+  F : Rat
   /-- **Proof** of the check. -/
   ok : RocketThrustCheck m ve pe pa Ae F
-
-/-- **The engine gives at least the thrust claimed** at this ambient pressure and every lower
-one. -/
-theorem VerifiedRocketThrust.thrust_ge (V : VerifiedRocketThrust) {p : ℚ} (h : p ≤ V.pa) :
-    V.F ≤ RocketThrust.thrust V.m V.ve V.pe p V.Ae :=
-  V.ok.2.trans (RocketThrust.thrust_anti V.ok.1 h)
 
 /-- Validate a raw `rocket-thrust` certificate. -/
 def verifyRocketThrust (cert : RocketThrustLit) : Except String VerifiedRocketThrust := do
@@ -105,7 +100,7 @@ def verifyRocketThrust (cert : RocketThrustLit) : Except String VerifiedRocketTh
     pure ⟨m, ve, pe, pa, Ae, F, hok⟩
   else
     unless decide (0 ≤ Ae) do throw "exitArea: must not be negative"
-    let got := RocketThrust.thrust m ve pe pa Ae
+    let got := RocketThrust.thrustQ m ve pe pa Ae
     throw s!"thrust: {showShort got} N at {showShort pa} Pa, less than the {showShort F} N \
       claimed{beyondText got F}"
 
@@ -130,7 +125,7 @@ open Englib.Run Englib.Cert
 def checkRocketThrust : KindCheck := .simple fun contents => do
   let V ← verifyRocketThrustJson contents
   pure ("thrust-ok",
-    s!"  ({showShort (RocketThrust.thrust V.m V.ve V.pe V.pa V.Ae)} N; ",
+    s!"  ({showShort (RocketThrust.thrustQ V.m V.ve V.pe V.pa V.Ae)} N; ",
     ["one-dimensional exhaust at the exit plane, without flow separation",
       "the exhaust speed and exit pressure from the engine's tests or nozzle design"])
 

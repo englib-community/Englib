@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Position.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -54,6 +55,10 @@ variable {K : Type} [Field K]
 
 /-- Squared distance from `(x, y)` to `(a, b)`. -/
 def distSq (x y a b : K) : K := (x - a) ^ 2 + (y - b) ^ 2
+
+/-- The checker's `distSqQ` (over `ℚ`, in `Defs`) is `distSq`. -/
+theorem distSqQ_eq (x y a b : ℚ) :
+    distSqQ x y a b = distSq x y a b := rfl
 
 /-- **Two distances give a straight line**: the difference of their squares. -/
 theorem linear (x y a b c d : K) : distSq x y a b - distSq x y c d =

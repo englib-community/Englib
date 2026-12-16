@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.Egress
+public import Englib.Building.Egress.Defs
 
 /-!
 # Egress width certificates (JSON)
@@ -28,7 +28,8 @@ applies, which the certificate carries; Englib does not transcribe it.
 
 ## Main statements
 
-* `Cert.VerifiedEgress.enough`: **the exits serve all the occupants**.
+* `Cert.VerifiedEgress.enough` (in `Englib.Cert.Building.Egress.Meaning`): **the exits serve all the
+  occupants**.
 
 ## Tags
 
@@ -54,26 +55,22 @@ structure EgressLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive width per person and enough width. -/
-def EgressCheck (W w P : ℚ) : Prop :=
+def EgressCheck (W w P : Rat) : Prop :=
   0 < w ∧ P * w ≤ W
 
-instance (W w P : ℚ) : Decidable (EgressCheck W w P) := by
+instance (W w P : Rat) : Decidable (EgressCheck W w P) := by
   unfold EgressCheck; infer_instance
 
 /-- A verified `egress-width` certificate. -/
 structure VerifiedEgress where
   /-- Total exit width. -/
-  W : ℚ
+  W : Rat
   /-- Exit width required per person (same unit). -/
-  w : ℚ
+  w : Rat
   /-- Number of occupants. -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : EgressCheck W w P
-
-/-- **The exits serve all the occupants.** -/
-theorem VerifiedEgress.enough (V : VerifiedEgress) : V.P ≤ Egress.capacity V.W V.w :=
-  (Egress.enough_iff V.ok.1).2 V.ok.2
 
 /-- Validate a raw `egress-width` certificate. -/
 def verifyEgress (c : EgressLit) : Except String VerifiedEgress := do
@@ -87,7 +84,7 @@ def verifyEgress (c : EgressLit) : Except String VerifiedEgress := do
     pure ⟨W, w, P, h⟩
   else
     unless decide (0 < w) do throw "perPerson: must be positive"
-    throw s!"exits: {showShort W} wide serve {showShort (Egress.capacity W w)} people, fewer than \
+    throw s!"exits: {showShort W} wide serve {showShort (Egress.capacityQ W w)} people, fewer than \
       the {showShort P} occupants. They need {showShort (P * w - W)} more width"
 
 /-- Parse a JSON string and `verifyEgress` it. -/
@@ -111,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkEgress : KindCheck := .simple fun contents => do
   let V ← verifyEgressJson contents
   pure ("exits-ok",
-    s!"  (serve {showShort (Egress.capacity V.W V.w)} people; ",
+    s!"  (serve {showShort (Egress.capacityQ V.W V.w)} people; ",
     ["the width per person from the code that applies (cited by the author)",
       "width only: travel distance, number of exits and their separation are other checks"])
 

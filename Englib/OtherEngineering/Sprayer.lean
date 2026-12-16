@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Sprayer.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Application rate `q / (v w)` (m³/m²): flow `q` (m³/s), speed `v` (m/s), swath width `w` (m). -/
 def rate (q v w : K) : K := q / (v * w)
+
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq (q v w : ℚ) :
+    rateQ q v w = rate q v w := rfl
 
 /-- **The rate is at most `R` exactly when `q ≤ R v w`.** -/
 theorem rate_le_iff {q v w R : K} (hv : 0 < v) (hw : 0 < w) : rate q v w ≤ R ↔ q ≤ R * (v * w) := by

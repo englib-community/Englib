@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Antenna
+public import Englib.Communications.Antenna.Defs
 
 /-!
 # EIRP limit certificates (JSON)
@@ -28,7 +28,8 @@ comes from the licence or the regulation that applies, which the certificate car
 
 ## Main statements
 
-* `Cert.VerifiedEirp.eirp_le`: **the EIRP is at most the limit**, at this power and any lower one.
+* `Cert.VerifiedEirp.eirp_le` (in `Englib.Cert.Communications.Eirp.Meaning`): **the EIRP is at most
+  the limit**, at this power and any lower one.
 
 ## Tags
 
@@ -56,29 +57,24 @@ structure EirpLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `P + G − L ≤ limit`. -/
-def EirpCheck (P G L lim : ℚ) : Prop :=
-  Antenna.eirp P G L ≤ lim
+def EirpCheck (P G L lim : Rat) : Prop :=
+  Antenna.eirpQ P G L ≤ lim
 
-instance (P G L lim : ℚ) : Decidable (EirpCheck P G L lim) := by
+instance (P G L lim : Rat) : Decidable (EirpCheck P G L lim) := by
   unfold EirpCheck; infer_instance
 
 /-- A verified `eirp-limit` certificate. -/
 structure VerifiedEirp where
   /-- Transmitter power (dBW or dBm). -/
-  P : ℚ
+  P : Rat
   /-- Antenna gain (dBi). -/
-  G : ℚ
+  G : Rat
   /-- Feeder and connector losses (dB). -/
-  L : ℚ
+  L : Rat
   /-- Largest EIRP allowed, same unit as the power. -/
-  lim : ℚ
+  lim : Rat
   /-- **Proof** of the check. -/
   ok : EirpCheck P G L lim
-
-/-- **The EIRP is at most the limit**, at this power and any lower one. -/
-theorem VerifiedEirp.eirp_le (V : VerifiedEirp) {P' : ℚ} (h : P' ≤ V.P) :
-    Antenna.eirp P' V.G V.L ≤ V.lim :=
-  Antenna.eirp_le_iff.2 ((Antenna.eirp_le_iff.1 V.ok).trans' h)
 
 /-- Validate a raw `eirp-limit` certificate. -/
 def verifyEirp (c : EirpLit) : Except String VerifiedEirp := do
@@ -92,7 +88,7 @@ def verifyEirp (c : EirpLit) : Except String VerifiedEirp := do
   if h : EirpCheck P G L lim then
     pure ⟨P, G, L, lim, h⟩
   else
-    throw s!"EIRP: {showShort (Antenna.eirp P G L)}, above the limit of {showShort lim}. A power \
+    throw s!"EIRP: {showShort (Antenna.eirpQ P G L)}, above the limit of {showShort lim}. A power \
       of at most {showShort (lim - G + L)} meets it"
 
 /-- Parse a JSON string and `verifyEirp` it. -/
@@ -116,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkEirp : KindCheck := .simple fun contents => do
   let V ← verifyEirpJson contents
   pure ("within-limit",
-    s!"  (EIRP {showShort (Antenna.eirp V.P V.G V.L)}; ",
+    s!"  (EIRP {showShort (Antenna.eirpQ V.P V.G V.L)}; ",
     ["gain in the direction of the limit: the peak gain covers every direction",
       "the limit of the licence or regulation that applies"])
 

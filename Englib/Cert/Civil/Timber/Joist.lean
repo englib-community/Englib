@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Timber.Joist
+public import Englib.Civil.Timber.Joist.Defs
 
 /-!
 # Joist certificates (JSON)
@@ -27,9 +27,11 @@ beam is checked: not strength, shear, creep, vibration or the supports.
 
 ## Main statements
 
-* `Cert.VerifiedJoists.within`: **each joist bends less than its limit**, also under any smaller
+* `Cert.VerifiedJoists.within` (in `Englib.Cert.Civil.Timber.Joist.Meaning`): **each joist bends
+  less than its limit**, also under any smaller
   load.
-* `Cert.VerifiedJoists.span_ok`: the cube of each span is at most the largest one allowed.
+* `Cert.VerifiedJoists.span_ok` (in `Englib.Cert.Civil.Timber.Joist.Meaning`): the cube of each span
+  is at most the largest one allowed.
 
 ## Tags
 
@@ -59,43 +61,27 @@ structure JoistsLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check of one joist. -/
-def JoistOk (w L E I n : ℚ) : Prop :=
-  0 < w ∧ 0 < L ∧ 0 < E ∧ 0 < I ∧ 0 < n ∧ Joist.deflection w L E I ≤ L / n
+def JoistOk (w L E I n : Rat) : Prop :=
+  0 < w ∧ 0 < L ∧ 0 < E ∧ 0 < I ∧ 0 < n ∧ Joist.deflectionQ w L E I ≤ L / n
 
-instance (w L E I n : ℚ) : Decidable (JoistOk w L E I n) := by unfold JoistOk; infer_instance
+instance (w L E I n : Rat) : Decidable (JoistOk w L E I n) := by unfold JoistOk; infer_instance
 
 /-- A verified joists certificate. -/
 structure VerifiedJoists where
   /-- Number of joists. -/
-  k : ℕ
+  k : Nat
   /-- Loads. -/
-  w : Fin k → ℚ
+  w : Fin k → Rat
   /-- Spans. -/
-  L : Fin k → ℚ
+  L : Fin k → Rat
   /-- Moduli. -/
-  E : Fin k → ℚ
+  E : Fin k → Rat
   /-- Second moments of area. -/
-  I : Fin k → ℚ
+  I : Fin k → Rat
   /-- Ratios. -/
-  n : Fin k → ℚ
+  n : Fin k → Rat
   /-- **Proof** of the check. -/
   ok : ∀ i, JoistOk (w i) (L i) (E i) (I i) (n i)
-
-/-- **Each joist bends less than its limit**, also under any smaller load. -/
-theorem VerifiedJoists.within (V : VerifiedJoists) (i : Fin V.k) {w : ℚ}
-    (h : w ≤ V.w i) : Joist.deflection w (V.L i) (V.E i) (V.I i) ≤ V.L i / V.n i := by
-  obtain ⟨-, hL, hE, hI, -, hd⟩ := V.ok i
-  refine le_trans ?_ hd
-  unfold Joist.deflection
-  apply div_le_div_of_nonneg_right _ (by positivity)
-  have := pow_nonneg hL.le 4
-  nlinarith
-
-/-- The cube of each span is at most the largest one allowed. -/
-theorem VerifiedJoists.span_ok (V : VerifiedJoists) (i : Fin V.k) :
-    V.L i ^ 3 ≤ Joist.maxSpanCube (V.w i) (V.E i) (V.I i) (V.n i) := by
-  obtain ⟨hw, hL, hE, hI, hn, hd⟩ := V.ok i
-  exact (Joist.deflection_le_iff hw hL hE hI hn).1 hd
 
 /-- Validate a raw `joists` certificate. -/
 def verifyJoists (c : JoistsLit) : Except String VerifiedJoists := do
@@ -107,17 +93,17 @@ def verifyJoists (c : JoistsLit) : Except String VerifiedJoists := do
   checkVector "modulus" c.modulus k
   checkVector "inertia" c.inertia k
   checkVector "ratio" c.ratio k
-  let w : Fin k → ℚ := fun i => vecEntry c.load i
-  let L : Fin k → ℚ := fun i => vecEntry c.span i
-  let E : Fin k → ℚ := fun i => vecEntry c.modulus i
-  let I : Fin k → ℚ := fun i => vecEntry c.inertia i
-  let n : Fin k → ℚ := fun i => vecEntry c.ratio i
+  let w : Fin k → Rat := fun i => vecEntry c.load i
+  let L : Fin k → Rat := fun i => vecEntry c.span i
+  let E : Fin k → Rat := fun i => vecEntry c.modulus i
+  let I : Fin k → Rat := fun i => vecEntry c.inertia i
+  let n : Fin k → Rat := fun i => vecEntry c.ratio i
   if h : ∀ i, JoistOk (w i) (L i) (E i) (I i) (n i) then pure ⟨k, w, L, E, I, n, h⟩
   else
     for i in List.finRange k do
       unless decide (0 < w i ∧ 0 < L i ∧ 0 < E i ∧ 0 < I i ∧ 0 < n i) do
         throw s!"joist {i.val + 1}: every value must be positive"
-      let d := Joist.deflection (w i) (L i) (E i) (I i)
+      let d := Joist.deflectionQ (w i) (L i) (E i) (I i)
       unless decide (d ≤ L i / n i) do
         throw s!"joist {i.val + 1}: it bends {showDec (1000 * d) 1} mm, more than the limit of \
           {showDec (1000 * (L i / n i)) 1} mm"

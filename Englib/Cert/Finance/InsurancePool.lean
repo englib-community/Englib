@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Insurance
+public import Englib.Finance.Insurance.Defs
 
 /-!
 # Insurance pool certificates (JSON)
@@ -27,7 +27,8 @@ Units: currency² for the variances.
 
 ## Main statements
 
-* `Cert.VerifiedInsurancePool.variance_le`: **the variance of the average loss is at most the
+* `Cert.VerifiedInsurancePool.variance_le` (in `Englib.Cert.Finance.InsurancePool.Meaning`): **the
+  variance of the average loss is at most the
   claim**, with this pool and any larger one.
 
 ## Tags
@@ -54,27 +55,22 @@ structure InsurancePoolLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ v`, at least one policy and `v / n ≤ v_max`. -/
-def InsurancePoolCheck (v : ℚ) (n : ℕ) (vmax : ℚ) : Prop :=
-  0 ≤ v ∧ 0 < n ∧ Insurance.pooledVariance v n ≤ vmax
+def InsurancePoolCheck (v : Rat) (n : Nat) (vmax : Rat) : Prop :=
+  0 ≤ v ∧ 0 < n ∧ Insurance.pooledVarianceQ v n ≤ vmax
 
-instance (v : ℚ) (n : ℕ) (vmax : ℚ) : Decidable (InsurancePoolCheck v n vmax) := by
+instance (v : Rat) (n : Nat) (vmax : Rat) : Decidable (InsurancePoolCheck v n vmax) := by
   unfold InsurancePoolCheck; infer_instance
 
 /-- A verified `insurance-pool` certificate. -/
 structure VerifiedInsurancePool where
   /-- Variance of the loss of one policy. -/
-  v : ℚ
+  v : Rat
   /-- Number of policies. -/
-  n : ℕ
+  n : Nat
   /-- Largest variance of the average loss claimed. -/
-  vmax : ℚ
+  vmax : Rat
   /-- **Proof** of the check. -/
   ok : InsurancePoolCheck v n vmax
-
-/-- **The variance of the average loss is at most the claim**, with this pool and any larger one. -/
-theorem VerifiedInsurancePool.variance_le (V : VerifiedInsurancePool) {m : ℕ} (h : V.n ≤ m) :
-    Insurance.pooledVariance V.v m ≤ V.vmax :=
-  (Insurance.pooledVariance_anti V.ok.1 V.ok.2.1 h).trans V.ok.2.2
 
 /-- Validate a raw `insurance-pool` certificate. -/
 def verifyInsurancePool (c : InsurancePoolLit) : Except String VerifiedInsurancePool := do
@@ -90,7 +86,7 @@ def verifyInsurancePool (c : InsurancePoolLit) : Except String VerifiedInsurance
     unless decide (0 ≤ v) do throw "variance: must not be negative"
     unless decide (0 < n) do throw "policies: at least one"
     let need := if vmax ≤ 0 then "" else s!" {(v / vmax).ceil} policies reach it"
-    throw s!"pool: variance {showShort (Insurance.pooledVariance v n)}, above the \
+    throw s!"pool: variance {showShort (Insurance.pooledVarianceQ v n)}, above the \
       {showShort vmax} claimed.{need}"
 
 /-- Parse a JSON string and `verifyInsurancePool` it. -/
@@ -114,7 +110,7 @@ open Englib.Run Englib.Cert
 def checkInsurancePool : KindCheck := .simple fun contents => do
   let V ← verifyInsurancePoolJson contents
   pure ("variance-ok",
-    s!"  (variance {showShort (Insurance.pooledVariance V.v V.n)}; ",
+    s!"  (variance {showShort (Insurance.pooledVarianceQ V.v V.n)}; ",
     ["independent policies with the same variance: correlated losses (storms, floods) pool much \
         less"])
 

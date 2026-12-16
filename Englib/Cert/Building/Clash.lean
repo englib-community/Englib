@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.Clash
+public import Englib.Building.Clash.Defs
 
 /-!
 # Clash certificates (JSON)
@@ -28,8 +28,10 @@ numbered from 0 in the order given; each pair is listed once.
 
 ## Main statements
 
-* `Cert.VerifiedClash.complete`: **two boxes not listed share no point**.
-* `Cert.VerifiedClash.sound`: two boxes listed do share a point.
+* `Cert.VerifiedClash.complete` (in `Englib.Cert.Building.Clash.Meaning`): **two boxes not listed
+  share no point**.
+* `Cert.VerifiedClash.sound` (in `Englib.Cert.Building.Clash.Meaning`): two boxes listed do share a
+  point.
 
 ## Tags
 
@@ -55,11 +57,11 @@ structure ClashLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: boxes well formed, and the list is exactly the overlapping pairs. -/
-def ClashOk {n : ℕ} (box : Fin n → Clash.Box ℚ) (pairs : List (ℕ × ℕ)) : Prop :=
+def ClashOk {n : Nat} (box : Fin n → Clash.Box Rat) (pairs : List (Nat × Nat)) : Prop :=
   (∀ i k, (box i).lo k ≤ (box i).hi k) ∧
-    ∀ i j : Fin n, i < j → (Clash.Overlap (box i) (box j) ↔ (i.val, j.val) ∈ pairs)
+    ∀ i j : Fin n, i < j → (Clash.OverlapQ (box i) (box j) ↔ (i.val, j.val) ∈ pairs)
 
-instance {n : ℕ} (box : Fin n → Clash.Box ℚ) (pairs : List (ℕ × ℕ)) :
+instance {n : Nat} (box : Fin n → Clash.Box Rat) (pairs : List (Nat × Nat)) :
     Decidable (ClashOk box pairs) := by
   unfold ClashOk
   infer_instance
@@ -67,23 +69,13 @@ instance {n : ℕ} (box : Fin n → Clash.Box ℚ) (pairs : List (ℕ × ℕ)) :
 /-- A verified clash certificate. -/
 structure VerifiedClash where
   /-- Number of boxes. -/
-  n : ℕ
+  n : Nat
   /-- The boxes. -/
-  box : Fin n → Clash.Box ℚ
+  box : Fin n → Clash.Box Rat
   /-- The pairs listed, smaller number first. -/
-  pairs : List (ℕ × ℕ)
+  pairs : List (Nat × Nat)
   /-- **Proof** of the check. -/
   ok : ClashOk box pairs
-
-/-- **Two boxes not listed share no point.** -/
-theorem VerifiedClash.complete (V : VerifiedClash) {i j : Fin V.n} (hij : i < j)
-    (h : (i.val, j.val) ∉ V.pairs) : ¬ ∃ p, Clash.Mem p (V.box i) ∧ Clash.Mem p (V.box j) :=
-  Clash.not_overlap fun ho => h ((V.ok.2 i j hij).1 ho)
-
-/-- Two boxes listed do share a point. -/
-theorem VerifiedClash.sound (V : VerifiedClash) {i j : Fin V.n} (hij : i < j)
-    (h : (i.val, j.val) ∈ V.pairs) : ∃ p, Clash.Mem p (V.box i) ∧ Clash.Mem p (V.box j) :=
-  Clash.overlap_common (V.ok.1 i) (V.ok.1 j) ((V.ok.2 i j hij).2 h)
 
 /-- Validate a raw `clash` certificate. -/
 def verifyClash (c : ClashLit) : Except String VerifiedClash := do
@@ -97,7 +89,7 @@ def verifyClash (c : ClashLit) : Except String VerifiedClash := do
     let b := p.getD 1 0
     unless a < n ∧ b < n ∧ a ≠ b do throw s!"clashes: [{a}, {b}] is not a pair of boxes"
     pure (min a b, max a b)
-  let box (i : Fin n) : Clash.Box ℚ := ⟨fun k => entry c.lo i k, fun k => entry c.hi i k⟩
+  let box (i : Fin n) : Clash.Box Rat := ⟨fun k => entry c.lo i k, fun k => entry c.hi i k⟩
   if h : ClashOk box pairs then pure ⟨n, box, pairs, h⟩
   else
     for i in List.finRange n do
@@ -106,9 +98,9 @@ def verifyClash (c : ClashLit) : Except String VerifiedClash := do
     for i in List.finRange n do
       for j in List.finRange n do
         if i < j then
-          if decide (Clash.Overlap (box i) (box j)) && !decide ((i.val, j.val) ∈ pairs) then
+          if decide (Clash.OverlapQ (box i) (box j)) && !decide ((i.val, j.val) ∈ pairs) then
             throw s!"boxes {i.val} and {j.val} clash but are not listed"
-          if !decide (Clash.Overlap (box i) (box j)) && decide ((i.val, j.val) ∈ pairs) then
+          if !decide (Clash.OverlapQ (box i) (box j)) && decide ((i.val, j.val) ∈ pairs) then
             throw s!"boxes {i.val} and {j.val} are listed but do not clash"
     throw "the list of clashes is not right"
 

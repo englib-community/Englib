@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Cable.VoltageDrop
+public import Englib.Electrical.Cable.VoltageDrop.Defs
 
 /-!
 # Cable certificates (JSON)
@@ -25,9 +25,11 @@ Units: Ω mm²/m, m, A, mm², V. One entry per circuit (single phase, out and ba
 
 ## Main statements
 
-* `Cert.VerifiedCables.within`: **every circuit is within its limit**, also for any shorter length
+* `Cert.VerifiedCables.within` (in `Englib.Cert.Electrical.Cable.VoltageDrop.Meaning`): **every
+  circuit is within its limit**, also for any shorter length
   or smaller current.
-* `Cert.VerifiedCables.area_ok`: every section is at least the smallest one allowed.
+* `Cert.VerifiedCables.area_ok` (in `Englib.Cert.Electrical.Cable.VoltageDrop.Meaning`): every
+  section is at least the smallest one allowed.
 
 ## Tags
 
@@ -57,42 +59,26 @@ structure CablesLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check of one circuit. -/
-def CircuitOk (ρ L I A U : ℚ) : Prop := 0 ≤ ρ ∧ 0 < A ∧ VoltageDrop.drop ρ L I A ≤ U
+def CircuitOk (ρ L I A U : Rat) : Prop := 0 ≤ ρ ∧ 0 < A ∧ VoltageDrop.dropQ ρ L I A ≤ U
 
-instance (ρ L I A U : ℚ) : Decidable (CircuitOk ρ L I A U) := by unfold CircuitOk; infer_instance
+instance (ρ L I A U : Rat) : Decidable (CircuitOk ρ L I A U) := by unfold CircuitOk; infer_instance
 
 /-- A verified cables certificate. -/
 structure VerifiedCables where
   /-- Number of circuits. -/
-  n : ℕ
+  n : Nat
   /-- Resistivities. -/
-  ρ : Fin n → ℚ
+  ρ : Fin n → Rat
   /-- Lengths. -/
-  L : Fin n → ℚ
+  L : Fin n → Rat
   /-- Currents. -/
-  I : Fin n → ℚ
+  I : Fin n → Rat
   /-- Sections. -/
-  A : Fin n → ℚ
+  A : Fin n → Rat
   /-- Limits. -/
-  U : Fin n → ℚ
+  U : Fin n → Rat
   /-- **Proof** of the check. -/
   ok : ∀ i, CircuitOk (ρ i) (L i) (I i) (A i) (U i)
-
-/-- **Every circuit is within its limit**, also for any shorter length or smaller current. -/
-theorem VerifiedCables.within (V : VerifiedCables) (i : Fin V.n) {L I : ℚ} (hL : 0 ≤ L)
-    (hI : 0 ≤ I) (hL' : L ≤ V.L i) (hI' : I ≤ V.I i) :
-    VoltageDrop.drop (V.ρ i) L I (V.A i) ≤ V.U i := by
-  obtain ⟨hρ, hA, h⟩ := V.ok i
-  refine le_trans ?_ h
-  unfold VoltageDrop.drop
-  apply div_le_div_of_nonneg_right _ hA.le
-  have := mul_le_mul hL' hI' hI (hL.trans hL')
-  nlinarith [mul_le_mul_of_nonneg_right this hρ]
-
-/-- Every section is at least the smallest one allowed. -/
-theorem VerifiedCables.area_ok (V : VerifiedCables) (i : Fin V.n) (hU : 0 < V.U i) :
-    VoltageDrop.minSection (V.ρ i) (V.L i) (V.I i) (V.U i) ≤ V.A i :=
-  (VoltageDrop.drop_le_iff (V.ok i).2.1 hU).1 (V.ok i).2.2
 
 /-- Validate a raw `cables` certificate. -/
 def verifyCables (c : CablesLit) : Except String VerifiedCables := do
@@ -104,20 +90,20 @@ def verifyCables (c : CablesLit) : Except String VerifiedCables := do
   checkVector "current" c.current n
   checkVector "area" c.area n
   checkVector "maxDrop" c.maxDrop n
-  let ρ : Fin n → ℚ := fun i => vecEntry c.resistivity i
-  let L : Fin n → ℚ := fun i => vecEntry c.length i
-  let I : Fin n → ℚ := fun i => vecEntry c.current i
-  let A : Fin n → ℚ := fun i => vecEntry c.area i
-  let U : Fin n → ℚ := fun i => vecEntry c.maxDrop i
+  let ρ : Fin n → Rat := fun i => vecEntry c.resistivity i
+  let L : Fin n → Rat := fun i => vecEntry c.length i
+  let I : Fin n → Rat := fun i => vecEntry c.current i
+  let A : Fin n → Rat := fun i => vecEntry c.area i
+  let U : Fin n → Rat := fun i => vecEntry c.maxDrop i
   if h : ∀ i, CircuitOk (ρ i) (L i) (I i) (A i) (U i) then pure ⟨n, ρ, L, I, A, U, h⟩
   else
     for i in List.finRange n do
       unless decide (0 ≤ ρ i ∧ 0 < A i) do
         throw s!"circuit {i.val + 1}: the resistivity must not be negative and the section must \
           be positive"
-      unless decide (VoltageDrop.drop (ρ i) (L i) (I i) (A i) ≤ U i) do
-        let need := VoltageDrop.minSection (ρ i) (L i) (I i) (U i)
-        let d := VoltageDrop.drop (ρ i) (L i) (I i) (A i)
+      unless decide (VoltageDrop.dropQ (ρ i) (L i) (I i) (A i) ≤ U i) do
+        let need := VoltageDrop.minSectionQ (ρ i) (L i) (I i) (U i)
+        let d := VoltageDrop.dropQ (ρ i) (L i) (I i) (A i)
         throw s!"circuit {i.val + 1}: the drop is {showDec d 2} V, \
           above the limit of {showDec (U i) 2} V; the section must be at least \
           {showDecUp need 2} mm²"

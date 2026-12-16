@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Washing.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Share of the solute left after `n` washes with a ratio `r`. -/
 def left (r : K) (n : ℕ) : K := (1 / (1 + r)) ^ n
+
+/-- The checker's `leftQ` (over `ℚ`, in `Defs`) is `left`. -/
+theorem leftQ_eq (r : ℚ) (n : ℕ) :
+    leftQ r n = left r n := rfl
 
 /-- **Each wash leaves less.** -/
 theorem left_succ_le {r : K} (hr : 0 ≤ r) (n : ℕ) : left r (n + 1) ≤ left r n := by

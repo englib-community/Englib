@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.Box.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -53,6 +54,10 @@ variable {K : Type} [Field K]
 
 /-- Energy of level `n` in a box of size `L`. -/
 def level (c L : K) (n : ℕ) : K := (n : K) ^ 2 * c / L ^ 2
+
+/-- The checker's `levelQ` (over `ℚ`, in `Defs`) is `level`. -/
+theorem levelQ_eq (c L : ℚ) (n : ℕ) :
+    levelQ c L n = level c L n := rfl
 
 /-- Distance between two levels. -/
 theorem gap (c L : K) (n : ℕ) : level c L (n + 1) - level c L n = (2 * n + 1) * c / L ^ 2 := by

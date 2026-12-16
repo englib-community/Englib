@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.FuelUse.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -50,14 +51,19 @@ namespace FuelUse
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- kJ in one kWh. -/
-def kJPerkWh : ℚ := 3600
-
 /-- Efficiency: consumption `b` (g/kWh), heating value `H` (MJ/kg, that is kJ/g). -/
 def efficiency (b H : K) : K := 3600 / (b * H)
 
+/-- The checker's `efficiencyQ` (over `ℚ`, in `Defs`) is `efficiency`. -/
+theorem efficiencyQ_eq (b H : ℚ) :
+    efficiencyQ b H = efficiency b H := rfl
+
 /-- Fuel per distance (g/km): consumption `b` (g/kWh), power `P` (kW), speed `v` (km/h). -/
 def perDistance (b P v : K) : K := b * P / v
+
+/-- The checker's `perDistanceQ` (over `ℚ`, in `Defs`) is `perDistance`. -/
+theorem perDistanceQ_eq (b P v : ℚ) :
+    perDistanceQ b P v = perDistance b P v := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Efficiency × consumption × heating value = 3600.** -/

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Following
+public import Englib.Automotive.Following.Defs
 
 /-!
 # Following distance certificates (JSON)
@@ -29,7 +29,8 @@ real values.
 
 ## Main statements
 
-* `Cert.VerifiedFollowing.no_collision`: **the car behind stops before the car in front does**.
+* `Cert.VerifiedFollowing.no_collision` (in `Englib.Cert.Automotive.Following.Meaning`): **the car
+  behind stops before the car in front does**.
 
 ## Tags
 
@@ -61,22 +62,17 @@ structure FollowingLit where
 /-- A verified following certificate. -/
 structure VerifiedFollowing where
   /-- Speed. -/
-  v : ℚ
+  v : Rat
   /-- Reaction time. -/
-  t : ℚ
+  t : Rat
   /-- Braking in front. -/
-  aL : ℚ
+  aL : Rat
   /-- Braking behind. -/
-  aF : ℚ
+  aF : Rat
   /-- Gap. -/
-  g : ℚ
+  g : Rat
   /-- **Proof** of the check. -/
   ok : 0 < aL ∧ aL ≤ aF ∧ v * t ≤ g
-
-/-- **The car behind stops before the car in front does.** -/
-theorem VerifiedFollowing.no_collision (V : VerifiedFollowing) (x : ℚ) :
-    Following.stopAt x V.v V.t V.aF ≤ Following.stopAt (x + V.g) V.v 0 V.aL :=
-  Following.no_collision V.ok.1 V.ok.2.1 (by linarith [V.ok.2.2])
 
 /-- Validate a raw `following` certificate. -/
 def verifyFollowing (c : FollowingLit) : Except String VerifiedFollowing := do

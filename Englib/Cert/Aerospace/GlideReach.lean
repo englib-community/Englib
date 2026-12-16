@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.Glide
+public import Englib.Aerospace.Glide.Defs
 
 /-!
 # Glide reach certificates (JSON)
@@ -27,7 +27,8 @@ Units: one length unit for the height and the distance; the glide ratio has none
 
 ## Main statements
 
-* `Cert.VerifiedGlideReach.reaches`: **the aircraft reaches the site**, from this height and
+* `Cert.VerifiedGlideReach.reaches` (in `Englib.Cert.Aerospace.GlideReach.Meaning`): **the aircraft
+  reaches the site**, from this height and
   any greater one.
 
 ## Tags
@@ -54,27 +55,22 @@ structure GlideReachLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive glide ratio and the distance at most `h E`. -/
-def GlideReachCheck (hgt E d : ℚ) : Prop :=
-  0 < E ∧ d ≤ Glide.distance hgt E
+def GlideReachCheck (hgt E d : Rat) : Prop :=
+  0 < E ∧ d ≤ Glide.distanceQ hgt E
 
-instance (hgt E d : ℚ) : Decidable (GlideReachCheck hgt E d) := by
+instance (hgt E d : Rat) : Decidable (GlideReachCheck hgt E d) := by
   unfold GlideReachCheck; infer_instance
 
 /-- A verified `glide-reach` certificate. -/
 structure VerifiedGlideReach where
   /-- Height above the landing site. -/
-  hgt : ℚ
+  hgt : Rat
   /-- Glide ratio (distance per height lost). -/
-  E : ℚ
+  E : Rat
   /-- Distance to the landing site. -/
-  d : ℚ
+  d : Rat
   /-- **Proof** of the check. -/
   ok : GlideReachCheck hgt E d
-
-/-- **The aircraft reaches the site**, from this height and any greater one. -/
-theorem VerifiedGlideReach.reaches (V : VerifiedGlideReach) {h' : ℚ} (hh : V.hgt ≤ h') :
-    V.d ≤ Glide.distance h' V.E :=
-  V.ok.2.trans (Glide.distance_mono V.ok.1.le hh)
 
 /-- Validate a raw `glide-reach` certificate. -/
 def verifyGlideReach (c : GlideReachLit) : Except String VerifiedGlideReach := do
@@ -88,7 +84,7 @@ def verifyGlideReach (c : GlideReachLit) : Except String VerifiedGlideReach := d
     pure ⟨hgt, E, d, h⟩
   else
     unless decide (0 < E) do throw "glideRatio: must be positive"
-    throw s!"glide: {showShort (Glide.distance hgt E)} reached from {showShort hgt}, short of the \
+    throw s!"glide: {showShort (Glide.distanceQ hgt E)} reached from {showShort hgt}, short of the \
       {showShort d} to the site. A height of {showShort (d / E)} reaches it"
 
 /-- Parse a JSON string and `verifyGlideReach` it. -/
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkGlideReach : KindCheck := .simple fun contents => do
   let V ← verifyGlideReachJson contents
   pure ("reachable",
-    s!"  ({showShort (Glide.distance V.hgt V.E)} reached; ",
+    s!"  ({showShort (Glide.distanceQ V.hgt V.E)} reached; ",
     ["still air: a headwind shortens the glide",
       "the best-glide speed held; turns and flaps lose height"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Biofilter.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K]
 /-- Empty-bed residence time (s): bed `V` (m³), flow `Q` (m³/s). -/
 def residence (V Q : K) : K := V / Q
 
+/-- The checker's `residenceQ` (over `ℚ`, in `Defs`) is `residence`. -/
+theorem residenceQ_eq (V Q : ℚ) :
+    residenceQ V Q = residence V Q := rfl
+
 /-- Mass loading (g/(m³ s)): inlet concentration `C₀` (g/m³). -/
 def loading (Q C₀ V : K) : K := Q * C₀ / V
+
+/-- The checker's `loadingQ` (over `ℚ`, in `Defs`) is `loading`. -/
+theorem loadingQ_eq (Q C₀ V : ℚ) :
+    loadingQ Q C₀ V = loading Q C₀ V := rfl
 
 /-- **The loading is the concentration over the residence time.** -/
 theorem loading_eq {Q C₀ V : K} (hQ : Q ≠ 0) (hV : V ≠ 0) :

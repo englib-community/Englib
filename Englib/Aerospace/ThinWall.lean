@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.ThinWall.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,8 +57,17 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Shear flow (N/m): torque `T` (N m), enclosed area `A` (m²). -/
 def shearFlow (T A : K) : K := T / (2 * A)
 
+/-- The checker's `shearFlowQ` (over `ℚ`, in `Defs`) is `shearFlow`. -/
+theorem shearFlowQ_eq (T A : ℚ) :
+    shearFlowQ T A = shearFlow T A := rfl
+
 /-- Shear stress (Pa) for a wall thickness `t` (m). -/
 def shearStress (T A t : K) : K := shearFlow T A / t
+
+/-- The checker's `shearStressQ` (over `ℚ`, in `Defs`) is `shearStress`. -/
+theorem shearStressQ_eq (T A t : ℚ) :
+    shearStressQ T A t = shearStress T A t :=
+  by simp only [shearStressQ, shearStress, shearFlowQ_eq]
 
 /-- **The stress is within `τa` exactly when `T ≤ 2 A t τa`.** -/
 theorem stress_le_iff {T A t τa : K} (hA : 0 < A) (ht : 0 < t) :

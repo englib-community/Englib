@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.CrashPulse.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Mean deceleration (m/s²): speed `v` (m/s), crush distance `s` (m). -/
 def deceleration (v s : K) : K := v ^ 2 / (2 * s)
+
+/-- The checker's `decelerationQ` (over `ℚ`, in `Defs`) is `deceleration`. -/
+theorem decelerationQ_eq (v s : ℚ) :
+    decelerationQ v s = deceleration v s := rfl
 
 /-- **More crush, a gentler pulse.** -/
 theorem deceleration_anti {v s s' : K} (hs : 0 < s) (h : s ≤ s') :

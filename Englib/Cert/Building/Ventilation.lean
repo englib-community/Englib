@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.Ventilation
+public import Englib.Building.Ventilation.Defs
 
 /-!
 # Ventilation flow certificates (JSON)
@@ -29,7 +29,8 @@ standard that applies, which the certificate carries; Englib does not transcribe
 
 ## Main statements
 
-* `Cert.VerifiedVentilation.meets`: **the flow meets both parts of the requirement**.
+* `Cert.VerifiedVentilation.meets` (in `Englib.Cert.Building.Ventilation.Meaning`): **the flow meets
+  both parts of the requirement**.
 
 ## Tags
 
@@ -59,30 +60,26 @@ structure VentilationLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the flow meets the requirement. -/
-def VentilationCheck (n V q p Q : ℚ) : Prop :=
-  Ventilation.required n V q p ≤ Q
+def VentilationCheck (n V q p Q : Rat) : Prop :=
+  Ventilation.requiredQ n V q p ≤ Q
 
-instance (n V q p Q : ℚ) : Decidable (VentilationCheck n V q p Q) := by
+instance (n V q p Q : Rat) : Decidable (VentilationCheck n V q p Q) := by
   unfold VentilationCheck; infer_instance
 
 /-- A verified `ventilation-flow` certificate. -/
 structure VerifiedVentilation where
   /-- Air changes per hour required. -/
-  n : ℚ
+  n : Rat
   /-- Volume of the room (m³). -/
-  V : ℚ
+  V : Rat
   /-- Fresh air per person required (m³/h). -/
-  q : ℚ
+  q : Rat
   /-- Number of people. -/
-  p : ℚ
+  p : Rat
   /-- Flow supplied (m³/h). -/
-  Q : ℚ
+  Q : Rat
   /-- **Proof** of the check. -/
   ok : VentilationCheck n V q p Q
-
-/-- **The flow meets both parts of the requirement.** -/
-theorem VerifiedVentilation.meets (V : VerifiedVentilation) : V.n * V.V ≤ V.Q ∧ V.q * V.p ≤ V.Q :=
-  Ventilation.ok_iff.1 V.ok
 
 /-- Validate a raw `ventilation-flow` certificate. -/
 def verifyVentilation (c : VentilationLit) : Except String VerifiedVentilation := do
@@ -97,7 +94,7 @@ def verifyVentilation (c : VentilationLit) : Except String VerifiedVentilation :
   if h : VentilationCheck n V q p Q then
     pure ⟨n, V, q, p, Q, h⟩
   else
-    let need := Ventilation.required n V q p
+    let need := Ventilation.requiredQ n V q p
     let which := if q * p ≤ n * V then "air changes" else "people"
     throw s!"flow: {showShort Q} m³/h, less than the {showShort need} m³/h required (set by the \
       {which}){beyondText Q need}"
@@ -123,7 +120,7 @@ open Englib.Run Englib.Cert
 def checkVentilation : KindCheck := .simple fun contents => do
   let V ← verifyVentilationJson contents
   pure ("flow-ok",
-    s!"  ({showShort V.Q} m³/h, {showShort (Ventilation.required V.n V.V V.q V.p)} " ++
+    s!"  ({showShort V.Q} m³/h, {showShort (Ventilation.requiredQ V.n V.V V.q V.p)} " ++
       s!"m³/h required; ",
     ["the rates from the code or standard that applies (cited by the author)",
       "fresh air fully mixed in the room"])

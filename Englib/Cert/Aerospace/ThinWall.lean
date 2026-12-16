@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.ThinWall
+public import Englib.Aerospace.ThinWall.Defs
 
 /-!
 # Torsion box certificates (JSON)
@@ -28,7 +28,8 @@ and the rules followed.
 ## Main statements
 
 * `Cert.VerifiedTorsionBox.within`: **the stress `T / (2 A t)` is at most the allowed one**.
-* `Cert.VerifiedTorsionBox.torque_le`: the torque is at most `2 A t τa`.
+* `Cert.VerifiedTorsionBox.torque_le` (in `Englib.Cert.Aerospace.ThinWall.Meaning`): the torque is
+  at most `2 A t τa`.
 
 ## Tags
 
@@ -58,32 +59,28 @@ structure TorsionBoxLit where
 /-- A verified torsion box certificate. -/
 structure VerifiedTorsionBox where
   /-- Torque. -/
-  T : ℚ
+  T : Rat
   /-- Enclosed area. -/
-  A : ℚ
+  A : Rat
   /-- Thickness. -/
-  t : ℚ
+  t : Rat
   /-- Allowed stress. -/
-  τa : ℚ
+  τa : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < A ∧ 0 < t ∧ ThinWall.shearStress T A t ≤ τa
+  ok : 0 < A ∧ 0 < t ∧ ThinWall.shearStressQ T A t ≤ τa
 
 /-- **The shear stress is at most the allowed one.** -/
 theorem VerifiedTorsionBox.within (V : VerifiedTorsionBox) :
-    ThinWall.shearStress V.T V.A V.t ≤ V.τa :=
+    ThinWall.shearStressQ V.T V.A V.t ≤ V.τa :=
   V.ok.2.2
 
-/-- The torque is at most `2 A t τa`. -/
-theorem VerifiedTorsionBox.torque_le (V : VerifiedTorsionBox) : V.T ≤ 2 * V.A * V.t * V.τa :=
-  (ThinWall.stress_le_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
-
 /-- Pascals in one megapascal. -/
-def pascalsPerMPa : ℚ := 1000000
+def pascalsPerMPa : Rat := 1000000
 
 /-- The shear stress in MPa as a function of torque, enclosed area and wall thickness, and those
 inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def torsionModel (T A t : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => ThinWall.shearStress (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) / pascalsPerMPa,
+def torsionModel (T A t : Rat) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => ThinWall.shearStressQ (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) / pascalsPerMPa,
     #[("torque", T), ("enclosed area", A), ("wall thickness", t)])
 
 /-- Validate a raw `torsion-box` certificate. -/
@@ -94,11 +91,11 @@ def verifyTorsionBox (c : TorsionBoxLit) : Except String VerifiedTorsionBox := d
   let A := c.area.toRat
   let t := c.thickness.toRat
   let τa := c.allowable.toRat
-  if h : 0 < A ∧ 0 < t ∧ ThinWall.shearStress T A t ≤ τa then pure ⟨T, A, t, τa, h⟩
+  if h : 0 < A ∧ 0 < t ∧ ThinWall.shearStressQ T A t ≤ τa then pure ⟨T, A, t, τa, h⟩
   else
     unless decide (0 < A ∧ 0 < t) do throw "area, thickness: must be positive"
     let (f, xs) := torsionModel T A t
-    let τ := ThinWall.shearStress T A t / pascalsPerMPa
+    let τ := ThinWall.shearStressQ T A t / pascalsPerMPa
     throw s!"the shear stress is {showDecUp τ 2} MPa, more than the \
       {showDec (τa / pascalsPerMPa) 2} MPa allowed{beyondText τ (τa / pascalsPerMPa)}.\
       {adviseFail f xs (τa / pascalsPerMPa) true}"

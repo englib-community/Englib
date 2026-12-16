@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Electromagnetics.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,14 +58,30 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Parallel-plate capacitor (F): permittivity `ε` (F/m), area `A` (m²), gap `d` (m). -/
 def plate (ε A d : K) : K := ε * A / d
 
+/-- The checker's `plateQ` (over `ℚ`, in `Defs`) is `plate`. -/
+theorem plateQ_eq (ε A d : ℚ) :
+    plateQ ε A d = plate ε A d := rfl
+
 /-- Two capacitors in series. -/
 def series (C₁ C₂ : K) : K := C₁ * C₂ / (C₁ + C₂)
+
+/-- The checker's `seriesQ` (over `ℚ`, in `Defs`) is `series`. -/
+theorem seriesQ_eq (C₁ C₂ : ℚ) :
+    seriesQ C₁ C₂ = series C₁ C₂ := rfl
 
 /-- Long coil (H): permeability `μ` (H/m), turns `N`, area `A` (m²), length `l` (m). -/
 def solenoid (μ N A l : K) : K := μ * N ^ 2 * A / l
 
+/-- The checker's `solenoidQ` (over `ℚ`, in `Defs`) is `solenoid`. -/
+theorem solenoidQ_eq (μ N A l : ℚ) :
+    solenoidQ μ N A l = solenoid μ N A l := rfl
+
 /-- Stored energy (J) of a coil `L` with current `I`, or of a capacitor `C` with voltage `V`. -/
 def energy (L I : K) : K := L * I ^ 2 / 2
+
+/-- The checker's `energyQ` (over `ℚ`, in `Defs`) is `energy`. -/
+theorem energyQ_eq (L I : ℚ) :
+    energyQ L I = energy L I := rfl
 
 /-- **Two capacitors in series hold less than either.** -/
 theorem series_le_left {C₁ C₂ : K} (h1 : 0 < C₁) (h2 : 0 < C₂) : series C₁ C₂ ≤ C₁ := by

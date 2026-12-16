@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Margin.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,11 +60,23 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Factor of safety: capacity `C` over demand `D`. -/
 def factor (C D : K) : K := C / D
 
+/-- The checker's `factorQ` (over `ℚ`, in `Defs`) is `factor`. -/
+theorem factorQ_eq (C D : ℚ) :
+    factorQ C D = factor C D := rfl
+
 /-- Margin of safety. -/
 def margin (C D : K) : K := factor C D - 1
 
+/-- The checker's `marginQ` (over `ℚ`, in `Defs`) is `margin`. -/
+theorem marginQ_eq (C D : ℚ) :
+    marginQ C D = margin C D := by simp only [marginQ, margin, factorQ_eq]
+
 /-- Utilization: demand over capacity. -/
 def utilization (C D : K) : K := D / C
+
+/-- The checker's `utilizationQ` (over `ℚ`, in `Defs`) is `utilization`. -/
+theorem utilizationQ_eq (C D : ℚ) :
+    utilizationQ C D = utilization C D := rfl
 
 /-- **The margin is not negative exactly when the demand is within the capacity.** -/
 theorem margin_nonneg_iff {C D : K} (hD : 0 < D) : 0 ≤ margin C D ↔ D ≤ C := by

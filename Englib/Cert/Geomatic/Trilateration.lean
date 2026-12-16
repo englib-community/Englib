@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Position
+public import Englib.Geomatic.Position.Defs
 
 /-!
 # Trilateration certificates (JSON)
@@ -28,7 +28,8 @@ Units: one length unit for the coordinates; its square for the squared distances
 
 ## Main statements
 
-* `Cert.VerifiedTrilateration.unique`: **the point is the only one at these distances**.
+* `Cert.VerifiedTrilateration.unique` (in `Englib.Cert.Geomatic.Trilateration.Meaning`): **the point
+  is the only one at these distances**.
 
 ## Tags
 
@@ -70,47 +71,40 @@ structure TrilaterationLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: stations not in line and the point at the three squared distances. -/
-def TrilaterationCheck (ax ay bx by_ cx cy dA dB dC x y : ℚ) : Prop :=
-  (bx - ax) * (cy - ay) - (cx - ax) * (by_ - ay) ≠ 0 ∧ Position.distSq x y ax ay = dA ∧
-    Position.distSq x y bx by_ = dB ∧ Position.distSq x y cx cy = dC
+def TrilaterationCheck (ax ay bx by_ cx cy dA dB dC x y : Rat) : Prop :=
+  (bx - ax) * (cy - ay) - (cx - ax) * (by_ - ay) ≠ 0 ∧ Position.distSqQ x y ax ay = dA ∧
+    Position.distSqQ x y bx by_ = dB ∧ Position.distSqQ x y cx cy = dC
 
-instance (ax ay bx by_ cx cy dA dB dC x y : ℚ) :
+instance (ax ay bx by_ cx cy dA dB dC x y : Rat) :
     Decidable (TrilaterationCheck ax ay bx by_ cx cy dA dB dC x y) := by
   unfold TrilaterationCheck; infer_instance
 
 /-- A verified `trilateration` certificate. -/
 structure VerifiedTrilateration where
   /-- East coordinate of station A. -/
-  ax : ℚ
+  ax : Rat
   /-- North coordinate of station A. -/
-  ay : ℚ
+  ay : Rat
   /-- East coordinate of station B. -/
-  bx : ℚ
+  bx : Rat
   /-- North coordinate of station B. -/
-  by_ : ℚ
+  by_ : Rat
   /-- East coordinate of station C. -/
-  cx : ℚ
+  cx : Rat
   /-- North coordinate of station C. -/
-  cy : ℚ
+  cy : Rat
   /-- Squared distance to A. -/
-  dA : ℚ
+  dA : Rat
   /-- Squared distance to B. -/
-  dB : ℚ
+  dB : Rat
   /-- Squared distance to C. -/
-  dC : ℚ
+  dC : Rat
   /-- East coordinate of the point. -/
-  x : ℚ
+  x : Rat
   /-- North coordinate of the point. -/
-  y : ℚ
+  y : Rat
   /-- **Proof** of the check. -/
   ok : TrilaterationCheck ax ay bx by_ cx cy dA dB dC x y
-
-/-- **The point is the only one at these distances.** -/
-theorem VerifiedTrilateration.unique (V : VerifiedTrilateration) {x' y' : ℚ}
-    (hA : Position.distSq x' y' V.ax V.ay = V.dA) (hB : Position.distSq x' y' V.bx V.by_ = V.dB)
-    (hC : Position.distSq x' y' V.cx V.cy = V.dC) : x' = V.x ∧ y' = V.y := by
-  obtain ⟨hl, h1, h2, h3⟩ := V.ok
-  exact Position.unique (hA.trans h1.symm) (hB.trans h2.symm) (hC.trans h3.symm) hl
 
 /-- Validate a raw `trilateration` certificate. -/
 def verifyTrilateration (c : TrilaterationLit) : Except String VerifiedTrilateration := do
@@ -134,8 +128,8 @@ def verifyTrilateration (c : TrilaterationLit) : Except String VerifiedTrilatera
   else
     unless decide ((bx - ax) * (cy - ay) - (cx - ax) * (by_ - ay) ≠ 0) do
       throw "stations: A, B and C are in line, so they do not fix a point"
-    throw s!"distances: the point is at {showShort (Position.distSq x y ax ay)}, \
-      {showShort (Position.distSq x y bx by_)} and {showShort (Position.distSq x y cx cy)} \
+    throw s!"distances: the point is at {showShort (Position.distSqQ x y ax ay)}, \
+      {showShort (Position.distSqQ x y bx by_)} and {showShort (Position.distSqQ x y cx cy)} \
       (squared) from A, B and C, not {showShort dA}, {showShort dB} and {showShort dC}"
 
 /-- Parse a JSON string and `verifyTrilateration` it. -/

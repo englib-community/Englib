@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Precision.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Length read: the part grows by `1 + αp Δ`, the units of the scale by `1 + αs Δ`. -/
 def reading (L αp αs Δ : K) : K := L * (1 + αp * Δ) / (1 + αs * Δ)
+
+/-- The checker's `readingQ` (over `ℚ`, in `Defs`) is `reading`. -/
+theorem readingQ_eq (L αp αs Δ : ℚ) :
+    readingQ L αp αs Δ = reading L αp αs Δ := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Same coefficient, exact reading.** -/

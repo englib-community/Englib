@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.ExpectedLoss
+public import Englib.Finance.ExpectedLoss.Defs
 
 /-!
 # Expected credit loss certificates (JSON)
@@ -27,7 +27,8 @@ Units: probabilities and shares as fractions, one currency.
 
 ## Main statements
 
-* `Cert.VerifiedExpectedLoss.within`: **the expected loss is at most the claim**.
+* `Cert.VerifiedExpectedLoss.within` (in `Englib.Cert.Finance.ExpectedLoss.Meaning`): **the expected
+  loss is at most the claim**.
 
 ## Tags
 
@@ -55,29 +56,24 @@ structure ExpectedLossLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `LGD · EAD ≥ 0` and the expected loss at most the claim. -/
-def ExpectedLossCheck (pd lgd ead L : ℚ) : Prop :=
-  0 ≤ lgd * ead ∧ ExpectedLoss.loss pd lgd ead ≤ L
+def ExpectedLossCheck (pd lgd ead L : Rat) : Prop :=
+  0 ≤ lgd * ead ∧ ExpectedLoss.lossQ pd lgd ead ≤ L
 
-instance (pd lgd ead L : ℚ) : Decidable (ExpectedLossCheck pd lgd ead L) := by
+instance (pd lgd ead L : Rat) : Decidable (ExpectedLossCheck pd lgd ead L) := by
   unfold ExpectedLossCheck; infer_instance
 
 /-- A verified `expected-loss` certificate. -/
 structure VerifiedExpectedLoss where
   /-- Probability of default. -/
-  pd : ℚ
+  pd : Rat
   /-- Loss given default. -/
-  lgd : ℚ
+  lgd : Rat
   /-- Exposure at default. -/
-  ead : ℚ
+  ead : Rat
   /-- Largest expected loss claimed. -/
-  L : ℚ
+  L : Rat
   /-- **Proof** of the check. -/
   ok : ExpectedLossCheck pd lgd ead L
-
-/-- **The expected loss is at most the claim**, and so with any lower probability of default. -/
-theorem VerifiedExpectedLoss.within (V : VerifiedExpectedLoss) {p : ℚ} (h : p ≤ V.pd) :
-    ExpectedLoss.loss p V.lgd V.ead ≤ V.L :=
-  (ExpectedLoss.loss_mono V.ok.1 h).trans V.ok.2
 
 /-- Validate a raw `expected-loss` certificate. -/
 def verifyExpectedLoss (cert : ExpectedLossLit) : Except String VerifiedExpectedLoss := do
@@ -93,7 +89,7 @@ def verifyExpectedLoss (cert : ExpectedLossLit) : Except String VerifiedExpected
   else
     unless decide (0 ≤ lgd * ead) do
       throw "lossGivenDefault, exposure: their product must not be negative"
-    let got := ExpectedLoss.loss pd lgd ead
+    let got := ExpectedLoss.lossQ pd lgd ead
     throw s!"expected loss: {showShort got}, above the {showShort L} claimed{beyondText got L}"
 
 /-- Parse a JSON string and `verifyExpectedLoss` it. -/
@@ -117,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkExpectedLoss : KindCheck := .simple fun contents => do
   let V ← verifyExpectedLossJson contents
   pure ("within",
-    s!"  (expected loss {showShort (ExpectedLoss.loss V.pd V.lgd V.ead)}; ",
+    s!"  (expected loss {showShort (ExpectedLoss.lossQ V.pd V.lgd V.ead)}; ",
     ["the probability, the loss given default and the exposure come from the lender's models",
       "an expected value: capital for unexpected losses follows the regulator's own rules"])
 

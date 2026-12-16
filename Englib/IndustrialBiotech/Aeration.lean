@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.Aeration.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -53,8 +54,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Oxygen transfer rate (mg/(L h)): `kLa` (1/h), saturation `Cs` and level `C` (mg/L). -/
 def transfer (kLa Cs C : K) : K := kLa * (Cs - C)
 
+/-- The checker's `transferQ` (over `ℚ`, in `Defs`) is `transfer`. -/
+theorem transferQ_eq (kLa Cs C : ℚ) :
+    transferQ kLa Cs C = transfer kLa Cs C := rfl
+
 /-- Steady oxygen level for an uptake rate `our`. -/
 def steady (kLa Cs our : K) : K := Cs - our / kLa
+
+/-- The checker's `steadyQ` (over `ℚ`, in `Defs`) is `steady`. -/
+theorem steadyQ_eq (kLa Cs our : ℚ) :
+    steadyQ kLa Cs our = steady kLa Cs our := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- In steady state, supply equals demand. -/

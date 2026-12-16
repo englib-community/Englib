@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.BoxModel.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Concentration (g/m³): background `Cb`, emission flux `q` (g/(m² s)), length `L` (m), wind `u`
 (m/s), mixing height `H` (m). -/
 def concentration (Cb q L u H : K) : K := Cb + q * L / (u * H)
+
+/-- The checker's `concentrationQ` (over `ℚ`, in `Defs`) is `concentration`. -/
+theorem concentrationQ_eq (Cb q L u H : ℚ) :
+    concentrationQ Cb q L u H = concentration Cb q L u H := rfl
 
 /-- **A deeper mixed layer, cleaner air.** -/
 theorem concentration_anti {Cb q L u H H' : K} (hqL : 0 ≤ q * L) (hu : 0 < u) (hH : 0 < H)

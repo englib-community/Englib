@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.Scherrer.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Crystal size (m): shape factor `k`, wavelength `w` (m), width `β` (rad), `cθ = cos θ`. -/
 def size (k w β cθ : K) : K := k * w / (β * cθ)
+
+/-- The checker's `sizeQ` (over `ℚ`, in `Defs`) is `size`. -/
+theorem sizeQ_eq (k w β cθ : ℚ) :
+    sizeQ k w β cθ = size k w β cθ := rfl
 
 /-- **A broader peak means smaller crystals.** -/
 theorem size_anti {k w β β' cθ : K} (hkw : 0 ≤ k * w) (hβ : 0 < β) (hc : 0 < cθ) (h : β ≤ β') :

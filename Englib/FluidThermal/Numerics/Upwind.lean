@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Numerics.Upwind.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -52,6 +53,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- One update: Courant number `ν`, upstream value `uL`, cell value `u`. -/
 def step (ν uL u : K) : K := u - ν * (u - uL)
+
+/-- The checker's `stepQ` (over `ℚ`, in `Defs`) is `step`. -/
+theorem stepQ_eq (ν uL u : ℚ) :
+    stepQ ν uL u = step ν uL u := rfl
 
 /-- **No new highs or lows for `0 ≤ ν ≤ 1`.** -/
 theorem step_mem {ν uL u : K} (h0 : 0 ≤ ν) (h1 : ν ≤ 1) :

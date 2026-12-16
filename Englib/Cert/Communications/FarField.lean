@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Antenna
+public import Englib.Communications.Antenna.Defs
 
 /-!
 # Far-field distance certificates (JSON)
@@ -27,7 +27,8 @@ Units: m.
 
 ## Main statements
 
-* `Cert.VerifiedFarField.far`: **the point is in the far field**, and so is every point
+* `Cert.VerifiedFarField.far` (in `Englib.Cert.Communications.FarField.Meaning`): **the point is in
+  the far field**, and so is every point
   farther away.
 
 ## Tags
@@ -54,27 +55,22 @@ structure FarFieldLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive wavelength and `2 D² / λ ≤ r`. -/
-def FarFieldCheck (D w r : ℚ) : Prop :=
-  0 < w ∧ Antenna.farField D w ≤ r
+def FarFieldCheck (D w r : Rat) : Prop :=
+  0 < w ∧ Antenna.farFieldQ D w ≤ r
 
-instance (D w r : ℚ) : Decidable (FarFieldCheck D w r) := by
+instance (D w r : Rat) : Decidable (FarFieldCheck D w r) := by
   unfold FarFieldCheck; infer_instance
 
 /-- A verified `far-field` certificate. -/
 structure VerifiedFarField where
   /-- Largest dimension of the antenna (m). -/
-  D : ℚ
+  D : Rat
   /-- Wavelength (m). -/
-  w : ℚ
+  w : Rat
   /-- Distance to the antenna (m). -/
-  r : ℚ
+  r : Rat
   /-- **Proof** of the check. -/
   ok : FarFieldCheck D w r
-
-/-- **The point is in the far field**, and so is every point farther away. -/
-theorem VerifiedFarField.far (V : VerifiedFarField) {s : ℚ} (h : V.r ≤ s) :
-    Antenna.farField V.D V.w ≤ s :=
-  V.ok.2.trans h
 
 /-- Validate a raw `far-field` certificate. -/
 def verifyFarField (c : FarFieldLit) : Except String VerifiedFarField := do
@@ -88,7 +84,7 @@ def verifyFarField (c : FarFieldLit) : Except String VerifiedFarField := do
     pure ⟨D, w, r, h⟩
   else
     unless decide (0 < w) do throw "wavelength: must be positive"
-    throw s!"far field: starts at {showShort (Antenna.farField D w)} m, beyond the \
+    throw s!"far field: starts at {showShort (Antenna.farFieldQ D w)} m, beyond the \
       {showShort r} m given"
 
 /-- Parse a JSON string and `verifyFarField` it. -/
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkFarField : KindCheck := .simple fun contents => do
   let V ← verifyFarFieldJson contents
   pure ("far-field",
-    s!"  (from {showShort (Antenna.farField V.D V.w)} m on; ",
+    s!"  (from {showShort (Antenna.farFieldQ V.D V.w)} m on; ",
     ["the Fraunhofer criterion: a phase error of at most π/8 across the antenna",
       "antennas large against the wavelength; small ones need a few wavelengths too"])
 

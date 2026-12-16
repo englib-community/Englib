@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.Bragg.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Thickness of a quarter-wave layer. -/
 def thickness (w n : K) : K := w / (4 * n)
+
+/-- The checker's `thicknessQ` (over `ℚ`, in `Defs`) is `thickness`. -/
+theorem thicknessQ_eq (w n : ℚ) :
+    thicknessQ w n = thickness w n := rfl
 
 /-- Each layer is `w / 4` thick optically. -/
 theorem optical (w : K) {n : K} (hn : n ≠ 0) : n * thickness w n = w / 4 := by

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Testability.Defs
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.List.Sort
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
@@ -59,25 +60,9 @@ ANZSRC 2020 `401005`
 
 namespace Englib.Testability
 
-/-- A table of `n` faults and the tests that see them. -/
-structure Table (n : ℕ) where
-  /-- The faults each test sees. -/
-  tests : Array (Array (Fin n))
-  /-- For each fault: the test that sees it, and its place in that test's list. -/
-  witness : Fin n → ℕ × ℕ
-
 namespace Table
 
 variable {n : ℕ} (t : Table n)
-
-/-- **The exact check**: each fault's witness points to it. -/
-def Check : Prop := ∀ f, (t.tests[(t.witness f).1]?.bind (·[(t.witness f).2]?)) = some f
-
-/-- The check, decided by a plain loop (fast on long lists). -/
-instance : Decidable t.Check :=
-  decidable_of_iff ((List.finRange n).all fun f =>
-      (t.tests[(t.witness f).1]?.bind (·[(t.witness f).2]?)) == some f)
-    (by simp only [Check, List.all_eq_true, List.mem_finRange, beq_iff_eq, true_implies])
 
 variable {t}
 
@@ -90,12 +75,6 @@ theorem seen (h : t.Check) (f : Fin n) :
   | some s =>
     rw [hk, Option.bind_some] at hf
     exact ⟨_, s, hk, Array.mem_of_getElem? hf⟩
-
-/-- Test `k` sees fault `f`. -/
-def Sees (k : ℕ) (f : Fin n) : Prop := ∃ s, t.tests[k]? = some s ∧ f ∈ s
-
-/-- The number read from a list of tests: `2ᵏ` for each test `k`. -/
-def code (l : List ℕ) : ℕ := (l.map (2 ^ ·)).sum
 
 /-- **What the checker computes to tell faults apart.** `sig f` lists the tests that see fault
 `f`, in increasing order. `ptr k j` says where test `k` is in the list of the `j`-th fault it

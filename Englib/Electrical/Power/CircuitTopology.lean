@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Power.CircuitTopology.Defs
 public import Englib.Core.Graph
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.Normed.Group.Basic
@@ -79,37 +80,9 @@ namespace Englib
 
 namespace Topo
 
-/-- An electrical network: `n` nodes. `src k`: node `k` is a source (a supply, a transformer, a
-generator). Every other node is fed by one cable from node `par k`. `dev k`: node `k` is a
-protective device. `isLoad k`: node `k` is a load, drawing at most `L k` amperes (design
-current). `rating k`: the rating of the cable that feeds node `k` (A). `devRating k`: the rated
-current of device `k` (A). -/
-structure Net where
-  /-- Number of nodes. -/
-  n : ℕ
-  /-- The node that feeds node `k` (for a node that is not a source). -/
-  par : ℕ → ℕ
-  /-- Node `k` is a source. -/
-  src : ℕ → Bool
-  /-- Node `k` is a protective device. -/
-  dev : ℕ → Bool
-  /-- Node `k` is a load. -/
-  isLoad : ℕ → Bool
-  /-- The design current drawn at node `k` (A; 0 if it draws none). -/
-  L : ℕ → ℚ
-  /-- The current rating of the cable that feeds node `k` (A). -/
-  rating : ℕ → ℚ
-  /-- The rated current of device `k` (A). -/
-  devRating : ℕ → ℚ
-
 namespace Net
 
 variable (N : Net)
-
-/-- **The shape check**: every node that is not a source is fed from a node numbered before it,
-and node 0 is a source. Then the cables form a forest: no loop. -/
-def radialOk : Bool :=
-  (List.range N.n).all fun k => N.src k || decide (N.par k < k)
 
 /-- The nodes fed directly from node `k`. -/
 def children (k : ℕ) : Finset ℕ :=
@@ -155,17 +128,6 @@ theorem current_le {E : Type*} [NormedAddCommGroup E] {load I : ℕ → E}
     exact ih (N.n - c) (by omega) c rfl hc.1 hc.2.2.2
 
 variable (N)
-
-/-- The nearest protective device upstream of node `k`: follow the cables towards the source
-(at most `f` steps) and stop at the first device; `none` if a source comes first. -/
-def guardAux : ℕ → ℕ → Option ℕ
-  | 0, _ => none
-  | f + 1, k => if N.src k then none else if N.dev (N.par k) then some (N.par k)
-      else guardAux f (N.par k)
-
-/-- The nearest protective device upstream of the cable that feeds node `k` (`none` if there is
-none between it and the source). -/
-def guard (k : ℕ) : Option ℕ := N.guardAux N.n k
 
 /-- **The rating checks**: every cable carries at most its rating (`flow ≤ rating`); every
 protective device is rated at least the current through it; and every cable is rated at least
@@ -216,23 +178,6 @@ theorem within_ratings (hr : N.ratingOk = true) {E : Type*} [NormedAddCommGroup 
     · exact hb.trans (by exact_mod_cast h2)
   · rw [hd] at h3
     simpa using (show (N.devRating d : ℝ) ≤ N.rating k by exact_mod_cast of_decide_eq_true h3)
-
-/-- The cables as a graph on the nodes, keeping only those whose two ends pass `keep`. -/
-def graph (N : Net) (keep : ℕ → Bool) : FinGraph N.n :=
-  ⟨(List.finRange N.n).filterMap fun (k : Fin N.n) =>
-    if N.src k.1 = false ∧ keep k.1 = true ∧ keep (N.par k.1) = true then
-      if h : N.par k.1 < N.n then Edge.mk? ⟨N.par k.1, h⟩ k else none
-    else none⟩
-
-/-- The network without its protective devices (every cable that touches one is cut). -/
-def cut (N : Net) : FinGraph N.n := N.graph fun k => !N.dev k
-
-/-- **The graph checks**: every load is reached from some source; and once the protective
-devices are taken out, no load is reached from any source. -/
-def graphOk (N : Net) : Bool :=
-  (List.finRange N.n).all fun l => !N.isLoad l ||
-    ((List.finRange N.n).any fun s => N.src s && (N.graph fun _ => true).reachClosure s l) &&
-    ((List.finRange N.n).all fun s => !N.src s || !N.cut.reachClosure s l)
 
 /-- **Every load is fed**: if the graph checks pass, each load is joined to some source by a
 chain of cables. -/

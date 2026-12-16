@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Stretchable
+public import Englib.Materials.Stretchable.Defs
 
 /-!
 # Stretchable conductor certificates (JSON)
@@ -27,7 +27,8 @@ Units: ohm; the stretch ratio has none.
 
 ## Main statements
 
-* `Cert.VerifiedStretchResistance.resistance_le`: **the resistance stays at most the limit** for
+* `Cert.VerifiedStretchResistance.resistance_le` (in
+  `Englib.Cert.Materials.StretchResistance.Meaning`): **the resistance stays at most the limit** for
   every stretch up to the one given.
 
 ## Tags
@@ -54,27 +55,22 @@ structure StretchResistanceLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `R₀ s² ≤ R_max`. -/
-def StretchResistanceCheck (R0 s Rmax : ℚ) : Prop :=
-  0 ≤ R0 ∧ 0 ≤ s ∧ Stretchable.resistance R0 s ≤ Rmax
+def StretchResistanceCheck (R0 s Rmax : Rat) : Prop :=
+  0 ≤ R0 ∧ 0 ≤ s ∧ Stretchable.resistanceQ R0 s ≤ Rmax
 
-instance (R0 s Rmax : ℚ) : Decidable (StretchResistanceCheck R0 s Rmax) := by
+instance (R0 s Rmax : Rat) : Decidable (StretchResistanceCheck R0 s Rmax) := by
   unfold StretchResistanceCheck; infer_instance
 
 /-- A verified `stretch-resistance` certificate. -/
 structure VerifiedStretchResistance where
   /-- Resistance unstretched (ohm). -/
-  R0 : ℚ
+  R0 : Rat
   /-- Largest stretch ratio (length / original). -/
-  s : ℚ
+  s : Rat
   /-- Largest resistance claimed (ohm). -/
-  Rmax : ℚ
+  Rmax : Rat
   /-- **Proof** of the check. -/
   ok : StretchResistanceCheck R0 s Rmax
-
-/-- **The resistance stays at most the limit** for every stretch up to the one given. -/
-theorem VerifiedStretchResistance.resistance_le (V : VerifiedStretchResistance) {t : ℚ} (h0 : 0 ≤ t)
-    (h : t ≤ V.s) : Stretchable.resistance V.R0 t ≤ V.Rmax :=
-  (Stretchable.resistance_mono V.ok.1 h0 h).trans V.ok.2.2
 
 /-- Validate a raw `stretch-resistance` certificate. -/
 def verifyStretchResistance (cert : StretchResistanceLit) :
@@ -89,7 +85,7 @@ def verifyStretchResistance (cert : StretchResistanceLit) :
     pure ⟨R0, s, Rmax, hok⟩
   else
     unless decide (0 ≤ R0 ∧ 0 ≤ s) do throw "resistance, stretch: must not be negative"
-    let got := Stretchable.resistance R0 s
+    let got := Stretchable.resistanceQ R0 s
     throw s!"resistance: {showShort got} ohm at a stretch of {showShort s}, above the \
       {showShort Rmax} ohm claimed"
 
@@ -114,7 +110,7 @@ open Englib.Run Englib.Cert
 def checkStretchResistance : KindCheck := .simple fun contents => do
   let V ← verifyStretchResistanceJson contents
   pure ("resistance-ok",
-    s!"  ({showShort (Stretchable.resistance V.R0 V.s)} ohm; ",
+    s!"  ({showShort (Stretchable.resistanceQ V.R0 V.s)} ohm; ",
     ["constant volume and resistivity: cracks and percolation in real inks raise it more",
       "fatigue under repeated stretching is another check"])
 

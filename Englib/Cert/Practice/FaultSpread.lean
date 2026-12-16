@@ -7,7 +7,7 @@ module
 
 public import Std.Data.HashMap.Basic
 public import Englib.Cert.Basic
-public import Englib.Practice.FaultSpread
+public import Englib.Practice.FaultSpread.Defs
 
 /-!
 # Fault-spread certificates (JSON)
@@ -29,7 +29,8 @@ hazard, given the arrows of what affects what and the barriers that stop faults.
 
 ## Main statements
 
-* `Cert.VerifiedFaultSpread.safe`: no fault reaches a hazard.
+* `Cert.VerifiedFaultSpread.safe` (in `Englib.Cert.Practice.FaultSpread.Meaning`): no fault reaches
+  a hazard.
 
 ## Implementation notes
 
@@ -73,7 +74,7 @@ structure FaultSpreadLit where
 /-- A verified fault-spread certificate. -/
 structure VerifiedFaultSpread where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- The network. -/
   net : FaultSpread.Net n
   /-- The parts a fault can reach (a closed set). -/
@@ -81,11 +82,7 @@ structure VerifiedFaultSpread where
   /-- **Proof**: closed, and no hazard in it. -/
   ok : net.Check reached
   /-- How many parts a fault can reach, and how many hazards. -/
-  counts : ℕ × ℕ
-
-/-- **No fault reaches a hazard.** -/
-theorem VerifiedFaultSpread.safe (V : VerifiedFaultSpread) {i : Fin V.n}
-    (h : V.net.hazard i = true) : ¬ V.net.Reach i := FaultSpread.Net.no_hazard V.ok h
+  counts : Nat × Nat
 
 /-- Validate a raw `fault-spread` certificate. -/
 def verifyFaultSpread (c : FaultSpreadLit) : Except String VerifiedFaultSpread := do
@@ -94,27 +91,27 @@ def verifyFaultSpread (c : FaultSpreadLit) : Except String VerifiedFaultSpread :
   let n := c.parts.size
   if hn : n = 0 then throw "parts: none given"
   else
-  let mut index : Std.HashMap String ℕ := {}
+  let mut index : Std.HashMap String Nat := {}
   for p in c.parts do
     if index.contains p.name then throw s!"parts: \"{p.name}\" is listed twice"
     index := index.insert p.name index.size
-  let mut arrows : Array (ℕ × ℕ) := #[]
-  let mut out : Array (Array ℕ) := Array.replicate n #[]
+  let mut arrows : Array (Nat × Nat) := #[]
+  let mut out : Array (Array Nat) := Array.replicate n #[]
   for a in c.arrows, k in [0:c.arrows.size] do
     unless a.size = 2 do throw s!"arrows[{k}]: give two parts, [from, to]"
-    let get (s : String) : Except String ℕ := match index.get? s with
+    let get (s : String) : Except String Nat := match index.get? s with
       | some i => pure i
       | none => throw s!"arrows[{k}]: there is no part \"{s}\""
     let i ← get a[0]!
     let j ← get a[1]!
     arrows := arrows.push (i, j)
     out := out.modify i (·.push j)
-  let flag (f : SpreadPartLit → Option Bool) (i : ℕ) : Bool :=
+  let flag (f : SpreadPartLit → Option Bool) (i : Nat) : Bool :=
     (f (c.parts.getD i default)).getD false
   -- breadth first from the starts, remembering how each part was reached
   let mut seen := Array.replicate n false
-  let mut from_ : Array (Option ℕ) := Array.replicate n none
-  let mut queue : Array ℕ := #[]
+  let mut from_ : Array (Option Nat) := Array.replicate n none
+  let mut queue : Array Nat := #[]
   for i in [0:n] do
     if flag (·.start) i then
       seen := seen.set! i true
@@ -134,7 +131,7 @@ def verifyFaultSpread (c : FaultSpreadLit) : Except String VerifiedFaultSpread :
   -- a hazard reached: give the path
   for i in [0:n] do
     if flag (·.hazard) i && seen.getD i false then
-      let mut path : List ℕ := [i]
+      let mut path : List Nat := [i]
       let mut k := i
       for _ in [0:n] do
         match from_.getD k none with
@@ -144,7 +141,7 @@ def verifyFaultSpread (c : FaultSpreadLit) : Except String VerifiedFaultSpread :
       throw s!"a fault can reach the hazard \"{(c.parts.getD i default).name}\": \
         {" → ".intercalate names}. Fix: put a barrier on this path (a fuse, a wall, a \
         watchdog), or remove one of its arrows"
-  let toFin (i : ℕ) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
+  let toFin (i : Nat) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
   let net : FaultSpread.Net n :=
     { arrows := arrows.toList.map fun (i, j) => (toFin i, toFin j)
       source := fun i => flag (·.start) i

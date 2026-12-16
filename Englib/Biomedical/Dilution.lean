@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.Dilution.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -61,8 +63,16 @@ open Finset
 /-- Area under the sampled curve. -/
 def area {n : ℕ} (Δt : K) (c : Fin n → K) : K := Δt * ∑ i, c i
 
+/-- The checker's `areaQ` (over `ℚ`, in `Defs`) is `area`. -/
+theorem areaQ_eq {n : ℕ} (Δt : ℚ) (c : Fin n → ℚ) :
+    areaQ Δt c = area Δt c := by simp only [areaQ, area, Fin.sum_ofFn]
+
 /-- Flow: dose `m` over the area. -/
 def flow {n : ℕ} (m Δt : K) (c : Fin n → K) : K := m / area Δt c
+
+/-- The checker's `flowQ` (over `ℚ`, in `Defs`) is `flow`. -/
+theorem flowQ_eq {n : ℕ} (m Δt : ℚ) (c : Fin n → ℚ) :
+    flowQ m Δt c = flow m Δt c := by simp only [flowQ, flow, areaQ_eq]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The flow times the area gives back the dose.** -/

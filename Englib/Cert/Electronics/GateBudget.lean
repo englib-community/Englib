@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.QuantumGates
+public import Englib.Electronics.QuantumGates.Defs
 
 /-!
 # Quantum gate error budget certificates (JSON)
@@ -28,7 +28,8 @@ Units: probabilities.
 
 ## Main statements
 
-* `Cert.VerifiedGateBudget.success_ge`: **the circuit succeeds at least with the probability
+* `Cert.VerifiedGateBudget.success_ge` (in `Englib.Cert.Electronics.GateBudget.Meaning`): **the
+  circuit succeeds at least with the probability
   claimed**, and so does any shorter one.
 
 ## Tags
@@ -55,27 +56,22 @@ structure GateBudgetLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ p ≤ 1` and `n p ≤ 1 − s`. -/
-def GateBudgetCheck (n : ℕ) (p s : ℚ) : Prop :=
+def GateBudgetCheck (n : Nat) (p s : Rat) : Prop :=
   0 ≤ p ∧ p ≤ 1 ∧ n * p ≤ 1 - s
 
-instance (n : ℕ) (p s : ℚ) : Decidable (GateBudgetCheck n p s) := by
+instance (n : Nat) (p s : Rat) : Decidable (GateBudgetCheck n p s) := by
   unfold GateBudgetCheck; infer_instance
 
 /-- A verified `gate-budget` certificate. -/
 structure VerifiedGateBudget where
   /-- Number of gates. -/
-  n : ℕ
+  n : Nat
   /-- Error probability of one gate. -/
-  p : ℚ
+  p : Rat
   /-- Smallest success probability claimed. -/
-  s : ℚ
+  s : Rat
   /-- **Proof** of the check. -/
   ok : GateBudgetCheck n p s
-
-/-- **The circuit succeeds at least with the probability claimed**, and so does any shorter one. -/
-theorem VerifiedGateBudget.success_ge (V : VerifiedGateBudget) {m : ℕ} (h : m ≤ V.n) :
-    V.s ≤ QuantumGates.success V.p m :=
-  (QuantumGates.budget V.ok.2.1 V.ok.2.2).trans (QuantumGates.success_anti V.ok.1 V.ok.2.1 h)
 
 /-- Validate a raw `gate-budget` certificate. -/
 def verifyGateBudget (cert : GateBudgetLit) : Except String VerifiedGateBudget := do

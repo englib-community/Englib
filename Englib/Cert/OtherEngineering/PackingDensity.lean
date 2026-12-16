@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Packing
+public import Englib.OtherEngineering.Packing.Defs
 
 /-!
 # Packing density certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg/m³ for the densities; the porosity and void ratio have none.
 
 ## Main statements
 
-* `Cert.VerifiedPackingDensity.bulk_mem`: **the bulk density is in the range and the void ratio
+* `Cert.VerifiedPackingDensity.bulk_mem` (in `Englib.Cert.OtherEngineering.PackingDensity.Meaning`):
+  **the bulk density is in the range and the void ratio
   at most the claim**.
 
 ## Tags
@@ -59,36 +60,27 @@ structure PackingDensityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ n < 1`, the bulk density in `[lo, hi]` and the void ratio at most the claim. -/
-def PackingDensityCheck (rs n lo hi emax : ℚ) : Prop :=
-  0 ≤ rs ∧ 0 ≤ n ∧ n < 1 ∧ lo ≤ Packing.bulk rs n ∧ Packing.bulk rs n ≤ hi ∧
-    Packing.voidRatio n ≤ emax
+def PackingDensityCheck (rs n lo hi emax : Rat) : Prop :=
+  0 ≤ rs ∧ 0 ≤ n ∧ n < 1 ∧ lo ≤ Packing.bulkQ rs n ∧ Packing.bulkQ rs n ≤ hi ∧
+    Packing.voidRatioQ n ≤ emax
 
-instance (rs n lo hi emax : ℚ) : Decidable (PackingDensityCheck rs n lo hi emax) := by
+instance (rs n lo hi emax : Rat) : Decidable (PackingDensityCheck rs n lo hi emax) := by
   unfold PackingDensityCheck; infer_instance
 
 /-- A verified `packing-density` certificate. -/
 structure VerifiedPackingDensity where
   /-- Density of the solid particles (kg/m³). -/
-  rs : ℚ
+  rs : Rat
   /-- Porosity. -/
-  n : ℚ
+  n : Rat
   /-- Smallest bulk density claimed (kg/m³). -/
-  lo : ℚ
+  lo : Rat
   /-- Largest bulk density claimed (kg/m³). -/
-  hi : ℚ
+  hi : Rat
   /-- Largest void ratio claimed. -/
-  emax : ℚ
+  emax : Rat
   /-- **Proof** of the check. -/
   ok : PackingDensityCheck rs n lo hi emax
-
-/-- **The bulk density is in the range, never above the solid density, and the void ratio is at
-most the claim**; porosity and void ratio describe the same packing. -/
-theorem VerifiedPackingDensity.bulk_mem (V : VerifiedPackingDensity) :
-    V.lo ≤ Packing.bulk V.rs V.n ∧ Packing.bulk V.rs V.n ≤ min V.hi V.rs ∧
-      Packing.voidRatio V.n ≤ V.emax ∧
-      Packing.voidRatio V.n / (1 + Packing.voidRatio V.n) = V.n := by
-  obtain ⟨hs, hn, h1, hlo, hhi, he⟩ := V.ok
-  exact ⟨hlo, le_min hhi (Packing.bulk_le hs hn), he, Packing.porosity_eq h1.ne⟩
 
 /-- Validate a raw `packing-density` certificate. -/
 def verifyPackingDensity (cert : PackingDensityLit) : Except String VerifiedPackingDensity := do
@@ -106,8 +98,8 @@ def verifyPackingDensity (cert : PackingDensityLit) : Except String VerifiedPack
   else
     unless decide (0 ≤ rs) do throw "solidDensity: must not be negative"
     unless decide (0 ≤ n ∧ n < 1) do throw "porosity: must be at least 0 and below 1"
-    throw s!"packing: bulk density {showShort (Packing.bulk rs n)} kg/m³ (claimed \
-      {showShort lo} to {showShort hi}), void ratio {showShort (Packing.voidRatio n)} \
+    throw s!"packing: bulk density {showShort (Packing.bulkQ rs n)} kg/m³ (claimed \
+      {showShort lo} to {showShort hi}), void ratio {showShort (Packing.voidRatioQ n)} \
       (claimed at most {showShort emax})"
 
 /-- Parse a JSON string and `verifyPackingDensity` it. -/
@@ -131,7 +123,7 @@ open Englib.Run Englib.Cert
 def checkPackingDensity : KindCheck := .simple fun contents => do
   let V ← verifyPackingDensityJson contents
   pure ("packing-ok",
-    s!"  (bulk {showShort (Packing.bulk V.rs V.n)} kg/m³; ",
+    s!"  (bulk {showShort (Packing.bulkQ V.rs V.n)} kg/m³; ",
     ["dry material: water in the pores adds to the bulk density",
       "porosity measured on the packing as placed, not as delivered"])
 

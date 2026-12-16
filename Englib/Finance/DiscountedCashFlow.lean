@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.DiscountedCashFlow.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Data.Rat.Cast.Order
@@ -78,11 +80,19 @@ variable {K : Type} {n : ℕ}
 /-- Net present value of the cash flows `c` at the rate `r`. -/
 def npv [Field K] (r : K) (c : Fin n → K) : K := ∑ t, c t / (1 + r) ^ (t : ℕ)
 
+/-- The checker's `npvQ` (over `ℚ`, in `Defs`) is `npv`. -/
+theorem npvQ_eq (r : ℚ) (c : Fin n → ℚ) :
+    npvQ r c = npv r c := by simp only [npvQ, npv, Fin.sum_ofFn]
+
 /-- Conventional cash flows: an outlay at `t = 0`, then non-negative cash
 flows, at least one positive. -/
 def Conventional [Field K] [LinearOrder K] (c : Fin n → K) : Prop :=
   (∃ h : 0 < n, c ⟨0, h⟩ < 0) ∧ (∀ t : Fin n, (t : ℕ) ≠ 0 → 0 ≤ c t) ∧
     ∃ t : Fin n, (t : ℕ) ≠ 0 ∧ 0 < c t
+
+/-- The checker's `ConventionalQ` (over `ℚ`, in `Defs`) is `Conventional`. -/
+theorem ConventionalQ_eq (c : Fin n → ℚ) :
+    ConventionalQ c = Conventional c := rfl
 
 instance [Field K] [LinearOrder K] (c : Fin n → K) : Decidable (Conventional c) := by
   unfold Conventional; infer_instance

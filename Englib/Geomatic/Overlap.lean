@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Overlap.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Ground length covered (m): image side `s` (mm), height `H` (m), focal length `f` (mm). -/
 def coverage (s H f : K) : K := s * H / f
 
+/-- The checker's `coverageQ` (over `ℚ`, in `Defs`) is `coverage`. -/
+theorem coverageQ_eq (s H f : ℚ) :
+    coverageQ s H f = coverage s H f := rfl
+
 /-- Forward overlap: air base `B` (m). -/
 def overlap (B s H f : K) : K := 1 - B * f / (s * H)
+
+/-- The checker's `overlapQ` (over `ℚ`, in `Defs`) is `overlap`. -/
+theorem overlapQ_eq (B s H f : ℚ) :
+    overlapQ B s H f = overlap B s H f := rfl
 
 /-- **Flying higher gives more overlap.** -/
 theorem overlap_mono {B s H H' f : K} (hBf : 0 ≤ B * f) (hs : 0 < s) (hH : 0 < H) (h : H ≤ H') :

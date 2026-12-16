@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.Combustion.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,20 +60,17 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Moles of O₂ to burn one mole of `CₓHᵧO_z` completely. -/
 def oxygen (x y z : K) : K := x + y / 4 - z / 2
 
-/-- Flue gas, moles per mole of fuel. -/
-structure Flue (K : Type) where
-  /-- Carbon dioxide. -/
-  co2 : K
-  /-- Water. -/
-  h2o : K
-  /-- Oxygen left over. -/
-  o2 : K
-  /-- Nitrogen. -/
-  n2 : K
+/-- The checker's `oxygenQ` (over `ℚ`, in `Defs`) is `oxygen`. -/
+theorem oxygenQ_eq (x y z : ℚ) :
+    oxygenQ x y z = oxygen x y z := rfl
 
 /-- Flue gas with `n` times the air needed and `r` moles of N₂ per mole of O₂ in the air. -/
 def flue (x y z n r : K) : Flue K :=
   ⟨x, y / 2, (n - 1) * oxygen x y z, n * r * oxygen x y z⟩
+
+/-- The checker's `flueQ` (over `ℚ`, in `Defs`) is `flue`. -/
+theorem flueQ_eq (x y z n r : ℚ) :
+    flueQ x y z n r = flue x y z n r := by simp only [flueQ, flue, oxygenQ_eq]
 
 /-- Oxygen atoms: in the fuel and the air = in the flue gas. -/
 theorem oxygen_balance (x y z n r : K) :

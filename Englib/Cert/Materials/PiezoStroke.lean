@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Piezo
+public import Englib.Materials.Piezo.Defs
 
 /-!
 # Piezoelectric stack certificates (JSON)
@@ -28,7 +28,8 @@ Units: m/V for the coefficient, V, m.
 
 ## Main statements
 
-* `Cert.VerifiedPiezoStroke.stroke_ge`: **the stack moves at least the stroke claimed**.
+* `Cert.VerifiedPiezoStroke.stroke_ge` (in `Englib.Cert.Materials.PiezoStroke.Meaning`): **the stack
+  moves at least the stroke claimed**.
 
 ## Tags
 
@@ -56,31 +57,24 @@ structure PiezoStrokeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ d₃₃ V` and the stroke at least the claim. -/
-def PiezoStrokeCheck (n : ℕ) (d Vv x : ℚ) : Prop :=
-  0 ≤ d * Vv ∧ x ≤ Piezo.stroke n d Vv
+def PiezoStrokeCheck (n : Nat) (d Vv x : Rat) : Prop :=
+  0 ≤ d * Vv ∧ x ≤ Piezo.strokeQ n d Vv
 
-instance (n : ℕ) (d Vv x : ℚ) : Decidable (PiezoStrokeCheck n d Vv x) := by
+instance (n : Nat) (d Vv x : Rat) : Decidable (PiezoStrokeCheck n d Vv x) := by
   unfold PiezoStrokeCheck; infer_instance
 
 /-- A verified `piezo-stroke` certificate. -/
 structure VerifiedPiezoStroke where
   /-- Number of layers. -/
-  n : ℕ
+  n : Nat
   /-- Piezoelectric coefficient `d₃₃` (m/V). -/
-  d : ℚ
+  d : Rat
   /-- Voltage across each layer (V). -/
-  Vv : ℚ
+  Vv : Rat
   /-- Smallest stroke claimed (m). -/
-  x : ℚ
+  x : Rat
   /-- **Proof** of the check. -/
   ok : PiezoStrokeCheck n d Vv x
-
-/-- **The stack moves at least the stroke claimed**, and so does any stack with more layers. -/
-theorem VerifiedPiezoStroke.stroke_ge (V : VerifiedPiezoStroke) {m : ℕ} (h : V.n ≤ m) :
-    V.x ≤ Piezo.stroke m V.d V.Vv := by
-  refine V.ok.2.trans ?_
-  unfold Piezo.stroke
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast h) V.ok.1
 
 /-- Validate a raw `piezo-stroke` certificate. -/
 def verifyPiezoStroke (cert : PiezoStrokeLit) : Except String VerifiedPiezoStroke := do
@@ -95,7 +89,7 @@ def verifyPiezoStroke (cert : PiezoStrokeLit) : Except String VerifiedPiezoStrok
     pure ⟨n, d, Vv, x, hok⟩
   else
     unless decide (0 ≤ d * Vv) do throw "coefficient, voltage: d33 V must not be negative"
-    let got := Piezo.stroke n d Vv
+    let got := Piezo.strokeQ n d Vv
     let need := if d * Vv ≤ 0 then "" else s!" {(x / (d * Vv)).ceil} layers reach it"
     throw s!"stroke: {showShort got} m, less than the {showShort x} m claimed.{need}"
 
@@ -120,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkPiezoStroke : KindCheck := .simple fun contents => do
   let V ← verifyPiezoStrokeJson contents
   pure ("stroke-ok",
-    s!"  ({showShort (Piezo.stroke V.n V.d V.Vv)} m; ",
+    s!"  ({showShort (Piezo.strokeQ V.n V.d V.Vv)} m; ",
     ["free stroke: a load or a stiff mount reduces it",
       "d33 at this voltage and temperature; below the depolarising field"])
 

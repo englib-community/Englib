@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.WeightBalance.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -61,11 +63,23 @@ open Finset
 /-- Total mass (kg) of the items `m i`. -/
 def mass {n : ℕ} (m : Fin n → K) : K := ∑ i, m i
 
+/-- The checker's `massQ` (over `ℚ`, in `Defs`) is `mass`. -/
+theorem massQ_eq {n : ℕ} (m : Fin n → ℚ) :
+    massQ m = mass m := by simp only [massQ, mass, Fin.sum_ofFn]
+
 /-- Total moment (kg m): each mass times its arm `x i` (m from the datum). -/
 def moment {n : ℕ} (m x : Fin n → K) : K := ∑ i, m i * x i
 
+/-- The checker's `momentQ` (over `ℚ`, in `Defs`) is `moment`. -/
+theorem momentQ_eq {n : ℕ} (m x : Fin n → ℚ) :
+    momentQ m x = moment m x := by simp only [momentQ, moment, Fin.sum_ofFn]
+
 /-- Centre of gravity (m from the datum). -/
 def cg {n : ℕ} (m x : Fin n → K) : K := moment m x / mass m
+
+/-- The checker's `cgQ` (over `ℚ`, in `Defs`) is `cg`. -/
+theorem cgQ_eq {n : ℕ} (m x : Fin n → ℚ) :
+    cgQ m x = cg m x := by simp only [cgQ, cg, massQ_eq, momentQ_eq]
 
 /-- **If every item sits between `a` and `b`, so does the centre of gravity.** -/
 theorem cg_mem {n : ℕ} {m x : Fin n → K} {a b : K} (hm : ∀ i, 0 ≤ m i) (hM : 0 < mass m)

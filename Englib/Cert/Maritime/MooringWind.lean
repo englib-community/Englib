@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Mooring
+public import Englib.Maritime.Mooring.Defs
 
 /-!
 # Mooring wind load certificates (JSON)
@@ -27,7 +27,8 @@ Units: kg/m³, m², m/s, N.
 
 ## Main statements
 
-* `Cert.VerifiedMooringWind.holds`: **the wind load is at most the capacity**.
+* `Cert.VerifiedMooringWind.holds` (in `Englib.Cert.Maritime.MooringWind.Meaning`): **the wind load
+  is at most the capacity**.
 
 ## Tags
 
@@ -57,31 +58,26 @@ structure MooringWindLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `C ρ A ≥ 0`, wind not negative, load at most the capacity. -/
-def MooringWindCheck (Cd rho A v F : ℚ) : Prop :=
-  0 ≤ Cd * rho * A ∧ 0 ≤ v ∧ Mooring.windLoad Cd rho A v ≤ F
+def MooringWindCheck (Cd rho A v F : Rat) : Prop :=
+  0 ≤ Cd * rho * A ∧ 0 ≤ v ∧ Mooring.windLoadQ Cd rho A v ≤ F
 
-instance (Cd rho A v F : ℚ) : Decidable (MooringWindCheck Cd rho A v F) := by
+instance (Cd rho A v F : Rat) : Decidable (MooringWindCheck Cd rho A v F) := by
   unfold MooringWindCheck; infer_instance
 
 /-- A verified `mooring-wind` certificate. -/
 structure VerifiedMooringWind where
   /-- Drag coefficient. -/
-  Cd : ℚ
+  Cd : Rat
   /-- Air density (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Windage area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Wind speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Mooring capacity (N). -/
-  F : ℚ
+  F : Rat
   /-- **Proof** of the check. -/
   ok : MooringWindCheck Cd rho A v F
-
-/-- **The wind load is at most the capacity**, in this wind and any lighter one. -/
-theorem VerifiedMooringWind.holds (V : VerifiedMooringWind) {v' : ℚ} (h0 : 0 ≤ v')
-    (h : v' ≤ V.v) : Mooring.windLoad V.Cd V.rho V.A v' ≤ V.F :=
-  (Mooring.windLoad_mono V.ok.1 h0 h).trans V.ok.2.2
 
 /-- Validate a raw `mooring-wind` certificate. -/
 def verifyMooringWind (cert : MooringWindLit) : Except String VerifiedMooringWind := do
@@ -98,7 +94,7 @@ def verifyMooringWind (cert : MooringWindLit) : Except String VerifiedMooringWin
   else
     unless decide (0 ≤ Cd * rho * A ∧ 0 ≤ v) do
       throw "coefficient, density, area, wind: must not be negative"
-    throw s!"load: {showShort (Mooring.windLoad Cd rho A v)} N, above the capacity {showShort F} N"
+    throw s!"load: {showShort (Mooring.windLoadQ Cd rho A v)} N, above the capacity {showShort F} N"
 
 /-- Parse a JSON string and `verifyMooringWind` it. -/
 def verifyMooringWindJson (s : String) : Except String VerifiedMooringWind := do
@@ -121,7 +117,7 @@ open Englib.Run Englib.Cert
 def checkMooringWind : KindCheck := .simple fun contents => do
   let V ← verifyMooringWindJson contents
   pure ("holds",
-    s!"  ({showShort (Mooring.windLoad V.Cd V.rho V.A V.v)} N; ",
+    s!"  ({showShort (Mooring.windLoadQ V.Cd V.rho V.A V.v)} N; ",
     ["steady wind and one coefficient: gusts, current and waves add their own loads",
       "the capacity and safety factors come from the mooring design rules used"])
 

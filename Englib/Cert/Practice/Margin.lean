@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.Margin
+public import Englib.Practice.Margin.Defs
 
 /-!
 # Capacity certificates (JSON)
@@ -27,7 +27,8 @@ already be in the numbers.
 
 ## Main statements
 
-* `Cert.VerifiedCapacity.within`: **every utilization is at most 1** and every margin is not
+* `Cert.VerifiedCapacity.within` (in `Englib.Cert.Practice.Margin.Meaning`): **every utilization is
+  at most 1** and every margin is not
   negative.
 
 ## Tags
@@ -54,19 +55,13 @@ structure CapacityLit where
 /-- A verified capacity certificate. -/
 structure VerifiedCapacity where
   /-- Number of items. -/
-  n : ℕ
+  n : Nat
   /-- Capacities. -/
-  C : Fin n → ℚ
+  C : Fin n → Rat
   /-- Demands. -/
-  D : Fin n → ℚ
+  D : Fin n → Rat
   /-- **Proof** of the check. -/
   ok : ∀ i, 0 < C i ∧ 0 < D i ∧ D i ≤ C i
-
-/-- **Every utilization is at most 1 and every margin is not negative.** -/
-theorem VerifiedCapacity.within (V : VerifiedCapacity) (i : Fin V.n) :
-    Margin.utilization (V.C i) (V.D i) ≤ 1 ∧ 0 ≤ Margin.margin (V.C i) (V.D i) :=
-  ⟨(Margin.utilization_le_one_iff (V.ok i).1).2 (V.ok i).2.2,
-    (Margin.margin_nonneg_iff (V.ok i).2.1).2 (V.ok i).2.2⟩
 
 /-- Validate a raw `capacity` certificate. -/
 def verifyCapacity (c : CapacityLit) : Except String VerifiedCapacity := do
@@ -75,8 +70,8 @@ def verifyCapacity (c : CapacityLit) : Except String VerifiedCapacity := do
   if n = 0 then throw "capacity: no item given"
   checkVector "capacity" c.capacity n
   checkVector "demand" c.demand n
-  let C : Fin n → ℚ := fun i => vecEntry c.capacity i
-  let D : Fin n → ℚ := fun i => vecEntry c.demand i
+  let C : Fin n → Rat := fun i => vecEntry c.capacity i
+  let D : Fin n → Rat := fun i => vecEntry c.demand i
   if h : ∀ i, 0 < C i ∧ 0 < D i ∧ D i ≤ C i then pure ⟨n, C, D, h⟩
   else
     for i in List.finRange n do

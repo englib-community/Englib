@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.BreakEven
+public import Englib.Finance.BreakEven.Defs
 
 /-!
 # Break-even certificates (JSON)
@@ -27,7 +27,8 @@ cost; units of product for the quantity.
 
 ## Main statements
 
-* `Cert.VerifiedBreakEven.no_loss`: **the profit is not negative**.
+* `Cert.VerifiedBreakEven.no_loss` (in `Englib.Cert.Finance.BreakEven.Meaning`): **the profit is not
+  negative**.
 
 ## Tags
 
@@ -57,19 +58,15 @@ structure BreakEvenLit where
 /-- A verified `break-even` certificate. -/
 structure VerifiedBreakEven where
   /-- Price per unit. -/
-  p : ℚ
+  p : Rat
   /-- Variable cost per unit. -/
-  v : ℚ
+  v : Rat
   /-- Fixed cost. -/
-  F : ℚ
+  F : Rat
   /-- Planned quantity. -/
-  q : ℚ
+  q : Rat
   /-- **Proof** of the check. -/
-  ok : v < p ∧ BreakEven.quantity p v F ≤ q
-
-/-- **The profit is not negative.** -/
-theorem VerifiedBreakEven.no_loss (V : VerifiedBreakEven) : 0 ≤ BreakEven.profit V.q V.p V.v V.F :=
-  (BreakEven.profit_nonneg_iff V.ok.1).2 V.ok.2
+  ok : v < p ∧ BreakEven.quantityQ p v F ≤ q
 
 /-- Validate a raw `break-even` certificate. -/
 def verifyBreakEven (c : BreakEvenLit) : Except String VerifiedBreakEven := do
@@ -79,11 +76,11 @@ def verifyBreakEven (c : BreakEvenLit) : Except String VerifiedBreakEven := do
   let v := c.variableCost.toRat
   let F := c.fixedCost.toRat
   let q := c.quantity.toRat
-  if h : v < p ∧ BreakEven.quantity p v F ≤ q then
+  if h : v < p ∧ BreakEven.quantityQ p v F ≤ q then
     pure ⟨p, v, F, q, h⟩
   else
     unless decide (v < p) do throw "the price must be above the variable cost"
-    throw s!"the break-even quantity is {showDecUp (BreakEven.quantity p v F) 1}; the plan is {
+    throw s!"the break-even quantity is {showDecUp (BreakEven.quantityQ p v F) 1}; the plan is {
       showDec q 1}"
 
 /-- Parse a JSON string and `verifyBreakEven` it. -/

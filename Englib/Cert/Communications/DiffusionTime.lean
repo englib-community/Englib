@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Diffusion
+public import Englib.Communications.Diffusion.Defs
 
 /-!
 # Molecular message time certificates (JSON)
@@ -27,7 +27,8 @@ Units: SI (m, m²/s, s), or any consistent set.
 
 ## Main statements
 
-* `Cert.VerifiedDiffusionTime.time_le`: **the message arrives within the time claimed**, over
+* `Cert.VerifiedDiffusionTime.time_le` (in `Englib.Cert.Communications.DiffusionTime.Meaning`):
+  **the message arrives within the time claimed**, over
   this distance and every shorter one.
 
 ## Tags
@@ -54,32 +55,22 @@ structure DiffusionTimeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive diffusion coefficient and `x² / (2 D) ≤ t_max`. -/
-def DiffusionTimeCheck (x Dc tmax : ℚ) : Prop :=
-  0 < Dc ∧ Diffusion.time x Dc ≤ tmax
+def DiffusionTimeCheck (x Dc tmax : Rat) : Prop :=
+  0 < Dc ∧ Diffusion.timeQ x Dc ≤ tmax
 
-instance (x Dc tmax : ℚ) : Decidable (DiffusionTimeCheck x Dc tmax) := by
+instance (x Dc tmax : Rat) : Decidable (DiffusionTimeCheck x Dc tmax) := by
   unfold DiffusionTimeCheck; infer_instance
 
 /-- A verified `diffusion-time` certificate. -/
 structure VerifiedDiffusionTime where
   /-- Distance (m). -/
-  x : ℚ
+  x : Rat
   /-- Diffusion coefficient (m²/s). -/
-  Dc : ℚ
+  Dc : Rat
   /-- Largest time claimed (s). -/
-  tmax : ℚ
+  tmax : Rat
   /-- **Proof** of the check. -/
   ok : DiffusionTimeCheck x Dc tmax
-
-/-- **The message arrives within the time claimed**, over this distance and every shorter one. -/
-theorem VerifiedDiffusionTime.time_le (V : VerifiedDiffusionTime) {y : ℚ} (h0 : 0 ≤ y)
-    (h : y ≤ |V.x|) : Diffusion.time y V.Dc ≤ V.tmax := by
-  refine le_trans ?_ V.ok.2
-  unfold Diffusion.time
-  have : y ^ 2 ≤ V.x ^ 2 := by
-    rw [← sq_abs V.x]
-    exact pow_le_pow_left₀ h0 h 2
-  exact div_le_div_of_nonneg_right this (by linarith [V.ok.1])
 
 /-- Validate a raw `diffusion-time` certificate. -/
 def verifyDiffusionTime (c : DiffusionTimeLit) : Except String VerifiedDiffusionTime := do
@@ -93,7 +84,7 @@ def verifyDiffusionTime (c : DiffusionTimeLit) : Except String VerifiedDiffusion
     pure ⟨x, Dc, tmax, h⟩
   else
     unless decide (0 < Dc) do throw "diffusivity: must be positive"
-    throw s!"time: {showShort (Diffusion.time x Dc)} s, above the {showShort tmax} s claimed. \
+    throw s!"time: {showShort (Diffusion.timeQ x Dc)} s, above the {showShort tmax} s claimed. \
       Twice the distance takes four times as long"
 
 /-- Parse a JSON string and `verifyDiffusionTime` it. -/
@@ -117,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkDiffusionTime : KindCheck := .simple fun contents => do
   let V ← verifyDiffusionTimeJson contents
   pure ("in-time",
-    s!"  ({showShort (Diffusion.time V.x V.Dc)} s; ",
+    s!"  ({showShort (Diffusion.timeQ V.x V.Dc)} s; ",
     ["free diffusion in one dimension: no flow, no binding, no decay of the molecules",
       "x²/(2D) is the typical time: some molecules arrive earlier, many later"])
 

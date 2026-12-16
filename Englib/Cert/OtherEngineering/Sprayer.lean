@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Sprayer
+public import Englib.OtherEngineering.Sprayer.Defs
 
 /-!
 # Sprayer certificates (JSON)
@@ -26,7 +26,8 @@ Units: m³/s (total nozzle flow), m/s, m (swath width), m³ per m² (multiply by
 
 ## Main statements
 
-* `Cert.VerifiedSprayer.flow_le`: **the flow is at most `R v w`**.
+* `Cert.VerifiedSprayer.flow_le` (in `Englib.Cert.OtherEngineering.Sprayer.Meaning`): **the flow is
+  at most `R v w`**.
 
 ## Tags
 
@@ -56,27 +57,23 @@ structure SprayerLit where
 /-- A verified `sprayer` certificate. -/
 structure VerifiedSprayer where
   /-- Total nozzle flow (m³/s). -/
-  q : ℚ
+  q : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Swath width (m). -/
-  w : ℚ
+  w : Rat
   /-- Largest rate allowed (m³/m²). -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < v ∧ 0 < w ∧ Sprayer.rate q v w ≤ R
-
-/-- **The flow is at most `R v w`.** -/
-theorem VerifiedSprayer.flow_le (V : VerifiedSprayer) : V.q ≤ V.R * (V.v * V.w) :=
-  (Sprayer.rate_le_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
+  ok : 0 < v ∧ 0 < w ∧ Sprayer.rateQ q v w ≤ R
 
 /-- Litres per hectare in one cubic metre per square metre. -/
-def litresPerHectare : ℚ := 10000000
+def litresPerHectare : Rat := 10000000
 
 /-- The rate in L/ha as a function of nozzle flow, speed and width, and those inputs by name,
 for advice (`adviseOk`, `adviseFail`). -/
-def sprayerModel (q v w : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => Sprayer.rate (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) * litresPerHectare,
+def sprayerModel (q v w : Rat) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => Sprayer.rateQ (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) * litresPerHectare,
     #[("flow", q), ("speed", v), ("width", w)])
 
 /-- Validate a raw `sprayer` certificate. -/
@@ -87,12 +84,12 @@ def verifySprayer (c : SprayerLit) : Except String VerifiedSprayer := do
   let v := c.speed.toRat
   let w := c.width.toRat
   let R := c.maxRate.toRat
-  if h : 0 < v ∧ 0 < w ∧ Sprayer.rate q v w ≤ R then
+  if h : 0 < v ∧ 0 < w ∧ Sprayer.rateQ q v w ≤ R then
     pure ⟨q, v, w, R, h⟩
   else
     unless decide (0 < v ∧ 0 < w) do throw "speed, width: must be positive"
     let (f, xs) := sprayerModel q v w
-    let r := Sprayer.rate q v w * litresPerHectare
+    let r := Sprayer.rateQ q v w * litresPerHectare
     throw s!"the rate is {showDecUp r 1} L/ha, more than the {showDec (R * litresPerHectare) 1} \
       L/ha allowed{beyondText r (R * litresPerHectare)}.\
       {adviseFail f xs (R * litresPerHectare) true}"

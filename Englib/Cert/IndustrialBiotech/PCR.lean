@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.PCR
+public import Englib.IndustrialBiotech.PCR.Defs
 
 /-!
 # PCR certificates (JSON)
@@ -27,7 +27,8 @@ assay: the claim then holds for any higher efficiency.
 
 ## Main statements
 
-* `Cert.VerifiedPcr.reaches`: **the target is reached, also with more cycles or a higher
+* `Cert.VerifiedPcr.reaches` (in `Englib.Cert.IndustrialBiotech.PCR.Meaning`): **the target is
+  reached, also with more cycles or a higher
   efficiency**.
 
 ## Tags
@@ -58,21 +59,15 @@ structure PcrLit where
 /-- A verified PCR certificate. -/
 structure VerifiedPcr where
   /-- Copies at the start. -/
-  N₀ : ℚ
+  N₀ : Rat
   /-- Efficiency. -/
-  e : ℚ
+  e : Rat
   /-- Cycles. -/
-  n : ℕ
+  n : Nat
   /-- Target. -/
-  target : ℚ
+  target : Rat
   /-- **Proof** of the check. -/
-  ok : 0 ≤ N₀ ∧ 0 ≤ e ∧ target ≤ PCR.copies N₀ e n
-
-/-- **The target is reached, also with more cycles or a higher efficiency.** -/
-theorem VerifiedPcr.reaches (V : VerifiedPcr) {e' : ℚ} {m : ℕ} (he : V.e ≤ e') (hm : V.n ≤ m) :
-    V.target ≤ PCR.copies V.N₀ e' m :=
-  V.ok.2.2.trans ((PCR.copies_mono V.ok.1 V.ok.2.1 hm).trans
-    (PCR.copies_eff V.ok.1 V.ok.2.1 he m))
+  ok : 0 ≤ N₀ ∧ 0 ≤ e ∧ target ≤ PCR.copiesQ N₀ e n
 
 /-- Validate a raw `pcr` certificate. -/
 def verifyPcr (c : PcrLit) : Except String VerifiedPcr := do
@@ -81,10 +76,10 @@ def verifyPcr (c : PcrLit) : Except String VerifiedPcr := do
   let N₀ := c.initial.toRat
   let e := c.efficiency.toRat
   let T := c.target.toRat
-  if h : 0 ≤ N₀ ∧ 0 ≤ e ∧ T ≤ PCR.copies N₀ e c.cycles then pure ⟨N₀, e, c.cycles, T, h⟩
+  if h : 0 ≤ N₀ ∧ 0 ≤ e ∧ T ≤ PCR.copiesQ N₀ e c.cycles then pure ⟨N₀, e, c.cycles, T, h⟩
   else
     unless decide (0 ≤ N₀ ∧ 0 ≤ e) do throw "initial, efficiency: must not be negative"
-    throw s!"after {c.cycles} cycles there are {showDec (PCR.copies N₀ e c.cycles) 0} copies; {
+    throw s!"after {c.cycles} cycles there are {showDec (PCR.copiesQ N₀ e c.cycles) 0} copies; {
       showDec T 0} are needed"
 
 /-- Parse a JSON string and `verifyPcr` it. -/

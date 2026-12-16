@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.EndOfLife
+public import Englib.Practice.EndOfLife.Defs
 
 /-!
 # End-of-life certificates (JSON)
@@ -29,7 +29,8 @@ target counts. `target`: a share between 0 and 1.
 
 ## Main statements
 
-* `Cert.VerifiedEndOfLife.target_le`: the share that counts is at least the target.
+* `Cert.VerifiedEndOfLife.target_le` (in `Englib.Cert.Practice.EndOfLife.Meaning`): the share that
+  counts is at least the target.
 
 ## Tags
 
@@ -69,22 +70,17 @@ structure EndOfLifeLit where
 /-- A verified end-of-life certificate. -/
 structure VerifiedEndOfLife where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- Masses. -/
-  mass : Fin n → ℚ
+  mass : Fin n → Rat
   /-- Whether each part counts. -/
   counts : Fin n → Bool
   /-- The target. -/
-  target : ℚ
+  target : Rat
   /-- **Proof** of the check. -/
   ok : EndOfLife.Check mass counts target
   /-- The report. -/
   text : String
-
-/-- **The share that counts is at least the target.** -/
-theorem VerifiedEndOfLife.target_le (V : VerifiedEndOfLife) :
-    V.target ≤ EndOfLife.share V.mass V.counts :=
-  EndOfLife.target_le V.ok
 
 /-- The end-of-life routes, in words. -/
 def routeWords : List (String × String) :=
@@ -92,7 +88,7 @@ def routeWords : List (String × String) :=
     ("landfill", "thrown away")]
 
 /-- How many parts a message names at most. -/
-def eolShown : ℕ := 5
+def eolShown : Nat := 5
 
 /-- Validate a raw `end-of-life` certificate. -/
 def verifyEndOfLife (c : EndOfLifeLit) : Except String VerifiedEndOfLife := do
@@ -107,8 +103,8 @@ def verifyEndOfLife (c : EndOfLifeLit) : Except String VerifiedEndOfLife := do
   for r in c.counts do
     unless known.contains r do throw s!"counts: \"{r}\" is not a route ({routeList})"
   if c.counts.isEmpty then throw "counts: give the routes that count, such as \"recycle\""
-  let mut total : ℚ := 0
-  let mut good : ℚ := 0
+  let mut total : Rat := 0
+  let mut good : Rat := 0
   for p in c.parts do
     checkVector p.name #[p.mass] 1
     unless 0 ≤ p.mass.toRat do throw s!"\"{p.name}\": a mass cannot be negative"
@@ -119,7 +115,7 @@ def verifyEndOfLife (c : EndOfLifeLit) : Except String VerifiedEndOfLife := do
   unless 0 < total do throw "parts: the total mass is zero"
   let countText := " or ".intercalate (c.counts.toList.map fun r =>
     ((routeWords.find? (·.1 == r)).map (·.2)).getD r)
-  let pct (q : ℚ) : String := showShort (roundSig (q * 100) false)
+  let pct (q : Rat) : String := showShort (roundSig (q * 100) false)
   let u := c.unit
   -- the parts that do not count, heaviest first
   let others := ((c.parts.filter fun p => !c.counts.contains p.route).toList.mergeSort
@@ -128,7 +124,7 @@ def verifyEndOfLife (c : EndOfLifeLit) : Except String VerifiedEndOfLife := do
     let gap := target * total - good
     -- the fewest of them, heaviest first, that close the gap
     let mut picked : Array String := #[]
-    let mut got : ℚ := 0
+    let mut got : Rat := 0
     for p in others do
       if got < gap then
         picked := picked.push s!"\"{p.name}\" ({showShort p.mass.toRat} {u}, now \
@@ -140,7 +136,7 @@ def verifyEndOfLife (c : EndOfLifeLit) : Except String VerifiedEndOfLife := do
       {pct target}% target: {showShort gap} {u} short. Fix: send these parts a way that \
       counts, or redesign them so they can be: \
       {", ".intercalate (picked.toList.take eolShown)}{more}"
-  let mass : Fin n → ℚ := fun i => (c.parts.getD i default).mass.toRat
+  let mass : Fin n → Rat := fun i => (c.parts.getD i default).mass.toRat
   let counts : Fin n → Bool := fun i => c.counts.contains (c.parts.getD i default).route
   if h : EndOfLife.Check mass counts target then
     let big := match others[0]? with

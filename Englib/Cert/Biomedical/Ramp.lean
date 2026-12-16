@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.Ramp
+public import Englib.Biomedical.Ramp.Defs
 
 /-!
 # Ramp certificates (JSON)
@@ -26,7 +26,8 @@ that applies (it depends on the country and on the length of the ramp).
 
 ## Main statements
 
-* `Cert.VerifiedRamp.long_enough`: **the ramp is at least as long as the shortest one allowed**.
+* `Cert.VerifiedRamp.long_enough` (in `Englib.Cert.Biomedical.Ramp.Meaning`): **the ramp is at least
+  as long as the shortest one allowed**.
 
 ## Tags
 
@@ -54,17 +55,13 @@ structure RampLit where
 /-- A verified ramp certificate. -/
 structure VerifiedRamp where
   /-- Rise. -/
-  h : ℚ
+  h : Rat
   /-- Run. -/
-  L : ℚ
+  L : Rat
   /-- Largest slope. -/
-  s : ℚ
+  s : Rat
   /-- **Proof** of the check. -/
   ok : 0 < s ∧ 0 < L ∧ h / L ≤ s
-
-/-- **The ramp is at least as long as the shortest one allowed.** -/
-theorem VerifiedRamp.long_enough (V : VerifiedRamp) : Ramp.minRun V.h V.s ≤ V.L :=
-  (Ramp.slope_ok_iff V.ok.1 V.ok.2.1).1 V.ok.2.2
 
 /-- Validate a raw `ramp` certificate. -/
 def verifyRamp (c : RampLit) : Except String VerifiedRamp := do
@@ -76,7 +73,7 @@ def verifyRamp (c : RampLit) : Except String VerifiedRamp := do
   if hok : 0 < s ∧ 0 < L ∧ h / L ≤ s then pure ⟨h, L, s, hok⟩
   else
     unless decide (0 < s ∧ 0 < L) do throw "run, maxSlope: must be positive"
-    throw s!"the ramp is too steep; it must be at least {showDecUp (Ramp.minRun h s) 2} m long"
+    throw s!"the ramp is too steep; it must be at least {showDecUp (Ramp.minRunQ h s) 2} m long"
 
 /-- Parse a JSON string and `verifyRamp` it. -/
 def verifyRampJson (s : String) : Except String VerifiedRamp := do

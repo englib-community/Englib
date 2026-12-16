@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Regen
+public import Englib.Automotive.Regen.Defs
 
 /-!
 # Regenerative braking certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg, m/s, J.
 
 ## Main statements
 
-* `Cert.VerifiedRegenEnergy.returns`: **the battery gets at least the energy claimed**.
+* `Cert.VerifiedRegenEnergy.returns` (in `Englib.Cert.Automotive.Regen.Meaning`): **the battery gets
+  at least the energy claimed**.
 
 ## Tags
 
@@ -58,32 +59,26 @@ structure RegenEnergyLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `η ≤ 1`, energy released not negative and the energy returned at least the claim. -/
-def RegenEnergyCheck (eta m v1 v2 E : ℚ) : Prop :=
-  eta ≤ 1 ∧ 0 ≤ m * (v1 ^ 2 - v2 ^ 2) / 2 ∧ E ≤ Regen.recovered eta m v1 v2
+def RegenEnergyCheck (eta m v1 v2 E : Rat) : Prop :=
+  eta ≤ 1 ∧ 0 ≤ m * (v1 ^ 2 - v2 ^ 2) / 2 ∧ E ≤ Regen.recoveredQ eta m v1 v2
 
-instance (eta m v1 v2 E : ℚ) : Decidable (RegenEnergyCheck eta m v1 v2 E) := by
+instance (eta m v1 v2 E : Rat) : Decidable (RegenEnergyCheck eta m v1 v2 E) := by
   unfold RegenEnergyCheck; infer_instance
 
 /-- A verified `regen-energy` certificate. -/
 structure VerifiedRegenEnergy where
   /-- Efficiency from wheel to battery. -/
-  eta : ℚ
+  eta : Rat
   /-- Vehicle mass (kg). -/
-  m : ℚ
+  m : Rat
   /-- Speed before (m/s). -/
-  v1 : ℚ
+  v1 : Rat
   /-- Speed after (m/s). -/
-  v2 : ℚ
+  v2 : Rat
   /-- Smallest energy claimed (J). -/
-  E : ℚ
+  E : Rat
   /-- **Proof** of the check. -/
   ok : RegenEnergyCheck eta m v1 v2 E
-
-/-- **The battery gets at least the energy claimed**, never more than the energy released. -/
-theorem VerifiedRegenEnergy.returns (V : VerifiedRegenEnergy) :
-    V.E ≤ Regen.recovered V.eta V.m V.v1 V.v2 ∧
-      Regen.recovered V.eta V.m V.v1 V.v2 ≤ V.m * (V.v1 ^ 2 - V.v2 ^ 2) / 2 :=
-  ⟨V.ok.2.2, Regen.recovered_le V.ok.1 V.ok.2.1⟩
 
 /-- Validate a raw `regen-energy` certificate. -/
 def verifyRegenEnergy (cert : RegenEnergyLit) : Except String VerifiedRegenEnergy := do
@@ -101,7 +96,7 @@ def verifyRegenEnergy (cert : RegenEnergyLit) : Except String VerifiedRegenEnerg
     unless decide (eta ≤ 1) do throw "efficiency: at most 1"
     unless decide (0 ≤ m * (v1 ^ 2 - v2 ^ 2) / 2) do
       throw "fromSpeed, toSpeed: the vehicle must slow down"
-    throw s!"energy: {showShort (Regen.recovered eta m v1 v2)} J returned, less than the \
+    throw s!"energy: {showShort (Regen.recoveredQ eta m v1 v2)} J returned, less than the \
       {showShort E} \
       J claimed"
 
@@ -126,7 +121,7 @@ open Englib.Run Englib.Cert
 def checkRegenEnergy : KindCheck := .simple fun contents => do
   let V ← verifyRegenEnergyJson contents
   pure ("returns",
-    s!"  ({showShort (Regen.recovered V.eta V.m V.v1 V.v2)} J; ",
+    s!"  ({showShort (Regen.recoveredQ V.eta V.m V.v1 V.v2)} J; ",
     ["the efficiency covers motor, inverter and battery together",
       "drag, rolling and friction brakes take part of the energy first"])
 

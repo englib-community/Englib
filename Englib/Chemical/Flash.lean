@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.Flash.Defs
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Rat.BigOperators
 public import Mathlib.Data.Rat.Cast.Order
@@ -172,17 +173,6 @@ theorem fenske {r : ℕ → ℝ} {α : ℝ} (h : ∀ m, r (m + 1) = α * r m) (N
   induction N with
   | zero => simp
   | succ N ih => rw [h, ih, pow_succ]; ring
-
-/-- A feed with exact data and a claimed bracket of the share of vapour. -/
-structure Feed (n : ℕ) where
-  /-- Fractions. -/
-  z : Fin n → ℚ
-  /-- Equilibrium numbers. -/
-  k : Fin n → ℚ
-  /-- Lower end of the bracket. -/
-  lo : ℚ
-  /-- Upper end of the bracket. -/
-  hi : ℚ
 
 namespace Feed
 

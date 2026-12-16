@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.RoadLoad
+public import Englib.Automotive.RoadLoad.Defs
 
 /-!
 # Road power certificates (JSON)
@@ -28,7 +28,8 @@ Units: no unit (rolling coefficient), kg, m/s², kg/m (`q = ½ ρ C_d A`), m/s, 
 
 ## Main statements
 
-* `Cert.VerifiedRoadPower.power_le`: **the power needed is at most the power available**, at the
+* `Cert.VerifiedRoadPower.power_le` (in `Englib.Cert.Automotive.RoadLoad.Meaning`): **the power
+  needed is at most the power available**, at the
   speed given and every lower one.
 
 ## Tags
@@ -61,34 +62,28 @@ structure RoadPowerLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the power at the speed at most the power available. -/
-def RoadPowerCheck (f m g q v P : ℚ) : Prop :=
-  0 ≤ f * m * g ∧ 0 ≤ q ∧ 0 ≤ v ∧ RoadLoad.power f m g q v ≤ P
+def RoadPowerCheck (f m g q v P : Rat) : Prop :=
+  0 ≤ f * m * g ∧ 0 ≤ q ∧ 0 ≤ v ∧ RoadLoad.powerQ f m g q v ≤ P
 
-instance (f m g q v P : ℚ) : Decidable (RoadPowerCheck f m g q v P) := by
+instance (f m g q v P : Rat) : Decidable (RoadPowerCheck f m g q v P) := by
   unfold RoadPowerCheck; infer_instance
 
 /-- A verified `road-power` certificate. -/
 structure VerifiedRoadPower where
   /-- Rolling coefficient. -/
-  f : ℚ
+  f : Rat
   /-- Mass (kg). -/
-  m : ℚ
+  m : Rat
   /-- Gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Drag (kg/m). -/
-  q : ℚ
+  q : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Power available (W). -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : RoadPowerCheck f m g q v P
-
-/-- **The power needed is at most the power available**, at every speed `w` from 0 to the one
-given. -/
-theorem VerifiedRoadPower.power_le (V : VerifiedRoadPower) {w : ℚ} (h0 : 0 ≤ w) (hw : w ≤ V.v) :
-    RoadLoad.power V.f V.m V.g V.q w ≤ V.P :=
-  (RoadLoad.power_mono V.ok.1 V.ok.2.1 h0 hw).trans V.ok.2.2.2
 
 /-- Validate a raw `road-power` certificate. -/
 def verifyRoadPower (c : RoadPowerLit) : Except String VerifiedRoadPower := do
@@ -105,7 +100,7 @@ def verifyRoadPower (c : RoadPowerLit) : Except String VerifiedRoadPower := do
   else
     unless decide (0 ≤ f * m * g ∧ 0 ≤ q ∧ 0 ≤ v) do
       throw "rolling, mass, gravity, drag, speed: must not be negative"
-    let need := RoadLoad.power f m g q v
+    let need := RoadLoad.powerQ f m g q v
     throw s!"power: holding {showShort (v * 36 / 10)} km/h takes {showShort (need / 1000)} kW \
       at the wheels, more than the {showShort (P / 1000)} kW available{beyondText need P}"
 
@@ -130,7 +125,7 @@ open Englib.Run Englib.Cert
 def checkRoadPower : KindCheck := .simple fun contents => do
   let V ← verifyRoadPowerJson contents
   pure ("power-ok",
-    s!"  ({showShort (RoadLoad.power V.f V.m V.g V.q V.v / 1000)} kW needed at " ++
+    s!"  ({showShort (RoadLoad.powerQ V.f V.m V.g V.q V.v / 1000)} kW needed at " ++
       s!"{showShort (V.v * 36 / 10)} km/h, {showShort (V.P / 1000)} kW available; ",
     ["level road, no wind, constant speed", "rolling and drag coefficients from coast-down tests"])
 

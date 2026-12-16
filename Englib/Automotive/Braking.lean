@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Braking.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Basic.Real.Basic
@@ -59,6 +60,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Distance covered after a time `t` of braking: speed `v`, slowing down `a`. -/
 def travel (v a t : K) : K := v * t - a * t ^ 2 / 2
 
+/-- The checker's `travelQ` (over `ℚ`, in `Defs`) is `travel`. -/
+theorem travelQ_eq (v a t : ℚ) :
+    travelQ v a t = travel v a t := rfl
+
 /-- **The braking distance** is at most `v² / (2 a)`, reached when the car stops. -/
 theorem travel_le {v a : K} (ha : 0 < a) (t : K) : travel v a t ≤ v ^ 2 / (2 * a) := by
   rw [travel, le_div_iff₀ (by linarith)]
@@ -77,29 +82,9 @@ omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Twice the speed, four times the braking distance.** -/
 theorem double (v a : K) : (2 * v) ^ 2 / (2 * a) = 4 * (v ^ 2 / (2 * a)) := by ring
 
-/-- Car to check. -/
-structure Design where
-  /-- Largest speed. -/
-  speed : ℚ
-  /-- Longest reaction time. -/
-  reaction : ℚ
-  /-- Smallest slowing down (grip times gravity). -/
-  slowing : ℚ
-  /-- Free distance. -/
-  distance : ℚ
-
 namespace Design
 
 variable (c : Design)
-
-/-- Longest stopping distance. -/
-def stopping : ℚ := c.speed * c.reaction + c.speed ^ 2 / (2 * c.slowing)
-
-/-- **Exact check.** -/
-def Check : Prop :=
-  0 ≤ c.speed ∧ 0 ≤ c.reaction ∧ 0 < c.slowing ∧ c.stopping ≤ c.distance
-
-instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 variable {c}
 

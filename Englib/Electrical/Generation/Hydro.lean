@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Generation.Hydro.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 net head `H` (m). -/
 def power (η ρ g Q H : K) : K := η * ρ * g * Q * H
 
+/-- The checker's `powerQ` (over `ℚ`, in `Defs`) is `power`. -/
+theorem powerQ_eq (η ρ g Q H : ℚ) :
+    powerQ η ρ g Q H = power η ρ g Q H := rfl
+
 /-- Net head (m) with a pipe loss `k Q²` from the gross head `H`. -/
 def netHead (H k Q : K) : K := H - k * Q ^ 2
+
+/-- The checker's `netHeadQ` (over `ℚ`, in `Defs`) is `netHead`. -/
+theorem netHeadQ_eq (H k Q : ℚ) :
+    netHeadQ H k Q = netHead H k Q := rfl
 
 /-- **Best flow**: if `3 k q² = H`, no other flow gives more power. -/
 theorem best_flow {η ρ g H k q Q : K} (hc : 0 ≤ η * ρ * g) (hk : 0 ≤ k) (hq : 0 ≤ q)

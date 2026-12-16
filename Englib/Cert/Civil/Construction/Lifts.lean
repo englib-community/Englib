@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Construction.Lifts
+public import Englib.Civil.Construction.Lifts.Defs
 public import Std.Data.HashMap
 
 /-!
@@ -31,7 +31,8 @@ The load includes the hook block and the rigging.
 
 ## Main statements
 
-* `Cert.VerifiedLifts.within_chart`: every lift is within its crane's chart.
+* `Cert.VerifiedLifts.within_chart` (in `Englib.Cert.Civil.Construction.Lifts.Meaning`): every lift
+  is within its crane's chart.
 
 ## Tags
 
@@ -91,36 +92,29 @@ structure LiftsLit where
 /-- A verified lifts certificate. -/
 structure VerifiedLifts where
   /-- The charts. -/
-  charts : Array (Array (ℚ × ℚ))
+  charts : Array (Array (Rat × Rat))
   /-- The share allowed. -/
-  share : ℚ
+  share : Rat
   /-- Number of lifts. -/
-  m : ℕ
+  m : Nat
   /-- Each lift's crane. -/
-  crane : ℕ → ℕ
+  crane : Nat → Nat
   /-- Radii. -/
-  r : ℕ → ℚ
+  r : Nat → Rat
   /-- Loads. -/
-  w : ℕ → ℚ
+  w : Nat → Rat
   /-- Each lift's chart row. -/
-  row : ℕ → ℕ
+  row : Nat → Nat
   /-- **Proof** of the check. -/
   ok : Lifts.Check charts share m crane r w row
   /-- The report. -/
   text : String
 
-/-- **Every lift is within its crane's chart**, read at the next larger listed radius. -/
-theorem VerifiedLifts.within_chart (V : VerifiedLifts) {k : ℕ} (hk : k < V.m) :
-    let chart := V.charts.getD (V.crane k) #[]
-    V.r k ≤ Lifts.rad chart (V.row k) ∧ (∀ i < V.row k, Lifts.rad chart i < V.r k) ∧
-      V.w k ≤ V.share * Lifts.cap chart (V.row k) :=
-  Lifts.within_chart V.ok hk
-
 /-- How many problems a refusal lists at most. -/
-def liftsShown : ℕ := 5
+def liftsShown : Nat := 5
 
 /-- The first row whose radius is at least `r` (binary search), or the chart's size. -/
-def nextRow (chart : Array (ℚ × ℚ)) (r : ℚ) : ℕ := Id.run do
+def nextRow (chart : Array (Rat × Rat)) (r : Rat) : Nat := Id.run do
   let mut lo := 0
   let mut hi := chart.size
   for _ in [0:64] do
@@ -141,13 +135,13 @@ def verifyLifts (c : LiftsLit) : Except String VerifiedLifts := do
     | none => pure 1
   let ru := c.radiusUnit
   let lu := c.loadUnit
-  let mut index : Std.HashMap String ℕ := {}
-  let mut charts : Array (Array (ℚ × ℚ)) := #[]
+  let mut index : Std.HashMap String Nat := {}
+  let mut charts : Array (Array (Rat × Rat)) := #[]
   for cr in c.cranes do
     if index.contains cr.name then throw s!"cranes: \"{cr.name}\" is listed twice"
     index := index.insert cr.name index.size
     if cr.chart.isEmpty then throw s!"crane \"{cr.name}\": its chart is empty"
-    let mut rows : Array (ℚ × ℚ) := #[]
+    let mut rows : Array (Rat × Rat) := #[]
     for row in cr.chart do
       checkVector cr.name #[row.radius, row.capacity] 2
       if let some (pr, _) := rows.back? then
@@ -157,10 +151,10 @@ def verifyLifts (c : LiftsLit) : Except String VerifiedLifts := do
       rows := rows.push (row.radius.toRat, row.capacity.toRat)
     charts := charts.push rows
   let shareText := if share = 1 then "" else s!" ({showShort (share * 100)}% of the chart)"
-  let mut craneA : Array ℕ := #[]
-  let mut rows : Array ℕ := #[]
+  let mut craneA : Array Nat := #[]
+  let mut rows : Array Nat := #[]
   let mut bad : Array String := #[]
-  let mut tight : Option (ℚ × String) := none
+  let mut tight : Option (Rat × String) := none
   for l in c.lifts do
     checkVector l.name #[l.radius, l.load] 2
     let some ci := index.get? l.crane
@@ -205,10 +199,10 @@ def verifyLifts (c : LiftsLit) : Except String VerifiedLifts := do
     let more := if bad.size > liftsShown then s!" (and {bad.size - liftsShown} more)" else ""
     throw s!"{"; ".intercalate (bad.toList.take liftsShown)}{more}"
   let m := c.lifts.size
-  let crane : ℕ → ℕ := fun k => craneA.getD k 0
-  let rF : ℕ → ℚ := fun k => (c.lifts.getD k default).radius.toRat
-  let wF : ℕ → ℚ := fun k => (c.lifts.getD k default).load.toRat
-  let row : ℕ → ℕ := fun k => rows.getD k 0
+  let crane : Nat → Nat := fun k => craneA.getD k 0
+  let rF : Nat → Rat := fun k => (c.lifts.getD k default).radius.toRat
+  let wF : Nat → Rat := fun k => (c.lifts.getD k default).load.toRat
+  let row : Nat → Nat := fun k => rows.getD k 0
   if h : Lifts.Check charts share m crane rF wF row then
     let t := match tight with | some (_, txt) => s!"; closest to its limit: {txt}" | none => ""
     pure ⟨charts, share, m, crane, rF, wF, row, h, s!"{m} lifts, each within its crane's chart\

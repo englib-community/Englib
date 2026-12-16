@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.Dosing.Defs
 public import Englib.Biomedical.Pharmacokinetics
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -54,29 +55,9 @@ namespace Englib
 
 namespace Dosing
 
-/-- Repeated doses. -/
-structure Plan where
-  /-- Rise of the concentration after one dose. -/
-  dose : ℚ
-  /-- Smallest share kept until the next dose. -/
-  keepLow : ℚ
-  /-- Largest share kept until the next dose. -/
-  keepHigh : ℚ
-  /-- Number of doses after which the drug must work. -/
-  after : ℕ
-  /-- Lowest concentration that works. -/
-  low : ℚ
-  /-- Highest allowed concentration. -/
-  high : ℚ
-
 namespace Plan
 
 variable (c : Plan)
-
-/-- The inputs are in their meaning. -/
-def Sound : Prop := 0 ≤ c.dose ∧ 0 ≤ c.keepLow ∧ c.keepLow ≤ c.keepHigh ∧ c.keepHigh < 1
-
-instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
 
 /-- **Exact check.** -/
 def Check : Prop :=

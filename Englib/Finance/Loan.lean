@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Loan.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -73,6 +75,10 @@ theorem balance_eq (L a : K) {r : K} (hr : r ≠ 0) (k : ℕ) :
 /-- Equal payment that repays the loan in `n` periods. -/
 def payment (L r : K) (n : ℕ) : K := L * r * (1 + r) ^ n / ((1 + r) ^ n - 1)
 
+/-- The checker's `paymentQ` (over `ℚ`, in `Defs`) is `payment`. -/
+theorem paymentQ_eq (L r : ℚ) (n : ℕ) :
+    paymentQ L r n = payment L r n := rfl
+
 /-- **The payment repays exactly the loan.** -/
 theorem balance_payment (L : K) {r : K} (hr : r ≠ 0) {n : ℕ} (hn : (1 + r) ^ n - 1 ≠ 0) :
     balance L r (payment L r n) n = 0 := by
@@ -83,6 +89,11 @@ theorem balance_payment (L : K) {r : K} (hr : r ≠ 0) {n : ℕ} (hn : (1 + r) ^
 /-- Discounted costs over discounted production. -/
 def levelCost {n : ℕ} (r : K) (cost output : Fin n → K) : K :=
   (∑ t, cost t / (1 + r) ^ (t : ℕ)) / ∑ t, output t / (1 + r) ^ (t : ℕ)
+
+/-- The checker's `levelCostQ` (over `ℚ`, in `Defs`) is `levelCost`. -/
+theorem levelCostQ_eq {n : ℕ} (r : ℚ) (cost output : Fin n → ℚ) :
+    levelCostQ r cost output = levelCost r cost output :=
+  by simp only [levelCostQ, levelCost, Fin.sum_ofFn]
 
 /-- **Selling at this price pays exactly the costs.** -/
 theorem levelCost_spec {n : ℕ} {r : K} {cost output : Fin n → K}

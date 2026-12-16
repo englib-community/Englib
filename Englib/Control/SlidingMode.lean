@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.SlidingMode.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -249,40 +250,7 @@ theorem abs_error_le_max (he : ∀ τ, HasDerivAt e (s τ - lam * e τ) τ) (hla
   have hw1 : w ≤ 1 := exp_le_one_iff.2 (by nlinarith)
   nlinarith [le_max_left |e a| (S / lam), le_max_right |e a| (S / lam)]
 
-/-- The numbers of a sliding-mode design, as exact rationals: the bound `F` on the model error,
-the margin `η`, the switching gain `k`, the boundary layer `φ`, the surface slope `λ` (`lam`),
-bounds `s0` and `e0` on the initial `|s|` and `|e|`, and the claimed reaching time and peak
-error. -/
-structure Design where
-  /-- Bound on the model error `|d|`. -/
-  F : ℚ
-  /-- Reaching margin `η`. -/
-  eta : ℚ
-  /-- Switching gain `k`. -/
-  k : ℚ
-  /-- Boundary layer `φ` (`0`: ideal switching). -/
-  phi : ℚ
-  /-- Surface slope `λ` in `s = ė + λ e`. -/
-  lam : ℚ
-  /-- Bound on the initial `|s(0)|`. -/
-  s0 : ℚ
-  /-- Bound on the initial `|e(0)|`. -/
-  e0 : ℚ
-  /-- Claimed time by which `|s| ≤ φ`. -/
-  reach : ℚ
-  /-- Claimed bound on `|e(t)|` for all `t ≥ 0`. -/
-  peak : ℚ
-
 namespace Design
-
-/-- A valid design: `F ≥ 0`, `η > 0`, `φ ≥ 0`, `λ > 0`, `k ≥ F + η`, `s0, e0 ≥ 0`,
-`reach ≥ max(0, (s0 − φ)/η)` and `peak ≥ max(e0, max(s0, φ)/λ)`. -/
-def Valid (D : Design) : Prop :=
-  0 ≤ D.F ∧ 0 < D.eta ∧ 0 ≤ D.phi ∧ 0 < D.lam ∧ D.F + D.eta ≤ D.k ∧ 0 ≤ D.s0 ∧ 0 ≤ D.e0 ∧
-    0 ≤ D.reach ∧ D.s0 - D.phi ≤ D.eta * D.reach ∧ D.e0 ≤ D.peak ∧
-    max D.s0 D.phi ≤ D.lam * D.peak
-
-instance (D : Design) : Decidable D.Valid := by unfold Valid; infer_instance
 
 variable {D : Design} {s d c e : ℝ → ℝ}
 

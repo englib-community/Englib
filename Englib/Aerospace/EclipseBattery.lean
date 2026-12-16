@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.EclipseBattery.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Energy (Wh) the battery must hold: power `P` (W), eclipse `t` (h), depth of discharge `d`,
 discharge efficiency `η`. -/
 def needed (P t d η : K) : K := P * t / (d * η)
+
+/-- The checker's `neededQ` (over `ℚ`, in `Defs`) is `needed`. -/
+theorem neededQ_eq (P t d η : ℚ) :
+    neededQ P t d η = needed P t d η := rfl
 
 /-- **The battery carries the load exactly when it holds the energy needed.** -/
 theorem covers_iff {P t d η C : K} (hd : 0 < d) (hη : 0 < η) :

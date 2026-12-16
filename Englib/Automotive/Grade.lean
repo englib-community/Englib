@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Grade.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Force to climb the grade `s`: `m g (f + s)` (N). -/
 def force (m g f s : K) : K := m * g * (f + s)
+
+/-- The checker's `forceQ` (over `ℚ`, in `Defs`) is `force`. -/
+theorem forceQ_eq (m g f s : ℚ) :
+    forceQ m g f s = force m g f s := rfl
 
 /-- **A force `F` is enough exactly when `s ≤ F / (m g) − f`.** -/
 theorem climbs_iff {m g f s F : K} (hmg : 0 < m * g) :

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Floating
+public import Englib.Maritime.Floating.Defs
 
 /-!
 # Floating certificates (JSON)
@@ -24,7 +24,8 @@ A `floating` certificate claims that a box-shaped barge comes back after a tilt.
 
 ## Main statements
 
-* `Cert.VerifiedFloating.arm_pos`, `dry_wet`: what is proved.
+* `Cert.VerifiedFloating.arm_pos` (in `Englib.Cert.Maritime.Floating.Meaning`), `dry_wet`: what is
+  proved.
 
 ## Implementation notes
 
@@ -69,19 +70,6 @@ structure VerifiedFloating where
   barge : Floating.Barge
   /-- **Proof** of the check. -/
   ok : barge.Check
-
-/-- **The barge comes back**: the lever is positive. -/
-theorem VerifiedFloating.arm_pos (V : VerifiedFloating) {t c yb zb : ℝ} (ht : 0 < t) (hc : 0 < c)
-    (hy : yb = (V.barge.breadth : ℝ) ^ 2 / (12 * V.barge.draft) * t)
-    (hz : zb = (V.barge.draft : ℝ) / 2 +
-      (V.barge.breadth : ℝ) ^ 2 / (12 * V.barge.draft) * t ^ 2 / 2) :
-    0 < c * yb + c * t * (zb - V.barge.centre) := Floating.Barge.arm_pos V.ok ht hc hy hz
-
-/-- **The deck stays dry and the bottom wet.** -/
-theorem VerifiedFloating.dry_wet (V : VerifiedFloating) {t y : ℝ} (ht0 : 0 ≤ t)
-    (ht : t ≤ V.barge.tilt) (hy : |y| ≤ V.barge.breadth / 2) :
-    0 ≤ V.barge.draft + t * y ∧ V.barge.draft + t * y ≤ V.barge.deck :=
-  Floating.Barge.dry_wet V.ok ht0 ht hy
 
 /-- Validate a raw `floating` certificate. -/
 def verifyFloating (c : FloatingLit) : Except String VerifiedFloating := do

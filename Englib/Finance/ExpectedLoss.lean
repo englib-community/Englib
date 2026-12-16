@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.ExpectedLoss.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Expected loss: probability of default `pd`, loss given default `lgd`, exposure `ead`. -/
 def loss (pd lgd ead : K) : K := pd * lgd * ead
+
+/-- The checker's `lossQ` (over `ℚ`, in `Defs`) is `loss`. -/
+theorem lossQ_eq (pd lgd ead : ℚ) :
+    lossQ pd lgd ead = loss pd lgd ead := rfl
 
 /-- **A higher probability of default, a larger expected loss.** -/
 theorem loss_mono {pd pd' lgd ead : K} (h0 : 0 ≤ lgd * ead) (h : pd ≤ pd') :

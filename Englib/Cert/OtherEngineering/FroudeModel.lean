@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Similitude
+public import Englib.OtherEngineering.Similitude.Defs
 
 /-!
 # Froude scale model certificates (JSON)
@@ -28,7 +28,8 @@ Units: one speed unit for both speeds; the length scale has none.
 
 ## Main statements
 
-* `Cert.VerifiedFroudeModel.same_froude`: **the model has the Froude number of the full-size
+* `Cert.VerifiedFroudeModel.same_froude` (in `Englib.Cert.OtherEngineering.FroudeModel.Meaning`):
+  **the model has the Froude number of the full-size
   flow**.
 
 ## Tags
@@ -55,29 +56,22 @@ structure FroudeModelLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive scale and `v_m² = s v_p²`. -/
-def FroudeModelCheck (s vp vm : ℚ) : Prop :=
+def FroudeModelCheck (s vp vm : Rat) : Prop :=
   0 < s ∧ vm ^ 2 = s * vp ^ 2
 
-instance (s vp vm : ℚ) : Decidable (FroudeModelCheck s vp vm) := by
+instance (s vp vm : Rat) : Decidable (FroudeModelCheck s vp vm) := by
   unfold FroudeModelCheck; infer_instance
 
 /-- A verified `froude-model` certificate. -/
 structure VerifiedFroudeModel where
   /-- Length scale, model over full size. -/
-  s : ℚ
+  s : Rat
   /-- Full-size speed. -/
-  vp : ℚ
+  vp : Rat
   /-- Model speed. -/
-  vm : ℚ
+  vm : Rat
   /-- **Proof** of the check. -/
   ok : FroudeModelCheck s vp vm
-
-/-- **The model has the Froude number of the full-size flow**, at every length and gravity, and
-times scale by the length scale (squared times). -/
-theorem VerifiedFroudeModel.same_froude (V : VerifiedFroudeModel) (g L : ℚ) :
-    Similitude.froudeSq (V.vm ^ 2) g (V.s * L) = Similitude.froudeSq (V.vp ^ 2) g L := by
-  rw [V.ok.2]
-  exact Similitude.froude_same V.ok.1.ne'
 
 /-- Validate a raw `froude-model` certificate. -/
 def verifyFroudeModel (cert : FroudeModelLit) : Except String VerifiedFroudeModel := do

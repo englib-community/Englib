@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Lightweight.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Mass (kg) of a tie of stiffness `k` (N/m) and length `L` (m), made of a material of density `ρ`
 (kg/m³) and modulus `E` (Pa). -/
 def tieMass (ρ E k L : K) : K := ρ * k * L ^ 2 / E
+
+/-- The checker's `tieMassQ` (over `ℚ`, in `Defs`) is `tieMass`. -/
+theorem tieMassQ_eq (ρ E k L : ℚ) :
+    tieMassQ ρ E k L = tieMass ρ E k L := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- The tie has exactly the stiffness asked: area `k L / E` gives `E A / L = k`. -/

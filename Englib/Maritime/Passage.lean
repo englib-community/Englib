@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Passage.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Passage time `d / (v + c)` (h). -/
 def time (d v c : K) : K := d / (v + c)
+
+/-- The checker's `timeQ` (over `ℚ`, in `Defs`) is `time`. -/
+theorem timeQ_eq (d v c : ℚ) :
+    timeQ d v c = time d v c := rfl
 
 /-- **Within `T` hours exactly when `d / T − c ≤ v`.** -/
 theorem on_time_iff {d v c T : K} (hs : 0 < v + c) (hT : 0 < T) :

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.WoodMoisture
+public import Englib.Materials.WoodMoisture.Defs
 
 /-!
 # Wood shrinkage certificates (JSON)
@@ -30,7 +30,8 @@ fractions.
 
 ## Main statements
 
-* `Cert.VerifiedWoodShrinkage.shrink_le`: **the wood shrinks at most by the claim**.
+* `Cert.VerifiedWoodShrinkage.shrink_le` (in `Englib.Cert.Materials.WoodShrinkage.Meaning`): **the
+  wood shrinks at most by the claim**.
 
 ## Tags
 
@@ -62,38 +63,28 @@ structure WoodShrinkageLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data, drying (`m' ≤ m`) and the shrinkage at most the claim. -/
-def WoodShrinkageCheck (D s f m m2 Smax : ℚ) : Prop :=
-  0 ≤ D ∧ 0 ≤ s ∧ 0 < f ∧ m2 ≤ m ∧ WoodMoisture.shrink D s f m m2 ≤ Smax
+def WoodShrinkageCheck (D s f m m2 Smax : Rat) : Prop :=
+  0 ≤ D ∧ 0 ≤ s ∧ 0 < f ∧ m2 ≤ m ∧ WoodMoisture.shrinkQ D s f m m2 ≤ Smax
 
-instance (D s f m m2 Smax : ℚ) : Decidable (WoodShrinkageCheck D s f m m2 Smax) := by
+instance (D s f m m2 Smax : Rat) : Decidable (WoodShrinkageCheck D s f m m2 Smax) := by
   unfold WoodShrinkageCheck; infer_instance
 
 /-- A verified `wood-shrinkage` certificate. -/
 structure VerifiedWoodShrinkage where
   /-- Size across the grain. -/
-  D : ℚ
+  D : Rat
   /-- Shrinkage from green to oven-dry, a fraction. -/
-  s : ℚ
+  s : Rat
   /-- Fibre saturation point. -/
-  f : ℚ
+  f : Rat
   /-- Moisture content before. -/
-  m : ℚ
+  m : Rat
   /-- Moisture content after. -/
-  m2 : ℚ
+  m2 : Rat
   /-- Largest shrinkage claimed. -/
-  Smax : ℚ
+  Smax : Rat
   /-- **Proof** of the check. -/
   ok : WoodShrinkageCheck D s f m m2 Smax
-
-/-- **The wood shrinks at most by the claim**, drying to this moisture content or to any higher one;
-it never grows on drying. -/
-theorem VerifiedWoodShrinkage.shrink_le (V : VerifiedWoodShrinkage) {m' : ℚ} (h : V.m2 ≤ m') :
-    WoodMoisture.shrink V.D V.s V.f V.m m' ≤ V.Smax := by
-  obtain ⟨hD, hs, hf, -, hS⟩ := V.ok
-  refine le_trans ?_ hS
-  unfold WoodMoisture.shrink
-  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (sub_le_sub_left (min_le_min_right V.f h) _) (mul_nonneg hD hs)) hf.le
 
 /-- Validate a raw `wood-shrinkage` certificate. -/
 def verifyWoodShrinkage (cert : WoodShrinkageLit) : Except String VerifiedWoodShrinkage := do
@@ -113,7 +104,7 @@ def verifyWoodShrinkage (cert : WoodShrinkageLit) : Except String VerifiedWoodSh
     unless decide (0 ≤ D ∧ 0 ≤ s) do throw "size, totalShrinkage: must not be negative"
     unless decide (0 < f) do throw "fibreSaturation: must be positive"
     unless decide (m2 ≤ m) do throw "moistureTo: must not be above moistureFrom (drying)"
-    let got := WoodMoisture.shrink D s f m m2
+    let got := WoodMoisture.shrinkQ D s f m m2
     throw s!"shrinkage: {showShort got}, more than the {showShort Smax} claimed\
       {beyondText got Smax}"
 
@@ -138,7 +129,7 @@ open Englib.Run Englib.Cert
 def checkWoodShrinkage : KindCheck := .simple fun contents => do
   let V ← verifyWoodShrinkageJson contents
   pure ("shrinkage-ok",
-    s!"  ({showShort (WoodMoisture.shrink V.D V.s V.f V.m V.m2)}; ",
+    s!"  ({showShort (WoodMoisture.shrinkQ V.D V.s V.f V.m V.m2)}; ",
     ["shrinkage in proportion to moisture below the fibre saturation point",
       "the total shrinkage of this species and direction (radial or tangential)"])
 

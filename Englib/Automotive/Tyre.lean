@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Tyre.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,6 +59,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 diameter `D'`. -/
 def trueSpeed (v D D' : K) : K := v * D' / D
 
+/-- The checker's `trueSpeedQ` (over `ℚ`, in `Defs`) is `trueSpeed`. -/
+theorem trueSpeedQ_eq (v D D' : ℚ) :
+    trueSpeedQ v D D' = trueSpeed v D D' := rfl
+
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Same tyre, no error. -/
 theorem trueSpeed_same {v D : K} (hD : D ≠ 0) : trueSpeed v D D = v := by
@@ -74,13 +79,6 @@ theorem trueSpeed_gt {v D D' : K} (hv : 0 < v) (hD : 0 < D) (h : D < D') :
 end Tyre
 
 namespace Tyre
-
-/-- Millimetres per inch: exactly 25.4 (international yard and pound agreement, 1959). -/
-def inchMM : ℚ := 254 / 10
-
-/-- Diameter (mm) of a tyre marked `w/a Rr`: width `w` (mm), aspect ratio `a` (%), rim `r`
-(inches). -/
-def diameter (w a r : ℚ) : ℚ := r * inchMM + 2 * w * a / 100
 
 /-- A 205/55 R16 tyre is 631.9 mm across. -/
 theorem diameter_205_55_16 : diameter 205 55 16 = 6319 / 10 := by norm_num [diameter, inchMM]

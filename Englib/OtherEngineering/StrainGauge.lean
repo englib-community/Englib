@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.StrainGauge.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,8 +57,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Resistance change (Ω): gauge factor `F`, strain `ε`, resistance `R` (Ω). -/
 def change (F ε R : K) : K := F * ε * R
 
+/-- The checker's `changeQ` (over `ℚ`, in `Defs`) is `change`. -/
+theorem changeQ_eq (F ε R : ℚ) :
+    changeQ F ε R = change F ε R := rfl
+
 /-- Strain read from the change `dR`. -/
 def strain (F dR R : K) : K := dR / (F * R)
+
+/-- The checker's `strainQ` (over `ℚ`, in `Defs`) is `strain`. -/
+theorem strainQ_eq (F dR R : ℚ) :
+    strainQ F dR R = strain F dR R := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Reading back the change gives the strain.** -/

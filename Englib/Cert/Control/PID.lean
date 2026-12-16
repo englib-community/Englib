@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.PID
+public import Englib.Control.PID.Defs
 
 /-!
 # Controller certificates (JSON)
@@ -25,7 +25,7 @@ stable.
 
 ## Main statements
 
-* `Cert.VerifiedPID.stable`: what is proved.
+* `Cert.VerifiedPID.stable` (in `Englib.Cert.Control.PID.Meaning`): what is proved.
 
 ## Implementation notes
 
@@ -68,13 +68,6 @@ structure VerifiedPID where
   data : PID.Loop
   /-- **Proof** of the check. -/
   ok : data.Check
-
-/-- **The loop is stable**: every root has a negative real part. -/
-theorem VerifiedPID.stable (V : VerifiedPID) {m d k : ℝ} (hm : (V.data.massLow : ℝ) ≤ m)
-    (hm' : m ≤ V.data.massHigh) (hd : (V.data.damping : ℝ) ≤ d) (hk : (V.data.stiffness : ℝ) ≤ k)
-    {s : ℂ} (hs : (m : ℂ) * s ^ 3 + ((d + V.data.kd : ℝ) : ℂ) * s ^ 2 +
-      ((k + V.data.kp : ℝ) : ℂ) * s + ((V.data.ki : ℝ) : ℂ) = 0) : s.re < 0 :=
-  PID.Loop.stable V.ok hm hm' hd hk hs
 
 /-- Validate a raw `pid` certificate. -/
 def verifyPID (c : PIDLit) : Except String VerifiedPID := do

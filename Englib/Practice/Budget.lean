@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Budget.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -66,33 +67,13 @@ namespace Englib.Budget
 
 open Finset
 
-/-- A budget over `n` items. -/
-structure Tree (n : ℕ) where
-  /-- The item each item belongs to, if any (`none` for a top item). -/
-  parent : Fin n → Option (Fin n)
-  /-- Own value of each item, not counting its sub-items. -/
-  own : Fin n → ℚ
-  /-- Margin for what is not yet known, as a fraction of the own value (`1/5` = 20%). -/
-  margin : Fin n → ℚ
-  /-- The most each item may use, if it has a limit. -/
-  alloc : Fin n → Option ℚ
-  /-- The total of each item, as claimed by the producer (checked). -/
-  total : Fin n → ℚ
-
 namespace Tree
 
 variable {n : ℕ} (b : Tree n)
 
-/-- Own value with its margin. -/
-def weight (i : Fin n) : ℚ := b.own i * (1 + b.margin i)
-
 /-- The sum of `v` over the sub-items of `i`. -/
 def childSum (v : Fin n → ℚ) (i : Fin n) : ℚ :=
   ∑ j, if b.parent j = some i then v j else 0
-
-/-- What a sub-item counts for in its parent's shares: its allocation if it has one, its total
-otherwise. -/
-def share (i : Fin n) : ℚ := (b.alloc i).getD (b.total i)
 
 /-- **Exact check.** Parents come first; own values and margins are not negative; each total
 is the own value with margin plus the sub-items' totals; each total is within its allocation,
@@ -103,12 +84,6 @@ def Check : Prop :=
     ∀ a, b.alloc i = some a → b.total i ≤ a ∧ b.weight i + b.childSum b.share i ≤ a
 
 /-! ### The check in one pass -/
-
-/-- Adds `v j` to the slot of `j`'s parent, for each `j` of `l`. -/
-def addToParents (v : Fin n → ℚ) (l : List (Fin n)) (acc : Array ℚ) : Array ℚ :=
-  l.foldl (fun acc j => match b.parent j with
-    | some i => acc.modify i (· + v j)
-    | none => acc) acc
 
 theorem size_addToParents (v : Fin n → ℚ) (l : List (Fin n)) (acc : Array ℚ) :
     (b.addToParents v l acc).size = acc.size := by
@@ -153,30 +128,10 @@ theorem getD_addToParents (v : Fin n → ℚ) (l : List (Fin n)) (acc : Array �
         rw [getD_modify_ne _ _ _ hne]
         simp [hpi]
 
-/-- The sums over the sub-items of every item, in one pass. -/
-def childSums (v : Fin n → ℚ) : Array ℚ :=
-  b.addToParents v (List.finRange n) (Array.replicate n 0)
-
 theorem childSums_getD (v : Fin n → ℚ) (i : Fin n) :
     (b.childSums v).getD i 0 = b.childSum v i := by
   rw [childSums, getD_addToParents _ _ _ _ (by simp), childSum, ← Fin.sum_univ_def]
   simp [Array.getD_eq_getD_getElem?]
-
-/-- The check of one item, given the sums over sub-items `cs` (totals) and `ss` (shares). -/
-def itemOk (cs ss : Array ℚ) (i : Fin n) : Bool :=
-  (match b.parent i with | some p => decide (p < i) | none => true) &&
-    decide (0 ≤ b.own i) && decide (0 ≤ b.margin i) &&
-    decide (b.total i = b.weight i + cs.getD i 0) &&
-    (match b.alloc i with
-      | some a => decide (b.total i ≤ a) && decide (b.weight i + ss.getD i 0 ≤ a)
-      | none => true)
-
-/-- **The check in one pass**: the sums over sub-items are built once, then each item is
-checked. -/
-def check : Bool :=
-  let cs := b.childSums b.total
-  let ss := b.childSums b.share
-  (List.finRange n).all (b.itemOk cs ss)
 
 theorem check_iff : b.check = true ↔ b.Check := by
   simp only [check, List.all_eq_true, List.mem_finRange, true_implies, Check, itemOk,

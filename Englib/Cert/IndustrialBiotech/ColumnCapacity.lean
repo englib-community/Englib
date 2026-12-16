@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.ColumnCapacity
+public import Englib.IndustrialBiotech.ColumnCapacity.Defs
 
 /-!
 # Chromatography column capacity certificates (JSON)
@@ -27,7 +27,8 @@ Units: g/L, L, g.
 
 ## Main statements
 
-* `Cert.VerifiedColumnCapacity.binds`: **the column binds the product of one cycle**.
+* `Cert.VerifiedColumnCapacity.binds` (in `Englib.Cert.IndustrialBiotech.ColumnCapacity.Meaning`):
+  **the column binds the product of one cycle**.
 
 ## Tags
 
@@ -55,29 +56,24 @@ structure ColumnCapacityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `f q ≥ 0` and the product at most what the column binds. -/
-def ColumnCapacityCheck (f q Vc m : ℚ) : Prop :=
-  0 ≤ f * q ∧ m ≤ ColumnCapacity.load f q Vc
+def ColumnCapacityCheck (f q Vc m : Rat) : Prop :=
+  0 ≤ f * q ∧ m ≤ ColumnCapacity.loadQ f q Vc
 
-instance (f q Vc m : ℚ) : Decidable (ColumnCapacityCheck f q Vc m) := by
+instance (f q Vc m : Rat) : Decidable (ColumnCapacityCheck f q Vc m) := by
   unfold ColumnCapacityCheck; infer_instance
 
 /-- A verified `column-capacity` certificate. -/
 structure VerifiedColumnCapacity where
   /-- Fraction of the capacity used. -/
-  f : ℚ
+  f : Rat
   /-- Dynamic binding capacity (g/L). -/
-  q : ℚ
+  q : Rat
   /-- Column volume (L). -/
-  Vc : ℚ
+  Vc : Rat
   /-- Product per cycle (g). -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
   ok : ColumnCapacityCheck f q Vc m
-
-/-- **The column binds the product of one cycle**, and so does any larger column. -/
-theorem VerifiedColumnCapacity.binds (V : VerifiedColumnCapacity) {Vc' : ℚ} (h : V.Vc ≤ Vc') :
-    V.m ≤ ColumnCapacity.load V.f V.q Vc' :=
-  V.ok.2.trans (ColumnCapacity.load_mono V.ok.1 h)
 
 /-- Validate a raw `column-capacity` certificate. -/
 def verifyColumnCapacity (cert : ColumnCapacityLit) : Except String VerifiedColumnCapacity := do
@@ -92,7 +88,7 @@ def verifyColumnCapacity (cert : ColumnCapacityLit) : Except String VerifiedColu
     pure ⟨f, q, Vc, m, hok⟩
   else
     unless decide (0 ≤ f * q) do throw "fraction, capacity: their product must not be negative"
-    throw s!"capacity: {showShort (ColumnCapacity.load f q Vc)} g per cycle, less than the \
+    throw s!"capacity: {showShort (ColumnCapacity.loadQ f q Vc)} g per cycle, less than the \
       {showShort m} g of product"
 
 /-- Parse a JSON string and `verifyColumnCapacity` it. -/
@@ -116,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkColumnCapacity : KindCheck := .simple fun contents => do
   let V ← verifyColumnCapacityJson contents
   pure ("binds",
-    s!"  ({showShort (ColumnCapacity.load V.f V.q V.Vc)} g per cycle; ",
+    s!"  ({showShort (ColumnCapacity.loadQ V.f V.q V.Vc)} g per cycle; ",
     ["the dynamic binding capacity at the residence time used",
       "resin ageing lowers the capacity over its life"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.MotionProfile.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,11 +60,23 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Distance (m): speed `v` (m/s), acceleration `a` (m/s²), cruise time `tc` (s). -/
 def distance (v a tc : K) : K := v ^ 2 / a + v * tc
 
+/-- The checker's `distanceQ` (over `ℚ`, in `Defs`) is `distance`. -/
+theorem distanceQ_eq (v a tc : ℚ) :
+    distanceQ v a tc = distance v a tc := rfl
+
 /-- Total time (s). -/
 def time (v a tc : K) : K := 2 * v / a + tc
 
+/-- The checker's `timeQ` (over `ℚ`, in `Defs`) is `time`. -/
+theorem timeQ_eq (v a tc : ℚ) :
+    timeQ v a tc = time v a tc := rfl
+
 /-- Cruise time to cover `d`. -/
 def cruise (d v a : K) : K := d / v - v / a
+
+/-- The checker's `cruiseQ` (over `ℚ`, in `Defs`) is `cruise`. -/
+theorem cruiseQ_eq (d v a : ℚ) :
+    cruiseQ d v a = cruise d v a := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The move covers exactly `d`.** -/

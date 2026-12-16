@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Scale
+public import Englib.Geomatic.Scale.Defs
 
 /-!
 # Map area certificates (JSON)
@@ -27,7 +27,8 @@ Units: one length unit on the map; its square, times the scale squared, on the g
 
 ## Main statements
 
-* `Cert.VerifiedMapArea.area_mem`: **the ground rectangle has an area in the range**.
+* `Cert.VerifiedMapArea.area_mem` (in `Englib.Cert.Geomatic.MapArea.Meaning`): **the ground
+  rectangle has an area in the range**.
 
 ## Tags
 
@@ -57,33 +58,26 @@ structure MapAreaLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the ground area `S² a b` in `[lo, hi]`. -/
-def MapAreaCheck (S a b lo hi : ℚ) : Prop :=
+def MapAreaCheck (S a b lo hi : Rat) : Prop :=
   lo ≤ S ^ 2 * (a * b) ∧ S ^ 2 * (a * b) ≤ hi
 
-instance (S a b lo hi : ℚ) : Decidable (MapAreaCheck S a b lo hi) := by
+instance (S a b lo hi : Rat) : Decidable (MapAreaCheck S a b lo hi) := by
   unfold MapAreaCheck; infer_instance
 
 /-- A verified `map-area` certificate. -/
 structure VerifiedMapArea where
   /-- Scale denominator `S` of 1 : S. -/
-  S : ℚ
+  S : Rat
   /-- Length on the map. -/
-  a : ℚ
+  a : Rat
   /-- Width on the map. -/
-  b : ℚ
+  b : Rat
   /-- Smallest ground area claimed. -/
-  lo : ℚ
+  lo : Rat
   /-- Largest ground area claimed. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : MapAreaCheck S a b lo hi
-
-/-- **The ground rectangle has an area in the range.** -/
-theorem VerifiedMapArea.area_mem (V : VerifiedMapArea) :
-    V.lo ≤ Scale.ground V.S V.a * Scale.ground V.S V.b ∧
-      Scale.ground V.S V.a * Scale.ground V.S V.b ≤ V.hi := by
-  rw [Scale.area_scale]
-  exact V.ok
 
 /-- Validate a raw `map-area` certificate. -/
 def verifyMapArea (c : MapAreaLit) : Except String VerifiedMapArea := do

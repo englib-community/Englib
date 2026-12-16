@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.Fermenter.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Productivity (product per time). -/
 def productivity (P t t₀ : K) : K := P / (t + t₀)
+
+/-- The checker's `productivityQ` (over `ℚ`, in `Defs`) is `productivity`. -/
+theorem productivityQ_eq (P t t₀ : ℚ) :
+    productivityQ P t t₀ = productivity P t t₀ := rfl
 
 /-- **A shorter turnaround raises the productivity.** -/
 theorem productivity_anti {P t t₀ t₁ : K} (hP : 0 ≤ P) (ht : 0 < t + t₀) (h : t₀ ≤ t₁) :

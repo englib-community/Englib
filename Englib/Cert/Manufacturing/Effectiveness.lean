@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.OEE
+public import Englib.Manufacturing.OEE.Defs
 
 /-!
 # Overall equipment effectiveness certificates (JSON)
@@ -28,7 +28,8 @@ Units: fractions.
 
 ## Main statements
 
-* `Cert.VerifiedEffectiveness.oee_ge`: **the OEE is at least the claim**.
+* `Cert.VerifiedEffectiveness.oee_ge` (in `Englib.Cert.Manufacturing.Effectiveness.Meaning`): **the
+  OEE is at least the claim**.
 
 ## Tags
 
@@ -56,31 +57,24 @@ structure EffectivenessLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: each factor between 0 and 1 and the product at least the claim. -/
-def EffectivenessCheck (a p q m : ℚ) : Prop :=
-  0 ≤ a ∧ a ≤ 1 ∧ 0 ≤ p ∧ p ≤ 1 ∧ 0 ≤ q ∧ q ≤ 1 ∧ m ≤ OEE.oee a p q
+def EffectivenessCheck (a p q m : Rat) : Prop :=
+  0 ≤ a ∧ a ≤ 1 ∧ 0 ≤ p ∧ p ≤ 1 ∧ 0 ≤ q ∧ q ≤ 1 ∧ m ≤ OEE.oeeQ a p q
 
-instance (a p q m : ℚ) : Decidable (EffectivenessCheck a p q m) := by
+instance (a p q m : Rat) : Decidable (EffectivenessCheck a p q m) := by
   unfold EffectivenessCheck; infer_instance
 
 /-- A verified `equipment-effectiveness` certificate. -/
 structure VerifiedEffectiveness where
   /-- Availability. -/
-  a : ℚ
+  a : Rat
   /-- Performance. -/
-  p : ℚ
+  p : Rat
   /-- Quality. -/
-  q : ℚ
+  q : Rat
   /-- Smallest OEE claimed. -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
   ok : EffectivenessCheck a p q m
-
-/-- **The OEE is at least the claim**, and the claim is below each factor. -/
-theorem VerifiedEffectiveness.oee_ge (V : VerifiedEffectiveness) :
-    V.m ≤ OEE.oee V.a V.p V.q ∧ V.m ≤ V.a ∧ V.m ≤ V.p ∧ V.m ≤ V.q := by
-  obtain ⟨a0, a1, p0, p1, q0, q1, hm⟩ := V.ok
-  obtain ⟨ha, hp, hq⟩ := OEE.oee_le a0 a1 p0 p1 q0 q1
-  exact ⟨hm, hm.trans ha, hm.trans hp, hm.trans hq⟩
 
 /-- Validate a raw `equipment-effectiveness` certificate. -/
 def verifyEffectiveness (cert : EffectivenessLit) : Except String VerifiedEffectiveness := do
@@ -96,7 +90,7 @@ def verifyEffectiveness (cert : EffectivenessLit) : Except String VerifiedEffect
   else
     unless decide (0 ≤ a ∧ a ≤ 1 ∧ 0 ≤ p ∧ p ≤ 1 ∧ 0 ≤ q ∧ q ≤ 1) do
       throw "availability, performance, quality: each must be between 0 and 1"
-    throw s!"OEE: {showShort (OEE.oee a p q * 100)}%, less than the {showShort (m * 100)}% \
+    throw s!"OEE: {showShort (OEE.oeeQ a p q * 100)}%, less than the {showShort (m * 100)}% \
       claimed. The lowest factor is {showShort (min (min a p) q * 100)}%"
 
 /-- Parse a JSON string and `verifyEffectiveness` it. -/
@@ -120,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkEffectiveness : KindCheck := .simple fun contents => do
   let V ← verifyEffectivenessJson contents
   pure ("oee-ok",
-    s!"  (OEE {showShort (OEE.oee V.a V.p V.q * 100)}%; ",
+    s!"  (OEE {showShort (OEE.oeeQ V.a V.p V.q * 100)}%; ",
     ["the three factors measured over the same planned time",
       "ideal cycle time from the machine's rating, not from its best run"])
 

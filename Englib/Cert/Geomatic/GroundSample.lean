@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Photogrammetry
+public import Englib.Geomatic.Photogrammetry.Defs
 
 /-!
 # Ground sample distance certificates (JSON)
@@ -28,7 +28,8 @@ Units: m for every value (a pixel of 4 µm is `0.000004`).
 
 ## Main statements
 
-* `Cert.VerifiedGroundSample.gsd_le`: **the pixels on the ground are at most the size
+* `Cert.VerifiedGroundSample.gsd_le` (in `Englib.Cert.Geomatic.GroundSample.Meaning`): **the pixels
+  on the ground are at most the size
   claimed**, at this height and any lower one.
 
 ## Tags
@@ -57,32 +58,24 @@ structure GroundSampleLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the ground sample distance at most the claim. -/
-def GroundSampleCheck (H p f g : ℚ) : Prop :=
-  0 ≤ p ∧ 0 < f ∧ Photogrammetry.gsd H p f ≤ g
+def GroundSampleCheck (H p f g : Rat) : Prop :=
+  0 ≤ p ∧ 0 < f ∧ Photogrammetry.gsdQ H p f ≤ g
 
-instance (H p f g : ℚ) : Decidable (GroundSampleCheck H p f g) := by
+instance (H p f g : Rat) : Decidable (GroundSampleCheck H p f g) := by
   unfold GroundSampleCheck; infer_instance
 
 /-- A verified `ground-sample` certificate. -/
 structure VerifiedGroundSample where
   /-- Flying height above the ground (m). -/
-  H : ℚ
+  H : Rat
   /-- Pixel pitch of the sensor (m). -/
-  p : ℚ
+  p : Rat
   /-- Focal length (m). -/
-  f : ℚ
+  f : Rat
   /-- Largest ground sample distance claimed (m). -/
-  g : ℚ
+  g : Rat
   /-- **Proof** of the check. -/
   ok : GroundSampleCheck H p f g
-
-/-- **The ground sample distance is at most the claim**, at this height and any lower one. -/
-theorem VerifiedGroundSample.gsd_le (V : VerifiedGroundSample) {H' : ℚ} (h : H' ≤ V.H) :
-    Photogrammetry.gsd H' V.p V.f ≤ V.g := by
-  obtain ⟨hp, hf, hg⟩ := V.ok
-  refine le_trans ?_ hg
-  unfold Photogrammetry.gsd
-  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h hp) hf.le
 
 /-- Validate a raw `ground-sample` certificate. -/
 def verifyGroundSample (c : GroundSampleLit) : Except String VerifiedGroundSample := do
@@ -98,9 +91,9 @@ def verifyGroundSample (c : GroundSampleLit) : Except String VerifiedGroundSampl
   else
     unless decide (0 ≤ p) do throw "pixel: must not be negative"
     unless decide (0 < f) do throw "focalLength: must be positive"
-    let got := Photogrammetry.gsd H p f
+    let got := Photogrammetry.gsdQ H p f
     let top := if p = 0 then "" else
-      s!" Fly at most {showShort (Photogrammetry.height g p f)} m high, or use a longer lens"
+      s!" Fly at most {showShort (Photogrammetry.heightQ g p f)} m high, or use a longer lens"
     throw s!"ground sample distance: {showShort (got * 100)} cm at {showShort H} m, more than \
       the {showShort (g * 100)} cm claimed{beyondText got g}.{top}"
 
@@ -125,7 +118,7 @@ open Englib.Run Englib.Cert
 def checkGroundSample : KindCheck := .simple fun contents => do
   let V ← verifyGroundSampleJson contents
   pure ("gsd-ok",
-    s!"  ({showShort (Photogrammetry.gsd V.H V.p V.f * 100)} cm per pixel at " ++
+    s!"  ({showShort (Photogrammetry.gsdQ V.H V.p V.f * 100)} cm per pixel at " ++
       s!"{showShort V.H} m; ",
     ["a vertical photograph over flat ground at the height given",
       "the pixel size only: blur, motion and atmosphere not counted"])

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Horizon.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Square of the distance to the horizon (m²): radius `R` (m), height `h` (m). -/
 def reachSq (R h : K) : K := 2 * R * h + h ^ 2
+
+/-- The checker's `reachSqQ` (over `ℚ`, in `Defs`) is `reachSq`. -/
+theorem reachSqQ_eq (R h : ℚ) :
+    reachSqQ R h = reachSq R h := rfl
 
 /-- **A higher eye sees farther.** -/
 theorem reachSq_mono {R h h' : K} (hR : 0 ≤ R) (hh : 0 ≤ h) (h1 : h ≤ h') :

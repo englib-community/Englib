@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.DiveDepth.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Pressure (Pa): density `ρ` (kg/m³), gravity `g` (m/s²), depth `d` (m). -/
 def pressure (ρ g d : K) : K := ρ * g * d
+
+/-- The checker's `pressureQ` (over `ℚ`, in `Defs`) is `pressure`. -/
+theorem pressureQ_eq (ρ g d : ℚ) :
+    pressureQ ρ g d = pressure ρ g d := rfl
 
 /-- **Deeper, more pressure.** -/
 theorem pressure_mono {ρ g d d' : K} (hρg : 0 ≤ ρ * g) (h : d ≤ d') :

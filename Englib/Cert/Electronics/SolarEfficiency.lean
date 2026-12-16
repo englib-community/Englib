@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.SolarCell
+public import Englib.Electronics.SolarCell.Defs
 
 /-!
 # Solar cell efficiency certificates (JSON)
@@ -28,7 +28,8 @@ Units: W, V, A, W/m², m².
 
 ## Main statements
 
-* `Cert.VerifiedSolarEfficiency.efficient`: **the cell is at least as efficient as claimed**.
+* `Cert.VerifiedSolarEfficiency.efficient` (in `Englib.Cert.Electronics.SolarEfficiency.Meaning`):
+  **the cell is at least as efficient as claimed**.
 
 ## Tags
 
@@ -60,33 +61,28 @@ structure SolarEfficiencyLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: consistent measurements and the efficiency at least the claim. -/
-def SolarEfficiencyCheck (Pm Voc Isc G A eta : ℚ) : Prop :=
-  0 < Voc * Isc ∧ Pm ≤ Voc * Isc ∧ 0 < G * A ∧ eta ≤ SolarCell.efficiency Pm G A
+def SolarEfficiencyCheck (Pm Voc Isc G A eta : Rat) : Prop :=
+  0 < Voc * Isc ∧ Pm ≤ Voc * Isc ∧ 0 < G * A ∧ eta ≤ SolarCell.efficiencyQ Pm G A
 
-instance (Pm Voc Isc G A eta : ℚ) : Decidable (SolarEfficiencyCheck Pm Voc Isc G A eta) := by
+instance (Pm Voc Isc G A eta : Rat) : Decidable (SolarEfficiencyCheck Pm Voc Isc G A eta) := by
   unfold SolarEfficiencyCheck; infer_instance
 
 /-- A verified `solar-efficiency` certificate. -/
 structure VerifiedSolarEfficiency where
   /-- Power at the maximum power point (W). -/
-  Pm : ℚ
+  Pm : Rat
   /-- Open-circuit voltage (V). -/
-  Voc : ℚ
+  Voc : Rat
   /-- Short-circuit current (A). -/
-  Isc : ℚ
+  Isc : Rat
   /-- Irradiance (W/m²). -/
-  G : ℚ
+  G : Rat
   /-- Cell area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Smallest efficiency claimed. -/
-  eta : ℚ
+  eta : Rat
   /-- **Proof** of the check. -/
   ok : SolarEfficiencyCheck Pm Voc Isc G A eta
-
-/-- **The cell is at least as efficient as claimed**, with a fill factor at most 1. -/
-theorem VerifiedSolarEfficiency.efficient (V : VerifiedSolarEfficiency) :
-    V.eta ≤ SolarCell.efficiency V.Pm V.G V.A ∧ SolarCell.fillFactor V.Pm V.Voc V.Isc ≤ 1 :=
-  ⟨V.ok.2.2.2, SolarCell.fillFactor_le_one V.ok.1 V.ok.2.1⟩
 
 /-- Validate a raw `solar-efficiency` certificate. -/
 def verifySolarEfficiency (cert : SolarEfficiencyLit) : Except String VerifiedSolarEfficiency := do
@@ -107,7 +103,7 @@ def verifySolarEfficiency (cert : SolarEfficiencyLit) : Except String VerifiedSo
     unless decide (Pm ≤ Voc * Isc) do
       throw "maxPower: more than Voc × Isc, the measurements disagree"
     unless decide (0 < G * A) do throw "irradiance, area: must be positive"
-    throw s!"efficiency: {showShort (SolarCell.efficiency Pm G A * 100)}%, less than the \
+    throw s!"efficiency: {showShort (SolarCell.efficiencyQ Pm G A * 100)}%, less than the \
       {showShort (eta * 100)}% claimed"
 
 /-- Parse a JSON string and `verifySolarEfficiency` it. -/
@@ -131,7 +127,7 @@ open Englib.Run Englib.Cert
 def checkSolarEfficiency : KindCheck := .simple fun contents => do
   let V ← verifySolarEfficiencyJson contents
   pure ("efficiency-ok",
-    s!"  ({showShort (SolarCell.efficiency V.Pm V.G V.A * 100)}%; ",
+    s!"  ({showShort (SolarCell.efficiencyQ V.Pm V.G V.A * 100)}%; ",
     ["measured under the test conditions stated (irradiance, spectrum, cell temperature)",
       "the area definition (total or active) as in the test report"])
 

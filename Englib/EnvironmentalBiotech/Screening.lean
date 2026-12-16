@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Screening.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Chance of at least one hit in `n` samples. -/
 def hit (p : K) (n : ℕ) : K := 1 - (1 - p) ^ n
+
+/-- The checker's `hitQ` (over `ℚ`, in `Defs`) is `hit`. -/
+theorem hitQ_eq (p : ℚ) (n : ℕ) :
+    hitQ p n = hit p n := rfl
 
 /-- **More samples never lower the chance of a hit.** -/
 theorem hit_mono {p : K} (h0 : 0 ≤ p) (h1 : p ≤ 1) {n m : ℕ} (h : n ≤ m) : hit p n ≤ hit p m := by

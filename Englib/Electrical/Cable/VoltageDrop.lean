@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Cable.VoltageDrop.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -60,11 +61,23 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Drop (V): resistivity `ρ` (Ω mm²/m), length `L` (m), current `I` (A), section `A` (mm²). -/
 def drop (ρ L I A : K) : K := 2 * L * I * ρ / A
 
+/-- The checker's `dropQ` (over `ℚ`, in `Defs`) is `drop`. -/
+theorem dropQ_eq (ρ L I A : ℚ) :
+    dropQ ρ L I A = drop ρ L I A := rfl
+
 /-- Three-phase drop between phases; `r3` stands for `√3`. -/
 def dropThree (r3 ρ L I A : K) : K := r3 * L * I * ρ / A
 
+/-- The checker's `dropThreeQ` (over `ℚ`, in `Defs`) is `dropThree`. -/
+theorem dropThreeQ_eq (r3 ρ L I A : ℚ) :
+    dropThreeQ r3 ρ L I A = dropThree r3 ρ L I A := rfl
+
 /-- Smallest section (mm²) for a drop at most `ΔU` (V). -/
 def minSection (ρ L I ΔU : K) : K := 2 * L * I * ρ / ΔU
+
+/-- The checker's `minSectionQ` (over `ℚ`, in `Defs`) is `minSection`. -/
+theorem minSectionQ_eq (ρ L I ΔU : ℚ) :
+    minSectionQ ρ L I ΔU = minSection ρ L I ΔU := rfl
 
 /-- **Within the limit exactly when the section is at least `minSection`.** -/
 theorem drop_le_iff {ρ L I A ΔU : K} (hA : 0 < A) (hU : 0 < ΔU) :

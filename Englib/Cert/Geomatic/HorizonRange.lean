@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Horizon
+public import Englib.Geomatic.Horizon.Defs
 
 /-!
 # Horizon distance certificates (JSON)
@@ -26,7 +26,8 @@ Units: m.
 
 ## Main statements
 
-* `Cert.VerifiedHorizonRange.visible`: **the point is within the horizon**.
+* `Cert.VerifiedHorizonRange.visible` (in `Englib.Cert.Geomatic.HorizonRange.Meaning`): **the point
+  is within the horizon**.
 
 ## Tags
 
@@ -52,27 +53,22 @@ structure HorizonRangeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: radius and height not negative and `d² ≤ 2 R h + h²`. -/
-def HorizonRangeCheck (R h d : ℚ) : Prop :=
-  0 ≤ R ∧ 0 ≤ h ∧ d ^ 2 ≤ Horizon.reachSq R h
+def HorizonRangeCheck (R h d : Rat) : Prop :=
+  0 ≤ R ∧ 0 ≤ h ∧ d ^ 2 ≤ Horizon.reachSqQ R h
 
-instance (R h d : ℚ) : Decidable (HorizonRangeCheck R h d) := by
+instance (R h d : Rat) : Decidable (HorizonRangeCheck R h d) := by
   unfold HorizonRangeCheck; infer_instance
 
 /-- A verified `horizon-range` certificate. -/
 structure VerifiedHorizonRange where
   /-- Earth radius (m). -/
-  R : ℚ
+  R : Rat
   /-- Eye height (m). -/
-  h : ℚ
+  h : Rat
   /-- Distance claimed visible (m). -/
-  d : ℚ
+  d : Rat
   /-- **Proof** of the check. -/
   ok : HorizonRangeCheck R h d
-
-/-- **The point is within the horizon**, from this height and any higher. -/
-theorem VerifiedHorizonRange.visible (V : VerifiedHorizonRange) {h' : ℚ} (h : V.h ≤ h') :
-    V.d ^ 2 ≤ Horizon.reachSq V.R h' :=
-  V.ok.2.2.trans (Horizon.reachSq_mono V.ok.1 V.ok.2.1 h)
 
 /-- Validate a raw `horizon-range` certificate. -/
 def verifyHorizonRange (cert : HorizonRangeLit) : Except String VerifiedHorizonRange := do
@@ -87,7 +83,7 @@ def verifyHorizonRange (cert : HorizonRangeLit) : Except String VerifiedHorizonR
   else
     unless decide (0 ≤ R ∧ 0 ≤ h) do throw "radius, height: must not be negative"
     throw s!"distance: {showShort (d ^ 2)} m² squared, beyond the horizon's \
-      {showShort (Horizon.reachSq R h)} m². Raise the eye"
+      {showShort (Horizon.reachSqQ R h)} m². Raise the eye"
 
 /-- Parse a JSON string and `verifyHorizonRange` it. -/
 def verifyHorizonRangeJson (s : String) : Except String VerifiedHorizonRange := do
@@ -110,7 +106,7 @@ open Englib.Run Englib.Cert
 def checkHorizonRange : KindCheck := .simple fun contents => do
   let V ← verifyHorizonRangeJson contents
   pure ("visible",
-    s!"  (horizon² {showShort (Horizon.reachSq V.R V.h)} m²; ",
+    s!"  (horizon² {showShort (Horizon.reachSqQ V.R V.h)} m²; ",
     ["the geometric horizon on a sphere: refraction usually lengthens it",
       "the target's own height and terrain are not counted"])
 

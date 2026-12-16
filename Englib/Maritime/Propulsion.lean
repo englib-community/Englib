@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Propulsion.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,12 +59,24 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Effective power (W): resistance `R` (N), speed `v` (m/s). -/
 def effective (R v : K) : K := R * v
 
+/-- The checker's `effectiveQ` (over `ℚ`, in `Defs`) is `effective`. -/
+theorem effectiveQ_eq (R v : ℚ) :
+    effectiveQ R v = effective R v := rfl
+
 /-- Brake power (W) with hull `ηH`, open-water `ηO`, relative rotative `ηR`, shaft `ηS`
 efficiencies. -/
 def brake (R v ηH ηO ηR ηS : K) : K := effective R v / (ηH * ηO * ηR * ηS)
 
+/-- The checker's `brakeQ` (over `ℚ`, in `Defs`) is `brake`. -/
+theorem brakeQ_eq (R v ηH ηO ηR ηS : ℚ) :
+    brakeQ R v ηH ηO ηR ηS = brake R v ηH ηO ηR ηS := by simp only [brakeQ, brake, effectiveQ_eq]
+
 /-- Cube law: power at speed `v`. -/
 def cube (c v : K) : K := c * v ^ 3
+
+/-- The checker's `cubeQ` (over `ℚ`, in `Defs`) is `cube`. -/
+theorem cubeQ_eq (c v : ℚ) :
+    cubeQ c v = cube c v := rfl
 
 /-- The engine gives at least the effective power. -/
 theorem effective_le_brake {R v ηH ηO ηR ηS : K} (hP : 0 ≤ effective R v)

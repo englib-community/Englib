@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Passage
+public import Englib.Maritime.Passage.Defs
 
 /-!
 # Passage time certificates (JSON)
@@ -27,7 +27,8 @@ Units: nautical miles, knots, hours (or any consistent set); a current against t
 
 ## Main statements
 
-* `Cert.VerifiedPassageTime.on_time`: **the ship arrives within the time claimed**, at this speed
+* `Cert.VerifiedPassageTime.on_time` (in `Englib.Cert.Maritime.PassageTime.Meaning`): **the ship
+  arrives within the time claimed**, at this speed
   and any higher one.
 
 ## Tags
@@ -56,29 +57,24 @@ structure PassageTimeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: progress over the ground, a positive time, and `d / (v + c) ≤ T`. -/
-def PassageTimeCheck (d v c T : ℚ) : Prop :=
-  0 ≤ d ∧ 0 < v + c ∧ 0 < T ∧ Passage.time d v c ≤ T
+def PassageTimeCheck (d v c T : Rat) : Prop :=
+  0 ≤ d ∧ 0 < v + c ∧ 0 < T ∧ Passage.timeQ d v c ≤ T
 
-instance (d v c T : ℚ) : Decidable (PassageTimeCheck d v c T) := by
+instance (d v c T : Rat) : Decidable (PassageTimeCheck d v c T) := by
   unfold PassageTimeCheck; infer_instance
 
 /-- A verified `passage-time` certificate. -/
 structure VerifiedPassageTime where
   /-- Distance. -/
-  d : ℚ
+  d : Rat
   /-- Speed through the water. -/
-  v : ℚ
+  v : Rat
   /-- Current along the track (negative against). -/
-  c : ℚ
+  c : Rat
   /-- Largest time claimed. -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
   ok : PassageTimeCheck d v c T
-
-/-- **The ship arrives within the time claimed**, at this speed and any higher one. -/
-theorem VerifiedPassageTime.on_time (V : VerifiedPassageTime) {w : ℚ} (h : V.v ≤ w) :
-    Passage.time V.d w V.c ≤ V.T :=
-  (Passage.time_anti V.ok.1 V.ok.2.1 h).trans V.ok.2.2.2
 
 /-- Validate a raw `passage-time` certificate. -/
 def verifyPassageTime (cert : PassageTimeLit) : Except String VerifiedPassageTime := do
@@ -95,7 +91,7 @@ def verifyPassageTime (cert : PassageTimeLit) : Except String VerifiedPassageTim
     unless decide (0 ≤ d) do throw "distance: must not be negative"
     unless decide (0 < v + c) do throw "speed: the ship makes no progress against the current"
     unless decide (0 < T) do throw "maxTime: must be positive"
-    throw s!"passage: {showShort (Passage.time d v c)} h, more than the {showShort T} h claimed. \
+    throw s!"passage: {showShort (Passage.timeQ d v c)} h, more than the {showShort T} h claimed. \
       A speed of {showShort (d / T - c)} arrives on time"
 
 /-- Parse a JSON string and `verifyPassageTime` it. -/
@@ -119,7 +115,7 @@ open Englib.Run Englib.Cert
 def checkPassageTime : KindCheck := .simple fun contents => do
   let V ← verifyPassageTimeJson contents
   pure ("on-time",
-    s!"  ({showShort (Passage.time V.d V.v V.c)} h; ",
+    s!"  ({showShort (Passage.timeQ V.d V.v V.c)} h; ",
     ["a steady current along the track; cross currents and leeway lengthen the passage",
       "speed through the water held the whole way"])
 

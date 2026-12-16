@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Wheatstone.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Bridge output `E (R₁ / (R₁ + R₂) − R₄ / (R₃ + R₄))` (V), supply `E`. -/
 def out (E R₁ R₂ R₃ R₄ : K) : K := E * (R₁ / (R₁ + R₂) - R₄ / (R₃ + R₄))
+
+/-- The checker's `outQ` (over `ℚ`, in `Defs`) is `out`. -/
+theorem outQ_eq (E R₁ R₂ R₃ R₄ : ℚ) :
+    outQ E R₁ R₂ R₃ R₄ = out E R₁ R₂ R₃ R₄ := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The bridge is balanced (zero output) exactly when `R₁ R₃ = R₂ R₄`.** -/

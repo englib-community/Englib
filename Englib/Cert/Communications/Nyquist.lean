@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Nyquist
+public import Englib.Communications.Nyquist.Defs
 
 /-!
 # Bit rate certificates (JSON)
@@ -27,7 +27,8 @@ Units: Hz, a whole number of bits per symbol, bit/s.
 
 ## Main statements
 
-* `Cert.VerifiedNyquist.fits`: **the bit rate is at most `2 B k`**, and at most the rate with any
+* `Cert.VerifiedNyquist.fits` (in `Englib.Cert.Communications.Nyquist.Meaning`): **the bit rate is
+  at most `2 B k`**, and at most the rate with any
   more levels.
 
 ## Tags
@@ -56,20 +57,15 @@ structure NyquistLit where
 /-- A verified `nyquist-rate` certificate. -/
 structure VerifiedNyquist where
   /-- Bandwidth (Hz). -/
-  B : ℚ
+  B : Rat
   /-- Bits per symbol. -/
-  k : ℕ
+  k : Nat
   /-- Bit rate (bit/s). -/
-  R : ℚ
+  R : Rat
   /-- **Checked**: data. -/
   hB : 0 ≤ B
   /-- **Checked**: the rate fits. -/
-  ok : R ≤ Nyquist.rate B k
-
-/-- **The bit rate fits**, with `k` bits per symbol or any more. -/
-theorem VerifiedNyquist.fits (V : VerifiedNyquist) {m : ℕ} (hm : V.k ≤ m) :
-    V.R ≤ Nyquist.rate V.B m :=
-  V.ok.trans (Nyquist.rate_mono V.hB hm)
+  ok : R ≤ Nyquist.rateQ B k
 
 /-- Validate a raw `nyquist-rate` certificate. -/
 def verifyNyquist (c : NyquistLit) : Except String VerifiedNyquist := do
@@ -78,11 +74,11 @@ def verifyNyquist (c : NyquistLit) : Except String VerifiedNyquist := do
   let B := c.bandwidth.toRat
   let k := c.bitsPerSymbol
   let R := c.bitRate.toRat
-  if h : 0 ≤ B ∧ R ≤ Nyquist.rate B k then
+  if h : 0 ≤ B ∧ R ≤ Nyquist.rateQ B k then
     pure ⟨B, k, R, h.1, h.2⟩
   else
     unless decide (0 ≤ B) do throw "bandwidth: must not be negative"
-    let top := Nyquist.rate B k
+    let top := Nyquist.rateQ B k
     let need := if k = 0 then "" else s!" It needs a bandwidth of {showShort (R / (2 * k))} Hz, \
       or more bits per symbol (which noise may not allow)"
     throw s!"bit rate: {showShort B} Hz with {k} bits per symbol carries at most \
@@ -109,7 +105,7 @@ open Englib.Run Englib.Cert
 def checkNyquist : KindCheck := .simple fun contents => do
   let V ← verifyNyquistJson contents
   pure ("rate-fits",
-    s!"  ({showShort V.R} bit/s, at most {showShort (Nyquist.rate V.B V.k)} bit/s; ",
+    s!"  ({showShort V.R} bit/s, at most {showShort (Nyquist.rateQ V.B V.k)} bit/s; ",
     ["a noiseless channel: noise limits the number of levels (Shannon)",
       "no coding overhead counted"])
 

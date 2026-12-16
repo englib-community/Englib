@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.Sterilization.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Ring.Pow
 public import Mathlib.Tactic.FieldSimp
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Survivors after `n` decimal reductions: `N₀ / 10ⁿ`. -/
 def survivors (N₀ : K) (n : ℕ) : K := N₀ / 10 ^ n
+
+/-- The checker's `survivorsQ` (over `ℚ`, in `Defs`) is `survivors`. -/
+theorem survivorsQ_eq (N₀ : ℚ) (n : ℕ) :
+    survivorsQ N₀ n = survivors N₀ n := rfl
 
 /-- **At most `T` survivors exactly when `N₀ ≤ T × 10ⁿ`.** -/
 theorem le_iff (N₀ T : K) (n : ℕ) : survivors N₀ n ≤ T ↔ N₀ ≤ T * 10 ^ n :=

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.Biofilter
+public import Englib.EnvironmentalBiotech.Biofilter.Defs
 
 /-!
 # Biofilter loading certificates (JSON)
@@ -28,7 +28,8 @@ Units: m³, m³/s, g/m³, s, g/(m³·s).
 
 ## Main statements
 
-* `Cert.VerifiedBiofilterLoad.within`: **the residence time and the loading are within the
+* `Cert.VerifiedBiofilterLoad.within` (in `Englib.Cert.EnvironmentalBiotech.Biofilter.Meaning`):
+  **the residence time and the loading are within the
   claims**.
 
 ## Tags
@@ -60,33 +61,26 @@ structure BiofilterLoadLit where
 
 /-- The check: positive bed and flow, the residence time at least and the loading at most the
 claims. -/
-def BiofilterLoadCheck (Vb Q C0 tmin Lmax : ℚ) : Prop :=
-  0 < Vb ∧ 0 < Q ∧ tmin ≤ Biofilter.residence Vb Q ∧ Biofilter.loading Q C0 Vb ≤ Lmax
+def BiofilterLoadCheck (Vb Q C0 tmin Lmax : Rat) : Prop :=
+  0 < Vb ∧ 0 < Q ∧ tmin ≤ Biofilter.residenceQ Vb Q ∧ Biofilter.loadingQ Q C0 Vb ≤ Lmax
 
-instance (Vb Q C0 tmin Lmax : ℚ) : Decidable (BiofilterLoadCheck Vb Q C0 tmin Lmax) := by
+instance (Vb Q C0 tmin Lmax : Rat) : Decidable (BiofilterLoadCheck Vb Q C0 tmin Lmax) := by
   unfold BiofilterLoadCheck; infer_instance
 
 /-- A verified `biofilter-load` certificate. -/
 structure VerifiedBiofilterLoad where
   /-- Bed volume (m³). -/
-  Vb : ℚ
+  Vb : Rat
   /-- Gas flow (m³/s). -/
-  Q : ℚ
+  Q : Rat
   /-- Inlet concentration (g/m³). -/
-  C0 : ℚ
+  C0 : Rat
   /-- Shortest residence time claimed (s). -/
-  tmin : ℚ
+  tmin : Rat
   /-- Largest loading claimed (g/(m³·s)). -/
-  Lmax : ℚ
+  Lmax : Rat
   /-- **Proof** of the check. -/
   ok : BiofilterLoadCheck Vb Q C0 tmin Lmax
-
-/-- **The residence time and the loading are within the claims**; the loading is the concentration
-over the residence time. -/
-theorem VerifiedBiofilterLoad.within (V : VerifiedBiofilterLoad) :
-    V.tmin ≤ Biofilter.residence V.Vb V.Q ∧ V.C0 / Biofilter.residence V.Vb V.Q ≤ V.Lmax := by
-  obtain ⟨hV, hQ, ht, hL⟩ := V.ok
-  exact ⟨ht, Biofilter.loading_eq hQ.ne' hV.ne' ▸ hL⟩
 
 /-- Validate a raw `biofilter-load` certificate. -/
 def verifyBiofilterLoad (cert : BiofilterLoadLit) : Except String VerifiedBiofilterLoad := do
@@ -102,11 +96,12 @@ def verifyBiofilterLoad (cert : BiofilterLoadLit) : Except String VerifiedBiofil
     pure ⟨Vb, Q, C0, tmin, Lmax, hok⟩
   else
     unless decide (0 < Vb ∧ 0 < Q) do throw "bed, flow: must be positive"
-    unless decide (tmin ≤ Biofilter.residence Vb Q) do
-      throw s!"residence: {showShort (Biofilter.residence Vb Q)} s, less than the {showShort tmin} \
+    unless decide (tmin ≤ Biofilter.residenceQ Vb Q) do
+      throw s!"residence: {showShort (Biofilter.residenceQ Vb Q)} s, less than the \
+        {showShort tmin} \
         s \
         claimed"
-    throw s!"loading: {showShort (Biofilter.loading Q C0 Vb)}, above the {showShort Lmax} claimed"
+    throw s!"loading: {showShort (Biofilter.loadingQ Q C0 Vb)}, above the {showShort Lmax} claimed"
 
 /-- Parse a JSON string and `verifyBiofilterLoad` it. -/
 def verifyBiofilterLoadJson (s : String) : Except String VerifiedBiofilterLoad := do
@@ -129,7 +124,7 @@ open Englib.Run Englib.Cert
 def checkBiofilterLoad : KindCheck := .simple fun contents => do
   let V ← verifyBiofilterLoadJson contents
   pure ("within",
-    s!"  (residence {showShort (Biofilter.residence V.Vb V.Q)} s; ",
+    s!"  (residence {showShort (Biofilter.residenceQ V.Vb V.Q)} s; ",
     ["design residence time and elimination capacity from the method used and tests on the \
         compound",
       "moisture, temperature and bed age change the capacity"])

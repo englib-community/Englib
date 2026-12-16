@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Endowment.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Value after one year. -/
 def next (V g s : K) : K := V * ((1 + g) * (1 - s))
+
+/-- The checker's `nextQ` (over `ℚ`, in `Defs`) is `next`. -/
+theorem nextQ_eq (V g s : ℚ) :
+    nextQ V g s = next V g s := rfl
 
 /-- **The value does not fall exactly when `(1 + g)(1 - s) ≥ 1`.** -/
 theorem keeps_iff {V g s : K} (hV : 0 < V) : V ≤ next V g s ↔ 1 ≤ (1 + g) * (1 - s) := by

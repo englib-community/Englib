@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Submersible
+public import Englib.Maritime.Submersible.Defs
 
 /-!
 # Hovercraft cushion certificates (JSON)
@@ -27,7 +27,8 @@ Units: N, m², Pa.
 
 ## Main statements
 
-* `Cert.VerifiedCushion.pressure_le`: **the cushion carries the weight within the pressure**.
+* `Cert.VerifiedCushion.pressure_le` (in `Englib.Cert.Maritime.Cushion.Meaning`): **the cushion
+  carries the weight within the pressure**.
 
 ## Tags
 
@@ -53,27 +54,22 @@ structure CushionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `W / A ≤ p`. -/
-def CushionCheck (W A p : ℚ) : Prop :=
-  0 ≤ W ∧ 0 < A ∧ Submersible.cushion W A ≤ p
+def CushionCheck (W A p : Rat) : Prop :=
+  0 ≤ W ∧ 0 < A ∧ Submersible.cushionQ W A ≤ p
 
-instance (W A p : ℚ) : Decidable (CushionCheck W A p) := by
+instance (W A p : Rat) : Decidable (CushionCheck W A p) := by
   unfold CushionCheck; infer_instance
 
 /-- A verified `hover-cushion` certificate. -/
 structure VerifiedCushion where
   /-- Weight carried (N). -/
-  W : ℚ
+  W : Rat
   /-- Cushion area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Largest pressure the fans give (Pa). -/
-  p : ℚ
+  p : Rat
   /-- **Proof** of the check. -/
   ok : CushionCheck W A p
-
-/-- **The cushion carries the weight within the pressure**, with this area and any larger one. -/
-theorem VerifiedCushion.pressure_le (V : VerifiedCushion) {A' : ℚ} (h : V.A ≤ A') :
-    Submersible.cushion V.W A' ≤ V.p :=
-  (Submersible.cushion_anti V.ok.1 V.ok.2.1 h).trans V.ok.2.2
 
 /-- Validate a raw `hover-cushion` certificate. -/
 def verifyCushion (cert : CushionLit) : Except String VerifiedCushion := do
@@ -88,7 +84,7 @@ def verifyCushion (cert : CushionLit) : Except String VerifiedCushion := do
   else
     unless decide (0 ≤ W) do throw "weight: must not be negative"
     unless decide (0 < A) do throw "area: must be positive"
-    throw s!"cushion: {showShort (Submersible.cushion W A)} Pa needed, more than the \
+    throw s!"cushion: {showShort (Submersible.cushionQ W A)} Pa needed, more than the \
       {showShort p} Pa claimed. An area of {showShort (W / p)} m² is enough"
 
 /-- Parse a JSON string and `verifyCushion` it. -/
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkCushion : KindCheck := .simple fun contents => do
   let V ← verifyCushionJson contents
   pure ("pressure-ok",
-    s!"  ({showShort (Submersible.cushion V.W V.A)} Pa; ",
+    s!"  ({showShort (Submersible.cushionQ V.W V.A)} Pa; ",
     ["static lift: the air escaping under the skirt needs flow, which is another check",
       "the whole weight on the cushion"])
 

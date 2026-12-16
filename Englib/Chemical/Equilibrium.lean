@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.Equilibrium.Defs
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -93,21 +94,6 @@ theorem residual_mono [LinearOrder K] [IsStrictOrderedRing K] {s : Fin n → K} 
   have := mul_le_mul_of_nonneg_left b hk
   unfold residual
   linarith
-
-/-- Claim: the extent at equilibrium lies between `lo` and `hi`. -/
-structure Bracket (n : ℕ) where
-  /-- Concentrations at the start. -/
-  start : Fin n → ℚ
-  /-- Number of each reactant. -/
-  reactant : Fin n → ℕ
-  /-- Number of each product. -/
-  product : Fin n → ℕ
-  /-- Equilibrium constant. -/
-  constant : ℚ
-  /-- Lowest extent. -/
-  lo : ℚ
-  /-- Highest extent. -/
-  hi : ℚ
 
 namespace Bracket
 

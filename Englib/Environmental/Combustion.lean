@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.Combustion.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,6 +59,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- CO₂ mass `m c M_CO₂ / M_C`: fuel mass `m`, carbon fraction `c`, molar masses as inputs. -/
 def co2 (m c Mco2 Mc : K) : K := m * c * Mco2 / Mc
+
+/-- The checker's `co2Q` (over `ℚ`, in `Defs`) is `co2`. -/
+theorem co2Q_eq (m c Mco2 Mc : ℚ) :
+    co2Q m c Mco2 Mc = co2 m c Mco2 Mc := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Emissions of two loads of the same fuel add up. -/

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Availability.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -61,12 +62,6 @@ ANZSRC 2020 `401005`
 namespace Englib.Availability
 
 open Finset
-
-/-- **Availability of one part**: `MTBF / (MTBF + MTTR)`. -/
-def unit (mtbf mttr : ℚ) : ℚ := mtbf / (mtbf + mttr)
-
-/-- **Availability of a group** of `c` copies of availability `a`, needing one: `1 − (1 − a)ᶜ`. -/
-def group (a : ℚ) (c : ℕ) : ℚ := 1 - (1 - a) ^ c
 
 /-- **Availability of a chain of groups** that must all work. -/
 def system {n : ℕ} (a : Fin n → ℚ) (c : Fin n → ℕ) : ℚ := ∏ i, group (a i) (c i)

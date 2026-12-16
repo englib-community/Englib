@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.HeartRate
+public import Englib.Biomedical.HeartRate.Defs
 
 /-!
 # Heart rate range certificates (JSON)
@@ -27,7 +27,8 @@ Units: s for the intervals, beats per minute for the rates.
 
 ## Main statements
 
-* `Cert.VerifiedHeartRateRange.within`: **every beat has a rate inside the range**, and so does any
+* `Cert.VerifiedHeartRateRange.within` (in `Englib.Cert.Biomedical.HeartRateRange.Meaning`): **every
+  beat has a rate inside the range**, and so does any
   interval between two of the recorded ones.
 
 ## Tags
@@ -54,32 +55,24 @@ structure HeartRateRangeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: every interval positive and its rate inside `[lo, hi]`. -/
-def HeartRateRangeCheck {n : ℕ} (rr : Fin n → ℚ) (lo hi : ℚ) : Prop :=
-  ∀ i, 0 < rr i ∧ lo ≤ HeartRate.rate (rr i) ∧ HeartRate.rate (rr i) ≤ hi
+def HeartRateRangeCheck {n : Nat} (rr : Fin n → Rat) (lo hi : Rat) : Prop :=
+  ∀ i, 0 < rr i ∧ lo ≤ HeartRate.rateQ (rr i) ∧ HeartRate.rateQ (rr i) ≤ hi
 
-instance {n : ℕ} (rr : Fin n → ℚ) (lo hi : ℚ) : Decidable (HeartRateRangeCheck rr lo hi) := by
+instance {n : Nat} (rr : Fin n → Rat) (lo hi : Rat) : Decidable (HeartRateRangeCheck rr lo hi) := by
   unfold HeartRateRangeCheck; infer_instance
 
 /-- A verified `heart-rate-range` certificate. -/
 structure VerifiedHeartRateRange where
   /-- Number of intervals. -/
-  n : ℕ
+  n : Nat
   /-- Intervals between beats (s). -/
-  rr : Fin n → ℚ
+  rr : Fin n → Rat
   /-- Lowest rate of the range. -/
-  lo : ℚ
+  lo : Rat
   /-- Highest rate of the range. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : HeartRateRangeCheck rr lo hi
-
-/-- **Every beat has a rate inside the range**, and so does any interval `y` between two recorded
-ones. -/
-theorem VerifiedHeartRateRange.within (V : VerifiedHeartRateRange) {i j : Fin V.n} {y : ℚ}
-    (hi : V.rr i ≤ y) (hj : y ≤ V.rr j) :
-    V.lo ≤ HeartRate.rate y ∧ HeartRate.rate y ≤ V.hi :=
-  ⟨(V.ok j).2.1.trans (HeartRate.rate_anti ((V.ok i).1.trans_le hi) hj),
-    (HeartRate.rate_anti (V.ok i).1 hi).trans (V.ok i).2.2⟩
 
 /-- Validate a raw `heart-rate-range` certificate. -/
 def verifyHeartRateRange (c : HeartRateRangeLit) : Except String VerifiedHeartRateRange := do
@@ -89,7 +82,7 @@ def verifyHeartRateRange (c : HeartRateRangeLit) : Except String VerifiedHeartRa
   if n = 0 then throw "intervals: no interval given"
   checkVector "intervals" c.intervals n
   checkVector "range" #[c.minRate, c.maxRate] 2
-  let rr : Fin n → ℚ := fun i => vecEntry c.intervals i
+  let rr : Fin n → Rat := fun i => vecEntry c.intervals i
   let lo := c.minRate.toRat
   let hi := c.maxRate.toRat
   if h : HeartRateRangeCheck rr lo hi then pure ⟨n, rr, lo, hi, h⟩
@@ -99,9 +92,9 @@ def verifyHeartRateRange (c : HeartRateRangeLit) : Except String VerifiedHeartRa
     | some i => throw s!"intervals: interval {i + 1} must be positive"
     | none =>
       let bad := (List.range xs.length).find? (fun i =>
-        !(lo ≤ HeartRate.rate (xs.getD i 0) ∧ HeartRate.rate (xs.getD i 0) ≤ hi))
+        !(lo ≤ HeartRate.rateQ (xs.getD i 0) ∧ HeartRate.rateQ (xs.getD i 0) ≤ hi))
       let i := bad.getD 0
-      let r := HeartRate.rate (xs.getD i 0)
+      let r := HeartRate.rateQ (xs.getD i 0)
       throw s!"rate: beat {i + 1} ({showShort (xs.getD i 0)} s) is \
         {showShort r} per minute, outside {showShort lo} to {showShort hi}"
 

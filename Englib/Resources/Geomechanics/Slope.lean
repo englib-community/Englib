@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Geomechanics.Slope.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Factor of safety: cohesion `c` (kPa), unit weight `γ` (kN/m³), depth `z` (m), friction `μ`,
 gradient `s`. -/
 def safety (c γ z μ s : K) : K := (c + γ * z / (1 + s ^ 2) * μ) / (γ * z * s / (1 + s ^ 2))
+
+/-- The checker's `safetyQ` (over `ℚ`, in `Defs`) is `safety`. -/
+theorem safetyQ_eq (c γ z μ s : ℚ) :
+    safetyQ c γ z μ s = safety c γ z μ s := rfl
 
 /-- Without cohesion, the factor is `μ / s`. -/
 theorem safety_dry {γ z μ s : K} (hγz : γ * z ≠ 0) (hs : s ≠ 0) : safety 0 γ z μ s = μ / s := by

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Rollover.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,6 +59,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Lateral acceleration (m/s²) at which the inner wheels lift: gravity `g`, track `t` (m), height
 of the centre of mass `h` (m). -/
 def threshold (g t h : K) : K := g * t / (2 * h)
+
+/-- The checker's `thresholdQ` (over `ℚ`, in `Defs`) is `threshold`. -/
+theorem thresholdQ_eq (g t h : ℚ) :
+    thresholdQ g t h = threshold g t h := rfl
 
 /-- **Below the threshold the weight's moment holds the vehicle**: `a h ≤ g t / 2`. -/
 theorem no_lift {g t h a : K} (hh : 0 < h) (ha : a ≤ threshold g t h) : a * h ≤ g * t / 2 := by

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Electric.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -55,8 +56,16 @@ variable {K : Type} [Field K]
 /-- Energy used per distance at the speed `v`: rolling `c` and air drag `k v²`. -/
 def use (c k v : K) : K := c + k * v ^ 2
 
+/-- The checker's `useQ` (over `ℚ`, in `Defs`) is `use`. -/
+theorem useQ_eq (c k v : ℚ) :
+    useQ c k v = use c k v := rfl
+
 /-- Distance on a charge `E`. -/
 def range (E c k v : K) : K := E / use c k v
+
+/-- The checker's `rangeQ` (over `ℚ`, in `Defs`) is `range`. -/
+theorem rangeQ_eq (E c k v : ℚ) :
+    rangeQ E c k v = range E c k v := by simp only [rangeQ, range, useQ_eq]
 
 /-- **A battery `n` times larger goes `n` times as far.** -/
 theorem range_mul (n E c k v : K) : range (n * E) c k v = n * range E c k v := by

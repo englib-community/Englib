@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.CostIndex.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K]
 
 /-- Cost at the index `I₁`. -/
 def update (C I₀ I₁ : K) : K := C * I₁ / I₀
+
+/-- The checker's `updateQ` (over `ℚ`, in `Defs`) is `update`. -/
+theorem updateQ_eq (C I₀ I₁ : ℚ) :
+    updateQ C I₀ I₁ = update C I₀ I₁ := rfl
 
 /-- **Updating in two steps is the same as in one.** -/
 theorem update_trans (C : K) {I₀ I₁ : K} (h₀ : I₀ ≠ 0) (h₁ : I₁ ≠ 0) (I₂ : K) :

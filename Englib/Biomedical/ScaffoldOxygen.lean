@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.ScaffoldOxygen.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,6 +59,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Oxygen level at the depth `x`: surface level `C₀`, consumption `Q`, diffusivity `D`,
 thickness `L`. -/
 def level (C₀ Q D L x : K) : K := C₀ - Q * x * (2 * L - x) / (2 * D)
+
+/-- The checker's `levelQ` (over `ℚ`, in `Defs`) is `level`. -/
+theorem levelQ_eq (C₀ Q D L x : ℚ) :
+    levelQ C₀ Q D L x = level C₀ Q D L x := rfl
 
 /-- The far face has the lowest level. -/
 theorem lowest {C₀ Q D L x : K} (hQ : 0 ≤ Q) (hD : 0 < D) :

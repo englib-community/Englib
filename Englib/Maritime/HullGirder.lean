@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.HullGirder.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Stress (Pa): moments `Msw`, `Mw` (N m), section modulus `Z` (m³). -/
 def stress (Msw Mw Z : K) : K := |Msw + Mw| / Z
+
+/-- The checker's `stressQ` (over `ℚ`, in `Defs`) is `stress`. -/
+theorem stressQ_eq (Msw Mw Z : ℚ) :
+    stressQ Msw Mw Z = stress Msw Mw Z := by simp only [stressQ, stress, Rat.abs_eq_abs]
 
 /-- **Safe exactly when `|Msw + Mw| ≤ σa Z`.** -/
 theorem stress_le_iff {Msw Mw Z σa : K} (hZ : 0 < Z) :

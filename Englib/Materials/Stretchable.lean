@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.Stretchable.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Resistance when stretched `s` times. -/
 def resistance (R₀ s : K) : K := R₀ * s ^ 2
+
+/-- The checker's `resistanceQ` (over `ℚ`, in `Defs`) is `resistance`. -/
+theorem resistanceQ_eq (R₀ s : ℚ) :
+    resistanceQ R₀ s = resistance R₀ s := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The formula follows from `ρ L / A`.** -/

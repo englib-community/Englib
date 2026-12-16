@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Packaging.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Data.Rat.Floor
@@ -53,9 +54,6 @@ ANZSRC 2020 `401411`
 namespace Englib
 
 namespace Packaging
-
-/-- Load on the bottom box of `n` boxes of weight `w`. -/
-def bottomLoad (n : ℕ) (w : ℚ) : ℚ := ((n : ℚ) - 1) * w
 
 /-- Highest stack: `1 + ⌊bct / (s w)⌋` for a strength `bct` and a safety factor `s`. -/
 def maxStack (bct s w : ℚ) : ℕ := ⌊bct / (s * w)⌋₊ + 1

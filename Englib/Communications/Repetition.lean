@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Repetition.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Error of majority decoding over three copies: two or three flipped. -/
 def error (p : K) : K := 3 * p ^ 2 * (1 - p) + p ^ 3
+
+/-- The checker's `errorQ` (over `ℚ`, in `Defs`) is `error`. -/
+theorem errorQ_eq (p : ℚ) :
+    errorQ p = error p := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- The error is `3 p² − 2 p³`. -/

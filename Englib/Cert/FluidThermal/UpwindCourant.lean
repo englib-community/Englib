@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Numerics.Upwind
+public import Englib.FluidThermal.Numerics.Upwind.Defs
 
 /-!
 # Upwind scheme step certificates (JSON)
@@ -27,7 +27,8 @@ Units: m/s, s, m (or any consistent set).
 
 ## Main statements
 
-* `Cert.VerifiedUpwindCourant.bounded`: **every step makes no new highs or lows**.
+* `Cert.VerifiedUpwindCourant.bounded` (in `Englib.Cert.FluidThermal.UpwindCourant.Meaning`):
+  **every step makes no new highs or lows**.
 
 ## Tags
 
@@ -53,28 +54,22 @@ structure UpwindCourantLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive cell and `0 ≤ c Δt / Δx ≤ 1`. -/
-def UpwindCourantCheck (c dt dx : ℚ) : Prop :=
+def UpwindCourantCheck (c dt dx : Rat) : Prop :=
   0 < dx ∧ 0 ≤ c * dt / dx ∧ c * dt / dx ≤ 1
 
-instance (c dt dx : ℚ) : Decidable (UpwindCourantCheck c dt dx) := by
+instance (c dt dx : Rat) : Decidable (UpwindCourantCheck c dt dx) := by
   unfold UpwindCourantCheck; infer_instance
 
 /-- A verified `upwind-courant` certificate. -/
 structure VerifiedUpwindCourant where
   /-- Advection speed. -/
-  c : ℚ
+  c : Rat
   /-- Time step. -/
-  dt : ℚ
+  dt : Rat
   /-- Cell size. -/
-  dx : ℚ
+  dx : Rat
   /-- **Proof** of the check. -/
   ok : UpwindCourantCheck c dt dx
-
-/-- **Every step makes no new highs or lows**, whatever the values. -/
-theorem VerifiedUpwindCourant.bounded (V : VerifiedUpwindCourant) (uL u : ℚ) :
-    min uL u ≤ Upwind.step (V.c * V.dt / V.dx) uL u ∧
-      Upwind.step (V.c * V.dt / V.dx) uL u ≤ max uL u :=
-  Upwind.step_mem V.ok.2.1 V.ok.2.2
 
 /-- Validate a raw `upwind-courant` certificate. -/
 def verifyUpwindCourant (cert : UpwindCourantLit) : Except String VerifiedUpwindCourant := do

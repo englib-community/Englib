@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Power.Storage.Defs
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -63,31 +64,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Power of panels: area, light per unit area, efficiency. -/
 def panel (A G e : K) : K := A * G * e
 
+/-- The checker's `panelQ` (over `ℚ`, in `Defs`) is `panel`. -/
+theorem panelQ_eq (A G e : ℚ) :
+    panelQ A G e = panel A G e := rfl
+
 /-- **More light or more panels, more power.** -/
 theorem panel_mono {A A' G G' e : K} (hA : 0 ≤ A) (hG : 0 ≤ G) (he : 0 ≤ e) (h : A ≤ A')
     (h' : G ≤ G') : panel A G e ≤ panel A' G' e :=
   mul_le_mul_of_nonneg_right (mul_le_mul h h' hG (hA.trans h)) he
 
 end Field
-
-/-- One step of a schedule (energies). -/
-structure Hour where
-  /-- Solar energy available, at least. -/
-  solar : ℚ
-  /-- Demand, at most. -/
-  demand : ℚ
-  /-- Energy bought. -/
-  bought : ℚ
-  /-- Energy sent to the battery. -/
-  charge : ℚ
-  /-- Energy taken from the battery. -/
-  discharge : ℚ
-
-/-- Stored energy after one step: efficiencies `a` (in) and `b` (out). -/
-def next (a b level : ℚ) (h : Hour) : ℚ := level + a * h.charge - h.discharge / b
-
-/-- Stored energy after a schedule. -/
-def level (a b start : ℚ) (l : List Hour) : ℚ := l.foldl (next a b) start
 
 /-- Stored energy after a schedule, in one formula. -/
 theorem level_eq (a b start : ℚ) (l : List Hour) :
@@ -110,54 +96,9 @@ theorem round_trip {a b start : ℚ} (hb : 0 < b) {l : List Hour} (h : start ≤
   rw [div_le_iff₀ hb] at h1
   linarith
 
-/-- Panels, a battery and consumers, with a schedule. -/
-structure Plant where
-  /-- Efficiency into the battery. -/
-  into : ℚ
-  /-- Efficiency out of the battery. -/
-  out : ℚ
-  /-- Energy at the start. -/
-  start : ℚ
-  /-- Reserve: lowest allowed energy. -/
-  reserve : ℚ
-  /-- Capacity: highest allowed energy. -/
-  capacity : ℚ
-  /-- Largest energy into the battery in a step. -/
-  maxCharge : ℚ
-  /-- Largest energy out of the battery in a step. -/
-  maxDischarge : ℚ
-  /-- Largest energy bought in a step. -/
-  maxBought : ℚ
-  /-- The schedule. -/
-  hours : List Hour
-
 namespace Plant
 
 variable (p : Plant)
-
-/-- A step is possible and meets the demand. -/
-def StepOk (h : Hour) : Prop :=
-  0 ≤ h.solar ∧ 0 ≤ h.demand ∧ 0 ≤ h.bought ∧ 0 ≤ h.charge ∧ 0 ≤ h.discharge ∧
-    h.bought ≤ p.maxBought ∧ h.charge ≤ p.maxCharge ∧ h.discharge ≤ p.maxDischarge ∧
-    h.demand + h.charge ≤ h.solar + h.bought + h.discharge
-
-instance decidableStepOk (h : Hour) : Decidable (p.StepOk h) := by unfold StepOk; infer_instance
-
-/-- The energy after the first `m` steps. -/
-def after (m : ℕ) : ℚ := level p.into p.out p.start (p.hours.take m)
-
-/-- Physically meaningful data. -/
-def Sound : Prop := 0 < p.into ∧ p.into ≤ 1 ∧ 0 < p.out ∧ p.out ≤ 1 ∧ 0 ≤ p.reserve
-
-instance decidableSound : Decidable p.Sound := by unfold Sound; infer_instance
-
-/-- **Exact check** of the schedule. The battery ends at least as full as it started. -/
-def Check : Prop :=
-  p.Sound ∧ (∀ h ∈ p.hours, p.StepOk h) ∧
-    (∀ m < p.hours.length + 1, p.reserve ≤ p.after m ∧ p.after m ≤ p.capacity) ∧
-    p.start ≤ p.after p.hours.length
-
-instance decidableCheck : Decidable p.Check := by unfold Check; infer_instance
 
 variable {p}
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Fluid.VortexShedding.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Shedding frequency (Hz): Strouhal number `St`, wind `U` (m/s), diameter `D` (m). -/
 def frequency (St U D : K) : K := St * U / D
 
+/-- The checker's `frequencyQ` (over `ℚ`, in `Defs`) is `frequency`. -/
+theorem frequencyQ_eq (St U D : ℚ) :
+    frequencyQ St U D = frequency St U D := rfl
+
 /-- Critical wind speed (m/s) for a natural frequency `fn` (Hz). -/
 def criticalSpeed (fn D St : K) : K := fn * D / St
+
+/-- The checker's `criticalSpeedQ` (over `ℚ`, in `Defs`) is `criticalSpeed`. -/
+theorem criticalSpeedQ_eq (fn D St : ℚ) :
+    criticalSpeedQ fn D St = criticalSpeed fn D St := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **At the critical speed, shedding at the natural frequency.** -/

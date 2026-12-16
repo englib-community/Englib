@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Timber.Joist.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,8 +60,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 -/
 def deflection (w L E I : K) : K := 5 * w * L ^ 4 / (384 * E * I)
 
+/-- The checker's `deflectionQ` (over `ℚ`, in `Defs`) is `deflection`. -/
+theorem deflectionQ_eq (w L E I : ℚ) :
+    deflectionQ w L E I = deflection w L E I := rfl
+
 /-- Cube of the longest span for a limit `L / n`. -/
 def maxSpanCube (w E I n : K) : K := 384 * E * I / (5 * w * n)
+
+/-- The checker's `maxSpanCubeQ` (over `ℚ`, in `Defs`) is `maxSpanCube`. -/
+theorem maxSpanCubeQ_eq (w E I n : ℚ) :
+    maxSpanCubeQ w E I n = maxSpanCube w E I n := rfl
 
 /-- **The deflection is within `L / n` exactly when `L³ ≤ maxSpanCube`.** -/
 theorem deflection_le_iff {w L E I n : K} (hw : 0 < w) (hL : 0 < L) (hE : 0 < E) (hI : 0 < I)

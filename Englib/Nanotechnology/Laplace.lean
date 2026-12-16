@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.Laplace.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Pressure jump (Pa): surface tension `γ` (N/m), radius `r` (m). -/
 def pressure (γ r : K) : K := 2 * γ / r
+
+/-- The checker's `pressureQ` (over `ℚ`, in `Defs`) is `pressure`. -/
+theorem pressureQ_eq (γ r : ℚ) :
+    pressureQ γ r = pressure γ r := rfl
 
 /-- **Smaller, higher pressure.** -/
 theorem pressure_anti {γ r r' : K} (hγ : 0 ≤ γ) (hr : 0 < r) (h : r ≤ r') :

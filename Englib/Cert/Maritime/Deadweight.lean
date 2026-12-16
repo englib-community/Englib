@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Deadweight
+public import Englib.Maritime.Deadweight.Defs
 
 /-!
 # Deadweight certificates (JSON)
@@ -26,7 +26,8 @@ Units: t. The displacement at the load line comes from the hydrostatic tables.
 
 ## Main statements
 
-* `Cert.VerifiedDeadweight.fits`: **`L + w + x ≤ Δ`**.
+* `Cert.VerifiedDeadweight.fits` (in `Englib.Cert.Maritime.Deadweight.Meaning`): **`L + w + x ≤
+  Δ`**.
 
 ## Tags
 
@@ -56,24 +57,20 @@ structure DeadweightLit where
 /-- A verified `deadweight` certificate. -/
 structure VerifiedDeadweight where
   /-- Displacement at the load line (t). -/
-  Δ : ℚ
+  Δ : Rat
   /-- Lightship (t). -/
-  L : ℚ
+  L : Rat
   /-- Fuel, water, stores and crew (t). -/
-  w : ℚ
+  w : Rat
   /-- Cargo (t). -/
-  x : ℚ
+  x : Rat
   /-- **Proof** of the check. -/
-  ok : x ≤ Deadweight.cargo Δ L w
-
-/-- **Lightship, consumables and cargo weigh at most the displacement.** -/
-theorem VerifiedDeadweight.fits (V : VerifiedDeadweight) : V.L + V.w + V.x ≤ V.Δ :=
-  Deadweight.fits_iff.1 V.ok
+  ok : x ≤ Deadweight.cargoQ Δ L w
 
 /-- The cargo the ship can take as a function of displacement, lightship and consumables, and
 those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def deadweightModel (Δ L w : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => Deadweight.cargo (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0),
+def deadweightModel (Δ L w : Rat) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => Deadweight.cargoQ (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0),
     #[("displacement", Δ), ("lightship", L), ("consumables", w)])
 
 /-- Validate a raw `deadweight` certificate. -/
@@ -84,12 +81,12 @@ def verifyDeadweight (c : DeadweightLit) : Except String VerifiedDeadweight := d
   let L := c.lightship.toRat
   let w := c.consumables.toRat
   let x := c.cargo.toRat
-  if h : x ≤ Deadweight.cargo Δ L w then
+  if h : x ≤ Deadweight.cargoQ Δ L w then
     pure ⟨Δ, L, w, x, h⟩
   else
     let (f, xs) := deadweightModel Δ L w
     throw s!"the cargo is {showDec x 1} t, but the ship can take only \
-      {showDec (Deadweight.cargo Δ L w) 1} t: carry at most that much.\
+      {showDec (Deadweight.cargoQ Δ L w) 1} t: carry at most that much.\
       {adviseFail f xs x false}"
 
 /-- Parse a JSON string and `verifyDeadweight` it. -/

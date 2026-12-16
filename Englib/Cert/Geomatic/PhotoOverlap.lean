@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Overlap
+public import Englib.Geomatic.Overlap.Defs
 
 /-!
 # Aerial photo overlap certificates (JSON)
@@ -27,7 +27,8 @@ Units: m, mm (image side and focal length in the same unit).
 
 ## Main statements
 
-* `Cert.VerifiedPhotoOverlap.covers`: **the photographs overlap at least as claimed**.
+* `Cert.VerifiedPhotoOverlap.covers` (in `Englib.Cert.Geomatic.PhotoOverlap.Meaning`): **the
+  photographs overlap at least as claimed**.
 
 ## Tags
 
@@ -57,32 +58,26 @@ structure PhotoOverlapLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `B f ≥ 0`, positive image side and height, overlap at least the claim. -/
-def PhotoOverlapCheck (B s H f p : ℚ) : Prop :=
-  0 ≤ B * f ∧ 0 < s ∧ 0 < H ∧ p ≤ Overlap.overlap B s H f
+def PhotoOverlapCheck (B s H f p : Rat) : Prop :=
+  0 ≤ B * f ∧ 0 < s ∧ 0 < H ∧ p ≤ Overlap.overlapQ B s H f
 
-instance (B s H f p : ℚ) : Decidable (PhotoOverlapCheck B s H f p) := by
+instance (B s H f p : Rat) : Decidable (PhotoOverlapCheck B s H f p) := by
   unfold PhotoOverlapCheck; infer_instance
 
 /-- A verified `photo-overlap` certificate. -/
 structure VerifiedPhotoOverlap where
   /-- Air base (m). -/
-  B : ℚ
+  B : Rat
   /-- Image side along the flight (mm). -/
-  s : ℚ
+  s : Rat
   /-- Flying height (m). -/
-  H : ℚ
+  H : Rat
   /-- Focal length (mm). -/
-  f : ℚ
+  f : Rat
   /-- Smallest overlap claimed. -/
-  p : ℚ
+  p : Rat
   /-- **Proof** of the check. -/
   ok : PhotoOverlapCheck B s H f p
-
-/-- **The photographs overlap at least as claimed**, and so when flown higher. -/
-theorem VerifiedPhotoOverlap.covers (V : VerifiedPhotoOverlap) {H' : ℚ} (h : V.H ≤ H') :
-    V.p ≤ Overlap.overlap V.B V.s H' V.f := by
-  obtain ⟨hb, hs, hH, hp⟩ := V.ok
-  exact hp.trans (Overlap.overlap_mono hb hs hH h)
 
 /-- Validate a raw `photo-overlap` certificate. -/
 def verifyPhotoOverlap (cert : PhotoOverlapLit) : Except String VerifiedPhotoOverlap := do
@@ -99,7 +94,7 @@ def verifyPhotoOverlap (cert : PhotoOverlapLit) : Except String VerifiedPhotoOve
   else
     unless decide (0 ≤ B * f) do throw "base, focal: must not be negative"
     unless decide (0 < s ∧ 0 < H) do throw "side, height: must be positive"
-    throw s!"overlap: {showShort (Overlap.overlap B s H f * 100)}%, below the \
+    throw s!"overlap: {showShort (Overlap.overlapQ B s H f * 100)}%, below the \
       {showShort (p * 100)}% \
       claimed. A shorter base raises it"
 
@@ -124,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkPhotoOverlap : KindCheck := .simple fun contents => do
   let V ← verifyPhotoOverlapJson contents
   pure ("covers",
-    s!"  (overlap {showShort (Overlap.overlap V.B V.s V.H V.f * 100)}%; ",
+    s!"  (overlap {showShort (Overlap.overlapQ V.B V.s V.H V.f * 100)}%; ",
     ["vertical photographs over flat ground: relief and tilt change the overlap",
       "the overlap required comes from the mapping specification used"])
 

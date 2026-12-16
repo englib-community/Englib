@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.Amplifier
+public import Englib.Electronics.Amplifier.Defs
 
 /-!
 # Amplifier certificates (JSON)
@@ -25,7 +25,7 @@ resistors stays within limits.
 
 ## Main statements
 
-* `Cert.VerifiedAmplifier.mem`: what is proved.
+* `Cert.VerifiedAmplifier.mem` (in `Englib.Cert.Electronics.Amplifier.Meaning`): what is proved.
 
 ## Implementation notes
 
@@ -68,13 +68,6 @@ structure VerifiedAmplifier where
   data : Amplifier.Design
   /-- **Proof** of the check. -/
   ok : data.Check
-
-/-- **The gain is within its limits** for all parts within their tolerances. -/
-theorem VerifiedAmplifier.mem (V : VerifiedAmplifier) {a r s v u : ℝ} (hA : (V.data.alone : ℝ) ≤ a)
-    (hr : (V.data.rLow : ℝ) ≤ r) (hr' : r ≤ V.data.rHigh) (hs : (V.data.sLow : ℝ) ≤ s)
-    (hs' : s ≤ V.data.sHigh) (hv : 0 < v) (hu : Amplifier.IsAmplifier a r s v u) :
-    V.data.low * v ≤ u ∧ u ≤ V.data.high * v :=
-  Amplifier.Design.mem V.ok hA hr hr' hs hs' hv hu
 
 /-- Validate a raw `amplifier` certificate. -/
 def verifyAmplifier (c : AmplifierLit) : Except String VerifiedAmplifier := do

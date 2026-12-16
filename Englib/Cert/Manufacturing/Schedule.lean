@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Schedule
+public import Englib.Manufacturing.Schedule.Defs
 
 /-!
 # Schedule certificates (JSON)
@@ -24,7 +24,8 @@ A `schedule` certificate claims that a plan is possible and that no plan is shor
 
 ## Main statements
 
-* `Cert.VerifiedSchedule.shortest`: what is proved.
+* `Cert.VerifiedSchedule.shortest` (in `Englib.Cert.Manufacturing.Schedule.Meaning`): what is
+  proved.
 
 ## Implementation notes
 
@@ -60,13 +61,13 @@ structure ScheduleLit where
 /-- A verified schedule certificate. -/
 structure VerifiedSchedule where
   /-- Number of tasks. -/
-  n : ℕ
+  n : Nat
   /-- The project. -/
   project : Industrial.Project n
   /-- Starts. -/
-  start : Fin n → ℚ
+  start : Fin n → Rat
   /-- End of the plan. -/
-  finish : ℚ
+  finish : Rat
   /-- The chain. -/
   critical : List (Fin n)
   /-- **Proof** of the check. -/
@@ -75,10 +76,6 @@ structure VerifiedSchedule where
 /-- **The plan is possible.** -/
 theorem VerifiedSchedule.feasible (V : VerifiedSchedule) :
     V.project.Feasible V.start V.finish := V.ok.2.2.1
-
-/-- **No plan is shorter.** -/
-theorem VerifiedSchedule.shortest (V : VerifiedSchedule) {s : Fin V.n → ℚ} {f : ℚ}
-    (hs : V.project.Feasible s f) : V.finish ≤ f := Industrial.Project.shortest V.ok hs
 
 /-- Validate a raw `schedule` certificate. -/
 def verifySchedule (c : ScheduleLit) : Except String VerifiedSchedule := do
@@ -94,7 +91,7 @@ def verifySchedule (c : ScheduleLit) : Except String VerifiedSchedule := do
     pure (← task "before" (e.getD 0 0), ← task "before" (e.getD 1 0))
   let critical ← c.critical.toList.mapM (task "critical")
   let p : Industrial.Project n := ⟨fun i => vecEntry c.duration i, before⟩
-  let start : Fin n → ℚ := fun i => vecEntry c.start i
+  let start : Fin n → Rat := fun i => vecEntry c.start i
   let finish := c.finish.toRat
   if h : p.Check start finish critical then pure ⟨n, p, start, finish, critical, h⟩
   else

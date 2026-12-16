@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Window.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Share of the time the link sends data. -/
 def utilization (W a : K) : K := min 1 (W / (1 + 2 * a))
+
+/-- The checker's `utilizationQ` (over `ℚ`, in `Defs`) is `utilization`. -/
+theorem utilizationQ_eq (W a : ℚ) :
+    utilizationQ W a = utilization W a := rfl
 
 /-- **The link is fully used exactly when the window holds `1 + 2a` frames.** -/
 theorem full_iff {W a : K} (ha : 0 ≤ a) : utilization W a = 1 ↔ 1 + 2 * a ≤ W := by

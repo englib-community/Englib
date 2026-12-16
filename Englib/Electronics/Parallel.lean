@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.Parallel.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Speed-up with `n` processors when a share `p` of the work runs in parallel. -/
 def speedup (p n : K) : K := 1 / ((1 - p) + p / n)
+
+/-- The checker's `speedupQ` (over `ℚ`, in `Defs`) is `speedup`. -/
+theorem speedupQ_eq (p n : ℚ) :
+    speedupQ p n = speedup p n := rfl
 
 /-- **The serial part caps the speed-up.** -/
 theorem speedup_le_inv {p n : K} (hp0 : 0 ≤ p) (hp : p < 1) (hn : 0 < n) :

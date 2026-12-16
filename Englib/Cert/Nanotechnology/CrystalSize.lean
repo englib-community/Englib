@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.Scherrer
+public import Englib.Nanotechnology.Scherrer.Defs
 
 /-!
 # Crystallite size certificates (JSON)
@@ -29,7 +29,8 @@ Units: nm for the wavelength and the size; radians for the width `β`.
 
 ## Main statements
 
-* `Cert.VerifiedCrystalSize.size_le`: **the crystallites are at most the size claimed**.
+* `Cert.VerifiedCrystalSize.size_le` (in `Englib.Cert.Nanotechnology.CrystalSize.Meaning`): **the
+  crystallites are at most the size claimed**.
 
 ## Tags
 
@@ -59,31 +60,26 @@ structure CrystalSizeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive width and cosine, `0 ≤ K λ` and the size at most the claim. -/
-def CrystalSizeCheck (k w beta ct Lmax : ℚ) : Prop :=
-  0 ≤ k * w ∧ 0 < beta ∧ 0 < ct ∧ Scherrer.size k w beta ct ≤ Lmax
+def CrystalSizeCheck (k w beta ct Lmax : Rat) : Prop :=
+  0 ≤ k * w ∧ 0 < beta ∧ 0 < ct ∧ Scherrer.sizeQ k w beta ct ≤ Lmax
 
-instance (k w beta ct Lmax : ℚ) : Decidable (CrystalSizeCheck k w beta ct Lmax) := by
+instance (k w beta ct Lmax : Rat) : Decidable (CrystalSizeCheck k w beta ct Lmax) := by
   unfold CrystalSizeCheck; infer_instance
 
 /-- A verified `crystal-size` certificate. -/
 structure VerifiedCrystalSize where
   /-- Shape factor `K` (about 0.9). -/
-  k : ℚ
+  k : Rat
   /-- X-ray wavelength. -/
-  w : ℚ
+  w : Rat
   /-- Peak width `β` (radians, instrument broadening removed). -/
-  beta : ℚ
+  beta : Rat
   /-- Cosine of the Bragg angle. -/
-  ct : ℚ
+  ct : Rat
   /-- Largest size claimed. -/
-  Lmax : ℚ
+  Lmax : Rat
   /-- **Proof** of the check. -/
   ok : CrystalSizeCheck k w beta ct Lmax
-
-/-- **The crystallites are at most the size claimed**, and so are those giving any broader peak. -/
-theorem VerifiedCrystalSize.size_le (V : VerifiedCrystalSize) {b : ℚ} (h : V.beta ≤ b) :
-    Scherrer.size V.k V.w b V.ct ≤ V.Lmax :=
-  (Scherrer.size_anti V.ok.1 V.ok.2.1 V.ok.2.2.1 h).trans V.ok.2.2.2
 
 /-- Validate a raw `crystal-size` certificate. -/
 def verifyCrystalSize (cert : CrystalSizeLit) : Except String VerifiedCrystalSize := do
@@ -100,7 +96,7 @@ def verifyCrystalSize (cert : CrystalSizeLit) : Except String VerifiedCrystalSiz
   else
     unless decide (0 ≤ k * w) do throw "shapeFactor, wavelength: K λ must not be negative"
     unless decide (0 < beta ∧ 0 < ct) do throw "width, cosTheta: must be positive"
-    let got := Scherrer.size k w beta ct
+    let got := Scherrer.sizeQ k w beta ct
     throw s!"size: {showShort got}, above the {showShort Lmax} claimed{beyondText got Lmax}"
 
 /-- Parse a JSON string and `verifyCrystalSize` it. -/
@@ -124,7 +120,7 @@ open Englib.Run Englib.Cert
 def checkCrystalSize : KindCheck := .simple fun contents => do
   let V ← verifyCrystalSizeJson contents
   pure ("size-ok",
-    s!"  ({showShort (Scherrer.size V.k V.w V.beta V.ct)}; ",
+    s!"  ({showShort (Scherrer.sizeQ V.k V.w V.beta V.ct)}; ",
     ["instrument broadening removed from the width; strain broadening not separated",
       "Scherrer gives a mean size of coherent domains, valid below about 100 nm"])
 

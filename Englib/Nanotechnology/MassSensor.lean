@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.MassSensor.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Square of the angular frequency. -/
 def omegaSq (k m : K) : K := k / m
 
+/-- The checker's `omegaSqQ` (over `ℚ`, in `Defs`) is `omegaSq`. -/
+theorem omegaSqQ_eq (k m : ℚ) :
+    omegaSqQ k m = omegaSq k m := rfl
+
 /-- Added mass from the squared frequencies after (`ω²`) and before (`ω₀²`). -/
 def added (k w w₀ : K) : K := k / w - k / w₀
+
+/-- The checker's `addedQ` (over `ℚ`, in `Defs`) is `added`. -/
+theorem addedQ_eq (k w w₀ : ℚ) :
+    addedQ k w w₀ = added k w w₀ := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The added mass is read exactly from the two frequencies.** -/

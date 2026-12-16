@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.YieldBalance.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -53,6 +54,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Biomass (g/L): initial `X₀`, yield `Y` (g/g), substrate from `S₀` to `S` (g/L). -/
 def biomass (X₀ Y S₀ S : K) : K := X₀ + Y * (S₀ - S)
+
+/-- The checker's `biomassQ` (over `ℚ`, in `Defs`) is `biomass`. -/
+theorem biomassQ_eq (X₀ Y S₀ S : ℚ) :
+    biomassQ X₀ Y S₀ S = biomass X₀ Y S₀ S := rfl
 
 /-- **Never more than all the substrate gives.** -/
 theorem biomass_le {X₀ Y S₀ S : K} (hY : 0 ≤ Y) (hS : 0 ≤ S) :

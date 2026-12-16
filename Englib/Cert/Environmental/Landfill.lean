@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.Landfill
+public import Englib.Environmental.Landfill.Defs
 
 /-!
 # Landfill life certificates (JSON)
@@ -28,7 +28,8 @@ Units: m³, t/m³, t per year, a fraction, years.
 
 ## Main statements
 
-* `Cert.VerifiedLandfill.life_ge`: **the landfill lasts at least the years claimed**, with this
+* `Cert.VerifiedLandfill.life_ge` (in `Englib.Cert.Environmental.Landfill.Meaning`): **the landfill
+  lasts at least the years claimed**, with this
   share recycled or any larger one.
 
 ## Tags
@@ -59,32 +60,26 @@ structure LandfillLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data, a share recycled below 1, and the life at least the claim. -/
-def LandfillCheck (V ρ W r N : ℚ) : Prop :=
-  0 ≤ V * ρ ∧ 0 < W ∧ r < 1 ∧ N ≤ Landfill.life V ρ W r
+def LandfillCheck (V ρ W r N : Rat) : Prop :=
+  0 ≤ V * ρ ∧ 0 < W ∧ r < 1 ∧ N ≤ Landfill.lifeQ V ρ W r
 
-instance (V ρ W r N : ℚ) : Decidable (LandfillCheck V ρ W r N) := by
+instance (V ρ W r N : Rat) : Decidable (LandfillCheck V ρ W r N) := by
   unfold LandfillCheck; infer_instance
 
 /-- A verified `landfill-life` certificate. -/
 structure VerifiedLandfill where
   /-- Volume (m³). -/
-  V : ℚ
+  V : Rat
   /-- Density (t/m³). -/
-  ρ : ℚ
+  ρ : Rat
   /-- Waste a year (t). -/
-  W : ℚ
+  W : Rat
   /-- Share recycled. -/
-  r : ℚ
+  r : Rat
   /-- Years claimed. -/
-  N : ℚ
+  N : Rat
   /-- **Proof** of the check. -/
   ok : LandfillCheck V ρ W r N
-
-/-- **The landfill lasts at least the years claimed**, with any share recycled from `r` up to
-below 1. -/
-theorem VerifiedLandfill.life_ge (C : VerifiedLandfill) {r' : ℚ} (h : C.r ≤ r') (h1 : r' < 1) :
-    C.N ≤ Landfill.life C.V C.ρ C.W r' :=
-  C.ok.2.2.2.trans (Landfill.life_mono C.ok.1 C.ok.2.1 h h1)
 
 /-- Validate a raw `landfill-life` certificate. -/
 def verifyLandfill (c : LandfillLit) : Except String VerifiedLandfill := do
@@ -102,7 +97,7 @@ def verifyLandfill (c : LandfillLit) : Except String VerifiedLandfill := do
     unless decide (0 ≤ V * ρ) do throw "volume, density: must not be negative"
     unless decide (0 < W) do throw "waste: must be positive"
     unless decide (r < 1) do throw "recycled: must be below 1"
-    let got := Landfill.life V ρ W r
+    let got := Landfill.lifeQ V ρ W r
     let need := 1 - V * ρ / (W * N)
     throw s!"life: the landfill fills in {showShort got} years, less than the {showShort N} \
       claimed{beyondText got N}. Recycling {showShort (need * 100)}% of the waste would make \
@@ -129,7 +124,7 @@ open Englib.Run Englib.Cert
 def checkLandfill : KindCheck := .simple fun contents => do
   let C ← verifyLandfillJson contents
   pure ("life-ok",
-    s!"  ({showShort (Landfill.life C.V C.ρ C.W C.r)} years, {showShort C.N} claimed; ",
+    s!"  ({showShort (Landfill.lifeQ C.V C.ρ C.W C.r)} years, {showShort C.N} claimed; ",
     ["constant waste flow and compacted density", "cover soil and settlement not included"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.FreshWater.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Draught in the water of density `ρ'`. -/
 def draught (T ρ ρ' : K) : K := T * ρ / ρ'
+
+/-- The checker's `draughtQ` (over `ℚ`, in `Defs`) is `draught`. -/
+theorem draughtQ_eq (T ρ ρ' : ℚ) :
+    draughtQ T ρ ρ' = draught T ρ ρ' := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- The displaced mass is the same (waterplane area `A`). -/

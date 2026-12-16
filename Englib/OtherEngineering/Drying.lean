@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Drying.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,8 +60,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Mass after drying from moisture `w₁` to `w₂` (wet basis fractions): `m (1 − w₁) / (1 − w₂)`. -/
 def dried (m w₁ w₂ : K) : K := m * (1 - w₁) / (1 - w₂)
 
+/-- The checker's `driedQ` (over `ℚ`, in `Defs`) is `dried`. -/
+theorem driedQ_eq (m w₁ w₂ : ℚ) :
+    driedQ m w₁ w₂ = dried m w₁ w₂ := rfl
+
 /-- Water removed: `m − dried m w₁ w₂`. -/
 def removed (m w₁ w₂ : K) : K := m - dried m w₁ w₂
+
+/-- The checker's `removedQ` (over `ℚ`, in `Defs`) is `removed`. -/
+theorem removedQ_eq (m w₁ w₂ : ℚ) :
+    removedQ m w₁ w₂ = removed m w₁ w₂ := by simp only [removedQ, removed, driedQ_eq]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The dry matter is kept**: `dried × (1 − w₂) = m (1 − w₁)`. -/

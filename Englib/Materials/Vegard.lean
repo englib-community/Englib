@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.Vegard.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Lattice constant at the composition `x`. -/
 def lattice (aA aB x : K) : K := (1 - x) * aA + x * aB
 
+/-- The checker's `latticeQ` (over `ℚ`, in `Defs`) is `lattice`. -/
+theorem latticeQ_eq (aA aB x : ℚ) :
+    latticeQ aA aB x = lattice aA aB x := rfl
+
 /-- Composition for a target `a`. -/
 def matching (aA aB a : K) : K := (a - aA) / (aB - aA)
+
+/-- The checker's `matchingQ` (over `ℚ`, in `Defs`) is `matching`. -/
+theorem matchingQ_eq (aA aB a : ℚ) :
+    matchingQ aA aB a = matching aA aB a := rfl
 
 /-- The alloy lies between its two ends. -/
 theorem lattice_mem {aA aB x : K} (h : aA ≤ aB) (h0 : 0 ≤ x) (h1 : x ≤ 1) :

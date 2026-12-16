@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.DiveDepth
+public import Englib.Maritime.DiveDepth.Defs
 
 /-!
 # Diving depth certificates (JSON)
@@ -26,7 +26,8 @@ Units: kg/m³, m/s², m, Pa.
 
 ## Main statements
 
-* `Cert.VerifiedDiveDepth.within`: **the hull carries at most its allowable pressure**.
+* `Cert.VerifiedDiveDepth.within` (in `Englib.Cert.Maritime.DiveDepth.Meaning`): **the hull carries
+  at most its allowable pressure**.
 
 ## Tags
 
@@ -54,29 +55,24 @@ structure DiveDepthLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `ρ g ≥ 0` and the pressure at most the allowable. -/
-def DiveDepthCheck (rho g d p : ℚ) : Prop :=
-  0 ≤ rho * g ∧ DiveDepth.pressure rho g d ≤ p
+def DiveDepthCheck (rho g d p : Rat) : Prop :=
+  0 ≤ rho * g ∧ DiveDepth.pressureQ rho g d ≤ p
 
-instance (rho g d p : ℚ) : Decidable (DiveDepthCheck rho g d p) := by
+instance (rho g d p : Rat) : Decidable (DiveDepthCheck rho g d p) := by
   unfold DiveDepthCheck; infer_instance
 
 /-- A verified `dive-depth` certificate. -/
 structure VerifiedDiveDepth where
   /-- Water density (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Depth (m). -/
-  d : ℚ
+  d : Rat
   /-- Allowable outside pressure (Pa). -/
-  p : ℚ
+  p : Rat
   /-- **Proof** of the check. -/
   ok : DiveDepthCheck rho g d p
-
-/-- **The hull carries at most its allowable pressure**, at this depth and any shallower. -/
-theorem VerifiedDiveDepth.within (V : VerifiedDiveDepth) {d' : ℚ} (h : d' ≤ V.d) :
-    DiveDepth.pressure V.rho V.g d' ≤ V.p :=
-  (DiveDepth.pressure_mono V.ok.1 h).trans V.ok.2
 
 /-- Validate a raw `dive-depth` certificate. -/
 def verifyDiveDepth (cert : DiveDepthLit) : Except String VerifiedDiveDepth := do
@@ -91,7 +87,7 @@ def verifyDiveDepth (cert : DiveDepthLit) : Except String VerifiedDiveDepth := d
     pure ⟨rho, g, d, p, hok⟩
   else
     unless decide (0 ≤ rho * g) do throw "density, gravity: must not be negative"
-    throw s!"pressure: {showShort (DiveDepth.pressure rho g d)} Pa, above the allowable \
+    throw s!"pressure: {showShort (DiveDepth.pressureQ rho g d)} Pa, above the allowable \
       {showShort p} Pa. Limit the depth to {showShort (p / (rho * g))} m"
 
 /-- Parse a JSON string and `verifyDiveDepth` it. -/
@@ -115,7 +111,7 @@ open Englib.Run Englib.Cert
 def checkDiveDepth : KindCheck := .simple fun contents => do
   let V ← verifyDiveDepthJson contents
   pure ("within",
-    s!"  ({showShort (DiveDepth.pressure V.rho V.g V.d)} Pa; ",
+    s!"  ({showShort (DiveDepth.pressureQ V.rho V.g V.d)} Pa; ",
     ["hydrostatic pressure above the surface pressure only",
       "the allowable pressure comes from the hull's design and the rules used"])
 

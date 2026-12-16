@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Portfolio
+public import Englib.Finance.Portfolio.Defs
 
 /-!
 # Two-asset portfolio risk certificates (JSON)
@@ -28,7 +28,8 @@ Units: volatilities over one period, as fractions.
 
 ## Main statements
 
-* `Cert.VerifiedPortfolioRisk.risk_le`: **the variance is at most the square of the volatility
+* `Cert.VerifiedPortfolioRisk.risk_le` (in `Englib.Cert.Finance.PortfolioRisk.Meaning`): **the
+  variance is at most the square of the volatility
   claimed**.
 
 ## Tags
@@ -60,35 +61,27 @@ structure PortfolioRiskLit where
 
 /-- The check: shares in `[0, 1]`, volatilities not negative, `−1 ≤ ρ ≤ 1` and the variance at
 most `v²`. -/
-def PortfolioRiskCheck (w s1 s2 rho v : ℚ) : Prop :=
+def PortfolioRiskCheck (w s1 s2 rho v : Rat) : Prop :=
   0 ≤ w ∧ w ≤ 1 ∧ 0 ≤ s1 ∧ 0 ≤ s2 ∧ -1 ≤ rho ∧ rho ≤ 1 ∧ 0 ≤ v ∧
-    Portfolio.variance w s1 s2 rho ≤ v ^ 2
+    Portfolio.varianceQ w s1 s2 rho ≤ v ^ 2
 
-instance (w s1 s2 rho v : ℚ) : Decidable (PortfolioRiskCheck w s1 s2 rho v) := by
+instance (w s1 s2 rho v : Rat) : Decidable (PortfolioRiskCheck w s1 s2 rho v) := by
   unfold PortfolioRiskCheck; infer_instance
 
 /-- A verified `portfolio-risk` certificate. -/
 structure VerifiedPortfolioRisk where
   /-- Share of the first asset. -/
-  w : ℚ
+  w : Rat
   /-- Volatility of the first asset. -/
-  s1 : ℚ
+  s1 : Rat
   /-- Volatility of the second asset. -/
-  s2 : ℚ
+  s2 : Rat
   /-- Correlation. -/
-  rho : ℚ
+  rho : Rat
   /-- Largest volatility claimed. -/
-  v : ℚ
+  v : Rat
   /-- **Proof** of the check. -/
   ok : PortfolioRiskCheck w s1 s2 rho v
-
-/-- **The variance is at most the square of the volatility claimed**, and at most that of the
-weighted volatilities. -/
-theorem VerifiedPortfolioRisk.risk_le (V : VerifiedPortfolioRisk) :
-    Portfolio.variance V.w V.s1 V.s2 V.rho ≤ V.v ^ 2 ∧
-      Portfolio.variance V.w V.s1 V.s2 V.rho ≤ (V.w * V.s1 + (1 - V.w) * V.s2) ^ 2 := by
-  obtain ⟨hw0, hw1, h1, h2, _, hρ, _, hv⟩ := V.ok
-  exact ⟨hv, Portfolio.variance_le hw0 hw1 h1 h2 hρ⟩
 
 /-- Validate a raw `portfolio-risk` certificate. -/
 def verifyPortfolioRisk (cert : PortfolioRiskLit) : Except String VerifiedPortfolioRisk := do
@@ -107,7 +100,7 @@ def verifyPortfolioRisk (cert : PortfolioRiskLit) : Except String VerifiedPortfo
     unless decide (0 ≤ s1 ∧ 0 ≤ s2) do throw "vol1, vol2: must not be negative"
     unless decide (-1 ≤ rho ∧ rho ≤ 1) do throw "correlation: must be between -1 and 1"
     unless decide (0 ≤ v) do throw "maxVol: must not be negative"
-    throw s!"variance: {showShort (Portfolio.variance w s1 s2 rho)}, above \
+    throw s!"variance: {showShort (Portfolio.varianceQ w s1 s2 rho)}, above \
       {showShort (v ^ 2)}, the square of the volatility claimed"
 
 /-- Parse a JSON string and `verifyPortfolioRisk` it. -/
@@ -131,7 +124,7 @@ open Englib.Run Englib.Cert
 def checkPortfolioRisk : KindCheck := .simple fun contents => do
   let V ← verifyPortfolioRiskJson contents
   pure ("risk-ok",
-    s!"  (variance {showShort (Portfolio.variance V.w V.s1 V.s2 V.rho)}; ",
+    s!"  (variance {showShort (Portfolio.varianceQ V.w V.s1 V.s2 V.rho)}; ",
     ["variance as the measure of risk; fat tails and crisis correlations are not in it",
       "volatilities and correlation estimated over one period"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Nuclear.CriticalitySafety.Defs
 public import Englib.Core.Compliance
 public import Englib.Resources.Nuclear.Multiplication
 public import Mathlib.Data.Rat.Cast.Order
@@ -120,39 +121,6 @@ def DoubleContingency (c : CriticalityCase A) : Prop :=
   ∀ a b, a ≠ b → c.Accident {a, b} → c.Independent a b ∧
     (c.LowProbability a ∧ c.LowProbability b) ∧ (c.Revealed a ∧ c.Revealed b)
 
-/-- References of a national text that has these four requirements. -/
-structure CriticalityRegulation where
-  /-- Country. -/
-  country : Country
-  /-- Name and version of the transcription. -/
-  name : String
-  /-- Principle on one and two anomalies. -/
-  contingencyRef : RuleRef
-  /-- What replaces it when it cannot be applied. -/
-  alternativeRef : RuleRef
-  /-- `k_eff` below `1` with a margin. -/
-  marginRef : RuleRef
-  /-- Justification of the margin. -/
-  justificationRef : RuleRef
-
-/-- An article of the annex of the French decision 2014-DC-0462. -/
-def asnRef (article : String) : RuleRef where
-  issuer := "Autorité de sûreté nucléaire (ASN)"
-  identifier := "Décision 2014-DC-0462, annexe"
-  edition := "7 October 2014, approved by the order of 20 November 2014"
-  clause := article
-  jurisdiction := .country .france
-  force := .binding
-
-/-- Regulations transcribed so far. -/
-def criticalityRegulations : List CriticalityRegulation := [
-  { country := .france
-    name := "asn-2014-dc-0462-v1"
-    contingencyRef := asnRef "2-3"
-    alternativeRef := asnRef "2-4"
-    marginRef := asnRef "3-2.2, first paragraph"
-    justificationRef := asnRef "3-2.2, second paragraph" }]
-
 /-- A regulation as a rule. -/
 def CriticalityRegulation.rule (R : CriticalityRegulation) (A : Type) :
     Rule (CriticalityCase A) where
@@ -162,10 +130,6 @@ def CriticalityRegulation.rule (R : CriticalityRegulation) (A : Type) :
       fun c => c.ExtremelyImprobable⟩,
     ⟨R.marginRef, fun c => c.InScope, fun c => ∀ x ∈ c.configurations, x.Below⟩,
     ⟨R.justificationRef, fun c => c.InScope, fun c => ∀ x ∈ c.configurations, x.MarginJustified⟩]
-
-/-- What is left to evidence. -/
-def CriticalityRegulation.evidence (R : CriticalityRegulation) : List RuleRef :=
-  [R.contingencyRef, R.alternativeRef, R.justificationRef]
 
 variable {R : CriticalityRegulation}
 

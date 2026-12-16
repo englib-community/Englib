@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.PredatorPrey.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,14 +58,30 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Rate of change of the pest. -/
 def dx (a b x y : K) : K := a * x - b * x * y
 
+/-- The checker's `dxQ` (over `ℚ`, in `Defs`) is `dx`. -/
+theorem dxQ_eq (a b x y : ℚ) :
+    dxQ a b x y = dx a b x y := rfl
+
 /-- Rate of change of the enemy. -/
 def dy (b c d x y : K) : K := c * b * x * y - d * y
+
+/-- The checker's `dyQ` (over `ℚ`, in `Defs`) is `dy`. -/
+theorem dyQ_eq (b c d x y : ℚ) :
+    dyQ b c d x y = dy b c d x y := rfl
 
 /-- Pest at the balance point. -/
 def pestStar (b c d : K) : K := d / (c * b)
 
+/-- The checker's `pestStarQ` (over `ℚ`, in `Defs`) is `pestStar`. -/
+theorem pestStarQ_eq (b c d : ℚ) :
+    pestStarQ b c d = pestStar b c d := rfl
+
 /-- Enemy at the balance point. -/
 def enemyStar (a b : K) : K := a / b
+
+/-- The checker's `enemyStarQ` (over `ℚ`, in `Defs`) is `enemyStar`. -/
+theorem enemyStarQ_eq (a b : ℚ) :
+    enemyStarQ a b = enemyStar a b := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **At the balance point neither population changes.** -/

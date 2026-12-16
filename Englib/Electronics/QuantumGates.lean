@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.QuantumGates.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Ring.Pow
 public import Mathlib.Tactic.FieldSimp
@@ -57,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Probability that `n` gates of error `p` all succeed. -/
 def success (p : K) (n : ℕ) : K := (1 - p) ^ n
+
+/-- The checker's `successQ` (over `ℚ`, in `Defs`) is `success`. -/
+theorem successQ_eq (p : ℚ) (n : ℕ) :
+    successQ p n = success p n := rfl
 
 /-- **At least `1 - n p`.** -/
 theorem success_ge {p : K} (hp1 : p ≤ 1) (n : ℕ) : 1 - n * p ≤ success p n := by

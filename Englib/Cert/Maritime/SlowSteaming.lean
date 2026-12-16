@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.SlowSteaming
+public import Englib.Maritime.SlowSteaming.Defs
 
 /-!
 # Voyage fuel certificates (JSON)
@@ -28,7 +28,8 @@ Units: t per hour per knot³, kn, nmi, t.
 
 ## Main statements
 
-* `Cert.VerifiedVoyage.trip_le`: **the voyage uses at most the fuel on board**, at the speed
+* `Cert.VerifiedVoyage.trip_le` (in `Englib.Cert.Maritime.SlowSteaming.Meaning`): **the voyage uses
+  at most the fuel on board**, at the speed
   given and any lower one.
 
 ## Tags
@@ -57,28 +58,23 @@ structure VoyageLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the fuel of the voyage at most the fuel on board. -/
-def VoyageCheck (k V d F : ℚ) : Prop := 0 ≤ k ∧ 0 < V ∧ 0 ≤ d ∧ SlowSteaming.trip k V d ≤ F
+def VoyageCheck (k V d F : Rat) : Prop := 0 ≤ k ∧ 0 < V ∧ 0 ≤ d ∧ SlowSteaming.tripQ k V d ≤ F
 
-instance (k V d F : ℚ) : Decidable (VoyageCheck k V d F) := by
+instance (k V d F : Rat) : Decidable (VoyageCheck k V d F) := by
   unfold VoyageCheck; infer_instance
 
 /-- A verified `voyage-fuel` certificate. -/
 structure VerifiedVoyage where
   /-- Coefficient. -/
-  k : ℚ
+  k : Rat
   /-- Speed (kn). -/
-  V : ℚ
+  V : Rat
   /-- Distance (nmi). -/
-  d : ℚ
+  d : Rat
   /-- Fuel on board (t). -/
-  F : ℚ
+  F : Rat
   /-- **Proof** of the check. -/
   ok : VoyageCheck k V d F
-
-/-- **The voyage uses at most the fuel on board**, at every speed `0 < W ≤ V`. -/
-theorem VerifiedVoyage.trip_le (C : VerifiedVoyage) {W : ℚ} (h0 : 0 < W) (hW : W ≤ C.V) :
-    SlowSteaming.trip C.k W C.d ≤ C.F :=
-  (SlowSteaming.trip_mono C.ok.1 C.ok.2.2.1 h0 hW).trans C.ok.2.2.2
 
 /-- Validate a raw `voyage-fuel` certificate. -/
 def verifyVoyage (c : VoyageLit) : Except String VerifiedVoyage := do
@@ -93,11 +89,11 @@ def verifyVoyage (c : VoyageLit) : Except String VerifiedVoyage := do
   else
     unless decide (0 ≤ k ∧ 0 ≤ d) do throw "coefficient, distance: must not be negative"
     unless decide (0 < V) do throw "speed: must be positive"
-    let need := SlowSteaming.trip k V d
+    let need := SlowSteaming.tripQ k V d
     -- the speed at which the fuel is just enough: `k W² d = F`
     throw s!"fuel: the voyage at {showShort V} kn uses {showShort need} t, more than the \
       {showShort F} t on board{beyondText need F}. The fuel grows as the square of the speed: \
-      {showShort (V * 9 / 10)} kn would use {showShort (SlowSteaming.trip k (V * 9 / 10) d)} t"
+      {showShort (V * 9 / 10)} kn would use {showShort (SlowSteaming.tripQ k (V * 9 / 10) d)} t"
 
 /-- Parse a JSON string and `verifyVoyage` it. -/
 def verifyVoyageJson (s : String) : Except String VerifiedVoyage := do
@@ -120,7 +116,7 @@ open Englib.Run Englib.Cert
 def checkVoyage : KindCheck := .simple fun contents => do
   let C ← verifyVoyageJson contents
   pure ("fuel-ok",
-    s!"  ({showShort (SlowSteaming.trip C.k C.V C.d)} t at {showShort C.V} kn, " ++
+    s!"  ({showShort (SlowSteaming.tripQ C.k C.V C.d)} t at {showShort C.V} kn, " ++
       s!"{showShort C.F} t on board; ",
     ["the cube law near the design speed, with k fitted to the ship",
       "draught, fouling, weather and currents change k; keep a reserve"])

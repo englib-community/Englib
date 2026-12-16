@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Calibration.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Calibrated value of the reading `r`: `y₁ + (y₂ − y₁)(r − r₁) / (r₂ − r₁)`. -/
 def value (r₁ y₁ r₂ y₂ r : K) : K := y₁ + (y₂ - y₁) * (r - r₁) / (r₂ - r₁)
+
+/-- The checker's `valueQ` (over `ℚ`, in `Defs`) is `value`. -/
+theorem valueQ_eq (r₁ y₁ r₂ y₂ r : ℚ) :
+    valueQ r₁ y₁ r₂ y₂ r = value r₁ y₁ r₂ y₂ r := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The line passes through the first point.** -/

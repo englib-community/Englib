@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.Nanocarrier.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -52,8 +53,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Encapsulation efficiency. -/
 def efficiency (d a : K) : K := d / a
 
+/-- The checker's `efficiencyQ` (over `ℚ`, in `Defs`) is `efficiency`. -/
+theorem efficiencyQ_eq (d a : ℚ) :
+    efficiencyQ d a = efficiency d a := rfl
+
 /-- Loading content. -/
 def content (d c : K) : K := d / (d + c)
+
+/-- The checker's `contentQ` (over `ℚ`, in `Defs`) is `content`. -/
+theorem contentQ_eq (d c : ℚ) :
+    contentQ d c = content d c := rfl
 
 /-- **The content is below 1.** -/
 theorem content_lt_one {d c : K} (hd : 0 ≤ d) (hc : 0 < c) : content d c < 1 := by

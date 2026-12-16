@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Rtd.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Resistance (Ω): `R₀` (Ω), coefficient `α` (1/K), temperature above the reference `T` (K). -/
 def resistance (R₀ α T : K) : K := R₀ * (1 + α * T)
 
+/-- The checker's `resistanceQ` (over `ℚ`, in `Defs`) is `resistance`. -/
+theorem resistanceQ_eq (R₀ α T : ℚ) :
+    resistanceQ R₀ α T = resistance R₀ α T := rfl
+
 /-- Temperature above the reference read from the resistance `R`. -/
 def temperature (R₀ α R : K) : K := (R / R₀ - 1) / α
+
+/-- The checker's `temperatureQ` (over `ℚ`, in `Defs`) is `temperature`. -/
+theorem temperatureQ_eq (R₀ α R : ℚ) :
+    temperatureQ R₀ α R = temperature R₀ α R := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Reading back gives the temperature.** -/

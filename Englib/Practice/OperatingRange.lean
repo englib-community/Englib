@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.OperatingRange.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 
@@ -49,23 +50,7 @@ ANZSRC 2020 `401005`
 
 namespace Englib.OperatingRange
 
-/-- A range of values, from `lo` to `hi`. -/
-structure Range where
-  /-- Lowest value. -/
-  lo : ℚ
-  /-- Highest value. -/
-  hi : ℚ
-  deriving DecidableEq, Repr
-
 namespace Range
-
-/-- `x` is in the range. -/
-def Mem (r : Range) (x : ℚ) : Prop := r.lo ≤ x ∧ x ≤ r.hi
-
-/-- The rated range `r` contains the environment range `e`. -/
-def Covers (r e : Range) : Prop := r.lo ≤ e.lo ∧ e.hi ≤ r.hi
-
-instance (r e : Range) : Decidable (r.Covers e) := by unfold Covers; infer_instance
 
 /-- **Every value the environment reaches is within the rating.** -/
 theorem Covers.mem {r e : Range} (h : r.Covers e) {x : ℚ} (hx : e.Mem x) : r.Mem x :=

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Deadweight.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Deadweight `Δ − L` (t). -/
 def deadweight (Δ L : K) : K := Δ - L
 
+/-- The checker's `deadweightQ` (over `ℚ`, in `Defs`) is `deadweight`. -/
+theorem deadweightQ_eq (Δ L : ℚ) :
+    deadweightQ Δ L = deadweight Δ L := rfl
+
 /-- Cargo capacity `Δ − L − c` (t). -/
 def cargo (Δ L c : K) : K := deadweight Δ L - c
+
+/-- The checker's `cargoQ` (over `ℚ`, in `Defs`) is `cargo`. -/
+theorem cargoQ_eq (Δ L c : ℚ) :
+    cargoQ Δ L c = cargo Δ L c := by simp only [cargoQ, cargo, deadweightQ_eq]
 
 /-- **A cargo `x` fits exactly when `L + c + x ≤ Δ`.** -/
 theorem fits_iff {Δ L c x : K} : x ≤ cargo Δ L c ↔ L + c + x ≤ Δ := by

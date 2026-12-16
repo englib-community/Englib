@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.FieldCapacity.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Area rate (m²/h): width `w` (m), speed `v` (m/h), efficiency `e`. -/
 def rate (w v e : K) : K := w * v * e
+
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq (w v e : ℚ) :
+    rateQ w v e = rate w v e := rfl
 
 /-- **Faster, more area.** -/
 theorem rate_mono {w v v' e : K} (hw : 0 ≤ w) (he : 0 ≤ e) (h : v ≤ v') :

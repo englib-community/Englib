@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.Clash.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,20 +57,21 @@ namespace Clash
 
 variable {K : Type} [LinearOrder K]
 
-/-- A box aligned with the axes. -/
-structure Box (K : Type) where
-  /-- Lowest corner. -/
-  lo : Fin 3 → K
-  /-- Highest corner. -/
-  hi : Fin 3 → K
-
 /-- The box test. -/
 def Overlap (a b : Box K) : Prop := ∀ i, a.lo i ≤ b.hi i ∧ b.lo i ≤ a.hi i
+
+/-- The checker's `OverlapQ` (over `ℚ`, in `Defs`) is `Overlap`. -/
+theorem OverlapQ_eq (a b : Box ℚ) :
+    OverlapQ a b = Overlap a b := rfl
 
 instance (a b : Box K) : Decidable (Overlap a b) := by unfold Overlap; infer_instance
 
 /-- A point in a box. -/
 def Mem (p : Fin 3 → K) (a : Box K) : Prop := ∀ i, a.lo i ≤ p i ∧ p i ≤ a.hi i
+
+/-- The checker's `MemQ` (over `ℚ`, in `Defs`) is `Mem`. -/
+theorem MemQ_eq (p : Fin 3 → ℚ) (a : Box ℚ) :
+    MemQ p a = Mem p a := rfl
 
 /-- **Boxes that fail the test share no point.** -/
 theorem not_overlap {a b : Box K} (h : ¬ Overlap a b) : ¬ ∃ p, Mem p a ∧ Mem p b := by

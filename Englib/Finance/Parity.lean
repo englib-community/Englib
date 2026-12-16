@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Parity.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K]
 /-- Forward rate. -/
 def forward (S i j : K) : K := S * (1 + i) / (1 + j)
 
+/-- The checker's `forwardQ` (over `ℚ`, in `Defs`) is `forward`. -/
+theorem forwardQ_eq (S i j : ℚ) :
+    forwardQ S i j = forward S i j := rfl
+
 /-- Home currency after investing one unit abroad at `j` and converting back at `F`. -/
 def abroad (S j F : K) : K := 1 / S * (1 + j) * F
+
+/-- The checker's `abroadQ` (over `ℚ`, in `Defs`) is `abroad`. -/
+theorem abroadQ_eq (S j F : ℚ) :
+    abroadQ S j F = abroad S j F := rfl
 
 /-- **At the parity forward rate, abroad = home.** -/
 theorem abroad_forward {S i j : K} (hS : S ≠ 0) (hj : 1 + j ≠ 0) :

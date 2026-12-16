@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.HazardQuotient.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,11 +59,23 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 `EF` (days/year), duration `ED` (years), body weight `BW` (kg), averaging time `AT` (days). -/
 def dose (C IR EF ED BW AT : K) : K := C * IR * EF * ED / (BW * AT)
 
+/-- The checker's `doseQ` (over `ℚ`, in `Defs`) is `dose`. -/
+theorem doseQ_eq (C IR EF ED BW AT : ℚ) :
+    doseQ C IR EF ED BW AT = dose C IR EF ED BW AT := rfl
+
 /-- Hazard quotient. -/
 def hazard (d RfD : K) : K := d / RfD
 
+/-- The checker's `hazardQ` (over `ℚ`, in `Defs`) is `hazard`. -/
+theorem hazardQ_eq (d RfD : ℚ) :
+    hazardQ d RfD = hazard d RfD := rfl
+
 /-- Concentration giving a quotient of 1. -/
 def safeConc (RfD IR EF ED BW AT : K) : K := RfD * BW * AT / (IR * EF * ED)
+
+/-- The checker's `safeConcQ` (over `ℚ`, in `Defs`) is `safeConc`. -/
+theorem safeConcQ_eq (RfD IR EF ED BW AT : ℚ) :
+    safeConcQ RfD IR EF ED BW AT = safeConc RfD IR EF ED BW AT := rfl
 
 /-- **At most 1 exactly below the safe concentration.** -/
 theorem hazard_le_one_iff {C IR EF ED BW AT RfD : K} (hR : 0 < RfD) (hB : 0 < BW * AT)

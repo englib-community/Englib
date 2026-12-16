@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Generation.Hydro
+public import Englib.Electrical.Generation.Hydro.Defs
 
 /-!
 # Hydro power certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg/m³, m/s², m³/s, m, s²/m⁵ for `k`, W.
 
 ## Main statements
 
-* `Cert.VerifiedHydroPower.power_ge`: **the plant gives at least the power claimed**.
+* `Cert.VerifiedHydroPower.power_ge` (in `Englib.Cert.Electrical.HydroPower.Meaning`): **the plant
+  gives at least the power claimed**.
 
 ## Tags
 
@@ -62,39 +63,30 @@ structure HydroPowerLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the power at least the claim. -/
-def HydroPowerCheck (eta rho g Qf H k P : ℚ) : Prop :=
-  0 ≤ eta * rho * g ∧ 0 ≤ k ∧ 0 ≤ Qf ∧ P ≤ Hydro.power eta rho g Qf (Hydro.netHead H k Qf)
+def HydroPowerCheck (eta rho g Qf H k P : Rat) : Prop :=
+  0 ≤ eta * rho * g ∧ 0 ≤ k ∧ 0 ≤ Qf ∧ P ≤ Hydro.powerQ eta rho g Qf (Hydro.netHeadQ H k Qf)
 
-instance (eta rho g Qf H k P : ℚ) : Decidable (HydroPowerCheck eta rho g Qf H k P) := by
+instance (eta rho g Qf H k P : Rat) : Decidable (HydroPowerCheck eta rho g Qf H k P) := by
   unfold HydroPowerCheck; infer_instance
 
 /-- A verified `hydro-power` certificate. -/
 structure VerifiedHydroPower where
   /-- Efficiency of turbine and generator. -/
-  eta : ℚ
+  eta : Rat
   /-- Density of water (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Acceleration of gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Flow (m³/s). -/
-  Qf : ℚ
+  Qf : Rat
   /-- Gross head (m). -/
-  H : ℚ
+  H : Rat
   /-- Pipe loss coefficient: loss = k Q². -/
-  k : ℚ
+  k : Rat
   /-- Smallest power claimed (W). -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : HydroPowerCheck eta rho g Qf H k P
-
-/-- **The plant gives at least the power claimed**, and so does the best flow `q`
-(where `3 k q² = H`). -/
-theorem VerifiedHydroPower.power_ge (V : VerifiedHydroPower) {q : ℚ} (hq : 0 ≤ q)
-    (hH : 3 * V.k * q ^ 2 = V.H) :
-    V.P ≤ Hydro.power V.eta V.rho V.g V.Qf (Hydro.netHead V.H V.k V.Qf) ∧
-      V.P ≤ Hydro.power V.eta V.rho V.g q (Hydro.netHead V.H V.k q) := by
-  obtain ⟨hc, hk, hQ, h⟩ := V.ok
-  exact ⟨h, h.trans (Hydro.best_flow hc hk hq hQ hH)⟩
 
 /-- Validate a raw `hydro-power` certificate. -/
 def verifyHydroPower (cert : HydroPowerLit) : Except String VerifiedHydroPower := do
@@ -115,7 +107,7 @@ def verifyHydroPower (cert : HydroPowerLit) : Except String VerifiedHydroPower :
     unless decide (0 ≤ eta * rho * g) do
       throw "efficiency, density, gravity: their product must not be negative"
     unless decide (0 ≤ k ∧ 0 ≤ Qf) do throw "lossCoefficient, flow: must not be negative"
-    let got := Hydro.power eta rho g Qf (Hydro.netHead H k Qf)
+    let got := Hydro.powerQ eta rho g Qf (Hydro.netHeadQ H k Qf)
     throw s!"power: {showShort got} W, less than the {showShort P} W claimed{beyondText got P}"
 
 /-- Parse a JSON string and `verifyHydroPower` it. -/
@@ -139,7 +131,7 @@ open Englib.Run Englib.Cert
 def checkHydroPower : KindCheck := .simple fun contents => do
   let V ← verifyHydroPowerJson contents
   pure ("power-ok",
-    s!"  ({showShort (Hydro.power V.eta V.rho V.g V.Qf (Hydro.netHead V.H V.k V.Qf))} W; ",
+    s!"  ({showShort (Hydro.powerQ V.eta V.rho V.g V.Qf (Hydro.netHeadQ V.H V.k V.Qf))} W; ",
     ["one efficiency over the flows covered; real turbines lose efficiency at part flow",
       "the flow available in the river after the environmental flow"])
 

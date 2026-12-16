@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Rtd
+public import Englib.OtherEngineering.Rtd.Defs
 
 /-!
 # Resistance thermometer certificates (JSON)
@@ -28,7 +28,8 @@ Units: Ω, 1/K, K.
 
 ## Main statements
 
-* `Cert.VerifiedRtdTemperature.reads`: **the sensor is at least at the temperature claimed**.
+* `Cert.VerifiedRtdTemperature.reads` (in `Englib.Cert.OtherEngineering.RtdTemperature.Meaning`):
+  **the sensor is at least at the temperature claimed**.
 
 ## Tags
 
@@ -56,30 +57,24 @@ structure RtdTemperatureLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive `R₀` and `α`, and the temperature read at least the claim. -/
-def RtdTemperatureCheck (R0 alpha R T : ℚ) : Prop :=
-  0 < R0 ∧ 0 < alpha ∧ T ≤ Rtd.temperature R0 alpha R
+def RtdTemperatureCheck (R0 alpha R T : Rat) : Prop :=
+  0 < R0 ∧ 0 < alpha ∧ T ≤ Rtd.temperatureQ R0 alpha R
 
-instance (R0 alpha R T : ℚ) : Decidable (RtdTemperatureCheck R0 alpha R T) := by
+instance (R0 alpha R T : Rat) : Decidable (RtdTemperatureCheck R0 alpha R T) := by
   unfold RtdTemperatureCheck; infer_instance
 
 /-- A verified `rtd-temperature` certificate. -/
 structure VerifiedRtdTemperature where
   /-- Resistance at the reference (Ω). -/
-  R0 : ℚ
+  R0 : Rat
   /-- Coefficient (1/K). -/
-  alpha : ℚ
+  alpha : Rat
   /-- Resistance read (Ω). -/
-  R : ℚ
+  R : Rat
   /-- Lowest temperature claimed (K above the reference). -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
   ok : RtdTemperatureCheck R0 alpha R T
-
-/-- **The sensor is at least at the temperature claimed**, and so at any higher reading. -/
-theorem VerifiedRtdTemperature.reads (V : VerifiedRtdTemperature) {R' : ℚ} (h : V.R ≤ R') :
-    V.T ≤ Rtd.temperature V.R0 V.alpha R' := by
-  obtain ⟨hR, ha, hT⟩ := V.ok
-  exact hT.trans (Rtd.temperature_mono hR ha h)
 
 /-- Validate a raw `rtd-temperature` certificate. -/
 def verifyRtdTemperature (cert : RtdTemperatureLit) : Except String VerifiedRtdTemperature := do
@@ -94,7 +89,7 @@ def verifyRtdTemperature (cert : RtdTemperatureLit) : Except String VerifiedRtdT
     pure ⟨R0, alpha, R, T, hok⟩
   else
     unless decide (0 < R0 ∧ 0 < alpha) do throw "reference, coefficient: must be positive"
-    throw s!"temperature: {showShort (Rtd.temperature R0 alpha R)} K above the reference, less \
+    throw s!"temperature: {showShort (Rtd.temperatureQ R0 alpha R)} K above the reference, less \
       than \
       the {showShort T} claimed"
 
@@ -119,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkRtdTemperature : KindCheck := .simple fun contents => do
   let V ← verifyRtdTemperatureJson contents
   pure ("reads",
-    s!"  ({showShort (Rtd.temperature V.R0 V.alpha V.R)} K; ",
+    s!"  ({showShort (Rtd.temperatureQ V.R0 V.alpha V.R)} K; ",
     ["the linear law: over wide ranges the standard curve of the sensor's class applies",
       "lead resistance and self-heating are corrected separately"])
 

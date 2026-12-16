@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.Deposition.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Thickness (nm): rate `g` (nm/s), time `t` (s). -/
 def thickness (g t : K) : K := g * t
+
+/-- The checker's `thicknessQ` (over `ℚ`, in `Defs`) is `thickness`. -/
+theorem thicknessQ_eq (g t : ℚ) :
+    thicknessQ g t = thickness g t := rfl
 
 /-- **Longer, thicker.** -/
 theorem thickness_mono {g t t' : K} (hg : 0 ≤ g) (h : t ≤ t') : thickness g t ≤ thickness g t' :=

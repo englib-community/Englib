@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.FuelUse
+public import Englib.Automotive.FuelUse.Defs
 
 /-!
 # Engine efficiency certificates (JSON)
@@ -28,7 +28,8 @@ Units: g/kWh, MJ/kg (that is kJ/g), a fraction.
 
 ## Main statements
 
-* `Cert.VerifiedEngineEfficiency.efficiency_ge`: **the efficiency is at least the claim**, for
+* `Cert.VerifiedEngineEfficiency.efficiency_ge` (in
+  `Englib.Cert.Automotive.EngineEfficiency.Meaning`): **the efficiency is at least the claim**, for
   this consumption and any lower one.
 
 ## Tags
@@ -55,27 +56,22 @@ structure EngineEfficiencyLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive data and the efficiency at least the claim. -/
-def EngineEfficiencyCheck (b H eta : ℚ) : Prop :=
-  0 < b ∧ 0 < H ∧ eta ≤ FuelUse.efficiency b H
+def EngineEfficiencyCheck (b H eta : Rat) : Prop :=
+  0 < b ∧ 0 < H ∧ eta ≤ FuelUse.efficiencyQ b H
 
-instance (b H eta : ℚ) : Decidable (EngineEfficiencyCheck b H eta) := by
+instance (b H eta : Rat) : Decidable (EngineEfficiencyCheck b H eta) := by
   unfold EngineEfficiencyCheck; infer_instance
 
 /-- A verified `engine-efficiency` certificate. -/
 structure VerifiedEngineEfficiency where
   /-- Specific fuel consumption (g/kWh). -/
-  b : ℚ
+  b : Rat
   /-- Lower heating value (MJ/kg). -/
-  H : ℚ
+  H : Rat
   /-- Smallest efficiency claimed. -/
-  eta : ℚ
+  eta : Rat
   /-- **Proof** of the check. -/
   ok : EngineEfficiencyCheck b H eta
-
-/-- **The efficiency is at least the claim**, for this consumption and any lower one. -/
-theorem VerifiedEngineEfficiency.efficiency_ge (V : VerifiedEngineEfficiency) {b' : ℚ}
-    (hb : 0 < b') (h : b' ≤ V.b) : V.eta ≤ FuelUse.efficiency b' V.H :=
-  V.ok.2.2.trans (FuelUse.efficiency_anti hb V.ok.2.1 h)
 
 /-- Validate a raw `engine-efficiency` certificate. -/
 def verifyEngineEfficiency (c : EngineEfficiencyLit) : Except String VerifiedEngineEfficiency := do
@@ -89,7 +85,7 @@ def verifyEngineEfficiency (c : EngineEfficiencyLit) : Except String VerifiedEng
     pure ⟨b, H, eta, h⟩
   else
     unless decide (0 < b ∧ 0 < H) do throw "consumption, heatingValue: must be positive"
-    let got := FuelUse.efficiency b H
+    let got := FuelUse.efficiencyQ b H
     let need := if eta ≤ 0 then "" else
       s!" A consumption of {showShort (3600 / (eta * H))} g/kWh reaches it"
     throw s!"efficiency: {showShort (got * 100)}%, less than the {showShort (eta * 100)}% \
@@ -116,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkEngineEfficiency : KindCheck := .simple fun contents => do
   let V ← verifyEngineEfficiencyJson contents
   pure ("efficiency-ok",
-    s!"  ({showShort (FuelUse.efficiency V.b V.H * 100)}%; ",
+    s!"  ({showShort (FuelUse.efficiencyQ V.b V.H * 100)}%; ",
     ["consumption measured at one operating point",
       "lower heating value of the fuel used"])
 

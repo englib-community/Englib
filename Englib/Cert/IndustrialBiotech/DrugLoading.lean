@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Nanocarrier
+public import Englib.IndustrialBiotech.Nanocarrier.Defs
 
 /-!
 # Drug loading certificates (JSON)
@@ -27,7 +27,8 @@ Units: one mass unit; the share is a fraction.
 
 ## Main statements
 
-* `Cert.VerifiedDrugLoading.content_ge`: **the drug content is at least the claim**.
+* `Cert.VerifiedDrugLoading.content_ge` (in `Englib.Cert.IndustrialBiotech.DrugLoading.Meaning`):
+  **the drug content is at least the claim**.
 
 ## Tags
 
@@ -53,29 +54,22 @@ structure DrugLoadingLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the content at least the claim. -/
-def DrugLoadingCheck (d cm f : ℚ) : Prop :=
-  0 ≤ d ∧ 0 < cm ∧ f ≤ Nanocarrier.content d cm
+def DrugLoadingCheck (d cm f : Rat) : Prop :=
+  0 ≤ d ∧ 0 < cm ∧ f ≤ Nanocarrier.contentQ d cm
 
-instance (d cm f : ℚ) : Decidable (DrugLoadingCheck d cm f) := by
+instance (d cm f : Rat) : Decidable (DrugLoadingCheck d cm f) := by
   unfold DrugLoadingCheck; infer_instance
 
 /-- A verified `drug-loading` certificate. -/
 structure VerifiedDrugLoading where
   /-- Mass of drug loaded. -/
-  d : ℚ
+  d : Rat
   /-- Mass of carrier material. -/
-  cm : ℚ
+  cm : Rat
   /-- Smallest drug content claimed. -/
-  f : ℚ
+  f : Rat
   /-- **Proof** of the check. -/
   ok : DrugLoadingCheck d cm f
-
-/-- **The drug content is at least the claim**, with this load and any larger one; the claim is
-below 1. -/
-theorem VerifiedDrugLoading.content_ge (V : VerifiedDrugLoading) {d' : ℚ} (h : V.d ≤ d') :
-    V.f ≤ Nanocarrier.content d' V.cm ∧ V.f < 1 :=
-  ⟨V.ok.2.2.trans (Nanocarrier.content_mono V.ok.1 V.ok.2.1 h),
-    V.ok.2.2.trans_lt (Nanocarrier.content_lt_one V.ok.1 V.ok.2.1)⟩
 
 /-- Validate a raw `drug-loading` certificate. -/
 def verifyDrugLoading (cert : DrugLoadingLit) : Except String VerifiedDrugLoading := do
@@ -90,7 +84,7 @@ def verifyDrugLoading (cert : DrugLoadingLit) : Except String VerifiedDrugLoadin
   else
     unless decide (0 ≤ d) do throw "drug: must not be negative"
     unless decide (0 < cm) do throw "carrier: must be positive"
-    throw s!"content: {showShort (Nanocarrier.content d cm * 100)}% drug, less than the \
+    throw s!"content: {showShort (Nanocarrier.contentQ d cm * 100)}% drug, less than the \
       {showShort (f * 100)}% claimed"
 
 /-- Parse a JSON string and `verifyDrugLoading` it. -/
@@ -114,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkDrugLoading : KindCheck := .simple fun contents => do
   let V ← verifyDrugLoadingJson contents
   pure ("content-ok",
-    s!"  ({showShort (Nanocarrier.content V.d V.cm * 100)}% drug; ",
+    s!"  ({showShort (Nanocarrier.contentQ V.d V.cm * 100)}% drug; ",
     ["masses measured after washing off the free drug",
       "release, stability and dose are other checks; not medical advice"])
 

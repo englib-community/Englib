@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Returns.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -52,6 +53,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Compounded return over two periods. -/
 def compound (r₁ r₂ : K) : K := (1 + r₁) * (1 + r₂) - 1
+
+/-- The checker's `compoundQ` (over `ℚ`, in `Defs`) is `compound`. -/
+theorem compoundQ_eq (r₁ r₂ : ℚ) :
+    compoundQ r₁ r₂ = compound r₁ r₂ := rfl
 
 /-- **The compounded growth is at most the square of the mean growth.** -/
 theorem compound_le (r₁ r₂ : K) : 1 + compound r₁ r₂ ≤ (1 + (r₁ + r₂) / 2) ^ 2 := by

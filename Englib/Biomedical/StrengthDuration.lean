@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.StrengthDuration.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Threshold current (A): rheobase `Irh` (A), chronaxie `c` (s), pulse duration `t` (s). -/
 def current (Irh c t : K) : K := Irh * (1 + c / t)
 
+/-- The checker's `currentQ` (over `ℚ`, in `Defs`) is `current`. -/
+theorem currentQ_eq (Irh c t : ℚ) :
+    currentQ Irh c t = current Irh c t := rfl
+
 /-- Charge of the threshold pulse (C). -/
 def charge (Irh c t : K) : K := current Irh c t * t
+
+/-- The checker's `chargeQ` (over `ℚ`, in `Defs`) is `charge`. -/
+theorem chargeQ_eq (Irh c t : ℚ) :
+    chargeQ Irh c t = charge Irh c t := by simp only [chargeQ, charge, currentQ_eq]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **At the chronaxie the current is twice the rheobase.** -/

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Fracture
+public import Englib.Materials.Fracture.Defs
 
 /-!
 # Crack certificates (JSON)
@@ -29,7 +29,8 @@ covered.
 
 ## Main statements
 
-* `Cert.VerifiedCrack.intensity_le`: **the stress intensity is at most the toughness**, also for any
+* `Cert.VerifiedCrack.intensity_le` (in `Englib.Cert.Materials.Fracture.Meaning`): **the stress
+  intensity is at most the toughness**, also for any
   smaller stress or crack.
 
 ## Tags
@@ -63,12 +64,6 @@ structure VerifiedCrack where
   c : Fracture.Crack
   /-- **Proof** of the check. -/
   ok : c.Check
-
-/-- **The stress intensity is at most the toughness**, also for any smaller stress or crack. -/
-theorem VerifiedCrack.intensity_le (V : VerifiedCrack) {s a : ℝ} (hs0 : 0 ≤ s)
-    (hs : s ≤ V.c.stress) (ha0 : 0 ≤ a) (ha : a ≤ V.c.size) :
-    V.c.shape * s * √(Real.pi * a) ≤ V.c.toughness :=
-  Fracture.Crack.intensity_le V.ok hs0 hs ha0 ha
 
 /-- Validate a raw `crack` certificate. -/
 def verifyCrack (c : CrackLit) : Except String VerifiedCrack := do

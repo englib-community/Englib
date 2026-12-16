@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.Laplace
+public import Englib.Nanotechnology.Laplace.Defs
 
 /-!
 # Laplace pressure certificates (JSON)
@@ -26,7 +26,8 @@ Units: N/m, m, Pa.
 
 ## Main statements
 
-* `Cert.VerifiedLaplacePressure.within`: **the pressure jump is at most the value claimed**.
+* `Cert.VerifiedLaplacePressure.within` (in `Englib.Cert.Nanotechnology.LaplacePressure.Meaning`):
+  **the pressure jump is at most the value claimed**.
 
 ## Tags
 
@@ -52,27 +53,22 @@ structure LaplacePressureLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: tension not negative, positive radius, jump at most the claim. -/
-def LaplacePressureCheck (gam r p : ℚ) : Prop :=
-  0 ≤ gam ∧ 0 < r ∧ Laplace.pressure gam r ≤ p
+def LaplacePressureCheck (gam r p : Rat) : Prop :=
+  0 ≤ gam ∧ 0 < r ∧ Laplace.pressureQ gam r ≤ p
 
-instance (gam r p : ℚ) : Decidable (LaplacePressureCheck gam r p) := by
+instance (gam r p : Rat) : Decidable (LaplacePressureCheck gam r p) := by
   unfold LaplacePressureCheck; infer_instance
 
 /-- A verified `laplace-pressure` certificate. -/
 structure VerifiedLaplacePressure where
   /-- Surface tension (N/m). -/
-  gam : ℚ
+  gam : Rat
   /-- Radius (m). -/
-  r : ℚ
+  r : Rat
   /-- Largest pressure jump claimed (Pa). -/
-  p : ℚ
+  p : Rat
   /-- **Proof** of the check. -/
   ok : LaplacePressureCheck gam r p
-
-/-- **The pressure jump is at most the value claimed**, for this radius and any larger. -/
-theorem VerifiedLaplacePressure.within (V : VerifiedLaplacePressure) {r' : ℚ} (h : V.r ≤ r') :
-    Laplace.pressure V.gam r' ≤ V.p :=
-  (Laplace.pressure_anti V.ok.1 V.ok.2.1 h).trans V.ok.2.2
 
 /-- Validate a raw `laplace-pressure` certificate. -/
 def verifyLaplacePressure (cert : LaplacePressureLit) : Except String VerifiedLaplacePressure := do
@@ -87,7 +83,7 @@ def verifyLaplacePressure (cert : LaplacePressureLit) : Except String VerifiedLa
   else
     unless decide (0 ≤ gam) do throw "tension: must not be negative"
     unless decide (0 < r) do throw "radius: must be positive"
-    throw s!"pressure: {showShort (Laplace.pressure gam r)} Pa, above the {showShort p} Pa claimed"
+    throw s!"pressure: {showShort (Laplace.pressureQ gam r)} Pa, above the {showShort p} Pa claimed"
 
 /-- Parse a JSON string and `verifyLaplacePressure` it. -/
 def verifyLaplacePressureJson (s : String) : Except String VerifiedLaplacePressure := do
@@ -110,7 +106,7 @@ open Englib.Run Englib.Cert
 def checkLaplacePressure : KindCheck := .simple fun contents => do
   let V ← verifyLaplacePressureJson contents
   pure ("within",
-    s!"  ({showShort (Laplace.pressure V.gam V.r)} Pa; ",
+    s!"  ({showShort (Laplace.pressureQ V.gam V.r)} Pa; ",
     ["a sphere with a constant surface tension",
       "at a few nanometres the surface tension itself changes with size"])
 

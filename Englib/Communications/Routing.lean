@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Routing.Defs
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -52,46 +53,9 @@ namespace Englib
 
 namespace Routing
 
-/-- One-way links `(from, to, length)`. -/
-structure Network where
-  /-- The links. -/
-  links : List (ℕ × ℕ × ℚ)
-
 namespace Network
 
 variable (g : Network)
-
-/-- A route: links in a row, from one place to another. -/
-def IsRoute : List (ℕ × ℕ × ℚ) → ℕ → ℕ → Prop
-  | [], s, t => s = t
-  | l :: r, s, t => l ∈ g.links ∧ l.1 = s ∧ IsRoute r l.2.1 t
-
-/-- Decidability of `IsRoute`. -/
-def decIsRoute : (r : List (ℕ × ℕ × ℚ)) → (s t : ℕ) → Decidable (g.IsRoute r s t)
-  | [], s, t => inferInstanceAs (Decidable (s = t))
-  | l :: r, _, t =>
-    have := decIsRoute r l.2.1 t
-    inferInstanceAs (Decidable (_ ∧ _ ∧ _))
-
-instance decidableIsRoute (r : List (ℕ × ℕ × ℚ)) (s t : ℕ) : Decidable (g.IsRoute r s t) :=
-  g.decIsRoute r s t
-
-/-- Length of a route. -/
-def length (r : List (ℕ × ℕ × ℚ)) : ℚ := (r.map fun l => l.2.2).sum
-
-/-- Prices: no link is shorter than the difference of the prices of its ends. -/
-def Priced (p : ℕ → ℚ) : Prop := ∀ l ∈ g.links, p l.2.1 - p l.1 ≤ l.2.2
-
-instance decidablePriced (p : ℕ → ℚ) : Decidable (g.Priced p) := by
-  unfold Priced; infer_instance
-
-/-- **Exact check** of a route, with prices as a proof. -/
-def Check (r : List (ℕ × ℕ × ℚ)) (s t : ℕ) (p : ℕ → ℚ) : Prop :=
-  g.IsRoute r s t ∧ g.Priced p ∧ length r = p t - p s
-
-instance decidableCheck (r : List (ℕ × ℕ × ℚ)) (s t : ℕ) (p : ℕ → ℚ) :
-    Decidable (g.Check r s t p) := by
-  unfold Check; infer_instance
 
 variable {g}
 

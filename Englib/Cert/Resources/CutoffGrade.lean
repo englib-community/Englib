@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Mining.Cutoff
+public import Englib.Resources.Mining.Cutoff.Defs
 
 /-!
 # Cut-off grade certificates (JSON)
@@ -27,7 +27,8 @@ Units: currency per tonne, currency per unit of metal, a fraction, units of meta
 
 ## Main statements
 
-* `Cert.VerifiedCutoffGrade.pays`: **the rock pays**, at this price and any higher one.
+* `Cert.VerifiedCutoffGrade.pays` (in `Englib.Cert.Resources.CutoffGrade.Meaning`): **the rock
+  pays**, at this price and any higher one.
 
 ## Tags
 
@@ -55,31 +56,24 @@ structure CutoffGradeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive price and recovery, and the cut-off at most the grade. -/
-def CutoffGradeCheck (C P r g : ℚ) : Prop :=
-  0 ≤ C ∧ 0 < P ∧ 0 < r ∧ Cutoff.cutoff C P r ≤ g
+def CutoffGradeCheck (C P r g : Rat) : Prop :=
+  0 ≤ C ∧ 0 < P ∧ 0 < r ∧ Cutoff.cutoffQ C P r ≤ g
 
-instance (C P r g : ℚ) : Decidable (CutoffGradeCheck C P r g) := by
+instance (C P r g : Rat) : Decidable (CutoffGradeCheck C P r g) := by
   unfold CutoffGradeCheck; infer_instance
 
 /-- A verified `cutoff-grade` certificate. -/
 structure VerifiedCutoffGrade where
   /-- Processing cost per tonne. -/
-  C : ℚ
+  C : Rat
   /-- Metal price per unit. -/
-  P : ℚ
+  P : Rat
   /-- Recovery. -/
-  r : ℚ
+  r : Rat
   /-- Grade of the rock. -/
-  g : ℚ
+  g : Rat
   /-- **Proof** of the check. -/
   ok : CutoffGradeCheck C P r g
-
-/-- **The rock pays**: the profit is not negative at this price and any higher one. -/
-theorem VerifiedCutoffGrade.pays (V : VerifiedCutoffGrade) {P' : ℚ} (h : V.P ≤ P') :
-    0 ≤ Cutoff.profit V.C P' V.r V.g := by
-  obtain ⟨hC, hP, hr, hg⟩ := V.ok
-  exact (Cutoff.profit_nonneg_iff (mul_pos (hP.trans_le h) hr)).2
-    ((Cutoff.cutoff_anti hC hr hP h).trans hg)
 
 /-- Validate a raw `cutoff-grade` certificate. -/
 def verifyCutoffGrade (cert : CutoffGradeLit) : Except String VerifiedCutoffGrade := do
@@ -95,7 +89,8 @@ def verifyCutoffGrade (cert : CutoffGradeLit) : Except String VerifiedCutoffGrad
   else
     unless decide (0 ≤ C) do throw "cost: must not be negative"
     unless decide (0 < P ∧ 0 < r) do throw "price, recovery: must be positive"
-    throw s!"grade: {showShort g}, below the cut-off of {showShort (Cutoff.cutoff C P r)}. A price \
+    throw s!"grade: {showShort g}, below the cut-off of {showShort (Cutoff.cutoffQ C P r)}. A \
+      price \
       of {showShort (C / (r * g))} makes it pay"
 
 /-- Parse a JSON string and `verifyCutoffGrade` it. -/
@@ -119,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkCutoffGrade : KindCheck := .simple fun contents => do
   let V ← verifyCutoffGradeJson contents
   pure ("pays",
-    s!"  (cut-off {showShort (Cutoff.cutoff V.C V.P V.r)}; ",
+    s!"  (cut-off {showShort (Cutoff.cutoffQ V.C V.P V.r)}; ",
     ["processing cost only: mining, royalties and capital are not counted",
       "the grade and recovery of the material as delivered to the plant"])
 

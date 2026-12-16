@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.RealRate
+public import Englib.Finance.RealRate.Defs
 
 /-!
 # Real interest rate certificates (JSON)
@@ -26,7 +26,8 @@ Units: rates per period, as fractions.
 
 ## Main statements
 
-* `Cert.VerifiedRealRate.real_ge`: **the real rate is at least the claim**.
+* `Cert.VerifiedRealRate.real_ge` (in `Englib.Cert.Finance.RealRate.Meaning`): **the real rate is at
+  least the claim**.
 
 ## Tags
 
@@ -52,27 +53,22 @@ structure RealRateLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `1 + π > 0` and the real rate at least the claim. -/
-def RealRateCheck (i p r : ℚ) : Prop :=
-  0 < 1 + p ∧ r ≤ RealRate.real i p
+def RealRateCheck (i p r : Rat) : Prop :=
+  0 < 1 + p ∧ r ≤ RealRate.realQ i p
 
-instance (i p r : ℚ) : Decidable (RealRateCheck i p r) := by
+instance (i p r : Rat) : Decidable (RealRateCheck i p r) := by
   unfold RealRateCheck; infer_instance
 
 /-- A verified `real-rate` certificate. -/
 structure VerifiedRealRate where
   /-- Nominal rate. -/
-  i : ℚ
+  i : Rat
   /-- Inflation over the same period. -/
-  p : ℚ
+  p : Rat
   /-- Smallest real rate claimed. -/
-  r : ℚ
+  r : Rat
   /-- **Proof** of the check. -/
   ok : RealRateCheck i p r
-
-/-- **The real rate is at least the claim**, and Fisher's relation holds. -/
-theorem VerifiedRealRate.real_ge (V : VerifiedRealRate) :
-    V.r ≤ RealRate.real V.i V.p ∧ (1 + RealRate.real V.i V.p) * (1 + V.p) = 1 + V.i :=
-  ⟨V.ok.2, RealRate.real_mul V.ok.1⟩
 
 /-- Validate a raw `real-rate` certificate. -/
 def verifyRealRate (cert : RealRateLit) : Except String VerifiedRealRate := do
@@ -86,7 +82,7 @@ def verifyRealRate (cert : RealRateLit) : Except String VerifiedRealRate := do
     pure ⟨i, p, r, hok⟩
   else
     unless decide (0 < 1 + p) do throw "inflation: 1 + π must be positive"
-    throw s!"real rate: {showShort (RealRate.real i p * 100)}%, less than the \
+    throw s!"real rate: {showShort (RealRate.realQ i p * 100)}%, less than the \
       {showShort (r * 100)}% claimed"
 
 /-- Parse a JSON string and `verifyRealRate` it. -/
@@ -110,7 +106,7 @@ open Englib.Run Englib.Cert
 def checkRealRate : KindCheck := .simple fun contents => do
   let V ← verifyRealRateJson contents
   pure ("rate-ok",
-    s!"  (real {showShort (RealRate.real V.i V.p * 100)}%; ",
+    s!"  (real {showShort (RealRate.realQ V.i V.p * 100)}%; ",
     ["nominal rate and inflation over the same period",
       "realised and expected inflation differ: the claim is only as good as the inflation used"])
 

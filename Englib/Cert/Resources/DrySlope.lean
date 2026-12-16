@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Geomechanics.Slope
+public import Englib.Resources.Geomechanics.Slope.Defs
 
 /-!
 # Dry infinite slope certificates (JSON)
@@ -27,7 +27,8 @@ Units: kN/m³, m; gradient and friction have none.
 
 ## Main statements
 
-* `Cert.VerifiedDrySlope.stands`: **the slope stands**.
+* `Cert.VerifiedDrySlope.stands` (in `Englib.Cert.Resources.DrySlope.Meaning`): **the slope
+  stands**.
 
 ## Tags
 
@@ -55,28 +56,24 @@ structure DrySlopeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive weight, depth and gradient, and the gradient at most the friction. -/
-def DrySlopeCheck (gam z mu s : ℚ) : Prop :=
+def DrySlopeCheck (gam z mu s : Rat) : Prop :=
   0 < gam * z ∧ 0 < s ∧ s ≤ mu
 
-instance (gam z mu s : ℚ) : Decidable (DrySlopeCheck gam z mu s) := by
+instance (gam z mu s : Rat) : Decidable (DrySlopeCheck gam z mu s) := by
   unfold DrySlopeCheck; infer_instance
 
 /-- A verified `dry-slope` certificate. -/
 structure VerifiedDrySlope where
   /-- Unit weight (kN/m³). -/
-  gam : ℚ
+  gam : Rat
   /-- Depth of the slip plane (m). -/
-  z : ℚ
+  z : Rat
   /-- Friction coefficient tan φ. -/
-  mu : ℚ
+  mu : Rat
   /-- Gradient tan β. -/
-  s : ℚ
+  s : Rat
   /-- **Proof** of the check. -/
   ok : DrySlopeCheck gam z mu s
-
-/-- **The slope stands**: its safety factor is at least 1. -/
-theorem VerifiedDrySlope.stands (V : VerifiedDrySlope) : 1 ≤ Slope.safety 0 V.gam V.z V.mu V.s :=
-  (Slope.stable_iff V.ok.1 V.ok.2.1).2 V.ok.2.2
 
 /-- Validate a raw `dry-slope` certificate. -/
 def verifyDrySlope (cert : DrySlopeLit) : Except String VerifiedDrySlope := do

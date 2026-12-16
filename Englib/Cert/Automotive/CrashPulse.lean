@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.CrashPulse
+public import Englib.Automotive.CrashPulse.Defs
 
 /-!
 # Crash pulse certificates (JSON)
@@ -27,7 +27,8 @@ Units: m/s, m, m/s².
 
 ## Main statements
 
-* `Cert.VerifiedCrashPulse.gentle`: **the pulse is at most as hard as claimed**.
+* `Cert.VerifiedCrashPulse.gentle` (in `Englib.Cert.Automotive.CrashPulse.Meaning`): **the pulse is
+  at most as hard as claimed**.
 
 ## Tags
 
@@ -53,27 +54,22 @@ structure CrashPulseLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive crush and the mean deceleration at most the claim. -/
-def CrashPulseCheck (v s amax : ℚ) : Prop :=
-  0 < s ∧ CrashPulse.deceleration v s ≤ amax
+def CrashPulseCheck (v s amax : Rat) : Prop :=
+  0 < s ∧ CrashPulse.decelerationQ v s ≤ amax
 
-instance (v s amax : ℚ) : Decidable (CrashPulseCheck v s amax) := by
+instance (v s amax : Rat) : Decidable (CrashPulseCheck v s amax) := by
   unfold CrashPulseCheck; infer_instance
 
 /-- A verified `crash-pulse` certificate. -/
 structure VerifiedCrashPulse where
   /-- Impact speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Crush distance (m). -/
-  s : ℚ
+  s : Rat
   /-- Largest mean deceleration claimed (m/s²). -/
-  amax : ℚ
+  amax : Rat
   /-- **Proof** of the check. -/
   ok : CrashPulseCheck v s amax
-
-/-- **The pulse is at most as hard as claimed**, and so with any longer crush. -/
-theorem VerifiedCrashPulse.gentle (V : VerifiedCrashPulse) {s' : ℚ} (h : V.s ≤ s') :
-    CrashPulse.deceleration V.v s' ≤ V.amax :=
-  (CrashPulse.deceleration_anti V.ok.1 h).trans V.ok.2
 
 /-- Validate a raw `crash-pulse` certificate. -/
 def verifyCrashPulse (cert : CrashPulseLit) : Except String VerifiedCrashPulse := do
@@ -87,7 +83,7 @@ def verifyCrashPulse (cert : CrashPulseLit) : Except String VerifiedCrashPulse :
     pure ⟨v, s, amax, hok⟩
   else
     unless decide (0 < s) do throw "crush: must be positive"
-    throw s!"deceleration: {showShort (CrashPulse.deceleration v s)} m/s² on average, more than \
+    throw s!"deceleration: {showShort (CrashPulse.decelerationQ v s)} m/s² on average, more than \
       the \
       {showShort amax} claimed. {showShort (v ^ 2 / (2 * amax))} m of crush is enough"
 
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkCrashPulse : KindCheck := .simple fun contents => do
   let V ← verifyCrashPulseJson contents
   pure ("gentle",
-    s!"  ({showShort (CrashPulse.deceleration V.v V.s)} m/s²; ",
+    s!"  ({showShort (CrashPulse.decelerationQ V.v V.s)} m/s²; ",
     ["a mean over the crush: peaks are higher",
       "the occupant's deceleration depends on the restraints"])
 

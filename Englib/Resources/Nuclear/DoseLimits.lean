@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Nuclear.DoseLimits.Defs
 public import Englib.Core.Compliance
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -80,25 +81,12 @@ structure Calendar where
   /-- Months follow each other and none is empty. -/
   strictMono : StrictMono start
 
-/-- Readings of "`n` consecutive months". -/
-inductive Reading where
-  /-- Whole calendar months. -/
-  | calendarMonths
-  /-- From any day to the same day of the month, `n` months later. -/
-  | anyDay
-  deriving DecidableEq, Repr
-
 /-- Days `a ≤ i < b` form a period of `n` consecutive months. For `anyDay`,
 a day missing in the last month is replaced by the end of that month. -/
 def Reading.Period (cal : Calendar) (n : ℕ) : Reading → ℕ → ℕ → Prop
   | calendarMonths, a, b => ∃ k, a = cal.start k ∧ b = cal.start (k + n)
   | anyDay, a, b => ∃ k o, a = cal.start k + o ∧ a < cal.start (k + 1) ∧
       b = min (cal.start (k + n) + o) (cal.start (k + (n + 1)))
-
-/-- Months that certainly contain such a period. -/
-def Reading.span (n : ℕ) : Reading → ℕ
-  | calendarMonths => n
-  | anyDay => n + 1
 
 /-- Every period lies within `span` whole months. -/
 theorem Reading.Period.covered {cal : Calendar} {n : ℕ} {r : Reading} {a b : ℕ}
@@ -146,23 +134,6 @@ theorem BoundedBy.within {cal : Calendar} {n : ℕ} {r : Reading} {limit : ℚ} 
   exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ico_subset_Ico ha hb)
     fun i _ _ => h.1 i).trans ((h.sum_le k (r.span n)).trans (hM k))
 
-/-- Limits over consecutive months, in mSv. -/
-structure DoseLimits where
-  /-- Whole body, effective dose. -/
-  wholeBody : ℚ
-  /-- Extremities, and any 1 cm² of skin (mean), equivalent dose. -/
-  skinExtremities : ℚ
-  /-- Lens of the eye, equivalent dose. -/
-  lens : ℚ
-
-/-- Age groups. -/
-inductive AgeGroup where
-  /-- Eighteen or more. -/
-  | adult
-  /-- At least sixteen and under eighteen. -/
-  | young
-  deriving DecidableEq, Repr
-
 /-- A worker and the doses received day by day. `Area` indexes the surfaces of
 1 cm² of skin. -/
 structure Worker (Area : Type) where
@@ -193,77 +164,6 @@ def Worker.WithinLimits (n : ℕ) (r : Reading) (L : DoseLimits) (w : Worker Are
   Within w.calendar n r L.skinExtremities w.extremities ∧
   Within w.calendar n r L.lens w.lens
 
-/-- Limits, with their text and the workers they cover. -/
-structure LimitClause where
-  /-- Where the limits are written. -/
-  ref : RuleRef
-  /-- Age group covered; `none` for every worker. -/
-  group : Option AgeGroup
-  /-- The limits. -/
-  limits : DoseLimits
-
-/-- The clause covers workers of group `g`. -/
-def LimitClause.Covers (c : LimitClause) (g : AgeGroup) : Prop := ∀ x ∈ c.group, x = g
-
-instance (c : LimitClause) (g : AgeGroup) : Decidable (c.Covers g) := by
-  unfold LimitClause.Covers; infer_instance
-
-/-- Protection of the unborn child: a limit, and a duty to stay low. -/
-structure UnbornClause where
-  /-- Where the limit is written. -/
-  limitRef : RuleRef
-  /-- Where the duty is written. -/
-  dutyRef : RuleRef
-  /-- Limit (mSv) from the declaration of pregnancy to birth. -/
-  limit : ℚ
-  /-- The dose must be below the limit; otherwise it may also equal it. -/
-  strict : Bool
-
-/-- The dose `d` respects the limit. -/
-def UnbornClause.OK (u : UnbornClause) (d : ℚ) : Prop :=
-  if u.strict then d < u.limit else d ≤ u.limit
-
-instance (u : UnbornClause) (d : ℚ) : Decidable (u.OK d) := by
-  unfold UnbornClause.OK; infer_instance
-
-/-- A national regulation of worker doses. -/
-structure DoseRegulation where
-  /-- Country. -/
-  country : Country
-  /-- Name and version of the transcription. -/
-  name : String
-  /-- Length of the period of the limits, in months. -/
-  months : ℕ
-  /-- Limits. -/
-  limits : List LimitClause
-  /-- Unborn child, if regulated. -/
-  unborn : Option UnbornClause
-
-/-- An article of the French labour code. -/
-def labourCode (article edition : String) : RuleRef where
-  issuer := "République française"
-  identifier := "Code du travail"
-  edition := "version shown as of " ++ edition
-  clause := article
-  jurisdiction := .country .france
-  force := .binding
-
-/-- Regulations transcribed so far. France: R. 4451-6 speaks of any worker,
-young ones included; R. 4451-8 of those at least sixteen and under eighteen. -/
-def doseRegulations : List DoseRegulation := [
-  { country := .france
-    name := "code-travail-dose-v1"
-    months := 12
-    limits := [
-      ⟨labourCode "R. 4451-6" "2018-07-01", none, ⟨20, 500, 20⟩⟩,
-      ⟨labourCode "R. 4451-8" "2021-08-21", some .young, ⟨6, 150, 15⟩⟩]
-    unborn := some ⟨labourCode "R. 4451-7, limit" "2018-07-01",
-      labourCode "R. 4451-7, as low as reasonably possible" "2018-07-01", 1, true⟩ }]
-
-/-- The regulation of a country with this name. -/
-def DoseRegulation.find? (country name : String) : Option DoseRegulation :=
-  doseRegulations.find? fun R => R.country.code == country && R.name == name
-
 /-- Requirements on the unborn child. -/
 def UnbornClause.requirements (u : UnbornClause) (Area : Type) : List (Requirement (Worker Area)) :=
   [⟨u.limitRef, fun _ => True, fun w => ∀ d ∈ w.unborn, u.OK d⟩,
@@ -275,10 +175,6 @@ def DoseRegulation.rule (R : DoseRegulation) (Area : Type) (r : Reading) : Rule 
     R.limits.map (fun c =>
       ⟨c.ref, fun w => c.Covers w.group, Worker.WithinLimits R.months r c.limits⟩) ++
     R.unborn.toList.flatMap (UnbornClause.requirements · Area)
-
-/-- The duty that Lean cannot check. -/
-def DoseRegulation.evidence (R : DoseRegulation) : List RuleRef :=
-  R.unborn.toList.map UnbornClause.dutyRef
 
 /-- A stricter reading keeps limits. -/
 theorem Worker.WithinLimits.calendarMonths {n : ℕ} {L : DoseLimits} {w : Worker Area}
@@ -302,9 +198,6 @@ theorem DoseRegulation.anyDay_stricter (R : DoseRegulation) :
   rw [DoseRegulation.complies_iff] at h ⊢
   exact ⟨fun c hc hg => (h.1 c hc hg).calendarMonths, h.2⟩
 
-/-- Month `k` of a list of monthly totals; zero after its end. -/
-def monthly (l : List ℚ) (k : ℕ) : ℚ := l.getD k 0
-
 /-- Every `span` consecutive months of the list are within the limit. -/
 def MonthsOK (n : ℕ) (r : Reading) (limit : ℚ) (l : List ℚ) : Prop :=
   0 ≤ limit ∧ ∀ k < l.length, ∑ j ∈ Finset.range (r.span n), monthly l (k + j) ≤ limit
@@ -321,18 +214,6 @@ theorem MonthsOK.sum_le {n : ℕ} {r : Reading} {limit : ℚ} {l : List ℚ}
   · rw [Finset.sum_eq_zero fun j _ => by
       simp [monthly, List.getElem?_eq_none (show l.length ≤ k + j by omega)]]
     exact h.1
-
-/-- Monthly totals of a worker (mSv); `skin` is for the most exposed surface. -/
-structure Totals where
-  /-- Effective dose. -/
-  wholeBody : List ℚ
-  /-- Equivalent dose of the most exposed 1 cm² of skin. -/
-  skin : List ℚ
-  /-- Equivalent dose of the extremities. -/
-  extremities : List ℚ
-  /-- Equivalent dose of the lens of the eye. -/
-  lens : List ℚ
-  deriving Repr
 
 /-- The totals bound the doses of the worker: what dosimetry has to establish. -/
 def Totals.Bounds (T : Totals) (w : Worker Area) : Prop :=

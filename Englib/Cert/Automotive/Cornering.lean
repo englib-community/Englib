@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Cornering
+public import Englib.Automotive.Cornering.Defs
 
 /-!
 # Cornering certificates (JSON)
@@ -28,9 +28,11 @@ m (height of the centre of mass).
 
 ## Main statements
 
-* `Cert.VerifiedCornering.grips`: **the tyres hold**, at every lower speed and in every wider
+* `Cert.VerifiedCornering.grips` (in `Englib.Cert.Automotive.Cornering.Meaning`): **the tyres
+  hold**, at every lower speed and in every wider
   curve.
-* `Cert.VerifiedCornering.upright`: **the car does not tip**, at every lower speed.
+* `Cert.VerifiedCornering.upright` (in `Englib.Cert.Automotive.Cornering.Meaning`): **the car does
+  not tip**, at every lower speed.
 
 ## Tags
 
@@ -62,41 +64,28 @@ structure CorneringLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data, the tyres hold and the car does not tip. -/
-def CorneringCheck (μ g r v b h : ℚ) : Prop :=
-  0 ≤ μ ∧ 0 ≤ g ∧ 0 ≤ r ∧ 0 ≤ h ∧ Cornering.Grips μ g r v ∧ Cornering.Upright g r b h v
+def CorneringCheck (μ g r v b h : Rat) : Prop :=
+  0 ≤ μ ∧ 0 ≤ g ∧ 0 ≤ r ∧ 0 ≤ h ∧ Cornering.GripsQ μ g r v ∧ Cornering.UprightQ g r b h v
 
-instance (μ g r v b h : ℚ) : Decidable (CorneringCheck μ g r v b h) := by
-  unfold CorneringCheck Cornering.Grips Cornering.Upright; infer_instance
+instance (μ g r v b h : Rat) : Decidable (CorneringCheck μ g r v b h) := by
+  unfold CorneringCheck Cornering.GripsQ Cornering.UprightQ; infer_instance
 
 /-- A verified `cornering` certificate. -/
 structure VerifiedCornering where
   /-- Grip. -/
-  μ : ℚ
+  μ : Rat
   /-- Gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Radius (m). -/
-  r : ℚ
+  r : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Track (m). -/
-  b : ℚ
+  b : Rat
   /-- Height of the centre of mass (m). -/
-  h : ℚ
+  h : Rat
   /-- **Proof** of the check. -/
   ok : CorneringCheck μ g r v b h
-
-/-- **The tyres hold** at every speed `w` with `|w| ≤ |v|`, in every curve of radius at least
-`r`. -/
-theorem VerifiedCornering.grips (V : VerifiedCornering) {w r' : ℚ} (hw : w ^ 2 ≤ V.v ^ 2)
-    (hr : V.r ≤ r') : Cornering.Grips V.μ V.g r' w := by
-  obtain ⟨hμ, hg, -, -, hG, -⟩ := V.ok
-  exact (show Cornering.Grips V.μ V.g V.r w from hw.trans hG).wider (mul_nonneg hμ hg) hr
-
-/-- **The car does not tip** at every speed `w` with `|w| ≤ |v|`. -/
-theorem VerifiedCornering.upright (V : VerifiedCornering) {w : ℚ} (hw : w ^ 2 ≤ V.v ^ 2) :
-    Cornering.Upright V.g V.r V.b V.h w := by
-  obtain ⟨-, -, -, hh, -, hU⟩ := V.ok
-  exact (mul_le_mul_of_nonneg_right hw hh).trans hU
 
 /-- Validate a raw `cornering` certificate. -/
 def verifyCornering (c : CorneringLit) : Except String VerifiedCornering := do

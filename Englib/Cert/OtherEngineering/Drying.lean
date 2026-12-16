@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Drying
+public import Englib.OtherEngineering.Drying.Defs
 
 /-!
 # Drying certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg, fractions (wet basis), kg.
 
 ## Main statements
 
-* `Cert.VerifiedDrying.removed_le`: **the water removed is at most the claim**, and the dry
+* `Cert.VerifiedDrying.removed_le` (in `Englib.Cert.OtherEngineering.Drying.Meaning`): **the water
+  removed is at most the claim**, and the dry
   matter is kept.
 
 ## Tags
@@ -57,30 +58,24 @@ structure DryingLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: moistures in order below 1 and the water removed at most the claim. -/
-def DryingCheck (m w1 w2 Wmax : ℚ) : Prop :=
-  w2 ≤ w1 ∧ w1 < 1 ∧ Drying.removed m w1 w2 ≤ Wmax
+def DryingCheck (m w1 w2 Wmax : Rat) : Prop :=
+  w2 ≤ w1 ∧ w1 < 1 ∧ Drying.removedQ m w1 w2 ≤ Wmax
 
-instance (m w1 w2 Wmax : ℚ) : Decidable (DryingCheck m w1 w2 Wmax) := by
+instance (m w1 w2 Wmax : Rat) : Decidable (DryingCheck m w1 w2 Wmax) := by
   unfold DryingCheck; infer_instance
 
 /-- A verified `drying-water` certificate. -/
 structure VerifiedDrying where
   /-- Mass before drying (kg). -/
-  m : ℚ
+  m : Rat
   /-- Moisture before (wet basis). -/
-  w1 : ℚ
+  w1 : Rat
   /-- Moisture after (wet basis). -/
-  w2 : ℚ
+  w2 : Rat
   /-- Largest water claimed removed (kg). -/
-  Wmax : ℚ
+  Wmax : Rat
   /-- **Proof** of the check. -/
   ok : DryingCheck m w1 w2 Wmax
-
-/-- **The water removed is at most the claim**, and the dry matter is kept. -/
-theorem VerifiedDrying.removed_le (V : VerifiedDrying) :
-    Drying.removed V.m V.w1 V.w2 ≤ V.Wmax ∧
-      Drying.dried V.m V.w1 V.w2 * (1 - V.w2) = V.m * (1 - V.w1) :=
-  ⟨V.ok.2.2, Drying.dry_matter (by linarith [V.ok.1, V.ok.2.1])⟩
 
 /-- Validate a raw `drying-water` certificate. -/
 def verifyDrying (c : DryingLit) : Except String VerifiedDrying := do
@@ -96,7 +91,7 @@ def verifyDrying (c : DryingLit) : Except String VerifiedDrying := do
   else
     unless decide (w2 ≤ w1) do throw "moistureOut: must be at most moistureIn (drying)"
     unless decide (w1 < 1) do throw "moistureIn: must be below 1"
-    let got := Drying.removed m w1 w2
+    let got := Drying.removedQ m w1 w2
     throw s!"water: drying removes {showShort got} kg, more than the {showShort Wmax} kg claimed\
       {beyondText got Wmax}"
 
@@ -121,7 +116,7 @@ open Englib.Run Englib.Cert
 def checkDrying : KindCheck := .simple fun contents => do
   let V ← verifyDryingJson contents
   pure ("water-ok",
-    s!"  ({showShort (Drying.removed V.m V.w1 V.w2)} kg of water; ",
+    s!"  ({showShort (Drying.removedQ V.m V.w1 V.w2)} kg of water; ",
     ["moisture on a wet basis; no dry matter lost (dust, breakage)",
       "the energy and time of drying are other checks"])
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.Langmuir
+public import Englib.EnvironmentalBiotech.Langmuir.Defs
 
 /-!
 # Biosorption uptake certificates (JSON)
@@ -28,7 +28,8 @@ Units: mg/g, L/mg, mg/L.
 
 ## Main statements
 
-* `Cert.VerifiedLangmuirUptake.holds`: **the sorbent holds at least the uptake claimed**.
+* `Cert.VerifiedLangmuirUptake.holds` (in `Englib.Cert.EnvironmentalBiotech.Langmuir.Meaning`):
+  **the sorbent holds at least the uptake claimed**.
 
 ## Tags
 
@@ -56,32 +57,24 @@ structure LangmuirUptakeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive data and the uptake at least the claim. -/
-def LangmuirUptakeCheck (qm b C q : ℚ) : Prop :=
-  0 ≤ qm ∧ 0 ≤ b ∧ 0 ≤ C ∧ q ≤ Langmuir.uptake qm b C
+def LangmuirUptakeCheck (qm b C q : Rat) : Prop :=
+  0 ≤ qm ∧ 0 ≤ b ∧ 0 ≤ C ∧ q ≤ Langmuir.uptakeQ qm b C
 
-instance (qm b C q : ℚ) : Decidable (LangmuirUptakeCheck qm b C q) := by
+instance (qm b C q : Rat) : Decidable (LangmuirUptakeCheck qm b C q) := by
   unfold LangmuirUptakeCheck; infer_instance
 
 /-- A verified `langmuir-uptake` certificate. -/
 structure VerifiedLangmuirUptake where
   /-- Capacity (mg/g). -/
-  qm : ℚ
+  qm : Rat
   /-- Affinity (L/mg). -/
-  b : ℚ
+  b : Rat
   /-- Concentration (mg/L). -/
-  C : ℚ
+  C : Rat
   /-- Smallest uptake claimed (mg/g). -/
-  q : ℚ
+  q : Rat
   /-- **Proof** of the check. -/
   ok : LangmuirUptakeCheck qm b C q
-
-/-- **The sorbent holds at least the uptake claimed** at this concentration and any higher, and the
-claim is at most the capacity. -/
-theorem VerifiedLangmuirUptake.holds (V : VerifiedLangmuirUptake) {c : ℚ} (h : V.C ≤ c) :
-    V.q ≤ Langmuir.uptake V.qm V.b c ∧ V.q ≤ V.qm := by
-  obtain ⟨hq, hb, hC, hle⟩ := V.ok
-  exact ⟨hle.trans (Langmuir.uptake_mono hq hb hC h),
-    hle.trans (Langmuir.uptake_le hq (mul_nonneg hb hC))⟩
 
 /-- Validate a raw `langmuir-uptake` certificate. -/
 def verifyLangmuirUptake (cert : LangmuirUptakeLit) : Except String VerifiedLangmuirUptake := do
@@ -97,7 +90,7 @@ def verifyLangmuirUptake (cert : LangmuirUptakeLit) : Except String VerifiedLang
   else
     unless decide (0 ≤ qm ∧ 0 ≤ b ∧ 0 ≤ C) do
       throw "capacity, affinity, concentration: must not be negative"
-    throw s!"uptake: {showShort (Langmuir.uptake qm b C)} mg/g, less than the {showShort q} \
+    throw s!"uptake: {showShort (Langmuir.uptakeQ qm b C)} mg/g, less than the {showShort q} \
       claimed. \
       The capacity is {showShort qm}"
 
@@ -122,7 +115,7 @@ open Englib.Run Englib.Cert
 def checkLangmuirUptake : KindCheck := .simple fun contents => do
   let V ← verifyLangmuirUptakeJson contents
   pure ("holds",
-    s!"  ({showShort (Langmuir.uptake V.qm V.b V.C)} mg/g; ",
+    s!"  ({showShort (Langmuir.uptakeQ V.qm V.b V.C)} mg/g; ",
     ["equilibrium on one kind of site: kinetics and competing ions are other checks",
       "the constants fitted to tests on this sorbent and solution"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Regen.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Energy returned (J): efficiency `η`, mass `m` (kg), speeds `v₁ ≥ v₂` (m/s). -/
 def recovered (η m v₁ v₂ : K) : K := η * (m * (v₁ ^ 2 - v₂ ^ 2) / 2)
+
+/-- The checker's `recoveredQ` (over `ℚ`, in `Defs`) is `recovered`. -/
+theorem recoveredQ_eq (η m v₁ v₂ : ℚ) :
+    recoveredQ η m v₁ v₂ = recovered η m v₁ v₂ := rfl
 
 /-- **Never more than the kinetic energy released.** -/
 theorem recovered_le {η m v₁ v₂ : K} (hη : η ≤ 1) (hE : 0 ≤ m * (v₁ ^ 2 - v₂ ^ 2) / 2) :

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.EclipseBattery
+public import Englib.Aerospace.EclipseBattery.Defs
 
 /-!
 # Eclipse battery certificates (JSON)
@@ -27,7 +27,8 @@ Units: W, h, Wh; depth and efficiency are fractions.
 
 ## Main statements
 
-* `Cert.VerifiedEclipseBattery.covers`: **the battery holds the energy needed**.
+* `Cert.VerifiedEclipseBattery.covers` (in `Englib.Cert.Aerospace.EclipseBattery.Meaning`): **the
+  battery holds the energy needed**.
 
 ## Tags
 
@@ -57,31 +58,26 @@ structure EclipseBatteryLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive depth and efficiency and `P t ≤ d η C`. -/
-def EclipseBatteryCheck (P t d eta C : ℚ) : Prop :=
+def EclipseBatteryCheck (P t d eta C : Rat) : Prop :=
   0 < d ∧ 0 < eta ∧ P * t ≤ d * eta * C
 
-instance (P t d eta C : ℚ) : Decidable (EclipseBatteryCheck P t d eta C) := by
+instance (P t d eta C : Rat) : Decidable (EclipseBatteryCheck P t d eta C) := by
   unfold EclipseBatteryCheck; infer_instance
 
 /-- A verified `eclipse-battery` certificate. -/
 structure VerifiedEclipseBattery where
   /-- Load in eclipse (W). -/
-  P : ℚ
+  P : Rat
   /-- Eclipse duration (h). -/
-  t : ℚ
+  t : Rat
   /-- Largest depth of discharge allowed. -/
-  d : ℚ
+  d : Rat
   /-- Discharge efficiency. -/
-  eta : ℚ
+  eta : Rat
   /-- Battery energy (Wh). -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : EclipseBatteryCheck P t d eta C
-
-/-- **The battery holds the energy needed.** -/
-theorem VerifiedEclipseBattery.covers (V : VerifiedEclipseBattery) :
-    EclipseBattery.needed V.P V.t V.d V.eta ≤ V.C :=
-  (EclipseBattery.covers_iff V.ok.1 V.ok.2.1).2 V.ok.2.2
 
 /-- Validate a raw `eclipse-battery` certificate. -/
 def verifyEclipseBattery (cert : EclipseBatteryLit) : Except String VerifiedEclipseBattery := do
@@ -97,7 +93,7 @@ def verifyEclipseBattery (cert : EclipseBatteryLit) : Except String VerifiedEcli
     pure ⟨P, t, d, eta, C, hok⟩
   else
     unless decide (0 < d ∧ 0 < eta) do throw "depth, efficiency: must be positive"
-    throw s!"battery: {showShort (EclipseBattery.needed P t d eta)} Wh needed, more than the \
+    throw s!"battery: {showShort (EclipseBattery.neededQ P t d eta)} Wh needed, more than the \
       {showShort C} Wh it holds"
 
 /-- Parse a JSON string and `verifyEclipseBattery` it. -/
@@ -121,7 +117,7 @@ open Englib.Run Englib.Cert
 def checkEclipseBattery : KindCheck := .simple fun contents => do
   let V ← verifyEclipseBatteryJson contents
   pure ("covers",
-    s!"  ({showShort (EclipseBattery.needed V.P V.t V.d V.eta)} Wh needed; ",
+    s!"  ({showShort (EclipseBattery.neededQ V.P V.t V.d V.eta)} Wh needed; ",
     ["one eclipse at a constant load; ageing reduces the capacity over the mission",
       "the depth allowed comes from the battery's cycle-life data"])
 

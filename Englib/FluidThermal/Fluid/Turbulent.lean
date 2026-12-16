@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Fluid.Turbulent.Defs
 public import Englib.Core.Validity
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Ring.Rat
@@ -63,6 +64,10 @@ variable {K : Type} [Field K]
 /-- Head loss: friction factor `f`, length `L`, diameter `D`, mean speed `V`, gravity `g`. -/
 def headLoss (f L D V g : K) : K := f * (L / D) * (V ^ 2 / (2 * g))
 
+/-- The checker's `headLossQ` (over `ℚ`, in `Defs`) is `headLoss`. -/
+theorem headLossQ_eq (f L D V g : ℚ) :
+    headLossQ f L D V g = headLoss f L D V g := rfl
+
 /-- **More friction or more speed, more loss.** -/
 theorem headLoss_mono [LinearOrder K] [IsStrictOrderedRing K] {f f' L D V V' g : K}
     (hf : 0 ≤ f) (hff : f ≤ f') (hL : 0 ≤ L) (hD : 0 < D) (hV : 0 ≤ V) (hVV : V ≤ V')
@@ -82,53 +87,9 @@ theorem diameter_fifth {f L D Q c g : K} (hD : D ≠ 0) (hc : c ≠ 0) (hg : g �
   field_simp
   ring
 
-/-- A pipe with turbulent flow, in consistent units. -/
-structure TurbulentPipe where
-  /-- Upper bound of the friction factor, from tests. -/
-  friction : ℚ
-  /-- Length. -/
-  length : ℚ
-  /-- Diameter. -/
-  diameter : ℚ
-  /-- Size of the bumps of the wall. -/
-  roughness : ℚ
-  /-- Mean speed. -/
-  speed : ℚ
-  /-- Kinematic viscosity. -/
-  viscosity : ℚ
-  /-- Gravity. -/
-  gravity : ℚ
-  /-- Largest allowed head loss. -/
-  allowed : ℚ
-
 namespace TurbulentPipe
 
 variable (p : TurbulentPipe)
-
-/-- Reynolds number. -/
-def reynolds : ℚ := p.speed * p.diameter / p.viscosity
-
-/-- Relative roughness. -/
-def relativeRoughness : ℚ := p.roughness / p.diameter
-
-/-- Conditions of use, computed from the data. -/
-def use (others : Validity.Point) : Validity.Point :=
-  ("reynolds", p.reynolds) :: ("roughness", p.relativeRoughness) :: others
-
-/-- Physically meaningful data. -/
-def Sound : Prop :=
-  0 ≤ p.friction ∧ 0 ≤ p.length ∧ 0 < p.diameter ∧ 0 ≤ p.roughness ∧ 0 < p.speed ∧
-    0 < p.viscosity ∧ 0 < p.gravity
-
-instance decidableSound : Decidable p.Sound := by unfold Sound; infer_instance
-
-/-- **Exact check**, inside the tests. -/
-def Check (tests : List Validity.Point) (others : Validity.Point) : Prop :=
-  Validity.InHull tests (p.use others) ∧ p.Sound ∧
-    headLoss p.friction p.length p.diameter p.speed p.gravity ≤ p.allowed
-
-instance decidableCheck (tests : List Validity.Point) (others : Validity.Point) :
-    Decidable (p.Check tests others) := by unfold Check; infer_instance
 
 variable {p} {tests : List Validity.Point} {others : Validity.Point}
 

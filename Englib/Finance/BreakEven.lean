@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.BreakEven.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,8 +57,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Profit. -/
 def profit (q p v F : K) : K := q * (p - v) - F
 
+/-- The checker's `profitQ` (over `ℚ`, in `Defs`) is `profit`. -/
+theorem profitQ_eq (q p v F : ℚ) :
+    profitQ q p v F = profit q p v F := rfl
+
 /-- Break-even quantity. -/
 def quantity (p v F : K) : K := F / (p - v)
+
+/-- The checker's `quantityQ` (over `ℚ`, in `Defs`) is `quantity`. -/
+theorem quantityQ_eq (p v F : ℚ) :
+    quantityQ p v F = quantity p v F := rfl
 
 /-- **No loss exactly from the break-even quantity on.** -/
 theorem profit_nonneg_iff {q p v F : K} (h : v < p) : 0 ≤ profit q p v F ↔ quantity p v F ≤ q := by

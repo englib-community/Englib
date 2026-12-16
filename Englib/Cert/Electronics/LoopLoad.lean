@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.CurrentLoop
+public import Englib.Electronics.CurrentLoop.Defs
 
 /-!
 # Current loop load certificates (JSON)
@@ -27,7 +27,8 @@ Units: V, mA, kΩ.
 
 ## Main statements
 
-* `Cert.VerifiedLoopLoad.drop_le`: **the loop drops at most what the supply leaves the
+* `Cert.VerifiedLoopLoad.drop_le` (in `Englib.Cert.Electronics.LoopLoad.Meaning`): **the loop drops
+  at most what the supply leaves the
   transmitter**.
 
 ## Tags
@@ -56,28 +57,24 @@ structure LoopLoadLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive current and the loop at most the largest load. -/
-def LoopLoadCheck (Vs Vmin I1 R : ℚ) : Prop :=
-  0 < I1 ∧ R ≤ CurrentLoop.maxLoad Vs Vmin I1
+def LoopLoadCheck (Vs Vmin I1 R : Rat) : Prop :=
+  0 < I1 ∧ R ≤ CurrentLoop.maxLoadQ Vs Vmin I1
 
-instance (Vs Vmin I1 R : ℚ) : Decidable (LoopLoadCheck Vs Vmin I1 R) := by
+instance (Vs Vmin I1 R : Rat) : Decidable (LoopLoadCheck Vs Vmin I1 R) := by
   unfold LoopLoadCheck; infer_instance
 
 /-- A verified `loop-load` certificate. -/
 structure VerifiedLoopLoad where
   /-- Supply voltage (V). -/
-  Vs : ℚ
+  Vs : Rat
   /-- Least transmitter voltage (V). -/
-  Vmin : ℚ
+  Vmin : Rat
   /-- Full-scale current (mA). -/
-  I1 : ℚ
+  I1 : Rat
   /-- Loop resistance (kΩ). -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
   ok : LoopLoadCheck Vs Vmin I1 R
-
-/-- **The loop drops at most what the supply leaves the transmitter** at full scale. -/
-theorem VerifiedLoopLoad.drop_le (V : VerifiedLoopLoad) : V.R * V.I1 ≤ V.Vs - V.Vmin :=
-  CurrentLoop.drop_le V.ok.1 V.ok.2
 
 /-- Validate a raw `loop-load` certificate. -/
 def verifyLoopLoad (cert : LoopLoadLit) : Except String VerifiedLoopLoad := do
@@ -92,7 +89,8 @@ def verifyLoopLoad (cert : LoopLoadLit) : Except String VerifiedLoopLoad := do
     pure ⟨Vs, Vmin, I1, R, hok⟩
   else
     unless decide (0 < I1) do throw "fullCurrent: must be positive"
-    throw s!"loop: {showShort R} kΩ, more than the {showShort (CurrentLoop.maxLoad Vs Vmin I1)} kΩ \
+    throw s!"loop: {showShort R} kΩ, more than the \
+      {showShort (CurrentLoop.maxLoadQ Vs Vmin I1)} kΩ \
       the supply can drive at {showShort I1} mA"
 
 /-- Parse a JSON string and `verifyLoopLoad` it. -/
@@ -116,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkLoopLoad : KindCheck := .simple fun contents => do
   let V ← verifyLoopLoadJson contents
   pure ("load-ok",
-    s!"  (largest {showShort (CurrentLoop.maxLoad V.Vs V.Vmin V.I1)} kΩ; ",
+    s!"  (largest {showShort (CurrentLoop.maxLoadQ V.Vs V.Vmin V.I1)} kΩ; ",
     ["the loop resistance includes wiring, receivers and barriers",
       "the full-scale current covers the over-range and alarm currents used"])
 

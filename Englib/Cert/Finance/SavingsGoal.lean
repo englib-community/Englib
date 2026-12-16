@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Savings
+public import Englib.Finance.Savings.Defs
 
 /-!
 # Savings goal certificates (JSON)
@@ -27,7 +27,8 @@ Units: one currency for the sum and the goal; the rate per period is a fraction.
 
 ## Main statements
 
-* `Cert.VerifiedSavingsGoal.reached`: **the goal is reached**, at this rate and any higher one.
+* `Cert.VerifiedSavingsGoal.reached` (in `Englib.Cert.Finance.SavingsGoal.Meaning`): **the goal is
+  reached**, at this rate and any higher one.
 
 ## Tags
 
@@ -55,29 +56,24 @@ structure SavingsGoalLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `goal ≤ P (1 + r)ⁿ`. -/
-def SavingsGoalCheck (P r : ℚ) (n : ℕ) (goal : ℚ) : Prop :=
-  0 ≤ P ∧ 0 ≤ r ∧ goal ≤ Savings.compound P r n
+def SavingsGoalCheck (P r : Rat) (n : Nat) (goal : Rat) : Prop :=
+  0 ≤ P ∧ 0 ≤ r ∧ goal ≤ Savings.compoundQ P r n
 
-instance (P r : ℚ) (n : ℕ) (goal : ℚ) : Decidable (SavingsGoalCheck P r n goal) := by
+instance (P r : Rat) (n : Nat) (goal : Rat) : Decidable (SavingsGoalCheck P r n goal) := by
   unfold SavingsGoalCheck; infer_instance
 
 /-- A verified `savings-goal` certificate. -/
 structure VerifiedSavingsGoal where
   /-- Sum invested. -/
-  P : ℚ
+  P : Rat
   /-- Rate per period. -/
-  r : ℚ
+  r : Rat
   /-- Number of periods. -/
-  n : ℕ
+  n : Nat
   /-- Goal. -/
-  goal : ℚ
+  goal : Rat
   /-- **Proof** of the check. -/
   ok : SavingsGoalCheck P r n goal
-
-/-- **The goal is reached**, at this rate and any higher one. -/
-theorem VerifiedSavingsGoal.reached (V : VerifiedSavingsGoal) {r' : ℚ} (h : V.r ≤ r') :
-    V.goal ≤ Savings.compound V.P r' V.n :=
-  V.ok.2.2.trans (Savings.compound_mono V.ok.1 V.ok.2.1 h V.n)
 
 /-- Validate a raw `savings-goal` certificate. -/
 def verifySavingsGoal (c : SavingsGoalLit) : Except String VerifiedSavingsGoal := do
@@ -92,7 +88,7 @@ def verifySavingsGoal (c : SavingsGoalLit) : Except String VerifiedSavingsGoal :
     pure ⟨P, r, n, goal, h⟩
   else
     unless decide (0 ≤ P ∧ 0 ≤ r) do throw "principal, rate: must not be negative"
-    let got := Savings.compound P r n
+    let got := Savings.compoundQ P r n
     throw s!"savings: {showShort got} after {n} periods, short of the goal of {showShort goal}\
       {beyondText got goal}"
 
@@ -117,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkSavingsGoal : KindCheck := .simple fun contents => do
   let V ← verifySavingsGoalJson contents
   pure ("goal-reached",
-    s!"  ({showShort (Savings.compound V.P V.r V.n)} after {V.n} periods; ",
+    s!"  ({showShort (Savings.compoundQ V.P V.r V.n)} after {V.n} periods; ",
     ["a constant rate, compounded each period, with no fees or taxes",
       "no withdrawals or further deposits"])
 

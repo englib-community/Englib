@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Seismic.Storeys.Defs
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -81,19 +82,6 @@ theorem Balanced.shear_eq {K : Type} [Field K] {n : ℕ} {F V : ℕ → K} (h : 
     have e : i + 1 + k = i + (k + 1) := by omega
     have := ih (i := i + 1) (by rw [e]; exact h) (by omega)
     rwa [e] at this
-
-/-- Building pushed sideways. -/
-structure Building where
-  /-- Number of floors. -/
-  floors : ℕ
-  /-- Side force on each floor. -/
-  force : ℕ → ℚ
-  /-- Side stiffness of each storey. -/
-  stiffness : ℕ → ℚ
-  /-- Side strength of each storey. -/
-  strength : ℕ → ℚ
-  /-- Largest allowed drift of each storey. -/
-  drift : ℕ → ℚ
 
 namespace Building
 

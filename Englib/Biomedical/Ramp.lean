@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.Ramp.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Shortest run (m) for the rise `h` (m) and the largest slope `s`. -/
 def minRun (h s : K) : K := h / s
+
+/-- The checker's `minRunQ` (over `ℚ`, in `Defs`) is `minRun`. -/
+theorem minRunQ_eq (h s : ℚ) :
+    minRunQ h s = minRun h s := rfl
 
 /-- **The slope is within `s` exactly when the run is at least `minRun h s`.** -/
 theorem slope_ok_iff {h s L : K} (hs : 0 < s) (hL : 0 < L) : h / L ≤ s ↔ minRun h s ≤ L := by

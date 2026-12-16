@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Tractive
+public import Englib.OtherEngineering.Tractive.Defs
 
 /-!
 # Drawbar power certificates (JSON)
@@ -27,7 +27,8 @@ Units: N, m/s, W.
 
 ## Main statements
 
-* `Cert.VerifiedDrawbarPower.enough`: **the engine is enough**.
+* `Cert.VerifiedDrawbarPower.enough` (in `Englib.Cert.OtherEngineering.DrawbarPower.Meaning`): **the
+  engine is enough**.
 
 ## Tags
 
@@ -55,30 +56,24 @@ structure DrawbarPowerLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: drawbar power not negative, `0 < η ≤ 1` and the engine power needed at most `P`. -/
-def DrawbarPowerCheck (F v eta P : ℚ) : Prop :=
-  0 ≤ Tractive.drawbar F v ∧ 0 < eta ∧ eta ≤ 1 ∧ Tractive.engine F v eta ≤ P
+def DrawbarPowerCheck (F v eta P : Rat) : Prop :=
+  0 ≤ Tractive.drawbarQ F v ∧ 0 < eta ∧ eta ≤ 1 ∧ Tractive.engineQ F v eta ≤ P
 
-instance (F v eta P : ℚ) : Decidable (DrawbarPowerCheck F v eta P) := by
+instance (F v eta P : Rat) : Decidable (DrawbarPowerCheck F v eta P) := by
   unfold DrawbarPowerCheck; infer_instance
 
 /-- A verified `drawbar-power` certificate. -/
 structure VerifiedDrawbarPower where
   /-- Drawbar force (N). -/
-  F : ℚ
+  F : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Tractive efficiency. -/
-  eta : ℚ
+  eta : Rat
   /-- Engine power available (W). -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : DrawbarPowerCheck F v eta P
-
-/-- **The engine is enough**, and so is the drawbar power it delivers. -/
-theorem VerifiedDrawbarPower.enough (V : VerifiedDrawbarPower) :
-    Tractive.engine V.F V.v V.eta ≤ V.P ∧ Tractive.drawbar V.F V.v ≤ V.P := by
-  obtain ⟨hP, hη, h1, hle⟩ := V.ok
-  exact ⟨hle, (Tractive.drawbar_le_engine hP hη h1).trans hle⟩
 
 /-- Validate a raw `drawbar-power` certificate. -/
 def verifyDrawbarPower (cert : DrawbarPowerLit) : Except String VerifiedDrawbarPower := do
@@ -92,9 +87,9 @@ def verifyDrawbarPower (cert : DrawbarPowerLit) : Except String VerifiedDrawbarP
   if hok : DrawbarPowerCheck F v eta P then
     pure ⟨F, v, eta, P, hok⟩
   else
-    unless decide (0 ≤ Tractive.drawbar F v) do throw "force, speed: power must not be negative"
+    unless decide (0 ≤ Tractive.drawbarQ F v) do throw "force, speed: power must not be negative"
     unless decide (0 < eta ∧ eta ≤ 1) do throw "efficiency: between 0 and 1"
-    throw s!"power: {showShort (Tractive.engine F v eta)} W needed, more than the {showShort P} W \
+    throw s!"power: {showShort (Tractive.engineQ F v eta)} W needed, more than the {showShort P} W \
       available"
 
 /-- Parse a JSON string and `verifyDrawbarPower` it. -/
@@ -118,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkDrawbarPower : KindCheck := .simple fun contents => do
   let V ← verifyDrawbarPowerJson contents
   pure ("enough",
-    s!"  ({showShort (Tractive.engine V.F V.v V.eta)} W needed; ",
+    s!"  ({showShort (Tractive.engineQ V.F V.v V.eta)} W needed; ",
     ["steady pull on level ground",
       "the tractive efficiency depends on soil and tyres"])
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Geotech.EarthPressure
+public import Englib.Civil.Geotech.EarthPressure.Defs
 
 /-!
 # Retaining wall certificates (JSON)
@@ -29,7 +29,8 @@ behind the wall, surcharges and earthquakes are not checked.
 
 ## Main statements
 
-* `Cert.VerifiedRetainingWall.stable`: **the wall neither slides nor tips over**, for any earth
+* `Cert.VerifiedRetainingWall.stable` (in `Englib.Cert.Civil.Geotech.EarthPressure.Meaning`): **the
+  wall neither slides nor tips over**, for any earth
   pressure coefficient up to `k`.
 
 ## Tags
@@ -69,13 +70,6 @@ structure VerifiedRetainingWall where
   w : Geotech.Wall
   /-- **Proof** of the check. -/
   ok : w.Check
-
-/-- **The wall neither slides nor tips over**, for any earth pressure coefficient up to `k`. -/
-theorem VerifiedRetainingWall.stable (V : VerifiedRetainingWall) {k : ℚ} (hk0 : 0 ≤ k)
-    (hk : k ≤ V.w.k) :
-    k * V.w.soil * V.w.height ^ 2 / 2 ≤ V.w.friction * V.w.weight ∧
-      k * V.w.soil * V.w.height ^ 2 / 2 * (V.w.height / 3) ≤ V.w.weight * V.w.arm :=
-  ⟨Geotech.Wall.no_sliding V.ok hk0 hk, Geotech.Wall.no_overturning V.ok hk0 hk⟩
 
 /-- Validate a raw `retaining-wall` certificate. -/
 def verifyRetainingWall (c : RetainingWallLit) : Except String VerifiedRetainingWall := do

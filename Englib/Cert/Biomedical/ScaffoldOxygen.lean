@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.ScaffoldOxygen
+public import Englib.Biomedical.ScaffoldOxygen.Defs
 
 /-!
 # Scaffold certificates (JSON)
@@ -27,7 +27,8 @@ m (thickness). Steady state, constant consumption, far face sealed.
 
 ## Main statements
 
-* `Cert.VerifiedScaffold.oxygen_everywhere`: **the oxygen level is not negative at any depth**.
+* `Cert.VerifiedScaffold.oxygen_everywhere` (in `Englib.Cert.Biomedical.ScaffoldOxygen.Meaning`):
+  **the oxygen level is not negative at any depth**.
 
 ## Tags
 
@@ -57,25 +58,20 @@ structure ScaffoldLit where
 /-- A verified `scaffold` certificate. -/
 structure VerifiedScaffold where
   /-- Oxygen level at the open face. -/
-  C₀ : ℚ
+  C₀ : Rat
   /-- Consumption rate. -/
-  Q : ℚ
+  Q : Rat
   /-- Diffusivity. -/
-  D : ℚ
+  D : Rat
   /-- Thickness. -/
-  L : ℚ
+  L : Rat
   /-- **Proof** of the check. -/
   ok : 0 < Q ∧ 0 < D ∧ L ^ 2 ≤ 2 * D * C₀ / Q
-
-/-- **The oxygen level is not negative at any depth.** -/
-theorem VerifiedScaffold.oxygen_everywhere (V : VerifiedScaffold) (x : ℚ) :
-    0 ≤ ScaffoldOxygen.level V.C₀ V.Q V.D V.L x :=
-  (ScaffoldOxygen.all_nonneg_iff V.ok.1 V.ok.2.1).2 V.ok.2.2 x
 
 /-- How many times the oxygen the cells use exceeds what diffusion brings to the middle
 (`L² Q / (2 D C₀)`, at most 1 to pass), as a function of thickness, consumption, diffusivity
 and surface oxygen, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def scaffoldModel (C₀ Q D L : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+def scaffoldModel (C₀ Q D L : Rat) : (Array Rat → Rat) × Array (String × Rat) :=
   (fun xs => xs.getD 0 0 ^ 2 * xs.getD 1 0 / (2 * xs.getD 2 0 * xs.getD 3 0),
     #[("thickness", L), ("oxygen use", Q), ("diffusivity", D), ("oxygen at the surface", C₀)])
 

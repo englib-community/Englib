@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.BatteryPack
+public import Englib.Chemical.BatteryPack.Defs
 
 /-!
 # Battery pack certificates (JSON)
@@ -28,7 +28,8 @@ Units: V, Ah, A, Wh, hours.
 
 ## Main statements
 
-* `Cert.VerifiedBatteryPack.holds`: **the pack holds the energy and runs the time claimed**.
+* `Cert.VerifiedBatteryPack.holds` (in `Englib.Cert.Chemical.BatteryPack.Meaning`): **the pack holds
+  the energy and runs the time claimed**.
 
 ## Tags
 
@@ -62,36 +63,30 @@ structure BatteryPackLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive current, the energy and the time at least the claims. -/
-def BatteryPackCheck (s p : ℕ) (v cap I E hrs : ℚ) : Prop :=
-  0 < I ∧ E ≤ BatteryPack.energy s p v cap ∧ hrs ≤ BatteryPack.runtime p cap I
+def BatteryPackCheck (s p : Nat) (v cap I E hrs : Rat) : Prop :=
+  0 < I ∧ E ≤ BatteryPack.energyQ s p v cap ∧ hrs ≤ BatteryPack.runtimeQ p cap I
 
-instance (s p : ℕ) (v cap I E hrs : ℚ) : Decidable (BatteryPackCheck s p v cap I E hrs) := by
+instance (s p : Nat) (v cap I E hrs : Rat) : Decidable (BatteryPackCheck s p v cap I E hrs) := by
   unfold BatteryPackCheck; infer_instance
 
 /-- A verified `battery-pack` certificate. -/
 structure VerifiedBatteryPack where
   /-- Cells in series. -/
-  s : ℕ
+  s : Nat
   /-- Strings in parallel. -/
-  p : ℕ
+  p : Nat
   /-- Nominal voltage of one cell (V). -/
-  v : ℚ
+  v : Rat
   /-- Capacity of one cell (Ah). -/
-  cap : ℚ
+  cap : Rat
   /-- Current drawn (A). -/
-  I : ℚ
+  I : Rat
   /-- Smallest energy claimed (Wh). -/
-  E : ℚ
+  E : Rat
   /-- Shortest running time claimed (h). -/
-  hrs : ℚ
+  hrs : Rat
   /-- **Proof** of the check. -/
   ok : BatteryPackCheck s p v cap I E hrs
-
-/-- **The pack holds the energy and runs the time claimed**; the energy is the number of cells times
-the energy of one. -/
-theorem VerifiedBatteryPack.holds (V : VerifiedBatteryPack) :
-    V.E ≤ ((V.s * V.p : ℕ) : ℚ) * (V.v * V.cap) ∧ V.hrs ≤ BatteryPack.runtime V.p V.cap V.I :=
-  ⟨BatteryPack.energy_eq V.s V.p V.v V.cap ▸ V.ok.2.1, V.ok.2.2⟩
 
 /-- Validate a raw `battery-pack` certificate. -/
 def verifyBatteryPack (cert : BatteryPackLit) : Except String VerifiedBatteryPack := do
@@ -110,10 +105,10 @@ def verifyBatteryPack (cert : BatteryPackLit) : Except String VerifiedBatteryPac
     pure ⟨s, p, v, cap, I, E, hrs, hok⟩
   else
     unless decide (0 < I) do throw "current: must be positive"
-    unless decide (E ≤ BatteryPack.energy s p v cap) do
-      throw s!"energy: {showShort (BatteryPack.energy s p v cap)} Wh, less than the {showShort E} \
+    unless decide (E ≤ BatteryPack.energyQ s p v cap) do
+      throw s!"energy: {showShort (BatteryPack.energyQ s p v cap)} Wh, less than the {showShort E} \
         claimed"
-    throw s!"time: {showShort (BatteryPack.runtime p cap I)} h at {showShort I} A, less than the \
+    throw s!"time: {showShort (BatteryPack.runtimeQ p cap I)} h at {showShort I} A, less than the \
       {showShort hrs} h claimed"
 
 /-- Parse a JSON string and `verifyBatteryPack` it. -/
@@ -137,7 +132,7 @@ open Englib.Run Englib.Cert
 def checkBatteryPack : KindCheck := .simple fun contents => do
   let V ← verifyBatteryPackJson contents
   pure ("pack-ok",
-    s!"  ({showShort (BatteryPack.energy V.s V.p V.v V.cap)} Wh; ",
+    s!"  ({showShort (BatteryPack.energyQ V.s V.p V.v V.cap)} Wh; ",
     ["nominal voltage and capacity: both fall with the current, the temperature and age",
       "balanced cells; the usable share of the capacity is another check"])
 

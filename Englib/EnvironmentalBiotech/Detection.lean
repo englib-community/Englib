@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Detection.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Signal at the concentration `c`. -/
 def signal (blank m c : K) : K := blank + m * c
 
+/-- The checker's `signalQ` (over `ℚ`, in `Defs`) is `signal`. -/
+theorem signalQ_eq (blank m c : ℚ) :
+    signalQ blank m c = signal blank m c := rfl
+
 /-- Limit of detection. -/
 def limit (k σ m : K) : K := k * σ / m
+
+/-- The checker's `limitQ` (over `ℚ`, in `Defs`) is `limit`. -/
+theorem limitQ_eq (k σ m : ℚ) :
+    limitQ k σ m = limit k σ m := rfl
 
 /-- **Above `blank + k σ` exactly at concentrations from the limit on.** -/
 theorem detected_iff {blank m k σ c : K} (hm : 0 < m) :

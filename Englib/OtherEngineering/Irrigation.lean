@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Irrigation.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,8 +60,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 effective rain `Pe` (mm). -/
 def net (Kc ET₀ Pe : K) : K := max 0 (Kc * ET₀ - Pe)
 
+/-- The checker's `netQ` (over `ℚ`, in `Defs`) is `net`. -/
+theorem netQ_eq (Kc ET₀ Pe : ℚ) :
+    netQ Kc ET₀ Pe = net Kc ET₀ Pe := rfl
+
 /-- Gross irrigation (mm) for an efficiency `e`. -/
 def gross (Kc ET₀ Pe e : K) : K := net Kc ET₀ Pe / e
+
+/-- The checker's `grossQ` (over `ℚ`, in `Defs`) is `gross`. -/
+theorem grossQ_eq (Kc ET₀ Pe e : ℚ) :
+    grossQ Kc ET₀ Pe e = gross Kc ET₀ Pe e := by simp only [grossQ, gross, netQ_eq]
 
 /-- **The water reaching the crop plus the rain covers the need.** -/
 theorem covers {Kc ET₀ Pe e : K} (he : 0 < e) : Kc * ET₀ ≤ e * gross Kc ET₀ Pe e + Pe := by

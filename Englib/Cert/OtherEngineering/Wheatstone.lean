@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Wheatstone
+public import Englib.OtherEngineering.Wheatstone.Defs
 
 /-!
 # Wheatstone bridge certificates (JSON)
@@ -62,35 +62,36 @@ structure WheatstoneLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive resistances and the output between the two values. -/
-def WheatstoneCheck (E R1 R2 R3 R4 lo hi : ℚ) : Prop :=
-  0 < R1 ∧ 0 < R2 ∧ 0 < R3 ∧ 0 < R4 ∧ lo ≤ Wheatstone.out E R1 R2 R3 R4 ∧
-    Wheatstone.out E R1 R2 R3 R4 ≤ hi
+def WheatstoneCheck (E R1 R2 R3 R4 lo hi : Rat) : Prop :=
+  0 < R1 ∧ 0 < R2 ∧ 0 < R3 ∧ 0 < R4 ∧ lo ≤ Wheatstone.outQ E R1 R2 R3 R4 ∧
+    Wheatstone.outQ E R1 R2 R3 R4 ≤ hi
 
-instance (E R1 R2 R3 R4 lo hi : ℚ) : Decidable (WheatstoneCheck E R1 R2 R3 R4 lo hi) := by
+instance (E R1 R2 R3 R4 lo hi : Rat) : Decidable (WheatstoneCheck E R1 R2 R3 R4 lo hi) := by
   unfold WheatstoneCheck; infer_instance
 
 /-- A verified `wheatstone-bridge` certificate. -/
 structure VerifiedWheatstone where
   /-- Supply voltage (V). -/
-  E : ℚ
+  E : Rat
   /-- Resistance R₁ (Ω). -/
-  R1 : ℚ
+  R1 : Rat
   /-- Resistance R₂ (Ω). -/
-  R2 : ℚ
+  R2 : Rat
   /-- Resistance R₃ (Ω). -/
-  R3 : ℚ
+  R3 : Rat
   /-- Resistance R₄ (Ω). -/
-  R4 : ℚ
+  R4 : Rat
   /-- Smallest output claimed (V). -/
-  lo : ℚ
+  lo : Rat
   /-- Largest output claimed (V). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : WheatstoneCheck E R1 R2 R3 R4 lo hi
 
 /-- **The output is between the two values.** -/
 theorem VerifiedWheatstone.out_mem (V : VerifiedWheatstone) :
-    V.lo ≤ Wheatstone.out V.E V.R1 V.R2 V.R3 V.R4 ∧ Wheatstone.out V.E V.R1 V.R2 V.R3 V.R4 ≤ V.hi :=
+    V.lo ≤ Wheatstone.outQ V.E V.R1 V.R2 V.R3 V.R4 ∧
+      Wheatstone.outQ V.E V.R1 V.R2 V.R3 V.R4 ≤ V.hi :=
   V.ok.2.2.2.2
 
 /-- Validate a raw `wheatstone-bridge` certificate. -/
@@ -110,7 +111,7 @@ def verifyWheatstone (c : WheatstoneLit) : Except String VerifiedWheatstone := d
   else
     unless decide (0 < R1 ∧ 0 < R2 ∧ 0 < R3 ∧ 0 < R4) do
       throw "r1, r2, r3, r4: must be positive"
-    let got := Wheatstone.out E R1 R2 R3 R4
+    let got := Wheatstone.outQ E R1 R2 R3 R4
     throw s!"output: {showShort (got * 1000)} mV, outside {showShort (lo * 1000)} to \
       {showShort (hi * 1000)} mV. The bridge is balanced when R1 R3 = R2 R4"
 
@@ -135,7 +136,7 @@ open Englib.Run Englib.Cert
 def checkWheatstone : KindCheck := .simple fun contents => do
   let V ← verifyWheatstoneJson contents
   pure ("output-in-range",
-    s!"  ({showShort (Wheatstone.out V.E V.R1 V.R2 V.R3 V.R4 * 1000)} mV; ",
+    s!"  ({showShort (Wheatstone.outQ V.E V.R1 V.R2 V.R3 V.R4 * 1000)} mV; ",
     ["an ideal voltmeter drawing no current; leads of no resistance",
       "the resistances at the temperature of use"])
 

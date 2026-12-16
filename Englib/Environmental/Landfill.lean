@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.Landfill.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Years until full: volume `V` (m³), density `ρ` (t/m³), waste `W` (t/year), share recycled `r`.
 -/
 def life (V ρ W r : K) : K := V * ρ / (W * (1 - r))
+
+/-- The checker's `lifeQ` (over `ℚ`, in `Defs`) is `life`. -/
+theorem lifeQ_eq (V ρ W r : ℚ) :
+    lifeQ V ρ W r = life V ρ W r := rfl
 
 /-- **Recycling more makes the landfill last longer.** -/
 theorem life_mono {V ρ W r r' : K} (hV : 0 ≤ V * ρ) (hW : 0 < W) (h : r ≤ r') (h1 : r' < 1) :

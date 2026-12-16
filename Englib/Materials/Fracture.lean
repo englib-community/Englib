@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.Fracture.Defs
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Data.Rat.Cast.CharZero
 public import Mathlib.Data.Rat.Cast.Order
@@ -49,20 +50,6 @@ namespace Englib
 
 namespace Fracture
 
-/-- A crack in a part. -/
-structure Crack where
-  /-- Shape factor. -/
-  shape : ℚ
-  /-- Largest stress. -/
-  stress : ℚ
-  /-- Largest size of the crack. -/
-  size : ℚ
-  /-- Toughness of the material. -/
-  toughness : ℚ
-
-/-- Rational upper bound of `π` (Mathlib's `Real.pi_lt_d4`). -/
-def piUpper : ℚ := 31416 / 10000
-
 theorem pi_le_piUpper : Real.pi ≤ (piUpper : ℝ) := by
   have := Real.pi_lt_d4
   unfold piUpper
@@ -73,13 +60,6 @@ theorem pi_le_piUpper : Real.pi ≤ (piUpper : ℝ) := by
 namespace Crack
 
 variable (c : Crack)
-
-/-- **Exact check**, without square root. -/
-def Check : Prop :=
-  0 ≤ c.shape ∧ 0 ≤ c.stress ∧ 0 ≤ c.size ∧ 0 ≤ c.toughness ∧
-    c.shape ^ 2 * c.stress ^ 2 * (piUpper * c.size) ≤ c.toughness ^ 2
-
-instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 variable {c}
 

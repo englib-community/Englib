@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.Switching.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [CharZero K]
 /-- Dynamic power (W): activity `a`, capacitance `C` (F), supply `V` (V), clock `f` (Hz). -/
 def power (a C V f : K) : K := a * C * V ^ 2 * f
 
+/-- The checker's `powerQ` (over `ℚ`, in `Defs`) is `power`. -/
+theorem powerQ_eq (a C V f : ℚ) :
+    powerQ a C V f = power a C V f := rfl
+
 /-- Energy per clock cycle (J). -/
 def energyPerCycle (a C V : K) : K := a * C * V ^ 2
+
+/-- The checker's `energyPerCycleQ` (over `ℚ`, in `Defs`) is `energyPerCycle`. -/
+theorem energyPerCycleQ_eq (a C V : ℚ) :
+    energyPerCycleQ a C V = energyPerCycle a C V := rfl
 
 omit [CharZero K] in
 /-- Power is energy per cycle times frequency. -/

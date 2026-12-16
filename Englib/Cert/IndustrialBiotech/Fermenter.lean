@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Fermenter
+public import Englib.IndustrialBiotech.Fermenter.Defs
 
 /-!
 # Fermenter productivity certificates (JSON)
@@ -29,7 +29,8 @@ Units: kg (or g/L) of product per batch, h, h, product per h.
 
 ## Main statements
 
-* `Cert.VerifiedFermenter.productivity_ge`: **the productivity is at least the claim**, with
+* `Cert.VerifiedFermenter.productivity_ge` (in `Englib.Cert.IndustrialBiotech.Fermenter.Meaning`):
+  **the productivity is at least the claim**, with
   this turnaround and any shorter one.
 
 ## Tags
@@ -58,29 +59,24 @@ structure FermenterLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the productivity at least the claim. -/
-def FermenterCheck (P t t0 r : ℚ) : Prop :=
-  0 ≤ P ∧ 0 < t + t0 ∧ r ≤ Fermenter.productivity P t t0
+def FermenterCheck (P t t0 r : Rat) : Prop :=
+  0 ≤ P ∧ 0 < t + t0 ∧ r ≤ Fermenter.productivityQ P t t0
 
-instance (P t t0 r : ℚ) : Decidable (FermenterCheck P t t0 r) := by
+instance (P t t0 r : Rat) : Decidable (FermenterCheck P t t0 r) := by
   unfold FermenterCheck; infer_instance
 
 /-- A verified `fermenter-productivity` certificate. -/
 structure VerifiedFermenter where
   /-- Product per batch. -/
-  P : ℚ
+  P : Rat
   /-- Time of a batch (h). -/
-  t : ℚ
+  t : Rat
   /-- Turnaround between batches (h). -/
-  t0 : ℚ
+  t0 : Rat
   /-- Smallest productivity claimed. -/
-  r : ℚ
+  r : Rat
   /-- **Proof** of the check. -/
   ok : FermenterCheck P t t0 r
-
-/-- **The productivity is at least the claim**, with this turnaround and any shorter one. -/
-theorem VerifiedFermenter.productivity_ge (V : VerifiedFermenter) {s : ℚ} (hs : 0 < V.t + s)
-    (h : s ≤ V.t0) : V.r ≤ Fermenter.productivity V.P V.t s :=
-  V.ok.2.2.trans (Fermenter.productivity_anti V.ok.1 hs h)
 
 /-- Validate a raw `fermenter-productivity` certificate. -/
 def verifyFermenter (c : FermenterLit) : Except String VerifiedFermenter := do
@@ -96,7 +92,7 @@ def verifyFermenter (c : FermenterLit) : Except String VerifiedFermenter := do
   else
     unless decide (0 ≤ P) do throw "product: must not be negative"
     unless decide (0 < t + t0) do throw "batchTime, turnaround: the cycle must take some time"
-    let got := Fermenter.productivity P t t0
+    let got := Fermenter.productivityQ P t t0
     throw s!"productivity: {showShort got} per hour, less than the {showShort r} claimed\
       {beyondText got r}. A cycle of at most {showShort (P / r)} h reaches it"
 
@@ -121,7 +117,7 @@ open Englib.Run Englib.Cert
 def checkFermenter : KindCheck := .simple fun contents => do
   let V ← verifyFermenterJson contents
   pure ("productivity-ok",
-    s!"  ({showShort (Fermenter.productivity V.P V.t V.t0)} per hour; ",
+    s!"  ({showShort (Fermenter.productivityQ V.P V.t V.t0)} per hour; ",
     ["every batch the same: product and times as given",
       "downstream losses not counted"])
 

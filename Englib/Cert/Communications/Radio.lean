@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Radio
+public import Englib.Communications.Radio.Defs
 public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -30,7 +30,8 @@ margin of 10 dB is 10).
 
 ## Main statements
 
-* `Cert.VerifiedRadio.received_ge`: **the power received is at least the sensitivity times the
+* `Cert.VerifiedRadio.received_ge` (in `Englib.Cert.Communications.Radio.Meaning`): **the power
+  received is at least the sensitivity times the
   margin**, at every distance up to the one given.
 
 ## Tags
@@ -65,75 +66,37 @@ structure RadioLit where
   deriving FromJson, ToJson, Repr
 
 /-- An upper bound of `π` (Mathlib's `Real.pi_lt_d6`). -/
-def radioPiHi : ℚ := 3141593 / 1000000
+def radioPiHi : Rat := 3141593 / 1000000
 
 /-- A lower bound of the Friis constant, with `π ≤ radioPiHi`. -/
-def friisLo (P Gt Gr w : ℚ) : ℚ := P * Gt * Gr * w ^ 2 / (16 * radioPiHi ^ 2)
+def friisLo (P Gt Gr w : Rat) : Rat := P * Gt * Gr * w ^ 2 / (16 * radioPiHi ^ 2)
 
 /-- The check: physical data, a margin of at least 1, and the power received at the distance at
 least the sensitivity times the margin. -/
-def RadioCheck (P Gt Gr w d s m : ℚ) : Prop :=
+def RadioCheck (P Gt Gr w d s m : Rat) : Prop :=
   0 ≤ P ∧ 0 ≤ Gt ∧ 0 ≤ Gr ∧ 0 < d ∧ 1 ≤ m ∧ m * s * d ^ 2 ≤ friisLo P Gt Gr w
 
-instance (P Gt Gr w d s m : ℚ) : Decidable (RadioCheck P Gt Gr w d s m) := by
+instance (P Gt Gr w d s m : Rat) : Decidable (RadioCheck P Gt Gr w d s m) := by
   unfold RadioCheck; infer_instance
 
 /-- A verified `radio-link` certificate. -/
 structure VerifiedRadio where
   /-- Power (W). -/
-  P : ℚ
+  P : Rat
   /-- Transmit gain. -/
-  Gt : ℚ
+  Gt : Rat
   /-- Receive gain. -/
-  Gr : ℚ
+  Gr : Rat
   /-- Wavelength (m). -/
-  w : ℚ
+  w : Rat
   /-- Distance (m). -/
-  d : ℚ
+  d : Rat
   /-- Sensitivity (W). -/
-  s : ℚ
+  s : Rat
   /-- Margin. -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
   ok : RadioCheck P Gt Gr w d s m
-
-lemma friisLo_le (P Gt Gr w : ℚ) (hP : 0 ≤ P) (ht : 0 ≤ Gt) (hr : 0 ≤ Gr) :
-    (friisLo P Gt Gr w : ℝ) ≤ Radio.friis P Gt Gr w := by
-  have hpi : Real.pi ≤ (radioPiHi : ℝ) := by
-    have := Real.pi_lt_d6
-    simp only [radioPiHi]; push_cast; linarith
-  have hpi0 : (0 : ℝ) < Real.pi := Real.pi_pos
-  have k : (0 : ℝ) ≤ (P : ℝ) * Gt * Gr * w ^ 2 := by
-    have : (0 : ℚ) ≤ P * Gt * Gr * w ^ 2 := by positivity
-    exact_mod_cast this
-  simp only [friisLo, Radio.friis]
-  push_cast
-  rw [div_pow, mul_pow, show (P : ℝ) * Gt * Gr * (w ^ 2 / (4 ^ 2 * Real.pi ^ 2)) =
-    P * Gt * Gr * w ^ 2 / (16 * Real.pi ^ 2) by ring]
-  exact div_le_div_of_nonneg_left k (by positivity)
-    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hpi0.le hpi 2) (by norm_num))
-
-/-- **The power received is at least the sensitivity times the margin**, at every distance
-`0 < e ≤ d`. -/
-theorem VerifiedRadio.received_ge (V : VerifiedRadio) {e : ℝ} (he : 0 < e) (hed : e ≤ V.d) :
-    (V.m : ℝ) * V.s ≤ Radio.received (Radio.friis V.P V.Gt V.Gr V.w) e := by
-  obtain ⟨hP, ht, hr, hd, -, h⟩ := V.ok
-  have f := friisLo_le V.P V.Gt V.Gr V.w hP ht hr
-  have h' : ((V.m * V.s * V.d ^ 2 : ℚ) : ℝ) ≤ (friisLo V.P V.Gt V.Gr V.w : ℚ) := by
-    exact_mod_cast h
-  push_cast at h'
-  have hg : (V.m : ℝ) * V.s * V.d ^ 2 ≤ Radio.friis V.P V.Gt V.Gr V.w := h'.trans f
-  unfold Radio.received
-  rw [le_div_iff₀ (by positivity)]
-  rcases le_or_gt 0 ((V.m : ℝ) * V.s) with hms | hms
-  · calc (V.m : ℝ) * V.s * e ^ 2 ≤ V.m * V.s * V.d ^ 2 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ he.le hed 2) hms
-      _ ≤ _ := hg
-  · have : (V.m : ℝ) * V.s * e ^ 2 ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hms.le (sq_nonneg e)
-    have : (0 : ℝ) ≤ Radio.friis V.P V.Gt V.Gr V.w := le_trans (by
-      have : (0 : ℚ) ≤ friisLo V.P V.Gt V.Gr V.w := by unfold friisLo; positivity
-      exact_mod_cast this) f
-    linarith
 
 /-- Validate a raw `radio-link` certificate. -/
 def verifyRadio (c : RadioLit) : Except String VerifiedRadio := do

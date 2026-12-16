@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Geotech.EarthPressure.Defs
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -88,37 +89,9 @@ theorem dry_slope {W cosβ b f : ℝ} (hW : 0 < W) (hc : 0 < cosβ) :
   rw [← mul_assoc]
   exact mul_le_mul_iff_of_pos_left (mul_pos hW hc)
 
-/-- A retaining wall, for one unit of length. -/
-structure Wall where
-  /-- Largest pressure coefficient. -/
-  k : ℚ
-  /-- Weight of the soil per unit volume. -/
-  soil : ℚ
-  /-- Height. -/
-  height : ℚ
-  /-- Weight of the wall. -/
-  weight : ℚ
-  /-- Distance from the toe to the line of the weight. -/
-  arm : ℚ
-  /-- Friction coefficient under the base. -/
-  friction : ℚ
-  /-- Required safety factor, chosen by the user. -/
-  factor : ℚ
-
 namespace Wall
 
 variable (w : Wall)
-
-/-- Thrust of the soil. -/
-def thrust : ℚ := w.k * w.soil * w.height ^ 2 / 2
-
-/-- **Exact check** against sliding and overturning. -/
-def Check : Prop :=
-  (0 ≤ w.soil ∧ 0 ≤ w.height ∧ 1 ≤ w.factor) ∧
-    w.factor * w.thrust ≤ w.friction * w.weight ∧
-    w.factor * (w.thrust * (w.height / 3)) ≤ w.weight * w.arm
-
-instance decidableCheck : Decidable w.Check := by unfold Check; infer_instance
 
 variable {w}
 

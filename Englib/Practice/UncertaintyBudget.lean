@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.UncertaintyBudget.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -66,16 +67,9 @@ def Check {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Prop :=
 instance {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Decidable (Check c u k Umax) := by
   unfold Check; infer_instance
 
-/-- The same sum as a plain list, fast to compute. -/
-def sumSqL {n : ℕ} (c u : Fin n → ℚ) : ℚ := (List.ofFn fun i => (c i * u i) ^ 2).sum
-
 /-- The two sums are equal. -/
 theorem sumSq_eq {n : ℕ} (c u : Fin n → ℚ) : sumSq c u = sumSqL c u :=
   List.sum_ofFn.symm
-
-/-- The check as a plain loop, fast on long budgets. -/
-def checkB {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Bool :=
-  decide (0 ≤ k) && decide (0 ≤ Umax) && decide (k ^ 2 * sumSqL c u ≤ Umax ^ 2)
 
 /-- **The loop is sound**: when it says yes, the check holds. -/
 theorem check_of_checkB {n : ℕ} {c u : Fin n → ℚ} {k Umax : ℚ} (h : checkB c u k Umax = true) :

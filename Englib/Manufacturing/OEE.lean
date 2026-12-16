@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.OEE.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -51,6 +52,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- OEE from availability `a`, performance `p` and quality `q`. -/
 def oee (a p q : K) : K := a * p * q
+
+/-- The checker's `oeeQ` (over `ℚ`, in `Defs`) is `oee`. -/
+theorem oeeQ_eq (a p q : ℚ) :
+    oeeQ a p q = oee a p q := rfl
 
 /-- With each factor in `[0, 1]`, OEE is at most each of them. -/
 theorem oee_le {a p q : K} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hq0 : 0 ≤ q)

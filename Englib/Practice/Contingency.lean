@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Contingency.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -60,6 +62,10 @@ open Finset
 
 /-- Expected cost `∑ pᵢ cᵢ`. -/
 def expected {n : ℕ} (p c : Fin n → K) : K := ∑ i, p i * c i
+
+/-- The checker's `expectedQ` (over `ℚ`, in `Defs`) is `expected`. -/
+theorem expectedQ_eq {n : ℕ} (p c : Fin n → ℚ) :
+    expectedQ p c = expected p c := by simp only [expectedQ, expected, Fin.sum_ofFn]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Cost if every risk happens, `∑ cᵢ`. -/

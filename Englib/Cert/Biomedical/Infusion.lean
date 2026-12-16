@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.Infusion
+public import Englib.Biomedical.Infusion.Defs
 
 /-!
 # Infusion pump certificates (JSON)
@@ -60,32 +60,32 @@ structure InfusionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive weight and the dose between the two values. -/
-def InfusionCheck (r C W t lo hi : ℚ) : Prop :=
-  0 < W ∧ lo ≤ Infusion.dose r C W t ∧ Infusion.dose r C W t ≤ hi
+def InfusionCheck (r C W t lo hi : Rat) : Prop :=
+  0 < W ∧ lo ≤ Infusion.doseQ r C W t ∧ Infusion.doseQ r C W t ≤ hi
 
-instance (r C W t lo hi : ℚ) : Decidable (InfusionCheck r C W t lo hi) := by
+instance (r C W t lo hi : Rat) : Decidable (InfusionCheck r C W t lo hi) := by
   unfold InfusionCheck; infer_instance
 
 /-- A verified `infusion-dose` certificate. -/
 structure VerifiedInfusion where
   /-- Pump rate (mL/h). -/
-  r : ℚ
+  r : Rat
   /-- Concentration (mg/mL). -/
-  C : ℚ
+  C : Rat
   /-- Body weight (kg). -/
-  W : ℚ
+  W : Rat
   /-- Time (h). -/
-  t : ℚ
+  t : Rat
   /-- Smallest dose claimed (mg/kg). -/
-  lo : ℚ
+  lo : Rat
   /-- Largest dose claimed (mg/kg). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : InfusionCheck r C W t lo hi
 
 /-- **The dose is between the two values.** -/
 theorem VerifiedInfusion.dose_mem (V : VerifiedInfusion) :
-    V.lo ≤ Infusion.dose V.r V.C V.W V.t ∧ Infusion.dose V.r V.C V.W V.t ≤ V.hi := V.ok.2
+    V.lo ≤ Infusion.doseQ V.r V.C V.W V.t ∧ Infusion.doseQ V.r V.C V.W V.t ≤ V.hi := V.ok.2
 
 /-- Validate a raw `infusion-dose` certificate. -/
 def verifyInfusion (c : InfusionLit) : Except String VerifiedInfusion := do
@@ -102,9 +102,9 @@ def verifyInfusion (c : InfusionLit) : Except String VerifiedInfusion := do
     pure ⟨r, C, W, t, lo, hi, h⟩
   else
     unless decide (0 < W) do throw "weight: must be positive"
-    let d := Infusion.dose r C W t
+    let d := Infusion.doseQ r C W t
     let need := if t = 0 ∨ C = 0 then "" else
-      s!" A rate of about {showShort (Infusion.rate ((lo + hi) / 2 / t) W C)} mL/h gives the \
+      s!" A rate of about {showShort (Infusion.rateQ ((lo + hi) / 2 / t) W C)} mL/h gives the \
       middle of the range"
     throw s!"dose: {showShort d} mg/kg in {showShort t} h, outside {showShort lo} to \
       {showShort hi} mg/kg.{need}"
@@ -130,7 +130,7 @@ open Englib.Run Englib.Cert
 def checkInfusion : KindCheck := .simple fun contents => do
   let V ← verifyInfusionJson contents
   pure ("dose-in-range",
-    s!"  ({showShort (Infusion.dose V.r V.C V.W V.t)} mg/kg; ",
+    s!"  ({showShort (Infusion.doseQ V.r V.C V.W V.t)} mg/kg; ",
     ["a model only, not medical advice",
       "a constant rate and concentration"])
 

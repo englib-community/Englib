@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Endurance.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -53,6 +54,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Range (nmi): speed `v` (kn), fuel `F` (t), consumption `c` (t/h). -/
 def range (v F c : K) : K := v * F / c
+
+/-- The checker's `rangeQ` (over `ℚ`, in `Defs`) is `range`. -/
+theorem rangeQ_eq (v F c : ℚ) :
+    rangeQ v F c = range v F c := rfl
 
 /-- **Burning less goes farther.** -/
 theorem range_anti {v F c c' : K} (hvF : 0 ≤ v * F) (hc : 0 < c) (h : c ≤ c') :

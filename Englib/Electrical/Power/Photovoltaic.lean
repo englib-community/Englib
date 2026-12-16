@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Power.Photovoltaic.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Data.Rat.Floor
@@ -56,10 +57,6 @@ ANZSRC 2020 `400808`
 namespace Englib
 
 namespace Photovoltaic
-
-/-- Open-circuit voltage (V) of a module at temperature `T`: `Voc (1 + β (T - Tref))`; `β` (1/K) is
-negative for silicon. -/
-def voc (Voc β Tref T : ℚ) : ℚ := Voc * (1 + β * (T - Tref))
 
 /-- Most modules in one string: `⌊Vmax / v⌋`, for the voltage `v` of one module on the coldest day
 and the limit `Vmax` of the inverter. -/

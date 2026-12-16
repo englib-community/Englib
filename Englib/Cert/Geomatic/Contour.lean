@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Contour
+public import Englib.Geomatic.Contour.Defs
 
 /-!
 # Contour certificates (JSON)
@@ -26,7 +26,8 @@ Units: m. `fraction` is how far the point is along the line (0 at the first poin
 
 ## Main statements
 
-* `Cert.VerifiedContour.between`: **the height lies between the two surveyed heights**.
+* `Cert.VerifiedContour.between` (in `Englib.Cert.Geomatic.Contour.Meaning`): **the height lies
+  between the two surveyed heights**.
 
 ## Tags
 
@@ -56,21 +57,15 @@ structure ContourLit where
 /-- A verified `contour` certificate. -/
 structure VerifiedContour where
   /-- Height of the first point (m). -/
-  z₁ : ℚ
+  z₁ : Rat
   /-- Height of the second point (m). -/
-  z₂ : ℚ
+  z₂ : Rat
   /-- Fraction of the way. -/
-  t : ℚ
+  t : Rat
   /-- Height claimed (m). -/
-  z : ℚ
+  z : Rat
   /-- **Proof** of the check. -/
-  ok : 0 ≤ t ∧ t ≤ 1 ∧ Contour.height z₁ z₂ t = z
-
-/-- **The height lies between the two surveyed heights.** -/
-theorem VerifiedContour.between (V : VerifiedContour) :
-    min V.z₁ V.z₂ ≤ V.z ∧ V.z ≤ max V.z₁ V.z₂ := by
-  rw [← V.ok.2.2]
-  exact Contour.between V.ok.1 V.ok.2.1
+  ok : 0 ≤ t ∧ t ≤ 1 ∧ Contour.heightQ z₁ z₂ t = z
 
 /-- Validate a raw `contour` certificate. -/
 def verifyContour (c : ContourLit) : Except String VerifiedContour := do
@@ -80,11 +75,11 @@ def verifyContour (c : ContourLit) : Except String VerifiedContour := do
   let z₂ := c.z2.toRat
   let t := c.fraction.toRat
   let z := c.height.toRat
-  if h : 0 ≤ t ∧ t ≤ 1 ∧ Contour.height z₁ z₂ t = z then
+  if h : 0 ≤ t ∧ t ≤ 1 ∧ Contour.heightQ z₁ z₂ t = z then
     pure ⟨z₁, z₂, t, z, h⟩
   else
     unless decide (0 ≤ t ∧ t ≤ 1) do throw "fraction: must be between 0 and 1"
-    throw s!"the height there is {showDec (Contour.height z₁ z₂ t) 3} m, not {showDec z 3} m"
+    throw s!"the height there is {showDec (Contour.heightQ z₁ z₂ t) 3} m, not {showDec z 3} m"
 
 /-- Parse a JSON string and `verifyContour` it. -/
 def verifyContourJson (s : String) : Except String VerifiedContour := do

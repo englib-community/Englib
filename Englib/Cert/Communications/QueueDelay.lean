@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Queue
+public import Englib.Communications.Queue.Defs
 
 /-!
 # Queue delay certificates (JSON)
@@ -27,7 +27,8 @@ Units: packets per second, seconds.
 
 ## Main statements
 
-* `Cert.VerifiedQueueDelay.delay_le`: **packets wait at most the time claimed**.
+* `Cert.VerifiedQueueDelay.delay_le` (in `Englib.Cert.Communications.QueueDelay.Meaning`): **packets
+  wait at most the time claimed**.
 
 ## Tags
 
@@ -53,29 +54,22 @@ structure QueueDelayLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ λ < μ` and the mean time at most the claim. -/
-def QueueDelayCheck (l mu W : ℚ) : Prop :=
-  0 ≤ l ∧ l < mu ∧ Queue.delay l mu ≤ W
+def QueueDelayCheck (l mu W : Rat) : Prop :=
+  0 ≤ l ∧ l < mu ∧ Queue.delayQ l mu ≤ W
 
-instance (l mu W : ℚ) : Decidable (QueueDelayCheck l mu W) := by
+instance (l mu W : Rat) : Decidable (QueueDelayCheck l mu W) := by
   unfold QueueDelayCheck; infer_instance
 
 /-- A verified `queue-delay` certificate. -/
 structure VerifiedQueueDelay where
   /-- Arrival rate. -/
-  l : ℚ
+  l : Rat
   /-- Service rate. -/
-  mu : ℚ
+  mu : Rat
   /-- Largest mean time claimed. -/
-  W : ℚ
+  W : Rat
   /-- **Proof** of the check. -/
   ok : QueueDelayCheck l mu W
-
-/-- **Packets wait at most the time claimed** with this traffic and any less, and Little's law
-holds. -/
-theorem VerifiedQueueDelay.delay_le (V : VerifiedQueueDelay) {l' : ℚ} (h : l' ≤ V.l) :
-    Queue.delay l' V.mu ≤ V.W ∧ Queue.number V.l V.mu = V.l * Queue.delay V.l V.mu := by
-  obtain ⟨h0, h1, hW⟩ := V.ok
-  exact ⟨(Queue.delay_mono h h1).trans hW, Queue.little (by linarith) h1⟩
 
 /-- Validate a raw `queue-delay` certificate. -/
 def verifyQueueDelay (cert : QueueDelayLit) : Except String VerifiedQueueDelay := do
@@ -91,7 +85,7 @@ def verifyQueueDelay (cert : QueueDelayLit) : Except String VerifiedQueueDelay :
     unless decide (0 ≤ l) do throw "arrival: must not be negative"
     unless decide (l < mu) do
       throw "service: must be faster than the arrivals, or the queue grows without end"
-    throw s!"delay: {showShort (Queue.delay l mu)} s, more than the {showShort W} s claimed"
+    throw s!"delay: {showShort (Queue.delayQ l mu)} s, more than the {showShort W} s claimed"
 
 /-- Parse a JSON string and `verifyQueueDelay` it. -/
 def verifyQueueDelayJson (s : String) : Except String VerifiedQueueDelay := do
@@ -114,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkQueueDelay : KindCheck := .simple fun contents => do
   let V ← verifyQueueDelayJson contents
   pure ("delay-ok",
-    s!"  ({showShort (Queue.delay V.l V.mu)} s; ",
+    s!"  ({showShort (Queue.delayQ V.l V.mu)} s; ",
     ["Poisson arrivals, exponential service, one server and an infinite buffer",
       "a mean: the delays of single packets spread widely around it"])
 

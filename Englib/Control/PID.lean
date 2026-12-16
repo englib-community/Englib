@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.PID.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Basic.Real.Basic
@@ -96,33 +97,9 @@ theorem no_error {K : Type} [Field K] {target y z' : K} (hz : z' = target - y) (
   rw [rest] at hz
   linear_combination hz
 
-/-- Loop: plant between limits, and gains. -/
-structure Loop where
-  /-- Smallest mass. -/
-  massLow : ℚ
-  /-- Largest mass. -/
-  massHigh : ℚ
-  /-- Smallest damping of the plant. -/
-  damping : ℚ
-  /-- Smallest stiffness of the plant. -/
-  stiffness : ℚ
-  /-- Gain on the error. -/
-  kp : ℚ
-  /-- Gain on the sum of the error. -/
-  ki : ℚ
-  /-- Gain on the rate of the error. -/
-  kd : ℚ
-
 namespace Loop
 
 variable (c : Loop)
-
-/-- **Exact check.** -/
-def Check : Prop :=
-  0 < c.massLow ∧ c.massLow ≤ c.massHigh ∧ 0 < c.damping + c.kd ∧ 0 < c.stiffness + c.kp ∧
-    0 < c.ki ∧ c.massHigh * c.ki < (c.damping + c.kd) * (c.stiffness + c.kp)
-
-instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 variable {c}
 

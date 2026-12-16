@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.Distillation.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Basic.Real.Basic
@@ -61,8 +62,16 @@ variable {K : Type} [Field K]
 /-- Vapour in equilibrium with the liquid `x`: relative volatility `α`. -/
 def vapour (α x : K) : K := α * x / (1 + (α - 1) * x)
 
+/-- The checker's `vapourQ` (over `ℚ`, in `Defs`) is `vapour`. -/
+theorem vapourQ_eq (α x : ℚ) :
+    vapourQ α x = vapour α x := rfl
+
 /-- Liquid in equilibrium with the vapour `y`. -/
 def liquid (α y : K) : K := y / (α - (α - 1) * y)
+
+/-- The checker's `liquidQ` (over `ℚ`, in `Defs`) is `liquid`. -/
+theorem liquidQ_eq (α y : ℚ) :
+    liquidQ α y = liquid α y := rfl
 
 /-- They undo each other. -/
 theorem liquid_vapour {α x : K} (hα : α ≠ 0) (hx : 1 + (α - 1) * x ≠ 0) :
@@ -71,22 +80,6 @@ theorem liquid_vapour {α x : K} (hα : α ≠ 0) (hx : 1 + (α - 1) * x ≠ 0) 
     rw [vapour, eq_div_iff hx, sub_mul, mul_assoc, div_mul_cancel₀ _ hx]
     ring
   rw [liquid, e, vapour, div_div_div_cancel_right₀ hx, mul_div_cancel_left₀ _ hα]
-
-/-- Data: volatility `α`, reflux `R`, feed `z`, products `top` and `bottom`, share `d` of the feed
-that leaves at the top, last stage above the feed `f`. -/
-structure Data (K : Type) where
-  /-- Relative volatility. -/
-  α : K
-  /-- Reflux ratio. -/
-  reflux : K
-  /-- Feed. -/
-  feed : K
-  /-- Top product. -/
-  top : K
-  /-- Share of the feed that leaves at the top. -/
-  share : K
-  /-- Number of stages above the feed. -/
-  above : ℕ
 
 namespace Data
 
@@ -162,13 +155,6 @@ theorem vapour_mono {α x y : K} (hα : 1 ≤ α) (h0 : 0 ≤ x) (h : x ≤ y) :
   nlinarith
 
 end Order
-
-/-- Column to check. -/
-structure Column where
-  /-- Data. -/
-  data : Data ℚ
-  /-- Number of ideal stages. -/
-  stages : ℕ
 
 namespace Column
 

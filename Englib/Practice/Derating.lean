@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Derating.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith
 
@@ -50,28 +51,9 @@ ANZSRC 2020 `401005`
 
 namespace Englib.Derating
 
-/-- One rated quantity of a part. -/
-structure Part where
-  /-- The rating from the datasheet. -/
-  rating : ℚ
-  /-- The worst load in the design. -/
-  load : ℚ
-  /-- The derating factor: the share of the rating allowed (`1/2` = 50%). -/
-  factor : ℚ
-  deriving DecidableEq, Repr
-
 namespace Part
 
 variable (p : Part)
-
-/-- **The check**: the factor is from 0 (excluded) to 1, the load is not negative, and it is at
-most the factor times the rating. -/
-def Ok : Prop := 0 < p.factor ∧ p.factor ≤ 1 ∧ 0 ≤ p.load ∧ p.load ≤ p.factor * p.rating
-
-instance : Decidable p.Ok := by unfold Ok; infer_instance
-
-/-- The share of the derated rating used (1 = all of it). -/
-def usage : ℚ := p.load / (p.factor * p.rating)
 
 variable {p}
 

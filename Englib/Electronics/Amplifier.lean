@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.Amplifier.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Basic.Real.Basic
@@ -68,44 +69,9 @@ theorem IsAmplifier.gain {K : Type} [Field K] {a r s v u : K} (h : IsAmplifier a
   rw [mul_add, this]
   ring
 
-/-- Amplifier to check. -/
-structure Design where
-  /-- Smallest gain of the amplifier alone. -/
-  alone : ℚ
-  /-- Smallest resistance to ground. -/
-  rLow : ℚ
-  /-- Largest resistance to ground. -/
-  rHigh : ℚ
-  /-- Smallest feedback resistance. -/
-  sLow : ℚ
-  /-- Largest feedback resistance. -/
-  sHigh : ℚ
-  /-- Smallest allowed gain of the circuit. -/
-  low : ℚ
-  /-- Largest allowed gain of the circuit. -/
-  high : ℚ
-
 namespace Design
 
 variable (c : Design)
-
-/-- The inputs are in their meaning. -/
-def Sound : Prop :=
-  0 < c.alone ∧ 0 < c.rLow ∧ c.rLow ≤ c.rHigh ∧ 0 < c.sLow ∧ c.sLow ≤ c.sHigh ∧ 0 < c.low ∧
-    0 < c.high
-
-instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
-
-/-- Inverse of the lowest gain. -/
-def worstLow : ℚ := 1 / c.alone + c.rHigh / (c.rHigh + c.sLow)
-
-/-- Inverse of the highest gain. -/
-def worstHigh : ℚ := c.rLow / (c.rLow + c.sHigh)
-
-/-- **Exact check.** -/
-def Check : Prop := c.Sound ∧ c.low * c.worstLow ≤ 1 ∧ 1 ≤ c.high * c.worstHigh
-
-instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 variable {c}
 

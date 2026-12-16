@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Calibration
+public import Englib.OtherEngineering.Calibration.Defs
 
 /-!
 # Two-point calibration certificates (JSON)
@@ -29,7 +29,9 @@ Units: the raw unit for the readings (counts, mV) and the measured unit for the 
 
 ## Main statements
 
-* `Cert.VerifiedCalibrationLine.value_mem`: **every reading of the span gives a value in the
+* `Cert.VerifiedCalibrationLine.value_mem` (in
+  `Englib.Cert.OtherEngineering.CalibrationLine.Meaning`): **every reading of the span gives a value
+  in the
   range**.
 
 ## Tags
@@ -67,42 +69,34 @@ structure CalibrationLineLit where
 
 /-- The check: `r₁ < r₂`, `y₁ ≤ y₂`, `ra ≤ rb`, and the values at the ends of the span in
 `[lo, hi]`. -/
-def CalibrationLineCheck (r1 y1 r2 y2 ra rb lo hi : ℚ) : Prop :=
-  r1 < r2 ∧ y1 ≤ y2 ∧ ra ≤ rb ∧ lo ≤ Calibration.value r1 y1 r2 y2 ra ∧
-    Calibration.value r1 y1 r2 y2 rb ≤ hi
+def CalibrationLineCheck (r1 y1 r2 y2 ra rb lo hi : Rat) : Prop :=
+  r1 < r2 ∧ y1 ≤ y2 ∧ ra ≤ rb ∧ lo ≤ Calibration.valueQ r1 y1 r2 y2 ra ∧
+    Calibration.valueQ r1 y1 r2 y2 rb ≤ hi
 
-instance (r1 y1 r2 y2 ra rb lo hi : ℚ) :
+instance (r1 y1 r2 y2 ra rb lo hi : Rat) :
     Decidable (CalibrationLineCheck r1 y1 r2 y2 ra rb lo hi) := by
   unfold CalibrationLineCheck; infer_instance
 
 /-- A verified `calibration-line` certificate. -/
 structure VerifiedCalibrationLine where
   /-- First calibration reading. -/
-  r1 : ℚ
+  r1 : Rat
   /-- First calibration value. -/
-  y1 : ℚ
+  y1 : Rat
   /-- Second calibration reading. -/
-  r2 : ℚ
+  r2 : Rat
   /-- Second calibration value. -/
-  y2 : ℚ
+  y2 : Rat
   /-- Lowest raw reading of the span. -/
-  ra : ℚ
+  ra : Rat
   /-- Highest raw reading of the span. -/
-  rb : ℚ
+  rb : Rat
   /-- Lowest value claimed. -/
-  lo : ℚ
+  lo : Rat
   /-- Highest value claimed. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : CalibrationLineCheck r1 y1 r2 y2 ra rb lo hi
-
-/-- **Every reading of the span gives a value in the range.** -/
-theorem VerifiedCalibrationLine.value_mem (V : VerifiedCalibrationLine) {r : ℚ} (h1 : V.ra ≤ r)
-    (h2 : r ≤ V.rb) :
-    V.lo ≤ Calibration.value V.r1 V.y1 V.r2 V.y2 r ∧
-      Calibration.value V.r1 V.y1 V.r2 V.y2 r ≤ V.hi := by
-  obtain ⟨hr, hy, -, hlo, hhi⟩ := V.ok
-  exact ⟨hlo.trans (Calibration.mono hr hy h1), (Calibration.mono hr hy h2).trans hhi⟩
 
 /-- Validate a raw `calibration-line` certificate. -/
 def verifyCalibrationLine (cert : CalibrationLineLit) : Except String VerifiedCalibrationLine := do
@@ -124,8 +118,8 @@ def verifyCalibrationLine (cert : CalibrationLineLit) : Except String VerifiedCa
     unless decide (r1 < r2) do throw "raw2: must be above raw1"
     unless decide (y1 ≤ y2) do throw "value2: must not be below value1"
     unless decide (ra ≤ rb) do throw "rawHigh: must not be below rawLow"
-    throw s!"values: {showShort (Calibration.value r1 y1 r2 y2 ra)} to \
-      {showShort (Calibration.value r1 y1 r2 y2 rb)} over the span, outside {showShort lo} to \
+    throw s!"values: {showShort (Calibration.valueQ r1 y1 r2 y2 ra)} to \
+      {showShort (Calibration.valueQ r1 y1 r2 y2 rb)} over the span, outside {showShort lo} to \
       {showShort hi}"
 
 /-- Parse a JSON string and `verifyCalibrationLine` it. -/
@@ -149,8 +143,8 @@ open Englib.Run Englib.Cert
 def checkCalibrationLine : KindCheck := .simple fun contents => do
   let V ← verifyCalibrationLineJson contents
   pure ("in-range",
-    s!"  ({showShort (Calibration.value V.r1 V.y1 V.r2 V.y2 V.ra)} to " ++
-      s!"{showShort (Calibration.value V.r1 V.y1 V.r2 V.y2 V.rb)}; ",
+    s!"  ({showShort (Calibration.valueQ V.r1 V.y1 V.r2 V.y2 V.ra)} to " ++
+      s!"{showShort (Calibration.valueQ V.r1 V.y1 V.r2 V.y2 V.rb)}; ",
     ["a linear sensor between and around the two points",
       "the calibration standards' own uncertainty is another check"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Frame.Equilibrium.Defs
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -57,47 +58,9 @@ open Finset
 
 namespace Englib
 
-/-- A plane frame with `n` nodes and `m` members. -/
-structure Frame (n m : ℕ) where
-  /-- Horizontal coordinates. -/
-  x : Fin n → ℚ
-  /-- Vertical coordinates. -/
-  y : Fin n → ℚ
-  /-- Start node of each member. -/
-  start : Fin m → Fin n
-  /-- End node of each member. -/
-  stop : Fin m → Fin n
-
 namespace Frame
 
 variable {n m : ℕ} (F : Frame n m)
-
-/-- Forces on the members: `(fx, fy)` at the start (opposite at the end), and the moments
-at the start and at the end, all acting on the member. -/
-structure State (n m : ℕ) where
-  /-- Horizontal force at the start. -/
-  fx : Fin m → ℚ
-  /-- Vertical force at the start. -/
-  fy : Fin m → ℚ
-  /-- Moment at the start. -/
-  ms : Fin m → ℚ
-  /-- Moment at the end. -/
-  me : Fin m → ℚ
-  /-- Horizontal load plus reaction at each node. -/
-  px : Fin n → ℚ
-  /-- Vertical load plus reaction at each node. -/
-  py : Fin n → ℚ
-  /-- Moment load plus reaction at each node. -/
-  pm : Fin n → ℚ
-
-/-- Horizontal extent of a member. -/
-def dx (j : Fin m) : ℚ := F.x (F.stop j) - F.x (F.start j)
-
-/-- Vertical extent of a member. -/
-def dy (j : Fin m) : ℚ := F.y (F.stop j) - F.y (F.start j)
-
-/-- Squared length. -/
-def lenSq (j : Fin m) : ℚ := F.dx j ^ 2 + F.dy j ^ 2
 
 /-- What the members take at a node: `a` at their start, `b` at their end. -/
 def taken (a b : Fin m → ℚ) (i : Fin n) : ℚ :=
@@ -184,17 +147,6 @@ noncomputable def axial (s : State n m) (j : Fin m) : ℝ :=
 /-- Shear force of a member. -/
 noncomputable def shear (s : State n m) (j : Fin m) : ℝ :=
   ((F.dx j * s.fy j - F.dy j * s.fx j : ℚ) : ℝ) / √(F.lenSq j)
-
-/-- Strength of each member, and a bound of its axial force. -/
-structure Capacity (m : ℕ) where
-  /-- Axial strength. -/
-  axial : Fin m → ℚ
-  /-- Shear strength. -/
-  shear : Fin m → ℚ
-  /-- Bending strength. -/
-  bending : Fin m → ℚ
-  /-- Claimed bound of the axial force (checked). -/
-  bound : Fin m → ℚ
 
 /-- Exact strength check of one member: axial force and bending together, and shear. -/
 def MemberOK (s : State n m) (c : Capacity m) (j : Fin m) : Prop :=

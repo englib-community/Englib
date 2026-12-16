@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Queue.Defs
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -122,23 +123,9 @@ theorem full_mono {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {
     (mul_nonneg (pow_nonneg h0 k) (pow_nonneg (h0.trans hrs) k))
   linarith
 
-/-- Line with few places. -/
-structure Line where
-  /-- Largest arrival rate. -/
-  arrive : ℚ
-  /-- Smallest service rate. -/
-  serve : ℚ
-  /-- Places, the one being served included. -/
-  places : ℕ
-  /-- Largest allowed share of customers lost. -/
-  lost : ℚ
-
 namespace Line
 
 variable (c : Line)
-
-/-- Load. -/
-def load : ℚ := c.arrive / c.serve
 
 /-- Share of customers lost. -/
 def share : ℚ := c.load ^ c.places / ∑ k ∈ range (c.places + 1), c.load ^ k

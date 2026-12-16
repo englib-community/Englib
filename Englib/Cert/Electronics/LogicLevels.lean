@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.LogicLevels
+public import Englib.Electronics.LogicLevels.Defs
 
 /-!
 # Logic-level certificates (JSON)
@@ -92,25 +92,17 @@ structure LogicLevelsLit where
 /-- A verified logic-levels certificate. -/
 structure VerifiedLogicLevels where
   /-- Number of links. -/
-  n : ℕ
+  n : Nat
   /-- The outputs. -/
   outs : Fin n → LogicLevels.Output
   /-- The inputs. -/
   ins : Fin n → LogicLevels.Input
   /-- The margin. -/
-  margin : ℚ
+  margin : Rat
   /-- **Proof** of the check. -/
   ok : ∀ i, LogicLevels.Ok (outs i) (ins i) margin
   /-- The report. -/
   text : String
-
-/-- **Every link is read right, with the margin, and never overdriven.** -/
-theorem VerifiedLogicLevels.reads (V : VerifiedLogicLevels) (i : Fin V.n) {v : ℚ} :
-    ((V.outs i).voh ≤ v → (V.ins i).vih + V.margin ≤ v) ∧
-      (v ≤ (V.outs i).vol → v + V.margin ≤ (V.ins i).vil) ∧
-      (v ≤ (V.outs i).top → v ≤ (V.ins i).vmax) :=
-  ⟨LogicLevels.reads_high (V.ok i), LogicLevels.reads_low (V.ok i),
-    LogicLevels.no_overvoltage (V.ok i)⟩
 
 /-- The input's levels: from its family, or from its datasheet values. -/
 def inputOf (l : LinkLit) : Except String LogicLevels.Input := do
@@ -132,9 +124,9 @@ def inputOf (l : LinkLit) : Except String LogicLevels.Input := do
   | some _, _, _ => throw s!"{l.name}: give the receiver's family or its vil and vih, not both"
 
 /-- What is wrong with a link, in plain words, with the usual fix; empty if nothing. -/
-def linkProblems (l : LinkLit) (o : LogicLevels.Output) (i : LogicLevels.Input) (m : ℚ) :
+def linkProblems (l : LinkLit) (o : LogicLevels.Output) (i : LogicLevels.Input) (m : Rat) :
     List String :=
-  let v (q : ℚ) := s!"{showShort q} V"
+  let v (q : Rat) := s!"{showShort q} V"
   let mtext := if m = 0 then "" else s!" (with the {v m} margin)"
   let high := if i.vih + m ≤ o.voh then [] else
     let fix := if l.receiver.family == some "CMOS" && o.top < i.vmax then
@@ -151,7 +143,7 @@ def linkProblems (l : LinkLit) (o : LogicLevels.Output) (i : LogicLevels.Input) 
   high ++ low ++ over
 
 /-- How many problems a refusal lists at most. -/
-def levelsShown : ℕ := 5
+def levelsShown : Nat := 5
 
 /-- Validate a raw `logic-levels` certificate. -/
 def verifyLogicLevels (c : LogicLevelsLit) : Except String VerifiedLogicLevels := do
@@ -165,7 +157,7 @@ def verifyLogicLevels (c : LogicLevelsLit) : Except String VerifiedLogicLevels :
   let mut insA : Array LogicLevels.Input := #[]
   let mut bad : Array String := #[]
   -- the smallest margin left, for the report
-  let mut least : Option (ℚ × String) := none
+  let mut least : Option (Rat × String) := none
   for l in c.links do
     let d := l.driver
     checkVector l.name #[d.vol, d.voh, d.top] 3

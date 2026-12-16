@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.Piezo.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,11 +57,23 @@ variable {K : Type} [Field K]
 /-- Charge (C): coefficient `d` (C/N), force `F` (N). -/
 def charge (d F : K) : K := d * F
 
+/-- The checker's `chargeQ` (over `ℚ`, in `Defs`) is `charge`. -/
+theorem chargeQ_eq (d F : ℚ) :
+    chargeQ d F = charge d F := rfl
+
 /-- Open-circuit voltage (V) on a capacitance `C` (F). -/
 def voltage (d F C : K) : K := charge d F / C
 
+/-- The checker's `voltageQ` (over `ℚ`, in `Defs`) is `voltage`. -/
+theorem voltageQ_eq (d F C : ℚ) :
+    voltageQ d F C = voltage d F C := by simp only [voltageQ, voltage, chargeQ_eq]
+
 /-- Stroke (m) of a stack of `n` layers at a voltage `V`. -/
 def stroke (n : ℕ) (d V : K) : K := n * (d * V)
+
+/-- The checker's `strokeQ` (over `ℚ`, in `Defs`) is `stroke`. -/
+theorem strokeQ_eq (n : ℕ) (d V : ℚ) :
+    strokeQ n d V = stroke n d V := rfl
 
 /-- Twice the force, twice the voltage. -/
 theorem voltage_double (d F C : K) : voltage d (2 * F) C = 2 * voltage d F C := by

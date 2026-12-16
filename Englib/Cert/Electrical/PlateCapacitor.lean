@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Electromagnetics
+public import Englib.Electrical.Electromagnetics.Defs
 
 /-!
 # Plate capacitor certificates (JSON)
@@ -27,7 +27,8 @@ Units: F/m, m², m, F.
 
 ## Main statements
 
-* `Cert.VerifiedPlateCapacitor.holds`: **the plates hold at least the capacitance claimed**.
+* `Cert.VerifiedPlateCapacitor.holds` (in `Englib.Cert.Electrical.PlateCapacitor.Meaning`): **the
+  plates hold at least the capacitance claimed**.
 
 ## Tags
 
@@ -55,30 +56,24 @@ structure PlateCapacitorLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive gap and the capacitance at least the claim. -/
-def PlateCapacitorCheck (eps A d C : ℚ) : Prop :=
-  0 < d ∧ C ≤ Electromagnetics.plate eps A d
+def PlateCapacitorCheck (eps A d C : Rat) : Prop :=
+  0 < d ∧ C ≤ Electromagnetics.plateQ eps A d
 
-instance (eps A d C : ℚ) : Decidable (PlateCapacitorCheck eps A d C) := by
+instance (eps A d C : Rat) : Decidable (PlateCapacitorCheck eps A d C) := by
   unfold PlateCapacitorCheck; infer_instance
 
 /-- A verified `plate-capacitor` certificate. -/
 structure VerifiedPlateCapacitor where
   /-- Permittivity of the dielectric (F/m). -/
-  eps : ℚ
+  eps : Rat
   /-- Plate area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Gap (m). -/
-  d : ℚ
+  d : Rat
   /-- Smallest capacitance claimed (F). -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : PlateCapacitorCheck eps A d C
-
-/-- **The plates hold at least the capacitance claimed**; half the gap doubles it. -/
-theorem VerifiedPlateCapacitor.holds (V : VerifiedPlateCapacitor) :
-    V.C ≤ Electromagnetics.plate V.eps V.A V.d ∧
-      Electromagnetics.plate V.eps V.A (V.d / 2) = 2 * Electromagnetics.plate V.eps V.A V.d :=
-  ⟨V.ok.2, Electromagnetics.plate_gap _ _ _⟩
 
 /-- Validate a raw `plate-capacitor` certificate. -/
 def verifyPlateCapacitor (cert : PlateCapacitorLit) : Except String VerifiedPlateCapacitor := do
@@ -93,7 +88,7 @@ def verifyPlateCapacitor (cert : PlateCapacitorLit) : Except String VerifiedPlat
     pure ⟨eps, A, d, C, hok⟩
   else
     unless decide (0 < d) do throw "gap: must be positive"
-    let got := Electromagnetics.plate eps A d
+    let got := Electromagnetics.plateQ eps A d
     throw s!"capacitance: {showShort got} F, less than the {showShort C} F \
       claimed{beyondText got C}"
 
@@ -118,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkPlateCapacitor : KindCheck := .simple fun contents => do
   let V ← verifyPlateCapacitorJson contents
   pure ("capacitance-ok",
-    s!"  ({showShort (Electromagnetics.plate V.eps V.A V.d)} F; ",
+    s!"  ({showShort (Electromagnetics.plateQ V.eps V.A V.d)} F; ",
     ["plates large against the gap: fringing fields add capacitance",
       "the permittivity at the working frequency and temperature"])
 

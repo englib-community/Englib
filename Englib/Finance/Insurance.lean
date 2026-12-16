@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Insurance.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,8 +56,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Premium: loading `θ`, probability `p`, loss `L`. -/
 def premium (θ p L : K) : K := (1 + θ) * (p * L)
 
+/-- The checker's `premiumQ` (over `ℚ`, in `Defs`) is `premium`. -/
+theorem premiumQ_eq (θ p L : ℚ) :
+    premiumQ θ p L = premium θ p L := rfl
+
 /-- Variance of the average loss of `n` policies of variance `v`. -/
 def pooledVariance (v : K) (n : ℕ) : K := v / n
+
+/-- The checker's `pooledVarianceQ` (over `ℚ`, in `Defs`) is `pooledVariance`. -/
+theorem pooledVarianceQ_eq (v : ℚ) (n : ℕ) :
+    pooledVarianceQ v n = pooledVariance v n := rfl
 
 /-- The premium covers the expected loss. -/
 theorem le_premium {θ p L : K} (hθ : 0 ≤ θ) (hpL : 0 ≤ p * L) : p * L ≤ premium θ p L := by

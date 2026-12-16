@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Endowment
+public import Englib.Finance.Endowment.Defs
 
 /-!
 # Endowment spending certificates (JSON)
@@ -27,7 +27,8 @@ Units: fractions a year.
 
 ## Main statements
 
-* `Cert.VerifiedEndowment.keeps`: **the fund keeps its value after any number of years**.
+* `Cert.VerifiedEndowment.keeps` (in `Englib.Cert.Finance.Endowment.Meaning`): **the fund keeps its
+  value after any number of years**.
 
 ## Tags
 
@@ -51,26 +52,20 @@ structure EndowmentLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the value kept each year. -/
-def EndowmentCheck (g : ℚ) (s : ℚ) : Prop :=
+def EndowmentCheck (g : Rat) (s : Rat) : Prop :=
   1 ≤ (1 + g) * (1 - s)
 
-instance (g : ℚ) (s : ℚ) : Decidable (EndowmentCheck g s) := by
+instance (g : Rat) (s : Rat) : Decidable (EndowmentCheck g s) := by
   unfold EndowmentCheck; infer_instance
 
 /-- A verified `endowment-spending` certificate. -/
 structure VerifiedEndowment where
   /-- Return a year (a fraction). -/
-  g : ℚ
+  g : Rat
   /-- Share spent each year. -/
-  s : ℚ
+  s : Rat
   /-- **Proof** of the check. -/
   ok : EndowmentCheck g s
-
-/-- **The fund keeps its value after any number of years**, from any positive start. -/
-theorem VerifiedEndowment.keeps (V : VerifiedEndowment) {W : ℚ} (hW : 0 ≤ W) (n : ℕ) :
-    W ≤ Nat.iterate (fun x => Endowment.next x V.g V.s) n W := by
-  rw [Endowment.after]
-  exact le_mul_of_one_le_right hW (one_le_pow₀ V.ok)
 
 /-- Validate a raw `endowment-spending` certificate. -/
 def verifyEndowment (c : EndowmentLit) : Except String VerifiedEndowment := do

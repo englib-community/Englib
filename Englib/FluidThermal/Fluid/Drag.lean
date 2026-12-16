@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Fluid.Drag.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,11 +57,23 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Drag (N): air density `ρ` (kg/m³), coefficient `Cd`, frontal area `A` (m²), speed `v` (m/s). -/
 def force (ρ Cd A v : K) : K := ρ * Cd * A * v ^ 2 / 2
 
+/-- The checker's `forceQ` (over `ℚ`, in `Defs`) is `force`. -/
+theorem forceQ_eq (ρ Cd A v : ℚ) :
+    forceQ ρ Cd A v = force ρ Cd A v := rfl
+
 /-- Power (W) to push through the air. -/
 def power (ρ Cd A v : K) : K := force ρ Cd A v * v
 
+/-- The checker's `powerQ` (over `ℚ`, in `Defs`) is `power`. -/
+theorem powerQ_eq (ρ Cd A v : ℚ) :
+    powerQ ρ Cd A v = power ρ Cd A v := by simp only [powerQ, power, forceQ_eq]
+
 /-- Square of the terminal speed of a mass `m` under gravity `g`. -/
 def terminalSq (m g ρ Cd A : K) : K := 2 * m * g / (ρ * Cd * A)
+
+/-- The checker's `terminalSqQ` (over `ℚ`, in `Defs`) is `terminalSq`. -/
+theorem terminalSqQ_eq (m g ρ Cd A : ℚ) :
+    terminalSqQ m g ρ Cd A = terminalSq m g ρ Cd A := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Twice the speed, four times the drag. -/

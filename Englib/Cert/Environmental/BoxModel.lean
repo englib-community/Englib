@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.BoxModel
+public import Englib.Environmental.BoxModel.Defs
 
 /-!
 # Urban air box model certificates (JSON)
@@ -27,7 +27,8 @@ Units: g/m³, g/(m²·s), m, m/s.
 
 ## Main statements
 
-* `Cert.VerifiedBoxModel.within`: **the air stays at most at the concentration claimed**.
+* `Cert.VerifiedBoxModel.within` (in `Englib.Cert.Environmental.BoxModel.Meaning`): **the air stays
+  at most at the concentration claimed**.
 
 ## Tags
 
@@ -59,34 +60,28 @@ structure BoxModelLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `q L ≥ 0`, positive wind and height, and the concentration at most the claim. -/
-def BoxModelCheck (Cb q L u H C : ℚ) : Prop :=
-  0 ≤ q * L ∧ 0 < u ∧ 0 < H ∧ BoxModel.concentration Cb q L u H ≤ C
+def BoxModelCheck (Cb q L u H C : Rat) : Prop :=
+  0 ≤ q * L ∧ 0 < u ∧ 0 < H ∧ BoxModel.concentrationQ Cb q L u H ≤ C
 
-instance (Cb q L u H C : ℚ) : Decidable (BoxModelCheck Cb q L u H C) := by
+instance (Cb q L u H C : Rat) : Decidable (BoxModelCheck Cb q L u H C) := by
   unfold BoxModelCheck; infer_instance
 
 /-- A verified `box-model` certificate. -/
 structure VerifiedBoxModel where
   /-- Background concentration. -/
-  Cb : ℚ
+  Cb : Rat
   /-- Emission flux per area. -/
-  q : ℚ
+  q : Rat
   /-- City length along the wind (m). -/
-  L : ℚ
+  L : Rat
   /-- Wind speed (m/s). -/
-  u : ℚ
+  u : Rat
   /-- Mixing height (m). -/
-  H : ℚ
+  H : Rat
   /-- Largest concentration claimed. -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : BoxModelCheck Cb q L u H C
-
-/-- **The air stays at most at the concentration claimed**, and so with a deeper mixed layer. -/
-theorem VerifiedBoxModel.within (V : VerifiedBoxModel) {H' : ℚ} (h : V.H ≤ H') :
-    BoxModel.concentration V.Cb V.q V.L V.u H' ≤ V.C := by
-  obtain ⟨hq, hu, hH, hC⟩ := V.ok
-  exact (BoxModel.concentration_anti hq hu hH h).trans hC
 
 /-- Validate a raw `box-model` certificate. -/
 def verifyBoxModel (cert : BoxModelLit) : Except String VerifiedBoxModel := do
@@ -105,7 +100,7 @@ def verifyBoxModel (cert : BoxModelLit) : Except String VerifiedBoxModel := do
   else
     unless decide (0 ≤ q * L) do throw "flux, length: their product must not be negative"
     unless decide (0 < u ∧ 0 < H) do throw "wind, mixingHeight: must be positive"
-    let got := BoxModel.concentration Cb q L u H
+    let got := BoxModel.concentrationQ Cb q L u H
     throw s!"concentration: {showShort got}, above the {showShort C} claimed{beyondText got C}"
 
 /-- Parse a JSON string and `verifyBoxModel` it. -/
@@ -129,7 +124,7 @@ open Englib.Run Englib.Cert
 def checkBoxModel : KindCheck := .simple fun contents => do
   let V ← verifyBoxModelJson contents
   pure ("within",
-    s!"  ({showShort (BoxModel.concentration V.Cb V.q V.L V.u V.H)}; ",
+    s!"  ({showShort (BoxModel.concentrationQ V.Cb V.q V.L V.u V.H)}; ",
     ["one well-mixed box: concentrations near sources are much higher",
       "the limit compared with comes from the air quality standard that applies"])
 

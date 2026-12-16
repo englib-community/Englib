@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.Mechanostat.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,12 +58,20 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Strain from the stress `σ` and the modulus `E`. -/
 def strain (σ E : K) : K := σ / E
 
+/-- The checker's `strainQ` (over `ℚ`, in `Defs`) is `strain`. -/
+theorem strainQ_eq (σ E : ℚ) :
+    strainQ σ E = strain σ E := rfl
+
 /-- More stress, more strain. -/
 theorem strain_mono {σ σ' E : K} (hE : 0 < E) (h : σ ≤ σ') : strain σ E ≤ strain σ' E :=
   div_le_div_of_nonneg_right h hE.le
 
 /-- Zone of the strain `ε`: 0 below `lo` (bone lost), 1 up to `hi` (kept), 2 above (added). -/
 def zone (lo hi ε : K) : ℕ := if ε < lo then 0 else if ε ≤ hi then 1 else 2
+
+/-- The checker's `zoneQ` (over `ℚ`, in `Defs`) is `zone`. -/
+theorem zoneQ_eq (lo hi ε : ℚ) :
+    zoneQ lo hi ε = zone lo hi ε := rfl
 
 /-- **More strain never gives a lower zone.** -/
 theorem zone_mono {lo hi ε ε' : K} (h : ε ≤ ε') : zone lo hi ε ≤ zone lo hi ε' := by

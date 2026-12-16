@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.CurrentLoop.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,20 +58,26 @@ namespace CurrentLoop
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Common live zero, mA. -/
-def liveZero : ℚ := 4
-
-/-- Common full scale, mA. -/
-def fullScale : ℚ := 20
-
 /-- Current (mA) sent for a value `x` on a range `x₀ … x₁`. -/
 def toCurrent (I₀ I₁ x₀ x₁ x : K) : K := I₀ + (x - x₀) / (x₁ - x₀) * (I₁ - I₀)
+
+/-- The checker's `toCurrentQ` (over `ℚ`, in `Defs`) is `toCurrent`. -/
+theorem toCurrentQ_eq (I₀ I₁ x₀ x₁ x : ℚ) :
+    toCurrentQ I₀ I₁ x₀ x₁ x = toCurrent I₀ I₁ x₀ x₁ x := rfl
 
 /-- Value read from a current `I`. -/
 def toValue (I₀ I₁ x₀ x₁ I : K) : K := x₀ + (I - I₀) / (I₁ - I₀) * (x₁ - x₀)
 
+/-- The checker's `toValueQ` (over `ℚ`, in `Defs`) is `toValue`. -/
+theorem toValueQ_eq (I₀ I₁ x₀ x₁ I : ℚ) :
+    toValueQ I₀ I₁ x₀ x₁ I = toValue I₀ I₁ x₀ x₁ I := rfl
+
 /-- Largest loop resistance (kΩ, with mA and V): supply `Vs`, minimum transmitter voltage `Vmin`. -/
 def maxLoad (Vs Vmin I₁ : K) : K := (Vs - Vmin) / I₁
+
+/-- The checker's `maxLoadQ` (over `ℚ`, in `Defs`) is `maxLoad`. -/
+theorem maxLoadQ_eq (Vs Vmin I₁ : ℚ) :
+    maxLoadQ Vs Vmin I₁ = maxLoad Vs Vmin I₁ := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Reading back gives the value sent.** -/

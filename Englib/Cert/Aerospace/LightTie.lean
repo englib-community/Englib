@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.LightTie
+public import Englib.Aerospace.LightTie.Defs
 
 /-!
 # Lightweight tie certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg/m³, Pa, m, N, kg.
 
 ## Main statements
 
-* `Cert.VerifiedLightTie.light`: **the tie weighs at most the mass claimed**.
+* `Cert.VerifiedLightTie.light` (in `Englib.Cert.Aerospace.LightTie.Meaning`): **the tie weighs at
+  most the mass claimed**.
 
 ## Tags
 
@@ -58,33 +59,26 @@ structure LightTieLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive density and strength, `L F ≥ 0` and the mass at most the claim. -/
-def LightTieCheck (rho sigma L F M : ℚ) : Prop :=
-  0 < rho ∧ 0 < sigma ∧ 0 ≤ L * F ∧ LightTie.mass rho sigma L F ≤ M
+def LightTieCheck (rho sigma L F M : Rat) : Prop :=
+  0 < rho ∧ 0 < sigma ∧ 0 ≤ L * F ∧ LightTie.massQ rho sigma L F ≤ M
 
-instance (rho sigma L F M : ℚ) : Decidable (LightTieCheck rho sigma L F M) := by
+instance (rho sigma L F M : Rat) : Decidable (LightTieCheck rho sigma L F M) := by
   unfold LightTieCheck; infer_instance
 
 /-- A verified `light-tie` certificate. -/
 structure VerifiedLightTie where
   /-- Density (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Allowable stress (Pa). -/
-  sigma : ℚ
+  sigma : Rat
   /-- Length (m). -/
-  L : ℚ
+  L : Rat
   /-- Force carried (N). -/
-  F : ℚ
+  F : Rat
   /-- Largest mass claimed (kg). -/
-  M : ℚ
+  M : Rat
   /-- **Proof** of the check. -/
   ok : LightTieCheck rho sigma L F M
-
-/-- **The tie weighs at most the mass claimed**, and so does one of any material with a higher
-specific strength. -/
-theorem VerifiedLightTie.light (V : VerifiedLightTie) {ρ σ : ℚ} (hρ : 0 < ρ) (hσ : 0 < σ)
-    (h : V.sigma / V.rho ≤ σ / ρ) : LightTie.mass ρ σ V.L V.F ≤ V.M := by
-  obtain ⟨h1, h2, hLF, hM⟩ := V.ok
-  exact (LightTie.mass_le hLF hρ hσ h1 h2 h).trans hM
 
 /-- Validate a raw `light-tie` certificate. -/
 def verifyLightTie (cert : LightTieLit) : Except String VerifiedLightTie := do
@@ -101,7 +95,7 @@ def verifyLightTie (cert : LightTieLit) : Except String VerifiedLightTie := do
   else
     unless decide (0 < rho ∧ 0 < sigma) do throw "density, strength: must be positive"
     unless decide (0 ≤ L * F) do throw "length, force: their product must not be negative"
-    let got := LightTie.mass rho sigma L F
+    let got := LightTie.massQ rho sigma L F
     throw s!"mass: {showShort got} kg, above the {showShort M} kg claimed{beyondText got M}"
 
 /-- Parse a JSON string and `verifyLightTie` it. -/
@@ -125,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkLightTie : KindCheck := .simple fun contents => do
   let V ← verifyLightTieJson contents
   pure ("light",
-    s!"  ({showShort (LightTie.mass V.rho V.sigma V.L V.F)} kg; ",
+    s!"  ({showShort (LightTie.massQ V.rho V.sigma V.L V.F)} kg; ",
     ["tension only: members in bending or buckling need other indices",
       "the allowable stress with the factors of the design code used"])
 

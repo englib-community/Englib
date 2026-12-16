@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Repetition
+public import Englib.Communications.Repetition.Defs
 
 /-!
 # Repetition code certificates (JSON)
@@ -27,7 +27,8 @@ Units: probabilities.
 
 ## Main statements
 
-* `Cert.VerifiedRepetitionCode.error_le`: **the coded bit fails at most with the probability
+* `Cert.VerifiedRepetitionCode.error_le` (in `Englib.Cert.Communications.RepetitionCode.Meaning`):
+  **the coded bit fails at most with the probability
   claimed**.
 
 ## Tags
@@ -52,25 +53,20 @@ structure RepetitionCodeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ p ≤ 1/2` and the error at most the claim. -/
-def RepetitionCodeCheck (p e : ℚ) : Prop :=
-  0 ≤ p ∧ p ≤ 1 / 2 ∧ Repetition.error p ≤ e
+def RepetitionCodeCheck (p e : Rat) : Prop :=
+  0 ≤ p ∧ p ≤ 1 / 2 ∧ Repetition.errorQ p ≤ e
 
-instance (p e : ℚ) : Decidable (RepetitionCodeCheck p e) := by
+instance (p e : Rat) : Decidable (RepetitionCodeCheck p e) := by
   unfold RepetitionCodeCheck; infer_instance
 
 /-- A verified `repetition-code` certificate. -/
 structure VerifiedRepetitionCode where
   /-- Probability that one copy flips. -/
-  p : ℚ
+  p : Rat
   /-- Largest error claimed. -/
-  e : ℚ
+  e : Rat
   /-- **Proof** of the check. -/
   ok : RepetitionCodeCheck p e
-
-/-- **The coded bit fails at most with the probability claimed**, and never more than one copy. -/
-theorem VerifiedRepetitionCode.error_le (V : VerifiedRepetitionCode) :
-    Repetition.error V.p ≤ V.e ∧ Repetition.error V.p ≤ V.p :=
-  ⟨V.ok.2.2, Repetition.error_le V.ok.1 V.ok.2.1⟩
 
 /-- Validate a raw `repetition-code` certificate. -/
 def verifyRepetitionCode (cert : RepetitionCodeLit) : Except String VerifiedRepetitionCode := do
@@ -83,7 +79,7 @@ def verifyRepetitionCode (cert : RepetitionCodeLit) : Except String VerifiedRepe
     pure ⟨p, e, hok⟩
   else
     unless decide (0 ≤ p ∧ p ≤ 1 / 2) do throw "flip: must be between 0 and 1/2"
-    throw s!"error: {showShort (Repetition.error p)}, above the {showShort e} claimed"
+    throw s!"error: {showShort (Repetition.errorQ p)}, above the {showShort e} claimed"
 
 /-- Parse a JSON string and `verifyRepetitionCode` it. -/
 def verifyRepetitionCodeJson (s : String) : Except String VerifiedRepetitionCode := do
@@ -106,7 +102,7 @@ open Englib.Run Englib.Cert
 def checkRepetitionCode : KindCheck := .simple fun contents => do
   let V ← verifyRepetitionCodeJson contents
   pure ("error-ok",
-    s!"  (error {showShort (Repetition.error V.p)}; ",
+    s!"  (error {showShort (Repetition.errorQ V.p)}; ",
     ["independent flips of the three copies; bursts flip them together",
       "the code costs three times the bandwidth"])
 

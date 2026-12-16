@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Biogas.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,8 +60,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Methane `VS B` (m³). -/
 def methane (VS B : K) : K := VS * B
 
+/-- The checker's `methaneQ` (over `ℚ`, in `Defs`) is `methane`. -/
+theorem methaneQ_eq (VS B : ℚ) :
+    methaneQ VS B = methane VS B := rfl
+
 /-- Energy `VS B H` (MJ). -/
 def energy (VS B H : K) : K := methane VS B * H
+
+/-- The checker's `energyQ` (over `ℚ`, in `Defs`) is `energy`. -/
+theorem energyQ_eq (VS B H : ℚ) :
+    energyQ VS B H = energy VS B H := by simp only [energyQ, energy, methaneQ_eq]
 
 /-- **At least `E` exactly when `E / (B H) ≤ VS`.** -/
 theorem enough_iff {VS B H E : K} (hBH : 0 < B * H) : E ≤ energy VS B H ↔ E / (B * H) ≤ VS := by

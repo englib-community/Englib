@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Construction.Lifts.Defs
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.Linarith
 
@@ -50,32 +51,6 @@ ANZSRC 2020 `400504`
 @[expose] public section
 
 namespace Englib.Lifts
-
-/-- The radius of row `i` of a chart of (radius, capacity) rows. -/
-def rad (chart : Array (ℚ × ℚ)) (i : ℕ) : ℚ := (chart.getD i (0, 0)).1
-
-/-- The capacity of row `i`. -/
-def cap (chart : Array (ℚ × ℚ)) (i : ℕ) : ℚ := (chart.getD i (0, 0)).2
-
-/-- The chart's radii strictly increase. -/
-def Sorted (chart : Array (ℚ × ℚ)) : Prop :=
-  ∀ i ∈ List.range (chart.size - 1), rad chart i < rad chart (i + 1)
-
-/-- **The exact check.** Each chart is sorted; for each lift `k` (crane `crane k`, radius
-`r k`, load `w k`), its row `row k` is in the chart, `r k ≤` its radius, the row before (if any)
-has a smaller radius than `r k`, and `w k ≤ share × capacity`. -/
-def Check (charts : Array (Array (ℚ × ℚ))) (share : ℚ) (m : ℕ) (crane : ℕ → ℕ)
-    (r w : ℕ → ℚ) (row : ℕ → ℕ) : Prop :=
-  (∀ c ∈ List.range charts.size, Sorted (charts.getD c #[])) ∧
-  ∀ k ∈ List.range m,
-    crane k < charts.size ∧ row k < (charts.getD (crane k) #[]).size ∧
-    r k ≤ rad (charts.getD (crane k) #[]) (row k) ∧
-    (row k = 0 ∨ rad (charts.getD (crane k) #[]) (row k - 1) < r k) ∧
-    w k ≤ share * cap (charts.getD (crane k) #[]) (row k)
-
-instance (charts : Array (Array (ℚ × ℚ))) (share : ℚ) (m : ℕ) (crane : ℕ → ℕ) (r w : ℕ → ℚ)
-    (row : ℕ → ℕ) : Decidable (Check charts share m crane r w row) := by
-  unfold Check Sorted; infer_instance
 
 /-- In a sorted chart, radii grow along the rows. -/
 theorem rad_mono {chart : Array (ℚ × ℚ)} (h : Sorted chart) :

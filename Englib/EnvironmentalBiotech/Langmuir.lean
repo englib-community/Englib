@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Langmuir.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Uptake per mass: capacity `qm`, affinity `b`, concentration `C`. -/
 def uptake (qm b C : K) : K := qm * b * C / (1 + b * C)
+
+/-- The checker's `uptakeQ` (over `ℚ`, in `Defs`) is `uptake`. -/
+theorem uptakeQ_eq (qm b C : ℚ) :
+    uptakeQ qm b C = uptake qm b C := rfl
 
 /-- **Never more than the capacity.** -/
 theorem uptake_le {qm b C : K} (hq : 0 ≤ qm) (hbC : 0 ≤ b * C) : uptake qm b C ≤ qm := by

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.Biosensor.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Share of bound receptors. -/
 def bound (KD c : K) : K := c / (KD + c)
+
+/-- The checker's `boundQ` (over `ℚ`, in `Defs`) is `bound`. -/
+theorem boundQ_eq (KD c : ℚ) :
+    boundQ KD c = bound KD c := rfl
 
 /-- **Half bound at `c = K_D`.** -/
 theorem bound_half {KD : K} (h : 0 < KD) : bound KD KD = 1 / 2 := by

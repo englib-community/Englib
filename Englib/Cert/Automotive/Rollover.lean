@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Rollover
+public import Englib.Automotive.Rollover.Defs
 
 /-!
 # Static rollover threshold certificates (JSON)
@@ -28,7 +28,8 @@ Units: m/s², m.
 
 ## Main statements
 
-* `Cert.VerifiedRolloverThreshold.no_lift`: **up to the lateral acceleration claimed the inner
+* `Cert.VerifiedRolloverThreshold.no_lift` (in `Englib.Cert.Automotive.Rollover.Meaning`): **up to
+  the lateral acceleration claimed the inner
   wheels stay down**.
 
 ## Tags
@@ -57,29 +58,24 @@ structure RolloverThresholdLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive height and the threshold at least the claim. -/
-def RolloverThresholdCheck (g t h a : ℚ) : Prop :=
-  0 < h ∧ a ≤ Rollover.threshold g t h
+def RolloverThresholdCheck (g t h a : Rat) : Prop :=
+  0 < h ∧ a ≤ Rollover.thresholdQ g t h
 
-instance (g t h a : ℚ) : Decidable (RolloverThresholdCheck g t h a) := by
+instance (g t h a : Rat) : Decidable (RolloverThresholdCheck g t h a) := by
   unfold RolloverThresholdCheck; infer_instance
 
 /-- A verified `rollover-threshold` certificate. -/
 structure VerifiedRolloverThreshold where
   /-- Acceleration of gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Track width (m). -/
-  t : ℚ
+  t : Rat
   /-- Height of the centre of mass (m). -/
-  h : ℚ
+  h : Rat
   /-- Smallest threshold claimed (m/s²). -/
-  a : ℚ
+  a : Rat
   /-- **Proof** of the check. -/
   ok : RolloverThresholdCheck g t h a
-
-/-- **Up to the lateral acceleration claimed the inner wheels stay down.** -/
-theorem VerifiedRolloverThreshold.no_lift (V : VerifiedRolloverThreshold) {x : ℚ} (hx : x ≤ V.a) :
-    x * V.h ≤ V.g * V.t / 2 :=
-  Rollover.no_lift V.ok.1 (hx.trans V.ok.2)
 
 /-- Validate a raw `rollover-threshold` certificate. -/
 def verifyRolloverThreshold (cert : RolloverThresholdLit) :
@@ -95,7 +91,7 @@ def verifyRolloverThreshold (cert : RolloverThresholdLit) :
     pure ⟨g, t, h, a, hok⟩
   else
     unless decide (0 < h) do throw "height: must be positive"
-    throw s!"threshold: {showShort (Rollover.threshold g t h)} m/s², less than the {showShort a} \
+    throw s!"threshold: {showShort (Rollover.thresholdQ g t h)} m/s², less than the {showShort a} \
       claimed. A wider track or a lower centre of mass raises it"
 
 /-- Parse a JSON string and `verifyRolloverThreshold` it. -/
@@ -119,7 +115,7 @@ open Englib.Run Englib.Cert
 def checkRolloverThreshold : KindCheck := .simple fun contents => do
   let V ← verifyRolloverThresholdJson contents
   pure ("stays-down",
-    s!"  (threshold {showShort (Rollover.threshold V.g V.t V.h)} m/s²; ",
+    s!"  (threshold {showShort (Rollover.thresholdQ V.g V.t V.h)} m/s²; ",
     ["a rigid body on a flat road: suspension roll and tyre deflection lower the real threshold",
       "tripped rollovers on kerbs or soft ground are not covered"])
 

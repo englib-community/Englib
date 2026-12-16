@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Automotive.Following.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Stopping position (m): position `x`, speed `v` (m/s), reaction time `t` (s), deceleration `a`
 (m/s²). -/
 def stopAt (x v t a : K) : K := x + v * t + v ^ 2 / (2 * a)
+
+/-- The checker's `stopAtQ` (over `ℚ`, in `Defs`) is `stopAt`. -/
+theorem stopAtQ_eq (x v t a : ℚ) :
+    stopAtQ x v t a = stopAt x v t a := rfl
 
 /-- **A gap of one reaction distance is enough if you brake at least as hard.** -/
 theorem no_collision {xL xF v t aL aF : K} (haL : 0 < aL) (h : aL ≤ aF)

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Sterilization
+public import Englib.IndustrialBiotech.Sterilization.Defs
 
 /-!
 # Sterilization certificates (JSON)
@@ -27,7 +27,8 @@ organism and the conditions.
 
 ## Main statements
 
-* `Cert.VerifiedSterilization.more`: **the target holds, also with more reductions**.
+* `Cert.VerifiedSterilization.more` (in `Englib.Cert.IndustrialBiotech.Sterilization.Meaning`):
+  **the target holds, also with more reductions**.
 
 ## Tags
 
@@ -55,18 +56,13 @@ structure SterilizationLit where
 /-- A verified `sterilization` certificate. -/
 structure VerifiedSterilization where
   /-- Number alive at the start. -/
-  N₀ : ℚ
+  N₀ : Rat
   /-- Decimal reductions. -/
-  n : ℕ
+  n : Nat
   /-- Largest number of survivors allowed. -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
-  ok : 0 ≤ N₀ ∧ Sterilization.survivors N₀ n ≤ T
-
-/-- **The target holds, also with more reductions.** -/
-theorem VerifiedSterilization.more (V : VerifiedSterilization) {m : ℕ} (hm : V.n ≤ m) :
-    Sterilization.survivors V.N₀ m ≤ V.T :=
-  (Sterilization.anti V.ok.1 hm).trans V.ok.2
+  ok : 0 ≤ N₀ ∧ Sterilization.survivorsQ N₀ n ≤ T
 
 /-- Validate a raw `sterilization` certificate. -/
 def verifySterilization (c : SterilizationLit) : Except String VerifiedSterilization := do
@@ -75,11 +71,11 @@ def verifySterilization (c : SterilizationLit) : Except String VerifiedSteriliza
   let N₀ := c.initial.toRat
   let n := c.reductions
   let T := c.target.toRat
-  if h : 0 ≤ N₀ ∧ Sterilization.survivors N₀ n ≤ T then
+  if h : 0 ≤ N₀ ∧ Sterilization.survivorsQ N₀ n ≤ T then
     pure ⟨N₀, n, T, h⟩
   else
     unless decide (0 ≤ N₀) do throw "initial: must not be negative"
-    throw s!"after {n} reductions {showDecUp (Sterilization.survivors N₀ n) 8} survive; at most {
+    throw s!"after {n} reductions {showDecUp (Sterilization.survivorsQ N₀ n) 8} survive; at most {
       showDec T 8} are allowed"
 
 /-- Parse a JSON string and `verifySterilization` it. -/

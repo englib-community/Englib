@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Conveyor.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Mass flow `ρ A v` (kg/s): bulk density `ρ`, filled cross-section `A`, belt speed `v`. -/
 def flow (ρ A v : K) : K := ρ * A * v
+
+/-- The checker's `flowQ` (over `ℚ`, in `Defs`) is `flow`. -/
+theorem flowQ_eq (ρ A v : ℚ) :
+    flowQ ρ A v = flow ρ A v := rfl
 
 /-- **The belt carries at least `Q` exactly when `Q / (ρ A) ≤ v`.** -/
 theorem enough_iff {ρ A v Q : K} (hρ : 0 < ρ) (hA : 0 < A) :

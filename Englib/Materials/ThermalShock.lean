@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.ThermalShock.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Stress (Pa): modulus `E` (Pa), expansion `α` (1/K), Poisson ratio `ν`, jump `ΔT` (K). -/
 def stress (E α ν ΔT : K) : K := E * α * ΔT / (1 - ν)
 
+/-- The checker's `stressQ` (over `ℚ`, in `Defs`) is `stress`. -/
+theorem stressQ_eq (E α ν ΔT : ℚ) :
+    stressQ E α ν ΔT = stress E α ν ΔT := rfl
+
 /-- Largest jump (K) for a strength `σf` (Pa). -/
 def maxJump (σf ν E α : K) : K := σf * (1 - ν) / (E * α)
+
+/-- The checker's `maxJumpQ` (over `ℚ`, in `Defs`) is `maxJump`. -/
+theorem maxJumpQ_eq (σf ν E α : ℚ) :
+    maxJumpQ σf ν E α = maxJump σf ν E α := rfl
 
 /-- **The plate survives exactly when the jump is at most `maxJump`.** -/
 theorem survives_iff {E α ν ΔT σf : K} (hEα : 0 < E * α) (hν : ν < 1) :

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Parity
+public import Englib.Finance.Parity.Defs
 
 /-!
 # Forward exchange rate certificates (JSON)
@@ -29,7 +29,8 @@ Units: home currency per unit of foreign currency; the rates are fractions for t
 
 ## Main statements
 
-* `Cert.VerifiedForwardRate.parity`: **the forward rate is in the range**, and at it investing
+* `Cert.VerifiedForwardRate.parity` (in `Englib.Cert.Finance.ForwardRate.Meaning`): **the forward
+  rate is in the range**, and at it investing
   abroad gives the same as at home.
 
 ## Tags
@@ -60,33 +61,26 @@ structure ForwardRateLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive spot and growth factors, and the forward rate in `[lo, hi]`. -/
-def ForwardRateCheck (S i j lo hi : ℚ) : Prop :=
-  0 < S ∧ 0 < 1 + j ∧ lo ≤ Parity.forward S i j ∧ Parity.forward S i j ≤ hi
+def ForwardRateCheck (S i j lo hi : Rat) : Prop :=
+  0 < S ∧ 0 < 1 + j ∧ lo ≤ Parity.forwardQ S i j ∧ Parity.forwardQ S i j ≤ hi
 
-instance (S i j lo hi : ℚ) : Decidable (ForwardRateCheck S i j lo hi) := by
+instance (S i j lo hi : Rat) : Decidable (ForwardRateCheck S i j lo hi) := by
   unfold ForwardRateCheck; infer_instance
 
 /-- A verified `forward-rate` certificate. -/
 structure VerifiedForwardRate where
   /-- Spot rate. -/
-  S : ℚ
+  S : Rat
   /-- Interest rate at home for the period. -/
-  i : ℚ
+  i : Rat
   /-- Interest rate abroad for the period. -/
-  j : ℚ
+  j : Rat
   /-- Lowest forward rate claimed. -/
-  lo : ℚ
+  lo : Rat
   /-- Highest forward rate claimed. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : ForwardRateCheck S i j lo hi
-
-/-- **The parity forward rate is in the range, and at it investing abroad gives the same as at
-home.** -/
-theorem VerifiedForwardRate.parity (V : VerifiedForwardRate) :
-    V.lo ≤ Parity.forward V.S V.i V.j ∧ Parity.forward V.S V.i V.j ≤ V.hi ∧
-      Parity.abroad V.S V.j (Parity.forward V.S V.i V.j) = 1 + V.i :=
-  ⟨V.ok.2.2.1, V.ok.2.2.2, Parity.abroad_forward V.ok.1.ne' V.ok.2.1.ne'⟩
 
 /-- Validate a raw `forward-rate` certificate. -/
 def verifyForwardRate (c : ForwardRateLit) : Except String VerifiedForwardRate := do
@@ -103,7 +97,7 @@ def verifyForwardRate (c : ForwardRateLit) : Except String VerifiedForwardRate :
   else
     unless decide (0 < S) do throw "spot: must be positive"
     unless decide (0 < 1 + j) do throw "foreignRate: must be above -1"
-    throw s!"forward rate: {showShort (Parity.forward S i j)}, outside {showShort lo} to \
+    throw s!"forward rate: {showShort (Parity.forwardQ S i j)}, outside {showShort lo} to \
       {showShort hi}"
 
 /-- Parse a JSON string and `verifyForwardRate` it. -/
@@ -127,7 +121,7 @@ open Englib.Run Englib.Cert
 def checkForwardRate : KindCheck := .simple fun contents => do
   let V ← verifyForwardRateJson contents
   pure ("in-range",
-    s!"  (forward {showShort (Parity.forward V.S V.i V.j)}; ",
+    s!"  (forward {showShort (Parity.forwardQ V.S V.i V.j)}; ",
     ["covered interest parity: no transaction costs, no limits on moving capital",
       "both rates for the same period, risk-free"])
 

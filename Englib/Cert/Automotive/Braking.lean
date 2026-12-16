@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Braking
+public import Englib.Automotive.Braking.Defs
 
 /-!
 # Braking certificates (JSON)
@@ -23,7 +23,7 @@ A `braking` certificate claims that a car stops within a free distance.
 
 ## Main statements
 
-* `Cert.VerifiedBraking.stops`: what is proved.
+* `Cert.VerifiedBraking.stops` (in `Englib.Cert.Automotive.Braking.Meaning`): what is proved.
 
 ## Implementation notes
 
@@ -61,16 +61,10 @@ structure VerifiedBraking where
   /-- **Proof** of the check. -/
   ok : data.Check
 
-/-- **The car stops in time.** -/
-theorem VerifiedBraking.stops (V : VerifiedBraking) {v r a t : ℝ} (v0 : 0 ≤ v)
-    (hv : v ≤ V.data.speed) (r0 : 0 ≤ r) (hr : r ≤ V.data.reaction)
-    (ha : (V.data.slowing : ℝ) ≤ a) : v * r + Braking.travel v a t ≤ V.data.distance :=
-  Braking.Design.stops V.ok v0 hv r0 hr ha
-
 /-- The stopping distance of the design with speed, reaction time and slowing given as `xs`,
 and the inputs by name, for advice (`adviseOk`, `adviseFail`). -/
 def brakingModel (p : Braking.Design) :
-    (Array ℚ → ℚ) × Array (String × ℚ) :=
+    (Array Rat → Rat) × Array (String × Rat) :=
   (fun xs => (⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0, p.distance⟩ : Braking.Design).stopping,
     #[("speed", p.speed), ("reaction time", p.reaction), ("slowing", p.slowing)])
 

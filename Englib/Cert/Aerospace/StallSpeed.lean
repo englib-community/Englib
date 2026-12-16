@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.StallSpeed
+public import Englib.Aerospace.StallSpeed.Defs
 
 /-!
 # Stall certificates (JSON)
@@ -27,7 +27,8 @@ configuration (flaps, slats) from tests.
 
 ## Main statements
 
-* `Cert.VerifiedStall.above_stall`: **`V² ≥ 2 W / (ρ S C_L)`**.
+* `Cert.VerifiedStall.above_stall` (in `Englib.Cert.Aerospace.StallSpeed.Meaning`): **`V² ≥ 2 W / (ρ
+  S C_L)`**.
 
 ## Tags
 
@@ -59,27 +60,22 @@ structure StallLit where
 /-- A verified `stall` certificate. -/
 structure VerifiedStall where
   /-- Weight (N). -/
-  W : ℚ
+  W : Rat
   /-- Air density (kg/m³). -/
-  ρ : ℚ
+  ρ : Rat
   /-- Wing area (m²). -/
-  S : ℚ
+  S : Rat
   /-- Lift coefficient. -/
-  CL : ℚ
+  CL : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < ρ ∧ 0 < S ∧ 0 < CL ∧ W ≤ StallSpeed.lift ρ v S CL
-
-/-- **The speed is above the stall speed: `V² ≥ 2 W / (ρ S C_L)`.** -/
-theorem VerifiedStall.above_stall (V : VerifiedStall) :
-    StallSpeed.stallSq V.W V.ρ V.S V.CL ≤ V.v ^ 2 :=
-  (StallSpeed.carries_iff V.ok.1 V.ok.2.1 V.ok.2.2.1).1 V.ok.2.2.2
+  ok : 0 < ρ ∧ 0 < S ∧ 0 < CL ∧ W ≤ StallSpeed.liftQ ρ v S CL
 
 /-- The lift as a function of speed, wing area, lift coefficient and air density, and those
 inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def stallModel (ρ v S CL : ℚ) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => StallSpeed.lift (xs.getD 3 0) (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0),
+def stallModel (ρ v S CL : Rat) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => StallSpeed.liftQ (xs.getD 3 0) (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0),
     #[("speed", v), ("wing area", S), ("lift coefficient", CL), ("air density", ρ)])
 
 /-- Validate a raw `stall` certificate. -/
@@ -91,14 +87,14 @@ def verifyStall (c : StallLit) : Except String VerifiedStall := do
   let S := c.area.toRat
   let CL := c.liftCoefficient.toRat
   let v := c.speed.toRat
-  if h : 0 < ρ ∧ 0 < S ∧ 0 < CL ∧ W ≤ StallSpeed.lift ρ v S CL then
+  if h : 0 < ρ ∧ 0 < S ∧ 0 < CL ∧ W ≤ StallSpeed.liftQ ρ v S CL then
     pure ⟨W, ρ, S, CL, v, h⟩
   else
     unless decide (0 < ρ ∧ 0 < S ∧ 0 < CL) do
       throw "density, area, liftCoefficient: must be positive"
     let (f, xs) := stallModel ρ v S CL
-    throw s!"the lift is {showDec (StallSpeed.lift ρ v S CL) 0} N, less than the weight \
-      {showDec W 0} N{beyondText (StallSpeed.lift ρ v S CL) W}.{adviseFail f xs W false}"
+    throw s!"the lift is {showDec (StallSpeed.liftQ ρ v S CL) 0} N, less than the weight \
+      {showDec W 0} N{beyondText (StallSpeed.liftQ ρ v S CL) W}.{adviseFail f xs W false}"
 
 /-- Parse a JSON string and `verifyStall` it. -/
 def verifyStallJson (s : String) : Except String VerifiedStall := do

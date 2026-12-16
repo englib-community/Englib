@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Beam.Design
-public import Englib.Civil.Steel.Profiles
+public import Englib.Civil.Beam.Design.Defs
+public import Englib.Civil.Steel.Profiles.Defs
 
 /-!
 # Beam certificates (JSON)
@@ -32,7 +32,8 @@ pass. Either way, a lighter profile of another series is named if there is one.
 
 ## Main statements
 
-* `Cert.VerifiedBeam.simple`, `Cert.VerifiedBeam.cantilever`: the limits hold along the beam.
+* `Cert.VerifiedBeam.simple` (in `Englib.Cert.Civil.Beam.Design.Meaning`),
+  `Cert.VerifiedBeam.cantilever`: the limits hold along the beam.
 
 ## Implementation notes
 
@@ -82,30 +83,10 @@ structure VerifiedBeam where
   /-- **Proof** of the check. -/
   ok : design.Check
 
-/-- Beam on two supports: the limits hold on the half span. -/
-theorem VerifiedBeam.simple (V : VerifiedBeam) (hs : V.design.support = .simple)
-    {v s M Q : ℝ → ℝ}
-    (hb : Beam.SimpleHalf (V.design.modulus * V.design.inertia) V.design.span V.design.uniform
-      V.design.point v s M Q) {x y : ℝ} (h0 : 0 ≤ x) (hx : x ≤ V.design.span / 2)
-    (hy : |y| ≤ V.design.fibre) :
-    |Beam.bendingStress (M x) V.design.inertia y| ≤ V.design.stress ∧
-      v x ≤ V.design.deflection :=
-  Beam.Design.simple_ok V.ok hs hb h0 hx hy
-
-/-- Cantilever: the limits hold on the whole span. -/
-theorem VerifiedBeam.cantilever (V : VerifiedBeam) (hs : V.design.support = .cantilever)
-    {v s M Q : ℝ → ℝ}
-    (hb : Beam.Cantilever (V.design.modulus * V.design.inertia) V.design.span V.design.uniform
-      V.design.point v s M Q) {x y : ℝ} (h0 : 0 ≤ x) (hx : x ≤ V.design.span)
-    (hy : |y| ≤ V.design.fibre) :
-    |Beam.bendingStress (M x) V.design.inertia y| ≤ V.design.stress ∧
-      v x ≤ V.design.deflection :=
-  Beam.Design.cantilever_ok V.ok hs hb h0 hx hy
-
 /-- The stress and the deflection of the beam as functions of span, loads and moment of
 inertia, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def beamModels (d : Beam.Design) : (Array ℚ → ℚ) × (Array ℚ → ℚ) × Array (String × ℚ) :=
-  let e (xs : Array ℚ) : Beam.Design := ⟨d.support, xs.getD 0 0, xs.getD 1 0, xs.getD 2 0,
+def beamModels (d : Beam.Design) : (Array Rat → Rat) × (Array Rat → Rat) × Array (String × Rat) :=
+  let e (xs : Array Rat) : Beam.Design := ⟨d.support, xs.getD 0 0, xs.getD 1 0, xs.getD 2 0,
     d.modulus, xs.getD 3 0, d.fibre, d.stress, d.deflection⟩
   (fun xs => (e xs).maxMoment * d.fibre / (xs.getD 3 0),
     fun xs => (e xs).maxDeflection / (d.modulus * xs.getD 3 0),
@@ -138,7 +119,7 @@ def lightestAny (d : Beam.Design) : Option (String × Profiles.Section) :=
     | none => some x) none
 
 /-- A lighter profile of another series than `best` (mass `m`), in words, or nothing. -/
-def otherSeriesText (d : Beam.Design) (m : ℚ) (own : String) : String :=
+def otherSeriesText (d : Beam.Design) (m : Rat) (own : String) : String :=
   match lightestAny d with
   | some (n, s) =>
     if s.mass < m && !(Profiles.seriesOf? n).any (·.ref.name == own) then

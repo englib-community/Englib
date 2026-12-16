@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.Sludge
+public import Englib.Chemical.Sludge.Defs
 
 /-!
 # Activated sludge certificates (JSON)
@@ -64,36 +64,36 @@ structure SludgeAgeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive tank and waste, the age at least and the ratio at most the claims. -/
-def SludgeAgeCheck (Vt X Qw Xw Q S0 age fm : ℚ) : Prop :=
-  0 < Vt * X ∧ 0 < Qw * Xw ∧ age ≤ Sludge.sludgeAge Vt X Qw Xw ∧ Sludge.foodToMass Q S0 Vt X ≤ fm
+def SludgeAgeCheck (Vt X Qw Xw Q S0 age fm : Rat) : Prop :=
+  0 < Vt * X ∧ 0 < Qw * Xw ∧ age ≤ Sludge.sludgeAgeQ Vt X Qw Xw ∧ Sludge.foodToMassQ Q S0 Vt X ≤ fm
 
-instance (Vt X Qw Xw Q S0 age fm : ℚ) : Decidable (SludgeAgeCheck Vt X Qw Xw Q S0 age fm) := by
+instance (Vt X Qw Xw Q S0 age fm : Rat) : Decidable (SludgeAgeCheck Vt X Qw Xw Q S0 age fm) := by
   unfold SludgeAgeCheck; infer_instance
 
 /-- A verified `sludge-age` certificate. -/
 structure VerifiedSludgeAge where
   /-- Tank volume (m³). -/
-  Vt : ℚ
+  Vt : Rat
   /-- Sludge in the tank (kg/m³). -/
-  X : ℚ
+  X : Rat
   /-- Waste flow (m³/day). -/
-  Qw : ℚ
+  Qw : Rat
   /-- Sludge in the waste (kg/m³). -/
-  Xw : ℚ
+  Xw : Rat
   /-- Inflow (m³/day). -/
-  Q : ℚ
+  Q : Rat
   /-- Pollution in the inflow (kg/m³). -/
-  S0 : ℚ
+  S0 : Rat
   /-- Smallest sludge age claimed (days). -/
-  age : ℚ
+  age : Rat
   /-- Largest food-to-microorganism ratio claimed (1/day). -/
-  fm : ℚ
+  fm : Rat
   /-- **Proof** of the check. -/
   ok : SludgeAgeCheck Vt X Qw Xw Q S0 age fm
 
 /-- **The sludge age and the ratio are within the claims.** -/
 theorem VerifiedSludgeAge.within (V : VerifiedSludgeAge) :
-    V.age ≤ Sludge.sludgeAge V.Vt V.X V.Qw V.Xw ∧ Sludge.foodToMass V.Q V.S0 V.Vt V.X ≤ V.fm :=
+    V.age ≤ Sludge.sludgeAgeQ V.Vt V.X V.Qw V.Xw ∧ Sludge.foodToMassQ V.Q V.S0 V.Vt V.X ≤ V.fm :=
   ⟨V.ok.2.2.1, V.ok.2.2.2⟩
 
 /-- Validate a raw `sludge-age` certificate. -/
@@ -115,11 +115,11 @@ def verifySludgeAge (cert : SludgeAgeLit) : Except String VerifiedSludgeAge := d
   else
     unless decide (0 < Vt * X ∧ 0 < Qw * Xw) do
       throw "volume, solids, wasteFlow, wasteSolids: must be positive"
-    unless decide (age ≤ Sludge.sludgeAge Vt X Qw Xw) do
-      throw s!"sludge age: {showShort (Sludge.sludgeAge Vt X Qw Xw)} days, less than the \
+    unless decide (age ≤ Sludge.sludgeAgeQ Vt X Qw Xw) do
+      throw s!"sludge age: {showShort (Sludge.sludgeAgeQ Vt X Qw Xw)} days, less than the \
         {showShort age} claimed. A waste flow of \
-        {showShort (Sludge.wasteFlow Vt X age Xw)} gives it"
-    throw s!"ratio: {showShort (Sludge.foodToMass Q S0 Vt X)} per day, above the {showShort fm} \
+        {showShort (Sludge.wasteFlowQ Vt X age Xw)} gives it"
+    throw s!"ratio: {showShort (Sludge.foodToMassQ Q S0 Vt X)} per day, above the {showShort fm} \
       claimed"
 
 /-- Parse a JSON string and `verifySludgeAge` it. -/
@@ -143,7 +143,7 @@ open Englib.Run Englib.Cert
 def checkSludgeAge : KindCheck := .simple fun contents => do
   let V ← verifySludgeAgeJson contents
   pure ("sludge-ok",
-    s!"  (age {showShort (Sludge.sludgeAge V.Vt V.X V.Qw V.Xw)} days; ",
+    s!"  (age {showShort (Sludge.sludgeAgeQ V.Vt V.X V.Qw V.Xw)} days; ",
     ["steady operation; sludge lost with the clarified water is neglected",
       "the ages and ratios asked come from the design method used"])
 

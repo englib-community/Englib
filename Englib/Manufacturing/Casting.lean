@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Casting.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Modulus (m): volume `V` (m³) over cooling area `A` (m²). -/
 def modulus (V A : K) : K := V / A
 
+/-- The checker's `modulusQ` (over `ℚ`, in `Defs`) is `modulus`. -/
+theorem modulusQ_eq (V A : ℚ) :
+    modulusQ V A = modulus V A := rfl
+
 /-- Solidification time (s): mould constant `B` (s/m²), modulus `M` (m). -/
 def time (B M : K) : K := B * M ^ 2
+
+/-- The checker's `timeQ` (over `ℚ`, in `Defs`) is `time`. -/
+theorem timeQ_eq (B M : ℚ) :
+    timeQ B M = time B M := rfl
 
 /-- **A riser with a larger modulus freezes later.** -/
 theorem time_mono {B M M' : K} (hB : 0 ≤ B) (hM : 0 ≤ M) (h : M ≤ M') : time B M ≤ time B M' :=

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.Screening
+public import Englib.EnvironmentalBiotech.Screening.Defs
 
 /-!
 # Screening hit certificates (JSON)
@@ -27,7 +27,9 @@ Units: probabilities.
 
 ## Main statements
 
-* `Cert.VerifiedScreeningHits.chance_ge`: **the chance of a hit is at least the claim**, with
+* `Cert.VerifiedScreeningHits.chance_ge` (in
+  `Englib.Cert.EnvironmentalBiotech.ScreeningHits.Meaning`): **the chance of a hit is at least the
+  claim**, with
   these samples and any more.
 
 ## Tags
@@ -54,27 +56,22 @@ structure ScreeningHitsLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ p ≤ 1` and the chance at least the claim. -/
-def ScreeningHitsCheck (p : ℚ) (n : ℕ) (q : ℚ) : Prop :=
-  0 ≤ p ∧ p ≤ 1 ∧ q ≤ Screening.hit p n
+def ScreeningHitsCheck (p : Rat) (n : Nat) (q : Rat) : Prop :=
+  0 ≤ p ∧ p ≤ 1 ∧ q ≤ Screening.hitQ p n
 
-instance (p : ℚ) (n : ℕ) (q : ℚ) : Decidable (ScreeningHitsCheck p n q) := by
+instance (p : Rat) (n : Nat) (q : Rat) : Decidable (ScreeningHitsCheck p n q) := by
   unfold ScreeningHitsCheck; infer_instance
 
 /-- A verified `screening-hits` certificate. -/
 structure VerifiedScreeningHits where
   /-- Chance that one sample is active. -/
-  p : ℚ
+  p : Rat
   /-- Number of samples. -/
-  n : ℕ
+  n : Nat
   /-- Smallest chance of a hit claimed. -/
-  q : ℚ
+  q : Rat
   /-- **Proof** of the check. -/
   ok : ScreeningHitsCheck p n q
-
-/-- **The chance of a hit is at least the claim**, with these samples and any more. -/
-theorem VerifiedScreeningHits.chance_ge (V : VerifiedScreeningHits) {m : ℕ} (h : V.n ≤ m) :
-    V.q ≤ Screening.hit V.p m :=
-  V.ok.2.2.trans (Screening.hit_mono V.ok.1 V.ok.2.1 h)
 
 /-- Validate a raw `screening-hits` certificate. -/
 def verifyScreeningHits (cert : ScreeningHitsLit) : Except String VerifiedScreeningHits := do
@@ -88,7 +85,8 @@ def verifyScreeningHits (cert : ScreeningHitsLit) : Except String VerifiedScreen
     pure ⟨p, n, q, hok⟩
   else
     unless decide (0 ≤ p ∧ p ≤ 1) do throw "probability: must be between 0 and 1"
-    throw s!"screening: a {showShort (Screening.hit p n * 100)}% chance of a hit with {n} samples, \
+    throw s!"screening: a {showShort (Screening.hitQ p n * 100)}% chance of a hit with {n} \
+      samples, \
       less than the {showShort (q * 100)}% claimed"
 
 /-- Parse a JSON string and `verifyScreeningHits` it. -/
@@ -112,7 +110,7 @@ open Englib.Run Englib.Cert
 def checkScreeningHits : KindCheck := .simple fun contents => do
   let V ← verifyScreeningHitsJson contents
   pure ("chance-ok",
-    s!"  ({showShort (Screening.hit V.p V.n * 100)}% with {V.n} samples; ",
+    s!"  ({showShort (Screening.hitQ V.p V.n * 100)}% with {V.n} samples; ",
     ["independent samples with the same chance",
       "a perfect assay: no false negatives"])
 

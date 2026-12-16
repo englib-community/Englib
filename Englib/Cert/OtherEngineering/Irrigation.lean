@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Irrigation
+public import Englib.OtherEngineering.Irrigation.Defs
 
 /-!
 # Irrigation certificates (JSON)
@@ -28,7 +28,8 @@ evapotranspiration of the period (from the method the user follows).
 ## Main statements
 
 * `Cert.VerifiedIrrigation.covers`: **the water reaching the crop plus the rain covers its need**.
-* `Cert.VerifiedIrrigation.enough`: the water applied is at least the gross need.
+* `Cert.VerifiedIrrigation.enough` (in `Englib.Cert.OtherEngineering.Irrigation.Meaning`): the water
+  applied is at least the gross need.
 
 ## Tags
 
@@ -60,29 +61,21 @@ structure IrrigationLit where
 /-- A verified irrigation certificate. -/
 structure VerifiedIrrigation where
   /-- Crop coefficient. -/
-  Kc : ℚ
+  Kc : Rat
   /-- Reference evapotranspiration. -/
-  ET₀ : ℚ
+  ET₀ : Rat
   /-- Rain. -/
-  Pe : ℚ
+  Pe : Rat
   /-- Efficiency. -/
-  e : ℚ
+  e : Rat
   /-- Water applied. -/
-  W : ℚ
+  W : Rat
   /-- **Proof** of the check. -/
   ok : 0 < e ∧ e ≤ 1 ∧ 0 ≤ W ∧ Kc * ET₀ ≤ e * W + Pe
 
 /-- **The water reaching the crop plus the rain covers its need.** -/
 theorem VerifiedIrrigation.covers (V : VerifiedIrrigation) : V.Kc * V.ET₀ ≤ V.e * V.W + V.Pe :=
   V.ok.2.2.2
-
-/-- The water applied is at least the gross need. -/
-theorem VerifiedIrrigation.enough (V : VerifiedIrrigation) :
-    Irrigation.gross V.Kc V.ET₀ V.Pe V.e ≤ V.W := by
-  obtain ⟨he, -, hW, h⟩ := V.ok
-  unfold Irrigation.gross Irrigation.net
-  rw [div_le_iff₀ he]
-  exact max_le (mul_nonneg hW he.le) (by linarith)
 
 /-- Validate a raw `irrigation` certificate. -/
 def verifyIrrigation (c : IrrigationLit) : Except String VerifiedIrrigation := do
@@ -99,7 +92,7 @@ def verifyIrrigation (c : IrrigationLit) : Except String VerifiedIrrigation := d
     unless decide (0 ≤ W) do throw "applied: must not be negative"
     throw s!"the crop needs {showDec (Kc * ET₀) 1} mm; the rain and the water that reaches it give \
       {showDec (e * W + Pe) 1} mm; apply at least \
-      {showDecUp (Irrigation.gross Kc ET₀ Pe e) 1} mm"
+      {showDecUp (Irrigation.grossQ Kc ET₀ Pe e) 1} mm"
 
 /-- Parse a JSON string and `verifyIrrigation` it. -/
 def verifyIrrigationJson (s : String) : Except String VerifiedIrrigation := do

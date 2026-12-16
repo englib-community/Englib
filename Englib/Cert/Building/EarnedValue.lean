@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.EarnedValue
+public import Englib.Building.EarnedValue.Defs
 
 /-!
 # Earned value forecast certificates (JSON)
@@ -28,7 +28,8 @@ Units: one currency.
 
 ## Main statements
 
-* `Cert.VerifiedEarnedValue.forecast_le`: **the forecast is within the cap**.
+* `Cert.VerifiedEarnedValue.forecast_le` (in `Englib.Cert.Building.EarnedValue.Meaning`): **the
+  forecast is within the cap**.
 
 ## Tags
 
@@ -56,31 +57,24 @@ structure EarnedValueLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive budget and earned value, and `B C / V ≤ cap`. -/
-def EarnedValueCheck (B EV AC cap : ℚ) : Prop :=
-  0 < B ∧ 0 < EV ∧ EarnedValue.estimate B EV AC ≤ cap
+def EarnedValueCheck (B EV AC cap : Rat) : Prop :=
+  0 < B ∧ 0 < EV ∧ EarnedValue.estimateQ B EV AC ≤ cap
 
-instance (B EV AC cap : ℚ) : Decidable (EarnedValueCheck B EV AC cap) := by
+instance (B EV AC cap : Rat) : Decidable (EarnedValueCheck B EV AC cap) := by
   unfold EarnedValueCheck; infer_instance
 
 /-- A verified `earned-value` certificate. -/
 structure VerifiedEarnedValue where
   /-- Budget at completion. -/
-  B : ℚ
+  B : Rat
   /-- Value earned so far. -/
-  EV : ℚ
+  EV : Rat
   /-- Actual cost so far. -/
-  AC : ℚ
+  AC : Rat
   /-- Largest forecast claimed. -/
-  cap : ℚ
+  cap : Rat
   /-- **Proof** of the check. -/
   ok : EarnedValueCheck B EV AC cap
-
-/-- **The forecast is within the cap**; it is above the budget exactly when the cost so far is above
-the value earned. -/
-theorem VerifiedEarnedValue.forecast_le (V : VerifiedEarnedValue) :
-    EarnedValue.estimate V.B V.EV V.AC ≤ V.cap ∧
-      (V.B < EarnedValue.estimate V.B V.EV V.AC ↔ V.EV < V.AC) :=
-  ⟨V.ok.2.2, EarnedValue.lt_estimate V.ok.1 V.ok.2.1⟩
 
 /-- Validate a raw `earned-value` certificate. -/
 def verifyEarnedValue (cert : EarnedValueLit) : Except String VerifiedEarnedValue := do
@@ -95,7 +89,7 @@ def verifyEarnedValue (cert : EarnedValueLit) : Except String VerifiedEarnedValu
     pure ⟨B, EV, AC, cap, hok⟩
   else
     unless decide (0 < B ∧ 0 < EV) do throw "budget, earned: must be positive"
-    let got := EarnedValue.estimate B EV AC
+    let got := EarnedValue.estimateQ B EV AC
     throw s!"forecast: {showShort got} at completion, above the cap of {showShort cap}\
       {beyondText got cap}"
 
@@ -120,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkEarnedValue : KindCheck := .simple fun contents => do
   let V ← verifyEarnedValueJson contents
   pure ("within-cap",
-    s!"  (forecast {showShort (EarnedValue.estimate V.B V.EV V.AC)}; ",
+    s!"  (forecast {showShort (EarnedValue.estimateQ V.B V.EV V.AC)}; ",
     ["the cost performance so far holds to the end",
       "earned value measured against the approved baseline"])
 

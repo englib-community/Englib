@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Nuclear.Validation.Defs
 public import Englib.Core.Validity
 public import Englib.Resources.Nuclear.CriticalitySafety
 
@@ -50,17 +51,6 @@ namespace Englib
 
 namespace Nuclear
 
-/-- A critical or subcritical experiment and its calculation. -/
-structure Benchmark where
-  /-- Measured `k_eff`. -/
-  measured : ℚ
-  /-- Bound of the measurement error. -/
-  uncertainty : ℚ
-  /-- Calculated `k_eff`. -/
-  calculated : ℚ
-  /-- Parameters of the experiment that define the range of validity. -/
-  parameters : Validity.Point
-
 /-- Bound of the code error on this benchmark. -/
 def Benchmark.bound (b : Benchmark) : ℚ := |b.calculated - b.measured| + b.uncertainty
 
@@ -84,21 +74,6 @@ theorem le_worstBias {l : List Benchmark} {b : Benchmark} (h : b ∈ l) :
     rcases List.mem_cons.mp h with rfl | h
     · exact le_max_left _ _
     · exact (ih h).trans (le_max_right _ _)
-
-/-- A calculation tool: program and nuclear data, with versions. -/
-structure Code where
-  /-- Program and version. -/
-  program : String
-  /-- Nuclear data library. -/
-  library : String
-  deriving DecidableEq, Repr
-
-/-- A code with its benchmarks. -/
-structure ValidatedCode where
-  /-- The tool. -/
-  code : Code
-  /-- The experiments calculated with it. -/
-  benchmarks : List Benchmark
 
 /-- A calculation to be accepted. -/
 structure Application where

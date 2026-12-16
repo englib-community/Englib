@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.SterileInsect.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Share of fertile matings: wild males `W`, sterile males `S`. -/
 def fertile (W S : K) : K := W / (W + S)
+
+/-- The checker's `fertileQ` (over `ℚ`, in `Defs`) is `fertile`. -/
+theorem fertileQ_eq (W S : ℚ) :
+    fertileQ W S = fertile W S := rfl
 
 /-- **More sterile males, fewer fertile matings.** -/
 theorem fertile_anti {W S S' : K} (hW : 0 ≤ W) (hpos : 0 < W + S) (h : S ≤ S') :

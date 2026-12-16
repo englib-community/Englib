@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Packing.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Void ratio `n / (1 − n)` from the porosity `n`. -/
 def voidRatio (n : K) : K := n / (1 - n)
 
+/-- The checker's `voidRatioQ` (over `ℚ`, in `Defs`) is `voidRatio`. -/
+theorem voidRatioQ_eq (n : ℚ) :
+    voidRatioQ n = voidRatio n := rfl
+
 /-- Bulk density `ρₛ (1 − n)`. -/
 def bulk (ρs n : K) : K := ρs * (1 - n)
+
+/-- The checker's `bulkQ` (over `ℚ`, in `Defs`) is `bulk`. -/
+theorem bulkQ_eq (ρs n : ℚ) :
+    bulkQ ρs n = bulk ρs n := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The porosity back from the void ratio: `n = e / (1 + e)`.** -/

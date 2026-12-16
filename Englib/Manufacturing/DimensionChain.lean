@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.DimensionChain.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -78,55 +79,14 @@ namespace Englib
 
 namespace DimChain
 
-/-- A dimension between features `a` and `b` along one direction: the position of `b` minus the
-position of `a` is `nom` (in one length unit, mm for example), and may differ from it by `lo` to
-`hi` (the deviations: `lo ≤ hi`, for example `-1/10` and `1/10`). -/
-structure Dim where
-  /-- The feature it is measured from. -/
-  a : ℕ
-  /-- The feature it is measured to. -/
-  b : ℕ
-  /-- The nominal value. -/
-  nom : ℚ
-  /-- The lower deviation (added to `nom`). -/
-  lo : ℚ
-  /-- The upper deviation (added to `nom`). -/
-  hi : ℚ
-
-/-- A chain of dimensions along one direction: `n` features, feature 0 is the datum, and
-`dim i` (for `i < n − 1`) places feature `i + 1`. -/
-structure Chain where
-  /-- The number of features. -/
-  n : ℕ
-  /-- The dimensions. -/
-  dim : ℕ → Dim
-
 namespace Chain
 
 variable (C : Chain)
-
-/-- **The shape check**: dimension `i` joins feature `i + 1` to a feature before it (either way
-round), and its deviations are in order, `lo ≤ hi`. -/
-def treeOk : Bool := (List.range (C.n - 1)).all fun i =>
-  (((C.dim i).b == i + 1 && decide ((C.dim i).a < i + 1)) ||
-    ((C.dim i).a == i + 1 && decide ((C.dim i).b < i + 1))) && decide ((C.dim i).lo ≤ (C.dim i).hi)
 
 /-- The positions `q` of the features agree with the values `v` of the dimensions:
 `q b − q a = v i` for every dimension `i`. -/
 def Sat {K : Type*} [CommRing K] (v : ℕ → K) (q : ℕ → K) : Prop :=
   ∀ i < C.n - 1, q (C.dim i).b - q (C.dim i).a = v i
-
-/-- How the position of feature `k` depends on the value of dimension `j`: `+1`, `−1` or `0`
-(the signed path from the datum). -/
-def coef : ℕ → ℕ → ℤ
-  | 0, _ => 0
-  | i + 1, j =>
-    if (C.dim i).b = i + 1 then
-      (if (C.dim i).a < i + 1 then coef (C.dim i).a j else 0) + (if j = i then 1 else 0)
-    else
-      (if (C.dim i).b < i + 1 then coef (C.dim i).b j else 0) - (if j = i then 1 else 0)
-termination_by k => k
-decreasing_by all_goals omega
 
 /-- The position of feature `k` from the values `v` of the dimensions (the datum at 0). -/
 def pos {K : Type*} [CommRing K] (v : ℕ → K) (k : ℕ) : K :=
@@ -227,12 +187,6 @@ theorem reference_closes (h : C.treeOk = true) {a b : ℕ} (ha : a < C.n) (hb : 
   refine Finset.sum_congr rfl fun j _ => ?_
   push_cast
   ring
-
-/-- The smallest value of `c · x` for `x` in `[l, h]` (with `l ≤ h`). -/
-def lowTerm (c : ℤ) (l h : ℚ) : ℚ := if 0 ≤ c then c * l else c * h
-
-/-- The largest value of `c · x` for `x` in `[l, h]`. -/
-def highTerm (c : ℤ) (l h : ℚ) : ℚ := if 0 ≤ c then c * h else c * l
 
 variable (C)
 

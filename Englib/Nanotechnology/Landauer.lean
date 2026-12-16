@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.Landauer.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -61,6 +63,10 @@ open Finset
 
 /-- Conductance of `N` channels with transmissions `T i`. -/
 def conductance {N : ℕ} (G₀ : K) (T : Fin N → K) : K := G₀ * ∑ i, T i
+
+/-- The checker's `conductanceQ` (over `ℚ`, in `Defs`) is `conductance`. -/
+theorem conductanceQ_eq {N : ℕ} (G₀ : ℚ) (T : Fin N → ℚ) :
+    conductanceQ G₀ T = conductance G₀ T := by simp only [conductanceQ, conductance, Fin.sum_ofFn]
 
 /-- **`N` channels conduct at most `N G₀`.** -/
 theorem conductance_le {N : ℕ} {G₀ : K} {T : Fin N → K} (hG : 0 ≤ G₀) (h1 : ∀ i, T i ≤ 1) :

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.HotWater.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -53,6 +54,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Energy used (J): mass `m` (kg), specific heat `c` (J/(kg K)), rise `dT` (K), efficiency `η`. -/
 def energy (m c dT η : K) : K := m * c * dT / η
+
+/-- The checker's `energyQ` (over `ℚ`, in `Defs`) is `energy`. -/
+theorem energyQ_eq (m c dT η : ℚ) :
+    energyQ m c dT η = energy m c dT η := rfl
 
 /-- **A more efficient heater uses less energy.** -/
 theorem energy_anti {m c dT η η' : K} (hq : 0 ≤ m * c * dT) (hη : 0 < η) (h : η ≤ η') :

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Lithography.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -53,8 +54,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Smallest printable feature. -/
 def resolution (k₁ w NA : K) : K := k₁ * w / NA
 
+/-- The checker's `resolutionQ` (over `ℚ`, in `Defs`) is `resolution`. -/
+theorem resolutionQ_eq (k₁ w NA : ℚ) :
+    resolutionQ k₁ w NA = resolution k₁ w NA := rfl
+
 /-- Depth of focus. -/
 def depthOfFocus (k₂ w NA : K) : K := k₂ * w / NA ^ 2
+
+/-- The checker's `depthOfFocusQ` (over `ℚ`, in `Defs`) is `depthOfFocus`. -/
+theorem depthOfFocusQ_eq (k₂ w NA : ℚ) :
+    depthOfFocusQ k₂ w NA = depthOfFocus k₂ w NA := rfl
 
 /-- Shorter wavelengths print finer features. -/
 theorem resolution_mono {k₁ w w' NA : K} (hk : 0 ≤ k₁) (hNA : 0 < NA) (h : w ≤ w') :

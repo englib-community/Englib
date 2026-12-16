@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Capability
+public import Englib.Manufacturing.Capability.Defs
 public import Std.Data.HashMap
 
 /-!
@@ -32,7 +32,8 @@ Each need's value is in the unit of the machine's limit for that property.
 
 ## Main statements
 
-* `Cert.VerifiedMachines.within`: every value a part needs is within its machine's limits.
+* `Cert.VerifiedMachines.within` (in `Englib.Cert.Manufacturing.Capability.Meaning`): every value a
+  part needs is within its machine's limits.
 
 ## Tags
 
@@ -102,13 +103,8 @@ structure VerifiedMachines where
   /-- The report. -/
   text : String
 
-/-- **Every value a part needs is within its machine's limits.** -/
-theorem VerifiedMachines.within (V : VerifiedMachines) {x : Capability.Need} (hx : x ∈ V.needs) :
-    (∀ l ∈ x.lo, l ≤ x.value) ∧ ∀ u ∈ x.hi, x.value ≤ u :=
-  Capability.within V.ok hx
-
 /-- How many problems a refusal lists at most. -/
-def machinesShown : ℕ := 5
+def machinesShown : Nat := 5
 
 /-- A machine's limits, by property. -/
 def limitTable (m : MachineLit) : Std.HashMap String LimitLit :=

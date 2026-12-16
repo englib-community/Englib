@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Curvature.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Correction (m): refraction coefficient `k`, distance `d` (m), Earth radius `R` (m). -/
 def correction (k d R : K) : K := (1 - k) * d ^ 2 / (2 * R)
+
+/-- The checker's `correctionQ` (over `ℚ`, in `Defs`) is `correction`. -/
+theorem correctionQ_eq (k d R : ℚ) :
+    correctionQ k d R = correction k d R := rfl
 
 /-- **A longer sight, a larger correction.** -/
 theorem correction_mono {k d d' R : K} (hk : k ≤ 1) (hR : 0 < R) (hd : 0 ≤ d) (h : d ≤ d') :

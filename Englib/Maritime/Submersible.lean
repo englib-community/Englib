@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Submersible.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -59,8 +60,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Ballast mass (kg) for neutral buoyancy. -/
 def ballast (ρ V m : K) : K := ρ * V - m
 
+/-- The checker's `ballastQ` (over `ℚ`, in `Defs`) is `ballast`. -/
+theorem ballastQ_eq (ρ V m : ℚ) :
+    ballastQ ρ V m = ballast ρ V m := rfl
+
 /-- Cushion pressure (Pa). -/
 def cushion (W A : K) : K := W / A
+
+/-- The checker's `cushionQ` (over `ℚ`, in `Defs`) is `cushion`. -/
+theorem cushionQ_eq (W A : ℚ) :
+    cushionQ W A = cushion W A := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **With the ballast, the craft weighs exactly the water it displaces.** -/

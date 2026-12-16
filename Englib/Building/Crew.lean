@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.Crew.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Duration (days). -/
 def duration (Q n p : K) : K := Q / (n * p)
+
+/-- The checker's `durationQ` (over `ℚ`, in `Defs`) is `duration`. -/
+theorem durationQ_eq (Q n p : ℚ) :
+    durationQ Q n p = duration Q n p := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Twice the crew, half the time.** -/

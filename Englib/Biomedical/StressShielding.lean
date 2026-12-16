@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.StressShielding.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Share of the load taken by the implant: moduli `Ei`, `Eb` (Pa), areas `Ai`, `Ab` (m²). -/
 def implantShare (Ei Ai Eb Ab : K) : K := Ei * Ai / (Ei * Ai + Eb * Ab)
+
+/-- The checker's `implantShareQ` (over `ℚ`, in `Defs`) is `implantShare`. -/
+theorem implantShareQ_eq (Ei Ai Eb Ab : ℚ) :
+    implantShareQ Ei Ai Eb Ab = implantShare Ei Ai Eb Ab := rfl
 
 /-- **A stiffer implant takes more of the load.** -/
 theorem implantShare_mono {Ei Ei' Ai Eb Ab : K} (hi : 0 < Ei * Ai) (hb : 0 < Eb * Ab) (hA : 0 ≤ Ai)

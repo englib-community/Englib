@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Savings.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Ring.Pow
 public import Mathlib.Tactic.FieldSimp
@@ -52,8 +53,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Compound growth. -/
 def compound (P r : K) (n : ℕ) : K := P * (1 + r) ^ n
 
+/-- The checker's `compoundQ` (over `ℚ`, in `Defs`) is `compound`. -/
+theorem compoundQ_eq (P r : ℚ) (n : ℕ) :
+    compoundQ P r n = compound P r n := rfl
+
 /-- Simple growth. -/
 def simple (P r : K) (n : ℕ) : K := P * (1 + n * r)
+
+/-- The checker's `simpleQ` (over `ℚ`, in `Defs`) is `simple`. -/
+theorem simpleQ_eq (P r : ℚ) (n : ℕ) :
+    simpleQ P r n = simple P r n := rfl
 
 /-- **Compound interest is never less than simple interest.** -/
 theorem simple_le_compound {P r : K} (hP : 0 ≤ P) (hr : 0 ≤ r) (n : ℕ) :

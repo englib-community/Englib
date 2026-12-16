@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Scale.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Ground length `S a` of the map length `a`. -/
 def ground (S a : K) : K := S * a
+
+/-- The checker's `groundQ` (over `ℚ`, in `Defs`) is `ground`. -/
+theorem groundQ_eq (S a : ℚ) :
+    groundQ S a = ground S a := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Areas grow by `S²`.** -/

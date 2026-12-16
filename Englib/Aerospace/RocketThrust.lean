@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.RocketThrust.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Thrust (N): mass flow `m` (kg/s), exhaust speed `ve` (m/s), exit pressure `pe` (Pa), ambient
 pressure `pa` (Pa), exit area `Ae` (m²). -/
 def thrust (m ve pe pa Ae : K) : K := m * ve + (pe - pa) * Ae
+
+/-- The checker's `thrustQ` (over `ℚ`, in `Defs`) is `thrust`. -/
+theorem thrustQ_eq (m ve pe pa Ae : ℚ) :
+    thrustQ m ve pe pa Ae = thrust m ve pe pa Ae := rfl
 
 /-- **Lower ambient pressure, more thrust.** -/
 theorem thrust_anti {m ve pe pa pa' Ae : K} (hA : 0 ≤ Ae) (h : pa' ≤ pa) :

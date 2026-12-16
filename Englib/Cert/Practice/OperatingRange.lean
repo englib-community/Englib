@@ -7,7 +7,7 @@ module
 
 public import Std.Data.HashMap.Basic
 public import Englib.Cert.Basic
-public import Englib.Practice.OperatingRange
+public import Englib.Practice.OperatingRange.Defs
 
 /-!
 # Operating-range certificates (JSON)
@@ -33,7 +33,8 @@ ignored.
 
 ## Main statements
 
-* `Cert.VerifiedOperatingRange.fit`: for each (part, condition) pair checked, every value the
+* `Cert.VerifiedOperatingRange.fit` (in `Englib.Cert.Practice.OperatingRange.Meaning`): for each
+  (part, condition) pair checked, every value the
   zone reaches is within the part's rating.
 
 ## Tags
@@ -94,17 +95,12 @@ structure VerifiedOperatingRange where
   /-- **Proof**: each rated range covers its environment range. -/
   ok : ∀ p ∈ pairs, p.2.2.1.Covers p.2.2.2
   /-- Number of parts. -/
-  parts : ℕ
+  parts : Nat
   /-- The pair with the least room, in words. -/
   tightest : String
 
-/-- **For each pair checked, every value the zone reaches is within the part's rating.** -/
-theorem VerifiedOperatingRange.fit (V : VerifiedOperatingRange)
-    {p : String × String × OperatingRange.Range × OperatingRange.Range} (hp : p ∈ V.pairs)
-    {x : ℚ} (hx : p.2.2.2.Mem x) : p.2.2.1.Mem x := (V.ok p hp).mem hx
-
 /-- How many problems a refusal lists at most. -/
-def rangeShown : ℕ := 5
+def rangeShown : Nat := 5
 
 /-- A range from its raw form. -/
 def ConditionLit.range (c : ConditionLit) : OperatingRange.Range := ⟨c.lo.toRat, c.hi.toRat⟩
@@ -125,7 +121,7 @@ def verifyOperatingRange (c : OperatingRangeLit) : Except String VerifiedOperati
   let mut pairs : Array (String × String × OperatingRange.Range × OperatingRange.Range) := #[]
   let mut bad : Array String := #[]
   -- the pair with the least room, as a share of the environment's span (or absolute)
-  let mut tight : Option (ℚ × String) := none
+  let mut tight : Option (Rat × String) := none
   for p in c.parts do
     let some env := zones.get? p.zone
       | throw s!"{p.name}: there is no zone \"{p.zone}\""

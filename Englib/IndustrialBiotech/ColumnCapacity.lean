@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.ColumnCapacity.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Product bound (g): fraction `f` of the capacity used, capacity `q` (g/L), volume `V` (L). -/
 def load (f q V : K) : K := f * q * V
+
+/-- The checker's `loadQ` (over `ℚ`, in `Defs`) is `load`. -/
+theorem loadQ_eq (f q V : ℚ) :
+    loadQ f q V = load f q V := rfl
 
 /-- **A larger column binds more.** -/
 theorem load_mono {f q V V' : K} (hfq : 0 ≤ f * q) (h : V ≤ V') : load f q V ≤ load f q V' :=

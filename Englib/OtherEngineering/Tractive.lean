@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Tractive.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,8 +57,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Drawbar power (W): force `F` (N), speed `v` (m/s). -/
 def drawbar (F v : K) : K := F * v
 
+/-- The checker's `drawbarQ` (over `ℚ`, in `Defs`) is `drawbar`. -/
+theorem drawbarQ_eq (F v : ℚ) :
+    drawbarQ F v = drawbar F v := rfl
+
 /-- Engine power (W): tractive efficiency `η`. -/
 def engine (F v η : K) : K := drawbar F v / η
+
+/-- The checker's `engineQ` (over `ℚ`, in `Defs`) is `engine`. -/
+theorem engineQ_eq (F v η : ℚ) :
+    engineQ F v η = engine F v η := by simp only [engineQ, engine, drawbarQ_eq]
 
 /-- **The engine gives at least the drawbar power.** -/
 theorem drawbar_le_engine {F v η : K} (hP : 0 ≤ drawbar F v) (hη : 0 < η) (h1 : η ≤ 1) :

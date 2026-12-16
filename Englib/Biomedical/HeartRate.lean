@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.HeartRate.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -52,6 +53,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Heart rate (beats per minute) for an interval `RR` (s) between beats. -/
 def rate (RR : K) : K := 60 / RR
+
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq (RR : ℚ) :
+    rateQ RR = rate RR := rfl
 
 /-- Shorter intervals, higher rate. -/
 theorem rate_anti {a b : K} (ha : 0 < a) (h : a ≤ b) : rate b ≤ rate a :=

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.CarbonPrice.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,8 +57,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Cost per tonne avoided. -/
 def abatementCost (C t : K) : K := C / t
 
+/-- The checker's `abatementCostQ` (over `ℚ`, in `Defs`) is `abatementCost`. -/
+theorem abatementCostQ_eq (C t : ℚ) :
+    abatementCostQ C t = abatementCost C t := rfl
+
 /-- Net gain at the price `p`. -/
 def net (p t C : K) : K := p * t - C
+
+/-- The checker's `netQ` (over `ℚ`, in `Defs`) is `net`. -/
+theorem netQ_eq (p t C : ℚ) :
+    netQ p t C = net p t C := rfl
 
 /-- **The project pays exactly when its cost per tonne is at most the price.** -/
 theorem net_nonneg_iff {p t C : K} (ht : 0 < t) : 0 ≤ net p t C ↔ abatementCost C t ≤ p := by

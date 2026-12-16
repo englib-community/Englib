@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.Divider.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Output (V): input `V`, top resistor `R₁`, bottom resistor `R₂` (Ω). -/
 def out (V R₁ R₂ : K) : K := V * R₂ / (R₁ + R₂)
+
+/-- The checker's `outQ` (over `ℚ`, in `Defs`) is `out`. -/
+theorem outQ_eq (V R₁ R₂ : ℚ) :
+    outQ V R₁ R₂ = out V R₁ R₂ := rfl
 
 /-- **Worst-case bounds.** -/
 theorem out_bounds {V R₁ R₂ a₁ b₁ a₂ b₂ : K} (hV : 0 ≤ V) (ha₁ : 0 < a₁) (h₁ : a₁ ≤ R₁)

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.LakeBalance.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Concentration (g/m³): load `W` (g/day), outflow `Q` (m³/day), decay `k` (1/day), volume `V`
 (m³). -/
 def concentration (W Q k V : K) : K := W / (Q + k * V)
+
+/-- The checker's `concentrationQ` (over `ℚ`, in `Defs`) is `concentration`. -/
+theorem concentrationQ_eq (W Q k V : ℚ) :
+    concentrationQ W Q k V = concentration W Q k V := rfl
 
 /-- **Faster decay, a cleaner lake.** -/
 theorem concentration_anti {W Q k k' V : K} (hW : 0 ≤ W) (hV : 0 ≤ V) (hpos : 0 < Q + k * V)

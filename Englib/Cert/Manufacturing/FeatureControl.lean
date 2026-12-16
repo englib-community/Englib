@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.FeatureControl
+public import Englib.Manufacturing.FeatureControl.Defs
 
 /-!
 # Feature-control certificates (JSON)
@@ -39,7 +39,7 @@ reports it, and never checks it.
 
 ## Main statements
 
-* `Cert.VerifiedFeatureControl.frame_ok`.
+* `Cert.VerifiedFeatureControl.frame_ok` (in `Englib.Cert.Manufacturing.FeatureControl.Meaning`).
 
 ## Tags
 
@@ -118,13 +118,6 @@ structure VerifiedFeatureControl where
   reviewed : Bool
   /-- **Proof**: every frame obeys the rules. -/
   ok : D.ok R = true
-
-/-- **Every frame obeys the rule set** given in the certificate. -/
-theorem VerifiedFeatureControl.frame_ok (V : VerifiedFeatureControl) {f : FCF.Frame}
-    (hf : f ∈ V.D.frames) :
-    f.sym < V.R.nSym ∧ 0 < f.tol ∧ (∀ d ∈ f.datums, d < V.D.nDatum) ∧ f.datums.Nodup ∧
-      f.datums.length ≤ V.R.maxDatums ∧ (V.R.use f.sym).ok f.datums = true :=
-  FCF.Drawing.frame_ok V.ok hf
 
 /-- The datum rule named `s`. -/
 def datumUse? : String → Option FCF.DatumUse

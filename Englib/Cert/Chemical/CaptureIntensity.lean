@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.CarbonCapture
+public import Englib.Chemical.CarbonCapture.Defs
 
 /-!
 # Carbon capture intensity certificates (JSON)
@@ -29,7 +29,8 @@ Units: t CO₂ per MWh for `e` and the claim; the shares are fractions.
 
 ## Main statements
 
-* `Cert.VerifiedCaptureIntensity.intensity_le`: **the plant emits at most the claim per useful
+* `Cert.VerifiedCaptureIntensity.intensity_le` (in `Englib.Cert.Chemical.CaptureIntensity.Meaning`):
+  **the plant emits at most the claim per useful
   MWh**, with this captured share and any larger one.
 
 ## Tags
@@ -58,30 +59,24 @@ structure CaptureIntensityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the intensity at most the claim. -/
-def CaptureIntensityCheck (e cap p Imax : ℚ) : Prop :=
-  0 ≤ e ∧ 0 ≤ cap ∧ cap ≤ 1 ∧ 0 ≤ p ∧ p < 1 ∧ CarbonCapture.intensity e cap p ≤ Imax
+def CaptureIntensityCheck (e cap p Imax : Rat) : Prop :=
+  0 ≤ e ∧ 0 ≤ cap ∧ cap ≤ 1 ∧ 0 ≤ p ∧ p < 1 ∧ CarbonCapture.intensityQ e cap p ≤ Imax
 
-instance (e cap p Imax : ℚ) : Decidable (CaptureIntensityCheck e cap p Imax) := by
+instance (e cap p Imax : Rat) : Decidable (CaptureIntensityCheck e cap p Imax) := by
   unfold CaptureIntensityCheck; infer_instance
 
 /-- A verified `capture-intensity` certificate. -/
 structure VerifiedCaptureIntensity where
   /-- Intensity without capture (t/MWh). -/
-  e : ℚ
+  e : Rat
   /-- Share of the CO₂ captured. -/
-  cap : ℚ
+  cap : Rat
   /-- Share of the output used by the capture. -/
-  p : ℚ
+  p : Rat
   /-- Largest intensity claimed (t/MWh). -/
-  Imax : ℚ
+  Imax : Rat
   /-- **Proof** of the check. -/
   ok : CaptureIntensityCheck e cap p Imax
-
-/-- **The plant emits at most the claim per useful MWh**, with this captured share and any larger
-one. -/
-theorem VerifiedCaptureIntensity.intensity_le (V : VerifiedCaptureIntensity) {c' : ℚ}
-    (h : V.cap ≤ c') : CarbonCapture.intensity V.e c' V.p ≤ V.Imax :=
-  (CarbonCapture.intensity_anti V.ok.1 V.ok.2.2.2.2.1 h).trans V.ok.2.2.2.2.2
 
 /-- Validate a raw `capture-intensity` certificate. -/
 def verifyCaptureIntensity (c : CaptureIntensityLit) : Except String VerifiedCaptureIntensity := do
@@ -99,7 +94,7 @@ def verifyCaptureIntensity (c : CaptureIntensityLit) : Except String VerifiedCap
       throw "intensity, captured, penalty: must not be negative"
     unless decide (cap ≤ 1) do throw "captured: must be at most 1"
     unless decide (p < 1) do throw "penalty: must be below 1"
-    let got := CarbonCapture.intensity e cap p
+    let got := CarbonCapture.intensityQ e cap p
     throw s!"intensity: {showShort got} t/MWh, above the {showShort Imax} claimed\
       {beyondText got Imax}"
 
@@ -124,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkCaptureIntensity : KindCheck := .simple fun contents => do
   let V ← verifyCaptureIntensityJson contents
   pure ("intensity-ok",
-    s!"  ({showShort (CarbonCapture.intensity V.e V.cap V.p)} t/MWh; ",
+    s!"  ({showShort (CarbonCapture.intensityQ V.e V.cap V.p)} t/MWh; ",
     ["stack emissions only: storage leaks and the fuel chain are not counted",
       "captured share and penalty at the same load"])
 

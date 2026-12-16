@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.Reverberation.Defs
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -60,11 +61,12 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 open Finset
 
-/-- Sabine's constant (s/m), at room temperature. -/
-def sabine : ℚ := 161 / 1000
-
 /-- Reverberation time (s): constant `k`, volume `V` (m³), absorption `A` (m²). -/
 def time (k V A : K) : K := k * V / A
+
+/-- The checker's `timeQ` (over `ℚ`, in `Defs`) is `time`. -/
+theorem timeQ_eq (k V A : ℚ) :
+    timeQ k V A = time k V A := rfl
 
 /-- Total absorption (m²): coefficients `α i`, areas `S i` (m²). -/
 def absorption {ι : Type} [Fintype ι] (α S : ι → K) : K := ∑ i, α i * S i

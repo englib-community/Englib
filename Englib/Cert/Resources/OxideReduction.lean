@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Ellingham
+public import Englib.Resources.Ellingham.Defs
 
 /-!
 # Oxide reduction certificates (JSON)
@@ -27,7 +27,8 @@ Units: J/mol, J/(mol·K), K.
 
 ## Main statements
 
-* `Cert.VerifiedOxideReduction.runs`: **the reaction can run** at this temperature and any
+* `Cert.VerifiedOxideReduction.runs` (in `Englib.Cert.Resources.OxideReduction.Meaning`): **the
+  reaction can run** at this temperature and any
   higher one.
 
 ## Tags
@@ -54,27 +55,22 @@ structure OxideReductionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the entropy grows and `ΔG ≤ 0` at the temperature. -/
-def OxideReductionCheck (dH dS T : ℚ) : Prop :=
-  0 < dS ∧ Ellingham.gibbs dH dS T ≤ 0
+def OxideReductionCheck (dH dS T : Rat) : Prop :=
+  0 < dS ∧ Ellingham.gibbsQ dH dS T ≤ 0
 
-instance (dH dS T : ℚ) : Decidable (OxideReductionCheck dH dS T) := by
+instance (dH dS T : Rat) : Decidable (OxideReductionCheck dH dS T) := by
   unfold OxideReductionCheck; infer_instance
 
 /-- A verified `oxide-reduction` certificate. -/
 structure VerifiedOxideReduction where
   /-- Enthalpy of reaction ΔH (J/mol). -/
-  dH : ℚ
+  dH : Rat
   /-- Entropy of reaction ΔS (J/(mol·K)). -/
-  dS : ℚ
+  dS : Rat
   /-- Temperature (K). -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
   ok : OxideReductionCheck dH dS T
-
-/-- **The reaction can run** at this temperature and any higher one. -/
-theorem VerifiedOxideReduction.runs (V : VerifiedOxideReduction) {T' : ℚ} (h : V.T ≤ T') :
-    Ellingham.gibbs V.dH V.dS T' ≤ 0 :=
-  (Ellingham.runs_iff V.ok.1).2 (((Ellingham.runs_iff V.ok.1).1 V.ok.2).trans h)
 
 /-- Validate a raw `oxide-reduction` certificate. -/
 def verifyOxideReduction (cert : OxideReductionLit) : Except String VerifiedOxideReduction := do
@@ -88,8 +84,8 @@ def verifyOxideReduction (cert : OxideReductionLit) : Except String VerifiedOxid
     pure ⟨dH, dS, T, hok⟩
   else
     unless decide (0 < dS) do throw "entropy: must be positive for this check"
-    throw s!"reduction: ΔG = {showShort (Ellingham.gibbs dH dS T)} J/mol at {showShort T} K. It \
-      runs from {showShort (Ellingham.minTemp dH dS)} K"
+    throw s!"reduction: ΔG = {showShort (Ellingham.gibbsQ dH dS T)} J/mol at {showShort T} K. It \
+      runs from {showShort (Ellingham.minTempQ dH dS)} K"
 
 /-- Parse a JSON string and `verifyOxideReduction` it. -/
 def verifyOxideReductionJson (s : String) : Except String VerifiedOxideReduction := do
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkOxideReduction : KindCheck := .simple fun contents => do
   let V ← verifyOxideReductionJson contents
   pure ("runs",
-    s!"  (from {showShort (Ellingham.minTemp V.dH V.dS)} K; ",
+    s!"  (from {showShort (Ellingham.minTempQ V.dH V.dS)} K; ",
     ["ΔH and ΔS taken constant over the temperatures covered",
       "pure phases at standard pressure: thermodynamics says it can run, not how fast"])
 

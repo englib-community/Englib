@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Schedule.Defs
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -54,43 +55,9 @@ namespace Englib
 
 namespace Industrial
 
-/-- Tasks with durations; `(i, j)` in `before` means that `i` ends before `j` starts. -/
-structure Project (n : ℕ) where
-  /-- Durations. -/
-  duration : Fin n → ℚ
-  /-- Dependencies. -/
-  before : List (Fin n × Fin n)
-
 namespace Project
 
 variable {n : ℕ} (p : Project n)
-
-/-- The starts respect the dependencies and everything ends by `finish`. -/
-def Feasible (start : Fin n → ℚ) (finish : ℚ) : Prop :=
-  (∀ i, 0 ≤ start i) ∧ (∀ i, start i + p.duration i ≤ finish) ∧
-    ∀ e ∈ p.before, start e.1 + p.duration e.1 ≤ start e.2
-
-instance decidableFeasible (start : Fin n → ℚ) (finish : ℚ) :
-    Decidable (p.Feasible start finish) := by unfold Feasible; infer_instance
-
-/-- Consecutive tasks depend on each other. -/
-def Path : List (Fin n) → Prop
-  | [] => True
-  | [_] => True
-  | a :: b :: t => (a, b) ∈ p.before ∧ Path (b :: t)
-
-/-- `Path` can be decided. -/
-def decPath : (l : List (Fin n)) → Decidable (p.Path l)
-  | [] => isTrue trivial
-  | [_] => isTrue trivial
-  | a :: b :: t =>
-    have := decPath (b :: t)
-    inferInstanceAs (Decidable ((a, b) ∈ p.before ∧ p.Path (b :: t)))
-
-instance decidablePath (l : List (Fin n)) : Decidable (p.Path l) := p.decPath l
-
-/-- Duration of a chain. -/
-def chain (l : List (Fin n)) : ℚ := (l.map p.duration).sum
 
 variable {p}
 
@@ -115,14 +82,6 @@ theorem chain_le {start : Fin n → ℚ} {finish : ℚ} (h : p.Feasible start fi
   | cons a t => linarith [start_add_chain_le h a t hp, h.1 a]
 
 variable (p)
-
-/-- **Exact check**: the plan is possible and a chain takes as long. -/
-def Check (start : Fin n → ℚ) (finish : ℚ) (critical : List (Fin n)) : Prop :=
-  critical ≠ [] ∧ (∀ i, 0 ≤ p.duration i) ∧ p.Feasible start finish ∧ p.Path critical ∧
-    p.chain critical = finish
-
-instance decidableCheck (start : Fin n → ℚ) (finish : ℚ) (critical : List (Fin n)) :
-    Decidable (p.Check start finish critical) := by unfold Check; infer_instance
 
 variable {p}
 

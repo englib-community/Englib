@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Gearing
+public import Englib.Automotive.Gearing.Defs
 
 /-!
 # Tractive force certificates (JSON)
@@ -28,7 +28,8 @@ Units: N·m, the ratio and the efficiency have none, m, N.
 
 ## Main statements
 
-* `Cert.VerifiedTractive.force_ge`: **the force at the wheels is at least the claim**, with this
+* `Cert.VerifiedTractive.force_ge` (in `Englib.Cert.Automotive.Tractive.Meaning`): **the force at
+  the wheels is at least the claim**, with this
   ratio and any higher one.
 
 ## Tags
@@ -59,31 +60,26 @@ structure TractiveLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the force at least the claim. -/
-def TractiveCheck (T G eta r F : ℚ) : Prop :=
-  0 ≤ T ∧ 0 ≤ eta ∧ eta ≤ 1 ∧ 0 < r ∧ F ≤ Gearing.force T G eta r
+def TractiveCheck (T G eta r F : Rat) : Prop :=
+  0 ≤ T ∧ 0 ≤ eta ∧ eta ≤ 1 ∧ 0 < r ∧ F ≤ Gearing.forceQ T G eta r
 
-instance (T G eta r F : ℚ) : Decidable (TractiveCheck T G eta r F) := by
+instance (T G eta r F : Rat) : Decidable (TractiveCheck T G eta r F) := by
   unfold TractiveCheck; infer_instance
 
 /-- A verified `tractive-force` certificate. -/
 structure VerifiedTractive where
   /-- Engine or motor torque (N·m). -/
-  T : ℚ
+  T : Rat
   /-- Overall gear ratio. -/
-  G : ℚ
+  G : Rat
   /-- Driveline efficiency. -/
-  eta : ℚ
+  eta : Rat
   /-- Rolling radius of the driven wheels (m). -/
-  r : ℚ
+  r : Rat
   /-- Smallest force claimed at the wheels (N). -/
-  F : ℚ
+  F : Rat
   /-- **Proof** of the check. -/
   ok : TractiveCheck T G eta r F
-
-/-- **The force at the wheels is at least the claim**, with this ratio and any higher one. -/
-theorem VerifiedTractive.force_ge (V : VerifiedTractive) {G' : ℚ} (h : V.G ≤ G') :
-    V.F ≤ Gearing.force V.T G' V.eta V.r :=
-  V.ok.2.2.2.2.trans (Gearing.force_mono V.ok.1 V.ok.2.1 V.ok.2.2.2.1 h)
 
 /-- Validate a raw `tractive-force` certificate. -/
 def verifyTractive (c : TractiveLit) : Except String VerifiedTractive := do
@@ -101,7 +97,7 @@ def verifyTractive (c : TractiveLit) : Except String VerifiedTractive := do
     unless decide (0 ≤ T ∧ 0 ≤ eta) do throw "torque, efficiency: must not be negative"
     unless decide (eta ≤ 1) do throw "efficiency: must be at most 1"
     unless decide (0 < r) do throw "wheelRadius: must be positive"
-    let got := Gearing.force T G eta r
+    let got := Gearing.forceQ T G eta r
     let need := if T * eta = 0 then "" else s!" A ratio of {showShort (F * r / (T * eta))} gives it"
     throw s!"force: {showShort got} N, less than the {showShort F} N claimed\
       {beyondText got F}.{need}"
@@ -127,7 +123,7 @@ open Englib.Run Englib.Cert
 def checkTractive : KindCheck := .simple fun contents => do
   let V ← verifyTractiveJson contents
   pure ("force-ok",
-    s!"  ({showShort (Gearing.force V.T V.G V.eta V.r)} N; ",
+    s!"  ({showShort (Gearing.forceQ V.T V.G V.eta V.r)} N; ",
     ["the torque available at this engine speed",
       "grip is another check: the tyres may slip before"])
 

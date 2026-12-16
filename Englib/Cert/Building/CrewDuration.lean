@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.Crew
+public import Englib.Building.Crew.Defs
 
 /-!
 # Crew duration certificates (JSON)
@@ -28,7 +28,8 @@ Units: the work's unit (m², m³, units) for `Q`, work per day for `p`, days.
 
 ## Main statements
 
-* `Cert.VerifiedCrewDuration.done`: **the work is done within the time claimed**.
+* `Cert.VerifiedCrewDuration.done` (in `Englib.Cert.Building.CrewDuration.Meaning`): **the work is
+  done within the time claimed**.
 
 ## Tags
 
@@ -56,29 +57,24 @@ structure CrewDurationLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the duration at most the claim. -/
-def CrewDurationCheck (Q n p T : ℚ) : Prop :=
-  0 ≤ Q ∧ 0 < n ∧ 0 < p ∧ Crew.duration Q n p ≤ T
+def CrewDurationCheck (Q n p T : Rat) : Prop :=
+  0 ≤ Q ∧ 0 < n ∧ 0 < p ∧ Crew.durationQ Q n p ≤ T
 
-instance (Q n p T : ℚ) : Decidable (CrewDurationCheck Q n p T) := by
+instance (Q n p T : Rat) : Decidable (CrewDurationCheck Q n p T) := by
   unfold CrewDurationCheck; infer_instance
 
 /-- A verified `crew-duration` certificate. -/
 structure VerifiedCrewDuration where
   /-- Quantity of work. -/
-  Q : ℚ
+  Q : Rat
   /-- Number of crews. -/
-  n : ℚ
+  n : Rat
   /-- Output of one crew per day. -/
-  p : ℚ
+  p : Rat
   /-- Largest duration claimed (days). -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
   ok : CrewDurationCheck Q n p T
-
-/-- **The work is done within the time claimed**, with these crews and any more. -/
-theorem VerifiedCrewDuration.done (V : VerifiedCrewDuration) {m : ℚ} (h : V.n ≤ m) :
-    Crew.duration V.Q m V.p ≤ V.T :=
-  (Crew.duration_anti V.ok.1 V.ok.2.1 V.ok.2.2.1 h).trans V.ok.2.2.2
 
 /-- Validate a raw `crew-duration` certificate. -/
 def verifyCrewDuration (cert : CrewDurationLit) : Except String VerifiedCrewDuration := do
@@ -94,7 +90,7 @@ def verifyCrewDuration (cert : CrewDurationLit) : Except String VerifiedCrewDura
   else
     unless decide (0 ≤ Q) do throw "quantity: must not be negative"
     unless decide (0 < n ∧ 0 < p) do throw "crews, productivity: must be positive"
-    throw s!"duration: {showShort (Crew.duration Q n p)} days, more than the {showShort T} \
+    throw s!"duration: {showShort (Crew.durationQ Q n p)} days, more than the {showShort T} \
       claimed. {showShort (Q / (p * T))} crews would do it"
 
 /-- Parse a JSON string and `verifyCrewDuration` it. -/
@@ -118,7 +114,7 @@ open Englib.Run Englib.Cert
 def checkCrewDuration : KindCheck := .simple fun contents => do
   let V ← verifyCrewDurationJson contents
   pure ("on-time",
-    s!"  ({showShort (Crew.duration V.Q V.n V.p)} days; ",
+    s!"  ({showShort (Crew.durationQ V.Q V.n V.p)} days; ",
     ["work that can be shared without crews getting in each other's way",
       "the productivity of one crew measured on similar work"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.SolarCell.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,8 +57,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 `Isc` (A). -/
 def fillFactor (Pmax Voc Isc : K) : K := Pmax / (Voc * Isc)
 
+/-- The checker's `fillFactorQ` (over `ℚ`, in `Defs`) is `fillFactor`. -/
+theorem fillFactorQ_eq (Pmax Voc Isc : ℚ) :
+    fillFactorQ Pmax Voc Isc = fillFactor Pmax Voc Isc := rfl
+
 /-- Efficiency for an irradiance `G` (W/m²) and an area `A` (m²). -/
 def efficiency (Pmax G A : K) : K := Pmax / (G * A)
+
+/-- The checker's `efficiencyQ` (over `ℚ`, in `Defs`) is `efficiency`. -/
+theorem efficiencyQ_eq (Pmax G A : ℚ) :
+    efficiencyQ Pmax G A = efficiency Pmax G A := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Efficiency = fill factor × `Voc Isc / (G A)`.** -/

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.BloodFlow.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Analysis.Calculus.MeanValue
@@ -57,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Cost per length of a vessel of radius `r`: pumping `a / r⁴` (laminar) and blood `b r²`. -/
 def cost (a b r : K) : K := a / r ^ 4 + b * r ^ 2
+
+/-- The checker's `costQ` (over `ℚ`, in `Defs`) is `cost`. -/
+theorem costQ_eq (a b r : ℚ) :
+    costQ a b r = cost a b r := rfl
 
 /-- **Best radius** (Murray): the one with `b s⁶ = 2 a`. -/
 theorem murray {a b r s : K} (hb : 0 ≤ b) (hr : 0 < r) (hs : s ≠ 0) (he : b * s ^ 6 = 2 * a) :

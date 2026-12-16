@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.StallSpeed.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Lift `½ ρ V² S C_L` (N). -/
 def lift (ρ V S CL : K) : K := ρ * V ^ 2 * S * CL / 2
 
+/-- The checker's `liftQ` (over `ℚ`, in `Defs`) is `lift`. -/
+theorem liftQ_eq (ρ V S CL : ℚ) :
+    liftQ ρ V S CL = lift ρ V S CL := rfl
+
 /-- Square of the stall speed `2 W / (ρ S C_L)` (m²/s²). -/
 def stallSq (W ρ S CL : K) : K := 2 * W / (ρ * S * CL)
+
+/-- The checker's `stallSqQ` (over `ℚ`, in `Defs`) is `stallSq`. -/
+theorem stallSqQ_eq (W ρ S CL : ℚ) :
+    stallSqQ W ρ S CL = stallSq W ρ S CL := rfl
 
 /-- **The lift carries the weight exactly when `stallSq ≤ V²`.** -/
 theorem carries_iff {W ρ V S CL : K} (hρ : 0 < ρ) (hS : 0 < S) (hC : 0 < CL) :

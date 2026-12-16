@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Submersible
+public import Englib.Maritime.Submersible.Defs
 
 /-!
 # Submersible ballast certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg/m³, m³, kg.
 
 ## Main statements
 
-* `Cert.VerifiedBallast.hangs`: **the craft hangs still and the tanks hold the ballast**.
+* `Cert.VerifiedBallast.hangs` (in `Englib.Cert.Maritime.Ballast.Meaning`): **the craft hangs still
+  and the tanks hold the ballast**.
 
 ## Tags
 
@@ -56,30 +57,24 @@ structure BallastLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ V` and `0 ≤ ρ V − m ≤ B`. -/
-def BallastCheck (rho V m B : ℚ) : Prop :=
-  0 ≤ V ∧ 0 ≤ Submersible.ballast rho V m ∧ Submersible.ballast rho V m ≤ B
+def BallastCheck (rho V m B : Rat) : Prop :=
+  0 ≤ V ∧ 0 ≤ Submersible.ballastQ rho V m ∧ Submersible.ballastQ rho V m ≤ B
 
-instance (rho V m B : ℚ) : Decidable (BallastCheck rho V m B) := by
+instance (rho V m B : Rat) : Decidable (BallastCheck rho V m B) := by
   unfold BallastCheck; infer_instance
 
 /-- A verified `ballast-capacity` certificate. -/
 structure VerifiedBallast where
   /-- Density of the water (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Displaced volume when submerged (m³). -/
-  V : ℚ
+  V : Rat
   /-- Mass without ballast (kg). -/
-  m : ℚ
+  m : Rat
   /-- Largest ballast the tanks hold (kg). -/
-  B : ℚ
+  B : Rat
   /-- **Proof** of the check. -/
   ok : BallastCheck rho V m B
-
-/-- **With the ballast needed the craft hangs still, and the tanks hold it**, in this water and in
-any less dense water. -/
-theorem VerifiedBallast.hangs (V : VerifiedBallast) {ρ : ℚ} (h : ρ ≤ V.rho) :
-    V.m + Submersible.ballast V.rho V.V V.m = V.rho * V.V ∧ Submersible.ballast ρ V.V V.m ≤ V.B :=
-  ⟨Submersible.neutral _ _ _, (Submersible.ballast_mono V.ok.1 h).trans V.ok.2.2⟩
 
 /-- Validate a raw `ballast-capacity` certificate. -/
 def verifyBallast (cert : BallastLit) : Except String VerifiedBallast := do
@@ -94,7 +89,7 @@ def verifyBallast (cert : BallastLit) : Except String VerifiedBallast := do
     pure ⟨rho, V, m, B, hok⟩
   else
     unless decide (0 ≤ V) do throw "volume: must not be negative"
-    let need := Submersible.ballast rho V m
+    let need := Submersible.ballastQ rho V m
     if need < 0 then
       throw s!"ballast: the craft is {showShort (-need)} kg too heavy to hang still, even with \
         empty tanks"
@@ -121,7 +116,7 @@ open Englib.Run Englib.Cert
 def checkBallast : KindCheck := .simple fun contents => do
   let V ← verifyBallastJson contents
   pure ("ballast-ok",
-    s!"  ({showShort (Submersible.ballast V.rho V.V V.m)} kg needed; ",
+    s!"  ({showShort (Submersible.ballastQ V.rho V.V V.m)} kg needed; ",
     ["a rigid hull: compression at depth lowers the volume",
       "the densest water of the dive is the one given"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Geotech.Footing.Defs
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Field.Rat
@@ -107,8 +108,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 load `N` with the moment `M` (pressure assumed linear). -/
 def linearPressure (N M A B y : K) : K := N / A + 12 * M * y / (A * B ^ 2)
 
+/-- The checker's `linearPressureQ` (over `ℚ`, in `Defs`) is `linearPressure`. -/
+theorem linearPressureQ_eq (N M A B y : ℚ) :
+    linearPressureQ N M A B y = linearPressure N M A B y := rfl
+
 /-- Largest pressure. -/
 def peak (N M A B : K) : K := N / A + 6 * M / (A * B)
+
+/-- The checker's `peakQ` (over `ℚ`, in `Defs`) is `peak`. -/
+theorem peakQ_eq (N M A B : ℚ) :
+    peakQ N M A B = peak N M A B := rfl
 
 theorem abs_moment_part {M A B y : K} (hM : 0 ≤ M) (hA : 0 < A) (hB : 0 < B)
     (hy : |y| ≤ B / 2) : |12 * M * y / (A * B ^ 2)| ≤ 6 * M / (A * B) := by
@@ -140,41 +149,9 @@ theorem no_uplift {N M A B y : K} (hM : 0 ≤ M) (hA : 0 < A) (hB : 0 < B) (hy :
 
 end Pressure
 
-/-- A rectangular footing on layers of soil, in consistent units. -/
-structure Footing (n : ℕ) where
-  /-- Width, in the direction of the moment. -/
-  width : ℚ
-  /-- Length. -/
-  length : ℚ
-  /-- Largest vertical load. -/
-  load : ℚ
-  /-- Largest moment. -/
-  moment : ℚ
-  /-- Largest allowed pressure. -/
-  pressure : ℚ
-  /-- Thickness of each layer. -/
-  thickness : Fin n → ℚ
-  /-- Lower bound of the stiffness of each layer (pressure per relative thinning). -/
-  stiffness : Fin n → ℚ
-  /-- Largest allowed settlement. -/
-  settlement : ℚ
-
 namespace Footing
 
 variable {n : ℕ} (f : Footing n)
-
-/-- Area. -/
-def area : ℚ := f.width * f.length
-
-/-- Largest pressure. -/
-def top : ℚ := peak f.load f.moment f.area f.width
-
-/-- Physically meaningful data. -/
-def Sound : Prop :=
-  0 < f.width ∧ 0 < f.length ∧ 0 ≤ f.load ∧ 0 ≤ f.moment ∧
-    ∀ i, 0 ≤ f.thickness i ∧ 0 < f.stiffness i
-
-instance decidableSound : Decidable f.Sound := by unfold Sound; infer_instance
 
 /-- **Exact check**: middle third, pressure, settlement. -/
 def Check : Prop :=

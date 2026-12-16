@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Quality.Defs
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -147,29 +148,9 @@ theorem chebyshev {ι : Type} [Fintype ι] (x : ι → K) (m : K) {d : K} (hd : 
 
 end Order
 
-/-- Sampling plan. -/
-structure Plan where
-  /-- Size of the sample. -/
-  size : ℕ
-  /-- Number of bad parts still accepted. -/
-  allowed : ℕ
-  /-- Share of bad parts in a good batch. -/
-  good : ℚ
-  /-- Largest chance to refuse a good batch. -/
-  refuse : ℚ
-  /-- Share of bad parts in a bad batch. -/
-  bad : ℚ
-  /-- Largest chance to accept a bad batch. -/
-  miss : ℚ
-
 namespace Plan
 
 variable (c : Plan)
-
-/-- The inputs are in their meaning. -/
-def Sound : Prop := 0 ≤ c.good ∧ c.good ≤ 1 ∧ 0 ≤ c.bad ∧ c.bad ≤ 1
-
-instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
 
 /-- **Exact check.** -/
 def Check : Prop :=

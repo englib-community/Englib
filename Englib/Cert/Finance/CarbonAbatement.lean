@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.CarbonPrice
+public import Englib.Finance.CarbonPrice.Defs
 
 /-!
 # Carbon abatement certificates (JSON)
@@ -27,7 +27,8 @@ Units: one currency for the cost and the price per tonne; tonnes of CO₂.
 
 ## Main statements
 
-* `Cert.VerifiedCarbonAbatement.pays`: **the project pays**, at this carbon price and any higher
+* `Cert.VerifiedCarbonAbatement.pays` (in `Englib.Cert.Finance.CarbonAbatement.Meaning`): **the
+  project pays**, at this carbon price and any higher
   one.
 
 ## Tags
@@ -54,27 +55,22 @@ structure CarbonAbatementLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: some CO₂ avoided and `C / t ≤ p`. -/
-def CarbonAbatementCheck (C t p : ℚ) : Prop :=
-  0 < t ∧ CarbonPrice.abatementCost C t ≤ p
+def CarbonAbatementCheck (C t p : Rat) : Prop :=
+  0 < t ∧ CarbonPrice.abatementCostQ C t ≤ p
 
-instance (C t p : ℚ) : Decidable (CarbonAbatementCheck C t p) := by
+instance (C t p : Rat) : Decidable (CarbonAbatementCheck C t p) := by
   unfold CarbonAbatementCheck; infer_instance
 
 /-- A verified `carbon-abatement` certificate. -/
 structure VerifiedCarbonAbatement where
   /-- Cost of the project. -/
-  C : ℚ
+  C : Rat
   /-- Tonnes of CO₂ avoided. -/
-  t : ℚ
+  t : Rat
   /-- Carbon price per tonne. -/
-  p : ℚ
+  p : Rat
   /-- **Proof** of the check. -/
   ok : CarbonAbatementCheck C t p
-
-/-- **The project pays**: its net value is not negative at this price and any higher one. -/
-theorem VerifiedCarbonAbatement.pays (V : VerifiedCarbonAbatement) {q : ℚ} (h : V.p ≤ q) :
-    0 ≤ CarbonPrice.net q V.t V.C :=
-  (CarbonPrice.net_nonneg_iff V.ok.1).2 (V.ok.2.trans h)
 
 /-- Validate a raw `carbon-abatement` certificate. -/
 def verifyCarbonAbatement (c : CarbonAbatementLit) : Except String VerifiedCarbonAbatement := do
@@ -88,7 +84,7 @@ def verifyCarbonAbatement (c : CarbonAbatementLit) : Except String VerifiedCarbo
     pure ⟨C, t, p, h⟩
   else
     unless decide (0 < t) do throw "tonnes: must be positive"
-    throw s!"abatement: {showShort (CarbonPrice.abatementCost C t)} per tonne, above the price of \
+    throw s!"abatement: {showShort (CarbonPrice.abatementCostQ C t)} per tonne, above the price of \
       {showShort p}"
 
 /-- Parse a JSON string and `verifyCarbonAbatement` it. -/
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkCarbonAbatement : KindCheck := .simple fun contents => do
   let V ← verifyCarbonAbatementJson contents
   pure ("pays",
-    s!"  ({showShort (CarbonPrice.abatementCost V.C V.t)} per tonne; ",
+    s!"  ({showShort (CarbonPrice.abatementCostQ V.C V.t)} per tonne; ",
     ["cost and tonnes over the same life, both discounted the same way",
       "tonnes avoided against a stated baseline"])
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Biosensor
+public import Englib.IndustrialBiotech.Biosensor.Defs
 
 /-!
 # Binding fraction certificates (JSON)
@@ -27,7 +27,8 @@ Units: one concentration unit for `K_D` and `c`; the share is a fraction.
 
 ## Main statements
 
-* `Cert.VerifiedBinding.bound_ge`: **at least the share claimed is bound**, at this concentration
+* `Cert.VerifiedBinding.bound_ge` (in `Englib.Cert.IndustrialBiotech.Binding.Meaning`): **at least
+  the share claimed is bound**, at this concentration
   and every higher one.
 
 ## Tags
@@ -54,29 +55,22 @@ structure BindingLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive `K_D`, a non-negative concentration and the share at least the claim. -/
-def BindingCheck (KD c f : ℚ) : Prop :=
-  0 < KD ∧ 0 ≤ c ∧ f ≤ Biosensor.bound KD c
+def BindingCheck (KD c f : Rat) : Prop :=
+  0 < KD ∧ 0 ≤ c ∧ f ≤ Biosensor.boundQ KD c
 
-instance (KD c f : ℚ) : Decidable (BindingCheck KD c f) := by
+instance (KD c f : Rat) : Decidable (BindingCheck KD c f) := by
   unfold BindingCheck; infer_instance
 
 /-- A verified `binding-fraction` certificate. -/
 structure VerifiedBinding where
   /-- Dissociation constant `K_D`. -/
-  KD : ℚ
+  KD : Rat
   /-- Concentration of the analyte. -/
-  c : ℚ
+  c : Rat
   /-- Smallest share bound claimed. -/
-  f : ℚ
+  f : Rat
   /-- **Proof** of the check. -/
   ok : BindingCheck KD c f
-
-/-- **At least the share claimed is bound**, at this concentration and every higher one; the claim
-is below 1. -/
-theorem VerifiedBinding.bound_ge (V : VerifiedBinding) {c' : ℚ} (h : V.c ≤ c') :
-    V.f ≤ Biosensor.bound V.KD c' ∧ V.f < 1 :=
-  ⟨V.ok.2.2.trans (Biosensor.bound_mono V.ok.1 V.ok.2.1 h),
-    V.ok.2.2.trans_lt (Biosensor.bound_lt_one V.ok.1 V.ok.2.1)⟩
 
 /-- Validate a raw `binding-fraction` certificate. -/
 def verifyBinding (cert : BindingLit) : Except String VerifiedBinding := do
@@ -91,7 +85,7 @@ def verifyBinding (cert : BindingLit) : Except String VerifiedBinding := do
   else
     unless decide (0 < KD) do throw "kd: must be positive"
     unless decide (0 ≤ c) do throw "concentration: must not be negative"
-    let got := Biosensor.bound KD c
+    let got := Biosensor.boundQ KD c
     let need := if f < 1 then s!" A concentration of {showShort (KD * f / (1 - f))} reaches it" else
       " No concentration binds every site"
     throw s!"binding: {showShort (got * 100)}% of the sites, less than the {showShort (f * 100)}% \
@@ -118,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkBinding : KindCheck := .simple fun contents => do
   let V ← verifyBindingJson contents
   pure ("bound",
-    s!"  ({showShort (Biosensor.bound V.KD V.c * 100)}% bound; ",
+    s!"  ({showShort (Biosensor.boundQ V.KD V.c * 100)}% bound; ",
     ["Langmuir binding at equilibrium: one kind of site, no rebinding limits",
       "concentration at the surface equal to the bulk one (no depletion)"])
 

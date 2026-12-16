@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Diffusion.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K]
 
 /-- Typical time (s) to travel `x` (m) with a diffusivity `D` (m²/s). -/
 def time (x D : K) : K := x ^ 2 / (2 * D)
+
+/-- The checker's `timeQ` (over `ℚ`, in `Defs`) is `time`. -/
+theorem timeQ_eq (x D : ℚ) :
+    timeQ x D = time x D := rfl
 
 /-- **Twice the distance, four times the time.** -/
 theorem time_double (x D : K) : time (2 * x) D = 4 * time x D := by

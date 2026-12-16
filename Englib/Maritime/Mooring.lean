@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Mooring.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Force (N): coefficient `C`, air density `ρ` (kg/m³), area `A` (m²), wind `v` (m/s). -/
 def windLoad (C ρ A v : K) : K := C * ρ * A * v ^ 2 / 2
+
+/-- The checker's `windLoadQ` (over `ℚ`, in `Defs`) is `windLoad`. -/
+theorem windLoadQ_eq (C ρ A v : ℚ) :
+    windLoadQ C ρ A v = windLoad C ρ A v := rfl
 
 /-- **A stronger wind pushes harder.** -/
 theorem windLoad_mono {C ρ A v v' : K} (hc : 0 ≤ C * ρ * A) (hv : 0 ≤ v) (h : v ≤ v') :

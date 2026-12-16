@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.CarbonCapture.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,6 +59,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Emissions per useful MWh: `e` per gross MWh, captured share `c`, energy penalty `p`. -/
 def intensity (e c p : K) : K := e * (1 - c) / (1 - p)
+
+/-- The checker's `intensityQ` (over `ℚ`, in `Defs`) is `intensity`. -/
+theorem intensityQ_eq (e c p : ℚ) :
+    intensityQ e c p = intensity e c p := rfl
 
 /-- **Capture helps exactly when it captures a larger share than it costs.** -/
 theorem intensity_le_iff {e c p : K} (he : 0 < e) (hp : p < 1) : intensity e c p ≤ e ↔ p ≤ c := by

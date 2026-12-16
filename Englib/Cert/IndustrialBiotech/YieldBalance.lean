@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.YieldBalance
+public import Englib.IndustrialBiotech.YieldBalance.Defs
 
 /-!
 # Biomass yield certificates (JSON)
@@ -28,7 +28,8 @@ Units: g/L, g/g.
 
 ## Main statements
 
-* `Cert.VerifiedYieldBalance.reaches`: **all the substrate gives the target**.
+* `Cert.VerifiedYieldBalance.reaches` (in `Englib.Cert.IndustrialBiotech.YieldBalance.Meaning`):
+  **all the substrate gives the target**.
 
 ## Tags
 
@@ -56,31 +57,24 @@ structure YieldBalanceLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a yield not negative and the biomass from all the substrate at least the target. -/
-def YieldBalanceCheck (X0 Y S0 Xt : ℚ) : Prop :=
-  0 ≤ Y ∧ Xt ≤ YieldBalance.biomass X0 Y S0 0
+def YieldBalanceCheck (X0 Y S0 Xt : Rat) : Prop :=
+  0 ≤ Y ∧ Xt ≤ YieldBalance.biomassQ X0 Y S0 0
 
-instance (X0 Y S0 Xt : ℚ) : Decidable (YieldBalanceCheck X0 Y S0 Xt) := by
+instance (X0 Y S0 Xt : Rat) : Decidable (YieldBalanceCheck X0 Y S0 Xt) := by
   unfold YieldBalanceCheck; infer_instance
 
 /-- A verified `yield-balance` certificate. -/
 structure VerifiedYieldBalance where
   /-- Initial biomass (g/L). -/
-  X0 : ℚ
+  X0 : Rat
   /-- Yield (g biomass / g substrate). -/
-  Y : ℚ
+  Y : Rat
   /-- Substrate fed (g/L). -/
-  S0 : ℚ
+  S0 : Rat
   /-- Biomass aimed at (g/L). -/
-  Xt : ℚ
+  Xt : Rat
   /-- **Proof** of the check. -/
   ok : YieldBalanceCheck X0 Y S0 Xt
-
-/-- **All the substrate gives the target**, and no culture with substrate left gives more than all
-of it. -/
-theorem VerifiedYieldBalance.reaches (V : VerifiedYieldBalance) {S : ℚ} (hS : 0 ≤ S) :
-    V.Xt ≤ YieldBalance.biomass V.X0 V.Y V.S0 0 ∧
-      YieldBalance.biomass V.X0 V.Y V.S0 S ≤ YieldBalance.biomass V.X0 V.Y V.S0 0 :=
-  ⟨V.ok.2, YieldBalance.biomass_le V.ok.1 hS⟩
 
 /-- Validate a raw `yield-balance` certificate. -/
 def verifyYieldBalance (cert : YieldBalanceLit) : Except String VerifiedYieldBalance := do
@@ -95,7 +89,7 @@ def verifyYieldBalance (cert : YieldBalanceLit) : Except String VerifiedYieldBal
     pure ⟨X0, Y, S0, Xt, hok⟩
   else
     unless decide (0 ≤ Y) do throw "yield: must not be negative"
-    throw s!"biomass: at most {showShort (YieldBalance.biomass X0 Y S0 0)} g/L, less than the \
+    throw s!"biomass: at most {showShort (YieldBalance.biomassQ X0 Y S0 0)} g/L, less than the \
       {showShort Xt} aimed at. {showShort ((Xt - X0) / Y)} g/L of substrate are needed"
 
 /-- Parse a JSON string and `verifyYieldBalance` it. -/
@@ -119,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkYieldBalance : KindCheck := .simple fun contents => do
   let V ← verifyYieldBalanceJson contents
   pure ("reaches",
-    s!"  (at most {showShort (YieldBalance.biomass V.X0 V.Y V.S0 0)} g/L; ",
+    s!"  (at most {showShort (YieldBalance.biomassQ V.X0 V.Y V.S0 0)} g/L; ",
     ["a constant yield: maintenance and products lower it",
       "another nutrient or oxygen may limit growth first"])
 

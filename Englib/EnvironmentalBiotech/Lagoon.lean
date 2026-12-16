@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Lagoon.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,6 +58,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Outflow concentration `C₀ / (1 + k τ)`: inflow `C₀`, decay rate `k` (1/d), detention `τ` (d). -/
 def out (C₀ k τ : K) : K := C₀ / (1 + k * τ)
+
+/-- The checker's `outQ` (over `ℚ`, in `Defs`) is `out`. -/
+theorem outQ_eq (C₀ k τ : ℚ) :
+    outQ C₀ k τ = out C₀ k τ := rfl
 
 /-- **The target `Ct` is met exactly when `(C₀ / Ct − 1) / k ≤ τ`.** -/
 theorem meets_iff {C₀ k τ Ct : K} (hk : 0 < k) (hτ : 0 ≤ τ) (ht : 0 < Ct) :

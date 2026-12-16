@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.CostIndex
+public import Englib.Building.CostIndex.Defs
 
 /-!
 # Cost index update certificates (JSON)
@@ -27,7 +27,8 @@ Units: one currency; the indices have none.
 
 ## Main statements
 
-* `Cert.VerifiedCostIndex.within`: **the updated cost is within the budget**.
+* `Cert.VerifiedCostIndex.within` (in `Englib.Cert.Building.CostIndex.Meaning`): **the updated cost
+  is within the budget**.
 
 ## Tags
 
@@ -55,30 +56,24 @@ structure CostIndexLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive first index and the updated cost within the budget. -/
-def CostIndexCheck (C I0 I1 B : ℚ) : Prop :=
-  0 < I0 ∧ CostIndex.update C I0 I1 ≤ B
+def CostIndexCheck (C I0 I1 B : Rat) : Prop :=
+  0 < I0 ∧ CostIndex.updateQ C I0 I1 ≤ B
 
-instance (C I0 I1 B : ℚ) : Decidable (CostIndexCheck C I0 I1 B) := by
+instance (C I0 I1 B : Rat) : Decidable (CostIndexCheck C I0 I1 B) := by
   unfold CostIndexCheck; infer_instance
 
 /-- A verified `cost-index` certificate. -/
 structure VerifiedCostIndex where
   /-- Cost at the first date. -/
-  C : ℚ
+  C : Rat
   /-- Index at the first date. -/
-  I0 : ℚ
+  I0 : Rat
   /-- Index at the second date. -/
-  I1 : ℚ
+  I1 : Rat
   /-- Budget at the second date. -/
-  B : ℚ
+  B : Rat
   /-- **Proof** of the check. -/
   ok : CostIndexCheck C I0 I1 B
-
-/-- **The updated cost is within the budget**, also when updated through any intermediate index. -/
-theorem VerifiedCostIndex.within (V : VerifiedCostIndex) {Im : ℚ} (hm : Im ≠ 0) :
-    CostIndex.update (CostIndex.update V.C V.I0 Im) Im V.I1 ≤ V.B := by
-  rw [CostIndex.update_trans V.C V.ok.1.ne' hm]
-  exact V.ok.2
 
 /-- Validate a raw `cost-index` certificate. -/
 def verifyCostIndex (cert : CostIndexLit) : Except String VerifiedCostIndex := do
@@ -93,7 +88,7 @@ def verifyCostIndex (cert : CostIndexLit) : Except String VerifiedCostIndex := d
     pure ⟨C, I0, I1, B, hok⟩
   else
     unless decide (0 < I0) do throw "indexFrom: must be positive"
-    let got := CostIndex.update C I0 I1
+    let got := CostIndex.updateQ C I0 I1
     throw s!"cost: {showShort got} at the second date, above the budget of {showShort B}\
       {beyondText got B}"
 
@@ -118,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkCostIndex : KindCheck := .simple fun contents => do
   let V ← verifyCostIndexJson contents
   pure ("within",
-    s!"  ({showShort (CostIndex.update V.C V.I0 V.I1)}; ",
+    s!"  ({showShort (CostIndex.updateQ V.C V.I0 V.I1)}; ",
     ["an index matching the kind of work and the region",
       "the index values as published by the issuer named in the project's contract"])
 

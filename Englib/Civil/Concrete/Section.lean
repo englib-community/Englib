@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Concrete.Section.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -52,52 +53,9 @@ namespace Englib
 
 namespace Concrete
 
-/-- A rectangular section with steel on the tension side, in consistent units. -/
-structure Section where
-  /-- Width. -/
-  width : ℚ
-  /-- Depth of the steel. -/
-  depth : ℚ
-  /-- Area of steel. -/
-  steel : ℚ
-  /-- Yield stress of the steel. -/
-  yield : ℚ
-  /-- Modulus of the steel. -/
-  modulus : ℚ
-  /-- Uniform stress of the concrete block. -/
-  stress : ℚ
-  /-- Depth of the block over the depth of the compressed zone. -/
-  ratio : ℚ
-  /-- Strain at which concrete fails. -/
-  strain : ℚ
-  /-- Moment to carry. -/
-  moment : ℚ
-
 namespace Section
 
 variable (c : Section)
-
-/-- Depth of the compressed zone. -/
-def axis : ℚ := c.steel * c.yield / (c.ratio * c.width * c.stress)
-
-/-- Moment that the section can carry. -/
-def capacity : ℚ := c.steel * c.yield * (c.depth - c.ratio * c.axis / 2)
-
-/-- Strain of the steel when the concrete fails (plane section). -/
-def steelStrain : ℚ := c.strain * (c.depth - c.axis) / c.axis
-
-/-- Physically meaningful data. -/
-def Sound : Prop :=
-  0 < c.width ∧ 0 < c.depth ∧ 0 < c.steel ∧ 0 < c.yield ∧ 0 < c.modulus ∧ 0 < c.stress ∧
-    0 < c.ratio ∧ c.ratio ≤ 1 ∧ 0 < c.strain
-
-instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
-
-/-- **Exact check.** -/
-def Check : Prop :=
-  c.Sound ∧ c.yield / c.modulus ≤ c.steelStrain ∧ c.moment ≤ c.capacity
-
-instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 variable {c}
 

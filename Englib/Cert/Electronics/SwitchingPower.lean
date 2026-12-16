@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.Switching
+public import Englib.Electronics.Switching.Defs
 
 /-!
 # Switching power certificates (JSON)
@@ -28,7 +28,8 @@ Units: F, V, Hz, W.
 
 ## Main statements
 
-* `Cert.VerifiedSwitchingPower.power_le`: **the chip uses at most the power claimed**.
+* `Cert.VerifiedSwitchingPower.power_le` (in `Englib.Cert.Electronics.SwitchingPower.Meaning`):
+  **the chip uses at most the power claimed**.
 
 ## Tags
 
@@ -58,31 +59,26 @@ structure SwitchingPowerLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the power at most the claim. -/
-def SwitchingPowerCheck (a C Vdd f P : ℚ) : Prop :=
-  Switching.power a C Vdd f ≤ P
+def SwitchingPowerCheck (a C Vdd f P : Rat) : Prop :=
+  Switching.powerQ a C Vdd f ≤ P
 
-instance (a C Vdd f P : ℚ) : Decidable (SwitchingPowerCheck a C Vdd f P) := by
+instance (a C Vdd f P : Rat) : Decidable (SwitchingPowerCheck a C Vdd f P) := by
   unfold SwitchingPowerCheck; infer_instance
 
 /-- A verified `switching-power` certificate. -/
 structure VerifiedSwitchingPower where
   /-- Activity factor. -/
-  a : ℚ
+  a : Rat
   /-- Switched capacitance (F). -/
-  C : ℚ
+  C : Rat
   /-- Supply voltage (V). -/
-  Vdd : ℚ
+  Vdd : Rat
   /-- Clock frequency (Hz). -/
-  f : ℚ
+  f : Rat
   /-- Largest power claimed (W). -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : SwitchingPowerCheck a C Vdd f P
-
-/-- **The chip uses at most the power claimed**, energy per cycle times clock. -/
-theorem VerifiedSwitchingPower.power_le (V : VerifiedSwitchingPower) :
-    Switching.energyPerCycle V.a V.C V.Vdd * V.f ≤ V.P :=
-  Switching.power_eq V.a V.C V.Vdd V.f ▸ V.ok
 
 /-- Validate a raw `switching-power` certificate. -/
 def verifySwitchingPower (cert : SwitchingPowerLit) : Except String VerifiedSwitchingPower := do
@@ -98,7 +94,7 @@ def verifySwitchingPower (cert : SwitchingPowerLit) : Except String VerifiedSwit
   if hok : SwitchingPowerCheck a C Vdd f P then
     pure ⟨a, C, Vdd, f, P, hok⟩
   else
-    let got := Switching.power a C Vdd f
+    let got := Switching.powerQ a C Vdd f
     throw s!"power: {showShort got} W, more than the {showShort P} W claimed{beyondText got P}. \
       Half the voltage takes a quarter"
 
@@ -123,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkSwitchingPower : KindCheck := .simple fun contents => do
   let V ← verifySwitchingPowerJson contents
   pure ("power-ok",
-    s!"  ({showShort (Switching.power V.a V.C V.Vdd V.f)} W; ",
+    s!"  ({showShort (Switching.powerQ V.a V.C V.Vdd V.f)} W; ",
     ["dynamic power only: leakage and short-circuit currents add to it",
       "the activity factor from simulation of the workload"])
 

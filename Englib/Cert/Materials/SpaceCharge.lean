@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.SpaceCharge
+public import Englib.Materials.SpaceCharge.Defs
 
 /-!
 # Space-charge-limited current certificates (JSON)
@@ -28,7 +28,8 @@ Units: F/m, m²/(V·s), V, m, A/m².
 
 ## Main statements
 
-* `Cert.VerifiedSpaceCharge.carries`: **the film carries at least the current claimed**.
+* `Cert.VerifiedSpaceCharge.carries` (in `Englib.Cert.Materials.SpaceCharge.Meaning`): **the film
+  carries at least the current claimed**.
 
 ## Tags
 
@@ -58,32 +59,26 @@ structure SpaceChargeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive thickness and the current at least the claim. -/
-def SpaceChargeCheck (eps mu Vv L J : ℚ) : Prop :=
-  0 < L ∧ J ≤ SpaceCharge.current eps mu Vv L
+def SpaceChargeCheck (eps mu Vv L J : Rat) : Prop :=
+  0 < L ∧ J ≤ SpaceCharge.currentQ eps mu Vv L
 
-instance (eps mu Vv L J : ℚ) : Decidable (SpaceChargeCheck eps mu Vv L J) := by
+instance (eps mu Vv L J : Rat) : Decidable (SpaceChargeCheck eps mu Vv L J) := by
   unfold SpaceChargeCheck; infer_instance
 
 /-- A verified `space-charge` certificate. -/
 structure VerifiedSpaceCharge where
   /-- Permittivity of the film (F/m). -/
-  eps : ℚ
+  eps : Rat
   /-- Carrier mobility (m²/(V·s)). -/
-  mu : ℚ
+  mu : Rat
   /-- Voltage (V). -/
-  Vv : ℚ
+  Vv : Rat
   /-- Film thickness (m). -/
-  L : ℚ
+  L : Rat
   /-- Smallest current density claimed (A/m²). -/
-  J : ℚ
+  J : Rat
   /-- **Proof** of the check. -/
   ok : SpaceChargeCheck eps mu Vv L J
-
-/-- **The film carries at least the current claimed**; the mobility read back is the one given. -/
-theorem VerifiedSpaceCharge.carries (V : VerifiedSpaceCharge) (heps : V.eps ≠ 0) (hV : V.Vv ≠ 0) :
-    V.J ≤ SpaceCharge.current V.eps V.mu V.Vv V.L ∧
-      SpaceCharge.mobility (SpaceCharge.current V.eps V.mu V.Vv V.L) V.eps V.Vv V.L = V.mu :=
-  ⟨V.ok.2, SpaceCharge.mobility_current heps hV V.ok.1.ne' V.mu⟩
 
 /-- Validate a raw `space-charge` certificate. -/
 def verifySpaceCharge (cert : SpaceChargeLit) : Except String VerifiedSpaceCharge := do
@@ -100,7 +95,7 @@ def verifySpaceCharge (cert : SpaceChargeLit) : Except String VerifiedSpaceCharg
     pure ⟨eps, mu, Vv, L, J, hok⟩
   else
     unless decide (0 < L) do throw "thickness: must be positive"
-    let got := SpaceCharge.current eps mu Vv L
+    let got := SpaceCharge.currentQ eps mu Vv L
     throw s!"current: {showShort got} A/m², less than the {showShort J} claimed{beyondText got J}"
 
 /-- Parse a JSON string and `verifySpaceCharge` it. -/
@@ -124,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkSpaceCharge : KindCheck := .simple fun contents => do
   let V ← verifySpaceChargeJson contents
   pure ("current-ok",
-    s!"  ({showShort (SpaceCharge.current V.eps V.mu V.Vv V.L)} A/m²; ",
+    s!"  ({showShort (SpaceCharge.currentQ V.eps V.mu V.Vv V.L)} A/m²; ",
     ["one carrier type, no traps, ohmic injection: traps lower the current",
       "the voltage after the built-in voltage is subtracted"])
 

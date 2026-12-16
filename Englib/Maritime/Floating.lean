@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Floating.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -99,47 +100,9 @@ theorem arm_eq {B T t c g yb zb : ℝ} (hy : yb = B ^ 2 / (12 * T) * t)
   rw [hy, hz]
   ring
 
-/-- A barge, in consistent units. -/
-structure Barge where
-  /-- Length. -/
-  length : ℚ
-  /-- Breadth. -/
-  breadth : ℚ
-  /-- Height of the deck above the bottom. -/
-  deck : ℚ
-  /-- Mass. -/
-  mass : ℚ
-  /-- Height of the centre of mass above the bottom. -/
-  centre : ℚ
-  /-- Density of the water. -/
-  water : ℚ
-  /-- Largest tilt (tangent). -/
-  tilt : ℚ
-  /-- Smallest allowed metacentric height. -/
-  margin : ℚ
-
 namespace Barge
 
 variable (b : Barge)
-
-/-- Draft: the water displaced weighs as much as the barge. -/
-def draft : ℚ := b.mass / (b.water * b.length * b.breadth)
-
-/-- Metacentric height. -/
-def metacentric : ℚ := b.draft / 2 + b.breadth ^ 2 / (12 * b.draft) - b.centre
-
-/-- Physically meaningful data. -/
-def Sound : Prop :=
-  0 < b.length ∧ 0 < b.breadth ∧ 0 < b.mass ∧ 0 < b.water ∧ 0 ≤ b.tilt ∧ 0 < b.margin
-
-instance decidableSound : Decidable b.Sound := by unfold Sound; infer_instance
-
-/-- **Exact check**: dry deck, wet bottom, stability. -/
-def Check : Prop :=
-  b.Sound ∧ b.draft + b.breadth / 2 * b.tilt ≤ b.deck ∧ b.breadth / 2 * b.tilt ≤ b.draft ∧
-    b.margin ≤ b.metacentric
-
-instance decidableCheck : Decidable b.Check := by unfold Check; infer_instance
 
 variable {b}
 

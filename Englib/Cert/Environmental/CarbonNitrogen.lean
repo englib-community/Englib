@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.CarbonNitrogen
+public import Englib.Environmental.CarbonNitrogen.Defs
 
 /-!
 # Compost blend ratio certificates (JSON)
@@ -64,39 +64,39 @@ structure CarbonNitrogenLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: masses not negative, positive nitrogen in total, and the ratio in the range. -/
-def CarbonNitrogenCheck (m1 c1 n1 m2 c2 n2 lo hi : ℚ) : Prop :=
-  0 ≤ m1 ∧ 0 ≤ m2 ∧ 0 < m1 * n1 + m2 * n2 ∧ lo ≤ CarbonNitrogen.ratio m1 c1 n1 m2 c2 n2 ∧
-    CarbonNitrogen.ratio m1 c1 n1 m2 c2 n2 ≤ hi
+def CarbonNitrogenCheck (m1 c1 n1 m2 c2 n2 lo hi : Rat) : Prop :=
+  0 ≤ m1 ∧ 0 ≤ m2 ∧ 0 < m1 * n1 + m2 * n2 ∧ lo ≤ CarbonNitrogen.ratioQ m1 c1 n1 m2 c2 n2 ∧
+    CarbonNitrogen.ratioQ m1 c1 n1 m2 c2 n2 ≤ hi
 
-instance (m1 c1 n1 m2 c2 n2 lo hi : ℚ) :
+instance (m1 c1 n1 m2 c2 n2 lo hi : Rat) :
     Decidable (CarbonNitrogenCheck m1 c1 n1 m2 c2 n2 lo hi) := by
   unfold CarbonNitrogenCheck; infer_instance
 
 /-- A verified `carbon-nitrogen` certificate. -/
 structure VerifiedCarbonNitrogen where
   /-- Mass of the first material. -/
-  m1 : ℚ
+  m1 : Rat
   /-- Its carbon content. -/
-  c1 : ℚ
+  c1 : Rat
   /-- Its nitrogen content. -/
-  n1 : ℚ
+  n1 : Rat
   /-- Mass of the second material. -/
-  m2 : ℚ
+  m2 : Rat
   /-- Its carbon content. -/
-  c2 : ℚ
+  c2 : Rat
   /-- Its nitrogen content. -/
-  n2 : ℚ
+  n2 : Rat
   /-- Lowest ratio claimed. -/
-  lo : ℚ
+  lo : Rat
   /-- Highest ratio claimed. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : CarbonNitrogenCheck m1 c1 n1 m2 c2 n2 lo hi
 
 /-- **The blend's ratio is in the range claimed.** -/
 theorem VerifiedCarbonNitrogen.in_range (V : VerifiedCarbonNitrogen) :
-    V.lo ≤ CarbonNitrogen.ratio V.m1 V.c1 V.n1 V.m2 V.c2 V.n2 ∧
-      CarbonNitrogen.ratio V.m1 V.c1 V.n1 V.m2 V.c2 V.n2 ≤ V.hi :=
+    V.lo ≤ CarbonNitrogen.ratioQ V.m1 V.c1 V.n1 V.m2 V.c2 V.n2 ∧
+      CarbonNitrogen.ratioQ V.m1 V.c1 V.n1 V.m2 V.c2 V.n2 ≤ V.hi :=
   ⟨V.ok.2.2.2.1, V.ok.2.2.2.2⟩
 
 /-- Validate a raw `carbon-nitrogen` certificate. -/
@@ -118,7 +118,7 @@ def verifyCarbonNitrogen (cert : CarbonNitrogenLit) : Except String VerifiedCarb
   else
     unless decide (0 ≤ m1 ∧ 0 ≤ m2) do throw "mass1, mass2: must not be negative"
     unless decide (0 < m1 * n1 + m2 * n2) do throw "nitrogen: the blend must contain some"
-    throw s!"ratio: {showShort (CarbonNitrogen.ratio m1 c1 n1 m2 c2 n2)}, outside {showShort lo} \
+    throw s!"ratio: {showShort (CarbonNitrogen.ratioQ m1 c1 n1 m2 c2 n2)}, outside {showShort lo} \
       to \
       {showShort hi}"
 
@@ -143,7 +143,7 @@ open Englib.Run Englib.Cert
 def checkCarbonNitrogen : KindCheck := .simple fun contents => do
   let V ← verifyCarbonNitrogenJson contents
   pure ("in-range",
-    s!"  (C:N {showShort (CarbonNitrogen.ratio V.m1 V.c1 V.n1 V.m2 V.c2 V.n2)}; ",
+    s!"  (C:N {showShort (CarbonNitrogen.ratioQ V.m1 V.c1 V.n1 V.m2 V.c2 V.n2)}; ",
     ["totals on a dry basis: the carbon microbes can use is less in woody material",
       "the range aimed at comes from the composting method used"])
 

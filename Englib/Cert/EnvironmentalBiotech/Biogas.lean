@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.Biogas
+public import Englib.EnvironmentalBiotech.Biogas.Defs
 
 /-!
 # Biogas certificates (JSON)
@@ -26,7 +26,8 @@ the feed.
 
 ## Main statements
 
-* `Cert.VerifiedBiogas.enough`: **the feed is at least `E / (B H)`**.
+* `Cert.VerifiedBiogas.enough` (in `Englib.Cert.EnvironmentalBiotech.Biogas.Meaning`): **the feed is
+  at least `E / (B H)`**.
 
 ## Tags
 
@@ -56,19 +57,15 @@ structure BiogasLit where
 /-- A verified `biogas` certificate. -/
 structure VerifiedBiogas where
   /-- Volatile solids fed (kg). -/
-  VS : ℚ
+  VS : Rat
   /-- Methane yield (m³/kg). -/
-  B : ℚ
+  B : Rat
   /-- Heating value (MJ/m³). -/
-  H : ℚ
+  H : Rat
   /-- Energy needed (MJ). -/
-  E : ℚ
+  E : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < B * H ∧ E ≤ Biogas.energy VS B H
-
-/-- **The feed is at least `E / (B H)`.** -/
-theorem VerifiedBiogas.enough (V : VerifiedBiogas) : V.E / (V.B * V.H) ≤ V.VS :=
-  (Biogas.enough_iff V.ok.1).1 V.ok.2
+  ok : 0 < B * H ∧ E ≤ Biogas.energyQ VS B H
 
 /-- Validate a raw `biogas` certificate. -/
 def verifyBiogas (c : BiogasLit) : Except String VerifiedBiogas := do
@@ -78,11 +75,11 @@ def verifyBiogas (c : BiogasLit) : Except String VerifiedBiogas := do
   let B := c.methaneYield.toRat
   let H := c.heatingValue.toRat
   let E := c.energy.toRat
-  if h : 0 < B * H ∧ E ≤ Biogas.energy VS B H then
+  if h : 0 < B * H ∧ E ≤ Biogas.energyQ VS B H then
     pure ⟨VS, B, H, E, h⟩
   else
     unless decide (0 < B * H) do throw "methaneYield, heatingValue: must be positive"
-    throw s!"the feed gives {showDec (Biogas.energy VS B H) 0} MJ; {showDec E 0} MJ are needed"
+    throw s!"the feed gives {showDec (Biogas.energyQ VS B H) 0} MJ; {showDec E 0} MJ are needed"
 
 /-- Parse a JSON string and `verifyBiogas` it. -/
 def verifyBiogasJson (s : String) : Except String VerifiedBiogas := do

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.BatteryPack.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,14 +58,30 @@ variable {K : Type} [Field K]
 /-- Pack voltage (V): `s` cells of voltage `v` in series. -/
 def voltage (s : ℕ) (v : K) : K := s * v
 
+/-- The checker's `voltageQ` (over `ℚ`, in `Defs`) is `voltage`. -/
+theorem voltageQ_eq (s : ℕ) (v : ℚ) :
+    voltageQ s v = voltage s v := rfl
+
 /-- Pack capacity (Ah): `p` strings of cells of capacity `c` in parallel. -/
 def capacity (p : ℕ) (c : K) : K := p * c
+
+/-- The checker's `capacityQ` (over `ℚ`, in `Defs`) is `capacity`. -/
+theorem capacityQ_eq (p : ℕ) (c : ℚ) :
+    capacityQ p c = capacity p c := rfl
 
 /-- Pack energy (Wh). -/
 def energy (s p : ℕ) (v c : K) : K := voltage s v * capacity p c
 
+/-- The checker's `energyQ` (over `ℚ`, in `Defs`) is `energy`. -/
+theorem energyQ_eq (s p : ℕ) (v c : ℚ) :
+    energyQ s p v c = energy s p v c := by simp only [energyQ, energy, voltageQ_eq, capacityQ_eq]
+
 /-- Hours of use at a current `I` (A). -/
 def runtime (p : ℕ) (c I : K) : K := capacity p c / I
+
+/-- The checker's `runtimeQ` (over `ℚ`, in `Defs`) is `runtime`. -/
+theorem runtimeQ_eq (p : ℕ) (c I : ℚ) :
+    runtimeQ p c I = runtime p c I := by simp only [runtimeQ, runtime, capacityQ_eq]
 
 /-- **The energy depends only on the number of cells.** -/
 theorem energy_eq (s p : ℕ) (v c : K) : energy s p v c = ((s * p : ℕ) : K) * (v * c) := by

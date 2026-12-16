@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.Glide.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Still-air glide distance `h E` (m): height `h` (m), lift-to-drag ratio `E`. -/
 def distance (h E : K) : K := h * E
+
+/-- The checker's `distanceQ` (over `ℚ`, in `Defs`) is `distance`. -/
+theorem distanceQ_eq (h E : ℚ) :
+    distanceQ h E = distance h E := rfl
 
 /-- **The aircraft reaches `d` exactly when `d / E ≤ h`.** -/
 theorem reaches_iff {h E d : K} (hE : 0 < E) : d ≤ distance h E ↔ d / E ≤ h := by

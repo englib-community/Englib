@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.Detection
+public import Englib.EnvironmentalBiotech.Detection.Defs
 
 /-!
 # Detection limit certificates (JSON)
@@ -31,7 +31,8 @@ applies, which the certificate carries.
 
 ## Main statements
 
-* `Cert.VerifiedDetection.detected`: **the concentration is detected**, and so is every higher
+* `Cert.VerifiedDetection.detected` (in `Englib.Cert.EnvironmentalBiotech.Detection.Meaning`): **the
+  concentration is detected**, and so is every higher
   one.
 
 ## Tags
@@ -62,31 +63,26 @@ structure DetectionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive slope and the signal at the concentration at least `blank + k σ`. -/
-def DetectionCheck (b m s kf x : ℚ) : Prop :=
-  0 < m ∧ b + kf * s ≤ Detection.signal b m x
+def DetectionCheck (b m s kf x : Rat) : Prop :=
+  0 < m ∧ b + kf * s ≤ Detection.signalQ b m x
 
-instance (b m s kf x : ℚ) : Decidable (DetectionCheck b m s kf x) := by
+instance (b m s kf x : Rat) : Decidable (DetectionCheck b m s kf x) := by
   unfold DetectionCheck; infer_instance
 
 /-- A verified `detection-limit` certificate. -/
 structure VerifiedDetection where
   /-- Mean signal of the blank. -/
-  b : ℚ
+  b : Rat
   /-- Slope of the calibration. -/
-  m : ℚ
+  m : Rat
   /-- Standard deviation of the blank. -/
-  s : ℚ
+  s : Rat
   /-- Factor `k` of the method. -/
-  kf : ℚ
+  kf : Rat
   /-- Concentration claimed detected. -/
-  x : ℚ
+  x : Rat
   /-- **Proof** of the check. -/
   ok : DetectionCheck b m s kf x
-
-/-- **The concentration is detected**, and so is every higher one. -/
-theorem VerifiedDetection.detected (V : VerifiedDetection) {y : ℚ} (h : V.x ≤ y) :
-    V.b + V.kf * V.s ≤ Detection.signal V.b V.m y :=
-  (Detection.detected_iff V.ok.1).2 (((Detection.detected_iff V.ok.1).1 V.ok.2).trans h)
 
 /-- Validate a raw `detection-limit` certificate. -/
 def verifyDetection (c : DetectionLit) : Except String VerifiedDetection := do
@@ -102,7 +98,7 @@ def verifyDetection (c : DetectionLit) : Except String VerifiedDetection := do
     pure ⟨b, m, s, kf, x, h⟩
   else
     unless decide (0 < m) do throw "slope: must be positive"
-    throw s!"detection: the limit is {showShort (Detection.limit kf s m)}, above the \
+    throw s!"detection: the limit is {showShort (Detection.limitQ kf s m)}, above the \
       {showShort x} claimed detected. A steeper calibration or a quieter blank lowers it"
 
 /-- Parse a JSON string and `verifyDetection` it. -/
@@ -126,7 +122,7 @@ open Englib.Run Englib.Cert
 def checkDetection : KindCheck := .simple fun contents => do
   let V ← verifyDetectionJson contents
   pure ("detected",
-    s!"  (limit {showShort (Detection.limit V.kf V.s V.m)}; ",
+    s!"  (limit {showShort (Detection.limitQ V.kf V.s V.m)}; ",
     ["a linear calibration at low concentrations",
       "the factor k of the method that applies"])
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.FreshWater
+public import Englib.Maritime.FreshWater.Defs
 
 /-!
 # Draught certificates (JSON)
@@ -27,7 +27,8 @@ comes from the load line rules or the port; this check is not a load line survey
 
 ## Main statements
 
-* `Cert.VerifiedDraught.within`: **in any water at least as dense as `lowestDensity`, the draught
+* `Cert.VerifiedDraught.within` (in `Englib.Cert.Maritime.FreshWater.Meaning`): **in any water at
+  least as dense as `lowestDensity`, the draught
   is at most the largest one**.
 
 ## Tags
@@ -58,22 +59,15 @@ structure DraughtLit where
 /-- A verified draught certificate. -/
 structure VerifiedDraught where
   /-- Draught measured. -/
-  T : ℚ
+  T : Rat
   /-- Density there. -/
-  ρ : ℚ
+  ρ : Rat
   /-- Lowest density. -/
-  ρmin : ℚ
+  ρmin : Rat
   /-- Largest draught. -/
-  Tmax : ℚ
+  Tmax : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < ρmin ∧ 0 ≤ T ∧ 0 ≤ ρ ∧ FreshWater.draught T ρ ρmin ≤ Tmax
-
-/-- **In any water at least as dense as `lowestDensity`, the draught is at most the largest
-one.** -/
-theorem VerifiedDraught.within (V : VerifiedDraught) {d : ℚ} (h : V.ρmin ≤ d) :
-    FreshWater.draught V.T V.ρ d ≤ V.Tmax := by
-  obtain ⟨h0, hT, hρ, hok⟩ := V.ok
-  exact le_trans (div_le_div_of_nonneg_left (mul_nonneg hT hρ) h0 h) hok
+  ok : 0 < ρmin ∧ 0 ≤ T ∧ 0 ≤ ρ ∧ FreshWater.draughtQ T ρ ρmin ≤ Tmax
 
 /-- Validate a raw `draught` certificate. -/
 def verifyDraught (c : DraughtLit) : Except String VerifiedDraught := do
@@ -83,13 +77,13 @@ def verifyDraught (c : DraughtLit) : Except String VerifiedDraught := do
   let ρ := c.density.toRat
   let ρmin := c.lowestDensity.toRat
   let Tmax := c.maxDraught.toRat
-  if h : 0 < ρmin ∧ 0 ≤ T ∧ 0 ≤ ρ ∧ FreshWater.draught T ρ ρmin ≤ Tmax then
+  if h : 0 < ρmin ∧ 0 ≤ T ∧ 0 ≤ ρ ∧ FreshWater.draughtQ T ρ ρmin ≤ Tmax then
     pure ⟨T, ρ, ρmin, Tmax, h⟩
   else
     unless decide (0 < ρmin ∧ 0 ≤ T ∧ 0 ≤ ρ) do
       throw "draught, densities: must be positive"
     throw s!"in water of {showDec ρmin 0} kg/m³ the ship floats at \
-      {showDec (FreshWater.draught T ρ ρmin) 3} m, deeper than {showDec Tmax 3} m"
+      {showDec (FreshWater.draughtQ T ρ ρmin) 3} m, deeper than {showDec Tmax 3} m"
 
 /-- Parse a JSON string and `verifyDraught` it. -/
 def verifyDraughtJson (s : String) : Except String VerifiedDraught := do

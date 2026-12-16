@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.ModelReferences.Defs
 public import Englib.Building.Clash
 public import Mathlib.Data.List.Basic
 public import Mathlib.Order.Basic
@@ -67,56 +68,9 @@ namespace Englib
 
 namespace ModelRefs
 
-/-- A building model: `n` elements. -/
-structure Model where
-  /-- Number of elements. -/
-  n : ℕ
-  /-- The element is a storey (a level of the building). -/
-  isStorey : ℕ → Bool
-  /-- The element can host others (for example a wall or a slab). -/
-  canHost : ℕ → Bool
-  /-- The storey the element is on, if given. -/
-  storey : ℕ → Option ℕ
-  /-- The element that hosts it (for a door or a window: the wall), if any. -/
-  host : ℕ → Option ℕ
-  /-- The element is structural (load-bearing). -/
-  struct : ℕ → Bool
-  /-- The element is a foundation. -/
-  found : ℕ → Bool
-  /-- The elements that support it. -/
-  sup : ℕ → List ℕ
-  /-- Its bounding box (lowest and highest corners), if given. -/
-  box : ℕ → Option (Clash.Box ℚ)
-
 namespace Model
 
 variable (M : Model)
-
-/-- The check of the references of element `k`. -/
-def refOk (k : ℕ) : Bool :=
-  (match M.storey k with
-    | some s => decide (s < M.n) && M.isStorey s
-    | none => true) &&
-  (match M.host k with
-    | some h => decide (h < M.n) && M.canHost h && M.storey h == M.storey k
-    | none => true) &&
-  (M.sup k).all fun j => decide (j < M.n) && M.struct j
-
-/-- Every element's references hold together. -/
-def refsOk : Bool := (List.range M.n).all M.refOk
-
-/-- Foundations are structural, and every other structural element is supported by a
-structural element numbered before it. -/
-def loadPathOk : Bool :=
-  (List.range M.n).all fun k =>
-    (!M.found k || M.struct k) &&
-      (!M.struct k || M.found k || (M.sup k).any fun j => decide (j < k) && M.struct j)
-
-/-- The box of element `k`, if given, has its lowest corner below its highest one. -/
-def boxOk (k : ℕ) : Bool :=
-  match M.box k with
-  | some b => decide (∀ i, b.lo i ≤ b.hi i)
-  | none => true
 
 /-- Elements `a` and `b` touch (their boxes share a point), when both boxes are given. -/
 def touch (a b : ℕ) : Bool :=
@@ -131,13 +85,6 @@ def placeOk : Bool :=
     M.boxOk k && (match M.host k with
       | some h => M.touch k h
       | none => true) && (M.sup k).all (M.touch k)
-
-/-- A load path from element `k` down to a foundation. -/
-inductive Grounded : ℕ → Prop
-  /-- A foundation is grounded. -/
-  | found {k : ℕ} : M.found k = true → Grounded k
-  /-- An element supported by a grounded element is grounded. -/
-  | step {k j : ℕ} : j ∈ M.sup k → Grounded j → Grounded k
 
 variable {M}
 

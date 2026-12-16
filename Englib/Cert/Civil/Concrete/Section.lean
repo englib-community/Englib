@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Concrete.Section
+public import Englib.Civil.Concrete.Section.Defs
 
 /-!
 # Concrete section certificates (JSON)
@@ -25,7 +25,8 @@ that its steel yields first.
 
 ## Main statements
 
-* `Cert.VerifiedConcreteSection.moment_le`, `steel_yields`: what is proved.
+* `Cert.VerifiedConcreteSection.moment_le` (in `Englib.Cert.Civil.Concrete.Section.Meaning`),
+  `steel_yields`: what is proved.
 
 ## Implementation notes
 
@@ -72,17 +73,6 @@ structure VerifiedConcreteSection where
   data : Concrete.Section
   /-- **Proof** of the check. -/
   ok : data.Check
-
-/-- **The section carries the moment, also with stronger concrete.** -/
-theorem VerifiedConcreteSection.moment_le (V : VerifiedConcreteSection) {f : ℚ}
-    (hf : V.data.stress ≤ f) :
-    V.data.moment ≤ ({ V.data with stress := f } : Concrete.Section).capacity :=
-  Concrete.Section.moment_le V.ok hf
-
-/-- **The steel yields before the concrete fails.** -/
-theorem VerifiedConcreteSection.steel_yields (V : VerifiedConcreteSection) :
-    V.data.axis < V.data.depth ∧ V.data.yield ≤ V.data.modulus * V.data.steelStrain :=
-  Concrete.Section.steel_yields V.ok
 
 /-- Validate a raw `concrete-section` certificate. -/
 def verifyConcreteSection (c : ConcreteSectionLit) : Except String VerifiedConcreteSection := do

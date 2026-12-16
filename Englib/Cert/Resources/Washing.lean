@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Washing
+public import Englib.Resources.Washing.Defs
 
 /-!
 # Washing stage certificates (JSON)
@@ -27,7 +27,8 @@ Units: ratios and shares have none.
 
 ## Main statements
 
-* `Cert.VerifiedWashStages.within`: **at most the share claimed is left**.
+* `Cert.VerifiedWashStages.within` (in `Englib.Cert.Resources.Washing.Meaning`): **at most the share
+  claimed is left**.
 
 ## Tags
 
@@ -53,27 +54,22 @@ structure WashStagesLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a ratio not negative and the share left at most the claim. -/
-def WashStagesCheck (r : ℚ) (n : ℕ) (f : ℚ) : Prop :=
-  0 ≤ r ∧ Washing.left r n ≤ f
+def WashStagesCheck (r : Rat) (n : Nat) (f : Rat) : Prop :=
+  0 ≤ r ∧ Washing.leftQ r n ≤ f
 
-instance (r : ℚ) (n : ℕ) (f : ℚ) : Decidable (WashStagesCheck r n f) := by
+instance (r : Rat) (n : Nat) (f : Rat) : Decidable (WashStagesCheck r n f) := by
   unfold WashStagesCheck; infer_instance
 
 /-- A verified `wash-stages` certificate. -/
 structure VerifiedWashStages where
   /-- Wash water over retained liquor. -/
-  r : ℚ
+  r : Rat
   /-- Number of washes. -/
-  n : ℕ
+  n : Nat
   /-- Largest share left claimed. -/
-  f : ℚ
+  f : Rat
   /-- **Proof** of the check. -/
   ok : WashStagesCheck r n f
-
-/-- **At most the share claimed is left**, and so with more water per wash. -/
-theorem VerifiedWashStages.within (V : VerifiedWashStages) {r' : ℚ} (h : V.r ≤ r') :
-    Washing.left r' V.n ≤ V.f :=
-  (Washing.left_anti V.ok.1 h V.n).trans V.ok.2
 
 /-- Validate a raw `wash-stages` certificate. -/
 def verifyWashStages (cert : WashStagesLit) : Except String VerifiedWashStages := do
@@ -87,7 +83,7 @@ def verifyWashStages (cert : WashStagesLit) : Except String VerifiedWashStages :
     pure ⟨r, n, f, hok⟩
   else
     unless decide (0 ≤ r) do throw "ratio: must not be negative"
-    throw s!"left: {showShort (Washing.left r n)} after {n} washes, above the {showShort f} \
+    throw s!"left: {showShort (Washing.leftQ r n)} after {n} washes, above the {showShort f} \
       claimed. \
       Each more wash divides it by {showShort (1 + r)}"
 
@@ -112,7 +108,7 @@ open Englib.Run Englib.Cert
 def checkWashStages : KindCheck := .simple fun contents => do
   let V ← verifyWashStagesJson contents
   pure ("within",
-    s!"  (left {showShort (Washing.left V.r V.n)}; ",
+    s!"  (left {showShort (Washing.leftQ V.r V.n)}; ",
     ["ideal mixing at each wash and the same liquor retained each time",
       "counter-current washing does better than this cross-current scheme"])
 

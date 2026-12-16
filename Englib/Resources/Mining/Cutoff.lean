@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Mining.Cutoff.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,11 +59,23 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Break-even grade: cost `C` per tonne, price `P` per unit of metal, recovery `r`. -/
 def cutoff (C P r : K) : K := C / (P * r)
 
+/-- The checker's `cutoffQ` (over `ℚ`, in `Defs`) is `cutoff`. -/
+theorem cutoffQ_eq (C P r : ℚ) :
+    cutoffQ C P r = cutoff C P r := rfl
+
 /-- Profit per tonne of a grade `g`. -/
 def profit (C P r g : K) : K := P * r * g - C
 
+/-- The checker's `profitQ` (over `ℚ`, in `Defs`) is `profit`. -/
+theorem profitQ_eq (C P r g : ℚ) :
+    profitQ C P r g = profit C P r g := rfl
+
 /-- Rock moved: ore `O` and waste `σ O` for a stripping ratio `σ`. -/
 def rock (O σ : K) : K := O * (1 + σ)
+
+/-- The checker's `rockQ` (over `ℚ`, in `Defs`) is `rock`. -/
+theorem rockQ_eq (O σ : ℚ) :
+    rockQ O σ = rock O σ := rfl
 
 /-- **A tonne pays exactly when its grade reaches the cut-off.** -/
 theorem profit_nonneg_iff {C P r g : K}

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.Recycling.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Recycling rate `r / g`. -/
 def rate (r g : K) : K := r / g
+
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq (r g : ℚ) :
+    rateQ r g = rate r g := rfl
 
 /-- The rate is at most 1 when no more is recycled than generated. -/
 theorem rate_le_one {r g : K} (hg : 0 < g) (h : r ≤ g) : rate r g ≤ 1 := by

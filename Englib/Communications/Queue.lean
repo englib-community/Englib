@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Communications.Queue.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Mean time in the system: arrival rate `l`, service rate `m`. -/
 def delay (l m : K) : K := 1 / (m - l)
 
+/-- The checker's `delayQ` (over `ℚ`, in `Defs`) is `delay`. -/
+theorem delayQ_eq (l m : ℚ) :
+    delayQ l m = delay l m := rfl
+
 /-- Mean number in the system. -/
 def number (l m : K) : K := (l / m) / (1 - l / m)
+
+/-- The checker's `numberQ` (over `ℚ`, in `Defs`) is `number`. -/
+theorem numberQ_eq (l m : ℚ) :
+    numberQ l m = number l m := rfl
 
 /-- **Little's law**: `L = λ W`. -/
 theorem little {l m : K} (hm : 0 < m) (h : l < m) : number l m = l * delay l m := by

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.OtherEngineering.Chute.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Acceleration down the chute (m/s²): gravity `g`, sine `s`, cosine `c`, friction `μ`. -/
 def accel (g s c μ : K) : K := g * (s - μ * c)
+
+/-- The checker's `accelQ` (over `ℚ`, in `Defs`) is `accel`. -/
+theorem accelQ_eq (g s c μ : ℚ) :
+    accelQ g s c μ = accel g s c μ := rfl
 
 /-- **It slides exactly when the friction is below the slope.** -/
 theorem slides_iff {g s c μ : K} (hg : 0 < g) : 0 < accel g s c μ ↔ μ * c < s := by

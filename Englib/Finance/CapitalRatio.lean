@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.CapitalRatio.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -62,8 +64,16 @@ open Finset
 /-- Risk-weighted assets. -/
 def rwa {n : ℕ} (w a : Fin n → K) : K := ∑ i, w i * a i
 
+/-- The checker's `rwaQ` (over `ℚ`, in `Defs`) is `rwa`. -/
+theorem rwaQ_eq {n : ℕ} (w a : Fin n → ℚ) :
+    rwaQ w a = rwa w a := by simp only [rwaQ, rwa, Fin.sum_ofFn]
+
 /-- Capital ratio. -/
 def ratio {n : ℕ} (C : K) (w a : Fin n → K) : K := C / rwa w a
+
+/-- The checker's `ratioQ` (over `ℚ`, in `Defs`) is `ratio`. -/
+theorem ratioQ_eq {n : ℕ} (C : ℚ) (w a : Fin n → ℚ) :
+    ratioQ C w a = ratio C w a := by simp only [ratioQ, ratio, rwaQ_eq]
 
 /-- **The minimum `k` is met exactly while `rwa ≤ C / k`.** -/
 theorem ok_iff {n : ℕ} {C k : K} {w a : Fin n → K} (hk : 0 < k) (hR : 0 < rwa w a) :

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.PackedBed
+public import Englib.Chemical.PackedBed.Defs
 
 /-!
 # Packed bed pressure drop certificates (JSON)
@@ -28,7 +28,8 @@ Units: Pa·s, kg/m³, no unit, m, m/s (superficial: flow over the whole cross-se
 
 ## Main statements
 
-* `Cert.VerifiedPackedBed.drop_le`: **the pressure drop is at most the one claimed**, at the
+* `Cert.VerifiedPackedBed.drop_le` (in `Englib.Cert.Chemical.PackedBed.Meaning`): **the pressure
+  drop is at most the one claimed**, at the
   speed given and at every lower one.
 
 ## Tags
@@ -63,43 +64,34 @@ structure PackedBedLit where
   deriving FromJson, ToJson, Repr
 
 /-- The pressure drop across the bed with Ergun's constants (Pa). -/
-def bedDrop (μ ρ ε d v L : ℚ) : ℚ :=
-  L * PackedBed.gradient PackedBed.ergunA PackedBed.ergunB μ ρ ε d v
+def bedDrop (μ ρ ε d v L : Rat) : Rat :=
+  L * PackedBed.gradientQ PackedBed.ergunA PackedBed.ergunB μ ρ ε d v
 
 /-- The check: physical data and the pressure drop at most the claim. -/
-def PackedBedCheck (μ ρ ε d v L Δp : ℚ) : Prop :=
+def PackedBedCheck (μ ρ ε d v L Δp : Rat) : Prop :=
   0 ≤ μ ∧ 0 ≤ ρ ∧ 0 < ε ∧ ε ≤ 1 ∧ 0 < d ∧ 0 ≤ v ∧ 0 ≤ L ∧ bedDrop μ ρ ε d v L ≤ Δp
 
-instance (μ ρ ε d v L Δp : ℚ) : Decidable (PackedBedCheck μ ρ ε d v L Δp) := by
+instance (μ ρ ε d v L Δp : Rat) : Decidable (PackedBedCheck μ ρ ε d v L Δp) := by
   unfold PackedBedCheck; infer_instance
 
 /-- A verified `packed-bed` certificate. -/
 structure VerifiedPackedBed where
   /-- Viscosity (Pa·s). -/
-  μ : ℚ
+  μ : Rat
   /-- Density (kg/m³). -/
-  ρ : ℚ
+  ρ : Rat
   /-- Void fraction. -/
-  ε : ℚ
+  ε : Rat
   /-- Particle diameter (m). -/
-  d : ℚ
+  d : Rat
   /-- Superficial speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Bed length (m). -/
-  L : ℚ
+  L : Rat
   /-- Pressure drop claimed (Pa). -/
-  Δp : ℚ
+  Δp : Rat
   /-- **Proof** of the check. -/
   ok : PackedBedCheck μ ρ ε d v L Δp
-
-/-- **The pressure drop is at most the one claimed**, at every superficial speed from 0 to the
-one given (Ergun's equation). -/
-theorem VerifiedPackedBed.drop_le (V : VerifiedPackedBed) {w : ℚ} (h0 : 0 ≤ w) (hw : w ≤ V.v) :
-    V.L * PackedBed.gradient PackedBed.ergunA PackedBed.ergunB V.μ V.ρ V.ε V.d w ≤ V.Δp := by
-  obtain ⟨hμ, hρ, hε, hε1, hd, -, hL, h⟩ := V.ok
-  refine le_trans (mul_le_mul_of_nonneg_left ?_ hL) h
-  exact PackedBed.gradient_mono (by norm_num [PackedBed.ergunA])
-    (by norm_num [PackedBed.ergunB]) hμ hρ hε hε1 hd h0 hw
 
 /-- Validate a raw `packed-bed` certificate. -/
 def verifyPackedBed (c : PackedBedLit) : Except String VerifiedPackedBed := do

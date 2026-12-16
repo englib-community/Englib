@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Tyre
+public import Englib.Automotive.Tyre.Defs
 
 /-!
 # Speedometer error certificates (JSON)
@@ -29,7 +29,8 @@ Units: one speed unit; one length unit for both diameters.
 
 ## Main statements
 
-* `Cert.VerifiedSpeedometer.true_le`: **the true speed is at most the limit** whenever the
+* `Cert.VerifiedSpeedometer.true_le` (in `Englib.Cert.Automotive.Speedometer.Meaning`): **the true
+  speed is at most the limit** whenever the
   speedometer shows at most the speed given.
 
 ## Tags
@@ -58,32 +59,24 @@ structure SpeedometerLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the true speed at most the limit. -/
-def SpeedometerCheck (v D D2 vmax : ℚ) : Prop :=
-  0 ≤ v ∧ 0 < D ∧ 0 ≤ D2 ∧ Tyre.trueSpeed v D D2 ≤ vmax
+def SpeedometerCheck (v D D2 vmax : Rat) : Prop :=
+  0 ≤ v ∧ 0 < D ∧ 0 ≤ D2 ∧ Tyre.trueSpeedQ v D D2 ≤ vmax
 
-instance (v D D2 vmax : ℚ) : Decidable (SpeedometerCheck v D D2 vmax) := by
+instance (v D D2 vmax : Rat) : Decidable (SpeedometerCheck v D D2 vmax) := by
   unfold SpeedometerCheck; infer_instance
 
 /-- A verified `speedometer-error` certificate. -/
 structure VerifiedSpeedometer where
   /-- Speed shown. -/
-  v : ℚ
+  v : Rat
   /-- Diameter the speedometer was set for. -/
-  D : ℚ
+  D : Rat
   /-- Diameter of the tyres fitted. -/
-  D2 : ℚ
+  D2 : Rat
   /-- Largest true speed claimed. -/
-  vmax : ℚ
+  vmax : Rat
   /-- **Proof** of the check. -/
   ok : SpeedometerCheck v D D2 vmax
-
-/-- **The true speed is at most the limit** whenever the speedometer shows at most `v`. -/
-theorem VerifiedSpeedometer.true_le (V : VerifiedSpeedometer) {w : ℚ} (hw : w ≤ V.v) :
-    Tyre.trueSpeed w V.D V.D2 ≤ V.vmax := by
-  obtain ⟨-, hD, hD2, h⟩ := V.ok
-  refine le_trans ?_ h
-  unfold Tyre.trueSpeed
-  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hw hD2) hD.le
 
 /-- Validate a raw `speedometer-error` certificate. -/
 def verifySpeedometer (c : SpeedometerLit) : Except String VerifiedSpeedometer := do
@@ -99,7 +92,7 @@ def verifySpeedometer (c : SpeedometerLit) : Except String VerifiedSpeedometer :
   else
     unless decide (0 ≤ v ∧ 0 ≤ D2) do throw "shown, fittedDiameter: must not be negative"
     unless decide (0 < D) do throw "originalDiameter: must be positive"
-    let got := Tyre.trueSpeed v D D2
+    let got := Tyre.trueSpeedQ v D D2
     throw s!"true speed: {showShort got}, above the {showShort vmax} claimed{beyondText got vmax}"
 
 /-- Parse a JSON string and `verifySpeedometer` it. -/
@@ -123,7 +116,7 @@ open Englib.Run Englib.Cert
 def checkSpeedometer : KindCheck := .simple fun contents => do
   let V ← verifySpeedometerJson contents
   pure ("within-limit",
-    s!"  (true speed {showShort (Tyre.trueSpeed V.v V.D V.D2)}; ",
+    s!"  (true speed {showShort (Tyre.trueSpeedQ V.v V.D V.D2)}; ",
     ["diameters of new tyres at the right pressure: wear makes them smaller",
       "the speedometer exact for the original tyres; the rules on its tolerance are another check"])
 

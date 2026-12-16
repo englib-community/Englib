@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Lightweight
+public import Englib.Automotive.Lightweight.Defs
 
 /-!
 # Stiff tie mass certificates (JSON)
@@ -28,7 +28,8 @@ Units: SI (kg/m³, Pa, N/m, m, kg).
 
 ## Main statements
 
-* `Cert.VerifiedTieMass.mass_le`: **the tie weighs at most the claim**, in this material and in
+* `Cert.VerifiedTieMass.mass_le` (in `Englib.Cert.Automotive.TieMass.Meaning`): **the tie weighs at
+  most the claim**, in this material and in
   any with a lower `ρ / E`.
 
 ## Tags
@@ -59,32 +60,26 @@ structure TieMassLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the mass at most the claim. -/
-def TieMassCheck (rho E k L m : ℚ) : Prop :=
-  0 < E ∧ 0 < k ∧ 0 < L ∧ Lightweight.tieMass rho E k L ≤ m
+def TieMassCheck (rho E k L m : Rat) : Prop :=
+  0 < E ∧ 0 < k ∧ 0 < L ∧ Lightweight.tieMassQ rho E k L ≤ m
 
-instance (rho E k L m : ℚ) : Decidable (TieMassCheck rho E k L m) := by
+instance (rho E k L m : Rat) : Decidable (TieMassCheck rho E k L m) := by
   unfold TieMassCheck; infer_instance
 
 /-- A verified `stiff-tie-mass` certificate. -/
 structure VerifiedTieMass where
   /-- Density of the material (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Young's modulus (Pa). -/
-  E : ℚ
+  E : Rat
   /-- Stiffness asked (N/m). -/
-  k : ℚ
+  k : Rat
   /-- Length (m). -/
-  L : ℚ
+  L : Rat
   /-- Largest mass claimed (kg). -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
   ok : TieMassCheck rho E k L m
-
-/-- **The tie weighs at most the claim**, in this material and in any with a lower `ρ / E`. -/
-theorem VerifiedTieMass.mass_le (V : VerifiedTieMass) {ρ' E' : ℚ} (h : ρ' / E' ≤ V.rho / V.E) :
-    Lightweight.tieMass ρ' E' V.k V.L ≤ V.m := by
-  obtain ⟨-, hk, hL, hm⟩ := V.ok
-  exact ((Lightweight.tieMass_le_iff (by positivity)).2 h).trans hm
 
 /-- Validate a raw `stiff-tie-mass` certificate. -/
 def verifyTieMass (c : TieMassLit) : Except String VerifiedTieMass := do
@@ -100,7 +95,7 @@ def verifyTieMass (c : TieMassLit) : Except String VerifiedTieMass := do
     pure ⟨rho, E, k, L, m, h⟩
   else
     unless decide (0 < E ∧ 0 < k ∧ 0 < L) do throw "modulus, stiffness, length: must be positive"
-    let got := Lightweight.tieMass rho E k L
+    let got := Lightweight.tieMassQ rho E k L
     throw s!"mass: {showShort got} kg, above the {showShort m} kg claimed{beyondText got m}. A \
       material with ρ/E at most {showShort (m / (k * L ^ 2))} meets it"
 
@@ -125,7 +120,7 @@ open Englib.Run Englib.Cert
 def checkTieMass : KindCheck := .simple fun contents => do
   let V ← verifyTieMassJson contents
   pure ("mass-ok",
-    s!"  ({showShort (Lightweight.tieMass V.rho V.E V.k V.L)} kg; ",
+    s!"  ({showShort (Lightweight.tieMassQ V.rho V.E V.k V.L)} kg; ",
     ["a straight tie in tension, linear elastic",
       "strength and joints are other checks"])
 

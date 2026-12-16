@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.TradeOff
+public import Englib.Practice.TradeOff.Defs
 public import Std.Data.HashMap
 
 /-!
@@ -31,7 +31,8 @@ beats the chosen one: none is as good on every criterion and better on one.
 
 ## Main statements
 
-* `Cert.VerifiedTradeOff.not_beaten`: no option beats the chosen one.
+* `Cert.VerifiedTradeOff.not_beaten` (in `Englib.Cert.Practice.TradeOff.Meaning`): no option beats
+  the chosen one.
 
 ## Tags
 
@@ -77,11 +78,11 @@ structure TradeOffLit where
 /-- A verified trade-off. -/
 structure VerifiedTradeOff where
   /-- Number of options. -/
-  m : ℕ
+  m : Nat
   /-- Number of criteria. -/
-  k : ℕ
+  k : Nat
   /-- The values, lower is better (signs changed where higher is better). -/
-  v : Fin m → Fin k → ℚ
+  v : Fin m → Fin k → Rat
   /-- The chosen option. -/
   c : Fin m
   /-- For each option, a criterion where the chosen one is better. -/
@@ -91,14 +92,8 @@ structure VerifiedTradeOff where
   /-- The report. -/
   text : String
 
-/-- **No option beats the chosen one**: none is as good on every criterion and better on
-one. -/
-theorem VerifiedTradeOff.not_beaten (V : VerifiedTradeOff) (o : Fin V.m) :
-    ¬ Pareto.Dominates (V.v o) (V.v V.c) :=
-  TradeOff.not_beaten V.ok o
-
 /-- How many options or criteria a message names at most. -/
-def tradeShown : ℕ := 5
+def tradeShown : Nat := 5
 
 /-- Validate a raw `trade-off` certificate. -/
 def verifyTradeOff (c : TradeOffLit) : Except String VerifiedTradeOff := do
@@ -108,13 +103,13 @@ def verifyTradeOff (c : TradeOffLit) : Except String VerifiedTradeOff := do
   if hm : m = 0 then throw "options: none given"
   else if hk : k = 0 then throw "criteria: none given"
   else
-  let mut sign : Array ℚ := #[]
+  let mut sign : Array Rat := #[]
   for cr in c.criteria do
     match cr.better with
     | "lower" => sign := sign.push 1
     | "higher" => sign := sign.push (-1)
     | b => throw s!"criterion \"{cr.name}\": better must be \"lower\" or \"higher\", not \"{b}\""
-  let mut index : Std.HashMap String ℕ := {}
+  let mut index : Std.HashMap String Nat := {}
   for o in c.options do
     if index.contains o.name then throw s!"options: \"{o.name}\" is listed twice"
     index := index.insert o.name index.size
@@ -123,16 +118,16 @@ def verifyTradeOff (c : TradeOffLit) : Except String VerifiedTradeOff := do
     checkVector o.name o.values k
   let some ci := index.get? c.chosen
     | throw s!"chosen: there is no option \"{c.chosen}\""
-  let toFin (i : ℕ) : Fin m := if h : i < m then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hm⟩
-  let toK (j : ℕ) : Fin k := if h : j < k then ⟨j, h⟩ else ⟨0, Nat.pos_of_ne_zero hk⟩
-  let raw (o j : ℕ) : ℚ := ((c.options.getD o default).values.getD j ⟨0, 1⟩).toRat
-  let val (o j : ℕ) : ℚ := sign.getD j 1 * raw o j
+  let toFin (i : Nat) : Fin m := if h : i < m then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hm⟩
+  let toK (j : Nat) : Fin k := if h : j < k then ⟨j, h⟩ else ⟨0, Nat.pos_of_ne_zero hk⟩
+  let raw (o j : Nat) : Rat := ((c.options.getD o default).values.getD j ⟨0, 1⟩).toRat
+  let val (o j : Nat) : Rat := sign.getD j 1 * raw o j
   let chosen := c.options.getD ci default
   -- for each option: a criterion where the chosen one is better, or none
-  let mut witA : Array (Option ℕ) := #[]
-  let mut beaten : Array ℕ := #[]
+  let mut witA : Array (Option Nat) := #[]
+  let mut beaten : Array Nat := #[]
   for o in [0:m] do
-    let mut w : Option ℕ := none
+    let mut w : Option Nat := none
     let mut allEq := true
     let mut noWorse := true
     for j in [0:k] do
@@ -141,7 +136,7 @@ def verifyTradeOff (c : TradeOffLit) : Except String VerifiedTradeOff := do
       if val ci j < val o j then noWorse := false
     witA := witA.push w
     if w.isNone && !allEq && noWorse then beaten := beaten.push o
-  let unitOf (j : ℕ) : String :=
+  let unitOf (j : Nat) : String :=
     match (c.criteria.getD j default).unit with
     | some u => if u.isEmpty then "" else s!" {u}"
     | none => ""
@@ -163,7 +158,7 @@ def verifyTradeOff (c : TradeOffLit) : Except String VerifiedTradeOff := do
       every point ({", ".intercalate (nums.take tradeShown)}{cut}) and better on \
       {" and ".intercalate (better.take tradeShown)}.{alsoText} Fix: choose \"{bName}\", \
       or add the criterion that makes \"{chosen.name}\" the better choice"
-  let v : Fin m → Fin k → ℚ := fun o j => val o j
+  let v : Fin m → Fin k → Rat := fun o j => val o j
   let wit : Fin m → Option (Fin k) := fun o => (witA.getD o none).map toK
   if h : TradeOff.Check v (toFin ci) wit then
     -- criteria where the chosen one is the best of all (ties count)

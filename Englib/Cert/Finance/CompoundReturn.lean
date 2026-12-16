@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Returns
+public import Englib.Finance.Returns.Defs
 
 /-!
 # Compounded return certificates (JSON)
@@ -27,7 +27,8 @@ Units: returns per period, as fractions.
 
 ## Main statements
 
-* `Cert.VerifiedCompoundReturn.compound_ge`: **the returns compound to at least the claim**.
+* `Cert.VerifiedCompoundReturn.compound_ge` (in `Englib.Cert.Finance.CompoundReturn.Meaning`): **the
+  returns compound to at least the claim**.
 
 ## Tags
 
@@ -53,30 +54,22 @@ structure CompoundReturnLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the compounded return at least the claim. -/
-def CompoundReturnCheck (r1 r2 R : ℚ) : Prop :=
-  R ≤ Returns.compound r1 r2
+def CompoundReturnCheck (r1 r2 R : Rat) : Prop :=
+  R ≤ Returns.compoundQ r1 r2
 
-instance (r1 r2 R : ℚ) : Decidable (CompoundReturnCheck r1 r2 R) := by
+instance (r1 r2 R : Rat) : Decidable (CompoundReturnCheck r1 r2 R) := by
   unfold CompoundReturnCheck; infer_instance
 
 /-- A verified `compound-return` certificate. -/
 structure VerifiedCompoundReturn where
   /-- First return. -/
-  r1 : ℚ
+  r1 : Rat
   /-- Second return. -/
-  r2 : ℚ
+  r2 : Rat
   /-- Smallest compounded return claimed. -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
   ok : CompoundReturnCheck r1 r2 R
-
-/-- **The returns compound to at least the claim**, in either order, and at most to the mean
-compounded twice. -/
-theorem VerifiedCompoundReturn.compound_ge (V : VerifiedCompoundReturn) :
-    V.R ≤ Returns.compound V.r2 V.r1 ∧ 1 + V.R ≤ (1 + (V.r1 + V.r2) / 2) ^ 2 := by
-  have h : V.R ≤ Returns.compound V.r1 V.r2 := V.ok
-  refine ⟨Returns.compound_comm V.r1 V.r2 ▸ h, ?_⟩
-  linarith [Returns.compound_le V.r1 V.r2]
 
 /-- Validate a raw `compound-return` certificate. -/
 def verifyCompoundReturn (cert : CompoundReturnLit) : Except String VerifiedCompoundReturn := do
@@ -89,7 +82,7 @@ def verifyCompoundReturn (cert : CompoundReturnLit) : Except String VerifiedComp
   if hok : CompoundReturnCheck r1 r2 R then
     pure ⟨r1, r2, R, hok⟩
   else
-    let got := Returns.compound r1 r2
+    let got := Returns.compoundQ r1 r2
     throw s!"return: {showShort (got * 100)}% compounded, less than the {showShort (R * 100)}% \
       claimed"
 
@@ -114,7 +107,7 @@ open Englib.Run Englib.Cert
 def checkCompoundReturn : KindCheck := .simple fun contents => do
   let V ← verifyCompoundReturnJson contents
   pure ("return-ok",
-    s!"  ({showShort (Returns.compound V.r1 V.r2 * 100)}%; ",
+    s!"  ({showShort (Returns.compoundQ V.r1 V.r2 * 100)}%; ",
     ["returns with everything reinvested, over successive periods",
       "fees and taxes are not counted unless they are in the returns given"])
 

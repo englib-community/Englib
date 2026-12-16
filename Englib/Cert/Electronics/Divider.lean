@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.Divider
-public import Englib.Electronics.ESeries
+public import Englib.Electronics.Divider.Defs
+public import Englib.Electronics.ESeries.Defs
 
 /-!
 # Divider certificates (JSON)
@@ -33,7 +33,8 @@ the series' usual tolerance, that brings the output into the window.
 
 ## Main statements
 
-* `Cert.VerifiedDivider.within`: **for any resistances in their ranges, the output is in the
+* `Cert.VerifiedDivider.within` (in `Englib.Cert.Electronics.Divider.Meaning`): **for any
+  resistances in their ranges, the output is in the
   window**.
 
 ## Tags
@@ -74,31 +75,24 @@ structure DividerLit where
 /-- A verified `divider` certificate. -/
 structure VerifiedDivider where
   /-- Supply (V). -/
-  Vs : ℚ
+  Vs : Rat
   /-- Lowest top resistor (Ω). -/
-  a₁ : ℚ
+  a₁ : Rat
   /-- Highest top resistor (Ω). -/
-  b₁ : ℚ
+  b₁ : Rat
   /-- Lowest bottom resistor (Ω). -/
-  a₂ : ℚ
+  a₂ : Rat
   /-- Highest bottom resistor (Ω). -/
-  b₂ : ℚ
+  b₂ : Rat
   /-- Lowest output allowed (V). -/
-  lo : ℚ
+  lo : Rat
   /-- Highest output allowed (V). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
-  ok : 0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂ ∧ lo ≤ Divider.out Vs b₁ a₂ ∧ Divider.out Vs a₁ b₂ ≤ hi
-
-/-- **For any resistances in their ranges, the output is in the window.** -/
-theorem VerifiedDivider.within (V : VerifiedDivider) {R₁ R₂ : ℚ} (h₁ : V.a₁ ≤ R₁) (h₁' : R₁ ≤ V.b₁)
-    (h₂ : V.a₂ ≤ R₂) (h₂' : R₂ ≤ V.b₂) :
-    V.lo ≤ Divider.out V.Vs R₁ R₂ ∧ Divider.out V.Vs R₁ R₂ ≤ V.hi := by
-  obtain ⟨l, u⟩ := Divider.out_bounds V.ok.1 V.ok.2.1 h₁ h₁' V.ok.2.2.1 h₂ h₂'
-  exact ⟨V.ok.2.2.2.1.trans l, u.trans V.ok.2.2.2.2⟩
+  ok : 0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂ ∧ lo ≤ Divider.outQ Vs b₁ a₂ ∧ Divider.outQ Vs a₁ b₂ ≤ hi
 
 /-- How far from today's resistors a proposed part may be: a factor of 10 up or down. -/
-def seriesReach : ℚ := 10
+def seriesReach : Rat := 10
 
 /-- The series named in the certificate: none if not given, an error if unknown. -/
 def dividerSeries (c : DividerLit) : Except String (Option ESeries) :=
@@ -109,18 +103,18 @@ def dividerSeries (c : DividerLit) : Except String (Option ESeries) :=
     | none => throw s!"series: \"{s}\" is not one of E6, E12, E24, E48, E96"
 
 /-- The value of the series nearest to `v`, below and above (`none` past the catalog's ends). -/
-def seriesNeighbours (e : ESeries) (v : ℚ) : Option (String × ℚ) × Option (String × ℚ) :=
+def seriesNeighbours (e : ESeries) (v : Rat) : Option (String × Rat) × Option (String × Rat) :=
   let items := (ESeries.resistors e).items
   (items.reverse.find? (·.2 ≤ v), items.find? (v ≤ ·.2))
 
 /-- A resistance written with its unit: `470 Ω`, `5 kΩ`, `1.2 MΩ`. -/
-def ohmsText (v : ℚ) : String :=
+def ohmsText (v : Rat) : String :=
   if v < 1000 then s!"{showShort v} Ω" else if v < 1000000 then s!"{showShort (v / 1000)} kΩ"
   else s!"{showShort (v / 1000000)} MΩ"
 
 /-- Whether the resistor of range `a` to `b` is a part of series `e`: `none` if it is, or the
 words that say why not. The part is the middle of the range. -/
-def offSeries (e : ESeries) (who : String) (a b : ℚ) : Option String :=
+def offSeries (e : ESeries) (who : String) (a b : Rat) : Option String :=
   let v := (a + b) / 2
   if ((ESeries.resistors e).items.any (·.2 == v)) then none else
   let near := match seriesNeighbours e v with
@@ -141,20 +135,20 @@ def dividerSeriesNote (c : DividerLit) : Except String String := do
   else pure s!"warning: {"; ".intercalate bad}; "
 
 /-- How far `v` is from `now`, as a ratio of at least 1. -/
-def ratioFrom (now v : ℚ) : ℚ := if v < now then now / v else v / now
+def ratioFrom (now v : Rat) : Rat := if v < now then now / v else v / now
 
 /-- The values of series `e` within a factor `seriesReach` of `now`. -/
-def seriesNear (e : ESeries) (now : ℚ) : List (String × ℚ) :=
+def seriesNear (e : ESeries) (now : Rat) : List (String × Rat) :=
   (ESeries.resistors e).items.filter fun p => ratioFrom now p.2 ≤ seriesReach
 
 /-- A pair of parts of series `e` (R1, R2), each with the series' tolerance, for which the
 output stays in the window `lo`–`hi`; the pair nearest to the resistors `n₁`, `n₂` now. -/
-def seriesPair (e : ESeries) (Vs n₁ n₂ lo hi : ℚ) : Option ((String × ℚ) × (String × ℚ)) :=
-  let t : ℚ := e.tolerancePct / 100
-  let ok := fun (r₁ r₂ : ℚ) =>
-    lo ≤ Divider.out Vs (r₁ * (1 + t)) (r₂ * (1 - t)) &&
-      Divider.out Vs (r₁ * (1 - t)) (r₂ * (1 + t)) ≤ hi
-  let cost := fun (r₁ r₂ : ℚ) => ratioFrom n₁ r₁ * ratioFrom n₂ r₂
+def seriesPair (e : ESeries) (Vs n₁ n₂ lo hi : Rat) : Option ((String × Rat) × (String × Rat)) :=
+  let t : Rat := e.tolerancePct / 100
+  let ok := fun (r₁ r₂ : Rat) =>
+    lo ≤ Divider.outQ Vs (r₁ * (1 + t)) (r₂ * (1 - t)) &&
+      Divider.outQ Vs (r₁ * (1 - t)) (r₂ * (1 + t)) ≤ hi
+  let cost := fun (r₁ r₂ : Rat) => ratioFrom n₁ r₁ * ratioFrom n₂ r₂
   let near₂ := seriesNear e n₂
   (seriesNear e n₁).foldl (fun best p => near₂.foldl (fun best q =>
     if !ok p.2 q.2 then best else match best with
@@ -167,7 +161,7 @@ def seriesFrom (e : ESeries) : List ESeries :=
 
 /-- The fix of a failed divider with parts of series `e`, in words: the nearest pair of parts
 of `e`, or else of the first series with a tighter tolerance that has one. -/
-def dividerSeriesFix (e : ESeries) (Vs a₁ b₁ a₂ b₂ lo hi : ℚ) : String :=
+def dividerSeriesFix (e : ESeries) (Vs a₁ b₁ a₂ b₂ lo hi : Rat) : String :=
   let pair := fun (f : ESeries) =>
     (seriesPair f Vs ((a₁ + b₁) / 2) ((a₂ + b₂) / 2) lo hi).map fun (p, q) =>
       s!"R1 = {p.1} and R2 = {q.1} ({f.name}, ±{f.tolerancePct}%)"
@@ -189,7 +183,7 @@ def verifyDivider (c : DividerLit) : Except String VerifiedDivider := do
   let b₂ := c.r2High.toRat
   let lo := c.low.toRat
   let hi := c.high.toRat
-  if h : 0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂ ∧ lo ≤ Divider.out Vs b₁ a₂ ∧ Divider.out Vs a₁ b₂ ≤ hi then
+  if h : 0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂ ∧ lo ≤ Divider.outQ Vs b₁ a₂ ∧ Divider.outQ Vs a₁ b₂ ≤ hi then
     pure ⟨Vs, a₁, b₁, a₂, b₂, lo, hi, h⟩
   else
     unless decide (0 ≤ Vs ∧ 0 < a₁ ∧ 0 < a₂) do
@@ -197,8 +191,8 @@ def verifyDivider (c : DividerLit) : Except String VerifiedDivider := do
     let fix := match ← dividerSeries c with
       | some e => dividerSeriesFix e Vs a₁ b₁ a₂ b₂ lo hi
       | none => ""
-    throw s!"the output ranges from {showDec (Divider.out Vs b₁ a₂) 3} V to {
-      showDecUp (Divider.out Vs a₁ b₂) 3} V; the window is {showDec lo 3} V to {showDec hi 3} V\
+    throw s!"the output ranges from {showDec (Divider.outQ Vs b₁ a₂) 3} V to {
+      showDecUp (Divider.outQ Vs a₁ b₂) 3} V; the window is {showDec lo 3} V to {showDec hi 3} V\
       {fix}"
 
 /-- Parse a JSON string and `verifyDivider` it. -/

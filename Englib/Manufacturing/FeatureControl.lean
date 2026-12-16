@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.FeatureControl.Defs
 public import Mathlib.Data.List.Nodup
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Algebra.Order.Ring.Rat
@@ -58,58 +59,6 @@ ANZSRC 2020 `401402`
 namespace Englib
 
 namespace FCF
-
-/-- What a rule says about datums for one symbol. -/
-inductive DatumUse
-  /-- The frame must list at least one datum. -/
-  | required
-  /-- The frame must list no datum. -/
-  | forbidden
-  /-- Either way. -/
-  | optional
-  deriving DecidableEq, Repr, Inhabited
-
-/-- A rule set: for each symbol (numbered `0, …, nSym − 1`), what it says about datums; and the
-most datums a frame may list. -/
-structure Rules where
-  /-- Number of symbols the rule set knows. -/
-  nSym : ℕ
-  /-- The datum rule of each symbol. -/
-  use : ℕ → DatumUse
-  /-- The most datums one frame may list. -/
-  maxDatums : ℕ
-
-/-- A feature control frame: its symbol, its tolerance, and its datums (numbered `0, …,
-nDatum − 1`, in order: primary, secondary, tertiary). -/
-structure Frame where
-  /-- The symbol. -/
-  sym : ℕ
-  /-- The tolerance value (a width, in drawing units). -/
-  tol : ℚ
-  /-- The datums it refers to, in order. -/
-  datums : List ℕ
-  deriving Inhabited
-
-/-- What the datum rule of a symbol asks of a list of datums. -/
-def DatumUse.ok : DatumUse → List ℕ → Bool
-  | .required, l => !l.isEmpty
-  | .forbidden, l => l.isEmpty
-  | .optional, _ => true
-
-/-- The check of one frame, on a drawing that defines `nDatum` datums. -/
-def frameOk (R : Rules) (nDatum : ℕ) (f : Frame) : Bool :=
-  decide (f.sym < R.nSym) && decide (0 < f.tol) && f.datums.all (· < nDatum) &&
-    decide f.datums.Nodup && decide (f.datums.length ≤ R.maxDatums) && (R.use f.sym).ok f.datums
-
-/-- A drawing: the number of datums it defines, and its frames. -/
-structure Drawing where
-  /-- Number of datums defined (by datum features). -/
-  nDatum : ℕ
-  /-- The frames. -/
-  frames : List Frame
-
-/-- Every frame obeys the rule set. -/
-def Drawing.ok (D : Drawing) (R : Rules) : Bool := D.frames.all (frameOk R D.nDatum)
 
 /-- **Every frame obeys the rule set**: a symbol it knows, a tolerance above zero, datums that
 are defined, none listed twice, at most `maxDatums`, and datums exactly as the symbol's rule

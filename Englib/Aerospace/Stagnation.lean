@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Aerospace.Stagnation.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Stagnation temperature (K): air temperature `T` (K), ratio of heat capacities `γ`, Mach `M`. -/
 def temp (T γ M : K) : K := T * (1 + (γ - 1) * M ^ 2 / 2)
+
+/-- The checker's `tempQ` (over `ℚ`, in `Defs`) is `temp`. -/
+theorem tempQ_eq (T γ M : ℚ) :
+    tempQ T γ M = temp T γ M := rfl
 
 /-- Never below the air temperature. -/
 theorem le_temp {T γ M : K} (hT : 0 ≤ T) (hγ : 1 ≤ γ) : T ≤ temp T γ M := by

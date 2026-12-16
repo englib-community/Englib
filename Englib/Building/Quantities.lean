@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.Quantities.Defs
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -67,15 +68,6 @@ theorem cost_le {n : ℕ} {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedR
     {q p Q P : Fin n → K} (hq : ∀ i, 0 ≤ q i) (hp : ∀ i, 0 ≤ p i) (hQ : ∀ i, q i ≤ Q i)
     (hP : ∀ i, p i ≤ P i) : cost q p ≤ cost Q P :=
   sum_le_sum fun i _ => mul_le_mul (hQ i) (hP i) (hp i) ((hq i).trans (hQ i))
-
-/-- Bill to check. -/
-structure Bill (n : ℕ) where
-  /-- Largest quantity of each item. -/
-  quantity : Fin n → ℚ
-  /-- Largest price of each item. -/
-  price : Fin n → ℚ
-  /-- Budget. -/
-  budget : ℚ
 
 namespace Bill
 

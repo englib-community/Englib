@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.MotionProfile
+public import Englib.Control.MotionProfile.Defs
 
 /-!
 # Motion profile certificates (JSON)
@@ -26,7 +26,8 @@ Units: m, m/s (cruise speed), m/s² (acceleration and braking), s.
 
 ## Main statements
 
-* `Cert.VerifiedMotionProfile.within`: **the move has a cruise phase and ends within `T`**.
+* `Cert.VerifiedMotionProfile.within` (in `Englib.Cert.Control.MotionProfile.Meaning`): **the move
+  has a cruise phase and ends within `T`**.
 
 ## Tags
 
@@ -56,22 +57,15 @@ structure MotionProfileLit where
 /-- A verified `motion-profile` certificate. -/
 structure VerifiedMotionProfile where
   /-- Distance (m). -/
-  d : ℚ
+  d : Rat
   /-- Cruise speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Acceleration (m/s²). -/
-  a : ℚ
+  a : Rat
   /-- Time allowed (s). -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < v ∧ 0 < a ∧ v ^ 2 / a ≤ d ∧ MotionProfile.time v a (MotionProfile.cruise d v a) ≤ T
-
-/-- **The move has a cruise phase and ends within `T`.** -/
-theorem VerifiedMotionProfile.within (V : VerifiedMotionProfile) :
-    0 ≤ MotionProfile.cruise V.d V.v V.a ∧ V.d / V.v + V.v / V.a ≤ V.T := by
-  refine ⟨(MotionProfile.cruise_nonneg_iff V.ok.1 V.ok.2.1).2 V.ok.2.2.1, ?_⟩
-  rw [← MotionProfile.time_cruise V.ok.2.1.ne']
-  exact V.ok.2.2.2
+  ok : 0 < v ∧ 0 < a ∧ v ^ 2 / a ≤ d ∧ MotionProfile.timeQ v a (MotionProfile.cruiseQ d v a) ≤ T
 
 /-- Validate a raw `motion-profile` certificate. -/
 def verifyMotionProfile (c : MotionProfileLit) : Except String VerifiedMotionProfile := do
@@ -82,18 +76,18 @@ def verifyMotionProfile (c : MotionProfileLit) : Except String VerifiedMotionPro
   let a := c.acceleration.toRat
   let T := c.time.toRat
   if h : 0 < v ∧ 0 < a ∧ v ^ 2 / a ≤ d ∧
-      MotionProfile.time v a (MotionProfile.cruise d v a) ≤ T then
+      MotionProfile.timeQ v a (MotionProfile.cruiseQ d v a) ≤ T then
     pure ⟨d, v, a, T, h⟩
   else
     unless decide (0 < v ∧ 0 < a) do throw "speed, acceleration: must be positive"
     unless decide (v ^ 2 / a ≤ d) do
       -- the largest top speed that the move can reach: √(a d), rounded down to 3 decimals
-      let vMax : ℚ := (Nat.sqrt (a * d * 1000000).floor.toNat : ℚ) / 1000
+      let vMax : Rat := (Nat.sqrt (a * d * 1000000).floor.toNat : Rat) / 1000
       throw s!"the move is too short to reach the top speed {showShort v}. Fix: a top speed \
         of at most {showShort vMax}, or more acceleration (at least {showShort (v ^ 2 / d)})"
-    let tm := MotionProfile.time v a (MotionProfile.cruise d v a)
-    let f (xs : Array ℚ) := MotionProfile.time (xs.getD 0 0) (xs.getD 1 0)
-      (MotionProfile.cruise d (xs.getD 0 0) (xs.getD 1 0))
+    let tm := MotionProfile.timeQ v a (MotionProfile.cruiseQ d v a)
+    let f (xs : Array Rat) := MotionProfile.timeQ (xs.getD 0 0) (xs.getD 1 0)
+      (MotionProfile.cruiseQ d (xs.getD 0 0) (xs.getD 1 0))
     throw s!"the move takes {showDecUp tm 3} s, more than the {showDec T 3} s allowed.\
       {adviseFail f #[("top speed", v), ("acceleration", a)] T true}"
 

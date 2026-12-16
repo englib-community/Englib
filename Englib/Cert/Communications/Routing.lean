@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Routing
+public import Englib.Communications.Routing.Defs
 
 /-!
 # Route certificates (JSON)
@@ -25,7 +25,7 @@ A `route` certificate claims that no route between two places is shorter.
 
 ## Main statements
 
-* `Cert.VerifiedRoute.shortest`: what is proved.
+* `Cert.VerifiedRoute.shortest` (in `Englib.Cert.Communications.Routing.Meaning`): what is proved.
 
 ## Implementation notes
 
@@ -69,21 +69,15 @@ structure VerifiedRoute where
   /-- The network. -/
   data : Routing.Network
   /-- The links of the route. -/
-  route : List (ℕ × ℕ × ℚ)
+  route : List (Nat × Nat × Rat)
   /-- Start. -/
-  start : ℕ
+  start : Nat
   /-- End. -/
-  finish : ℕ
+  finish : Nat
   /-- Prices. -/
-  prices : ℕ → ℚ
+  prices : Nat → Rat
   /-- **Proof** of the check. -/
   ok : data.Check route start finish prices
-
-/-- **No route is shorter.** -/
-theorem VerifiedRoute.shortest (V : VerifiedRoute) {r : List (ℕ × ℕ × ℚ)}
-    (h : V.data.IsRoute r V.start V.finish) :
-    Routing.Network.length V.route ≤ Routing.Network.length r :=
-  Routing.Network.shortest V.ok h
 
 /-- Validate a raw `route` certificate. -/
 def verifyRoute (c : RouteLit) : Except String VerifiedRoute := do

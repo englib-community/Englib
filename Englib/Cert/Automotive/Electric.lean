@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Automotive.Electric
+public import Englib.Automotive.Electric.Defs
 
 /-!
 # Electric car range certificates (JSON)
@@ -28,7 +28,8 @@ drag `k` in `k v²`, that is `½ ρ C_d A`), m/s, m.
 
 ## Main statements
 
-* `Cert.VerifiedEvRange.range_ge`: **the car goes at least the distance claimed**, at the speed
+* `Cert.VerifiedEvRange.range_ge` (in `Englib.Cert.Automotive.Electric.Meaning`): **the car goes at
+  least the distance claimed**, at the speed
   given and every lower one.
 
 ## Tags
@@ -59,32 +60,26 @@ structure EvRangeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the range at the speed at least the claim. -/
-def EvRangeCheck (E c k v R : ℚ) : Prop :=
-  0 ≤ E ∧ 0 < c ∧ 0 ≤ k ∧ 0 ≤ v ∧ R ≤ Electric.range E c k v
+def EvRangeCheck (E c k v R : Rat) : Prop :=
+  0 ≤ E ∧ 0 < c ∧ 0 ≤ k ∧ 0 ≤ v ∧ R ≤ Electric.rangeQ E c k v
 
-instance (E c k v R : ℚ) : Decidable (EvRangeCheck E c k v R) := by
+instance (E c k v R : Rat) : Decidable (EvRangeCheck E c k v R) := by
   unfold EvRangeCheck; infer_instance
 
 /-- A verified `ev-range` certificate. -/
 structure VerifiedEvRange where
   /-- Energy (J). -/
-  E : ℚ
+  E : Rat
   /-- Rolling resistance (N). -/
-  c : ℚ
+  c : Rat
   /-- Drag coefficient (kg/m). -/
-  k : ℚ
+  k : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Range claimed (m). -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
   ok : EvRangeCheck E c k v R
-
-/-- **The car goes at least the distance claimed**, at every steady speed `w` from 0 to the one
-given. -/
-theorem VerifiedEvRange.range_ge (V : VerifiedEvRange) {w : ℚ} (h0 : 0 ≤ w) (hw : w ≤ V.v) :
-    V.R ≤ Electric.range V.E V.c V.k w :=
-  V.ok.2.2.2.2.trans (Electric.range_anti V.ok.1 V.ok.2.1 V.ok.2.2.1 h0 hw)
 
 /-- Validate a raw `ev-range` certificate. -/
 def verifyEvRange (c : EvRangeLit) : Except String VerifiedEvRange := do
@@ -100,8 +95,8 @@ def verifyEvRange (c : EvRangeLit) : Except String VerifiedEvRange := do
   else
     unless decide (0 ≤ E ∧ 0 ≤ k ∧ 0 ≤ v) do throw "energy, drag, speed: must not be negative"
     unless decide (0 < r) do throw "rolling: must be positive"
-    let got := Electric.range E r k v
-    let share := k * v ^ 2 / Electric.use r k v
+    let got := Electric.rangeQ E r k v
+    let share := k * v ^ 2 / Electric.useQ r k v
     throw s!"range: {showShort (got / 1000)} km at {showShort (v * 36 / 10)} km/h, less than the \
       {showShort (R / 1000)} km claimed{beyondText got R}. Air drag takes \
       {showShort (share * 100)}% of the energy at this speed: driving slower helps most"
@@ -127,7 +122,7 @@ open Englib.Run Englib.Cert
 def checkEvRange : KindCheck := .simple fun contents => do
   let V ← verifyEvRangeJson contents
   pure ("range-ok",
-    s!"  ({showShort (Electric.range V.E V.c V.k V.v / 1000)} km at " ++
+    s!"  ({showShort (Electric.rangeQ V.E V.c V.k V.v / 1000)} km at " ++
       s!"{showShort (V.v * 36 / 10)} km/h, {showShort (V.R / 1000)} km claimed; ",
     ["steady speed on a flat road, no wind; no heating, no hills, no braking",
       "the energy delivered at the wheels (after the losses of the battery and motor)"])
