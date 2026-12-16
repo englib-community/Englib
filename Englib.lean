@@ -635,6 +635,7 @@ public import Englib.Core.ODE.Coord
 public import Englib.Core.ODE.Euclid
 public import Englib.Core.ODE.Matrix
 public import Englib.Core.ODE.Path
+public import Englib.Core.Parallel
 public import Englib.Core.Poly
 public import Englib.Core.Poly.Multi
 public import Englib.Core.Poly.Three

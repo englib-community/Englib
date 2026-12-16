@@ -244,7 +244,7 @@ then proved by `ODEPath.StepOkQ` or, with new coordinates `P`, `Q`, by `ODEMatri
 def stepNumbers {n : ℕ} (coords : Option ((Fin n → Fin n → ℚ) × (Fin n → Fin n → ℚ)))
     (fs : Fin n → Formula) (params : Array (Interval ℚ))
     (names : Array String) (i : ℕ) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (δ R : ℚ)
-    (pre : Option (ℕ × Array ℚ) := none) :
+    (pre : Option (ℕ × Array ℚ) := none) (start : ℕ := 0) (tryBack : Bool := true) :
     Except String (ℕ × ℚ × Array ℚ × ℚ × ℚ × ℚ) := do
   let euclid := coords.isSome
   let what (k : Fin n) : String := s!"equation {names.getD k ""}"
@@ -266,8 +266,19 @@ def stepNumbers {n : ℕ} (coords : Option ((Fin n → Fin n → ℚ) × (Fin n 
     dc := d
     εs := v
   | none =>
-    εs ← defects 0
-    while dc < maxCut do
+    -- Start from the number of cuts of the previous step (`start`): neighbouring steps need
+    -- about the same. Go back while the last cut did not help enough (only when `tryBack`),
+    -- then on while it does.
+    dc := min start maxCut
+    εs ← defects dc
+    let mut wentBack := false
+    while tryBack && 0 < dc do
+      let prev ← defects (dc - 1)
+      unless cutGain * top prev ≤ top εs do break
+      dc := dc - 1
+      εs := prev
+      wentBack := true
+    while dc < maxCut && !wentBack do
       let next ← defects (dc + 1)
       unless top next < cutGain * top εs do break
       dc := dc + 1
@@ -434,7 +445,7 @@ def verifyTrajectory (c : TrajectoryLit) : Except String VerifiedTrajectory := d
   for i in [0:N] do
     let pq := cur.map fun (Pm, Qm) => (mf Pm, mf Qm)
     let r := stepNumbers pq fs params c.state i (T i) (T (i + 1)) (Y i) (M i) (C i)
-      (Y (i + 1)) (E.getD i 0) R
+      (Y (i + 1)) (E.getD i 0) R (start := Ds.back?.getD 0) (tryBack := i % retryGap == 0)
     -- New coordinates found at the start of this step, with the error carried over to them
     -- (`NodeOk`) and the step's numbers in them. Computed only when wanted.
     let attempt (_ : Unit) :

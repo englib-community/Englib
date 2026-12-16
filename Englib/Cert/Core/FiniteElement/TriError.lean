@@ -332,8 +332,10 @@ def verifyTriError (c : TriErrorLit) : Except String VerifiedTriError := do
   let M := meshOfData D
   let tol := c.tol.toRat
   unless decide (0 < tol) do throw "tol: must be above 0"
-  triCellErrors "" M
-  unless M.ok do throw "the check failed"
+  -- The checks on every triangle, on several cores; the messages only when one fails.
+  unless M.okPar do
+    triCellErrors "" M
+    throw "the check failed"
   unless M.sepFast do
     if let some (a, b) := overlapPair M (M.gridEntries M.gridStep) then
       throw s!"triangles {min a b} and {max a b} overlap (no line separates them)"
@@ -343,12 +345,13 @@ def verifyTriError (c : TriErrorLit) : Except String VerifiedTriError := do
       throw s!"triangle {k}, side {i}: the corner at ({Z.1}, {Z.2}) lies inside this side on \
         the edge (a hanging corner; split the side there)"
     throw "the check failed"
-  let e2 := M.eta2Up
+  let e2 := M.eta2Par
   unless decide (e2 ≤ tol ^ 2) do
     throw s!"the error may exceed tol: the smallest tol that can be proved is about \
       {showDecUp (plateSqrtUp e2) 9}"
-  if h : M.ok = true ∧ M.eta2Up ≤ tol ^ 2 ∧ M.sepFast = true ∧ M.hangFast = true then
-    return ⟨M, tol, h.1, M.eta2_le_eta2Up.trans h.2.1, M.sepOk_of_sepFast h.2.2.1,
+  if h : M.okPar = true ∧ M.eta2Par ≤ tol ^ 2 ∧ M.sepFast = true ∧ M.hangFast = true then
+    return ⟨M, tol, M.okPar_eq ▸ h.1, M.eta2_le_eta2Up.trans (M.eta2Par_eq ▸ h.2.1),
+      M.sepOk_of_sepFast h.2.2.1,
       M.hangOk_of_hangFast h.2.2.2⟩
   else
     throw "the check failed"
@@ -433,12 +436,13 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
   let dsx := fun k => SX.getD k []
   let dsy := fun k => SY.getD k []
   let D := V.M.withDual w0 wx wy zh dsx dsy
-  triCellErrors "goal: dual problem, " D
-  unless D.ok do throw "goal: the dual problem fails its checks"
+  unless D.okPar do
+    triCellErrors "goal: dual problem, " D
+    throw "goal: the dual problem fails its checks"
   let tolD := g.tol.toRat
   unless decide (0 < tolD) do throw "goal.tol: must be above 0"
   unless decide (0 < V.tol) do throw "tol: must be above 0"
-  let e2 := D.eta2Up
+  let e2 := D.eta2Par
   unless decide (e2 ≤ tolD ^ 2) do
     throw s!"goal: the error of the dual problem may exceed goal.tol: the smallest that can be \
       proved is about {showDecUp (plateSqrtUp e2) 9}"
@@ -450,10 +454,10 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
     throw s!"goal: the range may be too narrow: the estimate is {showDec est 9} and the proved \
       half-width is {showDecUp w 9}, so the smallest range is [{showDec (est - w) 9}, \
       {showDecUp (est + w) 9}]"
-  if h : 0 < V.tol ∧ 0 < tolD ∧ D.ok = true ∧ D.eta2Up ≤ tolD ^ 2 ∧
+  if h : 0 < V.tol ∧ 0 < tolD ∧ D.okPar = true ∧ D.eta2Par ≤ tolD ^ 2 ∧
       (lo ≤ est - w ∧ est + w ≤ hi) then
-    return some ⟨V, w0, wx, wy, zh, dsx, dsy, tolD, lo, hi, h.1, h.2.1, h.2.2.1,
-      D.eta2_le_eta2Up.trans h.2.2.2.1, h.2.2.2.2⟩
+    return some ⟨V, w0, wx, wy, zh, dsx, dsy, tolD, lo, hi, h.1, h.2.1, D.okPar_eq ▸ h.2.2.1,
+      D.eta2_le_eta2Up.trans (D.eta2Par_eq ▸ h.2.2.2.1), h.2.2.2.2⟩
   else
     throw "goal: the check failed"
 

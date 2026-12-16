@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Poly.Tri
+public import Englib.Core.Parallel
 
 /-!
 # A proved bound on the error of finite elements on a triangle mesh (Prager–Synge)
@@ -153,6 +154,11 @@ def triOk (k : ℕ) : Bool :=
 /-- All the checks. -/
 def ok : Bool := (List.range M.n).all M.triOk
 
+/-- `ok` checked on several cores (`Par.all`): the same answer (`okPar_eq`). -/
+def okPar : Bool := Par.all M.triOk (List.range M.n)
+
+theorem okPar_eq : M.okPar = M.ok := Par.all_eq _ _
+
 /-- The mismatch `σ − a ∇u_h` on triangle `k`, part along `x`. -/
 def tx (k : ℕ) : List (List ℚ) := sub2 (M.sx k) (smul (M.a k) (dx (M.uh k)))
 
@@ -191,6 +197,12 @@ def eta2Up : ℚ :=
 
 theorem eta2_le_eta2Up : M.eta2 ≤ M.eta2Up :=
   Finset.sum_le_sum fun _ _ => le_upBits _
+
+/-- `eta2Up` computed on several cores (`Par.sum`): the same fraction (`eta2Par_eq`). -/
+def eta2Par : ℚ :=
+  Par.sum (fun k => upBits (intTri (M.q k) (M.p k 0) (M.p k 1) (M.p k 2))) (List.range M.n)
+
+theorem eta2Par_eq : M.eta2Par = M.eta2Up := Par.sum_range _ _
 
 /-! ### What the checks say, for real numbers -/
 

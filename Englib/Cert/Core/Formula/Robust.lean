@@ -320,19 +320,27 @@ def robustFixes (f : Formula) (names : Array String) (low high : Option ℚ) (de
           bad := s!"the result can go below the low limit {showShort l}: at {pointText b} it \
             is {showShort (sigUp I.hi)} or less"
   -- the smallest narrowing of one input range, as a share of its width
-  let mut best : Option (ℚ × String) := none
-  for i in List.range box.size do
+  -- One search per input and end, each on its own core (they are independent).
+  let search (i : ℕ) (up : Bool) : Option (ℚ × String) :=
     let I := box.getD i (Interval.const 0)
     let w := I.hi - I.lo
     if 0 < w then
-      for up in [true, false] do
-        if let some d := bisectMin (fun d => pass low high (moveEnd box i up (-d))) w then
-          let d' := min w (niceUp d)
-          if pass low high (moveEnd box i up (-d')) && best.all (fun b => d' / w < b.1) then
-            let text := if up then s!"keep {nm i} at {showShort (I.hi - d')} or less (now up \
-              to {showShort I.hi})" else s!"keep {nm i} at {showShort (I.lo + d')} or more (now \
-              down to {showShort I.lo})"
-            best := some (d' / w, text)
+      match bisectMin (fun d => pass low high (moveEnd box i up (-d))) w with
+      | some d =>
+        let d' := min w (niceUp d)
+        if pass low high (moveEnd box i up (-d')) then
+          some (d' / w, if up then s!"keep {nm i} at {showShort (I.hi - d')} or less (now up \
+            to {showShort I.hi})" else s!"keep {nm i} at {showShort (I.lo + d')} or more (now \
+            down to {showShort I.lo})")
+        else none
+      | none => none
+    else none
+  let tasks := ((List.range box.size).flatMap fun i => [true, false].map fun up =>
+    Task.spawn fun _ => search i up).toArray
+  let mut best : Option (ℚ × String) := none
+  for t in tasks do
+    if let some (r, text) := t.get then
+      if best.all (fun b => r < b.1) then best := some (r, text)
   let fixText := match best with
     | some (_, t) => s!" A fix that passes the check: {t}."
     | none => ""

@@ -78,8 +78,19 @@ def verifyQueue (c : QueueLit) : Except String VerifiedQueue := do
   if h : p.Check then pure ⟨p, h⟩
   else
     unless decide (0 ≤ p.arrive ∧ 0 < p.serve) do throw "data: a rate has the wrong sign"
-    let more := (List.range queueSearch).find? fun k =>
-      decide ({ p with places := p.places + k + 1 } : Queue.Line).Check
+    -- The smallest number of places that is enough, by the recurrence `r_K = r_{K-1} / ρ + 1`
+    -- for `r_K = 1 / share` with `K` places (one step per place, instead of a sum of powers
+    -- each time); the place count found is confirmed with the exact check.
+    let ρ := p.load
+    let more : Option ℕ := if ρ = 0 then none else Id.run do
+      let mut r : ℚ := 1
+      for _ in [0:p.places] do r := r / ρ + 1
+      for k in [0:queueSearch] do
+        r := r / ρ + 1
+        if p.lost * r ≥ 1 then
+          return if decide ({ p with places := p.places + k + 1 } : Queue.Line).Check then
+            some k else none
+      return none
     let fix := match more with
       | some k => s!". Fix: {p.places + k + 1} places instead of {p.places}"
       | none => s!". More places do not help enough (tried up to {p.places + queueSearch}): \
