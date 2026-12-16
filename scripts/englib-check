@@ -23,4 +23,13 @@ if [ -z "${ENGLIB_COMMIT:-}" ] && C="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null
   git -C "$ROOT" diff --quiet HEAD -- Englib CheckCert.lean 2>/dev/null || C="$C-modified"
   export ENGLIB_COMMIT="$C"
 fi
-LEAN_PATH="$LP" exec "${LEAN:-lean}" --run "$ROOT/CheckCert.lean" "$@"
+# Run the Lean of this checkout (its lean-toolchain), whatever the current directory: elan
+# would otherwise pick the toolchain of the directory the command is run from.
+if [ -n "${LEAN:-}" ]; then
+  RUN=("$LEAN")
+elif command -v elan > /dev/null 2>&1; then
+  RUN=(elan run "$(tr -d '[:space:]' < "$ROOT/lean-toolchain")" lean)
+else
+  RUN=(lean)
+fi
+LEAN_PATH="$LP" exec "${RUN[@]}" --run "$ROOT/CheckCert.lean" "$@"

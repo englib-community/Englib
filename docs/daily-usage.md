@@ -4,8 +4,9 @@ You do your calculation as usual, in Python, MATLAB or Octave. Then one more lin
 check it. Englib works the claim out again with exact fractions and a proof in Lean. It answers
 **proved**, or **not proved** with the reason and often a fix.
 
-You need Englib built once (`lake exe cache get && lake build`), and Python 3 with numpy and
-scipy. Every example below is in
+You need Python 3 with numpy and scipy, and the checker: either the compiled one,
+`pip install "englib-cert[numpy,check]"` (nothing else to install), or Englib built once
+(`lake exe cache get && lake build`). Every example below is in
 [`examples/python/daily_usage.py`](../examples/python/daily_usage.py), with its real output.
 The data are invented but typical.
 

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# The Englib checker compiled for one platform. Built only as platform wheels by
+# .github/workflows/checker.yml (the binary is copied into englib_check/bin first); there is no
+# source distribution, because building the checker needs Lean and Mathlib.
+[project]
+name = "englib-check"
+version = "0.8.0"
+description = "The Englib certificate checker (Lean 4), compiled: no Lean, Docker or Mathlib needed"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+authors = [{ name = "Alter Ego Engineering and the Englib contributors" }]
+keywords = ["certificate", "formal verification", "Lean", "checker"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = []
+
+[project.scripts]
+englib-check = "englib_check:main"
+
+[project.urls]
+Homepage = "https://englib-community.github.io/Englib/"
+Source = "https://github.com/englib-community/Englib"
+
+[tool.setuptools]
+packages = ["englib_check"]
+
+[tool.setuptools.package-data]
+englib_check = ["bin/*"]

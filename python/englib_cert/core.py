@@ -1571,6 +1571,15 @@ class CheckResult:
     raw: dict | None = None
 
 
+def _installed_checker() -> Path | None:
+    """The compiled checker of the package ``englib-check``, if it is installed."""
+    try:
+        import englib_check
+        return englib_check.path()
+    except (ImportError, FileNotFoundError):
+        return None
+
+
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
           timeout: float = 600, *, image: str | None = None,
           report: bool = False) -> list[CheckResult]:
@@ -1578,8 +1587,9 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
 
     The checker is ``checker`` (a path to ``englib-check``), else the container image ``image``
     or ``ENGLIB_IMAGE`` (for example ``ghcr.io/englib-community/englib-check:0.8.0``, run with
-    ``docker``, or the program named by ``ENGLIB_CONTAINER_TOOL``, such as ``podman``), else
-    ``scripts/englib-check`` of the checkout ``ENGLIB_HOME``. With an image, nothing needs to be
+    ``docker``, or the program named by ``ENGLIB_CONTAINER_TOOL``, such as ``podman``), else the
+    compiled checker of the package ``englib-check`` when it is installed (``pip install
+    "englib-cert[check]"``), else ``scripts/englib-check`` of the checkout ``ENGLIB_HOME``. With an image, nothing needs to be
     installed but the container tool: the certificates are copied to a temporary folder that the
     container reads. With ``report=True``, each result's ``raw`` also holds the SHA-256 of the
     certificate, the Englib version and commit and the Lean function and type the verdict rests
@@ -1589,11 +1599,13 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
     """
     image = None if checker else (image or ENGLIB_IMAGE)
     if not image:
-        checker = checker or ENGLIB_HOME / "scripts" / "englib-check"
+        checker = checker or _installed_checker() or ENGLIB_HOME / "scripts" / "englib-check"
         if not Path(checker).exists():
             raise RuntimeError(f"englib-check not found at {checker}: set ENGLIB_HOME to a "
                                "built Englib checkout (lake exe cache get && lake build), pass "
-                               "checker=, or use the container image (image= or ENGLIB_IMAGE)")
+                               "checker=, install the compiled checker (pip install "
+                               "'englib-cert[check]'), or use the container image (image= or "
+                               "ENGLIB_IMAGE)")
     flag = "--report" if report else "--json"
     with tempfile.TemporaryDirectory(prefix="englib-") as tmp:
         names, paths = [], []

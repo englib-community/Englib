@@ -41,3 +41,7 @@ python/build/
 
 # Other sources
 references/
+# Copied in by .github/workflows/checker.yml when it builds the wheel
+python/checker/englib_check/bin/
+python/checker/LICENSE
+python/checker/NOTICE

@@ -16,7 +16,8 @@ englib.solve(K, f, u, limit=0.018)     # proved, or raises englib.NotProven
 See [daily usage](https://github.com/englib-community/Englib/blob/main/docs/daily-usage.md).
 
 ```bash
-pip install englib-cert
+pip install englib-cert            # producers only (standard library)
+pip install "englib-cert[check]"   # also the compiled checker: check() needs nothing else
 ```
 
 ```python
@@ -24,7 +25,9 @@ from fractions import Fraction as F
 from englib_cert import cash_flow_certificate, check
 
 cert = cash_flow_certificate([-12000] + [900] * 20, discount_rate=F(1, 25))
-# The checker's container image: only docker (or podman) is needed
+# With englib-cert[check], the compiled checker is used:
+print(check([cert])[0])
+# Or the checker's container image: only docker (or podman) is needed
 print(check([cert], image="ghcr.io/englib-community/englib-check:latest")[0])
 # Or a built Englib checkout: export ENGLIB_HOME=/path/to/Englib, then check([cert])
 ```

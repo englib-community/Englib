@@ -47,6 +47,8 @@ Goal: a complete, general and useful community library. Public repository:
 - A validated model must refuse use outside its range: use `Core.Validity` (the proof needs
   membership in the range), with the range computed from the tests.
 - Never post issues, comments or messages in the user's name; draft the text instead.
+- Light and fast: the checker must stay small (quick download, low memory) and scale near-linearly
+  on real problem sizes. No all-pairs loops; measure time, binary size and peak memory.
 - Lines of at most 100 characters; standard file header; any warning fails CI.
 
 ## Commands
@@ -81,11 +83,12 @@ Actions for full runs.
 - `README.md` and `examples/README.md` stay small: general text only, no entry per module, kind
   or example.
 - Every change: a fragment in `changelog.d/` (never edit `CHANGELOG.md` by hand between releases).
-- Release: the version is in `lakefile.toml`, `python/pyproject.toml`, `CITATION.cff`, `README.md`
-  and `CHANGELOG.md` (`python3 scripts/changelog.py --release X.Y.Z` assembles the fragments);
+- Release: the version is in `lakefile.toml`, `python/pyproject.toml` (also its `check` extra),
+  `python/checker/pyproject.toml`, `CITATION.cff`, `README.md` and `CHANGELOG.md` (`python3 scripts/changelog.py --release X.Y.Z` assembles the fragments);
   then run `python3 scripts/schemas.py` (it copies the version into
   `Englib/Cert/Fields.lean`). Tag `vX.Y.Z`; Reservoir reads these tags. The tag starts
-  `image.yml` (container image on ghcr.io) and `pypi.yml` (`englib-cert` on PyPI).
+  `image.yml` (container image on ghcr.io), `pypi.yml` (`englib-cert` on PyPI) and `checker.yml`
+  (the native checker: archives on the GitHub release, wheels of `englib-check` on PyPI).
 - Sign commits off (`git commit -s`).
 
 ## Reservoir
