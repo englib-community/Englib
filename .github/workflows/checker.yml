@@ -33,7 +33,7 @@ jobs:
             runner: ubuntu-24.04-arm
             wheel: manylinux2014_aarch64
           - platform: macos-arm64
-            runner: macos-14
+            runner: macos-15
             wheel: macosx_11_0_arm64
     steps:
       - uses: actions/checkout@v7

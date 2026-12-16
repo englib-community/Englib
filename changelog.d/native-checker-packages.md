@@ -8,3 +8,4 @@
 - `scripts/englib-check` runs the Lean of its checkout, whatever directory it is called from
   (before, elan picked the toolchain of the current directory, and the check failed when it
   differed).
+- The macOS build runs on `macos-15`: GitHub no longer runs `macos-14` jobs.
