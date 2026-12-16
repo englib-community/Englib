@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Constants
-public import Englib.Nanotechnology.CoulombBlockade
+public import Englib.Core.Constants.Defs
+public import Englib.Nanotechnology.CoulombBlockade.Defs
 
 /-!
 # Coulomb blockade certificates (JSON)
@@ -29,7 +29,8 @@ Units: F, K.
 
 ## Main statements
 
-* `Cert.VerifiedCoulombBlockade.blocks`: **the charging energy is at least the multiple claimed**.
+* `Cert.VerifiedCoulombBlockade.blocks` (in `Englib.Cert.Nanotechnology.CoulombBlockade.Meaning`):
+  **the charging energy is at least the multiple claimed**.
 
 ## Tags
 
@@ -55,28 +56,22 @@ structure CoulombBlockadeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive capacitance and the charging energy at least `r k_B T`. -/
-def CoulombBlockadeCheck (C T r : ℚ) : Prop :=
-  0 < C ∧ r * (Constants.boltzmann * T) ≤ CoulombBlockade.charging Constants.elementaryCharge C
+def CoulombBlockadeCheck (C T r : Rat) : Prop :=
+  0 < C ∧ r * (Constants.boltzmann * T) ≤ CoulombBlockade.chargingQ Constants.elementaryCharge C
 
-instance (C T r : ℚ) : Decidable (CoulombBlockadeCheck C T r) := by
+instance (C T r : Rat) : Decidable (CoulombBlockadeCheck C T r) := by
   unfold CoulombBlockadeCheck; infer_instance
 
 /-- A verified `coulomb-blockade` certificate. -/
 structure VerifiedCoulombBlockade where
   /-- Island capacitance (F). -/
-  C : ℚ
+  C : Rat
   /-- Temperature (K). -/
-  T : ℚ
+  T : Rat
   /-- Multiple of the thermal energy claimed. -/
-  r : ℚ
+  r : Rat
   /-- **Proof** of the check. -/
   ok : CoulombBlockadeCheck C T r
-
-/-- **The charging energy is at least the multiple claimed**, for this island and any smaller. -/
-theorem VerifiedCoulombBlockade.blocks (V : VerifiedCoulombBlockade) {C' : ℚ} (h0 : 0 < C')
-    (h : C' ≤ V.C) :
-    V.r * (Constants.boltzmann * V.T) ≤ CoulombBlockade.charging Constants.elementaryCharge C' :=
-  V.ok.2.trans (CoulombBlockade.charging_anti h0 h)
 
 /-- Validate a raw `coulomb-blockade` certificate. -/
 def verifyCoulombBlockade (cert : CoulombBlockadeLit) : Except String VerifiedCoulombBlockade := do
@@ -90,7 +85,8 @@ def verifyCoulombBlockade (cert : CoulombBlockadeLit) : Except String VerifiedCo
     pure ⟨C, T, r, hok⟩
   else
     unless decide (0 < C) do throw "capacitance: must be positive"
-    throw s!"charging: {showShort (CoulombBlockade.charging Constants.elementaryCharge C)} J, less \
+    throw s!"charging: {showShort (CoulombBlockade.chargingQ Constants.elementaryCharge C)} J, \
+      less \
       than {showShort (r * (Constants.boltzmann * T))} J. A smaller island or a lower \
       temperature helps"
 
@@ -115,7 +111,7 @@ open Englib.Run Englib.Cert
 def checkCoulombBlockade : KindCheck := .simple fun contents => do
   let V ← verifyCoulombBlockadeJson contents
   pure ("blocks",
-    s!"  ({showShort (CoulombBlockade.charging Constants.elementaryCharge V.C)} J; ",
+    s!"  ({showShort (CoulombBlockade.chargingQ Constants.elementaryCharge V.C)} J; ",
     ["the classical charging energy, with tunnel resistances well above the resistance quantum",
       "the multiple needed is the designer's choice"])
 

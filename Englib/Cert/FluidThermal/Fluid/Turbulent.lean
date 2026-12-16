@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Fluid.Turbulent
+public import Englib.FluidThermal.Fluid.Turbulent.Defs
 
 /-!
 # Pipe loss certificates (JSON)
@@ -27,7 +27,8 @@ A `pipe-loss` certificate claims that the head loss of a full round pipe is at m
 
 ## Main statements
 
-* `Cert.VerifiedPipeLoss.loss_le`: the loss is allowed, given the evidence on the friction factor.
+* `Cert.VerifiedPipeLoss.loss_le` (in `Englib.Cert.FluidThermal.Fluid.Turbulent.Meaning`): the loss
+  is allowed, given the evidence on the friction factor.
 
 ## Implementation notes
 
@@ -84,18 +85,11 @@ structure VerifiedPipeLoss where
   /-- **Proof** of the check, range included. -/
   ok : pipe.Check tests others
 
-/-- **The loss is allowed**, if evidence shows that the friction factor `f` respects the bound in
-range. -/
-theorem VerifiedPipeLoss.loss_le (V : VerifiedPipeLoss) {f : ℚ} (hf0 : 0 ≤ f)
-    (hf : Validity.InHull V.tests (V.pipe.use V.others) → f ≤ V.pipe.friction) :
-    headLoss f V.pipe.length V.pipe.diameter V.pipe.speed V.pipe.gravity ≤ V.pipe.allowed :=
-  TurbulentPipe.loss_le V.ok hf0 hf
-
 /-- The head loss as a function of friction factor, length, diameter and speed, and those
 inputs by name, for advice (`adviseOk`, `adviseFail`). A change may leave the range of the
 tests: the checker then refuses it. -/
-def pipeLossModel (p : TurbulentPipe) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => headLoss (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) (xs.getD 3 0) p.gravity,
+def pipeLossModel (p : TurbulentPipe) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => headLossQ (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) (xs.getD 3 0) p.gravity,
     #[("friction factor", p.friction), ("length", p.length), ("diameter", p.diameter),
       ("speed", p.speed)])
 
@@ -113,10 +107,10 @@ def verifyPipeLoss (c : PipeLossLit) : Except String VerifiedPipeLoss := do
       unless decide (Validity.Between tests x.1 x.2) do
         throw (outOfRange tests x.1 x.2)
     if hr : Validity.InHull tests (p.use others) then
-      if hl : headLoss p.friction p.length p.diameter p.speed p.gravity ≤ p.allowed then
+      if hl : headLossQ p.friction p.length p.diameter p.speed p.gravity ≤ p.allowed then
         pure ⟨p, tests, others, hr, hs, hl⟩
       else
-        let v := headLoss p.friction p.length p.diameter p.speed p.gravity
+        let v := headLossQ p.friction p.length p.diameter p.speed p.gravity
         throw s!"the head loss {showShort v} is above the allowed one {showShort p.allowed}\
           {beyondText v p.allowed}.\
           {(fun (f, xs) => adviseFail f xs p.allowed true) (pipeLossModel p)}"

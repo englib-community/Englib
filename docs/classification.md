@@ -19,27 +19,27 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4001 Aerospace engineering | `Englib/Aerospace/` | 8 of 8 | 21 |
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 28 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 26 |
-| 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 25 |
-| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 49 |
+| 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 26 |
+| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 51 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 23 |
-| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 41 |
-| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 24 |
+| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 42 |
+| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 27 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 38 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 43 |
-| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 26 |
-| 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 24 |
-| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 21 |
-| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 30 |
+| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 27 |
+| 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 26 |
+| 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 22 |
+| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 31 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 24 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 22 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 36 |
-| 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 21 |
-| 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 43 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 37 |
+| 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 23 |
+| 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 45 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 28 |
-| 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 22 |
+| 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 24 |
 | 3302 Building | `Englib/Building/` | 8 of 8 | 27 |
 | 3502 Banking, finance and investment | `Englib/Finance/` | 10 of 10 | 27 |
-| 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 7 of 7 | 22 |
+| 4103 Environmental biotechnology | `Englib/EnvironmentalBiotech/` | 7 of 7 | 23 |
 
 ## 4001 Aerospace engineering
 
@@ -87,7 +87,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 400401 Carbon capture engineering (excl. sequestration) | `Chemical.CarbonCapture`, `Chemical.CarbonCapture.Defs` |
-| 400402 Chemical and thermal processes in energy and combustion | `Chemical.Combustion`, `Chemical.Combustion.Defs`, `Chemical.FlameTemperature` |
+| 400402 Chemical and thermal processes in energy and combustion | `Chemical.Combustion`, `Chemical.Combustion.Defs`, `Chemical.FlameTemperature`, `Chemical.FlameTemperature.Defs` |
 | 400403 Chemical engineering design | `Chemical.CostScaling` |
 | 400404 Electrochemical energy storage and conversion | `Chemical.BatteryPack`, `Chemical.BatteryPack.Defs` |
 | 400405 Food engineering | `Chemical.Food.ThermalProcessing` |
@@ -112,10 +112,10 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400507 Fire safety engineering | `Civil.Fire.SteelHeating` |
 | 400508 Infrastructure engineering and asset management | `Civil.Asset.Depreciation` |
 | 400509 Structural dynamics | `Civil.Dynamics.Spectrum` |
-| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Space`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Mesh`, `Civil.Truss.Statics`, `Civil.Truss.Strength` |
+| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Cable.Cable.Defs`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Space`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Mesh`, `Civil.Truss.Statics`, `Civil.Truss.Strength` |
 | 400511 Timber engineering | `Civil.Timber.Joist`, `Civil.Timber.Joist.Defs` |
 | 400512 Transport engineering | `Civil.Traffic.Flow` |
-| 400513 Water resources engineering | `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydrology.Reservoir` |
+| 400513 Water resources engineering | `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydraulic.HeadLossLaw.Defs`, `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydrology.Reservoir` |
 | 400599 Civil engineering not elsewhere classified | `Civil.Pavement` |
 
 ## 4006 Communications engineering
@@ -140,7 +140,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400702 Automation engineering | `Control.Interlock` |
 | 400703 Autonomous vehicle systems | `Control.PurePursuit` |
 | 400704 Biomechatronics | `Control.Myoelectric` |
-| 400705 Control engineering | `Control.Adaptive`, `Control.Contraction`, `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.FixedPoint`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.Kalman`, `Control.LQR`, `Control.PID`, `Control.PID.Defs`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.ResponseTime`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SlidingMode.Defs`, `Control.SmallGain` |
+| 400705 Control engineering | `Control.Adaptive`, `Control.Contraction`, `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.FeedbackLinearization.Defs`, `Control.FixedPoint`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.Kalman`, `Control.LQR`, `Control.PID`, `Control.PID.Defs`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.ResponseTime`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SlidingMode.Defs`, `Control.SmallGain` |
 | 400706 Field robotics | `Control.DiffDrive` |
 | 400707 Manufacturing robotics | `Control.MotionProfile`, `Control.MotionProfile.Defs` |
 | 400708 Mechatronics hardware design and architecture | `Control.GearRatio` |
@@ -157,8 +157,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400802 Electrical circuits and systems | `Electrical.Circuits.Network`, `Electrical.Circuits.Transient`, `Electrical.Circuits.Waveform` |
 | 400803 Electrical energy generation (incl. renewables, excl. photovoltaics) | `Electrical.Generation.Hydro`, `Electrical.Generation.Hydro.Defs` |
 | 400804 Electrical energy storage | `Electrical.Power.Storage`, `Electrical.Power.Storage.Defs` |
-| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.CircuitTopology`, `Electrical.Power.CircuitTopology.Defs`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.Line`, `Electrical.Power.PowerFlow`, `Electrical.Power.ThreePhase` |
-| 400806 Electrical machines and drives | `Electrical.Machines.DCMotor`, `Electrical.Machines.Transformer` |
+| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.ACGrid.Defs`, `Electrical.Power.CircuitTopology`, `Electrical.Power.CircuitTopology.Defs`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.DCPowerFlow.Defs`, `Electrical.Power.Line`, `Electrical.Power.PowerFlow`, `Electrical.Power.ThreePhase` |
+| 400806 Electrical machines and drives | `Electrical.Machines.DCMotor`, `Electrical.Machines.Transformer`, `Electrical.Machines.Transformer.Defs` |
 | 400807 Engineering electromagnetics | `Electrical.Electromagnetics`, `Electrical.Electromagnetics.Defs` |
 | 400808 Photovoltaic power systems | `Electrical.Power.Photovoltaic`, `Electrical.Power.Photovoltaic.Defs` |
 | 400899 Electrical engineering not elsewhere classified | `Electrical.Cable.VoltageDrop`, `Electrical.Cable.VoltageDrop.Defs` |
@@ -200,7 +200,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 401101 Air pollution modelling and control | `Environmental.AirQuality`, `Environmental.BoxModel`, `Environmental.BoxModel.Defs`, `Environmental.Combustion`, `Environmental.Combustion.Defs`, `Environmental.Plume` |
 | 401102 Environmentally sustainable engineering | `Environmental.EnergyPayback`, `Environmental.EnergyPayback.Defs`, `Environmental.Runoff`, `Environmental.Runoff.Defs` |
-| 401103 Global and planetary environmental engineering | `Environmental.PlanetBalance` |
+| 401103 Global and planetary environmental engineering | `Environmental.PlanetBalance`, `Environmental.PlanetBalance.Defs` |
 | 401104 Health and ecological risk assessment | `Environmental.CancerRisk`, `Environmental.CancerRisk.Defs`, `Environmental.HazardQuotient`, `Environmental.HazardQuotient.Defs` |
 | 401105 Life cycle assessment and industrial ecology | `Environmental.LifeCycle` |
 | 401106 Waste management, reduction, reuse and recycling | `Environmental.CarbonNitrogen`, `Environmental.CarbonNitrogen.Defs`, `Environmental.Landfill`, `Environmental.Landfill.Defs`, `Environmental.Recycling`, `Environmental.Recycling.Defs` |
@@ -211,7 +211,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401201 Aerodynamics (excl. hypersonic aerodynamics) | `FluidThermal.Fluid.Drag`, `FluidThermal.Fluid.Drag.Defs` |
-| 401202 Bio-fluids | `FluidThermal.Fluid.Osmosis` |
+| 401202 Bio-fluids | `FluidThermal.Fluid.Osmosis`, `FluidThermal.Fluid.Osmosis.Defs` |
 | 401203 Biomedical fluid mechanics | `FluidThermal.Fluid.Murray` |
 | 401204 Computational methods in fluid flow, heat and mass transfer (incl. computational fluid dynamics) | `FluidThermal.Numerics.Upwind`, `FluidThermal.Numerics.Upwind.Defs` |
 | 401205 Experimental methods in fluid flow, heat and mass transfer | `FluidThermal.Fluid.Venturi` |
@@ -223,7 +223,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401211 Multiphysics flows (incl. multiphase and reacting flows) | `FluidThermal.Fluid.Settling` |
 | 401212 Non-Newtonian fluid flows (incl. rheology) | `FluidThermal.Fluid.PowerLaw` |
 | 401213 Turbulent flows | `FluidThermal.Fluid.Turbulent`, `FluidThermal.Fluid.Turbulent.Defs` |
-| 401299 Fluid mechanics and thermal engineering not elsewhere classified | `FluidThermal.Heat.Conduction`, `FluidThermal.Heat.HeatExchanger`, `FluidThermal.Heat.HeatExchanger.Defs`, `FluidThermal.Heat.Radiation` |
+| 401299 Fluid mechanics and thermal engineering not elsewhere classified | `FluidThermal.Heat.Conduction`, `FluidThermal.Heat.HeatExchanger`, `FluidThermal.Heat.HeatExchanger.Defs`, `FluidThermal.Heat.Radiation`, `FluidThermal.Heat.Radiation.Defs` |
 
 ## 4013 Geomatic engineering
 
@@ -235,7 +235,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401304 Photogrammetry and remote sensing | `Geomatic.Overlap`, `Geomatic.Overlap.Defs`, `Geomatic.Photogrammetry`, `Geomatic.Photogrammetry.Defs` |
 | 401305 Satellite-based positioning | `Geomatic.Satellite` |
 | 401306 Surveying (incl. hydrographic surveying) | `Geomatic.Curvature`, `Geomatic.Curvature.Defs`, `Geomatic.Levelling`, `Geomatic.SlopeDistance`, `Geomatic.Traverse` |
-| 401399 Geomatic engineering not elsewhere classified | `Geomatic.Helmert` |
+| 401399 Geomatic engineering not elsewhere classified | `Geomatic.Helmert`, `Geomatic.Helmert.Defs` |
 
 ## 4014 Manufacturing engineering
 
@@ -247,7 +247,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401404 Industrial engineering | `Manufacturing.Maintenance`, `Manufacturing.Queue`, `Manufacturing.Queue.Defs`, `Manufacturing.Schedule`, `Manufacturing.Schedule.Defs` |
 | 401405 Machine tools | `Manufacturing.Capability`, `Manufacturing.Capability.Defs`, `Manufacturing.Turning` |
 | 401406 Machining | `Manufacturing.Machining` |
-| 401407 Manufacturing management | `Manufacturing.Inventory` |
+| 401407 Manufacturing management | `Manufacturing.Inventory`, `Manufacturing.Inventory.Defs` |
 | 401408 Manufacturing processes and technologies (excl. textiles) | `Manufacturing.Casting`, `Manufacturing.Casting.Defs` |
 | 401409 Manufacturing safety and quality | `Manufacturing.Quality`, `Manufacturing.Quality.Defs` |
 | 401410 Microtechnology | `Manufacturing.Lithography`, `Manufacturing.Lithography.Defs` |
@@ -289,7 +289,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics`, `Mechanical.NoiseExposure`, `Mechanical.NoiseExposure.Defs` |
-| 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Linear` |
+| 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Forced.Defs`, `Mechanical.Vibration.Linear` |
 | 401703 Energy generation, conversion and storage (excl. chemical and electrical) | `Mechanical.Thermal.Engine`, `Mechanical.Thermal.Rankine`, `Mechanical.Thermal.Refrigeration`, `Mechanical.Wind.Betz` |
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
@@ -304,8 +304,8 @@ The names and codes come from Australian and New Zealand Standard Research Class
 |---|---|
 | 401801 Micro- and nanosystems | `Nanotechnology.MassSensor`, `Nanotechnology.MassSensor.Defs` |
 | 401802 Molecular and organic electronics | `Nanotechnology.Landauer`, `Nanotechnology.Landauer.Defs` |
-| 401803 Nanoelectromechanical systems | `Nanotechnology.Cantilever` |
-| 401804 Nanoelectronics | `Nanotechnology.Box`, `Nanotechnology.Box.Defs`, `Nanotechnology.CoulombBlockade` |
+| 401803 Nanoelectromechanical systems | `Nanotechnology.Cantilever`, `Nanotechnology.Cantilever.Defs` |
+| 401804 Nanoelectronics | `Nanotechnology.Box`, `Nanotechnology.Box.Defs`, `Nanotechnology.CoulombBlockade`, `Nanotechnology.CoulombBlockade.Defs` |
 | 401805 Nanofabrication, growth and self assembly | `Nanotechnology.AtomicLayer`, `Nanotechnology.Deposition`, `Nanotechnology.Deposition.Defs` |
 | 401806 Nanomanufacturing | `Nanotechnology.ChipYield` |
 | 401807 Nanomaterials | `Nanotechnology.Laplace`, `Nanotechnology.Laplace.Defs`, `Nanotechnology.SizeEffects` |
@@ -318,12 +318,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401901 Electrometallurgy | `Resources.Electrowinning` |
+| 401901 Electrometallurgy | `Resources.Electrowinning`, `Resources.Electrowinning.Defs` |
 | 401902 Geomechanics and resources geotechnical engineering | `Resources.Geomechanics.Slope`, `Resources.Geomechanics.Slope.Defs` |
 | 401903 Hydrometallurgy | `Resources.Washing`, `Resources.Washing.Defs` |
 | 401904 Mineral processing/beneficiation | `Resources.Mining.Balance` |
 | 401905 Mining engineering | `Resources.Mining.Cutoff`, `Resources.Mining.Cutoff.Defs` |
-| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.Containment.Defs`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreCooling.Defs`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.CriticalitySafety.Defs`, `Resources.Nuclear.Decay`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.DoseLimits.Defs`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.Guide22`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Multiplication.Defs`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PressureEquipment.Defs`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Validation.Defs`, `Resources.Nuclear.Xenon` |
+| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.Containment.Defs`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreCooling.Defs`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.CriticalitySafety.Defs`, `Resources.Nuclear.Decay`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.DoseLimits.Defs`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.Guide22`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Multiplication.Defs`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PressureEquipment.Defs`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.SteamGenerator.Defs`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Validation.Defs`, `Resources.Nuclear.Xenon` |
 | 401907 Petroleum and reservoir engineering | `Resources.Petroleum.Inflow` |
 | 401908 Pyrometallurgy | `Resources.Ellingham`, `Resources.Ellingham.Defs` |
 | 401999 Resources engineering and extractive metallurgy not elsewhere classified | `Resources.Blending` |
@@ -341,11 +341,11 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 310601 Biocatalysis and enzyme technology | `IndustrialBiotech.EnzymeKinetics`, `IndustrialBiotech.EnzymeStability` |
+| 310601 Biocatalysis and enzyme technology | `IndustrialBiotech.EnzymeKinetics`, `IndustrialBiotech.EnzymeKinetics.Defs`, `IndustrialBiotech.EnzymeStability` |
 | 310602 Bioprocessing, bioproduction and bioproducts | `IndustrialBiotech.Aeration`, `IndustrialBiotech.Aeration.Defs`, `IndustrialBiotech.ColumnCapacity`, `IndustrialBiotech.ColumnCapacity.Defs`, `IndustrialBiotech.Diafiltration`, `IndustrialBiotech.Recovery`, `IndustrialBiotech.YieldBalance`, `IndustrialBiotech.YieldBalance.Defs` |
 | 310603 Fermentation | `IndustrialBiotech.Growth` |
 | 310604 Industrial biotechnology diagnostics (incl. biosensors) | `IndustrialBiotech.Biosensor`, `IndustrialBiotech.Biosensor.Defs` |
-| 310605 Industrial microbiology (incl. biofeedstocks) | `IndustrialBiotech.Monod` |
+| 310605 Industrial microbiology (incl. biofeedstocks) | `IndustrialBiotech.Monod`, `IndustrialBiotech.Monod.Defs` |
 | 310606 Industrial molecular engineering of nucleic acids and proteins | `IndustrialBiotech.PCR`, `IndustrialBiotech.PCR.Defs` |
 | 310607 Nanobiotechnology | `IndustrialBiotech.Nanocarrier`, `IndustrialBiotech.Nanocarrier.Defs` |
 | 310699 Industrial biotechnology not elsewhere classified | `IndustrialBiotech.Fermenter`, `IndustrialBiotech.Fermenter.Defs`, `IndustrialBiotech.Sterilization`, `IndustrialBiotech.Sterilization.Defs` |
@@ -388,4 +388,4 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 410304 Environmental biotechnology diagnostics (incl. biosensors) | `EnvironmentalBiotech.Detection`, `EnvironmentalBiotech.Detection.Defs` |
 | 410305 Environmental marine biotechnology | `EnvironmentalBiotech.LightDepth` |
 | 410306 Environmental nanotechnology and nanometrology | `EnvironmentalBiotech.NanoDiffusion` |
-| 410399 Environmental biotechnology not elsewhere classified | `EnvironmentalBiotech.Chemostat`, `EnvironmentalBiotech.Compost` |
+| 410399 Environmental biotechnology not elsewhere classified | `EnvironmentalBiotech.Chemostat`, `EnvironmentalBiotech.Chemostat.Defs`, `EnvironmentalBiotech.Compost` |

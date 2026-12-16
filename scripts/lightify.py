@@ -2,6 +2,7 @@
 """Make checker modules light (docs/organization.md, "Light checkers"), as far as it goes alone.
 
     python3 scripts/lightify.py Englib.Cert.Field.Checker ...   # one or more checker modules
+    python3 scripts/lightify.py --model Englib.Core.Interval ...  # split models only
 
 For each checker:
 
@@ -21,8 +22,9 @@ For each checker:
    `docs/organization.md` describes. A model split that compiled is kept (it does no harm, and
    helps the next attempt). A `Defs` that exists is used as it is: delete it to split again.
 
-It builds with `lake build`, so the modules a checker imports must be built first. It never
-touches `Core`: a checker that needs a `Core` module that is not light is reported.
+It builds with `lake build`, so the modules a checker imports must be built first. `Core`
+modules are split like models (a model's `Defs` imports the `Defs` of the `Core` modules it
+needs).
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from light import heavy_reason
+from light import heavy_reason, imports
 
 ROOT = Path(__file__).resolve().parent.parent
 STRUCT = ("namespace", "end ", "open ", "variable", "section", "universe", "noncomputable section",
@@ -192,14 +194,17 @@ def generic_defs(chunks: list[list[str]], kinds: list[str]) -> dict[int, tuple[s
             if var and (m or inst) and re.search(rf"(?<![\w.]){re.escape(var[0])}(?![\w'])",
                                                  code):
                 out[i] = (m.group(1) if m else "", *var)
+            elif m and (SUM.search(code) or re.search(r"\|[^|\n]+\|", code)):
+                out[i] = (m.group(1), "", 0)   # over `ℚ`, but needs a translated copy
     return out
 
 
-SUM = re.compile(r"∑ (\w+)(?: : Fin \w+| ∈ (?:Finset\.)?range (\w+|\([^()]*\)))?, ")
+SUM = re.compile(r"([∑∏]) (\w+)(?: : Fin \w+| ∈ (?:Finset\.)?range (\w+|\([^()]*\)))?, ")
 
 
 def sums_to_lists(text: str) -> str:
-    """`∑ i, e` (over `Fin n`) as `(List.ofFn fun i => e).sum`, which core Lean computes; `e`
+    """`∑ i, e` (over `Fin n`) as `(List.ofFn fun i => e).sum` (`∏`: `.prod`), which core Lean
+    computes; `e`
     runs to the first unmatched closing bracket or the end of the line."""
     while (m := SUM.search(text)):
         depth, j = 0, m.end()
@@ -213,9 +218,9 @@ def sums_to_lists(text: str) -> str:
                 depth -= 1
             j += 1
         body = text[m.end():j].rstrip()
-        i, n = m.group(1), m.group(2)
-        new = (f"(List.ofFn fun {i} => {body}).sum" if n is None else
-               f"(List.ofFn fun (j : Fin {n}) => (fun {i} : Nat => {body}) j).sum")
+        op, i, n = ("sum" if m.group(1) == "∑" else "prod"), m.group(2), m.group(3)
+        new = (f"(List.ofFn fun {i} => {body}).{op}" if n is None else
+               f"(List.ofFn fun (j : Fin {n}) => (fun {i} : Nat => {body}) j).{op}")
         text = text[:m.start()] + new + text[j:]
     return text
 
@@ -270,17 +275,23 @@ def note_q(chunk: list[str], name: str) -> list[str]:
     return chunk
 
 
-def brackets_to_core(text: str) -> str:
+def floors_to_core(text: str) -> str:
+    """`⌊x⌋` and `⌈x⌉` only (the same as Mathlib's by `rfl`), for definitions over `ℚ` that move
+    to `Defs` as they are."""
+    return brackets_to_core(text, abs_too=False)
+
+
+def brackets_to_core(text: str, abs_too: bool = True) -> str:
     """Mathlib's `⌊x⌋`, `⌈x⌉` and `|x|` on `ℚ` in core Lean's words: `x.floor` (the same by
     `rfl`), `-(-x).floor` (Mathlib's ceiling, by `rfl`) and `x.abs` (`Rat.abs_eq_abs`)."""
-    for op, cl, fmt in (("⌊", "⌋", "({}).floor"), ("⌈", "⌉", "-(-({})).floor")):
+    for op, cl, fmt in (("⌊", "⌋", "({}).floor"), ("⌈", "⌉", "(-(-({})).floor)")):
         while op in text:
             a = text.index(op)
             b = text.find(cl, a)
             if b < 0:
                 break
             text = text[:a] + fmt.format(text[a + 1:b]) + text[b + 1:]
-    return re.sub(r"\|([^|\n]+)\|", r"(\1).abs", text)
+    return re.sub(r"\|([^|\n]+)\|", r"(\1).abs", text) if abs_too else text
 
 
 def rename(line: str, renames: dict[str, str]) -> str:
@@ -292,7 +303,7 @@ def rename(line: str, renames: dict[str, str]) -> str:
 
 def is_domain_model(mod: str) -> bool:
     top = mod.split(".")[1]
-    return top not in ("Core", "Cert", "Run")
+    return top not in ("Cert", "Run")
 
 
 def split_model(mod: str, done: dict[str, bool]) -> bool:
@@ -314,7 +325,7 @@ def split_model(mod: str, done: dict[str, bool]) -> bool:
     header, body = split_header(original)
     field = re.search(r"## Field\n\nANZSRC 2020 `(\d{6})`", header)
     title = re.search(r"/-!\n# ([^\n]*)", header)
-    if not field or not title:
+    if not title or (not field and mod.split(".")[1] != "Core"):
         print(f"  {mod}: no title or field in its docstring, not split")
         return False
     # imports of Defs: the light ones, and the Defs of the models it imports
@@ -337,11 +348,11 @@ def split_model(mod: str, done: dict[str, bool]) -> bool:
 
 {wrap(f"The definitions of `{mod}` (see there for what they mean), without its theorems, so "
       "that the checker runs them without Mathlib.")}
-
+{f"""
 ## Field
 
 ANZSRC 2020 `{field.group(1)}`
--/
+""" if field else ""}-/
 
 """
     renames = {name: name + "Q" for name, _, _ in generic.values() if name}
@@ -349,16 +360,27 @@ ANZSRC 2020 `{field.group(1)}`
     for i, c in enumerate(chunks):
         if i in generic:
             kvar = generic[i][1]
-            c = [re.sub(rf"(?<![\w.]){re.escape(kvar)}(?![\w])", "Rat", x) for x in c]
+            if kvar:
+                c = [re.sub(rf"(?<![\w.]){re.escape(kvar)}(?![\w])", "Rat", x) for x in c]
             c = [re.sub(r"\s*\[[A-Z]\w* Rat\]", "", x) for x in c]
             c = sums_to_lists("\n".join(c)).split("\n")
             c = code_map(c, brackets_to_core, lambda x: x)
-        c = code_map(c, lambda x: rename(to_rat(x), renames), to_rat)
+        c = code_map(c, lambda x: rename(to_rat(x), renames).replace("Type*", "Type u"), to_rat)
+        if i not in generic:
+            c = code_map(c, floors_to_core, lambda x: x)
         if i in generic:
             c = note_q(c, generic[i][0]) if generic[i][0] else c
         defs_chunks.append(c)
     dpath = path_of(defs_mod)
     dpath.parent.mkdir(exist_ok=True)
+    if any("Type u" in x for c in defs_chunks for x in c):
+        defs_chunks.insert(0, ["universe u"])
+        defs_chunks.insert(1, [""])
+        chunks.insert(0, [""])
+        chunks.insert(0, [""])
+        kinds[0:0] = ["struct", "blank"]
+        generic = {i + 2: g for i, g in generic.items()}
+        in_defs = {i + 2 for i in in_defs}
     for _ in range(MAX_ROUNDS):
         text, owner = render(defs_header, defs_chunks,
                              lambda i: (i in in_defs) or (kinds[i] in ("struct", "blank")
@@ -396,7 +418,6 @@ ANZSRC 2020 `{field.group(1)}`
         print(f"  {mod}: no definition compiles without Mathlib")
         return False
     model_header = header.replace("module\n\n", f"module\n\npublic import {defs_mod}\n", 1)
-    model_chunks = [list(c) for c in chunks]
     moved_generic = [(i, g) for i, g in generic.items() if i in in_defs and g[0]]
     has_sums = any(SUM.search("\n".join(chunks[i])) for i, _ in moved_generic)
     if any(re.search(r"\|[^|\n]+\|", "\n".join(chunks[i])) for i, _ in moved_generic):
@@ -408,6 +429,35 @@ ANZSRC 2020 `{field.group(1)}`
             f"public import {defs_mod}\n",
             f"public import {defs_mod}\npublic import Mathlib.Algebra.BigOperators.Fin\n", 1)
     names = [n for _, (n, _, _) in moved_generic]
+    variant: dict[int, int] = {}
+    while True:
+        text, owner = model_text(model_header, chunks, in_defs, generic, moved_generic, names,
+                                 variant)
+        src.write_text(text, encoding="utf-8")
+        ok, errs = build(mod)
+        if ok:
+            break
+        bumped = False
+        for f, ln, _ in errs:
+            i = owner.get(ln)
+            if Path(f) == src.relative_to(ROOT) and i in variant and variant[i] < 2:
+                variant[i] += 1
+                bumped = True
+        if not bumped:
+            src.write_text(original, encoding="utf-8")
+            dpath.unlink()
+            first = errs[0][2][:80] if errs else "?"
+            print(f"  {mod}: the model does not compile after the split ({first}); restored")
+            return False
+    print(f"  {mod}: split, {len(in_defs)} definitions in Defs")
+    done[mod] = heavy_reason(defs_mod) is None
+    return done[mod]
+
+
+def model_text(model_header, chunks, in_defs, generic, moved_generic, names, variant):
+    """The model after the split: each translated definition followed by `xQ_eq`, proved by the
+    proof `variant[i]` (0: `rfl` or `simp only`, 1: `simp only`, 2: `simp only` then `rfl`)."""
+    model_chunks = [list(c) for c in chunks]
     for i, (name, kvar, _) in moved_generic:
         sig = signature(chunks[i], name)
         model_chunks[i] = c = list(chunks[i])
@@ -415,37 +465,30 @@ ANZSRC 2020 `{field.group(1)}`
         if sig is None:
             continue
         binders, args = sig
-        binders = re.sub(rf"(?<![\w.]){re.escape(kvar)}(?![\w])", "ℚ", binders)
+        if kvar:
+            binders = re.sub(rf"(?<![\w.]){re.escape(kvar)}(?![\w])", "ℚ", binders)
         binders = re.sub(r"\s*\[[A-Z]\w* ℚ\]", "", binders)
         body = "\n".join(chunks[i])
         used = [n for n in names if n != name and re.search(rf"(?<![\w.']){re.escape(n)}(?![\w'])",
                                                            body.split(":=", 1)[-1])]
         rw = [f"{name}Q", name] + [f"{n}Q_eq" for n in used]
-        if SUM.search(body):
-            rw.append("Fin.sum_ofFn")
-            if "range" in body:
-                rw.append("Finset.sum_range")
+        for op in ("sum", "prod"):
+            if re.search("∑" if op == "sum" else "∏", body) and SUM.search(body):
+                rw.append(f"Fin.{op}_ofFn")
+                if re.search(r"[∑∏] \w+ ∈ (?:Finset\.)?range", body):
+                    rw.append(f"Finset.{op}_range")
         if re.search(r"\|[^|\n]+\|", body):
             rw.append("Rat.abs_eq_abs")
-        proof = "rfl" if len(rw) == 2 else f"by simp only [{', '.join(rw)}]"
+        variant.setdefault(i, 0)
+        simp = f"by simp only [{', '.join(rw)}]"
+        proof = [("rfl" if len(rw) == 2 else simp), simp, simp + "; rfl"][variant[i]]
         app = f"{name}Q{args} = {name}{args}"
         c += ["", f"/-- The checker's `{short}Q` (over `ℚ`, in `Defs`) is `{short}`. -/",
               f"theorem {name}Q_eq{binders} :",
               *([f"    {app} := {proof}"] if len(f"    {app} := {proof}") <= 100
                 else [f"    {app} :=", f"  {proof}"])]
-    text, _ = render(model_header, model_chunks,
-                     lambda i: i not in in_defs or i in generic)  # generic: kept, with a copy
-    src.write_text(text, encoding="utf-8")
-    ok, errs = build(mod)
-    if not ok:
-        src.write_text(original, encoding="utf-8")
-        dpath.unlink()
-        first = errs[0][2][:80] if errs else "?"
-        print(f"  {mod}: the model does not compile after the split ({first}); restored")
-        return False
-    print(f"  {mod}: split, {len(in_defs)} definitions in Defs")
-    done[mod] = heavy_reason(defs_mod) is None
-    return done[mod]
+    return render(model_header, model_chunks,
+                  lambda i: i not in in_defs or i in generic)  # generic: kept, with a copy
 
 
 def q_renames(model: str) -> dict[str, str]:
@@ -493,23 +536,35 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
     src = path_of(cert)
     original = src.read_text(encoding="utf-8")
     header, body = split_header(original)
-    models = []
+    models, dropped = [], []
     for imp in re.findall(r"^public import (Englib\.[\w.]+)$", header, re.M):
         if heavy_reason(imp) is None:
             continue
         if not is_domain_model(imp):
             print(f"  not light: imports {imp} ({heavy_reason(imp)})")
             return False
-        if not split_model(imp, done):
-            print(f"  not light: {imp} could not be split")
-            return False
-        models.append(imp)
+        if split_model(imp, done):
+            models.append(imp)
+        else:   # nothing to run in it (a model over `ℝ`): only `Meaning` may need it
+            dropped.append(imp)
     new_header = header
     for m in models:
         new_header = new_header.replace(f"public import {m}\n", f"public import {m}.Defs\n")
+    for m in dropped:
+        new_header = new_header.replace(f"public import {m}\n", "")
     renames: dict[str, str] = {}
     structs: set[str] = set()
+    reached: set[str] = set()
+
+    def walk(x: str) -> None:   # the models whose `Defs` the checker reaches
+        if x in reached or not x.startswith("Englib."):
+            return
+        reached.add(x)
+        for i in imports(x):
+            walk(i)
     for m in models:
+        walk(m + ".Defs")
+    for m in sorted({x[:-len(".Defs")] for x in reached if x.endswith(".Defs")} | set(models)):
         renames |= q_renames(m)
         for f in (path_of(m), path_of(m + ".Defs")):
             if f.exists():
@@ -520,7 +575,8 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
     for ns in re.findall(r"^namespace ([\w.]+)$", body, re.M):   # names seen from inside
         parts = ns.split(".")
         opened |= {".".join(parts[:k]) for k in range(1, len(parts) + 1)}
-    chunks = [code_map(c, lambda x: checker_rename(to_rat(x), renames, opened, structs), to_rat)
+    chunks = [code_map(c, lambda x: brackets_to_core(
+                  checker_rename(to_rat(x), renames, opened, structs)), to_rat)
               for c in chunks_of(body)]
     orig_chunks = chunks_of(body)
     kinds = [kind_of(c) for c in chunks]
@@ -571,7 +627,8 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
         print("  not light: too many rounds")
         return False
     if moved:
-        if not write_meaning(cert, header, orig_chunks, kinds, moved, models):
+        if not write_meaning(cert, header, orig_chunks, kinds, moved, models + dropped,
+                             renames):
             src.write_text(original, encoding="utf-8")
             return False
     heavy_reason.cache_clear()
@@ -583,8 +640,76 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
     return True
 
 
-def write_meaning(cert, header, chunks, kinds, moved, models) -> bool:
-    """Write `cert.Meaning` with the moved theorems; whether it compiles."""
+def q_fields(text: str, renames: dict[str, str]) -> dict[str, dict[str, list[str]]]:
+    """For each structure of a checker, its fields whose type uses a copy over `Rat` (`xQ`),
+    directly or through a definition of the checker, with the names `simp only` needs to state
+    them with the model's names: the checker's definitions to unfold and the `xQ_eq` theorems."""
+    q_of = {v.split(".")[-1]: v for v in renames.values()}
+
+    def uses(t: str) -> list[str]:
+        return [q for q in q_of if re.search(rf"(?<![\w']){re.escape(q)}(?![\w'])", t)]
+
+    defs = {}
+    for m in re.finditer(r"^def (\w+)[^\n]*\n((?:  [^\n]*\n)*)", text, re.M):
+        found = uses(m.group(0))
+        if found:
+            defs[m.group(1)] = found
+    out: dict[str, dict[str, list[str]]] = {}
+    for m in re.finditer(r"^structure (\w+)[^\n]*where\n((?:(?:  [^\n]*)?\n)*)", text, re.M):
+        field, types = None, {}
+        for line in m.group(2).split("\n"):
+            f = re.match(r"^  (\w+) : ", line)
+            if f:
+                field = f.group(1)
+                types[field] = ""
+            if field:
+                types[field] += line + "\n"
+        for field, t in types.items():
+            unfold = [d for d in defs if re.search(rf"\b{d}\b", t)]
+            qs = sorted(set(uses(t)) | {q for d in unfold for q in defs[d]})
+            if qs:
+                out.setdefault(m.group(1), {})[field] = unfold + [q_of[q] + "_eq" for q in qs]
+    return out
+
+
+def bridge(text: str, fields: dict[str, dict[str, list[str]]]) -> str:
+    """A theorem whose proof uses fields stated with `xQ`: restate them with the model's names
+    first (`have h := V.ok; simp only [xQ_eq] at h`), then run the proof on those."""
+    binders = re.findall(r"\((\w+) : (\w+)\)", text)
+    a = text.find(" :=")
+    if a < 0:
+        return text
+    stmt, proof = text[:a], text[a + 3:].lstrip(" ")
+    haves = []
+    for v, st in binders:
+        for f, lemmas in sorted(fields.get(st, {}).items()):
+            if re.search(rf"\b{v}\.{f}\b", proof):
+                h = f"h_{v}_{f}"
+                haves += [f"  have {h} := {v}.{f}", f"  simp only [{', '.join(lemmas)}] at {h}"]
+                proof = re.sub(rf"\b{v}\.{f}\b", h, proof)
+    if not haves:
+        return text
+    if proof.startswith("by"):
+        rest = proof[2:].lstrip(" ")
+        body = rest[1:] if rest.startswith("\n") else "  " + rest
+    else:
+        body = "  exact " + proof.lstrip("\n").lstrip()
+    return stmt + " := by\n" + "\n".join(haves) + "\n" + body
+
+
+def write_meaning(cert, header, chunks, kinds, moved, models, renames=None) -> bool:
+    """Write `cert.Meaning` with the moved theorems; whether it compiles. If it does not, try
+    again with the proofs reading the checker's fields through the `xQ_eq` theorems."""
+    if write_meaning1(cert, header, chunks, kinds, moved, models, None):
+        return True
+    if not renames:
+        return False
+    fields = q_fields(path_of(cert).read_text(encoding="utf-8"), renames)
+    return write_meaning1(cert, header, chunks, kinds, moved, models, fields)
+
+
+def write_meaning1(cert, header, chunks, kinds, moved, models, bridged) -> bool:
+    """One try of `write_meaning`."""
     meaning = cert + ".Meaning"
     title = re.search(r"/-!\n# ([^\n]*)", header).group(1).replace(" (JSON)", "")
     names = []
@@ -611,10 +736,12 @@ def write_meaning(cert, header, chunks, kinds, moved, models) -> bool:
         elif line.startswith("end ") and stack and line.split()[1] == stack[-1]:
             stack.pop()
         if i in moved:
-            body_parts.append((".".join(stack), "\n".join(c)))
+            text = "\n".join(c)
+            body_parts.append((".".join(stack), bridge(text, bridged) if bridged else text))
     out = []
+    inner = "".join(f"{o}\n" for o in opens if not o.split()[1].startswith("Englib"))
     for nsname, text in body_parts:
-        out.append(f"namespace {nsname}\n\n{text}\n\nend {nsname}" if nsname else text)
+        out.append(f"namespace {nsname}\n\n{inner}\n{text}\n\nend {nsname}" if nsname else text)
     content = (HEADER + "".join(f"public import {i}\n" for i in imports)).rstrip("\n") + f"""
 
 /-!
@@ -630,14 +757,16 @@ def write_meaning(cert, header, chunks, kinds, moved, models) -> bool:
 
 {SECTION}
 
-""" + "".join(f"{o}\n" for o in opens) + "\n" + "\n\n".join(out) + "\n"
+""" + "".join(f"{o}\n" for o in opens if o.split()[1].startswith("Englib")) + "\n" + \
+        "\n\n".join(out) + "\n"
     path = path_of(meaning)
     path.parent.mkdir(exist_ok=True)
     path.write_text(content, encoding="utf-8")
     ok, errs = build(meaning)
     if not ok:
         path.unlink()
-        print(f"  not light: Meaning does not compile ({errs[0][2][:80] if errs else '?'})")
+        print(f"  Meaning does not compile ({errs[0][2][:80] if errs else '?'})"
+              + (", even with the fields restated" if bridged else ""))
         return False
     # point the checker's docstring to the moved theorems
     src = path_of(cert)
@@ -662,6 +791,10 @@ def write_meaning(cert, header, chunks, kinds, moved, models) -> bool:
 def main() -> int:
     done: dict[str, bool] = {}
     bad = 0
+    if sys.argv[1:2] == ["--model"]:   # split models (Core ones too) without a checker
+        for mod in sys.argv[2:]:
+            print(f"{mod}: {'split' if split_model(mod, done) else 'not split'}")
+        return 0
     for cert in sys.argv[1:]:
         try:
             if not lightify(cert, done):

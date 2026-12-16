@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Modes.Combination.Defs
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.FieldSimp
@@ -137,18 +138,6 @@ end
 /-- `coef`, from exact to real numbers. -/
 theorem cast_coef (ζ β : ℚ) : ((coef ζ β : ℚ) : ℝ) = coef (ζ : ℝ) (β : ℝ) := by
   simp [coef, den]
-
-/-- The scale of the rational bounds of `√β`: `√β` is bracketed within `1 / (den β · scale)`. -/
-def sqrtScale : ℕ := 10 ^ 12
-
-/-- The denominator to which the bounds of `ρ` are rounded outward. -/
-def rhoDenominator : ℕ := 10 ^ 12
-
-/-- A rational lower bound of `√β`, and an upper one (`Nat.sqrt` of `β` scaled). -/
-def sqrtBounds (β : ℚ) : ℚ × ℚ :=
-  let b := β.den * sqrtScale
-  let m := Nat.sqrt (β.num.toNat * β.den * sqrtScale ^ 2)
-  ((m : ℚ) / b, ((m + 1 : ℕ) : ℚ) / b)
 
 /-- A lower bound of `ρ ζ β`: `coef · s₁` rounded down, when `s₁ ≤ √β` is checked, else `0`. -/
 def rhoLo (ζ β : ℚ) : ℚ :=

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.ODE.Path.Defs
 public import Englib.Core.ODE.Coord
 
 /-!
@@ -54,10 +55,6 @@ namespace ODEPath
 open ODECheck ODECoord
 
 variable {n : ℕ}
-
-/-- The bend of the parabola part of the path: `2 y0 + 2 y1 − 4 ym` (`0` when `ym` is the middle
-of the line). -/
-def bend (y0 ym y1 : Fin n → ℚ) : Fin n → ℚ := fun j => 2 * y0 j + 2 * y1 j - 4 * ym j
 
 /-- Where `t` lies in the step, from `0` at `a` to `1` at `b`. -/
 noncomputable def frac (a b : ℚ) (t : ℝ) : ℝ := (t - a) / ((b : ℝ) - a)
@@ -112,10 +109,6 @@ lemma path_end {a b : ℚ} (hab : a < b) (y0 ym yc y1 : Fin n → ℚ) :
     have : (a : ℝ) < b := by exact_mod_cast hab
     linarith
   funext j; simp [path, cub, frac, toRv, div_self hh]
-
-/-- The cubic term stays within `1/10` of 0 on the step (its true largest size is `√3/18`, about
-0.096). -/
-def cubMax : ℚ := 1 / 10
 
 /-- A low bound of the path on the step, minus `r`: the lower end, minus a quarter of the bend
 when the path bends up (it can then dip below its ends), minus `cubMax` times the cubic part. -/

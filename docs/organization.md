@@ -47,7 +47,10 @@ definition that does not compile without Mathlib stays in the model, a checker t
 not moves to `Meaning`. A definition over any field gets a copy over `Rat` (`∑` as a sum of
 `List.ofFn`, `⌊x⌋`, `⌈x⌉`, `|x|` in core Lean's words) and a theorem `xQ_eq` proving them equal,
 so a copy that says something else fails to build. A checker it cannot make light is left as it
-was, with the reason; those, and `Core`, are done by hand.
+was, with the reason; those are done by hand. A checker that only uses a model over `ℝ` in its
+theorems stops importing it (they move to `Meaning`); a theorem that reads a field stated with a
+copy restates it with the model's names first (`simp only [xQ_eq]`). `--model` splits a module
+alone (`Core` ones too); `scripts/wrap_lean.py` wraps the lines it makes too long.
 
 Namespaces follow the objects (`Englib.Mesh`, `Englib.StateSpace`,
 `Englib.LinearVibration`), not the folders, as in Mathlib: moving a file

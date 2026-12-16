@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Credibility.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Tactic.Linarith
@@ -78,33 +79,6 @@ namespace Englib
 
 namespace Credibility
 
-/-- Highest maturity level: `3` (Oberkampf and Roy 2010, Table 15.1). -/
-def maxLevel : ℚ := 3
-
-/-- A score is on the scale: between `0` and `3`, a whole number of tenths (Section 15.2.2). -/
-def InScale (s : ℚ) : Prop := 0 ≤ s ∧ s ≤ maxLevel ∧ (s * 10).den = 1
-
-instance (s : ℚ) : Decidable (InScale s) := by unfold InScale; infer_instance
-
-/-- The colours of Table 15.4. -/
-inductive Colour where
-  /-- The assessment meets or exceeds the requirement. -/
-  | green
-  /-- Short by one level or less. -/
-  | yellow
-  /-- Short by two levels or less. -/
-  | pink
-  /-- Short by three levels or less. -/
-  | red
-  deriving DecidableEq, Repr
-
-/-- The colour of an element from its assessed and required scores (Table 15.4). -/
-def colour (assessed required : ℚ) : Colour :=
-  if required ≤ assessed then .green
-  else if required - assessed ≤ 1 then .yellow
-  else if required - assessed ≤ 2 then .pink
-  else .red
-
 /-- **Green exactly when the assessment meets the requirement.** -/
 theorem colour_green_iff (a r : ℚ) : colour a r = .green ↔ r ≤ a := by
   unfold colour
@@ -116,10 +90,6 @@ theorem shortfall_le_three {a r : ℚ} (ha : InScale a) (hr : InScale r) : r - a
   have := hr.2.1
   simp only [maxLevel] at *
   linarith
-
-/-- The aggregation triple `[min, mean, max]` of nonempty scores (Eq. (15.1)). -/
-def triple (s : List ℚ) : ℚ × ℚ × ℚ :=
-  (s.foldr min (s.headD 0), s.sum / s.length, s.foldr max (s.headD 0))
 
 lemma foldr_min_le : ∀ (s : List ℚ) (b : ℚ), ∀ x ∈ s, s.foldr min b ≤ x
   | [], _, _, h => by simp at h
@@ -166,15 +136,6 @@ theorem triple_ordered {s : List ℚ} (hs : s ≠ []) :
   · rw [mul_comm]; exact sum_le s _ (le_foldr_max s _)
 
 /-! ### NASA-STD-7009B factor levels -/
-
-/-- Highest level of the illustrative labelling of NASA-STD-7009B, Appendix E.2: `4`
-("gold-standard" evidence; `0` is "no supporting information"). A project may relabel. -/
-def nasaMaxLevel : ℕ := 4
-
-/-- The gap of a factor: how many levels the assessed level falls short of the threshold, `0`
-when it reaches it (NASA-STD-7009B, 4.3.8: the outcome includes "the gaps between the assessed
-levels and the thresholds"). -/
-def nasaGap (assessed threshold : ℕ) : ℕ := threshold - assessed
 
 /-- **No gap exactly when the assessed level reaches the threshold.** -/
 theorem nasaGap_eq_zero_iff (a t : ℕ) : nasaGap a t = 0 ↔ t ≤ a := by

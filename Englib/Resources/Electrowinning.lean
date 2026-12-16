@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Electrowinning.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -52,19 +53,28 @@ namespace Electrowinning
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Faraday constant (C/mol): Avogadro constant `6.02214076 × 10²³` times the elementary charge
-`1.602176634 × 10⁻¹⁹` C, both exact in the SI since 2019. -/
-def faraday : ℚ := 602214076 * 1602176634 / 10 ^ 13
-
 /-- Mass plated (g): efficiency `e`, current `I` (A), time `t` (s), molar mass `M` (g/mol), charge
 `z`, Faraday constant `F`. -/
 def mass (e I t M z F : K) : K := e * I * t * M / (z * F)
 
+/-- The checker's `massQ` (over `ℚ`, in `Defs`) is `mass`. -/
+theorem massQ_eq (e I t M z F : ℚ) :
+    massQ e I t M z F = mass e I t M z F := rfl
+
 /-- Time (s) to plate a mass `m`. -/
 def time (e I M z F m : K) : K := m * z * F / (e * I * M)
 
+/-- The checker's `timeQ` (over `ℚ`, in `Defs`) is `time`. -/
+theorem timeQ_eq (e I M z F m : ℚ) :
+    timeQ e I M z F m = time e I M z F m := rfl
+
 /-- Electrical energy per mass (J/g) at a cell voltage `U` (V). -/
 def energyPerMass (U e I t M z F : K) : K := U * I * t / mass e I t M z F
+
+/-- The checker's `energyPerMassQ` (over `ℚ`, in `Defs`) is `energyPerMass`. -/
+theorem energyPerMassQ_eq (U e I t M z F : ℚ) :
+    energyPerMassQ U e I t M z F = energyPerMass U e I t M z F :=
+  by simp only [energyPerMassQ, energyPerMass, massQ_eq]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Plating for that time gives the mass asked.** -/

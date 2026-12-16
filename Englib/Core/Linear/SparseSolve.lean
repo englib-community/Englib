@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Linear.SparseSolve.Defs
 public import Englib.Core.Linear.SparseCheck
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -106,9 +107,6 @@ end Sums
 
 /-! ### Sums of keyed whole numbers -/
 
-/-- The sum of `c · g k` over a list of pairs `(k, c)` with whole `c`. -/
-def ksum {α : Type} (g : α → ℚ) (l : List (α × ℤ)) : ℚ := (l.map fun t => (t.2 : ℚ) * g t.1).sum
-
 variable {α : Type}
 
 @[simp] theorem ksum_nil (g : α → ℚ) : ksum g [] = 0 := rfl
@@ -148,12 +146,6 @@ theorem ksum_foldl_mergeStep [DecidableEq α] (g : α → ℚ) (l acc : List (α
   simp [mergeRuns, ksum_foldl_mergeStep]
 
 /-! ### Positive forms -/
-
-/-- The value of `xᵢ xⱼ` at the position `(i, j)`. -/
-def pairVal (x : ℕ → ℚ) (k : ℕ × ℕ) : ℚ := x k.1 * x k.2
-
-/-- The value of `xₖ²` at the index `k`. -/
-def sqVal (x : ℕ → ℚ) (k : ℕ) : ℚ := x k * x k
 
 theorem ksum_canon (x : ℕ → ℚ) (T : List Entry) :
     ksum (pairVal x) (T.map canon) = ksum (pairVal x) T := by
@@ -202,13 +194,6 @@ theorem psdOk_sound {T : List Entry} (h : psdOk T = true) (x : ℕ → ℚ) :
   linarith
 
 /-! ### The matrix and the leftover -/
-
-/-- The quadratic form `Σᵢ xᵢ (K_num x)ᵢ` of the whole-number rows. -/
-def quad (K : Array Row) (x : ℕ → ℚ) : ℚ :=
-  ((List.range K.size).map fun i => x i * dotQ x (K.getD i [])).sum
-
-/-- The squared length `Σᵢ xᵢ²` over the first `n` entries. -/
-def sqn (n : ℕ) (x : ℕ → ℚ) : ℚ := ((List.range n).map fun i => x i * x i).sum
 
 @[simp] theorem dotQ_nil (x : ℕ → ℚ) : dotQ x [] = 0 := rfl
 
@@ -266,10 +251,6 @@ theorem quad_ge {K : Array Row} {cK m cL : ℤ} {L : List Row} (hL : 0 ≤ cL)
   linarith
 
 /-! ### The error of an answer -/
-
-/-- `u` solves the model `(K_num / dK) u = f`: every row gives its right-hand side. -/
-def Solves (K : Array Row) (dK : ℕ) (f u : ℕ → ℚ) : Prop :=
-  ∀ i < K.size, dotQ u (K.getD i []) / dK = f i
 
 /-- `dotQ` is linear in the vector. -/
 theorem dotQ_sub (l : Row) (x y : ℕ → ℚ) :
@@ -334,9 +315,6 @@ theorem error_sq_le {K : Array Row} {dK : ℕ} (hdK : 0 < dK) {μ : ℚ} (hμ : 
 /-- The matrix of the whole-number rows (entries in the same place added up). -/
 def toMatrix (K : Array Row) : Matrix (Fin K.size) (Fin K.size) ℚ :=
   Matrix.of fun i j => ((((K.getD i []).filter fun p => p.1 = j.val).map Prod.snd).sum : ℤ)
-
-/-- A vector on `Fin n`, extended by 0. -/
-def ext {n : ℕ} (y : Fin n → ℚ) (j : ℕ) : ℚ := if h : j < n then y ⟨j, h⟩ else 0
 
 theorem dotQ_ext {n : ℕ} (l : Row) (hl : ∀ p ∈ l, p.1 < n) (y : Fin n → ℚ) :
     dotQ (ext y) l =

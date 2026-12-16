@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Constants
-public import Englib.Resources.Electrowinning
+public import Englib.Core.Constants.Defs
+public import Englib.Resources.Electrowinning.Defs
 
 /-!
 # Electrowinning certificates (JSON)
@@ -62,32 +62,32 @@ structure ElectrowinningMassLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive charge number and the mass at least the claim. -/
-def ElectrowinningMassCheck (e I t M z m : ℚ) : Prop :=
-  0 < z ∧ m ≤ Electrowinning.mass e I t M z Constants.faraday
+def ElectrowinningMassCheck (e I t M z m : Rat) : Prop :=
+  0 < z ∧ m ≤ Electrowinning.massQ e I t M z Constants.faraday
 
-instance (e I t M z m : ℚ) : Decidable (ElectrowinningMassCheck e I t M z m) := by
+instance (e I t M z m : Rat) : Decidable (ElectrowinningMassCheck e I t M z m) := by
   unfold ElectrowinningMassCheck; infer_instance
 
 /-- A verified `electrowinning-mass` certificate. -/
 structure VerifiedElectrowinningMass where
   /-- Current efficiency. -/
-  e : ℚ
+  e : Rat
   /-- Current (A). -/
-  I : ℚ
+  I : Rat
   /-- Time (s). -/
-  t : ℚ
+  t : Rat
   /-- Molar mass (g/mol). -/
-  M : ℚ
+  M : Rat
   /-- Electrons per ion. -/
-  z : ℚ
+  z : Rat
   /-- Smallest mass claimed (g). -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
   ok : ElectrowinningMassCheck e I t M z m
 
 /-- **The cell plates at least the mass claimed.** -/
 theorem VerifiedElectrowinningMass.plates (V : VerifiedElectrowinningMass) :
-    V.m ≤ Electrowinning.mass V.e V.I V.t V.M V.z Constants.faraday :=
+    V.m ≤ Electrowinning.massQ V.e V.I V.t V.M V.z Constants.faraday :=
   V.ok.2
 
 /-- Validate a raw `electrowinning-mass` certificate. -/
@@ -107,7 +107,7 @@ def verifyElectrowinningMass (cert : ElectrowinningMassLit) :
     pure ⟨e, I, t, M, z, m, hok⟩
   else
     unless decide (0 < z) do throw "charge: must be positive"
-    let got := Electrowinning.mass e I t M z Constants.faraday
+    let got := Electrowinning.massQ e I t M z Constants.faraday
     throw s!"mass: {showShort got} g, less than the {showShort m} g claimed{beyondText got m}"
 
 /-- Parse a JSON string and `verifyElectrowinningMass` it. -/
@@ -131,7 +131,7 @@ open Englib.Run Englib.Cert
 def checkElectrowinningMass : KindCheck := .simple fun contents => do
   let V ← verifyElectrowinningMassJson contents
   pure ("plates",
-    s!"  ({showShort (Electrowinning.mass V.e V.I V.t V.M V.z Constants.faraday)} g; ",
+    s!"  ({showShort (Electrowinning.massQ V.e V.I V.t V.M V.z Constants.faraday)} g; ",
     ["the current efficiency measured for this cell: side reactions take the rest",
       "the whole current through the cathodes considered"])
 

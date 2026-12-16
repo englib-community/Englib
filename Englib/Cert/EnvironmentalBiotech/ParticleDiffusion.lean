@@ -6,9 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Constants
-public import Englib.EnvironmentalBiotech.NanoDiffusion
-public import Englib.Core.Elementary.Trig
+public import Englib.Core.Constants.Defs
+public import Englib.Core.Elementary.Trig.Defs
 
 /-!
 # Nanoparticle diffusion certificates (JSON)
@@ -31,7 +30,9 @@ Units: SI (K, Pa·s, m, m²/s).
 
 ## Main statements
 
-* `Cert.VerifiedParticleDiffusion.coeff_ge`: **the particle diffuses at least at the rate
+* `Cert.VerifiedParticleDiffusion.coeff_ge` (in
+  `Englib.Cert.EnvironmentalBiotech.ParticleDiffusion.Meaning`): **the particle diffuses at least at
+  the rate
   claimed**, and so does any smaller one.
 
 ## Tags
@@ -60,44 +61,25 @@ structure ParticleDiffusionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive data and `6 π η r D_min ≤ k_B T`, with `π` bounded above. -/
-def ParticleDiffusionCheck (T eta r Dmin : ℚ) : Prop :=
+def ParticleDiffusionCheck (T eta r Dmin : Rat) : Prop :=
   0 < T ∧ 0 < eta ∧ 0 < r ∧ 0 ≤ Dmin ∧
     6 * TrigBounds.piHi * eta * r * Dmin ≤ Constants.boltzmann * T
 
-instance (T eta r Dmin : ℚ) : Decidable (ParticleDiffusionCheck T eta r Dmin) := by
+instance (T eta r Dmin : Rat) : Decidable (ParticleDiffusionCheck T eta r Dmin) := by
   unfold ParticleDiffusionCheck; infer_instance
 
 /-- A verified `particle-diffusion` certificate. -/
 structure VerifiedParticleDiffusion where
   /-- Temperature (K). -/
-  T : ℚ
+  T : Rat
   /-- Viscosity of the liquid (Pa·s). -/
-  eta : ℚ
+  eta : Rat
   /-- Radius of the particle (m). -/
-  r : ℚ
+  r : Rat
   /-- Smallest diffusion coefficient claimed (m²/s). -/
-  Dmin : ℚ
+  Dmin : Rat
   /-- **Proof** of the check. -/
   ok : ParticleDiffusionCheck T eta r Dmin
-
-/-- **The particle diffuses at least at the rate claimed**, and so does any smaller one. -/
-theorem VerifiedParticleDiffusion.coeff_ge (V : VerifiedParticleDiffusion) {s : ℝ} (hs : 0 < s)
-    (h : s ≤ V.r) : (V.Dmin : ℝ) ≤ NanoDiffusion.coeff Constants.boltzmann V.T V.eta s := by
-  obtain ⟨hT, he, hr, hD, hc⟩ := V.ok
-  have hk' : (0 : ℝ) < (Constants.boltzmann : ℝ) := by exact_mod_cast Constants.pos.2.2.2.1
-  have hT' : (0 : ℝ) < V.T := by exact_mod_cast hT
-  have he' : (0 : ℝ) < V.eta := by exact_mod_cast he
-  have hD' : (0 : ℝ) ≤ V.Dmin := by exact_mod_cast hD
-  have hc' : 6 * (TrigBounds.piHi : ℝ) * V.eta * V.r * V.Dmin ≤ (Constants.boltzmann : ℝ) * V.T :=
-    by exact_mod_cast hc
-  have hpi := TrigBounds.lt_piHi
-  unfold NanoDiffusion.coeff
-  rw [le_div_iff₀ (by positivity)]
-  have hp0 := Real.pi_pos
-  have a1 : Real.pi * s ≤ (TrigBounds.piHi : ℝ) * V.r :=
-    mul_le_mul hpi.le h hs.le (by linarith)
-  have a2 := mul_le_mul_of_nonneg_left a1 (by positivity : (0 : ℝ) ≤ 6 * V.eta * V.Dmin)
-  nlinarith
 
 /-- Validate a raw `particle-diffusion` certificate. -/
 def verifyParticleDiffusion (cert : ParticleDiffusionLit) :

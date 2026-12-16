@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Heat.HeatExchanger
+public import Englib.FluidThermal.Heat.HeatExchanger.Defs
 
 /-!
 # Heat exchanger certificates (JSON)
@@ -26,7 +26,8 @@ A `heat-exchanger` certificate claims that at least `needed` heat passes between
 
 ## Main statements
 
-* `Cert.VerifiedHeatExchanger.needed_le_heat`: enough heat passes.
+* `Cert.VerifiedHeatExchanger.needed_le_heat` (in
+  `Englib.Cert.FluidThermal.Heat.HeatExchanger.Meaning`): enough heat passes.
 
 ## Implementation notes
 
@@ -79,20 +80,12 @@ structure VerifiedHeatExchanger where
   /-- The conditions of use. -/
   use : Validity.Point
   /-- The heat needed. -/
-  needed : ℚ
+  needed : Rat
   /-- The range check uses the values of the calculation. -/
   computed : ("hotFlow", exchanger.hotFlow) ∈ use ∧ ("coldFlow", exchanger.coldFlow) ∈ use ∧
     ("hot", exchanger.hot) ∈ use ∧ ("cold", exchanger.cold) ∈ use
   /-- **Proof** of the check, range included. -/
   ok : exchanger.Check tests use needed
-
-/-- **Enough heat**, for every conductance `G` at least the stated one. -/
-theorem VerifiedHeatExchanger.needed_le_heat (V : VerifiedHeatExchanger) {G : ℝ}
-    (hG : V.exchanger.conductance ≤ G) {h c : ℝ → ℝ}
-    (e : Exchange V.exchanger.arrangement V.exchanger.hotFlow V.exchanger.coldFlow G h c)
-    (hh : h 0 = V.exchanger.hot) (hc : c V.exchanger.arrangement.inlet = V.exchanger.cold) :
-    V.needed ≤ V.exchanger.hotFlow * (h 0 - h 1) :=
-  Exchanger.needed_le_heat V.ok hG e hh hc
 
 /-- Validate a raw heat exchanger certificate. -/
 def verifyHeatExchanger (c : HeatExchangerLit) : Except String VerifiedHeatExchanger := do

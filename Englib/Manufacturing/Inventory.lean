@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Inventory.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,6 +57,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Yearly cost: demand `D` (units/year), cost `S` per order, cost `H` per unit and year, order
 size `Q`. -/
 def cost (D S H Q : K) : K := D * S / Q + H * Q / 2
+
+/-- The checker's `costQ` (over `ℚ`, in `Defs`) is `cost`. -/
+theorem costQ_eq (D S H Q : ℚ) :
+    costQ D S H Q = cost D S H Q := rfl
 
 /-- **The economic order quantity has the lowest cost.** -/
 theorem cost_ge {D S H q Q : K} (hH : 0 < H) (hQ : 0 < Q)

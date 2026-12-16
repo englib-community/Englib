@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Modes.Defs
 public import Englib.Core.Structure.Stability
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -110,12 +111,6 @@ theorem out_of_band {K M Z : Matrix (Fin n) (Fin n) ℝ} (hZ : Z * M = 1) {a b :
   by_contra h
   rw [not_or, not_lt, not_lt] at h
   nlinarith [h.1, h.2]
-
-/-- The lower bound used for `π`, as a fraction. -/
-def piLo : ℚ := 3141592 / 1000000
-
-/-- The upper bound used for `π`, as a fraction. -/
-def piHi : ℚ := 3141593 / 1000000
 
 lemma piLo_lt : (piLo : ℝ) < Real.pi := by
   have := Real.pi_gt_d6

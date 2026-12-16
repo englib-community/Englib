@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Table.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Topology.Algebra.Order.Field
@@ -72,6 +73,10 @@ instance (pts : List (ℚ × ℚ)) : Decidable (Sorted pts) := by unfold Sorted;
 
 /-- The line through `(x0, y0)` and `(x1, y1)`, at `t`. -/
 def seg (x0 y0 x1 y1 : ℚ) (t : F) : F := y0 + (y1 - y0) * (t - x0) / (x1 - x0)
+
+/-- The checker's `segQ` (over `ℚ`, in `Defs`) is `seg`. -/
+theorem segQ_eq (x0 y0 x1 y1 : ℚ) (t : ℚ) :
+    segQ x0 y0 x1 y1 t = seg x0 y0 x1 y1 t := rfl
 
 /-- Linear interpolation in the table at `t`. -/
 def interp : List (ℚ × ℚ) → F → F
@@ -166,15 +171,6 @@ theorem rangeLo_le {pts : List (ℚ × ℚ)} (hs : Sorted pts) {a b t : F} (ha :
 /-- Upper end of `mem_range`. -/
 theorem le_rangeHi {pts : List (ℚ × ℚ)} (hs : Sorted pts) {a b t : F} (ha : a ≤ t) (hb : t ≤ b) :
     interp pts t ≤ rangeHi pts a b := (mem_range pts hs ha hb).2
-
-/-- The table covers `[a, b]`: its first `x` is at most `a`, its last `x` at least `b`. -/
-def covers (pts : List (ℚ × ℚ)) (a b : ℚ) : Bool :=
-  match pts.head?, pts.getLast? with
-  | some p, some q => decide (p.1 ≤ a ∧ b ≤ q.1)
-  | _, _ => false
-
-/-- Slope of the segment from `p` to `q`. -/
-def sl (p q : ℚ × ℚ) : ℚ := (q.2 - p.2) / (q.1 - p.1)
 
 /-- Every segment slope lies between `m` and `M`. -/
 def SlopesIn (m M : ℚ) (pts : List (ℚ × ℚ)) : Prop :=

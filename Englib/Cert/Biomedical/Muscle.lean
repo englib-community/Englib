@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.Biomechanics
 
 /-!
 # Muscle force certificates (JSON)
@@ -29,7 +28,8 @@ Units: N, one length unit for both distances.
 
 ## Main statements
 
-* `Cert.VerifiedMuscle.forces_le`: **every balance has a muscle force at most the claim**.
+* `Cert.VerifiedMuscle.forces_le` (in `Englib.Cert.Biomedical.Muscle.Meaning`): **every balance has
+  a muscle force at most the claim**.
 
 ## Tags
 
@@ -57,32 +57,24 @@ structure MuscleLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive muscle arm and `W b / a` at most the claim. -/
-def MuscleCheck (W a b Mmax : ℚ) : Prop :=
+def MuscleCheck (W a b Mmax : Rat) : Prop :=
   0 < a ∧ W * (b / a) ≤ Mmax
 
-instance (W a b Mmax : ℚ) : Decidable (MuscleCheck W a b Mmax) := by
+instance (W a b Mmax : Rat) : Decidable (MuscleCheck W a b Mmax) := by
   unfold MuscleCheck; infer_instance
 
 /-- A verified `muscle-force` certificate. -/
 structure VerifiedMuscle where
   /-- Weight held (N). -/
-  W : ℚ
+  W : Rat
   /-- Distance from the joint to the muscle. -/
-  a : ℚ
+  a : Rat
   /-- Distance from the joint to the weight. -/
-  b : ℚ
+  b : Rat
   /-- Largest muscle force claimed (N). -/
-  Mmax : ℚ
+  Mmax : Rat
   /-- **Proof** of the check. -/
   ok : MuscleCheck W a b Mmax
-
-/-- **Every balance has a muscle force at most the claim**, and a joint force at most the claim
-less the weight. -/
-theorem VerifiedMuscle.forces_le (V : VerifiedMuscle) {M J : ℚ}
-    (h : Biomechanics.IsHeld V.W V.a V.b M J) : M ≤ V.Mmax ∧ J ≤ V.Mmax - V.W := by
-  have hM := h.muscle V.ok.1.ne'
-  have hM' : M ≤ V.Mmax := hM ▸ V.ok.2
-  exact ⟨hM', by linarith [h.force]⟩
 
 /-- Validate a raw `muscle-force` certificate. -/
 def verifyMuscle (c : MuscleLit) : Except String VerifiedMuscle := do

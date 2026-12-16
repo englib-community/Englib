@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.Flight
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Rocket Δv certificates (JSON)
@@ -29,8 +28,10 @@ Units: one speed unit for `u` and `Δv`; one mass unit for both masses.
 
 ## Main statements
 
-* `Cert.VerifiedRocketDeltaV.dv_le`: **the speed gain is at least the claim**.
-* `Cert.VerifiedRocketDeltaV.gain`: every rocket obeying the rocket equation gains it.
+* `Cert.VerifiedRocketDeltaV.dv_le` (in `Englib.Cert.Aerospace.RocketDeltaV.Meaning`): **the speed
+  gain is at least the claim**.
+* `Cert.VerifiedRocketDeltaV.gain` (in `Englib.Cert.Aerospace.RocketDeltaV.Meaning`): every rocket
+  obeying the rocket equation gains it.
 
 ## Tags
 
@@ -59,46 +60,24 @@ structure RocketDeltaVLit where
 
 /-- The check: physical data and `e^(Δv / u) ≤ m₀ / m_f`, through an upper bound of the
 exponential. -/
-def RocketDeltaVCheck (u m0 mf dv : ℚ) : Prop :=
-  0 < u ∧ 0 < mf ∧ mf ≤ m0 ∧ ExpBounds.expHi (dv / u) ≤ m0 / mf
+def RocketDeltaVCheck (u m0 mf dv : Rat) : Prop :=
+  0 < u ∧ 0 < mf ∧ mf ≤ m0 ∧ ExpBounds.expHiQ (dv / u) ≤ m0 / mf
 
-instance (u m0 mf dv : ℚ) : Decidable (RocketDeltaVCheck u m0 mf dv) := by
+instance (u m0 mf dv : Rat) : Decidable (RocketDeltaVCheck u m0 mf dv) := by
   unfold RocketDeltaVCheck; infer_instance
 
 /-- A verified `rocket-delta-v` certificate. -/
 structure VerifiedRocketDeltaV where
   /-- Effective exhaust speed. -/
-  u : ℚ
+  u : Rat
   /-- Mass at ignition. -/
-  m0 : ℚ
+  m0 : Rat
   /-- Mass at burnout. -/
-  mf : ℚ
+  mf : Rat
   /-- Smallest speed gain claimed. -/
-  dv : ℚ
+  dv : Rat
   /-- **Proof** of the check. -/
   ok : RocketDeltaVCheck u m0 mf dv
-
-/-- **The speed gain is at least the claim**: `Δv ≤ u ln(m₀ / m_f)`. -/
-theorem VerifiedRocketDeltaV.dv_le (V : VerifiedRocketDeltaV) :
-    (V.dv : ℝ) ≤ V.u * Real.log (V.m0 / V.mf) := by
-  obtain ⟨hu, hm, hle, h⟩ := V.ok
-  have hu' : (0 : ℝ) < V.u := by exact_mod_cast hu
-  have hm' : (0 : ℝ) < V.mf := by exact_mod_cast hm
-  have hle' : (V.mf : ℝ) ≤ V.m0 := by exact_mod_cast hle
-  have e := ExpBounds.le_expHi (V.dv / V.u)
-  have h' : ((ExpBounds.expHi (V.dv / V.u) : ℚ) : ℝ) ≤ ((V.m0 / V.mf : ℚ) : ℝ) := by
-    exact_mod_cast h
-  push_cast at e h'
-  rw [mul_comm, ← div_le_iff₀ hu', Real.le_log_iff_exp_le (div_pos (by linarith) hm')]
-  exact e.trans h'
-
-/-- **Every rocket that obeys the rocket equation gains at least `Δv`** while its mass falls from
-`m₀` to `m_f`. -/
-theorem VerifiedRocketDeltaV.gain (V : VerifiedRocketDeltaV) {m m' v : ℝ → ℝ} {s t : ℝ}
-    (hr : Flight.IsRocket V.u m m' v) (hs : m s = V.m0) (ht : m t = V.mf) :
-    (V.dv : ℝ) ≤ v t - v s := by
-  rw [hr.speed_eq s t, hs, ht]
-  exact V.dv_le
 
 /-- Validate a raw `rocket-delta-v` certificate. -/
 def verifyRocketDeltaV (c : RocketDeltaVLit) : Except String VerifiedRocketDeltaV := do
@@ -116,7 +95,7 @@ def verifyRocketDeltaV (c : RocketDeltaVLit) : Except String VerifiedRocketDelta
     unless decide (0 < mf) do throw "finalMass: must be positive"
     unless decide (mf ≤ m0) do throw "initialMass: must be at least the final mass"
     throw s!"delta-v: the mass ratio {showShort (m0 / mf)} is below the \
-      {showShort (ExpBounds.expHi (dv / u))} needed for {showShort dv}. More propellant or a \
+      {showShort (ExpBounds.expHiQ (dv / u))} needed for {showShort dv}. More propellant or a \
       higher exhaust speed helps"
 
 /-- Parse a JSON string and `verifyRocketDeltaV` it. -/

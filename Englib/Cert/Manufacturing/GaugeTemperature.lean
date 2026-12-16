@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Precision
+public import Englib.Manufacturing.Precision.Defs
 
 /-!
 # Measurement temperature error certificates (JSON)
@@ -58,30 +58,31 @@ structure GaugeTemperatureLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the scale does not vanish and the error at most the tolerance. -/
-def GaugeTemperatureCheck (L aPart aScale dT tol : ℚ) : Prop :=
-  0 < 1 + aScale * dT ∧ |Precision.reading L aPart aScale dT - L| ≤ tol
+def GaugeTemperatureCheck (L aPart aScale dT tol : Rat) : Prop :=
+  0 < 1 + aScale * dT ∧ (Precision.readingQ L aPart aScale dT - L).abs ≤ tol
 
-instance (L aPart aScale dT tol : ℚ) : Decidable (GaugeTemperatureCheck L aPart aScale dT tol) := by
+instance (L aPart aScale dT tol : Rat) : Decidable
+    (GaugeTemperatureCheck L aPart aScale dT tol) := by
   unfold GaugeTemperatureCheck; infer_instance
 
 /-- A verified `gauge-temperature` certificate. -/
 structure VerifiedGaugeTemperature where
   /-- Length at the reference temperature (mm). -/
-  L : ℚ
+  L : Rat
   /-- Expansion coefficient of the part (1/K). -/
-  aPart : ℚ
+  aPart : Rat
   /-- Expansion coefficient of the scale (1/K). -/
-  aScale : ℚ
+  aScale : Rat
   /-- Temperature minus the reference (K). -/
-  dT : ℚ
+  dT : Rat
   /-- Largest error claimed (mm). -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
   ok : GaugeTemperatureCheck L aPart aScale dT tol
 
 /-- **The reading is within the tolerance claimed.** -/
 theorem VerifiedGaugeTemperature.within (V : VerifiedGaugeTemperature) :
-    |Precision.reading V.L V.aPart V.aScale V.dT - V.L| ≤ V.tol :=
+    (Precision.readingQ V.L V.aPart V.aScale V.dT - V.L).abs ≤ V.tol :=
   V.ok.2
 
 /-- Validate a raw `gauge-temperature` certificate. -/
@@ -100,7 +101,7 @@ def verifyGaugeTemperature (cert : GaugeTemperatureLit) :
     pure ⟨L, aPart, aScale, dT, tol, hok⟩
   else
     unless decide (0 < 1 + aScale * dT) do throw "scaleExpansion, offset: 1 + αs Δ must be positive"
-    throw s!"error: {showShort (Precision.reading L aPart aScale dT - L)} mm at {showShort dT} \
+    throw s!"error: {showShort (Precision.readingQ L aPart aScale dT - L)} mm at {showShort dT} \
       K from the reference, more than the {showShort tol} mm claimed"
 
 /-- Parse a JSON string and `verifyGaugeTemperature` it. -/
@@ -124,7 +125,7 @@ open Englib.Run Englib.Cert
 def checkGaugeTemperature : KindCheck := .simple fun contents => do
   let V ← verifyGaugeTemperatureJson contents
   pure ("within",
-    s!"  (error {showShort (Precision.reading V.L V.aPart V.aScale V.dT - V.L)} mm; ",
+    s!"  (error {showShort (Precision.readingQ V.L V.aPart V.aScale V.dT - V.L)} mm; ",
     ["part and scale at one uniform temperature; gradients add errors",
       "the reference temperature from the standard that applies"])
 

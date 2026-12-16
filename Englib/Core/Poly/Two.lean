@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Poly.Two.Defs
 public import Englib.Core.Poly
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -54,19 +55,10 @@ noncomputable def ev : List (List ℚ) → ℝ × ℝ → ℝ
   | [], _ => 0
   | q :: p, z => Poly.ev q z.2 + z.1 * ev p z
 
-/-- Sum. -/
-def add : List (List ℚ) → List (List ℚ) → List (List ℚ)
-  | [], q => q
-  | p, [] => p
-  | a :: p, b :: q => Poly.add a b :: add p q
-
 lemma ev_add : ∀ (p q : List (List ℚ)) (z : ℝ × ℝ), ev (add p q) z = ev p z + ev q z
   | [], q, z => by simp [add, ev]
   | a :: p, [], z => by simp [add, ev]
   | a :: p, b :: q, z => by simp only [add, ev, Poly.ev_add, ev_add p q z]; ring
-
-/-- A number times a polynomial. -/
-def smul (k : ℚ) (p : List (List ℚ)) : List (List ℚ) := p.map (Poly.smul k)
 
 lemma ev_smul (k : ℚ) : ∀ (p : List (List ℚ)) (z : ℝ × ℝ), ev (smul k p) z = k * ev p z
   | [], z => by simp [smul, ev]
@@ -74,9 +66,6 @@ lemma ev_smul (k : ℚ) : ∀ (p : List (List ℚ)) (z : ℝ × ℝ), ev (smul k
     have := ev_smul k p z
     simp only [smul, List.map_cons, ev, Poly.ev_smul] at this ⊢
     rw [this]; ring
-
-/-- A polynomial in `y` alone times `p`. -/
-def mulY (q : List ℚ) (p : List (List ℚ)) : List (List ℚ) := p.map (Poly.mul q)
 
 lemma ev_mulY (q : List ℚ) : ∀ (p : List (List ℚ)) (z : ℝ × ℝ),
     ev (mulY q p) z = Poly.ev q z.2 * ev p z
@@ -86,23 +75,10 @@ lemma ev_mulY (q : List ℚ) : ∀ (p : List (List ℚ)) (z : ℝ × ℝ),
     simp only [mulY, List.map_cons, ev, Poly.ev_mul] at this ⊢
     rw [this]; ring
 
-/-- Product. -/
-def mul : List (List ℚ) → List (List ℚ) → List (List ℚ)
-  | [], _ => []
-  | q :: p, r => add (mulY q r) ([] :: mul p r)
-
 lemma ev_mul : ∀ (p r : List (List ℚ)) (z : ℝ × ℝ), ev (mul p r) z = ev p z * ev r z
   | [], r, z => by simp [mul, ev]
   | q :: p, r, z => by
     simp only [mul, ev_add, ev_mulY, ev, Poly.ev, ev_mul p r z]; ring
-
-/-- Partial derivative in `x`: for `q + x p`, it is `p + x (dx p)`. -/
-def dx : List (List ℚ) → List (List ℚ)
-  | [] => []
-  | _ :: p => add p ([] :: dx p)
-
-/-- Partial derivative in `y`. -/
-def dy (p : List (List ℚ)) : List (List ℚ) := p.map Poly.deriv
 
 lemma continuous_ev : ∀ p : List (List ℚ), Continuous (ev p)
   | [] => (continuous_const (y := (0 : ℝ))).congr fun z => by simp [ev]
@@ -133,28 +109,15 @@ theorem hasFDerivAt_ev : ∀ (p : List (List ℚ)) (z : ℝ × ℝ),
     convert h using 1
     ext <;> simp [dx, dy, ev, ev_add, Poly.ev]; ring
 
-/-- The polynomial in `y` along the line `x = a`. -/
-def atX : List (List ℚ) → ℚ → List ℚ
-  | [], _ => []
-  | q :: p, a => Poly.add q (Poly.smul a (atX p a))
-
 lemma ev_atX : ∀ (p : List (List ℚ)) (a : ℚ) (y : ℝ), Poly.ev (atX p a) y = ev p ((a : ℝ), y)
   | [], a, y => by simp [atX, ev, Poly.ev]
   | q :: p, a, y => by
     simp only [atX, Poly.ev_add, Poly.ev_smul, ev_atX p a y, ev]
 
-/-- The polynomial in `x` along the line `y = b`. -/
-def atY : List (List ℚ) → ℚ → List ℚ
-  | [], _ => []
-  | q :: p, b => evQ q b :: atY p b
-
 lemma ev_atY : ∀ (p : List (List ℚ)) (b : ℚ) (x : ℝ), Poly.ev (atY p b) x = ev p (x, (b : ℝ))
   | [], b, x => by simp [atY, ev, Poly.ev]
   | q :: p, b, x => by
     simp only [atY, Poly.ev, ev_atY p b x, ev, cast_evQ]
-
-/-- Every coefficient is 0. -/
-def isZero (p : List (List ℚ)) : Bool := p.all fun q => q.all (· == 0)
 
 lemma ev_eq_zero_of_isZero1 : ∀ (q : List ℚ), (q.all (· == 0)) = true → ∀ y, Poly.ev q y = 0
   | [], _, y => by simp [Poly.ev]
@@ -175,9 +138,6 @@ lemma eq_of_isZero1 {q r : List ℚ} (h : (Poly.add q (Poly.smul (-1) r)).all (�
   push_cast at this
   linarith
 
-/-- The integral in `y` from `y₀` to `y₁` of each row: a polynomial in `x`. -/
-def rowInts (p : List (List ℚ)) (y₀ y₁ : ℚ) : List ℚ := p.map fun q => integralQ q y₀ y₁
-
 lemma integral_y : ∀ (p : List (List ℚ)) (y₀ y₁ : ℚ) (x : ℝ),
     ∫ y in (y₀ : ℝ)..y₁, ev p (x, y) = Poly.ev (rowInts p y₀ y₁) x
   | [], y₀, y₁, x => by simp [ev, rowInts, Poly.ev]
@@ -190,9 +150,6 @@ lemma integral_y : ∀ (p : List (List ℚ)) (y₀ y₁ : ℚ) (x : ℝ),
     have := integral_y p y₀ y₁ x
     simp only [rowInts] at this
     rw [this]
-
-/-- The integral over the rectangle `[x₀, x₁] × [y₀, y₁]`, computed with fractions. -/
-def intRect (p : List (List ℚ)) (x₀ x₁ y₀ y₁ : ℚ) : ℚ := integralQ (rowInts p y₀ y₁) x₀ x₁
 
 /-- **`intRect` is the integral over the rectangle** (for `x₀ ≤ x₁`, `y₀ ≤ y₁`). -/
 theorem integral_rect (p : List (List ℚ)) {x₀ x₁ y₀ y₁ : ℚ} (hx : x₀ ≤ x₁) (hy : y₀ ≤ y₁) :

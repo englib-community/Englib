@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Sqrt
-public import Englib.Materials.GrainSize
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Hall–Petch yield strength certificates (JSON)
@@ -29,7 +28,8 @@ Units: MPa, MPa·√m, m (or MPa·√mm with mm).
 
 ## Main statements
 
-* `Cert.VerifiedHallPetch.yield_ge`: **the metal yields at least at the stress claimed**, and so
+* `Cert.VerifiedHallPetch.yield_ge` (in `Englib.Cert.Materials.HallPetch.Meaning`): **the metal
+  yields at least at the stress claimed**, and so
   does any finer grain.
 
 ## Tags
@@ -58,42 +58,25 @@ structure HallPetchLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive grain size, the square root boxed and the stress at least the claim. -/
-def HallPetchCheck (s0 k d smin : ℚ) : Prop :=
+def HallPetchCheck (s0 k d smin : Rat) : Prop :=
   0 ≤ k ∧ 0 < d ∧ SqrtBounds.Box d (SqrtBounds.lo d) (SqrtBounds.hi d) ∧
     smin ≤ s0 + k / SqrtBounds.hi d
 
-instance (s0 k d smin : ℚ) : Decidable (HallPetchCheck s0 k d smin) := by
+instance (s0 k d smin : Rat) : Decidable (HallPetchCheck s0 k d smin) := by
   unfold HallPetchCheck; infer_instance
 
 /-- A verified `hall-petch` certificate. -/
 structure VerifiedHallPetch where
   /-- Friction stress σ₀ (MPa). -/
-  s0 : ℚ
+  s0 : Rat
   /-- Hall–Petch coefficient. -/
-  k : ℚ
+  k : Rat
   /-- Grain size. -/
-  d : ℚ
+  d : Rat
   /-- Smallest yield stress claimed (MPa). -/
-  smin : ℚ
+  smin : Rat
   /-- **Proof** of the check. -/
   ok : HallPetchCheck s0 k d smin
-
-/-- **The metal yields at least at the stress claimed**, and so does any finer grain. -/
-theorem VerifiedHallPetch.yield_ge (V : VerifiedHallPetch) {d' : ℝ} (hd' : 0 < d')
-    (h : d' ≤ V.d) : (V.smin : ℝ) ≤ GrainSize.yieldStress V.s0 V.k d' := by
-  obtain ⟨hk, hd, b, hle⟩ := V.ok
-  have u := SqrtBounds.le_hi b
-  have hk' : (0 : ℝ) ≤ V.k := by exact_mod_cast hk
-  have hs : 0 < √(V.d : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hd)
-  have key : (V.k : ℝ) / (SqrtBounds.hi V.d : ℝ) ≤ V.k / √(V.d : ℝ) :=
-    div_le_div_of_nonneg_left hk' hs u
-  have h2 : ((V.smin : ℚ) : ℝ) ≤ ((V.s0 + V.k / SqrtBounds.hi V.d : ℚ) : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  have h3 : (V.smin : ℝ) ≤ GrainSize.yieldStress V.s0 V.k V.d := by
-    unfold GrainSize.yieldStress
-    linarith
-  exact h3.trans (GrainSize.yieldStress_anti hk' hd' h)
 
 /-- Validate a raw `hall-petch` certificate. -/
 def verifyHallPetch (cert : HallPetchLit) : Except String VerifiedHallPetch := do

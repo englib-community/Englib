@@ -5,6 +5,9 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.Exp.Defs
+public import Englib.Core.Elementary.RatAbs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
@@ -57,18 +60,6 @@ namespace Englib
 
 namespace ExpBounds
 
-/-- Number of Taylor terms. -/
-def terms : ℕ := 20
-
-/-- Rounding grid: `10¹⁵`. -/
-def grid : ℚ := 10 ^ 15
-
-/-- `x` rounded down to the grid. -/
-def roundDown (x : ℚ) : ℚ := ⌊x * grid⌋ / grid
-
-/-- `x` rounded up to the grid. -/
-def roundUp (x : ℚ) : ℚ := ⌈x * grid⌉ / grid
-
 lemma grid_pos : (0 : ℚ) < grid := by norm_num [grid]
 
 lemma roundDown_le (x : ℚ) : roundDown x ≤ x := by
@@ -85,6 +76,20 @@ def taylor (r : ℚ) : ℚ := ∑ i ∈ range terms, r ^ i / i.factorial
 /-- Remainder bound `|r|ⁿ (n + 1) / (n! n)`. -/
 def remainder (r : ℚ) : ℚ := |r| ^ terms * ((terms.succ : ℚ) / (terms.factorial * terms))
 
+/-- The checker's `fact` is `Nat.factorial`. -/
+theorem fact_eq (n : ℕ) : fact n = n.factorial := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [fact, Nat.factorial, ih]
+
+/-- The checker's `taylorQ` (over `ℚ`, in `Defs`) is `taylor`. -/
+theorem taylorQ_eq (r : ℚ) : taylorQ r = taylor r := by
+  simp only [taylorQ, taylor, Fin.sum_ofFn, Finset.sum_range, fact_eq]
+
+/-- The checker's `remainderQ` (over `ℚ`, in `Defs`) is `remainder`. -/
+theorem remainderQ_eq (r : ℚ) : remainderQ r = remainder r := by
+  simp only [remainderQ, remainder, Rat.abs_eq_abs, fact_eq]
+
 /-- For `|r| ≤ 1`, `exp r` is within `remainder r` of `taylor r`. -/
 lemma abs_exp_sub_taylor {r : ℚ} (hr : |r| ≤ 1) :
     |Real.exp r - (taylor r : ℝ)| ≤ (remainder r : ℝ) := by
@@ -93,6 +98,10 @@ lemma abs_exp_sub_taylor {r : ℚ} (hr : |r| ≤ 1) :
 
 /-- Number of pieces: `exp q = (exp (q / m))ᵐ` with `|q / m| ≤ 1`. -/
 def pieces (q : ℚ) : ℕ := ⌈|q|⌉.toNat + 1
+
+/-- The checker's `piecesQ` (over `ℚ`, in `Defs`) is `pieces`. -/
+theorem piecesQ_eq (q : ℚ) :
+    piecesQ q = pieces q := by simp only [piecesQ, pieces, Rat.abs_eq_abs]; rfl
 
 lemma pieces_pos (q : ℚ) : 0 < pieces q := Nat.succ_pos _
 
@@ -172,6 +181,22 @@ def expLo (q : ℚ) : ℚ := if q < 0 ∧ 0 < expHiP (-q) then 1 / expHiP (-q) e
 
 /-- A fraction above `exp q`. For `q < 0` it is `1 / expLoP (−q)`, so its error is relative. -/
 def expHi (q : ℚ) : ℚ := if q < 0 ∧ 0 < expLoP (-q) then 1 / expLoP (-q) else expHiP q
+
+/-- The checker's `expLoPQ` (over `ℚ`, in `Defs`) is `expLoP`. -/
+theorem expLoPQ_eq (q : ℚ) : expLoPQ q = expLoP q := by
+  simp only [expLoPQ, expLoP, taylorQ_eq, remainderQ_eq, piecesQ_eq]
+
+/-- The checker's `expHiPQ` (over `ℚ`, in `Defs`) is `expHiP`. -/
+theorem expHiPQ_eq (q : ℚ) : expHiPQ q = expHiP q := by
+  simp only [expHiPQ, expHiP, taylorQ_eq, remainderQ_eq, piecesQ_eq]
+
+/-- The checker's `expLoQ` (over `ℚ`, in `Defs`) is `expLo`. -/
+theorem expLoQ_eq (q : ℚ) : expLoQ q = expLo q := by
+  simp only [expLoQ, expLo, expLoPQ_eq, expHiPQ_eq]
+
+/-- The checker's `expHiQ` (over `ℚ`, in `Defs`) is `expHi`. -/
+theorem expHiQ_eq (q : ℚ) : expHiQ q = expHi q := by
+  simp only [expHiQ, expHi, expLoPQ_eq, expHiPQ_eq]
 
 lemma exp_eq_inv (q : ℚ) : Real.exp q = 1 / Real.exp ((-q : ℚ) : ℝ) := by
   rw [Rat.cast_neg, Real.exp_neg, one_div, inv_inv]

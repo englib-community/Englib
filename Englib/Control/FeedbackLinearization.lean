@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.FeedbackLinearization.Defs
 public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Core.Dynamics.Lyapunov.SOS
 
@@ -111,9 +112,6 @@ lemma ev_pd_congr (i : ℕ) (p : MvPoly) {y z : ℕ → ℝ} (h : ∀ j < maxLen
   simp only [Function.comp_apply]
   rw [mono_congr _ fun j hj => h j (lt_of_lt_of_le (by rwa [length_dmono] at hj)
     (length_le_maxLen p t ht))]
-
-/-- The variable `x_i` as a polynomial. -/
-def var (i : ℕ) : MvPoly := [(1, unitExp i 1)]
 
 @[simp] lemma ev_var (i : ℕ) (x : ℕ → ℝ) : ev (var i) x = x i := by
   simp [var, ev, mono_unitExp]

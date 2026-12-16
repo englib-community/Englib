@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Growth
 
 /-!
 # Sustainable harvest certificates (JSON)
@@ -28,7 +27,8 @@ Units: 1/time for `r`; one amount unit for the capacity; amount per time for `h`
 
 ## Main statements
 
-* `Cert.VerifiedHarvest.covered`: **at half the capacity the growth covers the harvest**.
+* `Cert.VerifiedHarvest.covered` (in `Englib.Cert.IndustrialBiotech.Harvest.Meaning`): **at half the
+  capacity the growth covers the harvest**.
 
 ## Tags
 
@@ -54,33 +54,22 @@ structure HarvestLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `h ≤ r K / 4`. -/
-def HarvestCheck (r k h : ℚ) : Prop :=
+def HarvestCheck (r k h : Rat) : Prop :=
   0 ≤ r ∧ 0 < k ∧ h ≤ r * k / 4
 
-instance (r k h : ℚ) : Decidable (HarvestCheck r k h) := by
+instance (r k h : Rat) : Decidable (HarvestCheck r k h) := by
   unfold HarvestCheck; infer_instance
 
 /-- A verified `sustainable-harvest` certificate. -/
 structure VerifiedHarvest where
   /-- Growth rate `r`. -/
-  r : ℚ
+  r : Rat
   /-- Carrying capacity `K`. -/
-  k : ℚ
+  k : Rat
   /-- Harvest rate. -/
-  h : ℚ
+  h : Rat
   /-- **Proof** of the check. -/
   ok : HarvestCheck r k h
-
-/-- **At half the capacity the growth covers the harvest**, and no population size grows faster. -/
-theorem VerifiedHarvest.covered (V : VerifiedHarvest) (x : ℚ) :
-    V.h ≤ Growth.rate V.r V.k (V.k / 2) ∧
-      Growth.rate V.r V.k x ≤ Growth.rate V.r V.k (V.k / 2) := by
-  obtain ⟨hr, hk, hh⟩ := V.ok
-  have e : Growth.rate V.r V.k (V.k / 2) = V.r * V.k / 4 := by
-    unfold Growth.rate
-    field_simp
-    ring
-  exact ⟨e ▸ hh, Growth.rate_le hr hk x⟩
 
 /-- Validate a raw `sustainable-harvest` certificate. -/
 def verifyHarvest (cert : HarvestLit) : Except String VerifiedHarvest := do

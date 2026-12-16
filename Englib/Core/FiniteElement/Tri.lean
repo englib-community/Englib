@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FiniteElement.Tri.Defs
 public import Englib.Core.Poly.Tri
 public import Englib.Core.Parallel
 
@@ -66,54 +67,12 @@ open Poly2 DivTri PolyTri
 
 namespace HyperTri
 
-/-- The next corner of a triangle: `0 → 1 → 2 → 0`. Side `i` goes from corner `i` to corner
-`nx i`. -/
-def nx (i : ℕ) : ℕ := if i = 2 then 0 else i + 1
-
-/-- A finite element result on a mesh of `n` triangles. Triangle `k` has corners `p k 0`,
-`p k 1`, `p k 2` (counterclockwise). Its side `i` (from corner `i` to corner `nx i`) is of kind
-`0` (shared with side `(nbr k i).2` of triangle `(nbr k i).1`), `1` (insulated) or `2` (fixed). -/
-structure Mesh where
-  /-- Number of triangles. -/
-  n : ℕ
-  /-- Corner `i` of triangle `k`. -/
-  p : ℕ → ℕ → ℚ × ℚ
-  /-- Coefficient `a` (for example a conductivity or diffusion coefficient), per triangle. -/
-  a : ℕ → ℚ
-  /-- Coefficient `c` (for example an absorption), per triangle. -/
-  c : ℕ → ℚ
-  /-- Source `f`, a polynomial per triangle. -/
-  f : ℕ → List (List ℚ)
-  /-- The approximate solution `u_h`, a polynomial per triangle. -/
-  uh : ℕ → List (List ℚ)
-  /-- The balanced flux `σ`, part along `x`, a polynomial per triangle. -/
-  sx : ℕ → List (List ℚ)
-  /-- The balanced flux `σ`, part along `y`, a polynomial per triangle. -/
-  sy : ℕ → List (List ℚ)
-  /-- The value `g` on the fixed sides. -/
-  g : List (List ℚ)
-  /-- The other side, for a shared side: (triangle, side). -/
-  nbr : ℕ → ℕ → ℕ × ℕ
-  /-- Kind of side: 0 shared, 1 insulated, 2 fixed. -/
-  kind : ℕ → ℕ → ℕ
-  /-- A load on the slope, part along `x`, per triangle (usually 0): the model becomes
-  `−div (a ∇u − F) + c u = f`, with `F = (fx, fy)`. It is used to bound averages of the slope. -/
-  fx : ℕ → List (List ℚ)
-  /-- A load on the slope, part along `y`, per triangle (usually 0). -/
-  fy : ℕ → List (List ℚ)
-
 namespace Mesh
 
 variable (M : Mesh)
 
-/-- Twice the signed area of a triangle, with fractions. -/
-def Jq (P0 P1 P2 : ℚ × ℚ) : ℚ := (P1.1 - P0.1) * (P2.2 - P0.2) - (P2.1 - P0.1) * (P1.2 - P0.2)
-
 /-- Difference of two polynomials. -/
 def sub2 (p r : List (List ℚ)) : List (List ℚ) := add p (smul (-1) r)
-
-/-- Every coefficient of a polynomial in one variable is 0. -/
-def z1 (q : List ℚ) : Bool := q.all (· == 0)
 
 /-- The flow of `(sx, sy)` across the side from `P` to `Q`, per unit of `t`:
 `sx (Q.2 − P.2) − sy (Q.1 − P.1)` at `P + t (Q − P)`, as a polynomial in `t`. -/
@@ -171,16 +130,6 @@ def q (k : ℕ) : List (List ℚ) :=
 
 /-- **The bound** `η² = Σ ∫ |σ − a ∇u_h|² / a` over the triangles, computed with fractions. -/
 def eta2 : ℚ := ∑ k ∈ Finset.range M.n, intTri (M.q k) (M.p k 0) (M.p k 1) (M.p k 2)
-
-/-- How many significant bits each triangle's share of `eta2` keeps in `eta2Up`. -/
-def etaBits : ℕ := 64
-
-/-- `x` rounded up to a multiple of a power of two, keeping about `etaBits` significant bits:
-a short fraction at least `x`. Any power of two would be sound (`le_upBits`); this one keeps the
-relative excess below about `2 ^ (-etaBits)`. -/
-def upBits (x : ℚ) : ℚ :=
-  let s : ℚ := 2 ^ (etaBits + x.den.log2 - x.num.natAbs.log2)
-  (⌈x * s⌉ : ℚ) / s
 
 lemma le_upBits (x : ℚ) : x ≤ upBits x := by
   unfold upBits

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Cable.Cable
+public import Englib.Civil.Cable.Cable.Defs
 
 /-!
 # Cable certificates (JSON)
@@ -23,7 +23,7 @@ A `cable` certificate claims that a cable carries a uniform load and does not sa
 
 ## Main statements
 
-* `Cert.VerifiedCable.ok'`: what is proved.
+* `Cert.VerifiedCable.ok'` (in `Englib.Cert.Civil.Cable.Cable.Meaning`): what is proved.
 
 ## Implementation notes
 
@@ -63,16 +63,9 @@ structure VerifiedCable where
   /-- **Proof** of the check. -/
   ok : data.Check
 
-/-- **The cable carries the load and does not sag too much.** -/
-theorem VerifiedCable.ok' (V : VerifiedCable) {y s : ℝ → ℝ}
-    (hc : Cable.IsCable V.data.pull V.data.load V.data.span y s) :
-    (∀ x : ℝ, 0 ≤ x → x ≤ V.data.span →
-      (V.data.pull : ℝ) ^ 2 * (1 + s x ^ 2) ≤ (V.data.strength : ℝ) ^ 2) ∧
-      -y (V.data.span / 2) ≤ V.data.sag := Cable.Design.ok V.ok hc
-
 /-- The sag of the cable as a function of span, load and pull, and those inputs by name, for
 advice (`adviseOk`, `adviseFail`). -/
-def cableModel (p : Cable.Design) : (Array ℚ → ℚ) × Array (String × ℚ) :=
+def cableModel (p : Cable.Design) : (Array Rat → Rat) × Array (String × Rat) :=
   (fun xs => xs.getD 1 0 * xs.getD 0 0 ^ 2 / (8 * xs.getD 2 0),
     #[("span", p.span), ("load", p.load), ("pull", p.pull)])
 
@@ -92,7 +85,7 @@ def verifyCable (c : CableLit) : Except String VerifiedCable := do
         {beyondText v p.sag}.{(fun (f, xs) => adviseFail f xs p.sag true) (cableModel p)}"
     -- the pull at a support, rounded up to 3 decimals (for the message only)
     let ends := p.pull ^ 2 + (p.load * p.span / 2) ^ 2
-    let endPull : ℚ := ((Nat.sqrt (ends * 1000000).ceil.toNat + 1 : ℕ) : ℚ) / 1000
+    let endPull : Rat := ((Nat.sqrt (ends * 1000000).ceil.toNat + 1 : Nat) : Rat) / 1000
     throw s!"the pull at the supports is up to about {showShort endPull}, more than the \
       strength {showShort p.strength}{beyondText endPull p.strength}. Fix: a cable with a \
       strength of at least {showShort endPull}, or less pull (then the cable sags more)"

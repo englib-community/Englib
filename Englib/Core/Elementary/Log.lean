@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.Log.Defs
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Data.Int.Log
@@ -51,17 +52,8 @@ namespace LogBounds
 
 open Finset
 
-/-- Lower bound of `log 2` (Mathlib, `Real.log_two_gt_d9`). -/
-def log2lo : ℚ := 6931471803 / 10000000000
-
-/-- Upper bound of `log 2` (Mathlib, `Real.log_two_lt_d9`). -/
-def log2hi : ℚ := 6931471808 / 10000000000
-
 /-- `x + x² / 2 + … + xⁿ / n`: the series of `-log (1 - x)`. -/
 def series (x : ℚ) (n : ℕ) : ℚ := ∑ i ∈ range n, x ^ (i + 1) / (i + 1)
-
-/-- `q = 2 ^ k * m` with `m = q / 2 ^ k`; `x = 1 - m`. -/
-def gap (q : ℚ) (k : ℤ) : ℚ := 1 - q / 2 ^ k
 
 /-- Size of the rest of the series after `n` terms. -/
 def rest (q : ℚ) (k : ℤ) (n : ℕ) : ℚ := |gap q k| ^ (n + 1) / (1 - |gap q k|)

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.Cantilever.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -55,6 +56,10 @@ variable {K : Type} [Field K]
 /-- Square of the frequency: stiffness `E w t³ / (4 L³)` of the tip over the moving mass
 `a ρ w t L` (stiffness `E`, density `ρ`, width `w`, thickness `t`, length `L`). -/
 def freqSq (E ρ a w t L : K) : K := E * w * t ^ 3 / (4 * L ^ 3) / (a * ρ * w * t * L)
+
+/-- The checker's `freqSqQ` (over `ℚ`, in `Defs`) is `freqSq`. -/
+theorem freqSqQ_eq (E ρ a w t L : ℚ) :
+    freqSqQ E ρ a w t L = freqSq E ρ a w t L := rfl
 
 /-- **The width does not matter.** -/
 theorem freqSq_eq [NeZero (4 : K)] {E ρ a w t L : K} (hw : w ≠ 0) (ht : t ≠ 0) :

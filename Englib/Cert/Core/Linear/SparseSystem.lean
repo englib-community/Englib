@@ -7,7 +7,7 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Cert.Core.Linear.SparseSystemRead
-public import Englib.Core.Linear.SparseSolve
+public import Englib.Core.Linear.SparseSolve.Defs
 
 /-!
 # Sparse system certificates (JSON)
@@ -38,7 +38,8 @@ checker `englib-check-fast` runs the same check much faster.
 
 ## Main statements
 
-* `Cert.VerifiedSparseSystem.exact`: **the exact solution exists, and every solution is within
+* `Cert.VerifiedSparseSystem.exact` (in `Englib.Cert.Core.Linear.SparseSystem.Meaning`): **the exact
+  solution exists, and every solution is within
   its limits and within `|r| / μ` of `v` in every entry**.
 
 ## Tags
@@ -60,19 +61,8 @@ structure VerifiedSparseSystem where
   ok : SparseSolve.solveOk I.K I.dK I.cK I.m I.cL I.L I.f I.v I.lim = true
 
 /-- The stiffness `μ` proved for `K`. -/
-def VerifiedSparseSystem.μ (V : VerifiedSparseSystem) : ℚ :=
+def VerifiedSparseSystem.μ (V : VerifiedSparseSystem) : Rat :=
   SparseSolve.stiffness V.I.dK V.I.cK V.I.m
-
-/-- **The exact solution exists; every solution `u` of `K u = f` (with `K` the rows over their
-denominator) is within its limits (`|uᵢ| ≤ limᵢ`) and within `|r| / μ` of `v` in every entry
-(stated squared: `μ² (uᵢ − vᵢ)² ≤ |r|²`).** -/
-theorem VerifiedSparseSystem.exact (V : VerifiedSparseSystem) :
-    (∃ u, SparseSolve.Solves V.I.K V.I.dK V.I.f u) ∧
-      ∀ u, SparseSolve.Solves V.I.K V.I.dK V.I.f u → ∀ i < V.I.K.size,
-        V.μ * V.μ * ((u i - V.I.v i) * (u i - V.I.v i)) ≤
-          SparseSolve.sqn V.I.K.size (SparseSolve.resid V.I.K V.I.dK V.I.f V.I.v) ∧
-        |u i| ≤ V.I.lim i :=
-  SparseSolve.solveOk_sound V.ok
 
 /-- Validate a raw `sparse-system` certificate. -/
 def verifySparseSystem (c : SparseSystemLit) : Except String VerifiedSparseSystem := do

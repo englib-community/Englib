@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Constants
-public import Englib.FluidThermal.Fluid.Osmosis
+public import Englib.Core.Constants.Defs
+public import Englib.FluidThermal.Fluid.Osmosis.Defs
 
 /-!
 # Reverse osmosis flux certificates (JSON)
@@ -30,7 +30,8 @@ Units: SI (m/(s·Pa) for the permeability, Pa, mol/m³, K, m/s).
 
 ## Main statements
 
-* `Cert.VerifiedReverseOsmosis.flux_ge`: **the flux is at least the claim**, at this pressure and
+* `Cert.VerifiedReverseOsmosis.flux_ge` (in `Englib.Cert.FluidThermal.ReverseOsmosis.Meaning`):
+  **the flux is at least the claim**, at this pressure and
   any higher one.
 
 ## Tags
@@ -63,35 +64,28 @@ structure ReverseOsmosisLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a non-negative permeability and the flux at least the claim. -/
-def ReverseOsmosisCheck (Aw dp i c T J : ℚ) : Prop :=
-  0 ≤ Aw ∧ J ≤ Osmosis.permeate Aw dp (Osmosis.pressure i c Constants.molarGas T)
+def ReverseOsmosisCheck (Aw dp i c T J : Rat) : Prop :=
+  0 ≤ Aw ∧ J ≤ Osmosis.permeateQ Aw dp (Osmosis.pressureQ i c Constants.molarGas T)
 
-instance (Aw dp i c T J : ℚ) : Decidable (ReverseOsmosisCheck Aw dp i c T J) := by
+instance (Aw dp i c T J : Rat) : Decidable (ReverseOsmosisCheck Aw dp i c T J) := by
   unfold ReverseOsmosisCheck; infer_instance
 
 /-- A verified `reverse-osmosis` certificate. -/
 structure VerifiedReverseOsmosis where
   /-- Water permeability of the membrane. -/
-  Aw : ℚ
+  Aw : Rat
   /-- Applied pressure difference (Pa). -/
-  dp : ℚ
+  dp : Rat
   /-- Van 't Hoff factor. -/
-  i : ℚ
+  i : Rat
   /-- Concentration difference (mol/m³). -/
-  c : ℚ
+  c : Rat
   /-- Temperature (K). -/
-  T : ℚ
+  T : Rat
   /-- Smallest flux claimed (m/s). -/
-  J : ℚ
+  J : Rat
   /-- **Proof** of the check. -/
   ok : ReverseOsmosisCheck Aw dp i c T J
-
-/-- **The flux is at least the claim**, at this pressure and any higher one. -/
-theorem VerifiedReverseOsmosis.flux_ge (V : VerifiedReverseOsmosis) {p : ℚ} (h : V.dp ≤ p) :
-    V.J ≤ Osmosis.permeate V.Aw p (Osmosis.pressure V.i V.c Constants.molarGas V.T) := by
-  refine V.ok.2.trans ?_
-  unfold Osmosis.permeate
-  exact mul_le_mul_of_nonneg_left (by linarith) V.ok.1
 
 /-- Validate a raw `reverse-osmosis` certificate. -/
 def verifyReverseOsmosis (cert : ReverseOsmosisLit) : Except String VerifiedReverseOsmosis := do
@@ -109,8 +103,8 @@ def verifyReverseOsmosis (cert : ReverseOsmosisLit) : Except String VerifiedReve
     pure ⟨Aw, dp, i, c, T, J, hok⟩
   else
     unless decide (0 ≤ Aw) do throw "permeability: must not be negative"
-    let osm := Osmosis.pressure i c Constants.molarGas T
-    let got := Osmosis.permeate Aw dp osm
+    let osm := Osmosis.pressureQ i c Constants.molarGas T
+    let got := Osmosis.permeateQ Aw dp osm
     let need := if Aw ≤ 0 then "" else s!" A pressure of {showShort (osm + J / Aw)} Pa gives it"
     throw s!"flux: {showShort got} m/s against an osmotic pressure of {showShort osm} Pa, less \
       than the {showShort J} m/s claimed.{need}"
@@ -136,7 +130,7 @@ open Englib.Run Englib.Cert
 def checkReverseOsmosis : KindCheck := .simple fun contents => do
   let V ← verifyReverseOsmosisJson contents
   pure ("flux-ok",
-    s!"  (osmotic pressure {showShort (Osmosis.pressure V.i V.c Constants.molarGas V.T)} Pa; ",
+    s!"  (osmotic pressure {showShort (Osmosis.pressureQ V.i V.c Constants.molarGas V.T)} Pa; ",
     ["dilute solution (van 't Hoff); concentration at the membrane surface, so polarisation \
         included",
       "fouling lowers the permeability over time"])

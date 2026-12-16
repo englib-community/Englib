@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Saturation.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -66,6 +67,10 @@ variable {F : Type} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 /-- Saturating rate `a s / (K + s)`, with maximum `a` and half-saturation
 constant `K`. -/
 def saturation (a K s : F) : F := a * s / (K + s)
+
+/-- The checker's `saturationQ` (over `ℚ`, in `Defs`) is `saturation`. -/
+theorem saturationQ_eq (a K s : ℚ) :
+    saturationQ a K s = saturation a K s := rfl
 
 variable {a K s t : F}
 

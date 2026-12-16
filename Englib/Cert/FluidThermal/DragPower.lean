@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Fluid.Drag
+public import Englib.FluidThermal.Fluid.Drag.Defs
 
 /-!
 # Drag power certificates (JSON)
@@ -28,7 +28,8 @@ Units: kg/m³, m², m/s, W.
 
 ## Main statements
 
-* `Cert.VerifiedDragPower.power_le`: **the drag takes at most the power claimed**, at this speed
+* `Cert.VerifiedDragPower.power_le` (in `Englib.Cert.FluidThermal.DragPower.Meaning`): **the drag
+  takes at most the power claimed**, at this speed
   and any lower one.
 
 ## Tags
@@ -59,38 +60,26 @@ structure DragPowerLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the power at most the claim. -/
-def DragPowerCheck (rho Cd A v Pmax : ℚ) : Prop :=
-  0 ≤ rho ∧ 0 ≤ Cd ∧ 0 ≤ A ∧ 0 ≤ v ∧ Drag.power rho Cd A v ≤ Pmax
+def DragPowerCheck (rho Cd A v Pmax : Rat) : Prop :=
+  0 ≤ rho ∧ 0 ≤ Cd ∧ 0 ≤ A ∧ 0 ≤ v ∧ Drag.powerQ rho Cd A v ≤ Pmax
 
-instance (rho Cd A v Pmax : ℚ) : Decidable (DragPowerCheck rho Cd A v Pmax) := by
+instance (rho Cd A v Pmax : Rat) : Decidable (DragPowerCheck rho Cd A v Pmax) := by
   unfold DragPowerCheck; infer_instance
 
 /-- A verified `drag-power` certificate. -/
 structure VerifiedDragPower where
   /-- Density of the fluid (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Drag coefficient. -/
-  Cd : ℚ
+  Cd : Rat
   /-- Frontal area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Largest power claimed (W). -/
-  Pmax : ℚ
+  Pmax : Rat
   /-- **Proof** of the check. -/
   ok : DragPowerCheck rho Cd A v Pmax
-
-/-- **The drag takes at most the power claimed**, at this speed and any lower one. -/
-theorem VerifiedDragPower.power_le (V : VerifiedDragPower) {w : ℚ} (h0 : 0 ≤ w) (h : w ≤ V.v) :
-    Drag.power V.rho V.Cd V.A w ≤ V.Pmax := by
-  obtain ⟨hr, hc, hA, -, hp⟩ := V.ok
-  refine le_trans ?_ hp
-  unfold Drag.power Drag.force
-  have hk : 0 ≤ V.rho * V.Cd * V.A := mul_nonneg (mul_nonneg hr hc) hA
-  have h3 : w ^ 2 * w ≤ V.v ^ 2 * V.v :=
-    mul_le_mul (pow_le_pow_left₀ h0 h 2) h h0 (sq_nonneg _)
-  have := mul_le_mul_of_nonneg_left h3 hk
-  nlinarith
 
 /-- Validate a raw `drag-power` certificate. -/
 def verifyDragPower (cert : DragPowerLit) : Except String VerifiedDragPower := do
@@ -107,7 +96,7 @@ def verifyDragPower (cert : DragPowerLit) : Except String VerifiedDragPower := d
   else
     unless decide (0 ≤ rho ∧ 0 ≤ Cd ∧ 0 ≤ A ∧ 0 ≤ v) do
       throw "density, dragCoefficient, area, speed: must not be negative"
-    let got := Drag.power rho Cd A v
+    let got := Drag.powerQ rho Cd A v
     throw s!"power: {showShort got} W, above the {showShort Pmax} W claimed{beyondText got Pmax}. \
       Twice the speed takes eight times the power"
 
@@ -132,7 +121,7 @@ open Englib.Run Englib.Cert
 def checkDragPower : KindCheck := .simple fun contents => do
   let V ← verifyDragPowerJson contents
   pure ("power-ok",
-    s!"  ({showShort (Drag.power V.rho V.Cd V.A V.v)} W; ",
+    s!"  ({showShort (Drag.powerQ V.rho V.Cd V.A V.v)} W; ",
     ["a drag coefficient constant over the speeds covered",
       "still fluid: a headwind or current adds to the speed"])
 

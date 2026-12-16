@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Helmert.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -58,8 +59,16 @@ variable {K : Type} [Field K]
 def transform (p q tx ty : K) (u : K × K) : K × K :=
     (p * u.1 - q * u.2 + tx, q * u.1 + p * u.2 + ty)
 
+/-- The checker's `transformQ` (over `ℚ`, in `Defs`) is `transform`. -/
+theorem transformQ_eq (p q tx ty : ℚ) (u : ℚ × ℚ) :
+    transformQ p q tx ty u = transform p q tx ty u := rfl
+
 /-- Squared distance. -/
 def distSq (u v : K × K) : K := (u.1 - v.1) ^ 2 + (u.2 - v.2) ^ 2
+
+/-- The checker's `distSqQ` (over `ℚ`, in `Defs`) is `distSq`. -/
+theorem distSqQ_eq (u v : ℚ × ℚ) :
+    distSqQ u v = distSq u v := rfl
 
 /-- **Every squared distance is multiplied by `p² + q²`.** -/
 theorem distSq_transform (p q tx ty : K) (u v : K × K) :

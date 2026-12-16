@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FiniteElement.PlateGoal.Defs
 public import Englib.Core.FiniteElement.Plate
 
 /-!
@@ -230,18 +231,6 @@ theorem sum_zero (hf : P.Facts) :
 end Parts
 
 /-! ### The dual plate and the computed value `J_h` -/
-
-/-- The dual plate: the same grid, materials and edges as `P`, the weight `jl` as its load, its
-held edges at 0, its finite element solution `zh` and its balanced flux `(tx, ty)`. -/
-def dual (P : Plate) (jl zh tx ty : ℕ → ℕ → List (List ℚ)) : Plate :=
-  { P with f := jl, uh := zh, sx := tx, sy := ty, g := [] }
-
-/-- The integrand of `J_h` on cell `(i, j)`, as a polynomial:
-`j u_h + f z_h − a ∇z_h · ∇u_h − c z_h u_h`. -/
-def goalPoly (P : Plate) (jl zh : ℕ → ℕ → List (List ℚ)) (i j : ℕ) : List (List ℚ) :=
-  add (add (mul (jl i j) (P.uh i j)) (mul (P.f i j) (zh i j)))
-    (smul (-1) (add (smul (P.a i j) (add (mul (dx (zh i j)) (dx (P.uh i j)))
-      (mul (dy (zh i j)) (dy (P.uh i j))))) (smul (P.c i j) (mul (zh i j) (P.uh i j)))))
 
 /-- **The computed value `J_h`** = `Σ ∫ (j u_h + f z_h − a ∇z_h · ∇u_h − c z_h u_h)` over the
 cells of the plate, exactly. -/

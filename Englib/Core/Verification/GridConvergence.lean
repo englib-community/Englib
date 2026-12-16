@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Verification.GridConvergence.Defs
 public import Englib.Core.Verification.Order
 
 /-!
@@ -72,22 +73,6 @@ namespace Verification
 
 namespace GridConvergence
 
-/-- Factor of safety when the observed order agrees with the formal order: `1.25`
-(Oberkampf and Roy 2010, Table 8.1; Roache 1998). -/
-def fsAsymptotic : ℚ := 5 / 4
-
-/-- Factor of safety otherwise, and with two meshes: `3` (Oberkampf and Roy 2010, Table 8.1 and
-Section 8.6.2; Roache 1998). -/
-def fsOther : ℚ := 3
-
-/-- Agreement of the observed and formal orders: relative difference at most `0.1`
-(Oberkampf and Roy 2010, Table 8.1). -/
-def agreement : ℚ := 1 / 10
-
-/-- Smallest order used in the GCI when the orders disagree: `0.5` (Oberkampf and Roy 2010,
-Table 8.1). -/
-def minOrder : ℚ := 1 / 2
-
 /-- The ratio `R = (f₃ − f₂) / (f₂ − f₁)` of the changes between meshes (fine `f₁`, coarse `f₃`). -/
 def ratio {K : Type*} [Field K] (f₁ f₂ f₃ : K) : K := (f₃ - f₂) / (f₂ - f₁)
 
@@ -110,39 +95,6 @@ theorem rpow_observedOrder {r R : ℝ} (hr : 1 < r) (hR : 0 < R) :
   have hl : Real.log r ≠ 0 := (Real.log_pos hr).ne'
   unfold observedOrder
   rw [Real.rpow_def_of_pos hr0, div_one, mul_div_cancel₀ _ hl, Real.exp_log hR]
-
-/-- Which line of Table 8.1 applies, and which power `r ^ p` it uses, decided with fractions:
-the orders agree; they do not and `p̂ ≥ p_f` (so `p = p_f`); `1/2 ≤ p̂ < p_f` (so `p = p̂`,
-`r ^ p = R`); `p̂ < 1/2` (so `p = 1/2`, `r ^ p = √r`). -/
-inductive Case where
-  /-- `|p̂ − p_f| / p_f ≤ 0.1`. -/
-  | agree
-  /-- Disagree, `p̂ ≥ p_f`. -/
-  | formal
-  /-- Disagree, `1/2 ≤ p̂ < p_f`. -/
-  | observed
-  /-- `p̂ < 1/2`. -/
-  | half
-  deriving DecidableEq, Repr
-
-/-- The case in words, for messages. -/
-def Case.describe : Case → String
-  | .agree => "observed and formal orders agree within 10%, p = p_f"
-  | .formal => "orders disagree, observed above formal, p = p_f"
-  | .observed => "orders disagree, p = observed order"
-  | .half => "orders disagree, observed below 1/2, p = 1/2"
-
-/-- The case of Table 8.1, from `r`, `p_f` and `R`. -/
-def caseOf (r : ℚ) (pf : ℕ) (R : ℚ) : Case :=
-  if r ^ (9 * pf) ≤ R ^ 10 ∧ R ^ 10 ≤ r ^ (11 * pf) then .agree
-  else if r ^ pf ≤ R then .formal
-  else if r ≤ R ^ 2 then .observed
-  else .half
-
-/-- The factor of safety of a case. -/
-def Case.fs : Case → ℚ
-  | .agree => fsAsymptotic
-  | _ => fsOther
 
 /-- That `U` is at least the GCI, for a case: `F_s |Δ| ≤ U (r ^ p − 1)`, with `r ^ p` equal to
 `r ^ p_f`, `R` or `√r` (squared out, `U ≥ 0`). -/

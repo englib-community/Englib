@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.EnzymeKinetics.Defs
 public import Englib.Core.Saturation
 
 /-!
@@ -59,13 +60,6 @@ ANZSRC 2020 `310601`
 namespace Englib
 
 variable {F : Type} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
-
-/-- An enzyme with maximum rate `V_max` and Michaelis constant `K_m`. -/
-structure Enzyme (F : Type) where
-  /-- Maximum rate. -/
-  Vmax : F
-  /-- Michaelis constant (substrate concentration at half the maximum rate). -/
-  Km : F
 
 namespace Enzyme
 

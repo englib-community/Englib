@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.Sqrt.Defs
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.Int.Sqrt
@@ -45,20 +46,6 @@ square root, interval, exact arithmetic
 namespace Englib
 
 namespace SqrtBounds
-
-/-- Decimals of the candidates. -/
-def digits : ℕ := 12
-
-/-- A candidate lower bound of `√q`. -/
-def lo (q : ℚ) : ℚ := (Nat.sqrt ⌊q * 10 ^ (2 * digits)⌋.toNat : ℚ) / 10 ^ digits
-
-/-- A candidate upper bound of `√q`. -/
-def hi (q : ℚ) : ℚ := (Nat.sqrt ⌈q * 10 ^ (2 * digits)⌉.toNat + 1 : ℚ) / 10 ^ digits
-
-/-- The bounds `lo ≤ √q ≤ hi` can be proved by squaring. -/
-def Box (q l h : ℚ) : Prop := 0 ≤ l ∧ l ^ 2 ≤ q ∧ 0 ≤ h ∧ q ≤ h ^ 2
-
-instance (q l h : ℚ) : Decidable (Box q l h) := by unfold Box; infer_instance
 
 /-- `l ≤ √q` when `0 ≤ l` and `l² ≤ q`. -/
 theorem le_sqrt {l q : ℚ} (h0 : 0 ≤ l) (h : l ^ 2 ≤ q) : (l : ℝ) ≤ √(q : ℝ) := by

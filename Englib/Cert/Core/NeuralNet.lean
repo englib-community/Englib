@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.NeuralNet
+public import Englib.Core.NeuralNet.Defs
 
 /-!
 # Neural network output bounds certificates (JSON)
@@ -31,7 +31,8 @@ range, coordinate by coordinate.
 
 ## Main statements
 
-* `Cert.VerifiedReluBounds.mem`: **every input in the box gives outputs within the claimed
+* `Cert.VerifiedReluBounds.mem` (in `Englib.Cert.Core.NeuralNet.Meaning`): **every input in the box
+  gives outputs within the claimed
   bounds**, for the network in exact arithmetic.
 
 ## Tags
@@ -79,20 +80,20 @@ structure ReluBoundsLit where
 
 /-- The input box `[l, u]` lies within the range of the training inputs, one coordinate at a
 time: for each input `j`, some training input is at most `l[j]` and some is at least `u[j]`. -/
-def TrainingCovers (train : List (List ℚ)) (l u : List ℚ) : Prop :=
+def TrainingCovers (train : List (List Rat)) (l u : List Rat) : Prop :=
   ∀ j < l.length, (∃ t ∈ train, (t[j]?.any fun v => decide (v ≤ l.getD j 0)) = true) ∧
     ∃ t ∈ train, (t[j]?.any fun v => decide (u.getD j 0 ≤ v)) = true
 
-instance (train : List (List ℚ)) (l u : List ℚ) : Decidable (TrainingCovers train l u) := by
+instance (train : List (List Rat)) (l u : List Rat) : Decidable (TrainingCovers train l u) := by
   unfold TrainingCovers; infer_instance
 
 /-- The check: one positive split per input, and the propagated box of every cell inside the
 claimed one. -/
-def ReluBoundsCheck (net : List Layer) (l u : List ℚ) (ks : List ℕ) (A B : List ℚ) : Prop :=
+def ReluBoundsCheck (net : List Layer) (l u : List Rat) (ks : List Nat) (A B : List Rat) : Prop :=
   ks.length = l.length ∧ (∀ k ∈ ks, 0 < k) ∧
     ∀ c ∈ cells l u ks, Within (bounds net c.1 c.2).1 (bounds net c.1 c.2).2 A B
 
-instance (net : List Layer) (l u : List ℚ) (ks : List ℕ) (A B : List ℚ) :
+instance (net : List Layer) (l u : List Rat) (ks : List Nat) (A B : List Rat) :
     Decidable (ReluBoundsCheck net l u ks A B) := by
   unfold ReluBoundsCheck; infer_instance
 
@@ -101,27 +102,22 @@ structure VerifiedReluBounds where
   /-- The network. -/
   net : List Layer
   /-- Input box, lower ends. -/
-  l : List ℚ
+  l : List Rat
   /-- Input box, upper ends. -/
-  u : List ℚ
+  u : List Rat
   /-- Splits. -/
-  ks : List ℕ
+  ks : List Nat
   /-- Claimed output bounds, lower. -/
-  A : List ℚ
+  A : List Rat
   /-- Claimed output bounds, upper. -/
-  B : List ℚ
+  B : List Rat
   /-- Whether the training range was checked. -/
   trained : Bool
   /-- **Proof** of the check. -/
   ok : ReluBoundsCheck net l u ks A B
 
-/-- **Every input in the box gives outputs within the claimed bounds.** -/
-theorem VerifiedReluBounds.mem (V : VerifiedReluBounds) {x : List ℚ} (hx : InBox V.l V.u x) :
-    InBox V.A V.B (eval V.net x) :=
-  eval_mem_of_cells V.net V.ok.1 V.ok.2.1 V.ok.2.2 hx
-
 /-- The rationals of a JSON vector. -/
-def ratList (a : Array RatLit) : List ℚ := a.toList.map RatLit.toRat
+def ratList (a : Array RatLit) : List Rat := a.toList.map RatLit.toRat
 
 /-- Validate a raw `relu-bounds` certificate. -/
 def verifyReluBounds (cert : ReluBoundsLit) : Except String VerifiedReluBounds := do

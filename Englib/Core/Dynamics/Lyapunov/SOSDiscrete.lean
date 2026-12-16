@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Dynamics.Lyapunov.SOSDiscrete.Defs
 public import Englib.Core.Dynamics.Lyapunov.SOS
 
 /-!
@@ -53,9 +54,6 @@ open Finset Filter Topology Matrix
 namespace Englib
 
 namespace MvPoly
-
-/-- The map `f` as a family of polynomials indexed by `ℕ` (the zero polynomial beyond `n`). -/
-def fext {n : ℕ} (f : Fin n → MvPoly) (i : ℕ) : MvPoly := if h : i < n then f ⟨i, h⟩ else []
 
 /-- One step of the map at the point `v`. -/
 noncomputable def stepMap {n : ℕ} (f : Fin n → MvPoly) (v : Fin n → ℝ) : Fin n → ℝ :=

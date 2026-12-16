@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FiniteElement.Bar.Defs
 public import Englib.Core.Poly
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -59,66 +60,13 @@ namespace Hypercircle
 
 open Poly
 
-/-- The model `−a u'' + c u = f` and the finite element values `U` at the nodes `x₀ … x_N`, with
-the free constant `s0` of the balanced flux. -/
-structure Bar where
-  /-- Coefficient of `−u''` (stiffness `E A`, or conductance `k A`). -/
-  a : ℚ
-  /-- Coefficient of `u` (an elastic support, or heat loss to the surroundings). -/
-  c : ℚ
-  /-- The load, as a polynomial in `x`. -/
-  f : List ℚ
-  /-- Number of elements. -/
-  N : ℕ
-  /-- Node positions. -/
-  x : ℕ → ℚ
-  /-- Finite element values at the nodes. -/
-  U : ℕ → ℚ
-  /-- Value of the balanced flux at `x₀`. -/
-  s0 : ℚ
-
 namespace Bar
 
 variable (B : Bar)
 
-/-- Slope of `u_h` on element `i`. -/
-def slope (i : ℕ) : ℚ := (B.U (i + 1) - B.U i) / (B.x (i + 1) - B.x i)
-
-/-- `u_h` on element `i`, as a polynomial. -/
-def lin (i : ℕ) : List ℚ := [B.U i - B.slope i * B.x i, B.slope i]
-
-/-- The required change of the flux on element `i`: `c u_h − f`. -/
-def rhs (i : ℕ) : List ℚ := add (smul B.c (B.lin i)) (smul (-1) B.f)
-
-/-- The balanced flux on element `i`: `σ' = c u_h − f`, and `σ` continuous from one element to
-the next, starting from `s0` at `x₀`. -/
-def sig : ℕ → List ℚ
-  | 0 => add [B.s0 - evQ (anti (B.rhs 0)) (B.x 0)] (anti (B.rhs 0))
-  | i + 1 => add [evQ (sig i) (B.x (i + 1)) - evQ (anti (B.rhs (i + 1))) (B.x (i + 1))]
-      (anti (B.rhs (i + 1)))
-
-/-- The mismatch `σ − a u_h'` on element `i`. -/
-def res (i : ℕ) : List ℚ := add (B.sig i) [-(B.a * B.slope i)]
-
 /-- The bound `η² = Σᵢ ∫ (σ − a u_h')² / a`. -/
 def eta2 : ℚ :=
   ∑ i ∈ Finset.range B.N, integralQ (mul (B.res i) (B.res i)) (B.x i) (B.x (i + 1)) / B.a
-
-/-- The data are sound: at least one element, `x₀ = 0`, increasing nodes, `a > 0`, `c ≥ 0`. -/
-def ok : Bool :=
-  decide (0 < B.N) && decide (B.x 0 = 0) && decide (0 < B.a) && decide (0 ≤ B.c) &&
-    (List.range B.N).all fun i => decide (B.x i < B.x (i + 1))
-
-/-- The length of the bar. -/
-def L : ℚ := B.x B.N
-
-/-- What `ok` says. -/
-structure Facts : Prop where
-  pos : 0 < B.N
-  x0 : B.x 0 = 0
-  a_pos : 0 < B.a
-  c_nonneg : 0 ≤ B.c
-  incr : ∀ i < B.N, B.x i < B.x (i + 1)
 
 variable {B}
 

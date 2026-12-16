@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.LightDepth
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Light at depth certificates (JSON)
@@ -29,7 +28,8 @@ Units: µmol/m²/s (or W/m²) for the light, 1/m, m.
 
 ## Main statements
 
-* `Cert.VerifiedLightDepth.light_ge`: **at least the light claimed reaches the depth**, and
+* `Cert.VerifiedLightDepth.light_ge` (in `Englib.Cert.EnvironmentalBiotech.LightDepth.Meaning`):
+  **at least the light claimed reaches the depth**, and
   every shallower one.
 
 ## Tags
@@ -58,38 +58,24 @@ structure LightDepthLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and a rational lower bound of the light at least the claim. -/
-def LightDepthCheck (I0 k z Ic : ℚ) : Prop :=
-  0 ≤ I0 ∧ 0 ≤ k ∧ Ic ≤ I0 * ExpBounds.expLo (-(k * z))
+def LightDepthCheck (I0 k z Ic : Rat) : Prop :=
+  0 ≤ I0 ∧ 0 ≤ k ∧ Ic ≤ I0 * ExpBounds.expLoQ (-(k * z))
 
-instance (I0 k z Ic : ℚ) : Decidable (LightDepthCheck I0 k z Ic) := by
+instance (I0 k z Ic : Rat) : Decidable (LightDepthCheck I0 k z Ic) := by
   unfold LightDepthCheck; infer_instance
 
 /-- A verified `light-depth` certificate. -/
 structure VerifiedLightDepth where
   /-- Light just below the surface. -/
-  I0 : ℚ
+  I0 : Rat
   /-- Attenuation coefficient (1/m). -/
-  k : ℚ
+  k : Rat
   /-- Depth (m). -/
-  z : ℚ
+  z : Rat
   /-- Smallest light claimed at the depth. -/
-  Ic : ℚ
+  Ic : Rat
   /-- **Proof** of the check. -/
   ok : LightDepthCheck I0 k z Ic
-
-/-- **At least the light claimed reaches the depth**, and every shallower one. -/
-theorem VerifiedLightDepth.light_ge (V : VerifiedLightDepth) {y : ℝ} (hy : y ≤ V.z) :
-    (V.Ic : ℝ) ≤ LightDepth.light V.I0 V.k y := by
-  obtain ⟨hI, hk, h⟩ := V.ok
-  have hI' : (0 : ℝ) ≤ V.I0 := by exact_mod_cast hI
-  have hk' : (0 : ℝ) ≤ V.k := by exact_mod_cast hk
-  have e := ExpBounds.expLo_le (-(V.k * V.z))
-  have h' : (V.Ic : ℝ) ≤ V.I0 * ExpBounds.expLo (-(V.k * V.z)) := by exact_mod_cast h
-  refine h'.trans ?_
-  unfold LightDepth.light
-  refine mul_le_mul_of_nonneg_left (e.trans ?_) hI'
-  push_cast
-  exact Real.exp_le_exp.2 (by nlinarith)
 
 /-- Validate a raw `light-depth` certificate. -/
 def verifyLightDepth (c : LightDepthLit) : Except String VerifiedLightDepth := do
@@ -104,7 +90,7 @@ def verifyLightDepth (c : LightDepthLit) : Except String VerifiedLightDepth := d
     pure ⟨I0, k, z, Ic, h⟩
   else
     unless decide (0 ≤ I0 ∧ 0 ≤ k) do throw "surface, attenuation: must not be negative"
-    let got := I0 * ExpBounds.expHi (-(k * z))
+    let got := I0 * ExpBounds.expHiQ (-(k * z))
     throw s!"light: at most {showShort got} reaches {showShort z} m, less than the \
       {showShort Ic} claimed{beyondText got Ic}. Clearer water or a shallower depth helps"
 
@@ -129,7 +115,7 @@ open Englib.Run Englib.Cert
 def checkLightDepth : KindCheck := .simple fun contents => do
   let V ← verifyLightDepthJson contents
   pure ("light-ok",
-    s!"  (at least {showShort (V.I0 * ExpBounds.expLo (-(V.k * V.z)))} at " ++
+    s!"  (at least {showShort (V.I0 * ExpBounds.expLoQ (-(V.k * V.z)))} at " ++
       s!"{showShort V.z} m; ",
     ["light falling as e^(-k z) with one attenuation coefficient",
       "the surface light as given: clouds, season and self-shading change it"])

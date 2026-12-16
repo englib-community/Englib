@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Formula.CaseTable.Defs
 public import Englib.Core.Interval
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.Finset.Max
@@ -60,17 +61,6 @@ namespace Englib
 
 namespace CaseTable
 
-/-- A range of input `input`: above `lower` and below `upper` when given; the flag says the end
-is excluded (`<`) rather than included (`≤`). -/
-structure Cond where
-  /-- The input. -/
-  input : ℕ
-  /-- The lower end, and whether it is excluded. -/
-  lower : Option (ℚ × Bool)
-  /-- The upper end, and whether it is excluded. -/
-  upper : Option (ℚ × Bool)
-  deriving Repr, Inhabited, DecidableEq
-
 /-- `v` is above the end `p` (strictly when `p.2`). -/
 def Above (p : ℚ × Bool) (v : ℝ) : Prop := if p.2 then (p.1 : ℝ) < v else (p.1 : ℝ) ≤ v
 
@@ -83,17 +73,6 @@ def Cond.Holds (c : Cond) (x : ℕ → ℝ) : Prop :=
 
 /-- A case (all its conditions) applies at the inputs `x`. -/
 def Applies (cs : List Cond) (x : ℕ → ℝ) : Prop := ∀ c ∈ cs, c.Holds x
-
-/-- `Above`, computed for an exact value. -/
-def aboveQ (p : ℚ × Bool) (v : ℚ) : Bool := if p.2 then p.1 < v else p.1 ≤ v
-
-/-- `Below`, computed for an exact value. -/
-def belowQ (p : ℚ × Bool) (v : ℚ) : Bool := if p.2 then v < p.1 else v ≤ p.1
-
-/-- `Applies`, computed at exact inputs given as a list (input `k` is `l[k]`, else `0`). -/
-def appliesQ (cs : List Cond) (l : List ℚ) : Bool :=
-  cs.all fun c => (c.lower.all fun p => aboveQ p (l.getD c.input 0)) &&
-    (c.upper.all fun p => belowQ p (l.getD c.input 0))
 
 /-- The real inputs of a list of exact values. -/
 def point (l : List ℚ) : ℕ → ℝ := fun k => (l.getD k 0 : ℝ)
@@ -117,23 +96,12 @@ theorem appliesQ_iff (cs : List Cond) (l : List ℚ) :
   simp only [appliesQ, List.all_eq_true, Bool.and_eq_true, option_all_iff, aboveQ_iff,
     belowQ_iff, Applies, Cond.Holds, point]
 
-/-- The ends of the conditions on input `k`, with the ends of the box. -/
-def ends (box : Array (Interval ℚ)) (cases : List (List Cond)) (k : ℕ) : List ℚ :=
-  (box.getD k ⟨0, 0⟩).lo :: (box.getD k ⟨0, 0⟩).hi ::
-    (cases.flatten.filter (·.input == k)).flatMap fun c =>
-      c.lower.toList.map (·.1) ++ c.upper.toList.map (·.1)
-
 /-- The points checked on one input: the ends, and the midpoints of every pair of them. -/
 def reps (E : List ℚ) : List ℚ := (E ++ E.flatMap fun a => E.map fun b => (a + b) / 2).dedup
 
 /-- The points checked: every combination of the points of each input. -/
 def grid (box : Array (Interval ℚ)) (cases : List (List Cond)) : List (List ℚ) :=
   ((List.range box.size).map fun k => reps (ends box cases k)).sections
-
-/-- The exact point lies in the box. -/
-def inBoxQ (box : Array (Interval ℚ)) (l : List ℚ) : Bool :=
-  (List.range box.size).all fun k =>
-    (box.getD k ⟨0, 0⟩).lo ≤ l.getD k 0 && l.getD k 0 ≤ (box.getD k ⟨0, 0⟩).hi
 
 /-- The number of cases that apply at the exact point `l`. -/
 def count (cases : List (List Cond)) (l : List ℚ) : ℕ :=

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Formula.Defs
 public import Englib.Core.Elementary.Exp
 public import Englib.Core.Elementary.Trig
 public import Englib.Core.Table
@@ -72,53 +73,6 @@ interval arithmetic, robust design, tolerance, uncertainty, formula
 
 namespace Englib
 
-/-- Formulas over numbered inputs. -/
-inductive Formula where
-  /-- Input number `i`. -/
-  | var (i : ℕ)
-  /-- A rational constant. -/
-  | const (q : ℚ)
-  /-- Sum. -/
-  | add (a b : Formula)
-  /-- Difference. -/
-  | sub (a b : Formula)
-  /-- Product. -/
-  | mul (a b : Formula)
-  /-- Quotient. -/
-  | div (a b : Formula)
-  /-- Opposite. -/
-  | neg (a : Formula)
-  /-- Whole power. -/
-  | pow (a : Formula) (n : ℕ)
-  /-- Square root. -/
-  | sqrt (a : Formula)
-  /-- Exponential `eˣ`. -/
-  | exp (a : Formula)
-  /-- Natural logarithm. -/
-  | log (a : Formula)
-  /-- The number `π`. -/
-  | pi
-  /-- Sine (radians). -/
-  | sin (a : Formula)
-  /-- Cosine (radians). -/
-  | cos (a : Formula)
-  /-- A table of points `(x, y)` read at `a` by linear interpolation. -/
-  | table (a : Formula) (pts : List (ℚ × ℚ))
-  /-- A table of two inputs read at `(a, b)`: rows `(y, points along x)`, each row read at `a`
-  by linear interpolation, then a straight line between rows at `b`. -/
-  | table2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ)))
-  /-- A table of points `(x, y, slope)` read at `a` on a smooth curve (cubic Hermite). -/
-  | curve (a : Formula) (pts : List (ℚ × ℚ × ℚ))
-  /-- A table of two inputs read at `(a, b)` on smooth curves (`Englib.Core.Table.CurveTwoInputs`):
-  rows `(y, values along x, slopes along y)`, each a curve table along `x`, and a cubic between
-  rows. -/
-  | curve2 (a b : Formula) (rows : List (ℚ × List (ℚ × ℚ × ℚ) × List (ℚ × ℚ × ℚ)))
-  /-- Arctangent (radians). -/
-  | atan (a : Formula)
-  /-- Arcsine (radians), for an argument in `[−1, 1]`. -/
-  | asin (a : Formula)
-  deriving Repr, Inhabited
-
 namespace Formula
 
 /-- Exact real value of a formula for the inputs `x`. -/
@@ -146,18 +100,6 @@ noncomputable def eval (x : ℕ → ℝ) : Formula → ℝ
 
 /-- A rational interval seen in `ℝ`. -/
 def toR (I : Interval ℚ) : Interval ℝ := ⟨I.lo, I.hi⟩
-
-/-- A rational number at most `√a` (`10⁻⁹` below, for `a ≥ 0`). -/
-def sqrtLo (a : ℚ) : ℚ := (Nat.sqrt ⌊a * 10 ^ 18⌋.toNat : ℚ) / 10 ^ 9
-
-/-- A rational number at least `√b` (`10⁻⁹` above). -/
-def sqrtHi (b : ℚ) : ℚ := (Nat.sqrt ⌈b * 10 ^ 18⌉.toNat + 1 : ℚ) / 10 ^ 9
-
-/-- Interval of a square root, checked by squaring the ends. -/
-def sqrtI (I : Interval ℚ) : Option (Interval ℚ) :=
-  if 0 ≤ I.lo ∧ 0 ≤ sqrtLo I.lo ∧ sqrtLo I.lo ^ 2 ≤ I.lo ∧ 0 ≤ sqrtHi I.hi ∧
-      I.hi ≤ sqrtHi I.hi ^ 2 then some ⟨sqrtLo I.lo, sqrtHi I.hi⟩
-  else none
 
 /-- Interval of a power, by repeated products. -/
 def powMul (I : Interval ℚ) : ℕ → Interval ℚ
@@ -192,29 +134,6 @@ def logI (I : Interval ℚ) : Option (Interval ℚ) :=
     some ⟨logGuess I.lo (-1e-9), logGuess I.hi 1e-9 + 1 / 10 ^ 12⟩
   else none
 
-/-- Centre of an interval, rounded down to 20 decimals (to keep the fractions small). -/
-def center (I : Interval ℚ) : ℚ := ⌊(I.lo + I.hi) / 2 * 10 ^ 20⌋ / 10 ^ 20
-
-/-- The interval `value ± (error + e)`, cut to `[−1, 1]` (`p` is the value and its error). -/
-def trigAt (p : ℚ × ℚ) (e : ℚ) : Interval ℚ := ⟨max (-1) (p.1 - (p.2 + e)), min 1 (p.1 + (p.2 + e))⟩
-
-/-- Interval of `sin` or `cos`: the value at the centre, its error, plus the distance to the
-ends (both functions change by at most the change of the angle), cut to `[−1, 1]`. -/
-def trigI (approx : ℚ → ℚ × ℚ) (I : Interval ℚ) : Interval ℚ :=
-  trigAt (approx (center I)) (max (I.hi - center I) (center I - I.lo))
-
-/-- Largest distance from the centre to an end. -/
-def radius (I : Interval ℚ) : ℚ := max (I.hi - center I) (center I - I.lo)
-
-/-- The interval `value ± error`. -/
-def ball (p : ℚ × ℚ) : Interval ℚ := ⟨p.1 - p.2, p.1 + p.2⟩
-
-/-- Range of `cos h` for `|h| ≤ r`: `[1 − r²/2, 1]`. -/
-def hcos (r : ℚ) : Interval ℚ := ⟨1 - r ^ 2 / 2, 1⟩
-
-/-- Range of `sin h` for `|h| ≤ r`: `[−r, r]`. -/
-def hsin (r : ℚ) : Interval ℚ := ⟨-r, r⟩
-
 /-- Interval of `sin (c + h)` for `|h| ≤ r`, by `sin c cos h + cos c sin h`. It is tight near
 the top and bottom of the sine wave, where the bound by the change of angle is loose. -/
 def sinAt (c r : ℚ) : Interval ℚ :=
@@ -225,9 +144,6 @@ def sinAt (c r : ℚ) : Interval ℚ :=
 def cosAt (c r : ℚ) : Interval ℚ :=
   Interval.sub (Interval.mul (ball (TrigBounds.cosApprox c)) (hcos r))
     (Interval.mul (ball (TrigBounds.sinApprox c)) (hsin r))
-
-/-- The overlap of two intervals. -/
-def meet (I J : Interval ℚ) : Interval ℚ := ⟨max I.lo J.lo, min I.hi J.hi⟩
 
 /-- Interval of `sin` on `I`: the overlap of `trigI` and `sinAt`, with the sine and cosine of the
 centre computed once (`TrigBounds.sinCos`); equal to that overlap by definition (`sinI_eq`). -/
@@ -821,29 +737,11 @@ theorem ge_of_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox
 /-- The value `v` is within the limits (`none` means no limit). -/
 def Holds (low high : Option ℚ) (v : ℝ) : Prop := (∀ l ∈ low, (l : ℝ) ≤ v) ∧ ∀ u ∈ high, v ≤ u
 
-/-- The range `I` is within the limits. -/
-def Within (low high : Option ℚ) (I : Interval ℚ) : Prop :=
-  (∀ l ∈ low, l ≤ I.lo) ∧ ∀ u ∈ high, I.hi ≤ u
-
-instance (low high : Option ℚ) (I : Interval ℚ) : Decidable (Within low high I) := by
-  unfold Within
-  infer_instance
-
 /-- The range of `f` on the box is within the limits. -/
 def encloseOk (f : Formula) (low high : Option ℚ) (box : Array (Interval ℚ)) : Bool :=
   match enclose box f with
   | some I => decide (Within low high I)
   | none => false
-
-/-- The two halves of a range. -/
-def halves (I : Interval ℚ) : Interval ℚ × Interval ℚ :=
-  (⟨I.lo, (I.lo + I.hi) / 2⟩, ⟨(I.lo + I.hi) / 2, I.hi⟩)
-
-/-- The input with the widest range (a choice only; any choice is correct). -/
-def widest (box : Array (Interval ℚ)) : ℕ :=
-  ((List.range box.size).foldl (fun (best : ℕ × ℚ) i =>
-    let w := (box.getD i ⟨0, 0⟩).hi - (box.getD i ⟨0, 0⟩).lo
-    if best.2 < w then (i, w) else best) (0, -1)).1
 
 /-- Width of the range of `f` on a box (`none` when there is no range). -/
 def widthOn (f : Formula) (box : Array (Interval ℚ)) : Option ℚ :=

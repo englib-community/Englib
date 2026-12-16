@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Poly.Three.Defs
 public import Englib.Core.Poly.Two
 
 /-!
@@ -53,19 +54,10 @@ noncomputable def ev : List (List (List ℚ)) → ℝ × ℝ × ℝ → ℝ
   | [], _ => 0
   | q :: p, w => Poly2.ev q w.2 + w.1 * ev p w
 
-/-- Sum. -/
-def add : List (List (List ℚ)) → List (List (List ℚ)) → List (List (List ℚ))
-  | [], q => q
-  | p, [] => p
-  | a :: p, b :: q => Poly2.add a b :: add p q
-
 lemma ev_add : ∀ (p q : List (List (List ℚ))) (w : ℝ × ℝ × ℝ), ev (add p q) w = ev p w + ev q w
   | [], q, w => by simp [add, ev]
   | a :: p, [], w => by simp [add, ev]
   | a :: p, b :: q, w => by simp only [add, ev, Poly2.ev_add, ev_add p q w]; ring
-
-/-- A number times a polynomial. -/
-def smul (k : ℚ) (p : List (List (List ℚ))) : List (List (List ℚ)) := p.map (Poly2.smul k)
 
 lemma ev_smul (k : ℚ) : ∀ (p : List (List (List ℚ))) (w : ℝ × ℝ × ℝ),
     ev (smul k p) w = k * ev p w
@@ -75,10 +67,6 @@ lemma ev_smul (k : ℚ) : ∀ (p : List (List (List ℚ))) (w : ℝ × ℝ × �
     simp only [smul, List.map_cons, ev, Poly2.ev_smul] at this ⊢
     rw [this]; ring
 
-/-- A polynomial in `(y, z)` alone times `p`. -/
-def mulYZ (q : List (List ℚ)) (p : List (List (List ℚ))) : List (List (List ℚ)) :=
-  p.map (Poly2.mul q)
-
 lemma ev_mulYZ (q : List (List ℚ)) : ∀ (p : List (List (List ℚ))) (w : ℝ × ℝ × ℝ),
     ev (mulYZ q p) w = Poly2.ev q w.2 * ev p w
   | [], w => by simp [mulYZ, ev]
@@ -87,26 +75,10 @@ lemma ev_mulYZ (q : List (List ℚ)) : ∀ (p : List (List (List ℚ))) (w : ℝ
     simp only [mulYZ, List.map_cons, ev, Poly2.ev_mul] at this ⊢
     rw [this]; ring
 
-/-- Product. -/
-def mul : List (List (List ℚ)) → List (List (List ℚ)) → List (List (List ℚ))
-  | [], _ => []
-  | q :: p, r => add (mulYZ q r) ([] :: mul p r)
-
 lemma ev_mul : ∀ (p r : List (List (List ℚ))) (w : ℝ × ℝ × ℝ), ev (mul p r) w = ev p w * ev r w
   | [], r, w => by simp [mul, ev]
   | q :: p, r, w => by
     simp only [mul, ev_add, ev_mulYZ, ev, Poly2.ev, ev_mul p r w]; ring
-
-/-- Partial derivative in `x`: for `q + x p`, it is `p + x (dx p)`. -/
-def dx : List (List (List ℚ)) → List (List (List ℚ))
-  | [] => []
-  | _ :: p => add p ([] :: dx p)
-
-/-- Partial derivative in `y` (the first variable of each `Poly2` part). -/
-def dy (p : List (List (List ℚ))) : List (List (List ℚ)) := p.map Poly2.dx
-
-/-- Partial derivative in `z` (the second variable of each `Poly2` part). -/
-def dz (p : List (List (List ℚ))) : List (List (List ℚ)) := p.map Poly2.dy
 
 lemma continuous_ev : ∀ p : List (List (List ℚ)), Continuous (ev p)
   | [] => (continuous_const (y := (0 : ℝ))).congr fun w => by simp [ev]
@@ -151,19 +123,11 @@ theorem hasFDerivAt_ev : ∀ (p : List (List (List ℚ))) (w : ℝ × ℝ × ℝ
     ext <;> simp [dx, dy, dz, ev, ev_add, Poly2.ev]
     ring
 
-/-- The polynomial in `(y, z)` on the plane `x = a`. -/
-def atX : List (List (List ℚ)) → ℚ → List (List ℚ)
-  | [], _ => []
-  | q :: p, a => Poly2.add q (Poly2.smul a (atX p a))
-
 lemma ev_atX : ∀ (p : List (List (List ℚ))) (a : ℚ) (v : ℝ × ℝ),
     Poly2.ev (atX p a) v = ev p ((a : ℝ), v)
   | [], a, v => by simp [atX, ev, Poly2.ev]
   | q :: p, a, v => by
     simp only [atX, Poly2.ev_add, Poly2.ev_smul, ev_atX p a v, ev]
-
-/-- The polynomial in `(x, z)` on the plane `y = b`. -/
-def atY (p : List (List (List ℚ))) (b : ℚ) : List (List ℚ) := p.map fun q => Poly2.atX q b
 
 lemma ev_atY : ∀ (p : List (List (List ℚ))) (b : ℚ) (x t : ℝ),
     Poly2.ev (atY p b) (x, t) = ev p (x, ((b : ℝ), t))
@@ -173,9 +137,6 @@ lemma ev_atY : ∀ (p : List (List (List ℚ))) (b : ℚ) (x t : ℝ),
     simp only [atY, List.map_cons, Poly2.ev, Poly2.ev_atX, ev] at this ⊢
     rw [this]
 
-/-- The polynomial in `(x, y)` on the plane `z = c`. -/
-def atZ (p : List (List (List ℚ))) (c : ℚ) : List (List ℚ) := p.map fun q => Poly2.atY q c
-
 lemma ev_atZ : ∀ (p : List (List (List ℚ))) (c : ℚ) (x t : ℝ),
     Poly2.ev (atZ p c) (x, t) = ev p (x, (t, (c : ℝ)))
   | [], c, x, t => by simp [atZ, ev, Poly2.ev]
@@ -184,18 +145,11 @@ lemma ev_atZ : ∀ (p : List (List (List ℚ))) (c : ℚ) (x t : ℝ),
     simp only [atZ, List.map_cons, Poly2.ev, Poly2.ev_atY, ev] at this ⊢
     rw [this]
 
-/-- Every coefficient is 0. -/
-def isZero (p : List (List (List ℚ))) : Bool := p.all Poly2.isZero
-
 lemma ev_eq_zero_of_isZero : ∀ (p : List (List (List ℚ))), isZero p = true → ∀ w, ev p w = 0
   | [], _, w => by simp [ev]
   | q :: p, h, w => by
     simp only [isZero, List.all_cons, Bool.and_eq_true] at h
     simp [ev, Poly2.ev_eq_zero_of_isZero q h.1, ev_eq_zero_of_isZero p h.2 w]
-
-/-- The integral over the rectangle `[y₀, y₁] × [z₀, z₁]` of each part: a polynomial in `x`. -/
-def sliceInts (p : List (List (List ℚ))) (y₀ y₁ z₀ z₁ : ℚ) : List ℚ :=
-  p.map fun q => Poly2.intRect q y₀ y₁ z₀ z₁
 
 lemma integral_yz : ∀ (p : List (List (List ℚ))) {y₀ y₁ z₀ z₁ : ℚ} (_ : y₀ ≤ y₁)
     (_ : z₀ ≤ z₁) (x : ℝ),
@@ -212,10 +166,6 @@ lemma integral_yz : ∀ (p : List (List (List ℚ))) {y₀ y₁ z₀ z₁ : ℚ}
     have := integral_yz p hy hz x
     simp only [sliceInts] at this
     rw [this]
-
-/-- The integral over the box `[x₀, x₁] × [y₀, y₁] × [z₀, z₁]`, computed with fractions. -/
-def intBox (p : List (List (List ℚ))) (x₀ x₁ y₀ y₁ z₀ z₁ : ℚ) : ℚ :=
-  integralQ (sliceInts p y₀ y₁ z₀ z₁) x₀ x₁
 
 /-- **`intBox` is the integral over the box** (for `x₀ ≤ x₁`, `y₀ ≤ y₁`, `z₀ ≤ z₁`). -/
 theorem integral_box (p : List (List (List ℚ))) {x₀ x₁ y₀ y₁ z₀ z₁ : ℚ} (hx : x₀ ≤ x₁)

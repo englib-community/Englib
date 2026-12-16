@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Exp
-public import Englib.EnvironmentalBiotech.Wetland
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Treatment wetland certificates (JSON)
@@ -29,7 +28,8 @@ Units: mg/L, m/day, m², m³/day.
 
 ## Main statements
 
-* `Cert.VerifiedWetlandOutflow.clean`: **the outflow is at most the concentration claimed**.
+* `Cert.VerifiedWetlandOutflow.clean` (in `Englib.Cert.EnvironmentalBiotech.Wetland.Meaning`): **the
+  outflow is at most the concentration claimed**.
 
 ## Tags
 
@@ -59,41 +59,26 @@ structure WetlandOutflowLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the upper bound of the outflow at most the claim. -/
-def WetlandOutflowCheck (C0 k A Q C : ℚ) : Prop :=
-  0 ≤ C0 ∧ 0 ≤ k ∧ 0 < Q ∧ C0 * ExpBounds.expHi (-(k * A / Q)) ≤ C
+def WetlandOutflowCheck (C0 k A Q C : Rat) : Prop :=
+  0 ≤ C0 ∧ 0 ≤ k ∧ 0 < Q ∧ C0 * ExpBounds.expHiQ (-(k * A / Q)) ≤ C
 
-instance (C0 k A Q C : ℚ) : Decidable (WetlandOutflowCheck C0 k A Q C) := by
+instance (C0 k A Q C : Rat) : Decidable (WetlandOutflowCheck C0 k A Q C) := by
   unfold WetlandOutflowCheck; infer_instance
 
 /-- A verified `wetland-outflow` certificate. -/
 structure VerifiedWetlandOutflow where
   /-- Inflow concentration. -/
-  C0 : ℚ
+  C0 : Rat
   /-- Areal removal rate (m/day). -/
-  k : ℚ
+  k : Rat
   /-- Wetland area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Flow (m³/day). -/
-  Q : ℚ
+  Q : Rat
   /-- Largest outflow concentration claimed. -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : WetlandOutflowCheck C0 k A Q C
-
-/-- **The outflow is at most the concentration claimed**, and so for any larger wetland. -/
-theorem VerifiedWetlandOutflow.clean (V : VerifiedWetlandOutflow) {A' : ℝ} (h : (V.A : ℝ) ≤ A') :
-    Wetland.outflow V.C0 V.k A' V.Q ≤ V.C := by
-  obtain ⟨hC0, hk, hQ, hle⟩ := V.ok
-  have e := ExpBounds.le_expHi (-(V.k * V.A / V.Q))
-  push_cast at e
-  have hC0' : (0 : ℝ) ≤ V.C0 := by exact_mod_cast hC0
-  have h2 : ((V.C0 * ExpBounds.expHi (-(V.k * V.A / V.Q)) : ℚ) : ℝ) ≤ (V.C : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  have h3 : Wetland.outflow V.C0 V.k V.A V.Q ≤ V.C := by
-    unfold Wetland.outflow
-    exact (mul_le_mul_of_nonneg_left e hC0').trans h2
-  exact (Wetland.outflow_anti hC0' (by exact_mod_cast hk) (by exact_mod_cast hQ) h).trans h3
 
 /-- Validate a raw `wetland-outflow` certificate. -/
 def verifyWetlandOutflow (cert : WetlandOutflowLit) : Except String VerifiedWetlandOutflow := do
@@ -110,7 +95,7 @@ def verifyWetlandOutflow (cert : WetlandOutflowLit) : Except String VerifiedWetl
   else
     unless decide (0 ≤ C0 ∧ 0 ≤ k) do throw "inflow, rate: must not be negative"
     unless decide (0 < Q) do throw "flow: must be positive"
-    throw s!"outflow: up to {showShort (C0 * ExpBounds.expHi (-(k * A / Q)))}, above the \
+    throw s!"outflow: up to {showShort (C0 * ExpBounds.expHiQ (-(k * A / Q)))}, above the \
       {showShort C} claimed. A larger wetland lowers it"
 
 /-- Parse a JSON string and `verifyWetlandOutflow` it. -/
@@ -134,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkWetlandOutflow : KindCheck := .simple fun contents => do
   let V ← verifyWetlandOutflowJson contents
   pure ("clean",
-    s!"  (outflow ≤ {showShort (V.C0 * ExpBounds.expHi (-(V.k * V.A / V.Q)))}; ",
+    s!"  (outflow ≤ {showShort (V.C0 * ExpBounds.expHiQ (-(V.k * V.A / V.Q)))}; ",
     ["plug flow and first-order removal to zero: real wetlands keep a background level",
       "the rate fitted for this pollutant, climate and season by the design method used"])
 

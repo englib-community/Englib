@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.ODE.Matrix.Defs
 public import Englib.Core.ODE.Path
 
 /-!
@@ -217,13 +218,6 @@ def rateM (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (
 def RateOkM (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ)) (μ : ℚ) :
     Prop :=
   (∀ i j : Fin n, (Formula.slope bx j (fs i)).isSome) ∧ ∀ i, rateM fs P Q bx i ≤ μ
-
-/-- A table stored as an array of rows, so that each entry is computed once. -/
-def tabA {α : Type} (f : Fin n → Fin n → α) : Array (Array α) :=
-  Array.ofFn fun i : Fin n => Array.ofFn fun j : Fin n => f i j
-
-/-- Entry `(i, j)` of a stored table (`d` outside it). -/
-def look {α : Type} (d : α) (A : Array (Array α)) (i j : Fin n) : α := (A.getD i #[]).getD j d
 
 lemma look_tabA {α : Type} (d : α) (f : Fin n → Fin n → α) (i j : Fin n) :
     look d (tabA f) i j = f i j := by

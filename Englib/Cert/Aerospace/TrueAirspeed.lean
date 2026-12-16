@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.AirData
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # True airspeed certificates (JSON)
@@ -30,7 +29,8 @@ level) and `ρ`.
 
 ## Main statements
 
-* `Cert.VerifiedTrueAirspeed.tas_le`: **the true airspeed is at most the limit**, at this
+* `Cert.VerifiedTrueAirspeed.tas_le` (in `Englib.Cert.Aerospace.TrueAirspeed.Meaning`): **the true
+  airspeed is at most the limit**, at this
   density and in any denser air.
 
 ## Tags
@@ -59,42 +59,24 @@ structure TrueAirspeedLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `EAS² ρ₀ / ρ ≤ vₘₐₓ²`. -/
-def TrueAirspeedCheck (eas rho0 rho vmax : ℚ) : Prop :=
+def TrueAirspeedCheck (eas rho0 rho vmax : Rat) : Prop :=
   0 ≤ eas ∧ 0 ≤ rho0 ∧ 0 < rho ∧ 0 ≤ vmax ∧ eas ^ 2 * rho0 / rho ≤ vmax ^ 2
 
-instance (eas rho0 rho vmax : ℚ) : Decidable (TrueAirspeedCheck eas rho0 rho vmax) := by
+instance (eas rho0 rho vmax : Rat) : Decidable (TrueAirspeedCheck eas rho0 rho vmax) := by
   unfold TrueAirspeedCheck; infer_instance
 
 /-- A verified `true-airspeed` certificate. -/
 structure VerifiedTrueAirspeed where
   /-- Equivalent airspeed. -/
-  eas : ℚ
+  eas : Rat
   /-- Density at sea level. -/
-  rho0 : ℚ
+  rho0 : Rat
   /-- Density where the aircraft flies. -/
-  rho : ℚ
+  rho : Rat
   /-- Largest true airspeed claimed. -/
-  vmax : ℚ
+  vmax : Rat
   /-- **Proof** of the check. -/
   ok : TrueAirspeedCheck eas rho0 rho vmax
-
-/-- **The true airspeed is at most the limit**, at this density and in any denser air. -/
-theorem VerifiedTrueAirspeed.tas_le (V : VerifiedTrueAirspeed) {ρ : ℝ} (hρ : (V.rho : ℝ) ≤ ρ) :
-    AirData.trueAirspeed V.eas V.rho0 ρ ≤ V.vmax := by
-  obtain ⟨he, h0, hr, hv, hc⟩ := V.ok
-  have he' : (0 : ℝ) ≤ V.eas := by exact_mod_cast he
-  have h0' : (0 : ℝ) ≤ V.rho0 := by exact_mod_cast h0
-  have hr' : (0 : ℝ) < V.rho := by exact_mod_cast hr
-  have hv' : (0 : ℝ) ≤ V.vmax := by exact_mod_cast hv
-  have hc' : (V.eas : ℝ) ^ 2 * V.rho0 / V.rho ≤ (V.vmax : ℝ) ^ 2 := by exact_mod_cast hc
-  have hd : (V.rho0 : ℝ) / ρ ≤ V.rho0 / V.rho := div_le_div_of_nonneg_left h0' hr' hρ
-  unfold AirData.trueAirspeed
-  rw [← Real.sqrt_sq he', ← Real.sqrt_mul (sq_nonneg _)]
-  refine Real.sqrt_le_iff.2 ⟨hv', ?_⟩
-  calc (V.eas : ℝ) ^ 2 * (V.rho0 / ρ) ≤ V.eas ^ 2 * (V.rho0 / V.rho) :=
-        mul_le_mul_of_nonneg_left hd (sq_nonneg _)
-    _ = V.eas ^ 2 * V.rho0 / V.rho := (mul_div_assoc _ _ _).symm
-    _ ≤ V.vmax ^ 2 := hc'
 
 /-- Validate a raw `true-airspeed` certificate. -/
 def verifyTrueAirspeed (c : TrueAirspeedLit) : Except String VerifiedTrueAirspeed := do

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.SolarGain
+public import Englib.Building.SolarGain.Defs
 
 /-!
 # Window solar gain certificates (JSON)
@@ -27,7 +27,8 @@ Units: m², W/m², W.
 
 ## Main statements
 
-* `Cert.VerifiedSolarGain.within`: **the window lets in at most the gain claimed**.
+* `Cert.VerifiedSolarGain.within` (in `Englib.Cert.Building.SolarGain.Meaning`): **the window lets
+  in at most the gain claimed**.
 
 ## Tags
 
@@ -57,36 +58,26 @@ structure SolarGainLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `g A I ≥ 0` and the gain at most the claim. -/
-def SolarGainCheck (f gv A I Q : ℚ) : Prop :=
-  0 ≤ gv * A * I ∧ SolarGain.gain f gv A I ≤ Q
+def SolarGainCheck (f gv A I Q : Rat) : Prop :=
+  0 ≤ gv * A * I ∧ SolarGain.gainQ f gv A I ≤ Q
 
-instance (f gv A I Q : ℚ) : Decidable (SolarGainCheck f gv A I Q) := by
+instance (f gv A I Q : Rat) : Decidable (SolarGainCheck f gv A I Q) := by
   unfold SolarGainCheck; infer_instance
 
 /-- A verified `solar-gain` certificate. -/
 structure VerifiedSolarGain where
   /-- Shading factor (1 without shading). -/
-  f : ℚ
+  f : Rat
   /-- Total solar energy transmittance. -/
-  gv : ℚ
+  gv : Rat
   /-- Window area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Irradiance on the window (W/m²). -/
-  I : ℚ
+  I : Rat
   /-- Largest gain claimed (W). -/
-  Q : ℚ
+  Q : Rat
   /-- **Proof** of the check. -/
   ok : SolarGainCheck f gv A I Q
-
-/-- **The window lets in at most the gain claimed**, and so does any more shaded one. -/
-theorem VerifiedSolarGain.within (V : VerifiedSolarGain) {f' : ℚ} (h : f' ≤ V.f) :
-    SolarGain.gain f' V.gv V.A V.I ≤ V.Q := by
-  obtain ⟨h0, hQ⟩ := V.ok
-  refine le_trans ?_ hQ
-  unfold SolarGain.gain
-  have : f' * (V.gv * V.A * V.I) ≤ V.f * (V.gv * V.A * V.I) := mul_le_mul_of_nonneg_right h h0
-  linarith [show f' * V.gv * V.A * V.I = f' * (V.gv * V.A * V.I) by ring,
-    show V.f * V.gv * V.A * V.I = V.f * (V.gv * V.A * V.I) by ring]
 
 /-- Validate a raw `solar-gain` certificate. -/
 def verifySolarGain (cert : SolarGainLit) : Except String VerifiedSolarGain := do
@@ -103,7 +94,7 @@ def verifySolarGain (cert : SolarGainLit) : Except String VerifiedSolarGain := d
   else
     unless decide (0 ≤ gv * A * I) do
       throw "transmittance, area, irradiance: their product must not be negative"
-    let got := SolarGain.gain f gv A I
+    let got := SolarGain.gainQ f gv A I
     throw s!"gain: {showShort got} W, more than the {showShort Q} W claimed{beyondText got Q}"
 
 /-- Parse a JSON string and `verifySolarGain` it. -/
@@ -127,7 +118,7 @@ open Englib.Run Englib.Cert
 def checkSolarGain : KindCheck := .simple fun contents => do
   let V ← verifySolarGainJson contents
   pure ("within",
-    s!"  ({showShort (SolarGain.gain V.f V.gv V.A V.I)} W; ",
+    s!"  ({showShort (SolarGain.gainQ V.f V.gv V.A V.I)} W; ",
     ["instantaneous gain; the cooling load it causes lags behind it",
       "the irradiance on the window's plane at the hour checked"])
 

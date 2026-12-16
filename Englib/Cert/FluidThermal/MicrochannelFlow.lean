@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Trig
-public import Englib.FluidThermal.Fluid.Microchannel
+public import Englib.Core.Elementary.Trig.Defs
 
 /-!
 # Microchannel flow certificates (JSON)
@@ -29,7 +28,8 @@ Units: Pa, Pa·s, m, m³/s.
 
 ## Main statements
 
-* `Cert.VerifiedMicrochannelFlow.flow_ge`: **the channel passes at least the flow claimed**.
+* `Cert.VerifiedMicrochannelFlow.flow_ge` (in `Englib.Cert.FluidThermal.MicrochannelFlow.Meaning`):
+  **the channel passes at least the flow claimed**.
 
 ## Tags
 
@@ -59,55 +59,26 @@ structure MicrochannelFlowLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the flow (with π bounded from below) at least the claim. -/
-def MicrochannelFlowCheck (dp mu L r Qmin : ℚ) : Prop :=
+def MicrochannelFlowCheck (dp mu L r Qmin : Rat) : Prop :=
   0 ≤ dp ∧ 0 < mu ∧ 0 < L ∧ 0 < r ∧ Qmin ≤ dp * TrigBounds.piLo * r ^ 4 / (8 * mu * L)
 
-instance (dp mu L r Qmin : ℚ) : Decidable (MicrochannelFlowCheck dp mu L r Qmin) := by
+instance (dp mu L r Qmin : Rat) : Decidable (MicrochannelFlowCheck dp mu L r Qmin) := by
   unfold MicrochannelFlowCheck; infer_instance
 
 /-- A verified `microchannel-flow` certificate. -/
 structure VerifiedMicrochannelFlow where
   /-- Pressure difference (Pa). -/
-  dp : ℚ
+  dp : Rat
   /-- Viscosity (Pa·s). -/
-  mu : ℚ
+  mu : Rat
   /-- Channel length (m). -/
-  L : ℚ
+  L : Rat
   /-- Channel radius (m). -/
-  r : ℚ
+  r : Rat
   /-- Smallest flow claimed (m³/s). -/
-  Qmin : ℚ
+  Qmin : Rat
   /-- **Proof** of the check. -/
   ok : MicrochannelFlowCheck dp mu L r Qmin
-
-/-- **The channel passes at least the flow claimed.** -/
-theorem VerifiedMicrochannelFlow.flow_ge (V : VerifiedMicrochannelFlow) :
-    (V.Qmin : ℝ) ≤ Microchannel.flow V.dp (Microchannel.resistance V.mu V.L V.r) := by
-  obtain ⟨hp, hμ, hL, hr, hle⟩ := V.ok
-  have hp' : (0 : ℝ) ≤ V.dp := by exact_mod_cast hp
-  have hμ' : (0 : ℝ) < V.mu := by exact_mod_cast hμ
-  have hL' : (0 : ℝ) < V.L := by exact_mod_cast hL
-  have hr' : (0 : ℝ) < V.r := by exact_mod_cast hr
-  have hpi := TrigBounds.piLo_lt
-  have h2 : ((V.Qmin : ℚ) : ℝ) ≤
-      ((V.dp * TrigBounds.piLo * V.r ^ 4 / (8 * V.mu * V.L) : ℚ) : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  have hr4 : (0 : ℝ) ≤ (V.r : ℝ) ^ 4 := by positivity
-  have e : (V.dp : ℝ) * (Real.pi * V.r ^ 4) - V.dp * TrigBounds.piLo * V.r ^ 4 =
-      V.dp * V.r ^ 4 * (Real.pi - TrigBounds.piLo) := by ring
-  have hn : (0 : ℝ) ≤ V.dp * V.r ^ 4 * (Real.pi - TrigBounds.piLo) :=
-    mul_nonneg (mul_nonneg hp' hr4) (sub_nonneg.2 hpi.le)
-  have hd : (0 : ℝ) < 8 * V.mu * V.L := by positivity
-  have key : (V.dp : ℝ) * TrigBounds.piLo * V.r ^ 4 / (8 * V.mu * V.L) ≤
-      V.dp * (Real.pi * V.r ^ 4) / (8 * V.mu * V.L) :=
-    div_le_div_of_nonneg_right (by linarith) hd.le
-  have hres : Microchannel.flow V.dp (Microchannel.resistance V.mu V.L V.r) =
-      V.dp * (Real.pi * V.r ^ 4) / (8 * V.mu * V.L) := by
-    unfold Microchannel.flow Microchannel.resistance
-    rw [div_div_eq_mul_div]
-  rw [hres]
-  linarith
 
 /-- Validate a raw `microchannel-flow` certificate. -/
 def verifyMicrochannelFlow (cert : MicrochannelFlowLit) :

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FiniteElement.TriGoal.Defs
 public import Englib.Core.FiniteElement.Tri
 
 /-!
@@ -60,12 +61,6 @@ open Poly2 DivTri PolyTri
 namespace Mesh
 
 variable (M : Mesh)
-
-/-- The dual problem on the same mesh: the load is the quantity of interest (`w0`, and the load
-on the slope `wx`, `wy`), the fixed sides are held at 0, `zh` is its finite element solution and
-`dsx`, `dsy` its balanced flux. -/
-def withDual (w0 wx wy zh dsx dsy : ℕ → List (List ℚ)) : Mesh :=
-  { M with f := w0, fx := wx, fy := wy, uh := zh, sx := dsx, sy := dsy, g := [] }
 
 /-- `Q(u_h)` on triangle `k`, as a polynomial: `w₀ u_h + wₓ ∂u_h/∂x + w_y ∂u_h/∂y`. -/
 def goalPoly (D : Mesh) (k : ℕ) : List (List ℚ) :=

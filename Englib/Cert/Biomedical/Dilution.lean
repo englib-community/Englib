@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.Dilution
+public import Englib.Biomedical.Dilution.Defs
 
 /-!
 # Indicator dilution certificates (JSON)
@@ -29,7 +29,8 @@ Units: mg, s, mg/L, L/s.
 ## Main statements
 
 * `Cert.VerifiedDilution.flow_mem`: **the flow is between the two values**.
-* `Cert.VerifiedDilution.flow_le_of_ge`: samples at least as high give a flow at most the
+* `Cert.VerifiedDilution.flow_le_of_ge` (in `Englib.Cert.Biomedical.Dilution.Meaning`): samples at
+  least as high give a flow at most the
   largest value (a sample missed or read low cannot make the flow look smaller).
 
 ## Implementation notes
@@ -65,39 +66,34 @@ structure DilutionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data, a positive area and the flow between the two values. -/
-def DilutionCheck {n : ℕ} (m Δt : ℚ) (c : Fin n → ℚ) (lo hi : ℚ) : Prop :=
-  0 ≤ m ∧ 0 ≤ Δt ∧ 0 < Dilution.area Δt c ∧ lo ≤ Dilution.flow m Δt c ∧
-    Dilution.flow m Δt c ≤ hi
+def DilutionCheck {n : Nat} (m Δt : Rat) (c : Fin n → Rat) (lo hi : Rat) : Prop :=
+  0 ≤ m ∧ 0 ≤ Δt ∧ 0 < Dilution.areaQ Δt c ∧ lo ≤ Dilution.flowQ m Δt c ∧
+    Dilution.flowQ m Δt c ≤ hi
 
-instance {n : ℕ} (m Δt : ℚ) (c : Fin n → ℚ) (lo hi : ℚ) :
+instance {n : Nat} (m Δt : Rat) (c : Fin n → Rat) (lo hi : Rat) :
     Decidable (DilutionCheck m Δt c lo hi) := by
   unfold DilutionCheck; infer_instance
 
 /-- A verified `dye-dilution` certificate. -/
 structure VerifiedDilution where
   /-- Number of samples. -/
-  n : ℕ
+  n : Nat
   /-- Dose (mg). -/
-  m : ℚ
+  m : Rat
   /-- Step (s). -/
-  Δt : ℚ
+  Δt : Rat
   /-- Samples (mg/L). -/
-  c : Fin n → ℚ
+  c : Fin n → Rat
   /-- Smallest flow (L/s). -/
-  lo : ℚ
+  lo : Rat
   /-- Largest flow (L/s). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : DilutionCheck m Δt c lo hi
 
 /-- **The flow is between the two values.** -/
 theorem VerifiedDilution.flow_mem (V : VerifiedDilution) :
-    V.lo ≤ Dilution.flow V.m V.Δt V.c ∧ Dilution.flow V.m V.Δt V.c ≤ V.hi := V.ok.2.2.2
-
-/-- **Samples at least as high give a flow at most the largest value.** -/
-theorem VerifiedDilution.flow_le_of_ge (V : VerifiedDilution) {c' : Fin V.n → ℚ}
-    (h : ∀ i, V.c i ≤ c' i) : Dilution.flow V.m V.Δt c' ≤ V.hi :=
-  (Dilution.flow_anti V.ok.1 V.ok.2.1 V.ok.2.2.1 h).trans V.ok.2.2.2.2
+    V.lo ≤ Dilution.flowQ V.m V.Δt V.c ∧ Dilution.flowQ V.m V.Δt V.c ≤ V.hi := V.ok.2.2.2
 
 /-- Validate a raw `dye-dilution` certificate. -/
 def verifyDilution (c : DilutionLit) : Except String VerifiedDilution := do
@@ -107,7 +103,7 @@ def verifyDilution (c : DilutionLit) : Except String VerifiedDilution := do
   if n = 0 then throw "samples: no sample given"
   checkVector "samples" c.samples n
   checkVector "data" #[c.dose, c.step, c.minFlow, c.maxFlow] 4
-  let s : Fin n → ℚ := fun i => vecEntry c.samples i
+  let s : Fin n → Rat := fun i => vecEntry c.samples i
   let m := c.dose.toRat
   let Δt := c.step.toRat
   let lo := c.minFlow.toRat
@@ -115,9 +111,9 @@ def verifyDilution (c : DilutionLit) : Except String VerifiedDilution := do
   if h : DilutionCheck m Δt s lo hi then pure ⟨n, m, Δt, s, lo, hi, h⟩
   else
     unless decide (0 ≤ m ∧ 0 ≤ Δt) do throw "dose, step: must not be negative"
-    let a := Dilution.area Δt s
+    let a := Dilution.areaQ Δt s
     unless decide (0 < a) do throw "samples: the area under the curve is not positive"
-    let f := Dilution.flow m Δt s
+    let f := Dilution.flowQ m Δt s
     throw s!"flow: {showShort f} L/s ({showShort (f * 60)} L/min), outside {showShort lo} to \
       {showShort hi} L/s; the area under the curve is {showShort a} mg·s/L"
 
@@ -142,7 +138,7 @@ open Englib.Run Englib.Cert
 def checkDilution : KindCheck := .simple fun contents => do
   let V ← verifyDilutionJson contents
   pure ("flow-in-range",
-    s!"  ({showShort (Dilution.flow V.m V.Δt V.c)} L/s from {V.n} samples; ",
+    s!"  ({showShort (Dilution.flowQ V.m V.Δt V.c)} L/s from {V.n} samples; ",
     ["the indicator well mixed and fully counted; recirculation removed",
       "a model only, not medical advice"])
 

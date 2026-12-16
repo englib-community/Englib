@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Exp
-public import Englib.Communications.Aloha
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # ALOHA throughput certificates (JSON)
@@ -28,7 +27,9 @@ Units: frames per frame time.
 
 ## Main statements
 
-* `Cert.VerifiedAlohaThroughput.throughput_ge`: **the channel carries at least the throughput
+* `Cert.VerifiedAlohaThroughput.throughput_ge` (in
+  `Englib.Cert.Communications.AlohaThroughput.Meaning`): **the channel carries at least the
+  throughput
   claimed**.
 
 ## Tags
@@ -53,35 +54,20 @@ structure AlohaThroughputLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a load not negative and `G` times a lower bound of `e^(−2G)` at least the claim. -/
-def AlohaThroughputCheck (G S : ℚ) : Prop :=
-  0 ≤ G ∧ S ≤ G * ExpBounds.expLo (-(2 * G))
+def AlohaThroughputCheck (G S : Rat) : Prop :=
+  0 ≤ G ∧ S ≤ G * ExpBounds.expLoQ (-(2 * G))
 
-instance (G S : ℚ) : Decidable (AlohaThroughputCheck G S) := by
+instance (G S : Rat) : Decidable (AlohaThroughputCheck G S) := by
   unfold AlohaThroughputCheck; infer_instance
 
 /-- A verified `aloha-throughput` certificate. -/
 structure VerifiedAlohaThroughput where
   /-- Offered load. -/
-  G : ℚ
+  G : Rat
   /-- Smallest throughput claimed. -/
-  S : ℚ
+  S : Rat
   /-- **Proof** of the check. -/
   ok : AlohaThroughputCheck G S
-
-/-- **The channel carries at least the throughput claimed**, which is at most `1 / (2e)`. -/
-theorem VerifiedAlohaThroughput.throughput_ge (V : VerifiedAlohaThroughput) :
-    (V.S : ℝ) ≤ Aloha.throughput V.G ∧ (V.S : ℝ) ≤ 1 / (2 * Real.exp 1) := by
-  obtain ⟨hG, hS⟩ := V.ok
-  have e := ExpBounds.expLo_le (-(2 * V.G))
-  push_cast at e
-  have hG' : (0 : ℝ) ≤ V.G := by exact_mod_cast hG
-  have h2 : ((V.S : ℚ) : ℝ) ≤ ((V.G * ExpBounds.expLo (-(2 * V.G)) : ℚ) : ℝ) := by
-    exact_mod_cast hS
-  push_cast at h2
-  have h3 : (V.S : ℝ) ≤ Aloha.throughput V.G := by
-    unfold Aloha.throughput
-    exact h2.trans (mul_le_mul_of_nonneg_left e hG')
-  exact ⟨h3, h3.trans (Aloha.throughput_le _)⟩
 
 /-- Validate a raw `aloha-throughput` certificate. -/
 def verifyAlohaThroughput (cert : AlohaThroughputLit) : Except String VerifiedAlohaThroughput := do
@@ -94,7 +80,7 @@ def verifyAlohaThroughput (cert : AlohaThroughputLit) : Except String VerifiedAl
     pure ⟨G, S, hok⟩
   else
     unless decide (0 ≤ G) do throw "load: must not be negative"
-    throw s!"throughput: about {showShort (G * ExpBounds.expLo (-(2 * G)))}, less than the \
+    throw s!"throughput: about {showShort (G * ExpBounds.expLoQ (-(2 * G)))}, less than the \
       {showShort S} claimed. Pure ALOHA never passes 1/(2e), about 0.184"
 
 /-- Parse a JSON string and `verifyAlohaThroughput` it. -/
@@ -118,7 +104,7 @@ open Englib.Run Englib.Cert
 def checkAlohaThroughput : KindCheck := .simple fun contents => do
   let V ← verifyAlohaThroughputJson contents
   pure ("throughput-ok",
-    s!"  (S ≥ {showShort (V.G * ExpBounds.expLo (-(2 * V.G)))}; ",
+    s!"  (S ≥ {showShort (V.G * ExpBounds.expLoQ (-(2 * V.G)))}; ",
     ["Poisson offered load, both frames lost in a collision, no capture",
       "retransmissions are part of the offered load"])
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Dynamics.Lyapunov.SOS.Defs
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -77,9 +78,6 @@ namespace MvPoly
 noncomputable def env {n : ℕ} (v : Fin n → ℝ) : ℕ → ℝ :=
   fun i => if h : i < n then v ⟨i, h⟩ else 0
 
-/-- The exponents of `xᵢ^k`. -/
-def unitExp (i k : ℕ) : List ℕ := List.replicate i 0 ++ [k]
-
 lemma mono_unitExp : ∀ (i k : ℕ) (x : ℕ → ℝ), mono (unitExp i k) x = x i ^ k
   | 0, k, x => by simp [unitExp, mono]
   | i + 1, k, x => by
@@ -87,16 +85,9 @@ lemma mono_unitExp : ∀ (i k : ℕ) (x : ℕ → ℝ), mono (unitExp i k) x = x
     simp only [unitExp, List.replicate_succ, List.cons_append, mono, pow_zero, one_mul] at this ⊢
     exact this
 
-/-- `|x|² = x₀² + ⋯ + x_{n−1}²`. -/
-def sqNorm (n : ℕ) : MvPoly := (List.finRange n).map fun i => (1, unitExp i.val 2)
-
 lemma ev_sqNorm {n : ℕ} (v : Fin n → ℝ) : ev (sqNorm n) (env v) = ∑ i, v i ^ 2 := by
   simp only [sqNorm, ev_map, mono_unitExp, Rat.cast_one, one_mul, ← Fin.sum_univ_def, env]
   exact sum_congr rfl fun i _ => by simp
-
-/-- The Lie derivative `∇V · f = Σᵢ (∂V/∂xᵢ) fᵢ`. -/
-def lie {n : ℕ} (V : MvPoly) (f : Fin n → MvPoly) : MvPoly :=
-  (List.finRange n).flatMap fun i => mul (pd i.val V) (f i)
 
 lemma ev_lie {n : ℕ} (V : MvPoly) (f : Fin n → MvPoly) (x : ℕ → ℝ) :
     ev (lie V f) x = ∑ i : Fin n, ev (pd i.val V) x * ev (f i) x := by

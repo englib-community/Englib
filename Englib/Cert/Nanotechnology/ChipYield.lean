@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.ChipYield
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Chip yield certificates (JSON)
@@ -28,7 +27,8 @@ Units: defects per cm², cm², a fraction.
 
 ## Main statements
 
-* `Cert.VerifiedChipYield.yield_ge`: **the yield is at least the claim**, for this die and any
+* `Cert.VerifiedChipYield.yield_ge` (in `Englib.Cert.Nanotechnology.ChipYield.Meaning`): **the yield
+  is at least the claim**, for this die and any
   smaller one.
 
 ## Tags
@@ -55,34 +55,22 @@ structure ChipYieldLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and a rational lower bound of `e^(−D A)` at least the claim. -/
-def ChipYieldCheck (D A Y : ℚ) : Prop :=
-  0 ≤ D ∧ 0 ≤ A ∧ Y ≤ ExpBounds.expLo (-(D * A))
+def ChipYieldCheck (D A Y : Rat) : Prop :=
+  0 ≤ D ∧ 0 ≤ A ∧ Y ≤ ExpBounds.expLoQ (-(D * A))
 
-instance (D A Y : ℚ) : Decidable (ChipYieldCheck D A Y) := by
+instance (D A Y : Rat) : Decidable (ChipYieldCheck D A Y) := by
   unfold ChipYieldCheck; infer_instance
 
 /-- A verified `chip-yield` certificate. -/
 structure VerifiedChipYield where
   /-- Defect density (per cm²). -/
-  D : ℚ
+  D : Rat
   /-- Area of a die (cm²). -/
-  A : ℚ
+  A : Rat
   /-- Smallest yield claimed. -/
-  Y : ℚ
+  Y : Rat
   /-- **Proof** of the check. -/
   ok : ChipYieldCheck D A Y
-
-/-- **The yield is at least the claim**, for this die and any smaller one. -/
-theorem VerifiedChipYield.yield_ge (V : VerifiedChipYield) {B : ℝ} (hB : B ≤ V.A) :
-    (V.Y : ℝ) ≤ ChipYield.yield V.D B := by
-  obtain ⟨hD, -, h⟩ := V.ok
-  have e := ExpBounds.expLo_le (-(V.D * V.A))
-  have h' : (V.Y : ℝ) ≤ ExpBounds.expLo (-(V.D * V.A)) := by exact_mod_cast h
-  refine h'.trans (e.trans ?_)
-  have := ChipYield.yield_anti (D := (V.D : ℝ)) (by exact_mod_cast hD) hB
-  unfold ChipYield.yield at this ⊢
-  push_cast
-  exact this
 
 /-- Validate a raw `chip-yield` certificate. -/
 def verifyChipYield (c : ChipYieldLit) : Except String VerifiedChipYield := do
@@ -96,7 +84,7 @@ def verifyChipYield (c : ChipYieldLit) : Except String VerifiedChipYield := do
     pure ⟨D, A, Y, h⟩
   else
     unless decide (0 ≤ D ∧ 0 ≤ A) do throw "density, area: must not be negative"
-    let got := ExpBounds.expHi (-(D * A))
+    let got := ExpBounds.expHiQ (-(D * A))
     throw s!"yield: at most {showShort (got * 100)}% of the dies are free of defects, less than \
       the {showShort (Y * 100)}% claimed. A smaller die or a cleaner process raises it"
 
@@ -121,7 +109,7 @@ open Englib.Run Englib.Cert
 def checkChipYield : KindCheck := .simple fun contents => do
   let V ← verifyChipYieldJson contents
   pure ("yield-ok",
-    s!"  (at least {showShort (ExpBounds.expLo (-(V.D * V.A)) * 100)}% good; ",
+    s!"  (at least {showShort (ExpBounds.expLoQ (-(V.D * V.A)) * 100)}% good; ",
     ["defects independent and uniform (Poisson): clustered defects give higher yields",
       "killer defects only; parametric losses not counted"])
 

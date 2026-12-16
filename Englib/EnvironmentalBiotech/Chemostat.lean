@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Chemostat.Defs
 public import Englib.Core.Saturation
 
 /-!
@@ -62,19 +63,6 @@ ANZSRC 2020 `410399`
 namespace Englib
 
 variable {F : Type} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
-
-/-- Parameters of a chemostat with Monod kinetics. -/
-structure Chemostat (F : Type) where
-  /-- Maximum specific growth rate. -/
-  muMax : F
-  /-- Half-saturation constant. -/
-  Ks : F
-  /-- Yield (biomass per substrate). -/
-  Y : F
-  /-- Dilution rate (flow / volume). -/
-  D : F
-  /-- Feed substrate concentration. -/
-  Sin : F
 
 namespace Chemostat
 

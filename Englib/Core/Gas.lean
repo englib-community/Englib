@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Gas.Defs
 public import Englib.Core.Elementary.Log
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -68,68 +69,21 @@ namespace Gas
 
 open Real
 
-/-- The NASA coefficients of one gas over one temperature range `[tlo, thi]` (kelvin):
-`c_p/R = a₁ T⁻² + a₂ T⁻¹ + a₃ + a₄ T + a₅ T² + a₆ T³ + a₇ T⁴`, with the integration constants
-`b₁` (enthalpy) and `b₂` (entropy). -/
-structure Nasa7 where
-  /-- Lowest temperature of the range, K. -/
-  tlo : ℚ
-  /-- Highest temperature of the range, K. -/
-  thi : ℚ
-  /-- Coefficient of `T⁻²`. -/
-  a1 : ℚ
-  /-- Coefficient of `T⁻¹`. -/
-  a2 : ℚ
-  /-- Constant term. -/
-  a3 : ℚ
-  /-- Coefficient of `T`. -/
-  a4 : ℚ
-  /-- Coefficient of `T²`. -/
-  a5 : ℚ
-  /-- Coefficient of `T³`. -/
-  a6 : ℚ
-  /-- Coefficient of `T⁴`. -/
-  a7 : ℚ
-  /-- Integration constant of the enthalpy. -/
-  b1 : ℚ
-  /-- Integration constant of the entropy. -/
-  b2 : ℚ
-  deriving Repr
-
 namespace Nasa7
 
 variable (c : Nasa7)
-
-/-- The temperature is in the range of the coefficients. -/
-def InRange (T : ℚ) : Prop := 0 < c.tlo ∧ c.tlo ≤ T ∧ T ≤ c.thi
-
-instance (T : ℚ) : Decidable (c.InRange T) := by unfold InRange; infer_instance
 
 /-- `c_p/R` at the temperature `T`. -/
 noncomputable def cpR (T : ℝ) : ℝ :=
   c.a1 / T ^ 2 + c.a2 / T + c.a3 + c.a4 * T + c.a5 * T ^ 2 + c.a6 * T ^ 3 + c.a7 * T ^ 4
 
-/-- `c_p/R` at a rational temperature, exactly. -/
-def cpRQ (T : ℚ) : ℚ :=
-  c.a1 / T ^ 2 + c.a2 / T + c.a3 + c.a4 * T + c.a5 * T ^ 2 + c.a6 * T ^ 3 + c.a7 * T ^ 4
-
 theorem cpR_cast (T : ℚ) : c.cpR T = c.cpRQ T := by
   simp only [cpR, cpRQ]; push_cast; ring
-
-/-- The part of `H/R` without the logarithm. -/
-def hRPoly (T : ℚ) : ℚ :=
-  -c.a1 / T + c.a3 * T + c.a4 * T ^ 2 / 2 + c.a5 * T ^ 3 / 3 + c.a6 * T ^ 4 / 4 +
-    c.a7 * T ^ 5 / 5 + c.b1
 
 /-- `H/R` at the temperature `T`, in kelvin (`H` in J/mol is `R` times this). -/
 noncomputable def hR (T : ℝ) : ℝ :=
   -c.a1 / T + c.a2 * Real.log T + c.a3 * T + c.a4 * T ^ 2 / 2 + c.a5 * T ^ 3 / 3 +
     c.a6 * T ^ 4 / 4 + c.a7 * T ^ 5 / 5 + c.b1
-
-/-- The part of `S°/R` without the logarithm. -/
-def sRPoly (T : ℚ) : ℚ :=
-  -c.a1 / (2 * T ^ 2) - c.a2 / T + c.a4 * T + c.a5 * T ^ 2 / 2 + c.a6 * T ^ 3 / 3 +
-    c.a7 * T ^ 4 / 4 + c.b2
 
 /-- `S°/R` at the temperature `T` and the standard pressure. -/
 noncomputable def sR (T : ℝ) : ℝ :=
@@ -189,12 +143,6 @@ theorem hasDerivAt_s {T : ℝ} (hT : 0 < T) : HasDerivAt c.sR (c.cpR T / T) T :=
   · funext t; simp only [sR, id, Pi.add_apply]; ring
   · simp only [cpR]; field_simp
 
-/-- `a · [lo, hi]`, as an interval. -/
-def scaleLo (a lo hi : ℚ) : ℚ := if 0 ≤ a then a * lo else a * hi
-
-/-- `a · [lo, hi]`, as an interval. -/
-def scaleHi (a lo hi : ℚ) : ℚ := if 0 ≤ a then a * hi else a * lo
-
 lemma scale_mem {a lo hi : ℚ} {y : ℝ} (h1 : (lo : ℝ) ≤ y) (h2 : y ≤ hi) :
     (scaleLo a lo hi : ℝ) ≤ a * y ∧ a * y ≤ scaleHi a lo hi := by
   unfold scaleLo scaleHi
@@ -205,9 +153,6 @@ lemma scale_mem {a lo hi : ℚ} {y : ℝ} (h1 : (lo : ℝ) ≤ y) (h2 : y ≤ hi
   · have : (a : ℝ) ≤ 0 := by exact_mod_cast (not_le.1 ha).le
     push_cast
     exact ⟨mul_le_mul_of_nonpos_left h2 this, mul_le_mul_of_nonpos_left h1 this⟩
-
-/-- The number of terms of the logarithm series used for the bounds. -/
-def logTerms : ℕ := 60
 
 /-- Lower bound of `H/R` at a rational temperature. -/
 def hRLo (T : ℚ) : ℚ :=

@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Signal.Digital
 
 /-!
 # Quantisation error certificates (JSON)
@@ -27,7 +26,8 @@ Units: the signal's unit.
 
 ## Main statements
 
-* `Cert.VerifiedQuantiseError.within`: **every sample is within the tolerance claimed**.
+* `Cert.VerifiedQuantiseError.within` (in `Englib.Cert.Communications.QuantiseError.Meaning`):
+  **every sample is within the tolerance claimed**.
 
 ## Tags
 
@@ -51,25 +51,20 @@ structure QuantiseErrorLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive step and `s / 2` at most the tolerance. -/
-def QuantiseErrorCheck (s tol : ℚ) : Prop :=
+def QuantiseErrorCheck (s tol : Rat) : Prop :=
   0 < s ∧ s / 2 ≤ tol
 
-instance (s tol : ℚ) : Decidable (QuantiseErrorCheck s tol) := by
+instance (s tol : Rat) : Decidable (QuantiseErrorCheck s tol) := by
   unfold QuantiseErrorCheck; infer_instance
 
 /-- A verified `quantise-error` certificate. -/
 structure VerifiedQuantiseError where
   /-- Quantisation step. -/
-  s : ℚ
+  s : Rat
   /-- Largest error claimed. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
   ok : QuantiseErrorCheck s tol
-
-/-- **Every sample is within the tolerance claimed.** -/
-theorem VerifiedQuantiseError.within (V : VerifiedQuantiseError) (x : ℚ) :
-    |x - Digital.quantise V.s x| ≤ V.tol :=
-  (Digital.abs_sub_quantise_le V.ok.1 x).trans V.ok.2
 
 /-- Validate a raw `quantise-error` certificate. -/
 def verifyQuantiseError (cert : QuantiseErrorLit) : Except String VerifiedQuantiseError := do

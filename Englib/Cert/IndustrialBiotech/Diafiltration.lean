@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Exp
-public import Englib.IndustrialBiotech.Diafiltration
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Diafiltration certificates (JSON)
@@ -29,7 +28,8 @@ Units: concentration units; diavolumes and sieving have none.
 
 ## Main statements
 
-* `Cert.VerifiedDiafiltration.washed`: **at most the concentration claimed is left**.
+* `Cert.VerifiedDiafiltration.washed` (in `Englib.Cert.IndustrialBiotech.Diafiltration.Meaning`):
+  **at most the concentration claimed is left**.
 
 ## Tags
 
@@ -57,39 +57,24 @@ structure DiafiltrationLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: data not negative and the upper bound of what is left at most the claim. -/
-def DiafiltrationCheck (C0 N s C : ℚ) : Prop :=
-  0 ≤ C0 ∧ 0 ≤ s ∧ C0 * ExpBounds.expHi (-(N * s)) ≤ C
+def DiafiltrationCheck (C0 N s C : Rat) : Prop :=
+  0 ≤ C0 ∧ 0 ≤ s ∧ C0 * ExpBounds.expHiQ (-(N * s)) ≤ C
 
-instance (C0 N s C : ℚ) : Decidable (DiafiltrationCheck C0 N s C) := by
+instance (C0 N s C : Rat) : Decidable (DiafiltrationCheck C0 N s C) := by
   unfold DiafiltrationCheck; infer_instance
 
 /-- A verified `diafiltration` certificate. -/
 structure VerifiedDiafiltration where
   /-- Initial concentration. -/
-  C0 : ℚ
+  C0 : Rat
   /-- Diavolumes. -/
-  N : ℚ
+  N : Rat
   /-- Sieving coefficient. -/
-  s : ℚ
+  s : Rat
   /-- Largest concentration claimed. -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : DiafiltrationCheck C0 N s C
-
-/-- **At most the concentration claimed is left**, and so after more diavolumes. -/
-theorem VerifiedDiafiltration.washed (V : VerifiedDiafiltration) {N' : ℝ} (h : (V.N : ℝ) ≤ N') :
-    Diafiltration.left V.C0 N' V.s ≤ V.C := by
-  obtain ⟨hC0, hs, hle⟩ := V.ok
-  have e := ExpBounds.le_expHi (-(V.N * V.s))
-  push_cast at e
-  have hC0' : (0 : ℝ) ≤ V.C0 := by exact_mod_cast hC0
-  have h2 : ((V.C0 * ExpBounds.expHi (-(V.N * V.s)) : ℚ) : ℝ) ≤ (V.C : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  have h3 : Diafiltration.left V.C0 V.N V.s ≤ V.C := by
-    unfold Diafiltration.left
-    exact (mul_le_mul_of_nonneg_left e hC0').trans h2
-  exact (Diafiltration.left_anti hC0' (by exact_mod_cast hs) h).trans h3
 
 /-- Validate a raw `diafiltration` certificate. -/
 def verifyDiafiltration (cert : DiafiltrationLit) : Except String VerifiedDiafiltration := do
@@ -104,7 +89,7 @@ def verifyDiafiltration (cert : DiafiltrationLit) : Except String VerifiedDiafil
     pure ⟨C0, N, s, C, hok⟩
   else
     unless decide (0 ≤ C0 ∧ 0 ≤ s) do throw "initial, sieving: must not be negative"
-    throw s!"left: up to {showShort (C0 * ExpBounds.expHi (-(N * s)))}, above the {showShort C} \
+    throw s!"left: up to {showShort (C0 * ExpBounds.expHiQ (-(N * s)))}, above the {showShort C} \
       claimed. More diavolumes lower it"
 
 /-- Parse a JSON string and `verifyDiafiltration` it. -/
@@ -128,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkDiafiltration : KindCheck := .simple fun contents => do
   let V ← verifyDiafiltrationJson contents
   pure ("washed",
-    s!"  (left ≤ {showShort (V.C0 * ExpBounds.expHi (-(V.N * V.s)))}; ",
+    s!"  (left ≤ {showShort (V.C0 * ExpBounds.expHiQ (-(V.N * V.s)))}; ",
     ["constant-volume diafiltration in a well-mixed tank with a constant sieving coefficient",
       "binding of the solute to the product slows the wash-out"])
 

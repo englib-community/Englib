@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.Box
+public import Englib.Nanotechnology.Box.Defs
 
 /-!
 # Quantum confinement gap certificates (JSON)
@@ -28,7 +28,8 @@ Units: one energy unit; `c` in energy times length squared.
 
 ## Main statements
 
-* `Cert.VerifiedBoxGap.gap_ge`: **the gap is at least the claim**, and every smaller box has a
+* `Cert.VerifiedBoxGap.gap_ge` (in `Englib.Cert.Nanotechnology.BoxGap.Meaning`): **the gap is at
+  least the claim**, and every smaller box has a
   larger one.
 
 ## Tags
@@ -57,32 +58,24 @@ structure BoxGapLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the gap at least the claim. -/
-def BoxGapCheck (c L : ℚ) (n : ℕ) (g : ℚ) : Prop :=
-  0 ≤ c ∧ 0 < L ∧ g ≤ Box.level c L (n + 1) - Box.level c L n
+def BoxGapCheck (c L : Rat) (n : Nat) (g : Rat) : Prop :=
+  0 ≤ c ∧ 0 < L ∧ g ≤ Box.levelQ c L (n + 1) - Box.levelQ c L n
 
-instance (c L : ℚ) (n : ℕ) (g : ℚ) : Decidable (BoxGapCheck c L n g) := by
+instance (c L : Rat) (n : Nat) (g : Rat) : Decidable (BoxGapCheck c L n g) := by
   unfold BoxGapCheck; infer_instance
 
 /-- A verified `box-gap` certificate. -/
 structure VerifiedBoxGap where
   /-- Constant `c = h² / (8 m)`. -/
-  c : ℚ
+  c : Rat
   /-- Size of the box. -/
-  L : ℚ
+  L : Rat
   /-- Lower level `n`. -/
-  n : ℕ
+  n : Nat
   /-- Smallest gap claimed. -/
-  g : ℚ
+  g : Rat
   /-- **Proof** of the check. -/
   ok : BoxGapCheck c L n g
-
-/-- **The gap is at least the claim**, `(2n + 1) c / L²`, and every smaller box has a larger one. -/
-theorem VerifiedBoxGap.gap_ge (V : VerifiedBoxGap) {L' : ℚ} (h0 : 0 < L') (h : L' ≤ V.L) :
-    V.g ≤ (2 * V.n + 1) * V.c / L' ^ 2 := by
-  obtain ⟨hc, hL, hg⟩ := V.ok
-  rw [Box.gap] at hg
-  refine hg.trans ?_
-  exact div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_left₀ h0.le h 2)
 
 /-- Validate a raw `box-gap` certificate. -/
 def verifyBoxGap (cert : BoxGapLit) : Except String VerifiedBoxGap := do
@@ -98,7 +91,7 @@ def verifyBoxGap (cert : BoxGapLit) : Except String VerifiedBoxGap := do
   else
     unless decide (0 ≤ c) do throw "constant: must not be negative"
     unless decide (0 < L) do throw "size: must be positive"
-    throw s!"gap: {showShort (Box.level c L (n + 1) - Box.level c L n)}, less than the \
+    throw s!"gap: {showShort (Box.levelQ c L (n + 1) - Box.levelQ c L n)}, less than the \
       {showShort g} claimed. A smaller box widens it"
 
 /-- Parse a JSON string and `verifyBoxGap` it. -/
@@ -122,7 +115,7 @@ open Englib.Run Englib.Cert
 def checkBoxGap : KindCheck := .simple fun contents => do
   let V ← verifyBoxGapJson contents
   pure ("gap-ok",
-    s!"  (gap {showShort (Box.level V.c V.L (V.n + 1) - Box.level V.c V.L V.n)}; ",
+    s!"  (gap {showShort (Box.levelQ V.c V.L (V.n + 1) - Box.levelQ V.c V.L V.n)}; ",
     ["an infinitely deep box: finite barriers lower the levels",
       "the effective mass of the material in c"])
 

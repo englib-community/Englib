@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Casting
+public import Englib.Manufacturing.Casting.Defs
 
 /-!
 # Casting riser certificates (JSON)
@@ -29,7 +29,8 @@ Units: one length unit (volumes in its cube, areas in its square); the factor ha
 
 ## Main statements
 
-* `Cert.VerifiedCastingRiser.later`: **the riser freezes after the casting**.
+* `Cert.VerifiedCastingRiser.later` (in `Englib.Cert.Manufacturing.CastingRiser.Meaning`): **the
+  riser freezes after the casting**.
 
 ## Tags
 
@@ -59,34 +60,26 @@ structure CastingRiserLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive data, a factor at least 1, and `M_riser ≥ f M_casting`. -/
-def CastingRiserCheck (Vc Ac Vr Ar f : ℚ) : Prop :=
-  0 < Ac ∧ 0 < Ar ∧ 0 ≤ Vc ∧ 1 ≤ f ∧ f * Casting.modulus Vc Ac ≤ Casting.modulus Vr Ar
+def CastingRiserCheck (Vc Ac Vr Ar f : Rat) : Prop :=
+  0 < Ac ∧ 0 < Ar ∧ 0 ≤ Vc ∧ 1 ≤ f ∧ f * Casting.modulusQ Vc Ac ≤ Casting.modulusQ Vr Ar
 
-instance (Vc Ac Vr Ar f : ℚ) : Decidable (CastingRiserCheck Vc Ac Vr Ar f) := by
+instance (Vc Ac Vr Ar f : Rat) : Decidable (CastingRiserCheck Vc Ac Vr Ar f) := by
   unfold CastingRiserCheck; infer_instance
 
 /-- A verified `casting-riser` certificate. -/
 structure VerifiedCastingRiser where
   /-- Volume of the casting. -/
-  Vc : ℚ
+  Vc : Rat
   /-- Cooling area of the casting. -/
-  Ac : ℚ
+  Ac : Rat
   /-- Volume of the riser. -/
-  Vr : ℚ
+  Vr : Rat
   /-- Cooling area of the riser. -/
-  Ar : ℚ
+  Ar : Rat
   /-- Smallest ratio of moduli asked (often 1.2), from the method that applies. -/
-  f : ℚ
+  f : Rat
   /-- **Proof** of the check. -/
   ok : CastingRiserCheck Vc Ac Vr Ar f
-
-/-- **The riser freezes after the casting**, for any mould constant `B ≥ 0`. -/
-theorem VerifiedCastingRiser.later (V : VerifiedCastingRiser) {B : ℚ} (hB : 0 ≤ B) :
-    Casting.time B (Casting.modulus V.Vc V.Ac) ≤ Casting.time B (Casting.modulus V.Vr V.Ar) := by
-  obtain ⟨hA, -, hV, hf, h⟩ := V.ok
-  have hM : 0 ≤ Casting.modulus V.Vc V.Ac := div_nonneg hV hA.le
-  refine Casting.time_mono hB hM (le_trans ?_ h)
-  nlinarith
 
 /-- Validate a raw `casting-riser` certificate. -/
 def verifyCastingRiser (cert : CastingRiserLit) : Except String VerifiedCastingRiser := do
@@ -105,8 +98,8 @@ def verifyCastingRiser (cert : CastingRiserLit) : Except String VerifiedCastingR
     unless decide (0 < Ac ∧ 0 < Ar) do throw "castingArea, riserArea: must be positive"
     unless decide (0 ≤ Vc) do throw "castingVolume: must not be negative"
     unless decide (1 ≤ f) do throw "factor: must be at least 1"
-    throw s!"riser: modulus {showShort (Casting.modulus Vr Ar)}, below {showShort f} times the \
-      casting's {showShort (Casting.modulus Vc Ac)}"
+    throw s!"riser: modulus {showShort (Casting.modulusQ Vr Ar)}, below {showShort f} times the \
+      casting's {showShort (Casting.modulusQ Vc Ac)}"
 
 /-- Parse a JSON string and `verifyCastingRiser` it. -/
 def verifyCastingRiserJson (s : String) : Except String VerifiedCastingRiser := do
@@ -129,8 +122,8 @@ open Englib.Run Englib.Cert
 def checkCastingRiser : KindCheck := .simple fun contents => do
   let V ← verifyCastingRiserJson contents
   pure ("riser-ok",
-    s!"  (moduli {showShort (Casting.modulus V.Vc V.Ac)} and " ++
-      s!"{showShort (Casting.modulus V.Vr V.Ar)}; ",
+    s!"  (moduli {showShort (Casting.modulusQ V.Vc V.Ac)} and " ++
+      s!"{showShort (Casting.modulusQ V.Vr V.Ar)}; ",
     ["Chvorinov's rule with the same mould constant for casting and riser",
       "the riser also needs enough metal and a path to the casting: other checks"])
 

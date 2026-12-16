@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Heat.Radiation.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -56,14 +57,12 @@ namespace Radiation
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Stefan–Boltzmann constant, W/(m² K⁴), rounded (CODATA 2018). Deprecated: it is **below** the
-exact `σ` (`Constants.codata_lt_stefanBoltzmann`), so an upper bound computed with it can be too
-low. Use `Constants.stefanBoltzmann` with `Constants.stefanLo` or `Constants.stefanHi`. -/
-@[deprecated "use Constants.stefanBoltzmann and its bounds" (since := "2026-12-14")]
-def stefanBoltzmann : ℚ := 5670374419 / 10 ^ 17
-
 /-- Net heat lost by radiation (W). -/
 def net (ε σ A T₁ T₂ : K) : K := ε * σ * A * (T₁ ^ 4 - T₂ ^ 4)
+
+/-- The checker's `netQ` (over `ℚ`, in `Defs`) is `net`. -/
+theorem netQ_eq (ε σ A T₁ T₂ : ℚ) :
+    netQ ε σ A T₁ T₂ = net ε σ A T₁ T₂ := rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- The radiation coefficient. -/

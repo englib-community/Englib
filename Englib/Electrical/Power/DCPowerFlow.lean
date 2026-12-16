@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Power.DCPowerFlow.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -286,17 +287,6 @@ theorem N1Secure.post_within_limits {base : G.State} {post : Fin G.graph.numEdge
   (h.2.2 k).2 j hj
 
 /-! ### Generator outages and redispatch -/
-
-/-- A generator: bus, output, participation factor for redispatch, capacity. -/
-structure Generator (n : ℕ) (K : Type) where
-  /-- Bus of the generator. -/
-  bus : Fin n
-  /-- Output in the base case (p.u.). -/
-  output : K
-  /-- Participation factor `α ≥ 0` in redispatch. -/
-  participation : K
-  /-- Maximum output (p.u.). -/
-  capacity : K
 
 variable {g : ℕ} (gens : Fin g → Generator n K)
 

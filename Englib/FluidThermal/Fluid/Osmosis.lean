@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.FluidThermal.Fluid.Osmosis.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -60,8 +61,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 (J/(mol K)), temperature `T` (K). -/
 def pressure (i c R T : K) : K := i * c * R * T
 
+/-- The checker's `pressureQ` (over `ℚ`, in `Defs`) is `pressure`. -/
+theorem pressureQ_eq (i c R T : ℚ) :
+    pressureQ i c R T = pressure i c R T := rfl
+
 /-- Water flow per area through a membrane of permeability `A`. -/
 def permeate (A Δp Δπ : K) : K := A * (Δp - Δπ)
+
+/-- The checker's `permeateQ` (over `ℚ`, in `Defs`) is `permeate`. -/
+theorem permeateQ_eq (A Δp Δπ : ℚ) :
+    permeateQ A Δp Δπ = permeate A Δp Δπ := rfl
 
 /-- More concentrated, higher pressure. -/
 theorem pressure_mono {i c c' R T : K} (h0 : 0 ≤ i * R * T) (h : c ≤ c') :

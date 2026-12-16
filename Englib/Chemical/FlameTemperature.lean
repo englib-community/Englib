@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.FlameTemperature.Defs
 public import Englib.Chemical.Combustion
 public import Englib.Core.Gas.Mixture
 
@@ -56,21 +57,6 @@ namespace Englib
 namespace Flame
 
 open Gas
-
-/-- A fuel of the gas catalog and its atoms `CₓHᵧO_z`. -/
-structure Fuel where
-  /-- The gas. -/
-  gas : Species
-  /-- Carbon atoms. -/
-  x : ℚ
-  /-- Hydrogen atoms. -/
-  y : ℚ
-  /-- Oxygen atoms. -/
-  z : ℚ
-
-/-- The fuels of the catalog: methane CH₄, hydrogen H₂, carbon monoxide CO. -/
-def fuels : List Fuel :=
-  [⟨methane, 1, 4, 0⟩, ⟨hydrogen, 0, 2, 0⟩, ⟨carbonMonoxide, 1, 0, 1⟩]
 
 /-- The reactants per mole of fuel: the fuel, and `n` times the oxygen it needs with `r` moles
 of nitrogen per mole of oxygen. -/

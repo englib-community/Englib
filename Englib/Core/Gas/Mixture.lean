@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Gas.Mixture.Defs
 public import Englib.Core.Gas.Nasa
 
 /-!
@@ -56,11 +57,6 @@ namespace Gas
 namespace Species
 
 variable (g : Species)
-
-/-- `T` lies in one of the gas's temperature ranges. -/
-def Covers (T : ℚ) : Prop := (g.piece T).isSome
-
-instance (T : ℚ) : Decidable (g.Covers T) := by unfold Covers; infer_instance
 
 /-- `H/R` of the gas at `T` (kelvin), from the first range holding `T`; `0` outside every range
 (the checkers refuse such temperatures, see `Covers`). -/

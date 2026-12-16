@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Sqrt
-public import Englib.Electrical.Machines.Transformer
+public import Englib.Core.Elementary.Sqrt.Defs
+public import Englib.Electrical.Machines.Transformer.Defs
 
 /-!
 # Transformer efficiency certificates (JSON)
@@ -31,7 +31,8 @@ Units: kW for the power and the losses; the load share has none.
 
 ## Main statements
 
-* `Cert.VerifiedTransformerEfficiency.efficiency_ge`: **the efficiency is at least the claim**.
+* `Cert.VerifiedTransformerEfficiency.efficiency_ge` (in
+  `Englib.Cert.Electrical.TransformerEfficiency.Meaning`): **the efficiency is at least the claim**.
 
 ## Tags
 
@@ -61,35 +62,26 @@ structure TransformerEfficiencyLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive data and the efficiency at least the claim. -/
-def TransformerEfficiencyCheck (S i cu x eta : ℚ) : Prop :=
-  0 < S ∧ 0 < i ∧ 0 < cu ∧ 0 < x ∧ eta ≤ Transformer.efficiency S i cu x
+def TransformerEfficiencyCheck (S i cu x eta : Rat) : Prop :=
+  0 < S ∧ 0 < i ∧ 0 < cu ∧ 0 < x ∧ eta ≤ Transformer.efficiencyQ S i cu x
 
-instance (S i cu x eta : ℚ) : Decidable (TransformerEfficiencyCheck S i cu x eta) := by
+instance (S i cu x eta : Rat) : Decidable (TransformerEfficiencyCheck S i cu x eta) := by
   unfold TransformerEfficiencyCheck; infer_instance
 
 /-- A verified `transformer-efficiency` certificate. -/
 structure VerifiedTransformerEfficiency where
   /-- Rated power (kW). -/
-  S : ℚ
+  S : Rat
   /-- Iron (no-load) losses (kW). -/
-  i : ℚ
+  i : Rat
   /-- Copper losses at full load (kW). -/
-  cu : ℚ
+  cu : Rat
   /-- Load share. -/
-  x : ℚ
+  x : Rat
   /-- Smallest efficiency claimed. -/
-  eta : ℚ
+  eta : Rat
   /-- **Proof** of the check. -/
   ok : TransformerEfficiencyCheck S i cu x eta
-
-/-- **The efficiency is at least the claim**, and so is the efficiency at the best load `b`
-(where `c b² = i`). -/
-theorem VerifiedTransformerEfficiency.efficiency_ge (V : VerifiedTransformerEfficiency) {b : ℚ}
-    (hb : 0 < b) (he : V.cu * b ^ 2 = V.i) :
-    V.eta ≤ Transformer.efficiency V.S V.i V.cu V.x ∧
-      V.eta ≤ Transformer.efficiency V.S V.i V.cu b := by
-  obtain ⟨hS, hi, hc, hx, h⟩ := V.ok
-  exact ⟨h, h.trans (Transformer.efficiency_le hS hi hc hx hb he)⟩
 
 /-- Validate a raw `transformer-efficiency` certificate. -/
 def verifyTransformerEfficiency (cert : TransformerEfficiencyLit) :
@@ -107,7 +99,7 @@ def verifyTransformerEfficiency (cert : TransformerEfficiencyLit) :
   else
     unless decide (0 < S ∧ 0 < i ∧ 0 < cu ∧ 0 < x) do
       throw "rated, ironLoss, copperLoss, load: must be positive"
-    let got := Transformer.efficiency S i cu x
+    let got := Transformer.efficiencyQ S i cu x
     throw s!"efficiency: {showShort (got * 100)}% at {showShort (x * 100)}% load, less than the \
       {showShort (eta * 100)}% claimed. The best load is near \
       {showShort (SqrtBounds.lo (i / cu) * 100)}%"
@@ -133,7 +125,7 @@ open Englib.Run Englib.Cert
 def checkTransformerEfficiency : KindCheck := .simple fun contents => do
   let V ← verifyTransformerEfficiencyJson contents
   pure ("efficiency-ok",
-    s!"  ({showShort (Transformer.efficiency V.S V.i V.cu V.x * 100)}%; ",
+    s!"  ({showShort (Transformer.efficiencyQ V.S V.i V.cu V.x * 100)}%; ",
     ["unity power factor; the delivered power falls with the power factor",
       "losses measured in the standard tests at rated voltage and temperature"])
 

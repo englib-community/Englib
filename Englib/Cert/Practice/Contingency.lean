@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.Contingency
+public import Englib.Practice.Contingency.Defs
 
 /-!
 # Risk reserve certificates (JSON)
@@ -55,23 +55,20 @@ structure RiskReserveLit where
 /-- A verified `risk-reserve` certificate. -/
 structure VerifiedRiskReserve where
   /-- Number of risks. -/
-  n : ℕ
+  n : Nat
   /-- Probabilities. -/
-  p : Fin n → ℚ
+  p : Fin n → Rat
   /-- Costs. -/
-  k : Fin n → ℚ
+  k : Fin n → Rat
   /-- Reserve. -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
-  ok : (∀ i, 0 ≤ p i ∧ p i ≤ 1 ∧ 0 ≤ k i) ∧ Contingency.expected p k ≤ R
+  ok : (∀ i, 0 ≤ p i ∧ p i ≤ 1 ∧ 0 ≤ k i) ∧ Contingency.expectedQ p k ≤ R
 
 /-- **The expected cost is at most the reserve.** -/
-theorem VerifiedRiskReserve.covers (V : VerifiedRiskReserve) : Contingency.expected V.p V.k ≤ V.R :=
+theorem VerifiedRiskReserve.covers
+    (V : VerifiedRiskReserve) : Contingency.expectedQ V.p V.k ≤ V.R :=
   V.ok.2
-
-/-- The reserve is not negative. -/
-theorem VerifiedRiskReserve.reserve_nonneg (V : VerifiedRiskReserve) : 0 ≤ V.R :=
-  (Contingency.expected_nonneg (fun i => (V.ok.1 i).1) (fun i => (V.ok.1 i).2.2)).trans V.ok.2
 
 /-- Validate a raw `risk-reserve` certificate. -/
 def verifyRiskReserve (c : RiskReserveLit) : Except String VerifiedRiskReserve := do
@@ -81,16 +78,16 @@ def verifyRiskReserve (c : RiskReserveLit) : Except String VerifiedRiskReserve :
   checkVector "probability" c.probability n
   checkVector "cost" c.cost n
   checkVector "reserve" #[c.reserve] 1
-  let p : Fin n → ℚ := fun i => vecEntry c.probability i
-  let k : Fin n → ℚ := fun i => vecEntry c.cost i
+  let p : Fin n → Rat := fun i => vecEntry c.probability i
+  let k : Fin n → Rat := fun i => vecEntry c.cost i
   let R := c.reserve.toRat
-  if h : (∀ i, 0 ≤ p i ∧ p i ≤ 1 ∧ 0 ≤ k i) ∧ Contingency.expected p k ≤ R then
+  if h : (∀ i, 0 ≤ p i ∧ p i ≤ 1 ∧ 0 ≤ k i) ∧ Contingency.expectedQ p k ≤ R then
     pure ⟨n, p, k, R, h⟩
   else
     for i in List.finRange n do
       unless decide (0 ≤ p i ∧ p i ≤ 1 ∧ 0 ≤ k i) do
         throw s!"risk {i.val + 1}: probability must be between 0 and 1, cost not negative"
-    throw s!"the expected cost is {showDecUp (Contingency.expected p k) 2}; the reserve is {
+    throw s!"the expected cost is {showDecUp (Contingency.expectedQ p k) 2}; the reserve is {
       showDec R 2}"
 
 /-- Parse a JSON string and `verifyRiskReserve` it. -/

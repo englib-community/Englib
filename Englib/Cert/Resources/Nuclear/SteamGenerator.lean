@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.SteamGenerator
+public import Englib.Resources.Nuclear.SteamGenerator.Defs
 
 /-!
 # Steam generator certificates (JSON)
@@ -26,7 +26,8 @@ heat `needed`. **Outside the tests it is refused.**
 
 ## Main statements
 
-* `Cert.VerifiedSteamGenerator.le_heat`: the heat of the model is at least `needed`.
+* `Cert.VerifiedSteamGenerator.le_heat` (in `Englib.Cert.Resources.Nuclear.SteamGenerator.Meaning`):
+  the heat of the model is at least `needed`.
 
 ## Implementation notes
 
@@ -75,17 +76,12 @@ structure VerifiedSteamGenerator where
   /-- The conditions of use. -/
   use : Validity.Point
   /-- The heat needed. -/
-  needed : ℚ
+  needed : Rat
   /-- The range check uses the values of the calculation. -/
   computed : ("flow", generator.flow) ∈ use ∧ ("conductance", generator.cond) ∈ use ∧
     ("hot", generator.hot) ∈ use ∧ ("saturation", generator.sat) ∈ use
   /-- **Proof** of the check, range included. -/
   ok : generator.Check tests use needed
-
-/-- Enough heat. -/
-theorem VerifiedSteamGenerator.le_heat (V : VerifiedSteamGenerator) :
-    (V.needed : ℝ) ≤ V.generator.heat :=
-  SteamGenerator.le_heat_of_check V.ok
 
 /-- Validate a raw steam generator certificate. -/
 def verifySteamGenerator (c : SteamGeneratorLit) : Except String VerifiedSteamGenerator := do

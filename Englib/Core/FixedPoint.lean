@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FixedPoint.Defs
 public import Mathlib.Algebra.Order.Round
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Rat.Cast.Order
@@ -60,20 +61,7 @@ interval arithmetic, fixed point, outward rounding, verified computation
 
 namespace Englib
 
-/-- An interval `[lo / 2^p, hi / 2^p]`; the precision `p` is given to each operation. -/
-structure Fix where
-  /-- Lower end, times `2^p`. -/
-  lo : ℤ
-  /-- Upper end, times `2^p`. -/
-  hi : ℤ
-
 namespace Fix
-
-/-- `a / d` rounded down (for `d > 0`). -/
-def divDown (a d : ℤ) : ℤ := a / d
-
-/-- `a / d` rounded up (for `d > 0`). -/
-def divUp (a d : ℤ) : ℤ := -((-a) / d)
 
 lemma divDown_le {a d : ℤ} (hd : 0 < d) : ((divDown a d : ℤ) : ℝ) ≤ (a : ℝ) / d := by
   rw [le_div_iff₀ (by exact_mod_cast hd)]
@@ -91,9 +79,6 @@ lemma le_divUp {a d : ℤ} (hd : 0 < d) : (a : ℝ) / d ≤ ((divUp a d : ℤ) :
 def Mem (p : ℕ) (x : ℝ) (I : Fix) : Prop :=
   (I.lo : ℝ) / 2 ^ p ≤ x ∧ x ≤ (I.hi : ℝ) / 2 ^ p
 
-/-- The interval around a fraction `q`: `⌊q 2^p⌋` and `⌈q 2^p⌉`. -/
-def ofRat (p : ℕ) (q : ℚ) : Fix := ⟨⌊q * (2 : ℚ) ^ p⌋, ⌈q * (2 : ℚ) ^ p⌉⟩
-
 /-- **A fraction lies in its interval.** -/
 theorem mem_ofRat (p : ℕ) (q : ℚ) : Mem p q (ofRat p q) := by
   have h2 : (0 : ℝ) < 2 ^ p := by positivity
@@ -108,9 +93,6 @@ theorem mem_ofRat (p : ℕ) (q : ℚ) : Mem p q (ofRat p q) := by
   simp only [Mem, ofRat]
   exact ⟨(div_le_iff₀ h2).2 f', (le_div_iff₀ h2).2 c'⟩
 
-/-- The interval `[a, a]` for a whole number `a`: `a 2^p` at both ends. -/
-def ofInt (p : ℕ) (a : ℤ) : Fix := ⟨a * 2 ^ p, a * 2 ^ p⟩
-
 /-- **A whole number lies in its interval.** -/
 theorem mem_ofInt (p : ℕ) (a : ℤ) : Mem p a (ofInt p a) := by
   have h2 : (2 : ℝ) ^ p ≠ 0 := by positivity
@@ -119,17 +101,11 @@ theorem mem_ofInt (p : ℕ) (a : ℤ) : Mem p a (ofInt p a) := by
   rw [mul_div_assoc, div_self h2, mul_one]
   exact ⟨le_rfl, le_rfl⟩
 
-/-- Sum (exact). -/
-def add (I J : Fix) : Fix := ⟨I.lo + J.lo, I.hi + J.hi⟩
-
 /-- **Sum.** -/
 theorem mem_add {p : ℕ} {x y : ℝ} {I J : Fix} (hx : Mem p x I) (hy : Mem p y J) :
     Mem p (x + y) (add I J) := by
   simp only [Mem, add, Int.cast_add, add_div] at hx hy ⊢
   exact ⟨add_le_add hx.1 hy.1, add_le_add hx.2 hy.2⟩
-
-/-- Product by an integer `w` (exact). -/
-def scale (w : ℤ) (I : Fix) : Fix := if 0 ≤ w then ⟨w * I.lo, w * I.hi⟩ else ⟨w * I.hi, w * I.lo⟩
 
 /-- **Product by an integer.** -/
 theorem mem_scale {p : ℕ} {x : ℝ} {I : Fix} (w : ℤ) (hx : Mem p x I) :
@@ -143,15 +119,6 @@ theorem mem_scale {p : ℕ} {x : ℝ} {I : Fix} (w : ℤ) (hx : Mem p x I) :
   · have hw' : (w : ℝ) ≤ 0 := by exact_mod_cast (not_le.1 hw).le
     simp only [Mem, Int.cast_mul, mul_div_assoc]
     exact ⟨mul_le_mul_of_nonpos_left hx.2 hw', mul_le_mul_of_nonpos_left hx.1 hw'⟩
-
-/-- Product, rounded outward: the smallest and largest of the four products of ends, divided by
-`2^p` (rounded down and up). -/
-def mul (p : ℕ) (I J : Fix) : Fix :=
-  let a := I.lo * J.lo
-  let b := I.lo * J.hi
-  let c := I.hi * J.lo
-  let d := I.hi * J.hi
-  ⟨divDown (min (min a b) (min c d)) (2 ^ p), divUp (max (max a b) (max c d)) (2 ^ p)⟩
 
 /-- `x y` lies between `a y` and `b y` when `x ∈ [a, b]`. -/
 lemma mul_right_mem {x a b : ℝ} (hx : a ≤ x ∧ x ≤ b) (y : ℝ) :
@@ -202,9 +169,6 @@ theorem mem_mul {p : ℕ} {x y : ℝ} {I J : Fix} (hx : Mem p x I) (hy : Mem p y
     exact dl.trans (div_le_div_of_nonneg_right (by exact_mod_cast lo) h2.le)
   · apply div_le_div_of_nonneg_right _ h2.le
     exact (div_le_div_of_nonneg_right (by exact_mod_cast hi) h2.le).trans du
-
-/-- Quotient by a whole number `n > 0`, rounded outward. -/
-def divNat (I : Fix) (n : ℕ) : Fix := ⟨divDown I.lo n, divUp I.hi n⟩
 
 /-- **Quotient by a whole number.** -/
 theorem mem_divNat {p : ℕ} {x : ℝ} {I : Fix} {n : ℕ} (hn : 0 < n) (hx : Mem p x I) :

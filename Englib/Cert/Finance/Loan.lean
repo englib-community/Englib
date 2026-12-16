@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Loan
+public import Englib.Finance.Loan.Defs
 
 /-!
 # Loan certificates (JSON)
@@ -26,7 +26,8 @@ the end of each period, no fees.
 
 ## Main statements
 
-* `Cert.VerifiedLoan.repaid`: **after the last payment nothing is owed**.
+* `Cert.VerifiedLoan.repaid` (in `Englib.Cert.Finance.Loan.Meaning`): **after the last payment
+  nothing is owed**.
 
 ## Tags
 
@@ -56,25 +57,15 @@ structure LoanLit where
 /-- A verified loan certificate. -/
 structure VerifiedLoan where
   /-- Amount. -/
-  L : ℚ
+  L : Rat
   /-- Rate. -/
-  r : ℚ
+  r : Rat
   /-- Periods. -/
-  n : ℕ
+  n : Nat
   /-- Payment. -/
-  a : ℚ
+  a : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < r ∧ 0 < n ∧ Loan.payment L r n ≤ a
-
-/-- **After the last payment nothing is owed.** -/
-theorem VerifiedLoan.repaid (V : VerifiedLoan) : Loan.balance V.L V.r V.a V.n ≤ 0 := by
-  obtain ⟨hr, hn, ha⟩ := V.ok
-  have hq : 1 < (1 + V.r) ^ V.n := one_lt_pow₀ (by linarith) hn.ne'
-  have h0 := Loan.balance_payment V.L hr.ne' (sub_ne_zero.mpr hq.ne')
-  rw [Loan.balance_eq _ _ hr.ne'] at h0 ⊢
-  have hf : 0 ≤ ((1 + V.r) ^ V.n - 1) / V.r := div_nonneg (by linarith) hr.le
-  rw [mul_div_assoc] at h0 ⊢
-  nlinarith [mul_le_mul_of_nonneg_right ha hf]
+  ok : 0 < r ∧ 0 < n ∧ Loan.paymentQ L r n ≤ a
 
 /-- Validate a raw `loan` certificate. -/
 def verifyLoan (c : LoanLit) : Except String VerifiedLoan := do
@@ -84,12 +75,12 @@ def verifyLoan (c : LoanLit) : Except String VerifiedLoan := do
   let r := c.rate.toRat
   let n := c.periods
   let a := c.payment.toRat
-  if h : 0 < r ∧ 0 < n ∧ Loan.payment L r n ≤ a then pure ⟨L, r, n, a, h⟩
+  if h : 0 < r ∧ 0 < n ∧ Loan.paymentQ L r n ≤ a then pure ⟨L, r, n, a, h⟩
   else
     unless decide (0 < r) do throw "rate: must be positive"
     unless 0 < n do throw "periods: must be at least 1"
     throw s!"a payment of {showDec a 2} does not repay the loan in {n} periods; at least \
-      {showDecUp (Loan.payment L r n) 2} is needed"
+      {showDecUp (Loan.paymentQ L r n) 2} is needed"
 
 /-- Parse a JSON string and `verifyLoan` it. -/
 def verifyLoanJson (s : String) : Except String VerifiedLoan := do

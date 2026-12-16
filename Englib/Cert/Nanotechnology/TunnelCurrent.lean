@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.Tunneling
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Tunnel current certificates (JSON)
@@ -30,7 +29,8 @@ Units: one current unit; 1/nm for `κ` and nm for the gap (or any consistent pai
 
 ## Main statements
 
-* `Cert.VerifiedTunnelCurrent.current_le`: **the current is at most the claim**, across this gap
+* `Cert.VerifiedTunnelCurrent.current_le` (in `Englib.Cert.Nanotechnology.TunnelCurrent.Meaning`):
+  **the current is at most the claim**, across this gap
   and any wider one.
 
 ## Tags
@@ -59,38 +59,24 @@ structure TunnelCurrentLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and an upper bound of `I₀ e^(−2κd)` at most the claim. -/
-def TunnelCurrentCheck (I0 kappa d Imax : ℚ) : Prop :=
-  0 ≤ I0 ∧ 0 ≤ kappa ∧ I0 * ExpBounds.expHi (-(2 * kappa * d)) ≤ Imax
+def TunnelCurrentCheck (I0 kappa d Imax : Rat) : Prop :=
+  0 ≤ I0 ∧ 0 ≤ kappa ∧ I0 * ExpBounds.expHiQ (-(2 * kappa * d)) ≤ Imax
 
-instance (I0 kappa d Imax : ℚ) : Decidable (TunnelCurrentCheck I0 kappa d Imax) := by
+instance (I0 kappa d Imax : Rat) : Decidable (TunnelCurrentCheck I0 kappa d Imax) := by
   unfold TunnelCurrentCheck; infer_instance
 
 /-- A verified `tunnel-current` certificate. -/
 structure VerifiedTunnelCurrent where
   /-- Current at zero gap `I₀`. -/
-  I0 : ℚ
+  I0 : Rat
   /-- Decay constant `κ`. -/
-  kappa : ℚ
+  kappa : Rat
   /-- Width of the gap. -/
-  d : ℚ
+  d : Rat
   /-- Largest current claimed. -/
-  Imax : ℚ
+  Imax : Rat
   /-- **Proof** of the check. -/
   ok : TunnelCurrentCheck I0 kappa d Imax
-
-/-- **The current is at most the claim**, across this gap and any wider one. -/
-theorem VerifiedTunnelCurrent.current_le (V : VerifiedTunnelCurrent) {e : ℝ} (h : (V.d : ℝ) ≤ e) :
-    Tunneling.current V.I0 V.kappa e ≤ V.Imax := by
-  obtain ⟨hI, hk, hc⟩ := V.ok
-  have hI' : (0 : ℝ) ≤ V.I0 := by exact_mod_cast hI
-  have hk' : (0 : ℝ) ≤ V.kappa := by exact_mod_cast hk
-  have e1 := ExpBounds.le_expHi (-(2 * V.kappa * V.d))
-  have hc' : ((V.I0 * ExpBounds.expHi (-(2 * V.kappa * V.d)) : ℚ) : ℝ) ≤ (V.Imax : ℝ) := by
-    exact_mod_cast hc
-  push_cast at e1 hc'
-  refine le_trans (Tunneling.current_anti hI' hk' h) ?_
-  unfold Tunneling.current
-  exact le_trans (mul_le_mul_of_nonneg_left e1 hI') hc'
 
 /-- Validate a raw `tunnel-current` certificate. -/
 def verifyTunnelCurrent (cert : TunnelCurrentLit) : Except String VerifiedTunnelCurrent := do
@@ -105,7 +91,7 @@ def verifyTunnelCurrent (cert : TunnelCurrentLit) : Except String VerifiedTunnel
     pure ⟨I0, kappa, d, Imax, hok⟩
   else
     unless decide (0 ≤ I0 ∧ 0 ≤ kappa) do throw "prefactor, decay: must not be negative"
-    let got := I0 * ExpBounds.expLo (-(2 * kappa * d))
+    let got := I0 * ExpBounds.expLoQ (-(2 * kappa * d))
     throw s!"current: at least {showShort got} across {showShort d}, above the {showShort Imax} \
       claimed. Each extra 1/(2κ) of gap divides it by e"
 
@@ -130,7 +116,7 @@ open Englib.Run Englib.Cert
 def checkTunnelCurrent : KindCheck := .simple fun contents => do
   let V ← verifyTunnelCurrentJson contents
   pure ("current-ok",
-    s!"  (at most {showShort (V.I0 * ExpBounds.expHi (-(2 * V.kappa * V.d)))}; ",
+    s!"  (at most {showShort (V.I0 * ExpBounds.expHiQ (-(2 * V.kappa * V.d)))}; ",
     ["a rectangular barrier with one decay constant; image forces and bias change it",
       "I0 fitted to measurements at known gaps"])
 

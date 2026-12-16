@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Equations.Krawczyk.Defs
 public import Englib.Core.Formula.MeanValue
 public import Englib.Core.ODE.Coord
 public import Mathlib.Topology.MetricSpace.Contracting
@@ -95,9 +96,6 @@ lemma abs_le_mag {x : ℝ} {I : Interval ℚ} (h : Interval.Mem x (toR I)) : |x|
   · have := le_abs_self (I.hi : ℝ)
     have := le_max_right |(I.lo : ℝ)| |(I.hi : ℝ)|
     linarith
-
-/-- The largest of `n` numbers, and 0. -/
-def maxOf (n : ℕ) (r : Fin n → ℚ) : ℚ := (List.finRange n).foldr (fun i a => max (r i) a) 0
 
 lemma le_maxOf_aux {n : ℕ} (r : Fin n → ℚ) :
     ∀ (l : List (Fin n)), 0 ≤ l.foldr (fun i a => max (r i) a) 0 ∧

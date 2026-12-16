@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Window
+public import Englib.Communications.Window.Defs
 
 /-!
 # Sliding window certificates (JSON)
@@ -58,28 +58,21 @@ structure WindowLit where
 /-- A verified `link-window` certificate. -/
 structure VerifiedWindow where
   /-- Window (frames). -/
-  W : ℚ
+  W : Rat
   /-- Propagation delay (s). -/
-  tp : ℚ
+  tp : Rat
   /-- Frame time (s). -/
-  tf : ℚ
+  tf : Rat
   /-- Share claimed. -/
-  u : ℚ
+  u : Rat
   /-- **Checked**: data. -/
   hdata : 0 ≤ tp ∧ 0 < tf
   /-- **Checked**: the share is reached. -/
-  ok : u ≤ Window.utilization W (tp / tf)
+  ok : u ≤ Window.utilizationQ W (tp / tf)
 
 /-- **The link is busy at least the share claimed.** -/
 theorem VerifiedWindow.utilization_ge (V : VerifiedWindow) :
-    V.u ≤ Window.utilization V.W (V.tp / V.tf) := V.ok
-
-/-- **The link is always busy** when the claim is 1. -/
-theorem VerifiedWindow.full (V : VerifiedWindow) (h : V.u = 1) :
-    1 + 2 * (V.tp / V.tf) ≤ V.W := by
-  have h0 : 0 ≤ V.tp / V.tf := div_nonneg V.hdata.1 V.hdata.2.le
-  refine (Window.full_iff h0).1 (le_antisymm (min_le_left _ _) ?_)
-  simpa [h] using V.ok
+    V.u ≤ Window.utilizationQ V.W (V.tp / V.tf) := V.ok
 
 /-- Validate a raw `link-window` certificate. -/
 def verifyWindow (c : WindowLit) : Except String VerifiedWindow := do
@@ -89,12 +82,12 @@ def verifyWindow (c : WindowLit) : Except String VerifiedWindow := do
   let tp := c.propagationDelay.toRat
   let tf := c.frameTime.toRat
   let u := c.minUtilization.toRat
-  if h : (0 ≤ tp ∧ 0 < tf) ∧ u ≤ Window.utilization W (tp / tf) then
+  if h : (0 ≤ tp ∧ 0 < tf) ∧ u ≤ Window.utilizationQ W (tp / tf) then
     pure ⟨W, tp, tf, u, h.1, h.2⟩
   else
     unless decide (0 ≤ tp) do throw "propagationDelay: must not be negative"
     unless decide (0 < tf) do throw "frameTime: must be positive"
-    let got := Window.utilization W (tp / tf)
+    let got := Window.utilizationQ W (tp / tf)
     throw s!"utilization: the link is busy {showShort (got * 100)}% of the time, less than the \
       {showShort (u * 100)}% claimed. A window of {showShort (1 + 2 * (tp / tf))} frames keeps \
       it always busy"
@@ -120,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkWindow : KindCheck := .simple fun contents => do
   let V ← verifyWindowJson contents
   pure ("window-ok",
-    s!"  (busy {showShort (Window.utilization V.W (V.tp / V.tf) * 100)}% of the time, " ++
+    s!"  (busy {showShort (Window.utilizationQ V.W (V.tp / V.tf) * 100)}% of the time, " ++
       s!"{showShort (V.u * 100)}% claimed; ",
     ["no errors and no retransmissions; acknowledgements of negligible size",
       "propagation delay and frame time of the link"])

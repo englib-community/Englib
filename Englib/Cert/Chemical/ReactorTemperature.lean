@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.HotReactor
 
 /-!
 # Cooled reactor temperature certificates (JSON)
@@ -30,7 +29,8 @@ Units: K for the temperatures and the rise; the conversion and the cooling numbe
 
 ## Main statements
 
-* `Cert.VerifiedReactorTemperature.temperature_le`: **every steady state with these data is at
+* `Cert.VerifiedReactorTemperature.temperature_le` (in
+  `Englib.Cert.Chemical.ReactorTemperature.Meaning`): **every steady state with these data is at
   most at the temperature claimed**.
 
 ## Tags
@@ -63,39 +63,28 @@ structure ReactorTemperatureLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a cooling number not negative and the steady temperature at most the claim. -/
-def ReactorTemperatureCheck (T0 Tc J u X Tmax : ℚ) : Prop :=
+def ReactorTemperatureCheck (T0 Tc J u X Tmax : Rat) : Prop :=
   0 ≤ u ∧ (T0 + u * Tc + J * X) / (1 + u) ≤ Tmax
 
-instance (T0 Tc J u X Tmax : ℚ) : Decidable (ReactorTemperatureCheck T0 Tc J u X Tmax) := by
+instance (T0 Tc J u X Tmax : Rat) : Decidable (ReactorTemperatureCheck T0 Tc J u X Tmax) := by
   unfold ReactorTemperatureCheck; infer_instance
 
 /-- A verified `reactor-temperature` certificate. -/
 structure VerifiedReactorTemperature where
   /-- Feed temperature (K). -/
-  T0 : ℚ
+  T0 : Rat
   /-- Coolant temperature (K). -/
-  Tc : ℚ
+  Tc : Rat
   /-- Adiabatic temperature rise at full conversion (K). -/
-  J : ℚ
+  J : Rat
   /-- Cooling number `U A / (ṁ c_p)`. -/
-  u : ℚ
+  u : Rat
   /-- Conversion. -/
-  X : ℚ
+  X : Rat
   /-- Highest temperature claimed (K). -/
-  Tmax : ℚ
+  Tmax : Rat
   /-- **Proof** of the check. -/
   ok : ReactorTemperatureCheck T0 Tc J u X Tmax
-
-/-- **Every steady state with these data is at most at the temperature claimed.** -/
-theorem VerifiedReactorTemperature.temperature_le (V : VerifiedReactorTemperature) {T : ℝ}
-    (h : HotReactor.IsSteady (V.T0 : ℝ) V.Tc V.J V.u V.X T) : T ≤ V.Tmax := by
-  obtain ⟨hu, hle⟩ := V.ok
-  have hu' : (0 : ℝ) ≤ V.u := by exact_mod_cast hu
-  rw [h.temperature_eq (by linarith)]
-  have h2 : (((V.T0 + V.u * V.Tc + V.J * V.X) / (1 + V.u) : ℚ) : ℝ) ≤ (V.Tmax : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  exact h2
 
 /-- Validate a raw `reactor-temperature` certificate. -/
 def verifyReactorTemperature (cert : ReactorTemperatureLit) :

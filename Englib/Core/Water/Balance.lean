@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Water.Balance.Defs
 public import Englib.Core.Water.Wet
 
 /-!
@@ -55,34 +56,9 @@ namespace SteamBalance
 
 open IF97
 
-/-- Enthalpy gained by heating liquid water at `(pf, Tf)` into steam at `(ps, Ts)`, kJ/kg. -/
-def gain (pf Tf ps Ts : ℚ) : ℚ := rawEnthalpy2 ps Ts - rawEnthalpy1 pf Tf
-
-/-- Enthalpy given up by steam expanding from `(pi, Ti)` to `(po, To)`, kJ/kg. -/
-def drop (pi Ti po To : ℚ) : ℚ := rawEnthalpy2 pi Ti - rawEnthalpy2 po To
-
-/-- A boiler, or the water side of a steam generator, in steady state. -/
-structure Boiler where
-  /-- Pressure of the feed water, MPa. -/
-  feedPressure : ℚ
-  /-- Temperature of the feed water, K. -/
-  feedTemperature : ℚ
-  /-- Pressure of the steam, MPa. -/
-  steamPressure : ℚ
-  /-- Temperature of the steam, K. -/
-  steamTemperature : ℚ
-  /-- Steam flow, kg/s. -/
-  flow : ℚ
-  /-- Heat power given to the water, kW. -/
-  heat : ℚ
-
 namespace Boiler
 
 variable (B : Boiler)
-
-/-- Enthalpy gained by each kilogram. -/
-def gain : ℚ :=
-  SteamBalance.gain B.feedPressure B.feedTemperature B.steamPressure B.steamTemperature
 
 /-- **Exact check**, with a relative tolerance `tol`. `bf` and `bs` are the hints of `Core.Water`:
 `bf ^ 4` at most the feed pressure, `bs ^ 4` at least the steam pressure. -/
@@ -123,27 +99,9 @@ theorem Check.le_flow (h : B.Check bf bs tol) : B.heat * (1 - tol) / B.gain ≤ 
 
 end Boiler
 
-/-- A turbine (or a group of stages) in steady state. -/
-structure Turbine where
-  /-- Inlet pressure, MPa. -/
-  inPressure : ℚ
-  /-- Inlet temperature, K. -/
-  inTemperature : ℚ
-  /-- Outlet pressure, MPa. -/
-  outPressure : ℚ
-  /-- Outlet temperature, K. -/
-  outTemperature : ℚ
-  /-- Steam flow, kg/s. -/
-  flow : ℚ
-  /-- Power given to the shaft, kW. -/
-  power : ℚ
-
 namespace Turbine
 
 variable (U : Turbine)
-
-/-- Enthalpy given up by each kilogram. -/
-def drop : ℚ := SteamBalance.drop U.inPressure U.inTemperature U.outPressure U.outTemperature
 
 /-- **Exact check**: both ends are steam of region 2, the pressure falls, and the power matches. -/
 def Check (bi bo tol : ℚ) : Prop :=
@@ -177,28 +135,9 @@ theorem Check.power_bounds (h : U.Check bi bo tol) :
 
 end Turbine
 
-/-- A turbine whose outlet is wet steam at the temperature `outTemperature` with the dryness
-`outDryness`; its pressure is the saturation pressure. -/
-structure WetTurbine where
-  /-- Inlet pressure, MPa. -/
-  inPressure : ℚ
-  /-- Inlet temperature, K. -/
-  inTemperature : ℚ
-  /-- Outlet temperature, K (on the saturation line). -/
-  outTemperature : ℚ
-  /-- Outlet dryness (share of steam by mass). -/
-  outDryness : ℚ
-  /-- Steam flow, kg/s. -/
-  flow : ℚ
-  /-- Power given to the shaft, kW. -/
-  power : ℚ
-
 namespace WetTurbine
 
 variable (U : WetTurbine)
-
-/-- Power that the steam gives if the outlet enthalpy is `h`. -/
-def powerAt (h : ℚ) : ℚ := U.flow * (rawEnthalpy2 U.inPressure U.inTemperature - h)
 
 /-- **Exact check**: the inlet is steam of region 2; the outlet is wet steam bounded by
 `Wet.Box` (hints `lo`, `hi`, `pc`, `w`), at a lower pressure; the power matches at both ends of

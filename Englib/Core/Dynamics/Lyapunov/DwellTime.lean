@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Dynamics.Lyapunov.DwellTime.Defs
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 
@@ -76,10 +77,6 @@ variable {μ : Type} [DecidableEq μ]
 /-- The number of switches of `s` before step `k`: the `j < k` with `s (j + 1) ≠ s j`. -/
 def switchCount (s : ℕ → μ) (k : ℕ) : ℕ :=
   ∑ j ∈ range k, if s (j + 1) ≠ s j then 1 else 0
-
-/-- **Dwell time** `τ`: any two switches (`s (j + 1) ≠ s j`) are at least `τ` steps apart. -/
-def HasDwellTime (s : ℕ → μ) (τ : ℕ) : Prop :=
-  ∀ j i, s (j + 1) ≠ s j → s (i + 1) ≠ s i → j < i → j + τ ≤ i
 
 theorem switchCount_zero (s : ℕ → μ) : switchCount s 0 = 0 := by simp [switchCount]
 

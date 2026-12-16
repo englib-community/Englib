@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Power.Line
 
 /-!
 # Line loss certificates (JSON)
@@ -28,7 +27,8 @@ Units: ohm, W, var, V (or one consistent per-phase or per-unit set).
 
 ## Main statements
 
-* `Cert.VerifiedLineLoss.loss_le`: **the line loses at most the power claimed**.
+* `Cert.VerifiedLineLoss.loss_le` (in `Englib.Cert.Electrical.LineLoss.Meaning`): **the line loses
+  at most the power claimed**.
 
 ## Tags
 
@@ -58,35 +58,26 @@ structure LineLossLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive voltage, a resistance not negative and the loss at most the claim. -/
-def LineLossCheck (R P Qr Vr L : ℚ) : Prop :=
+def LineLossCheck (R P Qr Vr L : Rat) : Prop :=
   0 < Vr ∧ 0 ≤ R ∧ R * (P ^ 2 + Qr ^ 2) / Vr ^ 2 ≤ L
 
-instance (R P Qr Vr L : ℚ) : Decidable (LineLossCheck R P Qr Vr L) := by
+instance (R P Qr Vr L : Rat) : Decidable (LineLossCheck R P Qr Vr L) := by
   unfold LineLossCheck; infer_instance
 
 /-- A verified `line-loss` certificate. -/
 structure VerifiedLineLoss where
   /-- Line resistance (ohm). -/
-  R : ℚ
+  R : Rat
   /-- Active power received (W). -/
-  P : ℚ
+  P : Rat
   /-- Reactive power received (var). -/
-  Qr : ℚ
+  Qr : Rat
   /-- Voltage received (V). -/
-  Vr : ℚ
+  Vr : Rat
   /-- Largest loss claimed (W). -/
-  L : ℚ
+  L : Rat
   /-- **Proof** of the check. -/
   ok : LineLossCheck R P Qr Vr L
-
-/-- **The line loses at most the power claimed**, for any current giving this power, and so at any
-higher voltage. -/
-theorem VerifiedLineLoss.loss_le (V : VerifiedLineLoss) {a b W : ℚ} (hP : V.P = V.Vr * a)
-    (hQ : V.Qr = -(V.Vr * b)) (hW : V.Vr ≤ W) :
-    V.R * (a ^ 2 + b ^ 2) ≤ V.L ∧ V.R * (V.P ^ 2 + V.Qr ^ 2) / W ^ 2 ≤ V.L := by
-  obtain ⟨hV, hR, hL⟩ := V.ok
-  exact ⟨(PowerLine.IsFlow.loss_eq hV.ne' hP hQ) ▸ hL,
-    (PowerLine.loss_anti hR hV hW).trans hL⟩
 
 /-- Validate a raw `line-loss` certificate. -/
 def verifyLineLoss (cert : LineLossLit) : Except String VerifiedLineLoss := do

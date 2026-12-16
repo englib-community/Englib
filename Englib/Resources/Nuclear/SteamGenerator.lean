@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Nuclear.SteamGenerator.Defs
 public import Englib.Core.Water.Balance
 public import Englib.Core.Validity
 public import Mathlib.Analysis.Complex.Exponential
@@ -61,25 +62,9 @@ namespace Englib
 
 namespace Nuclear
 
-/-- A steam generator. Consistent units. -/
-structure SteamGenerator where
-  /-- Heat capacity flow of the hot water (mass flow times heat capacity). -/
-  flow : ℚ
-  /-- Conductance: heat transfer coefficient times area. -/
-  cond : ℚ
-  /-- Inlet temperature of the hot water. -/
-  hot : ℚ
-  /-- Boiling temperature outside the tubes. -/
-  sat : ℚ
-
 namespace SteamGenerator
 
 variable (g : SteamGenerator)
-
-/-- Physically meaningful data. -/
-def Sound : Prop := 0 < g.flow ∧ 0 < g.cond ∧ g.sat < g.hot
-
-instance decidableSound : Decidable g.Sound := by unfold Sound; infer_instance
 
 /-- Fraction of the temperature difference left at the outlet. -/
 noncomputable def left : ℝ := Real.exp (-((g.cond : ℝ) / g.flow))
@@ -138,9 +123,6 @@ theorem heat_mono (h : g.Sound) {c : ℚ} (hc : c ≤ g.cond) :
 
 variable (g)
 
-/-- Rational lower bound of the heat. -/
-def guaranteed : ℚ := g.flow * (g.hot - g.sat) * (g.cond / (g.flow + g.cond))
-
 variable {g}
 
 /-- The heat is at least the guaranteed one. -/
@@ -162,16 +144,6 @@ theorem guaranteed_le_heat (h : g.Sound) : (g.guaranteed : ℝ) ≤ g.heat := by
   rw [h3]
   exact mul_le_mul_of_nonneg_left (by linarith) (mul_pos hf hT).le
 
-/-- Exact check: in the range of the tests, and enough guaranteed heat. -/
-def Check (g : SteamGenerator) (tests : List Validity.Point) (use : Validity.Point)
-    (needed : ℚ) : Prop :=
-  Validity.InHull tests use ∧ g.Sound ∧ needed ≤ g.guaranteed
-
-instance decidableCheck (g : SteamGenerator) (tests : List Validity.Point)
-    (use : Validity.Point) (needed : ℚ) :
-    Decidable (g.Check tests use needed) := by
-  unfold Check; infer_instance
-
 /-- **The check proves the heat.** -/
 theorem le_heat_of_check {tests : List Validity.Point} {use : Validity.Point} {needed : ℚ}
     (h : g.Check tests use needed) : (needed : ℝ) ≤ g.heat :=
@@ -182,9 +154,6 @@ theorem not_check_of_not_inHull {tests : List Validity.Point} {use : Validity.Po
     (h : ¬ Validity.InHull tests use) : ¬ g.Check tests use needed := fun hc => h hc.1
 
 end SteamGenerator
-
-/-- Steam flow made by heat `Q`, when each unit of mass takes `gain`. -/
-def steamFlow (Q gain : ℚ) : ℚ := Q / gain
 
 /-- This flow takes exactly the heat. -/
 theorem steamFlow_balance {Q gain : ℚ} (h : gain ≠ 0) : steamFlow Q gain * gain = Q :=

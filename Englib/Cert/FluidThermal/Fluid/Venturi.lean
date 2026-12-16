@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Fluid.Venturi
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Flowmeter certificates (JSON)
@@ -31,7 +30,8 @@ Units: no unit, m², no unit (throat over pipe diameter), kg/m³, Pa, m³/s.
 
 ## Main statements
 
-* `Cert.VerifiedVenturi.flow_mem`: **the flow lies between `minFlow` and `maxFlow`**.
+* `Cert.VerifiedVenturi.flow_mem` (in `Englib.Cert.FluidThermal.Fluid.Venturi.Meaning`): **the flow
+  lies between `minFlow` and `maxFlow`**.
 
 ## Tags
 
@@ -65,57 +65,38 @@ structure VenturiLit where
   deriving FromJson, ToJson, Repr
 
 /-- The number under the square root, `2 Δp / (ρ (1 − β⁴))`. -/
-def venturiSq (β ρ Δp : ℚ) : ℚ := 2 * Δp / (ρ * (1 - β ^ 4))
+def venturiSq (β ρ Δp : Rat) : Rat := 2 * Δp / (ρ * (1 - β ^ 4))
 
 /-- The check: `Cd A₂ ≥ 0`, `ρ (1 − β⁴) > 0`, `Δp ≥ 0`, the square root bounds, and the flow
 bounds within the claims. -/
-def VenturiCheck (Cd A β ρ Δp lo hi : ℚ) : Prop :=
+def VenturiCheck (Cd A β ρ Δp lo hi : Rat) : Prop :=
   0 ≤ Cd * A ∧ 0 < ρ * (1 - β ^ 4) ∧ 0 ≤ Δp ∧
     SqrtBounds.Box (venturiSq β ρ Δp) (SqrtBounds.lo (venturiSq β ρ Δp))
       (SqrtBounds.hi (venturiSq β ρ Δp)) ∧
     lo ≤ Cd * A * SqrtBounds.lo (venturiSq β ρ Δp) ∧
     Cd * A * SqrtBounds.hi (venturiSq β ρ Δp) ≤ hi
 
-instance (Cd A β ρ Δp lo hi : ℚ) : Decidable (VenturiCheck Cd A β ρ Δp lo hi) := by
+instance (Cd A β ρ Δp lo hi : Rat) : Decidable (VenturiCheck Cd A β ρ Δp lo hi) := by
   unfold VenturiCheck; infer_instance
 
 /-- A verified `venturi-flow` certificate. -/
 structure VerifiedVenturi where
   /-- Discharge coefficient. -/
-  Cd : ℚ
+  Cd : Rat
   /-- Throat area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Diameter ratio. -/
-  β : ℚ
+  β : Rat
   /-- Density (kg/m³). -/
-  ρ : ℚ
+  ρ : Rat
   /-- Pressure difference (Pa). -/
-  Δp : ℚ
+  Δp : Rat
   /-- Smallest flow claimed (m³/s). -/
-  lo : ℚ
+  lo : Rat
   /-- Largest flow claimed (m³/s). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : VenturiCheck Cd A β ρ Δp lo hi
-
-/-- **The flow lies between `minFlow` and `maxFlow`.** -/
-theorem VerifiedVenturi.flow_mem (V : VerifiedVenturi) :
-    (V.lo : ℝ) ≤ Venturi.flow V.Cd V.A V.β V.ρ V.Δp ∧
-      Venturi.flow V.Cd V.A V.β V.ρ V.Δp ≤ V.hi := by
-  obtain ⟨hc, -, -, b, h1, h2⟩ := V.ok
-  have l := SqrtBounds.lo_le b
-  have u := SqrtBounds.le_hi b
-  have hc' : (0 : ℝ) ≤ (V.Cd : ℝ) * V.A := by exact_mod_cast hc
-  have e : Venturi.flow V.Cd V.A V.β V.ρ V.Δp =
-      (V.Cd : ℝ) * V.A * √((venturiSq V.β V.ρ V.Δp : ℚ) : ℝ) := by
-    simp only [Venturi.flow, venturiSq]; push_cast; ring_nf
-  have h1' : (V.lo : ℝ) ≤ (V.Cd : ℝ) * V.A * (SqrtBounds.lo (venturiSq V.β V.ρ V.Δp) : ℚ) := by
-    exact_mod_cast h1
-  have h2' : (V.Cd : ℝ) * V.A * (SqrtBounds.hi (venturiSq V.β V.ρ V.Δp) : ℚ) ≤ V.hi := by
-    exact_mod_cast h2
-  rw [e]
-  exact ⟨h1'.trans (mul_le_mul_of_nonneg_left l hc'),
-    (mul_le_mul_of_nonneg_left u hc').trans h2'⟩
 
 /-- Validate a raw `venturi-flow` certificate. -/
 def verifyVenturi (c : VenturiLit) : Except String VerifiedVenturi := do

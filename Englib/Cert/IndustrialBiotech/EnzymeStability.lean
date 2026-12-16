@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Exp
-public import Englib.IndustrialBiotech.EnzymeStability
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Enzyme stability certificates (JSON)
@@ -29,7 +28,8 @@ Units: activity units, 1/h, h.
 
 ## Main statements
 
-* `Cert.VerifiedEnzymeActivity.keeps`: **the enzyme keeps at least the activity claimed**.
+* `Cert.VerifiedEnzymeActivity.keeps` (in `Englib.Cert.IndustrialBiotech.EnzymeStability.Meaning`):
+  **the enzyme keeps at least the activity claimed**.
 
 ## Tags
 
@@ -57,39 +57,24 @@ structure EnzymeActivityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: data not negative and the lower bound of the activity at least the claim. -/
-def EnzymeActivityCheck (A0 k t Amin : ℚ) : Prop :=
-  0 ≤ A0 ∧ 0 ≤ k ∧ Amin ≤ A0 * ExpBounds.expLo (-(k * t))
+def EnzymeActivityCheck (A0 k t Amin : Rat) : Prop :=
+  0 ≤ A0 ∧ 0 ≤ k ∧ Amin ≤ A0 * ExpBounds.expLoQ (-(k * t))
 
-instance (A0 k t Amin : ℚ) : Decidable (EnzymeActivityCheck A0 k t Amin) := by
+instance (A0 k t Amin : Rat) : Decidable (EnzymeActivityCheck A0 k t Amin) := by
   unfold EnzymeActivityCheck; infer_instance
 
 /-- A verified `enzyme-activity` certificate. -/
 structure VerifiedEnzymeActivity where
   /-- Initial activity. -/
-  A0 : ℚ
+  A0 : Rat
   /-- Inactivation rate (1/h). -/
-  k : ℚ
+  k : Rat
   /-- Time (h). -/
-  t : ℚ
+  t : Rat
   /-- Smallest activity claimed. -/
-  Amin : ℚ
+  Amin : Rat
   /-- **Proof** of the check. -/
   ok : EnzymeActivityCheck A0 k t Amin
-
-/-- **The enzyme keeps at least the activity claimed**, at this time and every earlier one. -/
-theorem VerifiedEnzymeActivity.keeps (V : VerifiedEnzymeActivity) {t' : ℝ} (h : t' ≤ (V.t : ℝ)) :
-    (V.Amin : ℝ) ≤ EnzymeStability.activity V.A0 V.k t' := by
-  obtain ⟨hA, hk, hle⟩ := V.ok
-  have e := ExpBounds.expLo_le (-(V.k * V.t))
-  push_cast at e
-  have hA' : (0 : ℝ) ≤ V.A0 := by exact_mod_cast hA
-  have h2 : ((V.Amin : ℚ) : ℝ) ≤ ((V.A0 * ExpBounds.expLo (-(V.k * V.t)) : ℚ) : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  have h3 : (V.Amin : ℝ) ≤ EnzymeStability.activity V.A0 V.k V.t := by
-    unfold EnzymeStability.activity
-    exact h2.trans (mul_le_mul_of_nonneg_left e hA')
-  exact h3.trans (EnzymeStability.activity_anti hA' (by exact_mod_cast hk) h)
 
 /-- Validate a raw `enzyme-activity` certificate. -/
 def verifyEnzymeActivity (cert : EnzymeActivityLit) : Except String VerifiedEnzymeActivity := do
@@ -104,7 +89,7 @@ def verifyEnzymeActivity (cert : EnzymeActivityLit) : Except String VerifiedEnzy
     pure ⟨A0, k, t, Amin, hok⟩
   else
     unless decide (0 ≤ A0 ∧ 0 ≤ k) do throw "initial, rate: must not be negative"
-    throw s!"activity: about {showShort (A0 * ExpBounds.expLo (-(k * t)))} left, less than the \
+    throw s!"activity: about {showShort (A0 * ExpBounds.expLoQ (-(k * t)))} left, less than the \
       {showShort Amin} claimed"
 
 /-- Parse a JSON string and `verifyEnzymeActivity` it. -/
@@ -128,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkEnzymeActivity : KindCheck := .simple fun contents => do
   let V ← verifyEnzymeActivityJson contents
   pure ("keeps",
-    s!"  (activity ≥ {showShort (V.A0 * ExpBounds.expLo (-(V.k * V.t)))}; ",
+    s!"  (activity ≥ {showShort (V.A0 * ExpBounds.expLoQ (-(V.k * V.t)))}; ",
     ["first-order inactivation at one temperature: many enzymes decay in phases",
       "the rate measured under the process conditions"])
 

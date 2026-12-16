@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.Transfer
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Orbit transfer certificates (JSON)
@@ -29,7 +28,8 @@ m/s.
 
 ## Main statements
 
-* `Cert.VerifiedTransfer.deltaV_le`: **the transfer needs at most the push claimed**.
+* `Cert.VerifiedTransfer.deltaV_le` (in `Englib.Cert.Aerospace.Transfer.Meaning`): **the transfer
+  needs at most the push claimed**.
 
 ## Tags
 
@@ -57,17 +57,17 @@ structure TransferLit where
   deriving FromJson, ToJson, Repr
 
 /-- The squares of the four speeds: round orbit `r1`, low point, round orbit `r2`, high point. -/
-def transferSquares (μ r R : ℚ) : ℚ × ℚ × ℚ × ℚ :=
+def transferSquares (μ r R : Rat) : Rat × Rat × Rat × Rat :=
   (μ / r, 2 * μ * R / (r * (r + R)), μ / R, 2 * μ * r / (R * (r + R)))
 
 /-- An upper bound of the push, from the hints. -/
-def transferHi (μ r R : ℚ) : ℚ :=
+def transferHi (μ r R : Rat) : Rat :=
   let (a, b, c, d) := transferSquares μ r R
   (SqrtBounds.hi b - SqrtBounds.lo a) + (SqrtBounds.hi c - SqrtBounds.lo d)
 
 /-- The check: positive data, `r1 < r2`, the four square-root bounds, and the upper bound of the
 push at most the budget. -/
-def TransferCheck (μ r R b : ℚ) : Prop :=
+def TransferCheck (μ r R b : Rat) : Prop :=
   let (a, l, c, d) := transferSquares μ r R
   0 < μ ∧ 0 < r ∧ r < R ∧
     SqrtBounds.Box a (SqrtBounds.lo a) (SqrtBounds.hi a) ∧
@@ -76,35 +76,21 @@ def TransferCheck (μ r R b : ℚ) : Prop :=
     SqrtBounds.Box d (SqrtBounds.lo d) (SqrtBounds.hi d) ∧
     transferHi μ r R ≤ b
 
-instance (μ r R b : ℚ) : Decidable (TransferCheck μ r R b) := by
+instance (μ r R b : Rat) : Decidable (TransferCheck μ r R b) := by
   unfold TransferCheck; infer_instance
 
 /-- A verified `orbit-transfer` certificate. -/
 structure VerifiedTransfer where
   /-- Gravity parameter (m³/s²). -/
-  μ : ℚ
+  μ : Rat
   /-- Starting radius (m). -/
-  r : ℚ
+  r : Rat
   /-- Final radius (m). -/
-  R : ℚ
+  R : Rat
   /-- Push available (m/s). -/
-  budget : ℚ
+  budget : Rat
   /-- **Proof** of the check. -/
   ok : TransferCheck μ r R budget
-
-/-- **The transfer needs at most the push claimed**: `Δv ≤ budget`. -/
-theorem VerifiedTransfer.deltaV_le (V : VerifiedTransfer) :
-    Transfer.deltaV V.μ V.r V.R ≤ V.budget := by
-  obtain ⟨-, -, -, ba, bl, bc, bd, hb⟩ := V.ok
-  have ea := SqrtBounds.lo_le ba
-  have el := SqrtBounds.le_hi bl
-  have ec := SqrtBounds.le_hi bc
-  have ed := SqrtBounds.lo_le bd
-  have hb' : ((transferHi V.μ V.r V.R : ℚ) : ℝ) ≤ V.budget := by exact_mod_cast hb
-  simp only [transferHi, transferSquares] at hb' ea el ec ed
-  simp only [Transfer.deltaV, Transfer.lowSpeed, Transfer.circular, Transfer.highSpeed]
-  push_cast at hb' ea el ec ed ⊢
-  linarith
 
 /-- Validate a raw `orbit-transfer` certificate. -/
 def verifyTransfer (c : TransferLit) : Except String VerifiedTransfer := do

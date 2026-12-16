@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Fluid.Settling
 
 /-!
 # Settling tank capture certificates (JSON)
@@ -29,7 +28,8 @@ Units: SI (kg/m³ for the extra density, m/s², Pa·s, m, m/s).
 
 ## Main statements
 
-* `Cert.VerifiedSettlingCapture.caught`: **the particle is caught**.
+* `Cert.VerifiedSettlingCapture.caught` (in `Englib.Cert.FluidThermal.SettlingCapture.Meaning`):
+  **the particle is caught**.
 
 ## Tags
 
@@ -63,40 +63,30 @@ structure SettlingCaptureLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `u H / L ≤ ρ g d² / (18 μ)`. -/
-def SettlingCaptureCheck (rho g mu d H L u : ℚ) : Prop :=
+def SettlingCaptureCheck (rho g mu d H L u : Rat) : Prop :=
   0 < mu ∧ 0 < d ∧ 0 < L ∧ 0 < u ∧ 0 < rho * g ∧ u * H / L ≤ rho * g * d ^ 2 / (18 * mu)
 
-instance (rho g mu d H L u : ℚ) : Decidable (SettlingCaptureCheck rho g mu d H L u) := by
+instance (rho g mu d H L u : Rat) : Decidable (SettlingCaptureCheck rho g mu d H L u) := by
   unfold SettlingCaptureCheck; infer_instance
 
 /-- A verified `settling-capture` certificate. -/
 structure VerifiedSettlingCapture where
   /-- Density of the particle less that of the water (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Acceleration of gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Viscosity of the water (Pa·s). -/
-  mu : ℚ
+  mu : Rat
   /-- Diameter of the particle (m). -/
-  d : ℚ
+  d : Rat
   /-- Depth of the tank (m). -/
-  H : ℚ
+  H : Rat
   /-- Length of the tank (m). -/
-  L : ℚ
+  L : Rat
   /-- Speed of the water along the tank (m/s). -/
-  u : ℚ
+  u : Rat
   /-- **Proof** of the check. -/
   ok : SettlingCaptureCheck rho g mu d H L u
-
-/-- **The particle is caught**: whatever speed balances its weight and drag, it reaches the floor
-before the end of the tank. -/
-theorem VerifiedSettlingCapture.caught (V : VerifiedSettlingCapture) {v : ℚ}
-    (h : Settling.IsSteady V.rho V.g V.mu V.d v) : V.H / v ≤ V.L / V.u := by
-  obtain ⟨hm, hd, hL, hu, hg, hc⟩ := V.ok
-  have hv := h.speed hm hd
-  have hv0 : 0 < v := by rw [hv]; positivity
-  rw [Settling.caught hL hu hv0, hv]
-  exact hc
 
 /-- Validate a raw `settling-capture` certificate. -/
 def verifySettlingCapture (cert : SettlingCaptureLit) : Except String VerifiedSettlingCapture := do

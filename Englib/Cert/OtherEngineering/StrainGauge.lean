@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.StrainGauge
+public import Englib.OtherEngineering.StrainGauge.Defs
 
 /-!
 # Strain gauge certificates (JSON)
@@ -28,7 +28,8 @@ Units: Ω; strain and gauge factor have none.
 
 ## Main statements
 
-* `Cert.VerifiedStrainGauge.consistent`: **the strain claimed gives exactly the change measured**.
+* `Cert.VerifiedStrainGauge.consistent` (in `Englib.Cert.OtherEngineering.StrainGauge.Meaning`):
+  **the strain claimed gives exactly the change measured**.
 
 ## Tags
 
@@ -56,32 +57,24 @@ structure StrainGaugeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: nonzero factor and resistance, and the strain read equals the claim. -/
-def StrainGaugeCheck (F R dR eps : ℚ) : Prop :=
-  F ≠ 0 ∧ R ≠ 0 ∧ StrainGauge.strain F dR R = eps
+def StrainGaugeCheck (F R dR eps : Rat) : Prop :=
+  F ≠ 0 ∧ R ≠ 0 ∧ StrainGauge.strainQ F dR R = eps
 
-instance (F R dR eps : ℚ) : Decidable (StrainGaugeCheck F R dR eps) := by
+instance (F R dR eps : Rat) : Decidable (StrainGaugeCheck F R dR eps) := by
   unfold StrainGaugeCheck; infer_instance
 
 /-- A verified `strain-gauge` certificate. -/
 structure VerifiedStrainGauge where
   /-- Gauge factor. -/
-  F : ℚ
+  F : Rat
   /-- Gauge resistance (Ω). -/
-  R : ℚ
+  R : Rat
   /-- Resistance change (Ω). -/
-  dR : ℚ
+  dR : Rat
   /-- Strain claimed. -/
-  eps : ℚ
+  eps : Rat
   /-- **Proof** of the check. -/
   ok : StrainGaugeCheck F R dR eps
-
-/-- **The strain claimed gives exactly the change measured.** -/
-theorem VerifiedStrainGauge.consistent (V : VerifiedStrainGauge) :
-    StrainGauge.change V.F V.eps V.R = V.dR := by
-  obtain ⟨hF, hR, he⟩ := V.ok
-  rw [← he]
-  unfold StrainGauge.change StrainGauge.strain
-  field_simp
 
 /-- Validate a raw `strain-gauge` certificate. -/
 def verifyStrainGauge (cert : StrainGaugeLit) : Except String VerifiedStrainGauge := do
@@ -96,7 +89,7 @@ def verifyStrainGauge (cert : StrainGaugeLit) : Except String VerifiedStrainGaug
     pure ⟨F, R, dR, eps, hok⟩
   else
     unless decide (F ≠ 0 ∧ R ≠ 0) do throw "gaugeFactor, resistance: must not be zero"
-    throw s!"strain: {showShort (StrainGauge.strain F dR R)}, not the {showShort eps} claimed"
+    throw s!"strain: {showShort (StrainGauge.strainQ F dR R)}, not the {showShort eps} claimed"
 
 /-- Parse a JSON string and `verifyStrainGauge` it. -/
 def verifyStrainGaugeJson (s : String) : Except String VerifiedStrainGauge := do
@@ -119,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkStrainGauge : KindCheck := .simple fun contents => do
   let V ← verifyStrainGaugeJson contents
   pure ("consistent",
-    s!"  (strain {showShort (StrainGauge.strain V.F V.dR V.R)}; ",
+    s!"  (strain {showShort (StrainGauge.strainQ V.F V.dR V.R)}; ",
     ["a linear gauge and small strains",
       "temperature and transverse sensitivity are corrected separately"])
 

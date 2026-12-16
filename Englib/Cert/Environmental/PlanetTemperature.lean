@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Constants
-public import Englib.Environmental.PlanetBalance
+public import Englib.Core.Constants.Defs
+public import Englib.Environmental.PlanetBalance.Defs
 
 /-!
 # Planet temperature certificates (JSON)
@@ -31,7 +31,9 @@ Units: W/m², fractions, K.
 
 ## Main statements
 
-* `Cert.VerifiedPlanetTemperature.temperature_le`: **every balanced temperature is at most the
+* `Cert.VerifiedPlanetTemperature.temperature_le` (in
+  `Englib.Cert.Environmental.PlanetTemperature.Meaning`): **every balanced temperature is at most
+  the
   claim**, with this albedo and any higher one.
 
 ## Tags
@@ -60,51 +62,24 @@ structure PlanetTemperatureLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `S (1 − a) / 4 ≤ ε σ T_max⁴` with `σ` bounded below. -/
-def PlanetTemperatureCheck (S a eps Tmax : ℚ) : Prop :=
+def PlanetTemperatureCheck (S a eps Tmax : Rat) : Prop :=
   0 ≤ S ∧ 0 < eps ∧ 0 ≤ Tmax ∧ S * (1 - a) / 4 ≤ eps * Constants.stefanLo * Tmax ^ 4
 
-instance (S a eps Tmax : ℚ) : Decidable (PlanetTemperatureCheck S a eps Tmax) := by
+instance (S a eps Tmax : Rat) : Decidable (PlanetTemperatureCheck S a eps Tmax) := by
   unfold PlanetTemperatureCheck; infer_instance
 
 /-- A verified `planet-temperature` certificate. -/
 structure VerifiedPlanetTemperature where
   /-- Sunlight arriving (W/m²). -/
-  S : ℚ
+  S : Rat
   /-- Share reflected. -/
-  a : ℚ
+  a : Rat
   /-- Emissivity. -/
-  eps : ℚ
+  eps : Rat
   /-- Largest temperature claimed (K). -/
-  Tmax : ℚ
+  Tmax : Rat
   /-- **Proof** of the check. -/
   ok : PlanetTemperatureCheck S a eps Tmax
-
-/-- **Every balanced temperature is at most the claim**, with the exact `σ`, with this albedo and
-any higher one. -/
-theorem VerifiedPlanetTemperature.temperature_le (V : VerifiedPlanetTemperature) {a' T : ℝ}
-    (ha : (V.a : ℝ) ≤ a') (hT : 0 ≤ T)
-    (h : PlanetBalance.Balanced (V.S : ℝ) a' V.eps Constants.stefanBoltzmann T) :
-    T ≤ V.Tmax := by
-  obtain ⟨hS, he, hTm, hc⟩ := V.ok
-  unfold PlanetBalance.Balanced at h
-  have hS' : (0 : ℝ) ≤ V.S := by exact_mod_cast hS
-  have he' : (0 : ℝ) < V.eps := by exact_mod_cast he
-  have hTm' : (0 : ℝ) ≤ V.Tmax := by exact_mod_cast hTm
-  have hc' : (V.S : ℝ) * (1 - V.a) / 4 ≤ V.eps * (Constants.stefanLo : ℝ) * (V.Tmax : ℝ) ^ 4 := by
-    exact_mod_cast hc
-  have hlo := Constants.stefanLo_lt
-  have hσ := Constants.stefanBoltzmann_pos
-  have h1 : (V.S : ℝ) * (1 - a') / 4 ≤ V.S * (1 - V.a) / 4 := by nlinarith
-  have h2 : (V.eps : ℝ) * Constants.stefanLo * (V.Tmax : ℝ) ^ 4 ≤
-      V.eps * Constants.stefanBoltzmann * (V.Tmax : ℝ) ^ 4 := by
-    have : 0 ≤ (V.eps : ℝ) * (V.Tmax : ℝ) ^ 4 := by positivity
-    nlinarith
-  have h4 : T ^ 4 ≤ (V.Tmax : ℝ) ^ 4 := by
-    have hes : 0 < (V.eps : ℝ) * Constants.stefanBoltzmann := mul_pos he' hσ
-    have : (V.eps : ℝ) * Constants.stefanBoltzmann * T ^ 4 ≤
-        V.eps * Constants.stefanBoltzmann * (V.Tmax : ℝ) ^ 4 := by linarith
-    exact le_of_mul_le_mul_left this hes
-  exact (pow_le_pow_iff_left₀ hT hTm' (by norm_num)).1 h4
 
 /-- Validate a raw `planet-temperature` certificate. -/
 def verifyPlanetTemperature (cert : PlanetTemperatureLit) :

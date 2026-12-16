@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.Waves
 
 /-!
 # Deep-water wave speed certificates (JSON)
@@ -26,7 +25,8 @@ Units: m/s², rad/m, m/s.
 
 ## Main statements
 
-* `Cert.VerifiedWaveSpeed.in_range`: **the crests travel at a speed in the range claimed**.
+* `Cert.VerifiedWaveSpeed.in_range` (in `Englib.Cert.Maritime.WaveSpeed.Meaning`): **the crests
+  travel at a speed in the range claimed**.
 
 ## Tags
 
@@ -54,40 +54,24 @@ structure WaveSpeedLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: data not negative, positive wave number, `lo² ≤ g / k ≤ hi²`. -/
-def WaveSpeedCheck (g kw lo hi : ℚ) : Prop :=
+def WaveSpeedCheck (g kw lo hi : Rat) : Prop :=
   0 ≤ g ∧ 0 < kw ∧ 0 ≤ lo ∧ 0 ≤ hi ∧ lo ^ 2 ≤ g / kw ∧ g / kw ≤ hi ^ 2
 
-instance (g kw lo hi : ℚ) : Decidable (WaveSpeedCheck g kw lo hi) := by
+instance (g kw lo hi : Rat) : Decidable (WaveSpeedCheck g kw lo hi) := by
   unfold WaveSpeedCheck; infer_instance
 
 /-- A verified `wave-speed` certificate. -/
 structure VerifiedWaveSpeed where
   /-- Acceleration of gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Wave number (rad/m). -/
-  kw : ℚ
+  kw : Rat
   /-- Lowest speed claimed (m/s). -/
-  lo : ℚ
+  lo : Rat
   /-- Highest speed claimed (m/s). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : WaveSpeedCheck g kw lo hi
-
-/-- **The crests travel at a speed in the range claimed.** -/
-theorem VerifiedWaveSpeed.in_range (V : VerifiedWaveSpeed) :
-    (V.lo : ℝ) ≤ Waves.frequency V.g V.kw / V.kw ∧ Waves.frequency V.g V.kw / V.kw ≤ V.hi := by
-  obtain ⟨hg, hk, hlo, hhi, h1, h2⟩ := V.ok
-  have hg' : (0 : ℝ) ≤ V.g := by exact_mod_cast hg
-  have hk' : (0 : ℝ) < V.kw := by exact_mod_cast hk
-  have e := Waves.speed_sq hg' hk'
-  have c0 : 0 ≤ Waves.frequency V.g V.kw / V.kw := div_nonneg (Real.sqrt_nonneg _) hk'.le
-  have a1 : ((V.lo ^ 2 : ℚ) : ℝ) ≤ ((V.g / V.kw : ℚ) : ℝ) := by exact_mod_cast h1
-  have a2 : ((V.g / V.kw : ℚ) : ℝ) ≤ ((V.hi ^ 2 : ℚ) : ℝ) := by exact_mod_cast h2
-  push_cast at a1 a2
-  have hlo' : (0 : ℝ) ≤ V.lo := by exact_mod_cast hlo
-  have hhi' : (0 : ℝ) ≤ V.hi := by exact_mod_cast hhi
-  rw [← e] at a1 a2
-  exact ⟨by nlinarith, by nlinarith⟩
 
 /-- Validate a raw `wave-speed` certificate. -/
 def verifyWaveSpeed (cert : WaveSpeedLit) : Except String VerifiedWaveSpeed := do

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.ODE.Check.Defs
 public import Englib.Core.ODE
 public import Englib.Core.Formula.Slope
 
@@ -464,15 +465,6 @@ lemma gronwallBound_le_gbUp {δ K ε h : ℚ} (hδ : 0 ≤ δ) (hε : 0 ≤ ε) 
 /-- A rational vector seen in `ℝ`. -/
 def toRv {n : ℕ} (v : Fin n → ℚ) : Fin n → ℝ := fun j => v j
 
-/-- Slope of the solver's line on a step from `a` to `b`. -/
-def dir {n : ℕ} (a b : ℚ) (y0 y1 : Fin n → ℚ) : Fin n → ℚ := fun j => (y1 j - y0 j) / (b - a)
-
-/-- Lowest state values on a step, minus `r`. -/
-def lowOf {n : ℕ} (y0 y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j => min (y0 j) (y1 j) - r
-
-/-- Highest state values on a step, plus `r`. -/
-def highOf {n : ℕ} (y0 y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j => max (y0 j) (y1 j) + r
-
 /-- The checks of one step from `(a, y0)` to `(b, y1)`: start error `δ > 0`, defect `ε`, rate
 `K` (any sign), tube radius `R`, end error `e`; both errors stay below `R`. -/
 def StepOk {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
@@ -652,20 +644,6 @@ lemma cover {T : ℕ → ℚ} {t : ℝ} : ∀ N, 0 < N → (∀ i < N, T i < T (
     · obtain ⟨i, hi, hh⟩ := cover (N + 1) (by omega) (fun i hi => hT i (by omega)) h1 h
       exact ⟨i, by omega, hh⟩
     · exact ⟨N + 1, by omega, (not_le.1 h).le, h2⟩
-
-/-- The error allowed on step `i`: the larger of the errors at its two ends. -/
-def stepErr (E : ℕ → ℚ) (i : ℕ) : ℚ := max (E i) (E (i + 1))
-
-/-- The limit check: on every step, the lowest value minus the error stays above `low j`, and the
-highest value plus the error below `high j` (where given). -/
-def LimitsOk {n : ℕ} (N : ℕ) (Y : ℕ → Fin n → ℚ) (E : ℕ → ℚ) (low high : Fin n → Option ℚ) :
-    Prop :=
-  ∀ i < N, ∀ j : Fin n, (∀ l ∈ low j, l ≤ lowOf (Y i) (Y (i + 1)) (stepErr E i) j) ∧
-    (∀ u ∈ high j, highOf (Y i) (Y (i + 1)) (stepErr E i) j ≤ u)
-
-instance {n : ℕ} (N : ℕ) (Y : ℕ → Fin n → ℚ) (E : ℕ → ℚ) (low high : Fin n → Option ℚ) :
-    Decidable (LimitsOk N Y E low high) := by
-  unfold LimitsOk; infer_instance
 
 /-- **Every true solution stays within the limits at every time from `T 0` to `T N`.** -/
 theorem within_limits {n : ℕ} {fs : Fin n → Formula} {params : Array (Interval ℚ)} {N : ℕ}

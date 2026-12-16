@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Constants.Defs
 public import Physlib.Units.Constants
 public import Englib.Core.Elementary.Trig
 public import Mathlib.Tactic.NormNum
@@ -74,40 +75,6 @@ namespace Englib
 
 namespace Constants
 
-/-- Hyperfine transition frequency of caesium 133, `Δν_Cs = 9 192 631 770 Hz`, exact. -/
-def caesium : ℚ := 9192631770
-
-/-- Speed of light in vacuum, `c = 299 792 458 m/s`, exact. -/
-def speedOfLight : ℚ := 299792458
-
-/-- Planck constant, `h = 6.626 070 15 × 10⁻³⁴ J s`, exact. -/
-def planck : ℚ := 662607015 / 10 ^ 42
-
-/-- Elementary charge, `e = 1.602 176 634 × 10⁻¹⁹ C`, exact. -/
-def elementaryCharge : ℚ := 1602176634 / 10 ^ 28
-
-/-- Boltzmann constant, `k = 1.380 649 × 10⁻²³ J/K`, exact. -/
-def boltzmann : ℚ := 1380649 / 10 ^ 29
-
-/-- Avogadro constant, `N_A = 6.022 140 76 × 10²³ 1/mol`, exact. -/
-def avogadro : ℚ := 602214076 * 10 ^ 15
-
-/-- Luminous efficacy of monochromatic radiation of frequency `540 × 10¹² Hz`,
-`K_cd = 683 lm/W`, exact. -/
-def luminousEfficacy : ℚ := 683
-
-/-- Faraday constant `F = N_A e` (C/mol): exact, as a product of defining constants. About
-`96 485.33 C/mol`. -/
-def faraday : ℚ := avogadro * elementaryCharge
-
-/-- Molar gas constant `R = N_A k` (J/(mol K)): exact, as a product of defining constants. About
-`8.314 46 J/(mol K)`. -/
-def molarGas : ℚ := avogadro * boltzmann
-
-/-- Standard acceleration due to gravity, `g_n = 9.806 65 m/s²` (3rd CGPM, 1901). A convention,
-not the gravity at a site. -/
-def standardGravity : ℚ := 980665 / 100000
-
 /-- The Faraday constant is `96 485.332 123 310 018 4 C/mol`. -/
 theorem faraday_eq : faraday = 964853321233100184 / 10 ^ 13 := by
   unfold faraday avogadro elementaryCharge; norm_num
@@ -137,14 +104,6 @@ theorem boltzmann_eq :
 `5.670 374 419 × 10⁻⁸`. -/
 noncomputable def stefanBoltzmann : ℝ :=
   2 * Real.pi ^ 5 * boltzmann ^ 4 / (15 * planck ^ 3 * speedOfLight ^ 2)
-
-/-- A fraction below `σ`, from a lower bound of `π`. -/
-def stefanLo : ℚ :=
-  2 * TrigBounds.piLo ^ 5 * boltzmann ^ 4 / (15 * planck ^ 3 * speedOfLight ^ 2)
-
-/-- A fraction above `σ`, from an upper bound of `π`. -/
-def stefanHi : ℚ :=
-  2 * TrigBounds.piHi ^ 5 * boltzmann ^ 4 / (15 * planck ^ 3 * speedOfLight ^ 2)
 
 /-- The factor of `π⁵` in `σ` is positive. -/
 lemma stefan_factor_pos :

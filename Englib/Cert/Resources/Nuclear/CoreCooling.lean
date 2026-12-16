@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.CoreCooling
+public import Englib.Resources.Nuclear.CoreCooling.Defs
 
 /-!
 # Core cooling certificates (JSON)
@@ -25,7 +25,8 @@ they respect the numerical criteria of a country:
 
 ## Main statements
 
-* `Cert.VerifiedCooling.compliesGiven`: compliance except for the evidence.
+* `Cert.VerifiedCooling.compliesGiven` (in `Englib.Cert.Resources.Nuclear.CoreCooling.Meaning`):
+  compliance except for the evidence.
 
 ## Tags
 
@@ -64,11 +65,6 @@ structure VerifiedCooling where
   result : Prop → Prop → CoolingResult
   /-- **Proof** of the check. -/
   ok : ∀ p q, (result p q).Check regulation
-
-/-- Compliance, except for the criteria that need evidence. -/
-theorem VerifiedCooling.compliesGiven (V : VerifiedCooling) (p q : Prop) :
-    V.regulation.rule.CompliesGiven V.regulation.evidence (V.result p q) :=
-  CoolingResult.compliesGiven (V.ok p q)
 
 /-- Validate a raw core cooling certificate. -/
 def verifyCooling (c : CoolingLit) : Except String VerifiedCooling := do

@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.FirstOrder
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # First-order step response certificates (JSON)
@@ -30,7 +29,8 @@ Units: one time unit for `τ` and `t`; the share is a fraction.
 
 ## Main statements
 
-* `Cert.VerifiedStepResponse.share_le`: **at least the share claimed of the change is made**,
+* `Cert.VerifiedStepResponse.share_le` (in `Englib.Cert.Chemical.StepResponse.Meaning`): **at least
+  the share claimed of the change is made**,
   at this time and every later one.
 
 ## Tags
@@ -62,42 +62,26 @@ structure StepResponseLit where
 
 /-- The check: `0 ≤ G u`, a positive time constant, and `p ≤ 1 − e^(−t/τ)` through an upper
 bound of the exponential. -/
-def StepResponseCheck (G u tau t p : ℚ) : Prop :=
-  0 ≤ G * u ∧ 0 < tau ∧ p ≤ 1 - ExpBounds.expHi (-(t / tau))
+def StepResponseCheck (G u tau t p : Rat) : Prop :=
+  0 ≤ G * u ∧ 0 < tau ∧ p ≤ 1 - ExpBounds.expHiQ (-(t / tau))
 
-instance (G u tau t p : ℚ) : Decidable (StepResponseCheck G u tau t p) := by
+instance (G u tau t p : Rat) : Decidable (StepResponseCheck G u tau t p) := by
   unfold StepResponseCheck; infer_instance
 
 /-- A verified `step-response` certificate. -/
 structure VerifiedStepResponse where
   /-- Steady-state gain. -/
-  G : ℚ
+  G : Rat
   /-- Size of the input step. -/
-  u : ℚ
+  u : Rat
   /-- Time constant. -/
-  tau : ℚ
+  tau : Rat
   /-- Time after the step. -/
-  t : ℚ
+  t : Rat
   /-- Smallest share of the final change claimed. -/
-  p : ℚ
+  p : Rat
   /-- **Proof** of the check. -/
   ok : StepResponseCheck G u tau t p
-
-/-- **At least the share claimed of the change is made**, at this time and every later one. -/
-theorem VerifiedStepResponse.share_le (V : VerifiedStepResponse) {s : ℝ} (hs : (V.t : ℝ) ≤ s) :
-    (V.p : ℝ) * (V.G * V.u) ≤ FirstOrder.step V.G V.u V.tau s := by
-  obtain ⟨hGu, hτ, h⟩ := V.ok
-  have hGu' : (0 : ℝ) ≤ V.G * V.u := by exact_mod_cast hGu
-  have hτ' : (0 : ℝ) < V.tau := by exact_mod_cast hτ
-  have e := ExpBounds.le_expHi (-(V.t / V.tau))
-  have h' : ((V.p : ℚ) : ℝ) ≤ ((1 - ExpBounds.expHi (-(V.t / V.tau)) : ℚ) : ℝ) := by
-    exact_mod_cast h
-  push_cast at e h'
-  have hp : (V.p : ℝ) ≤ 1 - Real.exp (-(V.t / V.tau)) := by linarith
-  refine le_trans ?_ (FirstOrder.step_mono hGu' hτ' hs)
-  unfold FirstOrder.step
-  rw [mul_comm]
-  exact mul_le_mul_of_nonneg_left hp hGu'
 
 /-- Validate a raw `step-response` certificate. -/
 def verifyStepResponse (c : StepResponseLit) : Except String VerifiedStepResponse := do
@@ -114,7 +98,7 @@ def verifyStepResponse (c : StepResponseLit) : Except String VerifiedStepRespons
   else
     unless decide (0 ≤ G * u) do throw "gain, step: their product must not be negative"
     unless decide (0 < tau) do throw "timeConstant: must be positive"
-    let got := 1 - ExpBounds.expHi (-(t / tau))
+    let got := 1 - ExpBounds.expHiQ (-(t / tau))
     throw s!"response: at least {showShort (got * 100)}% of the change is shown at \
       {showShort t}, less than the {showShort (p * 100)}% claimed. Waiting longer helps"
 
@@ -139,7 +123,7 @@ open Englib.Run Englib.Cert
 def checkStepResponse : KindCheck := .simple fun contents => do
   let V ← verifyStepResponseJson contents
   pure ("share-reached",
-    s!"  (at least {showShort ((1 - ExpBounds.expHi (-(V.t / V.tau))) * 100)}%; ",
+    s!"  (at least {showShort ((1 - ExpBounds.expHiQ (-(V.t / V.tau))) * 100)}%; ",
     ["a first-order process with no dead time, starting at rest",
       "time constant identified for this operating point"])
 

@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.SlopeDistance
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Slope distance reduction certificates (JSON)
@@ -28,7 +27,8 @@ Units: one length unit.
 
 ## Main statements
 
-* `Cert.VerifiedSlopeReduction.horizontal_mem`: **the horizontal distance is in the range**.
+* `Cert.VerifiedSlopeReduction.horizontal_mem` (in `Englib.Cert.Geomatic.SlopeReduction.Meaning`):
+  **the horizontal distance is in the range**.
 
 ## Tags
 
@@ -56,35 +56,24 @@ structure SlopeReductionLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ lo ≤ hi` and `lo² ≤ s² − h² ≤ hi²`. -/
-def SlopeReductionCheck (s h lo hi : ℚ) : Prop :=
+def SlopeReductionCheck (s h lo hi : Rat) : Prop :=
   0 ≤ lo ∧ 0 ≤ hi ∧ lo ^ 2 ≤ s ^ 2 - h ^ 2 ∧ s ^ 2 - h ^ 2 ≤ hi ^ 2
 
-instance (s h lo hi : ℚ) : Decidable (SlopeReductionCheck s h lo hi) := by
+instance (s h lo hi : Rat) : Decidable (SlopeReductionCheck s h lo hi) := by
   unfold SlopeReductionCheck; infer_instance
 
 /-- A verified `slope-reduction` certificate. -/
 structure VerifiedSlopeReduction where
   /-- Slope distance. -/
-  s : ℚ
+  s : Rat
   /-- Height difference. -/
-  h : ℚ
+  h : Rat
   /-- Shortest horizontal distance claimed. -/
-  lo : ℚ
+  lo : Rat
   /-- Longest horizontal distance claimed. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : SlopeReductionCheck s h lo hi
-
-/-- **The horizontal distance is in the range.** -/
-theorem VerifiedSlopeReduction.horizontal_mem (V : VerifiedSlopeReduction) :
-    (V.lo : ℝ) ≤ SlopeDistance.horizontal V.s V.h ∧ SlopeDistance.horizontal V.s V.h ≤ V.hi := by
-  obtain ⟨h0, h1, hl, hh⟩ := V.ok
-  have h0' : (0 : ℝ) ≤ V.lo := by exact_mod_cast h0
-  have h1' : (0 : ℝ) ≤ V.hi := by exact_mod_cast h1
-  have hl' : (V.lo : ℝ) ^ 2 ≤ (V.s : ℝ) ^ 2 - (V.h : ℝ) ^ 2 := by exact_mod_cast hl
-  have hh' : (V.s : ℝ) ^ 2 - (V.h : ℝ) ^ 2 ≤ (V.hi : ℝ) ^ 2 := by exact_mod_cast hh
-  unfold SlopeDistance.horizontal
-  exact ⟨Real.le_sqrt_of_sq_le hl', Real.sqrt_le_iff.2 ⟨h1', hh'⟩⟩
 
 /-- Validate a raw `slope-reduction` certificate. -/
 def verifySlopeReduction (cert : SlopeReductionLit) : Except String VerifiedSlopeReduction := do

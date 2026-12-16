@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Table.TwoInputs.Defs
 public import Englib.Core.Table
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Constructions
@@ -59,9 +60,6 @@ namespace Table2
 
 variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 
-/-- A table of two inputs: rows `(y, points along x)`. -/
-abbrev Rows := List (ℚ × List (ℚ × ℚ))
-
 /-- The `y` of the rows increase strictly, and every row is a sorted table. -/
 def Sorted (rows : Rows) : Prop :=
   rows.IsChain (fun p q => p.1 < q.1) ∧ ∀ r ∈ rows, Table.Sorted r.2
@@ -70,6 +68,10 @@ instance (rows : Rows) : Decidable (Sorted rows) := by unfold Sorted; infer_inst
 
 /-- The straight line from `u` at `y0` to `v` at `y1`, at `t`. -/
 def blend (u v : F) (y0 y1 : ℚ) (t : F) : F := u + (v - u) * (t - y0) / (y1 - y0)
+
+/-- The checker's `blendQ` (over `ℚ`, in `Defs`) is `blend`. -/
+theorem blendQ_eq (u v : ℚ) (y0 y1 : ℚ) (t : ℚ) :
+    blendQ u v y0 y1 t = blend u v y0 y1 t := rfl
 
 /-- The value at `(x, y)`: each row read at `x`, then a straight line between two rows. -/
 def interp : Rows → F → F → F
@@ -102,11 +104,6 @@ def rangeHi : Rows → F → F → F → F → F
     if b ≤ q.1 then max (blend hp hq p.1 q.1 a) (blend hp hq p.1 q.1 b)
     else if q.1 ≤ a then rangeHi (q :: rest) xa xb a b
     else max (max (blend hp hq p.1 q.1 a) hq) (rangeHi (q :: rest) xa xb q.1 b)
-
-/-- The table covers `[xa, xb] × [a, b]`: the rows cover `[a, b]` and every row covers
-`[xa, xb]`. -/
-def covers (rows : Rows) (xa xb a b : ℚ) : Bool :=
-  Table.covers (rows.map fun r => (r.1, 0)) a b && rows.all fun r => Table.covers r.2 xa xb
 
 lemma blend_right (u v : F) (y0 y1 : ℚ) (h : y0 ≠ y1) : blend u v y0 y1 (y1 : F) = v := by
   have : (y1 : F) - y0 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (Ne.symm h))

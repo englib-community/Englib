@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Trig
-public import Englib.Biomedical.Bioprinting
+public import Englib.Core.Elementary.Trig.Defs
 
 /-!
 # Bioprinting nozzle shear certificates (JSON)
@@ -29,7 +28,8 @@ Units: Pa·s, m³/s, m, Pa.
 
 ## Main statements
 
-* `Cert.VerifiedBioprintShear.shear_le`: **the cells feel at most the shear claimed**.
+* `Cert.VerifiedBioprintShear.shear_le` (in `Englib.Cert.Biomedical.BioprintShear.Meaning`): **the
+  cells feel at most the shear claimed**.
 
 ## Tags
 
@@ -57,46 +57,24 @@ structure BioprintShearLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the shear (with π bounded from below) at most the claim. -/
-def BioprintShearCheck (mu Q r tmax : ℚ) : Prop :=
+def BioprintShearCheck (mu Q r tmax : Rat) : Prop :=
   0 ≤ mu ∧ 0 ≤ Q ∧ 0 < r ∧ 4 * mu * Q / (TrigBounds.piLo * r ^ 3) ≤ tmax
 
-instance (mu Q r tmax : ℚ) : Decidable (BioprintShearCheck mu Q r tmax) := by
+instance (mu Q r tmax : Rat) : Decidable (BioprintShearCheck mu Q r tmax) := by
   unfold BioprintShearCheck; infer_instance
 
 /-- A verified `bioprint-shear` certificate. -/
 structure VerifiedBioprintShear where
   /-- Viscosity of the ink (Pa·s). -/
-  mu : ℚ
+  mu : Rat
   /-- Flow (m³/s). -/
-  Q : ℚ
+  Q : Rat
   /-- Nozzle radius (m). -/
-  r : ℚ
+  r : Rat
   /-- Largest wall shear claimed (Pa). -/
-  tmax : ℚ
+  tmax : Rat
   /-- **Proof** of the check. -/
   ok : BioprintShearCheck mu Q r tmax
-
-/-- **The cells feel at most the shear claimed.** -/
-theorem VerifiedBioprintShear.shear_le (V : VerifiedBioprintShear) :
-    Bioprinting.wallShear V.mu V.Q V.r ≤ V.tmax := by
-  obtain ⟨hμ, hQ, hr, hle⟩ := V.ok
-  have hμ' : (0 : ℝ) ≤ V.mu := by exact_mod_cast hμ
-  have hQ' : (0 : ℝ) ≤ V.Q := by exact_mod_cast hQ
-  have hr' : (0 : ℝ) < V.r := by exact_mod_cast hr
-  have hp := TrigBounds.piLo_lt
-  have hpl : (0 : ℝ) < TrigBounds.piLo := by
-    have : (0 : ℚ) < TrigBounds.piLo := by norm_num [TrigBounds.piLo]
-    exact_mod_cast this
-  have hr3 : (0 : ℝ) < (V.r : ℝ) ^ 3 := pow_pos hr' 3
-  have key : 4 * (V.mu : ℝ) * V.Q / (Real.pi * V.r ^ 3) ≤
-      4 * V.mu * V.Q / ((TrigBounds.piLo : ℝ) * V.r ^ 3) :=
-    div_le_div_of_nonneg_left (mul_nonneg (mul_nonneg (by norm_num) hμ') hQ')
-      (mul_pos hpl hr3) (mul_le_mul_of_nonneg_right hp.le hr3.le)
-  have h2 : ((4 * V.mu * V.Q / (TrigBounds.piLo * V.r ^ 3) : ℚ) : ℝ) ≤ (V.tmax : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  unfold Bioprinting.wallShear
-  linarith
 
 /-- Validate a raw `bioprint-shear` certificate. -/
 def verifyBioprintShear (cert : BioprintShearLit) : Except String VerifiedBioprintShear := do

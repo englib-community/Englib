@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FiniteElement.Plate.Defs
 public import Englib.Core.Poly.Two
 public import Englib.Core.FiniteElement.DivBox
 public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
@@ -324,49 +325,6 @@ lemma dominate {s : Set (ℝ × ℝ)} (π : ℝ × ℝ → ℝ) {c d β C W R a 
 
 /-! ### The plate -/
 
-/-- The model `−a Δu + c u = f`, the edge conditions, the grid, the finite element solution `uh`
-and the balanced flux `(sx, sy)`, one polynomial (in `x` and `y`) per cell `(i, j)`. The
-constants `a`, `c` and the load `f` are given per cell, so a plate can be made of several
-materials. -/
-structure Plate where
-  /-- Coefficient of `−Δu` on cell `(i, j)` (conductivity, diffusion coefficient, tension). -/
-  a : ℕ → ℕ → ℚ
-  /-- The load on cell `(i, j)`, as a polynomial in `x` and `y`. -/
-  f : ℕ → ℕ → List (List ℚ)
-  /-- Number of cells along `x`. -/
-  N : ℕ
-  /-- Number of cells along `y`. -/
-  M : ℕ
-  /-- Grid lines along `x`: `x 0 < x 1 < … < x N`. -/
-  x : ℕ → ℚ
-  /-- Grid lines along `y`. -/
-  y : ℕ → ℚ
-  /-- The finite element solution on cell `(i, j)`. -/
-  uh : ℕ → ℕ → List (List ℚ)
-  /-- First part of the balanced flux on cell `(i, j)`. -/
-  sx : ℕ → ℕ → List (List ℚ)
-  /-- Second part of the balanced flux on cell `(i, j)`. -/
-  sy : ℕ → ℕ → List (List ℚ)
-  /-- The value of `u` on the held edges, a polynomial in `x` and `y`. -/
-  g : List (List ℚ)
-  /-- Cell `(i, j)` is part of the plate. Cells left out make holes, notches or an L shape. -/
-  inside : ℕ → ℕ → Bool
-  /-- The side on the line `x = x i` in row `j` is insulated (otherwise held). It matters only
-  where that side is on the boundary of the plate. -/
-  insX : ℕ → ℕ → Bool
-  /-- The side on the line `y = y j` in column `i` is insulated (otherwise held). It matters only
-  where that side is on the boundary of the plate. -/
-  insY : ℕ → ℕ → Bool
-  /-- Coefficient of `u` on cell `(i, j)` (absorption, heat loss through the faces, elastic
-  support); `c ≥ 0`. -/
-  c : ℕ → ℕ → ℚ
-
-/-- Every coefficient of a polynomial in one variable is 0. -/
-def zero1 (q : List ℚ) : Bool := q.all (· == 0)
-
-/-- Two polynomials in one variable are the same. -/
-def same1 (q r : List ℚ) : Bool := zero1 (Poly.add q (Poly.smul (-1) r))
-
 lemma ev_zero1 {q : List ℚ} (h : zero1 q = true) (t : ℝ) : Poly.ev q t = 0 :=
   ev_eq_zero_of_isZero1 q h t
 
@@ -376,61 +334,6 @@ lemma ev_same1 {q r : List ℚ} (h : same1 q r = true) (t : ℝ) : Poly.ev q t =
 namespace Plate
 
 variable (P : Plate)
-
-/-- Cell `(i, j)` has a neighbour in the plate across its right side. -/
-def openR (i j : ℕ) : Bool := decide (i + 1 < P.N) && P.inside (i + 1) j
-
-/-- Cell `(i, j)` has a neighbour in the plate across its left side. -/
-def openL (i j : ℕ) : Bool := decide (0 < i) && P.inside (i - 1) j
-
-/-- Cell `(i, j)` has a neighbour in the plate across its top side. -/
-def openT (i j : ℕ) : Bool := decide (j + 1 < P.M) && P.inside i (j + 1)
-
-/-- Cell `(i, j)` has a neighbour in the plate across its bottom side. -/
-def openB (i j : ℕ) : Bool := decide (0 < j) && P.inside i (j - 1)
-
-/-- A side `y = c` on the boundary of the plate: no flow across it if insulated, `u_h = g` on
-it if held. -/
-def bndY (ins : Bool) (uh sy : List (List ℚ)) (c : ℚ) : Bool :=
-  (!ins || zero1 (atY sy c)) && (ins || same1 (atY uh c) (atY P.g c))
-
-/-- A side `x = c` on the boundary of the plate: no flow across it if insulated, `u_h = g` on
-it if held. -/
-def bndX (ins : Bool) (uh sx : List (List ℚ)) (c : ℚ) : Bool :=
-  (!ins || zero1 (atX sx c)) && (ins || same1 (atX uh c) (atX P.g c))
-
-/-- The checks on cell `(i, j)`, if it is part of the plate: `a > 0`, `c ≥ 0`, balance,
-continuity with the neighbours in the plate, and the sides on the boundary (`u_h = g` on held
-ones, no flow across insulated ones). -/
-def cellOk (i j : ℕ) : Bool :=
-  !P.inside i j || (decide (0 < P.a i j) && decide (0 ≤ P.c i j) &&
-  isZero (add (add (add (dx (P.sx i j)) (dy (P.sy i j))) (P.f i j)) (smul (-P.c i j) (P.uh i j))) &&
-  (!P.openT i j ||
-    same1 (atY (P.uh i j) (P.y (j + 1))) (atY (P.uh i (j + 1)) (P.y (j + 1))) &&
-    same1 (atY (P.sy i j) (P.y (j + 1))) (atY (P.sy i (j + 1)) (P.y (j + 1)))) &&
-  (P.openT i j || P.bndY (P.insY i (j + 1)) (P.uh i j) (P.sy i j) (P.y (j + 1))) &&
-  (!P.openR i j ||
-    same1 (atX (P.uh i j) (P.x (i + 1))) (atX (P.uh (i + 1) j) (P.x (i + 1))) &&
-    same1 (atX (P.sx i j) (P.x (i + 1))) (atX (P.sx (i + 1) j) (P.x (i + 1)))) &&
-  (P.openR i j || P.bndX (P.insX (i + 1) j) (P.uh i j) (P.sx i j) (P.x (i + 1))) &&
-  (P.openB i j || P.bndY (P.insY i j) (P.uh i j) (P.sy i j) (P.y j)) &&
-  (P.openL i j || P.bndX (P.insX i j) (P.uh i j) (P.sx i j) (P.x i)))
-
-/-- All the checks: increasing grid lines, and every cell of the plate. -/
-def ok : Bool :=
-  (List.range P.N).all (fun i => decide (P.x i < P.x (i + 1))) &&
-  (List.range P.M).all (fun j => decide (P.y j < P.y (j + 1))) &&
-  (List.range P.N).all fun i => (List.range P.M).all fun j => P.cellOk i j
-
-/-- The mismatch `σ − a ∇u_h` on cell `(i, j)`, first part. -/
-def tx (i j : ℕ) : List (List ℚ) := add (P.sx i j) (smul (-P.a i j) (dx (P.uh i j)))
-
-/-- The mismatch `σ − a ∇u_h` on cell `(i, j)`, second part. -/
-def ty (i j : ℕ) : List (List ℚ) := add (P.sy i j) (smul (-P.a i j) (dy (P.uh i j)))
-
-/-- `|σ − a ∇u_h|² / a` on cell `(i, j)`. -/
-def q (i j : ℕ) : List (List ℚ) :=
-  smul (1 / P.a i j) (add (mul (P.tx i j) (P.tx i j)) (mul (P.ty i j) (P.ty i j)))
 
 /-- The bound `η² = Σ ∫ |σ − a ∇u_h|² / a` over the cells of the plate. -/
 def eta2 : ℚ :=

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Machines.Transformer.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Tactic.FieldSimp
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Efficiency at the load `x`: power delivered `S x`, iron losses `i`, copper losses `c x²`. -/
 def Transformer.efficiency (S i c x : K) : K := S * x / (S * x + i + c * x ^ 2)
 
+/-- The checker's `efficiencyQ` (over `ℚ`, in `Defs`) is `efficiency`. -/
+theorem Transformer.efficiencyQ_eq (S i c x : ℚ) :
+    Transformer.efficiencyQ S i c x = Transformer.efficiency S i c x := rfl
+
 /-- **Best load**: the one where copper losses equal iron losses, `c b² = i`. -/
 theorem Transformer.efficiency_le {S i c x b : K} (hS : 0 < S) (hi : 0 < i) (hc : 0 < c)
     (hx : 0 < x) (hb : 0 < b) (he : c * b ^ 2 = i) :
@@ -67,6 +72,10 @@ theorem Transformer.efficiency_le {S i c x b : K} (hS : 0 < S) (hi : 0 < i) (hc 
 
 /-- Torque at the slip `s`, up to a constant factor: rotor resistance `R`, reactance `X`. -/
 def InductionMotor.torque (R X s : K) : K := s * R / (R ^ 2 + (s * X) ^ 2)
+
+/-- The checker's `torqueQ` (over `ℚ`, in `Defs`) is `torque`. -/
+theorem InductionMotor.torqueQ_eq (R X s : ℚ) :
+    InductionMotor.torqueQ R X s = InductionMotor.torque R X s := rfl
 
 /-- **Largest torque**: `1 / (2 X)`, whatever the resistance. -/
 theorem InductionMotor.torque_le {R X : K} (hR : 0 < R) (hX : 0 < X) (s : K) :

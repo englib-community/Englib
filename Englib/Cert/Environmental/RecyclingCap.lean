@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.LifeCycle
 
 /-!
 # Recycling cap certificates (JSON)
@@ -28,7 +27,8 @@ Units: one mass unit; the recovered share is a fraction.
 
 ## Main statements
 
-* `Cert.VerifiedRecyclingCap.total_le`: **after any number of rounds the total use is at most
+* `Cert.VerifiedRecyclingCap.total_le` (in `Englib.Cert.Environmental.RecyclingCap.Meaning`):
+  **after any number of rounds the total use is at most
   the bound**.
 
 ## Tags
@@ -55,30 +55,22 @@ structure RecyclingCapLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ r < 1`, `0 ≤ m` and `m / (1 − r) ≤ M`. -/
-def RecyclingCapCheck (m r M : ℚ) : Prop :=
+def RecyclingCapCheck (m r M : Rat) : Prop :=
   0 ≤ m ∧ 0 ≤ r ∧ r < 1 ∧ m / (1 - r) ≤ M
 
-instance (m r M : ℚ) : Decidable (RecyclingCapCheck m r M) := by
+instance (m r M : Rat) : Decidable (RecyclingCapCheck m r M) := by
   unfold RecyclingCapCheck; infer_instance
 
 /-- A verified `recycling-cap` certificate. -/
 structure VerifiedRecyclingCap where
   /-- Mass of new material. -/
-  m : ℚ
+  m : Rat
   /-- Share recovered each round. -/
-  r : ℚ
+  r : Rat
   /-- Total use claimed as the bound. -/
-  M : ℚ
+  M : Rat
   /-- **Proof** of the check. -/
   ok : RecyclingCapCheck m r M
-
-/-- **After any number of rounds the total use is at most the bound.** -/
-theorem VerifiedRecyclingCap.total_le (V : VerifiedRecyclingCap) (n : ℕ) :
-    V.m * ∑ k ∈ Finset.range n, V.r ^ k ≤ V.M := by
-  obtain ⟨hm, h0, h1, h⟩ := V.ok
-  refine le_trans ?_ h
-  have := mul_le_mul_of_nonneg_left (LifeCycle.recycle h0 h1 n) hm
-  rwa [mul_one_div] at this
 
 /-- Validate a raw `recycling-cap` certificate. -/
 def verifyRecyclingCap (c : RecyclingCapLit) : Except String VerifiedRecyclingCap := do

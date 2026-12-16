@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Fluid.VortexShedding
+public import Englib.FluidThermal.Fluid.VortexShedding.Defs
 
 /-!
 # Vortex shedding certificates (JSON)
@@ -29,7 +29,8 @@ Units: no unit (Strouhal number), m, Hz, m/s, no unit (at least 1).
 
 ## Main statements
 
-* `Cert.VerifiedVortex.frequency_le`: **at every wind speed up to the highest, the shedding
+* `Cert.VerifiedVortex.frequency_le` (in `Englib.Cert.FluidThermal.Fluid.VortexShedding.Meaning`):
+  **at every wind speed up to the highest, the shedding
   frequency times the margin stays at most the natural frequency**.
 
 ## Tags
@@ -61,39 +62,26 @@ structure VortexLit where
 
 /-- The check: positive data, a margin of at least 1, and the highest wind times the margin at
 most the critical speed. -/
-def VortexCheck (St D fn U k : ℚ) : Prop :=
-  0 < St ∧ 0 < D ∧ 0 < fn ∧ 1 ≤ k ∧ k * U ≤ VortexShedding.criticalSpeed fn D St
+def VortexCheck (St D fn U k : Rat) : Prop :=
+  0 < St ∧ 0 < D ∧ 0 < fn ∧ 1 ≤ k ∧ k * U ≤ VortexShedding.criticalSpeedQ fn D St
 
-instance (St D fn U k : ℚ) : Decidable (VortexCheck St D fn U k) := by
+instance (St D fn U k : Rat) : Decidable (VortexCheck St D fn U k) := by
   unfold VortexCheck; infer_instance
 
 /-- A verified `vortex-shedding` certificate. -/
 structure VerifiedVortex where
   /-- Strouhal number. -/
-  St : ℚ
+  St : Rat
   /-- Diameter (m). -/
-  D : ℚ
+  D : Rat
   /-- Natural frequency (Hz). -/
-  fn : ℚ
+  fn : Rat
   /-- Highest wind speed (m/s). -/
-  U : ℚ
+  U : Rat
   /-- Margin. -/
-  k : ℚ
+  k : Rat
   /-- **Proof** of the check. -/
   ok : VortexCheck St D fn U k
-
-/-- **At every wind speed `u ≤ U`, the shedding frequency times the margin is at most the
-natural frequency.** -/
-theorem VerifiedVortex.frequency_le (V : VerifiedVortex) {u : ℚ} (hu : u ≤ V.U) :
-    V.k * VortexShedding.frequency V.St u V.D ≤ V.fn := by
-  obtain ⟨hS, hD, -, hk, h⟩ := V.ok
-  have hk0 : 0 ≤ V.k := by linarith
-  have a : V.k * u ≤ V.fn * V.D / V.St :=
-    (mul_le_mul_of_nonneg_left hu hk0).trans (by simpa [VortexShedding.criticalSpeed] using h)
-  unfold VortexShedding.frequency
-  rw [le_div_iff₀ hS] at a
-  rw [mul_div_assoc', div_le_iff₀ hD]
-  linarith
 
 /-- Validate a raw `vortex-shedding` certificate. -/
 def verifyVortex (c : VortexLit) : Except String VerifiedVortex := do
@@ -111,7 +99,7 @@ def verifyVortex (c : VortexLit) : Except String VerifiedVortex := do
     unless decide (0 < St ∧ 0 < D ∧ 0 < fn) do
       throw "strouhal, diameter, naturalFrequency: must be positive"
     unless decide (1 ≤ k) do throw "margin: must be at least 1"
-    let crit := VortexShedding.criticalSpeed fn D St
+    let crit := VortexShedding.criticalSpeedQ fn D St
     throw s!"resonance: at {showShort crit} m/s the vortices are shed at the natural frequency \
       ({showShort fn} Hz); with the margin {showShort k}, the wind must stay below \
       {showShort (crit / k)} m/s, but it reaches {showShort U} m/s. A stiffer structure \
@@ -138,7 +126,7 @@ open Englib.Run Englib.Cert
 def checkVortex : KindCheck := .simple fun contents => do
   let V ← verifyVortexJson contents
   pure ("no-resonance",
-    s!"  (critical speed {showShort (VortexShedding.criticalSpeed V.fn V.D V.St)} m/s, " ++
+    s!"  (critical speed {showShort (VortexShedding.criticalSpeedQ V.fn V.D V.St)} m/s, " ++
       s!"wind up to {showShort V.U} m/s, margin {showShort V.k}; ",
     ["the Strouhal number of the shape at the Reynolds numbers of the wind",
       "the lowest natural frequency of the structure, from a model or a test",

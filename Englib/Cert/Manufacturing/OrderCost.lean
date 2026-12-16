@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Inventory
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Manufacturing.Inventory.Defs
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Order quantity cost certificates (JSON)
@@ -30,7 +30,8 @@ Units: units per year, currency per order, currency per unit and year, units, cu
 
 ## Main statements
 
-* `Cert.VerifiedOrderCost.cost_le`: **the yearly cost is at most the claim**.
+* `Cert.VerifiedOrderCost.cost_le` (in `Englib.Cert.Manufacturing.OrderCost.Meaning`): **the yearly
+  cost is at most the claim**.
 
 ## Tags
 
@@ -60,33 +61,26 @@ structure OrderCostLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive quantity and the cost at most the claim. -/
-def OrderCostCheck (D S H Q C : ℚ) : Prop :=
-  0 < Q ∧ Inventory.cost D S H Q ≤ C
+def OrderCostCheck (D S H Q C : Rat) : Prop :=
+  0 < Q ∧ Inventory.costQ D S H Q ≤ C
 
-instance (D S H Q C : ℚ) : Decidable (OrderCostCheck D S H Q C) := by
+instance (D S H Q C : Rat) : Decidable (OrderCostCheck D S H Q C) := by
   unfold OrderCostCheck; infer_instance
 
 /-- A verified `order-cost` certificate. -/
 structure VerifiedOrderCost where
   /-- Demand per year. -/
-  D : ℚ
+  D : Rat
   /-- Cost of one order. -/
-  S : ℚ
+  S : Rat
   /-- Holding cost per unit and year. -/
-  H : ℚ
+  H : Rat
   /-- Quantity ordered at a time. -/
-  Q : ℚ
+  Q : Rat
   /-- Largest yearly cost claimed. -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : OrderCostCheck D S H Q C
-
-/-- **The yearly cost is at most the claim**, and the claim is at least the cost at the economic
-order quantity `q` (any `q` with `H q² = 2 D S`). -/
-theorem VerifiedOrderCost.cost_le (V : VerifiedOrderCost) (hH : 0 < V.H) {q : ℚ}
-    (he : V.H * q ^ 2 = 2 * V.D * V.S) :
-    Inventory.cost V.D V.S V.H V.Q ≤ V.C ∧ Inventory.cost V.D V.S V.H q ≤ V.C :=
-  ⟨V.ok.2, (Inventory.cost_ge hH V.ok.1 he).trans V.ok.2⟩
 
 /-- Validate a raw `order-cost` certificate. -/
 def verifyOrderCost (cert : OrderCostLit) : Except String VerifiedOrderCost := do
@@ -102,7 +96,7 @@ def verifyOrderCost (cert : OrderCostLit) : Except String VerifiedOrderCost := d
     pure ⟨D, S, H, Q, C, hok⟩
   else
     unless decide (0 < Q) do throw "quantity: must be positive"
-    let got := Inventory.cost D S H Q
+    let got := Inventory.costQ D S H Q
     throw s!"cost: {showShort got} per year, above the {showShort C} claimed{beyondText got C}. \
       The best quantity is about {showShort (SqrtBounds.lo (2 * D * S / H))}"
 
@@ -127,7 +121,7 @@ open Englib.Run Englib.Cert
 def checkOrderCost : KindCheck := .simple fun contents => do
   let V ← verifyOrderCostJson contents
   pure ("cost-ok",
-    s!"  ({showShort (Inventory.cost V.D V.S V.H V.Q)} per year; ",
+    s!"  ({showShort (Inventory.costQ V.D V.S V.H V.Q)} per year; ",
     ["steady demand, instant delivery, no shortages and no quantity discounts",
       "the price of the goods themselves is not part of the cost"])
 

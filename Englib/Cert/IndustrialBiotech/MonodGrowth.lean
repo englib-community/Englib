@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Monod
-public import Englib.Core.Saturation
+public import Englib.IndustrialBiotech.Monod.Defs
+public import Englib.Core.Saturation.Defs
 
 /-!
 # Monod growth certificates (JSON)
@@ -29,7 +29,8 @@ Units: 1/h for the rates; one concentration unit for `K_s` and `S`.
 
 ## Main statements
 
-* `Cert.VerifiedMonodGrowth.rate_ge`: **the microbes grow at least at the rate claimed**, at this
+* `Cert.VerifiedMonodGrowth.rate_ge` (in `Englib.Cert.IndustrialBiotech.MonodGrowth.Meaning`): **the
+  microbes grow at least at the rate claimed**, at this
   concentration and every higher one.
 
 ## Tags
@@ -58,31 +59,24 @@ structure MonodGrowthLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the rate at least the claim. -/
-def MonodGrowthCheck (mu Ks S r : ℚ) : Prop :=
-  0 ≤ mu ∧ 0 < Ks ∧ 0 ≤ S ∧ r ≤ Monod.rate mu Ks S
+def MonodGrowthCheck (mu Ks S r : Rat) : Prop :=
+  0 ≤ mu ∧ 0 < Ks ∧ 0 ≤ S ∧ r ≤ Monod.rateQ mu Ks S
 
-instance (mu Ks S r : ℚ) : Decidable (MonodGrowthCheck mu Ks S r) := by
+instance (mu Ks S r : Rat) : Decidable (MonodGrowthCheck mu Ks S r) := by
   unfold MonodGrowthCheck; infer_instance
 
 /-- A verified `monod-growth` certificate. -/
 structure VerifiedMonodGrowth where
   /-- Maximum specific growth rate. -/
-  mu : ℚ
+  mu : Rat
   /-- Half-saturation constant. -/
-  Ks : ℚ
+  Ks : Rat
   /-- Substrate concentration. -/
-  S : ℚ
+  S : Rat
   /-- Smallest growth rate claimed. -/
-  r : ℚ
+  r : Rat
   /-- **Proof** of the check. -/
   ok : MonodGrowthCheck mu Ks S r
-
-/-- **The microbes grow at least at the rate claimed**, at this concentration and every higher
-one; the claim is at most `μ_max`. -/
-theorem VerifiedMonodGrowth.rate_ge (V : VerifiedMonodGrowth) {T : ℚ} (h : V.S ≤ T) :
-    V.r ≤ Monod.rate V.mu V.Ks T ∧ V.r ≤ V.mu :=
-  ⟨V.ok.2.2.2.trans (saturation_le_saturation V.ok.1 V.ok.2.1 V.ok.2.2.1 h),
-    V.ok.2.2.2.trans (Monod.rate_le V.ok.1 V.ok.2.1 V.ok.2.2.1)⟩
 
 /-- Validate a raw `monod-growth` certificate. -/
 def verifyMonodGrowth (cert : MonodGrowthLit) : Except String VerifiedMonodGrowth := do
@@ -98,7 +92,7 @@ def verifyMonodGrowth (cert : MonodGrowthLit) : Except String VerifiedMonodGrowt
   else
     unless decide (0 ≤ mu ∧ 0 ≤ S) do throw "muMax, substrate: must not be negative"
     unless decide (0 < Ks) do throw "halfSaturation: must be positive"
-    let got := Monod.rate mu Ks S
+    let got := Monod.rateQ mu Ks S
     let need := if r < mu then
       s!" A concentration of {showShort (Ks * r / (mu - r))} reaches it" else
       " No concentration reaches it: the rate stays below muMax"
@@ -125,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkMonodGrowth : KindCheck := .simple fun contents => do
   let V ← verifyMonodGrowthJson contents
   pure ("growth-ok",
-    s!"  ({showShort (Monod.rate V.mu V.Ks V.S)} per hour; ",
+    s!"  ({showShort (Monod.rateQ V.mu V.Ks V.S)} per hour; ",
     ["Monod kinetics with one limiting substrate; no inhibition",
       "muMax and Ks measured at the temperature and pH of use"])
 

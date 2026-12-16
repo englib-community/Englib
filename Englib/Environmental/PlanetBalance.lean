@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Environmental.PlanetBalance.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -55,6 +56,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Balance: sunlight `S` (W/m²), albedo `a`, emissivity `ε`, constant `σ`, temperature `T` (K). -/
 def Balanced (S a ε σ T : K) : Prop := S * (1 - a) / 4 = ε * σ * T ^ 4
+
+/-- The checker's `BalancedQ` (over `ℚ`, in `Defs`) is `Balanced`. -/
+theorem BalancedQ_eq (S a ε σ T : ℚ) :
+    BalancedQ S a ε σ T = Balanced S a ε σ T := rfl
 
 /-- **A higher albedo gives a lower temperature.** -/
 theorem cooler {S a a' ε σ T T' : K} (hS : 0 ≤ S) (hεσ : 0 < ε * σ) (hT : 0 ≤ T) (hT' : 0 ≤ T')

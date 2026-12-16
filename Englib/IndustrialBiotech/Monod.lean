@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.Monod.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -57,8 +58,16 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Specific growth rate (1/h). -/
 def rate (μmax Ks S : K) : K := μmax * S / (Ks + S)
 
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq (μmax Ks S : ℚ) :
+    rateQ μmax Ks S = rate μmax Ks S := rfl
+
 /-- Biomass made when the substrate falls from `S₀` to `S`. -/
 def biomass (Y S₀ S : K) : K := Y * (S₀ - S)
+
+/-- The checker's `biomassQ` (over `ℚ`, in `Defs`) is `biomass`. -/
+theorem biomassQ_eq (Y S₀ S : ℚ) :
+    biomassQ Y S₀ S = biomass Y S₀ S := rfl
 
 /-- **The rate never exceeds `μmax`.** -/
 theorem rate_le {μmax Ks S : K} (hμ : 0 ≤ μmax) (hK : 0 < Ks) (hS : 0 ≤ S) :

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Hydraulic.HeadLossLaw.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -64,21 +65,6 @@ ANZSRC 2020 `400513`
 @[expose] public section
 
 namespace Englib
-
-/-- A head-loss law `h = r · Q · |Q| ^ (p / q)`: a name, a version and the exponent as a
-fraction. The flow exponent is `1 + p / q`. -/
-structure HeadLossLaw where
-  /-- The law's name, such as `"hazen-williams"`. -/
-  name : String
-  /-- Its version; a released version never changes. -/
-  version : ℕ
-  /-- Numerator of the exponent of `|Q|`. -/
-  p : ℕ
-  /-- Denominator of the exponent of `|Q|`. -/
-  q : ℕ
-  /-- The denominator is not zero. -/
-  q_pos : 0 < q
-  deriving Repr
 
 namespace HeadLossLaw
 

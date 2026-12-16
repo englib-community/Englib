@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Machines.DCMotor
 
 /-!
 # DC motor speed certificates (JSON)
@@ -28,7 +27,8 @@ Units: V, ohm, V·s/rad (= N·m/A), N·m, rad/s.
 
 ## Main statements
 
-* `Cert.VerifiedDcMotorSpeed.speed_ge`: **every steady state turns at least at the speed
+* `Cert.VerifiedDcMotorSpeed.speed_ge` (in `Englib.Cert.Electrical.DcMotorSpeed.Meaning`): **every
+  steady state turns at least at the speed
   claimed**.
 
 ## Tags
@@ -59,34 +59,26 @@ structure DcMotorSpeedLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive constant and resistance, and the speed at least the claim. -/
-def DcMotorSpeedCheck (Vs R k T w : ℚ) : Prop :=
+def DcMotorSpeedCheck (Vs R k T w : Rat) : Prop :=
   0 < k ∧ 0 < R ∧ w ≤ Vs / k - R * T / k ^ 2
 
-instance (Vs R k T w : ℚ) : Decidable (DcMotorSpeedCheck Vs R k T w) := by
+instance (Vs R k T w : Rat) : Decidable (DcMotorSpeedCheck Vs R k T w) := by
   unfold DcMotorSpeedCheck; infer_instance
 
 /-- A verified `dc-motor-speed` certificate. -/
 structure VerifiedDcMotorSpeed where
   /-- Supply voltage (V). -/
-  Vs : ℚ
+  Vs : Rat
   /-- Armature resistance (ohm). -/
-  R : ℚ
+  R : Rat
   /-- Motor constant (V·s/rad). -/
-  k : ℚ
+  k : Rat
   /-- Load torque (N·m). -/
-  T : ℚ
+  T : Rat
   /-- Smallest speed claimed (rad/s). -/
-  w : ℚ
+  w : Rat
   /-- **Proof** of the check. -/
   ok : DcMotorSpeedCheck Vs R k T w
-
-/-- **Every steady state under this torque turns at least at the speed claimed**, and its mechanical
-power is at most `V² / (4 R)`. -/
-theorem VerifiedDcMotorSpeed.speed_ge (V : VerifiedDcMotorSpeed) {I ω : ℚ}
-    (h : DCMotor.IsSteady V.Vs V.R V.k I ω V.T) :
-    V.w ≤ ω ∧ V.T * ω ≤ V.Vs ^ 2 / (4 * V.R) := by
-  obtain ⟨hk, hR, hw⟩ := V.ok
-  exact ⟨h.speed_eq hk.ne' ▸ hw, h.power_le hR⟩
 
 /-- Validate a raw `dc-motor-speed` certificate. -/
 def verifyDcMotorSpeed (cert : DcMotorSpeedLit) : Except String VerifiedDcMotorSpeed := do

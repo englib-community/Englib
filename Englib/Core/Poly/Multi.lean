@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Poly.Multi.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -58,9 +59,6 @@ open Finset
 
 namespace Englib
 
-/-- A polynomial in the variables `x₀, x₁, …`: a list of terms `(coefficient, exponents)`. -/
-abbrev MvPoly := List (ℚ × List ℕ)
-
 namespace MvPoly
 
 /-- The value of the monomial with exponents `e` at the point `x`. -/
@@ -78,12 +76,6 @@ lemma ev_cons (t : ℚ × List ℕ) (p : MvPoly) (x : ℕ → ℝ) :
     ev (t :: p) x = t.1 * mono t.2 x + ev p x := by
   simp [ev]
 
-/-- Exponents of a product: the sum of the exponent lists, padded with zeros. -/
-def eadd : List ℕ → List ℕ → List ℕ
-  | [], f => f
-  | e, [] => e
-  | a :: e, b :: f => (a + b) :: eadd e f
-
 lemma mono_eadd : ∀ (e f : List ℕ) (x : ℕ → ℝ), mono (eadd e f) x = mono e x * mono f x
   | [], f, x => by simp [eadd, mono]
   | a :: e, [], x => by simp [eadd, mono]
@@ -91,14 +83,8 @@ lemma mono_eadd : ∀ (e f : List ℕ) (x : ℕ → ℝ), mono (eadd e f) x = mo
     simp only [eadd, mono, mono_eadd e f, pow_add]
     ring
 
-/-- Sum of two polynomials. -/
-def add (p q : MvPoly) : MvPoly := p ++ q
-
 lemma ev_add (p q : MvPoly) (x : ℕ → ℝ) : ev (add p q) x = ev p x + ev q x := by
   simp [ev, add]
-
-/-- A fraction times a polynomial. -/
-def smul (c : ℚ) (p : MvPoly) : MvPoly := p.map fun t => (c * t.1, t.2)
 
 lemma ev_smul (c : ℚ) : ∀ (p : MvPoly) (x : ℕ → ℝ), ev (smul c p) x = c * ev p x
   | [], x => by simp [smul]
@@ -106,10 +92,6 @@ lemma ev_smul (c : ℚ) : ∀ (p : MvPoly) (x : ℕ → ℝ), ev (smul c p) x = 
     have := ev_smul c p x
     simp only [smul, List.map_cons, ev_cons] at this ⊢
     rw [this]; push_cast; ring
-
-/-- One term times a polynomial. -/
-def mulTerm (t : ℚ × List ℕ) (q : MvPoly) : MvPoly :=
-  q.map fun s => (t.1 * s.1, eadd t.2 s.2)
 
 lemma ev_mulTerm (t : ℚ × List ℕ) :
     ∀ (q : MvPoly) (x : ℕ → ℝ), ev (mulTerm t q) x = t.1 * mono t.2 x * ev q x
@@ -119,11 +101,6 @@ lemma ev_mulTerm (t : ℚ × List ℕ) :
     simp only [mulTerm, List.map_cons, ev_cons] at this ⊢
     rw [this, mono_eadd]; push_cast; ring
 
-/-- Product of two polynomials. -/
-def mul : MvPoly → MvPoly → MvPoly
-  | [], _ => []
-  | t :: p, q => mulTerm t q ++ mul p q
-
 lemma ev_mul : ∀ (p q : MvPoly) (x : ℕ → ℝ), ev (mul p q) x = ev p x * ev q x
   | [], q, x => by simp [mul]
   | t :: p, q, x => by
@@ -131,17 +108,6 @@ lemma ev_mul : ∀ (p q : MvPoly) (x : ℕ → ℝ), ev (mul p q) x = ev p x * e
     simp only [add] at h
     simp only [mul, h, ev_mulTerm, ev_mul p q x, ev_cons]
     ring
-
-/-- The partial derivative of the monomial `e` in variable `i`: the factor `eᵢ` and the
-exponents with `eᵢ` lowered by one. -/
-def dmono : ℕ → List ℕ → ℕ × List ℕ
-  | _, [] => (0, [])
-  | 0, k :: e => (k, (k - 1) :: e)
-  | i + 1, k :: e => ((dmono i e).1, k :: (dmono i e).2)
-
-/-- The partial derivative of `p` in variable `i`. -/
-def pd (i : ℕ) (p : MvPoly) : MvPoly :=
-  p.map fun t => (t.1 * (dmono i t.2).1, (dmono i t.2).2)
 
 lemma dmono_fst_of_le : ∀ (i : ℕ) (e : List ℕ), e.length ≤ i → (dmono i e).1 = 0
   | 0, [], _ => rfl
@@ -184,9 +150,6 @@ theorem hasDerivAt_mono_le (e : List ℕ) {N : ℕ} (hN : e.length ≤ N) {y : �
   rw [hz, add_zero]
   exact hasDerivAt_mono e hy
 
-/-- The largest number of exponents in a term of `p`. -/
-def maxLen (p : MvPoly) : ℕ := (p.map fun t => t.2.length).foldr max 0
-
 lemma length_le_maxLen : ∀ (p : MvPoly) (t : ℚ × List ℕ), t ∈ p → t.2.length ≤ maxLen p
   | [], _, h => by simp at h
   | s :: p, t, h => by
@@ -219,11 +182,6 @@ theorem hasDerivAt_ev (p : MvPoly) {N : ℕ} (hN : maxLen p ≤ N) {y : ℝ → 
     congr 1
     exact sum_congr rfl fun i _ => by push_cast; ring
 
-/-- The exponent list without its trailing zeros (the same monomial). -/
-def trim : List ℕ → List ℕ
-  | [] => []
-  | k :: e => if k = 0 ∧ trim e = [] then [] else k :: trim e
-
 lemma mono_trim : ∀ (e : List ℕ) (x : ℕ → ℝ), mono (trim e) x = mono e x
   | [], x => rfl
   | k :: e, x => by
@@ -234,13 +192,6 @@ lemma mono_trim : ∀ (e : List ℕ) (x : ℕ → ℝ), mono (trim e) x = mono e
       simp only [trim, he, and_self, ↓reduceIte, mono, pow_zero, one_mul]
       simpa [mono] using ih
     · simp only [trim, h, ↓reduceIte, mono, ih]
-
-/-- The coefficient of the monomial `e` (exponents without trailing zeros) in `p`. -/
-def coeff (p : MvPoly) (e : List ℕ) : ℚ :=
-  (p.map fun t => if trim t.2 = e then t.1 else 0).sum
-
-/-- The monomials of `p`, without trailing zeros. -/
-def keys (p : MvPoly) : List (List ℕ) := p.map fun t => trim t.2
 
 /-- **`ev` from the coefficients**: for any finite set `S` holding the monomials of `p`,
 `ev p x = Σ_{e ∈ S} coeff p e · mono e x`. -/
@@ -258,10 +209,6 @@ theorem ev_eq_sum_coeff (p : MvPoly) (S : Finset (List ℕ)) (hS : ∀ e ∈ key
     congr 1
     simp only [apply_ite (Rat.cast : ℚ → ℝ), Rat.cast_zero, ite_mul, zero_mul, sum_ite_eq, ht,
       ↓reduceIte, mono_trim]
-
-/-- Do `p` and `q` have the same coefficients? -/
-def eqv (p q : MvPoly) : Bool :=
-  (keys p ++ keys q).all fun e => coeff p e == coeff q e
 
 /-- **Same coefficients, same values**: `eqv p q` gives `ev p x = ev q x` at every `x`. -/
 theorem ev_eq_of_eqv {p q : MvPoly} (h : eqv p q = true) (x : ℕ → ℝ) : ev p x = ev q x := by
@@ -299,35 +246,18 @@ theorem ev_gram {m : ℕ} (z : Fin m → List ℕ) (Q : Matrix (Fin m) (Fin m) �
     dotProduct, Matrix.mulVec, Matrix.map_apply]
   exact sum_congr rfl fun a _ => by rw [mul_sum]; exact sum_congr rfl fun b _ => by ring
 
-/-- The constant polynomial `c`. -/
-def const (c : ℚ) : MvPoly := [(c, [])]
-
 @[simp] lemma ev_const (c : ℚ) (x : ℕ → ℝ) : ev (const c) x = c := by
   simp [const, ev_cons, mono]
-
-/-- The `k`-th power of `p`. -/
-def pow (p : MvPoly) : ℕ → MvPoly
-  | 0 => const 1
-  | k + 1 => mul p (pow p k)
 
 lemma ev_pow (p : MvPoly) (x : ℕ → ℝ) : ∀ k, ev (pow p k) x = ev p x ^ k
   | 0 => by simp [pow]
   | k + 1 => by rw [pow, ev_mul, ev_pow p x k, pow_succ']
-
-/-- The monomial `e` with each variable `xᵢ` replaced by the polynomial `fs i`. -/
-def compMono : List ℕ → (ℕ → MvPoly) → MvPoly
-  | [], _ => const 1
-  | k :: e, fs => mul (pow (fs 0) k) (compMono e fun i => fs (i + 1))
 
 lemma ev_compMono : ∀ (e : List ℕ) (fs : ℕ → MvPoly) (x : ℕ → ℝ),
     ev (compMono e fs) x = mono e fun i => ev (fs i) x
   | [], fs, x => by simp [compMono, mono]
   | k :: e, fs, x => by
     rw [compMono, ev_mul, ev_pow, ev_compMono e, mono]
-
-/-- **Substitution**: `p` with each variable `xᵢ` replaced by the polynomial `fs i`. -/
-def comp (p : MvPoly) (fs : ℕ → MvPoly) : MvPoly :=
-  p.flatMap fun t => smul t.1 (compMono t.2 fs)
 
 /-- The value of a substitution is the value of `p` at the values of the `fs i`. -/
 theorem ev_comp (p : MvPoly) (fs : ℕ → MvPoly) (x : ℕ → ℝ) :

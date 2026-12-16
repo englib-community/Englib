@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.CapitalRatio
+public import Englib.Finance.CapitalRatio.Defs
 
 /-!
 # Capital ratio certificates (JSON)
@@ -30,8 +30,10 @@ carries; Englib does not transcribe them.
 
 ## Main statements
 
-* `Cert.VerifiedCapitalRatio.ratio_ge`: **the ratio is at least the minimum**.
-* `Cert.VerifiedCapitalRatio.rwa_le_of_le`: with these weights or any lower ones, the
+* `Cert.VerifiedCapitalRatio.ratio_ge` (in `Englib.Cert.Finance.CapitalRatio.Meaning`): **the ratio
+  is at least the minimum**.
+* `Cert.VerifiedCapitalRatio.rwa_le_of_le` (in `Englib.Cert.Finance.CapitalRatio.Meaning`): with
+  these weights or any lower ones, the
   risk-weighted assets stay within what the capital covers.
 
 ## Tags
@@ -61,41 +63,27 @@ structure CapitalRatioLit where
 
 /-- The check: exposures not negative, positive risk-weighted assets, a positive minimum, and
 the minimum times the risk-weighted assets at most the capital. -/
-def CapitalRatioCheck {n : ℕ} (C : ℚ) (a w : Fin n → ℚ) (k : ℚ) : Prop :=
-  (∀ i, 0 ≤ a i) ∧ 0 < CapitalRatio.rwa w a ∧ 0 < k ∧ k * CapitalRatio.rwa w a ≤ C
+def CapitalRatioCheck {n : Nat} (C : Rat) (a w : Fin n → Rat) (k : Rat) : Prop :=
+  (∀ i, 0 ≤ a i) ∧ 0 < CapitalRatio.rwaQ w a ∧ 0 < k ∧ k * CapitalRatio.rwaQ w a ≤ C
 
-instance {n : ℕ} (C : ℚ) (a w : Fin n → ℚ) (k : ℚ) :
+instance {n : Nat} (C : Rat) (a w : Fin n → Rat) (k : Rat) :
     Decidable (CapitalRatioCheck C a w k) := by
   unfold CapitalRatioCheck; infer_instance
 
 /-- A verified `capital-ratio` certificate. -/
 structure VerifiedCapitalRatio where
   /-- Number of exposures. -/
-  n : ℕ
+  n : Nat
   /-- Capital. -/
-  C : ℚ
+  C : Rat
   /-- Exposures. -/
-  a : Fin n → ℚ
+  a : Fin n → Rat
   /-- Weights. -/
-  w : Fin n → ℚ
+  w : Fin n → Rat
   /-- Minimum ratio. -/
-  k : ℚ
+  k : Rat
   /-- **Proof** of the check. -/
   ok : CapitalRatioCheck C a w k
-
-/-- **The ratio is at least the minimum.** -/
-theorem VerifiedCapitalRatio.ratio_ge (V : VerifiedCapitalRatio) :
-    V.k ≤ CapitalRatio.ratio V.C V.w V.a := by
-  obtain ⟨-, hR, hk, h⟩ := V.ok
-  rw [CapitalRatio.ok_iff hk hR, le_div_iff₀ hk, mul_comm]
-  exact h
-
-/-- **With these weights or any lower ones**, the risk-weighted assets stay at most `C / k`. -/
-theorem VerifiedCapitalRatio.rwa_le_of_le (V : VerifiedCapitalRatio) {w' : Fin V.n → ℚ}
-    (h : ∀ i, w' i ≤ V.w i) : CapitalRatio.rwa w' V.a ≤ V.C / V.k := by
-  obtain ⟨ha, -, hk, hC⟩ := V.ok
-  rw [le_div_iff₀ hk, mul_comm]
-  exact (mul_le_mul_of_nonneg_left (CapitalRatio.rwa_mono ha h) hk.le).trans hC
 
 /-- Validate a raw `capital-ratio` certificate. -/
 def verifyCapitalRatio (c : CapitalRatioLit) : Except String VerifiedCapitalRatio := do
@@ -106,14 +94,14 @@ def verifyCapitalRatio (c : CapitalRatioLit) : Except String VerifiedCapitalRati
   checkVector "exposures" c.exposures n
   checkVector "weights" c.weights n
   checkVector "data" #[c.capital, c.minimum] 2
-  let a : Fin n → ℚ := fun i => vecEntry c.exposures i
-  let w : Fin n → ℚ := fun i => vecEntry c.weights i
+  let a : Fin n → Rat := fun i => vecEntry c.exposures i
+  let w : Fin n → Rat := fun i => vecEntry c.weights i
   let C := c.capital.toRat
   let k := c.minimum.toRat
   if h : CapitalRatioCheck C a w k then pure ⟨n, C, a, w, k, h⟩
   else
     unless decide (∀ i, 0 ≤ a i) do throw "exposures: an exposure is negative"
-    let R := CapitalRatio.rwa w a
+    let R := CapitalRatio.rwaQ w a
     unless decide (0 < R) do throw "weights: the risk-weighted assets are not positive"
     unless decide (0 < k) do throw "minimum: must be positive"
     throw s!"ratio: the capital is {showShort (C / R * 100)}% of the risk-weighted assets \
@@ -141,7 +129,7 @@ open Englib.Run Englib.Cert
 def checkCapitalRatio : KindCheck := .simple fun contents => do
   let V ← verifyCapitalRatioJson contents
   pure ("ratio-ok",
-    s!"  ({showShort (CapitalRatio.ratio V.C V.w V.a * 100)}%, minimum " ++
+    s!"  ({showShort (CapitalRatio.ratioQ V.C V.w V.a * 100)}%, minimum " ++
       s!"{showShort (V.k * 100)}%; ",
     ["the weights and the minimum from the prudential rules that apply (cited by the author)",
       "the exposures and the capital as reported; no stress scenario"])

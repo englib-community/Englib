@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Interval.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith
 
@@ -48,20 +49,16 @@ interval arithmetic, uncertainty, tolerance, enclosure
 
 namespace Englib
 
-/-- A closed interval `[lo, hi]` (it is empty when `hi < lo`). -/
-structure Interval (F : Type*) where
-  /-- Lower end. -/
-  lo : F
-  /-- Upper end. -/
-  hi : F
-  deriving Repr
-
 namespace Interval
 
 variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 
 /-- `x` lies in `I`. -/
 def Mem (x : F) (I : Interval F) : Prop := I.lo ≤ x ∧ x ≤ I.hi
+
+/-- The checker's `MemQ` (over `ℚ`, in `Defs`) is `Mem`. -/
+theorem MemQ_eq (x : ℚ) (I : Interval ℚ) :
+    MemQ x I = Mem x I := rfl
 
 instance (x : F) (I : Interval F) : Decidable (Mem x I) := by
   unfold Mem
@@ -70,25 +67,53 @@ instance (x : F) (I : Interval F) : Decidable (Mem x I) := by
 /-- The interval `[c, c]`. -/
 def const (c : F) : Interval F := ⟨c, c⟩
 
+/-- The checker's `constQ` (over `ℚ`, in `Defs`) is `const`. -/
+theorem constQ_eq (c : ℚ) :
+    constQ c = const c := rfl
+
 /-- Sum `[a + c, b + d]`. -/
 def add (I J : Interval F) : Interval F := ⟨I.lo + J.lo, I.hi + J.hi⟩
+
+/-- The checker's `addQ` (over `ℚ`, in `Defs`) is `add`. -/
+theorem addQ_eq (I J : Interval ℚ) :
+    addQ I J = add I J := rfl
 
 /-- Negation `[−b, −a]`. -/
 def neg (I : Interval F) : Interval F := ⟨-I.hi, -I.lo⟩
 
+/-- The checker's `negQ` (over `ℚ`, in `Defs`) is `neg`. -/
+theorem negQ_eq (I : Interval ℚ) :
+    negQ I = neg I := rfl
+
 /-- Difference `[a − d, b − c]`. -/
 def sub (I J : Interval F) : Interval F := ⟨I.lo - J.hi, I.hi - J.lo⟩
+
+/-- The checker's `subQ` (over `ℚ`, in `Defs`) is `sub`. -/
+theorem subQ_eq (I J : Interval ℚ) :
+    subQ I J = sub I J := rfl
 
 /-- Product: from the smallest to the largest of the four products of ends. -/
 def mul (I J : Interval F) : Interval F :=
   ⟨min (min (I.lo * J.lo) (I.lo * J.hi)) (min (I.hi * J.lo) (I.hi * J.hi)),
     max (max (I.lo * J.lo) (I.lo * J.hi)) (max (I.hi * J.lo) (I.hi * J.hi))⟩
 
+/-- The checker's `mulQ` (over `ℚ`, in `Defs`) is `mul`. -/
+theorem mulQ_eq (I J : Interval ℚ) :
+    mulQ I J = mul I J := rfl
+
 /-- Reciprocal `[1 / b, 1 / a]` (for an interval of positive numbers). -/
 def inv (I : Interval F) : Interval F := ⟨1 / I.hi, 1 / I.lo⟩
 
+/-- The checker's `invQ` (over `ℚ`, in `Defs`) is `inv`. -/
+theorem invQ_eq (I : Interval ℚ) :
+    invQ I = inv I := rfl
+
 /-- Quotient `I × (1 / J)`. -/
 def div (I J : Interval F) : Interval F := mul I (inv J)
+
+/-- The checker's `divQ` (over `ℚ`, in `Defs`) is `div`. -/
+theorem divQ_eq (I J : Interval ℚ) :
+    divQ I J = div I J := by simp only [divQ, div, mulQ_eq, invQ_eq]
 
 omit [Field F] [IsStrictOrderedRing F] in
 /-- A constant lies in its interval. -/

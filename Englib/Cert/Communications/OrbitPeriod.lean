@@ -6,9 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.Orbit
-public import Englib.Core.Elementary.Trig
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Core.Elementary.Trig.Defs
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Orbit period certificates (JSON)
@@ -29,7 +28,8 @@ Units: SI (m³/s², m, s), or any consistent set.
 
 ## Main statements
 
-* `Cert.VerifiedOrbitPeriod.period_le`: **every circular orbit of this radius has a period at
+* `Cert.VerifiedOrbitPeriod.period_le` (in `Englib.Cert.Communications.OrbitPeriod.Meaning`):
+  **every circular orbit of this radius has a period at
   most the claim**.
 
 ## Tags
@@ -56,44 +56,22 @@ structure OrbitPeriodLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `4 π² r³ / μ ≤ T_max²`, with `π` bounded above. -/
-def OrbitPeriodCheck (mu r Tmax : ℚ) : Prop :=
+def OrbitPeriodCheck (mu r Tmax : Rat) : Prop :=
   0 < mu ∧ 0 < r ∧ 0 ≤ Tmax ∧ 4 * TrigBounds.piHi ^ 2 * r ^ 3 / mu ≤ Tmax ^ 2
 
-instance (mu r Tmax : ℚ) : Decidable (OrbitPeriodCheck mu r Tmax) := by
+instance (mu r Tmax : Rat) : Decidable (OrbitPeriodCheck mu r Tmax) := by
   unfold OrbitPeriodCheck; infer_instance
 
 /-- A verified `orbit-period` certificate. -/
 structure VerifiedOrbitPeriod where
   /-- Gravitational constant of the planet `μ = G M`. -/
-  mu : ℚ
+  mu : Rat
   /-- Radius of the orbit, from the centre. -/
-  r : ℚ
+  r : Rat
   /-- Largest period claimed. -/
-  Tmax : ℚ
+  Tmax : Rat
   /-- **Proof** of the check. -/
   ok : OrbitPeriodCheck mu r Tmax
-
-/-- **Every circular orbit of this radius has a period at most the claim.** -/
-theorem VerifiedOrbitPeriod.period_le (V : VerifiedOrbitPeriod) {T : ℝ} (hT : 0 ≤ T)
-    (h : (V.r : ℝ) ^ 3 = Orbit.radiusCube V.mu T) : T ≤ V.Tmax := by
-  obtain ⟨hm, hr, hTm, hc⟩ := V.ok
-  have hm' : (0 : ℝ) < V.mu := by exact_mod_cast hm
-  have hr' : (0 : ℝ) < V.r := by exact_mod_cast hr
-  have hTm' : (0 : ℝ) ≤ V.Tmax := by exact_mod_cast hTm
-  have hc' : 4 * (TrigBounds.piHi : ℝ) ^ 2 * V.r ^ 3 / V.mu ≤ (V.Tmax : ℝ) ^ 2 := by
-    exact_mod_cast hc
-  have hpi := TrigBounds.lt_piHi
-  have hpi2 : Real.pi ^ 2 ≤ (TrigBounds.piHi : ℝ) ^ 2 :=
-    pow_le_pow_left₀ Real.pi_pos.le hpi.le 2
-  unfold Orbit.radiusCube at h
-  have hT2 : T ^ 2 = 4 * Real.pi ^ 2 * V.r ^ 3 / V.mu := by
-    rw [h]
-    field_simp
-  have : T ^ 2 ≤ (V.Tmax : ℝ) ^ 2 := by
-    rw [hT2]
-    refine le_trans ?_ hc'
-    gcongr
-  exact (pow_le_pow_iff_left₀ hT hTm' two_ne_zero).1 this
 
 /-- Validate a raw `orbit-period` certificate. -/
 def verifyOrbitPeriod (c : OrbitPeriodLit) : Except String VerifiedOrbitPeriod := do

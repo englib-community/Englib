@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Helmert
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Geomatic.Helmert.Defs
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Helmert transformation certificates (JSON)
@@ -32,7 +32,8 @@ Units: m for the coordinates, the shifts and the tolerance; `p`, `q` have no uni
 
 * `Cert.VerifiedHelmert.residual_le`: **every control point lands within the tolerance of its
   known coordinates**.
-* `Cert.VerifiedHelmert.distSq_scale`: distances are all multiplied by the same scale.
+* `Cert.VerifiedHelmert.distSq_scale` (in `Englib.Cert.Geomatic.Helmert.Meaning`): distances are all
+  multiplied by the same scale.
 
 ## Tags
 
@@ -70,45 +71,39 @@ structure HelmertLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: every squared residual at most the tolerance squared. -/
-def HelmertCheck {n : ℕ} (p q tx ty : ℚ) (u v : Fin n → ℚ × ℚ) (tol : ℚ) : Prop :=
-  0 ≤ tol ∧ ∀ i, Helmert.distSq (Helmert.transform p q tx ty (u i)) (v i) ≤ tol ^ 2
+def HelmertCheck {n : Nat} (p q tx ty : Rat) (u v : Fin n → Rat × Rat) (tol : Rat) : Prop :=
+  0 ≤ tol ∧ ∀ i, Helmert.distSqQ (Helmert.transformQ p q tx ty (u i)) (v i) ≤ tol ^ 2
 
-instance {n : ℕ} (p q tx ty : ℚ) (u v : Fin n → ℚ × ℚ) (tol : ℚ) :
+instance {n : Nat} (p q tx ty : Rat) (u v : Fin n → Rat × Rat) (tol : Rat) :
     Decidable (HelmertCheck p q tx ty u v tol) := by
   unfold HelmertCheck; infer_instance
 
 /-- A verified `helmert-fit` certificate. -/
 structure VerifiedHelmert where
   /-- Number of control points. -/
-  n : ℕ
+  n : Nat
   /-- Parameter `p`. -/
-  p : ℚ
+  p : Rat
   /-- Parameter `q`. -/
-  q : ℚ
+  q : Rat
   /-- Shift in `x` (m). -/
-  tx : ℚ
+  tx : Rat
   /-- Shift in `y` (m). -/
-  ty : ℚ
+  ty : Rat
   /-- Points in the first system. -/
-  u : Fin n → ℚ × ℚ
+  u : Fin n → Rat × Rat
   /-- Points in the second system. -/
-  v : Fin n → ℚ × ℚ
+  v : Fin n → Rat × Rat
   /-- Tolerance (m). -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
   ok : HelmertCheck p q tx ty u v tol
 
 /-- **Every control point lands within the tolerance** (squared distances, so no root is
 needed). -/
 theorem VerifiedHelmert.residual_le (V : VerifiedHelmert) (i : Fin V.n) :
-    Helmert.distSq (Helmert.transform V.p V.q V.tx V.ty (V.u i)) (V.v i) ≤ V.tol ^ 2 :=
+    Helmert.distSqQ (Helmert.transformQ V.p V.q V.tx V.ty (V.u i)) (V.v i) ≤ V.tol ^ 2 :=
   V.ok.2 i
-
-/-- **Distances are all multiplied by the same scale** `√(p² + q²)` (any two points). -/
-theorem VerifiedHelmert.distSq_scale (V : VerifiedHelmert) (a b : ℚ × ℚ) :
-    Helmert.distSq (Helmert.transform V.p V.q V.tx V.ty a)
-      (Helmert.transform V.p V.q V.tx V.ty b) = (V.p ^ 2 + V.q ^ 2) * Helmert.distSq a b :=
-  Helmert.distSq_transform _ _ _ _ _ _
 
 /-- Validate a raw `helmert-fit` certificate. -/
 def verifyHelmert (c : HelmertLit) : Except String VerifiedHelmert := do
@@ -120,8 +115,8 @@ def verifyHelmert (c : HelmertLit) : Except String VerifiedHelmert := do
   checkVector "targetX" c.targetX n
   checkVector "targetY" c.targetY n
   checkVector "parameters" #[c.p, c.q, c.tx, c.ty, c.tolerance] 5
-  let u : Fin n → ℚ × ℚ := fun i => (vecEntry c.sourceX i, vecEntry c.sourceY i)
-  let v : Fin n → ℚ × ℚ := fun i => (vecEntry c.targetX i, vecEntry c.targetY i)
+  let u : Fin n → Rat × Rat := fun i => (vecEntry c.sourceX i, vecEntry c.sourceY i)
+  let v : Fin n → Rat × Rat := fun i => (vecEntry c.targetX i, vecEntry c.targetY i)
   let p := c.p.toRat
   let q := c.q.toRat
   let tx := c.tx.toRat
@@ -131,9 +126,9 @@ def verifyHelmert (c : HelmertLit) : Except String VerifiedHelmert := do
   else
     unless decide (0 ≤ tol) do throw "tolerance: must not be negative"
     let bad := (List.finRange n).filter fun i =>
-      decide (tol ^ 2 < Helmert.distSq (Helmert.transform p q tx ty (u i)) (v i))
+      decide (tol ^ 2 < Helmert.distSqQ (Helmert.transformQ p q tx ty (u i)) (v i))
     let worst := bad.foldl (fun acc i =>
-      max acc (Helmert.distSq (Helmert.transform p q tx ty (u i)) (v i))) 0
+      max acc (Helmert.distSqQ (Helmert.transformQ p q tx ty (u i)) (v i))) 0
     throw s!"residuals: {bad.length} of {n} control points land farther than \
       {showShort tol} m from their known position (points {bad.map (·.val + 1)}; the worst \
       at about {showShort (SqrtBounds.lo worst)} m). A blunder in one point, or parameters \

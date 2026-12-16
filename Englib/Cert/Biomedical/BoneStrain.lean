@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.Mechanostat
+public import Englib.Biomedical.Mechanostat.Defs
 
 /-!
 # Bone strain zone certificates (JSON)
@@ -27,7 +27,8 @@ Units: one stress unit for `σ` and `E`; strains have none.
 
 ## Main statements
 
-* `Cert.VerifiedBoneStrain.zone_eq`: **the strain is in the band**.
+* `Cert.VerifiedBoneStrain.zone_eq` (in `Englib.Cert.Biomedical.BoneStrain.Meaning`): **the strain
+  is in the band**.
 
 ## Tags
 
@@ -55,33 +56,24 @@ structure BoneStrainLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive modulus and the strain inside the band. -/
-def BoneStrainCheck (s E lo hi : ℚ) : Prop :=
-  0 < E ∧ lo ≤ Mechanostat.strain s E ∧ Mechanostat.strain s E ≤ hi
+def BoneStrainCheck (s E lo hi : Rat) : Prop :=
+  0 < E ∧ lo ≤ Mechanostat.strainQ s E ∧ Mechanostat.strainQ s E ≤ hi
 
-instance (s E lo hi : ℚ) : Decidable (BoneStrainCheck s E lo hi) := by
+instance (s E lo hi : Rat) : Decidable (BoneStrainCheck s E lo hi) := by
   unfold BoneStrainCheck; infer_instance
 
 /-- A verified `bone-strain` certificate. -/
 structure VerifiedBoneStrain where
   /-- Stress in the bone. -/
-  s : ℚ
+  s : Rat
   /-- Modulus of the bone. -/
-  E : ℚ
+  E : Rat
   /-- Lower end of the band. -/
-  lo : ℚ
+  lo : Rat
   /-- Upper end of the band. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
   ok : BoneStrainCheck s E lo hi
-
-/-- **The strain is in the band**: zone 1. -/
-theorem VerifiedBoneStrain.zone_eq (V : VerifiedBoneStrain) :
-    Mechanostat.zone V.lo V.hi (Mechanostat.strain V.s V.E) = 1 := by
-  obtain ⟨_, h1, h2⟩ := V.ok
-  unfold Mechanostat.zone
-  split_ifs with a
-  · exact absurd a (not_lt.2 h1)
-  · rfl
 
 /-- Validate a raw `bone-strain` certificate. -/
 def verifyBoneStrain (cert : BoneStrainLit) : Except String VerifiedBoneStrain := do
@@ -96,7 +88,7 @@ def verifyBoneStrain (cert : BoneStrainLit) : Except String VerifiedBoneStrain :
     pure ⟨s, E, lo, hi, hok⟩
   else
     unless decide (0 < E) do throw "modulus: must be positive"
-    let e := Mechanostat.strain s E
+    let e := Mechanostat.strainQ s E
     throw s!"strain: {showShort e}, outside the band {showShort lo} to {showShort hi}"
 
 /-- Parse a JSON string and `verifyBoneStrain` it. -/
@@ -120,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkBoneStrain : KindCheck := .simple fun contents => do
   let V ← verifyBoneStrainJson contents
   pure ("in-band",
-    s!"  (strain {showShort (Mechanostat.strain V.s V.E)}; ",
+    s!"  (strain {showShort (Mechanostat.strainQ V.s V.E)}; ",
     ["the band's ends come from the literature cited with them; they vary between bones",
       "a peak strain under the load case given; the history of loading matters too"])
 

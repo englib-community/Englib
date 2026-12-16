@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.PressureEquipment
+public import Englib.Resources.Nuclear.PressureEquipment.Defs
 
 /-!
 # Nuclear pressure equipment certificates (JSON)
@@ -30,7 +30,8 @@ circuit in service respects the rule of a country, except for the evidence.
 
 ## Main statements
 
-* `Cert.VerifiedSteel.complies`, `Cert.VerifiedCircuit.compliesGiven`.
+* `Cert.VerifiedSteel.complies` (in `Englib.Cert.Resources.Nuclear.PressureEquipment.Meaning`),
+  `Cert.VerifiedCircuit.compliesGiven`.
 
 ## Tags
 
@@ -69,10 +70,6 @@ structure VerifiedSteel where
   steel : FerriticSteel
   /-- **Proof** of the check. -/
   ok : regulation.Holds steel
-
-/-- Compliance. -/
-theorem VerifiedSteel.complies (V : VerifiedSteel) : V.regulation.rule.Complies V.steel :=
-  FerriticSteel.complies V.ok
 
 /-- Validate a raw steel certificate. -/
 def verifySteel (c : SteelLit) : Except String VerifiedSteel := do
@@ -147,11 +144,6 @@ structure VerifiedCircuit where
   circuit : Prop → CircuitInService
   /-- **Proof** of the check. -/
   ok : ∀ p, regulation.Check (circuit p)
-
-/-- Compliance, except for what needs evidence. -/
-theorem VerifiedCircuit.compliesGiven (V : VerifiedCircuit) (p : Prop) :
-    V.regulation.rule.CompliesGiven [V.regulation.remainingRef] (V.circuit p) :=
-  CircuitInService.compliesGiven (V.ok p)
 
 /-- Validate a raw main circuit certificate. -/
 def verifyCircuit (c : CircuitLit) : Except String VerifiedCircuit := do

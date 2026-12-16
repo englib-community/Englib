@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Uncertainty.Defs
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -103,19 +104,6 @@ theorem mul_le {x y a b r s : K} (hx : |x - a| ≤ r * |a|) (hy : |y - b| ≤ s 
     _ = _ := by ring
 
 end Field
-
-/-- Parts with tolerances, and limits of their weighted sum (a gap, a length, ...). -/
-structure Stack (n : ℕ) where
-  /-- Weight of each part (often 1 or -1). -/
-  weight : Fin n → ℚ
-  /-- Nominal value. -/
-  nominal : Fin n → ℚ
-  /-- Tolerance. -/
-  tolerance : Fin n → ℚ
-  /-- Lowest allowed sum. -/
-  low : ℚ
-  /-- Highest allowed sum. -/
-  high : ℚ
 
 namespace Stack
 

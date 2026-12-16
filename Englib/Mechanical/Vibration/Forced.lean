@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Mechanical.Vibration.Forced.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Data.Rat.Cast.Order
 public import Englib.Mechanical.Vibration.Linear
@@ -117,20 +118,6 @@ theorem hasDerivAt_harmonicVel [Finite σ] (a b : σ → ℝ) (Ω t : ℝ) :
   ext i
   simp [harmonic, smul_eq_mul]
   ring
-
-/-- A harmonic steady-state certificate: load `F`, circular frequency `Ω`,
-amplitudes `a`, `b` and componentwise bounds `A`. -/
-structure HarmonicCert (σ K : Type) where
-  /-- Load amplitude vector. -/
-  F : σ → K
-  /-- Excitation circular frequency. -/
-  Ω : K
-  /-- Cosine amplitudes. -/
-  a : σ → K
-  /-- Sine amplitudes. -/
-  b : σ → K
-  /-- Claimed bound on each displacement amplitude. -/
-  A : σ → K
 
 namespace HarmonicCert
 

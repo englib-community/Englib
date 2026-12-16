@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Sqrt
-public import Englib.Aerospace.TurnRadius
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Level turn radius certificates (JSON)
@@ -29,7 +28,8 @@ Units: m/s, m/s², m; the load factor has none.
 
 ## Main statements
 
-* `Cert.VerifiedTurnRadius.within`: **the aircraft turns within the radius claimed**.
+* `Cert.VerifiedTurnRadius.within` (in `Englib.Cert.Aerospace.TurnRadius.Meaning`): **the aircraft
+  turns within the radius claimed**.
 
 ## Tags
 
@@ -57,45 +57,26 @@ structure TurnRadiusLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive gravity, `n > 1`, the square root boxed and the radius at most the claim. -/
-def TurnRadiusCheck (v g n Rm : ℚ) : Prop :=
+def TurnRadiusCheck (v g n Rm : Rat) : Prop :=
   0 < g ∧ 1 < n ∧ SqrtBounds.Box (n ^ 2 - 1) (SqrtBounds.lo (n ^ 2 - 1))
       (SqrtBounds.hi (n ^ 2 - 1)) ∧ 0 < SqrtBounds.lo (n ^ 2 - 1) ∧
     v ^ 2 / (g * SqrtBounds.lo (n ^ 2 - 1)) ≤ Rm
 
-instance (v g n Rm : ℚ) : Decidable (TurnRadiusCheck v g n Rm) := by
+instance (v g n Rm : Rat) : Decidable (TurnRadiusCheck v g n Rm) := by
   unfold TurnRadiusCheck; infer_instance
 
 /-- A verified `turn-radius` certificate. -/
 structure VerifiedTurnRadius where
   /-- True airspeed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Acceleration of gravity (m/s²). -/
-  g : ℚ
+  g : Rat
   /-- Load factor (lift over weight). -/
-  n : ℚ
+  n : Rat
   /-- Largest radius claimed (m). -/
-  Rm : ℚ
+  Rm : Rat
   /-- **Proof** of the check. -/
   ok : TurnRadiusCheck v g n Rm
-
-/-- **The aircraft turns within the radius claimed**, at this load factor and any higher one. -/
-theorem VerifiedTurnRadius.within (V : VerifiedTurnRadius) {n' : ℝ} (h : (V.n : ℝ) ≤ n') :
-    TurnRadius.radius V.v V.g n' ≤ V.Rm := by
-  obtain ⟨hg, hn, b, hl, hle⟩ := V.ok
-  have l := SqrtBounds.lo_le b
-  push_cast at l
-  have hg' : (0 : ℝ) < V.g := by exact_mod_cast hg
-  have hn' : (1 : ℝ) < V.n := by exact_mod_cast hn
-  have hl' : (0 : ℝ) < (SqrtBounds.lo (V.n ^ 2 - 1) : ℝ) := by exact_mod_cast hl
-  have h2 : (((V.v ^ 2 / (V.g * SqrtBounds.lo (V.n ^ 2 - 1))) : ℚ) : ℝ) ≤ (V.Rm : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  have key : TurnRadius.radius V.v V.g V.n ≤
-      (V.v : ℝ) ^ 2 / (V.g * (SqrtBounds.lo (V.n ^ 2 - 1) : ℝ)) := by
-    unfold TurnRadius.radius
-    exact div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos hg' hl')
-      (mul_le_mul_of_nonneg_left l hg'.le)
-  exact (TurnRadius.radius_anti hg' hn' h).trans (key.trans h2)
 
 /-- Validate a raw `turn-radius` certificate. -/
 def verifyTurnRadius (cert : TurnRadiusLit) : Except String VerifiedTurnRadius := do

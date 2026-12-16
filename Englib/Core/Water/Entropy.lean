@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Water.Entropy.Defs
 public import Englib.Core.Elementary.Log
 public import Englib.Core.Water.Balance
 
@@ -58,30 +59,11 @@ namespace IF97
 
 /-! ### Entropy formulas -/
 
-/-- Region 1, Table 3: `s = R (τ γ_τ - γ)`, as `Σ c (7.1 - π) ^ I` with
-`c = R n (τ - 1.222) ^ (J - 1) (τ J - (τ - 1.222))`. -/
-def coeffsS1 (T : ℚ) : List (ℚ × ℕ) :=
-  region1.map fun t =>
-    (gasConstant * t.n * (1386 / T - 1222 / 1000) ^ (t.J - 1) *
-      (1386 / T * t.J - (1386 / T - 1222 / 1000)), t.I.toNat)
-
-/-- Region 2, Table 12 without the term `- R log π`: the ideal-gas part gives the constant
-`R Σ n° τ ^ J° (J° - 1)`, the residual part `Σ c π ^ I` with `c = R n (τ - 0.5) ^ (J - 1) (τ J -
-(τ - 0.5))`. -/
-def coeffsS2 (T : ℚ) : List (ℚ × ℕ) :=
-  (gasConstant * (region2Ideal.map fun t => t.n * (540 / T) ^ t.J * (t.J - 1)).sum, 0) ::
-    region2.map fun t =>
-      (gasConstant * t.n * (540 / T - 1 / 2) ^ (t.J - 1) *
-        (540 / T * t.J - (540 / T - 1 / 2)), t.I.toNat)
-
 /-- **Entropy of liquid water** (region 1), kJ/(kg K). -/
 noncomputable def entropy1 (p : ℝ) (T : ℚ) : ℝ := polyEval (coeffsS1 T) (71 / 10 - p / (1653 / 100))
 
 /-- **Entropy of steam** (region 2), kJ/(kg K). -/
 noncomputable def entropy2 (p : ℝ) (T : ℚ) : ℝ := polyEval (coeffsS2 T) p - gasConstant * Real.log p
-
-/-- Entropy of liquid water at a rational point: exact. -/
-def rawEntropy1 (p T : ℚ) : ℚ := polyEvalQ (coeffsS1 T) (71 / 10 - p / (1653 / 100))
 
 /-- At a rational point, `entropy1` is `rawEntropy1`. -/
 theorem entropy1_eq (p T : ℚ) : entropy1 p T = rawEntropy1 p T := by

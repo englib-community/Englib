@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Sqrt
-public import Englib.Materials.Semiconductor
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Doped semiconductor carrier certificates (JSON)
@@ -28,7 +27,8 @@ Units: one density unit (cm⁻³ or m⁻³).
 
 ## Main statements
 
-* `Cert.VerifiedCarrierDensity.electrons_ge`: **every equilibrium with this doping has at least
+* `Cert.VerifiedCarrierDensity.electrons_ge` (in `Englib.Cert.Materials.CarrierDensity.Meaning`):
+  **every equilibrium with this doping has at least
   the electrons claimed**.
 
 ## Tags
@@ -55,37 +55,24 @@ structure CarrierDensityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the square root boxed and the lower end of the density at least the claim. -/
-def CarrierDensityCheck (N ni nmin : ℚ) : Prop :=
+def CarrierDensityCheck (N ni nmin : Rat) : Prop :=
   SqrtBounds.Box (N ^ 2 + 4 * ni ^ 2) (SqrtBounds.lo (N ^ 2 + 4 * ni ^ 2))
       (SqrtBounds.hi (N ^ 2 + 4 * ni ^ 2)) ∧
     nmin ≤ (N + SqrtBounds.lo (N ^ 2 + 4 * ni ^ 2)) / 2
 
-instance (N ni nmin : ℚ) : Decidable (CarrierDensityCheck N ni nmin) := by
+instance (N ni nmin : Rat) : Decidable (CarrierDensityCheck N ni nmin) := by
   unfold CarrierDensityCheck; infer_instance
 
 /-- A verified `carrier-density` certificate. -/
 structure VerifiedCarrierDensity where
   /-- Net donor density. -/
-  N : ℚ
+  N : Rat
   /-- Intrinsic density. -/
-  ni : ℚ
+  ni : Rat
   /-- Smallest electron density claimed. -/
-  nmin : ℚ
+  nmin : Rat
   /-- **Proof** of the check. -/
   ok : CarrierDensityCheck N ni nmin
-
-/-- **Every equilibrium with this doping has at least the electrons claimed.** -/
-theorem VerifiedCarrierDensity.electrons_ge (V : VerifiedCarrierDensity) {n p : ℝ}
-    (h : Semiconductor.IsDoped V.N V.ni n p) : (V.nmin : ℝ) ≤ n := by
-  obtain ⟨b, hle⟩ := V.ok
-  have l := SqrtBounds.lo_le b
-  push_cast at l
-  have h2 : ((V.nmin : ℚ) : ℝ) ≤
-      (((V.N + SqrtBounds.lo (V.N ^ 2 + 4 * V.ni ^ 2)) / 2 : ℚ) : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  rw [h.eq]
-  linarith
 
 /-- Validate a raw `carrier-density` certificate. -/
 def verifyCarrierDensity (cert : CarrierDensityLit) : Except String VerifiedCarrierDensity := do

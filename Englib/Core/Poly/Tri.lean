@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Poly.Tri.Defs
 public import Englib.Core.Poly.Two
 public import Englib.Core.FiniteElement.DivTri
 
@@ -51,23 +52,12 @@ open Poly2 DivTri
 /-- The point with rational coordinates `P`, as a real point. -/
 def pt (P : ℚ × ℚ) : ℝ × ℝ := ((P.1 : ℝ), (P.2 : ℝ))
 
-/-- The polynomial `q (a + b t)`, as a polynomial in `t`. -/
-def compLin (a b : ℚ) : List ℚ → List ℚ
-  | [] => []
-  | c :: q => Poly.add [c] (Poly.mul [a, b] (compLin a b q))
-
 lemma ev_compLin (a b : ℚ) : ∀ (q : List ℚ) (t : ℝ),
     Poly.ev (compLin a b q) t = Poly.ev q (a + b * t)
   | [], t => by simp [compLin, Poly.ev]
   | c :: q, t => by
     simp only [compLin, Poly.ev_add, Poly.ev_mul, ev_compLin a b q t, Poly.ev]
     ring
-
-/-- The polynomial in `t` giving the values of `p` at `P + t (Q − P)`: along the side from `P`
-(at `t = 0`) to `Q` (at `t = 1`). -/
-def onSide (P Q : ℚ × ℚ) : List (List ℚ) → List ℚ
-  | [] => []
-  | q :: p => Poly.add (compLin P.2 (Q.2 - P.2) q) (Poly.mul [P.1, Q.1 - P.1] (onSide P Q p))
 
 /-- **`onSide` gives the values of `p` along the side from `P` to `Q`.** -/
 theorem ev_onSide (P Q : ℚ × ℚ) : ∀ (p : List (List ℚ)) (t : ℝ),
@@ -80,9 +70,6 @@ theorem ev_onSide (P Q : ℚ × ℚ) : ∀ (p : List (List ℚ)) (t : ℝ),
     push_cast
     ring
 
-/-- Each row integrated in `y`: `∂/∂y (antiY p) = p`. -/
-def antiY (p : List (List ℚ)) : List (List ℚ) := p.map Poly.anti
-
 lemma ev_deriv_anti (q : List ℚ) (y : ℝ) : Poly.ev (Poly.deriv (Poly.anti q)) y = Poly.ev q y :=
   (Poly.hasDerivAt_ev (Poly.anti q) y).unique (Poly.hasDerivAt_anti q y)
 
@@ -92,13 +79,6 @@ lemma ev_dy_antiY : ∀ (p : List (List ℚ)) (z : ℝ × ℝ), Poly2.ev (dy (an
     have h := ev_dy_antiY p z
     simp only [antiY, dy, List.map_cons, Poly2.ev] at h ⊢
     rw [ev_deriv_anti, h]
-
-/-- The integral over the triangle with corners `P0`, `P1`, `P2` (counterclockwise), computed
-with fractions: a sum over the three sides. -/
-def intTri (p : List (List ℚ)) (P0 P1 P2 : ℚ × ℚ) : ℚ :=
-  -((P1.1 - P0.1) * Poly.integralQ (onSide P0 P1 (antiY p)) 0 1) -
-    (P2.1 - P1.1) * Poly.integralQ (onSide P1 P2 (antiY p)) 0 1 -
-    (P0.1 - P2.1) * Poly.integralQ (onSide P2 P0 (antiY p)) 0 1
 
 lemma tri_compact (P0 P1 P2 : ℝ × ℝ) : IsCompact (tri P0 P1 P2) :=
   T0_compact.image (phi_cont P0 P1 P2)

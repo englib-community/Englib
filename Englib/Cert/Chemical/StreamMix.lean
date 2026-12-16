@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.Mixing
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
@@ -29,7 +28,8 @@ Units: one flow unit and one concentration unit.
 
 ## Main statements
 
-* `Cert.VerifiedStreamMix.mix_le`: **the mix is at most the concentration claimed**.
+* `Cert.VerifiedStreamMix.mix_le` (in `Englib.Cert.Chemical.StreamMix.Meaning`): **the mix is at
+  most the concentration claimed**.
 
 ## Tags
 
@@ -59,32 +59,26 @@ structure StreamMixLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: flows not negative with a positive total, and the mix at most the claim. -/
-def StreamMixCheck (m1 c1 m2 c2 cmax : ℚ) : Prop :=
+def StreamMixCheck (m1 c1 m2 c2 cmax : Rat) : Prop :=
   0 ≤ m1 ∧ 0 ≤ m2 ∧ 0 < m1 + m2 ∧ (m1 * c1 + m2 * c2) / (m1 + m2) ≤ cmax
 
-instance (m1 c1 m2 c2 cmax : ℚ) : Decidable (StreamMixCheck m1 c1 m2 c2 cmax) := by
+instance (m1 c1 m2 c2 cmax : Rat) : Decidable (StreamMixCheck m1 c1 m2 c2 cmax) := by
   unfold StreamMixCheck; infer_instance
 
 /-- A verified `stream-mix` certificate. -/
 structure VerifiedStreamMix where
   /-- Flow of the first stream. -/
-  m1 : ℚ
+  m1 : Rat
   /-- Its concentration. -/
-  c1 : ℚ
+  c1 : Rat
   /-- Flow of the second stream. -/
-  m2 : ℚ
+  m2 : Rat
   /-- Its concentration. -/
-  c2 : ℚ
+  c2 : Rat
   /-- Largest concentration claimed. -/
-  cmax : ℚ
+  cmax : Rat
   /-- **Proof** of the check. -/
   ok : StreamMixCheck m1 c1 m2 c2 cmax
-
-/-- **The mix is at most the concentration claimed.** -/
-theorem VerifiedStreamMix.mix_le (V : VerifiedStreamMix) :
-    Mixing.mix ![V.m1, V.m2] ![V.c1, V.c2] ≤ V.cmax := by
-  have h := V.ok.2.2.2
-  simpa [Mixing.mix, Fin.sum_univ_two] using h
 
 /-- Validate a raw `stream-mix` certificate. -/
 def verifyStreamMix (cert : StreamMixLit) : Except String VerifiedStreamMix := do

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Cable.Cable.Defs
 public import Englib.Core.Calculus
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -131,30 +132,9 @@ theorem arch {w L f : ℝ} (hL : L ≠ 0) (hf : f ≠ 0) (x : ℝ) :
   field_simp
   ring
 
-/-- Cable to check. -/
-structure Design where
-  /-- Span. -/
-  span : ℚ
-  /-- Load per unit of span. -/
-  load : ℚ
-  /-- Horizontal pull. -/
-  pull : ℚ
-  /-- Largest pull the cable can carry, safety factor included. -/
-  strength : ℚ
-  /-- Largest allowed sag. -/
-  sag : ℚ
-
 namespace Design
 
 variable (c : Design)
-
-/-- **Exact check.** -/
-def Check : Prop :=
-  0 < c.span ∧ 0 ≤ c.load ∧ 0 < c.pull ∧ 0 ≤ c.strength ∧
-    c.pull ^ 2 + (c.load * c.span / 2) ^ 2 ≤ c.strength ^ 2 ∧
-    c.load * c.span ^ 2 / (8 * c.pull) ≤ c.sag
-
-instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 variable {c}
 

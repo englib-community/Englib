@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Credibility
+public import Englib.Core.Credibility.Defs
 
 /-!
 # Simulation maturity certificates (JSON)
@@ -44,8 +44,10 @@ claim: no factor has a gap to its threshold. The factors are never combined (App
 
 ## Main statements
 
-* `Cert.VerifiedPcmm.meets`: **every element is green: its assessment meets its requirement**.
-* `Cert.VerifiedNasaCredibility.meets`: **every factor reaches its threshold**.
+* `Cert.VerifiedPcmm.meets` (in `Englib.Cert.Core.Credibility.Meaning`): **every element is green:
+  its assessment meets its requirement**.
+* `Cert.VerifiedNasaCredibility.meets` (in `Englib.Cert.Core.Credibility.Meaning`): **every factor
+  reaches its threshold**.
 
 ## Tags
 
@@ -94,28 +96,24 @@ structure PcmmLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: six scores of each kind, on the scale, and each requirement met. -/
-def PcmmCheck (a r : List ℚ) : Prop :=
+def PcmmCheck (a r : List Rat) : Prop :=
   a.length = 6 ∧ r.length = 6 ∧ (∀ s ∈ a, InScale s) ∧ (∀ s ∈ r, InScale s) ∧
     ∀ p ∈ a.zip r, colour p.1 p.2 = .green
 
-instance (a r : List ℚ) : Decidable (PcmmCheck a r) := by unfold PcmmCheck; infer_instance
+instance (a r : List Rat) : Decidable (PcmmCheck a r) := by unfold PcmmCheck; infer_instance
 
 /-- A verified `pcmm` certificate. -/
 structure VerifiedPcmm where
   /-- The application. -/
   application : String
   /-- Assessed scores. -/
-  a : List ℚ
+  a : List Rat
   /-- Required scores. -/
-  r : List ℚ
+  r : List Rat
   /-- Number of evidence references. -/
-  evidence : ℕ
+  evidence : Nat
   /-- **Proof** of the check. -/
   ok : PcmmCheck a r
-
-/-- **Every element meets its requirement.** -/
-theorem VerifiedPcmm.meets (V : VerifiedPcmm) : ∀ p ∈ V.a.zip V.r, p.2 ≤ p.1 :=
-  fun p hp => (colour_green_iff p.1 p.2).1 (V.ok.2.2.2.2 p hp)
 
 /-- The name of a colour. -/
 def colourName : Colour → String
@@ -205,11 +203,11 @@ structure NasaCredibilityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `n` levels and thresholds on the labels, and no gap. -/
-def NasaCheck (n : ℕ) (a t : List ℕ) : Prop :=
+def NasaCheck (n : Nat) (a t : List Nat) : Prop :=
   a.length = n ∧ t.length = n ∧ (∀ x ∈ a, x ≤ nasaMaxLevel) ∧ (∀ x ∈ t, x ≤ nasaMaxLevel) ∧
     ∀ p ∈ a.zip t, nasaGap p.1 p.2 = 0
 
-instance (n : ℕ) (a t : List ℕ) : Decidable (NasaCheck n a t) := by
+instance (n : Nat) (a t : List Nat) : Decidable (NasaCheck n a t) := by
   unfold NasaCheck; infer_instance
 
 /-- A verified `nasa-credibility` certificate. -/
@@ -219,20 +217,15 @@ structure VerifiedNasaCredibility where
   /-- The application. -/
   application : String
   /-- Number of factors. -/
-  n : ℕ
+  n : Nat
   /-- Assessed levels. -/
-  a : List ℕ
+  a : List Nat
   /-- Thresholds. -/
-  t : List ℕ
+  t : List Nat
   /-- Number of evidence references. -/
-  evidence : ℕ
+  evidence : Nat
   /-- **Proof** of the check. -/
   ok : NasaCheck n a t
-
-/-- **Every factor reaches its threshold.** -/
-theorem VerifiedNasaCredibility.meets (V : VerifiedNasaCredibility) :
-    ∀ p ∈ V.a.zip V.t, p.2 ≤ p.1 :=
-  fun p hp => (nasaGap_eq_zero_iff p.1 p.2).1 (V.ok.2.2.2.2 p hp)
 
 /-- Validate a raw `nasa-credibility` certificate. -/
 def verifyNasaCredibility (cert : NasaCredibilityLit) : Except String VerifiedNasaCredibility := do

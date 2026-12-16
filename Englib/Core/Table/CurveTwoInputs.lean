@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Table.CurveTwoInputs.Defs
 public import Englib.Core.Table.Curve
 
 /-!
@@ -107,12 +108,6 @@ def interp : Rows → F → F → F
 
 /-! ### Ranges of combinations of control values -/
 
-/-- The lowest value of `c σ` for `σ` from `lo` to `hi`. -/
-def tLo (c lo hi : ℚ) : ℚ := min (c * lo) (c * hi)
-
-/-- The highest value of `c σ` for `σ` from `lo` to `hi`. -/
-def tHi (c lo hi : ℚ) : ℚ := max (c * lo) (c * hi)
-
 lemma t_mem (c lo hi : ℚ) {σ : ℝ} (h1 : (lo : ℝ) ≤ σ) (h2 : σ ≤ hi) :
     ((tLo c lo hi : ℚ) : ℝ) ≤ c * σ ∧ (c : ℝ) * σ ≤ ((tHi c lo hi : ℚ) : ℝ) := by
   simp only [tLo, tHi]
@@ -120,32 +115,6 @@ lemma t_mem (c lo hi : ℚ) {σ : ℝ} (h1 : (lo : ℝ) ≤ σ) (h2 : σ ≤ hi)
   rcases le_total 0 (c : ℝ) with hc | hc
   · exact ⟨min_le_of_left_le (by nlinarith), le_max_of_le_right (by nlinarith)⟩
   · exact ⟨min_le_of_right_le (by nlinarith), le_max_of_le_left (by nlinarith)⟩
-
-/-- The weight of control value `j` in the blossom at `(a, b, c)`. -/
-def wt (a b c : ℚ) (j : ℕ) : ℚ :=
-  match j with
-  | 0 => (1 - a) * (1 - b) * (1 - c)
-  | 1 => a * (1 - b) * (1 - c) + (1 - a) * b * (1 - c) + (1 - a) * (1 - b) * c
-  | 2 => a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c
-  | _ => a * b * c
-
-/-- The weight of control value `j` in control value `i` of the part from `sa` to `sb`. -/
-def pw (sa sb : ℚ) (i j : ℕ) : ℚ :=
-  match i with
-  | 0 => wt sa sa sa j
-  | 1 => wt sa sa sb j
-  | 2 => wt sa sb sb j
-  | _ => wt sb sb sb j
-
-/-- First blossom argument of part control value `i` of the part from `sa` to `sb`: the
-arguments are `(sa, sa, sa)`, `(sa, sa, sb)`, `(sa, sb, sb)` and `(sb, sb, sb)`. -/
-def arg1 (sa sb : ℚ) (i : ℕ) : ℚ := if i < 3 then sa else sb
-
-/-- Second blossom argument of part control value `i`. -/
-def arg2 (sa sb : ℚ) (i : ℕ) : ℚ := if i < 2 then sa else sb
-
-/-- Third blossom argument of part control value `i`. -/
-def arg3 (sa sb : ℚ) (i : ℕ) : ℚ := if i < 1 then sa else sb
 
 /-- Control value `i` of the part from `sa` to `sb` of a cubic with control values `c`. -/
 noncomputable def partC (c : ℕ → ℝ) (sa sb : ℚ) (i : ℕ) : ℝ :=
@@ -165,14 +134,6 @@ lemma partC_eq (c : ℕ → ℝ) (sa sb : ℚ) (i : ℕ) :
     push_cast
     ring
 
-/-- A lower bound of `∑ⱼ wⱼ cⱼ` when each `cⱼ` is between `L j` and `H j`. -/
-def comboLo (w L H : ℕ → ℚ) : ℚ :=
-  tLo (w 0) (L 0) (H 0) + tLo (w 1) (L 1) (H 1) + tLo (w 2) (L 2) (H 2) + tLo (w 3) (L 3) (H 3)
-
-/-- An upper bound of `∑ⱼ wⱼ cⱼ` when each `cⱼ` is between `L j` and `H j`. -/
-def comboHi (w L H : ℕ → ℚ) : ℚ :=
-  tHi (w 0) (L 0) (H 0) + tHi (w 1) (L 1) (H 1) + tHi (w 2) (L 2) (H 2) + tHi (w 3) (L 3) (H 3)
-
 /-- The control values `c` lie in their ranges. -/
 def InK (L H : ℕ → ℚ) (c : ℕ → ℝ) : Prop := ∀ j, j < 4 → (L j : ℝ) ≤ c j ∧ c j ≤ H j
 
@@ -188,16 +149,6 @@ lemma combo_mem {L H w : ℕ → ℚ} {c : ℕ → ℝ} (hc : InK L H c) :
   simp only [comboLo, comboHi]
   push_cast
   constructor <;> linarith [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2, h3.1, h3.2]
-
-/-- Lowest of the ranges of the four part control values. -/
-def hullLo (L H : ℕ → ℚ) (sa sb : ℚ) : ℚ :=
-  min (min (comboLo (pw sa sb 0) L H) (comboLo (pw sa sb 1) L H))
-    (min (comboLo (pw sa sb 2) L H) (comboLo (pw sa sb 3) L H))
-
-/-- Highest of the ranges of the four part control values. -/
-def hullHi (L H : ℕ → ℚ) (sa sb : ℚ) : ℚ :=
-  max (max (comboHi (pw sa sb 0) L H) (comboHi (pw sa sb 1) L H))
-    (max (comboHi (pw sa sb 2) L H) (comboHi (pw sa sb 3) L H))
 
 lemma partC_mem {L H : ℕ → ℚ} {c : ℕ → ℝ} (hc : InK L H c) (sa sb : ℚ) (i : ℕ) :
     ((comboLo (pw sa sb i) L H : ℚ) : ℝ) ≤ partC c sa sb i ∧
@@ -284,14 +235,6 @@ theorem hull_mem {L H : ℕ → ℚ} {c : ℕ → ℝ} (hc : InK L H c) {sa sb :
 
 /-! ### Slopes along `y` on one piece -/
 
-/-- A lower bound of the change between part control values `i` and `i + 1`. -/
-def stepLo (L H : ℕ → ℚ) (sa sb : ℚ) (i : ℕ) : ℚ :=
-  comboLo (fun j => pw sa sb (i + 1) j - pw sa sb i j) L H
-
-/-- An upper bound of the change between part control values `i` and `i + 1`. -/
-def stepHi (L H : ℕ → ℚ) (sa sb : ℚ) (i : ℕ) : ℚ :=
-  comboHi (fun j => pw sa sb (i + 1) j - pw sa sb i j) L H
-
 lemma step_mem {L H : ℕ → ℚ} {c : ℕ → ℝ} (hc : InK L H c) (sa sb : ℚ) (i : ℕ) :
     ((stepLo L H sa sb i : ℚ) : ℝ) ≤ partC c sa sb (i + 1) - partC c sa sb i ∧
       partC c sa sb (i + 1) - partC c sa sb i ≤ ((stepHi L H sa sb i : ℚ) : ℝ) := by
@@ -303,18 +246,6 @@ lemma step_mem {L H : ℕ → ℚ} {c : ℕ → ℝ} (hc : InK L H c) (sa sb : �
     rw [partC_eq, partC_eq]; push_cast; ring
   rw [e]
   exact combo_mem (w := fun j => pw sa sb (i + 1) j - pw sa sb i j) hc
-
-/-- **Along `y` on the part from `sa` to `sb` of a piece of height `h`**: the lowest slope per
-unit of `y`, from the changes between part control values; `ya`, `yb` are the ends of the part
-in `y` (0 when they are equal). -/
-def pyLo (L H : ℕ → ℚ) (sa sb ya yb : ℚ) : ℚ :=
-  if ya = yb then 0 else
-    3 * min (stepLo L H sa sb 0) (min (stepLo L H sa sb 1) (stepLo L H sa sb 2)) / (yb - ya)
-
-/-- The highest slope per unit of `y` on the part (see `pyLo`). -/
-def pyHi (L H : ℕ → ℚ) (sa sb ya yb : ℚ) : ℚ :=
-  if ya = yb then 0 else
-    3 * max (stepHi L H sa sb 0) (max (stepHi L H sa sb 1) (stepHi L H sa sb 2)) / (yb - ya)
 
 /-- **On a part of a cubic in `y`, the value rises by between `pyLo` and `pyHi` per unit of
 `y`.** Here `s` runs along the cubic as `(y − y₀) / h`, and the part goes from `ya` to `yb`. -/

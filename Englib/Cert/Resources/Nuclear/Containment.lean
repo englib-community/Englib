@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.Containment
+public import Englib.Resources.Nuclear.Containment.Defs
 
 /-!
 # Containment certificates (JSON)
@@ -27,7 +27,8 @@ J/(kg K), kg):
 
 ## Main statements
 
-* `Cert.VerifiedContainment.real_le_design`: the real pressure is within the design one,
+* `Cert.VerifiedContainment.real_le_design` (in
+  `Englib.Cert.Resources.Nuclear.Containment.Meaning`): the real pressure is within the design one,
   given the evidence that the model does not underestimate **in range**.
 
 ## Implementation notes
@@ -77,11 +78,11 @@ structure VerifiedContainment where
   /-- The containment. -/
   containment : Containment
   /-- Largest mass of steam. -/
-  steam : ℚ
+  steam : Rat
   /-- Highest temperature. -/
-  temperature : ℚ
+  temperature : Rat
   /-- Design pressure. -/
-  design : ℚ
+  design : Rat
   /-- The tests. -/
   tests : List Validity.Point
   /-- The conditions of use. -/
@@ -90,13 +91,6 @@ structure VerifiedContainment where
   computed : ("volume", containment.volume) ∈ use ∧ ("steam", steam) ∈ use
   /-- **Proof** of the check, range included. -/
   ok : containment.Check tests use steam temperature design
-
-/-- **Within the design pressure**, for any smaller release and temperature. -/
-theorem VerifiedContainment.real_le_design (V : VerifiedContainment) {m T real : ℚ}
-    (hm : 0 ≤ m) (hT : 0 ≤ T) (hmM : m ≤ V.steam) (hTT : T ≤ V.temperature)
-    (hreal : Validity.InHull V.tests V.use → real ≤ V.containment.pressure m T) :
-    real ≤ V.design :=
-  Containment.real_le_design V.ok hm hT hmM hTT hreal
 
 /-- Validate a raw containment certificate. -/
 def verifyContainment (c : ContainmentLit) : Except String VerifiedContainment := do

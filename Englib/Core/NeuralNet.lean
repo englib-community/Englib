@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.NeuralNet.Defs
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Rat.Floor
@@ -58,55 +59,6 @@ namespace Englib
 
 namespace NeuralNet
 
-/-- An affine layer `x ↦ W x + b`: `W` as a list of rows, `b` its biases (one per row). -/
-structure Layer where
-  /-- The weights, one row per output. -/
-  W : List (List ℚ)
-  /-- The biases, one per output. -/
-  b : List ℚ
-  deriving Repr, Inhabited
-
-/-- The dot product of a row and an input (the shorter length is used). -/
-def dot (w x : List ℚ) : ℚ := (List.zipWith (· * ·) w x).sum
-
-/-- The affine map of a layer. -/
-def affine (L : Layer) (x : List ℚ) : List ℚ := List.zipWith (fun row bi => dot row x + bi) L.W L.b
-
-/-- The rectified linear unit, componentwise. -/
-def relu (x : List ℚ) : List ℚ := x.map (max 0)
-
-/-- The output of the network: affine layers with `relu` between them, none after the last. -/
-def eval : List Layer → List ℚ → List ℚ
-  | [], x => x
-  | [L], x => affine L x
-  | L :: Ls, x => eval Ls (relu (affine L x))
-
-/-- `x` lies in the box `[l, u]`: same lengths and `l ≤ x ≤ u` componentwise. -/
-def InBox : List ℚ → List ℚ → List ℚ → Prop
-  | [], [], [] => True
-  | l :: ls, u :: us, x :: xs => l ≤ x ∧ x ≤ u ∧ InBox ls us xs
-  | _, _, _ => False
-
-/-- `InBox` is decidable. -/
-def decInBox : ∀ (l u x : List ℚ), Decidable (InBox l u x)
-  | [], [], [] => isTrue trivial
-  | l :: ls, u :: us, x :: xs =>
-    haveI := decInBox ls us xs
-    inferInstanceAs (Decidable (l ≤ x ∧ x ≤ u ∧ InBox ls us xs))
-  | [], [], _ :: _ | [], _ :: _, _ | _ :: _, [], _ | _ :: _, _ :: _, [] => isFalse id
-
-instance (l u x : List ℚ) : Decidable (InBox l u x) := decInBox l u x
-
-/-- The least value of `w · x` over the box: `w l` where `w ≥ 0`, `w u` elsewhere. -/
-def dotLo : List ℚ → List ℚ → List ℚ → ℚ
-  | w :: ws, l :: ls, u :: us => (if 0 ≤ w then w * l else w * u) + dotLo ws ls us
-  | _, _, _ => 0
-
-/-- The greatest value of `w · x` over the box. -/
-def dotHi : List ℚ → List ℚ → List ℚ → ℚ
-  | w :: ws, l :: ls, u :: us => (if 0 ≤ w then w * u else w * l) + dotHi ws ls us
-  | _, _, _ => 0
-
 lemma dot_mem : ∀ (w l u x : List ℚ), InBox l u x → dotLo w l u ≤ dot w x ∧ dot w x ≤ dotHi w l u
   | [], _, _, _, _ => by simp [dotLo, dotHi, dot]
   | _ :: _, [], [], [], _ => by simp [dotLo, dotHi, dot]
@@ -117,14 +69,6 @@ lemma dot_mem : ∀ (w l u x : List ℚ), InBox l u x → dotLo w l u ≤ dot w 
     split_ifs with hw
     · constructor <;> nlinarith
     · constructor <;> nlinarith
-
-/-- Lower bounds of a layer's outputs over the box `[l, u]`. -/
-def affLo (L : Layer) (l u : List ℚ) : List ℚ :=
-  List.zipWith (fun row bi => dotLo row l u + bi) L.W L.b
-
-/-- Upper bounds of a layer's outputs over the box `[l, u]`. -/
-def affHi (L : Layer) (l u : List ℚ) : List ℚ :=
-  List.zipWith (fun row bi => dotHi row l u + bi) L.W L.b
 
 lemma zip_mem {l u x : List ℚ} (h : InBox l u x) : ∀ (W : List (List ℚ)) (b : List ℚ),
     InBox (List.zipWith (fun row bi => dotLo row l u + bi) W b)
@@ -146,12 +90,6 @@ theorem relu_mem : ∀ {l u x : List ℚ}, InBox l u x → InBox (relu l) (relu 
   | _ :: _, _ :: _, _ :: _, ⟨hl, hu, h⟩ =>
     ⟨max_le_max le_rfl hl, max_le_max le_rfl hu, relu_mem h⟩
 
-/-- Interval bound propagation through the network: lower and upper bounds of the outputs. -/
-def bounds : List Layer → List ℚ → List ℚ → List ℚ × List ℚ
-  | [], l, u => (l, u)
-  | [L], l, u => (affLo L l u, affHi L l u)
-  | L :: Ls, l, u => bounds Ls (relu (affLo L l u)) (relu (affHi L l u))
-
 /-- **Every input in the box gives an output in the propagated box.** -/
 theorem eval_mem_bounds : ∀ (net : List Layer) {l u x : List ℚ}, InBox l u x →
     InBox (bounds net l u).1 (bounds net l u).2 (eval net x)
@@ -159,32 +97,11 @@ theorem eval_mem_bounds : ∀ (net : List Layer) {l u x : List ℚ}, InBox l u x
   | [L], _, _, _, h => affine_mem L h
   | L :: L' :: Ls, _, _, _, h => eval_mem_bounds (L' :: Ls) (relu_mem (affine_mem L h))
 
-/-- The box `[a, b]` lies inside `[A, B]`: same lengths, `A ≤ a` and `b ≤ B` componentwise. -/
-def Within : List ℚ → List ℚ → List ℚ → List ℚ → Prop
-  | [], [], [], [] => True
-  | a :: as, b :: bs, A :: As, B :: Bs => A ≤ a ∧ b ≤ B ∧ Within as bs As Bs
-  | _, _, _, _ => False
-
-/-- `Within` is decidable. -/
-def decWithin : ∀ (a b A B : List ℚ), Decidable (Within a b A B)
-  | [], [], [], [] => isTrue trivial
-  | a :: as, b :: bs, A :: As, B :: Bs =>
-    haveI := decWithin as bs As Bs
-    inferInstanceAs (Decidable (A ≤ a ∧ b ≤ B ∧ Within as bs As Bs))
-  | [], [], [], _ :: _ | [], [], _ :: _, _ | [], _ :: _, _, _ | _ :: _, [], _, _
-  | _ :: _, _ :: _, [], _ | _ :: _, _ :: _, _ :: _, [] => isFalse id
-
-instance (a b A B : List ℚ) : Decidable (Within a b A B) := decWithin a b A B
-
 /-- A smaller box inside a larger one. -/
 theorem InBox.mono : ∀ {a b A B x : List ℚ}, Within a b A B → InBox a b x → InBox A B x
   | [], [], [], [], [], _, _ => trivial
   | _ :: _, _ :: _, _ :: _, _ :: _, _ :: _, ⟨h1, h2, hw⟩, ⟨h3, h4, h⟩ =>
     ⟨h1.trans h3, h4.trans h2, InBox.mono hw h⟩
-
-/-- The interval `[l, u]` split into `k` equal parts. -/
-def splitDim (l u : ℚ) (k : ℕ) : List (ℚ × ℚ) :=
-  (List.range k).map fun i : ℕ => (l + (u - l) * i / k, l + (u - l) * (i + 1) / k)
 
 /-- Every point of `[l, u]` lies in one of the `k ≥ 1` parts. -/
 lemma exists_part {l u x : ℚ} {k : ℕ} (hk : 0 < k) (hl : l ≤ x) (hu : x ≤ u) :
@@ -232,12 +149,6 @@ lemma exists_part {l u x : ℚ} {k : ℕ} (hk : 0 < k) (hl : l ≤ x) (hu : x �
       have := mul_le_mul_of_nonneg_left hhi hd.le
       have := div_le_div_of_nonneg_right this hk'.le
       linarith
-
-/-- The box `[l, u]` split into a grid: `ks[j]` equal parts along input `j`. -/
-def cells : List ℚ → List ℚ → List ℕ → List (List ℚ × List ℚ)
-  | l :: ls, u :: us, k :: ks =>
-    (splitDim l u k).flatMap fun p => (cells ls us ks).map fun c => (p.1 :: c.1, p.2 :: c.2)
-  | _, _, _ => [([], [])]
 
 /-- **Every input in the box lies in one of the cells** (every `ks[j] ≥ 1`, one per input). -/
 theorem exists_cell : ∀ {l u x : List ℚ} {ks : List ℕ}, ks.length = l.length → (∀ k ∈ ks, 0 < k) →

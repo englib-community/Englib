@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Parallel.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
@@ -47,23 +48,6 @@ namespace Englib
 
 namespace Par
 
-/-- How many pieces each task handles: enough that starting a task costs little next to the
-work, few enough that a large certificate gives every core something to do. Any value gives the
-same results; it only changes the speed. -/
-def chunkSize : ℕ := 256
-
-/-- `l` cut into pieces of length `c` (the last one shorter); `[]` for an empty list, `[l]`
-when `c = 0`. -/
-def chunks {α : Type*} (c : ℕ) : List α → List (List α)
-  | [] => []
-  | a :: l => if c = 0 then [a :: l] else
-      (a :: l).take c :: chunks c ((a :: l).drop c)
-termination_by l => l.length
-decreasing_by
-  rename_i h
-  simp only [List.length_drop, List.length_cons]
-  omega
-
 theorem flatten_chunks {α : Type*} (c : ℕ) : ∀ l : List α, (chunks c l).flatten = l
   | [] => by simp [chunks]
   | a :: l => by
@@ -101,11 +85,6 @@ theorem sum_range {β : Type*} [AddCommMonoid β] (f : ℕ → β) (n : ℕ) :
   | zero => simp
   | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih,
       Finset.sum_range_succ]; simp
-
-/-- Whether `p` holds on all of `l`, one task per chunk of `chunkSize` pieces. -/
-def all {α : Type*} (p : α → Bool) (l : List α) : Bool :=
-  let tasks := ((chunks chunkSize l).map fun ch => Task.spawn fun _ => ch.all p).toArray
-  tasks.toList.all Task.get
 
 /-- **`Par.all` is the plain check.** -/
 theorem all_eq {α : Type*} (p : α → Bool) (l : List α) : all p l = l.all p := by

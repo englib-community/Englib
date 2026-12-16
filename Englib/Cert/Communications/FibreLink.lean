@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.FibreLink
+public import Englib.Communications.FibreLink.Defs
 
 /-!
 # Fibre link certificates (JSON)
@@ -27,7 +27,8 @@ Units: dBm, dB/km, km, dB, dBm, dB. `losses` is the total loss of splices and co
 
 ## Main statements
 
-* `Cert.VerifiedFibre.works`: **the received power is at least the sensitivity plus the margin**,
+* `Cert.VerifiedFibre.works` (in `Englib.Cert.Communications.FibreLink.Meaning`): **the received
+  power is at least the sensitivity plus the margin**,
   also for any shorter link.
 
 ## Tags
@@ -62,28 +63,19 @@ structure FibreLit where
 /-- A verified fibre certificate. -/
 structure VerifiedFibre where
   /-- Power sent. -/
-  P : ℚ
+  P : Rat
   /-- Attenuation. -/
-  α : ℚ
+  α : Rat
   /-- Length. -/
-  L : ℚ
+  L : Rat
   /-- Splice and connector losses. -/
-  S : ℚ
+  S : Rat
   /-- Sensitivity. -/
-  s : ℚ
+  s : Rat
   /-- Margin. -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < α ∧ s + m ≤ FibreLink.received P α L S
-
-/-- **The received power is at least the sensitivity plus the margin**, also for any shorter
-link. -/
-theorem VerifiedFibre.works (V : VerifiedFibre) {L : ℚ} (h : L ≤ V.L) :
-    V.s + V.m ≤ FibreLink.received V.P V.α L V.S := by
-  have := V.ok.2
-  have := mul_le_mul_of_nonneg_left h V.ok.1.le
-  unfold FibreLink.received at *
-  linarith
+  ok : 0 < α ∧ s + m ≤ FibreLink.receivedQ P α L S
 
 /-- Validate a raw `fibre` certificate. -/
 def verifyFibre (c : FibreLit) : Except String VerifiedFibre := do
@@ -95,12 +87,12 @@ def verifyFibre (c : FibreLit) : Except String VerifiedFibre := do
   let S := c.losses.toRat
   let s := c.sensitivity.toRat
   let m := c.margin.toRat
-  if h : 0 < α ∧ s + m ≤ FibreLink.received P α L S then pure ⟨P, α, L, S, s, m, h⟩
+  if h : 0 < α ∧ s + m ≤ FibreLink.receivedQ P α L S then pure ⟨P, α, L, S, s, m, h⟩
   else
     unless decide (0 < α) do throw "attenuation: must be positive"
-    throw s!"the receiver gets {showDec (FibreLink.received P α L S) 2} dBm, below \
+    throw s!"the receiver gets {showDec (FibreLink.receivedQ P α L S) 2} dBm, below \
       {showDec (s + m) 2} dBm (sensitivity plus margin); the longest link is \
-      {showDec (FibreLink.maxLength P α S s m) 2} km"
+      {showDec (FibreLink.maxLengthQ P α S s m) 2} km"
 
 /-- Parse a JSON string and `verifyFibre` it. -/
 def verifyFibreJson (s : String) : Except String VerifiedFibre := do

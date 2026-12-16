@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Validation.AreaMetric.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -68,10 +69,6 @@ namespace Englib
 
 namespace AreaMetric
 
-/-- The empirical distribution of the samples `xs` at `x`: the fraction of samples at most `x`
-(right-continuous; Oberkampf and Roy 2010, Eqs. (12.50)–(12.51)). `0` for an empty list. -/
-def ecdf (xs : List ℚ) (x : ℚ) : ℚ := (xs.countP (fun a => decide (a ≤ x)) : ℚ) / xs.length
-
 /-- `ecdf` at a real point. -/
 noncomputable def ecdfR (xs : List ℚ) (x : ℝ) : ℝ :=
   (xs.countP (fun a : ℚ => decide ((a : ℝ) ≤ x)) : ℝ) / xs.length
@@ -103,28 +100,9 @@ noncomputable def integrand (lo hi ys : List ℚ) (x : ℝ) : ℝ :=
 point samples, `lo = hi` and the integrand is `|Sₙ − F|`). In the units of the quantity. -/
 noncomputable def areaMetric (lo hi ys : List ℚ) : ℝ := ∫ x, integrand lo hi ys x
 
-/-- The pieces `(b, c)` between consecutive breakpoints of `b :: rest`. -/
-def pieces : ℚ → List ℚ → List (ℚ × ℚ)
-  | _, [] => []
-  | b, c :: rest => (b, c) :: pieces c rest
-
-/-- The last breakpoint of `b :: rest`. -/
-def lastOf : ℚ → List ℚ → ℚ
-  | b, [] => b
-  | _, c :: rest => lastOf c rest
-
 /-- The area as a sum over the pieces: `Σ (c − b) · gap` at `b`, exact. -/
 def areaSum (lo hi ys : List ℚ) (b : ℚ) (rest : List ℚ) : ℚ :=
   ((pieces b rest).map fun p => (p.2 - p.1) * gap (ecdf hi p.1) (ecdf lo p.1) (ecdf ys p.1)).sum
-
-/-- The breakpoints `b :: rest` fit the samples `all`: the pieces are nonempty, no sample lies
-strictly inside one, and the samples lie between the first and the last breakpoint. -/
-def Breaks (all : List ℚ) (b : ℚ) (rest : List ℚ) : Prop :=
-  (∀ p ∈ pieces b rest, p.1 < p.2) ∧ (∀ p ∈ pieces b rest, ∀ a ∈ all, a ≤ p.1 ∨ p.2 ≤ a) ∧
-    ∀ a ∈ all, b ≤ a ∧ a ≤ lastOf b rest
-
-instance (all : List ℚ) (b : ℚ) (rest : List ℚ) : Decidable (Breaks all b rest) := by
-  unfold Breaks; infer_instance
 
 /-- A function constant on each piece `(b, c]` is integrable, and its integral is the sum. -/
 theorem integral_pieces (f : ℝ → ℝ) (v : ℚ → ℝ) : ∀ (b : ℚ) (rest : List ℚ),

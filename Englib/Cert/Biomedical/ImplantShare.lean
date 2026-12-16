@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.StressShielding
+public import Englib.Biomedical.StressShielding.Defs
 
 /-!
 # Stress shielding certificates (JSON)
@@ -28,7 +28,8 @@ Units: one modulus unit and one area unit.
 
 ## Main statements
 
-* `Cert.VerifiedImplantShare.bone_ge`: **the bone carries at least the share claimed**.
+* `Cert.VerifiedImplantShare.bone_ge` (in `Englib.Cert.Biomedical.ImplantShare.Meaning`): **the bone
+  carries at least the share claimed**.
 
 ## Tags
 
@@ -58,32 +59,26 @@ structure ImplantShareLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive stiffnesses and the bone's share at least the claim. -/
-def ImplantShareCheck (Ei Ai Eb Ab b : ℚ) : Prop :=
-  0 < Ei * Ai ∧ 0 < Eb * Ab ∧ b ≤ 1 - StressShielding.implantShare Ei Ai Eb Ab
+def ImplantShareCheck (Ei Ai Eb Ab b : Rat) : Prop :=
+  0 < Ei * Ai ∧ 0 < Eb * Ab ∧ b ≤ 1 - StressShielding.implantShareQ Ei Ai Eb Ab
 
-instance (Ei Ai Eb Ab b : ℚ) : Decidable (ImplantShareCheck Ei Ai Eb Ab b) := by
+instance (Ei Ai Eb Ab b : Rat) : Decidable (ImplantShareCheck Ei Ai Eb Ab b) := by
   unfold ImplantShareCheck; infer_instance
 
 /-- A verified `implant-share` certificate. -/
 structure VerifiedImplantShare where
   /-- Modulus of the implant. -/
-  Ei : ℚ
+  Ei : Rat
   /-- Section of the implant. -/
-  Ai : ℚ
+  Ai : Rat
   /-- Modulus of the bone. -/
-  Eb : ℚ
+  Eb : Rat
   /-- Section of the bone. -/
-  Ab : ℚ
+  Ab : Rat
   /-- Smallest share claimed for the bone. -/
-  b : ℚ
+  b : Rat
   /-- **Proof** of the check. -/
   ok : ImplantShareCheck Ei Ai Eb Ab b
-
-/-- **The bone carries at least the share claimed**, `Eb Ab / (Ei Ai + Eb Ab)`. -/
-theorem VerifiedImplantShare.bone_ge (V : VerifiedImplantShare) :
-    V.b ≤ V.Eb * V.Ab / (V.Ei * V.Ai + V.Eb * V.Ab) := by
-  obtain ⟨hi, hb, h⟩ := V.ok
-  rwa [StressShielding.boneShare (by linarith)] at h
 
 /-- Validate a raw `implant-share` certificate. -/
 def verifyImplantShare (cert : ImplantShareLit) : Except String VerifiedImplantShare := do
@@ -100,7 +95,8 @@ def verifyImplantShare (cert : ImplantShareLit) : Except String VerifiedImplantS
     pure ⟨Ei, Ai, Eb, Ab, b, hok⟩
   else
     unless decide (0 < Ei * Ai ∧ 0 < Eb * Ab) do throw "moduli and areas: must be positive"
-    throw s!"bone share: {showShort ((1 - StressShielding.implantShare Ei Ai Eb Ab) * 100)}%, less \
+    throw s!"bone share: {showShort ((1 - StressShielding.implantShareQ Ei Ai Eb Ab) * 100)}%, \
+      less \
       than the {showShort (b * 100)}% claimed. A less stiff implant leaves the bone more"
 
 /-- Parse a JSON string and `verifyImplantShare` it. -/
@@ -124,7 +120,7 @@ open Englib.Run Englib.Cert
 def checkImplantShare : KindCheck := .simple fun contents => do
   let V ← verifyImplantShareJson contents
   pure ("share-ok",
-    s!"  (bone {showShort ((1 - StressShielding.implantShare V.Ei V.Ai V.Eb V.Ab) * 100)}%; ",
+    s!"  (bone {showShort ((1 - StressShielding.implantShareQ V.Ei V.Ai V.Eb V.Ab) * 100)}%; ",
     ["members bonded side by side and strained alike under an axial load",
       "how much load a bone needs to keep its mass is a clinical question, not this check"])
 

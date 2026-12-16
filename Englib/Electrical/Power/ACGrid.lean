@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Power.ACGrid.Defs
 public import Englib.Core.FlowNetwork
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -68,13 +69,6 @@ structure ACGrid (n : ℕ) (K : Type) where
 namespace ACGrid
 
 variable {n : ℕ} {K : Type} [Field K]
-
-/-- Voltages of the buses: real and imaginary parts. -/
-structure State (n : ℕ) (K : Type) where
-  /-- Real part. -/
-  re : Fin n → K
-  /-- Imaginary part. -/
-  im : Fin n → K
 
 variable (g : ACGrid n K) (s : State n K)
 

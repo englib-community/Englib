@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.CoulombBlockade.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -54,6 +55,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Charging energy (J): charge `e` (C), capacitance `C` (F). -/
 def charging (e C : K) : K := e ^ 2 / (2 * C)
+
+/-- The checker's `chargingQ` (over `ℚ`, in `Defs`) is `charging`. -/
+theorem chargingQ_eq (e C : ℚ) :
+    chargingQ e C = charging e C := rfl
 
 /-- **A smaller island, a higher cost.** -/
 theorem charging_anti {e C C' : K} (hC : 0 < C) (h : C ≤ C') : charging e C' ≤ charging e C :=

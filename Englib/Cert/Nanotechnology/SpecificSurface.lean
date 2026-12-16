@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.SurfaceArea
 
 /-!
 # Specific surface area certificates (JSON)
@@ -27,7 +26,9 @@ Units: kg/m³, m, m²/kg (or g/cm³, cm, cm²/g).
 
 ## Main statements
 
-* `Cert.VerifiedSpecificSurface.surface_ge`: **the particles have at least the specific surface
+* `Cert.VerifiedSpecificSurface.surface_ge` (in
+  `Englib.Cert.Nanotechnology.SpecificSurface.Meaning`): **the particles have at least the specific
+  surface
   claimed**, and so do any smaller ones.
 
 ## Tags
@@ -54,36 +55,22 @@ structure SpecificSurfaceLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive data and `S ρ r ≤ 3`. -/
-def SpecificSurfaceCheck (rho r S : ℚ) : Prop :=
+def SpecificSurfaceCheck (rho r S : Rat) : Prop :=
   0 < rho ∧ 0 < r ∧ S * (rho * r) ≤ 3
 
-instance (rho r S : ℚ) : Decidable (SpecificSurfaceCheck rho r S) := by
+instance (rho r S : Rat) : Decidable (SpecificSurfaceCheck rho r S) := by
   unfold SpecificSurfaceCheck; infer_instance
 
 /-- A verified `specific-surface` certificate. -/
 structure VerifiedSpecificSurface where
   /-- Density of the material. -/
-  rho : ℚ
+  rho : Rat
   /-- Radius of the particles. -/
-  r : ℚ
+  r : Rat
   /-- Smallest specific surface claimed. -/
-  S : ℚ
+  S : Rat
   /-- **Proof** of the check. -/
   ok : SpecificSurfaceCheck rho r S
-
-/-- **The particles have at least the specific surface claimed**, and so do any smaller ones. -/
-theorem VerifiedSpecificSurface.surface_ge (V : VerifiedSpecificSurface) {s : ℝ} (hs : 0 < s)
-    (h : s ≤ V.r) : (V.S : ℝ) ≤ SurfaceArea.specific V.rho s := by
-  obtain ⟨hρ, hr, hS⟩ := V.ok
-  have hρ' : (0 : ℝ) < V.rho := by exact_mod_cast hρ
-  have hS' : (V.S : ℝ) * (V.rho * V.r) ≤ 3 := by exact_mod_cast hS
-  unfold SurfaceArea.specific
-  rw [le_div_iff₀ (by positivity)]
-  rcases le_or_gt (V.S : ℝ) 0 with h0 | h0
-  · have : 0 ≤ (V.rho : ℝ) * s := by positivity
-    nlinarith
-  · have : (V.rho : ℝ) * s ≤ V.rho * V.r := mul_le_mul_of_nonneg_left h hρ'.le
-    nlinarith
 
 /-- Validate a raw `specific-surface` certificate. -/
 def verifySpecificSurface (cert : SpecificSurfaceLit) : Except String VerifiedSpecificSurface := do

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Fluid.Pump
+public import Englib.FluidThermal.Fluid.Pump.Defs
 
 /-!
 # Pump certificates (JSON)
@@ -28,8 +28,10 @@ A `pump` certificate claims that the flow of a pump joined to its pipes lies bet
 
 ## Main statements
 
-* `Cert.VerifiedPump.flow_mem`: the flow is in the bracket, given the evidence.
-* `Cert.VerifiedPump.power_le`: the motor is strong enough.
+* `Cert.VerifiedPump.flow_mem` (in `Englib.Cert.FluidThermal.Fluid.Pump.Meaning`): the flow is in
+  the bracket, given the evidence.
+* `Cert.VerifiedPump.power_le` (in `Englib.Cert.FluidThermal.Fluid.Pump.Meaning`): the motor is
+  strong enough.
 
 ## Implementation notes
 
@@ -98,17 +100,6 @@ structure VerifiedPump where
   others : Validity.Point
   /-- **Proof** of the check, range included. -/
   ok : pump.Check tests others
-
-/-- **The flow lies in the bracket**, given the evidence about the real curves. -/
-theorem VerifiedPump.flow_mem (V : VerifiedPump) {h s : ℝ → ℝ} (e : V.pump.Evidence h s) {q : ℝ}
-    (hq : 0 ≤ q) (ho : h q = s q) : V.pump.lo ≤ q ∧ q ≤ V.pump.hi :=
-  Pump.flow_mem V.ok e hq ho
-
-/-- The motor is strong enough, given the evidence about the real curves. -/
-theorem VerifiedPump.power_le (V : VerifiedPump) {h s : ℝ → ℝ} (e : V.pump.Evidence h s)
-    {q η : ℝ} (hq : 0 ≤ q) (ho : h q = s q) (hη : V.pump.efficiency ≤ η) (hH : 0 ≤ h q) :
-    V.pump.weight * q * h q / η ≤ V.pump.motor :=
-  Pump.power_le V.ok e (V.flow_mem e hq ho).1 (V.flow_mem e hq ho).2 hη hH
 
 /-- Validate a raw pump certificate. -/
 def verifyPump (c : PumpLit) : Except String VerifiedPump := do

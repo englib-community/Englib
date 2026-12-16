@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.River
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # River oxygen sag certificates (JSON)
@@ -30,7 +29,8 @@ Units: 1/d for the rates, d for the time, mg/L for the demand and the deficits.
 
 ## Main statements
 
-* `Cert.VerifiedOxygenSag.deficit_le`: **the deficit at the time given is at most the claim**.
+* `Cert.VerifiedOxygenSag.deficit_le` (in `Englib.Cert.Environmental.OxygenSag.Meaning`): **the
+  deficit at the time given is at most the claim**.
 
 ## Tags
 
@@ -62,51 +62,30 @@ structure OxygenSagLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ k < r`, physical data, and an upper bound of the deficit at most the claim. -/
-def OxygenSagCheck (k r L D0 t Dmax : ℚ) : Prop :=
+def OxygenSagCheck (k r L D0 t Dmax : Rat) : Prop :=
   0 ≤ k ∧ k < r ∧ 0 ≤ L ∧ 0 ≤ D0 ∧ 0 ≤ t ∧
-    k * L / (r - k) * (ExpBounds.expHi (-(k * t)) - ExpBounds.expLo (-(r * t))) +
-      D0 * ExpBounds.expHi (-(r * t)) ≤ Dmax
+    k * L / (r - k) * (ExpBounds.expHiQ (-(k * t)) - ExpBounds.expLoQ (-(r * t))) +
+      D0 * ExpBounds.expHiQ (-(r * t)) ≤ Dmax
 
-instance (k r L D0 t Dmax : ℚ) : Decidable (OxygenSagCheck k r L D0 t Dmax) := by
+instance (k r L D0 t Dmax : Rat) : Decidable (OxygenSagCheck k r L D0 t Dmax) := by
   unfold OxygenSagCheck; infer_instance
 
 /-- A verified `oxygen-sag` certificate. -/
 structure VerifiedOxygenSag where
   /-- Deoxygenation rate (1/d). -/
-  k : ℚ
+  k : Rat
   /-- Reaeration rate (1/d). -/
-  r : ℚ
+  r : Rat
   /-- Oxygen demand of the mixed water (mg/L). -/
-  L : ℚ
+  L : Rat
   /-- Deficit at the discharge (mg/L). -/
-  D0 : ℚ
+  D0 : Rat
   /-- Travel time to the point checked (d). -/
-  t : ℚ
+  t : Rat
   /-- Largest deficit claimed (mg/L). -/
-  Dmax : ℚ
+  Dmax : Rat
   /-- **Proof** of the check. -/
   ok : OxygenSagCheck k r L D0 t Dmax
-
-/-- **The deficit at the time given is at most the claim.** -/
-theorem VerifiedOxygenSag.deficit_le (V : VerifiedOxygenSag) :
-    River.deficit V.k V.r V.L V.D0 V.t ≤ V.Dmax := by
-  obtain ⟨hk, hkr, hL, hD, -, h⟩ := V.ok
-  have hk' : (0 : ℝ) ≤ V.k := by exact_mod_cast hk
-  have hkr' : (V.k : ℝ) < V.r := by exact_mod_cast hkr
-  have hL' : (0 : ℝ) ≤ V.L := by exact_mod_cast hL
-  have hD' : (0 : ℝ) ≤ V.D0 := by exact_mod_cast hD
-  have e1 := ExpBounds.le_expHi (-(V.k * V.t))
-  have e2 := ExpBounds.expLo_le (-(V.r * V.t))
-  have e3 := ExpBounds.le_expHi (-(V.r * V.t))
-  have h' : ((V.k * V.L / (V.r - V.k) * (ExpBounds.expHi (-(V.k * V.t)) -
-      ExpBounds.expLo (-(V.r * V.t))) + V.D0 * ExpBounds.expHi (-(V.r * V.t)) : ℚ) : ℝ) ≤
-      (V.Dmax : ℝ) := by exact_mod_cast h
-  push_cast at e1 e2 e3 h'
-  have hA : (0 : ℝ) ≤ V.k * V.L / (V.r - V.k) :=
-    div_nonneg (mul_nonneg hk' hL') (by linarith)
-  unfold River.deficit
-  refine le_trans ?_ h'
-  gcongr
 
 /-- Validate a raw `oxygen-sag` certificate. -/
 def verifyOxygenSag (c : OxygenSagLit) : Except String VerifiedOxygenSag := do
@@ -126,8 +105,8 @@ def verifyOxygenSag (c : OxygenSagLit) : Except String VerifiedOxygenSag := do
     unless decide (0 ≤ k ∧ 0 ≤ L ∧ 0 ≤ D0 ∧ 0 ≤ t) do
       throw "deoxygenation, demand, initialDeficit, time: must not be negative"
     unless decide (k < r) do throw "reaeration: must be above the deoxygenation rate"
-    let got := k * L / (r - k) * (ExpBounds.expLo (-(k * t)) - ExpBounds.expHi (-(r * t))) +
-      D0 * ExpBounds.expLo (-(r * t))
+    let got := k * L / (r - k) * (ExpBounds.expLoQ (-(k * t)) - ExpBounds.expHiQ (-(r * t))) +
+      D0 * ExpBounds.expLoQ (-(r * t))
     throw s!"deficit: at least {showShort got} mg/L after {showShort t} d, more than the \
       {showShort Dmax} mg/L claimed"
 

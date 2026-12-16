@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Water.Wet.Defs
 public import Englib.Core.Water
 public import Mathlib.Algebra.Order.Ring.Abs
 
@@ -60,11 +61,6 @@ namespace IF97
 noncomputable def polyEval : List (ℚ × ℕ) → ℝ → ℝ
   | [], _ => 0
   | c :: cs, a => c.1 * a ^ c.2 + polyEval cs a
-
-/-- `Σ c a ^ k` at a rational `a`. -/
-def polyEvalQ : List (ℚ × ℕ) → ℚ → ℚ
-  | [], _ => 0
-  | c :: cs, a => c.1 * a ^ c.2 + polyEvalQ cs a
 
 /-- `Σ |c| k M ^ (k - 1)`: how fast `polyEval` can change while `|a| ≤ M`. -/
 def polyLip : List (ℚ × ℕ) → ℚ → ℚ
@@ -126,19 +122,6 @@ theorem polyEvalQ_map {α : Type} (l : List α) (k : ℚ) (f : α → ℚ) (e : 
 
 /-! ### The two enthalpies as sums of powers of the pressure -/
 
-/-- Region 1, Eq. (7) with Table 3: the enthalpy at temperature `T` as `Σ c (7.1 - π) ^ I`. -/
-def coeffs1 (T : ℚ) : List (ℚ × ℕ) :=
-  region1.map fun t =>
-    (1386 / T * gasConstant * T * (t.n * t.J * (1386 / T - 1222 / 1000) ^ (t.J - 1)), t.I.toNat)
-
-/-- Region 2, Eq. (15) with Table 12: the enthalpy at temperature `T` as `Σ c π ^ I`; the first
-term is the ideal-gas part, which does not depend on the pressure. -/
-def coeffs2 (T : ℚ) : List (ℚ × ℕ) :=
-  (540 / T * gasConstant * T *
-      (region2Ideal.map fun t => t.n * t.J * (540 / T) ^ (t.J - 1)).sum, 0) ::
-    region2.map fun t =>
-      (540 / T * gasConstant * T * (t.n * t.J * (540 / T - 1 / 2) ^ (t.J - 1)), t.I.toNat)
-
 /-- **At a rational pressure, the sum of powers is `rawEnthalpy1`.** -/
 theorem polyEvalQ_coeffs1 (p T : ℚ) :
     polyEvalQ (coeffs1 T) (71 / 10 - p / (1653 / 100)) = rawEnthalpy1 p T := by
@@ -181,39 +164,9 @@ noncomputable def wetEnthalpy (T x : ℚ) : ℝ :=
 
 namespace Wet
 
-/-- `lo ≤ satBeta T`, from rationals only (see `le_satBeta`). -/
-def Below (T lo : ℚ) : Prop :=
-  0 ≤ lo ∧ 0 ≤ 2 * coefC T + lo * coefB T ∧ lo ^ 2 * disc T ≤ (2 * coefC T + lo * coefB T) ^ 2
-
-/-- `satBeta T ≤ hi`, from rationals only (see `satBeta_le`). -/
-def Above (T hi : ℚ) : Prop :=
-  0 ≤ hi ∧ (2 * coefC T + hi * coefB T ≤ 0 ∨ (2 * coefC T + hi * coefB T) ^ 2 ≤ hi ^ 2 * disc T)
-
-instance (T lo : ℚ) : Decidable (Below T lo) := by unfold Below; infer_instance
-
-instance (T hi : ℚ) : Decidable (Above T hi) := by unfold Above; infer_instance
-
-/-- Width, in `7.1 - π`, of the pressure interval `pc ± w`. -/
-def w1 (w : ℚ) : ℚ := w / (1653 / 100)
-
-/-- Centre, in `7.1 - π`. -/
-def a1 (pc : ℚ) : ℚ := 71 / 10 - pc / (1653 / 100)
-
-/-- Centre of the bounds of the wet enthalpy. -/
-def center (T x pc : ℚ) : ℚ :=
-  (1 - x) * polyEvalQ (coeffs1 T) (a1 pc) + x * polyEvalQ (coeffs2 T) pc
-
 /-- Half width of the bounds of the wet enthalpy. -/
 def err (T x pc w : ℚ) : ℚ :=
   (1 - x) * (polyLip (coeffs1 T) (|a1 pc| + w1 w) * w1 w) + x * (polyLip (coeffs2 T) (|pc| + w) * w)
-
-/-- **Exact data that bound the wet steam enthalpy**: `T` in range, the saturation pressure between
-`lo ^ 4` and `hi ^ 4`, inside `pc ± w`, and the dryness between 0 and 1. -/
-def Box (T x lo hi pc w : ℚ) : Prop :=
-  27315 / 100 ≤ T ∧ T ≤ 62315 / 100 ∧ SatOk T ∧ Below T lo ∧ Above T hi ∧ 0 ≤ w ∧
-    pc - w ≤ lo ^ 4 ∧ hi ^ 4 ≤ pc + w ∧ 0 ≤ x ∧ x ≤ 1
-
-instance (T x lo hi pc w : ℚ) : Decidable (Box T x lo hi pc w) := by unfold Box; infer_instance
 
 /-- The saturation pressure is within `w` of `pc`. -/
 theorem Box.pressure {T x lo hi pc w : ℚ} (h : Box T x lo hi pc w) :

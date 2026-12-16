@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.OtherEngineering.Instrument
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Instrument lag certificates (JSON)
@@ -31,7 +30,8 @@ Units: one time unit for `τ` and `t`; the measured unit for the errors.
 
 ## Main statements
 
-* `Cert.VerifiedInstrumentLag.within`: **every lagging reading is within the tolerance** after
+* `Cert.VerifiedInstrumentLag.within` (in `Englib.Cert.OtherEngineering.InstrumentLag.Meaning`):
+  **every lagging reading is within the tolerance** after
   the wait and at every later time.
 
 ## Tags
@@ -61,43 +61,24 @@ structure InstrumentLagLit where
 
 /-- The check: positive time constant, non-negative wait and error, and `e₀ e^(−t/τ) ≤ tol`
 through an upper bound of the exponential. -/
-def InstrumentLagCheck (tau e0 t tol : ℚ) : Prop :=
-  0 < tau ∧ 0 ≤ t ∧ 0 ≤ e0 ∧ e0 * ExpBounds.expHi (-(t / tau)) ≤ tol
+def InstrumentLagCheck (tau e0 t tol : Rat) : Prop :=
+  0 < tau ∧ 0 ≤ t ∧ 0 ≤ e0 ∧ e0 * ExpBounds.expHiQ (-(t / tau)) ≤ tol
 
-instance (tau e0 t tol : ℚ) : Decidable (InstrumentLagCheck tau e0 t tol) := by
+instance (tau e0 t tol : Rat) : Decidable (InstrumentLagCheck tau e0 t tol) := by
   unfold InstrumentLagCheck; infer_instance
 
 /-- A verified `instrument-lag` certificate. -/
 structure VerifiedInstrumentLag where
   /-- Time constant of the instrument. -/
-  tau : ℚ
+  tau : Rat
   /-- Largest error at the start. -/
-  e0 : ℚ
+  e0 : Rat
   /-- Waiting time. -/
-  t : ℚ
+  t : Rat
   /-- Largest error claimed after the wait. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
   ok : InstrumentLagCheck tau e0 t tol
-
-/-- **Every lagging reading is within the tolerance** after the wait and at every later time. -/
-theorem VerifiedInstrumentLag.within (V : VerifiedInstrumentLag) {x : ℝ} {y : ℝ → ℝ}
-    (hy : Instrument.IsLagging V.tau x y) (h0 : |y 0 - x| ≤ V.e0) {s : ℝ} (hs : (V.t : ℝ) ≤ s) :
-    |y s - x| ≤ V.tol := by
-  obtain ⟨hτ, ht, he, hc⟩ := V.ok
-  have hτ' : (0 : ℝ) < V.tau := by exact_mod_cast hτ
-  have he' : (0 : ℝ) ≤ V.e0 := by exact_mod_cast he
-  have e1 := ExpBounds.le_expHi (-(V.t / V.tau))
-  have hc' : ((V.e0 * ExpBounds.expHi (-(V.t / V.tau)) : ℚ) : ℝ) ≤ (V.tol : ℝ) := by
-    exact_mod_cast hc
-  push_cast at e1 hc'
-  rw [hy.eq hτ'.ne' s, add_sub_cancel_left, abs_mul, abs_of_pos (Real.exp_pos _)]
-  have hmono : Real.exp (-(s / V.tau)) ≤ Real.exp (-(V.t / V.tau)) :=
-    Real.exp_le_exp.2 (neg_le_neg (div_le_div_of_nonneg_right hs hτ'.le))
-  calc |y 0 - x| * Real.exp (-(s / V.tau)) ≤ V.e0 * Real.exp (-(V.t / V.tau)) :=
-        mul_le_mul h0 hmono (Real.exp_pos _).le he'
-    _ ≤ V.e0 * ExpBounds.expHi (-(V.t / V.tau)) := mul_le_mul_of_nonneg_left e1 he'
-    _ ≤ V.tol := hc'
 
 /-- Validate a raw `instrument-lag` certificate. -/
 def verifyInstrumentLag (cert : InstrumentLagLit) : Except String VerifiedInstrumentLag := do
@@ -113,7 +94,7 @@ def verifyInstrumentLag (cert : InstrumentLagLit) : Except String VerifiedInstru
   else
     unless decide (0 < tau) do throw "timeConstant: must be positive"
     unless decide (0 ≤ t ∧ 0 ≤ e0) do throw "time, initialError: must not be negative"
-    throw s!"lag: the error may still be {showShort (e0 * ExpBounds.expLo (-(t / tau)))} after \
+    throw s!"lag: the error may still be {showShort (e0 * ExpBounds.expLoQ (-(t / tau)))} after \
       {showShort t}, more than the {showShort tol} claimed. Wait longer"
 
 /-- Parse a JSON string and `verifyInstrumentLag` it. -/
@@ -137,7 +118,7 @@ open Englib.Run Englib.Cert
 def checkInstrumentLag : KindCheck := .simple fun contents => do
   let V ← verifyInstrumentLagJson contents
   pure ("settled",
-    s!"  (error at most {showShort (V.e0 * ExpBounds.expHi (-(V.t / V.tau)))}; ",
+    s!"  (error at most {showShort (V.e0 * ExpBounds.expHiQ (-(V.t / V.tau)))}; ",
     ["a first-order instrument and a steady value: a changing value leaves a lag error",
       "the time constant at the conditions of use (flow, immersion)"])
 

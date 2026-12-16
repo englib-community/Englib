@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.Flight
-public import Englib.Core.Elementary.Sqrt
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Escape speed certificates (JSON)
@@ -28,7 +27,8 @@ Units: SI (m³/s² for `μ`, m, m/s), or any consistent set.
 
 ## Main statements
 
-* `Cert.VerifiedEscape.escapes`: **the body escapes**, from this distance and any greater one.
+* `Cert.VerifiedEscape.escapes` (in `Englib.Cert.Aerospace.Escape.Meaning`): **the body escapes**,
+  from this distance and any greater one.
 
 ## Tags
 
@@ -54,32 +54,22 @@ structure EscapeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and `2μ/r ≤ v²`. -/
-def EscapeCheck (mu r v : ℚ) : Prop :=
+def EscapeCheck (mu r v : Rat) : Prop :=
   0 ≤ mu ∧ 0 < r ∧ 2 * mu / r ≤ v ^ 2
 
-instance (mu r v : ℚ) : Decidable (EscapeCheck mu r v) := by
+instance (mu r v : Rat) : Decidable (EscapeCheck mu r v) := by
   unfold EscapeCheck; infer_instance
 
 /-- A verified `escape-speed` certificate. -/
 structure VerifiedEscape where
   /-- Gravitational constant of the planet `μ = G M`. -/
-  mu : ℚ
+  mu : Rat
   /-- Distance from the centre. -/
-  r : ℚ
+  r : Rat
   /-- Speed. -/
-  v : ℚ
+  v : Rat
   /-- **Proof** of the check. -/
   ok : EscapeCheck mu r v
-
-/-- **The body escapes**: its energy is not negative at this distance and any greater one. -/
-theorem VerifiedEscape.escapes (V : VerifiedEscape) {s : ℝ} (hs : (V.r : ℝ) ≤ s) :
-    0 ≤ (V.v : ℝ) ^ 2 / 2 - V.mu / s := by
-  obtain ⟨hm, hr, h⟩ := V.ok
-  have hm' : (0 : ℝ) ≤ V.mu := by exact_mod_cast hm
-  have hr' : (0 : ℝ) < V.r := by exact_mod_cast hr
-  have h' : 2 * (V.mu : ℝ) / V.r ≤ V.v ^ 2 := by exact_mod_cast h
-  refine Flight.escape.2 (le_trans ?_ h')
-  exact div_le_div_of_nonneg_left (by positivity) hr' hs
 
 /-- Validate a raw `escape-speed` certificate. -/
 def verifyEscape (c : EscapeLit) : Except String VerifiedEscape := do

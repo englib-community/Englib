@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Aeration
+public import Englib.IndustrialBiotech.Aeration.Defs
 
 /-!
 # Aeration certificates (JSON)
@@ -27,7 +27,8 @@ oxygen level of water in balance with the gas, `uptake` the largest demand of th
 
 ## Main statements
 
-* `Cert.VerifiedAeration.enough`: **the steady oxygen level is at least the minimum**, also for any
+* `Cert.VerifiedAeration.enough` (in `Englib.Cert.IndustrialBiotech.Aeration.Meaning`): **the steady
+  oxygen level is at least the minimum**, also for any
   lower demand.
 
 ## Tags
@@ -58,23 +59,15 @@ structure AerationLit where
 /-- A verified aeration certificate. -/
 structure VerifiedAeration where
   /-- Transfer coefficient. -/
-  kLa : ℚ
+  kLa : Rat
   /-- Saturation. -/
-  Cs : ℚ
+  Cs : Rat
   /-- Uptake. -/
-  our : ℚ
+  our : Rat
   /-- Minimum. -/
-  cmin : ℚ
+  cmin : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < kLa ∧ cmin ≤ Aeration.steady kLa Cs our
-
-/-- **The steady oxygen level is at least the minimum**, also for any lower demand. -/
-theorem VerifiedAeration.enough (V : VerifiedAeration) {our : ℚ} (h : our ≤ V.our) :
-    V.cmin ≤ Aeration.steady V.kLa V.Cs our := by
-  refine V.ok.2.trans ?_
-  unfold Aeration.steady
-  have := div_le_div_of_nonneg_right h V.ok.1.le
-  linarith
+  ok : 0 < kLa ∧ cmin ≤ Aeration.steadyQ kLa Cs our
 
 /-- Validate a raw `aeration` certificate. -/
 def verifyAeration (c : AerationLit) : Except String VerifiedAeration := do
@@ -84,10 +77,10 @@ def verifyAeration (c : AerationLit) : Except String VerifiedAeration := do
   let Cs := c.saturation.toRat
   let our := c.uptake.toRat
   let cmin := c.minimum.toRat
-  if h : 0 < kLa ∧ cmin ≤ Aeration.steady kLa Cs our then pure ⟨kLa, Cs, our, cmin, h⟩
+  if h : 0 < kLa ∧ cmin ≤ Aeration.steadyQ kLa Cs our then pure ⟨kLa, Cs, our, cmin, h⟩
   else
     unless decide (0 < kLa) do throw "kla: must be positive"
-    throw s!"the oxygen settles at {showDec (Aeration.steady kLa Cs our) 2} mg/L, below \
+    throw s!"the oxygen settles at {showDec (Aeration.steadyQ kLa Cs our) 2} mg/L, below \
       {showDec cmin 2} mg/L; kLa must be at least {showDecUp (our / (Cs - cmin)) 1} per hour"
 
 /-- Parse a JSON string and `verifyAeration` it. -/

@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Trig
-public import Englib.FluidThermal.Fluid.Pipe
+public import Englib.Core.Elementary.Trig.Defs
 
 /-!
 # Laminar pipe flow certificates (JSON)
@@ -29,7 +28,8 @@ Units: Pa/m, Pa·s, m, m³/s.
 
 ## Main statements
 
-* `Cert.VerifiedPoiseuilleFlow.flow_ge`: **every laminar profile with these data carries at
+* `Cert.VerifiedPoiseuilleFlow.flow_ge` (in `Englib.Cert.FluidThermal.PoiseuilleFlow.Meaning`):
+  **every laminar profile with these data carries at
   least the flow claimed**.
 
 ## Tags
@@ -59,46 +59,24 @@ structure PoiseuilleFlowLit where
 
 /-- The check: a gradient not negative, a positive viscosity, and the flow (with π bounded from
 below) at least the claim. -/
-def PoiseuilleFlowCheck (G mu R Qmin : ℚ) : Prop :=
+def PoiseuilleFlowCheck (G mu R Qmin : Rat) : Prop :=
   0 ≤ G ∧ 0 < mu ∧ Qmin ≤ TrigBounds.piLo * G * R ^ 4 / (8 * mu)
 
-instance (G mu R Qmin : ℚ) : Decidable (PoiseuilleFlowCheck G mu R Qmin) := by
+instance (G mu R Qmin : Rat) : Decidable (PoiseuilleFlowCheck G mu R Qmin) := by
   unfold PoiseuilleFlowCheck; infer_instance
 
 /-- A verified `poiseuille-flow` certificate. -/
 structure VerifiedPoiseuilleFlow where
   /-- Pressure gradient along the pipe (Pa/m). -/
-  G : ℚ
+  G : Rat
   /-- Viscosity (Pa·s). -/
-  mu : ℚ
+  mu : Rat
   /-- Pipe radius (m). -/
-  R : ℚ
+  R : Rat
   /-- Smallest flow claimed (m³/s). -/
-  Qmin : ℚ
+  Qmin : Rat
   /-- **Proof** of the check. -/
   ok : PoiseuilleFlowCheck G mu R Qmin
-
-/-- **Every laminar profile with these data carries at least the flow claimed.** -/
-theorem VerifiedPoiseuilleFlow.flow_ge (V : VerifiedPoiseuilleFlow) {u : ℝ → ℝ}
-    (h : Fluid.IsLaminar V.G V.mu V.R u) :
-    (V.Qmin : ℝ) ≤ ∫ r in (0 : ℝ)..V.R, 2 * Real.pi * r * u r := by
-  obtain ⟨hG, hμ, hle⟩ := V.ok
-  have hG' : (0 : ℝ) ≤ V.G := by exact_mod_cast hG
-  have hμ' : (0 : ℝ) < V.mu := by exact_mod_cast hμ
-  have hpi := TrigBounds.piLo_lt
-  have h2 : ((V.Qmin : ℚ) : ℝ) ≤ ((TrigBounds.piLo * V.G * V.R ^ 4 / (8 * V.mu) : ℚ) : ℝ) := by
-    exact_mod_cast hle
-  push_cast at h2
-  have hR4 : (0 : ℝ) ≤ (V.R : ℝ) ^ 4 := by positivity
-  have e : Real.pi * (V.G : ℝ) * V.R ^ 4 - TrigBounds.piLo * V.G * V.R ^ 4 =
-      V.G * V.R ^ 4 * (Real.pi - TrigBounds.piLo) := by ring
-  have hn : (0 : ℝ) ≤ V.G * V.R ^ 4 * (Real.pi - TrigBounds.piLo) :=
-    mul_nonneg (mul_nonneg hG' hR4) (sub_nonneg.2 hpi.le)
-  have key : (TrigBounds.piLo : ℝ) * V.G * V.R ^ 4 / (8 * V.mu) ≤
-      Real.pi * V.G * V.R ^ 4 / (8 * V.mu) :=
-    div_le_div_of_nonneg_right (by linarith) (by positivity)
-  rw [h.flow]
-  linarith
 
 /-- Validate a raw `poiseuille-flow` certificate. -/
 def verifyPoiseuilleFlow (cert : PoiseuilleFlowLit) : Except String VerifiedPoiseuilleFlow := do
