@@ -40,6 +40,8 @@ safety.
 ## Main definitions
 
 * `HyperTri.Mesh`: the data; `Mesh.ok`: the exact checks; `Mesh.eta2`: the bound.
+* `HyperTri.Mesh.eta2Up`: the bound with each term rounded up to short fractions, as checkers
+  compute it (`Mesh.eta2_le_eta2Up`).
 * `HyperTri.Sol`: a true solution of the model on the mesh.
 
 ## Main statements
@@ -163,6 +165,32 @@ def q (k : ℕ) : List (List ℚ) :=
 
 /-- **The bound** `η² = Σ ∫ |σ − a ∇u_h|² / a` over the triangles, computed with fractions. -/
 def eta2 : ℚ := ∑ k ∈ Finset.range M.n, intTri (M.q k) (M.p k 0) (M.p k 1) (M.p k 2)
+
+/-- How many significant bits each triangle's share of `eta2` keeps in `eta2Up`. -/
+def etaBits : ℕ := 64
+
+/-- `x` rounded up to a multiple of a power of two, keeping about `etaBits` significant bits:
+a short fraction at least `x`. Any power of two would be sound (`le_upBits`); this one keeps the
+relative excess below about `2 ^ (-etaBits)`. -/
+def upBits (x : ℚ) : ℚ :=
+  let s : ℚ := 2 ^ (etaBits + x.den.log2 - x.num.natAbs.log2)
+  (⌈x * s⌉ : ℚ) / s
+
+lemma le_upBits (x : ℚ) : x ≤ upBits x := by
+  unfold upBits
+  have hs : (0 : ℚ) < 2 ^ (etaBits + x.den.log2 - x.num.natAbs.log2) := by positivity
+  rw [le_div_iff₀ hs]
+  exact Int.le_ceil _
+
+/-- **The bound as the checker computes it**: `eta2` with each triangle's share rounded up by
+`upBits` before the sum. The exact sum has a denominator that grows with every triangle, so its
+cost grows with the square of their number; this one keeps short fractions. It is at least
+`eta2` (`eta2_le_eta2Up`), so a claim `eta2Up ≤ tol²` proves `eta2 ≤ tol²`. -/
+def eta2Up : ℚ :=
+  ∑ k ∈ Finset.range M.n, upBits (intTri (M.q k) (M.p k 0) (M.p k 1) (M.p k 2))
+
+theorem eta2_le_eta2Up : M.eta2 ≤ M.eta2Up :=
+  Finset.sum_le_sum fun _ _ => le_upBits _
 
 /-! ### What the checks say, for real numbers -/
 

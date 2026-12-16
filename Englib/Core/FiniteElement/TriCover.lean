@@ -29,10 +29,15 @@ over the region is the sum of the integrals over the triangles (`integral_union`
 
 * `HyperTri.Mesh.sepOk`: every pair of triangles is separated by a line.
 * `HyperTri.Mesh.hangOk`: no corner of a triangle lies inside a side on the edge.
+* `HyperTri.Mesh.sepFast`, `HyperTri.Mesh.hangFast`: the same two checks as checkers run them,
+  on a uniform grid and by sort and sweep (work close to `n` or `n log n` for usual meshes,
+  instead of `n²`).
 * `HyperTri.Mesh.region`: the union of the triangles.
 
 ## Main statements
 
+* `HyperTri.Mesh.sepOk_of_sepFast`, `HyperTri.Mesh.hangOk_of_hangFast`: the fast checks prove
+  the all-pairs ones.
 * `HyperTri.Mesh.inter_null`: **two triangles of the mesh meet on a set of zero area**.
 * `HyperTri.Mesh.integral_union`: **the integral over the region is the sum over the
   triangles**.
@@ -285,6 +290,309 @@ theorem integral_union (h : M.sepOk = true) {f : ℝ × ℝ → ℝ}
       · refine integrableOn_finset_iUnion.2 fun k hk => hf k ?_
         simp at hk; omega
   exact key M.n le_rfl
+
+/-! ### Fast checks: sort and sweep -/
+
+/-- `sep` with the larger index first, so that the order of the two triangles does not
+matter. -/
+def sepSym (a b : ℕ) : Bool := M.sep (max a b) (min a b)
+
+lemma sepSym_comm (a b : ℕ) : M.sepSym a b = M.sepSym b a := by
+  simp [sepSym, max_comm, min_comm]
+
+/-- The cell of a grid of step `h` that holds the coordinate `x`. -/
+def cellOf (h x : ℚ) : ℤ := ⌊x / h⌋
+
+/-- The cells of the grid of step `h` that the box around triangle `k` meets. -/
+def cellsOf (h : ℚ) (k : ℕ) : List (ℤ × ℤ) :=
+  let x0 := cellOf h (M.minX k)
+  let y0 := cellOf h (M.minY k)
+  (List.range (cellOf h (M.maxX k) - x0 + 1).toNat).flatMap fun (i : ℕ) =>
+    (List.range (cellOf h (M.maxY k) - y0 + 1).toNat).map fun (j : ℕ) =>
+      (x0 + (i : ℤ), y0 + (j : ℤ))
+
+/-- The order of cells: by column, then by row. -/
+def cellLe (e f : (ℤ × ℤ) × ℕ) : Bool := e.1.1 < f.1.1 || (e.1.1 = f.1.1 && e.1.2 ≤ f.1.2)
+
+/-- Every pair (cell, triangle) of the grid of step `h`, sorted by cell. -/
+def gridEntries (h : ℚ) : List ((ℤ × ℤ) × ℕ) :=
+  ((List.range M.n).flatMap fun k => (M.cellsOf h k).map fun c => (c, k)).mergeSort cellLe
+
+/-- Compare each entry with the later entries of the same cell. -/
+def gridSweep : List ((ℤ × ℤ) × ℕ) → Bool
+  | [] => true
+  | e :: rest => (rest.takeWhile fun f => f.1 == e.1).all (fun f => M.sepSym e.2 f.2) &&
+    gridSweep rest
+
+/-- A grid step for the mesh: the average size of the boxes around the triangles, rounded up
+to a short fraction (any step above 0 gives the same claim; this one only keeps the work small:
+a few cells per triangle, a few triangles per cell). `1` for a mesh of points. -/
+def gridStep : ℚ :=
+  let s := ∑ k ∈ Finset.range M.n, (M.maxX k - M.minX k + (M.maxY k - M.minY k))
+  if 0 < s then upBits (s / (2 * M.n)) else 1
+
+/-- **No two triangles overlap**, checked on a grid of step `h`: only triangles whose boxes meet
+a common cell are compared (the others are separated by a vertical or horizontal line). The same
+claim as `sepOk` (`sepOk_of_sepGrid`), with work close to proportional to the number of
+triangles for usual meshes, instead of its square. -/
+def sepGrid (h : ℚ) : Bool := decide (0 < h) && M.gridSweep (M.gridEntries h)
+
+/-- The overlap check as checkers run it: `sepGrid` with step `gridStep`. -/
+def sepFast : Bool := M.sepGrid M.gridStep
+
+lemma cellLe_total (e f : (ℤ × ℤ) × ℕ) : (cellLe e f || cellLe f e) = true := by
+  simp only [cellLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  omega
+
+lemma cellLe_trans (e f g : (ℤ × ℤ) × ℕ) (h1 : cellLe e f = true) (h2 : cellLe f g = true) :
+    cellLe e g = true := by
+  simp only [cellLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at *
+  omega
+
+lemma cellLe_squeeze {e f g : (ℤ × ℤ) × ℕ} (h1 : cellLe e f = true)
+    (h2 : cellLe f g = true) (h : e.1 = g.1) : f.1 = e.1 := by
+  simp only [cellLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1 h2
+  have h1' := congrArg Prod.fst h
+  have h2' := congrArg Prod.snd h
+  ext <;> omega
+
+lemma gridSweep_pairwise : ∀ {L : List ((ℤ × ℤ) × ℕ)}, L.Pairwise (fun e f => cellLe e f) →
+    M.gridSweep L = true → L.Pairwise (fun e f => e.1 = f.1 → M.sepSym e.2 f.2 = true)
+  | [], _, _ => List.Pairwise.nil
+  | e :: rest, hs, h => by
+    rw [List.pairwise_cons] at hs ⊢
+    simp only [gridSweep, Bool.and_eq_true, List.all_eq_true] at h
+    refine ⟨fun f hf hef => ?_, gridSweep_pairwise hs.2 h.2⟩
+    by_cases hin : f ∈ rest.takeWhile fun f => f.1 == e.1
+    · exact h.1 f hin
+    · exfalso
+      have hsplit := List.takeWhile_append_dropWhile (p := fun f => f.1 == e.1) (l := rest)
+      have hf' : f ∈ rest.dropWhile fun f => f.1 == e.1 := by
+        rw [← hsplit, List.mem_append] at hf
+        exact hf.resolve_left hin
+      obtain ⟨c, t, hct⟩ : ∃ c t, rest.dropWhile (fun f => f.1 == e.1) = c :: t := by
+        cases hd : rest.dropWhile (fun f => f.1 == e.1) with
+        | nil => rw [hd] at hf'; simp at hf'
+        | cons c t => exact ⟨c, t, rfl⟩
+      have hc : c.1 ≠ e.1 := by
+        have := List.head_dropWhile_not (fun f => f.1 == e.1) (l := rest) (by rw [hct]; simp)
+        simpa [hct] using this
+      have hec : cellLe e c = true := hs.1 c (by
+        rw [← hsplit, hct]; simp)
+      have hsorted := hs.2
+      rw [← hsplit, hct, List.pairwise_append, List.pairwise_cons] at hsorted
+      rw [hct, List.mem_cons] at hf'
+      rcases hf' with rfl | hft
+      · exact hc hef.symm
+      · exact hc (cellLe_squeeze hec (hsorted.2.1.1 f hft) hef)
+termination_by L => L.length
+
+lemma mem_cellsOf {h : ℚ} {k : ℕ} {x y : ℚ} (hx0 : M.minX k ≤ x) (hx1 : x ≤ M.maxX k)
+    (hy0 : M.minY k ≤ y) (hy1 : y ≤ M.maxY k) (hh : 0 < h) :
+    (cellOf h x, cellOf h y) ∈ M.cellsOf h k := by
+  have m : ∀ {a b : ℚ}, a ≤ b → cellOf h a ≤ cellOf h b := fun hab =>
+    Int.floor_mono (div_le_div_of_nonneg_right hab hh.le)
+  have a0 := m hx0
+  have a1 := m hx1
+  have b0 := m hy0
+  have b1 := m hy1
+  unfold cellsOf
+  refine List.mem_flatMap.2 ⟨(cellOf h x - cellOf h (M.minX k)).toNat, ?_,
+    List.mem_map.2 ⟨(cellOf h y - cellOf h (M.minY k)).toNat, ?_, ?_⟩⟩
+  · rw [List.mem_range]; omega
+  · rw [List.mem_range]; omega
+  · simp only [Prod.mk.injEq]; omega
+
+/-- Two triangles whose boxes are not separated meet a common cell. -/
+lemma common_cell {h : ℚ} (hh : 0 < h) {k k' : ℕ} (hb : M.boxSep k k' = false) :
+    ∃ c, c ∈ M.cellsOf h k ∧ c ∈ M.cellsOf h k' := by
+  simp only [boxSep, Bool.or_eq_false_iff, decide_eq_false_iff_not, not_le] at hb
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hb
+  have lx : ∀ {k}, M.minX k ≤ M.maxX k := fun {k} => by
+    simp only [minX, maxX]; exact (min_le_left _ _).trans (le_max_left _ _)
+  have ly : ∀ {k}, M.minY k ≤ M.maxY k := fun {k} => by
+    simp only [minY, maxY]; exact (min_le_left _ _).trans (le_max_left _ _)
+  refine ⟨(cellOf h (max (M.minX k) (M.minX k')), cellOf h (max (M.minY k) (M.minY k'))),
+    M.mem_cellsOf (le_max_left _ _) (max_le lx h1.le) (le_max_left _ _) (max_le ly h3.le) hh,
+    M.mem_cellsOf (le_max_right _ _) (max_le h2.le lx) (le_max_right _ _) (max_le h4.le ly) hh⟩
+
+/-- The grid check proves the all-pairs one. -/
+theorem sepOk_of_sepGrid {h : ℚ} (hg : M.sepGrid h = true) : M.sepOk = true := by
+  simp only [sepGrid, Bool.and_eq_true, decide_eq_true_eq] at hg
+  obtain ⟨hh, hg⟩ := hg
+  have hsorted : (M.gridEntries h).Pairwise (fun e f => cellLe e f) :=
+    List.pairwise_mergeSort (le := cellLe) cellLe_trans cellLe_total _
+  have hp := M.gridSweep_pairwise hsorted hg
+  have : Std.Symm (fun e f : (ℤ × ℤ) × ℕ => e.1 = f.1 → M.sepSym e.2 f.2 = true) :=
+    ⟨fun e f h he => by rw [M.sepSym_comm]; exact h he.symm⟩
+  simp only [sepOk, List.all_eq_true, List.mem_range]
+  intro k hk k' hk'
+  cases hb : M.boxSep k k'
+  · obtain ⟨c, hc, hc'⟩ := M.common_cell hh hb
+    have mem : ∀ j, j < M.n → c ∈ M.cellsOf h j → (c, j) ∈ M.gridEntries h := by
+      intro j hj hcj
+      simp only [gridEntries, List.mem_mergeSort, List.mem_flatMap, List.mem_range, List.mem_map]
+      exact ⟨j, hj, c, hcj, rfl⟩
+    have hne : (c, k) ≠ (c, k') := fun he => by
+      simp only [Prod.mk.injEq, true_and] at he; omega
+    have h1 := hp.forall (mem k hk hc) (mem k' (by omega) hc') hne
+    have key : M.sepSym k k' = true := h1 rfl
+    simpa [sepSym, max_eq_left (le_of_lt hk'), min_eq_right (le_of_lt hk')] using key
+  · simp [sep, hb]
+
+/-- The overlap check that checkers run proves the all-pairs one. -/
+theorem sepOk_of_sepFast (h : M.sepFast = true) : M.sepOk = true := M.sepOk_of_sepGrid h
+
+/-- A point strictly inside a side lies within the `x` span of the side. -/
+lemma inSide_x {P Q Z : ℚ × ℚ} (h : inSide P Q Z = true) :
+    min P.1 Q.1 ≤ Z.1 ∧ Z.1 ≤ max P.1 Q.1 := by
+  simp only [inSide, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  obtain ⟨⟨hc, hd⟩, hl⟩ := h
+  set u1 := Q.1 - P.1
+  set u2 := Q.2 - P.2
+  set w1 := Z.1 - P.1
+  set w2 := Z.2 - P.2
+  have hid : (u1 ^ 2 + u2 ^ 2) * w1 = u1 * (w1 * u1 + w2 * u2) := by
+    linear_combination (-u2) * hc
+  have hN : 0 < u1 ^ 2 + u2 ^ 2 := hd.trans hl
+  rcases le_total 0 u1 with hu | hu
+  · have h1 : 0 ≤ w1 := by nlinarith
+    have h2 : w1 ≤ u1 := by nlinarith
+    constructor
+    · exact (min_le_left _ _).trans (by simp only [w1] at h1; linarith)
+    · exact le_trans (by simp only [w1, u1] at h2; linarith) (le_max_right _ _)
+  · have h1 : w1 ≤ 0 := by nlinarith
+    have h2 : u1 ≤ w1 := by nlinarith
+    constructor
+    · exact (min_le_right _ _).trans (by simp only [w1, u1] at h2; linarith)
+    · exact le_trans (by simp only [w1] at h1; linarith) (le_max_left _ _)
+
+/-- In a list sorted by `f`, an element left out of the first run where `P (f ·)` holds does
+not satisfy `P`, when `P` holds for every value below one that satisfies it. -/
+lemma not_of_not_mem_takeWhile {α : Type*} {f : α → ℚ} {P : ℚ → Prop} [DecidablePred P]
+    (hP : ∀ x y, P y → x ≤ y → P x) {l : List α} (hs : l.Pairwise (fun a b => f a ≤ f b))
+    {Z : α} (hZ : Z ∈ l) (hn : Z ∉ l.takeWhile fun b => decide (P (f b))) : ¬ P (f Z) := by
+  have hsplit := List.takeWhile_append_dropWhile (p := fun b => decide (P (f b))) (l := l)
+  rw [← hsplit, List.mem_append] at hZ
+  have hZ' := hZ.resolve_left hn
+  obtain ⟨c, t, hct⟩ : ∃ c t, l.dropWhile (fun b => decide (P (f b))) = c :: t := by
+    cases hd : l.dropWhile (fun b => decide (P (f b))) with
+    | nil => rw [hd] at hZ'; simp at hZ'
+    | cons c t => exact ⟨c, t, rfl⟩
+  have hc : ¬ P (f c) := by
+    have := List.head_dropWhile_not (fun b => decide (P (f b))) (l := l) (by rw [hct]; simp)
+    simpa [hct] using this
+  rw [← hsplit, hct, List.pairwise_append, List.pairwise_cons] at hs
+  rw [hct, List.mem_cons] at hZ'
+  rcases hZ' with rfl | hZt
+  · exact hc
+  · exact fun hPZ => hc (hP _ _ hPZ (hs.2.1.1 Z hZt))
+
+/-- An element of the first run of a list where `p` holds satisfies `p`. -/
+lemma of_mem_takeWhile {α : Type*} {p : α → Bool} :
+    ∀ {l : List α} {a : α}, a ∈ l.takeWhile p → p a = true
+  | [], _, h => by simp at h
+  | x :: xs, a, h => by
+    simp only [List.takeWhile] at h
+    split at h
+    · rcases List.mem_cons.1 h with rfl | h
+      · assumption
+      · exact of_mem_takeWhile h
+    · simp at h
+
+/-- A side on the edge, as its two ends. -/
+abbrev Side := (ℚ × ℚ) × (ℚ × ℚ)
+
+/-- The smallest `x` of a side. -/
+def sideLo (s : Side) : ℚ := min s.1.1 s.2.1
+
+/-- The largest `x` of a side. -/
+def sideHi (s : Side) : ℚ := max s.1.1 s.2.1
+
+/-- The sweep for hanging corners: sides sorted by `sideLo`, corners by `x`. Corners left of
+the current side are dropped for good (they are left of every later side too); only the
+corners within the `x` span of the side are tested. -/
+def hangSweep : List Side → List (ℚ × ℚ) → Bool
+  | [], _ => true
+  | s :: ss, pts =>
+    let pts' := pts.dropWhile fun Z => decide (Z.1 < sideLo s)
+    (pts'.takeWhile fun Z => decide (Z.1 ≤ sideHi s)).all (fun Z => !inSide s.1 s.2 Z) &&
+      hangSweep ss pts'
+
+lemma hangSweep_spec : ∀ {ss : List Side} {pts : List (ℚ × ℚ)},
+    ss.Pairwise (fun s t => sideLo s ≤ sideLo t) → pts.Pairwise (fun Z W => Z.1 ≤ W.1) →
+    hangSweep ss pts = true → ∀ s ∈ ss, ∀ Z ∈ pts, inSide s.1 s.2 Z = false
+  | [], _, _, _, _ => by simp
+  | s :: ss, pts, hss, hpts, h => by
+    simp only [hangSweep, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true'] at h
+    rw [List.pairwise_cons] at hss
+    set pts' := pts.dropWhile fun Z => decide (Z.1 < sideLo s)
+    have hpts' : pts'.Pairwise (fun Z W => Z.1 ≤ W.1) :=
+      hpts.sublist (List.dropWhile_suffix _).sublist
+    have ih := hangSweep_spec hss.2 hpts' h.2
+    -- A corner dropped before `s` is left of `s` and of every later side.
+    have left : ∀ Z ∈ pts, Z ∉ pts' → Z.1 < sideLo s := by
+      intro Z hZ hn
+      have hsplit := List.takeWhile_append_dropWhile
+        (p := fun Z : ℚ × ℚ => decide (Z.1 < sideLo s)) (l := pts)
+      rw [← hsplit, List.mem_append] at hZ
+      simpa using of_mem_takeWhile (hZ.resolve_right hn)
+    have out : ∀ (t : Side) (Z : ℚ × ℚ), (Z.1 < sideLo t ∨ sideHi t < Z.1) →
+        inSide t.1 t.2 Z = false := by
+      intro t Z hZ
+      by_contra hc
+      have := inSide_x (Bool.not_eq_false _ ▸ hc)
+      simp only [sideLo, sideHi] at hZ
+      rcases hZ with hZ | hZ <;> linarith [this.1, this.2]
+    intro t ht Z hZ
+    rcases List.mem_cons.1 ht with rfl | ht
+    · by_cases hin : Z ∈ pts'
+      · by_cases hw : Z ∈ pts'.takeWhile fun Z => decide (Z.1 ≤ sideHi t)
+        · exact h.1 Z hw
+        · exact out t Z (Or.inr (not_le.1 (not_of_not_mem_takeWhile (f := Prod.fst)
+            (P := fun x => x ≤ sideHi t) (fun x y hy hxy => hxy.trans hy) hpts' hin hw)))
+      · exact out t Z (Or.inl (left Z hZ hin))
+    · by_cases hin : Z ∈ pts'
+      · exact ih t ht Z hin
+      · exact out t Z (Or.inl ((left Z hZ hin).trans_le (hss.1 t ht)))
+termination_by ss => ss.length
+
+/-- The sides on the edge (fixed or insulated). -/
+def edgeSides : List Side :=
+  (List.range M.n).flatMap fun k =>
+    ([0, 1, 2].filter fun i => M.kind k i != 0).map fun i => (M.p k i, M.p k (nx i))
+
+/-- The corners of all triangles. -/
+def corners : List (ℚ × ℚ) := (List.range M.n).flatMap fun k => [0, 1, 2].map (M.p k)
+
+/-- **No hanging corner on the edge**, checked by sort and sweep: the same claim as `hangOk`
+(`hangOk_of_hangFast`), testing each side only against the corners within its `x` span. -/
+def hangFast : Bool :=
+  hangSweep (M.edgeSides.mergeSort fun s t => decide (sideLo s ≤ sideLo t))
+    (M.corners.mergeSort fun Z W => decide (Z.1 ≤ W.1))
+
+/-- The fast check proves the all-pairs one. -/
+theorem hangOk_of_hangFast (h : M.hangFast = true) : M.hangOk = true := by
+  have hs := List.pairwise_mergeSort (le := fun s t : Side => decide (sideLo s ≤ sideLo t))
+    (fun a b c hab hbc => by simp only [decide_eq_true_eq] at *; exact hab.trans hbc)
+    (fun a b => by simpa using le_total _ _) M.edgeSides
+  have hp := List.pairwise_mergeSort (le := fun Z W : ℚ × ℚ => decide (Z.1 ≤ W.1))
+    (fun a b c hab hbc => by simp only [decide_eq_true_eq] at *; exact hab.trans hbc)
+    (fun a b => by simpa using le_total _ _) M.corners
+  have key := hangSweep_spec (hs.imp fun h => by simpa using h) (hp.imp fun h => by simpa using h) h
+  simp only [hangOk, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
+    Bool.not_eq_true']
+  intro k hk i hi
+  by_cases h0 : M.kind k i = 0
+  · exact Or.inl h0
+  right
+  intro k' hk' j hj
+  apply key (M.p k i, M.p k (nx i)) _ (M.p k' j)
+  · simp only [List.mem_mergeSort, corners, List.mem_flatMap, List.mem_range, List.mem_map]
+    exact ⟨k', hk', j, hj, rfl⟩
+  · simp only [List.mem_mergeSort, edgeSides, List.mem_flatMap, List.mem_range, List.mem_map,
+      List.mem_filter, bne_iff_ne, ne_eq]
+    exact ⟨k, hk, i, ⟨hi, h0⟩, rfl⟩
 
 end Mesh
 

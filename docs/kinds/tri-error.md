@@ -49,7 +49,9 @@ inner corner of an L-shaped region. This is not a bound at each point.
 **The mesh itself.** The checker also proves that no two triangles overlap: for each pair, it
 finds a straight line with one triangle on each side (`Englib/Core/FiniteElement/TriCover.lean`). Then the
 sums over the triangles are integrals over the region they make up. It also refuses a corner
-of one triangle in the middle of a side on the edge (a "hanging" corner). **Not checked:** that
+of one triangle in the middle of a side on the edge (a "hanging" corner). Both checks only
+compare triangles that are close (a grid and a sweep, proved to cover every pair), so their
+work grows with the number of triangles, not with its square. **Not checked:** that
 this region is the right shape, that is, that it matches the drawing of the part. The checker
 lists that under "evidence still needed".
 

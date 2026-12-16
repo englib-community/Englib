@@ -2316,6 +2316,15 @@ def _frac(x, den) -> Fraction:
     return Fraction(x).limit_denominator(den) if isinstance(x, float) else Fraction(x)
 
 
+def _grid(x, den) -> Fraction:
+    """A float rounded to the nearest multiple of ``1 / den``; fractions are kept.
+
+    Unlike ``_frac``, every value lands on one common grid, so sums of many of them keep short
+    numbers. Producers that build exact sums from floats (the balanced fluxes of the finite
+    element certificates) use it: the checker's work grows with the length of the numbers."""
+    return Fraction(round(x * den), den) if isinstance(x, float) else Fraction(x)
+
+
 #: France: transcription of the Code du travail, R. 4451-6 to R. 4451-8 (country, law).
 FR_CODE_TRAVAIL_V1 = ("FR", "code-travail-dose-v1")
 
@@ -2630,7 +2639,7 @@ def plate_error_certificate(*, a, f, x, y, U, g=None, insulated=(), c=0, tol=Non
     for every exact solution ``u`` (its slope may blow up at cell corners, more slowly than
     ``1/r``)."""
     def fr(v):
-        return _frac(v, 10 ** digits)
+        return _grid(v, 10 ** digits)
     NN, MM = len(x) - 1, len(y) - 1
     custom = cells is not None or insulated_x is not None or insulated_y is not None
     inside, insX, insY = _plate_shape(NN, MM, cells, insulated, insulated_x, insulated_y)

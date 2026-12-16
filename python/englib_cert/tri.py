@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from ._common import _GAUSS4, _frac, _rat
+from ._common import _GAUSS4, _grid, _rat
 from ._common import _solve as _solve_py
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
@@ -371,7 +371,7 @@ def tri_error_certificate(*, nodes, triangles, a, f, U, fixed, insulated=(), c=0
     error, ``Σ ∫ (a |grad u - grad u_h|² + c (u - u_h)²)``, is at most ``tol²`` for every
     solution ``u``."""
     def fr(v):
-        return _frac(v, 10 ** digits)
+        return _grid(v, 10 ** digits)
     n_t = len(triangles)
     P = [(fr(x), fr(y)) for x, y in nodes]
     A = [fr(v) for v in _per_triangle(a, a_cells, n_t)]

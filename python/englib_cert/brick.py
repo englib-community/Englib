@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from ._common import _GAUSS4, _frac, _rat, _solve
+from ._common import _GAUSS4, _grid, _rat, _solve
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -380,7 +380,7 @@ def brick_error_certificate(*, a, f, x, y, z, U, g=None, insulated=(), c=0, tol=
     error, ``Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)`` over the bricks, is at most ``tol²`` for every
     exact solution ``u``."""
     def fr(v):
-        return _frac(v, 10 ** digits)
+        return _grid(v, 10 ** digits)
     N, M, K = len(x) - 1, len(y) - 1, len(z) - 1
     custom = (cells is not None or insulated_x is not None or insulated_y is not None or
               insulated_z is not None)

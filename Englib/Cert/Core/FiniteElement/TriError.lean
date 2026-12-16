@@ -267,6 +267,40 @@ def triCellErrors (what : String) (M : HyperTri.Mesh) : Except String Unit := do
           | _ => s!"{what}triangle {k}, side {i}: no other triangle shares this side, and it is \
               listed neither in fixed nor in insulated"
 
+/-- The first pair of triangles in a common cell that no line separates, among the sorted
+entries of `HyperTri.Mesh.gridEntries` (for the error message). -/
+def overlapPair (M : HyperTri.Mesh) : List ((ℤ × ℤ) × ℕ) → Option (ℕ × ℕ)
+  | [] => none
+  | e :: rest =>
+    match (rest.takeWhile fun f => f.1 == e.1).find? (fun f => !M.sepSym e.2 f.2) with
+    | some f => some (e.2, f.2)
+    | none => overlapPair M rest
+
+/-- A side on the edge with a corner strictly inside it (for the error message): the
+triangle, the side, and the corner. Only the corners within the `x` span of each side are
+tried, as in `HyperTri.Mesh.hangFast`. -/
+def hangingCorner (M : HyperTri.Mesh) : Option (ℕ × ℕ × (ℚ × ℚ)) := Id.run do
+  let pts := M.corners.mergeSort fun Z W => decide (Z.1 ≤ W.1)
+  let arr := pts.toArray
+  for k in [0:M.n] do
+    for i in [0:3] do
+      if M.kind k i != 0 then
+        let P := M.p k i
+        let Q := M.p k (HyperTri.nx i)
+        let lo := min P.1 Q.1
+        let hi := max P.1 Q.1
+        -- The first corner at or right of `lo`, by bisection.
+        let mut a := 0
+        let mut b := arr.size
+        while a < b do
+          let m := (a + b) / 2
+          if arr[m]!.1 < lo then a := m + 1 else b := m
+        let mut j := a
+        while j < arr.size && arr[j]!.1 ≤ hi do
+          if HyperTri.Mesh.inSide P Q arr[j]! then return some (k, i, arr[j]!)
+          j := j + 1
+  return none
+
 /-- Validate a raw `tri-error` certificate. -/
 def verifyTriError (c : TriErrorLit) : Except String VerifiedTriError := do
   unless c.kind = "tri-error" do throw s!"kind: expected \"tri-error\", got \"{c.kind}\""
@@ -300,28 +334,22 @@ def verifyTriError (c : TriErrorLit) : Except String VerifiedTriError := do
   unless decide (0 < tol) do throw "tol: must be above 0"
   triCellErrors "" M
   unless M.ok do throw "the check failed"
-  unless M.sepOk do
-    for k in [0:n] do
-      for k' in [0:k] do
-        unless M.sep k k' do
-          throw s!"triangles {k'} and {k} overlap (no line separates them)"
+  unless M.sepFast do
+    if let some (a, b) := overlapPair M (M.gridEntries M.gridStep) then
+      throw s!"triangles {min a b} and {max a b} overlap (no line separates them)"
     throw "the check failed"
-  unless M.hangOk do
-    for k in [0:n] do
-      for i in [0:3] do
-        if M.kind k i != 0 then
-          for k' in [0:n] do
-            for j in [0:3] do
-              if HyperTri.Mesh.inSide (M.p k i) (M.p k (HyperTri.nx i)) (M.p k' j) then
-                throw s!"triangle {k}, side {i}: corner {j} of triangle {k'} lies inside this \
-                  side on the edge (a hanging corner; split the side there)"
+  unless M.hangFast do
+    if let some (k, i, Z) := hangingCorner M then
+      throw s!"triangle {k}, side {i}: the corner at ({Z.1}, {Z.2}) lies inside this side on \
+        the edge (a hanging corner; split the side there)"
     throw "the check failed"
-  let e2 := M.eta2
+  let e2 := M.eta2Up
   unless decide (e2 ≤ tol ^ 2) do
     throw s!"the error may exceed tol: the smallest tol that can be proved is about \
       {showDecUp (plateSqrtUp e2) 9}"
-  if h : M.ok = true ∧ M.eta2 ≤ tol ^ 2 ∧ M.sepOk = true ∧ M.hangOk = true then
-    return ⟨M, tol, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+  if h : M.ok = true ∧ M.eta2Up ≤ tol ^ 2 ∧ M.sepFast = true ∧ M.hangFast = true then
+    return ⟨M, tol, h.1, M.eta2_le_eta2Up.trans h.2.1, M.sepOk_of_sepFast h.2.2.1,
+      M.hangOk_of_hangFast h.2.2.2⟩
   else
     throw "the check failed"
 
@@ -410,7 +438,7 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
   let tolD := g.tol.toRat
   unless decide (0 < tolD) do throw "goal.tol: must be above 0"
   unless decide (0 < V.tol) do throw "tol: must be above 0"
-  let e2 := D.eta2
+  let e2 := D.eta2Up
   unless decide (e2 ≤ tolD ^ 2) do
     throw s!"goal: the error of the dual problem may exceed goal.tol: the smallest that can be \
       proved is about {showDecUp (plateSqrtUp e2) 9}"
@@ -422,10 +450,10 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
     throw s!"goal: the range may be too narrow: the estimate is {showDec est 9} and the proved \
       half-width is {showDecUp w 9}, so the smallest range is [{showDec (est - w) 9}, \
       {showDecUp (est + w) 9}]"
-  if h : 0 < V.tol ∧ 0 < tolD ∧ D.ok = true ∧ D.eta2 ≤ tolD ^ 2 ∧
+  if h : 0 < V.tol ∧ 0 < tolD ∧ D.ok = true ∧ D.eta2Up ≤ tolD ^ 2 ∧
       (lo ≤ est - w ∧ est + w ≤ hi) then
-    return some ⟨V, w0, wx, wy, zh, dsx, dsy, tolD, lo, hi, h.1, h.2.1, h.2.2.1, h.2.2.2.1,
-      h.2.2.2.2⟩
+    return some ⟨V, w0, wx, wy, zh, dsx, dsy, tolD, lo, hi, h.1, h.2.1, h.2.2.1,
+      D.eta2_le_eta2Up.trans h.2.2.2.1, h.2.2.2.2⟩
   else
     throw "goal: the check failed"
 

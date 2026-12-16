@@ -731,6 +731,36 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   (M sq fun _ _ => 1).sepOk && !(M twice fun _ _ => 1).sepOk &&
     !(M hang fun _ _ => 1).hangOk && (M sq fun _ _ => 1).hangOk
 
+-- The fast checks that checkers run (a grid for overlaps, a sweep for hanging corners) give the
+-- same answers, also for a small triangle inside a big one (boxes of very different sizes) and
+-- for two triangles that only share a side.
+#guard
+  let M (q : List (List (ℚ × ℚ))) (kind : ℕ → ℕ → ℕ) : HyperTri.Mesh :=
+    ⟨q.length, fun k i => (q[k]!)[i]!, fun _ => 1, fun _ => 0, fun _ => [], fun _ => [],
+      fun _ => [], fun _ => [], [], fun _ _ => (0, 0), kind, fun _ => [], fun _ => []⟩
+  let sq := [[(0, 0), (1, 0), (1, 1)], [(0, 0), (1, 1), (0, 1)]]
+  let twice := [[(0, 0), (1, 0), (1, 1)], [(0, 0), (1, 0), (1, 1)]]
+  let hang := [[(0, 0), (2, 0), (0, 2)], [(1, 0), (2, 0), (2, 1)]]
+  let inside := [[(0, 0), (100, 0), (0, 100)], [(1, 1), (2, 1), (1, 2)]]
+  let apart := [[(0, 0), (1, 0), (0, 1)], [(5, 5), (6, 5), (5, 6)]]
+  (M sq fun _ _ => 1).sepFast && !(M twice fun _ _ => 1).sepFast &&
+    !(M inside fun _ _ => 1).sepFast && (M apart fun _ _ => 1).sepFast &&
+    !(M hang fun _ _ => 1).hangFast && (M sq fun _ _ => 1).hangFast
+
+-- A 10 × 10 grid of unit squares, each cut into two triangles (200 triangles): the grid check
+-- passes; with one corner moved into the next square, two triangles overlap and it fails, as
+-- the all-pairs check does.
+#guard
+  let tris (bump : ℚ) : List (List (ℚ × ℚ)) := (List.range 100).flatMap fun (s : ℕ) =>
+    let x : ℚ := ((s % 10 : ℕ) : ℚ)
+    let y : ℚ := ((s / 10 : ℕ) : ℚ)
+    let far : ℚ := if s = 44 then bump else 0
+    [[(x, y), (x + 1 + far, y), (x + 1, y + 1)], [(x, y), (x + 1, y + 1), (x, y + 1)]]
+  let M (q : List (List (ℚ × ℚ))) : HyperTri.Mesh :=
+    ⟨q.length, fun k i => (q[k]!)[i]!, fun _ => 1, fun _ => 0, fun _ => [], fun _ => [],
+      fun _ => [], fun _ => [], [], fun _ _ => (0, 0), fun _ _ => 1, fun _ => [], fun _ => []⟩
+  (M (tris 0)).sepFast && !(M (tris (1 / 2))).sepFast && !(M (tris (1 / 2))).sepOk
+
 -- The checker refuses a certificate with a field its kind does not know (here a misspelt
 -- `insulatedX`), and lets through one whose fields are all known.
 #guard Cert.unknownField "plate-error" "{\"kind\": \"plate-error\", \"insulatedx\": []}" ==
