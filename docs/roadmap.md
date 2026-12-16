@@ -232,8 +232,12 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      it, once per enclosure instead of three times; `arctan`, `arcsin` and slopes follow.
      Done: one series 600 µs → 300 µs interpreted; the slowest `robust` refusal 24 s → 7 s
      interpreted, 27 s → under 4 s native; every example gives the same verdict.
-  2. Then, measured first: run `Formula.enclose` itself on fixed-point intervals (for
-     `trajectory`, whose formulas are polynomials), and share repeated sub-formulas.
+  2. Measured, not done: `Formula.enclose` on fixed-point intervals. On the defect formulas of
+     `trajectory` (polynomials of 87 nodes, numbers of a few hundred bits) a prototype is 2.2×
+     faster natively (167 µs against 362 µs per box, the constants converted once) and no
+     faster interpreted, for a second formula tree, new proofs of every rule and new slopes.
+     Not worth it now; `trajectory` gains more from fewer boxes (the cut search) and from
+     sharing repeated sub-formulas.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets
