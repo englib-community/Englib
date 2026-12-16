@@ -16,8 +16,8 @@ produced the numbers is never trusted, and the checker's rules are cited and ver
 certificate can go with a paper, run in continuous integration at every commit, or be part of the
 evidence of a credibility assessment.
 
-Slides on this page's subject: [text version](slides/research-vv.html) and
-[PDF](slides/research-vv.pdf).
+Slides on this page's subject: [text version](https://englib-community.github.io/Englib/slides/research-vv.html)
+and [PDF](https://englib-community.github.io/Englib/slides/research-vv.pdf).
 
 ## The V&V steps and their certificates
 
