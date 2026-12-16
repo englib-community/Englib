@@ -66,6 +66,24 @@ permissions:
   contents: read
 
 jobs:
+  kernel:
+    # Lean's kernel checks every proof when it builds a file, but the build files are trusted
+    # when they are imported. This job replays every declaration of Englib and of all it
+    # imports (Mathlib included) through the kernel again, from scratch (about 10 minutes and
+    # 4.5 GB of memory on an 8-core machine, 2026-12).
+    name: Kernel replay (leanchecker --fresh)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+          build: true
+          test: false
+      - name: Replay Englib and its imports through Lean's kernel
+        run: lake env "$(dirname "$(elan which lean)")/leanchecker" --fresh Englib
+
   lean:
     name: Lean build, tests, lints, axiom audit
     runs-on: ubuntu-24.04

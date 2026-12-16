@@ -39,8 +39,9 @@ The audit passes only if the axioms of answer 2 are exactly those that answer 1 
 declaration, and all are allowed.
 
 Neither answer re-checks the proofs: both read the terms stored in the build files, which Lean's
-kernel checked when it compiled each file. Re-checking those terms with a kernel (Lean's
-`leanchecker`, or an independent one) is a separate step.
+kernel checked when it compiled each file. Re-checking those terms is a separate CI job: Lean's
+`leanchecker --fresh Englib` replays every declaration of Englib and its imports through the
+kernel.
 
 Until December 2026 the audit called `collectAxioms` without the recorded lists, so each call
 walked the same Mathlib lemmas again: about 40 minutes in CI. Both answers now take seconds.
