@@ -37,7 +37,7 @@ certificate, JSON, passage planning, current, ship speed
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -113,7 +113,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimePassageTime
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `passage-time` certificates. -/
 def checkPassageTime : KindCheck := .simple fun contents => do

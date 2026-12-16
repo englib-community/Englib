@@ -33,7 +33,7 @@ certificate, sum of squares, polynomial map, discrete time, region of attraction
 
 @[expose] public section
 
-open Lean Matrix Englib.MvPoly
+open Englib.Run Matrix Englib.MvPoly
 
 namespace Englib.Cert
 
@@ -160,7 +160,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreDynamicsLyapunovSOSDiscrete
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dt-sos-lyapunov` certificates. -/
 def checkDtSosLyapunov : KindCheck := .custom fun kind contents report => do

@@ -36,7 +36,7 @@ certificate, JSON, Mercator projection, scale factor, cartography
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -111,7 +111,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.GeomaticMercatorScale
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `mercator-scale` certificates. -/
 def checkMercatorScale : KindCheck := .simple fun contents => do

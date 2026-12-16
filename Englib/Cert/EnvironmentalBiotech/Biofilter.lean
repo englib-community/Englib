@@ -38,7 +38,7 @@ certificate, JSON, biofilter, residence time, odour control
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -123,7 +123,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBiotechBiofilter
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `biofilter-load` certificates. -/
 def checkBiofilterLoad : KindCheck := .simple fun contents => do

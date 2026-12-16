@@ -42,7 +42,7 @@ region of attraction
 
 @[expose] public section
 
-open Lean Matrix Englib.MvPoly
+open Englib.Run Matrix Englib.MvPoly
 
 namespace Englib.Cert
 
@@ -313,7 +313,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreDynamicsLyapunovSOS
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `sos-lyapunov` certificates. -/
 def checkSosLyapunov : KindCheck := .custom fun kind contents report => do

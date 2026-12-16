@@ -37,7 +37,7 @@ certificate, JSON, optical fibre, power budget
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -117,7 +117,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsFibreLink
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `fibre` certificates. -/
 def checkFibre : KindCheck := .simple fun contents => do

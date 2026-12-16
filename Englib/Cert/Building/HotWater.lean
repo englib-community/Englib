@@ -36,7 +36,7 @@ certificate, JSON, domestic hot water, energy, efficiency
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -116,7 +116,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingHotWater
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `hot-water` certificates. -/
 def checkHotWater : KindCheck := .simple fun contents => do

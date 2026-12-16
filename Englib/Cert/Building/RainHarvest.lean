@@ -36,7 +36,7 @@ certificate, JSON, rainwater harvesting, roof, water supply
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -110,7 +110,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingRainHarvest
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `rain-harvest` certificates. -/
 def checkRainHarvest : KindCheck := .simple fun contents => do

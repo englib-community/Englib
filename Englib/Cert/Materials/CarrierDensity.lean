@@ -38,7 +38,7 @@ certificate, JSON, semiconductor, doping, carrier density
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -117,7 +117,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsCarrierDensity
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `carrier-density` certificates. -/
 def checkCarrierDensity : KindCheck := .simple fun contents => do

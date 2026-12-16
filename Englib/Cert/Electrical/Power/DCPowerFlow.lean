@@ -54,7 +54,7 @@ certificate, power flow, DC approximation, line limits, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -359,7 +359,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalPowerDCPowerFlow
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dc-power-flow` certificates. -/
 def checkDcPowerFlow : KindCheck := .custom fun kind contents report => do

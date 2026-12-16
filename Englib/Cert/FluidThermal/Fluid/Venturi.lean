@@ -40,7 +40,7 @@ certificate, JSON, venturi, orifice plate, flow measurement
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -163,7 +163,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalFluidVenturi
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `venturi-flow` certificates. -/
 def checkVenturi : KindCheck := .simple fun contents => do

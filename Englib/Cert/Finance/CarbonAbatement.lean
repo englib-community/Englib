@@ -37,7 +37,7 @@ certificate, JSON, carbon price, abatement cost
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,7 +106,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceCarbonAbatement
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `carbon-abatement` certificates. -/
 def checkCarbonAbatement : KindCheck := .simple fun contents => do

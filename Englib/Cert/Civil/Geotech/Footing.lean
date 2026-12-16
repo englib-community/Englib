@@ -38,7 +38,7 @@ certificate, JSON, footing, soil
 
 @[expose] public section
 
-open Lean Finset
+open Englib.Run Finset
 
 namespace Englib.Cert
 
@@ -147,7 +147,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilGeotechFooting
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `footing` certificates. -/
 def checkFooting : KindCheck := .custom fun kind contents report => do

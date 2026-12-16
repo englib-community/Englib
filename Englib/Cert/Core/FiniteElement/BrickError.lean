@@ -61,7 +61,7 @@ certificate, JSON, finite elements, error bound, a posteriori, Prager–Synge, 3
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -266,7 +266,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreBrickError
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `brick-error` certificates. -/
 def checkBrickError : KindCheck := .simple fun contents => do

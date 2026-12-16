@@ -43,7 +43,7 @@ certificate, JSON, mistake-proofing, poka-yoke, connector, keying
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -179,7 +179,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeMixUps
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `mix-ups` certificates. -/
 def checkMixUps : KindCheck := .simple fun contents => do

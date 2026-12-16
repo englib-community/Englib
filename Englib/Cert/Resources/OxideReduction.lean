@@ -37,7 +37,7 @@ certificate, JSON, Ellingham diagram, Gibbs energy, reduction
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,7 +106,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesOxideReduction
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `oxide-reduction` certificates. -/
 def checkOxideReduction : KindCheck := .simple fun contents => do

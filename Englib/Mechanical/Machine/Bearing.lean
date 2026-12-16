@@ -5,7 +5,9 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Mechanical.Machine.Bearing.Defs
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -83,6 +85,11 @@ theorem damage_eq {ι : Type} [Fintype ι] {C Q : K} {p : ℕ} {N P : ι → K}
 theorem life_anti [LinearOrder K] [IsStrictOrderedRing K] {C P Q : K} (p : ℕ) (hC : 0 ≤ C)
     (hP : 0 < P) (h : P ≤ Q) : life C p Q ≤ life C p P :=
   pow_le_pow_left₀ (div_nonneg hC (hP.le.trans h)) (div_le_div_of_nonneg_left hC hP h) p
+
+/-- The checker's damage (`damageQ`, over `ℚ` without Mathlib) is `damage`. -/
+theorem damageQ_eq {n : ℕ} (C : ℚ) (p : ℕ) (N P : Fin n → ℚ) :
+    damageQ C p N P = damage C p N P := by
+  simp [damageQ, damage, lifeQ, life, Fin.sum_ofFn]
 
 end Bearing
 

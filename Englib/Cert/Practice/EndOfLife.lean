@@ -38,7 +38,7 @@ certificate, JSON, end of life, recycling, design for recycling
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -166,7 +166,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeEndOfLife
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `end-of-life` certificates. -/
 def checkEndOfLife : KindCheck := .simple fun contents => do

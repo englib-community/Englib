@@ -48,7 +48,7 @@ certificate, JSON, GD&T, feature control frame, datum, drawing rules
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -194,7 +194,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingFeatureControl
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `feature-control` certificates. -/
 def checkFeatureControl : KindCheck := .custom fun kind contents report => do

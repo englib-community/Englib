@@ -44,7 +44,7 @@ certificate, JSON, plastic collapse, limit analysis, load factor
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -166,7 +166,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CorePlasticCollapse
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `plastic-collapse` certificates. -/
 def checkPlasticCollapse : KindCheck := .simple fun contents => do

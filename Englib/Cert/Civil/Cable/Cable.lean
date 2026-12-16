@@ -36,7 +36,7 @@ certificate, JSON, cable
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilCableCable
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `cable` certificates. -/
 def checkCable : KindCheck := .custom fun kind contents report => do

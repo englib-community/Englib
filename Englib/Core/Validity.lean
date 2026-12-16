@@ -5,8 +5,6 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Mathlib.Data.Rat.Defs
-public import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Range of validity
@@ -51,13 +49,13 @@ namespace Englib
 namespace Validity
 
 /-- Named parameters. -/
-abbrev Point := List (String × ℚ)
+abbrev Point := List (String × Rat)
 
 /-- Parameter `n` with value `v` lies between two tests. -/
-def Between (tests : List Point) (n : String) (v : ℚ) : Prop :=
+def Between (tests : List Point) (n : String) (v : Rat) : Prop :=
   (∃ t ∈ tests, ∃ x ∈ t, x.1 = n ∧ x.2 ≤ v) ∧ ∃ t ∈ tests, ∃ x ∈ t, x.1 = n ∧ v ≤ x.2
 
-instance (tests : List Point) (n : String) (v : ℚ) : Decidable (Between tests n v) := by
+instance (tests : List Point) (n : String) (v : Rat) : Decidable (Between tests n v) := by
   unfold Between; infer_instance
 
 /-- **In range**: the application has parameters, each between two tests, and
@@ -69,18 +67,18 @@ instance (tests : List Point) (a : Point) : Decidable (InHull tests a) := by
   unfold InHull; infer_instance
 
 /-- Below every test: refused. -/
-theorem not_inHull_of_lt {tests : List Point} {a : Point} {x : String × ℚ} (hx : x ∈ a)
+theorem not_inHull_of_lt {tests : List Point} {a : Point} {x : String × Rat} (hx : x ∈ a)
     (h : ∀ t ∈ tests, ∀ y ∈ t, y.1 = x.1 → x.2 < y.2) : ¬ InHull tests a := by
   intro ha
   obtain ⟨⟨t, ht, y, hy, e, hle⟩, -⟩ := ha.2.1 x hx
-  exact absurd hle (not_le.mpr (h t ht y hy e))
+  exact absurd hle (Rat.not_le.mpr (h t ht y hy e))
 
 /-- Above every test: refused. -/
-theorem not_inHull_of_gt {tests : List Point} {a : Point} {x : String × ℚ} (hx : x ∈ a)
+theorem not_inHull_of_gt {tests : List Point} {a : Point} {x : String × Rat} (hx : x ∈ a)
     (h : ∀ t ∈ tests, ∀ y ∈ t, y.1 = x.1 → y.2 < x.2) : ¬ InHull tests a := by
   intro ha
   obtain ⟨-, t, ht, y, hy, e, hle⟩ := ha.2.1 x hx
-  exact absurd hle (not_le.mpr (h t ht y hy e))
+  exact absurd hle (Rat.not_le.mpr (h t ht y hy e))
 
 /-- Tests without parameters define no range: refused. -/
 theorem not_inHull_of_no_parameters {tests : List Point} (h : ∀ t ∈ tests, t = []) (a : Point) :
@@ -96,26 +94,26 @@ end Validity
 /-- A model with a range of validity. -/
 structure ValidatedModel (X : Type) where
   /-- The formula. Use `predict`, which asks for the range. -/
-  formula : X → ℚ
+  formula : X → Rat
   /-- The range of validity. -/
   Valid : X → Prop
   /-- Largest relative overprediction inside the range: the real value is at
   least `formula x * (1 - error)`. -/
-  error : ℚ
+  error : Rat
 
 namespace ValidatedModel
 
 variable {X : Type} (m : ValidatedModel X)
 
 /-- **Prediction, only with a proof that `x` is in range.** -/
-def predict (x : X) (_ : m.Valid x) : ℚ := m.formula x
+def predict (x : X) (_ : m.Valid x) : Rat := m.formula x
 
 /-- The model is right, within its error, inside its range. Evidence. -/
-def Correct (real : X → ℚ) : Prop := ∀ x, m.Valid x → m.formula x * (1 - m.error) ≤ real x
+def Correct (real : X → Rat) : Prop := ∀ x, m.Valid x → m.formula x * (1 - m.error) ≤ real x
 
 /-- A prediction in range, reduced by the error, bounds the real value. -/
-theorem le_of_le {real : X → ℚ} (h : m.Correct real) {x : X} (hx : m.Valid x) {q : ℚ}
-    (hq : q ≤ m.predict x hx * (1 - m.error)) : q ≤ real x := hq.trans (h x hx)
+theorem le_of_le {real : X → Rat} (h : m.Correct real) {x : X} (hx : m.Valid x) {q : Rat}
+    (hq : q ≤ m.predict x hx * (1 - m.error)) : q ≤ real x := Rat.le_trans hq (h x hx)
 
 end ValidatedModel
 

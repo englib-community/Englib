@@ -41,7 +41,7 @@ certificate, JSON, Helmert, similarity transformation, coordinates, control poin
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -154,7 +154,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.GeomaticHelmert
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `helmert-fit` certificates. -/
 def checkHelmert : KindCheck := .simple fun contents => do

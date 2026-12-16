@@ -59,7 +59,7 @@ certificate, JSON, finite elements, error bound, a posteriori, Prager–Synge, p
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -373,7 +373,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CorePlateError
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `plate-error` certificates. -/
 def checkPlateError : KindCheck := .simple fun contents => do

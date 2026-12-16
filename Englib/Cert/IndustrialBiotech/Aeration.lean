@@ -37,7 +37,7 @@ certificate, JSON, aeration, oxygen transfer, kLa, fermenter
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -105,7 +105,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.IndustrialBiotechAeration
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `aeration` certificates. -/
 def checkAeration : KindCheck := .simple fun contents => do

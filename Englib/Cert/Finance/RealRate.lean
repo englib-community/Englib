@@ -35,7 +35,7 @@ certificate, JSON, real interest rate, inflation, Fisher
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -104,7 +104,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceRealRate
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `real-rate` certificates. -/
 def checkRealRate : KindCheck := .simple fun contents => do

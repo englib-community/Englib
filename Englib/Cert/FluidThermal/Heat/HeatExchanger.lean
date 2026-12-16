@@ -40,7 +40,7 @@ certificate, heat exchanger, range of validity, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -139,7 +139,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalHeatHeatExchanger
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `heat-exchanger` certificates. -/
 def checkHeatExchanger : KindCheck := .custom fun kind contents report => do

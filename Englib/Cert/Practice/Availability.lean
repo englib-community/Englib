@@ -36,7 +36,7 @@ certificate, JSON, availability, MTBF, MTTR, redundancy
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -204,7 +204,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeAvailability
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `availability` certificates. -/
 def checkAvailability : KindCheck := .simple fun contents => do

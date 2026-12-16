@@ -38,7 +38,7 @@ certificate, JSON, porosity, void ratio, bulk density
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -125,7 +125,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringPackingDensity
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `packing-density` certificates. -/
 def checkPackingDensity : KindCheck := .simple fun contents => do

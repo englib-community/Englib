@@ -41,7 +41,7 @@ certificate, JSON, Weibull, ceramics, brittle fracture, reliability
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -144,7 +144,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsCeramics
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `weibull-survival` certificates. -/
 def checkWeibull : KindCheck := .simple fun contents => do

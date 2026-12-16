@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Pressure.ThinVessel
+public import Englib.Mechanical.Pressure.ThinVessel.Defs
 
 /-!
 # Pressure vessel certificates (JSON)
@@ -30,8 +30,8 @@ Ends, nozzles, welds, corrosion and buckling under outer pressure are not checke
 
 ## Main statements
 
-* `Cert.VerifiedVessel.stresses_le`: **the hoop and the axial stress are at most the allowable
-  one**.
+* `Cert.VerifiedVessel.stresses_le` (in `Englib.Cert.Mechanical.Pressure.ThinVessel.Meaning`): **the
+  hoop and the axial stress are at most the allowable one**.
 
 ## Tags
 
@@ -40,7 +40,7 @@ certificate, JSON, pressure vessel, pipe, hoop stress
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -65,16 +65,11 @@ structure VerifiedVessel where
   /-- The vessel. -/
   v : Pressure.Vessel
   /-- Range of the theory. -/
-  ratio : ℚ
+  ratio : Rat
   /-- Allowable stress. -/
-  allow : ℚ
+  allow : Rat
   /-- **Proof** of the check. -/
   ok : v.Check ratio allow
-
-/-- **The hoop and the axial stress are at most the allowable one.** -/
-theorem VerifiedVessel.stresses_le (V : VerifiedVessel) :
-    V.v.hoop ≤ V.allow ∧ V.v.axial ≤ V.allow :=
-  V.v.stresses_le V.ok
 
 /-- Validate a raw `vessel` certificate. -/
 def verifyVessel (c : VesselLit) : Except String VerifiedVessel := do
@@ -108,7 +103,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalPressureThinVessel
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `vessel` certificates. -/
 def checkVessel : KindCheck := .simple fun contents => do

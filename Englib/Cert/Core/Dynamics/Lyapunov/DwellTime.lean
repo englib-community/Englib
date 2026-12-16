@@ -43,7 +43,7 @@ certificate, dwell time, switched system, multiple Lyapunov functions, JSON
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -213,7 +213,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreDynamicsLyapunovDwellTime
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dlti-dwell-time` certificates. -/
 def checkDltiDwellTime : KindCheck := .custom fun kind contents report => do

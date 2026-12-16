@@ -46,7 +46,7 @@ certificate, JSON, water, steam, IAPWS-IF97
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -175,7 +175,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreWater
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `water` certificates. -/
 def checkWater : KindCheck := .simple fun contents => do

@@ -38,7 +38,7 @@ certificate, JSON, engine efficiency, specific fuel consumption
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -110,7 +110,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AutomotiveEngineEfficiency
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `engine-efficiency` certificates. -/
 def checkEngineEfficiency : KindCheck := .simple fun contents => do

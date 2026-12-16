@@ -46,7 +46,7 @@ certificate, feedback linearization, nonlinear control, JSON
 
 @[expose] public section
 
-open Lean Matrix Englib.StateSpace Englib.MvPoly
+open Englib.Run Matrix Englib.StateSpace Englib.MvPoly
 
 namespace Englib.Cert
 
@@ -269,7 +269,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlFeedbackLinearization
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `feedback-linearization` certificates. -/
 def checkFeedbackLinearization : KindCheck := .simple fun contents => do

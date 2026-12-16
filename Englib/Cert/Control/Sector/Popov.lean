@@ -34,7 +34,7 @@ certificate, Lur'e system, Popov criterion, sector nonlinearity, continuous time
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -195,7 +195,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlSectorPopov
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `ctlti-popov` certificates. -/
 def checkCtltiPopov : KindCheck := .custom fun kind contents report => do

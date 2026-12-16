@@ -36,7 +36,7 @@ certificate, JSON, sterile insect technique, biological control, release ratio
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -107,7 +107,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBiotechSterileInsect
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `sterile-release` certificates. -/
 def checkSterileRelease : KindCheck := .simple fun contents => do

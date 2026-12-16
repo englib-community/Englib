@@ -38,7 +38,7 @@ certificate, JSON, bioprinting, wall shear, nozzle
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -130,7 +130,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BiomedicalBioprintShear
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `bioprint-shear` certificates. -/
 def checkBioprintShear : KindCheck := .simple fun contents => do

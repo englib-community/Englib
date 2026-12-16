@@ -37,7 +37,7 @@ certificate, JSON, stretchable electronics, wearable, resistance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsStretchResistance
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `stretch-resistance` certificates. -/
 def checkStretchResistance : KindCheck := .simple fun contents => do

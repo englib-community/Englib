@@ -37,7 +37,7 @@ certificate, JSON, infusion, dose
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -124,7 +124,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BiomedicalInfusion
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `infusion-dose` certificates. -/
 def checkInfusion : KindCheck := .simple fun contents => do

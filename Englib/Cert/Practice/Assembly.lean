@@ -42,7 +42,7 @@ certificate, JSON, assembly order, maintenance, disassembly
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -283,7 +283,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeAssembly
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `assembly` certificates. -/
 def checkAssembly : KindCheck := .simple fun contents => do

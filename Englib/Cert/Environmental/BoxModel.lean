@@ -36,7 +36,7 @@ certificate, JSON, box model, air quality, mixing height
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -123,7 +123,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBoxModel
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `box-model` certificates. -/
 def checkBoxModel : KindCheck := .simple fun contents => do

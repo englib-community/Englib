@@ -46,7 +46,7 @@ certificate, JSON, reliability, fault tree, probability of failure, risk
 
 @[expose] public section
 
-open Lean MeasureTheory ProbabilityTheory
+open Englib.Run MeasureTheory ProbabilityTheory
 
 namespace Englib.Cert
 
@@ -180,7 +180,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreReliabilityFaultTree
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `fault-tree` certificates. -/
 def checkFaultTree : KindCheck := .simple fun contents => do

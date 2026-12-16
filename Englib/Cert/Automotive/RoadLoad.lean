@@ -38,7 +38,7 @@ certificate, JSON, road load, top speed, power at the wheels
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -124,7 +124,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AutomotiveRoadLoad
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `road-power` certificates. -/
 def checkRoadPower : KindCheck := .simple fun contents => do

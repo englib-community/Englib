@@ -47,7 +47,7 @@ certificate, JSON, one-line diagram, protection, radial network
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -255,7 +255,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalPowerCircuitTopology
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `circuit-topology` certificates. -/
 def checkCircuitTopology : KindCheck := .custom fun kind contents report => do

@@ -43,7 +43,7 @@ certificate, vibration, decay rate, damping, JSON
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -165,7 +165,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalVibrationDecay
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `vibration-decay` certificates. -/
 def checkVibrationDecay : KindCheck := .custom fun kind contents report => do

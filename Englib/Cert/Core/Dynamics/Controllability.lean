@@ -46,7 +46,7 @@ certificate, JSON, controllability, observability, state space
 
 @[expose] public section
 
-open Lean Matrix Finset
+open Englib.Run Matrix Finset
 
 namespace Englib.Cert
 
@@ -729,7 +729,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreDynamicsControllability
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `controllability` certificates. -/
 def checkControllability : KindCheck := .simple fun contents => do

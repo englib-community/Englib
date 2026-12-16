@@ -38,7 +38,7 @@ certificate, JSON, Coulomb blockade, single-electron transistor, charging energy
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -109,7 +109,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyCoulombBlockade
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `coulomb-blockade` certificates. -/
 def checkCoulombBlockade : KindCheck := .simple fun contents => do

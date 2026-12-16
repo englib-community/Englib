@@ -36,7 +36,7 @@ certificate, JSON, Erlang B, call centre, telephone lines
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -109,7 +109,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsErlangB
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `erlang` certificates. -/
 def checkErlang : KindCheck := .simple fun contents => do

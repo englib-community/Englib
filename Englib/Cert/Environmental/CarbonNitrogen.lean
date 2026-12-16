@@ -37,7 +37,7 @@ certificate, JSON, compost, carbon to nitrogen ratio, blending
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -137,7 +137,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalCarbonNitrogen
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `carbon-nitrogen` certificates. -/
 def checkCarbonNitrogen : KindCheck := .simple fun contents => do

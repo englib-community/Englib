@@ -38,7 +38,7 @@ certificate, JSON, ALOHA, random access, throughput
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsAlohaThroughput
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `aloha-throughput` certificates. -/
 def checkAlohaThroughput : KindCheck := .simple fun contents => do

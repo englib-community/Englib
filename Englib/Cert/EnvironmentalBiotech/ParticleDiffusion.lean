@@ -41,7 +41,7 @@ certificate, JSON, Stokes-Einstein, diffusion, nanoparticle
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -134,7 +134,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBiotechParticleDiffusion
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `particle-diffusion` certificates. -/
 def checkParticleDiffusion : KindCheck := .simple fun contents => do

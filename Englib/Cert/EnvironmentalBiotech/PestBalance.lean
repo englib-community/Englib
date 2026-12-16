@@ -38,7 +38,7 @@ certificate, JSON, biological control, Lotka-Volterra, predator-prey
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -121,7 +121,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBiotechPestBalance
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `pest-balance` certificates. -/
 def checkPestBalance : KindCheck := .simple fun contents => do

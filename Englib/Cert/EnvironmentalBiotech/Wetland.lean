@@ -38,7 +38,7 @@ certificate, JSON, constructed wetland, first-order removal, wastewater
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -128,7 +128,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBiotechWetland
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `wetland-outflow` certificates. -/
 def checkWetlandOutflow : KindCheck := .simple fun contents => do

@@ -36,7 +36,7 @@ certificate, JSON, cost index, escalation, budget
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingCostIndex
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `cost-index` certificates. -/
 def checkCostIndex : KindCheck := .simple fun contents => do

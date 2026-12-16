@@ -45,7 +45,7 @@ certificate, cross-section, second moment of area, JSON
 
 @[expose] public section
 
-open Finset Lean
+open Finset Englib.Run
 
 namespace Englib.Cert
 
@@ -281,7 +281,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreStructurePolygonSection
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `polygon-section` certificates. -/
 def checkPolygonSection : KindCheck := .simple fun contents => do

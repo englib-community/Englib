@@ -39,7 +39,7 @@ certificate, JSON, bond, yield, present value
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -121,7 +121,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceBond
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `bond-price` certificates. -/
 def checkBond : KindCheck := .simple fun contents => do

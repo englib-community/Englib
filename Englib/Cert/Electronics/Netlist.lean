@@ -47,7 +47,7 @@ certificate, JSON, logic, schematic, netlist, truth table
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -551,7 +551,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsNetlist
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `logic-schematic` certificates. -/
 def checkLogicSchematic : KindCheck := .custom fun kind contents report => do

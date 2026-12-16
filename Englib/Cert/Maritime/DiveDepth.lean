@@ -35,7 +35,7 @@ certificate, JSON, submersible, pressure hull, diving depth
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -109,7 +109,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimeDiveDepth
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dive-depth` certificates. -/
 def checkDiveDepth : KindCheck := .simple fun contents => do

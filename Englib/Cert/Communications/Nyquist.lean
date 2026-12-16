@@ -37,7 +37,7 @@ certificate, JSON, Nyquist, bandwidth, bit rate
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -103,7 +103,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsNyquist
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `nyquist-rate` certificates. -/
 def checkNyquist : KindCheck := .simple fun contents => do

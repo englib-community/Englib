@@ -45,7 +45,7 @@ certificate, servo, position control, following error, JSON
 
 @[expose] public section
 
-open Lean Matrix Englib.StateSpace
+open Englib.Run Matrix Englib.StateSpace
 
 namespace Englib.Cert
 
@@ -179,7 +179,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlServo
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `servo-tracking` certificates. -/
 def checkServoTracking : KindCheck := .simple fun contents => do

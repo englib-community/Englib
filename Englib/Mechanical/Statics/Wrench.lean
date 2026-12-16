@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.RatAbs
+public import Englib.Mechanical.Statics.Wrench.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -91,15 +93,6 @@ theorem cross3_sum_right {ι : Type} (s : Finset ι) (a : Fin 3 → K) (b : ι �
   funext i
   fin_cases i <;> simp [cross3, Finset.sum_apply, Finset.mul_sum, Finset.sum_sub_distrib]
 
-/-- A force and a moment acting at a point. -/
-structure Wrench (K : Type) where
-  /-- Point of application. -/
-  point : Fin 3 → K
-  /-- Force. -/
-  force : Fin 3 → K
-  /-- Moment (couple). -/
-  moment : Fin 3 → K
-
 variable {n : ℕ}
 
 /-- Resultant force `Σ F`. -/
@@ -172,5 +165,31 @@ theorem Balanced.momentAbout_eq_zero {ws : Fin n → Wrench K} (h : Balanced 0 0
   exact abs_nonpos_iff.1 this
 
 end Order
+
+namespace Wrench
+
+/-- The checker's cross product is `cross3`. -/
+theorem cross3Q_eq (a b : Fin 3 → ℚ) (k : Fin 3) : cross3Q a b k = cross3 a b k := by
+  fin_cases k <;> rfl
+
+/-- The checker's resultant is `resultant`. -/
+theorem resultantQ_eq {n : ℕ} (ws : Fin n → Wrench ℚ) (k : Fin 3) :
+    resultantQ ws k = resultant ws k := by
+  simp [resultantQ, resultant, Fin.sum_ofFn, Finset.sum_apply]
+
+/-- The checker's moment is `momentAbout`. -/
+theorem momentAboutQ_eq {n : ℕ} (A : Fin 3 → ℚ) (ws : Fin n → Wrench ℚ) (k : Fin 3) :
+    momentAboutQ A ws k = momentAbout A ws k := by
+  simp only [momentAboutQ, momentAbout, Fin.sum_ofFn, Finset.sum_apply, Pi.add_apply,
+    cross3Q_eq]
+  rfl
+
+/-- The checker's check (`BalancedQ`, over `ℚ` without Mathlib) is `Balanced`. -/
+theorem balancedQ_iff {n : ℕ} (τF τM : ℚ) (ws : Fin n → Wrench ℚ) :
+    BalancedQ τF τM ws ↔ Balanced τF τM ws := by
+  simp only [BalancedQ, Balanced, Rat.abs_eq_abs, resultantQ_eq, momentAboutQ_eq]
+  rfl
+
+end Wrench
 
 end Englib

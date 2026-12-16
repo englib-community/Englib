@@ -37,7 +37,7 @@ certificate, JSON, metrology, thermal expansion, gauge
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -118,7 +118,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingGaugeTemperature
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `gauge-temperature` certificates. -/
 def checkGaugeTemperature : KindCheck := .simple fun contents => do

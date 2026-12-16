@@ -38,7 +38,7 @@ certificate, JSON, biomechanics, lever, muscle force, joint force
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -116,7 +116,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BiomedicalMuscle
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `muscle-force` certificates. -/
 def checkMuscle : KindCheck := .simple fun contents => do

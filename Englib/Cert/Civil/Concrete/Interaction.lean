@@ -44,7 +44,7 @@ certificate, reinforced concrete, interaction diagram, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -268,7 +268,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilConcreteInteraction
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `rc-interaction` certificates. -/
 def checkRcInteraction : KindCheck := .simple fun contents => do

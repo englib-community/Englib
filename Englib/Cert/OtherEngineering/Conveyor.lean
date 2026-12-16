@@ -35,7 +35,7 @@ certificate, JSON, conveyor, bulk material
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -99,7 +99,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringConveyor
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `conveyor` certificates. -/
 def checkConveyor : KindCheck := .simple fun contents => do

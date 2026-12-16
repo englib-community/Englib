@@ -36,7 +36,7 @@ certificate, JSON, spacecraft, battery, eclipse
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -115,7 +115,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AerospaceEclipseBattery
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `eclipse-battery` certificates. -/
 def checkEclipseBattery : KindCheck := .simple fun contents => do

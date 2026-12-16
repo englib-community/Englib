@@ -36,7 +36,7 @@ certificate, JSON, field capacity, farm machinery, agricultural engineering
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -109,7 +109,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringFieldCapacity
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `field-capacity` certificates. -/
 def checkFieldCapacity : KindCheck := .simple fun contents => do

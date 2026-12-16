@@ -1,0 +1,92 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Cert.Basic
+public import Englib.Cert.Fields
+public import Englib.Cert.Sha256
+
+/-!
+# The command-line checker's driver
+
+What `englib-check` does with its arguments, for a given list of certificate kinds: read each
+file, refuse a top-level field its kind does not know, check it with its kind's handler and
+print one verdict per file (one JSON line with `--json`; with `--report`, also the SHA-256 of the
+file, the versions and the function and type the verdict rests on). `Englib.Cert.Check` runs it
+with every kind; the light program (`CheckLight.lean`) with the kinds whose code imports no
+Mathlib. The driver itself imports no Mathlib.
+-/
+
+@[expose] public section
+
+namespace Englib.Cert.Driver
+
+open Englib.Run Englib.Cert
+
+/-- A handler for a kind that is not in the list given to `run` (`requirements`, which checks
+the certificates it points to, and `truss-equilibrium`): the file's path and contents, and how
+to report. -/
+abbrev Special := String → String → Report → IO Unit
+
+/-- Check the certificate files named in `args` with the handlers of `kinds` (then `special`) and
+print one verdict per file. `usage` is printed for `--help` or no file. Returns the exit status:
+`0` all verified, `1` at least one rejected, `2` usage or I/O error. -/
+def run (kinds : List KindEntry) (special : String → Option Special) (usage : String)
+    (args : List String) : IO UInt32 := do
+  if args.isEmpty || args.contains "--help" || args.contains "-h" then
+    IO.eprintln usage
+    return 2
+  let full := args.contains "--report"
+  let json := args.contains "--json" || full
+  let files := args.filter fun a => a != "--json" && a != "--report"
+  let commit ← IO.getEnv "ENGLIB_COMMIT"
+  if files.isEmpty then
+    IO.eprintln usage
+    return 2
+  let failed ← IO.mkRef false
+  for path in files do
+    let contents ← try IO.FS.readFile path catch e => do
+      IO.eprintln s!"englib-check: cannot read {path}: {e}"
+      return 2
+    let report : Report := fun ok fields text => do
+      unless ok do failed.set true
+      if json then
+        let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
+        let k := (certKind contents).toOption.getD "truss-equilibrium"
+        let g := kindGuarantees.lookup k
+        let extra : List (String × Json) := if full then
+            [("sha256", toJson (Sha256.hex contents.toUTF8)), ("englib", toJson englibVersion),
+              ("commit", toJson commit), ("lean", toJson Lean.versionString),
+              ("verifier", toJson (g.map (·.1))), ("guarantee", toJson (g.map (·.2)))]
+          else []
+        IO.println <| Json.compress <|
+          Json.mkObj ([("file", toJson path), ("ok", toJson ok), ("summary", toJson summary)] ++
+            fields ++ extra)
+      else
+        IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
+    let kind := (certKind contents).toOption.getD "truss-equilibrium"
+    if let some f := unknownField kind contents then
+      let e := s!"unknown field \"{f}\" for kind {kind} (check its spelling; the accepted \
+        fields are in schemas/)"
+      report false [("kind", kind), ("error", e)] s!": {e}"
+      continue
+    match (kinds.find? (·.kind == kind)).map (·.check), special kind with
+    | some (KindCheck.simple f), _ =>
+      match f contents with
+      | .ok (verdict, msg, evidence) =>
+        report true [("kind", kind), ("verdict", verdict),
+          ("evidenceNeeded", toJson evidence)]
+          (msg ++ s!"evidence still needed: {evidence})")
+      | .error e =>
+        report false [("kind", kind), ("error", e)] s!": {e}"
+    | some (KindCheck.custom f), _ => f kind contents report
+    | none, some g => g path contents report
+    | none, none =>
+      report false [("kind", kind), ("error", s!"unknown certificate kind {kind}")]
+        s!": unknown certificate kind {kind}"
+  return if (← failed.get) then 1 else 0
+
+end Englib.Cert.Driver

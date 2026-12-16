@@ -51,7 +51,7 @@ certificate, JSON, power flow, existence, uniqueness
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -231,7 +231,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalPowerPowerFlow
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `ac-power-flow` certificates. -/
 def checkPowerFlow : KindCheck := .custom fun kind contents report => do

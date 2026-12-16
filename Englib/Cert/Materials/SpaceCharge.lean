@@ -37,7 +37,7 @@ certificate, JSON, space-charge-limited current, mobility, thin film
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -118,7 +118,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsSpaceCharge
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `space-charge` certificates. -/
 def checkSpaceCharge : KindCheck := .simple fun contents => do

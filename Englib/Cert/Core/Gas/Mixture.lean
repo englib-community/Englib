@@ -40,7 +40,7 @@ certificate, JSON, ideal gas, heating, entropy, NASA polynomials
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -268,7 +268,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreGasMixture
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `gas-heating` certificates. -/
 def checkGasHeating : KindCheck := .simple fun contents => do

@@ -1,0 +1,69 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+import Lean.Data.Json
+import Englib.Run.Json
+import Englib.Run.Deriving
+
+/-!
+# Tests: the checker's JSON behaves as Lean's
+
+`Englib.Run.Json` is a copy of Lean's JSON that imports no `Lean`, so that the checker stays
+small. A certificate must get the same answer from it as from Lean's: the same values, the same
+refusals of malformed files with the same messages, and the same messages from derived decoders.
+CI also compares the two on every example certificate (through the checker's output).
+-/
+
+/-- Lean's and Englib's parsers agree on `s`: the same compact text, or the same error. -/
+def sameParse (s : String) : Bool :=
+  match Lean.Json.parse s, Englib.Run.Json.parse s with
+  | .ok a, .ok b => a.compress == b.compress && a.pretty == b.pretty
+  | .error e, .error e' => e == e'
+  | _, _ => false
+
+-- Well formed: numbers in every notation, escapes, surrogate pairs, nesting, white space.
+#guard sameParse "{\"a\": [1, -2.50, 3e2, 4E-3, -0.0, 1.5e+3], \"b\": {\"c\": null}}"
+#guard sameParse "\"tab\\t quote\\\" slash\\/ \\u00e9 \\ud83d\\ude00\""
+#guard sameParse " \n\t[true, false, null, \"\", {}, []] \r\n"
+#guard sameParse "123456789012345678901234567890.123456789"
+-- Malformed: each refused with the same message.
+#guard ["", "{", "[1,]", "{\"a\": 1, \"a\": 2}", "01", "1.", "-", "\"\\u12\"", "1e", "[1 2]",
+  "{\"a\" 1}", "tru", "nul", "\"abc", "1e100001", "[1] x", "{\"a\":}"].all sameParse
+
+/-- A structure decoded the derived way, with an optional field and a nested one. -/
+structure Inner where
+  /-- A number. -/
+  n : Nat
+  deriving Englib.Run.FromJson, Englib.Run.ToJson, Lean.FromJson, Lean.ToJson
+
+/-- A structure decoded the derived way. -/
+structure Outer where
+  /-- A string. -/
+  name : String
+  /-- An optional integer. -/
+  k : Option Int
+  /-- A nested structure. -/
+  inner : Array Inner
+  deriving Englib.Run.FromJson, Englib.Run.ToJson, Lean.FromJson, Lean.ToJson
+
+/-- Lean's and Englib's derived decoders agree on `s`: the same value, or the same error. -/
+def sameDecode (s : String) : Bool :=
+  match (Lean.Json.parse s >>= Lean.fromJson? (α := Outer)),
+      (Englib.Run.Json.parse s >>= Englib.Run.fromJson? (α := Outer)) with
+  | .ok a, .ok b => (Lean.toJson a).compress == (Englib.Run.toJson b).compress
+  | .error e, .error e' => e == e'
+  | _, _ => false
+
+#guard sameDecode "{\"name\": \"x\", \"inner\": [{\"n\": 1}, {\"n\": 2}]}"
+#guard sameDecode "{\"name\": \"x\", \"k\": -3, \"inner\": []}"
+#guard sameDecode "{\"name\": \"x\", \"k\": null, \"inner\": []}"
+-- Errors: a missing field, a wrong type, a nested error, a non-integer, a non-object.
+#guard ["{\"inner\": []}", "{\"name\": 1, \"inner\": []}",
+  "{\"name\": \"x\", \"inner\": [{\"n\": -1}]}", "{\"name\": \"x\", \"k\": 1.5, \"inner\": []}",
+  "{\"name\": \"x\", \"inner\": [{\"n\": 90.0}]}", "[]", "{\"name\": \"x\", \"inner\": {}}"].all
+  sameDecode
+-- The messages a certificate's author sees.
+#guard (Englib.Run.Json.parse "{\"name\": 1, \"inner\": []}" >>=
+  Englib.Run.fromJson? (α := Outer)) matches .error "Outer.name: String expected"

@@ -37,7 +37,7 @@ certificate, JSON, critical path
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -123,7 +123,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingSchedule
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `schedule` certificates. -/
 def checkSchedule : KindCheck := .custom fun kind contents report => do

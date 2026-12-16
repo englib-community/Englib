@@ -38,7 +38,7 @@ certificate, JSON, lightweight design, material choice, stiffness
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -119,7 +119,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AutomotiveTieMass
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `stiff-tie-mass` certificates. -/
 def checkTieMass : KindCheck := .simple fun contents => do

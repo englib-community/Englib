@@ -22,7 +22,7 @@ Exit status: 0 if every certificate passes, 1 if one fails, 2 for a kind it does
 `scripts/englib-check` for those).
 -/
 
-open Lean Englib Englib.Cert
+open Englib.Run Englib Englib.Cert
 
 /-- The result of one certificate: passed, the message, and the kind. -/
 def checkOne (contents : String) : Bool × String × String :=

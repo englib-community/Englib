@@ -43,7 +43,7 @@ certificate, JSON, voltage divider, tolerance, worst case
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -216,12 +216,12 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsDivider
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `divider` certificates. -/
 def checkDivider : KindCheck := .simple fun contents => do
   let V ← verifyDividerJson contents
-  let note ← match Lean.Json.parse contents >>= Lean.FromJson.fromJson? with
+  let note ← match Json.parse contents >>= fromJson? with
     | .ok (c : DividerLit) => dividerSeriesNote c
     | .error e => throw e
   pure ("within-window",

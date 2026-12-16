@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.Trig.Defs
 public import Englib.Core.FixedPoint
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -73,12 +74,6 @@ open Finset
 namespace Englib
 
 namespace TrigBounds
-
-/-- A fraction below `π`: `3.14159265358979323846` (Mathlib `Real.pi_gt_d20`). -/
-def piLo : ℚ := 314159265358979323846 / 10 ^ 20
-
-/-- A fraction above `π`: `3.14159265358979323847` (Mathlib `Real.pi_lt_d20`). -/
-def piHi : ℚ := 314159265358979323847 / 10 ^ 20
 
 /-- **`piLo < π`.** -/
 theorem piLo_lt : (piLo : ℝ) < Real.pi := by

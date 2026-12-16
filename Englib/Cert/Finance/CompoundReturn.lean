@@ -36,7 +36,7 @@ certificate, JSON, compound return, investment, performance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceCompoundReturn
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `compound-return` certificates. -/
 def checkCompoundReturn : KindCheck := .simple fun contents => do

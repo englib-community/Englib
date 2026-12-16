@@ -37,7 +37,7 @@ certificate, JSON, lighting, lumen method, illuminance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -131,7 +131,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingLightingCount
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `lighting-count` certificates. -/
 def checkLightingCount : KindCheck := .simple fun contents => do

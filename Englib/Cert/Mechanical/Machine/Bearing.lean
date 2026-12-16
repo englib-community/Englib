@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Machine.Bearing
+public import Englib.Mechanical.Machine.Bearing.Defs
 
 /-!
 # Bearing certificates (JSON)
@@ -30,8 +30,8 @@ earlier.
 
 ## Main statements
 
-* `Cert.VerifiedBearing.within`: **the share of the life used is at most the limit**, also for any
-  smaller loads.
+* `Cert.VerifiedBearing.within` (in `Englib.Cert.Mechanical.Machine.Bearing.Meaning`): **the share
+  of the life used is at most the limit**, also for any smaller loads.
 
 ## Tags
 
@@ -40,7 +40,7 @@ certificate, JSON, rolling bearing, life, duty cycle
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -61,37 +61,30 @@ structure BearingLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive rating and loads, turns not negative, damage within the limit. -/
-def BearingOk {n : ℕ} (C : ℚ) (p : ℕ) (N P : Fin n → ℚ) (D : ℚ) : Prop :=
-  0 < C ∧ (∀ i, 0 ≤ N i ∧ 0 < P i) ∧ Bearing.damage C p N P ≤ D
+def BearingOk {n : Nat} (C : Rat) (p : Nat) (N P : Fin n → Rat) (D : Rat) : Prop :=
+  0 < C ∧ (∀ i, 0 ≤ N i ∧ 0 < P i) ∧ Bearing.damageQ C p N P ≤ D
 
-instance {n : ℕ} (C : ℚ) (p : ℕ) (N P : Fin n → ℚ) (D : ℚ) : Decidable (BearingOk C p N P D) := by
+instance {n : Nat} (C : Rat) (p : Nat) (N P : Fin n → Rat) (D : Rat) :
+    Decidable (BearingOk C p N P D) := by
   unfold BearingOk
   infer_instance
 
 /-- A verified bearing certificate. -/
 structure VerifiedBearing where
   /-- Number of loads. -/
-  n : ℕ
+  n : Nat
   /-- Rating. -/
-  C : ℚ
+  C : Rat
   /-- Exponent. -/
-  p : ℕ
+  p : Nat
   /-- Turns. -/
-  N : Fin n → ℚ
+  N : Fin n → Rat
   /-- Loads. -/
-  P : Fin n → ℚ
+  P : Fin n → Rat
   /-- Limit. -/
-  D : ℚ
+  D : Rat
   /-- **Proof** of the check. -/
   ok : BearingOk C p N P D
-
-/-- **The share of the life used is at most the limit**, also for any smaller loads. -/
-theorem VerifiedBearing.within (V : VerifiedBearing) {P : Fin V.n → ℚ} (h0 : ∀ i, 0 < P i)
-    (h : ∀ i, P i ≤ V.P i) : Bearing.damage V.C V.p V.N P ≤ V.D := by
-  obtain ⟨hC, hNP, hD⟩ := V.ok
-  refine le_trans (Finset.sum_le_sum fun i _ => ?_) hD
-  have hl : 0 < Bearing.life V.C V.p (V.P i) := pow_pos (div_pos hC (hNP i).2) _
-  exact div_le_div_of_nonneg_left (hNP i).1 hl (Bearing.life_anti V.p hC.le (h0 i) (h i))
 
 /-- Validate a raw `bearing` certificate. -/
 def verifyBearing (c : BearingLit) : Except String VerifiedBearing := do
@@ -104,15 +97,15 @@ def verifyBearing (c : BearingLit) : Except String VerifiedBearing := do
   let C := c.rating.toRat
   let p := c.exponent
   let D := c.maxDamage.toRat
-  let N : Fin n → ℚ := fun i => vecEntry c.turns i
-  let P : Fin n → ℚ := fun i => vecEntry c.load i
+  let N : Fin n → Rat := fun i => vecEntry c.turns i
+  let P : Fin n → Rat := fun i => vecEntry c.load i
   if h : BearingOk C p N P D then pure ⟨n, C, p, N, P, D, h⟩
   else
     unless decide (0 < C) do throw "rating: must be positive"
     for i in List.finRange n do
       unless decide (0 ≤ N i ∧ 0 < P i) do
         throw s!"load {i.val + 1}: the turns must not be negative and the load must be positive"
-    throw s!"the duty uses {showDec (100 * Bearing.damage C p N P) 1} % of the rated life, more \
+    throw s!"the duty uses {showDec (100 * Bearing.damageQ C p N P) 1} % of the rated life, more \
       than {showDec (100 * D) 1} %"
 
 /-- Parse a JSON string and `verifyBearing` it. -/
@@ -130,7 +123,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalMachineBearing
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `bearing` certificates. -/
 def checkBearing : KindCheck := .simple fun contents => do

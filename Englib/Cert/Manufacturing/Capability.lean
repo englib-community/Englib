@@ -41,7 +41,7 @@ certificate, JSON, machine capability, design for manufacture
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -198,7 +198,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingCapability
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `machines` certificates. -/
 def checkMachines : KindCheck := .simple fun contents => do

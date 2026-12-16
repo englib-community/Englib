@@ -37,7 +37,7 @@ certificate, JSON, ship stability
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -111,7 +111,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimeFloating
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `floating` certificates. -/
 def checkFloating : KindCheck := .custom fun kind contents report => do

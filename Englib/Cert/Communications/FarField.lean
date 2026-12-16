@@ -37,7 +37,7 @@ certificate, JSON, far field, Fraunhofer distance, antenna measurement
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,7 +106,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsFarField
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `far-field` certificates. -/
 def checkFarField : KindCheck := .simple fun contents => do

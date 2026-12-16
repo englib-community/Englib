@@ -40,7 +40,7 @@ certificate, JSON, crane, lifting, load chart
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -230,7 +230,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilConstructionLifts
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `lifts` certificates. -/
 def checkLifts : KindCheck := .simple fun contents => do

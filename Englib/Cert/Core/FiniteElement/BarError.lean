@@ -45,7 +45,7 @@ certificate, JSON, finite elements, error bound, a posteriori, Prager–Synge, h
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -154,7 +154,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreBarError
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `bar-error` certificates. -/
 def checkBarError : KindCheck := .simple fun contents => do

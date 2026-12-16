@@ -36,7 +36,7 @@ certificate, JSON, slope stability, infinite slope, friction angle
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -110,7 +110,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesDrySlope
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dry-slope` certificates. -/
 def checkDrySlope : KindCheck := .simple fun contents => do

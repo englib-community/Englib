@@ -41,7 +41,7 @@ certificate, JSON, radiative balance, albedo, Stefan-Boltzmann
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -139,7 +139,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalPlanetTemperature
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `planet-temperature` certificates. -/
 def checkPlanetTemperature : KindCheck := .simple fun contents => do

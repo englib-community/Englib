@@ -38,7 +38,7 @@ certificate, JSON, orbit, Hohmann transfer, delta-v
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -141,7 +141,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AerospaceTransfer
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `orbit-transfer` certificates. -/
 def checkTransfer : KindCheck := .simple fun contents => do

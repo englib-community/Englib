@@ -44,7 +44,7 @@ certificate, JSON, budget, mass budget, power budget, allocation
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -235,7 +235,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeBudget
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `budget` certificates. -/
 def checkBudget : KindCheck := .simple fun contents => do

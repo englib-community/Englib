@@ -52,3 +52,10 @@ root = "FastCheck"
 [[lean_exe]]
 name = "englib-check"
 root = "CheckCert"
+
+# The checker for the kinds whose code imports no Mathlib and no `Lean` (CheckLight.lean): a few
+# megabytes. `--gc-sections` drops the code nothing calls. It grows as checkers are made light.
+[[lean_exe]]
+name = "englib-check-light"
+root = "CheckLight"
+moreLinkArgs = ["-Wl,--gc-sections"]

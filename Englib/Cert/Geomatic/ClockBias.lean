@@ -39,7 +39,7 @@ certificate, JSON, GNSS, pseudorange, receiver clock
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.GeomaticClockBias
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `clock-bias` certificates. -/
 def checkClockBias : KindCheck := .simple fun contents => do

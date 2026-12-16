@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Machine.Tools
+public import Englib.Mechanical.Machine.Tools.Defs
 
 /-!
 # Toolkit certificates (JSON)
@@ -37,7 +37,7 @@ certificate, JSON, toolkit, spanner, hex key, assembly
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -58,7 +58,7 @@ structure ToolsLit where
   /-- The toolkit, tools written like `spanner 16` or `hex key 8`. -/
   kit : Option (Array String) := none
   /-- The most different tools the design may need. -/
-  maxTools : Option ℕ := none
+  maxTools : Option Nat := none
   /-- The fasteners. -/
   fasteners : Array FastenerLit
   deriving FromJson, ToJson, Repr
@@ -66,13 +66,13 @@ structure ToolsLit where
 /-- A verified toolkit certificate. -/
 structure VerifiedTools where
   /-- Number of fasteners. -/
-  n : ℕ
+  n : Nat
   /-- The tool each needs. -/
   need : Fin n → String
   /-- The kit. -/
   kit : List String
   /-- The most different tools allowed. -/
-  most : ℕ
+  most : Nat
   /-- **Proof** of the check. -/
   ok : Tools.Check need kit most
   /-- The raw fasteners, for the report. -/
@@ -82,14 +82,14 @@ structure VerifiedTools where
 
 /-- **Every fastener can be turned with a tool from the kit.** -/
 theorem VerifiedTools.in_kit (V : VerifiedTools) (i : Fin V.n) : V.need i ∈ V.kit :=
-  Tools.in_kit V.ok i
+  V.ok.1 i
 
 /-- **The design needs at most `most` different tools.** -/
 theorem VerifiedTools.few_tools (V : VerifiedTools) :
-    ((List.finRange V.n).map V.need).dedup.length ≤ V.most := Tools.few_tools V.ok
+    ((List.finRange V.n).map V.need).eraseDups.length ≤ V.most := V.ok.2
 
 /-- How many fastener names a message lists for one tool. -/
-def toolsShown : ℕ := 3
+def toolsShown : Nat := 3
 
 /-- Names in words, at most `toolsShown` of them. -/
 def namesText (xs : List String) : String :=
@@ -181,7 +181,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalMachineTools
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `tools` certificates. -/
 def checkTools : KindCheck := .simple fun contents => do

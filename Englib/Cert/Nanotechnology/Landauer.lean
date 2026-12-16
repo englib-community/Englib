@@ -38,7 +38,7 @@ certificate, JSON, Landauer, quantum conductance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -114,7 +114,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyLandauer
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `landauer` certificates. -/
 def checkLandauer : KindCheck := .simple fun contents => do

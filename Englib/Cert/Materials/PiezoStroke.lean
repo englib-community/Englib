@@ -37,7 +37,7 @@ certificate, JSON, piezoelectric, actuator, stack
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -114,7 +114,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsPiezoStroke
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `piezo-stroke` certificates. -/
 def checkPiezoStroke : KindCheck := .simple fun contents => do

@@ -47,7 +47,7 @@ certificate, LQR, optimal control, optimality gap, JSON
 
 @[expose] public section
 
-open Lean Matrix Englib.StateSpace
+open Englib.Run Matrix Englib.StateSpace
 
 namespace Englib.Cert
 
@@ -202,7 +202,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlLQR
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dlti-lqr` certificates. -/
 def checkDltiLqr : KindCheck := .simple fun contents => do

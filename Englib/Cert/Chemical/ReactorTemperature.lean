@@ -40,7 +40,7 @@ certificate, JSON, reactor, heat balance, cooling
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -132,7 +132,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ChemicalReactorTemperature
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `reactor-temperature` certificates. -/
 def checkReactorTemperature : KindCheck := .simple fun contents => do

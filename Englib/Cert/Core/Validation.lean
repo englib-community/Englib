@@ -55,7 +55,7 @@ certificate, JSON, validation metric, area metric, probability box, ASME V&V 20
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -296,7 +296,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreValidation
 
-open Lean Englib.Cert Englib.AreaMetric
+open Englib.Run Englib.Cert Englib.AreaMetric
 
 /-- Checks `area-metric` certificates. -/
 def checkAreaMetric : KindCheck := .simple fun contents => do

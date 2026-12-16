@@ -36,7 +36,7 @@ certificate, JSON, additive manufacturing, 3D printing, build time
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -110,7 +110,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingBuildTime
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `build-time` certificates. -/
 def checkBuildTime : KindCheck := .simple fun contents => do

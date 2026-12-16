@@ -40,7 +40,7 @@ certificate, radiation protection, dose limit, regulation, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -166,7 +166,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesNuclearWorkerDose
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `worker-dose` certificates. -/
 def checkWorkerDose : KindCheck := .custom fun kind contents report => do

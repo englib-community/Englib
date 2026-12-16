@@ -40,7 +40,7 @@ certificate, JSON, insulation, heat loss, critical radius
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -182,7 +182,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalHeatInsulation
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `pipe-insulation` certificates. -/
 def checkInsulation : KindCheck := .simple fun contents => do

@@ -37,7 +37,7 @@ certificate, JSON, control, invariant box
 
 @[expose] public section
 
-open Lean Finset
+open Englib.Run Finset
 
 namespace Englib.Cert
 
@@ -110,7 +110,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlDrift
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `drift` certificates. -/
 def checkDrift : KindCheck := .custom fun kind contents report => do

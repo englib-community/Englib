@@ -40,7 +40,7 @@ certificate, JSON, risk assessment, hazard index, contaminated land
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -140,7 +140,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalHazardQuotient
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `hazard` certificates. -/
 def checkHazard : KindCheck := .simple fun contents => do

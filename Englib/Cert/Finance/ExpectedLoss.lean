@@ -36,7 +36,7 @@ certificate, JSON, credit risk, expected loss, probability of default
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -111,7 +111,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceExpectedLoss
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `expected-loss` certificates. -/
 def checkExpectedLoss : KindCheck := .simple fun contents => do

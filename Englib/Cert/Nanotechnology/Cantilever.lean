@@ -40,7 +40,7 @@ certificate, JSON, cantilever, MEMS, resonance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -150,7 +150,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyCantilever
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `cantilever-frequency` certificates. -/
 def checkCantilever : KindCheck := .simple fun contents => do

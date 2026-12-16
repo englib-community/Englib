@@ -35,7 +35,7 @@ certificate, Lur'e system, circle criterion, sector nonlinearity, saturation
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -202,7 +202,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlSector
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dlti-sector` certificates. -/
 def checkDltiSector : KindCheck := .custom fun kind contents report => do

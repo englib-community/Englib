@@ -37,7 +37,7 @@ certificate, JSON, 4-20 mA, current loop, loop resistance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -110,7 +110,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsLoopLoad
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `loop-load` certificates. -/
 def checkLoopLoad : KindCheck := .simple fun contents => do

@@ -39,7 +39,7 @@ certificate, JSON, CO2 emission, fuel, carbon content
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -121,7 +121,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalFuelCo2
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `fuel-co2` certificates. -/
 def checkFuelCo2 : KindCheck := .simple fun contents => do

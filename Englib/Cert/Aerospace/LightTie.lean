@@ -37,7 +37,7 @@ certificate, JSON, material selection, specific strength, tie
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -119,7 +119,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AerospaceLightTie
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `light-tie` certificates. -/
 def checkLightTie : KindCheck := .simple fun contents => do

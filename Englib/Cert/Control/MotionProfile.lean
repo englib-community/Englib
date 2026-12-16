@@ -35,7 +35,7 @@ certificate, JSON, motion profile, trapezoidal move
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlMotionProfile
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `motion-profile` certificates. -/
 def checkMotionProfile : KindCheck := .simple fun contents => do

@@ -41,7 +41,7 @@ certificate, JSON, calibration, traceability, measurement uncertainty
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -159,7 +159,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeCalibrationChain
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `calibration-chain` certificates. -/
 def checkCalibrationChain : KindCheck := .simple fun contents => do

@@ -38,7 +38,7 @@ certificate, JSON, quantum computing, gate error, error budget
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -107,7 +107,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsGateBudget
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `gate-budget` certificates. -/
 def checkGateBudget : KindCheck := .simple fun contents => do

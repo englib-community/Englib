@@ -38,7 +38,7 @@ certificate, JSON, levelling, curvature, refraction
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -115,7 +115,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.GeomaticCurvatureCorrection
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `curvature-correction` certificates. -/
 def checkCurvatureCorrection : KindCheck := .simple fun contents => do

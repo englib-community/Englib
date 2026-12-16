@@ -37,7 +37,7 @@ certificate, JSON, trilateration, position fixing
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -153,7 +153,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.GeomaticTrilateration
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `trilateration` certificates. -/
 def checkTrilateration : KindCheck := .simple fun contents => do

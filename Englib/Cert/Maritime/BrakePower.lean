@@ -37,7 +37,7 @@ certificate, JSON, ship propulsion, brake power, efficiency
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -133,7 +133,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimeBrakePower
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `brake-power` certificates. -/
 def checkBrakePower : KindCheck := .simple fun contents => do

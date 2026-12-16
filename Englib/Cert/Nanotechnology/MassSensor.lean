@@ -39,7 +39,7 @@ certificate, JSON, mass sensor, resonator, quartz crystal microbalance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -173,7 +173,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyMassSensor
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `mass-sensor` certificates. -/
 def checkMassSensor : KindCheck := .simple fun contents => do

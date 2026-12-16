@@ -113,7 +113,7 @@ jobs:
           lake env lean scripts/LitFields.lean > "$RUNNER_TEMP/fields.json"
           python3 scripts/schemas.py --check --lean "$RUNNER_TEMP/fields.json"
           lake build --wfail Englib
-          for f in CheckCert.lean scripts/CheckAxioms.lean; do
+          for f in CheckCert.lean CheckLight.lean scripts/CheckAxioms.lean; do
             lake env lean -DwarningAsError=true -Dweak.linter.mathlibStandardSet=true "$f"
           done
           lake env lean scripts/Lint.lean
@@ -125,6 +125,12 @@ jobs:
           for f in examples/certificates/invalid_sparse_*.json; do
             if .lake/build/bin/englib-check-fast "$f"; then echo "accepted $f"; exit 1; fi
           done
+
+      # The kinds whose code imports no Mathlib: a program of a few MB, with the same answers.
+      - name: Light checker (size, no Mathlib, the same answers as the full one)
+        run: |
+          lake build englib-check-light
+          python3 scripts/check_light.py
 
   action:
     name: Reusable GitHub Action (englib-check)

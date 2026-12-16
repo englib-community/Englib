@@ -41,7 +41,7 @@ certificate, JSON, limit of detection, biosensor, assay
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -120,7 +120,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBiotechDetection
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `detection-limit` certificates. -/
 def checkDetection : KindCheck := .simple fun contents => do

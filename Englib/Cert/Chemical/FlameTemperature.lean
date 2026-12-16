@@ -38,7 +38,7 @@ certificate, JSON, adiabatic flame temperature, combustion
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -143,7 +143,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ChemicalFlameTemperature
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `flame-temperature` certificates. -/
 def checkFlame : KindCheck := .simple fun contents => do

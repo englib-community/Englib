@@ -39,7 +39,7 @@ certificate, JSON, linear programming, optimisation, duality
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -141,7 +141,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreLinearProgram
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `lp-optimal` certificates. -/
 def checkLpOptimal : KindCheck := .simple fun contents => do

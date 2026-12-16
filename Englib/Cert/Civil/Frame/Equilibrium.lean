@@ -43,7 +43,7 @@ certificate, frame, equilibrium, JSON
 
 @[expose] public section
 
-open Finset Lean
+open Finset Englib.Run
 
 namespace Englib.Cert
 
@@ -249,7 +249,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilFrameEquilibrium
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `frame` certificates. -/
 def checkFrame : KindCheck := .custom fun kind contents report => do

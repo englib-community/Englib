@@ -37,7 +37,7 @@ certificate, JSON, solar cell, efficiency, fill factor
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -125,7 +125,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsSolarEfficiency
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `solar-efficiency` certificates. -/
 def checkSolarEfficiency : KindCheck := .simple fun contents => do

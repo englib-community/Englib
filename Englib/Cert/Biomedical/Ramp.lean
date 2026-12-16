@@ -35,7 +35,7 @@ certificate, JSON, accessibility, ramp, wheelchair
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -93,7 +93,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BiomedicalRamp
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `ramp` certificates. -/
 def checkRamp : KindCheck := .simple fun contents => do

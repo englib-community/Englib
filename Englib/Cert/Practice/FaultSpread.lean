@@ -44,7 +44,7 @@ certificate, JSON, fault propagation, barrier, hazard
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -171,7 +171,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeFaultSpread
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `fault-spread` certificates. -/
 def checkFaultSpread : KindCheck := .simple fun contents => do

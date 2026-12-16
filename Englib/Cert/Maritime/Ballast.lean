@@ -37,7 +37,7 @@ certificate, JSON, submersible, ballast, buoyancy
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -115,7 +115,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimeBallast
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `ballast-capacity` certificates. -/
 def checkBallast : KindCheck := .simple fun contents => do

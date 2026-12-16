@@ -42,7 +42,7 @@ certificate, JSON, composite, rule of mixtures, Voigt, Reuss
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -152,7 +152,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsComposites
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `composite-modulus` certificates. -/
 def checkComposite : KindCheck := .simple fun contents => do

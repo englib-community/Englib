@@ -37,7 +37,7 @@ certificate, JSON, Langmuir, binding, biosensor, dissociation constant
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.IndustrialBiotechBinding
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `binding-fraction` certificates. -/
 def checkBinding : KindCheck := .simple fun contents => do

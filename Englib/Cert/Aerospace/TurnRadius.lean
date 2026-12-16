@@ -38,7 +38,7 @@ certificate, JSON, level turn, load factor, turn radius
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -129,7 +129,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AerospaceTurnRadius
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `turn-radius` certificates. -/
 def checkTurnRadius : KindCheck := .simple fun contents => do

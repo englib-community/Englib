@@ -38,7 +38,7 @@ certificate, JSON, recycling, circular economy, material use
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -111,7 +111,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalRecyclingCap
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `recycling-cap` certificates. -/
 def checkRecyclingCap : KindCheck := .simple fun contents => do

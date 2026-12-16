@@ -42,7 +42,7 @@ certificate, small-gain theorem, robust stability, JSON
 
 @[expose] public section
 
-open Lean Matrix Englib.StateSpace
+open Englib.Run Matrix Englib.StateSpace
 
 namespace Englib.Cert
 
@@ -160,7 +160,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlSmallGain
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dlti-small-gain` certificates. -/
 def checkDltiSmallGain : KindCheck := .simple fun contents => do

@@ -38,7 +38,7 @@ certificate, JSON, reinforced concrete
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -113,7 +113,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilConcreteSection
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `concrete-section` certificates. -/
 def checkConcreteSection : KindCheck := .custom fun kind contents report => do

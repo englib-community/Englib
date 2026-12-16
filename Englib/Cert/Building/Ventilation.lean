@@ -38,7 +38,7 @@ certificate, JSON, ventilation, fresh air, air changes
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -117,7 +117,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingVentilation
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `ventilation-flow` certificates. -/
 def checkVentilation : KindCheck := .simple fun contents => do

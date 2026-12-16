@@ -40,7 +40,7 @@ certificate, JSON, creep, viscoelastic, Kelvin–Voigt, plastics
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -132,7 +132,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsViscoelastic
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `creep-strain` certificates. -/
 def checkCreep : KindCheck := .simple fun contents => do

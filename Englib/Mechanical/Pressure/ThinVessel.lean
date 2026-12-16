@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.Validity
+public import Englib.Mechanical.Pressure.ThinVessel.Defs
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 
@@ -49,24 +49,9 @@ namespace Englib
 
 namespace Pressure
 
-/-- A cylinder under internal pressure. -/
-structure Vessel where
-  /-- Pressure. -/
-  p : ℚ
-  /-- Mean radius. -/
-  r : ℚ
-  /-- Thickness. -/
-  t : ℚ
-
 namespace Vessel
 
 variable (v : Vessel)
-
-/-- Hoop stress. -/
-def hoop : ℚ := v.p * v.r / v.t
-
-/-- Axial stress of a closed cylinder. -/
-def axial : ℚ := v.p * v.r / (2 * v.t)
 
 /-- Two walls hold the pressure on a half cylinder of length `L`. -/
 theorem hoop_balance (ht : v.t ≠ 0) (L : ℚ) :
@@ -84,15 +69,6 @@ theorem axial_le_hoop (hp : 0 ≤ v.p) (hr : 0 ≤ v.r) (ht : 0 < v.t) : v.axial
   unfold axial hoop
   rw [div_le_div_iff₀ (by linarith) ht]
   nlinarith [mul_nonneg (mul_nonneg hp hr) ht.le]
-
-/-- Range of the thin theory: radius at least `ratio` thicknesses. -/
-def Thin (ratio : ℚ) : Prop := 0 < v.t ∧ ratio * v.t ≤ v.r
-
-/-- Within the range, the hoop stress is at most `allow`. -/
-def Check (ratio allow : ℚ) : Prop := v.Thin ratio ∧ 0 ≤ v.p ∧ 0 ≤ v.r ∧ v.p * v.r ≤ allow * v.t
-
-instance (ratio allow : ℚ) : Decidable (v.Check ratio allow) := by
-  unfold Check Thin; infer_instance
 
 /-- Both stresses are within the allowable one. -/
 theorem stresses_le {ratio allow : ℚ} (h : v.Check ratio allow) :

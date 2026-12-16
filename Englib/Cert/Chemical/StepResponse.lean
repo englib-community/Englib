@@ -40,7 +40,7 @@ certificate, JSON, first-order, step response, time constant
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -133,7 +133,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ChemicalStepResponse
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `step-response` certificates. -/
 def checkStepResponse : KindCheck := .simple fun contents => do

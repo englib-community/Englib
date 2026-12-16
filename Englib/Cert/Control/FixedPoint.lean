@@ -53,7 +53,7 @@ certificate, JSON, fixed point, overflow, digital controller
 
 @[expose] public section
 
-open Lean Matrix Finset
+open Englib.Run Matrix Finset
 
 namespace Englib.Cert
 
@@ -333,7 +333,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlFixedPoint
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `fixed-point-controller` certificates. -/
 def checkFixedPoint : KindCheck := .custom fun kind contents report => do

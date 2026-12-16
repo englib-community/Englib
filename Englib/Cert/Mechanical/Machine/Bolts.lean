@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Machine.Fasteners
+public import Englib.Mechanical.Machine.Fasteners.Defs
 
 /-!
 # Bolt certificates (JSON)
@@ -29,7 +29,8 @@ Units: N for the load. `thread` and `class` must be in Englib's catalogs (`Faste
 
 ## Main statements
 
-* `Cert.VerifiedBolts.holds`: the load is at most `n π/4 (d − 0.9382 P)² Re / γ`.
+* `Cert.VerifiedBolts.holds` (in `Englib.Cert.Mechanical.Machine.Bolts.Meaning`): the load is at
+  most `n π/4 (d − 0.9382 P)² Re / γ`.
 
 ## Implementation notes
 
@@ -43,7 +44,7 @@ certificate, JSON, bolt, screw, tension, catalog
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -80,54 +81,29 @@ structure VerifiedBolts where
   /-- It is in the catalog. -/
   classIn : (className, cls) ∈ Fasteners.classes.items
   /-- Number of bolts. -/
-  count : ℕ
+  count : Nat
   /-- The load (N). -/
-  load : ℚ
+  load : Rat
   /-- The safety factor. -/
-  γ : ℚ
+  γ : Rat
   /-- The safety factor is positive. -/
   γpos : 0 < γ
   /-- **Proof**: the load is within the capacity. -/
   ok : load ≤ Fasteners.tensionCapacity count thread cls γ
-
-/-- **The load is at most `n π/4 (d − 0.9382 P)² Re / γ`**, with the thread and class taken from
-the catalogs. -/
-theorem VerifiedBolts.holds (V : VerifiedBolts) :
-    (V.load : ℝ) ≤ V.count * (Real.pi / 4 *
-      ((V.thread.d : ℝ) - Fasteners.stressPitchFactor * V.thread.pitch) ^ 2) * V.cls.yield /
-      V.γ := by
-  have h := Fasteners.stressAreaLo_le V.thread
-  have hl : (V.load : ℝ) ≤ (Fasteners.tensionCapacity V.count V.thread V.cls V.γ : ℚ) := by
-    exact_mod_cast V.ok
-  have hy : (0 : ℝ) ≤ V.cls.yield := by
-    have := V.classIn
-    simp only [Fasteners.classes, List.mem_map] at this
-    obtain ⟨⟨a, b⟩, _, e⟩ := this
-    simp only [Prod.mk.injEq] at e
-    rw [← e.2]
-    push_cast
-    positivity
-  have hγ : (0 : ℝ) < V.γ := by exact_mod_cast V.γpos
-  refine hl.trans ?_
-  simp only [Fasteners.tensionCapacity]
-  push_cast
-  apply div_le_div_of_nonneg_right _ hγ.le
-  apply mul_le_mul_of_nonneg_right _ hy
-  exact mul_le_mul_of_nonneg_left h (by positivity)
 
 /-- The coarse threads, smallest first. -/
 def coarseThreads : List (String × Fasteners.Thread) :=
   Fasteners.threads.items.filter (·.2.coarse)
 
 /-- The diameter in a thread name such as `M13` or `M13x1` (mm), if it reads as a number. -/
-def threadDiameter? (s : String) : Option ℚ :=
+def threadDiameter? (s : String) : Option Rat :=
   let body := ((s.drop 1).toString.splitOn "x").headD ""
   match body.splitOn "." with
   | [w] => w.toNat?.map (·)
   | [w, f] => do
     let a ← w.toNat?
     let b ← f.toNat?
-    pure ((a : ℚ) + (b : ℚ) / 10 ^ f.length)
+    pure ((a : Rat) + (b : Rat) / 10 ^ f.length)
   | _ => none
 
 /-- The standard sizes next to a thread name that is not in the catalog, in words. -/
@@ -145,9 +121,9 @@ def nearThreads (s : String) : String :=
 
 /-- Fixes for bolts that are too weak, in words: a larger thread (same class and count), a
 stronger class (same thread and count), or more bolts (same thread and class). -/
-def boltFixes (t : String × Fasteners.Thread) (c : String × Fasteners.PropertyClass) (n : ℕ)
-    (load γ : ℚ) : String :=
-  let cap (n : ℕ) (t : Fasteners.Thread) (c : Fasteners.PropertyClass) :=
+def boltFixes (t : String × Fasteners.Thread) (c : String × Fasteners.PropertyClass) (n : Nat)
+    (load γ : Rat) : String :=
+  let cap (n : Nat) (t : Fasteners.Thread) (c : Fasteners.PropertyClass) :=
     Fasteners.tensionCapacity n t c γ
   let bigger := (coarseThreads.filter (·.2.firstChoice)).find? fun u =>
     t.2.d < u.2.d && decide (load ≤ cap n u.2 c.2)
@@ -211,7 +187,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalMachineBolts
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `bolts` certificates. -/
 def checkBolts : KindCheck := .simple fun contents => do

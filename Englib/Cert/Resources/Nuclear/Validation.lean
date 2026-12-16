@@ -39,7 +39,7 @@ certificate, validation, range of applicability, k_eff, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -155,7 +155,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesNuclearValidation
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `k-eff-validation` certificates. -/
 def checkKEffValidation : KindCheck := .custom fun kind contents report => do

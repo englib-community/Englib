@@ -56,7 +56,7 @@ certificate, JSON, differential equation, trajectory, Grönwall, simulation
 
 @[expose] public section
 
-open Lean Set
+open Englib.Run Set
 
 namespace Englib.Cert
 
@@ -559,7 +559,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreTrajectory
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `trajectory` certificates. -/
 def checkTrajectory : KindCheck := .simple fun contents => do

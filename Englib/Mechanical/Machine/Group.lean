@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Mechanical.Machine.Group.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -55,21 +57,6 @@ open Finset
 namespace Englib
 
 namespace Group
-
-/-- Joint of `n` pieces under a force `(fx, fy)` at the centre and a moment `m`. -/
-structure Joint (n : ℕ) (K : Type) where
-  /-- Area of each piece. -/
-  area : Fin n → K
-  /-- Position of each piece, from the centre. -/
-  x : Fin n → K
-  /-- Position of each piece, from the centre. -/
-  y : Fin n → K
-  /-- Force. -/
-  fx : K
-  /-- Force. -/
-  fy : K
-  /-- Moment. -/
-  m : K
 
 namespace Joint
 
@@ -140,6 +127,11 @@ theorem ok {c : Joint n ℚ} {allowed : ℚ} (h : c.Check allowed) :
       ∀ i, c.sx i ^ 2 + c.sy i ^ 2 ≤ allowed ^ 2 :=
   ⟨force_x h.2.2.2.1 h.2.2.1.ne', force_y h.2.2.2.1 h.2.2.1.ne', moment h.2.2.2.1 h.2.1.ne',
     h.2.2.2.2.2⟩
+
+/-- The checker's check (`CheckQ`, over `ℚ` without Mathlib) is `Check`. -/
+theorem checkQ_iff (c : Joint n ℚ) (allowed : ℚ) : c.CheckQ allowed ↔ c.Check allowed := by
+  simp only [CheckQ, Check, CentredQ, Centred, sxQ, syQ, sx, sy, totalQ, total, polarQ, polar,
+    Fin.sum_ofFn]
 
 end Joint
 

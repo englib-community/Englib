@@ -224,6 +224,7 @@ public import Englib.Cert.Core.Verification
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
+public import Englib.Cert.Driver
 public import Englib.Cert.Electrical.Cable.VoltageDrop
 public import Englib.Cert.Electrical.Circuits.Network
 public import Englib.Cert.Electrical.DcMotorSpeed
@@ -382,16 +383,25 @@ public import Englib.Cert.Materials.ThermalShock
 public import Englib.Cert.Materials.Viscoelastic
 public import Englib.Cert.Materials.WoodShrinkage
 public import Englib.Cert.Mechanical.BetzLimit
+public import Englib.Cert.Mechanical.BetzLimit.Meaning
 public import Englib.Cert.Mechanical.Machine.Bearing
+public import Englib.Cert.Mechanical.Machine.Bearing.Meaning
 public import Englib.Cert.Mechanical.Machine.Bolts
+public import Englib.Cert.Mechanical.Machine.Bolts.Meaning
 public import Englib.Cert.Mechanical.Machine.Fits
+public import Englib.Cert.Mechanical.Machine.Fits.Meaning
 public import Englib.Cert.Mechanical.Machine.Group
+public import Englib.Cert.Mechanical.Machine.Group.Meaning
 public import Englib.Cert.Mechanical.Machine.Spring
+public import Englib.Cert.Mechanical.Machine.Spring.Meaning
 public import Englib.Cert.Mechanical.Machine.Tools
 public import Englib.Cert.Mechanical.NoiseExposure
 public import Englib.Cert.Mechanical.Pressure.ThinVessel
+public import Englib.Cert.Mechanical.Pressure.ThinVessel.Meaning
 public import Englib.Cert.Mechanical.Statics.Equilibrium
+public import Englib.Cert.Mechanical.Statics.Equilibrium.Meaning
 public import Englib.Cert.Mechanical.Strength.ShaftStress
+public import Englib.Cert.Mechanical.Strength.ShaftStress.Meaning
 public import Englib.Cert.Mechanical.Thermal.Rankine
 public import Englib.Cert.Mechanical.Vibration.Decay
 public import Englib.Cert.Mechanical.Vibration.Forced
@@ -447,6 +457,7 @@ public import Englib.Cert.Practice.ToolRoom
 public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Practice.UncertaintyBudget
 public import Englib.Cert.Registry
+public import Englib.Cert.Registry.Light
 public import Englib.Cert.Resources.CutoffGrade
 public import Englib.Cert.Resources.DrySlope
 public import Englib.Cert.Resources.Electrowinning
@@ -591,8 +602,10 @@ public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.Elementary.CosPi
 public import Englib.Core.Elementary.Exp
 public import Englib.Core.Elementary.Log
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Elementary.Sqrt
 public import Englib.Core.Elementary.Trig
+public import Englib.Core.Elementary.Trig.Defs
 public import Englib.Core.Equations.Krawczyk
 public import Englib.Core.Equations.Root
 public import Englib.Core.FiniteElement.Bar
@@ -852,20 +865,30 @@ public import Englib.Mechanical.Asset
 public import Englib.Mechanical.Flywheel
 public import Englib.Mechanical.MEMS
 public import Englib.Mechanical.Machine.Bearing
+public import Englib.Mechanical.Machine.Bearing.Defs
 public import Englib.Mechanical.Machine.Belt
 public import Englib.Mechanical.Machine.Fasteners
+public import Englib.Mechanical.Machine.Fasteners.Defs
 public import Englib.Mechanical.Machine.Fits
+public import Englib.Mechanical.Machine.Fits.Defs
 public import Englib.Mechanical.Machine.Group
+public import Englib.Mechanical.Machine.Group.Defs
 public import Englib.Mechanical.Machine.Parts
 public import Englib.Mechanical.Machine.Spring
+public import Englib.Mechanical.Machine.Spring.Defs
 public import Englib.Mechanical.Machine.Tools
+public import Englib.Mechanical.Machine.Tools.Defs
 public import Englib.Mechanical.NoiseExposure
+public import Englib.Mechanical.NoiseExposure.Defs
 public import Englib.Mechanical.Numerics.Quadrature
 public import Englib.Mechanical.Pressure.ThinVessel
+public import Englib.Mechanical.Pressure.ThinVessel.Defs
 public import Englib.Mechanical.Statics.Wrench
+public import Englib.Mechanical.Statics.Wrench.Defs
 public import Englib.Mechanical.Strength.PlaneStress
 public import Englib.Mechanical.Strength.Shaft
 public import Englib.Mechanical.Strength.ShaftStress
+public import Englib.Mechanical.Strength.ShaftStress.Defs
 public import Englib.Mechanical.Thermal.Engine
 public import Englib.Mechanical.Thermal.Rankine
 public import Englib.Mechanical.Thermal.Refrigeration
@@ -962,6 +985,12 @@ public import Englib.Resources.Nuclear.Validation
 public import Englib.Resources.Nuclear.Xenon
 public import Englib.Resources.Petroleum.Inflow
 public import Englib.Resources.Washing
+public import Englib.Run.Deriving
+public import Englib.Run.Json
+public import Englib.Run.Json.Basic
+public import Englib.Run.Json.FromToJson
+public import Englib.Run.Json.Parser
+public import Englib.Run.Json.Printer
 
 /-!
 # Englib

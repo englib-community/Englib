@@ -37,7 +37,7 @@ certificate, JSON, irrigation, crop water need
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -116,7 +116,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringIrrigation
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `irrigation` certificates. -/
 def checkIrrigation : KindCheck := .simple fun contents => do

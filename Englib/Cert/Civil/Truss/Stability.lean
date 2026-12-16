@@ -65,7 +65,7 @@ certificate, truss, stability, mechanism, determinacy, assembly, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -410,7 +410,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilTrussStability
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `truss-stability` certificates. -/
 def checkTrussStability : KindCheck := .custom fun kind contents report => do

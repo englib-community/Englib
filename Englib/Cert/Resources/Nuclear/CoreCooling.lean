@@ -34,7 +34,7 @@ certificate, emergency core cooling, regulation, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -105,7 +105,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesNuclearCoreCooling
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `core-cooling` certificates. -/
 def checkCoreCooling : KindCheck := .custom fun kind contents report => do

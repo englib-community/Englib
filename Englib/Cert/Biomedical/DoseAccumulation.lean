@@ -37,7 +37,7 @@ certificate, JSON, pharmacokinetics, accumulation, dosing
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BiomedicalDoseAccumulation
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dose-accumulation` certificates. -/
 def checkDoseAccumulation : KindCheck := .simple fun contents => do

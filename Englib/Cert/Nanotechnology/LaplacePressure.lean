@@ -35,7 +35,7 @@ certificate, JSON, Laplace pressure, nanobubble, surface tension
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -104,7 +104,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyLaplacePressure
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `laplace-pressure` certificates. -/
 def checkLaplacePressure : KindCheck := .simple fun contents => do

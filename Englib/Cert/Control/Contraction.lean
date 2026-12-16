@@ -35,7 +35,7 @@ certificate, JSON, contraction, incremental stability
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -72,7 +72,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlContraction
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dlti-contraction` certificates. -/
 def checkDltiContraction : KindCheck := .custom fun kind contents report => do

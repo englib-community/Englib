@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Machine.Fits
+public import Englib.Mechanical.Machine.Fits.Defs
 
 /-!
 # Fit certificates (JSON)
@@ -27,8 +27,8 @@ Englib reads the limits from its catalog `Fits.tolerances`.
 
 ## Main statements
 
-* `Cert.VerifiedFit.within`: any hole and shaft made within their limits have a clearance
-  between the two values asked for.
+* `Cert.VerifiedFit.within` (in `Englib.Cert.Mechanical.Machine.Fits.Meaning`): any hole and shaft
+  made within their limits have a clearance between the two values asked for.
 
 ## Tags
 
@@ -37,7 +37,7 @@ certificate, JSON, fit, tolerance, ISO 286, clearance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -58,28 +58,19 @@ structure FitLit where
 /-- A verified fit. -/
 structure VerifiedFit where
   /-- The nominal size (mm). -/
-  d : ℚ
+  d : Rat
   /-- The fit's name. -/
   name : String
   /-- The limits at that size. -/
   fit : Fits.Fit
   /-- The smallest clearance needed (µm). -/
-  lo : ℚ
+  lo : Rat
   /-- The largest clearance allowed (µm). -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof**: the smallest clearance is enough. -/
   loOk : lo ≤ fit.minClear
   /-- **Proof**: the largest clearance is not too much. -/
   hiOk : fit.maxClear ≤ hi
-
-/-- **Any hole and shaft made within their limits have a clearance (µm) between `lo` and
-`hi`.** -/
-theorem VerifiedFit.within (V : VerifiedFit) {hole shaft : ℚ}
-    (hh : V.d + V.fit.holeLo / 1000 ≤ hole ∧ hole ≤ V.d + V.fit.holeHi / 1000)
-    (hs : V.d + V.fit.shaftLo / 1000 ≤ shaft ∧ shaft ≤ V.d + V.fit.shaftHi / 1000) :
-    V.lo ≤ (hole - shaft) * 1000 ∧ (hole - shaft) * 1000 ≤ V.hi := by
-  have := V.fit.clearance_between hh hs
-  exact ⟨le_trans V.loOk this.1, le_trans this.2 V.hiOk⟩
 
 /-- What the fit means in practice. -/
 def fitKind (f : Fits.Fit) : String :=
@@ -89,7 +80,7 @@ def fitKind (f : Fits.Fit) : String :=
 
 /-- A range of clearances in words: `gap 9 to 50 µm`, `overlap 2 to 30 µm`, or
 `from 18 µm overlap to 23 µm gap`. -/
-def rangeText (lo hi : ℚ) : String :=
+def rangeText (lo hi : Rat) : String :=
   if 0 ≤ lo then s!"gap {showShort lo} to {showShort hi} µm"
   else if hi ≤ 0 then s!"overlap {showShort (-hi)} to {showShort (-lo)} µm"
   else s!"from {showShort (-lo)} µm overlap to {showShort hi} µm gap"
@@ -99,27 +90,27 @@ def clearText (f : Fits.Fit) : String := s!"{rangeText f.minClear f.maxClear}, s
 
 /-- The tightest pair, in words: `the parts can overlap by 18 µm` or `the gap can be as small
 as 9 µm`. -/
-def tightText (q : ℚ) : String :=
+def tightText (q : Rat) : String :=
   if q < 0 then s!"the parts can overlap by {showShort (-q)} µm"
   else s!"the gap can be as small as {showShort q} µm"
 
 /-- The loosest pair, in words. -/
-def looseText (q : ℚ) : String :=
+def looseText (q : Rat) : String :=
   if q < 0 then s!"the overlap can be as small as {showShort (-q)} µm"
   else s!"the gap can reach {showShort q} µm"
 
 /-- The smallest clearance needed, in words. -/
-def needText (q : ℚ) : String :=
+def needText (q : Rat) : String :=
   if q < 0 then s!"allows an overlap of at most {showShort (-q)} µm"
   else s!"needs a gap of at least {showShort q} µm"
 
 /-- The largest clearance allowed, in words. -/
-def allowText (q : ℚ) : String :=
+def allowText (q : Rat) : String :=
   if q < 0 then s!"needs an overlap of at least {showShort (-q)} µm"
   else s!"allows a gap of at most {showShort q} µm"
 
 /-- The common fits that meet `[lo, hi]` at size `d`, the cheapest (widest spread) first. -/
-def fitsThatPass (d lo hi : ℚ) : List (String × Fits.Fit) :=
+def fitsThatPass (d lo hi : Rat) : List (String × Fits.Fit) :=
   let ok := Fits.preferred.filterMap fun n => match Fits.fitAt n d with
     | .ok f => if lo ≤ f.minClear ∧ f.maxClear ≤ hi then some (n, f) else none
     | .error _ => none
@@ -143,7 +134,7 @@ def verifyFit (c : FitLit) : Except String VerifiedFit := do
   else fail lo hi d s!"too tight: {tightText f.minClear}, but the design {needText lo}"
 where
   /-- The refusal, with a common fit that passes. -/
-  fail (lo hi d : ℚ) (why : String) : Except String VerifiedFit :=
+  fail (lo hi d : Rat) (why : String) : Except String VerifiedFit :=
     let fix := match fitsThatPass d lo hi with
       | (n, g) :: _ => s!". Fix: use {n} ({clearText g})"
       | [] => ". No common fit meets this: use tighter tolerances, or sort the parts and pair \
@@ -178,7 +169,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalMachineFits
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `fit` certificates. -/
 def checkFit : KindCheck := .simple fun contents => do

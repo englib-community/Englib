@@ -42,7 +42,7 @@ certificate, H-infinity, bounded-real lemma, energy gain, JSON
 
 @[expose] public section
 
-open Lean Matrix Englib.StateSpace
+open Englib.Run Matrix Englib.StateSpace
 
 namespace Englib.Cert
 
@@ -160,7 +160,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlHInfinity
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dlti-bounded-real` certificates. -/
 def checkDltiBoundedReal : KindCheck := .custom fun kind contents report => do

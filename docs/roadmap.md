@@ -238,6 +238,19 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      faster interpreted, for a second formula tree, new proofs of every rule and new slopes.
      Not worth it now; `trajectory` gains more from fewer boxes (the cut search) and from
      sharing repeated sub-formulas.
+- **Size: a light checker** (measured 2026-12-16). `englib-check` is 111 MB stripped (23 MB
+  compressed, 91 MB of memory), because a program that uses any of Lean's own library starts
+  all of it (the compiler included), and every Mathlib module does. The same checks without
+  Mathlib and `Lean` make a program of a few MB. Plan, kind by kind (`docs/organization.md`,
+  "Light checkers"):
+  1. Done: JSON without `Lean` (`Englib.Run.Json`, same answers on every example), the shared
+     driver, `englib-check-light` and its CI check, and 11 mechanical kinds (4.1 MB, 1.1 MB
+     compressed, 25 MB of memory).
+  2. `Core` first, as most kinds rest on it: linear algebra over arrays (`Core.Linear`,
+     `Core.Modes`, Lyapunov), `Core.Formula` and the bounds of `Core.Elementary` (`exp`, `log`,
+     `sin`, on `Core.FixedPoint`), steam (`Core.Water`). Then field by field.
+  3. When every kind is light: `englib-check` is the light program, in the release archives,
+     the `englib-check` wheels and the image; `scripts/englib-check` can stay interpreted.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

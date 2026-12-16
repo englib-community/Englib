@@ -38,7 +38,7 @@ certificate, JSON, BIM, clash detection
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -127,7 +127,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingClash
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `clash` certificates. -/
 def checkClash : KindCheck := .simple fun contents => do

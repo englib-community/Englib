@@ -52,7 +52,7 @@ certificate, JSON, buckling, stability, geometric stiffness, LDL
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 

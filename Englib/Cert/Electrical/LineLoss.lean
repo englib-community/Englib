@@ -37,7 +37,7 @@ certificate, JSON, power line, losses, reactive power
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -121,7 +121,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalLineLoss
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `line-loss` certificates. -/
 def checkLineLoss : KindCheck := .simple fun contents => do

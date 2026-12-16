@@ -37,7 +37,7 @@ certificate, JSON, spare parts, stock, maintenance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -179,7 +179,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeSpares
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `spares` certificates. -/
 def checkSpares : KindCheck := .simple fun contents => do

@@ -46,7 +46,7 @@ certificate, truss, equilibrium, JSON, proof-carrying
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 

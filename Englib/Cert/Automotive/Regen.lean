@@ -37,7 +37,7 @@ certificate, JSON, regenerative braking, energy, electric vehicle
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -120,7 +120,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AutomotiveRegen
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `regen-energy` certificates. -/
 def checkRegenEnergy : KindCheck := .simple fun contents => do

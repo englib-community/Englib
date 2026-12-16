@@ -38,7 +38,7 @@ certificate, JSON, rollover, static stability factor, vehicle safety
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -113,7 +113,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AutomotiveRollover
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `rollover-threshold` certificates. -/
 def checkRolloverThreshold : KindCheck := .simple fun contents => do

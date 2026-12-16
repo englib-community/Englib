@@ -37,7 +37,7 @@ certificate, JSON, sliding window, link utilization, bandwidth-delay product
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -114,7 +114,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsWindow
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `link-window` certificates. -/
 def checkWindow : KindCheck := .simple fun contents => do

@@ -12,11 +12,15 @@ Goal: a complete, general and useful community library. Public repository:
 - `Englib/Core/`: shared foundations. `Englib/<Field>/`: one folder per group of ANZSRC 2020
   (each model states its 6-digit field in the last section of its docstring, `## Field`;
   `docs/classification.json` holds the classification, `docs/classification.md` is generated).
-  `Englib/Cert/`: JSON checkers, same tree as the models they check.
+  `Englib/Cert/`: JSON checkers, same tree as the models they check. `Englib/Run/`: JSON without
+  `Lean`, for the checker. Light checkers (no Mathlib at run time) split a model into
+  `Model/Defs.lean` (what the checker runs) and `Model.lean` (theorems), and a checker into
+  `Checker.lean` and `Checker/Meaning.lean` (theorems needing Mathlib); `docs/organization.md`.
 - `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`. Its code is in
   `Englib/Cert/Check.lean`, compiled by `lake build`. Each checker module ends with its kinds and
   their handlers (`namespace Englib.Cert.Kinds.<Module>`); `Englib/Cert/Registry.lean` joins them
-  and is generated.
+  and is generated, `Englib/Cert/Registry/Light.lean` the light ones, for `CheckLight.lean`
+  (`englib-check-light`, a few MB; `scripts/check_light.py`).
 - `Tests/`: checked when built, one file per topic (`Tests/LQR.lean`, …); a new module's tests go
   in the file of its topic or a new one. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
 - `python/englib_cert/`: Python producers, one module per field or topic (`_common.py`: shared
@@ -47,8 +51,10 @@ Goal: a complete, general and useful community library. Public repository:
 - A validated model must refuse use outside its range: use `Core.Validity` (the proof needs
   membership in the range), with the range computed from the tests.
 - Never post issues, comments or messages in the user's name; draft the text instead.
-- Light and fast: the checker must stay small (quick download, low memory) and scale near-linearly
-  on real problem sizes. No all-pairs loops; measure time, binary size and peak memory.
+- Light and fast: the checker must stay as fast and as small as possible (quick download, low
+  memory), standalone and in every language package, and scale near-linearly on real problem
+  sizes. No all-pairs loops; measure time, binary size and peak memory. Run-time code imports
+  only `Init` and `Std` (no Mathlib, no `Lean`); its theorems go in separate modules.
 - Lines of at most 100 characters; standard file header; any warning fails CI.
 
 ## Commands

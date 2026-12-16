@@ -36,7 +36,7 @@ certificate, JSON, queueing, M/M/1, delay
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsQueueDelay
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `queue-delay` certificates. -/
 def checkQueueDelay : KindCheck := .simple fun contents => do

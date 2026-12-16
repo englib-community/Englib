@@ -37,7 +37,7 @@ certificate, JSON, resistance thermometer, RTD, temperature
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -113,7 +113,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringRtdTemperature
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `rtd-temperature` certificates. -/
 def checkRtdTemperature : KindCheck := .simple fun contents => do

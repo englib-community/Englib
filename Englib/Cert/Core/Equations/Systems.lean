@@ -53,7 +53,7 @@ certificate, JSON, nonlinear equations, Krawczyk, interval Newton, contraction
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -308,7 +308,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreEquations
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `equations` certificates. -/
 def checkEquations : KindCheck := .simple fun contents => do

@@ -39,7 +39,7 @@ certificate, JSON, interest rate parity, forward exchange rate
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -121,7 +121,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceForwardRate
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `forward-rate` certificates. -/
 def checkForwardRate : KindCheck := .simple fun contents => do

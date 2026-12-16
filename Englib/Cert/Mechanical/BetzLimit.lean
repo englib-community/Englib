@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Wind.Betz
 
 /-!
 # Wind turbine power plausibility certificates (JSON)
@@ -27,7 +26,8 @@ Units: kg/m³, m², m/s, W.
 
 ## Main statements
 
-* `Cert.VerifiedBetzLimit.plausible`: **the claim is not above the Betz limit**.
+* `Cert.VerifiedBetzLimit.plausible` (in `Englib.Cert.Mechanical.BetzLimit.Meaning`): **the claim
+  is not above the Betz limit**.
 
 ## Tags
 
@@ -36,7 +36,7 @@ certificate, JSON, Betz limit, wind turbine, power
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -55,33 +55,24 @@ structure BetzLimitLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: the claim at most the Betz limit. -/
-def BetzLimitCheck (rho A v P : ℚ) : Prop :=
+def BetzLimitCheck (rho A v P : Rat) : Prop :=
   P ≤ 16 / 27 * (rho * A * v ^ 3 / 2)
 
-instance (rho A v P : ℚ) : Decidable (BetzLimitCheck rho A v P) := by
+instance (rho A v P : Rat) : Decidable (BetzLimitCheck rho A v P) := by
   unfold BetzLimitCheck; infer_instance
 
 /-- A verified `betz-limit` certificate. -/
 structure VerifiedBetzLimit where
   /-- Air density (kg/m³). -/
-  rho : ℚ
+  rho : Rat
   /-- Rotor area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Wind speed (m/s). -/
-  v : ℚ
+  v : Rat
   /-- Power claimed (W). -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : BetzLimitCheck rho A v P
-
-/-- **The claim is not above the Betz limit**, which bounds every ideal turbine with these data. -/
-theorem VerifiedBetzLimit.plausible (V : VerifiedBetzLimit) :
-    V.P ≤ 16 / 27 * (V.rho * V.A * V.v ^ 3 / 2) ∧
-      ∀ w : Wind.Turbine ℚ, w.density = V.rho → w.area = V.A → w.before = V.v →
-        w.power ≤ 16 / 27 * (V.rho * V.A * V.v ^ 3 / 2) := by
-  refine ⟨V.ok, fun w hd ha hb => ?_⟩
-  have := w.power_le
-  rwa [hd, ha, hb] at this
 
 /-- Validate a raw `betz-limit` certificate. -/
 def verifyBetzLimit (cert : BetzLimitLit) : Except String VerifiedBetzLimit := do
@@ -114,7 +105,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalBetzLimit
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `betz-limit` certificates. -/
 def checkBetzLimit : KindCheck := .simple fun contents => do

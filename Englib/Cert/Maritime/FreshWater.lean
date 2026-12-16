@@ -37,7 +37,7 @@ certificate, JSON, draught, fresh water allowance, load line
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,7 +106,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimeFreshWater
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `draught` certificates. -/
 def checkDraught : KindCheck := .simple fun contents => do

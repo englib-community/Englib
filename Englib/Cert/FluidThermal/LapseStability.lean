@@ -37,7 +37,7 @@ certificate, JSON, lapse rate, atmospheric stability, dispersion
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,7 +106,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalLapseStability
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `lapse-stability` certificates. -/
 def checkLapseStability : KindCheck := .simple fun contents => do

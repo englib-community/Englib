@@ -35,7 +35,7 @@ certificate, JSON, maximum power transfer, internal resistance, load
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -111,7 +111,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalLoadPower
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `load-power` certificates. -/
 def checkLoadPower : KindCheck := .simple fun contents => do

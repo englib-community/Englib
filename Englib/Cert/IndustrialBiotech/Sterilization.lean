@@ -36,7 +36,7 @@ certificate, JSON, sterilization, D-value
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -97,7 +97,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.IndustrialBiotechSterilization
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `sterilization` certificates. -/
 def checkSterilization : KindCheck := .simple fun contents => do

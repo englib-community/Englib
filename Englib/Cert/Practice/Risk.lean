@@ -36,7 +36,7 @@ certificate, JSON, risk
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -120,7 +120,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeRisk
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `risk` certificates. -/
 def checkRisk : KindCheck := .simple fun contents => do

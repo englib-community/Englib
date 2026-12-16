@@ -37,7 +37,7 @@ certificate, JSON, Hooke's law, strain, Poisson's ratio
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -131,7 +131,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsElasticStrain
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `elastic-strain` certificates. -/
 def checkElasticStrain : KindCheck := .simple fun contents => do

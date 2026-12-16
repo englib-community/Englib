@@ -37,7 +37,7 @@ certificate, JSON, biosorption, Langmuir isotherm, adsorption
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -116,7 +116,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalBiotechLangmuir
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `langmuir-uptake` certificates. -/
 def checkLangmuirUptake : KindCheck := .simple fun contents => do

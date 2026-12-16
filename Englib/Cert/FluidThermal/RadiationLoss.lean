@@ -41,7 +41,7 @@ certificate, JSON, radiation, Stefan-Boltzmann, heat loss
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -152,7 +152,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalRadiationLoss
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `radiation-loss` certificates. -/
 def checkRadiationLoss : KindCheck := .simple fun contents => do

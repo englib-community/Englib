@@ -38,7 +38,7 @@ certificate, JSON, risk assessment, cancer slope factor, exposure
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -136,7 +136,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalCancerRisk
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `cancer-risk` certificates. -/
 def checkCancerRisk : KindCheck := .simple fun contents => do

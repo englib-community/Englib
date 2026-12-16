@@ -39,7 +39,7 @@ certificate, JSON, trim, ship stability, loading
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -115,7 +115,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimeTrim
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `trim-change` certificates. -/
 def checkTrim : KindCheck := .simple fun contents => do

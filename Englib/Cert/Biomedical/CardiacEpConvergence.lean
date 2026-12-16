@@ -54,7 +54,7 @@ certificate, JSON, cardiac electrophysiology, monodomain, bidomain, code verific
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -476,7 +476,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BiomedicalCardiacEpConvergence
 
-open Lean Englib.Cert Englib.Cert.CardiacEp
+open Englib.Run Englib.Cert Englib.Cert.CardiacEp
 
 /-- Checks `cardiac-ep-convergence` certificates. -/
 def checkCardiacEp : KindCheck := .simple fun contents => do

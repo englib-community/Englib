@@ -41,7 +41,7 @@ certificate, JSON, capital ratio, risk-weighted assets, bank
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -135,7 +135,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceCapitalRatio
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `capital-ratio` certificates. -/
 def checkCapitalRatio : KindCheck := .simple fun contents => do

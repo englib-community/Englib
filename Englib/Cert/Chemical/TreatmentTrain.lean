@@ -38,7 +38,7 @@ certificate, JSON, water treatment, removal, log removal
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -111,7 +111,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ChemicalTreatmentTrain
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `treatment-train` certificates. -/
 def checkTreatmentTrain : KindCheck := .simple fun contents => do

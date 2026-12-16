@@ -38,7 +38,7 @@ certificate, JSON, aerodynamic drag, power
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -126,7 +126,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalDragPower
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `drag-power` certificates. -/
 def checkDragPower : KindCheck := .simple fun contents => do

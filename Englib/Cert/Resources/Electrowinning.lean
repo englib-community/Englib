@@ -39,7 +39,7 @@ certificate, JSON, electrowinning, Faraday's law, metal recovery
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -125,7 +125,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesElectrowinning
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `electrowinning-mass` certificates. -/
 def checkElectrowinningMass : KindCheck := .simple fun contents => do

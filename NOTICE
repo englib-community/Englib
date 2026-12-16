@@ -13,5 +13,10 @@ or independent design checks. See DISCLAIMER.md.
 This product depends on Mathlib (https://github.com/leanprover-community/mathlib4),
 Copyright the Mathlib contributors, licensed under the Apache License 2.0.
 
+Englib/Run/Json/ and Englib/Run/Deriving.lean are modified copies of files of Lean 4
+(https://github.com/leanprover/lean4, v4.36.0), Copyright Gabriel Ebner, Marc Huisinga,
+Wojciech Nawrocki, Sebastian Ullrich, Dany Fabian and the Lean 4 contributors, licensed under
+the Apache License 2.0; each file says how it was changed.
+
 If you use Englib in academic or professional work, please cite it
 (see CITATION.cff).

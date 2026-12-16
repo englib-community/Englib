@@ -45,7 +45,7 @@ certificate, JSON, hardware verification, assertion, cover, k-induction, LRAT
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -227,7 +227,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsProperty
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `logic-property` certificates. -/
 def checkLogicProperty : KindCheck := .custom fun kind contents report => do

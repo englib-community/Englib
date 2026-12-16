@@ -35,7 +35,7 @@ certificate, JSON, Bragg mirror, thin film, quarter wave
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -105,7 +105,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyBragg
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `bragg` certificates. -/
 def checkBragg : KindCheck := .simple fun contents => do

@@ -45,7 +45,7 @@ certificate, JSON, buckling, higher modes, Sylvester, inertia
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -352,7 +352,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreBucklingModes
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `buckling` certificates. -/
 def checkBuckling : KindCheck := .simple fun contents => do

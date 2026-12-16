@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Lean.Data.Json
+public import Englib.Run.Json
 
 /-!
 # The fields of each certificate kind
@@ -22,7 +22,7 @@ the type it returns, whose proof fields are the theorems a verdict rests on.
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -883,7 +883,6 @@ def kindGuarantees : List (String × String × String) := [
   ("relu-bounds", "Englib.Cert.verifyReluBoundsJson", "Englib.Cert.VerifiedReluBounds"),
   ("remediation", "Englib.Cert.verifyRemediationJson", "Englib.Cert.VerifiedRemediation"),
   ("repetition-code", "Englib.Cert.verifyRepetitionCodeJson", "Englib.Cert.VerifiedRepetitionCode"),
-  ("requirements", "Englib.Cert.verifyRequirements", "Englib.Cert.VerifiedRequirements"),
   ("response-time-jitter", "Englib.Cert.verifyResponseTimeJson",
     "Englib.Cert.VerifiedResponseTime"),
   ("retaining-wall", "Englib.Cert.verifyRetainingWallJson", "Englib.Cert.VerifiedRetainingWall"),

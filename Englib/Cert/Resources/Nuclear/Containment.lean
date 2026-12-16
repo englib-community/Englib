@@ -42,7 +42,7 @@ certificate, containment, range of validity, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -142,7 +142,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesNuclearContainment
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `containment` certificates. -/
 def checkContainment : KindCheck := .custom fun kind contents report => do

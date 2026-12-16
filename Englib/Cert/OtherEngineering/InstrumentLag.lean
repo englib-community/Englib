@@ -41,7 +41,7 @@ certificate, JSON, instrument lag, time constant, first-order
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -131,7 +131,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringInstrumentLag
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `instrument-lag` certificates. -/
 def checkInstrumentLag : KindCheck := .simple fun contents => do

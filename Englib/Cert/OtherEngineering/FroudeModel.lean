@@ -38,7 +38,7 @@ certificate, JSON, Froude number, scale model, similitude
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringFroudeModel
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `froude-model` certificates. -/
 def checkFroudeModel : KindCheck := .simple fun contents => do

@@ -50,7 +50,7 @@ certificate, JSON, dimensioning, tolerance stack-up, drawing check
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -323,7 +323,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingDimensionChain
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dimension-chain` certificates. -/
 def checkDimensionChain : KindCheck := .custom fun kind contents report => do

@@ -40,7 +40,7 @@ certificate, JSON, reverse osmosis, osmotic pressure, membrane flux
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -130,7 +130,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalReverseOsmosis
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `reverse-osmosis` certificates. -/
 def checkReverseOsmosis : KindCheck := .simple fun contents => do

@@ -34,7 +34,7 @@ certificate, k_eff, criticality, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -119,7 +119,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesNuclearKEff
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `k-eff-bounds` certificates. -/
 def checkKEffBounds : KindCheck := .custom fun kind contents report => do

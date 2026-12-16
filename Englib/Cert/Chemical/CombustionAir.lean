@@ -39,7 +39,7 @@ certificate, JSON, combustion, excess air, stoichiometry
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -124,7 +124,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ChemicalCombustionAir
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `combustion-air` certificates. -/
 def checkCombustionAir : KindCheck := .simple fun contents => do

@@ -40,7 +40,7 @@ certificate, JSON, power flow
 
 @[expose] public section
 
-open Lean Finset
+open Englib.Run Finset
 
 namespace Englib.Cert
 
@@ -164,7 +164,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalPowerACGrid
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `ac-grid` certificates. -/
 def checkAcGrid : KindCheck := .custom fun kind contents report => do

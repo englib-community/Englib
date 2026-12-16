@@ -54,7 +54,7 @@ certificate, pipe network, hydraulics, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -282,7 +282,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilHydraulicPipeNetwork
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `pipe-network` certificates. -/
 def checkPipeNetwork : KindCheck := .custom fun kind contents report => do

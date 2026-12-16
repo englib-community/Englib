@@ -38,7 +38,7 @@ certificate, JSON, particle in a box, quantum confinement, energy gap
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -116,7 +116,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyBoxGap
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `box-gap` certificates. -/
 def checkBoxGap : KindCheck := .simple fun contents => do

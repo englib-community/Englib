@@ -36,7 +36,7 @@ certificate, JSON, Amdahl's law, parallel computing, speed-up
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsAmdahl
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `amdahl-speedup` certificates. -/
 def checkAmdahl : KindCheck := .simple fun contents => do

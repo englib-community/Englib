@@ -32,7 +32,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 19 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 13 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 14 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 26 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 36 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 14 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 32 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 15 |
@@ -288,14 +288,14 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics`, `Mechanical.NoiseExposure` |
+| 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics`, `Mechanical.NoiseExposure`, `Mechanical.NoiseExposure.Defs` |
 | 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Linear` |
 | 401703 Energy generation, conversion and storage (excl. chemical and electrical) | `Mechanical.Thermal.Engine`, `Mechanical.Thermal.Rankine`, `Mechanical.Thermal.Refrigeration`, `Mechanical.Wind.Betz` |
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |
 | 401706 Numerical modelling and mechanical characterisation | `Mechanical.Numerics.Quadrature` |
-| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Group`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Tools`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Statics.Wrench`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft`, `Mechanical.Strength.ShaftStress` |
-| 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Belt` |
+| 401707 Solid mechanics | `Mechanical.Machine.Fasteners`, `Mechanical.Machine.Fasteners.Defs`, `Mechanical.Machine.Fits`, `Mechanical.Machine.Fits.Defs`, `Mechanical.Machine.Group`, `Mechanical.Machine.Group.Defs`, `Mechanical.Machine.Parts`, `Mechanical.Machine.Spring`, `Mechanical.Machine.Spring.Defs`, `Mechanical.Machine.Tools`, `Mechanical.Machine.Tools.Defs`, `Mechanical.Pressure.ThinVessel`, `Mechanical.Pressure.ThinVessel.Defs`, `Mechanical.Statics.Wrench`, `Mechanical.Statics.Wrench.Defs`, `Mechanical.Strength.PlaneStress`, `Mechanical.Strength.Shaft`, `Mechanical.Strength.ShaftStress`, `Mechanical.Strength.ShaftStress.Defs` |
+| 401708 Tribology | `Mechanical.Machine.Bearing`, `Mechanical.Machine.Bearing.Defs`, `Mechanical.Machine.Belt` |
 | 401799 Mechanical engineering not elsewhere classified | `Mechanical.Flywheel` |
 
 ## 4018 Nanotechnology

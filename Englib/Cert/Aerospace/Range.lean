@@ -38,7 +38,7 @@ certificate, JSON, Breguet, range, aircraft performance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -154,7 +154,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AerospaceRange
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `breguet-range` certificates. -/
 def checkRange : KindCheck := .simple fun contents => do

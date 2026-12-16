@@ -45,7 +45,7 @@ certificate, H2 norm, impulse response, output energy, JSON
 
 @[expose] public section
 
-open Lean Matrix Englib.StateSpace
+open Englib.Run Matrix Englib.StateSpace
 
 namespace Englib.Cert
 
@@ -203,7 +203,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlHTwo
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `dlti-h2` and `ctlti-h2` certificates. -/
 def checkDltiH2 : KindCheck := .custom fun kind contents report => do

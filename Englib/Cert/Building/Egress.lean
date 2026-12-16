@@ -37,7 +37,7 @@ certificate, JSON, egress, exit width, fire safety
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -105,7 +105,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingEgress
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `egress-width` certificates. -/
 def checkEgress : KindCheck := .simple fun contents => do

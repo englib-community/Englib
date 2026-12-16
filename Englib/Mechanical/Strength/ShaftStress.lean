@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.RatAbs
+public import Englib.Mechanical.Strength.ShaftStress.Defs
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -210,15 +212,17 @@ theorem mises_le {piLo allowed d di N M T : ℚ} (hc : Check piLo allowed d di N
     rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) htb 2
   nlinarith [e1, e2, hkD]
 
-/-- The lower bound of `π` used by the checker: `3.141592 < π` (`Real.pi_gt_d6`). -/
-def piLo : ℚ := 3141592 / 1000000
-
 /-- `piLo` is below `π`. -/
 theorem piLo_le : (piLo : ℝ) ≤ π := by
   have := Real.pi_gt_d6
   unfold piLo
   push_cast
   linarith
+
+/-- The checker's test (`CheckQ`, over `ℚ` without Mathlib) is `Check`. -/
+theorem checkQ_iff (piLo allowed d di N M T : ℚ) :
+    CheckQ piLo allowed d di N M T ↔ Check piLo allowed d di N M T := by
+  simp only [CheckQ, Check, normalNumQ, normalNum, shearNumQ, shearNum, Rat.abs_eq_abs]
 
 end ShaftStress
 

@@ -48,7 +48,7 @@ certificate, JSON, network, nodal analysis, thermal network, Kirchhoff, error bo
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -255,7 +255,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CorePotentialNetwork
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `potential-network` certificates. -/
 def checkPotentialNetwork : KindCheck := .simple fun contents => do

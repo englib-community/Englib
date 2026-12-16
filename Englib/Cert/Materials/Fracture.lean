@@ -39,7 +39,7 @@ certificate, JSON, fracture mechanics, crack, toughness
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -98,7 +98,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaterialsFracture
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `crack` certificates. -/
 def checkCrack : KindCheck := .simple fun contents => do

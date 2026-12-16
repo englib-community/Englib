@@ -35,7 +35,7 @@ certificate, JSON, endurance, fuel, voyage planning
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -109,7 +109,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MaritimeFuelRange
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `fuel-range` certificates. -/
 def checkFuelRange : KindCheck := .simple fun contents => do

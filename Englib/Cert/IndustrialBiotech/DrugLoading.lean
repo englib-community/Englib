@@ -36,7 +36,7 @@ certificate, JSON, drug loading, nanocarrier
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.IndustrialBiotechDrugLoading
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `drug-loading` certificates. -/
 def checkDrugLoading : KindCheck := .simple fun contents => do

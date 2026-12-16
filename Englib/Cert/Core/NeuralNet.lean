@@ -41,7 +41,7 @@ certificate, JSON, neural network, ReLU, interval bound propagation, surrogate m
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -191,7 +191,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreNeuralNet
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `relu-bounds` certificates. -/
 def checkReluBounds : KindCheck := .simple fun contents => do

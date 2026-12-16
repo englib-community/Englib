@@ -69,7 +69,7 @@ certificate, JSON, finite elements, triangles, error bound, a posteriori, Prager
 
 @[expose] public section
 
-open Lean MeasureTheory
+open Englib.Run MeasureTheory
 
 namespace Englib.Cert
 
@@ -476,7 +476,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreTriError
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `tri-error` certificates. -/
 def checkTriError : KindCheck := .simple fun contents => do

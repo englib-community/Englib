@@ -35,7 +35,7 @@ certificate, JSON, thin film, deposition rate, nanofabrication
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,7 +108,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyFilmThickness
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `film-thickness` certificates. -/
 def checkFilmThickness : KindCheck := .simple fun contents => do

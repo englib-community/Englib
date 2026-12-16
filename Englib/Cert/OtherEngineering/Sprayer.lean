@@ -35,7 +35,7 @@ certificate, JSON, sprayer, application rate
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringSprayer
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `sprayer` certificates. -/
 def checkSprayer : KindCheck := .simple fun contents => do

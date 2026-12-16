@@ -43,7 +43,7 @@ certificate, JSON, linear system, finite elements, error bound, floating point
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -161,7 +161,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreLinearSystem
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `linear-system` certificates. -/
 def checkLinearSystem : KindCheck := .simple fun contents => do

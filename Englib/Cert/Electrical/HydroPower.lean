@@ -37,7 +37,7 @@ certificate, JSON, hydropower, head loss, turbine
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -133,7 +133,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalHydroPower
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `hydro-power` certificates. -/
 def checkHydroPower : KindCheck := .simple fun contents => do

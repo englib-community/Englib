@@ -37,7 +37,7 @@ certificate, drinking water, parametric value, regulation, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -149,7 +149,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.EnvironmentalDrinkingWater
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `drinking-water` certificates. -/
 def checkDrinkingWater : KindCheck := .simple fun contents => do

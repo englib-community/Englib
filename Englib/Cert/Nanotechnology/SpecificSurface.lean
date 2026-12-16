@@ -37,7 +37,7 @@ certificate, JSON, specific surface area, nanoparticles
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -115,7 +115,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologySpecificSurface
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `specific-surface` certificates. -/
 def checkSpecificSurface : KindCheck := .simple fun contents => do

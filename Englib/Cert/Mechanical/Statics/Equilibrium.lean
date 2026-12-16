@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Statics.Wrench
+public import Englib.Mechanical.Statics.Wrench.Defs
 
 /-!
 # Static-equilibrium certificates (JSON)
@@ -34,8 +34,9 @@ midpoint for a uniform load). The checker verifies `|Σ F_k| ≤ τ_F` and
 
 ## Main statements
 
-* `Cert.VerifiedEquilibrium.abs_momentAbout_le`: the moment about **any**
-  point `A` is within `τ_M + (|A₀| + |A₁| + |A₂|) τ_F`.
+* `Cert.VerifiedEquilibrium.abs_momentAbout_le` (in
+  `Englib.Cert.Mechanical.Statics.Equilibrium.Meaning`): the moment about **any** point `A` is
+  within `τ_M + (|A₀| + |A₁| + |A₂|) τ_F`.
 
 ## Tags
 
@@ -44,7 +45,7 @@ certificate, equilibrium, reactions, wrench, frame, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -80,27 +81,22 @@ structure EquilibriumLit where
 /-- A verified static-equilibrium certificate. -/
 structure VerifiedEquilibrium where
   /-- Number of wrenches (applied and reactions). -/
-  n : ℕ
+  n : Nat
   /-- All wrenches. -/
-  ws : Fin n → Wrench ℚ
+  ws : Fin n → Wrench Rat
   /-- Number of applied wrenches (the first ones). -/
-  numApplied : ℕ
+  numApplied : Nat
   /-- Force tolerance. -/
-  τF : ℚ
+  τF : Rat
   /-- Moment tolerance. -/
-  τM : ℚ
+  τM : Rat
   /-- **Proof** of equilibrium within the tolerances. -/
-  balanced : Balanced τF τM ws
-
-/-- Moment balance about any point, with the propagated tolerance. -/
-theorem VerifiedEquilibrium.abs_momentAbout_le (V : VerifiedEquilibrium) (A : Fin 3 → ℚ)
-    (k : Fin 3) : |momentAbout A V.ws k| ≤ V.τM + (|A 0| + |A 1| + |A 2|) * V.τF :=
-  V.balanced.abs_momentAbout_le A k
+  balanced : Wrench.BalancedQ τF τM ws
 
 section Parse
 
 /-- Read one wrench (force and moment) of the certificate, refusing a bad entry by name. -/
-def parseWrench (name : String) (w : WrenchLit) : Except String (Wrench ℚ) := do
+def parseWrench (name : String) (w : WrenchLit) : Except String (Wrench Rat) := do
   checkVector s!"{name}.point" w.point 3
   checkVector s!"{name}.force" w.force 3
   checkVector s!"{name}.moment" w.moment 3
@@ -118,16 +114,17 @@ def verifyEquilibrium (c : EquilibriumLit) : Except String VerifiedEquilibrium :
     parseWrench s!"reactions[{i}]" w
   let all := (ap ++ re).toArray
   let n := all.size
-  let ws : Fin n → Wrench ℚ := fun i => all[i]
+  let ws : Fin n → Wrench Rat := fun i => all[i]
   let τF := c.forceTolerance.toRat
   let τM := c.momentTolerance.toRat
   let axis : Fin 3 → String := fun k => ["X", "Y", "Z"].getD k.val "?"
-  if let some k := (List.finRange 3).find? fun k => ¬ |resultant ws k| ≤ τF then
-    throw s!"force balance fails along {axis k}: |ΣF| = {|resultant ws k|} > {τF}"
-  if let some k := (List.finRange 3).find? fun k => ¬ |momentAbout 0 ws k| ≤ τM then
+  if let some k := (List.finRange 3).find? fun k => ¬ (Wrench.resultantQ ws k).abs ≤ τF then
+    throw s!"force balance fails along {axis k}: |ΣF| = {(Wrench.resultantQ ws k).abs} > {τF}"
+  if let some k := (List.finRange 3).find? fun k =>
+      ¬ (Wrench.momentAboutQ (fun _ => 0) ws k).abs ≤ τM then
     throw s!"moment balance about the origin fails about {axis k}: \
-      |ΣM| = {|momentAbout 0 ws k|} > {τM}"
-  if h : Balanced τF τM ws then pure ⟨n, ws, ap.length, τF, τM, h⟩
+      |ΣM| = {(Wrench.momentAboutQ (fun _ => 0) ws k).abs} > {τM}"
+  if h : Wrench.BalancedQ τF τM ws then pure ⟨n, ws, ap.length, τF, τM, h⟩
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyEquilibrium` it. -/
@@ -147,7 +144,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalStaticsEquilibrium
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `static-equilibrium` certificates. -/
 def checkStaticEquilibrium : KindCheck := .custom fun kind contents report => do

@@ -37,7 +37,7 @@ certificate, JSON, tolerance
 
 @[expose] public section
 
-open Lean Finset
+open Englib.Run Finset
 
 namespace Englib.Cert
 
@@ -144,7 +144,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreUncertainty
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `tolerance` certificates. -/
 def checkTolerance : KindCheck := .custom fun kind contents report => do

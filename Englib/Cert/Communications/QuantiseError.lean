@@ -36,7 +36,7 @@ certificate, JSON, quantisation, rounding, signal
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -100,7 +100,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsQuantiseError
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `quantise-error` certificates. -/
 def checkQuantiseError : KindCheck := .simple fun contents => do

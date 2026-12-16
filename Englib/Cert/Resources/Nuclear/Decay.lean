@@ -42,7 +42,7 @@ certificate, JSON, radioactive decay, half-life, waste, decommissioning
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -176,7 +176,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesNuclearDecay
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `radioactive-decay` certificates. -/
 def checkRadioactiveDecay : KindCheck := .simple fun contents => do

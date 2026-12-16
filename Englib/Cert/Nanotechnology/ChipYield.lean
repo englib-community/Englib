@@ -38,7 +38,7 @@ certificate, JSON, yield, defect density, wafer
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -115,7 +115,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.NanotechnologyChipYield
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `chip-yield` certificates. -/
 def checkChipYield : KindCheck := .simple fun contents => do

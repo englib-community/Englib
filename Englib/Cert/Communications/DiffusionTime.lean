@@ -37,7 +37,7 @@ certificate, JSON, diffusion, molecular communication
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -111,7 +111,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsDiffusionTime
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `diffusion-time` certificates. -/
 def checkDiffusionTime : KindCheck := .simple fun contents => do

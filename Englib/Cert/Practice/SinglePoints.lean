@@ -50,7 +50,7 @@ certificate, JSON, single point of failure, redundancy, network
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -358,7 +358,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeSinglePoints
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `single-points` certificates. -/
 def checkSinglePoints : KindCheck := .simple fun contents => do

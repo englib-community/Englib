@@ -36,7 +36,7 @@ certificate, JSON, washing, solid-liquid separation, hydrometallurgy
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,7 +106,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesWashing
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `wash-stages` certificates. -/
 def checkWashStages : KindCheck := .simple fun contents => do

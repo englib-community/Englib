@@ -37,7 +37,7 @@ certificate, JSON, battery pack, energy, runtime
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -131,7 +131,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ChemicalBatteryPack
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `battery-pack` certificates. -/
 def checkBatteryPack : KindCheck := .simple fun contents => do

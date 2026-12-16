@@ -51,7 +51,7 @@ certificate, truss design, strength, buckling, JSON
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -180,7 +180,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CivilTrussDesign
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `truss-design` certificates. -/
 def checkTrussDesign : KindCheck := .custom fun kind contents report => do

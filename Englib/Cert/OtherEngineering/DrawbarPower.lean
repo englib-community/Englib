@@ -36,7 +36,7 @@ certificate, JSON, tractor, drawbar power, agricultural engineering
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.OtherEngineeringDrawbarPower
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `drawbar-power` certificates. -/
 def checkDrawbarPower : KindCheck := .simple fun contents => do

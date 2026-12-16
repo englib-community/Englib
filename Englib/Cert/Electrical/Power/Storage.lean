@@ -38,7 +38,7 @@ certificate, JSON, solar power, battery
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -136,7 +136,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectricalPowerStorage
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `storage` certificates. -/
 def checkStorage : KindCheck := .custom fun kind contents report => do

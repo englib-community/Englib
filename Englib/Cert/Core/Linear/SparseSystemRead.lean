@@ -5,8 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Lean.Data.Json
 public import Englib.Core.Linear.SparseCheck
+public import Englib.Cert.Basic
 
 /-!
 # Reading sparse system certificates (no Mathlib)
@@ -31,7 +31,7 @@ certificate, JSON, sparse matrix
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 

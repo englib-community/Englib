@@ -40,7 +40,7 @@ certificate, JSON, vibration, natural frequency, resonance, eigenvalue, LDL
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -223,7 +223,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreModes
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `frequency-bands` certificates. -/
 def checkFrequencyBands : KindCheck := .simple fun contents => do

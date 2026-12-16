@@ -38,7 +38,7 @@ certificate, JSON, logic, equivalence
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -143,7 +143,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsLogic
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `logic` certificates. -/
 def checkLogic : KindCheck := .custom fun kind contents report => do

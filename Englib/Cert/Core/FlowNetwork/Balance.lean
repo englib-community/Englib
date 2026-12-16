@@ -51,7 +51,7 @@ certificate, JSON, P&ID, HVAC, mass balance, pressure relief
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -242,7 +242,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreFlowNetworkBalance
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `flow-network-balance` certificates. -/
 def checkFlowNetworkBalance : KindCheck := .custom fun kind contents report => do

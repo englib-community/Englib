@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Machine.Spring
+public import Englib.Mechanical.Machine.Spring.Defs
 
 /-!
 # Spring certificates (JSON)
@@ -25,7 +25,8 @@ touch.
 
 ## Main statements
 
-* `Cert.VerifiedSpring.stress_room`: what is proved.
+* `Cert.VerifiedSpring.stress_room` (in `Englib.Cert.Mechanical.Machine.Spring.Meaning`): what is
+  proved.
 
 ## Implementation notes
 
@@ -38,7 +39,7 @@ certificate, JSON, spring
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -71,18 +72,11 @@ structure VerifiedSpring where
   /-- **Proof** of the check. -/
   ok : data.Check
 
-/-- **The stress is allowed and the coils do not touch.** -/
-theorem VerifiedSpring.stress_room (V : VerifiedSpring) {F : ℝ} (h0 : 0 ≤ F)
-    (hF : F ≤ V.data.force) :
-    Spring.shear F V.data.coil V.data.wire V.data.correction ≤ V.data.allowed ∧
-      8 * F * (V.data.coil : ℝ) ^ 3 * V.data.turns /
-        (V.data.modulus * (V.data.wire : ℝ) ^ 4) ≤ V.data.room := Spring.Design.ok V.ok h0 hF
-
 /-- The stress and the travel of the spring as functions of force, coil diameter, wire
 diameter and turns, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
 def springModels (p : Spring.Design) :
-    (Array ℚ → ℚ) × (Array ℚ → ℚ) × Array (String × ℚ) :=
-  let d (xs : Array ℚ) : Spring.Design := ⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0, xs.getD 3 0,
+    (Array Rat → Rat) × (Array Rat → Rat) × Array (String × Rat) :=
+  let d (xs : Array Rat) : Spring.Design := ⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0, xs.getD 3 0,
     p.modulus, p.correction, p.allowed, p.room⟩
   (fun xs => (d xs).stress, fun xs => (d xs).stretch,
     #[("force", p.force), ("coil diameter", p.coil), ("wire diameter", p.wire),
@@ -125,7 +119,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalMachineSpring
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `spring` certificates. -/
 def checkSpring : KindCheck := .custom fun kind contents report => do

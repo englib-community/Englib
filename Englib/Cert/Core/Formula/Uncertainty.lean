@@ -44,7 +44,7 @@ certificate, JSON, measurement uncertainty, GUM
 
 @[expose] public section
 
-open Lean Englib.Formula MeasureTheory ProbabilityTheory
+open Englib.Run Englib.Formula MeasureTheory ProbabilityTheory
 
 namespace Englib.Cert
 
@@ -290,7 +290,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreFormulaUncertainty
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `measurement-uncertainty` certificates. -/
 def checkUncertainty : KindCheck := .simple fun contents => do

@@ -43,7 +43,7 @@ certificate, JSON, operating range, environment, rating
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -175,7 +175,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.PracticeOperatingRange
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `operating-range` certificates. -/
 def checkOperatingRange : KindCheck := .simple fun contents => do

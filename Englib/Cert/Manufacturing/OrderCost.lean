@@ -39,7 +39,7 @@ certificate, JSON, economic order quantity, inventory
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -121,7 +121,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingOrderCost
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `order-cost` certificates. -/
 def checkOrderCost : KindCheck := .simple fun contents => do

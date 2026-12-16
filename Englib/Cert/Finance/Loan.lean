@@ -35,7 +35,7 @@ certificate, JSON, loan, mortgage, annuity
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,7 +106,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FinanceLoan
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `loan` certificates. -/
 def checkLoan : KindCheck := .simple fun contents => do

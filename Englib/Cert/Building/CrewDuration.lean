@@ -37,7 +37,7 @@ certificate, JSON, construction planning, crew, productivity
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -112,7 +112,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingCrewDuration
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `crew-duration` certificates. -/
 def checkCrewDuration : KindCheck := .simple fun contents => do

@@ -39,7 +39,7 @@ certificate, JSON, orbit period, Kepler's third law, satellite
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -126,7 +126,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CommunicationsOrbitPeriod
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `orbit-period` certificates. -/
 def checkOrbitPeriod : KindCheck := .simple fun contents => do

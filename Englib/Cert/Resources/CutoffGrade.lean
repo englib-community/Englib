@@ -36,7 +36,7 @@ certificate, JSON, cut-off grade, mining, ore
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -113,7 +113,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ResourcesCutoffGrade
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `cutoff-grade` certificates. -/
 def checkCutoffGrade : KindCheck := .simple fun contents => do

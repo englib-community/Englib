@@ -56,7 +56,7 @@ certificate, JSON, robust design, interval arithmetic, tolerance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -483,7 +483,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreRobust
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `robust` certificates. -/
 def checkRobust : KindCheck := .simple fun contents => do

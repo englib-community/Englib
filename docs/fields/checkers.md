@@ -167,6 +167,7 @@
 | `Cert.Core.Water.Balance` | [`"boiler"`](../kinds/boiler.md), [`"turbine"`](../kinds/boiler.md), [`"wet-turbine"`](../kinds/wet-steam.md) |
 | `Cert.Core.Water.Wet` | [`"wet-steam"`](../kinds/wet-steam.md) |
 | `Cert.Core.Water` | [`"water"`](../kinds/water.md) |
+| `Cert.Driver` | The command-line checker's driver |
 | `Cert.Electrical.Cable.VoltageDrop` | [`"cables"`](../kinds/cables.md) |
 | `Cert.Electrical.Circuits.Network` | [`"circuit"`](../kinds/circuit.md) |
 | `Cert.Electrical.DcMotorSpeed` | [`"dc-motor-speed"`](../kinds/dc-motor-speed.md) |
@@ -324,16 +325,25 @@
 | `Cert.Materials.ThermalShock` | [`"thermal-shock"`](../kinds/thermal-shock.md) |
 | `Cert.Materials.Viscoelastic` | [`"creep-strain"`](../kinds/creep-strain.md) |
 | `Cert.Materials.WoodShrinkage` | [`"wood-shrinkage"`](../kinds/wood-shrinkage.md) |
+| `Cert.Mechanical.BetzLimit.Meaning` | Wind turbine power plausibility certificates: what a verified one means |
 | `Cert.Mechanical.BetzLimit` | [`"betz-limit"`](../kinds/betz-limit.md) |
+| `Cert.Mechanical.Machine.Bearing.Meaning` | Bearing certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Bearing` | [`"bearing"`](../kinds/bearing.md) |
+| `Cert.Mechanical.Machine.Bolts.Meaning` | Bolt certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Bolts` | [`"bolts"`](../kinds/bolts.md) |
+| `Cert.Mechanical.Machine.Fits.Meaning` | Fit certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Fits` | [`"fit"`](../kinds/fit.md) |
+| `Cert.Mechanical.Machine.Group.Meaning` | Joint group certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Group` | [`"joint-group"`](../kinds/joint-group.md) |
+| `Cert.Mechanical.Machine.Spring.Meaning` | Spring certificates: what a verified one means |
 | `Cert.Mechanical.Machine.Spring` | [`"spring"`](../kinds/spring.md) |
 | `Cert.Mechanical.Machine.Tools` | [`"tools"`](../kinds/tools.md) |
 | `Cert.Mechanical.NoiseExposure` | [`"noise-dose"`](../kinds/noise-dose.md) |
+| `Cert.Mechanical.Pressure.ThinVessel.Meaning` | Pressure vessel certificates: what a verified one means |
 | `Cert.Mechanical.Pressure.ThinVessel` | [`"vessel"`](../kinds/vessel.md) |
+| `Cert.Mechanical.Statics.Equilibrium.Meaning` | Static-equilibrium certificates: what a verified one means |
 | `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
+| `Cert.Mechanical.Strength.ShaftStress.Meaning` | Shaft strength certificates: what a verified one means |
 | `Cert.Mechanical.Strength.ShaftStress` | [`"shaft-strength"`](../kinds/shaft-strength.md) |
 | `Cert.Mechanical.Thermal.Rankine` | [`"rankine-cycle"`](../kinds/rankine-cycle.md) |
 | `Cert.Mechanical.Vibration.Decay` | [`"vibration-decay"`](../kinds/vibration-decay.md) |
@@ -389,6 +399,7 @@
 | `Cert.Practice.ToolRoom` | [`"tool-room"`](../kinds/tool-room.md) |
 | `Cert.Practice.TradeOff` | [`"trade-off"`](../kinds/trade-off.md) |
 | `Cert.Practice.UncertaintyBudget` | [`"uncertainty-budget"`](../kinds/uncertainty-budget.md) |
+| `Cert.Registry.Light` | Registry of the certificate kinds of the light program |
 | `Cert.Registry` | Registry of certificate kinds |
 | `Cert.Resources.CutoffGrade` | [`"cutoff-grade"`](../kinds/cutoff-grade.md) |
 | `Cert.Resources.DrySlope` | [`"dry-slope"`](../kinds/dry-slope.md) |

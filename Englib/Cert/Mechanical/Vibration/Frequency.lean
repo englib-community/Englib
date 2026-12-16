@@ -52,7 +52,7 @@ certificate, natural frequency, vibration, JSON
 
 @[expose] public section
 
-open Lean Matrix
+open Englib.Run Matrix
 
 namespace Englib.Cert
 
@@ -169,7 +169,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.MechanicalVibrationFrequency
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `vibration-frequency` certificates. -/
 def checkVibrationFrequency : KindCheck := .custom fun kind contents report => do

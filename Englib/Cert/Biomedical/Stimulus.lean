@@ -40,7 +40,7 @@ certificate, JSON, strength-duration, chronaxie, rheobase, stimulation
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -118,7 +118,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BiomedicalStimulus
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `stimulus-current` certificates. -/
 def checkStimulus : KindCheck := .simple fun contents => do

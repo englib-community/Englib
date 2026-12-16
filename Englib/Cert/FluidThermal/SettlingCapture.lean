@@ -38,7 +38,7 @@ certificate, JSON, settling, Stokes' law, sedimentation tank
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -135,7 +135,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.FluidThermalSettlingCapture
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `settling-capture` certificates. -/
 def checkSettlingCapture : KindCheck := .simple fun contents => do

@@ -36,7 +36,7 @@ certificate, JSON, acceptance sampling
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -99,7 +99,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ManufacturingQuality
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `sampling` certificates. -/
 def checkSampling : KindCheck := .custom fun kind contents report => do

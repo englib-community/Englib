@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Mechanical.Machine.Spring.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -77,28 +78,6 @@ theorem energy (k x : ℝ) : ∫ t in (0 : ℝ)..x, k * t = k * x * x / 2 := by
 /-- Largest shear stress: force `F`, coil diameter `D`, wire diameter `d`, correction `w`. -/
 noncomputable def shear (F D d w : ℝ) : ℝ := w * (8 * F * D) / (Real.pi * d ^ 3)
 
-/-- Coil spring to check. -/
-structure Design where
-  /-- Largest force. -/
-  force : ℚ
-  /-- Diameter of the coil (middle of the wire). -/
-  coil : ℚ
-  /-- Diameter of the wire. -/
-  wire : ℚ
-  /-- Number of active turns. -/
-  turns : ℚ
-  /-- Shear modulus. -/
-  modulus : ℚ
-  /-- Correction for the curved wire, at least 1. -/
-  correction : ℚ
-  /-- Allowed shear stress. -/
-  allowed : ℚ
-  /-- Room between the coils: largest change of length. -/
-  room : ℚ
-
-/-- A number below `π`: the first decimals, cut. -/
-def piLow : ℚ := 314 / 100
-
 /-- It is below `π`. -/
 theorem piLow_lt : (piLow : ℝ) < Real.pi := by
   have := Real.pi_gt_d2
@@ -108,23 +87,6 @@ theorem piLow_lt : (piLow : ℝ) < Real.pi := by
 namespace Design
 
 variable (c : Design)
-
-/-- Stress, rounded up. -/
-def stress : ℚ := c.correction * (8 * c.force * c.coil) / (piLow * c.wire ^ 3)
-
-/-- Change of length. -/
-def stretch : ℚ := 8 * c.force * c.coil ^ 3 * c.turns / (c.modulus * c.wire ^ 4)
-
-/-- The inputs are in their meaning. -/
-def Sound : Prop :=
-  0 ≤ c.force ∧ 0 < c.wire ∧ c.wire < c.coil ∧ 0 < c.turns ∧ 0 < c.modulus ∧ 1 ≤ c.correction
-
-instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
-
-/-- **Exact check.** -/
-def Check : Prop := c.Sound ∧ c.stress ≤ c.allowed ∧ c.stretch ≤ c.room
-
-instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 variable {c}
 

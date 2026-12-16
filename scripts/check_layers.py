@@ -7,6 +7,8 @@ a domain has one field in that file, and the field belongs to its group.
 
 Layering (on the ``import Englib.*`` lines of every module):
 
+* ``Run`` (the run-time foundations of the checker: JSON) imports ``Run`` only, and any module may
+  import it;
 * ``Core`` imports ``Core`` only;
 * a domain imports ``Core`` and modules of the same domain only (shared
   material moves to ``Core`` when a second domain needs it);
@@ -16,7 +18,13 @@ Layering (on the ``import Englib.*`` lines of every module):
 * nothing outside ``Cert`` imports ``Cert``; ``Englib.lean`` is exempt.
 
 Also checks that ``Cert/`` mirrors the source tree: each folder under
-``Cert/`` (other than ``Basic``) exists outside ``Cert/``.
+``Cert/`` (other than ``Basic``) exists outside ``Cert/``, or is the folder of a checker
+(``Cert/a/X/`` next to ``Cert/a/X.lean``, for the theorems that need Mathlib).
+
+Light modules (see ``light.py``): ``Englib.Cert.Basic``, ``Englib.Cert.Driver``,
+``Englib.Cert.Registry.Light`` and every ``Run`` module but
+``Run.Deriving`` (imported with ``meta import``) import, through their whole import closure, only
+``Init``, ``Std`` and Englib modules that do the same.
 
 Usage: python3 scripts/check_layers.py   (exit status 1 on a violation)
 """
@@ -28,6 +36,7 @@ import re
 import sys
 from pathlib import Path
 
+from light import heavy_reason
 from module_fields import module_fields
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,7 +48,7 @@ FIELDS = module_fields()
 
 #: Domains: folder -> (code, name) of the group.
 DOMAINS = {g["folder"]: (code, g["name"]) for code, g in CLASSES["groups"].items()}
-LAYERS = {"Core", "Cert"}
+LAYERS = {"Core", "Cert", "Run"}
 
 IMPORT = re.compile(r"^(?:public\s+)?(?:meta\s+)?import\s+Englib\.([\w.]+)", re.M)
 
@@ -57,17 +66,20 @@ def main() -> int:
         for imp in IMPORT.findall(f.read_text(encoding="utf-8")):
             it = imp.split(".")[0]
             ok = (
-                (top == "Core" and it == "Core")
+                it == "Run"
+                or (top == "Core" and it == "Core")
                 or (top in DOMAINS and it in ("Core", top))
                 or (top == "Cert" and (it != "Cert" or imp == "Cert.Basic"
                                        or imp.split(".")[1] in (rel[1], "Core")))
-                or (mod in ("Englib.Cert.Check", "Englib.Cert.Registry") and it == "Cert")
+                or (mod in ("Englib.Cert.Check", "Englib.Cert.Registry", "Englib.Cert.Driver",
+                            "Englib.Cert.Registry.Light") and it == "Cert")
             )
             if not ok:
                 errors.append(f"{mod} imports Englib.{imp}: not allowed by the layering")
         if top == "Cert" and len(rel) > 2:
             mirror = LIB.joinpath(*rel[1:-1])
-            if not mirror.is_dir():
+            checker = LIB.joinpath(*rel[:-1]).with_suffix(".lean")
+            if not mirror.is_dir() and not checker.is_file():
                 errors.append(f"{mod}: Cert/ must mirror the source tree, but "
                               f"Englib/{'/'.join(rel[1:-1])}/ does not exist")
     modules = {".".join(f.relative_to(LIB).with_suffix("").parts) for f in LIB.rglob("*.lean")}
@@ -82,6 +94,12 @@ def main() -> int:
                 errors.append(f"Englib.{m}: field {code} does not belong to its folder")
     for m in sorted(set(FIELDS) - modules):
         errors.append(f"Englib.{m}: states a field but is not a domain module")
+    must_be_light = ["Cert.Basic", "Cert.Driver", "Cert.Registry.Light"] + sorted(
+        m for m in modules if m.startswith("Run.") and m != "Run.Deriving")
+    for m in must_be_light:
+        why = heavy_reason("Englib." + m)
+        if why:
+            errors.append(f"Englib.{m} must import only Init, Std and light modules: {why}")
     for e in errors:
         print(e)
     if not errors:

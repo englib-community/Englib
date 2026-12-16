@@ -46,7 +46,7 @@ certificate, JSON, multiplier verification, algebraic verification
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -421,7 +421,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ElectronicsArithmetic
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `logic-arithmetic` certificates. -/
 def checkLogicArithmetic : KindCheck := .custom fun kind contents report => do

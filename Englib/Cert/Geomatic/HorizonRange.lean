@@ -35,7 +35,7 @@ certificate, JSON, horizon, line of sight, navigation
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -104,7 +104,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.GeomaticHorizonRange
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `horizon-range` certificates. -/
 def checkHorizonRange : KindCheck := .simple fun contents => do

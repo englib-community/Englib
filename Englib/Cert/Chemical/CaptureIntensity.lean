@@ -39,7 +39,7 @@ certificate, JSON, carbon capture, emission intensity
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -118,7 +118,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ChemicalCaptureIntensity
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `capture-intensity` certificates. -/
 def checkCaptureIntensity : KindCheck := .simple fun contents => do

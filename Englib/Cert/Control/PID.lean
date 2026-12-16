@@ -38,7 +38,7 @@ certificate, JSON, PID
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -105,7 +105,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.ControlPID
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `pid` certificates. -/
 def checkPid : KindCheck := .custom fun kind contents report => do

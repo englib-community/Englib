@@ -36,7 +36,7 @@ certificate, JSON, weight and balance, centre of gravity
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -132,7 +132,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AerospaceWeightBalance
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `weight-balance` certificates. -/
 def checkWeightBalance : KindCheck := .simple fun contents => do

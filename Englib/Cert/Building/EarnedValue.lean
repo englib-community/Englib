@@ -37,7 +37,7 @@ certificate, JSON, earned value, cost forecast, project control
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -114,7 +114,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.BuildingEarnedValue
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `earned-value` certificates. -/
 def checkEarnedValue : KindCheck := .simple fun contents => do

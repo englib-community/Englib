@@ -8,8 +8,7 @@ module
 public import Englib.Cert.Registry
 public import Englib.Cert.Practice.Requirements
 public import Englib.Cert.Civil.Truss.Equilibrium
-public import Englib.Cert.Fields
-public import Englib.Cert.Sha256
+public import Englib.Cert.Driver
 
 /-!
 # `englib-check`: command-line certificate checker
@@ -115,7 +114,7 @@ see `DISCLAIMER.md` for what it does not mean.
 
 namespace Englib.Cert.Check
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- The kind's result, when it is reported by a verdict, a message and the evidence
 still needed (the kinds a requirements certificate may point to). -/
@@ -138,92 +137,45 @@ def usage : String :=
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
   "It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
 
+/-- The handlers of `requirements` (which checks the certificates it points to, relative to its
+own file, then the tracing) and of `truss-equilibrium` (the kind of a certificate without
+`kind`). -/
+def special : String → Option Driver.Special
+  | "requirements" => some fun path contents report => do
+    let dir := (System.FilePath.mk path).parent.getD "."
+    let lit := Json.parse contents >>= fromJson? (α := RequirementsLit)
+    let mut results : List (String × Option String) := []
+    for ref in (lit.toOption.map requirementCertificates).getD [] do
+      let why ← try
+          let txt ← IO.FS.readFile (dir / ref)
+          let k := (certKind txt).toOption.getD "truss-equilibrium"
+          pure <| match simpleKind k txt with
+            | some (.ok _) => none
+            | some (.error e) => some e
+            | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
+        catch _ => pure (some "cannot read the file")
+      results := (ref, why) :: results
+    let certs := fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked")
+    match lit >>= fun c => verifyRequirements c certs with
+    | .ok V =>
+      let ev := V.unchecked
+      report true [("kind", "requirements"), ("verdict", "traced"), ("evidenceNeeded", toJson ev)]
+        s!"  ({V.n} requirements, each shown or split; Englib certificates checked: \
+          {V.certificates}; evidence still needed: {ev})"
+    | .error e =>
+      report false [("kind", "requirements"), ("error", e)] s!": {e}"
+  | "truss-equilibrium" => some fun _ contents report =>
+    match verifyJson contents with
+    | .ok V =>
+      report true [("kind", "truss-equilibrium"), ("nodes", V.n), ("dim", V.d),
+        ("elements", V.mesh.numElements)]
+        s!"  (nodes = {V.n}, dim = {V.d}, elements = {V.mesh.numElements})"
+    | .error e =>
+      report false [("kind", "truss-equilibrium"), ("error", e)] s!": {e}"
+  | _ => none
+
 /-- Check the certificate files named in `args` and print one verdict per file. Returns the exit
 status: `0` all verified, `1` at least one rejected, `2` usage or I/O error. -/
-def run (args : List String) : IO UInt32 := do
-  if args.isEmpty || args.contains "--help" || args.contains "-h" then
-    IO.eprintln usage
-    return 2
-  let full := args.contains "--report"
-  let json := args.contains "--json" || full
-  let files := args.filter fun a => a != "--json" && a != "--report"
-  let commit ← IO.getEnv "ENGLIB_COMMIT"
-  if files.isEmpty then
-    IO.eprintln usage
-    return 2
-  let failed ← IO.mkRef false
-  for path in files do
-    let contents ← try IO.FS.readFile path catch e => do
-      IO.eprintln s!"englib-check: cannot read {path}: {e}"
-      return 2
-    let report : Report := fun ok fields text => do
-      unless ok do failed.set true
-      if json then
-        let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
-        let k := (certKind contents).toOption.getD "truss-equilibrium"
-        let g := kindGuarantees.lookup k
-        let extra : List (String × Json) := if full then
-            [("sha256", toJson (Sha256.hex contents.toUTF8)), ("englib", toJson englibVersion),
-              ("commit", toJson commit), ("lean", toJson Lean.versionString),
-              ("verifier", toJson (g.map (·.1))), ("guarantee", toJson (g.map (·.2)))]
-          else []
-        IO.println <| Json.compress <|
-          Json.mkObj ([("file", toJson path), ("ok", toJson ok), ("summary", toJson summary)] ++
-            fields ++ extra)
-      else
-        IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
-    let kind := (certKind contents).toOption.getD "truss-equilibrium"
-    if let some f := unknownField kind contents then
-      let e := s!"unknown field \"{f}\" for kind {kind} (check its spelling; the accepted \
-        fields are in schemas/)"
-      report false [("kind", kind), ("error", e)] s!": {e}"
-      continue
-    if kind == "requirements" then
-      -- check each certificate it points to (relative to this file), then the tracing
-      let dir := (System.FilePath.mk path).parent.getD "."
-      let lit := Json.parse contents >>= fromJson? (α := RequirementsLit)
-      let mut results : List (String × Option String) := []
-      for ref in (lit.toOption.map requirementCertificates).getD [] do
-        let why ← try
-            let txt ← IO.FS.readFile (dir / ref)
-            let k := (certKind txt).toOption.getD "truss-equilibrium"
-            pure <| match simpleKind k txt with
-              | some (.ok _) => none
-              | some (.error e) => some e
-              | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
-          catch _ => pure (some "cannot read the file")
-        results := (ref, why) :: results
-      let certs := fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked")
-      match lit >>= fun c => verifyRequirements c certs with
-      | .ok V =>
-        let ev := V.unchecked
-        report true [("kind", kind), ("verdict", "traced"), ("evidenceNeeded", toJson ev)]
-          s!"  ({V.n} requirements, each shown or split; Englib certificates checked: \
-            {V.certificates}; evidence still needed: {ev})"
-      | .error e =>
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    else match (allKinds.find? (·.kind == kind)).map (·.check) with
-    | some (KindCheck.simple f) =>
-      match f contents with
-      | .ok (verdict, msg, evidence) =>
-        report true [("kind", kind), ("verdict", verdict),
-          ("evidenceNeeded", toJson evidence)]
-          (msg ++ s!"evidence still needed: {evidence})")
-      | .error e =>
-        report false [("kind", kind), ("error", e)] s!": {e}"
-    | some (KindCheck.custom f) => f kind contents report
-    | none =>
-      if kind != "truss-equilibrium" then
-        report false [("kind", kind), ("error", s!"unknown certificate kind {kind}")]
-          s!": unknown certificate kind {kind}"
-      else
-        match verifyJson contents with
-        | .ok V =>
-          report true [("kind", "truss-equilibrium"), ("nodes", V.n), ("dim", V.d),
-            ("elements", V.mesh.numElements)]
-            s!"  (nodes = {V.n}, dim = {V.d}, elements = {V.mesh.numElements})"
-        | .error e =>
-          report false [("kind", "truss-equilibrium"), ("error", e)] s!": {e}"
-  return if (← failed.get) then 1 else 0
+def run (args : List String) : IO UInt32 := Driver.run allKinds special usage args
 
 end Englib.Cert.Check

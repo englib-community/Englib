@@ -38,7 +38,7 @@ certificate, JSON, enzyme, stability, inactivation
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -122,7 +122,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.IndustrialBiotechEnzymeStability
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `enzyme-activity` certificates. -/
 def checkEnzymeActivity : KindCheck := .simple fun contents => do

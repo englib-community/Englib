@@ -40,7 +40,7 @@ certificate, JSON, true airspeed, equivalent airspeed, air density
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -130,7 +130,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.AerospaceTrueAirspeed
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `true-airspeed` certificates. -/
 def checkTrueAirspeed : KindCheck := .simple fun contents => do

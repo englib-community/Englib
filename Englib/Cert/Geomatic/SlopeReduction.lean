@@ -37,7 +37,7 @@ certificate, JSON, total station, slope distance, horizontal distance
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -119,7 +119,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.GeomaticSlopeReduction
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `slope-reduction` certificates. -/
 def checkSlopeReduction : KindCheck := .simple fun contents => do

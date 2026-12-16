@@ -53,7 +53,7 @@ grid convergence index
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -292,7 +292,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreVerification
 
-open Lean Englib.Cert Englib.Verification
+open Englib.Run Englib.Cert Englib.Verification
 
 /-- Checks `order-of-accuracy` certificates. -/
 def checkOrderOfAccuracy : KindCheck := .simple fun contents => do

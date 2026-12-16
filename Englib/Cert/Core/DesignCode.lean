@@ -53,7 +53,7 @@ certificate, JSON, design code, compliance, regulation, standard
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -218,7 +218,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreDesignCode
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `design-code` certificates. -/
 def checkDesignCode : KindCheck := .simple fun contents => do

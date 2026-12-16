@@ -54,7 +54,7 @@ certificate, JSON, PCMM, credibility, maturity model, NASA-STD-7009B
 
 @[expose] public section
 
-open Lean
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -282,7 +282,7 @@ The handlers of this module's certificate kinds, collected by the generated
 
 namespace Englib.Cert.Kinds.CoreCredibility
 
-open Lean Englib.Cert
+open Englib.Run Englib.Cert
 
 /-- Checks `pcmm` certificates. -/
 def checkPcmm : KindCheck := .simple fun contents => do
