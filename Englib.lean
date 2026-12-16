@@ -604,6 +604,7 @@ public import Englib.Core.FiniteElement.PlateGoal
 public import Englib.Core.FiniteElement.Tri
 public import Englib.Core.FiniteElement.TriCover
 public import Englib.Core.FiniteElement.TriGoal
+public import Englib.Core.FixedPoint
 public import Englib.Core.FlowNetwork
 public import Englib.Core.FlowNetwork.Balance
 public import Englib.Core.Formula

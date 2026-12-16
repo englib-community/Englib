@@ -222,6 +222,18 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - certificates for control (Lyapunov matrices, invariant polytopes);
   - floating-point certificates converted to exact rationals with explicit
     error budgets.
+- **Speed: fixed-point intervals** (measured 2026-12-16 on the shared machine; with exact
+  fractions, native and interpreted checks were within 10 % of each other). A check spends its time in the
+  number of operations on fractions, more than in their length: one Taylor series of `sin`
+  costs 600 µs in exact fractions, 150 µs rounded to a grid at each step, 236 µs with Lean's
+  `Dyadic`, and 10 µs on integers scaled by `2¹⁰⁰` (rounding by a shift). Plan:
+  1. `Core.FixedPoint`: intervals whose ends are integers scaled by `2^p`, rounded outward,
+     each operation proved to keep the true value inside. `sin` and `cos` sum their series on
+     it, once per enclosure instead of three times; `arctan`, `arcsin` and slopes follow.
+     Done: one series 600 µs → 300 µs interpreted; the slowest `robust` refusal 24 s → 7 s
+     interpreted, 27 s → under 4 s native; every example gives the same verdict.
+  2. Then, measured first: run `Formula.enclose` itself on fixed-point intervals (for
+     `trajectory`, whose formulas are polynomials), and share repeated sub-formulas.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

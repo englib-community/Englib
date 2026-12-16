@@ -229,6 +229,28 @@ def cosAt (c r : ℚ) : Interval ℚ :=
 /-- The overlap of two intervals. -/
 def meet (I J : Interval ℚ) : Interval ℚ := ⟨max I.lo J.lo, min I.hi J.hi⟩
 
+/-- Interval of `sin` on `I`: the overlap of `trigI` and `sinAt`, with the sine and cosine of the
+centre computed once (`TrigBounds.sinCos`); equal to that overlap by definition (`sinI_eq`). -/
+def sinI (I : Interval ℚ) : Interval ℚ :=
+  let p := TrigBounds.sinCos (center I)
+  let r := radius I
+  meet (trigAt p.1 r)
+    (Interval.add (Interval.mul (ball p.1) (hcos r)) (Interval.mul (ball p.2) (hsin r)))
+
+/-- Interval of `cos` on `I`: the overlap of `trigI` and `cosAt`, with the sine and cosine of the
+centre computed once; equal to that overlap by definition (`cosI_eq`). -/
+def cosI (I : Interval ℚ) : Interval ℚ :=
+  let p := TrigBounds.sinCos (center I)
+  let r := radius I
+  meet (trigAt p.2 r)
+    (Interval.sub (Interval.mul (ball p.2) (hcos r)) (Interval.mul (ball p.1) (hsin r)))
+
+lemma sinI_eq (I : Interval ℚ) :
+    sinI I = meet (trigI TrigBounds.sinApprox I) (sinAt (center I) (radius I)) := rfl
+
+lemma cosI_eq (I : Interval ℚ) :
+    cosI I = meet (trigI TrigBounds.cosApprox I) (cosAt (center I) (radius I)) := rfl
+
 /-- Interval of `arctan` (it grows, so the ends give the bounds). -/
 def atanI (I : Interval ℚ) : Interval ℚ := ⟨TrigBounds.atanLo I.lo, TrigBounds.atanHi I.hi⟩
 
@@ -308,11 +330,11 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
   | pi => some ⟨TrigBounds.piLo, TrigBounds.piHi⟩
   | sin a =>
     match enclose box a with
-    | some I => some (meet (trigI TrigBounds.sinApprox I) (sinAt (center I) (radius I)))
+    | some I => some (sinI I)
     | none => none
   | cos a =>
     match enclose box a with
-    | some I => some (meet (trigI TrigBounds.cosApprox I) (cosAt (center I) (radius I)))
+    | some I => some (cosI I)
     | none => none
   | table a pts =>
     match enclose box a with
@@ -747,6 +769,7 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
     subst h
     have hm := mem_enclose hx a ha
+    rw [sinI_eq]
     exact mem_meet (mem_trigI Real.abs_sin_sub_sin_le Real.abs_sin_le_one
       TrigBounds.abs_sin_sub_le hm) (mem_sinAt (abs_sub_center hm))
   | cos a, I, h => by
@@ -754,6 +777,7 @@ theorem mem_enclose {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox b
     cases ha : enclose box a <;> rw [ha] at h <;> simp only [reduceCtorEq, Option.some.injEq] at h
     subst h
     have hm := mem_enclose hx a ha
+    rw [cosI_eq]
     exact mem_meet (mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one
       TrigBounds.abs_cos_sub_le hm) (mem_cosAt (abs_sub_center hm))
   | table a pts, I, h => by

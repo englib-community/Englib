@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FixedPoint
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -24,7 +25,8 @@ the phase of an alternating current, the position of a crank.
 * `TrigBounds.piLo`, `TrigBounds.piHi`: fractions below and above `π` (20 decimals).
 * `TrigBounds.sinSum r`, `TrigBounds.cosSum r`: Taylor sums of `sin r` and `cos r`.
 * `TrigBounds.reduce c`: `c` minus a whole number of turns `2 piLo`, to keep the sums small.
-* `TrigBounds.sinApprox c`, `TrigBounds.cosApprox c`: a value and an error bound.
+* `TrigBounds.sinCos c`: values and error bounds of `sin c` and `cos c`, from one series;
+  `TrigBounds.sinApprox c` and `TrigBounds.cosApprox c` are its two halves.
 * `TrigBounds.atanLo c`, `TrigBounds.atanHi c`, `TrigBounds.asinLo c`, `TrigBounds.asinHi c`:
   fractions below and above `arctan c` and `arcsin c`.
 
@@ -43,6 +45,11 @@ Both sums come from the series of `exp (r i)` with 40 terms, and its error bound
 `Complex.exp_bound'` (valid when `|r| ≤ 20.5`). The angle is first reduced by whole turns, using
 `piLo`; the error of `piLo` (at most `10⁻²⁰`) is added for each turn. For an angle of a few turns
 the error is about `10⁻¹⁹`.
+
+The sums are computed on intervals of fixed-point numbers (`Core.FixedPoint`, grid `2⁻¹⁰⁰`),
+rounded outward at each step, so the numbers stay short and the bound stays right (exact
+fractions grow to about 3,000 bits, 60 times slower). The value is the lower end of the interval
+of the sum; its width is added to the error.
 
 For `arctan c` and `arcsin c` a guess `g` is found in floating point, then checked: `g` is below
 `arctan c` when `tan g ≤ c` (as `arctan` grows and undoes `tan` on `(−π/2, π/2)`), and `tan g ≤ c`
@@ -170,30 +177,72 @@ lemma abs_cos_sub_cosSum {r : ℚ} (hr : |r| / (terms + 1) ≤ 1 / 2) :
     (Complex.exp ((r : ℝ) * Complex.I) - ⟨(cosSum r : ℝ), (sinSum r : ℝ)⟩)
   simpa using this
 
-/-- The sums computed fast, one term from the previous one: after `n` steps, the term
-`rⁿ / n!`, `iⁿ`, and the cosine and sine sums of `n` terms. -/
-def series (r : ℚ) : ℕ → ℚ × (ℚ × ℚ) × ℚ × ℚ
-  | 0 => (1, (1, 0), 0, 0)
+/-- Precision of the series on fixed-point intervals: the grid `2⁻¹⁰⁰` (about `8·10⁻³¹`),
+much finer than the error of the bounds (about `10⁻¹⁹`, from `piLo`). -/
+def prec : ℕ := 100
+
+/-- Real and imaginary parts of `iᵐ`, as integers (the same as `ipow`). -/
+def ipowZ : ℕ → ℤ × ℤ
+  | 0 => (1, 0)
+  | m + 1 => (-(ipowZ m).2, (ipowZ m).1)
+
+lemma ipow_eq (m : ℕ) : ipow m = (((ipowZ m).1 : ℚ), ((ipowZ m).2 : ℚ)) := by
+  induction m with
+  | zero => simp [ipow, ipowZ]
+  | succ m ih => simp [ipow, ipowZ, ih]
+
+/-- The sums on fixed-point intervals, one term from the previous one, for an angle in `X`:
+after `n` steps, an interval around the term `xⁿ / n!`, `iⁿ`, and intervals around the cosine
+and sine sums of `n` terms. Each step rounds outward (`Fix.mul`, `Fix.divNat`), so the numbers
+stay about `prec` bits long. -/
+def fixSeries (X : Fix) : ℕ → Fix × (ℤ × ℤ) × Fix × Fix
+  | 0 => (Fix.ofInt prec 1, (1, 0), ⟨0, 0⟩, ⟨0, 0⟩)
   | n + 1 =>
-    let p := series r n
-    (p.1 * r / (n + 1), (-p.2.1.2, p.2.1.1), p.2.2.1 + p.1 * p.2.1.1, p.2.2.2 + p.1 * p.2.1.2)
+    let p := fixSeries X n
+    (Fix.divNat (Fix.mul prec p.1 X) (n + 1), (-p.2.1.2, p.2.1.1),
+      Fix.add p.2.2.1 (Fix.scale p.2.1.1 p.1),
+      Fix.add p.2.2.2 (Fix.scale p.2.1.2 p.1))
 
-lemma series_eq (r : ℚ) (n : ℕ) : series r n = (r ^ n / n.factorial, ipow n,
-    ∑ m ∈ range n, r ^ m / m.factorial * (ipow m).1,
-    ∑ m ∈ range n, r ^ m / m.factorial * (ipow m).2) := by
-  induction n with
-  | zero => simp [series, ipow]
-  | succ n ih =>
-    rw [series, ih]
-    simp only [sum_range_succ, ipow, Nat.factorial_succ, Prod.mk.injEq, and_true]
-    push_cast
-    have : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
-    field_simp
-    ring
+lemma mem_zero : Fix.Mem prec 0 ⟨0, 0⟩ := by simp [Fix.Mem]
 
-lemma series_cos (r : ℚ) : (series r terms).2.2.1 = cosSum r := by rw [series_eq]; rfl
+/-- **The intervals hold the term and the sums** for every angle `x` in `X`. -/
+lemma mem_fixSeries {x : ℝ} {X : Fix} (hx : Fix.Mem prec x X) : ∀ n : ℕ,
+    Fix.Mem prec (x ^ n / n.factorial) (fixSeries X n).1 ∧ (fixSeries X n).2.1 = ipowZ n ∧
+    Fix.Mem prec (∑ m ∈ range n, x ^ m / m.factorial * (ipowZ m).1) (fixSeries X n).2.2.1 ∧
+    Fix.Mem prec (∑ m ∈ range n, x ^ m / m.factorial * (ipowZ m).2) (fixSeries X n).2.2.2
+  | 0 => by
+    simp only [fixSeries, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, range_zero,
+      sum_empty]
+    exact ⟨by simpa using Fix.mem_ofInt prec 1, rfl, mem_zero, mem_zero⟩
+  | n + 1 => by
+    obtain ⟨h1, hi, h2, h3⟩ := mem_fixSeries hx n
+    simp only [fixSeries, sum_range_succ, hi]
+    refine ⟨?_, rfl, ?_, ?_⟩
+    · have := Fix.mem_divNat n.succ_pos (Fix.mem_mul h1 hx)
+      have e : x ^ (n + 1) / ((n + 1).factorial : ℝ) = x ^ n / n.factorial * x / (n + 1 : ℕ) := by
+        rw [Nat.factorial_succ]
+        push_cast
+        have : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+        field_simp
+        ring
+      rw [e]
+      exact this
+    · have := Fix.mem_add h2 (Fix.mem_scale (ipowZ n).1 h1)
+      rwa [mul_comm ((ipowZ n).1 : ℝ)] at this
+    · have := Fix.mem_add h3 (Fix.mem_scale (ipowZ n).2 h1)
+      rwa [mul_comm ((ipowZ n).2 : ℝ)] at this
 
-lemma series_sin (r : ℚ) : (series r terms).2.2.2 = sinSum r := by rw [series_eq]; rfl
+lemma cast_cosSum (r : ℚ) : ((cosSum r : ℚ) : ℝ) =
+    ∑ m ∈ range terms, (r : ℝ) ^ m / m.factorial * (ipowZ m).1 := by
+  simp only [cosSum, ipow_eq]
+  push_cast
+  rfl
+
+lemma cast_sinSum (r : ℚ) : ((sinSum r : ℚ) : ℝ) =
+    ∑ m ∈ range terms, (r : ℝ) ^ m / m.factorial * (ipowZ m).2 := by
+  simp only [sinSum, ipow_eq]
+  push_cast
+  rfl
 
 /-- Number of whole turns in `c` (nearest whole number to `c / (2 piLo)`). -/
 def turns (c : ℚ) : ℤ := round (c / (2 * piLo))
@@ -219,52 +268,98 @@ lemma abs_reduce_sub_le (c : ℚ) :
 /-- The reduced angle is small enough for the sums. -/
 def small (c : ℚ) : Bool := decide (|reduce c| / (terms + 1) ≤ 1 / 2)
 
-/-- Sine of `c`: a value and an error bound (`(0, 1)` when the angle is not small enough). -/
-def sinApprox (c : ℚ) : ℚ × ℚ :=
-  if small c then ((series (reduce c) terms).2.2.2, tail (reduce c) + turnError c) else (0, 1)
+/-- `|sin c − sinSum r| ≤ tail r + turnError c` for the reduced angle `r`, when it is small
+enough for the sums. -/
+lemma abs_sin_sub_sinSum_reduce {c : ℚ} (h : small c = true) :
+    |Real.sin c - (sinSum (reduce c) : ℝ)| ≤ (tail (reduce c) + turnError c : ℚ) := by
+  have hs : |reduce c| / (terms + 1) ≤ 1 / 2 := of_decide_eq_true h
+  have e : Real.sin c = Real.sin ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) :=
+    (Real.sin_sub_int_mul_two_pi _ _).symm
+  have hl := Real.abs_sin_sub_sin_le ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) (reduce c)
+  have hr := abs_reduce_sub_le c
+  rw [abs_sub_comm] at hr
+  have ht := abs_sin_sub_sinSum hs
+  push_cast
+  rw [e]
+  calc |Real.sin ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - (sinSum (reduce c) : ℝ)|
+      ≤ |Real.sin ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - Real.sin (reduce c)| +
+        |Real.sin (reduce c) - (sinSum (reduce c) : ℝ)| := abs_sub_le _ _ _
+    _ ≤ _ := by linarith
 
-/-- Cosine of `c`: a value and an error bound (`(0, 1)` when the angle is not small enough). -/
-def cosApprox (c : ℚ) : ℚ × ℚ :=
-  if small c then ((series (reduce c) terms).2.2.1, tail (reduce c) + turnError c) else (0, 1)
+/-- `|cos c − cosSum r| ≤ tail r + turnError c` for the reduced angle `r`, when it is small
+enough for the sums. -/
+lemma abs_cos_sub_cosSum_reduce {c : ℚ} (h : small c = true) :
+    |Real.cos c - (cosSum (reduce c) : ℝ)| ≤ (tail (reduce c) + turnError c : ℚ) := by
+  have hs : |reduce c| / (terms + 1) ≤ 1 / 2 := of_decide_eq_true h
+  have e : Real.cos c = Real.cos ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) :=
+    (Real.cos_sub_int_mul_two_pi _ _).symm
+  have hl := Real.abs_cos_sub_cos_le ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) (reduce c)
+  have hr := abs_reduce_sub_le c
+  rw [abs_sub_comm] at hr
+  have ht := abs_cos_sub_cosSum hs
+  push_cast
+  rw [e]
+  calc |Real.cos ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - (cosSum (reduce c) : ℝ)|
+      ≤ |Real.cos ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - Real.cos (reduce c)| +
+        |Real.cos (reduce c) - (cosSum (reduce c) : ℝ)| := abs_sub_le _ _ _
+    _ ≤ _ := by linarith
+
+/-- A value and an error bound from an interval `S` that holds a sum, and an error `e` of the
+sum: the lower end of `S` and, on the grid, its width plus `e` rounded up. -/
+def fromFix (S : Fix) (e : ℚ) : ℚ × ℚ :=
+  ((S.lo : ℚ) / 2 ^ prec, ((S.hi - S.lo + ⌈e * 2 ^ prec⌉ : ℤ) : ℚ) / 2 ^ prec)
+
+/-- **`fromFix` keeps the bound**: if `y` is within `e` of a number `z` in `S`, it is within the
+error of the value. -/
+lemma abs_sub_fromFix {y z : ℝ} {S : Fix} {e : ℚ} (hz : Fix.Mem prec z S)
+    (h : |y - z| ≤ (e : ℝ)) : |y - ((fromFix S e).1 : ℝ)| ≤ (fromFix S e).2 := by
+  have h2 : (0 : ℝ) < 2 ^ prec := by positivity
+  have c : e * 2 ^ prec ≤ ((⌈e * 2 ^ prec⌉ : ℤ) : ℚ) := Int.le_ceil _
+  have c' : (e : ℝ) * 2 ^ prec ≤ ((⌈e * 2 ^ prec⌉ : ℤ) : ℝ) := by exact_mod_cast c
+  have ce : (e : ℝ) ≤ ((⌈e * 2 ^ prec⌉ : ℤ) : ℝ) / 2 ^ prec := (le_div_iff₀ h2).2 c'
+  simp only [Fix.Mem] at hz
+  have h' := abs_le.1 h
+  simp only [fromFix]
+  push_cast
+  rw [abs_le]
+  have e1 : ((S.hi : ℝ) - S.lo + ⌈e * 2 ^ prec⌉) / 2 ^ prec =
+      (S.hi : ℝ) / 2 ^ prec - (S.lo : ℝ) / 2 ^ prec + ((⌈e * 2 ^ prec⌉ : ℤ) : ℝ) / 2 ^ prec := by
+    ring
+  rw [e1]
+  constructor <;> linarith [hz.1, hz.2, h'.1, h'.2]
+
+/-- Sine and cosine of `c`, each a value and an error bound, from one series on fixed-point
+intervals (`((0, 1), (0, 1))` when the angle is not small enough). -/
+def sinCos (c : ℚ) : (ℚ × ℚ) × (ℚ × ℚ) :=
+  if small c then
+    let r := reduce c
+    let s := fixSeries (Fix.ofRat prec r) terms
+    let e := tail r + turnError c
+    (fromFix s.2.2.2 e, fromFix s.2.2.1 e)
+  else ((0, 1), (0, 1))
+
+/-- Sine of `c`: a value and an error bound (`(sinCos c).1`). -/
+def sinApprox (c : ℚ) : ℚ × ℚ := (sinCos c).1
+
+/-- Cosine of `c`: a value and an error bound (`(sinCos c).2`). -/
+def cosApprox (c : ℚ) : ℚ × ℚ := (sinCos c).2
 
 /-- **`|sin c − value| ≤ error`.** -/
 theorem abs_sin_sub_le (c : ℚ) : |Real.sin c - ((sinApprox c).1 : ℝ)| ≤ (sinApprox c).2 := by
-  unfold sinApprox
+  unfold sinApprox sinCos
   split_ifs with h
-  · have hs : |reduce c| / (terms + 1) ≤ 1 / 2 := of_decide_eq_true h
-    have e : Real.sin c = Real.sin ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) :=
-      (Real.sin_sub_int_mul_two_pi _ _).symm
-    have hl := Real.abs_sin_sub_sin_le ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) (reduce c)
-    have hr := abs_reduce_sub_le c
-    rw [abs_sub_comm] at hr
-    have ht := abs_sin_sub_sinSum hs
-    rw [series_sin]
-    push_cast
-    rw [e]
-    calc |Real.sin ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - (sinSum (reduce c) : ℝ)|
-        ≤ |Real.sin ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - Real.sin (reduce c)| +
-          |Real.sin (reduce c) - (sinSum (reduce c) : ℝ)| := abs_sub_le _ _ _
-      _ ≤ _ := by linarith
+  · have hm := (mem_fixSeries (Fix.mem_ofRat prec (reduce c)) terms).2.2.2
+    rw [← cast_sinSum] at hm
+    exact abs_sub_fromFix hm (abs_sin_sub_sinSum_reduce h)
   · simpa using Real.abs_sin_le_one c
 
 /-- **`|cos c − value| ≤ error`.** -/
 theorem abs_cos_sub_le (c : ℚ) : |Real.cos c - ((cosApprox c).1 : ℝ)| ≤ (cosApprox c).2 := by
-  unfold cosApprox
+  unfold cosApprox sinCos
   split_ifs with h
-  · have hs : |reduce c| / (terms + 1) ≤ 1 / 2 := of_decide_eq_true h
-    have e : Real.cos c = Real.cos ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) :=
-      (Real.cos_sub_int_mul_two_pi _ _).symm
-    have hl := Real.abs_cos_sub_cos_le ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) (reduce c)
-    have hr := abs_reduce_sub_le c
-    rw [abs_sub_comm] at hr
-    have ht := abs_cos_sub_cosSum hs
-    rw [series_cos]
-    push_cast
-    rw [e]
-    calc |Real.cos ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - (cosSum (reduce c) : ℝ)|
-        ≤ |Real.cos ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi)) - Real.cos (reduce c)| +
-          |Real.cos (reduce c) - (cosSum (reduce c) : ℝ)| := abs_sub_le _ _ _
-      _ ≤ _ := by linarith
+  · have hm := (mem_fixSeries (Fix.mem_ofRat prec (reduce c)) terms).2.2.1
+    rw [← cast_cosSum] at hm
+    exact abs_sub_fromFix hm (abs_cos_sub_cosSum_reduce h)
   · simpa using Real.abs_cos_le_one c
 
 /-- A fraction below `sin g`. -/

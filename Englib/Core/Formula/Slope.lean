@@ -56,21 +56,23 @@ namespace Englib
 namespace Formula
 
 /-- Range of `sin` on `A` (as for the formula `sin`). -/
-def sinRange (A : Interval ℚ) : Interval ℚ :=
-  meet (trigI TrigBounds.sinApprox A) (sinAt (center A) (radius A))
+def sinRange (A : Interval ℚ) : Interval ℚ := sinI A
 
 /-- Range of `cos` on `A` (as for the formula `cos`). -/
-def cosRange (A : Interval ℚ) : Interval ℚ :=
-  meet (trigI TrigBounds.cosApprox A) (cosAt (center A) (radius A))
+def cosRange (A : Interval ℚ) : Interval ℚ := cosI A
 
 lemma mem_sinRange {y : ℝ} {A : Interval ℚ} (hy : Interval.Mem y (toR A)) :
-    Interval.Mem (Real.sin y) (toR (sinRange A)) :=
-  mem_meet (mem_trigI Real.abs_sin_sub_sin_le Real.abs_sin_le_one TrigBounds.abs_sin_sub_le hy)
+    Interval.Mem (Real.sin y) (toR (sinRange A)) := by
+  rw [sinRange, sinI_eq]
+  exact mem_meet
+    (mem_trigI Real.abs_sin_sub_sin_le Real.abs_sin_le_one TrigBounds.abs_sin_sub_le hy)
     (mem_sinAt (abs_sub_center hy))
 
 lemma mem_cosRange {y : ℝ} {A : Interval ℚ} (hy : Interval.Mem y (toR A)) :
-    Interval.Mem (Real.cos y) (toR (cosRange A)) :=
-  mem_meet (mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one TrigBounds.abs_cos_sub_le hy)
+    Interval.Mem (Real.cos y) (toR (cosRange A)) := by
+  rw [cosRange, cosI_eq]
+  exact mem_meet
+    (mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one TrigBounds.abs_cos_sub_le hy)
     (mem_cosAt (abs_sub_center hy))
 
 /-- Smallest segment slope of a table (a guess; it is checked). -/
