@@ -20,3 +20,6 @@
 - `tools`: the number of different tools is now stated with `List.eraseDups` (Lean core) instead
   of Mathlib's `List.dedup`; it is the same number.
 - `englib-check-fast` really imports no Mathlib now (its docstring said so; `Cert.Basic` did).
+- `englib-check-fast` is 3.1 MB stripped (0.9 MB compressed) instead of 124 MB: `FastCheck.lean`
+  is now a module, linked with `--gc-sections`. Both are needed: the main file of a program that
+  is not a module starts all of Lean, so the linker keeps its compiler.

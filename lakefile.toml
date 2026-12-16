@@ -41,9 +41,11 @@ name = "Tests"
 globs = ["Tests.+"]
 
 # Native checker for the kinds that need much computing (no Mathlib; see FastCheck.lean).
+# `--gc-sections` drops the code nothing calls (Lean's compiler, linked in but never started).
 [[lean_exe]]
 name = "englib-check-fast"
 root = "FastCheck"
+moreLinkArgs = ["-Wl,--gc-sections"]
 
 # The whole checker as one native program (CheckCert.lean), for the container image: it needs no
 # Lean, Mathlib or `.olean` file when it runs. Building it compiles the C code of every module the

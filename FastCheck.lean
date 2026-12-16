@@ -3,6 +3,8 @@ Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
+module
+
 import Englib.Cert.Core.Linear.SparseSystemRead
 
 /-!
@@ -11,7 +13,9 @@ import Englib.Cert.Core.Linear.SparseSystemRead
 `lake build englib-check-fast` compiles this file to a native program. It runs the same checks as
 `scripts/englib-check` for the kinds that need much computing (today: `sparse-system`), many
 times faster, because the checks are compiled to machine code instead of being interpreted. It
-imports no Mathlib, so it builds in a minute.
+imports no Mathlib, so it builds in a minute, and is about 3 MB. It must stay a `module` with a
+`public def main`, linked with `--gc-sections` (lakefile.toml): the main file of a program that is
+not a module starts all of Lean, so its compiler stays in the program (124 MB).
 
 What a passing check proves is stated and proved in Englib about the very same functions (for
 `sparse-system`: `Englib.SparseSolve.solveOk_sound`); this program only runs them.
@@ -44,7 +48,7 @@ def checkOne (contents : String) : Bool × String × String :=
       scripts/englib-check", kind)
 
 /-- Check the files named on the command line. -/
-def main (args : List String) : IO UInt32 := do
+public def main (args : List String) : IO UInt32 := do
   let json := args.contains "--json"
   let files := args.filter (· != "--json")
   if files.isEmpty then
