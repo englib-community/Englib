@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.MatQ
+public import Englib.Core.Dynamics.Lyapunov.Discrete.Defs
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Englib.Core.Dynamics.Stability
 public import Englib.Core.QuadForm
@@ -26,6 +28,8 @@ factorisations with nonnegative diagonals:
 
 ## Main statements
 
+* `LyapunovCertQ.valid_iff`: the checker's certificate (over `Rat`, without Mathlib) is
+  valid exactly when the model's is.
 Over any ordered field:
 * `LyapunovCert.Valid.decay`: `V(Aᵏ x) ≤ ρᵏ V(x)` (exponential decay);
 * `LyapunovCert.Valid.sq_le`: every component obeys
@@ -200,5 +204,30 @@ theorem LyapunovCert.Valid.traj_sq_le {ι ο : Type} [Fintype ι] (G : StateSpac
   exact h.sq_le x₀ k i
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace LyapunovCertQ
+
+variable {n : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : LyapunovCertQ n) : StateSpace.LyapunovCert (Fin n) ℚ :=
+  ⟨c.P, c.eps, c.rho, c.L₁, c.D₁, c.L₂, c.D₂⟩
+
+/-- **The checker's `ρ P − Aᵀ P A` is Mathlib's.** -/
+theorem decayMatrix_eq (A P : Fin n → Fin n → ℚ) (rho : ℚ) :
+    decayMatrix A P rho =
+      MatQ.ofMat (rho • MatQ.asMat P - (MatQ.asMat A)ᵀ * MatQ.asMat P * MatQ.asMat A) := by
+  simp only [decayMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.sub_eq,
+    MatQ.smul_eq]
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {A : Fin n → Fin n → ℚ} {c : LyapunovCertQ n} :
+    c.Valid A ↔ c.toCert.Valid (MatQ.asMat A) := by
+  simp only [Valid, StateSpace.LyapunovCert.Valid, toCert, decayMatrix_eq, MatQ.sub_eq,
+    MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff]
+
+end LyapunovCertQ
 
 end Englib

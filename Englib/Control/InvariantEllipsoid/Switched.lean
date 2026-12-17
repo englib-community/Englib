@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Control.InvariantEllipsoid
+public import Englib.Control.InvariantEllipsoid.Switched.Defs
 
 /-!
 # Invariant ellipsoids for switched systems with disturbances
@@ -27,6 +28,8 @@ mode, all with the same `P`, `λ` and `κ`:
 
 ## Main statements
 
+* `SwitchedInvariantEllipsoidCertQ.valid_iff`: the checker's certificate (over `Rat`, without
+  Mathlib) is valid exactly when the model's is.
 * `SwitchedInvariantEllipsoidCert.Valid.traj_le`: from `V(x[0]) ≤ 1`, for every switching
   sequence and every disturbance with `|w[k]|² ≤ μ`, `V(x[k]) ≤ 1` at every step.
 * `SwitchedInvariantEllipsoidCert.Valid.limit_le`: then `(h_j · x[k])² ≤ b_j²`.
@@ -190,5 +193,24 @@ theorem Valid.limit_le_of_mem_convexHull (h : c.Valid G) {S : Set (σ → K)}
 end SwitchedInvariantEllipsoidCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace SwitchedInvariantEllipsoidCertQ
+
+variable {r n m k : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : SwitchedInvariantEllipsoidCertQ r n m k) :
+    StateSpace.SwitchedInvariantEllipsoidCert (Fin r) (Fin n) (Fin m) (Fin k) ℚ :=
+  ⟨c.P, c.lam, c.kappa, c.mu, c.L, c.D, c.H, c.b2, c.Lb, c.Db⟩
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {G : Fin r → DLTIQ n m m} {c : SwitchedInvariantEllipsoidCertQ r n m k} :
+    c.Valid G ↔ c.toCert.Valid fun j => (G j).toDLTI := by
+  simp only [Valid, StateSpace.SwitchedInvariantEllipsoidCert.Valid]
+  exact forall_congr' fun j => InvariantEllipsoidCertQ.valid_iff
+
+end SwitchedInvariantEllipsoidCertQ
 
 end Englib

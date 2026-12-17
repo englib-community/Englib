@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Control.Sector
-public import Englib.Control.Contraction
 
 /-!
 # Contraction certificates (JSON)
@@ -25,6 +24,8 @@ not only on their values.
 
 ## Main statements
 
+In `Englib.Cert.Control.Contraction.Meaning`, with Mathlib:
+
 * `Cert.VerifiedSector.contract_sq_le`: every state of the difference of two motions,
   `(x[k] − y[k])ᵢ² ≤ ρᵏ V(x[0] − y[0]) / ε`.
 
@@ -35,20 +36,9 @@ certificate, JSON, contraction, incremental stability
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
-
-/-- Two motions with the same input, whose nonlinearities have slopes within the certificate's
-bounds, approach each other: `(x[k] − y[k])ᵢ² ≤ ρᵏ V(x[0] − y[0]) / ε`. -/
-theorem VerifiedSector.contract_sq_le (V : VerifiedSector) {f : ℕ → Fin V.m → ℚ → ℚ}
-    (hf : ∀ k i, Contraction.SlopeIn (V.cert.a i) (V.cert.b i) (f k i))
-    {d : ℕ → Fin V.n → ℚ} {x y : ℕ → Fin V.n → ℚ}
-    (hx : ∀ k, x (k + 1) = V.G.A *ᵥ x k + V.G.B *ᵥ (fun i => f k i ((V.G.C *ᵥ x k) i)) + d k)
-    (hy : ∀ k, y (k + 1) = V.G.A *ᵥ y k + V.G.B *ᵥ (fun i => f k i ((V.G.C *ᵥ y k) i)) + d k)
-    (k : ℕ) (i : Fin V.n) :
-    (x k i - y k i) ^ 2 ≤ V.cert.rho ^ k * quadForm V.cert.P (x 0 - y 0) / V.cert.eps :=
-  V.valid.contract_sq_le hf hx hy k i
 
 /-- Validate a raw contraction certificate: a sector certificate whose bounds are read as
 bounds on slopes. -/

@@ -8,6 +8,8 @@ module
 public import Mathlib.Data.Matrix.Block
 public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.QuadForm
+public import Englib.Core.MatQ
+public import Englib.Control.Passivity.Defs
 
 /-!
 # Passivity certificates: a system that cannot create energy
@@ -44,6 +46,8 @@ is positive semidefinite (an `LDLᵀ` factorisation with a nonnegative diagonal)
 
 ## Main statements
 
+* `PassivityCertQ.valid_iff`: the checker's certificate (over `Rat`, without Mathlib) is
+  valid exactly when the model's is.
 * `StateSpace.quadForm_pasMatrix`: `(x, w)ᵀ M (x, w) = V(x) − V(x⁺) + s(w, z)`.
 * `StateSpace.PassivityCert.Valid.dissipation`: `V(x⁺) ≤ V(x) + s(w, z)`.
 * `StateSpace.PassivityCert.Valid.supply_ge`: `−V(x[0]) ≤ Σ_{k<N} s(w[k], z[k])`.
@@ -205,5 +209,29 @@ theorem Valid.energy_nonneg (h : c.Valid G) (hnu : 0 ≤ c.nu) (hrho : 0 ≤ c.r
 end PassivityCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace PassivityCertQ
+
+variable {n m : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : PassivityCertQ n m) : StateSpace.PassivityCert (Fin n) (Fin m) ℚ :=
+  ⟨c.P, c.nu, c.rho, c.L₀, c.D₀, c.L, c.D⟩
+
+/-- **The checker's passivity matrix is `StateSpace.pasMatrix`.** -/
+theorem pasMatrix_eq (G : DLTIQ n m m) (P : Fin n → Fin n → ℚ) (nu rho : ℚ) :
+    pasMatrix G P nu rho = MatQ.ofMat (StateSpace.pasMatrix G.toDLTI P nu rho) := by
+  simp only [pasMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.sub_eq,
+    MatQ.smul_eq, MatQ.one_eq, MatQ.fromBlocks_eq]
+  rfl
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {G : DLTIQ n m m} {c : PassivityCertQ n m} :
+    c.Valid G ↔ c.toCert.Valid G.toDLTI := by
+  simp only [Valid, StateSpace.PassivityCert.Valid, toCert, pasMatrix_eq, MatQ.psdCert_iff]
+
+end PassivityCertQ
 
 end Englib

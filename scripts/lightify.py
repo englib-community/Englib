@@ -270,14 +270,57 @@ def signature(chunk: list[str], name: str) -> tuple[str, str] | None:
     return (" " + binders if binders else ""), "".join(" " + a for a in args)
 
 
+def outside_strings(line: str, code, in_string: bool) -> tuple[str, bool]:
+    """Apply `code` to the parts of `line` outside string literals, and to the code of their
+    interpolations `{...}`, never to their text (a JSON key or a message must not change).
+    `in_string` says whether the line starts inside a string (continued with a gap `\\`);
+    returns the new line and whether it ends inside one."""
+    out, buf, i = [], "", 0
+    while i < len(line):
+        ch = line[i]
+        if in_string:
+            if ch == "\\" and i + 1 < len(line):
+                buf += line[i:i + 2]
+                i += 2
+                continue
+            if ch == "{":
+                j = line.find("}", i)
+                if j > 0:
+                    buf += "{" + code(line[i + 1:j]) + "}"
+                    i = j + 1
+                    continue
+            buf += ch
+            if ch == '"':
+                out.append(buf)
+                buf, in_string = "", False
+        else:
+            if ch == '"':
+                out.append(code(buf))
+                buf, in_string = '"', True
+            elif ch == "'" and line[i:i + 3] in ("'\"'", "'\\'"):
+                buf += line[i:i + 3]      # a character literal, not a string
+                i += 3
+                continue
+            else:
+                buf += ch
+        i += 1
+    out.append(buf if in_string else code(buf))
+    ends_inside = in_string and line.rstrip().endswith("\\")
+    return "".join(out), ends_inside
+
+
 def code_map(chunk: list[str], code, comment) -> list[str]:
-    """Apply `code` to the lines of code of a chunk and `comment` to those in comments."""
-    out, depth = [], 0
+    """Apply `code` to the lines of code of a chunk (not to the text of their strings) and
+    `comment` to those in comments."""
+    out, depth, in_string = [], 0, False
     for line in chunk:
         start = depth
         depth += line.count("/-") - line.count("-/")
-        out.append(comment(line) if start > 0 or line.lstrip().startswith(("/-", "--"))
-                   else code(line))
+        if start > 0 or line.lstrip().startswith(("/-", "--")):
+            out.append(comment(line))
+        else:
+            new, in_string = outside_strings(line, code, in_string)
+            out.append(new)
     return out
 
 

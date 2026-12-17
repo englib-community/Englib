@@ -79,10 +79,18 @@ public import Englib.Cert.Communications.QueueDelay
 public import Englib.Cert.Communications.RepetitionCode
 public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Communications.Window
+public import Englib.Cert.Control.Contraction
+public import Englib.Cert.Control.HInfinity
+public import Englib.Cert.Control.InvariantEllipsoid
+public import Englib.Cert.Control.LQR
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
+public import Englib.Cert.Control.Passivity
+public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.SlidingMode
+public import Englib.Cert.Control.SmallGain
 public import Englib.Cert.Core.Credibility
+public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Core.Linear.SparseSystem
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Electrical.Cable.VoltageDrop
@@ -344,10 +352,18 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CommunicationsRepetitionCode.kinds,
   Englib.Cert.Kinds.CommunicationsRouting.kinds,
   Englib.Cert.Kinds.CommunicationsWindow.kinds,
+  Englib.Cert.Kinds.ControlContraction.kinds,
+  Englib.Cert.Kinds.ControlHInfinity.kinds,
+  Englib.Cert.Kinds.ControlInvariantEllipsoid.kinds,
+  Englib.Cert.Kinds.ControlLQR.kinds,
   Englib.Cert.Kinds.ControlMotionProfile.kinds,
   Englib.Cert.Kinds.ControlPID.kinds,
+  Englib.Cert.Kinds.ControlPassivity.kinds,
+  Englib.Cert.Kinds.ControlSector.kinds,
   Englib.Cert.Kinds.ControlSlidingMode.kinds,
+  Englib.Cert.Kinds.ControlSmallGain.kinds,
   Englib.Cert.Kinds.CoreCredibility.kinds,
+  Englib.Cert.Kinds.CoreDynamicsLyapunov.kinds,
   Englib.Cert.Kinds.CoreSparseSystem.kinds,
   Englib.Cert.Kinds.CoreNeuralNet.kinds,
   Englib.Cert.Kinds.ElectricalCableVoltageDrop.kinds,

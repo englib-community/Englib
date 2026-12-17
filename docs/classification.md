@@ -22,7 +22,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 26 |
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 53 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 23 |
-| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 42 |
+| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 50 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 27 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 38 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 44 |
@@ -140,7 +140,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400702 Automation engineering | `Control.Interlock` |
 | 400703 Autonomous vehicle systems | `Control.PurePursuit` |
 | 400704 Biomechatronics | `Control.Myoelectric` |
-| 400705 Control engineering | `Control.Adaptive`, `Control.Contraction`, `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.FeedbackLinearization.Defs`, `Control.FixedPoint`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.Kalman`, `Control.LQR`, `Control.PID`, `Control.PID.Defs`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.ResponseTime`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SlidingMode.Defs`, `Control.SmallGain` |
+| 400705 Control engineering | `Control.Adaptive`, `Control.Contraction`, `Control.Delay`, `Control.Drift`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.FeedbackLinearization.Defs`, `Control.FixedPoint`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HInfinity.Defs`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.Continuous.Defs`, `Control.InvariantEllipsoid.Defs`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.Switched`, `Control.InvariantEllipsoid.Switched.Defs`, `Control.Kalman`, `Control.LQR`, `Control.LQR.Defs`, `Control.PID`, `Control.PID.Defs`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.Passivity.Continuous.Defs`, `Control.Passivity.Defs`, `Control.ResponseTime`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Defs`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SlidingMode.Defs`, `Control.SmallGain` |
 | 400706 Field robotics | `Control.DiffDrive` |
 | 400707 Manufacturing robotics | `Control.MotionProfile`, `Control.MotionProfile.Defs` |
 | 400708 Mechatronics hardware design and architecture | `Control.GearRatio` |

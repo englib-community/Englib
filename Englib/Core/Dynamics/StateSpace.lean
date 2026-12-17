@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Englib.Core.Dynamics.StateSpace.Defs
 
 /-!
 # Linear time-invariant state-space models
@@ -20,7 +21,7 @@ runtime error.
 
 ## Main definitions
 
-* `StateSpace R σ ι ο`, `DLTI R n m p`.
+* `StateSpace R σ ι ο`, `DLTI R n m p`; `DLTIQ.toDLTI`: the checker's system over `Rat`.
 * `StateSpace.step`, `StateSpace.output`, `StateSpace.traj`,
   `StateSpace.outputs`: one step, output map, trajectories.
 * `ContLTI`, `ContLTI.IsSolution`: the continuous-time model
@@ -167,5 +168,9 @@ speaks about this real system. -/
 def StateSpace.castRat {σ ι ο : Type} [Fintype σ] [Fintype ι] (G : StateSpace ℚ σ ι ο) :
     ContLTI σ ι ο :=
   ⟨G.A.map Rat.cast, G.B.map Rat.cast, G.C.map Rat.cast, G.D.map Rat.cast⟩
+
+/-- The checker's system over `Rat` (`Englib.Core.Dynamics.StateSpace.Defs`) as a
+`StateSpace.DLTI ℚ n m p`, with the same matrices. -/
+def DLTIQ.toDLTI {n m p : ℕ} (G : DLTIQ n m p) : DLTI ℚ n m p := ⟨G.A, G.B, G.C, G.D⟩
 
 end Englib

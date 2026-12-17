@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.HInfinity
+public import Englib.Control.HInfinity.Defs
 
 /-!
 # Bounded-real certificates (JSON): an upper bound on the `H∞` gain
@@ -32,6 +32,8 @@ with `P = L0·diag(D0)·L0ᵀ`, `D0 ≥ 0`, and `M = LM·diag(DM)·LMᵀ`, `DM �
 
 ## Main statements
 
+In `Englib.Cert.Control.HInfinity.Meaning`, with Mathlib:
+
 * `Cert.VerifiedBoundedReal.gain_le`: from rest, `Σ_{k<N} |z[k]|² ≤ γ² Σ_{k<N} |w[k]|²`.
 * `Cert.VerifiedBoundedReal.energy_le`: from any start, with `V(x[0])` added.
 
@@ -42,7 +44,7 @@ certificate, H-infinity, bounded-real lemma, energy gain, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run Englib.MatQ
 
 namespace Englib.Cert
 
@@ -75,31 +77,17 @@ structure BoundedRealLit where
 /-- A verified bounded-real certificate: system, witness, validity proof. -/
 structure VerifiedBoundedReal where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of disturbance inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of performance outputs. -/
-  p : ℕ
+  p : Nat
   /-- The system. -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin p)
+  G : DLTIQ n m p
   /-- The witness. -/
-  cert : BoundedRealCert (Fin n) (Fin m) ℚ
+  cert : BoundedRealCertQ n m
   /-- **Proof** of validity. -/
   valid : cert.Valid G
-
-/-- From rest, every disturbance and every horizon give
-`Σ_{k<N} |z[k]|² ≤ γ² Σ_{k<N} |w[k]|²`: the energy gain is at most `γ`. -/
-theorem VerifiedBoundedReal.gain_le (V : VerifiedBoundedReal) (w : ℕ → Fin V.m → ℚ) (N : ℕ) :
-    ∑ k ∈ Finset.range N, V.G.outputs 0 w k ⬝ᵥ V.G.outputs 0 w k ≤
-      V.cert.gamma2 * ∑ k ∈ Finset.range N, w k ⬝ᵥ w k :=
-  V.valid.gain_le w N
-
-/-- From any starting state `x₀`, the same with the stored energy `V(x₀)` added. -/
-theorem VerifiedBoundedReal.energy_le (V : VerifiedBoundedReal) (x₀ : Fin V.n → ℚ)
-    (w : ℕ → Fin V.m → ℚ) (N : ℕ) :
-    ∑ k ∈ Finset.range N, V.G.outputs x₀ w k ⬝ᵥ V.G.outputs x₀ w k ≤
-      quadForm V.cert.P x₀ + V.cert.gamma2 * ∑ k ∈ Finset.range N, w k ⬝ᵥ w k :=
-  V.valid.energy_le x₀ w N
 
 section Parse
 
@@ -120,12 +108,12 @@ def verifyBoundedReal (c : BoundedRealLit) : Except String VerifiedBoundedReal :
   checkMatrix "LM" c.LM (n + m) (n + m)
   checkVector "DM" c.DM (n + m)
   if c.gamma2.den = 0 then throw "gamma2: zero denominator"
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : Fin r → Fin s → Rat :=
     fun i j => entry a i j
   -- the bounded-real matrix lists the states first, then the inputs
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
-  let G : StateSpace ℚ (Fin n) (Fin m) (Fin p) := ⟨mat c.A, mat c.B, mat c.C, mat c.D⟩
-  let cert : BoundedRealCert (Fin n) (Fin m) ℚ :=
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
+  let G : DLTIQ n m p := ⟨mat c.A, mat c.B, mat c.C, mat c.D⟩
+  let cert : BoundedRealCertQ n m :=
     { P := mat c.P, gamma2 := c.gamma2.toRat, L₀ := mat c.L0,
       D₀ := fun i => vecEntry c.D0 i, L := fun i j => entry c.LM (idx i) (idx j),
       D := fun i => vecEntry c.DM (idx i) }
@@ -135,9 +123,9 @@ def verifyBoundedReal (c : BoundedRealLit) : Except String VerifiedBoundedReal :
     throw s!"D0[{i}] is negative"
   if let some i := (List.range (n + m)).find? (fun i => decide ((vecEntry c.DM i) < 0)) then
     throw s!"DM[{i}] is negative"
-  unless decide (cert.P = cert.L₀ * Matrix.diagonal cert.D₀ * cert.L₀ᵀ) do
+  unless decide (Same cert.P (ldl cert.L₀ cert.D₀)) do
     throw "P ≠ L0·diag(D0)·L0ᵀ"
-  unless decide (brMatrix G cert.P cert.gamma2 = cert.L * Matrix.diagonal cert.D * cert.Lᵀ) do
+  unless decide (Same (BoundedRealCertQ.brMatrix G cert.P cert.gamma2) (ldl cert.L cert.D)) do
     throw "the bounded-real matrix of P and gamma2 ≠ LM·diag(DM)·LMᵀ (P does not prove \
       this gain for this system)"
   if h : cert.Valid G then pure ⟨n, m, p, G, cert, h⟩

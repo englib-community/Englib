@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.MatQ
+public import Englib.Core.Dynamics.Lyapunov.Continuous.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -32,6 +34,8 @@ exponential decay with rate `α` for the state.
 
 ## Main statements
 
+* `CTLyapunovCertQ.valid_iff`: the checker's certificate (over `Rat`, without Mathlib) is
+  valid exactly when the model's is.
 Over any ordered field:
 * `CTLyapunovCert.Valid.lower`: `ε ‖x‖² ≤ V(x)`;
 * `CTLyapunovCert.Valid.deriv_le`: `xᵀ (Aᵀ P + P A) x ≤ −2α V(x)`.
@@ -279,5 +283,30 @@ end Real
 end CTLyapunovCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace CTLyapunovCertQ
+
+variable {n : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : CTLyapunovCertQ n) : StateSpace.CTLyapunovCert (Fin n) ℚ :=
+  ⟨c.P, c.eps, c.alpha, c.L₁, c.D₁, c.L₂, c.D₂⟩
+
+/-- **The checker's `−(Aᵀ P + P A) − 2α P` is Mathlib's.** -/
+theorem decayMatrix_eq (A P : Fin n → Fin n → ℚ) (alpha : ℚ) :
+    decayMatrix A P alpha = MatQ.ofMat (-((MatQ.asMat A)ᵀ * MatQ.asMat P +
+      MatQ.asMat P * MatQ.asMat A) - (2 * alpha) • MatQ.asMat P) := by
+  simp only [decayMatrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.neg_eq,
+    MatQ.sub_eq, MatQ.smul_eq]
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {A : Fin n → Fin n → ℚ} {c : CTLyapunovCertQ n} :
+    c.Valid A ↔ c.toCert.Valid (MatQ.asMat A) := by
+  simp only [Valid, StateSpace.CTLyapunovCert.Valid, toCert, decayMatrix_eq, MatQ.sub_eq,
+    MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff]
+
+end CTLyapunovCertQ
 
 end Englib

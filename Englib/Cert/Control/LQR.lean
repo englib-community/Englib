@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.LQR
+public import Englib.Control.LQR.Defs
 
 /-!
 # Optimal-control certificates (JSON)
@@ -36,6 +36,8 @@ with `P = L0·diag(D0)·L0ᵀ`, `P − (A+BF)ᵀP(A+BF) − Q − FᵀRF = LU·d
 
 ## Main statements
 
+In `Englib.Cert.Control.LQR.Meaning`, with Mathlib:
+
 * `Cert.VerifiedLQR.cost_le`: the cost of `F` from `x₀` is at most `x₀ᵀ P x₀`.
 * `Cert.VerifiedLQR.cost_le_gap_of_rest`: at most `1 + gap` times the cost of any input
   sequence that brings the state to rest.
@@ -47,7 +49,7 @@ certificate, LQR, optimal control, optimality gap, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run Englib.MatQ
 
 namespace Englib.Cert
 
@@ -92,40 +94,27 @@ structure LQRLit where
 /-- A verified optimal-control certificate. -/
 structure VerifiedLQR where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of commands. -/
-  m : ℕ
+  m : Nat
   /-- The model (no outputs). -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin 0)
+  G : DLTIQ n m 0
   /-- State weight. -/
-  Q : Matrix (Fin n) (Fin n) ℚ
+  Q : Fin n → Fin n → Rat
   /-- Command weight. -/
-  R : Matrix (Fin m) (Fin m) ℚ
+  R : Fin m → Fin m → Rat
   /-- The witness. -/
-  cert : LQRCert (Fin n) (Fin m) ℚ
+  cert : LQRCertQ n m
   /-- **Proof** of validity. -/
   valid : cert.Valid G Q R
-
-/-- The state feedback costs at most `x₀ᵀ P x₀` from `x₀`, over every horizon. -/
-theorem VerifiedLQR.cost_le (V : VerifiedLQR) (x₀ : Fin V.n → ℚ) (N : ℕ) :
-    cost V.G V.Q V.R x₀ (fbInput V.G V.cert.F x₀) N ≤ quadForm V.cert.P x₀ :=
-  V.valid.cost_le x₀ N
-
-/-- The state feedback costs at most `1 + gap` times any input sequence that brings the state
-to rest. -/
-theorem VerifiedLQR.cost_le_gap_of_rest (V : VerifiedLQR) (x₀ : Fin V.n → ℚ)
-    (u : ℕ → Fin V.m → ℚ) {M : ℕ} (hM : V.G.traj x₀ u M = 0) (N : ℕ) :
-    cost V.G V.Q V.R x₀ (fbInput V.G V.cert.F x₀) N ≤
-      (1 + V.cert.gap) * cost V.G V.Q V.R x₀ u M :=
-  V.valid.cost_le_gap_of_rest x₀ u hM N
 
 section Parse
 
 /-- The index of `Fin n ⊕ Fin m` in a list of `n + m` rows: states first, then inputs. -/
-def sumIndex {n m : ℕ} (i : Fin n ⊕ Fin m) : ℕ := (finSumFinEquiv i : Fin (n + m))
+def sumIndex {n m : Nat} (i : Fin n ⊕ Fin m) : Nat := Sum.elim (·.val) (n + ·.val) i
 
 /-- The first negative entry of a diagonal, as a refusal. -/
-def checkDiag (name what : String) (d : List ℚ) : Except String Unit :=
+def checkDiag (name what : String) (d : List Rat) : Except String Unit :=
   match (List.range d.length).find? (fun i => decide (d.getD i 0 < 0)) with
   | some i => throw s!"{what} is not proved: {name}[{i}] = {exactText (d.getD i 0)} is \
       negative"
@@ -153,16 +142,16 @@ def verifyLQR (c : LQRLit) : Except String VerifiedLQR := do
   checkMatrix "LG" c.LG n n
   checkVector "DG" c.DG n
   if c.gap.den = 0 then throw "gap: zero denominator"
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : Fin r → Fin s → Rat :=
     fun i j => entry a i j
-  let vec (a : Array RatLit) : Fin n → ℚ := fun i => vecEntry a i
-  let G : StateSpace ℚ (Fin n) (Fin m) (Fin 0) := ⟨mat c.A, mat c.B, 0, 0⟩
-  let Q : Matrix (Fin n) (Fin n) ℚ := mat c.Q
-  let R : Matrix (Fin m) (Fin m) ℚ := mat c.R
-  let LL : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℚ :=
+  let vec (a : Array RatLit) : Fin n → Rat := fun i => vecEntry a i
+  let G : DLTIQ n m 0 := ⟨mat c.A, mat c.B, fun i => i.elim0, fun i => i.elim0⟩
+  let Q : Fin n → Fin n → Rat := mat c.Q
+  let R : Fin m → Fin m → Rat := mat c.R
+  let LL : Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat :=
     fun i j => entry c.LL (sumIndex i) (sumIndex j)
-  let DL : Fin n ⊕ Fin m → ℚ := fun i => vecEntry c.DL (sumIndex i)
-  let cert : LQRCert (Fin n) (Fin m) ℚ :=
+  let DL : Fin n ⊕ Fin m → Rat := fun i => vecEntry c.DL (sumIndex i)
+  let cert : LQRCertQ n m :=
     ⟨mat c.F, mat c.P, mat c.Pl, c.gap.toRat, mat c.L0, vec c.D0, mat c.LU, vec c.DU, LL, DL,
       mat c.LG, vec c.DG⟩
   let up := "the cost of the gain F"
@@ -170,18 +159,18 @@ def verifyLQR (c : LQRLit) : Except String VerifiedLQR := do
   let gapS := s!"the gap {exactText cert.gap}"
   if cert.gap < 0 then throw s!"{gapS} is negative"
   checkDiag "D0" "P ≽ 0" (c.D0.toList.map RatLit.toRat)
-  unless decide (cert.P = cert.L₀ * diagonal cert.D₀ * cert.L₀ᵀ) do
+  unless decide (Same cert.P (ldl cert.L₀ cert.D₀)) do
     throw "P ≽ 0 is not proved: P ≠ L0·diag(D0)·L0ᵀ"
   checkDiag "DU" up (c.DU.toList.map RatLit.toRat)
-  unless decide (lqrUpperMatrix G Q R cert.F cert.P = cert.LU * diagonal cert.DU * cert.LUᵀ) do
+  unless decide (Same (LQRCertQ.upperMatrix G Q R cert.F cert.P) (ldl cert.LU cert.DU)) do
     throw s!"{up} is not proved to be at most xᵀPx: \
       P − (A+BF)ᵀP(A+BF) − Q − FᵀRF ≠ LU·diag(DU)·LUᵀ"
   checkDiag "DL" low (c.DL.toList.map RatLit.toRat)
-  unless decide (lqrLowerMatrix G Q R cert.Pl = cert.LL * diagonal cert.DL * cert.LLᵀ) do
+  unless decide (Same (LQRCertQ.lowerMatrix G Q R cert.Pl) (ldl cert.LL cert.DL)) do
     throw s!"{low} is not proved: [[Q + AᵀPlA − Pl, AᵀPlB], [BᵀPlA, R + BᵀPlB]] ≠ \
       LL·diag(DL)·LLᵀ"
   checkDiag "DG" gapS (c.DG.toList.map RatLit.toRat)
-  unless decide ((1 + cert.gap) • cert.Pl - cert.P = cert.LG * diagonal cert.DG * cert.LGᵀ) do
+  unless decide (Same (sub (smul (1 + cert.gap) cert.Pl) cert.P) (ldl cert.LG cert.DG)) do
     throw s!"{gapS} is not proved: the cost of F may be more than 1 + gap times the best \
       ((1 + gap)·Pl − P ≠ LG·diag(DG)·LGᵀ)"
   if h : cert.Valid G Q R then pure ⟨n, m, G, Q, R, cert, h⟩

@@ -178,34 +178,42 @@
 | `Cert.Communications.Routing` | [`"route"`](../kinds/route.md) |
 | `Cert.Communications.Window.Meaning` | Sliding window certificates: what a verified one means |
 | `Cert.Communications.Window` | [`"link-window"`](../kinds/link-window.md) |
+| `Cert.Control.Contraction.Meaning` | Contraction certificates: what they mean |
 | `Cert.Control.Contraction` | [`"dlti-sector"`](../kinds/dlti-sector.md), [`"dlti-contraction"`](../kinds/dlti-contraction.md) |
 | `Cert.Control.Drift` | [`"drift"`](../kinds/drift.md) |
 | `Cert.Control.FeedbackLinearization` | [`"feedback-linearization"`](../kinds/feedback-linearization.md) |
 | `Cert.Control.FixedPoint` | [`"fixed-point-controller"`](../kinds/fixed-point-controller.md) |
 | `Cert.Control.HInfinity.Continuous` | [`"ctlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
+| `Cert.Control.HInfinity.Meaning` | Bounded-real certificates: what they mean |
 | `Cert.Control.HInfinity` | [`"dlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
 | `Cert.Control.HTwo` | [`"dlti-h2"`](../kinds/dlti-h2.md), [`"ctlti-h2"`](../kinds/dlti-h2.md) |
 | `Cert.Control.InvariantEllipsoid.DwellTime` | [`"dlti-dwell-time-disturbance"`](../kinds/dlti-dwell-time.md) |
+| `Cert.Control.InvariantEllipsoid.Meaning` | Invariant-ellipsoid certificates: what they mean |
 | `Cert.Control.InvariantEllipsoid` | [`"dlti-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md), [`"ctlti-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md), [`"dlti-switched-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md) |
+| `Cert.Control.LQR.Meaning` | Optimal-control certificates: what they mean |
 | `Cert.Control.LQR` | [`"dlti-lqr"`](../kinds/dlti-lqr.md) |
 | `Cert.Control.MotionProfile.Meaning` | Motion profile certificates: what a verified one means |
 | `Cert.Control.MotionProfile` | [`"motion-profile"`](../kinds/motion-profile.md) |
 | `Cert.Control.PID.Meaning` | Controller certificates: what a verified one means |
 | `Cert.Control.PID` | [`"pid"`](../kinds/pid.md) |
+| `Cert.Control.Passivity.Meaning` | Passivity certificates: what they mean |
 | `Cert.Control.Passivity` | [`"dlti-passivity"`](../kinds/dlti-passivity.md), [`"ctlti-passivity"`](../kinds/dlti-passivity.md) |
 | `Cert.Control.ResponseTime` | [`"response-time-jitter"`](../kinds/response-time-jitter.md) |
 | `Cert.Control.Sector.Continuous` | [`"ctlti-sector"`](../kinds/dlti-sector.md) |
+| `Cert.Control.Sector.Meaning` | Certificates: stability for every nonlinearity in a sector: what they mean |
 | `Cert.Control.Sector.Popov` | [`"ctlti-popov"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Sector` | [`"dlti-sector"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Servo` | [`"servo-tracking"`](../kinds/servo-tracking.md) |
 | `Cert.Control.SlidingMode.Meaning` | Sliding-mode certificates: what a verified one means |
 | `Cert.Control.SlidingMode` | [`"sliding-mode"`](../kinds/sliding-mode.md) |
+| `Cert.Control.SmallGain.Meaning` | Small-gain certificates: what they mean |
 | `Cert.Control.SmallGain` | [`"dlti-small-gain"`](../kinds/dlti-small-gain.md) |
 | `Cert.Core.Credibility.Meaning` | Simulation maturity certificates: what a verified one means |
 | `Cert.Core.Credibility` | [`"pcmm"`](../kinds/pcmm.md), [`"nasa-credibility"`](../kinds/nasa-credibility.md) |
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
 | `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
 | `Cert.Core.Dynamics.Lyapunov.DwellTime` | [`"dlti-dwell-time"`](../kinds/dlti-dwell-time.md) |
+| `Cert.Core.Dynamics.Lyapunov.Meaning` | Lyapunov certificates: what they mean |
 | `Cert.Core.Dynamics.Lyapunov.SOS` | [`"sos-lyapunov"`](../kinds/sos-lyapunov.md), [`"sos-region"`](../kinds/sos-region.md) |
 | `Cert.Core.Dynamics.Lyapunov.SOSDiscrete` | [`"dt-sos-lyapunov"`](../kinds/dt-sos-lyapunov.md) |
 | `Cert.Core.Dynamics.Lyapunov` | [`"dlti-lyapunov"`](../kinds/dlti-lyapunov.md), [`"dlti-switched-lyapunov"`](../kinds/dlti-switched-lyapunov.md), [`"ctlti-lyapunov"`](../kinds/ctlti-lyapunov.md) |

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.Passivity.Continuous
+public import Englib.Control.Passivity.Continuous.Defs
 
 /-!
 # Passivity certificates (JSON)
@@ -37,6 +37,8 @@ inputs).
 
 ## Main statements
 
+In `Englib.Cert.Control.Passivity.Meaning`, with Mathlib:
+
 * `Cert.VerifiedPassivity.passive`: from rest,
   `ν Σ |w[k]|² + ρ Σ |z[k]|² ≤ 2 Σ w[k] · z[k]`.
 * `Cert.VerifiedCTPassivity.passive`: over `ℝ`, from rest and for a continuous input,
@@ -49,7 +51,7 @@ certificate, passivity, positive-real lemma, supply rate, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run Englib.MatQ
 
 namespace Englib.Cert
 
@@ -84,56 +86,37 @@ structure PassivityLit where
 /-- A verified discrete-time passivity certificate. -/
 structure VerifiedPassivity where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of inputs (and of outputs). -/
-  m : ℕ
+  m : Nat
   /-- The system. -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  G : DLTIQ n m m
   /-- The witness. -/
-  cert : PassivityCert (Fin n) (Fin m) ℚ
+  cert : PassivityCertQ n m
   /-- **Proof** of validity. -/
   valid : cert.Valid G
-
-/-- From rest, every input and horizon give
-`ν Σ_{k<N} |w[k]|² + ρ Σ_{k<N} |z[k]|² ≤ 2 Σ_{k<N} w[k] · z[k]`. -/
-theorem VerifiedPassivity.passive (V : VerifiedPassivity) (w : ℕ → Fin V.m → ℚ) (N : ℕ) :
-    V.cert.nu * ∑ k ∈ Finset.range N, w k ⬝ᵥ w k +
-        V.cert.rho * ∑ k ∈ Finset.range N, V.G.outputs 0 w k ⬝ᵥ V.G.outputs 0 w k ≤
-      2 * ∑ k ∈ Finset.range N, w k ⬝ᵥ V.G.outputs 0 w k :=
-  V.valid.passive w N
 
 /-- A verified continuous-time passivity certificate. -/
 structure VerifiedCTPassivity where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of inputs (and of outputs). -/
-  m : ℕ
+  m : Nat
   /-- The system. -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  G : DLTIQ n m m
   /-- The witness. -/
-  cert : CTPassivityCert (Fin n) (Fin m) ℚ
+  cert : PassivityCertQ n m
   /-- **Proof** of validity. -/
-  valid : cert.Valid G
-
-/-- For the real system, from rest and for every continuous input `w` and horizon `T ≥ 0`,
-`ν ∫₀ᵀ |w|² + ρ ∫₀ᵀ |z|² ≤ 2 ∫₀ᵀ w · z`. -/
-theorem VerifiedCTPassivity.passive (V : VerifiedCTPassivity) {w : ℝ → Fin V.m → ℝ}
-    (hwc : Continuous w) {x : ℝ → Fin V.n → ℝ} (hx : V.G.castRat.IsSolution w x)
-    (h0 : x 0 = 0) {T : ℝ} (hT : 0 ≤ T) :
-    (V.cert.nu : ℝ) * (∫ t in (0 : ℝ)..T, w t ⬝ᵥ w t) +
-        (V.cert.rho : ℝ) *
-          ∫ t in (0 : ℝ)..T, V.G.castRat.output (x t) (w t) ⬝ᵥ V.G.castRat.output (x t) (w t) ≤
-      2 * ∫ t in (0 : ℝ)..T, w t ⬝ᵥ V.G.castRat.output (x t) (w t) :=
-  V.valid.map_rat.passive hwc hx h0 hT
+  valid : cert.ValidCT G
 
 section Parse
 
 /-- The parts shared by both kinds: shapes, the system, `P`, its factorisation, and the
 factor and diagonal of the passivity matrix (states first, then inputs). -/
-def passivityParts (c : PassivityLit) : Except String (Σ n m : ℕ,
-    StateSpace ℚ (Fin n) (Fin m) (Fin m) × Matrix (Fin n) (Fin n) ℚ ×
-    Matrix (Fin n) (Fin n) ℚ × (Fin n → ℚ) × Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℚ ×
-    (Fin n ⊕ Fin m → ℚ)) := do
+def passivityParts (c : PassivityLit) : Except String (Σ n m : Nat,
+    DLTIQ n m m × (Fin n → Fin n → Rat) ×
+    (Fin n → Fin n → Rat) × (Fin n → Rat) × (Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat) ×
+    (Fin n ⊕ Fin m → Rat)) := do
   let n := c.A.size
   let m := (c.B.getD 0 #[]).size
   unless c.C.size = m do
@@ -150,24 +133,24 @@ def passivityParts (c : PassivityLit) : Except String (Σ n m : ℕ,
   checkVector "DM" c.DM (n + m)
   if c.nu.den = 0 then throw "nu: zero denominator"
   if c.rho.den = 0 then throw "rho: zero denominator"
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : (Fin r → Fin s → Rat) :=
     fun i j => entry a i j
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
-  let D0 : Fin n → ℚ := fun i => vecEntry c.D0 i
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
+  let D0 : Fin n → Rat := fun i => vecEntry c.D0 i
   if let some i := (List.finRange n).find? (fun i => decide (D0 i < 0)) then
     throw s!"D0[{i}] is negative"
   if let some i := (List.range (n + m)).find? (fun i => decide ((vecEntry c.DM i) < 0)) then
     throw s!"DM[{i}] is negative"
-  let P : Matrix (Fin n) (Fin n) ℚ := mat c.P
-  let L0 : Matrix (Fin n) (Fin n) ℚ := mat c.L0
-  unless decide (P = L0 * Matrix.diagonal D0 * L0ᵀ) do
+  let P : (Fin n → Fin n → Rat) := mat c.P
+  let L0 : (Fin n → Fin n → Rat) := mat c.L0
+  unless decide (Same P (ldl L0 D0)) do
     throw "P ≠ L0·diag(D0)·L0ᵀ"
   pure ⟨n, m, ⟨mat c.A, mat c.B, mat c.C, mat c.D⟩, P, L0, D0,
     fun i j => entry c.LM (idx i) (idx j), fun i => vecEntry c.DM (idx i)⟩
 
 /-- A precise reason when the passivity matrix `M` has a negative diagonal entry (then no
 factorisation with a nonnegative diagonal exists); `none` otherwise. -/
-def passivityDiagnostic {n m : ℕ} (M : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℚ) :
+def passivityDiagnostic {n m : Nat} (M : (Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat)) :
     Option String :=
   match (List.finRange m).find? (fun j => decide (M (.inr j) (.inr j) < 0)) with
   | some j => some s!"the passivity matrix has M[input {j}, input {j}] = \
@@ -187,10 +170,10 @@ def verifyPassivity (c : PassivityLit) : Except String VerifiedPassivity := do
   unless c.kind = "dlti-passivity" do
     throw s!"kind: expected \"dlti-passivity\", got \"{c.kind}\""
   let ⟨n, m, G, P, L0, D0, LM, DM⟩ ← passivityParts c
-  let cert : PassivityCert (Fin n) (Fin m) ℚ := ⟨P, c.nu.toRat, c.rho.toRat, L0, D0, LM, DM⟩
-  let M := pasMatrix G P cert.nu cert.rho
+  let cert : PassivityCertQ n m := ⟨P, c.nu.toRat, c.rho.toRat, L0, D0, LM, DM⟩
+  let M := PassivityCertQ.pasMatrix G P cert.nu cert.rho
   if let some e := passivityDiagnostic M then throw e
-  unless decide (M = LM * Matrix.diagonal DM * LMᵀ) do
+  unless decide (Same M (ldl LM DM)) do
     throw "the passivity matrix of P, nu and rho ≠ LM·diag(DM)·LMᵀ (P does not prove \
       passivity with these excesses for this system)"
   if h : cert.Valid G then pure ⟨n, m, G, cert, h⟩
@@ -201,14 +184,13 @@ def verifyCTPassivity (c : PassivityLit) : Except String VerifiedCTPassivity := 
   unless c.kind = "ctlti-passivity" do
     throw s!"kind: expected \"ctlti-passivity\", got \"{c.kind}\""
   let ⟨n, m, G, P, L0, D0, LM, DM⟩ ← passivityParts c
-  let cert : CTPassivityCert (Fin n) (Fin m) ℚ :=
-    ⟨P, c.nu.toRat, c.rho.toRat, L0, D0, LM, DM⟩
-  let M := ctPasMatrix G P cert.nu cert.rho
+  let cert : PassivityCertQ n m := ⟨P, c.nu.toRat, c.rho.toRat, L0, D0, LM, DM⟩
+  let M := PassivityCertQ.ctPasMatrix G P cert.nu cert.rho
   if let some e := passivityDiagnostic M then throw e
-  unless decide (M = LM * Matrix.diagonal DM * LMᵀ) do
+  unless decide (Same M (ldl LM DM)) do
     throw "the passivity matrix of P, nu and rho ≠ LM·diag(DM)·LMᵀ (P does not prove \
       passivity with these excesses for this system)"
-  if h : cert.Valid G then pure ⟨n, m, G, cert, h⟩
+  if h : cert.ValidCT G then pure ⟨n, m, G, cert, h⟩
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyPassivity` it. -/
@@ -234,7 +216,7 @@ open Englib.Run Englib.Cert
 
 /-- Checks `dlti-passivity` and `ctlti-passivity` certificates. -/
 def checkDltiPassivity : KindCheck := .custom fun kind contents report => do
-  let res : Except String (ℚ × ℚ × ℕ × ℕ) :=
+  let res : Except String (Rat × Rat × Nat × Nat) :=
     if kind == "dlti-passivity" then
       (verifyPassivityJson contents).map fun V => (V.cert.nu, V.cert.rho, V.n, V.m)
     else (verifyCTPassivityJson contents).map fun V => (V.cert.nu, V.cert.rho, V.n, V.m)

@@ -8,6 +8,8 @@ module
 public import Mathlib.Data.Matrix.Block
 public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.QuadForm
+public import Englib.Core.MatQ
+public import Englib.Control.HInfinity.Defs
 
 /-!
 # Performance certificates: the bounded-real lemma (`H∞` gain)
@@ -38,6 +40,8 @@ is positive semidefinite (an `LDLᵀ` factorisation with a nonnegative diagonal)
 
 ## Main statements
 
+* `BoundedRealCertQ.valid_iff`: the checker's certificate (over `Rat`, without Mathlib) is
+  valid exactly when the model's is.
 * `StateSpace.quadForm_brMatrix`: `(x, w)ᵀ M (x, w) = V(x) − V(x⁺) + γ² |w|² − |z|²`.
 * `StateSpace.BoundedRealCert.Valid.dissipation`: the dissipation inequality.
 * `StateSpace.BoundedRealCert.Valid.energy_le`:
@@ -171,5 +175,29 @@ theorem Valid.gain_le (h : c.Valid G) (w : ℕ → ι → K) (N : ℕ) :
 end BoundedRealCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace BoundedRealCertQ
+
+variable {n m p : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : BoundedRealCertQ n m) : StateSpace.BoundedRealCert (Fin n) (Fin m) ℚ :=
+  ⟨c.P, c.gamma2, c.L₀, c.D₀, c.L, c.D⟩
+
+/-- **The checker's bounded-real matrix is `StateSpace.brMatrix`.** -/
+theorem brMatrix_eq (G : DLTIQ n m p) (P : Fin n → Fin n → ℚ) (g2 : ℚ) :
+    brMatrix G P g2 = MatQ.ofMat (StateSpace.brMatrix G.toDLTI P g2) := by
+  simp only [brMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.sub_eq,
+    MatQ.neg_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.fromBlocks_eq]
+  rfl
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {G : DLTIQ n m p} {c : BoundedRealCertQ n m} :
+    c.Valid G ↔ c.toCert.Valid G.toDLTI := by
+  simp only [Valid, StateSpace.BoundedRealCert.Valid, toCert, brMatrix_eq, MatQ.psdCert_iff]
+
+end BoundedRealCertQ
 
 end Englib

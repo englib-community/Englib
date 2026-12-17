@@ -9,6 +9,8 @@ public import Mathlib.Data.Matrix.Block
 public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.QuadForm
 public import Englib.Core.QuadForm.Convex
+public import Englib.Core.MatQ
+public import Englib.Control.InvariantEllipsoid.Defs
 
 /-!
 # Invariant ellipsoids: a safe operating region with limits on inputs and states
@@ -43,6 +45,8 @@ factor `λ`, a disturbance weight `κ` and a disturbance bound `μ` with
 
 ## Main statements
 
+* `InvariantEllipsoidCertQ.valid_iff`: the checker's certificate (over `Rat`, without
+  Mathlib) is valid exactly when the model's is.
 * `StateSpace.quadForm_invMatrix`: `(x, w)ᵀ M (x, w) = λ V(x) + κ |w|² − V(x⁺)`.
 * `StateSpace.sq_le_of_limitMatrix`: `N ≽ 0` and `b² > 0` give `(h · x)² ≤ b² V(x)`.
 * `StateSpace.InvariantEllipsoidCert.Valid.step_le`: `V(x⁺) ≤ λ V(x) + κ |w|²`.
@@ -286,5 +290,37 @@ theorem Valid.decay (h : c.Valid G) (x₀ : σ → K) (k : ℕ) :
 end InvariantEllipsoidCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace InvariantEllipsoidCertQ
+
+variable {n m k : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : InvariantEllipsoidCertQ n m k) :
+    StateSpace.InvariantEllipsoidCert (Fin n) (Fin m) (Fin k) ℚ :=
+  ⟨c.P, c.lam, c.kappa, c.mu, c.L, c.D, c.H, c.b2, c.Lb, c.Db⟩
+
+/-- **The checker's invariance matrix is `StateSpace.invMatrix`.** -/
+theorem invMatrix_eq (G : DLTIQ n m m) (P : Fin n → Fin n → ℚ) (lam kappa : ℚ) :
+    invMatrix G P lam kappa = MatQ.ofMat (StateSpace.invMatrix G.toDLTI P lam kappa) := by
+  simp only [invMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.sub_eq,
+    MatQ.neg_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.fromBlocks_eq]
+  rfl
+
+/-- **The checker's limit matrix is `StateSpace.limitMatrix`.** -/
+theorem limitMatrix_eq (P : Fin n → Fin n → ℚ) (h : Fin n → ℚ) (b2 : ℚ) :
+    limitMatrix P h b2 = MatQ.ofMat (StateSpace.limitMatrix P h b2) := by
+  simp only [limitMatrix, MatQ.fromBlocks_eq]
+  rfl
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {G : DLTIQ n m m} {c : InvariantEllipsoidCertQ n m k} :
+    c.Valid G ↔ c.toCert.Valid G.toDLTI := by
+  simp only [Valid, StateSpace.InvariantEllipsoidCert.Valid, toCert, invMatrix_eq,
+    limitMatrix_eq, MatQ.psdCert_iff]
+
+end InvariantEllipsoidCertQ
 
 end Englib

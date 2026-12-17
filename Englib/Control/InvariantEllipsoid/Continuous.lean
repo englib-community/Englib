@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Englib.Control.InvariantEllipsoid
 public import Englib.Core.QuadForm.Deriv
+public import Englib.Control.InvariantEllipsoid.Continuous.Defs
 
 /-!
 # Invariant ellipsoids in continuous time
@@ -31,6 +32,8 @@ when
 
 ## Main statements
 
+* `CTInvariantEllipsoidCertQ.valid_iff`: the checker's certificate (over `Rat`, without
+  Mathlib) is valid exactly when the model's is.
 * `StateSpace.quadForm_ctInvMatrix`: `(x, w)ᵀ M (x, w) = −V̇ − α V(x) + κ |w|²`.
 * `StateSpace.CTInvariantEllipsoidCert.Valid.inv`: from `V(x(0)) ≤ 1`, with `|w(t)|² ≤ μ`,
   `V(x(t)) ≤ 1` for every `t ≥ 0`.
@@ -261,5 +264,31 @@ end Real
 end CTInvariantEllipsoidCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace CTInvariantEllipsoidCertQ
+
+variable {n m k : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : CTInvariantEllipsoidCertQ n m k) :
+    StateSpace.CTInvariantEllipsoidCert (Fin n) (Fin m) (Fin k) ℚ :=
+  ⟨c.P, c.alpha, c.kappa, c.mu, c.L, c.D, c.H, c.b2, c.Lb, c.Db⟩
+
+/-- **The checker's invariance matrix is `StateSpace.ctInvMatrix`.** -/
+theorem ctInvMatrix_eq (G : DLTIQ n m m) (P : Fin n → Fin n → ℚ) (alpha kappa : ℚ) :
+    ctInvMatrix G P alpha kappa = MatQ.ofMat (StateSpace.ctInvMatrix G.toDLTI P alpha kappa) := by
+  simp only [ctInvMatrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.sub_eq,
+    MatQ.neg_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.fromBlocks_eq]
+  rfl
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {G : DLTIQ n m m} {c : CTInvariantEllipsoidCertQ n m k} :
+    c.Valid G ↔ c.toCert.Valid G.toDLTI := by
+  simp only [Valid, StateSpace.CTInvariantEllipsoidCert.Valid, toCert, ctInvMatrix_eq,
+    InvariantEllipsoidCertQ.limitMatrix_eq, MatQ.psdCert_iff]
+
+end CTInvariantEllipsoidCertQ
 
 end Englib

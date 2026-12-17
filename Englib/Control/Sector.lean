@@ -8,6 +8,8 @@ module
 public import Mathlib.Data.Matrix.Block
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 public import Englib.Core.QuadForm
+public import Englib.Core.MatQ
+public import Englib.Control.Sector.Defs
 
 /-!
 # Sector nonlinearities: stability for every nonlinearity in a sector (circle criterion)
@@ -43,6 +45,8 @@ circle criterion.
 * `Lure.SectorCert.Valid.sq_le`: `x[k]ᵢ² ≤ ρᵏ V(x[0]) / ε`; `Valid.sq_le_inv`:
   `x[k]ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x[0])`.
 * `Lure.SectorCert.Valid.tendsto_zero`: every motion goes to `0`.
+* `SectorCertQ.valid_iff`: the checker's validity (`Englib.Control.Sector.Defs`, over `Rat`
+  without Mathlib) is `Lure.SectorCert.Valid`.
 
 ## Implementation notes
 
@@ -278,5 +282,41 @@ theorem Valid.tendsto_zero [Archimedean K] [TopologicalSpace K] [OrderTopology K
 end SectorCert
 
 end Lure
+
+/-! ### The checker's definitions are the model's -/
+
+namespace LureQ
+
+variable {n m : ℕ}
+
+/-- The Lur'e system over `ℚ` with the same matrices. -/
+def toLure (G : LureQ n m) : Lure ℚ (Fin n) (Fin m) := ⟨G.A, G.B, G.C⟩
+
+/-- **The checker's sector matrix is `Lure.sectorMatrix`.** -/
+theorem sectorMatrix_eq (G : LureQ n m) (P : Fin n → Fin n → ℚ) (rho : ℚ)
+    (tau a b : Fin m → ℚ) :
+    G.sectorMatrix P rho tau a b = MatQ.ofMat (Lure.sectorMatrix G.toLure P rho tau a b) := by
+  simp only [LureQ.sectorMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.diagonal_eq,
+    MatQ.add_eq, MatQ.sub_eq, MatQ.smul_eq, MatQ.neg_eq, MatQ.fromBlocks_eq]
+  rfl
+
+end LureQ
+
+namespace SectorCertQ
+
+variable {n m : ℕ}
+
+/-- The sector certificate over `ℚ` with the same entries. -/
+def toCert (c : SectorCertQ n m) : Lure.SectorCert (Fin n) (Fin m) ℚ :=
+  { P := c.P, eps := c.eps, rho := c.rho, tau := c.tau, a := c.a, b := c.b, L₁ := c.L₁,
+    D₁ := c.D₁, L₂ := c.L₂, D₂ := c.D₂ }
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {G : LureQ n m} {c : SectorCertQ n m} :
+    c.Valid G ↔ c.toCert.Valid G.toLure := by
+  simp only [SectorCertQ.Valid, Lure.SectorCert.Valid, toCert, LureQ.sectorMatrix_eq,
+    MatQ.sub_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff, MatQ.nonneg_iff]
+
+end SectorCertQ
 
 end Englib

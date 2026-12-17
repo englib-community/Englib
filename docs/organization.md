@@ -49,11 +49,13 @@ not moves to `Meaning`. A definition over any field gets a copy over `Rat` (`∑
 so a copy that says something else fails to build. A checker it cannot make light is left as it
 was, with the reason; those are done by hand. A checker that only uses a model over `ℝ` in its
 theorems stops importing it (they move to `Meaning`); a theorem that reads a field stated with a
-copy restates it with the model's names first (`simp only [xQ_eq]`). Factorials and `round` become
+copy restates it with the model's names first (`simp only [xQ_eq]`). Matrices use `Core.MatQ`
+(functions over `Rat`, the same type as Mathlib's `Matrix`, with each operation proved equal to
+Mathlib's; `MatQ.memo` stores a product read many times). Factorials and `round` become
 `Englib.fact` and `Englib.roundQ` (`Core.Elementary.Factorial`, `Core.Elementary.Round`). A
 module that cannot be split is replaced, in the imports of light code, by the light modules
-below it. `--model` splits a module
-alone (`Core` ones too); `scripts/wrap_lean.py` wraps the lines it makes too long.
+below it. `--model` splits a module alone (`Core` ones too); `scripts/wrap_lean.py` wraps the
+lines it makes too long.
 
 Why not keep each checker's theorems in its own file, with `meta import` of the model? A
 `meta import` keeps Mathlib out of the program's start-up, and the program stays small, but

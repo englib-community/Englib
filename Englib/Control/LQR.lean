@@ -8,6 +8,8 @@ module
 public import Mathlib.Data.Matrix.Block
 public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.QuadForm
+public import Englib.Core.MatQ
+public import Englib.Control.LQR.Defs
 
 /-!
 # Optimal control: how close a state feedback is to the best (linear-quadratic)
@@ -44,6 +46,8 @@ and `P ≽ 0`, `δ ≥ 0`.
 
 ## Main statements
 
+* `LQRCertQ.valid_iff`: the checker's certificate (over `Rat`, without Mathlib) is valid
+  exactly when the model's is.
 * `StateSpace.LQRCert.Valid.cost_le`: the cost of `F` over any horizon is at most `x₀ᵀ P x₀`.
 * `StateSpace.LQRCert.Valid.le_cost`: every input sequence `u` has
   `x₀ᵀ Pₗ x₀ ≤ J_N(u) + x[N]ᵀ Pₗ x[N]`.
@@ -267,5 +271,39 @@ theorem Valid.cost_le_gap_of_rest (h : c.Valid G Q R) (x₀ : σ → K) (u : ℕ
 end LQRCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace LQRCertQ
+
+variable {n m p : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : LQRCertQ n m) : StateSpace.LQRCert (Fin n) (Fin m) ℚ :=
+  ⟨c.F, c.P, c.Pl, c.gap, c.L₀, c.D₀, c.LU, c.DU, c.LL, c.DL, c.LG, c.DG⟩
+
+/-- **The checker's upper-bound matrix is `StateSpace.lqrUpperMatrix`.** -/
+theorem upperMatrix_eq (G : DLTIQ n m p) (Q : Fin n → Fin n → ℚ) (R : Fin m → Fin m → ℚ)
+    (F : Fin m → Fin n → ℚ) (P : Fin n → Fin n → ℚ) :
+    upperMatrix G Q R F P = MatQ.ofMat (StateSpace.lqrUpperMatrix G.toDLTI Q R F P) := by
+  simp only [upperMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq,
+    MatQ.sub_eq]
+  rfl
+
+/-- **The checker's lower-bound matrix is `StateSpace.lqrLowerMatrix`.** -/
+theorem lowerMatrix_eq (G : DLTIQ n m p) (Q : Fin n → Fin n → ℚ) (R : Fin m → Fin m → ℚ)
+    (P : Fin n → Fin n → ℚ) :
+    lowerMatrix G Q R P = MatQ.ofMat (StateSpace.lqrLowerMatrix G.toDLTI Q R P) := by
+  simp only [lowerMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq,
+    MatQ.sub_eq, MatQ.fromBlocks_eq]
+  rfl
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {G : DLTIQ n m p} {Q : Fin n → Fin n → ℚ} {R : Fin m → Fin m → ℚ}
+    {c : LQRCertQ n m} : c.Valid G Q R ↔ c.toCert.Valid G.toDLTI Q R := by
+  simp only [Valid, StateSpace.LQRCert.Valid, toCert, upperMatrix_eq, lowerMatrix_eq,
+    MatQ.sub_eq, MatQ.smul_eq, MatQ.psdCert_iff]
+
+end LQRCertQ
 
 end Englib

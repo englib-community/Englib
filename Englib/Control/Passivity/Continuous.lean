@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.Instances.Matrix
 public import Englib.Control.Passivity
 public import Englib.Core.QuadForm.Deriv
+public import Englib.Control.Passivity.Continuous.Defs
 
 /-!
 # Passivity certificates in continuous time: the positive-real lemma
@@ -39,6 +40,8 @@ every instant, and integrating it gives passivity.
 
 ## Main statements
 
+* `PassivityCertQ.validCT_iff`: the checker's certificate (over `Rat`, without Mathlib) is
+  valid exactly when the model's is.
 * `StateSpace.quadForm_ctPasMatrix`: `(x, w)ᵀ M (x, w) = −V̇ + s(w, z)`, where
   `V̇ = (A x + B w)ᵀ P x + xᵀ P (A x + B w)` is the derivative of `V` along the motion.
 * `StateSpace.CTPassivityCert.Valid.dissipation`: `V̇ ≤ s(w, z)`.
@@ -267,5 +270,30 @@ end Real
 end CTPassivityCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace PassivityCertQ
+
+variable {n m : ℕ}
+
+/-- The continuous-time certificate over `ℚ` with the same entries. -/
+def toCTCert (c : PassivityCertQ n m) : StateSpace.CTPassivityCert (Fin n) (Fin m) ℚ :=
+  ⟨c.P, c.nu, c.rho, c.L₀, c.D₀, c.L, c.D⟩
+
+/-- **The checker's continuous-time passivity matrix is `StateSpace.ctPasMatrix`.** -/
+theorem ctPasMatrix_eq (G : DLTIQ n m m) (P : Fin n → Fin n → ℚ) (nu rho : ℚ) :
+    ctPasMatrix G P nu rho = MatQ.ofMat (StateSpace.ctPasMatrix G.toDLTI P nu rho) := by
+  simp only [ctPasMatrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.sub_eq,
+    MatQ.neg_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.fromBlocks_eq]
+  rfl
+
+/-- **The checker's validity is the model's.** -/
+theorem validCT_iff {G : DLTIQ n m m} {c : PassivityCertQ n m} :
+    c.ValidCT G ↔ c.toCTCert.Valid G.toDLTI := by
+  simp only [ValidCT, StateSpace.CTPassivityCert.Valid, toCTCert, ctPasMatrix_eq,
+    MatQ.psdCert_iff]
+
+end PassivityCertQ
 
 end Englib

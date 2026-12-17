@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.InvariantEllipsoid.Continuous
-public import Englib.Control.InvariantEllipsoid.Switched
+public import Englib.Control.InvariantEllipsoid.Continuous.Defs
+public import Englib.Control.InvariantEllipsoid.Switched.Defs
 
 /-!
 # Invariant-ellipsoid certificates (JSON)
@@ -51,6 +51,8 @@ commands); `B` is the disturbance input (zero columns for none). `M = LM·diag(D
 
 ## Main statements
 
+In `Englib.Cert.Control.InvariantEllipsoid.Meaning`, with Mathlib:
+
 * `Cert.VerifiedInvariantEllipsoid.limit_le`: from `xᵀPx ≤ 1`, with `|w[k]|² ≤ μ` at every
   step, `(h_j · x[k])² ≤ b_j²` for every limit and every step.
 * `Cert.VerifiedCTInvariantEllipsoid.limit_le`: over `ℝ`, the same for every `t ≥ 0`.
@@ -69,7 +71,7 @@ certificate, invariant ellipsoid, actuator saturation, input bounds, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run Englib.MatQ
 
 namespace Englib.Cert
 
@@ -179,133 +181,67 @@ structure SwitchedEllipsoidLit where
 /-- A verified discrete-time invariant-ellipsoid certificate. -/
 structure VerifiedInvariantEllipsoid where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of disturbance inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of limits. -/
-  q : ℕ
+  q : Nat
   /-- Names of the limits. -/
   names : Fin q → String
   /-- The closed loop (`C` and `D` unused). -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  G : DLTIQ n m m
   /-- The witness. -/
-  cert : InvariantEllipsoidCert (Fin n) (Fin m) (Fin q) ℚ
+  cert : InvariantEllipsoidCertQ n m q
   /-- **Proof** of validity. -/
   valid : cert.Valid G
   /-- The given starting states. -/
-  starts : List (Fin n → ℚ)
+  starts : List (Fin n → Rat)
   /-- **Proof** that each is in the ellipsoid. -/
-  hstarts : ∀ s ∈ starts, quadForm cert.P s ≤ 1
-
-/-- From `xᵀPx ≤ 1`, with `|w[k]|² ≤ μ` at every step, every limit holds at every step. -/
-theorem VerifiedInvariantEllipsoid.limit_le (V : VerifiedInvariantEllipsoid)
-    {x₀ : Fin V.n → ℚ} (h0 : quadForm V.cert.P x₀ ≤ 1) {w : ℕ → Fin V.m → ℚ}
-    (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu) (j : Fin V.q) (k : ℕ) :
-    (V.cert.H j ⬝ᵥ V.G.traj x₀ w k) ^ 2 ≤ V.cert.b2 j :=
-  V.valid.limit_le h0 hw j k
-
-/-- From every state in the convex hull of the `starts`, with `|w[k]|² ≤ μ` at every step,
-every limit holds at every step. -/
-theorem VerifiedInvariantEllipsoid.hull_limit_le (V : VerifiedInvariantEllipsoid)
-    {x₀ : Fin V.n → ℚ} (hx : x₀ ∈ convexHull ℚ {s | s ∈ V.starts}) {w : ℕ → Fin V.m → ℚ}
-    (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu) (j : Fin V.q) (k : ℕ) :
-    (V.cert.H j ⬝ᵥ V.G.traj x₀ w k) ^ 2 ≤ V.cert.b2 j :=
-  V.valid.limit_le_of_mem_convexHull (fun s hs => V.hstarts s hs) hx hw j k
+  hstarts : ∀ s ∈ starts, quad cert.P s ≤ 1
 
 /-- A verified continuous-time invariant-ellipsoid certificate. -/
 structure VerifiedCTInvariantEllipsoid where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of disturbance inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of limits. -/
-  q : ℕ
+  q : Nat
   /-- Names of the limits. -/
   names : Fin q → String
   /-- The closed loop (`C` and `D` unused). -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  G : DLTIQ n m m
   /-- The witness. -/
-  cert : CTInvariantEllipsoidCert (Fin n) (Fin m) (Fin q) ℚ
+  cert : CTInvariantEllipsoidCertQ n m q
   /-- **Proof** of validity. -/
   valid : cert.Valid G
   /-- The given starting states. -/
-  starts : List (Fin n → ℚ)
+  starts : List (Fin n → Rat)
   /-- **Proof** that each is in the ellipsoid. -/
-  hstarts : ∀ s ∈ starts, quadForm cert.P s ≤ 1
-
-/-- For the real closed loop, from `xᵀPx ≤ 1` at `t = 0`, with `|w(t)|² ≤ μ`, every limit
-holds for every `t ≥ 0`. -/
-theorem VerifiedCTInvariantEllipsoid.limit_le (V : VerifiedCTInvariantEllipsoid)
-    {w : ℝ → Fin V.m → ℝ} {x : ℝ → Fin V.n → ℝ} (hx : V.G.castRat.IsSolution w x)
-    (hw : ∀ t, w t ⬝ᵥ w t ≤ V.cert.mu) (h0 : quadForm V.cert.castRat.P (x 0) ≤ 1)
-    (j : Fin V.q) {t : ℝ} (ht : 0 ≤ t) : (V.cert.castRat.H j ⬝ᵥ x t) ^ 2 ≤ V.cert.b2 j :=
-  V.valid.map_rat.limit_le hx hw h0 j ht
-
-/-- For the real closed loop, from every `x(0)` in the convex hull of the `starts` (cast to
-`ℝ`), with `|w(t)|² ≤ μ`, every limit holds for every `t ≥ 0`. -/
-theorem VerifiedCTInvariantEllipsoid.hull_limit_le (V : VerifiedCTInvariantEllipsoid)
-    {w : ℝ → Fin V.m → ℝ} {x : ℝ → Fin V.n → ℝ} (hx : V.G.castRat.IsSolution w x)
-    (hw : ∀ t, w t ⬝ᵥ w t ≤ V.cert.mu)
-    (h0 : x 0 ∈ convexHull ℝ ((fun s i => (s i : ℝ)) '' {s | s ∈ V.starts}))
-    (j : Fin V.q) {t : ℝ} (ht : 0 ≤ t) : (V.cert.castRat.H j ⬝ᵥ x t) ^ 2 ≤ V.cert.b2 j := by
-  refine V.valid.map_rat.limit_le_of_mem_convexHull ?_ hx hw h0 j ht
-  rintro _ ⟨s, hs, rfl⟩
-  change quadForm (V.cert.P.map Rat.cast) (fun i => (s i : ℝ)) ≤ 1
-  rw [quadForm_map_ratCast]
-  exact_mod_cast V.hstarts s hs
+  hstarts : ∀ s ∈ starts, quad cert.P s ≤ 1
 
 /-- A verified invariant-ellipsoid certificate for a switched closed loop. -/
 structure VerifiedSwitchedEllipsoid where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of disturbance inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of modes. -/
-  r : ℕ
+  r : Nat
   /-- Number of limits. -/
-  q : ℕ
+  q : Nat
   /-- Names of the limits. -/
   names : Fin q → String
   /-- The modes (`C` and `D` unused). -/
-  G : Fin r → StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  G : Fin r → DLTIQ n m m
   /-- The witness. -/
-  cert : SwitchedInvariantEllipsoidCert (Fin r) (Fin n) (Fin m) (Fin q) ℚ
+  cert : SwitchedInvariantEllipsoidCertQ r n m q
   /-- **Proof** of validity. -/
   valid : cert.Valid G
   /-- The given starting states. -/
-  starts : List (Fin n → ℚ)
+  starts : List (Fin n → Rat)
   /-- **Proof** that each is in the ellipsoid. -/
-  hstarts : ∀ s ∈ starts, quadForm cert.P s ≤ 1
-
-/-- From `xᵀPx ≤ 1`, for every switching sequence and every disturbance with `|w[k]|² ≤ μ`,
-every limit holds at every step. -/
-theorem VerifiedSwitchedEllipsoid.limit_le (V : VerifiedSwitchedEllipsoid) {s : ℕ → Fin V.r}
-    {x : ℕ → Fin V.n → ℚ} {w : ℕ → Fin V.m → ℚ}
-    (hx : ∀ k, x (k + 1) = (V.G (s k)).step (x k) (w k)) (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu)
-    (h0 : quadForm V.cert.P (x 0) ≤ 1) (j : Fin V.q) (k : ℕ) :
-    (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
-  V.valid.limit_le hx hw h0 j k
-
-/-- **Bounded uncertain parameters**: if `x[k+1] = M[k] x[k] + N[k] w[k]` with every
-`(M[k], N[k])` in the convex hull of the modes' pairs `(A, B)` (parameters within their bounds,
-possibly changing at every step), `|w[k]|² ≤ μ` and `x[0]ᵀPx[0] ≤ 1`, every limit holds at
-every step. -/
-theorem VerifiedSwitchedEllipsoid.robust_limit_le (V : VerifiedSwitchedEllipsoid)
-    {M : ℕ → Matrix (Fin V.n) (Fin V.n) ℚ} {N : ℕ → Matrix (Fin V.n) (Fin V.m) ℚ}
-    (hMN : ∀ k, (M k, N k) ∈ convexHull ℚ (Set.range fun j => ((V.G j).A, (V.G j).B)))
-    {x : ℕ → Fin V.n → ℚ} {w : ℕ → Fin V.m → ℚ} (hx : ∀ k, x (k + 1) = M k *ᵥ x k + N k *ᵥ w k)
-    (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu) (h0 : quadForm V.cert.P (x 0) ≤ 1) (j : Fin V.q)
-    (k : ℕ) : (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
-  V.valid.limit_le_of_mem_convexHull_modes hMN hx hw h0 j k
-
-/-- From every `x[0]` in the convex hull of the `starts`, for every switching sequence and
-every disturbance with `|w[k]|² ≤ μ`, every limit holds at every step. -/
-theorem VerifiedSwitchedEllipsoid.hull_limit_le (V : VerifiedSwitchedEllipsoid)
-    {s : ℕ → Fin V.r} {x : ℕ → Fin V.n → ℚ} {w : ℕ → Fin V.m → ℚ}
-    (hx : ∀ k, x (k + 1) = (V.G (s k)).step (x k) (w k)) (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu)
-    (h0 : x 0 ∈ convexHull ℚ {s | s ∈ V.starts}) (j : Fin V.q) (k : ℕ) :
-    (V.cert.H j ⬝ᵥ x k) ^ 2 ≤ V.cert.b2 j :=
-  V.valid.limit_le_of_mem_convexHull (fun s hs => V.hstarts s hs) hx hw h0 j k
+  hstarts : ∀ s ∈ starts, quad cert.P s ≤ 1
 
 section Parse
 
@@ -313,40 +249,40 @@ section Parse
 diagonal of the invariance matrix (states first, then disturbances), and the limits. -/
 structure EllipsoidParts where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of disturbance inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of limits. -/
-  q : ℕ
+  q : Nat
   /-- The closed loop. -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  G : DLTIQ n m m
   /-- The ellipsoid matrix. -/
-  P : Matrix (Fin n) (Fin n) ℚ
+  P : (Fin n → Fin n → Rat)
   /-- Factor of the invariance matrix. -/
-  L : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℚ
+  L : (Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat)
   /-- Its diagonal. -/
-  D : Fin n ⊕ Fin m → ℚ
+  D : Fin n ⊕ Fin m → Rat
   /-- Names of the limits. -/
   names : Fin q → String
   /-- Rows of the limits. -/
-  H : Fin q → Fin n → ℚ
+  H : Fin q → Fin n → Rat
   /-- Bounds of the limits. -/
-  b2 : Fin q → ℚ
+  b2 : Fin q → Rat
   /-- Factors of the limit matrices. -/
-  Lb : Fin q → Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℚ
+  Lb : Fin q → Unit ⊕ Fin n → Unit ⊕ Fin n → Rat
   /-- Their diagonals. -/
-  Db : Fin q → Unit ⊕ Fin n → ℚ
+  Db : Fin q → Unit ⊕ Fin n → Rat
 
 /-- How far the ellipsoid `xᵀPx ≤ 1` reaches along `h`: `hᵀ P⁻¹ h` (the largest `(h · x)²`
 in it), computed by an untrusted inverse; for messages only. -/
-def ellipsoidReach {n : ℕ} (P : Matrix (Fin n) (Fin n) ℚ) (h : Fin n → ℚ) : Option ℚ := do
+def ellipsoidReach {n : Nat} (P : (Fin n → Fin n → Rat)) (h : Fin n → Rat) : Option Rat := do
   let inv ← invertQ? ((Array.finRange n).map fun i => (Array.finRange n).map fun j => P i j)
   let hv := (Array.finRange n).map h
   pure <| (List.range n).foldl (fun s i => (List.range n).foldl (fun s k =>
     s + hv[i]! * (inv[i]!)[k]! * hv[k]!) s) 0
 
 /-- A decimal approximation of `r`, for messages only. -/
-def ellipsoidApprox (r : ℚ) : String :=
+def ellipsoidApprox (r : Rat) : String :=
   toString (Float.ofInt r.num / Float.ofNat r.den)
 
 /-- Read and shape-check the parts shared by both kinds. -/
@@ -368,12 +304,12 @@ def ellipsoidParts (c : InvariantEllipsoidLit) : Except String EllipsoidParts :=
     if l.b2.den = 0 then throw s!"limit \"{l.name}\": b2: zero denominator"
   if let some i := (List.range (n + m)).find? (fun i => decide ((vecEntry c.DM i) < 0)) then
     throw s!"DM[{i}] is negative"
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : (Fin r → Fin s → Rat) :=
     fun i j => entry a i j
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
-  let lidx : Unit ⊕ Fin n → ℕ := Sum.elim (fun _ => 0) (1 + ·.val)
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
+  let lidx : Unit ⊕ Fin n → Nat := Sum.elim (fun _ => 0) (1 + ·.val)
   let lim (j : Fin q) : EllipsoidLimitLit := c.limits.getD j default
-  let G : StateSpace ℚ (Fin n) (Fin m) (Fin m) := ⟨mat c.A, mat c.B, 0, 0⟩
+  let G : DLTIQ n m m := ⟨mat c.A, mat c.B, fun _ _ => 0, fun _ _ => 0⟩
   pure ⟨n, m, q, G, mat c.P, fun i j => entry c.LM (idx i) (idx j),
     fun i => vecEntry c.DM (idx i), fun j => (lim j).name, fun j i => vecEntry (lim j).h i,
     fun j => (lim j).b2.toRat, fun j a b => entry (lim j).L (lidx a) (lidx b),
@@ -389,8 +325,8 @@ def checkEllipsoidLimits (e : EllipsoidParts) : Except String Unit := do
     let slots : List (Unit ⊕ Fin e.n) := .inl () :: (List.finRange e.n).map .inr
     if let some a := slots.find? (fun a => decide (e.Db j a < 0)) then
       throw s!"limit \"{name}\": D[{Sum.elim (fun _ => 0) (1 + ·.val) a}] is negative"
-    let N := limitMatrix e.P (e.H j) (e.b2 j)
-    unless decide (N = e.Lb j * Matrix.diagonal (e.Db j) * (e.Lb j)ᵀ) do
+    let N := InvariantEllipsoidCertQ.limitMatrix e.P (e.H j) (e.b2 j)
+    unless decide (Same N (ldl (e.Lb j) (e.Db j))) do
       let reach := match ellipsoidReach e.P (e.H j) with
         | some r => s!": the ellipsoid reaches (h · x)² = {r} ≈ {ellipsoidApprox r} along \
             it, {if e.b2 j < r then "beyond" else "within"} b2 = {e.b2 j}"
@@ -399,7 +335,7 @@ def checkEllipsoidLimits (e : EllipsoidParts) : Except String Unit := do
         ellipsoid by scaling P up, or check the factorisation)"
 
 /-- A precise reason when the invariance matrix has a negative diagonal entry. -/
-def ellipsoidDiagnostic {n m : ℕ} (M : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℚ)
+def ellipsoidDiagnostic {n m : Nat} (M : (Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat))
     (rate : String) : Option String :=
   match (List.finRange m).find? (fun j => decide (M (.inr j) (.inr j) < 0)) with
   | some j => some s!"the invariance matrix has M[disturbance {j}, disturbance {j}] = \
@@ -415,14 +351,14 @@ def ellipsoidDiagnostic {n m : ℕ} (M : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin
 
 /-- Read the optional starting states and check that each lies in the ellipsoid of `P`; the
 refusal names the first that does not. -/
-def checkStarts (n : ℕ) (P : Matrix (Fin n) (Fin n) ℚ)
-    (starts : Option (Array (Array RatLit))) : Except String (List (Fin n → ℚ)) := do
+def checkStarts (n : Nat) (P : (Fin n → Fin n → Rat))
+    (starts : Option (Array (Array RatLit))) : Except String (List (Fin n → Rat)) := do
   let rows := starts.getD #[]
   for j in [0:rows.size] do
     checkVector s!"starts[{j}]" rows[j]! n
-  let pts : List (Fin n → ℚ) := rows.toList.map fun row i => vecEntry row i
+  let pts : List (Fin n → Rat) := rows.toList.map fun row i => vecEntry row i
   for (x, j) in pts.zip (List.range pts.length) do
-    let v := quadForm P x
+    let v := quad P x
     unless v ≤ 1 do
       let shown := ", ".intercalate ((List.finRange n).map fun i => ellipsoidApprox (x i))
       throw s!"starts[{j}] = ({shown}) is outside the ellipsoid: xᵀPx = {v} ≈ \
@@ -446,17 +382,17 @@ def verifyInvariantEllipsoid (c : InvariantEllipsoidLit) :
     throw s!"lambda + kappa·mu = {lam + kappa * mu} ≈ {ellipsoidApprox (lam + kappa * mu)} \
       > 1: a disturbance of size mu = {mu} \
       could push the state out of the ellipsoid"
-  let M := invMatrix e.G e.P lam kappa
+  let M := InvariantEllipsoidCertQ.invMatrix e.G e.P lam kappa
   if let some d := ellipsoidDiagnostic M "lambda" then throw d
-  unless decide (M = e.L * Matrix.diagonal e.D * e.Lᵀ) do
+  unless decide (Same M (ldl e.L e.D)) do
     throw "the invariance matrix of P, lambda and kappa ≠ LM·diag(DM)·LMᵀ (P is not shown \
       invariant for this closed loop: another A or B, or a wrong factorisation)"
   checkEllipsoidLimits e
-  let cert : InvariantEllipsoidCert (Fin e.n) (Fin e.m) (Fin e.q) ℚ :=
+  let cert : InvariantEllipsoidCertQ e.n e.m e.q :=
     ⟨e.P, lam, kappa, mu, e.L, e.D, e.H, e.b2, e.Lb, e.Db⟩
   let ss ← checkStarts e.n e.P c.starts
   if h : cert.Valid e.G then
-    if hs : ∀ s ∈ ss, quadForm cert.P s ≤ 1 then
+    if hs : ∀ s ∈ ss, quad cert.P s ≤ 1 then
       pure ⟨e.n, e.m, e.q, e.names, e.G, cert, h, ss, hs⟩
     else throw "a start is outside the ellipsoid (internal)"
   else throw "certificate invalid"
@@ -476,17 +412,17 @@ def verifyCTInvariantEllipsoid (c : CTInvariantEllipsoidLit) :
     throw s!"kappa·mu = {kappa * mu} ≈ {ellipsoidApprox (kappa * mu)} > alpha = {alpha}: on the \
       boundary of the ellipsoid, a \
       disturbance of size mu = {mu} could push the state out"
-  let M := ctInvMatrix e.G e.P alpha kappa
+  let M := CTInvariantEllipsoidCertQ.ctInvMatrix e.G e.P alpha kappa
   if let some d := ellipsoidDiagnostic M "alpha" then throw d
-  unless decide (M = e.L * Matrix.diagonal e.D * e.Lᵀ) do
+  unless decide (Same M (ldl e.L e.D)) do
     throw "the invariance matrix of P, alpha and kappa ≠ LM·diag(DM)·LMᵀ (P is not shown \
       invariant for this closed loop: another A or B, or a wrong factorisation)"
   checkEllipsoidLimits e
-  let cert : CTInvariantEllipsoidCert (Fin e.n) (Fin e.m) (Fin e.q) ℚ :=
+  let cert : CTInvariantEllipsoidCertQ e.n e.m e.q :=
     ⟨e.P, alpha, kappa, mu, e.L, e.D, e.H, e.b2, e.Lb, e.Db⟩
   let ss ← checkStarts e.n e.P c.starts
   if h : cert.Valid e.G then
-    if hs : ∀ s ∈ ss, quadForm cert.P s ≤ 1 then
+    if hs : ∀ s ∈ ss, quad cert.P s ≤ 1 then
       pure ⟨e.n, e.m, e.q, e.names, e.G, cert, h, ss, hs⟩
     else throw "a start is outside the ellipsoid (internal)"
   else throw "certificate invalid"
@@ -514,19 +450,19 @@ def verifySwitchedEllipsoid (c : SwitchedEllipsoidLit) :
     unless md.A.size = n ∧ (md.B.getD 0 #[]).size = m do
       throw s!"mode {j}: {md.A.size} states and {(md.B.getD 0 #[]).size} disturbances, \
         but mode 0 has {n} and {m}"
-  let mat {a b : ℕ} (x : Array (Array RatLit)) : Matrix (Fin a) (Fin b) ℚ :=
+  let mat {a b : Nat} (x : Array (Array RatLit)) : (Fin a → Fin b → Rat) :=
     fun i k => entry x i k
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
   let md (j : Fin r) : EllipsoidModeLit := c.modes.getD j default
-  let G : Fin r → StateSpace ℚ (Fin n) (Fin m) (Fin m) :=
-    fun j => ⟨mat (md j).A, mat (md j).B, 0, 0⟩
-  let cert : SwitchedInvariantEllipsoidCert (Fin r) (Fin n) (Fin m) (Fin e.q) ℚ :=
+  let G : Fin r → DLTIQ n m m :=
+    fun j => ⟨mat (md j).A, mat (md j).B, fun _ _ => 0, fun _ _ => 0⟩
+  let cert : SwitchedInvariantEllipsoidCertQ r n m e.q :=
     ⟨e.P, c.lambda.toRat, c.kappa.toRat, c.mu.toRat,
       fun j a b => entry (md j).LM (idx a) (idx b), fun j a => vecEntry (md j).DM (idx a),
       e.H, e.b2, e.Lb, e.Db⟩
   let ss ← checkStarts n e.P c.starts
   if h : cert.Valid G then
-    if hs : ∀ s ∈ ss, quadForm cert.P s ≤ 1 then
+    if hs : ∀ s ∈ ss, quad cert.P s ≤ 1 then
       pure ⟨n, m, r, e.q, e.names, G, cert, h, ss, hs⟩
     else throw "a start is outside the ellipsoid (internal)"
   else throw "certificate invalid"
@@ -559,7 +495,7 @@ open Englib.Run Englib.Cert
 
 /-- Checks `dlti-invariant-ellipsoid` and `ctlti-invariant-ellipsoid` certificates. -/
 def checkDltiInvariantEllipsoid : KindCheck := .custom fun kind contents report => do
-  let res : Except String (ℚ × ℚ × ℕ × ℕ × List (String × ℚ) × ℕ) :=
+  let res : Except String (Rat × Rat × Nat × Nat × List (String × Rat) × Nat) :=
     if kind == "dlti-invariant-ellipsoid" then
       (verifyInvariantEllipsoidJson contents).map fun V => (V.cert.lam, V.cert.mu, V.n, V.m,
         (List.finRange V.q).map (fun j => (V.names j, V.cert.b2 j)), V.starts.length)
@@ -568,7 +504,7 @@ def checkDltiInvariantEllipsoid : KindCheck := .custom fun kind contents report 
         V.starts.length)
   match res with
   | .ok (rate, mu, n, m, lims, ns) =>
-    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    let sq (r : Rat) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
     let (when, rname) := if kind == "dlti-invariant-ellipsoid" then
         ("at every step", "lambda") else ("at every time", "alpha")
     let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
@@ -590,7 +526,7 @@ def checkDltiSwitchedInvariantEllipsoid : KindCheck := .custom fun kind contents
   match verifySwitchedEllipsoidJson contents with
   | .ok V =>
     let lims := (List.finRange V.q).map fun j => (V.names j, V.cert.b2 j)
-    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    let sq (r : Rat) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
     let limText := ", ".intercalate (lims.map fun (nm, b2) => s!"|{nm}| ≤ {sq b2}")
     let ns := V.starts.length
     report true [("kind", kind), ("verdict", "invariant-under-switching"),

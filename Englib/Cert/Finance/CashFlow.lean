@@ -137,12 +137,12 @@ open Englib.Run Englib.Cert
 def checkCashFlow : KindCheck := .custom fun kind contents report => do
   match verifyCashFlowJson contents with
   | .ok V =>
-    let verdict := if V.bracket.isSome then "irr-bracketed" else "npvQ"
+    let verdict := if V.bracket.isSome then "irr-bracketed" else "npv"
     let npvS := V.rate.map fun r => toString (Englib.npvQ r V.cf)
     let brS := V.bracket.map fun (lo, hi) => s!"[{lo}, {hi}]"
     report true ([("kind", toJson kind), ("verdict", toJson verdict),
       ("periods", toJson V.n), ("conventional", toJson V.conventional)] ++
-      (npvS.map fun v => [("npvQ", toJson v)]).getD [] ++
+      (npvS.map fun v => [("npv", toJson v)]).getD [] ++
       (brS.map fun b => [("irrBracket", toJson b)]).getD [])
       (s!"  ({verdict}:" ++
         (match V.rate, npvS with

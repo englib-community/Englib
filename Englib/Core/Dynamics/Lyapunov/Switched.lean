@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Dynamics.Lyapunov.Switched.Defs
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 
 /-!
@@ -28,6 +29,8 @@ decays exponentially, for **every** switching sequence.
 
 ## Main statements
 
+* `SwitchedLyapunovCertQ.valid_iff`: the checker's certificate (over `Rat`, without
+  Mathlib) is valid exactly when the model's is.
 * `SwitchedLyapunovCert.Valid.decay`: `V(x[k]) ≤ ρᵏ V(x[0])` for every switching sequence.
 * `SwitchedLyapunovCert.Valid.sq_le`, `SwitchedLyapunovCert.Valid.sq_le_inv`: every state
   obeys `x[k]ᵢ² ≤ ρᵏ V(x[0]) / ε`, and the tighter `x[k]ᵢ² ≤ (P⁻¹)ᵢᵢ ρᵏ V(x[0])`.
@@ -187,5 +190,23 @@ theorem Valid.tendsto_zero [Archimedean K] [TopologicalSpace K] [OrderTopology K
 end SwitchedLyapunovCert
 
 end StateSpace
+
+/-! ### The checker's definitions are the model's -/
+
+namespace SwitchedLyapunovCertQ
+
+variable {m n : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : SwitchedLyapunovCertQ m n) : StateSpace.SwitchedLyapunovCert (Fin m) (Fin n) ℚ :=
+  ⟨c.P, c.eps, c.rho, c.L₁, c.D₁, c.L₂, c.D₂⟩
+
+/-- **The checker's validity is the model's.** -/
+theorem valid_iff {A : Fin m → Fin n → Fin n → ℚ} {c : SwitchedLyapunovCertQ m n} :
+    c.Valid A ↔ c.toCert.Valid fun k => MatQ.asMat (A k) := by
+  simp only [Valid, StateSpace.SwitchedLyapunovCert.Valid, toCert,
+    LyapunovCertQ.decayMatrix_eq, MatQ.sub_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff]
+
+end SwitchedLyapunovCertQ
 
 end Englib

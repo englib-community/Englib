@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Control.HInfinity
-public import Englib.Control.SmallGain
 
 /-!
 # Small-gain certificates (JSON)
@@ -31,6 +30,8 @@ outputs, the second `p` inputs and `m` outputs.
 
 ## Main statements
 
+In `Englib.Cert.Control.SmallGain.Meaning`, with Mathlib:
+
 * `Cert.VerifiedSmallGain.free`: without outside inputs,
   `(1 − γ₁²γ₂²) Σ |z₁|² ≤ V₁(x₁₀) + γ₁² V₂(x₂₀)` over every horizon.
 * `Cert.VerifiedSmallGain.energy_le`: with outside inputs, the bound of `small_gain`.
@@ -42,7 +43,7 @@ certificate, small-gain theorem, robust stability, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -59,21 +60,21 @@ structure SmallGainLit where
 /-- A verified small-gain certificate. -/
 structure VerifiedSmallGain where
   /-- States of the first system. -/
-  n₁ : ℕ
+  n₁ : Nat
   /-- States of the second system. -/
-  n₂ : ℕ
+  n₂ : Nat
   /-- Inputs of the first system (outputs of the second). -/
-  m : ℕ
+  m : Nat
   /-- Outputs of the first system (inputs of the second). -/
-  p : ℕ
+  p : Nat
   /-- The first system. -/
-  G₁ : StateSpace ℚ (Fin n₁) (Fin m) (Fin p)
+  G₁ : DLTIQ n₁ m p
   /-- The second system. -/
-  G₂ : StateSpace ℚ (Fin n₂) (Fin p) (Fin m)
+  G₂ : DLTIQ n₂ p m
   /-- Its witness. -/
-  c₁ : BoundedRealCert (Fin n₁) (Fin m) ℚ
+  c₁ : BoundedRealCertQ n₁ m
   /-- Its witness. -/
-  c₂ : BoundedRealCert (Fin n₂) (Fin p) ℚ
+  c₂ : BoundedRealCertQ n₂ p
   /-- **Proof** of the first gain. -/
   valid₁ : c₁.Valid G₁
   /-- **Proof** of the second gain. -/
@@ -85,40 +86,15 @@ structure VerifiedSmallGain where
   /-- **Proof** that the loop gain is below one. -/
   small : c₁.gamma2 * c₂.gamma2 < 1
 
-/-- Without outside inputs, `(1 − γ₁²γ₂²) Σ |z₁|² ≤ V₁(x₁₀) + γ₁² V₂(x₂₀)`, with
-`1 − γ₁²γ₂² > 0`: from rest, the outputs stay zero. -/
-theorem VerifiedSmallGain.free (V : VerifiedSmallGain) (x₁₀ : Fin V.n₁ → ℚ)
-    (x₂₀ : Fin V.n₂ → ℚ) {w₁ : ℕ → Fin V.m → ℚ} {w₂ : ℕ → Fin V.p → ℚ}
-    (hw₁ : ∀ k, w₁ k = V.G₂.outputs x₂₀ w₂ k) (hw₂ : ∀ k, w₂ k = V.G₁.outputs x₁₀ w₁ k)
-    (N : ℕ) :
-    (1 - V.c₁.gamma2 * V.c₂.gamma2) *
-        ∑ k ∈ Finset.range N, V.G₁.outputs x₁₀ w₁ k ⬝ᵥ V.G₁.outputs x₁₀ w₁ k ≤
-      quadForm V.c₁.P x₁₀ + V.c₁.gamma2 * quadForm V.c₂.P x₂₀ :=
-  small_gain_free V.valid₁ V.valid₂ V.nonneg₁ x₁₀ x₂₀ hw₁ hw₂ N
-
-/-- With outside inputs `r₁`, `r₂`, for every `ε > 0`: the bound of `small_gain`. -/
-theorem VerifiedSmallGain.energy_le (V : VerifiedSmallGain) {ε : ℚ} (hε : 0 < ε)
-    (x₁₀ : Fin V.n₁ → ℚ) (x₂₀ : Fin V.n₂ → ℚ) {w₁ r₁ : ℕ → Fin V.m → ℚ}
-    {w₂ r₂ : ℕ → Fin V.p → ℚ}
-    (hw₁ : ∀ k, w₁ k = V.G₂.outputs x₂₀ w₂ k + r₁ k)
-    (hw₂ : ∀ k, w₂ k = V.G₁.outputs x₁₀ w₁ k + r₂ k) (N : ℕ) :
-    (1 - V.c₁.gamma2 * V.c₂.gamma2 * (1 + ε) ^ 2) *
-        ∑ k ∈ Finset.range N, V.G₁.outputs x₁₀ w₁ k ⬝ᵥ V.G₁.outputs x₁₀ w₁ k ≤
-      quadForm V.c₁.P x₁₀ + V.c₁.gamma2 * (1 + ε) * quadForm V.c₂.P x₂₀ +
-        V.c₁.gamma2 * (1 + 1 / ε) * ∑ k ∈ Finset.range N, r₁ k ⬝ᵥ r₁ k +
-        V.c₁.gamma2 * V.c₂.gamma2 * (1 + ε) * (1 + 1 / ε) *
-          ∑ k ∈ Finset.range N, r₂ k ⬝ᵥ r₂ k :=
-  small_gain V.valid₁ V.valid₂ V.nonneg₁ V.nonneg₂ hε x₁₀ x₂₀ hw₁ hw₂ N
-
 section Parse
 
 /-- The system and the witness of a bounded-real literal, with given input and output counts
 (after `verifyBoundedReal` has accepted it, so the shapes are right). -/
-def brParts (c : BoundedRealLit) (n m p : ℕ) :
-    StateSpace ℚ (Fin n) (Fin m) (Fin p) × BoundedRealCert (Fin n) (Fin m) ℚ :=
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+def brParts (c : BoundedRealLit) (n m p : Nat) :
+    DLTIQ n m p × BoundedRealCertQ n m :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : Fin r → Fin s → Rat :=
     fun i j => entry a i j
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
   (⟨mat c.A, mat c.B, mat c.C, mat c.D⟩,
     { P := mat c.P, gamma2 := c.gamma2.toRat, L₀ := mat c.L0,
       D₀ := fun i => vecEntry c.D0 i, L := fun i j => entry c.LM (idx i) (idx j),
@@ -165,7 +141,7 @@ open Englib.Run Englib.Cert
 /-- Checks `dlti-small-gain` certificates. -/
 def checkDltiSmallGain : KindCheck := .simple fun contents => do
   let V ← verifySmallGainJson contents
-  let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+  let sq (r : Rat) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
   pure ("loop-gain-below-one",
     s!"  (gains γ₁ ≤ {sq V.c₁.gamma2} and γ₂ ≤ {sq V.c₂.gamma2}, loop gain \
       γ₁γ₂ ≤ {sq (V.c₁.gamma2 * V.c₂.gamma2)} < 1: the loop cannot build up energy, and from \
