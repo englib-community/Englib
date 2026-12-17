@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Formula.MeanValue.Defs
+public import Englib.Core.ListChain.Defs
+public import Englib.Core.Formula.Derivative.Defs
 public import Englib.Core.Formula.Slope
 
 /-!
@@ -57,6 +59,11 @@ namespace Formula
 def centreBox (box : Array (Interval ℚ)) : Array (Interval ℚ) :=
   box.map fun I => Interval.const (mid I)
 
+/-- The checker's `centreBoxQ` (over `ℚ`, in `Defs`) is `centreBox`. -/
+theorem centreBoxQ_eq (box : Array (Interval ℚ)) :
+    centreBoxQ box = centreBox box :=
+  by simp only [centreBoxQ, centreBox, Englib.Interval.constQ_eq]
+
 /-- The sum, over the first `m` inputs, of slope range times (range − centre). -/
 def mvSum (box : Array (Interval ℚ)) (f : Formula) : ℕ → Option (Interval ℚ)
   | 0 => some (Interval.const 0)
@@ -66,11 +73,35 @@ def mvSum (box : Array (Interval ℚ)) (f : Formula) : ℕ → Option (Interval 
       some (Interval.add A (Interval.mul S (Interval.sub I (Interval.const (mid I)))))
     | _, _, _ => none
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `mvSumQ` (over `ℚ`, in `Defs`) is `mvSum`. -/
+theorem mvSumQ_eq (box : Array (Interval ℚ)) (f : Formula) (a0 : ℕ) :
+    mvSumQ box f a0 = mvSum box f a0 := by
+  fun_induction mvSumQ box f a0 <;>
+    simp_all [mvSumQ, mvSum, Englib.Formula.slopeQ_eq, Englib.Interval.constQ_eq,
+      Englib.Interval.addQ_eq, Englib.Interval.subQ_eq, Englib.Interval.mulQ_eq,
+      (by ext; simp only [Englib.Formula.slopeQ_eq] : Englib.Formula.slopeQ =
+        Englib.Formula.slope),
+      (by ext; simp only [Englib.Interval.constQ_eq] : Englib.Interval.constQ =
+        Englib.Interval.const),
+      (by ext; simp only [Englib.Interval.addQ_eq] : Englib.Interval.addQ = Englib.Interval.add),
+      (by ext; simp only [Englib.Interval.subQ_eq] : Englib.Interval.subQ = Englib.Interval.sub),
+      (by ext; simp only [Englib.Interval.mulQ_eq] : Englib.Interval.mulQ = Englib.Interval.mul),
+      Rat.cast_id]
+
 /-- **The mean-value range**: the range at the centre plus `Σₖ Sₖ · (Xₖ − cₖ)`. -/
 def mvEnclose (box : Array (Interval ℚ)) (f : Formula) : Option (Interval ℚ) :=
   match enclose (centreBox box) f, mvSum box f box.size with
   | some F0, some A => some (Interval.add F0 A)
   | _, _ => none
+
+/-- The checker's `mvEncloseQ` (over `ℚ`, in `Defs`) is `mvEnclose`. -/
+theorem mvEncloseQ_eq (box : Array (Interval ℚ)) (f : Formula) :
+    mvEncloseQ box f = mvEnclose box f := by
+  simp only [mvEncloseQ, mvEnclose, centreBoxQ_eq, mvSumQ_eq, Englib.Formula.encloseQ_eq,
+      Englib.Interval.addQ_eq]; rfl
 
 /-- The best range: the usual one, cut down by the mean-value one when it exists. -/
 def encloseBest (box : Array (Interval ℚ)) (f : Formula) : Option (Interval ℚ) :=
@@ -80,6 +111,11 @@ def encloseBest (box : Array (Interval ℚ)) (f : Formula) : Option (Interval �
     match mvEnclose box f with
     | some J => some (meet I J)
     | none => some I
+
+/-- The checker's `encloseBestQ` (over `ℚ`, in `Defs`) is `encloseBest`. -/
+theorem encloseBestQ_eq (box : Array (Interval ℚ)) (f : Formula) :
+    encloseBestQ box f = encloseBest box f :=
+  by simp only [encloseBestQ, encloseBest, mvEncloseQ_eq, Englib.Formula.encloseQ_eq]; rfl
 
 /-- The point that agrees with `x` on the first `m` inputs and with `c` on the others. -/
 noncomputable def mixN (x c : ℕ → ℝ) (m : ℕ) : ℕ → ℝ := fun j => if j < m then x j else c j
@@ -239,6 +275,11 @@ def encloseOkMV (f : Formula) (low high : Option ℚ) (box : Array (Interval ℚ
     | some I => decide (Within low high I)
     | none => false
 
+/-- The checker's `encloseOkMVQ` (over `ℚ`, in `Defs`) is `encloseOkMV`. -/
+theorem encloseOkMVQ_eq (f : Formula) (low high : Option ℚ) (box : Array (Interval ℚ)) :
+    encloseOkMVQ f low high box = encloseOkMV f low high box :=
+  by simp only [encloseOkMVQ, encloseOkMV, encloseBestQ_eq, Englib.Formula.encloseOkQ_eq]; rfl
+
 /-- A box check that passes bounds every value in the box. -/
 theorem holds_of_encloseOkMV {f : Formula} {low high : Option ℚ} {box : Array (Interval ℚ)}
     (h : encloseOkMV f low high box = true) {x : ℕ → ℝ} (hx : InBox box x) :
@@ -265,6 +306,18 @@ def checkSplitMV (f : Formula) (low high : Option ℚ) : ℕ → Array (Interval
           checkSplitMV f low high d
             (box.set (splitIndex f box) (halves box[splitIndex f box]).2 h)
       else false)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `checkSplitMVQ` (over `ℚ`, in `Defs`) is `checkSplitMV`. -/
+theorem checkSplitMVQ_eq (f : Formula) (low high : Option ℚ) (a0 : ℕ) (a1 : Array (Interval ℚ)) :
+    checkSplitMVQ f low high a0 a1 = checkSplitMV f low high a0 a1 := by
+  fun_induction checkSplitMVQ f low high a0 a1 <;>
+    simp_all [checkSplitMVQ, checkSplitMV, encloseOkMVQ_eq, Englib.Formula.splitIndexQ_eq,
+      (by ext; simp only [encloseOkMVQ_eq] : encloseOkMVQ = encloseOkMV),
+      (by ext; simp only [Englib.Formula.splitIndexQ_eq] : Englib.Formula.splitIndexQ =
+        Englib.Formula.splitIndex), Rat.cast_id]
 
 /-- **If the check passes, every value in the box is within the limits.** -/
 theorem holds_of_checkSplitMV {f : Formula} {low high : Option ℚ} :

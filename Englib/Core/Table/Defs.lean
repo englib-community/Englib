@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.ListChain.Defs
+
 /-!
 # Tables with linear interpolation: definitions
 
@@ -14,6 +16,29 @@ the checker runs them without Mathlib.
 
 @[expose] public section
 universe u
+
+namespace Englib
+
+namespace Table
+
+/-- The table covers `[a, b]`: its first `x` is at most `a`, its last `x` at least `b`. -/
+def covers (pts : List (Rat × Rat)) (a b : Rat) : Bool :=
+  match pts.head?, pts.getLast? with
+  | some p, some q => decide (p.1 ≤ a ∧ b ≤ q.1)
+  | _, _ => false
+
+/-- Slope of the segment from `p` to `q`. -/
+def sl (p q : Rat × Rat) : Rat := (q.2 - p.2) / (q.1 - p.1)
+
+/-- Points sorted by strictly increasing `x`: `Table.Sorted` as a test over `Rat`, without
+Mathlib (`Table.SortedQ_eq`). -/
+def SortedQ (pts : List (Rat × Rat)) : Prop := isChainB (fun p q => decide (p.1 < q.1)) pts = true
+
+instance (pts : List (Rat × Rat)) : Decidable (SortedQ pts) := by unfold SortedQ; infer_instance
+
+end Table
+
+end Englib
 
 namespace Englib
 
@@ -47,14 +72,12 @@ def rangeHiQ : List (Rat × Rat) → Rat → Rat → Rat
     else if q.1 ≤ a then rangeHiQ (q :: rest) a b
     else max (max (segQ p.1 p.2 q.1 q.2 a) q.2) (rangeHiQ (q :: rest) q.1 b)
 
-/-- The table covers `[a, b]`: its first `x` is at most `a`, its last `x` at least `b`. -/
-def covers (pts : List (Rat × Rat)) (a b : Rat) : Bool :=
-  match pts.head?, pts.getLast? with
-  | some p, some q => decide (p.1 ≤ a ∧ b ≤ q.1)
-  | _, _ => false
+/-- `Table.SlopesIn` as a test over `Rat`, without Mathlib (`Table.SlopesInQ_eq`). -/
+def SlopesInQ (m M : Rat) (pts : List (Rat × Rat)) : Prop :=
+  isChainB (fun p q => decide (m ≤ sl p q ∧ sl p q ≤ M)) pts = true
 
-/-- Slope of the segment from `p` to `q`. -/
-def sl (p q : Rat × Rat) : Rat := (q.2 - p.2) / (q.1 - p.1)
+instance (m M : Rat) (pts : List (Rat × Rat)) : Decidable (SlopesInQ m M pts) := by
+  unfold SlopesInQ; infer_instance
 
 end Table
 

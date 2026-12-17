@@ -5,6 +5,9 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.ODE.Coord.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.ODE.Check
 public import Englib.Core.ODE.Euclid
 
@@ -42,43 +45,34 @@ ordinary differential equation, change of coordinates, damped oscillator, logari
 
 @[expose] public section
 
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+instance (P Q : Fin n → Fin n → Rat) : Decidable (IsInvQ P Q) := by unfold IsInvQ; infer_instance
+
+instance (P : Fin n → Fin n → Rat) (N : Nat) (Y : Nat → Fin n → Rat) (E : Nat → Rat)
+    (low high : Fin n → Option Rat) : Decidable (LimitsOkEQ P N Y E low high) := by
+  unfold LimitsOkEQ; infer_instance
+
+end ODECoord
+
+end Englib
+
 open Set
 
 namespace Englib
 
 namespace Formula
 
-/-- A formula with each input `j` replaced by the formula `σ j`. -/
-def subst (σ : ℕ → Formula) : Formula → Formula
-  | var i => σ i
-  | const q => const q
-  | add a b => add (subst σ a) (subst σ b)
-  | sub a b => sub (subst σ a) (subst σ b)
-  | mul a b => mul (subst σ a) (subst σ b)
-  | div a b => div (subst σ a) (subst σ b)
-  | neg a => neg (subst σ a)
-  | pow a k => pow (subst σ a) k
-  | sqrt a => sqrt (subst σ a)
-  | exp a => exp (subst σ a)
-  | log a => log (subst σ a)
-  | pi => pi
-  | sin a => sin (subst σ a)
-  | cos a => cos (subst σ a)
-  | table a pts => table (subst σ a) pts
-  | table2 a b rows => table2 (subst σ a) (subst σ b) rows
-  | curve a pts => curve (subst σ a) pts
-  | curve2 a b rows => curve2 (subst σ a) (subst σ b) rows
-  | atan a => atan (subst σ a)
-  | asin a => asin (subst σ a)
-
 /-- **Substituting then evaluating is evaluating at the substituted values.** -/
 theorem eval_subst (x : ℕ → ℝ) (σ : ℕ → Formula) (f : Formula) :
     eval x (subst σ f) = eval (fun j => eval x (σ j)) f := by
   induction f <;> simp [subst, eval, *]
-
-/-- The formula `c₀ g₀ + … + cₙ₋₁ gₙ₋₁`. -/
-def combo {n : ℕ} (c : Fin n → ℚ) (gs : Fin n → Formula) : Formula :=
-  (List.finRange n).foldr (fun k acc => add (mul (const (c k)) (gs k)) acc) (const 0)
 
 lemma eval_foldr {n : ℕ} (x : ℕ → ℝ) (c : Fin n → ℚ) (gs : Fin n → Formula) (L : List (Fin n)) :
     eval x (L.foldr (fun k acc => add (mul (const (c k)) (gs k)) acc) (const 0)) =
@@ -107,12 +101,20 @@ noncomputable def mv (M : Fin n → Fin n → ℚ) (v : Fin n → ℝ) : Fin n �
 /-- A matrix times a vector, in `ℚ`. -/
 def mvQ (M : Fin n → Fin n → ℚ) (v : Fin n → ℚ) : Fin n → ℚ := fun i => ∑ k, M i k * v k
 
+/-- The checker's `mvQQ` (over `ℚ`, in `Defs`) is `mvQ`. -/
+theorem mvQQ_eq (M : Fin n → Fin n → ℚ) (v : Fin n → ℚ) (a0 : Fin n) :
+    mvQQ M v a0 = mvQ M v a0 := by simp only [mvQQ, mvQ, Fin.sum_ofFn]
+
 lemma toRv_mvQ (M : Fin n → Fin n → ℚ) (v : Fin n → ℚ) : toRv (mvQ M v) = mv M (toRv v) := by
   funext i; simp [toRv, mvQ, mv]
 
 /-- `P Q = I`. -/
 def IsInv (P Q : Fin n → Fin n → ℚ) : Prop :=
   ∀ i j, ∑ k, P i k * Q k j = if i = j then 1 else 0
+
+/-- The checker's `IsInvQ` (over `ℚ`, in `Defs`) is `IsInv`. -/
+theorem IsInvQ_eq (P Q : Fin n → Fin n → ℚ) :
+    IsInvQ P Q = IsInv P Q := by simp only [IsInvQ, IsInv, Fin.sum_ofFn]
 
 instance (P Q : Fin n → Fin n → ℚ) : Decidable (IsInv P Q) := by unfold IsInv; infer_instance
 
@@ -134,15 +136,6 @@ lemma mv_mv {P Q : Fin n → Fin n → ℚ} (h : IsInv P Q) (v : Fin n → ℝ) 
 
 lemma mv_sub (M : Fin n → Fin n → ℚ) (a b : Fin n → ℝ) : mv M (a - b) = mv M a - mv M b := by
   funext i; simp [mv, mul_sub, Finset.sum_sub_distrib]
-
-/-- The inputs after the substitution: input `j < n` becomes row `j` of `P` times the new
-coordinates; the time and the parameters stay. -/
-def sub (P : Fin n → Fin n → ℚ) : ℕ → Formula := fun j =>
-  if h : j < n then Formula.combo (P ⟨j, h⟩) (fun k => .var k) else .var j
-
-/-- The right-hand sides in the new coordinates: `G = Q F(t, P w)`. -/
-def Gs (P Q : Fin n → Fin n → ℚ) (fs : Fin n → Formula) : Fin n → Formula :=
-  fun i => Formula.combo (Q i) (fun k => (fs k).subst (sub P))
 
 lemma env_sub (P : Fin n → Fin n → ℚ) (w : Fin n → ℝ) (t : ℝ) (p : ℕ → ℝ) :
     (fun j => (sub P j).eval (env n w t p)) = env n (mv P w) t p := by
@@ -176,6 +169,10 @@ def pairAbs : Option (Interval ℚ) → Option (Interval ℚ) → ℚ
   | some a, some b => max |a.lo + b.lo| |a.hi + b.hi|
   | _, _ => 0
 
+/-- The checker's `pairAbsQ` (over `ℚ`, in `Defs`) is `pairAbs`. -/
+theorem pairAbsQ_eq (a0 : Option (Interval ℚ)) (a1 : Option (Interval ℚ)) :
+    pairAbsQ a0 a1 = pairAbs a0 a1 := by simp only [pairAbsQ, pairAbs, Rat.abs_eq_abs]; rfl
+
 lemma pairAbs_comm (A B : Option (Interval ℚ)) : pairAbs A B = pairAbs B A := by
   cases A <;> cases B <;> simp [pairAbs, add_comm]
 
@@ -202,6 +199,11 @@ the two slopes nearly cancel. -/
 def cross (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin n) : ℚ :=
   if j = i then 0 else pairAbs (Formula.slope bx j (fs i)) (Formula.slope bx i (fs j))
 
+/-- The checker's `crossQ` (over `ℚ`, in `Defs`) is `cross`. -/
+theorem crossQ_eq (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin n) :
+    crossQ fs bx i j = cross fs bx i j :=
+  by simp only [crossQ, cross, pairAbsQ_eq, Englib.Formula.slopeQ_eq]
+
 lemma cross_comm (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin n) :
     cross fs bx i j = cross fs bx j i := by
   unfold cross
@@ -213,10 +215,20 @@ lemma cross_comm (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin
 def rateE (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i : Fin n) : ℚ :=
   hiOf (Formula.slope bx i (fs i)) + (∑ j, cross fs bx i j) / 2
 
+/-- The checker's `rateEQ` (over `ℚ`, in `Defs`) is `rateE`. -/
+theorem rateEQ_eq (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i : Fin n) :
+    rateEQ fs bx i = rateE fs bx i :=
+  by simp only [rateEQ, rateE, crossQ_eq, Englib.Formula.slopeQ_eq, Fin.sum_ofFn]
+
 /-- The rate check: every slope range in a state value exists, and every `rateE` is at most `μ`
 (`μ` may be below 0: then errors shrink). -/
 def RateOkE (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (μ : ℚ) : Prop :=
   (∀ i j : Fin n, (Formula.slope bx j (fs i)).isSome) ∧ ∀ i, rateE fs bx i ≤ μ
+
+/-- The checker's `RateOkEQ` (over `ℚ`, in `Defs`) is `RateOkE`. -/
+theorem RateOkEQ_eq (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (μ : ℚ) :
+    RateOkEQ fs bx μ = RateOkE fs bx μ :=
+  by simp only [RateOkEQ, RateOkE, rateEQ_eq, Englib.Formula.slopeQ_eq]
 
 instance (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (μ : ℚ) :
     Decidable (RateOkE fs bx μ) := by unfold RateOkE; infer_instance
@@ -336,6 +348,12 @@ def StepOkE (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     RateOkE gs (box n (lowOf y0 y1 R) (highOf y0 y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K (n * ε) (b - a) ≤ e ∧ δ < R ∧ e < R
 
+/-- The checker's `StepOkEQ` (over `ℚ`, in `Defs`) is `StepOkE`. -/
+theorem StepOkEQ_eq (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 y1 : Fin n → ℚ) (δ ε K R e : ℚ) :
+    StepOkEQ gs params a b y0 y1 δ ε K R e = StepOkE gs params a b y0 y1 δ ε K R e := by
+  simp only [StepOkEQ, StepOkE, RateOkEQ_eq, Englib.ODECheck.DefectOkQ_eq, Englib.ODECheck.gbUpQ_eq]
+
 instance (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 y1 : Fin n → ℚ)
     (δ ε K R e : ℚ) : Decidable (StepOkE gs params a b y0 y1 δ ε K R e) := by
   unfold StepOkE; infer_instance
@@ -412,6 +430,10 @@ theorem step_boundE {gs : Fin n → Formula} {params : Array (Interval ℚ)} {a 
 state value `j` by at most this times `r`. -/
 def rowAbs (P : Fin n → Fin n → ℚ) (j : Fin n) : ℚ := ∑ k, |P j k|
 
+/-- The checker's `rowAbsQ` (over `ℚ`, in `Defs`) is `rowAbs`. -/
+theorem rowAbsQ_eq (P : Fin n → Fin n → ℚ) (j : Fin n) :
+    rowAbsQ P j = rowAbs P j := by simp only [rowAbsQ, rowAbs, Fin.sum_ofFn, Rat.abs_eq_abs]
+
 /-- Sum of the sizes of all entries of `Q`: a change of at most `r` in every state value changes
 the new coordinates by a length of at most this times `r`. -/
 def allAbs (Q : Fin n → Fin n → ℚ) : ℚ := ∑ i, ∑ k, |Q i k|
@@ -436,6 +458,12 @@ def LimitsOkE (P : Fin n → Fin n → ℚ) (N : ℕ) (Y : ℕ → Fin n → ℚ
   ∀ i < N, ∀ j : Fin n,
     (∀ l ∈ low j, l ≤ lowOf (Y i) (Y (i + 1)) (rowAbs P j * stepErr E i) j) ∧
     (∀ u ∈ high j, highOf (Y i) (Y (i + 1)) (rowAbs P j * stepErr E i) j ≤ u)
+
+/-- The checker's `LimitsOkEQ` (over `ℚ`, in `Defs`) is `LimitsOkE`. -/
+theorem LimitsOkEQ_eq (P : Fin n → Fin n → ℚ) (N : ℕ) (Y : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
+    (low high : Fin n → Option ℚ) :
+    LimitsOkEQ P N Y E low high = LimitsOkE P N Y E low high :=
+  by simp only [LimitsOkEQ, LimitsOkE, rowAbsQ_eq]
 
 instance (P : Fin n → Fin n → ℚ) (N : ℕ) (Y : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
     (low high : Fin n → Option ℚ) : Decidable (LimitsOkE P N Y E low high) := by

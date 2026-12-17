@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Table.Defs
+public import Englib.Core.ListChain
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Topology.Algebra.Order.Field
@@ -60,6 +61,8 @@ table, linear interpolation, piecewise linear, lookup, data
 
 @[expose] public section
 
+universe u
+
 namespace Englib
 
 namespace Table
@@ -70,6 +73,10 @@ variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 def Sorted (pts : List (ℚ × ℚ)) : Prop := pts.IsChain fun p q => p.1 < q.1
 
 instance (pts : List (ℚ × ℚ)) : Decidable (Sorted pts) := by unfold Sorted; infer_instance
+
+/-- The checker's `SortedQ` (over `ℚ`, in `Defs`, written by hand) is `Sorted`. -/
+theorem SortedQ_eq (pts : List (ℚ × ℚ)) : SortedQ pts = Sorted pts :=
+  propext (isChainB_iff (fun p q : ℚ × ℚ => p.1 < q.1) pts)
 
 /-- The line through `(x0, y0)` and `(x1, y1)`, at `t`. -/
 def seg (x0 y0 x1 y1 : ℚ) (t : F) : F := y0 + (y1 - y0) * (t - x0) / (x1 - x0)
@@ -84,6 +91,16 @@ def interp : List (ℚ × ℚ) → F → F
   | [p], _ => p.2
   | p :: q :: rest, t => if t ≤ q.1 then seg p.1 p.2 q.1 q.2 t else interp (q :: rest) t
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `interpQ` (over `ℚ`, in `Defs`) is `interp`. -/
+theorem interpQ_eq (a0 : List (ℚ × ℚ)) (a1 : ℚ) :
+    interpQ a0 a1 = interp a0 a1 := by
+  fun_induction interpQ a0 a1 <;>
+    simp +zetaDelta only [interpQ, interp, segQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- Lowest interpolated value on `[a, b]`. -/
 def rangeLo : List (ℚ × ℚ) → F → F → F
   | [], _, _ => 0
@@ -93,6 +110,16 @@ def rangeLo : List (ℚ × ℚ) → F → F → F
     else if q.1 ≤ a then rangeLo (q :: rest) a b
     else min (min (seg p.1 p.2 q.1 q.2 a) q.2) (rangeLo (q :: rest) q.1 b)
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `rangeLoQ` (over `ℚ`, in `Defs`) is `rangeLo`. -/
+theorem rangeLoQ_eq (a0 : List (ℚ × ℚ)) (a1 : ℚ) (a2 : ℚ) :
+    rangeLoQ a0 a1 a2 = rangeLo a0 a1 a2 := by
+  fun_induction rangeLoQ a0 a1 a2 <;>
+    simp +zetaDelta only [rangeLoQ, rangeLo, segQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- Highest interpolated value on `[a, b]`. -/
 def rangeHi : List (ℚ × ℚ) → F → F → F
   | [], _, _ => 0
@@ -101,6 +128,16 @@ def rangeHi : List (ℚ × ℚ) → F → F → F
     if b ≤ q.1 then max (seg p.1 p.2 q.1 q.2 a) (seg p.1 p.2 q.1 q.2 b)
     else if q.1 ≤ a then rangeHi (q :: rest) a b
     else max (max (seg p.1 p.2 q.1 q.2 a) q.2) (rangeHi (q :: rest) q.1 b)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `rangeHiQ` (over `ℚ`, in `Defs`) is `rangeHi`. -/
+theorem rangeHiQ_eq (a0 : List (ℚ × ℚ)) (a1 : ℚ) (a2 : ℚ) :
+    rangeHiQ a0 a1 a2 = rangeHi a0 a1 a2 := by
+  fun_induction rangeHiQ a0 a1 a2 <;>
+    simp +zetaDelta only [rangeHiQ, rangeHi, segQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 lemma seg_right (x0 y0 x1 y1 : ℚ) (h : x0 ≠ x1) : seg x0 y0 x1 y1 (x1 : F) = y1 := by
   have : (x1 : F) - x0 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (Ne.symm h))
@@ -178,6 +215,11 @@ def SlopesIn (m M : ℚ) (pts : List (ℚ × ℚ)) : Prop :=
 
 instance (m M : ℚ) (pts : List (ℚ × ℚ)) : Decidable (SlopesIn m M pts) := by
   unfold SlopesIn; infer_instance
+
+/-- The checker's `SlopesInQ` (over `ℚ`, in `Defs`, written by hand) is `SlopesIn`. -/
+theorem SlopesInQ_eq (m M : ℚ) (pts : List (ℚ × ℚ)) : SlopesInQ m M pts = SlopesIn m M pts := by
+  simp only [SlopesInQ, SlopesIn]
+  exact propext (isChainB_iff _ pts)
 
 /-- On one segment the value changes by the segment slope times the change of `t`. -/
 lemma seg_sub (x0 y0 x1 y1 : ℚ) (u v : F) :

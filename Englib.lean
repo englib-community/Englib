@@ -314,6 +314,7 @@ public import Englib.Cert.Control.SmallGain.Meaning
 public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.Credibility.Meaning
 public import Englib.Cert.Core.DesignCode
+public import Englib.Cert.Core.DesignCode.Meaning
 public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
@@ -321,15 +322,20 @@ public import Englib.Cert.Core.Dynamics.Lyapunov.Meaning
 public import Englib.Cert.Core.Dynamics.Lyapunov.SOS
 public import Englib.Cert.Core.Dynamics.Lyapunov.SOSDiscrete
 public import Englib.Cert.Core.Equations.Root
+public import Englib.Cert.Core.Equations.Root.Meaning
 public import Englib.Cert.Core.Equations.Systems
+public import Englib.Cert.Core.Equations.Systems.Meaning
 public import Englib.Cert.Core.FiniteElement.BarError
 public import Englib.Cert.Core.FiniteElement.BrickError
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Cert.Core.FlowNetwork.Balance
 public import Englib.Cert.Core.Formula.Cases
+public import Englib.Cert.Core.Formula.Cases.Meaning
 public import Englib.Cert.Core.Formula.Robust
+public import Englib.Cert.Core.Formula.Robust.Meaning
 public import Englib.Cert.Core.Formula.Uncertainty
+public import Englib.Cert.Core.Formula.Uncertainty.Meaning
 public import Englib.Cert.Core.Gas.Mixture
 public import Englib.Cert.Core.Linear.PotentialNetwork
 public import Englib.Cert.Core.Linear.Program
@@ -403,12 +409,14 @@ public import Englib.Cert.Electronics.SolarEfficiency.Meaning
 public import Englib.Cert.Electronics.SwitchingPower
 public import Englib.Cert.Electronics.SwitchingPower.Meaning
 public import Englib.Cert.Environmental.AirQuality
+public import Englib.Cert.Environmental.AirQuality.Meaning
 public import Englib.Cert.Environmental.BoxModel
 public import Englib.Cert.Environmental.BoxModel.Meaning
 public import Englib.Cert.Environmental.CancerRisk
 public import Englib.Cert.Environmental.CancerRisk.Meaning
 public import Englib.Cert.Environmental.CarbonNitrogen
 public import Englib.Cert.Environmental.DrinkingWater
+public import Englib.Cert.Environmental.DrinkingWater.Meaning
 public import Englib.Cert.Environmental.EnergyPayback
 public import Englib.Cert.Environmental.FuelCo2
 public import Englib.Cert.Environmental.FuelCo2.Meaning
@@ -986,6 +994,7 @@ public import Englib.Core.Formula.Pin.Defs
 public import Englib.Core.Formula.Slope
 public import Englib.Core.Formula.Slope.Defs
 public import Englib.Core.Formula.Uncertainty
+public import Englib.Core.Formula.Uncertainty.Defs
 public import Englib.Core.Gas
 public import Englib.Core.Gas.Defs
 public import Englib.Core.Gas.Mixture
@@ -1001,6 +1010,8 @@ public import Englib.Core.Linear.SparseCheck
 public import Englib.Core.Linear.SparseSolve
 public import Englib.Core.Linear.SparseSolve.Defs
 public import Englib.Core.Linear.VerifiedSolve
+public import Englib.Core.ListChain
+public import Englib.Core.ListChain.Defs
 public import Englib.Core.MatQ
 public import Englib.Core.MatQ.Defs
 public import Englib.Core.Modes
@@ -1016,6 +1027,7 @@ public import Englib.Core.ODE
 public import Englib.Core.ODE.Check
 public import Englib.Core.ODE.Check.Defs
 public import Englib.Core.ODE.Coord
+public import Englib.Core.ODE.Coord.Defs
 public import Englib.Core.ODE.Euclid
 public import Englib.Core.ODE.Matrix
 public import Englib.Core.ODE.Matrix.Defs
@@ -1050,6 +1062,7 @@ public import Englib.Core.Structure.PolygonSection.Defs
 public import Englib.Core.Structure.Stability
 public import Englib.Core.Table
 public import Englib.Core.Table.Curve
+public import Englib.Core.Table.Curve.Defs
 public import Englib.Core.Table.CurveTwoInputs
 public import Englib.Core.Table.CurveTwoInputs.Defs
 public import Englib.Core.Table.Defs
@@ -1140,6 +1153,7 @@ public import Englib.Electronics.Switching
 public import Englib.Electronics.Switching.Defs
 public import Englib.Electronics.TestCoverage
 public import Englib.Environmental.AirQuality
+public import Englib.Environmental.AirQuality.Defs
 public import Englib.Environmental.BoxModel
 public import Englib.Environmental.BoxModel.Defs
 public import Englib.Environmental.CancerRisk
@@ -1149,6 +1163,7 @@ public import Englib.Environmental.CarbonNitrogen.Defs
 public import Englib.Environmental.Combustion
 public import Englib.Environmental.Combustion.Defs
 public import Englib.Environmental.DrinkingWater
+public import Englib.Environmental.DrinkingWater.Defs
 public import Englib.Environmental.EnergyPayback
 public import Englib.Environmental.EnergyPayback.Defs
 public import Englib.Environmental.HazardQuotient

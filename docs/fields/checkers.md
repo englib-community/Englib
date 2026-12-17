@@ -210,6 +210,7 @@
 | `Cert.Control.SmallGain` | [`"dlti-small-gain"`](../kinds/dlti-small-gain.md) |
 | `Cert.Core.Credibility.Meaning` | Simulation maturity certificates: what a verified one means |
 | `Cert.Core.Credibility` | [`"pcmm"`](../kinds/pcmm.md), [`"nasa-credibility"`](../kinds/nasa-credibility.md) |
+| `Cert.Core.DesignCode.Meaning` | Certificates: checks of a design code, with the text cited: what a verified one means |
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
 | `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
 | `Cert.Core.Dynamics.Lyapunov.DwellTime` | [`"dlti-dwell-time"`](../kinds/dlti-dwell-time.md) |
@@ -217,15 +218,20 @@
 | `Cert.Core.Dynamics.Lyapunov.SOS` | [`"sos-lyapunov"`](../kinds/sos-lyapunov.md), [`"sos-region"`](../kinds/sos-region.md) |
 | `Cert.Core.Dynamics.Lyapunov.SOSDiscrete` | [`"dt-sos-lyapunov"`](../kinds/dt-sos-lyapunov.md) |
 | `Cert.Core.Dynamics.Lyapunov` | [`"dlti-lyapunov"`](../kinds/dlti-lyapunov.md), [`"dlti-switched-lyapunov"`](../kinds/dlti-switched-lyapunov.md), [`"ctlti-lyapunov"`](../kinds/ctlti-lyapunov.md) |
+| `Cert.Core.Equations.Root.Meaning` | Root certificates: what a verified one means |
 | `Cert.Core.Equations.Root` | [`"root"`](../kinds/root.md) |
+| `Cert.Core.Equations.Systems.Meaning` | Certificates: systems of equations with one solution in a box: what a verified one means |
 | `Cert.Core.Equations.Systems` | [`"equations"`](../kinds/equations.md) |
 | `Cert.Core.FiniteElement.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
 | `Cert.Core.FiniteElement.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
 | `Cert.Core.FiniteElement.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
 | `Cert.Core.FiniteElement.TriError` | [`"tri-error"`](../kinds/tri-error.md) |
 | `Cert.Core.FlowNetwork.Balance` | [`"flow-network-balance"`](../kinds/flow-network-balance.md) |
+| `Cert.Core.Formula.Cases.Meaning` | Formula case tables: complete, disjoint, defined, monotone, continuous: what a verified one means |
 | `Cert.Core.Formula.Cases` | [`"formula-cases"`](../kinds/formula-cases.md) |
+| `Cert.Core.Formula.Robust.Meaning` | Robust check certificates: what a verified one means |
 | `Cert.Core.Formula.Robust` | [`"robust"`](../kinds/robust.md) |
+| `Cert.Core.Formula.Uncertainty.Meaning` | Measurement uncertainty certificates: what a verified one means |
 | `Cert.Core.Formula.Uncertainty` | [`"measurement-uncertainty"`](../kinds/measurement-uncertainty.md) |
 | `Cert.Core.Gas.Mixture` | [`"gas-heating"`](../kinds/gas-heating.md) |
 | `Cert.Core.Linear.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
@@ -299,12 +305,14 @@
 | `Cert.Electronics.SolarEfficiency` | [`"solar-efficiency"`](../kinds/solar-efficiency.md) |
 | `Cert.Electronics.SwitchingPower.Meaning` | Switching power certificates: what a verified one means |
 | `Cert.Electronics.SwitchingPower` | [`"switching-power"`](../kinds/switching-power.md) |
+| `Cert.Environmental.AirQuality.Meaning` | Ambient air quality certificates: what a verified one means |
 | `Cert.Environmental.AirQuality` | [`"air-quality"`](../kinds/air-quality.md) |
 | `Cert.Environmental.BoxModel.Meaning` | Urban air box model certificates: what a verified one means |
 | `Cert.Environmental.BoxModel` | [`"box-model"`](../kinds/box-model.md) |
 | `Cert.Environmental.CancerRisk.Meaning` | Excess cancer risk certificates: what a verified one means |
 | `Cert.Environmental.CancerRisk` | [`"cancer-risk"`](../kinds/cancer-risk.md) |
 | `Cert.Environmental.CarbonNitrogen` | [`"carbon-nitrogen"`](../kinds/carbon-nitrogen.md) |
+| `Cert.Environmental.DrinkingWater.Meaning` | Drinking water certificates: what a verified one means |
 | `Cert.Environmental.DrinkingWater` | [`"drinking-water"`](../kinds/drinking-water.md) |
 | `Cert.Environmental.EnergyPayback` | [`"energy-payback"`](../kinds/energy-payback.md) |
 | `Cert.Environmental.FuelCo2.Meaning` | Fuel CO₂ cap certificates: what a verified one means |

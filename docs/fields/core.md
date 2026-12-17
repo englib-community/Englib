@@ -56,6 +56,7 @@
 | `Core.Linear.Program` | linear programs and their prices (duality) | **every plan costs at least `b ⬝ y`**; a small gap proves a plan nearly optimal |
 | `Core.Linear.SparseCheck`, `Core.Linear.SparseSolve` | error bounds for large sparse symmetric models, from a rounded Cholesky factor | **`K` is at least `μ` stiff; every entry of `u − v` is at most `|r| / μ`**; the solution exists |
 | `Core.Linear.VerifiedSolve` | error bounds for approximate solutions of `K u = f` | **every entry of `u − v` is at most `ρ / (1 − q)`**; `K` is invertible |
+| `Core.ListChain` | a test that each element of a list is related to the next | **the test is `List.IsChain`** |
 | `Core.MatQ` | matrices over `Rat` that the checker runs without Mathlib (products, transposes, blocks, `LDLᵀ` certificates), indexed by `Fin n` and sums of index types | every operation is Mathlib's on `Matrix` |
 | `Core.Modes` | natural frequencies kept out of bands (resonance) | **if `M` and `K Z K − (a + b) K + a b M` are positive definite, no mode has `λ` in `[a, b]`** |
 | `Core.Modes.Combination` | combining modal peaks: SRSS, CQC with Der Kiureghian's correlation | `0 ≤ ρ ≤ 1`, `ρ(1) = 1`, symmetric in `β` and `1/β`; **exact bounds of the combined value** from rational bounds of each `ρ` |

@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.ODE.Check
+public import Englib.Core.ODE.Check.Defs
 
 /-!
 # Finding new coordinates for a trajectory
@@ -43,19 +43,19 @@ Lyapunov equation, change of coordinates, linearisation, differential equation
 namespace Englib.Cert.AutoCoord
 
 /-- Fractions are rounded to whole multiples of `1 / scale` to keep them short. -/
-def scale : ℕ := 10 ^ 9
+def scale : Nat := 10 ^ 9
 
 /-- `q` rounded to the nearest multiple of `1 / scale`. -/
-def round (q : ℚ) : ℚ := (Int.floor (q * scale + 1 / 2) : ℚ) / scale
+def roundQ (q : Rat) : Rat := ((q * scale + 1 / 2).floor : Rat) / scale
 
 /-- A square matrix of fractions, as a list of rows. -/
-abbrev Mat := Array (Array ℚ)
+abbrev Mat := Array (Array Rat)
 
 /-- Entry `(i, j)` of a matrix (0 outside). -/
-def get (A : Mat) (i j : ℕ) : ℚ := (A.getD i #[]).getD j 0
+def get (A : Mat) (i j : Nat) : Rat := (A.getD i #[]).getD j 0
 
 /-- Solve `A x = b` by Gaussian elimination with exact fractions (`none` if `A` is singular). -/
-def solve (A : Mat) (b : Array ℚ) : Option (Array ℚ) := Id.run do
+def solve (A : Mat) (b : Array Rat) : Option (Array Rat) := Id.run do
   let m := b.size
   let mut a : Mat := Array.ofFn fun (i : Fin m) => (A.getD i #[]).push (b.getD i 0)
   for c in [0:m] do
@@ -77,9 +77,9 @@ def solve (A : Mat) (b : Array ℚ) : Option (Array ℚ) := Id.run do
   return some (Array.ofFn fun (i : Fin m) => get a i m / get a i i)
 
 /-- The inverse of a square matrix of size `n` (`none` if it is singular). -/
-def inverse (n : ℕ) (A : Mat) : Option Mat := do
+def inverse (n : Nat) (A : Mat) : Option Mat := do
   let cols ← (List.range n).mapM fun j =>
-    solve A (Array.ofFn fun (i : Fin n) => if (i : ℕ) = j then 1 else 0)
+    solve A (Array.ofFn fun (i : Fin n) => if (i : Nat) = j then 1 else 0)
   pure (Array.ofFn fun (i : Fin n) => Array.ofFn fun (j : Fin n) => (cols.getD j #[]).getD i 0)
 
 /-! ### The search, in floating point (nothing here needs to be exact) -/
@@ -88,19 +88,19 @@ def inverse (n : ℕ) (A : Mat) : Option Mat := do
 abbrev FMat := Array (Array Float)
 
 /-- Entry `(i, j)` of a floating-point matrix (0 outside). -/
-def fget (A : FMat) (i j : ℕ) : Float := (A.getD i #[]).getD j 0
+def fget (A : FMat) (i j : Nat) : Float := (A.getD i #[]).getD j 0
 
 /-- A fraction as a floating-point number. -/
-def toF (q : ℚ) : Float := Float.ofInt q.num / Float.ofNat q.den
+def toF (q : Rat) : Float := Float.ofInt q.num / Float.ofNat q.den
 
 /-- The entries of `Q` are whole multiples of `1 / qScale`: short fractions keep every later
 computation fast (any invertible `Q` is correct; this only changes how good it is). -/
-def qScale : ℕ := 10 ^ 4
+def qScale : Nat := 10 ^ 4
 
 /-- A floating-point number rounded to a whole multiple of `1 / qScale` (0 if it is not finite).
 -/
-def ofF (x : Float) : ℚ :=
-  if x.isFinite then ((x * Float.ofNat qScale).round.toInt64.toInt : ℚ) / qScale else 0
+def ofF (x : Float) : Rat :=
+  if x.isFinite then ((x * Float.ofNat qScale).round.toInt64.toInt : Rat) / qScale else 0
 
 /-- Solve `A x = b` in floating point, choosing the largest pivot (`none` if `A` looks singular).
 -/
@@ -125,25 +125,25 @@ def fsolve (A : FMat) (b : Array Float) : Option (Array Float) := Id.run do
   return some (Array.ofFn fun (i : Fin m) => fget a i m / fget a i i)
 
 /-- Solve `(J + α I)ᵀ M + M (J + α I) = −I` for a symmetric `M` (`n²` unknowns, row by row). -/
-def lyapunov (n : ℕ) (J : FMat) (α : Float) : Option FMat := do
-  let Js (i j : ℕ) : Float := fget J i j + if i = j then α else 0
+def lyapunov (n : Nat) (J : FMat) (α : Float) : Option FMat := do
+  let Js (i j : Nat) : Float := fget J i j + if i = j then α else 0
   -- Equation `(i, j)`: `Σₖ Js k i · M k j + Σₖ M i k · Js k j = −[i = j]`.
   let A : FMat := Array.ofFn fun (e : Fin (n * n)) =>
-    let i := (e : ℕ) / n
-    let j := (e : ℕ) % n
+    let i := (e : Nat) / n
+    let j := (e : Nat) % n
     Array.ofFn fun (u : Fin (n * n)) =>
-      let a := (u : ℕ) / n
-      let b := (u : ℕ) % n
+      let a := (u : Nat) / n
+      let b := (u : Nat) % n
       (if b = j then Js a i else 0) + (if a = i then Js b j else 0)
   let rhs : Array Float := Array.ofFn fun (e : Fin (n * n)) =>
-    if (e : ℕ) / n = (e : ℕ) % n then -1 else 0
+    if (e : Nat) / n = (e : Nat) % n then -1 else 0
   let v ← fsolve A rhs
   pure (Array.ofFn fun (i : Fin n) => Array.ofFn fun (j : Fin n) =>
     ((v.getD (i * n + j) 0) + (v.getD (j * n + i) 0)) / 2)
 
 /-- Split a symmetric matrix as `M = L D Lᵀ` (`L` with ones on its diagonal); `none` unless every
 entry of `D` is clearly above 0 (the bowl must hold). -/
-def ldl (n : ℕ) (M : FMat) : Option (FMat × Array Float) := Id.run do
+def ldl (n : Nat) (M : FMat) : Option (FMat × Array Float) := Id.run do
   let big := M.foldl (fun m row => row.foldl (fun m v => max m v.abs) m) 0
   let mut L : FMat := Array.ofFn fun (i : Fin n) => Array.ofFn fun (j : Fin n) =>
     if i = j then (1 : Float) else 0
@@ -161,18 +161,18 @@ def ldl (n : ℕ) (M : FMat) : Option (FMat × Array Float) := Id.run do
 
 /-- The bowl for `J + α I`, split as `L D Lᵀ`; `none` when there is none (the motion of `J` does
 not die out at rate `α`). -/
-def bowl (n : ℕ) (J : FMat) (α : Float) : Option (FMat × Array Float) := do
+def bowl (n : Nat) (J : FMat) (α : Float) : Option (FMat × Array Float) := do
   let M ← lyapunov n J α
   ldl n M
 
 /-- The linear system near the state `y` at time `t`, with the middle of each parameter range:
 `J i j` is the middle of the slope range of equation `i` in value `j`. -/
-def jacobian (n : ℕ) (fs : Fin n → Formula) (params : Array (Interval ℚ)) (t : ℚ)
-    (y : Fin n → ℚ) : Except String FMat := do
-  let pm := params.map fun I => Interval.const ((I.lo + I.hi) / 2)
-  let bx := ODECheck.box n y y (Interval.const t) pm
+def jacobian (n : Nat) (fs : Fin n → Formula) (params : Array (Interval Rat)) (t : Rat)
+    (y : Fin n → Rat) : Except String FMat := do
+  let pm := params.map fun I => Interval.constQ ((I.lo + I.hi) / 2)
+  let bx := ODECheck.box n y y (Interval.constQ t) pm
   let rows ← (List.finRange n).mapM fun i => (List.finRange n).mapM fun j =>
-    match Formula.slope bx j (fs i) with
+    match Formula.slopeQ bx j.val (fs i) with
     | some S => pure (toF ((S.lo + S.hi) / 2))
     | none => throw s!"findCoordinates: equation {i} has no slope in value {j} at the first state"
   pure (rows.map List.toArray).toArray
@@ -185,8 +185,8 @@ def margin : Float := 0.7
 The bowl is chosen so that errors die out nearly as fast as the slowest motion of the linear
 system: the fastest rate `α` with a bowl for `J + α I` is searched by halving, and `margin · α` is
 used. `Q = √D Lᵀ` is rounded to fractions, and `P` is its exact inverse. -/
-def find (n : ℕ) (fs : Fin n → Formula) (params : Array (Interval ℚ)) (t : ℚ)
-    (y : Fin n → ℚ) : Except String (Mat × Mat) := do
+def find (n : Nat) (fs : Fin n → Formula) (params : Array (Interval Rat)) (t : Rat)
+    (y : Fin n → Rat) : Except String (Mat × Mat) := do
   let J ← jacobian n fs params t y
   if (bowl n J 0).isNone then
     throw "findCoordinates: the linear system near the first state does not settle (no \

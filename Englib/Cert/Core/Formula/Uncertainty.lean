@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.Formula.Robust
-public import Englib.Core.Formula.Uncertainty
+public import Englib.Core.Formula.Uncertainty.Defs
 
 /-!
 # Measurement uncertainty certificates (JSON)
@@ -44,7 +44,7 @@ certificate, JSON, measurement uncertainty, GUM
 
 @[expose] public section
 
-open Englib.Run Englib.Formula MeasureTheory ProbabilityTheory
+open Englib.Run Englib.Formula
 
 namespace Englib.Cert
 
@@ -89,128 +89,49 @@ instance : FromJson UncertaintyLit where
            independent := ← getOpt j "independent" false }
 
 /-- The bound `Lᵢ` of the slopes of input `i`: the largest size in its slope range. -/
-def uncL (box : Array (Interval ℚ)) (f : Formula) (j : ℕ) : ℚ :=
-  ((slope box j f).map Uncertainty.absMax).getD 0
+def uncL (box : Array (Interval Rat)) (f : Formula) (j : Nat) : Rat :=
+  ((slopeQ box j f).map Uncertainty.absMaxQ).getD 0
 
 /-- The sensitivity coefficient of input `i` when its slope range is a single number. -/
-def uncC (box : Array (Interval ℚ)) (f : Formula) (j : ℕ) : ℚ :=
-  ((slope box j f).map (·.lo)).getD 0
+def uncC (box : Array (Interval Rat)) (f : Formula) (j : Nat) : Rat :=
+  ((slopeQ box j f).map (·.lo)).getD 0
 
 /-- The slope range of input `i` is a single number. -/
-def uncPoint : Option (Interval ℚ) → Bool
+def uncPoint : Option (Interval Rat) → Bool
   | some S => decide (S.lo = S.hi)
   | none => false
-
-lemma slope_eq_const {box : Array (Interval ℚ)} {f : Formula} {j : ℕ}
-    (h : uncPoint (slope box j f) = true) :
-    slope box j f = some (Interval.const (uncC box f j)) := by
-  unfold uncC
-  cases hs : slope box j f with
-  | none => rw [hs] at h; simp [uncPoint] at h
-  | some S =>
-    rw [hs] at h
-    simp only [uncPoint, decide_eq_true_eq] at h
-    simp only [Option.map_some, Option.getD_some, Interval.const]
-    cases S
-    simp_all
 
 /-- A verified measurement uncertainty certificate. -/
 structure VerifiedUncertainty where
   /-- The ranges of the inputs. -/
-  box : Array (Interval ℚ)
+  box : Array (Interval Rat)
   /-- The model. -/
   f : Formula
   /-- The estimates. -/
-  est : ℕ → ℚ
+  est : Nat → Rat
   /-- The standard uncertainties. -/
-  u : ℕ → ℚ
+  u : Nat → Rat
   /-- The combined standard uncertainty claimed. -/
-  claim : ℚ
+  claim : Rat
   /-- **Proof**: the estimates lie in the box. -/
   hest : ∀ j (h : j < box.size), box[j].lo ≤ est j ∧ est j ≤ box[j].hi
   /-- **Proof**: every input has a slope range. -/
-  hs : ∀ j < box.size, (slope box j f).isSome
+  hs : ∀ j < box.size, (slopeQ box j f).isSome
   /-- **Proof**: every standard uncertainty is positive. -/
   hu : ∀ j < box.size, 0 < u j
   /-- The bound valid for any correlation, `Σ Lᵢ uᵢ`. -/
-  rms : ℚ
+  rms : Rat
   /-- **Proof**: `Σ Lᵢ uᵢ ≤ rms`. -/
-  hsum : ∑ j ∈ Finset.range box.size, uncL box f j * u j ≤ rms
+  hsum : (List.ofFn fun (j : Fin box.size) => (fun j : Nat => uncL box f j * u j) j).sum ≤ rms
   /-- Whether the inputs were declared independent (then the model is linear). -/
   independent : Bool
   /-- **Proof**: without independence, `rms ≤ u_c`. -/
   hclaim : independent = false → rms ≤ claim
   /-- **Proof**: when independent, every slope range is a single number and
   `Σ cᵢ² uᵢ² ≤ u_c²`. -/
-  hlin : independent = true → (∀ j < box.size, uncPoint (slope box j f) = true) ∧
-    ∑ j ∈ Finset.range box.size, uncC box f j ^ 2 * u j ^ 2 ≤ claim ^ 2
-
-lemma VerifiedUncertainty.inBox (V : VerifiedUncertainty) :
-    InBox V.box (fun j => ((V.est j : ℚ) : ℝ)) := by
-  intro j hj
-  have := V.hest j hj
-  exact ⟨by simp only [toR]; exact_mod_cast this.1, by simp only [toR]; exact_mod_cast this.2⟩
-
-lemma uncL_nonneg (box : Array (Interval ℚ)) (f : Formula) (j : ℕ) : 0 ≤ uncL box f j := by
-  unfold uncL
-  cases slope box j f with
-  | none => simp
-  | some S => simp only [Option.map_some, Option.getD_some, Uncertainty.absMax]; positivity
-
-/-- **Any correlation**: for random inputs `X` that stay in their ranges, have
-`E[(Xᵢ − x̂ᵢ)²] ≤ uᵢ²`, and agree with the estimates beyond the listed inputs, the mean square
-deviation of the result from `f(x̂)` is at most `rms²` (`rms = Σ Lᵢ uᵢ`). -/
-theorem VerifiedUncertainty.msq_le_rms (V : VerifiedUncertainty) {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ}
-    (hX : ∀ ω, InBox V.box (fun i => X i ω))
-    (hout : ∀ j, V.box.size ≤ j → ∀ ω, X j ω = V.est j) (hXm : ∀ i, Measurable (X i))
-    (hY : AEStronglyMeasurable (fun ω => eval (fun i => X i ω) V.f) μ)
-    (hm : ∀ j < V.box.size, ∫ ω, (X j ω - V.est j) ^ 2 ∂μ ≤ (V.u j : ℝ) ^ 2) :
-    ∫ ω, (eval (fun i => X i ω) V.f - eval (fun j => ((V.est j : ℚ) : ℝ)) V.f) ^ 2 ∂μ ≤
-      (V.rms : ℝ) ^ 2 := by
-  have h := Uncertainty.msq_le V.inBox hX hout hXm hY V.hs (L := fun j => (uncL V.box V.f j : ℝ))
-    (u := fun j => (V.u j : ℝ)) (fun j => by exact_mod_cast uncL_nonneg V.box V.f j)
-    (fun j _ S hS => by simp [uncL, hS]) (fun j hj => by exact_mod_cast V.hu j hj) hm
-  refine h.trans (pow_le_pow_left₀ ?_ ?_ 2)
-  · exact Finset.sum_nonneg fun j hj => mul_nonneg (by exact_mod_cast uncL_nonneg V.box V.f j)
-      (by exact_mod_cast (V.hu j (Finset.mem_range.1 hj)).le)
-  · have := V.hsum
-    exact_mod_cast this
-
-/-- **Any correlation, as claimed**: when the inputs are not declared independent, the mean
-square deviation of the result from `f(x̂)` is at most `u_c²`. -/
-theorem VerifiedUncertainty.msq_le (V : VerifiedUncertainty) (hi : V.independent = false)
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ}
-    (hX : ∀ ω, InBox V.box (fun i => X i ω))
-    (hout : ∀ j, V.box.size ≤ j → ∀ ω, X j ω = V.est j) (hXm : ∀ i, Measurable (X i))
-    (hY : AEStronglyMeasurable (fun ω => eval (fun i => X i ω) V.f) μ)
-    (hm : ∀ j < V.box.size, ∫ ω, (X j ω - V.est j) ^ 2 ∂μ ≤ (V.u j : ℝ) ^ 2) :
-    ∫ ω, (eval (fun i => X i ω) V.f - eval (fun j => ((V.est j : ℚ) : ℝ)) V.f) ^ 2 ∂μ ≤
-      (V.claim : ℝ) ^ 2 := by
-  refine (V.msq_le_rms hX hout hXm hY hm).trans (pow_le_pow_left₀ ?_ ?_ 2)
-  · have h0 : (0 : ℚ) ≤ V.rms := le_trans (Finset.sum_nonneg fun j hj =>
-      mul_nonneg (uncL_nonneg V.box V.f j) (V.hu j (Finset.mem_range.1 hj)).le) V.hsum
-    exact_mod_cast h0
-  · exact_mod_cast V.hclaim hi
-
-/-- **Independent inputs, linear model**: when the certificate declares the inputs independent,
-for pairwise independent random inputs that stay in their ranges, with variance at most `uᵢ²`,
-the variance of the result is at most `u_c²`. -/
-theorem VerifiedUncertainty.variance_le_of_linear (V : VerifiedUncertainty)
-    (hi : V.independent = true) {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {X : ℕ → Ω → ℝ} (hX : ∀ ω, InBox V.box (fun i => X i ω))
-    (hout : ∀ j, V.box.size ≤ j → ∀ ω, X j ω = V.est j) (hXm : ∀ i, Measurable (X i))
-    (hind : Set.Pairwise ↑(Finset.range V.box.size) fun i j => IndepFun (X i) (X j) μ)
-    (hv : ∀ j < V.box.size, variance (X j) μ ≤ (V.u j : ℝ) ^ 2) :
-    variance (fun ω => eval (fun i => X i ω) V.f) μ ≤ (V.claim : ℝ) ^ 2 := by
-  obtain ⟨hp, hs⟩ := V.hlin hi
-  have h := Uncertainty.variance_le_of_linear V.inBox hX hout hXm
-    (fun j hj => slope_eq_const (hp j hj)) hind hv
-  refine h.trans ?_
-  have : ((∑ j ∈ Finset.range V.box.size, uncC V.box V.f j ^ 2 * V.u j ^ 2 : ℚ) : ℝ) ≤
-      (V.claim : ℝ) ^ 2 := by exact_mod_cast hs
-  push_cast at this
-  exact this
+  hlin : independent = true → (∀ j < box.size, uncPoint (slopeQ box j f) = true) ∧
+    (List.ofFn fun (j : Fin box.size) =>
+        (fun j : Nat => uncC box f j ^ 2 * u j ^ 2) j).sum ≤ claim ^ 2
 
 /-- Validate a raw measurement uncertainty certificate. -/
 def verifyUncertainty (c : UncertaintyLit) : Except String VerifiedUncertainty := do
@@ -220,7 +141,7 @@ def verifyUncertainty (c : UncertaintyLit) : Except String VerifiedUncertainty :
   if n = 0 then throw "inputs: none given"
   checkVector "uncertainty" #[c.uncertainty] 1
   let f ← parseFormula c.formula
-  let name (j : ℕ) : String :=
+  let name (j : Nat) : String :=
     let s := (c.inputs.getD j default).name
     if s = "" then s!"inputs[{j}]" else s!"input {j} ({s})"
   for inp in c.inputs, j in [0:n] do
@@ -231,27 +152,27 @@ def verifyUncertainty (c : UncertaintyLit) : Except String VerifiedUncertainty :
     unless 0 < inp.uncertainty.toRat do
       throw s!"{name j}: the standard uncertainty must be positive (an input known exactly is \
         a constant of the formula)"
-  let box : Array (Interval ℚ) := c.inputs.map fun i => ⟨i.lo.toRat, i.hi.toRat⟩
-  let est (j : ℕ) : ℚ := (c.inputs.getD j default).estimate.toRat
-  let u (j : ℕ) : ℚ := (c.inputs.getD j default).uncertainty.toRat
+  let box : Array (Interval Rat) := c.inputs.map fun i => ⟨i.lo.toRat, i.hi.toRat⟩
+  let est (j : Nat) : Rat := (c.inputs.getD j default).estimate.toRat
+  let u (j : Nat) : Rat := (c.inputs.getD j default).uncertainty.toRat
   let claim := c.uncertainty.toRat
   for j in [0:n] do
-    if (slope box j f).isNone then
+    if (slopeQ box j f).isNone then
       throw s!"{name j}: the formula has no slope range over the input ranges (a divisor range \
         contains 0, a square root or a logarithm reaches 0, or a table is read outside its \
         points)"
-  let total := ∑ j ∈ Finset.range n, uncL box f j * u j
+  let total := (List.ofFn fun (j : Fin box.size) => (fun j : Nat => uncL box f j * u j) j).sum
   let shares := (List.range n).map fun j => (j, uncL box f j * u j)
   let top := shares.foldl (fun b x => if b.2 < x.2 then x else b) (0, 0)
   if c.independent then
     for j in [0:n] do
-      unless uncPoint (slope box j f) do
-        let S := (slope box j f).getD ⟨0, 0⟩
+      unless uncPoint (slopeQ box j f) do
+        let S := (slopeQ box j f).getD ⟨0, 0⟩
         throw s!"independent: the GUM formula is exact only for a model that is linear over the \
           input ranges, but the sensitivity to {name j} ranges from {showShort S.lo} to \
           {showShort S.hi}. Leave \"independent\" out to use the bound valid for any \
           correlation"
-  let gum := ∑ j ∈ Finset.range n, uncC box f j ^ 2 * u j ^ 2
+  let gum := (List.ofFn fun (j : Fin n) => (fun j : Nat => uncC box f j ^ 2 * u j ^ 2) j).sum
   unless decide (total ≤ claim) || (c.independent && decide (0 ≤ claim ∧ gum ≤ claim ^ 2)) do
     if c.independent then
       throw s!"uncertainty: Σ cᵢ² uᵢ² = {showShort gum} exceeds the square of the claimed \
@@ -262,13 +183,14 @@ def verifyUncertainty (c : UncertaintyLit) : Except String VerifiedUncertainty :
       \"independent\": true"
   -- Build the proofs.
   if hest : ∀ j (h : j < box.size), box[j].lo ≤ est j ∧ est j ≤ box[j].hi then
-  if hs : ∀ j < box.size, (slope box j f).isSome then
+  if hs : ∀ j < box.size, (slopeQ box j f).isSome then
   if hu : ∀ j < box.size, 0 < u j then
-  if hlin : c.independent = true → (∀ j < box.size, uncPoint (slope box j f) = true) ∧
-      ∑ j ∈ Finset.range box.size, uncC box f j ^ 2 * u j ^ 2 ≤ claim ^ 2 then
+  if hlin : c.independent = true → (∀ j < box.size, uncPoint (slopeQ box j f) = true) ∧
+      (List.ofFn fun (j : Fin box.size) =>
+          (fun j : Nat => uncC box f j ^ 2 * u j ^ 2) j).sum ≤ claim ^ 2 then
   if hcl : c.independent = false → total ≤ claim then
-    pure ⟨box, f, est, u, claim, hest, hs, hu, total, le_of_eq (by simp [total, box, n]),
-      c.independent, hcl, hlin⟩
+    have htot : _ ≤ total := Rat.le_refl
+    pure ⟨box, f, est, u, claim, hest, hs, hu, total, htot, c.independent, hcl, hlin⟩
   else throw "uncertainty: the bound valid for any correlation is above the claim"
   else throw "independent: the check failed"
   else throw "inputs: a standard uncertainty is not positive"
@@ -296,7 +218,7 @@ open Englib.Run Englib.Cert
 def checkUncertainty : KindCheck := .simple fun contents => do
   let V ← verifyUncertaintyJson contents
   let n := V.box.size
-  let gum := ∑ j ∈ Finset.range n, uncC V.box V.f j ^ 2 * V.u j ^ 2
+  let gum := (List.ofFn fun (j : Fin n) => (fun j : Nat => uncC V.box V.f j ^ 2 * V.u j ^ 2) j).sum
   let what := if V.independent then
       s!"independent inputs, linear model: variance at most {showShort V.claim}²" ++
         s!" (Σ cᵢ² uᵢ² = {showShort gum}); "

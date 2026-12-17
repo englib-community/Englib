@@ -107,11 +107,44 @@ def grid (box : Array (Interval ℚ)) (cases : List (List Cond)) : List (List �
 def count (cases : List (List Cond)) (l : List ℚ) : ℕ :=
   (Finset.univ.filter fun i : Fin cases.length => appliesQ cases[i] l).card
 
+/-- `dedupQ` (in `Defs`, written by hand) is Mathlib's `List.dedup`. -/
+theorem dedupQ_eq (l : List ℚ) : dedupQ l = l.dedup := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    by_cases h : a ∈ l
+    · simp [dedupQ, ih, List.dedup_cons_of_mem h, List.mem_dedup, h]
+    · simp [dedupQ, ih, List.dedup_cons_of_notMem h, List.mem_dedup, h]
+
+/-- `sectionsQ` (in `Defs`, written by hand) is Mathlib's `List.sections`. -/
+theorem sectionsQ_eq (L : List (List ℚ)) : sectionsQ L = L.sections := by
+  induction L with
+  | nil => rfl
+  | cons l L ih => simp [sectionsQ, List.sections, ih]
+
+/-- The checker's `repsQ` (over `ℚ`, in `Defs`, written by hand) is `reps`. -/
+theorem repsQ_eq (E : List ℚ) : repsQ E = reps E := by
+  simp only [repsQ, reps, dedupQ_eq]
+
+/-- The checker's `gridQ` (over `ℚ`, in `Defs`, written by hand) is `grid`. -/
+theorem gridQ_eq (box : Array (Interval ℚ)) (cases : List (List Cond)) :
+    gridQ box cases = grid box cases := by
+  simp only [gridQ, grid, sectionsQ_eq, repsQ_eq]
+
+/-- The checker's `countQ` (over `ℚ`, in `Defs`, written by hand) is `count`. -/
+theorem countQ_eq (cases : List (List Cond)) (l : List ℚ) : countQ cases l = count cases l := by
+  simp [countQ, count, Fin.univ_def, Finset.card, Finset.filter_val]
+
 /-- **The check**: every condition is on an input of the box, and exactly one case applies at
 every point of the grid in the box. -/
 def partitionOk (box : Array (Interval ℚ)) (cases : List (List Cond)) : Bool :=
   (cases.all fun cs => cs.all fun c => c.input < box.size) &&
     (grid box cases).all fun l => !inBoxQ box l || count cases l == 1
+
+/-- The checker's `partitionOkQ` (over `ℚ`, in `Defs`) is `partitionOk`. -/
+theorem partitionOkQ_eq (box : Array (Interval ℚ)) (cases : List (List Cond)) :
+    partitionOkQ box cases = partitionOk box cases :=
+  by simp only [partitionOkQ, partitionOk, countQ_eq, gridQ_eq]
 
 /-- `y` lies on the same side as `x` of every end in `E`. -/
 def SameSide (E : List ℚ) (x y : ℝ) : Prop :=

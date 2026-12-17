@@ -7,7 +7,7 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Cert.Core.DesignCode
-public import Englib.Environmental.AirQuality
+public import Englib.Environmental.AirQuality.Defs
 
 /-!
 # Ambient air quality certificates (JSON)
@@ -28,7 +28,8 @@ ISO 3166 code or `"EU"`) and name:
 
 ## Main statements
 
-* `Cert.VerifiedAirQuality.complies`: the averages comply with the transcribed limit values.
+* `Cert.VerifiedAirQuality.complies` (in `Englib.Cert.Environmental.AirQuality.Meaning`): the
+  averages comply with the transcribed limit values.
 
 ## Tags
 
@@ -67,11 +68,6 @@ structure VerifiedAirQuality where
   series : Series
   /-- **Proof** of the check. -/
   ok : regulation.Check series
-
-/-- **The averages comply** with every transcribed limit value on that pollutant and period. -/
-theorem VerifiedAirQuality.complies (V : VerifiedAirQuality) :
-    V.regulation.rule.Complies V.series :=
-  Regulation.complies V.ok
 
 /-- Read a pollutant. -/
 def parsePollutant : String → Except String Pollutant

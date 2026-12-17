@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.ODE.Path.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.ODE.Coord
 
 /-!
@@ -45,6 +46,16 @@ ordinary differential equation, cubic interpolation, defect, higher order
 -/
 
 @[expose] public section
+
+namespace Englib
+
+namespace ODEPath
+
+variable {n : Nat}
+
+end ODEPath
+
+end Englib
 
 open Set
 
@@ -115,10 +126,18 @@ when the path bends up (it can then dip below its ends), minus `cubMax` times th
 def lowQ (y0 ym yc y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j =>
   min (y0 j) (y1 j) - max (bend y0 ym y1 j) 0 / 4 - cubMax * |yc j| - r
 
+/-- The checker's `lowQQ` (over `ℚ`, in `Defs`) is `lowQ`. -/
+theorem lowQQ_eq (y0 ym yc y1 : Fin n → ℚ) (r : ℚ) (a0 : Fin n) :
+    lowQQ y0 ym yc y1 r a0 = lowQ y0 ym yc y1 r a0 := by simp only [lowQQ, lowQ, Rat.abs_eq_abs]
+
 /-- A high bound of the path on the step, plus `r`: the higher end, plus a quarter of the bend
 when the path bends down (it can then rise above its ends), plus `cubMax` times the cubic part. -/
 def highQ (y0 ym yc y1 : Fin n → ℚ) (r : ℚ) : Fin n → ℚ := fun j =>
   max (y0 j) (y1 j) + max (-bend y0 ym y1 j) 0 / 4 + cubMax * |yc j| + r
+
+/-- The checker's `highQQ` (over `ℚ`, in `Defs`) is `highQ`. -/
+theorem highQQ_eq (y0 ym yc y1 : Fin n → ℚ) (r : ℚ) (a0 : Fin n) :
+    highQQ y0 ym yc y1 r a0 = highQ y0 ym yc y1 r a0 := by simp only [highQQ, highQ, Rat.abs_eq_abs]
 
 /-- **The cubic term stays between `−1/10` and `1/10` on the step.** -/
 lemma abs_cub_le {s : ℝ} (s0 : 0 ≤ s) (s1 : s ≤ 1) : |cub s| ≤ (cubMax : ℝ) := by
@@ -176,32 +195,6 @@ lemma path_mem {a b : ℚ} (hab : a < b) (y0 ym yc y1 : Fin n → ℚ) {r : ℚ}
 
 /-! ### The miss of the path, as a formula of the time -/
 
-/-- `frac a b t` as a formula of input `n` (the time). -/
-def fracF (n : ℕ) (a b : ℚ) : Formula := .mul (.const (1 / (b - a))) (.sub (.var n) (.const a))
-
-/-- Value `j` of the path as a formula of the time. -/
-def pathF (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (j : Fin n) : Formula :=
-  .add (.add (.add (.const (y0 j)) (.mul (fracF n a b) (.const (y1 j - y0 j))))
-    (.mul (.mul (fracF n a b) (.sub (fracF n a b) (.const 1))) (.const (bend y0 ym y1 j))))
-    (.mul (.mul (.mul (fracF n a b) (.sub (fracF n a b) (.const 1)))
-      (.sub (.mul (.const 2) (fracF n a b)) (.const 1))) (.const (yc j)))
-
-/-- Value `j` of the slope of the path as a formula of the time. -/
-def pathF' (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (j : Fin n) : Formula :=
-  .mul (.const (1 / (b - a))) (.add (.add (.const (y1 j - y0 j))
-    (.mul (.sub (.mul (.const 2) (fracF n a b)) (.const 1)) (.const (bend y0 ym y1 j))))
-    (.mul (.add (.mul (.const 6) (.mul (fracF n a b) (.sub (fracF n a b) (.const 1))))
-      (.const 1)) (.const (yc j))))
-
-/-- The inputs along the path: state value `j` becomes value `j` of the path. -/
-def along (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) : ℕ → Formula := fun j =>
-  if h : j < n then pathF a b y0 ym yc y1 ⟨j, h⟩ else .var j
-
-/-- **The miss of the path in equation `i`**, as a formula of the time (and parameters):
-`Fᵢ(t, y(t)) − yᵢ'(t)`. -/
-def defF (fs : Fin n → Formula) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (i : Fin n) : Formula :=
-  .sub ((fs i).subst (along a b y0 ym yc y1)) (pathF' a b y0 ym yc y1 i)
-
 lemma eval_fracF (a b : ℚ) (w : Fin n → ℝ) (t : ℝ) (p : ℕ → ℝ) :
     (fracF n a b).eval (env n w t p) = frac a b t := by
   simp [fracF, Formula.eval, env, frac, div_eq_inv_mul]
@@ -224,11 +217,6 @@ lemma eval_defF (fs : Fin n → Formula) (a b : ℚ) (y0 ym yc y1 : Fin n → �
   push_cast
   ring
 
-/-- The ranges used for the defect: the state values at `0` (they no longer appear), the given
-time range, and the parameters. -/
-def tbox (n : ℕ) (tI : Interval ℚ) (params : Array (Interval ℚ)) : Array (Interval ℚ) :=
-  box n (fun _ => 0) (fun _ => 0) tI params
-
 /-- The defect check for equation `i`: at the middle of the step the miss lies in `J`, its slope
 in time on the step lies in `S`, and `|J| + |S| (b − a) / 2 ≤ ε`. -/
 def DefectAtQ (f : Formula) (n : ℕ) (a b : ℚ) (params : Array (Interval ℚ)) (ε : ℚ) : Prop :=
@@ -236,6 +224,12 @@ def DefectAtQ (f : Formula) (n : ℕ) (a b : ℚ) (params : Array (Interval ℚ)
     Formula.slope (tbox n ⟨a, b⟩ params) n f with
   | some J, some S => absHi (some J) + absHi (some S) * ((b - a) / 2) ≤ ε
   | _, _ => False
+
+/-- The checker's `DefectAtQQ` (over `ℚ`, in `Defs`) is `DefectAtQ`. -/
+theorem DefectAtQQ_eq (f : Formula) (n : ℕ) (a b : ℚ) (params : Array (Interval ℚ)) (ε : ℚ) :
+    DefectAtQQ f n a b params ε = DefectAtQ f n a b params ε := by
+  simp only [DefectAtQQ, DefectAtQ, Englib.ODECheck.absHiQ_eq, Englib.Formula.slopeQ_eq,
+      Englib.Formula.encloseQ_eq]; rfl
 
 instance (f : Formula) (n : ℕ) (a b : ℚ) (params : Array (Interval ℚ)) (ε : ℚ) :
     Decidable (DefectAtQ f n a b params ε) := by
@@ -300,6 +294,19 @@ def DefectCut (f : Formula) (n : ℕ) (params : Array (Interval ℚ)) (ε : ℚ)
   | d + 1, a, b => DefectCut f n params ε d a ((a + b) / 2) ∧
       DefectCut f n params ε d ((a + b) / 2) b
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `DefectCutQ` (over `ℚ`, in `Defs`) is `DefectCut`. -/
+theorem DefectCutQ_eq (f : Formula) (n : ℕ) (params : Array (Interval ℚ)) (ε : ℚ) (a0 : ℕ)
+    (a1 : ℚ) (a2 : ℚ) :
+    DefectCutQ f n params ε a0 a1 a2 = DefectCut f n params ε a0 a1 a2 := by
+  fun_induction DefectCutQ f n params ε a0 a1 a2 <;>
+    simp +zetaDelta only [DefectCutQ, DefectCut, DefectAtQQ_eq,
+      (by ext; simp only [DefectAtQQ_eq] : @DefectAtQQ = @DefectAtQ), Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 instance decDefectCut (f : Formula) (n : ℕ) (params : Array (Interval ℚ)) (ε : ℚ) :
     ∀ d a b, Decidable (DefectCut f n params ε d a b)
   | 0, a, b => by unfold DefectCut; infer_instance
@@ -334,6 +341,12 @@ def DefectQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (ε : ℚ) : Prop :=
   ∀ i, DefectCut (defF fs a b y0 ym yc y1 i) n params ε d a b
 
+/-- The checker's `DefectQQ` (over `ℚ`, in `Defs`) is `DefectQ`. -/
+theorem DefectQQ_eq (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (ε : ℚ) :
+    DefectQQ fs params a b y0 ym yc y1 d ε = DefectQ fs params a b y0 ym yc y1 d ε :=
+  by simp only [DefectQQ, DefectQ, DefectCutQ_eq]
+
 instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (ε : ℚ) :
     Decidable (DefectQ fs params a b y0 ym yc y1 d ε) := by
@@ -358,6 +371,19 @@ def StepOkQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     RateOk fs (box n (lowQ y0 ym yc y1 R) (highQ y0 ym yc y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K ε (b - a) ≤ e ∧ δ < R ∧ e < R
 
+/-- The checker's `StepOkQQ` (over `ℚ`, in `Defs`) is `StepOkQ`. -/
+theorem StepOkQQ_eq (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ ε K R e : ℚ) :
+    StepOkQQ fs params a b y0 ym yc y1 d δ ε K R e =
+      StepOkQ fs params a b y0 ym yc y1 d δ ε K R e := by
+  simp only [StepOkQQ, StepOkQ, (by ext; simp only [lowQQ_eq] : @lowQQ = @lowQ),
+      (by ext; simp only [highQQ_eq] : @highQQ = @highQ),
+      (by ext; simp only [DefectQQ_eq] : @DefectQQ = @DefectQ),
+      (by ext; simp only [Englib.ODECheck.RateOkQ_eq] : @Englib.ODECheck.RateOkQ =
+        @Englib.ODECheck.RateOk),
+      (by ext; simp only [Englib.ODECheck.gbUpQ_eq] : @Englib.ODECheck.gbUpQ =
+        @Englib.ODECheck.gbUp)]
+
 instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ)
     (d : ℕ) (δ ε K R e : ℚ) : Decidable (StepOkQ fs params a b y0 ym yc y1 d δ ε K R e) := by
   unfold StepOkQ; infer_instance
@@ -369,6 +395,19 @@ def StepOkQE (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ
   a < b ∧ 0 < δ ∧ 0 ≤ ε ∧ DefectQ gs params a b y0 ym yc y1 d ε ∧
     RateOkE gs (box n (lowQ y0 ym yc y1 R) (highQ y0 ym yc y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K (n * ε) (b - a) ≤ e ∧ δ < R ∧ e < R
+
+/-- The checker's `StepOkQEQ` (over `ℚ`, in `Defs`) is `StepOkQE`. -/
+theorem StepOkQEQ_eq (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ ε K R e : ℚ) :
+    StepOkQEQ gs params a b y0 ym yc y1 d δ ε K R e =
+      StepOkQE gs params a b y0 ym yc y1 d δ ε K R e := by
+  simp only [StepOkQEQ, StepOkQE, (by ext; simp only [lowQQ_eq] : @lowQQ = @lowQ),
+      (by ext; simp only [highQQ_eq] : @highQQ = @highQ),
+      (by ext; simp only [DefectQQ_eq] : @DefectQQ = @DefectQ),
+      (by ext; simp only [Englib.ODECoord.RateOkEQ_eq] : @Englib.ODECoord.RateOkEQ =
+        @Englib.ODECoord.RateOkE),
+      (by ext; simp only [Englib.ODECheck.gbUpQ_eq] : @Englib.ODECheck.gbUpQ =
+        @Englib.ODECheck.gbUp)]
 
 instance (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ)
     (d : ℕ) (δ ε K R e : ℚ) : Decidable (StepOkQE gs params a b y0 ym yc y1 d δ ε K R e) := by
@@ -502,6 +541,12 @@ def TrajOkQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (
     (E i) (Eps i)
     (Ks i) R (E (i + 1))
 
+/-- The checker's `TrajOkQQ` (over `ℚ`, in `Defs`) is `TrajOkQ`. -/
+theorem TrajOkQQ_eq (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
+    (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
+    TrajOkQQ fs params N T Y M C Dp δ E Eps Ks R = TrajOkQ fs params N T Y M C Dp δ E Eps Ks R :=
+  by simp only [TrajOkQQ, TrajOkQ, StepOkQQ_eq]
+
 instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
     (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
     Decidable (TrajOkQ fs params N T Y M C Dp δ E Eps Ks R) := by
@@ -529,6 +574,12 @@ def LimitsOkQ (w : Fin n → ℚ) (N : ℕ) (Y M C : ℕ → Fin n → ℚ) (E :
   ∀ i < N, ∀ j : Fin n,
     (∀ l ∈ low j, l ≤ lowQ (Y i) (M i) (C i) (Y (i + 1)) (w j * stepErr E i) j) ∧
     (∀ u ∈ high j, highQ (Y i) (M i) (C i) (Y (i + 1)) (w j * stepErr E i) j ≤ u)
+
+/-- The checker's `LimitsOkQQ` (over `ℚ`, in `Defs`) is `LimitsOkQ`. -/
+theorem LimitsOkQQ_eq (w : Fin n → ℚ) (N : ℕ) (Y M C : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
+    (low high : Fin n → Option ℚ) :
+    LimitsOkQQ w N Y M C E low high = LimitsOkQ w N Y M C E low high :=
+  by simp only [LimitsOkQQ, LimitsOkQ, lowQQ_eq, highQQ_eq]
 
 instance (w : Fin n → ℚ) (N : ℕ) (Y M C : ℕ → Fin n → ℚ) (E : ℕ → ℚ)
     (low high : Fin n → Option ℚ) : Decidable (LimitsOkQ w N Y M C E low high) := by

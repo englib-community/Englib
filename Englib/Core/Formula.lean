@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Formula.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Elementary.Exp
 public import Englib.Core.Elementary.Trig
 public import Englib.Core.Table
@@ -106,11 +107,30 @@ def powMul (I : Interval ℚ) : ℕ → Interval ℚ
   | 0 => Interval.const 1
   | n + 1 => Interval.mul (powMul I n) I
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `powMulQ` (over `ℚ`, in `Defs`) is `powMul`. -/
+theorem powMulQ_eq (I : Interval ℚ) (a0 : ℕ) :
+    powMulQ I a0 = powMul I a0 := by
+  fun_induction powMulQ I a0 <;>
+    simp +zetaDelta only [powMulQ, powMul, Englib.Interval.constQ_eq, Englib.Interval.mulQ_eq,
+      (by ext; simp only [Englib.Interval.constQ_eq] : Englib.Interval.constQ =
+        Englib.Interval.const),
+      (by ext; simp only [Englib.Interval.mulQ_eq] : Englib.Interval.mulQ = Englib.Interval.mul),
+      Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- Interval of a power. An even power of a range that holds both signs is never below 0: it goes
 from 0 to the larger power of the two ends (repeated products would give a range that dips below
 0). Otherwise by repeated products. -/
 def powI (I : Interval ℚ) (n : ℕ) : Interval ℚ :=
   if n % 2 = 0 ∧ I.lo < 0 ∧ 0 < I.hi then ⟨0, max (I.lo ^ n) (I.hi ^ n)⟩ else powMul I n
+
+/-- The checker's `powIQ` (over `ℚ`, in `Defs`) is `powI`. -/
+theorem powIQ_eq (I : Interval ℚ) (n : ℕ) :
+    powIQ I n = powI I n := by simp only [powIQ, powI, powMulQ_eq]
 
 /-- Interval of a quotient: needs a divisor interval that lies on one side of 0. -/
 def divI (I J : Interval ℚ) : Option (Interval ℚ) :=
@@ -118,13 +138,18 @@ def divI (I J : Interval ℚ) : Option (Interval ℚ) :=
   else if J.hi < 0 then some (Interval.neg (Interval.div I (Interval.neg J)))
   else none
 
+/-- The checker's `divIQ` (over `ℚ`, in `Defs`) is `divI`. -/
+theorem divIQ_eq (I J : Interval ℚ) :
+    divIQ I J = divI I J :=
+  by simp only [divIQ, divI, Englib.Interval.negQ_eq, Englib.Interval.divQ_eq]
+
 /-- Interval of an exponential (`exp` grows, so the ends give the bounds). -/
 def expI (I : Interval ℚ) : Interval ℚ := ⟨ExpBounds.expLo I.lo, ExpBounds.expHi I.hi⟩
 
-/-- A fraction near `log q`, found in floating point (a guess; it is checked afterwards). -/
-def logGuess (q : ℚ) (shift : Float) : ℚ :=
-  let f := Float.log (TrigBounds.toFloat q) + shift
-  ((f * 1e12).floor.toInt64.toInt : ℚ) / 10 ^ 12
+/-- The checker's `expIQ` (over `ℚ`, in `Defs`) is `expI`. -/
+theorem expIQ_eq (I : Interval ℚ) :
+    expIQ I = expI I :=
+  by simp only [expIQ, expI, Englib.ExpBounds.expLoQ_eq, Englib.ExpBounds.expHiQ_eq]
 
 /-- Interval of a logarithm, for a positive interval. The ends are guessed in floating point and
 checked with `ExpBounds`. -/
@@ -134,16 +159,33 @@ def logI (I : Interval ℚ) : Option (Interval ℚ) :=
     some ⟨logGuess I.lo (-1e-9), logGuess I.hi 1e-9 + 1 / 10 ^ 12⟩
   else none
 
+/-- The checker's `logIQ` (over `ℚ`, in `Defs`) is `logI`. -/
+theorem logIQ_eq (I : Interval ℚ) :
+    logIQ I = logI I :=
+  by simp only [logIQ, logI, Englib.ExpBounds.expLoQ_eq, Englib.ExpBounds.expHiQ_eq]
+
 /-- Interval of `sin (c + h)` for `|h| ≤ r`, by `sin c cos h + cos c sin h`. It is tight near
 the top and bottom of the sine wave, where the bound by the change of angle is loose. -/
 def sinAt (c r : ℚ) : Interval ℚ :=
   Interval.add (Interval.mul (ball (TrigBounds.sinApprox c)) (hcos r))
     (Interval.mul (ball (TrigBounds.cosApprox c)) (hsin r))
 
+/-- The checker's `sinAtQ` (over `ℚ`, in `Defs`) is `sinAt`. -/
+theorem sinAtQ_eq (c r : ℚ) :
+    sinAtQ c r = sinAt c r := by
+  simp only [sinAtQ, sinAt, Englib.Interval.addQ_eq, Englib.Interval.mulQ_eq,
+      Englib.TrigBounds.sinApproxQ_eq, Englib.TrigBounds.cosApproxQ_eq]
+
 /-- Interval of `cos (c + h)` for `|h| ≤ r`, by `cos c cos h − sin c sin h`. -/
 def cosAt (c r : ℚ) : Interval ℚ :=
   Interval.sub (Interval.mul (ball (TrigBounds.cosApprox c)) (hcos r))
     (Interval.mul (ball (TrigBounds.sinApprox c)) (hsin r))
+
+/-- The checker's `cosAtQ` (over `ℚ`, in `Defs`) is `cosAt`. -/
+theorem cosAtQ_eq (c r : ℚ) :
+    cosAtQ c r = cosAt c r := by
+  simp only [cosAtQ, cosAt, Englib.Interval.subQ_eq, Englib.Interval.mulQ_eq,
+      Englib.TrigBounds.sinApproxQ_eq, Englib.TrigBounds.cosApproxQ_eq]
 
 /-- Interval of `sin` on `I`: the overlap of `trigI` and `sinAt`, with the sine and cosine of the
 centre computed once (`TrigBounds.sinCos`); equal to that overlap by definition (`sinI_eq`). -/
@@ -153,6 +195,12 @@ def sinI (I : Interval ℚ) : Interval ℚ :=
   meet (trigAt p.1 r)
     (Interval.add (Interval.mul (ball p.1) (hcos r)) (Interval.mul (ball p.2) (hsin r)))
 
+/-- The checker's `sinIQ` (over `ℚ`, in `Defs`) is `sinI`. -/
+theorem sinIQ_eq (I : Interval ℚ) :
+    sinIQ I = sinI I := by
+  simp only [sinIQ, sinI, Englib.Interval.addQ_eq, Englib.Interval.mulQ_eq,
+      Englib.TrigBounds.sinCosQ_eq]
+
 /-- Interval of `cos` on `I`: the overlap of `trigI` and `cosAt`, with the sine and cosine of the
 centre computed once; equal to that overlap by definition (`cosI_eq`). -/
 def cosI (I : Interval ℚ) : Interval ℚ :=
@@ -160,6 +208,12 @@ def cosI (I : Interval ℚ) : Interval ℚ :=
   let r := radius I
   meet (trigAt p.2 r)
     (Interval.sub (Interval.mul (ball p.2) (hcos r)) (Interval.mul (ball p.1) (hsin r)))
+
+/-- The checker's `cosIQ` (over `ℚ`, in `Defs`) is `cosI`. -/
+theorem cosIQ_eq (I : Interval ℚ) :
+    cosIQ I = cosI I := by
+  simp only [cosIQ, cosI, Englib.Interval.subQ_eq, Englib.Interval.mulQ_eq,
+      Englib.TrigBounds.sinCosQ_eq]
 
 lemma sinI_eq (I : Interval ℚ) :
     sinI I = meet (trigI TrigBounds.sinApprox I) (sinAt (center I) (radius I)) := rfl
@@ -170,10 +224,20 @@ lemma cosI_eq (I : Interval ℚ) :
 /-- Interval of `arctan` (it grows, so the ends give the bounds). -/
 def atanI (I : Interval ℚ) : Interval ℚ := ⟨TrigBounds.atanLo I.lo, TrigBounds.atanHi I.hi⟩
 
+/-- The checker's `atanIQ` (over `ℚ`, in `Defs`) is `atanI`. -/
+theorem atanIQ_eq (I : Interval ℚ) :
+    atanIQ I = atanI I :=
+  by simp only [atanIQ, atanI, Englib.TrigBounds.atanLoQ_eq, Englib.TrigBounds.atanHiQ_eq]
+
 /-- Interval of `arcsin`, for a range within `[−1, 1]` (it grows, so the ends give the
 bounds). -/
 def asinI (I : Interval ℚ) : Option (Interval ℚ) :=
   if -1 ≤ I.lo ∧ I.hi ≤ 1 then some ⟨TrigBounds.asinLo I.lo, TrigBounds.asinHi I.hi⟩ else none
+
+/-- The checker's `asinIQ` (over `ℚ`, in `Defs`) is `asinI`. -/
+theorem asinIQ_eq (I : Interval ℚ) :
+    asinIQ I = asinI I :=
+  by simp only [asinIQ, asinI, Englib.TrigBounds.asinLoQ_eq, Englib.TrigBounds.asinHiQ_eq]
 
 /-- Interval of a table read on `I`: needs sorted points that cover `I` (no reading outside the
 table). -/
@@ -182,12 +246,24 @@ def tableI (pts : List (ℚ × ℚ)) (I : Interval ℚ) : Option (Interval ℚ) 
     some ⟨Table.rangeLo pts I.lo I.hi, Table.rangeHi pts I.lo I.hi⟩
   else none
 
+/-- The checker's `tableIQ` (over `ℚ`, in `Defs`) is `tableI`. -/
+theorem tableIQ_eq (pts : List (ℚ × ℚ)) (I : Interval ℚ) :
+    tableIQ pts I = tableI pts I := by
+  simp only [tableIQ, tableI, Englib.Table.SortedQ_eq, Englib.Table.rangeLoQ_eq,
+      Englib.Table.rangeHiQ_eq]
+
 /-- Interval of a table of two inputs read on `I × J`: needs sorted rows that cover `I × J` (no
 reading outside the table). -/
 def table2I (rows : List (ℚ × List (ℚ × ℚ))) (I J : Interval ℚ) : Option (Interval ℚ) :=
   if Table2.Sorted rows ∧ Table2.covers rows I.lo I.hi J.lo J.hi = true then
     some ⟨Table2.rangeLo rows I.lo I.hi J.lo J.hi, Table2.rangeHi rows I.lo I.hi J.lo J.hi⟩
   else none
+
+/-- The checker's `table2IQ` (over `ℚ`, in `Defs`) is `table2I`. -/
+theorem table2IQ_eq (rows : List (ℚ × List (ℚ × ℚ))) (I J : Interval ℚ) :
+    table2IQ rows I J = table2I rows I J := by
+  simp only [table2IQ, table2I, Englib.Table2.SortedQ_eq, Englib.Table2.rangeLoQ_eq,
+      Englib.Table2.rangeHiQ_eq]
 
 /-- Interval of a curve table read on `I`: needs a sorted table that covers `I` (no reading
 outside the table). -/
@@ -196,12 +272,24 @@ def curveI (pts : List (ℚ × ℚ × ℚ)) (I : Interval ℚ) : Option (Interva
     some ⟨Curve.rangeLo pts I.lo I.hi, Curve.rangeHi pts I.lo I.hi⟩
   else none
 
+/-- The checker's `curveIQ` (over `ℚ`, in `Defs`) is `curveI`. -/
+theorem curveIQ_eq (pts : List (ℚ × ℚ × ℚ)) (I : Interval ℚ) :
+    curveIQ pts I = curveI pts I := by
+  simp only [curveIQ, curveI, Englib.Curve.SortedQ_eq, Englib.Curve.rangeLoQ_eq,
+      Englib.Curve.rangeHiQ_eq]
+
 /-- Interval of a two-input curve table read on `I × J`: needs sorted rows that cover `I × J`
 (no reading outside the table). -/
 def curve2I (rows : Curve2.Rows) (I J : Interval ℚ) : Option (Interval ℚ) :=
   if Curve2.Sorted rows ∧ Curve2.covers rows I.lo I.hi J.lo J.hi = true then
     some ⟨Curve2.vLo rows I.lo I.hi J.lo J.hi, Curve2.vHi rows I.lo I.hi J.lo J.hi⟩
   else none
+
+/-- The checker's `curve2IQ` (over `ℚ`, in `Defs`) is `curve2I`. -/
+theorem curve2IQ_eq (rows : Curve2.Rows) (I J : Interval ℚ) :
+    curve2IQ rows I J = curve2I rows I J := by
+  simp only [curve2IQ, curve2I, Englib.Curve2.SortedQ_eq, Englib.Curve2.vLoQ_eq,
+      Englib.Curve2.vHiQ_eq]
 
 /-- Interval enclosure of a formula, from one interval per input. -/
 def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
@@ -276,6 +364,37 @@ def enclose (box : Array (Interval ℚ)) : Formula → Option (Interval ℚ)
     match enclose box a with
     | some I => asinI I
     | none => none
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `encloseQ` (over `ℚ`, in `Defs`) is `enclose`. -/
+theorem encloseQ_eq (box : Array (Interval ℚ)) (a0 : Formula) :
+    encloseQ box a0 = enclose box a0 := by
+  fun_induction encloseQ box a0 <;>
+    simp +zetaDelta only [encloseQ, enclose, divIQ_eq, expIQ_eq, logIQ_eq, sinIQ_eq, cosIQ_eq,
+      atanIQ_eq, asinIQ_eq, tableIQ_eq, table2IQ_eq, curveIQ_eq, curve2IQ_eq, powIQ_eq,
+      Englib.Interval.constQ_eq, Englib.Interval.addQ_eq, Englib.Interval.negQ_eq,
+      Englib.Interval.subQ_eq, Englib.Interval.mulQ_eq,
+      (by ext; simp only [divIQ_eq] : divIQ = divI), (by ext; simp only [expIQ_eq] : expIQ = expI),
+      (by ext; simp only [logIQ_eq] : logIQ = logI), (by ext; simp only [sinIQ_eq] : sinIQ = sinI),
+      (by ext; simp only [cosIQ_eq] : cosIQ = cosI),
+      (by ext; simp only [atanIQ_eq] : atanIQ = atanI),
+      (by ext; simp only [asinIQ_eq] : asinIQ = asinI),
+      (by ext; simp only [tableIQ_eq] : tableIQ = tableI),
+      (by ext; simp only [table2IQ_eq] : table2IQ = table2I),
+      (by ext; simp only [curveIQ_eq] : curveIQ = curveI),
+      (by ext; simp only [curve2IQ_eq] : curve2IQ = curve2I),
+      (by ext; simp only [powIQ_eq] : powIQ = powI),
+      (by ext; simp only [Englib.Interval.constQ_eq] : Englib.Interval.constQ =
+        Englib.Interval.const),
+      (by ext; simp only [Englib.Interval.addQ_eq] : Englib.Interval.addQ = Englib.Interval.add),
+      (by ext; simp only [Englib.Interval.negQ_eq] : Englib.Interval.negQ = Englib.Interval.neg),
+      (by ext; simp only [Englib.Interval.subQ_eq] : Englib.Interval.subQ = Englib.Interval.sub),
+      (by ext; simp only [Englib.Interval.mulQ_eq] : Englib.Interval.mulQ = Englib.Interval.mul),
+      Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 /-- The inputs `x` lie in the box. -/
 def InBox (box : Array (Interval ℚ)) (x : ℕ → ℝ) : Prop :=
@@ -743,9 +862,18 @@ def encloseOk (f : Formula) (low high : Option ℚ) (box : Array (Interval ℚ))
   | some I => decide (Within low high I)
   | none => false
 
+/-- The checker's `encloseOkQ` (over `ℚ`, in `Defs`) is `encloseOk`. -/
+theorem encloseOkQ_eq (f : Formula) (low high : Option ℚ) (box : Array (Interval ℚ)) :
+    encloseOkQ f low high box = encloseOk f low high box :=
+  by simp only [encloseOkQ, encloseOk, encloseQ_eq]; rfl
+
 /-- Width of the range of `f` on a box (`none` when there is no range). -/
 def widthOn (f : Formula) (box : Array (Interval ℚ)) : Option ℚ :=
   (enclose box f).map fun I => I.hi - I.lo
+
+/-- The checker's `widthOnQ` (over `ℚ`, in `Defs`) is `widthOn`. -/
+theorem widthOnQ_eq (f : Formula) (box : Array (Interval ℚ)) :
+    widthOnQ f box = widthOn f box := by simp only [widthOnQ, widthOn, encloseQ_eq]
 
 /-- Score of cutting input `i` in two: the larger width of the formula range on the two halves
 (`none` when the input range is a single value or a half has no range). -/
@@ -759,6 +887,11 @@ def splitScore (f : Formula) (box : Array (Interval ℚ)) (i : ℕ) : Option ℚ
     else none
   | none => none
 
+/-- The checker's `splitScoreQ` (over `ℚ`, in `Defs`) is `splitScore`. -/
+theorem splitScoreQ_eq (f : Formula) (box : Array (Interval ℚ)) (i : ℕ) :
+    splitScoreQ f box i = splitScore f box i :=
+  by simp only [splitScoreQ, splitScore, widthOnQ_eq]; rfl
+
 /-- The input to cut: the one whose cut narrows the formula range most (the widest range when no
 cut gives a range). Any choice is sound; this one keeps the number of pieces small. -/
 def splitIndex (f : Formula) (box : Array (Interval ℚ)) : ℕ :=
@@ -771,6 +904,11 @@ def splitIndex (f : Formula) (box : Array (Interval ℚ)) : ℕ :=
   | some (i, _) => i
   | none => widest box
 
+/-- The checker's `splitIndexQ` (over `ℚ`, in `Defs`) is `splitIndex`. -/
+theorem splitIndexQ_eq (f : Formula) (box : Array (Interval ℚ)) :
+    splitIndexQ f box = splitIndex f box :=
+  by simp only [splitIndexQ, splitIndex, splitScoreQ_eq]; rfl
+
 /-- Check the limits on the box; if that fails, split the best range and check both halves,
 up to `d` levels deep (at most `2ᵈ` pieces). -/
 def checkSplit (f : Formula) (low high : Option ℚ) : ℕ → Array (Interval ℚ) → Bool
@@ -781,6 +919,17 @@ def checkSplit (f : Formula) (low high : Option ℚ) : ℕ → Array (Interval �
         checkSplit f low high d (box.set (splitIndex f box) (halves box[splitIndex f box]).1 h) &&
           checkSplit f low high d (box.set (splitIndex f box) (halves box[splitIndex f box]).2 h)
       else false)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `checkSplitQ` (over `ℚ`, in `Defs`) is `checkSplit`. -/
+theorem checkSplitQ_eq (f : Formula) (low high : Option ℚ) (a0 : ℕ) (a1 : Array (Interval ℚ)) :
+    checkSplitQ f low high a0 a1 = checkSplit f low high a0 a1 := by
+  fun_induction checkSplitQ f low high a0 a1 <;>
+    simp_all [checkSplitQ, checkSplit, encloseOkQ_eq, splitIndexQ_eq,
+      (by ext; simp only [encloseOkQ_eq] : encloseOkQ = encloseOk),
+      (by ext; simp only [splitIndexQ_eq] : splitIndexQ = splitIndex), Rat.cast_id]
 
 /-- A box check that passes bounds every value in the box. -/
 theorem holds_of_encloseOk {f : Formula} {low high : Option ℚ} {box : Array (Interval ℚ)}

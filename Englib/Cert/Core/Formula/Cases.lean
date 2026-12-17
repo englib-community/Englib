@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.Formula.Robust
-public import Englib.Core.Formula.CaseTable
-public import Englib.Core.Formula.Derivative
+public import Englib.Core.Formula.CaseTable.Defs
+public import Englib.Core.Formula.Derivative.Defs
 
 /-!
 # Formula case tables (JSON): complete, disjoint, defined, monotone, continuous
@@ -126,60 +126,18 @@ structure FormulaCasesLit where
 
 /-- The lowest value of input `k` on the region of a case: the domain's, raised by its lower
 ends. -/
-def lowAt (box : Array (Interval ℚ)) (cs : List Cond) (k : ℕ) : ℚ :=
+def lowAt (box : Array (Interval Rat)) (cs : List Cond) (k : Nat) : Rat :=
   ((cs.filter (·.input == k)).filterMap (·.lower)).foldl (fun m p => max m p.1)
     (box.getD k ⟨0, 0⟩).lo
 
 /-- The highest value of input `k` on the region of a case. -/
-def highAt (box : Array (Interval ℚ)) (cs : List Cond) (k : ℕ) : ℚ :=
+def highAt (box : Array (Interval Rat)) (cs : List Cond) (k : Nat) : Rat :=
   ((cs.filter (·.input == k)).filterMap (·.upper)).foldl (fun m p => min m p.1)
     (box.getD k ⟨0, 0⟩).hi
 
 /-- The region of a case, ends included, as a box. -/
-def caseBox (box : Array (Interval ℚ)) (cs : List Cond) : Array (Interval ℚ) :=
+def caseBox (box : Array (Interval Rat)) (cs : List Cond) : Array (Interval Rat) :=
   Array.ofFn fun k : Fin box.size => ⟨lowAt box cs k, highAt box cs k⟩
-
-/-- A running maximum of values at most `v` is at most `v`. -/
-theorem foldl_max_le (v : ℝ) :
-    ∀ (l : List (ℚ × Bool)) (m : ℚ), (m : ℝ) ≤ v → (∀ p ∈ l, (p.1 : ℝ) ≤ v) →
-      ((l.foldl (fun m p => max m p.1) m : ℚ) : ℝ) ≤ v
-  | [], _, hm, _ => hm
-  | p :: l, m, hm, hl => by
-    refine foldl_max_le v l _ ?_ fun q hq => hl q (List.mem_cons_of_mem _ hq)
-    rw [Rat.cast_max]; exact max_le hm (hl p List.mem_cons_self)
-
-/-- A running minimum of values at least `v` is at least `v`. -/
-theorem le_foldl_min (v : ℝ) :
-    ∀ (l : List (ℚ × Bool)) (m : ℚ), v ≤ (m : ℝ) → (∀ p ∈ l, v ≤ (p.1 : ℝ)) →
-      v ≤ ((l.foldl (fun m p => min m p.1) m : ℚ) : ℝ)
-  | [], _, hm, _ => hm
-  | p :: l, m, hm, hl => by
-    refine le_foldl_min v l _ ?_ fun q hq => hl q (List.mem_cons_of_mem _ hq)
-    rw [Rat.cast_min]; exact le_min hm (hl p List.mem_cons_self)
-
-/-- Above a lower end means at least its value. -/
-theorem above_le {p : ℚ × Bool} {v : ℝ} (h : Above p v) : (p.1 : ℝ) ≤ v := by
-  unfold Above at h; split_ifs at h; exacts [h.le, h]
-
-/-- Below an upper end means at most its value. -/
-theorem le_below {p : ℚ × Bool} {v : ℝ} (h : Below p v) : v ≤ (p.1 : ℝ) := by
-  unfold Below at h; split_ifs at h; exacts [h.le, h]
-
-/-- **Where a case applies, the inputs lie in its region.** -/
-theorem inBox_caseBox {box : Array (Interval ℚ)} {cs : List Cond} {x : ℕ → ℝ}
-    (hx : CaseTable.InBox box x) (ha : Applies cs x) : Formula.InBox (caseBox box cs) x := by
-  intro k hk
-  have hk' : k < box.size := by simpa [caseBox] using hk
-  simp only [caseBox, Array.getElem_ofFn, Formula.toR, Interval.Mem]
-  constructor
-  · refine foldl_max_le _ _ _ (hx k hk').1 fun p hp => ?_
-    simp only [List.mem_filterMap, List.mem_filter, beq_iff_eq] at hp
-    obtain ⟨c, ⟨hc, rfl⟩, hpc⟩ := hp
-    exact above_le ((ha c hc).1 p hpc)
-  · refine le_foldl_min _ _ _ (hx k hk').2 fun p hp => ?_
-    simp only [List.mem_filterMap, List.mem_filter, beq_iff_eq] at hp
-    obtain ⟨c, ⟨hc, rfl⟩, hpc⟩ := hp
-    exact le_below ((ha c hc).2 p hpc)
 
 /-- One checked case. -/
 structure CaseV where
@@ -190,51 +148,51 @@ structure CaseV where
   /-- Formula. -/
   f : Formula
   /-- Lowest value allowed. -/
-  low : Option ℚ
+  low : Option Rat
   /-- Highest value allowed. -/
-  high : Option ℚ
+  high : Option Rat
   deriving Inhabited
 
 /-- A checked join: cases `i` and `j`, input `k` at `t`, tolerance `tol`. -/
 structure JoinV where
   /-- First case. -/
-  i : ℕ
+  i : Nat
   /-- Second case. -/
-  j : ℕ
+  j : Nat
   /-- Input. -/
-  k : ℕ
+  k : Nat
   /-- Value of the input. -/
-  t : ℚ
+  t : Rat
   /-- Tolerance. -/
-  tol : ℚ
+  tol : Rat
 
 /-- The face where two cases meet: both regions, with input `k` at `t`. -/
-def faceBox (box : Array (Interval ℚ)) (a b : List Cond) (k : ℕ) (t : ℚ) :
-    Array (Interval ℚ) :=
+def faceBox (box : Array (Interval Rat)) (a b : List Cond) (k : Nat) (t : Rat) :
+    Array (Interval Rat) :=
   ((caseBox box a).zipWith (fun I J => ⟨max I.lo J.lo, min I.hi J.hi⟩) (caseBox box b)).set! k
     ⟨t, t⟩
 
 /-- A checked monotonicity claim: input `k`, increasing or not, for the cases numbered. -/
 structure MonoV where
   /-- Input. -/
-  k : ℕ
+  k : Nat
   /-- Increasing (else decreasing). -/
   incr : Bool
   /-- The cases. -/
-  sel : List ℕ
+  sel : List Nat
 
 /-- The slope check of a monotonicity claim on one case. -/
-def monoOk (box : Array (Interval ℚ)) (k : ℕ) (incr : Bool) (c : CaseV) : Bool :=
-  match Formula.enclose (caseBox box c.cond) (Formula.diff k c.f) with
+def monoOk (box : Array (Interval Rat)) (k : Nat) (incr : Bool) (c : CaseV) : Bool :=
+  match Formula.encloseQ (caseBox box c.cond) (Formula.diff k c.f) with
   | some J => if incr then decide (0 < J.lo) else decide (J.hi < 0)
   | none => false
 
 /-- The limits check of a case (true when it has no limits). -/
-def limitsOk (box : Array (Interval ℚ)) (depth : ℕ) (c : CaseV) : Bool :=
+def limitsOk (box : Array (Interval Rat)) (depth : Nat) (c : CaseV) : Bool :=
   (c.low.isNone && c.high.isNone) || robustOk c.f c.low c.high depth (caseBox box c.cond)
 
 /-- The check of a join. -/
-def joinOk (box : Array (Interval ℚ)) (depth : ℕ) (cases : List CaseV) (jn : JoinV) : Bool :=
+def joinOk (box : Array (Interval Rat)) (depth : Nat) (cases : List CaseV) (jn : JoinV) : Bool :=
   match cases[jn.i]?, cases[jn.j]? with
   | some a, some b => robustOk (.sub a.f b.f) (some (-jn.tol)) (some jn.tol) depth
       (faceBox box a.cond b.cond jn.k jn.t)
@@ -243,7 +201,7 @@ def joinOk (box : Array (Interval ℚ)) (depth : ℕ) (cases : List CaseV) (jn :
 /-- A verified case table. -/
 structure VerifiedFormulaCases where
   /-- The domain. -/
-  box : Array (Interval ℚ)
+  box : Array (Interval Rat)
   /-- The cases. -/
   cases : List CaseV
   /-- Monotonicity claims. -/
@@ -251,11 +209,11 @@ structure VerifiedFormulaCases where
   /-- Joins. -/
   joins : List JoinV
   /-- Splitting depth. -/
-  depth : ℕ
+  depth : Nat
   /-- **Checked**: exactly one case at every point of the grid. -/
-  part : partitionOk box (cases.map (·.cond)) = true
+  part : partitionOkQ box (cases.map (·.cond)) = true
   /-- **Checked**: each formula has a range on its region. -/
-  defined : ∀ c ∈ cases, (Formula.enclose (caseBox box c.cond) c.f).isSome = true
+  defined : ∀ c ∈ cases, (Formula.encloseQ (caseBox box c.cond) c.f).isSome = true
   /-- **Checked**: limits. -/
   lim : ∀ c ∈ cases, limitsOk box depth c = true
   /-- **Checked**: slopes. -/
@@ -267,90 +225,27 @@ namespace VerifiedFormulaCases
 
 variable (V : VerifiedFormulaCases)
 
-/-- **Exactly one case applies at every point of the domain.** -/
-theorem unique {x : ℕ → ℝ} (hx : CaseTable.InBox V.box x) :
-    ∃! i : Fin V.cases.length, Applies V.cases[i].cond x := by
-  obtain ⟨i, hi, hu⟩ := existsUnique_of_partitionOk V.part hx
-  refine ⟨⟨i, by simpa using i.2⟩, by simpa using hi, fun j hj => ?_⟩
-  have := hu ⟨j, by simp⟩ (by simpa using hj)
-  ext; simpa using congrArg Fin.val this
-
-/-- **Each formula has a range on its region**: for every point of the domain where the case
-applies, the value lies in the range computed (so no divisor is 0 and no square root or
-logarithm is taken of a range that goes below 0 there). -/
-theorem range {c : CaseV} (hc : c ∈ V.cases) {x : ℕ → ℝ} (hx : CaseTable.InBox V.box x)
-    (ha : Applies c.cond x) : ∃ I : Interval ℚ,
-      Formula.enclose (caseBox V.box c.cond) c.f = some I ∧ (I.lo : ℝ) ≤ c.f.eval x ∧
-        c.f.eval x ≤ I.hi := by
-  obtain ⟨I, hI⟩ := Option.isSome_iff_exists.1 (V.defined c hc)
-  exact ⟨I, hI, Formula.mem_enclose (inBox_caseBox hx ha) c.f hI⟩
-
-/-- **Each formula stays within its claimed limits where its case applies.** -/
-theorem limits {c : CaseV} (hc : c ∈ V.cases) {x : ℕ → ℝ} (hx : CaseTable.InBox V.box x)
-    (ha : Applies c.cond x) : (∀ l ∈ c.low, (l : ℝ) ≤ c.f.eval x) ∧
-      ∀ u ∈ c.high, c.f.eval x ≤ u := by
-  have h := V.lim c hc
-  unfold limitsOk at h
-  rcases Bool.or_eq_true_iff.1 h with h | h
-  · simp only [Bool.and_eq_true, Option.isNone_iff_eq_none] at h
-    simp [h.1, h.2]
-  · exact robustOk_holds h (inBox_caseBox hx ha)
-
-/-- **Each formula strictly increases (or decreases) with the input named**, along every
-segment of its region on which only that input moves. -/
-theorem strictMono {m : MonoV} (hm : m ∈ V.monotone) {i : ℕ} (hi : i ∈ m.sel) :
-    ∃ c, V.cases[i]? = some c ∧ ∀ {x0 : ℕ → ℝ} {a b : ℝ}, (∀ t ∈ Set.Icc a b,
-      Formula.InBox (caseBox V.box c.cond) (Function.update x0 m.k t)) →
-    (if m.incr then StrictMonoOn (fun t => c.f.eval (Function.update x0 m.k t)) (Set.Icc a b)
-     else StrictAntiOn (fun t => c.f.eval (Function.update x0 m.k t)) (Set.Icc a b)) := by
-  obtain ⟨c, hci, h⟩ := V.mono m hm i hi
-  refine ⟨c, hci, fun {x0 a b} hx => ?_⟩
-  have hc : c ∈ V.cases := List.mem_of_getElem? hci
-  obtain ⟨I, hI⟩ := Option.isSome_iff_exists.1 (V.defined c hc)
-  unfold monoOk at h
-  split at h
-  · rename_i J hJ
-    cases hm' : m.incr <;> rw [hm'] at h <;> simp only [Bool.false_eq_true, ↓reduceIte]
-    · exact Formula.strictAntiOn_of_diff hx hI hJ (by simpa using h)
-    · exact Formula.strictMonoOn_of_diff hx hI hJ (by simpa using h)
-  · simp at h
-
-/-- **Where two cases meet, their formulas differ by at most the tolerance.** -/
-theorem join {jn : JoinV} (hj : jn ∈ V.joins) :
-    ∃ a b, V.cases[jn.i]? = some a ∧ V.cases[jn.j]? = some b ∧
-      ∀ x, Formula.InBox (faceBox V.box a.cond b.cond jn.k jn.t) x →
-        |a.f.eval x - b.f.eval x| ≤ jn.tol := by
-  have h := V.join_ok jn hj
-  unfold joinOk at h
-  split at h
-  · rename_i a b ha hb
-    refine ⟨a, b, ha, hb, fun x hx => ?_⟩
-    have := robustOk_holds h hx
-    simp only [Option.mem_def, Option.some.injEq, forall_eq', Formula.eval] at this
-    rw [abs_le]; push_cast at this; exact ⟨this.1, this.2⟩
-  · simp at h
-
 end VerifiedFormulaCases
 
 /-- A point, written with the names of the inputs. -/
-def pointText (names : Array String) (l : List ℚ) : String :=
+def pointText (names : Array String) (l : List Rat) : String :=
   ", ".intercalate <| (List.range names.size).map fun k =>
     s!"{names.getD k s!"input {k}"} = {showShort (l.getD k 0)}"
 
 /-- A region, written with the names of the inputs. -/
-def regionText (names : Array String) (b : Array (Interval ℚ)) : String :=
+def regionText (names : Array String) (b : Array (Interval Rat)) : String :=
   ", ".intercalate <| (List.range b.size).map fun k =>
     s!"{names.getD k s!"input {k}"} from {showShort (b.getD k ⟨0, 0⟩).lo} to \
       {showShort (b.getD k ⟨0, 0⟩).hi}"
 
 /-- Why the table is not a partition (for messages): the first point of the grid where no case,
 or more than one, applies. -/
-def partitionWhy (names : Array String) (box : Array (Interval ℚ)) (cases : List CaseV) :
+def partitionWhy (names : Array String) (box : Array (Interval Rat)) (cases : List CaseV) :
     String := Id.run do
   let conds := cases.map (·.cond)
   if !(conds.all fun cs => cs.all fun c => c.input < box.size) then
     return "cases: a condition names an input that does not exist"
-  for l in grid box conds do
+  for l in gridQ box conds do
     if inBoxQ box l then
       let hit := (cases.zipIdx.filter fun (c, _) => appliesQ c.cond l)
       match hit with
@@ -382,7 +277,7 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
     checkVector s!"inputs[{k}]" #[inp.lo, inp.hi] 2
     unless decide (inp.lo.toRat ≤ inp.hi.toRat) do throw s!"inputs[{k}]: lo is above hi"
   let names := c.inputs.mapIdx fun k inp => if inp.name.isEmpty then s!"input {k}" else inp.name
-  let box : Array (Interval ℚ) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
+  let box : Array (Interval Rat) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
   if c.cases.isEmpty then throw "cases: none given"
   let depth := c.split.getD 12
   if maxSplit < depth then throw s!"split: at most {maxSplit}"
@@ -428,8 +323,8 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
     joins := joins.push ⟨a, b, jl.input, jl.at.toRat, jl.tolerance.toRat⟩
   let monoL := mono.toList
   let joinsL := joins.toList
-  if hp : partitionOk box (cases.map (·.cond)) = true then
-    if hd : ∀ cv ∈ cases, (Formula.enclose (caseBox box cv.cond) cv.f).isSome = true then
+  if hp : partitionOkQ box (cases.map (·.cond)) = true then
+    if hd : ∀ cv ∈ cases, (Formula.encloseQ (caseBox box cv.cond) cv.f).isSome = true then
       if hl : ∀ cv ∈ cases, limitsOk box depth cv = true then
         if hm : ∀ m ∈ monoL, ∀ i ∈ m.sel, ∃ c, cases[i]? = some c ∧
             monoOk box m.k m.incr c = true then
@@ -440,21 +335,21 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
             let a := cases[jn.i]!
             let b := cases[jn.j]!
             let F := faceBox box a.cond b.cond jn.k jn.t
-            let gap := match Formula.enclose F (.sub a.f b.f) with
+            let gap := match Formula.encloseQ F (.sub a.f b.f) with
               | some I => if I.lo = I.hi then s!"the formulas differ by {exactText I.lo}"
                   else s!"the difference ranges from about {showShort I.lo} to {showShort I.hi}"
               | none => "the difference has no range there"
             throw s!"join of {a.name} and {b.name} at {names[jn.k]!} = {showShort jn.t}: \
               {gap}, beyond the tolerance ± {showShort jn.tol}: the formulas jump there"
         else
-          let okAt (m : MonoV) (i : ℕ) : Bool := match cases[i]? with
+          let okAt (m : MonoV) (i : Nat) : Bool := match cases[i]? with
             | some c => monoOk box m.k m.incr c
             | none => false
           let m := (monoL.find? fun m => !(m.sel.all (okAt m))).getD ⟨0, true, []⟩
           let k := m.k
           let incr := m.incr
           let cv := cases[(m.sel.find? fun i => !okAt m i).getD 0]!
-          let slope := match Formula.enclose (caseBox box cv.cond) (Formula.diff k cv.f) with
+          let slope := match Formula.encloseQ (caseBox box cv.cond) (Formula.diff k cv.f) with
             | some J =>
               if incr ∧ J.hi < 0 then
                 s!"it decreases instead: its slope is from about {showShort J.lo} to \
@@ -469,12 +364,12 @@ def verifyFormulaCases (c : FormulaCasesLit) : Except String VerifiedFormulaCase
             "decreasing"} with {names[k]!} on its region: {slope}"
       else
         let cv := (cases.find? fun cv => !limitsOk box depth cv).getD default
-        let rng := match Formula.enclose (caseBox box cv.cond) cv.f with
+        let rng := match Formula.encloseQ (caseBox box cv.cond) cv.f with
           | some I => s!" (its range there is about {showShort I.lo} to {showShort I.hi})"
           | none => ""
         throw s!"{cv.name}: the formula may leave its limits on its region{rng}"
     else
-      let cv := (cases.find? fun cv => !(Formula.enclose (caseBox box cv.cond) cv.f).isSome)
+      let cv := (cases.find? fun cv => !(Formula.encloseQ (caseBox box cv.cond) cv.f).isSome)
         |>.getD default
       throw s!"{cv.name}: the formula has no range on its region ({regionText names
         (caseBox box cv.cond)}): an input is missing, a \

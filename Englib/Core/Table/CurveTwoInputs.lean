@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Table.CurveTwoInputs.Defs
+public import Englib.Core.ListChain
 public import Englib.Core.Table.Curve
 
 /-!
@@ -59,14 +60,6 @@ namespace Curve2
 
 open Curve
 
-/-- A row of a two-input curve table: the value `y` of the second input; the curve of values
-along the first input `x` (points `(x, value, slope along x)`); and the curve of slopes along `y`
-(points `(x, slope along y, its slope along x)`). -/
-abbrev Row := ℚ × List Pt × List Pt
-
-/-- A two-input curve table: its rows. -/
-abbrev Rows := List Row
-
 /-- The rows have increasing `y`, and the points of both curves of each row have increasing
 `x`. -/
 def Sorted (rows : Rows) : Prop :=
@@ -74,13 +67,26 @@ def Sorted (rows : Rows) : Prop :=
 
 instance (rows : Rows) : Decidable (Sorted rows) := by unfold Sorted; infer_instance
 
+/-- The checker's `SortedQ` (over `ℚ`, in `Defs`, written by hand) is `Sorted`. -/
+theorem SortedQ_eq (rows : Rows) : SortedQ rows = Sorted rows := by
+  simp only [SortedQ, Sorted, Curve.SortedQ_eq,
+    propext (isChainB_iff (fun r q : Row => r.1 < q.1) rows)]
+
 variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 
 /-- The value of row `r` at `x`. -/
 def val (r : Row) (x : F) : F := Curve.interp r.2.1 x
 
+/-- The checker's `valQ` (over `ℚ`, in `Defs`) is `val`. -/
+theorem valQ_eq (r : Row) (x : ℚ) :
+    valQ r x = val r x := by simp only [valQ, val, Englib.Curve.interpQ_eq]
+
 /-- The slope along `y` of row `r` at `x`. -/
 def dy (r : Row) (x : F) : F := Curve.interp r.2.2 x
+
+/-- The checker's `dyQ` (over `ℚ`, in `Defs`) is `dy`. -/
+theorem dyQ_eq (r : Row) (x : ℚ) :
+    dyQ r x = dy r x := by simp only [dyQ, dy, Englib.Curve.interpQ_eq]
 
 /-- Control value `j` (0 to 3) along `y` of the piece between rows `r` and `q`, at `x`: the
 value at `r`; the value at `r` moved along its `y`-slope by a third of the piece; the same from
@@ -92,12 +98,25 @@ def ctl (r q : Row) (x : F) (j : ℕ) : F :=
   | 2 => val q x - (q.1 - r.1) * dy q x / 3
   | _ => val q x
 
+/-- The checker's `ctlQ` (over `ℚ`, in `Defs`) is `ctl`. -/
+theorem ctlQ_eq (r q : Row) (x : ℚ) (j : ℕ) :
+    ctlQ r q x j = ctl r q x j := by simp only [ctlQ, ctl, valQ_eq, dyQ_eq]; rfl
+
 /-- Where `y` is between the rows `r` (0) and `q` (1). -/
 def yfrac (r q : Row) (y : F) : F := (y - r.1) / (q.1 - r.1)
+
+/-- The checker's `yfracQ` (over `ℚ`, in `Defs`) is `yfrac`. -/
+theorem yfracQ_eq (r q : Row) (y : ℚ) :
+    yfracQ r q y = yfrac r q y := rfl
 
 /-- The piece of the table between rows `r` and `q`, at `(x, y)`. -/
 def seg2 (r q : Row) (x y : F) : F :=
   bern (ctl r q x 0) (ctl r q x 1) (ctl r q x 2) (ctl r q x 3) (yfrac r q y)
+
+/-- The checker's `seg2Q` (over `ℚ`, in `Defs`) is `seg2`. -/
+theorem seg2Q_eq (r q : Row) (x y : ℚ) :
+    seg2Q r q x y = seg2 r q x y :=
+  by simp only [seg2Q, seg2, ctlQ_eq, yfracQ_eq, Englib.Curve.bernQ_eq]
 
 /-- The value of the table at `(x, y)` (below the first row the first piece goes on, above the
 last row the last row is kept). -/
@@ -105,6 +124,19 @@ def interp : Rows → F → F → F
   | [], _, _ => 0
   | [r], x, _ => val r x
   | r :: q :: rest, x, y => if y ≤ q.1 then seg2 r q x y else interp (q :: rest) x y
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `interpQ` (over `ℚ`, in `Defs`) is `interp`. -/
+theorem interpQ_eq (a0 : Rows) (a1 : ℚ) (a2 : ℚ) :
+    interpQ a0 a1 a2 = interp a0 a1 a2 := by
+  fun_induction interpQ a0 a1 a2 <;>
+    simp +zetaDelta only [interpQ, interp, valQ_eq, seg2Q_eq, Englib.Curve.interpQ_eq,
+      (by ext; simp only [valQ_eq] : valQ = val), (by ext; simp only [seg2Q_eq] : seg2Q = seg2),
+      (by ext; simp only [Englib.Curve.interpQ_eq] : Englib.Curve.interpQ = Englib.Curve.interp),
+      Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 /-! ### Ranges of combinations of control values -/
 
@@ -358,26 +390,6 @@ theorem part_y {L H : ℕ → ℚ} {c : ℕ → ℝ} (hc : InK L H c) {y0 h : �
 
 /-! ### Ranges of the control values, from the rows -/
 
-/-- Where `y` is between the rows `r` (0) and `q` (1), as a fraction. -/
-def yf (r q : Row) (y : ℚ) : ℚ := (y - r.1) / (q.1 - r.1)
-
-/-- Lows of the four control values of the piece between rows `r` and `q`, for `x` from `xa` to
-`xb`, from range functions `lo`, `hi` of curve tables (of values, or of slopes along `x`). -/
-def kL (lo hi : List Pt → ℚ → ℚ → ℚ) (r q : Row) (xa xb : ℚ) (j : ℕ) : ℚ :=
-  match j with
-  | 0 => lo r.2.1 xa xb
-  | 1 => lo r.2.1 xa xb + (q.1 - r.1) * lo r.2.2 xa xb / 3
-  | 2 => lo q.2.1 xa xb - (q.1 - r.1) * hi q.2.2 xa xb / 3
-  | _ => lo q.2.1 xa xb
-
-/-- Highs of the four control values (see `kL`). -/
-def kH (lo hi : List Pt → ℚ → ℚ → ℚ) (r q : Row) (xa xb : ℚ) (j : ℕ) : ℚ :=
-  match j with
-  | 0 => hi r.2.1 xa xb
-  | 1 => hi r.2.1 xa xb + (q.1 - r.1) * hi r.2.2 xa xb / 3
-  | 2 => hi q.2.1 xa xb - (q.1 - r.1) * lo q.2.2 xa xb / 3
-  | _ => hi q.2.1 xa xb
-
 /-- The four control values of a piece, from four curve values `v0`, `d0` (row `r`) and `v1`,
 `d1` (row `q`) and the height `h` of the piece. -/
 noncomputable def ctlOf (h v0 d0 v1 d1 : ℝ) (j : ℕ) : ℝ :=
@@ -430,23 +442,6 @@ lemma interp_eq_ev : ∀ (rows : Rows) (x y : ℝ),
     split_ifs
     · rfl
     · exact interp_eq_ev (q :: rest) x y
-
-/-- A lower bound of the value of `ev` for `y` from `a` to `b`, when the control values of each
-piece lie in the ranges `L`, `H`. -/
-def recLo (L H : Row → Row → ℕ → ℚ) : Rows → ℚ → ℚ → ℚ
-  | r :: q :: rest, a, b =>
-    if b ≤ q.1 then hullLo (L r q) (H r q) (yf r q a) (yf r q b)
-    else if q.1 < a then recLo L H (q :: rest) a b
-    else min (hullLo (L r q) (H r q) (yf r q a) (yf r q q.1)) (recLo L H (q :: rest) q.1 b)
-  | _, _, _ => 0
-
-/-- An upper bound of the value of `ev` (see `recLo`). -/
-def recHi (L H : Row → Row → ℕ → ℚ) : Rows → ℚ → ℚ → ℚ
-  | r :: q :: rest, a, b =>
-    if b ≤ q.1 then hullHi (L r q) (H r q) (yf r q a) (yf r q b)
-    else if q.1 < a then recHi L H (q :: rest) a b
-    else max (hullHi (L r q) (H r q) (yf r q a) (yf r q q.1)) (recHi L H (q :: rest) q.1 b)
-  | _, _, _ => 0
 
 lemma cast_yf (r q : Row) (y : ℚ) : ((yf r q y : ℚ) : ℝ) = yfrac r q (y : ℝ) := by
   simp [yf, yfrac]
@@ -529,10 +524,26 @@ def vLo (rows : Rows) (xa xb ya yb : ℚ) : ℚ :=
   recLo (fun r q => kL Curve.rangeLo Curve.rangeHi r q xa xb)
     (fun r q => kH Curve.rangeLo Curve.rangeHi r q xa xb) rows ya yb
 
+/-- The checker's `vLoQ` (over `ℚ`, in `Defs`) is `vLo`. -/
+theorem vLoQ_eq (rows : Rows) (xa xb ya yb : ℚ) :
+    vLoQ rows xa xb ya yb = vLo rows xa xb ya yb := by
+  simp only [vLoQ, vLo,
+      (by ext; simp only [Englib.Curve.rangeLoQ_eq] : Englib.Curve.rangeLoQ =
+        Englib.Curve.rangeLo),
+      (by ext; simp only [Englib.Curve.rangeHiQ_eq] : Englib.Curve.rangeHiQ = Englib.Curve.rangeHi)]
+
 /-- An upper bound of the value on the box. -/
 def vHi (rows : Rows) (xa xb ya yb : ℚ) : ℚ :=
   recHi (fun r q => kL Curve.rangeLo Curve.rangeHi r q xa xb)
     (fun r q => kH Curve.rangeLo Curve.rangeHi r q xa xb) rows ya yb
+
+/-- The checker's `vHiQ` (over `ℚ`, in `Defs`) is `vHi`. -/
+theorem vHiQ_eq (rows : Rows) (xa xb ya yb : ℚ) :
+    vHiQ rows xa xb ya yb = vHi rows xa xb ya yb := by
+  simp only [vHiQ, vHi,
+      (by ext; simp only [Englib.Curve.rangeLoQ_eq] : Englib.Curve.rangeLoQ =
+        Englib.Curve.rangeLo),
+      (by ext; simp only [Englib.Curve.rangeHiQ_eq] : Englib.Curve.rangeHiQ = Englib.Curve.rangeHi)]
 
 /-- For `x` from `xa` to `xb`, every piece's control values lie in the value ranges. -/
 lemma ctl_chain {xa xb : ℚ} {x : ℝ} (hxa : (xa : ℝ) ≤ x) (hxb : x ≤ xb) :
@@ -560,9 +571,6 @@ lemma ctl_chain {xa xb : ℚ} {x : ℝ} (hxa : (xa : ℝ) ≤ x) (hxb : x ≤ xb
     rw [e]
     exact ctlOf_in hrq (m _ sr.1) (m _ sr.2) (m _ sq.1) (m _ sq.2)
 
-/-- The last row's `y` is at least `b`. -/
-def UpTo (rows : Rows) (b : ℚ) : Prop := ∀ s ∈ rows.getLast?, b ≤ s.1
-
 /-- **On the box, the value lies between `vLo` and `vHi`**, for a table of at least two rows
 whose last row is not below `yb`. -/
 theorem mem_range {rows : Rows} (hs : Sorted rows) (h2 : 2 ≤ rows.length) {xa xb ya yb : ℚ}
@@ -582,10 +590,24 @@ def xsLo (rows : Rows) (xa xb ya yb : ℚ) : ℚ :=
   recLo (fun r q => kL Curve.sLo Curve.sHi r q xa xb)
     (fun r q => kH Curve.sLo Curve.sHi r q xa xb) rows ya yb
 
+/-- The checker's `xsLoQ` (over `ℚ`, in `Defs`) is `xsLo`. -/
+theorem xsLoQ_eq (rows : Rows) (xa xb ya yb : ℚ) :
+    xsLoQ rows xa xb ya yb = xsLo rows xa xb ya yb := by
+  simp only [xsLoQ, xsLo,
+      (by ext; simp only [Englib.Curve.sLoQ_eq] : Englib.Curve.sLoQ = Englib.Curve.sLo),
+      (by ext; simp only [Englib.Curve.sHiQ_eq] : Englib.Curve.sHiQ = Englib.Curve.sHi)]
+
 /-- An upper bound of the slope along `x` on the box. -/
 def xsHi (rows : Rows) (xa xb ya yb : ℚ) : ℚ :=
   recHi (fun r q => kL Curve.sLo Curve.sHi r q xa xb)
     (fun r q => kH Curve.sLo Curve.sHi r q xa xb) rows ya yb
+
+/-- The checker's `xsHiQ` (over `ℚ`, in `Defs`) is `xsHi`. -/
+theorem xsHiQ_eq (rows : Rows) (xa xb ya yb : ℚ) :
+    xsHiQ rows xa xb ya yb = xsHi rows xa xb ya yb := by
+  simp only [xsHiQ, xsHi,
+      (by ext; simp only [Englib.Curve.sLoQ_eq] : Englib.Curve.sLoQ = Englib.Curve.sLo),
+      (by ext; simp only [Englib.Curve.sHiQ_eq] : Englib.Curve.sHiQ = Englib.Curve.sHi)]
 
 /-- The difference of two `ev` with the same rows is `k` times an `ev` of the differences
 divided by `k`. -/
@@ -671,6 +693,20 @@ def ysLo : Rows → ℚ → ℚ → ℚ → ℚ → ℚ
       (ysLo (q :: rest) xa xb q.1 b)
   | _, _, _, _, _ => 0
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `ysLoQ` (over `ℚ`, in `Defs`) is `ysLo`. -/
+theorem ysLoQ_eq (a0 : Rows) (a1 : ℚ) (a2 : ℚ) (a3 : ℚ) (a4 : ℚ) :
+    ysLoQ a0 a1 a2 a3 a4 = ysLo a0 a1 a2 a3 a4 := by
+  fun_induction ysLoQ a0 a1 a2 a3 a4 <;>
+    simp +zetaDelta only [ysLoQ, ysLo, Englib.Curve.rangeLoQ_eq, Englib.Curve.rangeHiQ_eq,
+      (by ext; simp only [Englib.Curve.rangeLoQ_eq] : Englib.Curve.rangeLoQ =
+        Englib.Curve.rangeLo),
+      (by ext; simp only [Englib.Curve.rangeHiQ_eq] : Englib.Curve.rangeHiQ =
+        Englib.Curve.rangeHi), Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- An upper bound of the slope along `y` on the box. -/
 def ysHi : Rows → ℚ → ℚ → ℚ → ℚ → ℚ
   | r :: q :: rest, xa, xb, a, b =>
@@ -682,6 +718,20 @@ def ysHi : Rows → ℚ → ℚ → ℚ → ℚ → ℚ
         (kH Curve.rangeLo Curve.rangeHi r q xa xb) (yf r q a) (yf r q q.1) a q.1)
       (ysHi (q :: rest) xa xb q.1 b)
   | _, _, _, _, _ => 0
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `ysHiQ` (over `ℚ`, in `Defs`) is `ysHi`. -/
+theorem ysHiQ_eq (a0 : Rows) (a1 : ℚ) (a2 : ℚ) (a3 : ℚ) (a4 : ℚ) :
+    ysHiQ a0 a1 a2 a3 a4 = ysHi a0 a1 a2 a3 a4 := by
+  fun_induction ysHiQ a0 a1 a2 a3 a4 <;>
+    simp +zetaDelta only [ysHiQ, ysHi, Englib.Curve.rangeLoQ_eq, Englib.Curve.rangeHiQ_eq,
+      (by ext; simp only [Englib.Curve.rangeLoQ_eq] : Englib.Curve.rangeLoQ =
+        Englib.Curve.rangeLo),
+      (by ext; simp only [Englib.Curve.rangeHiQ_eq] : Englib.Curve.rangeHiQ =
+        Englib.Curve.rangeHi), Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 lemma seg2_right (r q : Row) (h : r.1 ≠ q.1) (x : ℝ) : seg2 r q x (q.1 : ℝ) = val q x := by
   have hd : (q.1 : ℝ) - r.1 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast h.symm)
@@ -835,18 +885,6 @@ theorem continuous_interp : ∀ (rows : Rows), Sorted rows →
       rw [hz, seg2_right _ _ hne, interp_head q rest hs'.1]
 
 /-! ### Covering the box -/
-
-/-- The table covers the box `[xa, xb] × [ya, yb]`: at least two rows, the rows span `[ya, yb]`,
-and both curves of every row span `[xa, xb]` (so nothing is read outside the table). -/
-def covers (rows : Rows) (xa xb ya yb : ℚ) : Bool :=
-  decide (2 ≤ rows.length) &&
-    (match rows.head? with
-      | some r => decide (r.1 ≤ ya)
-      | none => false) &&
-    (match rows.getLast? with
-      | some r => decide (yb ≤ r.1)
-      | none => false) &&
-    rows.all fun r => Curve.covers r.2.1 xa xb && Curve.covers r.2.2 xa xb
 
 lemma covers_spec {rows : Rows} {xa xb ya yb : ℚ} (h : covers rows xa xb ya yb = true) :
     2 ≤ rows.length ∧ UpTo rows yb := by

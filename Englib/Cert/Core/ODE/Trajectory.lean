@@ -106,7 +106,7 @@ Rounding up keeps every bound true; it only adds at most `1 / errorScale` per st
 def errorScale : ℕ := 10 ^ 12
 
 /-- `q` rounded up to a whole multiple of `1 / errorScale`. -/
-def roundUp (q : ℚ) : ℚ := (Int.ceil (q * (errorScale : ℚ)) : ℚ) / (errorScale : ℚ)
+def roundUp (q : ℚ) : ℚ := (-(-(q * (errorScale : ℚ))).floor : ℚ) / (errorScale : ℚ)
 
 /-- A number at least `√s`, for `s ≥ 0`: a floating-point guess, rounded up and checked; if the
 check fails, `(s + 1) / 2`, which is always at least `√s`. -/
@@ -119,7 +119,10 @@ lemma le_roundUp (q : ℚ) : q ≤ roundUp q := by
   unfold roundUp
   have h : (0 : ℚ) < errorScale := by unfold errorScale; positivity
   rw [le_div_iff₀ h]
-  exact Int.le_ceil _
+  have := Int.floor_le (-(q * (errorScale : ℚ)))
+  have e : (-(q * (errorScale : ℚ))).floor = ⌊-(q * (errorScale : ℚ))⌋ := rfl
+  rw [e]
+  linarith
 
 /-- What a verified certificate proves, in one of two modes: without new coordinates, errors are
 measured by their largest value (`Englib.Core.ODE.Check`); with new coordinates `P`, `Q`, errors are

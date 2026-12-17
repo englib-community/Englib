@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.ODE.Check.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.ODE
 public import Englib.Core.Formula.Slope
 
@@ -59,16 +61,6 @@ noncomputable def env (n : ℕ) (z : Fin n → ℝ) (t : ℝ) (p : ℕ → ℝ) 
 noncomputable def field {n : ℕ} (fs : Fin n → Formula) (p : ℕ → ℝ) (t : ℝ) (z : Fin n → ℝ) :
     Fin n → ℝ := fun i => (fs i).eval (env n z t p)
 
-/-- Range of input `j` of a step: the state ranges, the time range, then the parameter ranges. -/
-def boxAt (n : ℕ) (lo hi : Fin n → ℚ) (tI : Interval ℚ) (params : Array (Interval ℚ)) (j : ℕ) :
-    Interval ℚ :=
-  if h : j < n then ⟨lo ⟨j, h⟩, hi ⟨j, h⟩⟩ else if j = n then tI else params.getD (j - n - 1) ⟨0, 0⟩
-
-/-- The input ranges of a step. -/
-def box (n : ℕ) (lo hi : Fin n → ℚ) (tI : Interval ℚ) (params : Array (Interval ℚ)) :
-    Array (Interval ℚ) :=
-  Array.ofFn fun j : Fin (n + 1 + params.size) => boxAt n lo hi tI params j
-
 /-- The parameters lie in their ranges. -/
 def ParamsIn (params : Array (Interval ℚ)) (p : ℕ → ℝ) : Prop :=
   ∀ m (h : m < params.size), Interval.Mem (p m) (Formula.toR params[m])
@@ -97,11 +89,20 @@ def absHi : Option (Interval ℚ) → ℚ
   | some S => max |S.lo| |S.hi|
   | none => 0
 
+/-- The checker's `absHiQ` (over `ℚ`, in `Defs`) is `absHi`. -/
+theorem absHiQ_eq (a0 : Option (Interval ℚ)) :
+    absHiQ a0 = absHi a0 := by simp only [absHiQ, absHi, Rat.abs_eq_abs]; rfl
+
 /-- The defect check for one formula: on the box, it lies within `ε` of `c`. -/
 def DefectAt (f : Formula) (bx : Array (Interval ℚ)) (c ε : ℚ) : Prop :=
   match Formula.enclose bx f with
   | some J => c - ε ≤ J.lo ∧ J.hi ≤ c + ε
   | none => False
+
+/-- The checker's `DefectAtQ` (over `ℚ`, in `Defs`) is `DefectAt`. -/
+theorem DefectAtQ_eq (f : Formula) (bx : Array (Interval ℚ)) (c ε : ℚ) :
+    DefectAtQ f bx c ε = DefectAt f bx c ε :=
+  by simp only [DefectAtQ, DefectAt, Englib.Formula.encloseQ_eq]; rfl
 
 instance (f : Formula) (bx : Array (Interval ℚ)) (c ε : ℚ) : Decidable (DefectAt f bx c ε) := by
   unfold DefectAt; split <;> infer_instance
@@ -110,6 +111,11 @@ instance (f : Formula) (bx : Array (Interval ℚ)) (c ε : ℚ) : Decidable (Def
 def DefectOk {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (d : Fin n → ℚ) (ε : ℚ) :
     Prop :=
   ∀ i, DefectAt (fs i) bx (d i) ε
+
+/-- The checker's `DefectOkQ` (over `ℚ`, in `Defs`) is `DefectOk`. -/
+theorem DefectOkQ_eq {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (d : Fin n → ℚ)
+    (ε : ℚ) :
+    DefectOkQ fs bx d ε = DefectOk fs bx d ε := by simp only [DefectOkQ, DefectOk, DefectAtQ_eq]
 
 /-- The Lipschitz check: every slope range in a state value exists, and their sizes add up to at
 most `K` for each formula. -/
@@ -125,20 +131,25 @@ instance {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (K : ℚ
     Decidable (LipOk fs bx K) := by
   unfold LipOk; infer_instance
 
-/-- Highest end of a slope range (`0` when there is none). -/
-def hiOf : Option (Interval ℚ) → ℚ
-  | some S => S.hi
-  | none => 0
-
 /-- How fast formula `i` can push its own state value `i` away, from its slope in value `j`: the
 highest slope for `j = i` (which can be below 0, a pull back), the largest size for `j ≠ i`. -/
 def rate {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin n) : ℚ :=
   if j = i then hiOf (Formula.slope bx j (fs i)) else absHi (Formula.slope bx j (fs i))
 
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin n) :
+    rateQ fs bx i j = rate fs bx i j :=
+  by simp only [rateQ, rate, absHiQ_eq, Englib.Formula.slopeQ_eq]
+
 /-- The rate check: every slope range in a state value exists, and for each formula the rates add
 up to at most `μ` (`μ` may be below 0: then errors shrink). -/
 def RateOk {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (μ : ℚ) : Prop :=
   ∀ i, (∀ j : Fin n, (Formula.slope bx j (fs i)).isSome) ∧ ∑ j : Fin n, rate fs bx i j ≤ μ
+
+/-- The checker's `RateOkQ` (over `ℚ`, in `Defs`) is `RateOk`. -/
+theorem RateOkQ_eq {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (μ : ℚ) :
+    RateOkQ fs bx μ = RateOk fs bx μ :=
+  by simp only [RateOkQ, RateOk, rateQ_eq, Englib.Formula.slopeQ_eq, Fin.sum_ofFn]
 
 instance {n : ℕ} (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (μ : ℚ) :
     Decidable (RateOk fs bx μ) := by
@@ -424,6 +435,10 @@ lemma rate_le {n : ℕ} {fs : Fin n → Formula} {lo hi : Fin n → ℚ} {tI : I
 def gbHi (δ K ε h : ℚ) : ℚ :=
   δ * ExpBounds.expHi (K * h) + ε / K * (ExpBounds.expHi (K * h) - 1)
 
+/-- The checker's `gbHiQ` (over `ℚ`, in `Defs`) is `gbHi`. -/
+theorem gbHiQ_eq (δ K ε h : ℚ) :
+    gbHiQ δ K ε h = gbHi δ K ε h := by simp only [gbHiQ, gbHi, Englib.ExpBounds.expHiQ_eq]
+
 /-- **The Grönwall bound is at most `gbHi`** (for `K > 0`). -/
 lemma gronwallBound_le_gbHi {δ K ε h : ℚ} (hδ : 0 ≤ δ) (hK : 0 < K) (hε : 0 ≤ ε) :
     gronwallBound δ K ε h ≤ gbHi δ K ε h := by
@@ -442,6 +457,11 @@ lemma gronwallBound_le_gbHi {δ K ε h : ℚ} (hδ : 0 ≤ δ) (hK : 0 < K) (hε
 is multiplied by `ε / K ≤ 0`). -/
 def gbUp (δ K ε h : ℚ) : ℚ := if K = 0 then δ + ε * h else if 0 < K then gbHi δ K ε h else
   δ * ExpBounds.expHi (K * h) + ε / K * (ExpBounds.expLo (K * h) - 1)
+
+/-- The checker's `gbUpQ` (over `ℚ`, in `Defs`) is `gbUp`. -/
+theorem gbUpQ_eq (δ K ε h : ℚ) :
+    gbUpQ δ K ε h = gbUp δ K ε h :=
+  by simp only [gbUpQ, gbUp, gbHiQ_eq, Englib.ExpBounds.expLoQ_eq, Englib.ExpBounds.expHiQ_eq]
 
 /-- **The Grönwall bound is at most `gbUp`**, for any sign of `K`. -/
 lemma gronwallBound_le_gbUp {δ K ε h : ℚ} (hδ : 0 ≤ δ) (hε : 0 ≤ ε) :
@@ -473,6 +493,12 @@ def StepOk {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a
     DefectOk fs (box n (lowOf y0 y1 0) (highOf y0 y1 0) ⟨a, b⟩ params) (dir a b y0 y1) ε ∧
     RateOk fs (box n (lowOf y0 y1 R) (highOf y0 y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K ε (b - a) ≤ e ∧ δ < R ∧ e < R
+
+/-- The checker's `StepOkQ` (over `ℚ`, in `Defs`) is `StepOk`. -/
+theorem StepOkQ_eq {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 y1 : Fin n → ℚ) (δ ε K R e : ℚ) :
+    StepOkQ fs params a b y0 y1 δ ε K R e = StepOk fs params a b y0 y1 δ ε K R e :=
+  by simp only [StepOkQ, StepOk, RateOkQ_eq, gbUpQ_eq, DefectOkQ_eq]
 
 instance {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     (y0 y1 : Fin n → ℚ) (δ ε K R e : ℚ) : Decidable (StepOk fs params a b y0 y1 δ ε K R e) := by
@@ -582,6 +608,12 @@ bounds `E i` at the times, defects `Eps i` and Lipschitz bounds `Ks i` on the st
 def TrajOk {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
     (Y : ℕ → Fin n → ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) : Prop :=
   ∀ i < N, StepOk fs params (T i) (T (i + 1)) (Y i) (Y (i + 1)) (E i) (Eps i) (Ks i) R (E (i + 1))
+
+/-- The checker's `TrajOkQ` (over `ℚ`, in `Defs`) is `TrajOk`. -/
+theorem TrajOkQ_eq {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ)
+    (T : ℕ → ℚ) (Y : ℕ → Fin n → ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
+    TrajOkQ fs params N T Y E Eps Ks R = TrajOk fs params N T Y E Eps Ks R :=
+  by simp only [TrajOkQ, TrajOk, StepOkQ_eq]
 
 instance {n : ℕ} (fs : Fin n → Formula) (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ)
     (Y : ℕ → Fin n → ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :

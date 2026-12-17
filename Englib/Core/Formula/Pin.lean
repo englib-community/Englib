@@ -154,6 +154,11 @@ def dirOk (up : Bool) (f : Formula) (box : Array (Interval ℚ)) (k : ℕ) : Boo
     | some S => if up then decide (0 ≤ S.lo) else decide (S.hi ≤ 0)
     | none => false)
 
+/-- The checker's `dirOkQ` (over `ℚ`, in `Defs`) is `dirOk`. -/
+theorem dirOkQ_eq (up : Bool) (f : Formula) (box : Array (Interval ℚ)) (k : ℕ) :
+    dirOkQ up f box k = dirOk up f box k :=
+  by simp only [dirOkQ, dirOk, Englib.Formula.slopeQ_eq, Englib.Formula.encloseQ_eq]; rfl
+
 /-- **What `dirOk` gives**: along input `k`, between any two values of its range, the formula
 only rises (`up`) or only falls, whatever the other inputs in the box. -/
 theorem dirOk_spec {up : Bool} {f : Formula} {box : Array (Interval ℚ)} {k : ℕ}
@@ -211,16 +216,35 @@ def pinAt (toMin : Bool) (f : Formula) (box0 : Array (Interval ℚ)) (k : ℕ)
     else b
   else b
 
+/-- The checker's `pinAtQ` (over `ℚ`, in `Defs`) is `pinAt`. -/
+theorem pinAtQ_eq (toMin : Bool) (f : Formula) (box0 : Array (Interval ℚ)) (k : ℕ)
+    (b : Array (Interval ℚ)) :
+    pinAtQ toMin f box0 k b = pinAt toMin f box0 k b :=
+  by simp only [pinAtQ, pinAt, dirOkQ_eq, Englib.Interval.constQ_eq]
+
 /-- Pin the inputs in the list, one after the other (slopes always computed on `box0`). -/
 def pinAll (toMin : Bool) (f : Formula) (box0 : Array (Interval ℚ)) :
     List ℕ → Array (Interval ℚ) → Array (Interval ℚ)
   | [], b => b
   | k :: ks, b => pinAll toMin f box0 ks (pinAt toMin f box0 k b)
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `pinAllQ` (over `ℚ`, in `Defs`) is `pinAll`. -/
+theorem pinAllQ_eq (toMin : Bool) (f : Formula) (box0 : Array (Interval ℚ)) (a0 : List ℕ)
+    (a1 : Array (Interval ℚ)) :
+    pinAllQ toMin f box0 a0 a1 = pinAll toMin f box0 a0 a1 :=
+  by induction a0 generalizing a1 <;> simp only [pinAllQ, pinAll, pinAtQ_eq, *]
+
 /-- **The pinned box**: every input in which `f` keeps one slope sign on `box`, pinned at the end
 where `f` is lowest (`toMin`) or highest. -/
 def pinEnd (toMin : Bool) (f : Formula) (box : Array (Interval ℚ)) : Array (Interval ℚ) :=
   pinAll toMin f box (List.range box.size) box
+
+/-- The checker's `pinEndQ` (over `ℚ`, in `Defs`) is `pinEnd`. -/
+theorem pinEndQ_eq (toMin : Bool) (f : Formula) (box : Array (Interval ℚ)) :
+    pinEndQ toMin f box = pinEnd toMin f box := by simp only [pinEndQ, pinEnd, pinAllQ_eq]
 
 /-- `b` lies inside `box0`, range by range. -/
 def Sub (b box0 : Array (Interval ℚ)) : Prop :=
@@ -333,6 +357,11 @@ def sideOk (toMin : Bool) (f : Formula) (lim : ℚ) (box : Array (Interval ℚ))
   | some I => if toMin then decide (lim ≤ I.lo) else decide (I.hi ≤ lim)
   | none => false
 
+/-- The checker's `sideOkQ` (over `ℚ`, in `Defs`) is `sideOk`. -/
+theorem sideOkQ_eq (toMin : Bool) (f : Formula) (lim : ℚ) (box : Array (Interval ℚ)) :
+    sideOkQ toMin f lim box = sideOk toMin f lim box :=
+  by simp only [sideOkQ, sideOk, Englib.Formula.encloseBestQ_eq]; rfl
+
 lemma side_of_sideOk {toMin : Bool} {f : Formula} {lim : ℚ} {box : Array (Interval ℚ)}
     (h : sideOk toMin f lim box = true) {x : ℕ → ℝ} (hx : InBox box x) :
     AsFar toMin (lim : ℝ) (eval x f) := by
@@ -358,6 +387,15 @@ def checkSide (toMin : Bool) (f : Formula) (lim : ℚ) : ℕ → Array (Interval
         checkSide toMin f lim d (b.set (splitIndex f b) (halves b[splitIndex f b]).1 h) &&
           checkSide toMin f lim d (b.set (splitIndex f b) (halves b[splitIndex f b]).2 h)
       else false)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `checkSideQ` (over `ℚ`, in `Defs`) is `checkSide`. -/
+theorem checkSideQ_eq (toMin : Bool) (f : Formula) (lim : ℚ) (a0 : ℕ) (a1 : Array (Interval ℚ)) :
+    checkSideQ toMin f lim a0 a1 = checkSide toMin f lim a0 a1 := by
+  induction a0 generalizing a1 <;>
+    simp only [checkSideQ, checkSide, sideOkQ_eq, pinEndQ_eq, Englib.Formula.splitIndexQ_eq, *]
 
 theorem side_of_checkSide {toMin : Bool} {f : Formula} {lim : ℚ} :
     ∀ (d : ℕ) {box : Array (Interval ℚ)}, checkSide toMin f lim d box = true →
@@ -386,6 +424,11 @@ def checkPinned (f : Formula) (low high : Option ℚ) (d : ℕ) (box : Array (In
   (match high with
     | some u => checkSide false f u d box
     | none => true)
+
+/-- The checker's `checkPinnedQ` (over `ℚ`, in `Defs`) is `checkPinned`. -/
+theorem checkPinnedQ_eq (f : Formula) (low high : Option ℚ) (d : ℕ) (box : Array (Interval ℚ)) :
+    checkPinnedQ f low high d box = checkPinned f low high d box :=
+  by simp only [checkPinnedQ, checkPinned, checkSideQ_eq]; rfl
 
 /-- **If the check passes, every value in the box is within the limits.** -/
 theorem holds_of_checkPinned {f : Formula} {low high : Option ℚ} {d : ℕ}

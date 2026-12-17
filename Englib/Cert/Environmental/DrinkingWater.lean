@@ -7,7 +7,7 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Cert.Core.DesignCode
-public import Englib.Environmental.DrinkingWater
+public import Englib.Environmental.DrinkingWater.Defs
 
 /-!
 # Drinking water certificates (JSON)
@@ -28,7 +28,8 @@ measured, in mg/L, and claims that it respects every clause that applies to it o
 
 ## Main statements
 
-* `Cert.VerifiedDrinkingWater.complies`: the sample complies with the transcribed clauses.
+* `Cert.VerifiedDrinkingWater.complies` (in `Englib.Cert.Environmental.DrinkingWater.Meaning`): the
+  sample complies with the transcribed clauses.
 
 ## Tags
 
@@ -76,11 +77,6 @@ structure VerifiedDrinkingWater where
   /-- **Proof** of the check. -/
   ok : regulation.Check sample
 
-/-- **The sample complies** with every transcribed clause that applies to it. -/
-theorem VerifiedDrinkingWater.complies (V : VerifiedDrinkingWater) :
-    V.regulation.rule.Complies V.sample :=
-  Regulation.complies V.ok
-
 /-- Read a parameter. -/
 def parseParameter : String → Except String Parameter
   | "nitrate" => pure .nitrate
@@ -117,7 +113,7 @@ def verifyDrinkingWater (c : DrinkingWaterLit) : Except String VerifiedDrinkingW
         {DrinkingWater.regulations.map (·.name)})"
   unless 19000101 ≤ c.date ∧ c.date ≤ 99991231 do throw "date: expected yyyymmdd"
   if c.measured.size = 0 then throw "measured: no concentration given"
-  let mut conc : List (Parameter × ℚ) := []
+  let mut conc : List (Parameter × Rat) := []
   for m in c.measured do
     let p ← parseParameter m.parameter
     if m.value.den = 0 then throw s!"{m.parameter}: zero denominator"

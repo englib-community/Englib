@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Table.TwoInputs.Defs
+public import Englib.Core.ListChain
 public import Englib.Core.Table
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Constructions
@@ -54,6 +55,8 @@ table, bilinear interpolation, grid, chart, lookup, data
 
 @[expose] public section
 
+universe u
+
 namespace Englib
 
 namespace Table2
@@ -65,6 +68,11 @@ def Sorted (rows : Rows) : Prop :=
   rows.IsChain (fun p q => p.1 < q.1) ∧ ∀ r ∈ rows, Table.Sorted r.2
 
 instance (rows : Rows) : Decidable (Sorted rows) := by unfold Sorted; infer_instance
+
+/-- The checker's `SortedQ` (over `ℚ`, in `Defs`, written by hand) is `Sorted`. -/
+theorem SortedQ_eq (rows : Rows) : SortedQ rows = Sorted rows := by
+  simp only [SortedQ, Sorted, Table.SortedQ_eq,
+    propext (isChainB_iff (fun p q : ℚ × List (ℚ × ℚ) => p.1 < q.1) rows)]
 
 /-- The straight line from `u` at `y0` to `v` at `y1`, at `t`. -/
 def blend (u v : F) (y0 y1 : ℚ) (t : F) : F := u + (v - u) * (t - y0) / (y1 - y0)
@@ -81,6 +89,16 @@ def interp : Rows → F → F → F
     if y ≤ q.1 then blend (Table.interp p.2 x) (Table.interp q.2 x) p.1 q.1 y
     else interp (q :: rest) x y
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `interpQ` (over `ℚ`, in `Defs`) is `interp`. -/
+theorem interpQ_eq (a0 : Rows) (a1 : ℚ) (a2 : ℚ) :
+    interpQ a0 a1 a2 = interp a0 a1 a2 := by
+  fun_induction interpQ a0 a1 a2 <;>
+    simp +zetaDelta only [interpQ, interp, blendQ_eq, Englib.Table.interpQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- A lowest value on `[xa, xb] × [a, b]`: between two rows, the line between their lowest values,
 read at `a` and at `b`. -/
 def rangeLo : Rows → F → F → F → F → F
@@ -93,6 +111,17 @@ def rangeLo : Rows → F → F → F → F → F
     else if q.1 ≤ a then rangeLo (q :: rest) xa xb a b
     else min (min (blend lp lq p.1 q.1 a) lq) (rangeLo (q :: rest) xa xb q.1 b)
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `rangeLoQ` (over `ℚ`, in `Defs`) is `rangeLo`. -/
+theorem rangeLoQ_eq (a0 : Rows) (a1 : ℚ) (a2 : ℚ) (a3 : ℚ) (a4 : ℚ) :
+    rangeLoQ a0 a1 a2 a3 a4 = rangeLo a0 a1 a2 a3 a4 := by
+  fun_induction rangeLoQ a0 a1 a2 a3 a4 <;>
+    simp +zetaDelta only [rangeLoQ, rangeLo, blendQ_eq, Englib.Table.rangeLoQ_eq, Rat.cast_id,
+      *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- A highest value on `[xa, xb] × [a, b]`: between two rows, the line between their highest
 values, read at `a` and at `b`. -/
 def rangeHi : Rows → F → F → F → F → F
@@ -104,6 +133,17 @@ def rangeHi : Rows → F → F → F → F → F
     if b ≤ q.1 then max (blend hp hq p.1 q.1 a) (blend hp hq p.1 q.1 b)
     else if q.1 ≤ a then rangeHi (q :: rest) xa xb a b
     else max (max (blend hp hq p.1 q.1 a) hq) (rangeHi (q :: rest) xa xb q.1 b)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `rangeHiQ` (over `ℚ`, in `Defs`) is `rangeHi`. -/
+theorem rangeHiQ_eq (a0 : Rows) (a1 : ℚ) (a2 : ℚ) (a3 : ℚ) (a4 : ℚ) :
+    rangeHiQ a0 a1 a2 a3 a4 = rangeHi a0 a1 a2 a3 a4 := by
+  fun_induction rangeHiQ a0 a1 a2 a3 a4 <;>
+    simp +zetaDelta only [rangeHiQ, rangeHi, blendQ_eq, Englib.Table.rangeHiQ_eq, Rat.cast_id,
+      *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 lemma blend_right (u v : F) (y0 y1 : ℚ) (h : y0 ≠ y1) : blend u v y0 y1 (y1 : F) = v := by
   have : (y1 : F) - y0 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (Ne.symm h))
@@ -291,6 +331,16 @@ def interpG (g : List (ℚ × ℚ) → F) : Rows → F → F
   | [p], _ => g p.2
   | p :: q :: rest, y =>
     if y ≤ q.1 then blend (g p.2) (g q.2) p.1 q.1 y else interpG g (q :: rest) y
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `interpGQ` (over `ℚ`, in `Defs`) is `interpG`. -/
+theorem interpGQ_eq (g : List (ℚ × ℚ) → ℚ) (a0 : Rows) (a1 : ℚ) :
+    interpGQ g a0 a1 = interpG g a0 a1 := by
+  fun_induction interpGQ g a0 a1 <;>
+    simp +zetaDelta only [interpGQ, interpG, blendQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 omit [IsStrictOrderedRing F] in
 lemma interp_eq (x : F) : ∀ (rows : Rows) (y : F),

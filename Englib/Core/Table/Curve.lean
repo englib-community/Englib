@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Table.Curve.Defs
+public import Englib.Core.ListChain
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Topology.Algebra.Order.Field
@@ -61,24 +63,31 @@ table, cubic Hermite interpolation, spline, Bernstein polynomial, blossom, data
 
 @[expose] public section
 
+universe u
+
 namespace Englib
 
 namespace Curve
 
 variable {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
 
-/-- A point of a curve table: position `x`, value `y`, slope `d`. -/
-abbrev Pt := ℚ × ℚ × ℚ
-
 /-- The `x` of the points increase strictly. -/
 def Sorted (pts : List Pt) : Prop := pts.IsChain fun p q => p.1 < q.1
 
 instance (pts : List Pt) : Decidable (Sorted pts) := by unfold Sorted; infer_instance
 
+/-- The checker's `SortedQ` (over `ℚ`, in `Defs`, written by hand) is `Sorted`. -/
+theorem SortedQ_eq (pts : List Pt) : SortedQ pts = Sorted pts :=
+  propext (isChainB_iff (fun p q : Pt => p.1 < q.1) pts)
+
 /-- A cubic in Bernstein form with control values `c₀ … c₃`, at `s` (`s` from 0 to 1 runs
 along the piece). -/
 def bern (c0 c1 c2 c3 s : F) : F :=
   c0 * (1 - s) ^ 3 + 3 * c1 * s * (1 - s) ^ 2 + 3 * c2 * s ^ 2 * (1 - s) + c3 * s ^ 3
+
+/-- The checker's `bernQ` (over `ℚ`, in `Defs`) is `bern`. -/
+theorem bernQ_eq (c0 c1 c2 c3 s : ℚ) :
+    bernQ c0 c1 c2 c3 s = bern c0 c1 c2 c3 s := rfl
 
 /-- The blossom of the cubic: `bern c s = blossom c s s s`, and the control values of the part of
 the cubic between `s = a` and `s = b` are `blossom` at `(a, a, a)`, `(a, a, b)`, `(a, b, b)` and
@@ -88,20 +97,23 @@ def blossom (c0 c1 c2 c3 a b c : F) : F :=
     c1 * (a * (1 - b) * (1 - c) + (1 - a) * b * (1 - c) + (1 - a) * (1 - b) * c) +
     c2 * (a * b * (1 - c) + a * (1 - b) * c + (1 - a) * b * c) + c3 * a * b * c
 
-/-- The control values of the piece from `p` to `q`, as fractions. -/
-def c0 (p : Pt) : ℚ := p.2.1
-/-- Second control value: the value at `p` moved along its slope by a third of the piece. -/
-def c1 (p q : Pt) : ℚ := p.2.1 + (q.1 - p.1) * p.2.2 / 3
-/-- Third control value: the value at `q` moved back along its slope by a third of the piece. -/
-def c2 (p q : Pt) : ℚ := q.2.1 - (q.1 - p.1) * q.2.2 / 3
-/-- Last control value: the value at `q`. -/
-def c3 (q : Pt) : ℚ := q.2.1
+/-- The checker's `blossomQ` (over `ℚ`, in `Defs`) is `blossom`. -/
+theorem blossomQ_eq (c0 c1 c2 c3 a b c : ℚ) :
+    blossomQ c0 c1 c2 c3 a b c = blossom c0 c1 c2 c3 a b c := rfl
 
 /-- Where `t` is along the piece from `p` to `q` (0 at `p`, 1 at `q`). -/
 def frac (p q : Pt) (t : F) : F := (t - p.1) / (q.1 - p.1)
 
+/-- The checker's `fracQ` (over `ℚ`, in `Defs`) is `frac`. -/
+theorem fracQ_eq (p q : Pt) (t : ℚ) :
+    fracQ p q t = frac p q t := rfl
+
 /-- The piece of curve from `p` to `q`, at `t`. -/
 def seg (p q : Pt) (t : F) : F := bern (c0 p : F) (c1 p q) (c2 p q) (c3 q) (frac p q t)
+
+/-- The checker's `segQ` (over `ℚ`, in `Defs`) is `seg`. -/
+theorem segQ_eq (p q : Pt) (t : ℚ) :
+    segQ p q t = seg p q t := by simp only [segQ, seg, bernQ_eq, fracQ_eq]; rfl
 
 /-- A control value of the part `[a, b]` of the piece, at the blossom arguments chosen by
 `i` (0 to 3 copies of `b`). -/
@@ -114,19 +126,41 @@ def part (p q : Pt) (a b : F) (i : ℕ) : F :=
   | 2 => blossom (c0 p : F) (c1 p q) (c2 p q) (c3 q) sa sb sb
   | _ => blossom (c0 p : F) (c1 p q) (c2 p q) (c3 q) sb sb sb
 
+/-- The checker's `partQ` (over `ℚ`, in `Defs`) is `part`. -/
+theorem partQ_eq (p q : Pt) (a b : ℚ) (i : ℕ) :
+    partQ p q a b i = part p q a b i := by simp only [partQ, part, blossomQ_eq, fracQ_eq]; rfl
+
 /-- Lowest control value of the part `[a, b]` of the piece: the piece is never lower there. -/
 def segLo (p q : Pt) (a b : F) : F :=
   min (min (part p q a b 0) (part p q a b 1)) (min (part p q a b 2) (part p q a b 3))
 
+/-- The checker's `segLoQ` (over `ℚ`, in `Defs`) is `segLo`. -/
+theorem segLoQ_eq (p q : Pt) (a b : ℚ) :
+    segLoQ p q a b = segLo p q a b := by simp only [segLoQ, segLo, partQ_eq]
+
 /-- Highest control value of the part `[a, b]` of the piece: the piece is never higher there. -/
 def segHi (p q : Pt) (a b : F) : F :=
   max (max (part p q a b 0) (part p q a b 1)) (max (part p q a b 2) (part p q a b 3))
+
+/-- The checker's `segHiQ` (over `ℚ`, in `Defs`) is `segHi`. -/
+theorem segHiQ_eq (p q : Pt) (a b : ℚ) :
+    segHiQ p q a b = segHi p q a b := by simp only [segHiQ, segHi, partQ_eq]
 
 /-- The value of the curve table at `t`. -/
 def interp : List Pt → F → F
   | [], _ => 0
   | [p], _ => p.2.1
   | p :: q :: rest, t => if t ≤ q.1 then seg p q t else interp (q :: rest) t
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `interpQ` (over `ℚ`, in `Defs`) is `interp`. -/
+theorem interpQ_eq (a0 : List Pt) (a1 : ℚ) :
+    interpQ a0 a1 = interp a0 a1 := by
+  fun_induction interpQ a0 a1 <;>
+    simp +zetaDelta only [interpQ, interp, segQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 /-- A lower bound of the value on `[a, b]`. -/
 def rangeLo : List Pt → F → F → F
@@ -137,6 +171,16 @@ def rangeLo : List Pt → F → F → F
     else if q.1 ≤ a then rangeLo (q :: rest) a b
     else min (segLo p q a q.1) (rangeLo (q :: rest) q.1 b)
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `rangeLoQ` (over `ℚ`, in `Defs`) is `rangeLo`. -/
+theorem rangeLoQ_eq (a0 : List Pt) (a1 : ℚ) (a2 : ℚ) :
+    rangeLoQ a0 a1 a2 = rangeLo a0 a1 a2 := by
+  fun_induction rangeLoQ a0 a1 a2 <;>
+    simp +zetaDelta only [rangeLoQ, rangeLo, segLoQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- An upper bound of the value on `[a, b]`. -/
 def rangeHi : List Pt → F → F → F
   | [], _, _ => 0
@@ -145,6 +189,16 @@ def rangeHi : List Pt → F → F → F
     if b ≤ q.1 then segHi p q a b
     else if q.1 ≤ a then rangeHi (q :: rest) a b
     else max (segHi p q a q.1) (rangeHi (q :: rest) q.1 b)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `rangeHiQ` (over `ℚ`, in `Defs`) is `rangeHi`. -/
+theorem rangeHiQ_eq (a0 : List Pt) (a1 : ℚ) (a2 : ℚ) :
+    rangeHiQ a0 a1 a2 = rangeHi a0 a1 a2 := by
+  fun_induction rangeHiQ a0 a1 a2 <;>
+    simp +zetaDelta only [rangeHiQ, rangeHi, segHiQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 omit [LinearOrder F] [IsStrictOrderedRing F] in
 /-- Moving the cubic's variable to the part from `a` to `b`: the same cubic, with the part's
@@ -262,32 +316,16 @@ theorem mem_range : ∀ (pts : List Pt), Sorted pts → ∀ {a b t : F}, a ≤ t
         have hr := mem_range (q :: rest) hs' (a := (q.1 : F)) (b := b) ht hb
         exact ⟨(min_le_right _ _).trans hr.1, hr.2.trans (le_max_right _ _)⟩
 
-/-- The table covers `[a, b]`: its first `x` is at most `a`, its last `x` at least `b`. -/
-def covers (pts : List Pt) (a b : ℚ) : Bool :=
-  match pts.head?, pts.getLast? with
-  | some p, some q => decide (p.1 ≤ a ∧ b ≤ q.1)
-  | _, _ => false
-
 /-! ### Slopes -/
-
-/-- The three slopes of the control polygon of the piece from `p` to `q`; the slope of the piece
-is always an average of them. -/
-def dj (p q : Pt) (j : ℕ) : ℚ :=
-  match j with
-  | 0 => 3 * (c1 p q - c0 p) / (q.1 - p.1)
-  | 1 => 3 * (c2 p q - c1 p q) / (q.1 - p.1)
-  | _ => 3 * (c3 q - c2 p q) / (q.1 - p.1)
-
-/-- Lowest slope bound of the piece. -/
-def dLo (p q : Pt) : ℚ := min (dj p q 0) (min (dj p q 1) (dj p q 2))
-
-/-- Highest slope bound of the piece. -/
-def dHi (p q : Pt) : ℚ := max (dj p q 0) (max (dj p q 1) (dj p q 2))
 
 /-- The quadratic blossom of the control-polygon slopes: an average of them when `a` and `b` are
 between 0 and 1. -/
 def qb (e0 e1 e2 a b : F) : F :=
   e0 * (1 - a) * (1 - b) + e1 * (a * (1 - b) + (1 - a) * b) + e2 * a * b
+
+/-- The checker's `qbQ` (over `ℚ`, in `Defs`) is `qb`. -/
+theorem qbQ_eq (e0 e1 e2 a b : ℚ) :
+    qbQ e0 e1 e2 a b = qb e0 e1 e2 a b := rfl
 
 lemma qb_between (e0 e1 e2 : F) {a b : F} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b)
     (hb1 : b ≤ 1) :
@@ -388,11 +426,23 @@ of `t`; 0 when `a = b`. -/
 def pe (p q : Pt) (a b : F) (j : ℕ) : F :=
   if a = b then 0 else 3 * (part p q a b (j + 1) - part p q a b j) / (b - a)
 
+/-- The checker's `peQ` (over `ℚ`, in `Defs`) is `pe`. -/
+theorem peQ_eq (p q : Pt) (a b : ℚ) (j : ℕ) :
+    peQ p q a b j = pe p q a b j := by simp only [peQ, pe, partQ_eq]
+
 /-- Lowest control slope of the part `[a, b]` of a piece. -/
 def pLo (p q : Pt) (a b : F) : F := min (pe p q a b 0) (min (pe p q a b 1) (pe p q a b 2))
 
+/-- The checker's `pLoQ` (over `ℚ`, in `Defs`) is `pLo`. -/
+theorem pLoQ_eq (p q : Pt) (a b : ℚ) :
+    pLoQ p q a b = pLo p q a b := by simp only [pLoQ, pLo, peQ_eq]
+
 /-- Highest control slope of the part `[a, b]` of a piece. -/
 def pHi (p q : Pt) (a b : F) : F := max (pe p q a b 0) (max (pe p q a b 1) (pe p q a b 2))
+
+/-- The checker's `pHiQ` (over `ℚ`, in `Defs`) is `pHi`. -/
+theorem pHiQ_eq (p q : Pt) (a b : ℚ) :
+    pHiQ p q a b = pHi p q a b := by simp only [pHiQ, pHi, peQ_eq]
 
 /-- **On a part `[a, b]` of a piece, the value rises by between `pLo` and `pHi` per unit.** -/
 lemma part_sub (p q : Pt) (hpq : p.1 < q.1) {a b u v : F} (hau : a ≤ u) (huv : u ≤ v)
@@ -447,6 +497,16 @@ def sLo : List Pt → F → F → F
     else min (pLo p q a q.1) (sLo (q :: rest) q.1 b)
   | _, _, _ => 0
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `sLoQ` (over `ℚ`, in `Defs`) is `sLo`. -/
+theorem sLoQ_eq (a0 : List Pt) (a1 : ℚ) (a2 : ℚ) :
+    sLoQ a0 a1 a2 = sLo a0 a1 a2 := by
+  fun_induction sLoQ a0 a1 a2 <;>
+    simp +zetaDelta only [sLoQ, sLo, pLoQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- An upper bound of the slope of the table on `[a, b]`. -/
 def sHi : List Pt → F → F → F
   | p :: q :: rest, a, b =>
@@ -454,6 +514,16 @@ def sHi : List Pt → F → F → F
     else if q.1 ≤ a then sHi (q :: rest) a b
     else max (pHi p q a q.1) (sHi (q :: rest) q.1 b)
   | _, _, _ => 0
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+/-- The checker's `sHiQ` (over `ℚ`, in `Defs`) is `sHi`. -/
+theorem sHiQ_eq (a0 : List Pt) (a1 : ℚ) (a2 : ℚ) :
+    sHiQ a0 a1 a2 = sHi a0 a1 a2 := by
+  fun_induction sHiQ a0 a1 a2 <;>
+    simp +zetaDelta only [sHiQ, sHi, pHiQ_eq, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 /-- **On `[a, b]`, the value rises by between `sLo` and `sHi` per unit.** -/
 theorem chord_on : ∀ (pts : List Pt), Sorted pts → ∀ {a b u v : F}, a ≤ u → u ≤ v → v ≤ b →
@@ -524,6 +594,11 @@ def SlopesIn (m M : ℚ) (pts : List Pt) : Prop :=
 
 instance (m M : ℚ) (pts : List Pt) : Decidable (SlopesIn m M pts) := by
   unfold SlopesIn; infer_instance
+
+/-- The checker's `SlopesInQ` (over `ℚ`, in `Defs`, written by hand) is `SlopesIn`. -/
+theorem SlopesInQ_eq (m M : ℚ) (pts : List Pt) : SlopesInQ m M pts = SlopesIn m M pts := by
+  simp only [SlopesInQ, SlopesIn]
+  exact propext (isChainB_iff _ pts)
 
 /-- **Inside the table, the value rises by between `m` and `M` per unit**, when every piece's
 slope bounds lie between `m` and `M`. -/

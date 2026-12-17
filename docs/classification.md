@@ -26,7 +26,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 27 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 38 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 44 |
-| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 27 |
+| 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 29 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 26 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 22 |
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 31 |
@@ -198,13 +198,13 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401101 Air pollution modelling and control | `Environmental.AirQuality`, `Environmental.BoxModel`, `Environmental.BoxModel.Defs`, `Environmental.Combustion`, `Environmental.Combustion.Defs`, `Environmental.Plume` |
+| 401101 Air pollution modelling and control | `Environmental.AirQuality`, `Environmental.AirQuality.Defs`, `Environmental.BoxModel`, `Environmental.BoxModel.Defs`, `Environmental.Combustion`, `Environmental.Combustion.Defs`, `Environmental.Plume` |
 | 401102 Environmentally sustainable engineering | `Environmental.EnergyPayback`, `Environmental.EnergyPayback.Defs`, `Environmental.Runoff`, `Environmental.Runoff.Defs` |
 | 401103 Global and planetary environmental engineering | `Environmental.PlanetBalance`, `Environmental.PlanetBalance.Defs` |
 | 401104 Health and ecological risk assessment | `Environmental.CancerRisk`, `Environmental.CancerRisk.Defs`, `Environmental.HazardQuotient`, `Environmental.HazardQuotient.Defs` |
 | 401105 Life cycle assessment and industrial ecology | `Environmental.LifeCycle` |
 | 401106 Waste management, reduction, reuse and recycling | `Environmental.CarbonNitrogen`, `Environmental.CarbonNitrogen.Defs`, `Environmental.Landfill`, `Environmental.Landfill.Defs`, `Environmental.Recycling`, `Environmental.Recycling.Defs` |
-| 401199 Environmental engineering not elsewhere classified | `Environmental.DrinkingWater`, `Environmental.LakeBalance`, `Environmental.LakeBalance.Defs`, `Environmental.River` |
+| 401199 Environmental engineering not elsewhere classified | `Environmental.DrinkingWater`, `Environmental.DrinkingWater.Defs`, `Environmental.LakeBalance`, `Environmental.LakeBalance.Defs`, `Environmental.River` |
 
 ## 4012 Fluid mechanics and thermal engineering
 

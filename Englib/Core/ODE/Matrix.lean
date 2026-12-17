@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.ODE.Matrix.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.ODE.Path
 
 /-!
@@ -39,6 +41,16 @@ ordinary differential equation, change of coordinates, logarithmic norm, interva
 -/
 
 @[expose] public section
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
 
 open Set
 
@@ -105,6 +117,10 @@ largest size of `A i j + A j i` (`0` for `j = i`). -/
 def push (lo hi : Fin n → Fin n → ℚ) (i j : Fin n) : ℚ :=
   if j = i then 0 else max |lo i j + lo j i| |hi i j + hi j i|
 
+/-- The checker's `pushQ` (over `ℚ`, in `Defs`) is `push`. -/
+theorem pushQ_eq (lo hi : Fin n → Fin n → ℚ) (i j : Fin n) :
+    pushQ lo hi i j = push lo hi i j := by simp only [pushQ, push, Rat.abs_eq_abs]
+
 lemma push_comm (lo hi : Fin n → Fin n → ℚ) (i j : Fin n) : push lo hi i j = push lo hi j i := by
   unfold push
   by_cases h : j = i
@@ -113,6 +129,10 @@ lemma push_comm (lo hi : Fin n → Fin n → ℚ) (i j : Fin n) : push lo hi i j
 
 /-- How fast value `i` can move away: the high end of `A i i` plus half the pushes. -/
 def rateOf (lo hi : Fin n → Fin n → ℚ) (i : Fin n) : ℚ := hi i i + (∑ j, push lo hi i j) / 2
+
+/-- The checker's `rateOfQ` (over `ℚ`, in `Defs`) is `rateOf`. -/
+theorem rateOfQ_eq (lo hi : Fin n → Fin n → ℚ) (i : Fin n) :
+    rateOfQ lo hi i = rateOf lo hi i := by simp only [rateOfQ, rateOf, pushQ_eq, Fin.sum_ofFn]
 
 /-- **A matrix `A` with entries in the ranges `lo`, `hi` pushes `g` outwards by at most
 `μ |g|²`**, when every `rateOf` is at most `μ`. -/
@@ -259,6 +279,10 @@ def rateMax (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array
 /-- Entry `i` of the defect in the new coordinates is at most `∑ₖ |Q i k| εₖ`, when the defect
 of equation `k` is at most `εₖ`. -/
 def defIn (Q : Fin n → Fin n → ℚ) (εv : Fin n → ℚ) (i : Fin n) : ℚ := ∑ k, |Q i k| * εv k
+
+/-- The checker's `defInQ` (over `ℚ`, in `Defs`) is `defIn`. -/
+theorem defInQ_eq (Q : Fin n → Fin n → ℚ) (εv : Fin n → ℚ) (i : Fin n) :
+    defInQ Q εv i = defIn Q εv i := by simp only [defInQ, defIn, Fin.sum_ofFn, Rat.abs_eq_abs]
 
 /-- The checks of one step in new coordinates: start error `δ > 0` and end error `e` (as lengths in
 the new coordinates); defect `εv k` of each equation `k`, and `η`, their length in the new
@@ -453,6 +477,10 @@ theorem step_boundM {fs : Fin n → Formula} {P Q : Fin n → Fin n → ℚ} (hi
 /-- The matrix that turns old coordinates into new ones: `C = Q' P`. -/
 def change (P Q' : Fin n → Fin n → ℚ) (r j : Fin n) : ℚ := ∑ k, Q' r k * P k j
 
+/-- The checker's `changeQ` (over `ℚ`, in `Defs`) is `change`. -/
+theorem changeQ_eq (P Q' : Fin n → Fin n → ℚ) (r j : Fin n) :
+    changeQ P Q' r j = change P Q' r j := by simp only [changeQ, change, Fin.sum_ofFn]
+
 lemma mv_change (P Q' : Fin n → Fin n → ℚ) (z : Fin n → ℝ) :
     mv (change P Q') z = mv Q' (mv P z) := by
   funext r
@@ -464,6 +492,10 @@ lemma mv_change (P Q' : Fin n → Fin n → ℚ) (z : Fin n → ℝ) :
 
 /-- `Cᵀ C`: how `C` stretches lengths (`|C w|² = wᵀ (Cᵀ C) w`). -/
 def gram (C : Fin n → Fin n → ℚ) (i j : Fin n) : ℚ := ∑ r, C r i * C r j
+
+/-- The checker's `gramQ` (over `ℚ`, in `Defs`) is `gram`. -/
+theorem gramQ_eq (C : Fin n → Fin n → ℚ) (i j : Fin n) :
+    gramQ C i j = gram C i j := by simp only [gramQ, gram, Fin.sum_ofFn]
 
 /-- The check where the coordinates change, after a step: the error `f`, a length in the old
 coordinates `(P, Q)`, becomes at most `e` in the new ones `(P', Q')`. One of three ways:

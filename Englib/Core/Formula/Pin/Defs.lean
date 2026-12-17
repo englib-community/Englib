@@ -40,3 +40,78 @@ def logOf : Formula → Formula
 end Formula
 
 end Englib
+
+namespace Englib
+
+namespace Formula
+
+/-- Input `k` moves `f` only up (`up`) or only down on the box: by the sign of the slope range
+of `f`, or else, for a positive formula, by the sign of the slope range of its logarithm
+`logOf f` (in which products are sums, so their parts no longer hide each other).
+Over `Rat`, the model's `dirOk` (`dirOkQ_eq`). -/
+def dirOkQ (up : Bool) (f : Formula) (box : Array (Interval Rat)) (k : Nat) : Bool :=
+  (match slopeQ box k f with
+    | some S => if up then decide (0 ≤ S.lo) else decide (S.hi ≤ 0)
+    | none => false) ||
+  ((encloseQ box (logOf f)).isSome &&
+    match slopeQ box k (logOf f) with
+    | some S => if up then decide (0 ≤ S.lo) else decide (S.hi ≤ 0)
+    | none => false)
+
+/-- Pin input `k` of `b` if `f` only rises or only falls in input `k` on the box `box0`
+(`dirOk`). Over `Rat`, the model's `pinAt` (`pinAtQ_eq`). -/
+def pinAtQ (toMin : Bool) (f : Formula) (box0 : Array (Interval Rat)) (k : Nat)
+    (b : Array (Interval Rat)) : Array (Interval Rat) :=
+  if hk : k < b.size then
+    if dirOkQ true f box0 k then
+      b.set k (Interval.constQ (pinVal toMin true (box0.getD k ⟨0, 0⟩))) hk
+    else if dirOkQ false f box0 k then
+      b.set k (Interval.constQ (pinVal toMin false (box0.getD k ⟨0, 0⟩))) hk
+    else b
+  else b
+
+/-- Pin the inputs in the list, one after the other (slopes always computed on `box0`).
+Over `Rat`, the model's `pinAll` (`pinAllQ_eq`). -/
+def pinAllQ (toMin : Bool) (f : Formula) (box0 : Array (Interval Rat)) :
+    List Nat → Array (Interval Rat) → Array (Interval Rat)
+  | [], b => b
+  | k :: ks, b => pinAllQ toMin f box0 ks (pinAtQ toMin f box0 k b)
+
+/-- **The pinned box**: every input in which `f` keeps one slope sign on `box`, pinned at the end
+where `f` is lowest (`toMin`) or highest. Over `Rat`, the model's `pinEnd` (`pinEndQ_eq`). -/
+def pinEndQ (toMin : Bool) (f : Formula) (box : Array (Interval Rat)) : Array (Interval Rat) :=
+  pinAllQ toMin f box (List.range box.size) box
+
+/-- The check of one limit on a box, from the best range: the limit `lim` is below the range
+(`toMin`) or above it. Over `Rat`, the model's `sideOk` (`sideOkQ_eq`). -/
+def sideOkQ (toMin : Bool) (f : Formula) (lim : Rat) (box : Array (Interval Rat)) : Bool :=
+  match encloseBestQ box f with
+  | some I => if toMin then decide (lim ≤ I.lo) else decide (I.hi ≤ lim)
+  | none => false
+
+/-- The check of one limit, cutting the pinned box in two at most `d` times deep.
+Over `Rat`, the model's `checkSide` (`checkSideQ_eq`). -/
+def checkSideQ (toMin : Bool) (f : Formula) (lim : Rat) : Nat → Array (Interval Rat) → Bool
+  | 0, box => sideOkQ toMin f lim (pinEndQ toMin f box)
+  | d + 1, box =>
+    let b := pinEndQ toMin f box
+    sideOkQ toMin f lim b ||
+      (if h : splitIndexQ f b < b.size then
+        checkSideQ toMin f lim d (b.set (splitIndexQ f b) (halves b[splitIndexQ f b]).1 h) &&
+          checkSideQ toMin f lim d (b.set (splitIndexQ f b) (halves b[splitIndexQ f b]).2 h)
+      else false)
+
+/-- **The check with pinning**: each given limit is checked on its own, with inputs pinned and
+the box cut at most `d` times deep. Over `Rat`, the model's `checkPinned` (`checkPinnedQ_eq`). -/
+def checkPinnedQ (f : Formula) (low high : Option Rat) (d : Nat) (box : Array
+    (Interval Rat)) : Bool :=
+  (match low with
+    | some l => checkSideQ true f l d box
+    | none => true) &&
+  (match high with
+    | some u => checkSideQ false f u d box
+    | none => true)
+
+end Formula
+
+end Englib

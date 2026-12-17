@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Formula.Uncertainty.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Formula.MeanValue
 public import Mathlib.Probability.Moments.Variance
 
@@ -73,6 +75,10 @@ open Formula MeasureTheory ProbabilityTheory Finset
 
 /-- The largest size of a number in the interval: `max |lo| |hi|`. -/
 def absMax (S : Interval ℚ) : ℚ := max |S.lo| |S.hi|
+
+/-- The checker's `absMaxQ` (over `ℚ`, in `Defs`) is `absMax`. -/
+theorem absMaxQ_eq (S : Interval ℚ) :
+    absMaxQ S = absMax S := by simp only [absMaxQ, absMax, Rat.abs_eq_abs]
 
 lemma abs_le_absMax {σ : ℝ} {S : Interval ℚ} (h : Interval.Mem σ (toR S)) :
     |σ| ≤ (absMax S : ℝ) := by

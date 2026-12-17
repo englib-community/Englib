@@ -90,7 +90,13 @@ public import Englib.Cert.Control.Sector
 public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.SmallGain
 public import Englib.Cert.Core.Credibility
+public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Lyapunov
+public import Englib.Cert.Core.Equations.Root
+public import Englib.Cert.Core.Equations.Systems
+public import Englib.Cert.Core.Formula.Cases
+public import Englib.Cert.Core.Formula.Robust
+public import Englib.Cert.Core.Formula.Uncertainty
 public import Englib.Cert.Core.Linear.SparseSystem
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Electrical.Cable.VoltageDrop
@@ -110,9 +116,11 @@ public import Englib.Cert.Electronics.LogicLevels
 public import Englib.Cert.Electronics.LoopLoad
 public import Englib.Cert.Electronics.SolarEfficiency
 public import Englib.Cert.Electronics.SwitchingPower
+public import Englib.Cert.Environmental.AirQuality
 public import Englib.Cert.Environmental.BoxModel
 public import Englib.Cert.Environmental.CancerRisk
 public import Englib.Cert.Environmental.CarbonNitrogen
+public import Englib.Cert.Environmental.DrinkingWater
 public import Englib.Cert.Environmental.EnergyPayback
 public import Englib.Cert.Environmental.FuelCo2
 public import Englib.Cert.Environmental.LakeBalance
@@ -363,7 +371,13 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ControlSlidingMode.kinds,
   Englib.Cert.Kinds.ControlSmallGain.kinds,
   Englib.Cert.Kinds.CoreCredibility.kinds,
+  Englib.Cert.Kinds.CoreDesignCode.kinds,
   Englib.Cert.Kinds.CoreDynamicsLyapunov.kinds,
+  Englib.Cert.Kinds.CoreEquationsRoot.kinds,
+  Englib.Cert.Kinds.CoreEquations.kinds,
+  Englib.Cert.Kinds.CoreFormulaCases.kinds,
+  Englib.Cert.Kinds.CoreRobust.kinds,
+  Englib.Cert.Kinds.CoreFormulaUncertainty.kinds,
   Englib.Cert.Kinds.CoreSparseSystem.kinds,
   Englib.Cert.Kinds.CoreNeuralNet.kinds,
   Englib.Cert.Kinds.ElectricalCableVoltageDrop.kinds,
@@ -383,9 +397,11 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ElectronicsLoopLoad.kinds,
   Englib.Cert.Kinds.ElectronicsSolarEfficiency.kinds,
   Englib.Cert.Kinds.ElectronicsSwitchingPower.kinds,
+  Englib.Cert.Kinds.EnvironmentalAirQuality.kinds,
   Englib.Cert.Kinds.EnvironmentalBoxModel.kinds,
   Englib.Cert.Kinds.EnvironmentalCancerRisk.kinds,
   Englib.Cert.Kinds.EnvironmentalCarbonNitrogen.kinds,
+  Englib.Cert.Kinds.EnvironmentalDrinkingWater.kinds,
   Englib.Cert.Kinds.EnvironmentalEnergyPayback.kinds,
   Englib.Cert.Kinds.EnvironmentalFuelCo2.kinds,
   Englib.Cert.Kinds.EnvironmentalLakeBalance.kinds,

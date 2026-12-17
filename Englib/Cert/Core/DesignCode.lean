@@ -43,7 +43,8 @@ review that copy. The verdict always says so.
 
 ## Main statements
 
-* `Cert.VerifiedDesignCode.complies`: **every case with inputs in their ranges complies with the
+* `Cert.VerifiedDesignCode.complies` (in `Englib.Cert.Core.DesignCode.Meaning`): **every case with
+  inputs in their ranges complies with the
   rule as transcribed**.
 
 ## Tags
@@ -98,7 +99,7 @@ structure DesignCodeLit where
   deriving FromJson, ToJson
 
 /-- A checked `demand ≤ capacity`. -/
-structure DesignCheck (box : Array (Interval ℚ)) where
+structure DesignCheck (box : Array (Interval Rat)) where
   /-- Name. -/
   name : String
   /-- Clause. -/
@@ -116,38 +117,16 @@ structure DesignCheck (box : Array (Interval ℚ)) where
   /-- **Proof**: with the lower limit 0. -/
   hlow : V.low = some 0
 
-/-- **For every input in range, the demand is at most the capacity.** -/
-theorem DesignCheck.holds {box : Array (Interval ℚ)} (c : DesignCheck box) {x : ℕ → ℝ}
-    (hx : Formula.InBox box x) : c.demand.eval x ≤ c.capacity.eval x := by
-  have := (c.V.holds (by rw [c.hbox]; exact hx)).1 0 (by rw [c.hlow]; rfl)
-  rw [c.hf] at this
-  simp only [Formula.eval, Rat.cast_zero] at this
-  linarith
-
 /-- A checked certificate. -/
 structure VerifiedDesignCode where
   /-- The code (the clause is filled in for each check). -/
   ref : RuleRef
   /-- Ranges of the inputs. -/
-  box : Array (Interval ℚ)
+  box : Array (Interval Rat)
   /-- Names of the inputs. -/
   names : Array String
   /-- The checks. -/
   checks : List (DesignCheck box)
-
-/-- The rule as transcribed: one requirement per check, on the cases with inputs in range. -/
-noncomputable def VerifiedDesignCode.rule (V : VerifiedDesignCode) : Rule (ℕ → ℝ) :=
-  ⟨V.checks.map fun c => ⟨{ V.ref with clause := c.clause }, Formula.InBox V.box,
-    fun x => c.demand.eval x ≤ c.capacity.eval x⟩⟩
-
-/-- **Every case with inputs in their ranges complies with the rule as transcribed.** This says
-nothing about whether the transcription is faithful, or whether the rule applies. -/
-theorem VerifiedDesignCode.complies (V : VerifiedDesignCode) (x : ℕ → ℝ) :
-    V.rule.Complies x := by
-  intro r hr ha
-  simp only [VerifiedDesignCode.rule, List.mem_map] at hr
-  obtain ⟨c, -, rfl⟩ := hr
-  exact c.holds ha
 
 /-- Read a jurisdiction: an ISO 3166 code, `"EU"` or `"none"`. -/
 def parseJurisdiction (s : String) : Except String Jurisdiction :=
@@ -165,14 +144,14 @@ def parseForce (s : String) : Except String LegalForce :=
   else throw s!"rule.force: expected \"binding\", \"recommendation\" or \"standard\", got \"{s}\""
 
 /-- Check one `demand ≤ capacity` with the robust checker. -/
-def verifyDesignCheck (box : Array (Interval ℚ)) (depth : ℕ) (c : DesignCheckLit) :
+def verifyDesignCheck (box : Array (Interval Rat)) (depth : Nat) (c : DesignCheckLit) :
     Except String (DesignCheck box) := do
   let dem ← parseFormula c.demand
   let cap ← parseFormula c.capacity
   let f := Formula.sub cap dem
-  let I := Formula.enclose box f
-  if h : (Formula.checkPinned f (some 0) none depth box ||
-      Formula.checkSplitMV f (some 0) none depth box) = true then
+  let I := Formula.encloseQ box f
+  if h : (Formula.checkPinnedQ f (some 0) none depth box ||
+      Formula.checkSplitMVQ f (some 0) none depth box) = true then
     pure ⟨c.name, c.clause, dem, cap, ⟨f, box, some 0, none, depth, I, h⟩, rfl, rfl, rfl⟩
   else
     match I with
@@ -195,7 +174,7 @@ def verifyDesignCode (c : DesignCodeLit) : Except String VerifiedDesignCode := d
   if c.checks.isEmpty then throw "checks: give at least one"
   let depth := c.split.getD 12
   if maxSplit < depth then throw s!"split: at most {maxSplit}"
-  let box : Array (Interval ℚ) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
+  let box : Array (Interval Rat) := c.inputs.map fun inp => ⟨inp.lo.toRat, inp.hi.toRat⟩
   let mut checks : List (DesignCheck box) := []
   for ch in c.checks do
     if ch.clause.trimAscii.isEmpty then throw s!"check \"{ch.name}\": the clause is needed"

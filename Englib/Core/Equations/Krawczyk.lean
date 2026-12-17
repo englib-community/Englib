@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Equations.Krawczyk.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Formula.MeanValue
 public import Englib.Core.ODE.Coord
 public import Mathlib.Topology.MetricSpace.Contracting
@@ -64,6 +66,53 @@ namespace Englib
 
 namespace Krawczyk
 
+namespace System
+
+variable {sys}
+
+end System
+
+end Krawczyk
+
+end Englib
+
+namespace Englib
+
+namespace Krawczyk
+
+open Formula
+
+namespace System
+
+variable {n : Nat} (sys : System n)
+
+variable {sys}
+variable {S : Fin n → Fin n → Interval Rat} {Fc : Fin n → Interval Rat}
+
+end System
+
+end Krawczyk
+
+end Englib
+
+namespace Englib
+
+namespace Krawczyk
+
+namespace System
+
+variable {sys}
+
+end System
+
+end Krawczyk
+
+end Englib
+
+namespace Englib
+
+namespace Krawczyk
+
 open Formula
 
 /-! ### Sums of ranges -/
@@ -72,6 +121,21 @@ open Formula
 def isum : (n : ℕ) → (Fin n → Interval ℚ) → Interval ℚ
   | 0, _ => Interval.const 0
   | n + 1, I => Interval.add (I 0) (isum n fun j => I j.succ)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `isumQ` (over `ℚ`, in `Defs`) is `isum`. -/
+theorem isumQ_eq (n : ℕ) (a1 : (Fin n → Interval ℚ)) :
+    isumQ n a1 = isum n a1 := by
+  fun_induction isumQ n a1 <;>
+    simp +zetaDelta only [isumQ, isum, Englib.Interval.constQ_eq, Englib.Interval.addQ_eq,
+      (by ext; simp only [Englib.Interval.constQ_eq] : Englib.Interval.constQ =
+        Englib.Interval.const),
+      (by ext; simp only [Englib.Interval.addQ_eq] : Englib.Interval.addQ = Englib.Interval.add),
+      Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 /-- **A sum of numbers in their ranges lies in the range of the sum.** -/
 theorem mem_isum : ∀ (n : ℕ) (I : Fin n → Interval ℚ) (a : Fin n → ℝ),
@@ -83,6 +147,10 @@ theorem mem_isum : ∀ (n : ℕ) (I : Fin n → Interval ℚ) (a : Fin n → ℝ
 
 /-- The largest size of a number in the range `I`. -/
 def mag (I : Interval ℚ) : ℚ := max |I.lo| |I.hi|
+
+/-- The checker's `magQ` (over `ℚ`, in `Defs`) is `mag`. -/
+theorem magQ_eq (I : Interval ℚ) :
+    magQ I = mag I := by simp only [magQ, mag, Rat.abs_eq_abs]
 
 lemma abs_le_mag {x : ℝ} {I : Interval ℚ} (h : Interval.Mem x (toR I)) : |x| ≤ (mag I : ℝ) := by
   obtain ⟨h1, h2⟩ := h
@@ -112,11 +180,6 @@ lemma maxOf_nonneg (n : ℕ) (r : Fin n → ℚ) : 0 ≤ maxOf n r := (le_maxOf_
 lemma le_maxOf (n : ℕ) (r : Fin n → ℚ) (i : Fin n) : r i ≤ maxOf n r :=
   (le_maxOf_aux r _).2 i (List.mem_finRange i)
 
-/-- `o` is `some J` (a test with exact fractions). -/
-def isSomeEq : Option (Interval ℚ) → Interval ℚ → Bool
-  | some I, J => decide (I.lo = J.lo) && decide (I.hi = J.hi)
-  | none, _ => false
-
 lemma eq_of_isSomeEq {o : Option (Interval ℚ)} {J : Interval ℚ} (h : isSomeEq o J = true) :
     o = some J := by
   cases o with
@@ -127,44 +190,37 @@ lemma eq_of_isSomeEq {o : Option (Interval ℚ)} {J : Interval ℚ} (h : isSomeE
 
 /-! ### The system -/
 
-/-- A system of `n` equations `F i = 0` in the unknowns `0 … n − 1`. `box` gives the ranges of
-the unknowns (its first `n` entries) and of the parameters (the others). `c` is the program's
-approximate solution, and `Y` an approximate inverse of the slope matrix at `c` (any matrix may be
-given: a poor one makes the test fail, never pass wrongly). -/
-structure System (n : ℕ) where
-  /-- The equations: `F i = 0`. -/
-  F : Fin n → Formula
-  /-- Ranges of the unknowns, then of the parameters. -/
-  box : Array (Interval ℚ)
-  /-- The approximate solution. -/
-  c : Fin n → ℚ
-  /-- An approximate inverse of the slope matrix at `c`. -/
-  Y : Fin n → Fin n → ℚ
-
 namespace System
 
 variable {n : ℕ} (sys : System n)
 
-/-- The range of unknown `i`. -/
-def X (i : Fin n) : Interval ℚ := sys.box.getD i ⟨0, 0⟩
-
 /-- The box with every unknown fixed at its guess `c` (parameters keep their ranges). -/
 def cbox : Array (Interval ℚ) :=
   sys.box.mapIdx fun i I => if h : i < n then Interval.const (sys.c ⟨i, h⟩) else I
+
+/-- The checker's `cboxQ` (over `ℚ`, in `Defs`) is `cbox`. -/
+theorem cboxQ_eq :
+    cboxQ sys = cbox sys := by simp only [cboxQ, cbox, Englib.Interval.constQ_eq]
 
 /-- The table `M = I − Y S`, from a table `S` of slope ranges. -/
 def M (S : Fin n → Fin n → Interval ℚ) (i j : Fin n) : Interval ℚ :=
   Interval.sub (Interval.const (if i = j then 1 else 0))
     (isum n fun k => Interval.mul (Interval.const (sys.Y i k)) (S k j))
 
-/-- The width of the range of unknown `i`. Each unknown is measured in units of this width, so
-the test does not depend on the units of the unknowns (metres, cubic metres per second, ...). -/
-def wd (i : Fin n) : ℚ := (sys.X i).hi - (sys.X i).lo
+/-- The checker's `MQ` (over `ℚ`, in `Defs`) is `M`. -/
+theorem MQ_eq (S : Fin n → Fin n → Interval ℚ) (i j : Fin n) :
+    MQ sys S i j = M sys S i j := by
+  simp only [MQ, M, isumQ_eq, Englib.Interval.constQ_eq, Englib.Interval.subQ_eq,
+      Englib.Interval.mulQ_eq]
 
 /-- The contraction factor: the largest row sum of `|M|`, with each unknown measured in units of
 the width of its range. -/
 def q (S : Fin n → Fin n → Interval ℚ) : ℚ :=
   maxOf n fun i => (∑ j, mag (sys.M S i j) * sys.wd j) / sys.wd i
+
+/-- The checker's `qQ` (over `ℚ`, in `Defs`) is `q`. -/
+theorem qQ_eq (S : Fin n → Fin n → Interval ℚ) :
+    qQ sys S = q sys S := by simp only [qQ, q, magQ_eq, MQ_eq, Fin.sum_ofFn]
 
 /-- The Krawczyk range of unknown `i`: `c − Y F(c) + M (X − c)`, from the ranges `Fc` of the
 rows of `Y F` at `c` (each row is bounded as one formula, `combo`, so that the parameters' effects
@@ -173,6 +229,12 @@ def K (S : Fin n → Fin n → Interval ℚ) (Fc : Fin n → Interval ℚ) (i : 
   Interval.add
     (Interval.sub (Interval.const (sys.c i)) (Fc i))
     (isum n fun j => Interval.mul (sys.M S i j) (Interval.sub (sys.X j) (Interval.const (sys.c j))))
+
+/-- The checker's `KQ` (over `ℚ`, in `Defs`) is `K`. -/
+theorem KQ_eq (S : Fin n → Fin n → Interval ℚ) (Fc : Fin n → Interval ℚ) (i : Fin n) :
+    KQ sys S Fc i = K sys S Fc i := by
+  simp only [KQ, K, isumQ_eq, MQ_eq, Englib.Interval.constQ_eq, Englib.Interval.addQ_eq,
+      Englib.Interval.subQ_eq, Englib.Interval.mulQ_eq]
 
 /-- The test, for given tables `S` (slopes) and `Fc` (values at `c`): they must be what the
 formulas give, `c` must lie in the box, the contraction factor must be below 1, and every range
@@ -188,6 +250,12 @@ def checkWith (S : Fin n → Fin n → Interval ℚ) (Fc : Fin n → Interval �
       decide (0 < sys.wd i)) &&
     decide (sys.q S < 1)
 
+/-- The checker's `checkWithQ` (over `ℚ`, in `Defs`) is `checkWith`. -/
+theorem checkWithQ_eq (S : Fin n → Fin n → Interval ℚ) (Fc : Fin n → Interval ℚ) :
+    checkWithQ sys S Fc = checkWith sys S Fc := by
+  simp only [checkWithQ, checkWith, qQ_eq, cboxQ_eq, KQ_eq, Englib.Formula.slopeQ_eq,
+      Englib.Formula.encloseBestQ_eq]
+
 /-- The test: computes the slope table and the values at `c` once, then runs `checkWith`. -/
 def check : Bool :=
   let Sa := Array.ofFn fun i : Fin n => Array.ofFn fun j : Fin n =>
@@ -195,6 +263,12 @@ def check : Bool :=
   let Fa := Array.ofFn fun i : Fin n =>
     (encloseBest sys.cbox (combo (sys.Y i) sys.F)).getD ⟨1, 0⟩
   sys.checkWith (fun i j => (Sa.getD i #[]).getD j ⟨1, 0⟩) (fun i => Fa.getD i ⟨1, 0⟩)
+
+/-- The checker's `checkQ` (over `ℚ`, in `Defs`) is `check`. -/
+theorem checkQ_eq :
+    checkQ sys = check sys := by
+  simp only [checkQ, check, cboxQ_eq, checkWithQ_eq, Englib.Formula.slopeQ_eq,
+      Englib.Formula.encloseBestQ_eq]
 
 /-- The tables found by `check`. -/
 lemma exists_of_check (h : sys.check = true) :

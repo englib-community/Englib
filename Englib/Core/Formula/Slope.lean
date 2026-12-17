@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Formula.Slope.Defs
+public import Englib.Core.ListChain
 public import Englib.Core.Formula.Derivative
 
 /-!
@@ -59,8 +60,16 @@ namespace Formula
 /-- Range of `sin` on `A` (as for the formula `sin`). -/
 def sinRange (A : Interval ℚ) : Interval ℚ := sinI A
 
+/-- The checker's `sinRangeQ` (over `ℚ`, in `Defs`) is `sinRange`. -/
+theorem sinRangeQ_eq (A : Interval ℚ) :
+    sinRangeQ A = sinRange A := by simp only [sinRangeQ, sinRange, Englib.Formula.sinIQ_eq]
+
 /-- Range of `cos` on `A` (as for the formula `cos`). -/
 def cosRange (A : Interval ℚ) : Interval ℚ := cosI A
+
+/-- The checker's `cosRangeQ` (over `ℚ`, in `Defs`) is `cosRange`. -/
+theorem cosRangeQ_eq (A : Interval ℚ) :
+    cosRangeQ A = cosRange A := by simp only [cosRangeQ, cosRange, Englib.Formula.cosIQ_eq]
 
 lemma mem_sinRange {y : ℝ} {A : Interval ℚ} (hy : Interval.Mem y (toR A)) :
     Interval.Mem (Real.sin y) (toR (sinRange A)) := by
@@ -84,12 +93,23 @@ def tableSlope (pts : List (ℚ × ℚ)) (A : Interval ℚ) : Option (Interval �
     some ⟨slopeMin pts, slopeMax pts⟩
   else none
 
+/-- The checker's `tableSlopeQ` (over `ℚ`, in `Defs`) is `tableSlope`. -/
+theorem tableSlopeQ_eq (pts : List (ℚ × ℚ)) (A : Interval ℚ) :
+    tableSlopeQ pts A = tableSlope pts A :=
+  by simp only [tableSlopeQ, tableSlope, Englib.Table.SortedQ_eq, Englib.Table.SlopesInQ_eq]
+
 /-- Slope range of a curve table on `A`: from the control values of the parts of its pieces
 that `A` meets, so it gets tight when `A` is small. -/
 def curveSlope (pts : List Curve.Pt) (A : Interval ℚ) : Option (Interval ℚ) :=
   if Curve.Sorted pts ∧ Curve.sLo pts A.lo A.hi ≤ Curve.sHi pts A.lo A.hi then
     some ⟨Curve.sLo pts A.lo A.hi, Curve.sHi pts A.lo A.hi⟩
   else none
+
+/-- The checker's `curveSlopeQ` (over `ℚ`, in `Defs`) is `curveSlope`. -/
+theorem curveSlopeQ_eq (pts : List Curve.Pt) (A : Interval ℚ) :
+    curveSlopeQ pts A = curveSlope pts A := by
+  simp only [curveSlopeQ, curveSlope, Englib.Curve.SortedQ_eq, Englib.Curve.sLoQ_eq,
+      Englib.Curve.sHiQ_eq]
 
 /-- The range of slopes along `x` of every row of a two-input table on `A` (`none` if a row has
 none). -/
@@ -101,6 +121,16 @@ def xSlopeOf : Table2.Rows → Interval ℚ → Option (Interval ℚ)
     | some D, some E => some ⟨min D.lo E.lo, max D.hi E.hi⟩
     | _, _ => none
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `xSlopeOfQ` (over `ℚ`, in `Defs`) is `xSlopeOf`. -/
+theorem xSlopeOfQ_eq (a0 : Table2.Rows) (a1 : Interval ℚ) :
+    xSlopeOfQ a0 a1 = xSlopeOf a0 a1 := by
+  fun_induction xSlopeOfQ a0 a1 <;>
+    simp_all [xSlopeOfQ, xSlopeOf, tableSlopeQ_eq,
+      (by ext; simp only [tableSlopeQ_eq] : tableSlopeQ = tableSlope), Rat.cast_id]
+
 /-- A guess for the lowest slope along `y` between two neighbouring rows, for `x` in `A`. -/
 def yGuessLo (A : Interval ℚ) : Table2.Rows → ℚ
   | [p, q] => (Table.rangeLo q.2 A.lo A.hi - Table.rangeHi p.2 A.lo A.hi) / (q.1 - p.1)
@@ -109,6 +139,21 @@ def yGuessLo (A : Interval ℚ) : Table2.Rows → ℚ
       (yGuessLo A (q :: r :: rest))
   | _ => 0
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `yGuessLoQ` (over `ℚ`, in `Defs`) is `yGuessLo`. -/
+theorem yGuessLoQ_eq (A : Interval ℚ) (a0 : Table2.Rows) :
+    yGuessLoQ A a0 = yGuessLo A a0 := by
+  fun_induction yGuessLoQ A a0 <;>
+    simp +zetaDelta only [yGuessLoQ, yGuessLo, Englib.Table.rangeLoQ_eq, Englib.Table.rangeHiQ_eq,
+      (by ext; simp only [Englib.Table.rangeLoQ_eq] : Englib.Table.rangeLoQ =
+        Englib.Table.rangeLo),
+      (by ext; simp only [Englib.Table.rangeHiQ_eq] : Englib.Table.rangeHiQ =
+        Englib.Table.rangeHi), Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- A guess for the highest slope along `y` between two neighbouring rows, for `x` in `A`. -/
 def yGuessHi (A : Interval ℚ) : Table2.Rows → ℚ
   | [p, q] => (Table.rangeHi q.2 A.lo A.hi - Table.rangeLo p.2 A.lo A.hi) / (q.1 - p.1)
@@ -116,6 +161,21 @@ def yGuessHi (A : Interval ℚ) : Table2.Rows → ℚ
     max ((Table.rangeHi q.2 A.lo A.hi - Table.rangeLo p.2 A.lo A.hi) / (q.1 - p.1))
       (yGuessHi A (q :: r :: rest))
   | _ => 0
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `yGuessHiQ` (over `ℚ`, in `Defs`) is `yGuessHi`. -/
+theorem yGuessHiQ_eq (A : Interval ℚ) (a0 : Table2.Rows) :
+    yGuessHiQ A a0 = yGuessHi A a0 := by
+  fun_induction yGuessHiQ A a0 <;>
+    simp +zetaDelta only [yGuessHiQ, yGuessHi, Englib.Table.rangeLoQ_eq, Englib.Table.rangeHiQ_eq,
+      (by ext; simp only [Englib.Table.rangeLoQ_eq] : Englib.Table.rangeLoQ =
+        Englib.Table.rangeLo),
+      (by ext; simp only [Englib.Table.rangeHiQ_eq] : Englib.Table.rangeHiQ =
+        Englib.Table.rangeHi), Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 /-- Between any two neighbouring rows, for `x` in `A`, the value rises by between `m` and `M`
 per unit of `y` (checked from the ranges of the rows). -/
@@ -126,6 +186,12 @@ def YSlopesIn (m M : ℚ) (A : Interval ℚ) (rows : Table2.Rows) : Prop :=
 
 instance (m M : ℚ) (A : Interval ℚ) (rows : Table2.Rows) : Decidable (YSlopesIn m M A rows) := by
   unfold YSlopesIn; infer_instance
+
+/-- The checker's `YSlopesInQ` (over `ℚ`, in `Defs`, written by hand) is `YSlopesIn`. -/
+theorem YSlopesInQ_eq (m M : ℚ) (A : Interval ℚ) (rows : Table2.Rows) :
+    YSlopesInQ m M A rows = YSlopesIn m M A rows := by
+  simp only [YSlopesInQ, YSlopesIn, Table.rangeLoQ_eq, Table.rangeHiQ_eq]
+  exact propext (isChainB_iff _ rows)
 
 /-- Slope range of a two-input table read at `(a, b)`, with `a` in `A` (slope `Sa`) and `b` in
 `B` (slope `Sb`): `Rx · Sa + Ry · Sb`, with `Rx` the slopes along `x` of the rows and `Ry` the
@@ -138,6 +204,12 @@ def table2Slope (rows : Table2.Rows) (A B Sa Sb : Interval ℚ) : Option (Interv
         (Interval.mul ⟨yGuessLo A rows, yGuessHi A rows⟩ Sb))
     | none => none
   else none
+
+/-- The checker's `table2SlopeQ` (over `ℚ`, in `Defs`) is `table2Slope`. -/
+theorem table2SlopeQ_eq (rows : Table2.Rows) (A B Sa Sb : Interval ℚ) :
+    table2SlopeQ rows A B Sa Sb = table2Slope rows A B Sa Sb := by
+  simp only [table2SlopeQ, table2Slope, yGuessLoQ_eq, yGuessHiQ_eq, xSlopeOfQ_eq, YSlopesInQ_eq,
+      Englib.Interval.addQ_eq, Englib.Interval.mulQ_eq, Englib.Table2.SortedQ_eq]; rfl
 
 /-- Slope range of a two-input curve table read at `(a, b)`, with `a` in `A` (slope `Sa`) and
 `b` in `B` (slope `Sb`): `Rx · Sa + Ry · Sb`, with `Rx` the slopes along `x` and `Ry` the slopes
@@ -152,6 +224,13 @@ def curve2Slope (rows : Curve2.Rows) (A B Sa Sb : Interval ℚ) : Option (Interv
       (Interval.mul ⟨Curve2.ysLo rows A.lo A.hi B.lo B.hi, Curve2.ysHi rows A.lo A.hi B.lo B.hi⟩
         Sb))
   else none
+
+/-- The checker's `curve2SlopeQ` (over `ℚ`, in `Defs`) is `curve2Slope`. -/
+theorem curve2SlopeQ_eq (rows : Curve2.Rows) (A B Sa Sb : Interval ℚ) :
+    curve2SlopeQ rows A B Sa Sb = curve2Slope rows A B Sa Sb := by
+  simp only [curve2SlopeQ, curve2Slope, Englib.Interval.addQ_eq, Englib.Interval.mulQ_eq,
+      Englib.Curve2.SortedQ_eq, Englib.Curve2.xsLoQ_eq, Englib.Curve2.xsHiQ_eq,
+      Englib.Curve2.ysLoQ_eq, Englib.Curve2.ysHiQ_eq]
 
 /-- A range of slopes of a formula in input `k` on the box. -/
 def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval ℚ)
@@ -253,6 +332,36 @@ def slope (box : Array (Interval ℚ)) (k : ℕ) : Formula → Option (Interval 
         | none => none
       | none => none
     | _, _ => none
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `slopeQ` (over `ℚ`, in `Defs`) is `slope`. -/
+theorem slopeQ_eq (box : Array (Interval ℚ)) (k : ℕ) (a0 : Formula) :
+    slopeQ box k a0 = slope box k a0 := by
+  fun_induction slopeQ box k a0 <;>
+    simp_all [slopeQ, slope, sinRangeQ_eq, cosRangeQ_eq, tableSlopeQ_eq, curveSlopeQ_eq,
+      table2SlopeQ_eq, curve2SlopeQ_eq, Englib.Formula.powIQ_eq, Englib.Formula.divIQ_eq,
+      Englib.Formula.expIQ_eq, Englib.Formula.encloseQ_eq, Englib.Interval.constQ_eq,
+      Englib.Interval.addQ_eq, Englib.Interval.negQ_eq, Englib.Interval.subQ_eq,
+      Englib.Interval.mulQ_eq, (by ext; simp only [sinRangeQ_eq] : sinRangeQ = sinRange),
+      (by ext; simp only [cosRangeQ_eq] : cosRangeQ = cosRange),
+      (by ext; simp only [tableSlopeQ_eq] : tableSlopeQ = tableSlope),
+      (by ext; simp only [curveSlopeQ_eq] : curveSlopeQ = curveSlope),
+      (by ext; simp only [table2SlopeQ_eq] : table2SlopeQ = table2Slope),
+      (by ext; simp only [curve2SlopeQ_eq] : curve2SlopeQ = curve2Slope),
+      (by ext; simp only [Englib.Formula.powIQ_eq] : Englib.Formula.powIQ = Englib.Formula.powI),
+      (by ext; simp only [Englib.Formula.divIQ_eq] : Englib.Formula.divIQ = Englib.Formula.divI),
+      (by ext; simp only [Englib.Formula.expIQ_eq] : Englib.Formula.expIQ = Englib.Formula.expI),
+      (by ext; simp only [Englib.Formula.encloseQ_eq] : Englib.Formula.encloseQ =
+        Englib.Formula.enclose),
+      (by ext; simp only [Englib.Interval.constQ_eq] : Englib.Interval.constQ =
+        Englib.Interval.const),
+      (by ext; simp only [Englib.Interval.addQ_eq] : Englib.Interval.addQ = Englib.Interval.add),
+      (by ext; simp only [Englib.Interval.negQ_eq] : Englib.Interval.negQ = Englib.Interval.neg),
+      (by ext; simp only [Englib.Interval.subQ_eq] : Englib.Interval.subQ = Englib.Interval.sub),
+      (by ext; simp only [Englib.Interval.mulQ_eq] : Englib.Interval.mulQ = Englib.Interval.mul),
+      Rat.cast_id]
 
 /-- The mean value theorem with ranges: if `φ` has a derivative in `D` at every point of `A`, then
 between two points of `A` it changes by `d` times the change of its argument, with `d` in `D`. -/
@@ -875,9 +984,18 @@ def slopeSignOk (f : Formula) (k : ℕ) (up : Bool) (box : Array (Interval ℚ))
     | some _, some J => signOk up J
     | _, _ => false)
 
+/-- The checker's `slopeSignOkQ` (over `ℚ`, in `Defs`) is `slopeSignOk`. -/
+theorem slopeSignOkQ_eq (f : Formula) (k : ℕ) (up : Bool) (box : Array (Interval ℚ)) :
+    slopeSignOkQ f k up box = slopeSignOk f k up box :=
+  by simp only [slopeSignOkQ, slopeSignOk, slopeQ_eq, Englib.Formula.encloseQ_eq]; rfl
+
 /-- Width of the slope range of `f` in input `k` on a box (`none` when there is none). -/
 def slopeWidth (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) : Option ℚ :=
   (slope box k f).map fun S => S.hi - S.lo
+
+/-- The checker's `slopeWidthQ` (over `ℚ`, in `Defs`) is `slopeWidth`. -/
+theorem slopeWidthQ_eq (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) :
+    slopeWidthQ f k box = slopeWidth f k box := by simp only [slopeWidthQ, slopeWidth, slopeQ_eq]
 
 /-- Score of cutting input `i` in two: the larger width of the slope range on the two halves. -/
 def cutScore (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) (i : ℕ) : Option ℚ :=
@@ -889,6 +1007,11 @@ def cutScore (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) (i : ℕ) : Op
       | _, _ => none
     else none
   | none => none
+
+/-- The checker's `cutScoreQ` (over `ℚ`, in `Defs`) is `cutScore`. -/
+theorem cutScoreQ_eq (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) (i : ℕ) :
+    cutScoreQ f k box i = cutScore f k box i :=
+  by simp only [cutScoreQ, cutScore, slopeWidthQ_eq]; rfl
 
 /-- The input to cut: the one whose cut narrows the slope range most (the widest range when no
 cut gives a range). Any choice is sound. -/
@@ -902,6 +1025,10 @@ def cutIndex (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) : ℕ :=
   | some (i, _) => i
   | none => widest box
 
+/-- The checker's `cutIndexQ` (over `ℚ`, in `Defs`) is `cutIndex`. -/
+theorem cutIndexQ_eq (f : Formula) (k : ℕ) (box : Array (Interval ℚ)) :
+    cutIndexQ f k box = cutIndex f k box := by simp only [cutIndexQ, cutIndex, cutScoreQ_eq]; rfl
+
 /-- Check the sign of the slope on the box; if that fails, cut the widest range in two and check
 both halves, up to `d` levels deep (at most `2ᵈ` pieces). -/
 def monoSplit (f : Formula) (k : ℕ) (up : Bool) : ℕ → Array (Interval ℚ) → Bool
@@ -912,6 +1039,17 @@ def monoSplit (f : Formula) (k : ℕ) (up : Bool) : ℕ → Array (Interval ℚ)
         monoSplit f k up d (box.set (cutIndex f k box) (halves box[cutIndex f k box]).1 h) &&
           monoSplit f k up d (box.set (cutIndex f k box) (halves box[cutIndex f k box]).2 h)
       else false)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `monoSplitQ` (over `ℚ`, in `Defs`) is `monoSplit`. -/
+theorem monoSplitQ_eq (f : Formula) (k : ℕ) (up : Bool) (a0 : ℕ) (a1 : Array (Interval ℚ)) :
+    monoSplitQ f k up a0 a1 = monoSplit f k up a0 a1 := by
+  fun_induction monoSplitQ f k up a0 a1 <;>
+    simp_all [monoSplitQ, monoSplit, slopeSignOkQ_eq, cutIndexQ_eq,
+      (by ext; simp only [slopeSignOkQ_eq] : slopeSignOkQ = slopeSignOk),
+      (by ext; simp only [cutIndexQ_eq] : cutIndexQ = cutIndex), Rat.cast_id]
 
 /-- `a` is below `b` when rising, above it when falling. -/
 def Before (up : Bool) (a b : ℝ) : Prop := if up then a < b else b < a

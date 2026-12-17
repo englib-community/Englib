@@ -53,6 +53,41 @@ def inBoxQ (box : Array (Interval Rat)) (l : List Rat) : Bool :=
   (List.range box.size).all fun k =>
     (box.getD k ⟨0, 0⟩).lo ≤ l.getD k 0 && l.getD k 0 ≤ (box.getD k ⟨0, 0⟩).hi
 
+/-- The list without repeats, keeping the last copy of each value (as Mathlib's `List.dedup`). -/
+def dedupQ : List Rat → List Rat
+  | [] => []
+  | a :: l => if (dedupQ l).contains a then dedupQ l else a :: dedupQ l
+
+/-- Every choice of one entry from each list (as Mathlib's `List.sections`). -/
+def sectionsQ : List (List Rat) → List (List Rat)
+  | [] => [[]]
+  | l :: L => (sectionsQ L).flatMap fun s => l.map fun a => a :: s
+
+/-- `reps` over `Rat`, without Mathlib (`repsQ_eq`). -/
+def repsQ (E : List Rat) : List Rat := dedupQ (E ++ E.flatMap fun a => E.map fun b => (a + b) / 2)
+
+/-- `grid` over `Rat`, without Mathlib (`gridQ_eq`). -/
+def gridQ (box : Array (Interval Rat)) (cases : List (List Cond)) : List (List Rat) :=
+  sectionsQ ((List.range box.size).map fun k => repsQ (ends box cases k))
+
+/-- `count` over `Rat`, without Mathlib (`countQ_eq`). -/
+def countQ (cases : List (List Cond)) (l : List Rat) : Nat :=
+  ((List.finRange cases.length).filter fun i => appliesQ cases[i] l).length
+
+end CaseTable
+
+end Englib
+
+namespace Englib
+
+namespace CaseTable
+
+/-- **The check**: every condition is on an input of the box, and exactly one case applies at
+every point of the grid in the box. Over `Rat`, the model's `partitionOk` (`partitionOkQ_eq`). -/
+def partitionOkQ (box : Array (Interval Rat)) (cases : List (List Cond)) : Bool :=
+  (cases.all fun cs => cs.all fun c => c.input < box.size) &&
+    (gridQ box cases).all fun l => !inBoxQ box l || countQ cases l == 1
+
 end CaseTable
 
 end Englib

@@ -22,3 +22,16 @@ open CaseTable in
 example : partitionOk #[⟨0, 2⟩] [[⟨0, none, some (1, false)⟩], [⟨0, some (1, true), none⟩]] ∧
     partitionOk #[⟨0, 2⟩] [[⟨0, none, some (1, true)⟩], [⟨0, some (1, true), none⟩]] = false := by
   decide +kernel
+
+/-! ## The checker's copies, without Mathlib -/
+
+/-- `isChainB` tests that neighbours are related: `1 < 2 < 3` is increasing, `1, 3, 2` is not. -/
+example : isChainB (fun a b : ℕ => decide (a < b)) [1, 2, 3] = true ∧
+    isChainB (fun a b : ℕ => decide (a < b)) [1, 3, 2] = false := by
+  decide +kernel
+
+open CaseTable in
+/-- The checker's `partitionOkQ` agrees with `partitionOk` on the two tables above. -/
+example : partitionOkQ #[⟨0, 2⟩] [[⟨0, none, some (1, false)⟩], [⟨0, some (1, true), none⟩]] ∧
+    partitionOkQ #[⟨0, 2⟩] [[⟨0, none, some (1, true)⟩], [⟨0, some (1, true), none⟩]] = false := by
+  decide +kernel
