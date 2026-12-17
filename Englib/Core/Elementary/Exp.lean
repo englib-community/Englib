@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Elementary.Exp.Defs
+public import Englib.Core.Elementary.Factorial
 public import Englib.Core.Elementary.RatAbs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -75,12 +76,6 @@ def taylor (r : ℚ) : ℚ := ∑ i ∈ range terms, r ^ i / i.factorial
 
 /-- Remainder bound `|r|ⁿ (n + 1) / (n! n)`. -/
 def remainder (r : ℚ) : ℚ := |r| ^ terms * ((terms.succ : ℚ) / (terms.factorial * terms))
-
-/-- The checker's `fact` is `Nat.factorial`. -/
-theorem fact_eq (n : ℕ) : fact n = n.factorial := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [fact, Nat.factorial, ih]
 
 /-- The checker's `taylorQ` (over `ℚ`, in `Defs`) is `taylor`. -/
 theorem taylorQ_eq (r : ℚ) : taylorQ r = taylor r := by

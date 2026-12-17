@@ -20,12 +20,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 28 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 26 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 26 |
-| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 51 |
+| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 53 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 23 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 42 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 27 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 38 |
-| 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 43 |
+| 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 44 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 27 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 26 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 22 |
@@ -34,7 +34,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 22 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 37 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 23 |
-| 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 45 |
+| 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 46 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 28 |
 | 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 24 |
 | 3302 Building | `Englib/Building/` | 8 of 8 | 27 |
@@ -112,7 +112,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400507 Fire safety engineering | `Civil.Fire.SteelHeating` |
 | 400508 Infrastructure engineering and asset management | `Civil.Asset.Depreciation` |
 | 400509 Structural dynamics | `Civil.Dynamics.Spectrum` |
-| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Cable.Cable.Defs`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Space`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Mesh`, `Civil.Truss.Statics`, `Civil.Truss.Strength` |
+| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Cable.Cable.Defs`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Space`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Boundary.Defs`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Mesh`, `Civil.Truss.Mesh.Defs`, `Civil.Truss.Statics`, `Civil.Truss.Strength` |
 | 400511 Timber engineering | `Civil.Timber.Joist`, `Civil.Timber.Joist.Defs` |
 | 400512 Transport engineering | `Civil.Traffic.Flow` |
 | 400513 Water resources engineering | `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydraulic.HeadLossLaw.Defs`, `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydrology.Reservoir` |
@@ -190,7 +190,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401002 Engineering education | `Practice.Grading` |
 | 401003 Engineering practice | `Practice.Estimate`, `Practice.Margin`, `Practice.Margin.Defs` |
 | 401004 Humanitarian engineering | `Practice.WaterSupply` |
-| 401005 Risk engineering | `Practice.Assembly`, `Practice.Assembly.Defs`, `Practice.Availability`, `Practice.Availability.Defs`, `Practice.Budget`, `Practice.Budget.Defs`, `Practice.CalibrationChain`, `Practice.Contingency`, `Practice.Contingency.Defs`, `Practice.Derating`, `Practice.Derating.Defs`, `Practice.EndOfLife`, `Practice.EndOfLife.Defs`, `Practice.FMEA`, `Practice.FMEA.Defs`, `Practice.FaultSpread`, `Practice.FaultSpread.Defs`, `Practice.MixUps`, `Practice.OperatingRange`, `Practice.OperatingRange.Defs`, `Practice.Requirements`, `Practice.Risk`, `Practice.SinglePoints`, `Practice.SinglePoints.Defs`, `Practice.SpannerSwing`, `Practice.Spares`, `Practice.Testability`, `Practice.Testability.Defs`, `Practice.ToolRoom`, `Practice.ToolRoom.Defs`, `Practice.TradeOff`, `Practice.TradeOff.Defs`, `Practice.UncertaintyBudget`, `Practice.UncertaintyBudget.Defs` |
+| 401005 Risk engineering | `Practice.Assembly`, `Practice.Assembly.Defs`, `Practice.Availability`, `Practice.Availability.Defs`, `Practice.Budget`, `Practice.Budget.Defs`, `Practice.CalibrationChain`, `Practice.Contingency`, `Practice.Contingency.Defs`, `Practice.Derating`, `Practice.Derating.Defs`, `Practice.EndOfLife`, `Practice.EndOfLife.Defs`, `Practice.FMEA`, `Practice.FMEA.Defs`, `Practice.FaultSpread`, `Practice.FaultSpread.Defs`, `Practice.MixUps`, `Practice.OperatingRange`, `Practice.OperatingRange.Defs`, `Practice.Requirements`, `Practice.Risk`, `Practice.SinglePoints`, `Practice.SinglePoints.Defs`, `Practice.SpannerSwing`, `Practice.Spares`, `Practice.Spares.Defs`, `Practice.Testability`, `Practice.Testability.Defs`, `Practice.ToolRoom`, `Practice.ToolRoom.Defs`, `Practice.TradeOff`, `Practice.TradeOff.Defs`, `Practice.UncertaintyBudget`, `Practice.UncertaintyBudget.Defs` |
 | 401006 Systems engineering | `Practice.Decision`, `Practice.Pareto` |
 | 401099 Engineering practice and education not elsewhere classified | `Practice.Rounding` |
 
@@ -323,7 +323,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401903 Hydrometallurgy | `Resources.Washing`, `Resources.Washing.Defs` |
 | 401904 Mineral processing/beneficiation | `Resources.Mining.Balance` |
 | 401905 Mining engineering | `Resources.Mining.Cutoff`, `Resources.Mining.Cutoff.Defs` |
-| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.Containment.Defs`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreCooling.Defs`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.CriticalitySafety.Defs`, `Resources.Nuclear.Decay`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.DoseLimits.Defs`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.Guide22`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Multiplication.Defs`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PressureEquipment.Defs`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.SteamGenerator.Defs`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Validation.Defs`, `Resources.Nuclear.Xenon` |
+| 401906 Nuclear engineering (incl. fuel enrichment and waste processing and storage) | `Resources.Nuclear.Containment`, `Resources.Nuclear.Containment.Defs`, `Resources.Nuclear.ContainmentTests`, `Resources.Nuclear.CoreCooling`, `Resources.Nuclear.CoreCooling.Defs`, `Resources.Nuclear.CoreDesign`, `Resources.Nuclear.CriticalitySafety`, `Resources.Nuclear.CriticalitySafety.Defs`, `Resources.Nuclear.Decay`, `Resources.Nuclear.Decay.Defs`, `Resources.Nuclear.DecayHeat`, `Resources.Nuclear.DoseLimits`, `Resources.Nuclear.DoseLimits.Defs`, `Resources.Nuclear.FuelRod`, `Resources.Nuclear.FuelUse`, `Resources.Nuclear.Guide22`, `Resources.Nuclear.KEff`, `Resources.Nuclear.LatticeBenchmarks`, `Resources.Nuclear.Multiplication`, `Resources.Nuclear.Multiplication.Defs`, `Resources.Nuclear.Plant`, `Resources.Nuclear.PointKinetics`, `Resources.Nuclear.PressureEquipment`, `Resources.Nuclear.PressureEquipment.Defs`, `Resources.Nuclear.PublishedBenchmarks`, `Resources.Nuclear.RodBenchmarks`, `Resources.Nuclear.Shielding`, `Resources.Nuclear.SteamGenerator`, `Resources.Nuclear.SteamGenerator.Defs`, `Resources.Nuclear.ThermalBenchmarks`, `Resources.Nuclear.Validation`, `Resources.Nuclear.Validation.Defs`, `Resources.Nuclear.Xenon` |
 | 401907 Petroleum and reservoir engineering | `Resources.Petroleum.Inflow` |
 | 401908 Pyrometallurgy | `Resources.Ellingham`, `Resources.Ellingham.Defs` |
 | 401999 Resources engineering and extractive metallurgy not elsewhere classified | `Resources.Blending` |

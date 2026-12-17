@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Formula.Pin.Defs
 public import Englib.Core.Formula.MeanValue
 
 /-!
@@ -68,24 +69,7 @@ lemma asFar_trans {toMin : Bool} {a b c : ℝ} (h1 : AsFar toMin a b) (h2 : AsFa
     AsFar toMin a c := by
   cases toMin <;> simp only [AsFar, Bool.false_eq_true, ite_false, ite_true] at * <;> linarith
 
-/-- The end of the range `I` where an input is pinned: for a rising formula (`up`) the low end
-when checking a lower limit, the high end when checking an upper one; the other way round for a
-falling formula. -/
-def pinVal (toMin up : Bool) (I : Interval ℚ) : ℚ := if toMin = up then I.lo else I.hi
-
 /-! ### Which way the formula goes in one input -/
-
-/-- The logarithm of a formula, with products turned into sums: `log (a b) = log a + log b`,
-`log (a / b) = log a − log b`, `log (aⁿ) = n log a`, `log (exp a) = a`, `log √a = (log a) / 2`.
-Any other part `g` becomes `log g`. Where its range exists, every logarithm in it has a positive
-argument, so the formula is positive and this is its logarithm (`eval_logOf`). -/
-def logOf : Formula → Formula
-  | mul a b => add (logOf a) (logOf b)
-  | div a b => sub (logOf a) (logOf b)
-  | pow a n => mul (const n) (logOf a)
-  | exp a => a
-  | sqrt a => div (logOf a) (const 2)
-  | f => log f
 
 /-- Where the range of `log g` exists, `g` is positive. -/
 lemma pos_of_enclose_log {box : Array (Interval ℚ)} {x : ℕ → ℝ} (hx : InBox box x) {g : Formula}

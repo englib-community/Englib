@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Elementary.Log.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.RatAbs
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Data.Int.Log
@@ -73,6 +75,50 @@ def hi (q : ℚ) (k : ℤ) (n : ℕ) : ℚ :=
 
 /-- A good `k`: then `q / 2 ^ k` lies between 3/4 and 3/2. -/
 def choose (q : ℚ) : ℤ := Int.log 2 (q * 4 / 3)
+
+/-- The checker's `seriesQ` (over `ℚ`, in `Defs`) is `series`. -/
+theorem seriesQ_eq (x : ℚ) (n : ℕ) : seriesQ x n = series x n := by
+  simp only [seriesQ, series, Fin.sum_ofFn, Finset.sum_range]
+
+/-- The checker's `restQ` (over `ℚ`, in `Defs`) is `rest`. -/
+theorem restQ_eq (q : ℚ) (k : ℤ) (n : ℕ) : restQ q k n = rest q k n := by
+  simp only [restQ, rest, Rat.abs_eq_abs]
+
+/-- The checker's `OkQ` (over `ℚ`, in `Defs`) is `Ok`. -/
+theorem OkQ_eq (q : ℚ) (k : ℤ) : OkQ q k = Ok q k := by
+  simp only [OkQ, Ok, Rat.abs_eq_abs]
+
+/-- The checker's `loQ` (over `ℚ`, in `Defs`) is `lo`. -/
+theorem loQ_eq (q : ℚ) (k : ℤ) (n : ℕ) : loQ q k n = lo q k n := by
+  simp only [loQ, lo, seriesQ_eq, restQ_eq]
+
+/-- The checker's `hiQ` (over `ℚ`, in `Defs`) is `hi`. -/
+theorem hiQ_eq (q : ℚ) (k : ℤ) (n : ℕ) : hiQ q k n = hi q k n := by
+  simp only [hiQ, hi, seriesQ_eq, restQ_eq]
+
+/-- The checker's `natLog2` is `Nat.log 2`. -/
+theorem natLog2_eq (n : ℕ) : natLog2 n = Nat.log 2 n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rw [natLog2]
+    split
+    · rw [ih _ (by omega), Nat.log_of_one_lt_of_le (n := n) (by norm_num) ‹_›]
+    · rw [Nat.log_of_lt (by omega)]
+
+/-- The checker's `natClog2` is `Nat.clog 2`. -/
+theorem natClog2_eq (n : ℕ) : natClog2 n = Nat.clog 2 n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rw [natClog2]
+    split
+    · rw [ih _ (by omega), Nat.clog_of_one_lt (n := n) (by norm_num) ‹_›, Nat.add_sub_assoc]
+      omega
+    · rw [Nat.clog_of_right_le_one (by omega)]
+
+/-- The checker's `chooseQ` (over `ℚ`, in `Defs`) is `choose`. -/
+theorem chooseQ_eq (q : ℚ) : chooseQ q = choose q := by
+  simp only [chooseQ, choose, Int.log, natLog2_eq, natClog2_eq]
+  rfl
 
 /-- `k log 2` lies between the two products. -/
 lemma mul_log_two_mem (k : ℤ) :

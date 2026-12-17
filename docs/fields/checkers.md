@@ -319,6 +319,7 @@
 | `Cert.EnvironmentalBiotech.Biofilter` | [`"biofilter-load"`](../kinds/biofilter-load.md) |
 | `Cert.EnvironmentalBiotech.Biogas.Meaning` | Biogas certificates: what a verified one means |
 | `Cert.EnvironmentalBiotech.Biogas` | [`"biogas"`](../kinds/biogas.md) |
+| `Cert.EnvironmentalBiotech.Bioremediation.Meaning` | Remediation certificates: what a verified one means |
 | `Cert.EnvironmentalBiotech.Bioremediation` | [`"remediation"`](../kinds/remediation.md) |
 | `Cert.EnvironmentalBiotech.ChemostatBiomass` | [`"chemostat-biomass"`](../kinds/chemostat-biomass.md) |
 | `Cert.EnvironmentalBiotech.Compost` | [`"compost"`](../kinds/compost.md) |
@@ -348,6 +349,7 @@
 | `Cert.Finance.CapitalRatio` | [`"capital-ratio"`](../kinds/capital-ratio.md) |
 | `Cert.Finance.CarbonAbatement.Meaning` | Carbon abatement certificates: what a verified one means |
 | `Cert.Finance.CarbonAbatement` | [`"carbon-abatement"`](../kinds/carbon-abatement.md) |
+| `Cert.Finance.CashFlow.Meaning` | Cash-flow certificates: what a verified one means |
 | `Cert.Finance.CashFlow` | [`"cash-flow"`](../kinds/cash-flow.md) |
 | `Cert.Finance.CompoundReturn.Meaning` | Compounded return certificates: what a verified one means |
 | `Cert.Finance.CompoundReturn` | [`"compound-return"`](../kinds/compound-return.md) |

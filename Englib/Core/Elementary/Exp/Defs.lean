@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.Factorial.Defs
 /-!
 # Exact bounds for the exponential and the logarithm: definitions
 
@@ -29,11 +30,6 @@ def roundDown (x : Rat) : Rat := (x * grid).floor / grid
 
 /-- `x` rounded up to the grid. -/
 def roundUp (x : Rat) : Rat := (-(-(x * grid)).floor) / grid
-
-/-- `n!`, computed as core Lean can (Mathlib's `Nat.factorial`: `fact_eq`). -/
-def fact : Nat → Nat
-  | 0 => 1
-  | n + 1 => (n + 1) * fact n
 
 /-- Taylor sum `∑_{i < n} rⁱ / i!`. Over `Rat`, the model's `taylor` (`taylorQ_eq`). -/
 def taylorQ (r : Rat) : Rat :=

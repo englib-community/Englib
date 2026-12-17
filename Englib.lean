@@ -423,6 +423,7 @@ public import Englib.Cert.EnvironmentalBiotech.Biofilter.Meaning
 public import Englib.Cert.EnvironmentalBiotech.Biogas
 public import Englib.Cert.EnvironmentalBiotech.Biogas.Meaning
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
+public import Englib.Cert.EnvironmentalBiotech.Bioremediation.Meaning
 public import Englib.Cert.EnvironmentalBiotech.ChemostatBiomass
 public import Englib.Cert.EnvironmentalBiotech.Compost
 public import Englib.Cert.EnvironmentalBiotech.Detection
@@ -452,6 +453,7 @@ public import Englib.Cert.Finance.CapitalRatio.Meaning
 public import Englib.Cert.Finance.CarbonAbatement
 public import Englib.Cert.Finance.CarbonAbatement.Meaning
 public import Englib.Cert.Finance.CashFlow
+public import Englib.Cert.Finance.CashFlow.Meaning
 public import Englib.Cert.Finance.CompoundReturn
 public import Englib.Cert.Finance.CompoundReturn.Meaning
 public import Englib.Cert.Finance.Endowment
@@ -816,9 +818,11 @@ public import Englib.Civil.Timber.Joist.Defs
 public import Englib.Civil.Traffic.Flow
 public import Englib.Civil.Truss.Assembly
 public import Englib.Civil.Truss.Boundary
+public import Englib.Civil.Truss.Boundary.Defs
 public import Englib.Civil.Truss.Determinacy
 public import Englib.Civil.Truss.Equilibrium
 public import Englib.Civil.Truss.Mesh
+public import Englib.Civil.Truss.Mesh.Defs
 public import Englib.Civil.Truss.Statics
 public import Englib.Civil.Truss.Strength
 public import Englib.Communications.Aloha
@@ -914,9 +918,13 @@ public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.Elementary.CosPi
 public import Englib.Core.Elementary.Exp
 public import Englib.Core.Elementary.Exp.Defs
+public import Englib.Core.Elementary.Factorial
+public import Englib.Core.Elementary.Factorial.Defs
 public import Englib.Core.Elementary.Log
 public import Englib.Core.Elementary.Log.Defs
 public import Englib.Core.Elementary.RatAbs
+public import Englib.Core.Elementary.Round
+public import Englib.Core.Elementary.Round.Defs
 public import Englib.Core.Elementary.Sqrt
 public import Englib.Core.Elementary.Sqrt.Defs
 public import Englib.Core.Elementary.Trig
@@ -944,14 +952,19 @@ public import Englib.Core.FixedPoint
 public import Englib.Core.FixedPoint.Defs
 public import Englib.Core.FlowNetwork
 public import Englib.Core.FlowNetwork.Balance
+public import Englib.Core.FlowNetwork.Balance.Defs
 public import Englib.Core.Formula
 public import Englib.Core.Formula.CaseTable
 public import Englib.Core.Formula.CaseTable.Defs
 public import Englib.Core.Formula.Defs
 public import Englib.Core.Formula.Derivative
+public import Englib.Core.Formula.Derivative.Defs
 public import Englib.Core.Formula.MeanValue
+public import Englib.Core.Formula.MeanValue.Defs
 public import Englib.Core.Formula.Pin
+public import Englib.Core.Formula.Pin.Defs
 public import Englib.Core.Formula.Slope
+public import Englib.Core.Formula.Slope.Defs
 public import Englib.Core.Formula.Uncertainty
 public import Englib.Core.Gas
 public import Englib.Core.Gas.Defs
@@ -1451,6 +1464,7 @@ public import Englib.Practice.SinglePoints
 public import Englib.Practice.SinglePoints.Defs
 public import Englib.Practice.SpannerSwing
 public import Englib.Practice.Spares
+public import Englib.Practice.Spares.Defs
 public import Englib.Practice.Testability
 public import Englib.Practice.Testability.Defs
 public import Englib.Practice.Tolerance
@@ -1480,6 +1494,7 @@ public import Englib.Resources.Nuclear.CoreDesign
 public import Englib.Resources.Nuclear.CriticalitySafety
 public import Englib.Resources.Nuclear.CriticalitySafety.Defs
 public import Englib.Resources.Nuclear.Decay
+public import Englib.Resources.Nuclear.Decay.Defs
 public import Englib.Resources.Nuclear.DecayHeat
 public import Englib.Resources.Nuclear.DoseLimits
 public import Englib.Resources.Nuclear.DoseLimits.Defs

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Formula.MeanValue.Defs
 public import Englib.Core.Formula.Slope
 
 /-!
@@ -51,9 +52,6 @@ interval arithmetic, mean value theorem, centred form, dependency problem
 namespace Englib
 
 namespace Formula
-
-/-- The middle of a range. -/
-def mid (I : Interval ℚ) : ℚ := (I.lo + I.hi) / 2
 
 /-- The box shrunk to its centre point. -/
 def centreBox (box : Array (Interval ℚ)) : Array (Interval ℚ) :=

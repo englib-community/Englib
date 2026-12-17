@@ -6,6 +6,10 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Elementary.Trig.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.Round
+public import Englib.Core.Elementary.Factorial
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.FixedPoint
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -91,14 +95,6 @@ theorem lt_piHi : Real.pi < (piHi : ℝ) := by
   norm_num at h ⊢
   linarith
 
-/-- Number of Taylor terms. -/
-def terms : ℕ := 40
-
-/-- Real and imaginary parts of `iᵐ`. -/
-def ipow : ℕ → ℚ × ℚ
-  | 0 => (1, 0)
-  | m + 1 => (-(ipow m).2, (ipow m).1)
-
 lemma I_pow (m : ℕ) : Complex.I ^ m = ⟨((ipow m).1 : ℝ), ((ipow m).2 : ℝ)⟩ := by
   induction m with
   | zero => apply Complex.ext <;> simp [ipow]
@@ -109,11 +105,25 @@ lemma I_pow (m : ℕ) : Complex.I ^ m = ⟨((ipow m).1 : ℝ), ((ipow m).2 : ℝ
 /-- Taylor sum of `cos r`: the real part of `∑ (r i)ᵐ / m!`. -/
 def cosSum (r : ℚ) : ℚ := ∑ m ∈ range terms, r ^ m / m.factorial * (ipow m).1
 
+/-- The checker's `cosSumQ` (over `ℚ`, in `Defs`) is `cosSum`. -/
+theorem cosSumQ_eq (r : ℚ) :
+    cosSumQ r = cosSum r :=
+  by simp only [cosSumQ, cosSum, Fin.sum_ofFn, Finset.sum_range, Englib.fact_eq]
+
 /-- Taylor sum of `sin r`: the imaginary part of `∑ (r i)ᵐ / m!`. -/
 def sinSum (r : ℚ) : ℚ := ∑ m ∈ range terms, r ^ m / m.factorial * (ipow m).2
 
+/-- The checker's `sinSumQ` (over `ℚ`, in `Defs`) is `sinSum`. -/
+theorem sinSumQ_eq (r : ℚ) :
+    sinSumQ r = sinSum r :=
+  by simp only [sinSumQ, sinSum, Fin.sum_ofFn, Finset.sum_range, Englib.fact_eq]
+
 /-- Error bound of both sums: `2 |r|ⁿ / n!`. -/
 def tail (r : ℚ) : ℚ := |r| ^ terms / terms.factorial * 2
+
+/-- The checker's `tailQ` (over `ℚ`, in `Defs`) is `tail`. -/
+theorem tailQ_eq (r : ℚ) :
+    tailQ r = tail r := by simp only [tailQ, tail, Rat.abs_eq_abs, Englib.fact_eq]
 
 lemma sum_eq (r : ℚ) : ∑ m ∈ range terms, ((r : ℂ) * Complex.I) ^ m / (m.factorial : ℂ) =
     ⟨(cosSum r : ℝ), (sinSum r : ℝ)⟩ := by
@@ -172,31 +182,10 @@ lemma abs_cos_sub_cosSum {r : ℚ} (hr : |r| / (terms + 1) ≤ 1 / 2) :
     (Complex.exp ((r : ℝ) * Complex.I) - ⟨(cosSum r : ℝ), (sinSum r : ℝ)⟩)
   simpa using this
 
-/-- Precision of the series on fixed-point intervals: the grid `2⁻¹⁰⁰` (about `8·10⁻³¹`),
-much finer than the error of the bounds (about `10⁻¹⁹`, from `piLo`). -/
-def prec : ℕ := 100
-
-/-- Real and imaginary parts of `iᵐ`, as integers (the same as `ipow`). -/
-def ipowZ : ℕ → ℤ × ℤ
-  | 0 => (1, 0)
-  | m + 1 => (-(ipowZ m).2, (ipowZ m).1)
-
 lemma ipow_eq (m : ℕ) : ipow m = (((ipowZ m).1 : ℚ), ((ipowZ m).2 : ℚ)) := by
   induction m with
   | zero => simp [ipow, ipowZ]
   | succ m ih => simp [ipow, ipowZ, ih]
-
-/-- The sums on fixed-point intervals, one term from the previous one, for an angle in `X`:
-after `n` steps, an interval around the term `xⁿ / n!`, `iⁿ`, and intervals around the cosine
-and sine sums of `n` terms. Each step rounds outward (`Fix.mul`, `Fix.divNat`), so the numbers
-stay about `prec` bits long. -/
-def fixSeries (X : Fix) : ℕ → Fix × (ℤ × ℤ) × Fix × Fix
-  | 0 => (Fix.ofInt prec 1, (1, 0), ⟨0, 0⟩, ⟨0, 0⟩)
-  | n + 1 =>
-    let p := fixSeries X n
-    (Fix.divNat (Fix.mul prec p.1 X) (n + 1), (-p.2.1.2, p.2.1.1),
-      Fix.add p.2.2.1 (Fix.scale p.2.1.1 p.1),
-      Fix.add p.2.2.2 (Fix.scale p.2.1.2 p.1))
 
 lemma mem_zero : Fix.Mem prec 0 ⟨0, 0⟩ := by simp [Fix.Mem]
 
@@ -242,11 +231,23 @@ lemma cast_sinSum (r : ℚ) : ((sinSum r : ℚ) : ℝ) =
 /-- Number of whole turns in `c` (nearest whole number to `c / (2 piLo)`). -/
 def turns (c : ℚ) : ℤ := round (c / (2 * piLo))
 
+/-- The checker's `turnsQ` (over `ℚ`, in `Defs`) is `turns`. -/
+theorem turnsQ_eq (c : ℚ) :
+    turnsQ c = turns c := by simp only [turnsQ, turns, Englib.roundQ_eq]
+
 /-- `c` minus its whole turns, measured with `piLo`. -/
 def reduce (c : ℚ) : ℚ := c - turns c * (2 * piLo)
 
+/-- The checker's `reduceQ` (over `ℚ`, in `Defs`) is `reduce`. -/
+theorem reduceQ_eq (c : ℚ) :
+    reduceQ c = reduce c := by simp only [reduceQ, reduce, turnsQ_eq]
+
 /-- Error added by measuring the turns with `piLo`: `2 |k| (piHi − piLo)`. -/
 def turnError (c : ℚ) : ℚ := 2 * |(turns c : ℚ)| * (piHi - piLo)
+
+/-- The checker's `turnErrorQ` (over `ℚ`, in `Defs`) is `turnError`. -/
+theorem turnErrorQ_eq (c : ℚ) :
+    turnErrorQ c = turnError c := by simp only [turnErrorQ, turnError, turnsQ_eq, Rat.abs_eq_abs]
 
 lemma abs_reduce_sub_le (c : ℚ) :
     |((reduce c : ℚ) : ℝ) - ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi))| ≤ (turnError c : ℝ) := by
@@ -262,6 +263,10 @@ lemma abs_reduce_sub_le (c : ℚ) :
 
 /-- The reduced angle is small enough for the sums. -/
 def small (c : ℚ) : Bool := decide (|reduce c| / (terms + 1) ≤ 1 / 2)
+
+/-- The checker's `smallQ` (over `ℚ`, in `Defs`) is `small`. -/
+theorem smallQ_eq (c : ℚ) :
+    smallQ c = small c := by simp only [smallQ, small, reduceQ_eq, Rat.abs_eq_abs]
 
 /-- `|sin c − sinSum r| ≤ tail r + turnError c` for the reduced angle `r`, when it is small
 enough for the sums. -/
@@ -304,6 +309,10 @@ sum: the lower end of `S` and, on the grid, its width plus `e` rounded up. -/
 def fromFix (S : Fix) (e : ℚ) : ℚ × ℚ :=
   ((S.lo : ℚ) / 2 ^ prec, ((S.hi - S.lo + ⌈e * 2 ^ prec⌉ : ℤ) : ℚ) / 2 ^ prec)
 
+/-- The checker's `fromFixQ` (over `ℚ`, in `Defs`) is `fromFix`. -/
+theorem fromFixQ_eq (S : Fix) (e : ℚ) :
+    fromFixQ S e = fromFix S e := rfl
+
 /-- **`fromFix` keeps the bound**: if `y` is within `e` of a number `z` in `S`, it is within the
 error of the value. -/
 lemma abs_sub_fromFix {y z : ℝ} {S : Fix} {e : ℚ} (hz : Fix.Mem prec z S)
@@ -333,11 +342,24 @@ def sinCos (c : ℚ) : (ℚ × ℚ) × (ℚ × ℚ) :=
     (fromFix s.2.2.2 e, fromFix s.2.2.1 e)
   else ((0, 1), (0, 1))
 
+/-- The checker's `sinCosQ` (over `ℚ`, in `Defs`) is `sinCos`. -/
+theorem sinCosQ_eq (c : ℚ) :
+    sinCosQ c = sinCos c :=
+  by simp only [sinCosQ, sinCos, tailQ_eq, turnErrorQ_eq, smallQ_eq, fromFixQ_eq, reduceQ_eq]
+
 /-- Sine of `c`: a value and an error bound (`(sinCos c).1`). -/
 def sinApprox (c : ℚ) : ℚ × ℚ := (sinCos c).1
 
+/-- The checker's `sinApproxQ` (over `ℚ`, in `Defs`) is `sinApprox`. -/
+theorem sinApproxQ_eq (c : ℚ) :
+    sinApproxQ c = sinApprox c := by simp only [sinApproxQ, sinApprox, sinCosQ_eq]
+
 /-- Cosine of `c`: a value and an error bound (`(sinCos c).2`). -/
 def cosApprox (c : ℚ) : ℚ × ℚ := (sinCos c).2
+
+/-- The checker's `cosApproxQ` (over `ℚ`, in `Defs`) is `cosApprox`. -/
+theorem cosApproxQ_eq (c : ℚ) :
+    cosApproxQ c = cosApprox c := by simp only [cosApproxQ, cosApprox, sinCosQ_eq]
 
 /-- **`|sin c − value| ≤ error`.** -/
 theorem abs_sin_sub_le (c : ℚ) : |Real.sin c - ((sinApprox c).1 : ℝ)| ≤ (sinApprox c).2 := by
@@ -360,14 +382,30 @@ theorem abs_cos_sub_le (c : ℚ) : |Real.cos c - ((cosApprox c).1 : ℝ)| ≤ (c
 /-- A fraction below `sin g`. -/
 def sinLo (g : ℚ) : ℚ := (sinApprox g).1 - (sinApprox g).2
 
+/-- The checker's `sinLoQ` (over `ℚ`, in `Defs`) is `sinLo`. -/
+theorem sinLoQ_eq (g : ℚ) :
+    sinLoQ g = sinLo g := by simp only [sinLoQ, sinLo, sinApproxQ_eq]
+
 /-- A fraction above `sin g`. -/
 def sinHi (g : ℚ) : ℚ := (sinApprox g).1 + (sinApprox g).2
+
+/-- The checker's `sinHiQ` (over `ℚ`, in `Defs`) is `sinHi`. -/
+theorem sinHiQ_eq (g : ℚ) :
+    sinHiQ g = sinHi g := by simp only [sinHiQ, sinHi, sinApproxQ_eq]
 
 /-- A fraction below `cos g`. -/
 def cosLo (g : ℚ) : ℚ := (cosApprox g).1 - (cosApprox g).2
 
+/-- The checker's `cosLoQ` (over `ℚ`, in `Defs`) is `cosLo`. -/
+theorem cosLoQ_eq (g : ℚ) :
+    cosLoQ g = cosLo g := by simp only [cosLoQ, cosLo, cosApproxQ_eq]
+
 /-- A fraction above `cos g`. -/
 def cosHi (g : ℚ) : ℚ := (cosApprox g).1 + (cosApprox g).2
+
+/-- The checker's `cosHiQ` (over `ℚ`, in `Defs`) is `cosHi`. -/
+theorem cosHiQ_eq (g : ℚ) :
+    cosHiQ g = cosHi g := by simp only [cosHiQ, cosHi, cosApproxQ_eq]
 
 lemma sinLo_le (g : ℚ) : (sinLo g : ℝ) ≤ Real.sin g := by
   have := abs_le.1 (abs_sin_sub_le g); simp only [sinLo]; push_cast; linarith
@@ -398,8 +436,18 @@ lemma mem_half_le {g : ℚ} (h : |g| ≤ piLo / 2) : -(Real.pi / 2) ≤ g ∧ (g
 /-- `g` is shown below `arctan c`. -/
 def tanBelow (g c : ℚ) : Prop := |g| < piLo / 2 ∧ sinHi g ≤ c * (if 0 ≤ c then cosLo g else cosHi g)
 
+/-- The checker's `tanBelowQ` (over `ℚ`, in `Defs`) is `tanBelow`. -/
+theorem tanBelowQ_eq (g c : ℚ) :
+    tanBelowQ g c = tanBelow g c :=
+  by simp only [tanBelowQ, tanBelow, sinHiQ_eq, cosLoQ_eq, cosHiQ_eq, Rat.abs_eq_abs]
+
 /-- `g` is shown above `arctan c`. -/
 def tanAbove (g c : ℚ) : Prop := |g| < piLo / 2 ∧ c * (if 0 ≤ c then cosHi g else cosLo g) ≤ sinLo g
+
+/-- The checker's `tanAboveQ` (over `ℚ`, in `Defs`) is `tanAbove`. -/
+theorem tanAboveQ_eq (g c : ℚ) :
+    tanAboveQ g c = tanAbove g c :=
+  by simp only [tanAboveQ, tanAbove, sinLoQ_eq, cosLoQ_eq, cosHiQ_eq, Rat.abs_eq_abs]
 
 instance (g c : ℚ) : Decidable (tanBelow g c) := by unfold tanBelow; infer_instance
 
@@ -443,29 +491,19 @@ lemma arctan_le {g c : ℚ} (h : tanAbove g c) : Real.arctan c ≤ g := by
   calc Real.arctan c ≤ Real.arctan (Real.tan g) := Real.arctan_strictMono.monotone ht
     _ = g := Real.arctan_tan h1 h2
 
-/-- A fraction near `x` (a floating-point guess), shifted by `shift` and kept to 12 decimals. -/
-def guess (x shift : Float) : ℚ := (((x + shift) * 1e12).floor.toInt64.toInt : ℚ) / 10 ^ 12
-
-/-- `c` as a floating-point number (for guesses only). The numerator and denominator are first cut
-to about 60 bits, so that fractions with huge numbers do not overflow. -/
-def toFloat (c : ℚ) : Float :=
-  let n := c.num.natAbs
-  let sn := n.log2 - 60
-  let sd := c.den.log2 - 60
-  let f := (Float.ofNat (n >>> sn) / Float.ofNat (c.den >>> sd)).scaleB ((sn : Int) - sd)
-  if c.num < 0 then -f else f
-
-/-- A guess below `arctan c`. -/
-def atanGuessLo (c : ℚ) : ℚ := guess (Float.atan (toFloat c)) (-1e-9)
-
-/-- A guess above `arctan c`. -/
-def atanGuessHi (c : ℚ) : ℚ := guess (Float.atan (toFloat c)) 1e-9
-
 /-- A fraction below `arctan c` (checked; `−piHi / 2` when the check fails). -/
 def atanLo (c : ℚ) : ℚ := if tanBelow (atanGuessLo c) c then atanGuessLo c else -(piHi / 2)
 
+/-- The checker's `atanLoQ` (over `ℚ`, in `Defs`) is `atanLo`. -/
+theorem atanLoQ_eq (c : ℚ) :
+    atanLoQ c = atanLo c := by simp only [atanLoQ, atanLo, tanBelowQ_eq]
+
 /-- A fraction above `arctan c` (checked; `piHi / 2` when the check fails). -/
 def atanHi (c : ℚ) : ℚ := if tanAbove (atanGuessHi c) c then atanGuessHi c else piHi / 2
+
+/-- The checker's `atanHiQ` (over `ℚ`, in `Defs`) is `atanHi`. -/
+theorem atanHiQ_eq (c : ℚ) :
+    atanHiQ c = atanHi c := by simp only [atanHiQ, atanHi, tanAboveQ_eq]
 
 /-- **`atanLo c ≤ arctan c`.** -/
 theorem atanLo_le (c : ℚ) : (atanLo c : ℝ) ≤ Real.arctan c := by
@@ -490,24 +528,34 @@ theorem le_atanHi (c : ℚ) : Real.arctan c ≤ (atanHi c : ℝ) := by
 /-- `g` is shown below `arcsin c`. -/
 def sinBelow (g c : ℚ) : Prop := |g| ≤ piLo / 2 ∧ sinHi g ≤ c
 
+/-- The checker's `sinBelowQ` (over `ℚ`, in `Defs`) is `sinBelow`. -/
+theorem sinBelowQ_eq (g c : ℚ) :
+    sinBelowQ g c = sinBelow g c := by simp only [sinBelowQ, sinBelow, sinHiQ_eq, Rat.abs_eq_abs]
+
 /-- `g` is shown above `arcsin c`. -/
 def sinAbove (g c : ℚ) : Prop := |g| ≤ piLo / 2 ∧ c ≤ sinLo g
+
+/-- The checker's `sinAboveQ` (over `ℚ`, in `Defs`) is `sinAbove`. -/
+theorem sinAboveQ_eq (g c : ℚ) :
+    sinAboveQ g c = sinAbove g c := by simp only [sinAboveQ, sinAbove, sinLoQ_eq, Rat.abs_eq_abs]
 
 instance (g c : ℚ) : Decidable (sinBelow g c) := by unfold sinBelow; infer_instance
 
 instance (g c : ℚ) : Decidable (sinAbove g c) := by unfold sinAbove; infer_instance
 
-/-- A guess below `arcsin c`. -/
-def asinGuessLo (c : ℚ) : ℚ := guess (Float.asin (toFloat c)) (-1e-9)
-
-/-- A guess above `arcsin c`. -/
-def asinGuessHi (c : ℚ) : ℚ := guess (Float.asin (toFloat c)) 1e-9
-
 /-- A fraction below `arcsin c` (checked; `−piHi / 2` when the check fails). -/
 def asinLo (c : ℚ) : ℚ := if sinBelow (asinGuessLo c) c then asinGuessLo c else -(piHi / 2)
 
+/-- The checker's `asinLoQ` (over `ℚ`, in `Defs`) is `asinLo`. -/
+theorem asinLoQ_eq (c : ℚ) :
+    asinLoQ c = asinLo c := by simp only [asinLoQ, asinLo, sinBelowQ_eq]
+
 /-- A fraction above `arcsin c` (checked; `piHi / 2` when the check fails). -/
 def asinHi (c : ℚ) : ℚ := if sinAbove (asinGuessHi c) c then asinGuessHi c else piHi / 2
+
+/-- The checker's `asinHiQ` (over `ℚ`, in `Defs`) is `asinHi`. -/
+theorem asinHiQ_eq (c : ℚ) :
+    asinHiQ c = asinHi c := by simp only [asinHiQ, asinHi, sinAboveQ_eq]
 
 /-- **`asinLo c ≤ arcsin c`.** -/
 theorem asinLo_le (c : ℚ) : (asinLo c : ℝ) ≤ Real.arcsin c := by

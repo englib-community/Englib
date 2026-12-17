@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Formula.Slope.Defs
 public import Englib.Core.Formula.Derivative
 
 /-!
@@ -74,18 +75,6 @@ lemma mem_cosRange {y : ℝ} {A : Interval ℚ} (hy : Interval.Mem y (toR A)) :
   exact mem_meet
     (mem_trigI Real.abs_cos_sub_cos_le Real.abs_cos_le_one TrigBounds.abs_cos_sub_le hy)
     (mem_cosAt (abs_sub_center hy))
-
-/-- Smallest segment slope of a table (a guess; it is checked). -/
-def slopeMin : List (ℚ × ℚ) → ℚ
-  | [p, q] => Table.sl p q
-  | p :: q :: rest => min (Table.sl p q) (slopeMin (q :: rest))
-  | _ => 0
-
-/-- Largest segment slope of a table (a guess; it is checked). -/
-def slopeMax : List (ℚ × ℚ) → ℚ
-  | [p, q] => Table.sl p q
-  | p :: q :: rest => max (Table.sl p q) (slopeMax (q :: rest))
-  | _ => 0
 
 /-- Slope range of a table on `A`: the smallest and largest segment slopes, when the table is
 sorted and covers `A`. -/
@@ -875,10 +864,6 @@ theorem strictAntiOn_of_slope {box : Array (Interval ℚ)} {x0 : ℕ → ℝ} {k
   linarith
 
 /-! ### Strictly rising or falling, checked piece by piece -/
-
-/-- The range `S` is above 0 (`up`) or below 0 (not `up`). -/
-def signOk (up : Bool) (S : Interval ℚ) : Bool :=
-  if up then decide (0 < S.lo) else decide (S.hi < 0)
 
 /-- On the box, the slope range or the derivative range keeps one sign: above 0 (`up`) or below 0
 (not `up`). -/

@@ -244,14 +244,13 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   Mathlib and `Lean` make a program of a few MB. Plan, kind by kind (`docs/organization.md`,
   "Light checkers"):
   1. Done: JSON without `Lean` (`Englib.Run.Json`, same answers on every example), the shared
-     driver, `englib-check-light` and its CI check, and 245 kinds of 405, most of them split by
-     `scripts/lightify.py`, with 50 `Core` modules (`exp` bounds by hand) (8.4 MB, 1.9 MB
-     compressed, 75 MB of memory).
-  2. The 160 kinds left, by hand: matrices (`Core.QuadForm`, `Core.Dynamics`, Lyapunov,
-     `Core.Modes`), `log` and trigonometric bounds, `Core.Formula`, sums over any finite type,
+     driver, `englib-check-light` and its CI check, and 247 kinds of 405, most of them split by
+     `scripts/lightify.py`, with the `Core` modules they use, `exp`, `log` and trigonometric
+     bounds included (8.4 MB, 1.9 MB compressed, 75 MB of memory).
+  2. The 158 kinds left, by hand: matrices (`Core.QuadForm`, `Core.Dynamics`, Lyapunov,
+     `Core.Modes`), `Core.Formula`, sums over any finite type,
      and proofs that need the model's own names: linear algebra over arrays (`Core.Linear`,
-     `Core.Modes`, Lyapunov), `Core.Formula` and the bounds of `Core.Elementary` (`exp`, `log`,
-     `sin`, on `Core.FixedPoint`), steam (`Core.Water`). Then field by field.
+     `Core.Modes`, Lyapunov), `Core.Formula`, steam (`Core.Water`). Then field by field.
   3. When every kind is light: `englib-check` is the light program, in the release archives,
      the `englib-check` wheels and the image; `scripts/englib-check` can stay interpreted.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Nuclear.Decay.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -55,6 +56,10 @@ open Finset
 
 /-- What is left of `A₀` after `t`, counting whole half-lives only: `A₀ / 2^⌊t/T⌋`. -/
 def leftBound (A₀ T t : ℚ) : ℚ := A₀ / 2 ^ ⌊t / T⌋.toNat
+
+/-- The checker's `leftBoundQ` (over `ℚ`, in `Defs`) is `leftBound`. -/
+theorem leftBoundQ_eq (A₀ T t : ℚ) :
+    leftBoundQ A₀ T t = leftBound A₀ T t := rfl
 
 /-- **The exact check**: half-lives positive, amounts not negative, `t ≥ 0`, and the bounds add
 up to at most `limit`. -/

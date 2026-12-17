@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Truss.Mesh.Defs
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Fintype.Pi
@@ -48,27 +49,9 @@ ANZSRC 2020 `400510`
 
 namespace Englib
 
-/-- A node-element mesh in `d` dimensions with exact coordinates in `R`. -/
-structure Mesh (n d : ℕ) (R : Type) where
-  /-- Coordinates of each node. -/
-  coords : Fin n → Fin d → R
-  /-- Element connectivity (each element joins distinct node indices). -/
-  graph : FinGraph n
-  /-- No element joins two nodes at the same position. -/
-  nondegenerate : ∀ e ∈ graph.edges, coords e.u ≠ coords e.v
-
 namespace Mesh
 
 variable {n d : ℕ} {R : Type}
-
-/-- The element list. -/
-abbrev elements (M : Mesh n d R) : List (Edge n) := M.graph.edges
-
-/-- Number of elements. -/
-abbrev numElements (M : Mesh n d R) : ℕ := M.elements.length
-
-/-- The `j`-th element. -/
-abbrev elem (M : Mesh n d R) (j : Fin M.numElements) : Edge n := M.elements.get j
 
 /-- Smart constructor: the non-degeneracy obligation is discharged by a
 decision procedure (works with `by decide` for concrete data). -/

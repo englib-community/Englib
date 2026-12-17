@@ -5,6 +5,9 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Spares.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.Factorial
 public import Englib.Core.Elementary.Exp
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -66,6 +69,11 @@ open Finset
 
 /-- `Σ_{k ≤ s} mᵏ / k!`, as a fraction. -/
 def partialSum (m : ℚ) (s : ℕ) : ℚ := ∑ k ∈ range (s + 1), m ^ k / k.factorial
+
+/-- The checker's `partialSumQ` (over `ℚ`, in `Defs`) is `partialSum`. -/
+theorem partialSumQ_eq (m : ℚ) (s : ℕ) :
+    partialSumQ m s = partialSum m s :=
+  by simp only [partialSumQ, partialSum, Fin.sum_ofFn, Finset.sum_range, Englib.fact_eq]
 
 /-- **The chance that `s` spares last**, when on average `m` parts fail in the period:
 `e^(−m) · Σ_{k ≤ s} mᵏ / k!`. -/

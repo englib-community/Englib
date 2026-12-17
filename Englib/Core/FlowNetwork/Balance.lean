@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FlowNetwork.Balance.Defs
 public import Englib.Core.FlowNetwork
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Rat.BigOperators
@@ -63,26 +64,6 @@ open Finset
 namespace Englib
 
 namespace FlowBalance
-
-/-- A directed path along the lines of `g`, each followed from its `u` to its `v` (the drawn
-direction): `Downstream g s v` says that `v` can be reached from `s` going with the arrows. -/
-inductive Downstream {n : ℕ} (g : FinGraph n) (s : Fin n) : Fin n → Prop
-  /-- Every node is downstream of itself. -/
-  | refl : Downstream g s s
-  /-- Follow one more line, in its drawn direction. -/
-  | tail {e : Edge n} : Downstream g s e.u → e ∈ g.edges → Downstream g s e.v
-
-/-- One step of the search: mark every node at the end of a line that starts at a marked node. -/
-def dexpand {n : ℕ} (g : FinGraph n) (m : Fin n → Bool) : Fin n → Bool := fun v =>
-  m v || g.edges.any fun e => m e.u && decide (e.v = v)
-
-/-- `k` steps of the search from `s`. -/
-def downAux {n : ℕ} (g : FinGraph n) (s : Fin n) : ℕ → Fin n → Bool
-  | 0 => fun v => decide (v = s)
-  | k + 1 => dexpand g (downAux g s k)
-
-/-- The nodes downstream of `s` (`n` steps are enough for `n` nodes). -/
-def down {n : ℕ} (g : FinGraph n) (s : Fin n) : Fin n → Bool := downAux g s n
 
 /-- Every node the search marks is downstream of `s`. -/
 theorem downAux_sound {n : ℕ} (g : FinGraph n) (s : Fin n) :

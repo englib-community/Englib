@@ -52,7 +52,7 @@ module
 ERR = re.compile(r"^error: (?P<file>[^:\s]+\.lean):(?P<line>\d+):\d+: (?P<msg>.*)$", re.M)
 #: Messages that are about an `open` of a namespace Lean does not know (a Mathlib one).
 UNKNOWN_NS = re.compile(r"unknown namespace")
-MAX_ROUNDS = 25
+MAX_ROUNDS = 100
 
 
 def path_of(mod: str) -> Path:
@@ -166,7 +166,8 @@ GENERIC_VAR = re.compile(r"^variable\s*\{(\w+)\s*:\s*Type[^}]*\}.*\[(Field|Linea
 NAME = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:protected\s+)?(?:def|abbrev)\s+([\w.']+)")
 
 
-def generic_defs(chunks: list[list[str]], kinds: list[str]) -> dict[int, tuple[str, str, int]]:
+def generic_defs(chunks: list[list[str]], kinds: list[str],
+                 floors_copy: bool = False) -> dict[int, tuple[str, str, int]]:
     """The definitions stated over a type `K` with Mathlib classes (`variable {K : Type}
     [Field K] ...`): chunk index -> (name, the type variable, its number of instances)."""
     out: dict[int, tuple[str, str]] = {}
@@ -194,8 +195,27 @@ def generic_defs(chunks: list[list[str]], kinds: list[str]) -> dict[int, tuple[s
             if var and (m or inst) and re.search(rf"(?<![\w.]){re.escape(var[0])}(?![\w'])",
                                                  code):
                 out[i] = (m.group(1) if m else "", *var)
-            elif m and (SUM.search(code) or re.search(r"\|[^|\n]+\|", code)):
+            elif m and (SUM.search(code) or re.search(r"\|[^|\n]+\|", code) or
+                        re.search(r"\.factorial\b|\bround \(", code) or
+                        (floors_copy and re.search(r"[⌊⌈]", code))):
                 out[i] = (m.group(1), "", 0)   # over `ℚ`, but needs a translated copy
+    # a definition that uses a copied one is copied too, or the model would see the copy
+    changed = True
+    while changed:
+        changed = False
+        copied = [n.split(".")[-1] for n, _, _ in out.values() if n]
+        for i, c in enumerate(chunks):
+            if i in out or kinds[i] != "def":
+                continue
+            first = first_code(c) or ""
+            m = NAME.match(first)
+            inst = re.match(r"^(?:@\[[^\]]*\]\s*)?instance\b", first)
+            code = "\n".join(code_map(c, lambda x: x, lambda x: ""))
+            used = code if inst else code.split(":=", 1)[-1]
+            if (m or inst) and any(re.search(rf"(?<![\w']){re.escape(n)}(?![\w'])", used)
+                                   for n in copied):
+                out[i] = (m.group(1) if m else "", "", 0)
+                changed = True
     return out
 
 
@@ -291,7 +311,11 @@ def brackets_to_core(text: str, abs_too: bool = True) -> str:
             if b < 0:
                 break
             text = text[:a] + fmt.format(text[a + 1:b]) + text[b + 1:]
-    return re.sub(r"\|([^|\n]+)\|", r"(\1).abs", text) if abs_too else text
+    if not abs_too:
+        return text
+    text = re.sub(r"\b(\w+)\.factorial\b", r"fact \1", text)       # Englib.fact (`fact_eq`)
+    text = re.sub(r"\bround \(", "Englib.roundQ (", text)            # (`roundQ_eq`)
+    return re.sub(r"(?<![\w)\]])\|([^|\n=]+)\|", r"(\1).abs", text)   # not `| p => e |`
 
 
 def rename(line: str, renames: dict[str, str]) -> str:
@@ -306,9 +330,25 @@ def is_domain_model(mod: str) -> bool:
     return top not in ("Cert", "Run")
 
 
-def split_model(mod: str, done: dict[str, bool]) -> bool:
-    """Split `mod` into `mod.Defs` and `mod`; whether `mod.Defs` exists (and is light) after."""
-    if mod in done:
+def surrogates(imp: str, done: dict[str, bool]) -> list[str]:
+    """What a light module imports in place of `imp`: `imp` if it is light, its `Defs` if it can
+    be split, else the same for the modules `imp` imports (so nothing light below is lost)."""
+    if heavy_reason(imp) is None:
+        return [imp]
+    if is_domain_model(imp) and split_model(imp, done):
+        return [imp + ".Defs"]
+    out: list[str] = []
+    for i in imports(imp):
+        if i.startswith("Englib.") and not i.startswith("Englib.Cert."):
+            out += [x for x in surrogates(i, done) if x not in out]
+    return out
+
+
+def split_model(mod: str, done: dict[str, bool], floors_copy: bool = False) -> bool:
+    """Split `mod` into `mod.Defs` and `mod`; whether `mod.Defs` exists (and is light) after.
+    If the model's proofs need its definitions as written, try again with every definition
+    whose `⌊⌋` or `⌈⌉` are translated kept in the model, with a copy (`floors_copy`)."""
+    if mod in done and not floors_copy:
         return done[mod]
     defs_mod = mod + ".Defs"
     if path_of(defs_mod).exists():
@@ -331,13 +371,10 @@ def split_model(mod: str, done: dict[str, bool]) -> bool:
     # imports of Defs: the light ones, and the Defs of the models it imports
     defs_imports = []
     for imp in re.findall(r"^public import (Englib\.[\w.]+)$", header, re.M):
-        if heavy_reason(imp) is None:
-            defs_imports.append(imp)
-        elif is_domain_model(imp) and split_model(imp, done):
-            defs_imports.append(imp + ".Defs")
+        defs_imports += [i for i in surrogates(imp, done) if i not in defs_imports]
     chunks = chunks_of(body)
     kinds = [kind_of(c) for c in chunks]
-    generic = generic_defs(chunks, kinds)
+    generic = generic_defs(chunks, kinds, floors_copy)
     in_defs = {i for i, k in enumerate(kinds) if k == "def"}
     struct_off: set[int] = set()   # structural lines left out of Defs (Mathlib namespaces)
     imps = "".join(f"public import {i}\n" for i in defs_imports)
@@ -373,6 +410,10 @@ ANZSRC 2020 `{field.group(1)}`
         defs_chunks.append(c)
     dpath = path_of(defs_mod)
     dpath.parent.mkdir(exist_ok=True)
+    for needs, imp in (("fact ", "Englib.Core.Elementary.Factorial.Defs"),
+                       ("Englib.roundQ", "Englib.Core.Elementary.Round.Defs")):
+        if any(needs in x for c in defs_chunks for x in c) and imp not in defs_header:
+            defs_header = defs_header.replace("module\n", f"module\n\npublic import {imp}", 1)
     if any("Type u" in x for c in defs_chunks for x in c):
         defs_chunks.insert(0, ["universe u"])
         defs_chunks.insert(1, [""])
@@ -424,6 +465,12 @@ ANZSRC 2020 `{field.group(1)}`
         model_header = model_header.replace(
             f"public import {defs_mod}\n",
             f"public import {defs_mod}\npublic import Englib.Core.Elementary.RatAbs\n", 1)
+    for needs, imp in (("factorial", "Englib.Core.Elementary.Factorial"),
+                       ("round (", "Englib.Core.Elementary.Round")):
+        if any(needs in "\n".join(chunks[i]) for i, _ in moved_generic):
+            model_header = model_header.replace(
+                f"public import {defs_mod}\n",
+                f"public import {defs_mod}\npublic import {imp}\n", 1)
     if has_sums:
         model_header = model_header.replace(
             f"public import {defs_mod}\n",
@@ -448,6 +495,8 @@ ANZSRC 2020 `{field.group(1)}`
             dpath.unlink()
             first = errs[0][2][:80] if errs else "?"
             print(f"  {mod}: the model does not compile after the split ({first}); restored")
+            if not floors_copy:
+                return split_model(mod, done, True)
             return False
     print(f"  {mod}: split, {len(in_defs)} definitions in Defs")
     done[mod] = heavy_reason(defs_mod) is None
@@ -479,6 +528,10 @@ def model_text(model_header, chunks, in_defs, generic, moved_generic, names, var
                     rw.append(f"Finset.{op}_range")
         if re.search(r"\|[^|\n]+\|", body):
             rw.append("Rat.abs_eq_abs")
+        if re.search(r"\.factorial\b", body):
+            rw.append("Englib.fact_eq")
+        if re.search(r"\bround \(", body):
+            rw.append("Englib.roundQ_eq")
         variant.setdefault(i, 0)
         simp = f"by simp only [{', '.join(rw)}]"
         proof = [("rfl" if len(rw) == 2 else simp), simp, simp + "; rfl"][variant[i]]
@@ -540,6 +593,12 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
     for imp in re.findall(r"^public import (Englib\.[\w.]+)$", header, re.M):
         if heavy_reason(imp) is None:
             continue
+        if imp.startswith("Englib.Cert.") and imp != cert:   # a checker module it builds on
+            if lightify(imp, done):
+                heavy_reason.cache_clear()
+                continue
+            print(f"  not light: imports {imp}, not light")
+            return False
         if not is_domain_model(imp):
             print(f"  not light: imports {imp} ({heavy_reason(imp)})")
             return False
@@ -551,7 +610,9 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
     for m in models:
         new_header = new_header.replace(f"public import {m}\n", f"public import {m}.Defs\n")
     for m in dropped:
-        new_header = new_header.replace(f"public import {m}\n", "")
+        subs = [i for i in surrogates(m, done) if f"public import {i}\n" not in new_header]
+        new_header = new_header.replace(f"public import {m}\n",
+                                        "".join(f"public import {i}\n" for i in subs))
     renames: dict[str, str] = {}
     structs: set[str] = set()
     reached: set[str] = set()

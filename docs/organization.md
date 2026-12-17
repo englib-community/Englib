@@ -49,8 +49,18 @@ not moves to `Meaning`. A definition over any field gets a copy over `Rat` (`∑
 so a copy that says something else fails to build. A checker it cannot make light is left as it
 was, with the reason; those are done by hand. A checker that only uses a model over `ℝ` in its
 theorems stops importing it (they move to `Meaning`); a theorem that reads a field stated with a
-copy restates it with the model's names first (`simp only [xQ_eq]`). `--model` splits a module
+copy restates it with the model's names first (`simp only [xQ_eq]`). Factorials and `round` become
+`Englib.fact` and `Englib.roundQ` (`Core.Elementary.Factorial`, `Core.Elementary.Round`). A
+module that cannot be split is replaced, in the imports of light code, by the light modules
+below it. `--model` splits a module
 alone (`Core` ones too); `scripts/wrap_lean.py` wraps the lines it makes too long.
+
+Why not keep each checker's theorems in its own file, with `meta import` of the model? A
+`meta import` keeps Mathlib out of the program's start-up, and the program stays small, but
+Lake (Lean 4.37) still compiles and links the object files of every import: one model brings
+hundreds of Mathlib object files into the build of `englib-check-light`. Run-time definitions
+cannot use Mathlib's notation through `meta import` either (`x ^ 2` is Mathlib's power). So
+the split stays until Lake links only what the program runs.
 
 Namespaces follow the objects (`Englib.Mesh`, `Englib.StateSpace`,
 `Englib.LinearVibration`), not the folders, as in Mathlib: moving a file

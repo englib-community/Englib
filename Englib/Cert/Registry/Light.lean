@@ -114,6 +114,7 @@ public import Englib.Cert.Environmental.PlanetTemperature
 public import Englib.Cert.Environmental.RecyclingCap
 public import Englib.Cert.EnvironmentalBiotech.Biofilter
 public import Englib.Cert.EnvironmentalBiotech.Biogas
+public import Englib.Cert.EnvironmentalBiotech.Bioremediation
 public import Englib.Cert.EnvironmentalBiotech.Detection
 public import Englib.Cert.EnvironmentalBiotech.Lagoon
 public import Englib.Cert.EnvironmentalBiotech.Langmuir
@@ -126,6 +127,7 @@ public import Englib.Cert.EnvironmentalBiotech.Wetland
 public import Englib.Cert.Finance.BreakEven
 public import Englib.Cert.Finance.CapitalRatio
 public import Englib.Cert.Finance.CarbonAbatement
+public import Englib.Cert.Finance.CashFlow
 public import Englib.Cert.Finance.CompoundReturn
 public import Englib.Cert.Finance.Endowment
 public import Englib.Cert.Finance.ExpectedLoss
@@ -377,6 +379,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.EnvironmentalRecyclingCap.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiofilter.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiogas.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechBioremediation.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechDetection.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLagoon.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLangmuir.kinds,
@@ -389,6 +392,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.FinanceBreakEven.kinds,
   Englib.Cert.Kinds.FinanceCapitalRatio.kinds,
   Englib.Cert.Kinds.FinanceCarbonAbatement.kinds,
+  Englib.Cert.Kinds.FinanceCashFlow.kinds,
   Englib.Cert.Kinds.FinanceCompoundReturn.kinds,
   Englib.Cert.Kinds.FinanceEndowment.kinds,
   Englib.Cert.Kinds.FinanceExpectedLoss.kinds,
