@@ -864,7 +864,6 @@ public import Englib.Cert.Practice.TradeOff.Meaning
 public import Englib.Cert.Practice.UncertaintyBudget
 public import Englib.Cert.Practice.UncertaintyBudget.Meaning
 public import Englib.Cert.Registry
-public import Englib.Cert.Registry.Light
 public import Englib.Cert.Resources.CutoffGrade
 public import Englib.Cert.Resources.CutoffGrade.Meaning
 public import Englib.Cert.Resources.DrySlope

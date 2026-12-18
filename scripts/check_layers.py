@@ -22,9 +22,9 @@ Also checks that ``Cert/`` mirrors the source tree: each folder under
 (``Cert/a/X/`` next to ``Cert/a/X.lean``, for the theorems that need Mathlib).
 
 Light modules (see ``light.py``): ``Englib.Cert.Basic``, ``Englib.Cert.Driver``,
-``Englib.Cert.Registry.Light`` and every ``Run`` module but
-``Run.Deriving`` (imported with ``meta import``) import, through their whole import closure, only
-``Init``, ``Std`` and Englib modules that do the same.
+``Englib.Cert.Registry`` (so every checker module), ``Englib.Cert.Check`` and every ``Run``
+module but ``Run.Deriving`` (imported with ``meta import``) import, through their whole import
+closure, only ``Init``, ``Std`` and Englib modules that do the same.
 
 Usage: python3 scripts/check_layers.py   (exit status 1 on a violation)
 """
@@ -71,8 +71,8 @@ def main() -> int:
                 or (top in DOMAINS and it in ("Core", top))
                 or (top == "Cert" and (it != "Cert" or imp == "Cert.Basic"
                                        or imp.split(".")[1] in (rel[1], "Core")))
-                or (mod in ("Englib.Cert.Check", "Englib.Cert.Registry", "Englib.Cert.Driver",
-                            "Englib.Cert.Registry.Light") and it == "Cert")
+                or (mod in ("Englib.Cert.Check", "Englib.Cert.Registry", "Englib.Cert.Driver")
+                    and it == "Cert")
             )
             if not ok:
                 errors.append(f"{mod} imports Englib.{imp}: not allowed by the layering")
@@ -94,7 +94,7 @@ def main() -> int:
                 errors.append(f"Englib.{m}: field {code} does not belong to its folder")
     for m in sorted(set(FIELDS) - modules):
         errors.append(f"Englib.{m}: states a field but is not a domain module")
-    must_be_light = ["Cert.Basic", "Cert.Driver", "Cert.Registry.Light"] + sorted(
+    must_be_light = ["Cert.Basic", "Cert.Driver", "Cert.Registry", "Cert.Check"] + sorted(
         m for m in modules if m.startswith("Run.") and m != "Run.Deriving")
     for m in must_be_light:
         why = heavy_reason("Englib." + m)

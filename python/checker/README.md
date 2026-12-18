@@ -2,7 +2,8 @@
 
 The [Englib](https://englib-community.github.io/Englib/) certificate checker, compiled to a native
 program for your platform: it checks certificates written by any program (exact fractions in
-JSON) against theorems proved in Lean, and needs no Lean, Mathlib or container to run.
+JSON) against theorems proved in Lean, and needs no Lean, Mathlib or container to run. The program
+is a few megabytes and starts in milliseconds.
 
 ```bash
 pip install englib-check                # or: pip install "englib-cert[check]"

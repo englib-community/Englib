@@ -11,7 +11,7 @@ readmeFile = "README.md"
 defaultTargets = ["Englib"]
 testDriver = "Tests"
 # Every file under Englib/ is a module, like Mathlib's (scripts/to_modules.py converts a file).
-# Tests, CheckCert.lean, FastCheck.lean and scripts/ are ordinary files, which this allows.
+# Tests and scripts/ are ordinary files, which this allows.
 allowNonModules = true
 
 [leanOptions]
@@ -40,24 +40,13 @@ leanOptions = { weak.linter.mathlibStandardSet = true }
 name = "Tests"
 globs = ["Tests.+"]
 
-# Native checker for the kinds that need much computing (no Mathlib; see FastCheck.lean).
-# `--gc-sections` drops the code nothing calls (Lean's compiler, linked in but never started).
-[[lean_exe]]
-name = "englib-check-fast"
-root = "FastCheck"
-moreLinkArgs = ["-Wl,--gc-sections"]
-
-# The whole checker as one native program (CheckCert.lean), for the container image: it needs no
-# Lean, Mathlib or `.olean` file when it runs. Building it compiles the C code of every module the
-# checker imports (Mathlib's comes with `lake exe cache get`), so it is left to
-# .github/workflows/image.yml; `scripts/englib-check` runs the same code in the interpreter.
+# The checker as one native program (CheckCert.lean): its code imports no Mathlib and no `Lean`, so
+# it is a few megabytes and needs no Lean, Mathlib or `.olean` file when it runs. The release
+# archives, the wheels of `englib-check` and the container image hold it; `scripts/englib-check`
+# runs the same code in the interpreter. `--gc-sections` drops the code nothing calls (Lean's
+# compiler, linked in but never started); macOS's linker calls it `-dead_strip`, which
+# .github/workflows/checker.yml puts in its place there.
 [[lean_exe]]
 name = "englib-check"
 root = "CheckCert"
-
-# The checker for the kinds whose code imports no Mathlib and no `Lean` (CheckLight.lean): a few
-# megabytes. `--gc-sections` drops the code nothing calls. It grows as checkers are made light.
-[[lean_exe]]
-name = "englib-check-light"
-root = "CheckLight"
 moreLinkArgs = ["-Wl,--gc-sections"]

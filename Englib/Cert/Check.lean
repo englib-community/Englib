@@ -13,11 +13,16 @@ public import Englib.Cert.Driver
 /-!
 # `englib-check`: command-line certificate checker
 
-Run through the wrapper (no native build of Mathlib required):
+The native program (`lake build englib-check`, `CheckCert.lean`), or the same code in Lean's
+interpreter from a built checkout:
 
 ```
-scripts/englib-check [--json] CERT.json [CERT.json ...]
+englib-check [--json | --report] CERT.json [CERT.json ...]
+scripts/englib-check [--json | --report] CERT.json [CERT.json ...]
 ```
+
+Like every checker module, this one imports no Mathlib and no `Lean` (`scripts/light.py`), so the
+native program is small; the theorems behind each verdict are in the `Meaning` modules.
 
 The `kind` field selects the certificate kind:
 `truss-equilibrium` (the default when `kind` is absent), `truss-design`

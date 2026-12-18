@@ -5,8 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Mathlib.Order.Fin.Basic
-public import Mathlib.Data.Fintype.Basic
+public import Init
 
 /-!
 # Requirements traced to evidence
@@ -56,7 +55,7 @@ ANZSRC 2020 `401005`
 namespace Englib.Requirements
 
 /-- `n` requirements. -/
-structure Tree (n : ℕ) where
+structure Tree (n : Nat) where
   /-- The requirement each one is split from, if any. -/
   parent : Fin n → Option (Fin n)
   /-- Whether it has passing evidence of its own. -/
@@ -64,7 +63,7 @@ structure Tree (n : ℕ) where
 
 namespace Tree
 
-variable {n : ℕ} (r : Tree n)
+variable {n : Nat} (r : Tree n)
 
 /-- **Exact check.** Parents come first, and each requirement is shown or split. -/
 def Check : Prop :=
@@ -104,7 +103,7 @@ theorem getD_markParents (l : List (Fin n)) (acc : Array Bool) (h : acc.size = n
       by_cases hpi : p = i
       · subst hpi
         simp [Array.getD_eq_getD_getElem?, h]
-      · have hne : (p : ℕ) ≠ i := fun e => hpi (Fin.ext e)
+      · have hne : (p : Nat) ≠ i := fun e => hpi (Fin.ext e)
         simp [Array.getD_eq_getD_getElem?, hne, hpi]
 
 /-- Which requirements are split, in one pass. -/

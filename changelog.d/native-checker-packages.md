@@ -4,7 +4,8 @@
   to the release and publishes the Python package `englib-check` (platform wheels holding the
   program). `pip install "englib-cert[check]"` installs it, and `englib_cert.check` (so also the
   one-line checks of `englib`) then uses it: no Lean, Mathlib or container needed, and a check
-  starts in 0.04 s instead of 2 s. The stripped program is about 110 MB (23 MB compressed).
+  starts in milliseconds instead of 2 s. The stripped program is a few MB (see
+  `light-default.md`).
 - `scripts/englib-check` runs the Lean of its checkout, whatever directory it is called from
   (before, elan picked the toolchain of the current directory, and the check failed when it
   differed).

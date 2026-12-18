@@ -19,8 +19,8 @@ Goal: a complete, general and useful community library. Public repository:
 - `CheckCert.lean`: the command-line checker, run through `scripts/englib-check`. Its code is in
   `Englib/Cert/Check.lean`, compiled by `lake build`. Each checker module ends with its kinds and
   their handlers (`namespace Englib.Cert.Kinds.<Module>`); `Englib/Cert/Registry.lean` joins them
-  and is generated, `Englib/Cert/Registry/Light.lean` the light ones, for `CheckLight.lean`
-  (`englib-check-light`, a few MB; `scripts/check_light.py`).
+  and is generated. `lake build englib-check` compiles `CheckCert.lean` to one native program of a
+  few MB (no Mathlib; `scripts/check_light.py`), the one in the release archives, wheels and image.
 - `Tests/`: checked when built, one file per topic (`Tests/LQR.lean`, …); a new module's tests go
   in the file of its topic or a new one. `examples/certificates/`: `valid_*` must pass, `invalid_*` must fail.
 - `python/englib_cert/`: Python producers, one module per field or topic (`_common.py`: shared

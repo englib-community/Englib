@@ -758,7 +758,6 @@
 | `Cert.Practice.TradeOff` | [`"trade-off"`](../kinds/trade-off.md) |
 | `Cert.Practice.UncertaintyBudget.Meaning` | Uncertainty-budget certificates: what a verified one means |
 | `Cert.Practice.UncertaintyBudget` | [`"uncertainty-budget"`](../kinds/uncertainty-budget.md) |
-| `Cert.Registry.Light` | Registry of the certificate kinds of the light program |
 | `Cert.Registry` | Registry of certificate kinds |
 | `Cert.Resources.CutoffGrade.Meaning` | Cut-off grade certificates: what a verified one means |
 | `Cert.Resources.CutoffGrade` | [`"cutoff-grade"`](../kinds/cutoff-grade.md) |

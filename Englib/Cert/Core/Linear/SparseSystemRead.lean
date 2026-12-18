@@ -12,7 +12,7 @@ public import Englib.Cert.Basic
 # Reading sparse system certificates (no Mathlib)
 
 This file reads a `sparse-system` certificate (JSON) into the inputs of
-`SparseSolve.solveOk`. It imports no Mathlib, so the native checker `englib-check-fast` can
+`SparseSolve.solveOk`. It imports no Mathlib, so the native checker `englib-check` can
 compile it quickly. What a passing check proves is in `Englib.Cert.Core.Linear.SparseSystem`.
 
 A sparse matrix lists each row as `[column, numerator, column, numerator, …]`, with one

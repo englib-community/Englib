@@ -90,18 +90,18 @@ imperative solver ──► cert.json ──► Cert.verifyJson ──► Verifi
                                    diagnostics             (force_balance, ...)
 ```
 
-`scripts/englib-check` runs `CheckCert.lean` in the Lean interpreter
-against the prebuilt `.olean` files (about 1.4–1.6 s per call on a GitHub-hosted
-runner, depending on its CPU; dominated by loading the environment, so pass many certificates per
-call; slower on older or busy machines). `lake build englib-check` compiles the same code to a
-native program that reads no `.olean` file (the container image, `Dockerfile`).
+`englib-check` is `CheckCert.lean` compiled to one native program (`lake build englib-check`):
+the code it runs imports no Mathlib and no `Lean`, so it is a few megabytes, starts in
+milliseconds and reads no `.olean` file. The release archives, the `englib-check` wheels and the
+container image hold it. `scripts/englib-check` runs the same code in the Lean interpreter, from a
+checkout where `lake build` has been run (about a second per call, more on kinds that compute a
+lot, such as `sparse-system`: a large model takes minutes there, seconds natively). CI checks
+that both give the same answers on every example (`scripts/check_light.py`).
 
-Large models need much computing, and the interpreter is slow at it. So the checks of such kinds
-(today `sparse-system`) are split in two: the computation in a file that imports no Mathlib
-(`Core.Linear.SparseCheck`, read by `Cert.Core.Linear.SparseSystemRead`), and the proofs about it in another
-(`Core.Linear.SparseSolve`). `lake build englib-check-fast` compiles the first part to a native program
-(`FastCheck.lean`), many times faster; `englib-check` runs the same functions in the
-interpreter.
+The checks that compute much (`sparse-system`) are split like the others: the computation in a
+file that imports no Mathlib (`Core.Linear.SparseCheck`, read by
+`Cert.Core.Linear.SparseSystemRead`), the proofs about the same functions in another
+(`Core.Linear.SparseSolve`).
 
 For a kernel-level guarantee on a specific design, state
 `theorem my_design_valid : mySol.Valid := by decide +kernel` over typed data
@@ -117,19 +117,14 @@ Mathlib's `Matrix`; a bridge is planned ([roadmap](roadmap.md)).
 
 **Module system.** Like Mathlib, every Englib file is a module (`module`, `public import`). Each
 file opens `@[expose] public section`, so other files see the bodies of its definitions: `decide`
-and the certificate checkers compute with them. Tests, `CheckCert.lean` and the scripts are
-ordinary files; `allowNonModules = true` allows them.
+and the certificate checkers compute with them. `CheckCert.lean` is a module too (so the program
+does not start all of Lean); the tests and the scripts are ordinary files, which
+`allowNonModules = true` allows.
 
-**Checkers.** `englib-check` runs `CheckCert.lean` in the Lean interpreter against
-prebuilt `.olean` files. It handles every kind. The checker's code lives in
-`Englib/Cert/Check.lean`, which `lake build` compiles once; `CheckCert.lean` only calls it, so a
-run starts in a few seconds. Each checker module lists its own kinds and their handlers; the
-generated `Englib/Cert/Registry.lean` joins them. `lake build englib-check` compiles the same
-checker, Mathlib's code included, to one native program (about 12 minutes on a 4-core runner with Mathlib's cache);
-it needs no Lean or `.olean` file to run, and is what the container image holds (about 130 MB).
-
-For large models, `lake build englib-check-fast` builds a native program (`FastCheck.lean`) for
-the kinds that need much computing (today `sparse-system`). Their checks are written in files
-that import no Mathlib, so this program builds in about a minute and runs many times faster.
-The proofs about the same functions are in Englib (for example
-`Englib.SparseSolve.solveOk_sound`).
+**Checkers.** The checker's code lives in `Englib/Cert/Check.lean`; `CheckCert.lean` only calls
+it. Each checker module lists its own kinds and their handlers; the generated
+`Englib/Cert/Registry.lean` joins them. Every checker module, and everything it imports, uses only
+`Init`, `Std` and Englib modules that do the same (`docs/organization.md`, "Light checkers"); the
+theorems about verified certificates that need Mathlib are in `Meaning` modules. So
+`lake build englib-check` compiles only these modules to C (a few minutes) and links a program of
+a few megabytes; `scripts/check_light.py` measures it.

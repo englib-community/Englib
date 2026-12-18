@@ -83,7 +83,7 @@ structure RequirementsLit where
 /-- A verified requirements certificate. -/
 structure VerifiedRequirements where
   /-- Number of requirements. -/
-  n : ℕ
+  n : Nat
   /-- Their identifiers. -/
   ids : Fin n → String
   /-- The tree, with which requirements have passing evidence. -/
@@ -93,7 +93,7 @@ structure VerifiedRequirements where
   /-- Evidence Englib could not check (tests, analyses, …), in words. -/
   unchecked : List String
   /-- Certificates checked as evidence. -/
-  certificates : ℕ
+  certificates : Nat
 
 /-- **Every requirement leads down to passing evidence**: itself, or a requirement split from it
 at any depth. -/
@@ -105,7 +105,7 @@ theorem VerifiedRequirements.traced (V : VerifiedRequirements) (i : Fin V.n) :
 def evidenceMethods : List String := ["test", "analysis", "inspection", "demonstration"]
 
 /-- How many gaps a refusal lists at most. -/
-def requirementsShown : ℕ := 5
+def requirementsShown : Nat := 5
 
 /-- The certificate files a requirements certificate points to (to be checked first). -/
 def requirementCertificates (c : RequirementsLit) : List String :=
@@ -121,8 +121,8 @@ def verifyRequirements (c : RequirementsLit) (certs : String → Option String) 
     throw s!"kind: expected \"requirements\", got \"{c.kind}\""
   let n := c.requirements.size
   if n = 0 then throw "requirements: none given"
-  let mut index : Std.HashMap String ℕ := {}
-  let mut par : Array (Option ℕ) := #[]
+  let mut index : Std.HashMap String Nat := {}
+  let mut par : Array (Option Nat) := #[]
   let mut shown : Array Bool := #[]
   let mut unchecked : Array String := #[]
   let mut nCerts := 0

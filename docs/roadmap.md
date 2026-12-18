@@ -250,9 +250,12 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      buckling, `Core.Linear`, steam, finite element error bounds, truss stability, pipe
      networks and nuclear validation (17.1 MB stripped, 3.9 MB compressed, 85 MB of memory,
      measured 2026-12-18; the same output as `englib-check` on every example).
-  2. Next: field by field, the models' own computations that the checkers do not use yet.
-  3. When every kind is light: `englib-check` is the light program, in the release archives,
-     the `englib-check` wheels and the image; `scripts/englib-check` can stay interpreted.
+  2. Done: `englib-check` is the light program (`CheckCert.lean`, with `requirements` and
+     certificates without `kind`), in the release archives, the `englib-check` wheels, the image
+     and the GitHub Action, which now builds only the checker; `englib-check-light` and
+     `englib-check-fast` are gone. `scripts/englib-check` stays interpreted.
+  3. Next: the checker in the cargo, npm and Maven packages of the language helpers; then, field
+     by field, the models' own computations that the checkers do not use yet.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

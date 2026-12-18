@@ -29,8 +29,9 @@ error (`Englib.SparseSolve.solveOk_sound`).
 
 **Size.** The work grows with the size of the factor: for a model on a flat grid ordered by
 nested dissection (what the Python producer does), about `n^1.5`. A plate with 10,000 unknowns
-checks in about 15 s with the native checker `englib-check-fast`
-(`lake build englib-check-fast`), and in a few minutes with `scripts/englib-check`. Models of
+checks in about 15 s with the native checker `englib-check` (the release archives, the
+`englib-check` wheels, `lake build englib-check`), and in a few minutes with
+`scripts/englib-check`. Models of
 solids (3D) have much larger factors.
 
 **Error messages** name the failing part: `factor: K − mu I − L Lᵀ is not diagonally dominant`

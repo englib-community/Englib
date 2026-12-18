@@ -15,12 +15,12 @@ RUN apt-get update \
 ENV PATH=/root/.elan/bin:$PATH
 WORKDIR /englib
 COPY . .
-# The checker compiled to one native program (lakefile.toml, `englib-check`): its C code and that
-# of every module it imports, Mathlib's included, linked with Lean's runtime. It reads no `.olean`
-# file when it runs, so the image holds only this program, its licence files and a C library.
+# The checker compiled to one native program (lakefile.toml, `englib-check`): the C code of the
+# modules it runs, which import no Mathlib, linked with Lean's runtime (a few MB). It reads no
+# `.olean` file when it runs, so the image holds only this program, its licence files and a C
+# library. Building it needs Mathlib's sources (a dependency of the package), not its cache.
 RUN curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
       | sh -s -- -y --default-toolchain none \
- && lake exe cache get \
  && lake build englib-check \
  && mkdir -p /out \
  && strip -o /out/englib-check .lake/build/bin/englib-check \

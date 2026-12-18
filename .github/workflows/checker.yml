@@ -1,7 +1,8 @@
 name: Native checker
 
-# Builds the checker (CheckCert.lean) as a native program for each platform, checks every example
-# certificate with it, and packages it twice: an archive (englib-check-VERSION-PLATFORM.tar.xz)
+# Builds the checker (CheckCert.lean) as a native program for each platform (a few MB: its code
+# imports no Mathlib, so only that code is compiled), checks every example certificate with it,
+# and packages it twice: an archive (englib-check-VERSION-PLATFORM.tar.xz)
 # and a Python wheel of the package englib-check (python/checker). For a release tag, the
 # archives go to the GitHub release (a draft if there is none yet) and the wheels to PyPI.
 
@@ -54,7 +55,10 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
-          lake exe cache get
+          # macOS's linker calls `--gc-sections` (lakefile.toml) `-dead_strip`.
+          if [ "$RUNNER_OS" = macOS ]; then
+            sed -i '' 's/"-Wl,--gc-sections"/"-Wl,-dead_strip"/' lakefile.toml
+          fi
           lake build englib-check
           mkdir -p out
           cp .lake/build/bin/englib-check out/englib-check

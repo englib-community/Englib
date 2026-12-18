@@ -21,7 +21,7 @@ Refused:
 * a certificate that claims ``K`` is 4 times stiffer than it is.
 
 With ``--large N``, also builds an ``N × N`` grid and checks it with the native checker
-``englib-check-fast`` (``lake build englib-check-fast``), which is much faster on large models.
+``englib-check`` (``lake build englib-check``), which is much faster on large models.
 
 Usage:
     python3 sparse_system_plate.py            # build, check, print a summary
@@ -73,18 +73,18 @@ def certificate(side, limit):
 
 
 def large(side):
-    fast = ENGLIB_HOME / ".lake" / "build" / "bin" / "englib-check-fast"
+    fast = ENGLIB_HOME / ".lake" / "build" / "bin" / "englib-check"
     t = time.time()
     cert = certificate(side, LIMIT)
     print(f"{side} x {side} plate: certificate written in {time.time() - t:.1f} s")
     if not fast.exists():
-        print("  (build the native checker with `lake build englib-check-fast` to check it)")
+        print("  (build the native checker with `lake build englib-check` to check it)")
         return True
     path = ENGLIB_HOME / ".lake" / f"plate_{side}.json"
     path.write_text(json.dumps(cert))
     t = time.time()
     proc = subprocess.run([str(fast), str(path)], capture_output=True, text=True)
-    print(f"  englib-check-fast: {proc.stdout.strip()[:300]} ({time.time() - t:.1f} s)")
+    print(f"  englib-check: {proc.stdout.strip()[:300]} ({time.time() - t:.1f} s)")
     return proc.returncode == 0
 
 

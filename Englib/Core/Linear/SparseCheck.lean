@@ -9,7 +9,7 @@ module
 # The check of a large sparse symmetric model (definitions only)
 
 This file holds only the computations of the `sparse-system` check, with no import, so that a
-native program can run them quickly (see `FastCheck.lean`). What they prove is in
+native program can run them quickly (`englib-check`). What they prove is in
 `Englib.Core.Linear.SparseSolve`.
 
 The model is `K u = f`, with `K` given by rows of whole numbers over one denominator `dK`. The

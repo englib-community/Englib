@@ -16,8 +16,7 @@ What `englib-check` does with its arguments, for a given list of certificate kin
 file, refuse a top-level field its kind does not know, check it with its kind's handler and
 print one verdict per file (one JSON line with `--json`; with `--report`, also the SHA-256 of the
 file, the versions and the function and type the verdict rests on). `Englib.Cert.Check` runs it
-with every kind; the light program (`CheckLight.lean`) with the kinds whose code imports no
-Mathlib. The driver itself imports no Mathlib.
+with every kind. The driver itself imports no Mathlib.
 -/
 
 @[expose] public section

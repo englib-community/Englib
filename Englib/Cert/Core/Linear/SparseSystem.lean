@@ -30,7 +30,7 @@ limit. The work grows with the size of the factor, not with `n²`.
 ```
 
 The reading is in `Englib.Cert.Core.Linear.SparseSystemRead` (no Mathlib), so that the native
-checker `englib-check-fast` runs the same check much faster.
+checker `englib-check` runs the check compiled, much faster than the interpreter.
 
 ## Main definitions
 

@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
-"""Check the light checker (`englib-check-light`, CheckLight.lean): small, and the same answers.
+"""Check the native checker (`englib-check`, CheckCert.lean): small, and the same answers.
 
-    lake build englib-check-light && python3 scripts/check_light.py
+    lake build englib-check && python3 scripts/check_light.py
 
 1. Its size, stripped and compressed, is printed, and must stay under `MAX_STRIPPED_MB`; it must
    contain no code of Mathlib or of Lean's elaborator (that would mean that a run-time module
    imports them; `scripts/light.py` says which).
-2. On every example certificate of its kinds (`Englib/Cert/Registry/Light.lean`), its `--json`
-   output must be the full checker's (`scripts/englib-check`), line for line. Its time and peak
-   memory are printed.
+2. On every example certificate, its `--json` output must be that of the same code run in Lean's
+   interpreter (`scripts/englib-check`), line for line. Its time and peak memory are printed.
 
 Exit status 1 on any failure.
 """
 
 from __future__ import annotations
 
-import json
 import lzma
 import re
 import resource
@@ -27,45 +25,26 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BIN = ROOT / ".lake" / "build" / "bin" / "englib-check-light"
-#: Largest size of the stripped program, in MB. The full program is about 110 MB; the light one
-#: holds the same code without Mathlib and the Lean compiler. Raise it only with a reason.
+BIN = ROOT / ".lake" / "build" / "bin" / "englib-check"
+#: Largest size of the stripped program, in MB. With Mathlib and the Lean compiler it was about
+#: 110 MB; it holds neither now. Raise it only with a reason.
 MAX_STRIPPED_MB = 32
 #: Symbols that must not be in the program (Lean's elaborator, Mathlib).
 FORBIDDEN = re.compile(r"\bl_Lean_Elab_|\bl_Mathlib_|\binitialize_Mathlib")
 
 
-def light_kinds() -> set[str]:
-    """The kinds of the checker modules listed in the light registry."""
-    reg = (ROOT / "Englib" / "Cert" / "Registry" / "Light.lean").read_text(encoding="utf-8")
-    kinds: set[str] = set()
-    for mod in re.findall(r"^public import (Englib\.Cert\.[\w.]+)$", reg, re.M):
-        if mod == "Englib.Cert.Basic":
-            continue
-        text = ROOT.joinpath(*mod.split(".")).with_suffix(".lean").read_text(encoding="utf-8")
-        kinds |= set(re.findall(r'\{ kind := "([\w-]+)"', text))
-    return kinds
-
-
 def main() -> int:
     bad = 0
-    kinds = light_kinds()
-    files = []
-    for f in sorted((ROOT / "examples" / "certificates").glob("*.json")):
-        try:
-            k = json.loads(f.read_text(encoding="utf-8")).get("kind", "truss-equilibrium")
-        except (json.JSONDecodeError, AttributeError):
-            continue
-        if k in kinds:
-            files.append(str(f.relative_to(ROOT)))
-    print(f"{len(kinds)} kinds, {len(files)} example certificates")
+    files = [str(f.relative_to(ROOT))
+             for f in sorted((ROOT / "examples" / "certificates").glob("*.json"))]
+    print(f"{len(files)} example certificates")
     t = time.perf_counter()
-    light = subprocess.run([str(BIN), "--json", *files], capture_output=True, text=True, cwd=ROOT)
+    native = subprocess.run([str(BIN), "--json", *files], capture_output=True, text=True, cwd=ROOT)
     dt = time.perf_counter() - t
     peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024
-    print(f"light: {dt:.2f} s, peak memory {peak:.0f} MB")
+    print(f"native: {dt:.2f} s, peak memory {peak:.0f} MB")
     with tempfile.TemporaryDirectory() as tmp:
-        stripped = Path(tmp) / "englib-check-light"
+        stripped = Path(tmp) / "englib-check"
         shutil.copy(BIN, stripped)
         subprocess.run(["strip", str(stripped)], check=True)
         size = stripped.stat().st_size
@@ -79,18 +58,18 @@ def main() -> int:
     if found:
         print(f"FAIL: code of Mathlib or of Lean's elaborator in the program: {found[:5]}")
         bad += 1
-    full = subprocess.run([str(ROOT / "scripts" / "englib-check"), "--json", *files],
-                          capture_output=True, text=True, cwd=ROOT)
-    if light.stdout != full.stdout or light.returncode != full.returncode:
-        a, b = full.stdout.splitlines(), light.stdout.splitlines()
+    interp = subprocess.run([str(ROOT / "scripts" / "englib-check"), "--json", *files],
+                            capture_output=True, text=True, cwd=ROOT)
+    if native.stdout != interp.stdout or native.returncode != interp.returncode:
+        a, b = interp.stdout.splitlines(), native.stdout.splitlines()
         diffs = [(x, y) for x, y in zip(a, b) if x != y]
-        print(f"FAIL: the outputs differ ({len(a)} and {len(b)} lines, exit {full.returncode} "
-              f"and {light.returncode})")
+        print(f"FAIL: the outputs differ ({len(a)} and {len(b)} lines, exit {interp.returncode} "
+              f"and {native.returncode})")
         for x, y in diffs[:5]:
-            print(f"  full:  {x}\n  light: {y}")
+            print(f"  interpreter: {x}\n  native:      {y}")
         bad += 1
     else:
-        print("same output as the full checker")
+        print("same output as the interpreter")
     return 1 if bad else 0
 
 
