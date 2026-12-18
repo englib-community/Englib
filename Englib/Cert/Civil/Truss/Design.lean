@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Civil.Truss.Equilibrium
-public import Englib.Civil.Truss.Strength
+public import Englib.Civil.Truss.Strength.Defs
 
 /-!
 # Truss design certificates (equilibrium, strength, buckling)
@@ -95,30 +95,15 @@ structure VerifiedDesign where
   /-- The verified equilibrium state. -/
   truss : VerifiedTruss
   /-- Member properties. -/
-  props : Fin truss.mesh.numElements → MemberProps ℚ
+  props : Fin truss.mesh.numElements → MemberProps Rat
   /-- The buckling law. -/
   law : BucklingLaw
   /-- Parameters of the buckling law. -/
-  params : BucklingParams ℚ
+  params : BucklingParams Rat
   /-- **Proof** that the rational used for `π²` is safe. -/
   piSq_le : params.piSq ≤ piSqCertified
   /-- **Proof** that every member passes its checks. -/
-  ok : truss.sol.DesignOK law props params
-
-/-- Every member of a verified design satisfies `|N| ≤ A σ_allow`, with the
-axial force `N = q · L`, `L = √ℓ²`. -/
-theorem VerifiedDesign.strength (V : VerifiedDesign) (j : Fin V.truss.mesh.numElements) :
-    |(V.truss.sol.q j : ℝ) * Real.sqrt (V.truss.mesh.sqLength (V.truss.mesh.elem j))| ≤
-      (((V.props j).area * (V.props j).allowStress : ℚ) : ℝ) :=
-  V.ok.strength j
-
-/-- Every compressed member of a verified design is below the capacity of the
-chosen law. -/
-theorem VerifiedDesign.buckling (V : VerifiedDesign) (j : Fin V.truss.mesh.numElements)
-    (hq : V.truss.sol.q j < 0) :
-    |(V.truss.sol.q j : ℝ) * Real.sqrt (V.truss.mesh.sqLength (V.truss.mesh.elem j))| ≤
-      V.law.capacity (V.props j) V.params (V.truss.mesh.sqLength (V.truss.mesh.elem j)) :=
-  V.ok.buckling (piSqCertified_le V.piSq_le) j hq
+  ok : truss.sol.DesignOKQ law props params
 
 section Parse
 
@@ -150,22 +135,22 @@ def verifyDesignJson (s : String) : Except String VerifiedDesign := do
       (dl.effectiveLengthFactor, "effectiveLengthFactor"), (dl.piSqLower, "piSqLower")] do
     if r.den = 0 then throw s!"{name}: zero denominator"
     unless decide (0 < r.toRat) do throw s!"{name} must be > 0"
-  let b : BucklingParams ℚ :=
+  let b : BucklingParams Rat :=
     ⟨dl.bucklingFactor.toRat, dl.effectiveLengthFactor.toRat, dl.piSqLower.toRat⟩
-  let props : Fin m → MemberProps ℚ := fun j =>
+  let props : Fin m → MemberProps Rat := fun j =>
     let ml := dl.members.getD j default
     ⟨ml.area.toRat, ml.allowableStress.toRat, ml.yieldStress.toRat, ml.youngModulus.toRat,
       ml.secondMoment.toRat⟩
   -- specific diagnostics first
   if let some j := (List.finRange m).find? fun j =>
-      ¬ V.mesh.StrengthOK (props j) (V.mesh.elem j) (V.sol.q j) then
+      ¬ V.mesh.StrengthOKQ (props j) (V.mesh.elem j) (V.sol.q j) then
     throw s!"members[{j}]: strength check fails (axial force exceeds area × allowableStress)"
   if let some j := (List.finRange m).find? fun j =>
-      ¬ V.mesh.BucklingOK law (props j) b (V.mesh.elem j) (V.sol.q j) then
+      ¬ V.mesh.BucklingOKQ law (props j) b (V.mesh.elem j) (V.sol.q j) then
     throw s!"members[{j}]: buckling check fails (law {law.name} version {law.version}: \
       above its capacity or outside its range)"
   if hpi : b.piSq ≤ piSqCertified then
-    if h : V.sol.DesignOK law props b then pure ⟨V, props, law, b, hpi, h⟩
+    if h : V.sol.DesignOKQ law props b then pure ⟨V, props, law, b, hpi, h⟩
     else throw "certificate invalid"
   else throw "piSqLower is not a certified lower bound of π²"
 

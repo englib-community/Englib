@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Shoelace
+public import Englib.Geomatic.Shoelace.Defs
 
 /-!
 # Parcel area certificates (JSON)
@@ -56,21 +56,15 @@ structure ParcelLit where
 /-- A verified parcel certificate. -/
 structure VerifiedParcel where
   /-- Number of corners. -/
-  n : ℕ
+  n : Nat
   /-- Eastings. -/
-  x : Fin n → ℚ
+  x : Fin n → Rat
   /-- Northings. -/
-  y : Fin n → ℚ
+  y : Fin n → Rat
   /-- Area. -/
-  A : ℚ
+  A : Rat
   /-- **Proof** of the check. -/
-  ok : 3 ≤ n ∧ |Shoelace.twiceArea x y| / 2 = A
-
-/-- **The area is exactly half the shoelace sum**, wherever the origin of the grid is. -/
-theorem VerifiedParcel.area_eq (V : VerifiedParcel) (a b : ℚ) :
-    |Shoelace.twiceArea (fun i => V.x i + a) (fun i => V.y i + b)| / 2 = V.A := by
-  rw [Shoelace.twiceArea_translate]
-  exact V.ok.2
+  ok : 3 ≤ n ∧ (Shoelace.twiceAreaQ x y).abs / 2 = A
 
 /-- Validate a raw `parcel-area` certificate. -/
 def verifyParcel (c : ParcelLit) : Except String VerifiedParcel := do
@@ -79,14 +73,14 @@ def verifyParcel (c : ParcelLit) : Except String VerifiedParcel := do
   checkVector "x" c.x n
   checkVector "y" c.y n
   checkVector "area" #[c.area] 1
-  let x : Fin n → ℚ := fun i => vecEntry c.x i
-  let y : Fin n → ℚ := fun i => vecEntry c.y i
+  let x : Fin n → Rat := fun i => vecEntry c.x i
+  let y : Fin n → Rat := fun i => vecEntry c.y i
   let A := c.area.toRat
-  if h : 3 ≤ n ∧ |Shoelace.twiceArea x y| / 2 = A then pure ⟨n, x, y, A, h⟩
+  if h : 3 ≤ n ∧ (Shoelace.twiceAreaQ x y).abs / 2 = A then pure ⟨n, x, y, A, h⟩
   else
     unless 3 ≤ n do throw "x, y: a parcel needs at least three corners"
-    throw s!"the area is {|Shoelace.twiceArea x y| / 2} m² (about \
-      {showDec (|Shoelace.twiceArea x y| / 2) 2}), not {A}"
+    throw s!"the area is {(Shoelace.twiceAreaQ x y).abs / 2} m² (about \
+      {showDec ((Shoelace.twiceAreaQ x y).abs / 2) 2}), not {A}"
 
 /-- Parse a JSON string and `verifyParcel` it. -/
 def verifyParcelJson (s : String) : Except String VerifiedParcel := do

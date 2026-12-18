@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Biomedical.Imaging
+public import Englib.Biomedical.Imaging.Defs
 
 /-!
 # Ultrasound echo certificates (JSON)
@@ -58,30 +58,22 @@ structure EchoLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive impedances and the echo at most the share claimed. -/
-def EchoCheck (y z e : ℚ) : Prop :=
-  0 < y ∧ 0 < z ∧ Imaging.echo y z ≤ e
+def EchoCheck (y z e : Rat) : Prop :=
+  0 < y ∧ 0 < z ∧ Imaging.echoQ y z ≤ e
 
-instance (y z e : ℚ) : Decidable (EchoCheck y z e) := by
+instance (y z e : Rat) : Decidable (EchoCheck y z e) := by
   unfold EchoCheck; infer_instance
 
 /-- A verified `ultrasound-echo` certificate. -/
 structure VerifiedEcho where
   /-- Impedance of the first material. -/
-  y : ℚ
+  y : Rat
   /-- Impedance of the second material (same unit). -/
-  z : ℚ
+  z : Rat
   /-- Largest share of the energy claimed sent back. -/
-  e : ℚ
+  e : Rat
   /-- **Proof** of the check. -/
   ok : EchoCheck y z e
-
-/-- **At most the share claimed is sent back.** -/
-theorem VerifiedEcho.echo_le (V : VerifiedEcho) : Imaging.echo V.y V.z ≤ V.e := V.ok.2.2
-
-/-- **At least the rest passes.** -/
-theorem VerifiedEcho.pass_ge (V : VerifiedEcho) : 1 - V.e ≤ Imaging.pass V.y V.z := by
-  have h := Imaging.echo_add_pass (K := ℚ) (y := V.y) (z := V.z) (by linarith [V.ok.1, V.ok.2.1])
-  linarith [V.ok.2.2]
 
 /-- Validate a raw `ultrasound-echo` certificate. -/
 def verifyEcho (c : EchoLit) : Except String VerifiedEcho := do
@@ -95,7 +87,7 @@ def verifyEcho (c : EchoLit) : Except String VerifiedEcho := do
     pure ⟨y, z, e, h⟩
   else
     unless decide (0 < y ∧ 0 < z) do throw "impedance1, impedance2: must be positive"
-    let got := Imaging.echo y z
+    let got := Imaging.echoQ y z
     throw s!"echo: {showShort (got * 100)}% of the energy is sent back, more than the \
       {showShort (e * 100)}% claimed{beyondText got e}. A matching layer with an impedance near \
       the geometric mean of the two lets more through"
@@ -121,7 +113,7 @@ open Englib.Run Englib.Cert
 def checkEcho : KindCheck := .simple fun contents => do
   let V ← verifyEchoJson contents
   pure ("echo-ok",
-    s!"  ({showShort (Imaging.echo V.y V.z * 100)}% sent back; ",
+    s!"  ({showShort (Imaging.echoQ V.y V.z * 100)}% sent back; ",
     ["waves straight at a flat border",
       "one frequency; absorption not counted"])
 

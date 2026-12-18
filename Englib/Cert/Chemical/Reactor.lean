@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.Reactor
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Reactor conversion certificates (JSON)
@@ -69,13 +68,13 @@ instance : FromJson ReactorLit where
            minConversion := ← j.getObjValAs? _ "minConversion" }
 
 /-- The share left by `n` equal tanks in a row, exactly. -/
-def tanksLeft (n : ℕ) (k τ : ℚ) : ℚ := 1 / (1 + k * τ / n) ^ n
+def tanksLeft (n : Nat) (k τ : Rat) : Rat := 1 / (1 + k * τ / n) ^ n
 
 /-- An upper bound of the share left by a tube, `exp(−k τ)`. -/
-def plugLeft (k τ : ℚ) : ℚ := ExpBounds.expHi (-(k * τ))
+def plugLeft (k τ : Rat) : Rat := ExpBounds.expHiQ (-(k * τ))
 
 /-- The share left by the reactor (an upper bound for the tube). -/
-def reactorLeft (plug : Bool) (n : ℕ) (k τ : ℚ) : ℚ :=
+def reactorLeft (plug : Bool) (n : Nat) (k τ : Rat) : Rat :=
   if plug then plugLeft k τ else tanksLeft n k τ
 
 /-- A verified `reactor-conversion` certificate. -/
@@ -83,42 +82,17 @@ structure VerifiedReactor where
   /-- A tube (`true`) or tanks (`false`). -/
   plug : Bool
   /-- Number of tanks. -/
-  n : ℕ
+  n : Nat
   /-- Rate constant (1/s). -/
-  k : ℚ
+  k : Rat
   /-- Residence time (s). -/
-  τ : ℚ
+  τ : Rat
   /-- Conversion claimed. -/
-  X : ℚ
+  X : Rat
   /-- **Checked**: data. -/
   hdata : 0 < n ∧ 0 ≤ k ∧ 0 ≤ τ
   /-- **Checked**: the share left is at most `1 − X`. -/
   ok : reactorLeft plug n k τ ≤ 1 - X
-
-/-- **The tanks leave at most `1 − X` of the reactant** (outlet over inlet concentration). -/
-theorem VerifiedReactor.tanks_le (V : VerifiedReactor) (h : V.plug = false) :
-    Reactor.tanks V.n 1 V.k V.τ ≤ 1 - V.X := by
-  have := V.ok
-  simp only [reactorLeft, h, Bool.false_eq_true, ite_false, tanksLeft] at this
-  have c : (((1 / (1 + V.k * V.τ / V.n) ^ V.n : ℚ)) : ℝ) ≤ ((1 - V.X : ℚ) : ℝ) := by
-    exact_mod_cast this
-  push_cast at c
-  simpa [Reactor.tanks] using c
-
-/-- **The tube leaves at most `1 − X` of the reactant**: every concentration `c` along the tube
-that obeys the first order law, with `c 0 ≥ 0` at the inlet, has `c τ ≤ (1 − X) c 0`. -/
-theorem VerifiedReactor.plug_le (V : VerifiedReactor) (h : V.plug = true) {c : ℝ → ℝ}
-    (hc : Reactor.IsPlug V.k c) (h0 : 0 ≤ c 0) : c V.τ ≤ (1 - V.X) * c 0 := by
-  have := V.ok
-  simp only [reactorLeft, h, ite_true, plugLeft] at this
-  have e := ExpBounds.le_expHi (-(V.k * V.τ))
-  have b : Real.exp (-((V.k : ℝ) * V.τ)) ≤ 1 - V.X := by
-    have c' : ((ExpBounds.expHi (-(V.k * V.τ)) : ℚ) : ℝ) ≤ ((1 - V.X : ℚ) : ℝ) := by
-      exact_mod_cast this
-    push_cast at e c'
-    linarith
-  rw [hc.eq V.τ, mul_comm (1 - (V.X : ℝ))]
-  exact mul_le_mul_of_nonneg_left b h0
 
 /-- Validate a raw `reactor-conversion` certificate. -/
 def verifyReactor (c : ReactorLit) : Except String VerifiedReactor := do

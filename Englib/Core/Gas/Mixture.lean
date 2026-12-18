@@ -95,6 +95,27 @@ theorem sR_mem {T : ℚ} (h : Nasa7.LogOk T) :
   | none => simp
   | some c => exact c.sR_mem h
 
+
+/-- The checker's `hRLoQ` (over `ℚ`, in `Defs`, written by hand) is `hRLo`. -/
+theorem hRLoQ_eq (T : ℚ) : g.hRLoQ T = g.hRLo T := by
+  unfold hRLoQ hRLo
+  cases g.piece T <;> simp only [Nasa7.hRLoQ_eq]
+
+/-- The checker's `hRHiQ` (over `ℚ`, in `Defs`, written by hand) is `hRHi`. -/
+theorem hRHiQ_eq (T : ℚ) : g.hRHiQ T = g.hRHi T := by
+  unfold hRHiQ hRHi
+  cases g.piece T <;> simp only [Nasa7.hRHiQ_eq]
+
+/-- The checker's `sRLoQ` (over `ℚ`, in `Defs`, written by hand) is `sRLo`. -/
+theorem sRLoQ_eq (T : ℚ) : g.sRLoQ T = g.sRLo T := by
+  unfold sRLoQ sRLo
+  cases g.piece T <;> simp only [Nasa7.sRLoQ_eq]
+
+/-- The checker's `sRHiQ` (over `ℚ`, in `Defs`, written by hand) is `sRHi`. -/
+theorem sRHiQ_eq (T : ℚ) : g.sRHiQ T = g.sRHi T := by
+  unfold sRHiQ sRHi
+  cases g.piece T <;> simp only [Nasa7.sRHiQ_eq]
+
 end Species
 
 /-- `H/R` of the amounts `m` (gases with their moles) at `T`, in mol·K: `Σ nᵢ Hᵢ(T)/R`. -/
@@ -203,6 +224,40 @@ theorem ds_mem {m : List (Species × ℚ)} (hy : ∀ p ∈ m, 0 ≤ p.2) {T1 T2 
   simp only [dsLo, dsHi, dsR, logRatioLo, logRatioHi]
   simp only [Rat.cast_sub]
   constructor <;> linarith [hs.1, hs.2]
+
+/-- The checker's `hmixLoQ` (over `ℚ`, in `Defs`, written by hand) is `hmixLo`. -/
+theorem hmixLoQ_eq (m : List (Species × ℚ)) (T : ℚ) : hmixLoQ m T = hmixLo m T := by
+  simp only [hmixLoQ, hmixLo, Species.hRLoQ_eq]
+
+/-- The checker's `hmixHiQ` (over `ℚ`, in `Defs`, written by hand) is `hmixHi`. -/
+theorem hmixHiQ_eq (m : List (Species × ℚ)) (T : ℚ) : hmixHiQ m T = hmixHi m T := by
+  simp only [hmixHiQ, hmixHi, Species.hRHiQ_eq]
+
+/-- The checker's `dhLoQ` (over `ℚ`, in `Defs`, written by hand) is `dhLo`. -/
+theorem dhLoQ_eq (m : List (Species × ℚ)) (T1 T2 : ℚ) : dhLoQ m T1 T2 = dhLo m T1 T2 := by
+  simp only [dhLoQ, dhLo, Species.hRLoQ_eq, Species.hRHiQ_eq]
+
+/-- The checker's `dhHiQ` (over `ℚ`, in `Defs`, written by hand) is `dhHi`. -/
+theorem dhHiQ_eq (m : List (Species × ℚ)) (T1 T2 : ℚ) : dhHiQ m T1 T2 = dhHi m T1 T2 := by
+  simp only [dhHiQ, dhHi, Species.hRLoQ_eq, Species.hRHiQ_eq]
+
+/-- The checker's `logRatioLoQ` (over `ℚ`, in `Defs`, written by hand) is `logRatioLo`. -/
+theorem logRatioLoQ_eq (p1 p2 : ℚ) : logRatioLoQ p1 p2 = logRatioLo p1 p2 := by
+  simp only [logRatioLoQ, logRatioLo, LogBounds.loQ_eq, LogBounds.chooseQ_eq]
+
+/-- The checker's `logRatioHiQ` (over `ℚ`, in `Defs`, written by hand) is `logRatioHi`. -/
+theorem logRatioHiQ_eq (p1 p2 : ℚ) : logRatioHiQ p1 p2 = logRatioHi p1 p2 := by
+  simp only [logRatioHiQ, logRatioHi, LogBounds.hiQ_eq, LogBounds.chooseQ_eq]
+
+/-- The checker's `dsLoQ` (over `ℚ`, in `Defs`, written by hand) is `dsLo`. -/
+theorem dsLoQ_eq (m : List (Species × ℚ))
+    (T1 T2 p1 p2 : ℚ) : dsLoQ m T1 T2 p1 p2 = dsLo m T1 T2 p1 p2 := by
+  simp only [dsLoQ, dsLo, Species.sRLoQ_eq, Species.sRHiQ_eq, logRatioHiQ_eq]
+
+/-- The checker's `dsHiQ` (over `ℚ`, in `Defs`, written by hand) is `dsHi`. -/
+theorem dsHiQ_eq (m : List (Species × ℚ))
+    (T1 T2 p1 p2 : ℚ) : dsHiQ m T1 T2 p1 p2 = dsHi m T1 T2 p1 p2 := by
+  simp only [dsHiQ, dsHi, Species.sRLoQ_eq, Species.sRHiQ_eq, logRatioLoQ_eq]
 
 end Gas
 

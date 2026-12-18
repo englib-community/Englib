@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Electronics.Netlist.Defs
+public import Std.Tactic.BVDecide.LRAT.Checker
 
 /-!
 # Two netlists do the same, for every input: a SAT proof, checked: definitions
@@ -20,9 +21,14 @@ ANZSRC 2020 `400902`
 
 @[expose] public section
 
+open Std.Sat
+
 namespace Englib
 
 namespace Netlist
+
+/-- A formula from lists of literals (`(v, true)`: variable `v`; `(v, false)`: its negation). -/
+def toCNF (l : List (List (Nat × Bool))) : CNF Nat := ⟨(l.map CNF.Clause.ofLiterals).toArray⟩
 
 /-- The clauses that say variable `y` is `op` of the variables `xs`, one per row of the gate's
 table: for each combination `a` of the inputs, "the inputs are not `a`, or `y` is `op a`".
@@ -110,6 +116,21 @@ def auxBase : Nat := top L R + (pairs L R).length
 each net given by `var`. -/
 def trips (C : Circuit) (var : Nat → Nat) : List (Op × List Nat × Nat) :=
   C.gates.zipIdx.map fun e => (e.1.1, e.1.2.map var, var (C.base + e.2))
+
+/-- The miter: both netlists' gates (helper variables from `auxBase`); for each pair `k`, a
+variable `top + k` that is the XOR of the two nets; and a clause saying that one of these
+variables is true (some output differs). -/
+def miter : CNF Nat :=
+  toCNF (encGates (trips L id ++ trips R (rvar L R)) (auxBase L R) ++
+    ((pairs L R).zipIdx.flatMap fun e =>
+      tableClauses .xor [e.1.1, rvar L R e.1.2] (top L R + e.2)) ++
+    [(List.range (pairs L R).length).map fun k => (top L R + k, true)])
+
+/-- The check: both netlists are well formed and alike in shape, and `proof` is an LRAT proof
+that the miter has no solution. -/
+def equivOk (proof : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
+  L.orderedB && R.orderedB && L.nIn == R.nIn && L.nFF == R.nFF &&
+    (L.outs.length == R.outs.length) && Std.Tactic.BVDecide.LRAT.check proof (miter L R)
 
 variable {L R}
 

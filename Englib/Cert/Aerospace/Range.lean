@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Aerospace.Range
-public import Englib.Core.Elementary.Log
+public import Englib.Core.Elementary.Log.Defs
 
 /-!
 # Aircraft range certificates (JSON)
@@ -61,56 +60,41 @@ structure RangeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The number of terms of the logarithm series used by the checker. -/
-def rangeTerms : ℕ := 60
+def rangeTerms : Nat := 60
 
 /-- The weight ratio `W₀ / W₁`. -/
-def rangeRatio (W₀ W₁ : ℚ) : ℚ := W₀ / W₁
+def rangeRatio (W₀ W₁ : Rat) : Rat := W₀ / W₁
 
 /-- A lower bound of the Breguet range. -/
-def rangeLo (V c LD W₀ W₁ : ℚ) : ℚ :=
-  V / c * LD * LogBounds.lo (rangeRatio W₀ W₁) (LogBounds.choose (rangeRatio W₀ W₁)) rangeTerms
+def rangeLo (V c LD W₀ W₁ : Rat) : Rat :=
+  V / c * LD * LogBounds.loQ (rangeRatio W₀ W₁) (LogBounds.chooseQ (rangeRatio W₀ W₁)) rangeTerms
 
 /-- The check: positive data, fuel burnt (`W₁ ≤ W₀`), and the lower bound of the range at least
 the claim. -/
-def RangeCheck (V c LD W₀ W₁ m : ℚ) : Prop :=
+def RangeCheck (V c LD W₀ W₁ m : Rat) : Prop :=
   0 < V ∧ 0 < c ∧ 0 < LD ∧ 0 < W₁ ∧ W₁ ≤ W₀ ∧
-    LogBounds.Ok (rangeRatio W₀ W₁) (LogBounds.choose (rangeRatio W₀ W₁)) ∧
+    LogBounds.OkQ (rangeRatio W₀ W₁) (LogBounds.chooseQ (rangeRatio W₀ W₁)) ∧
     m ≤ rangeLo V c LD W₀ W₁
 
-instance (V c LD W₀ W₁ m : ℚ) : Decidable (RangeCheck V c LD W₀ W₁ m) := by
-  unfold RangeCheck LogBounds.Ok; infer_instance
+instance (V c LD W₀ W₁ m : Rat) : Decidable (RangeCheck V c LD W₀ W₁ m) := by
+  unfold RangeCheck LogBounds.OkQ; infer_instance
 
 /-- A verified `breguet-range` certificate. -/
 structure VerifiedRange where
   /-- Speed (m/s). -/
-  V : ℚ
+  V : Rat
   /-- Fuel consumption (1/s). -/
-  c : ℚ
+  c : Rat
   /-- Lift-to-drag ratio. -/
-  LD : ℚ
+  LD : Rat
   /-- Start weight. -/
-  W₀ : ℚ
+  W₀ : Rat
   /-- End weight. -/
-  W₁ : ℚ
+  W₁ : Rat
   /-- Range claimed (m). -/
-  minRange : ℚ
+  minRange : Rat
   /-- **Proof** of the check. -/
   ok : RangeCheck V c LD W₀ W₁ minRange
-
-/-- **The aircraft flies at least the distance claimed** (Breguet range, constant speed, `L/D`
-and fuel consumption). -/
-theorem VerifiedRange.range_le (R : VerifiedRange) :
-    (R.minRange : ℝ) ≤ Range.distance R.V R.c R.LD R.W₀ R.W₁ := by
-  obtain ⟨hV, hc, hLD, -, -, hok, hm⟩ := R.ok
-  have hl := (LogBounds.mem hok rangeTerms).1
-  have k : (0 : ℝ) ≤ (R.V : ℝ) / R.c * R.LD := by
-    have : (0 : ℚ) ≤ R.V / R.c * R.LD := by positivity
-    exact_mod_cast this
-  have hm' : (R.minRange : ℝ) ≤ (rangeLo R.V R.c R.LD R.W₀ R.W₁ : ℚ) := by exact_mod_cast hm
-  unfold rangeLo at hm'
-  unfold Range.distance
-  push_cast [rangeRatio] at hm' hl ⊢
-  exact hm'.trans (mul_le_mul_of_nonneg_left hl k)
 
 /-- Validate a raw `breguet-range` certificate. -/
 def verifyRange (c : RangeLit) : Except String VerifiedRange := do
@@ -132,7 +116,7 @@ def verifyRange (c : RangeLit) : Except String VerifiedRange := do
     unless decide (W₁ ≤ W₀) do
       throw s!"endWeight: {showShort W₁} is above the start weight {showShort W₀}: no fuel \
         is burnt"
-    unless decide (LogBounds.Ok (rangeRatio W₀ W₁) (LogBounds.choose (rangeRatio W₀ W₁))) do
+    unless decide (LogBounds.OkQ (rangeRatio W₀ W₁) (LogBounds.chooseQ (rangeRatio W₀ W₁))) do
       throw "startWeight, endWeight: the weight ratio is outside what the logarithm bounds \
         handle"
     let lo := rangeLo V fc LD W₀ W₁

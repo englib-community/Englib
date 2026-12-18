@@ -66,6 +66,7 @@ public import Englib.Biomedical.Dosing.Defs
 public import Englib.Biomedical.HeartRate
 public import Englib.Biomedical.HeartRate.Defs
 public import Englib.Biomedical.Imaging
+public import Englib.Biomedical.Imaging.Defs
 public import Englib.Biomedical.Infusion
 public import Englib.Biomedical.Infusion.Defs
 public import Englib.Biomedical.Mechanostat
@@ -117,6 +118,7 @@ public import Englib.Cert.Aerospace.GlideReach.Meaning
 public import Englib.Cert.Aerospace.LightTie
 public import Englib.Cert.Aerospace.LightTie.Meaning
 public import Englib.Cert.Aerospace.Range
+public import Englib.Cert.Aerospace.Range.Meaning
 public import Englib.Cert.Aerospace.RocketDeltaV
 public import Englib.Cert.Aerospace.RocketDeltaV.Meaning
 public import Englib.Cert.Aerospace.RocketThrust
@@ -168,6 +170,7 @@ public import Englib.Cert.Biomedical.BioprintShear.Meaning
 public import Englib.Cert.Biomedical.BoneStrain
 public import Englib.Cert.Biomedical.BoneStrain.Meaning
 public import Englib.Cert.Biomedical.CardiacEpConvergence
+public import Englib.Cert.Biomedical.CardiacEpConvergence.Meaning
 public import Englib.Cert.Biomedical.CardiacOutput
 public import Englib.Cert.Biomedical.CardiacOutput.Meaning
 public import Englib.Cert.Biomedical.Dilution
@@ -177,6 +180,7 @@ public import Englib.Cert.Biomedical.DoseAccumulation.Meaning
 public import Englib.Cert.Biomedical.Dosing
 public import Englib.Cert.Biomedical.Dosing.Meaning
 public import Englib.Cert.Biomedical.Echo
+public import Englib.Cert.Biomedical.Echo.Meaning
 public import Englib.Cert.Biomedical.HeartRateRange
 public import Englib.Cert.Biomedical.HeartRateRange.Meaning
 public import Englib.Cert.Biomedical.ImplantShare
@@ -230,11 +234,13 @@ public import Englib.Cert.Chemical.Distillation.Meaning
 public import Englib.Cert.Chemical.Equilibrium
 public import Englib.Cert.Chemical.Equilibrium.Meaning
 public import Englib.Cert.Chemical.FlameTemperature
+public import Englib.Cert.Chemical.FlameTemperature.Meaning
 public import Englib.Cert.Chemical.Flash
 public import Englib.Cert.Chemical.Flash.Meaning
 public import Englib.Cert.Chemical.PackedBed
 public import Englib.Cert.Chemical.PackedBed.Meaning
 public import Englib.Cert.Chemical.Reactor
+public import Englib.Cert.Chemical.Reactor.Meaning
 public import Englib.Cert.Chemical.ReactorTemperature
 public import Englib.Cert.Chemical.ReactorTemperature.Meaning
 public import Englib.Cert.Chemical.SludgeAge
@@ -243,27 +249,34 @@ public import Englib.Cert.Chemical.StepResponse.Meaning
 public import Englib.Cert.Chemical.StreamMix
 public import Englib.Cert.Chemical.StreamMix.Meaning
 public import Englib.Cert.Chemical.TreatmentTrain
+public import Englib.Cert.Chemical.TreatmentTrain.Meaning
 public import Englib.Cert.Civil.Beam.Design
 public import Englib.Cert.Civil.Beam.Design.Meaning
 public import Englib.Cert.Civil.Cable.Cable
 public import Englib.Cert.Civil.Cable.Cable.Meaning
 public import Englib.Cert.Civil.Concrete.Interaction
+public import Englib.Cert.Civil.Concrete.Interaction.Meaning
 public import Englib.Cert.Civil.Concrete.Section
 public import Englib.Cert.Civil.Concrete.Section.Meaning
 public import Englib.Cert.Civil.Construction.Lifts
 public import Englib.Cert.Civil.Construction.Lifts.Meaning
 public import Englib.Cert.Civil.Frame.Equilibrium
+public import Englib.Cert.Civil.Frame.Equilibrium.Meaning
 public import Englib.Cert.Civil.Frame.Space
+public import Englib.Cert.Civil.Frame.Space.Meaning
 public import Englib.Cert.Civil.Geotech.EarthPressure
 public import Englib.Cert.Civil.Geotech.EarthPressure.Meaning
 public import Englib.Cert.Civil.Geotech.Footing
+public import Englib.Cert.Civil.Geotech.Footing.Meaning
 public import Englib.Cert.Civil.Hydraulic.PipeNetwork
 public import Englib.Cert.Civil.Seismic.Storeys
 public import Englib.Cert.Civil.Seismic.Storeys.Meaning
 public import Englib.Cert.Civil.Timber.Joist
 public import Englib.Cert.Civil.Timber.Joist.Meaning
 public import Englib.Cert.Civil.Truss.Design
+public import Englib.Cert.Civil.Truss.Design.Meaning
 public import Englib.Cert.Civil.Truss.Equilibrium
+public import Englib.Cert.Civil.Truss.Equilibrium.Meaning
 public import Englib.Cert.Civil.Truss.Stability
 public import Englib.Cert.Communications.AlohaThroughput
 public import Englib.Cert.Communications.AlohaThroughput.Meaning
@@ -296,6 +309,7 @@ public import Englib.Cert.Communications.Window.Meaning
 public import Englib.Cert.Control.Contraction
 public import Englib.Cert.Control.Contraction.Meaning
 public import Englib.Cert.Control.Drift
+public import Englib.Cert.Control.Drift.Meaning
 public import Englib.Cert.Control.FeedbackLinearization
 public import Englib.Cert.Control.FixedPoint
 public import Englib.Cert.Control.HInfinity
@@ -351,6 +365,7 @@ public import Englib.Cert.Core.Formula.Robust.Meaning
 public import Englib.Cert.Core.Formula.Uncertainty
 public import Englib.Cert.Core.Formula.Uncertainty.Meaning
 public import Englib.Cert.Core.Gas.Mixture
+public import Englib.Cert.Core.Gas.Mixture.Meaning
 public import Englib.Cert.Core.Linear.PotentialNetwork
 public import Englib.Cert.Core.Linear.Program
 public import Englib.Cert.Core.Linear.SparseSystem
@@ -368,6 +383,7 @@ public import Englib.Cert.Core.ODE.AutoCoord
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
 public import Englib.Cert.Core.Reliability.FaultTree
+public import Englib.Cert.Core.Reliability.FaultTree.Meaning
 public import Englib.Cert.Core.Structure.Buckling
 public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
@@ -387,6 +403,7 @@ public import Englib.Cert.Driver
 public import Englib.Cert.Electrical.Cable.VoltageDrop
 public import Englib.Cert.Electrical.Cable.VoltageDrop.Meaning
 public import Englib.Cert.Electrical.Circuits.Network
+public import Englib.Cert.Electrical.Circuits.Network.Meaning
 public import Englib.Cert.Electrical.DcMotorSpeed
 public import Englib.Cert.Electrical.DcMotorSpeed.Meaning
 public import Englib.Cert.Electrical.HydroPower
@@ -418,9 +435,11 @@ public import Englib.Cert.Electronics.Amdahl.Meaning
 public import Englib.Cert.Electronics.Amplifier
 public import Englib.Cert.Electronics.Amplifier.Meaning
 public import Englib.Cert.Electronics.Arithmetic
+public import Englib.Cert.Electronics.Arithmetic.Meaning
 public import Englib.Cert.Electronics.Divider
 public import Englib.Cert.Electronics.Divider.Meaning
 public import Englib.Cert.Electronics.Equivalence
+public import Englib.Cert.Electronics.Equivalence.Meaning
 public import Englib.Cert.Electronics.GateBudget
 public import Englib.Cert.Electronics.GateBudget.Meaning
 public import Englib.Cert.Electronics.Logic
@@ -432,6 +451,7 @@ public import Englib.Cert.Electronics.LoopLoad.Meaning
 public import Englib.Cert.Electronics.Netlist
 public import Englib.Cert.Electronics.Netlist.Meaning
 public import Englib.Cert.Electronics.Property
+public import Englib.Cert.Electronics.Property.Meaning
 public import Englib.Cert.Electronics.SolarEfficiency
 public import Englib.Cert.Electronics.SolarEfficiency.Meaning
 public import Englib.Cert.Electronics.SwitchingPower
@@ -551,6 +571,7 @@ public import Englib.Cert.FluidThermal.SettlingCapture.Meaning
 public import Englib.Cert.FluidThermal.UpwindCourant
 public import Englib.Cert.FluidThermal.UpwindCourant.Meaning
 public import Englib.Cert.Geomatic.ClockBias
+public import Englib.Cert.Geomatic.ClockBias.Meaning
 public import Englib.Cert.Geomatic.Contour
 public import Englib.Cert.Geomatic.Contour.Meaning
 public import Englib.Cert.Geomatic.CurvatureCorrection
@@ -566,9 +587,11 @@ public import Englib.Cert.Geomatic.Levelling.Meaning
 public import Englib.Cert.Geomatic.MapArea
 public import Englib.Cert.Geomatic.MapArea.Meaning
 public import Englib.Cert.Geomatic.MercatorScale
+public import Englib.Cert.Geomatic.MercatorScale.Meaning
 public import Englib.Cert.Geomatic.PhotoOverlap
 public import Englib.Cert.Geomatic.PhotoOverlap.Meaning
 public import Englib.Cert.Geomatic.Shoelace
+public import Englib.Cert.Geomatic.Shoelace.Meaning
 public import Englib.Cert.Geomatic.SlopeReduction
 public import Englib.Cert.Geomatic.SlopeReduction.Meaning
 public import Englib.Cert.Geomatic.Traverse
@@ -663,9 +686,11 @@ public import Englib.Cert.Materials.CarrierDensity.Meaning
 public import Englib.Cert.Materials.Ceramics
 public import Englib.Cert.Materials.Ceramics.Meaning
 public import Englib.Cert.Materials.Composites
+public import Englib.Cert.Materials.Composites.Meaning
 public import Englib.Cert.Materials.ElasticStrain
 public import Englib.Cert.Materials.ElasticStrain.Meaning
 public import Englib.Cert.Materials.Fatigue
+public import Englib.Cert.Materials.Fatigue.Meaning
 public import Englib.Cert.Materials.Fracture
 public import Englib.Cert.Materials.Fracture.Meaning
 public import Englib.Cert.Materials.HallPetch
@@ -715,6 +740,7 @@ public import Englib.Cert.Nanotechnology.BoxGap.Meaning
 public import Englib.Cert.Nanotechnology.Bragg
 public import Englib.Cert.Nanotechnology.Bragg.Meaning
 public import Englib.Cert.Nanotechnology.Cantilever
+public import Englib.Cert.Nanotechnology.Cantilever.Meaning
 public import Englib.Cert.Nanotechnology.ChipYield
 public import Englib.Cert.Nanotechnology.ChipYield.Meaning
 public import Englib.Cert.Nanotechnology.ConfinementEnergy
@@ -818,6 +844,7 @@ public import Englib.Cert.Resources.Nuclear.CoreCooling.Meaning
 public import Englib.Cert.Resources.Nuclear.Decay
 public import Englib.Cert.Resources.Nuclear.Decay.Meaning
 public import Englib.Cert.Resources.Nuclear.KEff
+public import Englib.Cert.Resources.Nuclear.KEff.Meaning
 public import Englib.Cert.Resources.Nuclear.PressureEquipment
 public import Englib.Cert.Resources.Nuclear.PressureEquipment.Meaning
 public import Englib.Cert.Resources.Nuclear.SteamGenerator
@@ -856,6 +883,7 @@ public import Englib.Chemical.Sludge
 public import Englib.Chemical.Sludge.Defs
 public import Englib.Chemical.Stoichiometry
 public import Englib.Chemical.WaterTreatment
+public import Englib.Chemical.WaterTreatment.Defs
 public import Englib.Civil.Asset.Depreciation
 public import Englib.Civil.Beam.Bending
 public import Englib.Civil.Beam.Buckling
@@ -906,6 +934,7 @@ public import Englib.Civil.Truss.Boundary
 public import Englib.Civil.Truss.Boundary.Defs
 public import Englib.Civil.Truss.Determinacy
 public import Englib.Civil.Truss.Equilibrium
+public import Englib.Civil.Truss.Equilibrium.Defs
 public import Englib.Civil.Truss.Mesh
 public import Englib.Civil.Truss.Mesh.Defs
 public import Englib.Civil.Truss.Statics
@@ -939,6 +968,7 @@ public import Englib.Control.Contraction
 public import Englib.Control.Delay
 public import Englib.Control.DiffDrive
 public import Englib.Control.Drift
+public import Englib.Control.Drift.Defs
 public import Englib.Control.Feedback
 public import Englib.Control.FeedbackLinearization
 public import Englib.Control.FeedbackLinearization.Defs
@@ -1126,8 +1156,10 @@ public import Englib.Core.QuadForm.Convex
 public import Englib.Core.QuadForm.Deriv
 public import Englib.Core.Reliability
 public import Englib.Core.Reliability.FaultTree
+public import Englib.Core.Reliability.FaultTree.Defs
 public import Englib.Core.Reliability.Redundancy
 public import Englib.Core.Reliability.SinglePoint
+public import Englib.Core.Reliability.SinglePoint.Defs
 public import Englib.Core.Saturation
 public import Englib.Core.Saturation.Defs
 public import Englib.Core.Structure.Energy
@@ -1364,6 +1396,7 @@ public import Englib.Geomatic.Satellite
 public import Englib.Geomatic.Scale
 public import Englib.Geomatic.Scale.Defs
 public import Englib.Geomatic.Shoelace
+public import Englib.Geomatic.Shoelace.Defs
 public import Englib.Geomatic.SlopeDistance
 public import Englib.Geomatic.Traverse
 public import Englib.Geomatic.Traverse.Defs
@@ -1452,9 +1485,11 @@ public import Englib.Maritime.Trim.Defs
 public import Englib.Maritime.Waves
 public import Englib.Materials.Ceramics
 public import Englib.Materials.Composites
+public import Englib.Materials.Composites.Defs
 public import Englib.Materials.Elasticity
 public import Englib.Materials.Elasticity.Defs
 public import Englib.Materials.Fatigue
+public import Englib.Materials.Fatigue.Defs
 public import Englib.Materials.Fracture
 public import Englib.Materials.Fracture.Defs
 public import Englib.Materials.GrainSize
@@ -1637,6 +1672,7 @@ public import Englib.Resources.Nuclear.FuelRod
 public import Englib.Resources.Nuclear.FuelUse
 public import Englib.Resources.Nuclear.Guide22
 public import Englib.Resources.Nuclear.KEff
+public import Englib.Resources.Nuclear.KEff.Defs
 public import Englib.Resources.Nuclear.LatticeBenchmarks
 public import Englib.Resources.Nuclear.Multiplication
 public import Englib.Resources.Nuclear.Multiplication.Defs

@@ -5,6 +5,9 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.Drift.Defs
+public import Englib.Core.Elementary.RatAbs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Prod
@@ -126,21 +129,6 @@ theorem integral_no_error {z y : ℕ → K} {target g : K} (hg : g ≠ 0)
 
 end Field
 
-/-- A control loop with exact data. -/
-structure Loop (n : ℕ) where
-  /-- Nominal matrix. -/
-  A : Matrix (Fin n) (Fin n) ℚ
-  /-- Tolerance of each entry of the matrix. -/
-  spread : Matrix (Fin n) (Fin n) ℚ
-  /-- Largest disturbance at each step. -/
-  disturbance : Fin n → ℚ
-  /-- Largest start. -/
-  start : Fin n → ℚ
-  /-- The claimed box. -/
-  box : Fin n → ℚ
-  /-- Largest allowed distance from the target. -/
-  limit : Fin n → ℚ
-
 namespace Loop
 
 variable (c : Loop n)
@@ -162,6 +150,11 @@ instance decidableStays : Decidable c.Stays := by unfold Stays; infer_instance
 def Check : Prop := c.Sound ∧ c.Stays
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
+
+/-- The checker's `CheckQ` (in `Defs`, written by hand) is `Check`. -/
+theorem CheckQ_eq : c.CheckQ = c.Check := by
+  simp only [CheckQ, SoundQ, StaysQ, Check, Sound, Stays, Fin.sum_ofFn, Rat.abs_eq_abs,
+    Prod.forall]
 
 /-- A real machine described by the data. -/
 structure Follows (x : ℕ → Fin n → ℝ) : Prop where

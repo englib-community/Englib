@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Fatigue
+public import Englib.Materials.Fatigue.Defs
 
 /-!
 # Fatigue certificates (JSON)
@@ -79,15 +79,11 @@ structure VerifiedFatigue where
   /-- Conditions of use other than the stress. -/
   others : Validity.Point
   /-- The loads. -/
-  history : List (ℚ × ℚ)
+  history : List (Rat × Rat)
   /-- The limit. -/
-  limit : ℚ
+  limit : Rat
   /-- **Proof** of the check, range included. -/
   ok : Fatigue.Check curve tests others history limit
-
-/-- **The damage is within the limit.** -/
-theorem VerifiedFatigue.damage_le (V : VerifiedFatigue) :
-    Fatigue.damage V.curve V.history ≤ V.limit := V.ok.2.2
 
 /-- Validate a raw fatigue certificate. -/
 def verifyFatigue (c : FatigueLit) : Except String VerifiedFatigue := do

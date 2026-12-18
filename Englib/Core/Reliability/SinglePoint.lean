@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Reliability.FaultTree
+public import Englib.Core.Reliability.SinglePoint.Defs
 
 /-!
 # Single points of failure in a fault tree
@@ -50,21 +51,6 @@ single point of failure, single failure criterion, fault tree, redundancy
 
 namespace Englib.FaultTree
 
-mutual
-/-- Whether the tree's event happens when exactly the basic events `i` with `s i` happen. -/
-def occurs (s : ℕ → Bool) : FaultTree → Bool
-  | basic i => s i
-  | and a b => occurs s a && occurs s b
-  | or a b => occurs s a || occurs s b
-  | vote k ts => occursV s k ts
-
-/-- Whether at least `k` of the inputs happen (built one input at a time, as `voteEv`). -/
-def occursV (s : ℕ → Bool) : ℕ → Inputs → Bool
-  | 0, _ => true
-  | _ + 1, .nil => false
-  | k + 1, .cons t r => if occurs s t then occursV s k r else occursV s (k + 1) r
-end
-
 section Agree
 
 variable {Ω : Type*} (E : ℕ → Set Ω) (s : ℕ → Bool) (ω : Ω)
@@ -99,9 +85,6 @@ end
 
 end Agree
 
-/-- Whether basic event `i` alone (all others not happening) causes the tree's event. -/
-def alone (i : ℕ) (t : FaultTree) : Bool := occurs (· == i) t
-
 /-- **`alone i t` exactly when the top event happens at every outcome where `i` happens and no
 other basic event does** (for any such outcome: they all agree). -/
 theorem alone_iff {Ω : Type*} (E : ℕ → Set Ω) (ω : Ω) (i : ℕ)
@@ -109,12 +92,9 @@ theorem alone_iff {Ω : Type*} (E : ℕ → Set Ω) (ω : Ω) (i : ℕ)
     alone i t = true ↔ ω ∈ event E t :=
   occurs_iff E (· == i) ω (fun j => by simp [hω]) t
 
-/-- The basic events of `t` (each once) that cause it alone. -/
-def singlePoints (t : FaultTree) : List ℕ := (t.leaves.dedup).filter (alone · t)
-
 /-- **The list holds exactly the basic events of the tree that cause it alone.** -/
 theorem mem_singlePoints {t : FaultTree} {i : ℕ} :
     i ∈ singlePoints t ↔ i ∈ t.leaves ∧ alone i t = true := by
-  simp [singlePoints, List.mem_filter, List.mem_dedup]
+  simp [singlePoints, List.mem_filter, List.mem_eraseDups]
 
 end Englib.FaultTree

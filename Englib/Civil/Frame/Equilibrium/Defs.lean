@@ -88,6 +88,17 @@ Over `Rat`, the model's `taken` (`takenQ_eq`). -/
 def takenQ (a b : Fin m → Rat) (i : Fin n) : Rat :=
   (List.ofFn fun j => ((if F.start j = i then a j else 0) + if F.stop j = i then b j else 0)).sum
 
+/-- Balance of every member (moments) and every node (forces and moments). Over `Rat`, the
+model's `Equilibrium` (`EquilibriumQ_iff`); written by hand. -/
+def EquilibriumQ (s : State n m) : Prop :=
+  (∀ j, s.ms j + s.me j = F.dx j * s.fy j - F.dy j * s.fx j) ∧
+    (∀ i, F.takenQ s.fx (fun j => -s.fx j) i = s.px i) ∧
+    (∀ i, F.takenQ s.fy (fun j => -s.fy j) i = s.py i) ∧
+    ∀ i, F.takenQ s.ms s.me i = s.pm i
+
+instance decidableEquilibriumQ (s : State n m) : Decidable (F.EquilibriumQ s) := by
+  unfold EquilibriumQ; infer_instance
+
 /-- Exact strength check of one member: axial force and bending together, and shear.
 Over `Rat`, the model's `MemberOK` (`MemberOKQ_eq`). -/
 def MemberOKQ (s : State n m) (c : Capacity m) (j : Fin m) : Prop :=

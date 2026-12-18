@@ -189,6 +189,16 @@ structure Check (C : Circuit n ℚ) (g : Fin n) (s : C.State) (l : C.Limits) : P
   /-- Voltages within the limits. -/
   voltage : ∀ i, 0 ≤ l.voltage i ∧ s.vRe i ^ 2 + s.vIm i ^ 2 ≤ l.voltage i ^ 2
 
+/-- The checker's `SolvesQ` (over `ℚ`, in `Defs`, written by hand) is `Solves`. -/
+theorem SolvesQ_iff (C : Circuit n ℚ) (s : C.State) : C.SolvesQ s ↔ C.Solves s := by
+  simp only [SolvesQ, FinGraph.conservesBQ_eq, FinGraph.conservesB_iff]
+  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
+
+/-- What the checker's `CheckQ` (in `Defs`, written by hand) proves: `Check`. -/
+theorem CheckQ.toCheck {C : Circuit n ℚ} {g : Fin n} {s : C.State} {l : C.Limits}
+    (h : C.CheckQ g s l) : C.Check g s l :=
+  ⟨(C.SolvesQ_iff s).1 h.solves, h.res_pos, h.connected, h.ground, h.current, h.voltage⟩
+
 /-- The same circuit over the real numbers. -/
 def toReal (C : Circuit n ℚ) : Circuit n ℝ where
   graph := C.graph

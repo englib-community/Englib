@@ -80,6 +80,36 @@ def scaleHi (a lo hi : Rat) : Rat := if 0 ≤ a then a * hi else a * lo
 /-- The number of terms of the logarithm series used for the bounds. -/
 def logTerms : Nat := 60
 
+/-- Lower bound of `H/R` at a rational temperature. The model's `hRLo` (`hRLoQ_eq`); written by
+hand. -/
+def hRLoQ (T : Rat) : Rat :=
+  c.hRPoly T + scaleLo c.a2 (LogBounds.loQ T (LogBounds.chooseQ T) logTerms)
+    (LogBounds.hiQ T (LogBounds.chooseQ T) logTerms)
+
+/-- Upper bound of `H/R` at a rational temperature. The model's `hRHi` (`hRHiQ_eq`); written by
+hand. -/
+def hRHiQ (T : Rat) : Rat :=
+  c.hRPoly T + scaleHi c.a2 (LogBounds.loQ T (LogBounds.chooseQ T) logTerms)
+    (LogBounds.hiQ T (LogBounds.chooseQ T) logTerms)
+
+/-- Lower bound of `S°/R` at a rational temperature. The model's `sRLo` (`sRLoQ_eq`); written by
+hand. -/
+def sRLoQ (T : Rat) : Rat :=
+  c.sRPoly T + scaleLo c.a3 (LogBounds.loQ T (LogBounds.chooseQ T) logTerms)
+    (LogBounds.hiQ T (LogBounds.chooseQ T) logTerms)
+
+/-- Upper bound of `S°/R` at a rational temperature. The model's `sRHi` (`sRHiQ_eq`); written by
+hand. -/
+def sRHiQ (T : Rat) : Rat :=
+  c.sRPoly T + scaleHi c.a3 (LogBounds.loQ T (LogBounds.chooseQ T) logTerms)
+    (LogBounds.hiQ T (LogBounds.chooseQ T) logTerms)
+
+/-- The logarithm bounds can be used at `T`. The model's `LogOk` (`LogOkQ_eq`); written by
+hand. -/
+def LogOkQ (T : Rat) : Prop := LogBounds.OkQ T (LogBounds.chooseQ T)
+
+instance (T : Rat) : Decidable (LogOkQ T) := by unfold LogOkQ LogBounds.OkQ; infer_instance
+
 end Nasa7
 
 end Gas

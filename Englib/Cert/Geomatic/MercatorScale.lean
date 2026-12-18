@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Elementary.Trig
-public import Englib.Geomatic.Mercator
+public import Englib.Core.Elementary.Trig.Defs
 
 /-!
 # Mercator scale factor certificates (JSON)
@@ -52,35 +51,20 @@ structure MercatorScaleLit where
 
 /-- The check: the latitude inside the open half turn, and the lower bound of the cosine at least
 `1 / S`. -/
-def MercatorScaleCheck (phi S : ℚ) : Prop :=
-  |phi| < TrigBounds.piLo / 2 ∧ 0 < TrigBounds.cosLo phi ∧ 1 ≤ S * TrigBounds.cosLo phi
+def MercatorScaleCheck (phi S : Rat) : Prop :=
+  phi.abs < TrigBounds.piLo / 2 ∧ 0 < TrigBounds.cosLoQ phi ∧ 1 ≤ S * TrigBounds.cosLoQ phi
 
-instance (phi S : ℚ) : Decidable (MercatorScaleCheck phi S) := by
+instance (phi S : Rat) : Decidable (MercatorScaleCheck phi S) := by
   unfold MercatorScaleCheck; infer_instance
 
 /-- A verified `mercator-scale` certificate. -/
 structure VerifiedMercatorScale where
   /-- Latitude (rad). -/
-  phi : ℚ
+  phi : Rat
   /-- Largest scale factor claimed. -/
-  S : ℚ
+  S : Rat
   /-- **Proof** of the check. -/
   ok : MercatorScaleCheck phi S
-
-/-- **The scale factor is between 1 and the value claimed.** -/
-theorem VerifiedMercatorScale.within (V : VerifiedMercatorScale) :
-    1 ≤ Mercator.scale V.phi ∧ Mercator.scale V.phi ≤ V.S := by
-  obtain ⟨hphi, hc, hS⟩ := V.ok
-  have m := TrigBounds.mem_half hphi
-  have l := TrigBounds.cosLo_le V.phi
-  have hc' : (0 : ℝ) < (TrigBounds.cosLo V.phi : ℝ) := by exact_mod_cast hc
-  have hS' : (1 : ℝ) ≤ (V.S : ℝ) * (TrigBounds.cosLo V.phi : ℝ) := by exact_mod_cast hS
-  refine ⟨Mercator.one_le_scale m.1 m.2, ?_⟩
-  have hcos : 0 < Real.cos V.phi := lt_of_lt_of_le hc' l
-  have hSp : (0 : ℝ) ≤ V.S := by nlinarith
-  unfold Mercator.scale
-  rw [div_le_iff₀ hcos]
-  nlinarith [mul_le_mul_of_nonneg_left l hSp]
 
 /-- Validate a raw `mercator-scale` certificate. -/
 def verifyMercatorScale (cert : MercatorScaleLit) : Except String VerifiedMercatorScale := do
@@ -92,9 +76,9 @@ def verifyMercatorScale (cert : MercatorScaleLit) : Except String VerifiedMercat
   if hok : MercatorScaleCheck phi S then
     pure ⟨phi, S, hok⟩
   else
-    unless decide (|phi| < TrigBounds.piLo / 2) do throw "latitude: must be inside ±π/2"
-    unless decide (0 < TrigBounds.cosLo phi) do throw "latitude: too close to a pole to bound"
-    throw s!"scale: about {showShort (1 / TrigBounds.cosLo phi)}, above the {showShort S} claimed"
+    unless decide (phi.abs < TrigBounds.piLo / 2) do throw "latitude: must be inside ±π/2"
+    unless decide (0 < TrigBounds.cosLoQ phi) do throw "latitude: too close to a pole to bound"
+    throw s!"scale: about {showShort (1 / TrigBounds.cosLoQ phi)}, above the {showShort S} claimed"
 
 /-- Parse a JSON string and `verifyMercatorScale` it. -/
 def verifyMercatorScaleJson (s : String) : Except String VerifiedMercatorScale := do
@@ -117,7 +101,7 @@ open Englib.Run Englib.Cert
 def checkMercatorScale : KindCheck := .simple fun contents => do
   let V ← verifyMercatorScaleJson contents
   pure ("within",
-    s!"  (scale ≤ {showShort (1 / TrigBounds.cosLo V.phi)}; ",
+    s!"  (scale ≤ {showShort (1 / TrigBounds.cosLoQ V.phi)}; ",
     ["the spherical Mercator projection: the ellipsoidal one differs slightly",
       "the latitude in radians"])
 

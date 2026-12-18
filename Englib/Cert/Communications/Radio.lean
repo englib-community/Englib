@@ -7,7 +7,6 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Communications.Radio.Defs
-public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Radio link certificates (JSON)

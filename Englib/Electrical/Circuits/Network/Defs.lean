@@ -61,7 +61,35 @@ structure Limits (C : Circuit n Rat) where
   /-- Limit of each node voltage. -/
   voltage : Fin n → Rat
 
+/-- Kirchhoff's and Ohm's laws, with the currents at the nodes added in one pass over the
+branches. Over `Rat`, the model's `Solves` (`SolvesQ_iff`); written by hand. -/
+def SolvesQ (C : Circuit n Rat) (s : C.State) : Prop :=
+  C.graph.conservesBQ s.iRe C.injRe = true ∧ C.graph.conservesBQ s.iIm C.injIm = true ∧
+    (∀ j, s.vRe (C.graph.edge j).u - s.vRe (C.graph.edge j).v + C.srcRe j =
+      C.res j * s.iRe j - C.reac j * s.iIm j) ∧
+    ∀ j, s.vIm (C.graph.edge j).u - s.vIm (C.graph.edge j).v + C.srcIm j =
+      C.res j * s.iIm j + C.reac j * s.iRe j
+
+instance (C : Circuit n Rat) (s : C.State) : Decidable (C.SolvesQ s) := by
+  unfold SolvesQ; infer_instance
+
+/-- **Exact check**: the laws hold, node `g` has voltage zero and reaches every node,
+resistances are positive, limits are respected. The model's `Check`, with `SolvesQ`
+(`CheckQ.toCheck`); written by hand. -/
+structure CheckQ (C : Circuit n Rat) (g : Fin n) (s : C.State) (l : C.Limits) : Prop where
+  /-- The laws. -/
+  solves : C.SolvesQ s
+  /-- Positive resistances. -/
+  res_pos : ∀ j, 0 < C.res j
+  /-- Connected. -/
+  connected : C.graph.ConnectedFrom g
+  /-- Zero voltage at the reference node. -/
+  ground : s.vRe g = 0 ∧ s.vIm g = 0
+  /-- Currents within the limits. -/
+  current : ∀ j, 0 ≤ l.current j ∧ s.iRe j ^ 2 + s.iIm j ^ 2 ≤ l.current j ^ 2
+  /-- Voltages within the limits. -/
+  voltage : ∀ i, 0 ≤ l.voltage i ∧ s.vRe i ^ 2 + s.vIm i ^ 2 ≤ l.voltage i ^ 2
+
 end Circuit
 
 end Englib
-

@@ -135,6 +135,22 @@ def AdmissibleQ (e0 k εcu εsu : Rat) : Prop :=
 instance (e0 k εcu εsu : Rat) : Decidable (S.AdmissibleQ e0 k εcu εsu) := by
   unfold AdmissibleQ; infer_instance
 
+/-- **Axial force** (compression positive) for the plane of strain `ε(d) = ε₀ + k d`. Over
+`Rat`, the model's `axial` (`axialQ_eq`); written by hand. -/
+def axialQ (e0 k : Rat) : Rat :=
+  (S.layers.map fun l => l.width * layerNQ S.law e0 k l).sum +
+    (S.bars.map fun b => b.area * S.steel.stressQ (e0 + k * b.depth)).sum
+
+/-- `∫ σ d` over the section (the moment about the top, depth 0). Over `Rat`, the model's
+`firstMoment` (`firstMomentQ_eq`); written by hand. -/
+def firstMomentQ (e0 k : Rat) : Rat :=
+  (S.layers.map fun l => l.width * layerSQ S.law e0 k l).sum +
+    (S.bars.map fun b => b.area * S.steel.stressQ (e0 + k * b.depth) * b.depth).sum
+
+/-- **Moment** about the depth `ref` (positive when the top is compressed more). Over `Rat`, the
+model's `moment` (`momentQ_eq`); written by hand. -/
+def momentQ (ref e0 k : Rat) : Rat := ref * S.axialQ e0 k - S.firstMomentQ e0 k
+
 end Section
 
 end Interaction

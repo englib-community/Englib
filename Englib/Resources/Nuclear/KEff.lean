@@ -5,12 +5,14 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Resources.Nuclear.KEff.Defs
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Rat.Cast.Order
-public import Mathlib.Data.Rat.BigOperators
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Rat.BigOperators
+public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Tactic.Linarith
 
 /-!
@@ -74,6 +76,17 @@ def ImportanceBound (M F : ι → ι → K) (w : ι → K) (lo hi : K) : Prop :=
 
 instance (M F : ι → ι → ℚ) (w : ι → ℚ) (lo hi : ℚ) : Decidable (ImportanceBound M F w lo hi) := by
   unfold ImportanceBound; infer_instance
+
+/-- The checker's `weightedQ` (over `ℚ`, in `Defs`, written by hand) is `weighted`. -/
+theorem weightedQ_eq {n : ℕ} (w : Fin n → ℚ) (A : Fin n → Fin n → ℚ) (j : Fin n) :
+    weightedQ w A j = weighted w A j := by
+  simp only [weightedQ, weighted, Fin.sum_ofFn]
+
+/-- The checker's `ImportanceBoundQ` (over `ℚ`, in `Defs`, written by hand) is
+`ImportanceBound`. -/
+theorem ImportanceBoundQ_eq {n : ℕ} (M F : Fin n → Fin n → ℚ) (w : Fin n → ℚ) (lo hi : ℚ) :
+    ImportanceBoundQ M F w lo hi = ImportanceBound M F w lo hi := by
+  simp only [ImportanceBoundQ, ImportanceBound, weightedQ_eq]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Exchange of the two sums. -/

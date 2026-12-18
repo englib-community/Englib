@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Electronics.Equivalence
-public import Englib.Electronics.Property
+public import Englib.Electronics.Property.Defs
 
 /-!
 # Logic-property certificates (JSON)
@@ -54,7 +54,7 @@ structure PropLitLit where
   /-- The net's name. -/
   net : String
   /-- 0 or 1. -/
-  value : ℕ
+  value : Nat
   deriving FromJson, ToJson
 
 /-- A cover (untrusted): a net and the inputs at each clock step after reset. -/
@@ -76,7 +76,7 @@ structure LogicPropertyLit where
   /-- The nets that must be 1 at every clock step after reset. -/
   properties : Array String := #[]
   /-- The depth `k` of k-induction (needed with properties). -/
-  depth : Option ℕ := none
+  depth : Option Nat := none
   /-- The LRAT proof of the first `k` steps after reset. -/
   proof : Option String := none
   /-- The LRAT proof of the step. -/
@@ -100,9 +100,9 @@ structure VerifiedLogicProperty where
   /-- The netlist. -/
   C : Netlist.Circuit
   /-- The property nets. -/
-  props : List ℕ
+  props : List Nat
   /-- The depth. -/
-  k : ℕ
+  k : Nat
   /-- The reset state. -/
   reset : List Bool
   /-- The invariant. -/
@@ -112,31 +112,15 @@ structure VerifiedLogicProperty where
   /-- The step proof. -/
   ps : Array Std.Tactic.BVDecide.LRAT.IntAction
   /-- The covers: inputs at each step, and the net. -/
-  covers : List (List (List Bool) × ℕ)
+  covers : List (List (List Bool) × Nat)
   /-- **Proof**: the properties. -/
   okP : props = [] ∨ Netlist.propOk C props k reset inv pb ps = true
   /-- **Proof**: the covers. -/
   okC : ∀ cv ∈ covers, Netlist.coverOk C reset cv.1 cv.2 = true
 
-/-- **Every property net is 1 at every clock step after reset**, for every input sequence. -/
-theorem VerifiedLogicProperty.always (V : VerifiedLogicProperty) {x w : ℕ → ℕ → Bool}
-    (hw : V.C.Steps x w) (h0 : ∀ j < V.C.nFF, w 0 (V.C.nIn + j) = V.reset.getD j false) :
-    ∀ t, ∀ p ∈ V.props, w t p = true := by
-  rcases V.okP with h | h
-  · intro t p hp; rw [h] at hp; simp at hp
-  · exact Netlist.prop_holds h hw h0
-
-/-- **Each cover is reached**: its inputs give a run from reset in which its net is 1 at the
-last step. -/
-theorem VerifiedLogicProperty.reached (V : VerifiedLogicProperty) {cv : List (List Bool) × ℕ}
-    (h : cv ∈ V.covers) :
-    Netlist.Run V.C V.reset cv.1 (Netlist.trace V.C V.reset cv.1) ∧
-      ∃ a, (Netlist.trace V.C V.reset cv.1).getLast? = some a ∧ a.getD cv.2 false = true :=
-  Netlist.cover_reached (V.okC cv h)
-
 /-- Why the properties are not proved, found by simulation from reset: a property that becomes
 0, an invariant clause that fails, or a note that none was found. -/
-def propertyFailure (C : Netlist.Circuit) (names : Array String) (props : List ℕ) (k : ℕ)
+def propertyFailure (C : Netlist.Circuit) (names : Array String) (props : List Nat) (k : Nat)
     (reset : List Bool) (inv : List Netlist.InvClause) : String :=
   let ins := (List.range C.nIn).map (names.getD · "?")
   let steps := max k explainSteps
@@ -166,8 +150,8 @@ def verifyLogicProperty (c : LogicPropertyLit) : Except String VerifiedLogicProp
   let (C, names, _) ← readNetlist c.netlist.inputs c.netlist.outputs c.netlist.gates
     (c.netlist.flipFlops.getD #[])
   let reset ← resetBits "netlist" (c.netlist.flipFlops.getD #[])
-  let num : Std.HashMap String ℕ := names.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
-  let net (what n : String) : Except String ℕ := match num[n]? with
+  let num : Std.HashMap String Nat := names.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
+  let net (what n : String) : Except String Nat := match num[n]? with
     | some i => pure i
     | none => throw s!"{what}: the netlist has no net {n}"
   let props ← c.properties.toList.mapM (net "properties")
@@ -237,7 +221,7 @@ def checkLogicProperty : KindCheck := .custom fun kind contents report => do
         step)",
       "the properties say what the design must do (its specification)",
       "timing, voltage levels and loading are not checked"]
-    let count (m : ℕ) (one many : String) := if m = 1 then s!"1 {one}" else s!"{m} {many}"
+    let count (m : Nat) (one many : String) := if m = 1 then s!"1 {one}" else s!"{m} {many}"
     let props := if V.props.isEmpty then "" else
       s!"{count V.props.length "property is" "properties are"} 1 at every clock step \
         after reset, for every input sequence (k-induction of depth {V.k}, checked SAT \

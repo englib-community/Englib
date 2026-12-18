@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Truss.Equilibrium
+public import Englib.Civil.Truss.Equilibrium.Defs
 
 /-!
 # Truss equilibrium certificates
@@ -87,22 +87,17 @@ structure TrussCert where
 /-- A certificate that passed `verify`: typed data plus a proof of validity. -/
 structure VerifiedTruss where
   /-- Number of nodes. -/
-  n : ℕ
+  n : Nat
   /-- Spatial dimension. -/
-  d : ℕ
+  d : Nat
   /-- The mesh (non-degeneracy proved). -/
-  mesh : Mesh n d ℚ
+  mesh : Mesh n d Rat
   /-- Boundary conditions (non-empty, attached supports proved). -/
   bc : Boundary mesh
   /-- Claimed equilibrium state. -/
   sol : TrussSolution bc
   /-- **Proof** that the claimed state is valid. -/
-  valid : sol.Valid
-
-/-- Loads plus reactions of any verified certificate sum to zero. -/
-theorem VerifiedTruss.force_balance (V : VerifiedTruss) :
-    ∑ i, (V.sol.P i + V.sol.r i) = 0 :=
-  V.valid.1.force_balance
+  valid : sol.ValidQ
 
 section Parse
 
@@ -141,8 +136,8 @@ def verify (c : TrussCert) : Except String VerifiedTruss := do
   checkMatrix "reactions" c.reactions n d
   let edges ← (c.elements.toList.zip (List.range c.elements.size)).mapM
     fun (el, j) => parseEdge n j el
-  let coords : Fin n → Fin d → ℚ := fun i k => entry c.coords i k
-  let some mesh := Mesh.mk? coords edges
+  let coords : Fin n → Fin d → Rat := fun i k => entry c.coords i k
+  let some mesh := Mesh.mkQ? coords edges
     | throw "mesh: some element has coincident endpoint coordinates"
   let supports ← (c.supports.toList.zip (List.range c.supports.size)).mapM
     fun (s, j) => parseSupport n d j s
@@ -153,11 +148,11 @@ def verify (c : TrussCert) : Except String VerifiedTruss := do
       P := fun i k => entry c.loads i k
       r := fun i k => entry c.reactions i k }
   unless decide (bc.Admissible sol.r) do throw "reactions act on unrestrained DOFs"
-  if h : sol.Valid then pure ⟨n, d, mesh, bc, sol, h⟩
+  if h : sol.ValidQ then pure ⟨n, d, mesh, bc, sol, h⟩
   else
     let bad := (List.finRange n).findSome? fun i =>
       (List.finRange d).findSome? fun k =>
-      let sum := mesh.internal sol.q i k + sol.P i k + sol.r i k
+      let sum := mesh.internalQ sol.q i k + sol.P i k + sol.r i k
       if sum = 0 then none else some (i, k, sum)
     match bad with
     | some (i, k, sum) => throw s!"node {i.val}: the forces do not balance along \
@@ -173,15 +168,6 @@ def verifyJson (s : String) : Except String VerifiedTruss := do
 
 /-- Bool checker. -/
 def checkJson (s : String) : Bool := (verifyJson s).toBool
-
-/-- **Soundness**: if the checker accepts, a proof-carrying `VerifiedTruss`
-was produced from the input. -/
-theorem checkJson_sound (s : String) (h : checkJson s = true) :
-    ∃ V : VerifiedTruss, verifyJson s = .ok V := by
-  unfold checkJson at h
-  cases hv : verifyJson s with
-  | error e => simp [hv, Except.toBool] at h
-  | ok V => exact ⟨V, rfl⟩
 
 end Parse
 

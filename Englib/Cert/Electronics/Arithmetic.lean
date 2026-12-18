@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Electronics.Equivalence
-public import Englib.Electronics.ArithAdder
+public import Englib.Electronics.ArithAdder.Defs
 
 /-!
 # Logic-arithmetic certificates (JSON)
@@ -139,7 +139,7 @@ structure LogicArithmeticLit where
   /-- The right side of the formula: a sum of terms. -/
   rhs : Array ArithTermLit
   /-- The formula holds modulo `2^modulusBits` (left out: exactly). -/
-  modulusBits : Option ℕ := none
+  modulusBits : Option Nat := none
   /-- The order in which nets are replaced, with rules (for example one per full adder); they
   make the check fast on large designs. Left out: every gate from the last to the first. -/
   steps : Array ArithStepLit := #[]
@@ -161,28 +161,11 @@ structure VerifiedLogicArithmetic where
   /-- The right side. -/
   rhs : List Netlist.Arith.Term
   /-- The modulus (0: exact). -/
-  M : ℕ
+  M : Nat
   /-- The steps. -/
   steps : List Netlist.Arith.Step2
   /-- **Proof**: the check. -/
   ok : Netlist.Arith.arithOk2 C lhs rhs M steps = true
-
-/-- **The netlist computes the formula**: for every input and state, and any values on the
-nets that obey every gate, `M` divides `left side − right side` (with `M = 0`: the two sides
-are equal). -/
-theorem VerifiedLogicArithmetic.holds (V : VerifiedLogicArithmetic) {x st w : ℕ → Bool}
-    (hw : V.C.Consistent x st w) :
-    (V.M : ℤ) ∣ (V.lhs.map (Netlist.Arith.Term.val w)).sum -
-      (V.rhs.map (Netlist.Arith.Term.val w)).sum :=
-  Netlist.Arith.arith2_sound V.ok hw
-
-/-- **Exactly, when the values cannot reach the modulus**: if `exactOk` passes (the two sides
-always differ by less than `M`), the formula holds exactly, not only modulo `M`. -/
-theorem VerifiedLogicArithmetic.holds_exactly (V : VerifiedLogicArithmetic)
-    (he : Netlist.Arith.exactOk V.lhs V.rhs V.M = true) {x st w : ℕ → Bool}
-    (hw : V.C.Consistent x st w) :
-    (V.lhs.map (Netlist.Arith.Term.val w)).sum = (V.rhs.map (Netlist.Arith.Term.val w)).sum :=
-  Netlist.Arith.exact_of_dvd he (V.holds hw)
 
 /-- Items joined as in a sentence: `x`, `x and y`, `x, y and z`. -/
 def andList : List String → String
@@ -207,7 +190,7 @@ def wordText (names : Array String) (W : Netlist.Arith.Word) : String :=
 values of the leaves for which the polynomial and the net differ. -/
 def ruleFailure (C : Netlist.Circuit) (names : Array String) (r : Netlist.Arith.Rule) : String :=
   let ga := C.gates.toArray
-  let nm (i : ℕ) := names.getD i "?"
+  let nm (i : Nat) := names.getD i "?"
   match Netlist.Arith.coneKnown ga C.base r.leaves r.cone with
   | none => "its cone is not closed: a gate in it reads a net that is neither a leaf nor an \
       earlier gate of the cone"
@@ -233,7 +216,7 @@ term then counts, and its coefficient is not a multiple of `M`, so the two sides
 netlist is simulated on that input to give the values of the words and the wrong output
 bits. `none` if the leftover still has nets driven by gates (it should not). -/
 def arithCounterexample (C : Netlist.Circuit) (names : Array String)
-    (lhs rhs : List Netlist.Arith.Term) (M : ℕ) (left : Netlist.Arith.Poly) : Option String :=
+    (lhs rhs : List Netlist.Arith.Term) (M : Nat) (left : Netlist.Arith.Poly) : Option String :=
   match (left.mergeSort fun a b => a.2.length ≤ b.2.length).head? with
   | none => none
   | some t =>
@@ -241,10 +224,10 @@ def arithCounterexample (C : Netlist.Circuit) (names : Array String)
     let x := (List.range C.nIn).map fun i => t.2.contains i
     let st := (List.range C.nFF).map fun j => t.2.contains (C.nIn + j)
     let a := C.fill x st
-    let w : ℕ → Bool := (a.getD · false)
+    let w : Nat → Bool := (a.getD · false)
     let L := (lhs.map (Netlist.Arith.Term.val w)).sum
     let R := (rhs.map (Netlist.Arith.Term.val w)).sum
-    if decide ((M : ℤ) ∣ L - R) then none else
+    if decide ((M : Int) ∣ L - R) then none else
     let ins := onesText ((List.range C.nIn).map (names.getD · "?")) x
     let words := ((lhs ++ rhs).flatMap (·.words)).foldl (fun acc W =>
       let txt := s!"{wordText names W} = {W.val w}"
@@ -255,7 +238,7 @@ def arithCounterexample (C : Netlist.Circuit) (names : Array String)
       | [⟨1, [W]⟩] =>
         if W.signed then "" else
         let n := W.nets.length
-        let want := R % (2 ^ n : ℤ)
+        let want := R % (2 ^ n : Int)
         let bad := (W.nets.zipIdx).filterMap fun (i, k) =>
           let should := want / 2 ^ k % 2 == 1
           if w i != should then
@@ -268,24 +251,24 @@ def arithCounterexample (C : Netlist.Circuit) (names : Array String)
       is {R}{modText}.{wrong}"
 
 /-- Bits from a number, least significant first. -/
-def numBits (v n : ℕ) : List Bool := (List.range n).map fun k => v / 2 ^ k % 2 == 1
+def numBits (v n : Nat) : List Bool := (List.range n).map fun k => v / 2 ^ k % 2 == 1
 
 /-- An input for which an adder claim's gates do not add, found by simulation: every input
 when there are at most `exhaustiveBits` of them, else `tries` inputs from a fixed
 pseudo-random sequence (a linear congruential generator; the constants are Knuth's MMIX
 ones). Returns the claim's words and the wrong sum bits, or `none` if no input was found. -/
 def adderMismatch (C : Netlist.Circuit) (names : Array String) (cl : Netlist.Arith.AdderClaim)
-    (exhaustiveBits tries : ℕ) : Option String :=
+    (exhaustiveBits tries : Nat) : Option String :=
   let L := Netlist.Arith.coneCircuit C cl
   let n := cl.s.length
   let k := L.nIn
-  let mul : ℕ := 6364136223846793005
-  let inc : ℕ := 1442695040888963407
-  let seeds : List ℕ := if k ≤ exhaustiveBits then List.range (2 ^ k)
-    else ((List.range tries).foldl (fun (acc : List ℕ × ℕ) _ =>
+  let mul : Nat := 6364136223846793005
+  let inc : Nat := 1442695040888963407
+  let seeds : List Nat := if k ≤ exhaustiveBits then List.range (2 ^ k)
+    else ((List.range tries).foldl (fun (acc : List Nat × Nat) _ =>
       let nx := (acc.2 * mul + inc) % 2 ^ 64
       (acc.1 ++ [nx % 2 ^ k], nx)) ([], 1)).1
-  let check (v : ℕ) : Option String :=
+  let check (v : Nat) : Option String :=
     let x := numBits v k
     let a := L.fill x []
     let got := L.outs.map (a.getD · false)
@@ -304,10 +287,10 @@ def adderMismatch (C : Netlist.Circuit) (names : Array String) (cl : Netlist.Ari
   seeds.findSome? check
 
 /-- Inputs of an adder claim tried one by one when there are at most this many. -/
-def adderExhaustiveBits : ℕ := 16
+def adderExhaustiveBits : Nat := 16
 
 /-- Pseudo-random inputs tried on larger adder claims. -/
-def adderTries : ℕ := 4096
+def adderTries : Nat := 4096
 
 /-- Validate a raw `logic-arithmetic` certificate. -/
 def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogicArithmetic := do
@@ -315,7 +298,7 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
     throw s!"kind: expected \"logic-arithmetic\", got \"{c.kind}\""
   let (C, names, _) ← readNetlist c.netlist.inputs c.netlist.outputs c.netlist.gates
     (c.netlist.flipFlops.getD #[])
-  let num : Std.HashMap String ℕ := names.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
+  let num : Std.HashMap String Nat := names.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
   let term (side : String) (t : ArithTermLit) : Except String Netlist.Arith.Term := do
     let words ← t.words.toList.mapM fun W => do
       let nets ← W.nets.toList.mapM fun n => match num[n]? with
@@ -328,10 +311,10 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
   let M := match c.modulusBits with
     | some n => 2 ^ n
     | none => 0
-  let net (what n : String) : Except String ℕ := match num[n]? with
+  let net (what n : String) : Except String Nat := match num[n]? with
     | some i => pure i
     | none => throw s!"{what}: the netlist has no net {n}"
-  let gateOf (what n : String) : Except String ℕ := do
+  let gateOf (what n : String) : Except String Nat := do
     let i ← net what n
     unless C.base ≤ i do throw s!"{what}: {n} is not driven by a gate"
     pure (i - C.base)
@@ -398,11 +381,11 @@ def verifyLogicArithmetic (c : LogicArithmeticLit) : Except String VerifiedLogic
   else
     let r := Netlist.Arith.reduce C (Netlist.Arith.pmod M
       (steps.foldl (Netlist.Arith.step2 C ga) (Netlist.Arith.specPoly lhs rhs)))
-    let left := r.filter fun t => !decide ((M : ℤ) ∣ t.1)
+    let left := r.filter fun t => !decide ((M : Int) ∣ t.1)
     match arithCounterexample C names lhs rhs M left with
     | some why => throw why
     | none =>
-      let show1 (t : ℤ × List ℕ) := s!"{t.1}·{t.2.map (names.getD · "?")}"
+      let show1 (t : Int × List Nat) := s!"{t.1}·{t.2.map (names.getD · "?")}"
       throw s!"the formula does not follow from the gates: after replacing every gate, \
         {left.length} terms are left (for example {(left.take 3).map show1}). Either the \
         netlist does not compute the formula, or the formula is written wrongly"

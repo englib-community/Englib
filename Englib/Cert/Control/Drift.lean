@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.Drift
+public import Englib.Control.Drift.Defs
 
 /-!
 # Drift certificates (JSON)
@@ -37,7 +37,7 @@ certificate, JSON, control, invariant box
 
 @[expose] public section
 
-open Englib.Run Finset
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -62,15 +62,11 @@ structure DriftLit where
 /-- A verified drift certificate. -/
 structure VerifiedDrift where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- The loop. -/
   loop : Drift.Loop n
   /-- **Proof** of the check. -/
-  ok : loop.Check
-
-/-- **No step goes beyond the limit.** -/
-theorem VerifiedDrift.abs_le (V : VerifiedDrift) {x : ℕ → Fin V.n → ℝ} (hx : V.loop.Follows x)
-    (k : ℕ) (i : Fin V.n) : |x k i| ≤ V.loop.limit i := Drift.Loop.abs_le V.ok hx k i
+  ok : loop.CheckQ
 
 /-- Validate a raw `drift` certificate. -/
 def verifyDrift (c : DriftLit) : Except String VerifiedDrift := do
@@ -86,12 +82,13 @@ def verifyDrift (c : DriftLit) : Except String VerifiedDrift := do
   let l : Drift.Loop n := ⟨fun i j => entry c.A i j, fun i j => entry c.spread i j,
     fun i => vecEntry c.disturbance i, fun i => vecEntry c.start i, fun i => vecEntry c.box i,
     fun i => vecEntry c.limit i⟩
-  if h : l.Check then pure ⟨n, l, h⟩
+  if h : l.CheckQ then pure ⟨n, l, h⟩
   else
     for i in List.finRange n do
       if l.box i < l.start i then throw s!"state {i}: the start is outside the box"
       if l.limit i < l.box i then throw s!"state {i}: the box is beyond the limit"
-      let reach := ∑ j, (|l.A i j| + l.spread i j) * l.box j + l.disturbance i
+      let reach :=
+        (List.ofFn fun j => ((l.A i j).abs + l.spread i j) * l.box j).sum + l.disturbance i
       if l.box i < reach then throw s!"state {i}: one step can reach {reach}, outside the box"
     throw "a tolerance, a disturbance or a start is negative"
 

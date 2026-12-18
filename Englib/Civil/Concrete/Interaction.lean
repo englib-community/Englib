@@ -321,6 +321,19 @@ def Admissible (e0 k εcu εsu : K) : Prop :=
   (∀ l ∈ S.layers, e0 + k * l.top ≤ εcu ∧ e0 + k * l.bottom ≤ εcu) ∧
     ∀ b ∈ S.bars, -εsu ≤ e0 + k * b.depth ∧ e0 + k * b.depth ≤ εsu
 
+/-- The checker's `axialQ` (over `ℚ`, in `Defs`, written by hand) is `axial`. -/
+theorem axialQ_eq (S : Section ℚ) (e0 k : ℚ) : S.axialQ e0 k = S.axial e0 k := by
+  simp only [axialQ, axial, layerNQ_eq, Steel.stressQ_eq]
+
+/-- The checker's `firstMomentQ` (over `ℚ`, in `Defs`, written by hand) is `firstMoment`. -/
+theorem firstMomentQ_eq (S : Section ℚ) (e0 k : ℚ) :
+    S.firstMomentQ e0 k = S.firstMoment e0 k := by
+  simp only [firstMomentQ, firstMoment, layerSQ_eq, Steel.stressQ_eq]
+
+/-- The checker's `momentQ` (over `ℚ`, in `Defs`, written by hand) is `moment`. -/
+theorem momentQ_eq (S : Section ℚ) (ref e0 k : ℚ) : S.momentQ ref e0 k = S.moment ref e0 k := by
+  simp only [momentQ, moment, axialQ_eq, firstMomentQ_eq]
+
 /-- The checker's `AdmissibleQ` (over `ℚ`, in `Defs`) is `Admissible`. -/
 theorem AdmissibleQ_eq (S : Section ℚ) (e0 k εcu εsu : ℚ) :
     AdmissibleQ S e0 k εcu εsu = Admissible S e0 k εcu εsu := rfl

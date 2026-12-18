@@ -59,13 +59,6 @@ namespace Englib
 
 namespace Netlist
 
-/-- **The check of the properties**: the netlist with the nets `props` as its outputs gives the
-same outputs as `ones` after reset (k-induction of depth `k`, invariant `inv`, base and step
-proofs `pb` and `ps`). -/
-def propOk (C : Circuit) (props : List ℕ) (k : ℕ) (reset : List Bool) (inv : List InvClause)
-    (pb ps : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
-  seqOk { C with outs := props } (ones C.nIn props.length) k (reset, []) inv pb ps
-
 /-- `ones` has a run for every input sequence: the inputs, and 1 on its gate. -/
 theorem ones_steps (nIn m : ℕ) (x : ℕ → ℕ → Bool) :
     (ones nIn m).Steps x (fun t i => if i < nIn then x t i else true) := by

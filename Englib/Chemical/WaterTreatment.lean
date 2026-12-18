@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Chemical.WaterTreatment.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Tactic.Linarith
@@ -70,6 +72,14 @@ def passing (η : ι → F) : F := ∏ i, (1 - η i)
 
 /-- Overall removal of the train. -/
 def removal (η : ι → F) : F := 1 - passing η
+
+/-- The checker's `passingQ` (over `ℚ`, in `Defs`, written by hand) is `passing`. -/
+theorem passingQ_eq {n : ℕ} (η : Fin n → ℚ) : passingQ η = passing η := by
+  simp only [passingQ, passing, Fin.prod_ofFn]
+
+/-- The checker's `removalQ` (over `ℚ`, in `Defs`, written by hand) is `removal`. -/
+theorem removalQ_eq {n : ℕ} (η : Fin n → ℚ) : removalQ η = removal η := by
+  simp only [removalQ, removal, passingQ_eq]
 
 variable {η : ι → F}
 

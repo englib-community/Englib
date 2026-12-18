@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.WaterTreatment
+public import Englib.Chemical.WaterTreatment.Defs
 
 /-!
 # Treatment train certificates (JSON)
@@ -53,29 +53,22 @@ structure TreatmentTrainLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: every stage removal between 0 and 1, and the overall removal at least the claim. -/
-def TreatmentTrainCheck {n : ℕ} (η : Fin n → ℚ) (R : ℚ) : Prop :=
-  (∀ i, 0 ≤ η i ∧ η i ≤ 1) ∧ R ≤ Treatment.removal η
+def TreatmentTrainCheck {n : Nat} (η : Fin n → Rat) (R : Rat) : Prop :=
+  (∀ i, 0 ≤ η i ∧ η i ≤ 1) ∧ R ≤ Treatment.removalQ η
 
-instance {n : ℕ} (η : Fin n → ℚ) (R : ℚ) : Decidable (TreatmentTrainCheck η R) := by
+instance {n : Nat} (η : Fin n → Rat) (R : Rat) : Decidable (TreatmentTrainCheck η R) := by
   unfold TreatmentTrainCheck; infer_instance
 
 /-- A verified `treatment-train` certificate. -/
 structure VerifiedTreatmentTrain where
   /-- Number of stages. -/
-  n : ℕ
+  n : Nat
   /-- Share removed by each stage. -/
-  eta : Fin n → ℚ
+  eta : Fin n → Rat
   /-- Overall removal claimed. -/
-  R : ℚ
+  R : Rat
   /-- **Proof** of the check. -/
   ok : TreatmentTrainCheck eta R
-
-/-- **The train removes at least the share claimed**; the claim is at most the sum of the stage
-removals (stages in series never remove more than the sum). -/
-theorem VerifiedTreatmentTrain.removal_ge (V : VerifiedTreatmentTrain) :
-    V.R ≤ Treatment.removal V.eta ∧ V.R ≤ ∑ i, V.eta i :=
-  ⟨V.ok.2, V.ok.2.trans
-    (Treatment.removal_le_sum (fun i => (V.ok.1 i).1) (fun i => (V.ok.1 i).2))⟩
 
 /-- Validate a raw `treatment-train` certificate. -/
 def verifyTreatmentTrain (c : TreatmentTrainLit) : Except String VerifiedTreatmentTrain := do
@@ -85,15 +78,15 @@ def verifyTreatmentTrain (c : TreatmentTrainLit) : Except String VerifiedTreatme
   if n = 0 then throw "removals: no stage given"
   checkVector "removals" c.removals n
   checkVector "minRemoval" #[c.minRemoval] 1
-  let η : Fin n → ℚ := fun i => vecEntry c.removals i
+  let η : Fin n → Rat := fun i => vecEntry c.removals i
   let R := c.minRemoval.toRat
   if h : TreatmentTrainCheck η R then pure ⟨n, η, R, h⟩
   else
     unless decide (∀ i, 0 ≤ η i ∧ η i ≤ 1) do
       throw "removals: every stage removal must be between 0 and 1"
-    let got := Treatment.removal η
+    let got := Treatment.removalQ η
     throw s!"removal: the {n} stages remove {showShort (got * 100)}%, less than the \
-      {showShort (R * 100)}% claimed. {showShort (Treatment.passing η * 100)}% passes, and at \
+      {showShort (R * 100)}% claimed. {showShort (Treatment.passingQ η * 100)}% passes, and at \
       most {showShort ((1 - R) * 100)}% may"
 
 /-- Parse a JSON string and `verifyTreatmentTrain` it. -/
@@ -117,7 +110,7 @@ open Englib.Run Englib.Cert
 def checkTreatmentTrain : KindCheck := .simple fun contents => do
   let V ← verifyTreatmentTrainJson contents
   pure ("removal-ok",
-    s!"  ({showShort (Treatment.removal V.eta * 100)}% over {V.n} stages; ",
+    s!"  ({showShort (Treatment.removalQ V.eta * 100)}% over {V.n} stages; ",
     ["stages act independently: each removal measured on the water it receives",
       "the removal or log credit each stage may claim comes from the rules that apply"])
 

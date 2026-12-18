@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Materials.Composites.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -74,6 +76,14 @@ def voigt (φ E : ι → F) : F := ∑ i, φ i * E i
 
 /-- Reuss (equal stress) estimate `(Σ φᵢ / Eᵢ)⁻¹`. -/
 def reuss (φ E : ι → F) : F := (∑ i, φ i / E i)⁻¹
+
+/-- The checker's `voigtQ` (over `ℚ`, in `Defs`, written by hand) is `voigt`. -/
+theorem voigtQ_eq {n : ℕ} (φ E : Fin n → ℚ) : voigtQ φ E = voigt φ E := by
+  simp only [voigtQ, voigt, Fin.sum_ofFn]
+
+/-- The checker's `reussQ` (over `ℚ`, in `Defs`, written by hand) is `reuss`. -/
+theorem reussQ_eq {n : ℕ} (φ E : Fin n → ℚ) : reussQ φ E = reuss φ E := by
+  simp only [reussQ, reuss, Fin.sum_ofFn]
 
 variable {φ E : ι → F}
 

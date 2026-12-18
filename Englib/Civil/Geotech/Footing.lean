@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Civil.Geotech.Footing.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Field.Rat
@@ -55,25 +56,6 @@ ANZSRC 2020 `400502`
 -/
 
 @[expose] public section
-
-namespace Englib
-
-namespace Geotech
-
-namespace Footing
-
-variable {n : Nat} (f : Footing n)
-
-/-- Largest pressure. -/
-def top : Rat := peakQ f.load f.moment f.area f.width
-
-variable {f}
-
-end Footing
-
-end Geotech
-
-end Englib
 
 open Finset
 
@@ -178,6 +160,10 @@ def Check : Prop :=
     ∑ i, f.thickness i * f.top / f.stiffness i ≤ f.settlement
 
 instance decidableCheck : Decidable f.Check := by unfold Check; infer_instance
+
+/-- The checker's `CheckQ` (in `Defs`, written by hand) is `Check`. -/
+theorem CheckQ_eq : f.CheckQ = f.Check := by
+  simp only [CheckQ, Check, Fin.sum_ofFn]
 
 variable {f}
 

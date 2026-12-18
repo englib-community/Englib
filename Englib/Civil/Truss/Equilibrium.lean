@@ -10,6 +10,9 @@ public import Mathlib.Algebra.Module.Pi
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Tactic.Ring
 public import Englib.Civil.Truss.Boundary
+public import Englib.Civil.Truss.Equilibrium.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.Field.Rat
 
 /-!
 # Static equilibrium of pin-jointed trusses (force-density form)
@@ -147,27 +150,6 @@ theorem Equilibrium.moment_balance {q : Fin M.numElements → R} {P r : Fin n �
 
 end Mesh
 
-namespace Boundary
-
-variable {M : Mesh n d R} (B : Boundary M)
-
-/-- Reactions only act on restrained DOFs. -/
-def Admissible (r : Fin n → Fin d → R) : Prop := ∀ i k, ¬ B.Restrained i k → r i k = 0
-
-instance [DecidableEq R] (r : Fin n → Fin d → R) : Decidable (B.Admissible r) :=
-  by unfold Admissible; infer_instance
-
-end Boundary
-
-/-- A complete static-equilibrium claim for a supported truss. -/
-structure TrussSolution {M : Mesh n d R} (B : Boundary M) where
-  /-- Force densities, one per element. -/
-  q : Fin M.numElements → R
-  /-- Applied nodal loads. -/
-  P : Fin n → Fin d → R
-  /-- Support reactions. -/
-  r : Fin n → Fin d → R
-
 namespace TrussSolution
 
 variable {M : Mesh n d R} {B : Boundary M} (S : TrussSolution B)
@@ -182,6 +164,29 @@ def checkB [DecidableEq R] : Bool := decide S.Valid
 
 /-- **Soundness** of the checker. -/
 theorem checkB_sound [DecidableEq R] (h : S.checkB = true) : S.Valid := of_decide_eq_true h
+
+end TrussSolution
+
+/-- The checker's `internalQ` (over `ℚ`, in `Defs`, written by hand) is `internal`. -/
+theorem Mesh.internalQ_eq (M : Mesh n d ℚ) (q : Fin M.numElements → ℚ) (i : Fin n) :
+    M.internalQ q i = M.internal q i := by
+  funext k
+  simp only [Mesh.internalQ, Mesh.internal, Mesh.contribQ, Mesh.contrib, Fin.sum_ofFn,
+    Finset.sum_apply, Pi.add_apply, apply_ite (fun f : Fin d → ℚ => f k), Pi.smul_apply,
+    Pi.sub_apply, smul_eq_mul, Pi.zero_apply]
+
+/-- The checker's `EquilibriumQ` (over `ℚ`, in `Defs`, written by hand) is `Equilibrium`. -/
+theorem Mesh.EquilibriumQ_iff (M : Mesh n d ℚ) (q : Fin M.numElements → ℚ)
+    (P r : Fin n → Fin d → ℚ) : M.EquilibriumQ q P r ↔ M.Equilibrium q P r := by
+  simp only [Mesh.EquilibriumQ, Mesh.Equilibrium, M.internalQ_eq, funext_iff, Pi.add_apply,
+    Pi.zero_apply]
+
+namespace TrussSolution
+
+/-- The checker's `ValidQ` (over `ℚ`, in `Defs`, written by hand) is `Valid`. -/
+theorem ValidQ_iff {M : Mesh n d ℚ} {B : Boundary M} (S : TrussSolution B) :
+    S.ValidQ ↔ S.Valid := by
+  simp only [ValidQ, Valid, Mesh.EquilibriumQ_iff]
 
 end TrussSolution
 

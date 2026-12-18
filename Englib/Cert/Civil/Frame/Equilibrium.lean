@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Frame.Equilibrium
+public import Englib.Civil.Frame.Equilibrium.Defs
 
 /-!
 # Plane frame certificates (JSON)
@@ -43,7 +43,7 @@ certificate, frame, equilibrium, JSON
 
 @[expose] public section
 
-open Finset Englib.Run
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -98,17 +98,17 @@ structure FrameLit where
 /-- A verified frame certificate. -/
 structure VerifiedFrame where
   /-- Number of nodes. -/
-  n : ℕ
+  n : Nat
   /-- Number of members. -/
-  m : ℕ
+  m : Nat
   /-- The frame. -/
   frame : Frame n m
   /-- Forces and moments. -/
   state : Frame.State n m
   /-- Loads (horizontal, vertical, moment). -/
-  load : Fin n → Fin 3 → ℚ
+  load : Fin n → Fin 3 → Rat
   /-- Reactions. -/
-  reaction : Fin n → Fin 3 → ℚ
+  reaction : Fin n → Fin 3 → Rat
   /-- Restrained directions. -/
   restrained : Fin n → Fin 3 → Bool
   /-- Strengths. -/
@@ -119,30 +119,9 @@ structure VerifiedFrame where
   /-- Reactions act only at supports. -/
   admissible : ∀ i k, restrained i k = false → reaction i k = 0
   /-- **Proof** of equilibrium. -/
-  equilibrium : frame.Equilibrium state
+  equilibrium : frame.EquilibriumQ state
   /-- **Proof** of strength. -/
-  strong : frame.StrengthOK state capacity
-
-namespace VerifiedFrame
-
-/-- Horizontal loads and reactions balance. -/
-theorem force_x (V : VerifiedFrame) : ∑ i, (V.load i 0 + V.reaction i 0) = 0 := by
-  rw [← V.equilibrium.force_x]
-  exact sum_congr rfl fun i _ => (V.applied i).1.symm
-
-/-- Vertical loads and reactions balance. -/
-theorem force_y (V : VerifiedFrame) : ∑ i, (V.load i 1 + V.reaction i 1) = 0 := by
-  rw [← V.equilibrium.force_y]
-  exact sum_congr rfl fun i _ => (V.applied i).2.1.symm
-
-/-- **Strength everywhere in every member.** -/
-theorem strength (V : VerifiedFrame) (j : Fin V.m) {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) :
-    |V.frame.axial V.state j| / V.capacity.axial j +
-      |V.frame.innerMoment V.state j t| / V.capacity.bending j ≤ 1 ∧
-    |V.frame.shear V.state j| ≤ V.capacity.shear j :=
-  V.frame.strength V.equilibrium V.strong j h0 h1
-
-end VerifiedFrame
+  strong : frame.StrengthOKQ state capacity
 
 /-- Validate a raw frame certificate. -/
 def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
@@ -165,8 +144,8 @@ def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
         y := fun i => entry c.coords i 1
         start := fun j => ⟨c.members[j].u, (hu j).1⟩
         stop := fun j => ⟨c.members[j].v, (hu j).2⟩ }
-    let load : Fin n → Fin 3 → ℚ := fun i k => entry c.loads i k
-    let reaction : Fin n → Fin 3 → ℚ := fun i k => entry c.reactions i k
+    let load : Fin n → Fin 3 → Rat := fun i k => entry c.loads i k
+    let reaction : Fin n → Fin 3 → Rat := fun i k => entry c.reactions i k
     let restrained : Fin n → Fin 3 → Bool := fun i k =>
       c.supports.any fun s => s.node == i.val && s.restrained.getD k.val false
     let st : Frame.State n m :=
@@ -183,11 +162,11 @@ def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
         bending := fun j => c.members[j].bending.toRat
         bound := fun j => c.members[j].bound.toRat }
     if ha : ∀ i k, restrained i k = false → reaction i k = 0 then
-      if he : f.Equilibrium st then
+      if he : f.EquilibriumQ st then
         -- a square root rounded up to 3 decimals (for messages only)
-        let rootUp (q : ℚ) : ℚ := ((Nat.sqrt (q * 1000000).ceil.toNat + 1 : ℕ) : ℚ) / 1000
+        let rootUp (q : Rat) : Rat := ((Nat.sqrt (q * 1000000).ceil.toNat + 1 : Nat) : Rat) / 1000
         for j in List.finRange m do
-          unless decide (f.MemberOK st cap j) do
+          unless decide (f.MemberOKQ st cap j) do
             let w := s!"members[{j.val}]"
             unless decide (0 < f.lenSq j) do throw s!"{w}: its length is zero"
             unless decide (0 < cap.axial j ∧ 0 ≤ cap.shear j ∧ 0 < cap.bending j ∧
@@ -213,16 +192,16 @@ def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
                   Fix: a section about {showShort ((use * 1000).ceil / 1000)} times stronger in \
                   both axial force and bending"
             throw s!"{w}: the strength check fails"
-        if hs : f.StrengthOK st cap then
+        if hs : f.StrengthOKQ st cap then
           pure ⟨n, m, f, st, load, reaction, restrained, cap, fun _ => ⟨rfl, rfl, rfl⟩, ha, he, hs⟩
         else throw "internal error: the strength check fails"
       else
         let mem := (List.finRange m).find? fun j =>
           st.ms j + st.me j ≠ f.dx j * st.fy j - f.dy j * st.fx j
-        let node (k : String) (a b : Fin m → ℚ) (p : Fin n → ℚ) :=
-          (List.finRange n).find? (fun i => f.taken a b i ≠ p i) |>.map fun i =>
+        let node (k : String) (a b : Fin m → Rat) (p : Fin n → Rat) :=
+          (List.finRange n).find? (fun i => f.takenQ a b i ≠ p i) |>.map fun i =>
             s!"node {i.val}: the {k} do not balance. The members take \
-              {showShort (f.taken a b i)}, but the load plus the reaction there is \
+              {showShort (f.takenQ a b i)}, but the load plus the reaction there is \
               {showShort (p i)}"
         let first := (mem.map fun j => s!"members[{j.val}]: its end moments do not balance \
             its forces (the moments add up to {showShort (st.ms j + st.me j)}, the forces \

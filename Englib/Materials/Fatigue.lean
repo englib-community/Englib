@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Validity
+public import Englib.Materials.Fatigue.Defs
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -56,24 +57,10 @@ namespace Englib
 
 namespace Fatigue
 
-/-- Test curve: life `C / S ^ m`. -/
-structure Curve where
-  /-- Constant. -/
-  C : ℚ
-  /-- Slope. -/
-  m : ℕ
-
-/-- Number of cycles that the stress range `S` allows. -/
-def Curve.life (c : Curve) (S : ℚ) : ℚ := c.C / S ^ c.m
-
 /-- **More stress, shorter life.** -/
 theorem Curve.life_anti {c : Curve} (hC : 0 ≤ c.C) {S T : ℚ} (hS : 0 < S) (h : S ≤ T) :
     c.life T ≤ c.life S :=
   div_le_div_of_nonneg_left hC (pow_pos hS _) (pow_le_pow_left₀ hS.le h _)
-
-/-- Damage of a history of `(stress range, cycles)`. -/
-def damage (c : Curve) (history : List (ℚ × ℚ)) : ℚ :=
-  (history.map fun x => x.2 / c.life x.1).sum
 
 /-- Exact form of the damage. -/
 theorem damage_eq (c : Curve) (history : List (ℚ × ℚ)) :
@@ -92,17 +79,6 @@ theorem damage_append (c : Curve) (a b : List (ℚ × ℚ)) :
 /-- The order of the loads does not matter in this rule. -/
 theorem damage_comm (c : Curve) (a b : List (ℚ × ℚ)) : damage c (a ++ b) = damage c (b ++ a) := by
   rw [damage_append, damage_append, add_comm]
-
-/-- **Exact check**: every stress in the range of the tests, and damage within the limit. -/
-def Check (c : Curve) (tests : List Validity.Point) (others : Validity.Point)
-    (history : List (ℚ × ℚ)) (limit : ℚ) : Prop :=
-  (0 < c.C ∧ history ≠ []) ∧
-  (∀ x ∈ history, 0 < x.1 ∧ 0 ≤ x.2 ∧ Validity.InHull tests (("stress", x.1) :: others)) ∧
-  damage c history ≤ limit
-
-instance decidableCheck (c : Curve) (tests : List Validity.Point) (others : Validity.Point)
-    (history : List (ℚ × ℚ)) (limit : ℚ) : Decidable (Check c tests others history limit) := by
-  unfold Check; infer_instance
 
 variable {c : Curve} {tests : List Validity.Point} {others : Validity.Point}
   {history : List (ℚ × ℚ)} {limit : ℚ}

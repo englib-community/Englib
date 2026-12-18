@@ -79,6 +79,23 @@ def peakQ (N M A B : Rat) : Rat := N / A + 6 * M / (A * B)
 
 end Pressure
 
+namespace Footing
+
+variable {n : Nat} (f : Footing n)
+
+/-- Largest pressure. -/
+def top : Rat := peakQ f.load f.moment f.area f.width
+
+/-- **Exact check**: middle third, pressure, settlement. The model's `Check`, with the sum over
+the layers as a sum of a list (`CheckQ_eq`); written by hand. -/
+def CheckQ : Prop :=
+  f.Sound ∧ 6 * f.moment ≤ f.load * f.width ∧ f.top ≤ f.pressure ∧
+    (List.ofFn fun i => f.thickness i * f.top / f.stiffness i).sum ≤ f.settlement
+
+instance decidableCheckQ : Decidable f.CheckQ := by unfold CheckQ; infer_instance
+
+end Footing
+
 end Geotech
 
 end Englib

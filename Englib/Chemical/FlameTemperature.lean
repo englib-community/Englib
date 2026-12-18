@@ -93,6 +93,12 @@ def Bracket (f : Fuel) (n r Tin Tlo Thi : ℚ) : Prop :=
 instance (f : Fuel) (n r Tin Tlo Thi : ℚ) : Decidable (Bracket f n r Tin Tlo Thi) := by
   unfold Bracket Nasa7.LogOk LogBounds.Ok Species.Covers; infer_instance
 
+/-- The checker's `BracketQ` (over `ℚ`, in `Defs`, written by hand) is `Bracket`. -/
+theorem BracketQ_eq (f : Fuel) (n r Tin Tlo Thi : ℚ) :
+    BracketQ f n r Tin Tlo Thi = Bracket f n r Tin Tlo Thi := by
+  simp only [BracketQ, Bracket, reactantsQ_eq, productsQ_eq, Nasa7.LogOkQ_eq, hmixLoQ_eq,
+    hmixHiQ_eq]
+
 namespace Bracket
 
 variable {f : Fuel} {n r Tin Tlo Thi : ℚ}

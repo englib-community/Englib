@@ -73,6 +73,11 @@ namespace Vec3
 def cross (u v : Vec3) : Vec3 :=
   ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
+/-- The checker's `crossQ` (in `Defs`, written by hand) is `cross`. -/
+theorem crossQ_eq (u v : Vec3) : crossQ u v = cross u v := by
+  funext k
+  fin_cases k <;> rfl
+
 end Vec3
 
 open Vec3
@@ -108,6 +113,15 @@ instance decidableEquilibrium (s : State n m) : Decidable (F.Equilibrium s) :=
       (∀ i k, F.taken (fun j => s.f j k) (fun j => -s.f j k) i = s.p i k) ∧
       ∀ i k, F.taken (fun j => s.ms j k) (fun j => s.me j k) i = s.pm i k)
     ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.1, h.2, h.3⟩⟩
+
+/-- The checker's `e3Q` (in `Defs`, written by hand) is `e3`. -/
+theorem e3Q_eq (j : Fin m) : F.e3Q j = F.e3 j := by
+  simp only [e3Q, e3, crossQ_eq]
+
+/-- The checker's `EquilibriumQ` (in `Defs`, written by hand) is `Equilibrium`. -/
+theorem EquilibriumQ_iff (s : State n m) : F.EquilibriumQ s ↔ F.Equilibrium s := by
+  simp only [EquilibriumQ, takenQ_eq, crossQ_eq]
+  exact ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.1, h.2, h.3⟩⟩
 
 /-- Weighted total of what the members take. -/
 theorem sum_mul_taken (c : Fin n → ℚ) (a b : Fin m → ℚ) :
@@ -171,8 +185,17 @@ instance decidableMemberOK (s : State n m) (c : Capacity m) (j : Fin m) :
     Decidable (F.MemberOK s c j) := by
   unfold MemberOK; infer_instance
 
+/-- The checker's `MemberOKQ` (in `Defs`, written by hand) is `MemberOK`. -/
+theorem MemberOKQ_eq (s : State n m) (c : Capacity m) (j : Fin m) :
+    F.MemberOKQ s c j = F.MemberOK s c j := by
+  simp only [MemberOKQ, MemberOK, e3Q_eq]
+
 /-- Every member passes. -/
 def StrengthOK (s : State n m) (c : Capacity m) : Prop := ∀ j, F.MemberOK s c j
+
+/-- The checker's `StrengthOKQ` (in `Defs`, written by hand) is `StrengthOK`. -/
+theorem StrengthOKQ_eq (s : State n m) (c : Capacity m) : F.StrengthOKQ s c = F.StrengthOK s c := by
+  simp only [StrengthOKQ, StrengthOK, MemberOKQ_eq]
 
 instance decidableStrengthOK (s : State n m) (c : Capacity m) :
     Decidable (F.StrengthOK s c) := by

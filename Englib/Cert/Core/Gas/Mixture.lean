@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Gas.Mixture
+public import Englib.Core.Gas.Mixture.Defs
 
 /-!
 # Gas heating certificates (JSON)
@@ -88,42 +88,42 @@ instance : FromJson GasHeatingLit where
            entropy := ← opt "entropy", entropyTolerance := ← opt "entropyTolerance" }
 
 /-- The heat of a flow `n` of the mixture `m`, lower bound, W. -/
-def gasHeatLo (m : List (Gas.Species × ℚ)) (n T1 T2 : ℚ) : ℚ := n * Gas.R * Gas.dhLo m T1 T2
+def gasHeatLo (m : List (Gas.Species × Rat)) (n T1 T2 : Rat) : Rat := n * Gas.R * Gas.dhLoQ m T1 T2
 
 /-- The heat of a flow `n` of the mixture `m`, upper bound, W. -/
-def gasHeatHi (m : List (Gas.Species × ℚ)) (n T1 T2 : ℚ) : ℚ := n * Gas.R * Gas.dhHi m T1 T2
+def gasHeatHi (m : List (Gas.Species × Rat)) (n T1 T2 : Rat) : Rat := n * Gas.R * Gas.dhHiQ m T1 T2
 
 /-- A verified entropy change of a gas heating certificate. -/
-structure VerifiedGasEntropy (m : List (Gas.Species × ℚ)) (n T1 T2 : ℚ) where
+structure VerifiedGasEntropy (m : List (Gas.Species × Rat)) (n T1 T2 : Rat) where
   /-- Inlet pressure. -/
-  p1 : ℚ
+  p1 : Rat
   /-- Outlet pressure. -/
-  p2 : ℚ
+  p2 : Rat
   /-- Entropy change claimed, W/K. -/
-  entropy : ℚ
+  entropy : Rat
   /-- Its tolerance, W/K. -/
-  tol : ℚ
+  tol : Rat
   /-- The logarithm bounds apply to the pressure ratio. -/
-  hp : Gas.Nasa7.LogOk (p2 / p1)
+  hp : Gas.Nasa7.LogOkQ (p2 / p1)
   /-- **Checked**: the lower bound is within the tolerance. -/
-  hlo : entropy - tol ≤ n * Gas.R * Gas.dsLo m T1 T2 p1 p2
+  hlo : entropy - tol ≤ n * Gas.R * Gas.dsLoQ m T1 T2 p1 p2
   /-- **Checked**: the upper bound is within the tolerance. -/
-  hhi : n * Gas.R * Gas.dsHi m T1 T2 p1 p2 ≤ entropy + tol
+  hhi : n * Gas.R * Gas.dsHiQ m T1 T2 p1 p2 ≤ entropy + tol
 
 /-- A verified gas heating certificate. -/
 structure VerifiedGasHeating where
   /-- The mixture: gases and mole fractions. -/
-  m : List (Gas.Species × ℚ)
+  m : List (Gas.Species × Rat)
   /-- Molar flow, mol/s. -/
-  n : ℚ
+  n : Rat
   /-- Inlet temperature, K. -/
-  T1 : ℚ
+  T1 : Rat
   /-- Outlet temperature, K. -/
-  T2 : ℚ
+  T2 : Rat
   /-- Heat claimed, W. -/
-  heat : ℚ
+  heat : Rat
   /-- Its tolerance, W. -/
-  tol : ℚ
+  tol : Rat
   /-- **Checked**: no negative fraction. -/
   hy : ∀ p ∈ m, 0 ≤ p.2
   /-- **Checked**: the fractions add up to 1. -/
@@ -133,54 +133,15 @@ structure VerifiedGasHeating where
   /-- **Checked**: the flow is not negative. -/
   hn : 0 ≤ n
   /-- The logarithm bounds apply at both temperatures. -/
-  h1 : Gas.Nasa7.LogOk T1
+  h1 : Gas.Nasa7.LogOkQ T1
   /-- The logarithm bounds apply at both temperatures. -/
-  h2 : Gas.Nasa7.LogOk T2
+  h2 : Gas.Nasa7.LogOkQ T2
   /-- **Checked**: the lower bound is within the tolerance. -/
   hlo : heat - tol ≤ gasHeatLo m n T1 T2
   /-- **Checked**: the upper bound is within the tolerance. -/
   hhi : gasHeatHi m n T1 T2 ≤ heat + tol
   /-- The entropy change, when claimed. -/
   entropy : Option (VerifiedGasEntropy m n T1 T2)
-
-lemma gasR_nonneg : (0 : ℝ) ≤ (Gas.R : ℝ) := by
-  have : (0 : ℚ) ≤ Gas.R := by norm_num [Gas.R]
-  exact_mod_cast this
-
-/-- **The heat is within the tolerance of the claim**: `|n R ΔH/R − heat| ≤ tol`, with the
-enthalpies of the NASA Glenn coefficients. -/
-theorem VerifiedGasHeating.heat_near (V : VerifiedGasHeating) :
-    |(V.n : ℝ) * Gas.R * Gas.dhR V.m V.T1 V.T2 - V.heat| ≤ V.tol := by
-  obtain ⟨a, b⟩ := Gas.dh_mem V.hy V.h1 V.h2
-  have k : (0 : ℝ) ≤ V.n * Gas.R := mul_nonneg (by exact_mod_cast V.hn) gasR_nonneg
-  have e1 := mul_le_mul_of_nonneg_left a k
-  have e2 := mul_le_mul_of_nonneg_left b k
-  have l : ((V.heat - V.tol : ℚ) : ℝ) ≤ (gasHeatLo V.m V.n V.T1 V.T2 : ℚ) := by
-    exact_mod_cast V.hlo
-  have h : ((gasHeatHi V.m V.n V.T1 V.T2 : ℚ) : ℝ) ≤ (V.heat + V.tol : ℚ) := by
-    exact_mod_cast V.hhi
-  simp only [gasHeatLo, gasHeatHi] at l h
-  push_cast at l h
-  rw [abs_le]
-  constructor <;> linarith
-
-/-- **The entropy change is within the tolerance of the claim**: `|n R ΔS/R − entropy| ≤ tol`,
-composition unchanged. -/
-theorem VerifiedGasEntropy.entropy_near {m : List (Gas.Species × ℚ)} {n T1 T2 : ℚ}
-    (hy : ∀ p ∈ m, 0 ≤ p.2) (hn : 0 ≤ n) (h1 : Gas.Nasa7.LogOk T1)
-    (h2 : Gas.Nasa7.LogOk T2) (E : VerifiedGasEntropy m n T1 T2) :
-    |(n : ℝ) * Gas.R * Gas.dsR m T1 T2 E.p1 E.p2 - E.entropy| ≤ E.tol := by
-  obtain ⟨a, b⟩ := Gas.ds_mem hy h1 h2 E.hp
-  have k : (0 : ℝ) ≤ n * Gas.R := mul_nonneg (by exact_mod_cast hn) gasR_nonneg
-  have e1 := mul_le_mul_of_nonneg_left a k
-  have e2 := mul_le_mul_of_nonneg_left b k
-  have l : ((E.entropy - E.tol : ℚ) : ℝ) ≤ (n * Gas.R * Gas.dsLo m T1 T2 E.p1 E.p2 : ℚ) := by
-    exact_mod_cast E.hlo
-  have h : ((n * Gas.R * Gas.dsHi m T1 T2 E.p1 E.p2 : ℚ) : ℝ) ≤ (E.entropy + E.tol : ℚ) := by
-    exact_mod_cast E.hhi
-  push_cast at l h
-  rw [abs_le]
-  constructor <;> linarith
 
 /-- The names of the gases of the catalog, for messages. -/
 def gasNames : String := ", ".intercalate (Gas.catalog.map (·.name))
@@ -192,16 +153,16 @@ def gasRangeText (g : Gas.Species) : String :=
   | _, _ => "none"
 
 /-- Check the entropy part of a certificate. -/
-def verifyGasEntropy (m : List (Gas.Species × ℚ)) (n T1 T2 : ℚ) (p1 p2 s tol : ℚ) :
+def verifyGasEntropy (m : List (Gas.Species × Rat)) (n T1 T2 : Rat) (p1 p2 s tol : Rat) :
     Except String (VerifiedGasEntropy m n T1 T2) := do
   unless decide (0 < p1 ∧ 0 < p2) do throw "p1, p2: the pressures must be positive"
   unless decide (0 ≤ tol) do throw "entropyTolerance: must not be negative"
-  let lo := n * Gas.R * Gas.dsLo m T1 T2 p1 p2
-  let hi := n * Gas.R * Gas.dsHi m T1 T2 p1 p2
-  if h : Gas.Nasa7.LogOk (p2 / p1) ∧ s - tol ≤ lo ∧ hi ≤ s + tol then
+  let lo := n * Gas.R * Gas.dsLoQ m T1 T2 p1 p2
+  let hi := n * Gas.R * Gas.dsHiQ m T1 T2 p1 p2
+  if h : Gas.Nasa7.LogOkQ (p2 / p1) ∧ s - tol ≤ lo ∧ hi ≤ s + tol then
     pure ⟨p1, p2, s, tol, h.1, h.2.1, h.2.2⟩
   else
-    unless decide (Gas.Nasa7.LogOk (p2 / p1)) do
+    unless decide (Gas.Nasa7.LogOkQ (p2 / p1)) do
       throw "p1, p2: the pressure ratio is outside what the logarithm bounds handle"
     throw s!"entropy: the entropy change lies between {showShort lo} and {showShort hi} W/K, \
       which is not within {showShort tol} W/K of the {showShort s} W/K claimed{beyondText s lo}"
@@ -243,12 +204,12 @@ def verifyGasHeating (c : GasHeatingLit) : Except String VerifiedGasHeating := d
       some <$> verifyGasEntropy m n T1 T2 p1.toRat p2.toRat s.toRat t.toRat
     | _, _, _, _ => throw "p1, p2, entropy, entropyTolerance: give all four or none"
   if h : (∀ p ∈ m, 0 ≤ p.2) ∧ (m.map (·.2)).sum = 1 ∧
-      (∀ p ∈ m, p.1.Covers T1 ∧ p.1.Covers T2) ∧ 0 ≤ n ∧ Gas.Nasa7.LogOk T1 ∧
-      Gas.Nasa7.LogOk T2 ∧ heat - tol ≤ lo ∧ hi ≤ heat + tol then
+      (∀ p ∈ m, p.1.Covers T1 ∧ p.1.Covers T2) ∧ 0 ≤ n ∧ Gas.Nasa7.LogOkQ T1 ∧
+      Gas.Nasa7.LogOkQ T2 ∧ heat - tol ≤ lo ∧ hi ≤ heat + tol then
     pure ⟨m, n, T1, T2, heat, tol, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
       h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2, entropy⟩
   else
-    unless decide (Gas.Nasa7.LogOk T1 ∧ Gas.Nasa7.LogOk T2) do
+    unless decide (Gas.Nasa7.LogOkQ T1 ∧ Gas.Nasa7.LogOkQ T2) do
       throw "t1, t2: outside what the logarithm bounds handle"
     throw s!"heat: the gas takes between {showShort lo} and {showShort hi} W, which is not \
       within {showShort tol} W of the {showShort heat} W claimed{beyondText heat lo}"

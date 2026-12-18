@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.FlameTemperature
+public import Englib.Chemical.FlameTemperature.Defs
 
 /-!
 # Flame temperature certificates (JSON)
@@ -65,31 +65,19 @@ structure VerifiedFlame where
   /-- The fuel. -/
   f : Flame.Fuel
   /-- Air ratio. -/
-  n : ℚ
+  n : Rat
   /-- N₂ per O₂. -/
-  r : ℚ
+  r : Rat
   /-- Inlet temperature (K). -/
-  Tin : ℚ
+  Tin : Rat
   /-- Lowest temperature claimed (K). -/
-  Tlo : ℚ
+  Tlo : Rat
   /-- Highest temperature claimed (K). -/
-  Thi : ℚ
+  Thi : Rat
   /-- **Checked**: at least the air needed. -/
   hn : 1 ≤ n
   /-- **Proof** of the bracket. -/
-  ok : Flame.Bracket f n r Tin Tlo Thi
-
-/-- **The flame is at least as hot as `low`**: the products at `low` hold at most the enthalpy
-of the reactants. -/
-theorem VerifiedFlame.below (V : VerifiedFlame) :
-    Gas.hmix (Flame.products V.f V.n V.r) V.Tlo ≤ Gas.hmix (Flame.reactants V.f V.n V.r) V.Tin :=
-  V.ok.below
-
-/-- **The flame is at most as hot as `high`**: the products at `high` hold at least the
-enthalpy of the reactants. -/
-theorem VerifiedFlame.above (V : VerifiedFlame) :
-    Gas.hmix (Flame.reactants V.f V.n V.r) V.Tin ≤ Gas.hmix (Flame.products V.f V.n V.r) V.Thi :=
-  V.ok.above
+  ok : Flame.BracketQ f n r Tin Tlo Thi
 
 /-- Validate a raw `flame-temperature` certificate. -/
 def verifyFlame (c : FlameLit) : Except String VerifiedFlame := do
@@ -107,23 +95,23 @@ def verifyFlame (c : FlameLit) : Except String VerifiedFlame := do
     throw s!"airRatio: {showShort n} is less air than the fuel needs (1); the combustion would \
       not be complete"
   unless decide (0 ≤ r) do throw "nitrogenPerOxygen: must not be negative"
-  for (name, T, l) in [("inletTemperature", Tin, Flame.reactants f n r),
-      ("low", Tlo, Flame.products f n r), ("high", Thi, Flame.products f n r)] do
+  for (name, T, l) in [("inletTemperature", Tin, Flame.reactantsQ f n r),
+      ("low", Tlo, Flame.productsQ f n r), ("high", Thi, Flame.productsQ f n r)] do
     for p in l do
       unless decide (p.1.Covers T) do
         throw s!"{name}: {showShort T} K is outside the range of the coefficients of \
           {p.1.name}"
-  if h : 1 ≤ n ∧ Flame.Bracket f n r Tin Tlo Thi then
+  if h : 1 ≤ n ∧ Flame.BracketQ f n r Tin Tlo Thi then
     pure ⟨f, n, r, Tin, Tlo, Thi, h.1, h.2⟩
   else
-    let hr := Gas.R * Gas.hmixLo (Flame.reactants f n r) Tin
-    let pl := Gas.R * Gas.hmixHi (Flame.products f n r) Tlo
+    let hr := Gas.R * Gas.hmixLoQ (Flame.reactantsQ f n r) Tin
+    let pl := Gas.R * Gas.hmixHiQ (Flame.productsQ f n r) Tlo
     unless decide (pl ≤ hr) do
       throw s!"low: the flame may be colder than {showShort Tlo} K: the products at that \
         temperature may hold more enthalpy than the fuel and air ({showShort pl} J against \
         {showShort hr} J per mole of fuel)"
-    let hh := Gas.R * Gas.hmixHi (Flame.reactants f n r) Tin
-    let ph := Gas.R * Gas.hmixLo (Flame.products f n r) Thi
+    let hh := Gas.R * Gas.hmixHiQ (Flame.reactantsQ f n r) Tin
+    let ph := Gas.R * Gas.hmixLoQ (Flame.productsQ f n r) Thi
     throw s!"high: the flame may be hotter than {showShort Thi} K: the products at that \
       temperature may hold less enthalpy than the fuel and air ({showShort ph} J against \
       {showShort hh} J per mole of fuel)"

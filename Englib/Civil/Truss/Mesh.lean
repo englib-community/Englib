@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Civil.Truss.Mesh.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Fintype.Pi
@@ -74,6 +76,10 @@ def delta (M : Mesh n d R) (e : Edge n) : Fin d → R := M.coords e.v - M.coords
 def sqLength (M : Mesh n d R) (e : Edge n) : R := ∑ k, M.delta e k ^ 2
 
 end Ring
+
+/-- The checker's `sqLengthQ` (over `ℚ`, in `Defs`, written by hand) is `sqLength`. -/
+theorem sqLengthQ_eq (M : Mesh n d ℚ) (e : Edge n) : M.sqLengthQ e = M.sqLength e := by
+  simp only [sqLengthQ, sqLength, delta, Fin.sum_ofFn, Pi.sub_apply]
 
 /-- **Every mesh element has positive squared length.** -/
 theorem sqLength_pos [Field R] [LinearOrder R] [IsStrictOrderedRing R]

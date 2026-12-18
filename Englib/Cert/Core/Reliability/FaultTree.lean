@@ -5,8 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.Reliability.FaultTree
-public import Englib.Core.Reliability.SinglePoint
+public import Englib.Core.Reliability.FaultTree.Defs
+public import Englib.Core.Reliability.SinglePoint.Defs
 public import Englib.Cert.Core.Formula.Robust
 
 /-!
@@ -46,7 +46,7 @@ certificate, JSON, reliability, fault tree, probability of failure, risk
 
 @[expose] public section
 
-open Englib.Run MeasureTheory ProbabilityTheory
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -67,8 +67,8 @@ structure FaultTreeLit where
   deriving FromJson, ToJson
 
 /-- Read a tree; `n` is the number of basic events. -/
-partial def parseFaultTree (n : ℕ) (j : Json) : Except String FaultTree := do
-  if let .ok i := j.getObjValAs? ℕ "event" then
+partial def parseFaultTree (n : Nat) (j : Json) : Except String FaultTree := do
+  if let .ok i := j.getObjValAs? Nat "event" then
     unless i < n do throw s!"top: event {i} does not exist (there are {n})"
     return .basic i
   let gate (name : String) (mk : FaultTree → FaultTree → FaultTree) :
@@ -81,7 +81,7 @@ partial def parseFaultTree (n : ℕ) (j : Json) : Except String FaultTree := do
     | .error _ => pure none
   if let some t ← gate "and" .and then return t
   if let some t ← gate "or" .or then return t
-  if let .ok k := j.getObjValAs? ℕ "atLeast" then
+  if let .ok k := j.getObjValAs? Nat "atLeast" then
     let args ← match j.getObjValAs? (Array Json) "of" with
       | .ok a => pure a
       | .error _ => throw "top: an \"atLeast\" gate needs its inputs in \"of\""
@@ -97,39 +97,19 @@ structure VerifiedFaultTree where
   /-- The tree. -/
   t : FaultTree
   /-- Ranges of the basic events' probabilities. -/
-  p : ℕ → ℚ × ℚ
+  p : Nat → Rat × Rat
   /-- Independent basic events? -/
   indep : Bool
   /-- The bound. -/
-  limit : ℚ
+  limit : Rat
   /-- **Proof**: the computed range is within the bound. -/
   ok : (FaultTree.bounds indep p t).2 ≤ limit
   /-- Names of the basic events. -/
-  names : ℕ → String
+  names : Nat → String
   /-- Whether the certificate claims that no single failure causes the top event. -/
   single : Bool
   /-- **Proof** of that claim, if made. -/
   singleOk : single = true → FaultTree.singlePoints t = []
-
-/-- **The probability of the top event is at most `limit`**, for every probability `μ` in which
-the basic events `E i` are measurable, have probabilities in their ranges, and are independent
-if the certificate says so. -/
-theorem VerifiedFaultTree.prob_le (V : VerifiedFaultTree) {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {E : ℕ → Set Ω} (hE : ∀ i, MeasurableSet (E i))
-    (hI : V.indep = true → iIndepSet E μ)
-    (hp : ∀ i, ((V.p i).1 : ℝ) ≤ μ.real (E i) ∧ μ.real (E i) ≤ (V.p i).2) :
-    μ.real (FaultTree.event E V.t) ≤ V.limit :=
-  (FaultTree.bounds_spec hE hI hp V.t).2.trans (by exact_mod_cast V.ok)
-
-/-- **No single failure causes the top event**, if the certificate claims it: for every basic
-event `i` of the tree, the top event does not happen when `i` happens alone. -/
-theorem VerifiedFaultTree.no_single_point (V : VerifiedFaultTree) (h : V.single = true)
-    {i : ℕ} (hi : i ∈ V.t.leaves) : FaultTree.alone i V.t = false := by
-  have e := V.singleOk h
-  by_contra hne
-  have : i ∈ FaultTree.singlePoints V.t :=
-    FaultTree.mem_singlePoints.2 ⟨hi, by simpa using hne⟩
-  simp [e] at this
 
 /-- The single points of failure of a checked tree, in words. -/
 def VerifiedFaultTree.singleText (V : VerifiedFaultTree) : String :=
@@ -147,11 +127,11 @@ def verifyFaultTree (c : FaultTreeLit) : Except String VerifiedFaultTree := do
       throw s!"event {e.name}: need 0 ≤ lo ≤ hi ≤ 1"
   checkVector "limit" #[c.limit] 1
   let t ← parseFaultTree c.events.size c.top
-  let p : ℕ → ℚ × ℚ := fun i =>
+  let p : Nat → Rat × Rat := fun i =>
     let e := c.events.getD i ⟨"", ⟨0, 1⟩, ⟨1, 1⟩, none⟩
     (e.lo.toRat, e.hi.toRat)
   let b := FaultTree.bounds c.independent p t
-  let names : ℕ → String := fun i => (c.events.getD i ⟨s!"event {i}", ⟨0, 1⟩, ⟨1, 1⟩, none⟩).name
+  let names : Nat → String := fun i => (c.events.getD i ⟨s!"event {i}", ⟨0, 1⟩, ⟨1, 1⟩, none⟩).name
   let single := c.singleFailure == some true
   let singleOk : Decidable (single = true → FaultTree.singlePoints t = []) := inferInstance
   let .isTrue hs := singleOk

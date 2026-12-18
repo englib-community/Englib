@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.KEff
+public import Englib.Resources.Nuclear.KEff.Defs
 
 /-!
 # Multiplication factor certificates (JSON)
@@ -59,25 +59,19 @@ structure KEffLit where
 /-- A verified multiplication factor certificate. -/
 structure VerifiedKEff where
   /-- Number of unknowns. -/
-  n : ℕ
+  n : Nat
   /-- Loss matrix. -/
-  M : Fin n → Fin n → ℚ
+  M : Fin n → Fin n → Rat
   /-- Production matrix. -/
-  F : Fin n → Fin n → ℚ
+  F : Fin n → Fin n → Rat
   /-- Importance. -/
-  w : Fin n → ℚ
+  w : Fin n → Rat
   /-- Lower bound. -/
-  lo : ℚ
+  lo : Rat
   /-- Upper bound. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the bracket. -/
-  ok : ImportanceBound M F w lo hi
-
-/-- Every real non-negative mode has its `k` in the bracket. -/
-theorem VerifiedKEff.mem_Icc (V : VerifiedKEff) {k : ℝ} {φ : Fin V.n → ℝ}
-    (h : IsMode (fun i j => (V.M i j : ℝ)) (fun i j => (V.F i j : ℝ)) k φ) :
-    (V.lo : ℝ) ≤ k ∧ k ≤ V.hi :=
-  h.mem_Icc_real V.ok
+  ok : ImportanceBoundQ M F w lo hi
 
 /-- Validate a raw multiplication factor certificate. -/
 def verifyKEff (c : KEffLit) : Except String VerifiedKEff := do
@@ -90,18 +84,18 @@ def verifyKEff (c : KEffLit) : Except String VerifiedKEff := do
   checkVector "importance" c.importance n
   checkVector "lower" #[c.lower] 1
   checkVector "upper" #[c.upper] 1
-  let M : Fin n → Fin n → ℚ := fun i j => entry c.loss i j
-  let F : Fin n → Fin n → ℚ := fun i j => entry c.production i j
-  let w : Fin n → ℚ := fun i => vecEntry c.importance i
+  let M : Fin n → Fin n → Rat := fun i j => entry c.loss i j
+  let F : Fin n → Fin n → Rat := fun i j => entry c.production i j
+  let w : Fin n → Rat := fun i => vecEntry c.importance i
   let lo := c.lower.toRat
   let hi := c.upper.toRat
   for j in List.finRange n do
-    let m := weighted w M j
-    let f := weighted w F j
+    let m := weightedQ w M j
+    let f := weightedQ w F j
     unless 0 < m do throw s!"unknown {j}: weighted loss {m} is not positive"
     unless lo * m ≤ f do throw s!"unknown {j}: lower bound {lo} not proved, ratio {f / m}"
     unless f ≤ hi * m do throw s!"unknown {j}: upper bound {hi} not proved, ratio {f / m}"
-  if h : ImportanceBound M F w lo hi then pure ⟨n, M, F, w, lo, hi, h⟩
+  if h : ImportanceBoundQ M F w lo hi then pure ⟨n, M, F, w, lo, hi, h⟩
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyKEff` it. -/

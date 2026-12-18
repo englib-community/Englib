@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Concrete.Interaction
+public import Englib.Civil.Concrete.Interaction.Defs
 
 /-!
 # Reinforced concrete interaction certificates (JSON)
@@ -123,24 +123,24 @@ structure RCInteractionLit where
 /-- One checked point: plane of strain, axial force and moment. -/
 structure RCPoint where
   /-- Strain at depth 0. -/
-  e0 : ℚ
+  e0 : Rat
   /-- Slope of the strain. -/
-  k : ℚ
+  k : Rat
   /-- Axial force. -/
-  N : ℚ
+  N : Rat
   /-- Moment. -/
-  M : ℚ
+  M : Rat
 
 /-- A verified interaction certificate. -/
 structure VerifiedRCInteraction where
   /-- The section. -/
-  sec : Section ℚ
+  sec : Section Rat
   /-- Reference depth of the moments. -/
-  ref : ℚ
+  ref : Rat
   /-- Largest concrete strain. -/
-  εcu : ℚ
+  εcu : Rat
   /-- Largest steel strain. -/
-  εsu : ℚ
+  εsu : Rat
   /-- The points. -/
   points : List RCPoint
   /-- **Checked**: the law has a positive peak strain. -/
@@ -148,42 +148,11 @@ structure VerifiedRCInteraction where
   /-- **Checked**: the exponent is at least 1. -/
   exponent_pos : 1 ≤ sec.law.n
   /-- **Checked**: each point is admissible and gives its `N` and `M`. -/
-  valid : ∀ p ∈ points, sec.Admissible p.e0 p.k εcu εsu ∧ p.N = sec.axial p.e0 p.k ∧
-    p.M = sec.moment ref p.e0 p.k
-
-namespace VerifiedRCInteraction
-
-variable (V : VerifiedRCInteraction)
-
-/-- **Each claimed `N` is the integral of the concrete stresses plus the forces of the bars.** -/
-theorem axial_eq {p : RCPoint} (hp : p ∈ V.points) :
-    (p.N : ℝ) = (V.sec.layers.map fun l => (l.width : ℝ) *
-        ∫ d in (l.top : ℝ)..l.bottom, (V.sec.law.map (↑)).stress (p.e0 + p.k * d)).sum +
-      (V.sec.bars.map fun b =>
-        ((b.area * V.sec.steel.stress (p.e0 + p.k * b.depth) : ℚ) : ℝ)).sum := by
-  rw [(V.valid p hp).2.1]
-  exact V.sec.axial_eq V.peak_pos V.exponent_pos p.e0 p.k
-
-/-- **Each claimed `M` is the moment of the concrete stresses about the reference depth plus
-that of the bars.** -/
-theorem moment_eq {p : RCPoint} (hp : p ∈ V.points) :
-    (p.M : ℝ) = (V.sec.layers.map fun l => (l.width : ℝ) *
-        ∫ d in (l.top : ℝ)..l.bottom,
-          (V.sec.law.map (↑)).stress (p.e0 + p.k * d) * (V.ref - d)).sum +
-      (V.sec.bars.map fun b => ((b.area * V.sec.steel.stress (p.e0 + p.k * b.depth) *
-        (V.ref - b.depth) : ℚ) : ℝ)).sum := by
-  rw [(V.valid p hp).2.2]
-  exact V.sec.moment_eq V.peak_pos V.exponent_pos V.ref p.e0 p.k
-
-/-- **In each plane, the concrete strain is within its limit at every depth.** -/
-theorem strain_le {p : RCPoint} (hp : p ∈ V.points) {l : Layer ℚ} (hl : l ∈ V.sec.layers)
-    {d : ℚ} (h0 : l.top ≤ d) (h1 : d ≤ l.bottom) : p.e0 + p.k * d ≤ V.εcu :=
-  V.sec.strain_le (V.valid p hp).1 hl h0 h1
-
-end VerifiedRCInteraction
+  valid : ∀ p ∈ points, sec.AdmissibleQ p.e0 p.k εcu εsu ∧ p.N = sec.axialQ p.e0 p.k ∧
+    p.M = sec.momentQ ref p.e0 p.k
 
 /-- Why a point fails (for messages). -/
-def rcPointWhy (S : Section ℚ) (ref εcu εsu : ℚ) (j : Nat) (p : RCPoint) : String := Id.run do
+def rcPointWhy (S : Section Rat) (ref εcu εsu : Rat) (j : Nat) (p : RCPoint) : String := Id.run do
   let w := s!"points[{j}]"
   for (l, i) in S.layers.zipIdx do
     for (where_, d) in [("top", l.top), ("bottom", l.bottom)] do
@@ -193,14 +162,14 @@ def rcPointWhy (S : Section ℚ) (ref εcu εsu : ℚ) (j : Nat) (p : RCPoint) :
           above strainUltimate {showShort εcu}"
   for (b, i) in S.bars.zipIdx do
     let e := p.e0 + p.k * b.depth
-    if εsu < |e| then
+    if εsu < e.abs then
       return s!"{w}: the strain of bars[{i}] is {showShort e}, beyond ± {showShort εsu} \
         (steel strainUltimate)"
-  let n := S.axial p.e0 p.k
+  let n := S.axialQ p.e0 p.k
   if p.N ≠ n then
     return s!"{w}: N: the certificate says {showShort p.N}, but this plane of strain gives \
       exactly {exactText n}"
-  let m := S.moment ref p.e0 p.k
+  let m := S.momentQ ref p.e0 p.k
   return s!"{w}: M: the certificate says {showShort p.M}, but this plane of strain gives \
     exactly {exactText m}"
 
@@ -229,7 +198,7 @@ def verifyRCInteraction (c : RCInteractionLit) : Except String VerifiedRCInterac
   if c.points.isEmpty then throw "points: none given"
   for (p, i) in c.points.toList.zipIdx do
     checkVector s!"points[{i}]" #[p.strainTop, p.slope, p.N, p.M] 4
-  let S : Section ℚ :=
+  let S : Section Rat :=
     { law := ⟨c.concrete.fc.toRat, c.concrete.strainPeak.toRat, c.concrete.exponent⟩
       steel := ⟨c.steel.fy.toRat, c.steel.modulus.toRat⟩
       layers := c.layers.toList.map fun l => ⟨l.top.toRat, l.bottom.toRat, l.width.toRat⟩
@@ -241,12 +210,12 @@ def verifyRCInteraction (c : RCInteractionLit) : Except String VerifiedRCInterac
     ⟨p.strainTop.toRat, p.slope.toRat, p.N.toRat, p.M.toRat⟩
   if he : 0 < S.law.e then
     if hn : 1 ≤ S.law.n then
-      if hv : ∀ p ∈ pts, S.Admissible p.e0 p.k εcu εsu ∧ p.N = S.axial p.e0 p.k ∧
-          p.M = S.moment ref p.e0 p.k then
+      if hv : ∀ p ∈ pts, S.AdmissibleQ p.e0 p.k εcu εsu ∧ p.N = S.axialQ p.e0 p.k ∧
+          p.M = S.momentQ ref p.e0 p.k then
         pure ⟨S, ref, εcu, εsu, pts, he, hn, hv⟩
       else
-        let bad := pts.zipIdx.find? fun (p, _) => ¬ decide (S.Admissible p.e0 p.k εcu εsu ∧
-          p.N = S.axial p.e0 p.k ∧ p.M = S.moment ref p.e0 p.k)
+        let bad := pts.zipIdx.find? fun (p, _) => ¬ decide (S.AdmissibleQ p.e0 p.k εcu εsu ∧
+          p.N = S.axialQ p.e0 p.k ∧ p.M = S.momentQ ref p.e0 p.k)
         throw <| match bad with
           | some (p, j) => rcPointWhy S ref εcu εsu j p
           | none => "points: a point does not match"

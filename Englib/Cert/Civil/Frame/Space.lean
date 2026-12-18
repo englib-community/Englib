@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Civil.Frame.Equilibrium
-public import Englib.Civil.Frame.Space
+public import Englib.Civil.Frame.Space.Defs
 
 /-!
 # Space frame certificates (JSON)
@@ -51,7 +51,7 @@ certificate, space frame, equilibrium, JSON
 
 @[expose] public section
 
-open Finset Englib.Run
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -108,17 +108,17 @@ structure SpaceFrameLit where
 /-- A verified space frame certificate. -/
 structure VerifiedSpaceFrame where
   /-- Number of nodes. -/
-  n : ℕ
+  n : Nat
   /-- Number of members. -/
-  m : ℕ
+  m : Nat
   /-- The frame. -/
   frame : SpaceFrame n m
   /-- Forces and moments. -/
   state : SpaceFrame.State n m
   /-- Loads (forces, then moments). -/
-  load : Fin n → Fin 6 → ℚ
+  load : Fin n → Fin 6 → Rat
   /-- Reactions. -/
-  reaction : Fin n → Fin 6 → ℚ
+  reaction : Fin n → Fin 6 → Rat
   /-- Restrained directions. -/
   restrained : Fin n → Fin 6 → Bool
   /-- Strengths. -/
@@ -129,37 +129,12 @@ structure VerifiedSpaceFrame where
   /-- Reactions act only at supports. -/
   admissible : ∀ i k, restrained i k = false → reaction i k = 0
   /-- **Proof** of equilibrium. -/
-  equilibrium : frame.Equilibrium state
+  equilibrium : frame.EquilibriumQ state
   /-- **Proof** of strength. -/
-  strong : frame.StrengthOK state capacity
-
-namespace VerifiedSpaceFrame
-
-/-- Loads and reactions balance in each direction `k`. -/
-theorem force (V : VerifiedSpaceFrame) (k : Fin 3) :
-    ∑ i, (V.load i (Fin.castAdd 3 k) + V.reaction i (Fin.castAdd 3 k)) = 0 := by
-  rw [← V.equilibrium.force k]
-  exact sum_congr rfl fun i _ => (V.applied i k).1.symm
-
-/-- Moments of loads and reactions balance about the origin, in each direction `k`. -/
-theorem moment (V : VerifiedSpaceFrame) (k : Fin 3) :
-    ∑ i, (V.state.pm i k + Vec3.cross (V.frame.pos i) (V.state.p i) k) = 0 :=
-  V.equilibrium.moment k
-
-/-- **Strength everywhere in every member.** -/
-theorem strength (V : VerifiedSpaceFrame) (j : Fin V.m) {t : ℚ} (h0 : 0 ≤ t) (h1 : t ≤ 1) :
-    |V.frame.axial V.state j| / V.capacity.axial j +
-        |V.frame.moment2 V.state j t| / V.capacity.bending2 j +
-        |V.frame.moment3 V.state j t| / V.capacity.bending3 j ≤ 1 ∧
-      |V.frame.shear2 V.state j| ≤ V.capacity.shear2 j ∧
-      |V.frame.shear3 V.state j| ≤ V.capacity.shear3 j ∧
-      |V.frame.torque V.state j t| ≤ V.capacity.torsion j :=
-  V.frame.strength V.equilibrium V.strong j h0 h1
-
-end VerifiedSpaceFrame
+  strong : frame.StrengthOKQ state capacity
 
 /-- A difference for a message: exact when short, else rounded. -/
-def diffText (q : ℚ) : String :=
+def diffText (q : Rat) : String :=
   let e := toString q
   if e.length ≤ 40 then s!"exactly {e}" else s!"about {showShort q}"
 
@@ -168,11 +143,11 @@ def axisName (k : Fin 3) : String := #["x", "y", "z"].getD k.val "?"
 
 open Vec3 in
 /-- Why one member fails its strength check, with a fix (for messages only). -/
-def spaceMemberWhy {n m : ℕ} (f : SpaceFrame n m) (st : SpaceFrame.State n m)
+def spaceMemberWhy {n m : Nat} (f : SpaceFrame n m) (st : SpaceFrame.State n m)
     (cap : SpaceFrame.Capacity m) (j : Fin m) : String := Id.run do
   let w := s!"members[{j.val}]"
   -- a square root rounded up to 3 decimals (for messages only)
-  let rootUp (q : ℚ) : ℚ := ((Nat.sqrt (q * 1000000).ceil.toNat + 1 : ℕ) : ℚ) / 1000
+  let rootUp (q : Rat) : Rat := ((Nat.sqrt (q * 1000000).ceil.toNat + 1 : Nat) : Rat) / 1000
   let d := f.d j
   let o := f.orient j
   if ¬ decide (0 < normSq d) then return s!"{w}: its length is zero"
@@ -185,17 +160,17 @@ def spaceMemberWhy {n m : ℕ} (f : SpaceFrame n m) (st : SpaceFrame.State n m)
   unless decide (0 ≤ cap.shear2 j ∧ 0 ≤ cap.shear3 j ∧ 0 ≤ cap.torsion j ∧
       0 ≤ cap.boundN j ∧ 0 ≤ cap.bound2 j ∧ 0 ≤ cap.bound3 j) do
     return s!"{w}: a shear or torsional strength, or a bound, is negative"
-  let size (v e : Vec3) : ℚ := rootUp (dot v e ^ 2 / normSq e)
-  let checks : List (Vec3 × Vec3 × ℚ × String × String) :=
+  let size (v e : Vec3) : Rat := rootUp (dot v e ^ 2 / normSq e)
+  let checks : List (Vec3 × Vec3 × Rat × String × String) :=
     [(st.f j, d, cap.boundN j, "the axial force", "boundN"),
      (st.f j, o, cap.shear2 j, "the shear force along e2", "shear2"),
-     (st.f j, f.e3 j, cap.shear3 j, "the shear force along e3", "shear3"),
+     (st.f j, f.e3Q j, cap.shear3 j, "the shear force along e3", "shear3"),
      (st.ms j, d, cap.torsion j, "the torque at its start", "torsion"),
      (st.me j, d, cap.torsion j, "the torque at its end", "torsion"),
      (st.ms j, o, cap.bound2 j, "the bending moment about e2 at its start", "bound2"),
      (st.me j, o, cap.bound2 j, "the bending moment about e2 at its end", "bound2"),
-     (st.ms j, f.e3 j, cap.bound3 j, "the bending moment about e3 at its start", "bound3"),
-     (st.me j, f.e3 j, cap.bound3 j, "the bending moment about e3 at its end", "bound3")]
+     (st.ms j, f.e3Q j, cap.bound3 j, "the bending moment about e3 at its start", "bound3"),
+     (st.me j, f.e3Q j, cap.bound3 j, "the bending moment about e3 at its end", "bound3")]
   for (v, e, b, what, field) in checks do
     unless decide (SpaceFrame.CompLE v e b) do
       return s!"{w}: {what} is up to about {showShort (size v e)}, but {field} is \
@@ -229,8 +204,8 @@ def verifySpaceFrame (c : SpaceFrameLit) : Except String VerifiedSpaceFrame := d
         start := fun j => ⟨c.members[j].u, (hu j).1⟩
         stop := fun j => ⟨c.members[j].v, (hu j).2⟩
         orient := fun j k => vecEntry c.members[j].orient k }
-    let load : Fin n → Fin 6 → ℚ := fun i k => entry c.loads i k
-    let reaction : Fin n → Fin 6 → ℚ := fun i k => entry c.reactions i k
+    let load : Fin n → Fin 6 → Rat := fun i k => entry c.loads i k
+    let reaction : Fin n → Fin 6 → Rat := fun i k => entry c.reactions i k
     let restrained : Fin n → Fin 6 → Bool := fun i k =>
       c.supports.any fun s => s.node == i.val && s.restrained.getD k.val false
     let st : SpaceFrame.State n m :=
@@ -250,28 +225,28 @@ def verifySpaceFrame (c : SpaceFrameLit) : Except String VerifiedSpaceFrame := d
         bound2 := fun j => c.members[j].bound2.toRat
         bound3 := fun j => c.members[j].bound3.toRat }
     if ha : ∀ i k, restrained i k = false → reaction i k = 0 then
-      if he : f.Equilibrium st then
-        if hs : f.StrengthOK st cap then
+      if he : f.EquilibriumQ st then
+        if hs : f.StrengthOKQ st cap then
           pure ⟨n, m, f, st, load, reaction, restrained, cap, fun _ _ => ⟨rfl, rfl⟩, ha, he, hs⟩
         else
-          let j := (List.finRange m).find? fun j => ¬ decide (f.MemberOK st cap j)
+          let j := (List.finRange m).find? fun j => ¬ decide (f.MemberOKQ st cap j)
           throw ((j.map (spaceMemberWhy f st cap)).getD "the strength check fails")
       else
         let pairs := (List.finRange m).flatMap fun j => (List.finRange 3).map fun k => (j, k)
         let mem := pairs.find? fun (j, k) =>
-          st.ms j k + st.me j k ≠ Vec3.cross (f.d j) (st.f j) k
+          st.ms j k + st.me j k ≠ Vec3.crossQ (f.d j) (st.f j) k
         let nodes := (List.finRange n).flatMap fun i => (List.finRange 3).map fun k => (i, k)
-        let node (what : String) (a b : Fin m → Fin 3 → ℚ) (p : Fin n → Fin 3 → ℚ) :
+        let node (what : String) (a b : Fin m → Fin 3 → Rat) (p : Fin n → Fin 3 → Rat) :
             Option String :=
-          (nodes.find? fun (i, k) => f.taken (a · k) (b · k) i ≠ p i k) |>.map fun (i, k) =>
+          (nodes.find? fun (i, k) => f.takenQ (a · k) (b · k) i ≠ p i k) |>.map fun (i, k) =>
             s!"node {i.val}: the {what} {axisName k} do not balance. The members take \
-              {showShort (f.taken (a · k) (b · k) i)}, but the load plus the reaction there \
+              {showShort (f.takenQ (a · k) (b · k) i)}, but the load plus the reaction there \
               is {showShort (p i k)} (they differ by \
-              {diffText (f.taken (a · k) (b · k) i - p i k)})"
+              {diffText (f.takenQ (a · k) (b · k) i - p i k)})"
         let first := (mem.map fun (j, k) => s!"members[{j.val}]: its end moments about \
             {axisName k} do not balance its forces (ms + me = {showShort (st.ms j k + st.me j k)}, \
-            but (d × f) = {showShort (Vec3.cross (f.d j) (st.f j) k)}; they differ by \
-            {diffText (st.ms j k + st.me j k - Vec3.cross (f.d j) (st.f j) k)})") <|>
+            but (d × f) = {showShort (Vec3.crossQ (f.d j) (st.f j) k)}; they differ by \
+            {diffText (st.ms j k + st.me j k - Vec3.crossQ (f.d j) (st.f j) k)})") <|>
           node "forces along" st.f (fun j k => -st.f j k) st.p <|>
           node "moments about" st.ms st.me st.pm
         throw (first.getD "equilibrium fails at a member or a node")

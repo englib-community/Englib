@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Composites
+public import Englib.Materials.Composites.Defs
 
 /-!
 # Composite stiffness certificates (JSON)
@@ -74,38 +74,28 @@ instance : FromJson CompositeLit where
 
 /-- The check: positive fractions adding up to 1, positive moduli, the Reuss estimate at least
 `lo`, and the Voigt estimate at most `hi` when given. -/
-def CompositeCheck {n : ℕ} (φ E : Fin n → ℚ) (lo : ℚ) (hi : Option ℚ) : Prop :=
-  (∀ i, 0 < φ i) ∧ ∑ i, φ i = 1 ∧ (∀ i, 0 < E i) ∧ lo ≤ Composite.reuss φ E ∧
-    ∀ M ∈ hi, Composite.voigt φ E ≤ M
+def CompositeCheck {n : Nat} (φ E : Fin n → Rat) (lo : Rat) (hi : Option Rat) : Prop :=
+  (∀ i, 0 < φ i) ∧ (List.ofFn φ).sum = 1 ∧ (∀ i, 0 < E i) ∧ lo ≤ Composite.reussQ φ E ∧
+    hi.all (fun M => decide (Composite.voigtQ φ E ≤ M)) = true
 
-instance {n : ℕ} (φ E : Fin n → ℚ) (lo : ℚ) (hi : Option ℚ) :
+instance {n : Nat} (φ E : Fin n → Rat) (lo : Rat) (hi : Option Rat) :
     Decidable (CompositeCheck φ E lo hi) := by
   unfold CompositeCheck; infer_instance
 
 /-- A verified `composite-modulus` certificate. -/
 structure VerifiedComposite where
   /-- Number of phases. -/
-  n : ℕ
+  n : Nat
   /-- Volume fractions. -/
-  φ : Fin n → ℚ
+  φ : Fin n → Rat
   /-- Moduli. -/
-  E : Fin n → ℚ
+  E : Fin n → Rat
   /-- Smallest modulus claimed. -/
-  lo : ℚ
+  lo : Rat
   /-- Largest modulus claimed. -/
-  hi : Option ℚ
+  hi : Option Rat
   /-- **Proof** of the check. -/
   ok : CompositeCheck φ E lo hi
-
-/-- **The Reuss estimate is at least the modulus claimed**, and at most the Voigt estimate. -/
-theorem VerifiedComposite.min_le_reuss (C : VerifiedComposite) :
-    C.lo ≤ Composite.reuss C.φ C.E ∧ Composite.reuss C.φ C.E ≤ Composite.voigt C.φ C.E :=
-  ⟨C.ok.2.2.2.1, Composite.reuss_le_voigt C.ok.1 C.ok.2.1 C.ok.2.2.1⟩
-
-/-- **The Voigt estimate is at most the largest modulus claimed**, when one is given. -/
-theorem VerifiedComposite.voigt_le_max (C : VerifiedComposite) {M : ℚ} (h : C.hi = some M) :
-    Composite.voigt C.φ C.E ≤ M :=
-  C.ok.2.2.2.2 M (by simp [h])
 
 /-- Validate a raw `composite-modulus` certificate. -/
 def verifyComposite (c : CompositeLit) : Except String VerifiedComposite := do
@@ -115,8 +105,8 @@ def verifyComposite (c : CompositeLit) : Except String VerifiedComposite := do
   checkVector "phases" (c.phases.map (·.fraction) ++ c.phases.map (·.modulus) ++
     #[c.minModulus] ++ c.maxModulus.toArray) (2 * c.phases.size + 1 + c.maxModulus.toArray.size)
   let n := c.phases.size
-  let φ : Fin n → ℚ := fun i => c.phases[i].fraction.toRat
-  let E : Fin n → ℚ := fun i => c.phases[i].modulus.toRat
+  let φ : Fin n → Rat := fun i => c.phases[i].fraction.toRat
+  let E : Fin n → Rat := fun i => c.phases[i].modulus.toRat
   let lo := c.minModulus.toRat
   let hi := c.maxModulus.map (·.toRat)
   if h : CompositeCheck φ E lo hi then
@@ -125,15 +115,15 @@ def verifyComposite (c : CompositeLit) : Except String VerifiedComposite := do
     for i in List.finRange n do
       unless decide (0 < φ i ∧ 0 < E i) do
         throw s!"phases[{i}]: the fraction and the modulus must be positive"
-    let total := ∑ i, φ i
+    let total := (List.ofFn φ).sum
     unless decide (total = 1) do
       throw s!"phases: the fractions add up to {exactText total}, not 1"
-    let r := Composite.reuss φ E
+    let r := Composite.reussQ φ E
     unless decide (lo ≤ r) do
       throw s!"minModulus: the Reuss (series) estimate is {showShort r}, below the \
         {showShort lo} claimed{beyondText r lo}; only {showShort r} is sure for any \
         arrangement of the phases"
-    let v := Composite.voigt φ E
+    let v := Composite.voigtQ φ E
     throw s!"maxModulus: the Voigt estimate (rule of mixtures) is {showShort v}, above the \
       {showShort (hi.getD 0)} claimed"
 
@@ -158,8 +148,8 @@ open Englib.Run Englib.Cert
 def checkComposite : KindCheck := .simple fun contents => do
   let C ← verifyCompositeJson contents
   pure ("modulus-bounded",
-    s!"  (Reuss {showShort (Composite.reuss C.φ C.E)}, Voigt " ++
-      s!"{showShort (Composite.voigt C.φ C.E)}; ",
+    s!"  (Reuss {showShort (Composite.reussQ C.φ C.E)}, Voigt " ++
+      s!"{showShort (Composite.voigtQ C.φ C.E)}; ",
     ["Hill's theorem: the true modulus lies between the two estimates (not formalised)",
       "perfect bonding between the phases; the volume fractions and moduli given"])
 

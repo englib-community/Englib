@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Biomedical.Imaging.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -80,6 +81,9 @@ theorem two_rays {K : Type} [Field K] {a b c d x y m n : K} (hd : a * d - b * c 
 
 /-- Share of the energy sent back at the border of materials of impedance `y` and `z`. -/
 def echo {K : Type} [Field K] (y z : K) : K := ((z - y) / (z + y)) ^ 2
+
+/-- The checker's `echoQ` (over `ℚ`, in `Defs`, written by hand) is `echo`. -/
+theorem echoQ_eq (y z : ℚ) : echoQ y z = echo y z := rfl
 
 /-- Share of the energy that passes. -/
 def pass {K : Type} [Field K] (y z : K) : K := 4 * y * z / (y + z) ^ 2

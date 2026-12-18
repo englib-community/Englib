@@ -126,6 +126,17 @@ instance (M : Mesh n d K) (law : BucklingLaw) (p : MemberProps K) (b : BucklingP
     (e : Edge n) (q : K) : Decidable (M.BucklingOK law p b e q) := by
   cases law <;> unfold BucklingOK <;> infer_instance
 
+/-- The checker's `StrengthOKQ` (over `ℚ`, in `Defs`, written by hand) is `StrengthOK`. -/
+theorem StrengthOKQ_eq (M : Mesh n d ℚ) (p : MemberProps ℚ) (e : Edge n) (q : ℚ) :
+    M.StrengthOKQ p e q = M.StrengthOK p e q := by
+  simp only [StrengthOKQ, StrengthOK, sqLengthQ_eq]
+
+/-- The checker's `BucklingOKQ` (over `ℚ`, in `Defs`, written by hand) is `BucklingOK`. -/
+theorem BucklingOKQ_eq (M : Mesh n d ℚ) (law : BucklingLaw) (p : MemberProps ℚ)
+    (b : BucklingParams ℚ) (e : Edge n) (q : ℚ) :
+    M.BucklingOKQ law p b e q = M.BucklingOK law p b e q := by
+  cases law <;> simp only [BucklingOKQ, BucklingOK, sqLengthQ_eq]
+
 variable (M : Mesh n d ℚ)
 
 /-- **Strength**: if the check holds over `ℚ`, the axial force
@@ -211,6 +222,12 @@ def DesignOK (S : TrussSolution B) (law : BucklingLaw)
 instance (S : TrussSolution B) (law : BucklingLaw) (props : Fin M.numElements → MemberProps K)
     (b : BucklingParams K) : Decidable (S.DesignOK law props b) := by
   unfold DesignOK; infer_instance
+
+/-- The checker's `DesignOKQ` (over `ℚ`, in `Defs`, written by hand) is `DesignOK`. -/
+theorem DesignOKQ_eq {M : Mesh n d ℚ} {B : Boundary M} (S : TrussSolution B)
+    (law : BucklingLaw) (props : Fin M.numElements → MemberProps ℚ) (b : BucklingParams ℚ) :
+    S.DesignOKQ law props b = S.DesignOK law props b := by
+  simp only [DesignOKQ, DesignOK, Mesh.StrengthOKQ_eq, Mesh.BucklingOKQ_eq]
 
 end TrussSolution
 

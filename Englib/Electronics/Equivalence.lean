@@ -71,9 +71,6 @@ namespace Englib
 
 namespace Netlist
 
-/-- A formula from lists of literals (`(v, true)`: variable `v`; `(v, false)`: its negation). -/
-def toCNF (l : List (List (ℕ × Bool))) : CNF ℕ := ⟨(l.map CNF.Clause.ofLiterals).toArray⟩
-
 /-- A clause is true when one of its literals is true. (Lean core hides the body of
 `CNF.Clause.eval`; this follows from its lemmas for the empty clause and for adding a literal.) -/
 theorem clause_eval_eq (σ : ℕ → Bool) (c : CNF.Clause ℕ) :
@@ -338,21 +335,6 @@ theorem encGates_ok : ∀ (G : List (Op × List ℕ × ℕ)) (f : ℕ) (σ : ℕ
 /-! ### The miter -/
 
 variable (L R : Circuit)
-
-/-- The miter: both netlists' gates (helper variables from `auxBase`); for each pair `k`, a
-variable `top + k` that is the XOR of the two nets; and a clause saying that one of these
-variables is true (some output differs). -/
-def miter : CNF ℕ :=
-  toCNF (encGates (trips L id ++ trips R (rvar L R)) (auxBase L R) ++
-    ((pairs L R).zipIdx.flatMap fun e =>
-      tableClauses .xor [e.1.1, rvar L R e.1.2] (top L R + e.2)) ++
-    [(List.range (pairs L R).length).map fun k => (top L R + k, true)])
-
-/-- The check: both netlists are well formed and alike in shape, and `proof` is an LRAT proof
-that the miter has no solution. -/
-def equivOk (proof : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
-  L.orderedB && R.orderedB && L.nIn == R.nIn && L.nFF == R.nFF &&
-    (L.outs.length == R.outs.length) && Std.Tactic.BVDecide.LRAT.check proof (miter L R)
 
 variable {L R}
 

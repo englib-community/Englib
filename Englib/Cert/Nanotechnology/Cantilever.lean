@@ -7,7 +7,6 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Nanotechnology.Cantilever.Defs
-public import Mathlib.Analysis.Real.Pi.Bounds
 public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
@@ -94,21 +93,6 @@ structure VerifiedCantilever where
   fmin : Rat
   /-- **Proof** of the check. -/
   ok : CantileverCheck E ρ a w t L fmin
-
-/-- **The beam vibrates at least at the frequency claimed**: `(2 π f)²` is at most the square
-of its angular frequency. -/
-theorem VerifiedCantilever.freq_ge (V : VerifiedCantilever) :
-    (2 * Real.pi * V.fmin) ^ 2 ≤ (Cantilever.freqSqQ V.E V.ρ V.a V.w V.t V.L : Rat) := by
-  obtain ⟨-, -, -, -, -, -, hf, h⟩ := V.ok
-  have hpi : Real.pi ≤ (cantileverPiHi : ℝ) := by
-    have := Real.pi_lt_d6
-    simp only [cantileverPiHi]; push_cast; linarith
-  have hf' : (0 : ℝ) ≤ V.fmin := by exact_mod_cast hf
-  have h' : (((2 * cantileverPiHi * V.fmin) ^ 2 : Rat) : ℝ) ≤
-      (Cantilever.freqSqQ V.E V.ρ V.a V.w V.t V.L : Rat) := by exact_mod_cast h
-  refine le_trans ?_ h'
-  push_cast
-  exact pow_le_pow_left₀ (by positivity) (by gcongr) 2
 
 /-- Validate a raw `cantilever-frequency` certificate. -/
 def verifyCantilever (c : CantileverLit) : Except String VerifiedCantilever := do

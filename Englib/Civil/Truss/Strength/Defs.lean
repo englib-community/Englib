@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Civil.Truss.Boundary.Defs
+public import Englib.Civil.Truss.Equilibrium.Defs
 
 /-!
 # Member strength and buckling checks under named, versioned laws: definitions
@@ -73,5 +74,60 @@ structure BucklingParams (K : Type) where
 /-- The largest value of `piSq` the certificate checker accepts: the square of
 the first 20 decimals of `π` (Mathlib's `Real.pi_gt_d20`). -/
 def piSqCertified : Rat := (314159265358979323846 / 100000000000000000000) ^ 2
+
+namespace Mesh
+
+variable {n d : Nat} (M : Mesh n d Rat)
+
+/-- **Strength check** of a member with force density `q`: `q² ℓ² ≤ (A σ_allow)²`. Over `Rat`,
+the model's `StrengthOK` (`StrengthOKQ_eq`); written by hand. -/
+def StrengthOKQ (p : MemberProps Rat) (e : Edge n) (q : Rat) : Prop :=
+  0 ≤ p.area * p.allowStress ∧ q ^ 2 * M.sqLengthQ e ≤ (p.area * p.allowStress) ^ 2
+
+/-- **Buckling check** under `law`, for a member in compression (`q < 0`), written without
+square roots; tension members pass. Over `Rat`, the model's `BucklingOK` (`BucklingOKQ_eq`);
+written by hand. -/
+def BucklingOKQ (law : BucklingLaw) (p : MemberProps Rat) (b : BucklingParams Rat)
+    (e : Edge n) (q : Rat) : Prop :=
+  q < 0 → 0 < b.factor ∧ 0 < b.lengthFactor ∧ 0 < b.piSq ∧ 0 < p.young * p.inertia ∧
+    match law with
+    | .eulerV1 =>
+      b.factor ^ 2 * (q ^ 2 * M.sqLengthQ e) * (b.lengthFactor ^ 2 * M.sqLengthQ e) ^ 2 ≤
+        (b.piSq * (p.young * p.inertia)) ^ 2
+    | .johnsonV1 =>
+      0 < p.area * p.yieldStress ∧
+      p.area * p.yieldStress * (b.lengthFactor ^ 2 * M.sqLengthQ e) ≤
+        2 * b.piSq * (p.young * p.inertia) ∧
+      b.factor ^ 2 * (q ^ 2 * M.sqLengthQ e) ≤
+        (p.area * p.yieldStress * (1 - p.area * p.yieldStress *
+          (b.lengthFactor ^ 2 * M.sqLengthQ e) / (4 * b.piSq * (p.young * p.inertia)))) ^ 2
+
+instance (p : MemberProps Rat) (e : Edge n) (q : Rat) : Decidable (M.StrengthOKQ p e q) := by
+  unfold StrengthOKQ; infer_instance
+
+instance (law : BucklingLaw) (p : MemberProps Rat) (b : BucklingParams Rat) (e : Edge n)
+    (q : Rat) : Decidable (M.BucklingOKQ law p b e q) := by
+  cases law <;> unfold BucklingOKQ <;> infer_instance
+
+end Mesh
+
+namespace TrussSolution
+
+variable {n d : Nat} {M : Mesh n d Rat} {B : Boundary M}
+
+/-- **Design check** of a truss state: every member passes the strength check and, if
+compressed, the buckling check of `law` with parameters `b`. Over `Rat`, the model's `DesignOK`
+(`DesignOKQ_eq`); written by hand. -/
+def DesignOKQ (S : TrussSolution B) (law : BucklingLaw)
+    (props : Fin M.numElements → MemberProps Rat)
+    (b : BucklingParams Rat) : Prop :=
+  ∀ j, M.StrengthOKQ (props j) (M.elem j) (S.q j) ∧
+    M.BucklingOKQ law (props j) b (M.elem j) (S.q j)
+
+instance (S : TrussSolution B) (law : BucklingLaw) (props : Fin M.numElements → MemberProps Rat)
+    (b : BucklingParams Rat) : Decidable (S.DesignOKQ law props b) := by
+  unfold DesignOKQ; infer_instance
+
+end TrussSolution
 
 end Englib

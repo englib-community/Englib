@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Constants
-public import Englib.Geomatic.Satellite
+public import Englib.Core.Constants.Defs
 
 /-!
 # Receiver clock bias certificates (JSON)
@@ -56,28 +55,22 @@ structure ClockBiasLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `|ρ − d| / c ≤ b_max`, with the exact speed of light `c`. -/
-def ClockBiasCheck (rho d bmax : ℚ) : Prop :=
-  |(rho - d) / Constants.speedOfLight| ≤ bmax
+def ClockBiasCheck (rho d bmax : Rat) : Prop :=
+  ((rho - d) / Constants.speedOfLight).abs ≤ bmax
 
-instance (rho d bmax : ℚ) : Decidable (ClockBiasCheck rho d bmax) := by
+instance (rho d bmax : Rat) : Decidable (ClockBiasCheck rho d bmax) := by
   unfold ClockBiasCheck; infer_instance
 
 /-- A verified `clock-bias` certificate. -/
 structure VerifiedClockBias where
   /-- Range read (m). -/
-  rho : ℚ
+  rho : Rat
   /-- Known true distance (m). -/
-  d : ℚ
+  d : Rat
   /-- Largest clock error claimed (s). -/
-  bmax : ℚ
+  bmax : Rat
   /-- **Proof** of the check. -/
   ok : ClockBiasCheck rho d bmax
-
-/-- **Every clock error that explains the reading is at most the claim.** -/
-theorem VerifiedClockBias.bias_le (V : VerifiedClockBias) {b : ℚ}
-    (h : Satellite.IsPseudorange Constants.speedOfLight b V.d V.rho) : |b| ≤ V.bmax := by
-  rw [h.bias Constants.pos.1.ne']
-  exact V.ok
 
 /-- Validate a raw `clock-bias` certificate. -/
 def verifyClockBias (cert : ClockBiasLit) : Except String VerifiedClockBias := do

@@ -179,6 +179,26 @@ def LogOk (T : ℚ) : Prop := LogBounds.Ok T (LogBounds.choose T)
 
 instance (T : ℚ) : Decidable (LogOk T) := by unfold LogOk LogBounds.Ok; infer_instance
 
+/-- The checker's `hRLoQ` (over `ℚ`, in `Defs`, written by hand) is `hRLo`. -/
+theorem hRLoQ_eq (T : ℚ) : c.hRLoQ T = c.hRLo T := by
+  simp only [hRLoQ, hRLo, LogBounds.loQ_eq, LogBounds.hiQ_eq, LogBounds.chooseQ_eq]
+
+/-- The checker's `hRHiQ` (over `ℚ`, in `Defs`, written by hand) is `hRHi`. -/
+theorem hRHiQ_eq (T : ℚ) : c.hRHiQ T = c.hRHi T := by
+  simp only [hRHiQ, hRHi, LogBounds.loQ_eq, LogBounds.hiQ_eq, LogBounds.chooseQ_eq]
+
+/-- The checker's `sRLoQ` (over `ℚ`, in `Defs`, written by hand) is `sRLo`. -/
+theorem sRLoQ_eq (T : ℚ) : c.sRLoQ T = c.sRLo T := by
+  simp only [sRLoQ, sRLo, LogBounds.loQ_eq, LogBounds.hiQ_eq, LogBounds.chooseQ_eq]
+
+/-- The checker's `sRHiQ` (over `ℚ`, in `Defs`, written by hand) is `sRHi`. -/
+theorem sRHiQ_eq (T : ℚ) : c.sRHiQ T = c.sRHi T := by
+  simp only [sRHiQ, sRHi, LogBounds.loQ_eq, LogBounds.hiQ_eq, LogBounds.chooseQ_eq]
+
+/-- The checker's `LogOkQ` (over `ℚ`, in `Defs`, written by hand) is `LogOk`. -/
+theorem LogOkQ_eq (T : ℚ) : LogOkQ T = LogOk T := by
+  simp only [LogOkQ, LogOk, LogBounds.OkQ_eq, LogBounds.chooseQ_eq]
+
 /-- **The bounds of `H/R` hold.** -/
 theorem hR_mem {T : ℚ} (h : LogOk T) : (c.hRLo T : ℝ) ≤ c.hR T ∧ c.hR T ≤ c.hRHi T := by
   obtain ⟨l1, l2⟩ := LogBounds.mem h logTerms

@@ -220,22 +220,6 @@ section Unroll
 
 variable (L R : Circuit) (n : ℕ)
 
-/-- The formula for `n` steps: both netlists copied `n` times with shared inputs (helper
-variables from `uaux`), then `restClauses`. -/
-def unrollCNF (reset : Option (List Bool × List Bool)) (inv : List InvClause)
-    (assume goal : List ℕ) : CNF ℕ :=
-  toCNF (encGates (sideTrips L (n * L.nIn) (gL L R n) n ++ sideTrips R (aR L n) (gR L R n) n)
-    (uaux L R n inv goal) ++ restClauses L R n reset inv assume goal)
-
-/-- The check: both netlists are well formed, with the same inputs and as many outputs; the
-nets of the invariant exist; the steps named are among the `n`; and `proof` shows that
-`unrollCNF` has no solution. -/
-def unrollOk (reset : Option (List Bool × List Bool)) (inv : List InvClause)
-    (assume goal : List ℕ) (proof : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
-  L.orderedB && R.orderedB && L.nIn == R.nIn && L.outs.length == R.outs.length &&
-    invOk L R inv && assume.all (· < n) && goal.all (· < n) &&
-    Std.Tactic.BVDecide.LRAT.check proof (unrollCNF L R n reset inv assume goal)
-
 end Unroll
 
 /-- **What a passed `unrollOk` proves.** Take runs of the two netlists with the same inputs,
@@ -558,14 +542,6 @@ theorem unroll_sound {L R : Circuit} {n : ℕ} {reset : Option (List Bool × Lis
   have := hunsat τ
   rw [hsat] at this
   exact absurd this (by decide)
-
-/-- The two checks of k-induction, with an invariant `inv`: the base (`k` steps from the reset
-states `reset`, proof `pb`) and the step (`k + 1` steps from any states, proof `ps`). With no
-invariant (`[]`), plain k-induction. -/
-def seqOk (L R : Circuit) (k : ℕ) (reset : List Bool × List Bool) (inv : List InvClause)
-    (pb ps : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
-  unrollOk L R k (some reset) inv [] (List.range k) pb &&
-    unrollOk L R (k + 1) none inv (List.range k) [k] ps
 
 /-- **Two netlists that pass k-induction do the same after reset**: for every input sequence,
 runs of the two netlists started in their reset states give the same outputs at every clock

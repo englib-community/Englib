@@ -7,7 +7,6 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Nanotechnology.MassSensor.Defs
-public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Resonant mass sensor certificates (JSON)

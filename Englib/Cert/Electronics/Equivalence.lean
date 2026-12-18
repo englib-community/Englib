@@ -6,7 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Electronics.Netlist
-public import Englib.Electronics.SeqEquivalence
+public import Englib.Electronics.SeqEquivalence.Defs
+public import Std.Data.HashSet.Basic
 public import Std.Tactic.BVDecide.LRAT.Parser
 
 /-!
@@ -79,7 +80,7 @@ structure InvLitLit where
   /-- The net's name. -/
   net : String
   /-- 0 or 1. -/
-  value : ℕ
+  value : Nat
   deriving FromJson, ToJson
 
 /-- Raw (untrusted) certificate. -/
@@ -96,7 +97,7 @@ structure LogicEquivalenceLit where
   proof : String
   /-- After reset: the depth `k` of k-induction. Left out: the two are compared state by
   state, with the flip-flops matched. -/
-  depth : Option ℕ := none
+  depth : Option Nat := none
   /-- After reset: the LRAT proof of the step. -/
   stepProof : Option String := none
   /-- After reset, optional: an invariant, as clauses (each a list of literals; a clause holds
@@ -116,13 +117,6 @@ structure VerifiedLogicEquivalence where
   /-- **Proof**: the check. -/
   ok : Netlist.equivOk L R proof = true
 
-/-- **The two netlists do the same**: for every input and state, and any values on the nets
-that obey every gate of each, the outputs and the next state agree. -/
-theorem VerifiedLogicEquivalence.equivalent (V : VerifiedLogicEquivalence) {x st wL wR : ℕ → Bool}
-    (hL : V.L.Consistent x st wL) (hR : V.R.Consistent x st wR) :
-    (V.L.outs ++ V.L.ffD).map wL = (V.R.outs ++ V.R.ffD).map wR :=
-  Netlist.equivalent V.ok hL hR
-
 /-- A checked certificate after reset (k-induction). -/
 structure VerifiedSeqEquivalence where
   /-- The first netlist. -/
@@ -130,7 +124,7 @@ structure VerifiedSeqEquivalence where
   /-- The second netlist. -/
   R : Netlist.Circuit
   /-- The depth of k-induction. -/
-  k : ℕ
+  k : Nat
   /-- The reset states of the two netlists. -/
   reset : List Bool × List Bool
   /-- The invariant (empty for plain k-induction). -/
@@ -141,15 +135,6 @@ structure VerifiedSeqEquivalence where
   ps : Array Std.Tactic.BVDecide.LRAT.IntAction
   /-- **Proof**: the two checks. -/
   ok : Netlist.seqOk L R k reset inv pb ps = true
-
-/-- **The two netlists do the same after reset**: for every input sequence, runs started in
-the reset states give the same outputs at every clock step (and the invariant holds). -/
-theorem VerifiedSeqEquivalence.equivalent (V : VerifiedSeqEquivalence) {x wL wR : ℕ → ℕ → Bool}
-    (hL : V.L.Steps x wL) (hR : V.R.Steps x wR)
-    (h0L : ∀ j < V.L.nFF, wL 0 (V.L.nIn + j) = V.reset.1.getD j false)
-    (h0R : ∀ j < V.R.nFF, wR 0 (V.R.nIn + j) = V.reset.2.getD j false) :
-    ∀ t, V.L.outs.map (wL t) = V.R.outs.map (wR t) :=
-  fun t => (Netlist.seq_equivalent V.ok hL hR h0L h0R t).1
 
 /-- Read an LRAT proof, in the text or the binary format, with the parser that comes with Lean
 (compiled, so fast on large proofs). -/
@@ -188,26 +173,26 @@ def resetBits (what : String) (ffs : Array FlipFlopLit) : Except String (List Bo
 /-- Test inputs of `k` bits: all of them when `k ≤ exhaustiveBits`, else `tries` from a fixed
 pseudo-random sequence (a linear congruential generator with Knuth's MMIX constants). Used only
 to explain a refusal, never to accept. -/
-def testInputs (k exhaustiveBits tries : ℕ) : List (List Bool) :=
-  let toBits (v : ℕ) := (List.range k).map fun i => v / 2 ^ i % 2 == 1
+def testInputs (k exhaustiveBits tries : Nat) : List (List Bool) :=
+  let toBits (v : Nat) := (List.range k).map fun i => v / 2 ^ i % 2 == 1
   if k ≤ exhaustiveBits then (List.range (2 ^ k)).map toBits
   else
-    let mul : ℕ := 6364136223846793005
-    let inc : ℕ := 1442695040888963407
-    let next (x : ℕ) : ℕ := (x * mul + inc) % 2 ^ 64
+    let mul : Nat := 6364136223846793005
+    let inc : Nat := 1442695040888963407
+    let next (x : Nat) : Nat := (x * mul + inc) % 2 ^ 64
     -- one draw gives 32 good bits (the high half); take as many draws as `k` needs
     let draws := k / 32 + 1
-    ((List.range tries).foldl (fun (acc : List (List Bool) × ℕ) _ =>
-      let (bits, x) := (List.range draws).foldl (fun (p : List Bool × ℕ) _ =>
+    ((List.range tries).foldl (fun (acc : List (List Bool) × Nat) _ =>
+      let (bits, x) := (List.range draws).foldl (fun (p : List Bool × Nat) _ =>
         let y := next p.2
         (p.1 ++ (List.range 32).map (fun i => y / 2 ^ (32 + i) % 2 == 1), y)) ([], acc.2)
       (acc.1 ++ [bits.take k], x)) ([], 1)).1
 
 /-- Inputs tried one by one, to explain a refusal, when there are at most this many. -/
-def explainExhaustiveBits : ℕ := 16
+def explainExhaustiveBits : Nat := 16
 
 /-- Pseudo-random inputs (or input sequences) tried, to explain a refusal, otherwise. -/
-def explainTries : ℕ := 4096
+def explainTries : Nat := 4096
 
 /-- The outputs (by name) on which two lists of values differ, in words. -/
 def outputsDiffer (names : List String) (l r : List Bool) : List String :=
@@ -238,13 +223,13 @@ def combDifference (L R : Netlist.Circuit) (namesL : Array String) : String := I
 
 /-- States explored, at most, when looking for the shortest input sequence that shows a
 problem. -/
-def explainStates : ℕ := 4096
+def explainStates : Nat := 4096
 
 /-- Input sequences as text, with equal steps that follow each other put together:
 `steps 1 to 10: en = 1; step 11: en = 0`. -/
 def stepsText (ins : List String) (xs : List (List Bool)) : String :=
   let texts := xs.map (onesText ins)
-  let groups := texts.foldl (fun (acc : List (String × ℕ × ℕ)) t =>
+  let groups := texts.foldl (fun (acc : List (String × Nat × Nat)) t =>
     match acc.getLast? with
     | some (u, a, b) =>
       if u == t then acc.dropLast ++ [(u, a, b + 1)] else acc ++ [(t, b + 1, b + 1)]
@@ -256,7 +241,7 @@ def stepsText (ins : List String) (xs : List (List Bool)) : String :=
 by exploring the states breadth first from `init` (each state once, at most `explainStates`).
 `step` gives the problem at this step, if any, and the next state. -/
 def shortestProblem {σ : Type} [BEq σ] [Hashable σ] (inputs : List (List Bool)) (init : σ)
-    (maxSteps : ℕ) (step : σ → List Bool → Option String × σ) :
+    (maxSteps : Nat) (step : σ → List Bool → Option String × σ) :
     Option (List (List Bool) × String) := Id.run do
   let mut frontier : Array (σ × List (List Bool)) := #[(init, [])]
   let mut seen : Std.HashSet σ := ({} : Std.HashSet σ).insert init
@@ -275,13 +260,13 @@ def shortestProblem {σ : Type} [BEq σ] [Hashable σ] (inputs : List (List Bool
 
 /-- Clock steps simulated after reset to explain a refusal (at least the proof's depth): an
 invariant can hold in the first steps and fail later. -/
-def explainSteps : ℕ := 32
+def explainSteps : Nat := 32
 
 /-- Why two netlists with flip-flops are not shown equal after reset, found by simulation from
 reset: a sequence of inputs after which the outputs differ, or after which an invariant clause
 is false, or a note that none was found. -/
-def seqDifference (L R : Netlist.Circuit) (namesL namesR : Array String) (k : ℕ)
-    (reset : List Bool × List Bool) (inv : List (List (Bool × ℕ × Bool))) : String := Id.run do
+def seqDifference (L R : Netlist.Circuit) (namesL namesR : Array String) (k : Nat)
+    (reset : List Bool × List Bool) (inv : List (List (Bool × Nat × Bool))) : String := Id.run do
   let ins := (List.range L.nIn).map (namesL.getD · "?")
   let outN := L.outs.map (namesL.getD · "?")
   let steps := max k explainSteps
@@ -296,7 +281,7 @@ def seqDifference (L R : Netlist.Circuit) (namesL namesR : Array String) (k : �
     match inv.find? (fun cl => !cl.any fun (side, n, v) =>
         (if side then b.getD n false else a.getD n false) == v) with
     | some cl =>
-      let nm (side : Bool) (n : ℕ) :=
+      let nm (side : Bool) (n : Nat) :=
         s!"{if side then "right" else "left"} {(if side then namesR else namesL).getD n "?"}"
       let clauseText := " or ".intercalate (cl.map fun (side, n, v) =>
         s!"{nm side n} = {if v then 1 else 0}")
@@ -329,8 +314,8 @@ def verifyLogicEquivalence (c : LogicEquivalenceLit) :
     let rR ← resetBits "right" (r.flipFlops.getD #[])
     let some sp := c.stepProof
       | throw "stepProof: needed with depth (the step of k-induction)"
-    let numL : Std.HashMap String ℕ := namesL.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
-    let numR : Std.HashMap String ℕ := namesR.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
+    let numL : Std.HashMap String Nat := namesL.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
+    let numR : Std.HashMap String Nat := namesR.zipIdx.foldl (fun m e => m.insert e.1 e.2) {}
     let inv ← (c.invariant.getD #[]).toList.mapM fun cl => cl.toList.mapM fun l => do
       let some v := (match l.value with | 0 => some false | 1 => some true | _ => none)
         | throw s!"invariant: value must be 0 or 1, not {l.value}"

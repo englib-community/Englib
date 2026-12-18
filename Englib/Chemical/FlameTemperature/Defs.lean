@@ -64,6 +64,21 @@ def productsQ (f : Fuel) (n r : Rat) : List (Species × Rat) :=
   let g := Combustion.flueQ f.x f.y f.z n r
   [(carbonDioxide, g.co2), (water, g.h2o), (oxygen, g.o2), (nitrogen, g.n2)]
 
+/-- The energy balance brackets the flame temperature: no negative amount, the logarithm bounds
+apply, and, with exact bounds, the products at `Tlo` hold less enthalpy than the reactants at
+`Tin`, and at `Thi` more; every temperature lies in the ranges of the coefficients. Over `Rat`,
+the model's `Bracket` (`BracketQ_eq`); written by hand. -/
+def BracketQ (f : Fuel) (n r Tin Tlo Thi : Rat) : Prop :=
+  (∀ p ∈ reactantsQ f n r, 0 ≤ p.2) ∧ (∀ p ∈ productsQ f n r, 0 ≤ p.2) ∧
+    Nasa7.LogOkQ Tin ∧ Nasa7.LogOkQ Tlo ∧ Nasa7.LogOkQ Thi ∧
+    hmixHiQ (productsQ f n r) Tlo ≤ hmixLoQ (reactantsQ f n r) Tin ∧
+    hmixHiQ (reactantsQ f n r) Tin ≤ hmixLoQ (productsQ f n r) Thi ∧
+    (∀ p ∈ reactantsQ f n r, p.1.Covers Tin) ∧
+    (∀ p ∈ productsQ f n r, p.1.Covers Tlo ∧ p.1.Covers Thi)
+
+instance (f : Fuel) (n r Tin Tlo Thi : Rat) : Decidable (BracketQ f n r Tin Tlo Thi) := by
+  unfold BracketQ Nasa7.LogOkQ LogBounds.OkQ Species.Covers; infer_instance
+
 end Flame
 
 end Englib

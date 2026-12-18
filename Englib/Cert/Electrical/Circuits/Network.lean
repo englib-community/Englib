@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Circuits.Network
-public import Englib.Electrical.Circuits.Waveform
+public import Englib.Electrical.Circuits.Network.Defs
 
 /-!
 # Circuit certificates (JSON)
@@ -94,9 +93,9 @@ structure ElectricCircuitLit where
 /-- A verified circuit. -/
 structure VerifiedElectricCircuit where
   /-- Number of nodes. -/
-  n : ℕ
+  n : Nat
   /-- The circuit. -/
-  circuit : Circuit n ℚ
+  circuit : Circuit n Rat
   /-- The ground node. -/
   ground : Fin n
   /-- Voltages and currents. -/
@@ -104,26 +103,11 @@ structure VerifiedElectricCircuit where
   /-- The limits. -/
   limits : circuit.Limits
   /-- **Proof** of the check. -/
-  ok : circuit.Check ground state limits
-
-/-- **Every current is within its limit at every moment**, at any frequency `ω` where the
-reactances are the given ones. -/
-theorem VerifiedElectricCircuit.abs_current_le (V : VerifiedElectricCircuit)
-    {t : V.circuit.toReal.State}
-    (ht : V.circuit.toReal.Solves t) (j : Fin V.circuit.graph.numEdges) (ω x : ℝ) :
-    |Circuit.wave ω (t.iRe j) (t.iIm j) x| ≤ V.limits.current j :=
-  V.ok.abs_current_le ht j ω x
-
-/-- Every voltage is within its limit. -/
-theorem VerifiedElectricCircuit.voltage_le (V : VerifiedElectricCircuit)
-    {t : V.circuit.toReal.State}
-    (ht : V.circuit.toReal.Solves t) (h1 : t.vRe V.ground = 0) (h2 : t.vIm V.ground = 0)
-    (i : Fin V.n) : t.vRe i ^ 2 + t.vIm i ^ 2 ≤ (V.limits.voltage i : ℝ) ^ 2 :=
-  V.ok.voltage_le ht h1 h2 i
+  ok : circuit.CheckQ ground state limits
 
 /-- The size `√(re² + im²)` of a phasor, roughly, for messages only. -/
-def approxSize (re im : ℚ) : String :=
-  let f (q : ℚ) : Float := Float.ofInt q.num / Float.ofNat q.den
+def approxSize (re im : Rat) : String :=
+  let f (q : Rat) : Float := Float.ofInt q.num / Float.ofNat q.den
   toString (Float.sqrt (f re * f re + f im * f im))
 
 /-- Validate a raw circuit certificate. -/
@@ -145,7 +129,7 @@ def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElect
   let graph : FinGraph n := ⟨edges⟩
   let node (i : Fin n) : CircuitNodeLit := c.nodes.getD i.val default
   let branch (j : Fin graph.numEdges) : BranchLit := c.branches.getD j.val default
-  let k : Circuit n ℚ :=
+  let k : Circuit n Rat :=
     { graph
       res := fun j => (branch j).r.toRat
       reac := fun j => (branch j).x.toRat
@@ -162,7 +146,7 @@ def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElect
   if hg : c.ground < n then
     let g : Fin n := ⟨c.ground, hg⟩
     if h1 : ∀ j, 0 < k.res j then
-      if h2 : k.Solves st then
+      if h2 : k.SolvesQ st then
         if h3 : k.graph.ConnectedFrom g then
           if h4 : st.vRe g = 0 ∧ st.vIm g = 0 then
             if h5 : ∀ j, 0 ≤ lim.current j ∧
@@ -189,13 +173,13 @@ def verifyElectricCircuit (c : ElectricCircuitLit) : Except String VerifiedElect
           else throw "ground: its voltage is not zero"
         else throw "branches: the circuit is not connected"
       else
-        let kcl (part : String) (q : Fin k.graph.numEdges → ℚ) (inj : Fin n → ℚ) :=
-          let out := k.graph.outflowArr q
+        let kcl (part : String) (q : Fin k.graph.numEdges → Rat) (inj : Fin n → Rat) :=
+          let out := k.graph.outflowArrQ q
           (List.finRange n).find? (fun i => out[i.val]?.getD 0 ≠ inj i) |>.map fun i =>
             s!"node {i}: the currents do not add up (Kirchhoff's current law, {part}). The \
               current leaving it is {showShort (out[i.val]?.getD 0)}, but it should be the \
               current injected there, {showShort (inj i)}"
-        let ohm (part : String) (lhs rhs : Fin k.graph.numEdges → ℚ) :=
+        let ohm (part : String) (lhs rhs : Fin k.graph.numEdges → Rat) :=
           (List.finRange k.graph.numEdges).find? (fun j => lhs j ≠ rhs j) |>.map fun j =>
             s!"branch {j.val}: Ohm's law fails ({part}). The voltage across it, with its \
               source, is {showShort (lhs j)}, but its impedance times its current gives \

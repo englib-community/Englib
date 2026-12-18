@@ -20,6 +20,8 @@ ANZSRC 2020 `400902`
 
 @[expose] public section
 
+open Std.Sat
+
 namespace Englib
 
 namespace Netlist
@@ -135,6 +137,22 @@ def restClauses (reset : Option (List Bool × List Bool)) (inv : List InvClause)
 def invOk (inv : List InvClause) : Bool :=
   inv.all fun c => c.all fun l => if l.1 then decide (l.2.1 < R.size) else decide (l.2.1 < L.size)
 
+/-- The formula for `n` steps: both netlists copied `n` times with shared inputs (helper
+variables from `uaux`), then `restClauses`. -/
+def unrollCNF (reset : Option (List Bool × List Bool)) (inv : List InvClause)
+    (assume goal : List Nat) : CNF Nat :=
+  toCNF (encGates (sideTrips L (n * L.nIn) (gL L R n) n ++ sideTrips R (aR L n) (gR L R n) n)
+    (uaux L R n inv goal) ++ restClauses L R n reset inv assume goal)
+
+/-- The check: both netlists are well formed, with the same inputs and as many outputs; the
+nets of the invariant exist; the steps named are among the `n`; and `proof` shows that
+`unrollCNF` has no solution. -/
+def unrollOk (reset : Option (List Bool × List Bool)) (inv : List InvClause)
+    (assume goal : List Nat) (proof : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
+  L.orderedB && R.orderedB && L.nIn == R.nIn && L.outs.length == R.outs.length &&
+    invOk L R inv && assume.all (· < n) && goal.all (· < n) &&
+    Std.Tactic.BVDecide.LRAT.check proof (unrollCNF L R n reset inv assume goal)
+
 end Unroll
 
 /-- The values of two runs on the unrolled variables (below `utop`). -/
@@ -154,6 +172,14 @@ def InvHolds (inv : List InvClause) (wL wR : Nat → Bool) : Prop :=
 /-- At one clock step: the outputs agree and the invariant holds. -/
 def Agree (L R : Circuit) (inv : List InvClause) (wL wR : Nat → Bool) : Prop :=
   L.outs.map wL = R.outs.map wR ∧ InvHolds inv wL wR
+
+/-- The two checks of k-induction, with an invariant `inv`: the base (`k` steps from the reset
+states `reset`, proof `pb`) and the step (`k + 1` steps from any states, proof `ps`). With no
+invariant (`[]`), plain k-induction. -/
+def seqOk (L R : Circuit) (k : Nat) (reset : List Bool × List Bool) (inv : List InvClause)
+    (pb ps : Array Std.Tactic.BVDecide.LRAT.IntAction) : Bool :=
+  unrollOk L R k (some reset) inv [] (List.range k) pb &&
+    unrollOk L R (k + 1) none inv (List.range k) [k] ps
 
 end Netlist
 

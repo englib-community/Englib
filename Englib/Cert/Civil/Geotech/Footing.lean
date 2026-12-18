@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Geotech.Footing
+public import Englib.Civil.Geotech.Footing.Defs
 
 /-!
 # Footing certificates (JSON)
@@ -38,7 +38,7 @@ certificate, JSON, footing, soil
 
 @[expose] public section
 
-open Englib.Run Finset
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -73,37 +73,24 @@ structure FootingLit where
 /-- A verified footing certificate. -/
 structure VerifiedFooting where
   /-- Number of layers. -/
-  n : ℕ
+  n : Nat
   /-- The footing. -/
   footing : Geotech.Footing n
   /-- **Proof** of the check. -/
-  ok : footing.Check
-
-/-- **The pressure is within the limit everywhere, and never negative.** -/
-theorem VerifiedFooting.pressure_mem (V : VerifiedFooting) {y : ℚ}
-    (hy : |y| ≤ V.footing.width / 2) :
-    0 ≤ Geotech.linearPressure V.footing.load V.footing.moment V.footing.area V.footing.width y ∧
-      Geotech.linearPressure V.footing.load V.footing.moment V.footing.area V.footing.width y ≤
-        V.footing.pressure := Geotech.Footing.pressure_mem V.ok hy
-
-/-- **The settlement is within the limit**, if evidence bounds the stress and the stiffness of
-every layer. -/
-theorem VerifiedFooting.settlement_le (V : VerifiedFooting) {q E : Fin V.n → ℚ}
-    (hq0 : ∀ i, 0 ≤ q i) (hq : ∀ i, q i ≤ V.footing.top) (hE : ∀ i, V.footing.stiffness i ≤ E i) :
-    ∑ i, V.footing.thickness i * q i / E i ≤ V.footing.settlement :=
-  Geotech.Footing.settlement_le V.ok hq0 hq hE
+  ok : footing.CheckQ
 
 /-- The pressure under the footing and its settlement as functions of width, length, load and
 moment, and those inputs by name, for advice (`adviseOk`, `adviseFail`). -/
-def footingModels {n : ℕ} (f : Geotech.Footing n) :
-    (Array ℚ → ℚ) × (Array ℚ → ℚ) × Array (String × ℚ) :=
-  let g (xs : Array ℚ) : Geotech.Footing n := ⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0,
+def footingModels {n : Nat} (f : Geotech.Footing n) :
+    (Array Rat → Rat) × (Array Rat → Rat) × Array (String × Rat) :=
+  let g (xs : Array Rat) : Geotech.Footing n := ⟨xs.getD 0 0, xs.getD 1 0, xs.getD 2 0,
     xs.getD 3 0, f.pressure, f.thickness, f.stiffness, f.settlement⟩
-  (fun xs => (g xs).top, fun xs => ∑ i, f.thickness i * (g xs).top / f.stiffness i,
+  (fun xs => (g xs).top,
+    fun xs => (List.ofFn fun i => f.thickness i * (g xs).top / f.stiffness i).sum,
     #[("width", f.width), ("length", f.length), ("load", f.load), ("moment", f.moment)])
 
 /-- Margins and sensitivity of a footing that passes, for the pressure and the settlement. -/
-def footingAdvice {n : ℕ} (f : Geotech.Footing n) : String :=
+def footingAdvice {n : Nat} (f : Geotech.Footing n) : String :=
   let (fp, fs, xs) := footingModels f
   s!"{adviseOk fp xs f.pressure true "pressure"}. \
     {adviseOk fs xs f.settlement true "settlement"}"
@@ -119,7 +106,7 @@ def verifyFooting (c : FootingLit) : Except String VerifiedFooting := do
   let f : Geotech.Footing n := ⟨c.width.toRat, c.length.toRat, c.load.toRat, c.moment.toRat,
     c.pressure.toRat, fun i => c.layers[i].thickness.toRat, fun i => c.layers[i].stiffness.toRat,
     c.settlement.toRat⟩
-  if h : f.Check then pure ⟨n, f, h⟩
+  if h : f.CheckQ then pure ⟨n, f, h⟩
   else
     unless decide f.Sound do throw "data: a value has the wrong sign"
     if f.load * f.width < 6 * f.moment then
@@ -127,7 +114,7 @@ def verifyFooting (c : FootingLit) : Except String VerifiedFooting := do
     if f.pressure < f.top then throw s!"the pressure {showShort f.top} is above the allowed one \
       {showShort f.pressure}{beyondText f.top f.pressure}.\
       {(fun (fp, _, xs) => adviseFail fp xs f.pressure true) (footingModels f)}"
-    let s := ∑ i, f.thickness i * f.top / f.stiffness i
+    let s := (List.ofFn fun i => f.thickness i * f.top / f.stiffness i).sum
     throw s!"the settlement {showShort s} is above the allowed one {showShort f.settlement}\
       {beyondText s f.settlement}.\
       {(fun (_, fs, xs) => adviseFail fs xs f.settlement true) (footingModels f)}"

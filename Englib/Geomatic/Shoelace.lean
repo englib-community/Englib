@@ -5,10 +5,12 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Shoelace.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.LinearCombination
@@ -61,6 +63,17 @@ open Finset
 /-- Twice the signed area of the polygon with corners `x`, `y`. -/
 def twiceArea {n : ℕ} (x y : Fin n → K) : K :=
   ∑ i, (x i * y (finRotate n i) - x (finRotate n i) * y i)
+
+/-- The checker's `nextQ` (in `Defs`, written by hand) is `finRotate`. -/
+theorem nextQ_eq {n : ℕ} (i : Fin n) : nextQ i = finRotate n i := by
+  have := i.neZero
+  rw [finRotate_apply]
+  ext
+  simp [nextQ, Fin.val_add]
+
+/-- The checker's `twiceAreaQ` (over `ℚ`, in `Defs`, written by hand) is `twiceArea`. -/
+theorem twiceAreaQ_eq {n : ℕ} (x y : Fin n → ℚ) : twiceAreaQ x y = twiceArea x y := by
+  simp only [twiceAreaQ, twiceArea, Fin.sum_ofFn, nextQ_eq]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Moving the polygon does not change its area.** -/
