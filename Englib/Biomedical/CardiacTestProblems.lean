@@ -39,7 +39,9 @@ provided `β = −Σ s_j k_j²`. The FDA problems take `χ = 3`, `C_m = 2`, `k =
 `s = (1.1, 1.2, 0.3)`, so `β = −1.1`, `−5.9`, `−8.6` in one, two and three dimensions
 (`fda_beta_1d` … `fda_beta_3d`). Here every equation is **proved** for any `χ ≠ 0`, `C_m`, `k`,
 `s` and `G > 0`, and for the bidomain equations (Eqs. (4)–(8)) with `σ_e = (1 − κ) σ_i / κ` and
-`φ_e = −κ V + C(t)`.
+`φ_e = −κ V + C(t)`, and for the bidomain-with-bath equations (Eqs. (4)–(10), FDA 2023,
+Section 3.3), where the tissue `[0, 1]` (along `x₁`) lies between two bath slabs `[−1, 0]` and
+`[1, 2]`.
 
 ## Main definitions
 
@@ -54,13 +56,20 @@ provided `β = −Σ s_j k_j²`. The FDA problems take `χ = 3`, `C_m = 2`, `k =
 * `CardiacTestProblems.flux_zero`: **the boundary condition (3) holds** on every face.
 * `CardiacTestProblems.bidomain_voltage`, `bidomain_extracellular`: **Eqs. (4) and (5) hold**.
 * `CardiacTestProblems.initial`: the initial conditions of the FDA problems.
+* `CardiacTestProblems.Bath.voltage`, `extracellular`, `hasDerivAt_u₁`, `hasDerivAt_u₂`,
+  `bath_left`, `bath_right`, `continuous_left`, `continuous_right`, `current_left`,
+  `current_right`, `flux_intra`, `edge_left`, `edge_right`, `initial`, `ground`: **the exact
+  solution of the bidomain-with-bath problems satisfies Eqs. (4)–(10)**, the interface conditions,
+  the initial conditions and the ground electrode variant.
 
 ## Implementation notes
 
 Partial derivatives along `x_j` are derivatives of `y ↦ V(t, x with x_j := y)`. The solution is
 smooth for `t > −1` and `G > 0`. These problems test the implementation of the equations, not
 whether they model a heart: the cell model is not physiological (FDA 2023, Section 2), and no
-claim about patients or devices follows. The bidomain-with-bath problems are not covered.
+claim about patients or devices follows. In the bath problems the solution depends on `x₁`
+alone, so the equations are stated along `x₁` (the other derivatives are zero); `G` may depend on
+every coordinate.
 
 ## Tags
 
@@ -70,7 +79,8 @@ verification, exact solution
 ## Summary
 
 - Contents: FDA cardiac electrophysiology test problems (monodomain and bidomain, 1D to 3D)
-- Results: **the published exact solutions satisfy the equations, proved in any dimension**
+- Results: **the published exact solutions satisfy the equations, proved in any dimension**,
+  with bath too
 
 ## Field
 
@@ -325,6 +335,228 @@ theorem bidomain_extracellular (k : Fin d → ℕ) (s : Fin d → ℝ) (κ : ℝ
   rw [deriv2_φe, deriv2_V]
   field_simp
   ring
+
+/-! ### Bidomain with bath (FDA 2023, Section 3.3)
+
+Along `x₁`: tissue on `[0, 1]`, bath on `[−1, 0]` and `[1, 2]`. With `σ_i = s / π²` along `x₁`,
+`σ_e = (1 − κ) σ_i / κ`, a bath conductivity `σ_b` and a stimulus `α` at the bath edges, put
+`a = α / σ_e` and `b = α / σ_b`. The exact solution is `V = √(1 + t) cos(π x) − a x`,
+`u₃ = −a x`, `u₁`, `u₂` as before, and `φ_e = −κ √(1 + t) cos(π x) + a x + C` in the tissue,
+`−κ √(1 + t) + b x + C` on the left bath and `κ √(1 + t) + a + b (x − 1) + C` on the right one.
+The FDA problems take `s = 1.1`, `κ = 1/√2`, `α = 0.01`, `σ_b = σ_e / 2` and
+`β = −1.1 (1 − κ)`. -/
+
+namespace Bath
+
+/-- The exact voltage in the tissue: `√(1 + t) cos(π x) − a x`. -/
+def V (a t x : ℝ) : ℝ := √(1 + t) * cos (π * x) - a * x
+
+/-- The exact `u₃ = −a x` (constant in time). -/
+def u₃ (a x : ℝ) : ℝ := -a * x
+
+/-- The exact `u₁ = (1 + t) G + √(1 + t) cos(π x)`, with `G` the value of `G` at the point. -/
+def u₁ (g t x : ℝ) : ℝ := (1 + t) * g + √(1 + t) * cos (π * x)
+
+/-- The exact `u₂ = 1 / ((1 + t) √G)`. -/
+def u₂ (g t : ℝ) : ℝ := 1 / ((1 + t) * √g)
+
+/-- The exact extracellular potential in the tissue: `−κ √(1 + t) cos(π x) + a x + C`. -/
+def φT (κ a c t x : ℝ) : ℝ := -κ * √(1 + t) * cos (π * x) + a * x + c
+
+/-- The exact extracellular potential in the left bath: `−κ √(1 + t) + b x + C`. -/
+def φL (κ b c t x : ℝ) : ℝ := -κ * √(1 + t) + b * x + c
+
+/-- The exact extracellular potential in the right bath: `κ √(1 + t) + a + b (x − 1) + C`. -/
+def φR (κ a b c t x : ℝ) : ℝ := κ * √(1 + t) + a + b * (x - 1) + c
+
+lemma hasDerivAt_V (a x : ℝ) {t : ℝ} (ht : -1 < t) :
+    HasDerivAt (fun t => V a t x) (cos (π * x) / (2 * √(1 + t))) t := by
+  unfold V
+  exact ((hasDerivAt_sqrt_one_add ht).mul_const (cos (π * x))).sub_const (a * x)
+    |>.congr_deriv (by ring)
+
+lemma hasDerivAt_x_V (a t x : ℝ) :
+    HasDerivAt (fun x => V a t x) (-(√(1 + t) * π * sin (π * x)) - a) x := by
+  unfold V
+  have h := (((hasDerivAt_id' x).const_mul π).cos.const_mul (√(1 + t))).sub
+    ((hasDerivAt_id' x).const_mul a)
+  exact h.congr_deriv (by ring)
+
+lemma deriv_x_V (a t : ℝ) : deriv (fun x => V a t x) = fun x => -(√(1 + t) * π * sin (π * x)) - a :=
+  funext fun x => (hasDerivAt_x_V a t x).deriv
+
+lemma deriv2_x_V (a t x : ℝ) :
+    deriv (deriv fun x => V a t x) x = -π ^ 2 * (√(1 + t) * cos (π * x)) := by
+  rw [deriv_x_V]
+  have h := ((((hasDerivAt_id' x).const_mul π).sin.const_mul (√(1 + t) * π)).neg).sub_const a
+  exact h.congr_deriv (by ring) |>.deriv
+
+lemma hasDerivAt_x_φT (κ a c t x : ℝ) :
+    HasDerivAt (fun x => φT κ a c t x) (κ * √(1 + t) * π * sin (π * x) + a) x := by
+  unfold φT
+  have h := ((((hasDerivAt_id' x).const_mul π).cos.const_mul (-κ * √(1 + t))).add
+    ((hasDerivAt_id' x).const_mul a)).add_const c
+  exact h.congr_deriv (by ring)
+
+lemma deriv_x_φT (κ a c t : ℝ) :
+    deriv (fun x => φT κ a c t x) = fun x => κ * √(1 + t) * π * sin (π * x) + a :=
+  funext fun x => (hasDerivAt_x_φT κ a c t x).deriv
+
+lemma deriv2_x_φT (κ a c t x : ℝ) :
+    deriv (deriv fun x => φT κ a c t x) x = κ * π ^ 2 * (√(1 + t) * cos (π * x)) := by
+  rw [deriv_x_φT]
+  have h := (((hasDerivAt_id' x).const_mul π).sin.const_mul (κ * √(1 + t) * π)).add_const a
+  exact h.congr_deriv (by ring) |>.deriv
+
+lemma deriv2_x_V_add_φT (κ a c t x : ℝ) :
+    deriv (deriv fun x => V a t x + φT κ a c t x) x =
+      -(1 - κ) * π ^ 2 * (√(1 + t) * cos (π * x)) := by
+  have : (fun x => V a t x + φT κ a c t x) = fun x => (1 - κ) * √(1 + t) * cos (π * x) + c := by
+    funext x; unfold V φT; ring
+  rw [this]
+  have e : (fun x => (1 - κ) * √(1 + t) * cos (π * x) + c) =
+      fun x => ((1 - κ) * √(1 + t)) * cos (π * x) + c := rfl
+  rw [e, deriv_cos_affine]
+  have h := ((((hasDerivAt_id' x).const_mul π).sin.const_mul ((1 - κ) * √(1 + t) * π)).neg)
+  exact h.congr_deriv (by ring) |>.deriv
+
+/-- **Eq. (4) holds in the tissue**: with `σ_i = s / π²` and `β = −s (1 − κ)`,
+`χ (C_m ∂V/∂t + I_ion(u, V)) − σ_i ∂²(V + φ_e)/∂x² = 0`. -/
+theorem voltage (s κ a c g Cm χ : ℝ) (hχ : χ ≠ 0) {t : ℝ} (ht : -1 < t) (x : ℝ) (hg : 0 < g) :
+    χ * (Cm * deriv (fun t => V a t x) t +
+        iIon Cm χ (-(s * (1 - κ))) (u₁ g t x) (u₂ g t) (u₃ a x) (V a t x)) -
+      s / π ^ 2 * deriv (deriv fun x => V a t x + φT κ a c t x) x = 0 := by
+  rw [(hasDerivAt_V a x ht).deriv, deriv2_x_V_add_φT]
+  have ha : 0 < √(1 + t) := Real.sqrt_pos.2 (by linarith)
+  have hgs : 0 < √g := Real.sqrt_pos.2 hg
+  have ha2 : 1 + t = √(1 + t) ^ 2 := (Real.sq_sqrt (by linarith)).symm
+  have hg2 : g = √g ^ 2 := (Real.sq_sqrt hg.le).symm
+  have hpi : π ≠ 0 := Real.pi_ne_zero
+  unfold iIon u₁ u₂ u₃ V
+  rw [ha2, hg2, Real.sqrt_sq ha.le, Real.sqrt_sq hgs.le]
+  field_simp
+  ring
+
+/-- **Eq. (5) holds in the tissue**: with `σ_e = (1 − κ) σ_i / κ` (`κ ≠ 0`),
+`(σ_i + σ_e) ∂²φ_e/∂x² + σ_i ∂²V/∂x² = 0`. -/
+theorem extracellular (s κ a c t x : ℝ) (hκ : κ ≠ 0) :
+    (s / π ^ 2 + (1 - κ) / κ * (s / π ^ 2)) * deriv (deriv fun x => φT κ a c t x) x +
+      s / π ^ 2 * deriv (deriv fun x => V a t x) x = 0 := by
+  rw [deriv2_x_φT, deriv2_x_V]
+  have hpi : π ≠ 0 := Real.pi_ne_zero
+  field_simp
+  ring
+
+/-- **The cell equation for `u₁` (Eq. (6)) holds**, with `u₃ = −a x`. -/
+theorem hasDerivAt_u₁ (a g : ℝ) {t : ℝ} (ht : -1 < t) (x : ℝ) (hg : 0 < g) :
+    HasDerivAt (fun t => u₁ g t x) (f₁ (u₁ g t x) (u₂ g t) (u₃ a x) (V a t x)) t := by
+  have ha : 0 < √(1 + t) := Real.sqrt_pos.2 (by linarith)
+  have hgs : 0 < √g := Real.sqrt_pos.2 hg
+  have ha2 : 1 + t = √(1 + t) ^ 2 := (Real.sq_sqrt (by linarith)).symm
+  have hg2 : g = √g ^ 2 := (Real.sq_sqrt hg.le).symm
+  unfold u₁
+  refine (((hasDerivAt_id' t).const_add 1).mul_const g).add
+    ((hasDerivAt_sqrt_one_add ht).mul_const (cos (π * x))) |>.congr_deriv ?_
+  simp only [f₁, u₂, u₃, V]
+  rw [ha2, hg2, Real.sqrt_sq ha.le, Real.sqrt_sq hgs.le]
+  field_simp
+  ring
+
+/-- **The cell equation for `u₂` (Eq. (6)) holds**, with `u₃ = −a x`. (`u₃` is constant in
+time, and its rate is `0`.) -/
+theorem hasDerivAt_u₂ (a g : ℝ) {t : ℝ} (ht : -1 < t) (x : ℝ) (hg : 0 < g) :
+    HasDerivAt (fun t => u₂ g t) (f₂ (u₁ g t x) (u₂ g t) (u₃ a x) (V a t x)) t := by
+  have hgs : 0 < √g := Real.sqrt_pos.2 hg
+  have h1 : (1 + t) * √g ≠ 0 := mul_ne_zero (by linarith) hgs.ne'
+  have ha : 0 < √(1 + t) := Real.sqrt_pos.2 (by linarith)
+  have ha2 : 1 + t = √(1 + t) ^ 2 := (Real.sq_sqrt (by linarith)).symm
+  have hg2 : g = √g ^ 2 := (Real.sq_sqrt hg.le).symm
+  have h := (((hasDerivAt_id' t).const_add 1).mul_const (√g)).inv h1
+  unfold u₂
+  simp only [one_div]
+  refine h.congr_deriv ?_
+  simp only [f₂, u₁, u₃, V]
+  rw [ha2, hg2, Real.sqrt_sq ha.le, Real.sqrt_sq hgs.le]
+  field_simp
+  ring
+
+lemma deriv_x_φL (κ b c t : ℝ) : deriv (fun x => φL κ b c t x) = fun _ => b :=
+  funext fun x => (((hasDerivAt_id' x).const_mul b).const_add (-κ * √(1 + t))).add_const c
+    |>.congr_deriv (by ring) |>.deriv
+
+lemma deriv_x_φR (κ a b c t : ℝ) : deriv (fun x => φR κ a b c t x) = fun _ => b := by
+  funext x
+  have h := ((((hasDerivAt_id' x).sub_const 1).const_mul b).const_add
+    (κ * √(1 + t) + a)).add_const c
+  exact h.congr_deriv (by ring) |>.deriv
+
+/-- **Eq. (9) holds in the left bath**: `σ_b ∂²φ_e/∂x² = 0`. -/
+theorem bath_left (σb κ b c t x : ℝ) : σb * deriv (deriv fun x => φL κ b c t x) x = 0 := by
+  rw [deriv_x_φL]; simp
+
+/-- **Eq. (9) holds in the right bath.** -/
+theorem bath_right (σb κ a b c t x : ℝ) : σb * deriv (deriv fun x => φR κ a b c t x) x = 0 := by
+  rw [deriv_x_φR]; simp
+
+/-- **`φ_e` is continuous across the left interface** `x = 0`. -/
+theorem continuous_left (κ a b c t : ℝ) : φL κ b c t 0 = φT κ a c t 0 := by
+  simp [φL, φT]
+
+/-- **`φ_e` is continuous across the right interface** `x = 1`. -/
+theorem continuous_right (κ a b c t : ℝ) : φT κ a c t 1 = φR κ a b c t 1 := by
+  simp [φT, φR]
+
+/-- **The extracellular current is continuous across the left interface**:
+`σ_e ∂φ_e/∂x` from the tissue equals `σ_b ∂φ_e/∂x` from the bath, when `a = α / σ_e` and
+`b = α / σ_b`. -/
+theorem current_left (κ c t α σe σb : ℝ) (he : σe ≠ 0) (hb : σb ≠ 0) :
+    σe * deriv (fun x => φT κ (α / σe) c t x) 0 =
+      σb * deriv (fun x => φL κ (α / σb) c t x) 0 := by
+  rw [deriv_x_φT, deriv_x_φL]
+  simp only [mul_zero, Real.sin_zero, zero_add]
+  field_simp
+
+/-- **The extracellular current is continuous across the right interface.** -/
+theorem current_right (κ c t α σe σb : ℝ) (he : σe ≠ 0) (hb : σb ≠ 0) :
+    σe * deriv (fun x => φT κ (α / σe) c t x) 1 =
+      σb * deriv (fun x => φR κ (α / σe) (α / σb) c t x) 1 := by
+  rw [deriv_x_φT, deriv_x_φR]
+  simp only [mul_one, Real.sin_pi, mul_zero, zero_add]
+  field_simp
+
+/-- **No intracellular current crosses the tissue's faces (Eq. (7))**: `∂(V + φ_e)/∂x = 0` at
+`x = 0` and `x = 1`. -/
+theorem flux_intra (κ a c t : ℝ) {x : ℝ} (hx : x = 0 ∨ x = 1) :
+    deriv (fun x => V a t x + φT κ a c t x) x = 0 := by
+  have h := (hasDerivAt_x_V a t x).add (hasDerivAt_x_φT κ a c t x)
+  rw [show (fun x => V a t x + φT κ a c t x) = (fun x => V a t x) + fun x => φT κ a c t x
+    from rfl, h.deriv]
+  rcases hx with rfl | rfl
+  · simp
+  · simp [Real.sin_pi]
+
+/-- **The stimulus at the left edge (Eq. (10))**: with the outward normal `−1`,
+`n σ_b ∂φ_e/∂x = −α` at `x = −1`. -/
+theorem edge_left (κ c t α σb : ℝ) (hb : σb ≠ 0) :
+    -(σb * deriv (fun x => φL κ (α / σb) c t x) (-1)) = -α := by
+  rw [deriv_x_φL]; field_simp
+
+/-- **The stimulus at the right edge (Eq. (10))**: `σ_b ∂φ_e/∂x = α` at `x = 2`. -/
+theorem edge_right (κ a c t α σb : ℝ) (hb : σb ≠ 0) :
+    σb * deriv (fun x => φR κ a (α / σb) c t x) 2 = α := by
+  rw [deriv_x_φR]; field_simp
+
+/-- **The initial conditions** of the FDA bath problems: `V(0) = cos(π x) − a x`,
+`u₁(0) = G + cos(π x)`, `u₂(0) = G^(−1/2)`. -/
+theorem initial (a g x : ℝ) :
+    V a 0 x = cos (π * x) - a * x ∧ u₁ g 0 x = g + cos (π * x) ∧ u₂ g 0 = 1 / √g := by
+  simp [V, u₁, u₂]
+
+/-- **The ground electrode variant**: with `C = κ √(1 + t) + b`, `φ_e = 0` at `x = −1`. -/
+theorem ground (κ b t : ℝ) : φL κ b (κ * √(1 + t) + b) t (-1) = 0 := by
+  simp [φL]; ring
+
+end Bath
 
 end CardiacTestProblems
 

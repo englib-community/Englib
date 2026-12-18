@@ -60,10 +60,14 @@
 | `Cert.Automotive.Tractive.Meaning` | Tractive force certificates: what a verified one means |
 | `Cert.Automotive.Tractive` | [`"tractive-force"`](../kinds/tractive-force.md) |
 | `Cert.Basic` | Certificates: shared JSON helpers |
+| `Cert.Biomedical.ActivationTimes.Meaning` | Activation time certificates: meaning |
+| `Cert.Biomedical.ActivationTimes` | [`"activation-times"`](../kinds/activation-times.md) |
 | `Cert.Biomedical.BioprintShear.Meaning` | Bioprinting nozzle shear certificates: what a verified one means |
 | `Cert.Biomedical.BioprintShear` | [`"bioprint-shear"`](../kinds/bioprint-shear.md) |
 | `Cert.Biomedical.BoneStrain.Meaning` | Bone strain zone certificates: what a verified one means |
 | `Cert.Biomedical.BoneStrain` | [`"bone-strain"`](../kinds/bone-strain.md) |
+| `Cert.Biomedical.CardiacBathConvergence.Meaning` | Bidomain-with-bath solver verification certificates: meaning |
+| `Cert.Biomedical.CardiacBathConvergence` | [`"cardiac-bath-convergence"`](../kinds/cardiac-bath-convergence.md) |
 | `Cert.Biomedical.CardiacEpConvergence.Meaning` | Cardiac electrophysiology solver verification certificates: meaning |
 | `Cert.Biomedical.CardiacEpConvergence` | [`"cardiac-ep-convergence"`](../kinds/cardiac-ep-convergence.md) |
 | `Cert.Biomedical.CardiacOutput.Meaning` | Cardiac output certificates: what a verified one means |
@@ -76,6 +80,8 @@
 | `Cert.Biomedical.Dosing` | [`"dosing"`](../kinds/dosing.md) |
 | `Cert.Biomedical.Echo.Meaning` | Ultrasound echo certificates: what a verified one means |
 | `Cert.Biomedical.Echo` | [`"ultrasound-echo"`](../kinds/ultrasound-echo.md) |
+| `Cert.Biomedical.GuccioneStress.Meaning` | Guccione law stress certificates: meaning |
+| `Cert.Biomedical.GuccioneStress` | [`"guccione-stress"`](../kinds/guccione-stress.md) |
 | `Cert.Biomedical.HeartRateRange.Meaning` | Heart rate range certificates: what a verified one means |
 | `Cert.Biomedical.HeartRateRange` | [`"heart-rate-range"`](../kinds/heart-rate-range.md) |
 | `Cert.Biomedical.ImplantShare.Meaning` | Stress shielding certificates: what a verified one means |
@@ -244,7 +250,7 @@
 | `Cert.Control.SmallGain.Meaning` | Small-gain certificates: what they mean |
 | `Cert.Control.SmallGain` | [`"dlti-small-gain"`](../kinds/dlti-small-gain.md) |
 | `Cert.Core.Credibility.Meaning` | Simulation maturity certificates: what a verified one means |
-| `Cert.Core.Credibility` | [`"pcmm"`](../kinds/pcmm.md), [`"nasa-credibility"`](../kinds/nasa-credibility.md) |
+| `Cert.Core.Credibility` | [`"pcmm"`](../kinds/pcmm.md), [`"nasa-credibility"`](../kinds/nasa-credibility.md), [`"risk-informed-credibility"`](../kinds/risk-informed-credibility.md) |
 | `Cert.Core.DesignCode.Meaning` | Certificates: checks of a design code, with the text cited: what a verified one means |
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
 | `Cert.Core.Dynamics.Controllability.Meaning` | Controllability certificates: what they prove |

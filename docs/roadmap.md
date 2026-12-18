@@ -254,8 +254,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      certificates without `kind`), in the release archives, the `englib-check` wheels, the image
      and the GitHub Action, which now builds only the checker; `englib-check-light` and
      `englib-check-fast` are gone. `scripts/englib-check` stays interpreted.
-  3. Next: the checker in the cargo, npm and Maven packages of the language helpers; then, field
-     by field, the models' own computations that the checkers do not use yet.
+  3. Soon: real packages for the language helpers, each holding or fetching the native
+     checker: npm (one small package per platform, chosen at install), Maven (one jar per
+     platform, unpacked at first use) and cargo (a crate that downloads the program of its
+     version once from the GitHub release and checks its SHA-256), built and tested in CI.
+  4. Then, field by field, the models' own computations that the checkers do not use yet.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

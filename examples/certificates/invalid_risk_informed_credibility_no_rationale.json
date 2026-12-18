@@ -1,0 +1,55 @@
+{
+ "kind": "risk-informed-credibility",
+ "rule": "fda-2023-cmns-credibility",
+ "application": "hypothetical cardiac model supporting a device question (illustrative)",
+ "modelInfluence": "medium",
+ "decisionConsequence": "low",
+ "modelRisk": "low-medium",
+ "factors": [
+  {
+   "name": "Numerical code verification",
+   "levels": 4,
+   "commensurate": 3,
+   "goal": 4,
+   "assessed": 4,
+   "evidence": [
+    "valid_cardiac_ep_convergence.json",
+    "valid_cardiac_bath_convergence.json",
+    "valid_guccione_stress_land_problem1.json"
+   ]
+  },
+  {
+   "name": "Discretization error",
+   "levels": 3,
+   "commensurate": 2,
+   "goal": 2,
+   "assessed": 2,
+   "evidence": [
+    "valid_cardiac_bath_convergence_shifted.json"
+   ]
+  },
+  {
+   "name": "Use error",
+   "levels": 3,
+   "commensurate": 2,
+   "goal": 2,
+   "assessed": 2,
+   "evidence": [
+    "valid_activation_times_cable.json"
+   ]
+  },
+  {
+   "name": "Test samples",
+   "levels": 5,
+   "commensurate": 3,
+   "goal": 2
+  },
+  {
+   "name": "Model form",
+   "levels": 4,
+   "commensurate": 2,
+   "goal": 3
+  }
+ ],
+ "contextOfUse": "illustrative"
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/activation-times.schema.json",
+  "title": "Englib activation-times certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "threshold",
+    "tolerance",
+    "traces"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "activation-times"
+    },
+    "threshold": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Activation threshold (0 mV in Niederer et al. 2011)."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest accepted difference for activation times and durations."
+    },
+    "traces": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Voltage traces at points.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "t",
+          "V",
+          "activation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the point, unique."
+          },
+          "position": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Coordinates of the point (needed by velocities)."
+          },
+          "t": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Times of the samples, increasing."
+          },
+          "V": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Voltages of the samples."
+          },
+          "activation": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Claimed activation time."
+          },
+          "apd": {
+            "type": "object",
+            "required": [
+              "fraction",
+              "value"
+            ],
+            "additionalProperties": false,
+            "description": "Claimed action potential duration APD_x.",
+            "properties": {
+              "fraction": {
+                "$ref": "common.schema.json#/$defs/rat",
+                "description": "Fraction x of repolarization, between 0 and 1 (9/10 for APD90)."
+              },
+              "value": {
+                "$ref": "common.schema.json#/$defs/rat",
+                "description": "Claimed duration."
+              }
+            }
+          }
+        }
+      }
+    },
+    "velocities": {
+      "type": "array",
+      "description": "Conduction velocities between pairs of traces.",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "value",
+          "tolerance"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Claimed velocity (distance per time unit)."
+          },
+          "tolerance": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Largest accepted difference."
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "string"
+    }
+  }
+}

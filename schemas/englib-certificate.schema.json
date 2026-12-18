@@ -9,6 +9,7 @@
       "enum": [
         "ac-grid",
         "ac-power-flow",
+        "activation-times",
         "adc-resolution",
         "aeration",
         "air-quality",
@@ -57,6 +58,7 @@
         "capture-intensity",
         "carbon-abatement",
         "carbon-nitrogen",
+        "cardiac-bath-convergence",
         "cardiac-ep-convergence",
         "cardiac-output",
         "carrier-density",
@@ -191,6 +193,7 @@
         "grade",
         "grid-convergence",
         "ground-sample",
+        "guccione-stress",
         "hall-petch",
         "hazard",
         "heart-rate-range",
@@ -315,6 +318,7 @@
         "reverberation",
         "reverse-osmosis",
         "risk",
+        "risk-informed-credibility",
         "risk-reserve",
         "road-power",
         "robust",
@@ -444,6 +448,21 @@
       },
       "then": {
         "$ref": "ac-power-flow.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "activation-times"
+          }
+        }
+      },
+      "then": {
+        "$ref": "activation-times.schema.json"
       }
     },
     {
@@ -1164,6 +1183,21 @@
       },
       "then": {
         "$ref": "carbon-nitrogen.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cardiac-bath-convergence"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cardiac-bath-convergence.schema.json"
       }
     },
     {
@@ -3183,6 +3217,21 @@
         ],
         "properties": {
           "kind": {
+            "const": "guccione-stress"
+          }
+        }
+      },
+      "then": {
+        "$ref": "guccione-stress.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
             "const": "hall-petch"
           }
         }
@@ -5034,6 +5083,21 @@
       },
       "then": {
         "$ref": "risk.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "risk-informed-credibility"
+          }
+        }
+      },
+      "then": {
+        "$ref": "risk-informed-credibility.schema.json"
       }
     },
     {

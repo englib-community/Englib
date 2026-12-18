@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/risk-informed-credibility.schema.json",
+  "title": "Englib risk-informed-credibility certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "rule",
+    "application",
+    "modelInfluence",
+    "decisionConsequence",
+    "modelRisk",
+    "factors"
+  ],
+  "properties": {
+    "kind": {
+      "const": "risk-informed-credibility"
+    },
+    "rule": {
+      "const": "fda-2023-cmns-credibility",
+      "description": "FDA guidance, Assessing the Credibility of Computational Modeling and Simulation in Medical Device Submissions (United States, 17 November 2023)."
+    },
+    "application": {
+      "type": "string",
+      "description": "The model and the question of interest."
+    },
+    "contextOfUse": {
+      "type": "string"
+    },
+    "modelInfluence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "Model influence."
+    },
+    "decisionConsequence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "Decision consequence."
+    },
+    "modelRisk": {
+      "type": "string",
+      "enum": [
+        "low",
+        "low-medium",
+        "medium",
+        "medium-high",
+        "high"
+      ],
+      "description": "Claimed model risk."
+    },
+    "riskGrid": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "The project's own grid (rows influence, columns consequence, levels 0 to 4), if not Figure 2.",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      }
+    },
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "levels",
+          "commensurate"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "levels": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of levels of the gradation."
+          },
+          "commensurate": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Level commensurate with model risk, set by the project."
+          },
+          "goal": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Credibility goal (prospective activities)."
+          },
+          "assessed": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Assessed level (performed activities)."
+          },
+          "rationale": {
+            "type": "string",
+            "description": "Why the activities are sufficient, when below the commensurate level."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "References: certificates, reports."
+          }
+        }
+      }
+    }
+  }
+}

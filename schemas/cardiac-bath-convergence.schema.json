@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cardiac-bath-convergence.schema.json",
+  "title": "Englib cardiac-bath-convergence certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "problem",
+    "ground",
+    "time",
+    "formalOrder",
+    "tolerance",
+    "levels"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cardiac-bath-convergence"
+    },
+    "problem": {
+      "enum": [
+        "bath-1d",
+        "bath-2d",
+        "bath-3d"
+      ],
+      "description": "FDA bidomain-with-bath test problem (FDA/CDRH 2023, Section 3.3)."
+    },
+    "ground": {
+      "type": "boolean",
+      "description": "Whether the solver fixes phi_e = 0 at x1 = -1 (the ground electrode variant); otherwise the checker subtracts the first value of phiE."
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Time of the comparison (at least 0)."
+    },
+    "formalOrder": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Formal order of convergence in the refinement parameter."
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest accepted difference between observed and formal order."
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 2,
+      "description": "The grids, coarse to fine.",
+      "items": {
+        "type": "object",
+        "required": [
+          "spacing",
+          "axes",
+          "phiE",
+          "V"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "spacing": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Mesh spacing (the refinement parameter)."
+          },
+          "axes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "Coordinates along each direction: the first in [-1, 2], starting at -1; the others in [0, 1]."
+          },
+          "phiE": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Computed extracellular potential at every node, the last direction varying fastest."
+          },
+          "V": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "description": "Computed transmembrane voltage at the tissue nodes (0 <= x1 <= 1), in the same order."
+          }
+        }
+      }
+    },
+    "solver": {
+      "type": "string"
+    }
+  }
+}

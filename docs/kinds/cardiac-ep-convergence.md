@@ -37,7 +37,8 @@ the two finest grids the observed order (Oberkampf and Roy 2010, Eq. (5.22)) is 
 **What it does not prove**: the values are those of the solver (the checker trusts them); only
 `V` at the nodes is compared, not `u` or the extracellular potential; the refinement parameter
 must be refined together in space and time as the solver's formal order assumes; the
-bidomain-with-bath problems are not covered. The cell model is not physiological: a passed check
+bidomain-with-bath problems have their own kind,
+[`cardiac-bath-convergence`](cardiac-bath-convergence.md). The cell model is not physiological: a passed check
 verifies the implementation of the equations, not a model of any heart, and says nothing about
 patients or devices. At least four grids in the asymptotic range are recommended (Oberkampf and
 Roy 2010, Section 5.5.1).

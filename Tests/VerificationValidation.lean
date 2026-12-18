@@ -7,7 +7,7 @@ import Englib
 
 /-!
 # Tests: verification and validation (order of accuracy, grid convergence, area metric, ReLU
-networks, cardiac test problems, PCMM)
+networks, cardiac test problems with and without bath, activation times, Guccione law, PCMM)
 
 Checked when `Tests` is built (`lake build Tests` or `lake test`): `#guard` fails the build if
 its Boolean is `false`.
@@ -122,6 +122,38 @@ cos (π / 2) = 0, cos (π / 3) = 1/2. -/
 #guard TrigBounds.cosPiHi (1 / 3) - TrigBounds.cosPiLo (1 / 3) < 1 / 10 ^ 15
 /- The FDA parameters β = −1.1, −5.9, −8.6 are proved in `CardiacTestProblems`. -/
 example := CardiacTestProblems.fda_beta_3d
+/- Cardiac with bath (FDA 2023, Section 3.3): `a = α / σ_e = α π² (1 + √2) / 1.1 ≈ 0.2166121`,
+bounded within 10⁻¹⁰; the grounded reference is `0` at `x = −1`, and its bounds contain `0`. -/
+#guard decide (21661 / 100000 < Cert.CardiacBath.aIv.lo ∧ Cert.CardiacBath.aIv.hi < 21662 / 100000)
+#guard decide (Cert.CardiacBath.aIv.hi - Cert.CardiacBath.aIv.lo < 1 / 10 ^ 10)
+example (T : ℚ) := Cert.CardiacBath.exactPhi_ground T
+#guard decide (Interval.MemQ 0 (Cert.CardiacBath.phiIv 1
+  (-1, TrigBounds.cosPiLoQ (-1), TrigBounds.cosPiHiQ (-1))))
+
+/- Activation time at 0 mV: the trace crosses between (1, −40) and (2, 20), at 1 + 40/60 = 5/3.
+A trace that starts above the threshold has no activation. -/
+#guard ActionPotential.activation 0 [(0, -80), (1, -40), (2, 20)] = some (5 / 3)
+#guard ActionPotential.activation 0 [(0, 10), (1, 20)] = none
+/- APD90: rest −80, peak 20, level 20 − 0.9 × 100 = −70, reached at t = 3 after the peak;
+activation at 0.8, so APD90 = 2.2. -/
+#guard ActionPotential.apd 0 (9 / 10) [(0, -80), (1, 20), (2, 20), (3, -70), (4, -80)] =
+  some (11 / 5)
+/- Conduction velocity: 5 mm in 5 ms is 1 mm/ms; 1.1 is refused with tolerance 0.05. -/
+#guard decide (ActionPotential.VelocityOk 25 5 1 0)
+#guard !decide (ActionPotential.VelocityOk 25 5 (11 / 10) (1 / 20))
+
+/- Guccione law: under a pure fibre shear `F = I + 0.1 e₁e₂`, `E₁₂ = E₂₁ = 0.05`,
+`E₂₂ = 0.005`, so `Q = 4·2·0.05² + 2·0.005² = 0.02005` with the Land 2015 problem 1 parameters,
+and the stress `S₁₂ = 2·4·0.05·e^Q ≈ 0.40810`. -/
+section Guccione
+open Englib.Guccione
+private def landP1 : Params := ⟨2, 8, 2, 4⟩
+private def shearF : M3 := fun i j => if i = j then 1 else if i = 0 ∧ j = 1 then 1 / 10 else 0
+#guard qOf landP1 (strain shearF) = 401 / 20000
+#guard 40810 / 100000 < stressLo landP1 (strain shearF) 0 1 ∧
+  stressHi landP1 (strain shearF) 0 1 < 40811 / 100000
+#guard decide (det shearF = 1)
+end Guccione
 
 section PCMM
 
@@ -145,6 +177,17 @@ of 1 and 2. -/
 #guard !decide (Cert.NasaCheck 6 [2, 3, 2, 2, 3] [2, 2, 2, 2, 2])
 #guard !decide (Cert.NasaCheck 5 [5, 3, 2, 2, 3] [2, 2, 2, 2, 2])
 #guard ([2, 3, 1, 0, 3].zip [2, 2, 2, 2, 2]).map (fun p => nasaGap p.1 p.2) = [0, 0, 1, 2, 0]
+
+/- FDA 2023 guidance, Figure 2: medium influence and low consequence give low-medium; a goal 2
+below the commensurate level 3 needs a rationale; an assessed level must reach the goal. -/
+#guard riskName (fda2023Risk 1 0) = "low-medium"
+#guard riskName (fda2023Risk 2 2) = "high"
+#guard decide (GridMonotone fda2023Grid)
+#guard !decide (GridMonotone [[0, 1, 2], [1, 0, 3], [2, 3, 4]])
+#guard decide (FactorOk ⟨5, 3, some 2, none, true⟩)
+#guard !decide (FactorOk ⟨5, 3, some 2, none, false⟩)
+#guard !decide (FactorOk ⟨4, 3, some 4, some 3, false⟩)
+#guard decide (FactorOk ⟨4, 3, some 3, some 4, false⟩)
 
 end PCMM
 

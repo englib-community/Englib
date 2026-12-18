@@ -39,6 +39,15 @@ illustrative labelling that a project may change. The project records thresholds
 outcome is the assessed level and the gap to the threshold of each factor (4.3.8); factors are
 not to be compared or combined (Appendix E.2).
 
+A third is the risk-informed framework of the FDA guidance *Assessing the Credibility of
+Computational Modeling and Simulation in Medical Device Submissions* (Food and Drug
+Administration, United States, 17 November 2023; nonbinding recommendations), after ASME V&V 40:
+the model risk combines model influence and decision consequence (Section VI.A.(3), Figure 2, a
+3 × 3 grid read here as the sum of the two grades, five levels from low to high; transcribed from
+the figure, not reviewed); for each credibility factor a gradation of levels is defined, and a
+goal or an assessed level below the level commensurate with model risk needs a rationale
+(Step 5.3).
+
 ## Main definitions
 
 * `Credibility.InScale s`: `0 ≤ s ≤ 3` in tenths.
@@ -46,6 +55,8 @@ not to be compared or combined (Appendix E.2).
 * `Credibility.triple`: the aggregation triple of Eq. (15.1).
 * `Credibility.nasaMaxLevel`, `Credibility.nasaGap`: the NASA-STD-7009B labels and the gap of a
   factor to its threshold.
+* `Credibility.fda2023Risk`, `Credibility.GridMonotone`, `Credibility.FactorOk`: the model risk
+  of the FDA 2023 guidance and the check of a credibility factor.
 
 ## Main statements
 
@@ -54,6 +65,10 @@ not to be compared or combined (Appendix E.2).
   applies.
 * `Credibility.triple_ordered`: **`min ≤ mean ≤ max`**.
 * `Credibility.nasaGap_eq_zero_iff`: **no gap exactly when the level reaches the threshold**.
+* `Credibility.fda2023_monotone`: the grid of Figure 2 is monotone.
+* `Credibility.FactorOk.rationale_of_goal_lt`, `rationale_of_assessed_lt`,
+  `FactorOk.goal_le_assessed`: **a factor that passes has a rationale for every level below the
+  commensurate one, and reaches its goal**.
 
 ## Implementation notes
 
@@ -68,7 +83,7 @@ credibility, maturity model, PCMM, verification and validation, requirements
 ## Summary
 
 - Contents: PCMM scores, requirements and colours (Oberkampf and Roy 2010, Section 15.2–15.3);
-  NASA-STD-7009B factor levels and thresholds
+  NASA-STD-7009B factor levels and thresholds; FDA 2023 risk-informed credibility
 - Results: **green exactly when every assessment meets its requirement; the aggregation triple
   is ordered; no NASA gap exactly when the level reaches its threshold**
 -/
@@ -144,6 +159,31 @@ theorem nasaGap_eq_zero_iff (a t : ℕ) : nasaGap a t = 0 ↔ t ≤ a := by
 /-- On the labels `0` to `4`, a gap is at most `4`. -/
 theorem nasaGap_le {a t : ℕ} (ht : t ≤ nasaMaxLevel) : nasaGap a t ≤ nasaMaxLevel := by
   unfold nasaGap; omega
+
+/-! ### Risk-informed credibility (FDA 2023 guidance) -/
+
+/-- The grid of Figure 2 is monotone. -/
+theorem fda2023_monotone : GridMonotone fda2023Grid := by decide
+
+/-- More influence or a worse consequence never lowers the risk of Figure 2. -/
+theorem fda2023Risk_mono {i i' j j' : ℕ} (hi : i ≤ i') (hj : j ≤ j') :
+    fda2023Risk i j ≤ fda2023Risk i' j' := by
+  unfold fda2023Risk; omega
+
+/-- **A goal below the commensurate level comes with a rationale.** -/
+theorem FactorOk.rationale_of_goal_lt {f : Factor} (h : FactorOk f) {g : ℕ}
+    (hg : f.goal = some g) (hlt : g < f.commensurate) : f.rationale = true :=
+  (h.2.2.2.1 g (by simp [hg])).2.2 hlt
+
+/-- **An assessed level below the commensurate level comes with a justification.** -/
+theorem FactorOk.rationale_of_assessed_lt {f : Factor} (h : FactorOk f) {a : ℕ}
+    (ha : f.assessed = some a) (hlt : a < f.commensurate) : f.rationale = true :=
+  (h.2.2.2.2 a (by simp [ha])).2.2.1 hlt
+
+/-- **An assessed level reaches the goal.** -/
+theorem FactorOk.goal_le_assessed {f : Factor} (h : FactorOk f) {g a : ℕ}
+    (hg : f.goal = some g) (ha : f.assessed = some a) : g ≤ a :=
+  (h.2.2.2.2 a (by simp [ha])).2.2.2 g (by simp [hg])
 
 end Credibility
 

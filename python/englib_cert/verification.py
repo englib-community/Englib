@@ -17,6 +17,9 @@ from ._common import _rat
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
+    "FDA_2023_CREDIBILITY_RULE",
+    "fda_2023_model_risk",
+    "risk_informed_credibility_certificate",
     "GCI_RULE",
     "NASA_CAPABILITY_FACTORS",
     "NASA_RESULTS_FACTORS",
@@ -247,4 +250,42 @@ def nasa_credibility_certificate(*, assessment: str, application: str, assessed:
             "thresholds": [int(x) for x in thresholds]}
     if evidence:
         cert["evidence"] = [{"factor": int(f), "reference": ref} for f, ref in evidence]
+    return cert
+
+
+#: The FDA guidance "Assessing the Credibility of Computational Modeling and Simulation in
+#: Medical Device Submissions" (United States, 17 November 2023), after ASME V&V 40.
+FDA_2023_CREDIBILITY_RULE = "fda-2023-cmns-credibility"
+
+_GRADES = {"low": 0, "medium": 1, "high": 2}
+_RISKS = ["low", "low-medium", "medium", "medium-high", "high"]
+
+
+def fda_2023_model_risk(influence: str, consequence: str) -> str:
+    """Model risk of Figure 2 of the FDA 2023 guidance (3 x 3 grid read as the sum of the two
+    grades; transcribed from the figure, not reviewed): "low" to "high" in five levels."""
+    return _RISKS[_GRADES[influence] + _GRADES[consequence]]
+
+
+def risk_informed_credibility_certificate(*, application: str, influence: str,
+                                          consequence: str, factors: Sequence[dict],
+                                          model_risk: str | None = None,
+                                          context_of_use: str | None = None,
+                                          risk_grid: Sequence[Sequence[int]] | None = None
+                                          ) -> dict:
+    """A ``risk-informed-credibility`` certificate (FDA 2023 guidance). ``factors``: dicts with
+    ``name``, ``levels``, ``commensurate`` (the level commensurate with model risk, set by the
+    project), ``goal`` and/or ``assessed``, optionally ``rationale`` and ``evidence`` (a list of
+    references). ``model_risk`` defaults to that of Figure 2 (or of ``risk_grid``)."""
+    if model_risk is None:
+        model_risk = (_RISKS[risk_grid[_GRADES[influence]][_GRADES[consequence]]] if risk_grid
+                      else fda_2023_model_risk(influence, consequence))
+    cert = {"kind": "risk-informed-credibility", "rule": FDA_2023_CREDIBILITY_RULE,
+            "application": application, "modelInfluence": influence,
+            "decisionConsequence": consequence, "modelRisk": model_risk,
+            "factors": [{k: v for k, v in f.items() if v is not None} for f in factors]}
+    if context_of_use is not None:
+        cert["contextOfUse"] = context_of_use
+    if risk_grid is not None:
+        cert["riskGrid"] = [list(map(int, r)) for r in risk_grid]
     return cert

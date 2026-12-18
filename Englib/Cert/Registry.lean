@@ -34,14 +34,17 @@ public import Englib.Cert.Automotive.Rollover
 public import Englib.Cert.Automotive.Speedometer
 public import Englib.Cert.Automotive.TieMass
 public import Englib.Cert.Automotive.Tractive
+public import Englib.Cert.Biomedical.ActivationTimes
 public import Englib.Cert.Biomedical.BioprintShear
 public import Englib.Cert.Biomedical.BoneStrain
+public import Englib.Cert.Biomedical.CardiacBathConvergence
 public import Englib.Cert.Biomedical.CardiacEpConvergence
 public import Englib.Cert.Biomedical.CardiacOutput
 public import Englib.Cert.Biomedical.Dilution
 public import Englib.Cert.Biomedical.DoseAccumulation
 public import Englib.Cert.Biomedical.Dosing
 public import Englib.Cert.Biomedical.Echo
+public import Englib.Cert.Biomedical.GuccioneStress
 public import Englib.Cert.Biomedical.HeartRateRange
 public import Englib.Cert.Biomedical.ImplantShare
 public import Englib.Cert.Biomedical.Infusion
@@ -443,14 +446,17 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.AutomotiveSpeedometer.kinds,
   Englib.Cert.Kinds.AutomotiveTieMass.kinds,
   Englib.Cert.Kinds.AutomotiveTractive.kinds,
+  Englib.Cert.Kinds.BiomedicalActivationTimes.kinds,
   Englib.Cert.Kinds.BiomedicalBioprintShear.kinds,
   Englib.Cert.Kinds.BiomedicalBoneStrain.kinds,
+  Englib.Cert.Kinds.BiomedicalCardiacBathConvergence.kinds,
   Englib.Cert.Kinds.BiomedicalCardiacEpConvergence.kinds,
   Englib.Cert.Kinds.BiomedicalCardiacOutput.kinds,
   Englib.Cert.Kinds.BiomedicalDilution.kinds,
   Englib.Cert.Kinds.BiomedicalDoseAccumulation.kinds,
   Englib.Cert.Kinds.BiomedicalDosing.kinds,
   Englib.Cert.Kinds.BiomedicalEcho.kinds,
+  Englib.Cert.Kinds.BiomedicalGuccioneStress.kinds,
   Englib.Cert.Kinds.BiomedicalHeartRateRange.kinds,
   Englib.Cert.Kinds.BiomedicalImplantShare.kinds,
   Englib.Cert.Kinds.BiomedicalInfusion.kinds,

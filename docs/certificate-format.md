@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 405 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 409 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -57,6 +57,7 @@ The 405 kinds, by the field of the module that checks them. Each page gives the 
 | `"polygon-section"` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [Cross-section certificates](kinds/polygon-section.md) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](kinds/potential-network.md) |
 | `"relu-bounds"` | every input in a box gives outputs of a feed-forward ReLU network within the claimed bounds | [Neural networks: output bounds over a box of inputs](kinds/relu-bounds.md) |
+| `"risk-informed-credibility"` | a credibility plan or assessment is consistent with its model risk: the risk follows from the grades, every level below the commensurate one has a rationale, and every assessed level reaches its goal | [Risk-informed credibility (FDA 2023 guidance)](kinds/risk-informed-credibility.md) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](kinds/robust.md) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](kinds/root.md) |
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Sum-of-squares certificates for polynomial systems](kinds/sos-lyapunov.md) |
@@ -132,13 +133,16 @@ The 405 kinds, by the field of the module that checks them. Each page gives the 
 
 | `kind` | Claim | Page |
 |---|---|---|
+| `"activation-times"` | the activation times, action potential durations and conduction velocities stated for some voltage traces are those of the traces | [Activation times, action potential duration and conduction velocity](kinds/activation-times.md) |
 | `"bioprint-shear"` | cells pushed through a printing nozzle feel at most a wall shear stress | [Bioprinting nozzle shear certificates](kinds/bioprint-shear.md) |
 | `"bone-strain"` | a bone under a stress strains within a band given with the certificate | [Bone strain zone certificates](kinds/bone-strain.md) |
+| `"cardiac-bath-convergence"` | a bidomain solver with a conductive bath converges to the exact solution of an FDA test problem at its formal order, for the voltage and the extracellular potential | [Cardiac electrophysiology: convergence on the FDA bidomain-with-bath problems](kinds/cardiac-bath-convergence.md) |
 | `"cardiac-ep-convergence"` | a cardiac electrophysiology solver converges to the exact solution of an FDA test problem at its formal order | [Cardiac electrophysiology: convergence on the FDA test problems](kinds/cardiac-ep-convergence.md) |
 | `"cardiac-output"` | the blood flow is at least a value, from the oxygen used and the oxygen in arterial and venous blood | [Cardiac output certificates](kinds/cardiac-output.md) |
 | `"dose-accumulation"` | repeated equal doses never raise the peak concentration above a limit | [Repeated dosing certificates](kinds/dose-accumulation.md) |
 | `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](kinds/dosing.md) |
 | `"dye-dilution"` | a flow measured by indicator dilution (cardiac output, river discharge) is between two values | [Indicator dilution certificates](kinds/dye-dilution.md) |
+| `"guccione-stress"` | the passive stress (and strain energy) a code gives at some deformations is that of the Guccione law of myocardium | [Guccione law stress](kinds/guccione-stress.md) |
 | `"heart-rate-range"` | every beat of a recording has a rate inside a range | [Heart rate range certificates](kinds/heart-rate-range.md) |
 | `"implant-share"` | a bone with an implant alongside still carries at least a share of the load | [Stress shielding certificates](kinds/implant-share.md) |
 | `"infusion-dose"` | an infusion pump set to a rate gives, over a time, a dose between two values | [Infusion dose certificates](kinds/infusion-dose.md) |

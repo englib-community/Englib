@@ -25,6 +25,9 @@ and [PDF](https://englib-community.github.io/Englib/slides/research-vv.pdf).
 |---|---|---|---|
 | Code verification | Does the code reach its formal order of accuracy on refined meshes? | [`order-of-accuracy`](kinds/order-of-accuracy.md) | `examples/python/mesh_study.py` |
 | Code verification, cardiac | Does a cardiac electrophysiology solver converge to the exact solution of an FDA test problem? | [`cardiac-ep-convergence`](kinds/cardiac-ep-convergence.md) | `examples/python/cardiac_verification.py` |
+| Code verification, cardiac | Does a bidomain solver with a bath converge in `V` and in the extracellular potential? | [`cardiac-bath-convergence`](kinds/cardiac-bath-convergence.md) | `examples/python/cardiac_bath_verification.py` |
+| Code verification, cardiac | Does a material routine give the stress of the Guccione law of myocardium? | [`guccione-stress`](kinds/guccione-stress.md) | `examples/python/guccione_material_test.py` |
+| Quantities of interest | Are the activation times, action potential durations and conduction velocities read off the traces right? | [`activation-times`](kinds/activation-times.md) | `examples/python/cardiac_activation.py` |
 | Solution verification | How large is the discretization error of a result (Roache's grid convergence index)? | [`grid-convergence`](kinds/grid-convergence.md) | `examples/python/mesh_study.py`, `cardiac_published_studies.py` |
 | Solution verification | Is a solver's answer to `K u = f`, or an ODE trajectory, within a proved distance of the exact one? | [`linear-system`](kinds/linear-system.md), [`sparse-system`](kinds/sparse-system.md), [`trajectory`](kinds/trajectory.md) | [examples by problem](examples-by-problem.md) |
 | Stability | Does an explicit step keep the solution bounded (CFL)? | [`upwind-courant`](kinds/upwind-courant.md) | |
@@ -34,6 +37,7 @@ and [PDF](https://englib-community.github.io/Englib/slides/research-vv.pdf).
 | Machine learning | Does a neural network surrogate stay within bounds for every input of a range, inside its training range? | [`relu-bounds`](kinds/relu-bounds.md) | `examples/python/surrogate_bounds.py` |
 | Credibility | Is each element of the effort as mature as the project requires? | [`pcmm`](kinds/pcmm.md) | `examples/python/cardiac_verification.py` |
 | Credibility | Does each factor of a NASA-STD-7009B assessment reach its threshold? | [`nasa-credibility`](kinds/nasa-credibility.md) | `examples/python/validation_comparison.py` |
+| Credibility | Is a credibility plan consistent with its model risk (FDA 2023 guidance, after ASME V&V 40)? | [`risk-informed-credibility`](kinds/risk-informed-credibility.md) | `examples/python/cardiac_credibility_plan.py` |
 
 Every model in Englib that was validated against tests also refuses to be used outside their
 range (`Core.Validity`): the same principle applies to a network and its training data.
@@ -79,6 +83,24 @@ several grids, computes the exact solution itself with proved bounds, and checks
 convergence. In the example, a solver with a first-order boundary condition, a classic mistake,
 is caught.
 
+The bidomain problems with a bath (Section 3.3 of the FDA document) are proved too: the
+voltage, the extracellular potential in tissue and bath, continuity and current balance at the
+interfaces, the flux condition and the ground. The `cardiac-bath-convergence` checker compares
+both `V` in the tissue and the extracellular potential everywhere, grounded or up to a constant;
+in the example, a solver that puts its unknowns at whole cells instead of half cells at the
+interface converges at order 0.7 and is refused.
+
+For cardiac mechanics, the Guccione law of passive myocardium of the benchmark of Land et al.
+(Proc. R. Soc. A, 2015) is proved: its stress is `C e^Q B_ij E_ij`. The `guccione-stress`
+checker is a unit test of the material routine of a mechanics code; a routine that writes the
+shear terms with engineering strains is caught.
+
+Results are compared through quantities read off voltage traces: activation times (0 mV upon
+first activation in the N-version benchmark of Niederer et al., Phil. Trans. R. Soc. A, 2011),
+action potential durations and conduction velocities. The `activation-times` checker recomputes
+them from the samples, with the conventions stated in `Englib/Biomedical/ActionPotential.lean`;
+in the example, velocities stated with the distance in cm instead of mm are caught.
+
 The grid studies published with these problems (Pathmanathan and Gray, 2014, Tables II and III)
 are checked in `examples/python/cardiac_published_studies.py`: on problem M-1D the grid
 convergence index covers the true error; for the conduction velocity of a physiological fibre the
@@ -92,10 +114,15 @@ PLoS Comput. Biol., 2022). Englib's kinds give checked evidence for some of thes
 credibility argument, the choice of requirements and the assessment remain the engineers' and
 the regulators'. Englib never claims that a device or a model of a patient is safe.
 
+The risk-informed framework of the FDA guidance (2023, after ASME V&V 40) is encoded as far as
+the guidance states it: the model risk from model influence and decision consequence (Figure 2,
+or the project's grid), and for each credibility factor a goal or an assessed level, with a
+rationale whenever it is below the level commensurate with the risk
+(`risk-informed-credibility`). Its evidence can be the certificates above. ASME V&V 40-2018
+itself is not encoded: Englib does not hold the standard.
+
 Other credibility frameworks have their own scales: NASA-STD-7009B (2024) assesses five
 capability and six results factors against thresholds set by the project (`nasa-credibility`).
-ASME V&V 40-2018, the framework of medical device submissions, is not encoded: Englib holds only
-training material about it, not the standard.
 
 ## Using certificates in a research workflow
 

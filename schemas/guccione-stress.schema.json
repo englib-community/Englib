@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/guccione-stress.schema.json",
+  "title": "Englib guccione-stress certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "material",
+    "tolerance",
+    "points"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "guccione-stress"
+    },
+    "material": {
+      "type": "object",
+      "required": [
+        "C",
+        "bf",
+        "bt",
+        "bfs"
+      ],
+      "additionalProperties": false,
+      "description": "Parameters of the Guccione law (Land et al. 2015, Eq. 2.5).",
+      "properties": {
+        "C": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Stiffness C, nonnegative (stress units)."
+        },
+        "bf": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Fibre exponent b_f."
+        },
+        "bt": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Transverse exponent b_t."
+        },
+        "bfs": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Fibre-transverse shear exponent b_fs."
+        }
+      }
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest accepted difference, in stress units."
+    },
+    "points": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "F",
+          "S"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "F": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "Deformation gradient, rows, fibre coordinates."
+          },
+          "S": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "Claimed passive second Piola-Kirchhoff stress, rows."
+          },
+          "W": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Claimed strain energy."
+          }
+        }
+      }
+    },
+    "solver": {
+      "type": "string"
+    }
+  }
+}

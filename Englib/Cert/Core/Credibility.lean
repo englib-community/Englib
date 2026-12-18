@@ -9,7 +9,7 @@ public import Englib.Cert.Basic
 public import Englib.Core.Credibility.Defs
 
 /-!
-# Simulation maturity certificates (JSON)
+# Simulation maturity and credibility certificates (JSON)
 
 A `pcmm` certificate records the maturity assessment of a simulation effort for an application,
 with the predictive capability maturity model (`Englib.Core.Credibility`; Oberkampf and Roy
@@ -37,10 +37,27 @@ claim: no factor has a gap to its threshold. The factors are never combined (App
   "application": "...", "assessed": [3, 2, 2, 3, 2, 3], "thresholds": [2, 2, 2, 2, 2, 2] }
 ```
 
+A `risk-informed-credibility` certificate records a credibility plan or assessment following the
+FDA guidance *Assessing the Credibility of Computational Modeling and Simulation in Medical
+Device Submissions* (United States, 17 November 2023; after ASME V&V 40): model influence and
+decision consequence, the model risk they give (Figure 2, or the project's grid), and for each
+credibility factor its gradation, the level commensurate with model risk, the goal and/or the
+assessed level, and a rationale. The claim: the risk follows from the grades, every level below
+the commensurate one has a rationale (Step 5.3), and every assessed level reaches its goal.
+
+```json
+{ "kind": "risk-informed-credibility", "rule": "fda-2023-cmns-credibility",
+  "application": "...", "modelInfluence": "medium", "decisionConsequence": "low",
+  "modelRisk": "low-medium",
+  "factors": [ { "name": "test samples", "levels": 5, "commensurate": 3, "goal": 2,
+                 "rationale": "...", "evidence": ["certificates/..."] } ] }
+```
+
 ## Main definitions
 
 * `Cert.PcmmLit`, `Cert.VerifiedPcmm`, `Cert.verifyPcmmJson`.
 * `Cert.NasaCredibilityLit`, `Cert.VerifiedNasaCredibility`, `Cert.verifyNasaCredibilityJson`.
+* `Cert.RiskCredibilityLit`, `Cert.VerifiedRiskCredibility`, `Cert.verifyRiskCredibilityJson`.
 
 ## Main statements
 
@@ -51,7 +68,7 @@ claim: no factor has a gap to its threshold. The factors are never combined (App
 
 ## Tags
 
-certificate, JSON, PCMM, credibility, maturity model, NASA-STD-7009B
+certificate, JSON, PCMM, credibility, maturity model, NASA-STD-7009B, ASME V&V 40, FDA
 -/
 
 @[expose] public section
@@ -266,6 +283,152 @@ def verifyNasaCredibilityJson (s : String) : Except String VerifiedNasaCredibili
   let cert ← fromJson? (α := NasaCredibilityLit) j
   verifyNasaCredibility cert
 
+/-! ### Risk-informed credibility (FDA 2023 guidance) -/
+
+/-- The rule of the `risk-informed-credibility` kind: the FDA guidance *Assessing the Credibility
+of Computational Modeling and Simulation in Medical Device Submissions* (United States, 17
+November 2023). -/
+def fda2023Rule : String := "fda-2023-cmns-credibility"
+
+/-- A credibility factor in JSON. -/
+structure RiskFactorLit where
+  /-- Its name (for example an ASME V&V 40 factor). -/
+  name : String
+  /-- Number of levels of its gradation (Step 5.2). -/
+  levels : Nat
+  /-- The level commensurate with model risk, set by the project. -/
+  commensurate : Nat
+  /-- The credibility goal (prospective activities). -/
+  goal : Option Nat := none
+  /-- The assessed level (performed activities). -/
+  assessed : Option Nat := none
+  /-- Why the activities are sufficient, when below the commensurate level. -/
+  rationale : Option String := none
+  /-- What supports the level: certificates, reports. -/
+  evidence : Option (Array String) := none
+  deriving FromJson, ToJson, Repr
+
+/-- Raw (untrusted) `risk-informed-credibility` certificate. -/
+structure RiskCredibilityLit where
+  /-- Must be `"risk-informed-credibility"`. -/
+  kind : String
+  /-- Must be `"fda-2023-cmns-credibility"`. -/
+  rule : String
+  /-- The model and the question of interest. -/
+  application : String
+  /-- The context of use. -/
+  contextOfUse : Option String := none
+  /-- `"low"`, `"medium"` or `"high"`. -/
+  modelInfluence : String
+  /-- `"low"`, `"medium"` or `"high"`. -/
+  decisionConsequence : String
+  /-- The claimed model risk: `"low"`, `"low-medium"`, `"medium"`, `"medium-high"`, `"high"`. -/
+  modelRisk : String
+  /-- The project's own grid (rows influence, columns consequence, levels 0 to 4), if not the
+  one of Figure 2. -/
+  riskGrid : Option (Array (Array Nat)) := none
+  /-- The credibility factors. -/
+  factors : Array RiskFactorLit
+  deriving FromJson, ToJson, Repr
+
+/-- A verified `risk-informed-credibility` certificate. -/
+structure VerifiedRiskCredibility where
+  /-- The application. -/
+  application : String
+  /-- The risk grid used. -/
+  grid : List (List Nat)
+  /-- Whether it is the project's own. -/
+  custom : Bool
+  /-- Model influence, 0 to 2. -/
+  influence : Fin 3
+  /-- Decision consequence, 0 to 2. -/
+  consequence : Fin 3
+  /-- The model risk, 0 to 4. -/
+  risk : Nat
+  /-- The factors, with their names. -/
+  factors : List (String × Factor)
+  /-- Number of evidence references. -/
+  evidence : Nat
+  /-- **Proof** that the grid of Figure 2 is used unless a custom grid is declared. -/
+  hGrid : custom = false → grid = fda2023Grid
+  /-- **Proof** that the grid is monotone. -/
+  hMono : GridMonotone grid
+  /-- **Proof** that the claimed risk is that of the grid. -/
+  hRisk : (grid.getD influence []).getD consequence 0 = risk
+  /-- **Proof** that every factor passes. -/
+  ok : ∀ f ∈ factors, FactorOk f.2
+
+/-- Read a grade. -/
+def readGrade (what s : String) : Except String (Fin 3) :=
+  match s with
+  | "low" => pure 0
+  | "medium" => pure 1
+  | "high" => pure 2
+  | _ => throw s!"{what}: \"{s}\" is not \"low\", \"medium\" or \"high\""
+
+/-- Validate a raw `risk-informed-credibility` certificate. -/
+def verifyRiskCredibility (cert : RiskCredibilityLit) :
+    Except String VerifiedRiskCredibility := do
+  unless cert.kind = "risk-informed-credibility" do
+    throw s!"kind: expected \"risk-informed-credibility\", got \"{cert.kind}\""
+  unless cert.rule = fda2023Rule do
+    throw s!"rule: \"{cert.rule}\" is unknown; the known rule is \"{fda2023Rule}\""
+  let i ← readGrade "modelInfluence" cert.modelInfluence
+  let j ← readGrade "decisionConsequence" cert.decisionConsequence
+  let custom := cert.riskGrid.isSome
+  let grid := match cert.riskGrid with
+    | some g => g.toList.map Array.toList
+    | none => fda2023Grid
+  unless decide (GridMonotone grid) do
+    throw "riskGrid: must be 3 × 3, levels 0 to 4, and never lower the risk when the influence \
+      or the consequence grows"
+  let risk := (grid.getD i []).getD j 0
+  unless cert.modelRisk = riskName risk do
+    throw s!"modelRisk: influence {gradeName i} and consequence {gradeName j} give \
+      {riskName risk} ({if custom then "the project's grid" else "FDA 2023, Figure 2"}), \
+      \"{cert.modelRisk}\" claimed"
+  if cert.factors.isEmpty then throw "factors: none given"
+  let mut fs : List (String × Factor) := []
+  let mut nev := 0
+  for f in cert.factors do
+    let hasR := match f.rationale with
+      | some r => !r.trimAscii.isEmpty
+      | none => false
+    let fac : Factor := ⟨f.levels, f.commensurate, f.goal, f.assessed, hasR⟩
+    unless decide (FactorOk fac) do
+      unless 1 ≤ f.commensurate ∧ f.commensurate ≤ f.levels do
+        throw s!"{f.name}: commensurate level {f.commensurate} is not 1 to {f.levels}"
+      if f.goal.isNone && f.assessed.isNone then
+        throw s!"{f.name}: neither a goal nor an assessed level"
+      if let some g := f.goal then
+        unless 1 ≤ g ∧ g ≤ f.levels do throw s!"{f.name}: goal {g} is not 1 to {f.levels}"
+        if g < f.commensurate then
+          throw s!"{f.name}: goal {g} is below the level {f.commensurate} commensurate with \
+            model risk ({riskName risk}) and no rationale is given (FDA 2023, Step 5.3)"
+      if let some a := f.assessed then
+        unless 1 ≤ a ∧ a ≤ f.levels do
+          throw s!"{f.name}: assessed level {a} is not 1 to {f.levels}"
+        if let some g := f.goal then
+          if a < g then throw s!"{f.name}: assessed level {a} is below the goal {g}"
+        throw s!"{f.name}: assessed level {a} is below the level {f.commensurate} commensurate \
+          with model risk ({riskName risk}) and no justification is given (FDA 2023, Step 5.3)"
+      throw s!"{f.name}: internal"
+    fs := fs ++ [(f.name, fac)]
+    nev := nev + (f.evidence.getD #[]).size
+  if hG : custom = false → grid = fda2023Grid then
+    if hM : GridMonotone grid then
+      if h : ∀ f ∈ fs, FactorOk f.2 then
+        pure ⟨cert.application, grid, custom, i, j, risk, fs, nev, hG, hM, rfl, h⟩
+      else throw "internal: factors"
+    else throw "internal: grid"
+  else throw "internal: grid"
+
+/-- Parse a JSON string and `verifyRiskCredibility` it. -/
+def verifyRiskCredibilityJson (s : String) : Except String VerifiedRiskCredibility := do
+  let j ← Json.parse s
+  let cert ← fromJson? (α := RiskCredibilityLit) j
+  verifyRiskCredibility cert
+
 end Englib.Cert
 
 /-! ### Command-line checker
@@ -301,9 +464,26 @@ def checkNasaCredibility : KindCheck := .simple fun contents => do
       "the factors are not combined into one score (Appendix E.2); the evidence listed is \
         checked separately"])
 
+/-- Checks `risk-informed-credibility` certificates. -/
+def checkRiskCredibility : KindCheck := .simple fun contents => do
+  let V ← verifyRiskCredibilityJson contents
+  let below := V.factors.filter fun f =>
+    (f.2.goal.any (· < f.2.commensurate)) || (f.2.assessed.any (· < f.2.commensurate))
+  pure ("consistent",
+    s!"  ({V.application}: model risk {Credibility.riskName V.risk} from influence \
+      {Credibility.gradeName V.influence} and consequence {Credibility.gradeName V.consequence} \
+      ({if V.custom then "the project's grid" else "FDA 2023, Figure 2"}); {V.factors.length} \
+      factors, {below.length} below the commensurate level with a rationale; {V.evidence} \
+      evidence references; ",
+    ["the grades, gradations and levels are the assessors' judgements (the checker trusts them)",
+      "a rationale is required, not judged: whether it is sufficient is for the reviewer",
+      "the rule is FDA guidance (United States, nonbinding); Figure 2 transcribed, not reviewed",
+      "the evidence listed is checked separately (check each certificate referenced)"])
+
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "pcmm", check := checkPcmm },
-  { kind := "nasa-credibility", check := checkNasaCredibility }]
+  { kind := "nasa-credibility", check := checkNasaCredibility },
+  { kind := "risk-informed-credibility", check := checkRiskCredibility }]
 
 end Englib.Cert.Kinds.CoreCredibility

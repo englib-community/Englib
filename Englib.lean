@@ -54,6 +54,8 @@ public import Englib.Automotive.Rollover
 public import Englib.Automotive.Rollover.Defs
 public import Englib.Automotive.Tyre
 public import Englib.Automotive.Tyre.Defs
+public import Englib.Biomedical.ActionPotential
+public import Englib.Biomedical.ActionPotential.Defs
 public import Englib.Biomedical.Biomechanics
 public import Englib.Biomedical.Bioprinting
 public import Englib.Biomedical.BloodFlow
@@ -63,6 +65,8 @@ public import Englib.Biomedical.Dilution
 public import Englib.Biomedical.Dilution.Defs
 public import Englib.Biomedical.Dosing
 public import Englib.Biomedical.Dosing.Defs
+public import Englib.Biomedical.Guccione
+public import Englib.Biomedical.Guccione.Defs
 public import Englib.Biomedical.HeartRate
 public import Englib.Biomedical.HeartRate.Defs
 public import Englib.Biomedical.Imaging
@@ -165,10 +169,14 @@ public import Englib.Cert.Automotive.TieMass.Meaning
 public import Englib.Cert.Automotive.Tractive
 public import Englib.Cert.Automotive.Tractive.Meaning
 public import Englib.Cert.Basic
+public import Englib.Cert.Biomedical.ActivationTimes
+public import Englib.Cert.Biomedical.ActivationTimes.Meaning
 public import Englib.Cert.Biomedical.BioprintShear
 public import Englib.Cert.Biomedical.BioprintShear.Meaning
 public import Englib.Cert.Biomedical.BoneStrain
 public import Englib.Cert.Biomedical.BoneStrain.Meaning
+public import Englib.Cert.Biomedical.CardiacBathConvergence
+public import Englib.Cert.Biomedical.CardiacBathConvergence.Meaning
 public import Englib.Cert.Biomedical.CardiacEpConvergence
 public import Englib.Cert.Biomedical.CardiacEpConvergence.Meaning
 public import Englib.Cert.Biomedical.CardiacOutput
@@ -181,6 +189,8 @@ public import Englib.Cert.Biomedical.Dosing
 public import Englib.Cert.Biomedical.Dosing.Meaning
 public import Englib.Cert.Biomedical.Echo
 public import Englib.Cert.Biomedical.Echo.Meaning
+public import Englib.Cert.Biomedical.GuccioneStress
+public import Englib.Cert.Biomedical.GuccioneStress.Meaning
 public import Englib.Cert.Biomedical.HeartRateRange
 public import Englib.Cert.Biomedical.HeartRateRange.Meaning
 public import Englib.Cert.Biomedical.ImplantShare

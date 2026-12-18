@@ -9,6 +9,7 @@ kind                                   producers
 =====================================  ==================================================================
 ``ac-grid``                            ``ac_grid_certificate``
 ``ac-power-flow``                      ``power_flow_certificate``
+``activation-times``                   ``activation_times_certificate``
 ``adc-resolution``                     ``adc_resolution_certificate``
 ``aeration``                           ``aeration_certificate``
 ``air-quality``                        ``air_quality_certificate``
@@ -57,6 +58,7 @@ kind                                   producers
 ``capture-intensity``                  ``capture_intensity_certificate``
 ``carbon-abatement``                   ``carbon_abatement_certificate``
 ``carbon-nitrogen``                    ``carbon_nitrogen_certificate``
+``cardiac-bath-convergence``           ``cardiac_bath_certificate``
 ``cardiac-ep-convergence``             ``cardiac_ep_certificate``
 ``cardiac-output``                     ``cardiac_output_certificate``
 ``carrier-density``                    ``carrier_density_certificate``
@@ -191,6 +193,7 @@ kind                                   producers
 ``grade``                              ``grade_certificate``
 ``grid-convergence``                   ``grid_convergence_certificate``
 ``ground-sample``                      ``ground_sample_certificate``
+``guccione-stress``                    ``guccione_stress_certificate``
 ``hall-petch``                         ``hall_petch_certificate``
 ``hazard``                             ``hazard_certificate``
 ``heart-rate-range``                   ``heart_rate_range_certificate``
@@ -315,6 +318,7 @@ kind                                   producers
 ``reverberation``                      ``reverberation_certificate``
 ``reverse-osmosis``                    ``reverse_osmosis_certificate``
 ``risk``                               ``risk_certificate``
+``risk-informed-credibility``          ``risk_informed_credibility_certificate``
 ``risk-reserve``                       ``risk_reserve_certificate``
 ``road-power``                         ``road_power_certificate``
 ``robust``                             ``robust_certificate``
@@ -669,9 +673,18 @@ from .car_checks import (  # noqa: F401
     tractive_force_certificate,
 )
 from .cardiac import (  # noqa: F401
+    FDA_BATH_PROBLEMS,
     FDA_CARDIAC_PROBLEMS,
+    LAND_2015_GUCCIONE,
+    action_potential_duration,
+    activation_time,
+    activation_times_certificate,
+    cardiac_bath_certificate,
     cardiac_ep_certificate,
+    fda_bath_exact,
     fda_exact_v,
+    guccione_stress,
+    guccione_stress_certificate,
 )
 from .cases import (  # noqa: F401
     case,
@@ -1319,6 +1332,7 @@ from .vehicle import (  # noqa: F401
     road_power_certificate,
 )
 from .verification import (  # noqa: F401
+    FDA_2023_CREDIBILITY_RULE,
     GCI_RULE,
     NASA_CAPABILITY_FACTORS,
     NASA_RESULTS_FACTORS,
@@ -1328,12 +1342,14 @@ from .verification import (  # noqa: F401
     VALIDATION_RULES,
     area_metric,
     area_metric_certificate,
+    fda_2023_model_risk,
     grid_convergence_certificate,
     grid_convergence_index,
     nasa_credibility_certificate,
     observed_order,
     order_of_accuracy_certificate,
     pcmm_certificate,
+    risk_informed_credibility_certificate,
     validation_comparison,
     validation_comparison_certificate,
 )
