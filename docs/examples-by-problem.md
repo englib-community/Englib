@@ -292,6 +292,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Will my screening find something, does my chemostat wash out, does my enemy hold the pest, how fast do my particles move? [`ecology_checks.py`](../examples/python/ecology_checks.py)
 - Is my enzyme fast enough, does my fermenter produce enough, how much product do I keep? [`fermentation_checks.py`](../examples/python/fermentation_checks.py)
 - Does my material routine give the stress of the Guccione law? [`guccione_material_test.py`](../examples/python/guccione_material_test.py)
+- Does my mechanics code give the exact uniaxial response of an incompressible myocardium [`guccione_uniaxial_test.py`](../examples/python/guccione_uniaxial_test.py)
 - Are 30 cycles enough? [`pcr.py`](../examples/python/pcr.py)
 - Is an AFM cantilever stiffness in spec for every thickness? [`robust_cantilever.py`](../examples/python/robust_cantilever.py)
 - Is the Debye length short enough for a sensor for every salt level? [`robust_debye.py`](../examples/python/robust_debye.py)

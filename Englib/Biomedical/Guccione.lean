@@ -40,6 +40,11 @@ Benchmark parameters (Land et al. 2015, Section 2(c)): problems 1 and 3, `C = 2`
 * `Guccione.qOf_eq`: the checker's `Q` is `Q`.
 * `Guccione.stress_mem`: **the checker's bounds hold the exact stress**.
 * `Guccione.energy_mem`: the same for `W`.
+* `Guccione.strain_stretch`, `Guccione.volume_stretch`, `Guccione.uniaxial_free`,
+  `Guccione.nominal_eq`: **an incompressible block stretched along its fibres, lateral faces
+  free, has the closed-form nominal stress `λ C e^Q (b_f E₁₁ − b_t E₂₂/λ³) + λ T_a`**, with the
+  active tension `T_a` of Land et al. (2015, Eq. (2.13)).
+* `Guccione.nominal_mem`: the checker's bounds hold it.
 
 ## Implementation notes
 
@@ -57,7 +62,8 @@ verification
 ## Summary
 
 - Contents: the Guccione law of passive myocardium (cardiac mechanics benchmark)
-- Results: **its stress is `C e^Q B_ij E_ij`**, bounded with rationals
+- Results: **its stress is `C e^Q B_ij E_ij`**, bounded with rationals; closed-form uniaxial
+  fibre stretch of an incompressible block, with active tension
 
 ## Field
 
@@ -167,5 +173,97 @@ theorem strain_eq (F : M3) (i j : Fin 3) :
   simp only [strain, List.sum_ofFn]
   push_cast
   split_ifs <;> simp
+
+/-! ### Uniaxial fibre stretch of an incompressible block
+
+A block of incompressible Guccione material stretched by `λ` along the fibres, its other faces
+free of traction, deforms homogeneously by `F = diag(λ, μ, μ)` with `μ² = 1/λ` (`J = 1`). The
+total second Piola–Kirchhoff stress of an incompressible material is
+`T = ∂W/∂E + T_a e₁e₁ᵀ − p C⁻¹` (`p` the Lagrange multiplier of `J = 1`; `T_a` the active
+tension of Land et al. 2015, Eq. (2.13)). A homogeneous stress satisfies `div σ = 0`; the
+pressure `p = T^p₂₂ / λ` frees the lateral faces, and the nominal fibre stress (force per
+reference area) is `P = λ T₁₁`. -/
+
+/-- The diagonal strain `diag(a, b, b)`. -/
+def Ediag (a b : ℝ) : Fin 3 → Fin 3 → ℝ :=
+  fun i j => if i = j then (if i = 0 then a else b) else 0
+
+/-- `Q` of a diagonal strain `diag(a, b, b)`: `b_f a² + 2 b_t b²`. -/
+theorem Q_Ediag (P : Params) (a b : ℝ) :
+    Q P (Ediag a b) = P.bf * a ^ 2 + 2 * P.bt * b ^ 2 := by
+  simp [Q, Ediag, Fin.sum_univ_three, coef]
+  ring
+
+/-- The Green–Lagrange strain `(Fᵀ F − I) / 2` over `ℝ`. -/
+def strainR (F : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
+  ((∑ k, F k i * F k j) - (if i = j then 1 else 0)) / 2
+
+/-- The stretch `diag(λ, μ, μ)`. -/
+def stretch (lam mu : ℝ) : Fin 3 → Fin 3 → ℝ :=
+  fun i j => if i = j then (if i = 0 then lam else mu) else 0
+
+/-- **The strain of the stretch** with `μ² = 1/λ`:
+`diag((λ² − 1)/2, (1/λ − 1)/2, (1/λ − 1)/2)`. -/
+theorem strain_stretch {lam mu : ℝ} (hmu : mu ^ 2 = 1 / lam) :
+    strainR (stretch lam mu) = Ediag ((lam ^ 2 - 1) / 2) ((1 / lam - 1) / 2) := by
+  funext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [strainR, stretch, Ediag, ← hmu] <;> ring
+
+/-- **The stretch keeps the volume**: `det F = λ μ² = 1`. -/
+theorem volume_stretch {lam mu : ℝ} (hlam : lam ≠ 0) (hmu : mu ^ 2 = 1 / lam) :
+    lam * mu ^ 2 = 1 := by
+  rw [hmu]; field_simp
+
+/-- The total second Piola–Kirchhoff stress of the incompressible law at the uniaxial stretch:
+`T = ∂W/∂E + T_a e₁e₁ᵀ − p C⁻¹`, with `C⁻¹ = diag(1/λ², λ, λ)` (`C = diag(λ², 1/λ, 1/λ)`). -/
+def totalStress (P : Params) (Ta p lam : ℝ) (i j : Fin 3) : ℝ :=
+  let E := Ediag ((lam ^ 2 - 1) / 2) ((1 / lam - 1) / 2)
+  (P.C : ℝ) * exp (Q P E) * coef P i j * E i j + (if i = 0 ∧ j = 0 then Ta else 0) -
+    p * (if i = j then (if i = 0 then 1 / lam ^ 2 else lam) else 0)
+
+/-- The pressure that frees the lateral faces: `p = T^p₂₂ / λ`. -/
+def lateralPressure (P : Params) (lam : ℝ) : ℝ :=
+  (P.C : ℝ) * exp (Q P (Ediag ((lam ^ 2 - 1) / 2) ((1 / lam - 1) / 2))) * P.bt *
+    ((1 / lam - 1) / 2) / lam
+
+/-- **With that pressure the lateral faces are free and the stress is uniaxial**: every
+component but `T₁₁` is zero. -/
+theorem uniaxial_free (P : Params) (Ta : ℝ) {lam : ℝ} (hlam : lam ≠ 0) (i j : Fin 3)
+    (h : ¬(i = 0 ∧ j = 0)) : totalStress P Ta (lateralPressure P lam) lam i j = 0 := by
+  fin_cases i <;> fin_cases j <;> simp_all [totalStress, lateralPressure, Ediag, coef]
+
+/-- **The nominal fibre stress** `P = λ T₁₁ = λ C e^Q (b_f E₁₁ − b_t E₂₂ / λ³) + λ T_a`, with
+`Q = b_f E₁₁² + 2 b_t E₂₂²`: the checker's `uniFactor` times `e^Q`, plus `λ T_a`. -/
+theorem nominal_eq (P : Params) (Ta lam : ℚ) (hlam : lam ≠ 0) :
+    (lam : ℝ) * totalStress P Ta (lateralPressure P lam) lam 0 0 =
+      (uniFactor P lam : ℝ) * exp (uniQ P lam) + lam * Ta := by
+  have hl : (lam : ℝ) ≠ 0 := by exact_mod_cast hlam
+  have hq : Q P (Ediag (((lam : ℝ) ^ 2 - 1) / 2) ((1 / (lam : ℝ) - 1) / 2)) =
+      (uniQ P lam : ℝ) := by
+    rw [Q_Ediag]; simp [uniQ, uniE1, uniE2]
+  simp only [totalStress, lateralPressure, hq]
+  simp [Ediag, coef, uniFactor, uniE1, uniE2]
+  field_simp
+  ring
+
+/-- **The checker's bounds hold the exact nominal fibre stress.** -/
+theorem nominal_mem (P : Params) (Ta lam : ℚ) (hlam : lam ≠ 0) :
+    (uniLo P Ta lam : ℝ) ≤ (lam : ℝ) * totalStress P Ta (lateralPressure P lam) lam 0 0 ∧
+      (lam : ℝ) * totalStress P Ta (lateralPressure P lam) lam 0 0 ≤ uniHi P Ta lam := by
+  rw [nominal_eq P Ta lam hlam]
+  have lo := ExpBounds.expLo_le (uniQ P lam)
+  have hi := ExpBounds.le_expHi (uniQ P lam)
+  unfold uniLo uniHi
+  simp only [ExpBounds.expLoQ_eq, ExpBounds.expHiQ_eq]
+  split_ifs with ha
+  · have ha' : (0 : ℝ) ≤ uniFactor P lam := by exact_mod_cast ha
+    push_cast
+    constructor <;>
+      nlinarith [mul_le_mul_of_nonneg_left lo ha', mul_le_mul_of_nonneg_left hi ha']
+  · have ha' : (uniFactor P lam : ℝ) ≤ 0 := by exact_mod_cast (le_of_lt (not_le.1 ha))
+    push_cast
+    constructor <;>
+      nlinarith [mul_le_mul_of_nonpos_left hi ha', mul_le_mul_of_nonpos_left lo ha']
 
 end Englib.Guccione

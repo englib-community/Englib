@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 409 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 410 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -143,6 +143,7 @@ The 409 kinds, by the field of the module that checks them. Each page gives the 
 | `"dosing"` | repeated doses stay between two concentrations (not medical advice) | [Dosing certificates](kinds/dosing.md) |
 | `"dye-dilution"` | a flow measured by indicator dilution (cardiac output, river discharge) is between two values | [Indicator dilution certificates](kinds/dye-dilution.md) |
 | `"guccione-stress"` | the passive stress (and strain energy) a code gives at some deformations is that of the Guccione law of myocardium | [Guccione law stress](kinds/guccione-stress.md) |
+| `"guccione-uniaxial"` | the nominal stress a mechanics code gives for a block of Guccione material stretched along its fibres is the exact incompressible one | [Guccione law: uniaxial fibre stretch of an incompressible block](kinds/guccione-uniaxial.md) |
 | `"heart-rate-range"` | every beat of a recording has a rate inside a range | [Heart rate range certificates](kinds/heart-rate-range.md) |
 | `"implant-share"` | a bone with an implant alongside still carries at least a share of the load | [Stress shielding certificates](kinds/implant-share.md) |
 | `"infusion-dose"` | an infusion pump set to a rate gives, over a time, a dose between two values | [Infusion dose certificates](kinds/infusion-dose.md) |

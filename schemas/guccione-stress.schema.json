@@ -44,6 +44,10 @@
         }
       }
     },
+    "activeTension": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Active tension T_a added to S_11 (Land et al. 2015, Eq. 2.13); absent: passive."
+    },
     "tolerance": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "Largest accepted difference, in stress units."

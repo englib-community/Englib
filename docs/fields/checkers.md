@@ -81,7 +81,7 @@
 | `Cert.Biomedical.Echo.Meaning` | Ultrasound echo certificates: what a verified one means |
 | `Cert.Biomedical.Echo` | [`"ultrasound-echo"`](../kinds/ultrasound-echo.md) |
 | `Cert.Biomedical.GuccioneStress.Meaning` | Guccione law stress certificates: meaning |
-| `Cert.Biomedical.GuccioneStress` | [`"guccione-stress"`](../kinds/guccione-stress.md) |
+| `Cert.Biomedical.GuccioneStress` | [`"guccione-stress"`](../kinds/guccione-stress.md), [`"guccione-uniaxial"`](../kinds/guccione-uniaxial.md) |
 | `Cert.Biomedical.HeartRateRange.Meaning` | Heart rate range certificates: what a verified one means |
 | `Cert.Biomedical.HeartRateRange` | [`"heart-rate-range"`](../kinds/heart-rate-range.md) |
 | `Cert.Biomedical.ImplantShare.Meaning` | Stress shielding certificates: what a verified one means |

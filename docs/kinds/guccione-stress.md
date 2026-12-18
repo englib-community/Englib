@@ -18,6 +18,8 @@ stress is `S_ij = ∂W/∂E_ij = C e^Q B_ij E_ij`, `B_ij` the coefficient of `E_
 The certificate is a unit test of a material routine: at a few material points it gives `F`, the
 stress `S` the code computes, and optionally `W`. The checker computes `E`, `Q` and the stress
 itself, with proved bounds of the exponential, and checks every component within `tolerance`.
+An optional `activeTension` `T_a` adds the active stress `T_a f fᵀ` of Land et al. (2015,
+Eq. (2.13); 60 kPa in problem 3) to the fibre component.
 Benchmark parameters: problems 1 and 3, `C = 2` kPa, `b_f = 8`, `b_t = 2`, `b_fs = 4`;
 problem 2, `C = 10` kPa, all `b = 1` (`LAND_2015_GUCCIONE` in the Python helpers).
 
@@ -31,12 +33,13 @@ problem 2, `C = 10` kPa, all `b = 1` (`LAND_2015_GUCCIONE` in the Python helpers
 
 **What it proves** (`Cert.VerifiedGuccione.stress_within`, `energy_within`): every claimed
 `S_ij` is within the tolerance of the derivative of `W` along `E_ij` at the strain of the given
-`F`, and every claimed `W` within the tolerance of `W`.
+`F`, plus the active tension, and every claimed `W` within the tolerance of `W`.
 
 **What it does not prove**: `F` and `S` are those of the code at its points (the checker trusts
-them); only the passive part is checked: a nearly incompressible or incompressible formulation
-adds a volumetric or pressure term that the law does not fix, and an active tension model is
-not covered; `F` must be in fibre coordinates. The derivative treats the nine components of `E`
+them); the pressure or volumetric term of an incompressible or nearly incompressible
+formulation is not part of the law and is not checked here (see
+[`guccione-uniaxial`](guccione-uniaxial.md) for a test that includes it); an active tension
+model is not covered, only a given `T_a`; `F` must be in fibre coordinates. The derivative treats the nine components of `E`
 as independent, as Eq. (2.5) does; a code that writes `Q` with engineering shear strains has
 other constants and is refused.
 

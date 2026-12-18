@@ -73,12 +73,44 @@ def det (F : M3) : Rat :=
   F 0 0 * (F 1 1 * F 2 2 - F 1 2 * F 2 1) - F 0 1 * (F 1 0 * F 2 2 - F 1 2 * F 2 0) +
     F 0 2 * (F 1 0 * F 2 1 - F 1 1 * F 2 0)
 
-/-- **The stress check at a point**: every claimed `S_ij` is within `tol` of the whole interval
-that holds the exact `C e^Q B_ij E_ij`. -/
-def StressOk (P : Params) (F S : M3) (tol : Rat) : Prop :=
-  ∀ i j : Fin 3, S i j - tol ≤ stressLo P (strain F) i j ∧ stressHi P (strain F) i j ≤ S i j + tol
+/-- The active stress `T_a f fᵀ` in fibre coordinates (Land et al. 2015, Eq. (2.13)): `T_a` on
+the fibre component, `0` elsewhere. -/
+def active (Ta : Rat) (i j : Fin 3) : Rat := if i = 0 ∧ j = 0 then Ta else 0
 
-instance (P : Params) (F S : M3) (tol : Rat) : Decidable (StressOk P F S tol) := by
+/-- **The stress check at a point**: every claimed `S_ij` is within `tol` of the whole interval
+that holds the exact `C e^Q B_ij E_ij`, plus the active stress. -/
+def StressOk (P : Params) (Ta : Rat) (F S : M3) (tol : Rat) : Prop :=
+  ∀ i j : Fin 3, S i j - tol ≤ stressLo P (strain F) i j + active Ta i j ∧
+    stressHi P (strain F) i j + active Ta i j ≤ S i j + tol
+
+instance (P : Params) (Ta : Rat) (F S : M3) (tol : Rat) : Decidable (StressOk P Ta F S tol) := by
   unfold StressOk; infer_instance
+
+/-! ### Uniaxial fibre stretch of an incompressible block -/
+
+/-- The fibre strain `E₁₁ = (λ² − 1) / 2` of the stretch `F = diag(λ, μ, μ)`, `μ² = 1/λ`. -/
+def uniE1 (lam : Rat) : Rat := (lam ^ 2 - 1) / 2
+
+/-- The cross-fibre strains `E₂₂ = E₃₃ = (1/λ − 1) / 2`. -/
+def uniE2 (lam : Rat) : Rat := (1 / lam - 1) / 2
+
+/-- `Q` of the uniaxial stretch: `b_f E₁₁² + 2 b_t E₂₂²`. -/
+def uniQ (P : Params) (lam : Rat) : Rat := P.bf * uniE1 lam ^ 2 + 2 * P.bt * uniE2 lam ^ 2
+
+/-- The factor of `e^Q` in the nominal fibre stress: `λ C (b_f E₁₁ − b_t E₂₂ / λ³)`. -/
+def uniFactor (P : Params) (lam : Rat) : Rat :=
+  lam * P.C * (P.bf * uniE1 lam - P.bt * uniE2 lam / lam ^ 3)
+
+/-- Lower bound of the nominal fibre stress `λ (C e^Q (b_f E₁₁ − b_t E₂₂/λ³) + T_a)`. -/
+def uniLo (P : Params) (Ta lam : Rat) : Rat :=
+  let a := uniFactor P lam
+  (if 0 ≤ a then a * ExpBounds.expLoQ (uniQ P lam) else a * ExpBounds.expHiQ (uniQ P lam)) +
+    lam * Ta
+
+/-- Upper bound of the nominal fibre stress. -/
+def uniHi (P : Params) (Ta lam : Rat) : Rat :=
+  let a := uniFactor P lam
+  (if 0 ≤ a then a * ExpBounds.expHiQ (uniQ P lam) else a * ExpBounds.expLoQ (uniQ P lam)) +
+    lam * Ta
 
 end Englib.Guccione

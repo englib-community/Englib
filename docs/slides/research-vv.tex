@@ -2,8 +2,10 @@
 % Build: latexmk -lualatex -outdir=build research-vv.tex   (in this folder)
 % The text version, docs/slides/research-vv.html, keeps the same frame titles
 % (scripts/check_slides.py). Every number and every output line here comes from the examples
-% mesh_study.py, surrogate_bounds.py, cardiac_verification.py, cardiac_published_studies.py and
-% validation_comparison.py, checked by englib-check.
+% mesh_study.py, surrogate_bounds.py, cardiac_verification.py, cardiac_published_studies.py,
+% cardiac_bath_verification.py, guccione_material_test.py, guccione_uniaxial_test.py,
+% cardiac_activation.py, cardiac_credibility_plan.py and validation_comparison.py, checked by
+% englib-check.
 \documentclass[aspectratio=169,10pt]{beamer}
 
 \usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
@@ -396,6 +398,99 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Bidomain with a bath: two potentials, four interfaces}
+  \small FDA 2023, Section 3.3: tissue on $[0,1]$ between bath slabs $[-1,0]$ and $[1,2]$, a
+  stimulus $\alpha$ at the outer edges; $a = \alpha/\sigma_e$, $b = \alpha/\sigma_b$:
+  \[ V = \sqrt{1+t}\cos(\pi x) - a x, \qquad
+     \varphi_e = \begin{cases} -\kappa\sqrt{1+t} + b x + C & \text{left bath}\\
+       -\kappa\sqrt{1+t}\cos(\pi x) + a x + C & \text{tissue}\\
+       \kappa\sqrt{1+t} + a + b(x-1) + C & \text{right bath} \end{cases} \]
+  \small Proved: the equations in tissue and bath, continuity of $\varphi_e$ and of the current
+  at both interfaces, the edge stimulus, the ground $\varphi_e(-1) = 0$. Checked: $V$ and
+  $\varphi_e$:
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   bath-1d, ground electrode; largest nodal errors at t = 1: h = 0.25: V 5.1442e-4,
+     phiE 3.5766e-4, ..., h = 0.03125: V 8.0822e-6, phiE 5.7381e-6
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§cm«Unknowns at whole cells instead of half cells at the tissue-bath interface:»
+§no«FAIL» observed order of V on the two finest grids ≈ 0.711 (largest nodal errors 0.026004
+     and 0.015888), not within 0.2 of the formal order 2
+\end{Verbatim}
+\end{code}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Cardiac mechanics: the Guccione law, proved}
+  \small The law of the mechanics benchmark of Land et al.\ (2015), fibre coordinates:
+  \[ W = \tfrac{C}{2}\big(e^Q - 1\big), \quad
+     Q = b_f E_{11}^2 + b_t(E_{22}^2 + E_{33}^2 + E_{23}^2 + E_{32}^2)
+       + b_{fs}(E_{12}^2 + E_{21}^2 + E_{13}^2 + E_{31}^2), \quad
+     T = \frac{\partial W}{\partial E} + T_a\, f f^{\mathsf T}. \]
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small \textbf{Proved}: $\partial W/\partial E_{ij} = C e^Q B_{ij} E_{ij}$
+      (\texttt{hasDerivAt\_W}). \texttt{guccione-stress}, a unit test of the material
+      routine, checks a code's $S$ at given $F$:
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§cm«Q written with engineering shears:»
+§no«FAIL» points[2]: S[1][2] is between
+     0.4081 and 0.4081 by the law
+     (Q = 0.02005), 1.733345 claimed
+\end{Verbatim}
+\end{code}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \small \textbf{Proved}: an incompressible block stretched by $\lambda$ along its fibres,
+      lateral faces free: $P = \lambda C e^Q\big(b_f E_{11} - b_t E_{22}/\lambda^3\big) +
+      \lambda T_a$ (\texttt{nominal\_eq}). \texttt{guccione-uniaxial}:
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§cm«penalty κ(J − 1), κ = 10 kPa:»
+§no«FAIL» at the stretch 1.02 the nominal
+     stress is between 0.368699 and
+     0.368699, 0.362643 claimed
+\end{Verbatim}
+\end{code}
+      \small $\kappa = 10^4$ kPa, also with $T_a = 60$ kPa: \ok{OK}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Quantities of interest: activation, APD, conduction velocity}
+  \small Codes and experiments are compared through numbers read off voltage traces; the
+  checker recomputes them from the samples, interpolated linearly
+  (\texttt{ActionPotential.lean}):
+  \begin{itemize}
+    \item \textbf{activation}: the first time $V$ reaches the threshold from below (0 mV in
+      the N-version benchmark of Niederer et al., 2011);
+    \item \textbf{APD$_x$}: until $V$ falls back by the fraction $x$ of its amplitude after the
+      peak (APD90);
+    \item \textbf{conduction velocity}: distance over the difference of activation times,
+      decided exactly with squares: $|c - d/\Delta t| \le \mathit{tol}$
+      (\texttt{velocityOk\_sound}).
+  \end{itemize}
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   3 traces, 2 velocities; activation at 0: P1 11.239035, P2 22.704366, P3 34.167189
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§cm«velocities stated with the distance in cm instead of mm:»
+§no«FAIL» velocity P1-P2: about 0.436097 from the positions and the activation times,
+     0.043609 claimed (tolerance 1e-6)
+\end{Verbatim}
+\end{code}
+  \small Proved: the activation time found is the first crossing (\texttt{activation\_spec}).
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
 \begin{frame}{Credibility: the maturity model, with checked evidence}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
@@ -425,6 +520,43 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Risk-informed credibility: the FDA 2023 framework}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small FDA guidance on the credibility of computational modeling in medical device
+      submissions (2023; after ASME V\&V 40):
+      \begin{itemize}
+        \item model risk from model influence and decision consequence (Figure 2, or the
+          project's own grid);
+        \item for each credibility factor, a gradation of levels, a goal or an assessed level;
+        \item below the level commensurate with the risk: a rationale (Step 5.3).
+      \end{itemize}
+      \small Evidence of a factor: the certificates of the previous slides.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§ok«OK»   model risk low-medium from
+     influence medium and consequence
+     low (FDA 2023, Figure 2); 5 factors,
+     1 below the commensurate level
+     with a rationale
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§no«FAIL» Test samples: goal 2 is below
+     the level 3 commensurate with model
+     risk (low-medium) and no rationale
+     is given (FDA 2023, Step 5.3)
+\end{Verbatim}
+\end{code}
+      \small A rationale is required, not judged; Figure 2 is transcribed, not reviewed.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
 \begin{frame}{In your research workflow}
   \begin{itemize}
     \item \textbf{Write} certificates from your code: Python producers (\texttt{pip install
@@ -438,9 +570,9 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   \vspace{4pt}
   \begin{idea}[title=Worked examples in the repository]
     \small \texttt{examples/python/mesh\_study.py} (order and GCI),
-    \texttt{surrogate\_bounds.py} (neural networks), \texttt{cardiac\_verification.py} (FDA
-    problems, area metric, PCMM), \texttt{cardiac\_published\_studies.py},
-    \texttt{validation\_comparison.py} (V\&V 20, NASA-STD-7009B). Guide:
+    \texttt{surrogate\_bounds.py} (neural networks), \texttt{cardiac\_*.py} and
+    \texttt{guccione\_*.py} (FDA problems, bath, mechanics, activation times, PCMM, FDA
+    credibility plan), \texttt{validation\_comparison.py} (V\&V 20, NASA-STD-7009B). Guide:
     \texttt{docs/research-vv.md}.
   \end{idea}
 \end{frame}
@@ -453,7 +585,7 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
         \small
         \begin{itemize}
           \item the formulas: observed order, GCI rule, area as an integral, network bounds;
-          \item that the FDA exact solutions solve their equations;
+          \item the FDA exact solutions; the Guccione stress;
           \item that the reported numbers satisfy the claim, exactly.
         \end{itemize}
       \end{idea}
@@ -477,15 +609,14 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 % ---------------------------------------------------------------------------------------------
 \begin{frame}{Next steps, and how you can help}
   \begin{itemize}
-    \item \textbf{Cardiac}: the N-version benchmark of Niederer et al.\ (2011) and the
-      mechanics benchmark of Land et al.\ (2015), once their result data are found; the
-      bidomain with bath; quantities of interest (activation times).
+    \item \textbf{Cardiac}: the results of the benchmarks of Niederer et al.\ (2011) and Land
+      et al.\ (2015), once their data are found; validation data of cells and tissue.
     \item \textbf{CFD and multiphysics}: the least-squares GCI of Eça and Hoekstra (2014);
       exact-solution tests such as the Sedov blast wave; manufactured solutions for coupled
       problems.
     \item \textbf{Machine learning}: more activations, tighter bounds (linear relaxations),
       error bounds of surrogates against their reference model.
-    \item \textbf{Credibility}: ASME V\&V~40, cited clause by clause (the standard is
+    \item \textbf{Credibility}: ASME V\&V~40 itself, cited clause by clause (the standard is
       still needed).
   \end{itemize}
   \vspace{4pt}

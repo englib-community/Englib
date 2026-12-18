@@ -34,6 +34,8 @@ __all__ = [
     "fda_bath_exact",
     "guccione_stress",
     "guccione_stress_certificate",
+    "guccione_uniaxial_certificate",
+    "guccione_uniaxial_stress",
     "LAND_2015_GUCCIONE",
     "fda_exact_v",
 ]
@@ -179,10 +181,11 @@ LAND_2015_GUCCIONE = {"problem-1": (2, 8, 2, 4), "problem-2": (10, 1, 1, 1),
                       "problem-3": (2, 8, 2, 4)}
 
 
-def guccione_stress(F, C, bf, bt, bfs):
+def guccione_stress(F, C, bf, bt, bfs, active_tension=0):
     """``(S, W)`` of the Guccione law at the deformation gradient ``F`` (3 x 3, fibre
     coordinates): ``E = (F^T F - I) / 2``, ``Q = sum B_ij E_ij^2``, ``W = C/2 (e^Q - 1)``,
-    ``S_ij = C e^Q B_ij E_ij`` (passive part only; no pressure term). Floats."""
+    ``S_ij = C e^Q B_ij E_ij``, plus ``active_tension`` on ``S_11`` (Land et al. 2015,
+    Eq. (2.13)); no pressure term. Floats."""
     import math
     E = [[(sum(F[k][i] * F[k][j] for k in range(3)) - (1 if i == j else 0)) / 2
           for j in range(3)] for i in range(3)]
@@ -190,11 +193,13 @@ def guccione_stress(F, C, bf, bt, bfs):
          for i in range(3)]
     Q = sum(B[i][j] * E[i][j] ** 2 for i in range(3) for j in range(3))
     eQ = math.exp(Q)
-    return [[C * eQ * B[i][j] * E[i][j] for j in range(3)] for i in range(3)], C / 2 * (eQ - 1)
+    S = [[C * eQ * B[i][j] * E[i][j] for j in range(3)] for i in range(3)]
+    S[0][0] += active_tension
+    return S, C / 2 * (eQ - 1)
 
 
 def guccione_stress_certificate(*, material: Sequence, points: Sequence, tolerance,
-                                solver: str | None = None) -> dict:
+                                active_tension=None, solver: str | None = None) -> dict:
     """A ``guccione-stress`` certificate. ``material``: ``(C, b_f, b_t, b_fs)``; ``points``:
     ``(F, S)`` or ``(F, S, W)`` with 3 x 3 ``F`` (fibre coordinates) and ``S`` (passive second
     Piola-Kirchhoff stress, the units of ``C``)."""
@@ -211,6 +216,38 @@ def guccione_stress_certificate(*, material: Sequence, points: Sequence, toleran
             "material": {"C": _rat(_f(C)), "bf": _rat(_f(bf)), "bt": _rat(_f(bt)),
                          "bfs": _rat(_f(bfs))},
             "tolerance": _rat(_f(tolerance)), "points": pts}
+    if active_tension is not None:
+        cert["activeTension"] = _rat(_f(active_tension))
+    if solver is not None:
+        cert["solver"] = solver
+    return cert
+
+
+def guccione_uniaxial_stress(stretch, C, bf, bt, bfs=None, active_tension=0):
+    """The exact nominal fibre stress (force per reference area) of an incompressible block of
+    Guccione material stretched by ``stretch`` along its fibres, lateral faces free:
+    ``lam C e^Q (b_f E11 - b_t E22 / lam^3) + lam T_a`` with ``E11 = (lam^2 - 1)/2``,
+    ``E22 = (1/lam - 1)/2``, ``Q = b_f E11^2 + 2 b_t E22^2``. Float."""
+    import math
+    lam = stretch
+    e1, e2 = (lam * lam - 1) / 2, (1 / lam - 1) / 2
+    q = bf * e1 ** 2 + 2 * bt * e2 ** 2
+    return lam * C * (bf * e1 - bt * e2 / lam ** 3) * math.exp(q) + lam * active_tension
+
+
+def guccione_uniaxial_certificate(*, material: Sequence, points: Sequence, tolerance,
+                                  active_tension=None, solver: str | None = None) -> dict:
+    """A ``guccione-uniaxial`` certificate: ``points`` are ``(stretch, nominal_stress)``
+    computed by your code for the uniaxial fibre test; ``material`` is ``(C, b_f, b_t, b_fs)``."""
+    C, bf, bt, bfs = material
+    cert = {"kind": "guccione-uniaxial",
+            "material": {"C": _rat(_f(C)), "bf": _rat(_f(bf)), "bt": _rat(_f(bt)),
+                         "bfs": _rat(_f(bfs))},
+            "tolerance": _rat(_f(tolerance)),
+            "points": [{"stretch": _rat(_f(l)), "nominalStress": _rat(_f(P))}
+                       for l, P in points]}
+    if active_tension is not None:
+        cert["activeTension"] = _rat(_f(active_tension))
     if solver is not None:
         cert["solver"] = solver
     return cert

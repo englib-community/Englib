@@ -194,6 +194,7 @@
         "grid-convergence",
         "ground-sample",
         "guccione-stress",
+        "guccione-uniaxial",
         "hall-petch",
         "hazard",
         "heart-rate-range",
@@ -3223,6 +3224,21 @@
       },
       "then": {
         "$ref": "guccione-stress.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "guccione-uniaxial"
+          }
+        }
+      },
+      "then": {
+        "$ref": "guccione-uniaxial.schema.json"
       }
     },
     {

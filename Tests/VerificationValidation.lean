@@ -153,6 +153,10 @@ private def shearF : M3 := fun i j => if i = j then 1 else if i = 0 ∧ j = 1 th
 #guard 40810 / 100000 < stressLo landP1 (strain shearF) 0 1 ∧
   stressHi landP1 (strain shearF) 0 1 < 40811 / 100000
 #guard decide (det shearF = 1)
+/- Uniaxial fibre stretch: unstretched, the nominal stress is the active tension alone; at
+λ = 1.1 it is ≈ 2.200628 kPa with the problem 1 parameters. -/
+#guard uniLo landP1 0 1 = 0 ∧ uniHi landP1 60 1 = 60
+#guard 2200627 / 1000000 < uniLo landP1 0 (11 / 10) ∧ uniHi landP1 0 (11 / 10) < 2200629 / 1000000
 end Guccione
 
 section PCMM

@@ -194,6 +194,7 @@ kind                                   producers
 ``grid-convergence``                   ``grid_convergence_certificate``
 ``ground-sample``                      ``ground_sample_certificate``
 ``guccione-stress``                    ``guccione_stress_certificate``
+``guccione-uniaxial``                  ``guccione_uniaxial_certificate``
 ``hall-petch``                         ``hall_petch_certificate``
 ``hazard``                             ``hazard_certificate``
 ``heart-rate-range``                   ``heart_rate_range_certificate``
@@ -685,6 +686,8 @@ from .cardiac import (  # noqa: F401
     fda_exact_v,
     guccione_stress,
     guccione_stress_certificate,
+    guccione_uniaxial_certificate,
+    guccione_uniaxial_stress,
 )
 from .cases import (  # noqa: F401
     case,

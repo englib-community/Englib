@@ -529,6 +529,92 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 
 <!-- 15 -->
 <section class="slide" id="15">
+  <header><h2>Bidomain with a bath: two potentials, four interfaces</h2></header>
+  <div class="body">
+    <p class="small">FDA 2023, Section 3.3: tissue on [0, 1] between bath slabs [−1, 0] and
+    [1, 2], a stimulus <i>α</i> at the outer edges; <i>a</i> = <i>α</i>/<i>σ<sub>e</sub></i>,
+    <i>b</i> = <i>α</i>/<i>σ<sub>b</sub></i>:</p>
+    <p class="small"><i>V</i> = √(1+<i>t</i>) cos(π<i>x</i>) − <i>a x</i>; <i>φ<sub>e</sub></i> =
+    −<i>κ</i>√(1+<i>t</i>) + <i>b x</i> + <i>C</i> in the left bath, −<i>κ</i>√(1+<i>t</i>)
+    cos(π<i>x</i>) + <i>a x</i> + <i>C</i> in the tissue, <i>κ</i>√(1+<i>t</i>) + <i>a</i> +
+    <i>b</i>(<i>x</i> − 1) + <i>C</i> in the right bath.</p>
+    <p class="small">Proved: the equations in tissue and bath, continuity of <i>φ<sub>e</sub></i>
+    and of the current at both interfaces, the edge stimulus, the ground
+    <i>φ<sub>e</sub></i>(−1) = 0. Checked: <i>V</i> and <i>φ<sub>e</sub></i>:</p>
+<pre class="ok tight"><span class="okw">OK</span>   bath-1d, ground electrode; largest nodal errors at t = 1: h = 0.25: V 5.1442e-4,
+     phiE 3.5766e-4, ..., h = 0.03125: V 8.0822e-6, phiE 5.7381e-6</pre>
+<pre class="no tight"><span class="c">Unknowns at whole cells instead of half cells at the tissue-bath interface:</span>
+<span class="now">FAIL</span> observed order of V on the two finest grids ≈ 0.711 (largest nodal errors 0.026004
+     and 0.015888), not within 0.2 of the formal order 2</pre>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" id="16">
+  <header><h2>Cardiac mechanics: the Guccione law, proved</h2></header>
+  <div class="body">
+    <p class="small">The law of the mechanics benchmark of Land et al. (2015), fibre
+    coordinates: <i>W</i> = (<i>C</i>/2)(<i>e<sup>Q</sup></i> − 1), <i>Q</i> =
+    <i>b<sub>f</sub></i> <i>E</i><sub>11</sub><sup>2</sup> + <i>b<sub>t</sub></i>
+    (<i>E</i><sub>22</sub><sup>2</sup> + <i>E</i><sub>33</sub><sup>2</sup> +
+    <i>E</i><sub>23</sub><sup>2</sup> + <i>E</i><sub>32</sub><sup>2</sup>) +
+    <i>b<sub>fs</sub></i> (<i>E</i><sub>12</sub><sup>2</sup> + <i>E</i><sub>21</sub><sup>2</sup>
+    + <i>E</i><sub>13</sub><sup>2</sup> + <i>E</i><sub>31</sub><sup>2</sup>), <i>T</i> =
+    ∂<i>W</i>/∂<i>E</i> + <i>T<sub>a</sub></i> <i>f f</i><sup>T</sup>.</p>
+    <div class="cols">
+      <div>
+        <p class="small"><strong>Proved</strong>: ∂<i>W</i>/∂<i>E<sub>ij</sub></i> =
+        <i>C e<sup>Q</sup> B<sub>ij</sub> E<sub>ij</sub></i> (<code>hasDerivAt_W</code>).
+        <code>guccione-stress</code>, a unit test of the material routine, checks a code's
+        <i>S</i> at given <i>F</i>:</p>
+<pre class="no tight"><span class="c">Q written with engineering shears:</span>
+<span class="now">FAIL</span> points[2]: S[1][2] is between
+     0.4081 and 0.4081 by the law
+     (Q = 0.02005), 1.733345 claimed</pre>
+      </div>
+      <div>
+        <p class="small"><strong>Proved</strong>: an incompressible block stretched by
+        <i>λ</i> along its fibres, lateral faces free: <i>P</i> = <i>λ C e<sup>Q</sup></i>
+        (<i>b<sub>f</sub> E</i><sub>11</sub> − <i>b<sub>t</sub> E</i><sub>22</sub>/<i>λ</i><sup>3</sup>)
+        + <i>λ T<sub>a</sub></i> (<code>nominal_eq</code>). <code>guccione-uniaxial</code>:</p>
+<pre class="no tight"><span class="c">penalty κ(J − 1), κ = 10 kPa:</span>
+<span class="now">FAIL</span> at the stretch 1.02 the nominal
+     stress is between 0.368699 and
+     0.368699, 0.362643 claimed</pre>
+        <p class="small"><i>κ</i> = 10<sup>4</sup> kPa, also with <i>T<sub>a</sub></i> = 60 kPa:
+        <span class="okw">OK</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" id="17">
+  <header><h2>Quantities of interest: activation, APD, conduction velocity</h2></header>
+  <div class="body">
+    <p class="small">Codes and experiments are compared through numbers read off voltage
+    traces; the checker recomputes them from the samples, interpolated linearly
+    (<code>ActionPotential.lean</code>):</p>
+    <ul class="small">
+      <li><strong>activation</strong>: the first time <i>V</i> reaches the threshold from below
+        (0 mV in the N-version benchmark of Niederer et al., 2011);</li>
+      <li><strong>APD<sub><i>x</i></sub></strong>: until <i>V</i> falls back by the fraction
+        <i>x</i> of its amplitude after the peak (APD90);</li>
+      <li><strong>conduction velocity</strong>: distance over the difference of activation
+        times, decided exactly with squares: |<i>c</i> − <i>d</i>/Δ<i>t</i>| ≤ <i>tol</i>
+        (<code>velocityOk_sound</code>).</li>
+    </ul>
+<pre class="ok tight"><span class="okw">OK</span>   3 traces, 2 velocities; activation at 0: P1 11.239035, P2 22.704366, P3 34.167189</pre>
+<pre class="no tight"><span class="c">velocities stated with the distance in cm instead of mm:</span>
+<span class="now">FAIL</span> velocity P1-P2: about 0.436097 from the positions and the activation times,
+     0.043609 claimed (tolerance 1e-6)</pre>
+    <p class="small">Proved: the activation time found is the first crossing
+    (<code>activation_spec</code>).</p>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" id="18">
   <header><h2>Credibility: the maturity model, with checked evidence</h2></header>
   <div class="body cols">
     <div class="small">
@@ -553,8 +639,40 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 16 -->
-<section class="slide" id="16">
+<!-- 19 -->
+<section class="slide" id="19">
+  <header><h2>Risk-informed credibility: the FDA 2023 framework</h2></header>
+  <div class="body cols">
+    <div class="small">
+      <p>FDA guidance on the credibility of computational modeling in medical device
+      submissions (2023; after ASME V&amp;V 40):</p>
+      <ul>
+        <li>model risk from model influence and decision consequence (Figure 2, or the
+          project's own grid);</li>
+        <li>for each credibility factor, a gradation of levels, a goal or an assessed
+          level;</li>
+        <li>below the level commensurate with the risk: a rationale (Step 5.3).</li>
+      </ul>
+      <p>Evidence of a factor: the certificates of the previous slides.</p>
+    </div>
+    <div>
+<pre class="ok tight"><span class="okw">OK</span>   model risk low-medium from
+     influence medium and consequence
+     low (FDA 2023, Figure 2); 5 factors,
+     1 below the commensurate level
+     with a rationale</pre>
+<pre class="no tight"><span class="now">FAIL</span> Test samples: goal 2 is below
+     the level 3 commensurate with model
+     risk (low-medium) and no rationale
+     is given (FDA 2023, Step 5.3)</pre>
+      <p class="small">A rationale is required, not judged; Figure 2 is transcribed, not
+      reviewed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide" id="20">
   <header><h2>In your research workflow</h2></header>
   <div class="body">
     <ul>
@@ -569,22 +687,22 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
     </ul>
     <div class="box"><h3>Worked examples in the repository</h3>
       <p class="small"><code>examples/python/mesh_study.py</code> (order and GCI),
-      <code>surrogate_bounds.py</code> (neural networks), <code>cardiac_verification.py</code>
-      (FDA problems, area metric, PCMM), <code>cardiac_published_studies.py</code>,
-      <code>validation_comparison.py</code> (V&amp;V 20, NASA-STD-7009B). Guide:
+      <code>surrogate_bounds.py</code> (neural networks), <code>cardiac_*.py</code>
+      and <code>guccione_*.py</code> (FDA problems, bath, mechanics, activation times, PCMM, FDA
+      credibility plan), <code>validation_comparison.py</code> (V&amp;V 20, NASA-STD-7009B). Guide:
       <a href="../research-vv.html">research-vv.html</a>.</p></div>
   </div>
 </section>
 
-<!-- 17 -->
-<section class="slide" id="17">
+<!-- 21 -->
+<section class="slide" id="21">
   <header><h2>What is proved, and what is not</h2></header>
   <div class="body">
     <div class="cols">
       <div class="box ok"><h3>Proved</h3>
         <ul class="small">
           <li>the formulas: observed order, GCI rule, area as an integral, network bounds;</li>
-          <li>that the FDA exact solutions solve their equations;</li>
+          <li>the FDA exact solutions; the Guccione stress;</li>
           <li>that the reported numbers satisfy the claim, exactly.</li>
         </ul></div>
       <div class="box warn"><h3>Not proved</h3>
@@ -600,21 +718,20 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 18 -->
-<section class="slide" id="18">
+<!-- 22 -->
+<section class="slide" id="22">
   <header><h2>Next steps, and how you can help</h2></header>
   <div class="body">
     <ul>
-      <li><strong>Cardiac</strong>: the N-version benchmark of Niederer et al. (2011) and the
-        mechanics benchmark of Land et al. (2015), once their result data are found; the
-        bidomain with bath; quantities of interest (activation times).</li>
+      <li><strong>Cardiac</strong>: the results of the benchmarks of Niederer et al. (2011) and
+        Land et al. (2015), once their data are found; validation data of cells and tissue.</li>
       <li><strong>CFD and multiphysics</strong>: the least-squares GCI of Eça and Hoekstra
         (2014); exact-solution tests such as the Sedov blast wave; manufactured solutions for
         coupled problems.</li>
       <li><strong>Machine learning</strong>: more activations, tighter bounds (linear
         relaxations), error bounds of surrogates against their reference model.</li>
-      <li><strong>Credibility</strong>: ASME V&amp;V 40, cited clause by clause (the standard
-        is still needed).</li>
+      <li><strong>Credibility</strong>: ASME V&amp;V 40 itself, cited clause by clause (the
+        standard is still needed).</li>
     </ul>
     <div class="box ok"><strong>Join us</strong>: send a benchmark, a convergence study or a
     standard you use: we turn it into a checker.
@@ -627,7 +744,7 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 
 <div class="controls" role="navigation" aria-label="Slide navigation">
   <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter" aria-live="polite">1 / 18</span>
+  <span id="counter" aria-live="polite">1 / 22</span>
   <button type="button" id="next" aria-label="Next slide">Next ›</button>
   <a href="research-vv.pdf">PDF</a>
   <a href="./">General slides</a>
