@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.Distillation
+public import Englib.Chemical.Distillation.Defs
 
 /-!
 # Column certificates (JSON)
@@ -66,13 +66,7 @@ structure VerifiedColumn where
   /-- The data. -/
   data : Distillation.Column
   /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **The column has enough stages.** -/
-theorem VerifiedColumn.enough (V : VerifiedColumn) {x y : ℕ → ℚ}
-    (hc : Distillation.IsColumn V.data.data x y) :
-    x (V.data.stages - 1) ≤ V.data.data.bottom ∧ ∀ k < V.data.stages - 1, x (k + 1) < x k :=
-    Distillation.Column.ok V.ok hc
+  ok : data.CheckQ
 
 /-- Validate a raw `column` certificate. -/
 def verifyColumn (c : ColumnLit) : Except String VerifiedColumn := do
@@ -80,10 +74,10 @@ def verifyColumn (c : ColumnLit) : Except String VerifiedColumn := do
   checkVector "data" #[c.volatility, c.reflux, c.feed, c.top, c.share] 5
   let p : Distillation.Column := ⟨⟨c.volatility.toRat, c.reflux.toRat, c.feed.toRat, c.top.toRat,
     c.share.toRat, c.above⟩, c.stages⟩
-  if h : p.Check then pure ⟨p, h⟩
+  if h : p.CheckQ then pure ⟨p, h⟩
   else
-    unless decide p.Sound do throw "data: a value is out of its meaning"
-    unless decide p.Possible do throw "this column cannot work (too little reflux?)"
+    unless decide p.SoundQ do throw "data: a value is out of its meaning"
+    unless decide p.PossibleQ do throw "this column cannot work (too little reflux?)"
     throw "not enough stages (or a wrong place for the feed)"
 
 /-- Parse a JSON string and `verifyColumn` it. -/

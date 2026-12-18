@@ -7,7 +7,7 @@ module
 
 public import Std.Data.HashMap.Basic
 public import Englib.Cert.Basic
-public import Englib.Practice.Budget
+public import Englib.Practice.Budget.Defs
 
 /-!
 # Budget certificates (JSON)
@@ -79,7 +79,7 @@ structure BudgetLit where
 /-- A verified budget certificate. -/
 structure VerifiedBudget where
   /-- Number of items. -/
-  n : ℕ
+  n : Nat
   /-- What is added up and its unit. -/
   quantity : String
   /-- Unit. -/
@@ -88,31 +88,15 @@ structure VerifiedBudget where
   names : Fin n → String
   /-- The budget. -/
   data : Budget.Tree n
-  /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **Every item's total is within its allocation.** -/
-theorem VerifiedBudget.within (V : VerifiedBudget) {i : Fin V.n} {a : ℚ}
-    (h : V.data.alloc i = some a) : V.data.total i ≤ a := Budget.Tree.total_le V.ok h
-
-/-- **The parts' shares (allocation, or total if none) and the own value with margin fit
-within the item's allocation.** -/
-theorem VerifiedBudget.shares_fit (V : VerifiedBudget) {i : Fin V.n} {a : ℚ}
-    (h : V.data.alloc i = some a) : V.data.weight i + V.data.childSum V.data.share i ≤ a :=
-  Budget.Tree.shares_le V.ok h
-
-/-- **Nothing counted twice or missed**: the top items' totals add up to every item's own value
-with margin. -/
-theorem VerifiedBudget.nothing_missed (V : VerifiedBudget) :
-    (∑ i, if V.data.parent i = none then V.data.total i else 0) = ∑ i, V.data.weight i :=
-  Budget.Tree.top_sum V.ok
+  /-- **Proof** of the check (`Budget.Tree.check_iff`). -/
+  ok : data.check = true
 
 /-- How many problems a refusal lists at most. -/
-def budgetShown : ℕ := 5
+def budgetShown : Nat := 5
 
 /-- The totals computed from the own values with margin, last item first (a parent comes before
 its parts, so each part is complete when added to its parent). -/
-def budgetTotals (w : Array ℚ) (par : Array (Option ℕ)) : Array ℚ := Id.run do
+def budgetTotals (w : Array Rat) (par : Array (Option Nat)) : Array Rat := Id.run do
   let mut t := w
   for k in [0:w.size] do
     let i := w.size - 1 - k
@@ -122,7 +106,7 @@ def budgetTotals (w : Array ℚ) (par : Array (Option ℕ)) : Array ℚ := Id.ru
 
 /-- The biggest contributions to item `i`: its parts' totals and its own value, largest first,
 in words. -/
-def biggestUnder (names : Array String) (par : Array (Option ℕ)) (w t : Array ℚ) (i : ℕ)
+def biggestUnder (names : Array String) (par : Array (Option Nat)) (w t : Array Rat) (i : Nat)
     (unit : String) : String :=
   let parts := (List.range names.size).filter (fun j => par.getD j none == some i)
   let cands := (("own", w.getD i 0) :: parts.map fun j => (s!"\"{names.getD j ""}\"", t.getD j 0))
@@ -137,8 +121,8 @@ def verifyBudget (c : BudgetLit) : Except String VerifiedBudget := do
   let n := c.items.size
   if n = 0 then throw "items: none given"
   -- names, parents (by index), values
-  let mut index : Std.HashMap String ℕ := {}
-  let mut par : Array (Option ℕ) := #[]
+  let mut index : Std.HashMap String Nat := {}
+  let mut par : Array (Option Nat) := #[]
   for it in c.items, k in [0:n] do
     if index.contains it.name then throw s!"items[{k}]: the name \"{it.name}\" is used twice"
     match it.parent with
@@ -166,7 +150,7 @@ def verifyBudget (c : BudgetLit) : Except String VerifiedBudget := do
           value and its parts add up to {showShort (t.getD k 0)} {c.unit}"
   -- the shares of the parts of each item: allocation if any, total otherwise
   let share := c.items.mapIdx fun k it => (it.allocation.map (·.toRat)).getD (t.getD k 0)
-  let mut sh := Array.replicate n (0 : ℚ)
+  let mut sh := Array.replicate n (0 : Rat)
   for k in [0:n] do
     if let some p := par.getD k none then sh := sh.modify p (· + share.getD k 0)
   -- problems, in the order of the items
@@ -199,7 +183,7 @@ def verifyBudget (c : BudgetLit) : Except String VerifiedBudget := do
       alloc := fun i => (c.items.getD i default).allocation.map (·.toRat)
       total := fun i => t.getD i 0 }
   if h : b.check = true then
-    pure ⟨n, c.quantity, c.unit, fun i => names.getD i "", b, (b.check_iff).1 h⟩
+    pure ⟨n, c.quantity, c.unit, fun i => names.getD i "", b, h⟩
   else throw s!"{c.quantity}: the totals do not add up (a problem in the checker: please report)"
 
 /-- The item that uses the largest share of its allocation, and the room left at the top, in

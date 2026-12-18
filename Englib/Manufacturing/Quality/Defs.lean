@@ -50,6 +50,28 @@ variable {c}
 
 end Plan
 
+/-- `n.choose k`, as core Lean can compute it: `choose n (k + 1) = choose n k * (n - k) / (k + 1)`,
+each division exact. Mathlib's `Nat.choose` (`chooseN_eq`); written by hand. -/
+def chooseN (n : Nat) : Nat → Nat
+  | 0 => 1
+  | k + 1 => chooseN n k * (n - k) / (k + 1)
+
+/-- Chance of exactly `k` bad parts among `n`, each bad with chance `p`. Over `Rat`, the model's
+`exact` (`exactQ_eq`); written by hand. -/
+def exactQ (n k : Nat) (p : Rat) : Rat := (chooseN n k : Rat) * p ^ k * (1 - p) ^ (n - k)
+
+/-- Chance of at most `c` bad parts among `n`. Over `Rat`, the model's `accept` (`acceptQ_eq`);
+written by hand. -/
+def acceptQ (n c : Nat) (p : Rat) : Rat :=
+  (List.ofFn fun (k : Fin (c + 1)) => exactQ n k p).sum
+
+/-- **Exact check**, over `Rat`: the model's `Plan.Check` (`Plan.CheckQ_eq`); written by hand. -/
+def Plan.CheckQ (c : Plan) : Prop :=
+  c.Sound ∧ 1 - c.refuse ≤ acceptQ c.size c.allowed c.good ∧
+    acceptQ c.size c.allowed c.bad ≤ c.miss
+
+instance (c : Plan) : Decidable c.CheckQ := by unfold Plan.CheckQ; infer_instance
+
 end Quality
 
 end Englib

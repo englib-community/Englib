@@ -80,6 +80,27 @@ variable (C)
 
 variable {C}
 
+variable (C)
+
+/-- The position of feature `k` from the values `v` of the dimensions. Over `Rat`, the model's
+`pos` (`posQ_eq`); written by hand. -/
+def posQ (v : Nat → Rat) (k : Nat) : Rat :=
+  (List.ofFn fun (j : Fin (C.n - 1)) => (C.coef k j : Rat) * v j).sum
+
+/-- The smallest distance from feature `a` to feature `b`. The model's `lowGap` (`lowGapQ_eq`);
+written by hand. -/
+def lowGapQ (a b : Nat) : Rat := (List.ofFn fun (j : Fin (C.n - 1)) =>
+  lowTerm (C.coef b j - C.coef a j) ((C.dim j).nom + (C.dim j).lo)
+    ((C.dim j).nom + (C.dim j).hi)).sum
+
+/-- The largest distance from feature `a` to feature `b`. The model's `highGap`
+(`highGapQ_eq`); written by hand. -/
+def highGapQ (a b : Nat) : Rat := (List.ofFn fun (j : Fin (C.n - 1)) =>
+  highTerm (C.coef b j - C.coef a j) ((C.dim j).nom + (C.dim j).lo)
+    ((C.dim j).nom + (C.dim j).hi)).sum
+
+variable {C}
+
 end Chain
 
 end DimChain

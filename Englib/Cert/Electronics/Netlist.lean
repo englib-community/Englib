@@ -5,8 +5,9 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Std.Data.HashMap.Basic
 public import Englib.Cert.Basic
-public import Englib.Electronics.Netlist
+public import Englib.Electronics.Netlist.Defs
 
 /-!
 # Logic-schematic certificates (JSON)
@@ -113,7 +114,7 @@ structure FlipFlopLit where
   /-- The net it drives (its Q output). -/
   q : String
   /-- Its value after reset, 0 or 1 (read by `logic-equivalence` after reset; optional). -/
-  init : Option ℕ := none
+  init : Option Nat := none
   deriving FromJson, ToJson, Inhabited
 
 /-- A row of the truth table or state table (untrusted). -/
@@ -155,11 +156,11 @@ structure VerifiedHold (C : Netlist.Circuit) where
   /-- The shortest delays. -/
   D : Netlist.Circuit.Timing
   /-- The earliest time each net can change, computed by the checker. -/
-  early : ℕ → ℚ
+  early : Nat → Rat
   /-- The hold time. -/
-  hold : ℚ
+  hold : Rat
   /-- The earliest change at a flip-flop input (for the report). -/
-  first : ℚ
+  first : Rat
   /-- **Proof**: the earliest times are early enough. -/
   earlyOk : C.earlyOk D early = true
   /-- **Proof**: the hold check. -/
@@ -170,15 +171,15 @@ structure VerifiedTiming (C : Netlist.Circuit) where
   /-- The timing data. -/
   D : Netlist.Circuit.Timing
   /-- The arrival time of each net, computed by the checker. -/
-  arr : ℕ → ℚ
+  arr : Nat → Rat
   /-- The clock period. -/
-  period : ℚ
+  period : Rat
   /-- The set-up time. -/
-  setup : ℚ
+  setup : Rat
   /-- When the outputs must have settled, if given. -/
-  required : Option ℚ
+  required : Option Rat
   /-- The latest arrival at a flip-flop input (for the report). -/
-  worst : ℚ
+  worst : Rat
   /-- **Proof**: the arrival times are late enough. -/
   arrival : C.arrivalOk D arr = true
   /-- **Proof**: the set-up check. -/
@@ -193,7 +194,7 @@ structure VerifiedLogicSchematic where
   /-- The netlist, numbered. -/
   C : Netlist.Circuit
   /-- The fan-out limit, if given. -/
-  maxFanout : Option ℕ
+  maxFanout : Option Nat
   /-- The rows checked. -/
   rows : List Netlist.Circuit.Row
   /-- **Proof**: no combinational loop, one driver per net. -/
@@ -209,61 +210,9 @@ structure VerifiedLogicSchematic where
   /-- The checked timing, if timing data were given. -/
   timing : Option (VerifiedTiming C)
 
-namespace VerifiedLogicSchematic
-
-variable (V : VerifiedLogicSchematic)
-
-/-- **The inputs and the state fix every net** (no combinational loop). -/
-theorem determined {x st w w' : ℕ → Bool} (hw : V.C.Consistent x st w)
-    (hw' : V.C.Consistent x st w') : ∀ i < V.C.size, w i = w' i :=
-  Netlist.Circuit.determined V.ordered hw hw'
-
-/-- **Every net feeds at most the fan-out limit.** -/
-theorem fanout_le {m : ℕ} (hm : V.maxFanout = some m) {i : ℕ} (hi : i < V.C.size) :
-    V.C.fanout i ≤ m :=
-  Netlist.Circuit.fanout_le (V.fan m hm) hi
-
-/-- **Each row of the table holds** for every value on the nets that obeys every gate. -/
-theorem table_holds {r : Netlist.Circuit.Row} (hr : r ∈ V.rows) {w : ℕ → Bool}
-    (hw : V.C.Consistent (r.x.getD · false) (r.st.getD · false) w) :
-    V.C.outs.map w = r.out ∧ V.C.ffD.map w = r.next :=
-  Netlist.Circuit.table_holds V.table hr hw
-
-/-- **A complete table holds for every input**: when `complete`, for any inputs and state of
-the right lengths, the table has their row, and the schematic gives that row's outputs and next
-state. -/
-theorem complete_holds (hc : V.complete = true) {x st : List Bool} (hx : x.length = V.C.nIn)
-    (hs : st.length = V.C.nFF) :
-    ∃ r ∈ V.rows, r.x = x ∧ r.st = st ∧ ∀ w : ℕ → Bool,
-      V.C.Consistent (x.getD · false) (st.getD · false) w →
-        V.C.outs.map w = r.out ∧ V.C.ffD.map w = r.next :=
-  Netlist.Circuit.complete_holds V.table (V.hcomplete hc) hx hs
-
-/-- **Set-up time met**: with timing data, for any settling times within the data, every
-flip-flop input has settled `setup` before the next clock edge. -/
-theorem setup_met {t : VerifiedTiming V.C} (_ht : V.timing = some t) {T : ℕ → ℚ}
-    (hT : V.C.Settles t.D T) : ∀ j ∈ V.C.ffD, T j + t.setup ≤ t.period :=
-  Netlist.Circuit.setup_met V.ordered t.arrival t.setupOk hT
-
-/-- **Outputs in time**: with timing data and a required time, every output has settled by
-then. -/
-theorem outputs_in_time {t : VerifiedTiming V.C} (_ht : V.timing = some t) {q : ℚ}
-    (hq : t.required = some q) {T : ℕ → ℚ} (hT : V.C.Settles t.D T) :
-    ∀ j ∈ V.C.outs, T j ≤ q :=
-  Netlist.Circuit.outputs_in_time V.ordered t.arrival (t.outOk q hq) hT
-
-/-- **Hold time met**: with hold data, for any change times the shortest delays allow, no
-flip-flop input changes within the hold time after the clock edge. -/
-theorem hold_met {t : VerifiedTiming V.C} (_ht : V.timing = some t) {hd : VerifiedHold V.C}
-    (_hh : t.holdCheck = some hd) {E : ℕ → ℚ} (hE : V.C.ChangesAfter hd.D E) :
-    ∀ j ∈ V.C.ffD, hd.hold ≤ E j :=
-  Netlist.Circuit.hold_met V.ordered hd.earlyOk hd.holdOk hE
-
-end VerifiedLogicSchematic
-
 /-- The delay of each gate of `gs`: its own (`own`), else the one for its type in `table`. -/
 def gateDelaysOf (gs : List LogicGateLit) (own : LogicGateLit → Option RatLit)
-    (table : Array GateDelayLit) (what : String) : Except String (List ℚ) :=
+    (table : Array GateDelayLit) (what : String) : Except String (List Rat) :=
   gs.mapM fun g => do
     let d ← match own g with
       | some d => pure d
@@ -277,19 +226,19 @@ def gateDelaysOf (gs : List LogicGateLit) (own : LogicGateLit → Option RatLit)
 
 /-- Check the hold times of `C`, whose gates are those of `gs` in order. -/
 def verifyHold (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit) (hold : RatLit)
-    (netName : ℕ → String) : Except String (VerifiedHold C) := do
+    (netName : Nat → String) : Except String (VerifiedHold C) := do
   let some cq := t.clockToQMin | throw "timing: the hold check needs clockToQMin"
   let some im := t.inputDelayMin | throw "timing: the hold check needs inputDelayMin"
   for (nm, r) in [("hold", hold), ("clockToQMin", cq), ("inputDelayMin", im)] do
     checkVector s!"timing: {nm}" #[r] 1
   let delays ← gateDelaysOf gs (·.minDelay) (t.gateMinDelays.getD #[]) "shortest delay"
-  let src (i : ℕ) : ℚ := if i < C.nIn then im.toRat else cq.toRat
+  let src (i : Nat) : Rat := if i < C.nIn then im.toRat else cq.toRat
   let D : Netlist.Circuit.Timing := ⟨src, fun k => delays.getD k 0⟩
-  let mut a : Array ℚ := (Array.range C.base).map src
+  let mut a : Array Rat := (Array.range C.base).map src
   for g in C.gates, k in [0:C.gates.length] do
     let m := g.2.foldl (fun acc j => min acc (a.getD j 0)) (a.getD (g.2.headD 0) 0)
     a := a.push (m + D.delay k)
-  let early (i : ℕ) : ℚ := a.getD i 0
+  let early (i : Nat) : Rat := a.getD i 0
   let h := hold.toRat
   for j in C.ffD do
     unless decide (h ≤ early j) do
@@ -304,7 +253,7 @@ def verifyHold (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit) (h
 
 /-- The slowest path to net `j`: the nets from an input or a flip-flop output to `j`, going back
 each time through the gate input that arrives last (arrival times `arr`). -/
-def slowPath (C : Netlist.Circuit) (arr : ℕ → ℚ) (j : ℕ) : List ℕ := Id.run do
+def slowPath (C : Netlist.Circuit) (arr : Nat → Rat) (j : Nat) : List Nat := Id.run do
   let mut path := [j]
   let mut cur := j
   for _ in [0:C.gates.length] do
@@ -317,7 +266,7 @@ def slowPath (C : Netlist.Circuit) (arr : ℕ → ℚ) (j : ℕ) : List ℕ := I
   return path
 
 /-- A slow path in words, with the delay of each gate: `a → n3 (+12) → q (+20)`. -/
-def pathText (C : Netlist.Circuit) (arr : ℕ → ℚ) (netName : ℕ → String) (path : List ℕ) :
+def pathText (C : Netlist.Circuit) (arr : Nat → Rat) (netName : Nat → String) (path : List Nat) :
     String :=
   " → ".intercalate (path.zipIdx.map fun (n, k) =>
     if k = 0 || n < C.base then netName n
@@ -325,19 +274,19 @@ def pathText (C : Netlist.Circuit) (arr : ℕ → ℚ) (netName : ℕ → String
 
 /-- Check the timing of `C`, whose gates are those of `gs` in order. -/
 def verifyTiming (C : Netlist.Circuit) (gs : List LogicGateLit) (t : TimingLit)
-    (netName : ℕ → String) : Except String (VerifiedTiming C) := do
+    (netName : Nat → String) : Except String (VerifiedTiming C) := do
   for (nm, r) in [("period", t.period), ("setup", t.setup), ("clockToQ", t.clockToQ),
       ("inputDelay", t.inputDelay)] do
     checkVector s!"timing: {nm}" #[r] 1
   let delays ← gateDelaysOf gs (·.delay) (t.gateDelays.getD #[]) "delay"
-  let src (i : ℕ) : ℚ := if i < C.nIn then t.inputDelay.toRat else t.clockToQ.toRat
+  let src (i : Nat) : Rat := if i < C.nIn then t.inputDelay.toRat else t.clockToQ.toRat
   let D : Netlist.Circuit.Timing := ⟨src, fun k => delays.getD k 0⟩
   -- Arrival times, gate by gate.
-  let mut a : Array ℚ := (Array.range C.base).map src
+  let mut a : Array Rat := (Array.range C.base).map src
   for g in C.gates, k in [0:C.gates.length] do
     let m := g.2.foldl (fun acc j => max acc (a.getD j 0)) (a.getD (g.2.headD 0) 0)
     a := a.push (m + D.delay k)
-  let arr (i : ℕ) : ℚ := a.getD i 0
+  let arr (i : Nat) : Rat := a.getD i 0
   let period := t.period.toRat
   let setup := t.setup.toRat
   let worst := C.ffD.foldl (fun acc j => max acc (arr j)) 0
@@ -374,7 +323,7 @@ def logicOp? : String → Option Netlist.Op
   | _ => none
 
 /-- Read a string of `0` and `1` of length `len`. -/
-def bitsOf (what : String) (s : String) (len : ℕ) : Except String (List Bool) := do
+def bitsOf (what : String) (s : String) (len : Nat) : Except String (List Bool) := do
   let l := s.toList
   unless l.length = len do throw s!"{what}: \"{s}\" should have {len} digits"
   l.mapM fun ch =>
@@ -389,7 +338,7 @@ the order the circuit uses (as indices into `gates`). It refuses two drivers on 
 floating input, a wrong number of inputs on a gate, and a loop with no flip-flop. -/
 def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
     (ffs : Array FlipFlopLit) :
-    Except String (Netlist.Circuit × Array String × Array ℕ) := do
+    Except String (Netlist.Circuit × Array String × Array Nat) := do
   -- Drivers: the inputs, the flip-flops and the gates.
   let drivers : Array (String × String) :=
     inputs.map (fun s => (s, s!"input {s}")) ++ ffs.map (fun f => (f.q, f.id)) ++
@@ -423,17 +372,17 @@ def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
   -- Order the gates by depth (inputs and flip-flop outputs have depth 0; a gate is one deeper
   -- than its deepest driving gate), and in their listed order at the same depth. Each gate then
   -- reads only inputs, flip-flop outputs and gates placed before it. One pass (Kahn's method).
-  let mut gateOf : Std.HashMap String ℕ := {}
+  let mut gateOf : Std.HashMap String Nat := {}
   for g in gates, k in [0:gates.size] do gateOf := gateOf.insert g.output k
-  let mut readers : Array (Array ℕ) := Array.replicate gates.size #[]
-  let mut waiting : Array ℕ := Array.replicate gates.size 0
+  let mut readers : Array (Array Nat) := Array.replicate gates.size #[]
+  let mut waiting : Array Nat := Array.replicate gates.size 0
   for g in gates, k in [0:gates.size] do
     for s in g.inputs do
       if let some d := gateOf[s]? then
         readers := readers.modify d (·.push k)
         waiting := waiting.modify k (· + 1)
-  let mut depth : Array ℕ := Array.replicate gates.size 1
-  let mut queue : Array ℕ := (Array.range gates.size).filter (waiting[·]! = 0)
+  let mut depth : Array Nat := Array.replicate gates.size 1
+  let mut queue : Array Nat := (Array.range gates.size).filter (waiting[·]! = 0)
   let mut head := 0
   while h : head < queue.size do
     let k := queue[head]
@@ -449,12 +398,12 @@ def readNetlist (inputs outputs : Array String) (gates : Array LogicGateLit)
   let order := (Array.range gates.size).qsort fun a b =>
     depth[a]! < depth[b]! || (depth[a]! = depth[b]! && a < b)
   let mut known : Array String := inputs ++ ffs.map (·.q)
-  let mut num : Std.HashMap String ℕ := {}
+  let mut num : Std.HashMap String Nat := {}
   for s in known, i in [0:known.size] do num := num.insert s i
   for k in order do
     num := num.insert gates[k]!.output known.size
     known := known.push gates[k]!.output
-  let idx (s : String) : ℕ := num.getD s known.size
+  let idx (s : String) : Nat := num.getD s known.size
   let gs := order.toList.map fun k =>
     let g := gates[k]!
     (((logicOp? g.type).getD .buf), g.inputs.toList.map idx)
@@ -470,7 +419,7 @@ def sentenceList : List String → String
   | xs => s!"{", ".intercalate xs.dropLast} and {xs.getLast!}"
 
 /-- A net name split as a bit of a word: `a[3]` is bit 3 of `a`; other names are themselves. -/
-def splitBit (n : String) : String × Option ℕ :=
+def splitBit (n : String) : String × Option Nat :=
   match n.splitOn "[" with
   | [base, rest] =>
     if rest.endsWith "]" then
@@ -483,7 +432,7 @@ def splitBit (n : String) : String × Option ℕ :=
 /-- Input values in words, with the bits of a word put together as a number:
 `a = 12, b = 5, cin = 1`. -/
 def onesText (names : List String) (bits : List Bool) : String :=
-  let groups := (names.zip bits).foldl (fun (acc : List (String × ℕ × Bool)) (n, b) =>
+  let groups := (names.zip bits).foldl (fun (acc : List (String × Nat × Bool)) (n, b) =>
     let (base, idx) := splitBit n
     let add := match idx with
       | some i => if b then 2 ^ i else 0

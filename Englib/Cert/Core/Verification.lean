@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Verification.GridConvergence
+public import Englib.Core.Verification.GridConvergence.Defs
 
 /-!
 # Code and solution verification certificates (JSON)
@@ -83,62 +83,39 @@ structure OrderOfAccuracyLit where
 
 /-- The check on the two finest meshes: spacings `h_c > h_f > 0`, positive errors, and
 `p_f − tol ≤ p̂ ≤ p_f + tol` written as comparisons of fractions (`r = h_c / h_f`). -/
-def OrderCheck (hc hf ec ef pf tol : ℚ) : Prop :=
+def OrderCheck (hc hf ec ef pf tol : Rat) : Prop :=
   0 < hf ∧ hf < hc ∧ 0 < ef ∧ 0 < ec ∧ 0 ≤ tol ∧
     (hc / hf) ^ (pf - tol).num ≤ (ec / ef) ^ (pf - tol).den ∧
     (ec / ef) ^ (pf + tol).den ≤ (hc / hf) ^ (pf + tol).num
 
-instance (hc hf ec ef pf tol : ℚ) : Decidable (OrderCheck hc hf ec ef pf tol) := by
+instance (hc hf ec ef pf tol : Rat) : Decidable (OrderCheck hc hf ec ef pf tol) := by
   unfold OrderCheck; infer_instance
 
 /-- A verified `order-of-accuracy` certificate (the two finest meshes). -/
 structure VerifiedOrderOfAccuracy where
   /-- Coarse and fine spacing. -/
-  hc : ℚ
+  hc : Rat
   /-- Fine spacing. -/
-  hf : ℚ
+  hf : Rat
   /-- Coarse error. -/
-  ec : ℚ
+  ec : Rat
   /-- Fine error. -/
-  ef : ℚ
+  ef : Rat
   /-- Formal order. -/
-  pf : ℚ
+  pf : Rat
   /-- Tolerance. -/
-  tol : ℚ
+  tol : Rat
   /-- Number of meshes in the study. -/
-  levels : ℕ
+  levels : Nat
   /-- **Proof** of the check. -/
   ok : OrderCheck hc hf ec ef pf tol
 
-/-- **The observed order on the two finest meshes is within the tolerance of the formal order**:
-`p_f − tol ≤ ln (e_c / e_f) / ln (h_c / h_f) ≤ p_f + tol`, over the reals. -/
-theorem VerifiedOrderOfAccuracy.mem (V : VerifiedOrderOfAccuracy) :
-    ((V.pf - V.tol : ℚ) : ℝ) ≤ observedOrder ((V.hc / V.hf : ℚ) : ℝ) V.ec V.ef ∧
-      observedOrder ((V.hc / V.hf : ℚ) : ℝ) V.ec V.ef ≤ ((V.pf + V.tol : ℚ) : ℝ) := by
-  obtain ⟨hf, hfc, hef, hec, -, hlo, hhi⟩ := V.ok
-  have hr : (1 : ℝ) < ((V.hc / V.hf : ℚ) : ℝ) := by
-    have : (1 : ℚ) < V.hc / V.hf := (one_lt_div hf).2 hfc
-    exact_mod_cast this
-  have hc' : (0 : ℝ) < V.ec := by exact_mod_cast hec
-  have hf' : (0 : ℝ) < V.ef := by exact_mod_cast hef
-  constructor
-  · have key := le_observedOrder_iff hr hc' hf' (V.pf - V.tol).num (V.pf - V.tol).den_pos
-    have e : (((V.pf - V.tol : ℚ)) : ℝ) = ((V.pf - V.tol).num : ℝ) / (V.pf - V.tol).den := by
-      rw [← Rat.cast_intCast, ← Rat.cast_natCast, ← Rat.cast_div, Rat.num_div_den]
-    rw [e, key]
-    exact_mod_cast hlo
-  · have key := observedOrder_le_iff hr hc' hf' (V.pf + V.tol).num (V.pf + V.tol).den_pos
-    have e : (((V.pf + V.tol : ℚ)) : ℝ) = ((V.pf + V.tol).num : ℝ) / (V.pf + V.tol).den := by
-      rw [← Rat.cast_intCast, ← Rat.cast_natCast, ← Rat.cast_div, Rat.num_div_den]
-    rw [e, key]
-    exact_mod_cast hhi
-
 /-- A fraction in floating point, also when its numerator and denominator are huge (for messages
 only). -/
-def verificationFloat (q : ℚ) : Float := Float.ofInt ⌊q * 2 ^ 64⌋ / Float.ofNat (2 ^ 64)
+def verificationFloat (q : Rat) : Float := Float.ofInt (q * 2 ^ 64).floor / Float.ofNat (2 ^ 64)
 
 /-- The observed order of two meshes, in floating point (for messages only). -/
-def approxOrder (hc hf ec ef : ℚ) : Float :=
+def approxOrder (hc hf ec ef : Rat) : Float :=
   let f := verificationFloat
   Float.log (f ec / f ef) / Float.log (f hc / f hf)
 
@@ -216,21 +193,9 @@ structure GridConvergenceLit where
 /-- A verified `grid-convergence` certificate. -/
 inductive VerifiedGridConvergence where
   /-- Three meshes. -/
-  | three (r : ℚ) (pf : ℕ) (f₁ f₂ f₃ U : ℚ) (ok : GridConvergence.Check r pf f₁ f₂ f₃ U)
+  | three (r : Rat) (pf : Nat) (f₁ f₂ f₃ U : Rat) (ok : GridConvergence.CheckQ r pf f₁ f₂ f₃ U)
   /-- Two meshes. -/
-  | two (r : ℚ) (pf : ℕ) (f₁ f₂ U : ℚ) (ok : GridConvergence.TwoCheck r pf f₁ f₂ U)
-
-/-- **The claimed uncertainty is at least the grid convergence index** of Table 8.1
-(Eq. (8.78)), with the real logarithm, power and square root. -/
-theorem VerifiedGridConvergence.gci_le (V : VerifiedGridConvergence) :
-    match V with
-    | .three r pf f₁ f₂ f₃ U _ =>
-        GridConvergence.gci (GridConvergence.table81 r pf f₁ f₂ f₃).1 r
-          (GridConvergence.table81 r pf f₁ f₂ f₃).2 f₁ f₂ ≤ U
-    | .two r pf f₁ f₂ U _ => GridConvergence.gci (GridConvergence.fsOther : ℝ) r pf f₁ f₂ ≤ U := by
-  cases V with
-  | three r pf f₁ f₂ f₃ U ok => exact ok.gci_le
-  | two r pf f₁ f₂ U ok => exact ok.gci_le
+  | two (r : Rat) (pf : Nat) (f₁ f₂ U : Rat) (ok : GridConvergence.TwoCheckQ r pf f₁ f₂ U)
 
 /-- Validate a raw `grid-convergence` certificate. -/
 def verifyGridConvergence (cert : GridConvergenceLit) : Except String VerifiedGridConvergence := do
@@ -251,29 +216,29 @@ def verifyGridConvergence (cert : GridConvergenceLit) : Except String VerifiedGr
   unless 0 < pf do throw "formalOrder: must be at least 1"
   unless decide (0 ≤ U) do throw "uncertainty: must be nonnegative"
   if n = 2 then
-    if hok : GridConvergence.TwoCheck r pf f₁ f₂ U then pure (.two r pf f₁ f₂ U hok)
+    if hok : GridConvergence.TwoCheckQ r pf f₁ f₂ U then pure (.two r pf f₁ f₂ U hok)
     else
       throw s!"uncertainty: {showShort U} is below the GCI with two meshes, \
-        3 |f₂ − f₁| / (r^{pf} − 1) = {showShort (3 * |f₂ - f₁| / (r ^ pf - 1))} \
+        3 |f₂ − f₁| / (r^{pf} − 1) = {showShort (3 * (f₂ - f₁).abs / (r ^ pf - 1))} \
         (Oberkampf and Roy 2010, Section 8.6.2)"
   else
     let f₃ := (cert.solutions.getD 2 default).toRat
     unless f₂ ≠ f₁ do
       throw "solutions: the two finest results are equal, so no order can be observed; \
         Table 8.1 does not apply"
-    let R := GridConvergence.ratio f₁ f₂ f₃
+    let R := GridConvergence.ratioQ f₁ f₂ f₃
     unless decide (0 < R) do
       throw s!"solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = {showShort R} ≤ 0): \
         the observed order is undefined and Table 8.1 does not apply"
-    if hok : GridConvergence.Check r pf f₁ f₂ f₃ U then pure (.three r pf f₁ f₂ f₃ U hok)
+    if hok : GridConvergence.CheckQ r pf f₁ f₂ f₃ U then pure (.three r pf f₁ f₂ f₃ U hok)
     else
       let c := GridConvergence.caseOf r pf R
       let need : String := match c with
-        | .agree => showShort (c.fs * |f₂ - f₁| / (r ^ pf - 1))
-        | .formal => showShort (c.fs * |f₂ - f₁| / (r ^ pf - 1))
-        | .observed => showShort (c.fs * |f₂ - f₁| / (R - 1))
+        | .agree => showShort (c.fs * (f₂ - f₁).abs / (r ^ pf - 1))
+        | .formal => showShort (c.fs * (f₂ - f₁).abs / (r ^ pf - 1))
+        | .observed => showShort (c.fs * (f₂ - f₁).abs / (R - 1))
         | .half => s!"3 |f₂ − f₁| / (√r − 1) ≈ \
-            {showFloat3 (3 * verificationFloat |f₂ - f₁| / ((verificationFloat r).sqrt - 1))}"
+            {showFloat3 (3 * verificationFloat (f₂ - f₁).abs / ((verificationFloat r).sqrt - 1))}"
       throw s!"uncertainty: {showShort U} is below the GCI of Table 8.1, {need} \
         ({c.describe}, factor of safety {showShort c.fs})"
 
@@ -315,10 +280,11 @@ def checkGridConvergence : KindCheck := .simple fun contents => do
   let V ← verifyGridConvergenceJson contents
   let detail : String := match V with
     | .two r pf f₁ f₂ U _ =>
-        s!"  (two meshes: GCI = {showShort (3 * |f₂ - f₁| / (r ^ pf - 1))} ≤ U = {showShort U}, \
+        s!"  (two meshes: GCI = {showShort (3 * (f₂ - f₁).abs / (r ^ pf - 1))} ≤ U = \
+          {showShort U}, \
           factor of safety 3, formal order {pf}; "
     | .three r pf f₁ f₂ f₃ U _ =>
-        let R := GridConvergence.ratio f₁ f₂ f₃
+        let R := GridConvergence.ratioQ f₁ f₂ f₃
         let c := GridConvergence.caseOf r pf R
         let p := showFloat3 (Float.log (verificationFloat R) / Float.log (verificationFloat r))
         let ext : String := match c with

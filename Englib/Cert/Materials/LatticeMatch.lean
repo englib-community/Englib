@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Vegard
+public import Englib.Materials.Vegard.Defs
 
 /-!
 # Lattice match certificates (JSON)
@@ -59,33 +59,26 @@ structure LatticeMatchLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: `0 ≤ x ≤ 1` and `|(1 − x) a_A + x a_B − a| ≤ tol`. -/
-def LatticeMatchCheck (aA aB x a tol : ℚ) : Prop :=
-  0 ≤ x ∧ x ≤ 1 ∧ |Vegard.lattice aA aB x - a| ≤ tol
+def LatticeMatchCheck (aA aB x a tol : Rat) : Prop :=
+  0 ≤ x ∧ x ≤ 1 ∧ (Vegard.latticeQ aA aB x - a).abs ≤ tol
 
-instance (aA aB x a tol : ℚ) : Decidable (LatticeMatchCheck aA aB x a tol) := by
+instance (aA aB x a tol : Rat) : Decidable (LatticeMatchCheck aA aB x a tol) := by
   unfold LatticeMatchCheck; infer_instance
 
 /-- A verified `lattice-match` certificate. -/
 structure VerifiedLatticeMatch where
   /-- Lattice constant of compound A. -/
-  aA : ℚ
+  aA : Rat
   /-- Lattice constant of compound B. -/
-  aB : ℚ
+  aB : Rat
   /-- Share `x` of compound B. -/
-  x : ℚ
+  x : Rat
   /-- Lattice constant of the substrate. -/
-  a : ℚ
+  a : Rat
   /-- Largest mismatch claimed. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
   ok : LatticeMatchCheck aA aB x a tol
-
-/-- **The alloy matches the substrate within the tolerance**, and its lattice constant lies between
-those of the two compounds. -/
-theorem VerifiedLatticeMatch.matches (V : VerifiedLatticeMatch) (h : V.aA ≤ V.aB) :
-    |Vegard.lattice V.aA V.aB V.x - V.a| ≤ V.tol ∧
-      V.aA ≤ Vegard.lattice V.aA V.aB V.x ∧ Vegard.lattice V.aA V.aB V.x ≤ V.aB :=
-  ⟨V.ok.2.2, Vegard.lattice_mem h V.ok.1 V.ok.2.1⟩
 
 /-- Validate a raw `lattice-match` certificate. -/
 def verifyLatticeMatch (cert : LatticeMatchLit) : Except String VerifiedLatticeMatch := do
@@ -102,11 +95,11 @@ def verifyLatticeMatch (cert : LatticeMatchLit) : Except String VerifiedLatticeM
     pure ⟨aA, aB, x, a, tol, hok⟩
   else
     unless decide (0 ≤ x ∧ x ≤ 1) do throw "composition: must be between 0 and 1"
-    let got := Vegard.lattice aA aB x
+    let got := Vegard.latticeQ aA aB x
     let need := if aB = aA then "" else
-      s!" The composition {showShort (Vegard.matching aA aB a)} matches exactly"
+      s!" The composition {showShort (Vegard.matchingQ aA aB a)} matches exactly"
     throw s!"lattice: {showShort got}, off the substrate's {showShort a} by \
-      {showShort |got - a|}, more than {showShort tol}.{need}"
+      {showShort (got - a).abs}, more than {showShort tol}.{need}"
 
 /-- Parse a JSON string and `verifyLatticeMatch` it. -/
 def verifyLatticeMatchJson (s : String) : Except String VerifiedLatticeMatch := do
@@ -129,7 +122,7 @@ open Englib.Run Englib.Cert
 def checkLatticeMatch : KindCheck := .simple fun contents => do
   let V ← verifyLatticeMatchJson contents
   pure ("matched",
-    s!"  (lattice {showShort (Vegard.lattice V.aA V.aB V.x)}; ",
+    s!"  (lattice {showShort (Vegard.latticeQ V.aA V.aB V.x)}; ",
     ["Vegard's law: real alloys bow away from the straight line",
       "lattice constants at the growth temperature, or thermal mismatch checked apart"])
 

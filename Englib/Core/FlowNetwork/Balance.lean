@@ -8,6 +8,7 @@ module
 public import Englib.Core.FlowNetwork.Balance.Defs
 public import Englib.Core.Graph
 public import Englib.Core.FlowNetwork
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Rat.BigOperators
 
@@ -105,6 +106,22 @@ it can pass at least its relief load. -/
 def reliefOk : Bool :=
   (List.finRange N.n).all fun v =>
     !N.vessel v || ((List.finRange N.n).any (N.serves v) && decide (N.load v ≤ N.available v))
+
+/-- The checker's `availableQ` (over `ℚ`, in `Defs`, written by hand) is `available`. -/
+theorem availableQ_eq (v : Fin N.n) : N.availableQ v = N.available v := by
+  simp only [availableQ, available, Fin.sum_ofFn, Finset.sum_filter]
+
+/-- The checker's `flowOkQ` (in `Defs`, written by hand) is `flowOk`. -/
+theorem flowOkQ_eq : N.flowOkQ = N.flowOk := by
+  have e : N.g.conservesBQ N.q N.s = decide (N.g.Conserves N.q N.s) := by
+    rw [FinGraph.conservesBQ_eq]
+    exact Bool.eq_iff_iff.2 (by simp [FinGraph.conservesB_iff])
+  simp only [flowOkQ, flowOk, e]
+  congr
+
+/-- The checker's `reliefOkQ` (in `Defs`, written by hand) is `reliefOk`. -/
+theorem reliefOkQ_eq : N.reliefOkQ = N.reliefOk := by
+  simp only [reliefOkQ, reliefOk, availableQ_eq]
 
 variable {N}
 

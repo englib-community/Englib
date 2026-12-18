@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Uncertainty
+public import Englib.Core.Uncertainty.Defs
 
 /-!
 # Tolerance certificates (JSON)
@@ -37,7 +37,7 @@ certificate, JSON, tolerance
 
 @[expose] public section
 
-open Englib.Run Finset
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -66,24 +66,18 @@ structure ToleranceLit where
 /-- A verified tolerance certificate. -/
 structure VerifiedTolerance where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- The parts. -/
   stack : Uncertainty.Stack n
   /-- **Proof** of the check. -/
-  ok : stack.Check
-
-/-- **The sum is within its limits.** -/
-theorem VerifiedTolerance.mem (V : VerifiedTolerance) {x : Fin V.n → ℝ}
-    (hx : ∀ i, |x i - V.stack.nominal i| ≤ V.stack.tolerance i) :
-    (V.stack.low : ℝ) ≤ ∑ i, (V.stack.weight i : ℝ) * x i ∧
-      ∑ i, (V.stack.weight i : ℝ) * x i ≤ V.stack.high := Uncertainty.Stack.mem V.ok hx
+  ok : stack.CheckQ
 
 /-- What would make a tolerance stack pass, computed exactly: the part whose tolerance to
 tighten (the one that adds the most), the share to which every tolerance would have to shrink,
 and the shift of the nominal sum that would centre it between the limits. -/
-def toleranceFixes (w nom tol : List ℚ) (low high : ℚ) : String :=
+def toleranceFixes (w nom tol : List Rat) (low high : Rat) : String :=
   let mid := (List.zipWith (· * ·) w nom).sum
-  let worst := (List.zipWith (fun a t => |a| * t) w tol).sum
+  let worst := (List.zipWith (fun a t => a.abs * t) w tol).sum
   let centre := (low + high) / 2
   let allowed := min (high - mid) (mid - low)
   if allowed < 0 then
@@ -92,14 +86,14 @@ def toleranceFixes (w nom tol : List ℚ) (low high : ℚ) : String :=
       limits"
   else
     let need := worst - allowed
-    let parts := (List.zipWith (fun a t => |a| * t) w tol).zipIdx
+    let parts := (List.zipWith (fun a t => a.abs * t) w tol).zipIdx
     let (big, i) := parts.foldl (fun b p => if b.1 < p.1 then p else b) (0, 0)
-    let wi := |w.getD i 1|
+    let wi := (w.getD i 1).abs
     let ti := tol.getD i 0
     let one := if need < big && 0 < wi then
         [s!"tighten part {i + 1} from ±{showShort ti} to ±{showShort (ti - need / wi)}"]
       else []
-    let pct := ((allowed / worst * 1000).floor : ℚ) / 10
+    let pct := ((allowed / worst * 1000).floor : Rat) / 10
     let all := if 0 < worst then [s!"tighten every tolerance to {showShort pct}% of what it is \
       now"] else []
     let shift := if 2 * worst ≤ high - low && mid ≠ centre then
@@ -119,14 +113,14 @@ def verifyTolerance (c : ToleranceLit) : Except String VerifiedTolerance := do
   let t : Uncertainty.Stack c.parts.size := ⟨fun i => c.parts[i].weight.toRat,
     fun i => c.parts[i].nominal.toRat, fun i => c.parts[i].tolerance.toRat, c.low.toRat,
     c.high.toRat⟩
-  if h : t.Check then pure ⟨_, t, h⟩
+  if h : t.CheckQ then pure ⟨_, t, h⟩
   else
     unless decide (∀ i, 0 ≤ t.tolerance i) do throw "parts: a tolerance is negative"
     let w := c.parts.toList.map (·.weight.toRat)
     let nom := c.parts.toList.map (·.nominal.toRat)
     let tol := c.parts.toList.map (·.tolerance.toRat)
-    throw (s!"the sum can be anywhere from {showShort (t.middle - t.worst)} to " ++
-      s!"{showShort (t.middle + t.worst)}, beyond the limits {showShort t.low} and " ++
+    throw (s!"the sum can be anywhere from {showShort (t.middleQ - t.worstQ)} to " ++
+      s!"{showShort (t.middleQ + t.worstQ)}, beyond the limits {showShort t.low} and " ++
       s!"{showShort t.high}.{toleranceFixes w nom tol t.low t.high}")
 
 /-- Parse a JSON string and `verifyTolerance` it. -/

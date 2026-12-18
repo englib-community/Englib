@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Manufacturing.DimensionChain.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -91,6 +92,10 @@ def Sat {K : Type*} [CommRing K] (v : ℕ → K) (q : ℕ → K) : Prop :=
 /-- The position of feature `k` from the values `v` of the dimensions (the datum at 0). -/
 def pos {K : Type*} [CommRing K] (v : ℕ → K) (k : ℕ) : K :=
   ∑ j ∈ Finset.range (C.n - 1), (C.coef k j : K) * v j
+
+/-- The checker's `posQ` (over `ℚ`, in `Defs`, written by hand) is `pos`. -/
+theorem posQ_eq (v : ℕ → ℚ) (k : ℕ) : C.posQ v k = C.pos v k := by
+  rw [posQ, pos, Finset.sum_range, Fin.sum_ofFn]
 
 variable {C}
 
@@ -198,6 +203,14 @@ def lowGap (a b : ℕ) : ℚ := ∑ j ∈ Finset.range (C.n - 1),
 /-- **The largest distance** from feature `a` to feature `b`. -/
 def highGap (a b : ℕ) : ℚ := ∑ j ∈ Finset.range (C.n - 1),
   highTerm (C.coef b j - C.coef a j) ((C.dim j).nom + (C.dim j).lo) ((C.dim j).nom + (C.dim j).hi)
+
+/-- The checker's `lowGapQ` (over `ℚ`, in `Defs`, written by hand) is `lowGap`. -/
+theorem lowGapQ_eq (a b : ℕ) : C.lowGapQ a b = C.lowGap a b := by
+  rw [lowGapQ, lowGap, Finset.sum_range, Fin.sum_ofFn]
+
+/-- The checker's `highGapQ` (over `ℚ`, in `Defs`, written by hand) is `highGap`. -/
+theorem highGapQ_eq (a b : ℕ) : C.highGapQ a b = C.highGap a b := by
+  rw [highGapQ, highGap, Finset.sum_range, Fin.sum_ofFn]
 
 /-- Every dimension lies within its tolerance: `nom + lo ≤ v i ≤ nom + hi`. -/
 def InTol {K : Type*} [Field K] [LinearOrder K] (v : ℕ → K) : Prop :=

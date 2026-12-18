@@ -94,6 +94,25 @@ def serves (v r : Fin N.n) : Bool := N.vents r && down N.open v r
 
 variable {N}
 
+/-- Relief capacity available to vessel `v`. Over `Rat`, the model's `available`
+(`availableQ_eq`); written by hand. -/
+def availableQ (v : Fin N.n) : Rat :=
+  (List.ofFn fun r => if N.serves v r = true then N.capacity r else 0).sum
+
+/-- The flow checks, with the fast balance check. The model's `flowOk` (`flowOkQ_eq`); written
+by hand. -/
+def flowOkQ : Bool :=
+  N.g.conservesBQ N.q N.s &&
+    (List.finRange N.g.numEdges).all fun j =>
+      decide (0 ≤ N.q j) && match N.cap j with
+        | some c => decide (N.q j ≤ c)
+        | none => true
+
+/-- The relief check. The model's `reliefOk` (`reliefOkQ_eq`); written by hand. -/
+def reliefOkQ : Bool :=
+  (List.finRange N.n).all fun v =>
+    !N.vessel v || ((List.finRange N.n).any (N.serves v) && decide (N.load v ≤ N.availableQ v))
+
 end Net
 
 end FlowBalance

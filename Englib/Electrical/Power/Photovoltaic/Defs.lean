@@ -26,6 +26,10 @@ namespace Photovoltaic
 negative for silicon. -/
 def voc (Voc β Tref T : Rat) : Rat := Voc * (1 + β * (T - Tref))
 
+/-- Most modules in one string, `⌊Vmax / v⌋`, as core Lean computes it. Over `Rat`, the model's
+`maxSeries` (`maxSeriesQ_eq`); written by hand. -/
+def maxSeriesQ (Vmax v : Rat) : Nat := (Vmax / v).floor.toNat
+
 end Photovoltaic
 
 end Englib

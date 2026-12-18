@@ -90,6 +90,30 @@ def TwoCheckQ (r : Rat) (pf : Nat) (f₁ f₂ U : Rat) : Prop :=
 instance (r : Rat) (pf : Nat) (f₁ f₂ U : Rat) : Decidable (TwoCheckQ r pf f₁ f₂ U) := by
   unfold TwoCheckQ; infer_instance
 
+/-- The ratio `R = (f₃ − f₂) / (f₂ − f₁)`. Over `Rat`, the model's `ratio` (`ratioQ_eq`);
+written by hand. -/
+def ratioQ (f₁ f₂ f₃ : Rat) : Rat := (f₃ - f₂) / (f₂ - f₁)
+
+/-- That `U` is at least the GCI, for a case. Over `Rat`, the model's `Case.Bound`
+(`Case.BoundQ_eq`); written by hand. -/
+def Case.BoundQ (c : Case) (r : Rat) (pf : Nat) (R Δ U : Rat) : Prop :=
+  match c with
+  | .agree | .formal => c.fs * Δ.abs ≤ U * (r ^ pf - 1)
+  | .observed => c.fs * Δ.abs ≤ U * (R - 1)
+  | .half => (U + c.fs * Δ.abs) ^ 2 ≤ U ^ 2 * r
+
+instance (c : Case) (r : Rat) (pf : Nat) (R Δ U : Rat) : Decidable (c.BoundQ r pf R Δ U) := by
+  cases c <;> unfold Case.BoundQ <;> infer_instance
+
+/-- The check with three meshes. Over `Rat`, the model's `Check` (`CheckQ_eq`); written by
+hand. -/
+def CheckQ (r : Rat) (pf : Nat) (f₁ f₂ f₃ U : Rat) : Prop :=
+  1 < r ∧ 0 < pf ∧ f₂ ≠ f₁ ∧ 0 < ratioQ f₁ f₂ f₃ ∧ 0 ≤ U ∧
+    (caseOf r pf (ratioQ f₁ f₂ f₃)).BoundQ r pf (ratioQ f₁ f₂ f₃) (f₂ - f₁) U
+
+instance (r : Rat) (pf : Nat) (f₁ f₂ f₃ U : Rat) : Decidable (CheckQ r pf f₁ f₂ f₃ U) := by
+  unfold CheckQ; infer_instance
+
 end GridConvergence
 
 end Verification

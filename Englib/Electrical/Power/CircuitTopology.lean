@@ -141,6 +141,88 @@ def ratingOk : Bool :=
       | some d => decide (N.devRating d ≤ N.rating k)
       | none => true)
 
+/-- `ratingOk` is `ratingOkWith` of `flow`. -/
+theorem ratingOk_eq_with : N.ratingOk = N.ratingOkWith N.flow := rfl
+
+/-- The nodes fed from `k` numbered `i` or more. -/
+private theorem filter_children_succ {k i : ℕ} (hi : i ∉ N.children k) :
+    (N.children k).filter (i ≤ ·) = (N.children k).filter (i + 1 ≤ ·) :=
+  Finset.filter_congr fun c hc => by
+    have : c ≠ i := fun h => hi (h ▸ hc)
+    omega
+
+/-- `flowPass` ends with each node's `flow`, when it starts from each node's design current plus
+the flows of the nodes it feeds numbered `i` or more. -/
+theorem flowPass_spec (i : ℕ) (acc : Array ℚ) (hi : i ≤ N.n) (hs : acc.size = N.n)
+    (h : ∀ k < N.n, acc[k]?.getD 0 = N.L k + ∑ c ∈ (N.children k).filter (i ≤ ·), N.flow c) :
+    ∀ k < N.n, (N.flowPass i acc)[k]?.getD 0 = N.flow k := by
+  induction i generalizing acc with
+  | zero =>
+    intro k hk
+    rw [flowPass, h k hk, N.flow_eq k]
+    simp
+  | succ i ih =>
+    rw [flowPass]
+    have hin : ∀ k, i ∈ N.children k ↔ N.par i = k ∧ N.src i = false ∧ k < i := by
+      intro k
+      simp only [children, Finset.mem_filter, Finset.mem_range]
+      exact ⟨fun ⟨_, h2, h3, h4⟩ => ⟨h3, h4, h2⟩, fun ⟨h1, h2, h3⟩ => ⟨by omega, h3, h1, h2⟩⟩
+    have hfi : acc[i]?.getD 0 = N.flow i := by
+      rw [h i (by omega), N.flow_eq i]
+      congr 1
+      refine Finset.sum_congr (Finset.filter_true_of_mem fun c hc => ?_) fun _ _ => rfl
+      simp only [children, Finset.mem_filter, Finset.mem_range] at hc
+      omega
+    refine ih _ (by omega) ?_ fun k hk => ?_
+    · unfold flowStep; split <;> simp [hs]
+    unfold flowStep
+    split
+    · next hc =>
+      rw [Array.getElem?_modify]
+      by_cases hk' : N.par i = k
+      · have hm : i ∈ N.children k := (hin k).2 ⟨hk', hc.1, by omega⟩
+        have hsplit : (N.children k).filter (i ≤ ·) =
+            insert i ((N.children k).filter (i + 1 ≤ ·)) := by
+          ext c
+          simp only [Finset.mem_filter, Finset.mem_insert]
+          constructor
+          · rintro ⟨h1, h2⟩
+            rcases Nat.eq_or_lt_of_le h2 with h3 | h3
+            · exact Or.inl h3.symm
+            · exact Or.inr ⟨h1, h3⟩
+          · rintro (rfl | ⟨h1, h2⟩)
+            · exact ⟨hm, le_rfl⟩
+            · exact ⟨h1, by omega⟩
+        have hk2 : k < acc.size := hs ▸ hk
+        have hk3 := h k hk
+        rw [Array.getElem?_eq_getElem hk2, Option.getD_some] at hk3
+        simp only [hk', ↓reduceIte]
+        rw [Array.getElem?_eq_getElem hk2, Option.map_some, Option.getD_some, hsplit,
+          Finset.sum_insert (by simp), hfi, hk3]
+        ring
+      · simp only [hk', ↓reduceIte]
+        rw [h k hk, N.filter_children_succ (i := i) fun hm => hk' ((hin k).1 hm).1]
+    · next hc =>
+      have hni : i ∉ N.children k := fun hm => by
+        obtain ⟨h1, h2, h3⟩ := (hin k).1 hm
+        exact hc ⟨h2, by omega⟩
+      rw [h k hk, N.filter_children_succ (i := i) hni]
+
+/-- **`flowArray` holds each node's `flow`.** -/
+theorem flowArray_spec {k : ℕ} (hk : k < N.n) : N.flowArray[k]?.getD 0 = N.flow k := by
+  refine N.flowPass_spec N.n _ le_rfl (by simp) (fun k hk => ?_) k hk
+  rw [Finset.filter_false_of_mem fun c hc => ?_]
+  · simp [hk]
+  · simp only [children, Finset.mem_filter, Finset.mem_range] at hc
+    omega
+
+/-- The checker's `ratingOkQ` (over `ℚ`, in `Defs`, written by hand) is `ratingOk`. -/
+theorem ratingOkQ_eq : N.ratingOkQ = N.ratingOk := by
+  rw [ratingOk_eq_with, ratingOkQ]
+  rw [Bool.eq_iff_iff]
+  simp only [ratingOkWith, List.all_eq_true, List.mem_range]
+  exact forall_congr' fun k => imp_congr_right fun hk => by simp only [N.flowArray_spec hk]
+
 variable {N}
 
 /-- What `guard` finds is a protective device, upstream: following the cables from `k` towards

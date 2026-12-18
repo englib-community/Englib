@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.ToolRoom
+public import Englib.Practice.ToolRoom.Defs
 public import Std.Data.HashMap
 
 /-!
@@ -99,28 +99,25 @@ structure ToolRoomLit where
 /-- A verified tool-room certificate. -/
 structure VerifiedToolRoom where
   /-- Number of bolts. -/
-  n : ℕ
+  n : Nat
   /-- The bolts with their tools. -/
   sites : Fin n → ToolRoom.Site
   /-- The obstacles, sorted along `x`. -/
   obs : Array ToolRoom.Obstacle
-  /-- **Proof**: every bolt has room. -/
-  ok : ToolRoom.Clear sites obs
+  /-- **Proof**: every bolt has room (`ToolRoom.fastCheck_clear`). -/
+  ok : ∃ rmax lo hi, ToolRoom.FastCheck sites obs rmax lo hi
   /-- The report. -/
   text : String
 
-/-- **Every bolt has room for its tool.** -/
-theorem VerifiedToolRoom.room (V : VerifiedToolRoom) : ToolRoom.Clear V.sites V.obs := V.ok
-
 /-- Decimal places of the distances shown. -/
-def roomDigits : ℕ := 2
+def roomDigits : Nat := 2
 
 /-- A fraction at most `√q` (for `q ≥ 0`), to `roomDigits` places. -/
-def sqrtLo (q : ℚ) : ℚ :=
-  (Nat.sqrt (q * 10 ^ (2 * roomDigits)).floor.toNat : ℚ) / 10 ^ roomDigits
+def sqrtLo (q : Rat) : Rat :=
+  (Nat.sqrt (q * 10 ^ (2 * roomDigits)).floor.toNat : Rat) / 10 ^ roomDigits
 
 /-- The number of leading entries of a sorted array that pass `p` (true, then false). -/
-def countPrefix (a : Array ℚ) (p : ℚ → Bool) : ℕ := Id.run do
+def countPrefix (a : Array Rat) (p : Rat → Bool) : Nat := Id.run do
   let mut lo := 0
   let mut hi := a.size
   for _ in [0:64] do
@@ -130,14 +127,14 @@ def countPrefix (a : Array ℚ) (p : ℚ → Bool) : ℕ := Id.run do
   return lo
 
 /-- How many problems a refusal lists at most. -/
-def roomShown : ℕ := 5
+def roomShown : Nat := 5
 
 /-- Validate a raw `tool-room` certificate. -/
 def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
   unless c.kind = "tool-room" do throw s!"kind: expected \"tool-room\", got \"{c.kind}\""
   let n := c.fasteners.size
   if n = 0 then throw "fasteners: none given"
-  let mut tools : Std.HashMap String (ℚ × ℚ) := {}
+  let mut tools : Std.HashMap String (Rat × Rat) := {}
   for t in c.tools do
     checkVector t.name #[t.radius, t.length] 2
     unless 0 ≤ t.radius.toRat do throw s!"{t.name}: the radius cannot be negative"
@@ -164,7 +161,7 @@ def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
     max lo (countPrefix xs fun x => decide (x < s.x + (s.r + rmax)))
   -- the problems, for a refusal
   let mut bad : Array String := #[]
-  let mut tight : Option (ℚ × String) := none
+  let mut tight : Option (Rat × String) := none
   for i in List.range n do
     let s := sitesA.getD i default
     let f := c.fasteners.getD i default
@@ -187,13 +184,13 @@ def verifyToolRoom (c : ToolRoomLit) : Except String VerifiedToolRoom := do
     throw s!"no room for the tool: {"; ".intercalate (bad.toList.take roomShown)}{more}. Fix: \
       move the bolt or the obstacle apart by that much, or use a slimmer or shorter tool"
   let sites : Fin n → ToolRoom.Site := fun i => sitesA.getD i default
-  let lo : Fin n → ℕ := fun i => loA.getD i 0
-  let hi : Fin n → ℕ := fun i => hiA.getD i 0
+  let lo : Fin n → Nat := fun i => loA.getD i 0
+  let hi : Fin n → Nat := fun i => hiA.getD i 0
   if h : ToolRoom.FastCheck sites obs rmax lo hi then
     let t := match tight with
       | some (_, txt) => s!"; least room: {txt}"
       | none => "; no obstacle within reach"
-    pure ⟨n, sites, obs, ToolRoom.fastCheck_clear h,
+    pure ⟨n, sites, obs, ⟨rmax, lo, hi, h⟩,
       s!"{n} bolts, each with room for its tool{t}"⟩
   else throw "tool-room: the check does not close (a problem in the checker: please report)"
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.MixUps
+public import Englib.Practice.MixUps.Defs
 public import Std.Data.HashMap
 
 /-!
@@ -78,7 +78,7 @@ structure MixUpsLit where
 /-- A verified mix-ups certificate. -/
 structure VerifiedMixUps where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- Fit keys. -/
   key : Fin n → String
   /-- Which way round. -/
@@ -86,25 +86,14 @@ structure VerifiedMixUps where
   /-- The zones. -/
   zones : Array (Array (Fin n))
   /-- The part each fit key names, in each zone. -/
-  rep : ℕ → String → Fin n
+  rep : Nat → String → Fin n
   /-- **Proof** of the check. -/
   ok : MixUps.Check key way zones rep
   /-- The report. -/
   text : String
 
-/-- **In a zone, two parts with the same fit are the same part.** -/
-theorem VerifiedMixUps.no_swap (V : VerifiedMixUps) {z : ℕ} (hz : z < V.zones.size)
-    {a b : Fin V.n} (ha : a ∈ V.zones.getD z #[]) (hb : b ∈ V.zones.getD z #[])
-    (hab : V.key a = V.key b) : a = b :=
-  MixUps.no_swap V.ok hz ha hb hab
-
-/-- **Every part works either way round or fits one way only.** -/
-theorem VerifiedMixUps.right_way (V : VerifiedMixUps) (a : Fin V.n) :
-    V.way a = .any ∨ V.way a = .keyed :=
-  MixUps.right_way V.ok a
-
 /-- How many problems a refusal lists at most. -/
-def mixShown : ℕ := 5
+def mixShown : Nat := 5
 
 /-- Validate a raw `mix-ups` certificate. -/
 def verifyMixUps (c : MixUpsLit) : Except String VerifiedMixUps := do
@@ -112,8 +101,8 @@ def verifyMixUps (c : MixUpsLit) : Except String VerifiedMixUps := do
   let n := c.parts.size
   if hn : n = 0 then throw "parts: none given"
   else
-  let toFin (i : ℕ) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
-  let mut index : Std.HashMap String ℕ := {}
+  let toFin (i : Nat) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
+  let mut index : Std.HashMap String Nat := {}
   let mut ways : Array MixUps.Way := #[]
   let mut bad : Array String := #[]
   for p in c.parts do
@@ -128,20 +117,20 @@ def verifyMixUps (c : MixUpsLit) : Except String VerifiedMixUps := do
         but nothing stops it. Fix: add a key, a pin or a shape that fits one way only"
     | w => throw s!"part \"{p.name}\": way must be \"any\", \"keyed\" or \"unkeyed\", not \"{w}\""
   let zonesLit : Array MixZoneLit := c.zones.getD #[⟨"the assembly", c.parts.map (·.name)⟩]
-  let mut zones : Array (Array ℕ) := #[]
+  let mut zones : Array (Array Nat) := #[]
   for z in zonesLit do
-    let mut row : Array ℕ := #[]
+    let mut row : Array Nat := #[]
     for nm in z.parts do
       let some i := index.get? nm
         | throw s!"zone \"{z.name}\": there is no part \"{nm}\" in \"parts\""
       row := row.push i
     zones := zones.push row
   -- in each zone, the part each fit key names; parts that share a key are reported
-  let fitOf (i : ℕ) : String := (c.parts.getD i default).fit
-  let nameOf (i : ℕ) : String := (c.parts.getD i default).name
-  let mut reps : Array (Std.HashMap String ℕ) := #[]
+  let fitOf (i : Nat) : String := (c.parts.getD i default).fit
+  let nameOf (i : Nat) : String := (c.parts.getD i default).name
+  let mut reps : Array (Std.HashMap String Nat) := #[]
   for row in zones, z in zonesLit do
-    let mut m : Std.HashMap String ℕ := {}
+    let mut m : Std.HashMap String Nat := {}
     for i in row do
       match m.get? (fitOf i) with
       | some j =>
@@ -157,7 +146,7 @@ def verifyMixUps (c : MixUpsLit) : Except String VerifiedMixUps := do
   let key : Fin n → String := fun i => fitOf i
   let way : Fin n → MixUps.Way := fun i => ways.getD i .any
   let zs : Array (Array (Fin n)) := zones.map (·.map toFin)
-  let rep : ℕ → String → Fin n := fun z k => toFin (((reps.getD z {}).get? k).getD 0)
+  let rep : Nat → String → Fin n := fun z k => toFin (((reps.getD z {}).get? k).getD 0)
   if h : MixUps.Check key way zs rep then
     let zText := if zonesLit.size = 1 then "" else s!" in {zonesLit.size} zones"
     pure ⟨n, key, way, zs, rep, h, s!"{n} parts{zText}: none fits another's place, and none \

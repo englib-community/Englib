@@ -6,9 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Levelling
-public import Englib.Core.Elementary.Sqrt
-public import Mathlib.Data.Rat.BigOperators
+public import Englib.Geomatic.Levelling.Defs
+public import Englib.Core.Elementary.Sqrt.Defs
 
 /-!
 # Levelling loop certificates (JSON)
@@ -62,41 +61,25 @@ structure LevellingLit where
 
 /-- The check: lengths not negative, a positive total, a coefficient not negative, and the
 misclosure squared at most `c² L`. -/
-def LevellingCheck {n : ℕ} (d l : Fin n → ℚ) (c : ℚ) : Prop :=
-  (∀ i, 0 ≤ l i) ∧ 0 < ∑ i, l i ∧ 0 ≤ c ∧ Levelling.misclosure d ^ 2 ≤ c ^ 2 * ∑ i, l i
+def LevellingCheck {n : Nat} (d l : Fin n → Rat) (c : Rat) : Prop :=
+  (∀ i, 0 ≤ l i) ∧ 0 < (List.ofFn l).sum ∧ 0 ≤ c ∧
+    Levelling.misclosureQ d ^ 2 ≤ c ^ 2 * (List.ofFn l).sum
 
-instance {n : ℕ} (d l : Fin n → ℚ) (c : ℚ) : Decidable (LevellingCheck d l c) := by
+instance {n : Nat} (d l : Fin n → Rat) (c : Rat) : Decidable (LevellingCheck d l c) := by
   unfold LevellingCheck; infer_instance
 
 /-- A verified `levelling-loop` certificate. -/
 structure VerifiedLevelling where
   /-- Number of legs. -/
-  n : ℕ
+  n : Nat
   /-- Steps (m). -/
-  d : Fin n → ℚ
+  d : Fin n → Rat
   /-- Lengths (km). -/
-  l : Fin n → ℚ
+  l : Fin n → Rat
   /-- Coefficient (m per √km). -/
-  c : ℚ
+  c : Rat
   /-- **Proof** of the check. -/
   ok : LevellingCheck d l c
-
-/-- **The misclosure is at most `c √L`.** -/
-theorem VerifiedLevelling.misclosure_le (V : VerifiedLevelling) :
-    |((Levelling.misclosure V.d : ℚ) : ℝ)| ≤ V.c * Real.sqrt (∑ i, (V.l i : ℝ)) := by
-  obtain ⟨-, hL, hc, h⟩ := V.ok
-  have hc' : (0 : ℝ) ≤ V.c := by exact_mod_cast hc
-  have hsum : ((∑ i, V.l i : ℚ) : ℝ) = ∑ i, (V.l i : ℝ) := Rat.cast_sum _ _
-  have h' : ((Levelling.misclosure V.d : ℚ) : ℝ) ^ 2 ≤ (V.c : ℝ) ^ 2 * ∑ i, (V.l i : ℝ) := by
-    rw [← hsum]; exact_mod_cast h
-  have hL' : (0 : ℝ) ≤ ∑ i, (V.l i : ℝ) := by rw [← hsum]; exact_mod_cast hL.le
-  rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq hc', ← Real.sqrt_mul (sq_nonneg _)]
-  exact Real.sqrt_le_sqrt h'
-
-/-- **The steps corrected in proportion to the lengths close exactly.** -/
-theorem VerifiedLevelling.adjusted_closes (V : VerifiedLevelling) :
-    Levelling.misclosure (Levelling.adjusted V.d V.l) = 0 :=
-  Levelling.adjusted_closes V.d V.l V.ok.2.1.ne'
 
 /-- Validate a raw `levelling-loop` certificate. -/
 def verifyLevelling (c : LevellingLit) : Except String VerifiedLevelling := do
@@ -107,17 +90,17 @@ def verifyLevelling (c : LevellingLit) : Except String VerifiedLevelling := do
   checkVector "steps" c.steps n
   checkVector "lengths" c.lengths n
   checkVector "coefficient" #[c.coefficient] 1
-  let d : Fin n → ℚ := fun i => vecEntry c.steps i
-  let l : Fin n → ℚ := fun i => vecEntry c.lengths i
+  let d : Fin n → Rat := fun i => vecEntry c.steps i
+  let l : Fin n → Rat := fun i => vecEntry c.lengths i
   let k := c.coefficient.toRat
   if h : LevellingCheck d l k then pure ⟨n, d, l, k, h⟩
   else
     unless decide (∀ i, 0 ≤ l i) do throw "lengths: a length is negative"
-    let L := ∑ i, l i
+    let L := (List.ofFn l).sum
     unless decide (0 < L) do throw "lengths: the loop has no length"
     unless decide (0 ≤ k) do throw "coefficient: must not be negative"
-    let m := Levelling.misclosure d
-    throw s!"misclosure: the loop misses closing by {showShort (|m| * 1000)} mm, more than the \
+    let m := Levelling.misclosureQ d
+    throw s!"misclosure: the loop misses closing by {showShort (m.abs * 1000)} mm, more than the \
       tolerance of {showShort (k * 1000)} mm × √{showShort L} km (about \
       {showShort (k * 1000 * SqrtBounds.hi L)} mm). The loop must be measured again"
 
@@ -142,8 +125,8 @@ open Englib.Run Englib.Cert
 def checkLevelling : KindCheck := .simple fun contents => do
   let V ← verifyLevellingJson contents
   pure ("loop-closes",
-    s!"  (misclosure {showShort (Levelling.misclosure V.d * 1000)} mm over " ++
-      s!"{showShort (∑ i, V.l i)} km; ",
+    s!"  (misclosure {showShort (Levelling.misclosureQ V.d * 1000)} mm over " ++
+      s!"{showShort (List.ofFn V.l).sum} km; ",
     ["the coefficient of the tolerance from the specification of the survey",
       "random errors growing with the square root of the length"])
 

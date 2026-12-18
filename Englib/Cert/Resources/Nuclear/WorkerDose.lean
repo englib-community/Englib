@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.DoseLimits
+public import Englib.Resources.Nuclear.DoseLimits.Defs
 
 /-!
 # Worker dose certificates (JSON)
@@ -81,35 +81,28 @@ structure VerifiedWorkerDose where
   /-- Age group. -/
   group : AgeGroup
   /-- Dose of the unborn child. -/
-  unborn : Option ℚ
+  unborn : Option Rat
   /-- **Proof** of the check. -/
-  ok : totals.Check regulation reading group unborn
-
-/-- Every worker whose doses the totals bound complies, except for the
-evidence the regulation needs. -/
-theorem VerifiedWorkerDose.compliesGiven (V : VerifiedWorkerDose) {Area : Type} (w : Worker Area)
-    (hg : w.group = V.group) (hu : w.unborn = V.unborn) (hT : V.totals.Bounds w) :
-    (V.regulation.rule Area V.reading).CompliesGiven V.regulation.evidence w :=
-  Totals.compliesGiven (hg ▸ hu ▸ V.ok) hT
+  ok : totals.CheckQ regulation reading group unborn
 
 section Parse
 
 /-- Read `n` doses (one per month), refusing a list of the wrong length. -/
-def parseDoses (name : String) (a : Array RatLit) (n : ℕ) : Except String (List ℚ) := do
+def parseDoses (name : String) (a : Array RatLit) (n : Nat) : Except String (List Rat) := do
   checkVector name a n
   let l := a.toList.map RatLit.toRat
   if l.any (· < 0) then throw s!"{name}: negative dose"
   pure l
 
 /-- Check one dose limit, naming the article of the regulation when it is exceeded. -/
-def checkLimit (n : ℕ) (r : Reading) (article name : String) (limit : ℚ) (l : List ℚ) :
+def checkLimit (n : Nat) (r : Reading) (article name : String) (limit : Rat) (l : List Rat) :
     Except String Unit := do
-  unless decide (MonthsOK n r limit l) do
+  unless decide (MonthsOKQ n r limit l) do
     throw s!"{article}: {name} exceeds {limit} mSv over {r.span n} months \
       (see the reading of \"consecutive months\")"
 
 /-- Check every dose limit of a country's regulation. -/
-def checkLimits (n : ℕ) (r : Reading) (article : String) (L : DoseLimits) (T : Totals) :
+def checkLimits (n : Nat) (r : Reading) (article : String) (L : DoseLimits) (T : Totals) :
     Except String Unit := do
   checkLimit n r article "wholeBody" L.wholeBody T.wholeBody
   checkLimit n r article "skin" L.skinExtremities T.skin
@@ -147,7 +140,7 @@ def verifyWorkerDose (c : WorkerDoseLit) : Except String VerifiedWorkerDose := d
     pure x.toRat
   for v in R.limits do
     if v.Covers g then checkLimits R.months r v.ref.clause v.limits T
-  if h : T.Check R r g u then pure ⟨R, T, r, g, u, h⟩ else throw "certificate invalid"
+  if h : T.CheckQ R r g u then pure ⟨R, T, r, g, u, h⟩ else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyWorkerDose` it. -/
 def verifyWorkerDoseJson (s : String) : Except String VerifiedWorkerDose := do

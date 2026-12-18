@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Machining.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.Ring.Pow
@@ -51,6 +52,9 @@ namespace Machining
 
 /-- Cost of a part at the speed `v`: machine time `a / v` and tools `b v ^ k`. -/
 def cost {K : Type} [Field K] (a b : K) (k : ℕ) (v : K) : K := a / v + b * v ^ k
+
+/-- The checker's `costQ` (over `ℚ`, in `Defs`, written by hand) is `cost`. -/
+theorem costQ_eq (a b : ℚ) (k : ℕ) (v : ℚ) : costQ a b k v = cost a b k v := rfl
 
 /-- **Best cutting speed** `w`: the one with `k b w ^ (k + 1) = a`. -/
 theorem cost_le {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {a b v w : K} {k : ℕ}

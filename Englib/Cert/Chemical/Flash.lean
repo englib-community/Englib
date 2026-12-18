@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Chemical.Flash
+public import Englib.Chemical.Flash.Defs
 
 /-!
 # Flash certificates (JSON)
@@ -23,7 +23,8 @@ A `flash` certificate claims that the share of vapour of a mixture lies in a bra
 
 ## Main statements
 
-* `Cert.VerifiedFlash.share_mem`, `exists_split`: what is proved.
+* `Cert.VerifiedFlash.share_mem` (in `Englib.Cert.Chemical.Flash.Meaning`), `exists_split`: what is
+  proved.
 
 ## Implementation notes
 
@@ -36,7 +37,7 @@ certificate, JSON, separation, Rachford-Rice
 
 @[expose] public section
 
-open Englib.Run Finset
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -57,21 +58,11 @@ structure FlashLit where
 /-- A verified flash certificate. -/
 structure VerifiedFlash where
   /-- Number of substances. -/
-  n : ℕ
+  n : Nat
   /-- The feed. -/
   feed : Flash.Feed n
   /-- **Proof** of the check. -/
-  ok : feed.Check
-
-/-- **Every split lies in the bracket.** -/
-theorem VerifiedFlash.share_mem (V : VerifiedFlash) {x y : Fin V.n → ℝ} {v : ℝ}
-    (hs : Flash.IsSplit (fun i => (V.feed.z i : ℝ)) (fun i => (V.feed.k i : ℝ)) x y v) :
-    (V.feed.lo : ℝ) ≤ v ∧ v ≤ V.feed.hi := Flash.Feed.share_mem V.ok hs
-
-/-- **There is a split.** -/
-theorem VerifiedFlash.exists_split (V : VerifiedFlash) : ∃ v x y,
-    Flash.IsSplit (fun i => (V.feed.z i : ℝ)) (fun i => (V.feed.k i : ℝ)) x y v :=
-  Flash.Feed.exists_split V.ok
+  ok : feed.CheckQ
 
 /-- Validate a raw `flash` certificate. -/
 def verifyFlash (c : FlashLit) : Except String VerifiedFlash := do
@@ -82,13 +73,13 @@ def verifyFlash (c : FlashLit) : Except String VerifiedFlash := do
   checkVector "bracket" #[c.lo, c.hi] 2
   let f : Flash.Feed n := ⟨fun i => vecEntry c.z i, fun i => vecEntry c.k i, c.lo.toRat,
     c.hi.toRat⟩
-  if h : f.Check then pure ⟨n, f, h⟩
+  if h : f.CheckQ then pure ⟨n, f, h⟩
   else
     unless decide (∀ i, 0 ≤ f.z i ∧ 0 < f.k i) do throw "data: a value has the wrong sign"
-    unless decide (∑ i, f.z i = 1) do throw "z: the fractions do not sum to one"
+    unless decide ((List.ofFn fun i => f.z i).sum = 1) do throw "z: the fractions do not sum to one"
     unless decide (0 ≤ f.lo ∧ f.lo ≤ f.hi ∧ f.hi ≤ 1) do throw "the bracket is not within [0, 1]"
-    if Flash.residual f.z f.k f.lo < 0 then throw "the share of vapour is below the bracket"
-    if 0 < Flash.residual f.z f.k f.hi then throw "the share of vapour is above the bracket"
+    if Flash.residualQ f.z f.k f.lo < 0 then throw "the share of vapour is below the bracket"
+    if 0 < Flash.residualQ f.z f.k f.hi then throw "the share of vapour is above the bracket"
     throw "nothing separates: k is 1 for every substance that is present"
 
 /-- Parse a JSON string and `verifyFlash` it. -/

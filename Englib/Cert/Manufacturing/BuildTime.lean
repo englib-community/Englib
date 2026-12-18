@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Additive
+public import Englib.Manufacturing.Additive.Defs
 
 /-!
 # Additive build time certificates (JSON)
@@ -55,29 +55,24 @@ structure BuildTimeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive layer and the build time at most the claim. -/
-def BuildTimeCheck (h t tau T : ℚ) : Prop :=
-  0 < t ∧ Additive.buildTime h t tau ≤ T
+def BuildTimeCheck (h t tau T : Rat) : Prop :=
+  0 < t ∧ Additive.buildTimeQ h t tau ≤ T
 
-instance (h t tau T : ℚ) : Decidable (BuildTimeCheck h t tau T) := by
+instance (h t tau T : Rat) : Decidable (BuildTimeCheck h t tau T) := by
   unfold BuildTimeCheck; infer_instance
 
 /-- A verified `build-time` certificate. -/
 structure VerifiedBuildTime where
   /-- Height of the part (mm). -/
-  h : ℚ
+  h : Rat
   /-- Layer thickness (mm). -/
-  t : ℚ
+  t : Rat
   /-- Time per layer. -/
-  tau : ℚ
+  tau : Rat
   /-- Longest build time claimed. -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
   ok : BuildTimeCheck h t tau T
-
-/-- **The build takes at most the time claimed**, and its layers cover the part. -/
-theorem VerifiedBuildTime.fits (V : VerifiedBuildTime) :
-    Additive.buildTime V.h V.t V.tau ≤ V.T ∧ V.h ≤ Additive.layers V.h V.t * V.t :=
-  ⟨V.ok.2, Additive.layers_cover V.ok.1⟩
 
 /-- Validate a raw `build-time` certificate. -/
 def verifyBuildTime (cert : BuildTimeLit) : Except String VerifiedBuildTime := do
@@ -92,8 +87,8 @@ def verifyBuildTime (cert : BuildTimeLit) : Except String VerifiedBuildTime := d
     pure ⟨h, t, tau, T, hok⟩
   else
     unless decide (0 < t) do throw "layer: must be positive"
-    throw s!"build: {Additive.layers h t} layers take \
-      {showShort (Additive.buildTime h t tau)}, more than the {showShort T} claimed"
+    throw s!"build: {Additive.layersQ h t} layers take \
+      {showShort (Additive.buildTimeQ h t tau)}, more than the {showShort T} claimed"
 
 /-- Parse a JSON string and `verifyBuildTime` it. -/
 def verifyBuildTimeJson (s : String) : Except String VerifiedBuildTime := do
@@ -116,7 +111,7 @@ open Englib.Run Englib.Cert
 def checkBuildTime : KindCheck := .simple fun contents => do
   let V ← verifyBuildTimeJson contents
   pure ("time-ok",
-    s!"  ({Additive.layers V.h V.t} layers; ",
+    s!"  ({Additive.layersQ V.h V.t} layers; ",
     ["one time per layer: real layers take longer as their area grows",
       "supports, cooling and post-processing are not counted"])
 

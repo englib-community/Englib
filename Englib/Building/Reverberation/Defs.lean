@@ -37,6 +37,10 @@ namespace Reverberation
 Over `Rat`, the model's `time` (`timeQ_eq`). -/
 def timeQ (k V A : Rat) : Rat := k * V / A
 
+/-- Total absorption (m²), `∑ i, α i * S i`, over `Rat`: the model's `absorption`
+(`absorptionQ_eq`); written by hand. -/
+def absorptionQ {n : Nat} (α S : Fin n → Rat) : Rat := (List.ofFn fun i => α i * S i).sum
+
 end Reverberation
 
 end Englib

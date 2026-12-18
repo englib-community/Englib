@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.DimensionChain
-public import Mathlib.Basic.Real.Basic
+public import Englib.Manufacturing.DimensionChain.Defs
 
 /-!
 # Dimension-chain certificates (JSON)
@@ -124,66 +123,31 @@ structure VerifiedDimChain where
   /-- The name of each feature. -/
   names : Array String
   /-- The reference dimensions: from, to, value. -/
-  refs : List (ℕ × ℕ × ℚ)
+  refs : List (Nat × Nat × Rat)
   /-- The limits: from, to, smallest, largest. -/
-  reqs : List (ℕ × ℕ × ℚ × ℚ)
+  reqs : List (Nat × Nat × Rat × Rat)
   /-- **Proof**: the shape check. -/
   tree : C.treeOk = true
   /-- **Proof**: the reference dimensions add up. -/
   refOk : refs.all (fun r => decide (r.1 < C.n ∧ r.2.1 < C.n ∧
-    C.pos (fun i => (C.dim i).nom) r.2.1 - C.pos (fun i => (C.dim i).nom) r.1 = r.2.2)) = true
+    C.posQ (fun i => (C.dim i).nom) r.2.1 - C.posQ (fun i => (C.dim i).nom) r.1 = r.2.2)) = true
   /-- **Proof**: the worst cases meet the limits. -/
   reqOk : reqs.all (fun r => decide (r.1 < C.n ∧ r.2.1 < C.n ∧
-    r.2.2.1 ≤ C.lowGap r.1 r.2.1 ∧ C.highGap r.1 r.2.1 ≤ r.2.2.2)) = true
-
-namespace VerifiedDimChain
-
-variable (V : VerifiedDimChain)
-
-/-- **No missing dimension**: two sets of positions (in mm, say, real numbers) that agree with
-the same values of the dimensions and at the datum agree at every feature. -/
-theorem placed {v q q' : ℕ → ℝ} (hq : V.C.Sat v q) (hq' : V.C.Sat v q') (h0 : q 0 = q' 0) :
-    ∀ k < V.C.n, q k = q' k :=
-  DimChain.Chain.placed V.tree hq hq' h0
-
-/-- **No redundant dimension**: whatever values the dimensions take, positions of the features
-agree with all of them. So two dimensions never fix the same thing twice. -/
-theorem consistent (v : ℕ → ℝ) : ∃ q : ℕ → ℝ, q 0 = 0 ∧ V.C.Sat v q :=
-  DimChain.Chain.consistent V.tree v
-
-/-- **The reference dimensions add up**: with every dimension at its nominal value, each
-reference dimension has the value shown. -/
-theorem reference_closes {r : ℕ × ℕ × ℚ} (hr : r ∈ V.refs) {q : ℕ → ℝ}
-    (hq : V.C.Sat (fun i => ((V.C.dim i).nom : ℝ)) q) : q r.2.1 - q r.1 = r.2.2 := by
-  have h := of_decide_eq_true (List.all_eq_true.1 V.refOk r hr)
-  exact DimChain.Chain.reference_closes V.tree h.1 h.2.1 h.2.2 hq
-
-/-- **The worst-case stack-up meets each limit**: if every dimension is within its tolerance,
-the distance from `from` to `to` lies within `[min, max]`. -/
-theorem requirement_holds {r : ℕ × ℕ × ℚ × ℚ} (hr : r ∈ V.reqs) {v q : ℕ → ℝ}
-    (hv : V.C.InTol v) (hq : V.C.Sat v q) :
-    (r.2.2.1 : ℝ) ≤ q r.2.1 - q r.1 ∧ q r.2.1 - q r.1 ≤ r.2.2.2 := by
-  have h := of_decide_eq_true (List.all_eq_true.1 V.reqOk r hr)
-  have g := DimChain.Chain.gap_within V.tree hv hq h.1 h.2.1
-  have l1 : (r.2.2.1 : ℝ) ≤ (V.C.lowGap r.1 r.2.1 : ℝ) := by exact_mod_cast h.2.2.1
-  have l2 : (V.C.highGap r.1 r.2.1 : ℝ) ≤ r.2.2.2 := by exact_mod_cast h.2.2.2
-  exact ⟨l1.trans g.1, g.2.trans l2⟩
-
-end VerifiedDimChain
+    r.2.2.1 ≤ C.lowGapQ r.1 r.2.1 ∧ C.highGapQ r.1 r.2.1 ≤ r.2.2.2)) = true
 
 /-- A deviation with its sign: `+0.1`, `-0.1`, `+0`. -/
-def showDev (q : ℚ) : String := if 0 ≤ q then s!"+{showShort q}" else showShort q
+def showDev (q : Rat) : String := if 0 ≤ q then s!"+{showShort q}" else showShort q
 
 /-- What would make a requirement from feature `a` to feature `b` pass, computed exactly: the
 dimensions that set this distance, and a change of the deviations of one of them (only the side
 that falls short) that passes. `ids` names the dimensions in chain order, `u` is the unit text.
 -/
-def chainFix (C : DimChain.Chain) (ids : Array String) (u : String) (a b : ℕ) (lo hi : ℚ) :
+def chainFix (C : DimChain.Chain) (ids : Array String) (u : String) (a b : Nat) (lo hi : Rat) :
     String := Id.run do
-  let needLow := max 0 (lo - C.lowGap a b)     -- how much the shortest distance must grow
-  let needHigh := max 0 (C.highGap a b - hi)   -- how much the longest distance must shrink
+  let needLow := max 0 (lo - C.lowGapQ a b)     -- how much the shortest distance must grow
+  let needHigh := max 0 (C.highGapQ a b - hi)   -- how much the longest distance must shrink
   let mut used : List String := []
-  let mut best : Option (ℚ × String) := none
+  let mut best : Option (Rat × String) := none
   for j in List.range (C.n - 1) do
     let c := C.coef b j - C.coef a j
     if c = 0 then continue
@@ -197,7 +161,7 @@ def chainFix (C : DimChain.Chain) (ids : Array String) (u : String) (a b : ℕ) 
     if hi' < lo' then continue
     let C' : DimChain.Chain := ⟨C.n, fun i => if i = j then { d with lo := lo', hi := hi' }
       else C.dim i⟩
-    unless lo ≤ C'.lowGap a b && C'.highGap a b ≤ hi do continue
+    unless lo ≤ C'.lowGapQ a b && C'.highGapQ a b ≤ hi do continue
     let width := d.hi - d.lo
     if best.all (·.1 < width) then
       best := some (width, s!"make {id} {showShort d.nom} {showDev lo'}/{showDev hi'}{u} \
@@ -218,7 +182,7 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
   if n = 0 then throw "features: need at least one feature (the datum)"
   for f in c.features, i in [0:n] do
     if (c.features.extract 0 i).contains f then throw s!"features: \"{f}\" is listed twice"
-  let idx (what nm : String) : Except String ℕ :=
+  let idx (what nm : String) : Except String Nat :=
     match c.features.idxOf? nm with
     | some i => pure i
     | none => throw s!"{what}: there is no feature \"{nm}\""
@@ -237,9 +201,9 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
       throw s!"dimension {d.id}: the lower deviation is above the upper one"
     pure (a, b)
   -- Place the features from the datum, one dimension at a time.
-  let mut placedBy : Array (Option ℕ) := (Array.replicate n none).set! 0 (some n)
-  let mut order : Array ℕ := #[0]           -- features in the order they are placed
-  let mut dimOrder : Array ℕ := #[]          -- the dimension that placed each of them
+  let mut placedBy : Array (Option Nat) := (Array.replicate n none).set! 0 (some n)
+  let mut order : Array Nat := #[0]           -- features in the order they are placed
+  let mut dimOrder : Array Nat := #[]          -- the dimension that placed each of them
   let mut used : Array Bool := Array.replicate c.dimensions.size false
   let mut changed := true
   while changed do
@@ -269,7 +233,7 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
     unless used[j]! do
       throw s!"dimension {c.dimensions[j]!.id}: it joins no placed feature"
   -- Renumber: feature `order[k]` becomes `k`.
-  let mut num : Array ℕ := Array.replicate n 0
+  let mut num : Array Nat := Array.replicate n 0
   for k in [0:n] do num := num.set! order[k]! k
   let dims : Array DimChain.Dim := dimOrder.map fun j =>
     let d := c.dimensions[j]!
@@ -284,15 +248,15 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
   let reqL ← reqs.toList.mapM fun r => do
     pure (num[← idx s!"requirement {r.id}" r.«from»]!, num[← idx s!"requirement {r.id}" r.«to»]!,
       r.min.toRat, r.max.toRat)
-  let nomPos := C.pos (fun i => (C.dim i).nom)
+  let nomPos := C.posQ (fun i => (C.dim i).nom)
   for r in refs, (a, b, v) in refL do
     let got := nomPos b - nomPos a
     unless decide (got = v) do
       throw s!"reference {r.id}: does not add up. The dimensions give {showShort got}{u} from \
         \"{r.«from»}\" to \"{r.«to»}\", the reference says {showShort v}{u}"
   for r in reqs, (a, b, lo, hi) in reqL do
-    let gl := C.lowGap a b
-    let gh := C.highGap a b
+    let gl := C.lowGapQ a b
+    let gh := C.highGapQ a b
     unless decide (lo ≤ gl ∧ gh ≤ hi) do
       throw s!"requirement {r.id}: not met in the worst case. From \"{r.«from»}\" to \
         \"{r.«to»}\", the dimensions allow {showShort gl}{u} to {showShort gh}{u}; the limit is \
@@ -300,10 +264,10 @@ def verifyDimChain (c : DimChainLit) : Except String VerifiedDimChain := do
         tolerance can break it.{chainFix C dimIds u a b lo hi}"
   if h : C.treeOk = true ∧
       refL.all (fun r => decide (r.1 < C.n ∧ r.2.1 < C.n ∧
-        C.pos (fun i => (C.dim i).nom) r.2.1 - C.pos (fun i => (C.dim i).nom) r.1 = r.2.2)) =
+        C.posQ (fun i => (C.dim i).nom) r.2.1 - C.posQ (fun i => (C.dim i).nom) r.1 = r.2.2)) =
         true ∧
       reqL.all (fun r => decide (r.1 < C.n ∧ r.2.1 < C.n ∧
-        r.2.2.1 ≤ C.lowGap r.1 r.2.1 ∧ C.highGap r.1 r.2.1 ≤ r.2.2.2)) = true then
+        r.2.2.1 ≤ C.lowGapQ r.1 r.2.1 ∧ C.highGapQ r.1 r.2.1 ≤ r.2.2.2)) = true then
     pure ⟨C, names, refL, reqL, h.1, h.2.1, h.2.2⟩
   else
     throw "the check failed"

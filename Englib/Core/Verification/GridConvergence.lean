@@ -77,6 +77,9 @@ namespace GridConvergence
 /-- The ratio `R = (f₃ − f₂) / (f₂ − f₁)` of the changes between meshes (fine `f₁`, coarse `f₃`). -/
 def ratio {K : Type*} [Field K] (f₁ f₂ f₃ : K) : K := (f₃ - f₂) / (f₂ - f₁)
 
+/-- The checker's `ratioQ` (over `ℚ`, in `Defs`, written by hand) is `ratio`. -/
+theorem ratioQ_eq (f₁ f₂ f₃ : ℚ) : ratioQ f₁ f₂ f₃ = ratio f₁ f₂ f₃ := rfl
+
 /-- The factor of safety and the order of Table 8.1 (Oberkampf and Roy 2010), over the reals:
 `(1.25, p_f)` when `|p̂ − p_f| / p_f ≤ 0.1`, else `(3, min (max (0.5, p̂), p_f))`, with
 `p̂ = ln R / ln r` (Eq. (8.70)). -/
@@ -108,6 +111,11 @@ def Case.Bound (c : Case) (r : ℚ) (pf : ℕ) (R Δ U : ℚ) : Prop :=
 instance (c : Case) (r : ℚ) (pf : ℕ) (R Δ U : ℚ) : Decidable (c.Bound r pf R Δ U) := by
   cases c <;> unfold Case.Bound <;> infer_instance
 
+/-- The checker's `Case.BoundQ` (over `ℚ`, in `Defs`, written by hand) is `Case.Bound`. -/
+theorem Case.BoundQ_eq (c : Case) (r : ℚ) (pf : ℕ) (R Δ U : ℚ) :
+    c.BoundQ r pf R Δ U = c.Bound r pf R Δ U := by
+  cases c <;> simp only [Case.BoundQ, Case.Bound, Rat.abs_eq_abs]
+
 /-- The check with three meshes: `r > 1`, `p_f ≥ 1`, results that change (`f₂ ≠ f₁`) and
 converge monotonically (`R > 0`), `U ≥ 0`, and `U` at least the GCI of Table 8.1. -/
 def Check (r : ℚ) (pf : ℕ) (f₁ f₂ f₃ U : ℚ) : Prop :=
@@ -116,6 +124,11 @@ def Check (r : ℚ) (pf : ℕ) (f₁ f₂ f₃ U : ℚ) : Prop :=
 
 instance (r : ℚ) (pf : ℕ) (f₁ f₂ f₃ U : ℚ) : Decidable (Check r pf f₁ f₂ f₃ U) := by
   unfold Check; infer_instance
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Check`. -/
+theorem CheckQ_eq (r : ℚ) (pf : ℕ) (f₁ f₂ f₃ U : ℚ) :
+    CheckQ r pf f₁ f₂ f₃ U = Check r pf f₁ f₂ f₃ U := by
+  simp only [CheckQ, Check, ratioQ_eq, Case.BoundQ_eq]
 
 /-- The check with two meshes: `r > 1`, `p_f ≥ 1`, `U ≥ 0` and `3 |f₂ − f₁| ≤ U (r ^ p_f − 1)`. -/
 def TwoCheck (r : ℚ) (pf : ℕ) (f₁ f₂ U : ℚ) : Prop :=

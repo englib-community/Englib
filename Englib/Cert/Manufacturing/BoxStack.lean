@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Packaging
+public import Englib.Manufacturing.Packaging.Defs
 
 /-!
 # Box stacking certificates (JSON)
@@ -27,7 +27,8 @@ Units: N (or kgf) for the weight and the strength; the factor has none.
 
 ## Main statements
 
-* `Cert.VerifiedBoxStack.holds`: **the bottom box holds the stack**, and every lower stack.
+* `Cert.VerifiedBoxStack.holds` (in `Englib.Cert.Manufacturing.BoxStack.Meaning`): **the bottom box
+  holds the stack**, and every lower stack.
 
 ## Tags
 
@@ -55,33 +56,24 @@ structure BoxStackLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive weight and factor and `s (n − 1) w ≤ BCT`. -/
-def BoxStackCheck (n : ℕ) (w bct s : ℚ) : Prop :=
+def BoxStackCheck (n : Nat) (w bct s : Rat) : Prop :=
   0 < w ∧ 0 < s ∧ s * Packaging.bottomLoad n w ≤ bct
 
-instance (n : ℕ) (w bct s : ℚ) : Decidable (BoxStackCheck n w bct s) := by
+instance (n : Nat) (w bct s : Rat) : Decidable (BoxStackCheck n w bct s) := by
   unfold BoxStackCheck; infer_instance
 
 /-- A verified `box-stack` certificate. -/
 structure VerifiedBoxStack where
   /-- Number of boxes in the stack. -/
-  n : ℕ
+  n : Nat
   /-- Weight of one filled box. -/
-  w : ℚ
+  w : Rat
   /-- Compression strength of a box (BCT). -/
-  bct : ℚ
+  bct : Rat
   /-- Safety factor, from the method that applies (storage time, humidity). -/
-  s : ℚ
+  s : Rat
   /-- **Proof** of the check. -/
   ok : BoxStackCheck n w bct s
-
-/-- **The bottom box holds the stack**, and every lower stack. -/
-theorem VerifiedBoxStack.holds (V : VerifiedBoxStack) {m : ℕ} (h : m ≤ V.n) :
-    V.s * Packaging.bottomLoad m V.w ≤ V.bct := by
-  obtain ⟨hw, hs, hc⟩ := V.ok
-  refine le_trans ?_ hc
-  unfold Packaging.bottomLoad
-  have : (m : ℚ) ≤ V.n := by exact_mod_cast h
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (by linarith) hw.le) hs.le
 
 /-- Validate a raw `box-stack` certificate. -/
 def verifyBoxStack (cert : BoxStackLit) : Except String VerifiedBoxStack := do
@@ -98,7 +90,7 @@ def verifyBoxStack (cert : BoxStackLit) : Except String VerifiedBoxStack := do
     unless decide (0 < w ∧ 0 < s) do throw "weight, safety: must be positive"
     throw s!"stack: the bottom box carries {showShort (Packaging.bottomLoad n w)}, times \
       {showShort s} above its strength of {showShort bct}. At most \
-      {Packaging.maxStack bct s w} boxes"
+      {Packaging.maxStackQ bct s w} boxes"
 
 /-- Parse a JSON string and `verifyBoxStack` it. -/
 def verifyBoxStackJson (s : String) : Except String VerifiedBoxStack := do

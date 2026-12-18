@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Manufacturing.Additive.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Data.Rat.Floor
@@ -57,6 +58,12 @@ def layers (h t : ℚ) : ℕ := ⌈h / t⌉₊
 
 /-- Build time: layers times the time `τ` per layer. -/
 def buildTime (h t τ : ℚ) : ℚ := layers h t * τ
+
+/-- The checker's `layersQ` (over `ℚ`, in `Defs`, written by hand) is `layers`. -/
+theorem layersQ_eq (h t : ℚ) : layersQ h t = layers h t := rfl
+
+/-- The checker's `buildTimeQ` (over `ℚ`, in `Defs`, written by hand) is `buildTime`. -/
+theorem buildTimeQ_eq (h t τ : ℚ) : buildTimeQ h t τ = buildTime h t τ := rfl
 
 /-- **The layers cover the part.** -/
 theorem layers_cover {h t : ℚ} (ht : 0 < t) : h ≤ layers h t * t := by

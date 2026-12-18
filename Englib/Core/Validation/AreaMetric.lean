@@ -81,6 +81,9 @@ noncomputable def ecdfLt (xs : List ℚ) (x : ℝ) : ℝ :=
 def gap {K : Type*} [LinearOrder K] [Zero K] [Sub K] (fl fu s : K) : K :=
   max 0 (max (s - fu) (fl - s))
 
+/-- The checker's `gapQ` (over `ℚ`, in `Defs`, written by hand) is `gap`. -/
+theorem gapQ_eq (fl fu s : ℚ) : gapQ fl fu s = gap fl fu s := rfl
+
 /-- **With no band, the gap is the absolute difference**: `gap f f s = |s − f|`. -/
 theorem gap_self {K : Type*} [AddCommGroup K] [LinearOrder K] [IsOrderedAddMonoid K]
     (f s : K) : gap f f s = |s - f| := by
@@ -103,6 +106,10 @@ noncomputable def areaMetric (lo hi ys : List ℚ) : ℝ := ∫ x, integrand lo 
 /-- The area as a sum over the pieces: `Σ (c − b) · gap` at `b`, exact. -/
 def areaSum (lo hi ys : List ℚ) (b : ℚ) (rest : List ℚ) : ℚ :=
   ((pieces b rest).map fun p => (p.2 - p.1) * gap (ecdf hi p.1) (ecdf lo p.1) (ecdf ys p.1)).sum
+
+/-- The checker's `areaSumQ` (over `ℚ`, in `Defs`, written by hand) is `areaSum`. -/
+theorem areaSumQ_eq (lo hi ys : List ℚ) (b : ℚ) (rest : List ℚ) :
+    areaSumQ lo hi ys b rest = areaSum lo hi ys b rest := rfl
 
 /-- A function constant on each piece `(b, c]` is integrable, and its integral is the sum. -/
 theorem integral_pieces (f : ℝ → ℝ) (v : ℚ → ℝ) : ∀ (b : ℚ) (rest : List ℚ),

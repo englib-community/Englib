@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.Lighting
+public import Englib.Building.Lighting.Defs
 
 /-!
 # Lighting count certificates (JSON)
@@ -28,7 +28,8 @@ Units: lm per luminaire, m², lux; the utilisation and maintenance factors are f
 
 ## Main statements
 
-* `Cert.VerifiedLightingCount.lit`: **the luminaires give at least the illuminance claimed**.
+* `Cert.VerifiedLightingCount.lit` (in `Englib.Cert.Building.LightingCount.Meaning`): **the
+  luminaires give at least the illuminance claimed**.
 
 ## Tags
 
@@ -60,41 +61,28 @@ structure LightingCountLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive area and factors, and the illuminance at least the claim. -/
-def LightingCountCheck (N : ℕ) (phi U M A E : ℚ) : Prop :=
+def LightingCountCheck (N : Nat) (phi U M A E : Rat) : Prop :=
   0 < A ∧ 0 < phi * U * M ∧ E ≤ Lighting.illuminance N phi U M A
 
-instance (N : ℕ) (phi U M A E : ℚ) : Decidable (LightingCountCheck N phi U M A E) := by
+instance (N : Nat) (phi U M A E : Rat) : Decidable (LightingCountCheck N phi U M A E) := by
   unfold LightingCountCheck; infer_instance
 
 /-- A verified `lighting-count` certificate. -/
 structure VerifiedLightingCount where
   /-- Number of luminaires. -/
-  N : ℕ
+  N : Nat
   /-- Luminous flux of one luminaire (lm). -/
-  phi : ℚ
+  phi : Rat
   /-- Utilisation factor. -/
-  U : ℚ
+  U : Rat
   /-- Maintenance factor. -/
-  M : ℚ
+  M : Rat
   /-- Floor area (m²). -/
-  A : ℚ
+  A : Rat
   /-- Smallest mean illuminance claimed (lux). -/
-  E : ℚ
+  E : Rat
   /-- **Proof** of the check. -/
   ok : LightingCountCheck N phi U M A E
-
-/-- **The luminaires give at least the illuminance claimed**, and so do more; the lumen method's
-count is at most `N`. -/
-theorem VerifiedLightingCount.lit (V : VerifiedLightingCount) {m : ℕ} (h : V.N ≤ m) :
-    V.E ≤ Lighting.illuminance m V.phi V.U V.M V.A ∧
-      Lighting.count V.E V.A V.phi V.U V.M ≤ V.N := by
-  obtain ⟨hA, hF, hE⟩ := V.ok
-  refine ⟨hE.trans ?_, Lighting.count_least hA hF hE⟩
-  unfold Lighting.illuminance
-  have hm : (V.N : ℚ) ≤ m := by exact_mod_cast h
-  have : (V.N : ℚ) * V.phi * V.U * V.M = V.N * (V.phi * V.U * V.M) := by ring
-  have : (m : ℚ) * V.phi * V.U * V.M = m * (V.phi * V.U * V.M) := by ring
-  exact div_le_div_of_nonneg_right (by nlinarith) hA.le
 
 /-- Validate a raw `lighting-count` certificate. -/
 def verifyLightingCount (cert : LightingCountLit) : Except String VerifiedLightingCount := do
@@ -114,7 +102,7 @@ def verifyLightingCount (cert : LightingCountLit) : Except String VerifiedLighti
     unless decide (0 < phi * U * M) do
       throw "flux, utilisation, maintenance: their product must be positive"
     throw s!"illuminance: {showShort (Lighting.illuminance N phi U M A)} lux, less than the \
-      {showShort E} claimed. {Lighting.count E A phi U M} luminaires give it"
+      {showShort E} claimed. {Lighting.countQ E A phi U M} luminaires give it"
 
 /-- Parse a JSON string and `verifyLightingCount` it. -/
 def verifyLightingCountJson (s : String) : Except String VerifiedLightingCount := do

@@ -74,6 +74,39 @@ def guard (k : Nat) : Option Nat := N.guardAux N.n k
 
 variable {N}
 
+variable (N)
+
+/-- One step of `flowArray`: node `c`'s total (in `acc`) is added to the node that feeds it, when
+`c` is not a source and is fed from a node numbered before it. -/
+def flowStep (c : Nat) (acc : Array Rat) : Array Rat :=
+  if N.src c = false ∧ N.par c < c then acc.modify (N.par c) (· + acc[c]?.getD 0) else acc
+
+/-- `flowStep` for the nodes `i - 1`, …, `1`, `0`, in that order. -/
+def flowPass : Nat → Array Rat → Array Rat
+  | 0, acc => acc
+  | i + 1, acc => flowPass i (N.flowStep i acc)
+
+/-- The flow of every node (the model's `flow`, `flowArray_spec`), in one backward pass from the
+last node to the first: each node's design current plus the totals of the nodes it feeds. -/
+def flowArray : Array Rat := N.flowPass N.n (Array.ofFn fun (k : Fin N.n) => N.L k)
+
+/-- The rating checks of `ratingOk`, with `fl k` the current of the cable that feeds node `k`. -/
+def ratingOkWith (fl : Nat → Rat) : Bool :=
+  (List.range N.n).all fun k =>
+    N.src k || (decide (fl k ≤ N.rating k) &&
+      (!N.dev k || decide (fl k ≤ N.devRating k)) &&
+      match N.guard k with
+      | some d => decide (N.devRating d ≤ N.rating k)
+      | none => true)
+
+/-- The rating checks, the flows computed once by `flowArray`. Over `Rat`, the model's
+`ratingOk` (`ratingOkQ_eq`); written by hand. -/
+def ratingOkQ : Bool :=
+  let f := N.flowArray
+  N.ratingOkWith fun k => f[k]?.getD 0
+
+variable {N}
+
 /-- The cables as a graph on the nodes, keeping only those whose two ends pass `keep`. -/
 def graph (N : Net) (keep : Nat → Bool) : FinGraph N.n :=
   ⟨(List.finRange N.n).filterMap fun (k : Fin N.n) =>

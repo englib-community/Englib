@@ -25,6 +25,10 @@ namespace Packaging
 /-- Load on the bottom box of `n` boxes of weight `w`. -/
 def bottomLoad (n : Nat) (w : Rat) : Rat := ((n : Rat) - 1) * w
 
+/-- Highest stack, `1 + ⌊bct / (s w)⌋`, as core Lean computes it. Over `Rat`, the model's
+`maxStack` (`maxStackQ_eq`); written by hand. -/
+def maxStackQ (bct s w : Rat) : Nat := (bct / (s * w)).floor.toNat + 1
+
 end Packaging
 
 end Englib

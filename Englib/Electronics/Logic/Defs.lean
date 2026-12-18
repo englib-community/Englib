@@ -79,6 +79,17 @@ structure Pair where
   /-- Second circuit. -/
   right : Circuit
 
+/-- The assignment of `n + 1` bits: `b` first, then `x`. -/
+def consBit {n : Nat} (b : Bool) (x : Fin n → Bool) : Fin (n + 1) → Bool :=
+  fun i => if h : i.val = 0 then b else x ⟨i.val - 1, by omega⟩
+
+/-- `P` holds for every assignment of `n` bits, tried one by one (`2 ^ n` of them): the first bit
+`false`, then `true`, then the others. -/
+def forallFuns : (n : Nat) → ((Fin n → Bool) → Bool) → Bool
+  | 0, P => P fun i => i.elim0
+  | n + 1, P => forallFuns n (fun x => P (consBit false x)) &&
+      forallFuns n (fun x => P (consBit true x))
+
 namespace Pair
 
 variable (p : Pair)
@@ -87,6 +98,11 @@ variable (p : Pair)
 def Check : Prop :=
   p.left.Wired p.inputs ∧ p.right.Wired p.inputs ∧
     ∀ x : Fin p.inputs → Bool, p.left.eval x = p.right.eval x
+
+/-- The check as the checker runs it, every input tried (`Pair.checkB_iff`). -/
+def checkB : Bool :=
+  decide (p.left.Wired p.inputs) && decide (p.right.Wired p.inputs) &&
+    forallFuns p.inputs fun x => p.left.eval x == p.right.eval x
 
 variable {p}
 

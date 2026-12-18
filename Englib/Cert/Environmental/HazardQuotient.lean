@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.HazardQuotient
+public import Englib.Environmental.HazardQuotient.Defs
 
 /-!
 # Hazard index certificates (JSON)
@@ -64,41 +64,31 @@ structure HazardLit where
   averaging : RatLit
   deriving FromJson, ToJson, Repr
 
-/-- Hazard index of the concentrations `C` with the reference doses `R`. -/
-def hazardIndex {n : ℕ} (C R : Fin n → ℚ) (IR EF ED BW AT : ℚ) : ℚ :=
-  ∑ i, HazardQuotient.hazard (HazardQuotient.dose (C i) IR EF ED BW AT) (R i)
+/-- Hazard index of the concentrations `C` with the reference doses `R` (`hazardIndex_eq`: the
+sum of the model's hazard quotients). -/
+def hazardIndex {n : Nat} (C R : Fin n → Rat) (IR EF ED BW AT : Rat) : Rat :=
+  (List.ofFn fun i => HazardQuotient.hazardQ (HazardQuotient.doseQ (C i) IR EF ED BW AT) (R i)).sum
 
 /-- A verified hazard certificate. -/
 structure VerifiedHazard where
   /-- Number of chemicals. -/
-  n : ℕ
+  n : Nat
   /-- Concentrations. -/
-  C : Fin n → ℚ
+  C : Fin n → Rat
   /-- Reference doses. -/
-  R : Fin n → ℚ
+  R : Fin n → Rat
   /-- Intake rate. -/
-  IR : ℚ
+  IR : Rat
   /-- Frequency. -/
-  EF : ℚ
+  EF : Rat
   /-- Duration. -/
-  ED : ℚ
+  ED : Rat
   /-- Body weight. -/
-  BW : ℚ
+  BW : Rat
   /-- Averaging time. -/
-  AT : ℚ
+  AT : Rat
   /-- **Proof** of the check. -/
   ok : 0 < BW * AT ∧ 0 ≤ IR * EF * ED ∧ (∀ i, 0 < R i) ∧ hazardIndex C R IR EF ED BW AT ≤ 1
-
-/-- **The hazard index is at most 1**, also for any lower concentrations. -/
-theorem VerifiedHazard.index_le (V : VerifiedHazard) {C : Fin V.n → ℚ} (h : ∀ i, C i ≤ V.C i) :
-    hazardIndex C V.R V.IR V.EF V.ED V.BW V.AT ≤ 1 := by
-  obtain ⟨hB, hI, hR, hH⟩ := V.ok
-  refine le_trans (Finset.sum_le_sum fun i _ => ?_) hH
-  unfold HazardQuotient.hazard HazardQuotient.dose
-  apply div_le_div_of_nonneg_right _ (hR i).le
-  apply div_le_div_of_nonneg_right _ hB.le
-  have := mul_le_mul_of_nonneg_right (h i) hI
-  nlinarith
 
 /-- Validate a raw `hazard` certificate. -/
 def verifyHazard (c : HazardLit) : Except String VerifiedHazard := do
@@ -108,8 +98,8 @@ def verifyHazard (c : HazardLit) : Except String VerifiedHazard := do
   checkVector "conc" c.conc n
   checkVector "rfd" c.rfd n
   checkVector "exposure" #[c.intake, c.frequency, c.duration, c.bodyWeight, c.averaging] 5
-  let C : Fin n → ℚ := fun i => vecEntry c.conc i
-  let R : Fin n → ℚ := fun i => vecEntry c.rfd i
+  let C : Fin n → Rat := fun i => vecEntry c.conc i
+  let R : Fin n → Rat := fun i => vecEntry c.rfd i
   let IR := c.intake.toRat
   let EF := c.frequency.toRat
   let ED := c.duration.toRat
@@ -121,7 +111,7 @@ def verifyHazard (c : HazardLit) : Except String VerifiedHazard := do
     unless decide (0 < BW * AT ∧ 0 ≤ IR * EF * ED) do
       throw "exposure: body weight and averaging time must be positive, the others not negative"
     unless decide (∀ i, 0 < R i) do throw "rfd: every reference dose must be positive"
-    let f (xs : Array ℚ) := hazardIndex C R (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) BW AT
+    let f (xs : Array Rat) := hazardIndex C R (xs.getD 0 0) (xs.getD 1 0) (xs.getD 2 0) BW AT
     throw s!"the hazard index is {showDec (hazardIndex C R IR EF ED BW AT) 3}, above 1.\
       {adviseFail f #[("intake", IR), ("days per year", EF), ("years", ED)] 1 true}"
 

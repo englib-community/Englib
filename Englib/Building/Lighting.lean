@@ -59,6 +59,10 @@ namespace Lighting
 /-- Number of luminaires. -/
 def count (E A Φ U M : ℚ) : ℕ := ⌈E * A / (Φ * U * M)⌉₊
 
+
+/-- The checker's `countQ` (over `ℚ`, in `Defs`, written by hand) is `count`. -/
+theorem countQ_eq (E A Φ U M : ℚ) : countQ E A Φ U M = count E A Φ U M := rfl
+
 /-- **`count` luminaires give at least `E`.** -/
 theorem count_ok {E A Φ U M : ℚ} (hA : 0 < A) (hF : 0 < Φ * U * M) :
     E ≤ illuminance (count E A Φ U M) Φ U M A := by

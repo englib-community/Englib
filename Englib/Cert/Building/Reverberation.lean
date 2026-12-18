@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.Reverberation
+public import Englib.Building.Reverberation.Defs
 
 /-!
 # Reverberation certificates (JSON)
@@ -27,7 +27,8 @@ suits rooms with a uniform sound field and little absorption; it is not a full a
 
 ## Main statements
 
-* `Cert.VerifiedReverb.within`: **the reverberation time is at most the target**, also when any
+* `Cert.VerifiedReverb.within` (in `Englib.Cert.Building.Reverberation.Meaning`): **the
+  reverberation time is at most the target**, also when any
   surface absorbs more.
 
 ## Tags
@@ -56,36 +57,28 @@ structure ReverbLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: values in range, and the time within the target. -/
-def ReverbOk {n : ℕ} (V : ℚ) (α S : Fin n → ℚ) (T : ℚ) : Prop :=
-  0 ≤ V ∧ (∀ i, 0 ≤ α i ∧ α i ≤ 1 ∧ 0 ≤ S i) ∧ 0 < Reverberation.absorption α S ∧
-    Reverberation.time Reverberation.sabine V (Reverberation.absorption α S) ≤ T
+def ReverbOk {n : Nat} (V : Rat) (α S : Fin n → Rat) (T : Rat) : Prop :=
+  0 ≤ V ∧ (∀ i, 0 ≤ α i ∧ α i ≤ 1 ∧ 0 ≤ S i) ∧ 0 < Reverberation.absorptionQ α S ∧
+    Reverberation.timeQ Reverberation.sabine V (Reverberation.absorptionQ α S) ≤ T
 
-instance {n : ℕ} (V : ℚ) (α S : Fin n → ℚ) (T : ℚ) : Decidable (ReverbOk V α S T) := by
+instance {n : Nat} (V : Rat) (α S : Fin n → Rat) (T : Rat) : Decidable (ReverbOk V α S T) := by
   unfold ReverbOk
   infer_instance
 
 /-- A verified reverberation certificate. -/
 structure VerifiedReverb where
   /-- Number of surfaces. -/
-  n : ℕ
+  n : Nat
   /-- Volume. -/
-  V : ℚ
+  V : Rat
   /-- Coefficients. -/
-  α : Fin n → ℚ
+  α : Fin n → Rat
   /-- Areas. -/
-  S : Fin n → ℚ
+  S : Fin n → Rat
   /-- Target. -/
-  T : ℚ
+  T : Rat
   /-- **Proof** of the check. -/
   ok : ReverbOk V α S T
-
-/-- **The reverberation time is at most the target**, also when any surface absorbs more. -/
-theorem VerifiedReverb.within (V : VerifiedReverb) {α : Fin V.n → ℚ} (h : ∀ i, V.α i ≤ α i) :
-    Reverberation.time Reverberation.sabine V.V (Reverberation.absorption α V.S) ≤ V.T := by
-  obtain ⟨hV, hS, hA, hT⟩ := V.ok
-  refine le_trans (Reverberation.time_anti ?_ hA
-    (Reverberation.absorption_mono (fun i => (hS i).2.2) h)) hT
-  exact mul_nonneg (by norm_num [Reverberation.sabine]) hV
 
 /-- Validate a raw `reverberation` certificate. -/
 def verifyReverb (c : ReverbLit) : Except String VerifiedReverb := do
@@ -98,8 +91,8 @@ def verifyReverb (c : ReverbLit) : Except String VerifiedReverb := do
   checkVector "data" #[c.volume, c.maxTime] 2
   let V := c.volume.toRat
   let T := c.maxTime.toRat
-  let α : Fin n → ℚ := fun i => vecEntry c.coefficient i
-  let S : Fin n → ℚ := fun i => vecEntry c.area i
+  let α : Fin n → Rat := fun i => vecEntry c.coefficient i
+  let S : Fin n → Rat := fun i => vecEntry c.area i
   if h : ReverbOk V α S T then pure ⟨n, V, α, S, T, h⟩
   else
     unless decide (0 ≤ V) do throw "volume: must not be negative"
@@ -107,9 +100,9 @@ def verifyReverb (c : ReverbLit) : Except String VerifiedReverb := do
       unless decide (0 ≤ α i ∧ α i ≤ 1) do
         throw s!"surface {i.val + 1}: the coefficient must be between 0 and 1"
       unless decide (0 ≤ S i) do throw s!"surface {i.val + 1}: the area must not be negative"
-    let A := Reverberation.absorption α S
+    let A := Reverberation.absorptionQ α S
     unless decide (0 < A) do throw "the room absorbs nothing: the time would be infinite"
-    throw s!"the reverberation time is {showDec (Reverberation.time Reverberation.sabine V A) 2} \
+    throw s!"the reverberation time is {showDec (Reverberation.timeQ Reverberation.sabine V A) 2} \
       s, above {showDec T 2} s; the absorption must be at least \
       {showDecUp (Reverberation.sabine * V / T) 1} m² (now {showDec A 1} m²)"
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Geomatic.Traverse
+public import Englib.Geomatic.Traverse.Defs
 
 /-!
 # Traverse certificates (JSON)
@@ -55,21 +55,15 @@ structure TraverseLit where
 /-- A verified traverse certificate. -/
 structure VerifiedTraverse where
   /-- Number of legs. -/
-  n : ℕ
+  n : Nat
   /-- Measured components. -/
-  d : Fin n → ℚ
+  d : Fin n → Rat
   /-- Lengths. -/
-  l : Fin n → ℚ
+  l : Fin n → Rat
   /-- Corrected components. -/
-  c : Fin n → ℚ
+  c : Fin n → Rat
   /-- **Proof** of the check. -/
-  ok : (∀ i, 0 < l i) ∧ ∑ j, l j ≠ 0 ∧ ∀ i, c i = Traverse.corrected d l i
-
-/-- **The corrected legs sum to zero.** -/
-theorem VerifiedTraverse.closes (V : VerifiedTraverse) : ∑ i, V.c i = 0 := by
-  have h : V.c = Traverse.corrected V.d V.l := funext V.ok.2.2
-  rw [h]
-  exact Traverse.closes V.ok.2.1
+  ok : (∀ i, 0 < l i) ∧ (List.ofFn l).sum ≠ 0 ∧ ∀ i, c i = Traverse.correctedQ d l i
 
 /-- Validate a raw `traverse` certificate. -/
 def verifyTraverse (c : TraverseLit) : Except String VerifiedTraverse := do
@@ -79,18 +73,18 @@ def verifyTraverse (c : TraverseLit) : Except String VerifiedTraverse := do
   checkVector "legs" c.legs n
   checkVector "lengths" c.lengths n
   checkVector "corrected" c.corrected n
-  let d : Fin n → ℚ := fun i => vecEntry c.legs i
-  let l : Fin n → ℚ := fun i => vecEntry c.lengths i
-  let x : Fin n → ℚ := fun i => vecEntry c.corrected i
-  if h : (∀ i, 0 < l i) ∧ ∑ j, l j ≠ 0 ∧ ∀ i, x i = Traverse.corrected d l i then
+  let d : Fin n → Rat := fun i => vecEntry c.legs i
+  let l : Fin n → Rat := fun i => vecEntry c.lengths i
+  let x : Fin n → Rat := fun i => vecEntry c.corrected i
+  if h : (∀ i, 0 < l i) ∧ (List.ofFn l).sum ≠ 0 ∧ ∀ i, x i = Traverse.correctedQ d l i then
     pure ⟨n, d, l, x, h⟩
   else
     for i in List.finRange n do
       unless decide (0 < l i) do throw s!"leg {i.val + 1}: the length must be positive"
     for i in List.finRange n do
-      unless decide (x i = Traverse.corrected d l i) do
+      unless decide (x i = Traverse.correctedQ d l i) do
         throw s!"leg {i.val + 1}: corrected value {showDec (x i) 4} m, the rule gives {
-          showDec (Traverse.corrected d l i) 4} m"
+          showDec (Traverse.correctedQ d l i) 4} m"
     throw "the traverse fails the check"
 
 /-- Parse a JSON string and `verifyTraverse` it. -/

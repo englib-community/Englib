@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Chemical.Flash.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Rat.BigOperators
 public import Mathlib.Data.Rat.Cast.Order
@@ -70,6 +71,10 @@ variable {n : ℕ}
 /-- Rachford-Rice function. -/
 def residual {K : Type} [Field K] (z k : Fin n → K) (v : K) : K :=
   ∑ i, z i * (k i - 1) / (1 + v * (k i - 1))
+
+/-- The checker's `residualQ` (over `ℚ`, in `Defs`, written by hand) is `residual`. -/
+theorem residualQ_eq (z k : Fin n → ℚ) (v : ℚ) : residualQ z k v = residual z k v := by
+  simp only [residualQ, residual, Fin.sum_ofFn]
 
 /-- A split into a share `v` of vapour `y` and liquid `x`. -/
 structure IsSplit (z k x y : Fin n → ℝ) (v : ℝ) : Prop where
@@ -184,6 +189,10 @@ def Check : Prop :=
     (∃ i, 0 < c.z i ∧ c.k i ≠ 1) ∧ 0 ≤ residual c.z c.k c.lo ∧ residual c.z c.k c.hi ≤ 0
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
+
+/-- The checker's `Feed.CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Feed.Check`. -/
+theorem CheckQ_eq : c.CheckQ = c.Check := by
+  simp only [CheckQ, Check, residualQ_eq, Fin.sum_ofFn]
 
 theorem residual_cast (v : ℚ) :
     residual (fun i => (c.z i : ℝ)) (fun i => (c.k i : ℝ)) v = (residual c.z c.k v : ℚ) := by

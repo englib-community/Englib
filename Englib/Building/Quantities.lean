@@ -7,6 +7,7 @@ module
 
 public import Englib.Building.Quantities.Defs
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -63,6 +64,10 @@ namespace Quantities
 /-- Cost of quantities `q` at prices `p`. -/
 def cost {n : ℕ} {K : Type} [Field K] (q p : Fin n → K) : K := ∑ i, q i * p i
 
+/-- The checker's `costQ` (over `ℚ`, in `Defs`, written by hand) is `cost`. -/
+theorem costQ_eq {n : ℕ} (q p : Fin n → ℚ) : costQ q p = cost q p := by
+  simp only [costQ, cost, Fin.sum_ofFn]
+
 /-- **More quantity or a higher price never costs less.** -/
 theorem cost_le {n : ℕ} {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {q p Q P : Fin n → K} (hq : ∀ i, 0 ≤ q i) (hp : ∀ i, 0 ≤ p i) (hQ : ∀ i, q i ≤ Q i)
@@ -77,6 +82,9 @@ variable {n : ℕ} (c : Bill n)
 def Check : Prop := (∀ i, 0 ≤ c.price i) ∧ cost c.quantity c.price ≤ c.budget
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Check`. -/
+theorem CheckQ_eq : c.CheckQ = c.Check := by simp only [CheckQ, Check, costQ_eq]
 
 variable {c}
 

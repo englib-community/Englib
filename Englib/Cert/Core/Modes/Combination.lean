@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Modes.Combination
+public import Englib.Core.Modes.Combination.Defs
 
 /-!
 # Modal combination certificates (JSON)
@@ -76,27 +76,28 @@ structure ModalResponse where
   /-- Name. -/
   name : String
   /-- Peaks. -/
-  peaks : List ℚ
+  peaks : List Rat
   /-- Upper bound. -/
-  upper : ℚ
+  upper : Rat
   /-- Lower bound. -/
-  lower : ℚ
+  lower : Rat
 
 /-- The frequencies as a function of the modes of a response (`0` past the end). -/
-def freqOf (ω : List ℚ) (R : ModalResponse) : Fin R.peaks.length → ℚ := fun i => ω.getD i 0
+def freqOf (ω : List Rat) (R : ModalResponse) : Fin R.peaks.length → Rat := fun i => ω.getD i 0
 
 /-- The peaks as a function of the modes. -/
-def peaksOf (R : ModalResponse) : Fin R.peaks.length → ℚ := fun i => R.peaks.get i
+def peaksOf (R : ModalResponse) : Fin R.peaks.length → Rat := fun i => R.peaks.get i
 
 /-- What the checker checks for one response. -/
-def ResponseOK (cqc : Bool) (ζ : ℚ) (ω : List ℚ) (R : ModalResponse) : Prop :=
+def ResponseOK (cqc : Bool) (ζ : Rat) (ω : List Rat) (R : ModalResponse) : Prop :=
   if cqc then 0 < ζ ∧ (∀ i, 0 < freqOf ω R i) ∧ 0 ≤ R.upper ∧
-      upperSum (loQ ζ (freqOf ω R)) (hiQ ζ (freqOf ω R)) (peaksOf R) ≤ R.upper ^ 2 ∧
-      (R.lower ≤ 0 ∨ R.lower ^ 2 ≤ lowerSum (loQ ζ (freqOf ω R)) (hiQ ζ (freqOf ω R)) (peaksOf R))
-  else 0 ≤ R.upper ∧ (∑ i, peaksOf R i ^ 2) ≤ R.upper ^ 2 ∧
-      (R.lower ≤ 0 ∨ R.lower ^ 2 ≤ ∑ i, peaksOf R i ^ 2)
+      upperSumQ (loBound ζ (freqOf ω R)) (hiBound ζ (freqOf ω R)) (peaksOf R) ≤ R.upper ^ 2 ∧
+      (R.lower ≤ 0 ∨ R.lower ^ 2 ≤ lowerSumQ (loBound ζ (freqOf ω R)) (hiBound ζ (freqOf ω R))
+          (peaksOf R))
+  else 0 ≤ R.upper ∧ ((List.ofFn fun i => peaksOf R i ^ 2).sum) ≤ R.upper ^ 2 ∧
+      (R.lower ≤ 0 ∨ R.lower ^ 2 ≤ (List.ofFn fun i => peaksOf R i ^ 2).sum)
 
-instance (cqc : Bool) (ζ : ℚ) (ω : List ℚ) (R : ModalResponse) :
+instance (cqc : Bool) (ζ : Rat) (ω : List Rat) (R : ModalResponse) :
     Decidable (ResponseOK cqc ζ ω R) := by
   unfold ResponseOK; split <;> infer_instance
 
@@ -105,42 +106,19 @@ structure VerifiedModalCombination where
   /-- `true` for CQC, `false` for SRSS. -/
   cqc : Bool
   /-- Damping ratio (CQC). -/
-  ζ : ℚ
+  ζ : Rat
   /-- Frequencies (CQC). -/
-  ω : List ℚ
+  ω : List Rat
   /-- The quantities. -/
   responses : List ModalResponse
   /-- **Checked**. -/
   valid : ∀ R ∈ responses, ResponseOK cqc ζ ω R
 
-namespace VerifiedModalCombination
-
-variable (V : VerifiedModalCombination)
-
-/-- The combined value of a quantity by the certificate's rule (a real number). -/
-noncomputable def value (R : ModalResponse) : ℝ :=
-  if V.cqc then √(cqcSq (V.ζ : ℝ) (fun i => (freqOf V.ω R i : ℝ)) fun i => (peaksOf R i : ℝ))
-  else √(srssSq fun i => (peaksOf R i : ℝ))
-
-/-- **Each combined value lies between its claimed bounds**: `lower ≤ value ≤ upper`. For CQC,
-the correlations are Der Kiureghian's (`ModalCombination.rho`) with the certificate's damping
-and frequencies. That the rule estimates the peak of the total response is not claimed. -/
-theorem mem {R : ModalResponse} (hR : R ∈ V.responses) :
-    (R.lower : ℝ) ≤ V.value R ∧ V.value R ≤ R.upper := by
-  have h := V.valid R hR
-  unfold ResponseOK at h
-  unfold value
-  split_ifs at h ⊢
-  · exact ⟨le_sqrt_cqcSq h.1 h.2.1 h.2.2.2.2, sqrt_cqcSq_le h.1 h.2.1 h.2.2.1 h.2.2.2.1⟩
-  · exact ⟨le_sqrt_srssSq h.2.2, sqrt_srssSq_le h.1 h.2.1⟩
-
-end VerifiedModalCombination
-
 /-- About `√q` (rounded down), for messages. -/
-def sqrtText (q : ℚ) : String := showShort (sqrtBounds q).1
+def sqrtText (q : Rat) : String := showShort (sqrtBoundsQ q).1
 
 /-- Why a response fails (for messages). -/
-def modalWhy (cqc : Bool) (ζ : ℚ) (ω : List ℚ) (j : Nat) (R : ModalResponse) : String :=
+def modalWhy (cqc : Bool) (ζ : Rat) (ω : List Rat) (j : Nat) (R : ModalResponse) : String :=
   let w := s!"responses[{j}]" ++ (if R.name.isEmpty then "" else s!" ({R.name})")
   if R.upper < 0 then s!"{w}: upper is negative" else
   if cqc then
@@ -148,8 +126,8 @@ def modalWhy (cqc : Bool) (ζ : ℚ) (ω : List ℚ) (j : Nat) (R : ModalRespons
       s!"{w}: {R.peaks.length} peaks but {ω.length} frequencies, or a frequency is not \
         positive"
     else
-      let up := upperSum (loQ ζ (freqOf ω R)) (hiQ ζ (freqOf ω R)) (peaksOf R)
-      let lo := lowerSum (loQ ζ (freqOf ω R)) (hiQ ζ (freqOf ω R)) (peaksOf R)
+      let up := upperSumQ (loBound ζ (freqOf ω R)) (hiBound ζ (freqOf ω R)) (peaksOf R)
+      let lo := lowerSumQ (loBound ζ (freqOf ω R)) (hiBound ζ (freqOf ω R)) (peaksOf R)
       if R.upper ^ 2 < up then
         s!"{w}: the CQC value can be up to about {sqrtText up}, above the claimed upper \
           {showShort R.upper}"
@@ -157,7 +135,7 @@ def modalWhy (cqc : Bool) (ζ : ℚ) (ω : List ℚ) (j : Nat) (R : ModalRespons
         s!"{w}: the CQC value can be as low as about {sqrtText lo}, below the claimed \
           lower {showShort R.lower}"
   else
-    let sq := ∑ i, peaksOf R i ^ 2
+    let sq := (List.ofFn fun i => peaksOf R i ^ 2).sum
     if R.upper ^ 2 < sq then
       s!"{w}: the SRSS value is about {sqrtText sq}, above the claimed upper \
         {showShort R.upper}"

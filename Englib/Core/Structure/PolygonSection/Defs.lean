@@ -108,6 +108,49 @@ def Crosses (q a b : Pt) : Prop :=
 
 instance (q a b : Pt) : Decidable (Crosses q a b) := by unfold Crosses; infer_instance
 
+/-- The next corner of a ring, `i + 1` (the last one goes back to the first). Mathlib's
+`finRotate n i`, the model's `next` (`nextQ_eq`); written by hand. -/
+def nextQ {n : Nat} (i : Fin n) : Fin n :=
+  ⟨(i.val + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.isLt)⟩
+
+/-- The moments of a ring of corners `v` from the fan point `p`. Over `Rat`, the model's
+`fanMoments` (`fanMomentsQ_eq`); written by hand. -/
+def fanMomentsQ {n : Nat} (p : Pt) (v : Fin n → Pt) : Moments :=
+  (List.ofFn fun i => triMoments p (v i) (v (nextQ i))).sum
+
+/-- The moments of a ring (from the origin). Over `Rat`, the model's `ringMoments`
+(`ringMomentsQ_eq`); written by hand. -/
+def ringMomentsQ {n : Nat} (v : Fin n → Pt) : Moments := fanMomentsQ (0, 0) v
+
+/-- How many edges of the ring cross the ray from `q` towards `+y`. The model's `crossings`
+(`crossingsQ_eq`); written by hand. -/
+def crossingsQ {n : Nat} (q : Pt) (v : Fin n → Pt) : Nat :=
+  (List.ofFn fun i => if Crosses q (v i) (v (nextQ i)) then 1 else 0).sum
+
+/-- A simple ring. The model's `Simple` (`SimpleQ_eq`); written by hand. -/
+def SimpleQ {n : Nat} (v : Fin n → Pt) : Prop :=
+  3 ≤ n ∧ (∀ i, v i ≠ v (nextQ i)) ∧
+    (∀ i j, i ≠ j → j ≠ nextQ i → i ≠ nextQ j →
+      ¬ SegMeet (v i) (v (nextQ i)) (v j) (v (nextQ j))) ∧
+    ∀ i, ¬ (orient (v i) (v (nextQ i)) (v (nextQ (nextQ i))) = 0 ∧
+      ((v (nextQ i)).1 - (v i).1) * ((v (nextQ (nextQ i))).1 - (v (nextQ i)).1) +
+        ((v (nextQ i)).2 - (v i).2) * ((v (nextQ (nextQ i))).2 - (v (nextQ i)).2) < 0)
+
+instance {n : Nat} (v : Fin n → Pt) : Decidable (SimpleQ v) := by unfold SimpleQ; infer_instance
+
+/-- Two rings have no point in common. The model's `Apart` (`ApartQ_eq`); written by hand. -/
+def ApartQ {n k : Nat} (v : Fin n → Pt) (w : Fin k → Pt) : Prop :=
+  ∀ i j, ¬ SegMeet (v i) (v (nextQ i)) (w j) (w (nextQ j))
+
+instance {n k : Nat} (v : Fin n → Pt) (w : Fin k → Pt) : Decidable (ApartQ v w) := by
+  unfold ApartQ; infer_instance
+
+/-- `q` is inside the ring. The model's `Inside` (`InsideQ_eq`); written by hand. -/
+def InsideQ {n : Nat} (q : Pt) (v : Fin n → Pt) : Prop := crossingsQ q v % 2 = 1
+
+instance {n : Nat} (q : Pt) (v : Fin n → Pt) : Decidable (InsideQ q v) := by
+  unfold InsideQ; infer_instance
+
 end PolygonSection
 
 end Englib

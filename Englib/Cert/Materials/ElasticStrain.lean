@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Elasticity
+public import Englib.Materials.Elasticity.Defs
 
 /-!
 # Elastic strain certificates (JSON)
@@ -60,38 +60,29 @@ structure ElasticStrainLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: positive modulus, `−1 ≤ ν ≤ 1/2` and each strain at most the claim in size. -/
-def ElasticStrainCheck (E nu s1 s2 s3 em : ℚ) : Prop :=
-  0 < E ∧ -1 ≤ nu ∧ nu ≤ 1 / 2 ∧ |Elastic.strain E nu s1 s2 s3| ≤ em ∧
-    |Elastic.strain E nu s2 s3 s1| ≤ em ∧ |Elastic.strain E nu s3 s1 s2| ≤ em
+def ElasticStrainCheck (E nu s1 s2 s3 em : Rat) : Prop :=
+  0 < E ∧ -1 ≤ nu ∧ nu ≤ 1 / 2 ∧ (Elastic.strainQ E nu s1 s2 s3).abs ≤ em ∧
+    (Elastic.strainQ E nu s2 s3 s1).abs ≤ em ∧ (Elastic.strainQ E nu s3 s1 s2).abs ≤ em
 
-instance (E nu s1 s2 s3 em : ℚ) : Decidable (ElasticStrainCheck E nu s1 s2 s3 em) := by
+instance (E nu s1 s2 s3 em : Rat) : Decidable (ElasticStrainCheck E nu s1 s2 s3 em) := by
   unfold ElasticStrainCheck; infer_instance
 
 /-- A verified `elastic-strain` certificate. -/
 structure VerifiedElasticStrain where
   /-- Young's modulus. -/
-  E : ℚ
+  E : Rat
   /-- Poisson's ratio. -/
-  nu : ℚ
+  nu : Rat
   /-- First principal stress. -/
-  s1 : ℚ
+  s1 : Rat
   /-- Second principal stress. -/
-  s2 : ℚ
+  s2 : Rat
   /-- Third principal stress. -/
-  s3 : ℚ
+  s3 : Rat
   /-- Largest strain claimed. -/
-  em : ℚ
+  em : Rat
   /-- **Proof** of the check. -/
   ok : ElasticStrainCheck E nu s1 s2 s3 em
-
-/-- **Each strain is at most the claim in size**, and the stored energy is not negative. -/
-theorem VerifiedElasticStrain.strains (V : VerifiedElasticStrain) :
-    |Elastic.strain V.E V.nu V.s1 V.s2 V.s3| ≤ V.em ∧
-      |Elastic.strain V.E V.nu V.s2 V.s3 V.s1| ≤ V.em ∧
-      |Elastic.strain V.E V.nu V.s3 V.s1 V.s2| ≤ V.em ∧
-      0 ≤ Elastic.energy V.E V.nu V.s1 V.s2 V.s3 := by
-  obtain ⟨hE, h1, h2, a, b, c⟩ := V.ok
-  exact ⟨a, b, c, Elastic.energy_nonneg hE h1 h2 _ _ _⟩
 
 /-- Validate a raw `elastic-strain` certificate. -/
 def verifyElasticStrain (cert : ElasticStrainLit) : Except String VerifiedElasticStrain := do
@@ -110,9 +101,9 @@ def verifyElasticStrain (cert : ElasticStrainLit) : Except String VerifiedElasti
   else
     unless decide (0 < E) do throw "modulus: must be positive"
     unless decide (-1 ≤ nu ∧ nu ≤ 1 / 2) do throw "poisson: must be between -1 and 1/2"
-    let e1 := Elastic.strain E nu s1 s2 s3
-    let e2 := Elastic.strain E nu s2 s3 s1
-    let e3 := Elastic.strain E nu s3 s1 s2
+    let e1 := Elastic.strainQ E nu s1 s2 s3
+    let e2 := Elastic.strainQ E nu s2 s3 s1
+    let e3 := Elastic.strainQ E nu s3 s1 s2
     throw s!"strains: {showShort e1}, {showShort e2}, {showShort e3}; one is larger than the \
       {showShort em} claimed"
 
@@ -137,7 +128,7 @@ open Englib.Run Englib.Cert
 def checkElasticStrain : KindCheck := .simple fun contents => do
   let V ← verifyElasticStrainJson contents
   pure ("strain-ok",
-    s!"  (ε₁ {showShort (Elastic.strain V.E V.nu V.s1 V.s2 V.s3)}; ",
+    s!"  (ε₁ {showShort (Elastic.strainQ V.E V.nu V.s1 V.s2 V.s3)}; ",
     ["linear, isotropic and elastic: yield, creep and anisotropy are other checks",
       "the stresses are principal stresses at the point checked"])
 

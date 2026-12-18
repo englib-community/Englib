@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Manufacturing.Quality.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -72,6 +73,22 @@ def exact (n k : ℕ) (p : K) : K := n.choose k * p ^ k * (1 - p) ^ (n - k)
 
 /-- Chance of at most `c` bad parts among `n`: the batch is accepted. -/
 def accept (n c : ℕ) (p : K) : K := ∑ k ∈ range (c + 1), exact n k p
+
+/-- The checker's `chooseN` (in `Defs`, written by hand) is `Nat.choose`. -/
+theorem chooseN_eq (n k : ℕ) : chooseN n k = n.choose k := by
+  induction k with
+  | zero => simp [chooseN]
+  | succ k ih =>
+    rw [chooseN, ih]
+    exact Nat.div_eq_of_eq_mul_left (by omega) (Nat.choose_succ_right_eq n k).symm
+
+/-- The checker's `exactQ` (over `ℚ`, in `Defs`, written by hand) is `exact`. -/
+theorem exactQ_eq (n k : ℕ) (p : ℚ) : exactQ n k p = exact n k p := by
+  simp only [exactQ, exact, chooseN_eq]
+
+/-- The checker's `acceptQ` (over `ℚ`, in `Defs`, written by hand) is `accept`. -/
+theorem acceptQ_eq (n c : ℕ) (p : ℚ) : acceptQ n c p = accept n c p := by
+  simp only [acceptQ, accept, Fin.sum_ofFn, exactQ_eq, Finset.sum_range]
 
 /-- One more part, good or bad. -/
 theorem exact_succ (n k : ℕ) (p : K) :
@@ -158,6 +175,9 @@ def Check : Prop :=
     accept c.size c.allowed c.bad ≤ c.miss
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Check`. -/
+theorem CheckQ_eq : c.CheckQ = c.Check := by simp only [CheckQ, Check, acceptQ_eq]
 
 variable {c}
 

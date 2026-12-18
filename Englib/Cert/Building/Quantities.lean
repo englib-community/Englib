@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.Quantities
+public import Englib.Building.Quantities.Defs
 
 /-!
 # Bill certificates (JSON)
@@ -55,17 +55,11 @@ structure BillLit where
 /-- A verified bill certificate. -/
 structure VerifiedBill where
   /-- Number of items. -/
-  n : ℕ
+  n : Nat
   /-- The bill. -/
   data : Quantities.Bill n
   /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **Any quantities and prices up to the largest ones stay in the budget.** -/
-theorem VerifiedBill.within (V : VerifiedBill) {q p : Fin V.n → ℝ} (hq : ∀ i, 0 ≤ q i)
-    (hp : ∀ i, 0 ≤ p i) (hQ : ∀ i, q i ≤ V.data.quantity i) (hP : ∀ i, p i ≤ V.data.price i) :
-    Quantities.cost q p ≤ V.data.budget :=
-  Quantities.Bill.ok V.ok hq hp hQ hP
+  ok : data.CheckQ
 
 /-- Validate a raw `bill` certificate. -/
 def verifyBill (c : BillLit) : Except String VerifiedBill := do
@@ -76,10 +70,10 @@ def verifyBill (c : BillLit) : Except String VerifiedBill := do
   checkVector "budget" #[c.budget] 1
   let p : Quantities.Bill n :=
     ⟨fun i => vecEntry c.quantity i, fun i => vecEntry c.price i, c.budget.toRat⟩
-  if h : p.Check then pure ⟨n, p, h⟩
+  if h : p.CheckQ then pure ⟨n, p, h⟩
   else
     unless decide (∀ i, 0 ≤ p.price i) do throw "price: a price is negative"
-    let cost := Quantities.cost p.quantity p.price
+    let cost := Quantities.costQ p.quantity p.price
     let item (i : Fin n) := p.quantity i * p.price i
     let big := (List.finRange n).foldl (fun b i => match b with
       | some j => if item j < item i then some i else some j

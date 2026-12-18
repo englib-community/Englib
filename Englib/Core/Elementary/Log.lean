@@ -115,7 +115,7 @@ theorem natClog2_eq (n : ℕ) : natClog2 n = Nat.clog 2 n := by
       omega
     · rw [Nat.clog_of_right_le_one (by omega)]
 
-/-- The checker's `chooseQ` (over `ℚ`, in `Defs`) is `choose`. -/
+/-- The checker's `chooseQ` (over `ℚ`, in `Defs`, written by hand) is `choose`. -/
 theorem chooseQ_eq (q : ℚ) : chooseQ q = choose q := by
   simp only [chooseQ, choose, Int.log, natLog2_eq, natClog2_eq]
   rfl

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Seismic.Storeys
+public import Englib.Civil.Seismic.Storeys.Defs
 
 /-!
 # Storey certificates (JSON)
@@ -23,7 +23,7 @@ A `storeys` certificate claims that a building pushed sideways is strong and sti
 
 ## Main statements
 
-* `Cert.VerifiedStoreys.storey`: what is proved.
+* `Cert.VerifiedStoreys.storey` (in `Englib.Cert.Civil.Seismic.Storeys.Meaning`): what is proved.
 
 ## Implementation notes
 
@@ -59,25 +59,19 @@ structure VerifiedStoreys where
   /-- The data. -/
   data : Seismic.Building
   /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **No storey is overloaded nor drifts too much.** -/
-theorem VerifiedStoreys.storey (V : VerifiedStoreys) {f d : ℕ → ℝ}
-    (hf : Seismic.Balanced V.data.floors (fun i => (V.data.force i : ℝ)) f)
-    (hd : ∀ i < V.data.floors, f i = V.data.stiffness i * d i) {i : ℕ} (hi : i < V.data.floors) :
-    |f i| ≤ V.data.strength i ∧ |d i| ≤ V.data.drift i := Seismic.Building.ok V.ok hf hd hi
+  ok : data.CheckQ
 
 /-- The room left in a building that passes: the storey that uses the largest share of its
 strength, and the one whose drift uses the largest share of its limit. -/
 def storeysAdvice (b : Seismic.Building) : String :=
   let shares := (List.range b.floors).map fun i =>
-    (i, (if b.strength i = 0 then 0 else |b.shear i| / b.strength i),
-      (if b.stiffness i * b.drift i = 0 then 0 else |b.shear i| / (b.stiffness i * b.drift i)))
-  let top (key : ℕ × ℚ × ℚ → ℚ) := shares.foldl (fun a x => if key a < key x then x else a)
+    (i, (if b.strength i = 0 then 0 else (b.shearQ i).abs / b.strength i),
+      (if b.stiffness i * b.drift i = 0 then 0 else (b.shearQ i).abs / (b.stiffness i * b.drift i)))
+  let top (key : Nat × Rat × Rat → Rat) := shares.foldl (fun a x => if key a < key x then x else a)
     (0, 0, 0)
   let (i, s, _) := top (·.2.1)
   let (j, _, d) := top (·.2.2)
-  let pct (q : ℚ) := showShort (roundSig (q * 100) true)
+  let pct (q : Rat) := showShort (roundSig (q * 100) true)
   s!"storey {i} uses the most of its strength ({pct s}%); storey {j} has the largest drift \
     ({pct d}% of its limit)"
 
@@ -92,19 +86,19 @@ def verifyStoreys (c : StoreysLit) : Except String VerifiedStoreys := do
   checkVector "drift" c.drift n
   let b : Seismic.Building := ⟨n, vecEntry c.force, vecEntry c.stiffness, vecEntry c.strength,
     vecEntry c.drift⟩
-  if h : b.Check then pure ⟨b, h⟩
+  if h : b.CheckQ then pure ⟨b, h⟩
   else
     for i in [0:n] do
       if b.stiffness i ≤ 0 then throw s!"storey {i}: the stiffness is not positive"
-      if b.strength i < |b.shear i| then
-        throw s!"storey {i}: the force {showShort |b.shear i|} is more than the strength \
-          {showShort (b.strength i)}{beyondText |b.shear i| (b.strength i)}. Fix: a strength \
-          of at least {showShort |b.shear i|}"
-      if b.stiffness i * b.drift i < |b.shear i| then
-        let d := |b.shear i| / b.stiffness i
+      if b.strength i < (b.shearQ i).abs then
+        throw s!"storey {i}: the force {showShort (b.shearQ i).abs} is more than the strength \
+          {showShort (b.strength i)}{beyondText (b.shearQ i).abs (b.strength i)}. Fix: a strength \
+          of at least {showShort (b.shearQ i).abs}"
+      if b.stiffness i * b.drift i < (b.shearQ i).abs then
+        let d := (b.shearQ i).abs / b.stiffness i
         throw s!"storey {i}: the drift is {showShort d}, more than {showShort (b.drift i)}\
           {beyondText d (b.drift i)}. Fix: a stiffness of at least \
-          {showShort (|b.shear i| / b.drift i)} (now {showShort (b.stiffness i)})"
+          {showShort ((b.shearQ i).abs / b.drift i)} (now {showShort (b.stiffness i)})"
     throw "refused"
 
 /-- Parse a JSON string and `verifyStoreys` it. -/

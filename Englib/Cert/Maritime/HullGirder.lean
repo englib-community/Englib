@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Maritime.HullGirder
+public import Englib.Maritime.HullGirder.Defs
 
 /-!
 # Hull girder certificates (JSON)
@@ -65,20 +65,15 @@ structure HullLit where
 /-- A verified `hull-girder` certificate. -/
 structure VerifiedHull where
   /-- The load cases: still-water and wave moments. -/
-  cases : List (ℚ × ℚ)
+  cases : List (Rat × Rat)
   /-- Section modulus (m³). -/
-  Z : ℚ
+  Z : Rat
   /-- Allowed stress (Pa). -/
-  σa : ℚ
+  σa : Rat
   /-- **Checked**: `Z > 0`. -/
   hZ : 0 < Z
   /-- **Checked**: every case. -/
-  ok : ∀ p ∈ cases, |p.1 + p.2| ≤ σa * Z
-
-/-- **In every load case, the stress is at most the allowed stress.** -/
-theorem VerifiedHull.stress_le (V : VerifiedHull) {p : ℚ × ℚ} (hp : p ∈ V.cases) :
-    HullGirder.stress p.1 p.2 V.Z ≤ V.σa :=
-  (HullGirder.stress_le_iff V.hZ).2 (V.ok p hp)
+  ok : ∀ p ∈ cases, (p.1 + p.2).abs ≤ σa * Z
 
 /-- Validate a raw `hull-girder` certificate. -/
 def verifyHull (c : HullLit) : Except String VerifiedHull := do
@@ -89,13 +84,13 @@ def verifyHull (c : HullLit) : Except String VerifiedHull := do
   let cases := c.cases.toList.map fun p => (p.stillWater.toRat, p.wave.toRat)
   let Z := c.sectionModulus.toRat
   let σa := c.allowedStress.toRat
-  if h : 0 < Z ∧ ∀ p ∈ cases, |p.1 + p.2| ≤ σa * Z then
+  if h : 0 < Z ∧ ∀ p ∈ cases, (p.1 + p.2).abs ≤ σa * Z then
     pure ⟨cases, Z, σa, h.1, h.2⟩
   else
     unless decide (0 < Z) do throw "sectionModulus: must be positive"
     for p in cases, i in [0:cases.length] do
-      unless decide (|p.1 + p.2| ≤ σa * Z) do
-        let s := HullGirder.stress p.1 p.2 Z
+      unless decide ((p.1 + p.2).abs ≤ σa * Z) do
+        let s := HullGirder.stressQ p.1 p.2 Z
         let mode := if p.1 + p.2 < 0 then "sagging" else "hogging"
         throw s!"cases[{i}]: the hull bends ({mode}) with a stress of {showShort (s / 1000000)} \
           MPa, above the {showShort (σa / 1000000)} MPa allowed{beyondText s σa}. A larger \
@@ -122,7 +117,7 @@ open Englib.Run Englib.Cert
 /-- Checks `hull-girder` certificates. -/
 def checkHull : KindCheck := .simple fun contents => do
   let V ← verifyHullJson contents
-  let worst := V.cases.foldl (fun m p => max m (HullGirder.stress p.1 p.2 V.Z)) 0
+  let worst := V.cases.foldl (fun m p => max m (HullGirder.stressQ p.1 p.2 V.Z)) 0
   pure ("girder-ok",
     s!"  ({V.cases.length} load cases, highest stress {showShort (worst / 1000000)} MPa, " ++
       s!"{showShort (V.σa / 1000000)} MPa allowed; ",

@@ -74,12 +74,6 @@ theorem OrderOk.before {pos ord : Fin n → Fin n} (h : P.OrderOk pos ord) {a b 
 
 variable (P)
 
-/-- The check, decided by a plain loop over the links (fast on large plans). -/
-instance (S : Fin n → Bool) (t : Fin n) : Decidable (P.Closed S t) :=
-  decidable_of_iff (S t = true ∧ (P.blocks.toList.all fun e => !S e.1 || S e.2) = true)
-    (by simp only [Closed, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-      imp_iff_not_or, Bool.not_eq_true])
-
 /-- **The loop is sound**: when it says yes, `Found` holds. -/
 theorem found_of_foundB {S : Fin n → Bool} {t : Fin n} {rank : Fin n → ℕ} {edge : Fin n → ℕ}
     (h : P.foundB S t rank edge = true) : P.Found S t rank edge := by

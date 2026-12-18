@@ -60,6 +60,12 @@ in its way. -/
 def Closed (S : Fin n → Bool) (t : Fin n) : Prop :=
   S t = true ∧ ∀ e ∈ P.blocks.toList, S e.1 = true → S e.2 = true
 
+/-- The check, decided by a plain loop over the links (fast on large plans). -/
+instance (S : Fin n → Bool) (t : Fin n) : Decidable (P.Closed S t) :=
+  decidable_of_iff (S t = true ∧ (P.blocks.toList.all fun e => !S e.1 || S e.2) = true)
+    (by simp only [Closed, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+      Decidable.imp_iff_not_or, Bool.not_eq_true])
+
 /-- Each part of the list other than the target has a link `edge i` from an earlier part of the
 list (`rank` says which is earlier). -/
 def Found (S : Fin n → Bool) (t : Fin n) (rank : Fin n → Nat) (edge : Fin n → Nat) : Prop :=

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Practice.ToolRoom
-public import Englib.Practice.SpannerSwing
+public import Englib.Practice.SpannerSwing.Defs
 
 /-!
 # Spanner-swing certificates (JSON)
@@ -100,40 +100,36 @@ structure SpannerSwingLit where
 /-- A verified spanner-swing certificate. -/
 structure VerifiedSpannerSwing where
   /-- Number of bolts. -/
-  n : ℕ
+  n : Nat
   /-- The bolts with their swings. -/
   sw : Fin n → SpannerSwing.Swing
   /-- The obstacles. -/
   obs : Array ToolRoom.Obstacle
-  /-- **Proof**: every spanner can swing. -/
-  ok : SpannerSwing.Clear sw obs
+  /-- **Proof**: the check of every swing (`clear_of_checkB`: every spanner can swing). -/
+  ok : ∃ useY rmax lo hi walls wit, SpannerSwing.checkB sw obs useY rmax lo hi walls wit = true
   /-- The report. -/
   text : String
 
-/-- **Every spanner can swing without touching any obstacle.** -/
-theorem VerifiedSpannerSwing.room (V : VerifiedSpannerSwing) : SpannerSwing.Clear V.sw V.obs :=
-  V.ok
-
 /-- Decimal places of the directions the checker builds (untrusted; any value is sound). -/
-def swingDigits : ℕ := 6
+def swingDigits : Nat := 6
 
 /-- How finely the checker first cuts the swing: into `2 ^ swingDepth` pieces. -/
-def swingDepth : ℕ := 4
+def swingDepth : Nat := 4
 
 /-- How finely it cuts the swing when the first cut cannot clear an obstacle. -/
-def swingDepthFine : ℕ := 8
+def swingDepthFine : Nat := 8
 
 /-- A fraction at most `√q`, to `swingDigits` places. -/
-def swingSqrtDown (q : ℚ) : ℚ :=
-  (Nat.sqrt (q * 10 ^ (2 * swingDigits)).floor.toNat : ℚ) / 10 ^ swingDigits
+def swingSqrtDown (q : Rat) : Rat :=
+  (Nat.sqrt (q * 10 ^ (2 * swingDigits)).floor.toNat : Rat) / 10 ^ swingDigits
 
 /-- A fraction at least `√q`, to `swingDigits` places. -/
-def swingSqrtUp (q : ℚ) : ℚ :=
+def swingSqrtUp (q : Rat) : Rat :=
   let s := swingSqrtDown q
   if s ^ 2 = q then s else s + 1 / 10 ^ swingDigits
 
 /-- `q` rounded to `swingDigits` places. -/
-def swingRound (q : ℚ) : ℚ := (q * 10 ^ swingDigits).floor / 10 ^ swingDigits
+def swingRound (q : Rat) : Rat := (q * 10 ^ swingDigits).floor / 10 ^ swingDigits
 
 /-- About the same direction as `v`, with length about 1. -/
 def unitish (v : Vec) : Vec :=
@@ -145,12 +141,12 @@ def midDir (a e : Vec) : Vec :=
   if dot a e < 0 then (-a.2, a.1) else unitish (a.1 + e.1, a.2 + e.2)
 
 /-- Directions from `a` to `e`, in turning order, cut `depth` times in two. -/
-def dirsBetween (a e : Vec) : ℕ → List Vec
+def dirsBetween (a e : Vec) : Nat → List Vec
   | 0 => [a]
   | d + 1 => let m := midDir a e; dirsBetween a m d ++ dirsBetween m e d
 
 /-- The walls of a swing: its two sides, then a wall beyond reach for each direction. -/
-def swingWalls (s : SpannerSwing.Swing) (depth : ℕ) : Array Wall :=
+def swingWalls (s : SpannerSwing.Swing) (depth : Nat) : Array Wall :=
   let a := unitish s.a
   let e := unitish s.e
   let round := (dirsBetween a e depth ++ [e]).map fun u => (u, s.L * swingSqrtUp (len2 u))
@@ -158,7 +154,7 @@ def swingWalls (s : SpannerSwing.Swing) (depth : ℕ) : Array Wall :=
 
 /-- A witness from walls `j` and `k`: the corner where they meet, and the line from that corner
 toward the obstacle. -/
-def cornerWitness (walls : Array Wall) (d : Vec) (j k : ℕ) : Witness :=
+def cornerWitness (walls : Array Wall) (d : Vec) (j k : Nat) : Witness :=
   let (g, h) := walls.getD j default
   let (g', h') := walls.getD k default
   let det := cross g g'
@@ -169,7 +165,7 @@ def cornerWitness (walls : Array Wall) (d : Vec) (j k : ℕ) : Witness :=
   some (j, k, cross W g' / det, cross g W / det)
 
 /-- Find how an obstacle is cleared, or `none` if no try works. -/
-def findWitness (s : SpannerSwing.Swing) (walls : Array Wall) (d : Vec) (ρ : ℚ) :
+def findWitness (s : SpannerSwing.Swing) (walls : Array Wall) (d : Vec) (ρ : Rat) :
     Option Witness := Id.run do
   if avoid s walls d ρ none then return some none
   let m := walls.size
@@ -190,8 +186,8 @@ def findWitness (s : SpannerSwing.Swing) (walls : Array Wall) (d : Vec) (ρ : �
 
 /-- About how far the obstacle's centre `d` is from the swept slice (untrusted, for the
 report). `a` and `e` are the start and end directions with length about 1. -/
-def sliceDistance (s : SpannerSwing.Swing) (a e : Vec) (d : Vec) : ℚ :=
-  let segDist (u : Vec) : ℚ :=
+def sliceDistance (s : SpannerSwing.Swing) (a e : Vec) (d : Vec) : Rat :=
+  let segDist (u : Vec) : Rat :=
     let A : Vec := (s.L * u.1, s.L * u.2)
     let t := if len2 A = 0 then 0 else max 0 (min 1 (dot d A / len2 A))
     swingSqrtDown (len2 (d.1 - t * A.1, d.2 - t * A.2))
@@ -203,7 +199,7 @@ def verifySpannerSwing (c : SpannerSwingLit) : Except String VerifiedSpannerSwin
   unless c.kind = "spanner-swing" do throw s!"kind: expected \"spanner-swing\", got \"{c.kind}\""
   let n := c.fasteners.size
   if n = 0 then throw "fasteners: none given"
-  let mut spanners : Std.HashMap String (ℚ × ℚ) := {}
+  let mut spanners : Std.HashMap String (Rat × Rat) := {}
   for t in c.spanners do
     checkVector t.name #[t.length, t.width] 2
     unless 0 ≤ t.length.toRat ∧ 0 ≤ t.width.toRat do
@@ -233,7 +229,7 @@ def verifySpannerSwing (c : SpannerSwingLit) : Except String VerifiedSpannerSwin
   let rmax := parsed.foldl (fun m o => max m o.1.r) 0
   -- sort along x or y: the axis that leaves fewer obstacles within reach of each bolt
   let along (useY : Bool) :=
-    let key (o : ToolRoom.Obstacle × String) : ℚ := if useY then o.1.y else o.1.x
+    let key (o : ToolRoom.Obstacle × String) : Rat := if useY then o.1.y else o.1.x
     let sorted := (parsed.mergeSort fun a b => decide (key a ≤ key b)).toArray
     let xs := sorted.map key
     -- each bolt's window: from its position minus its reach to its position plus its reach
@@ -254,8 +250,8 @@ def verifySpannerSwing (c : SpannerSwingLit) : Except String VerifiedSpannerSwin
   let mut wallsA : Array (Array Wall) := #[]
   let mut witA : Array (Array Witness) := #[]
   let mut bad : Array String := #[]
-  let mut tight : Option (ℚ × String) := none
-  let mut cache : Std.HashMap (String × ℕ) (Array Wall) := {}
+  let mut tight : Option (Rat × String) := none
+  let mut cache : Std.HashMap (String × Nat) (Array Wall) := {}
   for i in List.range n do
     let s := swA.getD i default
     let f := c.fasteners.getD i default
@@ -306,15 +302,15 @@ def verifySpannerSwing (c : SpannerSwingLit) : Except String VerifiedSpannerSwin
       {more}. Fix: move the bolt or the obstacle apart by that much, swing through a smaller \
       angle or a different way, or use a shorter or slimmer spanner"
   let sw : Fin n → SpannerSwing.Swing := fun i => swA.getD i default
-  let lo : Fin n → ℕ := fun i => loA.getD i 0
-  let hi : Fin n → ℕ := fun i => hiA.getD i 0
+  let lo : Fin n → Nat := fun i => loA.getD i 0
+  let hi : Fin n → Nat := fun i => hiA.getD i 0
   let walls : Fin n → Array Wall := fun i => wallsA.getD i #[]
-  let wit : Fin n → ℕ → Witness := fun i k => (witA.getD i #[]).getD (k - lo i) none
+  let wit : Fin n → Nat → Witness := fun i k => (witA.getD i #[]).getD (k - lo i) none
   if h : SpannerSwing.checkB sw obs useY rmax lo hi walls wit = true then
     let t := match tight with
       | some (_, txt) => s!"; least room: {txt}"
       | none => "; no obstacle within reach"
-    pure ⟨n, sw, obs, SpannerSwing.clear_of_checkB h,
+    pure ⟨n, sw, obs, ⟨useY, rmax, lo, hi, walls, wit, h⟩,
       s!"{n} bolts, each with room to swing its spanner{t}"⟩
   else throw "spanner-swing: the check does not close (a problem in the checker: please report)"
 

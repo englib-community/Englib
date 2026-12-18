@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.AtomicLayer
+public import Englib.Nanotechnology.AtomicLayer.Defs
 
 /-!
 # Atomic layer deposition certificates (JSON)
@@ -55,20 +55,13 @@ structure AldLit where
 /-- A verified ALD certificate. -/
 structure VerifiedAld where
   /-- Target. -/
-  t : ℚ
+  t : Rat
   /-- Growth per cycle. -/
-  g : ℚ
+  g : Rat
   /-- Cycles. -/
-  n : ℕ
+  n : Nat
   /-- **Proof** of the check. -/
   ok : 0 < g ∧ t ≤ n * g
-
-/-- **The film is at least the target.** -/
-theorem VerifiedAld.reaches (V : VerifiedAld) : V.t ≤ V.n * V.g := V.ok.2
-
-/-- The recipe uses at least the fewest cycles that work. -/
-theorem VerifiedAld.least_le (V : VerifiedAld) : AtomicLayer.cycles V.t V.g ≤ V.n :=
-  AtomicLayer.cycles_least V.ok.1 V.ok.2
 
 /-- Validate a raw `ald` certificate. -/
 def verifyAld (c : AldLit) : Except String VerifiedAld := do
@@ -81,7 +74,7 @@ def verifyAld (c : AldLit) : Except String VerifiedAld := do
   else
     unless decide (0 < g) do throw "growth: must be positive"
     throw s!"{n} cycles grow {showDec (n * g) 2} nm, less than {showDec t 2} nm; \
-      {AtomicLayer.cycles t g} cycles are needed"
+      {AtomicLayer.cyclesQ t g} cycles are needed"
 
 /-- Parse a JSON string and `verifyAld` it. -/
 def verifyAldJson (s : String) : Except String VerifiedAld := do

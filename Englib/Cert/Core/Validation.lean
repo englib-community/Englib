@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Validation.AreaMetric
-public import Englib.Core.Validation.Comparison
+public import Englib.Core.Validation.AreaMetric.Defs
+public import Englib.Core.Validation.Comparison.Defs
 
 /-!
 # Validation metric certificates (JSON)
@@ -80,43 +80,38 @@ structure AreaMetricLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: nonempty lists, breakpoints that fit the samples, and the area at most `m`. -/
-def AreaMetricCheck (lo hi ys : List ℚ) (b : ℚ) (rest : List ℚ) (m : ℚ) : Prop :=
-  lo ≠ [] ∧ hi ≠ [] ∧ ys ≠ [] ∧ Breaks (lo ++ hi ++ ys) b rest ∧ areaSum lo hi ys b rest ≤ m
+def AreaMetricCheck (lo hi ys : List Rat) (b : Rat) (rest : List Rat) (m : Rat) : Prop :=
+  lo ≠ [] ∧ hi ≠ [] ∧ ys ≠ [] ∧ Breaks (lo ++ hi ++ ys) b rest ∧ areaSumQ lo hi ys b rest ≤ m
 
-instance (lo hi ys : List ℚ) (b : ℚ) (rest : List ℚ) (m : ℚ) :
+instance (lo hi ys : List Rat) (b : Rat) (rest : List Rat) (m : Rat) :
     Decidable (AreaMetricCheck lo hi ys b rest m) := by
   unfold AreaMetricCheck; infer_instance
 
 /-- A verified `area-metric` certificate. -/
 structure VerifiedAreaMetric where
   /-- Model samples (lower ends). -/
-  lo : List ℚ
+  lo : List Rat
   /-- Upper ends (equal to `lo` for point samples). -/
-  hi : List ℚ
+  hi : List Rat
   /-- Data. -/
-  ys : List ℚ
+  ys : List Rat
   /-- First breakpoint. -/
-  b : ℚ
+  b : Rat
   /-- Other breakpoints. -/
-  rest : List ℚ
+  rest : List Rat
   /-- Largest acceptable area. -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
   ok : AreaMetricCheck lo hi ys b rest m
 
-/-- **The exact value of the area metric** (Eq. (12.52)). -/
-theorem VerifiedAreaMetric.eq (V : VerifiedAreaMetric) :
-    areaMetric V.lo V.hi V.ys = areaSum V.lo V.hi V.ys V.b V.rest :=
-  areaMetric_eq V.ok.1 V.ok.2.1 V.ok.2.2.1 V.ok.2.2.2.1
-
-/-- **The area metric is at most `maxArea`.** -/
-theorem VerifiedAreaMetric.le (V : VerifiedAreaMetric) : areaMetric V.lo V.hi V.ys ≤ V.m := by
-  rw [V.eq]
-  exact_mod_cast V.ok.2.2.2.2
+/-- A sorted list without its repeats (each value once). -/
+def dropRepeats : List Rat → List Rat
+  | a :: b :: t => if a = b then dropRepeats (b :: t) else a :: dropRepeats (b :: t)
+  | l => l
 
 /-- The breakpoints of the samples: sorted, without repeats. -/
-def breakpoints (xs : List ℚ) : List ℚ :=
-  (xs.mergeSort (fun a b => decide (a ≤ b))).destutter (· ≠ ·)
+def breakpoints (xs : List Rat) : List Rat :=
+  dropRepeats (xs.mergeSort (fun a b => decide (a ≤ b)))
 
 /-- Validate a raw `area-metric` certificate. -/
 def verifyAreaMetric (cert : AreaMetricLit) : Except String VerifiedAreaMetric := do
@@ -149,7 +144,7 @@ def verifyAreaMetric (cert : AreaMetricLit) : Except String VerifiedAreaMetric :
     else
       unless decide (Breaks (lo ++ hi ++ ys) b rest) do throw "internal: breakpoints"
       let u := cert.units.map (" " ++ ·) |>.getD ""
-      throw s!"area metric: {showShort (areaSum lo hi ys b rest)}{u}, above maxArea = \
+      throw s!"area metric: {showShort (areaSumQ lo hi ys b rest)}{u}, above maxArea = \
         {showShort m}{u} (Oberkampf and Roy 2010, Eq. (12.52))"
 
 /-- Parse a JSON string and `verifyAreaMetric` it. -/
@@ -191,10 +186,10 @@ structure ValidationComparisonLit where
 
 open Englib.Comparison in
 /-- The check: nonnegative uncertainties and `U_val + |E| ≤ maxModelError`. -/
-def ValidationComparisonCheck (agg : Aggregation) (S D un ui ud m : ℚ) : Prop :=
-  0 ≤ un ∧ 0 ≤ ui ∧ 0 ≤ ud ∧ UValLe agg un ui ud (m - |S - D|)
+def ValidationComparisonCheck (agg : Aggregation) (S D un ui ud m : Rat) : Prop :=
+  0 ≤ un ∧ 0 ≤ ui ∧ 0 ≤ ud ∧ UValLe agg un ui ud (m - (S - D).abs)
 
-instance (agg : Comparison.Aggregation) (S D un ui ud m : ℚ) :
+instance (agg : Comparison.Aggregation) (S D un ui ud m : Rat) :
     Decidable (ValidationComparisonCheck agg S D un ui ud m) := by
   unfold ValidationComparisonCheck; infer_instance
 
@@ -203,49 +198,32 @@ structure VerifiedValidationComparison where
   /-- The aggregation of `U_val`. -/
   agg : Comparison.Aggregation
   /-- Simulation result. -/
-  S : ℚ
+  S : Rat
   /-- Experimental value. -/
-  D : ℚ
+  D : Rat
   /-- Numerical uncertainty. -/
-  un : ℚ
+  un : Rat
   /-- Input uncertainty. -/
-  ui : ℚ
+  ui : Rat
   /-- Experimental uncertainty. -/
-  ud : ℚ
+  ud : Rat
   /-- Largest acceptable model error. -/
-  m : ℚ
+  m : Rat
   /-- **Proof** of the check. -/
   ok : ValidationComparisonCheck agg S D un ui ud m
 
-open Englib.Comparison in
-/-- **`U_val + |E| ≤ maxModelError`**, for the real validation uncertainty of Roache 2017,
-Eq. (3) or (4). -/
-theorem VerifiedValidationComparison.bound (V : VerifiedValidationComparison) :
-    uVal V.agg V.un V.ui V.ud + |((V.S - V.D : ℚ) : ℝ)| ≤ V.m := by
-  have h := (uVal_le_iff V.agg V.un V.ui V.ud (V.m - |V.S - V.D|)).2 V.ok.2.2.2
-  push_cast at h ⊢
-  linarith
-
-open Englib.Comparison in
-/-- **Any model error in the interval `E ± U_val` (Roache 2017, Eq. (5b)) is at most
-`maxModelError` in absolute value.** -/
-theorem VerifiedValidationComparison.model_error_le (V : VerifiedValidationComparison) {δ : ℝ}
-    (h₁ : ((V.S - V.D : ℚ) : ℝ) - uVal V.agg V.un V.ui V.ud ≤ δ)
-    (h₂ : δ ≤ ((V.S - V.D : ℚ) : ℝ) + uVal V.agg V.un V.ui V.ud) : |δ| ≤ V.m :=
-  (abs_le_of_mem h₁ h₂).trans V.bound
-
 /-- A rational as a float, for messages only. -/
-def comparisonFloat (q : ℚ) : Float := Float.ofInt ⌊q * 2 ^ 64⌋ / Float.ofNat (2 ^ 64)
+def comparisonFloat (q : Rat) : Float := Float.ofInt (q * 2 ^ 64).floor / Float.ofNat (2 ^ 64)
 
 open Englib.Comparison in
 /-- `U_val` in floating point (for messages only). -/
-def approxUVal (agg : Aggregation) (un ui ud : ℚ) : Float :=
+def approxUVal (agg : Aggregation) (un ui ud : Rat) : Float :=
   comparisonFloat (offset agg un) + Float.sqrt (comparisonFloat (radicand agg un ui ud))
 
 open Englib.Comparison in
 /-- Whether case 1A of Roache 2017 applies, `case1AFactor · U_val ≤ |E|`, decided exactly. -/
-def isCase1A (agg : Aggregation) (S D un ui ud : ℚ) : Bool :=
-  decide (UValLe agg un ui ud (|S - D| / case1AFactor))
+def isCase1A (agg : Aggregation) (S D un ui ud : Rat) : Bool :=
+  decide (UValLe agg un ui ud ((S - D).abs / case1AFactor))
 
 /-- Validate a raw `validation-comparison` certificate. -/
 def verifyValidationComparison (cert : ValidationComparisonLit) :
@@ -276,7 +254,7 @@ def verifyValidationComparison (cert : ValidationComparisonLit) :
       else
         "U_val alone exceeds the requirement: the validation exercise is too uncertain to \
           decide (reduce the numerical, input or experimental uncertainty)"
-    throw s!"model error bound: U_val + |E| ≈ {uv + comparisonFloat |S - D|}{u} (U_val ≈ \
+    throw s!"model error bound: U_val + |E| ≈ {uv + comparisonFloat (S - D).abs}{u} (U_val ≈ \
       {uv}, E = {showShort (S - D)}), above maxModelError = {showShort m}{u} (Roache 2017, \
       Eq. (9)); {hint}"
 
@@ -302,7 +280,7 @@ open Englib.Run Englib.Cert Englib.AreaMetric
 def checkAreaMetric : KindCheck := .simple fun contents => do
   let V ← verifyAreaMetricJson contents
   pure ("within",
-    s!"  (area metric {showShort (areaSum V.lo V.hi V.ys V.b V.rest)} ≤ {showShort V.m}, \
+    s!"  (area metric {showShort (areaSumQ V.lo V.hi V.ys V.b V.rest)} ≤ {showShort V.m}, \
       {V.lo.length} model samples, {V.ys.length} measurements; ",
     ["the model samples and the data describe the same quantity in the same conditions",
       "the measurements and their uncertainty are the experimenters' (the checker trusts the \

@@ -35,6 +35,32 @@ end Field
 
 variable {n : Nat}
 
+/-- A study with each cause given as a list of parts: what the checker runs. The model's
+`Study` has each cause as a set of parts (`ListStudy.toStudy`). -/
+structure ListStudy (n : Nat) where
+  /-- Largest chance that each part fails. -/
+  part : Fin n → Rat
+  /-- Causes of the accident: lists of parts that all fail. -/
+  causes : List (List (Fin n))
+  /-- Largest allowed chance of the accident. -/
+  limit : Rat
+
+namespace ListStudy
+
+variable (c : ListStudy n)
+
+/-- Sum over the causes of the product of the chances of their parts (`Study.bound` when no
+part is twice in a cause: `ListStudy.bound_eq`). -/
+def bound : Rat := (c.causes.map fun s => (s.map c.part).prod).sum
+
+/-- **Exact check**: chances from 0 to 1, no part twice in a cause, the sum within the limit. -/
+def Check : Prop :=
+  (∀ i, 0 ≤ c.part i ∧ c.part i ≤ 1) ∧ (∀ s ∈ c.causes, s.Nodup) ∧ c.bound ≤ c.limit
+
+instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
+
+end ListStudy
+
 end Risk
 
 end Englib

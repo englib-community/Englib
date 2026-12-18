@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.SinglePoints
+public import Englib.Practice.SinglePoints.Defs
 public import Std.Data.HashMap
 public import Std.Data.HashSet
 
@@ -73,7 +73,7 @@ structure SinglePointsLit where
 /-- A verified single-points certificate. -/
 structure VerifiedSinglePoints where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- The network. -/
   net : SinglePoints.Net n
   /-- Source. -/
@@ -82,23 +82,13 @@ structure VerifiedSinglePoints where
   t : Fin n
   /-- The witness, with the single points. -/
   W : SinglePoints.Witness n
-  /-- **Proof** of the check. -/
-  ok : SinglePoints.Check net s t W
+  /-- **Proof** of the check (`SinglePoints.check_of_checkB`). -/
+  ok : SinglePoints.checkB net s t W = true
   /-- The report. -/
   text : String
 
-/-- **Every route from the source to the target passes through each part named.** -/
-theorem VerifiedSinglePoints.cut (V : VerifiedSinglePoints) {i : ℕ} (hi : i < V.W.cut.size)
-    {p : List (Fin V.n)} (hp : V.net.Walk V.s V.t p) : V.W.cut[i] ∈ p :=
-  SinglePoints.cut V.ok hi hp
-
-/-- **Every other part has a way around: a route from the source to the target without it.** -/
-theorem VerifiedSinglePoints.avoid (V : VerifiedSinglePoints) {w : Fin V.n} (hs : w ≠ V.s)
-    (ht : w ≠ V.t) (hw : w ∉ V.W.cut) : ∃ p, V.net.Walk V.s V.t p ∧ w ∉ p :=
-  SinglePoints.avoid V.ok hs ht hw
-
 /-- How many parts a message names at most. -/
-def spShown : ℕ := 5
+def spShown : Nat := 5
 
 /-- A list of names, at most `spShown`, with how many more. -/
 def spList (names : List String) : String :=
@@ -109,16 +99,16 @@ def spList (names : List String) : String :=
 route (its positions `startPos` to `targetPos`; `posA` gives each part's position) and from a
 second path found by the search (its parent pointers). Each route: its parts, and the link
 used at each step. -/
-def spTwoRoutes (n st target startPos targetPos : ℕ) (pNodes pLinks : Array ℕ)
-    (posA : Array (Option ℕ)) (parIn parOut : Array (ℕ × Bool × ℕ)) :
-    Except String (Array (List ℕ × List ℕ)) := do
+def spTwoRoutes (n st target startPos targetPos : Nat) (pNodes pLinks : Array Nat)
+    (posA : Array (Option Nat)) (parIn parOut : Array (Nat × Bool × Nat)) :
+    Except String (Array (List Nat × List Nat)) := do
   let internal := "single-points: the search went wrong (a problem in the checker: please \
     report)"
   -- the steps of the route undone, by position; and the links added
-  let mut undone : Std.HashSet ℕ := {}
-  let mut added : Array (ℕ × ℕ × ℕ) := #[]
+  let mut undone : Std.HashSet Nat := {}
+  let mut added : Array (Nat × Nat × Nat) := #[]
   -- walk back from (target, in) to (st, out)
-  let mut cur : ℕ × Bool := (target, false)
+  let mut cur : Nat × Bool := (target, false)
   let mut fin := false
   for _ in [0:2 * n + 2] do
     if fin then break
@@ -141,19 +131,19 @@ def spTwoRoutes (n st target startPos targetPos : ℕ) (pNodes pLinks : Array �
         else cur := (x, false)
   unless fin do throw internal
   -- the next part after each part, and the two first steps
-  let mut next : Std.HashMap ℕ (ℕ × ℕ) := {}
-  let mut first : Array (ℕ × ℕ) := #[]
-  let mut arcs : Array (ℕ × ℕ × ℕ) := added
+  let mut next : Std.HashMap Nat (Nat × Nat) := {}
+  let mut first : Array (Nat × Nat) := #[]
+  let mut arcs : Array (Nat × Nat × Nat) := added
   for j in [startPos:targetPos] do
     if !undone.contains j then
       arcs := arcs.push (pNodes.getD j 0, pNodes.getD (j + 1) 0, pLinks.getD j 0)
   for (u, v, l) in arcs do
     if u == st then first := first.push (v, l) else next := next.insert u (v, l)
   unless first.size = 2 do throw internal
-  let mut out : Array (List ℕ × List ℕ) := #[]
+  let mut out : Array (List Nat × List Nat) := #[]
   for (v, l) in first do
-    let mut ns : Array ℕ := #[st, v]
-    let mut ls : Array ℕ := #[l]
+    let mut ns : Array Nat := #[st, v]
+    let mut ls : Array Nat := #[l]
     let mut c := v
     for _ in [0:n] do
       if c == target then break
@@ -174,17 +164,17 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
   else
   let internal := "single-points: the search went wrong (a problem in the checker: please \
     report)"
-  let mut index : Std.HashMap String ℕ := {}
+  let mut index : Std.HashMap String Nat := {}
   for p in c.parts do
     if index.contains p then throw s!"parts: \"{p}\" is listed twice"
     index := index.insert p index.size
-  let toFin (i : ℕ) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
-  let find (what name : String) : Except String ℕ := match index.get? name with
+  let toFin (i : Nat) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
+  let find (what name : String) : Except String Nat := match index.get? name with
     | some i => pure i
     | none => throw s!"{what}: there is no part \"{name}\" in \"parts\""
-  let name (i : ℕ) : String := c.parts.getD i ""
-  let mut links : Array (ℕ × ℕ) := #[]
-  let mut adj : Array (Array (ℕ × ℕ)) := Array.replicate n #[]
+  let name (i : Nat) : String := c.parts.getD i ""
+  let mut links : Array (Nat × Nat) := #[]
+  let mut adj : Array (Array (Nat × Nat)) := Array.replicate n #[]
   for l in c.links, li in [0:c.links.size] do
     unless l.size = 2 do throw s!"links: link {li + 1} must name two parts"
     let a ← find s!"link {li + 1}" (l.getD 0 "")
@@ -196,9 +186,9 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
   let t ← find "target" c.target
   if s = t then throw "source and target are the same part"
   -- 1. one route from s to t, breadth-first
-  let mut par : Array (ℕ × ℕ) := Array.replicate n (0, 0)
+  let mut par : Array (Nat × Nat) := Array.replicate n (0, 0)
   let mut seen := (Array.replicate n false).set! s true
-  let mut queue : Array ℕ := #[s]
+  let mut queue : Array Nat := #[s]
   for qi in [0:n] do
     let some u := queue[qi]? | break
     for (v, li) in adj.getD u #[] do
@@ -209,8 +199,8 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
   unless seen.getD t false do
     throw s!"\"{c.target}\" cannot be reached from \"{c.source}\" at all: no route joins them. \
       Fix: check the links"
-  let mut back : Array ℕ := #[t]
-  let mut backL : Array ℕ := #[]
+  let mut back : Array Nat := #[t]
+  let mut backL : Array Nat := #[]
   for _ in [0:n] do
     let x := back.back?.getD s
     if x == s then break
@@ -220,25 +210,25 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
       backL := backL.push l
   let pNodes := back.reverse
   let pLinks := backL.reverse
-  let mut posA : Array (Option ℕ) := Array.replicate n none
+  let mut posA : Array (Option Nat) := Array.replicate n none
   for v in pNodes, j in [0:pNodes.size] do
     posA := posA.set! v (some j)
   -- 2. stretch by stretch: a second route sharing no part, or the single point that stops it
   let mut visIn := Array.replicate n false
   let mut visOut := Array.replicate n false
   -- parents: for (v, in): (u, from v's own out side?, link); for (v, out): (u, backwards?, link)
-  let mut parIn : Array (ℕ × Bool × ℕ) := Array.replicate n (0, false, 0)
-  let mut parOut : Array (ℕ × Bool × ℕ) := Array.replicate n (0, false, 0)
+  let mut parIn : Array (Nat × Bool × Nat) := Array.replicate n (0, false, 0)
+  let mut parOut : Array (Nat × Bool × Nat) := Array.replicate n (0, false, 0)
   let mut startPos := 0
-  let mut cuts : Array ℕ := #[]
-  let mut routes : Array (List ℕ × List ℕ) := #[]
+  let mut cuts : Array Nat := #[]
+  let mut routes : Array (List Nat × List Nat) := #[]
   let mut done := false
   for _ in [0:n] do
     if done then break
     else
       let st := pNodes.getD startPos s
       visOut := visOut.set! st true
-      let mut q : Array (ℕ × Bool) := #[(st, true)]
+      let mut q : Array (Nat × Bool) := #[(st, true)]
       for qi in [0:2 * n + 2] do
         let some x := q[qi]? | break
         let (v, out) := x
@@ -276,7 +266,7 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
         done := true
       else
         -- the first part on the route reached on its way in but not out
-        let mut cutPos : Option ℕ := none
+        let mut cutPos : Option Nat := none
         for j in [startPos + 1:pNodes.size] do
           let v := pNodes.getD j 0
           if visIn.getD v false && !(visOut.getD v false) then
@@ -301,7 +291,7 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
   for b in [0:k + 1] do
     let root := if b = 0 then s else cuts.getD (b - 1) s
     set := set.set! root true
-    let mut q : Array ℕ := #[root]
+    let mut q : Array Nat := #[root]
     for qi in [0:n + 1] do
       let some x := q[qi]? | break
       for (w, _) in adj.getD x #[] do
@@ -310,8 +300,8 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
           level := level.set! w (2 * b)
           q := q.push w
   -- 4. owners: the route each part lies on, inside its stretch
-  let entryOf (b : ℕ) : ℕ := if b = 0 then s else cuts.getD (b - 1) s
-  let exitOf (b : ℕ) : ℕ := if b < k then cuts.getD b s else t
+  let entryOf (b : Nat) : Nat := if b = 0 then s else cuts.getD (b - 1) s
+  let exitOf (b : Nat) : Nat := if b < k then cuts.getD b s else t
   let mut owner := Array.replicate n 0
   for (ns, _) in routes, j in [0:routes.size] do
     for x in ns do
@@ -340,7 +330,7 @@ def verifySinglePoints (c : SinglePointsLit) : Except String VerifiedSinglePoint
       else s!"{k} single point{if k = 1 then "" else "s"} of failure between \"{c.source}\" \
         and \"{c.target}\": {spList cutNames}. If any one of them fails, \"{c.target}\" is cut \
         off; every other part has a way around (both proved)"
-    pure ⟨n, net, toFin s, toFin t, W, SinglePoints.check_of_checkB h, text⟩
+    pure ⟨n, net, toFin s, toFin t, W, h, text⟩
   else throw internal
 
 /-- Parse a JSON string and `verifySinglePoints` it. -/

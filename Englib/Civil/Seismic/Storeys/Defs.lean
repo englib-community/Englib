@@ -35,6 +35,23 @@ structure Building where
   /-- Largest allowed drift of each storey. -/
   drift : Nat → Rat
 
+namespace Building
+
+variable (b : Building)
+
+/-- Force in a storey: the side forces of the floors from `i` up. Over `Rat`, the model's
+`shear` (`shearQ_eq`); written by hand. -/
+def shearQ (i : Nat) : Rat := (List.ofFn fun (k : Fin (b.floors - i)) => b.force (i + k)).sum
+
+/-- **Exact check.** Over `Rat`, the model's `Check` (`CheckQ_eq`); written by hand. -/
+def CheckQ : Prop :=
+  ∀ i < b.floors, 0 < b.stiffness i ∧ (b.shearQ i).abs ≤ b.strength i ∧
+    (b.shearQ i).abs ≤ b.stiffness i * b.drift i
+
+instance decidableCheckQ : Decidable b.CheckQ := by unfold CheckQ; infer_instance
+
+end Building
+
 end Seismic
 
 end Englib

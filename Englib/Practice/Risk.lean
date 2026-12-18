@@ -191,6 +191,29 @@ theorem ok (h : c.Check) {p : Fin n → ℝ} (h0 : ∀ i, 0 ≤ p i) (hp : ∀ i
 
 end Study
 
+namespace ListStudy
+
+variable (c : ListStudy n)
+
+/-- The study with each cause as a set of parts. -/
+def toStudy : Study n := ⟨c.part, c.causes.map List.toFinset, c.limit⟩
+
+variable {c}
+
+/-- With no part twice in a cause, the two sums are the same. -/
+theorem bound_eq (h : ∀ s ∈ c.causes, s.Nodup) : c.bound = c.toStudy.bound := by
+  unfold bound Study.bound toStudy
+  simp only [List.map_map]
+  congr 1
+  refine List.map_congr_left fun s hs => ?_
+  simp only [Function.comp_apply]
+  rw [List.prod_toFinset _ (h s hs)]
+
+/-- **The checker's check is the model's check.** -/
+theorem check (h : c.Check) : c.toStudy.Check := ⟨h.1, bound_eq h.2.1 ▸ h.2.2⟩
+
+end ListStudy
+
 end Risk
 
 end Englib

@@ -6,9 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.FluidThermal.Heat.Conduction
-public import Englib.Core.Elementary.Log
-public import Mathlib.Analysis.Real.Pi.Bounds
+public import Englib.Core.Elementary.Log.Defs
 
 /-!
 # Pipe insulation certificates (JSON)
@@ -63,76 +61,43 @@ structure InsulationLit where
   deriving FromJson, ToJson, Repr
 
 /-- An upper bound of `π` (Mathlib's `Real.pi_lt_d6`). -/
-def insulationPiHi : ℚ := 3141593 / 1000000
+def insulationPiHi : Rat := 3141593 / 1000000
 
 /-- The number of terms of the logarithm series used by the checker. -/
-def insulationTerms : ℕ := 60
+def insulationTerms : Nat := 60
 
 /-- A lower bound of the resistance `ln(r/a)/k + 1/(r t)`. -/
-def resistanceLo (k t a r : ℚ) : ℚ :=
-  LogBounds.lo (r / a) (LogBounds.choose (r / a)) insulationTerms / k + 1 / (r * t)
+def resistanceLo (k t a r : Rat) : Rat :=
+  LogBounds.loQ (r / a) (LogBounds.chooseQ (r / a)) insulationTerms / k + 1 / (r * t)
 
 /-- An upper bound of the heat lost per metre. -/
-def lossHi (k t a r ΔT : ℚ) : ℚ := 2 * insulationPiHi * ΔT / resistanceLo k t a r
+def lossHi (k t a r ΔT : Rat) : Rat := 2 * insulationPiHi * ΔT / resistanceLo k t a r
 
 /-- The check: positive data, `a ≤ r`, `ΔT ≥ 0`, the logarithm bounds apply, a positive lower
 bound of the resistance, and the upper bound of the loss at most the claim. -/
-def InsulationCheck (k t a r ΔT q : ℚ) : Prop :=
-  0 < k ∧ 0 < t ∧ 0 < a ∧ a ≤ r ∧ 0 ≤ ΔT ∧ LogBounds.Ok (r / a) (LogBounds.choose (r / a)) ∧
+def InsulationCheck (k t a r ΔT q : Rat) : Prop :=
+  0 < k ∧ 0 < t ∧ 0 < a ∧ a ≤ r ∧ 0 ≤ ΔT ∧ LogBounds.OkQ (r / a) (LogBounds.chooseQ (r / a)) ∧
     0 < resistanceLo k t a r ∧ lossHi k t a r ΔT ≤ q
 
-instance (k t a r ΔT q : ℚ) : Decidable (InsulationCheck k t a r ΔT q) := by
-  unfold InsulationCheck LogBounds.Ok; infer_instance
+instance (k t a r ΔT q : Rat) : Decidable (InsulationCheck k t a r ΔT q) := by
+  unfold InsulationCheck LogBounds.OkQ; infer_instance
 
 /-- A verified `pipe-insulation` certificate. -/
 structure VerifiedInsulation where
   /-- Conductivity (W/(m·K)). -/
-  k : ℚ
+  k : Rat
   /-- Outside coefficient (W/(m²·K)). -/
-  t : ℚ
+  t : Rat
   /-- Pipe radius (m). -/
-  a : ℚ
+  a : Rat
   /-- Outer radius (m). -/
-  r : ℚ
+  r : Rat
   /-- Temperature difference (K). -/
-  ΔT : ℚ
+  ΔT : Rat
   /-- Loss claimed (W/m). -/
-  q : ℚ
+  q : Rat
   /-- **Proof** of the check. -/
   ok : InsulationCheck k t a r ΔT q
-
-/-- **The pipe loses at most the heat claimed**, per metre. -/
-theorem VerifiedInsulation.loss_le (V : VerifiedInsulation) :
-    Conduction.lossPerLength V.k V.t V.a V.r V.ΔT ≤ V.q := by
-  obtain ⟨hk, ht, ha, har, hT, hok, hR, hq⟩ := V.ok
-  have hl := (LogBounds.mem hok insulationTerms).1
-  have hr : (0 : ℚ) < V.r := ha.trans_le har
-  -- the resistance is at least its lower bound
-  have hres : ((resistanceLo V.k V.t V.a V.r : ℚ) : ℝ) ≤ Conduction.insulation V.k V.t V.a V.r := by
-    simp only [resistanceLo, Conduction.insulation]
-    push_cast
-    have hk' : (0 : ℝ) < V.k := by exact_mod_cast hk
-    have := div_le_div_of_nonneg_right hl hk'.le
-    push_cast at this
-    linarith
-  have hR' : (0 : ℝ) < (resistanceLo V.k V.t V.a V.r : ℚ) := by exact_mod_cast hR
-  have hT' : (0 : ℝ) ≤ V.ΔT := by exact_mod_cast hT
-  have hpi : Real.pi ≤ (insulationPiHi : ℝ) := by
-    have := Real.pi_lt_d6
-    simp only [insulationPiHi]
-    push_cast
-    linarith
-  have hq' : ((lossHi V.k V.t V.a V.r V.ΔT : ℚ) : ℝ) ≤ V.q := by exact_mod_cast hq
-  simp only [lossHi] at hq'
-  push_cast at hq'
-  unfold Conduction.lossPerLength
-  refine le_trans ?_ hq'
-  have hnum : 2 * Real.pi * V.ΔT ≤ 2 * (insulationPiHi : ℝ) * V.ΔT := by nlinarith
-  calc 2 * Real.pi * V.ΔT / Conduction.insulation V.k V.t V.a V.r
-      ≤ 2 * Real.pi * V.ΔT / ((resistanceLo V.k V.t V.a V.r : ℚ) : ℝ) :=
-        div_le_div_of_nonneg_left (by positivity) hR' hres
-    _ ≤ 2 * (insulationPiHi : ℝ) * V.ΔT / ((resistanceLo V.k V.t V.a V.r : ℚ) : ℝ) :=
-        div_le_div_of_nonneg_right hnum hR'.le
 
 /-- Validate a raw `pipe-insulation` certificate. -/
 def verifyInsulation (c : InsulationLit) : Except String VerifiedInsulation := do
@@ -156,7 +121,7 @@ def verifyInsulation (c : InsulationLit) : Except String VerifiedInsulation := d
     unless decide (0 ≤ ΔT) do
       throw "temperatureDifference: must not be negative (for a cold pipe, give the air above \
         the pipe)"
-    unless decide (LogBounds.Ok (r / a) (LogBounds.choose (r / a)) ∧ 0 < resistanceLo k t a r)
+    unless decide (LogBounds.OkQ (r / a) (LogBounds.chooseQ (r / a)) ∧ 0 < resistanceLo k t a r)
       do throw "outerRadius, pipeRadius: the radius ratio is outside what the bounds handle"
     let hi := lossHi k t a r ΔT
     let crit := k / t

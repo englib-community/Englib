@@ -6,9 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.Plume
-public import Englib.Core.Elementary.Exp
-public import Mathlib.Analysis.Real.Pi.Bounds
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Chimney plume certificates (JSON)
@@ -65,64 +63,35 @@ structure PlumeLit where
   deriving FromJson, ToJson, Repr
 
 /-- A lower bound of `π` (Mathlib's `Real.pi_gt_d6`). -/
-def plumePiLo : ℚ := 3141592 / 1000000
+def plumePiLo : Rat := 3141592 / 1000000
 
 /-- An upper bound of the ground concentration. -/
-def plumeHi (Q u σy σz H : ℚ) : ℚ :=
-  Q / (plumePiLo * u * σy * σz) * ExpBounds.expHi (-(H ^ 2 / (2 * σz ^ 2)))
+def plumeHi (Q u σy σz H : Rat) : Rat :=
+  Q / (plumePiLo * u * σy * σz) * ExpBounds.expHiQ (-(H ^ 2 / (2 * σz ^ 2)))
 
 /-- The check: physical data and the upper bound of the concentration at most the limit. -/
-def PlumeCheck (Q u σy σz H C : ℚ) : Prop :=
+def PlumeCheck (Q u σy σz H C : Rat) : Prop :=
   0 ≤ Q ∧ 0 < u ∧ 0 < σy ∧ 0 < σz ∧ 0 ≤ H ∧ plumeHi Q u σy σz H ≤ C
 
-instance (Q u σy σz H C : ℚ) : Decidable (PlumeCheck Q u σy σz H C) := by
+instance (Q u σy σz H C : Rat) : Decidable (PlumeCheck Q u σy σz H C) := by
   unfold PlumeCheck; infer_instance
 
 /-- A verified `plume-ground` certificate. -/
 structure VerifiedPlume where
   /-- Emission (g/s). -/
-  Q : ℚ
+  Q : Rat
   /-- Wind (m/s). -/
-  u : ℚ
+  u : Rat
   /-- Spread `σy` (m). -/
-  σy : ℚ
+  σy : Rat
   /-- Spread `σz` (m). -/
-  σz : ℚ
+  σz : Rat
   /-- Effective height (m). -/
-  H : ℚ
+  H : Rat
   /-- Limit (g/m³). -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : PlumeCheck Q u σy σz H C
-
-lemma plume_le_hi {Q u σy σz H : ℚ} (hQ : 0 ≤ Q) (hu : 0 < u) (hy : 0 < σy) (hz : 0 < σz) :
-    Plume.ground Q u σy σz H ≤ (plumeHi Q u σy σz H : ℝ) := by
-  have hpi : (plumePiLo : ℝ) ≤ Real.pi := by
-    have := Real.pi_gt_d6
-    simp only [plumePiLo]; push_cast; linarith
-  have hp0 : (0 : ℝ) < plumePiLo := by simp only [plumePiLo]; norm_num
-  have e := ExpBounds.le_expHi (-(H ^ 2 / (2 * σz ^ 2)))
-  have hu' : (0 : ℝ) < u := by exact_mod_cast hu
-  have hy' : (0 : ℝ) < σy := by exact_mod_cast hy
-  have hz' : (0 : ℝ) < σz := by exact_mod_cast hz
-  have hQ' : (0 : ℝ) ≤ Q := by exact_mod_cast hQ
-  unfold Plume.ground plumeHi
-  push_cast at e ⊢
-  have a : (Q : ℝ) / (Real.pi * u * σy * σz) ≤ Q / (plumePiLo * u * σy * σz) :=
-    div_le_div_of_nonneg_left hQ' (by positivity)
-      (by gcongr)
-  exact mul_le_mul a e (Real.exp_pos _).le (by positivity)
-
-/-- **The concentration is at most the limit**, for any effective height `H' ≥ H`. -/
-theorem VerifiedPlume.ground_le (V : VerifiedPlume) {H' : ℝ} (hH : (V.H : ℝ) ≤ H') :
-    Plume.ground V.Q V.u V.σy V.σz H' ≤ V.C := by
-  obtain ⟨hQ, hu, hy, hz, hH0, h⟩ := V.ok
-  have a := Plume.ground_anti (Q := V.Q) (u := V.u) (σy := V.σy) (σz := V.σz)
-    (by exact_mod_cast hQ) (by exact_mod_cast hu) (by exact_mod_cast hy) (by exact_mod_cast hz)
-    (by exact_mod_cast hH0) hH
-  have b := plume_le_hi (H := V.H) hQ hu hy hz
-  have c : ((plumeHi V.Q V.u V.σy V.σz V.H : ℚ) : ℝ) ≤ V.C := by exact_mod_cast h
-  exact a.trans (b.trans c)
 
 /-- Validate a raw `plume-ground` certificate. -/
 def verifyPlume (c : PlumeLit) : Except String VerifiedPlume := do

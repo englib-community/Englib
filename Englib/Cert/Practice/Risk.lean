@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.Risk
+public import Englib.Practice.Risk.Defs
 
 /-!
 # Risk certificates (JSON)
@@ -55,26 +55,21 @@ structure RiskLit where
 /-- A verified risk certificate. -/
 structure VerifiedRisk where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- The study. -/
-  data : Risk.Study n
+  data : Risk.ListStudy n
   /-- **Proof** of the check. -/
   ok : data.Check
 
-/-- **The chance of the accident is at most the limit.** -/
-theorem VerifiedRisk.accident_le (V : VerifiedRisk) {p : Fin V.n → ℝ} (h0 : ∀ i, 0 ≤ p i)
-    (hp : ∀ i, p i ≤ V.data.part i) : Risk.accident p V.data.causes ≤ V.data.limit :=
-  Risk.Study.ok V.ok h0 hp
-
 /-- The chance of the accident as a function of the chance of each part, and the parts by
 name (`part 0`, …), for advice (`adviseOk`, `adviseFail`). -/
-def riskModel {n : ℕ} (p : Risk.Study n) : (Array ℚ → ℚ) × Array (String × ℚ) :=
-  (fun xs => ({ p with part := fun i => xs.getD i.val 0 } : Risk.Study n).bound,
+def riskModel {n : Nat} (p : Risk.ListStudy n) : (Array Rat → Rat) × Array (String × Rat) :=
+  (fun xs => ({ p with part := fun i => xs.getD i.val 0 } : Risk.ListStudy n).bound,
     (List.finRange n).toArray.map fun i => (s!"part {i.val}", p.part i))
 
 /-- The cause that adds the most to the chance, in words: its parts and its share. -/
-def biggestCause {n : ℕ} (p : Risk.Study n) : String :=
-  let shares := p.causes.map fun s => (s, ∏ i ∈ s, p.part i)
+def biggestCause {n : Nat} (p : Risk.ListStudy n) : String :=
+  let shares := p.causes.map fun s => (s, (s.map p.part).prod)
   match shares.foldl (fun b x => match b with
       | some y => if y.2 < x.2 then some x else some y
       | none => some x) none with
@@ -96,8 +91,8 @@ def verifyRisk (c : RiskLit) : Except String VerifiedRisk := do
   if c.causes.isEmpty then throw "causes: none given"
   let part (i : Nat) : Except String (Fin n) :=
     if h : i < n then pure ⟨i, h⟩ else throw s!"causes: there is no part {i}"
-  let causes ← c.causes.toList.mapM fun s => do pure (← s.toList.mapM part).toFinset
-  let p : Risk.Study n := ⟨fun i => vecEntry c.parts i, causes, c.limit.toRat⟩
+  let causes ← c.causes.toList.mapM fun s => do pure (← s.toList.mapM part).eraseDups
+  let p : Risk.ListStudy n := ⟨fun i => vecEntry c.parts i, causes, c.limit.toRat⟩
   if h : p.Check then pure ⟨n, p, h⟩
   else
     unless decide (∀ i, 0 ≤ p.part i ∧ p.part i ≤ 1) do throw "parts: a chance is not from 0 to 1"

@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Power.CircuitTopology
-public import Mathlib.Analysis.Complex.Basic
+public import Englib.Electrical.Power.CircuitTopology.Defs
 
 /-!
 # Circuit-topology certificates (JSON)
@@ -100,38 +99,10 @@ structure VerifiedTopo where
   cableNames : Array String
   /-- **Proof**: no loop. -/
   radial : N.radialOk = true
-  /-- **Proof**: the rating checks. -/
-  ratings : N.ratingOk = true
+  /-- **Proof**: the rating checks (`ratingOkQ_eq`: those of the model). -/
+  ratings : N.ratingOkQ = true
   /-- **Proof**: the graph checks. -/
   graph : N.graphOk = true
-
-namespace VerifiedTopo
-
-variable (V : VerifiedTopo)
-
-/-- **Every cable and device within its rating**: for AC currents (complex amperes) that obey
-Kirchhoff's law at every part, with each part drawing at most its design current, the cable that
-feeds each part carries at most its rating; a protective device carries at most its rated
-current; and the nearest device upstream of each cable is rated no higher than the cable. -/
-theorem within_ratings {load I : ℕ → ℂ} (hI : V.N.KCL load I)
-    (hL : ∀ k < V.N.n, ‖load k‖ ≤ V.N.L k) {k : ℕ} (hk : k < V.N.n)
-    (hs : V.N.src k = false) :
-    ‖I k‖ ≤ V.N.rating k ∧ (V.N.dev k = true → ‖I k‖ ≤ V.N.devRating k) ∧
-      ∀ d, V.N.guard k = some d → (V.N.devRating d : ℝ) ≤ V.N.rating k :=
-  Topo.Net.within_ratings V.ratings hI hL hk hs
-
-/-- **Every load is fed** from some source by a chain of cables. -/
-theorem fed {l : Fin V.N.n} (hl : V.N.isLoad l = true) :
-    ∃ s : Fin V.N.n, V.N.src s = true ∧ (V.N.graph fun _ => true).Reach s l :=
-  Topo.Net.fed V.graph hl
-
-/-- **Every load is protected**: with the cables that touch a protective device cut, no load is
-joined to any source. -/
-theorem protection {l s : Fin V.N.n} (hl : V.N.isLoad l = true) (hs : V.N.src s = true) :
-    ¬ V.N.cut.Reach s l :=
-  Topo.Net.protection V.graph hl hs
-
-end VerifiedTopo
 
 /-- Validate a raw `circuit-topology` certificate. -/
 def verifyTopo (c : TopoLit) : Except String VerifiedTopo := do
@@ -150,7 +121,7 @@ def verifyTopo (c : TopoLit) : Except String VerifiedTopo := do
       let some r := v.current | throw s!"load {v.id}: needs its design current (current)"
       checkVector s!"load {v.id}: current" #[r] 1
       unless decide (0 ≤ r.toRat) do throw s!"load {v.id}: the current must be at least 0"
-  let idx (what nm : String) : Except String ℕ :=
+  let idx (what nm : String) : Except String Nat :=
     match ids.idxOf? nm with
     | some i => pure i
     | none => throw s!"{what}: there is no node \"{nm}\""
@@ -164,12 +135,12 @@ def verifyTopo (c : TopoLit) : Except String VerifiedTopo := do
   -- Feed the nodes from the sources, one cable at a time.
   let srcs := (List.range n).filter fun i => c.nodes[i]!.type = "source"
   if srcs.isEmpty then throw "nodes: no source"
-  let mut fedBy : Array (Option ℕ) := Array.replicate n none
-  let mut order : Array ℕ := #[]
+  let mut fedBy : Array (Option Nat) := Array.replicate n none
+  let mut order : Array Nat := #[]
   for s in srcs do
     fedBy := fedBy.set! s (some closed.size)
     order := order.push s
-  let mut parentOf : Array ℕ := Array.replicate n 0
+  let mut parentOf : Array Nat := Array.replicate n 0
   let mut used : Array Bool := Array.replicate closed.size false
   let mut head := 0
   while head < order.size do
@@ -195,10 +166,10 @@ def verifyTopo (c : TopoLit) : Except String VerifiedTopo := do
     if fedBy[i]!.isNone then
       throw s!"node {v.id}: not fed. No chain of closed cables joins it to a source"
   -- Renumber: node `order[k]` becomes `k`.
-  let mut num : Array ℕ := Array.replicate n 0
+  let mut num : Array Nat := Array.replicate n 0
   for k in [0:n] do num := num.set! order[k]! k
-  let node (k : ℕ) := c.nodes[order[k]!]!
-  let cableOf (k : ℕ) : Option TopoCableLit :=
+  let node (k : Nat) := c.nodes[order[k]!]!
+  let cableOf (k : Nat) : Option TopoCableLit :=
     match fedBy[order[k]!]! with
     | some j => closed[j]?
     | none => none
@@ -212,9 +183,10 @@ def verifyTopo (c : TopoLit) : Except String VerifiedTopo := do
   let names := (Array.range n).map fun k => (node k).id
   let cableNames := (Array.range n).map fun k => ((cableOf k).map (·.id)).getD ""
   -- Ratings, with messages.
+  let flows := N.flowArray
   for k in [0:n] do
     if N.src k then continue
-    let f := N.flow k
+    let f := flows[k]?.getD 0
     unless decide (f ≤ N.rating k) do
       throw s!"cable {cableNames[k]!}: overloaded. It feeds {names[k]!} and the loads beyond, \
         up to {showDec f 3} A, but is rated {showDec (N.rating k) 3} A"
@@ -235,7 +207,7 @@ def verifyTopo (c : TopoLit) : Except String VerifiedTopo := do
       if N.src s && cut.reachClosure s l then
         throw s!"load {names[l]!}: not protected. It can be reached from the source \
           {names[s]!} without passing through a protective device"
-  if h : N.radialOk = true ∧ N.ratingOk = true ∧ N.graphOk = true then
+  if h : N.radialOk = true ∧ N.ratingOkQ = true ∧ N.graphOk = true then
     pure ⟨N, names, cableNames, h.1, h.2.1, h.2.2⟩
   else
     throw "the check failed"

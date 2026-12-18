@@ -7,7 +7,7 @@ module
 
 public import Std.Data.HashMap.Basic
 public import Englib.Cert.Basic
-public import Englib.Practice.FMEA
+public import Englib.Practice.FMEA.Defs
 
 /-!
 # FMEA certificates (JSON)
@@ -96,31 +96,18 @@ structure FmeaLit where
 /-- A verified FMEA certificate. -/
 structure VerifiedFmea where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- Number of modes. -/
-  m : ℕ
+  m : Nat
   /-- The table. -/
   data : FMEA.Table n m
-  /-- **Proof** of the check. -/
-  ok : data.Check
+  /-- **Proof** of the check (`FMEA.Table.check_iff`). -/
+  ok : data.check = true
   /-- The modes, for the report. -/
   modes : Array ModeLit
 
-/-- **Every part has at least one failure mode.** -/
-theorem VerifiedFmea.every_part (V : VerifiedFmea) (p : Fin V.n) : ∃ k, V.data.part k = p :=
-  FMEA.Table.every_part V.ok p
-
-/-- **Every mode at or above the levels has an action.** -/
-theorem VerifiedFmea.actions (V : VerifiedFmea) {k : Fin V.m}
-    (h : V.data.NeedsAction (V.data.ratings k)) : V.data.action k = true :=
-  FMEA.Table.action_of_needs V.ok h
-
-/-- **The risk priority number expected after an action is below its level.** -/
-theorem VerifiedFmea.after (V : VerifiedFmea) {k : Fin V.m} {r : FMEA.Ratings}
-    (h : V.data.after k = some r) : r.rpn < V.data.rpnLevel := FMEA.Table.after_ok V.ok h
-
 /-- How many problems a refusal lists at most. -/
-def fmeaShown : ℕ := 5
+def fmeaShown : Nat := 5
 
 /-- Ratings from their raw form. -/
 def RatingsLit.toRatings (r : RatingsLit) : FMEA.Ratings := ⟨r.severity, r.occurrence, r.detection⟩
@@ -135,11 +122,11 @@ def verifyFmea (c : FmeaLit) : Except String VerifiedFmea := do
   let m := c.modes.size
   if n = 0 then throw "parts: none given"
   if c.scale = 0 then throw "scale: must be at least 1"
-  let mut index : Std.HashMap String ℕ := {}
+  let mut index : Std.HashMap String Nat := {}
   for p in c.parts do
     if index.contains p then throw s!"parts: \"{p}\" is listed twice"
     index := index.insert p index.size
-  let mut partOf : Array ℕ := #[]
+  let mut partOf : Array Nat := #[]
   for x in c.modes do
     match index.get? x.part with
     | some q => partOf := partOf.push q
@@ -186,7 +173,7 @@ def verifyFmea (c : FmeaLit) : Except String VerifiedFmea := do
         scale := c.scale
         severityLevel := c.severityLevel
         rpnLevel := c.rpnLevel }
-    if h : t.check = true then pure ⟨n, m, t, (t.check_iff).1 h, c.modes⟩
+    if h : t.check = true then pure ⟨n, m, t, h, c.modes⟩
     else throw "fmea: the check does not close (a problem in the checker: please report)"
   else throw "parts: none given"
 

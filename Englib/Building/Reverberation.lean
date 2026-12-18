@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Building.Reverberation.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -70,6 +71,10 @@ theorem timeQ_eq (k V A : ℚ) :
 
 /-- Total absorption (m²): coefficients `α i`, areas `S i` (m²). -/
 def absorption {ι : Type} [Fintype ι] (α S : ι → K) : K := ∑ i, α i * S i
+
+/-- The checker's `absorptionQ` (over `ℚ`, in `Defs`, written by hand) is `absorption`. -/
+theorem absorptionQ_eq {n : ℕ} (α S : Fin n → ℚ) : absorptionQ α S = absorption α S := by
+  simp only [absorptionQ, absorption, Fin.sum_ofFn]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **Twice the absorption, half the time.** -/

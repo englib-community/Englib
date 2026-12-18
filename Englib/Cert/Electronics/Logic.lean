@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electronics.Logic
+public import Englib.Electronics.Logic.Defs
 
 /-!
 # Logic certificates (JSON)
@@ -66,19 +66,15 @@ structure LogicLit where
 structure VerifiedLogic where
   /-- The data. -/
   data : Logic.Pair
-  /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **The circuits give the same outputs for all inputs.** -/
-theorem VerifiedLogic.same (V : VerifiedLogic) (x : Fin V.data.inputs → Bool) :
-    V.data.left.eval x = V.data.right.eval x := Logic.Pair.same V.ok x
+  /-- **Proof** of the check (`Logic.Pair.checkB_iff`). -/
+  ok : data.checkB = true
 
 /-- Largest number of inputs tried: a limit of time, not of the model. -/
-def maxLogicInputs : ℕ := 12
+def maxLogicInputs : Nat := 12
 
 /-- Why a circuit is not wired, in words: the first gate that reads a wire not made yet, or an
 output wire that does not exist. Wires are numbered: the inputs, then one per gate. -/
-def wiringFault (n : ℕ) (r : Logic.Circuit) : String := Id.run do
+def wiringFault (n : Nat) (r : Logic.Circuit) : String := Id.run do
   for (g, k) in r.gates.zipIdx do
     for j in [g.1, g.2] do
       unless j < n + k do
@@ -104,7 +100,7 @@ def logicDifference (p : Logic.Pair) : String := Id.run do
       let bit (b : Bool) := if b then "1" else "0"
       let ins := ", ".intercalate ((xs.zipIdx).map fun (b, i) => s!"input {i} = {bit b}")
       if l.length != r.length then
-        let count (m : ℕ) := if m = 1 then "1 output" else s!"{m} outputs"
+        let count (m : Nat) := if m = 1 then "1 output" else s!"{m} outputs"
         return s!"the left circuit has {count l.length}, the right one has {count r.length}"
       let outs := ((l.zip r).zipIdx).filterMap fun ((a, b), k) =>
         if a != b then some s!"output {k} is {bit a} on the left but {bit b} on the right"
@@ -125,7 +121,7 @@ def verifyLogic (c : LogicLit) : Except String VerifiedLogic := do
     unless decide (r.Wired c.inputs) do throw s!"{name}: {wiringFault c.inputs r}"
     pure r
   let p : Logic.Pair := ⟨c.inputs, ← circuit "left" c.left, ← circuit "right" c.right⟩
-  if h : p.Check then pure ⟨p, h⟩
+  if h : p.checkB = true then pure ⟨p, h⟩
   else throw (logicDifference p)
 
 /-- Parse a JSON string and `verifyLogic` it. -/

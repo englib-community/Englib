@@ -58,6 +58,10 @@ namespace Packaging
 /-- Highest stack: `1 + ⌊bct / (s w)⌋` for a strength `bct` and a safety factor `s`. -/
 def maxStack (bct s w : ℚ) : ℕ := ⌊bct / (s * w)⌋₊ + 1
 
+
+/-- The checker's `maxStackQ` (over `ℚ`, in `Defs`, written by hand) is `maxStack`. -/
+theorem maxStackQ_eq (bct s w : ℚ) : maxStackQ bct s w = maxStack bct s w := rfl
+
 /-- **The bottom box holds the stack.** -/
 theorem maxStack_safe {bct s w : ℚ} (hb : 0 ≤ bct) (hs : 0 < s) (hw : 0 < w) :
     s * bottomLoad (maxStack bct s w) w ≤ bct := by

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.Compost
+public import Englib.EnvironmentalBiotech.Compost.Defs
 
 /-!
 # Compost certificates (JSON)
@@ -59,29 +59,20 @@ structure CompostLit where
 /-- A verified compost certificate. -/
 structure VerifiedCompost where
   /-- Number of ingredients. -/
-  k : ℕ
+  k : Nat
   /-- Masses. -/
-  m : Fin k → ℚ
+  m : Fin k → Rat
   /-- Carbon fractions. -/
-  c : Fin k → ℚ
+  c : Fin k → Rat
   /-- Nitrogen fractions. -/
-  n : Fin k → ℚ
+  n : Fin k → Rat
   /-- Lowest ratio. -/
-  lo : ℚ
+  lo : Rat
   /-- Highest ratio. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < ∑ i, m i * n i ∧ lo ≤ Compost.ratio m c n ∧ Compost.ratio m c n ≤ hi
-
-/-- **The ratio lies between `low` and `high`.** -/
-theorem VerifiedCompost.in_range (V : VerifiedCompost) :
-    V.lo ≤ Compost.ratio V.m V.c V.n ∧ Compost.ratio V.m V.c V.n ≤ V.hi :=
-  V.ok.2
-
-/-- The balance against the highest ratio is not positive. -/
-theorem VerifiedCompost.balance (V : VerifiedCompost) :
-    ∑ i, V.m i * (V.c i - V.hi * V.n i) ≤ 0 :=
-  (Compost.le_iff V.ok.1).1 V.ok.2.2
+  ok : 0 < (List.ofFn fun i => m i * n i).sum ∧ lo ≤ Compost.ratioQ m c n ∧
+    Compost.ratioQ m c n ≤ hi
 
 /-- Validate a raw `compost` certificate. -/
 def verifyCompost (c : CompostLit) : Except String VerifiedCompost := do
@@ -92,16 +83,17 @@ def verifyCompost (c : CompostLit) : Except String VerifiedCompost := do
   checkVector "carbon" c.carbon k
   checkVector "nitrogen" c.nitrogen k
   checkVector "range" #[c.low, c.high] 2
-  let m : Fin k → ℚ := fun i => vecEntry c.mass i
-  let C : Fin k → ℚ := fun i => vecEntry c.carbon i
-  let N : Fin k → ℚ := fun i => vecEntry c.nitrogen i
+  let m : Fin k → Rat := fun i => vecEntry c.mass i
+  let C : Fin k → Rat := fun i => vecEntry c.carbon i
+  let N : Fin k → Rat := fun i => vecEntry c.nitrogen i
   let lo := c.low.toRat
   let hi := c.high.toRat
-  if h : 0 < ∑ i, m i * N i ∧ lo ≤ Compost.ratio m C N ∧ Compost.ratio m C N ≤ hi then
+  if h : 0 < (List.ofFn fun i => m i * N i).sum ∧ lo ≤ Compost.ratioQ m C N ∧
+      Compost.ratioQ m C N ≤ hi then
     pure ⟨k, m, C, N, lo, hi, h⟩
   else
-    unless decide (0 < ∑ i, m i * N i) do throw "the mix holds no nitrogen"
-    throw s!"the C:N ratio is {showDec (Compost.ratio m C N) 2}; the range is {showDec lo 2} to {
+    unless decide (0 < (List.ofFn fun i => m i * N i).sum) do throw "the mix holds no nitrogen"
+    throw s!"the C:N ratio is {showDec (Compost.ratioQ m C N) 2}; the range is {showDec lo 2} to {
       showDec hi 2}"
 
 /-- Parse a JSON string and `verifyCompost` it. -/

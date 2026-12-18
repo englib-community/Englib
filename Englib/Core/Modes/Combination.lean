@@ -6,8 +6,9 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Modes.Combination.Defs
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
@@ -87,6 +88,12 @@ def den {K : Type} [Field K] (ζ β : K) : K := (1 - β ^ 2) ^ 2 + 4 * ζ ^ 2 * 
 /-- The factor of `√β` in `ρ`: `8 ζ² (1 + β) β / den`. -/
 def coef {K : Type} [Field K] (ζ β : K) : K := 8 * ζ ^ 2 * (1 + β) * β / den ζ β
 
+/-- The checker's `denQ` (over `ℚ`, in `Defs`, written by hand) is `den`. -/
+theorem denQ_eq (ζ β : ℚ) : denQ ζ β = den ζ β := rfl
+
+/-- The checker's `coefQ` (over `ℚ`, in `Defs`, written by hand) is `coef`. -/
+theorem coefQ_eq (ζ β : ℚ) : coefQ ζ β = coef ζ β := rfl
+
 noncomputable section
 
 /-- The correlation of two modes with damping ratio `ζ` and ratio of frequencies `β`
@@ -157,17 +164,47 @@ end
 theorem cast_coef (ζ β : ℚ) : ((coef ζ β : ℚ) : ℝ) = coef (ζ : ℝ) (β : ℝ) := by
   simp [coef, den]
 
+/-- Core Lean's `Rat.floor` is `⌊·⌋`. -/
+theorem _root_.Rat.floor_eq_intFloor (q : ℚ) : q.floor = ⌊q⌋ := rfl
+
+/-- Core Lean's `-⌊-q⌋` is `⌈q⌉`. -/
+theorem _root_.Rat.neg_floor_neg_eq_intCeil (q : ℚ) : -(-q).floor = ⌈q⌉ := rfl
+
 /-- A lower bound of `ρ ζ β`: `coef · s₁` rounded down, when `s₁ ≤ √β` is checked, else `0`. -/
 def rhoLo (ζ β : ℚ) : ℚ :=
   let s := (sqrtBounds β).1
   if 0 ≤ s ∧ s ^ 2 ≤ β then max 0 ((⌊coef ζ β * s * rhoDenominator⌋ : ℚ) / rhoDenominator)
   else 0
 
+/-- `coef · s` rounded down when `s` is a checked lower bound of `√β`, else `0`. -/
+def rhoLoOf (c s β : ℚ) : ℚ :=
+  if 0 ≤ s ∧ s ^ 2 ≤ β then max 0 ((⌊c * s * rhoDenominator⌋ : ℚ) / rhoDenominator) else 0
+
+/-- The checker's `rhoLoOfQ` (over `ℚ`, in `Defs`, written by hand) is `rhoLoOf`. -/
+theorem rhoLoOfQ_eq (c s β : ℚ) : rhoLoOfQ c s β = rhoLoOf c s β := rfl
+
+/-- The checker's `rhoLoQ` (over `ℚ`, in `Defs`, written by hand) is `rhoLo`. -/
+theorem rhoLoQ_eq (ζ β : ℚ) : rhoLoQ ζ β = rhoLo ζ β := by
+  rw [rhoLoQ, rhoLoOfQ_eq, sqrtBoundsQ_eq, coefQ_eq]
+  rfl
+
 /-- An upper bound of `ρ ζ β`: `coef · s₂` rounded up, when `√β ≤ s₂` is checked, else `1`. -/
 def rhoHi (ζ β : ℚ) : ℚ :=
   let s := (sqrtBounds β).2
   if 0 ≤ s ∧ β ≤ s ^ 2 then min 1 ((⌈coef ζ β * s * rhoDenominator⌉ : ℚ) / rhoDenominator)
   else 1
+
+/-- `coef · s` rounded up when `s` is a checked upper bound of `√β`, else `1`. -/
+def rhoHiOf (c s β : ℚ) : ℚ :=
+  if 0 ≤ s ∧ β ≤ s ^ 2 then min 1 ((⌈c * s * rhoDenominator⌉ : ℚ) / rhoDenominator) else 1
+
+/-- The checker's `rhoHiOfQ` (over `ℚ`, in `Defs`, written by hand) is `rhoHiOf`. -/
+theorem rhoHiOfQ_eq (c s β : ℚ) : rhoHiOfQ c s β = rhoHiOf c s β := rfl
+
+/-- The checker's `rhoHiQ` (over `ℚ`, in `Defs`, written by hand) is `rhoHi`. -/
+theorem rhoHiQ_eq (ζ β : ℚ) : rhoHiQ ζ β = rhoHi ζ β := by
+  rw [rhoHiQ, rhoHiOfQ_eq, sqrtBoundsQ_eq, coefQ_eq]
+  rfl
 
 /-- **`rhoLo` and `rhoHi` bound `ρ`** (exact numbers, real `ρ`). -/
 theorem rhoLo_le_rho {ζ β : ℚ} (hζ : 0 < ζ) (hβ : 0 < β) :
@@ -224,6 +261,16 @@ def lowerSum {K : Type} [Field K] [LinearOrder K] {n : ℕ} (lo hi : Fin n → F
     (r : Fin n → K) : K :=
   ∑ i, ∑ j, (if 0 ≤ r i * r j then lo i j else hi i j) * (r i * r j)
 
+/-- The checker's `upperSumQ` (over `ℚ`, in `Defs`, written by hand) is `upperSum`. -/
+theorem upperSumQ_eq {n : ℕ} (lo hi : Fin n → Fin n → ℚ) (r : Fin n → ℚ) :
+    upperSumQ lo hi r = upperSum lo hi r := by
+  simp only [upperSumQ, upperSum, Fin.sum_ofFn]
+
+/-- The checker's `lowerSumQ` (over `ℚ`, in `Defs`, written by hand) is `lowerSum`. -/
+theorem lowerSumQ_eq {n : ℕ} (lo hi : Fin n → Fin n → ℚ) (r : Fin n → ℚ) :
+    lowerSumQ lo hi r = lowerSum lo hi r := by
+  simp only [lowerSumQ, lowerSum, Fin.sum_ofFn]
+
 /-- **The CQC square is at most the upper sum.** -/
 theorem cqcSq_le_upperSum {n : ℕ} {ζ : ℝ} {ω r : Fin n → ℝ} {lo hi : Fin n → Fin n → ℝ}
     (h : ∀ i j, lo i j ≤ rho ζ (ω j / ω i) ∧ rho ζ (ω j / ω i) ≤ hi i j) :
@@ -251,6 +298,16 @@ def loQ {n : ℕ} (ζ : ℚ) (ω : Fin n → ℚ) (i j : Fin n) : ℚ := rhoLo �
 
 /-- The checked upper bounds of every `ρᵢⱼ`. -/
 def hiQ {n : ℕ} (ζ : ℚ) (ω : Fin n → ℚ) (i j : Fin n) : ℚ := rhoHi ζ (ω j / ω i)
+
+/-- The checker's `loBound` (in `Defs`) is `loQ`. -/
+theorem loBound_eq {n : ℕ} (ζ : ℚ) (ω : Fin n → ℚ) : loBound ζ ω = loQ ζ ω := by
+  funext i j
+  exact rhoLoQ_eq ζ (ω j / ω i)
+
+/-- The checker's `hiBound` (in `Defs`) is `hiQ`. -/
+theorem hiBound_eq {n : ℕ} (ζ : ℚ) (ω : Fin n → ℚ) : hiBound ζ ω = hiQ ζ ω := by
+  funext i j
+  exact rhoHiQ_eq ζ (ω j / ω i)
 
 /-- The upper and lower sums, from exact to real numbers. -/
 theorem cast_upperSum {n : ℕ} (lo hi : Fin n → Fin n → ℚ) (r : Fin n → ℚ) :

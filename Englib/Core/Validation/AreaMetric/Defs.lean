@@ -42,6 +42,15 @@ def Breaks (all : List Rat) (b : Rat) (rest : List Rat) : Prop :=
 instance (all : List Rat) (b : Rat) (rest : List Rat) : Decidable (Breaks all b rest) := by
   unfold Breaks; infer_instance
 
+/-- The distance from `s` to the band `[fl, fu]`. Over `Rat`, the model's `gap` (`gapQ_eq`);
+written by hand. -/
+def gapQ (fl fu s : Rat) : Rat := max 0 (max (s - fu) (fl - s))
+
+/-- The area as a sum over the pieces: `Σ (c − b) · gap` at `b`, exact. The model's `areaSum`
+(`areaSumQ_eq`); written by hand. -/
+def areaSumQ (lo hi ys : List Rat) (b : Rat) (rest : List Rat) : Rat :=
+  ((pieces b rest).map fun p => (p.2 - p.1) * gapQ (ecdf hi p.1) (ecdf lo p.1) (ecdf ys p.1)).sum
+
 end AreaMetric
 
 end Englib

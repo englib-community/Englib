@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Power.Photovoltaic
+public import Englib.Electrical.Power.Photovoltaic.Defs
 
 /-!
 # Solar string certificates (JSON)
@@ -28,7 +28,8 @@ Units: V, V, 1/K, °C, °C. `voc` is the open-circuit voltage of one module at `
 
 ## Main statements
 
-* `Cert.VerifiedPVString.safe`: **at any temperature from `tmin` up, the string voltage stays below
+* `Cert.VerifiedPVString.safe` (in `Englib.Cert.Electrical.Power.Photovoltaic.Meaning`): **at any
+  temperature from `tmin` up, the string voltage stays below
   the limit**.
 
 ## Tags
@@ -63,25 +64,19 @@ structure PVStringLit where
 /-- A verified solar string certificate. -/
 structure VerifiedPVString where
   /-- Limit of the inverter. -/
-  vmax : ℚ
+  vmax : Rat
   /-- Voltage of one module at the reference temperature. -/
-  voc : ℚ
+  voc : Rat
   /-- Temperature coefficient. -/
-  β : ℚ
+  β : Rat
   /-- Reference temperature. -/
-  tref : ℚ
+  tref : Rat
   /-- Coldest temperature. -/
-  tmin : ℚ
+  tmin : Rat
   /-- Modules in series. -/
-  n : ℕ
+  n : Nat
   /-- **Proof** of the check. -/
-  ok : 0 ≤ voc ∧ β ≤ 0 ∧ (n : ℚ) * Photovoltaic.voc voc β tref tmin ≤ vmax
-
-/-- **At any temperature from `tmin` up, the string stays below the limit.** -/
-theorem VerifiedPVString.safe (V : VerifiedPVString) {T : ℚ} (hT : V.tmin ≤ T) :
-    (V.n : ℚ) * Photovoltaic.voc V.voc V.β V.tref T ≤ V.vmax :=
-  le_trans (mul_le_mul_of_nonneg_left (Photovoltaic.voc_anti V.ok.1 V.ok.2.1 hT)
-    (Nat.cast_nonneg _)) V.ok.2.2
+  ok : 0 ≤ voc ∧ β ≤ 0 ∧ (n : Rat) * Photovoltaic.voc voc β tref tmin ≤ vmax
 
 /-- Validate a raw `pv-string` certificate. -/
 def verifyPVString (c : PVStringLit) : Except String VerifiedPVString := do
@@ -93,15 +88,16 @@ def verifyPVString (c : PVStringLit) : Except String VerifiedPVString := do
   let tref := c.tref.toRat
   let tmin := c.tmin.toRat
   let n := c.modules
-  if h : 0 ≤ voc ∧ β ≤ 0 ∧ (n : ℚ) * Photovoltaic.voc voc β tref tmin ≤ vmax then
+  if h : 0 ≤ voc ∧ β ≤ 0 ∧ (n : Rat) * Photovoltaic.voc voc β tref tmin ≤ vmax then
     pure ⟨vmax, voc, β, tref, tmin, n, h⟩
   else
     unless decide (0 ≤ voc ∧ β ≤ 0) do
       throw "voc, beta: the voltage must not be negative and the coefficient not positive"
     let cold := Photovoltaic.voc voc β tref tmin
-    let v := (n : ℚ) * cold
+    let v := (n : Rat) * cold
     throw s!"at {showDec tmin 1} °C the string reaches {showDec v 1} V, \
-      above the limit of {showDec vmax 1} V; at most {Photovoltaic.maxSeries vmax cold} modules fit"
+      above the limit of {showDec vmax 1} V; at most {Photovoltaic.maxSeriesQ vmax cold} modules \
+      fit"
 
 /-- Parse a JSON string and `verifyPVString` it. -/
 def verifyPVStringJson (s : String) : Except String VerifiedPVString := do

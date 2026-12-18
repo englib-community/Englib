@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Ceramics
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Brittle part survival certificates (JSON)
@@ -64,46 +63,30 @@ structure WeibullLit where
   deriving FromJson, ToJson, Repr
 
 /-- The exponent `(V / V₀) (σ / σ₀)ᵐ`. -/
-def weibullRisk (V₀ σ₀ : ℚ) (m : ℕ) (V σ : ℚ) : ℚ := 1 / V₀ * V * (σ / σ₀) ^ m
+def weibullRisk (V₀ σ₀ : Rat) (m : Nat) (V σ : Rat) : Rat := 1 / V₀ * V * (σ / σ₀) ^ m
 
 /-- A lower bound of the chance of survival. -/
-def weibullLo (V₀ σ₀ : ℚ) (m : ℕ) (V σ : ℚ) : ℚ := ExpBounds.expLo (-weibullRisk V₀ σ₀ m V σ)
+def weibullLo (V₀ σ₀ : Rat) (m : Nat) (V σ : Rat) : Rat :=
+  ExpBounds.expLoQ (-weibullRisk V₀ σ₀ m V σ)
 
 /-- A verified `weibull-survival` certificate. -/
 structure VerifiedWeibull where
   /-- Reference volume. -/
-  V₀ : ℚ
+  V₀ : Rat
   /-- Reference stress. -/
-  σ₀ : ℚ
+  σ₀ : Rat
   /-- Weibull modulus. -/
-  m : ℕ
+  m : Nat
   /-- Volume of the part. -/
-  V : ℚ
+  V : Rat
   /-- Stress in the part. -/
-  σ : ℚ
+  σ : Rat
   /-- Chance claimed. -/
-  P : ℚ
+  P : Rat
   /-- **Checked**: positive references, no negative volume or stress. -/
   hdata : 0 < V₀ ∧ 0 < σ₀ ∧ 0 ≤ V ∧ 0 ≤ σ
   /-- **Checked**: the lower bound of the chance reaches the claim. -/
   ok : P ≤ weibullLo V₀ σ₀ m V σ
-
-/-- **The part holds with at least the chance claimed**, and so does any part of the same
-material with a smaller volume `W ≤ V` under a lower stress `t ≤ σ` (Weibull's law). -/
-theorem VerifiedWeibull.survive_ge (C : VerifiedWeibull) {W t : ℚ} (hW : 0 ≤ W) (hWV : W ≤ C.V)
-    (ht : 0 ≤ t) (htσ : t ≤ C.σ) :
-    (C.P : ℝ) ≤ Ceramics.survive (1 / C.V₀) C.m W (t / C.σ₀) := by
-  obtain ⟨h0, hs0, -, -⟩ := C.hdata
-  have e := ExpBounds.expLo_le (-weibullRisk C.V₀ C.σ₀ C.m C.V C.σ)
-  have p : (C.P : ℝ) ≤ (weibullLo C.V₀ C.σ₀ C.m C.V C.σ : ℚ) := by exact_mod_cast C.ok
-  have a : (C.P : ℝ) ≤ Ceramics.survive (1 / C.V₀) C.m C.V (C.σ / C.σ₀) := by
-    refine p.trans (le_of_le_of_eq e ?_)
-    simp only [weibullRisk, Ceramics.survive]
-    push_cast
-    ring_nf
-  refine a.trans (Ceramics.survive_anti C.m (by positivity) (by exact_mod_cast hW)
-    (by exact_mod_cast hWV) (by positivity) ?_)
-  exact div_le_div_of_nonneg_right (by exact_mod_cast htσ) (by exact_mod_cast hs0.le)
 
 /-- Validate a raw `weibull-survival` certificate. -/
 def verifyWeibull (c : WeibullLit) : Except String VerifiedWeibull := do

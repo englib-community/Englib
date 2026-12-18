@@ -25,15 +25,15 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 51 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 29 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 43 |
-| 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 47 |
+| 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 48 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 29 |
 | 4012 Fluid mechanics and thermal engineering | `Englib/FluidThermal/` | 14 of 14 | 26 |
 | 4013 Geomatic engineering | `Englib/Geomatic/` | 7 of 7 | 24 |
-| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 31 |
+| 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 33 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 22 |
 | 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 38 |
-| 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 23 |
+| 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 24 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 46 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 28 |
 | 3106 Industrial biotechnology | `Englib/IndustrialBiotech/` | 8 of 8 | 25 |
@@ -190,7 +190,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401002 Engineering education | `Practice.Grading` |
 | 401003 Engineering practice | `Practice.Estimate`, `Practice.Margin`, `Practice.Margin.Defs` |
 | 401004 Humanitarian engineering | `Practice.WaterSupply` |
-| 401005 Risk engineering | `Practice.Assembly`, `Practice.Assembly.Defs`, `Practice.Availability`, `Practice.Availability.Defs`, `Practice.Budget`, `Practice.Budget.Defs`, `Practice.CalibrationChain`, `Practice.CalibrationChain.Defs`, `Practice.Contingency`, `Practice.Contingency.Defs`, `Practice.Derating`, `Practice.Derating.Defs`, `Practice.EndOfLife`, `Practice.EndOfLife.Defs`, `Practice.FMEA`, `Practice.FMEA.Defs`, `Practice.FaultSpread`, `Practice.FaultSpread.Defs`, `Practice.MixUps`, `Practice.OperatingRange`, `Practice.OperatingRange.Defs`, `Practice.Requirements`, `Practice.Risk`, `Practice.Risk.Defs`, `Practice.SinglePoints`, `Practice.SinglePoints.Defs`, `Practice.SpannerSwing`, `Practice.SpannerSwing.Defs`, `Practice.Spares`, `Practice.Spares.Defs`, `Practice.Testability`, `Practice.Testability.Defs`, `Practice.ToolRoom`, `Practice.ToolRoom.Defs`, `Practice.TradeOff`, `Practice.TradeOff.Defs`, `Practice.UncertaintyBudget`, `Practice.UncertaintyBudget.Defs` |
+| 401005 Risk engineering | `Practice.Assembly`, `Practice.Assembly.Defs`, `Practice.Availability`, `Practice.Availability.Defs`, `Practice.Budget`, `Practice.Budget.Defs`, `Practice.CalibrationChain`, `Practice.CalibrationChain.Defs`, `Practice.Contingency`, `Practice.Contingency.Defs`, `Practice.Derating`, `Practice.Derating.Defs`, `Practice.EndOfLife`, `Practice.EndOfLife.Defs`, `Practice.FMEA`, `Practice.FMEA.Defs`, `Practice.FaultSpread`, `Practice.FaultSpread.Defs`, `Practice.MixUps`, `Practice.MixUps.Defs`, `Practice.OperatingRange`, `Practice.OperatingRange.Defs`, `Practice.Requirements`, `Practice.Risk`, `Practice.Risk.Defs`, `Practice.SinglePoints`, `Practice.SinglePoints.Defs`, `Practice.SpannerSwing`, `Practice.SpannerSwing.Defs`, `Practice.Spares`, `Practice.Spares.Defs`, `Practice.Testability`, `Practice.Testability.Defs`, `Practice.ToolRoom`, `Practice.ToolRoom.Defs`, `Practice.TradeOff`, `Practice.TradeOff.Defs`, `Practice.UncertaintyBudget`, `Practice.UncertaintyBudget.Defs` |
 | 401006 Systems engineering | `Practice.Decision`, `Practice.Pareto` |
 | 401099 Engineering practice and education not elsewhere classified | `Practice.Rounding` |
 
@@ -241,12 +241,12 @@ The names and codes come from Australian and New Zealand Standard Research Class
 
 | Field | Models |
 |---|---|
-| 401401 Additive manufacturing | `Manufacturing.Additive` |
+| 401401 Additive manufacturing | `Manufacturing.Additive`, `Manufacturing.Additive.Defs` |
 | 401402 CAD/CAM systems | `Manufacturing.Bezier`, `Manufacturing.DimensionChain`, `Manufacturing.DimensionChain.Defs`, `Manufacturing.FeatureControl`, `Manufacturing.FeatureControl.Defs` |
 | 401403 Flexible manufacturing systems | `Manufacturing.Makespan` |
 | 401404 Industrial engineering | `Manufacturing.Maintenance`, `Manufacturing.Queue`, `Manufacturing.Queue.Defs`, `Manufacturing.Schedule`, `Manufacturing.Schedule.Defs` |
 | 401405 Machine tools | `Manufacturing.Capability`, `Manufacturing.Capability.Defs`, `Manufacturing.Turning` |
-| 401406 Machining | `Manufacturing.Machining` |
+| 401406 Machining | `Manufacturing.Machining`, `Manufacturing.Machining.Defs` |
 | 401407 Manufacturing management | `Manufacturing.Inventory`, `Manufacturing.Inventory.Defs` |
 | 401408 Manufacturing processes and technologies (excl. textiles) | `Manufacturing.Casting`, `Manufacturing.Casting.Defs` |
 | 401409 Manufacturing safety and quality | `Manufacturing.Quality`, `Manufacturing.Quality.Defs` |
@@ -306,7 +306,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 401802 Molecular and organic electronics | `Nanotechnology.Landauer`, `Nanotechnology.Landauer.Defs` |
 | 401803 Nanoelectromechanical systems | `Nanotechnology.Cantilever`, `Nanotechnology.Cantilever.Defs` |
 | 401804 Nanoelectronics | `Nanotechnology.Box`, `Nanotechnology.Box.Defs`, `Nanotechnology.CoulombBlockade`, `Nanotechnology.CoulombBlockade.Defs` |
-| 401805 Nanofabrication, growth and self assembly | `Nanotechnology.AtomicLayer`, `Nanotechnology.Deposition`, `Nanotechnology.Deposition.Defs` |
+| 401805 Nanofabrication, growth and self assembly | `Nanotechnology.AtomicLayer`, `Nanotechnology.AtomicLayer.Defs`, `Nanotechnology.Deposition`, `Nanotechnology.Deposition.Defs` |
 | 401806 Nanomanufacturing | `Nanotechnology.ChipYield` |
 | 401807 Nanomaterials | `Nanotechnology.Laplace`, `Nanotechnology.Laplace.Defs`, `Nanotechnology.SizeEffects` |
 | 401808 Nanometrology | `Nanotechnology.Scherrer`, `Nanotechnology.Scherrer.Defs` |

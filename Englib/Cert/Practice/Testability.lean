@@ -7,7 +7,7 @@ module
 
 public import Std.Data.HashMap.Basic
 public import Englib.Cert.Basic
-public import Englib.Practice.Testability
+public import Englib.Practice.Testability.Defs
 
 /-!
 # Testability certificates (JSON)
@@ -66,24 +66,24 @@ structure TestabilityLit where
   deriving FromJson, ToJson, Repr
 
 /-- The pointers that prove every two faults are told apart. -/
-structure Apart {n : ℕ} (t : Testability.Table n) where
+structure Apart {n : Nat} (t : Testability.Table n) where
   /-- The tests that see each fault, in increasing order. -/
-  sig : Fin n → Array ℕ
+  sig : Fin n → Array Nat
   /-- Where test `k` is in the list of the `j`-th fault it sees. -/
-  ptr : ℕ → ℕ → ℕ
+  ptr : Nat → Nat → Nat
   /-- Where fault `f` is in the `i`-th test of its list. -/
-  back : Fin n → ℕ → ℕ
+  back : Fin n → Nat → Nat
   /-- The faults in an order of growing codes. -/
   ord : Fin n → Fin n
   /-- Each fault's place in that order. -/
   pos : Fin n → Fin n
-  /-- **Proof** of the check. -/
-  ok : t.ApartCheck sig ptr back ord pos
+  /-- **Proof** of the check (`Testability.Table.apartCheck_of_apartB`). -/
+  ok : t.apartB sig ptr back ord pos = true
 
 /-- A verified testability certificate. -/
 structure VerifiedTestability where
   /-- Number of faults. -/
-  n : ℕ
+  n : Nat
   /-- The table. -/
   data : Testability.Table n
   /-- **Proof** of the check. -/
@@ -93,20 +93,8 @@ structure VerifiedTestability where
   /-- The proof that every two faults are told apart, when they are. -/
   apart : Option (Apart data)
 
-/-- **Every fault is seen by some test.** -/
-theorem VerifiedTestability.seen (V : VerifiedTestability) (f : Fin V.n) :
-    ∃ (k : ℕ) (s : Array (Fin V.n)), V.data.tests[k]? = some s ∧ f ∈ s :=
-  Testability.Table.seen V.ok f
-
-/-- **When `apart` holds, every two faults are told apart: some test sees one and not the
-other.** -/
-theorem VerifiedTestability.told_apart (V : VerifiedTestability) {a : Apart V.data}
-    (_ : V.apart = some a) {f g : Fin V.n} (hfg : f ≠ g) :
-    ∃ k, ¬ (V.data.Sees k f ↔ V.data.Sees k g) :=
-  Testability.Table.told_apart a.ok hfg
-
 /-- How many faults or groups a message lists at most. -/
-def testShown : ℕ := 5
+def testShown : Nat := 5
 
 /-- Validate a raw `testability` certificate. -/
 def verifyTestability (c : TestabilityLit) : Except String VerifiedTestability := do
@@ -114,21 +102,21 @@ def verifyTestability (c : TestabilityLit) : Except String VerifiedTestability :
   let n := c.faults.size
   if hn : n = 0 then throw "faults: none given"
   else
-  let mut index : Std.HashMap String ℕ := {}
+  let mut index : Std.HashMap String Nat := {}
   for f in c.faults do
     if index.contains f then throw s!"faults: \"{f}\" is listed twice"
     index := index.insert f index.size
-  let toFin (i : ℕ) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
+  let toFin (i : Nat) : Fin n := if h : i < n then ⟨i, h⟩ else ⟨0, Nat.pos_of_ne_zero hn⟩
   -- the tests as fault numbers, a witness for each fault, and the tests that see each fault
   let mut tests : Array (Array (Fin n)) := #[]
-  let mut wit : Array (Option (ℕ × ℕ)) := Array.replicate n none
-  let mut sig : Array (Array ℕ) := Array.replicate n #[]
+  let mut wit : Array (Option (Nat × Nat)) := Array.replicate n none
+  let mut sig : Array (Array Nat) := Array.replicate n #[]
   -- pointers both ways between the tests and each fault's list of tests
-  let mut ptrA : Array (Array ℕ) := #[]
-  let mut backA : Array (Array ℕ) := Array.replicate n #[]
+  let mut ptrA : Array (Array Nat) := #[]
+  let mut backA : Array (Array Nat) := Array.replicate n #[]
   for t in c.tests, k in [0:c.tests.size] do
     let mut row : Array (Fin n) := #[]
-    let mut prow : Array ℕ := #[]
+    let mut prow : Array Nat := #[]
     for f in t.sees do
       let some i := index.get? f
         | throw s!"test \"{t.name}\": there is no fault \"{f}\" in \"faults\""
@@ -150,25 +138,25 @@ def verifyTestability (c : TestabilityLit) : Except String VerifiedTestability :
       extend an existing one"
   let data : Testability.Table n := ⟨tests, fun i => (wit.getD i none).getD (0, 0)⟩
   -- faults no test tells apart: the same tests see them
-  let mut groups : Std.HashMap (List ℕ) (Array String) := {}
+  let mut groups : Std.HashMap (List Nat) (Array String) := {}
   for i in [0:n] do
     let key := (sig.getD i #[]).toList
     groups := groups.insert key ((groups.getD key #[]).push (c.faults.getD i ""))
   let alike := (groups.toList.filter (·.2.size > 1)).map fun (_, fs) =>
     " and ".intercalate (fs.toList.map fun f => s!"\"{f}\"")
   -- every two faults told apart: the codes of their lists of tests, sorted, strictly grow
-  let code (i : ℕ) : ℕ := Testability.Table.code (sig.getD i #[]).toList
+  let code (i : Nat) : Nat := Testability.Table.code (sig.getD i #[]).toList
   let sorted := ((List.range n).mergeSort fun a b => decide (code a ≤ code b)).toArray
   let posA := (List.range n).foldl (fun acc j => acc.set! (sorted.getD j 0) j)
     (Array.replicate n 0)
-  let sigF : Fin n → Array ℕ := fun i => sig.getD i #[]
-  let ptr : ℕ → ℕ → ℕ := fun k j => (ptrA.getD k #[]).getD j 0
-  let back : Fin n → ℕ → ℕ := fun i j => (backA.getD i #[]).getD j 0
+  let sigF : Fin n → Array Nat := fun i => sig.getD i #[]
+  let ptr : Nat → Nat → Nat := fun k j => (ptrA.getD k #[]).getD j 0
+  let back : Fin n → Nat → Nat := fun i j => (backA.getD i #[]).getD j 0
   let ord : Fin n → Fin n := fun j => toFin (sorted.getD j 0)
   let pos : Fin n → Fin n := fun i => toFin (posA.getD i 0)
   let apart : Option (Apart data) :=
     if ha : data.apartB sigF ptr back ord pos = true then
-      some ⟨sigF, ptr, back, ord, pos, Testability.Table.apartCheck_of_apartB ha⟩
+      some ⟨sigF, ptr, back, ord, pos, ha⟩
     else none
   if c.isolate == some true && apart.isNone then
     let more := if alike.length > testShown then s!" (and {alike.length - testShown} more)"
@@ -180,7 +168,7 @@ def verifyTestability (c : TestabilityLit) : Except String VerifiedTestability :
   else throw "testability: the check does not close (a problem in the checker: please report)"
 
 /-- The report: how many faults, and those no test tells apart. -/
-def testabilityAdvice (V : VerifiedTestability) (tests : ℕ) : String :=
+def testabilityAdvice (V : VerifiedTestability) (tests : Nat) : String :=
   let alike := if V.apart.isSome then "every two faults are told apart: some test sees one \
       and not the other (proved)" else if V.alike.isEmpty then "every fault has its own set \
       of tests (a failed test points to one fault)" else

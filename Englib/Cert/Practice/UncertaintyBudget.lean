@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.UncertaintyBudget
+public import Englib.Practice.UncertaintyBudget.Defs
 
 /-!
 # Uncertainty-budget certificates (JSON)
@@ -73,41 +73,36 @@ structure UncertaintyBudgetLit where
 /-- A verified uncertainty budget. -/
 structure VerifiedUncertaintyBudget where
   /-- Number of sources. -/
-  n : ℕ
+  n : Nat
   /-- Sensitivities. -/
-  c : Fin n → ℚ
+  c : Fin n → Rat
   /-- Standard uncertainties. -/
-  u : Fin n → ℚ
+  u : Fin n → Rat
   /-- Coverage factor. -/
-  k : ℚ
+  k : Rat
   /-- The limit. -/
-  limit : ℚ
-  /-- **Proof** of the check. -/
-  ok : UncertaintyBudget.Check c u k limit
+  limit : Rat
+  /-- **Proof** of the check (`UncertaintyBudget.check_of_checkB`). -/
+  ok : UncertaintyBudget.checkB c u k limit = true
   /-- Names of the sources. -/
   names : Fin n → String
   /-- Unit of the result. -/
   unit : String
 
-/-- **The expanded uncertainty is at most the limit.** -/
-theorem VerifiedUncertaintyBudget.within (V : VerifiedUncertaintyBudget) :
-    (V.k : ℝ) * Real.sqrt (UncertaintyBudget.sumSq V.c V.u) ≤ V.limit :=
-  UncertaintyBudget.expanded_le V.ok
-
 /-- Decimal places of the square roots shown. -/
-def sqrtDigits : ℕ := 4
+def sqrtDigits : Nat := 4
 
 /-- A fraction at most `√q` (for `q ≥ 0`), to `sqrtDigits` decimal places. -/
-def budgetSqrtDown (q : ℚ) : ℚ :=
-  (Nat.sqrt (q * 10 ^ (2 * sqrtDigits)).floor.toNat : ℚ) / 10 ^ sqrtDigits
+def budgetSqrtDown (q : Rat) : Rat :=
+  (Nat.sqrt (q * 10 ^ (2 * sqrtDigits)).floor.toNat : Rat) / 10 ^ sqrtDigits
 
 /-- A fraction at least `√q` (for `q ≥ 0`), to `sqrtDigits` decimal places. -/
-def budgetSqrtUp (q : ℚ) : ℚ :=
+def budgetSqrtUp (q : Rat) : Rat :=
   let s := budgetSqrtDown q
   if s ^ 2 = q then s else s + 1 / 10 ^ sqrtDigits
 
 /-- The share of each source in `Σ (cᵢ uᵢ)²`, largest first, in words. -/
-def shareText {n : ℕ} (c u : Fin n → ℚ) (names : Fin n → String) : String :=
+def shareText {n : Nat} (c u : Fin n → Rat) (names : Fin n → String) : String :=
   let total := UncertaintyBudget.sumSqL c u
   if total = 0 then "" else
   let xs := (List.finRange n).map fun i => (names i, (c i * u i) ^ 2 / total)
@@ -129,11 +124,11 @@ def verifyUncertaintyBudget (c : UncertaintyBudgetLit) :
   let k := c.coverage.toRat
   let limit := c.limit.toRat
   unless 0 ≤ k ∧ 0 ≤ limit do throw "coverage, limit: must not be negative"
-  let cs : Fin n → ℚ := fun i => ((c.sources.getD i default).sensitivity.map (·.toRat)).getD 1
-  let us : Fin n → ℚ := fun i => (c.sources.getD i default).u.toRat
+  let cs : Fin n → Rat := fun i => ((c.sources.getD i default).sensitivity.map (·.toRat)).getD 1
+  let us : Fin n → Rat := fun i => (c.sources.getD i default).u.toRat
   let names : Fin n → String := fun i => (c.sources.getD i default).name
   if h : UncertaintyBudget.checkB cs us k limit = true then
-    pure ⟨n, cs, us, k, limit, UncertaintyBudget.check_of_checkB h, names, c.unit⟩
+    pure ⟨n, cs, us, k, limit, h, names, c.unit⟩
   else
     let total := UncertaintyBudget.sumSqL cs us
     let U := k * budgetSqrtUp total

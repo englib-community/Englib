@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Nanotechnology.AtomicLayer.Defs
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Data.Rat.Floor
@@ -54,6 +55,9 @@ namespace AtomicLayer
 
 /-- Cycles to grow at least `t` at `g` per cycle. -/
 def cycles (t g : ℚ) : ℕ := ⌈t / g⌉₊
+
+/-- The checker's `cyclesQ` (over `ℚ`, in `Defs`, written by hand) is `cycles`. -/
+theorem cyclesQ_eq (t g : ℚ) : cyclesQ t g = cycles t g := rfl
 
 /-- **The film is at least `t` thick.** -/
 theorem reaches {t g : ℚ} (hg : 0 < g) : t ≤ cycles t g * g := by

@@ -6,7 +6,6 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Two-stream mixing certificates (JSON)

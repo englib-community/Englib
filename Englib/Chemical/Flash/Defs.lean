@@ -35,6 +35,24 @@ structure Feed (n : Nat) where
   /-- Upper end of the bracket. -/
   hi : Rat
 
+/-- Rachford-Rice function. Over `Rat`, the model's `residual` (`residualQ_eq`); written by
+hand. -/
+def residualQ {n : Nat} (z k : Fin n → Rat) (v : Rat) : Rat :=
+  (List.ofFn fun i => z i * (k i - 1) / (1 + v * (k i - 1))).sum
+
+namespace Feed
+
+variable {n : Nat} (c : Feed n)
+
+/-- **Exact check**. Over `Rat`, the model's `Feed.Check` (`Feed.CheckQ_eq`); written by hand. -/
+def CheckQ : Prop :=
+  (∀ i, 0 ≤ c.z i ∧ 0 < c.k i) ∧ (List.ofFn c.z).sum = 1 ∧ 0 ≤ c.lo ∧ c.lo ≤ c.hi ∧ c.hi ≤ 1 ∧
+    (∃ i, 0 < c.z i ∧ c.k i ≠ 1) ∧ 0 ≤ residualQ c.z c.k c.lo ∧ residualQ c.z c.k c.hi ≤ 0
+
+instance decidableCheckQ : Decidable c.CheckQ := by unfold CheckQ; infer_instance
+
+end Feed
+
 end Flash
 
 end Englib

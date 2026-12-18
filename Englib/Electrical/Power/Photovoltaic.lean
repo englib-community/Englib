@@ -62,6 +62,10 @@ namespace Photovoltaic
 and the limit `Vmax` of the inverter. -/
 def maxSeries (Vmax v : ℚ) : ℕ := ⌊Vmax / v⌋₊
 
+
+/-- The checker's `maxSeriesQ` (over `ℚ`, in `Defs`, written by hand) is `maxSeries`. -/
+theorem maxSeriesQ_eq (Vmax v : ℚ) : maxSeriesQ Vmax v = maxSeries Vmax v := rfl
+
 /-- **The string stays below the limit.** -/
 theorem maxSeries_safe {Vmax v : ℚ} (hV : 0 ≤ Vmax) (hv : 0 < v) :
     (maxSeries Vmax v : ℚ) * v ≤ Vmax := by

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Practice.UncertaintyBudget
-public import Englib.Practice.CalibrationChain
+public import Englib.Practice.CalibrationChain.Defs
 
 /-!
 # Calibration-chain certificates (JSON)
@@ -70,23 +70,17 @@ structure CalibrationChainLit where
 /-- A verified calibration chain. -/
 structure VerifiedCalibrationChain where
   /-- Number of steps. -/
-  n : ℕ
+  n : Nat
   /-- What each step adds. -/
-  s : ℕ → ℚ
+  s : Nat → Rat
   /-- Coverage factor. -/
-  c : ℚ
+  c : Rat
   /-- Limits. -/
-  limit : ℕ → Option ℚ
-  /-- **Proof** of the check. -/
-  ok : CalibrationChain.Check n s c limit
+  limit : Nat → Option Rat
+  /-- **Proof** of the check (`CalibrationChain.check_of_checkB`). -/
+  ok : ∃ acc, CalibrationChain.checkB n s c limit acc = true
   /-- The report. -/
   text : String
-
-/-- **At each step with a limit, the expanded uncertainty is within it.** -/
-theorem VerifiedCalibrationChain.within (V : VerifiedCalibrationChain) {k : ℕ} (hk : k < V.n)
-    {L : ℚ} (hL : V.limit k = some L) :
-    (V.c : ℝ) * Real.sqrt (CalibrationChain.upTo V.s k) ≤ L :=
-  CalibrationChain.step_within V.ok hk hL
 
 /-- Validate a raw `calibration-chain` certificate. -/
 def verifyCalibrationChain (c : CalibrationChainLit) :
@@ -105,18 +99,18 @@ def verifyCalibrationChain (c : CalibrationChainLit) :
       checkVector st.name #[L] 1
       unless 0 ≤ L.toRat do throw s!"{st.name}: a limit cannot be negative"
   let sA := c.steps.map (·.u.toRat)
-  let s : ℕ → ℚ := fun j => sA.getD j 0
-  let limit : ℕ → Option ℚ := fun j => (c.steps.getD j default).limit.map (·.toRat)
+  let s : Nat → Rat := fun j => sA.getD j 0
+  let limit : Nat → Option Rat := fun j => (c.steps.getD j default).limit.map (·.toRat)
   -- one pass: the sum of squares so far, the first step over its limit, the tightest step
-  let mut sumSq : ℚ := 0
-  let mut accA : Array ℚ := #[]
-  let mut tight : Option (ℚ × String) := none
+  let mut sumSq : Rat := 0
+  let mut accA : Array Rat := #[]
+  let mut tight : Option (Rat × String) := none
   for j in List.range n do
     let st := c.steps.getD j default
     let before := sumSq
     sumSq := sumSq + s j * s j
     accA := accA.push sumSq
-    if let some (L : ℚ) := limit j then
+    if let some (L : Rat) := limit j then
       let U := k * budgetSqrtUp sumSq
       if L * L < k * k * sumSq then
         -- what this step alone would need, the earlier ones unchanged
@@ -134,12 +128,12 @@ def verifyCalibrationChain (c : CalibrationChainLit) :
       if (tight.map fun (q, _) => decide (q < used)).getD true then
         tight := some (used, s!"{st.name}, {showShort U} of the {showShort L} {c.unit} allowed \
           ({showShort (roundSig (used * 100) true)}% used)")
-  let acc : ℕ → ℚ := fun j => accA.getD j 0
+  let acc : Nat → Rat := fun j => accA.getD j 0
   if h : CalibrationChain.checkB n s k limit acc = true then
     let t := match tight with
       | some (_, txt) => s!"; closest to its limit: {txt}"
       | none => "; no step has a limit"
-    pure ⟨n, s, k, limit, CalibrationChain.check_of_checkB h, s!"{n} steps, each within its \
+    pure ⟨n, s, k, limit, ⟨acc, h⟩, s!"{n} steps, each within its \
       limit{t}; at the end of the chain: {showShort (k * budgetSqrtUp sumSq)} {c.unit}"⟩
   else throw "calibration-chain: the check does not close (a problem in the checker: please \
     report)"

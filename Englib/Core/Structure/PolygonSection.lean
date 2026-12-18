@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Structure.PolygonSection.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.Tactic.FieldSimp
@@ -113,6 +114,21 @@ def fanMoments {n : ℕ} (p : Pt) (v : Fin n → Pt) : Moments :=
 /-- The moments of a ring (from the origin). -/
 def ringMoments {n : ℕ} (v : Fin n → Pt) : Moments := fanMoments (0, 0) v
 
+/-- The checker's `nextQ` (in `Defs`, written by hand) is `finRotate n`. -/
+theorem nextQ_eq {n : ℕ} (i : Fin n) : nextQ i = finRotate n i := by
+  have := i.neZero
+  rw [finRotate_apply]
+  ext
+  simp [nextQ, Fin.val_add]
+
+/-- The checker's `fanMomentsQ` (over `ℚ`, in `Defs`, written by hand) is `fanMoments`. -/
+theorem fanMomentsQ_eq {n : ℕ} (p : Pt) (v : Fin n → Pt) : fanMomentsQ p v = fanMoments p v := by
+  simp only [fanMomentsQ, fanMoments, nextQ_eq, Fin.sum_ofFn]
+
+/-- The checker's `ringMomentsQ` (over `ℚ`, in `Defs`, written by hand) is `ringMoments`. -/
+theorem ringMomentsQ_eq {n : ℕ} (v : Fin n → Pt) : ringMomentsQ v = ringMoments v := by
+  simp only [ringMomentsQ, ringMoments, fanMomentsQ_eq]
+
 /-- **Triangle moments add like signed areas**: `[p a b] = [o a b] + [o b p] + [o p a]`. -/
 theorem tri_cocycle (o p a b : Pt) :
     triMoments p a b = triMoments o a b + triMoments o b p + triMoments o p a := by
@@ -205,11 +221,27 @@ instance {n k : ℕ} (v : Fin n → Pt) (w : Fin k → Pt) : Decidable (Apart v 
 def crossings {n : ℕ} (q : Pt) (v : Fin n → Pt) : ℕ :=
   (univ.filter fun i => Crosses q (v i) (v (next i))).card
 
+/-- The checker's `crossingsQ` (in `Defs`, written by hand) is `crossings`. -/
+theorem crossingsQ_eq {n : ℕ} (q : Pt) (v : Fin n → Pt) : crossingsQ q v = crossings q v := by
+  simp only [crossingsQ, crossings, Finset.card_filter, Fin.sum_ofFn, nextQ_eq]
+
 /-- `q` is inside the ring (an odd number of crossings; `q` not on the ring). -/
 def Inside {n : ℕ} (q : Pt) (v : Fin n → Pt) : Prop := crossings q v % 2 = 1
 
 instance {n : ℕ} (q : Pt) (v : Fin n → Pt) : Decidable (Inside q v) := by
   unfold Inside; infer_instance
+
+/-- The checker's `SimpleQ` (in `Defs`, written by hand) is `Simple`. -/
+theorem SimpleQ_eq {n : ℕ} (v : Fin n → Pt) : SimpleQ v = Simple v := by
+  simp only [SimpleQ, Simple, nextQ_eq]
+
+/-- The checker's `ApartQ` (in `Defs`, written by hand) is `Apart`. -/
+theorem ApartQ_eq {n k : ℕ} (v : Fin n → Pt) (w : Fin k → Pt) : ApartQ v w = Apart v w := by
+  simp only [ApartQ, Apart, nextQ_eq]
+
+/-- The checker's `InsideQ` (in `Defs`, written by hand) is `Inside`. -/
+theorem InsideQ_eq {n : ℕ} (q : Pt) (v : Fin n → Pt) : InsideQ q v = Inside q v := by
+  simp only [InsideQ, Inside, crossingsQ_eq]
 
 end PolygonSection
 

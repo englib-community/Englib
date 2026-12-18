@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Machining
+public import Englib.Manufacturing.Machining.Defs
 
 /-!
 # Machining cost certificates (JSON)
@@ -59,34 +59,26 @@ structure MachiningCostLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: a positive speed, a tool cost not negative and the cost at most the claim. -/
-def MachiningCostCheck (a b : ℚ) (k : ℕ) (v C : ℚ) : Prop :=
-  0 < v ∧ 0 ≤ b ∧ Machining.cost a b k v ≤ C
+def MachiningCostCheck (a b : Rat) (k : Nat) (v C : Rat) : Prop :=
+  0 < v ∧ 0 ≤ b ∧ Machining.costQ a b k v ≤ C
 
-instance (a b : ℚ) (k : ℕ) (v C : ℚ) : Decidable (MachiningCostCheck a b k v C) := by
+instance (a b : Rat) (k : Nat) (v C : Rat) : Decidable (MachiningCostCheck a b k v C) := by
   unfold MachiningCostCheck; infer_instance
 
 /-- A verified `machining-cost` certificate. -/
 structure VerifiedMachiningCost where
   /-- Time cost coefficient: cost a / v. -/
-  a : ℚ
+  a : Rat
   /-- Tool cost coefficient: cost b vᵏ. -/
-  b : ℚ
+  b : Rat
   /-- Exponent from Taylor's law. -/
-  k : ℕ
+  k : Nat
   /-- Cutting speed. -/
-  v : ℚ
+  v : Rat
   /-- Largest cost per part claimed. -/
-  C : ℚ
+  C : Rat
   /-- **Proof** of the check. -/
   ok : MachiningCostCheck a b k v C
-
-/-- **The cost is at most the claim**, and so is the cost at the best speed `w`
-(where `k b wᵏ⁺¹ = a`). -/
-theorem VerifiedMachiningCost.cost_le (V : VerifiedMachiningCost) {w : ℚ} (hw : 0 < w)
-    (h : V.k * V.b * w ^ (V.k + 1) = V.a) :
-    Machining.cost V.a V.b V.k V.v ≤ V.C ∧ Machining.cost V.a V.b V.k w ≤ V.C := by
-  obtain ⟨hv, hb, hC⟩ := V.ok
-  exact ⟨hC, (Machining.cost_le hb hv hw h).trans hC⟩
 
 /-- Validate a raw `machining-cost` certificate. -/
 def verifyMachiningCost (cert : MachiningCostLit) : Except String VerifiedMachiningCost := do
@@ -103,7 +95,7 @@ def verifyMachiningCost (cert : MachiningCostLit) : Except String VerifiedMachin
   else
     unless decide (0 < v) do throw "speed: must be positive"
     unless decide (0 ≤ b) do throw "toolCost: must not be negative"
-    let got := Machining.cost a b k v
+    let got := Machining.costQ a b k v
     throw s!"cost: {showShort got} per part, above the {showShort C} claimed{beyondText got C}"
 
 /-- Parse a JSON string and `verifyMachiningCost` it. -/
@@ -127,7 +119,7 @@ open Englib.Run Englib.Cert
 def checkMachiningCost : KindCheck := .simple fun contents => do
   let V ← verifyMachiningCostJson contents
   pure ("cost-ok",
-    s!"  ({showShort (Machining.cost V.a V.b V.k V.v)} per part; ",
+    s!"  ({showShort (Machining.costQ V.a V.b V.k V.v)} per part; ",
     ["Taylor's tool life with constants fitted for this tool and material",
       "surface finish and machine power limit the speed too: other checks"])
 

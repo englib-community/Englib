@@ -25,6 +25,10 @@ namespace Lighting
 /-- Mean illuminance (lux) of `N` luminaires. -/
 def illuminance (N : Nat) (Φ U M A : Rat) : Rat := N * Φ * U * M / A
 
+/-- Number of luminaires, `⌈E A / (Φ U M)⌉`, as core Lean computes it. Over `Rat`, the model's
+`count` (`countQ_eq`); written by hand. -/
+def countQ (E A Φ U M : Rat) : Nat := (-(-(E * A / (Φ * U * M))).floor).toNat
+
 end Lighting
 
 end Englib

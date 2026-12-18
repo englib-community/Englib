@@ -6,8 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Materials.Viscoelastic
-public import Englib.Core.Elementary.Exp
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Creep certificates (JSON)
@@ -61,41 +60,24 @@ structure CreepLit where
   deriving FromJson, ToJson, Repr
 
 /-- An upper bound of the creep strain at time `t`. -/
-def creepHi (σ E τ t : ℚ) : ℚ := σ / E * (1 - ExpBounds.expLo (-(t / τ)))
+def creepHi (σ E τ t : Rat) : Rat := σ / E * (1 - ExpBounds.expLoQ (-(t / τ)))
 
 /-- A verified `creep-strain` certificate. -/
 structure VerifiedCreep where
   /-- Stress. -/
-  σ : ℚ
+  σ : Rat
   /-- Modulus. -/
-  E : ℚ
+  E : Rat
   /-- Time constant. -/
-  τ : ℚ
+  τ : Rat
   /-- Time. -/
-  t : ℚ
+  t : Rat
   /-- Strain claimed. -/
-  εmax : ℚ
+  εmax : Rat
   /-- **Checked**: data. -/
   hdata : 0 ≤ σ ∧ 0 < E ∧ 0 < τ
   /-- **Checked**: the upper bound of the strain is at most the claim. -/
   ok : creepHi σ E τ t ≤ εmax
-
-/-- **The strain stays at most the one claimed** at every time `s ≤ t` (Kelvin–Voigt model). -/
-theorem VerifiedCreep.creep_le (C : VerifiedCreep) {s : ℝ} (hs : s ≤ C.t) :
-    Viscoelastic.creep C.σ C.E C.τ s ≤ C.εmax := by
-  obtain ⟨hσ, hE, hτ⟩ := C.hdata
-  have k : (0 : ℝ) ≤ (C.σ : ℝ) / C.E := by
-    have : (0 : ℚ) ≤ C.σ / C.E := div_nonneg hσ hE.le
-    exact_mod_cast this
-  have hτ' : (0 : ℝ) < C.τ := by exact_mod_cast hτ
-  have m := Viscoelastic.creep_mono k hτ' hs
-  have e := ExpBounds.expLo_le (-(C.t / C.τ))
-  have b : ((creepHi C.σ C.E C.τ C.t : ℚ) : ℝ) ≤ C.εmax := by exact_mod_cast C.ok
-  simp only [creepHi] at b
-  push_cast at b e
-  refine m.trans (le_trans ?_ b)
-  unfold Viscoelastic.creep
-  exact mul_le_mul_of_nonneg_left (by linarith) k
 
 /-- Validate a raw `creep-strain` certificate. -/
 def verifyCreep (c : CreepLit) : Except String VerifiedCreep := do

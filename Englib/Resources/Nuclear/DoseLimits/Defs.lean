@@ -172,6 +172,29 @@ def Totals.WithinQ (T : Totals) (n : Nat) (r : Reading) (L : DoseLimits) : Prop 
   MonthsOKQ n r L.wholeBody T.wholeBody ∧ MonthsOKQ n r L.skinExtremities T.skin ∧
   MonthsOKQ n r L.skinExtremities T.extremities ∧ MonthsOKQ n r L.lens T.lens
 
+instance (T : Totals) (n : Nat) (r : Reading) (L : DoseLimits) : Decidable (T.WithinQ n r L) := by
+  unfold Totals.WithinQ; infer_instance
+
+/-- `∀ d ∈ o, p d` for an optional value `o` (true when there is none), decided. -/
+instance decidableForallMemOption {α : Type} (o : Option α) (p : α → Prop) [DecidablePred p] :
+    Decidable (∀ d ∈ o, p d) :=
+  match o with
+  | none => isTrue fun _ h => nomatch h
+  | some a =>
+    if h : p a then isTrue fun _ hd => Option.some.inj hd ▸ h
+    else isFalse fun H => h (H a rfl)
+
+/-- **Exact check** of monthly totals against a regulation. Over `Rat`, the model's
+`Totals.Check` (`Totals.CheckQ_eq`); written by hand. -/
+def Totals.CheckQ (T : Totals) (R : DoseRegulation) (r : Reading) (g : AgeGroup)
+    (unborn : Option Rat) : Prop :=
+  (∀ c ∈ R.limits, c.Covers g → T.WithinQ R.months r c.limits) ∧
+  ∀ u ∈ R.unborn, ∀ d ∈ unborn, u.OK d
+
+instance (T : Totals) (R : DoseRegulation) (r : Reading) (g : AgeGroup) (u : Option Rat) :
+    Decidable (T.CheckQ R r g u) := by
+  unfold Totals.CheckQ; infer_instance
+
 end Nuclear
 
 end Englib

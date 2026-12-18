@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Quality
+public import Englib.Manufacturing.Quality.Defs
 
 /-!
 # Sampling certificates (JSON)
@@ -63,13 +63,7 @@ structure VerifiedSampling where
   /-- The data. -/
   data : Quality.Plan
   /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **Good batches are rarely refused and bad ones rarely accepted.** -/
-theorem VerifiedSampling.risks (V : VerifiedSampling) {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
-    (p ≤ V.data.good → 1 - Quality.accept V.data.size V.data.allowed p ≤ V.data.refuse) ∧
-      (V.data.bad ≤ p → Quality.accept V.data.size V.data.allowed p ≤ V.data.miss) :=
-  Quality.Plan.ok V.ok h0 h1
+  ok : data.CheckQ
 
 /-- Validate a raw `sampling` certificate. -/
 def verifySampling (c : SamplingLit) : Except String VerifiedSampling := do
@@ -77,10 +71,10 @@ def verifySampling (c : SamplingLit) : Except String VerifiedSampling := do
   checkVector "data" #[c.good, c.refuse, c.bad, c.miss] 4
   let p : Quality.Plan := ⟨c.size, c.allowed, c.good.toRat, c.refuse.toRat, c.bad.toRat,
     c.miss.toRat⟩
-  if h : p.Check then pure ⟨p, h⟩
+  if h : p.CheckQ then pure ⟨p, h⟩
   else
     unless decide p.Sound do throw "data: a share is not between 0 and 1"
-    if Quality.accept p.size p.allowed p.good < 1 - p.refuse then
+    if Quality.acceptQ p.size p.allowed p.good < 1 - p.refuse then
       throw "good batches are refused too often"
     throw "bad batches are accepted too often"
 

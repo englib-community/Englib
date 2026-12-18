@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.Assembly
+public import Englib.Practice.Assembly.Defs
 public import Std.Data.HashMap
 
 /-!
@@ -69,26 +69,26 @@ structure AssemblyLit where
   deriving FromJson, ToJson, Repr
 
 /-- What must come off to reach one part, with its proofs. -/
-structure Removal (n : ℕ) (P : Assembly.Plan n) where
+structure Removal (n : Nat) (P : Assembly.Plan n) where
   /-- The part to reach. -/
   t : Fin n
   /-- The parts that must come off (and the target). -/
   S : Fin n → Bool
   /-- Order of discovery. -/
-  rank : Fin n → ℕ
+  rank : Fin n → Nat
   /-- The link that brought each part in. -/
-  edge : Fin n → ℕ
+  edge : Fin n → Nat
   /-- **Proof**: the list frees the target. -/
   closed : P.Closed S t
-  /-- **Proof**: every part of the list must come off. -/
-  found : P.Found S t rank edge
+  /-- **Proof**: every part of the list must come off (`Assembly.Plan.found_of_foundB`). -/
+  found : P.foundB S t rank edge = true
   /-- The same flags as an array (for the report). -/
   flags : Array Bool
 
 /-- A verified assembly certificate. -/
 structure VerifiedAssembly where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- The links. -/
   P : Assembly.Plan n
   /-- The step of each part. -/
@@ -104,31 +104,21 @@ structure VerifiedAssembly where
   /-- Whether the order was given or found. -/
   given : Bool
   /-- The steps in order, as part numbers (for the report). -/
-  steps : Array ℕ
-
-/-- **Every part goes in before the parts in its way.** -/
-theorem VerifiedAssembly.before (V : VerifiedAssembly) {a b : Fin V.n}
-    (hab : (a, b) ∈ V.P.blocks.toList) : V.pos a < V.pos b := V.ok.before hab
-
-/-- **For each part to reach, the list is exactly the parts that must come off.** -/
-theorem VerifiedAssembly.removal_exact (V : VerifiedAssembly) (r : Removal V.n V.P)
-    (i : Fin V.n) : r.S i = true ↔ V.P.MustGo r.t i :=
-  ⟨fun h => Assembly.Plan.found_mustGo r.found (r.rank i) i le_rfl h,
-    Assembly.Plan.mustGo_mem r.closed⟩
+  steps : Array Nat
 
 /-- How many parts of a loop a message shows. -/
-def loopShown : ℕ := 8
+def loopShown : Nat := 8
 
 /-- Kahn's order: the parts in an order that respects every link, or the parts left over when
 some links form a loop. `out[a]` lists the parts in the way of `a`. -/
-def kahn (n : ℕ) (out : Array (Array ℕ)) : Array ℕ × Array ℕ := Id.run do
-  let mut indeg : Array ℕ := Array.replicate n 0
+def kahn (n : Nat) (out : Array (Array Nat)) : Array Nat × Array Nat := Id.run do
+  let mut indeg : Array Nat := Array.replicate n 0
   for xs in out do
     for b in xs do
       indeg := indeg.modify b (· + 1)
-  let mut queue : Array ℕ := ((List.range n).filter (indeg.getD · 0 == 0)).toArray
+  let mut queue : Array Nat := ((List.range n).filter (indeg.getD · 0 == 0)).toArray
   let mut head := 0
-  let mut order : Array ℕ := #[]
+  let mut order : Array Nat := #[]
   for _ in [0:n] do
     if h : head < queue.size then
       let a := queue[head]
@@ -142,13 +132,13 @@ def kahn (n : ℕ) (out : Array (Array ℕ)) : Array ℕ × Array ℕ := Id.run 
 
 /-- A loop among the parts left over: each is in the way of the next. `inn[b]` lists the parts
 `b` is in the way of. -/
-def findLoop (n : ℕ) (inn : Array (Array ℕ)) (left : Array ℕ) : List ℕ := Id.run do
+def findLoop (n : Nat) (inn : Array (Array Nat)) (left : Array Nat) : List Nat := Id.run do
   let isLeft := left.foldl (fun acc i => acc.set! i true) (Array.replicate n false)
-  let step (v : ℕ) : ℕ := ((inn.getD v #[]).find? (isLeft.getD · false)).getD v
+  let step (v : Nat) : Nat := ((inn.getD v #[]).find? (isLeft.getD · false)).getD v
   let mut v := left.getD 0 0
   for _ in [0:n] do v := step v
   let start := v
-  let mut loop : Array ℕ := #[start]
+  let mut loop : Array Nat := #[start]
   v := step start
   for _ in [0:n] do
     if v != start then
@@ -158,12 +148,12 @@ def findLoop (n : ℕ) (inn : Array (Array ℕ)) (left : Array ℕ) : List ℕ :
 
 /-- Breadth-first search from `t` along the links: the parts that must come off, the order in
 which they were found, and the link that brought each in. -/
-def removalSearch (n : ℕ) (out : Array (Array (ℕ × ℕ))) (t : ℕ) :
-    Array Bool × Array ℕ × Array ℕ := Id.run do
+def removalSearch (n : Nat) (out : Array (Array (Nat × Nat))) (t : Nat) :
+    Array Bool × Array Nat × Array Nat := Id.run do
   let mut S := (Array.replicate n false).set! t true
   let mut rank := Array.replicate n 0
   let mut edge := Array.replicate n 0
-  let mut queue : Array ℕ := #[t]
+  let mut queue : Array Nat := #[t]
   let mut head := 0
   for _ in [0:n] do
     if h : head < queue.size then
@@ -182,15 +172,15 @@ def verifyAssembly (c : AssemblyLit) : Except String VerifiedAssembly := do
   unless c.kind = "assembly" do throw s!"kind: expected \"assembly\", got \"{c.kind}\""
   let n := c.parts.size
   if hn : n = 0 then throw "parts: none given" else
-  let mut idx : Std.HashMap String ℕ := {}
+  let mut idx : Std.HashMap String Nat := {}
   for nm in c.parts do
     if idx.contains nm then throw s!"parts: \"{nm}\" is listed twice"
     idx := idx.insert nm idx.size
-  let find (what nm : String) : Except String ℕ := match idx.get? nm with
+  let find (what nm : String) : Except String Nat := match idx.get? nm with
     | some i => pure i
     | none => throw s!"{what}: \"{nm}\" is not in the parts list"
-  let fin (k : ℕ) : Fin n := ⟨k % n, Nat.mod_lt _ (Nat.pos_of_ne_zero hn)⟩
-  let mut links : Array (ℕ × ℕ) := #[]
+  let fin (k : Nat) : Fin n := ⟨k % n, Nat.mod_lt _ (Nat.pos_of_ne_zero hn)⟩
+  let mut links : Array (Nat × Nat) := #[]
   for l in c.inTheWay do
     let a ← find "inTheWay" l.part
     let b ← find "inTheWay" l.blocker
@@ -198,11 +188,11 @@ def verifyAssembly (c : AssemblyLit) : Except String VerifiedAssembly := do
     links := links.push (a, b)
   let P : Assembly.Plan n := ⟨links.map fun (a, b) => (fin a, fin b)⟩
   let out := links.foldl (fun acc (a, b) => acc.modify a (·.push b)) (Array.replicate n #[])
-  let name (i : ℕ) : String := c.parts.getD i ""
+  let name (i : Nat) : String := c.parts.getD i ""
   -- the order: given, or found
   let (order, given) ← match c.order with
     | some o =>
-      let mut xs : Array ℕ := #[]
+      let mut xs : Array Nat := #[]
       for nm in o do xs := xs.push (← find "order" nm)
       if xs.size != n then
         throw s!"order: it lists {xs.size} parts, but there are {n}"
@@ -243,11 +233,11 @@ def verifyAssembly (c : AssemblyLit) : Except String VerifiedAssembly := do
       let t ← find "reach" nm
       let (S, rank, edge) := removalSearch n outK t
       let Sf : Fin n → Bool := fun i => S.getD i false
-      let rf : Fin n → ℕ := fun i => rank.getD i 0
-      let ef : Fin n → ℕ := fun i => edge.getD i 0
+      let rf : Fin n → Nat := fun i => rank.getD i 0
+      let ef : Fin n → Nat := fun i => edge.getD i 0
       if h1 : P.Closed Sf (fin t) then
         if h2 : P.foundB Sf (fin t) rf ef = true then
-          removals := removals ++ [⟨fin t, Sf, rf, ef, h1, P.found_of_foundB h2, S⟩]
+          removals := removals ++ [⟨fin t, Sf, rf, ef, h1, h2, S⟩]
         else throw "reach: the search does not close (a problem in the checker: please report)"
       else throw "reach: the search does not close (a problem in the checker: please report)"
     pure ⟨n, P, pos, ord, hok, removals, c.parts, given, order⟩
@@ -255,7 +245,7 @@ def verifyAssembly (c : AssemblyLit) : Except String VerifiedAssembly := do
 
 /-- The report: the order, and for each part to reach, what comes off first. -/
 def assemblyAdvice (V : VerifiedAssembly) : String :=
-  let name (i : ℕ) : String := V.names.getD i ""
+  let name (i : Nat) : String := V.names.getD i ""
   let steps := V.steps.toList
   let order := ", ".intercalate (steps.map name)
   let head := if V.given then s!"the planned order works: {order}"

@@ -251,6 +251,11 @@ instance (T : Totals) (R : DoseRegulation) (r : Reading) (g : AgeGroup) (u : Opt
     Decidable (T.Check R r g u) := by
   unfold Totals.Check; infer_instance
 
+/-- The checker's `Totals.CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Totals.Check`. -/
+theorem Totals.CheckQ_eq (T : Totals) (R : DoseRegulation) (r : Reading) (g : AgeGroup)
+    (u : Option ℚ) : T.CheckQ R r g u = T.Check R r g u := by
+  simp only [Totals.CheckQ, Totals.Check, Totals.WithinQ_eq]
+
 /-- Totals within limits bound the doses. -/
 theorem Totals.Within.withinLimits {T : Totals} {n : ℕ} {r : Reading} {L : DoseLimits}
     {w : Worker Area} (h : T.Within n r L) (hT : T.Bounds w) : w.WithinLimits n r L :=

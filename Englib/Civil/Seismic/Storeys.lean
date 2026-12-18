@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Civil.Seismic.Storeys.Defs
+public import Englib.Core.Elementary.RatAbs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -90,12 +92,20 @@ variable (b : Building)
 /-- Force in a storey. -/
 def shear (i : ℕ) : ℚ := ∑ j ∈ Ico i b.floors, b.force j
 
+/-- The checker's `shearQ` (over `ℚ`, in `Defs`, written by hand) is `shear`. -/
+theorem shearQ_eq (i : ℕ) : b.shearQ i = b.shear i := by
+  rw [shearQ, shear, Finset.sum_Ico_eq_sum_range, Finset.sum_range, Fin.sum_ofFn]
+
 /-- **Exact check.** -/
 def Check : Prop :=
   ∀ i < b.floors, 0 < b.stiffness i ∧ |b.shear i| ≤ b.strength i ∧
     |b.shear i| ≤ b.stiffness i * b.drift i
 
 instance decidableCheck : Decidable b.Check := by unfold Check; infer_instance
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Check`. -/
+theorem CheckQ_eq : b.CheckQ = b.Check := by
+  simp only [CheckQ, Check, shearQ_eq, Rat.abs_eq_abs]
 
 variable {b}
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.Recycling
+public import Englib.Environmental.Recycling.Defs
 
 /-!
 # Recycling certificates (JSON)
@@ -53,21 +53,15 @@ structure RecyclingLit where
 /-- A verified `recycling` certificate. -/
 structure VerifiedRecycling where
   /-- Number of streams. -/
-  n : ℕ
+  n : Nat
   /-- Recycled masses. -/
-  r : Fin n → ℚ
+  r : Fin n → Rat
   /-- Generated masses. -/
-  g : Fin n → ℚ
+  g : Fin n → Rat
   /-- Target. -/
-  t : ℚ
+  t : Rat
   /-- **Proof** of the check. -/
-  ok : 0 < ∑ i, g i ∧ t ≤ Recycling.rate (∑ i, r i) (∑ i, g i)
-
-/-- **The total recycled is at least `target × total generated`.** -/
-theorem VerifiedRecycling.reaches (V : VerifiedRecycling) : V.t * ∑ i, V.g i ≤ ∑ i, V.r i := by
-  have h := V.ok.2
-  unfold Recycling.rate at h
-  exact (le_div_iff₀ V.ok.1).1 h
+  ok : 0 < (List.ofFn g).sum ∧ t ≤ Recycling.rateQ ((List.ofFn r).sum) ((List.ofFn g).sum)
 
 /-- Validate a raw `recycling` certificate. -/
 def verifyRecycling (c : RecyclingLit) : Except String VerifiedRecycling := do
@@ -77,16 +71,18 @@ def verifyRecycling (c : RecyclingLit) : Except String VerifiedRecycling := do
   checkVector "recycled" c.recycled n
   checkVector "generated" c.generated n
   checkVector "target" #[c.target] 1
-  let r : Fin n → ℚ := fun i => vecEntry c.recycled i
-  let g : Fin n → ℚ := fun i => vecEntry c.generated i
+  let r : Fin n → Rat := fun i => vecEntry c.recycled i
+  let g : Fin n → Rat := fun i => vecEntry c.generated i
   let t := c.target.toRat
-  if h : 0 < ∑ i, g i ∧ t ≤ Recycling.rate (∑ i, r i) (∑ i, g i) then pure ⟨n, r, g, t, h⟩
+  if h : 0 < (List.ofFn g).sum ∧
+    t ≤ Recycling.rateQ ((List.ofFn r).sum) ((List.ofFn g).sum) then pure ⟨n, r, g, t, h⟩
   else
-    unless decide (0 < ∑ i, g i) do throw "generated: the total must be positive"
-    let rate := Recycling.rate (∑ i, r i) (∑ i, g i)
+    unless decide (0 < (List.ofFn g).sum) do throw "generated: the total must be positive"
+    let rate := Recycling.rateQ ((List.ofFn r).sum) ((List.ofFn g).sum)
     throw s!"the recycling rate is {showDec rate 3}, below the target {showDec t 3}. Fix: \
-      recycle at least {showShort (roundSig (t * ∑ i, g i - ∑ i, r i) true)} more (now \
-      {showShort (∑ i, r i)} of {showShort (∑ i, g i)})"
+      recycle at least {showShort (roundSig (t * (List.ofFn g).sum - (List.ofFn r).sum) true)} \
+      more (now \
+      {showShort ((List.ofFn r).sum)} of {showShort ((List.ofFn g).sum)})"
 
 /-- Parse a JSON string and `verifyRecycling` it. -/
 def verifyRecyclingJson (s : String) : Except String VerifiedRecycling := do

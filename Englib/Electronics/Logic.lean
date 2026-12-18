@@ -63,6 +63,26 @@ theorem and_eq (a b : Bool) : nand (nand a b) (nand a b) = (a && b) := by
 theorem or_eq (a b : Bool) : nand (nand a a) (nand b b) = (a || b) := by
   cases a <;> cases b <;> rfl
 
+/-- `forallFuns n P` says that `P` holds for every assignment. -/
+theorem forallFuns_iff : ∀ (n : ℕ) (P : (Fin n → Bool) → Bool),
+    forallFuns n P = true ↔ ∀ x, P x = true
+  | 0, P => by
+    simp only [forallFuns]
+    refine ⟨fun h x => ?_, fun h => h _⟩
+    rwa [show x = (fun i => i.elim0) from funext fun i => i.elim0]
+  | n + 1, P => by
+    simp only [forallFuns, Bool.and_eq_true, forallFuns_iff n]
+    refine ⟨fun ⟨h0, h1⟩ x => ?_, fun h => ⟨fun x => h _, fun x => h _⟩⟩
+    obtain ⟨b, y, rfl⟩ : ∃ b y, x = consBit b y := by
+      refine ⟨x 0, fun i => x i.succ, funext fun i => ?_⟩
+      simp only [consBit]
+      split_ifs with h
+      · exact congrArg x (Fin.ext h)
+      · exact congrArg x (Fin.ext (by simp; omega))
+    cases b
+    · exact h0 y
+    · exact h1 y
+
 namespace Pair
 
 variable (p : Pair)
@@ -70,6 +90,11 @@ variable (p : Pair)
 instance decidableCheck : Decidable p.Check := by unfold Check; infer_instance
 
 variable {p}
+
+/-- The checker's `checkB` is the check. -/
+theorem checkB_iff : p.checkB = true ↔ p.Check := by
+  simp only [checkB, Check, Bool.and_eq_true, decide_eq_true_eq, forallFuns_iff, beq_iff_eq,
+    and_assoc]
 
 /-- **The circuits give the same outputs for all inputs.** -/
 theorem same (h : p.Check) (x : Fin p.inputs → Bool) : p.left.eval x = p.right.eval x := h.2.2 x

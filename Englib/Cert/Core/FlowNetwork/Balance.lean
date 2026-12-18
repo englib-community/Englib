@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.FlowNetwork.Balance
+public import Englib.Core.FlowNetwork.Balance.Defs
 
 /-!
 # Flow-network-balance certificates (JSON)
@@ -106,39 +106,9 @@ structure VerifiedFlowBalance where
   /-- The name of each node. -/
   names : Array String
   /-- **Proof**: the flow checks. -/
-  flows : N.flowOk = true
+  flows : N.flowOkQ = true
   /-- **Proof**: the relief check. -/
-  relief : N.reliefOk = true
-
-namespace VerifiedFlowBalance
-
-variable (V : VerifiedFlowBalance)
-
-/-- **Balance at every node**: flow out minus flow in equals what the node gives. -/
-theorem balance (i : Fin V.N.n) : V.N.g.netOutflow V.N.q i = V.N.s i :=
-  FlowBalance.Net.balance V.flows i
-
-/-- **Sources give exactly what sinks take.** -/
-theorem total : ∑ i, V.N.s i = 0 := FlowBalance.Net.total V.flows
-
-/-- Every flow goes the drawn way, within its line's capacity. -/
-theorem within (j : Fin V.N.g.numEdges) :
-    0 ≤ V.N.q j ∧ ∀ c, V.N.cap j = some c → V.N.q j ≤ c :=
-  FlowBalance.Net.within V.flows j
-
-/-- **Every vessel has a relief path** through lines with no isolation valve, in their drawn
-direction. -/
-theorem relief_path {v : Fin V.N.n} (hv : V.N.vessel v = true) :
-    ∃ r d, V.N.relief r = true ∧ V.N.disposal d = true ∧ FlowBalance.Downstream V.N.open v r ∧
-      FlowBalance.Downstream V.N.open r d :=
-  FlowBalance.Net.relief_path V.relief hv
-
-/-- **Enough relief capacity** for every vessel. -/
-theorem relief_capacity {v : Fin V.N.n} (hv : V.N.vessel v = true) :
-    V.N.load v ≤ V.N.available v :=
-  FlowBalance.Net.relief_capacity V.relief hv
-
-end VerifiedFlowBalance
+  relief : N.reliefOkQ = true
 
 /-- The node types a flow diagram may use. -/
 def flowNodeTypes : List String := ["source", "sink", "junction", "vessel", "relief", "disposal"]
@@ -149,14 +119,14 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
     throw s!"kind: expected \"flow-network-balance\", got \"{c.kind}\""
   let n := c.nodes.size
   let ids := c.nodes.map (·.id)
-  let num (what : String) (r : Option RatLit) : Except String ℚ := do
+  let num (what : String) (r : Option RatLit) : Except String Rat := do
     let some r := r | throw s!"{what}: missing"
     checkVector what #[r] 1
     unless decide (0 ≤ r.toRat) do throw s!"{what}: must be at least 0"
     pure r.toRat
-  let mut give : Array ℚ := #[]
-  let mut load : Array ℚ := #[]
-  let mut cap : Array ℚ := #[]
+  let mut give : Array Rat := #[]
+  let mut load : Array Rat := #[]
+  let mut cap : Array Rat := #[]
   for v in c.nodes, i in [0:n] do
     if (ids.extract 0 i).contains v.id then throw s!"nodes: \"{v.id}\" is listed twice"
     unless flowNodeTypes.contains v.type do
@@ -181,7 +151,7 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
       | some e => pure e
       | none => throw s!"line {w.id}: both ends on the same node"
     else throw s!"line {w.id}: bad node"
-  let line (j : ℕ) := c.lines[j]!
+  let line (j : Nat) := c.lines[j]!
   let N : FlowBalance.Net :=
     { n := n, g := ⟨edges⟩, q := fun j => (line j).flow.toRat, s := fun i => give[i]!,
       cap := fun j => (line j).capacity.map (·.toRat),
@@ -200,7 +170,7 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
       unless decide (N.q j ≤ k) do
         throw s!"line {w.id}: carries {showDec (N.q j) 4}, more than its capacity \
           {showDec k 4}"
-  let outA := N.g.outflowArr N.q
+  let outA := N.g.outflowArrQ N.q
   for i in List.finRange n do
     let out := outA[i.val]?.getD 0
     unless decide (out = N.s i) do
@@ -219,10 +189,10 @@ def verifyFlowBalance (c : FlowBalanceLit) : Except String VerifiedFlowBalance :
       throw s!"vessel {c.nodes[v]!.id}: no relief path. Following the lines without an \
         isolation valve, in their drawn direction, from the vessel does not reach a relief \
         device that leads on to a flare or vent"
-    unless decide (N.load v ≤ N.available v) do
+    unless decide (N.load v ≤ N.availableQ v) do
       throw s!"vessel {c.nodes[v]!.id}: relief load {showDec (N.load v) 4}, but the relief \
-        devices on its relief path can pass only {showDec (N.available v) 4}"
-  if h : N.flowOk = true ∧ N.reliefOk = true then
+        devices on its relief path can pass only {showDec (N.availableQ v) 4}"
+  if h : N.flowOkQ = true ∧ N.reliefOkQ = true then
     pure ⟨N, ids, h.1, h.2⟩
   else
     throw "the check failed"
