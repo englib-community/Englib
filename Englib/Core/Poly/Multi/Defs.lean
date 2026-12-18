@@ -89,7 +89,11 @@ def compMono : List Nat → (Nat → MvPoly) → MvPoly
 def comp (p : MvPoly) (fs : Nat → MvPoly) : MvPoly :=
   p.flatMap fun t => smul t.1 (compMono t.2 fs)
 
+/-- The Gram polynomial `z(x)ᵀ Q z(x)` of the monomials `z` and the matrix `Q` (as a function).
+Over `Rat`, the model's `gram` (`gramQ_eq`); written by hand. -/
+def gramQ {m : Nat} (z : Fin m → List Nat) (Q : Fin m → Fin m → Rat) : MvPoly :=
+  (List.finRange m).flatMap fun a => (List.finRange m).map fun b => (Q a b, eadd (z a) (z b))
+
 end MvPoly
 
 end Englib
-

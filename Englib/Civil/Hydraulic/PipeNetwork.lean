@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Englib.Core.FlowNetwork
+public import Englib.Civil.Hydraulic.PipeNetwork.Defs
 
 /-!
 # Water distribution networks (steady state)
@@ -276,5 +277,33 @@ theorem Valid.head_lt_of_flow_pos (h : S.Valid tol) {j : Fin N.graph.numEdges}
 end State
 
 end PipeNetwork
+
+namespace PipeNetworkQ
+
+variable {n : ℕ} (N : PipeNetworkQ n)
+
+/-- The model's network, once the resistances are known to be positive. -/
+def toNet (h : ∀ j, 0 < N.resistance j) : PipeNetwork n ℚ :=
+  { N with resistance_pos := h }
+
+namespace State
+
+variable {N} {h : ∀ j, 0 < N.resistance j}
+
+/-- The model's state. -/
+def toState (S : N.State) (h : ∀ j, 0 < N.resistance j) : (N.toNet h).State := ⟨S.flow, S.head⟩
+
+/-- The checker's head drop is the model's. -/
+theorem dropFast_eq (S : N.State) (E : Array (Edge n)) (j : Fin N.graph.numEdges) :
+    S.dropFast E j = (S.toState h).dropFast E j := rfl
+
+/-- **The checker's balance check is the model's.** -/
+theorem balancedB_eq (S : N.State) : S.balancedB = (S.toState h).balancedB := by
+  simp only [balancedB, PipeNetwork.State.balancedB, toState, toNet, FinGraph.outflowArrQ_eq]
+  congr 1
+
+end State
+
+end PipeNetworkQ
 
 end Englib

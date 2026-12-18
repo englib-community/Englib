@@ -216,7 +216,8 @@ def toCert (c : LyapunovCertQ n) : StateSpace.LyapunovCert (Fin n) ℚ :=
   ⟨c.P, c.eps, c.rho, c.L₁, c.D₁, c.L₂, c.D₂⟩
 
 /-- **The checker's `ρ P − Aᵀ P A` is Mathlib's.** -/
-theorem decayMatrix_eq (A P : Fin n → Fin n → ℚ) (rho : ℚ) :
+theorem decayMatrix_eq {ι : Type} [MatQ.Enum ι] [MatQ.LawfulEnum ι] [Fintype ι]
+    (A P : ι → ι → ℚ) (rho : ℚ) :
     decayMatrix A P rho =
       MatQ.ofMat (rho • MatQ.asMat P - (MatQ.asMat A)ᵀ * MatQ.asMat P * MatQ.asMat A) := by
   simp only [decayMatrix, MatQ.memo_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.sub_eq,

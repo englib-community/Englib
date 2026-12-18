@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.HInfinity.Continuous.Defs
+public import Englib.Control.HInfinity
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -232,5 +234,30 @@ end Real
 end CTBoundedRealCert
 
 end StateSpace
+
+namespace BoundedRealCertQ
+
+variable {n m p : ℕ}
+
+/-- The certificate over `ℚ` with the same entries, as a continuous-time one. -/
+def toCTCert (c : BoundedRealCertQ n m) : StateSpace.CTBoundedRealCert (Fin n) (Fin m) ℚ :=
+  ⟨c.P, c.gamma2, c.L₀, c.D₀, c.L, c.D⟩
+
+/-- The checker's `ctBrMatrix` (over `ℚ`, in `Defs`, written by hand) is
+`StateSpace.ctBrMatrix`. -/
+theorem ctBrMatrix_eq (G : DLTIQ n m p) (P : Fin n → Fin n → ℚ) (g2 : ℚ) :
+    ctBrMatrix G P g2 = MatQ.ofMat (StateSpace.ctBrMatrix G.toDLTI P g2) := by
+  simp only [ctBrMatrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.sub_eq,
+    MatQ.neg_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.fromBlocks_eq]
+  rfl
+
+/-- The checker's `CTValid` (over `ℚ`, in `Defs`, written by hand) is
+`StateSpace.CTBoundedRealCert.Valid`. -/
+theorem CTValid_iff {G : DLTIQ n m p} {c : BoundedRealCertQ n m} :
+    c.CTValid G ↔ c.toCTCert.Valid G.toDLTI := by
+  simp only [CTValid, StateSpace.CTBoundedRealCert.Valid, toCTCert, ctBrMatrix_eq,
+    MatQ.psdCert_iff]
+
+end BoundedRealCertQ
 
 end Englib

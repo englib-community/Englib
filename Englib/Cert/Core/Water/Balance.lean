@@ -7,7 +7,9 @@ module
 
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Wet
-public import Englib.Core.Water.Entropy
+public import Englib.Core.Water.Entropy.Defs
+public import Englib.Core.Water.Balance.Defs
+public import Englib.Core.Elementary.Log.Defs
 
 /-!
 # Boiler and turbine certificates (JSON)
@@ -81,19 +83,13 @@ structure VerifiedBoiler where
   /-- The boiler. -/
   data : SteamBalance.Boiler
   /-- Hint for the feed water. -/
-  bf : ℚ
+  bf : Rat
   /-- Hint for the steam. -/
-  bs : ℚ
+  bs : Rat
   /-- Relative tolerance. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
-  ok : data.Check bf bs tol
-
-/-- **The heat matches the steam flow**, with the enthalpies of IAPWS-IF97. -/
-theorem VerifiedBoiler.balance (V : VerifiedBoiler) :
-    |V.data.flow * (IF97.enthalpy2 _ _ V.ok.steam - IF97.enthalpy1 _ _ V.ok.feed) - V.data.heat| ≤
-      V.tol * V.data.heat :=
-  V.ok.balance
+  ok : data.CheckQ bf bs tol
 
 /-- Validate a raw `boiler` certificate. -/
 def verifyBoiler (c : BoilerLit) : Except String VerifiedBoiler := do
@@ -105,7 +101,7 @@ def verifyBoiler (c : BoilerLit) : Except String VerifiedBoiler := do
   let tol := c.tolerance.toRat
   let bf := (fourthRoot B.feedPressure 60).1
   let bs := (fourthRoot B.steamPressure 60).2
-  if h : B.Check bf bs tol then pure ⟨B, bf, bs, tol, h⟩
+  if h : B.CheckQ bf bs tol then pure ⟨B, bf, bs, tol, h⟩
   else
     unless decide (IF97.Liquid.Check B.feedPressure B.feedTemperature bf) do
       throw "feed water: not liquid water of region 1 of IAPWS-IF97"
@@ -147,31 +143,19 @@ structure VerifiedTurbine where
   /-- The turbine. -/
   data : SteamBalance.Turbine
   /-- Hint for the inlet. -/
-  bi : ℚ
+  bi : Rat
   /-- Hint for the outlet. -/
-  bo : ℚ
+  bo : Rat
   /-- Relative tolerance. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
-  ok : data.Check bi bo tol
+  ok : data.CheckQ bi bo tol
   /-- Hint for the logarithm at the inlet. -/
-  ki : ℤ
+  ki : Int
   /-- Hint for the logarithm at the outlet. -/
-  ko : ℤ
+  ko : Int
   /-- **Proof** of the second law. -/
-  law : data.SecondLaw ki ko 40
-
-/-- **The entropy of the steam does not fall**: the turbine is physically possible. -/
-theorem VerifiedTurbine.entropy_le (V : VerifiedTurbine) :
-    IF97.entropy2 V.data.inPressure V.data.inTemperature ≤
-      IF97.entropy2 V.data.outPressure V.data.outTemperature :=
-  V.law.le
-
-/-- **The power matches the steam flow**, with the enthalpies of IAPWS-IF97. -/
-theorem VerifiedTurbine.balance (V : VerifiedTurbine) :
-    |V.data.flow * (IF97.enthalpy2 _ _ V.ok.inlet - IF97.enthalpy2 _ _ V.ok.outlet) -
-      V.data.power| ≤ V.tol * V.data.power :=
-  V.ok.balance
+  law : data.SecondLawQ ki ko 40
 
 /-- Validate a raw `turbine` certificate. -/
 def verifyTurbine (c : TurbineLit) : Except String VerifiedTurbine := do
@@ -183,10 +167,10 @@ def verifyTurbine (c : TurbineLit) : Except String VerifiedTurbine := do
   let tol := c.tolerance.toRat
   let bi := (fourthRoot U.inPressure 60).2
   let bo := (fourthRoot U.outPressure 60).2
-  let ki := LogBounds.choose U.inPressure
-  let ko := LogBounds.choose U.outPressure
-  if h : U.Check bi bo tol then
-    if hl : U.SecondLaw ki ko 40 then pure ⟨U, bi, bo, tol, h, ki, ko, hl⟩
+  let ki := LogBounds.chooseQ U.inPressure
+  let ko := LogBounds.chooseQ U.outPressure
+  if h : U.CheckQ bi bo tol then
+    if hl : U.SecondLawQ ki ko 40 then pure ⟨U, bi, bo, tol, h, ki, ko, hl⟩
     else throw "second law: the entropy of the steam would fall (or is too close to call): \
       no turbine can give this outlet without exchanging heat"
   else
@@ -230,40 +214,27 @@ structure VerifiedWetTurbine where
   /-- The turbine. -/
   data : SteamBalance.WetTurbine
   /-- Hint for the inlet. -/
-  bi : ℚ
+  bi : Rat
   /-- Hints for the outlet. -/
-  lo : ℚ
+  lo : Rat
   /-- Hints for the outlet. -/
-  hi : ℚ
+  hi : Rat
   /-- Hints for the outlet. -/
-  pc : ℚ
+  pc : Rat
   /-- Hints for the outlet. -/
-  w : ℚ
+  w : Rat
   /-- Relative tolerance. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof** of the check. -/
-  ok : data.Check bi lo hi pc w tol
+  ok : data.CheckQ bi lo hi pc w tol
   /-- Hints for the logarithms. -/
-  ki : ℤ
+  ki : Int
   /-- Hints for the logarithms. -/
-  k1 : ℤ
+  k1 : Int
   /-- Hints for the logarithms. -/
-  k2 : ℤ
+  k2 : Int
   /-- **Proof** of the second law. -/
-  law : data.SecondLaw lo hi pc w ki k1 k2 40
-
-/-- **The entropy of the steam does not fall**: the turbine is physically possible. -/
-theorem VerifiedWetTurbine.entropy_le (V : VerifiedWetTurbine) :
-    IF97.entropy2 V.data.inPressure V.data.inTemperature ≤
-      IF97.wetEntropy V.data.outTemperature V.data.outDryness :=
-  V.law.le
-
-/-- **The power matches the steam flow**, with wet steam at the outlet. -/
-theorem VerifiedWetTurbine.balance (V : VerifiedWetTurbine) :
-    |(V.data.flow : ℝ) * (IF97.enthalpy2 _ _ V.ok.inlet -
-      IF97.wetEnthalpy V.data.outTemperature V.data.outDryness) - V.data.power| ≤
-      V.tol * V.data.power :=
-  V.ok.balance
+  law : data.SecondLawQ lo hi pc w ki k1 k2 40
 
 /-- Validate a raw `wet-turbine` certificate. -/
 def verifyWetTurbine (c : WetTurbineLit) : Except String VerifiedWetTurbine := do
@@ -275,11 +246,11 @@ def verifyWetTurbine (c : WetTurbineLit) : Except String VerifiedWetTurbine := d
   let tol := c.tolerance.toRat
   let bi := (fourthRoot U.inPressure 60).2
   let (lo, hi, pc, w) := wetHints U.outTemperature
-  let ki := LogBounds.choose U.inPressure
-  let k1 := LogBounds.choose (pc - w)
-  let k2 := LogBounds.choose (pc + w)
-  if h : U.Check bi lo hi pc w tol then
-    if hl : U.SecondLaw lo hi pc w ki k1 k2 40 then
+  let ki := LogBounds.chooseQ U.inPressure
+  let k1 := LogBounds.chooseQ (pc - w)
+  let k2 := LogBounds.chooseQ (pc + w)
+  if h : U.CheckQ bi lo hi pc w tol then
+    if hl : U.SecondLawQ lo hi pc w ki k1 k2 40 then
       pure ⟨U, bi, lo, hi, pc, w, tol, h, ki, k1, k2, hl⟩
     else throw "second law: the entropy of the steam would fall (or is too close to call): \
       no turbine can give this outlet without exchanging heat"

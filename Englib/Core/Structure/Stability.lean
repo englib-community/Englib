@@ -8,6 +8,8 @@ module
 public import Englib.Core.QuadForm
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Englib.Core.Structure.Stability.Defs
+public import Englib.Core.MatQ
 
 /-!
 # Stability under load: the energy criterion
@@ -167,6 +169,12 @@ theorem PosDef.eq_of_mulVec_eq {M : Matrix (Fin n) (Fin n) F} (h : PosDef M) {u 
   have := h (v - u) (sub_ne_zero.2 hne)
   rw [quadForm, Matrix.mulVec_sub, e, sub_self, dotProduct_zero] at this
   exact lt_irrefl _ this
+
+/-- The checker's `LDLCertQ` (over `ℚ`, in `Defs`, written by hand) is `LDLCert`. -/
+theorem ldlCertQ_iff {n : ℕ} {M L : Fin n → Fin n → ℚ} {D : Fin n → ℚ} :
+    LDLCertQ M L D ↔ LDLCert (MatQ.asMat M) (MatQ.asMat L) D := by
+  simp only [LDLCertQ, LDLCert, MatQ.same_iff, MatQ.ldl_eq]
+  rfl
 
 end Stability
 

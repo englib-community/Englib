@@ -5,7 +5,10 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.FixedPoint.Defs
 public import Englib.Control.InvariantEllipsoid
+public import Englib.Core.MatQ
+public import Englib.Core.Elementary.RatAbs
 
 /-!
 # State feedback computed with integers (fixed point)
@@ -225,6 +228,28 @@ theorem abs_le_of_single_sq_le {x : σ → K} {j : σ} {X : K} (hX : 0 ≤ X)
     (h : (Pi.single j 1 ⬝ᵥ x) ^ 2 ≤ X ^ 2) : |x j| ≤ X := by
   rw [single_dotProduct, one_mul] at h
   exact abs_le_of_sq_le_sq' h hX |> fun ⟨a, b⟩ => abs_le.2 ⟨a, b⟩
+
+section Bridges
+
+variable {n m : ℕ}
+
+/-- The checker's `gainQ'` (over `ℚ`, in `Defs`, written by hand) is `Controller.gainQ`. -/
+theorem gainQ'_eq (F : Controller (Fin n) (Fin m) ℚ) : gainQ' F.gain F.scale F.step = F.gainQ :=
+  rfl
+
+/-- The checker's `errBoundQ` (over `ℚ`, in `Defs`, written by hand) is `Controller.errBound`. -/
+theorem errBoundQ_eq (F : Controller (Fin n) (Fin m) ℚ) (i : Fin m) :
+    errBoundQ F.gainQ F.measErr F.cmdErr i = F.errBound i := by
+  simp only [errBoundQ, Controller.errBound, List.sum_ofFn, Rat.abs_eq_abs]
+
+/-- The checker's `loopQ` (over `ℚ`, in `Defs`, written by hand) is `loop`. -/
+theorem loopQ_eq (A : Fin n → Fin n → ℚ) (B : Fin n → Fin m → ℚ)
+    (F : Controller (Fin n) (Fin m) ℚ) :
+    (loopQ A B F.gainQ).toDLTI = loop (MatQ.asMat A) (MatQ.asMat B) F := by
+  simp only [loopQ, DLTIQ.toDLTI, loop, MatQ.add_eq]
+  rfl
+
+end Bridges
 
 end FixedPoint
 

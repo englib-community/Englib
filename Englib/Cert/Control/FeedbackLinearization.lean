@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.FeedbackLinearization
+public import Englib.Control.FeedbackLinearization.Defs
 
 /-!
 # Feedback-linearization certificates (JSON)
@@ -46,7 +46,7 @@ certificate, feedback linearization, nonlinear control, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace Englib.MvPoly
+open Englib.Run Englib.MvPoly
 
 namespace Englib.Cert
 
@@ -81,7 +81,7 @@ structure LyapunovLit where
   deriving FromJson, ToJson, Repr
 
 /-- A monomial as text: `x0^2·x1`, or `1`. -/
-def monoText (e : List ℕ) : String :=
+def monoText (e : List Nat) : String :=
   let parts := (e.zipIdx.filter (·.1 ≠ 0)).map fun (k, i) =>
     if k = 1 then s!"x{i}" else s!"x{i}^{k}"
   if parts.isEmpty then "1" else "·".intercalate parts
@@ -123,52 +123,30 @@ structure FeedbackLinLit where
 /-- A verified feedback-linearization certificate. -/
 structure VerifiedFeedbackLin where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of commands. -/
-  m : ℕ
+  m : Nat
   /-- Number of new coordinates. -/
-  r : ℕ
+  r : Nat
   /-- System, feedback, coordinates and the claimed linear dynamics. -/
   c : LinearizingFeedback n m r
   /-- **Proof** of the identity. -/
   valid : c.Valid
   /-- Optional gain and Lyapunov certificate of `A + B K`, with its proof. -/
-  closed : Option (Σ' (K : Matrix (Fin m) (Fin r) ℚ) (L : CTLyapunovCert (Fin r) ℚ),
-    L.Valid (c.A + c.B * K))
-
-/-- Along every motion under `u = α(x) + β(x) v(t)`, `d/dt T(x(t)) = A T(x(t)) + B v(t)`. -/
-theorem VerifiedFeedbackLin.hasDerivAt (V : VerifiedFeedbackLin) {x : ℝ → Fin V.n → ℝ}
-    {v : ℝ → Fin V.m → ℝ} {t : ℝ}
-    (hx : HasDerivAt x (fun i => ev (V.c.f i) (env (x t)) + ∑ j, ev (V.c.g i j) (env (x t)) *
-      (ev (V.c.α j) (env (x t)) + ∑ k, ev (V.c.β j k) (env (x t)) * v t k)) t) :
-    HasDerivAt (fun s l => ev (V.c.T l) (env (x s)))
-      ((V.c.A.map (↑)) *ᵥ (fun l => ev (V.c.T l) (env (x t))) + (V.c.B.map (↑)) *ᵥ v t) t :=
-  V.valid.hasDerivAt hx
-
-/-- With the closed loop `v = K T(x)` and its Lyapunov certificate, `z(t) = T(x(t))` decays:
-`V(z(t)) ≤ e^{−2α(t−s)} V(z(s))`. -/
-theorem VerifiedFeedbackLin.decay (V : VerifiedFeedbackLin) {K : Matrix (Fin V.m) (Fin V.r) ℚ}
-    {L : CTLyapunovCert (Fin V.r) ℚ} (hL : L.Valid (V.c.A + V.c.B * K)) {x : ℝ → Fin V.n → ℝ}
-    (hx : ∀ t, HasDerivAt x (fun i => ev (V.c.f i) (env (x t)) + ∑ j, ev (V.c.g i j) (env (x t)) *
-      (ev (V.c.α j) (env (x t)) + ∑ k, ev (V.c.β j k) (env (x t)) *
-        ((K.map (↑)) *ᵥ (fun l => ev (V.c.T l) (env (x t)))) k)) t)
-    {s t : ℝ} (hst : s ≤ t) :
-    quadForm (L.P.map (↑)) (fun l => ev (V.c.T l) (env (x t))) ≤
-      Real.exp (-(2 * (L.alpha : ℝ)) * (t - s)) *
-        quadForm (L.P.map (↑)) (fun l => ev (V.c.T l) (env (x s))) :=
-  V.valid.decay hL hx hst
+  closed : Option (Σ' (K : Fin m → Fin r → Rat) (L : CTLyapunovCertQ (Fin r)),
+    L.Valid (MatQ.add c.A (MatQ.mul c.B K)))
 
 section Parse
 
 /-- Parse `k` polynomials. -/
-def parsePolys (name : String) (a : Array (Array TermLit)) (k : ℕ) :
+def parsePolys (name : String) (a : Array (Array TermLit)) (k : Nat) :
     Except String (Fin k → MvPoly) := do
   unless a.size = k do throw s!"{name}: expected {k} polynomials, got {a.size}"
   let ps ← (a.toList.zip (List.range a.size)).mapM fun (p, i) => parsePoly s!"{name}[{i}]" p
   pure fun i => ps.getD i.val []
 
 /-- Parse `k × l` polynomials. -/
-def parsePolys2 (name : String) (a : Array (Array (Array TermLit))) (k l : ℕ) :
+def parsePolys2 (name : String) (a : Array (Array (Array TermLit))) (k l : Nat) :
     Except String (Fin k → Fin l → MvPoly) := do
   unless a.size = k do throw s!"{name}: expected {k} rows of polynomials, got {a.size}"
   let rows ← (a.toList.zip (List.range a.size)).mapM fun (row, i) =>
@@ -176,7 +154,7 @@ def parsePolys2 (name : String) (a : Array (Array (Array TermLit))) (k l : ℕ) 
   pure fun i j => (rows.getD i.val fun _ => []) j
 
 /-- Refuse a polynomial that uses a variable beyond the `n` states. -/
-def checkStateVars (name : String) (p : MvPoly) (n : ℕ) : Except String Unit :=
+def checkStateVars (name : String) (p : MvPoly) (n : Nat) : Except String Unit :=
   unless maxLen p ≤ n do
     throw s!"{name} uses x{maxLen p - 1}, but only the {n} state variables x0 … x{n - 1} may \
       appear in it"
@@ -202,7 +180,7 @@ def verifyFeedbackLin (c : FeedbackLinLit) : Except String VerifiedFeedbackLin :
     checkStateVars s!"alpha[{j}]" (α j) n
     for k in List.finRange m do checkStateVars s!"beta[{j}][{k}]" (β j k) n
   for l in List.finRange r do checkStateVars s!"T[{l}]" (T l) n
-  let mat {a b : ℕ} (x : Array (Array RatLit)) : Matrix (Fin a) (Fin b) ℚ :=
+  let mat {a b : Nat} (x : Array (Array RatLit)) : Fin a → Fin b → Rat :=
     fun i j => entry x i j
   let lf : LinearizingFeedback n m r := ⟨f, g, α, β, T, mat c.A, mat c.B⟩
   for l in List.finRange r do
@@ -224,7 +202,7 @@ def verifyFeedbackLin (c : FeedbackLinLit) : Except String VerifiedFeedbackLin :
     | none, some _ => throw "closedLoop is given without the gain K"
     | some k, some lc => do
       checkMatrix "K" k m r
-      let K : Matrix (Fin m) (Fin r) ℚ := mat k
+      let K : Fin m → Fin r → Rat := mat k
       checkMatrix "closedLoop.P" lc.P r r
       checkMatrix "closedLoop.L1" lc.L1 r r
       checkMatrix "closedLoop.L2" lc.L2 r r
@@ -232,21 +210,22 @@ def verifyFeedbackLin (c : FeedbackLinLit) : Except String VerifiedFeedbackLin :
       checkVector "closedLoop.D2" lc.D2 r
       if lc.epsilon.den = 0 then throw "closedLoop.epsilon: zero denominator"
       if lc.alpha.den = 0 then throw "closedLoop.alpha: zero denominator"
-      let L : CTLyapunovCert (Fin r) ℚ :=
+      let L : CTLyapunovCertQ (Fin r) :=
         { P := mat lc.P, eps := lc.epsilon.toRat, alpha := lc.alpha.toRat,
           L₁ := mat lc.L1, D₁ := fun i => vecEntry lc.D1 i, L₂ := mat lc.L2,
           D₂ := fun i => vecEntry lc.D2 i }
-      let Acl := lf.A + lf.B * K
+      let Acl := MatQ.add lf.A (MatQ.mul lf.B K)
       unless decide (0 < L.eps) do throw "closedLoop.epsilon must be > 0"
       unless decide (0 < L.alpha) do throw "closedLoop.alpha must be > 0"
       if let some i := (List.finRange r).find? (fun i => decide (L.D₁ i < 0)) then
         throw s!"closedLoop.D1[{i}] is negative"
       if let some i := (List.finRange r).find? (fun i => decide (L.D₂ i < 0)) then
         throw s!"closedLoop.D2[{i}] is negative"
-      unless decide (L.P - L.eps • 1 = L.L₁ * Matrix.diagonal L.D₁ * L.L₁ᵀ) do
+      unless decide (MatQ.Same (MatQ.sub L.P (MatQ.smul L.eps MatQ.one))
+          (MatQ.ldl L.L₁ L.D₁)) do
         throw "closedLoop: P - epsilon·I ≠ L1·diag(D1)·L1ᵀ, so P is not shown positive"
-      unless decide (-(Aclᵀ * L.P + L.P * Acl) - (2 * L.alpha) • L.P =
-          L.L₂ * Matrix.diagonal L.D₂ * L.L₂ᵀ) do
+      unless decide (MatQ.Same (CTLyapunovCertQ.decayMatrix Acl L.P L.alpha)
+          (MatQ.ldl L.L₂ L.D₂)) do
         throw "closedLoop: with this gain K, -((A + B K)ᵀ·P + P·(A + B K)) - 2·alpha·P ≠ \
           L2·diag(D2)·L2ᵀ: the Lyapunov certificate is not one of the loop A + B K"
       if h : L.Valid Acl then pure (some ⟨K, L, h⟩)

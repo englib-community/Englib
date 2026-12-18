@@ -22,39 +22,39 @@ namespace Englib
 
 open MatQ
 
-/-- A continuous-time Lyapunov certificate for `ẋ = A x` over `Rat`:
-`StateSpace.CTLyapunovCert` (`CTLyapunovCertQ.toCert`). -/
-structure CTLyapunovCertQ (n : Nat) where
+/-- A continuous-time Lyapunov certificate for `ẋ = A x` over `Rat`, with states indexed by
+`ι`: `StateSpace.CTLyapunovCert` (`CTLyapunovCertQ.toCert`). -/
+structure CTLyapunovCertQ (ι : Type) where
   /-- The Lyapunov matrix; `V(x) = xᵀ P x`. -/
-  P : Fin n → Fin n → Rat
+  P : ι → ι → Rat
   /-- Lower bound: `V(x) ≥ ε ‖x‖²`. -/
   eps : Rat
   /-- Decay rate: `V̇ ≤ −2α V`. -/
   alpha : Rat
   /-- Factor of `P − ε I`. -/
-  L₁ : Fin n → Fin n → Rat
+  L₁ : ι → ι → Rat
   /-- Diagonal for `P − ε I`. -/
-  D₁ : Fin n → Rat
+  D₁ : ι → Rat
   /-- Factor of `−(Aᵀ P + P A) − 2α P`. -/
-  L₂ : Fin n → Fin n → Rat
+  L₂ : ι → ι → Rat
   /-- Diagonal for `−(Aᵀ P + P A) − 2α P`. -/
-  D₂ : Fin n → Rat
+  D₂ : ι → Rat
 
 namespace CTLyapunovCertQ
 
-variable {n : Nat}
+variable {ι : Type} [Enum ι] [DecidableEq ι]
 
 /-- `−(Aᵀ P + P A) − 2α P`. -/
-def decayMatrix (A P : Fin n → Fin n → Rat) (alpha : Rat) : Fin n → Fin n → Rat :=
+def decayMatrix (A P : ι → ι → Rat) (alpha : Rat) : ι → ι → Rat :=
   sub (neg (add (mul (transpose A) P) (mul P A))) (smul (2 * alpha) P)
 
 /-- Validity of a continuous-time Lyapunov certificate for `A`:
 `StateSpace.CTLyapunovCert.Valid` (`CTLyapunovCertQ.valid_iff`). -/
-def Valid (A : Fin n → Fin n → Rat) (c : CTLyapunovCertQ n) : Prop :=
+def Valid (A : ι → ι → Rat) (c : CTLyapunovCertQ ι) : Prop :=
   0 < c.eps ∧ 0 < c.alpha ∧ PSDCert (sub c.P (smul c.eps one)) c.L₁ c.D₁ ∧
     PSDCert (decayMatrix A c.P c.alpha) c.L₂ c.D₂
 
-instance (A : Fin n → Fin n → Rat) (c : CTLyapunovCertQ n) : Decidable (c.Valid A) := by
+instance (A : ι → ι → Rat) (c : CTLyapunovCertQ ι) : Decidable (c.Valid A) := by
   unfold Valid; infer_instance
 
 end CTLyapunovCertQ

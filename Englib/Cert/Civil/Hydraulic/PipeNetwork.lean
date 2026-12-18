@@ -6,8 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Civil.Hydraulic.PipeNetwork
-public import Englib.Civil.Hydraulic.HeadLossLaw
+public import Englib.Civil.Hydraulic.PipeNetwork.Defs
+public import Englib.Civil.Hydraulic.HeadLossLaw.Defs
 
 /-!
 # Pipe network certificates (JSON)
@@ -36,16 +36,15 @@ every pipe, where `h` is the law's head loss. For a power that is not a fraction
 
 * `Cert.PipeNetworkLit`, `Cert.PipeLit`, `Cert.ReservoirLit`: the raw schema.
 * `Cert.VerifiedPipeNetwork`: the parsed network, state and law, with **proofs** of the
-  balance and of the energy on every pipe (over `ℝ`).
+  exact checks of the balance and of the energy on every pipe (`Cert.pipeOk`).
 * `Cert.verifyPipeNetwork`, `Cert.verifyPipeNetworkJson`.
 
 ## Main statements
 
-* `Cert.VerifiedPipeNetwork.total_supply`,
-  `Cert.VerifiedPipeNetwork.power_balance`: the balance laws hold for every
-  verified state.
-* `Cert.VerifiedPipeNetwork.energy`: on every pipe, the head drop is within the tolerance of
-  the law's head loss.
+None here: in `Englib.Cert.Civil.Hydraulic.PipeNetwork.Meaning`,
+`Cert.VerifiedPipeNetwork.total_supply` and `Cert.VerifiedPipeNetwork.power_balance` (the balance
+laws hold for every verified state) and `Cert.VerifiedPipeNetwork.energy_within` (on every pipe,
+the head drop is within the tolerance of the law's head loss, over `ℝ`).
 
 ## Tags
 
@@ -96,77 +95,54 @@ structure PipeNetworkLit where
   law : Option LawLit := none
   deriving FromJson, ToJson, Repr
 
-/-- A verified pipe network state. -/
+/-- **The exact test for one pipe.** `lo` and `hi` are fractions around `|Q| ^ (p / q)`, checked
+with whole powers, and the head drop `d` is within `tol` of `r Q lo` and of `r Q hi`. -/
+def pipeOk (L : HeadLossLaw) (r Q d tol lo hi : Rat) : Bool :=
+  decide (0 ≤ lo) && decide (0 ≤ hi) && decide (lo ^ L.q ≤ Q.abs ^ L.p) &&
+    decide (Q.abs ^ L.p ≤ hi ^ L.q) && decide ((d - r * Q * lo).abs ≤ tol) &&
+    decide ((d - r * Q * hi).abs ≤ tol)
+
+/-- A verified pipe network state. The model's network and state are `VerifiedPipeNetwork.N` and
+`VerifiedPipeNetwork.S` (in `Meaning`). -/
 structure VerifiedPipeNetwork where
   /-- Number of nodes. -/
-  n : ℕ
+  n : Nat
   /-- The network. -/
-  net : PipeNetwork n ℚ
+  net : PipeNetworkQ n
   /-- The state. -/
   state : net.State
   /-- The certified tolerance. -/
-  tol : ℚ
+  tol : Rat
   /-- The head-loss law. -/
   law : HeadLossLaw
+  /-- **Proof**: the resistances are positive. -/
+  pos : ∀ j ∈ List.finRange net.graph.numEdges, 0 < net.resistance j
   /-- **Proof**: continuity and reservoir heads. -/
-  balanced : state.Balanced
-  /-- **Proof**: on every pipe, the head drop is within `tol` of the law's head loss. -/
-  energy : ∀ j, |(state.drop j : ℝ) - law.loss (net.resistance j) (state.flow j)| ≤ tol
-
-/-- **On every pipe, the head drop is within the tolerance of the law's head loss.** -/
-theorem VerifiedPipeNetwork.energy_within (V : VerifiedPipeNetwork) (j) :
-    |(V.state.drop j : ℝ) - V.law.loss (V.net.resistance j) (V.state.flow j)| ≤ V.tol :=
-  V.energy j
-
-/-- Every verified state satisfies the mass balance. -/
-theorem VerifiedPipeNetwork.total_supply (V : VerifiedPipeNetwork) :
-    ∑ i, V.state.supply i = ∑ i, V.net.demand i :=
-  V.balanced.total_supply
-
-/-- Every verified state satisfies the power balance (Tellegen). -/
-theorem VerifiedPipeNetwork.power_balance (V : VerifiedPipeNetwork) :
-    ∑ j, V.state.flow j * V.state.drop j =
-      ∑ i, V.state.head i * (V.state.supply i - V.net.demand i) :=
-  V.balanced.power_balance
+  balanced : state.balancedB = true
+  /-- Lower brackets of `|Q| ^ (p / q)`, one per pipe. -/
+  lo : Fin net.graph.numEdges → Rat
+  /-- Upper brackets of `|Q| ^ (p / q)`, one per pipe. -/
+  hi : Fin net.graph.numEdges → Rat
+  /-- **Proof**: on every pipe, the exact test `pipeOk`. -/
+  pipes : ∀ j ∈ List.finRange net.graph.numEdges,
+    pipeOk law (net.resistance j) (state.flow j) (state.dropFast net.graph.edges.toArray j) tol
+      (lo j) (hi j) = true
 
 section Parse
 
-/-- **The exact test for one pipe.** `lo` and `hi` are fractions around `|Q| ^ (p / q)`, checked
-with whole powers, and the head drop `d` is within `tol` of `r Q lo` and of `r Q hi`. -/
-def pipeOk (L : HeadLossLaw) (r Q d tol lo hi : ℚ) : Bool :=
-  decide (0 ≤ lo) && decide (0 ≤ hi) && decide (lo ^ L.q ≤ |Q| ^ L.p) &&
-    decide (|Q| ^ L.p ≤ hi ^ L.q) && decide (|d - r * Q * lo| ≤ tol) &&
-    decide (|d - r * Q * hi| ≤ tol)
-
-/-- **The test is sound**: the head drop is within `tol` of the law's head loss. -/
-theorem pipeOk_sound {L : HeadLossLaw} {r Q d tol lo hi : ℚ}
-    (h : pipeOk L r Q d tol lo hi = true) : |(d : ℝ) - L.loss r Q| ≤ tol := by
-  simp only [pipeOk, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  have hx : (0 : ℝ) ≤ |(Q : ℝ)| := abs_nonneg _
-  have hlo : (lo : ℝ) ≤ |(Q : ℝ)| ^ L.e := by
-    apply HeadLossLaw.le_rpow_of_pow_le L.q_pos hx (by exact_mod_cast h0)
-    exact_mod_cast h2
-  have hhi : |(Q : ℝ)| ^ L.e ≤ (hi : ℝ) := by
-    apply HeadLossLaw.rpow_le_of_le_pow L.q_pos hx (by exact_mod_cast h1)
-    exact_mod_cast h3
-  apply L.energy_of_brackets hlo hhi
-  · exact_mod_cast h4
-  · exact_mod_cast h5
-
 /-- A rational close to the float `f ≥ 0` (untrusted; about 12 significant digits). -/
-def ratOfFloat (f : Float) : ℚ :=
+def ratOfFloat (f : Float) : Rat :=
   if f ≤ 0 || f.isNaN || f.isInf then 0 else
-  let k : ℕ := (12 - f.log10.floor).toUInt64.toNat
-  ((f * (10 : Float) ^ k.toFloat).floor.toUInt64.toNat : ℚ) / 10 ^ k
+  let k : Nat := (12 - f.log10.floor).toUInt64.toNat
+  ((f * (10 : Float) ^ k.toFloat).floor.toUInt64.toNat : Rat) / 10 ^ k
 
 /-- Fractions `lo ≤ x ^ (p / q) ≤ hi` for `x ≥ 0` (untrusted search; the test checks them). -/
-def powBrackets (L : HeadLossLaw) (x : ℚ) : ℚ × ℚ := Id.run do
+def powBrackets (L : HeadLossLaw) (x : Rat) : Rat × Rat := Id.run do
   if L.q = 1 then return (x ^ L.p, x ^ L.p)
   let target := x ^ L.p
   let f := (Float.ofInt x.num / Float.ofNat x.den) ^ (L.p.toFloat / L.q.toFloat)
   let y := ratOfFloat f
-  let slack : ℚ := 1 / 10 ^ 11
+  let slack : Rat := 1 / 10 ^ 11
   let mut lo := y * (1 - slack)
   let mut hi := y * (1 + slack) + slack
   for _ in [0:8] do
@@ -200,7 +176,7 @@ def verifyPipeNetwork (c : PipeNetworkLit) : Except String VerifiedPipeNetwork :
         | none => throw s!"pipes[{j}]: endpoints coincide ({p.u})"
       else throw s!"pipes[{j}]: node {p.v} out of range (n = {n})"
     else throw s!"pipes[{j}]: node {p.u} out of range (n = {n})"
-  let mut resArr : Array (Option ℚ) := Array.replicate n none
+  let mut resArr : Array (Option Rat) := Array.replicate n none
   for (r, t) in c.reservoirs.toList.zip (List.range c.reservoirs.size) do
     unless r.node < n do throw s!"reservoirs[{t}]: node {r.node} out of range (n = {n})"
     if (resArr.getD r.node none).isSome then throw s!"reservoirs[{t}]: node {r.node} repeated"
@@ -212,21 +188,19 @@ def verifyPipeNetwork (c : PipeNetworkLit) : Except String VerifiedPipeNetwork :
   let qA := c.flows.map (·.toRat)
   let hA := c.heads.map (·.toRat)
   let dA := c.demands.map (·.toRat)
-  let resist : Fin graph.numEdges → ℚ := fun j => rA.getD j 0
-  if hposB : (List.finRange graph.numEdges).all (fun j => decide (0 < resist j)) = true then
-    have hpos : ∀ j, 0 < resist j := fun j => by
-      simpa using List.all_eq_true.1 hposB j (List.mem_finRange j)
-    let net : PipeNetwork n ℚ :=
-      { graph, resistance := resist, resistance_pos := hpos,
+  let resist : Fin graph.numEdges → Rat := fun j => rA.getD j 0
+  if hpos : ∀ j ∈ List.finRange graph.numEdges, 0 < resist j then
+    let net : PipeNetworkQ n :=
+      { graph, resistance := resist,
         reservoir := fun i => (resArr.getD i none).isSome,
         reservoirHead := fun i => (resArr.getD i none).getD 0,
         demand := fun i => dA.getD i 0 }
     let state : net.State := ⟨fun j => qA.getD j 0, fun i => hA.getD i 0⟩
     let EA := graph.edges.toArray
-    let drop (j : Fin graph.numEdges) : ℚ := state.dropFast EA j
+    let drop (j : Fin graph.numEdges) : Rat := state.dropFast EA j
     let tol := c.tolerance.toRat
     -- specific diagnostics first
-    let outflow := net.graph.outflowArr state.flow
+    let outflow := net.graph.outflowArrQ state.flow
     if let some i := (List.finRange n).find? fun i =>
         net.reservoir i = false ∧ outflow[i.val]?.getD 0 ≠ -net.demand i then
       throw s!"continuity fails at junction {i}: \
@@ -242,25 +216,22 @@ def verifyPipeNetwork (c : PipeNetworkLit) : Except String VerifiedPipeNetwork :
         | none => throw s!"law: \"{l.name}\" version {l.version} is not known; known laws: \
             {", ".intercalate (HeadLossLaw.known.map fun k => s!"{k.name} {k.version}")}"
     let br := (Array.range graph.numEdges).map fun j =>
-      powBrackets law |qA.getD j 0|
-    let lo : Fin graph.numEdges → ℚ := fun j => (br.getD j (0, 0)).1
-    let hi : Fin graph.numEdges → ℚ := fun j => (br.getD j (0, 0)).2
+      powBrackets law (qA.getD j 0).abs
+    let lo : Fin graph.numEdges → Rat := fun j => (br.getD j (0, 0)).1
+    let hi : Fin graph.numEdges → Rat := fun j => (br.getD j (0, 0)).2
     let ok (j : Fin graph.numEdges) : Bool :=
       pipeOk law (resist j) (state.flow j) (drop j) tol (lo j) (hi j)
     if let some j := (List.finRange graph.numEdges).find? fun j => !ok j then
       let mid := resist j * state.flow j * (lo j + hi j) / 2
       throw s!"pipes[{j}]: the head drop is {showShort (drop j)}, but the {law.name} law \
         (version {law.version}) gives about {showShort mid} for the flow \
-        {showShort (state.flow j)}: off by about {showShort (|drop j - mid|)}, more than \
+        {showShort (state.flow j)}: off by about {showShort (drop j - mid).abs}, more than \
         the tolerance {showShort tol}"
-    if hbB : state.balancedB = true then
-      have hb := PipeNetwork.State.balanced_of_balancedB hbB
-      if hall : (List.finRange graph.numEdges).all ok = true then
-        have he : ∀ j, |(state.drop j : ℝ) - law.loss (resist j) (state.flow j)| ≤ tol :=
-          fun j => by
-            have := pipeOk_sound (List.all_eq_true.1 hall j (List.mem_finRange j))
-            rwa [show drop j = state.drop j from state.dropFast_eq j] at this
-        pure ⟨n, net, state, tol, law, hb, he⟩
+    if hb : state.balancedB = true then
+      if hall : ∀ j ∈ List.finRange net.graph.numEdges,
+          pipeOk law (net.resistance j) (state.flow j)
+            (state.dropFast net.graph.edges.toArray j) tol (lo j) (hi j) = true then
+        pure ⟨n, net, state, tol, law, hpos, hb, lo, hi, hall⟩
       else throw "certificate invalid"
     else throw "certificate invalid"
   else throw "internal error: resistance (please report)"
@@ -289,7 +260,9 @@ def checkPipeNetwork : KindCheck := .custom fun kind contents report => do
   match verifyPipeNetworkJson contents with
   | .ok V =>
     let tol := toString V.tol
-    let supply := toString (∑ i, V.state.supply i)
+    let A := V.net.graph.outflowArrQ V.state.flow
+    let supply := toString ((List.finRange V.n).foldl (fun acc i =>
+      if V.net.reservoir i then acc + (A[i.val]?.getD 0 + V.net.demand i) else acc) 0)
     let law := s!"{V.law.name} {V.law.version}"
     report true [("kind", kind), ("verdict", "steady-state"), ("nodes", V.n),
       ("pipes", V.net.graph.numEdges), ("tolerance", tol), ("supply", supply),

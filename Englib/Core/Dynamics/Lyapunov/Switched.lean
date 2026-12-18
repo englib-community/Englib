@@ -195,14 +195,14 @@ end StateSpace
 
 namespace SwitchedLyapunovCertQ
 
-variable {m n : ℕ}
+variable {m : ℕ} {ι : Type} [MatQ.Enum ι] [MatQ.LawfulEnum ι] [Fintype ι] [DecidableEq ι]
 
 /-- The certificate over `ℚ` with the same entries. -/
-def toCert (c : SwitchedLyapunovCertQ m n) : StateSpace.SwitchedLyapunovCert (Fin m) (Fin n) ℚ :=
+def toCert (c : SwitchedLyapunovCertQ m ι) : StateSpace.SwitchedLyapunovCert (Fin m) ι ℚ :=
   ⟨c.P, c.eps, c.rho, c.L₁, c.D₁, c.L₂, c.D₂⟩
 
 /-- **The checker's validity is the model's.** -/
-theorem valid_iff {A : Fin m → Fin n → Fin n → ℚ} {c : SwitchedLyapunovCertQ m n} :
+theorem valid_iff {A : Fin m → ι → ι → ℚ} {c : SwitchedLyapunovCertQ m ι} :
     c.Valid A ↔ c.toCert.Valid fun k => MatQ.asMat (A k) := by
   simp only [Valid, StateSpace.SwitchedLyapunovCert.Valid, toCert,
     LyapunovCertQ.decayMatrix_eq, MatQ.sub_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff]

@@ -105,6 +105,10 @@ def eta2 : ℚ :=
       intBox (P.q i j k) (P.x i) (P.x (i + 1)) (P.y j) (P.y (j + 1)) (P.z k) (P.z (k + 1))
     else 0
 
+/-- The checker's `eta2Q` (over `ℚ`, in `Defs`) is `eta2`. -/
+theorem eta2Q_eq : P.eta2Q = P.eta2 := by
+  simp only [eta2Q, eta2, List.sum_ofFn, Finset.sum_range]
+
 /-- What `ok` says, for real numbers. A face point is `v : ℝ × ℝ`: `(y, z)` on a face `x = t`,
 `(x, z)` on a face `y = t`, `(x, y)` on a face `z = t`. -/
 structure Facts : Prop where

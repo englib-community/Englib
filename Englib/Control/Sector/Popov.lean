@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Englib.Control.Sector.Continuous
+public import Englib.Control.Sector.Popov.Defs
 
 /-!
 # The Popov criterion: memoryless sector nonlinearities in continuous time
@@ -443,5 +444,44 @@ end PopovCert
 end Real
 
 end Lure
+
+namespace LureQ
+
+variable {n m : ℕ}
+
+/-- The checker's `popovBound` (over `ℚ`, in `Defs`, written by hand) is `Lure.popovBound`. -/
+theorem popovBound_eq (G : LureQ n m) (P : Fin n → Fin n → ℚ) (eta k : Fin m → ℚ) :
+    G.popovBound P eta k = MatQ.ofMat (Lure.popovBound G.toLure P eta k) := by
+  simp only [LureQ.popovBound, MatQ.mul_eq, MatQ.transpose_eq, MatQ.diagonal_eq, MatQ.add_eq]
+  rfl
+
+/-- The checker's `popovMatrix` (over `ℚ`, in `Defs`, written by hand) is `Lure.popovMatrix`. -/
+theorem popovMatrix_eq (G : LureQ n m) (P : Fin n → Fin n → ℚ) (alpha : ℚ)
+    (eta tau k : Fin m → ℚ) :
+    G.popovMatrix P alpha eta tau k =
+      MatQ.ofMat (Lure.popovMatrix G.toLure P alpha eta tau k) := by
+  simp only [LureQ.popovMatrix, popovBound_eq, MatQ.mul_eq, MatQ.transpose_eq,
+    MatQ.diagonal_eq, MatQ.add_eq, MatQ.sub_eq, MatQ.smul_eq, MatQ.neg_eq, MatQ.fromBlocks_eq]
+  rfl
+
+end LureQ
+
+namespace PopovCertQ
+
+variable {n m : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : PopovCertQ n m) : Lure.PopovCert (Fin n) (Fin m) ℚ :=
+  { P := c.P, eps := c.eps, alpha := c.alpha, eta := c.eta, tau := c.tau, k := c.k,
+    L₁ := c.L₁, D₁ := c.D₁, L₂ := c.L₂, D₂ := c.D₂ }
+
+/-- The checker's `PopovCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`Lure.PopovCert.Valid`. -/
+theorem valid_iff {G : LureQ n m} {c : PopovCertQ n m} :
+    c.Valid G ↔ c.toCert.Valid G.toLure := by
+  simp only [PopovCertQ.Valid, Lure.PopovCert.Valid, toCert, LureQ.popovMatrix_eq,
+    MatQ.sub_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff]
+
+end PopovCertQ
 
 end Englib

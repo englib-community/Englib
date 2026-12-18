@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.Linarith
+public import Englib.Core.Structure.Envelope.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Envelopes of load combinations
@@ -124,6 +126,14 @@ theorem superposition {n : Type*} [Fintype n] {K : Matrix n n F} {u f : ι → n
     (h : ∀ i, K *ᵥ u i = f i) (γ : ι → F) : K *ᵥ (∑ i, γ i • u i) = ∑ i, γ i • f i := by
   rw [mulVec_sum]
   exact sum_congr rfl fun i _ => by rw [mulVec_smul, h i]
+
+/-- The checker's `worstQ` (over `ℚ`, in `Defs`, written by hand) is `worst`. -/
+theorem worstQ_eq {n : ℕ} (lo hi a : Fin n → ℚ) : worstQ lo hi a = worst lo hi a := by
+  simp only [worstQ, worst, List.sum_ofFn]
+
+/-- The checker's `bestQ` (over `ℚ`, in `Defs`, written by hand) is `best`. -/
+theorem bestQ_eq {n : ℕ} (lo hi a : Fin n → ℚ) : bestQ lo hi a = best lo hi a := by
+  simp only [bestQ, best, List.sum_ofFn]
 
 end Envelope
 

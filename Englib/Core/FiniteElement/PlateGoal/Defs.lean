@@ -38,6 +38,13 @@ def goalPoly (P : Plate) (jl zh : Nat → Nat → List (List Rat)) (i j : Nat) :
     (smul (-1) (add (smul (P.a i j) (add (mul (dx (zh i j)) (dx (P.uh i j)))
       (mul (dy (zh i j)) (dy (P.uh i j))))) (smul (P.c i j) (mul (zh i j) (P.uh i j)))))
 
+/-- **The computed value `J_h`**, exactly. Over `Rat`, the model's `goalVal` (`goalValQ_eq`). -/
+def goalValQ (P : Plate) (jl zh : Nat → Nat → List (List Rat)) : Rat :=
+  (List.ofFn fun i : Fin P.N => (List.ofFn fun j : Fin P.M =>
+    if P.inside i j then
+      intRect (P.goalPoly jl zh i j) (P.x i) (P.x (i + 1)) (P.y j) (P.y (j + 1))
+    else 0).sum).sum
+
 variable {jl zh tx ty : Nat → Nat → List (List Rat)}
 
 variable {i j : Nat}

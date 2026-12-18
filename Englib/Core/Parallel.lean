@@ -61,11 +61,6 @@ decreasing_by
   simp only [List.length_drop, List.length_cons]
   omega
 
-/-- The sum of `f` over `l`, one task per chunk of `chunkSize` pieces, added in order. -/
-def sum {α β : Type*} [AddMonoid β] (f : α → β) (l : List α) : β :=
-  let tasks := ((chunks chunkSize l).map fun ch => Task.spawn fun _ => (ch.map f).sum).toArray
-  (tasks.toList.map Task.get).sum
-
 /-- **`Par.sum` is the plain sum.** -/
 theorem sum_eq {α β : Type*} [AddMonoid β] (f : α → β) (l : List α) :
     sum f l = (l.map f).sum := by

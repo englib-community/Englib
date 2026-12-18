@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Structure.LimitAnalysis
+public import Englib.Core.Structure.LimitAnalysis.Defs
 
 /-!
 # Plastic collapse certificates (JSON)
@@ -44,7 +44,7 @@ certificate, JSON, plastic collapse, limit analysis, load factor
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -71,48 +71,29 @@ structure PlasticCollapseLit where
 /-- A verified plastic collapse certificate. -/
 structure VerifiedPlasticCollapse where
   /-- Degrees of freedom. -/
-  d : ℕ
+  d : Nat
   /-- Members. -/
-  m : ℕ
+  m : Nat
   /-- Equilibrium matrix. -/
-  A : Matrix (Fin d) (Fin m) ℚ
+  A : Fin d → Fin m → Rat
   /-- Capacities. -/
-  c : Fin m → ℚ
+  c : Fin m → Rat
   /-- Load pattern. -/
-  p : Fin d → ℚ
+  p : Fin d → Rat
   /-- Static factor. -/
-  μ : ℚ
+  μ : Rat
   /-- Member forces. -/
-  s : Fin m → ℚ
+  s : Fin m → Rat
   /-- Mechanism. -/
-  v : Fin d → ℚ
+  v : Fin d → Rat
   /-- Required factor. -/
-  req : ℚ
+  req : Rat
   /-- **Proof** of the check. -/
-  ok : LimitAnalysis.Static A c p μ s ∧ (∀ k, 0 ≤ c k) ∧ 0 ≤ req ∧ req ≤ μ ∧ 0 < p ⬝ᵥ v
+  ok : LimitAnalysis.StaticQ A c p μ s ∧ (∀ k, 0 ≤ c k) ∧ 0 ≤ req ∧ req ≤ μ ∧ 0 < MatQ.dot p v
 
 /-- The factor of the mechanism (an upper bound of the collapse factor). -/
-def VerifiedPlasticCollapse.upper (V : VerifiedPlasticCollapse) : ℚ :=
-  LimitAnalysis.dissipation V.A V.c V.v / (V.p ⬝ᵥ V.v)
-
-/-- **The required load factor is carried**: forces within capacity balance `req × p`. -/
-theorem VerifiedPlasticCollapse.carries (V : VerifiedPlasticCollapse) :
-    ∃ s', LimitAnalysis.Static V.A V.c V.p V.req s' := by
-  obtain ⟨hs, hc, h0, hle, -⟩ := V.ok
-  rcases h0.lt_or_eq with hpos | hzero
-  · have hμ : 0 < V.μ := hpos.trans_le hle
-    have key := hs.scale hc (t := V.req / V.μ) (div_nonneg h0 hμ.le)
-      ((div_le_one hμ).2 hle)
-    rw [div_mul_cancel₀ _ hμ.ne'] at key
-    exact ⟨_, key⟩
-  · have key := hs.scale hc (t := 0) le_rfl zero_le_one
-    rw [zero_mul, hzero] at key
-    exact ⟨_, key⟩
-
-/-- **No static load factor exceeds the factor of the mechanism.** -/
-theorem VerifiedPlasticCollapse.bracket (V : VerifiedPlasticCollapse) {μ' : ℚ} {s' : Fin V.m → ℚ}
-    (h : LimitAnalysis.Static V.A V.c V.p μ' s') : μ' ≤ V.upper :=
-  LimitAnalysis.le_kinematic h V.ok.2.2.2.2
+def VerifiedPlasticCollapse.upper (V : VerifiedPlasticCollapse) : Rat :=
+  LimitAnalysis.dissipationQ V.A V.c V.v / MatQ.dot V.p V.v
 
 /-- Validate a raw `plastic-collapse` certificate. -/
 def verifyPlasticCollapse (c : PlasticCollapseLit) : Except String VerifiedPlasticCollapse := do
@@ -127,27 +108,28 @@ def verifyPlasticCollapse (c : PlasticCollapseLit) : Except String VerifiedPlast
   checkVector "s" c.s m
   checkVector "v" c.v d
   checkVector "data" #[c.factor, c.required] 2
-  let A : Matrix (Fin d) (Fin m) ℚ := Matrix.of fun i k => entry c.A i k
-  let cap : Fin m → ℚ := fun k => vecEntry c.capacity k
-  let p : Fin d → ℚ := fun i => vecEntry c.p i
-  let s : Fin m → ℚ := fun k => vecEntry c.s k
-  let v : Fin d → ℚ := fun i => vecEntry c.v i
+  let A : Fin d → Fin m → Rat := fun i k => entry c.A i k
+  let cap : Fin m → Rat := fun k => vecEntry c.capacity k
+  let p : Fin d → Rat := fun i => vecEntry c.p i
+  let s : Fin m → Rat := fun k => vecEntry c.s k
+  let v : Fin d → Rat := fun i => vecEntry c.v i
   let μ := c.factor.toRat
   let req := c.required.toRat
-  if h : LimitAnalysis.Static A cap p μ s ∧ (∀ k, 0 ≤ cap k) ∧ 0 ≤ req ∧ req ≤ μ ∧
-      0 < p ⬝ᵥ v then
+  if h : LimitAnalysis.StaticQ A cap p μ s ∧ (∀ k, 0 ≤ cap k) ∧ 0 ≤ req ∧ req ≤ μ ∧
+      0 < MatQ.dot p v then
     pure ⟨d, m, A, cap, p, μ, s, v, req, h⟩
   else
     for k in List.finRange m do
       unless decide (0 ≤ cap k) do throw s!"member {k.val + 1}: capacity must not be negative"
-      unless decide (|s k| ≤ cap k) do
+      unless decide ((s k).abs ≤ cap k) do
         throw s!"member {k.val + 1}: force {showDec (s k) 3} is beyond its capacity {
           showDec (cap k) 3}"
     for i in List.finRange d do
-      unless decide ((A *ᵥ s) i = μ * p i) do
-        throw s!"degree of freedom {i.val + 1}: the member forces give {showDec ((A *ᵥ s) i) 6
+      unless decide (MatQ.mulVec A s i = μ * p i) do
+        throw s!"degree of freedom {i.val + 1}: the member forces give {
+          showDec (MatQ.mulVec A s i) 6
           }, the load is {showDec (μ * p i) 6}: not in equilibrium"
-    unless decide (0 < p ⬝ᵥ v) do throw "v: the load must do positive work on the mechanism"
+    unless decide (0 < MatQ.dot p v) do throw "v: the load must do positive work on the mechanism"
     unless decide (0 ≤ req) do throw "required: must not be negative"
     throw s!"the static factor {showDec μ 4} is below the required {showDec req 4}"
 

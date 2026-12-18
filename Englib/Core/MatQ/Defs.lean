@@ -18,21 +18,32 @@ namespace Englib
 
 namespace MatQ
 
-/-- A list of the elements of `ι`, to sum over them. `Englib.Core.MatQ` proves, for the
-instances here, that it lists each element once. -/
+/-- A list of the elements of `ι`, to sum over them, with the position of each element in it.
+`Englib.Core.MatQ` proves, for the instances here, that it lists each element once, at its
+position. -/
 class Enum (ι : Type) where
   /-- The elements, each once. -/
   elems : List ι
+  /-- The position of an element in `elems`. -/
+  pos : ι → Nat
 
 /-- `0, 1, …, n − 1`. -/
-instance (n : Nat) : Enum (Fin n) := ⟨List.finRange n⟩
+instance (n : Nat) : Enum (Fin n) := ⟨List.finRange n, Fin.val⟩
 
 /-- The single element of `Unit`. -/
-instance : Enum Unit := ⟨[()]⟩
+instance : Enum Unit := ⟨[()], fun _ => 0⟩
 
 /-- The elements of `α`, then those of `β`. -/
 instance {α β : Type} [Enum α] [Enum β] : Enum (α ⊕ β) :=
-  ⟨(Enum.elems : List α).map .inl ++ (Enum.elems : List β).map .inr⟩
+  let k := (Enum.elems : List α).length
+  ⟨(Enum.elems : List α).map .inl ++ (Enum.elems : List β).map .inr,
+    Sum.elim Enum.pos fun b => k + Enum.pos b⟩
+
+/-- The pairs `(a, b)`, `a` first, then `b`, in the order of each list. -/
+instance {α β : Type} [Enum α] [Enum β] : Enum (α × β) :=
+  let k := (Enum.elems : List β).length
+  ⟨(Enum.elems : List α).flatMap fun a => (Enum.elems : List β).map (a, ·),
+    fun p => Enum.pos p.1 * k + Enum.pos p.2⟩
 
 variable {ι κ μ : Type} [Enum ι] [Enum κ] [Enum μ]
 
@@ -81,12 +92,12 @@ def smul (c : Rat) (A : ι → κ → Rat) : ι → κ → Rat := fun i j => c *
 /-- Quadratic form `xᵀ P x`. -/
 def quad (P : ι → ι → Rat) (x : ι → Rat) : Rat := dot x (mulVec P x)
 
-/-- Matrix over `Fin m × Fin n` read from its stored entries: the same matrix
-(`MatQ.memo_eq`), but each entry is computed once, when `memo A` is evaluated, instead of each
-time it is read. -/
-def memo {m n : Nat} (A : Fin m → Fin n → Rat) : Fin m → Fin n → Rat :=
-  let t : Array (Array Rat) := Array.ofFn fun i => Array.ofFn fun j => A i j
-  fun i j => (t.getD i #[]).getD j 0
+/-- A matrix read from its stored entries: the same matrix (`MatQ.memo_eq`), but each entry is
+computed once, when `memo A` is evaluated, instead of each time it is read. -/
+def memo (A : ι → κ → Rat) : ι → κ → Rat :=
+  let t : Array (Array Rat) :=
+    (Enum.elems : List ι).toArray.map fun i => (Enum.elems : List κ).toArray.map (A i)
+  fun i j => (t.getD (Enum.pos i) #[]).getD (Enum.pos j) 0
 
 /-- Entry `(i, j)` of `L · diag(D) · Lᵀ`: `Σₖ Lᵢₖ Dₖ Lⱼₖ`. -/
 def ldl (L : ι → ι → Rat) (D : ι → Rat) : ι → ι → Rat :=
@@ -122,14 +133,17 @@ namespace Englib
 
 namespace MatQ
 
-/-- The list `Enum.elems` has each element of `ι` exactly once. -/
+/-- The list `Enum.elems` has each element of `ι` exactly once, at the position `Enum.pos`. -/
 class LawfulEnum (ι : Type) [Enum ι] : Prop where
   /-- No element twice. -/
   nodup : (Enum.elems : List ι).Nodup
   /-- Every element. -/
   complete : ∀ i : ι, i ∈ (Enum.elems : List ι)
+  /-- Each element at its position. -/
+  pos_spec : ∀ i : ι, (Enum.elems : List ι)[Enum.pos i]? = some i
 
-instance (n : Nat) : LawfulEnum (Fin n) := ⟨List.nodup_finRange n, List.mem_finRange⟩
+instance (n : Nat) : LawfulEnum (Fin n) :=
+  ⟨List.nodup_finRange n, List.mem_finRange, fun i => by simp [Enum.pos, Enum.elems]⟩
 
 variable {ι κ μ : Type}
 

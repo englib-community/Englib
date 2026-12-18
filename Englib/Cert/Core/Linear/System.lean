@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Linear.VerifiedSolve
+public import Englib.Core.Linear.VerifiedSolve.Defs
 
 /-!
 # Linear system certificates (JSON)
@@ -43,7 +43,7 @@ certificate, JSON, linear system, finite elements, error bound, floating point
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -66,44 +66,26 @@ structure LinearSystemLit where
 /-- A verified linear system certificate. -/
 structure VerifiedLinearSystem where
   /-- Number of unknowns. -/
-  n : ℕ
+  n : Nat
   /-- Matrix. -/
-  K : Matrix (Fin n) (Fin n) ℚ
+  K : Fin n → Fin n → Rat
   /-- Right-hand side. -/
-  f : Fin n → ℚ
+  f : Fin n → Rat
   /-- Answer of the solver. -/
-  v : Fin n → ℚ
+  v : Fin n → Rat
   /-- Approximate inverse. -/
-  R : Matrix (Fin n) (Fin n) ℚ
+  R : Fin n → Fin n → Rat
   /-- Largest row sum of `|1 − R K|`. -/
-  q : ℚ
+  q : Rat
   /-- Largest entry of `|R (f − K v)|`. -/
-  ρ : ℚ
+  ρ : Rat
   /-- Limits. -/
-  lim : Fin n → ℚ
+  lim : Fin n → Rat
   /-- **Proof** of the check. -/
-  ok : VerifiedSolve.RowSumLe (1 - R * K) q ∧ q < 1 ∧ (∀ i, |(R *ᵥ (f - K *ᵥ v)) i| ≤ ρ) ∧
-    ∀ i, |v i| + ρ / (1 - q) ≤ lim i
-
-/-- Every solution of `K u = f` is within `ρ / (1 − q)` of `v`, entry by entry. -/
-theorem VerifiedLinearSystem.near (V : VerifiedLinearSystem) {u : Fin V.n → ℚ}
-    (hu : V.K *ᵥ u = V.f) (i : Fin V.n) : |u i - V.v i| ≤ V.ρ / (1 - V.q) :=
-  VerifiedSolve.error_bound V.ok.1 V.ok.2.1 hu V.ok.2.2.1 i
-
-/-- **The exact solution exists, every entry is within `ρ / (1 − q)` of `v`, and within its
-limit.** -/
-theorem VerifiedLinearSystem.exact (V : VerifiedLinearSystem) :
-    ∃ u, V.K *ᵥ u = V.f ∧ ∀ i, |u i - V.v i| ≤ V.ρ / (1 - V.q) ∧ |u i| ≤ V.lim i := by
-  obtain ⟨u, hu, hb⟩ := VerifiedSolve.exists_solution V.ok.1 V.ok.2.1 V.ok.2.2.1
-  refine ⟨u, hu, fun i => ⟨hb i, ?_⟩⟩
-  calc |u i| = |(u i - V.v i) + V.v i| := by rw [sub_add_cancel]
-    _ ≤ |u i - V.v i| + |V.v i| := abs_add_le _ _
-    _ ≤ V.ρ / (1 - V.q) + |V.v i| := add_le_add_left (hb i) _
-    _ = |V.v i| + V.ρ / (1 - V.q) := add_comm _ _
-    _ ≤ V.lim i := V.ok.2.2.2 i
+  ok : VerifiedSolve.SolveOk K R f v q ρ lim
 
 /-- Largest of a list of rationals, or 0 (to choose `q` and `ρ`; their check is separate). -/
-def listMax (l : List ℚ) : ℚ := l.foldl max 0
+def listMax (l : List Rat) : Rat := l.foldl max 0
 
 /-- Validate a raw `linear-system` certificate. -/
 def verifyLinearSystem (c : LinearSystemLit) : Except String VerifiedLinearSystem := do
@@ -113,37 +95,36 @@ def verifyLinearSystem (c : LinearSystemLit) : Except String VerifiedLinearSyste
   checkMatrix "K" c.K n n
   checkVector "f" c.f n
   checkVector "v" c.v n
-  let K : Matrix (Fin n) (Fin n) ℚ := Matrix.of fun i j => entry c.K i j
-  let f : Fin n → ℚ := fun i => vecEntry c.f i
-  let v : Fin n → ℚ := fun i => vecEntry c.v i
-  let R : Matrix (Fin n) (Fin n) ℚ ← match c.R with
+  let K : Fin n → Fin n → Rat := fun i j => entry c.K i j
+  let f : Fin n → Rat := fun i => vecEntry c.f i
+  let v : Fin n → Rat := fun i => vecEntry c.v i
+  let R : Fin n → Fin n → Rat ← match c.R with
     | some r => do
       checkMatrix "R" r n n
-      pure (Matrix.of fun i j => entry r i j)
+      pure fun i j => entry r i j
     | none => do
       for i in List.finRange n do
         if K i i = 0 then throw s!"K: diagonal entry {i.val + 1} is zero; send a matrix R"
-      pure (Matrix.diagonal fun i => (K i i)⁻¹)
-  let G := 1 - R * K
-  let q := listMax ((List.finRange n).map fun i => ∑ j, |G i j|)
-  let r := R *ᵥ (f - K *ᵥ v)
-  let ρ := listMax ((List.finRange n).map fun i => |r i|)
+      pure (MatQ.diagonal fun i => (K i i)⁻¹)
+  let G := MatQ.memo (MatQ.sub MatQ.one (MatQ.mul R K))
+  let q := listMax ((List.finRange n).map fun i => MatQ.sum fun j => (G i j).abs)
+  let r := VerifiedSolve.residualQ K R f v
+  let ρ := listMax ((List.finRange n).map fun i => (r i).abs)
   unless decide (q < 1) do
     throw s!"R is not close enough to the inverse of K: a row of |1 − R K| adds up to {
       showDecUp q 4}; it must be below 1. Send a better R"
-  let lim : Fin n → ℚ ← match c.limit with
+  let lim : Fin n → Rat ← match c.limit with
     | some l => do
       checkVector "limit" l n
       pure fun i => vecEntry l i
-    | none => pure fun i => |v i| + ρ / (1 - q)
-  if h : VerifiedSolve.RowSumLe G q ∧ q < 1 ∧ (∀ i, |r i| ≤ ρ) ∧
-      ∀ i, |v i| + ρ / (1 - q) ≤ lim i then
+    | none => pure fun i => (v i).abs + ρ / (1 - q)
+  if h : VerifiedSolve.SolveOk K R f v q ρ lim then
     pure ⟨n, K, f, v, R, q, ρ, lim, h⟩
   else
     for i in List.finRange n do
-      unless decide (|v i| + ρ / (1 - q) ≤ lim i) do
+      unless decide ((v i).abs + ρ / (1 - q) ≤ lim i) do
         throw s!"entry {i.val + 1}: |v| plus the error bound is {
-          showDecUp (|v i| + ρ / (1 - q)) 6}; the limit is {showDec (lim i) 6}"
+          showDecUp ((v i).abs + ρ / (1 - q)) 6}; the limit is {showDec (lim i) 6}"
     throw "the check failed"
 
 /-- Parse a JSON string and `verifyLinearSystem` it. -/

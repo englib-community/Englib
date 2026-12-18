@@ -137,6 +137,14 @@ def q (i j k : Nat) : List (List (List Rat)) :=
   let tz := add (P.sz i j k) (smul (-P.a i j k) (dz (P.uh i j k)))
   smul (1 / P.a i j k) (add (add (mul tx tx) (mul ty ty)) (mul tz tz))
 
+/-- The bound `η² = Σ ∫ |σ − a ∇u_h|² / a` over the bricks of the solid.
+Over `Rat`, the model's `eta2` (`eta2Q_eq`). -/
+def eta2Q : Rat :=
+  (List.ofFn fun i : Fin P.N => (List.ofFn fun j : Fin P.M => (List.ofFn fun k : Fin P.K =>
+    if P.inside i j k then
+      intBox (P.q i j k) (P.x i) (P.x (i + 1)) (P.y j) (P.y (j + 1)) (P.z k) (P.z (k + 1))
+    else 0).sum).sum).sum
+
 variable {P}
 
 /-- The checks of one brick of the solid, by name. -/

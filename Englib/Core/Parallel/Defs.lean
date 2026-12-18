@@ -13,7 +13,7 @@ that the checker runs them without Mathlib.
 -/
 
 @[expose] public section
-universe u
+universe u v
 
 namespace Englib
 
@@ -40,6 +40,11 @@ decreasing_by
 def all {α : Type u} (p : α → Bool) (l : List α) : Bool :=
   let tasks := ((chunks chunkSize l).map fun ch => Task.spawn fun _ => ch.all p).toArray
   tasks.toList.all Task.get
+
+/-- The sum of `f` over `l`, one task per chunk of `chunkSize` pieces, added in order. -/
+def sum {α : Type u} {β : Type v} [Add β] [Zero β] (f : α → β) (l : List α) : β :=
+  let tasks := ((chunks chunkSize l).map fun ch => Task.spawn fun _ => (ch.map f).sum).toArray
+  (tasks.toList.map Task.get).sum
 
 end Par
 

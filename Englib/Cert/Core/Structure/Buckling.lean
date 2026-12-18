@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Structure.Stability
+public import Englib.Core.Structure.Stability.Defs
 
 /-!
 # Buckling certificates (JSON)
@@ -52,7 +52,7 @@ certificate, JSON, buckling, stability, geometric stiffness, LDL
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -98,9 +98,9 @@ structure BucklingLit where
 
 /-- `LDLᵀ` factorisation without pivoting, with exact fractions (untrusted: its result is checked
 by `Stability.LDLCert`). -/
-def ldlCompute (n : ℕ) (A : ℕ → ℕ → ℚ) : Array (Array ℚ) × Array ℚ := Id.run do
-  let mut L : Array (Array ℚ) := Array.replicate n (Array.replicate n 0)
-  let mut D : Array ℚ := Array.replicate n 0
+def ldlCompute (n : Nat) (A : Nat → Nat → Rat) : Array (Array Rat) × Array Rat := Id.run do
+  let mut L : Array (Array Rat) := Array.replicate n (Array.replicate n 0)
+  let mut D : Array Rat := Array.replicate n 0
   for j in [0:n] do
     let lj := L.getD j #[]
     let d := A j j - ((List.range j).map fun k => lj.getD k 0 ^ 2 * D.getD k 0).sum
@@ -117,66 +117,44 @@ def ldlCompute (n : ℕ) (A : ℕ → ℕ → ℚ) : Array (Array ℚ) × Array 
 /-- A verified buckling certificate. -/
 structure VerifiedBuckling where
   /-- Size. -/
-  n : ℕ
+  n : Nat
   /-- Stiffness. -/
-  K : Matrix (Fin n) (Fin n) ℚ
+  K : Fin n → Fin n → Rat
   /-- Geometric stiffness. -/
-  B : Matrix (Fin n) (Fin n) ℚ
+  B : Fin n → Fin n → Rat
   /-- Certified load factor. -/
-  factor : ℚ
+  factor : Rat
   /-- Factors of `K`. -/
-  L0 : Matrix (Fin n) (Fin n) ℚ
+  L0 : Fin n → Fin n → Rat
   /-- Pivots of `K`. -/
-  D0 : Fin n → ℚ
+  D0 : Fin n → Rat
   /-- Factors of `K − factor · B`. -/
-  L1 : Matrix (Fin n) (Fin n) ℚ
+  L1 : Fin n → Fin n → Rat
   /-- Pivots of `K − factor · B`. -/
-  D1 : Fin n → ℚ
+  D1 : Fin n → Rat
   /-- Trial shape (zero when none). -/
-  x : Fin n → ℚ
+  x : Fin n → Rat
   /-- A trial shape was given. -/
   hasTrial : Bool
   /-- Required factor (`0` when none). -/
-  required : ℚ
+  required : Rat
   /-- **Proof** of the check. -/
-  ok : Stability.LDLCert K L0 D0 ∧ Stability.LDLCert (K - factor • B) L1 D1 ∧ 0 ≤ factor ∧
-    (hasTrial = true → 0 < quadForm B x) ∧ 0 ≤ required ∧ required ≤ factor
+  ok : Stability.LDLCertQ K L0 D0 ∧
+    Stability.LDLCertQ (MatQ.sub K (MatQ.smul factor B)) L1 D1 ∧ 0 ≤ factor ∧
+    (hasTrial = true → 0 < MatQ.quad B x) ∧ 0 ≤ required ∧ required ≤ factor
   /-- A second-order check was given. -/
   hasSecond : Bool
   /-- Load factor of the second-order check. -/
-  level : ℚ
+  level : Rat
   /-- Extra load. -/
-  f : Fin n → ℚ
+  f : Fin n → Rat
   /-- Certified displacement. -/
-  u : Fin n → ℚ
+  u : Fin n → Rat
   /-- Largest displacement allowed. -/
-  limit : ℚ
+  limit : Rat
   /-- **Proof** of the second-order check. -/
-  ok2 : hasSecond = true → 0 ≤ level ∧ level ≤ factor ∧ (K - level • B) *ᵥ u = f ∧
-    ∀ i, |u i| ≤ limit
-
-/-- **Stable at every load factor from `0` to `factor`.** -/
-theorem VerifiedBuckling.stable (V : VerifiedBuckling) {μ : ℚ} (h0 : 0 ≤ μ) (h1 : μ ≤ V.factor) :
-    Stability.StableAt V.K V.B μ :=
-  Stability.stable_between V.ok.1.posDef V.ok.2.1.posDef h0 h1
-
-/-- Stable at the required factor. -/
-theorem VerifiedBuckling.required_stable (V : VerifiedBuckling) :
-    Stability.StableAt V.K V.B V.required :=
-  V.stable V.ok.2.2.2.2.1 V.ok.2.2.2.2.2
-
-/-- **Not stable at the Rayleigh quotient of the trial shape or above.** -/
-theorem VerifiedBuckling.unstable (V : VerifiedBuckling) (h : V.hasTrial = true) {μ : ℚ}
-    (hμ : quadForm V.K V.x / quadForm V.B V.x ≤ μ) : ¬ Stability.StableAt V.K V.B μ :=
-  Stability.not_stable_of_rayleigh (V.ok.2.2.2.1 h) hμ
-
-/-- **Every solution of the second-order equation `(K − level · KG) v = f` is the certified
-displacement, so it is within the limit.** -/
-theorem VerifiedBuckling.second_order (V : VerifiedBuckling) (h : V.hasSecond = true)
-    {v : Fin V.n → ℚ} (hv : (V.K - V.level • V.B) *ᵥ v = V.f) : v = V.u ∧ ∀ i, |v i| ≤ V.limit := by
-  obtain ⟨h0, h1, he, hl⟩ := V.ok2 h
-  have e : v = V.u := (V.stable h0 h1).eq_of_mulVec_eq (hv.trans he.symm)
-  exact ⟨e, fun i => e ▸ hl i⟩
+  ok2 : hasSecond = true → 0 ≤ level ∧ level ≤ factor ∧
+    (∀ i, MatQ.mulVec (MatQ.sub K (MatQ.smul level B)) u i = f i) ∧ ∀ i, (u i).abs ≤ limit
 
 /-- Validate a raw `buckling` certificate. -/
 def verifyBuckling (c : BucklingLit) : Except String VerifiedBuckling := do
@@ -187,16 +165,15 @@ def verifyBuckling (c : BucklingLit) : Except String VerifiedBuckling := do
   checkMatrix "KG" c.KG n n
   checkVector "factor" #[c.factor] 1
   let lam := c.factor.toRat
-  let K : Matrix (Fin n) (Fin n) ℚ := Matrix.of fun i j => entry c.K i j
-  let B : Matrix (Fin n) (Fin n) ℚ := Matrix.of fun i j => entry c.KG i j
-  let mat (L : Array (Array ℚ)) : Matrix (Fin n) (Fin n) ℚ :=
-    Matrix.of fun i j => (L.getD i #[]).getD j 0
+  let K : Fin n → Fin n → Rat := fun i j => entry c.K i j
+  let B : Fin n → Fin n → Rat := fun i j => entry c.KG i j
+  let mat (L : Array (Array Rat)) : Fin n → Fin n → Rat := fun i j => (L.getD i #[]).getD j 0
   let (l0, d0) := ldlCompute n fun i j => entry c.K i j
   let (l1, d1) := ldlCompute n fun i j => entry c.K i j - lam * entry c.KG i j
   let L0 := mat l0
   let L1 := mat l1
-  let D0 : Fin n → ℚ := fun i => d0.getD i 0
-  let D1 : Fin n → ℚ := fun i => d1.getD i 0
+  let D0 : Fin n → Rat := fun i => d0.getD i 0
+  let D1 : Fin n → Rat := fun i => d1.getD i 0
   for (d, what) in [(d0, "K"), (d1, s!"K − {showDec lam 4} KG")] do
     for j in [0:n] do
       unless decide (0 < d.getD j 0) do
@@ -206,15 +183,15 @@ def verifyBuckling (c : BucklingLit) : Except String VerifiedBuckling := do
     | some t => do
       checkVector "trial" t n
       pure ((fun i : Fin n => vecEntry t i), true)
-    | none => pure ((fun _ : Fin n => (0 : ℚ)), false)
+    | none => pure ((fun _ : Fin n => (0 : Rat)), false)
   let required ← match c.required with
     | some r => do
       checkVector "required" #[r] 1
       pure r.toRat
     | none => pure 0
   let (hasSecond, level, f, u, lim) ← match c.level, c.load, c.displacement, c.limit with
-    | none, none, none, none => pure (false, (0 : ℚ), (fun _ : Fin n => (0 : ℚ)),
-        (fun _ : Fin n => (0 : ℚ)), (0 : ℚ))
+    | none, none, none, none => pure (false, (0 : Rat), (fun _ : Fin n => (0 : Rat)),
+        (fun _ : Fin n => (0 : Rat)), (0 : Rat))
     | some lv, some fl, some dl, some li => do
       checkVector "level" #[lv, li] 2
       checkVector "load" fl n
@@ -222,29 +199,30 @@ def verifyBuckling (c : BucklingLit) : Except String VerifiedBuckling := do
       pure (true, lv.toRat, (fun i : Fin n => vecEntry fl i), (fun i : Fin n => vecEntry dl i),
         li.toRat)
     | _, _, _, _ => throw "level, load, displacement and limit go together: give all four or none"
-  if h : Stability.LDLCert K L0 D0 ∧ Stability.LDLCert (K - lam • B) L1 D1 ∧ 0 ≤ lam ∧
-      (hasTrial = true → 0 < quadForm B x) ∧ 0 ≤ required ∧ required ≤ lam then
-    if h2 : hasSecond = true → 0 ≤ level ∧ level ≤ lam ∧ (K - level • B) *ᵥ u = f ∧
-        ∀ i, |u i| ≤ lim then
+  if h : Stability.LDLCertQ K L0 D0 ∧ Stability.LDLCertQ (MatQ.sub K (MatQ.smul lam B)) L1 D1 ∧
+      0 ≤ lam ∧ (hasTrial = true → 0 < MatQ.quad B x) ∧ 0 ≤ required ∧ required ≤ lam then
+    if h2 : hasSecond = true → 0 ≤ level ∧ level ≤ lam ∧
+        (∀ i, MatQ.mulVec (MatQ.sub K (MatQ.smul level B)) u i = f i) ∧
+        ∀ i, (u i).abs ≤ lim then
       pure ⟨n, K, B, lam, L0, D0, L1, D1, x, hasTrial, required, h, hasSecond, level, f, u, lim,
         h2⟩
     else
       unless decide (0 ≤ level ∧ level ≤ lam) do
         throw s!"level {showDec level 4} must lie between 0 and the certified factor {
           showDec lam 4}"
-      let r := (K - level • B) *ᵥ u - f
+      let r := fun i => MatQ.mulVec (MatQ.sub K (MatQ.smul level B)) u i - f i
       for i in List.finRange n do
         unless r i = 0 do
           throw s!"displacement: row {i.val + 1} of (K − level KG) u − load is {
             showDec (r i) 6}, not 0"
       for i in List.finRange n do
-        unless decide (|u i| ≤ lim) do
+        unless decide ((u i).abs ≤ lim) do
           throw s!"displacement {i.val + 1} is {showDec (u i) 6}, above the limit {
             showDec lim 6} in size"
       throw "second-order check failed"
   else
     unless decide (0 ≤ lam) do throw "factor: must not be negative"
-    if hasTrial ∧ ¬ decide (0 < quadForm B x) then
+    if hasTrial ∧ ¬ decide (0 < MatQ.quad B x) then
       throw "trial: the load does no work on this shape (xᵀ KG x ≤ 0); choose another shape"
     unless decide (0 ≤ required ∧ required ≤ lam) do
       throw s!"required factor {showDec required 4} is above the certified {showDec lam 4}"

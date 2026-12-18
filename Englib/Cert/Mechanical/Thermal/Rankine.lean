@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.Water.Balance
-public import Englib.Mechanical.Thermal.Rankine
+public import Englib.Mechanical.Thermal.Rankine.Defs
 
 /-!
 # Steam cycle certificates (JSON)
@@ -65,57 +65,36 @@ structure RankineLit where
   deriving FromJson, ToJson, Repr
 
 /-- The number of terms of the logarithm series used by the checker. -/
-def rankineTerms : ℕ := 40
+def rankineTerms : Nat := 40
 
 /-- A verified steam cycle certificate. -/
 structure VerifiedRankine where
   /-- The cycle. -/
   C : Rankine.Cycle
   /-- Hints. -/
-  bs : ℚ
+  bs : Rat
   /-- Hints. -/
-  bf : ℚ
+  bf : Rat
   /-- Hints. -/
-  lo : ℚ
+  lo : Rat
   /-- Hints. -/
-  hi : ℚ
+  hi : Rat
   /-- Hints. -/
-  pc : ℚ
+  pc : Rat
   /-- Hints. -/
-  w : ℚ
+  w : Rat
   /-- Hints for the logarithms. -/
-  ki : ℤ
+  ki : Int
   /-- Hints for the logarithms. -/
-  k1 : ℤ
+  k1 : Int
   /-- Hints for the logarithms. -/
-  k2 : ℤ
+  k2 : Int
   /-- The net power claimed, kW. -/
-  minPower : ℚ
+  minPower : Rat
   /-- The efficiency claimed. -/
-  minEfficiency : ℚ
+  minEfficiency : Rat
   /-- **Proof** of the check. -/
-  ok : C.Check bs bf lo hi pc w ki k1 k2 rankineTerms minPower minEfficiency
-
-/-- **The net power is at least the one claimed.** -/
-theorem VerifiedRankine.power_le (V : VerifiedRankine) : (V.minPower : ℝ) ≤ V.C.netPower :=
-  V.ok.power_le
-
-/-- **The efficiency is at least the one claimed.** -/
-theorem VerifiedRankine.efficiency_le (V : VerifiedRankine) :
-    (V.minEfficiency : ℝ) ≤ V.C.netPower / V.C.heatIn :=
-  V.ok.efficiency_le
-
-/-- **Second law in the turbine.** -/
-theorem VerifiedRankine.turbine_entropy (V : VerifiedRankine) :
-    IF97.entropy2 V.C.pressure V.C.steamTemperature ≤
-      IF97.wetEntropy V.C.condenserTemperature V.C.dryness :=
-  V.ok.turbine_entropy
-
-/-- **Second law in the pump.** -/
-theorem VerifiedRankine.pump_entropy (V : VerifiedRankine) :
-    IF97.wetEntropy V.C.condenserTemperature 0 ≤
-      IF97.entropy1 V.C.pressure V.C.feedTemperature :=
-  V.ok.pump_entropy
+  ok : C.CheckQ bs bf lo hi pc w ki k1 k2 rankineTerms minPower minEfficiency
 
 /-- Validate a raw steam cycle certificate. -/
 def verifyRankine (c : RankineLit) : Except String VerifiedRankine := do
@@ -130,10 +109,10 @@ def verifyRankine (c : RankineLit) : Except String VerifiedRankine := do
   let bs := (fourthRoot C.pressure 60).2
   let bf := (fourthRoot C.pressure 60).1
   let (lo, hi, pc, w) := wetHints C.condenserTemperature
-  let ki := LogBounds.choose C.pressure
-  let k1 := LogBounds.choose (pc - w)
-  let k2 := LogBounds.choose (pc + w)
-  if h : C.Check bs bf lo hi pc w ki k1 k2 rankineTerms mp me then
+  let ki := LogBounds.chooseQ C.pressure
+  let k1 := LogBounds.chooseQ (pc - w)
+  let k2 := LogBounds.chooseQ (pc + w)
+  if h : C.CheckQ bs bf lo hi pc w ki k1 k2 rankineTerms mp me then
     pure ⟨C, bs, bf, lo, hi, pc, w, ki, k1, k2, mp, me, h⟩
   else
     unless decide (IF97.Steam.Check C.pressure C.steamTemperature bs) do
@@ -151,19 +130,19 @@ def verifyRankine (c : RankineLit) : Except String VerifiedRankine := do
     unless decide (0 < C.flow) do throw "flow: must be positive"
     unless decide (0 < C.hSteam - C.hFeed) do
       throw "boiler: the steam must hold more energy than the feed water"
-    unless decide (C.turbine.SecondLaw lo hi pc w ki k1 k2 rankineTerms) do
+    unless decide (C.turbine.SecondLawQ lo hi pc w ki k1 k2 rankineTerms) do
       throw "turbine: the entropy of the steam would fall (or is too close to call): no \
         turbine can give this outlet without exchanging heat. Raise the dryness at the outlet"
-    unless decide (IF97.Wet.entropyHi C.condenserTemperature 0 pc w k1 rankineTerms ≤
+    unless decide (IF97.Wet.entropyHiQ C.condenserTemperature 0 pc w k1 rankineTerms ≤
         IF97.rawEntropy1 C.pressure C.feedTemperature) do
       throw "pump: the entropy of the water would fall (or is too close to call): no pump can \
         give this feed temperature. Raise the feed temperature a little (a real pump warms \
         the water)"
-    let net := C.flow * C.netLo pc w
+    let net := C.flow * C.netLoQ pc w
     unless decide (mp ≤ net) do
       throw s!"net power: the cycle is only shown to give {showShort net} kW, below the \
         {showShort mp} kW claimed{beyondText mp net}"
-    let eff := C.netLo pc w / (C.hSteam - C.hFeed)
+    let eff := C.netLoQ pc w / (C.hSteam - C.hFeed)
     throw s!"efficiency: the cycle is only shown to reach {showShort eff}, below the \
       {showShort me} claimed"
 
@@ -187,8 +166,8 @@ open Englib.Run Englib.Cert
 /-- Checks `rankine-cycle` certificates. -/
 def checkRankine : KindCheck := .simple fun contents => do
   let V ← verifyRankineJson contents
-  let net := V.C.flow * V.C.netLo V.pc V.w
-  let eff := V.C.netLo V.pc V.w / (V.C.hSteam - V.C.hFeed)
+  let net := V.C.flow * V.C.netLoQ V.pc V.w
+  let eff := V.C.netLoQ V.pc V.w / (V.C.hSteam - V.C.hFeed)
   pure ("cycle-ok",
     s!"  (net power at least {showShort net} kW, efficiency at least {showShort eff}, " ++
       s!"heat in {showShort V.C.heatIn} kW; second law in turbine and pump; ",

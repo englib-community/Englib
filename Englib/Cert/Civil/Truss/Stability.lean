@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Civil.Truss.Equilibrium
-public import Englib.Civil.Truss.Assembly
+public import Englib.Civil.Truss.Assembly.Defs
 
 /-!
 # Truss stability, mechanism and assembly certificates
@@ -37,16 +37,19 @@ elements, supports; no loads) and **exactly one** of:
 
 ## Main statements
 
-* `Cert.VerifiedStable.isDeterminate`, `Cert.VerifiedMechanism.not_loadCarrying`.
-* `Cert.mul_eq_sum_support`: sparse matrix products only need the nonzero
-  columns of each row.
+None here: the theorems are in `Englib.Cert.Civil.Truss.Stability.Meaning`
+(`Cert.VerifiedStable.loadCarrying`, `Cert.VerifiedStable.isDeterminate`,
+`Cert.VerifiedMechanism.not_loadCarrying`).
 
 ## Implementation notes
 
-Soundness is by construction: `VerifiedStable` and `VerifiedMechanism` carry
-proofs (`Boundary.loadCarrying_of_submatrix`,
+The checker runs without Mathlib: it checks the conditions of
+`Englib.Civil.Truss.Assembly.Defs` over `Rat` (`Boundary.RightInvOk`,
+`Mesh.AssemblyQ.Valid`, `Mesh.RigidBaseQ.Valid`, `Boundary.SupportOk`,
+`Boundary.IsMechanismQ`), and `Meaning` proves that they give the model's
+claims (`Boundary.loadCarrying_of_submatrix`,
 `Boundary.not_loadCarrying_of_mechanism`, `Boundary.loadCarrying_of_assembly`,
-`Boundary.loadCarrying_of_rigidBase`; determinacy from
+`Boundary.loadCarrying_of_rigidBase_rows`; determinacy from
 `Boundary.determinate_of_loadCarrying_of_count`). Orderings only affect
 whether a correct certificate is *accepted*, never what it proves. Over `ℚ`
 every truss has a right inverse or a mechanism
@@ -124,74 +127,49 @@ structure StabilityCert where
   base : Option (Array BaseLit) := none
   deriving FromJson, ToJson, Repr
 
-/-- A verified stability certificate: the truss carries every load. -/
+/-- A verified stability certificate: the truss carries every load (`VerifiedStable.loadCarrying`,
+in `Meaning`). -/
 structure VerifiedStable where
   /-- Number of nodes. -/
-  n : ℕ
+  n : Nat
   /-- Spatial dimension. -/
-  d : ℕ
+  d : Nat
   /-- The mesh. -/
-  mesh : Mesh n d ℚ
+  mesh : Mesh n d Rat
   /-- Boundary conditions. -/
   bc : Boundary mesh
-  /-- **Proof** that the truss carries every load (from the checked right inverse). -/
-  loadCarrying : bc.LoadCarrying
+  /-- **Proof** that the truss carries every load, by one of the three checked proofs. -/
+  carries : bc.StableQ
   /-- Whether the truss was also shown to be statically determinate. -/
   determinate : Bool
-  /-- **Proof** of determinacy when `determinate = true`. -/
-  determinate_spec : determinate = true → bc.Determinate
+  /-- **Proof** of the count that makes it determinate when `determinate = true`. -/
+  determinate_spec : determinate = true → mesh.numElements + bc.numRestraintsQ = d * n
 
-/-- A verified-determinate truss is statically determinate. -/
-theorem VerifiedStable.isDeterminate (V : VerifiedStable) (h : V.determinate = true) :
-    V.bc.Determinate :=
-  V.determinate_spec h
-
-/-- A verified mechanism certificate: the truss cannot carry every load. -/
+/-- A verified mechanism certificate: the truss cannot carry every load
+(`VerifiedMechanism.not_loadCarrying`, in `Meaning`). -/
 structure VerifiedMechanism where
   /-- Number of nodes. -/
-  n : ℕ
+  n : Nat
   /-- Spatial dimension. -/
-  d : ℕ
+  d : Nat
   /-- The mesh. -/
-  mesh : Mesh n d ℚ
+  mesh : Mesh n d Rat
   /-- Boundary conditions. -/
   bc : Boundary mesh
   /-- The mechanism mode. -/
-  u : Fin n → Fin d → ℚ
+  u : Fin n → Fin d → Rat
   /-- **Proof** that `u` is a mechanism. -/
-  isMechanism : bc.IsMechanism u
+  isMechanism : bc.IsMechanismQ u
   /-- **Proof** that `u` is nonzero. -/
-  nonzero : u ≠ 0
-
-/-- A verified mechanism shows that some load cannot be carried. -/
-theorem VerifiedMechanism.not_loadCarrying (V : VerifiedMechanism) : ¬ V.bc.LoadCarrying :=
-  V.bc.not_loadCarrying_of_mechanism V.isMechanism V.nonzero
+  nonzero : ∃ i ∈ (MatQ.Enum.elems : List (Fin n)), ∃ k ∈ (MatQ.Enum.elems : List (Fin d)),
+    u i k ≠ 0
 
 /-- Outcome of a verified stability certificate. -/
 inductive VerifiedStability where
   | stable (V : VerifiedStable)
   | mechanism (V : VerifiedMechanism)
 
-/-- **Sparse products.** If row `i` of `X` vanishes outside `supp i`, the
-product `X * Y` only needs the columns in `supp i`. -/
-theorem mul_eq_sum_support {ι κ ν R : Type} [Fintype κ] [NonUnitalNonAssocSemiring R]
-    (X : Matrix ι κ R) (Y : Matrix κ ν R) (supp : ι → Finset κ)
-    (h : ∀ i c, c ∉ supp i → X i c = 0) :
-    X * Y = fun i l => ∑ c ∈ supp i, X i c * Y c l := by
-  ext i l
-  rw [Matrix.mul_apply]
-  exact (Finset.sum_subset (Finset.subset_univ _) fun c _ hc => by rw [h i c hc, zero_mul]).symm
-
 section Parse
-
-/-- Find the first entry where `X * Y` differs from the identity (diagnostics). -/
-def firstMismatch {ι κ : Type} [Fintype κ] [DecidableEq ι]
-    (rows : List ι) (X : Matrix ι κ ℚ) (Y : Matrix κ ι ℚ) (name : ι → String) :
-    Option String :=
-  rows.firstM fun a => rows.firstM fun b =>
-    let v := (X * Y) a b
-    let e : ℚ := if a = b then 1 else 0
-    if v = e then none else some s!"entry ({name a}, {name b}) is {v}, expected {e}"
 
 /-- Parse one assembly constraint. -/
 def parseConstraint (m d t i : Nat) (cl : ConstraintLit) : Except String (Fin m ⊕ Fin d) :=
@@ -213,63 +191,55 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
   checkMatrix "coords" c.coords n d
   let edges ← (c.elements.toList.zip (List.range c.elements.size)).mapM
     fun (el, j) => parseEdgeUV n j el.u el.v
-  let coords : Fin n → Fin d → ℚ := fun i k => entry c.coords i k
-  let some mesh := Mesh.mk? coords edges
+  let coords : Fin n → Fin d → Rat := fun i k => entry c.coords i k
+  let some mesh := Mesh.mkQ? coords edges
     | throw "mesh: some element has coincident endpoint coordinates"
   let supports ← (c.supports.toList.zip (List.range c.supports.size)).mapM
     fun (s, j) => parseSupport n d j s
   let some bc := Boundary.mk? mesh supports
     | throw "boundary: no supports, or a supported node belongs to no element"
   let m := mesh.numElements
-  let dofs : List (Fin n × Fin d) :=
-    (List.finRange n).flatMap fun i => (List.finRange d).map fun k => (i, k)
-  let dofName : Fin n × Fin d → String := fun p => s!"node {p.1} dir {p.2}"
+  let dofs : List (Fin n × Fin d) := MatQ.Enum.elems
+  let flat : Fin n × Fin d → Nat := fun p => p.1.val * d + p.2.val
+  -- the restrained directions, in the order of `dofs`
+  let rdofs : Array (Fin n × Fin d) :=
+    (dofs.filter fun p => decide (bc.Restrained p.1 p.2)).toArray
+  let r := rdofs.size
+  let rd : Fin r → Fin n × Fin d := fun t => rdofs[t]
+  let det := decide (m + bc.numRestraintsQ = d * n)
+  have hdet : det = true → m + bc.numRestraintsQ = d * n := of_decide_eq_true
   match c.rightInverse, c.mechanism, c.assembly with
   | none, none, none => throw "missing rightInverse, mechanism or assembly"
   | some rows, none, none =>
-    let rdofs : Array bc.RDOF := (dofs.filterMap fun p =>
-      if h : bc.Restrained p.1 p.2 then some ⟨p, h⟩ else none).toArray
-    let r := rdofs.size
     checkMatrix "rightInverse" rows (m + r) (d * n)
     -- columns of `S` indexed by `Fin m ⊕ Fin r` (restrained DOFs in sorted order)
-    let f : Fin m ⊕ Fin r → Fin m ⊕ bc.RDOF := Sum.map id fun t => rdofs[t]
     let col : Fin m ⊕ Fin r → Nat := fun c => match c with
       | .inl j => j.val
       | .inr t => m + t.val
-    let flat : Fin n × Fin d → Nat := fun p => p.1.val * d + p.2.val
+    let cols : List (Fin m ⊕ Fin r) := MatQ.Enum.elems
     -- evaluate `S` once into arrays
-    let Sarr : Array (Array ℚ) := (dofs.map fun p =>
-      ((List.finRange m).map (fun j => bc.staticsMatrix p (.inl j)) ++
-        (List.finRange r).map (fun t => bc.staticsMatrix p (.inr rdofs[t]))).toArray).toArray
-    let S' : Matrix (Fin n × Fin d) (Fin m ⊕ Fin r) ℚ := fun p c =>
+    let Sarr : Array (Array Rat) :=
+      (dofs.map fun p => (cols.map fun c => mesh.staticsQ rd p c).toArray).toArray
+    let S' : Fin n × Fin d → Fin m ⊕ Fin r → Rat := fun p c =>
       (Sarr.getD (flat p) #[]).getD (col c) 0
     -- `G` converted to normalised rationals once
-    let Garr : Array (Array ℚ) := rows.map (·.map RatLit.toRat)
-    let G' : Matrix (Fin m ⊕ Fin r) (Fin n × Fin d) ℚ := fun c p =>
+    let Garr : Array (Array Rat) := rows.map (·.map RatLit.toRat)
+    let G' : Fin m ⊕ Fin r → Fin n × Fin d → Rat := fun c p =>
       (Garr.getD (col c) #[]).getD (flat p) 0
     -- nonzero columns of each row of `S` (each node touches few elements)
-    let cols : List (Fin m ⊕ Fin r) :=
-      (List.finRange m).map (Sum.inl (β := Fin r)) ++ (List.finRange r).map (Sum.inr (α := Fin m))
     let suppArr : Array (List (Fin m ⊕ Fin r)) :=
       (dofs.map fun p => cols.filter fun c => S' p c ≠ 0).toArray
-    let supp : Fin n × Fin d → Finset (Fin m ⊕ Fin r) := fun p =>
-      (suppArr.getD (flat p) []).toFinset
-    let SP : Matrix (Fin n × Fin d) (Fin n × Fin d) ℚ := fun p p' =>
-      ∑ c ∈ supp p, S' p c * G' c p'
-    if hS : S' = bc.staticsMatrix.submatrix id f then
-      if hz : ∀ p c, c ∉ supp p → S' p c = 0 then
-      if hG : SP = 1 then
-        have hG' : S' * G' = 1 := (mul_eq_sum_support S' G' supp hz).trans hG
-        have carries : bc.LoadCarrying := bc.loadCarrying_of_submatrix f G' (hS ▸ hG')
-        let det := decide (m + bc.numRestraints = d * n)
-        have hdet : det = true → bc.Determinate := fun h =>
-          bc.determinate_of_loadCarrying_of_count carries (of_decide_eq_true h)
-        pure (.stable ⟨n, d, mesh, bc, carries, det, hdet⟩)
-      else
-        let msg := (firstMismatch dofs S' G' dofName).getD "mismatch"
-        throw s!"rightInverse: [A | E] · G ≠ I ({msg})"
-      else throw "internal error: sparsity pattern of the statics matrix (please report)"
-    else throw "internal error: cached statics matrix differs (please report)"
+    let supp : Fin n × Fin d → List (Fin m ⊕ Fin r) := fun p => suppArr.getD (flat p) []
+    if h : bc.RightInvOk rd S' G' supp then
+      pure (.stable ⟨n, d, mesh, bc, .rightInv rd S' G' supp h, det, hdet⟩)
+    else
+      let entryOf (p p' : Fin n × Fin d) : Rat := ((supp p).map fun c => S' p c * G' c p').sum
+      let msg := (dofs.firstM fun p => dofs.firstM fun p' =>
+        let v := entryOf p p'
+        let e : Rat := if p = p' then 1 else 0
+        if v = e then none
+        else some s!"entry (node {p.1} dir {p.2}, node {p'.1} dir {p'.2}) is {v}, expected {e}")
+      throw s!"rightInverse: [A | E] · G ≠ I ({msg.getD "mismatch"})"
   | none, none, some steps =>
     unless steps.size = n do
       throw s!"assembly: expected {n} steps (one per node), got {steps.size}"
@@ -285,21 +255,20 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
         fun (cl, i) => parseConstraint m d t i cl
       rankArr := rankArr.set! st.node (some t)
       consArr := consArr.set! st.node cs.toArray
-    let rank : Fin n → ℕ := fun v => (rankArr.getD v none).getD 0
+    let rank : Fin n → Nat := fun v => (rankArr.getD v none).getD 0
     let cons : Fin n → Fin d → Fin m ⊕ Fin d := fun v i => (consArr.getD v #[]).getD i (.inr i)
-    let A₀ : mesh.Assembly := ⟨rank, cons, fun _ => 0⟩
-    let mut invArr : Array (Array (Array ℚ)) := #[]
+    let A₀ : mesh.AssemblyQ := ⟨rank, cons, fun _ _ _ => 0⟩
+    let mut invArr : Array (Array (Array Rat)) := #[]
     for v in List.finRange n do
-      let rows : Array (Array ℚ) :=
+      let rows : Array (Array Rat) :=
         ((List.finRange d).map fun i =>
           ((List.finRange d).map fun k => A₀.row v i k).toArray).toArray
       let some h := invertQ? rows
         | throw s!"assembly step {rank v} (node {v}): the {d} constraints are not independent"
       invArr := invArr.push h
-    let inv : Fin n → Matrix (Fin d) (Fin d) ℚ := fun v i k =>
+    let inv : Fin n → Fin d → Fin d → Rat := fun v i k =>
       ((invArr.getD v #[]).getD i #[]).getD k 0
-    let A : mesh.Assembly := ⟨rank, cons, inv⟩
-    let det := decide (m + bc.numRestraints = d * n)
+    let A : mesh.AssemblyQ := ⟨rank, cons, inv⟩
     -- diagnostics for an invalid sequence
     let diagnose (fixed : Fin n → Fin d → Prop) [∀ i k, Decidable (fixed i k)]
         (what : String) : String :=
@@ -315,10 +284,7 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
     | none =>
       -- from the ground: direction constraints are supports
       if hA : A.Valid bc.Restrained then
-        let carries := bc.loadCarrying_of_assembly hA
-        have hdet : det = true → bc.Determinate := fun h =>
-          bc.determinate_of_loadCarrying_of_count carries (of_decide_eq_true h)
-        pure (.stable ⟨n, d, mesh, bc, carries, det, hdet⟩)
+        pure (.stable ⟨n, d, mesh, bc, .ground A hA, det, hdet⟩)
       else throw (diagnose bc.Restrained "a restrained direction")
     | some bs =>
       -- rigid base: direction constraints are base directions; the modes are
@@ -336,61 +302,50 @@ def verifyStability (c : StabilityCert) : Except String VerifiedStability := do
       if hb : baseArr.size = D then
         let pairs : Array (Fin d × Fin d) := ((List.finRange d).flatMap fun k =>
           ((List.finRange d).filter (k < ·)).map fun l => (k, l)).toArray
-        let modes : Fin D → Fin n → Fin d → ℚ := fun a i k =>
+        let modes : Fin D → Fin n → Fin d → Rat := fun a i k =>
           if a.val < d then (if k.val = a.val then 1 else 0)
           else match pairs[a.val - d]? with
             | some (p, q) => if k = p then coords i q else if k = q then -coords i p else 0
             | none => 0
         let base : Fin D → Fin n × Fin d := fun a => baseArr[a.val]'(by rw [hb]; exact a.isLt)
-        let F₀ : mesh.RigidBase D := ⟨modes, base, 0⟩
-        let bm : Array (Array ℚ) := ((List.finRange D).map fun c =>
+        let F₀ : mesh.RigidBaseQ D := ⟨modes, base, fun _ _ => 0⟩
+        let bm : Array (Array Rat) := ((List.finRange D).map fun c =>
           ((List.finRange D).map fun a => F₀.baseMatrix c a).toArray).toArray
         let some bInv := invertQ? bm
           | throw "base: the rigid motions are not independent on the base directions"
-        let F : mesh.RigidBase D := ⟨modes, base, fun a c => (bInv.getD a #[]).getD c 0⟩
+        let F : mesh.RigidBaseQ D := ⟨modes, base, fun a c => (bInv.getD a #[]).getD c 0⟩
         -- left inverse of the support matrix: (SᵀS)⁻¹ Sᵀ
-        let rdofs : Array bc.RDOF := (dofs.filterMap fun p =>
-          if h : bc.Restrained p.1 p.2 then some ⟨p, h⟩ else none).toArray
-        let flat : Fin n × Fin d → Nat := fun p => p.1.val * d + p.2.val
-        let idxArr : Array Nat := Id.run do
-          let mut a := Array.replicate (n * d) 0
-          for (s, t) in rdofs.toList.zip (List.range rdofs.size) do
-            a := a.set! (flat s.1) t
-          return a
-        let Srows : Array (Array ℚ) := rdofs.map fun s =>
-          ((List.finRange D).map fun a => bc.supportMatrix F s a).toArray
-        let gram : Array (Array ℚ) := ((List.finRange D).map fun a =>
+        let Srows : Array (Array Rat) := rdofs.map fun s =>
+          ((List.finRange D).map fun a => modes a s.1 s.2).toArray
+        let gram : Array (Array Rat) := ((List.finRange D).map fun a =>
           ((List.finRange D).map fun b =>
             Srows.foldl (fun acc row => acc + row.getD a 0 * row.getD b 0) 0).toArray).toArray
         let some gInv := invertQ? gram
           | throw "supports: they do not stop every rigid motion (the truss can move as a whole)"
-        let Larr : Array (Array ℚ) := gInv.map fun g => Srows.map fun row =>
+        let Larr : Array (Array Rat) := gInv.map fun g => Srows.map fun row =>
           (List.range D).foldl (fun acc b => acc + g.getD b 0 * row.getD b 0) 0
-        let L : Matrix (Fin D) bc.RDOF ℚ := fun a s =>
-          (Larr.getD a #[]).getD (idxArr.getD (flat s.1) 0) 0
+        let L : Fin D → Fin r → Rat := fun a t => (Larr.getD a #[]).getD t 0
         if hF : F.Valid then
           if hA : A.Valid F.Fixed then
-            if hL : L * bc.supportMatrix F = 1 then
-              let carries := bc.loadCarrying_of_rigidBase hF hA hL
-              have hdet : det = true → bc.Determinate := fun h =>
-                bc.determinate_of_loadCarrying_of_count carries (of_decide_eq_true h)
-              pure (.stable ⟨n, d, mesh, bc, carries, det, hdet⟩)
+            if hL : bc.SupportOk F rd L then
+              pure (.stable ⟨n, d, mesh, bc, .rigid F A rd L hF hA hL, det, hdet⟩)
             else throw "supports: internal error in the support left inverse (please report)"
           else throw (diagnose F.Fixed "a base direction")
         else throw "base: internal error, a rigid motion stretches a member (please report)"
       else throw "base: internal error (please report)"
   | none, some rows, none =>
     checkMatrix "mechanism" rows n d
-    let u : Fin n → Fin d → ℚ := fun i k => entry rows i k
-    if hz : u = 0 then throw "mechanism: displacement field is zero"
-    else
-      if hfix : ∀ i k, bc.Restrained i k → u i k = 0 then
-        if hel : ∀ j, mesh.elongation u (mesh.elem j) = 0 then
-          pure (.mechanism ⟨n, d, mesh, bc, u, ⟨hfix, hel⟩, hz⟩)
-        else
-          let bad := (List.finRange m).find? fun j => mesh.elongation u (mesh.elem j) ≠ 0
-          throw s!"mechanism: element {bad.map (·.val) |>.getD 0} changes length"
-      else throw "mechanism: moves a restrained DOF"
+    let u : Fin n → Fin d → Rat := fun i k => entry rows i k
+    if hz : ∃ i ∈ (MatQ.Enum.elems : List (Fin n)), ∃ k ∈ (MatQ.Enum.elems : List (Fin d)),
+        u i k ≠ 0 then
+      if hm : bc.IsMechanismQ u then
+        pure (.mechanism ⟨n, d, mesh, bc, u, hm, hz⟩)
+      else
+        let moves := dofs.any fun p => decide (bc.Restrained p.1 p.2) && u p.1 p.2 != 0
+        if moves then throw "mechanism: moves a restrained DOF"
+        let bad := (List.finRange m).find? fun j => mesh.elongationQ u (mesh.elem j) ≠ 0
+        throw s!"mechanism: element {bad.map (·.val) |>.getD 0} changes length"
+    else throw "mechanism: displacement field is zero"
   | _, _, _ => throw "give exactly one of rightInverse, mechanism, assembly"
 
 /-- Parse a JSON string and `verifyStability` it. -/

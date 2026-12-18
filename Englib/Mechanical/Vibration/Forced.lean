@@ -9,6 +9,7 @@ public import Englib.Mechanical.Vibration.Forced.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Data.Rat.Cast.Order
 public import Englib.Mechanical.Vibration.Linear
+public import Englib.Core.MatQ
 
 /-!
 # Forced harmonic vibration: steady-state response and amplitude bounds
@@ -132,6 +133,14 @@ def Valid (S : LinearVibration σ K) (c : HarmonicCert σ K) : Prop :=
 instance (S : LinearVibration σ K) (c : HarmonicCert σ K) :
     Decidable (c.Valid S) := by
   unfold Valid; infer_instance
+
+omit [Fintype σ] in
+/-- The checker's `ValidQ` (over `ℚ`, in `Defs`, written by hand) is `Valid`. -/
+theorem ValidQ_iff {n : ℕ} (M C K : Fin n → Fin n → ℚ) (c : HarmonicCert (Fin n) ℚ) :
+    ValidQ M C K c ↔ c.Valid ⟨M, C, K⟩ := by
+  simp only [ValidQ, Valid, MatQ.mulVec_eq, funext_iff, Pi.add_apply, Pi.sub_apply,
+    Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+  exact Iff.rfl
 
 section Real
 

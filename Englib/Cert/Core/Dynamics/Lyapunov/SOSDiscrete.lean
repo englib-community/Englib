@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Core.Dynamics.Lyapunov.SOS
-public import Englib.Core.Dynamics.Lyapunov.SOSDiscrete
+public import Englib.Core.Dynamics.Lyapunov.SOSDiscrete.Defs
 
 /-!
 # Certificates: polynomial maps in discrete time (`dt-sos-lyapunov`)
@@ -33,7 +33,7 @@ certificate, sum of squares, polynomial map, discrete time, region of attraction
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.MvPoly
+open Englib.Run Englib.MvPoly
 
 namespace Englib.Cert
 
@@ -74,34 +74,19 @@ structure DTSOSLit where
 /-- A verified discrete-time SOS certificate. -/
 structure VerifiedDTSOS where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Size of the first Gram basis. -/
-  m₁ : ℕ
+  m₁ : Nat
   /-- Size of the second Gram basis. -/
-  m₂ : ℕ
+  m₂ : Nat
   /-- Size of the multiplier's basis (`0`: global). -/
-  m₃ : ℕ
+  m₃ : Nat
   /-- The map. -/
   f : Fin n → MvPoly
   /-- The witness. -/
-  cert : DTSOSCert n m₁ m₂ m₃
+  cert : DTSOSCertQ n m₁ m₂ m₃
   /-- **Proof** of validity. -/
   valid : cert.Valid f
-
-/-- Every motion `x[k+1] = f(x[k])` that starts with `V(x[0]) ≤ c` (any start when there is
-no multiplier) obeys `x[k]ᵢ² ≤ ρᵏ V(x[0]) / ε`. -/
-theorem VerifiedDTSOS.sq_le (W : VerifiedDTSOS) {x : ℕ → Fin W.n → ℝ}
-    (hx : ∀ k, x (k + 1) = stepMap W.f (x k))
-    (h0 : ev W.cert.V (env (x 0)) ≤ W.cert.level ∨ W.m₃ = 0) (k : ℕ) (i : Fin W.n) :
-    x k i ^ 2 ≤ (W.cert.rho : ℝ) ^ k * ev W.cert.V (env (x 0)) / W.cert.eps :=
-  W.valid.sq_le hx h0 k i
-
-/-- When `ρ < 1`, every such motion goes to `0`. -/
-theorem VerifiedDTSOS.tendsto_zero (W : VerifiedDTSOS) (hr : W.cert.rho < 1)
-    {x : ℕ → Fin W.n → ℝ} (hx : ∀ k, x (k + 1) = stepMap W.f (x k))
-    (h0 : ev W.cert.V (env (x 0)) ≤ W.cert.level ∨ W.m₃ = 0) (i : Fin W.n) :
-    Filter.Tendsto (fun k => x k i) Filter.atTop (nhds 0) :=
-  W.valid.tendsto_zero hr hx h0 i
 
 /-- Validate a raw discrete-time SOS certificate, naming the first condition that fails. -/
 def verifyDTSOS (c : DTSOSLit) : Except String VerifiedDTSOS := do
@@ -124,11 +109,11 @@ def verifyDTSOS (c : DTSOSLit) : Except String VerifiedDTSOS := do
   let fs ← c.f.toList.mapM parsePoly
   let V ← parsePoly c.V
   let f : Fin n → MvPoly := fun j => fs.getD j.val []
-  let mat {r : ℕ} (x : Array (Array RatLit)) : Matrix (Fin r) (Fin r) ℚ :=
+  let mat {r : Nat} (x : Array (Array RatLit)) : Fin r → Fin r → Rat :=
     fun i j => entry x i j
-  let vec {r : ℕ} (x : Array RatLit) : Fin r → ℚ := fun i => vecEntry x i
-  let zs {r : ℕ} (x : Array (Array Nat)) : Fin r → List ℕ := fun i => (x.getD i #[]).toList
-  let cert : DTSOSCert n m₁ m₂ m₃ :=
+  let vec {r : Nat} (x : Array RatLit) : Fin r → Rat := fun i => vecEntry x i
+  let zs {r : Nat} (x : Array (Array Nat)) : Fin r → List Nat := fun i => (x.getD i #[]).toList
+  let cert : DTSOSCertQ n m₁ m₂ m₃ :=
     { V := V, eps := c.epsilon.toRat, rho := c.rho.toRat, level := c.level.toRat,
       z₁ := zs c.z1, L₁ := mat c.L1, D₁ := vec c.D1, z₂ := zs c.z2, L₂ := mat c.L2,
       D₂ := vec c.D2, z₃ := zs c.z3, L₃ := mat c.L3, D₃ := vec c.D3 }

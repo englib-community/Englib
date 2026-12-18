@@ -35,5 +35,20 @@ structure HeadLossLaw where
   q_pos : 0 < q
   deriving Repr
 
+namespace HeadLossLaw
+
+/-- Flow exponent 2: Darcy–Weisbach with a fixed friction factor, and Chezy–Manning (EPANET 2.2
+Users Manual, Table 3.1). -/
+def quadraticV1 : HeadLossLaw := ⟨"quadratic", 1, 1, 1, by decide⟩
+
+/-- Flow exponent 1.852: Hazen–Williams (EPANET 2.2 Users Manual, Table 3.1). So `|Q|` is raised
+to `0.852 = 213 / 250`. -/
+def hazenWilliamsV1 : HeadLossLaw := ⟨"hazen-williams", 1, 213, 250, by decide⟩
+
+/-- The laws Englib knows, by name and version. -/
+def known : List HeadLossLaw := [quadraticV1, hazenWilliamsV1]
+
+end HeadLossLaw
+
 end Englib
 

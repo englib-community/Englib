@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Control.InvariantEllipsoid
-public import Englib.Control.InvariantEllipsoid.DwellTime
+public import Englib.Control.InvariantEllipsoid.DwellTime.Defs
 
 /-!
 # Dwell-time certificates with disturbances (JSON)
@@ -48,7 +48,7 @@ certificate, dwell time, bounded disturbance, switched system, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run Englib.StateSpace
 
 namespace Englib.Cert
 
@@ -109,35 +109,26 @@ structure DisturbedDwellLit where
 /-- A verified dwell-time certificate with disturbances, with the inverse of each `P_m`. -/
 structure VerifiedDisturbedDwell where
   /-- State dimension. -/
-  n : ℕ
+  n : Nat
   /-- Number of disturbance inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of modes. -/
-  r : ℕ
+  r : Nat
   /-- The modes (`C` and `D` unused). -/
-  G : Fin r → StateSpace ℚ (Fin n) (Fin m) (Fin m)
+  G : Fin r → DLTIQ n m m
   /-- The witness. -/
-  cert : DisturbedDwellCert (Fin r) (Fin n) (Fin m) ℚ
+  cert : DisturbedDwellCertQ r n m
   /-- **Proof** of validity. -/
   valid : cert.Valid G
   /-- `P_m⁻¹`, computed by the checker. -/
-  Q : Fin r → Matrix (Fin n) (Fin n) ℚ
+  Q : Fin r → Fin n → Fin n → Rat
   /-- **Proof** that each `Q m` is the inverse: `P_m · Q_m = 1`. -/
-  hQ : ∀ j, cert.P j * Q j = 1
-
-/-- From `V_{s(0)}(x[0]) ≤ level`, for every switching sequence with dwell time `dwell` and
-every disturbance with `|w[k]|² ≤ mu`, `x[k]ᵢ² ≤ (P_{s(k)}⁻¹)ᵢᵢ · jump · level`. -/
-theorem VerifiedDisturbedDwell.sq_le (V : VerifiedDisturbedDwell) {s : ℕ → Fin V.r}
-    {x : ℕ → Fin V.n → ℚ} {w : ℕ → Fin V.m → ℚ}
-    (hx : ∀ k, x (k + 1) = (V.G (s k)).step (x k) (w k)) (hw : ∀ k, w k ⬝ᵥ w k ≤ V.cert.mu)
-    (hs : HasDwellTime s V.cert.dwell) (h0 : quadForm (V.cert.P (s 0)) (x 0) ≤ V.cert.level)
-    (k : ℕ) (i : Fin V.n) : x k i ^ 2 ≤ V.Q (s k) i i * (V.cert.jump * V.cert.level) :=
-  V.valid.sq_le_inv V.hQ hx hw hs h0 k i
+  hQ : ∀ j, MatQ.Same (MatQ.mul (cert.P j) (Q j)) MatQ.one
 
 section Parse
 
 /-- The bound on the search for the shortest dwell time named in a message. -/
-def disturbedDwellSearchLimit : ℕ := 1000
+def disturbedDwellSearchLimit : Nat := 1000
 
 /-- Validate a raw dwell-time certificate with disturbances. -/
 def verifyDisturbedDwell (c : DisturbedDwellLit) : Except String VerifiedDisturbedDwell := do
@@ -169,23 +160,23 @@ def verifyDisturbedDwell (c : DisturbedDwellLit) : Except String VerifiedDisturb
   for (nm, x) in [("epsilon", c.epsilon), ("lambda", c.lambda), ("kappa", c.kappa),
       ("mu", c.mu), ("jump", c.jump), ("level", c.level)] do
     if x.den = 0 then throw s!"{nm}: zero denominator"
-  let mat {a b : ℕ} (x : Array (Array RatLit)) : Matrix (Fin a) (Fin b) ℚ :=
+  let mat {a b : Nat} (x : Array (Array RatLit)) : Fin a → Fin b → Rat :=
     fun i k => entry x i k
-  let vec {a : ℕ} (x : Array RatLit) : Fin a → ℚ := fun i => vecEntry x i
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
+  let vec {a : Nat} (x : Array RatLit) : Fin a → Rat := fun i => vecEntry x i
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
   let md (j : Fin r) : DisturbedDwellModeLit := c.modes.getD j default
   let sw (a b : Fin r) : DisturbedDwellSwitchLit :=
     (c.switches.find? fun s => s.«from» = a.val ∧ s.«to» = b.val).getD default
-  let G : Fin r → StateSpace ℚ (Fin n) (Fin m) (Fin m) :=
-    fun j => ⟨mat (md j).A, mat (md j).B, 0, 0⟩
-  let cert : DisturbedDwellCert (Fin r) (Fin n) (Fin m) ℚ :=
+  let G : Fin r → DLTIQ n m m :=
+    fun j => ⟨mat (md j).A, mat (md j).B, fun _ _ => 0, fun _ _ => 0⟩
+  let cert : DisturbedDwellCertQ r n m :=
     { P := fun j => mat (md j).P, eps := c.epsilon.toRat, lam := c.lambda.toRat,
       kappa := c.kappa.toRat, mu := c.mu.toRat, jump := c.jump.toRat,
       level := c.level.toRat, dwell := c.dwell,
       L₁ := fun j => mat (md j).L1, D₁ := fun j => vec (md j).D1,
       L := fun j a b => entry (md j).LM (idx a) (idx b), D := fun j a => vecEntry (md j).DM (idx a),
       L₃ := fun a b => mat (sw a b).L, D₃ := fun a b => vec (sw a b).D }
-  let approx (q : ℚ) : Float := Float.ofInt q.num / Float.ofNat q.den
+  let approx (q : Rat) : Float := Float.ofInt q.num / Float.ofNat q.den
   unless decide (0 < cert.eps) do throw "epsilon must be > 0"
   unless decide (0 ≤ cert.lam ∧ cert.lam < 1) do throw "lambda must satisfy 0 ≤ lambda < 1"
   unless decide (1 ≤ cert.jump) do throw "jump must be at least 1"
@@ -212,14 +203,14 @@ def verifyDisturbedDwell (c : DisturbedDwellLit) : Except String VerifiedDisturb
   for j in List.finRange r do
     if let some i := (List.finRange n).find? (fun i => decide (cert.D₁ j i < 0)) then
       throw s!"modes[{j}].D1[{i}] is negative"
-    unless decide (cert.P j - cert.eps • 1 =
-        cert.L₁ j * Matrix.diagonal (cert.D₁ j) * (cert.L₁ j)ᵀ) do
+    unless decide (MatQ.Same (MatQ.sub (cert.P j) (MatQ.smul cert.eps MatQ.one))
+        (MatQ.ldl (cert.L₁ j) (cert.D₁ j))) do
       throw s!"mode {j}: P - epsilon·I ≠ L1·diag(D1)·L1ᵀ"
-    let M := invMatrix (G j) (cert.P j) cert.lam cert.kappa
+    let M := InvariantEllipsoidCertQ.invMatrix (G j) (cert.P j) cert.lam cert.kappa
     if let some d := ellipsoidDiagnostic M "lambda" then throw s!"mode {j}: {d}"
     if let some a := (List.range (n + m)).find? (fun a => decide (vecEntry (md j).DM a < 0))
     then throw s!"modes[{j}].DM[{a}] is negative"
-    unless decide (M = cert.L j * Matrix.diagonal (cert.D j) * (cert.L j)ᵀ) do
+    unless decide (MatQ.Same M (MatQ.ldl (cert.L j) (cert.D j))) do
       throw s!"mode {j}: the invariance matrix of P, lambda and kappa ≠ LM·diag(DM)·LMᵀ \
         (mode {j} is not shown to decay at lambda under the disturbance with its P)"
   for a in List.finRange r do
@@ -227,15 +218,15 @@ def verifyDisturbedDwell (c : DisturbedDwellLit) : Except String VerifiedDisturb
       if a ≠ b then
         if let some i := (List.finRange n).find? (fun i => decide (cert.D₃ a b i < 0)) then
           throw s!"switch {a} → {b}: D[{i}] is negative"
-        unless decide (cert.jump • cert.P a - cert.P b =
-            cert.L₃ a b * Matrix.diagonal (cert.D₃ a b) * (cert.L₃ a b)ᵀ) do
+        unless decide (MatQ.Same (MatQ.sub (MatQ.smul cert.jump (cert.P a)) (cert.P b))
+            (MatQ.ldl (cert.L₃ a b) (cert.D₃ a b))) do
           throw s!"switch {a} → {b}: jump·P_{a} - P_{b} ≠ L·diag(D)·Lᵀ (a switch from mode \
             {a} to mode {b} may cost more than jump = {cert.jump})"
-  let inv (j : Fin r) : Matrix (Fin n) (Fin n) ℚ :=
+  let inv (j : Fin r) : Fin n → Fin n → Rat :=
     match invertQ? (Array.ofFn fun i => Array.ofFn fun k => cert.P j i k) with
     | some g => fun i k => (g.getD i #[]).getD k 0
-    | none => 0
-  if hQ : ∀ j, cert.P j * inv j = 1 then
+    | none => fun _ _ => 0
+  if hQ : ∀ j, MatQ.Same (MatQ.mul (cert.P j) (inv j)) MatQ.one then
     if h : cert.Valid G then pure ⟨n, m, r, G, cert, h, inv, hQ⟩
     else throw "certificate invalid"
   else throw "some P_m is not invertible (internal: the inverse found does not check)"
@@ -263,9 +254,9 @@ def checkDltiDwellTimeDisturbance : KindCheck := .custom fun kind contents repor
   | .ok V =>
     let c := V.cert
     let bound := c.jump * c.level
-    let factor : Fin V.n → ℚ := fun i =>
+    let factor : Fin V.n → Rat := fun i =>
       ((List.finRange V.r).map fun j => V.Q j i i).foldl max 0 * bound
-    let sq (r : ℚ) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
+    let sq (r : Rat) : Float := Float.sqrt (Float.ofInt r.num / Float.ofNat r.den)
     let stateText := ", ".intercalate ((List.finRange V.n).map fun i =>
       s!"|x_{i}| ≤ {sq (factor i)}")
     report true [("kind", kind), ("verdict", "bounded-with-dwell-time"), ("states", V.n),

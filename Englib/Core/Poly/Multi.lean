@@ -225,6 +225,10 @@ theorem ev_eq_of_eqv {p q : MvPoly} (h : eqv p q = true) (x : ℕ → ℝ) : ev 
 def gram {m : ℕ} (z : Fin m → List ℕ) (Q : Matrix (Fin m) (Fin m) ℚ) : MvPoly :=
   (List.finRange m).flatMap fun a => (List.finRange m).map fun b => (Q a b, eadd (z a) (z b))
 
+/-- The checker's `gramQ` (over `ℚ`, in `Defs`, written by hand) is `gram`. -/
+theorem gramQ_eq {m : ℕ} (z : Fin m → List ℕ) (Q : Matrix (Fin m) (Fin m) ℚ) :
+    gramQ z Q = gram z Q := rfl
+
 lemma ev_flatMap {α : Type} (l : List α) (f : α → MvPoly) (x : ℕ → ℝ) :
     ev (l.flatMap f) x = (l.map fun a => ev (f a) x).sum := by
   induction l with

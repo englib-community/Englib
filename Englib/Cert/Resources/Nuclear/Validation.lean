@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.Validation
+public import Englib.Resources.Nuclear.Validation.Defs
 
 /-!
 # Validated subcriticality certificates (JSON)
@@ -29,8 +29,9 @@ benchmarks it is refused**, whatever the margin:
 
 ## Main statements
 
-* `Cert.VerifiedValidation.keffTrue_lt_one`: subcritical, given the evidence that the
-  code errs no more than on the benchmarks **in range**.
+None here: in `Englib.Cert.Resources.Nuclear.Validation.Meaning`,
+`Cert.VerifiedValidation.keffTrue_lt_one`: subcritical, given the evidence that the code errs no
+more than on the benchmarks **in range**.
 
 ## Tags
 
@@ -87,21 +88,28 @@ structure ValidationLit where
   application : ApplicationLit
   deriving FromJson, ToJson, Repr
 
-/-- A verified validation certificate. The real `k_eff` is left free. -/
+/-- A verified validation certificate: the validated code and the application's tool,
+parameters, calculated `k_eff`, uncertainty and margin. The real `k_eff` is left free: the model's
+`Application` for any real `k_eff` is `VerifiedValidation.app` (in `Meaning`). -/
 structure VerifiedValidation where
   /-- The validated code. -/
   code : ValidatedCode
-  /-- The application, for any real `k_eff` and evidence on the margin. -/
-  app : Prop → ℝ → Application
-  /-- **Proof** of the check, range included. -/
-  ok : ∀ p k, (app p k).Check code
-
-/-- Subcritical, given the evidence in range. -/
-theorem VerifiedValidation.keffTrue_lt_one (V : VerifiedValidation) (p : Prop) (k : ℝ)
-    (hrep : (V.app p k).InRange V.code → (V.app p k).config.keffTrue -
-      (V.app p k).config.keffCalc ≤ worstBias V.code.benchmarks) :
-    (V.app p k).config.keffTrue < 1 :=
-  Application.keffTrue_lt_one (V.ok p k) hrep
+  /-- The tool of the application. -/
+  appCode : Code
+  /-- The parameters of the application. -/
+  parameters : Validity.Point
+  /-- Calculated `k_eff`. -/
+  keffCalc : Rat
+  /-- All calculation uncertainties, added to `keffCalc`. -/
+  uncertainty : Rat
+  /-- Margin below `1`. -/
+  margin : Rat
+  /-- **Proof** of the check, range included: same tool, every parameter between two benchmarks,
+  the uncertainty covers the worst bias, and `k_eff` with its uncertainty is below `1` with the
+  (positive) margin. -/
+  ok : (appCode = code.code ∧
+      Validity.InHull (code.benchmarks.map Benchmark.parameters) parameters) ∧
+    worstBiasQ code.benchmarks ≤ uncertainty ∧ 0 < margin ∧ keffCalc + uncertainty ≤ 1 - margin
 
 section Parse
 
@@ -119,8 +127,6 @@ def verifyValidation (c : ValidationLit) : Except String VerifiedValidation := d
   let ps ← parseParameters "application" a.parameters
   let code : ValidatedCode := ⟨⟨c.program, c.library⟩, bs⟩
   let tests := bs.map Benchmark.parameters
-  let app : Prop → ℝ → Application := fun p k =>
-    ⟨⟨a.program, a.library⟩, ps, ⟨a.calculated.toRat, a.uncertainty.toRat, a.margin.toRat, p, k⟩⟩
   unless a.program = c.program ∧ a.library = c.library do
     throw "out of range: the application uses another program or library"
   if ps.isEmpty then throw "out of range: the application gives no parameter"
@@ -129,12 +135,13 @@ def verifyValidation (c : ValidationLit) : Except String VerifiedValidation := d
       throw (outOfRange tests x.1 x.2)
   if hr : Validity.InHull tests ps then
     if hc : (⟨a.program, a.library⟩ : Code) = ⟨c.program, c.library⟩ then
-      if hu : worstBias bs ≤ a.uncertainty.toRat then
+      if hu : worstBiasQ bs ≤ a.uncertainty.toRat then
         if hb : 0 < a.margin.toRat ∧
             a.calculated.toRat + a.uncertainty.toRat ≤ 1 - a.margin.toRat then
-          pure ⟨code, app, fun _ _ => ⟨⟨hc, hr⟩, hu, hb⟩⟩
+          pure ⟨code, ⟨a.program, a.library⟩, ps, a.calculated.toRat, a.uncertainty.toRat,
+            a.margin.toRat, ⟨⟨hc, hr⟩, hu, hb⟩⟩
         else throw "k with uncertainty is not below 1 with the (positive) margin"
-      else throw s!"uncertainty is less than the worst bias {worstBias bs}"
+      else throw s!"uncertainty is less than the worst bias {worstBiasQ bs}"
     else throw "out of range: the application uses another program or library"
   else throw "out of range: the application omits a parameter of the benchmarks"
 

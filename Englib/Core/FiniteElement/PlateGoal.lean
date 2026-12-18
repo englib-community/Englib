@@ -240,6 +240,11 @@ def goalVal (P : Plate) (jl zh : ℕ → ℕ → List (List ℚ)) : ℚ :=
       intRect (P.goalPoly jl zh i j) (P.x i) (P.x (i + 1)) (P.y j) (P.y (j + 1))
     else 0
 
+/-- The checker's `goalValQ` (over `ℚ`, in `Defs`) is `goalVal`. -/
+theorem goalValQ_eq (P : Plate) (jl zh : ℕ → ℕ → List (List ℚ)) :
+    P.goalValQ jl zh = P.goalVal jl zh := by
+  simp only [goalValQ, goalVal, List.sum_ofFn, Finset.sum_range]
+
 lemma ev_goalPoly (jl zh : ℕ → ℕ → List (List ℚ)) (i j : ℕ) (z : ℝ × ℝ) :
     ev (P.goalPoly jl zh i j) z = ev (jl i j) z * ev (P.uh i j) z + ev (P.f i j) z * ev (zh i j) z -
       (P.a i j * (ev (dx (zh i j)) z * ev (dx (P.uh i j)) z +

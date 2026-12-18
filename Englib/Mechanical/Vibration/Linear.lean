@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Englib.Core.QuadForm.Deriv
+public import Englib.Core.MatQ
+public import Englib.Mechanical.Vibration.Linear.Defs
 
 /-!
 # Linear vibrations of multi-degree-of-freedom systems
@@ -236,6 +238,20 @@ theorem Valid.lam_le_rayleigh (h : c.Valid S) {φ : σ → K} (hφ : 0 < quadFor
   LinearVibration.rayleighBound_le h.isRayleighBound hφ
 
 end FreqCert
+
+namespace FreqCertQ
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert {n : ℕ} (c : FreqCertQ n) : FreqCert (Fin n) ℚ := ⟨c.lam, c.eps, c.L₀, c.D₀, c.L, c.D⟩
+
+/-- The checker's `FreqCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`FreqCert.Valid` for the system without damping. -/
+theorem valid_iff {n : ℕ} {M K : Fin n → Fin n → ℚ} {c : FreqCertQ n} :
+    c.Valid M K ↔ c.toCert.Valid (⟨M, 0, K⟩ : LinearVibration (Fin n) ℚ) := by
+  simp only [Valid, FreqCert.Valid, toCert, MatQ.sub_eq, MatQ.smul_eq, MatQ.one_eq,
+    MatQ.psdCert_iff]
+
+end FreqCertQ
 
 end Frequency
 

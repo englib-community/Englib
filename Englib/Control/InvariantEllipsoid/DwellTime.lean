@@ -300,6 +300,22 @@ theorem Valid.sq_le_inv (h : c.Valid G) {Q : μ → Matrix σ σ K} (hQ : ∀ m,
 
 end DisturbedDwellCert
 
+namespace DisturbedDwellCertQ
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert {r n m : ℕ} (c : DisturbedDwellCertQ r n m) :
+    DisturbedDwellCert (Fin r) (Fin n) (Fin m) ℚ :=
+  ⟨c.P, c.eps, c.lam, c.kappa, c.mu, c.jump, c.level, c.dwell, c.L₁, c.D₁, c.L, c.D, c.L₃, c.D₃⟩
+
+/-- The checker's `DisturbedDwellCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`DisturbedDwellCert.Valid`. -/
+theorem valid_iff {r n m : ℕ} {G : Fin r → DLTIQ n m m} {c : DisturbedDwellCertQ r n m} :
+    c.Valid G ↔ c.toCert.Valid (fun j => (G j).toDLTI) := by
+  simp only [Valid, DisturbedDwellCert.Valid, toCert, InvariantEllipsoidCertQ.invMatrix_eq,
+    MatQ.sub_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff]
+
+end DisturbedDwellCertQ
+
 end StateSpace
 
 end Englib

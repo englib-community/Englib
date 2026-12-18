@@ -120,49 +120,15 @@ end MvPoly
 
 open MvPoly
 
-/-- A polynomial system `ẋ = f(x) + g(x) u` with `n` states and `m` commands, a feedback
-`u = α(x) + β(x) v` and `r` new coordinates `z = T(x)`, claimed to give `ż = A z + B v`. -/
-structure LinearizingFeedback (n m r : ℕ) where
-  /-- The drift `f`, one polynomial per state. -/
-  f : Fin n → MvPoly
-  /-- The input fields: `g i j` multiplies command `j` in the equation of state `i`. -/
-  g : Fin n → Fin m → MvPoly
-  /-- The cancelling part of the feedback. -/
-  α : Fin m → MvPoly
-  /-- The scaling of the new input. -/
-  β : Fin m → Fin m → MvPoly
-  /-- The new coordinates. -/
-  T : Fin r → MvPoly
-  /-- The linear dynamics claimed for `z`. -/
-  A : Matrix (Fin r) (Fin r) ℚ
-  /-- The input matrix claimed for `z`. -/
-  B : Matrix (Fin r) (Fin m) ℚ
-
 namespace LinearizingFeedback
 
 variable {n m r : ℕ} (c : LinearizingFeedback n m r)
 
-/-- Command `j` of the feedback, a polynomial in `x` and the new inputs `v_k = x_{n+k}`. -/
-def command (j : Fin m) : MvPoly :=
-  add (c.α j) ((List.finRange m).flatMap fun k => mul (c.β j k) (var (n + k.val)))
+/-- The claimed linear dynamics `A`, as a Mathlib matrix. -/
+abbrev Am : Matrix (Fin r) (Fin r) ℚ := c.A
 
-/-- The closed-loop field of state `i`: `f_i + Σ_j g_ij · command_j`. -/
-def field (i : Fin n) : MvPoly :=
-  add (c.f i) ((List.finRange m).flatMap fun j => mul (c.g i j) (c.command j))
-
-/-- The claimed derivative of coordinate `l`: `Σ A_{l l'} T_{l'} + Σ B_{l k} v_k`. -/
-def target (l : Fin r) : MvPoly :=
-  add ((List.finRange r).flatMap fun l' => smul (c.A l l') (c.T l'))
-    ((List.finRange m).flatMap fun k => smul (c.B l k) (var (n + k.val)))
-
-/-- Validity: every polynomial of the system, the feedback and the coordinates uses only the
-state variables, and `∇T_l · field = target_l` as polynomials, for every `l`. -/
-def Valid : Prop :=
-  (∀ i, maxLen (c.f i) ≤ n) ∧ (∀ i j, maxLen (c.g i j) ≤ n) ∧ (∀ j, maxLen (c.α j) ≤ n) ∧
-    (∀ j k, maxLen (c.β j k) ≤ n) ∧ (∀ l, maxLen (c.T l) ≤ n) ∧
-    ∀ l, eqv (lie (c.T l) c.field) (c.target l) = true
-
-instance : Decidable c.Valid := by unfold Valid; infer_instance
+/-- The claimed input matrix `B`, as a Mathlib matrix. -/
+abbrev Bm : Matrix (Fin r) (Fin m) ℚ := c.B
 
 /-- The point `(x, v)`: the states, then the new inputs, then zeros. -/
 noncomputable def joint (x : Fin n → ℝ) (v : Fin m → ℝ) : ℕ → ℝ :=
@@ -196,7 +162,7 @@ theorem Valid.hasDerivAt (h : c.Valid) {x : ℝ → Fin n → ℝ} {v : ℝ → 
     (hx : HasDerivAt x (fun i => ev (c.f i) (env (x t)) + ∑ j, ev (c.g i j) (env (x t)) *
       (ev (c.α j) (env (x t)) + ∑ k, ev (c.β j k) (env (x t)) * v t k)) t) :
     HasDerivAt (fun s l => ev (c.T l) (env (x s)))
-      ((c.A.map (↑)) *ᵥ (fun l => ev (c.T l) (env (x t))) + (c.B.map (↑)) *ᵥ v t) t := by
+      ((c.Am.map (↑)) *ᵥ (fun l => ev (c.T l) (env (x t))) + (c.Bm.map (↑)) *ᵥ v t) t := by
   refine hasDerivAt_pi.2 fun l => ?_
   set y' : ℕ → ℝ := fun i => if hi : i < n then
     ev (c.field ⟨i, hi⟩) (joint (x t) (v t)) else 0
@@ -231,7 +197,7 @@ theorem Valid.hasDerivAt (h : c.Valid) {x : ℝ → Fin n → ℝ} {v : ℝ → 
 `V(z(t)) ≤ e^{−2α(t−s)} V(z(s))` for `s ≤ t`. -/
 theorem Valid.decay (h : c.Valid) {K : Matrix (Fin m) (Fin r) ℚ}
     {L : StateSpace.CTLyapunovCert (Fin r) ℚ}
-    (hL : L.Valid (c.A + c.B * K)) {x : ℝ → Fin n → ℝ}
+    (hL : L.Valid (c.Am + c.Bm * K)) {x : ℝ → Fin n → ℝ}
     (hx : ∀ t, HasDerivAt x (fun i => ev (c.f i) (env (x t)) + ∑ j, ev (c.g i j) (env (x t)) *
       (ev (c.α j) (env (x t)) + ∑ k, ev (c.β j k) (env (x t)) *
         ((K.map (↑)) *ᵥ (fun l => ev (c.T l) (env (x t)))) k)) t)
@@ -240,10 +206,10 @@ theorem Valid.decay (h : c.Valid) {K : Matrix (Fin m) (Fin r) ℚ}
       Real.exp (-(2 * (L.alpha : ℝ)) * (t - s)) *
         quadForm (L.P.map (↑)) (fun l => ev (c.T l) (env (x s))) := by
   set z : ℝ → Fin r → ℝ := fun t l => ev (c.T l) (env (x t))
-  have hz : ∀ t, HasDerivAt z (((c.A + c.B * K).map (Rat.cast : ℚ → ℝ)) *ᵥ z t) t := fun t => by
+  have hz : ∀ t, HasDerivAt z (((c.Am + c.Bm * K).map (Rat.cast : ℚ → ℝ)) *ᵥ z t) t := fun t => by
     have := h.hasDerivAt (v := fun t => (K.map (↑)) *ᵥ z t) (hx t)
     convert this using 1
-    have hm : (c.B * K).map (Rat.cast : ℚ → ℝ) = c.B.map (↑) * K.map (↑) :=
+    have hm : (c.Bm * K).map (Rat.cast : ℚ → ℝ) = c.Bm.map (↑) * K.map (↑) :=
       Matrix.map_mul (f := Rat.castHom ℝ)
     rw [Matrix.map_add _ Rat.cast_add, hm, add_mulVec, mulVec_mulVec]
   exact hL.map_rat.decay hz hst

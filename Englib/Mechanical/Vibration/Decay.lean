@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Mechanical.Vibration.Decay.Defs
+public import Englib.Core.MatQ
 public import Mathlib.Data.Matrix.Block
 public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Mechanical.Vibration.Linear
@@ -102,6 +104,14 @@ theorem IsSolution.hasDerivAt_state {S : LinearVibration σ ℝ} {Minv : Matrix 
     neg_mulVec, ← mulVec_mulVec, mulVec_sub, mulVec_neg, Sum.elim_comp_inl, Sum.elim_comp_inr]
   congr 1
   abel
+
+omit [Fintype σ] [DecidableEq σ] in
+/-- The checker's `firstOrderQ` (over `ℚ`, in `Defs`, written by hand) is `firstOrder`. -/
+theorem firstOrderQ_eq {n : ℕ} (Minv : Matrix (Fin n) (Fin n) ℚ)
+    (S : LinearVibration (Fin n) ℚ) :
+    MatQ.asMat (firstOrderQ Minv S.C S.K) = firstOrder Minv S := by
+  simp only [firstOrderQ, firstOrder, MatQ.fromBlocks_eq, MatQ.neg_eq, MatQ.one_eq]
+  rfl
 
 /-- The first-order matrix commutes with casting `ℚ → ℝ`. -/
 theorem firstOrder_map (Minv : Matrix σ σ ℚ) (S : LinearVibration σ ℚ) :

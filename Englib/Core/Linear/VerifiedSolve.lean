@@ -9,6 +9,9 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Tactic.Linarith
+public import Englib.Core.Linear.VerifiedSolve.Defs
+public import Englib.Core.MatQ
+public import Englib.Core.Elementary.RatAbs
 
 /-!
 # Error bounds for approximate solutions of linear systems
@@ -126,6 +129,32 @@ theorem exists_solution {K R : Matrix n n F} {q ρ : F} (hG : RowSumLe (1 - R * 
   have hu : K *ᵥ (K⁻¹ *ᵥ f) = f := by
     rw [mulVec_mulVec, mul_nonsing_inv _ ((isUnit_iff_isUnit_det K).mp hK), one_mulVec]
   exact ⟨K⁻¹ *ᵥ f, hu, error_bound hG hq hu hρ⟩
+
+section Bridges
+
+variable {n : ℕ}
+
+/-- The checker's `RowSumLeQ` (over `ℚ`, in `Defs`, written by hand) is `RowSumLe`. -/
+theorem rowSumLeQ_iff {G : Fin n → Fin n → ℚ} {q : ℚ} :
+    RowSumLeQ G q ↔ RowSumLe (MatQ.asMat G) q := by
+  simp only [RowSumLeQ, RowSumLe, MatQ.sum_eq, Rat.abs_eq_abs]
+
+/-- The checker's `residualQ` (over `ℚ`, in `Defs`, written by hand) is `R (f − K v)`. -/
+theorem residualQ_eq (K R : Fin n → Fin n → ℚ) (f v : Fin n → ℚ) :
+    residualQ K R f v = MatQ.asMat R *ᵥ (f - MatQ.asMat K *ᵥ v) := by
+  simp only [residualQ, MatQ.mulVec_eq]
+  rfl
+
+/-- The checker's `SolveOk` (over `ℚ`, in `Defs`, written by hand), in Mathlib's words. -/
+theorem solveOk_iff {K R : Fin n → Fin n → ℚ} {f v : Fin n → ℚ} {q ρ : ℚ} {lim : Fin n → ℚ} :
+    SolveOk K R f v q ρ lim ↔
+      RowSumLe (1 - MatQ.asMat R * MatQ.asMat K) q ∧ q < 1 ∧
+        (∀ i, |(MatQ.asMat R *ᵥ (f - MatQ.asMat K *ᵥ v)) i| ≤ ρ) ∧
+        ∀ i, |v i| + ρ / (1 - q) ≤ lim i := by
+  simp only [SolveOk, residualQ_eq, rowSumLeQ_iff, MatQ.sub_eq, MatQ.one_eq, MatQ.mul_eq,
+    Rat.abs_eq_abs]
+
+end Bridges
 
 end VerifiedSolve
 

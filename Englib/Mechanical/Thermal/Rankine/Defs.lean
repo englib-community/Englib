@@ -63,7 +63,8 @@ def turbine : WetTurbine :=
 (hints `pc`, `w` of `Wet.Box`). Over `Rat`, the model's `netLo` (`netLoQ_eq`). -/
 def netLoQ (pc w : Rat) : Rat :=
   C.hSteam - C.hFeed -
-    (Wet.center C.condenserTemperature C.dryness pc + Wet.errQ C.condenserTemperature C.dryness pc w)
+    (Wet.center C.condenserTemperature C.dryness pc +
+      Wet.errQ C.condenserTemperature C.dryness pc w)
     + (Wet.center C.condenserTemperature 0 pc - Wet.errQ C.condenserTemperature 0 pc w)
 
 /-- **Exact test.** The hints: `bs` and `bf` for the steam and feed water (`Core.Water`), `lo`,
@@ -80,6 +81,10 @@ def CheckQ (bs bf lo hi pc w : Rat) (ki k1 k2 : Int) (n : Nat)
     0 < C.hSteam - C.hFeed ∧ C.turbine.SecondLawQ lo hi pc w ki k1 k2 n ∧
     Wet.entropyHiQ C.condenserTemperature 0 pc w k1 n ≤ rawEntropy1 C.pressure C.feedTemperature ∧
     minPower ≤ C.flow * C.netLoQ pc w ∧ minEfficiency * (C.hSteam - C.hFeed) ≤ C.netLoQ pc w
+
+instance (bs bf lo hi pc w : Rat) (ki k1 k2 : Int) (n : Nat) (minPower minEfficiency : Rat) :
+    Decidable (C.CheckQ bs bf lo hi pc w ki k1 k2 n minPower minEfficiency) := by
+  unfold CheckQ; infer_instance
 
 variable {C} {bs bf lo hi pc w : Rat} {ki k1 k2 : Int} {n : Nat} {minPower minEfficiency : Rat}
 

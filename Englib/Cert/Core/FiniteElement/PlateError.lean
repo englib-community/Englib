@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.FiniteElement.PlateGoal
+public import Englib.Core.FiniteElement.PlateGoal.Defs
 public import Englib.Cert.Basic
 
 /-!
@@ -124,11 +124,11 @@ structure PlateErrorLit where
   deriving FromJson, ToJson
 
 /-- A polynomial in `x` and `y` from its JSON rows. -/
-def poly2Of (p : Array (Array RatLit)) : List (List ℚ) :=
+def poly2Of (p : Array (Array RatLit)) : List (List Rat) :=
   (p.map fun r => (r.map RatLit.toRat).toList).toList
 
 /-- The polynomial of cell `(i, j)`; `[]` (zero) outside the grid. -/
-def cellPoly (A : Array (Array (Array (Array RatLit)))) (i j : ℕ) : List (List ℚ) :=
+def cellPoly (A : Array (Array (Array (Array RatLit)))) (i j : Nat) : List (List Rat) :=
   poly2Of ((A.getD i #[]).getD j #[])
 
 /-- The plate described by a certificate. -/
@@ -136,23 +136,23 @@ def plateOf (c : PlateErrorLit) : Hypercircle2.Plate :=
   let ins := c.insulated.getD #[]
   let N := c.x.size - 1
   let M := c.y.size - 1
-  let flag (A : Array (Array Bool)) (d : Bool) (i j : ℕ) : Bool := (A.getD i #[]).getD j d
-  let inside : ℕ → ℕ → Bool := match c.cells with
+  let flag (A : Array (Array Bool)) (d : Bool) (i j : Nat) : Bool := (A.getD i #[]).getD j d
+  let inside : Nat → Nat → Bool := match c.cells with
     | some A => flag A false
     | none => fun _ _ => true
-  let insX : ℕ → ℕ → Bool := match c.insulatedX with
+  let insX : Nat → Nat → Bool := match c.insulatedX with
     | some A => flag A false
     | none => fun i _ => (i == 0 && ins.contains "left") || (i == N && ins.contains "right")
-  let insY : ℕ → ℕ → Bool := match c.insulatedY with
+  let insY : Nat → Nat → Bool := match c.insulatedY with
     | some A => flag A false
     | none => fun _ j => (j == 0 && ins.contains "bottom") || (j == M && ins.contains "top")
-  let a : ℕ → ℕ → ℚ := match c.aCells with
+  let a : Nat → Nat → Rat := match c.aCells with
     | some A => fun i j => ((A.getD i #[]).getD j ⟨0, 1⟩).toRat
     | none => fun _ _ => c.a.toRat
-  let cc : ℕ → ℕ → ℚ := match c.cCells with
+  let cc : Nat → Nat → Rat := match c.cCells with
     | some A => fun i j => ((A.getD i #[]).getD j ⟨0, 1⟩).toRat
     | none => fun _ _ => (c.c.getD ⟨0, 1⟩).toRat
-  let f : ℕ → ℕ → List (List ℚ) := match c.fCells with
+  let f : Nat → Nat → List (List Rat) := match c.fCells with
     | some F => cellPoly F
     | none => fun _ _ => poly2Of c.f
   ⟨a, f, N, M, fun i => (c.x.getD i ⟨0, 1⟩).toRat,
@@ -164,23 +164,14 @@ structure VerifiedPlateError where
   /-- The plate. -/
   P : Hypercircle2.Plate
   /-- The bound on the energy norm of the error. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof**: the checks of `Hypercircle2.Plate.ok`. -/
   ok : P.ok = true
   /-- **Proof**: `η² ≤ tol²`. -/
-  bound : P.eta2 ≤ tol ^ 2
-
-/-- **The energy of the error is at most `tol²`**: for every exact solution `u` (smooth inside
-each cell, with the same value and flow on both sides of every cell edge, `u = g` on the held
-sides and no flow across the insulated ones: `Hypercircle2.Plate.Sol`),
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over the cells of the plate. -/
-theorem VerifiedPlateError.energy_le (V : VerifiedPlateError) (S : V.P.Sol) :
-    ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
-      (if V.P.inside i j then S.energy i j else 0) ≤ (V.tol : ℝ) ^ 2 :=
-  (S.energy_le (Hypercircle2.Plate.facts V.ok)).trans (by exact_mod_cast V.bound)
+  bound : P.eta2Q ≤ tol ^ 2
 
 /-- A square root of `q ≥ 0`, rounded up to 9 decimals (for messages only). -/
-def plateSqrtUp (q : ℚ) : ℚ := ((Nat.sqrt (q * 10 ^ 18).ceil.toNat + 1 : ℕ) : ℚ) / 10 ^ 9
+def plateSqrtUp (q : Rat) : Rat := ((Nat.sqrt (q * 10 ^ 18).ceil.toNat + 1 : Nat) : Rat) / 10 ^ 9
 
 /-- Validate a raw `plate-error` certificate. -/
 def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := do
@@ -246,11 +237,11 @@ def verifyPlateError (c : PlateErrorLit) : Except String VerifiedPlateError := d
   unless (List.range N).any fun i => (List.range M).any fun j => P.inside i j do
     throw "cells: no cell is part of the plate"
   unless P.ok do throw "the check failed"
-  let e2 := P.eta2
+  let e2 := P.eta2Q
   unless decide (e2 ≤ tol ^ 2) do
     throw s!"the error may exceed tol: the smallest tol that can be proved is about \
       {showDecUp (plateSqrtUp e2) 9}"
-  if h : P.ok = true ∧ P.eta2 ≤ tol ^ 2 then
+  if h : P.ok = true ∧ P.eta2Q ≤ tol ^ 2 then
     return ⟨P, tol, h.1, h.2⟩
   else
     throw "the check failed"
@@ -268,56 +259,26 @@ structure VerifiedPlateGoal where
   /-- The plate. -/
   P : Hypercircle2.Plate
   /-- The weight. -/
-  jl : ℕ → ℕ → List (List ℚ)
+  jl : Nat → Nat → List (List Rat)
   /-- The dual finite element solution. -/
-  zh : ℕ → ℕ → List (List ℚ)
+  zh : Nat → Nat → List (List Rat)
   /-- First part of the dual flux. -/
-  tx : ℕ → ℕ → List (List ℚ)
+  tx : Nat → Nat → List (List Rat)
   /-- Second part of the dual flux. -/
-  ty : ℕ → ℕ → List (List ℚ)
+  ty : Nat → Nat → List (List Rat)
   /-- Lower end. -/
-  lo : ℚ
+  lo : Rat
   /-- Upper end. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof**: the checks of the plate. -/
   ok : P.ok = true
   /-- **Proof**: the checks of the dual plate. -/
   okD : (P.dual jl zh tx ty).ok = true
   /-- **Proof**: `lo ≤ J_h ≤ hi`. -/
-  hlo : lo ≤ P.goalVal jl zh ∧ P.goalVal jl zh ≤ hi
+  hlo : lo ≤ P.goalValQ jl zh ∧ P.goalValQ jl zh ≤ hi
   /-- **Proof**: `η² η*² ≤ m²`, with `m` the distance from `J_h` to the nearer end. -/
-  bound : P.eta2 * (P.dual jl zh tx ty).eta2 ≤
-    min (P.goalVal jl zh - lo) (hi - P.goalVal jl zh) ^ 2
-
-/-- **The quantity of interest lies in `[lo, hi]`**: for every exact solution `u` of the plate
-and every exact solution `z` of the dual plate (both smooth inside each cell and matching
-across cell edges, `Hypercircle2.Plate.Sol`), `lo ≤ Σ ∫ j u ≤ hi`, the sum over the cells of
-the plate. -/
-theorem VerifiedPlateGoal.within (V : VerifiedPlateGoal) (S : V.P.Sol)
-    (Z : (V.P.dual V.jl V.zh V.tx V.ty).Sol) :
-    (V.lo : ℝ) ≤ ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
-        (if V.P.inside i j then ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z else 0) ∧
-      ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
-        (if V.P.inside i j then ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z else 0) ≤
-        V.hi := by
-  have h := Hypercircle2.Plate.goal_le (Hypercircle2.Plate.facts V.ok)
-    (Hypercircle2.Plate.facts V.okD) S Z
-  set J := ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M,
-    (if V.P.inside i j then ∫ z in V.P.cell i j, Poly2.ev (V.jl i j) z * S.u i j z else 0)
-  set m := min (V.P.goalVal V.jl V.zh - V.lo) (V.hi - V.P.goalVal V.jl V.zh)
-  have hm1 : m ≤ V.P.goalVal V.jl V.zh - V.lo := min_le_left _ _
-  have hm2 : m ≤ V.hi - V.P.goalVal V.jl V.zh := min_le_right _ _
-  have hm0 : 0 ≤ m := le_min (by linarith [V.hlo.1]) (by linarith [V.hlo.2])
-  have hb : ((V.P.eta2 * (V.P.dual V.jl V.zh V.tx V.ty).eta2 : ℚ) : ℝ) ≤ (m : ℝ) ^ 2 := by
-    exact_mod_cast V.bound
-  push_cast at hb
-  have hsq : (J - V.P.goalVal V.jl V.zh) ^ 2 ≤ (m : ℝ) ^ 2 := h.trans hb
-  have m0 : (0 : ℝ) ≤ m := by exact_mod_cast hm0
-  have m1 : (m : ℝ) ≤ V.P.goalVal V.jl V.zh - V.lo := by exact_mod_cast hm1
-  have m2 : (m : ℝ) ≤ V.hi - V.P.goalVal V.jl V.zh := by exact_mod_cast hm2
-  have up : J - V.P.goalVal V.jl V.zh ≤ m := by nlinarith
-  have dn : -(m : ℝ) ≤ J - V.P.goalVal V.jl V.zh := by nlinarith
-  constructor <;> linarith
+  bound : P.eta2Q * (P.dual jl zh tx ty).eta2Q ≤
+    min (P.goalValQ jl zh - lo) (hi - P.goalValQ jl zh) ^ 2
 
 /-- Check the cells of a plate and say which one fails (for messages). -/
 def plateCellErrors (what : String) (P : Hypercircle2.Plate) : Except String Unit := do
@@ -350,12 +311,12 @@ def verifyPlateGoal (c : PlateErrorLit) : Except String (Option VerifiedPlateGoa
   let D := P.dual jl zh tx ty
   plateCellErrors "goal: dual problem, " D
   unless D.ok do throw "goal: the dual problem fails its checks"
-  let jh := P.goalVal jl zh
+  let jh := P.goalValQ jl zh
   let lo := g.lo.toRat
   let hi := g.hi.toRat
   unless decide (lo ≤ jh ∧ jh ≤ hi) do
     throw s!"goal: the computed value {showDec jh 9} is outside [{showDec lo 9}, {showDec hi 9}]"
-  let e2 := P.eta2 * D.eta2
+  let e2 := P.eta2Q * D.eta2Q
   unless decide (e2 ≤ min (jh - lo) (hi - jh) ^ 2) do
     throw s!"goal: the range may be too narrow: the value is {showDec jh 9} and the smallest \
       half-width that can be proved is about {showDecUp (plateSqrtUp e2) 9}"

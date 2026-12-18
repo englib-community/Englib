@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Vibration.Forced
+public import Englib.Mechanical.Vibration.Forced.Defs
 
 /-!
 # Forced-vibration certificates (JSON)
@@ -41,7 +41,7 @@ certificate, forced vibration, steady state, amplitude, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -70,30 +70,17 @@ structure ForcedLit where
 /-- A verified forced-vibration certificate. -/
 structure VerifiedForced where
   /-- Number of degrees of freedom. -/
-  n : ℕ
-  /-- The system. -/
-  sys : LinearVibration (Fin n) ℚ
+  n : Nat
+  /-- Mass matrix. -/
+  M : Fin n → Fin n → Rat
+  /-- Damping matrix. -/
+  C : Fin n → Fin n → Rat
+  /-- Stiffness matrix. -/
+  K : Fin n → Fin n → Rat
   /-- The certificate. -/
-  cert : LinearVibration.HarmonicCert (Fin n) ℚ
+  cert : LinearVibration.HarmonicCert (Fin n) Rat
   /-- **Proof** of validity. -/
-  valid : cert.Valid sys
-
-/-- The response of a verified certificate solves the forced equation of
-motion (with the rational data cast to `ℝ`). -/
-theorem VerifiedForced.isForcedSolution (V : VerifiedForced) :
-    LinearVibration.IsForcedSolution
-      ⟨V.sys.M.map (Rat.cast : ℚ → ℝ), V.sys.C.map Rat.cast, V.sys.K.map Rat.cast⟩
-      (fun i => (V.cert.F i : ℝ)) V.cert.Ω
-      (LinearVibration.harmonic (fun i => (V.cert.a i : ℝ)) (fun i => (V.cert.b i : ℝ)) V.cert.Ω)
-      (LinearVibration.harmonicVel (fun i => (V.cert.a i : ℝ)) (fun i => (V.cert.b i : ℝ))
-        V.cert.Ω) :=
-  V.valid.map_rat.isForcedSolution
-
-/-- Every displacement component stays within its limit at all times. -/
-theorem VerifiedForced.abs_le (V : VerifiedForced) (t : ℝ) (i : Fin V.n) :
-    |LinearVibration.harmonic (fun i => (V.cert.a i : ℝ)) (fun i => (V.cert.b i : ℝ))
-      V.cert.Ω t i| ≤ V.cert.A i :=
-  V.valid.map_rat.abs_le t i
+  valid : LinearVibration.HarmonicCert.ValidQ M C K cert
 
 section Parse
 
@@ -110,19 +97,22 @@ def verifyForced (c : ForcedLit) : Except String VerifiedForced := do
   checkVector "b" c.b n
   checkVector "amplitudeLimits" c.amplitudeLimits n
   if c.omega.den = 0 then throw "omega: zero denominator"
-  let mat (x : Array (Array RatLit)) : Matrix (Fin n) (Fin n) ℚ := fun i j => entry x i j
-  let vec (x : Array RatLit) : Fin n → ℚ := fun i => vecEntry x i
-  let sys : LinearVibration (Fin n) ℚ := ⟨mat c.M, mat c.C, mat c.K⟩
-  let cert : LinearVibration.HarmonicCert (Fin n) ℚ :=
+  let mat (x : Array (Array RatLit)) : Fin n → Fin n → Rat := fun i j => entry x i j
+  let vec (x : Array RatLit) : Fin n → Rat := fun i => vecEntry x i
+  let M := mat c.M
+  let C := mat c.C
+  let K := mat c.K
+  let cert : LinearVibration.HarmonicCert (Fin n) Rat :=
     ⟨vec c.F, c.omega.toRat, vec c.a, vec c.b, vec c.amplitudeLimits⟩
-  unless decide ((sys.K - cert.Ω ^ 2 • sys.M) *ᵥ cert.a + cert.Ω • (sys.C *ᵥ cert.b) = cert.F) do
+  let D := MatQ.sub K (MatQ.smul (cert.Ω ^ 2) M)
+  unless decide (∀ i, MatQ.mulVec D cert.a i + cert.Ω * MatQ.mulVec C cert.b i = cert.F i) do
     throw "(K - Ω²M)·a + Ω·C·b ≠ F: a, b are not the steady-state response"
-  unless decide ((sys.K - cert.Ω ^ 2 • sys.M) *ᵥ cert.b - cert.Ω • (sys.C *ᵥ cert.a) = 0) do
+  unless decide (∀ i, MatQ.mulVec D cert.b i - cert.Ω * MatQ.mulVec C cert.a i = 0) do
     throw "(K - Ω²M)·b - Ω·C·a ≠ 0: a, b are not the steady-state response"
   if let some i := (List.finRange n).find? fun i =>
       ¬ (0 ≤ cert.A i ∧ cert.a i ^ 2 + cert.b i ^ 2 ≤ cert.A i ^ 2) then
     throw s!"degree of freedom {i}: amplitude exceeds amplitudeLimits[{i}]"
-  if h : cert.Valid sys then pure ⟨n, sys, cert, h⟩
+  if h : LinearVibration.HarmonicCert.ValidQ M C K cert then pure ⟨n, M, C, K, cert, h⟩
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyForced` it. -/

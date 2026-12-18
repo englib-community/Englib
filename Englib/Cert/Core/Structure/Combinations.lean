@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Structure.Envelope
+public import Englib.Core.Structure.Envelope.Defs
 
 /-!
 # Load combination certificates (JSON)
@@ -60,25 +60,19 @@ structure CombinationsLit where
 /-- A verified load combination certificate. -/
 structure VerifiedCombinations where
   /-- Points. -/
-  p : ℕ
+  p : Nat
   /-- Actions. -/
-  a : ℕ
+  a : Nat
   /-- Effects. -/
-  E : Fin p → Fin a → ℚ
+  E : Fin p → Fin a → Rat
   /-- Lowest factors. -/
-  lo : Fin a → ℚ
+  lo : Fin a → Rat
   /-- Highest factors. -/
-  hi : Fin a → ℚ
+  hi : Fin a → Rat
   /-- Capacities. -/
-  C : Fin p → ℚ
+  C : Fin p → Rat
   /-- **Proof** of the check. -/
-  ok : ∀ j, Envelope.worst lo hi (E j) ≤ C j ∧ -C j ≤ Envelope.best lo hi (E j)
-
-/-- **For every combination and every point, `|∑ γᵢ aⱼᵢ| ≤ Cⱼ`.** -/
-theorem VerifiedCombinations.holds (V : VerifiedCombinations) {γ : Fin V.a → ℚ}
-    (hγ : Envelope.InBox V.lo V.hi γ) (j : Fin V.p) : |∑ i, γ i * V.E j i| ≤ V.C j := by
-  rw [abs_le]
-  exact ⟨(V.ok j).2.trans (Envelope.best_le hγ), (Envelope.le_worst hγ).trans (V.ok j).1⟩
+  ok : ∀ j, Envelope.worstQ lo hi (E j) ≤ C j ∧ -C j ≤ Envelope.bestQ lo hi (E j)
 
 /-- Validate a raw `combinations` certificate. -/
 def verifyCombinations (c : CombinationsLit) : Except String VerifiedCombinations := do
@@ -90,17 +84,17 @@ def verifyCombinations (c : CombinationsLit) : Except String VerifiedCombination
   checkVector "low" c.low a
   checkVector "high" c.high a
   checkVector "capacity" c.capacity p
-  let E : Fin p → Fin a → ℚ := fun j i => entry c.effects j i
-  let lo : Fin a → ℚ := fun i => vecEntry c.low i
-  let hi : Fin a → ℚ := fun i => vecEntry c.high i
-  let C : Fin p → ℚ := fun j => vecEntry c.capacity j
+  let E : Fin p → Fin a → Rat := fun j i => entry c.effects j i
+  let lo : Fin a → Rat := fun i => vecEntry c.low i
+  let hi : Fin a → Rat := fun i => vecEntry c.high i
+  let C : Fin p → Rat := fun j => vecEntry c.capacity j
   for i in List.finRange a do
     unless decide (lo i ≤ hi i) do throw s!"action {i.val + 1}: low is above high"
-  if h : ∀ j, Envelope.worst lo hi (E j) ≤ C j ∧ -C j ≤ Envelope.best lo hi (E j) then
+  if h : ∀ j, Envelope.worstQ lo hi (E j) ≤ C j ∧ -C j ≤ Envelope.bestQ lo hi (E j) then
     pure ⟨p, a, E, lo, hi, C, h⟩
   else
     for j in List.finRange p do
-      let w := max (Envelope.worst lo hi (E j)) (-Envelope.best lo hi (E j))
+      let w := max (Envelope.worstQ lo hi (E j)) (-Envelope.bestQ lo hi (E j))
       unless decide (w ≤ C j) do
         throw s!"point {j.val + 1}: the worst combination gives {showDecUp w 3}; the capacity is {
           showDec (C j) 3}"

@@ -288,21 +288,22 @@ end StateSpace
 
 namespace CTLyapunovCertQ
 
-variable {n : ℕ}
+variable {ι : Type} [MatQ.Enum ι] [MatQ.LawfulEnum ι] [Fintype ι] [DecidableEq ι]
 
 /-- The certificate over `ℚ` with the same entries. -/
-def toCert (c : CTLyapunovCertQ n) : StateSpace.CTLyapunovCert (Fin n) ℚ :=
+def toCert (c : CTLyapunovCertQ ι) : StateSpace.CTLyapunovCert ι ℚ :=
   ⟨c.P, c.eps, c.alpha, c.L₁, c.D₁, c.L₂, c.D₂⟩
 
+omit [DecidableEq ι] in
 /-- **The checker's `−(Aᵀ P + P A) − 2α P` is Mathlib's.** -/
-theorem decayMatrix_eq (A P : Fin n → Fin n → ℚ) (alpha : ℚ) :
+theorem decayMatrix_eq (A P : ι → ι → ℚ) (alpha : ℚ) :
     decayMatrix A P alpha = MatQ.ofMat (-((MatQ.asMat A)ᵀ * MatQ.asMat P +
       MatQ.asMat P * MatQ.asMat A) - (2 * alpha) • MatQ.asMat P) := by
   simp only [decayMatrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.neg_eq,
     MatQ.sub_eq, MatQ.smul_eq]
 
 /-- **The checker's validity is the model's.** -/
-theorem valid_iff {A : Fin n → Fin n → ℚ} {c : CTLyapunovCertQ n} :
+theorem valid_iff {A : ι → ι → ℚ} {c : CTLyapunovCertQ ι} :
     c.Valid A ↔ c.toCert.Valid (MatQ.asMat A) := by
   simp only [Valid, StateSpace.CTLyapunovCert.Valid, toCert, decayMatrix_eq, MatQ.sub_eq,
     MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff]

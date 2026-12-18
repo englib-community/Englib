@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Linear.Program
+public import Englib.Core.Linear.Program.Defs
 
 /-!
 # Optimal plan certificates (JSON)
@@ -39,7 +39,7 @@ certificate, JSON, linear programming, optimisation, duality
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -64,33 +64,24 @@ structure LPOptimalLit where
 /-- A verified optimal plan certificate. -/
 structure VerifiedLPOptimal where
   /-- Constraints. -/
-  m : ℕ
+  m : Nat
   /-- Variables. -/
-  n : ℕ
+  n : Nat
   /-- Matrix. -/
-  A : Matrix (Fin m) (Fin n) ℚ
+  A : Fin m → Fin n → Rat
   /-- Right-hand sides. -/
-  b : Fin m → ℚ
+  b : Fin m → Rat
   /-- Costs. -/
-  c : Fin n → ℚ
+  c : Fin n → Rat
   /-- Plan. -/
-  x : Fin n → ℚ
+  x : Fin n → Rat
   /-- Prices. -/
-  y : Fin m → ℚ
+  y : Fin m → Rat
   /-- Gap. -/
-  ε : ℚ
+  ε : Rat
   /-- **Proof** of the check. -/
-  ok : LinearProgram.Feasible A b x ∧ LinearProgram.DualFeasible A c y ∧ c ⬝ᵥ x - b ⬝ᵥ y ≤ ε
-
-/-- **No plan is cheaper than `x` by more than the gap.** -/
-theorem VerifiedLPOptimal.near_optimal (V : VerifiedLPOptimal) {x' : Fin V.n → ℚ}
-    (h : LinearProgram.Feasible V.A V.b x') : V.c ⬝ᵥ V.x ≤ V.c ⬝ᵥ x' + V.ε :=
-  LinearProgram.near_optimal V.ok.2.1 V.ok.2.2 h
-
-/-- Every plan costs at least `b ⬝ y`. -/
-theorem VerifiedLPOptimal.lower (V : VerifiedLPOptimal) {x' : Fin V.n → ℚ}
-    (h : LinearProgram.Feasible V.A V.b x') : V.b ⬝ᵥ V.y ≤ V.c ⬝ᵥ x' :=
-  LinearProgram.weak_duality h V.ok.2.1
+  ok : LinearProgram.FeasibleQ A b x ∧ LinearProgram.DualFeasibleQ A c y ∧
+    MatQ.dot c x - MatQ.dot b y ≤ ε
 
 /-- Validate a raw `lp-optimal` certificate. -/
 def verifyLPOptimal (c : LPOptimalLit) : Except String VerifiedLPOptimal := do
@@ -104,27 +95,30 @@ def verifyLPOptimal (c : LPOptimalLit) : Except String VerifiedLPOptimal := do
   checkVector "x" c.x n
   checkVector "y" c.y m
   checkVector "gap" #[c.gap] 1
-  let A : Matrix (Fin m) (Fin n) ℚ := Matrix.of fun i j => entry c.A i j
-  let b : Fin m → ℚ := fun i => vecEntry c.b i
-  let cost : Fin n → ℚ := fun j => vecEntry c.c j
-  let x : Fin n → ℚ := fun j => vecEntry c.x j
-  let y : Fin m → ℚ := fun i => vecEntry c.y i
+  let A : Fin m → Fin n → Rat := fun i j => entry c.A i j
+  let b : Fin m → Rat := fun i => vecEntry c.b i
+  let cost : Fin n → Rat := fun j => vecEntry c.c j
+  let x : Fin n → Rat := fun j => vecEntry c.x j
+  let y : Fin m → Rat := fun i => vecEntry c.y i
   let ε := c.gap.toRat
-  if h : LinearProgram.Feasible A b x ∧ LinearProgram.DualFeasible A cost y ∧
-      cost ⬝ᵥ x - b ⬝ᵥ y ≤ ε then
+  if h : LinearProgram.FeasibleQ A b x ∧ LinearProgram.DualFeasibleQ A cost y ∧
+      MatQ.dot cost x - MatQ.dot b y ≤ ε then
     pure ⟨m, n, A, b, cost, x, y, ε, h⟩
   else
     for j in List.finRange n do
       unless decide (0 ≤ x j) do throw s!"x: variable {j.val + 1} is negative"
     for i in List.finRange m do
-      unless decide (b i ≤ (A *ᵥ x) i) do
-        throw s!"constraint {i.val + 1} is not met: {showDec ((A *ᵥ x) i) 6} < {showDec (b i) 6}"
+      unless decide (b i ≤ MatQ.mulVec A x i) do
+        throw s!"constraint {i.val + 1} is not met: {showDec (MatQ.mulVec A x i) 6} < {
+          showDec (b i) 6}"
       unless decide (0 ≤ y i) do throw s!"y: price {i.val + 1} is negative"
     for j in List.finRange n do
-      unless decide ((y ᵥ* A) j ≤ cost j) do
-        throw s!"y: the prices give variable {j.val + 1} the value {showDec ((y ᵥ* A) j) 6
+      unless decide (MatQ.mulVec (MatQ.transpose A) y j ≤ cost j) do
+        throw s!"y: the prices give variable {j.val + 1} the value {
+          showDec (MatQ.mulVec (MatQ.transpose A) y j) 6
           }, above its cost {showDec (cost j) 6}"
-    throw s!"the gap is {showDecUp (cost ⬝ᵥ x - b ⬝ᵥ y) 6}; at most {showDec ε 6} was claimed"
+    throw s!"the gap is {showDecUp (MatQ.dot cost x - MatQ.dot b y) 6}; at most {
+      showDec ε 6} was claimed"
 
 /-- Parse a JSON string and `verifyLPOptimal` it. -/
 def verifyLPOptimalJson (s : String) : Except String VerifiedLPOptimal := do
@@ -147,7 +141,7 @@ open Englib.Run Englib.Cert
 def checkLpOptimal : KindCheck := .simple fun contents => do
   let V ← verifyLPOptimalJson contents
   pure ("optimal-within-gap",
-    s!"  (cost {showDec (V.c ⬝ᵥ V.x) 4}; ",
+    s!"  (cost {showDec (MatQ.dot V.c V.x) 4}; ",
     ["the model A, b, c describes the real problem"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/

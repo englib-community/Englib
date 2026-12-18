@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Core.Dynamics.Lyapunov.SOS
+public import Englib.Core.Dynamics.Lyapunov.SOS.Defs
 
 /-!
 # Certificates: polynomial Lyapunov functions by sums of squares (`sos-lyapunov`, `sos-region`)
@@ -42,7 +42,7 @@ region of attraction
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.MvPoly
+open Englib.Run Englib.MvPoly
 
 namespace Englib.Cert
 
@@ -83,31 +83,17 @@ structure SOSLyapunovLit where
 /-- A verified SOS Lyapunov certificate. -/
 structure VerifiedSOSLyapunov where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Size of the first Gram basis. -/
-  m₁ : ℕ
+  m₁ : Nat
   /-- Size of the second Gram basis. -/
-  m₂ : ℕ
+  m₂ : Nat
   /-- The vector field. -/
   f : Fin n → MvPoly
   /-- The witness. -/
-  cert : SOSLyapunovCert n m₁ m₂
+  cert : SOSLyapunovCertQ n m₁ m₂
   /-- **Proof** of validity. -/
   valid : cert.Valid f
-
-/-- Every motion `ẋ(t) = f(x(t))` (defined for every `t`) obeys
-`x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε` for `t ≥ 0`. -/
-theorem VerifiedSOSLyapunov.sq_le (W : VerifiedSOSLyapunov) {x : ℝ → Fin W.n → ℝ}
-    (hx : ∀ t, HasDerivAt x (fun j => ev (W.f j) (env (x t))) t) {t : ℝ} (ht : 0 ≤ t)
-    (i : Fin W.n) :
-    x t i ^ 2 ≤ Real.exp (-(2 * W.cert.alpha) * t) * ev W.cert.V (env (x 0)) / W.cert.eps :=
-  W.valid.sq_le hx ht i
-
-/-- When `α > 0`, every such motion goes to `0`. -/
-theorem VerifiedSOSLyapunov.tendsto_zero (W : VerifiedSOSLyapunov) (ha : 0 < W.cert.alpha)
-    {x : ℝ → Fin W.n → ℝ} (hx : ∀ t, HasDerivAt x (fun j => ev (W.f j) (env (x t))) t)
-    (i : Fin W.n) : Filter.Tendsto (fun t => x t i) Filter.atTop (nhds 0) :=
-  W.valid.tendsto_zero ha hx i
 
 /-- Raw (untrusted) region-of-attraction certificate: the `sos-lyapunov` fields plus the level
 `c` and the multiplier `s = z3ᵀ·Q3·z3`. -/
@@ -147,45 +133,30 @@ structure SOSRegionLit where
 /-- A verified region-of-attraction certificate. -/
 structure VerifiedSOSRegion where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Size of the first Gram basis. -/
-  m₁ : ℕ
+  m₁ : Nat
   /-- Size of the second Gram basis. -/
-  m₂ : ℕ
+  m₂ : Nat
   /-- Size of the multiplier's basis. -/
-  m₃ : ℕ
+  m₃ : Nat
   /-- The vector field. -/
   f : Fin n → MvPoly
   /-- The witness. -/
-  cert : SOSRegionCert n m₁ m₂ m₃
+  cert : SOSRegionCertQ n m₁ m₂ m₃
   /-- **Proof** of validity. -/
   valid : cert.Valid f
-
-/-- Every motion `ẋ(t) = f(x(t))` (defined for every `t`) that starts with `V(x(0)) < c`
-obeys `x(t)ᵢ² ≤ e^{−2αt} V(x(0)) / ε` for `t ≥ 0`. Nothing is claimed for other starts. -/
-theorem VerifiedSOSRegion.sq_le (W : VerifiedSOSRegion) {x : ℝ → Fin W.n → ℝ}
-    (hx : ∀ t, HasDerivAt x (fun j => ev (W.f j) (env (x t))) t)
-    (h0 : ev W.cert.V (env (x 0)) < W.cert.level) {t : ℝ} (ht : 0 ≤ t) (i : Fin W.n) :
-    x t i ^ 2 ≤ Real.exp (-(2 * W.cert.alpha) * t) * ev W.cert.V (env (x 0)) / W.cert.eps :=
-  W.valid.sq_le hx h0 ht i
-
-/-- When `α > 0`, every such motion goes to `0`. -/
-theorem VerifiedSOSRegion.tendsto_zero (W : VerifiedSOSRegion) (ha : 0 < W.cert.alpha)
-    {x : ℝ → Fin W.n → ℝ} (hx : ∀ t, HasDerivAt x (fun j => ev (W.f j) (env (x t))) t)
-    (h0 : ev W.cert.V (env (x 0)) < W.cert.level) (i : Fin W.n) :
-    Filter.Tendsto (fun t => x t i) Filter.atTop (nhds 0) :=
-  W.valid.tendsto_zero ha hx h0 i
 
 section Parse
 
 /-- A monomial as text: `x0^2·x1`, or `1`. -/
-def monoText (e : List ℕ) : String :=
+def monoText (e : List Nat) : String :=
   let parts := (e.zipIdx.filter (·.1 ≠ 0)).map fun (k, i) =>
     if k = 1 then s!"x{i}" else s!"x{i}^{k}"
   if parts.isEmpty then "1" else "·".intercalate parts
 
 /-- The first monomial whose coefficients differ in `p` and `q`, with both coefficients. -/
-def polyMismatch (p q : MvPoly) : Option (List ℕ × ℚ × ℚ) :=
+def polyMismatch (p q : MvPoly) : Option (List Nat × Rat × Rat) :=
   ((keys p ++ keys q).find? fun e => coeff p e != coeff q e).map
     fun e => (e, coeff p e, coeff q e)
 
@@ -197,12 +168,12 @@ def parsePoly (a : Array PolyTermLit) : Except String MvPoly := do
 
 /-- The shared diagnostics of a Gram form `name`: no negative entry of `D`, and `p` equal to
 `zᵀ·L·diag(D)·Lᵀ·z` coefficient by coefficient; `what` says what a mismatch means. -/
-def checkGram {m : ℕ} (name lhs what : String) (p : MvPoly) (z : Fin m → List ℕ)
-    (L : Matrix (Fin m) (Fin m) ℚ) (D : Fin m → ℚ) : Except String Unit := do
+def checkGram {m : Nat} (name lhs what : String) (p : MvPoly) (z : Fin m → List Nat)
+    (L : Fin m → Fin m → Rat) (D : Fin m → Rat) : Except String Unit := do
   if let some i := (List.finRange m).find? (fun i => decide (D i < 0)) then
     throw s!"D{name}[{i}] = {D i} is negative: Gram matrix Q{name} is not shown positive \
       semidefinite, so {what} is not proved"
-  if let some (e, a, b) := polyMismatch p (gram z (L * diagonal D * Lᵀ)) then
+  if let some (e, a, b) := polyMismatch p (gramQ z (MatQ.ldl L D)) then
     throw s!"{lhs} ≠ z{name}ᵀ·Q{name}·z{name}: the coefficient of {monoText e} is {a} on the \
       left and {b} on the right ({what} is not proved)"
 
@@ -223,11 +194,11 @@ def verifySOSLyapunov (c : SOSLyapunovLit) : Except String VerifiedSOSLyapunov :
   let fs ← c.f.toList.mapM parsePoly
   let V ← parsePoly c.V
   let f : Fin n → MvPoly := fun j => fs.getD j.val []
-  let mat {r : ℕ} (x : Array (Array RatLit)) : Matrix (Fin r) (Fin r) ℚ :=
+  let mat {r : Nat} (x : Array (Array RatLit)) : Fin r → Fin r → Rat :=
     fun i j => entry x i j
-  let vec {r : ℕ} (x : Array RatLit) : Fin r → ℚ := fun i => vecEntry x i
-  let zs {r : ℕ} (x : Array (Array Nat)) : Fin r → List ℕ := fun i => (x.getD i #[]).toList
-  let cert : SOSLyapunovCert n m₁ m₂ :=
+  let vec {r : Nat} (x : Array RatLit) : Fin r → Rat := fun i => vecEntry x i
+  let zs {r : Nat} (x : Array (Array Nat)) : Fin r → List Nat := fun i => (x.getD i #[]).toList
+  let cert : SOSLyapunovCertQ n m₁ m₂ :=
     { V := V, eps := c.epsilon.toRat, alpha := c.alpha.toRat, z₁ := zs c.z1, L₁ := mat c.L1,
       D₁ := vec c.D1, z₂ := zs c.z2, L₂ := mat c.L2, D₂ := vec c.D2 }
   -- specific diagnostics first
@@ -239,11 +210,11 @@ def verifySOSLyapunov (c : SOSLyapunovLit) : Except String VerifiedSOSLyapunov :
   if let some i := (List.finRange m₂).find? (fun i => decide (cert.D₂ i < 0)) then
     throw s!"D2[{i}] = {cert.D₂ i} is negative: the second Gram matrix is not shown positive \
       semidefinite, so the decay of V is not proved"
-  let G₁ := gram cert.z₁ (cert.L₁ * diagonal cert.D₁ * cert.L₁ᵀ)
+  let G₁ := gramQ cert.z₁ (MatQ.ldl cert.L₁ cert.D₁)
   if let some (e, a, b) := polyMismatch cert.lowerPoly G₁ then
     throw s!"V − epsilon·|x|² ≠ z1ᵀ·Q1·z1: the coefficient of {monoText e} is {a} on the \
       left and {b} on the right (V, epsilon or the first Gram form is wrong)"
-  let G₂ := gram cert.z₂ (cert.L₂ * diagonal cert.D₂ * cert.L₂ᵀ)
+  let G₂ := gramQ cert.z₂ (MatQ.ldl cert.L₂ cert.D₂)
   if let some (e, a, b) := polyMismatch (cert.decayPoly f) G₂ then
     throw s!"−∇V·f − 2·alpha·V ≠ z2ᵀ·Q2·z2: the coefficient of {monoText e} is {a} on the \
       left and {b} on the right (V does not decay at rate 2·alpha = {2 * cert.alpha} along \
@@ -278,11 +249,11 @@ def verifySOSRegion (c : SOSRegionLit) : Except String VerifiedSOSRegion := do
   let fs ← c.f.toList.mapM parsePoly
   let V ← parsePoly c.V
   let f : Fin n → MvPoly := fun j => fs.getD j.val []
-  let mat {r : ℕ} (x : Array (Array RatLit)) : Matrix (Fin r) (Fin r) ℚ :=
+  let mat {r : Nat} (x : Array (Array RatLit)) : Fin r → Fin r → Rat :=
     fun i j => entry x i j
-  let vec {r : ℕ} (x : Array RatLit) : Fin r → ℚ := fun i => vecEntry x i
-  let zs {r : ℕ} (x : Array (Array Nat)) : Fin r → List ℕ := fun i => (x.getD i #[]).toList
-  let cert : SOSRegionCert n m₁ m₂ m₃ :=
+  let vec {r : Nat} (x : Array RatLit) : Fin r → Rat := fun i => vecEntry x i
+  let zs {r : Nat} (x : Array (Array Nat)) : Fin r → List Nat := fun i => (x.getD i #[]).toList
+  let cert : SOSRegionCertQ n m₁ m₂ m₃ :=
     { V := V, eps := c.epsilon.toRat, alpha := c.alpha.toRat, level := c.level.toRat,
       z₁ := zs c.z1, L₁ := mat c.L1, D₁ := vec c.D1, z₂ := zs c.z2, L₂ := mat c.L2,
       D₂ := vec c.D2, z₃ := zs c.z3, L₃ := mat c.L3, D₃ := vec c.D3 }

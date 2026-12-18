@@ -9,6 +9,8 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.Linarith
+public import Englib.Core.Linear.Program.Defs
+public import Englib.Core.MatQ
 
 /-!
 # Linear programs: certificates of optimality
@@ -102,6 +104,22 @@ theorem optimal {A : Matrix m n F} {b : m → F} {c : n → F} {x : n → F} {y 
     c ⬝ᵥ x ≤ c ⬝ᵥ x' := by
   have := weak_duality hx' hy
   linarith
+
+section Bridges
+
+variable {m n : ℕ}
+
+/-- The checker's `FeasibleQ` (over `ℚ`, in `Defs`, written by hand) is `Feasible`. -/
+theorem feasibleQ_iff {A : Fin m → Fin n → ℚ} {b : Fin m → ℚ} {x : Fin n → ℚ} :
+    FeasibleQ A b x ↔ Feasible (MatQ.asMat A) b x := by
+  simp only [FeasibleQ, Feasible, MatQ.mulVec_eq]
+
+/-- The checker's `DualFeasibleQ` (over `ℚ`, in `Defs`, written by hand) is `DualFeasible`. -/
+theorem dualFeasibleQ_iff {A : Fin m → Fin n → ℚ} {c : Fin n → ℚ} {y : Fin m → ℚ} :
+    DualFeasibleQ A c y ↔ DualFeasible (MatQ.asMat A) c y := by
+  simp only [DualFeasibleQ, DualFeasible, MatQ.mulVec_eq, MatQ.transpose_eq, mulVec_transpose]
+
+end Bridges
 
 end LinearProgram
 

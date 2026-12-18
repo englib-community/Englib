@@ -20,9 +20,9 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 28 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 27 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 27 |
-| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 56 |
+| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 58 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 23 |
-| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 52 |
+| 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 58 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 29 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 43 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 48 |
@@ -32,7 +32,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4014 Manufacturing engineering | `Englib/Manufacturing/` | 14 of 14 | 33 |
 | 4015 Maritime engineering | `Englib/Maritime/` | 6 of 6 | 25 |
 | 4016 Materials engineering | `Englib/Materials/` | 12 of 12 | 24 |
-| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 38 |
+| 4017 Mechanical engineering | `Englib/Mechanical/` | 9 of 9 | 40 |
 | 4018 Nanotechnology | `Englib/Nanotechnology/` | 11 of 11 | 24 |
 | 4019 Resources engineering and extractive metallurgy | `Englib/Resources/` | 9 of 9 | 47 |
 | 4099 Other engineering | `Englib/OtherEngineering/` | 4 of 4 | 28 |
@@ -112,10 +112,10 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400507 Fire safety engineering | `Civil.Fire.SteelHeating` |
 | 400508 Infrastructure engineering and asset management | `Civil.Asset.Depreciation` |
 | 400509 Structural dynamics | `Civil.Dynamics.Spectrum` |
-| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Cable.Cable.Defs`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Space`, `Civil.Frame.Space.Defs`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Boundary`, `Civil.Truss.Boundary.Defs`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Equilibrium.Defs`, `Civil.Truss.Mesh`, `Civil.Truss.Mesh.Defs`, `Civil.Truss.Statics`, `Civil.Truss.Strength`, `Civil.Truss.Strength.Defs` |
+| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Cable.Cable.Defs`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Space`, `Civil.Frame.Space.Defs`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Assembly.Defs`, `Civil.Truss.Boundary`, `Civil.Truss.Boundary.Defs`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Equilibrium.Defs`, `Civil.Truss.Mesh`, `Civil.Truss.Mesh.Defs`, `Civil.Truss.Statics`, `Civil.Truss.Strength`, `Civil.Truss.Strength.Defs` |
 | 400511 Timber engineering | `Civil.Timber.Joist`, `Civil.Timber.Joist.Defs` |
 | 400512 Transport engineering | `Civil.Traffic.Flow` |
-| 400513 Water resources engineering | `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydraulic.HeadLossLaw.Defs`, `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydrology.Reservoir` |
+| 400513 Water resources engineering | `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydraulic.HeadLossLaw.Defs`, `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydraulic.PipeNetwork.Defs`, `Civil.Hydrology.Reservoir` |
 | 400599 Civil engineering not elsewhere classified | `Civil.Pavement` |
 
 ## 4006 Communications engineering
@@ -140,7 +140,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400702 Automation engineering | `Control.Interlock` |
 | 400703 Autonomous vehicle systems | `Control.PurePursuit` |
 | 400704 Biomechatronics | `Control.Myoelectric` |
-| 400705 Control engineering | `Control.Adaptive`, `Control.Contraction`, `Control.Delay`, `Control.Drift`, `Control.Drift.Defs`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.FeedbackLinearization.Defs`, `Control.FixedPoint`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HInfinity.Defs`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.Continuous.Defs`, `Control.InvariantEllipsoid.Defs`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.DwellTime.Defs`, `Control.InvariantEllipsoid.Switched`, `Control.InvariantEllipsoid.Switched.Defs`, `Control.Kalman`, `Control.LQR`, `Control.LQR.Defs`, `Control.PID`, `Control.PID.Defs`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.Passivity.Continuous.Defs`, `Control.Passivity.Defs`, `Control.ResponseTime`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Defs`, `Control.Sector.Popov`, `Control.Servo`, `Control.SlidingMode`, `Control.SlidingMode.Defs`, `Control.SmallGain` |
+| 400705 Control engineering | `Control.Adaptive`, `Control.Contraction`, `Control.Delay`, `Control.Drift`, `Control.Drift.Defs`, `Control.Feedback`, `Control.FeedbackLinearization`, `Control.FeedbackLinearization.Defs`, `Control.FixedPoint`, `Control.FixedPoint.Defs`, `Control.HInfinity`, `Control.HInfinity.Continuous`, `Control.HInfinity.Continuous.Defs`, `Control.HInfinity.Defs`, `Control.HTwo`, `Control.HTwo.Continuous`, `Control.HTwo.Defs`, `Control.InvariantEllipsoid`, `Control.InvariantEllipsoid.Continuous`, `Control.InvariantEllipsoid.Continuous.Defs`, `Control.InvariantEllipsoid.Defs`, `Control.InvariantEllipsoid.DwellTime`, `Control.InvariantEllipsoid.DwellTime.Defs`, `Control.InvariantEllipsoid.Switched`, `Control.InvariantEllipsoid.Switched.Defs`, `Control.Kalman`, `Control.LQR`, `Control.LQR.Defs`, `Control.PID`, `Control.PID.Defs`, `Control.Passivity`, `Control.Passivity.Continuous`, `Control.Passivity.Continuous.Defs`, `Control.Passivity.Defs`, `Control.ResponseTime`, `Control.ResponseTime.Defs`, `Control.Sector`, `Control.Sector.Continuous`, `Control.Sector.Continuous.Defs`, `Control.Sector.Defs`, `Control.Sector.Popov`, `Control.Sector.Popov.Defs`, `Control.Servo`, `Control.SlidingMode`, `Control.SlidingMode.Defs`, `Control.SmallGain` |
 | 400706 Field robotics | `Control.DiffDrive` |
 | 400707 Manufacturing robotics | `Control.MotionProfile`, `Control.MotionProfile.Defs` |
 | 400708 Mechatronics hardware design and architecture | `Control.GearRatio` |
@@ -289,7 +289,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | Field | Models |
 |---|---|
 | 401701 Acoustics and noise control (excl. architectural acoustics) | `Mechanical.Acoustics`, `Mechanical.NoiseExposure`, `Mechanical.NoiseExposure.Defs` |
-| 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Forced.Defs`, `Mechanical.Vibration.Linear` |
+| 401702 Dynamics, vibration and vibration control | `Mechanical.Vibration.Decay`, `Mechanical.Vibration.Decay.Defs`, `Mechanical.Vibration.Forced`, `Mechanical.Vibration.Forced.Defs`, `Mechanical.Vibration.Linear`, `Mechanical.Vibration.Linear.Defs` |
 | 401703 Energy generation, conversion and storage (excl. chemical and electrical) | `Mechanical.Thermal.Engine`, `Mechanical.Thermal.Rankine`, `Mechanical.Thermal.Rankine.Defs`, `Mechanical.Thermal.Refrigeration`, `Mechanical.Wind.Betz` |
 | 401704 Mechanical engineering asset management | `Mechanical.Asset` |
 | 401705 Microelectromechanical systems (MEMS) | `Mechanical.MEMS` |

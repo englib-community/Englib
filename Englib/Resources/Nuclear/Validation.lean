@@ -71,6 +71,10 @@ theorem Benchmark.error_le (b : Benchmark) {k : ℝ} (h : |(b.measured : ℝ) - 
 /-- Largest bound over the benchmarks (`0` without any). -/
 def worstBias (l : List Benchmark) : ℚ := l.foldr (fun b m => max b.bound m) 0
 
+/-- The checker's `worstBiasQ` (over `ℚ`, in `Defs`) is `worstBias`. -/
+theorem worstBiasQ_eq (l : List Benchmark) : worstBiasQ l = worstBias l := by
+  simp only [worstBiasQ, worstBias, Benchmark.boundQ_eq]
+
 /-- Every benchmark is within the worst bias. -/
 theorem le_worstBias {l : List Benchmark} {b : Benchmark} (h : b ∈ l) :
     b.bound ≤ worstBias l := by

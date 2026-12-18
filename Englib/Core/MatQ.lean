@@ -17,7 +17,7 @@ public import Mathlib.Data.Matrix.Block
 Each operation of `Englib.Core.MatQ.Defs`, which the checker runs, is the same as Mathlib's on
 `Matrix ι κ ℚ`, so what a checker computes is what a model stated with Mathlib means. It holds
 for index types whose list of elements has each element once (`MatQ.LawfulEnum`): `Fin n`,
-`Unit` and the sums `α ⊕ β` of such types.
+`Unit`, and the sums `α ⊕ β` and products `α × β` of such types.
 
 ## Main statements
 
@@ -32,7 +32,7 @@ for index types whose list of elements has each element once (`MatQ.LawfulEnum`)
 ## Summary
 
 - Contents: matrices over `Rat` that the checker runs without Mathlib (products, transposes,
-  blocks, `LDLᵀ` certificates), indexed by `Fin n` and sums of index types
+  blocks, `LDLᵀ` certificates), indexed by `Fin n` and sums and products of index types
 - Results: every operation is Mathlib's on `Matrix`
 -/
 
@@ -44,7 +44,8 @@ namespace MatQ
 
 open Matrix
 
-instance : LawfulEnum Unit := ⟨List.nodup_singleton _, fun _ => List.mem_singleton_self _⟩
+instance : LawfulEnum Unit :=
+  ⟨List.nodup_singleton _, fun _ => List.mem_singleton_self _, fun _ => rfl⟩
 
 instance {α β : Type} [Enum α] [Enum β] [LawfulEnum α] [LawfulEnum β] :
     LawfulEnum (α ⊕ β) where
@@ -55,6 +56,52 @@ instance {α β : Type} [Enum α] [Enum β] [LawfulEnum α] [LawfulEnum β] :
     simp
   complete := by
     rintro (a | b) <;> simp [Enum.elems, LawfulEnum.complete]
+  pos_spec := by
+    rintro (a | b)
+    · have h := LawfulEnum.pos_spec a
+      have hl : Enum.pos a < (Enum.elems : List α).length := by
+        by_contra hc; rw [List.getElem?_eq_none (by omega)] at h; exact absurd h (by simp)
+      simp only [Enum.elems, Enum.pos, Sum.elim_inl]
+      rw [List.getElem?_append_left (by simpa using hl), List.getElem?_map, h]; rfl
+    · have h := LawfulEnum.pos_spec b
+      simp only [Enum.elems, Enum.pos, Sum.elim_inr]
+      rw [List.getElem?_append_right (by simp), List.getElem?_map]
+      simp [h]
+
+/-- In `l₁.flatMap fun a => l₂.map (a, ·)`, the pair `(l₁[p], l₂[q])` is at `p · |l₂| + q`. -/
+private lemma getElem?_flatMap_pairs {α β : Type} (l₁ : List α) (l₂ : List β) {p q : ℕ} {a : α}
+    {b : β} (ha : l₁[p]? = some a) (hb : l₂[q]? = some b) :
+    (l₁.flatMap fun a => l₂.map (a, ·))[p * l₂.length + q]? = some (a, b) := by
+  have hq : q < l₂.length := by
+    by_contra hc; rw [List.getElem?_eq_none (by omega)] at hb; exact absurd hb (by simp)
+  induction l₁ generalizing p with
+  | nil => simp at ha
+  | cons x xs ih =>
+    rw [List.flatMap_cons]
+    cases p with
+    | zero =>
+      simp only [List.getElem?_cons_zero, Option.some.injEq] at ha
+      subst ha
+      rw [Nat.zero_mul, Nat.zero_add, List.getElem?_append_left (by simpa using hq),
+        List.getElem?_map, hb]; rfl
+    | succ p =>
+      simp only [List.getElem?_cons_succ] at ha
+      rw [List.getElem?_append_right (by simp; nlinarith), List.length_map]
+      rw [show (p + 1) * l₂.length + q - l₂.length = p * l₂.length + q by
+        rw [Nat.succ_mul]; omega]
+      exact ih ha
+
+instance {α β : Type} [Enum α] [Enum β] [LawfulEnum α] [LawfulEnum β] :
+    LawfulEnum (α × β) where
+  nodup := by
+    simp only [Enum.elems]
+    exact (LawfulEnum.nodup (ι := α)).product (LawfulEnum.nodup (ι := β))
+  complete := by
+    rintro ⟨a, b⟩
+    simp [Enum.elems, LawfulEnum.complete]
+  pos_spec := by
+    rintro ⟨a, b⟩
+    exact getElem?_flatMap_pairs _ _ (LawfulEnum.pos_spec a) (LawfulEnum.pos_spec b)
 
 variable {ι κ μ : Type}
 
@@ -128,9 +175,13 @@ theorem quad_eq [Enum ι] [LawfulEnum ι] [Fintype ι] (P : ι → ι → ℚ)
   simp only [quad, quadForm, dot_eq, mulVec_eq]
 
 /-- **A stored matrix is the matrix.** -/
-theorem memo_eq {m n : ℕ} (A : Fin m → Fin n → ℚ) : memo A = A := by
+theorem memo_eq [Enum ι] [Enum κ] [LawfulEnum ι] [LawfulEnum κ] (A : ι → κ → ℚ) :
+    memo A = A := by
   funext i j
-  simp [memo]
+  have hi := LawfulEnum.pos_spec i
+  have hj := LawfulEnum.pos_spec j
+  simp only [memo, Array.getD_eq_getD_getElem?, List.getElem?_toArray, Array.getElem?_map, hi,
+    hj, Option.map_some, Option.getD_some, List.toArray]
 
 /-- **`Same` is equality.** -/
 theorem same_iff [Enum ι] [Enum κ] [LawfulEnum ι] [LawfulEnum κ]
@@ -138,6 +189,17 @@ theorem same_iff [Enum ι] [Enum κ] [LawfulEnum ι] [LawfulEnum κ]
   ⟨fun h => funext fun i => funext fun j =>
     h i (LawfulEnum.complete i) j (LawfulEnum.complete j),
    fun h _ _ _ _ => by rw [h]⟩
+
+/-- **Counting over the list is counting over the type**: the elements where `p` holds. -/
+theorem card_filter_eq_countP [Enum ι] [LawfulEnum ι] [Fintype ι]
+    (p : ι → Prop) [DecidablePred p] :
+    (Finset.univ.filter p).card = (Enum.elems : List ι).countP fun i => decide (p i) := by
+  classical
+  have h : Finset.univ.filter p =
+      ((Enum.elems : List ι).filter fun i => decide (p i)).toFinset := by
+    ext i
+    simp [LawfulEnum.complete i]
+  rw [h, List.toFinset_card_of_nodup (LawfulEnum.nodup.filter _), List.countP_eq_length_filter]
 
 /-- **`Nonneg` is about every entry.** -/
 theorem nonneg_iff [Enum ι] [LawfulEnum ι] {d : ι → ℚ} : Nonneg d ↔ ∀ i, 0 ≤ d i :=

@@ -62,6 +62,10 @@ namespace Nuclear
 /-- Bound of the code error on this benchmark. Over `Rat`, the model's `bound` (`boundQ_eq`). -/
 def Benchmark.boundQ (b : Benchmark) : Rat := (b.calculated - b.measured).abs + b.uncertainty
 
+/-- Largest bound over the benchmarks (`0` without any). Over `Rat`, the model's `worstBias`
+(`worstBiasQ_eq`). -/
+def worstBiasQ (l : List Benchmark) : Rat := l.foldr (fun b m => max b.boundQ m) 0
+
 end Nuclear
 
 end Englib

@@ -24,33 +24,33 @@ open MatQ
 
 /-- A common Lyapunov certificate for the modes `A_m` over `Rat`:
 `StateSpace.SwitchedLyapunovCert` (`SwitchedLyapunovCertQ.toCert`). -/
-structure SwitchedLyapunovCertQ (m n : Nat) where
+structure SwitchedLyapunovCertQ (m : Nat) (ι : Type) where
   /-- The Lyapunov matrix, shared by every mode; `V(x) = xᵀ P x`. -/
-  P : Fin n → Fin n → Rat
+  P : ι → ι → Rat
   /-- Lower bound: `V(x) ≥ ε ‖x‖²`. -/
   eps : Rat
   /-- Contraction rate for every mode: `V(A_m x) ≤ ρ V(x)`. -/
   rho : Rat
   /-- Factor of `P − ε I`. -/
-  L₁ : Fin n → Fin n → Rat
+  L₁ : ι → ι → Rat
   /-- Diagonal for `P − ε I`. -/
-  D₁ : Fin n → Rat
+  D₁ : ι → Rat
   /-- For each mode, a factor of `ρ P − A_mᵀ P A_m`. -/
-  L₂ : Fin m → Fin n → Fin n → Rat
+  L₂ : Fin m → ι → ι → Rat
   /-- For each mode, the diagonal for `ρ P − A_mᵀ P A_m`. -/
-  D₂ : Fin m → Fin n → Rat
+  D₂ : Fin m → ι → Rat
 
 namespace SwitchedLyapunovCertQ
 
-variable {m n : Nat}
+variable {m : Nat} {ι : Type} [Enum ι] [DecidableEq ι]
 
 /-- Validity of a common Lyapunov certificate for the modes `A`:
 `StateSpace.SwitchedLyapunovCert.Valid` (`SwitchedLyapunovCertQ.valid_iff`). -/
-def Valid (A : Fin m → Fin n → Fin n → Rat) (c : SwitchedLyapunovCertQ m n) : Prop :=
+def Valid (A : Fin m → ι → ι → Rat) (c : SwitchedLyapunovCertQ m ι) : Prop :=
   0 < c.eps ∧ 0 ≤ c.rho ∧ c.rho < 1 ∧ PSDCert (sub c.P (smul c.eps one)) c.L₁ c.D₁ ∧
     ∀ k : Fin m, PSDCert (LyapunovCertQ.decayMatrix (A k) c.P c.rho) (c.L₂ k) (c.D₂ k)
 
-instance (A : Fin m → Fin n → Fin n → Rat) (c : SwitchedLyapunovCertQ m n) :
+instance (A : Fin m → ι → ι → Rat) (c : SwitchedLyapunovCertQ m ι) :
     Decidable (c.Valid A) := by
   unfold Valid; infer_instance
 

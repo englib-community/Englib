@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Control.InvariantEllipsoid
-public import Englib.Control.FixedPoint
+public import Englib.Control.FixedPoint.Defs
 
 /-!
 # Fixed-point controller certificates (JSON)
@@ -53,7 +53,7 @@ certificate, JSON, fixed point, overflow, digital controller
 
 @[expose] public section
 
-open Englib.Run Matrix Finset
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -106,107 +106,57 @@ structure FixedPointLit where
   deriving FromJson, ToJson, Repr
 
 /-- The largest value of a signed integer of `bits` bits: `2^(bits − 1) − 1`. -/
-def intMax (bits : ℕ) : ℚ := 2 ^ (bits - 1) - 1
+def intMax (bits : Nat) : Rat := 2 ^ (bits - 1) - 1
 
 /-- A verified fixed-point controller certificate. -/
 structure VerifiedFixedPoint where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of commands. -/
-  m : ℕ
+  m : Nat
   /-- Plant state matrix. -/
-  A : Matrix (Fin n) (Fin n) ℚ
+  A : Fin n → Fin n → Rat
   /-- Plant input matrix. -/
-  B : Matrix (Fin n) (Fin m) ℚ
-  /-- The controller. -/
-  F : FixedPoint.Controller (Fin n) (Fin m) ℚ
+  B : Fin n → Fin m → Rat
+  /-- The controller's integer gains. -/
+  gain : Fin m → Fin n → Int
+  /-- The scale of the command: `u_i ≈ scale * acc_i`. -/
+  scale : Rat
+  /-- The step of each reading: `x_j ≈ step j * y_j`. -/
+  step : Fin n → Rat
+  /-- Bound on the error of each reading. -/
+  measErr : Fin n → Rat
+  /-- Bound on the error of each command. -/
+  cmdErr : Rat
   /-- Bound on each state. -/
-  X : Fin n → ℚ
+  X : Fin n → Rat
   /-- Width of the readings. -/
-  measBits : ℕ
+  measBits : Nat
   /-- Width of the accumulators. -/
-  accBits : ℕ
+  accBits : Nat
   /-- The ellipsoid, with one limit per state. -/
-  cert : StateSpace.InvariantEllipsoidCert (Fin n) (Fin m) (Fin n) ℚ
+  cert : InvariantEllipsoidCertQ n m n
   /-- **Proof** that it is valid for the exact loop. -/
-  valid : cert.Valid (FixedPoint.loop A B F)
+  valid : cert.Valid (FixedPoint.loopQ A B (FixedPoint.gainQ' gain scale step))
   /-- **Proof** that `μ` covers the error of the commands. -/
-  hmu : ∑ i, F.errBound i ^ 2 ≤ cert.mu
+  hmu : (List.ofFn fun i =>
+    FixedPoint.errBoundQ (FixedPoint.gainQ' gain scale step) measErr cmdErr i ^ 2).sum ≤ cert.mu
   /-- **Proof** that no step is zero. -/
-  hs : ∀ j, F.step j ≠ 0
+  hs : ∀ j, step j ≠ 0
   /-- **Proof** that limit `j` is state `j`. -/
-  hH : ∀ j, cert.H j = Pi.single j 1
+  hH : ∀ j, cert.H j = fun i => if i = j then 1 else 0
   /-- **Proof** that its bound is `X_j²`. -/
   hb : ∀ j, cert.b2 j = X j ^ 2
   /-- **Proof** that the bounds are nonnegative. -/
   hX : ∀ j, 0 ≤ X j
   /-- **Proof** that every reading fits. -/
-  hmeas : ∀ j, (X j + F.measErr j) / |F.step j| ≤ intMax measBits
+  hmeas : ∀ j, (X j + measErr j) / (step j).abs ≤ intMax measBits
   /-- **Proof** that every accumulator fits. -/
-  hacc : ∀ i, ∑ j, |(F.gain i j : ℚ)| * ((X j + F.measErr j) / |F.step j|) ≤ intMax accBits
-
-/-- The controller read in `ℝ`. -/
-def VerifiedFixedPoint.Fr (V : VerifiedFixedPoint) : FixedPoint.Controller (Fin V.n) (Fin V.m) ℝ :=
-  ⟨V.F.gain, V.F.scale, fun j => V.F.step j, fun j => V.F.measErr j, V.F.cmdErr⟩
-
-/-- **Safe at every step**: for every real motion `x[k+1] = A x[k] + B u[k]` that starts in the
-ellipsoid, with every command computed by the controller within its error bounds from integer
-readings `y[k]`: at every step `k`, each state is within its bound, each reading fits in a
-signed integer of `measBits` bits and each accumulator in one of `accBits` bits. -/
-theorem VerifiedFixedPoint.safe (V : VerifiedFixedPoint) {x : ℕ → Fin V.n → ℝ}
-    {y : ℕ → Fin V.n → ℤ} {u : ℕ → Fin V.m → ℝ}
-    (hx : ∀ k, x (k + 1) = V.A.map (Rat.cast : ℚ → ℝ) *ᵥ x k + V.B.map Rat.cast *ᵥ u k)
-    (hu : ∀ k, V.Fr.Computes (x k) (y k) (u k))
-    (h0 : quadForm (V.cert.P.map (Rat.cast : ℚ → ℝ)) (x 0) ≤ 1) (k : ℕ) :
-    (∀ j, |x k j| ≤ V.X j) ∧ (∀ j, |(y k j : ℝ)| ≤ intMax V.measBits) ∧
-      ∀ i, |(V.Fr.acc (y k) i : ℝ)| ≤ intMax V.accBits := by
-  have eL : FixedPoint.loop (V.A.map Rat.cast) (V.B.map Rat.cast) V.Fr =
-      StateSpace.InvariantEllipsoidCert.mapSys ℝ (FixedPoint.loop V.A V.B V.F) := by
-    simp only [FixedPoint.loop, StateSpace.InvariantEllipsoidCert.mapSys, Matrix.map_zero,
-      Rat.cast_zero, StateSpace.mk.injEq, and_true]
-    ext a b
-    simp [Matrix.mul_apply, FixedPoint.Controller.gainQ, Fr]
-  have hv := V.valid.map_rat (L := ℝ)
-  rw [← eL] at hv
-  have hmu : ∑ i, V.Fr.errBound i ^ 2 ≤ (V.cert.mapRat ℝ).mu := by
-    have := V.hmu
-    have e : ∑ i, V.Fr.errBound i ^ 2 = ((∑ i, V.F.errBound i ^ 2 : ℚ) : ℝ) := by
-      simp [FixedPoint.Controller.errBound, FixedPoint.Controller.gainQ, Fr]
-    rw [e]
-    simpa [StateSpace.InvariantEllipsoidCert.mapRat] using (by exact_mod_cast this :
-      ((∑ i, V.F.errBound i ^ 2 : ℚ) : ℝ) ≤ (V.cert.mu : ℝ))
-  have hs : ∀ j, V.Fr.step j ≠ 0 := fun j => by simpa [Fr] using V.hs j
-  have hxk : ∀ j, |x k j| ≤ V.X j := fun j => by
-    have h := FixedPoint.limit_le hv hmu hs hx hu
-      (by simpa [StateSpace.InvariantEllipsoidCert.mapRat] using h0) j k
-    have hH : (V.cert.mapRat ℝ).H j = Pi.single j 1 := by
-      ext i
-      simp only [StateSpace.InvariantEllipsoidCert.mapRat, V.hH j]
-      by_cases hij : i = j
-      · subst hij; simp
-      · simp [hij]
-    rw [hH] at h
-    have hb : (V.cert.mapRat ℝ).b2 j = (V.X j : ℝ) ^ 2 := by
-      simp [StateSpace.InvariantEllipsoidCert.mapRat, V.hb j]
-    rw [hb] at h
-    exact FixedPoint.abs_le_of_single_sq_le (by exact_mod_cast V.hX j) h
-  refine ⟨hxk, fun j => ?_, fun i => ?_⟩
-  · refine (FixedPoint.Controller.reading_le hs (hu k) (X := fun j => (V.X j : ℝ)) hxk j).trans ?_
-    have := V.hmeas j
-    have e : ((V.X j : ℝ) + V.Fr.measErr j) / |V.Fr.step j| =
-        (((V.X j + V.F.measErr j) / |V.F.step j| : ℚ) : ℝ) := by simp [Fr]
-    rw [e]
-    exact_mod_cast this
-  · refine (FixedPoint.Controller.acc_le hs (hu k) (X := fun j => (V.X j : ℝ)) hxk i).trans ?_
-    have := V.hacc i
-    have e : ∑ j, |(V.Fr.gain i j : ℝ)| * (((V.X j : ℝ) + V.Fr.measErr j) / |V.Fr.step j|) =
-        ((∑ j, |(V.F.gain i j : ℚ)| * ((V.X j + V.F.measErr j) / |V.F.step j|) : ℚ) : ℝ) := by
-      simp [Fr]
-    rw [e]
-    exact_mod_cast this
+  hacc : ∀ i, (List.ofFn fun j =>
+    ((gain i j : Rat)).abs * ((X j + measErr j) / (step j).abs)).sum ≤ intMax accBits
 
 /-- The largest contribution to accumulator `i`, for messages: its state and its bound. -/
-def fixedPointWorst {n : ℕ} (c : Fin n → ℚ) : Option (Fin n × ℚ) :=
+def fixedPointWorst {n : Nat} (c : Fin n → Rat) : Option (Fin n × Rat) :=
   (List.finRange n).foldl (fun b j => match b with
     | some (_, v) => if v < c j then some (j, c j) else b
     | none => some (j, c j)) none
@@ -236,25 +186,28 @@ def verifyFixedPoint (c : FixedPointLit) : Except String VerifiedFixedPoint := d
     checkVector s!"stateLimits[{j}].D" l.D (1 + n)
   unless 1 ≤ c.measurementBits ∧ 1 ≤ c.accumulatorBits do
     throw "measurementBits and accumulatorBits must be at least 1"
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : Fin r → Fin s → Rat :=
     fun i j => entry a i j
-  let A : Matrix (Fin n) (Fin n) ℚ := mat c.A
-  let B : Matrix (Fin n) (Fin m) ℚ := mat c.B
-  let F : FixedPoint.Controller (Fin n) (Fin m) ℚ :=
-    ⟨fun i j => (c.gain.getD i #[]).getD j 0, c.scale.toRat, fun j => vecEntry c.step j,
-      fun j => vecEntry c.measurementError j, c.commandError.toRat⟩
-  let X : Fin n → ℚ := fun j => vecEntry c.stateBound j
-  if let some j := (List.finRange n).find? (fun j => F.step j = 0) then
+  let A : Fin n → Fin n → Rat := mat c.A
+  let B : Fin n → Fin m → Rat := mat c.B
+  let gain : Fin m → Fin n → Int := fun i j => (c.gain.getD i #[]).getD j 0
+  let scale := c.scale.toRat
+  let step : Fin n → Rat := fun j => vecEntry c.step j
+  let measErr : Fin n → Rat := fun j => vecEntry c.measurementError j
+  let cmdErr := c.commandError.toRat
+  let Kq := FixedPoint.gainQ' gain scale step
+  let X : Fin n → Rat := fun j => vecEntry c.stateBound j
+  if let some j := (List.finRange n).find? (fun j => step j = 0) then
     throw s!"step[{j}] is zero: a reading needs a nonzero step"
-  if let some j := (List.finRange n).find? (fun j => F.measErr j < 0) then
-    throw s!"measurementError[{j}] = {F.measErr j} is negative"
-  unless 0 ≤ F.cmdErr do throw s!"commandError = {F.cmdErr} is negative"
+  if let some j := (List.finRange n).find? (fun j => measErr j < 0) then
+    throw s!"measurementError[{j}] = {measErr j} is negative"
+  unless 0 ≤ cmdErr do throw s!"commandError = {cmdErr} is negative"
   if let some j := (List.finRange n).find? (fun j => X j ≤ 0) then
     throw s!"stateBound[{j}] = {X j} must be positive"
   let lam := c.lambda.toRat
   let kappa := c.kappa.toRat
   let mu := c.mu.toRat
-  let need := ∑ i, F.errBound i ^ 2
+  let need := (List.ofFn fun i => FixedPoint.errBoundQ Kq measErr cmdErr i ^ 2).sum
   unless need ≤ mu do
     throw s!"mu = {showShort mu} is below the squared error of the commands, \
       {showShort need} ≈ {ellipsoidApprox need}: the rounding can push the state by more \
@@ -264,58 +217,62 @@ def verifyFixedPoint (c : FixedPointLit) : Except String VerifiedFixedPoint := d
   unless lam + kappa * mu ≤ 1 do
     throw s!"lambda + kappa·mu = {showShort (lam + kappa * mu)} > 1: an error of the commands \
       as large as allowed could push the state out of the ellipsoid"
-  let G := FixedPoint.loop A B F
-  let P : Matrix (Fin n) (Fin n) ℚ := mat c.P
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
-  let LM : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℚ := fun i j => entry c.LM (idx i) (idx j)
-  let DM : Fin n ⊕ Fin m → ℚ := fun i => vecEntry c.DM (idx i)
+  let G := FixedPoint.loopQ A B Kq
+  let P : Fin n → Fin n → Rat := mat c.P
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
+  let LM : Fin n ⊕ Fin m → Fin n ⊕ Fin m → Rat := fun i j => entry c.LM (idx i) (idx j)
+  let DM : Fin n ⊕ Fin m → Rat := fun i => vecEntry c.DM (idx i)
   if let some i := (List.range (n + m)).find? (fun i => decide (vecEntry c.DM i < 0)) then
     throw s!"DM[{i}] is negative"
-  let M := StateSpace.invMatrix G P lam kappa
+  let M := InvariantEllipsoidCertQ.invMatrix G P lam kappa
   if let some d := ellipsoidDiagnostic M "lambda" then throw d
-  unless decide (M = LM * Matrix.diagonal DM * LMᵀ) do
+  unless decide (MatQ.Same M (MatQ.ldl LM DM)) do
     throw "the invariance matrix of P, lambda and kappa for the loop A + B·K_q ≠ \
       LM·diag(DM)·LMᵀ (P is not shown invariant: other gains, steps or scale than those the \
       ellipsoid was made for, or a wrong factorisation)"
-  let lidx : Unit ⊕ Fin n → ℕ := Sum.elim (fun _ => 0) (1 + ·.val)
-  let Lb : Fin n → Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℚ :=
+  let lidx : Unit ⊕ Fin n → Nat := Sum.elim (fun _ => 0) (1 + ·.val)
+  let Lb : Fin n → Unit ⊕ Fin n → Unit ⊕ Fin n → Rat :=
     fun j a b => entry (c.stateLimits.getD j default).L (lidx a) (lidx b)
-  let Db : Fin n → Unit ⊕ Fin n → ℚ := fun j a => vecEntry (c.stateLimits.getD j default).D (lidx a)
+  let Db : Fin n → Unit ⊕ Fin n → Rat := fun j a =>
+    vecEntry (c.stateLimits.getD j default).D (lidx a)
   for j in List.finRange n do
     let slots : List (Unit ⊕ Fin n) := .inl () :: (List.finRange n).map .inr
     if let some a := slots.find? (fun a => decide (Db j a < 0)) then
       throw s!"stateLimits[{j}].D[{lidx a}] is negative"
-    let N := StateSpace.limitMatrix P (Pi.single j 1) (X j ^ 2)
-    unless decide (N = Lb j * Matrix.diagonal (Db j) * (Lb j)ᵀ) do
-      let reach := match ellipsoidReach P (Pi.single j 1) with
+    let ej : Fin n → Rat := fun i => if i = j then 1 else 0
+    let N := InvariantEllipsoidCertQ.limitMatrix P ej (X j ^ 2)
+    unless decide (MatQ.Same N (MatQ.ldl (Lb j) (Db j))) do
+      let reach := match ellipsoidReach P ej with
         | some r => s!": the ellipsoid reaches x_{j}² = {showShort r} ≈ {ellipsoidApprox r}, \
             {if X j ^ 2 < r then "beyond" else "within"} stateBound² = {showShort (X j ^ 2)}"
         | none => ""
       throw s!"stateLimits[{j}]: [[X², eᵀ], [e, P]] ≠ L·diag(D)·Lᵀ{reach}"
-  let reading (j : Fin n) : ℚ := (X j + F.measErr j) / |F.step j|
+  let reading (j : Fin n) : Rat := (X j + measErr j) / (step j).abs
   if let some j := (List.finRange n).find? (fun j => intMax c.measurementBits < reading j) then
     throw s!"reading {j} can reach {showShort (reading j)} ≈ {ellipsoidApprox (reading j)} \
-      (state bound {showShort (X j)} over step {showShort (F.step j)}), beyond \
+      (state bound {showShort (X j)} over step {showShort (step j)}), beyond \
       {intMax c.measurementBits}, the largest signed integer of {c.measurementBits} bits: \
       it would overflow (use a coarser step or a wider type)"
-  let part (i : Fin m) (j : Fin n) : ℚ := |(F.gain i j : ℚ)| * reading j
-  if let some i := (List.finRange m).find? (fun i => intMax c.accumulatorBits < ∑ j, part i j)
+  let part (i : Fin m) (j : Fin n) : Rat := ((gain i j : Rat)).abs * reading j
+  let total (i : Fin m) : Rat := (List.ofFn (part i)).sum
+  if let some i := (List.finRange m).find? (fun i => intMax c.accumulatorBits < total i)
   then
     let worst := match fixedPointWorst (part i) with
-      | some (j, v) => s!"; the largest term is gain[{i}][{j}] = {F.gain i j} times reading \
+      | some (j, v) => s!"; the largest term is gain[{i}][{j}] = {gain i j} times reading \
           {j}, up to {showShort v}"
       | none => ""
-    throw s!"accumulator {i} can reach {showShort (∑ j, part i j)} ≈ \
-      {ellipsoidApprox (∑ j, part i j)}, beyond {intMax c.accumulatorBits}, the largest signed \
+    throw s!"accumulator {i} can reach {showShort (total i)} ≈ \
+      {ellipsoidApprox (total i)}, beyond {intMax c.accumulatorBits}, the largest signed \
       integer of {c.accumulatorBits} bits: it would overflow{worst} (use a wider accumulator, \
       or smaller gains with a larger scale)"
-  let cert : StateSpace.InvariantEllipsoidCert (Fin n) (Fin m) (Fin n) ℚ :=
-    ⟨P, lam, kappa, mu, LM, DM, fun j => Pi.single j 1, fun j => X j ^ 2, Lb, Db⟩
-  if h : cert.Valid G ∧ need ≤ cert.mu ∧ (∀ j, F.step j ≠ 0) ∧ (∀ j, 0 ≤ X j) ∧
+  let cert : InvariantEllipsoidCertQ n m n :=
+    ⟨P, lam, kappa, mu, LM, DM, fun j i => if i = j then 1 else 0, fun j => X j ^ 2, Lb, Db⟩
+  if h : cert.Valid G ∧ need ≤ cert.mu ∧ (∀ j, step j ≠ 0) ∧ (∀ j, 0 ≤ X j) ∧
       (∀ j, reading j ≤ intMax c.measurementBits) ∧
-      ∀ i, ∑ j, part i j ≤ intMax c.accumulatorBits then
-    pure ⟨n, m, A, B, F, X, c.measurementBits, c.accumulatorBits, cert, h.1, h.2.1, h.2.2.1,
-      fun _ => rfl, fun _ => rfl, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩
+      ∀ i, total i ≤ intMax c.accumulatorBits then
+    pure ⟨n, m, A, B, gain, scale, step, measErr, cmdErr, X, c.measurementBits,
+      c.accumulatorBits, cert, h.1, h.2.1, h.2.2.1, fun _ => rfl, fun _ => rfl, h.2.2.2.1,
+      h.2.2.2.2.1, h.2.2.2.2.2⟩
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyFixedPoint` it. -/

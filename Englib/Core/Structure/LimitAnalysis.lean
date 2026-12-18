@@ -9,6 +9,9 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.Linarith
+public import Englib.Core.Structure.LimitAnalysis.Defs
+public import Englib.Core.MatQ
+public import Englib.Core.Elementary.RatAbs
 
 /-!
 # Limit analysis: the bound theorems of plastic collapse
@@ -120,6 +123,24 @@ theorem Static.scale {A : Matrix d m F} {c : m → F} {p : d → F} {μ : F} {s 
     calc t * |s k| ≤ t * c k := mul_le_mul_of_nonneg_left (h.2 k) h0
       _ ≤ 1 * c k := mul_le_mul_of_nonneg_right h1 (hc k)
       _ = c k := one_mul _
+
+section Bridges
+
+variable {d' m' : ℕ}
+
+/-- The checker's `StaticQ` (over `ℚ`, in `Defs`, written by hand) is `Static`. -/
+theorem staticQ_iff {A : Fin d' → Fin m' → ℚ} {c : Fin m' → ℚ} {p : Fin d' → ℚ} {μ : ℚ}
+    {s : Fin m' → ℚ} : StaticQ A c p μ s ↔ Static (MatQ.asMat A) c p μ s := by
+  simp only [StaticQ, Static, MatQ.mulVec_eq, Rat.abs_eq_abs, funext_iff, Pi.smul_apply,
+    smul_eq_mul]
+
+/-- The checker's `dissipationQ` (over `ℚ`, in `Defs`, written by hand) is `dissipation`. -/
+theorem dissipationQ_eq (A : Fin d' → Fin m' → ℚ) (c : Fin m' → ℚ) (v : Fin d' → ℚ) :
+    dissipationQ A c v = dissipation (MatQ.asMat A) c v := by
+  simp only [dissipationQ, dissipation, MatQ.sum_eq, MatQ.mulVec_eq, MatQ.transpose_eq,
+    Rat.abs_eq_abs, mulVec_transpose]
+
+end Bridges
 
 end LimitAnalysis
 

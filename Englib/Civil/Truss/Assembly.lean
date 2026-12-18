@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Civil.Truss.Determinacy
+public import Englib.Civil.Truss.Assembly.Defs
+public import Englib.Core.MatQ
 
 /-!
 # Assembly sequences (Henneberg-type constructions)
@@ -46,7 +48,11 @@ Two ways to use it:
   every displacement that stretches no member is a combination of the modes.
 * `Boundary.eq_zero_of_assembly`, `Boundary.eq_zero_of_rigidBase`: no
   nonzero mechanism; hence `Boundary.loadCarrying_of_assembly`,
-  `Boundary.loadCarrying_of_rigidBase` over a field.
+  `Boundary.loadCarrying_of_rigidBase` over a field, and
+  `Boundary.loadCarrying_of_rigidBase_rows` with some of the support rows.
+* `Mesh.AssemblyQ.valid_iff`, `Mesh.RigidBaseQ.valid_iff`, `Boundary.isMechanismQ_iff`,
+  `Boundary.staticsQ_eq`, `Boundary.numRestraintsQ_eq`, `Mesh.elongationQ_eq`: the checker's
+  definitions over `ℚ` (`Englib.Civil.Truss.Assembly.Defs`) are the model's.
 
 ## Implementation notes
 
@@ -308,6 +314,124 @@ theorem loadCarrying_of_rigidBase {D : ℕ} {F : M.RigidBase D} (hF : F.Valid)
     (hL : L * B.supportMatrix F = 1) : B.LoadCarrying :=
   (B.loadCarrying_iff_no_mechanism).2 fun _ hu => B.eq_zero_of_rigidBase hF hA hL hu
 
+/-- **Assembly with a rigid base, some support rows**: as `loadCarrying_of_rigidBase`, with the
+left inverse `L` taken over a family `f` of restrained directions (any of them, in any order,
+repeats allowed) instead of all of them. -/
+theorem loadCarrying_of_rigidBase_rows {D : ℕ} {F : M.RigidBase D} (hF : F.Valid)
+    {A : M.Assembly} (hA : A.Valid F.Fixed) {ι : Type} [Fintype ι] (f : ι → B.RDOF)
+    {L : Matrix (Fin D) ι K} (hL : L * (B.supportMatrix F).submatrix f id = 1) :
+    B.LoadCarrying := by
+  refine (B.loadCarrying_iff_no_mechanism).2 fun u hu => ?_
+  obtain ⟨θ, hθ⟩ := hF.eq_combination hA hu.2
+  have hs : (B.supportMatrix F).submatrix f id *ᵥ θ = 0 := by
+    funext t
+    have := hu.1 _ _ (f t).2
+    rw [hθ] at this
+    simp only [supportMatrix, submatrix_apply, id, mulVec, dotProduct, Pi.zero_apply]
+    rw [← this]
+    exact Finset.sum_congr rfl fun a _ => mul_comm _ _
+  have h0 : θ = 0 := by
+    calc θ = (L * (B.supportMatrix F).submatrix f id) *ᵥ θ := by rw [hL, one_mulVec]
+      _ = 0 := by rw [← mulVec_mulVec, hs, mulVec_zero]
+  funext i k
+  simp [hθ, h0]
+
 end Boundary
+
+/-! ### The checker's definitions over `ℚ` (`Defs`) are the model's -/
+
+section Bridges
+
+variable {n d : ℕ} {M : Mesh n d ℚ}
+
+/-- The checker's `elongationQ` (over `ℚ`, in `Defs`) is `elongation`. -/
+theorem Mesh.elongationQ_eq (M : Mesh n d ℚ) (u : Fin n → Fin d → ℚ) (e : Edge n) :
+    M.elongationQ u e = M.elongation u e := by
+  simp only [Mesh.elongationQ, Mesh.elongation, List.sum_ofFn, Mesh.delta, Pi.sub_apply]
+
+namespace Mesh.AssemblyQ
+
+/-- The model's assembly sequence. -/
+def toAssembly (A : M.AssemblyQ) : M.Assembly := ⟨A.rank, A.cons, A.inv⟩
+
+/-- The checker's `row` is the model's. -/
+theorem row_eq (A : M.AssemblyQ) (v : Fin n) : A.toAssembly.row v = MatQ.asMat (A.row v) := by
+  funext i k
+  simp only [Assembly.row, row, toAssembly, MatQ.asMat]
+  cases A.cons v i <;> simp [Mesh.delta, Pi.single_apply]
+
+/-- The checker's `Admissible` is the model's. -/
+theorem admissible_iff (A : M.AssemblyQ) (fixed : Fin n → Fin d → Prop) (v : Fin n)
+    (c : Fin M.numElements ⊕ Fin d) :
+    A.Admissible fixed v c ↔ A.toAssembly.Admissible fixed v c := by
+  cases c <;> rfl
+
+/-- **The checker's `Valid` is the model's.** -/
+theorem valid_iff (A : M.AssemblyQ) {fixed : Fin n → Fin d → Prop} :
+    A.Valid fixed ↔ A.toAssembly.Valid fixed := by
+  constructor
+  · intro h v
+    obtain ⟨h1, h2⟩ := h v (MatQ.LawfulEnum.complete v)
+    refine ⟨fun i => (A.admissible_iff _ _ _).1 (h1 i (MatQ.LawfulEnum.complete i)), ?_⟩
+    have h3 := MatQ.same_iff.1 h2
+    rw [MatQ.mul_eq, MatQ.one_eq] at h3
+    rw [A.row_eq]
+    exact h3
+  · intro h v _
+    refine ⟨fun i _ => (A.admissible_iff _ _ _).2 ((h v).1 i), MatQ.same_iff.2 ?_⟩
+    rw [MatQ.mul_eq, MatQ.one_eq]
+    have h3 := (h v).2
+    rw [A.row_eq] at h3
+    exact h3
+
+end Mesh.AssemblyQ
+
+namespace Mesh.RigidBaseQ
+
+variable {D : ℕ}
+
+/-- The model's rigid base. -/
+def toRigidBase (F : M.RigidBaseQ D) : M.RigidBase D := ⟨F.modes, F.base, F.baseInv⟩
+
+/-- **The checker's `Valid` is the model's.** -/
+theorem valid_iff (F : M.RigidBaseQ D) : F.Valid ↔ F.toRigidBase.Valid := by
+  simp only [Valid, RigidBase.Valid, toRigidBase, M.elongationQ_eq, MatQ.same_iff, MatQ.mul_eq,
+    MatQ.one_eq, MatQ.LawfulEnum.complete, forall_const]
+  rfl
+
+end Mesh.RigidBaseQ
+
+namespace Boundary
+
+variable (B : Boundary M)
+
+/-- The checker's `numRestraintsQ` (in `Defs`) is `numRestraints`. -/
+theorem numRestraintsQ_eq : B.numRestraintsQ = B.numRestraints := by
+  rw [numRestraintsQ, numRestraints, MatQ.card_filter_eq_countP]
+
+/-- The checker's `IsMechanismQ` (in `Defs`) is `IsMechanism`. -/
+theorem isMechanismQ_iff (u : Fin n → Fin d → ℚ) : B.IsMechanismQ u ↔ B.IsMechanism u := by
+  simp only [IsMechanismQ, IsMechanism, M.elongationQ_eq, MatQ.LawfulEnum.complete,
+    forall_const, ← imp_iff_not_or]
+
+/-- The checker's `staticsQ` (in `Defs`) is an entry of the statics matrix, with the reaction
+columns taken from the restrained directions `rd`. -/
+theorem staticsQ_eq {r : ℕ} (rd : Fin r → Fin n × Fin d)
+    (hr : ∀ t, B.Restrained (rd t).1 (rd t).2) (p : Fin n × Fin d)
+    (c : Fin M.numElements ⊕ Fin r) :
+    M.staticsQ rd p c = B.staticsMatrix p (Sum.map id (fun t => ⟨rd t, hr t⟩) c) := by
+  cases c with
+  | inl j =>
+    simp only [Mesh.staticsQ, staticsMatrix, Sum.map_inl, id, Matrix.fromCols_apply_inl,
+      Mesh.eqMatrix, Mesh.contribQ, Mesh.contrib, Pi.add_apply,
+      apply_ite (fun f : Fin d → ℚ => f p.2), Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
+      Pi.zero_apply]
+  | inr t =>
+    simp only [Mesh.staticsQ, staticsMatrix, Sum.map_inr, Matrix.fromCols_apply_inr,
+      reactMatrix]
+
+end Boundary
+
+end Bridges
 
 end Englib

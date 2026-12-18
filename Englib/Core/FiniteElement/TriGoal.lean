@@ -62,21 +62,14 @@ namespace Mesh
 
 variable (M : Mesh)
 
-/-- `Q(u_h)` on triangle `k`, as a polynomial: `w₀ u_h + wₓ ∂u_h/∂x + w_y ∂u_h/∂y`. -/
-def goalPoly (D : Mesh) (k : ℕ) : List (List ℚ) :=
-  add (mul (D.f k) (M.uh k)) (add (mul (D.fx k) (dx (M.uh k))) (mul (D.fy k) (dy (M.uh k))))
-
-/-- The rest `R` on triangle `k`, as a polynomial:
-`f z_h + F · ∇z_h − a ∇u_h · ∇z_h − c u_h z_h`. -/
-def restPoly (D : Mesh) (k : ℕ) : List (List ℚ) :=
-  sub2 (add (mul (M.f k) (D.uh k)) (add (mul (M.fx k) (dx (D.uh k))) (mul (M.fy k) (dy (D.uh k)))))
-    (add (smul (M.a k) (add (mul (dx (M.uh k)) (dx (D.uh k))) (mul (dy (M.uh k)) (dy (D.uh k)))))
-      (smul (M.c k) (mul (M.uh k) (D.uh k))))
-
 /-- **The estimate** `Q(u_h) + R`, computed with fractions. -/
 def goalEst (D : Mesh) : ℚ :=
   ∑ k ∈ Finset.range M.n, (intTri (M.goalPoly D k) (M.p k 0) (M.p k 1) (M.p k 2) +
     intTri (M.restPoly D k) (M.p k 0) (M.p k 1) (M.p k 2))
+
+/-- The checker's `goalEstQ` (over `ℚ`, in `Defs`) is `goalEst`. -/
+theorem goalEstQ_eq (D : Mesh) : M.goalEstQ D = M.goalEst D := by
+  simp only [goalEstQ, goalEst, List.sum_ofFn, Finset.sum_range]
 
 end Mesh
 

@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Vibration.Linear
+public import Englib.Mechanical.Vibration.Linear.Defs
 
 /-!
 # Natural-frequency certificates (JSON)
@@ -52,7 +52,7 @@ certificate, natural frequency, vibration, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -83,32 +83,20 @@ structure FrequencyLit where
 /-- A verified natural-frequency certificate. -/
 structure VerifiedFrequency where
   /-- Number of degrees of freedom. -/
-  n : ℕ
-  /-- The (undamped) system. -/
-  sys : LinearVibration (Fin n) ℚ
+  n : Nat
+  /-- Mass matrix (the system has no damping). -/
+  M : Fin n → Fin n → Rat
+  /-- Stiffness matrix. -/
+  K : Fin n → Fin n → Rat
   /-- The certificate. -/
-  cert : LinearVibration.FreqCert (Fin n) ℚ
+  cert : LinearVibration.FreqCertQ n
   /-- **Proof** of validity. -/
-  valid : cert.Valid sys
+  valid : cert.Valid M K
   /-- Upper end `R(φ)` of the bracket, when a trial vector was given. -/
-  upper : Option ℚ
-  /-- **Proof** that the upper end is a Rayleigh quotient. -/
+  upper : Option Rat
+  /-- **Proof** that the upper end is a Rayleigh quotient `φᵀ K φ / φᵀ M φ`. -/
   upper_spec : ∀ μ, upper = some μ →
-    ∃ φ, 0 < quadForm sys.M φ ∧ LinearVibration.rayleigh sys φ = μ
-
-/-- With a trial vector, every Rayleigh lower bound is at most the certified
-upper end `μ`; in particular `λ ≤ μ`. -/
-theorem VerifiedFrequency.bound_le_upper (V : VerifiedFrequency) {μ : ℚ} (hμ : V.upper = some μ)
-    {l : ℚ} (hl : LinearVibration.IsRayleighBound V.sys l) : l ≤ μ := by
-  obtain ⟨φ, hφ, rfl⟩ := V.upper_spec μ hμ
-  exact LinearVibration.rayleighBound_le hl hφ
-
-/-- Every real mode `K φ = μ M φ`, `φ ≠ 0`, has `μ = ω² ≥ λ`. -/
-theorem VerifiedFrequency.le_of_mode (V : VerifiedFrequency) {φ : Fin V.n → ℝ} (hφ : φ ≠ 0)
-    {μ : ℝ} (hmode : V.sys.K.map (Rat.cast : ℚ → ℝ) *ᵥ φ =
-      μ • (V.sys.M.map (Rat.cast : ℚ → ℝ) *ᵥ φ)) :
-    (V.cert.lam : ℝ) ≤ μ :=
-  V.valid.map_rat.le_of_mode hφ hmode
+    ∃ φ, 0 < MatQ.quad M φ ∧ MatQ.quad K φ / MatQ.quad M φ = μ
 
 section Parse
 
@@ -125,10 +113,11 @@ def verifyFrequency (c : FrequencyLit) : Except String VerifiedFrequency := do
   checkVector "D" c.D n
   if c.«lambda».den = 0 then throw "lambda: zero denominator"
   if c.epsilon.den = 0 then throw "epsilon: zero denominator"
-  let mat (a : Array (Array RatLit)) : Matrix (Fin n) (Fin n) ℚ := fun i j => entry a i j
-  let vec (a : Array RatLit) : Fin n → ℚ := fun i => vecEntry a i
-  let sys : LinearVibration (Fin n) ℚ := ⟨mat c.M, 0, mat c.K⟩
-  let cert : LinearVibration.FreqCert (Fin n) ℚ :=
+  let mat (a : Array (Array RatLit)) : Fin n → Fin n → Rat := fun i j => entry a i j
+  let vec (a : Array RatLit) : Fin n → Rat := fun i => vecEntry a i
+  let M := mat c.M
+  let K := mat c.K
+  let cert : LinearVibration.FreqCertQ n :=
     ⟨c.«lambda».toRat, c.epsilon.toRat, mat c.L0, vec c.D0, mat c.L, vec c.D⟩
   -- specific diagnostics first
   unless decide (0 < cert.eps) do throw "epsilon must be > 0"
@@ -136,18 +125,19 @@ def verifyFrequency (c : FrequencyLit) : Except String VerifiedFrequency := do
     throw s!"D0[{i}] is negative"
   if let some i := (List.finRange n).find? (fun i => decide (cert.D i < 0)) then
     throw s!"D[{i}] is negative"
-  unless decide (sys.M - cert.eps • 1 = cert.L₀ * diagonal cert.D₀ * cert.L₀ᵀ) do
+  unless decide (MatQ.Same (MatQ.sub M (MatQ.smul cert.eps MatQ.one))
+      (MatQ.ldl cert.L₀ cert.D₀)) do
     throw "M - epsilon·I ≠ L0·diag(D0)·L0ᵀ"
-  unless decide (sys.K - cert.lam • sys.M = cert.L * diagonal cert.D * cert.Lᵀ) do
+  unless decide (MatQ.Same (MatQ.sub K (MatQ.smul cert.lam M)) (MatQ.ldl cert.L cert.D)) do
     throw "K - lambda·M ≠ L·diag(D)·Lᵀ"
-  if h : cert.Valid sys then
+  if h : cert.Valid M K then
     match c.trialVector with
-    | none => pure ⟨n, sys, cert, h, none, fun _ h => by simp at h⟩
+    | none => pure ⟨n, M, K, cert, h, none, fun _ h => by simp at h⟩
     | some tv =>
       checkVector "trialVector" tv n
       let φ := vec tv
-      if hφ : 0 < quadForm sys.M φ then
-        pure ⟨n, sys, cert, h, some (LinearVibration.rayleigh sys φ),
+      if hφ : 0 < MatQ.quad M φ then
+        pure ⟨n, M, K, cert, h, some (MatQ.quad K φ / MatQ.quad M φ),
           fun μ hμ => ⟨φ, hφ, by simpa using hμ⟩⟩
       else throw "trialVector: φᵀ M φ must be > 0"
   else throw "certificate invalid"

@@ -155,6 +155,27 @@ variable {U} {bi bo tol : Rat}
 
 end Turbine
 
+namespace WetTurbine
+
+variable (U : WetTurbine)
+
+/-- **Exact check**: the inlet is steam of region 2; the outlet is wet steam bounded by
+`Wet.Box` (hints `lo`, `hi`, `pc`, `w`), at a lower pressure; the power matches at both ends of
+the bounds. Over `Rat`, the model's `Check` (`CheckQ_eq`); written by hand. -/
+def CheckQ (bi lo hi pc w tol : Rat) : Prop :=
+  Steam.Check U.inPressure U.inTemperature bi ∧
+    Wet.Box U.outTemperature U.outDryness lo hi pc w ∧ pc + w < U.inPressure ∧ 0 ≤ U.flow ∧
+    0 ≤ tol ∧
+    (U.powerAt (Wet.center U.outTemperature U.outDryness pc -
+      Wet.errQ U.outTemperature U.outDryness pc w) - U.power).abs ≤ tol * U.power ∧
+    (U.powerAt (Wet.center U.outTemperature U.outDryness pc +
+      Wet.errQ U.outTemperature U.outDryness pc w) - U.power).abs ≤ tol * U.power
+
+instance decidableCheckQ (bi lo hi pc w tol : Rat) : Decidable (U.CheckQ bi lo hi pc w tol) := by
+  unfold CheckQ; infer_instance
+
+end WetTurbine
+
 end SteamBalance
 
 end Englib

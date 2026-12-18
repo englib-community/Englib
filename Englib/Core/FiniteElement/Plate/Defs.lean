@@ -125,6 +125,13 @@ def ty (i j : Nat) : List (List Rat) := add (P.sy i j) (smul (-P.a i j) (dy (P.u
 def q (i j : Nat) : List (List Rat) :=
   smul (1 / P.a i j) (add (mul (P.tx i j) (P.tx i j)) (mul (P.ty i j) (P.ty i j)))
 
+/-- The bound `η² = Σ ∫ |σ − a ∇u_h|² / a` over the cells of the plate.
+Over `Rat`, the model's `eta2` (`eta2Q_eq`). -/
+def eta2Q : Rat :=
+  (List.ofFn fun i : Fin P.N => (List.ofFn fun j : Fin P.M =>
+    if P.inside i j then intRect (P.q i j) (P.x i) (P.x (i + 1)) (P.y j) (P.y (j + 1))
+    else 0).sum).sum
+
 variable {P}
 
 variable (P)

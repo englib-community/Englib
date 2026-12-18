@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.FiniteElement.Brick
+public import Englib.Core.FiniteElement.Brick.Defs
 public import Englib.Cert.Core.FiniteElement.PlateError
 
 /-!
@@ -119,10 +119,10 @@ structure BrickErrorLit where
   deriving FromJson, ToJson
 
 /-- A polynomial in `x`, `y`, `z` from its JSON form. -/
-def poly3Of (p : Poly3Lit) : List (List (List ℚ)) := (p.map poly2Of).toList
+def poly3Of (p : Poly3Lit) : List (List (List Rat)) := (p.map poly2Of).toList
 
 /-- The entry of brick `(i, j, k)`, or `d` outside the grid. -/
-def brickAt {α : Type} (A : Bricks α) (d : α) (i j k : ℕ) : α :=
+def brickAt {α : Type} (A : Bricks α) (d : α) (i j k : Nat) : α :=
   ((A.getD i #[]).getD j #[]).getD k d
 
 /-- The solid described by a certificate. -/
@@ -131,16 +131,17 @@ def brickOf (c : BrickErrorLit) : Hypercircle3.Brick :=
   let N := c.x.size - 1
   let M := c.y.size - 1
   let K := c.z.size - 1
-  let side (lo hi : String) (n t : ℕ) : Bool := (t == 0 && ins.contains lo) ||
+  let side (lo hi : String) (n t : Nat) : Bool := (t == 0 && ins.contains lo) ||
     (t == n && ins.contains hi)
-  let flag (A : Option (Bricks Bool)) (d : ℕ → ℕ → ℕ → Bool) : ℕ → ℕ → ℕ → Bool :=
+  let flag (A : Option (Bricks Bool)) (d : Nat → Nat → Nat → Bool) : Nat → Nat → Nat → Bool :=
     match A with
     | some A => brickAt A false
     | none => d
-  let num (A : Option (Bricks RatLit)) (d : RatLit) : ℕ → ℕ → ℕ → ℚ := match A with
+  let num (A : Option (Bricks RatLit)) (d : RatLit) : Nat → Nat → Nat → Rat := match A with
     | some A => fun i j k => (brickAt A ⟨0, 1⟩ i j k).toRat
     | none => fun _ _ _ => d.toRat
-  let pol (A : Bricks Poly3Lit) (i j k : ℕ) : List (List (List ℚ)) := poly3Of (brickAt A #[] i j k)
+  let pol (A : Bricks Poly3Lit) (i j k : Nat) : List (List (List Rat)) :=
+    poly3Of (brickAt A #[] i j k)
   { a := num c.aCells c.a, c := num c.cCells (c.c.getD ⟨0, 1⟩), f := match c.fCells with
       | some F => pol F
       | none => fun _ _ _ => poly3Of c.f,
@@ -157,24 +158,14 @@ structure VerifiedBrickError where
   /-- The solid. -/
   P : Hypercircle3.Brick
   /-- The bound on the energy norm of the error. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof**: the checks of `Hypercircle3.Brick.ok`. -/
   ok : P.ok = true
   /-- **Proof**: `η² ≤ tol²`. -/
-  bound : P.eta2 ≤ tol ^ 2
-
-/-- **The energy of the error is at most `tol²`**: for every exact solution `u`
-(`Hypercircle3.Brick.Sol`: smooth inside each brick, with the same value and flow on both sides
-of every face, `u = g` on the held faces and no flow across the insulated ones; the slope may
-blow up along edges, more slowly than `1/ρ`),
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over the bricks of the solid. -/
-theorem VerifiedBrickError.energy_le (V : VerifiedBrickError) (S : V.P.Sol) :
-    ∑ i ∈ Finset.range V.P.N, ∑ j ∈ Finset.range V.P.M, ∑ k ∈ Finset.range V.P.K,
-      (if V.P.inside i j k then S.energy i j k else 0) ≤ (V.tol : ℝ) ^ 2 :=
-  (S.energy_le (Hypercircle3.Brick.facts V.ok)).trans (by exact_mod_cast V.bound)
+  bound : P.eta2Q ≤ tol ^ 2
 
 /-- Check that `A` has `n × m × l` entries, each checked by `each`. -/
-def checkBricks {α : Type} (nm : String) (A : Bricks α) (n m l : ℕ)
+def checkBricks {α : Type} (nm : String) (A : Bricks α) (n m l : Nat)
     (each : String → α → Except String Unit) : Except String Unit := do
   unless A.size = n do throw s!"{nm}: need {n} layers along x, got {A.size}"
   for B in A, i in [0:n] do
@@ -242,11 +233,11 @@ def verifyBrickError (c : BrickErrorLit) : Except String VerifiedBrickError := d
       P.inside i j k do
     throw "cells: no brick is part of the solid"
   unless P.ok do throw "the check failed"
-  let e2 := P.eta2
+  let e2 := P.eta2Q
   unless decide (e2 ≤ tol ^ 2) do
     throw s!"the error may exceed tol: the smallest tol that can be proved is about \
       {showDecUp (plateSqrtUp e2) 9}"
-  if h : P.ok = true ∧ P.eta2 ≤ tol ^ 2 then
+  if h : P.ok = true ∧ P.eta2Q ≤ tol ^ 2 then
     return ⟨P, tol, h.1, h.2⟩
   else
     throw "the check failed"

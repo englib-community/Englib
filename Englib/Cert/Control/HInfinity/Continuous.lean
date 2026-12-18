@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Control.HInfinity
-public import Englib.Control.HInfinity.Continuous
+public import Englib.Control.HInfinity.Continuous.Defs
 
 /-!
 # Continuous-time bounded-real certificates (JSON)
@@ -33,33 +33,24 @@ certificate, H-infinity, bounded-real lemma, energy gain, continuous time, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run
 
 namespace Englib.Cert
 
 /-- A verified continuous-time bounded-real certificate: system, witness, validity proof. -/
 structure VerifiedCTBoundedReal where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of disturbance inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of performance outputs. -/
-  p : ℕ
+  p : Nat
   /-- The system. -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin p)
+  G : DLTIQ n m p
   /-- The witness. -/
-  cert : CTBoundedRealCert (Fin n) (Fin m) ℚ
+  cert : BoundedRealCertQ n m
   /-- **Proof** of validity. -/
-  valid : cert.Valid G
-
-/-- For the real system (the checked rational one, cast to `ℝ`), from rest, every continuous
-disturbance `w` and every horizon `T ≥ 0` give `∫₀ᵀ |z|² ≤ γ² ∫₀ᵀ |w|²`. -/
-theorem VerifiedCTBoundedReal.gain_le (V : VerifiedCTBoundedReal) {w : ℝ → Fin V.m → ℝ}
-    (hwc : Continuous w) {x : ℝ → Fin V.n → ℝ} (hx : V.G.castRat.IsSolution w x)
-    (h0 : x 0 = 0) {T : ℝ} (hT : 0 ≤ T) :
-    ∫ t in (0 : ℝ)..T, V.G.castRat.output (x t) (w t) ⬝ᵥ V.G.castRat.output (x t) (w t) ≤
-      (V.cert.gamma2 : ℝ) * ∫ t in (0 : ℝ)..T, w t ⬝ᵥ w t :=
-  V.valid.map_rat.gain_le hwc hx h0 hT
+  valid : cert.CTValid G
 
 section Parse
 
@@ -80,12 +71,12 @@ def verifyCTBoundedReal (c : BoundedRealLit) : Except String VerifiedCTBoundedRe
   checkMatrix "LM" c.LM (n + m) (n + m)
   checkVector "DM" c.DM (n + m)
   if c.gamma2.den = 0 then throw "gamma2: zero denominator"
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : Fin r → Fin s → Rat :=
     fun i j => entry a i j
   -- the bounded-real matrix lists the states first, then the inputs
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
-  let G : StateSpace ℚ (Fin n) (Fin m) (Fin p) := ⟨mat c.A, mat c.B, mat c.C, mat c.D⟩
-  let cert : CTBoundedRealCert (Fin n) (Fin m) ℚ :=
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
+  let G : DLTIQ n m p := ⟨mat c.A, mat c.B, mat c.C, mat c.D⟩
+  let cert : BoundedRealCertQ n m :=
     { P := mat c.P, gamma2 := c.gamma2.toRat, L₀ := mat c.L0,
       D₀ := fun i => vecEntry c.D0 i, L := fun i j => entry c.LM (idx i) (idx j),
       D := fun i => vecEntry c.DM (idx i) }
@@ -95,13 +86,13 @@ def verifyCTBoundedReal (c : BoundedRealLit) : Except String VerifiedCTBoundedRe
     throw s!"D0[{i}] is negative"
   if let some i := (List.range (n + m)).find? (fun i => decide ((vecEntry c.DM i) < 0)) then
     throw s!"DM[{i}] is negative"
-  unless decide (cert.P = cert.L₀ * Matrix.diagonal cert.D₀ * cert.L₀ᵀ) do
+  unless decide (MatQ.Same cert.P (MatQ.ldl cert.L₀ cert.D₀)) do
     throw "P ≠ L0·diag(D0)·L0ᵀ"
-  unless decide (ctBrMatrix G cert.P cert.gamma2 =
-      cert.L * Matrix.diagonal cert.D * cert.Lᵀ) do
+  unless decide (MatQ.Same (BoundedRealCertQ.ctBrMatrix G cert.P cert.gamma2)
+      (MatQ.ldl cert.L cert.D)) do
     throw "the continuous bounded-real matrix of P and gamma2 ≠ LM·diag(DM)·LMᵀ (P does \
       not prove this gain for this system)"
-  if h : cert.Valid G then pure ⟨n, m, p, G, cert, h⟩
+  if h : cert.CTValid G then pure ⟨n, m, p, G, cert, h⟩
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyCTBoundedReal` it. -/

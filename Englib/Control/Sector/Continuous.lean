@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.Sector.Continuous.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -312,5 +313,39 @@ end Real
 end CTSectorCert
 
 end Lure
+
+namespace LureQ
+
+variable {n m : ℕ}
+
+/-- The checker's `ctSectorMatrix` (over `ℚ`, in `Defs`, written by hand) is
+`Lure.ctSectorMatrix`. -/
+theorem ctSectorMatrix_eq (G : LureQ n m) (P : Fin n → Fin n → ℚ) (alpha : ℚ)
+    (tau a b : Fin m → ℚ) :
+    G.ctSectorMatrix P alpha tau a b =
+      MatQ.ofMat (Lure.ctSectorMatrix G.toLure P alpha tau a b) := by
+  simp only [LureQ.ctSectorMatrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.diagonal_eq,
+    MatQ.add_eq, MatQ.sub_eq, MatQ.smul_eq, MatQ.neg_eq, MatQ.fromBlocks_eq]
+  rfl
+
+end LureQ
+
+namespace CTSectorCertQ
+
+variable {n m : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : CTSectorCertQ n m) : Lure.CTSectorCert (Fin n) (Fin m) ℚ :=
+  { P := c.P, eps := c.eps, alpha := c.alpha, tau := c.tau, a := c.a, b := c.b, L₁ := c.L₁,
+    D₁ := c.D₁, L₂ := c.L₂, D₂ := c.D₂ }
+
+/-- The checker's `CTSectorCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`Lure.CTSectorCert.Valid`. -/
+theorem valid_iff {G : LureQ n m} {c : CTSectorCertQ n m} :
+    c.Valid G ↔ c.toCert.Valid G.toLure := by
+  simp only [CTSectorCertQ.Valid, Lure.CTSectorCert.Valid, toCert, LureQ.ctSectorMatrix_eq,
+    MatQ.sub_eq, MatQ.smul_eq, MatQ.one_eq, MatQ.psdCert_iff, MatQ.nonneg_iff]
+
+end CTSectorCertQ
 
 end Englib

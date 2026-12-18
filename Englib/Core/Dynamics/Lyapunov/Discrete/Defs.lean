@@ -45,7 +45,7 @@ namespace LyapunovCertQ
 variable {n : Nat}
 
 /-- `ρ P − Aᵀ P A`, with `Aᵀ P` stored (`MatQ.memo`). -/
-def decayMatrix (A P : Fin n → Fin n → Rat) (rho : Rat) : Fin n → Fin n → Rat :=
+def decayMatrix {ι : Type} [Enum ι] (A P : ι → ι → Rat) (rho : Rat) : ι → ι → Rat :=
   sub (smul rho P) (mul (memo (mul (transpose A) P)) A)
 
 /-- Validity of a Lyapunov certificate for `A`: `StateSpace.LyapunovCert.Valid`

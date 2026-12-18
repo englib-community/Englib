@@ -9,6 +9,7 @@ public import Englib.Core.Dynamics.Lyapunov.DwellTime.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Englib.Core.Dynamics.Lyapunov.Discrete
+public import Englib.Core.MatQ
 
 /-!
 # Switching slowly enough: dwell time
@@ -318,6 +319,21 @@ theorem Valid.sq_le_of_dwell (h : c.Valid A) {s : ℕ → μ} {x : ℕ → σ �
     _ ≤ _ := h.decay_of_dwell hx hs k
 
 end DwellTimeCert
+
+namespace DwellTimeCertQ
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert {m n : ℕ} (c : DwellTimeCertQ m n) : DwellTimeCert (Fin m) (Fin n) ℚ :=
+  ⟨c.P, c.eps, c.lam, c.jump, c.dwell, c.L₁, c.D₁, c.L₂, c.D₂, c.L₃, c.D₃⟩
+
+/-- The checker's `DwellTimeCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`DwellTimeCert.Valid`. -/
+theorem valid_iff {m n : ℕ} {A : Fin m → Fin n → Fin n → ℚ} {c : DwellTimeCertQ m n} :
+    c.Valid A ↔ c.toCert.Valid (fun j => MatQ.asMat (A j)) := by
+  simp only [Valid, DwellTimeCert.Valid, toCert, decayMatrix, MatQ.sub_eq, MatQ.smul_eq,
+    MatQ.one_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.psdCert_iff]
+
+end DwellTimeCertQ
 
 end StateSpace
 

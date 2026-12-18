@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Englib.Control.Delay
+public import Englib.Control.ResponseTime.Defs
+public import Englib.Core.MatQ
 
 /-!
 # From the response time of a control task to the delay of the loop
@@ -167,6 +169,23 @@ theorem responseTime_sq_le {A : Matrix σ σ K} {B : Matrix σ ι K} {Kg : Matri
   exact hx (k + D) (Nat.le_add_left D k)
 
 end Loop
+
+section Bridges
+
+/-- The checker's `delaySamplesQ` (over `ℚ`, in `Defs`, written by hand) is `delaySamples`. -/
+theorem delaySamplesQ_eq (h r : ℚ) : delaySamplesQ h r = delaySamples h r := by
+  rw [delaySamples, ← Int.ceil_toNat]
+  rfl
+
+/-- The checker's `jitterLoopQ` (over `ℚ`, in `Defs`, written by hand) is
+`StateSpace.jitterLoop`. -/
+theorem jitterLoopQ_eq {n m : ℕ} (A : Fin n → Fin n → ℚ) (B : Fin n → Fin m → ℚ)
+    (Kg : Fin m → Fin n → ℚ) (D : ℕ) (d : Fin D) :
+    MatQ.asMat (jitterLoopQ A B Kg D d) = StateSpace.jitterLoop A B Kg D d := by
+  funext r c
+  rcases r with i | ⟨s, a⟩ <;> rcases c with j | ⟨t, b⟩ <;> rfl
+
+end Bridges
 
 end ResponseTime
 

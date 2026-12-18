@@ -6,7 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Mechanical.Vibration.Decay
+public import Englib.Mechanical.Vibration.Decay.Defs
+public import Englib.Core.Dynamics.Lyapunov.Continuous.Defs
 
 /-!
 # Vibration-decay certificates (JSON)
@@ -43,7 +44,7 @@ certificate, vibration, decay rate, damping, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -78,37 +79,21 @@ structure DecayLit where
 /-- A verified vibration-decay certificate. -/
 structure VerifiedDecay where
   /-- Number of degrees of freedom. -/
-  n : ℕ
-  /-- The system. -/
-  sys : LinearVibration (Fin n) ℚ
+  n : Nat
+  /-- Mass matrix. -/
+  M : Fin n → Fin n → Rat
+  /-- Damping matrix. -/
+  C : Fin n → Fin n → Rat
+  /-- Stiffness matrix. -/
+  K : Fin n → Fin n → Rat
   /-- Inverse of the mass matrix. -/
-  Minv : Matrix (Fin n) (Fin n) ℚ
+  Minv : Fin n → Fin n → Rat
   /-- The Lyapunov certificate for the first-order system. -/
-  cert : StateSpace.CTLyapunovCert (Fin n ⊕ Fin n) ℚ
+  cert : CTLyapunovCertQ (Fin n ⊕ Fin n)
   /-- **Proof** that `Minv · M = I`. -/
-  hM : Minv * sys.M = 1
+  hM : MatQ.Same (MatQ.mul Minv M) MatQ.one
   /-- **Proof** of the Lyapunov certificate. -/
-  valid : cert.Valid (LinearVibration.firstOrder Minv sys)
-
-/-- The system over `ℝ`. -/
-def VerifiedDecay.real (V : VerifiedDecay) : LinearVibration (Fin V.n) ℝ :=
-  ⟨V.sys.M.map Rat.cast, V.sys.C.map Rat.cast, V.sys.K.map Rat.cast⟩
-
-/-- **Decay of every free vibration**: `x i (t)² ≤ e^{−2αt} V(z(0)) / ε` for
-`t ≥ 0`, with `V(z) = zᵀ P z` and the certified `α`, `ε`. -/
-theorem VerifiedDecay.sq_le (V : VerifiedDecay) {x v : ℝ → Fin V.n → ℝ}
-    (h : V.real.IsSolution x v) {t : ℝ} (ht : 0 ≤ t) (i : Fin V.n) :
-    x t i ^ 2 ≤ Real.exp (-(2 * (V.cert.alpha : ℝ)) * t) *
-      quadForm (V.cert.P.map Rat.cast) (LinearVibration.state x v 0) / (V.cert.eps : ℝ) := by
-  have hM : V.Minv.map (Rat.cast : ℚ → ℝ) * V.real.M = 1 := by
-    ext i j
-    have e := congrArg (fun r : ℚ => (r : ℝ)) (congrFun (congrFun V.hM i) j)
-    simp only [VerifiedDecay.real, Matrix.mul_apply, Matrix.one_apply, Matrix.map_apply] at e ⊢
-    push_cast [apply_ite] at e
-    by_cases hij : i = j <;> simp_all
-  have hc := V.valid.map_rat
-  rw [LinearVibration.firstOrder_map] at hc
-  exact LinearVibration.decay_sq_le hM hc h ht i
+  valid : cert.Valid (LinearVibration.firstOrderQ Minv C K)
 
 section Parse
 
@@ -125,26 +110,29 @@ def verifyDecay (c : DecayLit) : Except String VerifiedDecay := do
   checkVector "D2" c.D2 (2 * n)
   if c.epsilon.den = 0 then throw "epsilon: zero denominator"
   if c.alpha.den = 0 then throw "alpha: zero denominator"
-  let mat (a : Array (Array RatLit)) : Matrix (Fin n) (Fin n) ℚ := fun i j => entry a i j
+  let mat (a : Array (Array RatLit)) : Fin n → Fin n → Rat := fun i j => entry a i j
   let flat : Fin n ⊕ Fin n → Nat := Sum.elim (fun i => i.val) (fun i => n + i.val)
-  let mat2 (a : Array (Array RatLit)) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℚ :=
+  let mat2 (a : Array (Array RatLit)) : Fin n ⊕ Fin n → Fin n ⊕ Fin n → Rat :=
     fun p q => entry a (flat p) (flat q)
-  let vec2 (a : Array RatLit) : Fin n ⊕ Fin n → ℚ := fun p => vecEntry a (flat p)
-  let sys : LinearVibration (Fin n) ℚ := ⟨mat c.M, mat c.C, mat c.K⟩
+  let vec2 (a : Array RatLit) : Fin n ⊕ Fin n → Rat := fun p => vecEntry a (flat p)
+  let M := mat c.M
+  let C := mat c.C
+  let K := mat c.K
   let Minv := mat c.Minv
-  let cert : StateSpace.CTLyapunovCert (Fin n ⊕ Fin n) ℚ :=
+  let cert : CTLyapunovCertQ (Fin n ⊕ Fin n) :=
     { P := mat2 c.P, eps := c.epsilon.toRat, alpha := c.alpha.toRat,
       L₁ := mat2 c.L1, D₁ := vec2 c.D1, L₂ := mat2 c.L2, D₂ := vec2 c.D2 }
-  if hM : Minv * sys.M = 1 then
-    let A := LinearVibration.firstOrder Minv sys
+  if hM : MatQ.Same (MatQ.mul Minv M) MatQ.one then
+    let A := LinearVibration.firstOrderQ Minv C K
     unless decide (0 < cert.eps) do throw "epsilon must be > 0"
     unless decide (0 < cert.alpha) do throw "alpha must be > 0"
-    unless decide (cert.P - cert.eps • 1 = cert.L₁ * diagonal cert.D₁ * cert.L₁ᵀ) do
+    unless decide (MatQ.Same (MatQ.sub cert.P (MatQ.smul cert.eps MatQ.one))
+        (MatQ.ldl cert.L₁ cert.D₁)) do
       throw "P - epsilon·I ≠ L1·diag(D1)·L1ᵀ"
-    unless decide (-(Aᵀ * cert.P + cert.P * A) - (2 * cert.alpha) • cert.P =
-        cert.L₂ * diagonal cert.D₂ * cert.L₂ᵀ) do
+    unless decide (MatQ.Same (CTLyapunovCertQ.decayMatrix A cert.P cert.alpha)
+        (MatQ.ldl cert.L₂ cert.D₂)) do
       throw "-(AᵀP + PA) - 2·alpha·P ≠ L2·diag(D2)·L2ᵀ for A = [[0, I], [-Minv K, -Minv C]]"
-    if h : cert.Valid A then pure ⟨n, sys, Minv, cert, hM, h⟩
+    if h : cert.Valid A then pure ⟨n, M, C, K, Minv, cert, hM, h⟩
     else throw "certificate invalid (check the signs of D1, D2)"
   else throw "Minv · M ≠ I"
 

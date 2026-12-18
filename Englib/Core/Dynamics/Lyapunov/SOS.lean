@@ -7,6 +7,7 @@ module
 
 public import Englib.Core.Dynamics.Lyapunov.SOS.Defs
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Englib.Core.MatQ
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -428,5 +429,40 @@ theorem Valid.tendsto_zero (h : c.Valid f) (ha : 0 < c.alpha) {x : ℝ → Fin n
   exact (tendsto_zero_iff_abs_tendsto_zero _).2 habs
 
 end SOSRegionCert
+
+namespace SOSLyapunovCertQ
+
+variable {n m₁ m₂ : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : SOSLyapunovCertQ n m₁ m₂) : SOSLyapunovCert n m₁ m₂ :=
+  ⟨c.V, c.eps, c.alpha, c.z₁, c.L₁, c.D₁, c.z₂, c.L₂, c.D₂⟩
+
+/-- The checker's `SOSLyapunovCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`SOSLyapunovCert.Valid`. -/
+theorem valid_iff {f : Fin n → MvPoly} {c : SOSLyapunovCertQ n m₁ m₂} :
+    c.Valid f ↔ c.toCert.Valid f := by
+  simp only [Valid, SOSLyapunovCert.Valid, toCert, lowerPoly, decayPoly,
+    SOSLyapunovCert.lowerPoly, SOSLyapunovCert.decayPoly, MatQ.ldl_eq, gramQ_eq]
+
+end SOSLyapunovCertQ
+
+namespace SOSRegionCertQ
+
+variable {n m₁ m₂ m₃ : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : SOSRegionCertQ n m₁ m₂ m₃) : SOSRegionCert n m₁ m₂ m₃ :=
+  ⟨c.V, c.eps, c.alpha, c.level, c.z₁, c.L₁, c.D₁, c.z₂, c.L₂, c.D₂, c.z₃, c.L₃, c.D₃⟩
+
+/-- The checker's `SOSRegionCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`SOSRegionCert.Valid`. -/
+theorem valid_iff {f : Fin n → MvPoly} {c : SOSRegionCertQ n m₁ m₂ m₃} :
+    c.Valid f ↔ c.toCert.Valid f := by
+  simp only [Valid, SOSRegionCert.Valid, toCert, regionPoly, mult, lowerPoly,
+    SOSRegionCert.lowerPoly,
+    SOSRegionCert.regionPoly, SOSRegionCert.mult, MatQ.ldl_eq, gramQ_eq]
+
+end SOSRegionCertQ
 
 end Englib

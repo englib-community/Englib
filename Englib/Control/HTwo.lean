@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.HTwo.Defs
+public import Englib.Core.MatQ
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.QuadForm
@@ -198,5 +200,30 @@ theorem Valid.impulse_energy_le (h : c.Valid G) (N : ℕ) :
 end H2Cert
 
 end StateSpace
+
+namespace H2CertQ
+
+variable {n m p : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : H2CertQ n) : StateSpace.H2Cert (Fin n) ℚ := ⟨c.P, c.nu, c.L₀, c.D₀, c.L, c.D⟩
+
+/-- The checker's `traceQ` (over `ℚ`, in `Defs`, written by hand) is `Matrix.trace`. -/
+theorem traceQ_eq (M : Fin n → Fin n → ℚ) : traceQ M = Matrix.trace (MatQ.asMat M) := by
+  simp only [traceQ, MatQ.sum_eq, Matrix.trace, Matrix.diag]
+
+/-- The checker's `h2Matrix` (over `ℚ`, in `Defs`, written by hand) is `StateSpace.h2Matrix`. -/
+theorem h2Matrix_eq (G : DLTIQ n m p) (P : Fin n → Fin n → ℚ) :
+    h2Matrix G P = MatQ.ofMat (StateSpace.h2Matrix G.toDLTI P) := by
+  simp only [h2Matrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.sub_eq]
+  rfl
+
+/-- The checker's `Valid` (over `ℚ`, in `Defs`, written by hand) is `StateSpace.H2Cert.Valid`. -/
+theorem valid_iff {G : DLTIQ n m p} {c : H2CertQ n} : c.Valid G ↔ c.toCert.Valid G.toDLTI := by
+  simp only [Valid, StateSpace.H2Cert.Valid, toCert, h2Matrix_eq, MatQ.psdCert_iff, traceQ_eq,
+    MatQ.add_eq, MatQ.mul_eq, MatQ.transpose_eq]
+  rfl
+
+end H2CertQ
 
 end Englib

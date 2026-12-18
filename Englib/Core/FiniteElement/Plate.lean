@@ -340,6 +340,10 @@ def eta2 : ℚ :=
   ∑ i ∈ Finset.range P.N, ∑ j ∈ Finset.range P.M,
     if P.inside i j then intRect (P.q i j) (P.x i) (P.x (i + 1)) (P.y j) (P.y (j + 1)) else 0
 
+/-- The checker's `eta2Q` (over `ℚ`, in `Defs`) is `eta2`. -/
+theorem eta2Q_eq : P.eta2Q = P.eta2 := by
+  simp only [eta2Q, eta2, List.sum_ofFn, Finset.sum_range]
+
 /-- What `ok` says, for real numbers. -/
 structure Facts : Prop where
   a_pos : ∀ i < P.N, ∀ j < P.M, P.inside i j → 0 < P.a i j

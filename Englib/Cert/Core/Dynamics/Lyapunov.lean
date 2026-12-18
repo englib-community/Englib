@@ -170,7 +170,7 @@ structure VerifiedCTLyapunov where
   /-- System matrix (exact rationals). -/
   A : Fin n → Fin n → Rat
   /-- The witness. -/
-  cert : CTLyapunovCertQ n
+  cert : CTLyapunovCertQ (Fin n)
   /-- **Proof** of validity. -/
   valid : cert.Valid A
   /-- `P⁻¹`, computed by the checker; its diagonal gives one bound per state. -/
@@ -215,7 +215,7 @@ structure VerifiedSwitched where
   /-- The modes' matrices. -/
   A : Fin m → Fin n → Fin n → Rat
   /-- The witness. -/
-  cert : SwitchedLyapunovCertQ m n
+  cert : SwitchedLyapunovCertQ m (Fin n)
   /-- **Proof** of validity. -/
   valid : cert.Valid A
   /-- `P⁻¹`, computed by the checker. -/
@@ -312,7 +312,7 @@ def verifyCTLyapunov (c : CTLyapunovLit) : Except String VerifiedCTLyapunov := d
   let mat (a : Array (Array RatLit)) : Fin n → Fin n → Rat := fun i j => entry a i j
   let vec (a : Array RatLit) : Fin n → Rat := fun i => vecEntry a i
   let A := mat c.A
-  let cert : CTLyapunovCertQ n :=
+  let cert : CTLyapunovCertQ (Fin n) :=
     { P := mat c.P, eps := c.epsilon.toRat, alpha := c.alpha.toRat,
       L₁ := mat c.L1, D₁ := vec c.D1, L₂ := mat c.L2, D₂ := vec c.D2 }
   -- specific diagnostics first
@@ -360,7 +360,7 @@ def verifySwitched (c : SwitchedLyapunovLit) : Except String VerifiedSwitched :=
   let mat (a : Array (Array RatLit)) : Fin n → Fin n → Rat := fun i j => entry a i j
   let vec (a : Array RatLit) : Fin n → Rat := fun i => vecEntry a i
   let A : Fin m → Fin n → Fin n → Rat := fun j => mat (c.modes.getD j default).A
-  let cert : SwitchedLyapunovCertQ m n :=
+  let cert : SwitchedLyapunovCertQ m (Fin n) :=
     { P := mat c.P, eps := c.epsilon.toRat, rho := c.rho.toRat, L₁ := mat c.L1,
       D₁ := vec c.D1, L₂ := fun j => mat (c.modes.getD j default).L2,
       D₂ := fun j => vec (c.modes.getD j default).D2 }

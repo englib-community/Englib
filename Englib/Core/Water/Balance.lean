@@ -163,6 +163,11 @@ def Check (bi lo hi pc w tol : ℚ) : Prop :=
 instance decidableCheck (bi lo hi pc w tol : ℚ) : Decidable (U.Check bi lo hi pc w tol) := by
   unfold Check; infer_instance
 
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Check`. -/
+theorem CheckQ_eq (bi lo hi pc w tol : ℚ) :
+    CheckQ U bi lo hi pc w tol = Check U bi lo hi pc w tol := by
+  simp only [CheckQ, Check, Wet.errQ_eq, Rat.abs_eq_abs]
+
 variable {U} {bi lo hi pc w tol : ℚ}
 
 /-- The inlet is steam of region 2. -/

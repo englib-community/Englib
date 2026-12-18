@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Control.Sector
-public import Englib.Control.Sector.Continuous
+public import Englib.Control.Sector.Continuous.Defs
 
 /-!
 # Certificates: the circle criterion in continuous time (`ctlti-sector`)
@@ -37,7 +37,7 @@ certificate, Lur'e system, circle criterion, sector nonlinearity, saturation, co
 
 @[expose] public section
 
-open Englib.Run Matrix
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -76,40 +76,19 @@ structure CTSectorLit where
 /-- A verified continuous sector certificate: system, witness, validity proof and `P⁻¹`. -/
 structure VerifiedCTSector where
   /-- State dimension. -/
-  n : ℕ
+  n : Nat
   /-- Number of nonlinear channels. -/
-  m : ℕ
+  m : Nat
   /-- The linear part. -/
-  G : Lure ℚ (Fin n) (Fin m)
+  G : LureQ n m
   /-- The witness. -/
-  cert : Lure.CTSectorCert (Fin n) (Fin m) ℚ
+  cert : CTSectorCertQ n m
   /-- **Proof** of validity. -/
   valid : cert.Valid G
   /-- `P⁻¹`, computed by the checker. -/
-  Pinv : Matrix (Fin n) (Fin n) ℚ
+  Pinv : Fin n → Fin n → Rat
   /-- **Proof** that `Pinv` is the inverse. -/
-  Pinv_spec : cert.P * Pinv = 1
-
-/-- Every real motion `ẋ(t) = A x(t) + B φ(t)` whose nonlinearities stay in their sectors at
-every time obeys `x(t)ᵢ² ≤ (P⁻¹)ᵢᵢ e^{−2αt} V(x(0))` for `t ≥ 0`, whatever the nonlinearity
-(it may change with time). -/
-theorem VerifiedCTSector.sq_le_inv (V : VerifiedCTSector) {x : ℝ → Fin V.n → ℝ}
-    {φ : ℝ → Fin V.m → ℝ} (hx : ∀ t, HasDerivAt x (V.G.castRat.step (x t) (φ t)) t)
-    (hφ : ∀ t i, InSector (V.cert.a i : ℝ) (V.cert.b i) ((V.G.castRat.C *ᵥ x t) i) (φ t i))
-    {t : ℝ} (ht : 0 ≤ t) (i : Fin V.n) :
-    x t i ^ 2 ≤ (V.Pinv i i : ℝ) * (Real.exp (-(2 * (V.cert.alpha : ℝ)) * t) *
-      quadForm (V.cert.P.map (Rat.cast : ℚ → ℝ)) (x 0)) := by
-  have hG : V.cert.P.map (Rat.cast : ℚ → ℝ) * V.Pinv.map (Rat.cast : ℚ → ℝ) = 1 := by
-    have e := congrArg (RingHom.mapMatrix (Rat.castHom ℝ)) V.Pinv_spec
-    simpa [RingHom.map_mul] using e
-  exact V.valid.map_rat.sq_le_inv hG hx hφ ht i
-
-/-- Every such motion goes to `0`. -/
-theorem VerifiedCTSector.tendsto_zero (V : VerifiedCTSector) {x : ℝ → Fin V.n → ℝ}
-    {φ : ℝ → Fin V.m → ℝ} (hx : ∀ t, HasDerivAt x (V.G.castRat.step (x t) (φ t)) t)
-    (hφ : ∀ t i, InSector (V.cert.a i : ℝ) (V.cert.b i) ((V.G.castRat.C *ᵥ x t) i) (φ t i))
-    (i : Fin V.n) : Filter.Tendsto (fun t => x t i) Filter.atTop (nhds 0) :=
-  V.valid.map_rat.tendsto_zero hx hφ i
+  Pinv_spec : MatQ.Same (MatQ.mul cert.P Pinv) MatQ.one
 
 section Parse
 
@@ -132,12 +111,12 @@ def verifyCTSector (c : CTSectorLit) : Except String VerifiedCTSector := do
   checkVector "D2" c.D2 (n + m)
   if c.epsilon.den = 0 then throw "epsilon: zero denominator"
   if c.alpha.den = 0 then throw "alpha: zero denominator"
-  let mat {r s : ℕ} (x : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (x : Array (Array RatLit)) : Fin r → Fin s → Rat :=
     fun i j => entry x i j
-  let vec {r : ℕ} (x : Array RatLit) : Fin r → ℚ := fun i => vecEntry x i
-  let idx : Fin n ⊕ Fin m → ℕ := Sum.elim (·.val) (n + ·.val)
-  let G : Lure ℚ (Fin n) (Fin m) := ⟨mat c.A, mat c.B, mat c.C⟩
-  let cert : Lure.CTSectorCert (Fin n) (Fin m) ℚ :=
+  let vec {r : Nat} (x : Array RatLit) : Fin r → Rat := fun i => vecEntry x i
+  let idx : Fin n ⊕ Fin m → Nat := Sum.elim (·.val) (n + ·.val)
+  let G : LureQ n m := ⟨mat c.A, mat c.B, mat c.C⟩
+  let cert : CTSectorCertQ n m :=
     { P := mat c.P, eps := c.epsilon.toRat, alpha := c.alpha.toRat, tau := vec c.tau,
       a := vec c.a, b := vec c.b, L₁ := mat c.L1, D₁ := vec c.D1,
       L₂ := fun i j => entry c.L2 (idx i) (idx j), D₂ := fun i => vecEntry c.D2 (idx i) }
@@ -148,7 +127,8 @@ def verifyCTSector (c : CTSectorLit) : Except String VerifiedCTSector := do
     throw s!"tau[{i}] = {cert.tau i} is negative: the multipliers must be ≥ 0"
   if let some i := (List.finRange n).find? (fun i => decide (cert.D₁ i < 0)) then
     throw s!"D1[{i}] is negative"
-  unless decide (cert.P - cert.eps • 1 = cert.L₁ * diagonal cert.D₁ * cert.L₁ᵀ) do
+  unless decide (MatQ.Same (MatQ.sub cert.P (MatQ.smul cert.eps MatQ.one))
+      (MatQ.ldl cert.L₁ cert.D₁)) do
     throw "P - epsilon·I ≠ L1·diag(D1)·L1ᵀ"
   let slots : List (Fin n ⊕ Fin m) :=
     (List.finRange n).map .inl ++ (List.finRange m).map .inr
@@ -157,19 +137,19 @@ def verifyCTSector (c : CTSectorLit) : Except String VerifiedCTSector := do
       may not decay at rate 2·alpha = {2 * cert.alpha} ≈ {sectorApprox (2 * cert.alpha)} \
       for some nonlinearity in the sectors (alpha too large, a sector too wide, or another \
       P or tau)"
-  let M := Lure.ctSectorMatrix G cert.P cert.alpha cert.tau cert.a cert.b
+  let M := G.ctSectorMatrix cert.P cert.alpha cert.tau cert.a cert.b
   let rate := sectorApprox (2 * cert.alpha)
   if let some msg := sectorDiagnostic M s!"the decay at rate 2·alpha ≈ {rate}" then
     throw msg
-  unless decide (M = cert.L₂ * diagonal cert.D₂ * cert.L₂ᵀ) do
+  unless decide (MatQ.Same M (MatQ.ldl cert.L₂ cert.D₂)) do
     throw "the sector matrix [[−(AᵀP + PA) − 2·alpha·P + Cᵀ·diag(tau·a·b)·C, \
       −PB − Cᵀ·diag(tau·(a+b))/2], [·, diag(tau)]] ≠ L2·diag(D2)·L2ᵀ (the factorisation \
       does not fit this system, these sectors, this alpha or this P)"
-  let Pinv : Matrix (Fin n) (Fin n) ℚ ←
+  let Pinv : Fin n → Fin n → Rat ←
     match invertQ? (Array.ofFn fun i => Array.ofFn fun j => cert.P i j) with
     | some g => pure fun i j => (g.getD i #[]).getD j 0
     | none => throw "P is singular, so it is not positive definite"
-  if hG : cert.P * Pinv = 1 then
+  if hG : MatQ.Same (MatQ.mul cert.P Pinv) MatQ.one then
     if h : cert.Valid G then pure ⟨n, m, G, cert, h, Pinv, hG⟩
     else throw "certificate invalid"
   else throw "P is not invertible (internal: the inverse found does not check)"
@@ -198,7 +178,7 @@ def checkCtltiSector : KindCheck := .custom fun kind contents report => do
   match verifyCTSectorJson contents with
   | .ok V =>
     let alpha := toString V.cert.alpha
-    let factor : Fin V.n → ℚ := fun i => V.Pinv i i
+    let factor : Fin V.n → Rat := fun i => V.Pinv i i
     report true [("kind", kind), ("verdict", "stable-for-every-sector-nonlinearity"),
       ("states", V.n), ("channels", V.m), ("alpha", alpha),
       ("stateBoundFactors", toJson ((List.finRange V.n).map fun i => toString (factor i)))]

@@ -210,4 +210,21 @@ theorem Valid.tendsto_zero (h : c.Valid f) (hr : c.rho < 1) {x : ℕ → Fin n �
 
 end DTSOSCert
 
+namespace DTSOSCertQ
+
+variable {n m₁ m₂ m₃ : ℕ}
+
+/-- The certificate over `ℚ` with the same entries. -/
+def toCert (c : DTSOSCertQ n m₁ m₂ m₃) : DTSOSCert n m₁ m₂ m₃ :=
+  ⟨c.V, c.eps, c.rho, c.level, c.z₁, c.L₁, c.D₁, c.z₂, c.L₂, c.D₂, c.z₃, c.L₃, c.D₃⟩
+
+/-- The checker's `DTSOSCertQ.Valid` (over `ℚ`, in `Defs`, written by hand) is
+`DTSOSCert.Valid`. -/
+theorem valid_iff {f : Fin n → MvPoly} {c : DTSOSCertQ n m₁ m₂ m₃} :
+    c.Valid f ↔ c.toCert.Valid f := by
+  simp only [Valid, DTSOSCert.Valid, toCert, stepPoly, mult, lowerPoly, DTSOSCert.lowerPoly,
+    DTSOSCert.stepPoly, DTSOSCert.mult, MatQ.ldl_eq, gramQ_eq]
+
+end DTSOSCertQ
+
 end Englib

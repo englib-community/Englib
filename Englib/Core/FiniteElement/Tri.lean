@@ -71,62 +71,7 @@ namespace Mesh
 
 variable (M : Mesh)
 
-/-- Difference of two polynomials. -/
-def sub2 (p r : List (List ℚ)) : List (List ℚ) := add p (smul (-1) r)
-
-/-- The flow of `(sx, sy)` across the side from `P` to `Q`, per unit of `t`:
-`sx (Q.2 − P.2) − sy (Q.1 − P.1)` at `P + t (Q − P)`, as a polynomial in `t`. -/
-def flux (P Q : ℚ × ℚ) (sx sy : List (List ℚ)) : List ℚ :=
-  Poly.add (Poly.smul (Q.2 - P.2) (onSide P Q sx)) (Poly.smul (-(Q.1 - P.1)) (onSide P Q sy))
-
-/-- The flux minus the load on the slope, `ρ = σ − F`, part along `x`: what must balance and
-flow continuously. -/
-def rx (k : ℕ) : List (List ℚ) := sub2 (M.sx k) (M.fx k)
-
-/-- `ρ = σ − F`, part along `y`. -/
-def ry (k : ℕ) : List (List ℚ) := sub2 (M.sy k) (M.fy k)
-
-/-- The checks on side `i` of triangle `k`, by kind. -/
-def sideOk (k i : ℕ) : Bool :=
-  let P := M.p k i
-  let Q := M.p k (nx i)
-  if M.kind k i = 0 then
-    let k' := (M.nbr k i).1
-    let i' := (M.nbr k i).2
-    decide (k' < M.n) && decide (i' < 3) && decide (M.nbr k' i' = (k, i)) &&
-      decide (M.kind k' i' = 0) && decide (M.p k' i' = Q) && decide (M.p k' (nx i') = P) &&
-      z1 (onSide P Q (sub2 (M.uh k) (M.uh k'))) &&
-      z1 (flux P Q (sub2 (M.rx k) (M.rx k')) (sub2 (M.ry k) (M.ry k')))
-  else if M.kind k i = 1 then z1 (flux P Q (M.rx k) (M.ry k))
-  else if M.kind k i = 2 then z1 (onSide P Q (sub2 (M.uh k) M.g))
-  else false
-
-/-- Balance on triangle `k`: `f + div σ − c u_h`, which must be 0. -/
-def bal (k : ℕ) : List (List ℚ) :=
-  add (add (M.f k) (add (dx (M.rx k)) (dy (M.ry k)))) (smul (-M.c k) (M.uh k))
-
-/-- The checks on triangle `k`. -/
-def triOk (k : ℕ) : Bool :=
-  decide (0 < Jq (M.p k 0) (M.p k 1) (M.p k 2)) && decide (0 < M.a k) && decide (0 ≤ M.c k) &&
-    isZero (M.bal k) && M.sideOk k 0 && M.sideOk k 1 && M.sideOk k 2
-
-/-- All the checks. -/
-def ok : Bool := (List.range M.n).all M.triOk
-
-/-- `ok` checked on several cores (`Par.all`): the same answer (`okPar_eq`). -/
-def okPar : Bool := Par.all M.triOk (List.range M.n)
-
 theorem okPar_eq : M.okPar = M.ok := Par.all_eq _ _
-
-/-- The mismatch `σ − a ∇u_h` on triangle `k`, part along `x`. -/
-def tx (k : ℕ) : List (List ℚ) := sub2 (M.sx k) (smul (M.a k) (dx (M.uh k)))
-
-/-- The mismatch `σ − a ∇u_h` on triangle `k`, part along `y`. -/
-def ty (k : ℕ) : List (List ℚ) := sub2 (M.sy k) (smul (M.a k) (dy (M.uh k)))
-
-/-- `|σ − a ∇u_h|² / a` on triangle `k`. -/
-def q (k : ℕ) : List (List ℚ) :=
-  smul (1 / M.a k) (add (mul (M.tx k) (M.tx k)) (mul (M.ty k) (M.ty k)))
 
 /-- **The bound** `η² = Σ ∫ |σ − a ∇u_h|² / a` over the triangles, computed with fractions. -/
 def eta2 : ℚ := ∑ k ∈ Finset.range M.n, intTri (M.q k) (M.p k 0) (M.p k 1) (M.p k 2)
@@ -146,10 +91,6 @@ def eta2Up : ℚ :=
 
 theorem eta2_le_eta2Up : M.eta2 ≤ M.eta2Up :=
   Finset.sum_le_sum fun _ _ => le_upBits _
-
-/-- `eta2Up` computed on several cores (`Par.sum`): the same fraction (`eta2Par_eq`). -/
-def eta2Par : ℚ :=
-  Par.sum (fun k => upBits (intTri (M.q k) (M.p k 0) (M.p k 1) (M.p k 2))) (List.range M.n)
 
 theorem eta2Par_eq : M.eta2Par = M.eta2Up := Par.sum_range _ _
 

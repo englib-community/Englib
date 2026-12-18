@@ -5,8 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.FiniteElement.TriCover
-public import Englib.Core.FiniteElement.TriGoal
+public import Englib.Core.FiniteElement.TriCover.Defs
+public import Englib.Core.FiniteElement.TriGoal.Defs
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Std.Data.HashMap
 
@@ -69,7 +69,7 @@ certificate, JSON, finite elements, triangles, error bound, a posteriori, Prager
 
 @[expose] public section
 
-open Englib.Run MeasureTheory
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -138,16 +138,16 @@ structure TriErrorLit where
   deriving FromJson, ToJson
 
 /-- Node index of corner `i` of triangle `k` (0 if missing). -/
-def triNode (c : TriErrorLit) (k i : ℕ) : ℕ := (c.triangles.getD k #[]).getD i 0
+def triNode (c : TriErrorLit) (k i : Nat) : Nat := (c.triangles.getD k #[]).getD i 0
 
 /-- For each side `(k, i)`, the side of another triangle with the same corners in opposite
 order, if there is one. -/
-def triNeighbours (c : TriErrorLit) : Std.HashMap (ℕ × ℕ) (ℕ × ℕ) := Id.run do
-  let mut bySide : Std.HashMap (ℕ × ℕ) (ℕ × ℕ) := {}
+def triNeighbours (c : TriErrorLit) : Std.HashMap (Nat × Nat) (Nat × Nat) := Id.run do
+  let mut bySide : Std.HashMap (Nat × Nat) (Nat × Nat) := {}
   for k in [0:c.triangles.size] do
     for i in [0:3] do
       bySide := bySide.insert (triNode c k i, triNode c k (HyperTri.nx i)) (k, i)
-  let mut nb : Std.HashMap (ℕ × ℕ) (ℕ × ℕ) := {}
+  let mut nb : Std.HashMap (Nat × Nat) (Nat × Nat) := {}
   for k in [0:c.triangles.size] do
     for i in [0:3] do
       if let some s := bySide.get? (triNode c k (HyperTri.nx i), triNode c k i) then
@@ -157,27 +157,27 @@ def triNeighbours (c : TriErrorLit) : Std.HashMap (ℕ × ℕ) (ℕ × ℕ) := I
 /-- The data of a certificate, converted to fractions once. -/
 structure TriData where
   /-- Number of triangles. -/
-  n : ℕ
+  n : Nat
   /-- The corners of each triangle. -/
-  cor : Array (Array (ℚ × ℚ))
+  cor : Array (Array (Rat × Rat))
   /-- `a` per triangle. -/
-  a : Array ℚ
+  a : Array Rat
   /-- `c` per triangle. -/
-  c : Array ℚ
+  c : Array Rat
   /-- The load per triangle. -/
-  f : Array (List (List ℚ))
+  f : Array (List (List Rat))
   /-- The solution per triangle. -/
-  uh : Array (List (List ℚ))
+  uh : Array (List (List Rat))
   /-- The flux, first part, per triangle. -/
-  sx : Array (List (List ℚ))
+  sx : Array (List (List Rat))
   /-- The flux, second part, per triangle. -/
-  sy : Array (List (List ℚ))
+  sy : Array (List (List Rat))
   /-- The value on the fixed sides. -/
-  g : List (List ℚ)
+  g : List (List Rat)
   /-- The other side of each shared side. -/
-  nbr : Std.HashMap (ℕ × ℕ) (ℕ × ℕ)
+  nbr : Std.HashMap (Nat × Nat) (Nat × Nat)
   /-- The kind of each side. -/
-  kinds : Array (Array ℕ)
+  kinds : Array (Array Nat)
 
 /-- Convert a certificate to fractions. -/
 def triData (c : TriErrorLit) : TriData :=
@@ -185,8 +185,9 @@ def triData (c : TriErrorLit) : TriData :=
   let fix := c.fixed.getD #[]
   let ins := c.insulated.getD #[]
   let n := c.triangles.size
-  let pts : Array (ℚ × ℚ) := c.nodes.map fun q => ((q.getD 0 ⟨0, 1⟩).toRat, (q.getD 1 ⟨0, 1⟩).toRat)
-  let num (A : Option (Array RatLit)) (d : RatLit) : Array ℚ := match A with
+  let pts : Array (Rat × Rat) :=
+    c.nodes.map fun q => ((q.getD 0 ⟨0, 1⟩).toRat, (q.getD 1 ⟨0, 1⟩).toRat)
+  let num (A : Option (Array RatLit)) (d : RatLit) : Array Rat := match A with
     | some A => A.map RatLit.toRat
     | none => Array.replicate n d.toRat
   { n := n, cor := c.triangles.map fun t => t.map fun j => pts.getD j (0, 0),
@@ -218,30 +219,15 @@ structure VerifiedTriError where
   /-- The mesh. -/
   M : HyperTri.Mesh
   /-- The bound on the energy norm of the error. -/
-  tol : ℚ
-  /-- **Proof**: the checks of `HyperTri.Mesh.ok`. -/
-  ok : M.ok = true
-  /-- **Proof**: `η² ≤ tol²`. -/
-  bound : M.eta2 ≤ tol ^ 2
-  /-- **Proof**: no two triangles overlap. -/
-  sep : M.sepOk = true
-  /-- **Proof**: no corner lies inside a side on the edge. -/
-  hang : M.hangOk = true
-
-/-- **The energy of the error is at most `tol²`**: for every solution `u` of the model
-(`HyperTri.Sol`: continuous on each triangle, with a slope of finite energy, `u = g` on the fixed
-sides, and the model holding in the weak sense),
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ tol²` over the triangles. -/
-theorem VerifiedTriError.energy_le (V : VerifiedTriError) (S : HyperTri.Sol V.M) :
-    S.energy ≤ (V.tol : ℝ) ^ 2 :=
-  (S.energy_le V.ok).trans (by exact_mod_cast V.bound)
-
-/-- **The triangles do not overlap**: two of them meet on a set of zero area, so a sum of
-integrals over the triangles is the integral over the region they make up. -/
-theorem VerifiedTriError.integral_union (V : VerifiedTriError) {f : ℝ × ℝ → ℝ}
-    (hf : ∀ k < V.M.n, IntegrableOn f (V.M.T k)) :
-    ∫ z in V.M.region, f z = ∑ k ∈ Finset.range V.M.n, ∫ z in V.M.T k, f z :=
-  V.M.integral_union V.sep hf
+  tol : Rat
+  /-- **Proof**: the checks of `HyperTri.Mesh.ok`, run on several cores. -/
+  ok : M.okPar = true
+  /-- **Proof**: `η² ≤ tol²`, with `η²` rounded up (`eta2Par`). -/
+  bound : M.eta2Par ≤ tol ^ 2
+  /-- **Proof**: no two triangles overlap (the fast check, `sepFastQ`). -/
+  sep : M.sepFastQ = true
+  /-- **Proof**: no corner lies inside a side on the edge (the fast check). -/
+  hang : M.hangFast = true
 
 /-- Check the fractions of a polynomial in `x` and `y`. -/
 def checkPoly2 (nm : String) (p : Poly2Lit) : Except String Unit := do
@@ -269,7 +255,7 @@ def triCellErrors (what : String) (M : HyperTri.Mesh) : Except String Unit := do
 
 /-- The first pair of triangles in a common cell that no line separates, among the sorted
 entries of `HyperTri.Mesh.gridEntries` (for the error message). -/
-def overlapPair (M : HyperTri.Mesh) : List ((ℤ × ℤ) × ℕ) → Option (ℕ × ℕ)
+def overlapPair (M : HyperTri.Mesh) : List ((Int × Int) × Nat) → Option (Nat × Nat)
   | [] => none
   | e :: rest =>
     match (rest.takeWhile fun f => f.1 == e.1).find? (fun f => !M.sepSym e.2 f.2) with
@@ -279,7 +265,7 @@ def overlapPair (M : HyperTri.Mesh) : List ((ℤ × ℤ) × ℕ) → Option (ℕ
 /-- A side on the edge with a corner strictly inside it (for the error message): the
 triangle, the side, and the corner. Only the corners within the `x` span of each side are
 tried, as in `HyperTri.Mesh.hangFast`. -/
-def hangingCorner (M : HyperTri.Mesh) : Option (ℕ × ℕ × (ℚ × ℚ)) := Id.run do
+def hangingCorner (M : HyperTri.Mesh) : Option (Nat × Nat × (Rat × Rat)) := Id.run do
   let pts := M.corners.mergeSort fun Z W => decide (Z.1 ≤ W.1)
   let arr := pts.toArray
   for k in [0:M.n] do
@@ -336,8 +322,8 @@ def verifyTriError (c : TriErrorLit) : Except String VerifiedTriError := do
   unless M.okPar do
     triCellErrors "" M
     throw "the check failed"
-  unless M.sepFast do
-    if let some (a, b) := overlapPair M (M.gridEntries M.gridStep) then
+  unless M.sepFastQ do
+    if let some (a, b) := overlapPair M (M.gridEntries M.gridStepQ) then
       throw s!"triangles {min a b} and {max a b} overlap (no line separates them)"
     throw "the check failed"
   unless M.hangFast do
@@ -349,10 +335,8 @@ def verifyTriError (c : TriErrorLit) : Except String VerifiedTriError := do
   unless decide (e2 ≤ tol ^ 2) do
     throw s!"the error may exceed tol: the smallest tol that can be proved is about \
       {showDecUp (plateSqrtUp e2) 9}"
-  if h : M.okPar = true ∧ M.eta2Par ≤ tol ^ 2 ∧ M.sepFast = true ∧ M.hangFast = true then
-    return ⟨M, tol, M.okPar_eq ▸ h.1, M.eta2_le_eta2Up.trans (M.eta2Par_eq ▸ h.2.1),
-      M.sepOk_of_sepFast h.2.2.1,
-      M.hangOk_of_hangFast h.2.2.2⟩
+  if h : M.okPar = true ∧ M.eta2Par ≤ tol ^ 2 ∧ M.sepFastQ = true ∧ M.hangFast = true then
+    return ⟨M, tol, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
   else
     throw "the check failed"
 
@@ -361,52 +345,37 @@ structure VerifiedTriGoal where
   /-- The checked certificate. -/
   V : VerifiedTriError
   /-- The weight on `u`, per triangle. -/
-  w0 : ℕ → List (List ℚ)
+  w0 : Nat → List (List Rat)
   /-- The weight on `∂u/∂x`. -/
-  wx : ℕ → List (List ℚ)
+  wx : Nat → List (List Rat)
   /-- The weight on `∂u/∂y`. -/
-  wy : ℕ → List (List ℚ)
+  wy : Nat → List (List Rat)
   /-- The dual solution. -/
-  zh : ℕ → List (List ℚ)
+  zh : Nat → List (List Rat)
   /-- The dual flux, part along `x`. -/
-  dsx : ℕ → List (List ℚ)
+  dsx : Nat → List (List Rat)
   /-- The dual flux, part along `y`. -/
-  dsy : ℕ → List (List ℚ)
+  dsy : Nat → List (List Rat)
   /-- The bound for the dual problem. -/
-  tolD : ℚ
+  tolD : Rat
   /-- Lower end. -/
-  lo : ℚ
+  lo : Rat
   /-- Upper end. -/
-  hi : ℚ
+  hi : Rat
   /-- **Proof**: the bound of the first problem is above 0. -/
   tol_pos : 0 < V.tol
   /-- **Proof**: the bound of the dual problem is above 0. -/
   tolD_pos : 0 < tolD
   /-- **Proof**: the checks of the dual problem. -/
-  okD : (V.M.withDual w0 wx wy zh dsx dsy).ok = true
-  /-- **Proof**: the energy bound of the dual problem. -/
-  boundD : (V.M.withDual w0 wx wy zh dsx dsy).eta2 ≤ tolD ^ 2
+  okD : (V.M.withDual w0 wx wy zh dsx dsy).okPar = true
+  /-- **Proof**: the energy bound of the dual problem (rounded up, `eta2Par`). -/
+  boundD : (V.M.withDual w0 wx wy zh dsx dsy).eta2Par ≤ tolD ^ 2
   /-- **Proof**: the range holds the estimate with room `tol · tolD` on both sides. -/
-  range : lo ≤ V.M.goalEst (V.M.withDual w0 wx wy zh dsx dsy) - V.tol * tolD ∧
-    V.M.goalEst (V.M.withDual w0 wx wy zh dsx dsy) + V.tol * tolD ≤ hi
-
-/-- **The quantity of interest lies in `[lo, hi]`**: for every solution `u` of the model and
-every solution `z` of the dual problem (both of the kind `HyperTri.Sol`),
-`lo ≤ Σ ∫ (weight · u + weightX · ∂u/∂x + weightY · ∂u/∂y) ≤ hi`. -/
-theorem VerifiedTriGoal.within (G : VerifiedTriGoal) (S : HyperTri.Sol G.V.M)
-    (Z : HyperTri.Sol (G.V.M.withDual G.w0 G.wx G.wy G.zh G.dsx G.dsy)) :
-    (G.lo : ℝ) ≤ S.goal (G.V.M.withDual G.w0 G.wx G.wy G.zh G.dsx G.dsy) ∧
-      S.goal (G.V.M.withDual G.w0 G.wx G.wy G.zh G.dsx G.dsy) ≤ G.hi := by
-  have h := S.goal_near G.V.ok G.okD Z G.tol_pos G.tolD_pos G.V.bound G.boundD
-  have r1 : (G.lo : ℝ) ≤ (G.V.M.goalEst (G.V.M.withDual G.w0 G.wx G.wy G.zh G.dsx G.dsy) : ℝ) -
-      (G.V.tol : ℝ) * G.tolD := by exact_mod_cast G.range.1
-  have r2 : (G.V.M.goalEst (G.V.M.withDual G.w0 G.wx G.wy G.zh G.dsx G.dsy) : ℝ) +
-      (G.V.tol : ℝ) * G.tolD ≤ G.hi := by exact_mod_cast G.range.2
-  rw [abs_le] at h
-  constructor <;> linarith [h.1, h.2]
+  range : lo ≤ V.M.goalEstQ (V.M.withDual w0 wx wy zh dsx dsy) - V.tol * tolD ∧
+    V.M.goalEstQ (V.M.withDual w0 wx wy zh dsx dsy) + V.tol * tolD ≤ hi
 
 /-- Polynomials per triangle from JSON (`[]`, that is 0, for each triangle if left out). -/
-def triPolys (n : ℕ) (A : Option (Array Poly2Lit)) : Array (List (List ℚ)) :=
+def triPolys (n : Nat) (A : Option (Array Poly2Lit)) : Array (List (List Rat)) :=
   match A with
   | some A => A.map poly2Of
   | none => Array.replicate n []
@@ -446,7 +415,7 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
   unless decide (e2 ≤ tolD ^ 2) do
     throw s!"goal: the error of the dual problem may exceed goal.tol: the smallest that can be \
       proved is about {showDecUp (plateSqrtUp e2) 9}"
-  let est := V.M.goalEst D
+  let est := V.M.goalEstQ D
   let lo := g.lo.toRat
   let hi := g.hi.toRat
   let w := V.tol * tolD
@@ -456,8 +425,8 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
       {showDecUp (est + w) 9}]"
   if h : 0 < V.tol ∧ 0 < tolD ∧ D.okPar = true ∧ D.eta2Par ≤ tolD ^ 2 ∧
       (lo ≤ est - w ∧ est + w ≤ hi) then
-    return some ⟨V, w0, wx, wy, zh, dsx, dsy, tolD, lo, hi, h.1, h.2.1, D.okPar_eq ▸ h.2.2.1,
-      D.eta2_le_eta2Up.trans (D.eta2Par_eq ▸ h.2.2.2.1), h.2.2.2.2⟩
+    return some ⟨V, w0, wx, wy, zh, dsx, dsy, tolD, lo, hi, h.1, h.2.1, h.2.2.1, h.2.2.2.1,
+      h.2.2.2.2⟩
   else
     throw "goal: the check failed"
 

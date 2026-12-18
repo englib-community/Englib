@@ -186,4 +186,28 @@ end CTH2Cert
 
 end StateSpace
 
+namespace H2CertQ
+
+variable {n m p : ℕ}
+
+/-- The certificate over `ℚ` with the same entries, as a continuous-time one. -/
+def toCTCert (c : H2CertQ n) : StateSpace.CTH2Cert (Fin n) ℚ := ⟨c.P, c.nu, c.L₀, c.D₀, c.L, c.D⟩
+
+/-- The checker's `ctH2Matrix` (over `ℚ`, in `Defs`, written by hand) is
+`StateSpace.ctH2Matrix`. -/
+theorem ctH2Matrix_eq (G : DLTIQ n m p) (P : Fin n → Fin n → ℚ) :
+    ctH2Matrix G P = MatQ.ofMat (StateSpace.ctH2Matrix G.toDLTI P) := by
+  simp only [ctH2Matrix, MatQ.mul_eq, MatQ.transpose_eq, MatQ.add_eq, MatQ.neg_eq, MatQ.sub_eq]
+  rfl
+
+/-- The checker's `CTValid` (over `ℚ`, in `Defs`, written by hand) is
+`StateSpace.CTH2Cert.Valid`. -/
+theorem CTValid_iff {G : DLTIQ n m p} {c : H2CertQ n} :
+    c.CTValid G ↔ c.toCTCert.Valid G.toDLTI := by
+  simp only [CTValid, StateSpace.CTH2Cert.Valid, toCTCert, ctH2Matrix_eq, MatQ.psdCert_iff,
+    traceQ_eq, MatQ.mul_eq, MatQ.transpose_eq, MatQ.same_iff]
+  rfl
+
+end H2CertQ
+
 end Englib

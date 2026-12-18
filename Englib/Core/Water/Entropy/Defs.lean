@@ -87,6 +87,9 @@ def Turbine.SecondLawQ (U : Turbine) (ki ko : Int) (n : Nat) : Prop :=
   LogBounds.OkQ U.inPressure ki ∧ LogBounds.OkQ U.outPressure ko ∧
     entropy2HiQ U.inPressure U.inTemperature ki n ≤ entropy2LoQ U.outPressure U.outTemperature ko n
 
+instance (U : Turbine) (ki ko : Int) (n : Nat) : Decidable (U.SecondLawQ ki ko n) := by
+  unfold Turbine.SecondLawQ; infer_instance
+
 /-- **Second law for a turbine with a wet outlet**, exact check.
 Over `Rat`, the model's `SecondLaw` (`SecondLawQ_eq`). -/
 def WetTurbine.SecondLawQ (U : WetTurbine) (lo hi pc w : Rat) (ki k1 k2 : Int) (n : Nat) : Prop :=
@@ -94,6 +97,10 @@ def WetTurbine.SecondLawQ (U : WetTurbine) (lo hi pc w : Rat) (ki k1 k2 : Int) (
     LogBounds.OkQ (pc - w) k1 ∧ LogBounds.OkQ (pc + w) k2 ∧
     entropy2HiQ U.inPressure U.inTemperature ki n ≤
       Wet.entropyLoQ U.outTemperature U.outDryness pc w k2 n
+
+instance (U : WetTurbine) (lo hi pc w : Rat) (ki k1 k2 : Int) (n : Nat) :
+    Decidable (U.SecondLawQ lo hi pc w ki k1 k2 n) := by
+  unfold WetTurbine.SecondLawQ; infer_instance
 
 end SteamBalance
 

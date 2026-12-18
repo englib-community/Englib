@@ -163,6 +163,7 @@
 | `Cert.Civil.Geotech.EarthPressure` | [`"retaining-wall"`](../kinds/retaining-wall.md) |
 | `Cert.Civil.Geotech.Footing.Meaning` | Footing certificates: what a verified one means |
 | `Cert.Civil.Geotech.Footing` | [`"footing"`](../kinds/footing.md) |
+| `Cert.Civil.Hydraulic.PipeNetwork.Meaning` | Pipe network certificates: what they mean |
 | `Cert.Civil.Hydraulic.PipeNetwork` | [`"pipe-network"`](../kinds/pipe-network.md) |
 | `Cert.Civil.Seismic.Storeys.Meaning` | Storey certificates: what a verified one means |
 | `Cert.Civil.Seismic.Storeys` | [`"storeys"`](../kinds/storeys.md) |
@@ -172,6 +173,7 @@
 | `Cert.Civil.Truss.Design` | [`"truss-design"`](../kinds/truss-design.md) |
 | `Cert.Civil.Truss.Equilibrium.Meaning` | Equilibrium: what a verified one means |
 | `Cert.Civil.Truss.Equilibrium` | [`"truss-equilibrium"`](../kinds/truss-equilibrium.md) |
+| `Cert.Civil.Truss.Stability.Meaning` | Truss stability certificates: what they mean |
 | `Cert.Civil.Truss.Stability` | [`"truss-stability"`](../kinds/truss-stability.md) |
 | `Cert.Communications.AlohaThroughput.Meaning` | ALOHA throughput certificates: what a verified one means |
 | `Cert.Communications.AlohaThroughput` | [`"aloha-throughput"`](../kinds/aloha-throughput.md) |
@@ -205,12 +207,17 @@
 | `Cert.Control.Contraction` | [`"dlti-sector"`](../kinds/dlti-sector.md), [`"dlti-contraction"`](../kinds/dlti-contraction.md) |
 | `Cert.Control.Drift.Meaning` | Drift certificates: what a verified one means |
 | `Cert.Control.Drift` | [`"drift"`](../kinds/drift.md) |
+| `Cert.Control.FeedbackLinearization.Meaning` | Feedback-linearization certificates: what a verified one means |
 | `Cert.Control.FeedbackLinearization` | [`"feedback-linearization"`](../kinds/feedback-linearization.md) |
+| `Cert.Control.FixedPoint.Meaning` | Fixed-point controller certificates: what a verified one means |
 | `Cert.Control.FixedPoint` | [`"fixed-point-controller"`](../kinds/fixed-point-controller.md) |
+| `Cert.Control.HInfinity.Continuous.Meaning` | Continuous-time bounded-real certificates: what a verified one means |
 | `Cert.Control.HInfinity.Continuous` | [`"ctlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
 | `Cert.Control.HInfinity.Meaning` | Bounded-real certificates: what they mean |
 | `Cert.Control.HInfinity` | [`"dlti-bounded-real"`](../kinds/dlti-bounded-real.md) |
+| `Cert.Control.HTwo.Meaning` | `H₂` certificates: what a verified one means |
 | `Cert.Control.HTwo` | [`"dlti-h2"`](../kinds/dlti-h2.md), [`"ctlti-h2"`](../kinds/dlti-h2.md) |
+| `Cert.Control.InvariantEllipsoid.DwellTime.Meaning` | Dwell-time certificates with disturbances: what a verified one means |
 | `Cert.Control.InvariantEllipsoid.DwellTime` | [`"dlti-dwell-time-disturbance"`](../kinds/dlti-dwell-time.md) |
 | `Cert.Control.InvariantEllipsoid.Meaning` | Invariant-ellipsoid certificates: what they mean |
 | `Cert.Control.InvariantEllipsoid` | [`"dlti-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md), [`"ctlti-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md), [`"dlti-switched-invariant-ellipsoid"`](../kinds/dlti-invariant-ellipsoid.md) |
@@ -222,11 +229,15 @@
 | `Cert.Control.PID` | [`"pid"`](../kinds/pid.md) |
 | `Cert.Control.Passivity.Meaning` | Passivity certificates: what they mean |
 | `Cert.Control.Passivity` | [`"dlti-passivity"`](../kinds/dlti-passivity.md), [`"ctlti-passivity"`](../kinds/dlti-passivity.md) |
+| `Cert.Control.ResponseTime.Meaning` | Response-time certificates: what they mean |
 | `Cert.Control.ResponseTime` | [`"response-time-jitter"`](../kinds/response-time-jitter.md) |
+| `Cert.Control.Sector.Continuous.Meaning` | Continuous: what a verified one means |
 | `Cert.Control.Sector.Continuous` | [`"ctlti-sector"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Sector.Meaning` | Certificates: stability for every nonlinearity in a sector: what they mean |
+| `Cert.Control.Sector.Popov.Meaning` | Popov: what a verified one means |
 | `Cert.Control.Sector.Popov` | [`"ctlti-popov"`](../kinds/dlti-sector.md) |
 | `Cert.Control.Sector` | [`"dlti-sector"`](../kinds/dlti-sector.md) |
+| `Cert.Control.Servo.Meaning` | Servo certificates: what a verified one means |
 | `Cert.Control.Servo` | [`"servo-tracking"`](../kinds/servo-tracking.md) |
 | `Cert.Control.SlidingMode.Meaning` | Sliding-mode certificates: what a verified one means |
 | `Cert.Control.SlidingMode` | [`"sliding-mode"`](../kinds/sliding-mode.md) |
@@ -236,10 +247,14 @@
 | `Cert.Core.Credibility` | [`"pcmm"`](../kinds/pcmm.md), [`"nasa-credibility"`](../kinds/nasa-credibility.md) |
 | `Cert.Core.DesignCode.Meaning` | Certificates: checks of a design code, with the text cited: what a verified one means |
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
+| `Cert.Core.Dynamics.Controllability.Meaning` | Controllability certificates: what they prove |
 | `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
+| `Cert.Core.Dynamics.Lyapunov.DwellTime.Meaning` | Dwell-time certificates: what a verified one means |
 | `Cert.Core.Dynamics.Lyapunov.DwellTime` | [`"dlti-dwell-time"`](../kinds/dlti-dwell-time.md) |
 | `Cert.Core.Dynamics.Lyapunov.Meaning` | Lyapunov certificates: what they mean |
+| `Cert.Core.Dynamics.Lyapunov.SOS.Meaning` | SOS: what a verified one means |
 | `Cert.Core.Dynamics.Lyapunov.SOS` | [`"sos-lyapunov"`](../kinds/sos-lyapunov.md), [`"sos-region"`](../kinds/sos-region.md) |
+| `Cert.Core.Dynamics.Lyapunov.SOSDiscrete.Meaning` | SOSDiscrete: what a verified one means |
 | `Cert.Core.Dynamics.Lyapunov.SOSDiscrete` | [`"dt-sos-lyapunov"`](../kinds/dt-sos-lyapunov.md) |
 | `Cert.Core.Dynamics.Lyapunov` | [`"dlti-lyapunov"`](../kinds/dlti-lyapunov.md), [`"dlti-switched-lyapunov"`](../kinds/dlti-switched-lyapunov.md), [`"ctlti-lyapunov"`](../kinds/ctlti-lyapunov.md) |
 | `Cert.Core.Equations.Root.Meaning` | Root certificates: what a verified one means |
@@ -248,8 +263,11 @@
 | `Cert.Core.Equations.Systems` | [`"equations"`](../kinds/equations.md) |
 | `Cert.Core.FiniteElement.BarError.Meaning` | Certificates: the error of a finite element solution on a bar: what a verified one means |
 | `Cert.Core.FiniteElement.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
+| `Cert.Core.FiniteElement.BrickError.Meaning` | BrickError: what a verified one means |
 | `Cert.Core.FiniteElement.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
+| `Cert.Core.FiniteElement.PlateError.Meaning` | PlateError: what a verified one means |
 | `Cert.Core.FiniteElement.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
+| `Cert.Core.FiniteElement.TriError.Meaning` | TriError: what a verified one means |
 | `Cert.Core.FiniteElement.TriError` | [`"tri-error"`](../kinds/tri-error.md) |
 | `Cert.Core.FlowNetwork.Balance.Meaning` | Flow-network-balance certificates: what a verified one means |
 | `Cert.Core.FlowNetwork.Balance` | [`"flow-network-balance"`](../kinds/flow-network-balance.md) |
@@ -261,16 +279,22 @@
 | `Cert.Core.Formula.Uncertainty` | [`"measurement-uncertainty"`](../kinds/measurement-uncertainty.md) |
 | `Cert.Core.Gas.Mixture.Meaning` | Gas heating certificates: what a verified one means |
 | `Cert.Core.Gas.Mixture` | [`"gas-heating"`](../kinds/gas-heating.md) |
+| `Cert.Core.Linear.PotentialNetwork.Meaning` | Potential network certificates: what a verified one means |
 | `Cert.Core.Linear.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
+| `Cert.Core.Linear.Program.Meaning` | Optimal plan certificates: what a verified one means |
 | `Cert.Core.Linear.Program` | [`"lp-optimal"`](../kinds/lp-optimal.md) |
 | `Cert.Core.Linear.SparseSystem.Meaning` | Sparse system certificates: what a verified one means |
 | `Cert.Core.Linear.SparseSystem` | [`"sparse-system"`](../kinds/sparse-system.md) |
 | `Cert.Core.Linear.SparseSystemRead` | Reading sparse system certificates (no Mathlib) |
+| `Cert.Core.Linear.System.Meaning` | Linear system certificates: what a verified one means |
 | `Cert.Core.Linear.System` | [`"linear-system"`](../kinds/linear-system.md) |
+| `Cert.Core.Modes.Buckling.Meaning` | Certificates on higher buckling factors: what they mean |
 | `Cert.Core.Modes.Buckling` | [`"buckling"`](../kinds/buckling.md) |
 | `Cert.Core.Modes.Combination.Meaning` | Modal combination certificates: what a verified one means |
 | `Cert.Core.Modes.Combination` | [`"modal-combination"`](../kinds/modal-combination.md) |
+| `Cert.Core.Modes.Frequencies.Meaning` | Certificates of natural frequencies: what they mean |
 | `Cert.Core.Modes.Frequencies` | [`"mode-frequencies"`](../kinds/mode-frequencies.md) |
+| `Cert.Core.Modes.Meaning` | Certificates of natural frequencies kept out of bands: what they mean |
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
 | `Cert.Core.NeuralNet.Meaning` | Neural network output bounds certificates: what a verified one means |
 | `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |
@@ -279,8 +303,11 @@
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
 | `Cert.Core.Reliability.FaultTree.Meaning` | FaultTree: what a verified one means |
 | `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
+| `Cert.Core.Structure.Buckling.Meaning` | Buckling certificates: what a verified one means |
 | `Cert.Core.Structure.Buckling` | Buckling certificates (JSON) |
+| `Cert.Core.Structure.Combinations.Meaning` | Load combination certificates: what a verified one means |
 | `Cert.Core.Structure.Combinations` | [`"combinations"`](../kinds/combinations.md) |
+| `Cert.Core.Structure.PlasticCollapse.Meaning` | Plastic collapse certificates: what a verified one means |
 | `Cert.Core.Structure.PlasticCollapse` | [`"plastic-collapse"`](../kinds/plastic-collapse.md) |
 | `Cert.Core.Structure.PolygonSection.Meaning` | Cross-section certificates: what a verified one means |
 | `Cert.Core.Structure.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
@@ -290,7 +317,9 @@
 | `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
 | `Cert.Core.Verification.Meaning` | Code and solution verification certificates: what a verified one means |
 | `Cert.Core.Verification` | [`"order-of-accuracy"`](../kinds/order-of-accuracy.md), [`"grid-convergence"`](../kinds/grid-convergence.md) |
+| `Cert.Core.Water.Balance.Meaning` | Boiler and turbine certificates: what a verified one means |
 | `Cert.Core.Water.Balance` | [`"boiler"`](../kinds/boiler.md), [`"turbine"`](../kinds/boiler.md), [`"wet-turbine"`](../kinds/wet-steam.md) |
+| `Cert.Core.Water.Meaning` | Water and steam certificates: what a verified one means |
 | `Cert.Core.Water.Wet.Meaning` | Wet steam certificates: what a verified one means |
 | `Cert.Core.Water.Wet` | [`"wet-steam"`](../kinds/wet-steam.md) |
 | `Cert.Core.Water` | [`"water"`](../kinds/water.md) |
@@ -624,9 +653,13 @@
 | `Cert.Mechanical.Statics.Equilibrium` | [`"static-equilibrium"`](../kinds/static-equilibrium.md) |
 | `Cert.Mechanical.Strength.ShaftStress.Meaning` | Shaft strength certificates: what a verified one means |
 | `Cert.Mechanical.Strength.ShaftStress` | [`"shaft-strength"`](../kinds/shaft-strength.md) |
+| `Cert.Mechanical.Thermal.Rankine.Meaning` | Steam cycle certificates: what a verified one means |
 | `Cert.Mechanical.Thermal.Rankine` | [`"rankine-cycle"`](../kinds/rankine-cycle.md) |
+| `Cert.Mechanical.Vibration.Decay.Meaning` | Vibration-decay certificates: what a verified one means |
 | `Cert.Mechanical.Vibration.Decay` | [`"vibration-decay"`](../kinds/vibration-decay.md) |
+| `Cert.Mechanical.Vibration.Forced.Meaning` | Forced-vibration certificates: what a verified one means |
 | `Cert.Mechanical.Vibration.Forced` | [`"forced-vibration"`](../kinds/forced-vibration.md) |
+| `Cert.Mechanical.Vibration.Frequency.Meaning` | Natural-frequency certificates: what a verified one means |
 | `Cert.Mechanical.Vibration.Frequency` | [`"vibration-frequency"`](../kinds/vibration-frequency.md) |
 | `Cert.Nanotechnology.AtomicLayer.Meaning` | Atomic layer deposition certificates: what a verified one means |
 | `Cert.Nanotechnology.AtomicLayer` | [`"ald"`](../kinds/ald.md) |
@@ -744,6 +777,7 @@
 | `Cert.Resources.Nuclear.PressureEquipment` | [`"nuclear-steel"`](../kinds/nuclear-steel.md), [`"main-circuit"`](../kinds/nuclear-steel.md) |
 | `Cert.Resources.Nuclear.SteamGenerator.Meaning` | Steam generator certificates: what a verified one means |
 | `Cert.Resources.Nuclear.SteamGenerator` | [`"steam-generator"`](../kinds/steam-generator.md) |
+| `Cert.Resources.Nuclear.Validation.Meaning` | Validated subcriticality certificates: what they mean |
 | `Cert.Resources.Nuclear.Validation` | [`"k-eff-validation"`](../kinds/k-eff-validation.md) |
 | `Cert.Resources.Nuclear.WorkerDose.Meaning` | Worker dose certificates: what a verified one means |
 | `Cert.Resources.Nuclear.WorkerDose` | [`"worker-dose"`](../kinds/worker-dose.md) |

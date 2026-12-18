@@ -86,9 +86,11 @@ public import Englib.Cert.Civil.Frame.Equilibrium
 public import Englib.Cert.Civil.Frame.Space
 public import Englib.Cert.Civil.Geotech.EarthPressure
 public import Englib.Cert.Civil.Geotech.Footing
+public import Englib.Cert.Civil.Hydraulic.PipeNetwork
 public import Englib.Cert.Civil.Seismic.Storeys
 public import Englib.Cert.Civil.Timber.Joist
 public import Englib.Cert.Civil.Truss.Design
+public import Englib.Cert.Civil.Truss.Stability
 public import Englib.Cert.Communications.AlohaThroughput
 public import Englib.Cert.Communications.DiffusionTime
 public import Englib.Cert.Communications.Eirp
@@ -105,35 +107,61 @@ public import Englib.Cert.Communications.Routing
 public import Englib.Cert.Communications.Window
 public import Englib.Cert.Control.Contraction
 public import Englib.Cert.Control.Drift
+public import Englib.Cert.Control.FeedbackLinearization
+public import Englib.Cert.Control.FixedPoint
 public import Englib.Cert.Control.HInfinity
+public import Englib.Cert.Control.HInfinity.Continuous
+public import Englib.Cert.Control.HTwo
 public import Englib.Cert.Control.InvariantEllipsoid
+public import Englib.Cert.Control.InvariantEllipsoid.DwellTime
 public import Englib.Cert.Control.LQR
 public import Englib.Cert.Control.MotionProfile
 public import Englib.Cert.Control.PID
 public import Englib.Cert.Control.Passivity
+public import Englib.Cert.Control.ResponseTime
 public import Englib.Cert.Control.Sector
+public import Englib.Cert.Control.Sector.Continuous
+public import Englib.Cert.Control.Sector.Popov
+public import Englib.Cert.Control.Servo
 public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.SmallGain
 public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.DesignCode
+public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Lyapunov
+public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
+public import Englib.Cert.Core.Dynamics.Lyapunov.SOS
+public import Englib.Cert.Core.Dynamics.Lyapunov.SOSDiscrete
 public import Englib.Cert.Core.Equations.Root
 public import Englib.Cert.Core.Equations.Systems
 public import Englib.Cert.Core.FiniteElement.BarError
+public import Englib.Cert.Core.FiniteElement.BrickError
+public import Englib.Cert.Core.FiniteElement.PlateError
+public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Cert.Core.FlowNetwork.Balance
 public import Englib.Cert.Core.Formula.Cases
 public import Englib.Cert.Core.Formula.Robust
 public import Englib.Cert.Core.Formula.Uncertainty
 public import Englib.Cert.Core.Gas.Mixture
+public import Englib.Cert.Core.Linear.PotentialNetwork
+public import Englib.Cert.Core.Linear.Program
 public import Englib.Cert.Core.Linear.SparseSystem
+public import Englib.Cert.Core.Linear.System
+public import Englib.Cert.Core.Modes
+public import Englib.Cert.Core.Modes.Buckling
 public import Englib.Cert.Core.Modes.Combination
+public import Englib.Cert.Core.Modes.Frequencies
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.Reliability.FaultTree
+public import Englib.Cert.Core.Structure.Combinations
+public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PolygonSection
 public import Englib.Cert.Core.Uncertainty
 public import Englib.Cert.Core.Validation
 public import Englib.Cert.Core.Verification
+public import Englib.Cert.Core.Water
+public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
 public import Englib.Cert.Electrical.Cable.VoltageDrop
 public import Englib.Cert.Electrical.Circuits.Network
@@ -302,6 +330,10 @@ public import Englib.Cert.Mechanical.NoiseExposure
 public import Englib.Cert.Mechanical.Pressure.ThinVessel
 public import Englib.Cert.Mechanical.Statics.Equilibrium
 public import Englib.Cert.Mechanical.Strength.ShaftStress
+public import Englib.Cert.Mechanical.Thermal.Rankine
+public import Englib.Cert.Mechanical.Vibration.Decay
+public import Englib.Cert.Mechanical.Vibration.Forced
+public import Englib.Cert.Mechanical.Vibration.Frequency
 public import Englib.Cert.Nanotechnology.AtomicLayer
 public import Englib.Cert.Nanotechnology.BoxGap
 public import Englib.Cert.Nanotechnology.Bragg
@@ -360,6 +392,7 @@ public import Englib.Cert.Resources.Nuclear.Decay
 public import Englib.Cert.Resources.Nuclear.KEff
 public import Englib.Cert.Resources.Nuclear.PressureEquipment
 public import Englib.Cert.Resources.Nuclear.SteamGenerator
+public import Englib.Cert.Resources.Nuclear.Validation
 public import Englib.Cert.Resources.Nuclear.WorkerDose
 public import Englib.Cert.Resources.OxideReduction
 public import Englib.Cert.Resources.Washing
@@ -463,9 +496,11 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CivilFrameSpace.kinds,
   Englib.Cert.Kinds.CivilGeotechEarthPressure.kinds,
   Englib.Cert.Kinds.CivilGeotechFooting.kinds,
+  Englib.Cert.Kinds.CivilHydraulicPipeNetwork.kinds,
   Englib.Cert.Kinds.CivilSeismicStoreys.kinds,
   Englib.Cert.Kinds.CivilTimberJoist.kinds,
   Englib.Cert.Kinds.CivilTrussDesign.kinds,
+  Englib.Cert.Kinds.CivilTrussStability.kinds,
   Englib.Cert.Kinds.CommunicationsAlohaThroughput.kinds,
   Englib.Cert.Kinds.CommunicationsDiffusionTime.kinds,
   Englib.Cert.Kinds.CommunicationsEirp.kinds,
@@ -482,36 +517,62 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CommunicationsWindow.kinds,
   Englib.Cert.Kinds.ControlContraction.kinds,
   Englib.Cert.Kinds.ControlDrift.kinds,
+  Englib.Cert.Kinds.ControlFeedbackLinearization.kinds,
+  Englib.Cert.Kinds.ControlFixedPoint.kinds,
+  Englib.Cert.Kinds.ControlHInfinityContinuous.kinds,
   Englib.Cert.Kinds.ControlHInfinity.kinds,
+  Englib.Cert.Kinds.ControlHTwo.kinds,
+  Englib.Cert.Kinds.ControlInvariantEllipsoidDwellTime.kinds,
   Englib.Cert.Kinds.ControlInvariantEllipsoid.kinds,
   Englib.Cert.Kinds.ControlLQR.kinds,
   Englib.Cert.Kinds.ControlMotionProfile.kinds,
   Englib.Cert.Kinds.ControlPID.kinds,
   Englib.Cert.Kinds.ControlPassivity.kinds,
+  Englib.Cert.Kinds.ControlResponseTime.kinds,
+  Englib.Cert.Kinds.ControlSectorContinuous.kinds,
+  Englib.Cert.Kinds.ControlSectorPopov.kinds,
   Englib.Cert.Kinds.ControlSector.kinds,
+  Englib.Cert.Kinds.ControlServo.kinds,
   Englib.Cert.Kinds.ControlSlidingMode.kinds,
   Englib.Cert.Kinds.ControlSmallGain.kinds,
   Englib.Cert.Kinds.CoreCredibility.kinds,
   Englib.Cert.Kinds.CoreDesignCode.kinds,
+  Englib.Cert.Kinds.CoreDynamicsControllability.kinds,
+  Englib.Cert.Kinds.CoreDynamicsLyapunovDwellTime.kinds,
+  Englib.Cert.Kinds.CoreDynamicsLyapunovSOS.kinds,
+  Englib.Cert.Kinds.CoreDynamicsLyapunovSOSDiscrete.kinds,
   Englib.Cert.Kinds.CoreDynamicsLyapunov.kinds,
   Englib.Cert.Kinds.CoreEquationsRoot.kinds,
   Englib.Cert.Kinds.CoreEquations.kinds,
   Englib.Cert.Kinds.CoreBarError.kinds,
+  Englib.Cert.Kinds.CoreBrickError.kinds,
+  Englib.Cert.Kinds.CorePlateError.kinds,
+  Englib.Cert.Kinds.CoreTriError.kinds,
   Englib.Cert.Kinds.CoreFlowNetworkBalance.kinds,
   Englib.Cert.Kinds.CoreFormulaCases.kinds,
   Englib.Cert.Kinds.CoreRobust.kinds,
   Englib.Cert.Kinds.CoreFormulaUncertainty.kinds,
   Englib.Cert.Kinds.CoreGasMixture.kinds,
+  Englib.Cert.Kinds.CorePotentialNetwork.kinds,
+  Englib.Cert.Kinds.CoreLinearProgram.kinds,
   Englib.Cert.Kinds.CoreSparseSystem.kinds,
+  Englib.Cert.Kinds.CoreLinearSystem.kinds,
+  Englib.Cert.Kinds.CoreBucklingModes.kinds,
   Englib.Cert.Kinds.CoreModesCombination.kinds,
+  Englib.Cert.Kinds.CoreModeFrequencies.kinds,
+  Englib.Cert.Kinds.CoreModes.kinds,
   Englib.Cert.Kinds.CoreNeuralNet.kinds,
   Englib.Cert.Kinds.CoreTrajectory.kinds,
   Englib.Cert.Kinds.CoreReliabilityFaultTree.kinds,
+  Englib.Cert.Kinds.CoreCombinations.kinds,
+  Englib.Cert.Kinds.CorePlasticCollapse.kinds,
   Englib.Cert.Kinds.CoreStructurePolygonSection.kinds,
   Englib.Cert.Kinds.CoreUncertainty.kinds,
   Englib.Cert.Kinds.CoreValidation.kinds,
   Englib.Cert.Kinds.CoreVerification.kinds,
+  Englib.Cert.Kinds.CoreWaterBalance.kinds,
   Englib.Cert.Kinds.CoreWaterWet.kinds,
+  Englib.Cert.Kinds.CoreWater.kinds,
   Englib.Cert.Kinds.ElectricalCableVoltageDrop.kinds,
   Englib.Cert.Kinds.ElectricalCircuitsNetwork.kinds,
   Englib.Cert.Kinds.ElectricalDcMotorSpeed.kinds,
@@ -679,6 +740,10 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.MechanicalPressureThinVessel.kinds,
   Englib.Cert.Kinds.MechanicalStaticsEquilibrium.kinds,
   Englib.Cert.Kinds.MechanicalStrengthShaftStress.kinds,
+  Englib.Cert.Kinds.MechanicalThermalRankine.kinds,
+  Englib.Cert.Kinds.MechanicalVibrationDecay.kinds,
+  Englib.Cert.Kinds.MechanicalVibrationForced.kinds,
+  Englib.Cert.Kinds.MechanicalVibrationFrequency.kinds,
   Englib.Cert.Kinds.NanotechnologyAtomicLayer.kinds,
   Englib.Cert.Kinds.NanotechnologyBoxGap.kinds,
   Englib.Cert.Kinds.NanotechnologyBragg.kinds,
@@ -737,6 +802,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ResourcesNuclearKEff.kinds,
   Englib.Cert.Kinds.ResourcesNuclearPressureEquipment.kinds,
   Englib.Cert.Kinds.ResourcesNuclearSteamGenerator.kinds,
+  Englib.Cert.Kinds.ResourcesNuclearValidation.kinds,
   Englib.Cert.Kinds.ResourcesNuclearWorkerDose.kinds,
   Englib.Cert.Kinds.ResourcesOxideReduction.kinds,
   Englib.Cert.Kinds.ResourcesWashing.kinds]

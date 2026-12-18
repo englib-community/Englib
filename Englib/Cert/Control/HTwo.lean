@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Control.HTwo.Continuous
+public import Englib.Control.HTwo.Defs
 
 /-!
 # `H₂` certificates (JSON)
@@ -45,7 +45,7 @@ certificate, H2 norm, impulse response, output energy, JSON
 
 @[expose] public section
 
-open Englib.Run Matrix Englib.StateSpace
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -78,54 +78,39 @@ structure H2Lit where
 /-- A verified discrete-time `H₂` certificate. -/
 structure VerifiedH2 where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of outputs. -/
-  p : ℕ
+  p : Nat
   /-- The system. -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin p)
+  G : DLTIQ n m p
   /-- The witness. -/
-  cert : H2Cert (Fin n) ℚ
+  cert : H2CertQ n
   /-- **Proof** of validity. -/
   valid : cert.Valid G
-
-/-- The impulse responses from rest have total energy at most `ν`, over every horizon. -/
-theorem VerifiedH2.impulse_energy_le (V : VerifiedH2) (N : ℕ) :
-    ∑ j, ∑ k ∈ Finset.range N, V.G.outputs 0 (impulse j) k ⬝ᵥ V.G.outputs 0 (impulse j) k ≤
-      V.cert.nu :=
-  V.valid.impulse_energy_le N
 
 /-- A verified continuous-time `H₂` certificate. -/
 structure VerifiedCTH2 where
   /-- Number of states. -/
-  n : ℕ
+  n : Nat
   /-- Number of inputs. -/
-  m : ℕ
+  m : Nat
   /-- Number of outputs. -/
-  p : ℕ
+  p : Nat
   /-- The system. -/
-  G : StateSpace ℚ (Fin n) (Fin m) (Fin p)
+  G : DLTIQ n m p
   /-- The witness. -/
-  cert : CTH2Cert (Fin n) ℚ
+  cert : H2CertQ n
   /-- **Proof** of validity. -/
-  valid : cert.Valid G
-
-/-- For the real system, the free motions `x_j` that start at `B e_j` (the impulse
-responses) have `Σ_j ∫₀ᵀ |C x_j|² ≤ ν` for every `T ≥ 0`. -/
-theorem VerifiedCTH2.impulse_energy_le (V : VerifiedCTH2) {x : Fin V.m → ℝ → Fin V.n → ℝ}
-    (hx : ∀ j t, HasDerivAt (x j) (V.G.castRat.A *ᵥ x j t) t)
-    (h0 : ∀ j, x j 0 = V.G.castRat.B *ᵥ Pi.single j 1) {T : ℝ} (hT : 0 ≤ T) :
-    ∑ j, ∫ t in (0 : ℝ)..T, (V.G.castRat.C *ᵥ x j t) ⬝ᵥ (V.G.castRat.C *ᵥ x j t) ≤
-      (V.cert.nu : ℝ) :=
-  V.valid.map_rat.impulse_energy_le hx h0 hT
+  valid : cert.CTValid G
 
 section Parse
 
 /-- Shapes, then the system and the raw witness parts, shared by both kinds. -/
-def h2Parts (c : H2Lit) : Except String (Σ n m p : ℕ, StateSpace ℚ (Fin n) (Fin m) (Fin p) ×
-    Matrix (Fin n) (Fin n) ℚ × Matrix (Fin n) (Fin n) ℚ × (Fin n → ℚ) ×
-    Matrix (Fin n) (Fin n) ℚ × (Fin n → ℚ)) := do
+def h2Parts (c : H2Lit) : Except String (Σ n m p : Nat, DLTIQ n m p ×
+    (Fin n → Fin n → Rat) × (Fin n → Fin n → Rat) × (Fin n → Rat) ×
+    (Fin n → Fin n → Rat) × (Fin n → Rat)) := do
   let n := c.A.size
   let m := (c.B.getD 0 #[]).size
   let p := c.C.size
@@ -139,16 +124,16 @@ def h2Parts (c : H2Lit) : Except String (Σ n m p : ℕ, StateSpace ℚ (Fin n) 
   checkMatrix "LM" c.LM n n
   checkVector "DM" c.DM n
   if c.nu.den = 0 then throw "nu: zero denominator"
-  let mat {r s : ℕ} (a : Array (Array RatLit)) : Matrix (Fin r) (Fin s) ℚ :=
+  let mat {r s : Nat} (a : Array (Array RatLit)) : Fin r → Fin s → Rat :=
     fun i j => entry a i j
-  let vec (a : Array RatLit) : Fin n → ℚ := fun i => vecEntry a i
+  let vec (a : Array RatLit) : Fin n → Rat := fun i => vecEntry a i
   if let some i := (List.finRange n).find? (fun i => decide (vec c.D0 i < 0)) then
     throw s!"D0[{i}] is negative"
   if let some i := (List.finRange n).find? (fun i => decide (vec c.DM i < 0)) then
     throw s!"DM[{i}] is negative"
-  let P : Matrix (Fin n) (Fin n) ℚ := mat c.P
-  let L0 : Matrix (Fin n) (Fin n) ℚ := mat c.L0
-  unless decide (P = L0 * Matrix.diagonal (vec c.D0) * L0ᵀ) do
+  let P : Fin n → Fin n → Rat := mat c.P
+  let L0 : Fin n → Fin n → Rat := mat c.L0
+  unless decide (MatQ.Same P (MatQ.ldl L0 (vec c.D0))) do
     throw "P ≠ L0·diag(D0)·L0ᵀ"
   pure ⟨n, m, p, ⟨mat c.A, mat c.B, mat c.C, mat c.D⟩, P, L0, vec c.D0, mat c.LM, vec c.DM⟩
 
@@ -157,11 +142,12 @@ def verifyH2 (c : H2Lit) : Except String VerifiedH2 := do
   unless c.kind = "dlti-h2" do
     throw s!"kind: expected \"dlti-h2\", got \"{c.kind}\""
   let ⟨n, m, p, G, P, L0, D0, LM, DM⟩ ← h2Parts c
-  let cert : H2Cert (Fin n) ℚ := ⟨P, c.nu.toRat, L0, D0, LM, DM⟩
-  unless decide (h2Matrix G P = LM * Matrix.diagonal DM * LMᵀ) do
+  let cert : H2CertQ n := ⟨P, c.nu.toRat, L0, D0, LM, DM⟩
+  unless decide (MatQ.Same (H2CertQ.h2Matrix G P) (MatQ.ldl LM DM)) do
     throw "P − AᵀPA − CᵀC ≠ LM·diag(DM)·LMᵀ (P does not bound the output energy of this \
       system)"
-  let tr := trace (G.Bᵀ * P * G.B + G.Dᵀ * G.D)
+  let tr := H2CertQ.traceQ (MatQ.add (MatQ.mul (MatQ.mul (MatQ.transpose G.B) P) G.B)
+    (MatQ.mul (MatQ.transpose G.D) G.D))
   unless decide (tr ≤ cert.nu) do
     throw s!"trace(BᵀPB + DᵀD) = {tr} > nu = {cert.nu}: the claimed bound is too small"
   if h : cert.Valid G then pure ⟨n, m, p, G, cert, h⟩
@@ -172,16 +158,16 @@ def verifyCTH2 (c : H2Lit) : Except String VerifiedCTH2 := do
   unless c.kind = "ctlti-h2" do
     throw s!"kind: expected \"ctlti-h2\", got \"{c.kind}\""
   let ⟨n, m, p, G, P, L0, D0, LM, DM⟩ ← h2Parts c
-  let cert : CTH2Cert (Fin n) ℚ := ⟨P, c.nu.toRat, L0, D0, LM, DM⟩
-  unless decide (G.D = 0) do
+  let cert : H2CertQ n := ⟨P, c.nu.toRat, L0, D0, LM, DM⟩
+  unless decide (MatQ.Same G.D fun _ _ => 0) do
     throw "D must be 0 in continuous time (with a direct feedthrough the H₂ norm is infinite)"
-  unless decide (ctH2Matrix G P = LM * Matrix.diagonal DM * LMᵀ) do
+  unless decide (MatQ.Same (H2CertQ.ctH2Matrix G P) (MatQ.ldl LM DM)) do
     throw "−(AᵀP + PA) − CᵀC ≠ LM·diag(DM)·LMᵀ (P does not bound the output energy of this \
       system)"
-  let tr := trace (G.Bᵀ * P * G.B)
+  let tr := H2CertQ.traceQ (MatQ.mul (MatQ.mul (MatQ.transpose G.B) P) G.B)
   unless decide (tr ≤ cert.nu) do
     throw s!"trace(BᵀPB) = {tr} > nu = {cert.nu}: the claimed bound is too small"
-  if h : cert.Valid G then pure ⟨n, m, p, G, cert, h⟩
+  if h : cert.CTValid G then pure ⟨n, m, p, G, cert, h⟩
   else throw "certificate invalid"
 
 /-- Parse a JSON string and `verifyH2` it. -/
@@ -207,7 +193,7 @@ open Englib.Run Englib.Cert
 
 /-- Checks `dlti-h2` and `ctlti-h2` certificates. -/
 def checkDltiH2 : KindCheck := .custom fun kind contents report => do
-  let res : Except String (ℚ × ℕ × ℕ × ℕ) :=
+  let res : Except String (Rat × Nat × Nat × Nat) :=
     if kind == "dlti-h2" then
       (verifyH2Json contents).map fun V => (V.cert.nu, V.n, V.m, V.p)
     else (verifyCTH2Json contents).map fun V => (V.cert.nu, V.n, V.m, V.p)
