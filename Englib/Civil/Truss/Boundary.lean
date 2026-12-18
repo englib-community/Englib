@@ -57,12 +57,6 @@ ANZSRC 2020 `400510`
 
 namespace Englib
 
-namespace Support
-
-variable {n d : ℕ}
-
-end Support
-
 variable {n d : ℕ} {R : Type}
 
 namespace Boundary

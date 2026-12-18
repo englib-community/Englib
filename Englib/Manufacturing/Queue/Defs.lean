@@ -22,10 +22,6 @@ namespace Englib
 
 namespace Queue
 
-namespace IsSteady
-
-end IsSteady
-
 /-- Line with few places. -/
 structure Line where
   /-- Largest arrival rate. -/
@@ -43,6 +39,31 @@ variable (c : Line)
 
 /-- Load. -/
 def load : Rat := c.arrive / c.serve
+
+variable {c}
+
+end Line
+
+end Queue
+
+end Englib
+
+namespace Englib
+
+namespace Queue
+
+namespace Line
+
+variable (c : Line)
+
+/-- Share of customers lost. Over `Rat`, the model's `share` (`shareQ_eq`). -/
+def shareQ : Rat :=
+  c.load ^ c.places / (List.ofFn fun (j : Fin (c.places + 1)) => (fun k : Nat => c.load ^ k) j).sum
+
+/-- **Exact check.** Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ : Prop := 0 ≤ c.arrive ∧ 0 < c.serve ∧ c.shareQ ≤ c.lost
+
+instance decidableCheckQ : Decidable c.CheckQ := by unfold CheckQ; infer_instance
 
 variable {c}
 

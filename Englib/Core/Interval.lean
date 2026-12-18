@@ -113,7 +113,7 @@ def div (I J : Interval F) : Interval F := mul I (inv J)
 
 /-- The checker's `divQ` (over `ℚ`, in `Defs`) is `div`. -/
 theorem divQ_eq (I J : Interval ℚ) :
-    divQ I J = div I J := by simp only [divQ, div, mulQ_eq, invQ_eq]
+    divQ I J = div I J := by simp only [divQ, div, Englib.Interval.mulQ_eq, Englib.Interval.invQ_eq]
 
 omit [Field F] [IsStrictOrderedRing F] in
 /-- A constant lies in its interval. -/

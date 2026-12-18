@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Manufacturing.Queue.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -130,8 +131,16 @@ variable (c : Line)
 /-- Share of customers lost. -/
 def share : ℚ := c.load ^ c.places / ∑ k ∈ range (c.places + 1), c.load ^ k
 
+/-- The checker's `shareQ` (over `ℚ`, in `Defs`) is `share`. -/
+theorem shareQ_eq :
+    shareQ c = share c := by simp only [shareQ, share, Fin.sum_ofFn, Finset.sum_range]
+
 /-- **Exact check.** -/
 def Check : Prop := 0 ≤ c.arrive ∧ 0 < c.serve ∧ c.share ≤ c.lost
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ c = Check c := by simp only [CheckQ, Check, Englib.Queue.Line.shareQ_eq]
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 

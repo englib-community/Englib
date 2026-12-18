@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.Property.Defs
 public import Englib.Electronics.SeqEquivalence
 
 /-!
@@ -58,10 +59,6 @@ namespace Englib
 
 namespace Netlist
 
-/-- The circuit with `nIn` inputs, no flip-flop, and `m` outputs that are all one gate giving
-1. -/
-def ones (nIn m : ℕ) : Circuit := ⟨nIn, 0, [(.one, [])], [], List.replicate m nIn⟩
-
 /-- **The check of the properties**: the netlist with the nets `props` as its outputs gives the
 same outputs as `ones` after reset (k-induction of depth `k`, invariant `inv`, base and step
 proofs `pb` and `ps`). -/
@@ -98,37 +95,6 @@ theorem prop_holds {C : Circuit} {props : List ℕ} {k : ℕ} {reset : List Bool
   exact (List.eq_of_mem_replicate hm).trans (by simp)
 
 /-! ### Covers: an event can happen -/
-
-/-- The net values at each step of a run from the state `st`, for the inputs `xs` (one list
-per step), computed gate by gate. -/
-def trace (C : Circuit) : List Bool → List (List Bool) → List (Array Bool)
-  | _, [] => []
-  | st, x :: xs =>
-    let a := C.fill x st
-    a :: trace C (C.ffD.map (a.getD · false)) xs
-
-/-- Each step of a trace obeys the inputs, the state and every gate. -/
-def traceOk (C : Circuit) : List Bool → List (List Bool) → Bool
-  | _, [] => true
-  | st, x :: xs =>
-    let a := C.fill x st
-    C.consistentB x st a && traceOk C (C.ffD.map (a.getD · false)) xs
-
-/-- **The check of a cover**: the run from `reset` for the inputs `xs` obeys every gate at
-every step, and the net `c` is 1 at the last step. -/
-def coverOk (C : Circuit) (reset : List Bool) (xs : List (List Bool)) (c : ℕ) : Bool :=
-  traceOk C reset xs && match (trace C reset xs).getLast? with
-    | some a => a.getD c false
-    | none => false
-
-/-- A finite run: each array of net values obeys its inputs, its state and every gate, and the
-state of each step is what the flip-flops stored at the step before. -/
-def Run (C : Circuit) : List Bool → List (List Bool) → List (Array Bool) → Prop
-  | _, [], [] => True
-  | st, x :: xs, a :: as =>
-    C.Consistent (x.getD · false) (st.getD · false) (a.getD · false) ∧
-      Run C (C.ffD.map (a.getD · false)) xs as
-  | _, _, _ => False
 
 /-- A trace that passes `traceOk` is a run. -/
 theorem trace_run (C : Circuit) :

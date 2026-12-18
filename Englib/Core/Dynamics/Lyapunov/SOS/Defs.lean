@@ -34,16 +34,5 @@ end MvPoly
 
 open MvPoly
 
-namespace SOSLyapunovCert
-
-variable {n m₁ m₂ : Nat}
-
-end SOSLyapunovCert
-
-namespace SOSRegionCert
-
-variable {n m₁ m₂ m₃ : Nat}
-
-end SOSRegionCert
-
 end Englib
+

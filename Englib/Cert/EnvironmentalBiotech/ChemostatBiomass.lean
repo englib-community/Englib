@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.EnvironmentalBiotech.Chemostat
+public import Englib.EnvironmentalBiotech.Chemostat.Defs
 
 /-!
 # Chemostat biomass certificates (JSON)
@@ -29,7 +29,9 @@ Units: 1/h for `μ_max` and `D`; one concentration unit for `K_s`, `S_in` and th
 
 ## Main statements
 
-* `Cert.VerifiedChemostatBiomass.steady`: **the culture has a steady state with at least the
+* `Cert.VerifiedChemostatBiomass.steady` (in
+  `Englib.Cert.EnvironmentalBiotech.ChemostatBiomass.Meaning`): **the culture has a steady state
+  with at least the
   biomass claimed**.
 
 ## Tags
@@ -62,36 +64,28 @@ structure ChemostatBiomassLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data, `D < μ_max`, and `X* ≥` the claim. -/
-def ChemostatBiomassCheck (mu Ks Y D Sin X : ℚ) : Prop :=
-  0 < Ks ∧ 0 ≤ D ∧ D < mu ∧ 0 < Y ∧ X ≤ (Chemostat.mk mu Ks Y D Sin).xStar
+def ChemostatBiomassCheck (mu Ks Y D Sin X : Rat) : Prop :=
+  0 < Ks ∧ 0 ≤ D ∧ D < mu ∧ 0 < Y ∧ X ≤ (Chemostat.mk mu Ks Y D Sin).xStarQ
 
-instance (mu Ks Y D Sin X : ℚ) : Decidable (ChemostatBiomassCheck mu Ks Y D Sin X) := by
+instance (mu Ks Y D Sin X : Rat) : Decidable (ChemostatBiomassCheck mu Ks Y D Sin X) := by
   unfold ChemostatBiomassCheck; infer_instance
 
 /-- A verified `chemostat-biomass` certificate. -/
 structure VerifiedChemostatBiomass where
   /-- Maximum specific growth rate. -/
-  mu : ℚ
+  mu : Rat
   /-- Half-saturation constant. -/
-  Ks : ℚ
+  Ks : Rat
   /-- Yield (biomass per substrate). -/
-  Y : ℚ
+  Y : Rat
   /-- Dilution rate (flow / volume). -/
-  D : ℚ
+  D : Rat
   /-- Substrate in the feed. -/
-  Sin : ℚ
+  Sin : Rat
   /-- Smallest steady biomass claimed. -/
-  X : ℚ
+  X : Rat
   /-- **Proof** of the check. -/
   ok : ChemostatBiomassCheck mu Ks Y D Sin X
-
-/-- **The culture has a steady state with at least the biomass claimed.** -/
-theorem VerifiedChemostatBiomass.steady (V : VerifiedChemostatBiomass) :
-    let c : Chemostat ℚ := ⟨V.mu, V.Ks, V.Y, V.D, V.Sin⟩
-    c.dS c.sStar c.xStar = 0 ∧ c.dX c.sStar c.xStar = 0 ∧ V.X ≤ c.xStar := by
-  obtain ⟨hK, hD, hDm, hY, hX⟩ := V.ok
-  exact ⟨(Chemostat.star_steady (c := ⟨V.mu, V.Ks, V.Y, V.D, V.Sin⟩) hK hD hDm hY.ne').1,
-    (Chemostat.star_steady (c := ⟨V.mu, V.Ks, V.Y, V.D, V.Sin⟩) hK hD hDm hY.ne').2, hX⟩
 
 /-- Validate a raw `chemostat-biomass` certificate. -/
 def verifyChemostatBiomass (cert : ChemostatBiomassLit) :
@@ -112,8 +106,8 @@ def verifyChemostatBiomass (cert : ChemostatBiomassLit) :
     unless decide (0 < Ks ∧ 0 < Y) do throw "halfSaturation, yield: must be positive"
     unless decide (0 ≤ D) do throw "dilution: must not be negative"
     unless decide (D < mu) do throw "dilution: at or above muMax every culture washes out"
-    let c : Chemostat ℚ := ⟨mu, Ks, Y, D, Sin⟩
-    throw s!"biomass: {showShort c.xStar} at steady state, less than the {showShort X} claimed. \
+    let c : Chemostat Rat := ⟨mu, Ks, Y, D, Sin⟩
+    throw s!"biomass: {showShort c.xStarQ} at steady state, less than the {showShort X} claimed. \
       A lower dilution rate or a richer feed raises it"
 
 /-- Parse a JSON string and `verifyChemostatBiomass` it. -/
@@ -137,7 +131,7 @@ open Englib.Run Englib.Cert
 def checkChemostatBiomass : KindCheck := .simple fun contents => do
   let V ← verifyChemostatBiomassJson contents
   pure ("biomass-ok",
-    s!"  (steady biomass {showShort (Chemostat.mk V.mu V.Ks V.Y V.D V.Sin).xStar}; ",
+    s!"  (steady biomass {showShort (Chemostat.mk V.mu V.Ks V.Y V.D V.Sin).xStarQ}; ",
     ["a well-mixed tank with Monod kinetics and a constant yield",
       "the steady state is reached: start-up and stability are other checks"])
 

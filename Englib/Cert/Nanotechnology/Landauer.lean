@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Nanotechnology.Landauer
+public import Englib.Nanotechnology.Landauer.Defs
 
 /-!
 # Landauer certificates (JSON)
@@ -28,7 +28,8 @@ Units: S. `quantum` is the conductance quantum `G₀ = 2e²/h` given as an input
 ## Main statements
 
 * `Cert.VerifiedLandauer.enough`: **the conductance is at least the required one**.
-* `Cert.VerifiedLandauer.required_le`: the requirement is at most `N G₀`, the most that `N`
+* `Cert.VerifiedLandauer.required_le` (in `Englib.Cert.Nanotechnology.Landauer.Meaning`): the
+  requirement is at most `N G₀`, the most that `N`
   channels give.
 
 ## Tags
@@ -57,23 +58,19 @@ structure LandauerLit where
 /-- A verified `landauer` certificate. -/
 structure VerifiedLandauer where
   /-- Number of channels. -/
-  N : ℕ
+  N : Nat
   /-- Conductance quantum. -/
-  G₀ : ℚ
+  G₀ : Rat
   /-- Transmissions. -/
-  T : Fin N → ℚ
+  T : Fin N → Rat
   /-- Required conductance. -/
-  need : ℚ
+  need : Rat
   /-- **Proof** of the check. -/
-  ok : 0 ≤ G₀ ∧ (∀ i, 0 ≤ T i ∧ T i ≤ 1) ∧ need ≤ Landauer.conductance G₀ T
+  ok : 0 ≤ G₀ ∧ (∀ i, 0 ≤ T i ∧ T i ≤ 1) ∧ need ≤ Landauer.conductanceQ G₀ T
 
 /-- **The conductance is at least the required one.** -/
-theorem VerifiedLandauer.enough (V : VerifiedLandauer) : V.need ≤ Landauer.conductance V.G₀ V.T :=
+theorem VerifiedLandauer.enough (V : VerifiedLandauer) : V.need ≤ Landauer.conductanceQ V.G₀ V.T :=
   V.ok.2.2
-
-/-- The requirement is at most `N G₀`. -/
-theorem VerifiedLandauer.required_le (V : VerifiedLandauer) : V.need ≤ V.N * V.G₀ :=
-  V.ok.2.2.trans (Landauer.conductance_le V.ok.1 fun i => (V.ok.2.1 i).2)
 
 /-- Validate a raw `landauer` certificate. -/
 def verifyLandauer (c : LandauerLit) : Except String VerifiedLandauer := do
@@ -83,9 +80,9 @@ def verifyLandauer (c : LandauerLit) : Except String VerifiedLandauer := do
   checkVector "transmission" c.transmission N
   checkVector "data" #[c.quantum, c.required] 2
   let G₀ := c.quantum.toRat
-  let T : Fin N → ℚ := fun i => vecEntry c.transmission i
+  let T : Fin N → Rat := fun i => vecEntry c.transmission i
   let need := c.required.toRat
-  if h : 0 ≤ G₀ ∧ (∀ i, 0 ≤ T i ∧ T i ≤ 1) ∧ need ≤ Landauer.conductance G₀ T then
+  if h : 0 ≤ G₀ ∧ (∀ i, 0 ≤ T i ∧ T i ≤ 1) ∧ need ≤ Landauer.conductanceQ G₀ T then
     pure ⟨N, G₀, T, need, h⟩
   else
     unless decide (0 ≤ G₀) do throw "quantum: must not be negative"
@@ -94,9 +91,9 @@ def verifyLandauer (c : LandauerLit) : Except String VerifiedLandauer := do
         throw s!"channel {i.val + 1}: the transmission must be between 0 and 1"
     let more := if G₀ = 0 then "" else
       s!". Fix: channels that let through at least \
-        {showShort (roundSig (need / G₀ - ∑ i, T i) true)} more in total (the sum of the \
-        transmissions is now {showShort (∑ i, T i)})"
-    throw s!"the conductance is {showDec (Landauer.conductance G₀ T * 1000000) 3} µS, below \
+        {showShort (roundSig (need / G₀ - (List.ofFn fun i => T i).sum) true)} more in \
+        total (the sum of the transmissions is now {showShort ((List.ofFn fun i => T i).sum)})"
+    throw s!"the conductance is {showDec (Landauer.conductanceQ G₀ T * 1000000) 3} µS, below \
       the {showDec (need * 1000000) 3} µS required{more}"
 
 /-- Parse a JSON string and `verifyLandauer` it. -/

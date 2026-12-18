@@ -68,8 +68,17 @@ variable {e : Enzyme F} {S : F}
 /-- Michaelis–Menten rate. -/
 def rate (e : Enzyme F) (S : F) : F := saturation e.Vmax e.Km S
 
+/-- The checker's `rateQ` (over `ℚ`, in `Defs`) is `rate`. -/
+theorem rateQ_eq (e : Enzyme ℚ) (S : ℚ) :
+    rateQ e S = rate e S := by simp only [rateQ, rate, Englib.saturationQ_eq]
+
 /-- Rate with a competitive inhibitor at concentration `I` (constant `K_i`). -/
 def inhibitedRate (e : Enzyme F) (I Ki S : F) : F := saturation e.Vmax (e.Km * (1 + I / Ki)) S
+
+/-- The checker's `inhibitedRateQ` (over `ℚ`, in `Defs`) is `inhibitedRate`. -/
+theorem inhibitedRateQ_eq (e : Enzyme ℚ) (I Ki S : ℚ) :
+    inhibitedRateQ e I Ki S = inhibitedRate e I Ki S :=
+  by simp only [inhibitedRateQ, inhibitedRate, Englib.saturationQ_eq]
 
 /-- The rate stays below `V_max`. -/
 theorem rate_lt_vmax (hV : 0 < e.Vmax) (hK : 0 < e.Km) (hS : 0 ≤ S) : e.rate S < e.Vmax :=

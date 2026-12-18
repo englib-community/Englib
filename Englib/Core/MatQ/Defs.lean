@@ -5,21 +5,11 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Init
-
 /-!
-# Matrices over `Rat` without Mathlib: definitions
+# Matrices over `Rat` without Mathlib: they are Mathlib's: definitions
 
-What the checker computes with matrices, in core Lean. A matrix is a function `ι → κ → Rat`, the
-same type as Mathlib's `Matrix ι κ ℚ`, so a checker can hand it to a model stated with Mathlib.
-Its rows and columns are indexed by any type with a list of its elements (`MatQ.Enum`): `Fin n`,
-and `α ⊕ β` for the blocks of a matrix (states first, then inputs). `Englib.Core.MatQ` proves
-that every operation here is Mathlib's (`MatQ.mul_eq`, …).
-
-A product of products recomputes the entries of the inner one each time they are read: store a
-matrix that is read many times with `memo` (each entry computed once, `MatQ.memo_eq`).
-
-Every entry is an exact fraction: nothing is rounded.
+The definitions of `Englib.Core.MatQ` (see there for what they mean), without its theorems, so that
+the checker runs them without Mathlib.
 -/
 
 @[expose] public section
@@ -123,6 +113,25 @@ def PSDCert (M L : ι → ι → Rat) (D : ι → Rat) : Prop :=
 
 instance (M L : ι → ι → Rat) (D : ι → Rat) : Decidable (PSDCert M L D) := by
   unfold PSDCert; infer_instance
+
+end MatQ
+
+end Englib
+
+namespace Englib
+
+namespace MatQ
+
+/-- The list `Enum.elems` has each element of `ι` exactly once. -/
+class LawfulEnum (ι : Type) [Enum ι] : Prop where
+  /-- No element twice. -/
+  nodup : (Enum.elems : List ι).Nodup
+  /-- Every element. -/
+  complete : ∀ i : ι, i ∈ (Enum.elems : List ι)
+
+instance (n : Nat) : LawfulEnum (Fin n) := ⟨List.nodup_finRange n, List.mem_finRange⟩
+
+variable {ι κ μ : Type}
 
 end MatQ
 

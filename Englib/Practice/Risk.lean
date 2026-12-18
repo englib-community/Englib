@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.Risk.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -68,6 +70,10 @@ variable {n : ℕ} {K : Type} [Field K]
 
 /-- Chance of the combination `w` (true: the part fails), for failure chances `p`. -/
 def chance (p : Fin n → K) (w : Fin n → Bool) : K := ∏ i, if w i then p i else 1 - p i
+
+/-- The checker's `chanceQ` (over `ℚ`, in `Defs`) is `chance`. -/
+theorem chanceQ_eq (p : Fin n → ℚ) (w : Fin n → Bool) :
+    chanceQ p w = chance p w := by simp only [chanceQ, chance, Fin.prod_ofFn]
 
 /-- **Chance that all parts of `c` fail**: the product of their chances. -/
 theorem chance_all (p : Fin n → K) (c : Finset (Fin n)) :

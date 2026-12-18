@@ -62,12 +62,6 @@ def dy (j : Fin m) : Rat := F.y (F.stop j) - F.y (F.start j)
 /-- Squared length. -/
 def lenSq (j : Fin m) : Rat := F.dx j ^ 2 + F.dy j ^ 2
 
-namespace Equilibrium
-
-variable {F} {s : State n m}
-
-end Equilibrium
-
 /-- Strength of each member, and a bound of its axial force. -/
 structure Capacity (m : Nat) where
   /-- Axial strength. -/
@@ -78,6 +72,41 @@ structure Capacity (m : Nat) where
   bending : Fin m → Rat
   /-- Claimed bound of the axial force (checked). -/
   bound : Fin m → Rat
+
+end Frame
+
+end Englib
+
+namespace Englib
+
+namespace Frame
+
+variable {n m : Nat} (F : Frame n m)
+
+/-- What the members take at a node: `a` at their start, `b` at their end.
+Over `Rat`, the model's `taken` (`takenQ_eq`). -/
+def takenQ (a b : Fin m → Rat) (i : Fin n) : Rat :=
+  (List.ofFn fun j => ((if F.start j = i then a j else 0) + if F.stop j = i then b j else 0)).sum
+
+/-- Exact strength check of one member: axial force and bending together, and shear.
+Over `Rat`, the model's `MemberOK` (`MemberOKQ_eq`). -/
+def MemberOKQ (s : State n m) (c : Capacity m) (j : Fin m) : Prop :=
+  (0 < F.lenSq j ∧ 0 < c.axial j ∧ 0 ≤ c.shear j ∧ 0 < c.bending j ∧ 0 ≤ c.bound j) ∧
+  (s.fx j * F.dx j + s.fy j * F.dy j) ^ 2 ≤ c.bound j ^ 2 * F.lenSq j ∧
+  (F.dx j * s.fy j - F.dy j * s.fx j) ^ 2 ≤ c.shear j ^ 2 * F.lenSq j ∧
+  c.bound j * c.bending j + (s.ms j).abs * c.axial j ≤ c.axial j * c.bending j ∧
+  c.bound j * c.bending j + (s.me j).abs * c.axial j ≤ c.axial j * c.bending j
+
+instance decidableMemberOKQ (s : State n m) (c : Capacity m) (j : Fin m) :
+    Decidable (F.MemberOKQ s c j) := by
+  unfold MemberOKQ; infer_instance
+
+/-- Every member passes. Over `Rat`, the model's `StrengthOK` (`StrengthOKQ_eq`). -/
+def StrengthOKQ (s : State n m) (c : Capacity m) : Prop := ∀ j, F.MemberOKQ s c j
+
+instance decidableStrengthOKQ (s : State n m) (c : Capacity m) :
+    Decidable (F.StrengthOKQ s c) := by
+  unfold StrengthOKQ; infer_instance
 
 end Frame
 

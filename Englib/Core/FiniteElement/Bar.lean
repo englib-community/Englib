@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.FiniteElement.Bar.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Englib.Core.Poly
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -67,6 +68,10 @@ variable (B : Bar)
 /-- The bound `η² = Σᵢ ∫ (σ − a u_h')² / a`. -/
 def eta2 : ℚ :=
   ∑ i ∈ Finset.range B.N, integralQ (mul (B.res i) (B.res i)) (B.x i) (B.x (i + 1)) / B.a
+
+/-- The checker's `eta2Q` (over `ℚ`, in `Defs`) is `eta2`. -/
+theorem eta2Q_eq :
+    eta2Q B = eta2 B := by simp only [eta2Q, eta2, Fin.sum_ofFn, Finset.sum_range]
 
 variable {B}
 

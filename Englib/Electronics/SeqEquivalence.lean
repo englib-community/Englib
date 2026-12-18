@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.SeqEquivalence.Defs
 public import Englib.Electronics.Equivalence
 
 /-!
@@ -71,13 +72,6 @@ namespace Circuit
 
 variable (C : Circuit)
 
-/-- A run of the netlist: `w t i` is the value of net `i` at clock step `t`, for the inputs
-`x t`. At each step every gate does its job, and the flip-flops at step `t + 1` hold what their
-D nets had at step `t`. The state at step `0` is `w 0 (nIn + j)`. -/
-def Steps (x w : ℕ → ℕ → Bool) : Prop :=
-  ∀ t, C.Consistent (x t) (fun j => w t (C.nIn + j)) (w t) ∧
-    ∀ j < C.nFF, w (t + 1) (C.nIn + j) = w t (C.ffD.getD j 0)
-
 /-- A run looked at from step `m` on is a run. -/
 theorem Steps.shift {C : Circuit} {x w : ℕ → ℕ → Bool} (h : C.Steps x w) (m : ℕ) :
     C.Steps (fun s => x (s + m)) (fun s => w (s + m)) := by
@@ -85,16 +79,6 @@ theorem Steps.shift {C : Circuit} {x w : ℕ → ℕ → Bool} (h : C.Steps x w)
   refine ⟨(h (s + m)).1, fun j hj => ?_⟩
   have := (h (s + m)).2 j hj
   rwa [Nat.add_right_comm] at this
-
-/-- The variable of net `i` at step `t`, when the netlist is copied once per step. Inputs:
-`t * nIn + i`. The state at step `0`: `a + j`; at step `t + 1`: the variable of the D net at
-step `t` (the same value, so the same variable). Gate `k`: `g + t * (number of gates) + k`. -/
-def nv (a g : ℕ) : ℕ → ℕ → ℕ
-  | 0, i => if i < C.nIn then 0 * C.nIn + i else if i < C.base then a + (i - C.nIn)
-      else g + 0 * C.gates.length + (i - C.base)
-  | t + 1, i => if i < C.nIn then (t + 1) * C.nIn + i
-      else if i < C.base then nv a g t (C.ffD.getD (i - C.nIn) 0)
-      else g + (t + 1) * C.gates.length + (i - C.base)
 
 variable {C}
 
@@ -146,12 +130,6 @@ theorem nv_val (ho : C.orderedB = true) {n a g : ℕ} {σ : ℕ → Bool} {x w :
         congr 1; omega
 
 end Circuit
-
-/-- The gates of `n` copies of a netlist, one per clock step, as `(op, input variables,
-output variable)`. -/
-def sideTrips (C : Circuit) (a g n : ℕ) : List (Op × List ℕ × ℕ) :=
-  (List.range n).flatMap fun t => C.gates.zipIdx.map fun e =>
-    (e.1.1, e.1.2.map (C.nv a g t), C.nv a g t (C.base + e.2))
 
 /-- Lists whose maps agree agree pair by pair. -/
 theorem zip_of_map_eq {f g : ℕ → Bool} :
@@ -242,86 +220,12 @@ section Unroll
 
 variable (L R : Circuit) (n : ℕ)
 
-/-- Where the step-0 state of `R` starts; the inputs come first (`n * nIn` variables), then
-the step-0 state of `L`. -/
-def aR : ℕ := n * L.nIn + L.nFF
-
-/-- Where the gates of `L` start. -/
-def gL : ℕ := aR L n + R.nFF
-
-/-- Where the gates of `R` start. -/
-def gR : ℕ := gL L R n + n * L.gates.length
-
-/-- The first variable after all the nets: the "differ" variables start here. -/
-def utop : ℕ := gR L R n + n * R.gates.length
-
-/-- The variable of net `i` of `L` at step `t`. -/
-def vL : ℕ → ℕ → ℕ := L.nv (n * L.nIn) (gL L R n)
-
-/-- The variable of net `i` of `R` at step `t`. -/
-def vR : ℕ → ℕ → ℕ := R.nv (aR L n) (gR L R n)
-
-/-- The pairs of output variables at step `t`. -/
-def outPairs (t : ℕ) : List (ℕ × ℕ) :=
-  (L.outs.zip R.outs).map fun p => (vL L R n t p.1, vR L R n t p.2)
-
-/-- The pairs to show equal: the outputs at each step of `goal`. -/
-def goalPairs (goal : List ℕ) : List (ℕ × ℕ) := goal.flatMap (outPairs L R n)
-
-/-- A clause of an invariant: literals `(side, net, value)`, where side `false` is `L` and
-`true` is `R`. The clause holds when at least one of its nets has the value given. -/
-abbrev InvClause := List (Bool × ℕ × Bool)
-
-/-- The variable of an invariant literal at step `t`. -/
-def invVar (t : ℕ) (l : Bool × ℕ × Bool) : ℕ := if l.1 then vR L R n t l.2.1 else vL L R n t l.2.1
-
-/-- An invariant clause at step `t`, on the variables. -/
-def invLits (t : ℕ) (c : InvClause) : List (ℕ × Bool) := c.map fun l => (invVar L R n t l, l.2.2)
-
-/-- The invariant clauses to show at the steps of `goal`. -/
-def brokenLits (inv : List InvClause) (goal : List ℕ) : List (List (ℕ × Bool)) :=
-  goal.flatMap fun t => inv.map (invLits L R n t)
-
-/-- The first "broken" variable (one per invariant clause to show): after the "differ"
-variables. -/
-def bbase (goal : List ℕ) : ℕ := utop L R n + (goalPairs L R n goal).length
-
-/-- The first helper variable (for wide XOR gates): after the "broken" variables. -/
-def uaux (inv : List InvClause) (goal : List ℕ) : ℕ :=
-  bbase L R n goal + (brokenLits L R n inv goal).length
-
-/-- The clauses besides the gates, in this order:
-* the reset states, if given;
-* "the outputs agree" and "the invariant holds" at each step of `assume`;
-* for each pair `q` of outputs to show equal, a variable `utop + q` that is their XOR;
-* for each invariant clause `r` to show, a variable `bbase + r` that can be true only if the
-  clause is false;
-* one clause: "some output differs, or some invariant clause is false", at a step of
-  `goal`. -/
-def restClauses (reset : Option (List Bool × List Bool)) (inv : List InvClause)
-    (assume goal : List ℕ) : List (List (ℕ × Bool)) :=
-  let gp := goalPairs L R n goal
-  let bl := brokenLits L R n inv goal
-  ((reset.map fun r => (List.range L.nFF).map (fun j => [(n * L.nIn + j, r.1.getD j false)]) ++
-      (List.range R.nFF).map fun j => [(aR L n + j, r.2.getD j false)]).getD []) ++
-    (assume.flatMap fun t => (outPairs L R n t).flatMap fun p =>
-      [[(p.1, false), (p.2, true)], [(p.1, true), (p.2, false)]]) ++
-    (assume.flatMap fun t => inv.map (invLits L R n t)) ++
-    (gp.zipIdx.flatMap fun e => tableClauses .xor [e.1.1, e.1.2] (utop L R n + e.2)) ++
-    (bl.zipIdx.flatMap fun e => e.1.map fun q => [(bbase L R n goal + e.2, false), (q.1, !q.2)]) ++
-    [(List.range gp.length).map (fun q => (utop L R n + q, true)) ++
-      (List.range bl.length).map fun r => (bbase L R n goal + r, true)]
-
 /-- The formula for `n` steps: both netlists copied `n` times with shared inputs (helper
 variables from `uaux`), then `restClauses`. -/
 def unrollCNF (reset : Option (List Bool × List Bool)) (inv : List InvClause)
     (assume goal : List ℕ) : CNF ℕ :=
   toCNF (encGates (sideTrips L (n * L.nIn) (gL L R n) n ++ sideTrips R (aR L n) (gR L R n) n)
     (uaux L R n inv goal) ++ restClauses L R n reset inv assume goal)
-
-/-- The nets of the invariant exist. -/
-def invOk (inv : List InvClause) : Bool :=
-  inv.all fun c => c.all fun l => if l.1 then decide (l.2.1 < R.size) else decide (l.2.1 < L.size)
 
 /-- The check: both netlists are well formed, with the same inputs and as many outputs; the
 nets of the invariant exist; the steps named are among the `n`; and `proof` shows that
@@ -333,24 +237,6 @@ def unrollOk (reset : Option (List Bool × List Bool)) (inv : List InvClause)
     Std.Tactic.BVDecide.LRAT.check proof (unrollCNF L R n reset inv assume goal)
 
 end Unroll
-
-/-- The values of two runs on the unrolled variables (below `utop`). -/
-def dec (L R : Circuit) (n : ℕ) (x wL wR : ℕ → ℕ → Bool) (v : ℕ) : Bool :=
-  if v < n * L.nIn then x (v / L.nIn) (v % L.nIn)
-  else if v < aR L n then wL 0 (L.nIn + (v - n * L.nIn))
-  else if v < gL L R n then wR 0 (R.nIn + (v - aR L n))
-  else if v < gR L R n then
-    wL ((v - gL L R n) / L.gates.length) (L.base + (v - gL L R n) % L.gates.length)
-  else wR ((v - gR L R n) / R.gates.length) (R.base + (v - gR L R n) % R.gates.length)
-
-/-- The invariant holds for the net values `wL`, `wR` at one clock step: every clause has a
-net with the value given. -/
-def InvHolds (inv : List InvClause) (wL wR : ℕ → Bool) : Prop :=
-  ∀ c ∈ inv, ∃ l ∈ c, (if l.1 then wR else wL) l.2.1 = l.2.2
-
-/-- At one clock step: the outputs agree and the invariant holds. -/
-def Agree (L R : Circuit) (inv : List InvClause) (wL wR : ℕ → Bool) : Prop :=
-  L.outs.map wL = R.outs.map wR ∧ InvHolds inv wL wR
 
 /-- **What a passed `unrollOk` proves.** Take runs of the two netlists with the same inputs,
 started in the reset states if they are given. If the outputs agree and the invariant holds at

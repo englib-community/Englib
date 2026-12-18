@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Building.HeatLoss
+public import Englib.Building.HeatLoss.Defs
 
 /-!
 # Heat loss certificates (JSON)
@@ -26,7 +26,8 @@ inside surfaces are warm enough.
 
 ## Main statements
 
-* `Cert.VerifiedHeatLoss.loss_le`, `dew_le`: what is proved.
+* `Cert.VerifiedHeatLoss.loss_le` (in `Englib.Cert.Building.HeatLoss.Meaning`), `dew_le`: what is
+  proved.
 
 ## Implementation notes
 
@@ -86,17 +87,7 @@ structure VerifiedHeatLoss where
   /-- The building. -/
   house : Building.House
   /-- **Proof** of the check. -/
-  ok : house.Check
-
-/-- **The heating is enough**, whenever it is no colder outside than `cold`. -/
-theorem VerifiedHeatLoss.loss_le (V : VerifiedHeatLoss) {t : ℚ} (ht : V.house.cold ≤ t) :
-    V.house.total t ≤ V.house.heating := Building.House.loss_le V.ok ht
-
-/-- **Every inside surface is warm enough.** -/
-theorem VerifiedHeatLoss.dew_le (V : VerifiedHeatLoss) {t : ℚ} (ht : V.house.cold ≤ t)
-    {w : Building.Wall} (hm : w ∈ V.house.walls) :
-    V.house.dew ≤ Building.surface V.house.room t w.resistance w.inside :=
-  Building.House.dew_le V.ok ht hm
+  ok : house.CheckQ
 
 /-- Validate a raw `heat-loss` certificate. -/
 def verifyHeatLoss (c : HeatLossLit) : Except String VerifiedHeatLoss := do
@@ -110,14 +101,14 @@ def verifyHeatLoss (c : HeatLossLit) : Except String VerifiedHeatLoss := do
     x.layers.toList.map fun l => (l.thickness.toRat, l.conductivity.toRat)⟩ : Building.Wall)
   let p : Building.House := ⟨c.room.toRat, c.cold.toRat, walls, c.extra.toRat, c.heating.toRat,
     c.dew.toRat⟩
-  if h : p.Check then pure ⟨p, h⟩
+  if h : p.CheckQ then pure ⟨p, h⟩
   else
     unless decide (p.cold ≤ p.room ∧ 0 ≤ p.extra ∧ ∀ w ∈ p.walls, w.Sound) do
       throw "data: a value has the wrong sign, or it is warmer outside than in the room"
-    if p.heating < p.total p.cold then
-      throw s!"the loss {showShort (p.total p.cold)} is above the heating \
-        {showShort p.heating}{beyondText (p.total p.cold) p.heating}. Fix: a heating power \
-        of at least {showShort (p.total p.cold)}, or less loss (more insulation)"
+    if p.heating < p.totalQ p.cold then
+      throw s!"the loss {showShort (p.totalQ p.cold)} is above the heating \
+        {showShort p.heating}{beyondText (p.totalQ p.cold) p.heating}. Fix: a heating power \
+        of at least {showShort (p.totalQ p.cold)}, or less loss (more insulation)"
     throw s!"an inside surface is colder than {p.dew}"
 
 /-- Parse a JSON string and `verifyHeatLoss` it. -/

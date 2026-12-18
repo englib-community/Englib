@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Finance.Bond
+public import Englib.Finance.Bond.Defs
 
 /-!
 # Bond price certificates (JSON)
@@ -29,7 +29,8 @@ year; the years a whole number.
 
 ## Main statements
 
-* `Cert.VerifiedBond.price_ge`: **the bond is worth at least the price claimed**, at the
+* `Cert.VerifiedBond.price_ge` (in `Englib.Cert.Finance.Bond.Meaning`): **the bond is worth at least
+  the price claimed**, at the
   yield and any lower one.
 
 ## Tags
@@ -61,31 +62,26 @@ structure BondLit where
 
 /-- The check: coupon and face not negative, a yield above −1, and the price at least the
 claim. -/
-def BondCheck (cp : ℚ) (F : ℚ) (y : ℚ) (n : ℕ) (P : ℚ) : Prop :=
-  0 ≤ cp ∧ 0 ≤ F ∧ 0 < 1 + y ∧ P ≤ Bond.price cp F y n
+def BondCheck (cp : Rat) (F : Rat) (y : Rat) (n : Nat) (P : Rat) : Prop :=
+  0 ≤ cp ∧ 0 ≤ F ∧ 0 < 1 + y ∧ P ≤ Bond.priceQ cp F y n
 
-instance (cp : ℚ) (F : ℚ) (y : ℚ) (n : ℕ) (P : ℚ) : Decidable (BondCheck cp F y n P) := by
+instance (cp : Rat) (F : Rat) (y : Rat) (n : Nat) (P : Rat) : Decidable (BondCheck cp F y n P) := by
   unfold BondCheck; infer_instance
 
 /-- A verified `bond-price` certificate. -/
 structure VerifiedBond where
   /-- Coupon paid each year. -/
-  cp : ℚ
+  cp : Rat
   /-- Face value repaid at the end. -/
-  F : ℚ
+  F : Rat
   /-- Yield (a fraction a year). -/
-  y : ℚ
+  y : Rat
   /-- Years to maturity. -/
-  n : ℕ
+  n : Nat
   /-- Smallest price claimed. -/
-  P : ℚ
+  P : Rat
   /-- **Proof** of the check. -/
   ok : BondCheck cp F y n P
-
-/-- **The bond is worth at least the price claimed**, at the yield and any lower one above −1. -/
-theorem VerifiedBond.price_ge (V : VerifiedBond) {y' : ℚ} (hy : 0 < 1 + y') (h : y' ≤ V.y) :
-    V.P ≤ Bond.price V.cp V.F y' V.n :=
-  V.ok.2.2.2.trans (Bond.price_anti V.ok.1 V.ok.2.1 hy h V.n)
 
 /-- Validate a raw `bond-price` certificate. -/
 def verifyBond (c : BondLit) : Except String VerifiedBond := do
@@ -102,7 +98,7 @@ def verifyBond (c : BondLit) : Except String VerifiedBond := do
   else
     unless decide (0 ≤ cp ∧ 0 ≤ F) do throw "coupon, face: must not be negative"
     unless decide (0 < 1 + y) do throw "yield: must be above -1"
-    let got := Bond.price cp F y n
+    let got := Bond.priceQ cp F y n
     throw s!"price: at a yield of {showShort (y * 100)}% the bond is worth {showShort got}, less \
       than the {showShort P} claimed{beyondText got P}. Higher yields give lower prices"
 
@@ -127,7 +123,7 @@ open Englib.Run Englib.Cert
 def checkBond : KindCheck := .simple fun contents => do
   let V ← verifyBondJson contents
   pure ("price-ok",
-    s!"  (worth {showShort (Bond.price V.cp V.F V.y V.n)} at " ++
+    s!"  (worth {showShort (Bond.priceQ V.cp V.F V.y V.n)} at " ++
       s!"{showShort (V.y * 100)}%; ",
     ["coupons once a year; no default, no taxes, no fees",
       "a flat yield for every maturity"])

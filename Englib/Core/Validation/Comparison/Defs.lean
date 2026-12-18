@@ -50,3 +50,4 @@ instance (agg : Aggregation) (un ui ud b : Rat) : Decidable (UValLe agg un ui ud
 end Comparison
 
 end Englib
+

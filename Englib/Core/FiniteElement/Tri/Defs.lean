@@ -79,10 +79,7 @@ def upBits (x : Rat) : Rat :=
 
 end Mesh
 
-namespace Sol
-
-end Sol
-
 end HyperTri
 
 end Englib
+

@@ -149,3 +149,29 @@ structure Totals where
 end Nuclear
 
 end Englib
+
+namespace Englib
+
+namespace Nuclear
+
+variable {Area : Type}
+
+/-- Every `span` consecutive months of the list are within the limit.
+Over `Rat`, the model's `MonthsOK` (`MonthsOKQ_eq`). -/
+def MonthsOKQ (n : Nat) (r : Reading) (limit : Rat) (l : List Rat) : Prop :=
+  0 ≤ limit ∧
+    ∀ k < l.length, (List.ofFn fun (j : Fin (r.span n)) => (fun j : Nat => monthly l
+        (k + j)) j).sum ≤ limit
+
+instance (n : Nat) (r : Reading) (limit : Rat) (l : List Rat) : Decidable
+    (MonthsOKQ n r limit l) := by
+  unfold MonthsOKQ; infer_instance
+
+/-- The totals are within the limits. Over `Rat`, the model's `Within` (`WithinQ_eq`). -/
+def Totals.WithinQ (T : Totals) (n : Nat) (r : Reading) (L : DoseLimits) : Prop :=
+  MonthsOKQ n r L.wholeBody T.wholeBody ∧ MonthsOKQ n r L.skinExtremities T.skin ∧
+  MonthsOKQ n r L.skinExtremities T.extremities ∧ MonthsOKQ n r L.lens T.lens
+
+end Nuclear
+
+end Englib

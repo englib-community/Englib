@@ -60,9 +60,18 @@ open Finset
 /-- `Σ (cᵢ uᵢ)²` over `n` sources. -/
 def sumSq {n : ℕ} (c u : Fin n → ℚ) : ℚ := ∑ i, (c i * u i) ^ 2
 
+/-- The checker's `sumSqQ` (over `ℚ`, in `Defs`) is `sumSq`. -/
+theorem sumSqQ_eq {n : ℕ} (c u : Fin n → ℚ) :
+    sumSqQ c u = sumSq c u := by simp only [sumSqQ, sumSq, Fin.sum_ofFn]
+
 /-- **The exact check**: `k² Σ (cᵢ uᵢ)² ≤ U_max²`, with `k` and `U_max` not negative. -/
 def Check {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Prop :=
   0 ≤ k ∧ 0 ≤ Umax ∧ k ^ 2 * sumSq c u ≤ Umax ^ 2
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) :
+    CheckQ c u k Umax = Check c u k Umax :=
+  by simp only [CheckQ, Check, Englib.UncertaintyBudget.sumSqQ_eq]
 
 instance {n : ℕ} (c u : Fin n → ℚ) (k Umax : ℚ) : Decidable (Check c u k Umax) := by
   unfold Check; infer_instance

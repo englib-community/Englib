@@ -31,14 +31,7 @@ structure Bill (n : Nat) where
   /-- Budget. -/
   budget : Rat
 
-namespace Bill
-
-variable {n : Nat} (c : Bill n)
-
-variable {c}
-
-end Bill
-
 end Quantities
 
 end Englib
+

@@ -5,7 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Englib.Core.FiniteElement.Bar
+public import Englib.Core.FiniteElement.Bar.Defs
 public import Englib.Cert.Basic
 
 /-!
@@ -35,7 +35,8 @@ nothing else from the program.
 
 ## Main statements
 
-* `Cert.VerifiedBarError.abs_err_le`: **every exact solution is within `tol` of the finite
+* `Cert.VerifiedBarError.abs_err_le` (in `Englib.Cert.Core.FiniteElement.BarError.Meaning`): **every
+  exact solution is within `tol` of the finite
   element solution, at every point of the bar**.
 
 ## Tags
@@ -68,45 +69,37 @@ structure BarErrorLit where
   deriving FromJson, ToJson
 
 /-- A bar with the free constant of its flux set to `s0`. -/
-def barWith (a c : ℚ) (f : List ℚ) (x U : Array ℚ) (s0 : ℚ) : Hypercircle.Bar :=
+def barWith (a c : Rat) (f : List Rat) (x U : Array Rat) (s0 : Rat) : Hypercircle.Bar :=
   ⟨a, c, f, x.size - 1, fun i => x.getD i 0, fun i => U.getD i 0, s0⟩
 
 /-- The free constant that makes `η²` smallest. `η²` is a quadratic in it, so three values fix
 it; any choice gives a valid bound, this one gives the best. -/
-def bestS0 (a c : ℚ) (f : List ℚ) (x U : Array ℚ) : ℚ :=
-  let e := fun s => (barWith a c f x U s).eta2
+def bestS0 (a c : Rat) (f : List Rat) (x U : Array Rat) : Rat :=
+  let e := fun s => (barWith a c f x U s).eta2Q
   let e0 := e 0
   let qa := (e 1 + e (-1)) / 2 - e0
   let qb := (e 1 - e (-1)) / 2
   if 0 < qa then -qb / (2 * qa) else 0
 
 /-- A square root of `q ≥ 0`, rounded up to 9 decimals (for messages only). -/
-def barSqrtUp (q : ℚ) : ℚ := ((Nat.sqrt (q * 10 ^ 18).ceil.toNat + 1 : ℕ) : ℚ) / 10 ^ 9
+def barSqrtUp (q : Rat) : Rat := ((Nat.sqrt (q * 10 ^ 18).ceil.toNat + 1 : Nat) : Rat) / 10 ^ 9
 
 /-- A checked certificate: a sound bar and a bound `tol` with `L η² / (2a) ≤ tol²`. -/
 structure VerifiedBarError where
   /-- The bar, with the flux constant chosen by the checker. -/
   B : Hypercircle.Bar
   /-- The bound on the error. -/
-  tol : ℚ
+  tol : Rat
   /-- **Proof**: the data are sound. -/
   ok : B.ok = true
   /-- **Proof**: `tol > 0`. -/
   tol_pos : 0 < tol
   /-- **Proof**: `L η² / (2a) ≤ tol²`. -/
-  bound : B.L * B.eta2 / (2 * B.a) ≤ tol ^ 2
+  bound : B.L * B.eta2Q / (2 * B.a) ≤ tol ^ 2
 
 /-- The smallest `tol` the check can prove, rounded up (for messages only). -/
-def VerifiedBarError.tolMin (V : VerifiedBarError) : ℚ :=
-  barSqrtUp (V.B.L * V.B.eta2 / (2 * V.B.a))
-
-/-- **Every exact solution is within `tol` of the finite element solution**, at every point `y`
-of every element `m`. Here `u` is any function with `u' = u1`, `u1' = u2` (continuous) on the
-bar, satisfying the equation and the end values (`Hypercircle.Bar.Sol`). -/
-theorem VerifiedBarError.abs_err_le (V : VerifiedBarError) {u u1 u2 : ℝ → ℝ}
-    (hs : V.B.Sol u u1 u2) {m : ℕ} (hm : m < V.B.N) {y : ℝ} (hy1 : (V.B.x m : ℝ) ≤ y)
-    (hy2 : y ≤ V.B.x (m + 1)) : |u y - Poly.ev (V.B.lin m) y| ≤ V.tol :=
-  Hypercircle.Bar.abs_err_le hs (Hypercircle.Bar.facts V.ok) V.tol_pos V.bound hm hy1 hy2
+def VerifiedBarError.tolMin (V : VerifiedBarError) : Rat :=
+  barSqrtUp (V.B.L * V.B.eta2Q / (2 * V.B.a))
 
 /-- Validate a raw `bar-error` certificate. -/
 def verifyBarError (c : BarErrorLit) : Except String VerifiedBarError := do
@@ -130,11 +123,11 @@ def verifyBarError (c : BarErrorLit) : Except String VerifiedBarError := do
   let B := barWith a cc f x U (bestS0 a cc f x U)
   unless decide (B.x 0 = 0) do throw "nodes: the first must be 0"
   unless B.ok do throw "nodes: must increase"
-  let need := B.L * B.eta2 / (2 * B.a)
+  let need := B.L * B.eta2Q / (2 * B.a)
   unless decide (need ≤ tol ^ 2) do
     throw s!"the error may exceed tol: the smallest tol that can be proved is about \
       {showDecUp (barSqrtUp need) 9}"
-  if h : B.ok = true ∧ 0 < tol ∧ B.L * B.eta2 / (2 * B.a) ≤ tol ^ 2 then
+  if h : B.ok = true ∧ 0 < tol ∧ B.L * B.eta2Q / (2 * B.a) ≤ tol ^ 2 then
     return ⟨B, tol, h.1, h.2.1, h.2.2⟩
   else
     throw "the check failed"

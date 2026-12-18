@@ -44,10 +44,7 @@ abbrev numElements (M : Mesh n d R) : Nat := M.elements.length
 /-- The `j`-th element. -/
 abbrev elem (M : Mesh n d R) (j : Fin M.numElements) : Edge n := M.elements.get j
 
-section Ring
-
-end Ring
-
 end Mesh
 
 end Englib
+

@@ -69,12 +69,6 @@ instance : Add Moments := ⟨fun m n => ⟨m.A + n.A, m.Y + n.Y, m.Z + n.Z, m.YY
 
 instance : Zero Moments := ⟨⟨0, 0, 0, 0, 0, 0⟩⟩
 
-namespace Moments
-
-variable (m n : Moments)
-
-end Moments
-
 /-- A ring moved by `t`. -/
 def shift {n : Nat} (v : Fin n → Pt) (t : Pt) : Fin n → Pt :=
   fun i => ((v i).1 + t.1, (v i).2 + t.2)
@@ -117,3 +111,4 @@ instance (q a b : Pt) : Decidable (Crosses q a b) := by unfold Crosses; infer_in
 end PolygonSection
 
 end Englib
+

@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Water.Entropy.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Elementary.Log
 public import Englib.Core.Water.Balance
 
@@ -75,9 +76,19 @@ theorem entropy1_eq (p T : ℚ) : entropy1 p T = rawEntropy1 p T := by
 def entropy2Lo (p T : ℚ) (k : ℤ) (n : ℕ) : ℚ :=
   polyEvalQ (coeffsS2 T) p - gasConstant * LogBounds.hi p k n
 
+/-- The checker's `entropy2LoQ` (over `ℚ`, in `Defs`) is `entropy2Lo`. -/
+theorem entropy2LoQ_eq (p T : ℚ) (k : ℤ) (n : ℕ) :
+    entropy2LoQ p T k n = entropy2Lo p T k n :=
+  by simp only [entropy2LoQ, entropy2Lo, Englib.LogBounds.hiQ_eq]
+
 /-- Upper bound of the steam entropy. -/
 def entropy2Hi (p T : ℚ) (k : ℤ) (n : ℕ) : ℚ :=
   polyEvalQ (coeffsS2 T) p - gasConstant * LogBounds.lo p k n
+
+/-- The checker's `entropy2HiQ` (over `ℚ`, in `Defs`) is `entropy2Hi`. -/
+theorem entropy2HiQ_eq (p T : ℚ) (k : ℤ) (n : ℕ) :
+    entropy2HiQ p T k n = entropy2Hi p T k n :=
+  by simp only [entropy2HiQ, entropy2Hi, Englib.LogBounds.loQ_eq]
 
 /-- **Exact bounds of the steam entropy** at a rational point. -/
 theorem entropy2_mem {p T : ℚ} {k : ℤ} (h : LogBounds.Ok p k) (n : ℕ) :
@@ -110,11 +121,23 @@ def entropyLo (T x pc w : ℚ) (k2 : ℤ) (n : ℕ) : ℚ :=
     x * (polyEvalQ (coeffsS2 T) pc - polyLip (coeffsS2 T) (|pc| + w) * w -
       gasConstant * LogBounds.hi (pc + w) k2 n)
 
+/-- The checker's `entropyLoQ` (over `ℚ`, in `Defs`) is `entropyLo`. -/
+theorem entropyLoQ_eq (T x pc w : ℚ) (k2 : ℤ) (n : ℕ) :
+    entropyLoQ T x pc w k2 n = entropyLo T x pc w k2 n := by
+  simp only [entropyLoQ, entropyLo, Englib.IF97.polyLipQ_eq, Englib.LogBounds.hiQ_eq,
+      Rat.abs_eq_abs]
+
 /-- Upper bound of the wet steam entropy. -/
 def entropyHi (T x pc w : ℚ) (k1 : ℤ) (n : ℕ) : ℚ :=
   (1 - x) * (polyEvalQ (coeffsS1 T) (a1 pc) + polyLip (coeffsS1 T) (|a1 pc| + w1 w) * w1 w) +
     x * (polyEvalQ (coeffsS2 T) pc + polyLip (coeffsS2 T) (|pc| + w) * w -
       gasConstant * LogBounds.lo (pc - w) k1 n)
+
+/-- The checker's `entropyHiQ` (over `ℚ`, in `Defs`) is `entropyHi`. -/
+theorem entropyHiQ_eq (T x pc w : ℚ) (k1 : ℤ) (n : ℕ) :
+    entropyHiQ T x pc w k1 n = entropyHi T x pc w k1 n := by
+  simp only [entropyHiQ, entropyHi, Englib.IF97.polyLipQ_eq, Englib.LogBounds.loQ_eq,
+      Rat.abs_eq_abs]
 
 /-- **Exact bounds of the wet steam entropy.** -/
 theorem wetEntropy_mem {T x lo hi pc w : ℚ} {k1 k2 : ℤ} (h : Box T x lo hi pc w)
@@ -196,6 +219,12 @@ def Turbine.SecondLaw (U : Turbine) (ki ko : ℤ) (n : ℕ) : Prop :=
   LogBounds.Ok U.inPressure ki ∧ LogBounds.Ok U.outPressure ko ∧
     entropy2Hi U.inPressure U.inTemperature ki n ≤ entropy2Lo U.outPressure U.outTemperature ko n
 
+/-- The checker's `SecondLawQ` (over `ℚ`, in `Defs`) is `SecondLaw`. -/
+theorem Turbine.SecondLawQ_eq (U : Turbine) (ki ko : ℤ) (n : ℕ) :
+    Turbine.SecondLawQ U ki ko n = Turbine.SecondLaw U ki ko n := by
+  simp only [Turbine.SecondLawQ, Turbine.SecondLaw, Englib.IF97.entropy2LoQ_eq,
+      Englib.IF97.entropy2HiQ_eq, Englib.LogBounds.OkQ_eq]
+
 instance (U : Turbine) (ki ko : ℤ) (n : ℕ) : Decidable (U.SecondLaw ki ko n) := by
   unfold Turbine.SecondLaw; infer_instance
 
@@ -214,6 +243,13 @@ def WetTurbine.SecondLaw (U : WetTurbine) (lo hi pc w : ℚ) (ki k1 k2 : ℤ) (n
     LogBounds.Ok (pc - w) k1 ∧ LogBounds.Ok (pc + w) k2 ∧
     entropy2Hi U.inPressure U.inTemperature ki n ≤
       Wet.entropyLo U.outTemperature U.outDryness pc w k2 n
+
+/-- The checker's `SecondLawQ` (over `ℚ`, in `Defs`) is `SecondLaw`. -/
+theorem WetTurbine.SecondLawQ_eq (U : WetTurbine) (lo hi pc w : ℚ) (ki k1 k2 : ℤ) (n : ℕ) :
+    WetTurbine.SecondLawQ U lo hi pc w ki k1 k2 n =
+      WetTurbine.SecondLaw U lo hi pc w ki k1 k2 n := by
+  simp only [WetTurbine.SecondLawQ, WetTurbine.SecondLaw, Englib.IF97.Wet.entropyLoQ_eq,
+      Englib.IF97.entropy2HiQ_eq, Englib.LogBounds.OkQ_eq]
 
 instance (U : WetTurbine) (lo hi pc w : ℚ) (ki k1 k2 : ℤ) (n : ℕ) :
     Decidable (U.SecondLaw lo hi pc w ki k1 k2 n) := by

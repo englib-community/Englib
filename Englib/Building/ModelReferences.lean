@@ -78,6 +78,10 @@ def touch (a b : ℕ) : Bool :=
   | some x, some y => decide (Clash.Overlap x y)
   | _, _ => true
 
+/-- The checker's `touchQ` (over `ℚ`, in `Defs`) is `touch`. -/
+theorem touchQ_eq (a b : ℕ) :
+    touchQ M a b = touch M a b := by simp only [touchQ, touch, Englib.Clash.OverlapQ_eq]; rfl
+
 /-- The position check: every box is well formed; every element touches its host and each of
 its supports, when their boxes are given. -/
 def placeOk : Bool :=
@@ -85,6 +89,11 @@ def placeOk : Bool :=
     M.boxOk k && (match M.host k with
       | some h => M.touch k h
       | none => true) && (M.sup k).all (M.touch k)
+
+/-- The checker's `placeOkQ` (over `ℚ`, in `Defs`) is `placeOk`. -/
+theorem placeOkQ_eq :
+    placeOkQ M = placeOk M :=
+  by simp only [placeOkQ, placeOk, Englib.ModelRefs.Model.touchQ_eq]; rfl
 
 variable {M}
 

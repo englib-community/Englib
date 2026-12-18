@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Water.Wet.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Water
 public import Mathlib.Algebra.Order.Ring.Abs
 
@@ -66,6 +67,17 @@ noncomputable def polyEval : List (ℚ × ℕ) → ℝ → ℝ
 def polyLip : List (ℚ × ℕ) → ℚ → ℚ
   | [], _ => 0
   | c :: cs, M => |c.1| * c.2 * M ^ (c.2 - 1) + polyLip cs M
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `polyLipQ` (over `ℚ`, in `Defs`) is `polyLip`. -/
+theorem polyLipQ_eq (a0 : List (ℚ × ℕ)) (a1 : ℚ) :
+    polyLipQ a0 a1 = polyLip a0 a1 := by
+  fun_induction polyLipQ a0 a1 <;>
+    simp +zetaDelta only [polyLipQ, polyLip, Rat.abs_eq_abs, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
 
 /-- At a rational point, both sums agree. -/
 theorem polyEval_cast (cs : List (ℚ × ℕ)) (a : ℚ) : polyEval cs a = polyEvalQ cs a := by
@@ -167,6 +179,11 @@ namespace Wet
 /-- Half width of the bounds of the wet enthalpy. -/
 def err (T x pc w : ℚ) : ℚ :=
   (1 - x) * (polyLip (coeffs1 T) (|a1 pc| + w1 w) * w1 w) + x * (polyLip (coeffs2 T) (|pc| + w) * w)
+
+/-- The checker's `errQ` (over `ℚ`, in `Defs`) is `err`. -/
+theorem errQ_eq (T x pc w : ℚ) :
+    errQ T x pc w = err T x pc w :=
+  by simp only [errQ, err, Englib.IF97.polyLipQ_eq, Rat.abs_eq_abs]
 
 /-- The saturation pressure is within `w` of `pc`. -/
 theorem Box.pressure {T x lo hi pc w : ℚ} (h : Box T x lo hi pc w) :

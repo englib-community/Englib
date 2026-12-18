@@ -29,7 +29,21 @@ structure Enzyme (F : Type) where
   /-- Michaelis constant (substrate concentration at half the maximum rate). -/
   Km : F
 
+end Englib
+
+namespace Englib
+
 namespace Enzyme
+
+variable {e : Enzyme Rat} {S : Rat}
+
+/-- Michaelis–Menten rate. Over `Rat`, the model's `rate` (`rateQ_eq`). -/
+def rateQ (e : Enzyme Rat) (S : Rat) : Rat := saturationQ e.Vmax e.Km S
+
+/-- Rate with a competitive inhibitor at concentration `I` (constant `K_i`).
+Over `Rat`, the model's `inhibitedRate` (`inhibitedRateQ_eq`). -/
+def inhibitedRateQ (e : Enzyme Rat) (I Ki S : Rat) : Rat :=
+  saturationQ e.Vmax (e.Km * (1 + I / Ki)) S
 
 end Enzyme
 

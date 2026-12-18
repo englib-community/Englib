@@ -27,10 +27,5 @@ end MvPoly
 
 open MvPoly
 
-namespace DTSOSCert
-
-variable {n m₁ m₂ m₃ : Nat}
-
-end DTSOSCert
-
 end Englib
+

@@ -233,21 +233,22 @@ def turns (c : ℚ) : ℤ := round (c / (2 * piLo))
 
 /-- The checker's `turnsQ` (over `ℚ`, in `Defs`) is `turns`. -/
 theorem turnsQ_eq (c : ℚ) :
-    turnsQ c = turns c := by simp only [turnsQ, turns, Englib.roundQ_eq]
+    turnsQ c = turns c := by simp only [turnsQ, turns, Englib.roundQ_eq, Englib.roundQ_eq]
 
 /-- `c` minus its whole turns, measured with `piLo`. -/
 def reduce (c : ℚ) : ℚ := c - turns c * (2 * piLo)
 
 /-- The checker's `reduceQ` (over `ℚ`, in `Defs`) is `reduce`. -/
 theorem reduceQ_eq (c : ℚ) :
-    reduceQ c = reduce c := by simp only [reduceQ, reduce, turnsQ_eq]
+    reduceQ c = reduce c := by simp only [reduceQ, reduce, Englib.TrigBounds.turnsQ_eq]
 
 /-- Error added by measuring the turns with `piLo`: `2 |k| (piHi − piLo)`. -/
 def turnError (c : ℚ) : ℚ := 2 * |(turns c : ℚ)| * (piHi - piLo)
 
 /-- The checker's `turnErrorQ` (over `ℚ`, in `Defs`) is `turnError`. -/
 theorem turnErrorQ_eq (c : ℚ) :
-    turnErrorQ c = turnError c := by simp only [turnErrorQ, turnError, turnsQ_eq, Rat.abs_eq_abs]
+    turnErrorQ c = turnError c :=
+  by simp only [turnErrorQ, turnError, Englib.TrigBounds.turnsQ_eq, Rat.abs_eq_abs]
 
 lemma abs_reduce_sub_le (c : ℚ) :
     |((reduce c : ℚ) : ℝ) - ((c : ℝ) - (turns c : ℝ) * (2 * Real.pi))| ≤ (turnError c : ℝ) := by
@@ -266,7 +267,7 @@ def small (c : ℚ) : Bool := decide (|reduce c| / (terms + 1) ≤ 1 / 2)
 
 /-- The checker's `smallQ` (over `ℚ`, in `Defs`) is `small`. -/
 theorem smallQ_eq (c : ℚ) :
-    smallQ c = small c := by simp only [smallQ, small, reduceQ_eq, Rat.abs_eq_abs]
+    smallQ c = small c := by simp only [smallQ, small, Englib.TrigBounds.reduceQ_eq, Rat.abs_eq_abs]
 
 /-- `|sin c − sinSum r| ≤ tail r + turnError c` for the reduced angle `r`, when it is small
 enough for the sums. -/
@@ -344,22 +345,23 @@ def sinCos (c : ℚ) : (ℚ × ℚ) × (ℚ × ℚ) :=
 
 /-- The checker's `sinCosQ` (over `ℚ`, in `Defs`) is `sinCos`. -/
 theorem sinCosQ_eq (c : ℚ) :
-    sinCosQ c = sinCos c :=
-  by simp only [sinCosQ, sinCos, tailQ_eq, turnErrorQ_eq, smallQ_eq, fromFixQ_eq, reduceQ_eq]
+    sinCosQ c = sinCos c := by
+  simp only [sinCosQ, sinCos, Englib.TrigBounds.tailQ_eq, Englib.TrigBounds.turnErrorQ_eq,
+      Englib.TrigBounds.smallQ_eq, Englib.TrigBounds.fromFixQ_eq, Englib.TrigBounds.reduceQ_eq]
 
 /-- Sine of `c`: a value and an error bound (`(sinCos c).1`). -/
 def sinApprox (c : ℚ) : ℚ × ℚ := (sinCos c).1
 
 /-- The checker's `sinApproxQ` (over `ℚ`, in `Defs`) is `sinApprox`. -/
 theorem sinApproxQ_eq (c : ℚ) :
-    sinApproxQ c = sinApprox c := by simp only [sinApproxQ, sinApprox, sinCosQ_eq]
+    sinApproxQ c = sinApprox c := by simp only [sinApproxQ, sinApprox, Englib.TrigBounds.sinCosQ_eq]
 
 /-- Cosine of `c`: a value and an error bound (`(sinCos c).2`). -/
 def cosApprox (c : ℚ) : ℚ × ℚ := (sinCos c).2
 
 /-- The checker's `cosApproxQ` (over `ℚ`, in `Defs`) is `cosApprox`. -/
 theorem cosApproxQ_eq (c : ℚ) :
-    cosApproxQ c = cosApprox c := by simp only [cosApproxQ, cosApprox, sinCosQ_eq]
+    cosApproxQ c = cosApprox c := by simp only [cosApproxQ, cosApprox, Englib.TrigBounds.sinCosQ_eq]
 
 /-- **`|sin c − value| ≤ error`.** -/
 theorem abs_sin_sub_le (c : ℚ) : |Real.sin c - ((sinApprox c).1 : ℝ)| ≤ (sinApprox c).2 := by
@@ -384,28 +386,28 @@ def sinLo (g : ℚ) : ℚ := (sinApprox g).1 - (sinApprox g).2
 
 /-- The checker's `sinLoQ` (over `ℚ`, in `Defs`) is `sinLo`. -/
 theorem sinLoQ_eq (g : ℚ) :
-    sinLoQ g = sinLo g := by simp only [sinLoQ, sinLo, sinApproxQ_eq]
+    sinLoQ g = sinLo g := by simp only [sinLoQ, sinLo, Englib.TrigBounds.sinApproxQ_eq]
 
 /-- A fraction above `sin g`. -/
 def sinHi (g : ℚ) : ℚ := (sinApprox g).1 + (sinApprox g).2
 
 /-- The checker's `sinHiQ` (over `ℚ`, in `Defs`) is `sinHi`. -/
 theorem sinHiQ_eq (g : ℚ) :
-    sinHiQ g = sinHi g := by simp only [sinHiQ, sinHi, sinApproxQ_eq]
+    sinHiQ g = sinHi g := by simp only [sinHiQ, sinHi, Englib.TrigBounds.sinApproxQ_eq]
 
 /-- A fraction below `cos g`. -/
 def cosLo (g : ℚ) : ℚ := (cosApprox g).1 - (cosApprox g).2
 
 /-- The checker's `cosLoQ` (over `ℚ`, in `Defs`) is `cosLo`. -/
 theorem cosLoQ_eq (g : ℚ) :
-    cosLoQ g = cosLo g := by simp only [cosLoQ, cosLo, cosApproxQ_eq]
+    cosLoQ g = cosLo g := by simp only [cosLoQ, cosLo, Englib.TrigBounds.cosApproxQ_eq]
 
 /-- A fraction above `cos g`. -/
 def cosHi (g : ℚ) : ℚ := (cosApprox g).1 + (cosApprox g).2
 
 /-- The checker's `cosHiQ` (over `ℚ`, in `Defs`) is `cosHi`. -/
 theorem cosHiQ_eq (g : ℚ) :
-    cosHiQ g = cosHi g := by simp only [cosHiQ, cosHi, cosApproxQ_eq]
+    cosHiQ g = cosHi g := by simp only [cosHiQ, cosHi, Englib.TrigBounds.cosApproxQ_eq]
 
 lemma sinLo_le (g : ℚ) : (sinLo g : ℝ) ≤ Real.sin g := by
   have := abs_le.1 (abs_sin_sub_le g); simp only [sinLo]; push_cast; linarith
@@ -438,16 +440,18 @@ def tanBelow (g c : ℚ) : Prop := |g| < piLo / 2 ∧ sinHi g ≤ c * (if 0 ≤ 
 
 /-- The checker's `tanBelowQ` (over `ℚ`, in `Defs`) is `tanBelow`. -/
 theorem tanBelowQ_eq (g c : ℚ) :
-    tanBelowQ g c = tanBelow g c :=
-  by simp only [tanBelowQ, tanBelow, sinHiQ_eq, cosLoQ_eq, cosHiQ_eq, Rat.abs_eq_abs]
+    tanBelowQ g c = tanBelow g c := by
+  simp only [tanBelowQ, tanBelow, Englib.TrigBounds.sinHiQ_eq, Englib.TrigBounds.cosLoQ_eq,
+      Englib.TrigBounds.cosHiQ_eq, Rat.abs_eq_abs]
 
 /-- `g` is shown above `arctan c`. -/
 def tanAbove (g c : ℚ) : Prop := |g| < piLo / 2 ∧ c * (if 0 ≤ c then cosHi g else cosLo g) ≤ sinLo g
 
 /-- The checker's `tanAboveQ` (over `ℚ`, in `Defs`) is `tanAbove`. -/
 theorem tanAboveQ_eq (g c : ℚ) :
-    tanAboveQ g c = tanAbove g c :=
-  by simp only [tanAboveQ, tanAbove, sinLoQ_eq, cosLoQ_eq, cosHiQ_eq, Rat.abs_eq_abs]
+    tanAboveQ g c = tanAbove g c := by
+  simp only [tanAboveQ, tanAbove, Englib.TrigBounds.sinLoQ_eq, Englib.TrigBounds.cosLoQ_eq,
+      Englib.TrigBounds.cosHiQ_eq, Rat.abs_eq_abs]
 
 instance (g c : ℚ) : Decidable (tanBelow g c) := by unfold tanBelow; infer_instance
 
@@ -496,14 +500,14 @@ def atanLo (c : ℚ) : ℚ := if tanBelow (atanGuessLo c) c then atanGuessLo c e
 
 /-- The checker's `atanLoQ` (over `ℚ`, in `Defs`) is `atanLo`. -/
 theorem atanLoQ_eq (c : ℚ) :
-    atanLoQ c = atanLo c := by simp only [atanLoQ, atanLo, tanBelowQ_eq]
+    atanLoQ c = atanLo c := by simp only [atanLoQ, atanLo, Englib.TrigBounds.tanBelowQ_eq]
 
 /-- A fraction above `arctan c` (checked; `piHi / 2` when the check fails). -/
 def atanHi (c : ℚ) : ℚ := if tanAbove (atanGuessHi c) c then atanGuessHi c else piHi / 2
 
 /-- The checker's `atanHiQ` (over `ℚ`, in `Defs`) is `atanHi`. -/
 theorem atanHiQ_eq (c : ℚ) :
-    atanHiQ c = atanHi c := by simp only [atanHiQ, atanHi, tanAboveQ_eq]
+    atanHiQ c = atanHi c := by simp only [atanHiQ, atanHi, Englib.TrigBounds.tanAboveQ_eq]
 
 /-- **`atanLo c ≤ arctan c`.** -/
 theorem atanLo_le (c : ℚ) : (atanLo c : ℝ) ≤ Real.arctan c := by
@@ -530,14 +534,16 @@ def sinBelow (g c : ℚ) : Prop := |g| ≤ piLo / 2 ∧ sinHi g ≤ c
 
 /-- The checker's `sinBelowQ` (over `ℚ`, in `Defs`) is `sinBelow`. -/
 theorem sinBelowQ_eq (g c : ℚ) :
-    sinBelowQ g c = sinBelow g c := by simp only [sinBelowQ, sinBelow, sinHiQ_eq, Rat.abs_eq_abs]
+    sinBelowQ g c = sinBelow g c :=
+  by simp only [sinBelowQ, sinBelow, Englib.TrigBounds.sinHiQ_eq, Rat.abs_eq_abs]
 
 /-- `g` is shown above `arcsin c`. -/
 def sinAbove (g c : ℚ) : Prop := |g| ≤ piLo / 2 ∧ c ≤ sinLo g
 
 /-- The checker's `sinAboveQ` (over `ℚ`, in `Defs`) is `sinAbove`. -/
 theorem sinAboveQ_eq (g c : ℚ) :
-    sinAboveQ g c = sinAbove g c := by simp only [sinAboveQ, sinAbove, sinLoQ_eq, Rat.abs_eq_abs]
+    sinAboveQ g c = sinAbove g c :=
+  by simp only [sinAboveQ, sinAbove, Englib.TrigBounds.sinLoQ_eq, Rat.abs_eq_abs]
 
 instance (g c : ℚ) : Decidable (sinBelow g c) := by unfold sinBelow; infer_instance
 
@@ -548,14 +554,14 @@ def asinLo (c : ℚ) : ℚ := if sinBelow (asinGuessLo c) c then asinGuessLo c e
 
 /-- The checker's `asinLoQ` (over `ℚ`, in `Defs`) is `asinLo`. -/
 theorem asinLoQ_eq (c : ℚ) :
-    asinLoQ c = asinLo c := by simp only [asinLoQ, asinLo, sinBelowQ_eq]
+    asinLoQ c = asinLo c := by simp only [asinLoQ, asinLo, Englib.TrigBounds.sinBelowQ_eq]
 
 /-- A fraction above `arcsin c` (checked; `piHi / 2` when the check fails). -/
 def asinHi (c : ℚ) : ℚ := if sinAbove (asinGuessHi c) c then asinGuessHi c else piHi / 2
 
 /-- The checker's `asinHiQ` (over `ℚ`, in `Defs`) is `asinHi`. -/
 theorem asinHiQ_eq (c : ℚ) :
-    asinHiQ c = asinHi c := by simp only [asinHiQ, asinHi, sinAboveQ_eq]
+    asinHiQ c = asinHi c := by simp only [asinHiQ, asinHi, Englib.TrigBounds.sinAboveQ_eq]
 
 /-- **`asinLo c ≤ arcsin c`.** -/
 theorem asinLo_le (c : ℚ) : (asinLo c : ℝ) ≤ Real.arcsin c := by

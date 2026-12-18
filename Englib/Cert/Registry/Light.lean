@@ -38,6 +38,7 @@ public import Englib.Cert.Biomedical.BoneStrain
 public import Englib.Cert.Biomedical.CardiacOutput
 public import Englib.Cert.Biomedical.Dilution
 public import Englib.Cert.Biomedical.DoseAccumulation
+public import Englib.Cert.Biomedical.Dosing
 public import Englib.Cert.Biomedical.HeartRateRange
 public import Englib.Cert.Biomedical.ImplantShare
 public import Englib.Cert.Biomedical.Infusion
@@ -50,13 +51,16 @@ public import Englib.Cert.Building.CostIndex
 public import Englib.Cert.Building.CrewDuration
 public import Englib.Cert.Building.EarnedValue
 public import Englib.Cert.Building.Egress
+public import Englib.Cert.Building.HeatLoss
 public import Englib.Cert.Building.HotWater
+public import Englib.Cert.Building.ModelReferences
 public import Englib.Cert.Building.RainHarvest
 public import Englib.Cert.Building.SolarGain
 public import Englib.Cert.Building.Ventilation
 public import Englib.Cert.Chemical.BatteryPack
 public import Englib.Cert.Chemical.CaptureIntensity
 public import Englib.Cert.Chemical.CombustionAir
+public import Englib.Cert.Chemical.Equilibrium
 public import Englib.Cert.Chemical.PackedBed
 public import Englib.Cert.Chemical.ReactorTemperature
 public import Englib.Cert.Chemical.SludgeAge
@@ -70,6 +74,7 @@ public import Englib.Cert.Civil.Timber.Joist
 public import Englib.Cert.Communications.AlohaThroughput
 public import Englib.Cert.Communications.DiffusionTime
 public import Englib.Cert.Communications.Eirp
+public import Englib.Cert.Communications.ErlangB
 public import Englib.Cert.Communications.FarField
 public import Englib.Cert.Communications.FibreLink
 public import Englib.Cert.Communications.Nyquist
@@ -94,6 +99,7 @@ public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Core.Equations.Root
 public import Englib.Cert.Core.Equations.Systems
+public import Englib.Cert.Core.FiniteElement.BarError
 public import Englib.Cert.Core.Formula.Cases
 public import Englib.Cert.Core.Formula.Robust
 public import Englib.Cert.Core.Formula.Uncertainty
@@ -132,9 +138,11 @@ public import Englib.Cert.Environmental.Landfill
 public import Englib.Cert.Environmental.OxygenSag
 public import Englib.Cert.Environmental.PlanetTemperature
 public import Englib.Cert.Environmental.RecyclingCap
+public import Englib.Cert.Environmental.Runoff
 public import Englib.Cert.EnvironmentalBiotech.Biofilter
 public import Englib.Cert.EnvironmentalBiotech.Biogas
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
+public import Englib.Cert.EnvironmentalBiotech.ChemostatBiomass
 public import Englib.Cert.EnvironmentalBiotech.Detection
 public import Englib.Cert.EnvironmentalBiotech.Lagoon
 public import Englib.Cert.EnvironmentalBiotech.Langmuir
@@ -144,6 +152,7 @@ public import Englib.Cert.EnvironmentalBiotech.PestBalance
 public import Englib.Cert.EnvironmentalBiotech.ScreeningHits
 public import Englib.Cert.EnvironmentalBiotech.SterileInsect
 public import Englib.Cert.EnvironmentalBiotech.Wetland
+public import Englib.Cert.Finance.Bond
 public import Englib.Cert.Finance.BreakEven
 public import Englib.Cert.Finance.CapitalRatio
 public import Englib.Cert.Finance.CarbonAbatement
@@ -184,11 +193,13 @@ public import Englib.Cert.IndustrialBiotech.Binding
 public import Englib.Cert.IndustrialBiotech.ColumnCapacity
 public import Englib.Cert.IndustrialBiotech.Diafiltration
 public import Englib.Cert.IndustrialBiotech.DrugLoading
+public import Englib.Cert.IndustrialBiotech.Enzyme
 public import Englib.Cert.IndustrialBiotech.EnzymeStability
 public import Englib.Cert.IndustrialBiotech.Fermenter
 public import Englib.Cert.IndustrialBiotech.Harvest
 public import Englib.Cert.IndustrialBiotech.MonodGrowth
 public import Englib.Cert.IndustrialBiotech.PCR
+public import Englib.Cert.IndustrialBiotech.Recovery
 public import Englib.Cert.IndustrialBiotech.Sterilization
 public import Englib.Cert.IndustrialBiotech.YieldBalance
 public import Englib.Cert.Manufacturing.Capability
@@ -198,6 +209,7 @@ public import Englib.Cert.Manufacturing.FeatureControl
 public import Englib.Cert.Manufacturing.GaugeTemperature
 public import Englib.Cert.Manufacturing.LithographyResolution
 public import Englib.Cert.Manufacturing.OrderCost
+public import Englib.Cert.Manufacturing.Queue
 public import Englib.Cert.Manufacturing.Schedule
 public import Englib.Cert.Maritime.Ballast
 public import Englib.Cert.Maritime.BrakePower
@@ -237,6 +249,7 @@ public import Englib.Cert.Nanotechnology.ConfinementEnergy
 public import Englib.Cert.Nanotechnology.CoulombBlockade
 public import Englib.Cert.Nanotechnology.CrystalSize
 public import Englib.Cert.Nanotechnology.FilmThickness
+public import Englib.Cert.Nanotechnology.Landauer
 public import Englib.Cert.Nanotechnology.LaplacePressure
 public import Englib.Cert.Nanotechnology.SpecificSurface
 public import Englib.Cert.Nanotechnology.TunnelCurrent
@@ -255,18 +268,21 @@ public import Englib.Cert.OtherEngineering.Silo
 public import Englib.Cert.OtherEngineering.Sprayer
 public import Englib.Cert.OtherEngineering.StrainGauge
 public import Englib.Cert.OtherEngineering.Wheatstone
+public import Englib.Cert.Practice.Availability
 public import Englib.Cert.Practice.Contingency
 public import Englib.Cert.Practice.Derating
 public import Englib.Cert.Practice.EndOfLife
 public import Englib.Cert.Practice.FaultSpread
 public import Englib.Cert.Practice.Margin
 public import Englib.Cert.Practice.OperatingRange
+public import Englib.Cert.Practice.Spares
 public import Englib.Cert.Practice.TradeOff
 public import Englib.Cert.Resources.CutoffGrade
 public import Englib.Cert.Resources.DrySlope
 public import Englib.Cert.Resources.Electrowinning
 public import Englib.Cert.Resources.Nuclear.Containment
 public import Englib.Cert.Resources.Nuclear.CoreCooling
+public import Englib.Cert.Resources.Nuclear.Decay
 public import Englib.Cert.Resources.Nuclear.PressureEquipment
 public import Englib.Cert.Resources.Nuclear.SteamGenerator
 public import Englib.Cert.Resources.OxideReduction
@@ -323,6 +339,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BiomedicalCardiacOutput.kinds,
   Englib.Cert.Kinds.BiomedicalDilution.kinds,
   Englib.Cert.Kinds.BiomedicalDoseAccumulation.kinds,
+  Englib.Cert.Kinds.BiomedicalDosing.kinds,
   Englib.Cert.Kinds.BiomedicalHeartRateRange.kinds,
   Englib.Cert.Kinds.BiomedicalImplantShare.kinds,
   Englib.Cert.Kinds.BiomedicalInfusion.kinds,
@@ -335,13 +352,16 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BuildingCrewDuration.kinds,
   Englib.Cert.Kinds.BuildingEarnedValue.kinds,
   Englib.Cert.Kinds.BuildingEgress.kinds,
+  Englib.Cert.Kinds.BuildingHeatLoss.kinds,
   Englib.Cert.Kinds.BuildingHotWater.kinds,
+  Englib.Cert.Kinds.BuildingModelReferences.kinds,
   Englib.Cert.Kinds.BuildingRainHarvest.kinds,
   Englib.Cert.Kinds.BuildingSolarGain.kinds,
   Englib.Cert.Kinds.BuildingVentilation.kinds,
   Englib.Cert.Kinds.ChemicalBatteryPack.kinds,
   Englib.Cert.Kinds.ChemicalCaptureIntensity.kinds,
   Englib.Cert.Kinds.ChemicalCombustionAir.kinds,
+  Englib.Cert.Kinds.ChemicalEquilibrium.kinds,
   Englib.Cert.Kinds.ChemicalPackedBed.kinds,
   Englib.Cert.Kinds.ChemicalReactorTemperature.kinds,
   Englib.Cert.Kinds.ChemicalSludgeAge.kinds,
@@ -355,6 +375,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CommunicationsAlohaThroughput.kinds,
   Englib.Cert.Kinds.CommunicationsDiffusionTime.kinds,
   Englib.Cert.Kinds.CommunicationsEirp.kinds,
+  Englib.Cert.Kinds.CommunicationsErlangB.kinds,
   Englib.Cert.Kinds.CommunicationsFarField.kinds,
   Englib.Cert.Kinds.CommunicationsFibreLink.kinds,
   Englib.Cert.Kinds.CommunicationsNyquist.kinds,
@@ -379,6 +400,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreDynamicsLyapunov.kinds,
   Englib.Cert.Kinds.CoreEquationsRoot.kinds,
   Englib.Cert.Kinds.CoreEquations.kinds,
+  Englib.Cert.Kinds.CoreBarError.kinds,
   Englib.Cert.Kinds.CoreFormulaCases.kinds,
   Englib.Cert.Kinds.CoreRobust.kinds,
   Englib.Cert.Kinds.CoreFormulaUncertainty.kinds,
@@ -417,9 +439,11 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.EnvironmentalOxygenSag.kinds,
   Englib.Cert.Kinds.EnvironmentalPlanetTemperature.kinds,
   Englib.Cert.Kinds.EnvironmentalRecyclingCap.kinds,
+  Englib.Cert.Kinds.EnvironmentalRunoff.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiofilter.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBiogas.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechBioremediation.kinds,
+  Englib.Cert.Kinds.EnvironmentalBiotechChemostatBiomass.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechDetection.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLagoon.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechLangmuir.kinds,
@@ -429,6 +453,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.EnvironmentalBiotechScreeningHits.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechSterileInsect.kinds,
   Englib.Cert.Kinds.EnvironmentalBiotechWetland.kinds,
+  Englib.Cert.Kinds.FinanceBond.kinds,
   Englib.Cert.Kinds.FinanceBreakEven.kinds,
   Englib.Cert.Kinds.FinanceCapitalRatio.kinds,
   Englib.Cert.Kinds.FinanceCarbonAbatement.kinds,
@@ -469,11 +494,13 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.IndustrialBiotechColumnCapacity.kinds,
   Englib.Cert.Kinds.IndustrialBiotechDiafiltration.kinds,
   Englib.Cert.Kinds.IndustrialBiotechDrugLoading.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechEnzyme.kinds,
   Englib.Cert.Kinds.IndustrialBiotechEnzymeStability.kinds,
   Englib.Cert.Kinds.IndustrialBiotechFermenter.kinds,
   Englib.Cert.Kinds.IndustrialBiotechHarvest.kinds,
   Englib.Cert.Kinds.IndustrialBiotechMonodGrowth.kinds,
   Englib.Cert.Kinds.IndustrialBiotechPCR.kinds,
+  Englib.Cert.Kinds.IndustrialBiotechRecovery.kinds,
   Englib.Cert.Kinds.IndustrialBiotechSterilization.kinds,
   Englib.Cert.Kinds.IndustrialBiotechYieldBalance.kinds,
   Englib.Cert.Kinds.ManufacturingCapability.kinds,
@@ -483,6 +510,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ManufacturingGaugeTemperature.kinds,
   Englib.Cert.Kinds.ManufacturingLithographyResolution.kinds,
   Englib.Cert.Kinds.ManufacturingOrderCost.kinds,
+  Englib.Cert.Kinds.ManufacturingQueue.kinds,
   Englib.Cert.Kinds.ManufacturingSchedule.kinds,
   Englib.Cert.Kinds.MaritimeBallast.kinds,
   Englib.Cert.Kinds.MaritimeBrakePower.kinds,
@@ -522,6 +550,7 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.NanotechnologyCoulombBlockade.kinds,
   Englib.Cert.Kinds.NanotechnologyCrystalSize.kinds,
   Englib.Cert.Kinds.NanotechnologyFilmThickness.kinds,
+  Englib.Cert.Kinds.NanotechnologyLandauer.kinds,
   Englib.Cert.Kinds.NanotechnologyLaplacePressure.kinds,
   Englib.Cert.Kinds.NanotechnologySpecificSurface.kinds,
   Englib.Cert.Kinds.NanotechnologyTunnelCurrent.kinds,
@@ -540,18 +569,21 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.OtherEngineeringSprayer.kinds,
   Englib.Cert.Kinds.OtherEngineeringStrainGauge.kinds,
   Englib.Cert.Kinds.OtherEngineeringWheatstone.kinds,
+  Englib.Cert.Kinds.PracticeAvailability.kinds,
   Englib.Cert.Kinds.PracticeContingency.kinds,
   Englib.Cert.Kinds.PracticeDerating.kinds,
   Englib.Cert.Kinds.PracticeEndOfLife.kinds,
   Englib.Cert.Kinds.PracticeFaultSpread.kinds,
   Englib.Cert.Kinds.PracticeMargin.kinds,
   Englib.Cert.Kinds.PracticeOperatingRange.kinds,
+  Englib.Cert.Kinds.PracticeSpares.kinds,
   Englib.Cert.Kinds.PracticeTradeOff.kinds,
   Englib.Cert.Kinds.ResourcesCutoffGrade.kinds,
   Englib.Cert.Kinds.ResourcesDrySlope.kinds,
   Englib.Cert.Kinds.ResourcesElectrowinning.kinds,
   Englib.Cert.Kinds.ResourcesNuclearContainment.kinds,
   Englib.Cert.Kinds.ResourcesNuclearCoreCooling.kinds,
+  Englib.Cert.Kinds.ResourcesNuclearDecay.kinds,
   Englib.Cert.Kinds.ResourcesNuclearPressureEquipment.kinds,
   Englib.Cert.Kinds.ResourcesNuclearSteamGenerator.kinds,
   Englib.Cert.Kinds.ResourcesOxideReduction.kinds,

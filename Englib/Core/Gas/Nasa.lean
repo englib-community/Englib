@@ -44,10 +44,3 @@ NASA polynomials, thermodynamic data, ideal gas
 
 @[expose] public section
 
-namespace Englib
-
-namespace Gas
-
-end Gas
-
-end Englib

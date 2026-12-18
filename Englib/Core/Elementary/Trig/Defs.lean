@@ -36,19 +36,6 @@ def ipow : Nat → Rat × Rat
   | 0 => (1, 0)
   | m + 1 => (-(ipow m).2, (ipow m).1)
 
-/-- Taylor sum of `cos r`: the real part of `∑ (r i)ᵐ / m!`.
-Over `Rat`, the model's `cosSum` (`cosSumQ_eq`). -/
-def cosSumQ (r : Rat) : Rat :=
-  (List.ofFn fun (j : Fin terms) => (fun m : Nat => r ^ m / fact m * (ipow m).1) j).sum
-
-/-- Taylor sum of `sin r`: the imaginary part of `∑ (r i)ᵐ / m!`.
-Over `Rat`, the model's `sinSum` (`sinSumQ_eq`). -/
-def sinSumQ (r : Rat) : Rat :=
-  (List.ofFn fun (j : Fin terms) => (fun m : Nat => r ^ m / fact m * (ipow m).2) j).sum
-
-/-- Error bound of both sums: `2 |r|ⁿ / n!`. Over `Rat`, the model's `tail` (`tailQ_eq`). -/
-def tailQ (r : Rat) : Rat := (r).abs ^ terms / fact terms * 2
-
 /-- Precision of the series on fixed-point intervals: the grid `2⁻¹⁰⁰` (about `8·10⁻³¹`),
 much finer than the error of the bounds (about `10⁻¹⁹`, from `piLo`). -/
 def prec : Nat := 100
@@ -69,6 +56,51 @@ def fixSeries (X : Fix) : Nat → Fix × (Int × Int) × Fix × Fix
     (Fix.divNat (Fix.mul prec p.1 X) (n + 1), (-p.2.1.2, p.2.1.1),
       Fix.add p.2.2.1 (Fix.scale p.2.1.1 p.1),
       Fix.add p.2.2.2 (Fix.scale p.2.1.2 p.1))
+
+/-- A fraction near `x` (a floating-point guess), shifted by `shift` and kept to 12 decimals. -/
+def guess (x shift : Float) : Rat := (((x + shift) * 1e12).floor.toInt64.toInt : Rat) / 10 ^ 12
+
+/-- `c` as a floating-point number (for guesses only). The numerator and denominator are first cut
+to about 60 bits, so that fractions with huge numbers do not overflow. -/
+def toFloat (c : Rat) : Float :=
+  let n := c.num.natAbs
+  let sn := n.log2 - 60
+  let sd := c.den.log2 - 60
+  let f := (Float.ofNat (n >>> sn) / Float.ofNat (c.den >>> sd)).scaleB ((sn : Int) - sd)
+  if c.num < 0 then -f else f
+
+/-- A guess below `arctan c`. -/
+def atanGuessLo (c : Rat) : Rat := guess (Float.atan (toFloat c)) (-1e-9)
+
+/-- A guess above `arctan c`. -/
+def atanGuessHi (c : Rat) : Rat := guess (Float.atan (toFloat c)) 1e-9
+
+/-- A guess below `arcsin c`. -/
+def asinGuessLo (c : Rat) : Rat := guess (Float.asin (toFloat c)) (-1e-9)
+
+/-- A guess above `arcsin c`. -/
+def asinGuessHi (c : Rat) : Rat := guess (Float.asin (toFloat c)) 1e-9
+
+end TrigBounds
+
+end Englib
+
+namespace Englib
+
+namespace TrigBounds
+
+/-- Taylor sum of `cos r`: the real part of `∑ (r i)ᵐ / m!`.
+Over `Rat`, the model's `cosSum` (`cosSumQ_eq`). -/
+def cosSumQ (r : Rat) : Rat :=
+  (List.ofFn fun (j : Fin terms) => (fun m : Nat => r ^ m / fact m * (ipow m).1) j).sum
+
+/-- Taylor sum of `sin r`: the imaginary part of `∑ (r i)ᵐ / m!`.
+Over `Rat`, the model's `sinSum` (`sinSumQ_eq`). -/
+def sinSumQ (r : Rat) : Rat :=
+  (List.ofFn fun (j : Fin terms) => (fun m : Nat => r ^ m / fact m * (ipow m).2) j).sum
+
+/-- Error bound of both sums: `2 |r|ⁿ / n!`. Over `Rat`, the model's `tail` (`tailQ_eq`). -/
+def tailQ (r : Rat) : Rat := (r).abs ^ terms / fact terms * 2
 
 /-- Number of whole turns in `c` (nearest whole number to `c / (2 piLo)`).
 Over `Rat`, the model's `turns` (`turnsQ_eq`). -/
@@ -135,24 +167,6 @@ instance (g c : Rat) : Decidable (tanBelowQ g c) := by unfold tanBelowQ; infer_i
 
 instance (g c : Rat) : Decidable (tanAboveQ g c) := by unfold tanAboveQ; infer_instance
 
-/-- A fraction near `x` (a floating-point guess), shifted by `shift` and kept to 12 decimals. -/
-def guess (x shift : Float) : Rat := (((x + shift) * 1e12).floor.toInt64.toInt : Rat) / 10 ^ 12
-
-/-- `c` as a floating-point number (for guesses only). The numerator and denominator are first cut
-to about 60 bits, so that fractions with huge numbers do not overflow. -/
-def toFloat (c : Rat) : Float :=
-  let n := c.num.natAbs
-  let sn := n.log2 - 60
-  let sd := c.den.log2 - 60
-  let f := (Float.ofNat (n >>> sn) / Float.ofNat (c.den >>> sd)).scaleB ((sn : Int) - sd)
-  if c.num < 0 then -f else f
-
-/-- A guess below `arctan c`. -/
-def atanGuessLo (c : Rat) : Rat := guess (Float.atan (toFloat c)) (-1e-9)
-
-/-- A guess above `arctan c`. -/
-def atanGuessHi (c : Rat) : Rat := guess (Float.atan (toFloat c)) 1e-9
-
 /-- A fraction below `arctan c` (checked; `−piHi / 2` when the check fails).
 Over `Rat`, the model's `atanLo` (`atanLoQ_eq`). -/
 def atanLoQ (c : Rat) : Rat := if tanBelowQ (atanGuessLo c) c then atanGuessLo c else -(piHi / 2)
@@ -170,12 +184,6 @@ def sinAboveQ (g c : Rat) : Prop := (g).abs ≤ piLo / 2 ∧ c ≤ sinLoQ g
 instance (g c : Rat) : Decidable (sinBelowQ g c) := by unfold sinBelowQ; infer_instance
 
 instance (g c : Rat) : Decidable (sinAboveQ g c) := by unfold sinAboveQ; infer_instance
-
-/-- A guess below `arcsin c`. -/
-def asinGuessLo (c : Rat) : Rat := guess (Float.asin (toFloat c)) (-1e-9)
-
-/-- A guess above `arcsin c`. -/
-def asinGuessHi (c : Rat) : Rat := guess (Float.asin (toFloat c)) 1e-9
 
 /-- A fraction below `arcsin c` (checked; `−piHi / 2` when the check fails).
 Over `Rat`, the model's `asinLo` (`asinLoQ_eq`). -/

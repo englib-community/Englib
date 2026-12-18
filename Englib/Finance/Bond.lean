@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Finance.Bond.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -59,6 +61,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Price: coupon `c`, face value `F`, yield `y`, years `n`. -/
 def price (c F y : K) (n : ℕ) : K :=
   ∑ k ∈ range n, c / (1 + y) ^ (k + 1) + F / (1 + y) ^ n
+
+/-- The checker's `priceQ` (over `ℚ`, in `Defs`) is `price`. -/
+theorem priceQ_eq (c F y : ℚ) (n : ℕ) :
+    priceQ c F y n = price c F y n := by simp only [priceQ, price, Fin.sum_ofFn, Finset.sum_range]
 
 /-- **A bond paying its yield is worth its face value.** -/
 theorem price_par {F y : K} (hy : 0 < 1 + y) (n : ℕ) : price (y * F) F y n = F := by

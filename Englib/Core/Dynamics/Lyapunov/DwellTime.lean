@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Dynamics.Lyapunov.DwellTime.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Englib.Core.Dynamics.Lyapunov.Discrete
 
@@ -77,6 +78,11 @@ variable {μ : Type} [DecidableEq μ]
 /-- The number of switches of `s` before step `k`: the `j < k` with `s (j + 1) ≠ s j`. -/
 def switchCount (s : ℕ → μ) (k : ℕ) : ℕ :=
   ∑ j ∈ range k, if s (j + 1) ≠ s j then 1 else 0
+
+/-- The checker's `switchCountQ` (over `ℚ`, in `Defs`) is `switchCount`. -/
+theorem switchCountQ_eq (s : ℕ → μ) (k : ℕ) :
+    switchCountQ s k = switchCount s k :=
+  by simp only [switchCountQ, switchCount, Fin.sum_ofFn, Finset.sum_range]
 
 theorem switchCount_zero (s : ℕ → μ) : switchCount s 0 = 0 := by simp [switchCount]
 

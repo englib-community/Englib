@@ -35,8 +35,5 @@ structure HeadLossLaw where
   q_pos : 0 < q
   deriving Repr
 
-namespace HeadLossLaw
-
-end HeadLossLaw
-
 end Englib
+

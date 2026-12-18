@@ -35,7 +35,30 @@ structure Chemostat (F : Type) where
   /-- Feed substrate concentration. -/
   Sin : F
 
+end Englib
+
+namespace Englib
+
 namespace Chemostat
+
+variable (c : Chemostat Rat)
+
+/-- Specific growth rate `μ(S)`. Over `Rat`, the model's `mu` (`muQ_eq`). -/
+def muQ (S : Rat) : Rat := saturationQ c.muMax c.Ks S
+
+/-- Substrate balance `D (S_in − S) − μ(S) X / Y`. Over `Rat`, the model's `dS` (`dSQ_eq`). -/
+def dSQ (S X : Rat) : Rat := c.D * (c.Sin - S) - c.muQ S * X / c.Y
+
+/-- Biomass balance `(μ(S) − D) X`. Over `Rat`, the model's `dX` (`dXQ_eq`). -/
+def dXQ (S X : Rat) : Rat := (c.muQ S - c.D) * X
+
+/-- Substrate at the steady state with biomass, `K_s D / (μ_max − D)`.
+Over `Rat`, the model's `sStar` (`sStarQ_eq`). -/
+def sStarQ : Rat := c.Ks * c.D / (c.muMax - c.D)
+
+/-- Biomass at the steady state with biomass, `Y (S_in − S*)`.
+Over `Rat`, the model's `xStar` (`xStarQ_eq`). -/
+def xStarQ : Rat := c.Y * (c.Sin - c.sStarQ)
 
 variable {c}
 

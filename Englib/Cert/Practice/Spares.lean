@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.Spares
+public import Englib.Practice.Spares.Defs
 
 /-!
 # Spares certificates (JSON)
@@ -28,7 +28,8 @@ chance asked for.
 
 ## Main statements
 
-* `Cert.VerifiedSpares.enough`: the chance that every stock lasts is at least the target.
+* `Cert.VerifiedSpares.enough` (in `Englib.Cert.Practice.Spares.Meaning`): the chance that every
+  stock lasts is at least the target.
 
 ## Tags
 
@@ -46,11 +47,11 @@ structure SparePartLit where
   /-- Its name. -/
   name : String
   /-- How many the system uses. -/
-  inService : ℕ
+  inService : Nat
   /-- Failures per part per time unit. -/
   rate : RatLit
   /-- Spares at the start. -/
-  stock : ℕ
+  stock : Nat
   deriving FromJson, ToJson, Repr, Inhabited
 
 /-- Raw (untrusted) certificate. -/
@@ -70,38 +71,35 @@ structure SparesLit where
 /-- A verified spares certificate. -/
 structure VerifiedSpares where
   /-- Number of kinds of part. -/
-  n : ℕ
+  n : Nat
   /-- Average failures of each in the period. -/
-  m : Fin n → ℚ
+  m : Fin n → Rat
   /-- Stocks. -/
-  s : Fin n → ℕ
+  s : Fin n → Nat
   /-- The target. -/
-  target : ℚ
+  target : Rat
   /-- **Proof** of the check. -/
-  ok : Spares.Check m s target
+  ok : Spares.CheckQ m s target
   /-- The raw parts, for the report. -/
   raw : Array SparePartLit
 
-/-- **The chance that every stock lasts the period is at least the target.** -/
-theorem VerifiedSpares.enough (V : VerifiedSpares) :
-    (V.target : ℝ) ≤ ∏ i, Spares.lastChance (V.m i) (V.s i) := Spares.target_le V.ok
-
 /-- The most spares the fix adds before it gives up. -/
-def sparesSearch : ℕ := 1000
+def sparesSearch : Nat := 1000
 
 /-- The product of the chances. -/
-def chanceAll (ms : Array ℚ) (ss : Array ℕ) : ℚ :=
-  ((List.range ms.size).map fun i => Spares.chanceLo (ms.getD i 0) (ss.getD i 0)).prod
+def chanceAll (ms : Array Rat) (ss : Array Nat) : Rat :=
+  ((List.range ms.size).map fun i => Spares.chanceLoQ (ms.getD i 0) (ss.getD i 0)).prod
 
 /-- The index of the part with the lowest chance. -/
-def weakest (ms : Array ℚ) (ss : Array ℕ) : ℕ :=
+def weakest (ms : Array Rat) (ss : Array Nat) : Nat :=
   ((List.range ms.size).foldl (fun b i => match b with
-    | some j => if Spares.chanceLo (ms.getD i 0) (ss.getD i 0) <
-        Spares.chanceLo (ms.getD j 0) (ss.getD j 0) then some i else some j
+    | some j => if Spares.chanceLoQ (ms.getD i 0) (ss.getD i 0) <
+        Spares.chanceLoQ (ms.getD j 0) (ss.getD j 0) then some i else some j
     | none => some i) none).getD 0
 
 /-- Stocks that pass: one spare at a time added to the weakest part, if found in time. -/
-def stocksThatPass (ms : Array ℚ) (ss : Array ℕ) (target : ℚ) : Option (Array ℕ) := Id.run do
+def stocksThatPass (ms : Array Rat) (ss : Array Nat) (target : Rat) : Option (Array Nat) :=
+  Id.run do
   let mut st := ss
   for _ in [0:sparesSearch] do
     if target ≤ chanceAll ms st then return some st
@@ -110,7 +108,7 @@ def stocksThatPass (ms : Array ℚ) (ss : Array ℕ) (target : ℚ) : Option (Ar
   return none
 
 /-- A chance in words, as a percentage rounded down. -/
-def chanceText (q : ℚ) : String := s!"{showShort (roundSig (q * 100) false)}%"
+def chanceText (q : Rat) : String := s!"{showShort (roundSig (q * 100) false)}%"
 
 /-- Validate a raw `spares` certificate. -/
 def verifySpares (c : SparesLit) : Except String VerifiedSpares := do
@@ -127,9 +125,9 @@ def verifySpares (c : SparesLit) : Except String VerifiedSpares := do
     unless 0 ≤ p.rate.toRat do throw s!"{p.name}: the failure rate cannot be negative"
   let ms := c.parts.map fun p => p.inService * p.rate.toRat * T
   let ss := c.parts.map (·.stock)
-  let m : Fin n → ℚ := fun i => ms.getD i 0
-  let s : Fin n → ℕ := fun i => ss.getD i 0
-  if h : Spares.Check m s target then
+  let m : Fin n → Rat := fun i => ms.getD i 0
+  let s : Fin n → Nat := fun i => ss.getD i 0
+  if h : Spares.CheckQ m s target then
     pure ⟨n, m, s, target, h, c.parts⟩
   else
     let w := c.parts.getD (weakest ms ss) default

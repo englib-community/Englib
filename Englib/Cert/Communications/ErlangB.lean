@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Communications.ErlangB
+public import Englib.Communications.ErlangB.Defs
 
 /-!
 # Erlang certificates (JSON)
@@ -26,7 +26,8 @@ Units: erlangs; the target is a share (for example 1/100).
 
 ## Main statements
 
-* `Cert.VerifiedErlang.enough`: **with these lines, or any more, the blocking stays below the
+* `Cert.VerifiedErlang.enough` (in `Englib.Cert.Communications.ErlangB.Meaning`): **with these
+  lines, or any more, the blocking stays below the
   target** (Erlang B).
 
 ## Tags
@@ -55,26 +56,21 @@ structure ErlangLit where
 /-- A verified Erlang certificate. -/
 structure VerifiedErlang where
   /-- Traffic. -/
-  E : ℚ
+  E : Rat
   /-- Lines. -/
-  n : ℕ
+  n : Nat
   /-- Target. -/
-  b : ℚ
+  b : Rat
   /-- **Proof** of the check. -/
-  ok : 0 ≤ E ∧ ErlangB.blocking E n ≤ b
-
-/-- **With these lines, or any more, the blocking stays below the target.** -/
-theorem VerifiedErlang.enough (V : VerifiedErlang) {m : ℕ} (h : V.n ≤ m) :
-    ErlangB.blocking V.E m ≤ V.b :=
-  (ErlangB.blocking_anti V.ok.1 h).trans V.ok.2
+  ok : 0 ≤ E ∧ ErlangB.blockingQ E n ≤ b
 
 /-- Smallest number of lines up to `n + 200` that meets the target, if any (a hint only). -/
-def erlangHint (E b : ℚ) (n : ℕ) : Option ℕ := Id.run do
-  let mut B : ℚ := ErlangB.blocking E n
+def erlangHint (E b : Rat) (n : Nat) : Option Nat := Id.run do
+  let mut B : Rat := ErlangB.blockingQ E n
   for k in [0:200] do
     let m := n + k
     if B ≤ b then return some m
-    B := E * B / ((m : ℚ) + 1 + E * B)
+    B := E * B / ((m : Rat) + 1 + E * B)
   return none
 
 /-- Validate a raw `erlang` certificate. -/
@@ -84,10 +80,10 @@ def verifyErlang (c : ErlangLit) : Except String VerifiedErlang := do
   let E := c.traffic.toRat
   let b := c.target.toRat
   let n := c.lines
-  if h : 0 ≤ E ∧ ErlangB.blocking E n ≤ b then pure ⟨E, n, b, h⟩
+  if h : 0 ≤ E ∧ ErlangB.blockingQ E n ≤ b then pure ⟨E, n, b, h⟩
   else
     unless decide (0 ≤ E) do throw "traffic: must not be negative"
-    let B := ErlangB.blocking E n
+    let B := ErlangB.blockingQ E n
     let hint := match erlangHint E b n with
       | some m => s!"; {m} lines are enough"
       | none => ""

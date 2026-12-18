@@ -54,3 +54,14 @@ structure ValidatedCode where
 end Nuclear
 
 end Englib
+
+namespace Englib
+
+namespace Nuclear
+
+/-- Bound of the code error on this benchmark. Over `Rat`, the model's `bound` (`boundQ_eq`). -/
+def Benchmark.boundQ (b : Benchmark) : Rat := (b.calculated - b.measured).abs + b.uncertainty
+
+end Nuclear
+
+end Englib

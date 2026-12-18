@@ -27,6 +27,8 @@ Over `Rat`, the model's `peak` (`peakQ_eq`). -/
 def peakQ (d r : Rat) (n : Nat) : Rat :=
   d * (List.ofFn fun (j : Fin (n + 1)) => (fun i : Nat => r ^ i) j).sum
 
+variable {d r : Rat}
+
 end Dosing
 
 end Englib

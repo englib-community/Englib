@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.CosPi.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Elementary.Trig
 
 /-!
@@ -42,8 +44,18 @@ namespace TrigBounds
 /-- A fraction below `cos (π c)`. -/
 def cosPiLo (c : ℚ) : ℚ := cosLo (piLo * c) - |c| * (piHi - piLo)
 
+/-- The checker's `cosPiLoQ` (over `ℚ`, in `Defs`) is `cosPiLo`. -/
+theorem cosPiLoQ_eq (c : ℚ) :
+    cosPiLoQ c = cosPiLo c :=
+  by simp only [cosPiLoQ, cosPiLo, Englib.TrigBounds.cosLoQ_eq, Rat.abs_eq_abs]
+
 /-- A fraction above `cos (π c)`. -/
 def cosPiHi (c : ℚ) : ℚ := cosHi (piLo * c) + |c| * (piHi - piLo)
+
+/-- The checker's `cosPiHiQ` (over `ℚ`, in `Defs`) is `cosPiHi`. -/
+theorem cosPiHiQ_eq (c : ℚ) :
+    cosPiHiQ c = cosPiHi c :=
+  by simp only [cosPiHiQ, cosPiHi, Englib.TrigBounds.cosHiQ_eq, Rat.abs_eq_abs]
 
 lemma abs_cos_pi_sub_le (c : ℚ) :
     |Real.cos (Real.pi * c) - Real.cos ((piLo * c : ℚ) : ℝ)| ≤ ((|c| * (piHi - piLo) : ℚ) : ℝ) := by

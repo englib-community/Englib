@@ -29,6 +29,14 @@ structure Box (K : Type) where
   /-- Highest corner. -/
   hi : Fin 3 → K
 
+end Clash
+
+end Englib
+
+namespace Englib
+
+namespace Clash
+
 /-- The box test. Over `Rat`, the model's `Overlap` (`OverlapQ_eq`). -/
 def OverlapQ (a b : Box Rat) : Prop := ∀ i, a.lo i ≤ b.hi i ∧ b.lo i ≤ a.hi i
 

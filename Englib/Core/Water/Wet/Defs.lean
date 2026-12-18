@@ -75,3 +75,26 @@ end Wet
 end IF97
 
 end Englib
+
+namespace Englib
+
+namespace IF97
+
+/-- `Σ |c| k M ^ (k - 1)`: how fast `polyEval` can change while `|a| ≤ M`.
+Over `Rat`, the model's `polyLip` (`polyLipQ_eq`). -/
+def polyLipQ : List (Rat × Nat) → Rat → Rat
+  | [], _ => 0
+  | c :: cs, M => (c.1).abs * c.2 * M ^ (c.2 - 1) + polyLipQ cs M
+
+namespace Wet
+
+/-- Half width of the bounds of the wet enthalpy. Over `Rat`, the model's `err` (`errQ_eq`). -/
+def errQ (T x pc w : Rat) : Rat :=
+  (1 - x) * (polyLipQ (coeffs1 T) ((a1 pc).abs + w1 w) * w1 w) + x * (polyLipQ (coeffs2 T)
+      ((pc).abs + w) * w)
+
+end Wet
+
+end IF97
+
+end Englib

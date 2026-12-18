@@ -88,15 +88,32 @@ variable (c : Data K)
 /-- Bottom product, by balance: `feed = share top + (1 - share) bottom`. -/
 def bottom : K := (c.feed - c.share * c.top) / (1 - c.share)
 
+/-- The checker's `bottomQ` (over `ℚ`, in `Defs`) is `bottom`. -/
+theorem bottomQ_eq (c : Data ℚ) :
+    bottomQ c = bottom c := rfl
+
 /-- Vapour that rises from the next stage, by balance. -/
 def line (k : ℕ) (x : K) : K :=
   if k < c.above then (c.reflux * x + c.top) / (c.reflux + 1)
   else ((c.reflux * c.share + 1) * x - (1 - c.share) * c.bottom) / ((c.reflux + 1) * c.share)
 
+/-- The checker's `lineQ` (over `ℚ`, in `Defs`) is `line`. -/
+theorem lineQ_eq (c : Data ℚ) (k : ℕ) (x : ℚ) :
+    lineQ c k x = line c k x := by simp only [lineQ, line, Englib.Distillation.Data.bottomQ_eq]
+
 /-- Liquid leaving each stage (0 is the top), step by step. -/
 def steps : ℕ → K
   | 0 => liquid c.α c.top
   | k + 1 => liquid c.α (c.line k (steps k))
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `stepsQ` (over `ℚ`, in `Defs`) is `steps`. -/
+theorem stepsQ_eq (c : Data ℚ) (a0 : ℕ) :
+    stepsQ c a0 = steps c a0 := by
+  induction a0 <;>
+    simp only [stepsQ, steps, Englib.Distillation.liquidQ_eq, Englib.Distillation.Data.lineQ_eq, *]
 
 end Data
 
@@ -166,6 +183,10 @@ def Sound : Prop :=
     0 ≤ c.data.bottom ∧ c.data.bottom < c.data.feed ∧ c.data.feed < c.data.top ∧
     c.data.top < 1 ∧ c.data.above < c.stages
 
+/-- The checker's `SoundQ` (over `ℚ`, in `Defs`) is `Sound`. -/
+theorem SoundQ_eq :
+    SoundQ c = Sound c := by simp only [SoundQ, Sound, Englib.Distillation.Data.bottomQ_eq]
+
 instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
 
 /-- Every stage has less of the light part than the one above, and no amount is negative. With too
@@ -173,11 +194,22 @@ little reflux this fails: the column cannot work. -/
 def Possible : Prop :=
   (∀ k < c.stages - 1, c.data.steps (k + 1) < c.data.steps k) ∧ 0 ≤ c.data.steps (c.stages - 1)
 
+/-- The checker's `PossibleQ` (over `ℚ`, in `Defs`) is `Possible`. -/
+theorem PossibleQ_eq :
+    PossibleQ c = Possible c :=
+  by simp only [PossibleQ, Possible, Englib.Distillation.Data.stepsQ_eq]
+
 instance decidablePossible : Decidable c.Possible := by unfold Possible; infer_instance
 
 /-- **Exact check**: the stages are possible, and the last one is at most as rich as the bottom
 product. -/
 def Check : Prop := c.Sound ∧ c.Possible ∧ c.data.steps (c.stages - 1) ≤ c.data.bottom
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ c = Check c := by
+  simp only [CheckQ, Check, Englib.Distillation.Data.bottomQ_eq, Englib.Distillation.Data.stepsQ_eq,
+      Englib.Distillation.Column.SoundQ_eq, Englib.Distillation.Column.PossibleQ_eq]
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 

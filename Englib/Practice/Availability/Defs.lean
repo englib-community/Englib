@@ -27,3 +27,21 @@ def unit (mtbf mttr : Rat) : Rat := mtbf / (mtbf + mttr)
 def group (a : Rat) (c : Nat) : Rat := 1 - (1 - a) ^ c
 
 end Englib.Availability
+
+namespace Englib.Availability
+
+/-- **Availability of a chain of groups** that must all work.
+Over `Rat`, the model's `system` (`systemQ_eq`). -/
+def systemQ {n : Nat} (a : Fin n → Rat) (c : Fin n → Nat) : Rat :=
+  (List.ofFn fun i => group (a i) (c i)).prod
+
+/-- **The exact check**: every part has `MTBF > 0` and `MTTR ≥ 0`, and the system's
+availability is at least `target`. Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ {n : Nat} (mtbf mttr : Fin n → Rat) (c : Fin n → Nat) (target : Rat) : Prop :=
+  (∀ i, 0 < mtbf i ∧ 0 ≤ mttr i) ∧ target ≤ systemQ (fun i => unit (mtbf i) (mttr i)) c
+
+instance {n : Nat} (mtbf mttr : Fin n → Rat) (c : Fin n → Nat) (target : Rat) :
+    Decidable (CheckQ mtbf mttr c target) := by
+  unfold CheckQ; infer_instance
+
+end Englib.Availability

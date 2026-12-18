@@ -64,10 +64,20 @@ def reactants (f : Fuel) (n r : ℚ) : List (Species × ℚ) :=
   [(f.gas, 1), (oxygen, n * Combustion.oxygen f.x f.y f.z),
     (nitrogen, n * r * Combustion.oxygen f.x f.y f.z)]
 
+/-- The checker's `reactantsQ` (over `ℚ`, in `Defs`) is `reactants`. -/
+theorem reactantsQ_eq (f : Fuel) (n r : ℚ) :
+    reactantsQ f n r = reactants f n r :=
+  by simp only [reactantsQ, reactants, Englib.Combustion.oxygenQ_eq]
+
 /-- The products per mole of fuel (`Combustion.flue`). -/
 def products (f : Fuel) (n r : ℚ) : List (Species × ℚ) :=
   let g := Combustion.flue f.x f.y f.z n r
   [(carbonDioxide, g.co2), (water, g.h2o), (oxygen, g.o2), (nitrogen, g.n2)]
+
+/-- The checker's `productsQ` (over `ℚ`, in `Defs`) is `products`. -/
+theorem productsQ_eq (f : Fuel) (n r : ℚ) :
+    productsQ f n r = products f n r :=
+  by simp only [productsQ, products, Englib.Combustion.flueQ_eq]
 
 /-- The energy balance brackets the flame temperature: no negative amount, the logarithm bounds
 apply, and, with exact bounds, the products at `Tlo` hold less enthalpy than the reactants at

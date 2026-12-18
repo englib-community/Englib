@@ -33,18 +33,6 @@ structure Law (K : Type) where
   /-- Exponent of the parabola. -/
   n : Nat
 
-namespace Law
-
-end Law
-
-noncomputable section
-
-namespace Law
-
-end Law
-
-end
-
 /-- A layer of concrete: one width between two depths. -/
 structure Layer (K : Type) where
   /-- Depth of its top. -/
@@ -79,30 +67,73 @@ structure Section (K : Type) where
   /-- Bars. -/
   bars : List (Bar K)
 
-/-- The stress of the steel for the strain `s`. Over `Rat`, the model's `stress` (`stressQ_eq`). -/
-def Steel.stressQ (st : Steel Rat) (s : Rat) : Rat := max (-st.fy) (min st.fy (st.modulus * s))
+end Interaction
 
-namespace Section
+end Concrete
 
-end Section
+end Englib
 
-noncomputable section
+namespace Englib
 
-namespace Law
+namespace Concrete
 
-end Law
-
-end
+namespace Interaction
 
 namespace Law
 
 variable (L : Law Rat)
 
+/-- The strain kept between `0` and `ε_c`. Over `Rat`, the model's `clampS` (`clampSQ_eq`). -/
+def clampSQ (s : Rat) : Rat := min (max s 0) L.e
+
+/-- The stress for the strain `s`: `0` in tension, `f_c (1 − (1 − s/ε_c)ⁿ)` up to `ε_c`, then
+`f_c`. Over `Rat`, the model's `stress` (`stressQ_eq`). -/
+def stressQ (s : Rat) : Rat := L.fc * (1 - (1 - L.clampSQ s / L.e) ^ L.n)
+
+/-- `∫₀ˢ σ`. Over `Rat`, the model's `G` (`GQ_eq`). -/
+def GQ (s : Rat) : Rat :=
+  L.fc * (max s 0 - L.e * (1 - (1 - L.clampSQ s / L.e) ^ (L.n + 1)) / (L.n + 1))
+
+/-- `∫₀ˢ t σ(t) dt`. Over `Rat`, the model's `H` (`HQ_eq`). -/
+def HQ (s : Rat) : Rat :=
+  L.fc * (max s 0 ^ 2 / 2 - L.e ^ 2 * ((1 - (1 - L.clampSQ s / L.e) ^ (L.n + 1)) / (L.n + 1) -
+    (1 - (1 - L.clampSQ s / L.e) ^ (L.n + 2)) / (L.n + 2)))
+
+/-- The law in another ordered field (the real numbers).
+Over `Rat`, the model's `map` (`mapQ_eq`). -/
+def mapQ {Rat' : Type} (f : Rat → Rat') : Law Rat' := ⟨f L.fc, f L.e, L.n⟩
+
 end Law
+
+/-- The stress of the steel for the strain `s`. Over `Rat`, the model's `stress` (`stressQ_eq`). -/
+def Steel.stressQ (st : Steel Rat) (s : Rat) : Rat := max (-st.fy) (min st.fy (st.modulus * s))
+
+/-- `∫ σ(ε₀ + k d)` over the depths of one layer (per unit width).
+Over `Rat`, the model's `layerN` (`layerNQ_eq`). -/
+def layerNQ (L : Law Rat) (e0 k : Rat) (l : Layer Rat) : Rat :=
+  if k = 0 then L.stressQ e0 * (l.bottom - l.top)
+  else (L.GQ (e0 + k * l.bottom) - L.GQ (e0 + k * l.top)) / k
+
+/-- `∫ σ(ε₀ + k d) d` over the depths of one layer (per unit width).
+Over `Rat`, the model's `layerS` (`layerSQ_eq`). -/
+def layerSQ (L : Law Rat) (e0 k : Rat) (l : Layer Rat) : Rat :=
+  if k = 0 then L.stressQ e0 * (l.bottom ^ 2 - l.top ^ 2) / 2
+  else ((L.HQ (e0 + k * l.bottom) - L.HQ (e0 + k * l.top)) -
+    e0 * (L.GQ (e0 + k * l.bottom) - L.GQ (e0 + k * l.top))) / k ^ 2
 
 namespace Section
 
 variable (S : Section Rat)
+
+/-- The strains are within the limits: at most `εcu` in the concrete (at the top and bottom of
+each layer, hence everywhere in it), between `−εsu` and `εsu` in the bars.
+Over `Rat`, the model's `Admissible` (`AdmissibleQ_eq`). -/
+def AdmissibleQ (e0 k εcu εsu : Rat) : Prop :=
+  (∀ l ∈ S.layers, e0 + k * l.top ≤ εcu ∧ e0 + k * l.bottom ≤ εcu) ∧
+    ∀ b ∈ S.bars, -εsu ≤ e0 + k * b.depth ∧ e0 + k * b.depth ≤ εsu
+
+instance (e0 k εcu εsu : Rat) : Decidable (S.AdmissibleQ e0 k εcu εsu) := by
+  unfold AdmissibleQ; infer_instance
 
 end Section
 

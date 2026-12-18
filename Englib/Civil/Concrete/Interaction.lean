@@ -77,21 +77,42 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K] (L : Law K
 /-- The strain kept between `0` and `ε_c`. -/
 def clampS (s : K) : K := min (max s 0) L.e
 
+/-- The checker's `clampSQ` (over `ℚ`, in `Defs`) is `clampS`. -/
+theorem clampSQ_eq (L : Law ℚ) (s : ℚ) :
+    clampSQ L s = clampS L s := rfl
+
 /-- The stress for the strain `s`: `0` in tension, `f_c (1 − (1 − s/ε_c)ⁿ)` up to `ε_c`, then
 `f_c`. -/
 def stress (s : K) : K := L.fc * (1 - (1 - L.clampS s / L.e) ^ L.n)
 
+/-- The checker's `stressQ` (over `ℚ`, in `Defs`) is `stress`. -/
+theorem stressQ_eq (L : Law ℚ) (s : ℚ) :
+    stressQ L s = stress L s :=
+  by simp only [stressQ, stress, Englib.Concrete.Interaction.Law.clampSQ_eq]
+
 /-- `∫₀ˢ σ`. -/
 def G (s : K) : K :=
   L.fc * (max s 0 - L.e * (1 - (1 - L.clampS s / L.e) ^ (L.n + 1)) / (L.n + 1))
+
+/-- The checker's `GQ` (over `ℚ`, in `Defs`) is `G`. -/
+theorem GQ_eq (L : Law ℚ) (s : ℚ) :
+    GQ L s = G L s := by simp only [GQ, G, Englib.Concrete.Interaction.Law.clampSQ_eq]
 
 /-- `∫₀ˢ t σ(t) dt`. -/
 def H (s : K) : K :=
   L.fc * (max s 0 ^ 2 / 2 - L.e ^ 2 * ((1 - (1 - L.clampS s / L.e) ^ (L.n + 1)) / (L.n + 1) -
     (1 - (1 - L.clampS s / L.e) ^ (L.n + 2)) / (L.n + 2)))
 
+/-- The checker's `HQ` (over `ℚ`, in `Defs`) is `H`. -/
+theorem HQ_eq (L : Law ℚ) (s : ℚ) :
+    HQ L s = H L s := by simp only [HQ, H, Englib.Concrete.Interaction.Law.clampSQ_eq]
+
 /-- The law in another ordered field (the real numbers). -/
 def map {K' : Type} (f : K → K') : Law K' := ⟨f L.fc, f L.e, L.n⟩
+
+/-- The checker's `mapQ` (over `ℚ`, in `Defs`) is `map`. -/
+theorem mapQ_eq (L : Law ℚ) {ℚ' : Type} (f : ℚ → ℚ') :
+    mapQ L f = map L f := rfl
 
 end Law
 
@@ -259,11 +280,23 @@ def layerN (L : Law K) (e0 k : K) (l : Layer K) : K :=
   if k = 0 then L.stress e0 * (l.bottom - l.top)
   else (L.G (e0 + k * l.bottom) - L.G (e0 + k * l.top)) / k
 
+/-- The checker's `layerNQ` (over `ℚ`, in `Defs`) is `layerN`. -/
+theorem layerNQ_eq (L : Law ℚ) (e0 k : ℚ) (l : Layer ℚ) :
+    layerNQ L e0 k l = layerN L e0 k l := by
+  simp only [layerNQ, layerN, Englib.Concrete.Interaction.Law.stressQ_eq,
+      Englib.Concrete.Interaction.Law.GQ_eq]
+
 /-- `∫ σ(ε₀ + k d) d` over the depths of one layer (per unit width). -/
 def layerS (L : Law K) (e0 k : K) (l : Layer K) : K :=
   if k = 0 then L.stress e0 * (l.bottom ^ 2 - l.top ^ 2) / 2
   else ((L.H (e0 + k * l.bottom) - L.H (e0 + k * l.top)) -
     e0 * (L.G (e0 + k * l.bottom) - L.G (e0 + k * l.top))) / k ^ 2
+
+/-- The checker's `layerSQ` (over `ℚ`, in `Defs`) is `layerS`. -/
+theorem layerSQ_eq (L : Law ℚ) (e0 k : ℚ) (l : Layer ℚ) :
+    layerSQ L e0 k l = layerS L e0 k l := by
+  simp only [layerSQ, layerS, Englib.Concrete.Interaction.Law.stressQ_eq,
+      Englib.Concrete.Interaction.Law.GQ_eq, Englib.Concrete.Interaction.Law.HQ_eq]
 
 namespace Section
 
@@ -287,6 +320,10 @@ each layer, hence everywhere in it), between `−εsu` and `εsu` in the bars. -
 def Admissible (e0 k εcu εsu : K) : Prop :=
   (∀ l ∈ S.layers, e0 + k * l.top ≤ εcu ∧ e0 + k * l.bottom ≤ εcu) ∧
     ∀ b ∈ S.bars, -εsu ≤ e0 + k * b.depth ∧ e0 + k * b.depth ≤ εsu
+
+/-- The checker's `AdmissibleQ` (over `ℚ`, in `Defs`) is `Admissible`. -/
+theorem AdmissibleQ_eq (S : Section ℚ) (e0 k εcu εsu : ℚ) :
+    AdmissibleQ S e0 k εcu εsu = Admissible S e0 k εcu εsu := rfl
 
 instance (e0 k εcu εsu : K) : Decidable (S.Admissible e0 k εcu εsu) := by
   unfold Admissible; infer_instance

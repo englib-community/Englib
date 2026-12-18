@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electronics.Arithmetic.Defs
 public import Englib.Electronics.Netlist
 public import Mathlib.Algebra.BigOperators.Ring.List
 public import Mathlib.Tactic.LinearCombination
@@ -75,22 +76,6 @@ namespace Netlist
 
 namespace Arith
 
-/-- A product of nets (a monomial): its value is 1 when every net in it is on, else 0. -/
-abbrev Mono := List ℕ
-
-/-- A polynomial with integer coefficients over the nets: a list of terms (coefficient,
-monomial), added together. -/
-abbrev Poly := List (ℤ × Mono)
-
-/-- 1 for on, 0 for off. -/
-def bv (b : Bool) : ℤ := if b then 1 else 0
-
-/-- The value of a monomial for the net values `w`. -/
-def mval (w : ℕ → Bool) (m : Mono) : ℤ := bv (m.all w)
-
-/-- The value of a polynomial for the net values `w`. -/
-def pval (w : ℕ → Bool) (p : Poly) : ℤ := (p.map fun t => t.1 * mval w t.2).sum
-
 variable {w : ℕ → Bool}
 
 /-- The empty polynomial is 0. -/
@@ -120,16 +105,6 @@ theorem bv_not (a : Bool) : bv (!a) = 1 - bv a := by cases a <;> rfl
 
 /-! ### Monomials -/
 
-/-- The product of two monomials: the merge of two sorted lists, each net once. -/
-def munion : Mono → Mono → Mono
-  | [], b => b
-  | x :: a, [] => x :: a
-  | x :: a, y :: b =>
-    if x < y then x :: munion a (y :: b)
-    else if y < x then y :: munion (x :: a) b
-    else x :: munion a b
-termination_by a b => a.length + b.length
-
 /-- The nets of a product are those of the two factors. -/
 theorem mem_munion (a b : Mono) (z : ℕ) : z ∈ munion a b ↔ z ∈ a ∨ z ∈ b := by
   fun_induction munion a b with
@@ -152,27 +127,7 @@ theorem all_munion (a b : Mono) : (munion a b).all w = (a.all w && b.all w) := b
 theorem mval_munion (a b : Mono) : mval w (munion a b) = mval w a * mval w b := by
   simp only [mval, all_munion, bv_and]
 
-/-- The order of monomials (lexicographic), used to sort the terms. -/
-def mlt : Mono → Mono → Bool
-  | [], [] => false
-  | [], _ :: _ => true
-  | _ :: _, [] => false
-  | x :: a, y :: b => x < y || (x == y && mlt a b)
-
 /-! ### Sums -/
-
-/-- The merge of two sorted polynomials, `acc` holding (reversed) the terms already placed.
-Terms with the same monomial are added; a zero coefficient drops the term. -/
-def paddGo : Poly → Poly → Poly → Poly
-  | acc, [], q => acc.reverseAux q
-  | acc, s :: p, [] => acc.reverseAux (s :: p)
-  | acc, s :: p, t :: q =>
-    if mlt s.2 t.2 then paddGo (s :: acc) p (t :: q)
-    else if mlt t.2 s.2 then paddGo (t :: acc) (s :: p) q
-    else if s.2 == t.2 then
-      if s.1 + t.1 = 0 then paddGo acc p q else paddGo ((s.1 + t.1, s.2) :: acc) p q
-    else paddGo (t :: s :: acc) p q
-termination_by _ p q => p.length + q.length
 
 /-- Reversing keeps the value. -/
 @[simp] theorem pval_reverse (a : Poly) : pval w a.reverse = pval w a := by
@@ -197,22 +152,9 @@ theorem pval_paddGo (acc p q : Poly) :
     rw [ih]; simp only [pval_cons, beq_iff_eq] at *; rw [h3]; ring
   | case7 acc s p t q h1 h2 h3 ih => rw [ih]; simp only [pval_cons]; ring
 
-/-- The sum of two polynomials. -/
-def padd (p q : Poly) : Poly := paddGo [] p q
-
 /-- The value of a sum. -/
 @[simp] theorem pval_padd (p q : Poly) : pval w (padd p q) = pval w p + pval w q := by
   simp [padd, pval_paddGo]
-
-/-- A polynomial with its terms sorted and equal terms added (merge sort with `padd`). -/
-def pnorm : Poly → Poly
-  | [] => []
-  | [t] => if t.1 = 0 then [] else [t]
-  | t :: u :: r =>
-    padd (pnorm ((t :: u :: r).take ((r.length + 2) / 2)))
-      (pnorm ((t :: u :: r).drop ((r.length + 2) / 2)))
-termination_by l => l.length
-decreasing_by all_goals simp only [List.length_take, List.length_drop, List.length_cons]; omega
 
 /-- Sorting keeps the value. -/
 @[simp] theorem pval_pnorm (p : Poly) : pval w (pnorm p) = pval w p := by
@@ -223,21 +165,12 @@ decreasing_by all_goals simp only [List.length_take, List.length_drop, List.leng
   | case4 t u r ih1 ih2 =>
     rw [pval_padd, ih1, ih2, ← pval_append, List.take_append_drop]
 
-/-- A constant. -/
-def pconst (c : ℤ) : Poly := if c = 0 then [] else [(c, [])]
-
 /-- The value of a constant. -/
 @[simp] theorem pval_pconst (c : ℤ) : pval w (pconst c) = c := by
   unfold pconst; split <;> simp_all [mval, bv]
 
-/-- A net. -/
-def pvar (x : ℕ) : Poly := [(1, [x])]
-
 /-- The value of a net. -/
 @[simp] theorem pval_pvar (x : ℕ) : pval w (pvar x) = bv (w x) := by simp [pvar, mval]
-
-/-- Minus a polynomial. -/
-def pneg (p : Poly) : Poly := p.map fun t => (-t.1, t.2)
 
 /-- The value of minus a polynomial. -/
 @[simp] theorem pval_pneg (p : Poly) : pval w (pneg p) = -pval w p := by
@@ -245,15 +178,9 @@ def pneg (p : Poly) : Poly := p.map fun t => (-t.1, t.2)
   | nil => rfl
   | cons t p ih => simp only [pneg, List.map_cons, pval_cons] at *; rw [ih]; ring
 
-/-- A difference. -/
-def psub (p q : Poly) : Poly := padd p (pneg q)
-
 /-- The value of a difference. -/
 @[simp] theorem pval_psub (p q : Poly) : pval w (psub p q) = pval w p - pval w q := by
   simp [psub, sub_eq_add_neg]
-
-/-- A polynomial times a constant (terms that become zero are dropped). -/
-def pscale (c : ℤ) (p : Poly) : Poly := if c = 0 then [] else p.map fun t => (c * t.1, t.2)
 
 /-- The value of a polynomial times a constant. -/
 @[simp] theorem pval_pscale (c : ℤ) (p : Poly) : pval w (pscale c p) = c * pval w p := by
@@ -262,9 +189,6 @@ def pscale (c : ℤ) (p : Poly) : Poly := if c = 0 then [] else p.map fun t => (
   · induction p with
     | nil => simp
     | cons t p ih => simp only [List.map_cons, pval_cons] at *; rw [ih]; ring
-
-/-- The product of two polynomials, before sorting. -/
-def pmulRaw (p q : Poly) : Poly := p.flatMap fun s => q.map fun t => (s.1 * t.1, munion s.2 t.2)
 
 /-- A term times a polynomial. -/
 theorem pval_mulTerm (s : ℤ × Mono) (q : Poly) :
@@ -281,39 +205,17 @@ theorem pval_pmulRaw (p q : Poly) : pval w (pmulRaw p q) = pval w p * pval w q :
     simp only [pmulRaw, List.flatMap_cons, pval_append, pval_cons] at *
     rw [ih, pval_mulTerm]; ring
 
-/-- The product of two polynomials. -/
-def pmul (p q : Poly) : Poly := pnorm (pmulRaw p q)
-
 /-- The value of a product. -/
 @[simp] theorem pval_pmul (p q : Poly) : pval w (pmul p q) = pval w p * pval w q := by
   simp [pmul, pval_pmulRaw]
 
 /-! ### Gates -/
 
-/-- The net read at position `i` of a gate (0 if there is none, as `Op.eval` reads it). -/
-def pnet (xs : List ℕ) (i : ℕ) : Poly := match xs[i]? with
-  | some x => pvar x
-  | none => []
-
 /-- The net at a position has the value `Op.eval` reads there. -/
 theorem pval_pnet (xs : List ℕ) (i : ℕ) :
     pval w (pnet xs i) = bv ((xs.map w).getD i false) := by
   unfold pnet; rw [List.getD_eq_getElem?_getD, List.getElem?_map]
   cases xs[i]? <;> simp [bv]
-
-/-- `1 − p`. -/
-def pnot (p : Poly) : Poly := psub (pconst 1) p
-
-/-- The AND of several nets: their product. -/
-def pandL (xs : List ℕ) : Poly := xs.foldl (fun p x => pmul p (pvar x)) (pconst 1)
-
-/-- The OR of several nets, folded with `p + q − p·q`. -/
-def porL (xs : List ℕ) : Poly :=
-  xs.foldl (fun p x => psub (padd p (pvar x)) (pmul p (pvar x))) []
-
-/-- The XOR of several nets, folded with `p + q − 2·p·q`. -/
-def pxorL (xs : List ℕ) : Poly :=
-  xs.foldl (fun p x => psub (padd p (pvar x)) (pscale 2 (pmul p (pvar x)))) []
 
 /-- The AND fold: the value is the AND of the nets. -/
 theorem pval_pandL_go (xs : List ℕ) (p : Poly) (b : Bool) (hp : pval w p = bv b) :
@@ -344,21 +246,6 @@ theorem pval_pxorL_go (xs : List ℕ) (p : Poly) (b : Bool) (hp : pval w p = bv 
     rw [List.foldl_cons, ih _ (Bool.xor b (w x)) (by simp [hp, bv_xor]; ring)]
     simp
 
-/-- The polynomial of a gate: on 0/1 values, it equals the gate's output. -/
-def gatePoly : Op → List ℕ → Poly
-  | .and, xs => pandL xs
-  | .or, xs => porL xs
-  | .nand, xs => pnot (pandL xs)
-  | .nor, xs => pnot (porL xs)
-  | .xor, xs => pxorL xs
-  | .xnor, xs => pnot (pxorL xs)
-  | .not, xs => pnot (pnet xs 0)
-  | .buf, xs => pnet xs 0
-  | .mux, xs =>
-    padd (pnet xs 0) (psub (pmul (pnet xs 2) (pnet xs 1)) (pmul (pnet xs 2) (pnet xs 0)))
-  | .zero, _ => []
-  | .one, _ => pconst 1
-
 /-- **A gate's polynomial has the gate's value.** -/
 theorem pval_gatePoly (op : Op) (xs : List ℕ) :
     pval w (gatePoly op xs) = bv (op.eval (xs.map w)) := by
@@ -386,19 +273,6 @@ theorem pval_gatePoly (op : Op) (xs : List ℕ) :
   | one => simp [gatePoly, Op.eval, bv]
 
 /-! ### Replacing a net by its gate -/
-
-/-- The terms that hold `y`, with `y` replaced by `g`, before sorting. -/
-def substRaw (y : ℕ) (g r : Poly) : Poly :=
-  r.flatMap fun s => g.map fun t => (s.1 * t.1, munion (s.2.filter (· != y)) t.2)
-
-/-- `r` with the net `y` replaced by the polynomial `g` (`r` sorted: the terms without `y` stay
-in place, the new ones are sorted and merged in). When no term holds `y`, `r` is returned
-as it is, without copying. -/
-def subst (y : ℕ) (g r : Poly) : Poly :=
-  if r.any fun s => s.2.contains y then
-    padd (r.filter fun s => !s.2.contains y)
-      (pnorm (substRaw y g (r.filter fun s => s.2.contains y)))
-  else r
 
 /-- Splitting a polynomial in two by a test keeps the total value. -/
 theorem pval_filter (r : Poly) (f : ℤ × Mono → Bool) :
@@ -443,42 +317,11 @@ theorem pval_subst {y : ℕ} {g : Poly} (hg : pval w g = bv (w y)) (r : Poly) :
 
 /-! ### Words and the formula -/
 
-/-- A word of bits: its nets, least significant first, and whether it is signed (two's
-complement: the last bit weighs `−2^(n−1)`). -/
-structure Word where
-  /-- The nets, least significant first. -/
-  nets : List ℕ
-  /-- Two's complement. -/
-  signed : Bool
-  deriving Inhabited
-
-/-- The unsigned value of bits, least significant first. -/
-def uval (w : ℕ → Bool) : List ℕ → ℤ
-  | [] => 0
-  | x :: xs => bv (w x) + 2 * uval w xs
-
-/-- The value of a word. -/
-def Word.val (w : ℕ → Bool) (W : Word) : ℤ :=
-  uval w W.nets - match W.signed, W.nets.getLast? with
-    | true, some x => 2 ^ W.nets.length * bv (w x)
-    | _, _ => 0
-
-/-- The polynomial of unsigned bits. -/
-def upoly : List ℕ → Poly
-  | [] => []
-  | x :: xs => padd (pvar x) (pscale 2 (upoly xs))
-
 /-- The polynomial of bits has the unsigned value. -/
 theorem pval_upoly (xs : List ℕ) : pval w (upoly xs) = uval w xs := by
   induction xs with
   | nil => rfl
   | cons x xs ih => simp [upoly, uval, ih]
-
-/-- The polynomial of a word. -/
-def Word.poly (W : Word) : Poly :=
-  psub (upoly W.nets) (match W.signed, W.nets.getLast? with
-    | true, some x => pscale (2 ^ W.nets.length) (pvar x)
-    | _, _ => [])
 
 /-- The polynomial of a word has its value. -/
 theorem Word.pval_poly (W : Word) : pval w W.poly = W.val w := by
@@ -486,20 +329,6 @@ theorem Word.pval_poly (W : Word) : pval w W.poly = W.val w := by
   rw [pval_psub, pval_upoly]
   congr 1
   split <;> simp
-
-/-- A term of the formula: a constant times a product of words. -/
-structure Term where
-  /-- The constant. -/
-  coeff : ℤ
-  /-- The words multiplied together. -/
-  words : List Word
-  deriving Inhabited
-
-/-- The value of a term. -/
-def Term.val (w : ℕ → Bool) (t : Term) : ℤ := t.coeff * (t.words.map (Word.val w)).prod
-
-/-- The polynomial of a term. -/
-def Term.poly (t : Term) : Poly := t.words.foldl (fun p W => pmul p W.poly) (pconst t.coeff)
 
 /-- The polynomial of a term has its value. -/
 theorem Term.pval_poly (t : Term) : pval w t.poly = t.val w := by
@@ -512,9 +341,6 @@ theorem Term.pval_poly (t : Term) : pval w t.poly = t.val w := by
   | nil => simp
   | cons W ws ih => intro p; rw [List.foldl_cons, ih]; simp [Word.pval_poly]; ring
 
-/-- The polynomial of a sum of terms. -/
-def sumPoly (ts : List Term) : Poly := ts.foldl (fun p t => padd p t.poly) []
-
 /-- The polynomial of a sum has its value. -/
 theorem pval_sumPoly (ts : List Term) : pval w (sumPoly ts) = (ts.map (Term.val w)).sum := by
   unfold sumPoly
@@ -524,57 +350,7 @@ theorem pval_sumPoly (ts : List Term) : pval w (sumPoly ts) = (ts.map (Term.val 
   | nil => simp
   | cons t ts ih => intro p; rw [List.foldl_cons, ih]; simp [Term.pval_poly]; ring
 
-/-- The formula `left side − right side`, as a polynomial. -/
-def specPoly (lhs rhs : List Term) : Poly := psub (sumPoly lhs) (sumPoly rhs)
-
 /-! ### Rules: a net equals a polynomial, checked on a small cone of gates -/
-
-/-- A rule (untrusted until checked): the net `net` equals the polynomial `poly`, whenever the
-gates `cone` (indices, in the order they are evaluated) obey their equations, whatever the
-values of the nets `leaves`. Example: a full adder with inputs `a, b, c`, sum `s` and carry
-`k` gives the rule `s = a + b + c − 2·k`. -/
-structure Rule where
-  /-- The net replaced. -/
-  net : ℕ
-  /-- Its polynomial. -/
-  poly : Poly
-  /-- The nets the cone starts from. -/
-  leaves : List ℕ
-  /-- The gates of the cone (indices), in the order they are evaluated. -/
-  cone : List ℕ
-  deriving Inhabited
-
-/-- One gate evaluated on the values `v`: gate `k` sets its own net, the others are kept. -/
-def evalStep (ga : Array (Op × List ℕ)) (base : ℕ) (v : ℕ → Bool) (k : ℕ) :
-    ℕ → Bool :=
-  fun n => if n == base + k then (ga.getD k default).1.eval ((ga.getD k default).2.map v)
-    else v n
-
-/-- The values on the cone, from the values `bits` of the leaves. -/
-def coneEval (ga : Array (Op × List ℕ)) (base : ℕ) (leaves : List ℕ) (bits : List Bool)
-    (cone : List ℕ) : ℕ → Bool :=
-  cone.foldl (evalStep ga base) fun n => bits.getD (leaves.idxOf n) false
-
-/-- Each cone gate exists and reads only nets already known (the leaves, or earlier cone
-gates). Returns the nets known at the end, or `none`. -/
-def coneKnown (ga : Array (Op × List ℕ)) (base : ℕ) :
-    List ℕ → List ℕ → Option (List ℕ)
-  | known, [] => some known
-  | known, k :: ks =>
-    if k < ga.size && (ga.getD k default).2.all known.contains then
-      coneKnown ga base ((base + k) :: known) ks
-    else none
-
-/-- **The rule check**: the cone is well formed, the rule's net and the nets of its polynomial
-are known, and for every value of the leaves the polynomial has the net's value. -/
-def ruleOk (ga : Array (Op × List ℕ)) (base : ℕ) (r : Rule) : Bool :=
-  match coneKnown ga base r.leaves r.cone with
-  | none => false
-  | some known =>
-    known.contains r.net && r.poly.all (fun t => t.2.all known.contains) &&
-      (Circuit.allBits r.leaves.length).all fun bits =>
-        pval (coneEval ga base r.leaves bits r.cone) r.poly ==
-          bv (coneEval ga base r.leaves bits r.cone r.net)
 
 /-- The value of a polynomial depends only on the values of its nets. -/
 theorem pval_congr {v : ℕ → Bool} {p : Poly} (h : ∀ t ∈ p, ∀ n ∈ t.2, v n = w n) :
@@ -654,26 +430,6 @@ theorem rule_sound {C : Circuit} {x st : ℕ → Bool} (hw : C.Consistent x st w
 
 /-! ### The check -/
 
-/-- One step: replace the net `y` by its rule's polynomial if a rule is given, else by its
-gate's polynomial (a net that no gate drives is left alone). -/
-def step (C : Circuit) (ga : Array (Op × List ℕ)) (r : Poly) (s : ℕ × Option Rule) : Poly :=
-  match s.2 with
-  | some rule => subst rule.net rule.poly r
-  | none =>
-    if C.base ≤ s.1 ∧ s.1 < C.base + ga.size then
-      let g := ga.getD (s.1 - C.base) default
-      subst s.1 (gatePoly g.1 g.2) r
-    else r
-
-/-- The formula after replacing every gate's output by the gate's polynomial, from the last
-gate back to the first. -/
-def reduce (C : Circuit) (r : Poly) : Poly :=
-  C.gates.zipIdx.reverse.foldl (fun r e => subst (C.base + e.2) (gatePoly e.1.1 e.1.2) r) r
-
-/-- Drop the terms whose coefficient is a multiple of `M`: they count for nothing modulo `M`.
-With `M = 0`, only the terms with coefficient 0 are dropped. -/
-def pmod (M : ℕ) (r : Poly) : Poly := r.filter fun t => !decide ((M : ℤ) ∣ t.1)
-
 /-- Dropping the multiples of `M` changes the value by a multiple of `M`. -/
 theorem dvd_pval_sub_pmod (M : ℕ) (r : Poly) : (M : ℤ) ∣ pval w r - pval w (pmod M r) := by
   rw [← pval_filter r (fun t => !decide ((M : ℤ) ∣ t.1)), pmod, add_sub_cancel_left]
@@ -683,20 +439,6 @@ theorem dvd_pval_sub_pmod (M : ℕ) (r : Poly) : (M : ℤ) ∣ pval w r - pval w
   have := (List.mem_filter.1 ht).2
   simp only [Bool.not_not, decide_eq_true_eq] at this
   exact Dvd.dvd.mul_right this _
-
-/-- **The check**: every rule passes its check; then, after the given steps (in their order),
-dropping the terms that are multiples of `M`, and a last pass over every gate, each
-coefficient is a multiple of `M` (with `M = 0`: the polynomial is zero). The steps only make
-the check fast; any order is sound. Dropping the multiples of `M` first keeps a carry that
-falls off the top of an `n`-bit adder from being expanded through the whole carry chain. -/
-def arithOk (C : Circuit) (lhs rhs : List Term) (M : ℕ) (steps : List (ℕ × Option Rule)) :
-    Bool :=
-  let ga := C.gates.toArray
-  steps.all (fun s => match s.2 with
-    | some rule => ruleOk ga C.base rule
-    | none => true) &&
-  (reduce C (pmod M (steps.foldl (step C ga) (specPoly lhs rhs)))).all fun t =>
-    decide ((M : ℤ) ∣ t.1)
 
 /-- Replacing every gate keeps the value, on net values that obey every gate. -/
 theorem pval_reduce {C : Circuit} {x st : ℕ → Bool} (hw : C.Consistent x st w) (r : Poly) :
@@ -769,34 +511,6 @@ theorem arith_sound {C : Circuit} {lhs rhs : List Term} {M : ℕ}
   simpa using dvd_add this hlast
 
 /-! ### From "modulo `M`" to "exactly": the ranges of the two sides -/
-
-/-- A range of whole numbers `[lo, hi]`, as a pair. -/
-abbrev Range := ℤ × ℤ
-
-/-- The range of a word's value: `[0, 2^n − 1]` unsigned, `[−2^(n−1), 2^(n−1) − 1]` in two's
-complement (`n` bits). -/
-def Word.range (W : Word) : Range :=
-  match W.signed, W.nets.getLast? with
-  | true, some _ => (-2 ^ (W.nets.length - 1), 2 ^ (W.nets.length - 1) - 1)
-  | _, _ => (0, 2 ^ W.nets.length - 1)
-
-/-- The range of a product: the least and the largest of the four corner products. -/
-def rmul (a b : Range) : Range :=
-  (min (min (a.1 * b.1) (a.1 * b.2)) (min (a.2 * b.1) (a.2 * b.2)),
-    max (max (a.1 * b.1) (a.1 * b.2)) (max (a.2 * b.1) (a.2 * b.2)))
-
-/-- The range of a term: its constant times the ranges of its words. -/
-def Term.range (t : Term) : Range := t.words.foldl (fun r W => rmul r W.range) (t.coeff, t.coeff)
-
-/-- The range of a sum of terms. -/
-def sumRange (ts : List Term) : Range := ts.foldl (fun r t => (r.1 + t.range.1, r.2 + t.range.2))
-  (0, 0)
-
-/-- **The exactness check**: `left side − right side` always lies strictly between `−M` and `M`
-(computed from the ranges), and `M > 0`. Then a multiple of `M` there can only be 0. -/
-def exactOk (lhs rhs : List Term) (M : ℕ) : Bool :=
-  0 < M && decide ((sumRange lhs).2 - (sumRange rhs).1 < M) &&
-    decide (-(M : ℤ) < (sumRange lhs).1 - (sumRange rhs).2)
 
 /-- A bit's value is at least 0. -/
 theorem bv_nonneg (b : Bool) : 0 ≤ bv b := by cases b <;> decide

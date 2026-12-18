@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Practice.Availability
+public import Englib.Practice.Availability.Defs
 
 /-!
 # Availability certificates (JSON)
@@ -27,7 +27,8 @@ is enough. `mtbf`, `mttr`: mean time between failures and mean time to repair, i
 
 ## Main statements
 
-* `Cert.VerifiedAvailability.enough`: the system works at least the target share of the time.
+* `Cert.VerifiedAvailability.enough` (in `Englib.Cert.Practice.Availability.Meaning`): the system
+  works at least the target share of the time.
 
 ## Tags
 
@@ -49,7 +50,7 @@ structure AvailPartLit where
   /-- Mean time to repair. -/
   mttr : RatLit
   /-- Identical copies, one of which is enough (default 1). -/
-  copies : Option ℕ := none
+  copies : Option Nat := none
   deriving FromJson, ToJson, Repr, Inhabited
 
 /-- Raw (untrusted) certificate. -/
@@ -67,46 +68,42 @@ structure AvailabilityLit where
 /-- A verified availability certificate. -/
 structure VerifiedAvailability where
   /-- Number of parts. -/
-  n : ℕ
+  n : Nat
   /-- MTBF of each. -/
-  mtbf : Fin n → ℚ
+  mtbf : Fin n → Rat
   /-- MTTR of each. -/
-  mttr : Fin n → ℚ
+  mttr : Fin n → Rat
   /-- Copies of each. -/
-  c : Fin n → ℕ
+  c : Fin n → Nat
   /-- The target. -/
-  target : ℚ
+  target : Rat
   /-- **Proof** of the check. -/
-  ok : Availability.Check mtbf mttr c target
+  ok : Availability.CheckQ mtbf mttr c target
   /-- The raw parts and time unit, for the report. -/
   raw : Array AvailPartLit
   /-- The time unit. -/
   timeUnit : String
 
-/-- **The system works at least the target share of the time.** -/
-theorem VerifiedAvailability.enough (V : VerifiedAvailability) :
-    V.target ≤ Availability.system (fun i => Availability.unit (V.mtbf i) (V.mttr i)) V.c :=
-  (Availability.target_le V.ok).1
-
 /-- The most copies the fix adds before it gives up. -/
-def availSearch : ℕ := 100
+def availSearch : Nat := 100
 
 /-- Hours in a year (365.25 days), to show downtime per year when times are in hours. -/
-def hoursPerYear : ℚ := 8766
+def hoursPerYear : Rat := 8766
 
 /-- Availability of the chain, from each part's availability and copies. -/
-def chainAvail (as : Array ℚ) (cs : Array ℕ) : ℚ :=
+def chainAvail (as : Array Rat) (cs : Array Nat) : Rat :=
   ((List.range as.size).map fun i => Availability.group (as.getD i 0) (cs.getD i 1)).prod
 
 /-- The index of the group with the lowest availability. -/
-def weakestGroup (as : Array ℚ) (cs : Array ℕ) : ℕ :=
+def weakestGroup (as : Array Rat) (cs : Array Nat) : Nat :=
   ((List.range as.size).foldl (fun b i => match b with
     | some j => if Availability.group (as.getD i 0) (cs.getD i 1) <
         Availability.group (as.getD j 0) (cs.getD j 1) then some i else some j
     | none => some i) none).getD 0
 
 /-- Copies that pass: one copy at a time added to the weakest group, if found in time. -/
-def copiesThatPass (as : Array ℚ) (cs : Array ℕ) (target : ℚ) : Option (Array ℕ) := Id.run do
+def copiesThatPass (as : Array Rat) (cs : Array Nat) (target : Rat) : Option (Array Nat) :=
+  Id.run do
   let mut st := cs
   for _ in [0:availSearch] do
     if target ≤ chainAvail as st then return some st
@@ -114,14 +111,14 @@ def copiesThatPass (as : Array ℚ) (cs : Array ℕ) (target : ℚ) : Option (Ar
   return none
 
 /-- A share in words, as a percentage: rounded down for what works, up for what is down. -/
-def percentText (q : ℚ) (up : Bool) : String := s!"{showShort (roundSig (q * 100) up)}%"
+def percentText (q : Rat) (up : Bool) : String := s!"{showShort (roundSig (q * 100) up)}%"
 
 /-- The share of the time something works, as a percentage: 100% minus the downtime rounded up,
 so the two always add up to 100% and the share shown is never too high. -/
-def worksText (a : ℚ) : String := s!"{showShort (100 - roundSig ((1 - a) * 100) true)}%"
+def worksText (a : Rat) : String := s!"{showShort (100 - roundSig ((1 - a) * 100) true)}%"
 
 /-- Downtime in words: a share, and hours a year when times are in hours. -/
-def downText (down : ℚ) (timeUnit : String) : String :=
+def downText (down : Rat) (timeUnit : String) : String :=
   let hours := showShort (roundSig (down * hoursPerYear) true)
   if timeUnit == "hours" then s!"{percentText down true} of the time, about {hours} hours a year"
   else s!"{percentText down true} of the time"
@@ -142,10 +139,10 @@ def verifyAvailability (c : AvailabilityLit) : Except String VerifiedAvailabilit
     if p.copies == some 0 then throw s!"{p.name}: at least 1 copy"
   let as := c.parts.map fun p => Availability.unit p.mtbf.toRat p.mttr.toRat
   let cs := c.parts.map (·.copies.getD 1)
-  let mtbf : Fin n → ℚ := fun i => (c.parts.getD i default).mtbf.toRat
-  let mttr : Fin n → ℚ := fun i => (c.parts.getD i default).mttr.toRat
-  let cf : Fin n → ℕ := fun i => cs.getD i 1
-  if h : Availability.Check mtbf mttr cf target then
+  let mtbf : Fin n → Rat := fun i => (c.parts.getD i default).mtbf.toRat
+  let mttr : Fin n → Rat := fun i => (c.parts.getD i default).mttr.toRat
+  let cf : Fin n → Nat := fun i => cs.getD i 1
+  if h : Availability.CheckQ mtbf mttr cf target then
     pure ⟨n, mtbf, mttr, cf, target, h, c.parts, c.timeUnit⟩
   else
     let all := chainAvail as cs

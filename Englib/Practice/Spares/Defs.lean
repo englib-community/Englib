@@ -27,4 +27,17 @@ namespace Englib.Spares
 def partialSumQ (m : Rat) (s : Nat) : Rat :=
   (List.ofFn fun (j : Fin (s + 1)) => (fun k : Nat => m ^ k / fact k) j).sum
 
+/-- A fraction at most `lastChance m s` (for `m ≥ 0`), and never negative.
+Over `Rat`, the model's `chanceLo` (`chanceLoQ_eq`). -/
+def chanceLoQ (m : Rat) (s : Nat) : Rat := max 0 (ExpBounds.expLoQ (-m) * partialSumQ m s)
+
+/-- **The exact check**: every average `m i` is not negative, and the product of the
+`chanceLo` is at least `target`. Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ {n : Nat} (m : Fin n → Rat) (s : Fin n → Nat) (target : Rat) : Prop :=
+  (∀ i, 0 ≤ m i) ∧ target ≤ (List.ofFn fun i => chanceLoQ (m i) (s i)).prod
+
+instance {n : Nat} (m : Fin n → Rat) (s : Fin n → Nat) (target : Rat) :
+    Decidable (CheckQ m s target) := by
+  unfold CheckQ; infer_instance
+
 end Englib.Spares

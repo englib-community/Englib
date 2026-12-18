@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.EnzymeKinetics
+public import Englib.IndustrialBiotech.EnzymeKinetics.Defs
 
 /-!
 # Enzyme rate certificates (JSON)
@@ -28,7 +28,8 @@ unit for `K_m` and `S`.
 
 ## Main statements
 
-* `Cert.VerifiedEnzyme.rate_ge`: **the reaction runs at least at the rate claimed**, at this
+* `Cert.VerifiedEnzyme.rate_ge` (in `Englib.Cert.IndustrialBiotech.Enzyme.Meaning`): **the reaction
+  runs at least at the rate claimed**, at this
   substrate concentration and every higher one.
 
 ## Tags
@@ -57,30 +58,24 @@ structure EnzymeLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: physical data and the rate at least the claim. -/
-def EnzymeCheck (Vm Km S v : ℚ) : Prop :=
-  0 ≤ Vm ∧ 0 < Km ∧ 0 ≤ S ∧ v ≤ Enzyme.rate ⟨Vm, Km⟩ S
+def EnzymeCheck (Vm Km S v : Rat) : Prop :=
+  0 ≤ Vm ∧ 0 < Km ∧ 0 ≤ S ∧ v ≤ Enzyme.rateQ ⟨Vm, Km⟩ S
 
-instance (Vm Km S v : ℚ) : Decidable (EnzymeCheck Vm Km S v) := by
+instance (Vm Km S v : Rat) : Decidable (EnzymeCheck Vm Km S v) := by
   unfold EnzymeCheck; infer_instance
 
 /-- A verified `enzyme-rate` certificate. -/
 structure VerifiedEnzyme where
   /-- Maximum rate. -/
-  Vm : ℚ
+  Vm : Rat
   /-- Michaelis constant. -/
-  Km : ℚ
+  Km : Rat
   /-- Substrate concentration. -/
-  S : ℚ
+  S : Rat
   /-- Smallest rate claimed. -/
-  v : ℚ
+  v : Rat
   /-- **Proof** of the check. -/
   ok : EnzymeCheck Vm Km S v
-
-/-- **The reaction runs at least at the rate claimed**, at this substrate concentration and every
-higher one. -/
-theorem VerifiedEnzyme.rate_ge (V : VerifiedEnzyme) {T : ℚ} (h : V.S ≤ T) :
-    V.v ≤ Enzyme.rate ⟨V.Vm, V.Km⟩ T :=
-  V.ok.2.2.2.trans (saturation_le_saturation V.ok.1 V.ok.2.1 V.ok.2.2.1 h)
 
 /-- Validate a raw `enzyme-rate` certificate. -/
 def verifyEnzyme (c : EnzymeLit) : Except String VerifiedEnzyme := do
@@ -96,7 +91,7 @@ def verifyEnzyme (c : EnzymeLit) : Except String VerifiedEnzyme := do
   else
     unless decide (0 ≤ Vm ∧ 0 ≤ S) do throw "vmax, substrate: must not be negative"
     unless decide (0 < Km) do throw "km: must be positive"
-    let got := Enzyme.rate ⟨Vm, Km⟩ S
+    let got := Enzyme.rateQ ⟨Vm, Km⟩ S
     let need := if v < Vm then
       s!" A substrate concentration of {showShort (Km * v / (Vm - v))} reaches it" else
       " No substrate concentration reaches it: the rate stays below vmax"
@@ -123,7 +118,7 @@ open Englib.Run Englib.Cert
 def checkEnzyme : KindCheck := .simple fun contents => do
   let V ← verifyEnzymeJson contents
   pure ("rate-ok",
-    s!"  ({showShort (Enzyme.rate ⟨V.Vm, V.Km⟩ V.S)}; ",
+    s!"  ({showShort (Enzyme.rateQ ⟨V.Vm, V.Km⟩ V.S)}; ",
     ["Michaelis-Menten kinetics: no inhibition, no substrate depletion",
       "vmax and km measured at the pH and temperature of use"])
 

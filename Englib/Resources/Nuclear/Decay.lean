@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Resources.Nuclear.Decay.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
@@ -65,6 +66,11 @@ theorem leftBoundQ_eq (A₀ T t : ℚ) :
 up to at most `limit`. -/
 def Check {n : ℕ} (A₀ T : Fin n → ℚ) (t limit : ℚ) : Prop :=
   0 ≤ t ∧ (∀ i, 0 ≤ A₀ i ∧ 0 < T i) ∧ ∑ i, leftBound (A₀ i) (T i) t ≤ limit
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq {n : ℕ} (A₀ T : Fin n → ℚ) (t limit : ℚ) :
+    CheckQ A₀ T t limit = Check A₀ T t limit :=
+  by simp only [CheckQ, Check, Englib.Decay.leftBoundQ_eq, Fin.sum_ofFn]
 
 instance {n : ℕ} (A₀ T : Fin n → ℚ) (t limit : ℚ) : Decidable (Check A₀ T t limit) := by
   unfold Check; infer_instance

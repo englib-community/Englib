@@ -28,6 +28,8 @@ def generationQ (k s n₀ : Rat) : Nat → Rat
   | 0 => n₀
   | t + 1 => k * generationQ k s n₀ t + s
 
+variable {k s n₀ m : Rat}
+
 end Nuclear
 
 end Englib

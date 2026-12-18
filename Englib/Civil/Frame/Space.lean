@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Civil.Frame.Space.Defs
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -66,55 +67,19 @@ open Finset
 
 namespace Englib
 
-/-- A vector of three exact components. -/
-abbrev Vec3 := Fin 3 → ℚ
-
 namespace Vec3
-
-/-- Dot product. -/
-def dot (u v : Vec3) : ℚ := u 0 * v 0 + u 1 * v 1 + u 2 * v 2
 
 /-- Cross product (right-handed). -/
 def cross (u v : Vec3) : Vec3 :=
   ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
-/-- Squared length. -/
-def normSq (u : Vec3) : ℚ := dot u u
-
 end Vec3
 
 open Vec3
 
-/-- A space frame with `n` nodes and `m` members. -/
-structure SpaceFrame (n m : ℕ) where
-  /-- Position of each node. -/
-  pos : Fin n → Vec3
-  /-- Start node of each member. -/
-  start : Fin m → Fin n
-  /-- End node of each member. -/
-  stop : Fin m → Fin n
-  /-- Second axis `e₂` of each member's cross-section (perpendicular to the member; checked). -/
-  orient : Fin m → Vec3
-
 namespace SpaceFrame
 
 variable {n m : ℕ} (F : SpaceFrame n m)
-
-/-- Forces on the members and at the nodes, in the global axes. -/
-structure State (n m : ℕ) where
-  /-- Force at the start of each member, acting on it (the force at its end is the opposite). -/
-  f : Fin m → Vec3
-  /-- Moment at the start of each member, acting on it. -/
-  ms : Fin m → Vec3
-  /-- Moment at the end of each member, acting on it. -/
-  me : Fin m → Vec3
-  /-- Force load plus reaction at each node. -/
-  p : Fin n → Vec3
-  /-- Moment load plus reaction at each node. -/
-  pm : Fin n → Vec3
-
-/-- A member, from its start to its end: the first axis `e₁`. -/
-def d (j : Fin m) : Vec3 := fun k => F.pos (F.stop j) k - F.pos (F.start j) k
 
 /-- The third axis `e₃ = d × e₂` of a member. -/
 def e3 (j : Fin m) : Vec3 := cross (F.d j) (F.orient j)
@@ -122,6 +87,10 @@ def e3 (j : Fin m) : Vec3 := cross (F.d j) (F.orient j)
 /-- What the members take at a node: `a` at their start, `b` at their end. -/
 def taken (a b : Fin m → ℚ) (i : Fin n) : ℚ :=
   ∑ j, ((if F.start j = i then a j else 0) + if F.stop j = i then b j else 0)
+
+/-- The checker's `takenQ` (over `ℚ`, in `Defs`) is `taken`. -/
+theorem takenQ_eq (a b : Fin m → ℚ) (i : Fin n) :
+    takenQ F a b i = taken F a b i := by simp only [takenQ, taken, Fin.sum_ofFn]
 
 /-- Balance of every member (moments about its start) and every node (forces and moments),
 component by component. -/
@@ -183,33 +152,6 @@ theorem moment (h : F.Equilibrium s) (k : Fin 3) :
     ring
 
 end Equilibrium
-
-/-- Strengths of each member, and the bounds the solver claims for its axial force and its
-bending moments (all checked). -/
-structure Capacity (m : ℕ) where
-  /-- Axial strength. -/
-  axial : Fin m → ℚ
-  /-- Shear strength along `e₂`. -/
-  shear2 : Fin m → ℚ
-  /-- Shear strength along `e₃`. -/
-  shear3 : Fin m → ℚ
-  /-- Torsional strength. -/
-  torsion : Fin m → ℚ
-  /-- Bending strength about `e₂`. -/
-  bending2 : Fin m → ℚ
-  /-- Bending strength about `e₃`. -/
-  bending3 : Fin m → ℚ
-  /-- Claimed bound of the axial force. -/
-  boundN : Fin m → ℚ
-  /-- Claimed bound of the bending moment about `e₂`. -/
-  bound2 : Fin m → ℚ
-  /-- Claimed bound of the bending moment about `e₃`. -/
-  bound3 : Fin m → ℚ
-
-/-- `(v · e)² ≤ b² |e|²`: the component of `v` along `e` is at most `b` in size. -/
-def CompLE (v e : Vec3) (b : ℚ) : Prop := dot v e ^ 2 ≤ b ^ 2 * normSq e
-
-instance (v e : Vec3) (b : ℚ) : Decidable (CompLE v e b) := by unfold CompLE; infer_instance
 
 /-- Exact strength check of one member: its axes, the force components, the moment components
 at both ends, and the interaction of axial force and bending. -/

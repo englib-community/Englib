@@ -75,3 +75,29 @@ variable {b}
 end Tree
 
 end Englib.Budget
+
+namespace Englib.Budget
+
+namespace Tree
+
+variable {n : Nat} (b : Tree n)
+
+/-- The sum of `v` over the sub-items of `i`.
+Over `Rat`, the model's `childSum` (`childSumQ_eq`). -/
+def childSumQ (v : Fin n → Rat) (i : Fin n) : Rat :=
+  (List.ofFn fun j => if b.parent j = some i then v j else 0).sum
+
+/-- **Exact check.** Parents come first; own values and margins are not negative; each total
+is the own value with margin plus the sub-items' totals; each total is within its allocation,
+and so are the own value with margin and the sub-items' shares.
+Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ : Prop :=
+  ∀ i, (∀ p, b.parent i = some p → p < i) ∧ 0 ≤ b.own i ∧ 0 ≤ b.margin i ∧
+    b.total i = b.weight i + b.childSumQ b.total i ∧
+    ∀ a, b.alloc i = some a → b.total i ≤ a ∧ b.weight i + b.childSumQ b.share i ≤ a
+
+variable {b}
+
+end Tree
+
+end Englib.Budget

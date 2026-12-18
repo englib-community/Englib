@@ -63,12 +63,6 @@ theorem and_eq (a b : Bool) : nand (nand a b) (nand a b) = (a && b) := by
 theorem or_eq (a b : Bool) : nand (nand a a) (nand b b) = (a || b) := by
   cases a <;> cases b <;> rfl
 
-namespace Circuit
-
-variable (c : Circuit)
-
-end Circuit
-
 namespace Pair
 
 variable (p : Pair)

@@ -42,11 +42,27 @@ structure Fuel where
 def fuels : List Fuel :=
   [⟨methane, 1, 4, 0⟩, ⟨hydrogen, 0, 2, 0⟩, ⟨carbonMonoxide, 1, 0, 1⟩]
 
-namespace Bracket
+end Flame
 
-variable {f : Fuel} {n r Tin Tlo Thi : Rat}
+end Englib
 
-end Bracket
+namespace Englib
+
+namespace Flame
+
+open Gas
+
+/-- The reactants per mole of fuel: the fuel, and `n` times the oxygen it needs with `r` moles
+of nitrogen per mole of oxygen. Over `Rat`, the model's `reactants` (`reactantsQ_eq`). -/
+def reactantsQ (f : Fuel) (n r : Rat) : List (Species × Rat) :=
+  [(f.gas, 1), (oxygen, n * Combustion.oxygenQ f.x f.y f.z),
+    (nitrogen, n * r * Combustion.oxygenQ f.x f.y f.z)]
+
+/-- The products per mole of fuel (`Combustion.flue`).
+Over `Rat`, the model's `products` (`productsQ_eq`). -/
+def productsQ (f : Fuel) (n r : Rat) : List (Species × Rat) :=
+  let g := Combustion.flueQ f.x f.y f.z n r
+  [(carbonDioxide, g.co2), (water, g.h2o), (oxygen, g.o2), (nitrogen, g.n2)]
 
 end Flame
 

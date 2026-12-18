@@ -74,16 +74,18 @@ lemma le_roundUp (x : ℚ) : x ≤ roundUp x := by
 /-- Taylor sum `∑_{i < n} rⁱ / i!`. -/
 def taylor (r : ℚ) : ℚ := ∑ i ∈ range terms, r ^ i / i.factorial
 
+/-- The checker's `taylorQ` (over `ℚ`, in `Defs`) is `taylor`. -/
+theorem taylorQ_eq (r : ℚ) :
+    taylorQ r = taylor r :=
+  by simp only [taylorQ, taylor, Fin.sum_ofFn, Finset.sum_range, Englib.fact_eq]
+
 /-- Remainder bound `|r|ⁿ (n + 1) / (n! n)`. -/
 def remainder (r : ℚ) : ℚ := |r| ^ terms * ((terms.succ : ℚ) / (terms.factorial * terms))
 
-/-- The checker's `taylorQ` (over `ℚ`, in `Defs`) is `taylor`. -/
-theorem taylorQ_eq (r : ℚ) : taylorQ r = taylor r := by
-  simp only [taylorQ, taylor, Fin.sum_ofFn, Finset.sum_range, fact_eq]
-
 /-- The checker's `remainderQ` (over `ℚ`, in `Defs`) is `remainder`. -/
-theorem remainderQ_eq (r : ℚ) : remainderQ r = remainder r := by
-  simp only [remainderQ, remainder, Rat.abs_eq_abs, fact_eq]
+theorem remainderQ_eq (r : ℚ) :
+    remainderQ r = remainder r :=
+  by simp only [remainderQ, remainder, Rat.abs_eq_abs, Englib.fact_eq]
 
 /-- For `|r| ≤ 1`, `exp r` is within `remainder r` of `taylor r`. -/
 lemma abs_exp_sub_taylor {r : ℚ} (hr : |r| ≤ 1) :
@@ -113,10 +115,22 @@ def expLoP (q : ℚ) : ℚ :=
   let r := q / pieces q
   roundDown (roundDown (max 0 (taylor r - remainder r)) ^ pieces q)
 
+/-- The checker's `expLoPQ` (over `ℚ`, in `Defs`) is `expLoP`. -/
+theorem expLoPQ_eq (q : ℚ) :
+    expLoPQ q = expLoP q := by
+  simp only [expLoPQ, expLoP, Englib.ExpBounds.taylorQ_eq, Englib.ExpBounds.remainderQ_eq,
+      Englib.ExpBounds.piecesQ_eq]
+
 /-- A fraction above `exp q` (direct; precise for `q ≥ 0`). -/
 def expHiP (q : ℚ) : ℚ :=
   let r := q / pieces q
   roundUp (roundUp (taylor r + remainder r) ^ pieces q)
+
+/-- The checker's `expHiPQ` (over `ℚ`, in `Defs`) is `expHiP`. -/
+theorem expHiPQ_eq (q : ℚ) :
+    expHiPQ q = expHiP q := by
+  simp only [expHiPQ, expHiP, Englib.ExpBounds.taylorQ_eq, Englib.ExpBounds.remainderQ_eq,
+      Englib.ExpBounds.piecesQ_eq]
 
 lemma exp_eq_pow (q : ℚ) : Real.exp q = Real.exp ((q / pieces q : ℚ) : ℝ) ^ pieces q := by
   rw [← Real.exp_nat_mul]
@@ -174,24 +188,18 @@ theorem le_expHiP (q : ℚ) : Real.exp q ≤ (expHiP q : ℝ) := by
 /-- A fraction below `exp q`. For `q < 0` it is `1 / expHiP (−q)`, so its error is relative. -/
 def expLo (q : ℚ) : ℚ := if q < 0 ∧ 0 < expHiP (-q) then 1 / expHiP (-q) else expLoP q
 
+/-- The checker's `expLoQ` (over `ℚ`, in `Defs`) is `expLo`. -/
+theorem expLoQ_eq (q : ℚ) :
+    expLoQ q = expLo q :=
+  by simp only [expLoQ, expLo, Englib.ExpBounds.expLoPQ_eq, Englib.ExpBounds.expHiPQ_eq]
+
 /-- A fraction above `exp q`. For `q < 0` it is `1 / expLoP (−q)`, so its error is relative. -/
 def expHi (q : ℚ) : ℚ := if q < 0 ∧ 0 < expLoP (-q) then 1 / expLoP (-q) else expHiP q
 
-/-- The checker's `expLoPQ` (over `ℚ`, in `Defs`) is `expLoP`. -/
-theorem expLoPQ_eq (q : ℚ) : expLoPQ q = expLoP q := by
-  simp only [expLoPQ, expLoP, taylorQ_eq, remainderQ_eq, piecesQ_eq]
-
-/-- The checker's `expHiPQ` (over `ℚ`, in `Defs`) is `expHiP`. -/
-theorem expHiPQ_eq (q : ℚ) : expHiPQ q = expHiP q := by
-  simp only [expHiPQ, expHiP, taylorQ_eq, remainderQ_eq, piecesQ_eq]
-
-/-- The checker's `expLoQ` (over `ℚ`, in `Defs`) is `expLo`. -/
-theorem expLoQ_eq (q : ℚ) : expLoQ q = expLo q := by
-  simp only [expLoQ, expLo, expLoPQ_eq, expHiPQ_eq]
-
 /-- The checker's `expHiQ` (over `ℚ`, in `Defs`) is `expHi`. -/
-theorem expHiQ_eq (q : ℚ) : expHiQ q = expHi q := by
-  simp only [expHiQ, expHi, expLoPQ_eq, expHiPQ_eq]
+theorem expHiQ_eq (q : ℚ) :
+    expHiQ q = expHi q :=
+  by simp only [expHiQ, expHi, Englib.ExpBounds.expLoPQ_eq, Englib.ExpBounds.expHiPQ_eq]
 
 lemma exp_eq_inv (q : ℚ) : Real.exp q = 1 / Real.exp ((-q : ℚ) : ℝ) := by
   rw [Rat.cast_neg, Real.exp_neg, one_div, inv_inv]

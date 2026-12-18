@@ -71,17 +71,37 @@ variable (c : Chemostat F)
 /-- Specific growth rate `μ(S)`. -/
 def mu (S : F) : F := saturation c.muMax c.Ks S
 
+/-- The checker's `muQ` (over `ℚ`, in `Defs`) is `mu`. -/
+theorem muQ_eq (c : Chemostat ℚ) (S : ℚ) :
+    muQ c S = mu c S := by simp only [muQ, mu, Englib.saturationQ_eq]
+
 /-- Substrate balance `D (S_in − S) − μ(S) X / Y`. -/
 def dS (S X : F) : F := c.D * (c.Sin - S) - c.mu S * X / c.Y
+
+/-- The checker's `dSQ` (over `ℚ`, in `Defs`) is `dS`. -/
+theorem dSQ_eq (c : Chemostat ℚ) (S X : ℚ) :
+    dSQ c S X = dS c S X := by simp only [dSQ, dS, Englib.Chemostat.muQ_eq]
 
 /-- Biomass balance `(μ(S) − D) X`. -/
 def dX (S X : F) : F := (c.mu S - c.D) * X
 
+/-- The checker's `dXQ` (over `ℚ`, in `Defs`) is `dX`. -/
+theorem dXQ_eq (c : Chemostat ℚ) (S X : ℚ) :
+    dXQ c S X = dX c S X := by simp only [dXQ, dX, Englib.Chemostat.muQ_eq]
+
 /-- Substrate at the steady state with biomass, `K_s D / (μ_max − D)`. -/
 def sStar : F := c.Ks * c.D / (c.muMax - c.D)
 
+/-- The checker's `sStarQ` (over `ℚ`, in `Defs`) is `sStar`. -/
+theorem sStarQ_eq (c : Chemostat ℚ) :
+    sStarQ c = sStar c := rfl
+
 /-- Biomass at the steady state with biomass, `Y (S_in − S*)`. -/
 def xStar : F := c.Y * (c.Sin - c.sStar)
+
+/-- The checker's `xStarQ` (over `ℚ`, in `Defs`) is `xStar`. -/
+theorem xStarQ_eq (c : Chemostat ℚ) :
+    xStarQ c = xStar c := by simp only [xStarQ, xStar, Englib.Chemostat.sStarQ_eq]
 
 omit [LinearOrder F] [IsStrictOrderedRing F] in
 /-- **Washout** is always a steady state. -/

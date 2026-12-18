@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Chemical.Equilibrium.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -66,9 +67,18 @@ variable {K : Type} [Field K] {n : ℕ}
 /-- Concentrations at the extent `x`: start `s`, reactants `-u` and products `v` per reaction. -/
 def amount (s : Fin n → K) (u v : Fin n → ℕ) (x : K) (i : Fin n) : K := s i + (v i - u i) * x
 
+/-- The checker's `amountQ` (over `ℚ`, in `Defs`) is `amount`. -/
+theorem amountQ_eq (s : Fin n → ℚ) (u v : Fin n → ℕ) (x : ℚ) (i : Fin n) :
+    amountQ s u v x i = amount s u v x i := rfl
+
 /-- Products minus `k` times reactants, with their powers. -/
 def residual (s : Fin n → K) (u v : Fin n → ℕ) (k x : K) : K :=
   ∏ i, amount s u v x i ^ v i - k * ∏ i, amount s u v x i ^ u i
+
+/-- The checker's `residualQ` (over `ℚ`, in `Defs`) is `residual`. -/
+theorem residualQ_eq (s : Fin n → ℚ) (u v : Fin n → ℕ) (k x : ℚ) :
+    residualQ s u v k x = residual s u v k x :=
+  by simp only [residualQ, residual, Englib.Equilibrium.amountQ_eq, Fin.prod_ofFn]
 
 /-- **Products grow and reactants fall** along the reaction. -/
 theorem residual_mono [LinearOrder K] [IsStrictOrderedRing K] {s : Fin n → K} {u v : Fin n → ℕ}
@@ -105,12 +115,21 @@ def Sound : Prop :=
     (∀ i, 0 ≤ amount c.start c.reactant c.product c.lo i) ∧
     ∀ i, 0 ≤ amount c.start c.reactant c.product c.hi i
 
+/-- The checker's `SoundQ` (over `ℚ`, in `Defs`) is `Sound`. -/
+theorem SoundQ_eq :
+    SoundQ c = Sound c := by simp only [SoundQ, Sound, Englib.Equilibrium.amountQ_eq]
+
 instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
 
 /-- **Exact check.** -/
 def Check : Prop :=
   c.Sound ∧ residual c.start c.reactant c.product c.constant c.lo < 0 ∧
     0 < residual c.start c.reactant c.product c.constant c.hi
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ c = Check c := by
+  simp only [CheckQ, Check, Englib.Equilibrium.residualQ_eq, Englib.Equilibrium.Bracket.SoundQ_eq]
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 

@@ -97,7 +97,8 @@ def Conserves (q : Fin g.numEdges → R) (s : Fin n → R) : Prop :=
 
 /-- The checker's `ConservesQ` (over `ℚ`, in `Defs`) is `Conserves`. -/
 theorem ConservesQ_eq (q : Fin g.numEdges → ℚ) (s : Fin n → ℚ) :
-    ConservesQ g q s = Conserves g q s := by simp only [ConservesQ, Conserves, netOutflowQ_eq]
+    ConservesQ g q s = Conserves g q s :=
+  by simp only [ConservesQ, Conserves, Englib.FinGraph.netOutflowQ_eq]
 
 /-- What edge `j` adds to the net outflow of vertex `i`. -/
 def contrib (q : Fin g.numEdges → R) (j : Fin g.numEdges) (i : Fin n) : R :=
@@ -127,7 +128,8 @@ def outflowArr (q : Fin g.numEdges → R) : Array R :=
 
 /-- The checker's `outflowArrQ` (over `ℚ`, in `Defs`) is `outflowArr`. -/
 theorem outflowArrQ_eq (q : Fin g.numEdges → ℚ) :
-    outflowArrQ g q = outflowArr g q := by simp only [outflowArrQ, outflowArr, addEdgeQ_eq]
+    outflowArrQ g q = outflowArr g q :=
+  by simp only [outflowArrQ, outflowArr, Englib.FinGraph.addEdgeQ_eq]
 
 /-- Adding one edge keeps the size and adds its share at each vertex. -/
 theorem addEdge_spec (q : Fin g.numEdges → R) (A : Array R) (hA : A.size = n)
@@ -175,7 +177,8 @@ def conservesB [DecidableEq R] (q : Fin g.numEdges → R) (s : Fin n → R) : Bo
 
 /-- The checker's `conservesBQ` (over `ℚ`, in `Defs`) is `conservesB`. -/
 theorem conservesBQ_eq (q : Fin g.numEdges → ℚ) (s : Fin n → ℚ) :
-    conservesBQ g q s = conservesB g q s := by simp only [conservesBQ, conservesB, outflowArrQ_eq]
+    conservesBQ g q s = conservesB g q s :=
+  by simp only [conservesBQ, conservesB, Englib.FinGraph.outflowArrQ_eq]
 
 /-- **The fast check is exact**: it says yes exactly when the flow conserves `s`. -/
 theorem conservesB_iff [DecidableEq R] (q : Fin g.numEdges → R) (s : Fin n → R) :

@@ -83,6 +83,11 @@ noncomputable def lastChance (m : ℚ) (s : ℕ) : ℝ :=
 /-- A fraction at most `lastChance m s` (for `m ≥ 0`), and never negative. -/
 def chanceLo (m : ℚ) (s : ℕ) : ℚ := max 0 (ExpBounds.expLo (-m) * partialSum m s)
 
+/-- The checker's `chanceLoQ` (over `ℚ`, in `Defs`) is `chanceLo`. -/
+theorem chanceLoQ_eq (m : ℚ) (s : ℕ) :
+    chanceLoQ m s = chanceLo m s :=
+  by simp only [chanceLoQ, chanceLo, Englib.Spares.partialSumQ_eq, Englib.ExpBounds.expLoQ_eq]
+
 /-- **`chanceLo m s ≤ lastChance m s`** for `m ≥ 0`. -/
 theorem chanceLo_le {m : ℚ} (hm : 0 ≤ m) (s : ℕ) : (chanceLo m s : ℝ) ≤ lastChance m s := by
   have hsum : (0 : ℝ) ≤ ∑ k ∈ range (s + 1), (m : ℝ) ^ k / k.factorial :=
@@ -101,6 +106,11 @@ theorem chanceLo_le {m : ℚ} (hm : 0 ≤ m) (s : ℕ) : (chanceLo m s : ℝ) �
 `chanceLo` is at least `target`. -/
 def Check {n : ℕ} (m : Fin n → ℚ) (s : Fin n → ℕ) (target : ℚ) : Prop :=
   (∀ i, 0 ≤ m i) ∧ target ≤ ∏ i, chanceLo (m i) (s i)
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq {n : ℕ} (m : Fin n → ℚ) (s : Fin n → ℕ) (target : ℚ) :
+    CheckQ m s target = Check m s target :=
+  by simp only [CheckQ, Check, Englib.Spares.chanceLoQ_eq, Fin.prod_ofFn]
 
 instance {n : ℕ} (m : Fin n → ℚ) (s : Fin n → ℕ) (target : ℚ) :
     Decidable (Check m s target) := by

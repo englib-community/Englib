@@ -58,6 +58,17 @@ def generation (k s n₀ : K) : ℕ → K
   | 0 => n₀
   | t + 1 => k * generation k s n₀ t + s
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `generationQ` (over `ℚ`, in `Defs`) is `generation`. -/
+theorem generationQ_eq (k s n₀ : ℚ) (a0 : ℕ) :
+    generationQ k s n₀ a0 = generation k s n₀ a0 := by
+  fun_induction generationQ k s n₀ a0 <;>
+    simp +zetaDelta only [generationQ, generation, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 variable [LinearOrder K] [IsStrictOrderedRing K] {k s n₀ m : K}
 
 /-- The number of neutrons is never negative. -/

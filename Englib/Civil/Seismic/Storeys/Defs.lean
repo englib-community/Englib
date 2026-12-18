@@ -35,14 +35,7 @@ structure Building where
   /-- Largest allowed drift of each storey. -/
   drift : Nat → Rat
 
-namespace Building
-
-variable (b : Building)
-
-variable {b}
-
-end Building
-
 end Seismic
 
 end Englib
+

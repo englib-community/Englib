@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.MatQ.Defs
+public import Init
 public import Englib.Core.QuadForm
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Matrix.Block
@@ -42,15 +43,6 @@ namespace Englib
 namespace MatQ
 
 open Matrix
-
-/-- The list `Enum.elems` has each element of `ι` exactly once. -/
-class LawfulEnum (ι : Type) [Enum ι] : Prop where
-  /-- No element twice. -/
-  nodup : (Enum.elems : List ι).Nodup
-  /-- Every element. -/
-  complete : ∀ i : ι, i ∈ (Enum.elems : List ι)
-
-instance (n : ℕ) : LawfulEnum (Fin n) := ⟨List.nodup_finRange n, List.mem_finRange⟩
 
 instance : LawfulEnum Unit := ⟨List.nodup_singleton _, fun _ => List.mem_singleton_self _⟩
 

@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.IndustrialBiotech.Recovery.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -61,6 +63,10 @@ open Finset
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Overall yield `∏ yᵢ`. -/
 def overall {n : ℕ} (y : Fin n → K) : K := ∏ i, y i
+
+/-- The checker's `overallQ` (over `ℚ`, in `Defs`) is `overall`. -/
+theorem overallQ_eq {n : ℕ} (y : Fin n → ℚ) :
+    overallQ y = overall y := by simp only [overallQ, overall, Fin.prod_ofFn]
 
 /-- **The overall yield is at most the yield of any step.** -/
 theorem overall_le {n : ℕ} {y : Fin n → K} (h0 : ∀ i, 0 ≤ y i) (h1 : ∀ i, y i ≤ 1)

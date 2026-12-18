@@ -58,3 +58,4 @@ def divNat (I : Fix) (n : Nat) : Fix := ⟨divDown I.lo n, divUp I.hi n⟩
 end Fix
 
 end Englib
+

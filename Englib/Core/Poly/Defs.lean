@@ -57,3 +57,4 @@ def integralQ (p : List Rat) (a b : Rat) : Rat := evQ (anti p) b - evQ (anti p) 
 end Poly
 
 end Englib
+

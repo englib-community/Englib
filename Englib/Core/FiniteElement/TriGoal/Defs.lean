@@ -32,12 +32,7 @@ def withDual (w0 wx wy zh dsx dsy : Nat → List (List Rat)) : Mesh :=
 
 end Mesh
 
-namespace Sol
-
-variable {M : Mesh}
-
-end Sol
-
 end HyperTri
 
 end Englib
+

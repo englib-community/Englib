@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Practice.CalibrationChain.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Englib.Practice.UncertaintyBudget
 
 /-!
@@ -57,21 +59,23 @@ open Finset
 /-- `s₀² + … + sₖ²`. -/
 def upTo (s : ℕ → ℚ) (k : ℕ) : ℚ := ∑ j ∈ range (k + 1), s j ^ 2
 
+/-- The checker's `upToQ` (over `ℚ`, in `Defs`) is `upTo`. -/
+theorem upToQ_eq (s : ℕ → ℚ) (k : ℕ) :
+    upToQ s k = upTo s k := by simp only [upToQ, upTo, Fin.sum_ofFn, Finset.sum_range]
+
 /-- **The exact check**: the coverage factor is not negative, and at every step `k < n` with a
 limit `L`, `L ≥ 0` and `c² upTo s k ≤ L²`. -/
 def Check (n : ℕ) (s : ℕ → ℚ) (c : ℚ) (limit : ℕ → Option ℚ) : Prop :=
   0 ≤ c ∧ ∀ k ∈ List.range n, ∀ L ∈ limit k, 0 ≤ L ∧ c ^ 2 * upTo s k ≤ L ^ 2
 
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq (n : ℕ) (s : ℕ → ℚ) (c : ℚ) (limit : ℕ → Option ℚ) :
+    CheckQ n s c limit = Check n s c limit :=
+  by simp only [CheckQ, Check, Englib.CalibrationChain.upToQ_eq]
+
 instance (n : ℕ) (s : ℕ → ℚ) (c : ℚ) (limit : ℕ → Option ℚ) :
     Decidable (Check n s c limit) := by
   unfold Check; infer_instance
-
-/-- The check as a plain loop, fast on long chains. `acc k` is the running total
-`s₀² + … + sₖ²`, checked step by step. -/
-def checkB (n : ℕ) (s : ℕ → ℚ) (c : ℚ) (limit : ℕ → Option ℚ) (acc : ℕ → ℚ) : Bool :=
-  decide (0 ≤ c) && (List.range n).all fun k =>
-    decide (acc k = (if k = 0 then 0 else acc (k - 1)) + s k ^ 2) &&
-      (limit k).all fun L => decide (0 ≤ L) && decide (c ^ 2 * acc k ≤ L ^ 2)
 
 /-- A running total checked step by step is `upTo`. -/
 theorem acc_eq {n : ℕ} {s : ℕ → ℚ} {acc : ℕ → ℚ}

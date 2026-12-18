@@ -5,6 +5,10 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.MatQ.Defs
+public import Englib.Core.Dynamics.Lyapunov.Discrete.Defs
+public import Englib.Core.Dynamics.StateSpace.Defs
+
 /-!
 # Switching slowly enough: dwell time: definitions
 
@@ -26,12 +30,19 @@ def HasDwellTime (s : Nat → μ) (τ : Nat) : Prop :=
 
 end Count
 
-namespace StateSpace
+end Englib
 
-namespace DwellTimeCert
+namespace Englib
 
-end DwellTimeCert
+section Count
 
-end StateSpace
+variable {μ : Type} [DecidableEq μ]
+
+/-- The number of switches of `s` before step `k`: the `j < k` with `s (j + 1) ≠ s j`.
+Over `Rat`, the model's `switchCount` (`switchCountQ_eq`). -/
+def switchCountQ (s : Nat → μ) (k : Nat) : Nat :=
+  (List.ofFn fun (j : Fin k) => (fun j : Nat => if s (j + 1) ≠ s j then 1 else 0) j).sum
+
+end Count
 
 end Englib

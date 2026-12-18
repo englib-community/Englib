@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Manufacturing.Queue
+public import Englib.Manufacturing.Queue.Defs
 
 /-!
 # Queue certificates (JSON)
@@ -23,7 +23,7 @@ A `queue` certificate claims that a waiting line with few places loses few custo
 
 ## Main statements
 
-* `Cert.VerifiedQueue.lost_le`: what is proved.
+* `Cert.VerifiedQueue.lost_le` (in `Englib.Cert.Manufacturing.Queue.Meaning`): what is proved.
 
 ## Implementation notes
 
@@ -59,44 +59,38 @@ structure VerifiedQueue where
   /-- The data. -/
   data : Queue.Line
   /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **The share of customers lost is at most the limit.** -/
-theorem VerifiedQueue.lost_le (V : VerifiedQueue) {l m : ℝ} {p : ℕ → ℝ} (h0 : 0 ≤ l)
-    (hl : l ≤ V.data.arrive) (hm : (V.data.serve : ℝ) ≤ m)
-    (hp : Queue.IsSteady l m V.data.places p) : p V.data.places ≤ V.data.lost :=
-  Queue.Line.lost_le V.ok h0 hl hm hp
+  ok : data.CheckQ
 
 /-- How many extra places the checker tries when it looks for a fix. -/
-def queueSearch : ℕ := 1000
+def queueSearch : Nat := 1000
 
 /-- Validate a raw `queue` certificate. -/
 def verifyQueue (c : QueueLit) : Except String VerifiedQueue := do
   unless c.kind = "queue" do throw s!"kind: expected \"queue\", got \"{c.kind}\""
   checkVector "data" #[c.arrive, c.serve, c.lost] 3
   let p : Queue.Line := ⟨c.arrive.toRat, c.serve.toRat, c.places, c.lost.toRat⟩
-  if h : p.Check then pure ⟨p, h⟩
+  if h : p.CheckQ then pure ⟨p, h⟩
   else
     unless decide (0 ≤ p.arrive ∧ 0 < p.serve) do throw "data: a rate has the wrong sign"
     -- The smallest number of places that is enough, by the recurrence `r_K = r_{K-1} / ρ + 1`
     -- for `r_K = 1 / share` with `K` places (one step per place, instead of a sum of powers
     -- each time); the place count found is confirmed with the exact check.
     let ρ := p.load
-    let more : Option ℕ := if ρ = 0 then none else Id.run do
-      let mut r : ℚ := 1
+    let more : Option Nat := if ρ = 0 then none else Id.run do
+      let mut r : Rat := 1
       for _ in [0:p.places] do r := r / ρ + 1
       for k in [0:queueSearch] do
         r := r / ρ + 1
         if p.lost * r ≥ 1 then
-          return if decide ({ p with places := p.places + k + 1 } : Queue.Line).Check then
+          return if decide ({ p with places := p.places + k + 1 } : Queue.Line).CheckQ then
             some k else none
       return none
     let fix := match more with
       | some k => s!". Fix: {p.places + k + 1} places instead of {p.places}"
       | none => s!". More places do not help enough (tried up to {p.places + queueSearch}): \
         serve faster"
-    throw s!"the share lost is {showShort p.share}, more than {showShort p.lost}\
-      {beyondText p.share p.lost}{fix}"
+    throw s!"the share lost is {showShort p.shareQ}, more than {showShort p.lost}\
+      {beyondText p.shareQ p.lost}{fix}"
 
 /-- Parse a JSON string and `verifyQueue` it. -/
 def verifyQueueJson (s : String) : Except String VerifiedQueue := do

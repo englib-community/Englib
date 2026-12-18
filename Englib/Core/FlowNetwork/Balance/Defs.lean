@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Graph
+public import Englib.Core.FlowNetwork.Defs
 
 /-!
 # Flow diagrams: balance at every node, and a relief path for every vessel: definitions
@@ -40,7 +41,56 @@ def downAux {n : Nat} (g : FinGraph n) (s : Fin n) : Nat → Fin n → Bool
 /-- The nodes downstream of `s` (`n` steps are enough for `n` nodes). -/
 def down {n : Nat} (g : FinGraph n) (s : Fin n) : Fin n → Bool := downAux g s n
 
+end FlowBalance
+
+end Englib
+
+namespace Englib
+
+namespace FlowBalance
+
+/-- A flow diagram: `n` nodes and the lines of `g`, each drawn from `u` to `v`. -/
+structure Net where
+  /-- Number of nodes. -/
+  n : Nat
+  /-- The lines, each drawn from its `u` to its `v` (the direction of flow). -/
+  g : FinGraph n
+  /-- Design flow in each line, from `u` to `v` (kg/s or m³/h: one unit for all). -/
+  q : Fin g.numEdges → Rat
+  /-- What each node gives to the network: positive for a source, negative for a sink. -/
+  s : Fin n → Rat
+  /-- Largest flow a line can carry, if given. -/
+  cap : Fin g.numEdges → Option Rat
+  /-- The line has an isolation valve (one that can be closed). -/
+  isolable : Fin g.numEdges → Bool
+  /-- The node is a vessel that needs a relief path. -/
+  vessel : Fin n → Bool
+  /-- The node is a relief device. -/
+  relief : Fin n → Bool
+  /-- The node is a place where relieved fluid can go (a flare, a vent to air). -/
+  disposal : Fin n → Bool
+  /-- Relief load of a vessel, from the relief study (0 if none). -/
+  load : Fin n → Rat
+  /-- Relieving capacity of a relief device (same unit as `load`). -/
+  capacity : Fin n → Rat
+
 namespace Net
+
+variable (N : Net)
+
+/-- The lines with no isolation valve: those that cannot be closed. -/
+def «open» : FinGraph N.n :=
+  ⟨(List.finRange N.g.numEdges).filterMap fun j =>
+    if N.isolable j then none else some (N.g.edge j)⟩
+
+/-- From relief device `r`, lines that cannot be closed lead (in their drawn direction) to a
+disposal place. -/
+def vents (r : Fin N.n) : Bool :=
+  N.relief r && (List.finRange N.n).any fun d => N.disposal d && down N.open r d
+
+/-- The relief devices that serve vessel `v`: reached from it, in the drawn direction, by lines
+that cannot be closed, and themselves venting. -/
+def serves (v r : Fin N.n) : Bool := N.vents r && down N.open v r
 
 variable {N}
 

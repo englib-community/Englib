@@ -25,6 +25,14 @@ namespace Reverberation
 /-- Sabine's constant (s/m), at room temperature. -/
 def sabine : Rat := 161 / 1000
 
+end Reverberation
+
+end Englib
+
+namespace Englib
+
+namespace Reverberation
+
 /-- Reverberation time (s): constant `k`, volume `V` (m³), absorption `A` (m²).
 Over `Rat`, the model's `time` (`timeQ_eq`). -/
 def timeQ (k V A : Rat) : Rat := k * V / A

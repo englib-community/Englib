@@ -61,6 +61,17 @@ def blocking (E : K) : ℕ → K
   | 0 => 1
   | n + 1 => E * blocking E n / ((n : K) + 1 + E * blocking E n)
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `blockingQ` (over `ℚ`, in `Defs`) is `blocking`. -/
+theorem blockingQ_eq (E : ℚ) (a0 : ℕ) :
+    blockingQ E a0 = blocking E a0 := by
+  fun_induction blockingQ E a0 <;>
+    simp +zetaDelta only [blockingQ, blocking, Rat.cast_id, *] <;>
+    (try split_ifs) <;>
+    first | rfl | (exfalso; linarith) | simp_all
+
 /-- It is not negative. -/
 theorem blocking_nonneg {E : K} (hE : 0 ≤ E) : ∀ n, 0 ≤ blocking E n
   | 0 => by simp [blocking]

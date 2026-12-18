@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Verification.GridConvergence.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Verification.Order
 
 /-!
@@ -119,6 +120,11 @@ instance (r : ℚ) (pf : ℕ) (f₁ f₂ f₃ U : ℚ) : Decidable (Check r pf f
 /-- The check with two meshes: `r > 1`, `p_f ≥ 1`, `U ≥ 0` and `3 |f₂ − f₁| ≤ U (r ^ p_f − 1)`. -/
 def TwoCheck (r : ℚ) (pf : ℕ) (f₁ f₂ U : ℚ) : Prop :=
   1 < r ∧ 0 < pf ∧ 0 ≤ U ∧ fsOther * |f₂ - f₁| ≤ U * (r ^ pf - 1)
+
+/-- The checker's `TwoCheckQ` (over `ℚ`, in `Defs`) is `TwoCheck`. -/
+theorem TwoCheckQ_eq (r : ℚ) (pf : ℕ) (f₁ f₂ U : ℚ) :
+    TwoCheckQ r pf f₁ f₂ U = TwoCheck r pf f₁ f₂ U :=
+  by simp only [TwoCheckQ, TwoCheck, Rat.abs_eq_abs]
 
 instance (r : ℚ) (pf : ℕ) (f₁ f₂ U : ℚ) : Decidable (TwoCheck r pf f₁ f₂ U) := by
   unfold TwoCheck; infer_instance

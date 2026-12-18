@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Civil.Frame.Equilibrium.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.RatAbs
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -65,6 +67,10 @@ variable {n m : ℕ} (F : Frame n m)
 /-- What the members take at a node: `a` at their start, `b` at their end. -/
 def taken (a b : Fin m → ℚ) (i : Fin n) : ℚ :=
   ∑ j, ((if F.start j = i then a j else 0) + if F.stop j = i then b j else 0)
+
+/-- The checker's `takenQ` (over `ℚ`, in `Defs`) is `taken`. -/
+theorem takenQ_eq (a b : Fin m → ℚ) (i : Fin n) :
+    takenQ F a b i = taken F a b i := by simp only [takenQ, taken, Fin.sum_ofFn]
 
 /-- Balance of every member (moments) and every node (forces and moments). -/
 structure Equilibrium (s : State n m) : Prop where
@@ -156,12 +162,21 @@ def MemberOK (s : State n m) (c : Capacity m) (j : Fin m) : Prop :=
   c.bound j * c.bending j + |s.ms j| * c.axial j ≤ c.axial j * c.bending j ∧
   c.bound j * c.bending j + |s.me j| * c.axial j ≤ c.axial j * c.bending j
 
+/-- The checker's `MemberOKQ` (over `ℚ`, in `Defs`) is `MemberOK`. -/
+theorem MemberOKQ_eq (s : State n m) (c : Capacity m) (j : Fin m) :
+    MemberOKQ F s c j = MemberOK F s c j := by simp only [MemberOKQ, MemberOK, Rat.abs_eq_abs]
+
 instance decidableMemberOK (s : State n m) (c : Capacity m) (j : Fin m) :
     Decidable (F.MemberOK s c j) := by
   unfold MemberOK; infer_instance
 
 /-- Every member passes. -/
 def StrengthOK (s : State n m) (c : Capacity m) : Prop := ∀ j, F.MemberOK s c j
+
+/-- The checker's `StrengthOKQ` (over `ℚ`, in `Defs`) is `StrengthOK`. -/
+theorem StrengthOKQ_eq (s : State n m) (c : Capacity m) :
+    StrengthOKQ F s c = StrengthOK F s c :=
+  by simp only [StrengthOKQ, StrengthOK, Englib.Frame.MemberOKQ_eq]
 
 instance decidableStrengthOK (s : State n m) (c : Capacity m) :
     Decidable (F.StrengthOK s c) := by

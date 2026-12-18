@@ -26,10 +26,6 @@ namespace Plate
 
 variable {P : Plate}
 
-namespace Parts
-
-end Parts
-
 /-- The dual plate: the same grid, materials and edges as `P`, the weight `jl` as its load, its
 held edges at 0, its finite element solution `zh` and its balanced flux `(tx, ty)`. -/
 def dual (P : Plate) (jl zh tx ty : Nat → Nat → List (List Rat)) : Plate :=
@@ -51,3 +47,4 @@ end Plate
 end Hypercircle2
 
 end Englib
+

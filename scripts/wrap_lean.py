@@ -15,9 +15,19 @@ import sys
 LIMIT = 100
 
 
-def wrap(line: str) -> list[str] | None:
-    """`line` as several lines of at most `LIMIT` characters, or `None`."""
+def wrap(line: str, in_string: bool = False) -> list[str] | None:
+    """`line` as several lines of at most `LIMIT` characters, or `None`. A line that goes on
+    a string (`in_string`: the line before ends with `\\`) is cut only at a space of the
+    string, never in its text."""
     ind = len(line) - len(line.lstrip())
+    if in_string:
+        end = line.find('"') if '"' in line else len(line)
+        depth, cut = 0, None
+        for j, c in enumerate(line[:end]):
+            depth += (c == "{") - (c == "}")
+            if c == " " and depth == 0 and ind < j < LIMIT - 2:
+                cut = j
+        return None if cut is None else [line[:cut + 1] + "\\", " " * ind + line[cut + 1:]]
     if ' := ' in line and not line.rstrip().endswith(":= by"):
         a = line.index(" := ")
         head, tail = line[:a + 3], " " * (ind + 2) + line[a + 4:]
@@ -58,7 +68,7 @@ def main() -> int:
                 if len(x) <= LIMIT:
                     out.append(x)
                     continue
-                parts = wrap(x)
+                parts = wrap(x, bool(out) and out[-1].endswith("\\"))
                 if parts is None:
                     print(f"{f}: not wrapped: {x[:80]}")
                     bad += 1

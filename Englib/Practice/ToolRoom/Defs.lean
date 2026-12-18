@@ -78,3 +78,4 @@ instance {n : Nat} (sites : Fin n → Site) (obs : Array Obstacle) (rmax : Rat)
   unfold FastCheck; infer_instance
 
 end Englib.ToolRoom
+

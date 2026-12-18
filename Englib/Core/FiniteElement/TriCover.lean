@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.FiniteElement.TriCover.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Englib.Core.FiniteElement.Tri
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
@@ -242,8 +243,16 @@ def gridStep : ℚ :=
   let s := ∑ k ∈ Finset.range M.n, (M.maxX k - M.minX k + (M.maxY k - M.minY k))
   if 0 < s then upBits (s / (2 * M.n)) else 1
 
+/-- The checker's `gridStepQ` (over `ℚ`, in `Defs`) is `gridStep`. -/
+theorem gridStepQ_eq :
+    gridStepQ M = gridStep M := by simp only [gridStepQ, gridStep, Fin.sum_ofFn, Finset.sum_range]
+
 /-- The overlap check as checkers run it: `sepGrid` with step `gridStep`. -/
 def sepFast : Bool := M.sepGrid M.gridStep
+
+/-- The checker's `sepFastQ` (over `ℚ`, in `Defs`) is `sepFast`. -/
+theorem sepFastQ_eq :
+    sepFastQ M = sepFast M := by simp only [sepFastQ, sepFast, Englib.HyperTri.Mesh.gridStepQ_eq]
 
 lemma cellLe_total (e f : (ℤ × ℤ) × ℕ) : (cellLe e f || cellLe f e) = true := by
   simp only [cellLe, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]

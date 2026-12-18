@@ -92,3 +92,4 @@ def comp (p : MvPoly) (fs : Nat → MvPoly) : MvPoly :=
 end MvPoly
 
 end Englib
+

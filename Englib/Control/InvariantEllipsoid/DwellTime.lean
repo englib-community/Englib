@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Control.InvariantEllipsoid.DwellTime.Defs
 public import Englib.Control.InvariantEllipsoid
 public import Englib.Core.Dynamics.Lyapunov.DwellTime
 
@@ -76,12 +77,6 @@ namespace Englib
 section Age
 
 variable {μ : Type} [DecidableEq μ]
-
-/-- The steps since the last switch of `s` before step `k`; before the first switch it counts
-from `τ`, as if the first mode had already lasted `τ` steps. -/
-def switchAge (s : ℕ → μ) (τ : ℕ) : ℕ → ℕ
-  | 0 => τ
-  | k + 1 => if s (k + 1) ≠ s k then 0 else switchAge s τ k + 1
 
 /-- An age below `τ` comes from a real switch: `switchAge s τ k` steps before `k`. -/
 theorem switchAge_lt {s : ℕ → μ} {τ : ℕ} {k : ℕ} (hk : switchAge s τ k < τ) :

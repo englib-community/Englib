@@ -20,4 +20,6 @@ namespace Englib
 constant `K`. Over `Rat`, the model's `saturation` (`saturationQ_eq`). -/
 def saturationQ (a K s : Rat) : Rat := a * s / (K + s)
 
+variable {a K s t : Rat}
+
 end Englib

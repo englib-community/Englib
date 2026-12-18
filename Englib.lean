@@ -91,6 +91,7 @@ public import Englib.Building.EarnedValue.Defs
 public import Englib.Building.Egress
 public import Englib.Building.Egress.Defs
 public import Englib.Building.HeatLoss
+public import Englib.Building.HeatLoss.Defs
 public import Englib.Building.HotWater
 public import Englib.Building.HotWater.Defs
 public import Englib.Building.Lighting
@@ -174,6 +175,7 @@ public import Englib.Cert.Biomedical.Dilution.Meaning
 public import Englib.Cert.Biomedical.DoseAccumulation
 public import Englib.Cert.Biomedical.DoseAccumulation.Meaning
 public import Englib.Cert.Biomedical.Dosing
+public import Englib.Cert.Biomedical.Dosing.Meaning
 public import Englib.Cert.Biomedical.Echo
 public import Englib.Cert.Biomedical.HeartRateRange
 public import Englib.Cert.Biomedical.HeartRateRange.Meaning
@@ -199,10 +201,12 @@ public import Englib.Cert.Building.EarnedValue.Meaning
 public import Englib.Cert.Building.Egress
 public import Englib.Cert.Building.Egress.Meaning
 public import Englib.Cert.Building.HeatLoss
+public import Englib.Cert.Building.HeatLoss.Meaning
 public import Englib.Cert.Building.HotWater
 public import Englib.Cert.Building.HotWater.Meaning
 public import Englib.Cert.Building.LightingCount
 public import Englib.Cert.Building.ModelReferences
+public import Englib.Cert.Building.ModelReferences.Meaning
 public import Englib.Cert.Building.Quantities
 public import Englib.Cert.Building.RainHarvest
 public import Englib.Cert.Building.RainHarvest.Meaning
@@ -220,6 +224,7 @@ public import Englib.Cert.Chemical.CombustionAir
 public import Englib.Cert.Chemical.CombustionAir.Meaning
 public import Englib.Cert.Chemical.Distillation
 public import Englib.Cert.Chemical.Equilibrium
+public import Englib.Cert.Chemical.Equilibrium.Meaning
 public import Englib.Cert.Chemical.FlameTemperature
 public import Englib.Cert.Chemical.Flash
 public import Englib.Cert.Chemical.PackedBed
@@ -261,6 +266,7 @@ public import Englib.Cert.Communications.DiffusionTime.Meaning
 public import Englib.Cert.Communications.Eirp
 public import Englib.Cert.Communications.Eirp.Meaning
 public import Englib.Cert.Communications.ErlangB
+public import Englib.Cert.Communications.ErlangB.Meaning
 public import Englib.Cert.Communications.FarField
 public import Englib.Cert.Communications.FarField.Meaning
 public import Englib.Cert.Communications.FibreLink
@@ -326,6 +332,7 @@ public import Englib.Cert.Core.Equations.Root.Meaning
 public import Englib.Cert.Core.Equations.Systems
 public import Englib.Cert.Core.Equations.Systems.Meaning
 public import Englib.Cert.Core.FiniteElement.BarError
+public import Englib.Cert.Core.FiniteElement.BarError.Meaning
 public import Englib.Cert.Core.FiniteElement.BrickError
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.TriError
@@ -445,6 +452,7 @@ public import Englib.Cert.EnvironmentalBiotech.Biogas.Meaning
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation
 public import Englib.Cert.EnvironmentalBiotech.Bioremediation.Meaning
 public import Englib.Cert.EnvironmentalBiotech.ChemostatBiomass
+public import Englib.Cert.EnvironmentalBiotech.ChemostatBiomass.Meaning
 public import Englib.Cert.EnvironmentalBiotech.Compost
 public import Englib.Cert.EnvironmentalBiotech.Detection
 public import Englib.Cert.EnvironmentalBiotech.Detection.Meaning
@@ -466,6 +474,7 @@ public import Englib.Cert.EnvironmentalBiotech.Wetland
 public import Englib.Cert.EnvironmentalBiotech.Wetland.Meaning
 public import Englib.Cert.Fields
 public import Englib.Cert.Finance.Bond
+public import Englib.Cert.Finance.Bond.Meaning
 public import Englib.Cert.Finance.BreakEven
 public import Englib.Cert.Finance.BreakEven.Meaning
 public import Englib.Cert.Finance.CapitalRatio
@@ -553,6 +562,7 @@ public import Englib.Cert.IndustrialBiotech.Diafiltration.Meaning
 public import Englib.Cert.IndustrialBiotech.DrugLoading
 public import Englib.Cert.IndustrialBiotech.DrugLoading.Meaning
 public import Englib.Cert.IndustrialBiotech.Enzyme
+public import Englib.Cert.IndustrialBiotech.Enzyme.Meaning
 public import Englib.Cert.IndustrialBiotech.EnzymeStability
 public import Englib.Cert.IndustrialBiotech.EnzymeStability.Meaning
 public import Englib.Cert.IndustrialBiotech.Fermenter
@@ -564,6 +574,7 @@ public import Englib.Cert.IndustrialBiotech.MonodGrowth.Meaning
 public import Englib.Cert.IndustrialBiotech.PCR
 public import Englib.Cert.IndustrialBiotech.PCR.Meaning
 public import Englib.Cert.IndustrialBiotech.Recovery
+public import Englib.Cert.IndustrialBiotech.Recovery.Meaning
 public import Englib.Cert.IndustrialBiotech.Sterilization
 public import Englib.Cert.IndustrialBiotech.Sterilization.Meaning
 public import Englib.Cert.IndustrialBiotech.YieldBalance
@@ -587,6 +598,7 @@ public import Englib.Cert.Manufacturing.OrderCost
 public import Englib.Cert.Manufacturing.OrderCost.Meaning
 public import Englib.Cert.Manufacturing.Quality
 public import Englib.Cert.Manufacturing.Queue
+public import Englib.Cert.Manufacturing.Queue.Meaning
 public import Englib.Cert.Manufacturing.Schedule
 public import Englib.Cert.Manufacturing.Schedule.Meaning
 public import Englib.Cert.Maritime.Ballast
@@ -677,6 +689,7 @@ public import Englib.Cert.Nanotechnology.CrystalSize
 public import Englib.Cert.Nanotechnology.CrystalSize.Meaning
 public import Englib.Cert.Nanotechnology.FilmThickness
 public import Englib.Cert.Nanotechnology.Landauer
+public import Englib.Cert.Nanotechnology.Landauer.Meaning
 public import Englib.Cert.Nanotechnology.LaplacePressure
 public import Englib.Cert.Nanotechnology.LaplacePressure.Meaning
 public import Englib.Cert.Nanotechnology.MassSensor
@@ -716,6 +729,7 @@ public import Englib.Cert.OtherEngineering.StrainGauge.Meaning
 public import Englib.Cert.OtherEngineering.Wheatstone
 public import Englib.Cert.Practice.Assembly
 public import Englib.Cert.Practice.Availability
+public import Englib.Cert.Practice.Availability.Meaning
 public import Englib.Cert.Practice.Budget
 public import Englib.Cert.Practice.CalibrationChain
 public import Englib.Cert.Practice.Contingency
@@ -737,6 +751,7 @@ public import Englib.Cert.Practice.Risk
 public import Englib.Cert.Practice.SinglePoints
 public import Englib.Cert.Practice.SpannerSwing
 public import Englib.Cert.Practice.Spares
+public import Englib.Cert.Practice.Spares.Meaning
 public import Englib.Cert.Practice.Testability
 public import Englib.Cert.Practice.ToolRoom
 public import Englib.Cert.Practice.TradeOff
@@ -754,6 +769,7 @@ public import Englib.Cert.Resources.Nuclear.Containment.Meaning
 public import Englib.Cert.Resources.Nuclear.CoreCooling
 public import Englib.Cert.Resources.Nuclear.CoreCooling.Meaning
 public import Englib.Cert.Resources.Nuclear.Decay
+public import Englib.Cert.Resources.Nuclear.Decay.Meaning
 public import Englib.Cert.Resources.Nuclear.KEff
 public import Englib.Cert.Resources.Nuclear.PressureEquipment
 public import Englib.Cert.Resources.Nuclear.PressureEquipment.Meaning
@@ -812,6 +828,7 @@ public import Englib.Civil.Fire.SteelHeating
 public import Englib.Civil.Frame.Equilibrium
 public import Englib.Civil.Frame.Equilibrium.Defs
 public import Englib.Civil.Frame.Space
+public import Englib.Civil.Frame.Space.Defs
 public import Englib.Civil.Geotech.Consolidation
 public import Englib.Civil.Geotech.EarthPressure
 public import Englib.Civil.Geotech.EarthPressure.Defs
@@ -845,6 +862,7 @@ public import Englib.Civil.Truss.Mesh
 public import Englib.Civil.Truss.Mesh.Defs
 public import Englib.Civil.Truss.Statics
 public import Englib.Civil.Truss.Strength
+public import Englib.Civil.Truss.Strength.Defs
 public import Englib.Communications.Aloha
 public import Englib.Communications.Antenna
 public import Englib.Communications.Antenna.Defs
@@ -891,6 +909,7 @@ public import Englib.Control.InvariantEllipsoid.Continuous
 public import Englib.Control.InvariantEllipsoid.Continuous.Defs
 public import Englib.Control.InvariantEllipsoid.Defs
 public import Englib.Control.InvariantEllipsoid.DwellTime
+public import Englib.Control.InvariantEllipsoid.DwellTime.Defs
 public import Englib.Control.InvariantEllipsoid.Switched
 public import Englib.Control.InvariantEllipsoid.Switched.Defs
 public import Englib.Control.Kalman
@@ -922,9 +941,11 @@ public import Englib.Core.Bounds
 public import Englib.Core.Calculus
 public import Englib.Core.Catalog
 public import Englib.Core.Compliance
+public import Englib.Core.Compliance.Defs
 public import Englib.Core.Constants
 public import Englib.Core.Constants.Defs
 public import Englib.Core.Country
+public import Englib.Core.Country.Defs
 public import Englib.Core.Credibility
 public import Englib.Core.Credibility.Defs
 public import Englib.Core.Dynamics.Controllability
@@ -948,6 +969,7 @@ public import Englib.Core.Dynamics.Stability
 public import Englib.Core.Dynamics.StateSpace
 public import Englib.Core.Dynamics.StateSpace.Defs
 public import Englib.Core.Elementary.CosPi
+public import Englib.Core.Elementary.CosPi.Defs
 public import Englib.Core.Elementary.Exp
 public import Englib.Core.Elementary.Exp.Defs
 public import Englib.Core.Elementary.Factorial
@@ -1007,6 +1029,7 @@ public import Englib.Core.Gas.Mixture.Defs
 public import Englib.Core.Gas.Nasa
 public import Englib.Core.Gas.Nasa.Defs
 public import Englib.Core.Graph
+public import Englib.Core.Graph.Defs
 public import Englib.Core.HeatCycle
 public import Englib.Core.Interval
 public import Englib.Core.Interval.Defs
@@ -1081,6 +1104,7 @@ public import Englib.Core.Validation.AreaMetric.Defs
 public import Englib.Core.Validation.Comparison
 public import Englib.Core.Validation.Comparison.Defs
 public import Englib.Core.Validity
+public import Englib.Core.Validity.Defs
 public import Englib.Core.Verification.GridConvergence
 public import Englib.Core.Verification.GridConvergence.Defs
 public import Englib.Core.Verification.Order
@@ -1097,6 +1121,7 @@ public import Englib.Electrical.Cable.VoltageDrop.Defs
 public import Englib.Electrical.Circuits.MaxPower
 public import Englib.Electrical.Circuits.MaxPower.Defs
 public import Englib.Electrical.Circuits.Network
+public import Englib.Electrical.Circuits.Network.Defs
 public import Englib.Electrical.Circuits.Transient
 public import Englib.Electrical.Circuits.Waveform
 public import Englib.Electrical.Electromagnetics
@@ -1123,7 +1148,9 @@ public import Englib.Electrical.Power.ThreePhase
 public import Englib.Electronics.Amplifier
 public import Englib.Electronics.Amplifier.Defs
 public import Englib.Electronics.ArithAdder
+public import Englib.Electronics.ArithAdder.Defs
 public import Englib.Electronics.Arithmetic
+public import Englib.Electronics.Arithmetic.Defs
 public import Englib.Electronics.Components
 public import Englib.Electronics.Components.Defs
 public import Englib.Electronics.Converter
@@ -1135,6 +1162,7 @@ public import Englib.Electronics.Divider.Defs
 public import Englib.Electronics.ESeries
 public import Englib.Electronics.ESeries.Defs
 public import Englib.Electronics.Equivalence
+public import Englib.Electronics.Equivalence.Defs
 public import Englib.Electronics.Filter
 public import Englib.Electronics.Logic
 public import Englib.Electronics.Logic.Defs
@@ -1147,12 +1175,14 @@ public import Englib.Electronics.Parallel
 public import Englib.Electronics.Parallel.Defs
 public import Englib.Electronics.Photodiode
 public import Englib.Electronics.Property
+public import Englib.Electronics.Property.Defs
 public import Englib.Electronics.Quantizer
 public import Englib.Electronics.Quantizer.Defs
 public import Englib.Electronics.QuantumGates
 public import Englib.Electronics.QuantumGates.Defs
 public import Englib.Electronics.Sensor
 public import Englib.Electronics.SeqEquivalence
+public import Englib.Electronics.SeqEquivalence.Defs
 public import Englib.Electronics.SolarCell
 public import Englib.Electronics.SolarCell.Defs
 public import Englib.Electronics.Switching
@@ -1195,6 +1225,7 @@ public import Englib.EnvironmentalBiotech.Bioremediation
 public import Englib.EnvironmentalBiotech.Chemostat
 public import Englib.EnvironmentalBiotech.Chemostat.Defs
 public import Englib.EnvironmentalBiotech.Compost
+public import Englib.EnvironmentalBiotech.Compost.Defs
 public import Englib.EnvironmentalBiotech.Detection
 public import Englib.EnvironmentalBiotech.Detection.Defs
 public import Englib.EnvironmentalBiotech.Lagoon
@@ -1211,6 +1242,7 @@ public import Englib.EnvironmentalBiotech.SterileInsect
 public import Englib.EnvironmentalBiotech.SterileInsect.Defs
 public import Englib.EnvironmentalBiotech.Wetland
 public import Englib.Finance.Bond
+public import Englib.Finance.Bond.Defs
 public import Englib.Finance.BreakEven
 public import Englib.Finance.BreakEven.Defs
 public import Englib.Finance.CapitalRatio
@@ -1272,6 +1304,7 @@ public import Englib.Geomatic.Helmert.Defs
 public import Englib.Geomatic.Horizon
 public import Englib.Geomatic.Horizon.Defs
 public import Englib.Geomatic.Levelling
+public import Englib.Geomatic.Levelling.Defs
 public import Englib.Geomatic.Mercator
 public import Englib.Geomatic.Overlap
 public import Englib.Geomatic.Overlap.Defs
@@ -1285,6 +1318,7 @@ public import Englib.Geomatic.Scale.Defs
 public import Englib.Geomatic.Shoelace
 public import Englib.Geomatic.SlopeDistance
 public import Englib.Geomatic.Traverse
+public import Englib.Geomatic.Traverse.Defs
 public import Englib.IndustrialBiotech.Aeration
 public import Englib.IndustrialBiotech.Aeration.Defs
 public import Englib.IndustrialBiotech.Biosensor
@@ -1305,6 +1339,7 @@ public import Englib.IndustrialBiotech.Nanocarrier.Defs
 public import Englib.IndustrialBiotech.PCR
 public import Englib.IndustrialBiotech.PCR.Defs
 public import Englib.IndustrialBiotech.Recovery
+public import Englib.IndustrialBiotech.Recovery.Defs
 public import Englib.IndustrialBiotech.Sterilization
 public import Englib.IndustrialBiotech.Sterilization.Defs
 public import Englib.IndustrialBiotech.YieldBalance
@@ -1363,6 +1398,7 @@ public import Englib.Maritime.SlowSteaming.Defs
 public import Englib.Maritime.Submersible
 public import Englib.Maritime.Submersible.Defs
 public import Englib.Maritime.Trim
+public import Englib.Maritime.Trim.Defs
 public import Englib.Maritime.Waves
 public import Englib.Materials.Ceramics
 public import Englib.Materials.Composites
@@ -1417,6 +1453,7 @@ public import Englib.Mechanical.Strength.ShaftStress
 public import Englib.Mechanical.Strength.ShaftStress.Defs
 public import Englib.Mechanical.Thermal.Engine
 public import Englib.Mechanical.Thermal.Rankine
+public import Englib.Mechanical.Thermal.Rankine.Defs
 public import Englib.Mechanical.Thermal.Refrigeration
 public import Englib.Mechanical.Vibration.Decay
 public import Englib.Mechanical.Vibration.Forced
@@ -1481,6 +1518,7 @@ public import Englib.Practice.Availability.Defs
 public import Englib.Practice.Budget
 public import Englib.Practice.Budget.Defs
 public import Englib.Practice.CalibrationChain
+public import Englib.Practice.CalibrationChain.Defs
 public import Englib.Practice.Contingency
 public import Englib.Practice.Contingency.Defs
 public import Englib.Practice.Decision
@@ -1502,10 +1540,12 @@ public import Englib.Practice.OperatingRange.Defs
 public import Englib.Practice.Pareto
 public import Englib.Practice.Requirements
 public import Englib.Practice.Risk
+public import Englib.Practice.Risk.Defs
 public import Englib.Practice.Rounding
 public import Englib.Practice.SinglePoints
 public import Englib.Practice.SinglePoints.Defs
 public import Englib.Practice.SpannerSwing
+public import Englib.Practice.SpannerSwing.Defs
 public import Englib.Practice.Spares
 public import Englib.Practice.Spares.Defs
 public import Englib.Practice.Testability

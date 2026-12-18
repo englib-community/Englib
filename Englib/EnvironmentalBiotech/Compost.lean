@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.EnvironmentalBiotech.Compost.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -62,6 +64,10 @@ open Finset
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- C:N ratio of a mix: `∑ mᵢ cᵢ / ∑ mᵢ nᵢ`. -/
 def ratio {k : ℕ} (m c n : Fin k → K) : K := (∑ i, m i * c i) / ∑ i, m i * n i
+
+/-- The checker's `ratioQ` (over `ℚ`, in `Defs`) is `ratio`. -/
+theorem ratioQ_eq {k : ℕ} (m c n : Fin k → ℚ) :
+    ratioQ m c n = ratio m c n := by simp only [ratioQ, ratio, Fin.sum_ofFn]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- The balance against `r` is `∑ mᵢ cᵢ − r ∑ mᵢ nᵢ`. -/

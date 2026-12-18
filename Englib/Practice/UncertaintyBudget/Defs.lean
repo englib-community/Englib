@@ -28,3 +28,18 @@ def checkB {n : Nat} (c u : Fin n → Rat) (k Umax : Rat) : Bool :=
   decide (0 ≤ k) && decide (0 ≤ Umax) && decide (k ^ 2 * sumSqL c u ≤ Umax ^ 2)
 
 end Englib.UncertaintyBudget
+
+namespace Englib.UncertaintyBudget
+
+/-- `Σ (cᵢ uᵢ)²` over `n` sources. Over `Rat`, the model's `sumSq` (`sumSqQ_eq`). -/
+def sumSqQ {n : Nat} (c u : Fin n → Rat) : Rat := (List.ofFn fun i => (c i * u i) ^ 2).sum
+
+/-- **The exact check**: `k² Σ (cᵢ uᵢ)² ≤ U_max²`, with `k` and `U_max` not negative.
+Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ {n : Nat} (c u : Fin n → Rat) (k Umax : Rat) : Prop :=
+  0 ≤ k ∧ 0 ≤ Umax ∧ k ^ 2 * sumSqQ c u ≤ Umax ^ 2
+
+instance {n : Nat} (c u : Fin n → Rat) (k Umax : Rat) : Decidable (CheckQ c u k Umax) := by
+  unfold CheckQ; infer_instance
+
+end Englib.UncertaintyBudget

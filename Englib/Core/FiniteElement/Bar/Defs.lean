@@ -86,3 +86,26 @@ end Bar
 end Hypercircle
 
 end Englib
+
+namespace Englib
+
+namespace Hypercircle
+
+open Poly
+
+namespace Bar
+
+variable (B : Bar)
+
+/-- The bound `η² = Σᵢ ∫ (σ − a u_h')² / a`. Over `Rat`, the model's `eta2` (`eta2Q_eq`). -/
+def eta2Q : Rat :=
+  (List.ofFn fun (j : Fin B.N) => (fun i : Nat => integralQ (mul (B.res i) (B.res i)) (B.x i) (B.x
+      (i + 1)) / B.a) j).sum
+
+variable {B}
+
+end Bar
+
+end Hypercircle
+
+end Englib

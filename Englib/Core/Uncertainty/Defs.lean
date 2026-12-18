@@ -18,10 +18,6 @@ namespace Englib
 
 namespace Uncertainty
 
-section Field
-
-end Field
-
 /-- Parts with tolerances, and limits of their weighted sum (a gap, a length, ...). -/
 structure Stack (n : Nat) where
   /-- Weight of each part (often 1 or -1). -/
@@ -35,9 +31,29 @@ structure Stack (n : Nat) where
   /-- Highest allowed sum. -/
   high : Rat
 
+end Uncertainty
+
+end Englib
+
+namespace Englib
+
+namespace Uncertainty
+
 namespace Stack
 
 variable {n : Nat} (c : Stack n)
+
+/-- Nominal sum. Over `Rat`, the model's `middle` (`middleQ_eq`). -/
+def middleQ : Rat := (List.ofFn fun i => c.weight i * c.nominal i).sum
+
+/-- Worst error of the sum. Over `Rat`, the model's `worst` (`worstQ_eq`). -/
+def worstQ : Rat := (List.ofFn fun i => (c.weight i).abs * c.tolerance i).sum
+
+/-- **Exact check.** Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ : Prop :=
+  (∀ i, 0 ≤ c.tolerance i) ∧ c.low ≤ c.middleQ - c.worstQ ∧ c.middleQ + c.worstQ ≤ c.high
+
+instance decidableCheckQ : Decidable c.CheckQ := by unfold CheckQ; infer_instance
 
 variable {c}
 

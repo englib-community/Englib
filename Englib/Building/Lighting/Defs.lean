@@ -28,3 +28,4 @@ def illuminance (N : Nat) (Φ U M A : Rat) : Rat := N * Φ * U * M / A
 end Lighting
 
 end Englib
+

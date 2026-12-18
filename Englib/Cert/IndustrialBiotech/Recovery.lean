@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.IndustrialBiotech.Recovery
+public import Englib.IndustrialBiotech.Recovery.Defs
 
 /-!
 # Downstream recovery certificates (JSON)
@@ -27,7 +27,8 @@ Units: fractions.
 
 ## Main statements
 
-* `Cert.VerifiedRecovery.overall_ge`: **the overall yield is at least the claim**, and any
+* `Cert.VerifiedRecovery.overall_ge` (in `Englib.Cert.IndustrialBiotech.Recovery.Meaning`): **the
+  overall yield is at least the claim**, and any
   single step keeps at least as much.
 
 ## Tags
@@ -52,28 +53,22 @@ structure RecoveryLit where
   deriving FromJson, ToJson, Repr
 
 /-- The check: every yield between 0 and 1, and the overall yield at least the claim. -/
-def RecoveryCheck {n : ℕ} (y : Fin n → ℚ) (Y : ℚ) : Prop :=
-  (∀ i, 0 ≤ y i ∧ y i ≤ 1) ∧ Y ≤ Recovery.overall y
+def RecoveryCheck {n : Nat} (y : Fin n → Rat) (Y : Rat) : Prop :=
+  (∀ i, 0 ≤ y i ∧ y i ≤ 1) ∧ Y ≤ Recovery.overallQ y
 
-instance {n : ℕ} (y : Fin n → ℚ) (Y : ℚ) : Decidable (RecoveryCheck y Y) := by
+instance {n : Nat} (y : Fin n → Rat) (Y : Rat) : Decidable (RecoveryCheck y Y) := by
   unfold RecoveryCheck; infer_instance
 
 /-- A verified `downstream-recovery` certificate. -/
 structure VerifiedRecovery where
   /-- Number of steps. -/
-  n : ℕ
+  n : Nat
   /-- Yields of the steps. -/
-  y : Fin n → ℚ
+  y : Fin n → Rat
   /-- Overall yield claimed. -/
-  Y : ℚ
+  Y : Rat
   /-- **Proof** of the check. -/
   ok : RecoveryCheck y Y
-
-/-- **The overall yield is at least the claim**, and every single step keeps at least as much. -/
-theorem VerifiedRecovery.overall_ge (V : VerifiedRecovery) :
-    V.Y ≤ Recovery.overall V.y ∧ ∀ j, V.Y ≤ V.y j :=
-  ⟨V.ok.2, fun j => V.ok.2.trans
-    (Recovery.overall_le (fun i => (V.ok.1 i).1) (fun i => (V.ok.1 i).2) j)⟩
 
 /-- Validate a raw `downstream-recovery` certificate. -/
 def verifyRecovery (c : RecoveryLit) : Except String VerifiedRecovery := do
@@ -83,12 +78,12 @@ def verifyRecovery (c : RecoveryLit) : Except String VerifiedRecovery := do
   if n = 0 then throw "yields: no step given"
   checkVector "yields" c.yields n
   checkVector "minOverall" #[c.minOverall] 1
-  let y : Fin n → ℚ := fun i => vecEntry c.yields i
+  let y : Fin n → Rat := fun i => vecEntry c.yields i
   let Y := c.minOverall.toRat
   if h : RecoveryCheck y Y then pure ⟨n, y, Y, h⟩
   else
     unless decide (∀ i, 0 ≤ y i ∧ y i ≤ 1) do throw "yields: every yield must be between 0 and 1"
-    let got := Recovery.overall y
+    let got := Recovery.overallQ y
     let ys := c.yields.toList.map RatLit.toRat
     let worst := (List.range ys.length).foldl
       (fun j i => if ys.getD i 0 < ys.getD j 0 then i else j) 0
@@ -117,7 +112,7 @@ open Englib.Run Englib.Cert
 def checkRecovery : KindCheck := .simple fun contents => do
   let V ← verifyRecoveryJson contents
   pure ("recovery-ok",
-    s!"  ({showShort (Recovery.overall V.y * 100)}% over {V.n} steps; ",
+    s!"  ({showShort (Recovery.overallQ V.y * 100)}% over {V.n} steps; ",
     ["each step's yield measured on its own; steps independent",
       "product quality (purity, activity) is another check"])
 

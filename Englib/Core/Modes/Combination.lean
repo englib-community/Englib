@@ -57,6 +57,24 @@ response spectrum, modal combination, SRSS, CQC, correlation coefficient
 
 @[expose] public section
 
+namespace Englib
+
+namespace ModalCombination
+
+/-- A rational lower bound of `√β`, and an upper one (`Nat.sqrt` of `β` scaled). -/
+def sqrtBounds (β : Rat) : Rat × Rat :=
+  let b := β.den * sqrtScale
+  let m := Nat.sqrt (β.num.toNat * β.den * sqrtScale ^ 2)
+  ((m : Rat) / b, ((m + 1 : Nat) : Rat) / b)
+
+/-- The checker's `sqrtBoundsQ` (over `ℚ`, in `Defs`) is `sqrtBounds`. -/
+theorem sqrtBoundsQ_eq (β : Rat) :
+    sqrtBoundsQ β = sqrtBounds β := rfl
+
+end ModalCombination
+
+end Englib
+
 open Finset
 
 namespace Englib

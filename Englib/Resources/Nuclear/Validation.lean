@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Resources.Nuclear.Validation.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Validity
 public import Englib.Resources.Nuclear.CriticalitySafety
 
@@ -53,6 +54,11 @@ namespace Nuclear
 
 /-- Bound of the code error on this benchmark. -/
 def Benchmark.bound (b : Benchmark) : ℚ := |b.calculated - b.measured| + b.uncertainty
+
+/-- The checker's `boundQ` (over `ℚ`, in `Defs`) is `bound`. -/
+theorem Benchmark.boundQ_eq (b : Benchmark) :
+    Benchmark.boundQ b = Benchmark.bound b :=
+  by simp only [Benchmark.boundQ, Benchmark.bound, Rat.abs_eq_abs]
 
 /-- The code error is within the bound if the measurement error is. -/
 theorem Benchmark.error_le (b : Benchmark) {k : ℝ} (h : |(b.measured : ℝ) - k| ≤ b.uncertainty) :

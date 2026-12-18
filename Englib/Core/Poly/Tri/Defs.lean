@@ -44,3 +44,4 @@ def intTri (p : List (List Rat)) (P0 P1 P2 : Rat × Rat) : Rat :=
 end PolyTri
 
 end Englib
+

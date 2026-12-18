@@ -35,14 +35,7 @@ structure Feed (n : Nat) where
   /-- Upper end of the bracket. -/
   hi : Rat
 
-namespace Feed
-
-variable (c : Feed n)
-
-variable {c}
-
-end Feed
-
 end Flash
 
 end Englib
+

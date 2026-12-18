@@ -84,7 +84,8 @@ def energy (E ν s t u : K) : K :=
 
 /-- The checker's `energyQ` (over `ℚ`, in `Defs`) is `energy`. -/
 theorem energyQ_eq (E ν s t u : ℚ) :
-    energyQ E ν s t u = energy E ν s t u := by simp only [energyQ, energy, strainQ_eq]
+    energyQ E ν s t u = energy E ν s t u :=
+  by simp only [energyQ, energy, Englib.Elastic.strainQ_eq]
 
 variable [LinearOrder K] [IsStrictOrderedRing K]
 

@@ -64,6 +64,10 @@ def Check : Prop :=
   c.Sound ∧ c.dose / (1 - c.keepHigh) ≤ c.high ∧
     c.low ≤ c.keepLow * peak c.dose c.keepLow c.after
 
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ c = Check c := by simp only [CheckQ, Check, Englib.Dosing.peakQ_eq]
+
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 end Plan

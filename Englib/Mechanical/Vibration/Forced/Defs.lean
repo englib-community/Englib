@@ -36,14 +36,7 @@ structure HarmonicCert (σ K : Type) where
   /-- Claimed bound on each displacement amplitude. -/
   A : σ → K
 
-namespace HarmonicCert
-
-section Real
-
-end Real
-
-end HarmonicCert
-
 end LinearVibration
 
 end Englib
+

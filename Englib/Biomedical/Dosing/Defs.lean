@@ -50,9 +50,24 @@ instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
 
 end Plan
 
+end Dosing
+
+end Englib
+
+namespace Englib
+
+namespace Dosing
+
 namespace Plan
 
-variable {c : Plan}
+variable (c : Plan)
+
+/-- **Exact check.** Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ : Prop :=
+  c.Sound ∧ c.dose / (1 - c.keepHigh) ≤ c.high ∧
+    c.low ≤ c.keepLow * peakQ c.dose c.keepLow c.after
+
+instance decidableCheckQ : Decidable c.CheckQ := by unfold CheckQ; infer_instance
 
 end Plan
 

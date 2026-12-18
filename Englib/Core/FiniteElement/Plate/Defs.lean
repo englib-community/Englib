@@ -129,14 +129,9 @@ variable {P}
 
 variable (P)
 
-namespace Sol
-
-variable {i j : Nat}
-
-end Sol
-
 end Plate
 
 end Hypercircle2
 
 end Englib
+

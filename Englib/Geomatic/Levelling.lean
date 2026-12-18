@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Levelling.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -61,8 +63,17 @@ variable {n : ℕ} {K : Type} [Field K]
 /-- Sum of the measured height steps `d` around a loop: zero if there were no errors. -/
 def misclosure (d : Fin n → K) : K := ∑ i, d i
 
+/-- The checker's `misclosureQ` (over `ℚ`, in `Defs`) is `misclosure`. -/
+theorem misclosureQ_eq (d : Fin n → ℚ) :
+    misclosureQ d = misclosure d := by simp only [misclosureQ, misclosure, Fin.sum_ofFn]
+
 /-- Step `i` corrected in proportion to the length `l i` of its leg. -/
 def adjusted (d l : Fin n → K) (i : Fin n) : K := d i - misclosure d * l i / ∑ j, l j
+
+/-- The checker's `adjustedQ` (over `ℚ`, in `Defs`) is `adjusted`. -/
+theorem adjustedQ_eq (d l : Fin n → ℚ) (i : Fin n) :
+    adjustedQ d l i = adjusted d l i :=
+  by simp only [adjustedQ, adjusted, Englib.Levelling.misclosureQ_eq, Fin.sum_ofFn]
 
 /-- **After correction, the loop closes exactly.** -/
 theorem adjusted_closes (d l : Fin n → K) (hl : ∑ j, l j ≠ 0) :

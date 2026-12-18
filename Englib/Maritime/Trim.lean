@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Maritime.Trim.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -61,6 +63,10 @@ open Finset
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Trim change `∑ wᵢ dᵢ / MCT` (cm): weights `w` (t), levers `d` (m), `mct` (t·m per cm). -/
 def change {n : ℕ} (w d : Fin n → K) (mct : K) : K := (∑ i, w i * d i) / mct
+
+/-- The checker's `changeQ` (over `ℚ`, in `Defs`) is `change`. -/
+theorem changeQ_eq {n : ℕ} (w d : Fin n → ℚ) (mct : ℚ) :
+    changeQ w d mct = change w d mct := by simp only [changeQ, change, Fin.sum_ofFn]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **No trim change exactly when the moments cancel.** -/

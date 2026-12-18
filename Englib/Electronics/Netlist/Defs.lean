@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 /-!
-# Logic schematics: definitions
+# Logic schematics: one driver per net, no loop without a flip-flop, the truth table holds: definitions
 
 The definitions of `Englib.Electronics.Netlist` (see there for what they mean), without its
 theorems, so that the checker runs them without Mathlib.
@@ -221,3 +221,4 @@ end Circuit
 end Netlist
 
 end Englib
+

@@ -22,14 +22,6 @@ namespace Englib
 
 namespace Quality
 
-section Field
-
-end Field
-
-section Order
-
-end Order
-
 /-- Sampling plan. -/
 structure Plan where
   /-- Size of the sample. -/
@@ -61,3 +53,4 @@ end Plan
 end Quality
 
 end Englib
+

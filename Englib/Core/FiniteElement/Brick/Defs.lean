@@ -166,20 +166,7 @@ structure CellParts (P : Brick) (i j k : Nat) : Prop where
 
 end Brick
 
-namespace Brick
-
-variable (P : Brick)
-
-variable {P}
-
-namespace Sol
-
-variable {i j k : Nat}
-
-end Sol
-
-end Brick
-
 end Hypercircle3
 
 end Englib
+

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Elementary.Factorial.Defs
 public import Englib.Core.FiniteElement.Tri.Defs
 
 /-!
@@ -153,6 +154,33 @@ def corners : List (Rat × Rat) := (List.range M.n).flatMap fun k => [0, 1, 2].m
 def hangFast : Bool :=
   hangSweep (M.edgeSides.mergeSort fun s t => decide (sideLo s ≤ sideLo t))
     (M.corners.mergeSort fun Z W => decide (Z.1 ≤ W.1))
+
+end Mesh
+
+end HyperTri
+
+end Englib
+
+namespace Englib
+
+namespace HyperTri
+
+namespace Mesh
+
+variable (M : Mesh)
+
+/-- A grid step for the mesh: the average size of the boxes around the triangles, rounded up
+to a short fraction (any step above 0 gives the same claim; this one only keeps the work small:
+a few cells per triangle, a few triangles per cell). `1` for a mesh of points.
+Over `Rat`, the model's `gridStep` (`gridStepQ_eq`). -/
+def gridStepQ : Rat :=
+  let s := (List.ofFn fun (j : Fin M.n) => (fun k : Nat => (M.maxX k - M.minX k +
+      (M.maxY k - M.minY k))) j).sum
+  if 0 < s then upBits (s / (2 * M.n)) else 1
+
+/-- The overlap check as checkers run it: `sepGrid` with step `gridStep`.
+Over `Rat`, the model's `sepFast` (`sepFastQ_eq`). -/
+def sepFastQ : Bool := M.sepGrid M.gridStepQ
 
 end Mesh
 

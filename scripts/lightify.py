@@ -112,8 +112,8 @@ def first_code(chunk: list[str]) -> str | None:
             continue
         if not s or s.startswith("--") or (s.startswith("@[") and s.endswith("]")):
             continue
-        if s.startswith("set_option ") and s.endswith(" in"):   # an option for what follows
-            continue
+        if s.startswith(("set_option ", "omit ", "include ")) and s.endswith(" in"):
+            continue   # an option or variables for what follows
         return line
     return None
 
@@ -604,7 +604,8 @@ ANZSRC 2020 `{field.group(1)}`
                 c = [re.sub(rf"(?<![\w.]){re.escape(v)}(?![\w'])", "Rat", x) for x in c]
             if c and c[0].strip() == "variable":
                 c = [""]
-        if i in generic:
+        if i in generic:   # a copy needs no `omit [Class K] in`: it has no type variable
+            c = [x for x in c if not re.match(r"^omit\b.*\bin\s*$", x)]
             kvar = generic[i][1]
             if kvar:
                 c = [re.sub(rf"(?<![\w.]){re.escape(kvar)}(?![\w])", "Rat", x) for x in c]
@@ -666,9 +667,11 @@ ANZSRC 2020 `{field.group(1)}`
                              lambda i: (i in in_defs) or (kinds[i] in ("struct", "blank")
                                                           and i not in struct_off))
         dpath.write_text(text, encoding="utf-8")
-        ok, errs = build(defs_mod)
+        ok, errs = build_wrapped(defs_mod, dpath)
         if ok:
             break
+        if os.environ.get("LIGHTIFY_DEBUG"):
+            Path(os.environ["LIGHTIFY_DEBUG"] + ".defs0").write_text(text, encoding="utf-8")
         mine = [(ln, msg) for f, ln, msg in errs if Path(f) == dpath.relative_to(ROOT)]
         if not mine:
             print(f"  {mod}: Defs failed without a located error")
@@ -728,7 +731,7 @@ ANZSRC 2020 `{field.group(1)}`
         text, owner = model_text(model_header, chunks, in_defs, generic, moved_generic, names,
                                  variant, imported, scopes)
         src.write_text(text, encoding="utf-8")
-        ok, errs = build(mod)
+        ok, errs = build_wrapped(mod, src)
         if ok:
             break
         bumped = False
@@ -793,6 +796,16 @@ def proof_list(rw: list[str], name: str, args: str, local: list[str] | None = No
     out.append(f"by fun_induction {name}{args} <;> simp only [{', '.join(rw)}, *]")
     out.append(f"by fun_induction {name}{args} <;> simp_all [{', '.join(rw)}]")
     return out
+
+
+def build_wrapped(mod: str, path: Path):
+    """`build(mod)`; when the only errors are lines over 100 characters, wrap `path` and build
+    again."""
+    ok, errs = build(mod)
+    if not ok and errs and all("character limit" in m for _, _, m in errs):
+        wrap_files(path)
+        ok, errs = build(mod)
+    return ok, errs
 
 
 def wrap_files(*paths: Path) -> None:
@@ -1191,7 +1204,7 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
         cur = [open_fix.get(i, c) for i, c in enumerate(chunks)]
         text, owner = render(new_header, cur, keep)
         src.write_text(text, encoding="utf-8")
-        ok, errs = build(cert)
+        ok, errs = build_wrapped(cert, src)
         if ok:
             break
         mine = [(ln, msg) for f, ln, msg in errs if Path(f) == src.relative_to(ROOT)]

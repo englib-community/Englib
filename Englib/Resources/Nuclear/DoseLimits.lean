@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Resources.Nuclear.DoseLimits.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Englib.Core.Compliance
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -202,6 +203,11 @@ theorem DoseRegulation.anyDay_stricter (R : DoseRegulation) :
 def MonthsOK (n : ℕ) (r : Reading) (limit : ℚ) (l : List ℚ) : Prop :=
   0 ≤ limit ∧ ∀ k < l.length, ∑ j ∈ Finset.range (r.span n), monthly l (k + j) ≤ limit
 
+/-- The checker's `MonthsOKQ` (over `ℚ`, in `Defs`) is `MonthsOK`. -/
+theorem MonthsOKQ_eq (n : ℕ) (r : Reading) (limit : ℚ) (l : List ℚ) :
+    MonthsOKQ n r limit l = MonthsOK n r limit l :=
+  by simp only [MonthsOKQ, MonthsOK, Fin.sum_ofFn, Finset.sum_range]
+
 instance (n : ℕ) (r : Reading) (limit : ℚ) (l : List ℚ) : Decidable (MonthsOK n r limit l) := by
   unfold MonthsOK; infer_instance
 
@@ -226,6 +232,11 @@ def Totals.Bounds (T : Totals) (w : Worker Area) : Prop :=
 def Totals.Within (T : Totals) (n : ℕ) (r : Reading) (L : DoseLimits) : Prop :=
   MonthsOK n r L.wholeBody T.wholeBody ∧ MonthsOK n r L.skinExtremities T.skin ∧
   MonthsOK n r L.skinExtremities T.extremities ∧ MonthsOK n r L.lens T.lens
+
+/-- The checker's `WithinQ` (over `ℚ`, in `Defs`) is `Within`. -/
+theorem Totals.WithinQ_eq (T : Totals) (n : ℕ) (r : Reading) (L : DoseLimits) :
+    Totals.WithinQ T n r L = Totals.Within T n r L :=
+  by simp only [Totals.WithinQ, Totals.Within, Englib.Nuclear.MonthsOKQ_eq]
 
 instance (T : Totals) (n : ℕ) (r : Reading) (L : DoseLimits) : Decidable (T.Within n r L) := by
   unfold Totals.Within; infer_instance

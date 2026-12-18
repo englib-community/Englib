@@ -22,10 +22,6 @@ namespace Englib
 
 namespace Combustion
 
-/-- Moles of O₂ to burn one mole of `CₓHᵧO_z` completely.
-Over `Rat`, the model's `oxygen` (`oxygenQ_eq`). -/
-def oxygenQ (x y z : Rat) : Rat := x + y / 4 - z / 2
-
 /-- Flue gas, moles per mole of fuel. -/
 structure Flue (K : Type) where
   /-- Carbon dioxide. -/
@@ -36,6 +32,18 @@ structure Flue (K : Type) where
   o2 : K
   /-- Nitrogen. -/
   n2 : K
+
+end Combustion
+
+end Englib
+
+namespace Englib
+
+namespace Combustion
+
+/-- Moles of O₂ to burn one mole of `CₓHᵧO_z` completely.
+Over `Rat`, the model's `oxygen` (`oxygenQ_eq`). -/
+def oxygenQ (x y z : Rat) : Rat := x + y / 4 - z / 2
 
 /-- Flue gas with `n` times the air needed and `r` moles of N₂ per mole of O₂ in the air.
 Over `Rat`, the model's `flue` (`flueQ_eq`). -/

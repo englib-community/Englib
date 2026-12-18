@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Uncertainty.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Englib.Core.Elementary.RatAbs
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -112,12 +114,25 @@ variable {n : ℕ} (c : Stack n)
 /-- Nominal sum. -/
 def middle : ℚ := ∑ i, c.weight i * c.nominal i
 
+/-- The checker's `middleQ` (over `ℚ`, in `Defs`) is `middle`. -/
+theorem middleQ_eq :
+    middleQ c = middle c := by simp only [middleQ, middle, Fin.sum_ofFn]
+
 /-- Worst error of the sum. -/
 def worst : ℚ := ∑ i, |c.weight i| * c.tolerance i
+
+/-- The checker's `worstQ` (over `ℚ`, in `Defs`) is `worst`. -/
+theorem worstQ_eq :
+    worstQ c = worst c := by simp only [worstQ, worst, Fin.sum_ofFn, Rat.abs_eq_abs]
 
 /-- **Exact check.** -/
 def Check : Prop :=
   (∀ i, 0 ≤ c.tolerance i) ∧ c.low ≤ c.middle - c.worst ∧ c.middle + c.worst ≤ c.high
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ c = Check c := by
+  simp only [CheckQ, Check, Englib.Uncertainty.Stack.middleQ_eq, Englib.Uncertainty.Stack.worstQ_eq]
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 

@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Mechanical.Thermal.Rankine.Defs
 public import Englib.Core.Water.Entropy
 
 /-!
@@ -68,22 +69,6 @@ namespace Rankine
 
 open IF97 SteamBalance
 
-/-- A steam cycle: boiler pressure (MPa), steam temperature, condenser temperature and feed
-temperature after the pump (K), dryness at the turbine outlet, flow (kg/s). -/
-structure Cycle where
-  /-- Boiler pressure, MPa. -/
-  pressure : ℚ
-  /-- Steam temperature at the turbine inlet, K. -/
-  steamTemperature : ℚ
-  /-- Condenser temperature, K (on the saturation line). -/
-  condenserTemperature : ℚ
-  /-- Dryness at the turbine outlet (share of steam by mass). -/
-  dryness : ℚ
-  /-- Feed water temperature after the pump, K. -/
-  feedTemperature : ℚ
-  /-- Water flow, kg/s. -/
-  flow : ℚ
-
 namespace Cycle
 
 variable (C : Cycle)
@@ -91,20 +76,11 @@ variable (C : Cycle)
 /-- Enthalpy of the boiling water leaving the condenser, kJ/kg. -/
 noncomputable def hCond : ℝ := wetEnthalpy C.condenserTemperature 0
 
-/-- Enthalpy of the feed water after the pump (region 1), kJ/kg. -/
-def hFeed : ℚ := rawEnthalpy1 C.pressure C.feedTemperature
-
-/-- Enthalpy of the steam at the turbine inlet (region 2), kJ/kg. -/
-def hSteam : ℚ := rawEnthalpy2 C.pressure C.steamTemperature
-
 /-- Enthalpy of the wet steam at the turbine outlet, kJ/kg. -/
 noncomputable def hOut : ℝ := wetEnthalpy C.condenserTemperature C.dryness
 
 /-- Power taken by the pump, kW. -/
 noncomputable def pumpPower : ℝ := C.flow * (C.hFeed - C.hCond)
-
-/-- Heat power given to the water in the boiler, kW. -/
-def heatIn : ℚ := C.flow * (C.hSteam - C.hFeed)
 
 /-- Power given by the turbine, kW. -/
 noncomputable def turbinePower : ℝ := C.flow * (C.hSteam - C.hOut)
@@ -121,16 +97,16 @@ theorem energy : C.netPower = C.heatIn - C.heatOut := by
   push_cast
   ring
 
-/-- The turbine of the cycle (its power is not used here). -/
-def turbine : WetTurbine :=
-  ⟨C.pressure, C.steamTemperature, C.condenserTemperature, C.dryness, C.flow, 0⟩
-
 /-- A lower bound of the net power per unit of flow, from the bounds of the wet enthalpies
 (hints `pc`, `w` of `Wet.Box`). -/
 def netLo (pc w : ℚ) : ℚ :=
   C.hSteam - C.hFeed -
     (Wet.center C.condenserTemperature C.dryness pc + Wet.err C.condenserTemperature C.dryness pc w)
     + (Wet.center C.condenserTemperature 0 pc - Wet.err C.condenserTemperature 0 pc w)
+
+/-- The checker's `netLoQ` (over `ℚ`, in `Defs`) is `netLo`. -/
+theorem netLoQ_eq (pc w : ℚ) :
+    netLoQ C pc w = netLo C pc w := by simp only [netLoQ, netLo, Englib.IF97.Wet.errQ_eq]
 
 /-- **Exact test.** The hints: `bs` and `bf` for the steam and feed water (`Core.Water`), `lo`,
 `hi`, `pc`, `w` for the wet steam (`Wet.Box`), `ki`, `k1`, `k2` for the logarithms, `n` terms of
@@ -144,6 +120,22 @@ def Check (bs bf lo hi pc w : ℚ) (ki k1 k2 : ℤ) (n : ℕ) (minPower minEffic
     0 < C.hSteam - C.hFeed ∧ C.turbine.SecondLaw lo hi pc w ki k1 k2 n ∧
     Wet.entropyHi C.condenserTemperature 0 pc w k1 n ≤ rawEntropy1 C.pressure C.feedTemperature ∧
     minPower ≤ C.flow * C.netLo pc w ∧ minEfficiency * (C.hSteam - C.hFeed) ≤ C.netLo pc w
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq (bs bf lo hi pc w : ℚ) (ki k1 k2 : ℤ) (n : ℕ) (minPower minEfficiency : ℚ) :
+    CheckQ C bs bf lo hi pc w ki k1 k2 n minPower minEfficiency =
+      Check C bs bf lo hi pc w ki k1 k2 n minPower minEfficiency := by
+  simp only [CheckQ, Check,
+      (by ext; simp only [Englib.Rankine.Cycle.netLoQ_eq] : @Englib.Rankine.Cycle.netLoQ =
+        @Englib.Rankine.Cycle.netLo), (by ext; simp only [Englib.IF97.Wet.entropyHiQ_eq] :
+        @Englib.IF97.Wet.entropyHiQ = @Englib.IF97.Wet.entropyHi), (by ext; simp only
+        [Englib.SteamBalance.Turbine.SecondLawQ_eq] : @Englib.SteamBalance.Turbine.SecondLawQ =
+        @Englib.SteamBalance.Turbine.SecondLaw), (by ext; simp only
+        [Englib.SteamBalance.WetTurbine.SecondLawQ_eq] : @Englib.SteamBalance.WetTurbine.SecondLawQ
+        = @Englib.SteamBalance.WetTurbine.SecondLaw)]
 
 instance (bs bf lo hi pc w : ℚ) (ki k1 k2 : ℤ) (n : ℕ) (minPower minEfficiency : ℚ) :
     Decidable (C.Check bs bf lo hi pc w ki k1 k2 n minPower minEfficiency) := by

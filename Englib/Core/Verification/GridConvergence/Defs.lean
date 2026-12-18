@@ -75,3 +75,23 @@ end GridConvergence
 end Verification
 
 end Englib
+
+namespace Englib
+
+namespace Verification
+
+namespace GridConvergence
+
+/-- The check with two meshes: `r > 1`, `p_f ≥ 1`, `U ≥ 0` and `3 |f₂ − f₁| ≤ U (r ^ p_f − 1)`.
+Over `Rat`, the model's `TwoCheck` (`TwoCheckQ_eq`). -/
+def TwoCheckQ (r : Rat) (pf : Nat) (f₁ f₂ U : Rat) : Prop :=
+  1 < r ∧ 0 < pf ∧ 0 ≤ U ∧ fsOther * (f₂ - f₁).abs ≤ U * (r ^ pf - 1)
+
+instance (r : Rat) (pf : Nat) (f₁ f₂ U : Rat) : Decidable (TwoCheckQ r pf f₁ f₂ U) := by
+  unfold TwoCheckQ; infer_instance
+
+end GridConvergence
+
+end Verification
+
+end Englib

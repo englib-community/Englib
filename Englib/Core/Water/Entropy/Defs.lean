@@ -40,7 +40,37 @@ def coeffsS2 (T : Rat) : List (Rat × Nat) :=
 /-- Entropy of liquid water at a rational point: exact. -/
 def rawEntropy1 (p T : Rat) : Rat := polyEvalQ (coeffsS1 T) (71 / 10 - p / (1653 / 100))
 
+end IF97
+
+end Englib
+
+namespace Englib
+
+namespace IF97
+
+/-- Lower bound of the steam entropy, with `k` and `n` for `Core.Elementary.Log`.
+Over `Rat`, the model's `entropy2Lo` (`entropy2LoQ_eq`). -/
+def entropy2LoQ (p T : Rat) (k : Int) (n : Nat) : Rat :=
+  polyEvalQ (coeffsS2 T) p - gasConstant * LogBounds.hiQ p k n
+
+/-- Upper bound of the steam entropy. Over `Rat`, the model's `entropy2Hi` (`entropy2HiQ_eq`). -/
+def entropy2HiQ (p T : Rat) (k : Int) (n : Nat) : Rat :=
+  polyEvalQ (coeffsS2 T) p - gasConstant * LogBounds.loQ p k n
+
 namespace Wet
+
+/-- Lower bound of the wet steam entropy, given the bounds of `Box` and the logarithm hints `k1`
+(for `pc - w`) and `k2` (for `pc + w`). Over `Rat`, the model's `entropyLo` (`entropyLoQ_eq`). -/
+def entropyLoQ (T x pc w : Rat) (k2 : Int) (n : Nat) : Rat :=
+  (1 - x) * (polyEvalQ (coeffsS1 T) (a1 pc) - polyLipQ (coeffsS1 T) ((a1 pc).abs + w1 w) * w1 w) +
+    x * (polyEvalQ (coeffsS2 T) pc - polyLipQ (coeffsS2 T) ((pc).abs + w) * w -
+      gasConstant * LogBounds.hiQ (pc + w) k2 n)
+
+/-- Upper bound of the wet steam entropy. Over `Rat`, the model's `entropyHi` (`entropyHiQ_eq`). -/
+def entropyHiQ (T x pc w : Rat) (k1 : Int) (n : Nat) : Rat :=
+  (1 - x) * (polyEvalQ (coeffsS1 T) (a1 pc) + polyLipQ (coeffsS1 T) ((a1 pc).abs + w1 w) * w1 w) +
+    x * (polyEvalQ (coeffsS2 T) pc + polyLipQ (coeffsS2 T) ((pc).abs + w) * w -
+      gasConstant * LogBounds.loQ (pc - w) k1 n)
 
 end Wet
 
@@ -49,6 +79,21 @@ end IF97
 namespace SteamBalance
 
 open IF97
+
+/-- **Second law for a dry turbine**, exact check: the outlet entropy (lower bound) is at least the
+inlet entropy (upper bound). `k` are the hints of `Core.Elementary.Log`, `n` the number of terms.
+Over `Rat`, the model's `SecondLaw` (`SecondLawQ_eq`). -/
+def Turbine.SecondLawQ (U : Turbine) (ki ko : Int) (n : Nat) : Prop :=
+  LogBounds.OkQ U.inPressure ki ∧ LogBounds.OkQ U.outPressure ko ∧
+    entropy2HiQ U.inPressure U.inTemperature ki n ≤ entropy2LoQ U.outPressure U.outTemperature ko n
+
+/-- **Second law for a turbine with a wet outlet**, exact check.
+Over `Rat`, the model's `SecondLaw` (`SecondLawQ_eq`). -/
+def WetTurbine.SecondLawQ (U : WetTurbine) (lo hi pc w : Rat) (ki k1 k2 : Int) (n : Nat) : Prop :=
+  Wet.Box U.outTemperature U.outDryness lo hi pc w ∧ LogBounds.OkQ U.inPressure ki ∧
+    LogBounds.OkQ (pc - w) k1 ∧ LogBounds.OkQ (pc + w) k2 ∧
+    entropy2HiQ U.inPressure U.inTemperature ki n ≤
+      Wet.entropyLoQ U.outTemperature U.outDryness pc w k2 n
 
 end SteamBalance
 

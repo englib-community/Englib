@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Environmental.Runoff
+public import Englib.Environmental.Runoff.Defs
 
 /-!
 # Runoff certificates (JSON)
@@ -55,18 +55,18 @@ structure RunoffLit where
 /-- A verified runoff certificate. -/
 structure VerifiedRunoff where
   /-- Number of surfaces. -/
-  n : ℕ
+  n : Nat
   /-- Coefficients. -/
-  C : Fin n → ℚ
+  C : Fin n → Rat
   /-- Areas. -/
-  A : Fin n → ℚ
+  A : Fin n → Rat
   /-- Limit. -/
-  limit : ℚ
+  limit : Rat
   /-- **Proof** of the check. -/
-  ok : (∀ j, 0 ≤ A j) ∧ 0 < ∑ j, A j ∧ Runoff.composite C A ≤ limit
+  ok : (∀ j, 0 ≤ A j) ∧ 0 < (List.ofFn fun j => A j).sum ∧ Runoff.compositeQ C A ≤ limit
 
 /-- **The composite coefficient is at most the limit.** -/
-theorem VerifiedRunoff.within (V : VerifiedRunoff) : Runoff.composite V.C V.A ≤ V.limit :=
+theorem VerifiedRunoff.within (V : VerifiedRunoff) : Runoff.compositeQ V.C V.A ≤ V.limit :=
   V.ok.2.2
 
 /-- Validate a raw `runoff` certificate. -/
@@ -77,17 +77,18 @@ def verifyRunoff (c : RunoffLit) : Except String VerifiedRunoff := do
   checkVector "coefficient" c.coefficient n
   checkVector "area" c.area n
   checkVector "limit" #[c.limit] 1
-  let C : Fin n → ℚ := fun i => vecEntry c.coefficient i
-  let A : Fin n → ℚ := fun i => vecEntry c.area i
+  let C : Fin n → Rat := fun i => vecEntry c.coefficient i
+  let A : Fin n → Rat := fun i => vecEntry c.area i
   let L := c.limit.toRat
-  if h : (∀ j, 0 ≤ A j) ∧ 0 < ∑ j, A j ∧ Runoff.composite C A ≤ L then pure ⟨n, C, A, L, h⟩
+  if h : (∀ j, 0 ≤ A j) ∧ 0 < (List.ofFn fun j => A j).sum ∧
+    Runoff.compositeQ C A ≤ L then pure ⟨n, C, A, L, h⟩
   else
-    unless decide ((∀ j, 0 ≤ A j) ∧ 0 < ∑ j, A j) do
+    unless decide ((∀ j, 0 ≤ A j) ∧ 0 < (List.ofFn fun j => A j).sum) do
       throw "area: must not be negative, and the total must be positive"
     -- advice on the area of each surface (the coefficients are set by the kind of surface)
     let xs := (List.finRange n).toArray.map fun i => (s!"area of surface {i.val}", A i)
-    let f (ys : Array ℚ) := Runoff.composite C (fun i => ys.getD i.val 0)
-    throw s!"the composite coefficient is {showDecUp (Runoff.composite C A) 3}, above the \
+    let f (ys : Array Rat) := Runoff.compositeQ C (fun i => ys.getD i.val 0)
+    throw s!"the composite coefficient is {showDecUp (Runoff.compositeQ C A) 3}, above the \
       limit {showDec L 3}.{adviseFail f xs L true}"
 
 /-- Parse a JSON string and `verifyRunoff` it. -/

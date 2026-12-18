@@ -29,3 +29,4 @@ def voc (Voc β Tref T : Rat) : Rat := Voc * (1 + β * (T - Tref))
 end Photovoltaic
 
 end Englib
+

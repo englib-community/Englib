@@ -5,6 +5,9 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.MatQ.Defs
+public import Englib.Core.Dynamics.Lyapunov.Continuous.Defs
+public import Englib.Core.Dynamics.StateSpace.Defs
 public import Englib.Core.Dynamics.Lyapunov.SOS.Defs
 
 /-!
@@ -31,10 +34,5 @@ end MvPoly
 
 open MvPoly
 
-namespace LinearizingFeedback
-
-variable {c}
-
-end LinearizingFeedback
-
 end Englib
+

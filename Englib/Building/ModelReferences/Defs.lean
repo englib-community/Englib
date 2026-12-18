@@ -89,3 +89,34 @@ end Model
 end ModelRefs
 
 end Englib
+
+namespace Englib
+
+namespace ModelRefs
+
+namespace Model
+
+variable (M : Model)
+
+/-- Elements `a` and `b` touch (their boxes share a point), when both boxes are given.
+Over `Rat`, the model's `touch` (`touchQ_eq`). -/
+def touchQ (a b : Nat) : Bool :=
+  match M.box a, M.box b with
+  | some x, some y => decide (Clash.OverlapQ x y)
+  | _, _ => true
+
+/-- The position check: every box is well formed; every element touches its host and each of
+its supports, when their boxes are given. Over `Rat`, the model's `placeOk` (`placeOkQ_eq`). -/
+def placeOkQ : Bool :=
+  (List.range M.n).all fun k =>
+    M.boxOk k && (match M.host k with
+      | some h => M.touchQ k h
+      | none => true) && (M.sup k).all (M.touchQ k)
+
+variable {M}
+
+end Model
+
+end ModelRefs
+
+end Englib

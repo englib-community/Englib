@@ -70,7 +70,7 @@ def flue (x y z n r : K) : Flue K :=
 
 /-- The checker's `flueQ` (over `ℚ`, in `Defs`) is `flue`. -/
 theorem flueQ_eq (x y z n r : ℚ) :
-    flueQ x y z n r = flue x y z n r := by simp only [flueQ, flue, oxygenQ_eq]
+    flueQ x y z n r = flue x y z n r := by simp only [flueQ, flue, Englib.Combustion.oxygenQ_eq]
 
 /-- Oxygen atoms: in the fuel and the air = in the flue gas. -/
 theorem oxygen_balance (x y z n r : K) :

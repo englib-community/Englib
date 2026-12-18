@@ -111,3 +111,50 @@ end WetTurbine
 end SteamBalance
 
 end Englib
+
+namespace Englib
+
+namespace SteamBalance
+
+open IF97
+
+namespace Boiler
+
+variable (B : Boiler)
+
+/-- **Exact check**, with a relative tolerance `tol`. `bf` and `bs` are the hints of `Core.Water`:
+`bf ^ 4` at most the feed pressure, `bs ^ 4` at least the steam pressure.
+Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ (bf bs tol : Rat) : Prop :=
+  Liquid.Check B.feedPressure B.feedTemperature bf ∧
+    Steam.Check B.steamPressure B.steamTemperature bs ∧ 0 < B.gain ∧ 0 < B.heat ∧
+    0 ≤ tol ∧ (B.flow * B.gain - B.heat).abs ≤ tol * B.heat
+
+instance decidableCheckQ (bf bs tol : Rat) : Decidable (B.CheckQ bf bs tol) := by
+  unfold CheckQ; infer_instance
+
+variable {B} {bf bs tol : Rat}
+
+end Boiler
+
+namespace Turbine
+
+variable (U : Turbine)
+
+/-- **Exact check**: both ends are steam of region 2, the pressure falls, and the power matches.
+Over `Rat`, the model's `Check` (`CheckQ_eq`). -/
+def CheckQ (bi bo tol : Rat) : Prop :=
+  Steam.Check U.inPressure U.inTemperature bi ∧ Steam.Check U.outPressure U.outTemperature bo ∧
+    U.outPressure < U.inPressure ∧ 0 ≤ U.flow ∧ 0 ≤ tol ∧
+    (U.flow * U.drop - U.power).abs ≤ tol * U.power
+
+instance decidableCheckQ (bi bo tol : Rat) : Decidable (U.CheckQ bi bo tol) := by
+  unfold CheckQ; infer_instance
+
+variable {U} {bi bo tol : Rat}
+
+end Turbine
+
+end SteamBalance
+
+end Englib

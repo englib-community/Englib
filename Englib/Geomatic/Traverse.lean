@@ -5,6 +5,8 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Geomatic.Traverse.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -64,6 +66,10 @@ omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- Legs after the Bowditch correction: `dᵢ − (∑ d) lᵢ / ∑ l`. -/
 def corrected {n : ℕ} (d l : Fin n → K) : Fin n → K :=
   fun i => d i - (∑ j, d j) * l i / ∑ j, l j
+
+/-- The checker's `correctedQ` (over `ℚ`, in `Defs`) is `corrected`. -/
+theorem correctedQ_eq {n : ℕ} (d l : Fin n → ℚ) (a0 : Fin n) :
+    correctedQ d l a0 = corrected d l a0 := by simp only [correctedQ, corrected, Fin.sum_ofFn]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 /-- **The corrected legs sum to zero.** -/

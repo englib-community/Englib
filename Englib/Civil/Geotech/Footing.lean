@@ -56,6 +56,25 @@ ANZSRC 2020 `400502`
 
 @[expose] public section
 
+namespace Englib
+
+namespace Geotech
+
+namespace Footing
+
+variable {n : Nat} (f : Footing n)
+
+/-- Largest pressure. -/
+def top : Rat := peakQ f.load f.moment f.area f.width
+
+variable {f}
+
+end Footing
+
+end Geotech
+
+end Englib
+
 open Finset
 
 namespace Englib

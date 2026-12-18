@@ -103,3 +103,4 @@ def checkB (N : Net n) (s t : Fin n) (W : Witness n) : Bool :=
 variable {N : Net n} {s t : Fin n} {W : Witness n}
 
 end Englib.SinglePoints
+

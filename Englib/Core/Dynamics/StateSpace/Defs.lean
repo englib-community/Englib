@@ -5,14 +5,11 @@ Authors: Luca Dall'Olio
 -/
 module
 
-public import Init
-
 /-!
-# Discrete linear time-invariant systems: definitions
+# Linear time-invariant state-space models: definitions
 
-The system of `Englib.Core.Dynamics.StateSpace` over `Rat`, with `n` states, `m` inputs and `p`
-outputs, without Mathlib, so that checkers can hold it. `DLTIQ.toDLTI` (in
-`Englib.Core.Dynamics.StateSpace`) is the same system as a `StateSpace.DLTI ℚ n m p`.
+The definitions of `Englib.Core.Dynamics.StateSpace` (see there for what they mean), without its
+theorems, so that the checker runs them without Mathlib.
 -/
 
 @[expose] public section
@@ -32,3 +29,4 @@ structure DLTIQ (n m p : Nat) where
   D : Fin p → Fin m → Rat
 
 end Englib
+

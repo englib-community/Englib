@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Practice.Availability.Defs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -66,6 +67,10 @@ open Finset
 /-- **Availability of a chain of groups** that must all work. -/
 def system {n : ℕ} (a : Fin n → ℚ) (c : Fin n → ℕ) : ℚ := ∏ i, group (a i) (c i)
 
+/-- The checker's `systemQ` (over `ℚ`, in `Defs`) is `system`. -/
+theorem systemQ_eq {n : ℕ} (a : Fin n → ℚ) (c : Fin n → ℕ) :
+    systemQ a c = system a c := by simp only [systemQ, system, Fin.prod_ofFn]
+
 /-- A part's availability is between 0 and 1 (for `MTBF > 0`, `MTTR ≥ 0`). -/
 theorem unit_le_one {mtbf mttr : ℚ} (hb : 0 < mtbf) (hr : 0 ≤ mttr) :
     0 ≤ unit mtbf mttr ∧ unit mtbf mttr ≤ 1 := by
@@ -94,6 +99,11 @@ theorem group_mono {a : ℚ} (h0 : 0 ≤ a) (h1 : a ≤ 1) (c : ℕ) : group a c
 availability is at least `target`. -/
 def Check {n : ℕ} (mtbf mttr : Fin n → ℚ) (c : Fin n → ℕ) (target : ℚ) : Prop :=
   (∀ i, 0 < mtbf i ∧ 0 ≤ mttr i) ∧ target ≤ system (fun i => unit (mtbf i) (mttr i)) c
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq {n : ℕ} (mtbf mttr : Fin n → ℚ) (c : Fin n → ℕ) (target : ℚ) :
+    CheckQ mtbf mttr c target = Check mtbf mttr c target :=
+  by simp only [CheckQ, Check, Englib.Availability.systemQ_eq]
 
 instance {n : ℕ} (mtbf mttr : Fin n → ℚ) (c : Fin n → ℕ) (target : ℚ) :
     Decidable (Check mtbf mttr c target) := by

@@ -70,6 +70,7 @@
 | `Cert.Biomedical.Dilution` | [`"dye-dilution"`](../kinds/dye-dilution.md) |
 | `Cert.Biomedical.DoseAccumulation.Meaning` | Repeated dosing certificates: what a verified one means |
 | `Cert.Biomedical.DoseAccumulation` | [`"dose-accumulation"`](../kinds/dose-accumulation.md) |
+| `Cert.Biomedical.Dosing.Meaning` | Dosing certificates: what a verified one means |
 | `Cert.Biomedical.Dosing` | [`"dosing"`](../kinds/dosing.md) |
 | `Cert.Biomedical.Echo` | [`"ultrasound-echo"`](../kinds/ultrasound-echo.md) |
 | `Cert.Biomedical.HeartRateRange.Meaning` | Heart rate range certificates: what a verified one means |
@@ -95,10 +96,12 @@
 | `Cert.Building.EarnedValue` | [`"earned-value"`](../kinds/earned-value.md) |
 | `Cert.Building.Egress.Meaning` | Egress width certificates: what a verified one means |
 | `Cert.Building.Egress` | [`"egress-width"`](../kinds/egress-width.md) |
+| `Cert.Building.HeatLoss.Meaning` | Heat loss certificates: what a verified one means |
 | `Cert.Building.HeatLoss` | [`"heat-loss"`](../kinds/heat-loss.md) |
 | `Cert.Building.HotWater.Meaning` | Hot water energy certificates: what a verified one means |
 | `Cert.Building.HotWater` | [`"hot-water"`](../kinds/hot-water.md) |
 | `Cert.Building.LightingCount` | [`"lighting-count"`](../kinds/lighting-count.md) |
+| `Cert.Building.ModelReferences.Meaning` | Model-references certificates: what a verified one means |
 | `Cert.Building.ModelReferences` | [`"model-references"`](../kinds/model-references.md) |
 | `Cert.Building.Quantities` | [`"bill"`](../kinds/bill.md) |
 | `Cert.Building.RainHarvest.Meaning` | Rainwater harvesting certificates: what a verified one means |
@@ -116,6 +119,7 @@
 | `Cert.Chemical.CombustionAir.Meaning` | Combustion air certificates: what a verified one means |
 | `Cert.Chemical.CombustionAir` | [`"combustion-air"`](../kinds/combustion-air.md) |
 | `Cert.Chemical.Distillation` | [`"column"`](../kinds/column.md) |
+| `Cert.Chemical.Equilibrium.Meaning` | Equilibrium certificates: what a verified one means |
 | `Cert.Chemical.Equilibrium` | [`"chemical-equilibrium"`](../kinds/chemical-equilibrium.md) |
 | `Cert.Chemical.FlameTemperature` | [`"flame-temperature"`](../kinds/flame-temperature.md) |
 | `Cert.Chemical.Flash` | [`"flash"`](../kinds/flash.md) |
@@ -157,6 +161,7 @@
 | `Cert.Communications.DiffusionTime` | [`"diffusion-time"`](../kinds/diffusion-time.md) |
 | `Cert.Communications.Eirp.Meaning` | EIRP limit certificates: what a verified one means |
 | `Cert.Communications.Eirp` | [`"eirp-limit"`](../kinds/eirp-limit.md) |
+| `Cert.Communications.ErlangB.Meaning` | Erlang certificates: what a verified one means |
 | `Cert.Communications.ErlangB` | [`"erlang"`](../kinds/erlang.md) |
 | `Cert.Communications.FarField.Meaning` | Far-field distance certificates: what a verified one means |
 | `Cert.Communications.FarField` | [`"far-field"`](../kinds/far-field.md) |
@@ -222,6 +227,7 @@
 | `Cert.Core.Equations.Root` | [`"root"`](../kinds/root.md) |
 | `Cert.Core.Equations.Systems.Meaning` | Certificates: systems of equations with one solution in a box: what a verified one means |
 | `Cert.Core.Equations.Systems` | [`"equations"`](../kinds/equations.md) |
+| `Cert.Core.FiniteElement.BarError.Meaning` | Certificates: the error of a finite element solution on a bar: what a verified one means |
 | `Cert.Core.FiniteElement.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
 | `Cert.Core.FiniteElement.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
 | `Cert.Core.FiniteElement.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
@@ -341,6 +347,7 @@
 | `Cert.EnvironmentalBiotech.Biogas` | [`"biogas"`](../kinds/biogas.md) |
 | `Cert.EnvironmentalBiotech.Bioremediation.Meaning` | Remediation certificates: what a verified one means |
 | `Cert.EnvironmentalBiotech.Bioremediation` | [`"remediation"`](../kinds/remediation.md) |
+| `Cert.EnvironmentalBiotech.ChemostatBiomass.Meaning` | Chemostat biomass certificates: what a verified one means |
 | `Cert.EnvironmentalBiotech.ChemostatBiomass` | [`"chemostat-biomass"`](../kinds/chemostat-biomass.md) |
 | `Cert.EnvironmentalBiotech.Compost` | [`"compost"`](../kinds/compost.md) |
 | `Cert.EnvironmentalBiotech.Detection.Meaning` | Detection limit certificates: what a verified one means |
@@ -362,6 +369,7 @@
 | `Cert.EnvironmentalBiotech.Wetland.Meaning` | Treatment wetland certificates: what a verified one means |
 | `Cert.EnvironmentalBiotech.Wetland` | [`"wetland-outflow"`](../kinds/wetland-outflow.md) |
 | `Cert.Fields` | The fields of each certificate kind |
+| `Cert.Finance.Bond.Meaning` | Bond price certificates: what a verified one means |
 | `Cert.Finance.Bond` | [`"bond-price"`](../kinds/bond-price.md) |
 | `Cert.Finance.BreakEven.Meaning` | Break-even certificates: what a verified one means |
 | `Cert.Finance.BreakEven` | [`"break-even"`](../kinds/break-even.md) |
@@ -449,6 +457,7 @@
 | `Cert.IndustrialBiotech.Diafiltration` | [`"diafiltration"`](../kinds/diafiltration.md) |
 | `Cert.IndustrialBiotech.DrugLoading.Meaning` | Drug loading certificates: what a verified one means |
 | `Cert.IndustrialBiotech.DrugLoading` | [`"drug-loading"`](../kinds/drug-loading.md) |
+| `Cert.IndustrialBiotech.Enzyme.Meaning` | Enzyme rate certificates: what a verified one means |
 | `Cert.IndustrialBiotech.Enzyme` | [`"enzyme-rate"`](../kinds/enzyme-rate.md) |
 | `Cert.IndustrialBiotech.EnzymeStability.Meaning` | Enzyme stability certificates: what a verified one means |
 | `Cert.IndustrialBiotech.EnzymeStability` | [`"enzyme-activity"`](../kinds/enzyme-activity.md) |
@@ -460,6 +469,7 @@
 | `Cert.IndustrialBiotech.MonodGrowth` | [`"monod-growth"`](../kinds/monod-growth.md) |
 | `Cert.IndustrialBiotech.PCR.Meaning` | PCR certificates: what a verified one means |
 | `Cert.IndustrialBiotech.PCR` | [`"pcr"`](../kinds/pcr.md) |
+| `Cert.IndustrialBiotech.Recovery.Meaning` | Downstream recovery certificates: what a verified one means |
 | `Cert.IndustrialBiotech.Recovery` | [`"downstream-recovery"`](../kinds/downstream-recovery.md) |
 | `Cert.IndustrialBiotech.Sterilization.Meaning` | Sterilization certificates: what a verified one means |
 | `Cert.IndustrialBiotech.Sterilization` | [`"sterilization"`](../kinds/sterilization.md) |
@@ -483,6 +493,7 @@
 | `Cert.Manufacturing.OrderCost.Meaning` | Order quantity cost certificates: what a verified one means |
 | `Cert.Manufacturing.OrderCost` | [`"order-cost"`](../kinds/order-cost.md) |
 | `Cert.Manufacturing.Quality` | [`"sampling"`](../kinds/sampling.md) |
+| `Cert.Manufacturing.Queue.Meaning` | Queue certificates: what a verified one means |
 | `Cert.Manufacturing.Queue` | [`"queue"`](../kinds/queue.md) |
 | `Cert.Manufacturing.Schedule.Meaning` | Schedule certificates: what a verified one means |
 | `Cert.Manufacturing.Schedule` | [`"schedule"`](../kinds/schedule.md) |
@@ -573,6 +584,7 @@
 | `Cert.Nanotechnology.CrystalSize.Meaning` | Crystallite size certificates: what a verified one means |
 | `Cert.Nanotechnology.CrystalSize` | [`"crystal-size"`](../kinds/crystal-size.md) |
 | `Cert.Nanotechnology.FilmThickness` | [`"film-thickness"`](../kinds/film-thickness.md) |
+| `Cert.Nanotechnology.Landauer.Meaning` | Landauer certificates: what a verified one means |
 | `Cert.Nanotechnology.Landauer` | [`"landauer"`](../kinds/landauer.md) |
 | `Cert.Nanotechnology.LaplacePressure.Meaning` | Laplace pressure certificates: what a verified one means |
 | `Cert.Nanotechnology.LaplacePressure` | [`"laplace-pressure"`](../kinds/laplace-pressure.md) |
@@ -612,6 +624,7 @@
 | `Cert.OtherEngineering.StrainGauge` | [`"strain-gauge"`](../kinds/strain-gauge.md) |
 | `Cert.OtherEngineering.Wheatstone` | [`"wheatstone-bridge"`](../kinds/wheatstone-bridge.md) |
 | `Cert.Practice.Assembly` | [`"assembly"`](../kinds/assembly.md) |
+| `Cert.Practice.Availability.Meaning` | Availability certificates: what a verified one means |
 | `Cert.Practice.Availability` | [`"availability"`](../kinds/availability.md) |
 | `Cert.Practice.Budget` | [`"budget"`](../kinds/budget.md) |
 | `Cert.Practice.CalibrationChain` | [`"calibration-chain"`](../kinds/calibration-chain.md) |
@@ -633,6 +646,7 @@
 | `Cert.Practice.Risk` | [`"risk"`](../kinds/risk.md) |
 | `Cert.Practice.SinglePoints` | [`"single-points"`](../kinds/single-points.md) |
 | `Cert.Practice.SpannerSwing` | [`"spanner-swing"`](../kinds/spanner-swing.md) |
+| `Cert.Practice.Spares.Meaning` | Spares certificates: what a verified one means |
 | `Cert.Practice.Spares` | [`"spares"`](../kinds/spares.md) |
 | `Cert.Practice.Testability` | [`"testability"`](../kinds/testability.md) |
 | `Cert.Practice.ToolRoom` | [`"tool-room"`](../kinds/tool-room.md) |
@@ -650,6 +664,7 @@
 | `Cert.Resources.Nuclear.Containment` | [`"containment"`](../kinds/containment.md) |
 | `Cert.Resources.Nuclear.CoreCooling.Meaning` | Core cooling certificates: what a verified one means |
 | `Cert.Resources.Nuclear.CoreCooling` | [`"core-cooling"`](../kinds/core-cooling.md) |
+| `Cert.Resources.Nuclear.Decay.Meaning` | Radioactive-decay certificates: what a verified one means |
 | `Cert.Resources.Nuclear.Decay` | [`"radioactive-decay"`](../kinds/radioactive-decay.md) |
 | `Cert.Resources.Nuclear.KEff` | [`"k-eff-bounds"`](../kinds/k-eff-bounds.md) |
 | `Cert.Resources.Nuclear.PressureEquipment.Meaning` | Nuclear pressure equipment certificates: what a verified one means |

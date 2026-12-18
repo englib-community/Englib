@@ -17,6 +17,7 @@ ANZSRC 2020 `401402`
 -/
 
 @[expose] public section
+universe u
 
 namespace Englib
 
@@ -84,3 +85,4 @@ end Chain
 end DimChain
 
 end Englib
+

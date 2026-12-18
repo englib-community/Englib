@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Water.Balance.Defs
+public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Water.Wet
 
 /-!
@@ -67,6 +68,10 @@ def Check (bf bs tol : ℚ) : Prop :=
     Steam.Check B.steamPressure B.steamTemperature bs ∧ 0 < B.gain ∧ 0 < B.heat ∧
     0 ≤ tol ∧ |B.flow * B.gain - B.heat| ≤ tol * B.heat
 
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq (bf bs tol : ℚ) :
+    CheckQ B bf bs tol = Check B bf bs tol := by simp only [CheckQ, Check, Rat.abs_eq_abs]
+
 instance decidableCheck (bf bs tol : ℚ) : Decidable (B.Check bf bs tol) := by
   unfold Check; infer_instance
 
@@ -108,6 +113,10 @@ def Check (bi bo tol : ℚ) : Prop :=
   Steam.Check U.inPressure U.inTemperature bi ∧ Steam.Check U.outPressure U.outTemperature bo ∧
     U.outPressure < U.inPressure ∧ 0 ≤ U.flow ∧ 0 ≤ tol ∧
     |U.flow * U.drop - U.power| ≤ tol * U.power
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq (bi bo tol : ℚ) :
+    CheckQ U bi bo tol = Check U bi bo tol := by simp only [CheckQ, Check, Rat.abs_eq_abs]
 
 instance decidableCheck (bi bo tol : ℚ) : Decidable (U.Check bi bo tol) := by
   unfold Check; infer_instance

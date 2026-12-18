@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Resources.Nuclear.Decay
+public import Englib.Resources.Nuclear.Decay.Defs
 
 /-!
 # Radioactive-decay certificates (JSON)
@@ -27,7 +27,8 @@ left add up to at most `limit`.
 
 ## Main statements
 
-* `Cert.VerifiedRadioDecay.below`: `Σ A₀ · 2^(−wait/T) ≤ limit`.
+* `Cert.VerifiedRadioDecay.below` (in `Englib.Cert.Resources.Nuclear.Decay.Meaning`): `Σ A₀ ·
+  2^(−wait/T) ≤ limit`.
 
 ## Implementation notes
 
@@ -75,35 +76,31 @@ structure RadioDecayLit where
 /-- A verified decay certificate. -/
 structure VerifiedRadioDecay where
   /-- Number of substances. -/
-  n : ℕ
+  n : Nat
   /-- Amounts at the start. -/
-  A₀ : Fin n → ℚ
+  A₀ : Fin n → Rat
   /-- Half-lives. -/
-  T : Fin n → ℚ
+  T : Fin n → Rat
   /-- The wait. -/
-  wait : ℚ
+  wait : Rat
   /-- The limit. -/
-  limit : ℚ
+  limit : Rat
   /-- **Proof** of the check. -/
-  ok : Decay.Check A₀ T wait limit
+  ok : Decay.CheckQ A₀ T wait limit
   /-- The report. -/
   text : String
 
-/-- **After the wait, what is left is at most the limit.** -/
-theorem VerifiedRadioDecay.below (V : VerifiedRadioDecay) :
-    ∑ i, (V.A₀ i : ℝ) * (2 : ℝ) ^ (-(V.wait / V.T i : ℝ)) ≤ V.limit := Decay.total_le V.ok
-
 /-- Doublings and halvings in the search for the shortest wait. -/
-def decaySearch : ℕ := 60
+def decaySearch : Nat := 60
 
 /-- The bound left after `t`, summed. -/
-def decayTotal (xs : List (ℚ × ℚ)) (t : ℚ) : ℚ :=
-  (xs.map fun (a, T) => Decay.leftBound a T t).sum
+def decayTotal (xs : List (Rat × Rat)) (t : Rat) : Rat :=
+  (xs.map fun (a, T) => Decay.leftBoundQ a T t).sum
 
 /-- The shortest wait (rounded up to 3 digits) after which the bound is within `limit`, if one
 is found. The bound only falls with time, so rounding up keeps it within. -/
-def shortestWait (xs : List (ℚ × ℚ)) (limit : ℚ) : Option ℚ := Id.run do
-  let ok (t : ℚ) := decide (decayTotal xs t ≤ limit)
+def shortestWait (xs : List (Rat × Rat)) (limit : Rat) : Option Rat := Id.run do
+  let ok (t : Rat) := decide (decayTotal xs t ≤ limit)
   let T := (xs.map (·.2)).foldl max 1
   let mut hi := T
   let mut found := ok hi
@@ -112,7 +109,7 @@ def shortestWait (xs : List (ℚ × ℚ)) (limit : ℚ) : Option ℚ := Id.run d
       hi := hi * 2
       found := ok hi
   if !found then return none
-  let mut lo : ℚ := 0
+  let mut lo : Rat := 0
   for _ in [0:decaySearch] do
     let mid := (lo + hi) / 2
     if ok mid then hi := mid else lo := mid
@@ -120,8 +117,8 @@ def shortestWait (xs : List (ℚ × ℚ)) (limit : ℚ) : Option ℚ := Id.run d
   return some (if ok r then r else hi)
 
 /-- The substance with the most left after `t`, in words. -/
-def biggestLeft (names : List String) (xs : List (ℚ × ℚ)) (t total : ℚ) : String :=
-  let ys := (names.zip xs).map fun (nm, a, T) => (nm, Decay.leftBound a T t)
+def biggestLeft (names : List String) (xs : List (Rat × Rat)) (t total : Rat) : String :=
+  let ys := (names.zip xs).map fun (nm, a, T) => (nm, Decay.leftBoundQ a T t)
   match ys.foldl (fun b y => match b with
       | some z => if z.2 < y.2 then some y else some z
       | none => some y) none with
@@ -144,12 +141,12 @@ def verifyRadioDecay (c : RadioDecayLit) : Except String VerifiedRadioDecay := d
   let t := c.wait.toRat
   let limit := c.limit.toRat
   if t < 0 then throw "wait: cannot be negative"
-  let A₀ : Fin n → ℚ := fun i => (c.substances.getD i default).amount.toRat
-  let T : Fin n → ℚ := fun i => (c.substances.getD i default).halfLife.toRat
+  let A₀ : Fin n → Rat := fun i => (c.substances.getD i default).amount.toRat
+  let T : Fin n → Rat := fun i => (c.substances.getD i default).halfLife.toRat
   let xs := c.substances.toList.map fun s => (s.amount.toRat, s.halfLife.toRat)
   let names := c.substances.toList.map (·.name)
   let left := decayTotal xs t
-  if h : Decay.Check A₀ T t limit then
+  if h : Decay.CheckQ A₀ T t limit then
     pure ⟨n, A₀, T, t, limit, h, s!"after {showShort t} {c.timeUnit}, at most {showShort left} \
       {c.unit} left (whole half-lives counted), limit {showShort limit} {c.unit}\
       {biggestLeft names xs t left}"⟩

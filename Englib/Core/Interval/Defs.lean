@@ -25,6 +25,10 @@ structure Interval (F : Type u) where
   hi : F
   deriving Repr
 
+end Englib
+
+namespace Englib
+
 namespace Interval
 
 /-- `x` lies in `I`. Over `Rat`, the model's `Mem` (`MemQ_eq`). -/

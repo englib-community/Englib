@@ -75,6 +75,10 @@ variable {n : ℕ} (b : Tree n)
 def childSum (v : Fin n → ℚ) (i : Fin n) : ℚ :=
   ∑ j, if b.parent j = some i then v j else 0
 
+/-- The checker's `childSumQ` (over `ℚ`, in `Defs`) is `childSum`. -/
+theorem childSumQ_eq (v : Fin n → ℚ) (i : Fin n) :
+    childSumQ b v i = childSum b v i := by simp only [childSumQ, childSum, Fin.sum_ofFn]
+
 /-- **Exact check.** Parents come first; own values and margins are not negative; each total
 is the own value with margin plus the sub-items' totals; each total is within its allocation,
 and so are the own value with margin and the sub-items' shares. -/
@@ -82,6 +86,10 @@ def Check : Prop :=
   ∀ i, (∀ p, b.parent i = some p → p < i) ∧ 0 ≤ b.own i ∧ 0 ≤ b.margin i ∧
     b.total i = b.weight i + b.childSum b.total i ∧
     ∀ a, b.alloc i = some a → b.total i ≤ a ∧ b.weight i + b.childSum b.share i ≤ a
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ b = Check b := by simp only [CheckQ, Check, Englib.Budget.Tree.childSumQ_eq]
 
 /-! ### The check in one pass -/
 

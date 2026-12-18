@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Building.HeatLoss.Defs
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -62,6 +63,10 @@ variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- Heat through a wall: area, temperature difference, resistance. -/
 def loss (A dT R : K) : K := A * dT / R
 
+/-- The checker's `lossQ` (over `ℚ`, in `Defs`) is `loss`. -/
+theorem lossQ_eq (A dT R : ℚ) :
+    lossQ A dT R = loss A dT R := rfl
+
 /-- **More insulation, less loss.** -/
 theorem insulate {A dT R S : K} (hA : 0 ≤ A * dT) (hR : 0 < R) (h : R ≤ S) :
     loss A dT S ≤ loss A dT R := div_le_div_of_nonneg_left hA hR h
@@ -83,6 +88,10 @@ theorem insulate_gain {A dT R r : K} (hA : 0 ≤ A * dT) (hR : 0 < R) (hr : 0 �
 of which `ri` is the air at the inside surface. -/
 def surface (Ti To R ri : K) : K := Ti - ri / R * (Ti - To)
 
+/-- The checker's `surfaceQ` (over `ℚ`, in `Defs`) is `surface`. -/
+theorem surfaceQ_eq (Ti To R ri : ℚ) :
+    surfaceQ Ti To R ri = surface Ti To R ri := rfl
+
 /-- The heat that crosses the inside air is the heat that crosses the wall. -/
 theorem inside_surface {Ti To R ri : K} (hr : ri ≠ 0) :
     (Ti - surface Ti To R ri) / ri = (Ti - To) / R := by
@@ -99,29 +108,9 @@ theorem surface_mono {Ti To R S ri : K} (hT : To ≤ Ti) (hri : 0 ≤ ri) (hR : 
 
 end Field
 
-/-- A wall, roof, floor or window. -/
-structure Wall where
-  /-- Area. -/
-  area : ℚ
-  /-- Resistance of the air at the inside surface. -/
-  inside : ℚ
-  /-- Resistance of the air at the outside surface. -/
-  outside : ℚ
-  /-- Layers: thickness and upper bound of the conductivity. -/
-  layers : List (ℚ × ℚ)
-
 namespace Wall
 
 variable (w : Wall)
-
-/-- Resistance of the whole wall. -/
-def resistance : ℚ := w.inside + (w.layers.map fun l => l.1 / l.2).sum + w.outside
-
-/-- Physically meaningful data. -/
-def Sound : Prop :=
-  0 ≤ w.area ∧ 0 < w.inside ∧ 0 ≤ w.outside ∧ ∀ l ∈ w.layers, 0 ≤ l.1 ∧ 0 < l.2
-
-instance decidableSound : Decidable w.Sound := by unfold Sound; infer_instance
 
 theorem resistance_pos (h : w.Sound) : 0 < w.resistance := by
   have := List.sum_nonneg (l := w.layers.map fun l => l.1 / l.2) (by
@@ -133,21 +122,6 @@ theorem resistance_pos (h : w.Sound) : 0 < w.resistance := by
 
 end Wall
 
-/-- A heated building. -/
-structure House where
-  /-- Room temperature. -/
-  room : ℚ
-  /-- Coldest outside temperature. -/
-  cold : ℚ
-  /-- Walls, roof, floor, windows. -/
-  walls : List Wall
-  /-- Loss per degree through joints and by air changes. -/
-  extra : ℚ
-  /-- Power of the heating. -/
-  heating : ℚ
-  /-- Lowest allowed temperature of an inside surface. -/
-  dew : ℚ
-
 namespace House
 
 variable (h : House)
@@ -156,10 +130,19 @@ variable (h : House)
 def total (t : ℚ) : ℚ :=
   (h.walls.map fun w => loss w.area (h.room - t) w.resistance).sum + h.extra * (h.room - t)
 
+/-- The checker's `totalQ` (over `ℚ`, in `Defs`) is `total`. -/
+theorem totalQ_eq (t : ℚ) :
+    totalQ h t = total h t := by simp only [totalQ, total, Englib.Building.lossQ_eq]
+
 /-- **Exact check**: heating and surfaces. -/
 def Check : Prop :=
   h.cold ≤ h.room ∧ 0 ≤ h.extra ∧ (∀ w ∈ h.walls, w.Sound) ∧ h.total h.cold ≤ h.heating ∧
     ∀ w ∈ h.walls, h.dew ≤ surface h.room h.cold w.resistance w.inside
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ h = Check h :=
+  by simp only [CheckQ, Check, Englib.Building.surfaceQ_eq, Englib.Building.House.totalQ_eq]
 
 instance decidableCheck : Decidable h.Check := by unfold Check; infer_instance
 

@@ -51,3 +51,4 @@ def code (l : List Nat) : Nat := (l.map (2 ^ ·)).sum
 end Table
 
 end Englib.Testability
+

@@ -5,10 +5,11 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.Dynamics.StateSpace.Defs
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Englib.Core.Dynamics.StateSpace.Defs
+public import Init
 
 /-!
 # Linear time-invariant state-space models

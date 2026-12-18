@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.FlowNetwork.Balance.Defs
+public import Englib.Core.Graph
 public import Englib.Core.FlowNetwork
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Rat.BigOperators
@@ -83,48 +84,9 @@ theorem down_sound {n : ℕ} (g : FinGraph n) {s v : Fin n} (h : down g s v = tr
     Downstream g s v :=
   downAux_sound g s n v h
 
-/-- A flow diagram: `n` nodes and the lines of `g`, each drawn from `u` to `v`. -/
-structure Net where
-  /-- Number of nodes. -/
-  n : ℕ
-  /-- The lines, each drawn from its `u` to its `v` (the direction of flow). -/
-  g : FinGraph n
-  /-- Design flow in each line, from `u` to `v` (kg/s or m³/h: one unit for all). -/
-  q : Fin g.numEdges → ℚ
-  /-- What each node gives to the network: positive for a source, negative for a sink. -/
-  s : Fin n → ℚ
-  /-- Largest flow a line can carry, if given. -/
-  cap : Fin g.numEdges → Option ℚ
-  /-- The line has an isolation valve (one that can be closed). -/
-  isolable : Fin g.numEdges → Bool
-  /-- The node is a vessel that needs a relief path. -/
-  vessel : Fin n → Bool
-  /-- The node is a relief device. -/
-  relief : Fin n → Bool
-  /-- The node is a place where relieved fluid can go (a flare, a vent to air). -/
-  disposal : Fin n → Bool
-  /-- Relief load of a vessel, from the relief study (0 if none). -/
-  load : Fin n → ℚ
-  /-- Relieving capacity of a relief device (same unit as `load`). -/
-  capacity : Fin n → ℚ
-
 namespace Net
 
 variable (N : Net)
-
-/-- The lines with no isolation valve: those that cannot be closed. -/
-def «open» : FinGraph N.n :=
-  ⟨(List.finRange N.g.numEdges).filterMap fun j =>
-    if N.isolable j then none else some (N.g.edge j)⟩
-
-/-- From relief device `r`, lines that cannot be closed lead (in their drawn direction) to a
-disposal place. -/
-def vents (r : Fin N.n) : Bool :=
-  N.relief r && (List.finRange N.n).any fun d => N.disposal d && down N.open r d
-
-/-- The relief devices that serve vessel `v`: reached from it, in the drawn direction, by lines
-that cannot be closed, and themselves venting. -/
-def serves (v r : Fin N.n) : Bool := N.vents r && down N.open v r
 
 /-- Relief capacity available to vessel `v`: the sum over the devices that serve it. -/
 def available (v : Fin N.n) : ℚ := ∑ r ∈ univ.filter (fun r => N.serves v r = true), N.capacity r

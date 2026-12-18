@@ -28,6 +28,34 @@ abbrev numEdges : Nat := g.edges.length
 /-- The `j`-th edge. -/
 abbrev edge (j : Fin g.numEdges) : Edge n := g.edges.get j
 
+variable {g}
+
+variable (g)
+
+/-- The edges `js`, each traversed from its `u` to its `v`, form a directed
+walk from `a` to `b`. -/
+def IsWalk : Fin n → Fin n → List (Fin g.numEdges) → Prop
+  | a, b, [] => a = b
+  | a, b, j :: js => (g.edge j).u = a ∧ IsWalk (g.edge j).v b js
+
+instance decIsWalk : ∀ (a b : Fin n) (js : List (Fin g.numEdges)), Decidable (g.IsWalk a b js)
+  | a, b, [] => inferInstanceAs (Decidable (a = b))
+  | _, b, j :: js =>
+    have := decIsWalk (g.edge j).v b js
+    inferInstanceAs (Decidable (_ ∧ _))
+
+variable {g}
+
+end FinGraph
+
+end Englib
+
+namespace Englib
+
+namespace FinGraph
+
+variable {n : Nat} (g : FinGraph n)
+
 /-- Net flow leaving vertex `i` through the edges, for edge flows `q`
 oriented from `u` to `v`. Over `Rat`, the model's `netOutflow` (`netOutflowQ_eq`). -/
 def netOutflowQ (q : Fin g.numEdges → Rat) (i : Fin n) : Rat :=
@@ -69,18 +97,6 @@ def conservesBQ (q : Fin g.numEdges → Rat) (s : Fin n → Rat) : Bool :=
 variable {g}
 
 variable (g)
-
-/-- The edges `js`, each traversed from its `u` to its `v`, form a directed
-walk from `a` to `b`. -/
-def IsWalk : Fin n → Fin n → List (Fin g.numEdges) → Prop
-  | a, b, [] => a = b
-  | a, b, j :: js => (g.edge j).u = a ∧ IsWalk (g.edge j).v b js
-
-instance decIsWalk : ∀ (a b : Fin n) (js : List (Fin g.numEdges)), Decidable (g.IsWalk a b js)
-  | a, b, [] => inferInstanceAs (Decidable (a = b))
-  | _, b, j :: js =>
-    have := decIsWalk (g.edge j).v b js
-    inferInstanceAs (Decidable (_ ∧ _))
 
 variable {g}
 

@@ -244,14 +244,14 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   Mathlib and `Lean` make a program of a few MB. Plan, kind by kind (`docs/organization.md`,
   "Light checkers"):
   1. Done: JSON without `Lean` (`Englib.Run.Json`, same answers on every example), the shared
-     driver, `englib-check-light` and its CI check, and 272 kinds of 405, most of them split by
+     driver, `englib-check-light` and its CI check, and 288 kinds of 405, most of them split by
      `scripts/lightify.py`, with the `Core` modules they use, `exp`, `log` and trigonometric
      bounds included, matrices over `Rat` (`Core.MatQ`) for Lyapunov, sector, LQR,
      bounded-real, small-gain, passivity and invariant-ellipsoid kinds, and `Core.Formula` with
      its tables, case tables and systems of equations, ODE trajectories in new coordinates
-     (`Core.ODE.Matrix`), and AC and DC power grids (10.4 MB, 2.4 MB compressed, 79 MB of
+     (`Core.ODE.Matrix`), and AC and DC power grids (10.9 MB, 2.5 MB compressed, 77 MB of
      memory).
-  2. The 133 kinds left, by hand: the other matrix kinds (`Core.Modes`, servo, dwell times,
+  2. The 117 kinds left, by hand: the other matrix kinds (`Core.Modes`, servo, dwell times,
      sums of squares), sums over any finite type, and proofs that need the model's own names: linear algebra over
      arrays (`Core.Linear`), steam (`Core.Water`). Then field by field.
   3. When every kind is light: `englib-check` is the light program, in the release archives,
