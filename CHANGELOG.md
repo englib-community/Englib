@@ -6,6 +6,313 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
+- Cardiac simulation verification and validation, four new kinds:
+  - `cardiac-bath-convergence`: the bidomain test problems with a bath of the FDA cardiac
+    electrophysiology test suite (2023, Section 3.3). Their exact solution is proved in
+    `Biomedical.CardiacTestProblems` (voltage, extracellular potential in tissue and bath,
+    interface continuity and current balance, flux and ground). The checker checks the order of
+    convergence of `V` in the tissue and of the extracellular potential everywhere, grounded or
+    up to a constant.
+  - `activation-times`: activation times (first crossing of a threshold, 0 mV in Niederer et
+    al. 2011), action potential durations `APD_x` and conduction velocities, recomputed from the
+    voltage traces (new model `Biomedical.ActionPotential`).
+  - `guccione-stress`: a unit test of the material routine of a cardiac mechanics code for the
+    Guccione law of the benchmark of Land et al. (2015). The new model `Biomedical.Guccione`
+    proves `∂W/∂E_ij = C e^Q B_ij E_ij`.
+  - `risk-informed-credibility`: a credibility plan or assessment following the FDA guidance of
+    2023 (after ASME V&V 40). It checks the model risk from influence and consequence (Figure 2,
+    or the project's grid), a rationale for every level below the one commensurate with the
+    risk, and that every assessed level reaches its goal.
+- Python: `cardiac_bath_certificate`, `fda_bath_exact`, `activation_time`,
+  `action_potential_duration`, `activation_times_certificate`, `guccione_stress`,
+  `guccione_stress_certificate`, `LAND_2015_GUCCIONE`, `fda_2023_model_risk`,
+  `risk_informed_credibility_certificate`; four examples with valid and invalid certificates.
+- `tri-error` scales with the size of the mesh. The check that no two triangles overlap uses a
+  uniform grid (`HyperTri.Mesh.sepFast`), and the check for hanging corners a sort and sweep
+  (`hangFast`), instead of trying every pair. Both are proved to imply the all-pairs checks
+  (`sepOk_of_sepFast`, `hangOk_of_hangFast`), so the claims do not change. The error bound adds
+  each triangle's share rounded up to 64 significant bits (`Mesh.eta2Up`, proved at least the
+  exact `eta2`), because the exact sum's denominator grew with every triangle. On a mesh of
+  10,240 triangles the check takes 88 s instead of 130 s; the overlap check grows linearly
+  (about 4.5 s) instead of with the square of the number of triangles.
+- The finite element producers (`tri`, `plate`, `brick`) round floats to one common grid of
+  decimals (`_grid`) instead of the nearest fraction of small denominator. Their exact balanced
+  fluxes then keep short numbers (at most about 60 bits instead of up to 1,530), which makes the
+  checks about twice as fast. The certificates of the examples are regenerated.
+- The axiom audit (`scripts/CheckAxioms.lean`) runs in under half a minute instead of about 40
+  (CI) or 70 (a slow machine). It now gives two independent answers that must agree: Lean's
+  own `collectAxioms` for every declaration, reading the axiom lists Lean records in the build
+  files (`loadExts := true`, which the old audit missed, so it walked Mathlib again for each of
+  45,000 declarations), and one search over the terms. The search is not trusted: its result
+  must pass a closure check, proved sufficient in the script (`closedB_hashSet`). On failure the
+  audit names every declaration that uses a forbidden axiom.
+- `Englib.Core.FixedPoint`: intervals whose ends are integers scaled by `2^p`, rounded outward,
+  with a proof for each operation that the true value stays inside (`Fix.mem_add`,
+  `Fix.mem_mul`, `Fix.mem_divNat`, …).
+- `sin` and `cos` sum their Taylor series on these intervals instead of exact fractions, which
+  grew to about 3,000 bits, and compute both from one series (`TrigBounds.sinCos`), once per
+  interval (`Formula.sinI`, `Formula.cosI`, equal by definition to the former intervals). The
+  theorems `TrigBounds.abs_sin_sub_le` and `abs_cos_sub_le` are unchanged; the bounds are as
+  tight as before (about `10⁻¹⁹`) and their numbers stay short. One enclosure of `sin` takes a
+  fifth of the time; the slowest `robust` refusal checks in 7 s instead of 24 s.
+- `GDT_DATUM_RULES`, the default rule set of `feature-control`, now comes from ISO 1101:2017,
+  Table 2 and 8.2, each symbol cited by clause (it came from a manufacturer's tutorial): symbol
+  names as in ISO 1101 (`roundness`, `circular run-out`), at most three datums in one frame,
+  position still requires a datum (patterns under ISO 5458 are refused). Not yet reviewed by an
+  expert. The example adds a refused frame with four datums.
+- CI replays every declaration of Englib and of everything it imports (Mathlib included)
+  through Lean's kernel, from scratch (`leanchecker --fresh Englib`, a job of its own of about
+  10 minutes): the build files are no longer simply trusted when they are imported. Without
+  `--fresh`, `leanchecker` crashes on modules that import Mathlib's tactics (`Mathlib.Tactic.Ring`
+  itself, with Lean 4.36), which is why the first attempt failed.
+- One-file helpers to write and check certificates from C++ (`examples/cpp/englib.hpp`), Fortran
+  (`englib.f90`), Java (`englib/Englib.java`), Rust (`src/englib.rs`, with a `json!` macro) and
+  TypeScript (`englib.ts`): a certificate is nested JSON with exact fractions `q(n, d)` (floats
+  are refused), and `check` runs the local checker or the container image and returns the
+  verdict. Each comes with a `noise_dose` example (US 29 CFR 1910.95, the certificate of
+  `noise_dose_certificate` in Python), run in CI by `examples/run_all.sh`.
+- Light checker: 16 more checker modules run without Mathlib (heat loss, runoff, bonds,
+  Landauer limit, recovery, queues, Erlang B, enzymes, dosing, availability, spares, chemical
+  equilibrium, chemostat biomass, model references, bar error and radioactive decay);
+  their theorems about verified certificates are in `Meaning`.
+  - Many older models get a `Defs` copy of what their checks run, over `Rat` and `Nat`.
+  - `scripts/lightify.py` skips `omit … in`, `include … in` and `set_option … in` lines when
+    it looks for a definition, drops `omit … in` in `Defs` copies of generic code, and wraps
+    lines that grow over 100 characters before it builds.
+  - `scripts/wrap_lean.py` cuts a line that goes on a string only between words of the string.
+- Light checker: 49 more checker modules run without Mathlib (among them FMEA, risk, budgets,
+  calibration chains, tool rooms, spanner swings, testability, assembly, logic, netlists, circuit
+  topology, flow balance, modal combination, polygon sections, validation and verification,
+  dimension chains, sampling plans, quantities, hazard quotients, plumes, insulation, worker
+  doses and several materials and geomatics kinds); their theorems about verified certificates
+  are in `Meaning`.
+  - `circuit-topology` computes the current of every cable in one backward pass over the nodes
+    (`Topo.Net.flowArray`, proved equal to `flow`), instead of a recursion per node.
+  - `VerifiedRisk.accident_le` states the accident chance with the causes as lists
+    (`causes.map List.toFinset`).
+  - The model `Englib.Core.Modes.Combination` checks in seconds: the bounds of `ρ` go through
+    `rhoLoOf` and `rhoHiOf`, so the kernel no longer evaluates `Nat.sqrt` while comparing the
+    core and Mathlib instances.
+  - New `Defs` for `Englib.Manufacturing.Additive`, `Englib.Manufacturing.Machining` and
+    `Englib.Nanotechnology.AtomicLayer`; more hand-written copies over `Rat` in other models,
+    each with its theorem `xQ_eq`.
+- Light checker: 29 more checker modules run without Mathlib (echo, composites, treatment trains,
+  parcels, Breguet range, reactors, clock bias, radio links, cantilevers, mass sensors, Mercator
+  scale, fatigue, footings, drift, k-effective, gas heating, flame temperature, cardiac
+  electrophysiology, reinforced concrete interaction, plane and space frames, truss design,
+  logic equivalence, arithmetic and properties, circuits and fault trees); their theorems about
+  verified certificates are in `Meaning`.
+  - New `Defs` for `Englib.Biomedical.Imaging`, `Englib.Materials.Composites`,
+    `Englib.Chemical.WaterTreatment`, `Englib.Geomatic.Shoelace`, `Englib.Materials.Fatigue`,
+    `Englib.Control.Drift`, `Englib.Resources.Nuclear.KEff`, `Englib.Civil.Truss.Equilibrium`,
+    `Englib.Core.Reliability.FaultTree` and `Englib.Core.Reliability.SinglePoint`; copies over
+    `Rat` in `Core.Gas`, `Core.Gas.Mixture`, the flame temperature, concrete interaction, frame,
+    truss strength and circuit models, each with its theorem `xQ_eq` (or `xQ_iff`).
+  - `Boundary.Admissible` and `TrussSolution` moved to the truss `Defs` (same names);
+    `Admissible` needs only `[Zero R]`.
+  - The LRAT checks of logic equivalence, k-induction, properties and adder claims
+    (`equivOk`, `seqOk`, `propOk`, `arithOk2`) moved to the `Defs` of their models (same names).
+  - `FaultTree.singlePoints` keeps the first of repeated events with core Lean's `eraseDups`
+    (Mathlib's `dedup` kept the last); the list holds the same events.
+- Light checker: every kind runs without Mathlib (405 of 405). The last 39 kinds, converted by
+  hand: vibration (forced, decay, frequency), feedback linearization, controllability, dwell
+  times, invariant ellipsoids, fixed points, servos, H-infinity and H2, sector and Popov
+  criteria, sums of squares (continuous and discrete), response times, linear systems, potential
+  networks and linear programs, structural stability and buckling, frequency bands, modal
+  frequencies and buckling modes, load combinations, plastic collapse, steam (`water`, boilers,
+  turbines, wet turbines), Rankine cycles, plate, brick and triangle error bounds, truss
+  stability, pipe networks and validated subcriticality. Their theorems about verified
+  certificates are in `Meaning`.
+  - `MatQ.Enum` gains `pos` (an element's place in the list) and instances for pairs `α × β`;
+    `MatQ.memo` works over any such index types; new `MatQ.card_filter_eq_countP`.
+  - `SwitchedLyapunovCertQ` and `LyapunovCertQ.decayMatrix` take any index type of modes.
+  - New `Defs` for `Englib.Control.Sector.Continuous`, `Englib.Control.Sector.Popov`,
+    `Englib.Control.ResponseTime`, `Englib.Core.Linear.VerifiedSolve`, `Englib.Core.Linear.Program`,
+    `Englib.Core.Structure.Stability` (`LDLCertQ`), `Englib.Core.Structure.Envelope`,
+    `Englib.Core.Structure.LimitAnalysis`, `Englib.Civil.Truss.Assembly` and
+    `Englib.Civil.Hydraulic.PipeNetwork`; the sums-of-squares certificates over `Rat` and
+    `gramQ`; `Turbine.SecondLawQ` and `WetTurbine.CheckQ` for steam; `eta2Q` and `goalValQ` for
+    plates and bricks; the checks of triangle meshes (`HyperTri.Mesh.ok`, `okPar`, `eta2Par`,
+    `goalPoly`, `restPoly`) moved to their `Defs` (same names), with a new `goalEstQ`.
+  - `Par.sum` moved to `Englib.Core.Parallel.Defs` and needs only `Add` and `Zero`.
+  - `HeadLossLaw.quadraticV1`, `hazenWilliamsV1` and `known` moved to the law's `Defs` (same
+    names).
+  - The verified certificates of truss stability, pipe networks, nuclear validation, triangle
+    errors, steam and Rankine cycles keep the checked conditions over `Rat`; `Meaning` builds the
+    model's objects from them (`VerifiedPipeNetwork.N`, `VerifiedValidation.app`, …) and states
+    the same theorems as before. New `Boundary.loadCarrying_of_rigidBase_rows` (the support
+    left inverse over some of the restrained directions).
+- The checker no longer needs Lean's compiler or Mathlib to run, kind by kind. A program that uses
+  any of Lean's own library starts all of it, which is most of the 110 MB of `englib-check`.
+  - `Englib.Run.Json` is a copy of Lean's JSON (value, parser, printer, `FromJson` and
+    `ToJson`) that imports only `Init` and `Std`. Every checker now reads certificates with it,
+    and gives the same answer and message as before on all 1472 example certificates.
+    `Englib.Run.Deriving` gives `deriving FromJson, ToJson` for it, at compile time only.
+  - Models split what the checker runs (`Model/Defs.lean`, without Mathlib) from their theorems,
+    and checkers move the theorems that need Mathlib to `Checker/Meaning.lean`. Where a model is
+    stated over any field or with Mathlib's sums, `Defs` has the same definitions over `Rat`, and
+    the model proves them equal. Done for 11 kinds of mechanical engineering: `noise-dose`,
+    `betz-limit`, `fit`, `bearing`, `bolts`, `joint-group`, `spring`, `tools`, `vessel`,
+    `static-equilibrium` and `shaft-strength`. `Core.Validity` needs no Mathlib any more.
+  - `englib-check-light` (`CheckLight.lean`) runs these kinds with the same driver as
+    `englib-check` (`Englib.Cert.Driver`, now shared): 4.1 MB stripped (1.1 MB compressed)
+    instead of 111 MB, 25 MB of memory, 0.03 s for the 33 example certificates. CI builds it and
+    checks that it has no Mathlib code and answers as the full checker
+    (`scripts/check_light.py`). `Englib.Cert.Registry.Light` (generated) lists its kinds, and
+    `scripts/light.py` says why a module is not light. When every kind is light, it replaces
+    `englib-check`.
+- `tools`: the number of different tools is now stated with `List.eraseDups` (Lean core) instead
+  of Mathlib's `List.dedup`; it is the same number.
+- `englib-check-fast` really imports no Mathlib now (its docstring said so; `Cert.Basic` did).
+- `englib-check-fast` is 3.1 MB stripped (0.9 MB compressed) instead of 124 MB: `FastCheck.lean`
+  is now a module, linked with `--gc-sections`. Both are needed: the main file of a program that
+  is not a module starts all of Lean, so the linker keeps its compiler.
+- `englib-check` is now the light program: one native program of a few MB (no Mathlib, no Lean
+  compiler) for every kind, in the release archives, the `englib-check` wheels on PyPI and the
+  container image. It replaces both `englib-check-light` and `englib-check-fast`, which are gone
+  (`CheckLight.lean`, `FastCheck.lean`, `Englib.Cert.Registry.Light`); `sparse-system` runs as
+  fast as with `englib-check-fast`. Building it compiles only the code the checker runs, so no
+  Mathlib cache is needed (`lake build englib-check`, a few minutes).
+- `requirements` and certificates without `kind` (`truss-equilibrium`) are now light too:
+  `Englib.Practice.Requirements` imports no Mathlib (its proofs only needed core Lean).
+- The GitHub Action builds only the native checker instead of all of Englib, and runs it.
+- `CheckCert.lean` is a module (`public def main`, and a `meta import` of `Englib.Cert.Check`
+  so that `scripts/englib-check` still runs it in the interpreter).
+- `scripts/check_layers.py` requires `Englib.Cert.Registry` and `Englib.Cert.Check` to be light,
+  so a checker that imports Mathlib fails CI; `scripts/check_light.py` checks `englib-check`
+  against the interpreter on every example certificate.
+- Light checker: formulas without Mathlib.
+  - The formula layer runs without Mathlib: `Core.Formula`, its slopes, mean-value and pinning
+    checks, the one- and two-input tables and curve tables, and case tables have `Defs` with
+    copies over `Rat`, each proved equal to the model's (`encloseQ_eq`, `slopeQ_eq`,
+    `checkPinnedQ_eq`, `partitionOkQ_eq`, …).
+  - `robust`, `formula-cases`, `measurement-uncertainty`, the design-code checks,
+    `equation-root`, the systems of equations (`Core.Equations.Krawczyk`), and the air quality
+    and drinking water checks run without Mathlib. Their theorems about verified certificates
+    are in `Meaning`.
+  - New `Core.ListChain`: `isChainB`, a test that neighbours in a list are related, proved to be
+    Mathlib's `List.IsChain` (`isChainB_iff`).
+  - `scripts/lightify.py --resplit MOD…` splits a model again (after the models it imports got
+    copies). It follows the copies of imported models, proves recursive copies by induction,
+    uses copies written by hand (`xQ` with `xQ_eq`, marked "written by hand"), renames calls by
+    dot notation and named instances, keeps in the model a structure whose statement would
+    change, and treats any warning as a failure.
+- Light checker: ODE trajectories in new coordinates and power grids without Mathlib.
+  - `ode-trajectory` runs without Mathlib: `Core.ODE.Matrix`, `Core.ODE.Coord` and
+    `Core.ODE.Path` have `Defs` with copies over `Rat`, and the decisions of their checks too
+    (tables compared entry by entry).
+  - The AC grid, AC power flow and DC power flow checks run without Mathlib: `Core.FlowNetwork`,
+    `Electrical.Power.ACGrid`, `Electrical.Power.PowerFlow` and `Electrical.Power.DCPowerFlow`
+    have `Defs`. Their theorems about verified certificates are in `Meaning`.
+  - `DCGrid` and `DCGrid.State` need only `0` and `<` on their numbers. New one-pass checks
+    `DCGrid.State.validB`, `validWithoutB` and `validForB`, `DCGrid.n1SecureB` and
+    `DCGrid.genSecureB`, each proved to mean its property (`validB_iff`, …). A verified DC
+    power flow certificate holds these checks; `VerifiedDCPowerFlow.n1Secure` and the other
+    theorems still state the properties.
+  - `scripts/lightify.py` splits models generic over a field with section variables
+    (`variable (g : ACGrid n K)`), renames calls by dot notation on any value and on qualified
+    names, keeps the names of structure fields, cuts `∑ j, if … then … else …` right, and
+    no longer stacks empty sections.
+- Light checker: matrices without Mathlib.
+  - New `Core.MatQ`: matrices over `Rat` as functions (the same type as Mathlib's `Matrix`), with
+    rows and columns indexed by `Fin n`, `Unit` and sums such as states then inputs. It has
+    products, transposes, blocks and `LDLᵀ` certificates, each proved equal to Mathlib's
+    (`MatQ.mul_eq`, `MatQ.psdCert_iff`, …). `MatQ.memo` stores a matrix whose entries are read
+    many times.
+  - `dlti-sector` and `dlti-contraction` run without Mathlib: `Control.Sector.Defs` has the
+    system and certificate over `Rat` (`LureQ`, `SectorCertQ`), proved to be the model's
+    (`SectorCertQ.valid_iff`). The theorems about verified certificates are in `Meaning`.
+  - `dlti-lyapunov`, `ctlti-lyapunov` and `dlti-switched-lyapunov` too: the certificates of
+    `Core.Dynamics.Lyapunov` (discrete, continuous, switched) have versions over `Rat` in their
+    `Defs`, proved to be the model's (`LyapunovCertQ.valid_iff` and the like).
+  - `dlti-lqr`, `dlti-bounded-real`, `dlti-small-gain`, `dlti-passivity`, `ctlti-passivity`
+    and the three invariant-ellipsoid kinds (discrete, continuous, switched) too, on a shared
+    system over `Rat` (`DLTIQ`, in `Core.Dynamics.StateSpace.Defs`).
+- Fix: `cash-flow` results had the key `"npvQ"` and the verdict `npvQ` instead of `npv` since
+  the light split. `scripts/lightify.py` no longer renames inside string literals.
+- 245 kinds of 405 now check without Mathlib (`englib-check-light`: 8.4 MB stripped, 1.9 MB
+  compressed, the same answers as `englib-check` on 598 example certificates). 50 `Core` modules
+  are split like models; the bounds of `exp` have copies over `Rat` with a factorial of their own
+  (`ExpBounds.fact`, `fact_eq`). `scripts/lightify.py` now also copies definitions over `ℚ` that
+  use `∑`, `∏` or `|x|`, drops imports of models over `ℝ` that only theorems use, and restates
+  fields stated with copies in `Meaning` proofs; `scripts/wrap_lean.py` wraps long lines.
+- Light checker: 247 kinds of 405 now run without Mathlib.
+  - `log` and the trigonometric bounds of `Core.Elementary` have versions over `Rat` without
+    Mathlib, proved equal to the model's. The integer logarithms in base 2 are
+    `natLog2` and `natClog2`.
+  - New `Core.Elementary.Factorial` (`Englib.fact`, equal to `Nat.factorial`) and
+    `Core.Elementary.Round` (`Englib.roundQ`, equal to `round`). `exp` uses `Englib.fact`.
+  - `scripts/lightify.py` translates factorials and `round`. It also copies the definitions
+    and instances that use a copied one, and splits the imported checkers first. A module that
+    cannot be split is replaced in imports by the light modules below it.
+- 171 kinds of 405 now check without Mathlib (`englib-check-light`: 6.9 MB stripped, 1.7 MB
+  compressed, the same answers as `englib-check` on 415 example certificates).
+  `scripts/lightify.py` splits a model into `Defs` (what its checker runs) and its theorems, and
+  moves a checker's theorems that need Mathlib to `Meaning`; a definition stated over any field
+  gets a copy over `Rat` with a proof that the two agree (`xQ_eq`).
+- The native checker for every user: `.github/workflows/checker.yml` builds it for Linux
+  (x86-64 and ARM, any distribution with glibc 2.17 or later) and macOS (Apple silicon), checks
+  every example certificate with each build, attaches `englib-check-VERSION-PLATFORM.tar.xz`
+  to the release and publishes the Python package `englib-check` (platform wheels holding the
+  program). `pip install "englib-cert[check]"` installs it, and `englib_cert.check` (so also the
+  one-line checks of `englib`) then uses it: no Lean, Mathlib or container needed, and a check
+  starts in milliseconds instead of 2 s. The stripped program is a few MB (see
+  `light-default.md`).
+- `scripts/englib-check` runs the Lean of its checkout, whatever directory it is called from
+  (before, elan picked the toolchain of the current directory, and the check failed when it
+  differed).
+- The macOS build runs on `macos-15`: GitHub no longer runs `macos-14` jobs.
+- `Englib.Core.Parallel`: `Par.sum` and `Par.all` run a sum or a check in chunks on several
+  cores (Lean tasks), proved equal to the plain ones (`Par.sum_eq`, `Par.sum_range`,
+  `Par.all_eq`). `tri-error` uses them for the checks on every triangle and for the error bound
+  (`Mesh.okPar`, `Mesh.eta2Par`), and no longer runs the checks on every triangle twice (the
+  messages are worked out only when one fails): a mesh of 2,560 triangles checks in 7 s instead
+  of 15 s on four cores.
+- Faster refusals, with the same messages: `queue` finds the number of places that would be
+  enough with a recurrence instead of a new sum of powers for each try (a busy line: 3.9 s to
+  start-up time), and `robust` looks for a fix on every input at once (about 40 % faster on four
+  cores).
+- `trajectory` starts each step's search for the number of cuts from that of the step before,
+  instead of from none (a stiff system: 50 s to 36 s; some bounds come out tighter).
+- Slides for engineers who do not know Lean: `docs/slides/englib-slides.tex` (Beamer, the PDF
+  for offline use) and `docs/slides/index.html` (the same slides as text: cards on a phone, one
+  slide at a time on a wide screen, with arrow keys, buttons or swipes). Trust by design, Lean,
+  Englib and its taxonomy, checkers and the Python library, examples from a rod to laws,
+  controllers and validity ranges, and how to join. The website publishes both under `slides/`;
+  `scripts/check_slides.py` checks that the two keep the same slide titles.
+- README: `pip install englib-cert` and the checker's container image are available since
+  0.8.0.
+- Verification and validation of simulations, after Oberkampf and Roy (2010):
+  `Core.Verification.Order` and kind `order-of-accuracy` (observed order, Eq. (5.22), bounds
+  decided with fractions); `Core.Verification.GridConvergence` and kind `grid-convergence`
+  (Roache's grid convergence index with the rule of Table 8.1, two or three meshes, proved
+  against the real logarithm, power and square root); `Core.Validation.AreaMetric` and kind
+  `area-metric` (Eq. (12.52), with probability boxes; the exact sum is proved equal to the
+  integral); `Core.Credibility` and kind `pcmm` (predictive capability maturity model, Section
+  15.2, colours of Table 15.4, aggregation triple of Eq. (15.1)).
+- Neural networks: `Core.NeuralNet` and kind `relu-bounds` (interval bound propagation through a
+  feed-forward ReLU network, optional splitting of the input box, refusal outside the range of
+  the training inputs).
+- Cardiac electrophysiology: `Biomedical.CardiacTestProblems` proves that the exact solutions of
+  the FDA test problems (2023, after Pathmanathan and Gray 2014) satisfy the monodomain and
+  bidomain equations, the cell model, the boundary and initial conditions, in any dimension;
+  kind `cardiac-ep-convergence` checks a solver's convergence to them, computing the exact
+  solution with proved bounds (`Core.Elementary.CosPi`: bounds of `cos (π c)`).
+- Python producers in `englib_cert.verification`, `englib_cert.neural_net`,
+  `englib_cert.cardiac`; examples `mesh_study.py`, `surrogate_bounds.py`,
+  `cardiac_verification.py`; guide `docs/research-vv.md`.
+- Validation against one experiment: `Core.Validation.Comparison` and kind
+  `validation-comparison` (ASME V&V 20-2009 as quoted by Roache 2017: comparison error, validation
+  uncertainty by root-sum-square or Roache's conservative Eq. (4), cases 1A and 2*, the model
+  error bound `U_val + |E|`, decided with fractions against the real square root).
+- Credibility: kind `nasa-credibility` (NASA-STD-7009B, 2024: five capability and six results
+  factors, levels 0 to 4, project thresholds and gaps; `Credibility.nasaGap`).
+- The published cardiac grid studies of Pathmanathan and Gray (2014, Tables II and III) as
+  example certificates (`cardiac_published_studies.py`) and tests; the end time `T = 1` of the
+  FDA problems is cited from that paper.
+
 ## [0.8.0] - 2026-12-14
 
 - Checker: each checker module ends with its own certificate kinds, handlers and help lines
