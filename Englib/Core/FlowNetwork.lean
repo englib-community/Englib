@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Core.FlowNetwork.Defs
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Abel
@@ -80,25 +81,31 @@ namespace FinGraph
 
 variable {n : ℕ} (g : FinGraph n) {R : Type} [CommRing R]
 
-/-- Number of edges. -/
-abbrev numEdges : ℕ := g.edges.length
-
-/-- The `j`-th edge. -/
-abbrev edge (j : Fin g.numEdges) : Edge n := g.edges.get j
-
 /-- Net flow leaving vertex `i` through the edges, for edge flows `q`
 oriented from `u` to `v`. -/
 def netOutflow (q : Fin g.numEdges → R) (i : Fin n) : R :=
   ∑ j, ((if (g.edge j).u = i then q j else 0) - (if (g.edge j).v = i then q j else 0))
+
+/-- The checker's `netOutflowQ` (over `ℚ`, in `Defs`) is `netOutflow`. -/
+theorem netOutflowQ_eq (q : Fin g.numEdges → ℚ) (i : Fin n) :
+    netOutflowQ g q i = netOutflow g q i := by simp only [netOutflowQ, netOutflow, Fin.sum_ofFn]
 
 /-- The flow `q` conserves the injections `s`: at every vertex, the net
 outflow equals the injection (continuity, Kirchhoff's current law). -/
 def Conserves (q : Fin g.numEdges → R) (s : Fin n → R) : Prop :=
   ∀ i, g.netOutflow q i = s i
 
+/-- The checker's `ConservesQ` (over `ℚ`, in `Defs`) is `Conserves`. -/
+theorem ConservesQ_eq (q : Fin g.numEdges → ℚ) (s : Fin n → ℚ) :
+    ConservesQ g q s = Conserves g q s := by simp only [ConservesQ, Conserves, netOutflowQ_eq]
+
 /-- What edge `j` adds to the net outflow of vertex `i`. -/
 def contrib (q : Fin g.numEdges → R) (j : Fin g.numEdges) (i : Fin n) : R :=
   (if (g.edge j).u = i then q j else 0) - (if (g.edge j).v = i then q j else 0)
+
+/-- The checker's `contribQ` (over `ℚ`, in `Defs`) is `contrib`. -/
+theorem contribQ_eq (q : Fin g.numEdges → ℚ) (j : Fin g.numEdges) (i : Fin n) :
+    contribQ g q j i = contrib g q j i := rfl
 
 /-- One edge added to the running totals: its flow leaves `u` and enters `v`. The edges are
 read from the array `E` (one step each, unlike the list). -/
@@ -108,10 +115,19 @@ def addEdge (E : Array (Edge n)) (q : Fin g.numEdges → R) (A : Array R) (j : F
   | some e => (A.modify e.u (· + q j)).modify e.v (· - q j)
   | none => A
 
+/-- The checker's `addEdgeQ` (over `ℚ`, in `Defs`) is `addEdge`. -/
+theorem addEdgeQ_eq (E : Array (Edge n)) (q : Fin g.numEdges → ℚ) (A : Array ℚ)
+    (j : Fin g.numEdges) :
+    addEdgeQ g E q A j = addEdge g E q A j := rfl
+
 /-- **The net outflow of every vertex, in one pass over the edges** (fast on large networks). -/
 def outflowArr (q : Fin g.numEdges → R) : Array R :=
   let E := g.edges.toArray
-  (List.finRange g.numEdges).foldl (g.addEdge E q) (Array.replicate n 0)
+  (List.finRange g.numEdges).foldl (fun A j => g.addEdge E q A j) (Array.replicate n 0)
+
+/-- The checker's `outflowArrQ` (over `ℚ`, in `Defs`) is `outflowArr`. -/
+theorem outflowArrQ_eq (q : Fin g.numEdges → ℚ) :
+    outflowArrQ g q = outflowArr g q := by simp only [outflowArrQ, outflowArr, addEdgeQ_eq]
 
 /-- Adding one edge keeps the size and adds its share at each vertex. -/
 theorem addEdge_spec (q : Fin g.numEdges → R) (A : Array R) (hA : A.size = n)
@@ -156,6 +172,10 @@ large networks). -/
 def conservesB [DecidableEq R] (q : Fin g.numEdges → R) (s : Fin n → R) : Bool :=
   let A := g.outflowArr q
   (List.finRange n).all fun i => decide (A[i.val]?.getD 0 = s i)
+
+/-- The checker's `conservesBQ` (over `ℚ`, in `Defs`) is `conservesB`. -/
+theorem conservesBQ_eq (q : Fin g.numEdges → ℚ) (s : Fin n → ℚ) :
+    conservesBQ g q s = conservesB g q s := by simp only [conservesBQ, conservesB, outflowArrQ_eq]
 
 /-- **The fast check is exact**: it says yes exactly when the flow conserves `s`. -/
 theorem conservesB_iff [DecidableEq R] (q : Fin g.numEdges → R) (s : Fin n → R) :
@@ -204,18 +224,6 @@ theorem Conserves.tellegen {q : Fin g.numEdges → R} {s : Fin n → R} (h : g.C
 /-! ### Directed walks are unit flows -/
 
 variable (g)
-
-/-- The edges `js`, each traversed from its `u` to its `v`, form a directed
-walk from `a` to `b`. -/
-def IsWalk : Fin n → Fin n → List (Fin g.numEdges) → Prop
-  | a, b, [] => a = b
-  | a, b, j :: js => (g.edge j).u = a ∧ IsWalk (g.edge j).v b js
-
-instance decIsWalk : ∀ (a b : Fin n) (js : List (Fin g.numEdges)), Decidable (g.IsWalk a b js)
-  | a, b, [] => inferInstanceAs (Decidable (a = b))
-  | _, b, j :: js =>
-    have := decIsWalk (g.edge j).v b js
-    inferInstanceAs (Decidable (_ ∧ _))
 
 theorem netOutflow_add (q₁ q₂ : Fin g.numEdges → R) (i : Fin n) :
     g.netOutflow (q₁ + q₂) i = g.netOutflow q₁ i + g.netOutflow q₂ i := by

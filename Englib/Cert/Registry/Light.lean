@@ -99,12 +99,16 @@ public import Englib.Cert.Core.Formula.Robust
 public import Englib.Cert.Core.Formula.Uncertainty
 public import Englib.Cert.Core.Linear.SparseSystem
 public import Englib.Cert.Core.NeuralNet
+public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Electrical.Cable.VoltageDrop
 public import Englib.Cert.Electrical.DcMotorSpeed
 public import Englib.Cert.Electrical.HydroPower
 public import Englib.Cert.Electrical.LineLoss
 public import Englib.Cert.Electrical.LoadPower
 public import Englib.Cert.Electrical.PlateCapacitor
+public import Englib.Cert.Electrical.Power.ACGrid
+public import Englib.Cert.Electrical.Power.DCPowerFlow
+public import Englib.Cert.Electrical.Power.PowerFlow
 public import Englib.Cert.Electrical.Power.Storage
 public import Englib.Cert.Electrical.TransformerEfficiency
 public import Englib.Cert.Electronics.AdcResolution
@@ -380,12 +384,16 @@ def lightKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreFormulaUncertainty.kinds,
   Englib.Cert.Kinds.CoreSparseSystem.kinds,
   Englib.Cert.Kinds.CoreNeuralNet.kinds,
+  Englib.Cert.Kinds.CoreTrajectory.kinds,
   Englib.Cert.Kinds.ElectricalCableVoltageDrop.kinds,
   Englib.Cert.Kinds.ElectricalDcMotorSpeed.kinds,
   Englib.Cert.Kinds.ElectricalHydroPower.kinds,
   Englib.Cert.Kinds.ElectricalLineLoss.kinds,
   Englib.Cert.Kinds.ElectricalLoadPower.kinds,
   Englib.Cert.Kinds.ElectricalPlateCapacitor.kinds,
+  Englib.Cert.Kinds.ElectricalPowerACGrid.kinds,
+  Englib.Cert.Kinds.ElectricalPowerDCPowerFlow.kinds,
+  Englib.Cert.Kinds.ElectricalPowerPowerFlow.kinds,
   Englib.Cert.Kinds.ElectricalPowerStorage.kinds,
   Englib.Cert.Kinds.ElectricalTransformerEfficiency.kinds,
   Englib.Cert.Kinds.ElectronicsAdcResolution.kinds,

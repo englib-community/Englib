@@ -247,6 +247,7 @@
 | `Cert.Core.NeuralNet.Meaning` | Neural network output bounds certificates: what a verified one means |
 | `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |
 | `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |
+| `Cert.Core.ODE.Trajectory.Meaning` | Trajectory certificates: what a verified one means |
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
 | `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
 | `Cert.Core.Structure.Buckling` | Buckling certificates (JSON) |
@@ -273,10 +274,13 @@
 | `Cert.Electrical.LoadPower` | [`"load-power"`](../kinds/load-power.md) |
 | `Cert.Electrical.PlateCapacitor.Meaning` | Plate capacitor certificates: what a verified one means |
 | `Cert.Electrical.PlateCapacitor` | [`"plate-capacitor"`](../kinds/plate-capacitor.md) |
+| `Cert.Electrical.Power.ACGrid.Meaning` | Alternating current grid certificates: what a verified one means |
 | `Cert.Electrical.Power.ACGrid` | [`"ac-grid"`](../kinds/ac-grid.md) |
 | `Cert.Electrical.Power.CircuitTopology` | [`"circuit-topology"`](../kinds/circuit-topology.md) |
+| `Cert.Electrical.Power.DCPowerFlow.Meaning` | DC power flow certificates: what a verified one means |
 | `Cert.Electrical.Power.DCPowerFlow` | [`"dc-power-flow"`](../kinds/dc-power-flow.md) |
 | `Cert.Electrical.Power.Photovoltaic` | [`"pv-string"`](../kinds/pv-string.md) |
+| `Cert.Electrical.Power.PowerFlow.Meaning` | AC power-flow certificates: what a verified one means |
 | `Cert.Electrical.Power.PowerFlow` | [`"ac-power-flow"`](../kinds/ac-power-flow.md) |
 | `Cert.Electrical.Power.Storage.Meaning` | Storage certificates: what a verified one means |
 | `Cert.Electrical.Power.Storage` | [`"storage"`](../kinds/storage.md) |

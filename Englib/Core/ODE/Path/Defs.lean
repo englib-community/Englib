@@ -42,18 +42,6 @@ open ODECheck ODECoord
 
 variable {n : Nat}
 
-/-- A low bound of the path on the step, minus `r`: the lower end, minus a quarter of the bend
-when the path bends up (it can then dip below its ends), minus `cubMax` times the cubic part.
-Over `Rat`, the model's `lowQ` (`lowQQ_eq`). -/
-def lowQQ (y0 ym yc y1 : Fin n → Rat) (r : Rat) : Fin n → Rat := fun j =>
-  min (y0 j) (y1 j) - max (bend y0 ym y1 j) 0 / 4 - cubMax * (yc j).abs - r
-
-/-- A high bound of the path on the step, plus `r`: the higher end, plus a quarter of the bend
-when the path bends down (it can then rise above its ends), plus `cubMax` times the cubic part.
-Over `Rat`, the model's `highQ` (`highQQ_eq`). -/
-def highQQ (y0 ym yc y1 : Fin n → Rat) (r : Rat) : Fin n → Rat := fun j =>
-  max (y0 j) (y1 j) + max (-bend y0 ym y1 j) 0 / 4 + cubMax * (yc j).abs + r
-
 /-- `frac a b t` as a formula of input `n` (the time). -/
 def fracF (n : Nat) (a b : Rat) : Formula := .mul (.const (1 / (b - a))) (.sub (.var n) (.const a))
 
@@ -84,6 +72,40 @@ def defF (fs : Fin n → Formula) (a b : Rat) (y0 ym yc y1 : Fin n → Rat) (i :
 time range, and the parameters. -/
 def tbox (n : Nat) (tI : Interval Rat) (params : Array (Interval Rat)) : Array (Interval Rat) :=
   box n (fun _ => 0) (fun _ => 0) tI params
+
+end ODEPath
+
+end Englib
+
+namespace Englib
+
+namespace ODEPath
+
+variable {n : Nat}
+
+end ODEPath
+
+end Englib
+
+namespace Englib
+
+namespace ODEPath
+
+open ODECheck ODECoord
+
+variable {n : Nat}
+
+/-- A low bound of the path on the step, minus `r`: the lower end, minus a quarter of the bend
+when the path bends up (it can then dip below its ends), minus `cubMax` times the cubic part.
+Over `Rat`, the model's `lowQ` (`lowQQ_eq`). -/
+def lowQQ (y0 ym yc y1 : Fin n → Rat) (r : Rat) : Fin n → Rat := fun j =>
+  min (y0 j) (y1 j) - max (bend y0 ym y1 j) 0 / 4 - cubMax * (yc j).abs - r
+
+/-- A high bound of the path on the step, plus `r`: the higher end, plus a quarter of the bend
+when the path bends down (it can then rise above its ends), plus `cubMax` times the cubic part.
+Over `Rat`, the model's `highQ` (`highQQ_eq`). -/
+def highQQ (y0 ym yc y1 : Fin n → Rat) (r : Rat) : Fin n → Rat := fun j =>
+  max (y0 j) (y1 j) + max (-bend y0 ym y1 j) 0 / 4 + cubMax * (yc j).abs + r
 
 /-- The defect check for equation `i`: at the middle of the step the miss lies in `J`, its slope
 in time on the step lies in `S`, and `|J| + |S| (b − a) / 2 ≤ ε`.
@@ -169,6 +191,24 @@ instance (fs : Fin n → Formula) (params : Array (Interval Rat)) (N : Nat) (T :
     (Y M C : Nat → Fin n → Rat) (Dp : Nat → Nat) (δ : Rat) (E Eps Ks : Nat → Rat) (R : Rat) :
     Decidable (TrajOkQQ fs params N T Y M C Dp δ E Eps Ks R) := by
   unfold TrajOkQQ; infer_instance
+
+/-- A trajectory of paths in new coordinates `x = P w`, `w = Q x`: `P Q = I`, the start error
+`δ` of the state becomes `allAbs Q · δ ≤ E 0`, and every step is checked in the new coordinates.
+Over `Rat`, the model's `TrajOkQE` (`TrajOkQEQ_eq`). -/
+def TrajOkQEQ (fs : Fin n → Formula) (P Q : Fin n → Fin n → Rat) (params : Array (Interval Rat))
+    (N : Nat) (T : Nat → Rat) (Y M C : Nat → Fin n → Rat) (Dp : Nat → Nat) (δ : Rat)
+        (E Eps Ks : Nat → Rat)
+    (R : Rat) : Prop :=
+  IsInvQ P Q ∧ allAbsQ Q * δ ≤ E 0 ∧
+    ∀ i < N, StepOkQEQ (Gs P Q fs) params (T i) (T (i + 1)) (mvQQ Q (Y i)) (mvQQ Q (M i)) (mvQQ Q
+        (C i))
+      (mvQQ Q (Y (i + 1))) (Dp i) (E i) (Eps i) (Ks i) R (E (i + 1))
+
+instance (fs : Fin n → Formula) (P Q : Fin n → Fin n → Rat) (params : Array (Interval Rat))
+    (N : Nat) (T : Nat → Rat) (Y M C : Nat → Fin n → Rat) (Dp : Nat → Nat) (δ : Rat)
+        (E Eps Ks : Nat → Rat) (R : Rat) :
+    Decidable (TrajOkQEQ fs P Q params N T Y M C Dp δ E Eps Ks R) := by
+  unfold TrajOkQEQ; infer_instance
 
 /-- The limit check: on step `i`, value `j` of the path, widened by `w j` times the step's
 error, stays within the limits (`w j = 1` for the largest value, `rowAbs P j` in new

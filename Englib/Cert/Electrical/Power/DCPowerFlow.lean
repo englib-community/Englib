@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Power.DCPowerFlow
+public import Englib.Electrical.Power.DCPowerFlow.Defs
 
 /-!
 # DC power flow certificates (JSON)
@@ -41,10 +41,13 @@ limit (`DCGrid.N1Secure`).
 
 ## Main statements
 
-* `Cert.VerifiedDCPowerFlow.slack_balance`, `.within_limits`.
-* `Cert.VerifiedDCPowerFlow.n1Secure`: when the N−1 part was checked, the
+* `Cert.VerifiedDCPowerFlow.slack_balance` (in `Englib.Cert.Electrical.Power.DCPowerFlow.Meaning`),
+  `.within_limits`.
+* `Cert.VerifiedDCPowerFlow.n1Secure` (in `Englib.Cert.Electrical.Power.DCPowerFlow.Meaning`): when
+  the N−1 part was checked, the
   grid is N−1 secure.
-* `Cert.VerifiedDCPowerFlow.genSecure`: when the generator part was checked,
+* `Cert.VerifiedDCPowerFlow.genSecure` (in `Englib.Cert.Electrical.Power.DCPowerFlow.Meaning`): when
+  the generator part was checked,
   the grid survives every single generator outage.
 
 ## Tags
@@ -123,86 +126,64 @@ structure DCPowerFlowLit where
 /-- A verified DC power flow: solution and line limits. -/
 structure VerifiedDCPowerFlow where
   /-- Number of buses. -/
-  n : ℕ
+  n : Nat
   /-- The grid. -/
-  grid : DCGrid n ℚ
+  grid : DCGrid n Rat
   /-- The state. -/
   state : grid.State
-  /-- **Proof** that the state solves the power flow equations. -/
-  valid : state.Valid
+  /-- **Proof** that the state solves the power flow equations, as the one-pass check
+  (`DCGrid.State.validB_iff`). -/
+  valid : state.validBQ = true
   /-- **Proof** that every line is within its limit. -/
-  secure : state.WithinLimits
+  secure : state.WithinLimitsQ
   /-- Emergency limits used for the N−1 check. -/
-  emergency : Fin grid.graph.numEdges → ℚ
+  emergency : Fin grid.graph.numEdges → Rat
   /-- Whether N−1 security was checked. -/
   n1 : Bool
-  /-- **Proof** of N−1 security when `n1 = true`. -/
-  n1_spec : n1 = true → ∃ post, grid.N1Secure state post emergency
+  /-- **Proof** of N−1 security when `n1 = true`, as the check `DCGrid.n1SecureB`. -/
+  n1_spec : n1 = true → ∃ post, grid.n1SecureBQ state post emergency = true
   /-- Number of generators. -/
-  numGens : ℕ
+  numGens : Nat
   /-- The generators. -/
-  gens : Fin numGens → DCGrid.Generator n ℚ
+  gens : Fin numGens → DCGrid.Generator n Rat
   /-- Whether generator outages were checked. -/
   genN1 : Bool
-  /-- **Proof** of generator N−1 security when `genN1 = true`. -/
+  /-- **Proof** of generator N−1 security when `genN1 = true`, as the check
+  `DCGrid.genSecureB`. -/
   gen_spec : genN1 = true →
-    (∀ k, DCGrid.shareDen gens k ≠ 0) ∧ ∃ post, grid.GenSecure gens post emergency
-
-/-- The slack bus balances the other injections. -/
-theorem VerifiedDCPowerFlow.slack_balance (V : VerifiedDCPowerFlow) :
-    V.state.slackInjection = -∑ i ∈ Finset.univ.erase V.grid.slack, V.grid.injection i :=
-  V.valid.slack_balance
+    (∀ k, DCGrid.shareDenQ gens k ≠ 0) ∧ ∃ post, DCGrid.genSecureBQ gens grid post emergency = true
 
 /-- Every line flow is within its thermal limit. -/
 theorem VerifiedDCPowerFlow.within_limits (V : VerifiedDCPowerFlow) (j) :
-    |V.state.flow j| ≤ V.grid.limit j :=
+    (V.state.flowQ j).abs ≤ V.grid.limit j :=
   V.secure j
-
-/-- A verified N−1 certificate: after any single line outage there is a valid
-post-contingency state with every remaining line within its emergency limit. -/
-theorem VerifiedDCPowerFlow.n1Secure (V : VerifiedDCPowerFlow) (h : V.n1 = true) :
-    ∃ post, V.grid.N1Secure V.state post V.emergency :=
-  V.n1_spec h
-
-/-- A verified generator-outage certificate: after any generator outage,
-with redispatch, there is a valid power flow with every line within its
-emergency limit and every remaining generator within capacity; the lost
-output is exactly replaced. -/
-theorem VerifiedDCPowerFlow.genSecure (V : VerifiedDCPowerFlow) (h : V.genN1 = true) :
-    ∃ post, V.grid.GenSecure V.gens post V.emergency :=
-  (V.gen_spec h).2
-
-/-- Redispatch after any generator outage preserves the total injection. -/
-theorem VerifiedDCPowerFlow.sum_redispatch (V : VerifiedDCPowerFlow) (h : V.genN1 = true)
-    (k : Fin V.numGens) :
-    ∑ i, DCGrid.redispatch V.gens V.grid k i = ∑ i, V.grid.injection i :=
-  DCGrid.sum_redispatch V.gens V.grid k ((V.gen_spec h).1 k)
 
 section Parse
 
 /-- Result of the optional line-outage (N−1) check. -/
-structure LineN1Result {n : ℕ} (grid : DCGrid n ℚ) (state : grid.State)
-    (emergency : Fin grid.graph.numEdges → ℚ) where
+structure LineN1Result {n : Nat} (grid : DCGrid n Rat) (state : grid.State)
+    (emergency : Fin grid.graph.numEdges → Rat) where
   /-- Whether the check was requested and passed. -/
   n1 : Bool
   /-- Its proof. -/
-  spec : n1 = true → ∃ post, grid.N1Secure state post emergency
+  spec : n1 = true → ∃ post, grid.n1SecureBQ state post emergency = true
 
 /-- Result of the optional generator-outage check. -/
-structure GenN1Result {n : ℕ} (grid : DCGrid n ℚ) (emergency : Fin grid.graph.numEdges → ℚ) where
+structure GenN1Result {n : Nat} (grid : DCGrid n Rat)
+    (emergency : Fin grid.graph.numEdges → Rat) where
   /-- Number of generators. -/
-  numGens : ℕ
+  numGens : Nat
   /-- The generators. -/
-  gens : Fin numGens → DCGrid.Generator n ℚ
+  gens : Fin numGens → DCGrid.Generator n Rat
   /-- Whether the check was requested and passed. -/
   genN1 : Bool
   /-- Its proof. -/
   spec : genN1 = true →
-    (∀ k, DCGrid.shareDen gens k ≠ 0) ∧ ∃ post, grid.GenSecure gens post emergency
+    (∀ k, DCGrid.shareDenQ gens k ≠ 0) ∧ ∃ post, DCGrid.genSecureBQ gens grid post emergency = true
 
 /-- Check the line outages (one post-contingency state per line). -/
-def checkLineN1 {n : ℕ} (grid : DCGrid n ℚ) (state : grid.State)
-    (emergency : Fin grid.graph.numEdges → ℚ) :
+def checkLineN1 {n : Nat} (grid : DCGrid n Rat) (state : grid.State)
+    (emergency : Fin grid.graph.numEdges → Rat) :
     Option (Array ContingencyLit) → Except String (LineN1Result grid state emergency)
   | none => pure ⟨false, fun h => by simp at h⟩
   | some cs => do
@@ -219,21 +200,21 @@ def checkLineN1 {n : ℕ} (grid : DCGrid n ℚ) (state : grid.State)
       post := post.set! ct.line (some ct.angles)
     let postState : Fin m → grid.State := fun k =>
       ⟨fun i => vecEntry ((post.getD k none).getD #[]) i⟩
-    if let some k := (List.finRange m).find? fun k => ¬ (postState k).ValidWithout k then
+    if let some k := (List.finRange m).find? fun k => !(postState k).validWithoutBQ k then
       throw s!"contingency of line {k}: the angles are not a valid \
         post-contingency power flow"
     if let some k := (List.finRange m).find? fun k =>
-        ¬ (postState k).WithinLimitsWithout k emergency then
+        ¬ (postState k).WithinLimitsWithoutQ k emergency then
       let j := (List.finRange m).find? fun j =>
-        j ≠ k ∧ ¬ |(postState k).flow j| ≤ emergency j
+        j ≠ k ∧ ¬ ((postState k).flowQ j).abs ≤ emergency j
       throw s!"contingency of line {k}: line {j.map (·.val) |>.getD 0} \
         exceeds its emergency limit"
-    if h1 : grid.N1Secure state postState emergency then
+    if h1 : grid.n1SecureBQ state postState emergency = true then
       pure ⟨true, fun _ => ⟨postState, h1⟩⟩
     else throw "certificate invalid (N-1)"
 
 /-- Check the generator outages (one post-contingency state per generator). -/
-def checkGenN1 {n : ℕ} (grid : DCGrid n ℚ) (emergency : Fin grid.graph.numEdges → ℚ)
+def checkGenN1 {n : Nat} (grid : DCGrid n Rat) (emergency : Fin grid.graph.numEdges → Rat)
     (c : DCPowerFlowLit) : Except String (GenN1Result grid emergency) := do
   let slack := grid.slack
   let gl := c.generators.getD #[]
@@ -250,7 +231,7 @@ def checkGenN1 {n : ℕ} (grid : DCGrid n ℚ) (emergency : Fin grid.graph.numEd
     | some i => pure i
     | none => throw s!"generators[{t}]: bus {gn.bus} out of range (n = {n})"
   let busArr := busArr.toArray
-  let gens : Fin ng → DCGrid.Generator n ℚ := fun j =>
+  let gens : Fin ng → DCGrid.Generator n Rat := fun j =>
     let gn := gl.getD j default
     ⟨busArr.getD j slack, gn.output.toRat, gn.participation.toRat, gn.capacity.toRat⟩
   match c.generatorContingencies with
@@ -269,20 +250,20 @@ def checkGenN1 {n : ℕ} (grid : DCGrid n ℚ) (emergency : Fin grid.graph.numEd
       gpost := gpost.set! ct.generator (some ct.angles)
     let gpostState : Fin ng → grid.State := fun k =>
       ⟨fun i => vecEntry ((gpost.getD k none).getD #[]) i⟩
-    if let some k := (List.finRange ng).find? fun k => DCGrid.shareDen gens k = 0 then
+    if let some k := (List.finRange ng).find? fun k => DCGrid.shareDenQ gens k = 0 then
       throw s!"generator {k}: the other generators have zero total participation"
     if let some k := (List.finRange ng).find? fun k =>
-        ¬ (gpostState k).ValidFor (DCGrid.redispatch gens grid k) then
+        !(gpostState k).validForBQ (fun i => DCGrid.redispatchQ gens grid k i) then
       throw s!"outage of generator {k}: the angles are not a valid power flow \
         for the redispatched injections"
     if let some k := (List.finRange ng).find? fun k =>
-        ¬ ∀ j, |(gpostState k).flow j| ≤ emergency j then
+        ¬ ∀ j, ((gpostState k).flowQ j).abs ≤ emergency j then
       throw s!"outage of generator {k}: a line exceeds its emergency limit"
     if let some k := (List.finRange ng).find? fun k =>
-        ¬ ∀ j, j ≠ k → DCGrid.postOutput gens k j ≤ (gens j).capacity then
+        ¬ ∀ j, j ≠ k → DCGrid.postOutputQ gens k j ≤ (gens j).capacity then
       throw s!"outage of generator {k}: a remaining generator exceeds its capacity"
-    if hd : ∀ k, DCGrid.shareDen gens k ≠ 0 then
-      if hg : grid.GenSecure gens gpostState emergency then
+    if hd : ∀ k, DCGrid.shareDenQ gens k ≠ 0 then
+      if hg : DCGrid.genSecureBQ gens grid gpostState emergency = true then
         pure ⟨ng, gens, true, fun _ => ⟨hd, gpostState, hg⟩⟩
       else throw "certificate invalid (generator outages)"
     else throw "certificate invalid (participation)"
@@ -308,33 +289,33 @@ def verifyDCPowerFlow (c : DCPowerFlowLit) : Except String VerifiedDCPowerFlow :
       else throw s!"lines[{j}]: bus {l.v} out of range (n = {n})"
     else throw s!"lines[{j}]: bus {l.u} out of range (n = {n})"
   let graph : FinGraph n := ⟨edges⟩
-  let b : Fin graph.numEdges → ℚ := fun j => (c.lines.getD j default).susceptance.toRat
+  let b : Fin graph.numEdges → Rat := fun j => (c.lines.getD j default).susceptance.toRat
   if hpos : ∀ j, 0 < b j then
-    let grid : DCGrid n ℚ :=
+    let grid : DCGrid n Rat :=
       { graph, susceptance := b, susceptance_pos := hpos,
         limit := fun j => (c.lines.getD j default).limit.toRat,
         slack, injection := fun i => vecEntry c.injections i }
     let state : grid.State := ⟨fun i => vecEntry c.angles i⟩
     -- specific diagnostics first
     unless decide (state.angle slack = 0) do throw s!"angles[{slack}]: the slack angle must be 0"
-    let outflow := grid.graph.outflowArr (state.flowFast grid.graph.edges.toArray)
+    let outflow := grid.graph.outflowArrQ (state.flowFastQ grid.graph.edges.toArray)
     if let some i := (List.finRange n).find? fun i =>
         i ≠ slack ∧ outflow[i.val]?.getD 0 ≠ grid.injection i then
       throw s!"Kirchhoff's current law fails at bus {i}: \
         outflow {outflow[i.val]?.getD 0}, injection {grid.injection i}"
     if let some j := (List.finRange graph.numEdges).find? fun j =>
-        ¬ |state.flow j| ≤ grid.limit j then
-      throw s!"lines[{j}]: flow {showShort (state.flow j)} exceeds the limit \
-        {showShort (grid.limit j)}{beyondText (state.flow j) (grid.limit j)}"
+        ¬ (state.flowQ j).abs ≤ grid.limit j then
+      throw s!"lines[{j}]: flow {showShort (state.flowQ j)} exceeds the limit \
+        {showShort (grid.limit j)}{beyondText (state.flowQ j) (grid.limit j)}"
     let m := graph.numEdges
     let emArr ← match c.emergencyLimits with
       | none => pure ((List.finRange m).toArray.map fun j => grid.limit j)
       | some e => do
         checkVector "emergencyLimits" e m
         pure (e.map RatLit.toRat)
-    let emergency : Fin m → ℚ := fun j => emArr.getD j 0
-    if hv : state.Valid then
-      if hs : state.WithinLimits then
+    let emergency : Fin m → Rat := fun j => emArr.getD j 0
+    if hv : state.validBQ = true then
+      if hs : state.WithinLimitsQ then
         let r ← checkLineN1 grid state emergency c.contingencies
         let g ← checkGenN1 grid emergency c
         pure ⟨n, grid, state, hv, hs, emergency, r.n1, r.spec, g.numGens, g.gens, g.genN1, g.spec⟩
@@ -365,7 +346,7 @@ open Englib.Run Englib.Cert
 def checkDcPowerFlow : KindCheck := .custom fun kind contents report => do
   match verifyDCPowerFlowJson contents with
   | .ok V =>
-    let ps := toString V.state.slackInjection
+    let ps := toString V.state.slackInjectionQ
     let verdict := if V.n1 || V.genN1 then "n-1-secure" else "secure"
     report true [("kind", kind), ("verdict", verdict), ("buses", V.n),
       ("lines", V.grid.graph.numEdges), ("slackInjection", ps)]

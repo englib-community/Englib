@@ -67,6 +67,183 @@ open ODECheck
 
 variable {n : Nat}
 
+/-- The inputs after the substitution: input `j < n` becomes row `j` of `P` times the new
+coordinates; the time and the parameters stay. -/
+def sub (P : Fin n → Fin n → Rat) : Nat → Formula := fun j =>
+  if h : j < n then Formula.combo (P ⟨j, h⟩) (fun k => .var k) else .var j
+
+/-- The right-hand sides in the new coordinates: `G = Q F(t, P w)`. -/
+def Gs (P Q : Fin n → Fin n → Rat) (fs : Fin n → Formula) : Fin n → Formula :=
+  fun i => Formula.combo (Q i) (fun k => (fs k).subst (sub P))
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
 /-- A matrix times a vector, in `Rat`. Over `Rat`, the model's `mvQ` (`mvQQ_eq`). -/
 def mvQQ (M : Fin n → Fin n → Rat) (v : Fin n → Rat) : Fin n → Rat :=
   fun i => (List.ofFn fun k => M i k * v k).sum
@@ -76,15 +253,6 @@ def IsInvQ (P Q : Fin n → Fin n → Rat) : Prop :=
   ∀ i j, (List.ofFn fun k => P i k * Q k j).sum = if i = j then 1 else 0
 
 instance (P Q : Fin n → Fin n → Rat) : Decidable (IsInvQ P Q) := by unfold IsInvQ; infer_instance
-
-/-- The inputs after the substitution: input `j < n` becomes row `j` of `P` times the new
-coordinates; the time and the parameters stay. -/
-def sub (P : Fin n → Fin n → Rat) : Nat → Formula := fun j =>
-  if h : j < n then Formula.combo (P ⟨j, h⟩) (fun k => .var k) else .var j
-
-/-- The right-hand sides in the new coordinates: `G = Q F(t, P w)`. -/
-def Gs (P Q : Fin n → Fin n → Rat) (fs : Fin n → Formula) : Fin n → Formula :=
-  fun i => Formula.combo (Q i) (fun k => (fs k).subst (sub P))
 
 /-- The largest size of `σ + τ` for `σ` and `τ` in two ranges (`0` if a range is missing).
 Over `Rat`, the model's `pairAbs` (`pairAbsQ_eq`). -/
@@ -128,6 +296,27 @@ instance (gs : Fin n → Formula) (params : Array (Interval Rat)) (a b : Rat) (y
 /-- Sum of the sizes of row `j` of `P`: a change of length `r` in the new coordinates changes
 state value `j` by at most this times `r`. Over `Rat`, the model's `rowAbs` (`rowAbsQ_eq`). -/
 def rowAbsQ (P : Fin n → Fin n → Rat) (j : Fin n) : Rat := (List.ofFn fun k => (P j k).abs).sum
+
+/-- Sum of the sizes of all entries of `Q`: a change of at most `r` in every state value changes
+the new coordinates by a length of at most this times `r`.
+Over `Rat`, the model's `allAbs` (`allAbsQ_eq`). -/
+def allAbsQ (Q : Fin n → Fin n → Rat) : Rat :=
+  (List.ofFn fun i => (List.ofFn fun k => (Q i k).abs).sum).sum
+
+/-- A trajectory in new coordinates: `P Q = I`, the start error `δ` of the state becomes
+`allAbs Q · δ ≤ E 0`, and every step passes its checks in the new coordinates.
+Over `Rat`, the model's `TrajOkE` (`TrajOkEQ_eq`). -/
+def TrajOkEQ (fs : Fin n → Formula) (P Q : Fin n → Fin n → Rat) (params : Array (Interval Rat))
+    (N : Nat) (T : Nat → Rat) (Y : Nat → Fin n → Rat) (δ : Rat) (E Eps Ks : Nat → Rat)
+        (R : Rat) : Prop :=
+  IsInvQ P Q ∧ allAbsQ Q * δ ≤ E 0 ∧
+    ∀ i < N, StepOkEQ (Gs P Q fs) params (T i) (T (i + 1)) (mvQQ Q (Y i)) (mvQQ Q (Y (i + 1)))
+      (E i) (Eps i) (Ks i) R (E (i + 1))
+
+instance (fs : Fin n → Formula) (P Q : Fin n → Fin n → Rat) (params : Array (Interval Rat))
+    (N : Nat) (T : Nat → Rat) (Y : Nat → Fin n → Rat) (δ : Rat) (E Eps Ks : Nat → Rat) (R : Rat) :
+    Decidable (TrajOkEQ fs P Q params N T Y δ E Eps Ks R) := by
+  unfold TrajOkEQ; infer_instance
 
 /-- The limit check in the state: on step `i`, value `j` of the line, widened by `rowAbs P j`
 times the step's error, stays within the limits.

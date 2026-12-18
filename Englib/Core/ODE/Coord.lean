@@ -53,11 +53,173 @@ open ODECheck
 
 variable {n : Nat}
 
-instance (P Q : Fin n → Fin n → Rat) : Decidable (IsInvQ P Q) := by unfold IsInvQ; infer_instance
+end ODECoord
 
-instance (P : Fin n → Fin n → Rat) (N : Nat) (Y : Nat → Fin n → Rat) (E : Nat → Rat)
-    (low high : Fin n → Option Rat) : Decidable (LimitsOkEQ P N Y E low high) := by
-  unfold LimitsOkEQ; infer_instance
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
+
+end ODECoord
+
+end Englib
+
+namespace Englib
+
+namespace ODECoord
+
+open ODECheck
+
+variable {n : Nat}
 
 end ODECoord
 
@@ -438,6 +600,10 @@ theorem rowAbsQ_eq (P : Fin n → Fin n → ℚ) (j : Fin n) :
 the new coordinates by a length of at most this times `r`. -/
 def allAbs (Q : Fin n → Fin n → ℚ) : ℚ := ∑ i, ∑ k, |Q i k|
 
+/-- The checker's `allAbsQ` (over `ℚ`, in `Defs`) is `allAbs`. -/
+theorem allAbsQ_eq (Q : Fin n → Fin n → ℚ) :
+    allAbsQ Q = allAbs Q := by simp only [allAbsQ, allAbs, Fin.sum_ofFn, Rat.abs_eq_abs]
+
 /-- A trajectory in new coordinates: `P Q = I`, the start error `δ` of the state becomes
 `allAbs Q · δ ≤ E 0`, and every step passes its checks in the new coordinates. -/
 def TrajOkE (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
@@ -445,6 +611,18 @@ def TrajOkE (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : A
   IsInv P Q ∧ allAbs Q * δ ≤ E 0 ∧
     ∀ i < N, StepOkE (Gs P Q fs) params (T i) (T (i + 1)) (mvQ Q (Y i)) (mvQ Q (Y (i + 1)))
       (E i) (Eps i) (Ks i) R (E (i + 1))
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `TrajOkEQ` (over `ℚ`, in `Defs`) is `TrajOkE`. -/
+theorem TrajOkEQ_eq (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
+    (N : ℕ) (T : ℕ → ℚ) (Y : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :
+    TrajOkEQ fs P Q params N T Y δ E Eps Ks R = TrajOkE fs P Q params N T Y δ E Eps Ks R := by
+  simp only [TrajOkEQ, TrajOkE, (by ext; simp only [mvQQ_eq] : @mvQQ = @mvQ),
+      (by ext; simp only [IsInvQ_eq] : @IsInvQ = @IsInv),
+      (by ext; simp only [allAbsQ_eq] : @allAbsQ = @allAbs),
+      (by ext; simp only [StepOkEQ_eq] : @StepOkEQ = @StepOkE)]
 
 instance (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
     (N : ℕ) (T : ℕ → ℚ) (Y : ℕ → Fin n → ℚ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :

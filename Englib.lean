@@ -351,6 +351,7 @@ public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.NeuralNet.Meaning
 public import Englib.Cert.Core.ODE.AutoCoord
 public import Englib.Cert.Core.ODE.Trajectory
+public import Englib.Cert.Core.ODE.Trajectory.Meaning
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Structure.Buckling
 public import Englib.Cert.Core.Structure.Combinations
@@ -377,10 +378,13 @@ public import Englib.Cert.Electrical.LoadPower.Meaning
 public import Englib.Cert.Electrical.PlateCapacitor
 public import Englib.Cert.Electrical.PlateCapacitor.Meaning
 public import Englib.Cert.Electrical.Power.ACGrid
+public import Englib.Cert.Electrical.Power.ACGrid.Meaning
 public import Englib.Cert.Electrical.Power.CircuitTopology
 public import Englib.Cert.Electrical.Power.DCPowerFlow
+public import Englib.Cert.Electrical.Power.DCPowerFlow.Meaning
 public import Englib.Cert.Electrical.Power.Photovoltaic
 public import Englib.Cert.Electrical.Power.PowerFlow
+public import Englib.Cert.Electrical.Power.PowerFlow.Meaning
 public import Englib.Cert.Electrical.Power.Storage
 public import Englib.Cert.Electrical.Power.Storage.Meaning
 public import Englib.Cert.Electrical.TransformerEfficiency
@@ -981,6 +985,7 @@ public import Englib.Core.FixedPoint.Defs
 public import Englib.Core.FlowNetwork
 public import Englib.Core.FlowNetwork.Balance
 public import Englib.Core.FlowNetwork.Balance.Defs
+public import Englib.Core.FlowNetwork.Defs
 public import Englib.Core.Formula
 public import Englib.Core.Formula.CaseTable
 public import Englib.Core.Formula.CaseTable.Defs
@@ -1111,6 +1116,7 @@ public import Englib.Electrical.Power.Line
 public import Englib.Electrical.Power.Photovoltaic
 public import Englib.Electrical.Power.Photovoltaic.Defs
 public import Englib.Electrical.Power.PowerFlow
+public import Englib.Electrical.Power.PowerFlow.Defs
 public import Englib.Electrical.Power.Storage
 public import Englib.Electrical.Power.Storage.Defs
 public import Englib.Electrical.Power.ThreePhase

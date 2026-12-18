@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Cert.Basic
-public import Englib.Electrical.Power.ACGrid
+public import Englib.Electrical.Power.ACGrid.Defs
 
 /-!
 # Alternating current grid certificates (JSON)
@@ -27,7 +27,8 @@ asked (within a tolerance), and that voltages and currents are within their limi
 
 ## Main statements
 
-* `Cert.VerifiedACGrid.sum_active`, `limits`: what is proved.
+* `Cert.VerifiedACGrid.sum_active` (in `Englib.Cert.Electrical.Power.ACGrid.Meaning`), `limits`:
+  what is proved.
 
 ## Implementation notes
 
@@ -40,7 +41,7 @@ certificate, JSON, power flow
 
 @[expose] public section
 
-open Englib.Run Finset
+open Englib.Run
 
 namespace Englib.Cert
 
@@ -91,21 +92,15 @@ structure ACGridLit where
 /-- A verified ac-grid certificate. -/
 structure VerifiedACGrid where
   /-- Number of buses. -/
-  n : ℕ
+  n : Nat
   /-- The data. -/
   data : ACGrid.Case n
   /-- **Proof** of the check. -/
-  ok : data.Check
-
-/-- **Powers add up to the losses.** -/
-theorem VerifiedACGrid.sum_active (V : VerifiedACGrid) :
-    ∑ i, V.data.grid.active V.data.state i =
-      ∑ j, V.data.grid.res j * V.data.grid.curSq V.data.state j :=
-  V.data.grid.sum_active _ fun j => (V.ok.1.2.2.2 j).2
+  ok : data.CheckQ
 
 /-- **Powers as asked, voltages and currents within their limits.** -/
 theorem VerifiedACGrid.limits (V : VerifiedACGrid) :
-    (∀ i, V.data.Matches i) ∧ (∀ i, V.data.VoltageOk i) ∧ ∀ j, V.data.CurrentOk j := V.ok.2
+    (∀ i, V.data.MatchesQ i) ∧ (∀ i, V.data.VoltageOk i) ∧ ∀ j, V.data.CurrentOkQ j := V.ok.2
 
 /-- Validate a raw `ac-grid` certificate. -/
 def verifyACGrid (c : ACGridLit) : Except String VerifiedACGrid := do
@@ -137,15 +132,15 @@ def verifyACGrid (c : ACGridLit) : Except String VerifiedACGrid := do
       low := c.low.toRat
       high := c.high.toRat
       limit := fun j => (line j).limit.toRat }
-  if h : p.Check then pure ⟨n, p, h⟩
+  if h : p.CheckQ then pure ⟨n, p, h⟩
   else
-    unless decide p.Sound do throw "data: a value is out of its meaning"
-    if let some i := (List.finRange n).find? fun i => decide (¬ p.Matches i) then
+    unless decide p.SoundQ do throw "data: a value is out of its meaning"
+    if let some i := (List.finRange n).find? fun i => decide (¬ p.MatchesQ i) then
       throw s!"bus {i}: the power is not the one asked"
     if let some i := (List.finRange n).find? fun i => decide (¬ p.VoltageOk i) then
       throw s!"bus {i}: the voltage is outside its limits"
     if let some j := (List.finRange p.grid.graph.numEdges).find? fun j =>
-        decide (¬ p.CurrentOk j) then
+        decide (¬ p.CurrentOkQ j) then
       throw s!"line {j}: the current is above its limit"
     throw "refused"
 

@@ -184,7 +184,9 @@ def drop_empty_blocks(lines: list[str], owner: dict[int, int]) -> tuple[str, dic
             if not m:
                 continue
             nxt = k + 1
-            while nxt < len(keep) and not lines[keep[nxt]].strip():
+            # blank lines, and `variable`/`open` lines alone, do not make a block worth keeping
+            while nxt < len(keep) and (not lines[keep[nxt]].strip() or
+                                       lines[keep[nxt]].startswith(("variable ", "open "))):
                 nxt += 1
             name = m.group(1) or (m.group(2) or m.group(3) or "").strip()
             if nxt < len(keep) and lines[keep[nxt]].strip() == f"end {name}".strip():
@@ -200,7 +202,7 @@ def drop_empty_blocks(lines: list[str], owner: dict[int, int]) -> tuple[str, dic
     return "\n".join(out) + "\n", new_owner
 
 
-GENERIC_VAR = re.compile(r"^variable\s*\{(\w+)\s*:\s*Type[^}]*\}.*\[(Field|LinearOrderedField|"
+GENERIC_VAR = re.compile(r"^variable\b.*?\{(\w+)\s*:\s*Type[^}]*\}.*\[(Field|LinearOrderedField|"
                          r"CommRing|Ring|Semiring|LinearOrder|IsStrictOrderedRing)\b")
 NAME = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:protected\s+)?(?:def|abbrev)\s+([\w.']+)")
 
@@ -214,6 +216,7 @@ def generic_defs(chunks: list[list[str]], kinds: list[str], floors_copy: bool = 
     out: dict[int, tuple[str, str]] = {}
     # per namespace or section: the generic variable, if any
     scopes: list[tuple[str, int] | None] = []
+    kdeps: set[str] = set()
     for i, c in enumerate(chunks):
         line = c[0] if c else ""
         if line.startswith(("namespace ", "section", "noncomputable section")):
@@ -224,6 +227,12 @@ def generic_defs(chunks: list[list[str]], kinds: list[str], floors_copy: bool = 
             m = GENERIC_VAR.match(line)
             if m and scopes:
                 scopes[-1] = (m.group(1), line.count("["))
+            gv = next((v for v in reversed(scopes) if v), None)
+            if gv:   # section variables whose type is over `K` (`{G : DCGrid n K}`)
+                text = " ".join(x.strip() for x in c)
+                for names, typ in re.findall(r"[({]([^(){}:]+?)\s*:\s*([^(){}]+)[)}]", text):
+                    if re.search(rf"(?<![\w.]){re.escape(gv[0])}(?![\w'])", typ):
+                        kdeps.update(names.split())
         elif kinds[i] == "def":
             var = next((v for v in reversed(scopes) if v), None)
             first = first_code(c) or ""
@@ -233,8 +242,9 @@ def generic_defs(chunks: list[list[str]], kinds: list[str], floors_copy: bool = 
             if own and not (var and var[0] == own.group(1)):
                 var = (own.group(1), 0)
             inst = re.match(r"^(?:@\[[^\]]*\]\s*)?instance\b", first)
-            if var and (m or inst) and re.search(rf"(?<![\w.]){re.escape(var[0])}(?![\w'])",
-                                                 code):
+            if var and (m or inst) and (
+                    re.search(rf"(?<![\w.]){re.escape(var[0])}(?![\w'])", code) or
+                    any(re.search(rf"(?<![\w.']){re.escape(d)}(?![\w'])", code) for d in kdeps)):
                 out[i] = (m.group(1) if m else "", *var)
             elif m and (SUM.search(code) or re.search(r"\|(?! )[^|\n]+(?<! )\|", code) or
                         re.search(r"\.factorial\b|\bround \(", code) or
@@ -276,6 +286,8 @@ def sums_to_lists(text: str) -> str:
     runs to the first unmatched closing bracket or the end of the line."""
     while (m := SUM.search(text)):
         depth, j = 0, m.end()
+        # a summand `if c then a else b` runs on: its `then`, `else` and the rest are its own
+        is_if = text.startswith("if ", m.end())
         while j < len(text) and text[j] != "\n":
             c = text[j]
             if c in "([{":
@@ -284,7 +296,7 @@ def sums_to_lists(text: str) -> str:
                 if depth == 0:
                     break
                 depth -= 1
-            elif depth == 0 and LOWER.match(text, j):   # below `∑` (67): the summand ends
+            elif depth == 0 and not is_if and LOWER.match(text, j):   # below `∑`: it ends
                 break
             j += 1
         body = text[m.end():j].rstrip()
@@ -429,18 +441,38 @@ def brackets_to_core(text: str, abs_too: bool = True) -> str:
     return re.sub(r"(?<![\w)\]])\|([^|\n=]+)\|", r"(\1).abs", text)   # not `| p => e |`
 
 
-def rename(line: str, renames: dict[str, str]) -> str:
-    """Rename the definitions `renames` names (not fields: not after a `.` of a value)."""
+def rename(line: str, renames: dict[str, str], prefixes: set[str] | None = None) -> str:
+    """Rename the definitions `renames` names (not fields: not after a `.` of a value), also
+    when qualified by namespaces of the model (`prefixes`: `ACGrid.curSq`)."""
+    if re.match(r"^\s+[\w']+\s*:(?!=)", line):   # a field declaration `  name : T`: not its name
+        head, rest = re.match(r"^(\s+[\w']+\s*:)(.*)$", line).groups()
+        return head + rename(rest, renames, prefixes)
     for old, new in renames.items():
         line = re.sub(rf"(?<![\w.']){re.escape(old)}(?![\w'])", new, line)
+        if prefixes:
+            alt = "|".join(re.escape(p) for p in sorted(prefixes, key=len, reverse=True))
+            line = re.sub(rf"(?<![\w.'])((?:{alt})\.){re.escape(old)}(?![\w'])",
+                          lambda m: m.group(1) + new, line)
     return line
 
 
-def rename_dots(line: str, renames: dict[str, str], svars: list[str]) -> str:
-    """Rename the calls `v.old` by dot notation on the section variables `svars`."""
+def rename_dots(line: str, renames: dict[str, str], svars: list[str],
+                fields: set[str] | None = None, dot_structs: set[str] | None = None) -> str:
+    """Rename the calls `v.old` by dot notation on the section variables `svars` (not the
+    model's structure fields `fields`, which `v.old` may read)."""
     for v in svars:
         for old, new in renames.items():
+            if fields and old in fields:
+                continue
             line = re.sub(rf"(?<![\w.']){re.escape(v)}\.{re.escape(old)}(?![\w'])", f"{v}.{new}",
+                          line)
+    if dot_structs:   # `S.flow` on any value (a binder of the definition), not a namespace
+        for old, new in renames.items():
+            if (fields and old in fields) or old not in dot_structs:
+                continue
+            line = re.sub(rf"((?:(?<![\w'])[\w']+|\)))\.{re.escape(old)}(?![\w'])",
+                          lambda m: m.group(0) if m.group(1)[0].isupper() and
+                          any(ch.islower() for ch in m.group(1)) else f"{m.group(1)}.{new}",
                           line)
     return line
 
@@ -504,6 +536,7 @@ def split_model(mod: str, done: dict[str, bool], floors_copy: bool = False) -> b
 
     def mentions_copied(c: list[str]) -> bool:   # its meaning would change in `Defs`
         code = "\n".join(code_map(c, lambda x: x, lambda x: ""))
+        code = re.sub(r"(?m)^(\s+)[\w']+(\s*:)", r"\1\2", code)   # a field's own name is no use
         return any(re.search(rf"(?<![\w'])(?:\w+\.)?{re.escape(n)}(?![\w'])", code)
                    for n in copied)
 
@@ -531,7 +564,46 @@ ANZSRC 2020 `{field.group(1)}`
     renames = {name: name + "Q" for name, _, _ in generic.values() if name}
     renames.update({n: n + "Q" for n in hand})
     defs_chunks = []
+    nsparts = {p for c in chunks if c and c[0].startswith("namespace ")
+               for p in c[0].split()[1].split(".")}   # the model's namespaces
+    # the definitions in a structure's namespace (`State.flow`): callable as `S.flow`
+    structs_here = {m.group(1) for c in chunks
+                    for m in [re.match(r"(?:@\[[^\]]*\]\s*)?structure (\w+)", first_code(c) or "")]
+                    if m}
+    dot_names = set()
+    stack: list[str] = []
+    for c in chunks:
+        line0 = c[0] if c else ""
+        if line0.startswith("namespace "):
+            stack += line0.split()[1].split(".")
+        elif line0.startswith("end ") and stack:
+            for _ in line0.split()[1].split("."):
+                stack.pop() if stack else None
+        else:
+            m = NAME.match(first_code(c) or "")
+            if m and stack and stack[-1] in structs_here:
+                dot_names.add(m.group(1))
+    fields = {m.group(1) for c in chunks if re.match(r"(?:@\[[^\]]*\]\s*)?structure ",
+                                                     first_code(c) or "")
+              for x in c for m in [re.match(r"^\s+([\w']+)\s*:(?!=)", x)] if m}
+    gvars: list[list[str]] = [[]]   # the generic type variables in scope, per level
     for i, c in enumerate(chunks):
+        line0 = c[0] if c else ""
+        if line0.startswith(("namespace ", "section", "noncomputable section")):
+            gvars.append([])
+        elif line0.startswith("end") and len(gvars) > 1:
+            gvars.pop()
+        elif line0.startswith("variable"):
+            gm = GENERIC_VAR.match(" ".join(x.strip() for x in c))
+            if gm:
+                gvars[-1].append(gm.group(1))
+            # in `Defs`, over `Rat`: no type variable, no class on it
+            for v in [v for lv in gvars for v in lv]:
+                c = [re.sub(rf"\s*\{{{re.escape(v)}\s*:\s*Type[^}}]*\}}", "", x) for x in c]
+                c = [re.sub(rf"\s*\[[A-Z]\w* {re.escape(v)}\]", "", x) for x in c]
+                c = [re.sub(rf"(?<![\w.]){re.escape(v)}(?![\w'])", "Rat", x) for x in c]
+            if c and c[0].strip() == "variable":
+                c = [""]
         if i in generic:
             kvar = generic[i][1]
             if kvar:
@@ -541,8 +613,10 @@ ANZSRC 2020 `{field.group(1)}`
             c = code_map(c, brackets_to_core, lambda x: x)
         sc = scopes[i]
         svars = section_vars(chunks, i)
-        c = code_map(c, lambda x: imp_rename(rename_dots(rename(to_rat(x), renames), renames,
-                                                         svars), imported, sc)
+        c = code_map(c, lambda x: imp_rename(rename_dots(rename(to_rat(x), renames, nsparts),
+                                                         renames, svars, fields,
+                                                         dot_names),
+                                             imported, sc)
                      .replace("Type*", "Type u"), to_rat)
         if i not in generic:
             c = code_map(c, floors_to_core, lambda x: x)
@@ -569,14 +643,24 @@ ANZSRC 2020 `{field.group(1)}`
         kinds[0:0] = ["struct", "blank"]
         generic = {i + 2: g for i, g in generic.items()}
         in_defs = {i + 2 for i in in_defs}
-    seen_inst: set[str] = set()   # an instance found twice (a copy and one by hand): once
-    for i, c in enumerate(defs_chunks):
-        code = "\n".join(code_map(c, lambda x: x, lambda x: "")).strip()
-        if i in in_defs and re.match(r"(?:@\[[^\]]*\]\s*)?instance\b", code):
-            if code in seen_inst:   # from both files
-                defs_chunks[i] = chunks[i] = [""]
-                kinds[i] = "blank"
-            seen_inst.add(code)
+    # an instance found twice (a copy, and one left over from an earlier split): the copy stays
+    def inst_code(i: int) -> str | None:
+        code = " ".join("\n".join(code_map(defs_chunks[i], lambda x: x, lambda x: "")).split())
+        return code if re.match(r"(?:@\[[^\]]*\]\s*)?instance\b", code) else None
+    copies = {inst_code(i) for i in generic if inst_code(i)}
+    seen_inst: set[str] = set()
+    for i in range(len(defs_chunks)):
+        code = inst_code(i)
+        if code is None:
+            continue
+        if i not in generic and code in copies:   # the leftover: from both files
+            defs_chunks[i] = chunks[i] = [""]
+            kinds[i] = "blank"
+            in_defs.discard(i)
+            continue
+        if code in seen_inst:   # the same copy twice: once in Defs (the model keeps its own)
+            defs_chunks[i] = [""]
+        seen_inst.add(code)
     for _ in range(MAX_ROUNDS):
         text, owner = render(defs_header, defs_chunks,
                              lambda i: (i in in_defs) or (kinds[i] in ("struct", "blank")
@@ -648,10 +732,9 @@ ANZSRC 2020 `{field.group(1)}`
         if ok:
             break
         bumped = False
-        for f, ln, _ in errs:
-            i = owner.get(ln)
-            if (Path(f) == src.relative_to(ROOT) and i in variant
-                    and variant[i] < len(proofs_of(i)) - 1):
+        failing = {owner.get(ln) for f, ln, _ in errs if Path(f) == src.relative_to(ROOT)}
+        for i in failing:   # the next proof, once per round however many errors it has
+            if i in variant and variant[i] < len(proofs_of(i)) - 1:
                 variant[i] += 1
                 bumped = True
         if not bumped:
@@ -659,6 +742,8 @@ ANZSRC 2020 `{field.group(1)}`
                 Path(os.environ["LIGHTIFY_DEBUG"]).write_text(
                     text + "\n/- errors:\n" + "\n".join(f"{ln}: {m}" for _, ln, m in errs) + "\n-/\n",
                     encoding="utf-8")
+                Path(os.environ["LIGHTIFY_DEBUG"] + ".defs").write_text(
+                    dpath.read_text(encoding="utf-8"), encoding="utf-8")
             src.write_text(original, encoding="utf-8")
             dpath.unlink()
             first = errs[0][2][:80] if errs else "?"
@@ -666,6 +751,7 @@ ANZSRC 2020 `{field.group(1)}`
             if not floors_copy:
                 return split_model(mod, done, True)
             return False
+    wrap_files(src, dpath)
     print(f"  {mod}: split, {len(in_defs)} definitions in Defs")
     done[mod] = heavy_reason(defs_mod) is None
     return done[mod]
@@ -689,7 +775,8 @@ def proof_list(rw: list[str], name: str, args: str, local: list[str] | None = No
     funs = [f"(by ext; simp only [{e}] : @{e[:-3]} = @{e[:-4]})" for e in rw[2:]
             if e.endswith("Q_eq")]
     if funs:
-        out.append(f"by simp only [{', '.join(rw[:2] + funs)}]")
+        others = [e for e in rw[2:] if not e.endswith("Q_eq")]   # `Fin.sum_ofFn` and the like
+        out.append(f"by simp only [{', '.join(rw[:2] + funs + others)}]")
     if local:   # unfold the module's own definitions it calls
         deep = f"by simp only [{', '.join(rw + local)}]"
         out += [deep, deep + "; rfl"]
@@ -706,6 +793,12 @@ def proof_list(rw: list[str], name: str, args: str, local: list[str] | None = No
     out.append(f"by fun_induction {name}{args} <;> simp only [{', '.join(rw)}, *]")
     out.append(f"by fun_induction {name}{args} <;> simp_all [{', '.join(rw)}]")
     return out
+
+
+def wrap_files(*paths: Path) -> None:
+    """Lines within 100 characters (`scripts/wrap_lean.py`): light files have no Mathlib lint."""
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "wrap_lean.py"),
+                    *[str(p) for p in paths if p.exists()]], cwd=ROOT, capture_output=True)
 
 
 def statement_lines(head: str, binders: str) -> list[str]:
@@ -731,6 +824,16 @@ def statement_lines(head: str, binders: str) -> list[str]:
     return lines
 
 
+def outer_cut(line: str, sep: str) -> int:
+    """The last `sep` before column 100 outside parentheses (a `(by …)` term stays whole)."""
+    depth, best = 0, -1
+    for j, ch in enumerate(line[:100]):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and line.startswith(sep, j):
+            best = j
+    return best
+
+
 def proof_lines(tactic: str) -> list[str]:
     """A tactic proof `t1 <;> t2 <;> ...` laid out within 100 characters: one step per line,
     long `[...]` lists broken after a comma."""
@@ -739,7 +842,7 @@ def proof_lines(tactic: str) -> list[str]:
     for k, step in enumerate(steps):
         line = ("  " if k == 0 else "    ") + step + (" <;>" if k < len(steps) - 1 else "")
         while len(line) > 100:
-            cut = line.rfind(", ", 0, 100)
+            cut = outer_cut(line, ", ")
             if cut < 0 or cut < 10:
                 cut = line.rfind(" ", 10, 100)
                 if cut < 0:
@@ -768,12 +871,44 @@ def section_vars(chunks: list[list[str]], i: int) -> list[str]:
     return [v for lv in levels for v in lv]
 
 
+def section_var_types(chunks: list[list[str]], i: int,
+                      implicit: bool = False) -> dict[str, str]:
+    """The types of the explicit variables `(x y : T)` in scope at chunk `i` (with `implicit`,
+    of the implicit ones `{x : T}`)."""
+    out: dict[str, str] = {}
+    pat = (r"\{([^{}:]+?)\s*:\s*([^{}]*)\}" if implicit else
+           r"\(([^():]+?)\s*:\s*([^()]*(?:\([^()]*\)[^()]*)*)\)")
+    for c in chunks[:i]:
+        line = c[0] if c else ""
+        if line.startswith("variable"):
+            text = " ".join(x.strip() for x in c)
+            for names, typ in re.findall(pat, text):
+                for n in names.split():
+                    out[n] = typ.strip()
+    return out
+
+
 def model_text(model_header, chunks, in_defs, generic, moved_generic, names, variant,
                imported=None, scopes=None):
     """The model after the split: each translated definition followed by `xQ_eq`, proved by the
     proof `variant[i]` of `proof_list`."""
     model_chunks = [list(c) for c in chunks]
+    nsparts = {p for c in chunks if c and c[0].startswith("namespace ")
+               for p in c[0].split()[1].split(".")}
     own_defs = [m.group(1) for c in chunks for m in [NAME.match(first_code(c) or "")] if m]
+    # the full name of each moved definition, so that its `xQ_eq` is found from any namespace
+    stack: list[list[str]] = []
+    ns_at: list[str] = []
+    for c in chunks:
+        line0 = c[0] if c else ""
+        if line0.startswith("namespace "):
+            stack.append(line0.split()[1].split("."))
+        elif line0.startswith(("section", "noncomputable section")):
+            stack.append([])
+        elif line0.startswith("end") and stack:
+            stack.pop()
+        ns_at.append(".".join(p for lv in stack for p in lv))
+    qual = {n: f"{ns_at[i]}.{n}" if ns_at[i] else n for i, (n, _, _) in moved_generic if n}
     for i, (name, kvar, _) in moved_generic:
         sig = signature(chunks[i], name)
         model_chunks[i] = c = list(chunks[i])
@@ -782,20 +917,36 @@ def model_text(model_header, chunks, in_defs, generic, moved_generic, names, var
             continue
         binders, args = sig
         svars = section_vars(chunks, i)
-        for v in svars:
-            if re.search(rf"(?<![\w.']){re.escape(v)}(?![\w'])",
-                         "\n".join(code_map(chunks[i], lambda x: x, lambda x: ""))):
-                args = f" {v}" + args
-        if kvar:
+        code_i = "\n".join(code_map(chunks[i], lambda x: x, lambda x: ""))
+        used_vars = [v for v in svars if re.search(rf"(?<![\w.']){re.escape(v)}(?![\w'])", code_i)]
+        args = "".join(f" {v}" for v in used_vars) + args
+        if kvar:   # generic over `K`: the variables it uses are bound at `ℚ` in the theorem
+            types = section_var_types(chunks, i)
+            extra = "".join(
+                f" ({v} : {re.sub(rf'(?<![\w.]){re.escape(kvar)}(?![\w])', 'ℚ', types[v])})"
+                for v in used_vars if v in types and re.search(rf"(?<![\w.]){re.escape(kvar)}(?![\w])",
+                                                               types[v]))
+            imp = section_var_types(chunks, i, implicit=True)
+            kre = rf"(?<![\w.]){re.escape(kvar)}(?![\w])"
+            extra += "".join(   # implicit ones over `K`, seen in the definition: at `ℚ` too
+                f" {{{v} : {re.sub(kre, 'ℚ', t)}}}" for v, t in imp.items()
+                if re.search(kre, t) and
+                re.search(rf"(?<![\w.']){re.escape(v)}(?![\w'])", code_i) and
+                not re.search(rf"[({{]\s*(?:[\w']+\s+)*{re.escape(v)}(?:\s+[\w']+)*\s*:",
+                              binders))
+            binders = extra + binders
             binders = re.sub(rf"(?<![\w.]){re.escape(kvar)}(?![\w])", "ℚ", binders)
         binders = re.sub(r"\s*\[[A-Z]\w* ℚ\]", "", binders)
         body = "\n".join(code_map(chunks[i], lambda x: x, lambda x: ""))
         rhs = body.split(":=", 1)[-1]
         used = [n for n in names if n != name and (
             re.search(rf"(?<![\w.']){re.escape(n)}(?![\w'])", rhs) or
+            any(re.search(rf"(?<![\w.']){re.escape(p)}\.{re.escape(n)}(?![\w'])", rhs)
+                for p in nsparts) or
+            re.search(rf"[\w')]\.{re.escape(n)}(?![\w'])", rhs) or
             any(re.search(rf"(?<![\w.']){re.escape(v)}\.{re.escape(n)}(?![\w'])", rhs)
                 for v in svars))]
-        rw = [f"{name}Q", name] + [f"{n}Q_eq" for n in used]
+        rw = [f"{name}Q", name] + [f"{qual.get(n, n)}Q_eq" for n in used]
         if imported:
             rw += [f"{f}Q_eq" for f in imp_used(body.split(":=", 1)[-1], imported, scopes[i])]
         for op in ("sum", "prod"):
@@ -815,7 +966,7 @@ def model_text(model_header, chunks, in_defs, generic, moved_generic, names, var
                  re.search(rf"(?<![\w.']){re.escape(n)}(?![\w'])", tail)]
         PROOFS[i] = proof_list(rw, name, args, local)
         proof = PROOFS[i][variant[i]]
-        if "induction" in proof:   # a generous simp set: some lemmas go unused in some cases
+        if "induction" in proof or "(by ext" in proof:   # a generous simp set: some go unused
             c += ["", "set_option linter.unusedSimpArgs false in",
                   "set_option linter.unusedTactic false in",
                   "set_option linter.unreachableTactic false in"]
@@ -861,6 +1012,9 @@ def q_renames(model: str) -> dict[str, str]:
     return out
 
 
+IMPORTED_STRUCTS: set[str] = set()   # the structures of the models imported (for `v.x`)
+
+
 def imported_renames(mod: str) -> dict[str, str]:
     """The copies over `Rat` that the models `mod` imports (all the way down) give: full name of
     `x` -> full name of `xQ` (from their theorems `xQ_eq`)."""
@@ -872,6 +1026,10 @@ def imported_renames(mod: str) -> dict[str, str]:
         if m in seen or m.endswith(".Defs"):
             continue
         seen.add(m)
+        for f in (path_of(m), path_of(m + ".Defs")):
+            if f.exists():
+                IMPORTED_STRUCTS.update(re.findall(r"^structure (\w+)",
+                                                   f.read_text(encoding="utf-8"), re.M))
         if path_of(m + ".Defs").exists():
             out.update(q_renames(m))
         todo += [i for i in imports(m) if i.startswith("Englib.") and ".Cert." not in i]
@@ -918,6 +1076,11 @@ def imp_rename(line: str, imported: dict[str, str], scopes: set[str]) -> str:
             line = re.sub(rf"(?<![\w.']){re.escape(tail)}(?![\w'])", tail + "Q", line)
         if ".".join(parts[:-1]) in scopes:
             line = re.sub(rf"(?<![\w.']){re.escape(parts[-1])}(?![\w'])", parts[-1] + "Q", line)
+        if len(parts) > 2 and parts[-2] in IMPORTED_STRUCTS:   # `v.x`, `v` of structure `T`
+            line = re.sub(rf"((?:[\w']+|\)))\.{re.escape(parts[-1])}(?![\w'])",
+                          lambda m: m.group(0) if m.group(1)[0].isupper() and
+                          any(ch.islower() for ch in m.group(1))
+                          else f"{m.group(1)}.{parts[-1]}Q", line)
     return line
 
 
@@ -927,7 +1090,7 @@ def imp_used(text: str, imported: dict[str, str], scopes: set[str]) -> list[str]
 
 
 def checker_rename(line: str, renames: dict[str, str], opened: set[str],
-                   structs: set[str]) -> str:
+                   structs: set[str], own_fields: set[str] | None = None) -> str:
     """Rename, in a checker, the uses of definitions that `Defs` gives over `Rat` as `xQ`: any
     qualified form `A.B.x` that ends a full name `…A.B.x`, and `x` alone if its namespace is
     opened."""
@@ -936,7 +1099,9 @@ def checker_rename(line: str, renames: dict[str, str], opened: set[str],
         for k in range(len(parts) - 1, 0, -1):
             tail = ".".join(parts[-k - 1:]) if k < len(parts) else full
             line = re.sub(rf"(?<![\w.']){re.escape(tail)}(?![\w'])", tail + "Q", line)
-        if parts[-2] in structs:   # `v.x` for a value `v` of the model's structure `parts[-2]`
+        # `v.x` for a value `v` of the model's structure `parts[-2]`; not a field `x` of the
+        # checker's own structures (`b.active` of a JSON literal)
+        if parts[-2] in structs and parts[-1] not in (own_fields or set()):
             # not after a namespace or type (`Formula.sub`): those are capitalised
             line = re.sub(rf"((?:[\w']+|\)))\.{re.escape(parts[-1])}(?![\w'])",
                           lambda m: m.group(0) if m.group(1)[0].isupper() and
@@ -993,6 +1158,10 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
         walk(m + ".Defs")
     for c in re.findall(r"^public import (Englib\.Cert\.[\w.]+)$", header, re.M):
         walk(c)   # the light checkers it imports reach models too
+    for x in reached:   # the structures of every module reached (`FinGraph` in `Core.Graph`)
+        if path_of(x).exists() and ".Cert." not in x:
+            structs |= set(re.findall(r"^structure (\w+)", path_of(x).read_text(encoding="utf-8"),
+                                      re.M))
     for m in sorted({x[:-len(".Defs")] for x in reached if x.endswith(".Defs")} | set(models)):
         renames |= q_renames(m)
         for f in (path_of(m), path_of(m + ".Defs")):
@@ -1004,8 +1173,12 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
     for ns in re.findall(r"^namespace ([\w.]+)$", body, re.M):   # names seen from inside
         parts = ns.split(".")
         opened |= {".".join(parts[:k]) for k in range(1, len(parts) + 1)}
+    own_fields = {m.group(1) for c in chunks_of(body)
+                  if re.match(r"(?:@\[[^\]]*\]\s*)?structure ", first_code(c) or "")
+                  for x in c for m in [re.match(r"^\s+([\w']+)\s*:(?!=)", x)] if m}
     chunks = [code_map(c, lambda x: brackets_to_core(
-                  checker_rename(to_rat(sums_to_lists(x)), renames, opened, structs)), to_rat)
+                  checker_rename(to_rat(sums_to_lists(x)), renames, opened, structs,
+                                 own_fields)), to_rat)
               for c in chunks_of(body)]
     orig_chunks = chunks_of(body)
     kinds = [kind_of(c) for c in chunks]
@@ -1070,6 +1243,7 @@ def lightify(cert: str, done: dict[str, bool]) -> bool:
     if why:
         print(f"  compiles, but still not light: {why}")
         return False
+    wrap_files(path_of(cert), path_of(cert + ".Meaning"))
     print(f"  light ({len(moved)} theorems to Meaning)")
     return True
 

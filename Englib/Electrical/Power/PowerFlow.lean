@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 module
 
+public import Englib.Electrical.Power.PowerFlow.Defs
 public import Englib.Core.Equations.Krawczyk
 public import Englib.Electrical.Power.ACGrid
 
@@ -76,21 +77,6 @@ namespace Englib
 
 namespace PowerFlow
 
-/-- The kind of a bus. -/
-inductive BusKind where
-  /-- The voltage is given (the reference bus). -/
-  | slack
-  /-- The active and reactive powers are given. -/
-  | pq
-  /-- The active power and the voltage magnitude are given. -/
-  | pv
-  deriving DecidableEq, Repr
-
-/-- The sum of a list of formulas. -/
-def sumF : List Formula → Formula
-  | [] => .const 0
-  | a :: l => .add a (sumF l)
-
 /-- The value of a sum of formulas is the sum of their values. -/
 theorem eval_sumF (x : ℕ → ℝ) : ∀ l : List Formula, (sumF l).eval x = (l.map (·.eval x)).sum
   | [] => by simp [sumF, Formula.eval]
@@ -98,21 +84,7 @@ theorem eval_sumF (x : ℕ → ℝ) : ∀ l : List Formula, (sumF l).eval x = (l
 
 variable {n : ℕ}
 
-/-- The real part of the voltage of bus `i`: unknown `i`. -/
-def reF (i : Fin n) : Formula := .var i
-
-/-- The imaginary part of the voltage of bus `i`: unknown `n + i`. -/
-def imF (i : Fin n) : Formula := .var (n + i)
-
 variable (g : ACGrid n ℚ)
-
-/-- The difference of real parts along line `j`, as a formula. -/
-def dReF (j : Fin g.graph.numEdges) : Formula :=
-  .sub (reF (g.graph.edge j).u) (reF (g.graph.edge j).v)
-
-/-- The difference of imaginary parts along line `j`, as a formula. -/
-def dImF (j : Fin g.graph.numEdges) : Formula :=
-  .sub (imF (g.graph.edge j).u) (imF (g.graph.edge j).v)
 
 /-- The real part of the current of line `j`, as a formula:
 `(r / z²) (re_u − re_v) + (x / z²) (im_u − im_v)`. -/
@@ -120,37 +92,55 @@ def curReF (j : Fin g.graph.numEdges) : Formula :=
   .add (.mul (.const (g.res j / g.impSq j)) (dReF g j))
     (.mul (.const (g.rea j / g.impSq j)) (dImF g j))
 
+/-- The checker's `curReFQ` (over `ℚ`, in `Defs`) is `curReF`. -/
+theorem curReFQ_eq (j : Fin g.graph.numEdges) :
+    curReFQ g j = curReF g j := by simp only [curReFQ, curReF, Englib.ACGrid.impSqQ_eq]
+
 /-- The imaginary part of the current of line `j`, as a formula:
 `(r / z²) (im_u − im_v) − (x / z²) (re_u − re_v)`. -/
 def curImF (j : Fin g.graph.numEdges) : Formula :=
   .sub (.mul (.const (g.res j / g.impSq j)) (dImF g j))
     (.mul (.const (g.rea j / g.impSq j)) (dReF g j))
 
-/-- The net current leaving bus `i` through the lines, as a formula. -/
-def netF (q : Fin g.graph.numEdges → Formula) (i : Fin n) : Formula :=
-  sumF ((List.finRange g.graph.numEdges).map fun j =>
-    .sub (if (g.graph.edge j).u = i then q j else .const 0)
-      (if (g.graph.edge j).v = i then q j else .const 0))
+/-- The checker's `curImFQ` (over `ℚ`, in `Defs`) is `curImF`. -/
+theorem curImFQ_eq (j : Fin g.graph.numEdges) :
+    curImFQ g j = curImF g j := by simp only [curImFQ, curImF, Englib.ACGrid.impSqQ_eq]
 
 /-- The active power bus `i` sends into the grid, as a formula. -/
 def activeF (i : Fin n) : Formula :=
   .add (.mul (reF i) (netF g (curReF g) i)) (.mul (imF i) (netF g (curImF g) i))
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `activeFQ` (over `ℚ`, in `Defs`) is `activeF`. -/
+theorem activeFQ_eq (i : Fin n) :
+    activeFQ g i = activeF g i := by
+  simp only [activeFQ, activeF, (by ext; simp only [curReFQ_eq] : @curReFQ = @curReF),
+      (by ext; simp only [curImFQ_eq] : @curImFQ = @curImF)]
+
 /-- The reactive power bus `i` sends into the grid, as a formula. -/
 def reactiveF (i : Fin n) : Formula :=
   .sub (.mul (imF i) (netF g (curReF g) i)) (.mul (reF i) (netF g (curImF g) i))
 
-/-- The first given value of bus `i`: input `2n + 2i`. -/
-def spec₁ (i : Fin n) : ℕ := 2 * n + 2 * i
-
-/-- The second given value of bus `i`: input `2n + 2i + 1`. -/
-def spec₂ (i : Fin n) : ℕ := 2 * n + 2 * i + 1
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `reactiveFQ` (over `ℚ`, in `Defs`) is `reactiveF`. -/
+theorem reactiveFQ_eq (i : Fin n) :
+    reactiveFQ g i = reactiveF g i := by
+  simp only [reactiveFQ, reactiveF, (by ext; simp only [curReFQ_eq] : @curReFQ = @curReF),
+      (by ext; simp only [curImFQ_eq] : @curImFQ = @curImF)]
 
 /-- The first equation of bus `i`: `re = s₁` (slack) or `active = s₁`. -/
 def eq₁ (kind : Fin n → BusKind) (i : Fin n) : Formula :=
   match kind i with
   | .slack => .sub (reF i) (.var (spec₁ i))
   | _ => .sub (activeF g i) (.var (spec₁ i))
+
+/-- The checker's `eq₁Q` (over `ℚ`, in `Defs`) is `eq₁`. -/
+theorem eq₁Q_eq (kind : Fin n → BusKind) (i : Fin n) :
+    eq₁Q g kind i = eq₁ g kind i := by simp only [eq₁Q, eq₁, activeFQ_eq]; rfl
 
 /-- The second equation of bus `i`: `im = s₂` (slack), `reactive = s₂` (pq) or
 `re² + im² = s₂` (pv). -/
@@ -160,9 +150,18 @@ def eq₂ (kind : Fin n → BusKind) (i : Fin n) : Formula :=
   | .pq => .sub (reactiveF g i) (.var (spec₂ i))
   | .pv => .sub (.add (.pow (reF i) 2) (.pow (imF i) 2)) (.var (spec₂ i))
 
+/-- The checker's `eq₂Q` (over `ℚ`, in `Defs`) is `eq₂`. -/
+theorem eq₂Q_eq (kind : Fin n → BusKind) (i : Fin n) :
+    eq₂Q g kind i = eq₂ g kind i := by simp only [eq₂Q, eq₂, reactiveFQ_eq]; rfl
+
 /-- The `2n` equations: the first equation of each bus, then the second. -/
 def equations (kind : Fin n → BusKind) (k : Fin (2 * n)) : Formula :=
   if h : k.val < n then eq₁ g kind ⟨k, h⟩ else eq₂ g kind ⟨k - n, by omega⟩
+
+/-- The checker's `equationsQ` (over `ℚ`, in `Defs`) is `equations`. -/
+theorem equationsQ_eq (kind : Fin n → BusKind) (k : Fin (2 * n)) :
+    equationsQ g kind k = equations g kind k :=
+  by simp only [equationsQ, equations, eq₁Q_eq, eq₂Q_eq]
 
 /-- The grid with its resistances and reactances read as real numbers. -/
 def toReal : ACGrid n ℝ := ⟨g.graph, fun j => g.res j, fun j => g.rea j⟩

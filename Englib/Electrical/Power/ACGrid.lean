@@ -6,6 +6,8 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Electrical.Power.ACGrid.Defs
+public import Englib.Core.Elementary.RatAbs
+public import Englib.Core.Graph
 public import Englib.Core.FlowNetwork
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -57,15 +59,6 @@ open Finset
 
 namespace Englib
 
-/-- Grid in alternating current: buses `0 .. n-1`, lines with resistance and reactance. -/
-structure ACGrid (n : ℕ) (K : Type) where
-  /-- Buses and lines. -/
-  graph : FinGraph n
-  /-- Resistance of each line. -/
-  res : Fin graph.numEdges → K
-  /-- Reactance of each line. -/
-  rea : Fin graph.numEdges → K
-
 namespace ACGrid
 
 variable {n : ℕ} {K : Type} [Field K]
@@ -75,19 +68,39 @@ variable (g : ACGrid n K) (s : State n K)
 /-- Difference of real parts along a line. -/
 def dropRe (j : Fin g.graph.numEdges) : K := s.re (g.graph.edge j).u - s.re (g.graph.edge j).v
 
+/-- The checker's `dropReQ` (over `ℚ`, in `Defs`) is `dropRe`. -/
+theorem dropReQ_eq (g : ACGrid n ℚ) (s : State n ℚ) (j : Fin g.graph.numEdges) :
+    dropReQ g s j = dropRe g s j := rfl
+
 /-- Difference of imaginary parts along a line. -/
 def dropIm (j : Fin g.graph.numEdges) : K := s.im (g.graph.edge j).u - s.im (g.graph.edge j).v
 
+/-- The checker's `dropImQ` (over `ℚ`, in `Defs`) is `dropIm`. -/
+theorem dropImQ_eq (g : ACGrid n ℚ) (s : State n ℚ) (j : Fin g.graph.numEdges) :
+    dropImQ g s j = dropIm g s j := rfl
+
 /-- Squared impedance. -/
 def impSq (j : Fin g.graph.numEdges) : K := g.res j ^ 2 + g.rea j ^ 2
+
+/-- The checker's `impSqQ` (over `ℚ`, in `Defs`) is `impSq`. -/
+theorem impSqQ_eq (g : ACGrid n ℚ) (j : Fin g.graph.numEdges) :
+    impSqQ g j = impSq g j := rfl
 
 /-- Current, real part. -/
 def curRe (j : Fin g.graph.numEdges) : K :=
   (g.res j * g.dropRe s j + g.rea j * g.dropIm s j) / g.impSq j
 
+/-- The checker's `curReQ` (over `ℚ`, in `Defs`) is `curRe`. -/
+theorem curReQ_eq (g : ACGrid n ℚ) (s : State n ℚ) (j : Fin g.graph.numEdges) :
+    curReQ g s j = curRe g s j := by simp only [curReQ, curRe, dropReQ_eq, dropImQ_eq, impSqQ_eq]
+
 /-- Current, imaginary part. -/
 def curIm (j : Fin g.graph.numEdges) : K :=
   (g.res j * g.dropIm s j - g.rea j * g.dropRe s j) / g.impSq j
+
+/-- The checker's `curImQ` (over `ℚ`, in `Defs`) is `curIm`. -/
+theorem curImQ_eq (g : ACGrid n ℚ) (s : State n ℚ) (j : Fin g.graph.numEdges) :
+    curImQ g s j = curIm g s j := by simp only [curImQ, curIm, dropReQ_eq, dropImQ_eq, impSqQ_eq]
 
 /-- **Ohm's law.** -/
 theorem ohm {j : Fin g.graph.numEdges} (h : g.impSq j ≠ 0) :
@@ -102,14 +115,30 @@ theorem ohm {j : Fin g.graph.numEdges} (h : g.impSq j ≠ 0) :
 
 /-- Active power a bus sends into the grid. -/
 def active (i : Fin n) : K :=
-  s.re i * g.graph.netOutflow (g.curRe s) i + s.im i * g.graph.netOutflow (g.curIm s) i
+  s.re i * g.graph.netOutflow (fun j => g.curRe s j) i + s.im i * g.graph.netOutflow
+      (fun j => g.curIm s j) i
+
+/-- The checker's `activeQ` (over `ℚ`, in `Defs`) is `active`. -/
+theorem activeQ_eq (g : ACGrid n ℚ) (s : State n ℚ) (i : Fin n) :
+    activeQ g s i = active g s i :=
+  by simp only [activeQ, active, curReQ_eq, curImQ_eq, Englib.FinGraph.netOutflowQ_eq]
 
 /-- Reactive power a bus sends into the grid. -/
 def reactive (i : Fin n) : K :=
-  s.im i * g.graph.netOutflow (g.curRe s) i - s.re i * g.graph.netOutflow (g.curIm s) i
+  s.im i * g.graph.netOutflow (fun j => g.curRe s j) i - s.re i * g.graph.netOutflow
+      (fun j => g.curIm s j) i
+
+/-- The checker's `reactiveQ` (over `ℚ`, in `Defs`) is `reactive`. -/
+theorem reactiveQ_eq (g : ACGrid n ℚ) (s : State n ℚ) (i : Fin n) :
+    reactiveQ g s i = reactive g s i :=
+  by simp only [reactiveQ, reactive, curReQ_eq, curImQ_eq, Englib.FinGraph.netOutflowQ_eq]
 
 /-- Squared current. -/
 def curSq (j : Fin g.graph.numEdges) : K := g.curRe s j ^ 2 + g.curIm s j ^ 2
+
+/-- The checker's `curSqQ` (over `ℚ`, in `Defs`) is `curSq`. -/
+theorem curSqQ_eq (g : ACGrid n ℚ) (s : State n ℚ) (j : Fin g.graph.numEdges) :
+    curSqQ g s j = curSq g s j := by simp only [curSqQ, curSq, curReQ_eq, curImQ_eq]
 
 /-- **Active powers add up to the losses** of the lines. -/
 theorem sum_active (h : ∀ j, g.impSq j ≠ 0) :
@@ -141,63 +170,51 @@ theorem loss_nonneg [LinearOrder K] [IsStrictOrderedRing K] (h : ∀ j, g.impSq 
   rw [g.sum_active s h]
   exact sum_nonneg fun j _ => mul_nonneg (hr j) (by unfold curSq; positivity)
 
-/-- What is asked of a grid, and its state. -/
-structure Case (n : ℕ) where
-  /-- The grid. -/
-  grid : ACGrid n ℚ
-  /-- Voltages. -/
-  state : State n ℚ
-  /-- Active power asked at each bus (sent is positive). -/
-  active : Fin n → ℚ
-  /-- Reactive power asked at each bus. -/
-  reactive : Fin n → ℚ
-  /-- Buses whose power is free (the others must match). -/
-  free : Fin n → Bool
-  /-- Largest error of a power. -/
-  tolerance : ℚ
-  /-- Lowest voltage. -/
-  low : ℚ
-  /-- Highest voltage. -/
-  high : ℚ
-  /-- Largest current of each line. -/
-  limit : Fin grid.graph.numEdges → ℚ
-
 namespace Case
 
 variable (c : Case n)
 
 /-- The powers of a bus are the ones asked. -/
 def Matches (i : Fin n) : Prop :=
-  c.free i = true ∨ (|c.grid.active c.state i - c.active i| ≤ c.tolerance ∧
-    |c.grid.reactive c.state i - c.reactive i| ≤ c.tolerance)
+  c.free i = true ∨ (|ACGrid.active c.grid c.state i - c.active i| ≤ c.tolerance ∧
+    |ACGrid.reactive c.grid c.state i - c.reactive i| ≤ c.tolerance)
+
+/-- The checker's `MatchesQ` (over `ℚ`, in `Defs`) is `Matches`. -/
+theorem MatchesQ_eq (i : Fin n) :
+    MatchesQ c i = Matches c i :=
+  by simp only [MatchesQ, Matches, activeQ_eq, reactiveQ_eq, Rat.abs_eq_abs]
 
 instance decidableMatches (i : Fin n) : Decidable (c.Matches i) := by
   unfold Matches; infer_instance
 
-/-- The voltage of a bus is within its limits. -/
-def VoltageOk (i : Fin n) : Prop :=
-  c.low ^ 2 ≤ c.state.re i ^ 2 + c.state.im i ^ 2 ∧
-    c.state.re i ^ 2 + c.state.im i ^ 2 ≤ c.high ^ 2
-
-instance decidableVoltageOk (i : Fin n) : Decidable (c.VoltageOk i) := by
-  unfold VoltageOk; infer_instance
-
 /-- The current of a line is within its limit. -/
 def CurrentOk (j : Fin c.grid.graph.numEdges) : Prop :=
-  0 ≤ c.limit j ∧ c.grid.curSq c.state j ≤ c.limit j ^ 2
+  0 ≤ c.limit j ∧ ACGrid.curSq c.grid c.state j ≤ c.limit j ^ 2
+
+/-- The checker's `CurrentOkQ` (over `ℚ`, in `Defs`) is `CurrentOk`. -/
+theorem CurrentOkQ_eq (j : Fin c.grid.graph.numEdges) :
+    CurrentOkQ c j = CurrentOk c j := by simp only [CurrentOkQ, CurrentOk, curSqQ_eq]
 
 instance decidableCurrentOk (j : Fin c.grid.graph.numEdges) : Decidable (c.CurrentOk j) := by
   unfold CurrentOk; infer_instance
 
 /-- The inputs are in their meaning. -/
 def Sound : Prop :=
-  0 ≤ c.tolerance ∧ 0 ≤ c.low ∧ 0 ≤ c.high ∧ ∀ j, 0 ≤ c.grid.res j ∧ c.grid.impSq j ≠ 0
+  0 ≤ c.tolerance ∧ 0 ≤ c.low ∧ 0 ≤ c.high ∧ ∀ j, 0 ≤ c.grid.res j ∧ ACGrid.impSq c.grid j ≠ 0
+
+/-- The checker's `SoundQ` (over `ℚ`, in `Defs`) is `Sound`. -/
+theorem SoundQ_eq :
+    SoundQ c = Sound c := by simp only [SoundQ, Sound, impSqQ_eq]
 
 instance decidableSound : Decidable c.Sound := by unfold Sound; infer_instance
 
 /-- **Exact check.** -/
 def Check : Prop :=
   c.Sound ∧ (∀ i, c.Matches i) ∧ (∀ i, c.VoltageOk i) ∧ ∀ j, c.CurrentOk j
+
+/-- The checker's `CheckQ` (over `ℚ`, in `Defs`) is `Check`. -/
+theorem CheckQ_eq :
+    CheckQ c = Check c := by simp only [CheckQ, Check, MatchesQ_eq, CurrentOkQ_eq, SoundQ_eq]
 
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 

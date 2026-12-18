@@ -7,7 +7,7 @@ module
 
 public import Englib.Cert.Core.Equations.Systems
 public import Englib.Cert.Electrical.Power.ACGrid
-public import Englib.Electrical.Power.PowerFlow
+public import Englib.Electrical.Power.PowerFlow.Defs
 
 /-!
 # AC power-flow certificates (JSON)
@@ -110,26 +110,20 @@ structure PowerFlowLit where
 /-- A verified AC power-flow certificate. -/
 structure VerifiedPowerFlow where
   /-- Number of buses. -/
-  n : ℕ
+  n : Nat
   /-- The grid. -/
-  grid : ACGrid n ℚ
+  grid : ACGrid n Rat
   /-- The kind of each bus. -/
   kind : Fin n → PowerFlow.BusKind
   /-- The box, the guess and the inverse. -/
   sys : Krawczyk.System (2 * n)
   /-- **Proof** that its equations are those of the grid. -/
-  hF : sys.F = PowerFlow.equations grid kind
+  hF : sys.F = PowerFlow.equationsQ grid kind
   /-- **Proof** that the Krawczyk test passes. -/
-  ok : sys.check = true
-
-/-- **Exactly one solution in the box, for every given values in their ranges.** -/
-theorem VerifiedPowerFlow.existsUnique (V : VerifiedPowerFlow) {p : ℕ → ℝ} (hp : V.sys.InP p) :
-    ∃! x : Fin (2 * V.n) → ℝ, V.sys.InX x ∧
-      PowerFlow.Solves V.grid V.kind (PowerFlow.stateOf x) p :=
-  PowerFlow.existsUnique_of_check V.hF V.ok hp
+  ok : sys.checkQ = true
 
 /-- Read a range `[lo, hi]`. -/
-def pfRange (name : String) (a : Array RatLit) : Except String (Interval ℚ) := do
+def pfRange (name : String) (a : Array RatLit) : Except String (Interval Rat) := do
   checkVector name a 2
   let lo := vecEntry a 0
   let hi := vecEntry a 1
@@ -138,8 +132,8 @@ def pfRange (name : String) (a : Array RatLit) : Except String (Interval ℚ) :=
   pure ⟨lo, hi⟩
 
 /-- Read the kind and the two given ranges of a bus. -/
-def pfGiven (i : ℕ) (b : PFBusLit) :
-    Except String (PowerFlow.BusKind × Interval ℚ × Interval ℚ) := do
+def pfGiven (i : Nat) (b : PFBusLit) :
+    Except String (PowerFlow.BusKind × Interval Rat × Interval Rat) := do
   let need {α : Type} (o : Option α) (f : String) : Except String α :=
     match o with
     | some a => pure a
@@ -148,7 +142,7 @@ def pfGiven (i : ℕ) (b : PFBusLit) :
   | "slack" =>
     let v ← need b.voltage "voltage"
     checkVector s!"buses[{i}].voltage" #[v.re, v.im] 2
-    pure (.slack, Interval.const v.re.toRat, Interval.const v.im.toRat)
+    pure (.slack, Interval.constQ v.re.toRat, Interval.constQ v.im.toRat)
   | "pq" =>
     pure (.pq, ← pfRange s!"buses[{i}].active" (← need b.active "active"),
       ← pfRange s!"buses[{i}].reactive" (← need b.reactive "reactive"))
@@ -166,8 +160,8 @@ def verifyPowerFlow (c : PowerFlowLit) : Except String VerifiedPowerFlow := do
   let n := c.buses.size
   if n = 0 then throw "buses: none given"
   let mut kinds : Array PowerFlow.BusKind := #[]
-  let mut g₁ : Array (Interval ℚ) := #[]
-  let mut g₂ : Array (Interval ℚ) := #[]
+  let mut g₁ : Array (Interval Rat) := #[]
+  let mut g₂ : Array (Interval Rat) := #[]
   for b in c.buses, i in [0:n] do
     let (k, a, d) ← pfGiven i b
     kinds := kinds.push k
@@ -195,20 +189,20 @@ def verifyPowerFlow (c : PowerFlowLit) : Except String VerifiedPowerFlow := do
   checkMatrix "inverse" c.inverse (2 * n) (2 * n)
   let graph : FinGraph n := ⟨edges⟩
   let line (j : Fin graph.numEdges) : PFLineLit := c.lines.getD j.val default
-  let grid : ACGrid n ℚ := ⟨graph, fun j => (line j).r.toRat, fun j => (line j).x.toRat⟩
+  let grid : ACGrid n Rat := ⟨graph, fun j => (line j).r.toRat, fun j => (line j).x.toRat⟩
   let kind : Fin n → PowerFlow.BusKind := fun i => kinds.getD i .slack
-  let bus (i : ℕ) : PFBusLit := c.buses.getD i default
-  let unknowns : Array (Interval ℚ) :=
+  let bus (i : Nat) : PFBusLit := c.buses.getD i default
+  let unknowns : Array (Interval Rat) :=
     (Array.range n).map (fun i => ⟨vecEntry (bus i).re 0, vecEntry (bus i).re 1⟩) ++
     (Array.range n).map (fun i => ⟨vecEntry (bus i).im 0, vecEntry (bus i).im 1⟩)
-  let params : Array (Interval ℚ) :=
+  let params : Array (Interval Rat) :=
     (Array.range n).flatMap fun i => #[g₁.getD i ⟨0, 0⟩, g₂.getD i ⟨0, 0⟩]
-  let guess (k : Fin (2 * n)) : ℚ :=
+  let guess (k : Fin (2 * n)) : Rat :=
     if k.val < n then vecEntry (bus k).guess 0 else vecEntry (bus (k - n)).guess 1
   let sys : Krawczyk.System (2 * n) :=
-    { F := PowerFlow.equations grid kind, box := unknowns ++ params, c := guess,
+    { F := PowerFlow.equationsQ grid kind, box := unknowns ++ params, c := guess,
       Y := fun i j => entry c.inverse i j }
-  if h : sys.check = true then
+  if h : sys.checkQ = true then
     pure ⟨n, grid, kind, sys, rfl, h⟩
   else
     let names := (Array.range n).map (s!"the real part of the voltage of bus {·}") ++

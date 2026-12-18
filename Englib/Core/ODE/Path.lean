@@ -57,6 +57,38 @@ end ODEPath
 
 end Englib
 
+namespace Englib
+
+namespace ODEPath
+
+open ODECheck ODECoord
+
+variable {n : Nat}
+
+instance (fs : Fin n → Formula) (params : Array (Interval Rat)) (a b : Rat)
+    (y0 ym yc y1 : Fin n → Rat)
+    (d : Nat) (δ ε K R e : Rat) : Decidable (StepOkQQ fs params a b y0 ym yc y1 d δ ε K R e) := by
+  unfold StepOkQQ; infer_instance
+
+instance (gs : Fin n → Formula) (params : Array (Interval Rat)) (a b : Rat)
+    (y0 ym yc y1 : Fin n → Rat)
+    (d : Nat) (δ ε K R e : Rat) : Decidable (StepOkQEQ gs params a b y0 ym yc y1 d δ ε K R e) := by
+  unfold StepOkQEQ; infer_instance
+
+end ODEPath
+
+end Englib
+
+namespace Englib
+
+namespace ODEPath
+
+variable {n : Nat}
+
+end ODEPath
+
+end Englib
+
 open Set
 
 namespace Englib
@@ -371,6 +403,9 @@ def StepOkQ (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     RateOk fs (box n (lowQ y0 ym yc y1 R) (highQ y0 ym yc y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K ε (b - a) ≤ e ∧ δ < R ∧ e < R
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
 /-- The checker's `StepOkQQ` (over `ℚ`, in `Defs`) is `StepOkQ`. -/
 theorem StepOkQQ_eq (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ ε K R e : ℚ) :
@@ -380,9 +415,8 @@ theorem StepOkQQ_eq (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a 
       (by ext; simp only [highQQ_eq] : @highQQ = @highQ),
       (by ext; simp only [DefectQQ_eq] : @DefectQQ = @DefectQ),
       (by ext; simp only [Englib.ODECheck.RateOkQ_eq] : @Englib.ODECheck.RateOkQ =
-        @Englib.ODECheck.RateOk),
-      (by ext; simp only [Englib.ODECheck.gbUpQ_eq] : @Englib.ODECheck.gbUpQ =
-        @Englib.ODECheck.gbUp)]
+        @Englib.ODECheck.RateOk), (by ext; simp only [Englib.ODECheck.gbUpQ_eq] :
+        @Englib.ODECheck.gbUpQ = @Englib.ODECheck.gbUp)]
 
 instance (fs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ)
     (d : ℕ) (δ ε K R e : ℚ) : Decidable (StepOkQ fs params a b y0 ym yc y1 d δ ε K R e) := by
@@ -396,6 +430,9 @@ def StepOkQE (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ
     RateOkE gs (box n (lowQ y0 ym yc y1 R) (highQ y0 ym yc y1 R) ⟨a, b⟩ params) K ∧
     gbUp δ K (n * ε) (b - a) ≤ e ∧ δ < R ∧ e < R
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
 /-- The checker's `StepOkQEQ` (over `ℚ`, in `Defs`) is `StepOkQE`. -/
 theorem StepOkQEQ_eq (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ)
     (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ ε K R e : ℚ) :
@@ -405,9 +442,8 @@ theorem StepOkQEQ_eq (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a
       (by ext; simp only [highQQ_eq] : @highQQ = @highQ),
       (by ext; simp only [DefectQQ_eq] : @DefectQQ = @DefectQ),
       (by ext; simp only [Englib.ODECoord.RateOkEQ_eq] : @Englib.ODECoord.RateOkEQ =
-        @Englib.ODECoord.RateOkE),
-      (by ext; simp only [Englib.ODECheck.gbUpQ_eq] : @Englib.ODECheck.gbUpQ =
-        @Englib.ODECheck.gbUp)]
+        @Englib.ODECoord.RateOkE), (by ext; simp only [Englib.ODECheck.gbUpQ_eq] :
+        @Englib.ODECheck.gbUpQ = @Englib.ODECheck.gbUp)]
 
 instance (gs : Fin n → Formula) (params : Array (Interval ℚ)) (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ)
     (d : ℕ) (δ ε K R e : ℚ) : Decidable (StepOkQE gs params a b y0 ym yc y1 d δ ε K R e) := by
@@ -560,6 +596,21 @@ def TrajOkQE (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : 
   IsInv P Q ∧ allAbs Q * δ ≤ E 0 ∧
     ∀ i < N, StepOkQE (Gs P Q fs) params (T i) (T (i + 1)) (mvQ Q (Y i)) (mvQ Q (M i)) (mvQ Q (C i))
       (mvQ Q (Y (i + 1))) (Dp i) (E i) (Eps i) (Ks i) R (E (i + 1))
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `TrajOkQEQ` (over `ℚ`, in `Defs`) is `TrajOkQE`. -/
+theorem TrajOkQEQ_eq (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ)
+    (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ) (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ)
+    (E Eps Ks : ℕ → ℚ) (R : ℚ) :
+    TrajOkQEQ fs P Q params N T Y M C Dp δ E Eps Ks R =
+      TrajOkQE fs P Q params N T Y M C Dp δ E Eps Ks R := by
+  simp only [TrajOkQEQ, TrajOkQE, (by ext; simp only [StepOkQEQ_eq] : @StepOkQEQ = @StepOkQE),
+      (by ext; simp only [Englib.ODECoord.mvQQ_eq] : @Englib.ODECoord.mvQQ = @Englib.ODECoord.mvQ),
+      (by ext; simp only [Englib.ODECoord.IsInvQ_eq] : @Englib.ODECoord.IsInvQ =
+        @Englib.ODECoord.IsInv), (by ext; simp only [Englib.ODECoord.allAbsQ_eq] :
+        @Englib.ODECoord.allAbsQ = @Englib.ODECoord.allAbs)]
 
 instance (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
     (N : ℕ) (T : ℕ → ℚ) (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E Eps Ks : ℕ → ℚ) (R : ℚ) :

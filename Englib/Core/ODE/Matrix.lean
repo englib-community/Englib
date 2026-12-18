@@ -52,6 +52,321 @@ end ODEMatrix
 
 end Englib
 
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+open ODECheck ODECoord ODEPath
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+open ODECheck ODECoord ODEPath
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+open ODECheck ODECoord ODEPath
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+open ODECheck ODECoord ODEPath
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+open ODECheck ODECoord ODEPath
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+open ODECheck ODECoord ODEPath
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+open ODECheck ODECoord ODEPath
+
+variable {n : Nat}
+
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
+namespace Englib
+
+namespace ODEMatrix
+
+variable {n : Nat}
+
+end ODEMatrix
+
+end Englib
+
 open Set
 
 namespace Englib
@@ -63,12 +378,6 @@ open ODECheck ODECoord ODEPath
 variable {n : ℕ}
 
 /-! ### Ranges of products -/
-
-/-- The lowest value of `c σ` for `σ` in `S`. -/
-def termLo (c : ℚ) (S : Interval ℚ) : ℚ := min (c * S.lo) (c * S.hi)
-
-/-- The highest value of `c σ` for `σ` in `S`. -/
-def termHi (c : ℚ) (S : Interval ℚ) : ℚ := max (c * S.lo) (c * S.hi)
 
 lemma term_mem (c : ℚ) {S : Interval ℚ} {σ : ℝ} (h : Interval.Mem σ (Formula.toR S)) :
     ((termLo c S : ℚ) : ℝ) ≤ c * σ ∧ (c : ℝ) * σ ≤ ((termHi c S : ℚ) : ℝ) := by
@@ -85,15 +394,30 @@ require every range to exist). -/
 def slopeTab (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin n) : Interval ℚ :=
   (Formula.slope bx j (fs i)).getD ⟨0, 0⟩
 
+/-- The checker's `slopeTabQ` (over `ℚ`, in `Defs`) is `slopeTab`. -/
+theorem slopeTabQ_eq (fs : Fin n → Formula) (bx : Array (Interval ℚ)) (i j : Fin n) :
+    slopeTabQ fs bx i j = slopeTab fs bx i j :=
+  by simp only [slopeTabQ, slopeTab, Englib.Formula.slopeQ_eq]
+
 /-- Low end of entry `(i, j)` of `Q S P`. -/
 def prodLo (Q : Fin n → Fin n → ℚ) (S : Fin n → Fin n → Interval ℚ) (P : Fin n → Fin n → ℚ)
     (i j : Fin n) : ℚ :=
   ∑ k, ∑ l, termLo (Q i k * P l j) (S k l)
 
+/-- The checker's `prodLoQ` (over `ℚ`, in `Defs`) is `prodLo`. -/
+theorem prodLoQ_eq (Q : Fin n → Fin n → ℚ) (S : Fin n → Fin n → Interval ℚ)
+    (P : Fin n → Fin n → ℚ) (i j : Fin n) :
+    prodLoQ Q S P i j = prodLo Q S P i j := by simp only [prodLoQ, prodLo, Fin.sum_ofFn]
+
 /-- High end of entry `(i, j)` of `Q S P`. -/
 def prodHi (Q : Fin n → Fin n → ℚ) (S : Fin n → Fin n → Interval ℚ) (P : Fin n → Fin n → ℚ)
     (i j : Fin n) : ℚ :=
   ∑ k, ∑ l, termHi (Q i k * P l j) (S k l)
+
+/-- The checker's `prodHiQ` (over `ℚ`, in `Defs`) is `prodHi`. -/
+theorem prodHiQ_eq (Q : Fin n → Fin n → ℚ) (S : Fin n → Fin n → Interval ℚ)
+    (P : Fin n → Fin n → ℚ) (i j : Fin n) :
+    prodHiQ Q S P i j = prodHi Q S P i j := by simp only [prodHiQ, prodHi, Fin.sum_ofFn]
 
 /-- If `σ` has its entries in the table `S`, then `Q σ P` has its entries in `Q S P`. -/
 lemma prod_mem (Q : Fin n → Fin n → ℚ) {S : Fin n → Fin n → Interval ℚ} (P : Fin n → Fin n → ℚ)
@@ -229,15 +553,40 @@ def boxM (P : Fin n → Fin n → ℚ) (params : Array (Interval ℚ)) (a b : �
     (fun j => highQ y0 ym yc y1 (rowAbs P j * R) j)
     ⟨a, b⟩ params
 
+/-- The checker's `boxMQ` (over `ℚ`, in `Defs`) is `boxM`. -/
+theorem boxMQ_eq (P : Fin n → Fin n → ℚ) (params : Array (Interval ℚ)) (a b : ℚ)
+    (y0 ym yc y1 : Fin n → ℚ) (R : ℚ) :
+    boxMQ P params a b y0 ym yc y1 R = boxM P params a b y0 ym yc y1 R := by
+  simp only [boxMQ, boxM, Englib.ODEPath.lowQQ_eq, Englib.ODEPath.highQQ_eq,
+      Englib.ODECoord.rowAbsQ_eq]
+
 /-- The rate in the new coordinates: from the table `Q S P` of the slope table `S` on the box. -/
 def rateM (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ)) (i : Fin n) :
     ℚ :=
   rateOf (prodLo Q (slopeTab fs bx) P) (prodHi Q (slopeTab fs bx) P) i
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `rateMQ` (over `ℚ`, in `Defs`) is `rateM`. -/
+theorem rateMQ_eq (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ))
+    (i : Fin n) :
+    rateMQ fs P Q bx i = rateM fs P Q bx i := by
+  simp only [rateMQ, rateM, (by ext; simp only [prodLoQ_eq] : @prodLoQ = @prodLo),
+      (by ext; simp only [prodHiQ_eq] : @prodHiQ = @prodHi),
+      (by ext; simp only [rateOfQ_eq] : @rateOfQ = @rateOf),
+      (by ext; simp only [slopeTabQ_eq] : @slopeTabQ = @slopeTab)]
+
 /-- The rate check: every slope range exists and every `rateM` is at most `μ`. -/
 def RateOkM (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ)) (μ : ℚ) :
     Prop :=
   (∀ i j : Fin n, (Formula.slope bx j (fs i)).isSome) ∧ ∀ i, rateM fs P Q bx i ≤ μ
+
+/-- The checker's `RateOkMQ` (over `ℚ`, in `Defs`) is `RateOkM`. -/
+theorem RateOkMQ_eq (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ))
+    (μ : ℚ) :
+    RateOkMQ fs P Q bx μ = RateOkM fs P Q bx μ :=
+  by simp only [RateOkMQ, RateOkM, rateMQ_eq, Englib.Formula.slopeQ_eq]
 
 lemma look_tabA {α : Type} (d : α) (f : Fin n → Fin n → α) (i j : Fin n) :
     look d (tabA f) i j = f i j := by
@@ -252,6 +601,19 @@ def rateOkB (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array
   let HA := tabA (prodHi Q St P)
   decide ((∀ i j : Fin n, (look none SA i j).isSome) ∧
     ∀ i, rateOf (n := n) (look 0 LA) (look 0 HA) i ≤ μ)
+
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `rateOkBQ` (over `ℚ`, in `Defs`) is `rateOkB`. -/
+theorem rateOkBQ_eq (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ))
+    (μ : ℚ) :
+    rateOkBQ fs P Q bx μ = rateOkB fs P Q bx μ := by
+  simp only [rateOkBQ, rateOkB, (by ext; simp only [prodLoQ_eq] : @prodLoQ = @prodLo),
+      (by ext; simp only [prodHiQ_eq] : @prodHiQ = @prodHi),
+      (by ext; simp only [rateOfQ_eq] : @rateOfQ = @rateOf),
+      (by ext; simp only [Englib.Formula.slopeQ_eq] : @Englib.Formula.slopeQ =
+        @Englib.Formula.slope)]
 
 lemma rateOkB_iff (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ))
     (μ : ℚ) : rateOkB fs P Q bx μ = true ↔ RateOkM fs P Q bx μ := by
@@ -276,6 +638,18 @@ def rateMax (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array
       (if h : 0 < n then rateOf (n := n) (look 0 LA) (look 0 HA) ⟨0, h⟩ else 0))
   else none
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `rateMaxQ` (over `ℚ`, in `Defs`) is `rateMax`. -/
+theorem rateMaxQ_eq (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (bx : Array (Interval ℚ)) :
+    rateMaxQ fs P Q bx = rateMax fs P Q bx := by
+  simp only [rateMaxQ, rateMax, (by ext; simp only [prodLoQ_eq] : @prodLoQ = @prodLo),
+      (by ext; simp only [prodHiQ_eq] : @prodHiQ = @prodHi),
+      (by ext; simp only [rateOfQ_eq] : @rateOfQ = @rateOf),
+      (by ext; simp only [Englib.Formula.slopeQ_eq] : @Englib.Formula.slopeQ =
+        @Englib.Formula.slope)]
+
 /-- Entry `i` of the defect in the new coordinates is at most `∑ₖ |Q i k| εₖ`, when the defect
 of equation `k` is at most `εₖ`. -/
 def defIn (Q : Fin n → Fin n → ℚ) (εv : Fin n → ℚ) (i : Fin n) : ℚ := ∑ k, |Q i k| * εv k
@@ -292,6 +666,14 @@ def StepOkM (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : A
   a < b ∧ 0 < δ ∧ 0 ≤ η ∧ (∀ k, DefectCut (defF fs a b y0 ym yc y1 k) n params (εv k) d a b) ∧
     ∑ i, defIn Q εv i ^ 2 ≤ η ^ 2 ∧ RateOkM fs P Q (boxM P params a b y0 ym yc y1 R) K ∧
     gbUp δ K η (b - a) ≤ e ∧ δ < R ∧ e < R
+
+/-- The checker's `StepOkMQ` (over `ℚ`, in `Defs`) is `StepOkM`. -/
+theorem StepOkMQ_eq (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
+    (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ : ℚ) (εv : Fin n → ℚ) (η K R e : ℚ) :
+    StepOkMQ fs P Q params a b y0 ym yc y1 d δ εv η K R e =
+      StepOkM fs P Q params a b y0 ym yc y1 d δ εv η K R e := by
+  simp only [StepOkMQ, StepOkM, defInQ_eq, boxMQ_eq, RateOkMQ_eq, Englib.ODEPath.DefectCutQ_eq,
+      Englib.ODECheck.gbUpQ_eq, Fin.sum_ofFn]
 
 instance (fs : Fin n → Formula) (P Q : Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
     (a b : ℚ) (y0 ym yc y1 : Fin n → ℚ) (d : ℕ) (δ : ℚ) (εv : Fin n → ℚ) (η K R e : ℚ) :
@@ -507,6 +889,19 @@ def NodeOk (P Q P' Q' : Fin n → Fin n → ℚ) (f e : ℚ) : Prop :=
     (0 ≤ e ∧ ∑ r, defIn Q' (fun j => rowAbs P j * f) r ^ 2 ≤ e ^ 2) ∨
     (0 ≤ e ∧ ∀ i, rateOf (gram (change P Q')) (gram (change P Q')) i * f ^ 2 ≤ e ^ 2)
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The checker's `NodeOkQ` (over `ℚ`, in `Defs`) is `NodeOk`. -/
+theorem NodeOkQ_eq (P Q P' Q' : Fin n → Fin n → ℚ) (f e : ℚ) :
+    NodeOkQ P Q P' Q' f e = NodeOk P Q P' Q' f e := by
+  simp only [NodeOkQ, NodeOk, (by ext; simp only [rateOfQ_eq] : @rateOfQ = @rateOf),
+      (by ext; simp only [defInQ_eq] : @defInQ = @defIn),
+      (by ext; simp only [changeQ_eq] : @changeQ = @change),
+      (by ext; simp only [gramQ_eq] : @gramQ = @gram),
+      (by ext; simp only [Englib.ODECoord.rowAbsQ_eq] : @Englib.ODECoord.rowAbsQ =
+        @Englib.ODECoord.rowAbs), Fin.sum_ofFn]
+
 instance (P Q P' Q' : Fin n → Fin n → ℚ) (f e : ℚ) : Decidable (NodeOk P Q P' Q' f e) := by
   unfold NodeOk; infer_instance
 
@@ -590,6 +985,15 @@ def TrajOkM (fs : Fin n → Formula) (P Q : ℕ → Fin n → Fin n → ℚ) (pa
         (Eta i) (Ks i) R (F i) ∧
       (i + 1 < N → NodeOk (P i) (Q i) (P (i + 1)) (Q (i + 1)) (F i) (E (i + 1)))
 
+/-- The checker's `TrajOkMQ` (over `ℚ`, in `Defs`) is `TrajOkM`. -/
+theorem TrajOkMQ_eq (fs : Fin n → Formula) (P Q : ℕ → Fin n → Fin n → ℚ)
+    (params : Array (Interval ℚ)) (N : ℕ) (T : ℕ → ℚ) (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ)
+    (E F : ℕ → ℚ) (Eps : ℕ → Fin n → ℚ) (Eta Ks : ℕ → ℚ) (R : ℚ) :
+    TrajOkMQ fs P Q params N T Y M C Dp δ E F Eps Eta Ks R =
+      TrajOkM fs P Q params N T Y M C Dp δ E F Eps Eta Ks R := by
+  simp only [TrajOkMQ, TrajOkM, StepOkMQ_eq, NodeOkQ_eq, Englib.ODECoord.IsInvQ_eq,
+      Englib.ODECoord.allAbsQ_eq]
+
 instance (fs : Fin n → Formula) (P Q : ℕ → Fin n → Fin n → ℚ) (params : Array (Interval ℚ))
     (N : ℕ) (T : ℕ → ℚ) (Y M C : ℕ → Fin n → ℚ) (Dp : ℕ → ℕ) (δ : ℚ) (E F : ℕ → ℚ)
     (Eps : ℕ → Fin n → ℚ)
@@ -605,9 +1009,12 @@ def LimitsOkM (P : ℕ → Fin n → Fin n → ℚ) (N : ℕ) (Y M C : ℕ → F
     (∀ l ∈ low j, l ≤ lowQ (Y i) (M i) (C i) (Y (i + 1)) (rowAbs (P i) j * max (E i) (F i)) j) ∧
     (∀ u ∈ high j, highQ (Y i) (M i) (C i) (Y (i + 1)) (rowAbs (P i) j * max (E i) (F i)) j ≤ u)
 
-instance (P : ℕ → Fin n → Fin n → ℚ) (N : ℕ) (Y M C : ℕ → Fin n → ℚ) (E F : ℕ → ℚ)
-    (low high : Fin n → Option ℚ) : Decidable (LimitsOkM P N Y M C E F low high) := by
-  unfold LimitsOkM; infer_instance
+/-- The checker's `LimitsOkMQ` (over `ℚ`, in `Defs`) is `LimitsOkM`. -/
+theorem LimitsOkMQ_eq (P : ℕ → Fin n → Fin n → ℚ) (N : ℕ) (Y M C : ℕ → Fin n → ℚ) (E F : ℕ → ℚ)
+    (low high : Fin n → Option ℚ) :
+    LimitsOkMQ P N Y M C E F low high = LimitsOkM P N Y M C E F low high := by
+  simp only [LimitsOkMQ, LimitsOkM, Englib.ODEPath.lowQQ_eq, Englib.ODEPath.highQQ_eq,
+      Englib.ODECoord.rowAbsQ_eq]
 
 /-- **Every true solution that starts within `δ` of the first state (in every value) stays within
 the limits at every time from `T 0` to `T N`.** -/
