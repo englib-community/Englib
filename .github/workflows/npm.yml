@@ -1,0 +1,135 @@
+name: npm packages
+
+# Publishes @englib/cert, @englib/check and one @englib/check-<platform> per native checker when
+# a GitHub release is published. Nothing is compiled here but the TypeScript helper: the programs
+# are the release's archives (built by checker.yml), checked against their SHA-256 by
+# packages/stage.py. Each platform installs its packages and checks a certificate first. Run by
+# hand, it packages and tests a published release, and publishes only when asked.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to package, such as 0.9.0 (its GitHub release must be published)"
+        required: true
+      publish:
+        description: "Publish on npm (otherwise build and test only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Package and test (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-24.04
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+          - platform: darwin-arm64
+            runner: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: The release's archives, staged as packages
+        run: |
+          v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          scripts/release_archives.sh "$v" "$RUNNER_TEMP/archives"
+          python3 packages/stage.py --version "$v" --archives "$RUNNER_TEMP/archives" \
+            --out "$RUNNER_TEMP/stage"
+
+      - name: Compile @englib/cert
+        run: |
+          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/tools" \
+            typescript@5 @types/node@24
+          cd "$RUNNER_TEMP/stage/npm/cert"
+          "$RUNNER_TEMP/tools/node_modules/.bin/tsc" -p . \
+            --typeRoots "$RUNNER_TEMP/tools/node_modules/@types"
+
+      - name: Pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/packs"
+          for d in "$RUNNER_TEMP"/stage/npm/*/; do
+            (cd "$d" && npm pack --silent --pack-destination "$RUNNER_TEMP/packs" > /dev/null)
+          done
+          ls -l "$RUNNER_TEMP/packs"
+
+      - name: Install as npm would (this platform's package only) and check certificates
+        run: |
+          t="$RUNNER_TEMP/try"
+          for p in cert check "check-${{ matrix.platform }}"; do
+            mkdir -p "$t/node_modules/@englib/$p"
+            tar xzf "$RUNNER_TEMP/packs/englib-$p-$VERSION.tgz" \
+              -C "$t/node_modules/@englib/$p" --strip-components 1
+          done
+          cat > "$t/try.mjs" <<'END'
+          import { check, q } from "@englib/cert";
+          const r = check({ kind: "noise-dose", country: "US", law: "29-cfr-1910-95",
+            periods: [{ level: q(90), hours: q(4) }, { level: q(95), hours: q(2) }] });
+          console.log(r.ok, r.verdict, r.error ?? "");
+          if (!r.ok || r.verdict !== "complies") process.exit(1);
+          END
+          cd "$t"
+          # Only node and the system on the PATH: the program must come from @englib/check.
+          node="$(command -v node)"
+          env -u ENGLIB_HOME -u ENGLIB_CHECK -u ENGLIB_IMAGE PATH=/usr/bin:/bin "$node" try.mjs
+          node node_modules/@englib/check/bin/englib-check.js \
+            "$GITHUB_WORKSPACE"/examples/certificates/valid_*.json | tail -1
+          for t in "$RUNNER_TEMP"/packs/*.tgz; do npm publish --dry-run "$t" 2>&1 | tail -2; done
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.platform == 'linux-x64'
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/packs/
+
+  publish:
+    name: Publish on npm
+    needs: build
+    if: github.event_name == 'release' || inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+          path: packs/
+      - name: Publish (the platforms first; a version already there is left as it is)
+        env:
+          # The token is needed for a package's first version only: then npm's trusted
+          # publishing (this workflow, environment npm) replaces it.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          for p in check-linux-x64 check-linux-arm64 check-darwin-arm64 check cert; do
+            if npm view "@englib/$p@$v" version > /dev/null 2>&1; then
+              echo "@englib/$p@$v is already on npm"
+              continue
+            fi
+            npm publish "packs/englib-$p-$v.tgz" --access public --provenance
+          done

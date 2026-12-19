@@ -1,0 +1,27 @@
+# The Englib checker for Rust. Its version (0.0.0 here) and those of the platform crates are set
+# from the GitHub release by packages/stage.py, which also writes the platform crates.
+[package]
+name = "englib-check"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "The Englib certificate checker (Lean 4), compiled: no Lean, Docker or Mathlib needed"
+homepage = "https://englib-community.github.io/Englib/"
+repository = "https://github.com/englib-community/Englib"
+keywords = ["certificate", "verification", "lean", "checker"]
+categories = ["command-line-utilities", "science"]
+readme = "README.md"
+include = ["src/**", "README.md", "LICENSE", "NOTICE"]
+
+[[bin]]
+name = "englib-check"
+path = "src/main.rs"
+
+[target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
+englib-check-linux-x86_64 = { version = "=0.0.0", path = "../englib-check-linux-x86_64" }
+
+[target.'cfg(all(target_os = "linux", target_arch = "aarch64"))'.dependencies]
+englib-check-linux-aarch64 = { version = "=0.0.0", path = "../englib-check-linux-aarch64" }
+
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+englib-check-macos-arm64 = { version = "=0.0.0", path = "../englib-check-macos-arm64" }

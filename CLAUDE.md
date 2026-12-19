@@ -95,6 +95,8 @@ Actions for full runs.
   `Englib/Cert/Fields.lean`). Tag `vX.Y.Z`; Reservoir reads these tags. The tag starts
   `image.yml` (container image on ghcr.io), `pypi.yml` (`englib-cert` on PyPI) and `checker.yml`
   (the native checker: archives on the GitHub release, wheels of `englib-check` on PyPI).
+  Publishing the GitHub release (a draft until then) starts `npm.yml` and `crates.yml`, which
+  package those archives (`packages/stage.py`) for npm and crates.io.
 - Sign commits off (`git commit -s`).
 
 ## Reservoir

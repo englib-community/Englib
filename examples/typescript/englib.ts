@@ -17,8 +17,8 @@
 // check() writes the certificates to a temporary folder and runs the checker with --json:
 //   * the container image given, else the one in ENGLIB_IMAGE, run with docker (or the program
 //     in ENGLIB_CONTAINER_TOOL, such as podman);
-//   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else englib-check
-//     on the PATH.
+//   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else the program
+//     of the npm package @englib/check when it is installed, else englib-check on the PATH.
 // It throws when the checker cannot run (exit status 2 or a missing program). A refused
 // certificate is not an error: result.ok is false and result.error says why.
 //
@@ -27,6 +27,7 @@
 
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -77,6 +78,16 @@ export function dump(cert: unknown): string {
   return text.replace(/"\\u0000(\d+)"/g, (_, i) => ints[Number(i)]);
 }
 
+/** The program of the npm package @englib/check if it is installed, else englib-check. */
+function packaged(): string {
+  try {
+    const pkg = createRequire(import.meta.url)("@englib/check") as { path(): string };
+    return pkg.path();
+  } catch {
+    return "englib-check";
+  }
+}
+
 /** Checks certificates with the Lean checker; one Result per certificate, in order. */
 export function checkAll(certs: unknown[], image = process.env.ENGLIB_IMAGE ?? ""): Result[] {
   const dir = mkdtempSync(join(tmpdir(), "englib-"));
@@ -93,7 +104,7 @@ export function checkAll(certs: unknown[], image = process.env.ENGLIB_IMAGE ?? "
       args = ["run", "--rm", "-v", `${dir}:/work:ro`, image, "--json", ...names];
     } else {
       const home = process.env.ENGLIB_HOME;
-      cmd = process.env.ENGLIB_CHECK || (home ? `${home}/scripts/englib-check` : "englib-check");
+      cmd = process.env.ENGLIB_CHECK || (home ? `${home}/scripts/englib-check` : packaged());
       args = ["--json", ...names.map((n) => join(dir, n))];
     }
     const p = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 1 << 28 });

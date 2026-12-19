@@ -1,0 +1,25 @@
+{
+  "name": "@englib/cert",
+  "version": "0.0.0",
+  "description": "Write Englib certificates (exact fractions in JSON) and check them against Lean theorems",
+  "license": "Apache-2.0",
+  "author": "Alter Ego Engineering and the Englib contributors",
+  "homepage": "https://englib-community.github.io/Englib/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/englib-community/Englib.git",
+    "directory": "packages/npm/cert"
+  },
+  "keywords": ["certificate", "formal verification", "Lean", "engineering"],
+  "type": "module",
+  "main": "dist/englib.js",
+  "types": "dist/englib.d.ts",
+  "exports": {
+    ".": { "types": "./dist/englib.d.ts", "default": "./dist/englib.js" }
+  },
+  "files": ["dist/", "LICENSE", "NOTICE"],
+  "engines": { "node": ">=18" },
+  "optionalDependencies": {
+    "@englib/check": "0.0.0"
+  }
+}

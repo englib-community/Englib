@@ -1,0 +1,24 @@
+{
+  "name": "@englib/check",
+  "version": "0.0.0",
+  "description": "The Englib certificate checker (Lean 4), compiled: no Lean, Docker or Mathlib needed",
+  "license": "Apache-2.0",
+  "author": "Alter Ego Engineering and the Englib contributors",
+  "homepage": "https://englib-community.github.io/Englib/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/englib-community/Englib.git",
+    "directory": "packages/npm/check"
+  },
+  "keywords": ["certificate", "formal verification", "Lean", "checker"],
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": { "englib-check": "bin/englib-check.js" },
+  "files": ["index.js", "index.d.ts", "bin/", "LICENSE", "NOTICE"],
+  "engines": { "node": ">=18" },
+  "optionalDependencies": {
+    "@englib/check-linux-x64": "0.0.0",
+    "@englib/check-linux-arm64": "0.0.0",
+    "@englib/check-darwin-arm64": "0.0.0"
+  }
+}

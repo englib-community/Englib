@@ -254,10 +254,13 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      certificates without `kind`), in the release archives, the `englib-check` wheels, the image
      and the GitHub Action, which now builds only the checker; `englib-check-light` and
      `englib-check-fast` are gone. `scripts/englib-check` stays interpreted.
-  3. Soon: real packages for the language helpers, each holding or fetching the native
-     checker: npm (one small package per platform, chosen at install), Maven (one jar per
-     platform, unpacked at first use) and cargo (a crate that downloads the program of its
-     version once from the GitHub release and checks its SHA-256), built and tested in CI.
+  3. In progress: real packages for the language helpers, each holding the native checker of
+     its version, taken from the GitHub release and checked against its SHA-256
+     (`packages/`). npm (`@englib/cert`, `@englib/check` and one package per platform, chosen
+     at install) and crates.io (`englib-cert`, `englib-check` and one crate per platform, chosen
+     by target) are published when a GitHub release is published (`npm.yml`, `crates.yml`).
+     Next: Maven Central (one jar per platform, unpacked at first use), then C++ (a CMake
+     package fetched from the release; vcpkg and Conan later) and Fortran (fpm).
   4. Then, field by field, the models' own computations that the checkers do not use yet.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.

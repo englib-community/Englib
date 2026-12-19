@@ -1,0 +1,14 @@
+# Write Englib certificates from Rust. Its version (0.0.0 here) is set from the GitHub release by
+# packages/stage.py, which also copies the module from examples/rust/src/englib.rs.
+[package]
+name = "englib-cert"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Write Englib certificates (exact fractions in JSON), checked against Lean theorems"
+homepage = "https://englib-community.github.io/Englib/"
+repository = "https://github.com/englib-community/Englib"
+keywords = ["certificate", "verification", "lean", "engineering"]
+categories = ["science", "encoding"]
+readme = "README.md"
+include = ["src/**", "README.md", "LICENSE", "NOTICE"]

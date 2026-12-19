@@ -1,0 +1,134 @@
+name: Rust crates
+
+# Publishes englib-cert, englib-check and one englib-check-<platform> per native checker on
+# crates.io when a GitHub release is published. The programs are the release's archives (built by
+# checker.yml), checked against their SHA-256 by packages/stage.py. Each platform installs the
+# command and checks a certificate from Rust first. Run by hand, it packages and tests a
+# published release, and publishes only when asked.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to package, such as 0.9.0 (its GitHub release must be published)"
+        required: true
+      publish:
+        description: "Publish on crates.io (otherwise build and test only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Package and test (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+          - platform: linux-aarch64
+            runner: ubuntu-24.04-arm
+          - platform: macos-arm64
+            runner: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: The release's archives, staged as crates
+        run: |
+          v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          scripts/release_archives.sh "$v" "$RUNNER_TEMP/archives"
+          python3 packages/stage.py --version "$v" --archives "$RUNNER_TEMP/archives" \
+            --out "$RUNNER_TEMP/stage"
+
+      - name: Package and build every crate as crates.io would (dry run)
+        working-directory: ${{ runner.temp }}/stage/cargo
+        run: |
+          cargo publish --workspace --dry-run
+          find target/package -maxdepth 2 -name '*.crate' -exec ls -l {} +
+
+      - name: Install the command and check certificates from Rust
+        run: |
+          stage="$RUNNER_TEMP/stage/cargo"
+          cargo install --quiet --path "$stage/englib-check" --root "$RUNNER_TEMP/cargo"
+          export PATH="$RUNNER_TEMP/cargo/bin:$PATH"
+          unset ENGLIB_HOME ENGLIB_CHECK ENGLIB_IMAGE
+          englib-check examples/certificates/valid_*.json | tail -1
+          t="$RUNNER_TEMP/try"
+          mkdir -p "$t/src"
+          cat > "$t/Cargo.toml" <<END
+          [package]
+          name = "try-englib"
+          version = "0.1.0"
+          edition = "2021"
+          [dependencies]
+          englib-cert = { path = "$stage/englib-cert" }
+          englib-check = { path = "$stage/englib-check" }
+          END
+          cat > "$t/src/main.rs" <<'END'
+          use englib_cert::{check, json, q};
+          fn main() {
+              println!("{}", englib_check::path().unwrap().display());
+              let cert = json!({"kind": "noise-dose", "country": "US", "law": "29-cfr-1910-95",
+                                "periods": [{"level": q!(90), "hours": q!(4)},
+                                            {"level": q!(95), "hours": q!(2)}]});
+              let r = check(&cert).unwrap();
+              println!("{} {} {}", r.ok, r.verdict, r.error);
+              assert!(r.ok && r.verdict == "complies");
+          }
+          END
+          cd "$t" && cargo run --quiet
+
+  publish:
+    name: Publish on crates.io
+    needs: build
+    if: github.event_name == 'release' || inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: crates
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HAS_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Stage the crates again (the same archives, checked against the same SHA-256)
+        run: |
+          v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          scripts/release_archives.sh "$v" "$RUNNER_TEMP/archives"
+          python3 packages/stage.py --version "$v" --archives "$RUNNER_TEMP/archives" \
+            --out "$RUNNER_TEMP/stage"
+      # Without the secret CARGO_REGISTRY_TOKEN (needed for a crate's first version only),
+      # crates.io's trusted publishing gives a short-lived token to this workflow.
+      - name: Token from trusted publishing
+        id: auth
+        if: env.HAS_TOKEN != 'true'
+        uses: rust-lang/crates-io-auth-action@v1
+      - name: Publish (the platforms first; a version already there is left as it is)
+        working-directory: ${{ runner.temp }}/stage/cargo
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || steps.auth.outputs.token }}
+        run: |
+          for c in englib-check-linux-x86_64 englib-check-linux-aarch64 englib-check-macos-arm64 \
+                   englib-check englib-cert; do
+            if curl -sf -A "englib-release (github.com/englib-community/Englib)" \
+                 "https://crates.io/api/v1/crates/$c/$VERSION" > /dev/null; then
+              echo "$c $VERSION is already on crates.io"
+              continue
+            fi
+            cargo publish -p "$c"
+          done
