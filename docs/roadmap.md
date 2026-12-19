@@ -259,7 +259,8 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      (`packages/`). npm (`@englib/cert`, `@englib/check` and one package per platform, chosen
      at install) and crates.io (`englib-cert`, `englib-check` and one crate per platform, chosen
      by target) are published when a GitHub release is published (`npm.yml`, `crates.yml`).
-     Next: Maven Central (one jar per platform, unpacked at first use), then C++ (a CMake
+     Maven Central (`englib-cert`, `englib-check` with one classifier jar per platform, copied
+     out at first use) the same way (`maven.yml`). Next: C++ (a CMake
      package fetched from the release; vcpkg and Conan later) and Fortran (fpm).
   4. Then, field by field, the models' own computations that the checkers do not use yet.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).

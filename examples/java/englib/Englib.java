@@ -16,7 +16,8 @@
 // check() writes the certificates to a temporary folder and runs the checker with --json:
 //   * the container image given, else the one in ENGLIB_IMAGE, run with docker (or the program
 //     in ENGLIB_CONTAINER_TOOL, such as podman);
-//   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else
+//   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else the program
+//     of the jar englib-check (io.github.englib-community) when it is on the class path, else
 //     englib-check on the PATH.
 // It throws IllegalStateException when the checker cannot run. A refused certificate is not an
 // error: r.ok() is false and r.error() says why.
@@ -172,6 +173,15 @@ public final class Englib {
     return v == null ? "" : v;
   }
 
+  /** The program of the jar englib-check if it is on the class path, else "englib-check". */
+  private static String packaged() {
+    try {
+      return Class.forName("englib.check.EnglibCheck").getMethod("path").invoke(null).toString();
+    } catch (ReflectiveOperationException | LinkageError e) {
+      return "englib-check";
+    }
+  }
+
   /** Checks certificates with the Lean checker; one Result per certificate, in order. */
   public static List<Result> checkAll(List<?> certs, String image) {
     if (image == null || image.isEmpty()) image = env("ENGLIB_IMAGE");
@@ -196,7 +206,7 @@ public final class Englib {
         String checker = env("ENGLIB_CHECK");
         if (checker.isEmpty() && !env("ENGLIB_HOME").isEmpty())
           checker = env("ENGLIB_HOME") + "/scripts/englib-check";
-        cmd.add(checker.isEmpty() ? "englib-check" : checker);
+        cmd.add(checker.isEmpty() ? packaged() : checker);
         cmd.add("--json");
         for (String n : names) cmd.add(dir.resolve(n).toString());
       }

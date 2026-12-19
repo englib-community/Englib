@@ -1,0 +1,151 @@
+name: Maven Central
+
+# Publishes io.github.englib-community:englib-cert and englib-check (with one classifier jar per
+# platform holding the native checker) on Maven Central when a GitHub release is published. The
+# programs are the release's archives (built by checker.yml), checked against their SHA-256;
+# packages/maven/build.py writes the jars, POMs and bundle. Each platform checks certificates
+# from Java first. The upload is left for a person to publish in the Central Portal (USER_MANAGED)
+# unless the repository variable MAVEN_PUBLISHING is AUTOMATIC: Maven Central keeps every version
+# for ever. A change to the Maven packaging builds and tests it with the latest release.
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [light-core3]
+    paths: ["packages/maven/**", "packages/stage.py", ".github/workflows/maven.yml"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to package, such as 0.9.1 (its GitHub release must be published)"
+        required: true
+      publish:
+        description: "Upload to Maven Central (otherwise build and test only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+          - platform: linux-aarch64
+            runner: ubuntu-24.04-arm
+          - platform: macos-arm64
+            runner: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: The release's archives, built into jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ inputs.version }}"
+          if [ -z "$v" ] && [ "${{ github.event_name }}" = release ]; then
+            v="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$v" ]; then v=$(gh release view --json tagName --jq .tagName); v="${v#v}"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          scripts/release_archives.sh "$v" "$RUNNER_TEMP/archives"
+          python3 packages/maven/build.py --version "$v" --archives "$RUNNER_TEMP/archives" \
+            --out "$RUNNER_TEMP/maven"
+          find "$RUNNER_TEMP/maven/repo" -type f -name '*.jar' -exec ls -l {} +
+
+      - name: Check certificates from Java with the jars only
+        run: |
+          r="$RUNNER_TEMP/maven/repo/io/github/englib-community"
+          cp="$r/englib-cert/$VERSION/englib-cert-$VERSION.jar"
+          cp="$cp:$r/englib-check/$VERSION/englib-check-$VERSION.jar"
+          cp="$cp:$r/englib-check/$VERSION/englib-check-$VERSION-${{ matrix.platform }}.jar"
+          export ENGLIB_CACHE="$RUNNER_TEMP/cache"
+          java -cp "$cp" englib.check.EnglibCheck examples/certificates/valid_*.json | tail -1
+          cat > "$RUNNER_TEMP/Try.java" <<'END'
+          import static englib.Englib.*;
+          public class Try {
+            public static void main(String[] a) {
+              var cert = obj("kind", "noise-dose", "country", "US", "law", "29-cfr-1910-95",
+                             "periods", arr(obj("level", q(90), "hours", q(4)),
+                                            obj("level", q(95), "hours", q(2))));
+              Result r = check(cert);
+              System.out.println(r.ok() + " " + r.verdict() + " " + r.error());
+              if (!r.ok() || !"complies".equals(r.verdict())) System.exit(1);
+            }
+          }
+          END
+          # Only java and the system on the PATH: the program must come from the jars.
+          java="$(command -v java)"
+          env -u ENGLIB_HOME -u ENGLIB_CHECK -u ENGLIB_IMAGE PATH=/usr/bin:/bin \
+            "$java" -cp "$cp" "$RUNNER_TEMP/Try.java"
+          ls -l "$ENGLIB_CACHE"/*/
+
+  publish:
+    name: Upload to Maven Central
+    needs: build
+    if: github.event_name == 'release' || inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: maven
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Import the signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          gpg --list-secret-keys --keyid-format long
+      - name: Build and sign the bundle
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          scripts/release_archives.sh "$v" "$RUNNER_TEMP/archives"
+          python3 packages/maven/build.py --version "$v" --archives "$RUNNER_TEMP/archives" \
+            --out "$RUNNER_TEMP/maven" --sign
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - name: Upload, and wait for the Central Portal's validation
+        env:
+          USER: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          PASS: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MODE: ${{ vars.MAVEN_PUBLISHING || 'USER_MANAGED' }}
+        run: |
+          auth="Authorization: Bearer $(printf '%s:%s' "$USER" "$PASS" | base64 -w0)"
+          api=https://central.sonatype.com/api/v1/publisher
+          id=$(curl -fsS -H "$auth" -F "bundle=@$RUNNER_TEMP/maven/bundle.zip" \
+                 "$api/upload?publishingType=$MODE&name=englib-$VERSION")
+          echo "deployment $id ($MODE)"
+          for i in $(seq 1 60); do
+            s=$(curl -fsS -X POST -H "$auth" "$api/status?id=$id")
+            state=$(printf '%s' "$s" |
+                    python3 -c "import json, sys; print(json.load(sys.stdin)['deploymentState'])")
+            echo "$state"
+            case "$state" in
+              VALIDATED)
+                echo "validated: publish it at https://central.sonatype.com/publishing"
+                exit 0 ;;
+              PUBLISHING|PUBLISHED) exit 0 ;;
+              FAILED) printf '%s\n' "$s"; exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "still $state after 20 minutes"; exit 1
