@@ -28,6 +28,8 @@ and [PDF](https://englib-community.github.io/Englib/slides/research-vv.pdf).
 | Code verification, cardiac | Does a bidomain solver with a bath converge in `V` and in the extracellular potential? | [`cardiac-bath-convergence`](kinds/cardiac-bath-convergence.md) | `examples/python/cardiac_bath_verification.py` |
 | Code verification, cardiac | Does a material routine give the stress of the Guccione law of myocardium? | [`guccione-stress`](kinds/guccione-stress.md) | `examples/python/guccione_material_test.py` |
 | Quantities of interest | Are the activation times, action potential durations and conduction velocities read off the traces right? | [`activation-times`](kinds/activation-times.md) | `examples/python/cardiac_activation.py` |
+| Code verification | Does my cardiac code run the N-version benchmark as defined, and is its activation time at P8 converged? | [`niederer-benchmark`](kinds/niederer-benchmark.md) | `examples/python/niederer_benchmark.py` |
+| Solution verification | Is the mesh fine enough for every case of a cohort, not only the one studied? | [`cohort-convergence`](kinds/cohort-convergence.md) | `examples/python/cardiac_cohort_mesh_study.py` |
 | Solution verification | How large is the discretization error of a result (Roache's grid convergence index)? | [`grid-convergence`](kinds/grid-convergence.md) | `examples/python/mesh_study.py`, `cardiac_published_studies.py` |
 | Solution verification | Is a solver's answer to `K u = f`, or an ODE trajectory, within a proved distance of the exact one? | [`linear-system`](kinds/linear-system.md), [`sparse-system`](kinds/sparse-system.md), [`trajectory`](kinds/trajectory.md) | [examples by problem](examples-by-problem.md) |
 | Stability | Does an explicit step keep the solution bounded (CFL)? | [`upwind-courant`](kinds/upwind-courant.md) | |
@@ -112,6 +114,17 @@ The grid studies published with these problems (Pathmanathan and Gray, 2014, Tab
 are checked in `examples/python/cardiac_published_studies.py`: on problem M-1D the grid
 convergence index covers the true error; for the conduction velocity of a physiological fibre the
 three coarsest meshes oscillate, and the checker refuses them.
+
+Without an exact solution, the N-version benchmark of Niederer et al. (Phil. Trans. R. Soc. A,
+2011) compares codes on one slab. `niederer-benchmark` checks that a code's set-up is the
+benchmark's (the monodomain conductivities, proved to be `527/3950` and `114/6475` S/m, are a
+classic slip) and that the grid convergence index of its activation time at P8 is within the
+claimed uncertainty.
+
+A mesh study on one patient does not carry over to the next (Galappaththige et al., PLOS
+Comput. Biol., 2022): `cohort-convergence` requires every case of a cohort to be within the
+bound. In `examples/python/cardiac_cohort_mesh_study.py` the first case alone would accept the
+0.5 mm mesh; a border-zone case does not, and the checker says so.
 
 Credibility of patient-specific cardiac models goes further than code verification: solution
 verification of the quantities of interest, validation against measurements in the conditions

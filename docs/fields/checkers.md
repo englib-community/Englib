@@ -89,6 +89,8 @@
 | `Cert.Biomedical.Infusion` | [`"infusion-dose"`](../kinds/infusion-dose.md) |
 | `Cert.Biomedical.Muscle.Meaning` | Muscle force certificates: what a verified one means |
 | `Cert.Biomedical.Muscle` | [`"muscle-force"`](../kinds/muscle-force.md) |
+| `Cert.Biomedical.NiedererBenchmark.Meaning` | N-version cardiac benchmark certificates: meaning |
+| `Cert.Biomedical.NiedererBenchmark` | [`"niederer-benchmark"`](../kinds/niederer-benchmark.md) |
 | `Cert.Biomedical.Ramp.Meaning` | Ramp certificates: what a verified one means |
 | `Cert.Biomedical.Ramp` | [`"ramp"`](../kinds/ramp.md) |
 | `Cert.Biomedical.ScaffoldOxygen.Meaning` | Scaffold certificates: what a verified one means |
@@ -321,6 +323,8 @@
 | `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
 | `Cert.Core.Validation.Meaning` | Validation metric certificates: what a verified one means |
 | `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"paired-comparison"`](../kinds/paired-comparison.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
+| `Cert.Core.Verification.Cohort.Meaning` | Mesh studies over a cohort: what a verified certificate means |
+| `Cert.Core.Verification.Cohort` | [`"cohort-convergence"`](../kinds/cohort-convergence.md) |
 | `Cert.Core.Verification.Meaning` | Code and solution verification certificates: what a verified one means |
 | `Cert.Core.Verification` | [`"order-of-accuracy"`](../kinds/order-of-accuracy.md), [`"grid-convergence"`](../kinds/grid-convergence.md) |
 | `Cert.Core.Water.Balance.Meaning` | Boiler and turbine certificates: what a verified one means |

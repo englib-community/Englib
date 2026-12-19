@@ -79,6 +79,8 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 cardiac_bath_verification.py >/dev/null) && record python-cardiac-bath PASS || record python-cardiac-bath FAIL
   (cd "$HERE/python" && python3 cardiac_activation.py >/dev/null) && record python-cardiac-activation PASS || record python-cardiac-activation FAIL
   (cd "$HERE/python" && python3 cardiac_map_validation.py >/dev/null) && record python-cardiac-map PASS || record python-cardiac-map FAIL
+  (cd "$HERE/python" && python3 niederer_benchmark.py >/dev/null) && record python-niederer PASS || record python-niederer FAIL
+  (cd "$HERE/python" && python3 cardiac_cohort_mesh_study.py >/dev/null) && record python-cardiac-cohort PASS || record python-cardiac-cohort FAIL
   (cd "$HERE/python" && python3 guccione_material_test.py >/dev/null) && record python-guccione PASS || record python-guccione FAIL
   (cd "$HERE/python" && python3 guccione_uniaxial_test.py >/dev/null) && record python-guccione-uniaxial PASS || record python-guccione-uniaxial FAIL
   (cd "$HERE/python" && python3 cardiac_credibility_plan.py >/dev/null) && record python-cardiac-credibility PASS || record python-cardiac-credibility FAIL

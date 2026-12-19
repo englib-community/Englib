@@ -64,6 +64,26 @@ formal order 1, F_s = 3, p = 1: GCI = 3 × 0.000018 = 0.000054. -/
 
 end GridConvergence
 
+section CohortConvergence
+
+open Verification.Cohort
+
+/- Infinity norms and case errors: |5 − 4| = 1; relative max(|1 − 2|, |2 − 4|) / 4 = 1/2. -/
+#guard maxAbs [1, -3, 2] = 3
+#guard caseError false [5] [4] = 1
+#guard caseError true [1, 2] [2, 4] = 1 / 2
+#guard decide (ErrLe false [5] [4] 1)
+#guard !decide (ErrLe false [5] [4] (99 / 100))
+#guard !decide (ErrLe true [1] [0] 1)
+/- Errors 1 and 3: mean 2, sample standard deviation √2, so CoV = √2 / 2 ≈ 0.70711. -/
+#guard decide (CovLe [1, 3] (7072 / 10000))
+#guard !decide (CovLe [1, 3] (7071 / 10000))
+/- Every case must be within the bound: an outlier is refused. -/
+#guard decide (Cert.CohortCheck false [([5], [4]), ([4], [4])] 1 none)
+#guard !decide (Cert.CohortCheck false [([5], [4]), ([7], [4])] 1 none)
+
+end CohortConvergence
+
 section PairedComparison
 
 open Paired
@@ -165,6 +185,29 @@ activation at 0.8, so APD90 = 2.2. -/
 /- Guccione law: under a pure fibre shear `F = I + 0.1 e₁e₂`, `E₁₂ = E₂₁ = 0.05`,
 `E₂₂ = 0.005`, so `Q = 4·2·0.05² + 2·0.005² = 0.02005` with the Land 2015 problem 1 parameters,
 and the stress `S₁₂ = 2·4·0.05·e^Q ≈ 0.40810`. -/
+section NiedererBenchmark
+
+open NiedererBenchmark
+
+/- Niederer et al. (2011), Table 3: the monodomain conductivities 0.17 · 0.62 / 0.79 and
+0.019 · 0.24 / 0.259 S/m. -/
+#guard sigmaLong = 527 / 3950
+#guard sigmaTrans = 114 / 6475
+#guard Cert.setupAll 0 (setup.map (·.2))
+/- The intracellular conductivity along the fibres is refused, and named. -/
+#guard !Cert.setupAll (1 / 1000) ((setup.map (·.2)).set 8 (17 / 100))
+#guard (Cert.setupHint (1 / 1000) "sigmaLong" (17 / 100)).length > 0
+#guard (Cert.setupHint (1 / 1000) "chi" 1400).length > 0
+/- P8 at 140 ms on 0.2 mm and 139 ms on 0.1 mm, order 2: GCI = 3 · 1 / 3 = 1 ms. -/
+#guard decide (Cert.NiedererCheck 0 (setup.map (·.2))
+  [(1 / 5, 1 / 100, 140), (1 / 10, 1 / 100, 139)] 2 (1 / 100) 139 140 1)
+#guard !decide (Cert.NiedererCheck 0 (setup.map (·.2))
+  [(1 / 5, 1 / 100, 140), (1 / 10, 1 / 100, 139)] 2 (1 / 100) 139 140 (99 / 100))
+/- A space step that is not the benchmark's is refused. -/
+#guard !Cert.runsAll [(1 / 4, 1 / 100, 140)]
+
+end NiedererBenchmark
+
 section Guccione
 open Englib.Guccione
 private def landP1 : Params := ⟨2, 8, 2, 4⟩

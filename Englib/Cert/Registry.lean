@@ -49,6 +49,7 @@ public import Englib.Cert.Biomedical.HeartRateRange
 public import Englib.Cert.Biomedical.ImplantShare
 public import Englib.Cert.Biomedical.Infusion
 public import Englib.Cert.Biomedical.Muscle
+public import Englib.Cert.Biomedical.NiedererBenchmark
 public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.ScaffoldOxygen
 public import Englib.Cert.Biomedical.Stimulus
@@ -163,6 +164,7 @@ public import Englib.Cert.Core.Structure.PolygonSection
 public import Englib.Cert.Core.Uncertainty
 public import Englib.Cert.Core.Validation
 public import Englib.Cert.Core.Verification
+public import Englib.Cert.Core.Verification.Cohort
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Balance
 public import Englib.Cert.Core.Water.Wet
@@ -461,6 +463,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.BiomedicalImplantShare.kinds,
   Englib.Cert.Kinds.BiomedicalInfusion.kinds,
   Englib.Cert.Kinds.BiomedicalMuscle.kinds,
+  Englib.Cert.Kinds.BiomedicalNiedererBenchmark.kinds,
   Englib.Cert.Kinds.BiomedicalRamp.kinds,
   Englib.Cert.Kinds.BiomedicalScaffoldOxygen.kinds,
   Englib.Cert.Kinds.BiomedicalStimulus.kinds,
@@ -574,6 +577,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreStructurePolygonSection.kinds,
   Englib.Cert.Kinds.CoreUncertainty.kinds,
   Englib.Cert.Kinds.CoreValidation.kinds,
+  Englib.Cert.Kinds.CoreVerificationCohort.kinds,
   Englib.Cert.Kinds.CoreVerification.kinds,
   Englib.Cert.Kinds.CoreWaterBalance.kinds,
   Englib.Cert.Kinds.CoreWaterWet.kinds,

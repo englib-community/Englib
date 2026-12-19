@@ -73,6 +73,7 @@
         "circuit-topology",
         "clash",
         "clock-bias",
+        "cohort-convergence",
         "column",
         "column-capacity",
         "combinations",
@@ -259,6 +260,7 @@
         "motion-profile",
         "muscle-force",
         "nasa-credibility",
+        "niederer-benchmark",
         "noise-dose",
         "nuclear-steel",
         "nyquist-rate",
@@ -1410,6 +1412,21 @@
       },
       "then": {
         "$ref": "clock-bias.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cohort-convergence"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cohort-convergence.schema.json"
       }
     },
     {
@@ -4200,6 +4217,21 @@
       },
       "then": {
         "$ref": "nasa-credibility.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "niederer-benchmark"
+          }
+        }
+      },
+      "then": {
+        "$ref": "niederer-benchmark.schema.json"
       }
     },
     {

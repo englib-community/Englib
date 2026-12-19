@@ -16,6 +16,7 @@
 | `Biomedical.Imaging` | X-rays, ultrasound, tracers | best matching layer; two energies separate two materials |
 | `Biomedical.Infusion` | setting an infusion pump | **the pump rate found gives exactly the prescribed dose** |
 | `Biomedical.Mechanostat` | bone adapting to its strain (mechanostat) | **more strain never moves bone to a lower zone** |
+| `Biomedical.NiedererBenchmark` | the N-version cardiac electrophysiology benchmark of Niederer et al. 2011: slab, stimulus, `χ`, `C_m`, monodomain conductivities, space and time steps, points `P1` and `P8` | **the monodomain conductivities `527/3950` and `114/6475` S m⁻¹, below their parts; the `P1`–`P8` line of `√458 ≈ 21.4` mm** |
 | `Biomedical.Pharmacokinetics` | repeated intravenous dosing, first-order elimination (not medical advice) | peaks increase and stay below the **steady-state peak** `d / (1 − r)` |
 | `Biomedical.Ramp` | shortest wheelchair ramp | **the ramp is gentle enough exactly when it is at least `rise / slope` long** |
 | `Biomedical.ScaffoldOxygen` | oxygen inside a tissue scaffold | **cells deep in the scaffold get oxygen exactly when `L² ≤ 2 D C₀ / Q`** |

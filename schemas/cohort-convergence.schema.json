@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cohort-convergence.schema.json",
+  "title": "Englib cohort-convergence certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "meshes",
+    "mesh",
+    "error",
+    "maxError",
+    "cases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cohort-convergence"
+    },
+    "meshes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2,
+      "description": "The meshes, coarse to fine; the last is the reference."
+    },
+    "mesh": {
+      "type": "string",
+      "description": "The mesh whose error is claimed (not the reference)."
+    },
+    "error": {
+      "enum": [
+        "absolute",
+        "relative"
+      ],
+      "description": "max |v - r|, or max |v - r| / max |r| (scaled infinity norm)."
+    },
+    "maxError": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest acceptable error of every case on mesh."
+    },
+    "maxCov": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest acceptable coefficient of variation of the errors (sample standard deviation over mean)."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "results"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              },
+              "minItems": 1
+            },
+            "description": "One list of samples per mesh (one sample for a scalar)."
+          }
+        }
+      }
+    },
+    "quantity": {
+      "type": "string"
+    },
+    "units": {
+      "type": "string"
+    }
+  }
+}

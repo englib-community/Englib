@@ -4,7 +4,8 @@
 % (scripts/check_slides.py). Every number and every output line here comes from the examples
 % mesh_study.py, surrogate_bounds.py, cardiac_verification.py, cardiac_published_studies.py,
 % cardiac_bath_verification.py, guccione_material_test.py, guccione_uniaxial_test.py,
-% cardiac_activation.py, cardiac_map_validation.py, cardiac_credibility_plan.py and
+% cardiac_activation.py, cardiac_map_validation.py, cardiac_cohort_mesh_study.py,
+% niederer_benchmark.py, cardiac_credibility_plan.py and
 % validation_comparison.py, checked by englib-check.
 \documentclass[aspectratio=169,10pt]{beamer}
 
@@ -395,6 +396,57 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 \end{code}
   \small The paper itself warns that the physiological problem is not in the asymptotic range;
   the checker turns that warning into a refusal or a larger factor of safety.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{The N-version benchmark: set-up and convergence at P8}
+  \small Eleven codes, one slab, no exact solution (Niederer et al., 2011): $20\times7\times3$ mm,
+  stimulus in a corner, activation time at P8, the opposite corner, for
+  $\Delta x = 0.5, 0.2, 0.1$ mm. Proved: the monodomain conductivities
+  $\sigma_i\sigma_e/(\sigma_e+\sigma_i) = 527/3950$ and $114/6475$ S/m, below both parts; the
+  P1--P8 line $\sqrt{458}\approx 21.4$ mm. The checker compares the set-up with Table 3 and the
+  grid convergence index at P8 with the claimed uncertainty.
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§ok«OK»   P8 activated at 137.287 ms on 0.1 mm, 139.457 ms on 0.2 mm (dt = 0.005 ms):
+     GCI 2.17 ≤ 2.5 ms; spread over the time steps on 0.1 mm 0.075 ms
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§cm«the intracellular conductivity in place of the monodomain one:»
+§no«FAIL» setup.sigmaLong: 0.17 given, the benchmark's value is 0.133417 (Niederer et al. 2011,
+     Table 3) (the intracellular conductivity: the monodomain one is σ_i σ_e / (σ_e + σ_i))
+\end{Verbatim}
+\end{code}
+  \footnotesize In \texttt{niederer\_benchmark.py} a cheap cell model replaces ten Tusscher's:
+  the times are not the benchmark's, and the certificate says so.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{A mesh study for every patient, not one}
+  \small A mesh fine enough for one patient may not be for the next (Galappaththige et al.,
+  2022: 24 patient models, one outlier). \texttt{cohort-convergence} requires the error against
+  the finest mesh to be within the bound for \emph{every} case, absolute or by the scaled
+  infinity norm of a signal; the coefficient of variation is decided exactly
+  (\texttt{caseError\_le}, \texttt{cov\_le}).
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§ok«OK»   8 cases, every error on "0.25 mm" ≤ 0.1; 0.5 mm: max 1.1261 (case 6 (border zone)),
+     CoV ≈ 2.13; 0.25 mm: max 0.0969 (case 6 (border zone)), CoV ≈ 2.19;
+     coarsest mesh within 0.1: 0.5 mm for the first case alone, 0.25 mm for the cohort
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§cm«the same claim on the 0.5 mm mesh:»
+§no«FAIL» maxError: on mesh "0.5 mm" the error of case 6 (border zone) is 1.1261 time units/mm,
+     above 0.1 time units/mm; the first case alone (case 1) meets it: a single-case
+     mesh study would have accepted this mesh (Galappaththige et al. 2022)
+\end{Verbatim}
+\end{code}
+  \footnotesize Eight illustrative sheets in \texttt{cardiac\_cohort\_mesh\_study.py}, one with
+  the slow conduction of a border zone.
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------

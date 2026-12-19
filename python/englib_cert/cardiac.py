@@ -37,6 +37,8 @@ __all__ = [
     "guccione_uniaxial_certificate",
     "guccione_uniaxial_stress",
     "LAND_2015_GUCCIONE",
+    "NIEDERER_2011_SETUP",
+    "niederer_benchmark_certificate",
     "fda_exact_v",
 ]
 
@@ -250,4 +252,41 @@ def guccione_uniaxial_certificate(*, material: Sequence, points: Sequence, toler
         cert["activeTension"] = _rat(_f(active_tension))
     if solver is not None:
         cert["solver"] = solver
+    return cert
+
+
+#: The set-up of the N-version benchmark of Niederer et al. (2011), Table 3, in its units:
+#: slab (mm), stimulus cube edge (mm), duration (ms) and current (uA/cm^3), chi (1/mm),
+#: C_m (uF/mm^2), and the monodomain conductivities s_i s_e / (s_e + s_i) (S/m).
+NIEDERER_2011_SETUP = {
+    "dimensions": (Fraction(20), Fraction(7), Fraction(3)),
+    "stimulusEdge": Fraction(3, 2), "stimulusDuration": Fraction(2),
+    "stimulusAmplitude": Fraction(50000), "chi": Fraction(140), "capacitance": Fraction(1, 100),
+    "sigmaLong": Fraction(17, 100) * Fraction(62, 100) / (Fraction(17, 100) + Fraction(62, 100)),
+    "sigmaTrans": (Fraction(19, 1000) * Fraction(24, 100)
+                   / (Fraction(19, 1000) + Fraction(24, 100))),
+}
+
+
+def niederer_benchmark_certificate(*, runs: Sequence, uncertainty, formal_order: int = 2,
+                                   setup: dict | None = None, setup_tolerance="1e-9",
+                                   cell_model: str = "ten Tusscher and Panfilov 2006, epicardium",
+                                   code: str | None = None) -> dict:
+    """A ``niederer-benchmark`` certificate: ``runs`` are ``(dx_mm, dt_ms, p8_ms)``, the
+    activation time at P8 for benchmark steps (``dx`` in 0.5, 0.2, 0.1 mm; ``dt`` in 0.05,
+    0.01, 0.005 ms); ``uncertainty`` is the claimed uncertainty (ms) of that time on the 0.1 mm
+    mesh; ``setup`` the values the code used (``NIEDERER_2011_SETUP`` by default)."""
+    st = dict(NIEDERER_2011_SETUP if setup is None else setup)
+    cert: dict = {
+        "kind": "niederer-benchmark", "cellModel": cell_model,
+        "setup": {"dimensions": [_rat(_f(x)) for x in st["dimensions"]],
+                  **{k: _rat(_f(st[k])) for k in ("stimulusEdge", "stimulusDuration",
+                                                  "stimulusAmplitude", "chi", "capacitance",
+                                                  "sigmaLong", "sigmaTrans")}},
+        "setupTolerance": _rat(_f(setup_tolerance)),
+        "runs": [{"dx": _rat(_f(dx)), "dt": _rat(_f(dt)), "p8": _rat(_f(t))}
+                 for dx, dt, t in runs],
+        "formalOrder": int(formal_order), "uncertainty": _rat(_f(uncertainty))}
+    if code is not None:
+        cert["code"] = code
     return cert

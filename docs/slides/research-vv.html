@@ -529,6 +529,47 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 
 <!-- 15 -->
 <section class="slide" id="15">
+  <header><h2>The N-version benchmark: set-up and convergence at P8</h2></header>
+  <div class="body">
+    <p class="small">Eleven codes, one slab, no exact solution (Niederer et al., 2011): 20 × 7 ×
+    3 mm, stimulus in a corner, activation time at P8, the opposite corner, for Δ<i>x</i> = 0.5,
+    0.2, 0.1 mm. Proved: the monodomain conductivities σ<sub>i</sub>σ<sub>e</sub>/(σ<sub>e</sub> +
+    σ<sub>i</sub>) = 527/3950 and 114/6475 S/m, below both parts; the P1–P8 line √458 ≈ 21.4 mm.
+    The checker compares the set-up with Table 3 and the grid convergence index at P8 with the
+    claimed uncertainty.</p>
+<pre class="ok tight"><span class="okw">OK</span>   P8 activated at 137.287 ms on 0.1 mm, 139.457 ms on 0.2 mm (dt = 0.005 ms):
+     GCI 2.17 ≤ 2.5 ms; spread over the time steps on 0.1 mm 0.075 ms</pre>
+<pre class="no tight"><span class="c">the intracellular conductivity in place of the monodomain one:</span>
+<span class="now">FAIL</span> setup.sigmaLong: 0.17 given, the benchmark's value is 0.133417 (Niederer et al. 2011,
+     Table 3) (the intracellular conductivity: the monodomain one is σ_i σ_e / (σ_e + σ_i))</pre>
+    <p class="small">In <code>niederer_benchmark.py</code> a cheap cell model replaces ten
+    Tusscher's: the times are not the benchmark's, and the certificate says so.</p>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" id="16">
+  <header><h2>A mesh study for every patient, not one</h2></header>
+  <div class="body">
+    <p class="small">A mesh fine enough for one patient may not be for the next (Galappaththige
+    et al., 2022: 24 patient models, one outlier). <code>cohort-convergence</code> requires the
+    error against the finest mesh to be within the bound for <em>every</em> case, absolute or by
+    the scaled infinity norm of a signal; the coefficient of variation is decided exactly
+    (<code>caseError_le</code>, <code>cov_le</code>).</p>
+<pre class="ok tight"><span class="okw">OK</span>   8 cases, every error on "0.25 mm" ≤ 0.1; 0.5 mm: max 1.1261 (case 6 (border zone)),
+     CoV ≈ 2.13; 0.25 mm: max 0.0969 (case 6 (border zone)), CoV ≈ 2.19;
+     coarsest mesh within 0.1: 0.5 mm for the first case alone, 0.25 mm for the cohort</pre>
+<pre class="no tight"><span class="c">the same claim on the 0.5 mm mesh:</span>
+<span class="now">FAIL</span> maxError: on mesh "0.5 mm" the error of case 6 (border zone) is 1.1261 time units/mm,
+     above 0.1 time units/mm; the first case alone (case 1) meets it: a single-case
+     mesh study would have accepted this mesh (Galappaththige et al. 2022)</pre>
+    <p class="small">Eight illustrative sheets in <code>cardiac_cohort_mesh_study.py</code>, one
+    with the slow conduction of a border zone.</p>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" id="17">
   <header><h2>Bidomain with a bath: two potentials, four interfaces</h2></header>
   <div class="body">
     <p class="small">FDA 2023, Section 3.3: tissue on [0, 1] between bath slabs [−1, 0] and
@@ -549,8 +590,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 16 -->
-<section class="slide" id="16">
+<!-- 18 -->
+<section class="slide" id="18">
   <header><h2>Cardiac mechanics: the Guccione law, proved</h2></header>
   <div class="body">
     <p class="small">The law of the mechanics benchmark of Land et al. (2015), fibre
@@ -588,8 +629,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 17 -->
-<section class="slide" id="17">
+<!-- 19 -->
+<section class="slide" id="19">
   <header><h2>Quantities of interest: activation, APD, conduction velocity</h2></header>
   <div class="body">
     <p class="small">Codes and experiments are compared through numbers read off voltage
@@ -613,8 +654,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 18 -->
-<section class="slide" id="18">
+<!-- 20 -->
+<section class="slide" id="20">
   <header><h2>Validation against a map: RMS error and correlation</h2></header>
   <div class="body">
     <p class="small">A simulated activation map is compared with mapping data at the same sites,
@@ -634,8 +675,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 19 -->
-<section class="slide" id="19">
+<!-- 21 -->
+<section class="slide" id="21">
   <header><h2>Credibility: the maturity model, with checked evidence</h2></header>
   <div class="body cols">
     <div class="small">
@@ -660,8 +701,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 20 -->
-<section class="slide" id="20">
+<!-- 22 -->
+<section class="slide" id="22">
   <header><h2>Risk-informed credibility: the FDA 2023 framework</h2></header>
   <div class="body cols">
     <div class="small">
@@ -692,8 +733,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 21 -->
-<section class="slide" id="21">
+<!-- 23 -->
+<section class="slide" id="23">
   <header><h2>In your research workflow</h2></header>
   <div class="body">
     <ul>
@@ -715,8 +756,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 22 -->
-<section class="slide" id="22">
+<!-- 24 -->
+<section class="slide" id="24">
   <header><h2>What is proved, and what is not</h2></header>
   <div class="body">
     <div class="cols">
@@ -739,8 +780,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   </div>
 </section>
 
-<!-- 23 -->
-<section class="slide" id="23">
+<!-- 25 -->
+<section class="slide" id="25">
   <header><h2>Next steps, and how you can help</h2></header>
   <div class="body">
     <ul>
@@ -765,7 +806,7 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 
 <div class="controls" role="navigation" aria-label="Slide navigation">
   <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
-  <span id="counter" aria-live="polite">1 / 23</span>
+  <span id="counter" aria-live="polite">1 / 25</span>
   <button type="button" id="next" aria-label="Next slide">Next ›</button>
   <a href="research-vv.pdf">PDF</a>
   <a href="./">General slides</a>

@@ -73,6 +73,7 @@ kind                                   producers
 ``circuit-topology``                   ``circuit_topology_certificate``
 ``clash``                              ``clash_certificate``
 ``clock-bias``                         ``clock_bias_certificate``
+``cohort-convergence``                 ``cohort_convergence_certificate``
 ``column``                             ``column_certificate``
 ``column-capacity``                    ``column_capacity_certificate``
 ``combinations``                       ``combinations_certificate``
@@ -259,6 +260,7 @@ kind                                   producers
 ``motion-profile``                     ``motion_profile_certificate``
 ``muscle-force``                       ``muscle_force_certificate``
 ``nasa-credibility``                   ``nasa_credibility_certificate``
+``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
 ``nyquist-rate``                       ``nyquist_rate_certificate``
@@ -678,6 +680,7 @@ from .cardiac import (  # noqa: F401
     FDA_BATH_PROBLEMS,
     FDA_CARDIAC_PROBLEMS,
     LAND_2015_GUCCIONE,
+    NIEDERER_2011_SETUP,
     action_potential_duration,
     activation_time,
     activation_times_certificate,
@@ -689,6 +692,7 @@ from .cardiac import (  # noqa: F401
     guccione_stress_certificate,
     guccione_uniaxial_certificate,
     guccione_uniaxial_stress,
+    niederer_benchmark_certificate,
 )
 from .cases import (  # noqa: F401
     case,
@@ -1346,6 +1350,8 @@ from .verification import (  # noqa: F401
     VALIDATION_RULES,
     area_metric,
     area_metric_certificate,
+    cohort_convergence_certificate,
+    cohort_errors,
     fda_2023_model_risk,
     grid_convergence_certificate,
     grid_convergence_index,

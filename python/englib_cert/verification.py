@@ -29,6 +29,8 @@ __all__ = [
     "VALIDATION_RULES",
     "area_metric",
     "area_metric_certificate",
+    "cohort_convergence_certificate",
+    "cohort_errors",
     "grid_convergence_certificate",
     "grid_convergence_index",
     "nasa_credibility_certificate",
@@ -220,6 +222,42 @@ def validation_comparison_certificate(*, simulation, data, u_num, u_input, u_dat
     cert = {"kind": "validation-comparison", "rule": rule, "simulation": _q(simulation),
             "data": _q(data), "uNum": _q(u_num), "uInput": _q(u_input), "uData": _q(u_data),
             "maxModelError": _q(max_model_error)}
+    if quantity is not None:
+        cert["quantity"] = quantity
+    if units is not None:
+        cert["units"] = units
+    return cert
+
+
+def cohort_errors(results: Sequence, relative: bool = False) -> list[list[float]]:
+    """Errors of every case (rows) on every mesh but the last (columns) against the last, as
+    floats: ``max |v - r|``, divided by ``max |r|`` when ``relative``. ``results[i][j]`` is
+    the result of case i on mesh j: a number or a list of samples."""
+    out = []
+    for case in results:
+        rows = [[float(x) for x in (r if isinstance(r, (list, tuple)) else [r])] for r in case]
+        ref = rows[-1]
+        norm = max(abs(x) for x in ref) if relative else 1.0
+        out.append([max(abs(a - b) for a, b in zip(r, ref)) / norm for r in rows[:-1]])
+    return out
+
+
+def cohort_convergence_certificate(*, meshes: Sequence[str], mesh: str, results: Sequence,
+                                   names: Sequence[str], max_error, max_cov=None,
+                                   relative: bool = False, quantity: str | None = None,
+                                   units: str | None = None) -> dict:
+    """A ``cohort-convergence`` certificate: ``results[i][j]`` is the result of case
+    ``names[i]`` on mesh ``meshes[j]`` (coarse to fine, the last the reference), a number or a
+    list of samples; the claim is that every case's error on ``mesh`` is at most
+    ``max_error`` (and their coefficient of variation at most ``max_cov``)."""
+    def samples(r):
+        return [_q(x) for x in (r if isinstance(r, (list, tuple)) else [r])]
+    cert: dict = {"kind": "cohort-convergence", "meshes": list(meshes), "mesh": mesh,
+                  "error": "relative" if relative else "absolute", "maxError": _q(max_error),
+                  "cases": [{"name": n, "results": [samples(r) for r in case]}
+                            for n, case in zip(names, results)]}
+    if max_cov is not None:
+        cert["maxCov"] = _q(max_cov)
     if quantity is not None:
         cert["quantity"] = quantity
     if units is not None:

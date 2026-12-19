@@ -75,6 +75,8 @@ public import Englib.Biomedical.Infusion
 public import Englib.Biomedical.Infusion.Defs
 public import Englib.Biomedical.Mechanostat
 public import Englib.Biomedical.Mechanostat.Defs
+public import Englib.Biomedical.NiedererBenchmark
+public import Englib.Biomedical.NiedererBenchmark.Defs
 public import Englib.Biomedical.Pharmacokinetics
 public import Englib.Biomedical.Pharmacokinetics.Defs
 public import Englib.Biomedical.Ramp
@@ -198,6 +200,8 @@ public import Englib.Cert.Biomedical.ImplantShare.Meaning
 public import Englib.Cert.Biomedical.Infusion
 public import Englib.Cert.Biomedical.Muscle
 public import Englib.Cert.Biomedical.Muscle.Meaning
+public import Englib.Cert.Biomedical.NiedererBenchmark
+public import Englib.Cert.Biomedical.NiedererBenchmark.Meaning
 public import Englib.Cert.Biomedical.Ramp
 public import Englib.Cert.Biomedical.Ramp.Meaning
 public import Englib.Cert.Biomedical.ScaffoldOxygen
@@ -431,6 +435,8 @@ public import Englib.Cert.Core.Uncertainty.Meaning
 public import Englib.Cert.Core.Validation
 public import Englib.Cert.Core.Validation.Meaning
 public import Englib.Cert.Core.Verification
+public import Englib.Cert.Core.Verification.Cohort
+public import Englib.Cert.Core.Verification.Cohort.Meaning
 public import Englib.Cert.Core.Verification.Meaning
 public import Englib.Cert.Core.Water
 public import Englib.Cert.Core.Water.Balance
@@ -1243,6 +1249,8 @@ public import Englib.Core.Validation.Paired
 public import Englib.Core.Validation.Paired.Defs
 public import Englib.Core.Validity
 public import Englib.Core.Validity.Defs
+public import Englib.Core.Verification.Cohort
+public import Englib.Core.Verification.Cohort.Defs
 public import Englib.Core.Verification.GridConvergence
 public import Englib.Core.Verification.GridConvergence.Defs
 public import Englib.Core.Verification.Order

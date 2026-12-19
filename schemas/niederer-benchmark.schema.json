@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/niederer-benchmark.schema.json",
+  "title": "Englib niederer-benchmark certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "cellModel",
+    "setup",
+    "setupTolerance",
+    "runs",
+    "formalOrder",
+    "uncertainty"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "niederer-benchmark"
+    },
+    "cellModel": {
+      "type": "string",
+      "description": "The cell model used (the benchmark's: ten Tusscher and Panfilov 2006, epicardium)."
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimensions",
+        "stimulusEdge",
+        "stimulusDuration",
+        "stimulusAmplitude",
+        "chi",
+        "capacitance",
+        "sigmaLong",
+        "sigmaTrans"
+      ],
+      "properties": {
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Length, width, height of the slab (mm)."
+        },
+        "stimulusEdge": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Edge of the stimulated cube (mm)."
+        },
+        "stimulusDuration": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Stimulus duration (ms)."
+        },
+        "stimulusAmplitude": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Stimulus current (uA/cm^3)."
+        },
+        "chi": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Surface-to-volume ratio (1/mm)."
+        },
+        "capacitance": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Membrane capacitance (uF/mm^2)."
+        },
+        "sigmaLong": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Monodomain conductivity along the fibres (S/m)."
+        },
+        "sigmaTrans": {
+          "$ref": "common.schema.json#/$defs/rat",
+          "description": "Monodomain conductivity across the fibres (S/m)."
+        }
+      }
+    },
+    "setupTolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Relative tolerance of every set-up value."
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dx",
+          "dt",
+          "p8"
+        ],
+        "properties": {
+          "dx": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Space step (mm): 0.5, 0.2 or 0.1."
+          },
+          "dt": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Time step (ms): 0.05, 0.01 or 0.005."
+          },
+          "p8": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Activation time at P8 (ms)."
+          }
+        }
+      }
+    },
+    "formalOrder": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Formal order in space."
+    },
+    "uncertainty": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Claimed uncertainty of the activation time at P8 on the 0.1 mm mesh (ms)."
+    },
+    "code": {
+      "type": "string"
+    }
+  }
+}

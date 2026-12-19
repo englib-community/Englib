@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 411 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 413 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -29,6 +29,7 @@ The 411 kinds, by the field of the module that checks them. Each page gives the 
 | `"boiler"` | a heat power turns a steam flow of feed water into steam (IAPWS-IF97 values) | [Boiler and turbine certificates](kinds/boiler.md) |
 | `"brick-error"` | the energy of the error of an approximate 3D solution is at most `tol²` | [Brick-error certificates](kinds/brick-error.md) |
 | `"buckling"` | a structure is stable for every load factor up to a given value | [Buckling certificates](kinds/buckling.md) |
+| `"cohort-convergence"` | on the chosen mesh, the discretization error of every case of a cohort, against its finest mesh, is at most a bound | [Solution verification over a cohort: the mesh is fine enough for every case](kinds/cohort-convergence.md) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](kinds/combinations.md) |
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |
 | `"ctlti-lyapunov"` | `ẋ = A x` is exponentially stable | [Continuous-time Lyapunov certificates](kinds/ctlti-lyapunov.md) |
@@ -149,6 +150,7 @@ The 411 kinds, by the field of the module that checks them. Each page gives the 
 | `"implant-share"` | a bone with an implant alongside still carries at least a share of the load | [Stress shielding certificates](kinds/implant-share.md) |
 | `"infusion-dose"` | an infusion pump set to a rate gives, over a time, a dose between two values | [Infusion dose certificates](kinds/infusion-dose.md) |
 | `"muscle-force"` | holding a weight needs at most a muscle force, and the joint carries at most that force less the weight | [Muscle force certificates](kinds/muscle-force.md) |
+| `"niederer-benchmark"` | a code ran the N-version benchmark with the set-up of Niederer et al. (2011), and the grid convergence index of its activation time at `P8` is at most the claimed uncertainty | [Cardiac electrophysiology: the N-version benchmark of Niederer et al. (2011)](kinds/niederer-benchmark.md) |
 | `"ramp"` | a ramp is no steeper than allowed | [Ramp certificates](kinds/ramp.md) |
 | `"scaffold"` | oxygen reaches every cell of a scaffold fed from one face | [Scaffold certificates](kinds/scaffold.md) |
 | `"stimulus-current"` | a stimulator reaches the threshold of a nerve or muscle within its current limit, with a pulse width and every longer one | [Nerve stimulus certificates](kinds/stimulus-current.md) |
