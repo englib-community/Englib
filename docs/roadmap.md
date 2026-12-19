@@ -266,10 +266,9 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
 - **Finite element error estimators.** Englib proves upper bounds (Prager–Synge: `bar-error`,
   `plate-error`, `tri-error`, `brick-error`), quantities of interest (`goal`), and, on triangles,
   a lower bound and a proved range for the effectivity index of a Zienkiewicz–Zhu estimate
-  (`tri-error`, `lower` and `recovered`; done). The estimators of finite element programs (for
-  example Code_Aster's `CALC_ERREUR`, reference manuals R4.10.01 to R4.10.07: ZZ1 and ZZ2
-  recovery, `ERZ1_ELEM`, `ERZ2_ELEM`; explicit residual, `ERME_ELEM`; goal-oriented; constitutive
-  relation error) are estimates, not bounds:
+  (`tri-error`, `lower` and `recovered`; done). The estimators of finite element programs (ZZ1
+  and ZZ2 recovery, explicit residual, goal-oriented, constitutive relation error) are
+  estimates, not bounds:
   Englib's place is to recompute them exactly and bracket their effectivity, never to trust
   them. Next:
   - linear elasticity in 2D and 3D: equilibrated stresses and the constitutive relation error
@@ -282,10 +281,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - time-dependent heat conduction and coupled hydro-mechanics (space and time errors) once the
     steady problems are done.
 - **Neural network verification.** `relu-bounds` (interval propagation, sound but loose) and
-  `relu-proof` (case splits on neurons with Farkas multipliers at the leaves, the proofs of
-  Reluplex and Marabou after Isac, Barrett, Zhang and Katz, FMCAD 2022, with lemmas, bounds
-  proved once and used in the rest of the tree; done). Next:
-  - a reader for Marabou's proof files, if their format is stable enough;
+  `relu-proof` (case splits on neurons with Farkas multipliers at the leaves, the proofs that
+  complete verifiers can produce, with lemmas, bounds proved once and used in the rest of the
+  tree; done). Next:
+  - readers for the proof files that existing verifiers write, where their format is stable;
   - inference in floating point: the network as it runs (IEEE 754 binary32 or binary64, a
     stated order of the sums, fused multiply-add or not), not only in exact arithmetic. Under the
     standard model of floating-point arithmetic each operation has a relative error of at most

@@ -5,12 +5,10 @@
 | `"relu-proof"` | every input in a box gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound`, proved by case splits, lemmas and Farkas multipliers |
 
 Interval propagation ([`relu-bounds`](relu-bounds.md)) is sound but loose, and may never prove a
-property that holds. Search-based verifiers such as Reluplex (Katz, Barrett, Dill, Julian and
-Kochenderfer, CAV 2017) and Marabou are complete: they split the cases of the neurons
+property that holds. Complete search-based verifiers split the cases of the neurons
 (`max(0, z)` is `z` when `z ≥ 0`, active, and `0` when `z ≤ 0`, inactive) until a linear
-argument works in each case. Isac, Barrett, Zhang and Katz (FMCAD 2022) showed how such a
-verifier can write down its proof: a tree of case splits, with a Farkas vector at each leaf.
-This kind checks a proof of that shape. The verifier is not trusted.
+argument works in each case. Such a search can write down its proof: a tree of case splits,
+with a Farkas vector at each leaf. This kind checks a proof of that shape. The verifier is not trusted.
 
 The network is a list of affine layers `x ↦ W x + b`, with ReLU between them and none after the
 last, as for `relu-bounds`. The variables are the inputs `x` of each layer (for layer 0, the
@@ -21,7 +19,7 @@ propagation; below a node of the tree, narrowed by it:
 - a **split** on a variable at a value (by default the `z` of a neuron at 0, its two phases)
   has two subtrees, one where the variable is at most the value and one where it is at least;
 - a **lemma** proves a bound on a variable (`atMost` or `atLeast`) by Farkas multipliers, like a
-  leaf, and its subtree uses it, as in the proofs of Marabou (Isac et al., Section IV). A bound
+  leaf, and its subtree uses it (a bound learned during the search). A bound
   proved once serves every leaf below it.
 
 Narrowing the `z` of a neuron narrows its `a` too (an inactive neuron, `z ≤ 0`, gets `a = 0`);
@@ -38,8 +36,8 @@ lemma lists multipliers `m` of facts that hold there, where `[l, u]` is the inte
 For the form to prove, `t` (`bound − objective · y` at a leaf; `atMost − v` or `v − atLeast` for
 a lemma on `v`), the checker forms `t − Σ m · fact`, a linear form in the variables, and bounds
 it from below over their intervals (each coefficient takes the end of the interval that makes it
-least). If that is at least 0, then `t ≥ 0`. That is Lemma 2 of Isac et al.: a Farkas vector for
-a linear program whose variables are bounded. Theorem `Cert.VerifiedReluProof.holds`: **every
+least). If that is at least 0, then `t ≥ 0`: Farkas' lemma for a linear program whose variables
+are bounded. Theorem `Cert.VerifiedReluProof.holds`: **every
 input in the box gives `objective · y ≤ bound`**. Any multipliers are sound, so a producer may
 compute them in floating point; only their quality depends on it.
 
@@ -73,7 +71,7 @@ On random networks with 2 to 4 hidden layers that gave fewer splits but more to 
 hidden layers of 8: 240 leaves and 1.5 s without lemmas; 41 leaves, 3447 lemmas and 16 s with
 lemmas at every node), since each leaf already uses every fact; so the default is
 `lemmas="none"`. Lemmas pay where a bound is cheap to prove and serves many leaves, as with the
-bounds that Marabou learns while it searches. When the claim is false the producer reports an
+bounds that a verifier learns while it searches. When the claim is false the producer reports an
 input that breaks it.
 
 **What it does not prove**: the network in exact arithmetic is checked, while inference in

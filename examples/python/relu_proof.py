@@ -5,9 +5,10 @@ A ReLU network with two inputs, two hidden layers of 8 neurons and random float 
 training run would leave them) is examined on the box [-1, 1]². On a grid of inputs its output
 stays between about -0.79 and 0.0101. Interval propagation (``relu-bounds``) shows only that it
 stays below 0.45, even after splitting the box into 16 cells. A proof by case splits on the
-phases of the neurons, with Farkas multipliers at the leaves (``relu-proof``, as Reluplex and
-Marabou produce), shows that it stays below 0.02 and above -0.8 for every input of the box. The
-claim that it stays below 0.01 is false (the input (-0.2, -0.15) gives 0.0101) and is refused.
+phases of the neurons, with Farkas multipliers at the leaves (``relu-proof``, the shape of proof
+that complete verifiers can produce), shows that it stays below 0.02 and above -0.8 for every
+input of the box. The claim that it stays below 0.01 is false (the input (-0.2, -0.15) gives
+0.0101) and is refused.
 The upper bound is also proved with lemmas: bounds on the hidden neurons proved once at the root
 and used by every leaf (``lemmas="root"``).
 

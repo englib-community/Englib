@@ -16,9 +16,8 @@ public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 `Englib.Core.NeuralNet` bounds the outputs of a feed-forward ReLU network over a box of inputs by
 interval propagation. That is sound but loose: it may fail to prove a property that holds. This
-module checks a **complete** kind of proof, the one produced by search-based verifiers such as
-Reluplex and Marabou (Katz, Barrett, Dill, Julian and Kochenderfer, CAV 2017; Isac, Barrett,
-Zhang and Katz, FMCAD 2022): a tree of case splits on the phases of neurons, with a Farkas
+module checks a **complete** kind of proof, of the shape that search-based (complete) verifiers
+of ReLU networks can produce: a tree of case splits on the phases of neurons, with a Farkas
 certificate at each leaf.
 
 The claim: for every input `x` in the box `[lo, hi]`, the output `y` of the network satisfies
@@ -28,15 +27,15 @@ The variables are the input of each layer (`(2ℓ, j)`) and the output of its af
 (`(2ℓ + 1, j)`). Each lies in an interval (`Bounds`): at the root, the input box and interval
 propagation (`initB`). A node of the tree narrows them (`narrow`): a **split** on `V k ≤ v` or
 `V k ≥ v` (a neuron's phases when `k` is its `z` and `v = 0`: inactive `z ≤ 0`, active `z ≥ 0`),
-or a **lemma** `V k ≤ v` (or `≥ v`) proved like a leaf and then used in its subtree, as in the
-proofs of Marabou (Isac et al., Section IV). Narrowing `z` narrows `a = max(0, z)` as well.
+or a **lemma** `V k ≤ v` (or `≥ v`) proved like a leaf and then used in its subtree (a bound
+learned during the search). Narrowing `z` narrows `a = max(0, z)` as well.
 
 A leaf or a lemma gives multipliers `m` for linear facts that hold for the true values: the
 affine maps (`z = W x + b`), `a ≥ z`, the triangle `a ≤ u (z − l) / (u − l)` (for
 `l < 0 < u`, the interval of `z`), and `a = z` when `l ≥ 0`. For the form `t` to prove
 (`d − c · y` at a leaf, `v − V k` for a lemma), the checker forms `R = t − Σ m · fact` and bounds
-it from below over the intervals (as in Lemma 2 of Isac et al., where a Farkas vector meets the
-bounds of the variables). If that bound is at least 0 then `t ≥ R ≥ 0`. Any multipliers are
+it from below over the intervals (Farkas' lemma for a linear program whose variables are
+bounded). If that bound is at least 0 then `t ≥ R ≥ 0`. Any multipliers are
 sound, so a producer may compute them in floating point; only their quality depends on it.
 
 ## Main definitions
@@ -61,7 +60,7 @@ itself: a producer that wants it writes lemmas.
 ## Summary
 
 - Contents: proofs of properties of ReLU networks by case splits on neurons and Farkas
-  multipliers (Reluplex, Marabou)
+  multipliers, as complete verifiers search for them
 - Results: **a passing proof tree shows that every input in the box meets the claim**
 -/
 

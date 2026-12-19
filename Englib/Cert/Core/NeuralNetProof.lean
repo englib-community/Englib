@@ -13,8 +13,8 @@ public import Englib.Core.NeuralNet.Farkas.Defs
 
 A `relu-proof` certificate claims that every input of a box gives an output `y` of a feed-forward
 ReLU network with `objective · y ≤ bound`. Its proof is a tree of case splits, lemmas and leaves,
-with Farkas multipliers at each leaf and lemma, as produced by search-based verifiers such as
-Reluplex and Marabou (`Englib.Core.NeuralNet.Farkas`). Unlike `relu-bounds`, this can prove any
+with Farkas multipliers at each leaf and lemma, of the shape that search-based verifiers can
+produce (`Englib.Core.NeuralNet.Farkas`). Unlike `relu-bounds`, this can prove any
 property that holds, given enough splits.
 
 ```json
@@ -48,7 +48,7 @@ kind 0 the affine map of layer `ℓ`, output `j` (`z = W x + b`, any sign), 1 `a
 
 ## Tags
 
-certificate, JSON, neural network, ReLU, Reluplex, Marabou, Farkas, proof production
+certificate, JSON, neural network, ReLU, Farkas, proof production
 -/
 
 @[expose] public section

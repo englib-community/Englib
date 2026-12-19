@@ -456,7 +456,7 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     """A ``relu-proof`` certificate: every input in the box ``[input_low, input_high]`` gives an
     output ``y`` with ``objective · y ≤ bound``.
 
-    The proof is found by a search like that of Reluplex and Marabou. With ``lemmas`` set to
+    The proof is found by a search over case splits, as complete verifiers do. With ``lemmas`` set to
     ``"root"`` or ``"all"`` (default ``"none"``), the bounds of the neurons whose sign is unknown
     are first tightened, at the root or at every node: a linear program over the facts gives each
     bound and its multipliers, written as a lemma. That needs fewer splits but, on the networks
