@@ -6,7 +6,7 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.9.0] - 2026-12-18
+## [0.9.0] - 2026-12-19
 
 - Cardiac simulation verification and validation, four new kinds:
   - `cardiac-bath-convergence`: the bidomain test problems with a bath of the FDA cardiac
@@ -312,6 +312,39 @@ All notable changes to Englib are documented here. The format follows
 - The published cardiac grid studies of Pathmanathan and Gray (2014, Tables II and III) as
   example certificates (`cardiac_published_studies.py`) and tests; the end time `T = 1` of the
   FDA problems is cited from that paper.
+- `paired-comparison`: validation of simulated against measured values at the same sites (an
+  activation or APD map, for example) by the RMS error and Pearson's correlation, as in
+  Pathmanathan and Gray (2018); both decided exactly with the square roots squared out
+  (`Englib.Core.Validation.Paired`). Python `paired_comparison`,
+  `paired_comparison_certificate`; example `cardiac_map_validation.py` (synthetic measurements;
+  a model with its fibres turned is refused).
+- `guccione-uniaxial` (new kind): the uniaxial fibre test of a cardiac mechanics code. An
+  incompressible block of Guccione material is stretched along its fibres, its lateral faces
+  free. `Biomedical.Guccione` proves the closed-form nominal stress
+  `λ C e^Q (b_f E₁₁ − b_t E₂₂/λ³) + λ T_a` (`nominal_eq`), and the checker compares the code's
+  stresses with it. The example shows the error of a quasi-incompressible penalty that is too
+  soft.
+- `guccione-stress`: optional `activeTension`, the active stress `T_a f fᵀ` of Land et al.
+  (2015, Eq. (2.13)).
+- Python: `guccione_uniaxial_stress`, `guccione_uniaxial_certificate`; `guccione_stress` and
+  `guccione_stress_certificate` take an active tension.
+- Slides "Englib for research simulation" (`docs/slides/research-vv.tex` and its text version):
+  four new frames on cardiac V&V. They cover the bidomain with bath, the Guccione law
+  (material routine and uniaxial test), quantities of interest read off traces, and the FDA
+  2023 risk-informed credibility framework. Every output shown is the checker's.
+- `cohort-convergence` (new kind): a mesh study repeated over a cohort, after Galappaththige et
+  al. (2022). Every case's error against its finest mesh, absolute or by the scaled infinity
+  norm of a signal, must be within the bound on the chosen mesh, with an optional bound on the
+  coefficient of variation (decided exactly, `Englib.Core.Verification.Cohort`). The report
+  shows when a single-case study would have accepted a mesh the cohort does not. Python
+  `cohort_convergence_certificate`, `cohort_errors`; example `cardiac_cohort_mesh_study.py`.
+- `niederer-benchmark` (new kind): the N-version cardiac electrophysiology benchmark of Niederer
+  et al. (2011). `Biomedical.NiedererBenchmark` states its set-up (Table 3) and proves the
+  monodomain conductivities `527/3950` and `114/6475` S/m and the `√458 ≈ 21.4` mm line from P1
+  to P8. The checker compares a code's set-up with Table 3, naming the classic slips
+  (intracellular conductivities, χ or C_m per cm), and checks the grid convergence index of the
+  activation time at P8 against the claimed uncertainty. Python
+  `niederer_benchmark_certificate`, `NIEDERER_2011_SETUP`; example `niederer_benchmark.py`.
 
 ## [0.8.0] - 2026-12-14
 
