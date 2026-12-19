@@ -19,6 +19,7 @@
   "optionalDependencies": {
     "@englib/check-linux-x64": "0.0.0",
     "@englib/check-linux-arm64": "0.0.0",
-    "@englib/check-darwin-arm64": "0.0.0"
+    "@englib/check-darwin-arm64": "0.0.0",
+    "@englib/check-win32-x64": "0.0.0"
   }
 }

@@ -3,7 +3,8 @@ name: Native checker
 # Builds the checker (CheckCert.lean) as a native program for each platform (a few MB: its code
 # imports no Mathlib, so only that code is compiled), checks every example certificate with it,
 # and packages it twice: an archive (englib-check-VERSION-PLATFORM.tar.xz)
-# and a Python wheel of the package englib-check (python/checker). For a release tag, the
+# and a Python wheel of the package englib-check (python/checker). On Windows the program is
+# englib-check.exe. For a release tag, the
 # archives go to the GitHub release (a draft if there is none yet) and the wheels to PyPI.
 
 on:
@@ -36,11 +37,26 @@ jobs:
           - platform: macos-arm64
             runner: macos-15
             wheel: macosx_11_0_arm64
+          - platform: windows-x86_64
+            runner: windows-2025
+            wheel: win_amd64
+    defaults:
+      run:
+        shell: bash
+    env:
+      EXE: ${{ startsWith(matrix.platform, 'windows') && 'englib-check.exe' || 'englib-check' }}
     steps:
+      - name: Keep the files as committed (no CRLF on Windows)
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: python3 on Windows too
+        if: runner.os == 'Windows'
+        run: |
+          py="$(command -v python)"
+          cp "$py" "$(dirname "$py")/python3.exe"
 
       - name: The versions are the release's
         if: startsWith(github.ref, 'refs/tags/v')
@@ -52,18 +68,32 @@ jobs:
 
       - name: Build the checker
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
-          export PATH="$HOME/.elan/bin:$PATH"
+          if [ "$RUNNER_OS" = Windows ]; then
+            curl -sSfL -o "$RUNNER_TEMP/elan-init.ps1" \
+              https://raw.githubusercontent.com/leanprover/elan/master/elan-init.ps1
+            powershell -ExecutionPolicy Bypass -File "$RUNNER_TEMP/elan-init.ps1" \
+              -NoPrompt 1 -DefaultToolchain none
+            export PATH="$USERPROFILE/.elan/bin:$PATH"
+          else
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain none
+            export PATH="$HOME/.elan/bin:$PATH"
+          fi
           # macOS's linker calls `--gc-sections` (lakefile.toml) `-dead_strip`.
           if [ "$RUNNER_OS" = macOS ]; then
             sed -i '' 's/"-Wl,--gc-sections"/"-Wl,-dead_strip"/' lakefile.toml
           fi
           lake build englib-check
           mkdir -p out
-          cp .lake/build/bin/englib-check out/englib-check
-          strip out/englib-check
-          ls -l .lake/build/bin/englib-check out/englib-check
+          cp ".lake/build/bin/$EXE" "out/$EXE"
+          if command -v strip > /dev/null; then strip "out/$EXE"; fi
+          ls -l ".lake/build/bin/$EXE" "out/$EXE"
+
+      - name: Runs without Lean (only Windows' own libraries on the PATH)
+        if: runner.os == 'Windows'
+        run: |
+          PATH="/c/Windows/System32:/c/Windows" "out/$EXE" \
+            examples/certificates/valid_triangle.json
 
       - name: Runs on old Linux systems (glibc symbols up to 2.17)
         if: startsWith(matrix.platform, 'linux')
@@ -75,14 +105,14 @@ jobs:
       - name: Check every example certificate
         run: |
           set -u
-          out/englib-check examples/certificates/valid_*.json > "$RUNNER_TEMP/valid.txt" ||
+          "out/$EXE" examples/certificates/valid_*.json > "$RUNNER_TEMP/valid.txt" ||
             { grep -v '^OK' "$RUNNER_TEMP/valid.txt" | head -40; exit 1; }
           tail -2 "$RUNNER_TEMP/valid.txt"
-          out/englib-check --json examples/certificates/invalid_*.json \
+          "out/$EXE" --json examples/certificates/invalid_*.json \
             > "$RUNNER_TEMP/invalid.jsonl" || true
           python3 - "$RUNNER_TEMP/invalid.jsonl" "$(ls examples/certificates/invalid_*.json | wc -l)" <<'END'
           import json, sys
-          rows = [json.loads(l) for l in open(sys.argv[1])]
+          rows = [json.loads(l) for l in open(sys.argv[1], encoding="utf-8")]
           accepted = [r["file"] for r in rows if r["ok"]]
           print(len(rows), "invalid certificates, accepted:", accepted)
           assert len(rows) == int(sys.argv[2]) and not accepted
@@ -93,16 +123,28 @@ jobs:
           v=$(python3 -c "import tomllib; print(tomllib.load(open('python/checker/pyproject.toml','rb'))['project']['version'])")
           name="englib-check-$v-${{ matrix.platform }}"
           mkdir -p "dist/$name"
-          cp out/englib-check LICENSE NOTICE DISCLAIMER.md "dist/$name/"
-          tar -C dist -cJf "dist/$name.tar.xz" "$name"
+          cp "out/$EXE" LICENSE NOTICE DISCLAIMER.md "dist/$name/"
+          # Python's tarfile and hashlib, the same on every runner (Windows has no xz or shasum).
+          python3 - "$name" <<'END'
+          import hashlib, sys, tarfile
+          name = sys.argv[1]
+          with tarfile.open(f"dist/{name}.tar.xz", "w:xz") as tar:
+              def mode(t):
+                  run = t.isdir() or t.name.split("/")[-1].startswith("englib-check")
+                  t.mode = 0o755 if run else 0o644
+                  return t
+              tar.add(f"dist/{name}", arcname=name, filter=mode)
+          digest = hashlib.sha256(open(f"dist/{name}.tar.xz", "rb").read()).hexdigest()
+          with open(f"dist/{name}.tar.xz.sha256", "w", newline="\n") as f:
+              f.write(f"{digest}  {name}.tar.xz\n")
+          END
           rm -r "dist/$name"
-          (cd dist && shasum -a 256 "$name.tar.xz" > "$name.tar.xz.sha256")
           ls -l dist
 
       - name: Wheel
         run: |
           mkdir -p python/checker/englib_check/bin
-          cp out/englib-check python/checker/englib_check/bin/
+          cp "out/$EXE" python/checker/englib_check/bin/
           cp LICENSE NOTICE python/checker/
           python3 -m pip install --quiet build twine
           python3 -m build --wheel python/checker --outdir dist \
@@ -114,10 +156,12 @@ jobs:
       - name: Install the wheel with englib-cert and check from Python
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet dist/*.whl ./python
+          venv="$RUNNER_TEMP/venv/bin"
+          if [ "$RUNNER_OS" = Windows ]; then venv="$RUNNER_TEMP/venv/Scripts"; fi
+          "$venv/python" -m pip install --quiet dist/*.whl ./python
           cd "$RUNNER_TEMP"
-          "$RUNNER_TEMP/venv/bin/englib-check" --json "$GITHUB_WORKSPACE/examples/certificates/valid_triangle.json"
-          "$RUNNER_TEMP/venv/bin/python" - <<'END'
+          "$venv/englib-check" --json "$GITHUB_WORKSPACE/examples/certificates/valid_triangle.json"
+          "$venv/python" - <<'END'
           from fractions import Fraction as F
           from englib_cert import cash_flow_certificate, check
           import englib_check

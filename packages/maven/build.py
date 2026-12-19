@@ -6,9 +6,9 @@
 Writes, in OUT/repo, the Maven layout of io.github.englib-community:
   * englib-cert: the helper examples/java/englib/Englib.java (package `englib`);
   * englib-check: packages/maven/check (class `englib.check.EnglibCheck`), and one jar per
-    platform as its classifiers linux-x86_64, linux-aarch64, macos-arm64, each holding the
-    program of the release (checked against the archive's SHA-256 by packages/stage.py) with the
-    program's own SHA-256, which EnglibCheck checks again when it copies the program out.
+    platform as its classifiers linux-x86_64, linux-aarch64, macos-arm64, windows-x86_64, each
+    holding the program of the release (checked against the archive's SHA-256 by packages/stage.py)
+    with the program's own SHA-256, which EnglibCheck checks again when it copies the program out.
 Each artifact has its POM, sources and javadoc jars, and .md5 and .sha1 files; with --sign, a
 .asc signature by gpg's default key (passphrase in GPG_PASSPHRASE). OUT/bundle.zip is the
 bundle for the Central Portal's upload API. Needs a JDK (17 or later). Used by maven.yml.
@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent))
-from stage import PLATFORMS, extract, sha256  # noqa: E402
+from stage import available, extract, sha256  # noqa: E402
 
 GROUP = "io.github.englib-community"
 REPOSITORY = "https://github.com/englib-community/Englib"
@@ -150,7 +150,7 @@ def main() -> None:
             for suffix in ("", "-sources", "-javadoc"):
                 shutil.move(work / f"{artifact}{suffix}.jar",
                             folder / f"{artifact}-{v}{suffix}.jar")
-        for platform, *_ in PLATFORMS:
+        for platform, *_ in available(args.archives, v):
             tree = work / f"platform-{platform}"
             exe = extract(args.archives, v, platform, tree / "englib" / "check" / platform /
                           "englib-check")
@@ -164,7 +164,7 @@ def main() -> None:
     (check_dir / f"englib-check-{v}.pom").write_text(pom(
         "englib-check", v, "Englib checker",
         "The Englib certificate checker (Lean 4), compiled: add the classifier of your platform "
-        "(linux-x86_64, linux-aarch64, macos-arm64)."))
+        "(linux-x86_64, linux-aarch64, macos-arm64, windows-x86_64)."))
     for folder in (cert_dir, check_dir):
         finish(folder, args.sign)
     bundle = args.out / "bundle.zip"

@@ -25,3 +25,6 @@ englib-check-linux-aarch64 = { version = "=0.0.0", path = "../englib-check-linux
 
 [target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
 englib-check-macos-arm64 = { version = "=0.0.0", path = "../englib-check-macos-arm64" }
+
+[target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
+englib-check-windows-x86_64 = { version = "=0.0.0", path = "../englib-check-windows-x86_64" }

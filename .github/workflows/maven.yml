@@ -23,6 +23,10 @@ on:
         description: "Upload to Maven Central (otherwise build and test only)"
         type: boolean
         default: false
+      checker_run:
+        description: "Take the programs from this run of checker.yml, not from the release (tests)"
+        required: false
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -46,8 +50,27 @@ jobs:
             runner: ubuntu-24.04-arm
           - platform: macos-arm64
             runner: macos-15
+          - platform: windows-x86_64
+            runner: windows-2025
+    # A push tests with the latest release, which may predate the Windows program.
+    continue-on-error: ${{ github.event_name == 'push' && matrix.platform == 'windows-x86_64' }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      CHECKER_RUN: ${{ inputs.checker_run }}
+    permissions:
+      contents: read
+      actions: read
     steps:
+      - name: Keep the files as committed (no CRLF on Windows)
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
+      - name: python3 on Windows too
+        if: runner.os == 'Windows'
+        run: |
+          py="$(command -v python)"
+          cp "$py" "$(dirname "$py")/python3.exe"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -71,9 +94,10 @@ jobs:
       - name: Check certificates from Java with the jars only
         run: |
           r="$RUNNER_TEMP/maven/repo/io/github/englib-community"
+          sep=":"; if [ "$RUNNER_OS" = Windows ]; then sep=";"; fi
           cp="$r/englib-cert/$VERSION/englib-cert-$VERSION.jar"
-          cp="$cp:$r/englib-check/$VERSION/englib-check-$VERSION.jar"
-          cp="$cp:$r/englib-check/$VERSION/englib-check-$VERSION-${{ matrix.platform }}.jar"
+          cp="$cp$sep$r/englib-check/$VERSION/englib-check-$VERSION.jar"
+          cp="$cp$sep$r/englib-check/$VERSION/englib-check-$VERSION-${{ matrix.platform }}.jar"
           export ENGLIB_CACHE="$RUNNER_TEMP/cache"
           java -cp "$cp" englib.check.EnglibCheck examples/certificates/valid_*.json | tail -1
           cat > "$RUNNER_TEMP/Try.java" <<'END'
@@ -93,7 +117,8 @@ jobs:
           java="$(command -v java)"
           env -u ENGLIB_HOME -u ENGLIB_CHECK -u ENGLIB_IMAGE PATH=/usr/bin:/bin \
             "$java" -cp "$cp" "$RUNNER_TEMP/Try.java"
-          ls -l "$ENGLIB_CACHE"/*/
+          tmp="$(cd "$RUNNER_TEMP" && pwd)"  # /d/a/_temp on Windows, where globs work
+          ls -l "$tmp/cache"/*/
 
   publish:
     name: Upload to Maven Central

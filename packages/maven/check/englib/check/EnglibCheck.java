@@ -1,10 +1,10 @@
 // EnglibCheck.java: the Englib certificate checker, compiled, for Java (17 or later).
 //
-// The program is in one jar per platform, the classifiers linux-x86_64, linux-aarch64 and
-// macos-arm64 of io.github.englib-community:englib-check, each holding the program of the
-// GitHub release of its version with its SHA-256. path() copies the program of this platform
-// out of the class path once, into a cache folder (ENGLIB_CACHE, else the user's cache folder),
-// checks its SHA-256 and returns its path. main() runs it with the command line's arguments.
+// The program is in one jar per platform, the classifiers linux-x86_64, linux-aarch64, macos-arm64
+// and windows-x86_64 of io.github.englib-community:englib-check, each holding the program of the
+// GitHub release of its version with its SHA-256. path() copies the program of this platform out of
+// the class path once, into a cache folder (ENGLIB_CACHE, else the user's cache folder), checks its
+// SHA-256 and returns its path. main() runs it with the command line's arguments.
 
 package englib.check;
 
@@ -25,7 +25,7 @@ public final class EnglibCheck {
 
   /**
    * The platform of this machine as the release archives name it (linux-x86_64, linux-aarch64,
-   * macos-arm64), or null when there is no compiled checker for it.
+   * macos-arm64, windows-x86_64), or null when there is no compiled checker for it.
    *
    * @return the platform, or null
    */
@@ -37,6 +37,7 @@ public final class EnglibCheck {
     if (os.startsWith("linux") && x64) return "linux-x86_64";
     if (os.startsWith("linux") && arm) return "linux-aarch64";
     if (os.startsWith("mac") && arm) return "macos-arm64";
+    if (os.startsWith("windows") && x64) return "windows-x86_64";
     return null;
   }
 
@@ -53,7 +54,7 @@ public final class EnglibCheck {
     if (platform == null) {
       throw new IllegalStateException("englib-check: no compiled checker for "
           + System.getProperty("os.name") + " " + System.getProperty("os.arch")
-          + " (there is one for linux-x86_64, linux-aarch64 and macos-arm64)");
+          + " (there is one for linux-x86_64, linux-aarch64, macos-arm64 and windows-x86_64)");
     }
     String base = "/englib/check/" + platform + "/";
     String expected;
@@ -66,7 +67,8 @@ public final class EnglibCheck {
       expected = new String(in.readAllBytes(), StandardCharsets.US_ASCII).trim().split("\\s+")[0];
     }
     Path dir = cacheFolder().resolve("check-" + expected.substring(0, 16));
-    Path exe = dir.resolve("englib-check");
+    // Windows runs a program only under a name ending in .exe.
+    Path exe = dir.resolve(platform.startsWith("windows") ? "englib-check.exe" : "englib-check");
     if (Files.isRegularFile(exe) && sha256(exe).equals(expected)) {
       makeExecutable(exe);
       return exe;
@@ -112,12 +114,17 @@ public final class EnglibCheck {
     }
   }
 
-  /** ENGLIB_CACHE, else XDG_CACHE_HOME/englib, else the usual cache folder of the user. */
+  /**
+   * ENGLIB_CACHE, else XDG_CACHE_HOME/englib, else the usual cache folder of the user
+   * (LOCALAPPDATA on Windows).
+   */
   private static Path cacheFolder() {
     String own = System.getenv("ENGLIB_CACHE");
     if (own != null && !own.isEmpty()) return Path.of(own);
     String xdg = System.getenv("XDG_CACHE_HOME");
     if (xdg != null && !xdg.isEmpty()) return Path.of(xdg, "englib");
+    String local = System.getenv("LOCALAPPDATA");
+    if (local != null && !local.isEmpty()) return Path.of(local, "englib", "cache");
     Path home = Path.of(System.getProperty("user.home"));
     boolean mac = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("mac");
     return mac ? home.resolve("Library/Caches/englib") : home.resolve(".cache/englib");

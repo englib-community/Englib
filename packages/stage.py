@@ -4,13 +4,13 @@
     python3 packages/stage.py --version 0.9.0 --archives DIR --out OUT
 
 DIR holds the archives of the GitHub release, englib-check-VERSION-PLATFORM.tar.xz, with their
-.sha256 files; each archive is checked against its SHA-256 before use. OUT receives
-`npm/<package>/` (ready for `npm pack` or `npm publish`, except `npm/cert`, compiled with tsc
-first) and `cargo/` (a Cargo workspace, ready for `cargo publish`). The package files in
-packages/npm and packages/cargo carry the version 0.0.0, replaced here by the release's; the
-platform packages are written here, one per archive, and the helpers are copied from
-examples/typescript/englib.ts and examples/rust/src/englib.rs. Used by .github/workflows/npm.yml
-and crates.yml.
+.sha256 files (the program is englib-check, or englib-check.exe on Windows); each archive is checked
+against its SHA-256 before use. OUT receives `npm/<package>/` (ready for `npm pack` or `npm
+publish`, except `npm/cert`, compiled with tsc first) and `cargo/` (a Cargo workspace, ready for
+`cargo publish`). The package files in packages/npm and packages/cargo carry the version 0.0.0,
+replaced here by the release's; the platform packages are written here, one per archive, and the
+helpers are copied from examples/typescript/englib.ts and examples/rust/src/englib.rs. Used by
+.github/workflows/npm.yml and crates.yml.
 """
 
 from __future__ import annotations
@@ -35,9 +35,26 @@ PLATFORMS = [
     ("linux-x86_64", "linux-x64", "linux", "x64"),
     ("linux-aarch64", "linux-arm64", "linux", "arm64"),
     ("macos-arm64", "darwin-arm64", "darwin", "arm64"),
+    ("windows-x86_64", "win32-x64", "win32", "x64"),
 ]
 
 PLACEHOLDER = "0.0.0"
+
+
+def program(platform: str) -> str:
+    """The file name of the checker in the archive of a platform (`.exe` on Windows)."""
+    return "englib-check.exe" if platform.startswith("windows") else "englib-check"
+
+
+def available(archives: Path, version: str) -> list[tuple[str, str, str, str]]:
+    """The platforms whose archive is in DIR (a release older than a platform has none)."""
+    out = []
+    for entry in PLATFORMS:
+        if (archives / f"englib-check-{version}-{entry[0]}.tar.xz").is_file():
+            out.append(entry)
+        else:
+            print(f"note: no archive for {entry[0]}, left out")
+    return out
 
 
 def sha256(path: Path) -> str:
@@ -57,7 +74,7 @@ def extract(archives: Path, version: str, platform: str, dest: Path) -> Path:
     if sha256(archive) != expected:
         raise SystemExit(f"{archive.name}: SHA-256 differs from {archive.name}.sha256")
     with tarfile.open(archive) as tar:
-        member = tar.getmember(f"{name}/englib-check")
+        member = tar.getmember(f"{name}/{program(platform)}")
         data = tar.extractfile(member)
         assert data is not None
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -91,9 +108,15 @@ def stage_npm(version: str, archives: Path, out: Path) -> None:
     set_version(cert / "package.json", version)
     (cert / "src").mkdir()
     shutil.copy(ROOT / "examples" / "typescript" / "englib.ts", cert / "src" / "englib.ts")
-    for platform, key, os_, cpu in PLATFORMS:
+    platforms = available(archives, version)
+    deps = json.loads((check / "package.json").read_text())
+    keys = {f"@englib/check-{key}" for _, key, _, _ in platforms}
+    deps["optionalDependencies"] = {k: v for k, v in deps["optionalDependencies"].items()
+                                    if k in keys}
+    (check / "package.json").write_text(json.dumps(deps, indent=2) + "\n")
+    for platform, key, os_, cpu in platforms:
         pkg = out / "npm" / f"check-{key}"
-        extract(archives, version, platform, pkg / "bin" / "englib-check")
+        extract(archives, version, platform, pkg / "bin" / program(platform))
         for f in LEGAL:
             shutil.copy(ROOT / f, pkg / f)
         manifest = {
@@ -142,13 +165,20 @@ def stage_cargo(version: str, archives: Path, out: Path) -> None:
             raise SystemExit(f"examples/rust/src/englib.rs: expected once: {old!r}")
         text = text.replace(old, new)
     (cargo / "englib-cert" / "src" / "englib.rs").write_text(text)
-    wanted = set(re.findall(r'^(englib-check-[\w-]+) =',
-                            (cargo / "englib-check" / "Cargo.toml").read_text(), re.M))
-    for platform, *_ in PLATFORMS:
+    platforms = available(archives, version)
+    toml = cargo / "englib-check" / "Cargo.toml"
+    have = {f"englib-check-{p}" for p, *_ in platforms}
+    sections = re.split(r"(?=^\[)", toml.read_text(), flags=re.M)
+    toml.write_text("".join(
+        s for s in sections
+        if not (m := re.search(r"^(englib-check-[\w-]+) =", s, re.M)) or m.group(1) in have))
+    wanted = set(re.findall(r'^(englib-check-[\w-]+) =', toml.read_text(), re.M))
+    for platform, *_ in platforms:
         name = f"englib-check-{platform}"
         wanted.discard(name)
         crate = cargo / name
-        extract(archives, version, platform, crate / "bin" / "englib-check")
+        exe = program(platform)
+        extract(archives, version, platform, crate / "bin" / exe)
         for f in LEGAL:
             shutil.copy(ROOT / f, crate / f)
         (crate / "src").mkdir()
@@ -156,7 +186,7 @@ def stage_cargo(version: str, archives: Path, out: Path) -> None:
             f"//! The Englib certificate checker compiled for {platform}, from the GitHub release\n"
             f"//! {version}; used through the crate `englib-check`.\n\n"
             "/// The path of the program, in this crate's folder of Cargo's registry.\n"
-            'pub const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/bin/englib-check");\n')
+            f'pub const PATH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/bin/{exe}");\n')
         (crate / "README.md").write_text(
             f"# {name}\n\nThe Englib certificate checker compiled for {platform}, from the "
             f"GitHub release {version}. Use the crate `englib-check`, which depends on the crate "
@@ -168,7 +198,7 @@ def stage_cargo(version: str, archives: Path, out: Path) -> None:
             '(use the crate englib-check)"\n'
             'homepage = "https://englib-community.github.io/Englib/"\n'
             f'repository = "{REPOSITORY}"\nreadme = "README.md"\n'
-            'include = ["src/**", "bin/englib-check", "README.md", "LICENSE", "NOTICE"]\n')
+            f'include = ["src/**", "bin/{exe}", "README.md", "LICENSE", "NOTICE"]\n')
         members.append(name)
     if wanted:
         raise SystemExit(f"englib-check depends on crates with no archive: {sorted(wanted)}")

@@ -1,10 +1,10 @@
 # englib-check
 
 The [Englib](https://englib-community.github.io/Englib/) certificate checker, compiled to a native
-program for your platform: it checks certificates written by any program (exact fractions in
-JSON) against theorems proved in Lean, and needs no Lean, Mathlib or container to run. There is a
-program for Linux (x86_64, aarch64) and macOS (arm64); Cargo downloads only the one for your
-target.
+program for your platform: it checks certificates written by any program (exact fractions in JSON)
+against theorems proved in Lean, and needs no Lean, Mathlib or container to run. There is a program
+for Linux (x86_64, aarch64), macOS (arm64) and Windows (x86_64); Cargo downloads only the one for
+your target.
 
 ```bash
 cargo install englib-check                     # the command, used by the crate englib-cert

@@ -1,9 +1,9 @@
 # @englib/check
 
 The [Englib](https://englib-community.github.io/Englib/) certificate checker, compiled to a native
-program for your platform: it checks certificates written by any program (exact fractions in
-JSON) against theorems proved in Lean, and needs no Lean, Mathlib or container to run. There is a
-program for Linux (x64, arm64) and macOS (arm64); npm installs only the one for your machine.
+program for your platform: it checks certificates written by any program (exact fractions in JSON)
+against theorems proved in Lean, and needs no Lean, Mathlib or container to run. There is a program
+for Linux (x64, arm64), macOS (arm64) and Windows (x64); npm installs only the one for your machine.
 
 ```bash
 npm install @englib/check                   # or @englib/cert, which uses it

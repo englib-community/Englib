@@ -18,6 +18,10 @@ on:
         description: "Publish on npm (otherwise build and test only)"
         type: boolean
         default: false
+      checker_run:
+        description: "Take the programs from this run of checker.yml, not from the release (tests)"
+        required: false
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,8 +45,26 @@ jobs:
             runner: ubuntu-24.04-arm
           - platform: darwin-arm64
             runner: macos-15
+          - platform: win32-x64
+            runner: windows-2025
+    defaults:
+      run:
+        shell: bash
+    env:
+      CHECKER_RUN: ${{ inputs.checker_run }}
+      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: read
+      actions: read
     steps:
+      - name: Keep the files as committed (no CRLF on Windows)
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
+      - name: python3 on Windows too
+        if: runner.os == 'Windows'
+        run: |
+          py="$(command -v python)"
+          cp "$py" "$(dirname "$py")/python3.exe"
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -65,18 +87,20 @@ jobs:
 
       - name: Pack
         run: |
+          tmp="$(cd "$RUNNER_TEMP" && pwd)"  # D:\a\_temp as /d/a/_temp on Windows: globs, PATH, tar
           mkdir -p "$RUNNER_TEMP/packs"
-          for d in "$RUNNER_TEMP"/stage/npm/*/; do
+          for d in "$tmp"/stage/npm/*/; do
             (cd "$d" && npm pack --silent --pack-destination "$RUNNER_TEMP/packs" > /dev/null)
           done
           ls -l "$RUNNER_TEMP/packs"
 
       - name: Install as npm would (this platform's package only) and check certificates
         run: |
-          t="$RUNNER_TEMP/try"
+          tmp="$(cd "$RUNNER_TEMP" && pwd)"  # D:\a\_temp as /d/a/_temp on Windows: globs, PATH, tar
+          t="$tmp/try"
           for p in cert check "check-${{ matrix.platform }}"; do
             mkdir -p "$t/node_modules/@englib/$p"
-            tar xzf "$RUNNER_TEMP/packs/englib-$p-$VERSION.tgz" \
+            tar xzf "$tmp/packs/englib-$p-$VERSION.tgz" \
               -C "$t/node_modules/@englib/$p" --strip-components 1
           done
           cat > "$t/try.mjs" <<'END'
@@ -90,9 +114,10 @@ jobs:
           # Only node and the system on the PATH: the program must come from @englib/check.
           node="$(command -v node)"
           env -u ENGLIB_HOME -u ENGLIB_CHECK -u ENGLIB_IMAGE PATH=/usr/bin:/bin "$node" try.mjs
+          ws="$(cd "$GITHUB_WORKSPACE" && pwd)"  # a Unix-style path, which globs on Windows too
           node node_modules/@englib/check/bin/englib-check.js \
-            "$GITHUB_WORKSPACE"/examples/certificates/valid_*.json | tail -1
-          for t in "$RUNNER_TEMP"/packs/*.tgz; do npm publish --dry-run "$t" 2>&1 | tail -2; done
+            "$ws"/examples/certificates/valid_*.json | tail -1
+          for t in "$tmp"/packs/*.tgz; do npm publish --dry-run "$t" 2>&1 | tail -2; done
 
       - uses: actions/upload-artifact@v7
         if: matrix.platform == 'linux-x64'
@@ -126,7 +151,8 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
-          for p in check-linux-x64 check-linux-arm64 check-darwin-arm64 check cert; do
+          for p in check-linux-x64 check-linux-arm64 check-darwin-arm64 check-win32-x64 check \
+                   cert; do
             if npm view "@englib/$p@$v" version > /dev/null 2>&1; then
               echo "@englib/$p@$v is already on npm"
               continue

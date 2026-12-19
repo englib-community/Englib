@@ -18,6 +18,10 @@ on:
         description: "Publish on crates.io (otherwise build and test only)"
         type: boolean
         default: false
+      checker_run:
+        description: "Take the programs from this run of checker.yml, not from the release (tests)"
+        required: false
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,9 +45,27 @@ jobs:
             runner: ubuntu-24.04-arm
           - platform: macos-arm64
             runner: macos-15
+          - platform: windows-x86_64
+            runner: windows-2025
+    defaults:
+      run:
+        shell: bash
+    env:
+      CHECKER_RUN: ${{ inputs.checker_run }}
+      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: read
+      actions: read
     steps:
+      - name: Keep the files as committed (no CRLF on Windows)
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+      - name: python3 on Windows too
+        if: runner.os == 'Windows'
+        run: |
+          py="$(command -v python)"
+          cp "$py" "$(dirname "$py")/python3.exe"
 
       - name: The release's archives, staged as crates
         run: |
@@ -60,9 +82,10 @@ jobs:
 
       - name: Install the command and check certificates from Rust
         run: |
+          tmp="$(cd "$RUNNER_TEMP" && pwd)"  # D:\a\_temp as /d/a/_temp on Windows: globs, PATH, tar
           stage="$RUNNER_TEMP/stage/cargo"
           cargo install --quiet --path "$stage/englib-check" --root "$RUNNER_TEMP/cargo"
-          export PATH="$RUNNER_TEMP/cargo/bin:$PATH"
+          export PATH="$tmp/cargo/bin:$PATH"
           unset ENGLIB_HOME ENGLIB_CHECK ENGLIB_IMAGE
           englib-check examples/certificates/valid_*.json | tail -1
           t="$RUNNER_TEMP/try"
@@ -73,8 +96,8 @@ jobs:
           version = "0.1.0"
           edition = "2021"
           [dependencies]
-          englib-cert = { path = "$stage/englib-cert" }
-          englib-check = { path = "$stage/englib-check" }
+          englib-cert = { path = '$stage/englib-cert' }
+          englib-check = { path = '$stage/englib-check' }
           END
           cat > "$t/src/main.rs" <<'END'
           use englib_cert::{check, json, q};
@@ -124,7 +147,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN || steps.auth.outputs.token }}
         run: |
           for c in englib-check-linux-x86_64 englib-check-linux-aarch64 englib-check-macos-arm64 \
-                   englib-check englib-cert; do
+                   englib-check-windows-x86_64 englib-check englib-cert; do
             if curl -sf -A "englib-release (github.com/englib-community/Englib)" \
                  "https://crates.io/api/v1/crates/$c/$VERSION" > /dev/null; then
               echo "$c $VERSION is already on crates.io"
