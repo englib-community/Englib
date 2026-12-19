@@ -69,8 +69,10 @@ jobs:
       - name: python3 on Windows too
         if: runner.os == 'Windows'
         run: |
-          py="$(command -v python)"
-          cp "$py" "$(dirname "$py")/python3.exe"
+          if ! command -v python3 > /dev/null; then
+            py="$(command -v python)"
+            cp "$py" "$(dirname "$py")/python3.exe"
+          fi
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -90,6 +92,14 @@ jobs:
           python3 packages/maven/build.py --version "$v" --archives "$RUNNER_TEMP/archives" \
             --out "$RUNNER_TEMP/maven"
           find "$RUNNER_TEMP/maven/repo" -type f -name '*.jar' -exec ls -l {} +
+
+      - name: The example certificates of the release (its program knows their kinds)
+        if: inputs.checker_run == ''
+        run: |
+          git fetch -q --depth 1 origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+          git rm -rq examples/certificates
+          git checkout -q "v$VERSION" -- examples/certificates
+          ls examples/certificates | wc -l
 
       - name: Check certificates from Java with the jars only
         run: |

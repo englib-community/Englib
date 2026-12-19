@@ -55,8 +55,10 @@ jobs:
       - name: python3 on Windows too
         if: runner.os == 'Windows'
         run: |
-          py="$(command -v python)"
-          cp "$py" "$(dirname "$py")/python3.exe"
+          if ! command -v python3 > /dev/null; then
+            py="$(command -v python)"
+            cp "$py" "$(dirname "$py")/python3.exe"
+          fi
 
       - name: The versions are the release's
         if: startsWith(github.ref, 'refs/tags/v')
