@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/relu-proof.schema.json",
+  "title": "Englib relu-proof certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "layers",
+    "inputLow",
+    "inputHigh",
+    "objective",
+    "bound",
+    "nodes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "relu-proof"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Affine layers, input first; ReLU between them, none after the last.",
+      "items": {
+        "type": "object",
+        "required": [
+          "weights",
+          "bias"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "weights": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/rat"
+              }
+            },
+            "description": "One row per output."
+          },
+          "bias": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      }
+    },
+    "inputLow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Lower ends of the input box."
+    },
+    "inputHigh": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Upper ends of the input box."
+    },
+    "objective": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "Weights c of the outputs in the claim c · y ≤ bound."
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The bound d of the claim c · y ≤ d."
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The proof tree in preorder: a split is followed by its inactive case (z ≤ 0), then its active case (z ≥ 0).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "split": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "A case split on [layer, neuron] (a hidden neuron)."
+          },
+          "leaf": {
+            "type": "array",
+            "description": "Farkas multipliers of the facts that hold at this leaf.",
+            "items": {
+              "type": "object",
+              "required": [
+                "fact",
+                "m"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "fact": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign)."
+                },
+                "m": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "split"
+            ]
+          },
+          {
+            "required": [
+              "leaf"
+            ]
+          }
+        ]
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

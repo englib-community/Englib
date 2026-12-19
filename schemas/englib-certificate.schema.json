@@ -314,6 +314,7 @@
         "recycling-cap",
         "regen-energy",
         "relu-bounds",
+        "relu-proof",
         "remediation",
         "repetition-code",
         "requirements",
@@ -5027,6 +5028,21 @@
       },
       "then": {
         "$ref": "relu-bounds.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "relu-proof"
+          }
+        }
+      },
+      "then": {
+        "$ref": "relu-proof.schema.json"
       }
     },
     {

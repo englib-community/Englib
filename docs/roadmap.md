@@ -281,6 +281,14 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     the error only up to constants that depend on the mesh);
   - time-dependent heat conduction and coupled hydro-mechanics (space and time errors) once the
     steady problems are done.
+- **Neural network verification.** `relu-bounds` (interval propagation, sound but loose) and
+  `relu-proof` (case splits on neurons with Farkas multipliers at the leaves, the proofs of
+  Reluplex and Marabou after Isac, Barrett, Zhang and Katz, FMCAD 2022; done). Next:
+  - lemmas (bounds learned and proved once, then used in the rest of the tree), as in the
+    proofs Marabou writes, so that deep networks need fewer splits;
+  - a reader for Marabou's proof files, if their format is stable enough;
+  - other activations that are piecewise linear (leaky ReLU, max pooling) and properties with
+    several linear constraints on the input (polytopes, not only boxes).
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

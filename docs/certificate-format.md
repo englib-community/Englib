@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 413 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 414 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -59,6 +59,7 @@ The 413 kinds, by the field of the module that checks them. Each page gives the 
 | `"polygon-section"` | the exact area, centroid and second moments (and section moduli) of a cross-section bounded by polygons, with holes; the rings are simple, apart, and the holes inside | [Cross-section certificates](kinds/polygon-section.md) |
 | `"potential-network"` | the potentials and flows of a network (electric, thermal, groundwater) found by a solver are within limits | [Potential network certificates](kinds/potential-network.md) |
 | `"relu-bounds"` | every input in a box gives outputs of a feed-forward ReLU network within the claimed bounds | [Neural networks: output bounds over a box of inputs](kinds/relu-bounds.md) |
+| `"relu-proof"` | every input in a box gives an output `y` of a feed-forward ReLU network with `objective · y ≤ bound`, proved by case splits on neurons and Farkas multipliers | [Neural networks: a property proved by case splits on neurons](kinds/relu-proof.md) |
 | `"risk-informed-credibility"` | a credibility plan or assessment is consistent with its model risk: the risk follows from the grades, every level below the commensurate one has a rationale, and every assessed level reaches its goal | [Risk-informed credibility (FDA 2023 guidance)](kinds/risk-informed-credibility.md) |
 | `"robust"` | a design formula stays within limits for every value of its inputs in their ranges | [Robust check certificates](kinds/robust.md) |
 | `"root"` | an equation has a solution in a given range, for every value of the other inputs | [Root certificates](kinds/root.md) |

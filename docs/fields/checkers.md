@@ -306,6 +306,8 @@
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
 | `Cert.Core.NeuralNet.Meaning` | Neural network output bounds certificates: what a verified one means |
 | `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |
+| `Cert.Core.NeuralNetProof.Meaning` | NeuralNetProof: what a verified one means |
+| `Cert.Core.NeuralNetProof` | [`"relu-proof"`](../kinds/relu-proof.md) |
 | `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |
 | `Cert.Core.ODE.Trajectory.Meaning` | Trajectory certificates: what a verified one means |
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |

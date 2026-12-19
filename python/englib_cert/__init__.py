@@ -314,6 +314,7 @@ kind                                   producers
 ``recycling-cap``                      ``recycling_cap_certificate``
 ``regen-energy``                       ``regen_energy_certificate``
 ``relu-bounds``                        ``relu_bounds_certificate``
+``relu-proof``                         ``relu_proof_certificate``
 ``remediation``                        ``remediation_certificate``
 ``repetition-code``                    ``repetition_code_certificate``
 ``requirements``                       ``requirements_certificate``
@@ -1113,6 +1114,7 @@ from .neural_net import (  # noqa: F401
     relu_bounds,
     relu_bounds_certificate,
     relu_eval,
+    relu_proof_certificate,
 )
 from .optimal import (  # noqa: F401
     dare,

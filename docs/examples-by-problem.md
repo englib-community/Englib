@@ -418,6 +418,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
 - Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
+- Does the output of a neural network meet a linear property for every input of a box? [`relu_proof.py`](../examples/python/relu_proof.py)
 - Does the temperature of a heated plate stay below its limit everywhere? [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py)
 - Do the outputs of a neural network stay within bounds for every input in a range? [`surrogate_bounds.py`](../examples/python/surrogate_bounds.py)
 - Is this mesh fine enough? [`tri_angle_torsion.py`](../examples/python/tri_angle_torsion.py)
