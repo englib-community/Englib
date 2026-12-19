@@ -74,6 +74,30 @@ exactly, and checks `lo ≤ E − tol · goal.tol` and `E + tol · goal.tol ≤ 
 `Q(u)` lies in `[lo, hi]` (`Englib/Core/FiniteElement/TriGoal.lean`, `Cert.VerifiedTriGoal.within`).
 It does not prove that the dual problem has a solution.
 
+**A lower bound** (optional `lower`). The energy bound above is an upper bound. `lower` gives a
+test function `w`, one polynomial per triangle, the same on both sides of every shared side and 0
+on the fixed sides, and a claimed `lo`. The checker computes exactly
+`r = Σ ∫ (f w − a ∇uh · ∇w − c uh w)` and `N = Σ ∫ (a |∇w|² + c w²)`, and checks `r > 0` and
+`lo² N ≤ r²`. **What it proves:** for every solution `u`, the energy of the error is at least
+`lo²` (`Englib/Core/FiniteElement/TriLower.lean`, `Cert.VerifiedTriLower.energy_ge`): the weak
+form gives `Σ ∫ (a ∇e · ∇w + c e w) = r` for the error `e`, and the Cauchy–Schwarz inequality
+gives `r² ≤ (energy of e) · N`. A good `w` approximates the error itself; the Python producer
+`tri_lower` takes the correction found with quadratic bubbles on the sides and cubic bubbles in
+the triangles.
+
+**The effectivity of an error estimate** (optional `recovered`, needs `lower`). Finite element
+programs often report a Zienkiewicz–Zhu estimate: a smoothed ("recovered") flux `σ*`,
+continuous across the triangles, and `η*² = Σ ∫ |σ* − a ∇uh|² / a`. It is an estimate, not a
+bound, and can be far too low near a singularity. `recovered` gives `σ*` (`sx`, `sy`, one
+polynomial per triangle; any field is accepted) and a claimed range `effectivity: [lo, hi]` for
+the effectivity index `η* / √E`, where `E` is the energy of the error. The checker computes
+`η*²` exactly and checks `lo · tol ≤ η*` and `η* ≤ hi · lower.lo`. **What it proves:** for every
+solution, `lo² E ≤ η*² ≤ hi² E` (`Cert.VerifiedTriRec.effectivity`). The Python producer
+`tri_recovered` builds `σ*` by superconvergent patch recovery (`method="spr"`, Zienkiewicz and
+Zhu, Int. J. Numer. Meth. Eng. 33, 1992) or by an average weighted by area (`"average"`). With a
+material that changes from triangle to triangle, a continuous `σ*` is a poor choice; the bound
+on its effectivity still holds.
+
 **The stress at a point.** At a sharp inner corner the true stress has no upper limit: it is
 infinite at the corner point. No check can bound it there. An average over a small area near the
 corner is finite, and `goal` bounds it. A real part has a rounded corner (a fillet); bounding its

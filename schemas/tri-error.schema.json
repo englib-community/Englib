@@ -193,6 +193,56 @@
           "$ref": "common.schema.json#/$defs/rat"
         }
       }
+    },
+    "lower": {
+      "type": "object",
+      "required": [
+        "w",
+        "lo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "w": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "lo": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "recovered": {
+      "type": "object",
+      "required": [
+        "sx",
+        "sy",
+        "effectivity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sx": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "sy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/poly2"
+          }
+        },
+        "effectivity": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
     }
   },
   "$defs": {

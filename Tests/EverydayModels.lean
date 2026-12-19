@@ -719,6 +719,18 @@ example : Curve.interp [((0 : ℚ), (0 : ℚ), (0 : ℚ)), (1, 1, 0)] (1 / 2 : �
   M.goalEst (M.withDual (fun _ => [[1]]) (fun _ => []) (fun _ => []) (fun _ => [])
     (fun _ => []) (fun _ => [])) = 1 / 6
 
+-- A lower bound on one triangle with corners (0,0), (1,0), (0,1), all sides fixed, `a = 1`,
+-- load `f = 1` and `u_h = 0`: with the bubble `w = x y (1 − x − y)`, `r = ∫ w = 1/120` and
+-- `N = ∫ |∇w|² = 1/90`, so the energy of the error is at least `r² / N = 1/160`. A `w` that is
+-- not 0 on a fixed side is refused.
+#guard
+  let M : HyperTri.Mesh := ⟨1, fun _ i => ([(0, 0), (1, 0), (0, 1)] : List (ℚ × ℚ))[i]!,
+    fun _ => 1, fun _ => 0, fun _ => [[1]], fun _ => [], fun _ => [], fun _ => [], [],
+    fun _ _ => (0, 0), fun _ _ => 2, fun _ => [], fun _ => []⟩
+  let w : ℕ → List (List ℚ) := fun _ => [[], [0, 1, -1], [0, -1]]
+  M.testOk w && M.lowerRes w == 1 / 120 && M.lowerNorm w == 1 / 90 &&
+    !M.testOk (fun _ => [[1]])
+
 -- A square cut into two triangles: no overlap. The same triangle twice: overlap. A triangle
 -- whose edge side has another triangle's corner in its middle: a hanging corner.
 #guard

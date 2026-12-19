@@ -1137,6 +1137,8 @@ public import Englib.Core.FiniteElement.TriCover
 public import Englib.Core.FiniteElement.TriCover.Defs
 public import Englib.Core.FiniteElement.TriGoal
 public import Englib.Core.FiniteElement.TriGoal.Defs
+public import Englib.Core.FiniteElement.TriLower
+public import Englib.Core.FiniteElement.TriLower.Defs
 public import Englib.Core.FixedPoint
 public import Englib.Core.FixedPoint.Defs
 public import Englib.Core.FlowNetwork

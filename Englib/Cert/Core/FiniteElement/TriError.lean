@@ -7,6 +7,7 @@ module
 
 public import Englib.Core.FiniteElement.TriCover.Defs
 public import Englib.Core.FiniteElement.TriGoal.Defs
+public import Englib.Core.FiniteElement.TriLower.Defs
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Std.Data.HashMap
 
@@ -61,6 +62,10 @@ sums over the triangles are integrals over the region they make up.
 * `Cert.VerifiedTriError.energy_le`: **the energy of the error is at most `tol²`**.
 * `Cert.VerifiedTriError.integral_union`: the triangles do not overlap.
 * `Cert.VerifiedTriGoal.within`: **a quantity of interest lies in `[lo, hi]`** (optional `goal`).
+* `Cert.VerifiedTriLower.energy_ge`: **the energy of the error is at least `lo²`** (optional
+  `lower`).
+* `Cert.VerifiedTriRec.effectivity`: **the effectivity index of an error estimate made from a
+  recovered flux (Zienkiewicz–Zhu) lies in a proved range** (optional `recovered`).
 
 ## Tags
 
@@ -99,6 +104,26 @@ structure TriGoalLit where
   hi : RatLit
   deriving FromJson, ToJson
 
+/-- A test function for a lower bound on the error, and the claimed bound (untrusted). -/
+structure TriLowerLit where
+  /-- The test function `w`, one polynomial per triangle: the same on both sides of each shared
+  side and 0 on the fixed sides. -/
+  w : Array Poly2Lit
+  /-- The claimed lower bound on the energy norm of the error. -/
+  lo : RatLit
+  deriving FromJson, ToJson
+
+/-- A recovered flux, such as the smoothed flux of a Zienkiewicz–Zhu estimate, and the claimed
+range of the effectivity index of its estimate (untrusted). -/
+structure TriRecLit where
+  /-- The recovered flux, part along `x`, one polynomial per triangle. -/
+  sx : Array Poly2Lit
+  /-- The recovered flux, part along `y`, one polynomial per triangle. -/
+  sy : Array Poly2Lit
+  /-- The claimed range `[lo, hi]` of the effectivity index `η* / √E`. -/
+  effectivity : Array RatLit
+  deriving FromJson, ToJson
+
 /-- Raw (untrusted) certificate. -/
 structure TriErrorLit where
   /-- Must be `"tri-error"`. -/
@@ -135,6 +160,10 @@ structure TriErrorLit where
   tol : RatLit
   /-- A quantity of interest and its claimed range (optional). -/
   goal : Option TriGoalLit := none
+  /-- A lower bound on the error (optional). -/
+  lower : Option TriLowerLit := none
+  /-- A recovered flux and the effectivity of its estimate (optional; needs `lower`). -/
+  recovered : Option TriRecLit := none
   deriving FromJson, ToJson
 
 /-- Node index of corner `i` of triangle `k` (0 if missing). -/
@@ -430,6 +459,120 @@ def verifyTriGoal (c : TriErrorLit) : Except String (Option VerifiedTriGoal) := 
   else
     throw "goal: the check failed"
 
+/-- A checked lower bound on the error. -/
+structure VerifiedTriLower where
+  /-- The checked certificate. -/
+  V : VerifiedTriError
+  /-- The test function. -/
+  w : Nat → List (List Rat)
+  /-- The lower bound on the energy norm of the error. -/
+  lo : Rat
+  /-- **Proof**: the bound is not negative. -/
+  lo_nonneg : 0 ≤ lo
+  /-- **Proof**: `w` is a test function. -/
+  test : V.M.testOk w = true
+  /-- **Proof**: the residual, rounded down, is above 0. -/
+  res_pos : 0 < V.M.lowerResPar w
+  /-- **Proof**: `lo² N ≤ r²`, with `N` rounded up and `r` rounded down. -/
+  bound : lo ^ 2 * V.M.lowerNormPar w ≤ V.M.lowerResPar w ^ 2
+
+/-- A checked range for the effectivity index of the estimate of a recovered flux. -/
+structure VerifiedTriRec where
+  /-- The checked lower bound (with the certificate). -/
+  L : VerifiedTriLower
+  /-- The recovered flux, part along `x`. -/
+  rsx : Nat → List (List Rat)
+  /-- The recovered flux, part along `y`. -/
+  rsy : Nat → List (List Rat)
+  /-- Lower end of the effectivity index. -/
+  tlo : Rat
+  /-- Upper end of the effectivity index. -/
+  thi : Rat
+  /-- **Proof**: the lower end is not negative. -/
+  tlo_nonneg : 0 ≤ tlo
+  /-- **Proof**: `tlo² tol² ≤ η*²`, with `η*²` rounded down. -/
+  low : tlo ^ 2 * L.V.tol ^ 2 ≤ L.V.M.recDownPar rsx rsy
+  /-- **Proof**: `η*² ≤ thi² lo²`, with `η*²` rounded up. -/
+  high : (L.V.M.withFlux rsx rsy).eta2Par ≤ thi ^ 2 * L.lo ^ 2
+
+/-- `√q` rounded down to 9 decimals, for messages (`q ≥ 0`). -/
+def triSqrtDown (q : Rat) : Rat := ((Nat.sqrt (q * 10 ^ 18).floor.toNat : Nat) : Rat) / 10 ^ 9
+
+/-- Check that a list holds one polynomial per triangle. -/
+def checkTriPolys (nm : String) (n : Nat) (A : Array Poly2Lit) : Except String Unit := do
+  unless A.size = n do throw s!"{nm}: need {n} polynomials (one per triangle), got {A.size}"
+  for p in A, k in [0:n] do checkPoly2 s!"{nm}[{k}]" p
+
+/-- The first side where a test function fails its checks (for messages). -/
+def testSideError (M : HyperTri.Mesh) (w : Nat → List (List Rat)) : Option (Nat × Nat) := Id.run do
+  for k in [0:M.n] do
+    for i in [0:3] do
+      unless M.testSideOk w k i do return some (k, i)
+  return none
+
+/-- Validate the `lower` of a raw `tri-error` certificate; `none` when it has none. -/
+def verifyTriLower (c : TriErrorLit) : Except String (Option VerifiedTriLower) := do
+  let some l := c.lower | return none
+  let V ← verifyTriError c
+  checkTriPolys "lower.w" V.M.n l.w
+  checkVector "lower.lo" #[l.lo] 1
+  let W := triPolys V.M.n (some l.w)
+  let w := fun k => W.getD k []
+  let lo := l.lo.toRat
+  unless decide (0 ≤ lo) do throw "lower.lo: must be at least 0"
+  unless V.M.testOk w do
+    match testSideError V.M w with
+    | some (k, i) =>
+      throw s!"lower.w: triangle {k}, side {i}: w must be the same on both sides of a shared \
+        side and 0 on a fixed side"
+    | none => throw "lower.w: not a test function"
+  let r := V.M.lowerResPar w
+  let N := V.M.lowerNormPar w
+  unless decide (0 < r) do
+    throw "lower: w proves nothing (Σ ∫ (f w − a ∇uh · ∇w − c uh w) is not above 0); use an \
+      approximation of the error u − uh as w"
+  unless decide (lo ^ 2 * N ≤ r ^ 2) do
+    throw s!"lower: lo is too high: the largest that w proves is about \
+      {showDec (triSqrtDown (r ^ 2 / N)) 9}"
+  if h : 0 ≤ lo ∧ V.M.testOk w = true ∧ 0 < r ∧ lo ^ 2 * N ≤ r ^ 2 then
+    return some ⟨V, w, lo, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+  else
+    throw "lower: the check failed"
+
+/-- Validate the `recovered` of a raw `tri-error` certificate; `none` when it has none. -/
+def verifyTriRec (c : TriErrorLit) : Except String (Option VerifiedTriRec) := do
+  let some rc := c.recovered | return none
+  let some L ← verifyTriLower c
+    | throw "recovered: needs lower (a lower bound on the error) to bound the effectivity"
+  let n := L.V.M.n
+  checkTriPolys "recovered.sx" n rc.sx
+  checkTriPolys "recovered.sy" n rc.sy
+  checkVector "recovered.effectivity" rc.effectivity 2
+  let SX := triPolys n (some rc.sx)
+  let SY := triPolys n (some rc.sy)
+  let rsx := fun k => SX.getD k []
+  let rsy := fun k => SY.getD k []
+  let tlo := (rc.effectivity.getD 0 ⟨0, 1⟩).toRat
+  let thi := (rc.effectivity.getD 1 ⟨0, 1⟩).toRat
+  unless decide (0 ≤ tlo) do throw "recovered.effectivity: the lower end must be at least 0"
+  let down := L.V.M.recDownPar rsx rsy
+  let up := (L.V.M.withFlux rsx rsy).eta2Par
+  let tol := L.V.tol
+  unless decide (tlo ^ 2 * tol ^ 2 ≤ down) do
+    throw s!"recovered.effectivity: the lower end is too high: the estimate is about \
+      {showDec (triSqrtDown down) 9} and the error may be as large as tol = {showDecUp tol 9}, \
+      so the largest lower end that can be proved is about \
+      {showDec (triSqrtDown (down / tol ^ 2)) 6}"
+  unless decide (up ≤ thi ^ 2 * L.lo ^ 2) do
+    throw s!"recovered.effectivity: the upper end is too low: the estimate is about \
+      {showDecUp (plateSqrtUp up) 9} and the error may be as small as lower.lo = \
+      {showDec L.lo 9}, so the smallest upper end that can be proved is about \
+      {showDecUp (plateSqrtUp (up / L.lo ^ 2)) 6}"
+  if h : 0 ≤ tlo ∧ tlo ^ 2 * tol ^ 2 ≤ down ∧ up ≤ thi ^ 2 * L.lo ^ 2 then
+    return some ⟨L, rsx, rsy, tlo, thi, h.1, h.2.1, h.2.2⟩
+  else
+    throw "recovered: the check failed"
+
 /-- Parse a JSON string and `verifyTriError` it. -/
 def verifyTriErrorJson (s : String) : Except String VerifiedTriError := do
   let j ← Json.parse s
@@ -452,14 +595,24 @@ def checkTriError : KindCheck := .simple fun contents => do
   let lit ← (Json.parse contents >>= fromJson? (α := TriErrorLit))
   let V ← verifyTriError lit
   let G ← verifyTriGoal lit
+  let L ← verifyTriLower lit
+  let R ← verifyTriRec lit
   let goal := match G with
     | some G => s!"; for every solution, the quantity Σ ∫ (weight · u + weightX · ∂u/∂x + \
         weightY · ∂u/∂y) lies in [{showDec G.lo 9}, {showDecUp G.hi 9}]"
     | none => ""
+  let low := match L with
+    | some L => s!" and at least {showDec L.lo 9}²"
+    | none => ""
+  let rec_ := match R with
+    | some R => s!"; the effectivity index of the estimate of the recovered flux, \
+        √(Σ ∫ |σ* − a ∇u_h|² / a) / √(energy of the error), lies in \
+        [{showDec R.tlo 6}, {showDecUp R.thi 6}]"
+    | none => ""
   pure ("error-bounded",
     s!"  (the energy of the error of every solution, \
-      Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}², \
-      on {V.M.n} triangles{goal}); ",
+      Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²), is at most {showDecUp V.tol 9}²{low}, \
+      on {V.M.n} triangles{goal}{rec_}); ",
     ["the equation -div (a ∇u) + c u = f, its constants, its load and its side conditions \
         are the right model",
       "the region made of the triangles has the right shape (the checker proves that they \

@@ -263,6 +263,24 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      out at first use) the same way (`maven.yml`). Next: C++ (a CMake
      package fetched from the release; vcpkg and Conan later) and Fortran (fpm).
   4. Then, field by field, the models' own computations that the checkers do not use yet.
+- **Finite element error estimators.** Englib proves upper bounds (Prager–Synge: `bar-error`,
+  `plate-error`, `tri-error`, `brick-error`), quantities of interest (`goal`), and, on triangles,
+  a lower bound and a proved range for the effectivity index of a Zienkiewicz–Zhu estimate
+  (`tri-error`, `lower` and `recovered`; done). The estimators of finite element programs (for
+  example Code_Aster's `CALC_ERREUR`, reference manuals R4.10.01 to R4.10.07: ZZ1 and ZZ2
+  recovery, `ERZ1_ELEM`, `ERZ2_ELEM`; explicit residual, `ERME_ELEM`; goal-oriented; constitutive
+  relation error) are estimates, not bounds:
+  Englib's place is to recompute them exactly and bracket their effectivity, never to trust
+  them. Next:
+  - linear elasticity in 2D and 3D: equilibrated stresses and the constitutive relation error
+    (Ladevèze), the vector form of Prager–Synge, so that ZZ estimates of stresses (what
+    structural programs report) get the same proved range; then plates and shells (equilibrated
+    stress resultants);
+  - lower bounds and effectivity on `plate-error` and `brick-error`, and higher-order elements;
+  - an explicit residual estimator recomputed exactly, its constants named and cited (it bounds
+    the error only up to constants that depend on the mesh);
+  - time-dependent heat conduction and coupled hydro-mechanics (space and time errors) once the
+    steady problems are done.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

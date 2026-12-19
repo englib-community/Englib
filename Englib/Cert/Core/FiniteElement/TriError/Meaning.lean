@@ -8,6 +8,7 @@ module
 public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Core.FiniteElement.TriGoal
 public import Englib.Core.FiniteElement.TriCover
+public import Englib.Core.FiniteElement.TriLower
 
 /-!
 # TriError: what a verified one means
@@ -20,6 +21,8 @@ checker runs without it.
 * `Cert.VerifiedTriError.energy_le`.
 * `Cert.VerifiedTriError.integral_union`.
 * `Cert.VerifiedTriGoal.within`.
+* `Cert.VerifiedTriLower.energy_ge`.
+* `Cert.VerifiedTriRec.effectivity`.
 -/
 
 @[expose] public section
@@ -77,5 +80,40 @@ theorem VerifiedTriGoal.within (G : VerifiedTriGoal) (S : HyperTri.Sol G.V.M)
       (G.V.tol : ℝ) * G.tolD ≤ G.hi := by exact_mod_cast hr.2
   rw [abs_le] at h
   constructor <;> linarith [h.1, h.2]
+
+/-- **The energy of the error is at least `lo²`**: for every solution `u` of the model,
+`lo² ≤ Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)`. -/
+theorem VerifiedTriLower.energy_ge (L : VerifiedTriLower) (S : HyperTri.Sol L.V.M) :
+    (L.lo : ℝ) ^ 2 ≤ S.energy := by
+  have hr := L.V.M.lowerResPar_le L.w
+  have hN := L.V.M.lowerNorm_le L.w
+  refine S.lower_le L.V.ok' L.test (lt_of_lt_of_le L.res_pos hr) ?_
+  have h0 := L.res_pos
+  have h1 : L.lo ^ 2 * L.V.M.lowerNorm L.w ≤ L.lo ^ 2 * L.V.M.lowerNormPar L.w :=
+    mul_le_mul_of_nonneg_left hN (sq_nonneg _)
+  have h2 : L.V.M.lowerResPar L.w ^ 2 ≤ L.V.M.lowerRes L.w ^ 2 :=
+    pow_le_pow_left₀ h0.le hr 2
+  exact h1.trans (L.bound.trans h2)
+
+/-- **The effectivity index of the estimate lies in `[tlo, thi]`**: for every solution `u` of the
+model, with `E = Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` and the estimate
+`η*² = Σ ∫ |σ* − a ∇u_h|² / a` of the recovered flux `σ*`,
+`tlo² E ≤ η*² ≤ thi² E`; that is, `tlo ≤ η* / √E ≤ thi` when `E > 0`. -/
+theorem VerifiedTriRec.effectivity (R : VerifiedTriRec) (S : HyperTri.Sol R.L.V.M) :
+    (R.tlo : ℝ) ^ 2 * S.energy ≤ ((R.L.V.M.withFlux R.rsx R.rsy).eta2 : ℝ) ∧
+      ((R.L.V.M.withFlux R.rsx R.rsy).eta2 : ℝ) ≤ (R.thi : ℝ) ^ 2 * S.energy := by
+  have hE := R.L.V.energy_le S
+  have hL := R.L.energy_ge S
+  have hd := R.L.V.M.recDownPar_le R.rsx R.rsy
+  have hu : (R.L.V.M.withFlux R.rsx R.rsy).eta2 ≤ (R.L.V.M.withFlux R.rsx R.rsy).eta2Par :=
+    (R.L.V.M.withFlux R.rsx R.rsy).eta2Par_eq ▸ (R.L.V.M.withFlux R.rsx R.rsy).eta2_le_eta2Up
+  have low : ((R.tlo ^ 2 * R.L.V.tol ^ 2 : ℚ) : ℝ) ≤
+      ((R.L.V.M.withFlux R.rsx R.rsy).eta2 : ℝ) := by exact_mod_cast R.low.trans hd
+  have high : ((R.L.V.M.withFlux R.rsx R.rsy).eta2 : ℝ) ≤ ((R.thi ^ 2 * R.L.lo ^ 2 : ℚ) : ℝ) := by
+    exact_mod_cast hu.trans R.high
+  push_cast at low high
+  constructor
+  · exact (mul_le_mul_of_nonneg_left hE (sq_nonneg _)).trans low
+  · exact high.trans (mul_le_mul_of_nonneg_left hL (sq_nonneg _))
 
 end Englib.Cert

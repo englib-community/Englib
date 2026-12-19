@@ -494,7 +494,7 @@ def knownFields : List (String × List String) := [
   ("traverse", ["corrected", "kind", "legs", "lengths"]),
   ("treatment-train", ["kind", "minRemoval", "removals"]),
   ("tri-error", ["a", "aCells", "c", "cCells", "f", "fCells", "fixed", "g", "goal", "insulated",
-    "kind", "nodes", "sx", "sy", "tol", "triangles", "uh"]),
+    "kind", "lower", "nodes", "recovered", "sx", "sy", "tol", "triangles", "uh"]),
   ("trilateration", ["aEast", "aNorth", "bEast", "bNorth", "cEast", "cNorth", "dA", "dB", "dC",
     "kind", "x", "y"]),
   ("trim-change", ["kind", "levers", "maxChange", "mct", "weights"]),

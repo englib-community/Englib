@@ -28,6 +28,8 @@ __all__ = [
     "tri_fem",
     "tri_goal",
     "tri_grid",
+    "tri_lower",
+    "tri_recovered",
 ]
 
 
@@ -746,3 +748,196 @@ def tri_goal_estimate(cert) -> tuple[Fraction, Fraction]:
     lo = Fraction(cert["goal"]["lo"]["num"], cert["goal"]["lo"]["den"])
     hi = Fraction(cert["goal"]["hi"]["num"], cert["goal"]["hi"]["den"])
     return (lo + hi) / 2, (hi - lo) / 2
+
+
+# ---------------------------------------------------------------------------------------------
+# A lower bound on the error, and the effectivity of a recovered-flux estimate
+# ---------------------------------------------------------------------------------------------
+
+
+def _floor_digits(x: float, digits: int) -> Fraction:
+    """``x`` rounded down to ``digits`` decimals."""
+    return Fraction(math.floor(x * 10 ** digits), 10 ** digits)
+
+
+def _ceil_digits(x: float, digits: int) -> Fraction:
+    """``x`` rounded up to ``digits`` decimals."""
+    return Fraction(math.ceil(x * 10 ** digits), 10 ** digits)
+
+
+def tri_lower(cert, *, digits=12, margin=1e-6) -> dict:
+    """Add a proved **lower** bound on the error to a ``tri-error`` certificate (``lower``).
+
+    The test function ``w`` approximates the error ``u - u_h`` in a richer space: one quadratic
+    bubble on each side that is not fixed (``4 λ_i λ_j``, shared by the two triangles of a side)
+    and one cubic bubble in each triangle (``27 λ_0 λ_1 λ_2``). Its coefficients solve, in
+    floats, ``Σ ∫ (a ∇w · ∇v + c w v) = Σ ∫ (f v - a ∇u_h · ∇v - c u_h v)`` for every bubble
+    ``v`` (a hierarchical error estimate). The checker computes, exactly,
+    ``r = Σ ∫ (f w - a ∇u_h · ∇w - c u_h w)`` and ``N = Σ ∫ (a |∇w|² + c w²)``, and proves that
+    the energy of the error of every solution is at least ``r² / N``. ``lo`` is the square root
+    of that, rounded down with a relative ``margin``. Returns a new certificate."""
+    n_t = len(cert["triangles"])
+    P, A, C, F, corner = _cert_mesh(cert)
+    tris = cert["triangles"]
+    uh = [_from_json(p) for p in cert["uh"]]
+    fixed = {tuple(s) for s in cert.get("fixed", [])}
+    # Degrees of freedom: one per side that is not fixed (shared sides once), one per triangle.
+    by_nodes = {(t[i], t[_nx(i)]): (k, i) for k, t in enumerate(tris) for i in range(3)}
+    side_dof = {}
+    n_dof = 0
+    for k, t in enumerate(tris):
+        for i in range(3):
+            if (k, i) in fixed or (k, i) in side_dof:
+                continue
+            side_dof[(k, i)] = n_dof
+            other = by_nodes.get((t[_nx(i)], t[i]))
+            if other is not None:
+                side_dof[other] = n_dof
+            n_dof += 1
+    inner_dof = list(range(n_dof, n_dof + n_t))
+    n_dof += n_t
+    # The bubbles of each triangle, exactly, with their degrees of freedom.
+    basis = []
+    for k in range(n_t):
+        Q = corner[k]
+        lam = [_barycentric(Q, j) for j in range(3)]
+        loc = [(side_dof[(k, i)], _scale(4, _mul(lam[i], lam[_nx(i)])))
+               for i in range(3) if (k, i) in side_dof]
+        loc.append((inner_dof[k], _scale(27, _mul(_mul(lam[0], lam[1]), lam[2]))))
+        basis.append(loc)
+    K = [[0.0] * n_dof for _ in range(n_dof)]
+    rhs = [0.0] * n_dof
+    for k in range(n_t):
+        pts = _quad_points(*corner[k])
+        ux, uy = _diff(uh[k], 0), _diff(uh[k], 1)
+        grads = [(_diff(b, 0), _diff(b, 1)) for _, b in basis[k]]
+        for r, (dr, br) in enumerate(basis[k]):
+            res = _add(_mul(F[k], br), _add(_scale(A[k], _add(_mul(ux, grads[r][0]),
+                                                                _mul(uy, grads[r][1]))),
+                                            _scale(C[k], _mul(uh[k], br))), -1)
+            rhs[dr] += _int_tri_f(res, pts)
+            for s_, (ds, bs) in enumerate(basis[k]):
+                e = _add(_scale(A[k], _add(_mul(grads[r][0], grads[s_][0]),
+                                           _mul(grads[r][1], grads[s_][1]))),
+                         _scale(C[k], _mul(br, bs)))
+                K[dr][ds] += _int_tri_f(e, pts)
+    coef = _solve(K, rhs)
+    cq = [_grid(v, 10 ** digits) for v in coef]
+    w = []
+    for k in range(n_t):
+        p = {}
+        for d, b in basis[k]:
+            p = _add(p, _scale(cq[d], b))
+        w.append(p)
+    # r and N, exactly, as the checker computes them.
+    r = N = Fraction(0)
+    for k in range(n_t):
+        Q = corner[k]
+        wx, wy = _diff(w[k], 0), _diff(w[k], 1)
+        ux, uy = _diff(uh[k], 0), _diff(uh[k], 1)
+        r += _int_tri(_add(_mul(F[k], w[k]), _add(_scale(A[k], _add(_mul(ux, wx), _mul(uy, wy))),
+                                                  _scale(C[k], _mul(uh[k], w[k]))), -1), *Q)
+        N += _int_tri(_add(_scale(A[k], _add(_mul(wx, wx), _mul(wy, wy))),
+                           _scale(C[k], _mul(w[k], w[k]))), *Q)
+    if r <= 0 or N <= 0:
+        raise ValueError("the bubbles find no error to bound from below (r ≤ 0)")
+    lo = _floor_digits(math.sqrt(float(r * r / N)) * (1 - margin), digits)
+    out = dict(cert)
+    out["lower"] = {"w": [_json(p) for p in w], "lo": _rat(lo)}
+    return out
+
+
+def _recover(cert, method):
+    """A continuous linear flux from the slopes of ``u_h``: its value at each corner, by patch
+    recovery (``"spr"``) or by an average weighted by area (``"average"``)."""
+    P, A, C, F, corner = _cert_mesh(cert)
+    tris = cert["triangles"]
+    uh = [_from_json(p) for p in cert["uh"]]
+    flux, cen, area = [], [], []
+    for k, Q in enumerate(corner):
+        cx = sum(q[0] for q in Q) / 3
+        cy = sum(q[1] for q in Q) / 3
+        cen.append((float(cx), float(cy)))
+        area.append(float(_jq(*Q)) / 2)
+        flux.append((float(A[k] * _value(_diff(uh[k], 0), cx, cy)),
+                     float(A[k] * _value(_diff(uh[k], 1), cx, cy))))
+    patch = {}
+    for k, t in enumerate(tris):
+        for nd in t:
+            patch.setdefault(nd, []).append(k)
+    nodal = {}
+    for nd, ks in patch.items():
+        avg = tuple(sum(area[k] * flux[k][d] for k in ks) / sum(area[k] for k in ks)
+                    for d in range(2))
+        nodal[nd] = avg
+        if method == "average" or len(ks) < 3:
+            continue
+        # Least squares fit of a + b ξ + c η over the patch centroids, in coordinates scaled
+        # to [-1, 1] on the patch (Zienkiewicz, Zhu and Wu 1993), evaluated at the corner.
+        xs = [cen[k][0] for k in ks]
+        ys = [cen[k][1] for k in ks]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        if x1 <= x0 or y1 <= y0:
+            continue
+
+        def sc(x, y):
+            return (-1 + 2 * (x - x0) / (x1 - x0), -1 + 2 * (y - y0) / (y1 - y0))
+        rows = [(1.0, *sc(*cen[k])) for k in ks]
+        M = [[sum(r[i] * r[j] for r in rows) for j in range(3)] for i in range(3)]
+        det = (M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1])
+               - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0])
+               + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]))
+        if abs(det) < 1e-9 * max(1.0, abs(M[0][0])) ** 3:
+            continue
+        xi, eta = sc(float(P[nd][0]), float(P[nd][1]))
+        val = []
+        for d in range(2):
+            b = [sum(r[i] * flux[k][d] for r, k in zip(rows, ks)) for i in range(3)]
+            c = _solve_py([row[:] for row in M], b)
+            val.append(c[0] + c[1] * xi + c[2] * eta)
+        nodal[nd] = tuple(val)
+    return nodal
+
+
+def tri_recovered(cert, *, method="spr", digits=12, margin=1e-6) -> dict:
+    """Add a recovered flux and a proved range for the effectivity index of its estimate
+    (``recovered``) to a ``tri-error`` certificate that has a ``lower`` bound (``tri_lower``).
+
+    The recovered flux ``σ*`` is continuous and linear on each triangle, with its values at the
+    corners taken from the slopes ``a ∇u_h`` around each corner: by superconvergent patch recovery
+    (``method="spr"``: a least squares plane through the values at the centroids of the
+    triangles around the corner, as in Zienkiewicz and Zhu 1992), or by their average weighted by
+    area (``"average"``). Its estimate ``η*² = Σ ∫ |σ* - a ∇u_h|² / a`` is what a
+    Zienkiewicz–Zhu error estimator reports; it is not a bound. With the proved
+    ``lo² ≤ E ≤ tol²``, the effectivity index ``η* / √E`` lies in ``[η* / tol, η* / lo]``, which
+    the checker proves. The ends are rounded outwards with a relative ``margin``. Returns a new
+    certificate."""
+    if "lower" not in cert:
+        raise ValueError("the certificate needs a lower bound first (tri_lower)")
+    if method not in ("spr", "average"):
+        raise ValueError(f"unknown method {method!r}: use 'spr' or 'average'")
+    P, A, C, F, corner = _cert_mesh(cert)
+    tris = cert["triangles"]
+    uh = [_from_json(p) for p in cert["uh"]]
+    nodal = _recover(cert, method)
+    nodal = {nd: tuple(_grid(v, 10 ** digits) for v in vals) for nd, vals in nodal.items()}
+    sx, sy = [], []
+    for k, t in enumerate(tris):
+        Q = corner[k]
+        lam = [_barycentric(Q, j) for j in range(3)]
+        px, py = {}, {}
+        for j, nd in enumerate(t):
+            px = _add(px, _scale(nodal[nd][0], lam[j]))
+            py = _add(py, _scale(nodal[nd][1], lam[j]))
+        sx.append(px)
+        sy.append(py)
+    est = tri_eta2(A, corner, uh, list(zip(sx, sy)))
+    tol = Fraction(cert["tol"]["num"], cert["tol"]["den"])
+    lo = Fraction(cert["lower"]["lo"]["num"], cert["lower"]["lo"]["den"])
+    eta = math.sqrt(float(est))
+    t_lo = _floor_digits(eta / float(tol) * (1 - margin), 6)
+    t_hi = _ceil_digits(eta / float(lo) * (1 + margin), 6)
+    out = dict(cert)
+    out["recovered"] = {"sx": [_json(p) for p in sx], "sy": [_json(p) for p in sy],
+                        "effectivity": [_rat(t_lo), _rat(t_hi)]}
+    return out

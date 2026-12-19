@@ -1330,6 +1330,8 @@ from .tri import (  # noqa: F401
     tri_fem,
     tri_goal,
     tri_grid,
+    tri_lower,
+    tri_recovered,
 )
 from .uncertainty import (  # noqa: F401
     measurement_uncertainty_certificate,
