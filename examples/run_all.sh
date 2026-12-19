@@ -76,6 +76,12 @@ if ! skip python && command -v python3 >/dev/null; then
   (cd "$HERE/python" && python3 surrogate_bounds.py >/dev/null) && record python-surrogate-bounds PASS || record python-surrogate-bounds FAIL
   (cd "$HERE/python" && python3 cardiac_verification.py >/dev/null) && record python-cardiac PASS || record python-cardiac FAIL
   (cd "$HERE/python" && python3 cardiac_published_studies.py >/dev/null) && record python-cardiac-published PASS || record python-cardiac-published FAIL
+  (cd "$HERE/python" && python3 cardiac_bath_verification.py >/dev/null) && record python-cardiac-bath PASS || record python-cardiac-bath FAIL
+  (cd "$HERE/python" && python3 cardiac_activation.py >/dev/null) && record python-cardiac-activation PASS || record python-cardiac-activation FAIL
+  (cd "$HERE/python" && python3 cardiac_map_validation.py >/dev/null) && record python-cardiac-map PASS || record python-cardiac-map FAIL
+  (cd "$HERE/python" && python3 guccione_material_test.py >/dev/null) && record python-guccione PASS || record python-guccione FAIL
+  (cd "$HERE/python" && python3 guccione_uniaxial_test.py >/dev/null) && record python-guccione-uniaxial PASS || record python-guccione-uniaxial FAIL
+  (cd "$HERE/python" && python3 cardiac_credibility_plan.py >/dev/null) && record python-cardiac-credibility PASS || record python-cardiac-credibility FAIL
   (cd "$HERE/python" && python3 validation_comparison.py >/dev/null) && record python-validation-comparison PASS || record python-validation-comparison FAIL
   (cd "$HERE/python" && python3 equilibrium.py >/dev/null) && record python-equilibrium PASS || record python-equilibrium FAIL
   (cd "$HERE/python" && python3 digital_controller.py >/dev/null) && record python-digital_controller PASS || record python-digital_controller FAIL

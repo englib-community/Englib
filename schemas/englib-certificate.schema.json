@@ -271,6 +271,7 @@
         "oxygen-sag",
         "packed-bed",
         "packing-density",
+        "paired-comparison",
         "parcel-area",
         "particle-diffusion",
         "passage-time",
@@ -4379,6 +4380,21 @@
       },
       "then": {
         "$ref": "packing-density.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "paired-comparison"
+          }
+        }
+      },
+      "then": {
+        "$ref": "paired-comparison.schema.json"
       }
     },
     {

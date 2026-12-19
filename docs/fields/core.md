@@ -88,6 +88,7 @@
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Validation.AreaMetric` | area validation metric of Oberkampf and Roy (2010), Eq. (12.52), with p-boxes | **the exact sum is the integral of the area between the distributions** |
 | `Core.Validation.Comparison` | validation comparison error and validation uncertainty (ASME V&V 20-2009 as quoted by Roache 2017; Roache's conservative aggregation and cases 1A and 2*) | **exact decision of `U_val ≤ b`; the model error bound `|δ| ≤ U_val + |E|`** |
+| `Core.Validation.Paired` | paired comparison of simulated and measured values at the same sites (RMS error, Pearson's correlation, bias), as in Pathmanathan and Gray 2018 | **exact decision of `RMS ≤ b` and `r ≥ r_min`, the square roots squared out** |
 | `Core.Validity` | range of validity computed from tests | outside the tests, **no proof** |
 | `Core.Verification.GridConvergence` | Roache's grid convergence index, rule of Oberkampf and Roy (2010), Table 8.1 | **a claimed numerical uncertainty is at least the GCI, checked exactly** |
 | `Core.Verification.Order` | observed order of accuracy from two meshes | **a bound on the observed order is an exact comparison of fractions** |

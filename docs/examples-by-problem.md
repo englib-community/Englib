@@ -285,6 +285,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Are the activation times, APD and conduction velocity read off my traces right? [`cardiac_activation.py`](../examples/python/cardiac_activation.py)
 - Does a bidomain solver with a bath converge to the exact solution at its formal order? [`cardiac_bath_verification.py`](../examples/python/cardiac_bath_verification.py)
 - Is my credibility plan consistent with its model risk? [`cardiac_credibility_plan.py`](../examples/python/cardiac_credibility_plan.py)
+- Does my simulated activation map agree with the measured one? [`cardiac_map_validation.py`](../examples/python/cardiac_map_validation.py)
 - Is the numerical error of a published cardiac result covered by its grid study? [`cardiac_published_studies.py`](../examples/python/cardiac_published_studies.py)
 - Does a cardiac solver converge to the exact solution at its formal order? [`cardiac_verification.py`](../examples/python/cardiac_verification.py)
 - Do my cells grow fast enough, is my sensor bound, are my carriers loaded, can I keep harvesting? [`cell_checks.py`](../examples/python/cell_checks.py)

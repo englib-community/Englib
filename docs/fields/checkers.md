@@ -320,7 +320,7 @@
 | `Cert.Core.Uncertainty.Meaning` | Tolerance certificates: what a verified one means |
 | `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
 | `Cert.Core.Validation.Meaning` | Validation metric certificates: what a verified one means |
-| `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
+| `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"paired-comparison"`](../kinds/paired-comparison.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
 | `Cert.Core.Verification.Meaning` | Code and solution verification certificates: what a verified one means |
 | `Cert.Core.Verification` | [`"order-of-accuracy"`](../kinds/order-of-accuracy.md), [`"grid-convergence"`](../kinds/grid-convergence.md) |
 | `Cert.Core.Water.Balance.Meaning` | Boiler and turbine certificates: what a verified one means |

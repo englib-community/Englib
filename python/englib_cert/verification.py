@@ -33,6 +33,8 @@ __all__ = [
     "grid_convergence_index",
     "nasa_credibility_certificate",
     "observed_order",
+    "paired_comparison",
+    "paired_comparison_certificate",
     "order_of_accuracy_certificate",
     "pcmm_certificate",
     "validation_comparison",
@@ -218,6 +220,54 @@ def validation_comparison_certificate(*, simulation, data, u_num, u_input, u_dat
     cert = {"kind": "validation-comparison", "rule": rule, "simulation": _q(simulation),
             "data": _q(data), "uNum": _q(u_num), "uInput": _q(u_input), "uData": _q(u_data),
             "maxModelError": _q(max_model_error)}
+    if quantity is not None:
+        cert["quantity"] = quantity
+    if units is not None:
+        cert["units"] = units
+    return cert
+
+
+def paired_comparison(simulated: Sequence, measured: Sequence) -> dict:
+    """RMS error, Pearson's correlation and bias (simulated minus measured) of paired values,
+    as floats (the checker recomputes them exactly)."""
+    s = [float(x) for x in simulated]
+    m = [float(x) for x in measured]
+    if len(s) != len(m) or not s:
+        raise ValueError("simulated and measured must be nonempty and of the same length")
+    n = len(s)
+    d = [a - b for a, b in zip(s, m)]
+    ms, mm = sum(s) / n, sum(m) / n
+    cov = sum((a - ms) * (b - mm) for a, b in zip(s, m))
+    vs = sum((a - ms) ** 2 for a in s)
+    vm = sum((b - mm) ** 2 for b in m)
+    r = cov / math.sqrt(vs * vm) if vs > 0 and vm > 0 else float("nan")
+    return {"rms": math.sqrt(sum(x * x for x in d) / n), "pearson": r, "bias": sum(d) / n}
+
+
+def paired_comparison_certificate(*, simulated: Sequence, measured: Sequence,
+                                  max_rms=None, min_correlation=None,
+                                  sites: Sequence[str] | None = None,
+                                  quantity: str | None = None,
+                                  units: str | None = None) -> dict:
+    """A ``paired-comparison`` certificate: simulated and measured values at the same sites, with
+    the claims RMS error <= ``max_rms`` and Pearson's r >= ``min_correlation`` (either or both;
+    the thresholds are the user's). Values are written as exact fractions of what is given
+    (pass ``Fraction`` or decimal strings to avoid binary floats)."""
+    if len(simulated) != len(measured) or not simulated:
+        raise ValueError("simulated and measured must be nonempty and of the same length")
+    if max_rms is None and min_correlation is None:
+        raise ValueError("give max_rms, min_correlation or both")
+    pairs = []
+    for i, (a, b) in enumerate(zip(simulated, measured)):
+        p = {"simulated": _q(a), "measured": _q(b)}
+        if sites is not None:
+            p["site"] = sites[i]
+        pairs.append(p)
+    cert: dict = {"kind": "paired-comparison", "pairs": pairs}
+    if max_rms is not None:
+        cert["maxRms"] = _q(max_rms)
+    if min_correlation is not None:
+        cert["minCorrelation"] = _q(min_correlation)
     if quantity is not None:
         cert["quantity"] = quantity
     if units is not None:

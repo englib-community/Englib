@@ -8,6 +8,7 @@ module
 public import Englib.Cert.Basic
 public import Englib.Core.Validation.AreaMetric.Defs
 public import Englib.Core.Validation.Comparison.Defs
+public import Englib.Core.Validation.Paired.Defs
 
 /-!
 # Validation metric certificates (JSON)
@@ -34,14 +35,29 @@ estimates the model error) or 2\* (the model error is within the noise of the ex
   "data": {...}, "uNum": {...}, "uInput": {...}, "uData": {...}, "maxModelError": {...} }
 ```
 
+A `paired-comparison` certificate compares simulated and measured values of one quantity at the
+same sites (`Englib.Core.Validation.Paired`: activation times at the sites of a map, for
+example). The claim: the RMS error is at most `maxRms`, Pearson's correlation is at least
+`minCorrelation`, or both; the thresholds are the user's.
+
+```json
+{ "kind": "paired-comparison", "pairs": [ {"simulated": {...}, "measured": {...}}, ... ],
+  "maxRms": {...}, "minCorrelation": {...}, "quantity": "activation time", "units": "ms" }
+```
+
 ## Main definitions
 
+* `Cert.PairedComparisonLit`, `Cert.VerifiedPairedComparison`,
+  `Cert.verifyPairedComparisonJson`.
 * `Cert.AreaMetricLit`, `Cert.VerifiedAreaMetric`, `Cert.verifyAreaMetricJson`.
 * `Cert.ValidationComparisonLit`, `Cert.VerifiedValidationComparison`,
   `Cert.verifyValidationComparisonJson`.
 
 ## Main statements
 
+* `Cert.VerifiedPairedComparison.rms_le`, `Cert.VerifiedPairedComparison.le_pearson`
+  (in `Meaning`): **the RMS error is at most `maxRms` and Pearson's coefficient at least
+  `minCorrelation`**, for the real square roots.
 * `Cert.VerifiedAreaMetric.le`: **the area metric, an integral over the real line, is at most
   `maxArea`** (and `VerifiedAreaMetric.eq` gives its exact value).
 * `Cert.VerifiedValidationComparison.bound`: **`U_val + |E| ≤ maxModelError`**, with the real
@@ -50,7 +66,8 @@ estimates the model error) or 2\* (the model error is within the noise of the ex
 
 ## Tags
 
-certificate, JSON, validation metric, area metric, probability box, ASME V&V 20
+certificate, JSON, validation metric, area metric, probability box, ASME V&V 20, RMS error,
+correlation
 -/
 
 @[expose] public section
@@ -265,6 +282,125 @@ def verifyValidationComparisonJson (s : String) :
   let cert ← fromJson? (α := ValidationComparisonLit) j
   verifyValidationComparison cert
 
+
+/-! ### Paired comparison: RMS error and correlation -/
+
+/-- One site of a `paired-comparison` certificate. -/
+structure PairLit where
+  /-- The simulated value. -/
+  simulated : RatLit
+  /-- The measured value, same quantity and units. -/
+  measured : RatLit
+  /-- The name of the site (for the report). -/
+  site : Option String := none
+  deriving FromJson, ToJson, Repr
+
+/-- Raw (untrusted) `paired-comparison` certificate. -/
+structure PairedComparisonLit where
+  /-- Must be `"paired-comparison"`. -/
+  kind : String
+  /-- The sites, at least one (at least two with `minCorrelation`). -/
+  pairs : Array PairLit
+  /-- Largest acceptable RMS error, in the units of the quantity (the user's requirement). -/
+  maxRms : Option RatLit := none
+  /-- Smallest acceptable Pearson coefficient, in `[0, 1]` (the user's requirement). -/
+  minCorrelation : Option RatLit := none
+  /-- What is compared (for the report). -/
+  quantity : Option String := none
+  /-- Units of the quantity (for the report). -/
+  units : Option String := none
+  deriving FromJson, ToJson, Repr
+
+/-- `p b` when a value `b` is given, `True` otherwise. -/
+def OptHolds (p : Rat → Prop) : Option Rat → Prop
+  | none => True
+  | some b => p b
+
+instance {p : Rat → Prop} [DecidablePred p] : (o : Option Rat) → Decidable (OptHolds p o)
+  | none => isTrue trivial
+  | some b => inferInstanceAs (Decidable (p b))
+
+open Englib.Paired in
+/-- The check: at least one pair and one requirement, the RMS error at most `b` when `b` is
+given, and Pearson's coefficient at least `r`, with `r ≤ 1`, when `r` is given. -/
+def PairedCheck (xs : List (Rat × Rat)) (b? r? : Option Rat) : Prop :=
+  xs ≠ [] ∧ (b?.isSome ∨ r?.isSome) ∧ OptHolds (RmsLe xs) b? ∧
+    OptHolds (fun r => CorrGe xs r ∧ r ≤ 1) r?
+
+instance (xs : List (Rat × Rat)) (b? r? : Option Rat) : Decidable (PairedCheck xs b? r?) := by
+  unfold PairedCheck; infer_instance
+
+/-- A verified `paired-comparison` certificate. -/
+structure VerifiedPairedComparison where
+  /-- The pairs `(simulated, measured)`. -/
+  xs : List (Rat × Rat)
+  /-- Largest acceptable RMS error, if given. -/
+  b? : Option Rat
+  /-- Smallest acceptable correlation, if given. -/
+  r? : Option Rat
+  /-- **Proof** of the check. -/
+  ok : PairedCheck xs b? r?
+
+open Englib.Paired in
+/-- The RMS error in floating point (for messages only). -/
+def approxRms (xs : List (Rat × Rat)) : Float :=
+  Float.sqrt (comparisonFloat (sse xs / xs.length))
+
+open Englib.Paired in
+/-- Pearson's coefficient in floating point (for messages only). -/
+def approxPearson (xs : List (Rat × Rat)) : Float :=
+  comparisonFloat (covN xs) /
+    Float.sqrt (comparisonFloat (varSimN xs) * comparisonFloat (varMeasN xs))
+
+/-- The site with the largest `|s − m|` and that difference (for messages only). -/
+def worstSite (ps : Array PairLit) : String × Rat :=
+  ps.foldl (init := ("", 0)) fun (acc : String × Rat) (p : PairLit) =>
+    let d := p.simulated.toRat - p.measured.toRat
+    if acc.2.abs < d.abs then (p.site.getD "(unnamed)", d) else acc
+
+/-- Validate a raw `paired-comparison` certificate. -/
+def verifyPairedComparison (cert : PairedComparisonLit) :
+    Except String VerifiedPairedComparison := do
+  unless cert.kind = "paired-comparison" do
+    throw s!"kind: expected \"paired-comparison\", got \"{cert.kind}\""
+  if cert.pairs.isEmpty then throw "pairs: at least one pair is needed"
+  for p in cert.pairs, i in [0:cert.pairs.size] do
+    if p.simulated.den == 0 || p.measured.den == 0 then
+      throw s!"pairs[{i}]: zero denominator"
+  if cert.maxRms.isNone && cert.minCorrelation.isNone then
+    throw "maxRms, minCorrelation: give at least one requirement"
+  for (n, x?) in [("maxRms", cert.maxRms), ("minCorrelation", cert.minCorrelation)] do
+    if let some x := x? then
+      if x.den == 0 then throw s!"{n}: zero denominator"
+      unless decide (0 ≤ x.toRat) do throw s!"{n}: {showShort x.toRat} is negative"
+  let xs := cert.pairs.toList.map fun p => (p.simulated.toRat, p.measured.toRat)
+  let b? := cert.maxRms.map (·.toRat)
+  let r? := cert.minCorrelation.map (·.toRat)
+  if let some r := r? then
+    unless decide (r ≤ 1) do throw s!"minCorrelation: {showShort r} is above 1"
+    if xs.length < 2 then throw "pairs: a correlation needs at least two pairs"
+  if hok : PairedCheck xs b? r? then
+    pure ⟨xs, b?, r?, hok⟩
+  else
+    let u := cert.units.map (" " ++ ·) |>.getD ""
+    let (site, d) := worstSite cert.pairs
+    let worst := s!"the largest difference is {showShort d}{u}, at site {site}"
+    if let some b := b? then
+      unless decide (Paired.RmsLe xs b) do
+        throw s!"RMS error ≈ {approxRms xs}{u}, above maxRms = {showShort b}{u}; {worst}"
+    if r?.isSome then
+      unless decide (0 < Paired.varSimN xs ∧ 0 < Paired.varMeasN xs) do
+        throw "pairs: the simulated or the measured values are all equal; the correlation is \
+          undefined"
+    throw s!"Pearson's coefficient ≈ {approxPearson xs}, below minCorrelation = \
+      {showShort (r?.getD 0)}: the pattern of the measurements is not reproduced"
+
+/-- Parse a JSON string and `verifyPairedComparison` it. -/
+def verifyPairedComparisonJson (s : String) : Except String VerifiedPairedComparison := do
+  let j ← Json.parse s
+  let cert ← fromJson? (α := PairedComparisonLit) j
+  verifyPairedComparison cert
+
 end Englib.Cert
 
 /-! ### Command-line checker
@@ -305,9 +441,25 @@ def checkValidationComparison : KindCheck := .simple fun contents => do
       "one set point: the domain of validation and any extrapolation to the application are \
         separate questions (Roache 2017)"])
 
+/-- Checks `paired-comparison` certificates. -/
+def checkPairedComparison : KindCheck := .simple fun contents => do
+  let V ← verifyPairedComparisonJson contents
+  let rms := V.b?.map (fun b => s!"RMS error ≈ {approxRms V.xs} ≤ {showShort b}, ") |>.getD ""
+  let cor := V.r?.map (fun r => s!"Pearson r ≈ {approxPearson V.xs} ≥ {showShort r}, ")
+    |>.getD ""
+  pure ("within",
+    s!"  ({rms}{cor}bias {showShort (Paired.bias V.xs)}, {V.xs.length} sites; ",
+    ["the simulated and measured values are the same quantity at the same sites (registration \
+        of the model to the measurements is the user's)",
+      "the measurements are the experimenters' (the checker trusts the values and ignores their \
+        uncertainty)",
+      "the thresholds for the intended use are the user's (Pathmanathan and Gray 2018 give \
+        none)"])
+
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "area-metric", check := checkAreaMetric },
+  { kind := "paired-comparison", check := checkPairedComparison },
   { kind := "validation-comparison", check := checkValidationComparison }]
 
 end Englib.Cert.Kinds.CoreValidation

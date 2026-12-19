@@ -271,6 +271,7 @@ kind                                   producers
 ``oxygen-sag``                         ``oxygen_sag_certificate``
 ``packed-bed``                         ``packed_bed_certificate``
 ``packing-density``                    ``packing_density_certificate``
+``paired-comparison``                  ``paired_comparison_certificate``
 ``parcel-area``                        ``parcel_area_certificate``
 ``particle-diffusion``                 ``particle_diffusion_certificate``
 ``passage-time``                       ``passage_time_certificate``
@@ -1351,6 +1352,8 @@ from .verification import (  # noqa: F401
     nasa_credibility_certificate,
     observed_order,
     order_of_accuracy_certificate,
+    paired_comparison,
+    paired_comparison_certificate,
     pcmm_certificate,
     risk_informed_credibility_certificate,
     validation_comparison,

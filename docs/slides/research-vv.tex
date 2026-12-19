@@ -4,8 +4,8 @@
 % (scripts/check_slides.py). Every number and every output line here comes from the examples
 % mesh_study.py, surrogate_bounds.py, cardiac_verification.py, cardiac_published_studies.py,
 % cardiac_bath_verification.py, guccione_material_test.py, guccione_uniaxial_test.py,
-% cardiac_activation.py, cardiac_credibility_plan.py and validation_comparison.py, checked by
-% englib-check.
+% cardiac_activation.py, cardiac_map_validation.py, cardiac_credibility_plan.py and
+% validation_comparison.py, checked by englib-check.
 \documentclass[aspectratio=169,10pt]{beamer}
 
 \usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
@@ -280,11 +280,11 @@ cert = grid_convergence_certificate(solutions=[f1, f2, f3], refinement_ratio=2,
 
 % ---------------------------------------------------------------------------------------------
 \begin{frame}[fragile]{Machine learning surrogates: bounds for every input}
-  \small A ReLU network is checked like any function. With the weights as stored (floats are
+  \footnotesize A ReLU network is checked like any function. With the weights as stored (floats are
   exact binary fractions), interval propagation bounds the outputs over a box of inputs;
   splitting the box tightens the bound. Inputs outside the training range are refused.
 \begin{code}
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
 layers = [(m.weight.tolist(), m.bias.tolist())     §cm«# e.g. from PyTorch»
           §kw«for» m §kw«in» model §kw«if» isinstance(m, nn.Linear)]
 cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
@@ -298,14 +298,14 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 \end{Verbatim}
 \end{code}
 \begin{code}[colback=elred!6]
-\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
 §no«FAIL» outputLow[0]: the propagated bound 0.03 on the cell from [0] to [12] is below the
      claimed 0.15; a finer split (splits) may tighten it
 §no«FAIL» inputLow, inputHigh: the box goes outside the range of the training inputs
      (a network is not validated there)
 \end{Verbatim}
 \end{code}
-  \small Proved: every input in the box gives outputs in the bounds (\texttt{eval\_mem\_of\_cells}).
+  \footnotesize Proved: every input in the box gives outputs in the bounds (\texttt{eval\_mem\_of\_cells}).
   Not covered: float rounding at inference (leave a margin), other activations.
 \end{frame}
 
@@ -491,10 +491,35 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Validation against a map: RMS error and correlation}
+  \small A simulated activation map is compared with mapping data at the same sites, by the two
+  metrics of Pathmanathan and Gray (2018, Figure 4B):
+  $\mathrm{RMS} = \sqrt{\sum (s-m)^2/n}$ (the difference, in ms) and Pearson's $r$ (the
+  pattern). Both are decided exactly, the square roots squared out
+  (\texttt{Paired.rms\_le}, \texttt{Paired.le\_pearson}); the thresholds are the user's.
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§ok«OK»   RMS error ≈ 2.029489 ≤ 2.5, Pearson r ≈ 0.997208 ≥ 0.95,
+     bias 1.786111, 18 sites
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+§cm«the same model with its fibres turned by 90 degrees:»
+§no«FAIL» RMS error ≈ 30.685069 time units, above maxRms = 2.5 time units;
+     the largest difference is 53.926 time units, at site E50
+\end{Verbatim}
+\end{code}
+  \small The turned model still has $r \approx 0.90$: a correlation alone is weak evidence.
+  The measurements in \texttt{cardiac\_map\_validation.py} are synthetic (a finer run plus
+  noise); with real data, registration and like-for-like signals remain the user's.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
 \begin{frame}{Credibility: the maturity model, with checked evidence}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
-      \small The predictive capability maturity model (Oberkampf and Roy, Section 15.2; Sandia
+      \footnotesize The predictive capability maturity model (Oberkampf and Roy, Section 15.2; Sandia
       2007) scores six elements from 0 to 3, in tenths: representation and geometry, physics
       and material models, code verification, solution verification, validation, uncertainty
       quantification.
@@ -508,11 +533,10 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
     \begin{column}{0.41\textwidth}
       \begin{idea}[title=Evidence that is itself checked]
         \small Code verification: \texttt{cardiac-ep-convergence}.\\
-        Validation: \texttt{area-metric}.\\
+        Validation: \texttt{area-metric}, \texttt{paired-comparison}.\\
         Each listed in the \texttt{pcmm} certificate, each checked on its own.
       \end{idea}
-      \vspace{4pt}
-      \small NASA-STD-7009B (2024): five capability and six results factors, levels 0--4,
+      \footnotesize NASA-STD-7009B (2024): five capability and six results factors, levels 0--4,
       against project thresholds: \texttt{nasa-credibility} lists the gaps.\\[3pt]
       Scores are judgements; maturity of the process is not accuracy of the predictions.
     \end{column}

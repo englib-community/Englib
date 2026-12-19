@@ -33,6 +33,7 @@ and [PDF](https://englib-community.github.io/Englib/slides/research-vv.pdf).
 | Stability | Does an explicit step keep the solution bounded (CFL)? | [`upwind-courant`](kinds/upwind-courant.md) | |
 | Validation | How far are the model's predictions from measured data? | [`area-metric`](kinds/area-metric.md) | `examples/python/cardiac_verification.py` |
 | Validation | Is the model error, seen through one experiment with its uncertainties, within a bound (ASME V&V 20)? | [`validation-comparison`](kinds/validation-comparison.md) | `examples/python/validation_comparison.py` |
+| Validation | Does a simulated map (activation times, APD) agree with the measured one at the same sites, by RMS error and correlation? | [`paired-comparison`](kinds/paired-comparison.md) | `examples/python/cardiac_map_validation.py` |
 | Uncertainty | How uncertain is a result computed from measured inputs? | [`measurement-uncertainty`](kinds/measurement-uncertainty.md) | |
 | Machine learning | Does a neural network surrogate stay within bounds for every input of a range, inside its training range? | [`relu-bounds`](kinds/relu-bounds.md) | `examples/python/surrogate_bounds.py` |
 | Credibility | Is each element of the effort as mature as the project requires? | [`pcmm`](kinds/pcmm.md) | `examples/python/cardiac_verification.py` |
@@ -100,6 +101,12 @@ first activation in the N-version benchmark of Niederer et al., Phil. Trans. R. 
 action potential durations and conduction velocities. The `activation-times` checker recomputes
 them from the samples, with the conventions stated in `Englib/Biomedical/ActionPotential.lean`;
 in the example, velocities stated with the distance in cm instead of mm are caught.
+
+A simulated activation map is validated against mapping data at the same sites with the RMS
+error and Pearson's correlation, the metrics of Pathmanathan and Gray (Front. Physiol., 2018,
+Figure 4B); `paired-comparison` decides both exactly. In
+`examples/python/cardiac_map_validation.py` (synthetic measurements) a model with its fibres
+turned by 90 degrees keeps a correlation of 0.90 but has an RMS error of 30, and is refused.
 
 The grid studies published with these problems (Pathmanathan and Gray, 2014, Tables II and III)
 are checked in `examples/python/cardiac_published_studies.py`: on problem M-1D the grid

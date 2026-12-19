@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/paired-comparison.schema.json",
+  "title": "Englib paired-comparison certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "pairs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "paired-comparison"
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Simulated and measured values of the same quantity at the same sites.",
+      "items": {
+        "type": "object",
+        "required": [
+          "simulated",
+          "measured"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "simulated": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Simulated value."
+          },
+          "measured": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Measured value, same units."
+          },
+          "site": {
+            "type": "string",
+            "description": "Name of the site (for the report)."
+          }
+        }
+      }
+    },
+    "maxRms": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest acceptable RMS error, in the units of the quantity."
+    },
+    "minCorrelation": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Smallest acceptable Pearson coefficient, in [0, 1]."
+    },
+    "quantity": {
+      "type": "string"
+    },
+    "units": {
+      "type": "string"
+    }
+  }
+}

@@ -64,6 +64,26 @@ formal order 1, F_s = 3, p = 1: GCI = 3 × 0.000018 = 0.000054. -/
 
 end GridConvergence
 
+section PairedComparison
+
+open Paired
+
+/- Pairs (1, 2), (2, 2), (3, 5): Σ (s − m)² = 1 + 0 + 4 = 5, so RMS = √(5/3) ≈ 1.291;
+n Σ s m − Σ s Σ m = 3 · 21 − 6 · 9 = 9, var terms 3 · 14 − 36 = 6 and 3 · 33 − 81 = 18, so
+r = 9 / √108 ≈ 0.866. -/
+#guard sse [(1, 2), (2, 2), (3, 5)] = 5
+#guard covN [(1, 2), (2, 2), (3, 5)] = 9
+#guard decide (RmsLe [(1, 2), (2, 2), (3, 5)] (1291 / 1000))
+#guard !decide (RmsLe [(1, 2), (2, 2), (3, 5)] (1290 / 1000))
+#guard decide (CorrGe [(1, 2), (2, 2), (3, 5)] (866 / 1000))
+#guard !decide (CorrGe [(1, 2), (2, 2), (3, 5)] (867 / 1000))
+/- A constant series has no correlation; at least one requirement is needed. -/
+#guard !decide (CorrGe [(1, 2), (1, 3)] 0)
+#guard !decide (Cert.PairedCheck [(1, 2)] none none)
+#guard decide (Cert.PairedCheck [(1, 2), (2, 2), (3, 5)] (some 2) (some (1 / 2)))
+
+end PairedComparison
+
 section ValidationComparison
 
 open Comparison

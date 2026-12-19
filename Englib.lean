@@ -1239,6 +1239,8 @@ public import Englib.Core.Validation.AreaMetric
 public import Englib.Core.Validation.AreaMetric.Defs
 public import Englib.Core.Validation.Comparison
 public import Englib.Core.Validation.Comparison.Defs
+public import Englib.Core.Validation.Paired
+public import Englib.Core.Validation.Paired.Defs
 public import Englib.Core.Validity
 public import Englib.Core.Validity.Defs
 public import Englib.Core.Verification.GridConvergence

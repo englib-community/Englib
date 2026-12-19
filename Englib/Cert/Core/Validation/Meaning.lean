@@ -9,6 +9,7 @@ public import Englib.Cert.Core.Validation
 public import Englib.Core.Elementary.RatAbs
 public import Englib.Core.Validation.AreaMetric
 public import Englib.Core.Validation.Comparison
+public import Englib.Core.Validation.Paired
 
 /-!
 # Validation metric certificates: what a verified one means
@@ -22,6 +23,8 @@ checker runs without it.
 * `Cert.VerifiedAreaMetric.le`.
 * `Cert.VerifiedValidationComparison.bound`.
 * `Cert.VerifiedValidationComparison.model_error_le`.
+* `Cert.VerifiedPairedComparison.rms_le`.
+* `Cert.VerifiedPairedComparison.le_pearson`.
 -/
 
 @[expose] public section
@@ -57,5 +60,21 @@ theorem VerifiedValidationComparison.model_error_le (V : VerifiedValidationCompa
     (h₁ : ((V.S - V.D : ℚ) : ℝ) - uVal V.agg V.un V.ui V.ud ≤ δ)
     (h₂ : δ ≤ ((V.S - V.D : ℚ) : ℝ) + uVal V.agg V.un V.ui V.ud) : |δ| ≤ V.m :=
   (abs_le_of_mem h₁ h₂).trans V.bound
+
+open Englib.Paired in
+/-- **The RMS error is at most `maxRms`**, when the certificate gives it. -/
+theorem VerifiedPairedComparison.rms_le (V : VerifiedPairedComparison) {b : ℚ}
+    (h : V.b? = some b) : rms V.xs ≤ b := by
+  have hok := V.ok.2.2.1
+  rw [h] at hok
+  exact Paired.rms_le hok
+
+open Englib.Paired in
+/-- **Pearson's coefficient is at least `minCorrelation`**, when the certificate gives it. -/
+theorem VerifiedPairedComparison.le_pearson (V : VerifiedPairedComparison) {r : ℚ}
+    (h : V.r? = some r) : (r : ℝ) ≤ pearson V.xs := by
+  have hok := V.ok.2.2.2
+  rw [h] at hok
+  exact Paired.le_pearson hok.1
 
 end Englib.Cert
