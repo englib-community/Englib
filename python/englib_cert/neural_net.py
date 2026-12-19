@@ -14,6 +14,7 @@ folded into the first and last layers). Floating-point inference rounds: leave a
 from __future__ import annotations
 
 import itertools
+import math
 from fractions import Fraction
 from typing import Sequence
 
@@ -196,56 +197,101 @@ def _simplex_max(M, r, c, eps=1e-9):
     return "optimal", x, duals(obj)
 
 
+def _ceil_grid(v: Fraction, den: int = 10 ** 9) -> Fraction:
+    return Fraction(math.ceil(v * den), den)
+
+
+def _floor_grid(v: Fraction, den: int = 10 ** 9) -> Fraction:
+    return Fraction(math.floor(v * den), den)
+
+
+def _highs(S, B, coef, facts):
+    """``_ReluSearch.lp`` by HiGHS (``scipy.optimize.linprog``), or None if SciPy is missing or
+    the program is not solved to optimality (an empty region is left to the pure-Python simplex,
+    which gives a Farkas vector)."""
+    try:
+        import numpy as np
+        from scipy.optimize import linprog
+    except ImportError:
+        return None
+    col, nv = S.col, len(S.keys)
+    eq = [f for f in facts if f[3]]
+    ub = [f for f in facts if not f[3]]
+
+    def mat(fs, sign):
+        A = np.zeros((len(fs), nv))
+        b = np.zeros(len(fs))
+        for i, (_kd, _ell, _j, _eq, (f, k)) in enumerate(fs):
+            for key, v in f.items():
+                A[i, col[key]] += sign * float(v)
+            b[i] = -float(k) if sign > 0 else float(k)
+        return A, b
+
+    A_eq, b_eq = mat(eq, 1)            # a · V = −k
+    A_ub, b_ub = mat(ub, -1)           # −a · V ≤ k, that is a · V + k ≥ 0
+    c = np.zeros(nv)
+    for key, v in coef.items():
+        c[col[key]] = float(v)
+    bounds = [(float(B[k][0]), float(B[k][1])) for k in S.keys]
+    res = linprog(c, A_ub=A_ub if len(ub) else None, b_ub=b_ub if len(ub) else None,
+                  A_eq=A_eq if len(eq) else None, b_eq=b_eq if len(eq) else None,
+                  bounds=bounds, method="highs")
+    if res.status != 0:
+        return None
+    y_eq = iter(res.eqlin.marginals if len(eq) else [])
+    y_ub = iter(res.ineqlin.marginals if len(ub) else [])
+    mult = [float(next(y_eq)) if f[3] else -float(next(y_ub)) for f in facts]
+    vals = {k: float(res.x[i]) for i, k in enumerate(S.keys)}
+    return "optimal", facts, [mult], vals
+
+
 class _ReluSearch:
-    """The facts, the intervals and the leaf linear programs of ``relu-proof``, as the checker
-    defines them (``Englib.Core.NeuralNet.Farkas``)."""
+    """The intervals, the facts and the linear programs of ``relu-proof``, as the checker defines
+    them (``Englib.Core.NeuralNet.Farkas``). A table of intervals ``B`` maps each variable
+    ``(2ℓ, j)`` (input of layer ℓ) and ``(2ℓ + 1, j)`` (output of its affine map) to ``(l, u)``."""
 
     def __init__(self, net, lo, hi, c, d):
         self.net, self.lo, self.hi, self.c, self.d = net, lo, hi, c, d
         self.nL = len(net)
-        self.pl, self.ph = [], []
+        B = {(0, j): (a, b) for j, (a, b) in enumerate(zip(lo, hi))}
         bl, bh = lo, hi
-        for i, (W, b) in enumerate(net):
+        for ell, (W, b) in enumerate(net):
             al = [sum((w * (l if w >= 0 else u) for w, l, u in zip(row, bl, bh)), Fraction(0)) + bi
                   for row, bi in zip(W, b)]
             ah = [sum((w * (u if w >= 0 else l) for w, l, u in zip(row, bl, bh)), Fraction(0)) + bi
                   for row, bi in zip(W, b)]
-            self.pl.append(al)
-            self.ph.append(ah)
-            bl = [max(Fraction(0), a) for a in al]
-            bh = [max(Fraction(0), a) for a in ah]
-        self.keys = [(0, j) for j in range(len(lo))]
-        for ell, (W, b) in enumerate(net):
-            self.keys += [(2 * ell + 1, j) for j in range(len(self.pl[ell]))]
+            for j, (a, h) in enumerate(zip(al, ah)):
+                B[(2 * ell + 1, j)] = (a, h)
             if ell + 1 < self.nL:
-                self.keys += [(2 * ell + 2, j) for j in range(len(self.pl[ell]))]
+                bl = [max(Fraction(0), a) for a in al]
+                bh = [max(Fraction(0), a) for a in ah]
+                for j, (a, h) in enumerate(zip(bl, bh)):
+                    B[(2 * ell + 2, j)] = (a, h)
+        self.B0 = B
+        self.keys = sorted(B)
         self.col = {k: i for i, k in enumerate(self.keys)}
 
-    def bnd(self, path, k):
-        m, j = k[0] // 2, k[1]
-        ph = dict(((e[0], e[1]), e[2]) for e in reversed(path))
-        if k[0] % 2 == 0:
-            if m == 0:
-                return self.lo[j], self.hi[j]
-            if m < self.nL:
-                if ph.get((m - 1, j)) is False:
-                    return Fraction(0), Fraction(0)
-                return max(self.pl[m - 1][j], 0), max(self.ph[m - 1][j], 0)
-            return Fraction(0), Fraction(0)
-        if m < self.nL:
-            p = ph.get((m, j))
-            l, u = self.pl[m][j], self.ph[m][j]
-            if p is True:
-                return max(l, 0), u
-            if p is False:
-                return l, min(u, 0)
-            return l, u
-        return Fraction(0), Fraction(0)
+    def narrow(self, B, k, p):
+        """``narrow`` of the checker: ``V k`` in ``p``, and ``a = max(0, z)`` with ``z``."""
+        B = dict(B)
+        l, u = B.get(k, (Fraction(0), Fraction(0)))
+        q = (max(l, p[0]), min(u, p[1]))
+        if k in B:
+            B[k] = q
+        if k[0] % 2 == 1 and k[0] // 2 + 1 < self.nL:
+            k2 = (k[0] + 1, k[1])
+            l2, u2 = B.get(k2, (Fraction(0), Fraction(0)))
+            if k2 in B:
+                B[k2] = (max(l2, max(q[0], 0)), min(u2, max(q[1], 0)))
+        return B
 
-    def facts(self, path):
-        """The facts a leaf may use on this path: ``(kind, ℓ, j, equality, form)``, a form being
+    def unstable(self, B):
+        return [(ell, j) for ell in range(self.nL - 1) for j in range(len(self.net[ell][1]))
+                if B[(2 * ell + 1, j)][0] < 0 < B[(2 * ell + 1, j)][1]]
+
+    def facts(self, B):
+        """The facts usable under ``B``: ``(kind, ℓ, j, equality, form)``, a form being
         ``({key: coefficient}, constant)``."""
-        ph = dict(((e[0], e[1]), e[2]) for e in reversed(path))
         out = []
         for ell, (W, b) in enumerate(self.net):
             for j, (row, bj) in enumerate(zip(W, b)):
@@ -255,13 +301,13 @@ class _ReluSearch:
                 out.append((0, ell, j, True, (f, -bj)))
             if ell + 1 == self.nL:
                 break
-            for j in range(len(self.pl[ell])):
-                l, u = self.pl[ell][j], self.ph[ell][j]
+            for j in range(len(b)):
+                l, u = B[(2 * ell + 1, j)]
                 relu = ({(2 * ell + 2, j): Fraction(1), (2 * ell + 1, j): Fraction(-1)},
                         Fraction(0))
-                if ph.get((ell, j)) is True or l >= 0:
+                if l >= 0:
                     out.append((3, ell, j, True, relu))
-                elif ph.get((ell, j)) is None and l < 0 < u:
+                elif u > 0:
                     s = u / (u - l)
                     out.append((1, ell, j, False, relu))
                     out.append((2, ell, j, False,
@@ -272,33 +318,41 @@ class _ReluSearch:
         last = 2 * (self.nL - 1) + 1
         return {(last, j): -cj for j, cj in enumerate(self.c)}, self.d
 
-    def low(self, path, facts, mult):
-        """The checker's lower bound of ``d − c·y − Σ m · fact`` over the intervals."""
-        coef, const = self.target()
+    @staticmethod
+    def low(B, form, facts, mult):
+        """The checker's lower bound of ``form − Σ m · fact`` over the intervals ``B``."""
+        coef, const = form
         coef = dict(coef)
-        for (kd, ell, j, eq, (f, k)), m in zip(facts, mult):
+        for (_kd, _ell, _j, _eq, (f, k)), m in zip(facts, mult):
             for key, v in f.items():
                 coef[key] = coef.get(key, 0) - m * v
             const -= m * k
         total = const
         for key, v in coef.items():
-            lo, hi = self.bnd(path, key)
+            lo, hi = B.get(key, (Fraction(0), Fraction(0)))
             total += v * lo if v >= 0 else v * hi
         return total
 
-    def leaf(self, path):
-        """Solve the leaf's linear program. Returns ``(entries, None)`` when the leaf is proved,
-        else ``(None, values of the variables at the optimum)``."""
-        facts = self.facts(path)
+    def lp(self, B, coef):
+        """Minimise ``Σ coef · V`` over the relaxation at ``B``. Returns ``(status, facts,
+        candidate multipliers, values of the variables at the optimum)``. Uses HiGHS through
+        SciPy when it is installed, else a simplex in pure Python."""
+        facts = self.facts(B)
+        got = _highs(self, B, coef, facts)
+        if got is not None:
+            return got
+        return self._lp_python(B, coef, facts)
+
+    def _lp_python(self, B, coef, facts):
         nv = len(self.keys)
-        B = [self.bnd(path, k) for k in self.keys]
+        lows = [B[k][0] for k in self.keys]
         rows, rhs, slack = [], [], []
-        for kd, ell, j, eq, (f, k) in facts:
+        for _kd, _ell, _j, eq, (f, k) in facts:
             row = [0.0] * nv
             shift = float(k)
             for key, v in f.items():
                 row[self.col[key]] += float(v)
-                shift += float(v) * float(B[self.col[key]][0])
+                shift += float(v) * float(lows[self.col[key]])
             rows.append(row)
             rhs.append(-shift)
             slack.append(not eq)
@@ -312,63 +366,110 @@ class _ReluSearch:
                 s_i += 1
             M.append(row + ext)
             r.append(rh)
-        for i in range(nv):                  # w_i + t_i = upper - lower
+        for i, k in enumerate(self.keys):          # w_i + t_i = upper - lower
             row = [0.0] * (nv + n_s + nv)
             row[i] = 1.0
             row[nv + n_s + i] = 1.0
             M.append(row)
-            r.append(float(B[i][1] - B[i][0]))
-        tcoef, _ = self.target()
+            r.append(float(B[k][1] - B[k][0]))
         cvec = [0.0] * (nv + n_s + nv)
-        for key, v in tcoef.items():
-            cvec[self.col[key]] = -float(v)          # maximise c · y
+        for key, v in coef.items():
+            cvec[self.col[key]] = -float(v)
         status, x, y = _simplex_max(M, r, cvec)
         nf = len(facts)
         if status == "optimal":
             cands = [[-v for v in y[:nf]]]
+            vals = {k: float(lows[i]) + x[i] for i, k in enumerate(self.keys)}
         else:
             cands = [[-v * K for v in y[:nf]] for K in (1, 1e2, 1e4, 1e6, 1e9)]
+            vals = None
+        return status, facts, cands, vals
+
+    @staticmethod
+    def _exact(facts, cand):
+        mult = [Fraction(v).limit_denominator(10 ** 12) for v in cand]
+        return [max(m, Fraction(0)) if not f[3] else m for m, f in zip(mult, facts)]
+
+    @staticmethod
+    def _entries(facts, mult):
+        return [[f[0], f[1], f[2], m] for f, m in zip(facts, mult) if m != 0]
+
+    def prove(self, B, form):
+        """Multipliers proving ``form ≥ 0`` at ``B``, or ``(None, values at the optimum)``."""
+        status, facts, cands, vals = self.lp(B, form[0])
         for cand in cands:
-            mult = [Fraction(v).limit_denominator(10 ** 12) for v in cand]
-            mult = [max(m, Fraction(0)) if not f[3] else m for m, f in zip(mult, facts)]
-            if self.low(path, facts, mult) >= 0:
-                entries = [[f[0], f[1], f[2], m] for f, m in zip(facts, mult) if m != 0]
-                return entries, None
-        if status != "optimal":
-            return None, None
-        vals = {k: float(B[i][0]) + x[i] for i, k in enumerate(self.keys)}
+            mult = self._exact(facts, cand)
+            if self.low(B, form, facts, mult) >= 0:
+                return self._entries(facts, mult), None
         return None, vals
 
-    def choose(self, path, vals):
-        """The unsplit unstable neuron whose ReLU the relaxation violates most."""
-        done = {(e[0], e[1]) for e in path}
+    def lemma(self, B, k, upper, gain=Fraction(1, 1000)):
+        """A bound on ``V k`` with its multipliers, or None when it does not improve ``B``."""
+        coef = {k: Fraction(-1 if upper else 1)}
+        status, facts, cands, _ = self.lp(B, coef)
+        if status != "optimal":
+            return None
+        mult = self._exact(facts, cands[0])
+        L = self.low(B, (coef, Fraction(0)), facts, mult)
+        l, u = B[k]
+        if upper:
+            v = _ceil_grid(-L)
+            ok = v < u - (u - l) * gain
+        else:
+            v = _floor_grid(L)
+            ok = v > l + (u - l) * gain
+        return (v, self._entries(facts, mult)) if ok else None
+
+    def tighten(self, B, nodes, first=0, gain=Fraction(1, 1000)):
+        """Lemmas on the unstable neurons of layers ``first`` and after, layer by layer, when they
+        narrow an interval by at least ``gain`` of its width; returns the narrowed table."""
+        for ell in range(first, self.nL - 1):
+            for j in range(len(self.net[ell][1])):
+                k = (2 * ell + 1, j)
+                for upper in (True, False):
+                    l, u = B[k]
+                    if not (l < 0 < u):
+                        break
+                    got = self.lemma(B, k, upper, gain)
+                    if got is None:
+                        continue
+                    v, entries = got
+                    nodes.append({"lemma": [ell, j], ("atMost" if upper else "atLeast"): _rat(v),
+                                  "proof": [{"fact": e[:3], "m": _rat(e[3])} for e in entries]})
+                    B = self.narrow(B, k, (l, v) if upper else (v, u))
+        return B
+
+    def choose(self, B, vals):
+        """The unstable neuron whose ReLU the relaxation violates most."""
         best, pick = -1.0, None
-        for ell in range(self.nL - 1):
-            for j in range(len(self.pl[ell])):
-                if (ell, j) in done or not (self.pl[ell][j] < 0 < self.ph[ell][j]):
-                    continue
-                gap = 0.0 if vals is None else (vals[(2 * ell + 2, j)]
-                                                 - max(0.0, vals[(2 * ell + 1, j)]))
-                width = float(self.ph[ell][j] - self.pl[ell][j])
-                score = gap if vals is not None else width
-                if score > best:
-                    best, pick = score, (ell, j)
+        for ell, j in self.unstable(B):
+            gap = 0.0 if vals is None else (vals[(2 * ell + 2, j)]
+                                             - max(0.0, vals[(2 * ell + 1, j)]))
+            if gap > best:
+                best, pick = gap, (ell, j)
         return pick
 
 
 def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: Sequence,
-                           objective: Sequence, bound, max_leaves: int = 4096,
-                           name: str | None = None) -> dict:
+                           objective: Sequence, bound, lemmas: str = "none",
+                           max_leaves: int = 4096, name: str | None = None) -> dict:
     """A ``relu-proof`` certificate: every input in the box ``[input_low, input_high]`` gives an
     output ``y`` with ``objective · y ≤ bound``.
 
-    The proof is found by a search like that of Reluplex and Marabou: at each node, a linear
-    program over the facts that hold there (the affine maps, ``a ≥ z`` and the triangle for the
-    neurons not split, ``a = z`` for active ones, the intervals of every variable) is solved in
-    floating point; its dual values become the Farkas multipliers of a leaf when the checker's
-    exact computation accepts them; otherwise the neuron whose ReLU the solution violates most
-    is split. Raises ``ValueError`` with a counterexample when the claim is false, or when more
-    than ``max_leaves`` leaves would be needed."""
+    The proof is found by a search like that of Reluplex and Marabou. With ``lemmas`` set to
+    ``"root"`` or ``"all"`` (default ``"none"``), the bounds of the neurons whose sign is unknown
+    are first tightened, at the root or at every node: a linear program over the facts gives each
+    bound and its multipliers, written as a lemma. That needs fewer splits but, on the networks
+    tried, more time to check, since each leaf already solves the whole linear program; it is
+    there to compare. Then a linear program over the facts that hold
+    at the node (the affine maps, ``a ≥ z`` and the triangle for the neurons of unknown sign,
+    ``a = z`` for the others, the intervals of every variable) is solved in floating point; its
+    dual values become the Farkas multipliers of a leaf when the checker's exact computation
+    accepts them; otherwise the neuron whose ReLU the solution violates most is split (an input
+    is split in two when no neuron is left). Raises ``ValueError`` with a counterexample when
+    the claim is false, or when more than ``max_leaves`` leaves would be needed."""
+    if lemmas not in ("root", "all", "none"):
+        raise ValueError('lemmas: "root", "all" or "none"')
     net = _layers(layers)
     lo = [_exact(a) for a in input_low]
     hi = [_exact(a) for a in input_high]
@@ -378,31 +479,45 @@ def relu_proof_certificate(*, layers: Layers, input_low: Sequence, input_high: S
     nodes: list[dict] = []
     count = [0]
 
-    def grow(path):
-        entries, vals = S.leaf(path)
+    def counterexample(vals):
+        x = [Fraction(vals[(0, j)]).limit_denominator(10 ** 9) for j in range(len(lo))]
+        x = [min(max(a, l), u) for a, l, u in zip(x, lo, hi)]
+        y = relu_eval(layers, x)
+        val = sum((ci * yi for ci, yi in zip(c, y)), Fraction(0))
+        if val > d:
+            raise ValueError(f"the claim is false: the input {[float(a) for a in x]} "
+                             f"gives objective · output = {float(val)} > {float(d)}")
+
+    def grow(B, root):
+        if lemmas == "all" or (lemmas == "root" and root):
+            B = S.tighten(B, nodes)
+        entries, vals = S.prove(B, S.target())
         if entries is not None:
             count[0] += 1
             if count[0] > max_leaves:
                 raise ValueError(f"more than {max_leaves} leaves needed")
             nodes.append({"leaf": [{"fact": e[:3], "m": _rat(e[3])} for e in entries]})
             return
-        pick = S.choose(path, vals)
-        if pick is None:
-            if vals is not None:
-                x = [Fraction(vals[(0, j)]).limit_denominator(10 ** 9) for j in range(len(lo))]
-                x = [min(max(a, l), u) for a, l, u in zip(x, lo, hi)]
-                y = relu_eval(layers, x)
-                val = sum((ci * yi for ci, yi in zip(c, y)), Fraction(0))
-                if val > d:
-                    raise ValueError(f"the claim is false: the input {[float(a) for a in x]} "
-                                     f"gives objective · output = {float(val)} > {float(d)}")
-            raise ValueError("no proof found at a leaf with every unstable neuron split "
-                             "(numerical trouble in the search)")
-        nodes.append({"split": list(pick)})
-        grow(path + [(pick[0], pick[1], False)])
-        grow(path + [(pick[0], pick[1], True)])
+        pick = S.choose(B, vals)
+        if pick is not None:
+            k = (2 * pick[0] + 1, pick[1])
+            l, u = B[k]
+            nodes.append({"split": list(pick)})
+            grow(S.narrow(B, k, (l, Fraction(0))), False)
+            grow(S.narrow(B, k, (Fraction(0), u)), False)
+            return
+        if vals is not None:
+            counterexample(vals)
+        i = max(range(len(lo)), key=lambda i: B[(0, i)][1] - B[(0, i)][0])
+        l, u = B[(0, i)]
+        if u - l < (hi[i] - lo[i]) / 2 ** 20:
+            raise ValueError("no proof found (numerical trouble in the search)")
+        m = (l + u) / 2
+        nodes.append({"split": [0, i], "var": "x", "value": _rat(m)})
+        grow(S.narrow(B, (0, i), (l, m)), False)
+        grow(S.narrow(B, (0, i), (m, u)), False)
 
-    grow([])
+    grow(S.B0, True)
     cert: dict = {"kind": "relu-proof",
                   "layers": [{"weights": [[_rat(_exact(w)) for w in row] for row in W],
                               "bias": [_rat(_exact(b)) for b in bias]} for W, bias in layers],

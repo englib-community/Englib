@@ -283,10 +283,19 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     steady problems are done.
 - **Neural network verification.** `relu-bounds` (interval propagation, sound but loose) and
   `relu-proof` (case splits on neurons with Farkas multipliers at the leaves, the proofs of
-  Reluplex and Marabou after Isac, Barrett, Zhang and Katz, FMCAD 2022; done). Next:
-  - lemmas (bounds learned and proved once, then used in the rest of the tree), as in the
-    proofs Marabou writes, so that deep networks need fewer splits;
+  Reluplex and Marabou after Isac, Barrett, Zhang and Katz, FMCAD 2022, with lemmas, bounds
+  proved once and used in the rest of the tree; done). Next:
   - a reader for Marabou's proof files, if their format is stable enough;
+  - inference in floating point: the network as it runs (IEEE 754 binary32 or binary64, a
+    stated order of the sums, fused multiply-add or not), not only in exact arithmetic. Under the
+    standard model of floating-point arithmetic each operation has a relative error of at most
+    the unit roundoff (underflow adds an absolute term; overflow must be excluded by the bounds),
+    and an inner product of `n` terms in any order is within `γₙ |x|ᵀ|y|` of the exact one,
+    `γₙ = nu / (1 − nu)`. Carried through the layers (ReLU is exact), these put the
+    floating-point output within a proved distance of the exact one, which the claim absorbs as
+    a margin. The sources are to be cited when the work is done.
+    Then lower precisions (binary16, bfloat16, integer quantisation), whose rounding is too
+    coarse to ignore;
   - other activations that are piecewise linear (leaky ReLU, max pooling) and properties with
     several linear constraints on the input (polytopes, not only boxes).
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).

@@ -330,7 +330,7 @@ kind                                   producers
 ``rocket-delta-v``                     ``rocket_delta_v_certificate``
 ``rocket-thrust``                      ``rocket_thrust_certificate``
 ``rollover-threshold``                 ``rollover_threshold_certificate``
-``root``                               ``root_certificate``
+``root``                               ``relu_proof_certificate``, ``root_certificate``
 ``route``                              ``route_certificate``
 ``rtd-temperature``                    ``rtd_temperature_certificate``
 ``runoff``                             ``runoff_certificate``

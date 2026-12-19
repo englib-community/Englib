@@ -30,6 +30,6 @@ namespace Englib.Cert
 `objective · y ≤ bound`. -/
 theorem VerifiedReluProof.holds (V : VerifiedReluProof) {x : List ℚ}
     (hx : InBox V.Q.lo V.Q.hi x) : dot V.Q.c (eval V.Q.net x) ≤ V.Q.d :=
-  Farkas.sound V.Q V.ok hx
+  Farkas.sound V.ok hx
 
 end Englib.Cert

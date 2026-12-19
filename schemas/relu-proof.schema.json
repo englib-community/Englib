@@ -81,7 +81,7 @@
     "nodes": {
       "type": "array",
       "minItems": 1,
-      "description": "The proof tree in preorder: a split is followed by its inactive case (z ≤ 0), then its active case (z ≥ 0).",
+      "description": "The proof tree in preorder: a split is followed by its case ≤ value, then its case ≥ value; a lemma by the subtree that uses it.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -94,7 +94,63 @@
             },
             "minItems": 2,
             "maxItems": 2,
-            "description": "A case split on [layer, neuron] (a hidden neuron)."
+            "description": "A case split on the variable [layer, neuron]."
+          },
+          "lemma": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "A lemma on the variable [layer, neuron]."
+          },
+          "var": {
+            "enum": [
+              "z",
+              "x"
+            ],
+            "description": "The variable of a split or lemma: z (default), the output of the affine map of the layer; x, its input."
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "Where a split cuts (default 0)."
+          },
+          "atMost": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The upper bound a lemma proves."
+          },
+          "atLeast": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "The lower bound a lemma proves."
+          },
+          "proof": {
+            "type": "array",
+            "description": "The multipliers proving a lemma.",
+            "items": {
+              "type": "object",
+              "required": [
+                "fact",
+                "m"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "fact": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "[kind, layer, neuron]: 0 the affine map z = W x + b (any sign), 1 a ≥ z (m ≥ 0), 2 the triangle a ≤ u (z − l)/(u − l) (m ≥ 0, l < 0 < u), 3 a = z for an active neuron (any sign)."
+                },
+                "m": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
           },
           "leaf": {
             "type": "array",
@@ -128,12 +184,63 @@
           {
             "required": [
               "split"
-            ]
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "lemma"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "lemma",
+              "proof"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "atMost"
+                ]
+              },
+              {
+                "required": [
+                  "atLeast"
+                ]
+              }
+            ],
+            "not": {
+              "required": [
+                "leaf"
+              ]
+            }
           },
           {
             "required": [
               "leaf"
-            ]
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "split"
+                  ]
+                },
+                {
+                  "required": [
+                    "lemma"
+                  ]
+                }
+              ]
+            }
           }
         ]
       }

@@ -85,29 +85,44 @@ structure Query where
   /-- The bound of the claim. -/
   d : Rat
 
-/-- Intervals for the outputs of the affine map of each layer (interval propagation). -/
-def preB (Q : Query) : List (List Rat × List Rat) :=
-  (Q.net.zip (insB Q.net Q.lo Q.hi)).map fun p => (affLo p.1 p.2.1 p.2.2, affHi p.1 p.2.1 p.2.2)
+/-- A table of intervals, one per variable: `B[i][j]` is that of variable `(i, j)`. -/
+abbrev Bounds := Array (Array (Rat × Rat))
+
+/-- The interval of a variable in a table; `[0, 0]` outside it. -/
+def Bounds.get (B : Bounds) (k : Key) : Rat × Rat := (B.getD k.1 #[]).getD k.2 (0, 0)
+
+/-- The table with the interval of variable `k` replaced (unchanged if `k` is outside it). -/
+def Bounds.put (B : Bounds) (k : Key) (p : Rat × Rat) : Bounds :=
+  B.modify k.1 (·.setIfInBounds k.2 p)
+
+/-- The intersection of two intervals. -/
+def meet (p q : Rat × Rat) : Rat × Rat := (max p.1 q.1, min p.2 q.2)
+
+/-- The intervals at the root of a proof: the input box, then interval propagation, layer by
+layer (`(2ℓ, ·)`: the inputs of layer `ℓ`; `(2ℓ + 1, ·)`: its affine outputs). -/
+def initB (Q : Query) : Bounds :=
+  Array.ofFn (n := 2 * Q.net.length) fun i =>
+    let lu := (insB Q.net Q.lo Q.hi).getD (i.val / 2) ([], [])
+    if i.val % 2 = 0 then (lu.1.zip lu.2).toArray
+    else
+      let L := Q.net.getD (i.val / 2) default
+      ((affLo L lu.1 lu.2).zip (affHi L lu.1 lu.2)).toArray
 
 /-- A query with its tables computed once, for quick look-ups. -/
 structure Prep where
   /-- The query. -/
   Q : Query
-  /-- Lower ends of the intervals of the affine outputs, per layer. -/
-  pl : Array (Array Rat)
-  /-- Upper ends, per layer. -/
-  ph : Array (Array Rat)
   /-- The weight rows of each layer. -/
   rows : Array (Array (List Rat))
   /-- The biases of each layer. -/
   bias : Array (Array Rat)
+  /-- The intervals at the root. -/
+  B0 : Bounds
 
 /-- The tables of a query. -/
 def prep (Q : Query) : Prep :=
-  { Q := Q, pl := ((preB Q).map fun p => p.1.toArray).toArray,
-    ph := ((preB Q).map fun p => p.2.toArray).toArray,
-    rows := (Q.net.map fun L => L.W.toArray).toArray,
-    bias := (Q.net.map fun L => L.b.toArray).toArray }
+  { Q := Q, rows := (Q.net.map fun L => L.W.toArray).toArray,
+    bias := (Q.net.map fun L => L.b.toArray).toArray, B0 := initB Q }
 
 namespace Prep
 
@@ -115,12 +130,6 @@ variable (P : Prep)
 
 /-- The number of layers. -/
 def nL : Nat := P.Q.net.length
-
-/-- Lower end of the interval of affine output `j` of layer `ℓ`. -/
-def lb (ℓ j : Nat) : Rat := (P.pl.getD ℓ #[]).getD j 0
-
-/-- Upper end of the interval of affine output `j` of layer `ℓ`. -/
-def ub (ℓ j : Nat) : Rat := (P.ph.getD ℓ #[]).getD j 0
 
 /-- Weight row `j` of layer `ℓ`. -/
 def row (ℓ j : Nat) : List Rat := (P.rows.getD ℓ #[]).getD j []
@@ -133,29 +142,14 @@ def nOut (ℓ : Nat) : Nat := min (P.rows.getD ℓ #[]).size (P.bias.getD ℓ #[
 
 end Prep
 
-/-- The phase chosen for neuron `j` of layer `ℓ` on a path of case splits (the latest choice),
-`true` for active (`z ≥ 0`), `false` for inactive (`z ≤ 0`). -/
-def phaseOf (path : List (Nat × Nat × Bool)) (ℓ j : Nat) : Option Bool :=
-  (path.find? fun e => e.1 == ℓ && e.2.1 == j).map (·.2.2)
-
-/-- The interval of each variable on a path of case splits: interval propagation from the input
-box, narrowed by the phases chosen on the path. Variables outside the network get `[0, 0]`. -/
-def bnd (P : Prep) (path : List (Nat × Nat × Bool)) (k : Key) : Rat × Rat :=
-  let m := k.1 / 2
-  let j := k.2
-  if k.1 % 2 = 0 then
-    if m = 0 then (P.Q.lo.getD j 0, P.Q.hi.getD j 0)
-    else if m < P.nL then
-      match phaseOf path (m - 1) j with
-      | some false => (0, 0)
-      | _ => (max (P.lb (m - 1) j) 0, max (P.ub (m - 1) j) 0)
-    else (0, 0)
-  else if m < P.nL then
-    match phaseOf path m j with
-    | some true => (max (P.lb m j) 0, P.ub m j)
-    | some false => (P.lb m j, min (P.ub m j) 0)
-    | none => (P.lb m j, P.ub m j)
-  else (0, 0)
+/-- The table narrowed by the fact that variable `k` lies in `p`. When `k` is the affine output
+`z` of a hidden neuron, the interval of `a = max(0, z)` is narrowed too. -/
+def narrow (P : Prep) (B : Bounds) (k : Key) (p : Rat × Rat) : Bounds :=
+  let q := meet (B.get k) p
+  let B1 := B.put k q
+  if k.1 % 2 = 1 ∧ k.1 / 2 + 1 < P.nL then
+    B1.put (k.1 + 1, k.2) (meet (B1.get (k.1 + 1, k.2)) (max q.1 0, max q.2 0))
+  else B1
 
 /-- The terms `−w_i · V(k, i₀ + i)` of a weight row. -/
 def terms (k : Nat) : Nat → List Rat → List (Key × Rat)
@@ -170,66 +164,77 @@ def affForm (P : Prep) (ℓ j : Nat) : Form :=
 def reluForm (ℓ j : Nat) : Form := ⟨[((2 * ℓ + 2, j), 1), ((2 * ℓ + 1, j), -1)], 0⟩
 
 /-- The triangle `u (z − l) / (u − l) − a`, at least 0 when `l ≤ z ≤ u` and `l < 0 < u`. -/
-def triForm (P : Prep) (ℓ j : Nat) : Form :=
-  let s := P.ub ℓ j / (P.ub ℓ j - P.lb ℓ j)
-  ⟨[((2 * ℓ + 1, j), s), ((2 * ℓ + 2, j), -1)], -(s * P.lb ℓ j)⟩
+def triForm (l u : Rat) (ℓ j : Nat) : Form :=
+  let s := u / (u - l)
+  ⟨[((2 * ℓ + 1, j), s), ((2 * ℓ + 2, j), -1)], -(s * l)⟩
 
-/-- The fact named by a multiplier `(kind, ℓ, j, m)`, if it may be used with this multiplier on
-this path: kind 0, the affine map (any sign); 1, `a ≥ z` (`m ≥ 0`); 2, the triangle
-(`m ≥ 0`, and `l < 0 < u`); 3, `a = z` (any sign; the neuron is active on the path, or `l ≥ 0`). -/
-def entryForm (P : Prep) (path : List (Nat × Nat × Bool)) (e : Nat × Nat × Nat × Rat) :
-    Option Form :=
+/-- A multiplier: `(kind, ℓ, j, m)`. -/
+abbrev Entry := Nat × Nat × Nat × Rat
+
+/-- The fact named by a multiplier `(kind, ℓ, j, m)` with its multiplier, if it may be used with
+it under the intervals `B` (`[l, u]` that of `z`): kind 0, the affine map (any sign); 1,
+`a ≥ z` (`m ≥ 0`); 2, the triangle (`m ≥ 0`, and `l < 0 < u`); 3, `a = z` (any sign; `l ≥ 0`).
+Kinds 1 to 3 need a hidden neuron. -/
+def entryForm (P : Prep) (B : Bounds) (e : Entry) : Option (Rat × Form) :=
   let kd := e.1
   let ℓ := e.2.1
   let j := e.2.2.1
   let m := e.2.2.2
+  let lu := B.get (2 * ℓ + 1, j)
   if kd = 0 then
-    if ℓ < P.nL ∧ j < P.nOut ℓ then some (affForm P ℓ j) else none
+    if ℓ < P.nL ∧ j < P.nOut ℓ then some (m, affForm P ℓ j) else none
   else if kd = 1 then
-    if ℓ + 1 < P.nL ∧ 0 ≤ m then some (reluForm ℓ j) else none
+    if ℓ + 1 < P.nL ∧ 0 ≤ m then some (m, reluForm ℓ j) else none
   else if kd = 2 then
-    if ℓ + 1 < P.nL ∧ 0 ≤ m ∧ P.lb ℓ j < 0 ∧ 0 < P.ub ℓ j then some (triForm P ℓ j) else none
-  else if kd = 3 then
-    if ℓ + 1 < P.nL ∧ (phaseOf path ℓ j = some true ∨ 0 ≤ P.lb ℓ j) then some (reluForm ℓ j)
+    if ℓ + 1 < P.nL ∧ 0 ≤ m ∧ lu.1 < 0 ∧ 0 < lu.2 then some (m, triForm lu.1 lu.2 ℓ j)
     else none
+  else if kd = 3 then
+    if ℓ + 1 < P.nL ∧ 0 ≤ lu.1 then some (m, reluForm ℓ j) else none
   else none
 
 /-- The claim as a form: `d − c · y`, where `y` is the output of the last layer. -/
 def target (P : Prep) : Form := ⟨terms (2 * (P.nL - 1) + 1) 0 P.Q.c, P.Q.d⟩
 
-/-- The rest `d − c · y − Σ m · fact` of a leaf, given the facts of its multipliers. -/
-def rest (P : Prep) (fs : List (Rat × Form)) : Form :=
-  ⟨(target P).coef ++ fs.flatMap (fun q => q.2.coef.map fun p => (p.1, -q.1 * p.2)),
-    (target P).const - (fs.map fun q => q.1 * q.2.const).sum⟩
+/-- A bound on variable `k` as a form: `v − V k` (`upper`) or `V k − v`. -/
+def boundForm (k : Key) (upper : Bool) (v : Rat) : Form :=
+  if upper then ⟨[(k, -1)], v⟩ else ⟨[(k, 1)], -v⟩
 
-/-- A leaf: every multiplier names a fact that may be used on this path, and the rest is at least
-0 over the intervals of the path. -/
-def leafOk (P : Prep) (path : List (Nat × Nat × Bool)) (es : List (Nat × Nat × Nat × Rat)) :
-    Bool :=
-  match es.mapM (fun e => (entryForm P path e).map fun f => (e.2.2.2, f)) with
+/-- The rest `t − Σ m · fact` of a form `t`, given the facts with their multipliers. -/
+def rest (t : Form) (fs : List (Rat × Form)) : Form :=
+  ⟨t.coef ++ fs.flatMap (fun q => q.2.coef.map fun p => (p.1, -q.1 * p.2)),
+    t.const - (fs.map fun q => q.1 * q.2.const).sum⟩
+
+/-- A Farkas proof that the form `t` is at least 0: every multiplier names a fact that may be
+used under the intervals `B`, and the rest is at least 0 over them. -/
+def leafOk (P : Prep) (B : Bounds) (t : Form) (es : List Entry) : Bool :=
+  match es.mapM (entryForm P B) with
   | none => false
-  | some fs => decide (0 ≤ (rest P fs).low (bnd P path))
+  | some fs => decide (0 ≤ (rest t fs).low B.get)
 
-/-- A proof tree: a leaf with its multipliers, or a case split on neuron `j` of layer `ℓ` with
-the inactive and the active case. -/
+/-- A proof tree. -/
 inductive PTree where
-  /-- A leaf: multipliers `(kind, ℓ, j, m)`. -/
-  | leaf (es : List (Nat × Nat × Nat × Rat))
-  /-- A case split on neuron `j` of layer `ℓ`: inactive (`z ≤ 0`), then active (`z ≥ 0`). -/
-  | split (ℓ j : Nat) (off on : PTree)
+  /-- A leaf: multipliers proving the claim. -/
+  | leaf (es : List Entry)
+  /-- A case split on variable `k`: `V k ≤ v`, then `V k ≥ v` (a neuron's phases for `v = 0`). -/
+  | split (k : Key) (v : Rat) (below above : PTree)
+  /-- A lemma: multipliers proving `V k ≤ v` (`upper`) or `V k ≥ v`, used in the subtree. -/
+  | lemma (k : Key) (upper : Bool) (v : Rat) (es : List Entry) (next : PTree)
 
-/-- Every leaf with its path of case splits. -/
-def leaves : List (Nat × Nat × Bool) → PTree → List (List (Nat × Nat × Bool) ×
-    List (Nat × Nat × Nat × Rat))
-  | path, .leaf es => [(path, es)]
-  | path, .split ℓ j t0 t1 => leaves ((ℓ, j, false) :: path) t0 ++ leaves ((ℓ, j, true) :: path) t1
+/-- The interval `V k ≤ v` (`upper`) or `V k ≥ v`, with the other end from `B`. -/
+def side (B : Bounds) (k : Key) (upper : Bool) (v : Rat) : Rat × Rat :=
+  if upper then ((B.get k).1, v) else (v, (B.get k).2)
 
-/-- **The check**: the network has a layer, every split is on a hidden neuron, and every leaf
-passes (on several cores). -/
+/-- What a tree asks to check: each leaf and each lemma, with its intervals and its form. -/
+def obls (P : Prep) : Bounds → PTree → List (Bounds × Form × List Entry)
+  | B, .leaf es => [(B, target P, es)]
+  | B, .split k v t0 t1 =>
+    obls P (narrow P B k (side B k true v)) t0 ++ obls P (narrow P B k (side B k false v)) t1
+  | B, .lemma k up v es t =>
+    (B, boundForm k up v, es) :: obls P (narrow P B k (side B k up v)) t
+
+/-- **The check**: the network has a layer, and every leaf and lemma passes (on several cores). -/
 def check (P : Prep) (t : PTree) : Bool :=
-  decide (0 < P.nL) &&
-    Par.all (fun q => q.1.all (fun e => decide (e.1 + 1 < P.nL)) && leafOk P q.1 q.2)
-      (leaves [] t)
+  decide (0 < P.nL) && Par.all (fun o => leafOk P o.1 o.2.1 o.2.2) (obls P P.B0 t)
 
 end Farkas
 

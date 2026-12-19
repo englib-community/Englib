@@ -152,20 +152,29 @@ splitting fails. -/
 #guard decide (Cert.ReluBoundsCheck clip [-1] [2] [3] [-1] [2])
 #guard !decide (Cert.ReluBoundsCheck clip [-1] [2] [1] [0] [1])
 #guard (NeuralNet.cells [0, 0] [1, 1] [2, 2]).length = 4
-/- `relu-proof`: one case split on the first hidden neuron proves the output at most 1 on
-[−1, 2]. Inactive (x ≤ 0): y = 0 − max(0, x − 1) ≤ 0. Active: a = z = x, a₁ ≥ x − 1, so
-y = x − a₁ ≤ 1. The same tree does not prove 9/10 (false: y(1) = 1), nor does a single leaf. -/
+/- `relu-proof`: one case split on the first hidden neuron (its `z` is variable `(1, 0)`) proves
+the output at most 1 on [−1, 2]. Inactive (x ≤ 0): y = 0 − max(0, x − 1) ≤ 0. Active: a = z = x,
+a₁ ≥ x − 1, so y = x − a₁ ≤ 1. The same tree does not prove 9/10 (false: y(1) = 1), nor does a
+single leaf. -/
 def clipQ (d : Rat) : NeuralNet.Farkas.Query := ⟨clip, [-1], [2], [1], d⟩
 def clipT : NeuralNet.Farkas.PTree :=
-  .split 0 0 (.leaf [(0, 1, 0, -1)])
+  .split (1, 0) 0 (.leaf [(0, 1, 0, -1)])
     (.leaf [(0, 0, 0, -1), (0, 0, 1, 1), (3, 0, 0, -1), (1, 0, 1, 1), (0, 1, 0, -1)])
 #guard NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ 1)) clipT
 #guard !NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ (9 / 10))) clipT
 #guard !NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ 1)) (.leaf [(0, 1, 0, -1)])
 /- A negative multiplier on `a ≥ z` is refused. -/
 #guard !NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ 1))
-  (.split 0 0 (.leaf [(0, 1, 0, -1), (1, 0, 1, -1)])
+  (.split (1, 0) 0 (.leaf [(0, 1, 0, -1), (1, 0, 1, -1)])
     (.leaf [(0, 0, 0, -1), (0, 0, 1, 1), (3, 0, 0, -1), (1, 0, 1, 1), (0, 1, 0, -1)]))
+/- A lemma: x − 1 ≤ 1, from the affine map (1 − z₁ + (z₁ − x + 1) = 2 − x ≥ 0 on [−1, 2]); the
+false lemma x − 1 ≤ 1/2 is refused. A split of the input at 0 keeps every leaf valid. -/
+#guard NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ 1))
+  (.lemma (1, 1) true 1 [(0, 0, 1, -1)] clipT)
+#guard !NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ 1))
+  (.lemma (1, 1) true (1 / 2) [(0, 0, 1, -1)] clipT)
+#guard NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ 1))
+  (.split (0, 0) 0 clipT clipT)
 
 /- Cardiac: the bounds of cos (π c) contain the known values cos 0 = 1, cos π = −1,
 cos (π / 2) = 0, cos (π / 3) = 1/2. -/

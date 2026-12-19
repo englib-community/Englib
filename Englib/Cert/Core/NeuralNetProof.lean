@@ -12,8 +12,8 @@ public import Englib.Core.NeuralNet.Farkas.Defs
 # Proofs of properties of ReLU networks by case splits (JSON)
 
 A `relu-proof` certificate claims that every input of a box gives an output `y` of a feed-forward
-ReLU network with `objective · y ≤ bound`. Its proof is a tree of case splits on the phases of
-neurons, with Farkas multipliers at each leaf, as produced by search-based verifiers such as
+ReLU network with `objective · y ≤ bound`. Its proof is a tree of case splits, lemmas and leaves,
+with Farkas multipliers at each leaf and lemma, as produced by search-based verifiers such as
 Reluplex and Marabou (`Englib.Core.NeuralNet.Farkas`). Unlike `relu-bounds`, this can prove any
 property that holds, given enough splits.
 
@@ -22,16 +22,20 @@ property that holds, given enough splits.
   "layers": [ { "weights": [[...], ...], "bias": [...] }, ... ],
   "inputLow": [...], "inputHigh": [...],
   "objective": [...], "bound": {"num": 3, "den": 2},
-  "nodes": [ {"split": [0, 1]},
+  "nodes": [ {"lemma": [0, 2], "atLeast": {"num": -1, "den": 4}, "proof": [...]},
+             {"split": [0, 1]},
              {"leaf": [{"fact": [0, 1, 0], "m": {"num": 1, "den": 1}}, ...]},
              {"leaf": [...]} ] }
 ```
 
-`nodes` lists the tree in preorder: a split on neuron `j` of layer `ℓ` (`"split": [ℓ, j]`) is
-followed by its inactive case (`z ≤ 0`) and then its active case (`z ≥ 0`). A leaf lists
-multipliers: `fact` is `[kind, ℓ, j]` with kind 0 the affine map of layer `ℓ`, output `j`
-(`z = W x + b`, any sign), 1 `a ≥ z` (`m ≥ 0`), 2 the triangle `a ≤ u (z − l) / (u − l)`
-(`m ≥ 0`, for `l < 0 < u`), 3 `a = z` for an active neuron (any sign).
+`nodes` lists the tree in preorder. A split on a variable (`"split": [ℓ, j]`, by default `z`,
+the output of the affine map of layer `ℓ`; `"var": "x"` for the input of layer `ℓ`) at `value`
+(default 0) is followed by its case `≤ value` (for `z`, the inactive neuron), then its case
+`≥ value`. A lemma (`"lemma": [ℓ, j]`, `atMost` or `atLeast`, and its `proof`) is followed by
+the subtree that uses it. A leaf or a proof lists multipliers: `fact` is `[kind, ℓ, j]` with
+kind 0 the affine map of layer `ℓ`, output `j` (`z = W x + b`, any sign), 1 `a ≥ z` (`m ≥ 0`),
+2 the triangle `a ≤ u (z − l) / (u − l)` (`m ≥ 0`, for `l < 0 < u`), 3 `a = z` when `l ≥ 0`
+(any sign), where `[l, u]` is the interval of `z` at that node.
 
 ## Main definitions
 
@@ -63,10 +67,25 @@ structure ReluMultLit where
   m : RatLit
   deriving FromJson, ToJson
 
-/-- A node of the proof tree: a split or a leaf. -/
+/-- A node of the proof tree: a split, a lemma or a leaf. -/
 structure ReluNodeLit where
-  /-- A case split on `[layer, neuron]`; its inactive case follows, then its active case. -/
+  /-- A case split on the variable `[layer, neuron]`: `≤ value`, then `≥ value` (its two subtrees
+  follow, in that order). -/
   split : Option (Array Nat) := none
+  /-- A lemma on the variable `[layer, neuron]`: `atMost` or `atLeast`, proved by `proof`; its
+  subtree follows. -/
+  lemma : Option (Array Nat) := none
+  /-- The variable of a split or lemma: `"z"` (default), the output of the affine map, or `"x"`,
+  the input of the layer (for layer 0 an input of the network). -/
+  var : Option String := none
+  /-- Where a split cuts (default 0: the phases of a neuron). -/
+  value : Option RatLit := none
+  /-- The upper bound a lemma proves. -/
+  atMost : Option RatLit := none
+  /-- The lower bound a lemma proves. -/
+  atLeast : Option RatLit := none
+  /-- The multipliers proving a lemma. -/
+  proof : Option (Array ReluMultLit) := none
   /-- A leaf: its multipliers. -/
   leaf : Option (Array ReluMultLit) := none
   deriving FromJson, ToJson
@@ -100,41 +119,92 @@ structure VerifiedReluProof where
   /-- **Proof**: the check passes. -/
   ok : check (prep Q) t = true
 
+/-- The multipliers of a leaf or a lemma. -/
+def reluMults (what : String) (es : Array ReluMultLit) :
+    Except String (List (Nat × Nat × Nat × Rat)) := do
+  let mut out : List (Nat × Nat × Nat × Rat) := []
+  for e in es.reverse, r in [0:es.size] do
+    let i := es.size - 1 - r
+    unless e.fact.size = 3 do throw s!"{what}[{i}].fact: give [kind, layer, neuron]"
+    checkVector s!"{what}[{i}].m" #[e.m] 1
+    out := (e.fact[0]!, e.fact[1]!, e.fact[2]!, e.m.toRat) :: out
+  return out
+
+/-- The variable named by a node. -/
+def reluKey (i : Nat) (field : String) (nd : ReluNodeLit) (v : Array Nat) :
+    Except String Englib.NeuralNet.Farkas.Key := do
+  unless v.size = 2 do throw s!"nodes[{i}].{field}: give [layer, neuron]"
+  match nd.var with
+  | none | some "z" => return (2 * v[0]! + 1, v[1]!)
+  | some "x" => return (2 * v[0]!, v[1]!)
+  | some s => throw s!"nodes[{i}].var: \"z\" or \"x\", not \"{s}\""
+
 /-- The tree from its preorder list, from node `i`: the tree and the next node. -/
 def reluTree (nodes : Array ReluNodeLit) : Nat → Nat → Except String (PTree × Nat)
   | 0, _ => throw "nodes: the tree is too deep (a split without its two cases?)"
   | fuel + 1, i => do
     let some nd := nodes[i]? | throw s!"nodes: node {i} is missing (a split needs two cases)"
-    match nd.split, nd.leaf with
-    | some s, none =>
-      unless s.size = 2 do throw s!"nodes[{i}].split: give [layer, neuron]"
-      let (t0, k) ← reluTree nodes fuel (i + 1)
-      let (t1, k') ← reluTree nodes fuel k
-      return (.split s[0]! s[1]! t0 t1, k')
-    | none, some es =>
-      let mut out : List (Nat × Nat × Nat × Rat) := []
-      for e in es.reverse, r in [0:es.size] do
-        unless e.fact.size = 3 do
-          throw s!"nodes[{i}].leaf[{es.size - 1 - r}].fact: give [kind, layer, neuron]"
-        checkVector s!"nodes[{i}].leaf[{es.size - 1 - r}].m" #[e.m] 1
-        out := (e.fact[0]!, e.fact[1]!, e.fact[2]!, e.m.toRat) :: out
-      return (.leaf out, i + 1)
-    | _, _ => throw s!"nodes[{i}]: give either split or leaf"
+    match nd.split, nd.lemma, nd.leaf with
+    | some s, none, none =>
+      let k ← reluKey i "split" nd s
+      let v := (nd.value.map RatLit.toRat).getD 0
+      if let some r := nd.value then checkVector s!"nodes[{i}].value" #[r] 1
+      let (t0, k0) ← reluTree nodes fuel (i + 1)
+      let (t1, k1) ← reluTree nodes fuel k0
+      return (.split k v t0 t1, k1)
+    | none, some s, none =>
+      let k ← reluKey i "lemma" nd s
+      let (up, r) ← match nd.atMost, nd.atLeast with
+        | some r, none => pure (true, r)
+        | none, some r => pure (false, r)
+        | _, _ => throw s!"nodes[{i}]: a lemma gives either atMost or atLeast"
+      checkVector s!"nodes[{i}].{if up then "atMost" else "atLeast"}" #[r] 1
+      let es ← reluMults s!"nodes[{i}].proof" (nd.proof.getD #[])
+      let (t, k1) ← reluTree nodes fuel (i + 1)
+      return (.lemma k up r.toRat es t, k1)
+    | none, none, some es =>
+      return (.leaf (← reluMults s!"nodes[{i}].leaf" es), i + 1)
+    | _, _, _ => throw s!"nodes[{i}]: give one of split, lemma or leaf"
 
-/-- Why a leaf fails (for messages). -/
-def reluLeafError (P : Prep) (path : List (Nat × Nat × Bool)) (es : List (Nat × Nat × Nat × Rat)) :
-    String :=
-  match es.findIdx? (fun e => (entryForm P path e).isNone) with
+/-- The name of a variable, for messages. -/
+def reluKeyName (k : Englib.NeuralNet.Farkas.Key) : String :=
+  if k.1 % 2 = 1 then s!"z of layer {k.1 / 2} neuron {k.2}"
+  else if k.1 = 0 then s!"input {k.2}"
+  else s!"a of layer {k.1 / 2 - 1} neuron {k.2}"
+
+/-- Where each check of `obls` comes from, in the same order. -/
+def reluWhere : List String → PTree → List String
+  | path, .leaf _ => [s!"the leaf at {reluPath path}"]
+  | path, .split k v t0 t1 =>
+    reluWhere (s!"{reluKeyName k} ≤ {showShort v}" :: path) t0 ++
+      reluWhere (s!"{reluKeyName k} ≥ {showShort v}" :: path) t1
+  | path, .lemma k up v _ t =>
+    let fact := s!"{reluKeyName k} {if up then "≤" else "≥"} {showShort v}"
+    s!"the lemma {fact} at {reluPath path}" :: reluWhere (fact :: path) t
+where
+  /-- A path, from the root. -/
+  reluPath (path : List String) : String :=
+    if path.isEmpty then "the root" else String.intercalate ", " path.reverse
+
+/-- The numbers of leaves and of lemmas of a tree. -/
+def reluCount : PTree → Nat × Nat
+  | .leaf _ => (1, 0)
+  | .split _ _ t0 t1 => let a := reluCount t0; let b := reluCount t1; (a.1 + b.1, a.2 + b.2)
+  | .lemma _ _ _ _ t => let a := reluCount t; (a.1, a.2 + 1)
+
+/-- Why a leaf or lemma fails (for messages). -/
+def reluLeafError (P : Prep) (B : Englib.NeuralNet.Farkas.Bounds)
+    (t : Englib.NeuralNet.Farkas.Form) (es : List (Nat × Nat × Nat × Rat)) : String :=
+  match es.findIdx? (fun e => (entryForm P B e).isNone) with
   | some r =>
     let e := es[r]!
     s!"multiplier {r} (fact [{e.1}, {e.2.1}, {e.2.2.1}]) may not be used here: no such fact, a \
-      negative multiplier for an inequality, a triangle for a neuron that is not unstable, or \
-      a = z for a neuron that is not active"
+      negative multiplier for an inequality, a triangle for a neuron whose z is not of both \
+      signs, or a = z for a neuron whose z may be negative"
   | none =>
-    let fs := es.filterMap fun e => (entryForm P path e).map fun f => (e.2.2.2, f)
-    s!"the rest d − c · y − Σ m · fact may be negative: its lower bound over the intervals \
-      is {showShort ((rest P fs).low (bnd P path))}; split more neurons or improve the \
-      multipliers"
+    let fs := es.filterMap (entryForm P B)
+    s!"the rest t − Σ m · fact may be negative: its lower bound over the intervals is \
+      {showShort ((rest t fs).low B.get)}; split more, add lemmas or improve the multipliers"
 
 /-- Validate a raw `relu-proof` certificate. -/
 def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := do
@@ -168,14 +238,10 @@ def verifyReluProof (cert : ReluProofLit) : Except String VerifiedReluProof := d
   if h : check P t = true then
     return ⟨Q, t, h⟩
   else
-    for (path, es) in leaves [] t, r in [0:(leaves [] t).length] do
-      unless path.all (fun e => decide (e.1 + 1 < P.nL)) do
-        throw s!"leaf {r}: a split on a neuron of the last layer (only hidden neurons are split)"
-      unless leafOk P path es do
-        let where_ := if path.isEmpty then "the root" else
-          String.intercalate ", " (path.reverse.map fun e =>
-            s!"layer {e.1} neuron {e.2.1} {if e.2.2 then "active" else "inactive"}")
-        throw s!"leaf {r} ({where_}): {reluLeafError P path es}"
+    let os := obls P P.B0 t
+    for o in os, w in reluWhere [] t do
+      unless leafOk P o.1 o.2.1 o.2.2 do
+        throw s!"{w}: {reluLeafError P o.1 o.2.1 o.2.2}"
     throw "the check failed"
 
 /-- Parse a JSON string and `verifyReluProof` it. -/
@@ -198,10 +264,10 @@ open Englib.Run Englib.Cert
 /-- Checks `relu-proof` certificates. -/
 def checkReluProof : KindCheck := .simple fun contents => do
   let V ← verifyReluProofJson contents
-  let nLeaves := (Englib.NeuralNet.Farkas.leaves [] V.t).length
+  let (nLeaves, nLemmas) := reluCount V.t
   pure ("proved",
     s!"  (every input in the box gives objective · output ≤ {showShort V.Q.d}; \
-      {V.Q.net.length} layers, {nLeaves} leaves; ",
+      {V.Q.net.length} layers, {nLeaves} leaves, {nLemmas} lemmas; ",
     ["the network in exact arithmetic: floating-point inference rounds and needs a margin",
       "the weights are those of the deployed network (the checker trusts them)",
       "whether the network is an accurate model is a validation question",

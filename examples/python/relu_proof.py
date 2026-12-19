@@ -8,6 +8,8 @@ stays below 0.45, even after splitting the box into 16 cells. A proof by case sp
 phases of the neurons, with Farkas multipliers at the leaves (``relu-proof``, as Reluplex and
 Marabou produce), shows that it stays below 0.02 and above -0.8 for every input of the box. The
 claim that it stays below 0.01 is false (the input (-0.2, -0.15) gives 0.0101) and is refused.
+The upper bound is also proved with lemmas: bounds on the hidden neurons proved once at the root
+and used by every leaf (``lemmas="root"``).
 
 Usage:
     python3 relu_proof.py            # build, check, print a summary
@@ -55,6 +57,11 @@ LOWER = relu_proof_certificate(layers=NET, input_low=LOW, input_high=HIGH, objec
                                bound=F(4, 5), name="random 2-8-8-1, output at least -0.8")
 
 
+UPPER_LEMMAS = relu_proof_certificate(layers=NET, input_low=LOW, input_high=HIGH, objective=[1],
+                                      bound=F(1, 50), lemmas="root",
+                                      name="random 2-8-8-1, output at most 0.02, with lemmas")
+
+
 def too_tight():
     """The proof of the upper bound, claiming 0.01 instead: false, as the grid shows."""
     c = copy.deepcopy(UPPER)
@@ -63,7 +70,8 @@ def too_tight():
     return c
 
 
-GOOD = {"relu_proof_random_upper": UPPER, "relu_proof_random_lower": LOWER}
+GOOD = {"relu_proof_random_upper": UPPER, "relu_proof_random_lower": LOWER,
+        "relu_proof_random_upper_lemmas": UPPER_LEMMAS}
 BAD = {"relu_proof_random_too_tight": too_tight()}
 
 
@@ -72,7 +80,9 @@ def main() -> int:
     _, hi16 = relu_bounds(NET, LOW, HIGH, [4, 4])
     print(f"grid of 41 × 41 inputs: output from {float(min(ys)):.4f} to {float(max(ys)):.4f}")
     print(f"interval propagation, 16 cells: output at most {float(hi16[0]):.4f}")
-    print(f"proof trees: {len(UPPER['nodes'])} and {len(LOWER['nodes'])} nodes\n")
+    lem = sum("lemma" in n for n in UPPER_LEMMAS["nodes"])
+    print(f"proof trees: {len(UPPER['nodes'])} and {len(LOWER['nodes'])} nodes; with lemmas, "
+          f"{len(UPPER_LEMMAS['nodes'])} nodes of which {lem} lemmas\n")
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True
