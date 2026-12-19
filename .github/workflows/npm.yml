@@ -131,5 +131,5 @@ jobs:
               echo "@englib/$p@$v is already on npm"
               continue
             fi
-            npm publish "packs/englib-$p-$v.tgz" --access public --provenance
+            npm publish "./packs/englib-$p-$v.tgz" --access public --provenance
           done
