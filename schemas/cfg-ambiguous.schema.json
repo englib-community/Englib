@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cfg-ambiguous.schema.json",
+  "title": "Englib cfg-ambiguous certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "grammar",
+    "string",
+    "derivations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cfg-ambiguous"
+    },
+    "grammar": {
+      "$ref": "common.schema.json#/$defs/cfgGrammar"
+    },
+    "string": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The string of tokens."
+    },
+    "derivations": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Two different leftmost derivations, as production numbers in order.",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

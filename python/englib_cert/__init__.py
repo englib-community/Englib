@@ -64,6 +64,8 @@ kind                                   producers
 ``carrier-density``                    ``carrier_density_certificate``
 ``cash-flow``                          ``cash_flow_certificate``
 ``casting-riser``                      ``casting_riser_certificate``
+``cfg-ambiguous``                      ``cfg_ambiguous_certificate``
+``cfg-ll1``                            ``cfg_ll1_certificate``
 ``charge-time``                        ``charge_time_certificate``
 ``chemical-equilibrium``               ``chemical_equilibrium_certificate``
 ``chemostat-biomass``                  ``chemostat_biomass_certificate``
@@ -988,6 +990,17 @@ from .geomatic import (  # noqa: F401
     contour_certificate,
     parcel_area_certificate,
     traverse_certificate,
+)
+from .grammar import (  # noqa: F401
+    antlr_grammar,
+    cfg_ambiguous_certificate,
+    cfg_ll1_certificate,
+    find_ambiguity,
+    lark_grammar,
+    ll1_conflicts,
+    ll1_sets,
+    nonreserved,
+    useless_symbols,
 )
 from .harbour_checks import (  # noqa: F401
     dive_depth_certificate,

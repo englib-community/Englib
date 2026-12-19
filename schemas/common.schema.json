@@ -63,6 +63,61 @@
         }
       },
       "description": "A polynomial: a list of terms, the coefficient c times x0^e0 x1^e1 ..."
+    },
+    "cfgGrammar": {
+      "type": "object",
+      "description": "A context-free grammar over tokens.",
+      "required": [
+        "terminals",
+        "nonterminals",
+        "start",
+        "productions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "terminals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The names of the tokens."
+        },
+        "nonterminals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The names of the nonterminals (distinct from the tokens)."
+        },
+        "start": {
+          "type": "string",
+          "description": "The start symbol (a nonterminal)."
+        },
+        "productions": {
+          "type": "array",
+          "description": "The productions, numbered from 0.",
+          "items": {
+            "type": "object",
+            "required": [
+              "lhs",
+              "rhs"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "lhs": {
+                "type": "string"
+              },
+              "rhs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Empty for an empty production."
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

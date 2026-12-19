@@ -287,6 +287,8 @@
 | `Cert.Core.Formula.Uncertainty` | [`"measurement-uncertainty"`](../kinds/measurement-uncertainty.md) |
 | `Cert.Core.Gas.Mixture.Meaning` | Gas heating certificates: what a verified one means |
 | `Cert.Core.Gas.Mixture` | [`"gas-heating"`](../kinds/gas-heating.md) |
+| `Cert.Core.Grammar.Meaning` | Grammar: what a verified one means |
+| `Cert.Core.Grammar` | [`"cfg-ll1"`](../kinds/cfg-ll1.md), [`"cfg-ambiguous"`](../kinds/cfg-ambiguous.md) |
 | `Cert.Core.Linear.PotentialNetwork.Meaning` | Potential network certificates: what a verified one means |
 | `Cert.Core.Linear.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
 | `Cert.Core.Linear.Program.Meaning` | Optimal plan certificates: what a verified one means |

@@ -1,0 +1,255 @@
+{
+ "kind": "cfg-ambiguous",
+ "grammar": {
+  "terminals": [
+   "POW",
+   "TIMES",
+   "DIV",
+   "PLUS",
+   "MINUS",
+   "LPAREN",
+   "RPAREN",
+   "SCIENTIFIC_NUMBER",
+   "VARIABLE",
+   "EQ",
+   "GT",
+   "LT"
+  ],
+  "nonterminals": [
+   "file_",
+   "equation",
+   "expression",
+   "atom",
+   "scientific",
+   "variable",
+   "relop",
+   "file___1",
+   "expression__2",
+   "expression__3",
+   "expression__4",
+   "expression__5"
+  ],
+  "start": "file_",
+  "productions": [
+   {
+    "lhs": "file___1",
+    "rhs": []
+   },
+   {
+    "lhs": "file___1",
+    "rhs": [
+     "equation",
+     "file___1"
+    ]
+   },
+   {
+    "lhs": "file_",
+    "rhs": [
+     "file___1"
+    ]
+   },
+   {
+    "lhs": "equation",
+    "rhs": [
+     "expression",
+     "relop",
+     "expression"
+    ]
+   },
+   {
+    "lhs": "expression__2",
+    "rhs": [
+     "TIMES"
+    ]
+   },
+   {
+    "lhs": "expression__2",
+    "rhs": [
+     "DIV"
+    ]
+   },
+   {
+    "lhs": "expression__3",
+    "rhs": [
+     "PLUS"
+    ]
+   },
+   {
+    "lhs": "expression__3",
+    "rhs": [
+     "MINUS"
+    ]
+   },
+   {
+    "lhs": "expression__4",
+    "rhs": [
+     "PLUS"
+    ]
+   },
+   {
+    "lhs": "expression__4",
+    "rhs": [
+     "MINUS"
+    ]
+   },
+   {
+    "lhs": "expression__5",
+    "rhs": []
+   },
+   {
+    "lhs": "expression__5",
+    "rhs": [
+     "expression__4",
+     "expression__5"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "expression",
+     "POW",
+     "expression"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "expression",
+     "expression__2",
+     "expression"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "expression",
+     "expression__3",
+     "expression"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "LPAREN",
+     "expression",
+     "RPAREN"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "expression__5",
+     "atom"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "scientific"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "variable"
+    ]
+   },
+   {
+    "lhs": "scientific",
+    "rhs": [
+     "SCIENTIFIC_NUMBER"
+    ]
+   },
+   {
+    "lhs": "variable",
+    "rhs": [
+     "VARIABLE"
+    ]
+   },
+   {
+    "lhs": "relop",
+    "rhs": [
+     "EQ"
+    ]
+   },
+   {
+    "lhs": "relop",
+    "rhs": [
+     "GT"
+    ]
+   },
+   {
+    "lhs": "relop",
+    "rhs": [
+     "LT"
+    ]
+   }
+  ]
+ },
+ "string": [
+  "VARIABLE",
+  "TIMES",
+  "VARIABLE",
+  "MINUS",
+  "VARIABLE",
+  "EQ",
+  "SCIENTIFIC_NUMBER"
+ ],
+ "derivations": [
+  [
+   2,
+   1,
+   3,
+   13,
+   16,
+   10,
+   18,
+   20,
+   4,
+   14,
+   16,
+   10,
+   18,
+   20,
+   7,
+   16,
+   10,
+   18,
+   20,
+   21,
+   16,
+   10,
+   17,
+   19,
+   0
+  ],
+  [
+   2,
+   1,
+   3,
+   14,
+   13,
+   16,
+   10,
+   18,
+   20,
+   4,
+   16,
+   10,
+   18,
+   20,
+   7,
+   16,
+   10,
+   18,
+   20,
+   21,
+   16,
+   10,
+   17,
+   19,
+   0
+  ]
+ ],
+ "name": "arithmetic.g4 (antlr/grammars-v4 at 7f7aa9e10e45, BSD licence)"
+}

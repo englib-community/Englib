@@ -199,6 +199,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How often may a machine switch between two stable controllers without becoming unstable? [`dwell_time.py`](../examples/python/dwell_time.py)
 - Can a feedback make a nonlinear arm exactly linear? [`feedback_linearization.py`](../examples/python/feedback_linearization.py)
 - Does a controller computed with integers keep its states within bounds and never overflow? [`fixed_point_controller.py`](../examples/python/fixed_point_controller.py)
+- Can a rule written for a controller be read two ways? [`grammar_alarm_rules.py`](../examples/python/grammar_alarm_rules.py)
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
 - From which starting states does a controller never saturate its motor, whatever the disturbance? [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py)
@@ -427,5 +428,6 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## Several fields at once
 
+- Can a grammar of a programming language read one text two ways? [`grammar_antlr.py`](../examples/python/grammar_antlr.py)
 - One small example per field for the newer checks [`new_checks_by_field.py`](../examples/python/new_checks_by_field.py)
 - Does my city's air, my tap water or my workshop's noise comply with the law? [`regulation_checks.py`](../examples/python/regulation_checks.py)

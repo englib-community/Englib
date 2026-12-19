@@ -1,0 +1,214 @@
+{
+ "kind": "cfg-ll1",
+ "grammar": {
+  "terminals": [
+   "VARIABLE",
+   "\"\u03bb\"",
+   "\".\"",
+   "\"(\"",
+   "\")\""
+  ],
+  "nonterminals": [
+   "file_",
+   "expression",
+   "function_",
+   "application",
+   "scope"
+  ],
+  "start": "file_",
+  "productions": [
+   {
+    "lhs": "file_",
+    "rhs": [
+     "expression"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "VARIABLE"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "function_"
+    ]
+   },
+   {
+    "lhs": "expression",
+    "rhs": [
+     "application"
+    ]
+   },
+   {
+    "lhs": "function_",
+    "rhs": [
+     "\"\u03bb\"",
+     "VARIABLE",
+     "\".\"",
+     "scope"
+    ]
+   },
+   {
+    "lhs": "application",
+    "rhs": [
+     "\"(\"",
+     "expression",
+     "expression",
+     "\")\""
+    ]
+   },
+   {
+    "lhs": "scope",
+    "rhs": [
+     "expression"
+    ]
+   }
+  ]
+ },
+ "nullable": [],
+ "first": [
+  {
+   "symbol": "file_",
+   "tokens": [
+    "\"(\"",
+    "\"\u03bb\"",
+    "VARIABLE"
+   ]
+  },
+  {
+   "symbol": "expression",
+   "tokens": [
+    "\"(\"",
+    "\"\u03bb\"",
+    "VARIABLE"
+   ]
+  },
+  {
+   "symbol": "function_",
+   "tokens": [
+    "\"\u03bb\""
+   ]
+  },
+  {
+   "symbol": "application",
+   "tokens": [
+    "\"(\""
+   ]
+  },
+  {
+   "symbol": "scope",
+   "tokens": [
+    "\"(\"",
+    "\"\u03bb\"",
+    "VARIABLE"
+   ]
+  }
+ ],
+ "follow": [
+  {
+   "symbol": "file_",
+   "tokens": [],
+   "end": true
+  },
+  {
+   "symbol": "expression",
+   "tokens": [
+    "\"(\"",
+    "\")\"",
+    "\"\u03bb\"",
+    "VARIABLE"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "function_",
+   "tokens": [
+    "\"(\"",
+    "\")\"",
+    "\"\u03bb\"",
+    "VARIABLE"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "application",
+   "tokens": [
+    "\"(\"",
+    "\")\"",
+    "\"\u03bb\"",
+    "VARIABLE"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "scope",
+   "tokens": [
+    "\"(\"",
+    "\")\"",
+    "\"\u03bb\"",
+    "VARIABLE"
+   ],
+   "end": true
+  }
+ ],
+ "table": [
+  {
+   "symbol": "file_",
+   "token": "\"(\"",
+   "production": 0
+  },
+  {
+   "symbol": "file_",
+   "token": "\"\u03bb\"",
+   "production": 0
+  },
+  {
+   "symbol": "file_",
+   "token": "VARIABLE",
+   "production": 0
+  },
+  {
+   "symbol": "expression",
+   "token": "VARIABLE",
+   "production": 1
+  },
+  {
+   "symbol": "expression",
+   "token": "\"\u03bb\"",
+   "production": 2
+  },
+  {
+   "symbol": "expression",
+   "token": "\"(\"",
+   "production": 3
+  },
+  {
+   "symbol": "function_",
+   "token": "\"\u03bb\"",
+   "production": 4
+  },
+  {
+   "symbol": "application",
+   "token": "\"(\"",
+   "production": 5
+  },
+  {
+   "symbol": "scope",
+   "token": "\"(\"",
+   "production": 6
+  },
+  {
+   "symbol": "scope",
+   "token": "\"\u03bb\"",
+   "production": 6
+  },
+  {
+   "symbol": "scope",
+   "token": "VARIABLE",
+   "production": 6
+  }
+ ],
+ "name": "lambda.g4 (antlr/grammars-v4 at 7f7aa9e10e45, BSD licence)"
+}

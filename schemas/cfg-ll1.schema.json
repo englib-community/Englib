@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cfg-ll1.schema.json",
+  "title": "Englib cfg-ll1 certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "grammar",
+    "nullable",
+    "first",
+    "follow",
+    "table"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cfg-ll1"
+    },
+    "grammar": {
+      "$ref": "common.schema.json#/$defs/cfgGrammar"
+    },
+    "nullable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The nonterminals that may derive the empty string."
+    },
+    "first": {
+      "type": "array",
+      "description": "FIRST of each nonterminal (those not listed: empty).",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "tokens"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "end": {
+            "type": "boolean",
+            "description": "The end of the input belongs to the set (FOLLOW only)."
+          }
+        }
+      }
+    },
+    "follow": {
+      "type": "array",
+      "description": "FOLLOW of each nonterminal (those not listed: empty).",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "tokens"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "end": {
+            "type": "boolean",
+            "description": "The end of the input belongs to the set (FOLLOW only)."
+          }
+        }
+      }
+    },
+    "table": {
+      "type": "array",
+      "description": "The LL(1) table: nonterminal, lookahead (a token, or the end), production.",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "production"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "end": {
+            "type": "boolean"
+          },
+          "production": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+ "kind": "cfg-ambiguous",
+ "grammar": {
+  "terminals": [
+   "\"when\"",
+   "\"then\"",
+   "\"and\"",
+   "\"or\"",
+   "\"(\"",
+   "\")\"",
+   "SENSOR",
+   "\"above\"",
+   "NUMBER",
+   "\"below\"",
+   "DEVICE",
+   "\"on\"",
+   "\"off\"",
+   "VALVE",
+   "\"open\"",
+   "\"alarm\"",
+   "\"stop\""
+  ],
+  "nonterminals": [
+   "rule",
+   "cond",
+   "test",
+   "action"
+  ],
+  "start": "rule",
+  "productions": [
+   {
+    "lhs": "rule",
+    "rhs": [
+     "\"when\"",
+     "cond",
+     "\"then\"",
+     "action"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "cond",
+     "\"and\"",
+     "cond"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "cond",
+     "\"or\"",
+     "cond"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "\"(\"",
+     "cond",
+     "\")\""
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "test"
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "SENSOR",
+     "\"above\"",
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "SENSOR",
+     "\"below\"",
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "DEVICE",
+     "\"on\""
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "DEVICE",
+     "\"off\""
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "VALVE",
+     "\"open\""
+    ]
+   },
+   {
+    "lhs": "action",
+    "rhs": [
+     "\"alarm\""
+    ]
+   },
+   {
+    "lhs": "action",
+    "rhs": [
+     "\"stop\"",
+     "DEVICE"
+    ]
+   }
+  ]
+ },
+ "string": [
+  "\"when\"",
+  "SENSOR",
+  "\"above\"",
+  "NUMBER",
+  "\"and\"",
+  "DEVICE",
+  "\"off\"",
+  "\"or\"",
+  "VALVE",
+  "\"open\"",
+  "\"then\"",
+  "\"alarm\""
+ ],
+ "derivations": [
+  [
+   0,
+   1,
+   4,
+   5,
+   2,
+   4,
+   8,
+   4,
+   9,
+   10
+  ],
+  [
+   0,
+   2,
+   1,
+   4,
+   5,
+   4,
+   8,
+   4,
+   9,
+   10
+  ]
+ ],
+ "name": "alarm rules, naive"
+}

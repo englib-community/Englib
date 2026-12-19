@@ -64,6 +64,8 @@
         "carrier-density",
         "cash-flow",
         "casting-riser",
+        "cfg-ambiguous",
+        "cfg-ll1",
         "charge-time",
         "chemical-equilibrium",
         "chemostat-biomass",
@@ -1278,6 +1280,36 @@
       },
       "then": {
         "$ref": "casting-riser.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cfg-ambiguous"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cfg-ambiguous.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cfg-ll1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cfg-ll1.schema.json"
       }
     },
     {

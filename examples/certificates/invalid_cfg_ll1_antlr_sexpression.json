@@ -1,0 +1,365 @@
+{
+ "kind": "cfg-ll1",
+ "grammar": {
+  "terminals": [
+   "LPAREN",
+   "DOT",
+   "RPAREN",
+   "STRING",
+   "SYMBOL",
+   "NUMBER"
+  ],
+  "nonterminals": [
+   "sexpr",
+   "item",
+   "list_",
+   "atom",
+   "sexpr__1",
+   "list___2"
+  ],
+  "start": "sexpr",
+  "productions": [
+   {
+    "lhs": "sexpr__1",
+    "rhs": []
+   },
+   {
+    "lhs": "sexpr__1",
+    "rhs": [
+     "item",
+     "sexpr__1"
+    ]
+   },
+   {
+    "lhs": "sexpr",
+    "rhs": [
+     "sexpr__1"
+    ]
+   },
+   {
+    "lhs": "item",
+    "rhs": [
+     "atom"
+    ]
+   },
+   {
+    "lhs": "item",
+    "rhs": [
+     "list_"
+    ]
+   },
+   {
+    "lhs": "item",
+    "rhs": [
+     "LPAREN",
+     "item",
+     "DOT",
+     "item",
+     "RPAREN"
+    ]
+   },
+   {
+    "lhs": "list___2",
+    "rhs": []
+   },
+   {
+    "lhs": "list___2",
+    "rhs": [
+     "item",
+     "list___2"
+    ]
+   },
+   {
+    "lhs": "list_",
+    "rhs": [
+     "LPAREN",
+     "list___2",
+     "RPAREN"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "STRING"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "SYMBOL"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "DOT"
+    ]
+   }
+  ]
+ },
+ "nullable": [
+  "sexpr",
+  "sexpr__1",
+  "list___2"
+ ],
+ "first": [
+  {
+   "symbol": "sexpr",
+   "tokens": [
+    "DOT",
+    "LPAREN",
+    "NUMBER",
+    "STRING",
+    "SYMBOL"
+   ]
+  },
+  {
+   "symbol": "item",
+   "tokens": [
+    "DOT",
+    "LPAREN",
+    "NUMBER",
+    "STRING",
+    "SYMBOL"
+   ]
+  },
+  {
+   "symbol": "list_",
+   "tokens": [
+    "LPAREN"
+   ]
+  },
+  {
+   "symbol": "atom",
+   "tokens": [
+    "DOT",
+    "NUMBER",
+    "STRING",
+    "SYMBOL"
+   ]
+  },
+  {
+   "symbol": "sexpr__1",
+   "tokens": [
+    "DOT",
+    "LPAREN",
+    "NUMBER",
+    "STRING",
+    "SYMBOL"
+   ]
+  },
+  {
+   "symbol": "list___2",
+   "tokens": [
+    "DOT",
+    "LPAREN",
+    "NUMBER",
+    "STRING",
+    "SYMBOL"
+   ]
+  }
+ ],
+ "follow": [
+  {
+   "symbol": "sexpr",
+   "tokens": [],
+   "end": true
+  },
+  {
+   "symbol": "item",
+   "tokens": [
+    "DOT",
+    "LPAREN",
+    "NUMBER",
+    "RPAREN",
+    "STRING",
+    "SYMBOL"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "list_",
+   "tokens": [
+    "DOT",
+    "LPAREN",
+    "NUMBER",
+    "RPAREN",
+    "STRING",
+    "SYMBOL"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "atom",
+   "tokens": [
+    "DOT",
+    "LPAREN",
+    "NUMBER",
+    "RPAREN",
+    "STRING",
+    "SYMBOL"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "sexpr__1",
+   "tokens": [],
+   "end": true
+  },
+  {
+   "symbol": "list___2",
+   "tokens": [
+    "RPAREN"
+   ]
+  }
+ ],
+ "table": [
+  {
+   "symbol": "sexpr__1",
+   "end": true,
+   "production": 0
+  },
+  {
+   "symbol": "sexpr__1",
+   "token": "DOT",
+   "production": 1
+  },
+  {
+   "symbol": "sexpr__1",
+   "token": "LPAREN",
+   "production": 1
+  },
+  {
+   "symbol": "sexpr__1",
+   "token": "NUMBER",
+   "production": 1
+  },
+  {
+   "symbol": "sexpr__1",
+   "token": "STRING",
+   "production": 1
+  },
+  {
+   "symbol": "sexpr__1",
+   "token": "SYMBOL",
+   "production": 1
+  },
+  {
+   "symbol": "sexpr",
+   "token": "DOT",
+   "production": 2
+  },
+  {
+   "symbol": "sexpr",
+   "token": "LPAREN",
+   "production": 2
+  },
+  {
+   "symbol": "sexpr",
+   "token": "NUMBER",
+   "production": 2
+  },
+  {
+   "symbol": "sexpr",
+   "token": "STRING",
+   "production": 2
+  },
+  {
+   "symbol": "sexpr",
+   "token": "SYMBOL",
+   "production": 2
+  },
+  {
+   "symbol": "sexpr",
+   "end": true,
+   "production": 2
+  },
+  {
+   "symbol": "item",
+   "token": "DOT",
+   "production": 3
+  },
+  {
+   "symbol": "item",
+   "token": "NUMBER",
+   "production": 3
+  },
+  {
+   "symbol": "item",
+   "token": "STRING",
+   "production": 3
+  },
+  {
+   "symbol": "item",
+   "token": "SYMBOL",
+   "production": 3
+  },
+  {
+   "symbol": "item",
+   "token": "LPAREN",
+   "production": 4
+  },
+  {
+   "symbol": "list___2",
+   "token": "RPAREN",
+   "production": 6
+  },
+  {
+   "symbol": "list___2",
+   "token": "DOT",
+   "production": 7
+  },
+  {
+   "symbol": "list___2",
+   "token": "LPAREN",
+   "production": 7
+  },
+  {
+   "symbol": "list___2",
+   "token": "NUMBER",
+   "production": 7
+  },
+  {
+   "symbol": "list___2",
+   "token": "STRING",
+   "production": 7
+  },
+  {
+   "symbol": "list___2",
+   "token": "SYMBOL",
+   "production": 7
+  },
+  {
+   "symbol": "list_",
+   "token": "LPAREN",
+   "production": 8
+  },
+  {
+   "symbol": "atom",
+   "token": "STRING",
+   "production": 9
+  },
+  {
+   "symbol": "atom",
+   "token": "SYMBOL",
+   "production": 10
+  },
+  {
+   "symbol": "atom",
+   "token": "NUMBER",
+   "production": 11
+  },
+  {
+   "symbol": "atom",
+   "token": "DOT",
+   "production": 12
+  }
+ ],
+ "name": "sexpression.g4 (antlr/grammars-v4 at 7f7aa9e10e45, MIT licence)"
+}

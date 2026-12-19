@@ -1,0 +1,143 @@
+{
+ "kind": "cfg-ambiguous",
+ "grammar": {
+  "terminals": [
+   "LPAREN",
+   "DOT",
+   "RPAREN",
+   "STRING",
+   "SYMBOL",
+   "NUMBER"
+  ],
+  "nonterminals": [
+   "sexpr",
+   "item",
+   "list_",
+   "atom",
+   "sexpr__1",
+   "list___2"
+  ],
+  "start": "sexpr",
+  "productions": [
+   {
+    "lhs": "sexpr__1",
+    "rhs": []
+   },
+   {
+    "lhs": "sexpr__1",
+    "rhs": [
+     "item",
+     "sexpr__1"
+    ]
+   },
+   {
+    "lhs": "sexpr",
+    "rhs": [
+     "sexpr__1"
+    ]
+   },
+   {
+    "lhs": "item",
+    "rhs": [
+     "atom"
+    ]
+   },
+   {
+    "lhs": "item",
+    "rhs": [
+     "list_"
+    ]
+   },
+   {
+    "lhs": "item",
+    "rhs": [
+     "LPAREN",
+     "item",
+     "DOT",
+     "item",
+     "RPAREN"
+    ]
+   },
+   {
+    "lhs": "list___2",
+    "rhs": []
+   },
+   {
+    "lhs": "list___2",
+    "rhs": [
+     "item",
+     "list___2"
+    ]
+   },
+   {
+    "lhs": "list_",
+    "rhs": [
+     "LPAREN",
+     "list___2",
+     "RPAREN"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "STRING"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "SYMBOL"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "atom",
+    "rhs": [
+     "DOT"
+    ]
+   }
+  ]
+ },
+ "string": [
+  "LPAREN",
+  "SYMBOL",
+  "DOT",
+  "SYMBOL",
+  "RPAREN"
+ ],
+ "derivations": [
+  [
+   2,
+   1,
+   4,
+   8,
+   7,
+   3,
+   10,
+   7,
+   3,
+   12,
+   7,
+   3,
+   10,
+   6,
+   0
+  ],
+  [
+   2,
+   1,
+   5,
+   3,
+   10,
+   3,
+   10,
+   0
+  ]
+ ],
+ "name": "sexpression.g4 (antlr/grammars-v4 at 7f7aa9e10e45, MIT licence)"
+}

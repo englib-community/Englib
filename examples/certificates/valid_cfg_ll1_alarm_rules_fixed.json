@@ -1,0 +1,571 @@
+{
+ "kind": "cfg-ll1",
+ "grammar": {
+  "terminals": [
+   "\"when\"",
+   "\"then\"",
+   "\"and\"",
+   "\"or\"",
+   "\"(\"",
+   "\")\"",
+   "SENSOR",
+   "DEVICE",
+   "VALVE",
+   "\"open\"",
+   "\"above\"",
+   "NUMBER",
+   "\"below\"",
+   "\"on\"",
+   "\"off\"",
+   "\"alarm\"",
+   "\"stop\""
+  ],
+  "nonterminals": [
+   "rule",
+   "cond",
+   "more",
+   "unit",
+   "test",
+   "level",
+   "state",
+   "action",
+   "more__1",
+   "more__2",
+   "more__3",
+   "more__4",
+   "more__5",
+   "more__6"
+  ],
+  "start": "rule",
+  "productions": [
+   {
+    "lhs": "rule",
+    "rhs": [
+     "\"when\"",
+     "cond",
+     "\"then\"",
+     "action"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "unit",
+     "more"
+    ]
+   },
+   {
+    "lhs": "more__1",
+    "rhs": [
+     "\"and\"",
+     "unit"
+    ]
+   },
+   {
+    "lhs": "more__2",
+    "rhs": []
+   },
+   {
+    "lhs": "more__2",
+    "rhs": [
+     "more__1",
+     "more__2"
+    ]
+   },
+   {
+    "lhs": "more__3",
+    "rhs": [
+     "more__1",
+     "more__2"
+    ]
+   },
+   {
+    "lhs": "more__4",
+    "rhs": [
+     "\"or\"",
+     "unit"
+    ]
+   },
+   {
+    "lhs": "more__5",
+    "rhs": []
+   },
+   {
+    "lhs": "more__5",
+    "rhs": [
+     "more__4",
+     "more__5"
+    ]
+   },
+   {
+    "lhs": "more__6",
+    "rhs": [
+     "more__4",
+     "more__5"
+    ]
+   },
+   {
+    "lhs": "more",
+    "rhs": [
+     "more__3"
+    ]
+   },
+   {
+    "lhs": "more",
+    "rhs": [
+     "more__6"
+    ]
+   },
+   {
+    "lhs": "more",
+    "rhs": []
+   },
+   {
+    "lhs": "unit",
+    "rhs": [
+     "\"(\"",
+     "cond",
+     "\")\""
+    ]
+   },
+   {
+    "lhs": "unit",
+    "rhs": [
+     "test"
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "SENSOR",
+     "level"
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "DEVICE",
+     "state"
+    ]
+   },
+   {
+    "lhs": "test",
+    "rhs": [
+     "VALVE",
+     "\"open\""
+    ]
+   },
+   {
+    "lhs": "level",
+    "rhs": [
+     "\"above\"",
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "level",
+    "rhs": [
+     "\"below\"",
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "state",
+    "rhs": [
+     "\"on\""
+    ]
+   },
+   {
+    "lhs": "state",
+    "rhs": [
+     "\"off\""
+    ]
+   },
+   {
+    "lhs": "action",
+    "rhs": [
+     "\"alarm\""
+    ]
+   },
+   {
+    "lhs": "action",
+    "rhs": [
+     "\"stop\"",
+     "DEVICE"
+    ]
+   }
+  ]
+ },
+ "nullable": [
+  "more",
+  "more__2",
+  "more__5"
+ ],
+ "first": [
+  {
+   "symbol": "rule",
+   "tokens": [
+    "\"when\""
+   ]
+  },
+  {
+   "symbol": "cond",
+   "tokens": [
+    "\"(\"",
+    "DEVICE",
+    "SENSOR",
+    "VALVE"
+   ]
+  },
+  {
+   "symbol": "more",
+   "tokens": [
+    "\"and\"",
+    "\"or\""
+   ]
+  },
+  {
+   "symbol": "unit",
+   "tokens": [
+    "\"(\"",
+    "DEVICE",
+    "SENSOR",
+    "VALVE"
+   ]
+  },
+  {
+   "symbol": "test",
+   "tokens": [
+    "DEVICE",
+    "SENSOR",
+    "VALVE"
+   ]
+  },
+  {
+   "symbol": "level",
+   "tokens": [
+    "\"above\"",
+    "\"below\""
+   ]
+  },
+  {
+   "symbol": "state",
+   "tokens": [
+    "\"off\"",
+    "\"on\""
+   ]
+  },
+  {
+   "symbol": "action",
+   "tokens": [
+    "\"alarm\"",
+    "\"stop\""
+   ]
+  },
+  {
+   "symbol": "more__1",
+   "tokens": [
+    "\"and\""
+   ]
+  },
+  {
+   "symbol": "more__2",
+   "tokens": [
+    "\"and\""
+   ]
+  },
+  {
+   "symbol": "more__3",
+   "tokens": [
+    "\"and\""
+   ]
+  },
+  {
+   "symbol": "more__4",
+   "tokens": [
+    "\"or\""
+   ]
+  },
+  {
+   "symbol": "more__5",
+   "tokens": [
+    "\"or\""
+   ]
+  },
+  {
+   "symbol": "more__6",
+   "tokens": [
+    "\"or\""
+   ]
+  }
+ ],
+ "follow": [
+  {
+   "symbol": "rule",
+   "tokens": [],
+   "end": true
+  },
+  {
+   "symbol": "cond",
+   "tokens": [
+    "\")\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "more",
+   "tokens": [
+    "\")\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "unit",
+   "tokens": [
+    "\")\"",
+    "\"and\"",
+    "\"or\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "test",
+   "tokens": [
+    "\")\"",
+    "\"and\"",
+    "\"or\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "level",
+   "tokens": [
+    "\")\"",
+    "\"and\"",
+    "\"or\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "state",
+   "tokens": [
+    "\")\"",
+    "\"and\"",
+    "\"or\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "action",
+   "tokens": [],
+   "end": true
+  },
+  {
+   "symbol": "more__1",
+   "tokens": [
+    "\")\"",
+    "\"and\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "more__2",
+   "tokens": [
+    "\")\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "more__3",
+   "tokens": [
+    "\")\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "more__4",
+   "tokens": [
+    "\")\"",
+    "\"or\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "more__5",
+   "tokens": [
+    "\")\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "more__6",
+   "tokens": [
+    "\")\"",
+    "\"then\""
+   ]
+  }
+ ],
+ "table": [
+  {
+   "symbol": "rule",
+   "token": "\"when\"",
+   "production": 0
+  },
+  {
+   "symbol": "cond",
+   "token": "\"(\"",
+   "production": 1
+  },
+  {
+   "symbol": "cond",
+   "token": "DEVICE",
+   "production": 1
+  },
+  {
+   "symbol": "cond",
+   "token": "SENSOR",
+   "production": 1
+  },
+  {
+   "symbol": "cond",
+   "token": "VALVE",
+   "production": 1
+  },
+  {
+   "symbol": "more__1",
+   "token": "\"and\"",
+   "production": 2
+  },
+  {
+   "symbol": "more__2",
+   "token": "\")\"",
+   "production": 3
+  },
+  {
+   "symbol": "more__2",
+   "token": "\"then\"",
+   "production": 3
+  },
+  {
+   "symbol": "more__2",
+   "token": "\"and\"",
+   "production": 4
+  },
+  {
+   "symbol": "more__3",
+   "token": "\"and\"",
+   "production": 5
+  },
+  {
+   "symbol": "more__4",
+   "token": "\"or\"",
+   "production": 6
+  },
+  {
+   "symbol": "more__5",
+   "token": "\")\"",
+   "production": 7
+  },
+  {
+   "symbol": "more__5",
+   "token": "\"then\"",
+   "production": 7
+  },
+  {
+   "symbol": "more__5",
+   "token": "\"or\"",
+   "production": 8
+  },
+  {
+   "symbol": "more__6",
+   "token": "\"or\"",
+   "production": 9
+  },
+  {
+   "symbol": "more",
+   "token": "\"and\"",
+   "production": 10
+  },
+  {
+   "symbol": "more",
+   "token": "\"or\"",
+   "production": 11
+  },
+  {
+   "symbol": "more",
+   "token": "\")\"",
+   "production": 12
+  },
+  {
+   "symbol": "more",
+   "token": "\"then\"",
+   "production": 12
+  },
+  {
+   "symbol": "unit",
+   "token": "\"(\"",
+   "production": 13
+  },
+  {
+   "symbol": "unit",
+   "token": "DEVICE",
+   "production": 14
+  },
+  {
+   "symbol": "unit",
+   "token": "SENSOR",
+   "production": 14
+  },
+  {
+   "symbol": "unit",
+   "token": "VALVE",
+   "production": 14
+  },
+  {
+   "symbol": "test",
+   "token": "SENSOR",
+   "production": 15
+  },
+  {
+   "symbol": "test",
+   "token": "DEVICE",
+   "production": 16
+  },
+  {
+   "symbol": "test",
+   "token": "VALVE",
+   "production": 17
+  },
+  {
+   "symbol": "level",
+   "token": "\"above\"",
+   "production": 18
+  },
+  {
+   "symbol": "level",
+   "token": "\"below\"",
+   "production": 19
+  },
+  {
+   "symbol": "state",
+   "token": "\"on\"",
+   "production": 20
+  },
+  {
+   "symbol": "state",
+   "token": "\"off\"",
+   "production": 21
+  },
+  {
+   "symbol": "action",
+   "token": "\"alarm\"",
+   "production": 22
+  },
+  {
+   "symbol": "action",
+   "token": "\"stop\"",
+   "production": 23
+  }
+ ],
+ "name": "alarm rules, fixed"
+}
