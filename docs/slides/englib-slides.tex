@@ -1,7 +1,7 @@
 % Englib pitch slides for engineers who do not know Lean.
 % Build: latexmk -lualatex -outdir=build englib-slides.tex   (in this folder)
 % The text version, docs/slides/index.html, keeps the same frame titles (scripts/check_slides.py).
-% Every number and every code sample here was checked against the repository at release 0.9.0.
+% Every number and every code sample here was checked against the repository at release 0.9.1.
 \documentclass[aspectratio=169,10pt]{beamer}
 
 \usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
@@ -177,7 +177,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------
-\begin{frame}{Englib today (release 0.9.0)}
+\begin{frame}{Englib today (release 0.9.1)}
   \centering
   \vspace*{-4pt}
   \begin{tikzpicture}[stat/.style={align=center, text width=3.9cm, anchor=north}]
@@ -314,7 +314,7 @@
 \begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
 pip install englib-cert                     §cm«# producers, for Python»
 docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.0 certificates/*.json
+  ghcr.io/englib-community/englib-check:0.9.1 certificates/*.json
 §cm«# exit status 0: every certificate proved; 1: one was refused, with the reason»
 \end{Verbatim}
 \end{code}
@@ -406,7 +406,7 @@ stress.check()     §cm«# every load and span in the ranges, not a few samples�
 
 cert = noise_dose_certificate(country=§ok«"US"», law=§ok«"29-cfr-1910-95"»,
                               periods=[(90, 4), (95, 2)])     §cm«# (dBA, hours)»
-[result] = check([cert], image=§ok«"ghcr.io/englib-community/englib-check:0.9.0"»)
+[result] = check([cert], image=§ok«"ghcr.io/englib-community/englib-check:0.9.1"»)
 print(result.ok, result.verdict)                              §cm«# True complies»
 \end{Verbatim}
 \end{code}
@@ -688,7 +688,7 @@ pip install englib-cert
   coltitle=black]
 \begin{Verbatim}[fontsize=\scriptsize]
 docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.0 \
+  ghcr.io/englib-community/englib-check:0.9.1 \
   certificates/*.json
 \end{Verbatim}
 \end{code}
@@ -700,13 +700,13 @@ docker run --rm -v "$PWD:/work" \
 [[require]]
 name = "englib"
 scope = "englib-community"
-rev = "v0.9.0"
+rev = "v0.9.1"
 \end{Verbatim}
 \end{code}
 \begin{code}[title={\footnotesize Continuous integration (GitHub Action)},
   colbacktitle=elblue!15, coltitle=black]
 \begin{Verbatim}[fontsize=\footnotesize]
-- uses: englib-community/Englib@v0.9.0
+- uses: englib-community/Englib@v0.9.1
   with:
     certificates: certificates/*.json
 \end{Verbatim}
