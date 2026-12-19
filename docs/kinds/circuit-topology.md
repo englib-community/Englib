@@ -36,8 +36,8 @@ can circulate, and no such bound follows from the loads.
 **Not checked**: that the diagram was read correctly (the extraction step); the design currents
 and the ratings (they depend on how each cable is laid); how fast a device trips on overload or
 short circuit; and loops that are meant to be there (ring mains). The rule "each cable rated at
-least the nearest device upstream" is a common design rule; no standard is quoted or checked
-(see `references/HELP_NEEDED.md` for the standard to cite). A cable between a source and its
+least the nearest device upstream" is a common design rule; no standard is quoted or checked.
+A cable between a source and its
 first device is protected by the supply, which is not checked here.
 
 The Python producer is `circuit_topology_certificate`. `cable_currents` gives the current in
