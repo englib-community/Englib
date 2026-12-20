@@ -407,6 +407,7 @@
         "turn-radius",
         "ultrasound-echo",
         "uncertainty-budget",
+        "unit-consistency",
         "upwind-courant",
         "validation-comparison",
         "ventilation-flow",
@@ -6430,6 +6431,21 @@
       },
       "then": {
         "$ref": "uncertainty-budget.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "unit-consistency"
+          }
+        }
+      },
+      "then": {
+        "$ref": "unit-consistency.schema.json"
       }
     },
     {

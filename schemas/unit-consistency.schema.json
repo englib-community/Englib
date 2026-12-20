@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/unit-consistency.schema.json",
+  "title": "Englib unit-consistency certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "quantities",
+    "equations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "unit-consistency"
+    },
+    "bases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Further base units (a bit, a currency)."
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "pi": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Units declared by the certificate: 1 symbol = value · π^pi unit."
+    },
+    "quantities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "equations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/equation"
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "equation": {
+      "type": "object",
+      "required": [
+        "lhs",
+        "terms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "lhs": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          }
+        }
+      }
+    },
+    "term": {
+      "type": "object",
+      "required": [
+        "coefficient"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coefficient": {
+          "$ref": "common.schema.json#/$defs/rat"
+        },
+        "pi": {
+          "type": "integer"
+        },
+        "factors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "quantity"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "quantity": {
+                "type": "string"
+              },
+              "power": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "constant": {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "$ref": "common.schema.json#/$defs/rat"
+            },
+            "pi": {
+              "type": "integer"
+            },
+            "unit": {
+              "type": "string"
+            }
+          }
+        },
+        "tolerance": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    }
+  }
+}

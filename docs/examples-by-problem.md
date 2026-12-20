@@ -138,6 +138,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is the coil spring of a valve right? [`spring.py`](../examples/python/spring.py)
 - Does a ceramic plate survive a quench? [`thermal_shock.py`](../examples/python/thermal_shock.py)
 - Is the gap between a shaft and its parts right for every tolerance? [`tolerance.py`](../examples/python/tolerance.py)
+- Does a program mix up units: kilometres and metres, degrees and radians, kW and W? [`units_motor_drive.py`](../examples/python/units_motor_drive.py)
 - How long does my print take, what does a cut cost, can my scanner print this, does the shop temperature spoil my measurement? [`workshop_checks.py`](../examples/python/workshop_checks.py)
 
 ## Vibration

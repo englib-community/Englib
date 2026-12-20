@@ -331,6 +331,8 @@
 | `Cert.Core.Structure.PolygonSection` | [`"polygon-section"`](../kinds/polygon-section.md) |
 | `Cert.Core.Uncertainty.Meaning` | Tolerance certificates: what a verified one means |
 | `Cert.Core.Uncertainty` | [`"tolerance"`](../kinds/tolerance.md) |
+| `Cert.Core.UnitCheck.Meaning` | Units of measurement in equations: what a verified certificate means |
+| `Cert.Core.UnitCheck` | [`"unit-consistency"`](../kinds/unit-consistency.md) |
 | `Cert.Core.Validation.Meaning` | Validation metric certificates: what a verified one means |
 | `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"paired-comparison"`](../kinds/paired-comparison.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
 | `Cert.Core.Verification.Cohort.Meaning` | Mesh studies over a cohort: what a verified certificate means |

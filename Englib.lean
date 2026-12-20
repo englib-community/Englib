@@ -442,6 +442,8 @@ public import Englib.Cert.Core.Structure.PolygonSection
 public import Englib.Cert.Core.Structure.PolygonSection.Meaning
 public import Englib.Cert.Core.Uncertainty
 public import Englib.Cert.Core.Uncertainty.Meaning
+public import Englib.Cert.Core.UnitCheck
+public import Englib.Cert.Core.UnitCheck.Meaning
 public import Englib.Cert.Core.Validation
 public import Englib.Cert.Core.Validation.Meaning
 public import Englib.Cert.Core.Verification
@@ -1262,6 +1264,8 @@ public import Englib.Core.Table.TwoInputs
 public import Englib.Core.Table.TwoInputs.Defs
 public import Englib.Core.Uncertainty
 public import Englib.Core.Uncertainty.Defs
+public import Englib.Core.UnitCheck
+public import Englib.Core.UnitCheck.Defs
 public import Englib.Core.Units
 public import Englib.Core.Validation.AreaMetric
 public import Englib.Core.Validation.AreaMetric.Defs

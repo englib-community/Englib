@@ -1,0 +1,217 @@
+{
+ "kind": "unit-consistency",
+ "units": [
+  {
+   "symbol": "rpm",
+   "value": {
+    "num": 1,
+    "den": 30
+   },
+   "pi": 1,
+   "unit": "rad/s"
+  }
+ ],
+ "quantities": [
+  {
+   "name": "v",
+   "unit": "m/s"
+  },
+  {
+   "name": "v_kmh",
+   "unit": "km/h"
+  },
+  {
+   "name": "n",
+   "unit": "rpm"
+  },
+  {
+   "name": "omega",
+   "unit": "rad/s"
+  },
+  {
+   "name": "torque",
+   "unit": "N m"
+  },
+  {
+   "name": "power",
+   "unit": "kW"
+  },
+  {
+   "name": "heading_deg",
+   "unit": "\u00b0"
+  },
+  {
+   "name": "heading",
+   "unit": "rad"
+  },
+  {
+   "name": "force",
+   "unit": "N"
+  },
+  {
+   "name": "piston",
+   "unit": "cm2"
+  },
+  {
+   "name": "stroke",
+   "unit": "mm"
+  },
+  {
+   "name": "pressure",
+   "unit": "bar"
+  },
+  {
+   "name": "mass",
+   "unit": "kg"
+  },
+  {
+   "name": "energy",
+   "unit": "kJ"
+  }
+ ],
+ "equations": [
+  {
+   "name": "speed in km/h",
+   "lhs": "v_kmh",
+   "terms": [
+    {
+     "coefficient": {
+      "num": 18,
+      "den": 5
+     },
+     "factors": [
+      {
+       "quantity": "v"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "angular speed",
+   "lhs": "omega",
+   "terms": [
+    {
+     "coefficient": {
+      "num": 1,
+      "den": 30
+     },
+     "factors": [
+      {
+       "quantity": "n"
+      }
+     ],
+     "pi": 1
+    }
+   ]
+  },
+  {
+   "name": "angular speed, rounded literal",
+   "lhs": "omega",
+   "terms": [
+    {
+     "coefficient": {
+      "num": 1308997,
+      "den": 12500000
+     },
+     "factors": [
+      {
+       "quantity": "n"
+      }
+     ],
+     "tolerance": {
+      "num": 1,
+      "den": 10000000
+     }
+    }
+   ]
+  },
+  {
+   "name": "power",
+   "lhs": "power",
+   "terms": [
+    {
+     "coefficient": {
+      "num": 1,
+      "den": 1000
+     },
+     "factors": [
+      {
+       "quantity": "torque"
+      },
+      {
+       "quantity": "omega"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heading",
+   "lhs": "heading",
+   "terms": [
+    {
+     "coefficient": {
+      "num": 1,
+      "den": 180
+     },
+     "factors": [
+      {
+       "quantity": "heading_deg"
+      }
+     ],
+     "pi": 1
+    }
+   ]
+  },
+  {
+   "name": "pressure",
+   "lhs": "pressure",
+   "terms": [
+    {
+     "coefficient": {
+      "num": 1,
+      "den": 10
+     },
+     "factors": [
+      {
+       "quantity": "force"
+      },
+      {
+       "quantity": "piston",
+       "power": -1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kinetic energy",
+   "lhs": "energy",
+   "terms": [
+    {
+     "coefficient": {
+      "num": 1,
+      "den": 2000
+     },
+     "factors": [
+      {
+       "quantity": "mass"
+      },
+      {
+       "quantity": "v",
+       "power": 2
+      }
+     ],
+     "constant": {
+      "value": {
+       "num": 1,
+       "den": 2
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "name": "motor drive"
+}

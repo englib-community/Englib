@@ -406,6 +406,7 @@ kind                                   producers
 ``turn-radius``                        ``turn_radius_certificate``
 ``ultrasound-echo``                    ``ultrasound_echo_certificate``
 ``uncertainty-budget``                 ``uncertainty_budget_certificate``
+``unit-consistency``                   ``unit_consistency_certificate``
 ``upwind-courant``                     ``upwind_courant_certificate``
 ``validation-comparison``              ``validation_comparison_certificate``
 ``ventilation-flow``                   ``ventilation_flow_certificate``
@@ -1377,6 +1378,12 @@ from .tri import (  # noqa: F401
 )
 from .uncertainty import (  # noqa: F401
     measurement_uncertainty_certificate,
+)
+from .units import (  # noqa: F401
+    UnitMismatch,
+    rat,
+    unit_consistency_certificate,
+    unit_factor,
 )
 from .vehicle import (  # noqa: F401
     cornering_certificate,

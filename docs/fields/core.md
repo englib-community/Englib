@@ -91,6 +91,7 @@
 | `Core.Table.CurveTwoInputs` | tables of two inputs read on smooth curves (pump and heat pump charts) | **on any box, the value and its slopes along both inputs stay within bounds from the rows' curves; the table has no jumps** |
 | `Core.Table.TwoInputs` | tables of two inputs (one row per value of the second input) | **the value stays within the ranges of the rows in use; it is continuous in both inputs** |
 | `Core.Uncertainty` | tolerances, measurement errors | worst case of sums (**it can happen**) and products |
+| `Core.UnitCheck` | units as exact sizes and dimensions, the SI units, prefixes and accepted non-SI units, terms of equations | **dimensional consistency and exact conversion factors** of the equations of a program |
 | `Core.Units` | `Dim` (Physlib dimensions over the 7 SI base quantities), `Quantity d α`, `hooke`, units | dimension identities (`stiffness * length = force`, …) |
 | `Core.Validation.AreaMetric` | area validation metric of Oberkampf and Roy (2010), Eq. (12.52), with p-boxes | **the exact sum is the integral of the area between the distributions** |
 | `Core.Validation.Comparison` | validation comparison error and validation uncertainty (ASME V&V 20-2009 as quoted by Roache 2017; Roache's conservative aggregation and cases 1A and 2*) | **exact decision of `U_val ≤ b`; the model error bound `|δ| ≤ U_val + |E|`** |
