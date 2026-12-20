@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 422 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 423 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -314,6 +314,7 @@ The 422 kinds, by the field of the module that checks them. Each page gives the 
 | `kind` | Claim | Page |
 |---|---|---|
 | `"assembly"` | an assembly order exists; what must come off to reach a part | [Assembly certificates](kinds/assembly.md) |
+| `"assurance-case"` | an argument in the Goal Structuring Notation has only the links GSN permits, no circular support, and every line of it ends at evidence that passes | [Assurance cases (GSN): every claim rests on passing evidence](kinds/assurance-case.md) |
 | `"availability"` | a system works at least a target share of the time | [Availability certificates](kinds/availability.md) |
 | `"budget"` | mass, power or cost adds up within every allocation of a tree of subsystems | [Budget certificates](kinds/budget.md) |
 | `"calibration-chain"` | each step of a calibration chain is within its limit | [Calibration-chain certificates](kinds/calibration-chain.md) |

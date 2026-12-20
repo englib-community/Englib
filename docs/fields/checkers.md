@@ -741,6 +741,7 @@
 | `Cert.OtherEngineering.Wheatstone` | [`"wheatstone-bridge"`](../kinds/wheatstone-bridge.md) |
 | `Cert.Practice.Assembly.Meaning` | Assembly certificates: what a verified one means |
 | `Cert.Practice.Assembly` | [`"assembly"`](../kinds/assembly.md) |
+| `Cert.Practice.AssuranceCase` | [`"assurance-case"`](../kinds/assurance-case.md) |
 | `Cert.Practice.Availability.Meaning` | Availability certificates: what a verified one means |
 | `Cert.Practice.Availability` | [`"availability"`](../kinds/availability.md) |
 | `Cert.Practice.Budget.Meaning` | Budget certificates: what a verified one means |

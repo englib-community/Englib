@@ -7,6 +7,7 @@ module
 
 public import Englib.Cert.Registry
 public import Englib.Cert.Practice.Requirements
+public import Englib.Cert.Practice.AssuranceCase
 public import Englib.Cert.Civil.Truss.Equilibrium
 public import Englib.Cert.Driver
 
@@ -142,25 +143,31 @@ def usage : String :=
   "(first-order, pin-jointed, exact coordinates; exact linear model). " ++
   "It is NOT a statement that a real structure is safe. See DISCLAIMER.md."
 
-/-- The handlers of `requirements` (which checks the certificates it points to, relative to its
-own file, then the tracing) and of `truss-equilibrium` (the kind of a certificate without
-`kind`). -/
+/-- Check the certificate files `refs`, relative to the folder `dir`: for each, `none` if it
+passes, the reason otherwise (the evidence of `requirements` and `assurance-case`). -/
+def checkReferenced (dir : System.FilePath) (refs : List String) :
+    IO (String → Option String) := do
+  let mut results : List (String × Option String) := []
+  for ref in refs do
+    let why ← try
+        let txt ← IO.FS.readFile (dir / ref)
+        let k := (certKind txt).toOption.getD "truss-equilibrium"
+        pure <| match simpleKind k txt with
+          | some (.ok _) => none
+          | some (.error e) => some e
+          | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
+      catch _ => pure (some "cannot read the file")
+    results := (ref, why) :: results
+  return fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked")
+
+/-- The handlers of `requirements` and `assurance-case` (which check the certificates they
+point to, relative to their own file, then the tracing) and of `truss-equilibrium` (the kind of
+a certificate without `kind`). -/
 def special : String → Option Driver.Special
   | "requirements" => some fun path contents report => do
     let dir := (System.FilePath.mk path).parent.getD "."
     let lit := Json.parse contents >>= fromJson? (α := RequirementsLit)
-    let mut results : List (String × Option String) := []
-    for ref in (lit.toOption.map requirementCertificates).getD [] do
-      let why ← try
-          let txt ← IO.FS.readFile (dir / ref)
-          let k := (certKind txt).toOption.getD "truss-equilibrium"
-          pure <| match simpleKind k txt with
-            | some (.ok _) => none
-            | some (.error e) => some e
-            | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
-        catch _ => pure (some "cannot read the file")
-      results := (ref, why) :: results
-    let certs := fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked")
+    let certs ← checkReferenced dir ((lit.toOption.map requirementCertificates).getD [])
     match lit >>= fun c => verifyRequirements c certs with
     | .ok V =>
       let ev := V.unchecked
@@ -169,6 +176,22 @@ def special : String → Option Driver.Special
           {V.certificates}; evidence still needed: {ev})"
     | .error e =>
       report false [("kind", "requirements"), ("error", e)] s!": {e}"
+  | "assurance-case" => some fun path contents report => do
+    let dir := (System.FilePath.mk path).parent.getD "."
+    let lit := Json.parse contents >>= fromJson? (α := AssuranceCaseLit)
+    let certs ← checkReferenced dir ((lit.toOption.map assuranceCaseCertificates).getD [])
+    match lit >>= fun c => verifyAssuranceCase c certs with
+    | .ok V =>
+      let ev := V.unchecked
+      let tops := if V.tops.length ≤ assuranceShown then s!"{V.tops}" else
+        s!"{V.tops.take assuranceShown} and {V.tops.length - assuranceShown} more"
+      report true [("kind", "assurance-case"), ("verdict", "supported"),
+        ("evidenceNeeded", toJson ev)]
+        s!"  ({V.c.n} elements, top goals {tops}; links as GSN permits, no circular support, \
+          every line of the argument ends at passing evidence; Englib certificates checked: \
+          {V.certificates}; evidence still needed: {ev})"
+    | .error e =>
+      report false [("kind", "assurance-case"), ("error", e)] s!": {e}"
   | "truss-equilibrium" => some fun _ contents report =>
     match verifyJson contents with
     | .ok V =>

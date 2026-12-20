@@ -45,7 +45,8 @@ CERT = ROOT / "Englib" / "Cert"
 BEGIN, END = "<!-- kinds:begin -->", "<!-- kinds:end -->"
 #: Kinds that Englib/Cert/Check.lean reads itself, with the checker module behind them.
 BUILT_IN = {"truss-equilibrium": "Cert.Civil.Truss.Equilibrium",
-            "requirements": "Cert.Practice.Requirements"}
+            "requirements": "Cert.Practice.Requirements",
+            "assurance-case": "Cert.Practice.AssuranceCase"}
 ROW = re.compile(r'^\| `"([a-z0-9-]+)"` \| (.+) \|$')
 
 

@@ -852,6 +852,7 @@ public import Englib.Cert.OtherEngineering.StrainGauge.Meaning
 public import Englib.Cert.OtherEngineering.Wheatstone
 public import Englib.Cert.Practice.Assembly
 public import Englib.Cert.Practice.Assembly.Meaning
+public import Englib.Cert.Practice.AssuranceCase
 public import Englib.Cert.Practice.Availability
 public import Englib.Cert.Practice.Availability.Meaning
 public import Englib.Cert.Practice.Budget
@@ -1693,6 +1694,7 @@ public import Englib.OtherEngineering.Wheatstone
 public import Englib.OtherEngineering.Wheatstone.Defs
 public import Englib.Practice.Assembly
 public import Englib.Practice.Assembly.Defs
+public import Englib.Practice.AssuranceCase
 public import Englib.Practice.Availability
 public import Englib.Practice.Availability.Defs
 public import Englib.Practice.Budget

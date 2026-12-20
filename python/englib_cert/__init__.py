@@ -19,6 +19,7 @@ kind                                   producers
 ``amplifier``                          ``amplifier_certificate``
 ``area-metric``                        ``area_metric_certificate``
 ``assembly``                           ``assembly_certificate``, ``assembly_order_certificate``
+``assurance-case``                     ``assurance_case_certificate``
 ``availability``                       ``availability_certificate``
 ``ballast-capacity``                   ``ballast_capacity_certificate``
 ``bar-error``                          ``bar_error_certificate``
@@ -631,6 +632,12 @@ from .arithmetic import (  # noqa: F401
     logic_arithmetic_certificate,
     multiplier_spec,
     word,
+)
+from .assurance_case import (  # noqa: F401
+    ArgumentError,
+    ArgumentGap,
+    GSN_ELEMENTS,
+    assurance_case_certificate,
 )
 from .automotive import (  # noqa: F401
     braking_certificate,

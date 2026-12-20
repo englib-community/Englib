@@ -1,0 +1,105 @@
+{
+ "kind": "assurance-case",
+ "name": "tank controller, draft",
+ "elements": [
+  {
+   "id": "G1",
+   "type": "goal",
+   "text": "The tank controller meets its specification TC-1",
+   "supportedBy": [
+    "S1"
+   ],
+   "inContextOf": [
+    "C1",
+    "A1"
+   ]
+  },
+  {
+   "id": "C1",
+   "type": "context",
+   "text": "Specification TC-1 of the tank controller"
+  },
+  {
+   "id": "A1",
+   "type": "assumption",
+   "text": "The level sensor reads the level within one unit"
+  },
+  {
+   "id": "S1",
+   "type": "strategy",
+   "text": "Argument over each property TC-1 lists",
+   "supportedBy": [
+    "G2",
+    "G3",
+    "G4"
+   ],
+   "inContextOf": [
+    "J1"
+   ]
+  },
+  {
+   "id": "J1",
+   "type": "justification",
+   "text": "TC-1 lists exactly these three properties"
+  },
+  {
+   "id": "G2",
+   "type": "goal",
+   "text": "The controller never has two enabled actions, nor none",
+   "supportedBy": [
+    "Sn1"
+   ]
+  },
+  {
+   "id": "G3",
+   "type": "goal",
+   "text": "The integer arithmetic of the PI loop never overflows",
+   "supportedBy": [
+    "Sn2"
+   ]
+  },
+  {
+   "id": "G4",
+   "type": "goal",
+   "text": "The pump starts within 2 s of a start command",
+   "supportedBy": [
+    "Sn3",
+    "G1"
+   ]
+  },
+  {
+   "id": "Sn1",
+   "type": "solution",
+   "text": "Determinism and deadlock check",
+   "evidence": [
+    {
+     "method": "certificate",
+     "ref": "valid_state_machine_tank.json"
+    }
+   ]
+  },
+  {
+   "id": "Sn2",
+   "type": "solution",
+   "text": "Integer range check of the PI loop",
+   "evidence": [
+    {
+     "method": "certificate",
+     "ref": "valid_integer_ranges_pi.json"
+    }
+   ]
+  },
+  {
+   "id": "Sn3",
+   "type": "solution",
+   "text": "Bench test report T-7",
+   "evidence": [
+    {
+     "method": "test",
+     "ref": "T-7",
+     "status": "passed"
+    }
+   ]
+  }
+ ]
+}

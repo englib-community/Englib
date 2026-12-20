@@ -19,6 +19,7 @@
         "amplifier",
         "area-metric",
         "assembly",
+        "assurance-case",
         "availability",
         "ballast-capacity",
         "bar-error",
@@ -611,6 +612,21 @@
       },
       "then": {
         "$ref": "assembly.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "assurance-case"
+          }
+        }
+      },
+      "then": {
+        "$ref": "assurance-case.schema.json"
       }
     },
     {

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/assurance-case.schema.json",
+  "title": "Englib assurance-case certificate",
+  "description": "Structural shape only; see docs/kinds/assurance-case.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "elements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "assurance-case"
+    },
+    "name": {
+      "type": "string"
+    },
+    "elements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique in the argument (GSN 1:2.1.2)."
+          },
+          "type": {
+            "enum": [
+              "goal",
+              "strategy",
+              "solution",
+              "context",
+              "assumption",
+              "justification"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "supportedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "SupportedBy links (GSN Table 1:2-2)."
+          },
+          "inContextOf": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "InContextOf links (GSN Table 1:2-2)."
+          },
+          "undeveloped": {
+            "type": "boolean",
+            "description": "A goal or strategy not developed yet."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "method",
+                "ref"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "method": {
+                  "enum": [
+                    "certificate",
+                    "test",
+                    "analysis",
+                    "inspection",
+                    "demonstration"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "description": "The certificate file (relative to this file) or the reference of the test, report or record."
+                },
+                "status": {
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "open"
+                  ],
+                  "description": "Not for certificates: they are checked."
+                }
+              }
+            },
+            "description": "The evidence a solution refers to."
+          }
+        }
+      }
+    }
+  }
+}

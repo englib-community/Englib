@@ -5,6 +5,7 @@
 | Module | Contents | Key proved results |
 |---|---|---|
 | `Practice.Assembly` | assembly order; what must come off to reach a part | **every part goes in before the parts in its way**; the removal list is exact |
+| `Practice.AssuranceCase` | GSN assurance cases (core notation): permitted links, no circular support | **every goal is supported, down every line of the argument, by passing evidence** |
 | `Practice.Availability` | share of the time a system works (MTBF, MTTR, copies) | **at least the target**; one more copy never hurts |
 | `Practice.Budget` | mass, power or cost over a tree of subsystems | **every total within its allocation; nothing counted twice or missed** |
 | `Practice.CalibrationChain` | calibration chains, from a reference standard down | **each step within its limit** |

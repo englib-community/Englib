@@ -349,6 +349,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 
 ## Reliability, risk and quality
 
+- Does every claim of a safety or assurance argument rest on evidence that passes? [`assurance_case_tank.py`](../examples/python/assurance_case_tank.py)
 - Loss of cooling in a plant: is it less likely than 1 in 1,000 per year? [`fault_tree_cooling.py`](../examples/python/fault_tree_cooling.py)
 - A protection system with 2-out-of-3 voting: three pressure sensors watch a vessel, and the system acts when at least 2 of them see high pressure. It fails to act if at least 2 of the 3 sensors fail, or if both of its two relief valves fail. Is a failure to act on demand less likely than 1 in 50,000? [`fault_tree_voting.py`](../examples/python/fault_tree_voting.py)
 - Is my calibration right over the span, how dense is my packing, when can I read my thermometer, how fast should my model run? [`instrument_checks.py`](../examples/python/instrument_checks.py)

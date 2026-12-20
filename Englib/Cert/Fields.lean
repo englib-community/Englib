@@ -43,6 +43,7 @@ def knownFields : List (String × List String) := [
   ("amplifier", ["alone", "high", "kind", "low", "rHigh", "rLow", "sHigh", "sLow"]),
   ("area-metric", ["data", "kind", "maxArea", "model", "modelHigh", "quantity", "units"]),
   ("assembly", ["inTheWay", "kind", "order", "parts", "reach"]),
+  ("assurance-case", ["elements", "kind", "name"]),
   ("availability", ["kind", "parts", "target", "timeUnit"]),
   ("ballast-capacity", ["capacity", "kind", "mass", "volume", "waterDensity"]),
   ("bar-error", ["a", "c", "kind", "load", "nodes", "tol", "values"]),
