@@ -98,7 +98,8 @@ jobs:
           cargo install --quiet --path "$stage/englib-check" --root "$RUNNER_TEMP/cargo"
           export PATH="$tmp/cargo/bin:$PATH"
           unset ENGLIB_HOME ENGLIB_CHECK ENGLIB_IMAGE
-          englib-check examples/certificates/valid_*.json | tail -1
+          # In batches: a Windows command line holds at most 32767 characters.
+          ls examples/certificates/valid_*.json | xargs -n 200 englib-check | tail -1
           t="$RUNNER_TEMP/try"
           mkdir -p "$t/src"
           cat > "$t/Cargo.toml" <<END

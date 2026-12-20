@@ -125,8 +125,9 @@ jobs:
           node="$(command -v node)"
           env -u ENGLIB_HOME -u ENGLIB_CHECK -u ENGLIB_IMAGE PATH=/usr/bin:/bin "$node" try.mjs
           ws="$(cd "$GITHUB_WORKSPACE" && pwd)"  # a Unix-style path, which globs on Windows too
-          node node_modules/@englib/check/bin/englib-check.js \
-            "$ws"/examples/certificates/valid_*.json | tail -1
+          # In batches: a Windows command line holds at most 32767 characters.
+          ls "$ws"/examples/certificates/valid_*.json \
+            | xargs -n 200 node node_modules/@englib/check/bin/englib-check.js | tail -1
           for t in "$tmp"/packs/*.tgz; do npm publish --dry-run "$t" 2>&1 | tail -2; done
 
       - uses: actions/upload-artifact@v7

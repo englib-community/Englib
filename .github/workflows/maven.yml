@@ -109,7 +109,9 @@ jobs:
           cp="$cp$sep$r/englib-check/$VERSION/englib-check-$VERSION.jar"
           cp="$cp$sep$r/englib-check/$VERSION/englib-check-$VERSION-${{ matrix.platform }}.jar"
           export ENGLIB_CACHE="$RUNNER_TEMP/cache"
-          java -cp "$cp" englib.check.EnglibCheck examples/certificates/valid_*.json | tail -1
+          # In batches: a Windows command line holds at most 32767 characters.
+          ls examples/certificates/valid_*.json \
+            | xargs -n 200 java -cp "$cp" englib.check.EnglibCheck | tail -1
           cat > "$RUNNER_TEMP/Try.java" <<'END'
           import static englib.Englib.*;
           public class Try {
