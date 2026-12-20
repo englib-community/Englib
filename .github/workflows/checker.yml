@@ -104,20 +104,17 @@ jobs:
                 echo "variant [$1] [$2]: $(stat -c %s v.exe) bytes"
               else echo "variant [$1] [$2] fails: $(head -c 600 v.log)"; fi
             }
-            try 's/^//' ""
-            echo "exports: $(objdump -p v.exe | grep -cE '^\s+\[\s*[0-9]+\]')"
-            objdump -p v.exe | grep -A3 'Export Address Table' | head -4
-            try 's/^//' "-Wl,--exclude-all-symbols"
-            echo "exports: $(objdump -p v.exe | grep -cE '^\s+\[\s*[0-9]+\]')"
-            try 's/^//' "-Wl,--exclude-all-symbols -Wl,--strip-all"
             try 's/^//' "-Wl,-Map=v.map"
-            head -c 1500 v.map; echo
-            echo "bytes kept per archive:"
-            awk '{for (i = 1; i <= NF; i++) if ($i ~ /\.a\(/) {sub(/\(.*/, "", $i);
-                   s[$i] += strtonum("0x" $3)}} END {for (k in s) print s[k], k}' v.map |
-              sort -rn | head -12
+            mkdir -p diag && gzip -c v.map > diag/englib-check.map.gz && cp "$rsp" diag/
             true
           fi
+
+      - name: (diagnostic, to remove) the link map
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-link-map
+          path: diag/
 
       - name: Runs without Lean (only Windows' own libraries on the PATH)
         if: runner.os == 'Windows'
