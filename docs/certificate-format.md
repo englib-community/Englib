@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 418 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 419 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -70,6 +70,7 @@ The 418 kinds, by the field of the module that checks them. Each page gives the 
 | `"sos-lyapunov"` | a polynomial system `ẋ = f(x)` has a polynomial Lyapunov function: every state bounded, or decaying | [Sum-of-squares certificates for polynomial systems](kinds/sos-lyapunov.md) |
 | `"sos-region"` | a polynomial system is stable inside a region `V(x) < c` (region of attraction) | [Region-of-attraction certificates](kinds/sos-region.md) |
 | `"sparse-system"` | the same for a large sparse symmetric model (finite elements, networks), with a rounded Cholesky factor | [Sparse system certificates](kinds/sparse-system.md) |
+| `"state-machine"` | a state machine with integer variables is deterministic, has no deadlock, and reaches every state | [State machines: deterministic, free of deadlock, every state reachable](kinds/state-machine.md) |
 | `"tolerance"` | a weighted sum of parts with tolerances stays within limits | [Tolerance certificates](kinds/tolerance.md) |
 | `"trajectory"` | every true solution of a differential equation stays near a solver's path and within limits | [Trajectory certificates](kinds/trajectory.md) |
 | `"tri-error"` | the energy of the error of an approximate solution on a mesh of triangles is at most `tol²` | [Tri-error certificates](kinds/tri-error.md) |

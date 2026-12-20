@@ -366,6 +366,7 @@ kind                                   producers
 ``spring``                             ``spring_certificate``
 ``stagnation-temperature``             ``stagnation_temperature_certificate``
 ``stall``                              ``stall_certificate``
+``state-machine``                      ``state_machine_certificate``
 ``static-equilibrium``                 ``static_equilibrium_certificate``
 ``steam-generator``                    ``steam_generator_certificate``
 ``step-response``                      ``step_response_certificate``
@@ -1336,6 +1337,12 @@ from .sparse import (  # noqa: F401
 from .spice import (  # noqa: F401
     spice_circuit_certificate,
     spice_parse,
+)
+from .state_machine import (  # noqa: F401
+    Deadlock,
+    NotDeterministic,
+    Unreachable,
+    state_machine_certificate,
 )
 from .survey import (  # noqa: F401
     ground_sample_certificate,

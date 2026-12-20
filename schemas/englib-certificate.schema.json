@@ -366,6 +366,7 @@
         "spring",
         "stagnation-temperature",
         "stall",
+        "state-machine",
         "static-equilibrium",
         "steam-generator",
         "step-response",
@@ -5812,6 +5813,21 @@
       },
       "then": {
         "$ref": "stall.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "state-machine"
+          }
+        }
+      },
+      "then": {
+        "$ref": "state-machine.schema.json"
       }
     },
     {

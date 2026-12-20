@@ -220,6 +220,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Can unmodelled actuator dynamics destabilise a servo (small gain)? [`small_gain.py`](../examples/python/small_gain.py)
 - Is a nonlinear system (polynomial forces, a hardening spring) stable, and how far can its states go? [`sos_lyapunov.py`](../examples/python/sos_lyapunov.py)
 - Where is a nonlinear system stable (a softening spring near rest), and is a system that moves in steps with polynomial updates stable? [`sos_region.py`](../examples/python/sos_region.py)
+- Can a controller get stuck, choose between two actions, or never reach a state? [`state_machine_tank.py`](../examples/python/state_machine_tank.py)
 
 ## Cars
 

@@ -1,0 +1,147 @@
+{
+ "kind": "state-machine",
+ "claims": [
+  "deterministic"
+ ],
+ "states": [
+  "idle",
+  "filling",
+  "full",
+  "shutdown"
+ ],
+ "final": [
+  "shutdown"
+ ],
+ "initial": "idle",
+ "events": [
+  "start",
+  "tick",
+  "stop"
+ ],
+ "variables": [
+  {
+   "name": "level",
+   "low": 0,
+   "high": 100,
+   "initial": 0
+  },
+  {
+   "name": "mode",
+   "values": [
+    "auto",
+    "manual"
+   ],
+   "initial": "auto"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "idle",
+   "event": "start",
+   "to": "filling",
+   "guard": [
+    {
+     "variable": "mode",
+     "low": "auto",
+     "high": "auto"
+    }
+   ]
+  },
+  {
+   "from": "idle",
+   "event": "start",
+   "to": "idle",
+   "guard": [
+    {
+     "variable": "mode",
+     "low": "manual",
+     "high": "manual"
+    }
+   ]
+  },
+  {
+   "from": "idle",
+   "event": "tick",
+   "to": "idle"
+  },
+  {
+   "from": "idle",
+   "event": "stop",
+   "to": "shutdown"
+  },
+  {
+   "from": "filling",
+   "event": "tick",
+   "to": "filling",
+   "guard": [
+    {
+     "variable": "level",
+     "high": 89
+    }
+   ],
+   "effect": [
+    {
+     "variable": "level",
+     "const": 10,
+     "terms": [
+      {
+       "variable": "level",
+       "coefficient": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "from": "filling",
+   "event": "tick",
+   "to": "full",
+   "guard": [
+    {
+     "variable": "level",
+     "low": 89
+    }
+   ]
+  },
+  {
+   "from": "filling",
+   "event": "stop",
+   "to": "idle"
+  },
+  {
+   "from": "full",
+   "event": "tick",
+   "to": "full",
+   "guard": [
+    {
+     "variable": "level",
+     "low": 51
+    }
+   ],
+   "effect": [
+    {
+     "variable": "level",
+     "const": -1,
+     "terms": [
+      {
+       "variable": "level",
+       "coefficient": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "from": "full",
+   "event": "tick",
+   "to": "filling",
+   "guard": [
+    {
+     "variable": "level",
+     "high": 50
+    }
+   ]
+  }
+ ],
+ "name": "tank controller, overlap"
+}
