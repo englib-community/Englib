@@ -23,6 +23,7 @@ SLIDES = ROOT / "docs" / "slides"
 DECKS = [
     (SLIDES / "englib-slides.tex", SLIDES / "index.html"),
     (SLIDES / "research-vv.tex", SLIDES / "research-vv.html"),
+    (SLIDES / "ml-validation.tex", SLIDES / "ml-validation.html"),
 ]
 
 

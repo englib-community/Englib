@@ -1,0 +1,365 @@
+% Englib slides on machine learning: what a checker can prove about a trained model.
+% Build: latexmk -lualatex -outdir=build ml-validation.tex   (in this folder)
+% The text version, docs/slides/ml-validation.html, keeps the same frame titles
+% (scripts/check_slides.py). Every number and every output line here comes from the examples
+% surrogate_bounds.py, relu_proof.py and validation_comparison.py, checked by englib-check
+% at release 0.9.2.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{fontspec}
+\setsansfont{FiraSans}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, BoldFont=*-Bold, Scale=0.88]
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{qrcode}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage[document]{ragged2e}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{elblue}{HTML}{1F4E79}
+\definecolor{elgreen}{HTML}{2E7D32}
+\definecolor{elred}{HTML}{B23B3B}
+\definecolor{elgray}{HTML}{6B6B6B}
+\definecolor{codebg}{HTML}{F4F6F8}
+\setbeamercolor{frametitle}{bg=elblue}
+\setbeamercolor{progress bar}{fg=elgreen}
+\setbeamercolor{alerted text}{fg=elred}
+
+% Code: Verbatim, with § « » as command characters (code needs \ { }).
+\newcommand{\cm}[1]{\textcolor{elgray}{#1}}
+\newcommand{\kw}[1]{\textcolor{elblue}{\textbf{#1}}}
+\newcommand{\ok}[1]{\textcolor{elgreen}{\textbf{#1}}}
+\newcommand{\no}[1]{\textcolor{elred}{\textbf{#1}}}
+\newtcolorbox{code}[1][]{halign=left, colback=codebg, colframe=codebg, boxrule=0pt, arc=2pt,
+  left=4pt, right=4pt, top=2pt, bottom=2pt, #1}
+\newtcolorbox{idea}[1][]{halign=left, colback=elblue!6, colframe=elblue, boxrule=0.6pt, arc=2pt,
+  left=5pt, right=5pt, top=3pt, bottom=3pt, fonttitle=\bfseries, #1}
+\newcommand{\site}{https://englib-community.github.io/Englib/}
+
+\title{Machine learning in Englib}
+\subtitle{Checked claims about trained models: bounds, properties, validity and validation}
+\author{An open library of checked engineering models, rules and checkers}
+\date{Free and open source (Apache 2.0) \quad·\quad \url{englib-community.github.io/Englib}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south east, xshift=-8mm, yshift=8mm] at (current page.south east)
+      {\qrcode[height=2.2cm]{\site slides/ml-validation.html}};
+  \end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{A trained model is a function nobody wrote}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      Networks now stand in for engineering code:
+      \begin{itemize}
+        \item a \textbf{surrogate} of a CFD run, a material law or a solver;
+        \item a \textbf{controller} or an estimator inside a loop;
+        \item a \textbf{classifier} that raises or clears an alarm.
+      \end{itemize}
+      \vspace{4pt}
+      No one can read its weights and say what it does. Tests try some inputs; the next input
+      may be the one that goes wrong.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{idea}[title=Today]
+        Accuracy on a test set, a plot over a grid of inputs. A statement about the points
+        tried.
+      \end{idea}
+      \vspace{4pt}
+      \begin{idea}[title=With Englib, colframe=elgreen, colback=elgreen!6]
+        A claim about \textbf{every} input of a range, in a small file that anyone can check,
+        with a proof, without trusting the tool that found it.
+      \end{idea}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Five questions about a learned model}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}p{0.42\textwidth}p{0.24\textwidth}p{0.26\textwidth}@{}}
+    \toprule
+    Question & Certificate kind & Proved or checked \\
+    \midrule
+    Do its outputs stay within bounds for every input of a range? & \texttt{relu-bounds} &
+      interval propagation, proved sound \\
+    Does a linear property hold for every input of a box? & \texttt{relu-proof} &
+      case splits and Farkas multipliers \\
+    Is it used where it was trained? & \texttt{relu-bounds} (\texttt{training}) &
+      the range of the training inputs \\
+    Do its predictions match measurements? & \texttt{validation-comparison},
+      \texttt{area-metric} & exact error bounds \\
+    Is the whole effort mature enough for its use? & \texttt{nasa-credibility} &
+      every factor at its threshold \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{4pt}
+  \small Each kind says what it proves and what it does not. The first three are about the
+  network as a function; the last two treat it like any other model.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Check the answer, not the tool that found it}
+  \centering
+  \begin{tikzpicture}[node distance=9mm, box/.style={draw=elblue, thick, rounded corners=3pt,
+      align=center, minimum height=13mm, text width=3.3cm, fill=elblue!6}]
+    \node[box] (t) {\textbf{Your tools}\\\footnotesize training, a verifier, a search};
+    \node[box, right=of t] (c) {\textbf{Certificate}\\\footnotesize JSON: the weights, the
+      box, the claim, its proof};
+    \node[box, right=of c, draw=elgreen, fill=elgreen!6] (k) {\textbf{englib-check}\\
+      \footnotesize Lean, proved sound};
+    \draw[-{Latex}, thick, elblue] (t) -- (c);
+    \draw[-{Latex}, thick, elblue] (c) -- (k);
+    \node[below=4mm of k, text width=3.6cm, align=center] {\footnotesize \ok{OK} with the
+      theorem, or \no{FAIL} with the reason};
+  \end{tikzpicture}
+  \vspace{8pt}
+  \begin{itemize}
+    \item Weights stored as floats are binary fractions: the checker reads them
+      \textbf{exactly}, with no rounding.
+    \item The search may use floating point, heuristics, any solver: a wrong step makes the
+      check fail, never a wrong \ok{OK}.
+    \item One native program, no Lean, Python or GPU needed: Linux, macOS and Windows.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Bounds over a range of inputs: relu-bounds}
+  \footnotesize A surrogate of the lift coefficient of a wing section, from measurements at
+  0°, 4°, 8°, 12° and 16° (invented data). The claim: \textbf{for every angle from 0° to 12°,
+  the lift coefficient is between 0.15 and 1.40}.
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+layers = [(m.weight.tolist(), m.bias.tolist())     §cm«# e.g. from PyTorch»
+          §kw«for» m §kw«in» model §kw«if» isinstance(m, nn.Linear)]
+cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
+                               splits=[12], output_low=[0.15], output_high=[1.40],
+                               training=TRAINING)
+\end{Verbatim}
+\end{code}
+  \footnotesize The checker pushes intervals through the layers on each of the 12 cells: the
+  output stays between 0.200 and 1.387.
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+relu_bounds_lift                               §ok«bounded»
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§no«REFUSED» (one cell, no split): the propagated bound 0.03 on the cell from [0] to [12] is
+        below the claimed 0.15; a finer split (splits) may tighten it
+\end{Verbatim}
+\end{code}
+  \footnotesize Proved: every input in the box gives outputs within the bounds
+  (\texttt{Cert.VerifiedReluBounds.mem}).
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{A network is validated only where it was trained}
+  \small With \texttt{training}, the training inputs, a box that leaves their range is refused,
+  one input at a time. The same surrogate, asked about 0° to 20° when it was trained up to 16°:
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§no«REFUSED» inputLow, inputHigh: the box goes outside the range of the training inputs
+        (a network is not validated there)
+\end{Verbatim}
+\end{code}
+  \vspace{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{idea}[title=What it catches]
+        \small Extrapolation along any one input: a load, a temperature, an angle beyond
+        anything the network saw.
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{idea}[title=What it does not, colframe=elred, colback=elred!6]
+        \small A combination of usual values that training never saw (a high load at a low
+        temperature). As for every range of validity in Englib.
+      \end{idea}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \small Models of every kind in Englib carry their range the same way: outside it, the check
+  refuses instead of answering.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Testing sees points, a proof covers the box}
+  \small A network with 2 inputs, two hidden layers of 8 neurons and random float weights, on
+  the box $[-1, 1]^2$:
+  \vspace{4pt}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}p{0.40\textwidth}p{0.50\textwidth}@{}}
+    \toprule
+    Method & What it says about the output \\
+    \midrule
+    A grid of $41 \times 41$ inputs & from $-0.7914$ to $0.0101$, at those points only \\
+    Interval propagation, 16 cells & at most $0.4527$: sound, but too loose \\
+    \texttt{relu-proof}, 113 nodes & \ok{at most 0.02 for every input} \\
+    \texttt{relu-proof}, 11 nodes & \ok{at least $-0.8$ for every input} \\
+    The claim ``at most 0.01'' & \no{false}: the input $(-0.2, -0.15)$ gives $0.0101$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{4pt}
+  \small Interval propagation may never prove a property that holds. A proof by cases can,
+  and when the claim is false, the search finds an input that breaks it.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{A property for every input: relu-proof}
+  \footnotesize Each ReLU neuron is either inactive ($z \le 0$, output 0) or active
+  (output $z$). The certificate is a \textbf{tree of case splits} on neurons; at each leaf, a
+  \textbf{Farkas vector} combines the linear facts that hold there into a proof of the claim.
+  Complete verifiers search this way and can write the proof down.
+\begin{code}
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+cert = relu_proof_certificate(layers=NET, input_low=[-1, -1], input_high=[1, 1],
+                              objective=[1], bound=Fraction(1, 50))  §cm«# output ≤ 0.02»
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+relu_proof_random_upper                        §ok«proved»
+relu_proof_random_lower                        §ok«proved»
+relu_proof_random_upper_lemmas                 §ok«proved»
+\end{Verbatim}
+\end{code}
+  \footnotesize \textbf{Lemmas}: a bound on a neuron proved once and used by the whole subtree
+  below it, like the bounds a verifier learns while it searches (here 117 nodes, 14 of them
+  lemmas). Each proof checks in a few hundredths of a second.
+  Proved: every input in the box gives \texttt{objective · y ≤ bound}
+  (\texttt{Cert.VerifiedReluProof.holds}).
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{When the claim is false, the check says where}
+  \small The proof of ``at most 0.02'', with the bound changed to 0.01:
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§no«REFUSED» the leaf at z of layer 1 neuron 1 ≤ 0, z of layer 1 neuron 6 ≥ 0,
+        z of layer 0 neuron 6 ≤ 0, z of layer 0 neuron 1 ≤ 0, z of layer 0 neuron 3 ≥ 0,
+        z of layer 1 neuron 5 ≤ 0, z of layer 1 neuron 2 ≥ 0: the rest t − Σ m · fact
+        may be negative: its lower bound over the intervals is -0.005263; split more,
+        add lemmas or improve the multipliers
+\end{Verbatim}
+\end{code}
+  \vspace{2pt}
+  \begin{itemize}
+    \item The message names the case (the phases of 7 neurons) where the argument breaks.
+    \item The Python producer, asked for the false claim, reports an input that breaks it
+      instead of a certificate.
+    \item A refusal never says the claim is false: only that this proof does not show it.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Does the model match the data?}
+  \footnotesize A network is a model like any other: its predictions are compared with
+  experiments. A simulated wall heat flux against one measurement (invented numbers):
+  comparison error $E$, validation uncertainty $U_\text{val}$ (numerical, input and
+  experimental), and the model error the use allows.
+\begin{code}[colback=elgreen!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+noise        E = +2.40, U_val = 2.200, bound 4.600 kW/m2   (allowed 5)   §ok«within»
+discrepancy  E = +19.40, U_val = 2.200, bound 21.600 kW/m2 (allowed 25)  §ok«within»
+\end{Verbatim}
+\end{code}
+\begin{code}[colback=elred!6]
+\begin{Verbatim}[fontsize=\scriptsize, commandchars=§«»]
+§no«REFUSED» model error bound: U_val + |E| ≈ 8.953098 kW/m2 (U_val ≈ 6.553098, E = 2.4),
+        above maxModelError = 5 kW/m2; U_val alone exceeds the requirement: the validation
+        exercise is too uncertain to decide
+\end{Verbatim}
+\end{code}
+  \footnotesize \texttt{area-metric} compares whole distributions of predictions and data;
+  \texttt{nasa-credibility} checks that every credibility factor reaches the level the project
+  set. Evidence about the conditions tested, not beyond them.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{What a proof says, and what it does not}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{idea}[title=Proved, colframe=elgreen, colback=elgreen!6]
+        \small
+        \begin{itemize}
+          \item For the weights given, in exact arithmetic, \textbf{every} input of the box
+            meets the claim.
+          \item The checker's arithmetic and its soundness, in Lean, with the three standard
+            axioms only.
+        \end{itemize}
+      \end{idea}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{idea}[title=Not proved, colframe=elred, colback=elred!6]
+        \small
+        \begin{itemize}
+          \item Inference in floating point rounds at every operation: leave a margin.
+          \item That the weights are those deployed, or the box the inputs met in use.
+          \item That the network models anything well: that is validation.
+          \item Boxes only, linear claims, ReLU only (for now).
+        \end{itemize}
+      \end{idea}
+    \end{column}
+  \end{columns}
+  \vspace{6pt}
+  \small A certificate never says that a real structure, vehicle or device is safe.
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}{Next steps, and how you can help}
+  \begin{itemize}
+    \item \textbf{Floating point}: the network as it runs (binary32 or binary64, a stated order
+      of the sums), with a proved distance to the exact one; then lower precisions and
+      integer quantisation.
+    \item \textbf{Verifier proofs}: readers for the proof files that existing verifiers write,
+      where their format is stable.
+    \item \textbf{More networks and properties}: leaky ReLU, max pooling, inputs in polytopes
+      rather than boxes.
+  \end{itemize}
+  \vspace{4pt}
+  \begin{idea}[title=Join us, colframe=elgreen, colback=elgreen!6]
+    \small Send a network and a property you need proved, or a verifier whose proofs you want
+    checked. \url{github.com/englib-community/Englib}
+  \end{idea}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Get started}
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
+git clone https://github.com/englib-community/Englib && cd Englib
+pip install englib-cert englib-check      §cm«# Python helpers and the checker»
+python3 examples/python/surrogate_bounds.py
+python3 examples/python/relu_proof.py
+englib-check examples/certificates/valid_relu_*.json
+\end{Verbatim}
+\end{code}
+  \small
+  \begin{itemize}
+    \item The checker also comes from npm, crates.io, Maven and as a container image; the
+      examples write certificates from Python, C++, Rust, Java, TypeScript and Fortran.
+    \item Each kind has a page: \texttt{docs/kinds/relu-bounds.md},
+      \texttt{docs/kinds/relu-proof.md}.
+    \item Slides and documentation: \url{englib-community.github.io/Englib}
+  \end{itemize}
+\end{frame}
+
+\end{document}

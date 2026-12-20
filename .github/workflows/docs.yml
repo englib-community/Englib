@@ -62,6 +62,7 @@ jobs:
           root_file: |
             englib-slides.tex
             research-vv.tex
+            ml-validation.tex
           working_directory: docs/slides
           latexmk_use_lualatex: true
 

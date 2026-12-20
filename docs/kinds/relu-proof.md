@@ -82,3 +82,6 @@ validation question.
 Schema: [`schemas/relu-proof.schema.json`](../../schemas/relu-proof.schema.json);
 authoritative definitions: `Englib/Core/NeuralNet/Farkas/Defs.lean`,
 `Englib/Core/NeuralNet/Farkas.lean`, `Englib/Cert/Core/NeuralNetProof.lean`.
+
+Slides on machine learning in Englib: [text version](https://englib-community.github.io/Englib/slides/ml-validation.html)
+and [PDF](https://englib-community.github.io/Englib/slides/ml-validation.pdf).

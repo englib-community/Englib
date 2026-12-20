@@ -38,3 +38,6 @@ the network is an accurate model of anything is a validation question
 
 Schema: [`schemas/relu-bounds.schema.json`](../../schemas/relu-bounds.schema.json);
 authoritative definitions: `Englib/Core/NeuralNet.lean`, `Englib/Cert/Core/NeuralNet.lean`.
+
+Slides on machine learning in Englib: [text version](https://englib-community.github.io/Englib/slides/ml-validation.html)
+and [PDF](https://englib-community.github.io/Englib/slides/ml-validation.pdf).

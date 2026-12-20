@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Machine learning in Englib: checked claims about trained models (slides)</title>
+<meta name="description" content="Englib slides on machine learning: bounds and properties of
+ReLU networks proved for every input of a range, ranges of validity, and validation against
+data. The text version of ml-validation.pdf.">
+<!--
+  The HTML version of docs/slides/ml-validation.tex. Self-contained: no outside fonts, scripts
+  or styles (the style and script are those of index.html). Keep the <h2> titles equal to the
+  frame titles of the .tex, in order: scripts/check_slides.py checks it in CI.
+-->
+<style>
+:root {
+  --blue: #1f4e79; --green: #2e7d32; --red: #b23b3b; --grey: #5f6b76;
+  --light: #edf2f7; --page: #dfe5ea; --card: #ffffff; --fg: #1d2329;
+  --codebg: #f4f6f8; --border: #c9d3dc; --head-fg: #ffffff; --okbg: #e8f3e9; --nobg: #f8eaea;
+  --mono: ui-monospace, "DejaVu Sans Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #9cc3ea; --green: #7cc982; --red: #ff8a7a; --grey: #a7b3bf;
+    --light: #1d2a38; --page: #0b0f14; --card: #121820; --fg: #e6ebf0;
+    --codebg: #18212b; --border: #33414f; --head-fg: #0b0f14; --okbg: #17301b; --nobg: #3a1f1f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--fg); background: var(--page);
+  line-height: 1.45; }
+a { color: var(--blue); }
+.slide a { overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--green); outline-offset: 2px; }
+code, pre { font-family: var(--mono); }
+code { font-size: 0.92em; }
+.alert { color: var(--red); font-weight: 600; }
+.muted { color: var(--grey); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; background: var(--card); padding: 6px 10px; }
+
+/* header of the page */
+.topbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+  justify-content: space-between; padding: 10px 16px; background: var(--blue);
+  color: var(--head-fg); }
+.topbar a { color: var(--head-fg); font-weight: 600; }
+.topbar .brand { font-weight: 700; font-size: 18px; }
+.topbar nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px; }
+.note { font-size: 14px; color: var(--grey); margin: 10px 16px 0; }
+
+/* slides */
+.slide { background: var(--card); position: relative; }
+.slide > header { background: var(--blue); color: var(--head-fg); padding: 12px 18px;
+  border-bottom: 3px solid var(--green); }
+.slide h2 { margin: 0; font-size: 1.2em; line-height: 1.25; }
+.slide .body { padding: 14px 18px 12px; }
+.slide .slidenum { display: block; text-align: right; padding: 0 12px 6px; font-size: 13px;
+  color: var(--grey); }
+.slide ul { margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.slide li { margin: 0.18em 0; }
+.slide h3 { margin: 0.1em 0 0.3em; font-size: 1em; color: var(--blue); }
+.slide p { margin: 0.35em 0; }
+.box { background: var(--light); border-left: 4px solid var(--blue); border-radius: 4px;
+  padding: 0.5em 0.8em; margin: 0 0 0.6em; }
+.box.ok { border-left-color: var(--green); }
+.box.warn { border-left-color: var(--red); }
+.box h3 { margin-top: 0; }
+.cols, .three { display: grid; grid-template-columns: 1fr; gap: 0.6em 1.4em; }
+.cols > *, .three > * { min-width: 0; }
+.small { font-size: 0.9em; }
+.smaller { font-size: 0.82em; }
+
+pre { background: var(--codebg); border: 1px solid var(--border); border-radius: 3px;
+  padding: 8px 10px; margin: 0.3em 0 0.6em; overflow-x: auto; font-size: 13px;
+  line-height: 1.35; }
+pre.ok { background: var(--okbg); }
+pre.no { background: var(--nobg); }
+pre .k { color: var(--blue); font-weight: 700; }
+pre .c { color: var(--grey); font-style: italic; }
+pre .s { color: var(--green); }
+.okw { color: var(--green); font-weight: 700; }
+.now { color: var(--red); font-weight: 700; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.88em; }
+th, td { text-align: left; vertical-align: top; padding: 4px 6px;
+  border-bottom: 1px solid var(--border); }
+thead th { border-bottom: 2px solid var(--blue); }
+
+/* a row of boxes with arrows (the chain of libraries, the flow of a check) */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 0.3em 0 0.7em; }
+.flow .step { flex: 1 1 150px; background: var(--light); border: 1.5px solid var(--blue);
+  border-radius: 5px; padding: 0.45em 0.6em; text-align: center; }
+.flow .step.ok { border-color: var(--green); }
+.flow .step b { display: block; }
+.flow .arrow { align-self: center; color: var(--blue); font-size: 1.4em; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; text-align: center;
+  margin: 0.4em 0 0.8em; }
+.stats .n { display: block; font-size: 2.2em; font-weight: 700; color: var(--blue);
+  line-height: 1.1; }
+.taxo { columns: 1; column-gap: 2em; margin: 0.3em 0 0.6em; padding-left: 1.2em; }
+.taxo li { break-inside: avoid; }
+
+.titleslide .band { background: var(--blue); color: var(--head-fg); padding: 28px 22px 18px;
+  border-bottom: 4px solid var(--green); }
+.titleslide h1 { margin: 0; font-size: 52px; line-height: 1; }
+.titleslide .tag { color: var(--blue); font-size: 1.25em; padding: 18px 22px 4px; margin: 0; }
+.titleslide .meta { color: var(--grey); padding: 4px 22px 22px; margin: 0; }
+
+/* narrow screens: a column of cards */
+.deck { max-width: 980px; margin: 0 auto; padding: 12px 10px 40px; }
+.deck .slide { margin: 0 0 18px; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18); font-size: 17px; }
+.controls { display: none; }
+@media (min-width: 640px) {
+  .cols { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: 1fr 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr 1fr; }
+  .taxo { columns: 3; }
+}
+
+/* wide screens: one 16:9 slide at a time */
+@media (min-width: 900px) and (orientation: landscape) {
+  html.present, html.present body { height: 100%; overflow: hidden; background: #0d1218; }
+  html.present .topbar, html.present .note { display: none; }
+  html.present .deck { position: fixed; inset: 0; max-width: none; margin: 0; padding: 0; }
+  html.present .deck .slide {
+    display: none; position: absolute; left: 50%; top: calc(50% - 22px); width: 1280px;
+    height: 720px; margin: 0; transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center center; border-radius: 0; box-shadow: none; font-size: 29px;
+    overflow: auto; }
+  html.present .deck .slide.active { display: block; }
+  html.present .slide > header { padding: 14px 34px; }
+  html.present .slide h2 { font-size: 36px; }
+  html.present .slide .body { padding: 16px 34px 40px; }
+  html.present .cols { grid-template-columns: 1fr 1fr; }
+  html.present .cols.wr { grid-template-columns: 0.75fr 1.25fr; }
+  html.present .cols.wl { grid-template-columns: 1.4fr 0.6fr; }
+  html.present .cols.wc { grid-template-columns: 1.1fr 0.9fr; }
+  html.present .taxo { font-size: 20px; }
+  html.present .three { grid-template-columns: 1fr 1fr 1fr; }
+  html.present pre { font-size: 21px; white-space: pre; }
+  html.present pre.tight { font-size: 17.5px; }
+  html.present .small { font-size: 25px; }
+  html.present .smaller { font-size: 23px; }
+  html.present table { font-size: 26px; }
+  html.present .slide .slidenum { position: absolute; padding: 0; font-size: 14px; right: 18px;
+    bottom: 10px; }
+  html.present .titleslide .band { padding: 130px 70px 34px; }
+  html.present .titleslide h1 { font-size: 110px; }
+  html.present .titleslide .tag { font-size: 34px; padding: 40px 70px 10px; }
+  html.present .titleslide .meta { font-size: 22px; padding: 10px 70px; }
+  html.present .controls { display: flex; position: fixed; left: 0; right: 0; bottom: 0;
+    height: 44px; padding: 0 14px; gap: 10px; align-items: center; justify-content: flex-end;
+    z-index: 10; font-size: 15px; color: #e9eef3; background: #0d1218; }
+  html.present .controls button, html.present .controls a { background: #24313f;
+    color: #e9eef3; border: 1px solid #3c4d5e; border-radius: 4px; padding: 5px 11px;
+    font-size: 14px; cursor: pointer; text-decoration: none; }
+  html.present .controls button:disabled { opacity: 0.4; cursor: default; }
+}
+
+/* print: one slide per page */
+@media print {
+  @page { size: 297mm 167mm; margin: 0; }
+  html, body { background: #fff !important; height: auto !important;
+    overflow: visible !important; }
+  .topbar, .note, .controls, .skip { display: none !important; }
+  .deck { max-width: none; margin: 0; padding: 0; position: static !important; }
+  .deck .slide, html.present .deck .slide { display: block !important;
+    position: relative !important; left: auto !important; top: auto !important;
+    transform: none !important; width: auto !important; height: auto !important;
+    min-height: 160mm; margin: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; overflow: visible !important; font-size: 13pt;
+    break-after: page; page-break-after: always; break-inside: avoid; }
+  .cols { grid-template-columns: 1fr 1fr !important; }
+  .three, .stats { grid-template-columns: 1fr 1fr 1fr !important; }
+  pre { white-space: pre-wrap !important; font-size: 8.5pt !important; }
+  .slide .slidenum { position: static !important; }
+  .slide > header, .titleslide .band { -webkit-print-color-adjust: exact;
+    print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#2">Skip to the slides</a>
+<div class="topbar" role="banner">
+  <span class="brand">Englib slides: machine learning</span>
+  <nav aria-label="Links">
+    <a href="ml-validation.pdf">PDF (for offline use)</a>
+    <a href="./">General slides</a>
+    <a href="research-vv.html">Research V&amp;V slides</a>
+    <a href="../">Website</a>
+  </nav>
+</div>
+<p class="note">On a wide screen the slides show one at a time (arrow keys, space or swipe). On a
+phone they follow one another as cards. The typeset deck, for offline use, is
+<a href="ml-validation.pdf">ml-validation.pdf</a>.</p>
+
+<main class="deck" id="deck">
+
+<!-- 1 title -->
+<section class="slide titleslide" id="1">
+  <div class="band"><h1>Machine learning in Englib</h1></div>
+  <p class="tag">Checked claims about trained models: bounds, properties, validity and
+  validation</p>
+  <p class="meta">An open library of checked engineering models, rules and checkers<br>
+  Free and open source (Apache 2.0) ·
+  <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></p>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="2">
+  <header><h2>A trained model is a function nobody wrote</h2></header>
+  <div class="body cols">
+    <div>
+      <p>Networks now stand in for engineering code:</p>
+      <ul>
+        <li>a <strong>surrogate</strong> of a CFD run, a material law or a solver;</li>
+        <li>a <strong>controller</strong> or an estimator inside a loop;</li>
+        <li>a <strong>classifier</strong> that raises or clears an alarm.</li>
+      </ul>
+      <p>No one can read its weights and say what it does. Tests try some inputs; the next input
+      may be the one that goes wrong.</p>
+    </div>
+    <div>
+      <div class="box"><h3>Today</h3>
+        <p>Accuracy on a test set, a plot over a grid of inputs. A statement about the points
+        tried.</p></div>
+      <div class="box ok"><h3>With Englib</h3>
+        <p>A claim about <strong>every</strong> input of a range, in a small file that anyone
+        can check, with a proof, without trusting the tool that found it.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="3">
+  <header><h2>Five questions about a learned model</h2></header>
+  <div class="body">
+    <table style="font-size: 0.8em">
+      <thead><tr><th>Question</th><th>Certificate kind</th><th>Proved or checked</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Do its outputs stay within bounds for every input of a range?</td>
+          <td><code>relu-bounds</code></td><td>interval propagation, proved sound</td></tr>
+        <tr><td>Does a linear property hold for every input of a box?</td>
+          <td><code>relu-proof</code></td><td>case splits and Farkas multipliers</td></tr>
+        <tr><td>Is it used where it was trained?</td>
+          <td><code>relu-bounds</code> (<code>training</code>)</td>
+          <td>the range of the training inputs</td></tr>
+        <tr><td>Do its predictions match measurements?</td>
+          <td><code>validation-comparison</code>, <code>area-metric</code></td>
+          <td>exact error bounds</td></tr>
+        <tr><td>Is the whole effort mature enough for its use?</td>
+          <td><code>nasa-credibility</code></td><td>every factor at its threshold</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Each kind says what it proves and what it does not. The first three are
+    about the network as a function; the last two treat it like any other model.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="4">
+  <header><h2>Check the answer, not the tool that found it</h2></header>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><b>Your tools</b>training, a verifier, a search</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Certificate</b>JSON: the weights, the box, the claim, its proof</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step ok"><b>englib-check</b>Lean, proved sound: <span class="okw">OK</span>
+        with the theorem, or <span class="now">FAIL</span> with the reason</div>
+    </div>
+    <ul>
+      <li>Weights stored as floats are binary fractions: the checker reads them
+        <strong>exactly</strong>, with no rounding.</li>
+      <li>The search may use floating point, heuristics, any solver: a wrong step makes the
+        check fail, never a wrong <span class="okw">OK</span>.</li>
+      <li>One native program, no Lean, Python or GPU needed: Linux, macOS and Windows.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="5">
+  <header><h2>Bounds over a range of inputs: relu-bounds</h2></header>
+  <div class="body small">
+    <p>A surrogate of the lift coefficient of a wing section, from measurements at 0°, 4°, 8°,
+    12° and 16° (invented data). The claim: <strong>for every angle from 0° to 12°, the lift
+    coefficient is between 0.15 and 1.40</strong>.</p>
+<pre class="tight">layers = [(m.weight.tolist(), m.bias.tolist())     <span class="c"># e.g. from PyTorch</span>
+          <span class="k">for</span> m <span class="k">in</span> model <span class="k">if</span> isinstance(m, nn.Linear)]
+cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
+                               splits=[12], output_low=[0.15], output_high=[1.40],
+                               training=TRAINING)</pre>
+    <p>The checker pushes intervals through the layers on each of the 12 cells: the output
+    stays between 0.200 and 1.387.</p>
+<pre class="ok">relu_bounds_lift                               <span class="okw">bounded</span></pre>
+<pre class="no tight"><span class="now">REFUSED</span> (one cell, no split): the propagated bound 0.03 on the cell from [0] to [12] is
+        below the claimed 0.15; a finer split (splits) may tighten it</pre>
+    <p>Proved: every input in the box gives outputs within the bounds
+    (<code>Cert.VerifiedReluBounds.mem</code>).</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="6">
+  <header><h2>A network is validated only where it was trained</h2></header>
+  <div class="body">
+    <p class="small">With <code>training</code>, the training inputs, a box that leaves their
+    range is refused, one input at a time. The same surrogate, asked about 0° to 20° when it
+    was trained up to 16°:</p>
+<pre class="no tight"><span class="now">REFUSED</span> inputLow, inputHigh: the box goes outside the range of the training inputs
+        (a network is not validated there)</pre>
+    <div class="cols">
+      <div class="box"><h3>What it catches</h3>
+        <p class="small">Extrapolation along any one input: a load, a temperature, an angle
+        beyond anything the network saw.</p></div>
+      <div class="box warn"><h3>What it does not</h3>
+        <p class="small">A combination of usual values that training never saw (a high load at
+        a low temperature). As for every range of validity in Englib.</p></div>
+    </div>
+    <p class="small">Models of every kind in Englib carry their range the same way: outside it,
+    the check refuses instead of answering.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="7">
+  <header><h2>Testing sees points, a proof covers the box</h2></header>
+  <div class="body">
+    <p class="small">A network with 2 inputs, two hidden layers of 8 neurons and random float
+    weights, on the box [−1, 1]²:</p>
+    <table style="font-size: 0.82em">
+      <thead><tr><th>Method</th><th>What it says about the output</th></tr></thead>
+      <tbody>
+        <tr><td>A grid of 41 × 41 inputs</td><td>from −0.7914 to 0.0101, at those points only</td></tr>
+        <tr><td>Interval propagation, 16 cells</td><td>at most 0.4527: sound, but too loose</td></tr>
+        <tr><td><code>relu-proof</code>, 113 nodes</td>
+          <td><span class="okw">at most 0.02 for every input</span></td></tr>
+        <tr><td><code>relu-proof</code>, 11 nodes</td>
+          <td><span class="okw">at least −0.8 for every input</span></td></tr>
+        <tr><td>The claim “at most 0.01”</td>
+          <td><span class="now">false</span>: the input (−0.2, −0.15) gives 0.0101</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Interval propagation may never prove a property that holds. A proof by
+    cases can, and when the claim is false, the search finds an input that breaks it.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="8">
+  <header><h2>A property for every input: relu-proof</h2></header>
+  <div class="body small">
+    <p>Each ReLU neuron is either inactive (<i>z</i> ≤ 0, output 0) or active (output
+    <i>z</i>). The certificate is a <strong>tree of case splits</strong> on neurons; at each
+    leaf, a <strong>Farkas vector</strong> combines the linear facts that hold there into a
+    proof of the claim. Complete verifiers search this way and can write the proof down.</p>
+<pre class="tight">cert = relu_proof_certificate(layers=NET, input_low=[-1, -1], input_high=[1, 1],
+                              objective=[1], bound=Fraction(1, 50))  <span class="c"># output ≤ 0.02</span></pre>
+<pre class="ok tight">relu_proof_random_upper                        <span class="okw">proved</span>
+relu_proof_random_lower                        <span class="okw">proved</span>
+relu_proof_random_upper_lemmas                 <span class="okw">proved</span></pre>
+    <p><strong>Lemmas</strong>: a bound on a neuron proved once and used by the whole subtree
+    below it, like the bounds a verifier learns while it searches (here 117 nodes, 14 of them
+    lemmas). Each proof checks in a few hundredths of a second. Proved: every input in the box
+    gives <code>objective · y ≤ bound</code> (<code>Cert.VerifiedReluProof.holds</code>).</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="9">
+  <header><h2>When the claim is false, the check says where</h2></header>
+  <div class="body">
+    <p class="small">The proof of “at most 0.02”, with the bound changed to 0.01:</p>
+<pre class="no tight"><span class="now">REFUSED</span> the leaf at z of layer 1 neuron 1 ≤ 0, z of layer 1 neuron 6 ≥ 0,
+        z of layer 0 neuron 6 ≤ 0, z of layer 0 neuron 1 ≤ 0, z of layer 0 neuron 3 ≥ 0,
+        z of layer 1 neuron 5 ≤ 0, z of layer 1 neuron 2 ≥ 0: the rest t − Σ m · fact
+        may be negative: its lower bound over the intervals is -0.005263; split more,
+        add lemmas or improve the multipliers</pre>
+    <ul>
+      <li>The message names the case (the phases of 7 neurons) where the argument breaks.</li>
+      <li>The Python producer, asked for the false claim, reports an input that breaks it
+        instead of a certificate.</li>
+      <li>A refusal never says the claim is false: only that this proof does not show it.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="10">
+  <header><h2>Does the model match the data?</h2></header>
+  <div class="body small">
+    <p>A network is a model like any other: its predictions are compared with experiments. A
+    simulated wall heat flux against one measurement (invented numbers): comparison error
+    <i>E</i>, validation uncertainty <i>U</i><sub>val</sub> (numerical, input and
+    experimental), and the model error the use allows.</p>
+<pre class="ok tight">noise        E = +2.40, U_val = 2.200, bound 4.600 kW/m2   (allowed 5)   <span class="okw">within</span>
+discrepancy  E = +19.40, U_val = 2.200, bound 21.600 kW/m2 (allowed 25)  <span class="okw">within</span></pre>
+<pre class="no tight"><span class="now">REFUSED</span> model error bound: U_val + |E| ≈ 8.953098 kW/m2 (U_val ≈ 6.553098, E = 2.4),
+        above maxModelError = 5 kW/m2; U_val alone exceeds the requirement: the validation
+        exercise is too uncertain to decide</pre>
+    <p><code>area-metric</code> compares whole distributions of predictions and data;
+    <code>nasa-credibility</code> checks that every credibility factor reaches the level the
+    project set. Evidence about the conditions tested, not beyond them.</p>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="11">
+  <header><h2>What a proof says, and what it does not</h2></header>
+  <div class="body">
+    <div class="cols">
+      <div class="box ok"><h3>Proved</h3>
+        <ul class="small">
+          <li>For the weights given, in exact arithmetic, <strong>every</strong> input of the box
+            meets the claim.</li>
+          <li>The checker's arithmetic and its soundness, in Lean, with the three standard
+            axioms only.</li>
+        </ul></div>
+      <div class="box warn"><h3>Not proved</h3>
+        <ul class="small">
+          <li>Inference in floating point rounds at every operation: leave a margin.</li>
+          <li>That the weights are those deployed, or the box the inputs met in use.</li>
+          <li>That the network models anything well: that is validation.</li>
+          <li>Boxes only, linear claims, ReLU only (for now).</li>
+        </ul></div>
+    </div>
+    <p class="small">A certificate never says that a real structure, vehicle or device is
+    safe.</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="12">
+  <header><h2>Next steps, and how you can help</h2></header>
+  <div class="body">
+    <ul>
+      <li><strong>Floating point</strong>: the network as it runs (binary32 or binary64, a
+        stated order of the sums), with a proved distance to the exact one; then lower
+        precisions and integer quantisation.</li>
+      <li><strong>Verifier proofs</strong>: readers for the proof files that existing verifiers
+        write, where their format is stable.</li>
+      <li><strong>More networks and properties</strong>: leaky ReLU, max pooling, inputs in
+        polytopes rather than boxes.</li>
+    </ul>
+    <div class="box ok"><h3>Join us</h3>
+      <p class="small">Send a network and a property you need proved, or a verifier whose
+      proofs you want checked.
+      <a href="https://github.com/englib-community/Englib">github.com/englib-community/Englib</a>
+      </p></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="13">
+  <header><h2>Get started</h2></header>
+  <div class="body">
+<pre>git clone https://github.com/englib-community/Englib &amp;&amp; cd Englib
+pip install englib-cert englib-check      <span class="c"># Python helpers and the checker</span>
+python3 examples/python/surrogate_bounds.py
+python3 examples/python/relu_proof.py
+englib-check examples/certificates/valid_relu_*.json</pre>
+    <ul class="small">
+      <li>The checker also comes from npm, crates.io, Maven and as a container image; the
+        examples write certificates from Python, C++, Rust, Java, TypeScript and Fortran.</li>
+      <li>Each kind has a page: <a href="https://github.com/englib-community/Englib/blob/main/docs/kinds/relu-bounds.md">relu-bounds</a>,
+        <a href="https://github.com/englib-community/Englib/blob/main/docs/kinds/relu-proof.md">relu-proof</a>.</li>
+      <li>Slides and documentation:
+        <a href="https://englib-community.github.io/Englib/">englib-community.github.io/Englib</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<div class="controls" role="navigation" aria-label="Slide navigation">
+  <button type="button" id="prev" aria-label="Previous slide">‹ Prev</button>
+  <span id="counter" aria-live="polite">1 / 13</span>
+  <button type="button" id="next" aria-label="Next slide">Next ›</button>
+  <a href="ml-validation.pdf">PDF</a>
+  <a href="./">General slides</a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll("section.slide"));
+  var n = slides.length, cur = 0;
+  var wide = window.matchMedia("(min-width: 900px) and (orientation: landscape)");
+  var root = document.documentElement;
+  var counter = document.getElementById("counter");
+  var prev = document.getElementById("prev"), next = document.getElementById("next");
+
+  slides.forEach(function (s, i) {
+    s.id = String(i + 1);
+    var h = s.querySelector("h1, h2");
+    s.setAttribute("aria-label", "Slide " + (i + 1) + ": " + (h ? h.textContent.trim() : ""));
+    var num = document.createElement("span");
+    num.className = "slidenum";
+    num.textContent = (i + 1) + " / " + n;
+    num.setAttribute("aria-hidden", "true");
+    s.appendChild(num);
+  });
+
+  function fromHash() {
+    var k = parseInt((location.hash || "").replace("#", ""), 10);
+    return (k >= 1 && k <= n) ? k - 1 : 0;
+  }
+  function fit() {
+    var scale = Math.min(window.innerWidth / 1280, (window.innerHeight - 44) / 720);
+    root.style.setProperty("--scale", String(scale));
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    slides.forEach(function (s, j) { s.classList.toggle("active", j === cur); });
+    counter.textContent = (cur + 1) + " / " + n;
+    prev.disabled = cur === 0;
+    next.disabled = cur === n - 1;
+    if (location.hash !== "#" + (cur + 1)) {
+      history.replaceState(null, "", "#" + (cur + 1));
+    }
+  }
+  function mode() {
+    if (wide.matches) {
+      root.classList.add("present");
+      fit();
+      show(fromHash());
+    } else {
+      root.classList.remove("present");
+      slides.forEach(function (s) { s.classList.remove("active"); });
+    }
+  }
+
+  window.addEventListener("resize", function () { if (wide.matches) { fit(); } });
+  if (wide.addEventListener) { wide.addEventListener("change", mode); }
+  else { wide.addListener(mode); }
+  window.addEventListener("hashchange", function () { if (wide.matches) { show(fromHash()); } });
+  prev.addEventListener("click", function () { show(cur - 1); });
+  next.addEventListener("click", function () { show(cur + 1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (!wide.matches || e.altKey || e.ctrlKey || e.metaKey) { return; }
+    var k = e.key;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) {
+      e.preventDefault(); show(cur + 1);
+    } else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) {
+      e.preventDefault(); show(cur - 1);
+    } else if (k === "Home") {
+      e.preventDefault(); show(0);
+    } else if (k === "End") {
+      e.preventDefault(); show(n - 1);
+    }
+  });
+
+  var x0 = null, y0 = null;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!wide.matches || x0 === null) { return; }
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { show(cur + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+
+  // In the column of cards, the address follows the card being read.
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (wide.matches) { return; }
+      entries.forEach(function (en) {
+        if (en.isIntersecting && location.hash !== "#" + en.target.id) {
+          history.replaceState(null, "", "#" + en.target.id);
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    slides.forEach(function (s) { io.observe(s); });
+  }
+
+  window.addEventListener("beforeprint", function () { root.classList.remove("present"); });
+  window.addEventListener("afterprint", mode);
+
+  mode();
+})();
+</script>
+</body>
+</html>

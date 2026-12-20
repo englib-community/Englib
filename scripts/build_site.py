@@ -138,7 +138,8 @@ def main() -> int:
     # slides/index.html; its first address, englib-slides.html, sends to it.
     slides = ROOT / "docs" / "slides"
     (out / "slides").mkdir(exist_ok=True)
-    for deck, html in (("englib-slides", "index.html"), ("research-vv", "research-vv.html")):
+    for deck, html in (("englib-slides", "index.html"), ("research-vv", "research-vv.html"),
+                       ("ml-validation", "ml-validation.html")):
         shutil.copy(slides / html, out / "slides" / html)
         for pdf in (slides / f"{deck}.pdf", slides / "build" / f"{deck}.pdf"):
             if pdf.exists():
