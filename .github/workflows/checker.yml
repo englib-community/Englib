@@ -104,8 +104,35 @@ jobs:
                 echo "variant [$1] [$2]: $(stat -c %s v.exe) bytes"
               else echo "variant [$1] [$2] fails: $(head -c 600 v.log)"; fi
             }
-            try 's/^//' "-Wl,-Map=v.map"
-            mkdir -p diag && gzip -c v.map > diag/englib-check.map.gz && cp "$rsp" diag/
+            mkdir -p diag
+            try 's/^//' "-Wl,--verbose"
+            grep -E 'Loaded .*(init\.cpp|Lean\.c\.o|BuiltinTactic)' v.log | head -20
+            cp v.log diag/verbose.log
+            objdump -p v.exe | sed -n '/Ordinal\/Name Pointer/,/^$/p' > diag/exports.txt
+            grep -c . diag/exports.txt
+            # stubs, never called (englib-check does not start Lean's compiler)
+            printf '#include <stdlib.h>\n' > stub1.c
+            for f in initialize_Lean initialize_Lean_Compiler_ExportAttr initialize_Lean_Compiler_InitAttr \
+              initialize_Lean_Compiler_IR_CompilerM initialize_Lean_Compiler_IR_EmitLLVM initialize_Lean_Compiler_IR_Format \
+              initialize_Lean_Compiler_ModPkgExt initialize_Lean_Compiler_NameMangling initialize_Lean_Data_KVMap \
+              initialize_Lean_Data_Options initialize_Lean_Declaration initialize_Lean_Environment \
+              initialize_Lean_Expr initialize_Lean_Level initialize_Lean_LoadDynlib \
+              initialize_Lean_LocalContext initialize_Lean_MetavarContext initialize_Lean_Util_Profile \
+              initialize_Lean_Util_Trace; do
+              printf 'void *%s(void) { abort(); }\n' "$f" >> stub1.c
+            done
+            printf '#include <stdlib.h>\n' > stub2.c
+            for f in lean_initialize lean_initialize_minimal _ZN4lean11initializerC1Ev \
+              _ZN4lean11initializerC2Ev _ZN4lean11initializerD1Ev _ZN4lean11initializerD2Ev; do
+              printf 'void %s(void) { abort(); }\n' "$f" >> stub2.c
+            done
+            for st in stub1 stub2; do
+              "$cc" -c -O2 -ffunction-sections -o $st.o $st.c
+              try 's/^//' "-Wl,--gc-sections $st.o"
+              cp v.log diag/$st.log
+              try 's/^//' "-Wl,--strip-all $st.o"
+              cp v.exe diag/$st.exe
+            done
             true
           fi
 
