@@ -111,7 +111,7 @@ jobs:
             objdump -p v.exe | sed -n '/Ordinal\/Name Pointer/,/^$/p' > diag/exports.txt
             grep -c . diag/exports.txt
             # stubs, never called (englib-check does not start Lean's compiler)
-            printf '#include <stdlib.h>\n' > stub1.c
+            printf 'void abort(void);\n' > stub1.c
             for f in initialize_Lean initialize_Lean_Compiler_ExportAttr initialize_Lean_Compiler_InitAttr \
               initialize_Lean_Compiler_IR_CompilerM initialize_Lean_Compiler_IR_EmitLLVM initialize_Lean_Compiler_IR_Format \
               initialize_Lean_Compiler_ModPkgExt initialize_Lean_Compiler_NameMangling initialize_Lean_Data_KVMap \
@@ -121,13 +121,13 @@ jobs:
               initialize_Lean_Util_Trace; do
               printf 'void *%s(void) { abort(); }\n' "$f" >> stub1.c
             done
-            printf '#include <stdlib.h>\n' > stub2.c
+            printf 'void abort(void);\n' > stub2.c
             for f in lean_initialize lean_initialize_minimal _ZN4lean11initializerC1Ev \
               _ZN4lean11initializerC2Ev _ZN4lean11initializerD1Ev _ZN4lean11initializerD2Ev; do
               printf 'void %s(void) { abort(); }\n' "$f" >> stub2.c
             done
             for st in stub1 stub2; do
-              "$cc" -c -O2 -ffunction-sections -o $st.o $st.c
+              "$cc" -c -O2 -ffunction-sections -o $st.o $st.c || continue
               try 's/^//' "-Wl,--gc-sections $st.o"
               cp v.log diag/$st.log
               try 's/^//' "-Wl,--strip-all $st.o"
