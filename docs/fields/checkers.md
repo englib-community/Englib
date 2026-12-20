@@ -298,6 +298,8 @@
 | `Cert.Core.Linear.SparseSystemRead` | Reading sparse system certificates (no Mathlib) |
 | `Cert.Core.Linear.System.Meaning` | Linear system certificates: what a verified one means |
 | `Cert.Core.Linear.System` | [`"linear-system"`](../kinds/linear-system.md) |
+| `Cert.Core.Mealy.Meaning` | Mealy machines: what a verified certificate means |
+| `Cert.Core.Mealy` | [`"mealy-equivalence"`](../kinds/mealy-equivalence.md) |
 | `Cert.Core.Modes.Buckling.Meaning` | Certificates on higher buckling factors: what they mean |
 | `Cert.Core.Modes.Buckling` | [`"buckling"`](../kinds/buckling.md) |
 | `Cert.Core.Modes.Combination.Meaning` | Modal combination certificates: what a verified one means |

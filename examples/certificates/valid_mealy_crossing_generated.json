@@ -1,0 +1,173 @@
+{
+ "kind": "mealy-equivalence",
+ "claim": "equivalent",
+ "inputs": [
+  "button",
+  "timer",
+  "fault"
+ ],
+ "outputs": [
+  "none",
+  "wait",
+  "walk",
+  "flash",
+  "dont_walk",
+  "all_red"
+ ],
+ "left": {
+  "states": [
+   "cars",
+   "waiting",
+   "walking",
+   "clearing"
+  ],
+  "initial": "cars",
+  "transitions": [
+   {
+    "from": "cars",
+    "input": "button",
+    "to": "waiting",
+    "output": "wait"
+   },
+   {
+    "from": "cars",
+    "input": "timer",
+    "to": "cars",
+    "output": "none"
+   },
+   {
+    "from": "waiting",
+    "input": "button",
+    "to": "waiting",
+    "output": "none"
+   },
+   {
+    "from": "waiting",
+    "input": "timer",
+    "to": "walking",
+    "output": "walk"
+   },
+   {
+    "from": "walking",
+    "input": "button",
+    "to": "walking",
+    "output": "none"
+   },
+   {
+    "from": "walking",
+    "input": "timer",
+    "to": "clearing",
+    "output": "flash"
+   },
+   {
+    "from": "clearing",
+    "input": "button",
+    "to": "clearing",
+    "output": "none"
+   },
+   {
+    "from": "clearing",
+    "input": "timer",
+    "to": "cars",
+    "output": "dont_walk"
+   }
+  ],
+  "name": "crossing model"
+ },
+ "right": {
+  "states": [
+   "S0",
+   "W1",
+   "W2",
+   "S1",
+   "S2"
+  ],
+  "initial": "S0",
+  "transitions": [
+   {
+    "from": "S0",
+    "input": "button",
+    "to": "W1",
+    "output": "wait"
+   },
+   {
+    "from": "S0",
+    "input": "timer",
+    "to": "S0",
+    "output": "none"
+   },
+   {
+    "from": "W1",
+    "input": "button",
+    "to": "W2",
+    "output": "none"
+   },
+   {
+    "from": "W1",
+    "input": "timer",
+    "to": "S1",
+    "output": "walk"
+   },
+   {
+    "from": "W2",
+    "input": "button",
+    "to": "W2",
+    "output": "none"
+   },
+   {
+    "from": "W2",
+    "input": "timer",
+    "to": "S1",
+    "output": "walk"
+   },
+   {
+    "from": "S1",
+    "input": "button",
+    "to": "S1",
+    "output": "none"
+   },
+   {
+    "from": "S1",
+    "input": "timer",
+    "to": "S2",
+    "output": "flash"
+   },
+   {
+    "from": "S2",
+    "input": "button",
+    "to": "S2",
+    "output": "none"
+   },
+   {
+    "from": "S2",
+    "input": "timer",
+    "to": "S0",
+    "output": "dont_walk"
+   }
+  ],
+  "name": "generated code"
+ },
+ "relation": [
+  [
+   "cars",
+   "S0"
+  ],
+  [
+   "waiting",
+   "W1"
+  ],
+  [
+   "waiting",
+   "W2"
+  ],
+  [
+   "walking",
+   "S1"
+  ],
+  [
+   "clearing",
+   "S2"
+  ]
+ ],
+ "name": "crossing model and generated code"
+}

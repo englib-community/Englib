@@ -251,6 +251,7 @@
         "main-circuit",
         "map-area",
         "mass-sensor",
+        "mealy-equivalence",
         "measurement-uncertainty",
         "mercator-scale",
         "microchannel-flow",
@@ -4086,6 +4087,21 @@
       },
       "then": {
         "$ref": "mass-sensor.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mealy-equivalence"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mealy-equivalence.schema.json"
       }
     },
     {

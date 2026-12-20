@@ -409,6 +409,8 @@ public import Englib.Cert.Core.Linear.SparseSystem.Meaning
 public import Englib.Cert.Core.Linear.SparseSystemRead
 public import Englib.Cert.Core.Linear.System
 public import Englib.Cert.Core.Linear.System.Meaning
+public import Englib.Cert.Core.Mealy
+public import Englib.Cert.Core.Mealy.Meaning
 public import Englib.Cert.Core.Modes
 public import Englib.Cert.Core.Modes.Buckling
 public import Englib.Cert.Core.Modes.Buckling.Meaning
@@ -1187,6 +1189,8 @@ public import Englib.Core.ListChain
 public import Englib.Core.ListChain.Defs
 public import Englib.Core.MatQ
 public import Englib.Core.MatQ.Defs
+public import Englib.Core.Mealy
+public import Englib.Core.Mealy.Defs
 public import Englib.Core.Modes
 public import Englib.Core.Modes.Basis
 public import Englib.Core.Modes.Combination

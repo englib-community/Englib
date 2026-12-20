@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/mealy-equivalence.schema.json",
+  "title": "Englib mealy-equivalence certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "inputs",
+    "outputs",
+    "left",
+    "right",
+    "relation"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "mealy-equivalence"
+    },
+    "claim": {
+      "enum": [
+        "equivalent",
+        "conforms"
+      ],
+      "description": "equivalent (default): the same outputs and the same inputs allowed; conforms: the right machine gives the same outputs on every sequence the left one allows."
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "left": {
+      "$ref": "#/$defs/machine"
+    },
+    "right": {
+      "$ref": "#/$defs/machine"
+    },
+    "relation": {
+      "type": "array",
+      "description": "Pairs of states, left then right, containing the pair of initial states and closed under every input.",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "machine": {
+      "type": "object",
+      "required": [
+        "states",
+        "initial",
+        "transitions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "initial": {
+          "type": "string"
+        },
+        "transitions": {
+          "type": "array",
+          "description": "At most one per state and input; a transition not listed is not allowed.",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "input",
+              "to",
+              "output"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "output": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

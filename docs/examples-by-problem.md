@@ -207,6 +207,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How far from the best is the gain of a position servo (LQR)? [`lqr_servo.py`](../examples/python/lqr_servo.py)
 - Is a system that moves in steps stable? [`lyapunov.py`](../examples/python/lyapunov.py)
 - Is a system that moves continuously stable? [`lyapunov_continuous.py`](../examples/python/lyapunov_continuous.py)
+- Does a state machine give the same outputs as another for every sequence of inputs? [`mealy_crossing.py`](../examples/python/mealy_crossing.py)
 - Can a system give back more energy than it received (passivity)? [`passivity.py`](../examples/python/passivity.py)
 - Does a controller hold a mass on a spring and a damper? [`pid.py`](../examples/python/pid.py)
 - Is a control loop stable for every response time of its task up to a bound? [`response_time.py`](../examples/python/response_time.py)

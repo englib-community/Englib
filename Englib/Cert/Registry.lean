@@ -152,6 +152,7 @@ public import Englib.Cert.Core.Linear.PotentialNetwork
 public import Englib.Cert.Core.Linear.Program
 public import Englib.Cert.Core.Linear.SparseSystem
 public import Englib.Cert.Core.Linear.System
+public import Englib.Cert.Core.Mealy
 public import Englib.Cert.Core.Modes
 public import Englib.Cert.Core.Modes.Buckling
 public import Englib.Cert.Core.Modes.Combination
@@ -568,6 +569,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreLinearProgram.kinds,
   Englib.Cert.Kinds.CoreSparseSystem.kinds,
   Englib.Cert.Kinds.CoreLinearSystem.kinds,
+  Englib.Cert.Kinds.CoreMealy.kinds,
   Englib.Cert.Kinds.CoreBucklingModes.kinds,
   Englib.Cert.Kinds.CoreModesCombination.kinds,
   Englib.Cert.Kinds.CoreModeFrequencies.kinds,

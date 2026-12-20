@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 417 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 418 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -50,6 +50,7 @@ The 417 kinds, by the field of the module that checks them. Each page gives the 
 | `"grid-convergence"` | a claimed numerical uncertainty is at least Roache's grid convergence index, with the rule of Oberkampf and Roy (2010), Table 8.1 | [Solution verification: grid convergence index](kinds/grid-convergence.md) |
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](kinds/linear-system.md) |
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](kinds/lp-optimal.md) |
+| `"mealy-equivalence"` | two Mealy machines give the same outputs on every sequence of inputs (`equivalent`), or the right one does on every sequence the left one allows (`conforms`) | [Mealy machines: equivalent, or conforming](kinds/mealy-equivalence.md) |
 | `"measurement-uncertainty"` | the combined standard uncertainty of a measurement result is at most the one claimed, from the standard uncertainties of its inputs | [Measurement uncertainty certificates](kinds/measurement-uncertainty.md) |
 | `"modal-combination"` | the SRSS or CQC combination of modal peaks lies between claimed bounds (each correlation bracketed exactly) | [Modal combination certificates](kinds/modal-combination.md) |
 | `"mode-frequencies"` | each natural frequency, by its number, lies in a given range; a computed mode shape matches the true one (MAC) | [Mode-frequencies certificates](kinds/mode-frequencies.md) |

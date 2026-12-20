@@ -251,6 +251,7 @@ kind                                   producers
 ``main-circuit``                       ``main_circuit_certificate``
 ``map-area``                           ``map_area_certificate``
 ``mass-sensor``                        ``mass_sensor_certificate``
+``mealy-equivalence``                  ``mealy_equivalence_certificate``
 ``measurement-uncertainty``            ``measurement_uncertainty_certificate``
 ``mercator-scale``                     ``mercator_scale_certificate``
 ``microchannel-flow``                  ``microchannel_flow_certificate``
@@ -1068,6 +1069,12 @@ from .materials import (  # noqa: F401
     crack_certificate,
     fatigue_certificate,
     thermal_shock_certificate,
+)
+from .mealy import (  # noqa: F401
+    MachinesDiffer,
+    mealy_equivalence_certificate,
+    mealy_machine,
+    mealy_run,
 )
 from .mechanical import (  # noqa: F401
     _cross,
