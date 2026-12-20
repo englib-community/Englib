@@ -105,15 +105,17 @@ jobs:
               else echo "variant [$1] [$2] fails: $(head -c 600 v.log)"; fi
             }
             try 's/^//' ""
-            try '/export-all/d' ""
-            try '/export-all/d' "-Wl,--strip-all"
-            try 's/^//' "-Wl,--strip-all -Wl,--icf=all"
+            echo "exports: $(objdump -p v.exe | grep -cE '^\s+\[\s*[0-9]+\]')"
+            objdump -p v.exe | grep -A3 'Export Address Table' | head -4
+            try 's/^//' "-Wl,--exclude-all-symbols"
+            echo "exports: $(objdump -p v.exe | grep -cE '^\s+\[\s*[0-9]+\]')"
+            try 's/^//' "-Wl,--exclude-all-symbols -Wl,--strip-all"
             try 's/^//' "-Wl,-Map=v.map"
-            if [ -f v.map ]; then
-              echo "largest inputs kept:"
-              grep -E '\.a\(' v.map | awk '{n[$NF]++} END {for (k in n) print n[k], k}' |
-                sort -rn | head -15
-            fi
+            head -c 1500 v.map; echo
+            echo "bytes kept per archive:"
+            awk '{for (i = 1; i <= NF; i++) if ($i ~ /\.a\(/) {sub(/\(.*/, "", $i);
+                   s[$i] += strtonum("0x" $3)}} END {for (k in s) print s[k], k}' v.map |
+              sort -rn | head -12
             true
           fi
 
