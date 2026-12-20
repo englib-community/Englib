@@ -35,9 +35,6 @@ rev = "v4.36.0"
 name = "Englib"
 # Mathlib's style linters (header, line length, ...); CI fails on any warning.
 leanOptions = { weak.linter.mathlibStandardSet = true }
-# Each function in its own section, so that `--gc-sections` (englib-check) drops the ones nothing
-# calls. Lake does this on Linux already, not on Windows. Weak: no rebuild when it changes.
-weakLeancArgs = ["-ffunction-sections", "-fdata-sections"]
 
 [[lean_lib]]
 name = "Tests"
@@ -53,4 +50,3 @@ globs = ["Tests.+"]
 name = "englib-check"
 root = "CheckCert"
 moreLinkArgs = ["-Wl,--gc-sections"]
-weakLeancArgs = ["-ffunction-sections", "-fdata-sections"]

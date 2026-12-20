@@ -91,14 +91,30 @@ jobs:
           cp ".lake/build/bin/$EXE" "out/$EXE"
           if command -v strip > /dev/null; then strip "out/$EXE"; fi
           ls -l ".lake/build/bin/$EXE" "out/$EXE"
-          # (diagnostic, to remove) how Englib's C is compiled and how big its objects are
+          # (diagnostic, to remove) how the Windows checker is linked, and the size of variants
           if [ "$RUNNER_OS" = Windows ]; then
-            lake env printenv | grep -i -E '^(LEAN_CC|LEANC|PATH)=' | cut -c1-300 || true
-            touch Englib/Cert/Core/Mealy.lean
-            lake build englib-check -v 2>&1 | grep -E 'clang|leanc' | head -3 | cut -c1-900
-            find .lake/build/ir -name '*.c.o*' -printf '%s\n' | awk '{s+=$1} END {print s, "bytes of objects"}'
-            ls -l "$(lean --print-libdir)"/*.a | awk '{print $5, $9}'
-            objdump -h .lake/build/ir/Englib/Cert/Core/Mealy.c.o* | grep -c text || true
+            set +o pipefail
+            ls .lake/build/bin/
+            rsp=$(ls .lake/build/bin/*.rsp | head -1)
+            grep -v -E '\.o(\.export|\.noexport)?"?$' "$rsp" | tr '\n' ' ' | cut -c1-3000; echo
+            cc="$(cygpath -u "$USERPROFILE")/.elan/toolchains/leanprover--lean4---v4.36.0/bin/clang.exe"
+            try() {
+              sed "$1" "$rsp" > v.rsp
+              if "$cc" -o v.exe @v.rsp $2 > v.log 2>&1; then
+                echo "variant [$1] [$2]: $(stat -c %s v.exe) bytes"
+              else echo "variant [$1] [$2] fails: $(head -c 600 v.log)"; fi
+            }
+            try 's/^//' ""
+            try '/export-all/d' ""
+            try '/export-all/d' "-Wl,--strip-all"
+            try 's/^//' "-Wl,--strip-all -Wl,--icf=all"
+            try 's/^//' "-Wl,-Map=v.map"
+            if [ -f v.map ]; then
+              echo "largest inputs kept:"
+              grep -E '\.a\(' v.map | awk '{n[$NF]++} END {for (k in n) print n[k], k}' |
+                sort -rn | head -15
+            fi
+            true
           fi
 
       - name: Runs without Lean (only Windows' own libraries on the PATH)
