@@ -128,7 +128,16 @@ jobs:
           # In batches: a Windows command line holds at most 32767 characters.
           ls "$ws"/examples/certificates/valid_*.json \
             | xargs -n 200 node node_modules/@englib/check/bin/englib-check.js | tail -1
-          for t in "$tmp"/packs/*.tgz; do npm publish --dry-run "$t" 2>&1 | tail -2; done
+          # A dry run still asks the registry: a version already published (a test of a past
+          # release) is the one refusal accepted here.
+          for t in "$tmp"/packs/*.tgz; do
+            if ! out="$(npm publish --dry-run "$t" 2>&1)"; then
+              grep -q 'cannot publish over the previously published' <<< "$out" ||
+                { echo "$out"; exit 1; }
+              echo "$(basename "$t"): $VERSION is already on npm"
+            fi
+            tail -2 <<< "$out"
+          done
 
       - uses: actions/upload-artifact@v7
         if: matrix.platform == 'linux-x64'
