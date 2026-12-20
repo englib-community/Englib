@@ -67,6 +67,7 @@ kind                                   producers
 ``casting-riser``                      ``casting_riser_certificate``
 ``cfg-ambiguous``                      ``cfg_ambiguous_certificate``
 ``cfg-ll1``                            ``cfg_ll1_certificate``
+``cfg-lr1``                            ``cfg_lr1_certificate``
 ``cfg-useful``                         ``cfg_useful_certificate``
 ``charge-time``                        ``charge_time_certificate``
 ``chemical-equilibrium``               ``chemical_equilibrium_certificate``
@@ -1062,6 +1063,11 @@ from .link import (  # noqa: F401
     link_window_certificate,
     nyquist_rate_certificate,
     radio_link_certificate,
+)
+from .lr1 import (  # noqa: F401
+    cfg_lr1_certificate,
+    lr1_automaton,
+    lr1_conflicts,
 )
 from .manufacturing import (  # noqa: F401
     machines_certificate,

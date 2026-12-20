@@ -1,0 +1,2739 @@
+{
+ "kind": "cfg-lr1",
+ "grammar": {
+  "terminals": [
+   "NAME",
+   "\":=\"",
+   "\";\"",
+   "\"if\"",
+   "\"then\"",
+   "\"end_if\"",
+   "\"<\"",
+   "\">\"",
+   "\"=\"",
+   "\"+\"",
+   "\"-\"",
+   "\"*\"",
+   "\"/\"",
+   "NUMBER",
+   "\"(\"",
+   "\")\""
+  ],
+  "nonterminals": [
+   "program",
+   "stmt",
+   "cond",
+   "expr",
+   "term",
+   "factor"
+  ],
+  "start": "program",
+  "productions": [
+   {
+    "lhs": "program",
+    "rhs": [
+     "stmt"
+    ]
+   },
+   {
+    "lhs": "program",
+    "rhs": [
+     "program",
+     "stmt"
+    ]
+   },
+   {
+    "lhs": "stmt",
+    "rhs": [
+     "NAME",
+     "\":=\"",
+     "expr",
+     "\";\""
+    ]
+   },
+   {
+    "lhs": "stmt",
+    "rhs": [
+     "\"if\"",
+     "cond",
+     "\"then\"",
+     "program",
+     "\"end_if\"",
+     "\";\""
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "expr",
+     "\"<\"",
+     "expr"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "expr",
+     "\">\"",
+     "expr"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "expr",
+     "\"=\"",
+     "expr"
+    ]
+   },
+   {
+    "lhs": "expr",
+    "rhs": [
+     "expr",
+     "\"+\"",
+     "term"
+    ]
+   },
+   {
+    "lhs": "expr",
+    "rhs": [
+     "expr",
+     "\"-\"",
+     "term"
+    ]
+   },
+   {
+    "lhs": "expr",
+    "rhs": [
+     "term"
+    ]
+   },
+   {
+    "lhs": "term",
+    "rhs": [
+     "term",
+     "\"*\"",
+     "factor"
+    ]
+   },
+   {
+    "lhs": "term",
+    "rhs": [
+     "term",
+     "\"/\"",
+     "factor"
+    ]
+   },
+   {
+    "lhs": "term",
+    "rhs": [
+     "factor"
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "NAME"
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "\"(\"",
+     "expr",
+     "\")\""
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "\"-\"",
+     "factor"
+    ]
+   }
+  ]
+ },
+ "nullable": [],
+ "first": [
+  {
+   "symbol": "program",
+   "tokens": [
+    "\"if\"",
+    "NAME"
+   ]
+  },
+  {
+   "symbol": "stmt",
+   "tokens": [
+    "\"if\"",
+    "NAME"
+   ]
+  },
+  {
+   "symbol": "cond",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  },
+  {
+   "symbol": "expr",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  },
+  {
+   "symbol": "term",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  },
+  {
+   "symbol": "factor",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  }
+ ],
+ "states": [
+  {
+   "items": [
+    {
+     "production": 0,
+     "dot": 0,
+     "lookaheads": [
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 1,
+     "dot": 0,
+     "lookaheads": [
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 2,
+     "dot": 0,
+     "lookaheads": [
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 3,
+     "dot": 0,
+     "lookaheads": [
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"if\"",
+     "state": 4
+    },
+    {
+     "symbol": "NAME",
+     "state": 3
+    },
+    {
+     "symbol": "program",
+     "state": 2
+    },
+    {
+     "symbol": "stmt",
+     "state": 1
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 0,
+     "dot": 1,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 1,
+     "dot": 1,
+     "lookaheads": [
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 2,
+     "dot": 0,
+     "lookaheads": [
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 3,
+     "dot": 0,
+     "lookaheads": [
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"if\"",
+     "state": 4
+    },
+    {
+     "symbol": "NAME",
+     "state": 3
+    },
+    {
+     "symbol": "stmt",
+     "state": 33
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 2,
+     "dot": 1,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\":=\"",
+     "state": 35
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 3,
+     "dot": 1,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 4,
+     "dot": 0,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 5,
+     "dot": 0,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 6,
+     "dot": 0,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 9,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "cond",
+     "state": 5
+    },
+    {
+     "symbol": "expr",
+     "state": 6
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 7
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 3,
+     "dot": 2,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"then\"",
+     "state": 30
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 4,
+     "dot": 1,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 5,
+     "dot": 1,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 6,
+     "dot": 1,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"+\"",
+     "state": 16
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 17
+    },
+    {
+     "symbol": "\"<\"",
+     "state": 24
+    },
+    {
+     "symbol": "\"=\"",
+     "state": 26
+    },
+    {
+     "symbol": "\">\"",
+     "state": 25
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 9,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"*\"",
+     "state": 19
+    },
+    {
+     "symbol": "\"/\"",
+     "state": 20
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 12,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 13,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 14,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 7,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\""
+     ]
+    },
+    {
+     "production": 9,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "expr",
+     "state": 14
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 7
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "factor",
+     "state": 13
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 16,
+     "dot": 2,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 7,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 2,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\")\"",
+     "state": 15
+    },
+    {
+     "symbol": "\"+\"",
+     "state": 16
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 17
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 15,
+     "dot": 3,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 7,
+     "dot": 2,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 23
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 8,
+     "dot": 2,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 18
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 8,
+     "dot": 3,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"*\"",
+     "state": 19
+    },
+    {
+     "symbol": "\"/\"",
+     "state": 20
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 10,
+     "dot": 2,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "factor",
+     "state": 22
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 11,
+     "dot": 2,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "factor",
+     "state": 21
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 11,
+     "dot": 3,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 10,
+     "dot": 3,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 7,
+     "dot": 3,
+     "lookaheads": [
+      "\")\"",
+      "\"+\"",
+      "\"-\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 1,
+     "lookaheads": [
+      "\")\"",
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\"",
+      "\"<\"",
+      "\"=\"",
+      "\">\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"*\"",
+     "state": 19
+    },
+    {
+     "symbol": "\"/\"",
+     "state": 20
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 4,
+     "dot": 2,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 9,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "expr",
+     "state": 29
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 7
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 5,
+     "dot": 2,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 9,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "expr",
+     "state": 28
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 7
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 6,
+     "dot": 2,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 9,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "expr",
+     "state": 27
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 7
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 6,
+     "dot": 3,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"+\"",
+     "state": 16
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 17
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 5,
+     "dot": 3,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"+\"",
+     "state": 16
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 17
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 4,
+     "dot": 3,
+     "lookaheads": [
+      "\"then\""
+     ]
+    },
+    {
+     "production": 7,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\"then\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"+\"",
+     "state": 16
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 17
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 0,
+     "dot": 0,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ]
+    },
+    {
+     "production": 1,
+     "dot": 0,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ]
+    },
+    {
+     "production": 2,
+     "dot": 0,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ]
+    },
+    {
+     "production": 3,
+     "dot": 0,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ]
+    },
+    {
+     "production": 3,
+     "dot": 3,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"if\"",
+     "state": 4
+    },
+    {
+     "symbol": "NAME",
+     "state": 3
+    },
+    {
+     "symbol": "program",
+     "state": 31
+    },
+    {
+     "symbol": "stmt",
+     "state": 1
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 1,
+     "dot": 1,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ]
+    },
+    {
+     "production": 2,
+     "dot": 0,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ]
+    },
+    {
+     "production": 3,
+     "dot": 0,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ]
+    },
+    {
+     "production": 3,
+     "dot": 4,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"end_if\"",
+     "state": 32
+    },
+    {
+     "symbol": "\"if\"",
+     "state": 4
+    },
+    {
+     "symbol": "NAME",
+     "state": 3
+    },
+    {
+     "symbol": "stmt",
+     "state": 33
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 3,
+     "dot": 5,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\";\"",
+     "state": 34
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 1,
+     "dot": 2,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 3,
+     "dot": 6,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": []
+  },
+  {
+   "items": [
+    {
+     "production": 2,
+     "dot": 2,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 7,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 9,
+     "dot": 0,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 10,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 11,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 12,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 13,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 14,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 15,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 16,
+     "dot": 0,
+     "lookaheads": [
+      "\"*\"",
+      "\"+\"",
+      "\"-\"",
+      "\"/\"",
+      "\";\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"(\"",
+     "state": 11
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 12
+    },
+    {
+     "symbol": "NAME",
+     "state": 9
+    },
+    {
+     "symbol": "NUMBER",
+     "state": 10
+    },
+    {
+     "symbol": "expr",
+     "state": 36
+    },
+    {
+     "symbol": "factor",
+     "state": 8
+    },
+    {
+     "symbol": "term",
+     "state": 7
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 2,
+     "dot": 3,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    },
+    {
+     "production": 7,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\";\""
+     ]
+    },
+    {
+     "production": 8,
+     "dot": 1,
+     "lookaheads": [
+      "\"+\"",
+      "\"-\"",
+      "\";\""
+     ]
+    }
+   ],
+   "goto": [
+    {
+     "symbol": "\"+\"",
+     "state": 16
+    },
+    {
+     "symbol": "\"-\"",
+     "state": 17
+    },
+    {
+     "symbol": "\";\"",
+     "state": 37
+    }
+   ]
+  },
+  {
+   "items": [
+    {
+     "production": 2,
+     "dot": 4,
+     "lookaheads": [
+      "\"end_if\"",
+      "\"if\"",
+      "NAME"
+     ],
+     "end": true
+    }
+   ],
+   "goto": []
+  }
+ ],
+ "name": "setpoint formulas"
+}

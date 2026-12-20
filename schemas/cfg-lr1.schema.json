@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cfg-lr1.schema.json",
+  "title": "Englib cfg-lr1 certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "grammar",
+    "nullable",
+    "first",
+    "states"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cfg-lr1"
+    },
+    "grammar": {
+      "$ref": "common.schema.json#/$defs/cfgGrammar"
+    },
+    "nullable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The nonterminals that may derive the empty string."
+    },
+    "first": {
+      "type": "array",
+      "description": "FIRST of each nonterminal (those not listed: empty).",
+      "items": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "tokens"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "end": {
+            "type": "boolean",
+            "description": "The end of the input belongs to the set (FOLLOW only)."
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The states of the automaton, numbered from 0; state 0 is the initial state.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "The LR(1) items of the state.",
+            "items": {
+              "type": "object",
+              "required": [
+                "production",
+                "dot",
+                "lookaheads"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "production": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "dot": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The number of symbols of the right side before the dot."
+                },
+                "lookaheads": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The lookahead tokens."
+                },
+                "end": {
+                  "type": "boolean",
+                  "description": "The end of the input is a lookahead too."
+                }
+              }
+            }
+          },
+          "goto": {
+            "type": "array",
+            "description": "The transitions: on a symbol, to a state.",
+            "items": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "state"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "items",
+          "goto"
+        ]
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

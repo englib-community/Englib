@@ -402,6 +402,8 @@ public import Englib.Cert.Core.Grammar
 public import Englib.Cert.Core.Grammar.Meaning
 public import Englib.Cert.Core.IntRange
 public import Englib.Cert.Core.IntRange.Meaning
+public import Englib.Cert.Core.LR1
+public import Englib.Cert.Core.LR1.Meaning
 public import Englib.Cert.Core.Linear.PotentialNetwork
 public import Englib.Cert.Core.Linear.PotentialNetwork.Meaning
 public import Englib.Cert.Core.Linear.Program
@@ -1187,6 +1189,8 @@ public import Englib.Core.IntRange
 public import Englib.Core.IntRange.Defs
 public import Englib.Core.Interval
 public import Englib.Core.Interval.Defs
+public import Englib.Core.LR1
+public import Englib.Core.LR1.Defs
 public import Englib.Core.Linear.Program
 public import Englib.Core.Linear.Program.Defs
 public import Englib.Core.Linear.SparseCheck

@@ -291,6 +291,8 @@
 | `Cert.Core.Grammar` | [`"cfg-ll1"`](../kinds/cfg-ll1.md), [`"cfg-ambiguous"`](../kinds/cfg-ambiguous.md), [`"cfg-useful"`](../kinds/cfg-useful.md) |
 | `Cert.Core.IntRange.Meaning` | Integer ranges and case tables: what a verified certificate means |
 | `Cert.Core.IntRange` | [`"integer-ranges"`](../kinds/integer-ranges.md), [`"integer-cases"`](../kinds/integer-cases.md) |
+| `Cert.Core.LR1.Meaning` | LR(1): what a verified certificate means |
+| `Cert.Core.LR1` | [`"cfg-lr1"`](../kinds/cfg-lr1.md) |
 | `Cert.Core.Linear.PotentialNetwork.Meaning` | Potential network certificates: what a verified one means |
 | `Cert.Core.Linear.PotentialNetwork` | [`"potential-network"`](../kinds/potential-network.md) |
 | `Cert.Core.Linear.Program.Meaning` | Optimal plan certificates: what a verified one means |

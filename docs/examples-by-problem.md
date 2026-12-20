@@ -202,6 +202,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Can a feedback make a nonlinear arm exactly linear? [`feedback_linearization.py`](../examples/python/feedback_linearization.py)
 - Does a controller computed with integers keep its states within bounds and never overflow? [`fixed_point_controller.py`](../examples/python/fixed_point_controller.py)
 - Can a rule written for a controller be read two ways? [`grammar_alarm_rules.py`](../examples/python/grammar_alarm_rules.py)
+- Does every setpoint formula have one reading, though the grammar is not LL(1)? [`grammar_lr1_setpoints.py`](../examples/python/grammar_lr1_setpoints.py)
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
 - Can an integer overflow in a controller, or a table of cases leave an input out? [`integer_ranges_pi.py`](../examples/python/integer_ranges_pi.py)

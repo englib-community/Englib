@@ -56,6 +56,7 @@
 | `Core.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Core.IntRange` | integer computations and loops with declared ranges (types); tables of cases over integer variables | **no overflow for every input within its range**, at every pass of a loop, from interval evaluation on pieces of the inputs; **no gap and no overlap** in a table of cases |
 | `Core.Interval` | interval arithmetic over any ordered field | **`+ − × ÷` keep every value inside the result** |
+| `Core.LR1` | LR(1) items and automata, shift-reduce parsing, conflicts | **an LR(1) (or LALR(1)) automaton without conflicts proves a grammar unambiguous** |
 | `Core.Linear.Program` | linear programs and their prices (duality) | **every plan costs at least `b ⬝ y`**; a small gap proves a plan nearly optimal |
 | `Core.Linear.SparseCheck`, `Core.Linear.SparseSolve` | error bounds for large sparse symmetric models, from a rounded Cholesky factor | **`K` is at least `μ` stiff; every entry of `u − v` is at most `|r| / μ`**; the solution exists |
 | `Core.Linear.VerifiedSolve` | error bounds for approximate solutions of `K u = f` | **every entry of `u − v` is at most `ρ / (1 − q)`**; `K` is invertible |

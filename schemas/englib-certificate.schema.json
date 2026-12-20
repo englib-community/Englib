@@ -67,6 +67,7 @@
         "casting-riser",
         "cfg-ambiguous",
         "cfg-ll1",
+        "cfg-lr1",
         "cfg-useful",
         "charge-time",
         "chemical-equilibrium",
@@ -1332,6 +1333,21 @@
       },
       "then": {
         "$ref": "cfg-ll1.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cfg-lr1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cfg-lr1.schema.json"
       }
     },
     {

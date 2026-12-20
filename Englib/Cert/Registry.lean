@@ -149,6 +149,7 @@ public import Englib.Cert.Core.Formula.Uncertainty
 public import Englib.Cert.Core.Gas.Mixture
 public import Englib.Cert.Core.Grammar
 public import Englib.Cert.Core.IntRange
+public import Englib.Cert.Core.LR1
 public import Englib.Cert.Core.Linear.PotentialNetwork
 public import Englib.Cert.Core.Linear.Program
 public import Englib.Cert.Core.Linear.SparseSystem
@@ -569,6 +570,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreGasMixture.kinds,
   Englib.Cert.Kinds.CoreGrammar.kinds,
   Englib.Cert.Kinds.CoreIntRange.kinds,
+  Englib.Cert.Kinds.CoreLR1.kinds,
   Englib.Cert.Kinds.CorePotentialNetwork.kinds,
   Englib.Cert.Kinds.CoreLinearProgram.kinds,
   Englib.Cert.Kinds.CoreSparseSystem.kinds,

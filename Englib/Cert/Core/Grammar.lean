@@ -232,28 +232,40 @@ structure VerifiedCfgLL1 where
   /-- **Proof**: the LL(1) check passes. -/
   ok : c.check G start = true
 
+/-- The number of a nonterminal, or an error naming the field `what`. -/
+def CfgNamed.sym (g : CfgNamed) (what s : String) : Except String Nat := match g.nIdx[s]? with
+  | some A => pure A
+  | none => throw s!"{what}: \"{s}\" is not a nonterminal"
+
+/-- The number of a token, or an error naming the field `what`. -/
+def CfgNamed.tok (g : CfgNamed) (what s : String) : Except String Nat := match g.tIdx[s]? with
+  | some a => pure a
+  | none => throw s!"{what}: \"{s}\" is not a terminal"
+
+/-- The nullable nonterminals and `FIRST` of a certificate, as arrays. -/
+def cfgNullFirst (g : CfgNamed) (nullable : Array String) (firstLit : Array CfgSetLit) :
+    Except String (Array Bool × Array (Array Bool)) := do
+  let mut null := Array.replicate g.G.nN false
+  for s in nullable, i in [0:nullable.size] do
+    null := null.set! (← g.sym s!"nullable[{i}]" s) true
+  let mut first := Array.replicate g.G.nN (Array.replicate g.G.nT false)
+  for e in firstLit, i in [0:firstLit.size] do
+    let A ← g.sym s!"first[{i}].symbol" e.symbol
+    if e.end == some true then throw s!"first[{i}].end: FIRST holds tokens only"
+    for s in e.tokens, k in [0:e.tokens.size] do
+      let b ← g.tok s!"first[{i}].tokens[{k}]" s
+      first := first.modify A (·.set! b true)
+  return (null, first)
+
 /-- The sets and table of a certificate, as arrays. -/
 def cfgSets (g : CfgNamed) (cert : CfgLL1Lit) :
     Except String (Array Bool × Array (Array Bool) × Array (Array Bool) ×
       Array (Array (Option Nat))) := do
   let nN := g.G.nN
   let nT := g.G.nT
-  let sym (what s : String) : Except String Nat := match g.nIdx[s]? with
-    | some A => pure A
-    | none => throw s!"{what}: \"{s}\" is not a nonterminal"
-  let tok (what s : String) : Except String Nat := match g.tIdx[s]? with
-    | some a => pure a
-    | none => throw s!"{what}: \"{s}\" is not a terminal"
-  let mut null := Array.replicate nN false
-  for s in cert.nullable, i in [0:cert.nullable.size] do
-    null := null.set! (← sym s!"nullable[{i}]" s) true
-  let mut first := Array.replicate nN (Array.replicate nT false)
-  for e in cert.first, i in [0:cert.first.size] do
-    let A ← sym s!"first[{i}].symbol" e.symbol
-    if e.end == some true then throw s!"first[{i}].end: FIRST holds tokens only"
-    for s in e.tokens, k in [0:e.tokens.size] do
-      let b ← tok s!"first[{i}].tokens[{k}]" s
-      first := first.modify A (·.set! b true)
+  let sym := g.sym
+  let tok := g.tok
+  let (null, first) ← cfgNullFirst g cert.nullable cert.first
   let mut follow := Array.replicate nN (Array.replicate (nT + 1) false)
   for e in cert.follow, i in [0:cert.follow.size] do
     let A ← sym s!"follow[{i}].symbol" e.symbol

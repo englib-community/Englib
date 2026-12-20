@@ -1,0 +1,387 @@
+{
+ "kind": "cfg-ll1",
+ "grammar": {
+  "terminals": [
+   "NAME",
+   "\":=\"",
+   "\";\"",
+   "\"if\"",
+   "\"then\"",
+   "\"end_if\"",
+   "\"<\"",
+   "\">\"",
+   "\"=\"",
+   "\"+\"",
+   "\"-\"",
+   "\"*\"",
+   "\"/\"",
+   "NUMBER",
+   "\"(\"",
+   "\")\""
+  ],
+  "nonterminals": [
+   "program",
+   "stmt",
+   "cond",
+   "expr",
+   "term",
+   "factor"
+  ],
+  "start": "program",
+  "productions": [
+   {
+    "lhs": "program",
+    "rhs": [
+     "stmt"
+    ]
+   },
+   {
+    "lhs": "program",
+    "rhs": [
+     "program",
+     "stmt"
+    ]
+   },
+   {
+    "lhs": "stmt",
+    "rhs": [
+     "NAME",
+     "\":=\"",
+     "expr",
+     "\";\""
+    ]
+   },
+   {
+    "lhs": "stmt",
+    "rhs": [
+     "\"if\"",
+     "cond",
+     "\"then\"",
+     "program",
+     "\"end_if\"",
+     "\";\""
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "expr",
+     "\"<\"",
+     "expr"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "expr",
+     "\">\"",
+     "expr"
+    ]
+   },
+   {
+    "lhs": "cond",
+    "rhs": [
+     "expr",
+     "\"=\"",
+     "expr"
+    ]
+   },
+   {
+    "lhs": "expr",
+    "rhs": [
+     "expr",
+     "\"+\"",
+     "term"
+    ]
+   },
+   {
+    "lhs": "expr",
+    "rhs": [
+     "expr",
+     "\"-\"",
+     "term"
+    ]
+   },
+   {
+    "lhs": "expr",
+    "rhs": [
+     "term"
+    ]
+   },
+   {
+    "lhs": "term",
+    "rhs": [
+     "term",
+     "\"*\"",
+     "factor"
+    ]
+   },
+   {
+    "lhs": "term",
+    "rhs": [
+     "term",
+     "\"/\"",
+     "factor"
+    ]
+   },
+   {
+    "lhs": "term",
+    "rhs": [
+     "factor"
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "NAME"
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "\"(\"",
+     "expr",
+     "\")\""
+    ]
+   },
+   {
+    "lhs": "factor",
+    "rhs": [
+     "\"-\"",
+     "factor"
+    ]
+   }
+  ]
+ },
+ "nullable": [],
+ "first": [
+  {
+   "symbol": "program",
+   "tokens": [
+    "\"if\"",
+    "NAME"
+   ]
+  },
+  {
+   "symbol": "stmt",
+   "tokens": [
+    "\"if\"",
+    "NAME"
+   ]
+  },
+  {
+   "symbol": "cond",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  },
+  {
+   "symbol": "expr",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  },
+  {
+   "symbol": "term",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  },
+  {
+   "symbol": "factor",
+   "tokens": [
+    "\"(\"",
+    "\"-\"",
+    "NAME",
+    "NUMBER"
+   ]
+  }
+ ],
+ "follow": [
+  {
+   "symbol": "program",
+   "tokens": [
+    "\"end_if\"",
+    "\"if\"",
+    "NAME"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "stmt",
+   "tokens": [
+    "\"end_if\"",
+    "\"if\"",
+    "NAME"
+   ],
+   "end": true
+  },
+  {
+   "symbol": "cond",
+   "tokens": [
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "expr",
+   "tokens": [
+    "\")\"",
+    "\"+\"",
+    "\"-\"",
+    "\";\"",
+    "\"<\"",
+    "\"=\"",
+    "\">\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "term",
+   "tokens": [
+    "\")\"",
+    "\"*\"",
+    "\"+\"",
+    "\"-\"",
+    "\"/\"",
+    "\";\"",
+    "\"<\"",
+    "\"=\"",
+    "\">\"",
+    "\"then\""
+   ]
+  },
+  {
+   "symbol": "factor",
+   "tokens": [
+    "\")\"",
+    "\"*\"",
+    "\"+\"",
+    "\"-\"",
+    "\"/\"",
+    "\";\"",
+    "\"<\"",
+    "\"=\"",
+    "\">\"",
+    "\"then\""
+   ]
+  }
+ ],
+ "table": [
+  {
+   "symbol": "program",
+   "token": "\"if\"",
+   "production": 0
+  },
+  {
+   "symbol": "program",
+   "token": "NAME",
+   "production": 0
+  },
+  {
+   "symbol": "stmt",
+   "token": "NAME",
+   "production": 2
+  },
+  {
+   "symbol": "stmt",
+   "token": "\"if\"",
+   "production": 3
+  },
+  {
+   "symbol": "cond",
+   "token": "\"(\"",
+   "production": 4
+  },
+  {
+   "symbol": "cond",
+   "token": "\"-\"",
+   "production": 4
+  },
+  {
+   "symbol": "cond",
+   "token": "NAME",
+   "production": 4
+  },
+  {
+   "symbol": "cond",
+   "token": "NUMBER",
+   "production": 4
+  },
+  {
+   "symbol": "expr",
+   "token": "\"(\"",
+   "production": 7
+  },
+  {
+   "symbol": "expr",
+   "token": "\"-\"",
+   "production": 7
+  },
+  {
+   "symbol": "expr",
+   "token": "NAME",
+   "production": 7
+  },
+  {
+   "symbol": "expr",
+   "token": "NUMBER",
+   "production": 7
+  },
+  {
+   "symbol": "term",
+   "token": "\"(\"",
+   "production": 10
+  },
+  {
+   "symbol": "term",
+   "token": "\"-\"",
+   "production": 10
+  },
+  {
+   "symbol": "term",
+   "token": "NAME",
+   "production": 10
+  },
+  {
+   "symbol": "term",
+   "token": "NUMBER",
+   "production": 10
+  },
+  {
+   "symbol": "factor",
+   "token": "NAME",
+   "production": 13
+  },
+  {
+   "symbol": "factor",
+   "token": "NUMBER",
+   "production": 14
+  },
+  {
+   "symbol": "factor",
+   "token": "\"(\"",
+   "production": 15
+  },
+  {
+   "symbol": "factor",
+   "token": "\"-\"",
+   "production": 16
+  }
+ ],
+ "name": "setpoint formulas"
+}
