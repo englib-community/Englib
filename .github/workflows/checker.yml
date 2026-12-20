@@ -73,9 +73,10 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             curl -sSfL -o "$RUNNER_TEMP/elan-init.ps1" \
               https://raw.githubusercontent.com/leanprover/elan/master/elan-init.ps1
-            powershell -ExecutionPolicy Bypass -File "$RUNNER_TEMP/elan-init.ps1" \
-              -NoPrompt 1 -DefaultToolchain none
-            export PATH="$USERPROFILE/.elan/bin:$PATH"
+            # With -File every argument is a string; -NoPrompt is a Boolean.
+            powershell -ExecutionPolicy Bypass -Command \
+              "& '$RUNNER_TEMP\\elan-init.ps1' -NoPrompt \$true -DefaultToolchain none"
+            export PATH="$(cygpath -u "$USERPROFILE")/.elan/bin:$PATH"
           else
             curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
               | sh -s -- -y --default-toolchain none
