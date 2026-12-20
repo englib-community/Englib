@@ -6,6 +6,52 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-20
+
+- New kind `assurance-case`: an argument in the Goal Structuring Notation (GSN Community
+  Standard, Version 3) has only the links the standard permits, no circular support, and every
+  line of it ends at evidence that passes; the Englib certificates it points to are checked too.
+- New kind `cfg-useful`: every production of a context-free grammar is used in some derivation
+  of a string of tokens from the start symbol (no useless or unreachable rule). For each
+  nonterminal the certificate gives a production that derives tokens (with ranks) and one that
+  reaches it from the start (with depths), checked in linear time. Theorem
+  `Englib.Grammar.Useful.all_useful`. Python producer `cfg_useful_certificate`; example
+  `grammar_useless_rules.py`.
+- New kinds `integer-ranges` and `integer-cases` (`Englib.Core.IntRange`). `integer-ranges`: an
+  integer computation (add, sub, mul, neg, abs, min, max, division and remainder by a constant
+  rounded toward zero, shifts, saturation) keeps every node within its declared type or range
+  for every input within its range, by interval evaluation on the pieces of a tree of splits;
+  state variables make it a loop whose ranges are an invariant, so no node overflows at any pass
+  (theorems `Program.check_sound`, `Program.run_valid`). `integer-cases`: a table of cases over
+  integer variables has exactly one case at every point of its domain (`Table.check_sound`).
+  Python producers `integer_ranges_certificate`, `integer_cases_certificate`.
+- New kind `mealy-equivalence`: two deterministic Mealy machines give the same outputs on every
+  sequence of inputs (`equivalent`), or the right one does on every sequence the left one allows
+  (`conforms`, for an implementation against its specification). The certificate is a relation
+  between their states, closed under every input with equal outputs, checked in one step per
+  pair and input (`Englib.Core.Mealy`; theorems `Mealy.Relation.equivalent` and
+  `Mealy.Relation.conforms`). A refusal gives a shortest sequence of inputs that tells the
+  machines apart. Python producer `mealy_equivalence_certificate`; example `mealy_crossing.py`.
+- Slides "Machine learning in Englib" (`docs/slides/ml-validation.tex` and its text version):
+  output bounds and properties of ReLU networks proved for every input of a box
+  (`relu-bounds`, `relu-proof`), the range of the training inputs, validation against data and
+  what a proof does not say. Built and published with the other decks.
+- New kind `state-machine`: a state machine whose transitions have interval guards and affine
+  assignments on integer variables (or enumerations) is deterministic, has no deadlock outside
+  its final states, and reaches every state, for every value of the variables
+  (`Englib.Core.StateMachine`; theorems `Machine.deterministic_sound`, `Machine.no_deadlock`,
+  `Machine.all_reachable`). Evidence: nothing for determinism (guards compared within each
+  state and event), a tree of splits per state for no deadlock, and runs replayed by the checker
+  for reachability. Python producer `state_machine_certificate`; example `state_machine_tank.py`.
+- New kind `unit-consistency` (`Englib.Core.UnitCheck`): every equation of a program has the
+  same dimension on both sides, and every coefficient is exactly the conversion its units
+  require (times the physical constant the term stands for), or within a stated relative error
+  for a rounded literal (theorem `Term.physical`). Units from the SI Brochure, 9th edition,
+  version 4.01 (Tables 2, 4, 7 and 8), with exact sizes `q · πᵉ`; certificates may declare
+  further units and base units. Python producer `unit_consistency_certificate`, `unit_factor`.
+- The Windows checker is about as small as on Linux: it is linked without the `deriving` handlers
+  (a meta import, used only when compiling), which pulled in Lean's elaborator.
+
 ## [0.9.2] - 2026-12-20
 
 - Context-free grammars (`Englib.Core.Grammar`): leftmost derivations, ambiguity, and a proof

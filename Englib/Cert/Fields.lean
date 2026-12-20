@@ -27,7 +27,7 @@ open Englib.Run
 namespace Englib.Cert
 
 /-- The version of Englib (from `lakefile.toml`). -/
-def englibVersion : String := "0.9.2"
+def englibVersion : String := "0.9.3"
 
 /-- The top-level fields each kind accepts (from its JSON Schema). -/
 def knownFields : List (String × List String) := [
