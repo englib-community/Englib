@@ -89,58 +89,24 @@ jobs:
           lake build englib-check
           mkdir -p out
           cp ".lake/build/bin/$EXE" "out/$EXE"
+          # On Windows, relink without Englib.Run.Deriving (the `deriving` handlers, a meta import
+          # that Lake links): its initializer refers to Lean's elaborator, and once loaded the
+          # Lean kernel's exported functions keep 60 MB of code that `--gc-sections` drops on
+          # Linux. Nothing calls it at run time (main runs only `runtime_initialize_*`, which does
+          # not reach it): its three initializers become stubs that abort.
+          if [ "$RUNNER_OS" = Windows ]; then
+            bin="$(cygpath -u "$(lean --print-prefix)")/bin"
+            : > stub.c
+            printf 'void abort(void);\n' >> stub.c
+            for f in initialize runtime_initialize meta_initialize; do
+              printf 'void *%s_englib_Englib_Run_Deriving(void) { abort(); }\n' "$f" >> stub.c
+            done
+            "$bin/clang.exe" -c -O2 -o stub.o stub.c
+            grep -v -E 'Run[\\/]+Deriving\.c\.o' .lake/build/bin/$EXE.rsp > relink.rsp
+            "$bin/clang.exe" -o "out/$EXE" @relink.rsp stub.o
+          fi
           if command -v strip > /dev/null; then strip "out/$EXE"; fi
           ls -l ".lake/build/bin/$EXE" "out/$EXE"
-          # (diagnostic, to remove) how the Windows checker is linked, and the size of variants
-          if [ "$RUNNER_OS" = Windows ]; then
-            set +o pipefail +e
-            ls .lake/build/bin/
-            rsp=$(ls .lake/build/bin/*.rsp | head -1)
-            grep -v -E '\.o(\.export|\.noexport)?"?$' "$rsp" | tr '\n' ' ' | cut -c1-3000; echo
-            cc="$(cygpath -u "$USERPROFILE")/.elan/toolchains/leanprover--lean4---v4.36.0/bin/clang.exe"
-            try() {
-              sed "$1" "$rsp" > v.rsp
-              if "$cc" -o v.exe @v.rsp $2 > v.log 2>&1; then
-                echo "variant [$1] [$2]: $(stat -c %s v.exe) bytes"
-              else echo "variant [$1] [$2] fails: $(head -c 600 v.log)"; fi
-            }
-            mkdir -p diag
-            try 's/^//' "-Wl,--verbose"
-            grep -E 'Loaded .*(init\.cpp|Lean\.c\.o|BuiltinTactic)' v.log | head -20
-            gzip -c v.log > diag/verbose.log.gz
-            objdump -p v.exe | sed -n '/Ordinal\/Name Pointer/,/^$/p' > diag/exports.txt
-            grep -c . diag/exports.txt
-            # stubs, never called (englib-check does not start Lean's compiler)
-            printf 'void abort(void);\n' > stub1.c
-            for f in initialize_Lean initialize_Lean_Compiler_ExportAttr initialize_Lean_Compiler_InitAttr \
-              initialize_Lean_Compiler_IR_CompilerM initialize_Lean_Compiler_IR_EmitLLVM initialize_Lean_Compiler_IR_Format \
-              initialize_Lean_Compiler_ModPkgExt initialize_Lean_Compiler_NameMangling initialize_Lean_Data_KVMap \
-              initialize_Lean_Data_Options initialize_Lean_Declaration initialize_Lean_Environment \
-              initialize_Lean_Expr initialize_Lean_Level initialize_Lean_LoadDynlib \
-              initialize_Lean_LocalContext initialize_Lean_MetavarContext initialize_Lean_Util_Profile \
-              initialize_Lean_Util_Trace; do
-              printf 'void *%s(void) { abort(); }\n' "$f" >> stub1.c
-            done
-            printf 'void abort(void);\n' > stub2.c
-            for f in lean_initialize lean_initialize_minimal _ZN4lean11initializerC1Ev \
-              _ZN4lean11initializerC2Ev _ZN4lean11initializerD1Ev _ZN4lean11initializerD2Ev; do
-              printf 'void %s(void) { abort(); }\n' "$f" >> stub2.c
-            done
-            for st in stub1 stub2; do
-              "$cc" -c -O2 -ffunction-sections -o $st.o $st.c || continue
-              try 's/^//' "-Wl,--gc-sections $st.o"
-              cp v.log diag/$st.log || true
-              try 's/^//' "-Wl,--strip-all $st.o"
-            done
-            true
-          fi
-
-      - name: (diagnostic, to remove) the link map
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v7
-        with:
-          name: windows-link-map
-          path: diag/
 
       - name: Runs without Lean (only Windows' own libraries on the PATH)
         if: runner.os == 'Windows'
