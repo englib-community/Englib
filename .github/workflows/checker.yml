@@ -93,7 +93,7 @@ jobs:
           ls -l ".lake/build/bin/$EXE" "out/$EXE"
           # (diagnostic, to remove) how the Windows checker is linked, and the size of variants
           if [ "$RUNNER_OS" = Windows ]; then
-            set +o pipefail
+            set +o pipefail +e
             ls .lake/build/bin/
             rsp=$(ls .lake/build/bin/*.rsp | head -1)
             grep -v -E '\.o(\.export|\.noexport)?"?$' "$rsp" | tr '\n' ' ' | cut -c1-3000; echo
@@ -107,7 +107,7 @@ jobs:
             mkdir -p diag
             try 's/^//' "-Wl,--verbose"
             grep -E 'Loaded .*(init\.cpp|Lean\.c\.o|BuiltinTactic)' v.log | head -20
-            cp v.log diag/verbose.log
+            gzip -c v.log > diag/verbose.log.gz
             objdump -p v.exe | sed -n '/Ordinal\/Name Pointer/,/^$/p' > diag/exports.txt
             grep -c . diag/exports.txt
             # stubs, never called (englib-check does not start Lean's compiler)
@@ -129,9 +129,8 @@ jobs:
             for st in stub1 stub2; do
               "$cc" -c -O2 -ffunction-sections -o $st.o $st.c || continue
               try 's/^//' "-Wl,--gc-sections $st.o"
-              cp v.log diag/$st.log
+              cp v.log diag/$st.log || true
               try 's/^//' "-Wl,--strip-all $st.o"
-              cp v.exe diag/$st.exe
             done
             true
           fi
