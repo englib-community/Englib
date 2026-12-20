@@ -214,6 +214,8 @@
         "infusion-dose",
         "instrument-lag",
         "insurance-pool",
+        "integer-cases",
+        "integer-ranges",
         "irrigation",
         "joint-group",
         "joists",
@@ -3533,6 +3535,36 @@
       },
       "then": {
         "$ref": "insurance-pool.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "integer-cases"
+          }
+        }
+      },
+      "then": {
+        "$ref": "integer-cases.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "integer-ranges"
+          }
+        }
+      },
+      "then": {
+        "$ref": "integer-ranges.schema.json"
       }
     },
     {

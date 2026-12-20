@@ -214,6 +214,8 @@ kind                                   producers
 ``infusion-dose``                      ``infusion_dose_certificate``
 ``instrument-lag``                     ``instrument_lag_certificate``
 ``insurance-pool``                     ``insurance_pool_certificate``
+``integer-cases``                      ``integer_cases_certificate``
+``integer-ranges``                     ``integer_ranges_certificate``
 ``irrigation``                         ``irrigation_certificate``
 ``joint-group``                        ``joint_group_certificate``
 ``joists``                             ``joists_certificate``
@@ -1038,6 +1040,15 @@ from .instrument_checks import (  # noqa: F401
     froude_model_certificate,
     instrument_lag_certificate,
     packing_density_certificate,
+)
+from .int_range import (  # noqa: F401
+    CaseGap,
+    CaseOverlap,
+    Overflow,
+    RangeUnproved,
+    integer_cases_certificate,
+    integer_ranges_certificate,
+    integer_type_range,
 )
 from .link import (  # noqa: F401
     link_window_certificate,

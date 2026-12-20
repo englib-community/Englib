@@ -54,6 +54,7 @@
 | `Core.Grammar` | context-free grammars, leftmost derivations, ambiguity witnesses, LL(1) sets and tables, useful productions | **an LL(1) certificate proves a grammar unambiguous**; two derivations prove it ambiguous; ranks and depths prove every production useful |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
+| `Core.IntRange` | integer computations and loops with declared ranges (types); tables of cases over integer variables | **no overflow for every input within its range**, at every pass of a loop, from interval evaluation on pieces of the inputs; **no gap and no overlap** in a table of cases |
 | `Core.Interval` | interval arithmetic over any ordered field | **`+ − × ÷` keep every value inside the result** |
 | `Core.Linear.Program` | linear programs and their prices (duality) | **every plan costs at least `b ⬝ y`**; a small gap proves a plan nearly optimal |
 | `Core.Linear.SparseCheck`, `Core.Linear.SparseSolve` | error bounds for large sparse symmetric models, from a rounded Cholesky factor | **`K` is at least `μ` stiff; every entry of `u − v` is at most `|r| / μ`**; the solution exists |

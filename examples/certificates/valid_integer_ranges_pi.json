@@ -1,0 +1,98 @@
+{
+ "kind": "integer-ranges",
+ "variables": [
+  {
+   "name": "error",
+   "type": "int16"
+  },
+  {
+   "name": "integral",
+   "low": -1000000,
+   "high": 1000000,
+   "next": "integral_next",
+   "initial": 0
+  }
+ ],
+ "nodes": [
+  {
+   "name": "p",
+   "op": "mul",
+   "args": [
+    "error",
+    12
+   ],
+   "type": "int32"
+  },
+  {
+   "name": "increment",
+   "op": "mul",
+   "args": [
+    "error",
+    3
+   ],
+   "type": "int32"
+  },
+  {
+   "name": "sum",
+   "op": "add",
+   "args": [
+    "integral",
+    "increment"
+   ],
+   "type": "int32"
+  },
+  {
+   "name": "integral_next",
+   "op": "clamp",
+   "args": [
+    "sum",
+    -1000000,
+    1000000
+   ]
+  },
+  {
+   "name": "u",
+   "op": "add",
+   "args": [
+    "p",
+    "integral"
+   ],
+   "type": "int32"
+  },
+  {
+   "name": "scaled",
+   "op": "shr",
+   "args": [
+    "u",
+    6
+   ],
+   "type": "int32"
+  },
+  {
+   "name": "command",
+   "op": "clamp",
+   "args": [
+    "scaled",
+    -32768,
+    32767
+   ],
+   "type": "int16"
+  },
+  {
+   "name": "energy",
+   "op": "mul",
+   "args": [
+    "error",
+    "error"
+   ],
+   "type": "uint32"
+  }
+ ],
+ "split": {
+  "split": "error",
+  "at": -1,
+  "le": "leaf",
+  "gt": "leaf"
+ },
+ "name": "PI controller"
+}

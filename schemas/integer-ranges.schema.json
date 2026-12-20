@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/integer-ranges.schema.json",
+  "title": "Englib integer-ranges certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "variables",
+    "nodes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "integer-ranges"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/variable"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      },
+      "description": "In order: a node uses only variables and earlier nodes."
+    },
+    "split": {
+      "$ref": "#/$defs/tree"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "value": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "description": "An integer, or a value of the variable's enumeration."
+    },
+    "tree": {
+      "oneOf": [
+        {
+          "const": "leaf"
+        },
+        {
+          "type": "object",
+          "required": [
+            "split",
+            "at",
+            "le",
+            "gt"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "split": {
+              "type": "string"
+            },
+            "at": {
+              "$ref": "#/$defs/value"
+            },
+            "le": {
+              "$ref": "#/$defs/tree"
+            },
+            "gt": {
+              "$ref": "#/$defs/tree"
+            }
+          }
+        }
+      ]
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^u?int[1-9][0-9]*$",
+      "description": "intN (two's complement) or uintN."
+    },
+    "variable": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "low": {
+          "type": "integer"
+        },
+        "high": {
+          "type": "integer"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "next": {
+          "type": "string",
+          "description": "For a state variable: the node giving its value at the next pass."
+        },
+        "initial": {
+          "$ref": "#/$defs/value"
+        }
+      },
+      "description": "The range: type, low and high, or values (an enumeration coded 0, 1, ...)."
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "name",
+        "op"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "const",
+            "add",
+            "sub",
+            "mul",
+            "neg",
+            "min",
+            "max",
+            "abs",
+            "div",
+            "rem",
+            "shl",
+            "shr",
+            "clamp"
+          ]
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "description": "Names of variables or earlier nodes, or integers; div, rem: a name and a positive integer; shl, shr: a name and a number of bits; clamp: a name and two integers."
+        },
+        "value": {
+          "type": "integer"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "low": {
+          "type": "integer"
+        },
+        "high": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

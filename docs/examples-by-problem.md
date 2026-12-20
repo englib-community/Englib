@@ -203,6 +203,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Can a rule written for a controller be read two ways? [`grammar_alarm_rules.py`](../examples/python/grammar_alarm_rules.py)
 - How much does a system shake under random forces (its H2 norm)? [`h2.py`](../examples/python/h2.py)
 - How much can a disturbance shake a system (its H-infinity gain)? [`hinf.py`](../examples/python/hinf.py)
+- Can an integer overflow in a controller, or a table of cases leave an input out? [`integer_ranges_pi.py`](../examples/python/integer_ranges_pi.py)
 - From which starting states does a controller never saturate its motor, whatever the disturbance? [`invariant_ellipsoid.py`](../examples/python/invariant_ellipsoid.py)
 - How far from the best is the gain of a position servo (LQR)? [`lqr_servo.py`](../examples/python/lqr_servo.py)
 - Is a system that moves in steps stable? [`lyapunov.py`](../examples/python/lyapunov.py)

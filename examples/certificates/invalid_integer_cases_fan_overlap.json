@@ -1,0 +1,109 @@
+{
+ "kind": "integer-cases",
+ "variables": [
+  {
+   "name": "temperature",
+   "type": "int8"
+  },
+  {
+   "name": "mode",
+   "values": [
+    "eco",
+    "normal",
+    "boost"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "off",
+   "when": [
+    {
+     "variable": "temperature",
+     "high": 30
+    }
+   ]
+  },
+  {
+   "name": "low",
+   "when": [
+    {
+     "variable": "temperature",
+     "low": 31,
+     "high": 60
+    },
+    {
+     "variable": "mode",
+     "low": "eco",
+     "high": "eco"
+    }
+   ]
+  },
+  {
+   "name": "medium",
+   "when": [
+    {
+     "variable": "temperature",
+     "low": 31,
+     "high": 60
+    },
+    {
+     "variable": "mode",
+     "low": "normal",
+     "high": "boost"
+    }
+   ]
+  },
+  {
+   "name": "high",
+   "when": [
+    {
+     "variable": "temperature",
+     "low": 60,
+     "high": 90
+    }
+   ]
+  },
+  {
+   "name": "full",
+   "when": [
+    {
+     "variable": "temperature",
+     "low": 91
+    }
+   ]
+  }
+ ],
+ "split": {
+  "split": "temperature",
+  "at": 60,
+  "le": {
+   "split": "temperature",
+   "at": 59,
+   "le": {
+    "split": "temperature",
+    "at": 30,
+    "le": "leaf",
+    "gt": {
+     "split": "mode",
+     "at": "eco",
+     "le": "leaf",
+     "gt": "leaf"
+    }
+   },
+   "gt": {
+    "split": "mode",
+    "at": "eco",
+    "le": "leaf",
+    "gt": "leaf"
+   }
+  },
+  "gt": {
+   "split": "temperature",
+   "at": 90,
+   "le": "leaf",
+   "gt": "leaf"
+  }
+ },
+ "name": "fan speed, overlap"
+}
