@@ -151,6 +151,48 @@ def check (start : Nat) : Bool :=
 
 end LL1
 
+/-- A certificate that every production is **useful**: for each nonterminal `A`, a production
+`prodOf A` of `A` whose right side has only terminals and nonterminals of lower `rank` (so `A`
+derives a string of tokens), and, for each nonterminal other than the start, a production
+`parent A` whose right side contains `A` and whose left side has a lower `depth` (so `A` is
+reachable from the start). -/
+structure Useful where
+  /-- A production of `A` that derives a string of tokens. -/
+  prodOf : Nat → Nat
+  /-- The rank of `A`: the nonterminals in the right side of `prodOf A` have lower ranks. -/
+  rank : Nat → Nat
+  /-- A production in whose right side `A` appears (any value for the start). -/
+  parent : Nat → Nat
+  /-- The depth of `A`: the left side of `parent A` has a lower depth. -/
+  depth : Nat → Nat
+
+namespace Useful
+
+variable (c : Useful) (G : Cfg)
+
+/-- `prodOf A` is a production of `A` whose nonterminals have lower ranks than `A`. -/
+def prodOk (A : Nat) : Bool :=
+  let p := c.prodOf A
+  decide (p < G.prods.size) && G.lhs p == A &&
+    (G.rhs p).all fun
+      | .t _ => true
+      | .n B => decide (c.rank B < c.rank A)
+
+/-- `A` is the start, or appears in the right side of `parent A`, whose left side has a lower
+depth. -/
+def reachOk (start A : Nat) : Bool :=
+  A == start ||
+    let p := c.parent A
+    decide (p < G.prods.size) && decide (c.depth (G.lhs p) < c.depth A) &&
+      (G.rhs p).contains (.n A)
+
+/-- **The usefulness check**: the grammar is well formed, every nonterminal derives a string of
+tokens, and every nonterminal is reachable from `start`. Linear in the size of the grammar. -/
+def check (start : Nat) : Bool :=
+  G.wf start && (List.range G.nN).all (c.prodOk G) && (List.range G.nN).all (c.reachOk G start)
+
+end Useful
+
 end Grammar
 
 end Englib

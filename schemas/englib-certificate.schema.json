@@ -66,6 +66,7 @@
         "casting-riser",
         "cfg-ambiguous",
         "cfg-ll1",
+        "cfg-useful",
         "charge-time",
         "chemical-equilibrium",
         "chemostat-biomass",
@@ -1310,6 +1311,21 @@
       },
       "then": {
         "$ref": "cfg-ll1.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cfg-useful"
+          }
+        }
+      },
+      "then": {
+        "$ref": "cfg-useful.schema.json"
       }
     },
     {

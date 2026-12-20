@@ -1,0 +1,277 @@
+{
+ "kind": "cfg-useful",
+ "grammar": {
+  "terminals": [
+   "\"[\"",
+   "NAME",
+   "\"]\"",
+   "\"=\"",
+   "\"to\"",
+   "NUMBER",
+   "UNIT",
+   "STRING",
+   "\",\"",
+   "\":\"",
+   "\"per\""
+  ],
+  "nonterminals": [
+   "config",
+   "section",
+   "setting",
+   "value",
+   "list",
+   "legacy",
+   "unit",
+   "config__1",
+   "config__2",
+   "section__3",
+   "list__4",
+   "list__5"
+  ],
+  "start": "config",
+  "productions": [
+   {
+    "lhs": "config__1",
+    "rhs": []
+   },
+   {
+    "lhs": "config__1",
+    "rhs": [
+     "section",
+     "config__1"
+    ]
+   },
+   {
+    "lhs": "config__2",
+    "rhs": [
+     "section",
+     "config__1"
+    ]
+   },
+   {
+    "lhs": "config",
+    "rhs": [
+     "config__2"
+    ]
+   },
+   {
+    "lhs": "section__3",
+    "rhs": []
+   },
+   {
+    "lhs": "section__3",
+    "rhs": [
+     "setting",
+     "section__3"
+    ]
+   },
+   {
+    "lhs": "section",
+    "rhs": [
+     "\"[\"",
+     "NAME",
+     "\"]\"",
+     "section__3"
+    ]
+   },
+   {
+    "lhs": "setting",
+    "rhs": [
+     "NAME",
+     "\"=\"",
+     "value"
+    ]
+   },
+   {
+    "lhs": "setting",
+    "rhs": [
+     "NAME",
+     "\"=\"",
+     "value",
+     "\"to\"",
+     "value"
+    ]
+   },
+   {
+    "lhs": "value",
+    "rhs": [
+     "NUMBER"
+    ]
+   },
+   {
+    "lhs": "value",
+    "rhs": [
+     "NUMBER",
+     "unit"
+    ]
+   },
+   {
+    "lhs": "value",
+    "rhs": [
+     "NUMBER",
+     "UNIT"
+    ]
+   },
+   {
+    "lhs": "value",
+    "rhs": [
+     "STRING"
+    ]
+   },
+   {
+    "lhs": "value",
+    "rhs": [
+     "list"
+    ]
+   },
+   {
+    "lhs": "list__4",
+    "rhs": [
+     "\",\"",
+     "value"
+    ]
+   },
+   {
+    "lhs": "list__5",
+    "rhs": []
+   },
+   {
+    "lhs": "list__5",
+    "rhs": [
+     "list__4",
+     "list__5"
+    ]
+   },
+   {
+    "lhs": "list",
+    "rhs": [
+     "\"[\"",
+     "value",
+     "list__5",
+     "\"]\""
+    ]
+   },
+   {
+    "lhs": "legacy",
+    "rhs": [
+     "NAME",
+     "\":\"",
+     "value"
+    ]
+   },
+   {
+    "lhs": "unit",
+    "rhs": [
+     "unit",
+     "\"per\"",
+     "unit"
+    ]
+   }
+  ]
+ },
+ "productive": [
+  {
+   "symbol": "config",
+   "production": 3,
+   "rank": 10
+  },
+  {
+   "symbol": "section",
+   "production": 6,
+   "rank": 7
+  },
+  {
+   "symbol": "setting",
+   "production": 8,
+   "rank": 5
+  },
+  {
+   "symbol": "value",
+   "production": 12,
+   "rank": 1
+  },
+  {
+   "symbol": "list",
+   "production": 17,
+   "rank": 3
+  },
+  {
+   "symbol": "legacy",
+   "production": 18,
+   "rank": 2
+  },
+  {
+   "symbol": "config__1",
+   "production": 0,
+   "rank": 8
+  },
+  {
+   "symbol": "config__2",
+   "production": 2,
+   "rank": 9
+  },
+  {
+   "symbol": "section__3",
+   "production": 4,
+   "rank": 6
+  },
+  {
+   "symbol": "list__4",
+   "production": 14,
+   "rank": 4
+  },
+  {
+   "symbol": "list__5",
+   "production": 15,
+   "rank": 0
+  }
+ ],
+ "reachable": [
+  {
+   "symbol": "section",
+   "production": 2,
+   "rank": 2
+  },
+  {
+   "symbol": "setting",
+   "production": 5,
+   "rank": 4
+  },
+  {
+   "symbol": "value",
+   "production": 7,
+   "rank": 5
+  },
+  {
+   "symbol": "list",
+   "production": 13,
+   "rank": 6
+  },
+  {
+   "symbol": "config__1",
+   "production": 2,
+   "rank": 2
+  },
+  {
+   "symbol": "config__2",
+   "production": 3,
+   "rank": 1
+  },
+  {
+   "symbol": "section__3",
+   "production": 6,
+   "rank": 3
+  },
+  {
+   "symbol": "list__4",
+   "production": 16,
+   "rank": 8
+  },
+  {
+   "symbol": "list__5",
+   "production": 17,
+   "rank": 7
+  }
+ ],
+ "name": "machine settings, edited"
+}

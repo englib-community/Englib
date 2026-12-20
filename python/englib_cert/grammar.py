@@ -1,5 +1,6 @@
 """Producers of grammar certificates: a context-free grammar is LL(1), hence unambiguous
-(``cfg-ll1``), or ambiguous, with a string and two leftmost derivations (``cfg-ambiguous``).
+(``cfg-ll1``), or ambiguous, with a string and two leftmost derivations (``cfg-ambiguous``), or
+has no useless production (``cfg-useful``).
 
 A grammar is a dict, as in the certificates::
 
@@ -10,7 +11,8 @@ A grammar is a dict, as in the certificates::
 ``*``, ``+``) and gives plain productions; ``nonreserved`` lets a token such as a lowercase
 word also match the keywords, as hand-written lexers often do. ``ll1_conflicts`` lists the
 pairs of productions that share a lookahead, ``useless_symbols`` the nonterminals that derive no
-string or cannot be reached, and ``find_ambiguity`` searches for a string with two parse trees.
+string or cannot be reached (``cfg_useful_certificate`` proves there are none), and
+``find_ambiguity`` searches for a string with two parse trees.
 None of these is trusted: the certificates are checked.
 """
 
@@ -25,6 +27,7 @@ __all__ = [
     "cfg_ambiguous_certificate",
     "antlr_grammar",
     "cfg_ll1_certificate",
+    "cfg_useful_certificate",
     "find_ambiguity",
     "lark_grammar",
     "ll1_conflicts",
@@ -338,6 +341,71 @@ def useless_symbols(g: dict) -> tuple[list[str], list[str]]:
                         todo.append(X)
     return ([A for A in g["nonterminals"] if A not in productive],
             [A for A in g["nonterminals"] if A not in reach])
+
+
+def cfg_useful_certificate(g: dict, name: str | None = None, strict: bool = True) -> dict:
+    """A ``cfg-useful`` certificate: every production is used in some derivation of a string of
+    tokens from the start symbol.
+
+    For each nonterminal, ``productive`` gives a production of it whose nonterminals were found
+    productive before it (``rank``: the order in which they were found), and ``reachable`` a
+    production that reaches it from a nonterminal of lower ``rank`` (its depth from the start),
+    through productions whose symbols all derive strings. Linear in the size of the grammar.
+
+    With ``strict`` (the default), a grammar with useless nonterminals raises ``ValueError``
+    naming them; otherwise the certificate lists what was found and the checker refuses it,
+    naming the others."""
+    N = set(g["nonterminals"])
+    prods = _prods(g)
+    # Productive: a worklist over productions, counting the nonterminals not yet productive.
+    # (each nonterminal counted once per production, however often it appears there)
+    missing = [len({X for X in rhs if X in N}) for _, rhs in prods]
+    uses: dict[str, list[int]] = {A: [] for A in g["nonterminals"]}
+    for p, (_, rhs) in enumerate(prods):
+        for X in {X for X in rhs if X in N}:
+            uses[X].append(p)
+    rank: dict[str, int] = {}
+    witness: dict[str, int] = {}
+    todo = [p for p, m in enumerate(missing) if m == 0]
+    while todo:
+        p = todo.pop()
+        A = prods[p][0]
+        if A in rank:
+            continue
+        rank[A] = len(rank)
+        witness[A] = p
+        for q in uses[A]:
+            missing[q] -= 1
+            if missing[q] == 0:
+                todo.append(q)
+    usable = [p for p, (_, rhs) in enumerate(prods) if all(X not in N or X in rank for X in rhs)]
+    by_lhs: dict[str, list[int]] = {A: [] for A in g["nonterminals"]}
+    for p in usable:
+        by_lhs[prods[p][0]].append(p)
+    # Reachable: breadth first from the start, through usable productions.
+    depth = {g["start"]: 0}
+    parent: dict[str, int] = {}
+    queue = [g["start"]]
+    for A in queue:
+        for p in by_lhs[A]:
+            for X in prods[p][1]:
+                if X in N and X not in depth:
+                    depth[X] = depth[A] + 1
+                    parent[X] = p
+                    queue.append(X)
+    unproductive = [A for A in g["nonterminals"] if A not in rank]
+    unreachable = [A for A in g["nonterminals"] if A not in depth]
+    if strict and (unproductive or unreachable):
+        raise ValueError(f"useless nonterminals: derive no string of tokens {unproductive}, "
+                         f"unreachable from {g['start']} {unreachable}")
+    cert = {"kind": "cfg-useful", "grammar": g,
+            "productive": [{"symbol": A, "production": witness[A], "rank": rank[A]}
+                           for A in g["nonterminals"] if A in rank],
+            "reachable": [{"symbol": A, "production": parent[A], "rank": depth[A]}
+                          for A in g["nonterminals"] if A in parent]}
+    if name:
+        cert["name"] = name
+    return cert
 
 
 def cfg_ll1_certificate(g: dict, name: str | None = None) -> dict:

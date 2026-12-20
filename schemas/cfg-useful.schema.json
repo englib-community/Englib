@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/cfg-useful.schema.json",
+  "title": "Englib cfg-useful certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "grammar",
+    "productive"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "cfg-useful"
+    },
+    "grammar": {
+      "$ref": "common.schema.json#/$defs/cfgGrammar"
+    },
+    "productive": {
+      "type": "array",
+      "description": "For each nonterminal, a production of it whose nonterminals have lower ranks.",
+      "items": {
+        "$ref": "#/$defs/use"
+      }
+    },
+    "reachable": {
+      "type": "array",
+      "description": "For each nonterminal other than the start, a production in whose right side it appears, whose left side has a lower depth (in rank).",
+      "items": {
+        "$ref": "#/$defs/use"
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "use": {
+      "type": "object",
+      "required": [
+        "symbol",
+        "production",
+        "rank"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "symbol": {
+          "type": "string"
+        },
+        "production": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

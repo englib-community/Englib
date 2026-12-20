@@ -17,7 +17,9 @@ Two certificate kinds about a context-free grammar over tokens (`Englib.Core.Gra
 * `cfg-ambiguous`: a string of tokens with two different leftmost derivations, so the grammar
   is ambiguous;
 * `cfg-ll1`: the nullable nonterminals, the sets `FIRST` and `FOLLOW`, and the LL(1) table, so
-  the grammar is LL(1) and unambiguous.
+  the grammar is LL(1) and unambiguous;
+* `cfg-useful`: for each nonterminal a production that derives tokens (with ranks) and one that
+  reaches it from the start (with depths), so every production is used in some derivation.
 
 ```json
 { "kind": "cfg-ll1",
@@ -38,12 +40,13 @@ production numbers (counted from 0), each the productions of a leftmost derivati
 
 ## Main definitions
 
-* `Cert.CfgLit`, `Cert.verifyCfgLL1Json`, `Cert.verifyCfgAmbiguousJson`.
+* `Cert.CfgLit`, `Cert.verifyCfgLL1Json`, `Cert.verifyCfgAmbiguousJson`,
+  `Cert.verifyCfgUsefulJson`.
 
 ## Main statements
 
 * In `Englib.Cert.Core.Grammar.Meaning`: `Cert.VerifiedCfgLL1.unambiguous`,
-  `Cert.VerifiedCfgAmbiguous.ambiguous`.
+  `Cert.VerifiedCfgAmbiguous.ambiguous`, `Cert.VerifiedCfgUseful.useful`.
 
 ## Tags
 
@@ -114,6 +117,32 @@ structure CfgLL1Lit where
   follow : Array CfgSetLit := #[]
   /-- The LL(1) table. -/
   table : Array CfgTableLit := #[]
+  /-- A name for the grammar (optional). -/
+  name : Option String := none
+  deriving FromJson, ToJson
+
+/-- A nonterminal with a production and a rank (`productive`) or a depth (`reachable`). -/
+structure CfgUseLit where
+  /-- The nonterminal. -/
+  symbol : String
+  /-- The production: one of the nonterminal (`productive`), or one in whose right side it
+  appears (`reachable`). -/
+  production : Nat
+  /-- The rank (`productive`) or the depth (`reachable`). -/
+  rank : Nat
+  deriving FromJson, ToJson
+
+/-- Raw (untrusted) `cfg-useful` certificate. -/
+structure CfgUsefulLit where
+  /-- Must be `"cfg-useful"`. -/
+  kind : String
+  /-- The grammar. -/
+  grammar : CfgLit
+  /-- For each nonterminal, a production of it whose nonterminals have lower ranks. -/
+  productive : Array CfgUseLit := #[]
+  /-- For each nonterminal other than the start, a production in whose right side it appears,
+  whose left side has a lower depth (the field `rank` holds the depth). -/
+  reachable : Array CfgUseLit := #[]
   /-- A name for the grammar (optional). -/
   name : Option String := none
   deriving FromJson, ToJson
@@ -358,6 +387,82 @@ def verifyCfgAmbiguous (cert : CfgAmbiguousLit) : Except String VerifiedCfgAmbig
 def verifyCfgAmbiguousJson (s : String) : Except String VerifiedCfgAmbiguous := do
   verifyCfgAmbiguous (← fromJson? (α := CfgAmbiguousLit) (← Json.parse s))
 
+/-! ### `cfg-useful` -/
+
+/-- A verified `cfg-useful` certificate. -/
+structure VerifiedCfgUseful where
+  /-- The grammar. -/
+  G : Cfg
+  /-- The start symbol. -/
+  start : Nat
+  /-- The productions and ranks. -/
+  c : Useful
+  /-- **Proof**: the usefulness check passes. -/
+  ok : c.check G start = true
+
+/-- The entries of a list (`productive` or `reachable`) as two arrays indexed by nonterminal:
+the production (default: none, a number past the last production) and the rank. -/
+def cfgUseArrays (g : CfgNamed) (what : String) (es : Array CfgUseLit) :
+    Except String (Array Nat × Array Nat) := do
+  let mut prod := Array.replicate g.G.nN g.G.prods.size
+  let mut rank := Array.replicate g.G.nN 0
+  for e in es, i in [0:es.size] do
+    let some A := g.nIdx[e.symbol]? |
+      throw s!"{what}[{i}].symbol: \"{e.symbol}\" is not a nonterminal"
+    prod := prod.set! A e.production
+    rank := rank.set! A e.rank
+  return (prod, rank)
+
+/-- Why the usefulness check fails (for messages): the nonterminals whose entries fail. -/
+def cfgUsefulError (g : CfgNamed) (c : Useful) : String := Id.run do
+  let G := g.G
+  let nm (A : Nat) := g.lit.nonterminals.getD A "?"
+  let mut prodBad : Array String := #[]
+  let mut reachBad : Array String := #[]
+  for A in [0:G.nN] do
+    unless c.prodOk G A do
+      let p := c.prodOf A
+      prodBad := prodBad.push <|
+        if p ≥ G.prods.size then s!"{nm A} (no production given)"
+        else if G.lhs p != A then s!"{nm A} (production {g.prodText p} is not one of {nm A})"
+        else s!"{nm A} (production {g.prodText p} uses a nonterminal of rank at least \
+          {c.rank A})"
+    unless c.reachOk G g.start A do
+      let p := c.parent A
+      reachBad := reachBad.push <|
+        if p ≥ G.prods.size then s!"{nm A} (no production given)"
+        else if !(G.rhs p).contains (.n A) then
+          s!"{nm A} (it is not in the right side of {g.prodText p})"
+        else s!"{nm A} (the left side of {g.prodText p} has depth at least {c.depth A})"
+  let show1 (xs : Array String) : String :=
+    s!"{"; ".intercalate (xs.extract 0 10).toList}{if xs.size > 10 then "; …" else ""}"
+  let count (xs : Array String) : String :=
+    if xs.size = 1 then "1 nonterminal" else s!"{xs.size} nonterminals"
+  let part1 := if prodBad.isEmpty then [] else
+    [s!"{count prodBad} not shown to derive a string of tokens: {show1 prodBad}"]
+  let part2 := if reachBad.isEmpty then [] else
+    [s!"{count reachBad} not shown reachable from {nm g.start}: {show1 reachBad}"]
+  let parts := part1 ++ part2
+  if parts.isEmpty then "the check failed" else "; ".intercalate parts
+
+/-- Validate a raw `cfg-useful` certificate. -/
+def verifyCfgUseful (cert : CfgUsefulLit) : Except String VerifiedCfgUseful := do
+  unless cert.kind = "cfg-useful" do
+    throw s!"kind: expected \"cfg-useful\", got \"{cert.kind}\""
+  let g ← cfgNamed cert.grammar
+  let (prodOf, rank) ← cfgUseArrays g "productive" cert.productive
+  let (parent, depth) ← cfgUseArrays g "reachable" cert.reachable
+  let c : Useful := { prodOf := fun A => prodOf.getD A g.G.prods.size,
+                      rank := fun A => rank.getD A 0,
+                      parent := fun A => parent.getD A g.G.prods.size,
+                      depth := fun A => depth.getD A 0 }
+  if h : c.check g.G g.start = true then return ⟨g.G, g.start, c, h⟩
+  else throw (cfgUsefulError g c)
+
+/-- Parse a JSON string and `verifyCfgUseful` it. -/
+def verifyCfgUsefulJson (s : String) : Except String VerifiedCfgUseful := do
+  verifyCfgUseful (← fromJson? (α := CfgUsefulLit) (← Json.parse s))
+
 end Englib.Cert
 
 /-! ### Command-line checker
@@ -388,9 +493,19 @@ def checkCfgAmbiguous : KindCheck := .simple fun contents => do
     ["a parser may still read it one way, by rules outside the grammar (precedence, the order \
        of alternatives, a longest match)"])
 
+/-- Checks `cfg-useful` certificates. -/
+def checkCfgUseful : KindCheck := .simple fun contents => do
+  let V ← verifyCfgUsefulJson contents
+  pure ("useful",
+    s!"  (every one of the {V.G.prods.size} productions is used in some derivation of a string \
+      of tokens: no useless or unreachable rule; ",
+    ["the grammar is over tokens: tokens that no production uses are not reported",
+      "the grammar describes the language intended (a question of review)"])
+
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [
   { kind := "cfg-ll1", check := checkCfgLL1 },
-  { kind := "cfg-ambiguous", check := checkCfgAmbiguous }]
+  { kind := "cfg-ambiguous", check := checkCfgAmbiguous },
+  { kind := "cfg-useful", check := checkCfgUseful }]
 
 end Englib.Cert.Kinds.CoreGrammar

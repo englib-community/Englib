@@ -46,4 +46,21 @@ def ambG : Cfg := ⟨2, 1, #[(0, [.n 0, .t 1, .n 0]), (0, [.t 0])]⟩
 #guard derive ambG [.n 0] [0, 1, 0, 1, 1] == some [0, 1, 0, 1, 0]
 #guard derive ambG [.n 0] [0, 0, 1, 1, 1] == some [0, 1, 0, 1, 0]
 
+/-- Usefulness of `sumG`: `R` derives tokens by `R → ε` (rank 0), `E` by `E → num R` (rank 1);
+`R` is reached by `E → num R`. -/
+def sumU : Useful where
+  prodOf A := if A == 0 then 0 else 2
+  rank A := if A == 0 then 1 else 0
+  parent _ := 0
+  depth A := A
+
+#guard sumU.check sumG 0
+-- equal ranks do not show that `E` derives tokens
+#guard !({ sumU with rank := fun _ => 0 } : Useful).check sumG 0
+-- a nonterminal `X → num` that nothing refers to is unreachable
+#guard !sumU.check ⟨2, 3, sumG.prods.push (2, [.t 0])⟩ 0
+-- `X → X` derives nothing
+#guard !({ sumU with prodOf := fun A => if A == 0 then 0 else if A == 1 then 2 else 3 }
+  : Useful).check ⟨2, 3, (sumG.prods.set! 1 (1, [.t 1, .n 0, .n 2])).push (2, [.n 2])⟩ 0
+
 end Englib.Tests.Grammar

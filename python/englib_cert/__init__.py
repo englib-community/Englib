@@ -66,6 +66,7 @@ kind                                   producers
 ``casting-riser``                      ``casting_riser_certificate``
 ``cfg-ambiguous``                      ``cfg_ambiguous_certificate``
 ``cfg-ll1``                            ``cfg_ll1_certificate``
+``cfg-useful``                         ``cfg_useful_certificate``
 ``charge-time``                        ``charge_time_certificate``
 ``chemical-equilibrium``               ``chemical_equilibrium_certificate``
 ``chemostat-biomass``                  ``chemostat_biomass_certificate``
@@ -995,6 +996,7 @@ from .grammar import (  # noqa: F401
     antlr_grammar,
     cfg_ambiguous_certificate,
     cfg_ll1_certificate,
+    cfg_useful_certificate,
     find_ambiguity,
     lark_grammar,
     ll1_conflicts,

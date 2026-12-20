@@ -28,15 +28,23 @@ general (Cantor 1962; Floyd 1962), but each answer has a certificate:
 LL(1) is a sufficient condition only: an unambiguous grammar that is not LL(1) fails the check
 without being ambiguous.
 
+A grammar may also have **useless** productions, which no derivation of a string of tokens from
+the start symbol uses: they hide mistakes. A certificate gives, for each nonterminal, a
+production that derives tokens (by rank) and one that reaches it from the start (by depth);
+then every production is useful (`Useful.all_useful`).
+
 ## Main definitions
 
 * `Grammar.Ambiguous`, `Grammar.Unambiguous`: of a grammar from a start symbol.
+* `Grammar.UsefulProd`: a production used in some derivation of a string of tokens.
 
 ## Main statements
 
 * `Grammar.LL1.unambiguous`: **if the LL(1) check passes, every string of tokens has at most one
   leftmost derivation**, hence at most one parse tree.
 * `Grammar.not_ambiguous_of_check`: an LL(1) grammar has no ambiguity witness.
+* `Grammar.Useful.all_useful`: **if the usefulness check passes, every production is used in
+  some leftmost derivation of a string of tokens from the start symbol**.
 
 ## Implementation notes
 
@@ -47,9 +55,9 @@ tokens (the lexer, and whether keywords are reserved) is not checked here.
 ## Summary
 
 - Contents: context-free grammars, leftmost derivations, ambiguity witnesses, LL(1) sets and
-  tables
+  tables, useful productions
 - Results: **an LL(1) certificate proves a grammar unambiguous**; two derivations prove it
-  ambiguous
+  ambiguous; ranks and depths prove every production useful
 -/
 
 @[expose] public section
@@ -345,6 +353,149 @@ end LL1
 theorem not_ambiguous_of_check {c : LL1} {start : Nat} (h : c.check G start = true) :
     ¬ Ambiguous G start :=
   not_ambiguous (LL1.unambiguous h)
+
+/-! ### Useful productions -/
+
+/-- Production `p` is **useful** from `S`: it is used in some leftmost derivation of a string
+of tokens from `S`. A production that is not useful can be deleted without changing the
+language from `S`. -/
+def UsefulProd (G : Cfg) (S p : Nat) : Prop :=
+  ∃ ps w, derive G [.n S] ps = some w ∧ p ∈ ps
+
+/-- Expanding the leftmost nonterminal by one of its productions. -/
+lemma derive_n_cons_of {A p : Nat} (st : List Sym) (q : List Nat)
+    (hp : p < G.prods.size ∧ G.lhs p = A) :
+    derive G (.n A :: st) (p :: q) = derive G (G.rhs p ++ st) q := by
+  rw [derive_n_cons]
+  simp [hp.1, hp.2]
+
+/-- A complete derivation of a prefix of the symbols, followed by any derivation of the rest:
+the tokens of the prefix come first. -/
+theorem derive_append : ∀ (β : List Sym) (ps w : List Nat), derive G β ps = some w →
+    ∀ (rest : List Sym) (qs : List Nat),
+      derive G (β ++ rest) (ps ++ qs) = (derive G rest qs).map (w ++ ·)
+  | [], [], w, h, rest, qs => by
+    rw [derive_nil_nil] at h; cases h; simp
+  | [], _ :: _, _, h, _, _ => by simp [derive_nil_cons] at h
+  | .t a :: β, ps, w, h, rest, qs => by
+    rw [derive_t] at h
+    obtain ⟨w', h', rfl⟩ := Option.map_eq_some_iff.1 h
+    rw [List.cons_append, derive_t, derive_append β ps w' h' rest qs, Option.map_map]
+    rfl
+  | .n _ :: _, [], _, h, _, _ => by simp [derive_n_nil] at h
+  | .n A :: β, p :: ps, w, h, rest, qs => by
+    rw [derive_n_cons] at h
+    split_ifs at h with hp
+    rw [List.cons_append, List.cons_append, derive_n_cons_of _ _ hp, ← List.append_assoc,
+      derive_append (G.rhs p ++ β) ps w h rest qs]
+termination_by β ps => (ps.length, β.length)
+
+/-- Symbols that each derive a string of tokens derive one together. -/
+theorem derive_seq : ∀ γ : List Sym, (∀ X ∈ γ, ∃ ps w, derive G [X] ps = some w) →
+    ∃ ps w, derive G γ ps = some w
+  | [], _ => ⟨[], [], derive_nil_nil⟩
+  | X :: γ, h => by
+    obtain ⟨ps, w, hw⟩ := h X (by simp)
+    obtain ⟨qs, v, hv⟩ := derive_seq γ fun Y hY => h Y (by simp [hY])
+    refine ⟨ps ++ qs, w ++ v, ?_⟩
+    have := derive_append [X] ps w hw γ qs
+    rw [List.singleton_append] at this
+    rw [this, hv]
+    rfl
+
+namespace Useful
+
+variable (c : Useful)
+
+/-- **Every nonterminal derives a string of tokens** when each `prodOf` passes, and so does
+every symbol of the grammar. -/
+theorem productive (hG : G.prods.all (fun q => decide (q.1 < G.nN) && q.2.all G.symOk) = true)
+    (hp : (List.range G.nN).all (c.prodOk G) = true) {X : Sym} (hX : G.symOk X = true) :
+    ∃ ps w, derive G [X] ps = some w := by
+  suffices h : ∀ r A, c.rank A = r → A < G.nN → ∃ ps w, derive G [.n A] ps = some w by
+    cases X with
+    | t a => exact ⟨[], [a], by rw [derive_t, derive_nil_nil]; rfl⟩
+    | n A => exact h _ A rfl (by simpa [Cfg.symOk] using hX)
+  intro r
+  induction r using Nat.strongRecOn with
+  | ind r ih =>
+    intro A hr hA
+    have hA' := (List.all_eq_true.1 hp) A (List.mem_range.2 hA)
+    simp only [prodOk, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true] at hA'
+    obtain ⟨⟨hsz, hl⟩, hrhs⟩ := hA'
+    have hq := prods_all hG hsz
+    simp only [Bool.and_eq_true, List.all_eq_true] at hq
+    obtain ⟨qs, w, hw⟩ := derive_seq (G := G) (G.rhs (c.prodOf A)) fun Y hY => by
+      cases Y with
+      | t a => exact ⟨[], [a], by rw [derive_t, derive_nil_nil]; rfl⟩
+      | n B =>
+        have hB := hrhs _ hY
+        simp only [decide_eq_true_eq] at hB
+        exact ih _ (hr ▸ hB) B rfl (by simpa [Cfg.symOk] using hq.2 _ hY)
+    refine ⟨c.prodOf A :: qs, w, ?_⟩
+    rw [derive_n_cons_of _ _ ⟨hsz, hl⟩, List.append_nil, hw]
+
+/-- `A` occurs, as the leftmost nonterminal, in a sentential form derived from `S`: after the
+productions `ps` and the tokens `u`, the symbols left are `A` then `st`. -/
+def Ctx (G : Cfg) (S A : Nat) : Prop :=
+  ∃ ps u st, (∀ X ∈ st, G.symOk X = true) ∧
+    ∀ qs, derive G [.n S] (ps ++ qs) = (derive G (.n A :: st) qs).map (u ++ ·)
+
+/-- **Every nonterminal is reachable from `start`** when each `parent` passes (and every
+nonterminal is productive, which lets the symbols before it be derived first). -/
+theorem reachable {start : Nat}
+    (hG : G.prods.all (fun q => decide (q.1 < G.nN) && q.2.all G.symOk) = true)
+    (hp : (List.range G.nN).all (c.prodOk G) = true)
+    (hr : (List.range G.nN).all (c.reachOk G start) = true) {A : Nat} (hA : A < G.nN) :
+    Ctx G start A := by
+  suffices h : ∀ d A, c.depth A = d → A < G.nN → Ctx G start A from h _ A rfl hA
+  intro d
+  induction d using Nat.strongRecOn with
+  | ind d ih =>
+    intro A hd hA
+    have hA' := (List.all_eq_true.1 hr) A (List.mem_range.2 hA)
+    by_cases hS : A = start
+    · subst hS
+      exact ⟨[], [], [], by simp, fun qs => by simp⟩
+    simp only [reachOk, Bool.or_eq_true, beq_iff_eq, hS, false_or, Bool.and_eq_true,
+      decide_eq_true_eq, List.contains_iff_mem] at hA'
+    obtain ⟨⟨hsz, hdep⟩, hmem⟩ := hA'
+    have hq := prods_all hG hsz
+    simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hq
+    obtain ⟨ps, u, st, hst, hctx⟩ := ih _ (hd ▸ hdep) _ rfl hq.1
+    obtain ⟨s, t, hsplit⟩ := List.append_of_mem hmem
+    obtain ⟨pss, ws, hws⟩ := derive_seq (G := G) s fun Y hY =>
+      productive c hG hp (hq.2 Y (by rw [hsplit]; simp [hY]))
+    refine ⟨ps ++ c.parent A :: pss, u ++ ws, t ++ st, fun X hX => ?_, fun qs => ?_⟩
+    · rcases List.mem_append.1 hX with hX | hX
+      · exact hq.2 X (by rw [hsplit]; simp [hX])
+      · exact hst X hX
+    · rw [List.append_assoc, List.cons_append, hctx, derive_n_cons_of _ _ ⟨hsz, rfl⟩, hsplit,
+        List.append_assoc, List.cons_append, derive_append s pss ws hws, Option.map_map]
+      congr 1
+      funext v
+      simp
+
+end Useful
+
+/-- **If the usefulness check passes, every production is useful from `start`**: it is used in
+some leftmost derivation of a string of tokens. So every nonterminal derives a string of tokens
+and is reachable from `start`, and no production can be deleted without changing the language. -/
+theorem Useful.all_useful {c : Useful} {start : Nat} (h : c.check G start = true) {p : Nat}
+    (hp : p < G.prods.size) : UsefulProd G start p := by
+  simp only [Useful.check, Bool.and_eq_true] at h
+  obtain ⟨⟨hw, hpo⟩, hre⟩ := h
+  simp only [Cfg.wf, Bool.and_eq_true, decide_eq_true_eq] at hw
+  have hq := prods_all hw.2 hp
+  simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hq
+  obtain ⟨ps, u, st, hst, hctx⟩ := Useful.reachable c hw.2 hpo hre hq.1
+  obtain ⟨qr, wr, hwr⟩ := derive_seq (G := G) (G.rhs p) fun Y hY =>
+    Useful.productive c hw.2 hpo (hq.2 Y hY)
+  obtain ⟨qs, ws, hws⟩ := derive_seq (G := G) st fun Y hY =>
+    Useful.productive c hw.2 hpo (hst Y hY)
+  refine ⟨ps ++ p :: (qr ++ qs), u ++ (wr ++ ws), ?_, by simp⟩
+  rw [hctx, derive_n_cons_of _ _ ⟨hp, rfl⟩, derive_append _ qr wr hwr st qs, hws]
+  rfl
 
 end Grammar
 

@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 416 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 417 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -31,6 +31,7 @@ The 416 kinds, by the field of the module that checks them. Each page gives the 
 | `"buckling"` | a structure is stable for every load factor up to a given value | [Buckling certificates](kinds/buckling.md) |
 | `"cfg-ambiguous"` | a string of tokens has two parse trees in a context-free grammar | [Context-free grammar: ambiguous](kinds/cfg-ambiguous.md) |
 | `"cfg-ll1"` | a context-free grammar over tokens is LL(1), so every string has at most one parse tree | [Context-free grammar: LL(1), hence unambiguous](kinds/cfg-ll1.md) |
+| `"cfg-useful"` | every production of a context-free grammar is used in some derivation of a string of tokens from the start symbol | [Context-free grammar: every production is useful](kinds/cfg-useful.md) |
 | `"cohort-convergence"` | on the chosen mesh, the discretization error of every case of a cohort, against its finest mesh, is at most a bound | [Solution verification over a cohort: the mesh is fine enough for every case](kinds/cohort-convergence.md) |
 | `"combinations"` | a linear structure holds under every combination of its actions | [Load combination certificates](kinds/combinations.md) |
 | `"controllability"` | the inputs can steer every state; the sensors can see every state | [Controllability certificates](kinds/controllability.md) |

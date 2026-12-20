@@ -51,7 +51,7 @@
 | `Core.Gas` | ideal gases with heat capacities that change with temperature (NASA Glenn polynomials); ideal mixtures | **enthalpy is the antiderivative of the heat capacity, entropy that of `c_p/T`**; exact bounds at any rational temperature |
 | `Core.Gas.Mixture` | heat and entropy changes of ideal gas mixtures (air, flue gas, fuel gas) | **exact bounds of the heat and the entropy change** |
 | `Core.Gas.Nasa` | NASA Glenn coefficients of N₂, O₂, Ar, CO₂, H₂O, CO, H₂, CH₄, 200 K to 6000 K | data, checked against the report's table at 298.15 K |
-| `Core.Grammar` | context-free grammars, leftmost derivations, ambiguity witnesses, LL(1) sets and tables | **an LL(1) certificate proves a grammar unambiguous**; two derivations prove it ambiguous |
+| `Core.Grammar` | context-free grammars, leftmost derivations, ambiguity witnesses, LL(1) sets and tables, useful productions | **an LL(1) certificate proves a grammar unambiguous**; two derivations prove it ambiguous; ranks and depths prove every production useful |
 | `Core.Graph` (Lean core only) | `Edge n`, `FinGraph n`, reachability | **decidable connectivity**: the checker is sound and complete |
 | `Core.HeatCycle` | heat cycle of any power plant | **no cycle beats Carnot**; waste heat and cooling water |
 | `Core.Interval` | interval arithmetic over any ordered field | **`+ − × ÷` keep every value inside the result** |
