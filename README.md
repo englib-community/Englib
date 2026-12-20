@@ -154,7 +154,7 @@ Lean package index, as `englib-community/englib`. In your `lakefile.toml`:
 [[require]]
 name = "englib"
 scope = "englib-community"
-rev = "v0.9.1"   # a release tag, or "main"
+rev = "v0.9.2"   # a release tag, or "main"
 ```
 
 Then, in your project:
@@ -182,7 +182,7 @@ Your project must use the same Lean version as Englib: copy its
 * **Checking in CI without installing Lean**: the repository is a GitHub
   Action:
   ```yaml
-  - uses: englib-community/Englib@v0.9.1
+  - uses: englib-community/Englib@v0.9.2
     with:
       certificates: certificates/*.json
   ```
@@ -256,7 +256,7 @@ teaching or engineering work, please cite it.
   title        = {{Englib}: Machine-Checked Engineering Facts and Certificate Checking in {Lean}~4},
   year         = {2026},
   howpublished = {\url{https://github.com/englib-community/Englib}},
-  note         = {Version 0.9.1}
+  note         = {Version 0.9.2}
 }
 ```
 

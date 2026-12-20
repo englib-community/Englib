@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 # source distribution, because building the checker needs Lean and Mathlib.
 [project]
 name = "englib-check"
-version = "0.9.1"
+version = "0.9.2"
 description = "The Englib certificate checker (Lean 4), compiled: no Lean, Docker or Mathlib needed"
 readme = "README.md"
 requires-python = ">=3.9"

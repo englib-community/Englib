@@ -320,11 +320,11 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 
 <!-- 6 -->
 <section class="slide" id="6">
-  <header><h2>Englib today (release 0.9.1)</h2></header>
+  <header><h2>Englib today (release 0.9.2)</h2></header>
   <div class="body">
     <div class="stats">
       <div><span class="n">229</span>fields of engineering, each with a model</div>
-      <div><span class="n">413</span>kinds of certificate a checker accepts</div>
+      <div><span class="n">416</span>kinds of certificate a checker accepts</div>
       <div><span class="n">4 500+</span>theorems and lemmas</div>
       <div><span class="n">6</span>languages with example producers</div>
       <div><span class="n">0</span>unproved steps (no <code>sorry</code>)</div>
@@ -408,7 +408,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
     <p class="small"><strong>Check certificates without installing Lean</strong></p>
 <pre>pip install englib-cert                     <span class="c"># producers, for Python</span>
 docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.1 certificates/*.json
+  ghcr.io/englib-community/englib-check:0.9.2 certificates/*.json
 <span class="c"># exit status 0: every certificate proved; 1: one was refused, with the reason</span></pre>
   </div>
 </section>
@@ -486,7 +486,7 @@ stress.check()     <span class="c"># every load and span in the ranges, not a fe
 
 cert = noise_dose_certificate(country=<span class="s">"US"</span>, law=<span class="s">"29-cfr-1910-95"</span>,
                               periods=[(90, 4), (95, 2)])     <span class="c"># (dBA, hours)</span>
-[result] = check([cert], image=<span class="s">"ghcr.io/englib-community/englib-check:0.9.1"</span>)
+[result] = check([cert], image=<span class="s">"ghcr.io/englib-community/englib-check:0.9.2"</span>)
 print(result.ok, result.verdict)                              <span class="c"># True complies</span></pre>
     <p class="small">Two hours at 96 dBA instead of 95:</p>
 <pre class="no tight"><span class="now">REJECTED</span>: Table G-16 and its footnote 1: the combined dose is 1.166666, more than 1
@@ -559,7 +559,7 @@ std::cout &lt;&lt; result.verdict;   <span class="c">// complies</span></pre>
       </div>
     </div>
     <div class="box">Also in the library: pipe networks, heat exchangers, circuits, digital
-    logic, signal processing, reactor physics benchmarks, finance, … 413 kinds in all.</div>
+    logic, signal processing, reactor physics benchmarks, finance, … 416 kinds in all.</div>
   </div>
 </section>
 
@@ -730,7 +730,7 @@ std::cout &lt;&lt; result.verdict;   <span class="c">// complies</span></pre>
 <pre>pip install englib-cert</pre>
       <p class="small"><strong>Checker, no install (container)</strong></p>
 <pre class="tight">docker run --rm -v "$PWD:/work" \
-  ghcr.io/englib-community/englib-check:0.9.1 \
+  ghcr.io/englib-community/englib-check:0.9.2 \
   certificates/*.json</pre>
     </div>
     <div>
@@ -738,9 +738,9 @@ std::cout &lt;&lt; result.verdict;   <span class="c">// complies</span></pre>
 <pre>[[require]]
 name = "englib"
 scope = "englib-community"
-rev = "v0.9.1"</pre>
+rev = "v0.9.2"</pre>
       <p class="small"><strong>Continuous integration (GitHub Action)</strong></p>
-<pre>- uses: englib-community/Englib@v0.9.1
+<pre>- uses: englib-community/Englib@v0.9.2
   with:
     certificates: certificates/*.json</pre>
     </div>

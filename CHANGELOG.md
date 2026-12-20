@@ -6,6 +6,46 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-20
+
+- Context-free grammars (`Englib.Core.Grammar`): leftmost derivations, ambiguity, and a proof
+  that a grammar with a checked LL(1) certificate is unambiguous. Kinds `cfg-ll1` (nullable
+  symbols, FIRST, FOLLOW and the table, checked by closure in linear time; a refusal names the
+  conflicting productions) and `cfg-ambiguous` (a string with two leftmost derivations). The
+  Python module `grammar` reads Lark and ANTLR 4 grammars, lists LL(1) conflicts and useless
+  symbols, and searches for ambiguities. Examples: alarm rules, and three grammars from the
+  ANTLR grammars repository.
+- Maven Central packages: `io.github.englib-community:englib-cert` (the Java helper that writes
+  and checks certificates) and `englib-check` (the class `englib.check.EnglibCheck`, with one
+  classifier jar per platform, `linux-x86_64`, `linux-aarch64` and `macos-arm64`, holding the
+  program of the GitHub release; it is copied to a cache folder at first use and checked
+  against its SHA-256). `packages/maven/build.py` builds them; `.github/workflows/maven.yml`
+  tests them on every platform and uploads them when the GitHub release is published. The Java
+  helper now finds `englib-check` on the class path by itself.
+- Fix: `npm.yml` published `packs/<name>.tgz`, which npm reads as a GitHub repository
+  (`user/repo`); it now publishes `./packs/<name>.tgz`, so the npm packages of 0.9.1 can be
+  published.
+- `relu-proof`: lemmas (a bound on a variable proved by Farkas multipliers, then used in the
+  subtree, bounds learned during the search) and splits on any variable at any value (an input of the
+  box, or a neuron's phases). The Python producer writes lemmas with `lemmas="root"` or `"all"`
+  and solves its linear programs with HiGHS when SciPy is installed.
+- New kind `relu-proof`: a linear property of the output of a ReLU network over a box of inputs,
+  proved by case splits on neurons with Farkas multipliers at the leaves (the proofs that complete
+  verifiers can produce). Complete where `relu-bounds` is only sound; the Python
+  producer `relu_proof_certificate` searches for the tree. Theorem
+  `Englib.NeuralNet.Farkas.sound`.
+- `tri-error`: a proved lower bound on the energy of the error (optional `lower`, a test function
+  `w`: the error is at least `r / √N`, from the weak form and the Cauchy–Schwarz inequality;
+  `Core.FiniteElement.TriLower`), and a proved range for the effectivity index of an error
+  estimate made from a recovered flux, such as the Zienkiewicz–Zhu estimate (optional
+  `recovered`). Python producers `tri_lower` (quadratic and cubic bubbles) and `tri_recovered`
+  (superconvergent patch recovery or averaging); example `tri_zz_effectivity.py` (the
+  estimate's effectivity on an angle section in torsion is proved to lie in [0.80, 1.11]).
+- The native checker for Windows (x86_64): `englib-check.exe` in a release archive, a wheel of
+  `englib-check` on PyPI, the crate `englib-check-windows-x86_64`, the npm package
+  `@englib/check-win32-x64` and the Maven classifier `windows-x86_64`. The package workflows can
+  test the programs of a run of `checker.yml` before a release (input `checker_run`).
+
 ## [0.9.1] - 2026-12-19
 
 - npm and crates.io packages: `@englib/cert` and `englib-cert` (the TypeScript and Rust helpers

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "englib-cert"
-version = "0.9.1"
+version = "0.9.2"
 description = "Produce Englib certificates (exact rational JSON) for the Lean checker"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,7 +23,7 @@ dependencies = []
 # englib (daily checks of numpy and scipy results) needs these; englib_cert does not.
 numpy = ["numpy", "scipy"]
 # The checker compiled for this platform (same version): check() then needs no Lean or Docker.
-check = ["englib-check==0.9.1"]
+check = ["englib-check==0.9.2"]
 
 [project.urls]
 Homepage = "https://englib-community.github.io/Englib/"
