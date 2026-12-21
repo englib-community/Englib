@@ -166,6 +166,7 @@ kind                                   producers
 ``erlang``                             ``erlang_certificate``
 ``escape-speed``                       ``escape_speed_certificate``
 ``ev-range``                           ``ev_range_certificate``
+``evacuation``                         ``evacuation_certificate``
 ``expected-loss``                      ``expected_loss_certificate``
 ``failure-tolerance``                  ``failure_tolerance_certificate``
 ``far-field``                          ``far_field_certificate``
@@ -958,6 +959,10 @@ from .equivalence import (  # noqa: F401
     StepFails,
     logic_equivalence_certificate,
     logic_miter,
+)
+from .evacuation import (  # noqa: F401
+    evacuation,
+    evacuation_certificate,
 )
 from .factory_checks import (  # noqa: F401
     box_stack_certificate,

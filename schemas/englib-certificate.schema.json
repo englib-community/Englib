@@ -166,6 +166,7 @@
         "erlang",
         "escape-speed",
         "ev-range",
+        "evacuation",
         "expected-loss",
         "failure-tolerance",
         "far-field",
@@ -2828,6 +2829,21 @@
       },
       "then": {
         "$ref": "ev-range.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "evacuation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "evacuation.schema.json"
       }
     },
     {

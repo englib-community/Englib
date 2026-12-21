@@ -30,6 +30,7 @@ Each module's docstring says what it proves and what it does not; the generated
 | Does a frame stand when a member is lost; does it yield before it breaks? | `Civil.Frame.Plastic`, `Civil.Frame.Ductile` | `frame-removal`, `frame-ductile` (`Civil/Frame/Robust`) |
 | Does a network survive any k failed links or parts? | `Practice.FailureTolerance` | `failure-tolerance` (`Practice/FailureTolerance`) |
 | Does a blackout stop after some lines are lost, with how much load shed? | `Electrical.Power.Cascade`, `Electrical.Power.DCPowerFlow` | `grid-cascade` (`Electrical/Power/Cascade`) |
+| Can everyone leave a building within the time available? | `Civil.Evacuation`, `Core.FlowNetwork` | `evacuation` (`Civil/Evacuation`) |
 | Do flows balance at every node of a network? | `Core.FlowNetwork`, `Core.FlowNetwork.Balance` | `flow-network-balance` (`FlowNetwork/Balance`) |
 | Is the probability of a failure below a limit? | `Core.Reliability`, `Core.Reliability.*` | `fault-tree` (`Reliability/FaultTree`) |
 | Does a design satisfy every check of a cited rule? | `Core.Compliance`, `Core.Country` | `design-code` (`DesignCode`) |

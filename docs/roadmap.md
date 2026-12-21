@@ -341,11 +341,13 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     `Electrical.Power.Cascade`, the cascade after an outage shown to stop with bounded load
     shed, the flows of each stage proved unique); next: protection settings with delays and
     thermal margins as cited data, AC power flow, and all `k`-line outages at once;
-  - **evacuation**: the time needed to leave a building (people flowing through doors and
-    stairs, a flow over time on the building's graph, with capacities from a cited code) below
-    the time available, which comes from fire models (evidence, through `Core.Validation`);
-    fire resistance of members from `Civil.Fire` and the classes of materials as compliance
-    data.
+  - **evacuation** (done as a flow over time: `evacuation`, `Civil.Evacuation`, a schedule
+    through doors and stairs that takes everyone to a place of safety within the time
+    available, nobody lost or counted twice); next: a lower bound on the time needed (a cut of
+    the time-expanded network, so the schedule is shown to be the fastest), capacities as
+    cited compliance data, the time available from fire models (evidence, through
+    `Core.Validation`), fire resistance of members from `Civil.Fire` and the classes of
+    materials as compliance data.
   These are claims about the models and scenarios given: which scenarios must be considered
   and with which factors is the design code's (cited by issuer, edition and clause), and that
   the list is complete is evidence.

@@ -15,6 +15,7 @@
 | `Civil.Construction.Earthwork` | volumes of cut and fill | **the prismoidal formula is exact** for areas that vary as a parabola; end areas overestimate |
 | `Civil.Construction.Lifts` | crane lifts against the load chart | **every lift within the chart, read at the next larger radius** |
 | `Civil.Dynamics.Spectrum` | earthquake force on a simple structure | mass times spectral acceleration equals stiffness times spectral displacement |
+| `Civil.Evacuation` | evacuation of a building as a flow of people over time through doors and stairs | a checked schedule **takes everyone to a place of safety by step `T`**, within the capacities and space limits, with nobody lost or counted twice |
 | `Civil.Fire.SteelHeating` | steel heating in a fire | **steel never gets hotter than the gas**; thin members heat faster |
 | `Civil.Frame.Ductile` | capacity design of frames (ductile before brittle) | **shear never reaches its strength before bending does**; **columns at a joint stay below a share of their strength while the beams yield** |
 | `Civil.Frame.Equilibrium` | plane frames with rigid joints | global balance; **strength everywhere in every member** from checks at its ends |

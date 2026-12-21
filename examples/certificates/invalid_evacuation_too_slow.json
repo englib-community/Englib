@@ -1,0 +1,506 @@
+{
+ "kind": "evacuation",
+ "spaces": [
+  {
+   "name": "Office A",
+   "people": {
+    "num": 40,
+    "den": 1
+   },
+   "capacity": {
+    "num": 60,
+    "den": 1
+   }
+  },
+  {
+   "name": "Office B",
+   "people": {
+    "num": 30,
+    "den": 1
+   },
+   "capacity": {
+    "num": 50,
+    "den": 1
+   }
+  },
+  {
+   "name": "Corridor",
+   "people": {
+    "num": 0,
+    "den": 1
+   },
+   "capacity": {
+    "num": 30,
+    "den": 1
+   }
+  },
+  {
+   "name": "Landing",
+   "people": {
+    "num": 0,
+    "den": 1
+   },
+   "capacity": {
+    "num": 20,
+    "den": 1
+   }
+  },
+  {
+   "name": "Lobby",
+   "people": {
+    "num": 0,
+    "den": 1
+   },
+   "capacity": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "Street",
+   "people": {
+    "num": 0,
+    "den": 1
+   },
+   "exit": true
+  },
+  {
+   "name": "Yard",
+   "people": {
+    "num": 0,
+    "den": 1
+   },
+   "exit": true
+  }
+ ],
+ "links": [
+  {
+   "from": "Office A",
+   "to": "Corridor",
+   "capacity": {
+    "num": 6,
+    "den": 1
+   },
+   "delay": 1
+  },
+  {
+   "from": "Office B",
+   "to": "Corridor",
+   "capacity": {
+    "num": 6,
+    "den": 1
+   },
+   "delay": 1
+  },
+  {
+   "from": "Corridor",
+   "to": "Landing",
+   "capacity": {
+    "num": 5,
+    "den": 1
+   },
+   "delay": 2
+  },
+  {
+   "from": "Landing",
+   "to": "Lobby",
+   "capacity": {
+    "num": 5,
+    "den": 1
+   },
+   "delay": 2
+  },
+  {
+   "from": "Lobby",
+   "to": "Street",
+   "capacity": {
+    "num": 8,
+    "den": 1
+   },
+   "delay": 1
+  },
+  {
+   "from": "Corridor",
+   "to": "Yard",
+   "capacity": {
+    "num": 3,
+    "den": 1
+   },
+   "delay": 4
+  }
+ ],
+ "step": {
+  "num": 5,
+  "den": 1
+ },
+ "available": {
+  "num": 65,
+  "den": 1
+ },
+ "flows": [
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 4,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 8,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 8,
+    "den": 1
+   },
+   {
+    "num": 3,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 5,
+    "den": 1
+   },
+   {
+    "num": 8,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 8,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 8,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ]
+ ]
+}
