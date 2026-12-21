@@ -119,10 +119,28 @@ structure VerifiedReluBounds where
 /-- The rationals of a JSON vector. -/
 def ratList (a : Array RatLit) : List Rat := a.toList.map RatLit.toRat
 
-/-- Validate a raw `relu-bounds` certificate. -/
-def verifyReluBounds (cert : ReluBoundsLit) : Except String VerifiedReluBounds := do
-  unless cert.kind = "relu-bounds" do
-    throw s!"kind: expected \"relu-bounds\", got \"{cert.kind}\""
+/-- The checked parts of a network certificate: the network, the input box, the splits, the
+claimed output box, whether the training range was checked, and the number of outputs. -/
+structure ReluInputs where
+  /-- The network. -/
+  net : List Layer
+  /-- Input box, lower ends. -/
+  l : List Rat
+  /-- Input box, upper ends. -/
+  u : List Rat
+  /-- Splits. -/
+  ks : List Nat
+  /-- Claimed output bounds, lower. -/
+  A : List Rat
+  /-- Claimed output bounds, upper. -/
+  B : List Rat
+  /-- Whether the training range was checked. -/
+  trained : Bool
+  /-- The number of outputs. -/
+  width : Nat
+
+/-- Check the shapes of a network certificate (any kind) and read it. -/
+def reluInputs (cert : ReluBoundsLit) : Except String ReluInputs := do
   let n := cert.inputLow.size
   unless 0 < n do throw "inputLow: at least one input"
   unless 0 < cert.layers.size do throw "layers: at least one layer"
@@ -154,8 +172,13 @@ def verifyReluBounds (cert : ReluBoundsLit) : Except String VerifiedReluBounds :
       pure true
   let net : List Layer := cert.layers.toList.map fun L =>
     { W := L.weights.toList.map ratList, b := ratList L.bias }
-  let A := ratList cert.outputLow
-  let B := ratList cert.outputHigh
+  pure ⟨net, l, u, ks, ratList cert.outputLow, ratList cert.outputHigh, trained, width⟩
+
+/-- Validate a raw `relu-bounds` certificate. -/
+def verifyReluBounds (cert : ReluBoundsLit) : Except String VerifiedReluBounds := do
+  unless cert.kind = "relu-bounds" do
+    throw s!"kind: expected \"relu-bounds\", got \"{cert.kind}\""
+  let ⟨net, l, u, ks, A, B, trained, width⟩ ← reluInputs cert
   if hok : ReluBoundsCheck net l u ks A B then
     pure ⟨net, l, u, ks, A, B, trained, hok⟩
   else

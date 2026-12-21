@@ -429,6 +429,8 @@ public import Englib.Cert.Core.Modes.Frequencies.Meaning
 public import Englib.Cert.Core.Modes.Meaning
 public import Englib.Cert.Core.NeuralNet
 public import Englib.Cert.Core.NeuralNet.Meaning
+public import Englib.Cert.Core.NeuralNetFloat
+public import Englib.Cert.Core.NeuralNetFloat.Meaning
 public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.NeuralNetProof.Meaning
 public import Englib.Cert.Core.ODE.AutoCoord
@@ -1223,6 +1225,8 @@ public import Englib.Core.NeuralNet
 public import Englib.Core.NeuralNet.Defs
 public import Englib.Core.NeuralNet.Farkas
 public import Englib.Core.NeuralNet.Farkas.Defs
+public import Englib.Core.NeuralNet.Rounded
+public import Englib.Core.NeuralNet.Rounded.Defs
 public import Englib.Core.ODE
 public import Englib.Core.ODE.Check
 public import Englib.Core.ODE.Check.Defs

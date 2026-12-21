@@ -1,0 +1,151 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Cert.Core.NeuralNet
+public import Englib.Core.NeuralNet.Rounded.Defs
+
+/-!
+# Certificates: bounds on the outputs of a ReLU network run in floating point (JSON)
+
+A `relu-float-bounds` certificate is a `relu-bounds` certificate with a floating-point format:
+
+```json
+{ "kind": "relu-float-bounds", "format": "binary32",
+  "layers": [ { "weights": [[...], ...], "bias": [...] }, ... ],
+  "inputLow": [...], "inputHigh": [...], "splits": [4, 4],
+  "outputLow": [...], "outputHigh": [...] }
+```
+
+It claims that the network **run in floating point** in that format (`binary16`, `binary32` or
+`binary64`, rounding to nearest), with its sums in any order, maps every input of the box into
+the claimed box of outputs (`Englib.Core.NeuralNet.Rounded`). The checker propagates intervals
+widened by a bound on the rounding error of each row, and checks that no product or partial sum
+can overflow.
+
+## Main definitions
+
+* `Cert.VerifiedReluFloat`, `Cert.verifyReluFloatJson`.
+
+## Main statements
+
+* `Cert.VerifiedReluFloat.mem` (in `Englib.Cert.Core.NeuralNetFloat.Meaning`): **every input in
+  the box gives, in floating point, outputs within the claimed bounds**.
+
+## Tags
+
+certificate, JSON, neural network, ReLU, floating point, rounding error, IEEE 754
+-/
+
+@[expose] public section
+
+open Englib.Run
+
+namespace Englib.Cert
+
+open Englib.NeuralNet
+
+/-- The check: one positive split per input, and on every cell, every row meets its conditions
+and the propagated box lies inside the claimed one. -/
+def ReluFloatCheck (F : Fmt) (net : List Layer) (l u : List Rat) (ks : List Nat)
+    (A B : List Rat) : Prop :=
+  ks.length = l.length ∧ (∀ k ∈ ks, 0 < k) ∧
+    ∀ c ∈ cells l u ks, (boundsF F net c.1 c.2).1 = true ∧
+      Within (boundsF F net c.1 c.2).2.1 (boundsF F net c.1 c.2).2.2 A B
+
+instance (F : Fmt) (net : List Layer) (l u : List Rat) (ks : List Nat) (A B : List Rat) :
+    Decidable (ReluFloatCheck F net l u ks A B) := by
+  unfold ReluFloatCheck; infer_instance
+
+/-- A verified `relu-float-bounds` certificate. -/
+structure VerifiedReluFloat where
+  /-- The name of the format. -/
+  fmtName : String
+  /-- The format. -/
+  F : Fmt
+  /-- The network, the boxes and the splits. -/
+  I : ReluInputs
+  /-- **Proof** of the check. -/
+  ok : ReluFloatCheck F I.net I.l I.u I.ks I.A I.B
+
+/-- Say why a cell fails: the first row whose conditions fail, or the first output bound. -/
+def reluFloatWhy (F : Fmt) (net : List Layer) (c : List Rat × List Rat) (A B : List Rat) :
+    Except String Unit := do
+  let cell := s!"the cell from {c.1.map showShort} to {c.2.map showShort}"
+  let mut lo := c.1
+  let mut hi := c.2
+  for L in net, i in [0:net.length] do
+    for r in L.W.zip L.b, j in [0:L.W.length] do
+      unless rowOk F r.1 r.2 lo hi do
+        throw s!"layers[{i}], row {j}: on {cell}, a product or a partial sum may exceed the \
+          largest number of the format (or the row is too long for its precision)"
+    let lo' := fLo F L lo hi
+    let hi' := fHi F L lo hi
+    lo := relu lo'
+    hi := relu hi'
+    if i + 1 = net.length then
+      for a in lo', b in hi', alo in A, bhi in B, j in [0:lo'.length] do
+        unless decide (alo ≤ a) do
+          throw s!"outputLow[{j}]: the propagated bound {showShort a} on {cell}, rounding \
+            included, is below the claimed {showShort alo}; a finer split (splits) may \
+            tighten it"
+        unless decide (b ≤ bhi) do
+          throw s!"outputHigh[{j}]: the propagated bound {showShort b} on {cell}, rounding \
+            included, is above the claimed {showShort bhi}; a finer split (splits) may \
+            tighten it"
+
+/-- Validate a raw `relu-float-bounds` certificate, with its format named `fmt`. -/
+def verifyReluFloat (cert : ReluBoundsLit) (fmt : String) :
+    Except String VerifiedReluFloat := do
+  unless cert.kind = "relu-float-bounds" do
+    throw s!"kind: expected \"relu-float-bounds\", got \"{cert.kind}\""
+  let some F := Fmt.ofName fmt
+    | throw s!"format: expected \"binary16\", \"binary32\" or \"binary64\", got \"{fmt}\""
+  let I ← reluInputs cert
+  if hok : ReluFloatCheck F I.net I.l I.u I.ks I.A I.B then
+    pure ⟨fmt, F, I, hok⟩
+  else
+    for c in cells I.l I.u I.ks do reluFloatWhy F I.net c I.A I.B
+    throw "internal: bounds"
+
+/-- Parse a JSON string and `verifyReluFloat` it. -/
+def verifyReluFloatJson (s : String) : Except String VerifiedReluFloat := do
+  let j ← Json.parse s
+  let cert ← fromJson? (α := ReluBoundsLit) j
+  let fmt ← j.getObjValAs? String "format"
+  verifyReluFloat cert fmt
+
+end Englib.Cert
+
+/-! ### Command-line checker
+
+The handlers of this module's certificate kinds, collected by the generated
+`Englib.Cert.Registry` for `Englib.Cert.Check`. -/
+
+namespace Englib.Cert.Kinds.CoreNeuralNetFloat
+
+open Englib.Run Englib.Cert
+
+/-- Checks `relu-float-bounds` certificates. -/
+def checkReluFloat : KindCheck := .simple fun contents => do
+  let V ← verifyReluFloatJson contents
+  let train := if V.I.trained then "inside the range of the training inputs"
+    else "training range not given"
+  pure ("bounded",
+    s!"  (run in {V.fmtName}, sums in any order; {V.I.net.length} layers, \
+      {(Englib.NeuralNet.cells V.I.l V.I.u V.I.ks).length} cells, {train}; ",
+    [s!"the program rounds every product and sum to nearest in {V.fmtName} (no flushing of \
+        subnormal numbers to zero, no wider or narrower intermediate format, no approximate \
+        operations), and computes max(0, x) for ReLU",
+      "the weights are those of the deployed network (the checker trusts them)",
+      "whether the network is an accurate model is a validation question"] ++
+    (if V.I.trained then [] else ["inputs like those of the training (give `training`)"]))
+
+/-- The certificate kinds of this module, with their handlers and help lines. -/
+def kinds : List KindEntry := [
+  { kind := "relu-float-bounds", check := checkReluFloat }]
+
+end Englib.Cert.Kinds.CoreNeuralNetFloat

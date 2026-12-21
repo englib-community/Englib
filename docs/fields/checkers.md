@@ -318,6 +318,8 @@
 | `Cert.Core.Modes` | [`"frequency-bands"`](../kinds/frequency-bands.md) |
 | `Cert.Core.NeuralNet.Meaning` | Neural network output bounds certificates: what a verified one means |
 | `Cert.Core.NeuralNet` | [`"relu-bounds"`](../kinds/relu-bounds.md) |
+| `Cert.Core.NeuralNetFloat.Meaning` | Bounds on a ReLU network run in floating point: what a verified certificate means |
+| `Cert.Core.NeuralNetFloat` | [`"relu-float-bounds"`](../kinds/relu-float-bounds.md) |
 | `Cert.Core.NeuralNetProof.Meaning` | NeuralNetProof: what a verified one means |
 | `Cert.Core.NeuralNetProof` | [`"relu-proof"`](../kinds/relu-proof.md) |
 | `Cert.Core.ODE.AutoCoord` | Finding new coordinates for a trajectory |

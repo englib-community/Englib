@@ -70,6 +70,7 @@
 | `Core.Modes.Count`, `Core.Modes.Basis`, `Core.Modes.Shape` | counting natural frequencies below a value; a full set of modes exists; how close a computed shape is | **exactly as many frequencies lie below `σ` as `K − σ M = L D Lᵀ` has negative pivots** |
 | `Core.NeuralNet` | feed-forward ReLU networks, interval bound propagation, input splitting | **every input in a box gives an output within the computed bounds** |
 | `Core.NeuralNet.Farkas` | proofs of properties of ReLU networks by case splits on neurons and Farkas multipliers, as complete verifiers search for them | **a passing proof tree shows that every input in the box meets the claim** |
+| `Core.NeuralNet.Rounded` | rounding to nearest in a binary format, sums in any order, ReLU networks run in floating point | **every input in a box gives, in floating point, an output within the computed bounds** |
 | `Core.ODE`, `Core.ODE.Check`, `Core.ODE.Euclid`, `Core.ODE.Coord`, `Core.ODE.Path`, `Core.ODE.Matrix` | trajectories of differential equations | **every true solution stays within the Grönwall bound of a solver's path; errors shrink when the system damps them, also when it swings (in new coordinates); one path covers a range of parameters** |
 | `Core.Parallel` | sums and checks over a list, one task per chunk | **equal to the plain sum and check, by proof** |
 | `Core.Poly`, `Core.FiniteElement.Bar` | exact integrals of polynomials; error bounds of finite elements on a bar | **every exact solution is within `tol` of the finite element solution when `L η² / (2a) ≤ tol²`** |

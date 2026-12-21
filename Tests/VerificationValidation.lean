@@ -175,6 +175,19 @@ false lemma x − 1 ≤ 1/2 is refused. A split of the input at 0 keeps every le
   (.lemma (1, 1) true (1 / 2) [(0, 0, 1, -1)] clipT)
 #guard NeuralNet.Farkas.check (NeuralNet.Farkas.prep (clipQ 1))
   (.split (0, 0) 0 clipT clipT)
+/- `relu-float-bounds`: run in floating point, the propagated bounds are a little wider than in
+exact arithmetic, so the exact claim [−1, 2] fails and [−1.001, 2.001] passes, in binary64 and in
+binary16. Inputs up to 70000 may overflow binary16 (largest number 65504): refused whatever the
+claim. -/
+#guard !decide (Cert.ReluFloatCheck .binary64 clip [-1] [2] [3] [-1] [2])
+#guard decide (Cert.ReluFloatCheck .binary64 clip [-1] [2] [3] [-1001 / 1000] [2001 / 1000])
+#guard decide (Cert.ReluFloatCheck .binary16 clip [-1] [2] [3] [-11 / 10] [21 / 10])
+#guard !decide (Cert.ReluFloatCheck .binary16 clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
+#guard decide (Cert.ReluFloatCheck .binary32 clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
+#guard NeuralNet.Fmt.binary64.max = (2 - 2 / 2 ^ 53) * 2 ^ 1023
+#guard (Cert.verifyReluFloatJson "{\"kind\":\"relu-float-bounds\",\"format\":\"binary8\",\
+  \"layers\":[],\"inputLow\":[],\"inputHigh\":[],\"outputLow\":[],\"outputHigh\":[]}"
+  |>.toOption.isNone)
 
 /- Cardiac: the bounds of cos (π c) contain the known values cos 0 = 1, cos π = −1,
 cos (π / 2) = 0, cos (π / 3) = 1/2. -/

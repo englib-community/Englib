@@ -8,7 +8,9 @@ uses, not 1/10): the certificate is about the network as stored. A network from 
     layers = [(m.weight.tolist(), m.bias.tolist()) for m in model if isinstance(m, nn.Linear)]
 
 (ReLU between the linear layers, none after the last; normalisation of inputs and outputs must be
-folded into the first and last layers). Floating-point inference rounds: leave a margin.
+folded into the first and last layers). Floating-point inference rounds: ``relu-bounds`` is about
+exact arithmetic (leave a margin), ``relu-float-bounds`` about the network run in a binary
+floating-point format (``relu_float_bounds_certificate``).
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ __all__ = [
     "relu_bounds",
     "relu_bounds_certificate",
     "relu_eval",
+    "relu_float_bounds",
+    "relu_float_bounds_certificate",
     "relu_proof_certificate",
 ]
 
@@ -120,6 +124,112 @@ def relu_bounds_certificate(*, layers: Layers, input_low: Sequence, input_high: 
     if name is not None:
         cert["name"] = name
     return cert
+
+
+# ---------------------------------------------------------------------------------------------
+# relu-float-bounds: the network run in floating point
+# ---------------------------------------------------------------------------------------------
+
+#: Binary formats of IEEE 754-2019 (clause 3.6): precision p and greatest exponent emax.
+FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023)}
+
+
+def _fmt(name: str) -> tuple[Fraction, Fraction, Fraction]:
+    """``(u, eta, max)`` of a format, as in ``Englib.NeuralNet.Fmt.binary``."""
+    if name not in FORMATS:
+        raise ValueError(f"format {name!r}: use one of {', '.join(FORMATS)}")
+    p, emax = FORMATS[name]
+    return (Fraction(1, 2 ** p), Fraction(1, 2 ** (p + emax - 1)),
+            (2 - Fraction(2, 2 ** p)) * 2 ** emax)
+
+
+def _log2(n: int) -> int:
+    return n.bit_length() - 1 if n > 0 else 0
+
+
+def _up(x: Fraction) -> Fraction:
+    """``upQ``: ``x`` rounded up, keeping about 64 significant bits."""
+    s = 2 ** max(0, 64 + _log2(x.denominator) - _log2(abs(x.numerator)))
+    return Fraction(-((-x * s).__floor__()), s)
+
+
+def _down(x: Fraction) -> Fraction:
+    return -_up(-x)
+
+
+def _ibp_float(net, lo, hi, fmt):
+    """Interval propagation with the rounding error of each row, as ``boundsF``; ``None`` if a
+    row may overflow."""
+    u, eta, big = fmt
+    for i, (W, b) in enumerate(net):
+        nlo, nhi = [], []
+        for row, bi in zip(W, b):
+            n = min(len(row), len(lo))
+            A = sum((max(abs(w * a), abs(w * h)) for w, a, h in zip(row, lo, hi)),
+                    Fraction(0)) + abs(bi)
+            if not n * u < 1:
+                return None
+            P = _up(1 / (1 - n * u))
+            A1 = (1 + u) * A + n * eta
+            if A > big or P * (A1 + n * eta) > big:
+                return None
+            err = (P - 1) * A1 + n * P * eta + u * A + n * eta
+            dlo = sum((w * (a if w >= 0 else h) for w, a, h in zip(row, lo, hi)), Fraction(0))
+            dhi = sum((w * (h if w >= 0 else a) for w, a, h in zip(row, lo, hi)), Fraction(0))
+            nlo.append(_down(dlo + bi - err))
+            nhi.append(_up(dhi + bi + err))
+        lo, hi = nlo, nhi
+        if i < len(net) - 1:
+            lo = [max(Fraction(0), a) for a in lo]
+            hi = [max(Fraction(0), a) for a in hi]
+    return lo, hi
+
+
+def relu_float_bounds(layers: Layers, input_low: Sequence, input_high: Sequence,
+                      splits: Sequence[int] | None = None, fmt: str = "binary32"
+                      ) -> tuple[list[Fraction], list[Fraction]]:
+    """The bounds the ``relu-float-bounds`` checker computes for the network run in the format
+    ``fmt`` (``"binary16"``, ``"binary32"`` or ``"binary64"``): interval propagation widened by
+    the rounding error of each row, on each cell of the split input box."""
+    F = _fmt(fmt)
+    net = _layers(layers)
+    lo = [_exact(a) for a in input_low]
+    hi = [_exact(a) for a in input_high]
+    ks = list(splits) if splits is not None else [1] * len(lo)
+    out_lo: list[Fraction] | None = None
+    out_hi: list[Fraction] = []
+    for cl, cu in _cells(lo, hi, ks):
+        r = _ibp_float(net, cl, cu, F)
+        if r is None:
+            raise ValueError(f"on the cell from {cl} to {cu}, a value may overflow {fmt}")
+        a, b = r
+        if out_lo is None:
+            out_lo, out_hi = a, b
+        else:
+            out_lo = [min(p, q) for p, q in zip(out_lo, a)]
+            out_hi = [max(p, q) for p, q in zip(out_hi, b)]
+    assert out_lo is not None
+    return out_lo, out_hi
+
+
+def relu_float_bounds_certificate(*, layers: Layers, input_low: Sequence, input_high: Sequence,
+                                  fmt: str = "binary32", output_low: Sequence | None = None,
+                                  output_high: Sequence | None = None,
+                                  splits: Sequence[int] | None = None,
+                                  training: Sequence[Sequence] | None = None,
+                                  name: str | None = None) -> dict:
+    """A ``relu-float-bounds`` certificate: bounds on the outputs of the network run in the
+    binary format ``fmt``, rounding to nearest, with its sums in any order. Without claimed
+    bounds, those of ``relu_float_bounds`` are claimed."""
+    if output_low is None or output_high is None:
+        a, b = relu_float_bounds(layers, input_low, input_high, splits, fmt)
+        output_low = a if output_low is None else output_low
+        output_high = b if output_high is None else output_high
+    cert = relu_bounds_certificate(layers=layers, input_low=input_low, input_high=input_high,
+                                   output_low=output_low, output_high=output_high,
+                                   splits=splits, training=training, name=name)
+    return {"kind": "relu-float-bounds", "format": fmt,
+            **{k: v for k, v in cert.items() if k != "kind"}}
 
 
 # ---------------------------------------------------------------------------------------------
