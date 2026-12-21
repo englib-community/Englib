@@ -53,6 +53,22 @@ theorem near_optimal {chosen : Fin V.T → Bool} {assign : Fin V.d → Fin V.T}
   have := V.lower_le h
   linarith
 
+/-- **The tolerances on extra cost**, when claimed: every use costs at most `perUse` times the
+lightest design's parts cost above its lightest type, and all uses at most `total` times it. -/
+theorem within_tolerance {a b : ℚ} (h : V.tolerance = some (a, b)) :
+    (∀ i, V.problem.qty i * V.problem.unit (V.assign i) -
+        V.problem.qty i * V.problem.unit (V.light i) ≤ a * V.problem.partsCost V.light) ∧
+      V.problem.partsCost V.assign - V.problem.partsCost V.light ≤
+        b * V.problem.partsCost V.light :=
+  ⟨(V.tol_spec a b h).2.2.1, (V.tol_spec a b h).2.2.2⟩
+
+/-- The lightest design the tolerances refer to is the cheapest in parts: no assignment of
+allowed types costs less in parts. -/
+theorem light_le {a b : ℚ} (h : V.tolerance = some (a, b)) {assign : Fin V.d → Fin V.T}
+    (ha : ∀ i, V.problem.Allowed i (assign i)) :
+    V.problem.partsCost V.light ≤ V.problem.partsCost assign :=
+  V.problem.partsCost_light_le (V.tol_spec a b h).1 (V.tol_spec a b h).2.1 ha
+
 end VerifiedVarietyReduction
 
 end Englib.Cert

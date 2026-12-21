@@ -43,6 +43,8 @@ being kept at all.
   (weak duality, for integer choices directly).
 * `Problem.near_optimal`: a choice that costs at most `lower + ε` is within `ε` of the cheapest
   choice of at most `K` types.
+* `Problem.partsCost_light_le`: the lightest design costs no more in parts than any assignment
+  that serves every use, so `WithinTolQ` bounds the extra cost over the cheapest parts.
 
 ## Implementation notes
 
@@ -152,6 +154,15 @@ theorem near_optimal {K : ℕ} {v : Fin d → ℚ} {lam ε : ℚ} (hd : P.DualOK
     P.cost chosen assign ≤ P.cost chosen' assign' + ε := by
   have := P.lower_le_cost hd h'
   linarith
+
+/-- **The lightest design is the cheapest in parts**: with quantities not negative, every
+assignment of allowed types costs at least as much in parts as the lightest one. -/
+theorem partsCost_light_le {light : Fin d → Fin T} (hl : P.LightestQ light)
+    (hq : ∀ i, 0 ≤ P.qty i) {assign : Fin d → Fin T} (ha : ∀ i, P.Allowed i (assign i)) :
+    P.partsCost light ≤ P.partsCost assign := by
+  simp only [partsCost, sumQ_eq]
+  exact sum_le_sum fun i _ =>
+    mul_le_mul_of_nonneg_left ((hl i).2 (assign i) (ha i)) (hq i)
 
 end Problem
 

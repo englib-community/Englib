@@ -69,3 +69,33 @@ example (V : Cert.VerifiedVarietyReduction) {chosen : Fin V.T → Bool}
     {assign : Fin V.d → Fin V.T} (h : V.problem.Feasible V.K chosen assign) :
     V.cost ≤ V.problem.cost chosen assign + (V.cost - V.lower) :=
   V.near_optimal h
+
+/-! ## Tolerances on extra cost -/
+
+/-- `bolts` with one type (`10x50`) for both uses, the lightest types `light`, and the
+tolerances `perUse = pn / pd` and `total = tn / td`. -/
+def boltsTol (light : List Nat) (pn pd tn td : Nat) : String :=
+  String.ofList (bolts 1 [1] [1, 1] [20, 18] 5).toList.dropLast ++ ",\"lightest\":" ++
+  toString light ++
+  ",\"perUseTolerance\":{\"num\":" ++ toString pn ++ ",\"den\":" ++ toString pd ++ "}" ++
+  ",\"totalTolerance\":{\"num\":" ++ toString tn ++ ",\"den\":" ++ toString td ++ "}}"
+
+/- The lightest design: `a` with `10x30`, `b` with `10x50`, parts cost 10 + 8 = 18. With one type,
+`a` costs 10 more: within 100 % per use and in all (10 ≤ 18). -/
+#guard match Cert.verifyVarietyReductionJson (boltsTol [0, 1] 1 1 1 1) with
+  | .ok V => V.tolerance == some (1, 1)
+  | .error _ => false
+/- Refused: 10 is above 50 % of 18 for one use. -/
+#guard (Cert.verifyVarietyReductionJson (boltsTol [0, 1] 1 2 1 1)).toBool == false
+/- Refused: 10 is above 50 % of 18 in all. -/
+#guard (Cert.verifyVarietyReductionJson (boltsTol [0, 1] 1 1 1 2)).toBool == false
+/- Refused: `10x50` is not the lightest type of `a` (`10x30` is cheaper). -/
+#guard (Cert.verifyVarietyReductionJson (boltsTol [1, 1] 1 1 1 1)).toBool == false
+/- Refused: `8x60` may not serve `a`. -/
+#guard (Cert.verifyVarietyReductionJson (boltsTol [2, 1] 1 1 1 1)).toBool == false
+
+/-- With the tolerances, the extra cost of all uses over the lightest design is bounded. -/
+example (V : Cert.VerifiedVarietyReduction) {a b : ℚ} (h : V.tolerance = some (a, b)) :
+    V.problem.partsCost V.assign - V.problem.partsCost V.light ≤
+      b * V.problem.partsCost V.light :=
+  (V.within_tolerance h).2

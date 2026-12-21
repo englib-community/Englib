@@ -423,7 +423,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is the rate of return of a project right? [`root_irr.py`](../examples/python/root_irr.py)
 - What is the shortest route in a small network? [`route.py`](../examples/python/route.py)
 - What is the shortest plan of a small project? [`schedule.py`](../examples/python/schedule.py)
-- Can a warehouse keep 40 kinds of bolts instead of 134, at a proved cost? [`variety_reduction.py`](../examples/python/variety_reduction.py)
+- Can a warehouse keep 62 kinds of bolts instead of 134, at a proved cost? [`variety_reduction.py`](../examples/python/variety_reduction.py)
 - How many places does a waiting line need? [`waiting_line.py`](../examples/python/waiting_line.py)
 
 ## How wrong can a computer model be?

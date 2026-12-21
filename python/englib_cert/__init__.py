@@ -1445,9 +1445,12 @@ from .units import (  # noqa: F401
     unit_factor,
 )
 from .variety import (  # noqa: F401
+    PER_USE_TOLERANCE,
     PartType,
     PartUse,
+    TOTAL_TOLERANCE,
     allowed_types,
+    lightest_types,
     reduce_variety,
     variety_bound,
     variety_cost,

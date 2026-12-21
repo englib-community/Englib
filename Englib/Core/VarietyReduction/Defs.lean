@@ -106,6 +106,34 @@ instance (v : Fin d → Rat) (lam : Rat) : Decidable (P.DualOK v lam) := by
 /-- The lower bound given by the prices: `∑ v - K λ`. -/
 def lower (K : Nat) (v : Fin d → Rat) (lam : Rat) : Rat := sumQ v - K * lam
 
+/-- `light i` is a cheapest type per part that may serve use `i`. -/
+def LightestQ (light : Fin d → Fin T) : Prop :=
+  ∀ i, P.Allowed i (light i) ∧ ∀ t, P.Allowed i t → P.unit (light i) ≤ P.unit t
+
+instance (light : Fin d → Fin T) : Decidable (P.LightestQ light) := by
+  unfold LightestQ; infer_instance
+
+/-- Cost of the parts of an assignment, without the cost of keeping types. -/
+def partsCost (assign : Fin d → Fin T) : Rat := sumQ fun i => P.qty i * P.unit (assign i)
+
+/-- The tolerances on extra cost, against the parts cost `base` of the lightest design `light`:
+quantities not negative; the extra cost of every use over its lightest type at most `perUse`
+times `base`; and the extra cost of all uses at most `total` times `base`. -/
+def TolAtQ (base : Rat) (light assign : Fin d → Fin T) (perUse total : Rat) : Prop :=
+  (∀ i, 0 ≤ P.qty i) ∧
+    (∀ i, P.qty i * P.unit (assign i) - P.qty i * P.unit (light i) ≤ perUse * base) ∧
+    P.partsCost assign - base ≤ total * base
+
+instance (base : Rat) (light assign : Fin d → Fin T) (perUse total : Rat) :
+    Decidable (P.TolAtQ base light assign perUse total) := by
+  unfold TolAtQ; infer_instance
+
+/-- **The tolerances on extra cost** of an assignment over the lightest design `light`: each
+use at most `perUse`, all uses together at most `total`, as shares of the lightest design's parts
+cost (rare uses may take a clearly stronger type, but never cost much in all). -/
+def WithinTolQ (light assign : Fin d → Fin T) (perUse total : Rat) : Prop :=
+  P.TolAtQ (P.partsCost light) light assign perUse total
+
 end Problem
 
 end VarietyReduction

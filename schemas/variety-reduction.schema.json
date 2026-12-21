@@ -137,6 +137,22 @@
     },
     "typePrice": {
       "$ref": "common.schema.json#/$defs/rat"
+    },
+    "lightest": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Index of a cheapest type per part of every use (with the tolerances)."
+    },
+    "perUseTolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest extra cost of one use over its lightest type, as a share of the lightest design's parts cost."
+    },
+    "totalTolerance": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Largest extra cost of all uses, as a share of the lightest design's parts cost."
     }
   }
 }

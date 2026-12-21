@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Can a warehouse keep 40 kinds of bolts instead of 134, at a proved cost?
+"""Can a warehouse keep 62 kinds of bolts instead of 134, at a proved cost?
 
-From the cheapest bolt for every use to at most 40 kinds, with a proved bound on how much
-cheaper any choice of 40 kinds could be. All data are invented (sizes, loads, prices, and the cost of keeping a kind).
+From the cheapest bolt for every use to at most 62 kinds, with a proved bound on how much
+cheaper any choice of 62 kinds could be, and the extra cost of the parts within tolerances:
+each use at most 1 % of the parts cost of the cheapest design above its own cheapest bolt (a
+rare use may take a clearly stronger bolt), all uses together at most 3 % (the defaults of
+``reduce_variety``, a project choice). Without the tolerances, 40 kinds would do, but with
+about 9 % more spent on parts. All data are invented (sizes, loads, prices, and the cost of
+keeping a kind).
 
 A bolt may serve a use if its diameter is the one of the hole, its length is at least the grip
 plus the nut and at most 15 mm more, and its proof load is at least the use's design load.
@@ -63,7 +68,7 @@ def main() -> int:
     free = [min(a, key=lambda t: types[t].unit_cost) for a in allowed]
     print(f"cheapest bolt for every use: {len(set(free))} kinds, "
           f"cost {float(variety_cost(types, need, set(free), free)):.0f}")
-    K = 40
+    K = 62
     chosen, assign = reduce_variety(types, need, RULES, K)
     bound = variety_bound(types, need, RULES, K)
     cost = variety_cost(types, need, chosen, assign)
@@ -76,11 +81,13 @@ def main() -> int:
     i, t = next((i, t) for i, u in enumerate(need) for t in chosen
                 if types[t].values[0] == u.need[0] and types[t].values[1] < u.need[1])
     short["assign"][i] = t
+    loose = reduce_variety(types, need, RULES, 40, tolerance=None)  # 40 kinds, 9 % extra
+    over = variety_reduction_certificate(PROPERTIES, types, need, RULES, 40, *loose)
     greedy = copy.deepcopy(good)
-    greedy["typePrice"] = {"num": 0, "den": 1}
+    greedy["prices"][0] = {"num": 10**6, "den": 1}  # a use priced far above any bolt
     GOOD = {"variety_reduction_bolts": good}
     BAD = {"variety_reduction_too_many": fewer, "variety_reduction_short_bolt": short,
-           "variety_reduction_bad_prices": greedy}
+           "variety_reduction_bad_prices": greedy, "variety_reduction_over_tolerance": over}
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True
