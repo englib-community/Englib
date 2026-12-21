@@ -1,0 +1,83 @@
+{
+ "kind": "failure-tolerance",
+ "of": "links",
+ "parts": [
+  "substation",
+  "A",
+  "B",
+  "C",
+  "D",
+  "switchboard",
+  "hospital"
+ ],
+ "links": [
+  [
+   "substation",
+   "A"
+  ],
+  [
+   "substation",
+   "B"
+  ],
+  [
+   "substation",
+   "C"
+  ],
+  [
+   "A",
+   "B"
+  ],
+  [
+   "A",
+   "D"
+  ],
+  [
+   "B",
+   "D"
+  ],
+  [
+   "C",
+   "switchboard"
+  ],
+  [
+   "D",
+   "hospital"
+  ],
+  [
+   "D",
+   "hospital"
+  ],
+  [
+   "switchboard",
+   "hospital"
+  ]
+ ],
+ "source": "substation",
+ "target": "hospital",
+ "failures": 2,
+ "routes": [
+  [
+   "substation",
+   "C",
+   "switchboard",
+   "hospital"
+  ],
+  [
+   "substation",
+   "B",
+   "D",
+   "hospital"
+  ],
+  [
+   "substation",
+   "A",
+   "D",
+   "hospital"
+  ]
+ ],
+ "cut": [
+  0,
+  1,
+  2
+ ]
+}

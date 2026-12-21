@@ -167,6 +167,7 @@ kind                                   producers
 ``escape-speed``                       ``escape_speed_certificate``
 ``ev-range``                           ``ev_range_certificate``
 ``expected-loss``                      ``expected_loss_certificate``
+``failure-tolerance``                  ``failure_tolerance_certificate``
 ``far-field``                          ``far_field_certificate``
 ``fatigue``                            ``fatigue_certificate``
 ``fault-spread``                       ``fault_spread_certificate``
@@ -962,6 +963,10 @@ from .factory_checks import (  # noqa: F401
     casting_riser_certificate,
     equipment_effectiveness_certificate,
     order_cost_certificate,
+)
+from .failure_tolerance import (  # noqa: F401
+    failure_tolerance,
+    failure_tolerance_certificate,
 )
 from .farm_checks import (  # noqa: F401
     chute_slide_certificate,

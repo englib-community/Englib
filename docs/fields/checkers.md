@@ -772,6 +772,8 @@
 | `Cert.Practice.EndOfLife` | [`"end-of-life"`](../kinds/end-of-life.md) |
 | `Cert.Practice.FMEA.Meaning` | FMEA certificates: what a verified one means |
 | `Cert.Practice.FMEA` | [`"fmea"`](../kinds/fmea.md) |
+| `Cert.Practice.FailureTolerance.Meaning` | Networks that survive k failures: what a verified certificate means |
+| `Cert.Practice.FailureTolerance` | [`"failure-tolerance"`](../kinds/failure-tolerance.md) |
 | `Cert.Practice.FaultSpread.Meaning` | Fault-spread certificates: what a verified one means |
 | `Cert.Practice.FaultSpread` | [`"fault-spread"`](../kinds/fault-spread.md) |
 | `Cert.Practice.Margin.Meaning` | Capacity certificates: what a verified one means |

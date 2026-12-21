@@ -332,12 +332,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - **ductile before brittle** (done for plane frames: `frame-ductile`, `Civil.Frame.Ductile`:
     shear after bending, strong columns and weak beams); next: joints and connections, and
     the bending strength of columns reduced by their axial force;
-  - **k failures of a network** (generic): a link or part network that survives any `k`
-    failures, proved by `k + 1` disjoint routes (Menger's theorem), checkable route by route.
-    For performance rather than connection (the share of the demand still served after any `k`
-    failures), one certificate per maximal failure set, with the search over sets of the
-    `sparse-model` checker (losing fewer parts is never worse when the performance is
-    monotone);
+  - **k failures of a network** (done for connection: `failure-tolerance`,
+    `Practice.FailureTolerance`, routes sharing no link or part and a cut); next: performance
+    rather than connection (the share of the demand still served after any `k` failures), one
+    certificate per maximal failure set, with the search over sets of the `sparse-model`
+    checker (losing fewer parts is never worse when the performance is monotone);
   - **cascades in power grids**: N-k contingencies, and the cascade after an outage (lines over
     their limit trip in turn, each step an exact DC flow) shown to stop with bounded load shed;
     protection settings and islanding as data;

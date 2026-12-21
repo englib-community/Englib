@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 432 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 433 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -330,6 +330,7 @@ The 432 kinds, by the field of the module that checks them. Each page gives the 
 | `"capacity"` | every item carries its demand | [Capacity certificates](kinds/capacity.md) |
 | `"derating"` | every part stays within its derated rating; parts no longer made are flagged | [Derating certificates](kinds/derating.md) |
 | `"end-of-life"` | enough of a product's mass is reused or recycled | [End-of-life certificates](kinds/end-of-life.md) |
+| `"failure-tolerance"` | a network keeps a source and a target connected after any `failures` failed links (or parts) | [Failure tolerance (k failures of a network) certificates](kinds/failure-tolerance.md) |
 | `"fault-spread"` | no fault can reach a hazard, given what affects what and the barriers | [Fault-spread certificates](kinds/fault-spread.md) |
 | `"fmea"` | a table of failure modes is complete and every serious mode has an action | [FMEA certificates](kinds/fmea.md) |
 | `"mix-ups"` | no part fits another's place, none goes in the wrong way round | [Mix-up certificates](kinds/mix-ups.md) |

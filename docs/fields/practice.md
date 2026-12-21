@@ -15,6 +15,7 @@
 | `Practice.EndOfLife` | end of life: how much of a product is reused or recycled | **the share that counts meets the target** |
 | `Practice.Estimate` | three-point (PERT) estimate | **the PERT mean lies between the optimistic and pessimistic values, and adds over tasks** |
 | `Practice.FMEA` | failure modes and effects | **every part has a mode; every serious mode has an action that brings its risk below the level** |
+| `Practice.FailureTolerance` | networks that keep a source and a user connected when parts fail | **any `k` failures leave a route** (from `k + 1` disjoint routes); **a cut of `c` elements separates them** |
 | `Practice.FaultSpread` | faults that spread, and the barriers that stop them | **a closed set with no hazard: no fault reaches a hazard** |
 | `Practice.Grading` | weighted marks | **the weighted mean lies between the lowest and the highest mark** |
 | `Practice.Margin` | factor of safety and margin | **margin ≥ 0 exactly when the demand is within the capacity**; partial factors multiply |

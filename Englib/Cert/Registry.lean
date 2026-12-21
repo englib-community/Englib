@@ -390,6 +390,7 @@ public import Englib.Cert.Practice.Contingency
 public import Englib.Cert.Practice.Derating
 public import Englib.Cert.Practice.EndOfLife
 public import Englib.Cert.Practice.FMEA
+public import Englib.Cert.Practice.FailureTolerance
 public import Englib.Cert.Practice.FaultSpread
 public import Englib.Cert.Practice.Margin
 public import Englib.Cert.Practice.MixUps
@@ -818,6 +819,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.PracticeDerating.kinds,
   Englib.Cert.Kinds.PracticeEndOfLife.kinds,
   Englib.Cert.Kinds.PracticeFMEA.kinds,
+  Englib.Cert.Kinds.PracticeFailureTolerance.kinds,
   Englib.Cert.Kinds.PracticeFaultSpread.kinds,
   Englib.Cert.Kinds.PracticeMargin.kinds,
   Englib.Cert.Kinds.PracticeMixUps.kinds,

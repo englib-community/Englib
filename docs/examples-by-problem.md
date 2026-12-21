@@ -161,6 +161,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is this one-line diagram sound? [`circuit_topology_building.py`](../examples/python/circuit_topology_building.py)
 - Do the power flows of a transmission grid stay within the line limits? [`dc_power_flow.py`](../examples/python/dc_power_flow.py)
 - Power flow: a load fed by one line from a strong grid. What are the voltage and its angle at the load, for every load in its range? [`equations_power_flow.py`](../examples/python/equations_power_flow.py)
+- How many cable or substation failures can a hospital's power supply survive? [`failure_tolerance.py`](../examples/python/failure_tolerance.py)
 - Does a resistor ladder stay within its current ratings? [`potential_network.py`](../examples/python/potential_network.py)
 - How efficient is my transformer, how much power does my hydro plant give? [`power_checks.py`](../examples/python/power_checks.py)
 - Does a grid have exactly one operating point near my power-flow solution, for every [`power_flow.py`](../examples/python/power_flow.py)

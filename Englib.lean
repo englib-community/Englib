@@ -883,6 +883,8 @@ public import Englib.Cert.Practice.EndOfLife
 public import Englib.Cert.Practice.EndOfLife.Meaning
 public import Englib.Cert.Practice.FMEA
 public import Englib.Cert.Practice.FMEA.Meaning
+public import Englib.Cert.Practice.FailureTolerance
+public import Englib.Cert.Practice.FailureTolerance.Meaning
 public import Englib.Cert.Practice.FaultSpread
 public import Englib.Cert.Practice.FaultSpread.Meaning
 public import Englib.Cert.Practice.Margin
@@ -1743,6 +1745,8 @@ public import Englib.Practice.EndOfLife.Defs
 public import Englib.Practice.Estimate
 public import Englib.Practice.FMEA
 public import Englib.Practice.FMEA.Defs
+public import Englib.Practice.FailureTolerance
+public import Englib.Practice.FailureTolerance.Defs
 public import Englib.Practice.FaultSpread
 public import Englib.Practice.FaultSpread.Defs
 public import Englib.Practice.Grading

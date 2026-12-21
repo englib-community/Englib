@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/failure-tolerance.schema.json",
+  "title": "Englib failure-tolerance certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "of",
+    "parts",
+    "links",
+    "source",
+    "target",
+    "failures",
+    "routes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "failure-tolerance"
+    },
+    "of": {
+      "enum": [
+        "links",
+        "parts"
+      ],
+      "description": "What fails: links or parts (other than the source and target)."
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "The parts, each named once."
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "Links between two parts; they work both ways."
+    },
+    "source": {
+      "type": "string",
+      "description": "Where the routes start."
+    },
+    "target": {
+      "type": "string",
+      "description": "Where they must arrive."
+    },
+    "failures": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many failures the network survives."
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "Routes from the source to the target, as part names, sharing no link (no part between the ends)."
+    },
+    "cut": {
+      "type": "array",
+      "items": {
+        "type": [
+          "integer",
+          "string"
+        ]
+      },
+      "description": "Link indices (of links) or part names (of parts) whose loss separates the target from the source."
+    }
+  }
+}

@@ -167,6 +167,7 @@
         "escape-speed",
         "ev-range",
         "expected-loss",
+        "failure-tolerance",
         "far-field",
         "fatigue",
         "fault-spread",
@@ -2841,6 +2842,21 @@
       },
       "then": {
         "$ref": "expected-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "failure-tolerance"
+          }
+        }
+      },
+      "then": {
+        "$ref": "failure-tolerance.schema.json"
       }
     },
     {

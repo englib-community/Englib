@@ -28,6 +28,7 @@ Each module's docstring says what it proves and what it does not; the generated
 | Does every combination of loads stay below a limit? | `Core.Structure.Envelope` | `combinations` (`Structure/Combinations`) |
 | What load makes a ductile structure collapse? | `Core.Structure.LimitAnalysis` | `plastic-collapse` (`Structure/PlasticCollapse`) |
 | Does a frame stand when a member is lost; does it yield before it breaks? | `Civil.Frame.Plastic`, `Civil.Frame.Ductile` | `frame-removal`, `frame-ductile` (`Civil/Frame/Robust`) |
+| Does a network survive any k failed links or parts? | `Practice.FailureTolerance` | `failure-tolerance` (`Practice/FailureTolerance`) |
 | Do flows balance at every node of a network? | `Core.FlowNetwork`, `Core.FlowNetwork.Balance` | `flow-network-balance` (`FlowNetwork/Balance`) |
 | Is the probability of a failure below a limit? | `Core.Reliability`, `Core.Reliability.*` | `fault-tree` (`Reliability/FaultTree`) |
 | Does a design satisfy every check of a cited rule? | `Core.Compliance`, `Core.Country` | `design-code` (`DesignCode`) |
