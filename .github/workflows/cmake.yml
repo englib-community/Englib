@@ -144,10 +144,10 @@ jobs:
           [ -z "$CHECKER_RUN" ] || offline=("-DENGLIB_ARCHIVES=$tmp/archives")
           unset ENGLIB_HOME ENGLIB_CHECK ENGLIB_IMAGE
           cmake -S "$t" -B "$t/build" "${offline[@]}"
-          cmake --build "$t/build"
+          cmake --build "$t/build" --config Release   # Visual Studio builds several types
           # Without englib-check on the PATH: the helpers must find the package's checker.
           ! command -v englib-check
-          ctest --test-dir "$t/build" --output-on-failure
+          ctest --test-dir "$t/build" -C Release --output-on-failure
 
   fpm:
     name: fpm package (git dependency of this commit)
