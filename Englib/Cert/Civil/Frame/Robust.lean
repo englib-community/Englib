@@ -162,7 +162,9 @@ def verifyRemovalScenario (c : FrameRemovalLit) (k : Nat) (sc : RemovalScenarioL
       shear := b.shear, bending := b.bending, bound := f.bound }
   let V ← (verifyFrameAt ⟨"frame", c.coords, sc.loads, sc.reactions, c.supports, members⟩ 1)
     |>.mapError fun e => s!"{w}: {e}"
-  let removed : Fin V.m → Bool := fun j => sc.removed.contains j.val
+  let mut rm : Array Bool := Array.replicate m false
+  for j in sc.removed do rm := rm.set! j true
+  let removed : Fin V.m → Bool := fun j => rm.getD j.val false
   if h : ∀ j, removed j = true →
       V.state.fx j = 0 ∧ V.state.fy j = 0 ∧ V.state.ms j = 0 ∧ V.state.me j = 0 then
     pure ⟨sc.name, V, removed, h⟩
@@ -223,7 +225,7 @@ structure VerifiedFrameDuctile where
   /-- Overstrength factor. -/
   γ : Rat
   /-- Joints: node, columns, beams, ratio. -/
-  joints : List (Fin n × List (Fin m) × List (Fin m) × Rat)
+  joints : Array (Fin n × List (Fin m) × List (Fin m) × Rat)
   /-- **Proof** that the overstrength factor is not negative. -/
   nonneg : 0 ≤ γ
   /-- **Proof** of the shear check of every member. -/
@@ -258,20 +260,27 @@ def verifyFrameDuctile (c : FrameDuctileLit) : Except String VerifiedFrameDuctil
       let idx (w : String) (a : Array Nat) : Except String (List (Fin m)) :=
         a.toList.mapM fun j => if h : j < m then pure ⟨j, h⟩ else
           throw s!"{w}: member {j} out of range ({m} members)"
-      let mut js : List (Fin n × List (Fin m) × List (Fin m) × Rat) := []
+      let mut js : Array (Fin n × List (Fin m) × List (Fin m) × Rat) := #[]
+      -- the joint at each node (`c.joints.size` where there is none)
+      let mut jointAt : Array Nat := Array.replicate n c.joints.size
       for J in c.joints, k in [0:c.joints.size] do
         checkVector s!"joints[{k}].ratio" #[J.ratio] 1
         if h : J.node < n then
-          js := js ++ [(⟨J.node, h⟩, ← idx s!"joints[{k}]" J.columns,
-            ← idx s!"joints[{k}]" J.beams, J.ratio.toRat)]
+          if jointAt.getD J.node 0 < c.joints.size then
+            throw s!"joints[{k}]: node {J.node} has another joint"
+          js := js.push (⟨J.node, h⟩, ← idx s!"joints[{k}]" J.columns,
+            ← idx s!"joints[{k}]" J.beams, J.ratio.toRat)
+          jointAt := jointAt.set! J.node k
         else throw s!"joints[{k}]: node {J.node} out of range ({n} nodes)"
+      let jointOf : Fin n → Nat := fun i => jointAt.getD i 0
       if hs : ∀ j, F.ShearFirstQ cap γ j then
-        if hj : ∀ J ∈ js, F.JointOKQ cap J.1 J.2.1 J.2.2.1 J.2.2.2 then
-          pure ⟨n, m, F, cap, γ, js, hg, hs, hj⟩
+        if hj : (∀ J ∈ js, F.JointLocalQ cap J.1 J.2.1 J.2.2.1 J.2.2.2) ∧
+            F.JointsComplete js jointOf then
+          pure ⟨n, m, F, cap, γ, js, hg, hs, F.jointOK_of hj.1 hj.2⟩
         else
-          for J in js, k in [0:js.length] do
+          for J in js, k in [0:js.size] do
             let (i, cols, beams, ρ) := J
-            unless decide (F.JointOKQ cap i cols beams ρ) do
+            unless decide (F.JointLocalQ cap i cols beams ρ) do
               let w := s!"joints[{k}] (node {i.val})"
               unless decide (0 < ρ) do throw s!"{w}: the ratio must be positive"
               let sc := (cols.map cap.bending).sum
@@ -280,9 +289,15 @@ def verifyFrameDuctile (c : FrameDuctileLit) : Except String VerifiedFrameDuctil
                 throw s!"{w}: the columns' bending strengths add up to {showShort sc}, below \
                   {showShort ρ} × the beams' {showShort sb} = {showShort (ρ * sb)}: the columns \
                   may yield before the beams"
-              throw s!"{w}: the columns and beams listed must be the members at the node, each \
-                listed once"
-          throw "joints: a joint fails"
+              throw s!"{w}: the columns and beams listed must be members at the node, each listed \
+                once"
+          for j in List.finRange m do
+            for i in [F.start j, F.stop j] do
+              if let some (i', cols, beams, _) := js[jointOf i]? then
+                if i' = i && !(cols.contains j || beams.contains j) then
+                  throw s!"joints[{jointOf i}] (node {i.val}): members[{j.val}] is at the node \
+                    but is listed neither as a column nor as a beam"
+          throw "joints: a member at a joint is not listed there"
       else
         for j in List.finRange m do
           unless decide (F.ShearFirstQ cap γ j) do
@@ -331,7 +346,7 @@ def checkFrameDuctile : KindCheck := .simple fun contents => do
   let V ← verifyFrameDuctileJson contents
   pure ("ductile",
     s!"  (every one of {V.m} members yields in bending before its shear strength is reached, \
-      with overstrength {showShort V.γ}; {V.joints.length} joints with stronger columns; ",
+      with overstrength {showShort V.γ}; {V.joints.size} joints with stronger columns; ",
     ["the overstrength factor and the column-to-beam ratio from a cited code or tests",
       "real strengths within the overstrength of the nominal ones",
       "joints and connections, and axial force reducing the columns' bending strength"])

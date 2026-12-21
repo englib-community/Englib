@@ -48,9 +48,47 @@ def JointOKQ (c : Capacity m) (i : Fin n) (cols beams : List (Fin m)) (ρ : Rat)
     (∀ j, F.start j = i ∨ F.stop j = i → j ∈ cols ∨ j ∈ beams) ∧
     ρ * (beams.map c.bending).sum ≤ (cols.map c.bending).sum
 
+/-- The conditions of `JointOKQ` that concern the joint's own lists: all but "every member at
+the node is listed", which `JointsComplete` checks for all joints at once. -/
+def JointLocalQ (c : Capacity m) (i : Fin n) (cols beams : List (Fin m)) (ρ : Rat) : Prop :=
+  0 < ρ ∧ cols.Nodup ∧ beams.Nodup ∧ (∀ j ∈ cols, j ∉ beams) ∧
+    (∀ j ∈ cols ++ beams, F.start j = i ∨ F.stop j = i) ∧
+    ρ * (beams.map c.bending).sum ≤ (cols.map c.bending).sum
+
+/-- Decided over the joint's lists (not by going through every member of the frame). -/
 instance (c : Capacity m) (i : Fin n) (cols beams : List (Fin m)) (ρ : Rat) :
-    Decidable (F.JointOKQ c i cols beams ρ) := by
-  unfold JointOKQ; infer_instance
+    Decidable (F.JointLocalQ c i cols beams ρ) := by
+  unfold JointLocalQ
+  exact @instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance
+    (@instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ (List.decidableBAll _ cols)
+      (@instDecidableAnd _ _ (List.decidableBAll _ (cols ++ beams)) inferInstance))))
+
+/-- Every member at a listed joint is listed there, checked member by member: `jointOf i` is the
+index of the joint at node `i` (any number for the other nodes), and each member is looked up
+at the joints of its two ends, so the check is linear in the size of the frame. -/
+def JointsComplete (js : Array (Fin n × List (Fin m) × List (Fin m) × Rat))
+    (jointOf : Fin n → Nat) : Prop :=
+  (∀ k ∈ List.range js.size, ∀ J ∈ js[k]?, jointOf J.1 = k) ∧
+    ∀ j, (∀ J ∈ js[jointOf (F.start j)]?, J.1 = F.start j → j ∈ J.2.1 ∨ j ∈ J.2.2.1) ∧
+      (∀ J ∈ js[jointOf (F.stop j)]?, J.1 = F.stop j → j ∈ J.2.1 ∨ j ∈ J.2.2.1)
+
+instance (js : Array (Fin n × List (Fin m) × List (Fin m) × Rat)) (jointOf : Fin n → Nat) :
+    Decidable (F.JointsComplete js jointOf) := by
+  unfold JointsComplete; infer_instance
+
+/-- The two checks give `JointOKQ` at every joint. -/
+theorem jointOK_of {c : Capacity m} {js : Array (Fin n × List (Fin m) × List (Fin m) × Rat)}
+    {jointOf : Fin n → Nat} (hl : ∀ J ∈ js, F.JointLocalQ c J.1 J.2.1 J.2.2.1 J.2.2.2)
+    (hc : F.JointsComplete js jointOf) : ∀ J ∈ js, F.JointOKQ c J.1 J.2.1 J.2.2.1 J.2.2.2 := by
+  intro J hJ
+  obtain ⟨k, hk, e⟩ := Array.mem_iff_getElem.1 hJ
+  have hget : js[k]? = some J := by rw [Array.getElem?_eq_getElem hk, e]
+  have hat : jointOf J.1 = k := hc.1 k (List.mem_range.2 hk) J hget
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hl J hJ
+  refine ⟨h1, h2, h3, h4, h5, fun j hj => ?_, h6⟩
+  rcases hj with hj | hj
+  · exact (hc.2 j).1 J (by rw [hj, hat]; exact hget) hj.symm
+  · exact (hc.2 j).2 J (by rw [hj, hat]; exact hget) hj.symm
 
 end Frame
 
