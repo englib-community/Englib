@@ -367,6 +367,7 @@ kind                                   producers
 ``space-frame``                        ``space_frame_certificate``
 ``spanner-swing``                      ``spanner_swing_certificate``
 ``spares``                             ``spares_certificate``
+``sparse-model``                       ``sparse_model_certificate``
 ``sparse-system``                      ``sparse_system_certificate``
 ``specific-surface``                   ``specific_surface_certificate``
 ``speedometer-error``                  ``speedometer_error_certificate``
@@ -1382,6 +1383,12 @@ from .sparse import (  # noqa: F401
     nested_dissection,
     solve_spd,
     sparse_system_certificate,
+)
+from .sparse_model import (  # noqa: F401
+    exclusion,
+    monomials,
+    sparse_model_certificate,
+    stlsq,
 )
 from .spice import (  # noqa: F401
     spice_circuit_certificate,

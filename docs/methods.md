@@ -19,6 +19,7 @@ Each module's docstring says what it proves and what it does not; the generated
 | Is a solver's answer to `K u = f` within a proved distance of the exact one? | `Core.Linear.VerifiedSolve`; large sparse symmetric `K`: `Core.Linear.SparseSolve`, `Core.Linear.SparseCheck` | `linear-system` (`Linear/System`), `sparse-system` (`Linear/SparseSystem`), `potential-network` (`Linear/PotentialNetwork`) |
 | Is a plan the cheapest, within a gap? | `Core.Linear.Program` | `lp-optimal` (`Linear/Program`) |
 | Can fewer part types (bolts, profiles, bar sizes) serve every use, at a proved cost? | `Core.VarietyReduction` | `variety-reduction` (`VarietyReduction`) |
+| Does a model with few terms fit the data, and is none with fewer terms good enough? | `Core.SparseModel` | `sparse-model` (`SparseModel`) |
 | Does every true solution of `x' = F(t, x, p)` stay near a solver's path? | `Core.ODE` and `Core.ODE.*` | `trajectory` (`ODE/Trajectory`) |
 | Is a linear or polynomial system stable, with a bound on every state? | `Core.QuadForm`, `Core.Dynamics.Lyapunov.*`, `Core.Poly.Multi` | `dlti-lyapunov`, `ctlti-lyapunov`, `sos-lyapunov`, `sos-region` (`Dynamics/Lyapunov*`) |
 | Can the inputs reach every state, can the sensors see it? | `Core.Dynamics.Controllability` | `controllability` (`Dynamics/Controllability`) |

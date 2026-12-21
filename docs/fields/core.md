@@ -84,6 +84,7 @@
 | `Core.Reliability.Redundancy` | redundancy, single failure | `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n` |
 | `Core.Reliability.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
+| `Core.SparseModel` | sparse models fitted to data from a library of candidate terms | **no model using only excluded terms fits** (Farkas); **irreducible** and **sparsest** models, checked exactly |
 | `Core.StateMachine` | state machines with integer variables, interval guards and affine assignments | **determinism, freedom from deadlock and reachability of every state**, each from a certificate checked in linear time |
 | `Core.Structure.Energy` | energy of linear structures | **Maxwell–Betti**, **minimum potential energy**, Clapeyron |
 | `Core.Structure.Envelope` | load combinations with factor ranges; superposition | **every combination gives at most `worst`**, and one reaches it |

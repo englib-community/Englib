@@ -367,6 +367,7 @@
         "space-frame",
         "spanner-swing",
         "spares",
+        "sparse-model",
         "sparse-system",
         "specific-surface",
         "speedometer-error",
@@ -5838,6 +5839,21 @@
       },
       "then": {
         "$ref": "spares.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "sparse-model"
+          }
+        }
+      },
+      "then": {
+        "$ref": "sparse-model.schema.json"
       }
     },
     {

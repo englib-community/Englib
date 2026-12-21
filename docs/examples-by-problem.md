@@ -281,6 +281,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Does a stirred tank reactor reach its conversion for every rate and residence time? [`robust_reactor.py`](../examples/python/robust_reactor.py)
 - Does a sterilisation reach 12 log reductions for every temperature? [`robust_sterilize.py`](../examples/python/robust_sterilize.py)
 - Does a batch make enough product for every yield? [`robust_yield.py`](../examples/python/robust_yield.py)
+- Which terms does a reaction rate need, and is there a simpler law that fits the data? [`sparse_model.py`](../examples/python/sparse_model.py)
 - Are twelve decimal reductions enough? [`sterilization.py`](../examples/python/sterilization.py)
 
 ## Biotechnology and health

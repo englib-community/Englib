@@ -329,6 +329,8 @@
 | `Cert.Core.ODE.Trajectory` | [`"trajectory"`](../kinds/trajectory.md) |
 | `Cert.Core.Reliability.FaultTree.Meaning` | FaultTree: what a verified one means |
 | `Cert.Core.Reliability.FaultTree` | [`"fault-tree"`](../kinds/fault-tree.md) |
+| `Cert.Core.SparseModel.Meaning` | Sparse model certificates: what a verified one means |
+| `Cert.Core.SparseModel` | [`"sparse-model"`](../kinds/sparse-model.md) |
 | `Cert.Core.StateMachine.Meaning` | State machines: what a verified certificate means |
 | `Cert.Core.StateMachine` | [`"state-machine"`](../kinds/state-machine.md) |
 | `Cert.Core.Structure.Buckling.Meaning` | Buckling certificates: what a verified one means |

@@ -300,13 +300,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   duality of the linear relaxation). Next: substitution rules given as a table (who may replace
   whom) as well as by comparing properties; a cost that falls with the quantity ordered;
   examples with real catalogs once their data are cited (`Core.Catalog`).
-- **Sparse models from data** (the question SINDy asks): given data, a library of candidate
-  terms and a tolerance, certify that a model with few terms fits every data point within the
-  tolerance (exact residuals), and that no term can be dropped: for each term, a Farkas
-  certificate that the model without it cannot fit (linear in the number of terms). That a
-  model is the sparsest of all needs one such certificate per smaller set of terms, so only
-  for small libraries. The claim is about the data and the library given, never about the
-  physics.
+- **Sparse models from data** (done: `Core.SparseModel`, kind `sparse-model`: fit, irreducible,
+  sparsest of a library of monomials, with Farkas certificates). Next: other library terms
+  computed exactly by the checker (rational functions; bounds for `exp` and `sin` through
+  `Core.Elementary`), several measured outputs at once (systems of equations), and a validity
+  range for the model taken from the data (`Core.Validity`).
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

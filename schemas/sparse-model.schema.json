@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/sparse-model.schema.json",
+  "title": "Englib sparse model certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "variables",
+    "terms",
+    "data",
+    "measured",
+    "tolerance",
+    "coefficients",
+    "excluded",
+    "claim"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "sparse-model"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "powers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "powers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "minItems": 1
+    },
+    "measured": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 1
+    },
+    "tolerance": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "coefficients": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 1
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "terms",
+          "weights"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "point",
+                "weight"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "point": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "weight": {
+                  "$ref": "common.schema.json#/$defs/rat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "claim": {
+      "enum": [
+        "fits",
+        "irreducible",
+        "sparsest"
+      ]
+    }
+  }
+}

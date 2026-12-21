@@ -440,6 +440,8 @@ public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.FaultTree.Meaning
+public import Englib.Cert.Core.SparseModel
+public import Englib.Cert.Core.SparseModel.Meaning
 public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.StateMachine.Meaning
 public import Englib.Cert.Core.Structure.Buckling
@@ -1266,6 +1268,8 @@ public import Englib.Core.Reliability.SinglePoint
 public import Englib.Core.Reliability.SinglePoint.Defs
 public import Englib.Core.Saturation
 public import Englib.Core.Saturation.Defs
+public import Englib.Core.SparseModel
+public import Englib.Core.SparseModel.Defs
 public import Englib.Core.StateMachine
 public import Englib.Core.StateMachine.Defs
 public import Englib.Core.Structure.Energy
