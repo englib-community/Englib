@@ -48,6 +48,37 @@ namespace Englib.Cert
 
 open Englib.NeuralNet
 
+/-- Raw (untrusted) `relu-float-bounds` certificate: a `relu-bounds` certificate with a
+format. -/
+structure ReluFloatLit where
+  /-- Must be `"relu-float-bounds"`. -/
+  kind : String
+  /-- The format: `"binary16"`, `"binary32"` or `"binary64"`. -/
+  format : String
+  /-- The layers, input first; ReLU between layers, none after the last. -/
+  layers : Array NetLayerLit
+  /-- Lower ends of the input box. -/
+  inputLow : Array RatLit
+  /-- Upper ends of the input box. -/
+  inputHigh : Array RatLit
+  /-- Number of equal parts along each input (default 1). -/
+  splits : Option (Array Nat) := none
+  /-- Claimed lower bounds of the outputs. -/
+  outputLow : Array RatLit
+  /-- Claimed upper bounds of the outputs. -/
+  outputHigh : Array RatLit
+  /-- Training inputs: if given, the input box must lie within their range. -/
+  training : Option (Array (Array RatLit)) := none
+  /-- Name of the network (for the report). -/
+  name : Option String := none
+  deriving FromJson, ToJson, Repr
+
+/-- The `relu-bounds` fields of a certificate. -/
+def ReluFloatLit.toBounds (c : ReluFloatLit) : ReluBoundsLit :=
+  { kind := c.kind, layers := c.layers, inputLow := c.inputLow, inputHigh := c.inputHigh,
+    splits := c.splits, outputLow := c.outputLow, outputHigh := c.outputHigh,
+    training := c.training, name := c.name }
+
 /-- The check: one positive split per input, and on every cell, every row meets its conditions
 and the propagated box lies inside the claimed one. -/
 def ReluFloatCheck (F : Fmt) (net : List Layer) (l u : List Rat) (ks : List Nat)
@@ -97,9 +128,10 @@ def reluFloatWhy (F : Fmt) (net : List Layer) (c : List Rat × List Rat) (A B : 
             included, is above the claimed {showShort bhi}; a finer split (splits) may \
             tighten it"
 
-/-- Validate a raw `relu-float-bounds` certificate, with its format named `fmt`. -/
-def verifyReluFloat (cert : ReluBoundsLit) (fmt : String) :
-    Except String VerifiedReluFloat := do
+/-- Validate a raw `relu-float-bounds` certificate. -/
+def verifyReluFloat (c : ReluFloatLit) : Except String VerifiedReluFloat := do
+  let cert := c.toBounds
+  let fmt := c.format
   unless cert.kind = "relu-float-bounds" do
     throw s!"kind: expected \"relu-float-bounds\", got \"{cert.kind}\""
   let some F := Fmt.ofName fmt
@@ -114,9 +146,8 @@ def verifyReluFloat (cert : ReluBoundsLit) (fmt : String) :
 /-- Parse a JSON string and `verifyReluFloat` it. -/
 def verifyReluFloatJson (s : String) : Except String VerifiedReluFloat := do
   let j ← Json.parse s
-  let cert ← fromJson? (α := ReluBoundsLit) j
-  let fmt ← j.getObjValAs? String "format"
-  verifyReluFloat cert fmt
+  let cert ← fromJson? (α := ReluFloatLit) j
+  verifyReluFloat cert
 
 end Englib.Cert
 

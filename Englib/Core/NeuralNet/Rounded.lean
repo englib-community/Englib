@@ -271,14 +271,14 @@ lemma prods : ∀ (w l u x : List ℚ), InBox l u x →
 
 /-- Rounded products: the error of their sum, the sum of their absolute values, and their
 number. -/
-lemma rounded {F : Fmt} (hu : 0 ≤ F.u) : ∀ {ts ps : List ℚ}, List.Forall₂ (Rounds F) ts ps →
+lemma rounded {F : Fmt} : ∀ {ts ps : List ℚ}, List.Forall₂ (Rounds F) ts ps →
     (∀ t ∈ ts, |t| ≤ F.max) →
     |ps.sum - ts.sum| ≤ F.u * (ts.map abs).sum + ts.length * F.eta ∧
     (ps.map abs).sum ≤ (1 + F.u) * (ts.map abs).sum + ts.length * F.eta ∧
     ps.length = ts.length
   | [], [], .nil, _ => by simp
   | t :: ts, p :: ps, .cons hr h, hm => by
-    obtain ⟨i1, i2, i3⟩ := rounded hu h (fun s hs => hm s (by simp [hs]))
+    obtain ⟨i1, i2, i3⟩ := rounded h (fun s hs => hm s (by simp [hs]))
     have e := hr (hm t (by simp))
     have hp : |p| ≤ |t| + (F.u * |t| + F.eta) := by
       have := abs_sub_abs_le_abs_sub p t; linarith
@@ -324,7 +324,7 @@ theorem neuron_mem {F : Fmt} {w l u x : List ℚ} {b y : ℚ} (hx : InBox l u x)
   have hb0 : 0 ≤ |b| := abs_nonneg b
   have hts : (ts.map abs).sum ≤ A - |b| := by linarith
   have hts0 : 0 ≤ (ts.map abs).sum := List.sum_nonneg (by simp)
-  obtain ⟨r1, r2, r3⟩ := rounded hu hR (fun t ht => by
+  obtain ⟨r1, r2, r3⟩ := rounded hR (fun t ht => by
     have := abs_le_sum_abs ht; linarith)
   rw [s3] at r1 r2 r3
   -- The bound on `(1 + u)^n`.
