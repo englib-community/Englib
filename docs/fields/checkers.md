@@ -378,6 +378,8 @@
 | `Cert.Electrical.PlateCapacitor` | [`"plate-capacitor"`](../kinds/plate-capacitor.md) |
 | `Cert.Electrical.Power.ACGrid.Meaning` | Alternating current grid certificates: what a verified one means |
 | `Cert.Electrical.Power.ACGrid` | [`"ac-grid"`](../kinds/ac-grid.md) |
+| `Cert.Electrical.Power.Cascade.Meaning` | Cascading outages of a power grid: what a verified certificate means |
+| `Cert.Electrical.Power.Cascade` | [`"grid-cascade"`](../kinds/grid-cascade.md) |
 | `Cert.Electrical.Power.CircuitTopology.Meaning` | Circuit-topology certificates: what a verified one means |
 | `Cert.Electrical.Power.CircuitTopology` | [`"circuit-topology"`](../kinds/circuit-topology.md) |
 | `Cert.Electrical.Power.DCPowerFlow.Meaning` | DC power flow certificates: what a verified one means |

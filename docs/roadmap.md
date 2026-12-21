@@ -337,9 +337,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     rather than connection (the share of the demand still served after any `k` failures), one
     certificate per maximal failure set, with the search over sets of the `sparse-model`
     checker (losing fewer parts is never worse when the performance is monotone);
-  - **cascades in power grids**: N-k contingencies, and the cascade after an outage (lines over
-    their limit trip in turn, each step an exact DC flow) shown to stop with bounded load shed;
-    protection settings and islanding as data;
+  - **cascades in power grids** (done in the DC model: `grid-cascade`,
+    `Electrical.Power.Cascade`, the cascade after an outage shown to stop with bounded load
+    shed, the flows of each stage proved unique); next: protection settings with delays and
+    thermal margins as cited data, AC power flow, and all `k`-line outages at once;
   - **evacuation**: the time needed to leave a building (people flowing through doors and
     stairs, a flow over time on the building's graph, with capacities from a cited code) below
     the time available, which comes from fire models (evidence, through `Core.Validation`);

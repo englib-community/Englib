@@ -14,6 +14,7 @@
 | `Electrical.Machines.DCMotor` | direct current motors | energy; largest power |
 | `Electrical.Machines.Transformer` | transformers, induction motors | **best load**; largest torque |
 | `Electrical.Power.ACGrid` | grids in alternating current | **powers add up to the losses**; limits |
+| `Electrical.Power.Cascade` | cascading outages of a power grid in the DC model, stage by stage | **the flows of a stage are unique**, so the lines that trip are the grid's; a checked cascade **stops within the limits, with a bounded load shed** |
 | `Electrical.Power.CircuitTopology` | one-line diagrams: fed, protected, no loops | **every load fed and behind a breaker or fuse**; **in a radial network each cable carries at most the sum of the loads it feeds**, for any phase angles; every cable rated at least the nearest device upstream |
 | `Electrical.Power.DCPowerFlow` | transmission grids in the DC approximation: susceptances, line limits, slack bus, line and generator outages, redispatch | **slack balance**, `Σ θ P = Σ f²/b ≥ 0`; exact checking of flows and line limits; **N−1 security** for line and generator outages |
 | `Electrical.Power.Line` | lines and ideal transformers | exact voltage and losses; **a higher voltage, less loss** |

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/grid-cascade.schema.json",
+  "title": "Englib grid-cascade certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "lines",
+    "slack",
+    "injections",
+    "initial",
+    "slackMin",
+    "slackMax",
+    "maxShed",
+    "stages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "grid-cascade"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "susceptance",
+          "limit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "susceptance": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "b > 0 (p.u.); flow = b (theta_u - theta_v)"
+          },
+          "limit": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "thermal limit (p.u.)"
+          }
+        }
+      }
+    },
+    "slack": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "slack bus (angle 0)"
+    },
+    "injections": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "generation minus load at each bus (p.u.); slack entry ignored"
+    },
+    "initial": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Indices of the lines lost at the start."
+    },
+    "slackMin": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "slackMax": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "maxShed": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "injections",
+          "angles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "injections": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "generation minus load at each bus (p.u.); slack entry ignored"
+          },
+          "angles": {
+            "$ref": "common.schema.json#/$defs/vector",
+            "description": "bus voltage angles (rad); n = number of entries"
+          }
+        }
+      }
+    }
+  }
+}

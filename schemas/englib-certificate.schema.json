@@ -203,6 +203,7 @@
         "gauge-temperature",
         "glide-reach",
         "grade",
+        "grid-cascade",
         "grid-convergence",
         "ground-sample",
         "guccione-stress",
@@ -3382,6 +3383,21 @@
       },
       "then": {
         "$ref": "grade.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "grid-cascade"
+          }
+        }
+      },
+      "then": {
+        "$ref": "grid-cascade.schema.json"
       }
     },
     {

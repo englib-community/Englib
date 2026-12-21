@@ -23,7 +23,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 62 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 23 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 58 |
-| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 29 |
+| 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 31 |
 | 4009 Electronics, sensors and digital hardware | `Englib/Electronics/` | 14 of 14 | 43 |
 | 4010 Engineering practice and education | `Englib/Practice/` | 7 of 7 | 51 |
 | 4011 Environmental engineering | `Englib/Environmental/` | 7 of 7 | 29 |
@@ -157,7 +157,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400802 Electrical circuits and systems | `Electrical.Circuits.Network`, `Electrical.Circuits.Network.Defs`, `Electrical.Circuits.Transient`, `Electrical.Circuits.Waveform` |
 | 400803 Electrical energy generation (incl. renewables, excl. photovoltaics) | `Electrical.Generation.Hydro`, `Electrical.Generation.Hydro.Defs` |
 | 400804 Electrical energy storage | `Electrical.Power.Storage`, `Electrical.Power.Storage.Defs` |
-| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.ACGrid.Defs`, `Electrical.Power.CircuitTopology`, `Electrical.Power.CircuitTopology.Defs`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.DCPowerFlow.Defs`, `Electrical.Power.Line`, `Electrical.Power.PowerFlow`, `Electrical.Power.PowerFlow.Defs`, `Electrical.Power.ThreePhase` |
+| 400805 Electrical energy transmission, networks and systems | `Electrical.Power.ACGrid`, `Electrical.Power.ACGrid.Defs`, `Electrical.Power.Cascade`, `Electrical.Power.Cascade.Defs`, `Electrical.Power.CircuitTopology`, `Electrical.Power.CircuitTopology.Defs`, `Electrical.Power.DCPowerFlow`, `Electrical.Power.DCPowerFlow.Defs`, `Electrical.Power.Line`, `Electrical.Power.PowerFlow`, `Electrical.Power.PowerFlow.Defs`, `Electrical.Power.ThreePhase` |
 | 400806 Electrical machines and drives | `Electrical.Machines.DCMotor`, `Electrical.Machines.Transformer`, `Electrical.Machines.Transformer.Defs` |
 | 400807 Engineering electromagnetics | `Electrical.Electromagnetics`, `Electrical.Electromagnetics.Defs` |
 | 400808 Photovoltaic power systems | `Electrical.Power.Photovoltaic`, `Electrical.Power.Photovoltaic.Defs` |

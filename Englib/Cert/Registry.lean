@@ -190,6 +190,7 @@ public import Englib.Cert.Electrical.LineLoss
 public import Englib.Cert.Electrical.LoadPower
 public import Englib.Cert.Electrical.PlateCapacitor
 public import Englib.Cert.Electrical.Power.ACGrid
+public import Englib.Cert.Electrical.Power.Cascade
 public import Englib.Cert.Electrical.Power.CircuitTopology
 public import Englib.Cert.Electrical.Power.DCPowerFlow
 public import Englib.Cert.Electrical.Power.Photovoltaic
@@ -619,6 +620,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ElectricalLoadPower.kinds,
   Englib.Cert.Kinds.ElectricalPlateCapacitor.kinds,
   Englib.Cert.Kinds.ElectricalPowerACGrid.kinds,
+  Englib.Cert.Kinds.ElectricalPowerCascade.kinds,
   Englib.Cert.Kinds.ElectricalPowerCircuitTopology.kinds,
   Englib.Cert.Kinds.ElectricalPowerDCPowerFlow.kinds,
   Englib.Cert.Kinds.ElectricalPowerPhotovoltaic.kinds,

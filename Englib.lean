@@ -489,6 +489,8 @@ public import Englib.Cert.Electrical.PlateCapacitor
 public import Englib.Cert.Electrical.PlateCapacitor.Meaning
 public import Englib.Cert.Electrical.Power.ACGrid
 public import Englib.Cert.Electrical.Power.ACGrid.Meaning
+public import Englib.Cert.Electrical.Power.Cascade
+public import Englib.Cert.Electrical.Power.Cascade.Meaning
 public import Englib.Cert.Electrical.Power.CircuitTopology
 public import Englib.Cert.Electrical.Power.CircuitTopology.Meaning
 public import Englib.Cert.Electrical.Power.DCPowerFlow
@@ -1340,6 +1342,8 @@ public import Englib.Electrical.Machines.Transformer
 public import Englib.Electrical.Machines.Transformer.Defs
 public import Englib.Electrical.Power.ACGrid
 public import Englib.Electrical.Power.ACGrid.Defs
+public import Englib.Electrical.Power.Cascade
+public import Englib.Electrical.Power.Cascade.Defs
 public import Englib.Electrical.Power.CircuitTopology
 public import Englib.Electrical.Power.CircuitTopology.Defs
 public import Englib.Electrical.Power.DCPowerFlow

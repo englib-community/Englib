@@ -203,6 +203,7 @@ kind                                   producers
 ``gauge-temperature``                  ``gauge_temperature_certificate``
 ``glide-reach``                        ``glide_reach_certificate``
 ``grade``                              ``grade_certificate``
+``grid-cascade``                       ``grid_cascade_certificate``
 ``grid-convergence``                   ``grid_convergence_certificate``
 ``ground-sample``                      ``ground_sample_certificate``
 ``guccione-stress``                    ``guccione_stress_certificate``
@@ -1049,6 +1050,10 @@ from .grammar import (  # noqa: F401
     ll1_sets,
     nonreserved,
     useless_symbols,
+)
+from .grid_cascade import (  # noqa: F401
+    grid_cascade,
+    grid_cascade_certificate,
 )
 from .harbour_checks import (  # noqa: F401
     dive_depth_certificate,

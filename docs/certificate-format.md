@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 433 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 434 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -291,6 +291,7 @@ The 433 kinds, by the field of the module that checks them. Each page gives the 
 | `"circuit-topology"` | every load of a one-line diagram is fed and protected, and no cable or device carries more than its rating for any currents within the design ones | [Circuit-topology certificates](kinds/circuit-topology.md) |
 | `"dc-motor-speed"` | every steady state of a DC motor under a load torque turns at least at a speed, with a mechanical power at most `V²/(4R)` | [DC motor speed certificates](kinds/dc-motor-speed.md) |
 | `"dc-power-flow"` | a DC power flow solution with every line within its limit (optionally N−1 secure) | [DC power flow certificates](kinds/dc-power-flow.md) |
+| `"grid-cascade"` | after some lines of a power grid are lost, the cascade of trips stops, with the load shed within a bound | [Grid cascade certificates](kinds/grid-cascade.md) |
 | `"hydro-power"` | a small hydro plant gives at least a power at a flow, and so at its best flow | [Hydro power certificates](kinds/hydro-power.md) |
 | `"line-loss"` | a line delivering a power at a voltage loses at most a power, and less at a higher voltage | [Line loss certificates](kinds/line-loss.md) |
 | `"load-power"` | a source with an internal resistance gives a load at least a power | [Load power certificates](kinds/load-power.md) |

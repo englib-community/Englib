@@ -1,0 +1,307 @@
+{
+ "kind": "grid-cascade",
+ "lines": [
+  {
+   "u": 0,
+   "v": 1,
+   "susceptance": {
+    "num": 10,
+    "den": 1
+   },
+   "limit": {
+    "num": 120,
+    "den": 1
+   }
+  },
+  {
+   "u": 0,
+   "v": 2,
+   "susceptance": {
+    "num": 10,
+    "den": 1
+   },
+   "limit": {
+    "num": 120,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "susceptance": {
+    "num": 5,
+    "den": 1
+   },
+   "limit": {
+    "num": 60,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 3,
+   "susceptance": {
+    "num": 8,
+    "den": 1
+   },
+   "limit": {
+    "num": 70,
+    "den": 1
+   }
+  },
+  {
+   "u": 2,
+   "v": 4,
+   "susceptance": {
+    "num": 8,
+    "den": 1
+   },
+   "limit": {
+    "num": 60,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 4,
+   "susceptance": {
+    "num": 5,
+    "den": 1
+   },
+   "limit": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "u": 4,
+   "v": 5,
+   "susceptance": {
+    "num": 6,
+    "den": 1
+   },
+   "limit": {
+    "num": 50,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 5,
+   "susceptance": {
+    "num": 6,
+    "den": 1
+   },
+   "limit": {
+    "num": 50,
+    "den": 1
+   }
+  }
+ ],
+ "slack": 0,
+ "injections": [
+  {
+   "num": 0,
+   "den": 1
+  },
+  {
+   "num": -80,
+   "den": 1
+  },
+  {
+   "num": -70,
+   "den": 1
+  },
+  {
+   "num": 60,
+   "den": 1
+  },
+  {
+   "num": -40,
+   "den": 1
+  },
+  {
+   "num": -30,
+   "den": 1
+  }
+ ],
+ "initial": [
+  7
+ ],
+ "slackMin": {
+  "num": 0,
+  "den": 1
+ },
+ "slackMax": {
+  "num": 300,
+  "den": 1
+ },
+ "maxShed": {
+  "num": 70,
+  "den": 1
+ },
+ "stages": [
+  {
+   "injections": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -80,
+     "den": 1
+    },
+    {
+     "num": -70,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": -40,
+     "den": 1
+    },
+    {
+     "num": -30,
+     "den": 1
+    }
+   ],
+   "angles": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -309,
+     "den": 44
+    },
+    {
+     "num": -395,
+     "den": 44
+    },
+    {
+     "num": -403,
+     "den": 88
+    },
+    {
+     "num": -1115,
+     "den": 88
+    },
+    {
+     "num": -1555,
+     "den": 88
+    }
+   ]
+  },
+  {
+   "injections": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -80,
+     "den": 1
+    },
+    {
+     "num": -70,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": -40,
+     "den": 1
+    },
+    {
+     "num": -30,
+     "den": 1
+    }
+   ],
+   "angles": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -5,
+     "den": 1
+    },
+    {
+     "num": -11,
+     "den": 1
+    },
+    {
+     "num": 5,
+     "den": 2
+    },
+    {
+     "num": -79,
+     "den": 4
+    },
+    {
+     "num": -99,
+     "den": 4
+    }
+   ]
+  },
+  {
+   "injections": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -80,
+     "den": 1
+    },
+    {
+     "num": -70,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    }
+   ],
+   "angles": [
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": -13,
+     "den": 4
+    },
+    {
+     "num": -23,
+     "den": 4
+    },
+    {
+     "num": 17,
+     "den": 4
+    },
+    {
+     "num": 0,
+     "den": 1
+    },
+    {
+     "num": 0,
+     "den": 1
+    }
+   ]
+  }
+ ]
+}
