@@ -152,6 +152,7 @@
         "egress-width",
         "eirp-limit",
         "elastic-strain",
+        "elastic-tri-error",
         "electrowinning-mass",
         "end-of-life",
         "endowment-spending",
@@ -2608,6 +2609,21 @@
       },
       "then": {
         "$ref": "elastic-strain.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "elastic-tri-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "elastic-tri-error.schema.json"
       }
     },
     {

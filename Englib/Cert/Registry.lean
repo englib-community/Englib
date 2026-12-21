@@ -140,6 +140,7 @@ public import Englib.Cert.Core.Equations.Root
 public import Englib.Cert.Core.Equations.Systems
 public import Englib.Cert.Core.FiniteElement.BarError
 public import Englib.Cert.Core.FiniteElement.BrickError
+public import Englib.Cert.Core.FiniteElement.ElasticTriError
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Cert.Core.FlowNetwork.Balance
@@ -561,6 +562,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreEquations.kinds,
   Englib.Cert.Kinds.CoreBarError.kinds,
   Englib.Cert.Kinds.CoreBrickError.kinds,
+  Englib.Cert.Kinds.CoreElasticTriError.kinds,
   Englib.Cert.Kinds.CorePlateError.kinds,
   Englib.Cert.Kinds.CoreTriError.kinds,
   Englib.Cert.Kinds.CoreFlowNetworkBalance.kinds,

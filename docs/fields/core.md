@@ -33,6 +33,7 @@
 | `Core.Equations.Root` | roots of nonlinear equations | **formulas are continuous where their range exists; a sign change means a root** |
 | `Core.FiniteElement.Brick` | finite element error on a solid made of bricks | **the energy of the error of every exact solution is at most `η²`**, also when the slope blows up along edges |
 | `Core.FiniteElement.DivTri` | the divergence theorem on a triangle | **the flow out through the three sides equals the integral of the divergence**, for any triangle; the derivatives need only be integrable |
+| `Core.FiniteElement.ElasTri` | error bounds for plane elasticity on triangle meshes | **the energy of the error is at most a number the checker computes exactly**, whatever the true displacement; its strains may blow up near corners |
 | `Core.FiniteElement.PlateGoal` | one number from a plate solution, such as an average over a region | **the number lies within `η η*` of a value computed exactly** (a second, dual problem) |
 | `Core.FiniteElement.Tri` | error bounds for finite elements on triangle meshes | **the error in energy is at most a number the checker computes exactly**, whatever the true solution; its slope may blow up near corners |
 | `Core.FiniteElement.TriCover` | triangles that do not overlap | **if a line separates each pair of triangles, the integral over the region is the sum over the triangles** |

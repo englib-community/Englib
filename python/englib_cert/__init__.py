@@ -152,6 +152,7 @@ kind                                   producers
 ``egress-width``                       ``egress_width_certificate``
 ``eirp-limit``                         ``eirp_limit_certificate``
 ``elastic-strain``                     ``elastic_strain_certificate``
+``elastic-tri-error``                  ``elastic_tri_error_certificate``
 ``electrowinning-mass``                ``electrowinning_mass_certificate``
 ``end-of-life``                        ``end_of_life_certificate``
 ``endowment-spending``                 ``endowment_spending_certificate``
@@ -901,6 +902,12 @@ from .ecology_checks import (  # noqa: F401
     particle_diffusion_certificate,
     pest_balance_certificate,
     screening_hits_certificate,
+)
+from .elastic import (  # noqa: F401
+    elastic_fem,
+    elastic_plane_strain,
+    elastic_plane_stress,
+    elastic_tri_error_certificate,
 )
 from .electrical import (  # noqa: F401
     Branch,
