@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Stage the npm packages and Rust crates of one release from its native checker archives.
+"""Stage the npm packages, Rust crates and CMake package of one release from its checker archives.
 
     python3 packages/stage.py --version 0.9.0 --archives DIR --out OUT
 
 DIR holds the archives of the GitHub release, englib-check-VERSION-PLATFORM.tar.xz, with their
-.sha256 files (the program is englib-check, or englib-check.exe on Windows); each archive is checked
-against its SHA-256 before use. OUT receives `npm/<package>/` (ready for `npm pack` or `npm
-publish`, except `npm/cert`, compiled with tsc first) and `cargo/` (a Cargo workspace, ready for
-`cargo publish`). The package files in packages/npm and packages/cargo carry the version 0.0.0,
-replaced here by the release's; the platform packages are written here, one per archive, and the
-helpers are copied from examples/typescript/englib.ts and examples/rust/src/englib.rs. Used by
-.github/workflows/npm.yml and crates.yml.
+.sha256 files (the program is englib-check, or englib-check.exe on Windows); each archive is
+checked against its SHA-256 before use. OUT receives `npm/<package>/` (ready for `npm pack` or
+`npm publish`, except `npm/cert`, compiled with tsc first), `cargo/` (a Cargo workspace, ready for
+`cargo publish`) and `cmake/` (the CMake package, its .tar.gz and the .tar.gz's .sha256). The
+package files in packages/ carry the version 0.0.0, replaced here by the release's; the platform
+packages are written here, one per archive, and the helpers are copied from the examples
+(englib.ts, englib.rs, englib.hpp, englib.f90). Used by .github/workflows/npm.yml, crates.yml
+and cmake.yml.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -207,6 +209,47 @@ def stage_cargo(version: str, archives: Path, out: Path) -> None:
         + "".join(f'    "{m}",\n' for m in members) + "]\n")
 
 
+def stage_cmake(version: str, archives: Path, out: Path) -> None:
+    """Writes cmake/englib-cmake-VERSION/ and its .tar.gz with a .sha256: the CMake package.
+
+    The package downloads the checker of the build machine when it is configured, so it holds
+    only the SHA-256 of each archive (checked here against the archive itself) and the helpers
+    copied from examples/cpp/englib.hpp and examples/fortran/englib.f90.
+    """
+    name = f"englib-cmake-{version}"
+    pkg = out / "cmake" / name
+    copy_tree(PACKAGES / "cmake", pkg)
+    shutil.copy(ROOT / "DISCLAIMER.md", pkg / "DISCLAIMER.md")
+    set_version(pkg / "CMakeLists.txt", version)
+    lines = []
+    for platform, *_ in available(archives, version):
+        archive = archives / f"englib-check-{version}-{platform}.tar.xz"
+        expected = (archives / f"{archive.name}.sha256").read_text().split()[0]
+        if sha256(archive) != expected:
+            raise SystemExit(f"{archive.name}: SHA-256 differs from {archive.name}.sha256")
+        lines.append(f"set(ENGLIB_SHA256_{platform} {expected})\n")
+    with (pkg / "checksums.cmake").open("a") as f:
+        f.writelines(lines)
+    (pkg / "include").mkdir()
+    shutil.copy(ROOT / "examples" / "cpp" / "englib.hpp", pkg / "include" / "englib.hpp")
+    (pkg / "fortran").mkdir()
+    shutil.copy(ROOT / "examples" / "fortran" / "englib.f90", pkg / "fortran" / "englib.f90")
+    tgz = out / "cmake" / f"{name}.tar.gz"
+
+    def clean(info: tarfile.TarInfo) -> tarfile.TarInfo:
+        """The same archive from the same files: no dates, owners or write bits for others."""
+        info.mtime, info.uid, info.gid, info.uname, info.gname = 0, 0, 0, "", ""
+        info.mode = 0o755 if info.isdir() else 0o644
+        return info
+
+    with tgz.open("wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as gz, \
+            tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tar:
+        for path in sorted([pkg, *pkg.rglob("*")]):
+            tar.add(path, arcname=str(path.relative_to(pkg.parent)), recursive=False,
+                    filter=clean)
+    (out / "cmake" / f"{tgz.name}.sha256").write_text(f"{sha256(tgz)}  {tgz.name}\n")
+
+
 def main() -> None:
     """Parses the command line and stages every package."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -220,6 +263,7 @@ def main() -> None:
         raise SystemExit(f"{args.out} exists")
     stage_npm(args.version, args.archives, args.out)
     stage_cargo(args.version, args.archives, args.out)
+    stage_cmake(args.version, args.archives, args.out)
     print(f"staged {args.version} in {args.out}")
 
 

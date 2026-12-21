@@ -1,0 +1,22 @@
+# The Fortran helper of Englib as an fpm package: write certificates in exact fractions and run
+# the checker (packages/fpm/README.md). Its version is the release's; the source is
+# examples/fortran/englib.f90 (packages/fpm/src/englib.f90 links to it). Nothing else in this
+# repository is built by fpm.
+name = "englib"
+version = "0.9.3"
+license = "Apache-2.0"
+author = "Alter Ego Engineering and the Englib contributors"
+copyright = "Alter Ego Engineering and the Englib contributors"
+description = "Write Englib certificates from Fortran and check them with the Englib checker"
+homepage = "https://englib-community.github.io/Englib/"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+
+[library]
+source-dir = "packages/fpm/src"
+
+[install]
+library = true

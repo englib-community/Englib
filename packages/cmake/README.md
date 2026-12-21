@@ -1,0 +1,32 @@
+# Englib for CMake
+
+The native Englib certificate checker of one release, and the helpers that write certificates
+in exact fractions from C++ (`englib.hpp`) and Fortran (`englib.f90`). Each GitHub release
+carries `englib-cmake-X.Y.Z.tar.gz` and its `.sha256`:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(englib
+  URL https://github.com/englib-community/Englib/releases/download/vX.Y.Z/englib-cmake-X.Y.Z.tar.gz
+  URL_HASH SHA256=<the contents of englib-cmake-X.Y.Z.tar.gz.sha256>)
+FetchContent_MakeAvailable(englib)
+
+target_link_libraries(app PRIVATE englib::cert)            # C++17
+target_link_libraries(solver PRIVATE englib::cert_fortran) # if the project enables Fortran
+add_test(NAME certificates COMMAND englib::check results/cert.json)
+```
+
+When the project is configured, the checker of the build machine (Linux x86_64 or aarch64,
+macOS arm64, Windows x86_64) is downloaded from the release and checked against the SHA-256
+written in the package, which was copied from the release; nothing is compiled. `englib::check`
+is that program, and `englib::check()` in C++ or `check()` in Fortran run it unless
+`ENGLIB_CHECK` or `ENGLIB_HOME` name another. The path points into the build folder: a program
+copied to another machine runs `englib-check` from its PATH instead.
+
+- `-DENGLIB_CHECK_EXECUTABLE=PATH`: use a checker already on this machine, no download.
+- `-DENGLIB_ARCHIVES=DIR`: a folder holding the release's archives, for builds without network
+  access (they are checked against the same SHA-256).
+
+The helpers run the checker with POSIX commands, so they need Linux or macOS; on Windows only
+`englib::check` is available. A proved certificate means the stated model and data meet the
+check of its kind, not that a real object is safe (`DISCLAIMER.md`).

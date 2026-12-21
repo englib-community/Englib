@@ -1,0 +1,206 @@
+name: CMake and fpm packages
+
+# Attaches the CMake package englib-cmake-X.Y.Z.tar.gz (and its .sha256) to a GitHub release when
+# it is published, after testing it on each platform: the package downloads the release's checker
+# when a project is configured, checked against the SHA-256 written in it by packages/stage.py.
+# The fpm package (fpm.toml at the root) is tested as a git dependency of this commit. Run by
+# hand, it packages and tests a published release, and attaches only when asked.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to package, such as 0.9.0 (its GitHub release must be published)"
+        required: true
+      attach:
+        description: "Attach the package to the release (otherwise build and test only)"
+        type: boolean
+        default: false
+      checker_run:
+        description: "Take the programs from this run of checker.yml, not from the release (tests)"
+        required: false
+        default: ""
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Package and test (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+          - platform: linux-aarch64
+            runner: ubuntu-24.04-arm
+          - platform: macos-arm64
+            runner: macos-15
+          - platform: windows-x86_64
+            runner: windows-2025
+    defaults:
+      run:
+        shell: bash
+    env:
+      CHECKER_RUN: ${{ inputs.checker_run }}
+      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Keep the files as committed (no CRLF on Windows)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - name: python3 on Windows too
+        if: runner.os == 'Windows'
+        run: |
+          if ! command -v python3 > /dev/null; then
+            py="$(command -v python)"
+            cp "$py" "$(dirname "$py")/python3.exe"
+          fi
+      - name: A Fortran compiler
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            ls /opt/homebrew/bin/gfortran-* > /dev/null 2>&1 || brew install gcc
+            fc="$(ls /opt/homebrew/bin/gfortran-* | sort -V | tail -1)"
+          else
+            if ! command -v gfortran > /dev/null; then
+              sudo apt-get update -q && sudo apt-get install -yq gfortran
+            fi
+            fc=gfortran
+          fi
+          echo "FC=$fc" >> "$GITHUB_ENV"
+          "$fc" --version | head -1
+          cmake --version | head -1
+
+      - name: The release's archives, staged as packages
+        run: |
+          v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          scripts/release_archives.sh "$v" "$RUNNER_TEMP/archives"
+          python3 packages/stage.py --version "$v" --archives "$RUNNER_TEMP/archives" \
+            --out "$RUNNER_TEMP/stage"
+          cat "$RUNNER_TEMP/stage/cmake/englib-cmake-$v.tar.gz.sha256"
+
+      - name: A project that fetches the package and checks certificates
+        run: |
+          tmp="$(cd "$RUNNER_TEMP" && pwd)"  # D:\a\_temp as /d/a/_temp on Windows
+          t="$tmp/try"
+          mkdir -p "$t"
+          tgz="$tmp/stage/cmake/englib-cmake-$VERSION.tar.gz"
+          hash="$(cut -d' ' -f1 "$tgz.sha256")"
+          cert="$PWD/examples/certificates/valid_robust_noise.json"
+          if [ "$RUNNER_OS" = Windows ]; then
+            languages=NONE
+            url="file:///$(cygpath -m "$tgz")"; cert="$(cygpath -m "$cert")"
+          else
+            languages="CXX Fortran"
+            url="file://$tgz"
+          fi
+          cat > "$t/CMakeLists.txt" <<END
+          cmake_minimum_required(VERSION 3.24)
+          project(try LANGUAGES $languages)
+          include(FetchContent)
+          FetchContent_Declare(englib URL "$url" URL_HASH SHA256=$hash)
+          FetchContent_MakeAvailable(englib)
+          enable_testing()
+          add_test(NAME valid COMMAND englib::check "$cert")
+          if(NOT WIN32)
+            add_executable(try_cpp try.cpp)
+            target_link_libraries(try_cpp PRIVATE englib::cert)
+            add_executable(try_fortran try.f90)
+            target_link_libraries(try_fortran PRIVATE englib::cert_fortran)
+            add_test(NAME cpp COMMAND try_cpp)
+            add_test(NAME fortran COMMAND try_fortran)
+          endif()
+          END
+          cat > "$t/try.cpp" <<'END'
+          #include "englib.hpp"
+          #include <iostream>
+          int main() {
+            using englib::q;
+            englib::Json cert = {{"kind", "noise-dose"}, {"country", "US"},
+                                 {"law", "29-cfr-1910-95"},
+                                 {"periods", {{{"level", q(90)}, {"hours", q(4)}},
+                                              {{"level", q(95)}, {"hours", q(2)}}}}};
+            englib::Result r = englib::check(cert);
+            std::cout << r.ok << " " << r.verdict << " " << r.error << "\n";
+            return r.ok && r.verdict == "complies" ? 0 : 1;
+          }
+          END
+          cp examples/fortran/noise_dose.f90 "$t/try.f90"
+          # The release's own archives when they come from a run of checker.yml (not published).
+          offline=()
+          [ -z "$CHECKER_RUN" ] || offline=("-DENGLIB_ARCHIVES=$tmp/archives")
+          unset ENGLIB_HOME ENGLIB_CHECK ENGLIB_IMAGE
+          cmake -S "$t" -B "$t/build" "${offline[@]}"
+          cmake --build "$t/build"
+          # Without englib-check on the PATH: the helpers must find the package's checker.
+          ! command -v englib-check
+          ctest --test-dir "$t/build" --output-on-failure
+
+  fpm:
+    name: fpm package (git dependency of this commit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: fpm, gfortran and a checker
+        run: |
+          pipx install fpm
+          pipx install englib-check
+          command -v englib-check
+          gfortran --version | head -1
+          fpm --version | head -1
+      - name: A project that depends on Englib through git and checks certificates
+        run: |
+          t="$RUNNER_TEMP/try"
+          mkdir -p "$t/app"
+          cat > "$t/fpm.toml" <<END
+          name = "try"
+          [dependencies]
+          englib = { git = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY", rev = "$GITHUB_SHA" }
+          END
+          cp examples/fortran/noise_dose.f90 "$t/app/main.f90"
+          cd "$t"
+          unset ENGLIB_HOME ENGLIB_CHECK ENGLIB_IMAGE
+          fpm run
+
+  attach:
+    name: Attach the CMake package to the release
+    needs: [build, fpm]
+    if: github.event_name == 'release' || inputs.attach
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Stage the package again (the same archives, checked against the same SHA-256)
+        run: |
+          v="${{ inputs.version }}"; [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          scripts/release_archives.sh "$v" "$RUNNER_TEMP/archives"
+          python3 packages/stage.py --version "$v" --archives "$RUNNER_TEMP/archives" \
+            --out "$RUNNER_TEMP/stage"
+      - name: Upload (an asset already there is left as it is)
+        run: |
+          name="englib-cmake-$VERSION.tar.gz"
+          if gh release view "v$VERSION" --json assets -q '.assets[].name' | grep -qx "$name"; then
+            echo "$name is already attached to v$VERSION"
+            exit 0
+          fi
+          gh release upload "v$VERSION" "$RUNNER_TEMP/stage/cmake/$name" \
+            "$RUNNER_TEMP/stage/cmake/$name.sha256"

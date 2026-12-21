@@ -22,8 +22,9 @@
 // check() writes the certificate to a temporary folder and runs the checker with --json:
 //   * the container image given, or else the one in ENGLIB_IMAGE, run with docker (or the
 //     program in ENGLIB_CONTAINER_TOOL, such as podman);
-//   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else
-//     englib-check on the PATH.
+//   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else the
+//     program named by the macro ENGLIB_CHECK_PROGRAM (the CMake package defines it as the
+//     checker it downloaded), else englib-check on the PATH.
 // It throws std::runtime_error when the checker cannot run (exit status 2 or a missing
 // program). A refused certificate is not an error: r.ok is false and r.error says why.
 //
@@ -272,6 +273,9 @@ inline std::vector<Result> check_all(const std::vector<Json>& certs,
     std::string checker = detail::env("ENGLIB_CHECK");
     if (checker.empty() && !detail::env("ENGLIB_HOME").empty())
       checker = detail::env("ENGLIB_HOME") + "/scripts/englib-check";
+#ifdef ENGLIB_CHECK_PROGRAM
+    if (checker.empty()) checker = ENGLIB_CHECK_PROGRAM;
+#endif
     if (checker.empty()) checker = "englib-check";
     cmd = detail::shellQuote(checker) + " --json";
   }

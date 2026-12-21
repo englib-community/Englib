@@ -260,8 +260,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      at install) and crates.io (`englib-cert`, `englib-check` and one crate per platform, chosen
      by target) are published when a GitHub release is published (`npm.yml`, `crates.yml`).
      Maven Central (`englib-cert`, `englib-check` with one classifier jar per platform, copied
-     out at first use) the same way (`maven.yml`). Next: C++ (a CMake
-     package fetched from the release; vcpkg and Conan later) and Fortran (fpm).
+     out at first use) the same way (`maven.yml`). C++ and Fortran (done): a CMake package
+     attached to each release, which downloads the checker when a project is configured
+     (`cmake.yml`), and the Fortran helper as an fpm package (`fpm.toml`). Next: vcpkg and
+     Conan.
   4. Then, field by field, the models' own computations that the checkers do not use yet.
 - **Finite element error estimators.** Englib proves upper bounds (Prager–Synge: `bar-error`,
   `plate-error`, `tri-error`, `brick-error`), quantities of interest (`goal`), and, on triangles,

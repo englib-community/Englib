@@ -20,8 +20,9 @@
 ! --json:
 !   * the container image given, else the one in ENGLIB_IMAGE, run with docker (or the program
 !     in ENGLIB_CONTAINER_TOOL, such as podman);
-!   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else
-!     englib-check on the PATH.
+!   * else the program in ENGLIB_CHECK, else ENGLIB_HOME/scripts/englib-check, else the
+!     program in the constant built_check (empty here; the CMake package sets it to the checker
+!     it downloaded), else englib-check on the PATH.
 ! They stop with a message when the checker cannot run. A refused certificate is not an error:
 ! r%ok is .false. and r%error says why.
 !
@@ -33,6 +34,11 @@ module englib
   implicit none
   private
   public :: json, result, obj, arr, kv, q, str, int, check, check_all
+
+  !> The checker that check() runs when neither ENGLIB_CHECK nor ENGLIB_HOME is set: empty
+  !> here (then englib-check on the PATH); the CMake package writes its own copy of this file
+  !> with the path of the checker it downloaded.
+  character(*), parameter :: built_check = ''
 
   !> A JSON value, kept as its compact text.
   type :: json
@@ -338,6 +344,7 @@ contains
       checker = env('ENGLIB_CHECK')
       home = env('ENGLIB_HOME')
       if (checker == '' .and. home /= '') checker = home // '/scripts/englib-check'
+      if (checker == '') checker = built_check
       if (checker == '') checker = 'englib-check'
       cmd = shell_quote(checker) // ' --json' // files
     end if

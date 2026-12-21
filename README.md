@@ -172,6 +172,9 @@ Your project must use the same Lean version as Englib: copy its
 
 * **Python producers** (standard library only): `pip install englib-cert` (PyPI),
   then `from englib_cert import ...` (see [`python/README.md`](python/README.md)).
+* **Other languages**: packages for npm, crates.io, Maven Central, CMake (C++ and Fortran) and
+  fpm bring the native checker or the helpers that write certificates
+  ([`packages/README.md`](packages/README.md)).
 * **Checking without installing Lean**: each release publishes the checker as a container
   image, `ghcr.io/englib-community/englib-check:<version>`
   ([`Dockerfile`](Dockerfile)):

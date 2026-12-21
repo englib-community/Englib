@@ -90,15 +90,15 @@ Actions for full runs.
   or example.
 - Every change: a fragment in `changelog.d/` (never edit `CHANGELOG.md` by hand between releases).
 - Release: the version is in `lakefile.toml`, `python/pyproject.toml` (also its `check` extra),
-  `python/checker/pyproject.toml`, `CITATION.cff`, `README.md` and `CHANGELOG.md` (`python3 scripts/changelog.py --release X.Y.Z` assembles the fragments);
+  `python/checker/pyproject.toml`, `fpm.toml`, `CITATION.cff`, `README.md` and `CHANGELOG.md` (`python3 scripts/changelog.py --release X.Y.Z` assembles the fragments);
   then run `python3 scripts/schemas.py` (it copies the version into
   `Englib/Cert/Fields.lean`). Tag `vX.Y.Z`; Reservoir reads these tags. The tag starts
   `image.yml` (container image on ghcr.io), `pypi.yml` (`englib-cert` on PyPI) and `checker.yml`
   (the native checker: archives on the GitHub release, wheels of `englib-check` on PyPI).
-  Publishing the GitHub release (a draft until then) starts `npm.yml`, `crates.yml` and
-  `maven.yml`, which package those archives (`packages/`) for npm, crates.io and Maven Central
-  (left for a person to publish in the Central Portal unless the variable `MAVEN_PUBLISHING`
-  is `AUTOMATIC`).
+  Publishing the GitHub release (a draft until then) starts `npm.yml`, `crates.yml`,
+  `maven.yml` and `cmake.yml`, which package those archives (`packages/`) for npm, crates.io,
+  Maven Central (left for a person to publish in the Central Portal unless the variable
+  `MAVEN_PUBLISHING` is `AUTOMATIC`) and CMake (attached to the release).
 - Sign commits off (`git commit -s`).
 
 ## Reservoir
