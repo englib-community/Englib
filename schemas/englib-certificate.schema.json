@@ -151,6 +151,7 @@
         "eclipse-battery",
         "egress-width",
         "eirp-limit",
+        "elastic-brick-error",
         "elastic-strain",
         "elastic-tri-error",
         "electrowinning-mass",
@@ -2594,6 +2595,21 @@
       },
       "then": {
         "$ref": "eirp-limit.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "elastic-brick-error"
+          }
+        }
+      },
+      "then": {
+        "$ref": "elastic-brick-error.schema.json"
       }
     },
     {

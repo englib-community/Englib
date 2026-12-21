@@ -273,6 +273,8 @@
 | `Cert.Core.FiniteElement.BarError` | [`"bar-error"`](../kinds/bar-error.md) |
 | `Cert.Core.FiniteElement.BrickError.Meaning` | BrickError: what a verified one means |
 | `Cert.Core.FiniteElement.BrickError` | [`"brick-error"`](../kinds/brick-error.md) |
+| `Cert.Core.FiniteElement.ElasticBrickError.Meaning` | ElasticBrickError: what a verified one means |
+| `Cert.Core.FiniteElement.ElasticBrickError` | [`"elastic-brick-error"`](../kinds/elastic-brick-error.md) |
 | `Cert.Core.FiniteElement.ElasticTriError.Meaning` | ElasticTriError: what a verified one means |
 | `Cert.Core.FiniteElement.ElasticTriError` | [`"elastic-tri-error"`](../kinds/elastic-tri-error.md) |
 | `Cert.Core.FiniteElement.PlateError.Meaning` | PlateError: what a verified one means |

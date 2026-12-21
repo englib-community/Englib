@@ -151,6 +151,7 @@ kind                                   producers
 ``eclipse-battery``                    ``eclipse_battery_certificate``
 ``egress-width``                       ``egress_width_certificate``
 ``eirp-limit``                         ``eirp_limit_certificate``
+``elastic-brick-error``                ``elastic_brick_error_certificate``
 ``elastic-strain``                     ``elastic_strain_certificate``
 ``elastic-tri-error``                  ``elastic_tri_error_certificate``
 ``electrowinning-mass``                ``electrowinning_mass_certificate``
@@ -908,6 +909,12 @@ from .elastic import (  # noqa: F401
     elastic_plane_strain,
     elastic_plane_stress,
     elastic_tri_error_certificate,
+)
+from .elastic_brick import (  # noqa: F401
+    elastic_brick_error_certificate,
+    elastic_brick_faces,
+    elastic_brick_fem,
+    elastic_isotropic,
 )
 from .electrical import (  # noqa: F401
     Branch,

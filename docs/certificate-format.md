@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 425 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 426 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -42,6 +42,7 @@ The 425 kinds, by the field of the module that checks them. Each page gives the 
 | `"dlti-lyapunov"` | `x[k+1] = A x[k]` is exponentially stable | [Discrete-time Lyapunov certificates](kinds/dlti-lyapunov.md) |
 | `"dlti-switched-lyapunov"` | `x[k+1] = A_{s(k)} x[k]` is stable for every switching sequence | [Switched-system certificates](kinds/dlti-switched-lyapunov.md) |
 | `"dt-sos-lyapunov"` | a polynomial map `x[k+1] = f(x[k])` is stable, globally or in a region | [Sum-of-squares certificates for polynomial maps in discrete time](kinds/dt-sos-lyapunov.md) |
+| `"elastic-brick-error"` | the energy of the error of an approximate displacement of a 3D elastic solid made of bricks is at most `tol²` | [Elastic-brick-error certificates](kinds/elastic-brick-error.md) |
 | `"elastic-tri-error"` | the energy of the error of an approximate displacement of a plane elastic body on a mesh of triangles is at most `tol²` | [Elastic-tri-error certificates](kinds/elastic-tri-error.md) |
 | `"equations"` | a system of equations has exactly one solution in a box, for every value of its parameters | [Equations certificates](kinds/equations.md) |
 | `"fault-tree"` | the probability of a system failure is at most a limit, from ranges for its basic events | [Fault-tree certificates](kinds/fault-tree.md) |
