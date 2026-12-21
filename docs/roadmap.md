@@ -305,6 +305,56 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   computed exactly by the checker (rational functions; bounds for `exp` and `sin` through
   `Core.Elementary`), several measured outputs at once (systems of equations), and a validity
   range for the model taken from the data (`Core.Validity`).
+- **Statistical tests on data.** A test is a computation on the data (exact over `ℚ`) and a
+  bound on a probability, both checkable; that the data are a random sample of the population is
+  evidence. Candidates:
+  - goodness of fit: chi-square (the statistic exact; its tail `P(χ²ₖ > x)`, for even `k` a
+    finite sum times `exp (−x/2)`, bounded with `Core.Elementary.Exp`; odd `k` through the
+    incomplete gamma function), Kolmogorov–Smirnov (the statistic exact; a tail bound that holds
+    for every sample size, such as the Dvoretzky–Kiefer–Wolfowitz inequality, rather than
+    tables of asymptotic values);
+  - counts and proportions: exact binomial and Poisson tails (finite sums over `ℚ`), confidence
+    intervals for a failure rate from tests with few or no failures, acceptance sampling plans;
+  - means: Hoeffding and Chebyshev bounds (valid without assuming a distribution), then
+    Student's t, whose quantiles need certified bounds of the incomplete beta function;
+  - every bound or table of quantiles cited, never transcribed from memory. The claim is
+    `p ≤ α` for the data given, not that the hypothesis is true.
+- **Safety: redundancy, robustness and graceful degradation.** A safe design keeps working, or
+  fails slowly and visibly, when a part is lost: a building stays up when a column is removed
+  so that people can leave, a grid does not cascade into a blackout after one outage, a machine
+  has a second path when the first fails. Englib has single points of failure
+  (`Practice.SinglePoints`, `Core.Reliability.SinglePoint`), redundancy and availability,
+  fault trees, N-1 security of DC power flows (`Electrical.Power.DCPowerFlow`, line and
+  generator outages) and the static theorem for frames (`Civil.Frame.Plastic`). Next, in
+  order of how directly they build on these:
+  - **alternate load paths** (structures): for every member in a list of removal scenarios (a
+    column, a bracing), a static state of the frame without it, under the accidental load
+    combination, within the strengths: by the static theorem, no mechanism of the damaged frame
+    collapses. One `frame` state per scenario, so linear in their number; the load factors, the
+    accidental combination and a factor for sudden removal are inputs from a cited code. Then
+    space frames (`Civil.Frame.Space`, after its own static theorem);
+  - **ductile before brittle** (capacity design): if every member's shear strength is above the
+    shear it carries when plastic hinges form at both its ends, a frame in equilibrium can never
+    reach its shear strength before its bending strength, so it fails by slow, visible yielding
+    rather than a sudden shear break. A theorem on `frame` states (shear `= (Mₛ + Mₑ) / L`
+    without span loads), and the same comparison for joints and columns;
+  - **k failures of a network** (generic): a link or part network that survives any `k`
+    failures, proved by `k + 1` disjoint routes (Menger's theorem), checkable route by route.
+    For performance rather than connection (the share of the demand still served after any `k`
+    failures), one certificate per maximal failure set, with the search over sets of the
+    `sparse-model` checker (losing fewer parts is never worse when the performance is
+    monotone);
+  - **cascades in power grids**: N-k contingencies, and the cascade after an outage (lines over
+    their limit trip in turn, each step an exact DC flow) shown to stop with bounded load shed;
+    protection settings and islanding as data;
+  - **evacuation**: the time needed to leave a building (people flowing through doors and
+    stairs, a flow over time on the building's graph, with capacities from a cited code) below
+    the time available, which comes from fire models (evidence, through `Core.Validation`);
+    fire resistance of members from `Civil.Fire` and the classes of materials as compliance
+    data.
+  These are claims about the models and scenarios given: which scenarios must be considered
+  and with which factors is the design code's (cited by issuer, edition and clause), and that
+  the list is complete is evidence.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets
