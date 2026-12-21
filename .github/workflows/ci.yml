@@ -19,6 +19,7 @@ on:
       - "!.github/workflows/fresh-install.yml"
       - "!.github/workflows/image.yml"
       - "!.github/workflows/checker.yml"
+      - "!.github/workflows/cmake.yml"
       - "!.github/workflows/pypi.yml"
       # Read by CI: sources of generated pages (regen.py --check), the guide's code
       # (check_guide.py) and the paper.
@@ -47,6 +48,7 @@ on:
       - "!.github/workflows/fresh-install.yml"
       - "!.github/workflows/image.yml"
       - "!.github/workflows/checker.yml"
+      - "!.github/workflows/cmake.yml"
       - "!.github/workflows/pypi.yml"
       # Read by CI: sources of generated pages (regen.py --check), the guide's code
       # (check_guide.py) and the paper.

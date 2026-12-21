@@ -102,7 +102,7 @@ jobs:
           cert="$PWD/examples/certificates/valid_robust_noise.json"
           if [ "$RUNNER_OS" = Windows ]; then
             languages=NONE
-            url="file:///$(cygpath -m "$tgz")"; cert="$(cygpath -m "$cert")"
+            url="$(cygpath -m "$tgz")"; cert="$(cygpath -m "$cert")"  # a path: D:/a/...
           else
             languages="CXX Fortran"
             url="file://$tgz"
