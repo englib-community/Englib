@@ -167,6 +167,8 @@
 | `Cert.Civil.Frame.Collapse` | [`"frame-collapse"`](../kinds/frame-collapse.md) |
 | `Cert.Civil.Frame.Equilibrium.Meaning` | Plane frame certificates: what a verified one means |
 | `Cert.Civil.Frame.Equilibrium` | [`"frame"`](../kinds/frame.md) |
+| `Cert.Civil.Frame.Robust.Meaning` | Robust plane frames: what a verified certificate means |
+| `Cert.Civil.Frame.Robust` | [`"frame-removal"`](../kinds/frame-removal.md), [`"frame-ductile"`](../kinds/frame-ductile.md) |
 | `Cert.Civil.Frame.Space.Meaning` | Space frame certificates: what a verified one means |
 | `Cert.Civil.Frame.Space` | [`"space-frame"`](../kinds/space-frame.md) |
 | `Cert.Civil.Geotech.EarthPressure.Meaning` | Retaining wall certificates: what a verified one means |

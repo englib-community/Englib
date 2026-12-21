@@ -16,7 +16,8 @@ from typing import Sequence
 
 from ._common import _rat, _root_up, gauss_solve
 
-__all__ = ["PlasticMember", "frame_collapse", "frame_collapse_certificate"]
+__all__ = ["PlasticMember", "frame_collapse", "frame_collapse_certificate",
+           "frame_ductile_certificate", "frame_removal_certificate", "removal_scenario"]
 
 
 @dataclass(frozen=True)
@@ -58,7 +59,7 @@ def _columns(xy, members, n):
 
 
 def frame_collapse(coords, members: Sequence[PlasticMember], loads: dict, supports: dict,
-                   margin=Fraction(1, 10**6)):
+                   margin=Fraction(1, 10**6), mechanism: bool = True):
     """Bracket the collapse factor of a load pattern. ``loads`` maps a node to ``(horizontal,
     vertical, anticlockwise moment)``, ``supports`` a node to three flags (horizontal,
     vertical, rotation). Returns ``(factor, forces, reactions, motion)``: exact forces
@@ -141,6 +142,8 @@ def frame_collapse(coords, members: Sequence[PlasticMember], loads: dict, suppor
             for d, w in cols[3 * j + c].items():
                 total[d] += w * q[3 * j + c]
     reactions = [total[d] - mu * P[d] if d in fixed else Fraction(0) for d in range(3 * n)]
+    if not mechanism:
+        return mu, forces, reactions, None
     # Mechanism: the multipliers of the node balances, scaled so that the pattern does work 1.
     y = np.array(res.eqlin.marginals)
     v = np.zeros(3 * n)
@@ -180,3 +183,73 @@ def frame_collapse_certificate(coords, members: Sequence[PlasticMember], loads: 
                          for i, flags in supports.items()],
             "members": out, "factor": _rat(factor), "required": _rat(Fraction(required)),
             "motion": [[_rat(motion[3 * i + k]) for k in range(3)] for i in range(n)]}
+
+
+def _strength(mb):
+    return {"u": mb.u, "v": mb.v, "axial": _rat(Fraction(mb.axial)),
+            "shear": _rat(Fraction(mb.shear)), "bending": _rat(Fraction(mb.bending))}
+
+
+def removal_scenario(coords, members: Sequence[PlasticMember], supports: dict, name: str,
+                     removed: Sequence[int], loads: dict) -> dict:
+    """One scenario of a ``frame-removal`` certificate: the frame without the members
+    ``removed`` carries ``loads`` (the accidental combination). Its forces come from the
+    collapse linear program of the damaged frame, scaled to factor 1; raises if the damaged
+    frame carries less than the loads."""
+    xy = [(Fraction(x), Fraction(y)) for x, y in coords]
+    keep = [j for j in range(len(members)) if j not in set(removed)]
+    used = sorted({members[j].u for j in keep} | {members[j].v for j in keep})
+    for i, row in loads.items():
+        if i not in used and any(Fraction(x) != 0 for x in row):
+            raise ValueError(f"{name}: node {i} is loaded but no member is left at it")
+    new = {i: k for k, i in enumerate(used)}
+    sub = [PlasticMember(new[members[j].u], new[members[j].v], members[j].axial,
+                         members[j].shear, members[j].bending) for j in keep]
+    mu, forces, reactions, _ = frame_collapse(
+        [coords[i] for i in used], sub, {new[i]: r for i, r in loads.items() if i in new},
+        {new[i]: f for i, f in supports.items() if i in new}, mechanism=False)
+    if mu < 1:
+        raise ValueError(f"{name}: the frame carries only {float(mu):.3f} times the loads")
+    zero = {k: _rat(0) for k in ("fx", "fy", "ms", "me", "bound")}
+    out = [dict(zero) for _ in members]
+    for j, mb, (fx, fy, ms, me) in zip(keep, sub, forces):
+        fx, fy, ms, me = fx / mu, fy / mu, ms / mu, me / mu
+        a, b = xy[members[j].u], xy[members[j].v]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        out[j] = {"fx": _rat(fx), "fy": _rat(fy), "ms": _rat(ms), "me": _rat(me),
+                  "bound": _rat(_root_up((fx * dx + fy * dy) ** 2 / (dx * dx + dy * dy)))}
+    react = [[Fraction(0)] * 3 for _ in coords]
+    for i, k in new.items():
+        react[i] = [reactions[3 * k + c] / mu for c in range(3)]
+    P = [[Fraction(0)] * 3 for _ in coords]
+    for i, row in loads.items():
+        P[i] = [Fraction(x) for x in row]
+    return {"name": name, "removed": list(removed),
+            "loads": [[_rat(x) for x in row] for row in P],
+            "reactions": [[_rat(x) for x in row] for row in react], "forces": out}
+
+
+def frame_removal_certificate(coords, members: Sequence[PlasticMember], supports: dict,
+                              scenarios) -> dict:
+    """A ``frame-removal`` certificate. ``scenarios`` is a list of ``(name, removed members,
+    loads)``; every scenario is solved by ``removal_scenario``."""
+    return {"kind": "frame-removal", "coords": [[_rat(Fraction(x)), _rat(Fraction(y))]
+                                                for x, y in coords],
+            "supports": [{"node": i, "restrained": [bool(f) for f in flags]}
+                         for i, flags in supports.items()],
+            "members": [_strength(mb) for mb in members],
+            "scenarios": [removal_scenario(coords, members, supports, n, r, ld)
+                          for n, r, ld in scenarios]}
+
+
+def frame_ductile_certificate(coords, members: Sequence[PlasticMember], overstrength,
+                              joints=()) -> dict:
+    """A ``frame-ductile`` certificate. ``joints`` is a list of ``(node, columns, beams,
+    ratio)``. The checks are Lean's; the overstrength factor and the ratio come from a cited
+    code."""
+    return {"kind": "frame-ductile", "coords": [[_rat(Fraction(x)), _rat(Fraction(y))]
+                                                for x, y in coords],
+            "members": [_strength(mb) for mb in members],
+            "overstrength": _rat(Fraction(overstrength)),
+            "joints": [{"node": i, "columns": list(c), "beams": list(b),
+                        "ratio": _rat(Fraction(r))} for i, c, b, r in joints]}

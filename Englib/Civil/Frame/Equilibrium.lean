@@ -215,7 +215,8 @@ theorem StrengthOK.mono {s : State n m} {c c' : Capacity m} (h : F.StrengthOK s 
   · exact interaction_mono ha0 hb0 hn0 (ha j) (hb j) e3
   · exact interaction_mono ha0 hb0 hn0 (ha j) (hb j) e4
 
-private theorem abs_div_sqrt_le {a b l : ℚ} (hb : 0 ≤ b) (hl : 0 < l) (h : a ^ 2 ≤ b ^ 2 * l) :
+/-- A force from its square: if `a² ≤ b² l` then `|a / √l| ≤ b`. -/
+theorem abs_div_sqrt_le {a b l : ℚ} (hb : 0 ≤ b) (hl : 0 < l) (h : a ^ 2 ≤ b ^ 2 * l) :
     |(a : ℝ) / √(l : ℝ)| ≤ b := by
   have hl' : (0 : ℝ) < l := by exact_mod_cast hl
   have hb' : (0 : ℝ) ≤ b := by exact_mod_cast hb

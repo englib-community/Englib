@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 430 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 432 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -219,6 +219,8 @@ The 430 kinds, by the field of the module that checks them. Each page gives the 
 | `"footing"` | pressure and settlement of a footing within limits | [Footing certificates](kinds/footing.md) |
 | `"frame"` | a plane frame is in equilibrium and its members are strong enough | [Frame certificates](kinds/frame.md) |
 | `"frame-collapse"` | a ductile plane frame carries a required factor of its loads, with its collapse factor bracketed | [Frame plastic collapse certificates](kinds/frame-collapse.md) |
+| `"frame-ductile"` | every member of a plane frame yields in bending before its shear strength is reached, and listed joints have stronger columns than beams | [Frame capacity design (ductile before brittle) certificates](kinds/frame-ductile.md) |
+| `"frame-removal"` | a plane frame stands without each listed member (a column lost in an accident), by the static theorem | [Frame removal (alternate load path) certificates](kinds/frame-removal.md) |
 | `"joists"` | each floor joist bends less than its limit | [Joist certificates](kinds/joists.md) |
 | `"lifts"` | each crane lift is within the crane's load chart | [Lift certificates](kinds/lifts.md) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](kinds/pipe-network.md) |

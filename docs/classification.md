@@ -20,7 +20,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 4002 Automotive engineering | `Englib/Automotive/` | 6 of 6 | 28 |
 | 4003 Biomedical engineering | `Englib/Biomedical/` | 12 of 12 | 33 |
 | 4004 Chemical engineering | `Englib/Chemical/` | 12 of 12 | 27 |
-| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 60 |
+| 4005 Civil engineering | `Englib/Civil/` | 14 of 14 | 62 |
 | 4006 Communications engineering | `Englib/Communications/` | 9 of 9 | 23 |
 | 4007 Control engineering, mechatronics and robotics | `Englib/Control/` | 12 of 12 | 58 |
 | 4008 Electrical engineering | `Englib/Electrical/` | 9 of 9 | 29 |
@@ -112,7 +112,7 @@ The names and codes come from Australian and New Zealand Standard Research Class
 | 400507 Fire safety engineering | `Civil.Fire.SteelHeating` |
 | 400508 Infrastructure engineering and asset management | `Civil.Asset.Depreciation` |
 | 400509 Structural dynamics | `Civil.Dynamics.Spectrum` |
-| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Cable.Cable.Defs`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Plastic`, `Civil.Frame.Plastic.Defs`, `Civil.Frame.Space`, `Civil.Frame.Space.Defs`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Assembly.Defs`, `Civil.Truss.Boundary`, `Civil.Truss.Boundary.Defs`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Equilibrium.Defs`, `Civil.Truss.Mesh`, `Civil.Truss.Mesh.Defs`, `Civil.Truss.Statics`, `Civil.Truss.Strength`, `Civil.Truss.Strength.Defs` |
+| 400510 Structural engineering | `Civil.Beam.Bending`, `Civil.Beam.Buckling`, `Civil.Beam.Design`, `Civil.Beam.Design.Defs`, `Civil.Beam.Section`, `Civil.Cable.Cable`, `Civil.Cable.Cable.Defs`, `Civil.Concrete.Interaction`, `Civil.Concrete.Interaction.Defs`, `Civil.Concrete.Section`, `Civil.Concrete.Section.Defs`, `Civil.Frame.Ductile`, `Civil.Frame.Ductile.Defs`, `Civil.Frame.Equilibrium`, `Civil.Frame.Equilibrium.Defs`, `Civil.Frame.Plastic`, `Civil.Frame.Plastic.Defs`, `Civil.Frame.Space`, `Civil.Frame.Space.Defs`, `Civil.Plate.Circular`, `Civil.Steel.EN1993Compression`, `Civil.Steel.Profiles`, `Civil.Steel.Profiles.Defs`, `Civil.Truss.Assembly`, `Civil.Truss.Assembly.Defs`, `Civil.Truss.Boundary`, `Civil.Truss.Boundary.Defs`, `Civil.Truss.Determinacy`, `Civil.Truss.Equilibrium`, `Civil.Truss.Equilibrium.Defs`, `Civil.Truss.Mesh`, `Civil.Truss.Mesh.Defs`, `Civil.Truss.Statics`, `Civil.Truss.Strength`, `Civil.Truss.Strength.Defs` |
 | 400511 Timber engineering | `Civil.Timber.Joist`, `Civil.Timber.Joist.Defs` |
 | 400512 Transport engineering | `Civil.Traffic.Flow` |
 | 400513 Water resources engineering | `Civil.Hydraulic.HeadLossLaw`, `Civil.Hydraulic.HeadLossLaw.Defs`, `Civil.Hydraulic.OpenChannel`, `Civil.Hydraulic.PipeNetwork`, `Civil.Hydraulic.PipeNetwork.Defs`, `Civil.Hydrology.Reservoir` |

@@ -191,6 +191,8 @@
         "forward-rate",
         "frame",
         "frame-collapse",
+        "frame-ductile",
+        "frame-removal",
         "frequency-bands",
         "froude-model",
         "fuel-co2",
@@ -3199,6 +3201,36 @@
       },
       "then": {
         "$ref": "frame-collapse.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "frame-ductile"
+          }
+        }
+      },
+      "then": {
+        "$ref": "frame-ductile.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "frame-removal"
+          }
+        }
+      },
+      "then": {
+        "$ref": "frame-removal.schema.json"
       }
     },
     {

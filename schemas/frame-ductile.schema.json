@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/frame-ductile.schema.json",
+  "title": "Englib frame capacity design certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "coords",
+    "members",
+    "overstrength",
+    "joints"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "frame-ductile"
+    },
+    "coords": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "axial",
+          "shear",
+          "bending"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "axial": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "shear": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "bending": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "overstrength": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "joints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "columns",
+          "beams",
+          "ratio"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "beams": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "ratio": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    }
+  }
+}

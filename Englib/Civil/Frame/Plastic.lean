@@ -40,6 +40,8 @@ mechanism takes more work from the loads than its members can dissipate.
   (`StrengthOK`), no motion takes more work from the loads and reactions than the members
   dissipate.
 * `Frame.dissipation_le_dissUpQ`: the checker's rational bound of the dissipation.
+* `Frame.static_without`: **the static theorem for a damaged frame**: members carrying no force
+  (removed) dissipate nothing, and the others suffice.
 * `Frame.static_of_yield`: the same for any convex yield sets of the sections that contain
   those four points, and any bound `D` of the work each member can take.
 
@@ -237,6 +239,20 @@ theorem static {s : State n m} {c : Capacity m} (h : F.Equilibrium s) (hc : F.St
     loadWork v s ≤ ∑ j, F.dissipation v c j := by
   rw [F.virtual_work v h fun j => (hc j).1.1]
   exact sum_le_sum fun j _ => F.work_le_dissipation v h hc j
+
+/-- **Static theorem for a damaged frame**: if the members marked `removed` carry no force,
+the loads and reactions do at most the work the other members can dissipate. So the frame
+without them (a column lost in an accident) does not collapse under these loads. -/
+theorem static_without {s : State n m} {c : Capacity m} (h : F.Equilibrium s)
+    (hc : F.StrengthOK s c) (removed : Fin m → Bool)
+    (h0 : ∀ j, removed j = true → s.fx j = 0 ∧ s.fy j = 0 ∧ s.ms j = 0 ∧ s.me j = 0) :
+    loadWork v s ≤ ∑ j, if removed j then 0 else F.dissipation v c j := by
+  rw [F.virtual_work v h fun j => (hc j).1.1]
+  refine sum_le_sum fun j _ => ?_
+  cases hr : removed j
+  · simpa using F.work_le_dissipation v h hc j
+  · obtain ⟨a, b, c', d⟩ := h0 j hr
+    simp [memberWork, axial, a, b, c', d]
 
 /-- **A convex yield set through `(±P, 0)` and `(0, ±M)` contains the linear interaction**
 `|N| / P + |a| / M ≤ 1`. So the linear interaction is on the safe side of every convex section

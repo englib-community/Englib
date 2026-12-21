@@ -327,17 +327,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   fault trees, N-1 security of DC power flows (`Electrical.Power.DCPowerFlow`, line and
   generator outages) and the static theorem for frames (`Civil.Frame.Plastic`). Next, in
   order of how directly they build on these:
-  - **alternate load paths** (structures): for every member in a list of removal scenarios (a
-    column, a bracing), a static state of the frame without it, under the accidental load
-    combination, within the strengths: by the static theorem, no mechanism of the damaged frame
-    collapses. One `frame` state per scenario, so linear in their number; the load factors, the
-    accidental combination and a factor for sudden removal are inputs from a cited code. Then
-    space frames (`Civil.Frame.Space`, after its own static theorem);
-  - **ductile before brittle** (capacity design): if every member's shear strength is above the
-    shear it carries when plastic hinges form at both its ends, a frame in equilibrium can never
-    reach its shear strength before its bending strength, so it fails by slow, visible yielding
-    rather than a sudden shear break. A theorem on `frame` states (shear `= (Mₛ + Mₑ) / L`
-    without span loads), and the same comparison for joints and columns;
+  - **alternate load paths** (done for plane frames: `frame-removal`, `Frame.static_without`);
+    next: space frames, after their own static theorem, and catenary action of damaged beams;
+  - **ductile before brittle** (done for plane frames: `frame-ductile`, `Civil.Frame.Ductile`:
+    shear after bending, strong columns and weak beams); next: joints and connections, and
+    the bending strength of columns reduced by their axial force;
   - **k failures of a network** (generic): a link or part network that survives any `k`
     failures, proved by `k + 1` disjoint routes (Menger's theorem), checkable route by route.
     For performance rather than connection (the share of the demand still served after any `k`

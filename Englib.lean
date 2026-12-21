@@ -278,6 +278,8 @@ public import Englib.Cert.Civil.Frame.Collapse
 public import Englib.Cert.Civil.Frame.Collapse.Meaning
 public import Englib.Cert.Civil.Frame.Equilibrium
 public import Englib.Cert.Civil.Frame.Equilibrium.Meaning
+public import Englib.Cert.Civil.Frame.Robust
+public import Englib.Cert.Civil.Frame.Robust.Meaning
 public import Englib.Cert.Civil.Frame.Space
 public import Englib.Cert.Civil.Frame.Space.Meaning
 public import Englib.Cert.Civil.Geotech.EarthPressure
@@ -977,6 +979,8 @@ public import Englib.Civil.Construction.Lifts
 public import Englib.Civil.Construction.Lifts.Defs
 public import Englib.Civil.Dynamics.Spectrum
 public import Englib.Civil.Fire.SteelHeating
+public import Englib.Civil.Frame.Ductile
+public import Englib.Civil.Frame.Ductile.Defs
 public import Englib.Civil.Frame.Equilibrium
 public import Englib.Civil.Frame.Equilibrium.Defs
 public import Englib.Civil.Frame.Plastic

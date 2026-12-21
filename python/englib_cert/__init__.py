@@ -191,6 +191,8 @@ kind                                   producers
 ``forward-rate``                       ``forward_rate_certificate``
 ``frame``                              ``frame_certificate``
 ``frame-collapse``                     ``frame_collapse_certificate``
+``frame-ductile``                      ``frame_ductile_certificate``
+``frame-removal``                      ``frame_removal_certificate``
 ``frequency-bands``                    ``frequency_bands_certificate``
 ``froude-model``                       ``froude_model_certificate``
 ``fuel-co2``                           ``fuel_co2_certificate``
@@ -1016,6 +1018,9 @@ from .frame_plastic import (  # noqa: F401
     PlasticMember,
     frame_collapse,
     frame_collapse_certificate,
+    frame_ductile_certificate,
+    frame_removal_certificate,
+    removal_scenario,
 )
 from .gas import (  # noqa: F401
     NASA_GASES,

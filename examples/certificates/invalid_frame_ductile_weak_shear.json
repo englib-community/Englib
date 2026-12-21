@@ -1,0 +1,197 @@
+{
+ "kind": "frame-ductile",
+ "coords": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 7,
+    "den": 2
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 7,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 7,
+    "den": 2
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 7,
+    "den": 1
+   }
+  ]
+ ],
+ "members": [
+  {
+   "u": 0,
+   "v": 1,
+   "axial": {
+    "num": 2000,
+    "den": 1
+   },
+   "shear": {
+    "num": 250,
+    "den": 1
+   },
+   "bending": {
+    "num": 250,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 2,
+   "axial": {
+    "num": 2000,
+    "den": 1
+   },
+   "shear": {
+    "num": 250,
+    "den": 1
+   },
+   "bending": {
+    "num": 250,
+    "den": 1
+   }
+  },
+  {
+   "u": 3,
+   "v": 4,
+   "axial": {
+    "num": 2000,
+    "den": 1
+   },
+   "shear": {
+    "num": 250,
+    "den": 1
+   },
+   "bending": {
+    "num": 250,
+    "den": 1
+   }
+  },
+  {
+   "u": 4,
+   "v": 5,
+   "axial": {
+    "num": 2000,
+    "den": 1
+   },
+   "shear": {
+    "num": 250,
+    "den": 1
+   },
+   "bending": {
+    "num": 250,
+    "den": 1
+   }
+  },
+  {
+   "u": 1,
+   "v": 4,
+   "axial": {
+    "num": 1500,
+    "den": 1
+   },
+   "shear": {
+    "num": 200,
+    "den": 1
+   },
+   "bending": {
+    "num": 180,
+    "den": 1
+   }
+  },
+  {
+   "u": 2,
+   "v": 5,
+   "axial": {
+    "num": 1500,
+    "den": 1
+   },
+   "shear": {
+    "num": 60,
+    "den": 1
+   },
+   "bending": {
+    "num": 180,
+    "den": 1
+   }
+  }
+ ],
+ "overstrength": {
+  "num": 5,
+  "den": 4
+ },
+ "joints": [
+  {
+   "node": 1,
+   "columns": [
+    0,
+    1
+   ],
+   "beams": [
+    4
+   ],
+   "ratio": {
+    "num": 13,
+    "den": 10
+   }
+  },
+  {
+   "node": 4,
+   "columns": [
+    2,
+    3
+   ],
+   "beams": [
+    4
+   ],
+   "ratio": {
+    "num": 13,
+    "den": 10
+   }
+  }
+ ]
+}

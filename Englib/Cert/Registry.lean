@@ -88,6 +88,7 @@ public import Englib.Cert.Civil.Concrete.Section
 public import Englib.Cert.Civil.Construction.Lifts
 public import Englib.Cert.Civil.Frame.Collapse
 public import Englib.Cert.Civil.Frame.Equilibrium
+public import Englib.Cert.Civil.Frame.Robust
 public import Englib.Cert.Civil.Frame.Space
 public import Englib.Cert.Civil.Geotech.EarthPressure
 public import Englib.Cert.Civil.Geotech.Footing
@@ -515,6 +516,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CivilConstructionLifts.kinds,
   Englib.Cert.Kinds.CivilFrameCollapse.kinds,
   Englib.Cert.Kinds.CivilFrameEquilibrium.kinds,
+  Englib.Cert.Kinds.CivilFrameRobust.kinds,
   Englib.Cert.Kinds.CivilFrameSpace.kinds,
   Englib.Cert.Kinds.CivilGeotechEarthPressure.kinds,
   Englib.Cert.Kinds.CivilGeotechFooting.kinds,

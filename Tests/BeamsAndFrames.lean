@@ -98,3 +98,77 @@ work from `required` times the pattern than the members dissipate. -/
 example (V : Cert.VerifiedFrameCollapse) (v : Frame.Motion V.frame.n) (hv : V.frame.Fixed v) :
     (V.req : ℝ) * V.patternWork v ≤ ∑ j, V.frame.frame.dissipation v V.frame.capacity j :=
   V.carries v hv
+
+/-! ## Robust frames: alternate load paths and capacity design -/
+
+/-- Forces of a member `(fy, ms, me)` (no horizontal force, no axial force) as JSON. -/
+def jforce (fy ms me : Int) : String :=
+  "{\"fx\":" ++ jr 0 ++ ",\"fy\":" ++ jr fy ++ ",\"ms\":" ++ jr ms ++ ",\"me\":" ++ jr me ++
+  ",\"bound\":" ++ jr 0 ++ "}"
+
+/-- A scenario: its name, removed members, the load down at node 1, reactions at nodes 0 and 2
+`(vertical, moment)`, and member forces. -/
+def jscenario (name : String) (removed : List Nat) (load : Int) (r0 r2 : Int × Int)
+    (forces : List String) : String :=
+  "{\"name\":\"" ++ name ++ "\",\"removed\":" ++ toString removed ++ ",\"loads\":[" ++
+  jrow [0, 0, 0] ++ "," ++ jrow [0, -load, 0] ++ "," ++ jrow [0, 0, 0] ++ "],\"reactions\":[" ++
+  jrow [0, r0.1, r0.2] ++ "," ++ jrow [0, 0, 0] ++ "," ++ jrow [0, r2.1, r2.2] ++
+  "],\"forces\":[" ++ ",".intercalate forces ++ "]}"
+
+/-- A beam of two spans of 10, fixed at both ends (nodes 0 and 2), bending strength 40. -/
+def twoSpans (scenarios : List String) : String :=
+  "{\"kind\":\"frame-removal\",\"coords\":[" ++ jrow [0, 0] ++ "," ++ jrow [10, 0] ++ "," ++
+  jrow [20, 0] ++ "],\"supports\":[{\"node\":0,\"restrained\":[true,true,true]}," ++
+  "{\"node\":2,\"restrained\":[true,true,true]}],\"members\":[" ++
+  ",".intercalate ([(0, 1), (1, 2)].map fun (u, v) => "{\"u\":" ++ toString u ++ ",\"v\":" ++
+    toString v ++ ",\"axial\":" ++ jr 100 ++ ",\"shear\":" ++ jr 100 ++ ",\"bending\":" ++
+    jr 40 ++ "}") ++ "],\"scenarios\":[" ++ ",".intercalate scenarios ++ "]}"
+
+/-- Intact, load 4: fixed-end moments 10, mid-span moment 10. -/
+def intact : String :=
+  jscenario "intact" [] 4 (2, 10) (2, -10) [jforce 2 10 10, jforce (-2) (-10) (-10)]
+
+/-- Without the right span, load 4: the left span is a cantilever with fixing moment 40. -/
+def withoutRight : String :=
+  jscenario "without the right span" [1] 4 (4, 40) (0, 0) [jforce 4 40 0, jforce 0 0 0]
+
+/- Accepted: the beam stands intact and without its right span. -/
+#guard match Cert.verifyFrameRemovalJson (twoSpans [intact, withoutRight]) with
+  | .ok V => V.scenarios.length == 2
+  | .error _ => false
+
+/- Refused: the removed span still carries the intact forces. -/
+#guard (Cert.verifyFrameRemovalJson (twoSpans [jscenario "bad" [1] 4 (2, 10) (2, -10)
+  [jforce 2 10 10, jforce (-2) (-10) (-10)]])).toBool == false
+
+/- Refused: without the right span, the load 5 needs a fixing moment 50, above 40. -/
+#guard (Cert.verifyFrameRemovalJson (twoSpans [jscenario "heavy" [1] 5 (5, 50) (0, 0)
+  [jforce 5 50 0, jforce 0 0 0]])).toBool == false
+
+/-- The same beam for capacity design: shear strength `shear`, overstrength `γ = num / 4`, and a
+joint at node 1 with the given columns, beams and ratio. -/
+def ductile (shear γ4 : Int) (cols beams : List Nat) (ratio : Int) : String :=
+  "{\"kind\":\"frame-ductile\",\"coords\":[" ++ jrow [0, 0] ++ "," ++ jrow [10, 0] ++ "," ++
+  jrow [20, 0] ++ "],\"members\":[" ++
+  ",".intercalate ([(0, 1), (1, 2)].map fun (u, v) => "{\"u\":" ++ toString u ++ ",\"v\":" ++
+    toString v ++ ",\"axial\":" ++ jr 100 ++ ",\"shear\":" ++ jr shear ++ ",\"bending\":" ++
+    jr 40 ++ "}") ++ "],\"overstrength\":{\"num\":" ++ toString γ4 ++ ",\"den\":4}," ++
+  "\"joints\":[{\"node\":1,\"columns\":" ++ toString cols ++ ",\"beams\":" ++ toString beams ++
+  ",\"ratio\":" ++ jr ratio ++ "}]}"
+
+/- Accepted: `2 × 5/4 × 40 = 100 ≤ 10 × 10`, and at node 1, `1 × 40 ≤ 40`. -/
+#guard (Cert.verifyFrameDuctileJson (ductile 10 5 [0] [1] 1)).toBool
+/- Refused: shear strength 9, `100 > 90`. -/
+#guard (Cert.verifyFrameDuctileJson (ductile 9 5 [0] [1] 1)).toBool == false
+/- Refused: the joint asks the columns to be twice as strong as the beams. -/
+#guard (Cert.verifyFrameDuctileJson (ductile 10 5 [0] [1] 2)).toBool == false
+/- Refused: member 1 is at node 1 but not listed. -/
+#guard (Cert.verifyFrameDuctileJson (ductile 10 5 [0] [] 1)).toBool == false
+/- Refused: a negative overstrength factor. -/
+#guard (Cert.verifyFrameDuctileJson (ductile 10 (-5) [0] [1] 1)).toBool == false
+
+/-- With the certificate, shear never reaches its strength before bending. -/
+example (V : Cert.VerifiedFrameDuctile) {s : Frame.State V.n V.m} (h : V.frame.Equilibrium s)
+    (j : Fin V.m) (hs : |s.ms j| ≤ V.γ * V.capacity.bending j)
+    (he : |s.me j| ≤ V.γ * V.capacity.bending j) : |V.frame.shear s j| ≤ V.capacity.shear j :=
+  V.shear_le h j hs he
