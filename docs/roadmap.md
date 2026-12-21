@@ -291,18 +291,22 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   complete verifiers can produce, with lemmas, bounds proved once and used in the rest of the
   tree; done). Next:
   - readers for the proof files that existing verifiers write, where their format is stable;
-  - inference in floating point: the network as it runs (IEEE 754 binary32 or binary64, a
-    stated order of the sums, fused multiply-add or not), not only in exact arithmetic. Under the
-    standard model of floating-point arithmetic each operation has a relative error of at most
-    the unit roundoff (underflow adds an absolute term; overflow must be excluded by the bounds),
-    and an inner product of `n` terms in any order is within `γₙ |x|ᵀ|y|` of the exact one,
-    `γₙ = nu / (1 − nu)`. Carried through the layers (ReLU is exact), these put the
-    floating-point output within a proved distance of the exact one, which the claim absorbs as
-    a margin. The sources are to be cited when the work is done.
-    Then lower precisions (binary16, bfloat16, integer quantisation), whose rounding is too
-    coarse to ignore;
+  - inference in floating point (done for binary16, binary32 and binary64, sums in any order,
+    with or without fused multiply-add: `relu-float-bounds`); next: bfloat16 and integer
+    quantisation;
   - other activations that are piecewise linear (leaky ReLU, max pooling) and properties with
     several linear constraints on the input (polytopes, not only boxes).
+- **Variety reduction** (done: `Core.VarietyReduction`, kind `variety-reduction`, weak
+  duality of the linear relaxation). Next: substitution rules given as a table (who may replace
+  whom) as well as by comparing properties; a cost that falls with the quantity ordered;
+  examples with real catalogs once their data are cited (`Core.Catalog`).
+- **Sparse models from data** (the question SINDy asks): given data, a library of candidate
+  terms and a tolerance, certify that a model with few terms fits every data point within the
+  tolerance (exact residuals), and that no term can be dropped: for each term, a Farkas
+  certificate that the model without it cannot fit (linear in the number of terms). That a
+  model is the sparsest of all needs one such certificate per smaller set of terms, so only
+  for small libraries. The claim is about the data and the library given, never about the
+  physics.
 - **Units**: connect `Quantity` to Civil (typed loads and coordinates).
 - **Tooling**: CI (GitHub Actions with `lake exe cache get`), doc-gen4.
 - **SciLean**: add `Englib.Bridge.SciLean` once a SciLean release targets

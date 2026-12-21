@@ -456,6 +456,8 @@ public import Englib.Cert.Core.UnitCheck
 public import Englib.Cert.Core.UnitCheck.Meaning
 public import Englib.Cert.Core.Validation
 public import Englib.Cert.Core.Validation.Meaning
+public import Englib.Cert.Core.VarietyReduction
+public import Englib.Cert.Core.VarietyReduction.Meaning
 public import Englib.Cert.Core.Verification
 public import Englib.Cert.Core.Verification.Cohort
 public import Englib.Cert.Core.Verification.Cohort.Meaning
@@ -1296,6 +1298,8 @@ public import Englib.Core.Validation.Paired
 public import Englib.Core.Validation.Paired.Defs
 public import Englib.Core.Validity
 public import Englib.Core.Validity.Defs
+public import Englib.Core.VarietyReduction
+public import Englib.Core.VarietyReduction.Defs
 public import Englib.Core.Verification.Cohort
 public import Englib.Core.Verification.Cohort.Defs
 public import Englib.Core.Verification.GridConvergence

@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 428 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 429 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -83,6 +83,7 @@ The 428 kinds, by the field of the module that checks them. Each page gives the 
 | `"turbine"` | a steam flow through a turbine gives a shaft power (IAPWS-IF97 values) | [Boiler and turbine certificates](kinds/boiler.md) |
 | `"unit-consistency"` | every equation of a program has the same dimension on both sides, and every coefficient is the one its units require | [Units in equations: consistent dimensions, exact conversions](kinds/unit-consistency.md) |
 | `"validation-comparison"` | the model error of a simulation, compared with one experimental value, is at most a required bound, given the numerical, input and experimental uncertainties | [Validation comparison: model error from one experiment](kinds/validation-comparison.md) |
+| `"variety-reduction"` | a few part types serve every use, and no choice of as many types is cheaper by more than a proved gap | [Variety reduction certificates](kinds/variety-reduction.md) |
 | `"water"` | a water or steam state agrees with IAPWS-IF97, inside its range | [Water certificates](kinds/water.md) |
 | `"wet-steam"` | the enthalpy of wet steam (IAPWS-IF97 on the saturation line) | [Wet steam certificates](kinds/wet-steam.md) |
 | `"wet-turbine"` | a steam flow through a turbine with a wet outlet gives a shaft power | [Wet steam certificates](kinds/wet-steam.md) |

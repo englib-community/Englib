@@ -101,6 +101,7 @@
 | `Core.Validation.Comparison` | validation comparison error and validation uncertainty (ASME V&V 20-2009 as quoted by Roache 2017; Roache's conservative aggregation and cases 1A and 2*) | **exact decision of `U_val ≤ b`; the model error bound `|δ| ≤ U_val + |E|`** |
 | `Core.Validation.Paired` | paired comparison of simulated and measured values at the same sites (RMS error, Pearson's correlation, bias), as in Pathmanathan and Gray 2018 | **exact decision of `RMS ≤ b` and `r ≥ r_min`, the square roots squared out** |
 | `Core.Validity` | range of validity computed from tests | outside the tests, **no proof** |
+| `Core.VarietyReduction` | choosing few part types (bolts, profiles, bar sizes) to serve many uses | **every use is served by a part meeting its rules**; **no choice of at most `K` types is cheaper than a bound from prices** |
 | `Core.Verification.Cohort` | mesh studies repeated over a cohort of cases (Galappaththige et al. 2022): the error of each case against its finest mesh, absolute or by the scaled infinity norm, and the coefficient of variation of the errors | **every sample of every case within the bound; the coefficient of variation decided exactly, the square root squared out** |
 | `Core.Verification.GridConvergence` | Roache's grid convergence index, rule of Oberkampf and Roy (2010), Table 8.1 | **a claimed numerical uncertainty is at least the GCI, checked exactly** |
 | `Core.Verification.Order` | observed order of accuracy from two meshes | **a bound on the observed order is an exact comparison of fractions** |

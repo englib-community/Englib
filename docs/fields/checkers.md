@@ -345,6 +345,8 @@
 | `Cert.Core.UnitCheck` | [`"unit-consistency"`](../kinds/unit-consistency.md) |
 | `Cert.Core.Validation.Meaning` | Validation metric certificates: what a verified one means |
 | `Cert.Core.Validation` | [`"area-metric"`](../kinds/area-metric.md), [`"paired-comparison"`](../kinds/paired-comparison.md), [`"validation-comparison"`](../kinds/validation-comparison.md) |
+| `Cert.Core.VarietyReduction.Meaning` | Variety reduction certificates: what a verified one means |
+| `Cert.Core.VarietyReduction` | [`"variety-reduction"`](../kinds/variety-reduction.md) |
 | `Cert.Core.Verification.Cohort.Meaning` | Mesh studies over a cohort: what a verified certificate means |
 | `Cert.Core.Verification.Cohort` | [`"cohort-convergence"`](../kinds/cohort-convergence.md) |
 | `Cert.Core.Verification.Meaning` | Code and solution verification certificates: what a verified one means |

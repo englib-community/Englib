@@ -1,0 +1,13356 @@
+{
+ "kind": "variety-reduction",
+ "properties": [
+  "diameter (mm)",
+  "length (mm)",
+  "proof load (kN)"
+ ],
+ "types": [
+  {
+   "name": "M6x20 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 59,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x20 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 313,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x20 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 331,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x25 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 49,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x25 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 263,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x25 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 281,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x30 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 127,
+    "den": 5000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x30 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 689,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x30 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 743,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x35 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 263,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x35 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1441,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x35 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1567,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x40 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 17,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x40 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 94,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x40 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 103,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x45 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 281,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x45 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1567,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x45 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1729,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x50 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 29,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x50 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 163,
+    "den": 5000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x50 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 181,
+    "den": 5000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x55 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 299,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x55 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1693,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x55 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1891,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x60 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 77,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x60 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 439,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x60 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 493,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x65 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 317,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x65 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1819,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x65 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 2053,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x70 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 163,
+    "den": 5000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x70 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 941,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x70 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1067,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x75 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 67,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x75 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 389,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x75 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 443,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x80 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 43,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x80 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 251,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x80 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 287,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x85 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 353,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x85 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 2071,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x85 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 2377,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x90 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 181,
+    "den": 5000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x90 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1067,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x90 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1229,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x95 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 371,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x95 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 2197,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x95 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 2539,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x100 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 19,
+    "den": 500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x100 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 113,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x100 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 131,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x105 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 389,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x105 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 2323,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x105 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 2701,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x110 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 199,
+    "den": 5000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x110 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1193,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x110 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1391,
+    "den": 25000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x115 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 407,
+    "den": 10000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x115 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 2449,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x115 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 2863,
+    "den": 50000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x120 L1",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 26,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x120 L2",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 157,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M6x120 L3",
+   "values": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 126,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 184,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x20 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 33,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x20 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 181,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x20 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 197,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x25 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 7,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x25 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 39,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x25 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 43,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x30 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 37,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x30 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 209,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x30 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 233,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x35 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 39,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x35 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 223,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x35 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 251,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x40 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 41,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x40 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 237,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x40 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 269,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x45 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 43,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x45 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 251,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x45 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 287,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x50 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 9,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x50 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 53,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x50 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 61,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x55 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 47,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x55 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 279,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x55 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 323,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x60 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 49,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x60 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 293,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x60 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 341,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x65 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 51,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x65 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 307,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x65 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 359,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x70 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 53,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x70 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 321,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x70 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 377,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x75 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 11,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x75 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 67,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x75 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 79,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x80 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 57,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x80 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 349,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x80 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 413,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x85 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 59,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x85 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 363,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x85 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 431,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x90 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 61,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x90 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 377,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x90 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 449,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x95 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 63,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x95 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 391,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x95 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 467,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x100 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 13,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x100 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 81,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x100 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 97,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x105 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 67,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x105 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 419,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x105 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 503,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x110 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 69,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x110 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 433,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x110 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 521,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x115 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 71,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x115 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 447,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x115 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 539,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x120 L1",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 73,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x120 L2",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 32,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 461,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M8x120 L3",
+   "values": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 224,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 557,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x20 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 3,
+    "den": 100
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x20 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 17,
+    "den": 500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x20 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 19,
+    "den": 500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x25 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 13,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x25 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 3,
+    "den": 80
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x25 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 17,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x30 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 7,
+    "den": 200
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x30 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 41,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x30 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 47,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x35 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 3,
+    "den": 80
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x35 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 89,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x35 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 103,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x40 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1,
+    "den": 25
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x40 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 6,
+    "den": 125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x40 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 7,
+    "den": 125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x45 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 17,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x45 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 103,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x45 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 121,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x50 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 9,
+    "den": 200
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x50 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 11,
+    "den": 200
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x50 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 13,
+    "den": 200
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x55 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 19,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x55 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 117,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x55 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 139,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x60 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1,
+    "den": 20
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x60 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 31,
+    "den": 500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x60 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 37,
+    "den": 500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x65 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 21,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x65 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 131,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x65 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 157,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x70 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 11,
+    "den": 200
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x70 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 69,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x70 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 83,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x75 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 23,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x75 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 29,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x75 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 7,
+    "den": 80
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x80 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 3,
+    "den": 50
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x80 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 19,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x80 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 23,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x85 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1,
+    "den": 16
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x85 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 159,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x85 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 193,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x90 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 13,
+    "den": 200
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x90 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 83,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x90 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 101,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x95 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 27,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x95 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 173,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x95 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 211,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x100 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 7,
+    "den": 100
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x100 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 9,
+    "den": 100
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x100 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 11,
+    "den": 100
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x105 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 29,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x105 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 187,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x105 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 229,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x110 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 3,
+    "den": 40
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x110 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 97,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x110 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 119,
+    "den": 1000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x115 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 31,
+    "den": 400
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x115 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 201,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x115 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 247,
+    "den": 2000
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x120 L1",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 2,
+    "den": 25
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x120 L2",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 13,
+    "den": 125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M10x120 L3",
+   "values": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 16,
+    "den": 125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x20 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 43,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x20 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 251,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x20 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 287,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x25 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 19,
+    "den": 500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x25 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 113,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x25 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 131,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x30 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 26,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x30 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 157,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x30 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 184,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x35 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 113,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x35 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 691,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x35 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 817,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x40 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 61,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x40 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 377,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x40 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 449,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x45 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 131,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x45 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 817,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x45 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 979,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x50 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 7,
+    "den": 125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x50 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 44,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x50 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 53,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x55 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 149,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x55 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 943,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x55 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1141,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x60 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 79,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x60 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 503,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x60 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 611,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x65 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 167,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x65 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1069,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x65 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1303,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x70 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 44,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x70 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 283,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x70 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 346,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x75 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 37,
+    "den": 500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x75 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 239,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x75 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 293,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x80 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 97,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x80 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 629,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x80 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 773,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x85 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 203,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x85 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1321,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x85 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1627,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x90 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 53,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x90 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 346,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x90 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 427,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x95 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 221,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x95 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1447,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x95 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1789,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x100 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 23,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x100 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 151,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x100 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 187,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x105 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 239,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x105 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1573,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x105 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1951,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x110 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 62,
+    "den": 625
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x110 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 409,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x110 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 508,
+    "den": 3125
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x115 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 257,
+    "den": 2500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x115 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1699,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x115 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 2113,
+    "den": 12500
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x120 L1",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 133,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x120 L2",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 881,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M12x120 L3",
+   "values": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1097,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x20 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 57,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x20 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 349,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x20 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 413,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x25 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 13,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x25 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 81,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x25 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 97,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x30 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 73,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x30 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 461,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x30 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 557,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x35 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 81,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x35 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 517,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x35 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 629,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x40 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 89,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x40 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 573,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x40 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 701,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x45 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 97,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x45 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 629,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x45 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 773,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x50 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 21,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x50 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 137,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x50 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 169,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x55 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 113,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x55 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 741,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x55 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 917,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x60 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 121,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x60 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 797,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x60 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 989,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x65 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 129,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x65 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 853,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x65 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1061,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x70 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 137,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x70 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 909,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x70 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1133,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x75 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 29,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x75 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 193,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x75 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 241,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x80 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 153,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x80 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1021,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x80 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1277,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x85 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 161,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x85 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1077,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x85 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1349,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x90 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 169,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x90 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1133,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x90 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1421,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x95 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 177,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x95 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1189,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x95 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1493,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x100 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 37,
+    "den": 250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x100 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 249,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x100 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 313,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x105 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 193,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x105 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1301,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x105 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1637,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x110 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 201,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x110 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1357,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x110 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 110,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1709,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x115 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 209,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x115 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1413,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x115 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1781,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x120 L1",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 217,
+    "den": 1250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x120 L2",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ],
+   "unitCost": {
+    "num": 1469,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  },
+  {
+   "name": "M16x120 L3",
+   "values": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 896,
+     "den": 5
+    }
+   ],
+   "unitCost": {
+    "num": 1853,
+    "den": 6250
+   },
+   "typeCost": {
+    "num": 40,
+    "den": 1
+   }
+  }
+ ],
+ "rules": [
+  {
+   "property": 0,
+   "relation": "equal"
+  },
+  {
+   "property": 1,
+   "relation": "atLeast"
+  },
+  {
+   "property": 1,
+   "relation": "atMost"
+  },
+  {
+   "property": 2,
+   "relation": "atLeast"
+  }
+ ],
+ "uses": [
+  {
+   "name": "joint 1",
+   "quantity": {
+    "num": 1383,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 2",
+   "quantity": {
+    "num": 242,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 29,
+     "den": 1
+    },
+    {
+     "num": 44,
+     "den": 1
+    },
+    {
+     "num": 486,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 3",
+   "quantity": {
+    "num": 1913,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 94,
+     "den": 1
+    },
+    {
+     "num": 109,
+     "den": 1
+    },
+    {
+     "num": 23,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 4",
+   "quantity": {
+    "num": 226,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 47,
+     "den": 1
+    },
+    {
+     "num": 62,
+     "den": 1
+    },
+    {
+     "num": 1408,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 5",
+   "quantity": {
+    "num": 542,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 73,
+     "den": 1
+    },
+    {
+     "num": 88,
+     "den": 1
+    },
+    {
+     "num": 864,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 6",
+   "quantity": {
+    "num": 171,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 423,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 7",
+   "quantity": {
+    "num": 1341,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 2176,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 8",
+   "quantity": {
+    "num": 1249,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 27,
+     "den": 1
+    },
+    {
+     "num": 42,
+     "den": 1
+    },
+    {
+     "num": 3584,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 9",
+   "quantity": {
+    "num": 145,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 26,
+     "den": 1
+    },
+    {
+     "num": 41,
+     "den": 1
+    },
+    {
+     "num": 1224,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 10",
+   "quantity": {
+    "num": 908,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 37,
+     "den": 1
+    },
+    {
+     "num": 52,
+     "den": 1
+    },
+    {
+     "num": 2432,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 11",
+   "quantity": {
+    "num": 1219,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 89,
+     "den": 1
+    },
+    {
+     "num": 104,
+     "den": 1
+    },
+    {
+     "num": 432,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 12",
+   "quantity": {
+    "num": 420,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 91,
+     "den": 1
+    },
+    {
+     "num": 106,
+     "den": 1
+    },
+    {
+     "num": 63,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 13",
+   "quantity": {
+    "num": 1358,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 94,
+     "den": 1
+    },
+    {
+     "num": 109,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 14",
+   "quantity": {
+    "num": 1171,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 67,
+     "den": 1
+    },
+    {
+     "num": 82,
+     "den": 1
+    },
+    {
+     "num": 416,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 15",
+   "quantity": {
+    "num": 1317,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 107,
+     "den": 1
+    },
+    {
+     "num": 207,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 16",
+   "quantity": {
+    "num": 1138,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 83,
+     "den": 1
+    },
+    {
+     "num": 98,
+     "den": 1
+    },
+    {
+     "num": 1008,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 17",
+   "quantity": {
+    "num": 1249,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 1764,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 18",
+   "quantity": {
+    "num": 558,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    },
+    {
+     "num": 81,
+     "den": 1
+    },
+    {
+     "num": 1404,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 19",
+   "quantity": {
+    "num": 1226,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 51,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    },
+    {
+     "num": 16,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 20",
+   "quantity": {
+    "num": 1842,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 87,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 51,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 21",
+   "quantity": {
+    "num": 1297,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 77,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 38,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 22",
+   "quantity": {
+    "num": 906,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 468,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 23",
+   "quantity": {
+    "num": 1961,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 63,
+     "den": 1
+    },
+    {
+     "num": 78,
+     "den": 1
+    },
+    {
+     "num": 464,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 24",
+   "quantity": {
+    "num": 1418,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 73,
+     "den": 1
+    },
+    {
+     "num": 88,
+     "den": 1
+    },
+    {
+     "num": 792,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 25",
+   "quantity": {
+    "num": 1666,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 91,
+     "den": 1
+    },
+    {
+     "num": 106,
+     "den": 1
+    },
+    {
+     "num": 504,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 26",
+   "quantity": {
+    "num": 767,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 63,
+     "den": 1
+    },
+    {
+     "num": 78,
+     "den": 1
+    },
+    {
+     "num": 64,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 27",
+   "quantity": {
+    "num": 1682,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 83,
+     "den": 1
+    },
+    {
+     "num": 98,
+     "den": 1
+    },
+    {
+     "num": 3648,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 28",
+   "quantity": {
+    "num": 1984,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 28,
+     "den": 1
+    },
+    {
+     "num": 43,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 29",
+   "quantity": {
+    "num": 1410,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 64,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 30",
+   "quantity": {
+    "num": 1486,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 27,
+     "den": 1
+    },
+    {
+     "num": 42,
+     "den": 1
+    },
+    {
+     "num": 594,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 31",
+   "quantity": {
+    "num": 1445,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 117,
+     "den": 1
+    },
+    {
+     "num": 56,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 32",
+   "quantity": {
+    "num": 840,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 56,
+     "den": 1
+    },
+    {
+     "num": 71,
+     "den": 1
+    },
+    {
+     "num": 468,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 33",
+   "quantity": {
+    "num": 777,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 22,
+     "den": 1
+    },
+    {
+     "num": 37,
+     "den": 1
+    },
+    {
+     "num": 49,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 34",
+   "quantity": {
+    "num": 1061,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 98,
+     "den": 1
+    },
+    {
+     "num": 113,
+     "den": 1
+    },
+    {
+     "num": 432,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 35",
+   "quantity": {
+    "num": 638,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 47,
+     "den": 1
+    },
+    {
+     "num": 62,
+     "den": 1
+    },
+    {
+     "num": 621,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 36",
+   "quantity": {
+    "num": 850,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 51,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    },
+    {
+     "num": 144,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 37",
+   "quantity": {
+    "num": 969,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 216,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 38",
+   "quantity": {
+    "num": 1859,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 1332,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 39",
+   "quantity": {
+    "num": 620,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 176,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 40",
+   "quantity": {
+    "num": 1860,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 2268,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 41",
+   "quantity": {
+    "num": 219,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 49,
+     "den": 1
+    },
+    {
+     "num": 64,
+     "den": 1
+    },
+    {
+     "num": 1044,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 42",
+   "quantity": {
+    "num": 1398,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 544,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 43",
+   "quantity": {
+    "num": 1752,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 21,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    },
+    {
+     "num": 816,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 44",
+   "quantity": {
+    "num": 627,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 43,
+     "den": 1
+    },
+    {
+     "num": 58,
+     "den": 1
+    },
+    {
+     "num": 2304,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 45",
+   "quantity": {
+    "num": 1144,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 38,
+     "den": 1
+    },
+    {
+     "num": 53,
+     "den": 1
+    },
+    {
+     "num": 414,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 46",
+   "quantity": {
+    "num": 702,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 98,
+     "den": 1
+    },
+    {
+     "num": 113,
+     "den": 1
+    },
+    {
+     "num": 56,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 47",
+   "quantity": {
+    "num": 1391,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 944,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 48",
+   "quantity": {
+    "num": 1999,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 78,
+     "den": 1
+    },
+    {
+     "num": 93,
+     "den": 1
+    },
+    {
+     "num": 621,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 49",
+   "quantity": {
+    "num": 867,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 576,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 50",
+   "quantity": {
+    "num": 1349,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 33,
+     "den": 1
+    },
+    {
+     "num": 48,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 51",
+   "quantity": {
+    "num": 187,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 27,
+     "den": 1
+    },
+    {
+     "num": 42,
+     "den": 1
+    },
+    {
+     "num": 1152,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 52",
+   "quantity": {
+    "num": 275,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 76,
+     "den": 1
+    },
+    {
+     "num": 91,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 53",
+   "quantity": {
+    "num": 259,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 1
+    },
+    {
+     "num": 111,
+     "den": 1
+    },
+    {
+     "num": 23,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 54",
+   "quantity": {
+    "num": 1148,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 107,
+     "den": 1
+    },
+    {
+     "num": 261,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 55",
+   "quantity": {
+    "num": 102,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    },
+    {
+     "num": 81,
+     "den": 1
+    },
+    {
+     "num": 531,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 56",
+   "quantity": {
+    "num": 820,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 46,
+     "den": 1
+    },
+    {
+     "num": 61,
+     "den": 1
+    },
+    {
+     "num": 531,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 57",
+   "quantity": {
+    "num": 761,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 101,
+     "den": 1
+    },
+    {
+     "num": 116,
+     "den": 1
+    },
+    {
+     "num": 576,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 58",
+   "quantity": {
+    "num": 301,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    },
+    {
+     "num": 81,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 59",
+   "quantity": {
+    "num": 1033,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 82,
+     "den": 1
+    },
+    {
+     "num": 97,
+     "den": 1
+    },
+    {
+     "num": 441,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 60",
+   "quantity": {
+    "num": 345,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 59,
+     "den": 1
+    },
+    {
+     "num": 74,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 61",
+   "quantity": {
+    "num": 592,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 63,
+     "den": 1
+    },
+    {
+     "num": 78,
+     "den": 1
+    },
+    {
+     "num": 603,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 62",
+   "quantity": {
+    "num": 97,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 1908,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 63",
+   "quantity": {
+    "num": 350,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 87,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 688,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 64",
+   "quantity": {
+    "num": 1131,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 23,
+     "den": 1
+    },
+    {
+     "num": 38,
+     "den": 1
+    },
+    {
+     "num": 4352,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 65",
+   "quantity": {
+    "num": 1475,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 117,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 66",
+   "quantity": {
+    "num": 1910,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 86,
+     "den": 1
+    },
+    {
+     "num": 101,
+     "den": 1
+    },
+    {
+     "num": 43,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 67",
+   "quantity": {
+    "num": 506,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 1104,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 68",
+   "quantity": {
+    "num": 1079,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 89,
+     "den": 1
+    },
+    {
+     "num": 104,
+     "den": 1
+    },
+    {
+     "num": 4416,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 69",
+   "quantity": {
+    "num": 1305,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 101,
+     "den": 1
+    },
+    {
+     "num": 116,
+     "den": 1
+    },
+    {
+     "num": 34,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 70",
+   "quantity": {
+    "num": 1565,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 144,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 71",
+   "quantity": {
+    "num": 1059,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 60,
+     "den": 1
+    },
+    {
+     "num": 848,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 72",
+   "quantity": {
+    "num": 1668,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 23,
+     "den": 1
+    },
+    {
+     "num": 38,
+     "den": 1
+    },
+    {
+     "num": 21,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 73",
+   "quantity": {
+    "num": 446,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 74",
+   "quantity": {
+    "num": 1705,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 64,
+     "den": 1
+    },
+    {
+     "num": 79,
+     "den": 1
+    },
+    {
+     "num": 3072,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 75",
+   "quantity": {
+    "num": 501,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    },
+    {
+     "num": 81,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 76",
+   "quantity": {
+    "num": 452,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 49,
+     "den": 1
+    },
+    {
+     "num": 64,
+     "den": 1
+    },
+    {
+     "num": 18,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 77",
+   "quantity": {
+    "num": 1328,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 46,
+     "den": 1
+    },
+    {
+     "num": 61,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 78",
+   "quantity": {
+    "num": 1912,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 79",
+   "quantity": {
+    "num": 1759,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 117,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 80",
+   "quantity": {
+    "num": 1586,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 69,
+     "den": 1
+    },
+    {
+     "num": 84,
+     "den": 1
+    },
+    {
+     "num": 117,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 81",
+   "quantity": {
+    "num": 938,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 81,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 1
+    },
+    {
+     "num": 496,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 82",
+   "quantity": {
+    "num": 860,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 31,
+     "den": 1
+    },
+    {
+     "num": 46,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 83",
+   "quantity": {
+    "num": 1989,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 71,
+     "den": 1
+    },
+    {
+     "num": 86,
+     "den": 1
+    },
+    {
+     "num": 2412,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 84",
+   "quantity": {
+    "num": 310,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 85",
+   "quantity": {
+    "num": 1903,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 513,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 86",
+   "quantity": {
+    "num": 1302,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 103,
+     "den": 1
+    },
+    {
+     "num": 118,
+     "den": 1
+    },
+    {
+     "num": 1044,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 87",
+   "quantity": {
+    "num": 1969,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 3968,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 88",
+   "quantity": {
+    "num": 1172,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 89",
+   "quantity": {
+    "num": 1687,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 22,
+     "den": 1
+    },
+    {
+     "num": 37,
+     "den": 1
+    },
+    {
+     "num": 64,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 90",
+   "quantity": {
+    "num": 1962,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 87,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 603,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 91",
+   "quantity": {
+    "num": 1741,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 512,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 92",
+   "quantity": {
+    "num": 485,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 23,
+     "den": 1
+    },
+    {
+     "num": 38,
+     "den": 1
+    },
+    {
+     "num": 576,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 93",
+   "quantity": {
+    "num": 1614,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 84,
+     "den": 1
+    },
+    {
+     "num": 99,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 94",
+   "quantity": {
+    "num": 1164,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 61,
+     "den": 1
+    },
+    {
+     "num": 76,
+     "den": 1
+    },
+    {
+     "num": 2304,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 95",
+   "quantity": {
+    "num": 1913,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    },
+    {
+     "num": 51,
+     "den": 1
+    },
+    {
+     "num": 828,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 96",
+   "quantity": {
+    "num": 1244,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 78,
+     "den": 1
+    },
+    {
+     "num": 93,
+     "den": 1
+    },
+    {
+     "num": 62,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 97",
+   "quantity": {
+    "num": 317,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 73,
+     "den": 1
+    },
+    {
+     "num": 88,
+     "den": 1
+    },
+    {
+     "num": 3328,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 98",
+   "quantity": {
+    "num": 1095,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 3392,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 99",
+   "quantity": {
+    "num": 425,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 76,
+     "den": 1
+    },
+    {
+     "num": 91,
+     "den": 1
+    },
+    {
+     "num": 621,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 100",
+   "quantity": {
+    "num": 1686,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 20,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 4416,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 101",
+   "quantity": {
+    "num": 1019,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 42,
+     "den": 1
+    },
+    {
+     "num": 57,
+     "den": 1
+    },
+    {
+     "num": 464,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 102",
+   "quantity": {
+    "num": 176,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 35,
+     "den": 1
+    },
+    {
+     "num": 50,
+     "den": 1
+    },
+    {
+     "num": 704,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 103",
+   "quantity": {
+    "num": 1136,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 107,
+     "den": 1
+    },
+    {
+     "num": 122,
+     "den": 1
+    },
+    {
+     "num": 53,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 104",
+   "quantity": {
+    "num": 267,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 81,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 1
+    },
+    {
+     "num": 4416,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 105",
+   "quantity": {
+    "num": 441,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 27,
+     "den": 1
+    },
+    {
+     "num": 42,
+     "den": 1
+    },
+    {
+     "num": 448,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 106",
+   "quantity": {
+    "num": 250,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 69,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 107",
+   "quantity": {
+    "num": 107,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 77,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 704,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 108",
+   "quantity": {
+    "num": 1304,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 76,
+     "den": 1
+    },
+    {
+     "num": 91,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 109",
+   "quantity": {
+    "num": 458,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 97,
+     "den": 1
+    },
+    {
+     "num": 112,
+     "den": 1
+    },
+    {
+     "num": 3328,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 110",
+   "quantity": {
+    "num": 1142,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 77,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 52,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 111",
+   "quantity": {
+    "num": 1481,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 84,
+     "den": 1
+    },
+    {
+     "num": 99,
+     "den": 1
+    },
+    {
+     "num": 252,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 112",
+   "quantity": {
+    "num": 1878,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 53,
+     "den": 1
+    },
+    {
+     "num": 68,
+     "den": 1
+    },
+    {
+     "num": 704,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 113",
+   "quantity": {
+    "num": 903,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 77,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 448,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 114",
+   "quantity": {
+    "num": 697,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 432,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 115",
+   "quantity": {
+    "num": 927,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 63,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 116",
+   "quantity": {
+    "num": 670,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 47,
+     "den": 1
+    },
+    {
+     "num": 62,
+     "den": 1
+    },
+    {
+     "num": 558,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 117",
+   "quantity": {
+    "num": 1367,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 117,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 118",
+   "quantity": {
+    "num": 1858,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 38,
+     "den": 1
+    },
+    {
+     "num": 53,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 119",
+   "quantity": {
+    "num": 1579,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 79,
+     "den": 1
+    },
+    {
+     "num": 94,
+     "den": 1
+    },
+    {
+     "num": 544,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 120",
+   "quantity": {
+    "num": 383,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 459,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 121",
+   "quantity": {
+    "num": 933,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 208,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 122",
+   "quantity": {
+    "num": 912,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 71,
+     "den": 1
+    },
+    {
+     "num": 86,
+     "den": 1
+    },
+    {
+     "num": 2624,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 123",
+   "quantity": {
+    "num": 238,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 65,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 128,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 124",
+   "quantity": {
+    "num": 1184,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 22,
+     "den": 1
+    },
+    {
+     "num": 37,
+     "den": 1
+    },
+    {
+     "num": 41,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 125",
+   "quantity": {
+    "num": 87,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 76,
+     "den": 1
+    },
+    {
+     "num": 91,
+     "den": 1
+    },
+    {
+     "num": 468,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 126",
+   "quantity": {
+    "num": 1327,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 62,
+     "den": 1
+    },
+    {
+     "num": 77,
+     "den": 1
+    },
+    {
+     "num": 1908,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 127",
+   "quantity": {
+    "num": 281,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 24,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 128",
+   "quantity": {
+    "num": 593,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 33,
+     "den": 1
+    },
+    {
+     "num": 48,
+     "den": 1
+    },
+    {
+     "num": 16,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 129",
+   "quantity": {
+    "num": 421,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 69,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 130",
+   "quantity": {
+    "num": 1789,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    },
+    {
+     "num": 51,
+     "den": 1
+    },
+    {
+     "num": 47,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 131",
+   "quantity": {
+    "num": 1148,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 71,
+     "den": 1
+    },
+    {
+     "num": 86,
+     "den": 1
+    },
+    {
+     "num": 29,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 132",
+   "quantity": {
+    "num": 1484,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 93,
+     "den": 1
+    },
+    {
+     "num": 108,
+     "den": 1
+    },
+    {
+     "num": 3264,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 133",
+   "quantity": {
+    "num": 167,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 31,
+     "den": 1
+    },
+    {
+     "num": 46,
+     "den": 1
+    },
+    {
+     "num": 37,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 134",
+   "quantity": {
+    "num": 600,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 74,
+     "den": 1
+    },
+    {
+     "num": 89,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 135",
+   "quantity": {
+    "num": 1691,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 101,
+     "den": 1
+    },
+    {
+     "num": 116,
+     "den": 1
+    },
+    {
+     "num": 9,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 136",
+   "quantity": {
+    "num": 1803,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 58,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 137",
+   "quantity": {
+    "num": 1816,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 28,
+     "den": 1
+    },
+    {
+     "num": 43,
+     "den": 1
+    },
+    {
+     "num": 576,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 138",
+   "quantity": {
+    "num": 744,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 78,
+     "den": 1
+    },
+    {
+     "num": 93,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 139",
+   "quantity": {
+    "num": 1323,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 73,
+     "den": 1
+    },
+    {
+     "num": 88,
+     "den": 1
+    },
+    {
+     "num": 2368,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 140",
+   "quantity": {
+    "num": 1503,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 25,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 848,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 141",
+   "quantity": {
+    "num": 586,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 34,
+     "den": 1
+    },
+    {
+     "num": 49,
+     "den": 1
+    },
+    {
+     "num": 96,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 142",
+   "quantity": {
+    "num": 1959,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 43,
+     "den": 1
+    },
+    {
+     "num": 58,
+     "den": 1
+    },
+    {
+     "num": 288,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 143",
+   "quantity": {
+    "num": 1137,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 144",
+   "quantity": {
+    "num": 1074,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 57,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    },
+    {
+     "num": 768,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 145",
+   "quantity": {
+    "num": 1695,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 69,
+     "den": 1
+    },
+    {
+     "num": 672,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 146",
+   "quantity": {
+    "num": 81,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 52,
+     "den": 1
+    },
+    {
+     "num": 67,
+     "den": 1
+    },
+    {
+     "num": 198,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 147",
+   "quantity": {
+    "num": 438,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 84,
+     "den": 1
+    },
+    {
+     "num": 99,
+     "den": 1
+    },
+    {
+     "num": 99,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 148",
+   "quantity": {
+    "num": 1964,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 80,
+     "den": 1
+    },
+    {
+     "num": 95,
+     "den": 1
+    },
+    {
+     "num": 448,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 149",
+   "quantity": {
+    "num": 1727,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 33,
+     "den": 1
+    },
+    {
+     "num": 48,
+     "den": 1
+    },
+    {
+     "num": 2232,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 150",
+   "quantity": {
+    "num": 1168,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 104,
+     "den": 1
+    },
+    {
+     "num": 119,
+     "den": 1
+    },
+    {
+     "num": 1836,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 151",
+   "quantity": {
+    "num": 1458,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 84,
+     "den": 1
+    },
+    {
+     "num": 99,
+     "den": 1
+    },
+    {
+     "num": 1404,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 152",
+   "quantity": {
+    "num": 456,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 49,
+     "den": 1
+    },
+    {
+     "num": 64,
+     "den": 1
+    },
+    {
+     "num": 656,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 153",
+   "quantity": {
+    "num": 161,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 71,
+     "den": 1
+    },
+    {
+     "num": 86,
+     "den": 1
+    },
+    {
+     "num": 672,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 154",
+   "quantity": {
+    "num": 1330,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 21,
+     "den": 1
+    },
+    {
+     "num": 36,
+     "den": 1
+    },
+    {
+     "num": 384,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 155",
+   "quantity": {
+    "num": 163,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 75,
+     "den": 1
+    },
+    {
+     "num": 90,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 156",
+   "quantity": {
+    "num": 1832,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 396,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 157",
+   "quantity": {
+    "num": 1276,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 105,
+     "den": 1
+    },
+    {
+     "num": 120,
+     "den": 1
+    },
+    {
+     "num": 2432,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 158",
+   "quantity": {
+    "num": 990,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 57,
+     "den": 1
+    },
+    {
+     "num": 72,
+     "den": 1
+    },
+    {
+     "num": 352,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 159",
+   "quantity": {
+    "num": 963,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 40,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 592,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 160",
+   "quantity": {
+    "num": 723,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 53,
+     "den": 1
+    },
+    {
+     "num": 68,
+     "den": 1
+    },
+    {
+     "num": 387,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 161",
+   "quantity": {
+    "num": 120,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 61,
+     "den": 1
+    },
+    {
+     "num": 76,
+     "den": 1
+    },
+    {
+     "num": 448,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 162",
+   "quantity": {
+    "num": 424,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 47,
+     "den": 1
+    },
+    {
+     "num": 62,
+     "den": 1
+    },
+    {
+     "num": 42,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 163",
+   "quantity": {
+    "num": 221,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 62,
+     "den": 1
+    },
+    {
+     "num": 77,
+     "den": 1
+    },
+    {
+     "num": 396,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 164",
+   "quantity": {
+    "num": 1393,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 55,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 1872,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 165",
+   "quantity": {
+    "num": 1639,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 51,
+     "den": 1
+    },
+    {
+     "num": 66,
+     "den": 1
+    },
+    {
+     "num": 832,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 166",
+   "quantity": {
+    "num": 1723,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 31,
+     "den": 1
+    },
+    {
+     "num": 46,
+     "den": 1
+    },
+    {
+     "num": 324,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 167",
+   "quantity": {
+    "num": 1251,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 38,
+     "den": 1
+    },
+    {
+     "num": 53,
+     "den": 1
+    },
+    {
+     "num": 81,
+     "den": 5
+    }
+   ]
+  },
+  {
+   "name": "joint 168",
+   "quantity": {
+    "num": 663,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 6,
+     "den": 1
+    },
+    {
+     "num": 70,
+     "den": 1
+    },
+    {
+     "num": 85,
+     "den": 1
+    },
+    {
+     "num": 189,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 169",
+   "quantity": {
+    "num": 223,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 10,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 34,
+     "den": 1
+    }
+   ]
+  },
+  {
+   "name": "joint 170",
+   "quantity": {
+    "num": 367,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 87,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 4352,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 171",
+   "quantity": {
+    "num": 717,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 69,
+     "den": 1
+    },
+    {
+     "num": 84,
+     "den": 1
+    },
+    {
+     "num": 4352,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 172",
+   "quantity": {
+    "num": 1533,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 39,
+     "den": 1
+    },
+    {
+     "num": 54,
+     "den": 1
+    },
+    {
+     "num": 1368,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 173",
+   "quantity": {
+    "num": 139,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 102,
+     "den": 1
+    },
+    {
+     "num": 117,
+     "den": 1
+    },
+    {
+     "num": 1856,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 174",
+   "quantity": {
+    "num": 1552,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 100,
+     "den": 1
+    },
+    {
+     "num": 115,
+     "den": 1
+    },
+    {
+     "num": 3008,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 175",
+   "quantity": {
+    "num": 1591,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 37,
+     "den": 1
+    },
+    {
+     "num": 52,
+     "den": 1
+    },
+    {
+     "num": 3392,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 176",
+   "quantity": {
+    "num": 1742,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 107,
+     "den": 1
+    },
+    {
+     "num": 1344,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 177",
+   "quantity": {
+    "num": 1366,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 16,
+     "den": 1
+    },
+    {
+     "num": 107,
+     "den": 1
+    },
+    {
+     "num": 122,
+     "den": 1
+    },
+    {
+     "num": 4096,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 178",
+   "quantity": {
+    "num": 135,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 30,
+     "den": 1
+    },
+    {
+     "num": 45,
+     "den": 1
+    },
+    {
+     "num": 336,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 179",
+   "quantity": {
+    "num": 264,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 8,
+     "den": 1
+    },
+    {
+     "num": 101,
+     "den": 1
+    },
+    {
+     "num": 116,
+     "den": 1
+    },
+    {
+     "num": 688,
+     "den": 25
+    }
+   ]
+  },
+  {
+   "name": "joint 180",
+   "quantity": {
+    "num": 153,
+    "den": 1
+   },
+   "need": [
+    {
+     "num": 12,
+     "den": 1
+    },
+    {
+     "num": 77,
+     "den": 1
+    },
+    {
+     "num": 92,
+     "den": 1
+    },
+    {
+     "num": 396,
+     "den": 5
+    }
+   ]
+  }
+ ],
+ "maxTypes": 39,
+ "chosen": [
+  14,
+  23,
+  32,
+  44,
+  53,
+  71,
+  80,
+  88,
+  92,
+  100,
+  107,
+  115,
+  130,
+  140,
+  145,
+  158,
+  164,
+  169,
+  176,
+  177,
+  182,
+  201,
+  203,
+  214,
+  218,
+  222,
+  227,
+  232,
+  240,
+  242,
+  257,
+  266,
+  275,
+  280,
+  289,
+  290,
+  297,
+  299,
+  304,
+  308
+ ],
+ "assign": [
+  145,
+  14,
+  177,
+  275,
+  222,
+  44,
+  266,
+  266,
+  203,
+  266,
+  107,
+  176,
+  53,
+  100,
+  53,
+  107,
+  214,
+  227,
+  88,
+  176,
+  169,
+  14,
+  92,
+  222,
+  53,
+  158,
+  299,
+  201,
+  164,
+  14,
+  182,
+  218,
+  130,
+  115,
+  23,
+  88,
+  201,
+  232,
+  107,
+  218,
+  214,
+  80,
+  71,
+  275,
+  14,
+  176,
+  107,
+  44,
+  289,
+  203,
+  203,
+  100,
+  177,
+  53,
+  32,
+  23,
+  115,
+  289,
+  44,
+  214,
+  32,
+  203,
+  107,
+  257,
+  177,
+  169,
+  92,
+  299,
+  182,
+  88,
+  80,
+  130,
+  169,
+  280,
+  158,
+  23,
+  145,
+  257,
+  177,
+  32,
+  107,
+  140,
+  227,
+  14,
+  14,
+  240,
+  290,
+  140,
+  71,
+  44,
+  100,
+  71,
+  169,
+  280,
+  201,
+  164,
+  290,
+  266,
+  44,
+  257,
+  80,
+  266,
+  182,
+  299,
+  266,
+  140,
+  290,
+  44,
+  308,
+  164,
+  232,
+  275,
+  100,
+  32,
+  53,
+  23,
+  14,
+  145,
+  100,
+  32,
+  80,
+  289,
+  100,
+  130,
+  227,
+  218,
+  169,
+  80,
+  140,
+  145,
+  164,
+  299,
+  140,
+  100,
+  53,
+  140,
+  71,
+  44,
+  289,
+  71,
+  80,
+  23,
+  176,
+  88,
+  88,
+  23,
+  44,
+  289,
+  203,
+  242,
+  232,
+  88,
+  100,
+  71,
+  169,
+  53,
+  304,
+  88,
+  80,
+  23,
+  280,
+  145,
+  32,
+  218,
+  92,
+  14,
+  14,
+  32,
+  176,
+  299,
+  290,
+  203,
+  304,
+  304,
+  266,
+  297,
+  308,
+  71,
+  115,
+  227
+ ],
+ "prices": [
+  {
+   "num": 4666843,
+   "den": 60000
+  },
+  {
+   "num": 2403149,
+   "den": 37500
+  },
+  {
+   "num": 330949,
+   "den": 2000
+  },
+  {
+   "num": 103621,
+   "den": 3125
+  },
+  {
+   "num": 357991,
+   "den": 6250
+  },
+  {
+   "num": 434169,
+   "den": 50000
+  },
+  {
+   "num": 940041,
+   "den": 6250
+  },
+  {
+   "num": 875549,
+   "den": 6250
+  },
+  {
+   "num": 13021,
+   "den": 1250
+  },
+  {
+   "num": 318254,
+   "den": 3125
+  },
+  {
+   "num": 547331,
+   "den": 6250
+  },
+  {
+   "num": 1308749,
+   "den": 15000
+  },
+  {
+   "num": 9079283,
+   "den": 75000
+  },
+  {
+   "num": 472023,
+   "den": 6250
+  },
+  {
+   "num": 172527,
+   "den": 2500
+  },
+  {
+   "num": 1263677,
+   "den": 9375
+  },
+  {
+   "num": 1627447,
+   "den": 12500
+  },
+  {
+   "num": 215667,
+   "den": 3125
+  },
+  {
+   "num": 220067,
+   "den": 3125
+  },
+  {
+   "num": 110103,
+   "den": 500
+  },
+  {
+   "num": 1781039,
+   "den": 15000
+  },
+  {
+   "num": 783237,
+   "den": 25000
+  },
+  {
+   "num": 703999,
+   "den": 6250
+  },
+  {
+   "num": 2935807,
+   "den": 18750
+  },
+  {
+   "num": 2249933,
+   "den": 25000
+  },
+  {
+   "num": 3870733,
+   "den": 30000
+  },
+  {
+   "num": 1255613,
+   "den": 3125
+  },
+  {
+   "num": 365056,
+   "den": 3125
+  },
+  {
+   "num": 14241,
+   "den": 100
+  },
+  {
+   "num": 153058,
+   "den": 3125
+  },
+  {
+   "num": 46519,
+   "den": 250
+  },
+  {
+   "num": 1931629,
+   "den": 18750
+  },
+  {
+   "num": 80031,
+   "den": 2000
+  },
+  {
+   "num": 102917,
+   "den": 1250
+  },
+  {
+   "num": 157267,
+   "den": 6250
+  },
+  {
+   "num": 6103,
+   "den": 125
+  },
+  {
+   "num": 513587,
+   "den": 9375
+  },
+  {
+   "num": 8526119,
+   "den": 37500
+  },
+  {
+   "num": 27838,
+   "den": 625
+  },
+  {
+   "num": 143778,
+   "den": 625
+  },
+  {
+   "num": 455312,
+   "den": 9375
+  },
+  {
+   "num": 810746,
+   "den": 9375
+  },
+  {
+   "num": 993863,
+   "den": 9375
+  },
+  {
+   "num": 574959,
+   "den": 6250
+  },
+  {
+   "num": 117832,
+   "den": 3125
+  },
+  {
+   "num": 41769,
+   "den": 500
+  },
+  {
+   "num": 649597,
+   "den": 6250
+  },
+  {
+   "num": 11444737,
+   "den": 75000
+  },
+  {
+   "num": 885207,
+   "den": 6250
+  },
+  {
+   "num": 605701,
+   "den": 6250
+  },
+  {
+   "num": 83963,
+   "den": 6250
+  },
+  {
+   "num": 4741,
+   "den": 250
+  },
+  {
+   "num": 2331,
+   "den": 100
+  },
+  {
+   "num": 8824549,
+   "den": 150000
+  },
+  {
+   "num": 14637,
+   "den": 3125
+  },
+  {
+   "num": 2691313,
+   "den": 30000
+  },
+  {
+   "num": 1941739,
+   "den": 18750
+  },
+  {
+   "num": 307321,
+   "den": 6250
+  },
+  {
+   "num": 2622787,
+   "den": 50000
+  },
+  {
+   "num": 89907,
+   "den": 2500
+  },
+  {
+   "num": 6552859,
+   "den": 75000
+  },
+  {
+   "num": 238981,
+   "den": 12500
+  },
+  {
+   "num": 115358,
+   "den": 3125
+  },
+  {
+   "num": 2450101,
+   "den": 18750
+  },
+  {
+   "num": 1829,
+   "den": 16
+  },
+  {
+   "num": 19291,
+   "den": 100
+  },
+  {
+   "num": 837922,
+   "den": 9375
+  },
+  {
+   "num": 337727,
+   "den": 1250
+  },
+  {
+   "num": 31059,
+   "den": 200
+  },
+  {
+   "num": 521159,
+   "den": 6250
+  },
+  {
+   "num": 1592687,
+   "den": 18750
+  },
+  {
+   "num": 42951,
+   "den": 500
+  },
+  {
+   "num": 38579,
+   "den": 1000
+  },
+  {
+   "num": 5221951,
+   "den": 18750
+  },
+  {
+   "num": 90069,
+   "den": 2000
+  },
+  {
+   "num": 213683,
+   "den": 12500
+  },
+  {
+   "num": 7706173,
+   "den": 60000
+  },
+  {
+   "num": 483928,
+   "den": 3125
+  },
+  {
+   "num": 1182397,
+   "den": 7500
+  },
+  {
+   "num": 227591,
+   "den": 3125
+  },
+  {
+   "num": 210581,
+   "den": 3125
+  },
+  {
+   "num": 166423,
+   "den": 2000
+  },
+  {
+   "num": 3236103,
+   "den": 12500
+  },
+  {
+   "num": 6386,
+   "den": 625
+  },
+  {
+   "num": 344443,
+   "den": 5000
+  },
+  {
+   "num": 724823,
+   "den": 3750
+  },
+  {
+   "num": 2797949,
+   "den": 6250
+  },
+  {
+   "num": 5943763,
+   "den": 60000
+  },
+  {
+   "num": 393071,
+   "den": 6250
+  },
+  {
+   "num": 330633,
+   "den": 3125
+  },
+  {
+   "num": 2066069,
+   "den": 18750
+  },
+  {
+   "num": 22601,
+   "den": 1250
+  },
+  {
+   "num": 155751,
+   "den": 1000
+  },
+  {
+   "num": 112326,
+   "den": 625
+  },
+  {
+   "num": 84172,
+   "den": 625
+  },
+  {
+   "num": 300553,
+   "den": 1875
+  },
+  {
+   "num": 427633,
+   "den": 6250
+  },
+  {
+   "num": 37011,
+   "den": 250
+  },
+  {
+   "num": 20893,
+   "den": 1000
+  },
+  {
+   "num": 469551,
+   "den": 3125
+  },
+  {
+   "num": 968173,
+   "den": 18750
+  },
+  {
+   "num": 68024,
+   "den": 3125
+  },
+  {
+   "num": 2848169,
+   "den": 15000
+  },
+  {
+   "num": 398631,
+   "den": 6250
+  },
+  {
+   "num": 309141,
+   "den": 6250
+  },
+  {
+   "num": 14,
+   "den": 1
+  },
+  {
+   "num": 456037,
+   "den": 18750
+  },
+  {
+   "num": 200327,
+   "den": 3125
+  },
+  {
+   "num": 391361,
+   "den": 3125
+  },
+  {
+   "num": 57671,
+   "den": 500
+  },
+  {
+   "num": 2286413,
+   "den": 12500
+  },
+  {
+   "num": 3228329,
+   "den": 9375
+  },
+  {
+   "num": 1152017,
+   "den": 18750
+  },
+  {
+   "num": 743699,
+   "den": 25000
+  },
+  {
+   "num": 340867,
+   "den": 6000
+  },
+  {
+   "num": 33031,
+   "den": 1250
+  },
+  {
+   "num": 626627,
+   "den": 12500
+  },
+  {
+   "num": 13006,
+   "den": 125
+  },
+  {
+   "num": 680549,
+   "den": 6250
+  },
+  {
+   "num": 109921,
+   "den": 6250
+  },
+  {
+   "num": 301359,
+   "den": 6250
+  },
+  {
+   "num": 491112,
+   "den": 3125
+  },
+  {
+   "num": 42721,
+   "den": 3125
+  },
+  {
+   "num": 592387,
+   "den": 7500
+  },
+  {
+   "num": 37149,
+   "den": 3125
+  },
+  {
+   "num": 388811,
+   "den": 2500
+  },
+  {
+   "num": 23323,
+   "den": 1000
+  },
+  {
+   "num": 170191,
+   "den": 6250
+  },
+  {
+   "num": 2947,
+   "den": 125
+  },
+  {
+   "num": 12523,
+   "den": 125
+  },
+  {
+   "num": 13202,
+   "den": 125
+  },
+  {
+   "num": 1230026,
+   "den": 3125
+  },
+  {
+   "num": 1169,
+   "den": 125
+  },
+  {
+   "num": 5172,
+   "den": 125
+  },
+  {
+   "num": 4841333,
+   "den": 50000
+  },
+  {
+   "num": 12621,
+   "den": 125
+  },
+  {
+   "num": 272107,
+   "den": 3125
+  },
+  {
+   "num": 114297,
+   "den": 3125
+  },
+  {
+   "num": 1443911,
+   "den": 6250
+  },
+  {
+   "num": 404307,
+   "den": 6250
+  },
+  {
+   "num": 84091,
+   "den": 3125
+  },
+  {
+   "num": 3704469,
+   "den": 50000
+  },
+  {
+   "num": 128931,
+   "den": 1000
+  },
+  {
+   "num": 192783,
+   "den": 3125
+  },
+  {
+   "num": 115599,
+   "den": 1250
+  },
+  {
+   "num": 166293,
+   "den": 50000
+  },
+  {
+   "num": 309003,
+   "den": 12500
+  },
+  {
+   "num": 3436706,
+   "den": 9375
+  },
+  {
+   "num": 3202477,
+   "den": 18750
+  },
+  {
+   "num": 2354216,
+   "den": 9375
+  },
+  {
+   "num": 1186083,
+   "den": 6250
+  },
+  {
+   "num": 77748,
+   "den": 3125
+  },
+  {
+   "num": 69391,
+   "den": 6250
+  },
+  {
+   "num": 30989,
+   "den": 625
+  },
+  {
+   "num": 13529,
+   "den": 1000
+  },
+  {
+   "num": 337088,
+   "den": 3125
+  },
+  {
+   "num": 937222,
+   "den": 3125
+  },
+  {
+   "num": 519602,
+   "den": 9375
+  },
+  {
+   "num": 276381,
+   "den": 6250
+  },
+  {
+   "num": 109623,
+   "den": 3125
+  },
+  {
+   "num": 2316,
+   "den": 125
+  },
+  {
+   "num": 3922,
+   "den": 125
+  },
+  {
+   "num": 235807,
+   "den": 25000
+  },
+  {
+   "num": 1815079,
+   "den": 12500
+  },
+  {
+   "num": 1924601,
+   "den": 18750
+  },
+  {
+   "num": 177469,
+   "den": 3125
+  },
+  {
+   "num": 128853,
+   "den": 3125
+  },
+  {
+   "num": 707421,
+   "den": 25000
+  },
+  {
+   "num": 2453,
+   "den": 100
+  },
+  {
+   "num": 1967689,
+   "den": 18750
+  },
+  {
+   "num": 1023969,
+   "den": 6250
+  },
+  {
+   "num": 1500807,
+   "den": 12500
+  },
+  {
+   "num": 180839,
+   "den": 6250
+  },
+  {
+   "num": 3352316,
+   "den": 9375
+  },
+  {
+   "num": 4125097,
+   "den": 18750
+  },
+  {
+   "num": 591529,
+   "den": 1875
+  },
+  {
+   "num": 4146881,
+   "den": 9375
+  },
+  {
+   "num": 6399,
+   "den": 1250
+  },
+  {
+   "num": 71148,
+   "den": 3125
+  },
+  {
+   "num": 552913,
+   "den": 7500
+  }
+ ],
+ "typePrice": {
+  "num": 54028,
+  "den": 1875
+ }
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/variety-reduction.schema.json",
+  "title": "Englib variety reduction certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "properties",
+    "types",
+    "rules",
+    "uses",
+    "maxTypes",
+    "chosen",
+    "assign",
+    "prices",
+    "typePrice"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "variety-reduction"
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "values",
+          "unitCost",
+          "typeCost"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          },
+          "unitCost": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "typeCost": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "property",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "property": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "relation": {
+            "enum": [
+              "atLeast",
+              "atMost",
+              "equal"
+            ]
+          }
+        }
+      }
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "quantity",
+          "need"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "need": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/rat"
+            }
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "maxTypes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "chosen": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "assign": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 1
+    },
+    "prices": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "minItems": 1
+    },
+    "typePrice": {
+      "$ref": "common.schema.json#/$defs/rat"
+    }
+  }
+}

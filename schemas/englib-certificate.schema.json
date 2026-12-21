@@ -416,6 +416,7 @@
         "unit-consistency",
         "upwind-courant",
         "validation-comparison",
+        "variety-reduction",
         "ventilation-flow",
         "venturi-flow",
         "vessel",
@@ -6572,6 +6573,21 @@
       },
       "then": {
         "$ref": "validation-comparison.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "variety-reduction"
+          }
+        }
+      },
+      "then": {
+        "$ref": "variety-reduction.schema.json"
       }
     },
     {

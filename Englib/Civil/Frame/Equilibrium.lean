@@ -29,6 +29,7 @@ public import Mathlib.Tactic.Ring
 
 * `Frame.Equilibrium.force_x`, `force_y`, `moment`: **loads and reactions balance**.
 * `Frame.abs_innerMoment_le`: the largest moment of a member is at one of its ends.
+* `Frame.StrengthOK.mono`: **stronger members pass too** (same forces, larger strengths).
 * `Frame.strength`: the exact check bounds axial force, shear and moment **everywhere in
   every member**, over the real numbers.
 
@@ -186,6 +187,33 @@ theorem StrengthOKQ_eq (s : State n m) (c : Capacity m) :
 instance decidableStrengthOK (s : State n m) (c : Capacity m) :
     Decidable (F.StrengthOK s c) := by
   unfold StrengthOK; infer_instance
+
+private theorem interaction_mono {B m N M N' M' : ℚ} (hN : 0 < N) (hM : 0 < M) (hB : 0 ≤ B)
+    (hNN : N ≤ N') (hMM : M ≤ M') (h : B * M + |m| * N ≤ N * M) :
+    B * M' + |m| * N' ≤ N' * M' := by
+  have hBN : B ≤ N := by nlinarith [abs_nonneg m]
+  have hmM : |m| ≤ M := by nlinarith
+  nlinarith [mul_nonneg (sub_nonneg.2 hBN) (sub_nonneg.2 hMM),
+    mul_nonneg (sub_nonneg.2 hmM) (sub_nonneg.2 hNN),
+    mul_nonneg (sub_nonneg.2 hNN) (sub_nonneg.2 hMM)]
+
+/-- **Stronger members pass too**: if a state passes the strength check, it passes it with
+strengths at least as large (axial, shear and bending) and the same bound of the axial force.
+So replacing members by stronger ones (a larger profile, a higher grade) keeps the check, as
+long as the loads, and so the forces, stay the same (a heavier member changes its own weight,
+which then must be added to the loads). -/
+theorem StrengthOK.mono {s : State n m} {c c' : Capacity m} (h : F.StrengthOK s c)
+    (ha : ∀ j, c.axial j ≤ c'.axial j) (hv : ∀ j, c.shear j ≤ c'.shear j)
+    (hb : ∀ j, c.bending j ≤ c'.bending j) (hn : c'.bound = c.bound) : F.StrengthOK s c' := by
+  intro j
+  obtain ⟨⟨hl, ha0, hv0, hb0, hn0⟩, e1, e2, e3, e4⟩ := h j
+  have hvv : c.shear j ^ 2 ≤ c'.shear j ^ 2 := pow_le_pow_left₀ hv0 (hv j) 2
+  unfold MemberOK
+  rw [hn]
+  refine ⟨⟨hl, ha0.trans_le (ha j), hv0.trans (hv j), hb0.trans_le (hb j), hn0⟩, e1,
+    e2.trans (mul_le_mul_of_nonneg_right hvv hl.le), ?_, ?_⟩
+  · exact interaction_mono ha0 hb0 hn0 (ha j) (hb j) e3
+  · exact interaction_mono ha0 hb0 hn0 (ha j) (hb j) e4
 
 private theorem abs_div_sqrt_le {a b l : ℚ} (hb : 0 ≤ b) (hl : 0 < l) (h : a ^ 2 ≤ b ^ 2 * l) :
     |(a : ℝ) / √(l : ℝ)| ≤ b := by

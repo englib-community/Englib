@@ -415,6 +415,7 @@ kind                                   producers
 ``unit-consistency``                   ``unit_consistency_certificate``
 ``upwind-courant``                     ``upwind_courant_certificate``
 ``validation-comparison``              ``validation_comparison_certificate``
+``variety-reduction``                  ``variety_reduction_certificate``
 ``ventilation-flow``                   ``ventilation_flow_certificate``
 ``venturi-flow``                       ``venturi_flow_certificate``
 ``vessel``                             ``vessel_certificate``
@@ -1420,6 +1421,15 @@ from .units import (  # noqa: F401
     rat,
     unit_consistency_certificate,
     unit_factor,
+)
+from .variety import (  # noqa: F401
+    PartType,
+    PartUse,
+    allowed_types,
+    reduce_variety,
+    variety_bound,
+    variety_cost,
+    variety_reduction_certificate,
 )
 from .vehicle import (  # noqa: F401
     cornering_certificate,
