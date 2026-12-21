@@ -190,6 +190,7 @@ kind                                   producers
 ``formula-cases``                      ``formula_cases_certificate``
 ``forward-rate``                       ``forward_rate_certificate``
 ``frame``                              ``frame_certificate``
+``frame-collapse``                     ``frame_collapse_certificate``
 ``frequency-bands``                    ``frequency_bands_certificate``
 ``froude-model``                       ``froude_model_certificate``
 ``fuel-co2``                           ``fuel_co2_certificate``
@@ -1008,6 +1009,11 @@ from .fluidthermal import (  # noqa: F401
 from .frame3d import (  # noqa: F401
     SpaceMember,
     space_frame_certificate,
+)
+from .frame_plastic import (  # noqa: F401
+    PlasticMember,
+    frame_collapse,
+    frame_collapse_certificate,
 )
 from .gas import (  # noqa: F401
     NASA_GASES,

@@ -23,7 +23,7 @@ strength of every member:
 
 ## Main definitions
 
-* `Cert.FrameLit`, `Cert.VerifiedFrame`, `Cert.verifyFrameJson`.
+* `Cert.FrameLit`, `Cert.VerifiedFrame`, `Cert.verifyFrameAt`, `Cert.verifyFrameJson`.
 
 ## Main statements
 
@@ -123,9 +123,8 @@ structure VerifiedFrame where
   /-- **Proof** of strength. -/
   strong : frame.StrengthOKQ state capacity
 
-/-- Validate a raw frame certificate. -/
-def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
-  unless c.kind = "frame" do throw s!"kind: expected \"frame\", got \"{c.kind}\""
+/-- Validate the frame of a raw certificate, its `loads` times `μ` (the kind is not checked). -/
+def verifyFrameAt (c : FrameLit) (μ : Rat) : Except String VerifiedFrame := do
   let n := c.coords.size
   let m := c.members.size
   checkMatrix "coords" c.coords n 2
@@ -144,7 +143,7 @@ def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
         y := fun i => entry c.coords i 1
         start := fun j => ⟨c.members[j].u, (hu j).1⟩
         stop := fun j => ⟨c.members[j].v, (hu j).2⟩ }
-    let load : Fin n → Fin 3 → Rat := fun i k => entry c.loads i k
+    let load : Fin n → Fin 3 → Rat := fun i k => μ * entry c.loads i k
     let reaction : Fin n → Fin 3 → Rat := fun i k => entry c.reactions i k
     let restrained : Fin n → Fin 3 → Bool := fun i k =>
       c.supports.any fun s => s.node == i.val && s.restrained.getD k.val false
@@ -212,6 +211,11 @@ def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
         throw (first.getD "equilibrium fails at a member or a node")
     else throw "reactions: a reaction acts where no support restrains the node"
   else throw s!"members: a node is out of range (n = {n})"
+
+/-- Validate a raw frame certificate. -/
+def verifyFrame (c : FrameLit) : Except String VerifiedFrame := do
+  unless c.kind = "frame" do throw s!"kind: expected \"frame\", got \"{c.kind}\""
+  verifyFrameAt c 1
 
 /-- Parse a JSON string and `verifyFrame` it. -/
 def verifyFrameJson (s : String) : Except String VerifiedFrame := do

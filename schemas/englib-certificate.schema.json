@@ -190,6 +190,7 @@
         "formula-cases",
         "forward-rate",
         "frame",
+        "frame-collapse",
         "frequency-bands",
         "froude-model",
         "fuel-co2",
@@ -3181,6 +3182,21 @@
       },
       "then": {
         "$ref": "frame.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "frame-collapse"
+          }
+        }
+      },
+      "then": {
+        "$ref": "frame-collapse.schema.json"
       }
     },
     {

@@ -195,11 +195,15 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   decidable.
 - **Civil**:
   - Laman's theorem in 2D: Henneberg type-II moves, then the generic
-    characterisation (type-I sequences are done, `Civil.Truss.Assembly`);
+    characterisation (type-I sequences are done, `Civil.Truss.Assembly`); a type-II step at
+    given coordinates depends on the flexes of the whole truss before it, so its certificate
+    needs more than the new node;
   - member forces from force densities given lengths (over `ℝ`, `√`);
   - stress / buckling checks via `Core.Bounds` and `Core.Units`;
-  - beams and plane frames (done: `Civil.Beam`, `Civil.Frame`); next: proof of the static
-    theorem, other loads and supports, elastic state of frames, space frames, 3D moment balance.
+  - beams and frames (done: `Civil.Beam`, `Civil.Frame`, space frames `Civil.Frame.Space`,
+    virtual work and the static theorem for plane frames `Civil.Frame.Plastic`, kind
+    `frame-collapse`); next: other loads and supports, elastic state of frames, the static
+    theorem for space frames.
 - **Control**:
   - switched and delayed systems are done: fixed delays of any length, jitter through a
     common certificate, bounded disturbances and per-state bounds `xᵢ² ≤ (P⁻¹)ᵢᵢ V(x)`, dwell

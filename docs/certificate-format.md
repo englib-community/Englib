@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 427 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 428 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -216,6 +216,7 @@ The 427 kinds, by the field of the module that checks them. Each page gives the 
 | `"concrete-section"` | a reinforced concrete section carries a moment and its steel yields first (no standard is checked) | [Concrete section certificates](kinds/concrete-section.md) |
 | `"footing"` | pressure and settlement of a footing within limits | [Footing certificates](kinds/footing.md) |
 | `"frame"` | a plane frame is in equilibrium and its members are strong enough | [Frame certificates](kinds/frame.md) |
+| `"frame-collapse"` | a ductile plane frame carries a required factor of its loads, with its collapse factor bracketed | [Frame plastic collapse certificates](kinds/frame-collapse.md) |
 | `"joists"` | each floor joist bends less than its limit | [Joist certificates](kinds/joists.md) |
 | `"lifts"` | each crane lift is within the crane's load chart | [Lift certificates](kinds/lifts.md) |
 | `"pipe-network"` | a water network state satisfies continuity exactly and energy within a tolerance | [Pipe network certificates](kinds/pipe-network.md) |

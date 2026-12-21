@@ -31,6 +31,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a reinforced concrete section strong enough in bending? [`concrete_section.py`](../examples/python/concrete_section.py)
 - Do the loads and reactions of a 3D frame balance? [`equilibrium.py`](../examples/python/equilibrium.py)
 - Is a design rule written as a table of cases well formed? [`formula_cases.py`](../examples/python/formula_cases.py)
+- Does a portal frame carry 1.5 times its wind and floor loads, as a ductile frame? [`frame_collapse.py`](../examples/python/frame_collapse.py)
 - A fan on the roof of a three-storey frame: do the frame's natural frequencies stay away from the fan's speed, with a 10 % margin? [`frequency_bands_frame.py`](../examples/python/frequency_bands_frame.py)
 - Do the joists of a timber floor bend too much? [`joists.py`](../examples/python/joists.py)
 - How large can the base shear and the torsion of a building get, from its modes? [`modal_combination.py`](../examples/python/modal_combination.py)

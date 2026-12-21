@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/frame-collapse.schema.json",
+  "title": "Englib plane frame plastic collapse certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "coords",
+    "loads",
+    "reactions",
+    "supports",
+    "members",
+    "factor",
+    "required",
+    "motion"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "frame-collapse"
+    },
+    "coords": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "loads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "reactions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    },
+    "supports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "node",
+          "restrained"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "node": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "restrained": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "u",
+          "v",
+          "fx",
+          "fy",
+          "ms",
+          "me",
+          "axial",
+          "shear",
+          "bending",
+          "bound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "u": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "v": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fx": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "fy": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "ms": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "me": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "axial": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "shear": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "bending": {
+            "$ref": "common.schema.json#/$defs/rat"
+          },
+          "bound": {
+            "$ref": "common.schema.json#/$defs/rat"
+          }
+        }
+      }
+    },
+    "factor": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "required": {
+      "$ref": "common.schema.json#/$defs/rat"
+    },
+    "motion": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      }
+    }
+  }
+}

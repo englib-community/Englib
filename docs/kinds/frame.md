@@ -14,6 +14,8 @@ forces and moment acting on it at `u`, and `me` the moment at `v`. Its strengths
 
 **What it proves** (`VerifiedFrame.strength`): members and nodes are in exact equilibrium, and
 everywhere in every member `|N| / axial + |M| / bending ≤ 1` and `|V| ≤ shear`. Not checked:
-that the state is the elastic one, buckling, deflections, joints, second-order effects. For
-ductile frames, the static theorem of plasticity is the evidence that links an equilibrium
-within the strength to the real frame.
+that the state is the elastic one, buckling, deflections, joints, second-order effects. By the
+static theorem of plasticity (`VerifiedFrame.static`, proved from virtual work in
+`Englib/Civil/Frame/Plastic.lean`), no mechanism of the rigid, perfectly plastic frame
+collapses under the loads; that the real frame is ductile enough is evidence. To bracket the
+collapse factor of a load pattern, see [`frame-collapse`](frame-collapse.md).

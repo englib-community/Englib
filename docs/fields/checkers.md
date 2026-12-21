@@ -163,6 +163,8 @@
 | `Cert.Civil.Concrete.Section` | [`"concrete-section"`](../kinds/concrete-section.md) |
 | `Cert.Civil.Construction.Lifts.Meaning` | Lift certificates: what a verified one means |
 | `Cert.Civil.Construction.Lifts` | [`"lifts"`](../kinds/lifts.md) |
+| `Cert.Civil.Frame.Collapse.Meaning` | Plastic collapse of plane frames: what a verified certificate means |
+| `Cert.Civil.Frame.Collapse` | [`"frame-collapse"`](../kinds/frame-collapse.md) |
 | `Cert.Civil.Frame.Equilibrium.Meaning` | Plane frame certificates: what a verified one means |
 | `Cert.Civil.Frame.Equilibrium` | [`"frame"`](../kinds/frame.md) |
 | `Cert.Civil.Frame.Space.Meaning` | Space frame certificates: what a verified one means |

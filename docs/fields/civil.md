@@ -17,6 +17,7 @@
 | `Civil.Dynamics.Spectrum` | earthquake force on a simple structure | mass times spectral acceleration equals stiffness times spectral displacement |
 | `Civil.Fire.SteelHeating` | steel heating in a fire | **steel never gets hotter than the gas**; thin members heat faster |
 | `Civil.Frame.Equilibrium` | plane frames with rigid joints | global balance; **strength everywhere in every member** from checks at its ends |
+| `Civil.Frame.Plastic` | virtual work and plastic collapse of plane frames | **principle of virtual work**; **static theorem**: a state within the linear interaction rules out collapse, for any convex section yield set through the same strengths |
 | `Civil.Frame.Space` | frames in three dimensions with rigid joints; member axes without square roots | global balance of forces and moments; **strength everywhere in every member** (axial, two shears, torque, two bending moments) from checks at its ends |
 | `Civil.Geotech.Consolidation` | clay that sinks slowly | how fast the pressure dies out; **safe computing steps** |
 | `Civil.Geotech.EarthPressure` | soil: friction, slopes, retaining walls | thrust `ka γ H² / 2` at a third of the height; **no sliding, no overturning** from an exact check |
