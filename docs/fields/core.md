@@ -81,6 +81,7 @@
 | `Core.QuadForm`, `Core.QuadForm.Deriv`, `Core.QuadForm.Convex` | quadratic forms, exact positive-semidefiniteness certificates (`LDLᵀ`), derivatives along trajectories, convexity | transfer from `ℚ` to `ℝ`; **bound on one component** `xᵢ² ≤ (P⁻¹)ᵢᵢ xᵀPx`; a bound `xᵀPx ≤ c` at a few points **holds on their convex hull** |
 | `Core.Reliability` | systems of parts that fail independently | weakest link; spare parts; **voting helps only if each part works more often than not** |
 | `Core.Reliability.FaultTree` | fault trees: AND and OR gates over basic events | **the top event's probability is within the computed range, for every probability model that fits the data** |
+| `Core.Reliability.Hierarchy` | capacity design, a hierarchy of strengths: fuses with an overstrength, and the parts they protect | a checked design **keeps every protected part within its strength whatever the fuses carry up to their overstrength**; the fuses can all reach their strength first |
 | `Core.Reliability.Redundancy` | redundancy, single failure | `k` out of `n` tolerates `f` failures exactly when `k + f ≤ n` |
 | `Core.Reliability.SinglePoint` | single points of failure in a fault tree | **an event listed causes the top event alone; with the claim, none does** |
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |

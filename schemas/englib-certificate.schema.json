@@ -55,6 +55,7 @@
         "cancer-risk",
         "cantilever-frequency",
         "capacity",
+        "capacity-design",
         "capital-ratio",
         "capture-intensity",
         "carbon-abatement",
@@ -1164,6 +1165,21 @@
       },
       "then": {
         "$ref": "capacity.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "capacity-design"
+          }
+        }
+      },
+      "then": {
+        "$ref": "capacity-design.schema.json"
       }
     },
     {

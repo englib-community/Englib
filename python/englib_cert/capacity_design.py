@@ -1,0 +1,74 @@
+"""Producers for ``capacity-design``: protected parts stronger than what the fuses can deliver.
+
+Each protected part's demand is linear in the fuse forces; with every fuse anywhere within its
+overstrength, the extreme demands come from each term at one end of its fuse's range. Exact
+fractions; plain Python, linear in the number of terms.
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction
+from typing import Sequence
+
+from ._common import _rat
+
+__all__ = ["capacity_design", "capacity_design_certificate"]
+
+
+def _range(fuse: dict, overstrength) -> tuple[Fraction, Fraction]:
+    """The forces a fuse may carry: ``-over · reverse`` to ``over · strength``."""
+    over = Fraction(fuse.get("overstrength", overstrength))
+    hi = Fraction(fuse["strength"])
+    lo = -Fraction(fuse.get("reverse", hi))
+    return over * lo, over * hi
+
+
+def capacity_design(fuses: Sequence[dict], parts: Sequence[dict], overstrength) -> list[dict]:
+    """For each protected part: its smallest and largest demand with the fuses within their
+    overstrength, and whether it holds (``lower ≥ -reverse`` and ``upper ≤ strength``).
+
+    ``fuses``: dicts with ``name``, ``strength``, and optionally ``reverse`` (the strength the
+    other way, as a magnitude; default ``strength``) and ``overstrength`` (default the given
+    one). ``parts``: dicts with ``name``, ``demand`` (pairs ``(fuse name, factor)``), and
+    optionally ``other`` (demand from other actions, default 0) and ``reverse``; and
+    ``strength``."""
+    rng = {u["name"]: _range(u, overstrength) for u in fuses}
+    out = []
+    for p in parts:
+        other = Fraction(p.get("other", 0))
+        up = low = other
+        for name, a in p["demand"]:
+            a = Fraction(a)
+            bot, top = rng[name]
+            up += a * (top if a >= 0 else bot)
+            low += a * (bot if a >= 0 else top)
+        hi = Fraction(p["strength"])
+        lo = -Fraction(p.get("reverse", hi))
+        out.append({"name": p["name"], "lower": low, "upper": up,
+                    "holds": lo <= low and up <= hi})
+    return out
+
+
+def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
+                                overstrength) -> dict:
+    """A ``capacity-design`` certificate for the fuses and parts (as for ``capacity_design``)."""
+    def fuse(u):
+        o = {"name": u["name"], "strength": _rat(Fraction(u["strength"]))}
+        if "reverse" in u:
+            o["reverse"] = _rat(Fraction(u["reverse"]))
+        if "overstrength" in u:
+            o["overstrength"] = _rat(Fraction(u["overstrength"]))
+        return o
+
+    def part(p):
+        o = {"name": p["name"],
+             "demand": [{"fuse": n, "factor": _rat(Fraction(a))} for n, a in p["demand"]],
+             "strength": _rat(Fraction(p["strength"]))}
+        if "other" in p:
+            o["other"] = _rat(Fraction(p["other"]))
+        if "reverse" in p:
+            o["reverse"] = _rat(Fraction(p["reverse"]))
+        return o
+
+    return {"kind": "capacity-design", "overstrength": _rat(Fraction(overstrength)),
+            "fuses": [fuse(u) for u in fuses], "parts": [part(p) for p in parts]}

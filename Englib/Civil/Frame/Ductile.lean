@@ -7,6 +7,7 @@ module
 
 public import Englib.Civil.Frame.Ductile.Defs
 public import Englib.Civil.Frame.Equilibrium
+public import Englib.Core.Reliability.Hierarchy
 
 /-!
 # Plane frames: ductile before brittle (capacity design)
@@ -40,9 +41,15 @@ transmit:
 * `Frame.joint_le`: at a joint, the columns' moments balance the applied moment and the beams'.
 * `Frame.joint_columns`: **the columns at a joint use at most `γ / ρ` of their bending strength**
   (net of an applied moment) while the beams are within `γ` times theirs.
+* `Frame.jointDesign_ok`: the joint check is the general capacity design check
+  (`Hierarchy.Design`, `Core.Reliability.Hierarchy`) with the beams as fuses of overstrength `ρ`
+  and the columns together as the part they protect.
 
 ## Implementation notes
 
+These are the frame cases of capacity design (`Core.Reliability.Hierarchy`, kind
+`capacity-design` for any other free body). The shear check compares squares, as the length of
+a member is the square root of a rational and so not a coefficient of a `Hierarchy.Part`.
 Loads act at nodes, so the shear of a member is constant. The overstrength factor `γ` and the
 ratio `ρ` come from a design code (cited, never written from memory) or from tests; that the
 real strengths are within `γ` of the nominal ones is evidence. The joint result bounds the sum
@@ -146,6 +153,31 @@ theorem joint_columns {s : State n m} {c : Capacity m} (h : F.Equilibrium s) {i 
     have := mul_le_mul_of_nonneg_left hr hγ
     linarith
   linarith
+
+/-- The joint check as a capacity design: each beam at the joint is a fuse, with its bending
+strength both ways and overstrength `ρ`; the columns together are one protected part, whose
+demand is the sum of the beams' moments and whose strength is the sum of their bending
+strengths. -/
+def jointDesign (c : Capacity m) (cols beams : List (Fin m)) (ρ : ℚ) : Hierarchy.Design m :=
+  { fuses := fun j => ⟨-c.bending j, c.bending j, ρ⟩
+    parts := [⟨beams.map fun j => (j, 1), 0, -(cols.map c.bending).sum,
+      (cols.map c.bending).sum⟩] }
+
+/-- **The joint check is a capacity design check**: a joint that passes `JointOKQ` passes the
+general check of its part (`Hierarchy.Design.PartOKQ`), so with the beams' moments within `ρ`
+times their strength, the beams' total moment stays within the columns' total strength
+(`Hierarchy.Design.demand_mem`). -/
+theorem jointDesign_ok {c : Capacity m} {i : Fin n} {cols beams : List (Fin m)} {ρ : ℚ}
+    (hJ : F.JointOKQ c i cols beams ρ) :
+    ∀ P ∈ (jointDesign c cols beams ρ).parts, (jointDesign c cols beams ρ).PartOKQ P := by
+  have hr := hJ.2.2.2.2.2.2
+  intro P hP
+  simp only [jointDesign, List.mem_singleton] at hP
+  subst hP
+  simp only [Hierarchy.Design.PartOKQ, Hierarchy.Design.upper, Hierarchy.Design.lower,
+    Hierarchy.Fuse.top, Hierarchy.Fuse.bot, jointDesign, List.map_map, Function.comp_def,
+    zero_le_one, ite_true, one_mul, zero_add, mul_neg, ← neg_mul, List.sum_map_mul_left]
+  constructor <;> linarith
 
 end Frame
 

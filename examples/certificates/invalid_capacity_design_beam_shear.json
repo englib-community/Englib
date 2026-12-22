@@ -1,0 +1,123 @@
+{
+ "kind": "capacity-design",
+ "overstrength": {
+  "num": 5,
+  "den": 4
+ },
+ "fuses": [
+  {
+   "name": "beam left hinge",
+   "strength": {
+    "num": 300,
+    "den": 1
+   }
+  },
+  {
+   "name": "beam right hinge",
+   "strength": {
+    "num": 300,
+    "den": 1
+   }
+  },
+  {
+   "name": "brace",
+   "strength": {
+    "num": 800,
+    "den": 1
+   },
+   "reverse": {
+    "num": 450,
+    "den": 1
+   }
+  }
+ ],
+ "parts": [
+  {
+   "name": "beam shear",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": {
+      "num": 1,
+      "den": 6
+     }
+    },
+    {
+     "fuse": "beam right hinge",
+     "factor": {
+      "num": 1,
+      "den": 6
+     }
+    }
+   ],
+   "strength": {
+    "num": 200,
+    "den": 1
+   },
+   "other": {
+    "num": 90,
+    "den": 1
+   }
+  },
+  {
+   "name": "left column",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   ],
+   "strength": {
+    "num": 420,
+    "den": 1
+   }
+  },
+  {
+   "name": "brace connection",
+   "demand": [
+    {
+     "fuse": "brace",
+     "factor": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   ],
+   "strength": {
+    "num": 1050,
+    "den": 1
+   },
+   "reverse": {
+    "num": 600,
+    "den": 1
+   }
+  },
+  {
+   "name": "brace foundation",
+   "demand": [
+    {
+     "fuse": "brace",
+     "factor": {
+      "num": 3,
+      "den": 5
+     }
+    }
+   ],
+   "strength": {
+    "num": 800,
+    "den": 1
+   },
+   "other": {
+    "num": 150,
+    "den": 1
+   },
+   "reverse": {
+    "num": 500,
+    "den": 1
+   }
+  }
+ ]
+}

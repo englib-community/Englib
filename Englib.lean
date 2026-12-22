@@ -444,6 +444,8 @@ public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.ODE.Trajectory.Meaning
 public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.FaultTree.Meaning
+public import Englib.Cert.Core.Reliability.Hierarchy
+public import Englib.Cert.Core.Reliability.Hierarchy.Meaning
 public import Englib.Cert.Core.SparseModel
 public import Englib.Cert.Core.SparseModel.Meaning
 public import Englib.Cert.Core.StateMachine
@@ -1275,6 +1277,8 @@ public import Englib.Core.QuadForm.Deriv
 public import Englib.Core.Reliability
 public import Englib.Core.Reliability.FaultTree
 public import Englib.Core.Reliability.FaultTree.Defs
+public import Englib.Core.Reliability.Hierarchy
+public import Englib.Core.Reliability.Hierarchy.Defs
 public import Englib.Core.Reliability.Redundancy
 public import Englib.Core.Reliability.SinglePoint
 public import Englib.Core.Reliability.SinglePoint.Defs

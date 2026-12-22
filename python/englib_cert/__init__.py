@@ -55,6 +55,7 @@ kind                                   producers
 ``cancer-risk``                        ``cancer_risk_certificate``
 ``cantilever-frequency``               ``cantilever_frequency_certificate``
 ``capacity``                           ``capacity_certificate``
+``capacity-design``                    ``capacity_design_certificate``
 ``capital-ratio``                      ``capital_ratio_certificate``
 ``capture-intensity``                  ``capture_intensity_certificate``
 ``carbon-abatement``                   ``carbon_abatement_certificate``
@@ -697,6 +698,10 @@ from .building import (  # noqa: F401
 from .building_checks import (  # noqa: F401
     egress_width_certificate,
     ventilation_flow_certificate,
+)
+from .capacity_design import (  # noqa: F401
+    capacity_design,
+    capacity_design_certificate,
 )
 from .car_checks import (  # noqa: F401
     engine_efficiency_certificate,

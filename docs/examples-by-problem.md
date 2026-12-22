@@ -27,6 +27,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - Is a three-link mast stable under its top load? [`buckling_tower.py`](../examples/python/buckling_tower.py)
 - Is the cable of a small suspension bridge strong enough? [`cable.py`](../examples/python/cable.py)
 - Does every part carry its load? [`capacity.py`](../examples/python/capacity.py)
+- Do the beams and braces of a small steel frame give way before anything brittle? [`capacity_design.py`](../examples/python/capacity_design.py)
 - Does a two-span beam hold under every combination? [`combinations.py`](../examples/python/combinations.py)
 - Is a reinforced concrete section strong enough in bending? [`concrete_section.py`](../examples/python/concrete_section.py)
 - Do the loads and reactions of a 3D frame balance? [`equilibrium.py`](../examples/python/equilibrium.py)

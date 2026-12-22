@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/capacity-design.schema.json",
+  "title": "Englib capacity-design certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "overstrength",
+    "fuses",
+    "parts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "capacity-design"
+    },
+    "overstrength": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "overstrength factor of the fuses (>= 1)"
+    },
+    "fuses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "strength"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "unique name"
+          },
+          "strength": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "strength (>= 0)"
+          },
+          "reverse": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "strength the other way, as a magnitude (default: strength)"
+          },
+          "overstrength": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "overstrength factor of this fuse (default: the certificate's)"
+          }
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "demand",
+          "strength"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "demand": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "fuse",
+                "factor"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "fuse": {
+                  "type": "string",
+                  "description": "name of a fuse"
+                },
+                "factor": {
+                  "$ref": "common.schema.json#/$defs/rat",
+                  "description": "demand per unit force of the fuse"
+                }
+              }
+            }
+          },
+          "other": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "demand from actions the fuses do not limit (default 0)"
+          },
+          "strength": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "strength"
+          },
+          "reverse": {
+            "$ref": "common.schema.json#/$defs/rat",
+            "description": "strength the other way, as a magnitude (default: strength)"
+          }
+        }
+      }
+    }
+  }
+}

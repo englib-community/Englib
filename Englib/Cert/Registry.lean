@@ -169,6 +169,7 @@ public import Englib.Cert.Core.NeuralNetFloat
 public import Englib.Cert.Core.NeuralNetProof
 public import Englib.Cert.Core.ODE.Trajectory
 public import Englib.Cert.Core.Reliability.FaultTree
+public import Englib.Cert.Core.Reliability.Hierarchy
 public import Englib.Cert.Core.SparseModel
 public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.Structure.Combinations
@@ -600,6 +601,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreNeuralNetProof.kinds,
   Englib.Cert.Kinds.CoreTrajectory.kinds,
   Englib.Cert.Kinds.CoreReliabilityFaultTree.kinds,
+  Englib.Cert.Kinds.CoreReliabilityHierarchy.kinds,
   Englib.Cert.Kinds.CoreSparseModel.kinds,
   Englib.Cert.Kinds.CoreStateMachine.kinds,
   Englib.Cert.Kinds.CoreCombinations.kinds,
