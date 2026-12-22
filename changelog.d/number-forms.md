@@ -9,3 +9,5 @@
   certificates, documentation pages and slides use the short forms (the example certificates
   are about a third smaller).
 - Roadmap: arrays in a file beside the certificate, and proofs about floating-point rounding.
+- The object form `{"num": n, "den": d}` is deprecated: it is still read, so that older
+  certificates stay checkable, but the schemas mark it `deprecated` and nothing writes it.

@@ -5,7 +5,7 @@
   "description": "Referenced as common.schema.json#/$defs/<name>. Not a certificate kind.",
   "$defs": {
     "rat": {
-      "description": "An exact fraction: a JSON number read exactly as written (0.1 is 1/10), a string \"n/d\" or \"n\", or an object {num, den} (den >= 1).",
+      "description": "An exact fraction: a JSON number read exactly as written (0.1 is 1/10) or a string \"n/d\" or \"n\". The object {num, den} (den >= 1) is still read but deprecated.",
       "anyOf": [
         {
           "type": "number"
@@ -29,7 +29,9 @@
               "type": "integer",
               "minimum": 1
             }
-          }
+          },
+          "deprecated": true,
+          "description": "Deprecated: the original form, still read so that older certificates check. Write a number or \"n/d\" instead."
         }
       ]
     },

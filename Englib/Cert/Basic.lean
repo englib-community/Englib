@@ -14,8 +14,9 @@ public meta import Englib.Run.Deriving
 Certificates are plain JSON emitted by external, untrusted programs. This
 file holds what every certificate kind shares:
 
-* `RatLit`: an exact rational, written `{"num": n, "den": d}`, `"n/d"` or a JSON number such
-  as `0.1` or `-2.5e3` (read exactly as written: `0.1` is `1/10`; nothing is rounded);
+* `RatLit`: an exact rational, written `"n/d"` or a JSON number such as `0.1` or `-2.5e3` (read
+  exactly as written: `0.1` is `1/10`; nothing is rounded); the deprecated `{"num": n, "den": d}`
+  is still read, so that older certificates stay checkable;
 * shape checks with precise diagnostics (`checkMatrix`, `checkVector`) and
   entry access (`entry`, `vecEntry`);
 * `invertQ?`, an untrusted Gauss–Jordan inverse: checkers use it to compute
@@ -68,7 +69,8 @@ def RatLit.ofString? (s : String) : Option RatLit := do
   | _ => none
 
 /-- A rational from JSON, in any of its three forms: a number (its exact decimal value, at most
-`maxDecimalPlaces` decimal places), a string `"n/d"` or `"n"`, or an object `{"num", "den"}`. -/
+`maxDecimalPlaces` decimal places), a string `"n/d"` or `"n"`, or an object `{"num", "den"}`
+(deprecated, still read for older certificates). -/
 def RatLit.fromJson? (j : Json) : Except String RatLit :=
   match j with
   | .num n =>

@@ -44,7 +44,9 @@
               "type": "integer",
               "minimum": 1
             }
-          }
+          },
+          "deprecated": true,
+          "description": "Deprecated: the original form, still read so that older certificates check. Write a number or \"n/d\" instead."
         }
       ]
     }

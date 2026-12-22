@@ -597,7 +597,9 @@ written in any of three forms, read alike:
   double). At most 100000 decimal places;
 - a string `"n/d"` or `"n"`, such as `"3/4"` or `"-7"`, for fractions that have no finite
   decimal form;
-- an object `{"num": n, "den": d}`, the original form.
+- an object `{"num": n, "den": d}`, the original form: **deprecated**. It is still read, and
+  will stay readable, so that certificates written before stay checkable; new certificates
+  use the two forms above (the schemas mark it `deprecated`).
 
 Integers may be arbitrarily large, and fractions need not be in lowest terms.
 
