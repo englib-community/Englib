@@ -41,6 +41,7 @@
 | `Core.FiniteElement.TriGoal` | a range for one number on triangle meshes | **a quantity such as a torsion constant or an average stress lies in a range computed exactly**, whatever the true solution |
 | `Core.FiniteElement.TriLower` | a lower bound on the energy of the error of finite elements on triangles; the effectivity of an error estimate such as Zienkiewicz–Zhu | **the energy of the error is at least `r² / N`** for any test function; with the upper bound, **a proved range for the effectivity index of any estimate** |
 | `Core.FixedPoint` | intervals with ends on the grid `2^-p`, rounded outward | **sums, products and quotients by whole numbers keep the true value inside** |
+| `Core.Float` | binary floating-point formats and rounding to nearest, ties to even, on fractions | **the error model `|fl(x) − x| ≤ u|x| + η` proved from the rounding**; no overflow below the largest finite number |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
 | `Core.FlowNetwork.Balance` | P&ID and HVAC diagrams: balance, relief paths | **balance at every node**, so sources give what sinks take; **every vessel has a relief path** with no isolation valve, and enough relief capacity |
 | `Core.Formula` | formulas with uncertain inputs (`+ − × ÷`, powers, `√`, `exp`, `log`) | **every value lies in the interval the checker computes** |

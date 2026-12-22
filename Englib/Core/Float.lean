@@ -1,0 +1,442 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Core.Float.Defs
+public import Mathlib.Algebra.Order.Field.Power
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+/-!
+# Binary floating-point formats and rounding to nearest
+
+A binary floating-point format (`Binary`: precision `p`, greatest exponent `emax`) and rounding
+to nearest, ties to even, as an exact function on fractions: `x` is divided by `2^q`, the value
+of its last kept bit, rounded to an integer and multiplied back (`Binary.roundRaw`). The
+exponent `q` keeps `p` bits below the leading one, and never goes below the last bit of the
+subnormal numbers (`Binary.quantum`). `Binary.round` adds overflow: no result when the rounded
+value exceeds the largest finite number.
+
+This is how the binary formats of IEEE 754-2019 round to nearest (`roundTiesToEven`), for the
+finite results: the definitions follow its clauses 3.3 (the finite numbers of a format), 3.6
+(the parameters of `binary16`, `binary32` and `binary64`) and 4.3.1 and 7.4 (rounding to nearest
+and overflow), and are tested against the results of a conforming implementation (Python's
+`float`), in `Tests/Float.lean`. They are to be reviewed against the text of the standard.
+Infinities, NaNs, signed zeros and the other rounding directions are not modelled.
+
+## Main definitions
+
+* `Binary`: a format; `Binary.binary16`, `binary32`, `binary64`.
+* `Float.rne`: rounding to the nearest integer, ties to even.
+* `Binary.roundRaw`, `Binary.round`: rounding to nearest in a format, without and with
+  overflow.
+* `Binary.u = 2^(−p)`, `Binary.eta = 2^(emin − p)`: the unit roundoff and half the spacing of
+  the subnormal numbers.
+
+## Main statements
+
+* `Float.rne_err`: rounding to an integer moves a number by at most `1/2`.
+* `Float.log2Q_spec`: `2 ^ log2Q x ≤ |x| < 2 ^ (log2Q x + 1)`.
+* `Binary.roundRaw_err`: **the error model of rounding to nearest**,
+  `|fl(x) − x| ≤ u |x| + eta`, proved from the definition (it is assumed, not proved, in most
+  analyses of floating-point algorithms).
+* `Binary.isFloat_roundRaw`, `Binary.roundRaw_nearest`: the result of rounding is a number of
+  the format, and no number of the format is closer.
+* `Binary.round_eq_some`: no overflow when `|x|` is at most the largest finite number.
+
+## Tags
+
+floating point, IEEE 754, rounding to nearest, unit roundoff, subnormal numbers
+
+## Summary
+
+- Contents: binary floating-point formats and rounding to nearest, ties to even, on fractions
+- Results: **the error model `|fl(x) − x| ≤ u|x| + η` proved from the rounding**; no overflow
+  below the largest finite number
+-/
+
+@[expose] public section
+
+namespace Englib
+
+namespace Float
+
+/-- `pow2` is `2 ^ q`. -/
+theorem pow2_eq (q : ℤ) : pow2 q = (2 : ℚ) ^ q := by
+  cases q with
+  | ofNat n => simp [pow2]
+  | negSucc n => simp [pow2, zpow_negSucc]
+
+theorem pow2_pos (q : ℤ) : 0 < pow2 q := by
+  rw [pow2_eq]; positivity
+
+/-- **Rounding to an integer moves a number by at most `1/2`.** -/
+theorem rne_err (s : ℚ) : |(rne s : ℚ) - s| ≤ 1 / 2 := by
+  have hf : (Rat.floor s : ℚ) ≤ s := by
+    have := Int.floor_le s; exact this
+  have hf' : s < (Rat.floor s : ℚ) + 1 := by
+    have := Int.lt_floor_add_one s; exact this
+  unfold rne
+  simp only
+  rw [abs_le]
+  split_ifs with h1 h2 h3 <;> push_cast <;> constructor <;> linarith
+
+/-- An integer within `N + 1/2` of `0` is within `N`. -/
+theorem int_abs_le_of_le_half {k N : ℤ} (h : |(k : ℚ)| ≤ N + 1 / 2) : |k| ≤ N := by
+  have h' : ((|k| : ℤ) : ℚ) < N + 1 := by push_cast; linarith
+  have : |k| < N + 1 := by exact_mod_cast h'
+  omega
+
+/-- `|x|` as the quotient of the absolute value of the numerator by the denominator. -/
+theorem abs_eq_natAbs_div (x : ℚ) : |x| = (x.num.natAbs : ℚ) / x.den := by
+  conv_lhs => rw [← Rat.num_div_den x]
+  rw [abs_div, Nat.cast_natAbs, Int.cast_abs]
+  simp
+
+/-- **`log2Q` is the exponent of the leading bit**: `2 ^ log2Q x ≤ |x| < 2 ^ (log2Q x + 1)`. -/
+theorem log2Q_spec {x : ℚ} (hx : x ≠ 0) :
+    pow2 (log2Q x) ≤ |x| ∧ |x| < pow2 (log2Q x + 1) := by
+  have hn : x.num.natAbs ≠ 0 := by simpa using hx
+  have hd : x.den ≠ 0 := x.den_nz
+  set n := x.num.natAbs
+  set d := x.den
+  have ha := Nat.log2_self_le hn
+  have ha' := Nat.lt_log2_self (n := n)
+  have hb := Nat.log2_self_le hd
+  have hb' := Nat.lt_log2_self (n := d)
+  set a := n.log2
+  set b := d.log2
+  have hdq : (0 : ℚ) < d := by positivity
+  have hA : (0 : ℚ) < 2 ^ a := by positivity
+  have hB : (0 : ℚ) < 2 ^ b := by positivity
+  have qa : (2 : ℚ) ^ a ≤ n := by exact_mod_cast ha
+  have qa' : (n : ℚ) < 2 * 2 ^ a := by
+    have : n < 2 ^ (a + 1) := ha'
+    have : (n : ℚ) < 2 ^ (a + 1) := by exact_mod_cast this
+    rw [pow_succ] at this; linarith
+  have qb : (2 : ℚ) ^ b ≤ d := by exact_mod_cast hb
+  have qb' : (d : ℚ) < 2 * 2 ^ b := by
+    have : d < 2 ^ (b + 1) := hb'
+    have : (d : ℚ) < 2 ^ (b + 1) := by exact_mod_cast this
+    rw [pow_succ] at this; linarith
+  rw [abs_eq_natAbs_div]
+  unfold log2Q
+  simp only [pow2_eq]
+  have e1 : (2 : ℚ) ^ ((a : ℤ) - b) = 2 ^ a / 2 ^ b := by
+    rw [zpow_sub₀ (by norm_num), zpow_natCast, zpow_natCast]
+  split_ifs with h
+  · have hq : (d : ℚ) * 2 ^ a ≤ n * 2 ^ b := by exact_mod_cast h
+    have e2 : (2 : ℚ) ^ ((a : ℤ) - b + 1) = 2 * 2 ^ a / 2 ^ b := by
+      rw [zpow_add_one₀ (by norm_num), e1]; ring
+    rw [e1, e2]
+    constructor
+    · rw [div_le_div_iff₀ hB hdq]; linarith
+    · rw [div_lt_div_iff₀ hdq hB]; nlinarith
+  · have hq : (n : ℚ) * 2 ^ b < d * 2 ^ a := by
+      exact_mod_cast not_le.mp h
+    have e2 : (2 : ℚ) ^ ((a : ℤ) - b - 1) = 2 ^ a / (2 * 2 ^ b) := by
+      rw [zpow_sub_one₀ (by norm_num), e1]; field_simp
+    have e3 : (2 : ℚ) ^ ((a : ℤ) - b - 1 + 1) = 2 ^ a / 2 ^ b := by
+      rw [sub_add_cancel, e1]
+    rw [e2, e3]
+    constructor
+    · rw [div_le_div_iff₀ (by positivity) hdq]; nlinarith
+    · rw [div_lt_div_iff₀ hdq hB]; linarith
+
+namespace Binary
+
+/-- `eta` is half of `2 ^ qmin`, when `p ≥ 1`. -/
+theorem eta_eq (B : Binary) (hp : 1 ≤ B.p) : B.eta = (2 : ℚ) ^ B.qmin / 2 := by
+  unfold eta qmin
+  have : ((B.p + B.emax - 1 : ℕ) : ℤ) = B.p + B.emax - 1 := by omega
+  have h2 : (2 : ℤ) - B.emax - B.p = -((B.p + B.emax - 1 : ℕ) : ℤ) + 1 := by omega
+  rw [h2, zpow_add_one₀ (by norm_num), zpow_neg, zpow_natCast]
+  field_simp
+
+/-- `2 ^ max a b ≤ 2 ^ a + 2 ^ b`. -/
+theorem zpow_max_le (a b : ℤ) : (2 : ℚ) ^ max a b ≤ 2 ^ a + 2 ^ b := by
+  have := zpow_pos (by norm_num : (0 : ℚ) < 2) a
+  have := zpow_pos (by norm_num : (0 : ℚ) < 2) b
+  rcases max_choice a b with h | h <;> rw [h] <;> linarith
+
+/-- The error of rounding is at most half the value of the last kept bit. -/
+theorem roundRaw_err_half (B : Binary) (x : ℚ) :
+    |B.roundRaw x - x| ≤ pow2 (B.quantum x) / 2 := by
+  unfold roundRaw
+  simp only
+  set P := pow2 (B.quantum x)
+  have hP : 0 < P := pow2_pos _
+  have : (rne (x / P) : ℚ) * P - x = ((rne (x / P) : ℚ) - x / P) * P := by
+    field_simp
+  rw [this, abs_mul, abs_of_pos hP]
+  have := rne_err (x / P)
+  nlinarith
+
+/-- **The error model of rounding to nearest**: `|fl(x) − x| ≤ u |x| + eta`, for every
+fraction `x`, with the exponent range unbounded above (no overflow). For a normal result the
+relative error is at most `u = 2^(−p)`; among the subnormal numbers the absolute error is at
+most `eta`. -/
+theorem roundRaw_err (B : Binary) (hp : 1 ≤ B.p) (x : ℚ) :
+    |B.roundRaw x - x| ≤ B.u * |x| + B.eta := by
+  refine (roundRaw_err_half B x).trans ?_
+  rw [eta_eq B hp, pow2_eq]
+  unfold u quantum
+  have hq := zpow_pos (by norm_num : (0 : ℚ) < 2) B.qmin
+  split_ifs with h0
+  · subst h0; simp
+  · have hm := zpow_max_le (log2Q x - B.p + 1) B.qmin
+    have hl := (log2Q_spec h0).1
+    rw [pow2_eq] at hl
+    have e : (2 : ℚ) ^ (log2Q x - B.p + 1) = 2 * (2 ^ log2Q x * (1 / 2 ^ B.p)) := by
+      rw [zpow_add_one₀ (by norm_num), zpow_sub₀ (by norm_num), zpow_natCast]; ring
+    have hp2 : (0 : ℚ) < 1 / 2 ^ B.p := by positivity
+    have : 2 ^ log2Q x * (1 / 2 ^ B.p) ≤ 1 / 2 ^ B.p * |x| := by nlinarith
+    linarith
+
+/-- `rne 0 = 0`. -/
+theorem rne_zero : rne 0 = 0 := by
+  have : Rat.floor 0 = 0 := by rw [Rat.floor_def]; rfl
+  simp [rne, this]
+
+/-- Rounding `0` gives `0`. -/
+theorem roundRaw_zero (B : Binary) : B.roundRaw 0 = 0 := by
+  simp [roundRaw, rne_zero]
+
+/-- The largest finite number is `(2^p − 1) · 2^(emax − p + 1)`. -/
+theorem maxFinite_eq (B : Binary) :
+    B.maxFinite = ((2 : ℚ) ^ B.p - 1) * 2 ^ ((B.emax : ℤ) - B.p + 1) := by
+  unfold maxFinite
+  rw [zpow_add_one₀ (by norm_num), zpow_sub₀ (by norm_num), zpow_natCast, zpow_natCast]
+  field_simp
+
+/-- `2 ^ emax ≤` the largest finite number, when `p ≥ 1`. -/
+theorem two_pow_emax_le (B : Binary) (hp : 1 ≤ B.p) : (2 : ℚ) ^ B.emax ≤ B.maxFinite := by
+  unfold maxFinite
+  have h2 : (2 : ℚ) ≤ 2 ^ B.p := by
+    calc (2 : ℚ) = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ B.p := pow_le_pow_right₀ (by norm_num) hp
+  have : (1 : ℚ) ≤ 2 - 2 / 2 ^ B.p := by
+    rw [le_sub_comm, div_le_iff₀ (by positivity)]; linarith
+  have := pow_pos (by norm_num : (0 : ℚ) < 2) B.emax
+  nlinarith
+
+/-- **No overflow below the largest finite number**: rounding a fraction `x` with
+`|x| ≤ maxFinite` gives a finite number, at most `maxFinite` in magnitude. -/
+theorem abs_roundRaw_le (B : Binary) (hp : 1 ≤ B.p) (he : 1 ≤ B.emax) {x : ℚ}
+    (hx : |x| ≤ B.maxFinite) : |B.roundRaw x| ≤ B.maxFinite := by
+  by_cases h0 : x = 0
+  · subst h0; rw [roundRaw_zero, abs_zero]; exact le_trans (by positivity)
+      (two_pow_emax_le B hp)
+  obtain ⟨hl, hu⟩ := log2Q_spec h0
+  rw [pow2_eq] at hl hu
+  set e := log2Q x
+  have hq : B.quantum x = max (e - B.p + 1) B.qmin := by simp [quantum, h0, e]
+  set q := B.quantum x
+  have hP : (0 : ℚ) < 2 ^ q := by positivity
+  have hr : B.roundRaw x = (rne (x / 2 ^ q) : ℚ) * 2 ^ q := by
+    simp [roundRaw, pow2_eq, q]
+  have herr := rne_err (x / 2 ^ q)
+  have hs : |x / 2 ^ q| = |x| / 2 ^ q := by rw [abs_div, abs_of_pos hP]
+  rw [hr, abs_mul, abs_of_pos hP]
+  by_cases hee : (B.emax : ℤ) ≤ e
+  · -- the top binade: `e = emax`, `q = emax − p + 1`, and `|x| / 2^q ≤ 2^p − 1`
+    have hmx := B.maxFinite_eq
+    have hlt : |x| < (2 : ℚ) ^ ((B.emax : ℤ) + 1) := by
+      rw [zpow_add_one₀ (by norm_num), zpow_natCast]
+      have : B.maxFinite < 2 ^ B.emax * 2 := by
+        unfold maxFinite
+        have := pow_pos (by norm_num : (0 : ℚ) < 2) B.emax
+        have : (0 : ℚ) < 2 / 2 ^ B.p := by positivity
+        nlinarith
+      linarith
+    have heq : e = B.emax := by
+      by_contra hne
+      have : (B.emax : ℤ) + 1 ≤ e := by omega
+      have := zpow_le_zpow_right₀ (by norm_num : (1 : ℚ) ≤ 2) this
+      linarith
+    have hqe : q = (B.emax : ℤ) - B.p + 1 := by
+      rw [hq, heq]; unfold qmin; omega
+    rw [hqe] at hs herr ⊢
+    have hN : |x| / 2 ^ ((B.emax : ℤ) - B.p + 1) ≤ (2 : ℚ) ^ B.p - 1 := by
+      rw [div_le_iff₀ (by positivity), ← hmx]; exact hx
+    have hk : |(rne (x / 2 ^ ((B.emax : ℤ) - B.p + 1)) : ℚ)| ≤ ((2 ^ B.p - 1 : ℤ) : ℚ) + 1 / 2 := by
+      push_cast
+      have := abs_sub_abs_le_abs_sub (rne (x / 2 ^ ((B.emax : ℤ) - B.p + 1)) : ℚ)
+        (x / 2 ^ ((B.emax : ℤ) - B.p + 1))
+      linarith
+    have hk' := int_abs_le_of_le_half hk
+    have hk'' : |(rne (x / 2 ^ ((B.emax : ℤ) - B.p + 1)) : ℚ)| ≤ (2 : ℚ) ^ B.p - 1 := by
+      have : ((|rne (x / 2 ^ ((B.emax : ℤ) - B.p + 1))| : ℤ) : ℚ) ≤ ((2 ^ B.p - 1 : ℤ) : ℚ) := by
+        exact_mod_cast hk'
+      push_cast at this; exact this
+    rw [hmx]
+    exact mul_le_mul_of_nonneg_right hk'' (by positivity)
+  · -- below the top binade: `|x| / 2^q < 2^p`, and `2^(p + q) ≤ 2^emax`
+    have hqge : e - B.p + 1 ≤ q := by rw [hq]; exact le_max_left _ _
+    have hqle : q + B.p ≤ B.emax := by
+      rw [hq]; unfold qmin; omega
+    have hsx : |x| / 2 ^ q < (2 : ℚ) ^ B.p := by
+      rw [div_lt_iff₀ hP]
+      calc |x| < 2 ^ (e + 1) := hu
+        _ ≤ 2 ^ ((B.p : ℤ) + q) := zpow_le_zpow_right₀ (by norm_num) (by omega)
+        _ = 2 ^ B.p * 2 ^ q := by rw [zpow_add₀ (by norm_num), zpow_natCast]
+    have hk : |(rne (x / 2 ^ q) : ℚ)| ≤ ((2 ^ B.p : ℤ) : ℚ) + 1 / 2 := by
+      push_cast
+      have := abs_sub_abs_le_abs_sub (rne (x / 2 ^ q) : ℚ) (x / 2 ^ q)
+      linarith
+    have hk' := int_abs_le_of_le_half hk
+    have hk'' : |(rne (x / 2 ^ q) : ℚ)| ≤ (2 : ℚ) ^ B.p := by
+      have : ((|rne (x / 2 ^ q)| : ℤ) : ℚ) ≤ ((2 ^ B.p : ℤ) : ℚ) := by exact_mod_cast hk'
+      push_cast at this; exact this
+    calc |(rne (x / 2 ^ q) : ℚ)| * 2 ^ q ≤ 2 ^ B.p * 2 ^ q :=
+          mul_le_mul_of_nonneg_right hk'' hP.le
+      _ = 2 ^ ((B.p : ℤ) + q) := by rw [zpow_add₀ (by norm_num), zpow_natCast]
+      _ ≤ 2 ^ (B.emax : ℤ) := zpow_le_zpow_right₀ (by norm_num) (by omega)
+      _ = 2 ^ B.emax := zpow_natCast _ _
+      _ ≤ B.maxFinite := two_pow_emax_le B hp
+
+/-- `y` is a number of the format, the exponent range unbounded above: `y = m · 2^q` with
+`|m| < 2^p` and `q ≥ qmin` (the finite numbers of IEEE 754-2019, clause 3.3, without the bound
+`emax` on the exponent, which `round` checks through `maxFinite`). -/
+def IsFloat (B : Binary) (y : ℚ) : Prop :=
+  ∃ m q : ℤ, y = m * 2 ^ q ∧ |m| < 2 ^ B.p ∧ B.qmin ≤ q
+
+/-- `quantum x` is at least `qmin`. -/
+theorem qmin_le_quantum (B : Binary) (x : ℚ) : B.qmin ≤ B.quantum x := by
+  unfold quantum; split_ifs
+  · exact le_rfl
+  · exact le_max_right _ _
+
+/-- The integer of the rounding is at most `2^p` in magnitude. -/
+theorem abs_rne_le (B : Binary) (x : ℚ) :
+    |rne (x / 2 ^ B.quantum x)| ≤ 2 ^ B.p := by
+  by_cases h0 : x = 0
+  · subst h0; simp [rne_zero]
+  obtain ⟨_, hu⟩ := log2Q_spec h0
+  rw [pow2_eq] at hu
+  have hqge : log2Q x - B.p + 1 ≤ B.quantum x := by
+    simp only [quantum, h0, ↓reduceIte]; exact le_max_left _ _
+  set q := B.quantum x
+  have hP : (0 : ℚ) < 2 ^ q := by positivity
+  have hsx : |x / 2 ^ q| < (2 : ℚ) ^ B.p := by
+    rw [abs_div, abs_of_pos hP, div_lt_iff₀ hP]
+    calc |x| < 2 ^ (log2Q x + 1) := hu
+      _ ≤ 2 ^ ((B.p : ℤ) + q) := zpow_le_zpow_right₀ (by norm_num) (by omega)
+      _ = 2 ^ B.p * 2 ^ q := by rw [zpow_add₀ (by norm_num), zpow_natCast]
+  have hk : |(rne (x / 2 ^ q) : ℚ)| ≤ ((2 ^ B.p : ℤ) : ℚ) + 1 / 2 := by
+    push_cast
+    have := abs_sub_abs_le_abs_sub (rne (x / 2 ^ q) : ℚ) (x / 2 ^ q)
+    have := rne_err (x / 2 ^ q)
+    linarith
+  exact int_abs_le_of_le_half hk
+
+/-- **Rounding gives a number of the format**: `m · 2^q` with `|m| < 2^p` and `q ≥ qmin`. -/
+theorem isFloat_roundRaw (B : Binary) (hp : 1 ≤ B.p) (x : ℚ) : B.IsFloat (B.roundRaw x) := by
+  have hr : B.roundRaw x = (rne (x / 2 ^ B.quantum x) : ℚ) * 2 ^ B.quantum x := by
+    simp [roundRaw, pow2_eq]
+  set k := rne (x / 2 ^ B.quantum x)
+  have hk := B.abs_rne_le x
+  have hq := B.qmin_le_quantum x
+  rcases hk.lt_or_eq with hlt | heq
+  · exact ⟨k, B.quantum x, hr, hlt, hq⟩
+  · -- `|k| = 2^p`: the same number is `(k / 2) · 2^(q + 1)`
+    have h2 : (2 : ℤ) ∣ k := by
+      have : (2 : ℤ) ∣ |k| := by
+        rw [heq]; exact dvd_pow_self 2 (by omega)
+      exact (dvd_abs _ _).mp this
+    obtain ⟨m, hm⟩ := h2
+    refine ⟨m, B.quantum x + 1, ?_, ?_, by omega⟩
+    · rw [hr, hm, zpow_add_one₀ (by norm_num)]; push_cast; ring
+    · have : |k| = 2 * |m| := by rw [hm, abs_mul]; norm_num
+      have h2p : (0 : ℤ) < 2 ^ B.p := by positivity
+      linarith
+
+/-- **`rne` rounds to the nearest integer**: no integer is closer to `s`. -/
+theorem rne_nearest (s : ℚ) (n : ℤ) : |(rne s : ℚ) - s| ≤ |(n : ℚ) - s| := by
+  have hf : (Rat.floor s : ℚ) ≤ s := Int.floor_le s
+  have hf' : s < (Rat.floor s : ℚ) + 1 := Int.lt_floor_add_one s
+  have hn : n ≤ Rat.floor s ∨ Rat.floor s + 1 ≤ n := by omega
+  have hdist : s - Rat.floor s ≤ |(n : ℚ) - s| ∧ (Rat.floor s : ℚ) + 1 - s ≤ |(n : ℚ) - s| ∨
+      s - Rat.floor s ≤ |(n : ℚ) - s| ∨ (Rat.floor s : ℚ) + 1 - s ≤ |(n : ℚ) - s| := by
+    rcases hn with h | h
+    · have : (n : ℚ) ≤ Rat.floor s := by exact_mod_cast h
+      exact Or.inr (Or.inl (by rw [abs_sub_comm, abs_of_nonneg (by linarith)]; linarith))
+    · have : (Rat.floor s : ℚ) + 1 ≤ n := by exact_mod_cast h
+      exact Or.inr (Or.inr (by rw [abs_of_nonneg (by linarith)]; linarith))
+  unfold rne
+  simp only
+  split_ifs with h1 h2 h3 <;> push_cast <;>
+    rcases hdist with ⟨_, _⟩ | h | h <;>
+    first
+    | (rw [abs_of_nonneg (by linarith)]; linarith)
+    | (rw [abs_of_nonpos (by linarith)]; linarith)
+
+/-- **Rounding is to the nearest number of the format**: no number `y` of the format (exponent
+range unbounded above) is closer to `x` than `roundRaw x`. -/
+theorem roundRaw_nearest (B : Binary) (x : ℚ) {y : ℚ} (hy : B.IsFloat y) :
+    |B.roundRaw x - x| ≤ |y - x| := by
+  obtain ⟨m, q', rfl, hm, hq'⟩ := hy
+  set q := B.quantum x
+  have hP : (0 : ℚ) < 2 ^ q := by positivity
+  have hr : B.roundRaw x = (rne (x / 2 ^ q) : ℚ) * 2 ^ q := by simp [roundRaw, pow2_eq, q]
+  by_cases hqq : q ≤ q'
+  · -- `y` is a multiple of `2^q`: compare the integers
+    obtain ⟨t, ht⟩ : ∃ t : ℕ, q' = q + t := ⟨(q' - q).toNat, by omega⟩
+    have hy : (m : ℚ) * 2 ^ q' = ((m * 2 ^ t : ℤ) : ℚ) * 2 ^ q := by
+      rw [ht, zpow_add₀ (by norm_num), zpow_natCast]; push_cast; ring
+    have e1 : B.roundRaw x - x = ((rne (x / 2 ^ q) : ℚ) - x / 2 ^ q) * 2 ^ q := by
+      rw [hr]; field_simp
+    have e2 : ((m * 2 ^ t : ℤ) : ℚ) * 2 ^ q - x = (((m * 2 ^ t : ℤ) : ℚ) - x / 2 ^ q) * 2 ^ q := by
+      field_simp
+    rw [hy, e1, e2, abs_mul, abs_mul, abs_of_pos hP]
+    exact mul_le_mul_of_nonneg_right (rne_nearest _ _) hP.le
+  · -- `y` has a finer last bit: it lies below `2^e − 2^(q−1)` in magnitude, `x` above `2^e`
+    have h0 : x ≠ 0 := by
+      intro h0; apply hqq; simp only [q, quantum, h0, ↓reduceIte]; exact hq'
+    have hqe : q = log2Q x - B.p + 1 := by
+      simp only [q, quantum, h0, ↓reduceIte] at hqq ⊢
+      omega
+    obtain ⟨hl, _⟩ := log2Q_spec h0
+    rw [pow2_eq] at hl
+    have hm' : |m| ≤ 2 ^ B.p - 1 := by omega
+    have hm'' : (|m| : ℚ) ≤ 2 ^ B.p - 1 := by exact_mod_cast hm'
+    have hpow : (2 : ℚ) ^ q' ≤ 2 ^ (q - 1) := zpow_le_zpow_right₀ (by norm_num) (by omega)
+    have h2p : (1 : ℚ) ≤ 2 ^ B.p := one_le_pow₀ (by norm_num)
+    have hyb : |(m : ℚ) * 2 ^ q'| ≤ 2 ^ log2Q x - 2 ^ (q - 1) := by
+      have e : (2 : ℚ) ^ log2Q x = 2 ^ B.p * 2 ^ (q - 1) := by
+        rw [← zpow_natCast, ← zpow_add₀ (by norm_num)]; congr 1; omega
+      rw [abs_mul, abs_of_pos (by positivity : (0 : ℚ) < 2 ^ q'), e]
+      have := abs_nonneg (m : ℚ)
+      have : ((|m| : ℤ) : ℚ) = |(m : ℚ)| := Int.cast_abs
+      nlinarith [zpow_pos (by norm_num : (0 : ℚ) < 2) q']
+    have hh := B.roundRaw_err_half x
+    rw [pow2_eq] at hh
+    have hhalf : (2 : ℚ) ^ q / 2 = 2 ^ (q - 1) := by
+      rw [zpow_sub_one₀ (by norm_num)]; ring
+    have := abs_sub_abs_le_abs_sub x ((m : ℚ) * 2 ^ q')
+    rw [abs_sub_comm] at this
+    linarith
+
+/-- **No overflow below the largest finite number**: `round` gives the rounded value. -/
+theorem round_eq_some (B : Binary) (hp : 1 ≤ B.p) (he : 1 ≤ B.emax) {x : ℚ}
+    (hx : |x| ≤ B.maxFinite) : B.round x = some (B.roundRaw x) := by
+  have h := abs_roundRaw_le B hp he hx
+  have hle : (if B.roundRaw x < 0 then -B.roundRaw x else B.roundRaw x) ≤ B.maxFinite := by
+    split_ifs with hn
+    · rw [abs_of_neg hn] at h; exact h
+    · rw [abs_of_nonneg (not_lt.mp hn)] at h; exact h
+  unfold round
+  simp [hle]
+
+end Binary
+
+end Float
+
+end Englib

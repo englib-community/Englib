@@ -68,7 +68,7 @@ theorem ev_onSide (P Q : ℚ × ℚ) : ∀ (p : List (List ℚ)) (t : ℝ),
       Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, Prod.fst_sub, Prod.snd_sub,
       smul_eq_mul, Poly.ev]
     push_cast
-    ring
+    ring_nf
 
 lemma ev_deriv_anti (q : List ℚ) (y : ℝ) : Poly.ev (Poly.deriv (Poly.anti q)) y = Poly.ev q y :=
   (Poly.hasDerivAt_ev (Poly.anti q) y).unique (Poly.hasDerivAt_anti q y)

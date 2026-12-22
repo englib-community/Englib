@@ -1,0 +1,110 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+/-!
+# Binary floating-point formats and rounding to nearest: definitions
+
+The definitions of `Englib.Core.Float` (see there for what they mean), without its theorems, so
+that the checker runs them without Mathlib.
+-/
+
+@[expose] public section
+
+namespace Englib
+
+namespace Float
+
+/-- `2 ^ q` for an integer `q`, as a fraction. -/
+def pow2 : Int → Rat
+  | .ofNat n => 2 ^ n
+  | .negSucc n => 1 / 2 ^ (n + 1)
+
+/-- `⌊log₂ |x|⌋`, the exponent of the leading bit of `x ≠ 0`: `2 ^ e ≤ |x| < 2 ^ (e + 1)`
+(`Englib.Float.log2Q_spec`). Computed from the bit lengths of the numerator and the
+denominator, with one comparison of integers. Meaningless for `x = 0`. -/
+def log2Q (x : Rat) : Int :=
+  let n := x.num.natAbs
+  let d := x.den
+  let a := n.log2
+  let b := d.log2
+  if d * 2 ^ a ≤ n * 2 ^ b then (a : Int) - b else (a : Int) - b - 1
+
+/-- `s` rounded to the nearest integer, ties to the even one. -/
+def rne (s : Rat) : Int :=
+  let f := s.floor
+  let r := s - f
+  if r < 1 / 2 then f
+  else if 1 / 2 < r then f + 1
+  else if f % 2 = 0 then f else f + 1
+
+/-- A binary floating-point format with finite numbers `m · 2^q`, `|m| < 2^p`, of precision `p`
+(bits of the significand, the leading one included) and greatest exponent `emax`; its least
+exponent is `emin = 1 − emax`. These are the parameters of the binary formats of IEEE 754-2019
+(clause 3.3, with `b = 2`); this structure does not model infinities, NaNs or signed zeros. -/
+structure Binary where
+  /-- The precision: bits of the significand, the leading one included. -/
+  p : Nat
+  /-- The greatest exponent. -/
+  emax : Nat
+  deriving Repr, Inhabited, DecidableEq
+
+namespace Binary
+
+/-- IEEE 754-2019 `binary16` (clause 3.6: precision 11, `emax` 15). -/
+def binary16 : Binary := ⟨11, 15⟩
+
+/-- IEEE 754-2019 `binary32` (clause 3.6: precision 24, `emax` 127), `float` in C. -/
+def binary32 : Binary := ⟨24, 127⟩
+
+/-- IEEE 754-2019 `binary64` (clause 3.6: precision 53, `emax` 1023), `double` in C. -/
+def binary64 : Binary := ⟨53, 1023⟩
+
+/-- The format of a name: `"binary16"`, `"binary32"` or `"binary64"`. -/
+def ofName : String → Option Binary
+  | "binary16" => some binary16
+  | "binary32" => some binary32
+  | "binary64" => some binary64
+  | _ => none
+
+/-- The least exponent of the last bit, `emin − p + 1 = 2 − emax − p`: every finite number is a
+multiple of `2 ^ qmin` (the spacing of the subnormal numbers). -/
+def qmin (B : Binary) : Int := 2 - (B.emax : Int) - B.p
+
+/-- The exponent of the last bit of the result of rounding `x`: `⌊log₂ |x|⌋ − p + 1`, at least
+`qmin` (below `2 ^ emin`, the subnormal numbers, all with the last bit `2 ^ qmin`). -/
+def quantum (B : Binary) (x : Rat) : Int :=
+  if x = 0 then B.qmin else max (log2Q x - B.p + 1) B.qmin
+
+/-- `x` rounded to nearest, ties to even, with the exponent range unbounded above: `x / 2^q`
+rounded to an integer, times `2^q`, for `q = quantum x`. -/
+def roundRaw (B : Binary) (x : Rat) : Rat :=
+  let q := B.quantum x
+  (rne (x / pow2 q) : Rat) * pow2 q
+
+/-- The largest finite number, `(2 − 2^(1 − p)) · 2^emax`. -/
+def maxFinite (B : Binary) : Rat := (2 - 2 / 2 ^ B.p) * 2 ^ B.emax
+
+/-- `x` rounded to nearest, ties to even, or `none` when the result overflows: when the result
+with an unbounded exponent range exceeds the largest finite number in magnitude (the rounding
+to nearest then gives an infinity; IEEE 754-2019, clauses 4.3.1 and 7.4, to be reviewed). -/
+def round (B : Binary) (x : Rat) : Option Rat :=
+  let r := B.roundRaw x
+  if (if r < 0 then -r else r) ≤ B.maxFinite then some r else none
+
+/-- The unit roundoff `u = 2^(−p)`: the relative error of rounding to nearest, for normal
+numbers. -/
+def u (B : Binary) : Rat := 1 / 2 ^ B.p
+
+/-- `eta = 2^(emin − p)`, half the spacing of the subnormal numbers: the absolute error of
+rounding to nearest below `2 ^ emin`. -/
+def eta (B : Binary) : Rat := 1 / 2 ^ (B.p + B.emax - 1)
+
+end Binary
+
+end Float
+
+end Englib

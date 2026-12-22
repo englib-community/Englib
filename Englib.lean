@@ -1192,6 +1192,8 @@ public import Englib.Core.FiniteElement.TriLower
 public import Englib.Core.FiniteElement.TriLower.Defs
 public import Englib.Core.FixedPoint
 public import Englib.Core.FixedPoint.Defs
+public import Englib.Core.Float
+public import Englib.Core.Float.Defs
 public import Englib.Core.FlowNetwork
 public import Englib.Core.FlowNetwork.Balance
 public import Englib.Core.FlowNetwork.Balance.Defs

@@ -1,0 +1,89 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+import Englib.Core.Float.Defs
+
+/-!
+# Tests: rounding to nearest in `binary64`
+
+`Englib.Float.Binary.round` against a conforming implementation of IEEE 754: each expected value
+is `Fraction(float(x))` in Python (a correctly rounded conversion of the exact fraction `x` to a
+double), and `none` where Python's conversion overflows. The cases: decimals with no binary
+form, a tie between two doubles, the smallest subnormal number and values around it (ties to
+zero and to even), the largest double and the first value that overflows, and 40 fractions at
+random exponents (seed 1), each written `a / b · 2^e` across the whole range.
+-/
+
+open Englib.Float
+
+/-- `x` rounds to `r` in `binary64`. -/
+def rounds64 (x : Rat) (r : Option Rat) : Bool := Binary.binary64.round x == r
+
+#guard rounds64 (1 / 10 * pow2 (0)) (some (3602879701896397 * pow2 (-55)))
+#guard rounds64 (1 / 3 * pow2 (0)) (some (6004799503160661 * pow2 (-54)))
+#guard rounds64 (-2 / 3 * pow2 (0)) (some (-6004799503160661 * pow2 (-53)))
+#guard rounds64 (1 / 1 * pow2 (-1074)) (some (1 * pow2 (-1074)))
+#guard rounds64 (1 / 1 * pow2 (-1075)) (some (0 * pow2 (0)))
+#guard rounds64 (3 / 1 * pow2 (-1076)) (some (1 * pow2 (-1074)))
+#guard rounds64 (3 / 1 * pow2 (-1075)) (some (1 * pow2 (-1073)))
+#guard rounds64 (9007199254740991 / 1 * pow2 (-1075)) (some (1 * pow2 (-1022)))
+#guard rounds64 (36028797018963965 / 1 * pow2 (969)) (some (9007199254740991 * pow2 (971)))
+#guard rounds64 (18014398509481983 / 1 * pow2 (970)) none
+#guard rounds64 (17 / 10 * pow2 (1023)) (some (7656119366529843 * pow2 (971)))
+#guard rounds64 (123456789123456789 / 1 * pow2 (0)) (some (7716049320216049 * pow2 (4)))
+#guard rounds64 (-7 / 1 * pow2 (-1080)) (some (0 * pow2 (0)))
+#guard rounds64 (5 / 1 * pow2 (-1076)) (some (1 * pow2 (-1074)))
+#guard rounds64 (9007199254740993 / 1 * pow2 (0)) (some (1 * pow2 (53)))
+#guard rounds64 (9007199254740995 / 1 * pow2 (0)) (some (2251799813685249 * pow2 (2)))
+#guard rounds64 (281730487366133 / 1000000000000 * pow2 (-842))
+  (some (4956255148129003 * pow2 (-886)))
+#guard rounds64 (-734471141346244 / 10000000 * pow2 (741)) (some (-4928952393652987 * pow2 (715)))
+#guard rounds64 (467257345871969 / 1000000 * pow2 (-241)) (some (1959819354820183 * pow2 (-263)))
+#guard rounds64 (98554253192844 / 1 * pow2 (496)) (some (24638563298211 * pow2 (498)))
+#guard rounds64 (367828683412102 / 1000000000000 * pow2 (-1092)) (some (0 * pow2 (0)))
+#guard rounds64 (2925096835672 / 10000 * pow2 (-163)) (some (4907498143298565 * pow2 (-187)))
+#guard rounds64 (-931120246124141 / 1 * pow2 (-996)) (some (-931120246124141 * pow2 (-996)))
+#guard rounds64 (219155026552797 / 1 * pow2 (461)) (some (219155026552797 * pow2 (461)))
+#guard rounds64 (-512260565440519 / 1000000 * pow2 (-982)) (some (-4297153077338861 * pow2 (-1005)))
+#guard rounds64 (-500793685034820 / 1000000000000 * pow2 (693))
+  (some (-4405027838500611 * pow2 (650)))
+#guard rounds64 (116472192352239 / 100000000 * pow2 (-146)) (some (2501221285231439 * pow2 (-177)))
+#guard rounds64 (-480135673720192 / 10000000000 * pow2 (-204))
+  (some (-1649733613016921 * pow2 (-239)))
+#guard rounds64 (34935767759002 / 10000 * pow2 (-1012)) (some (457910095170791 * pow2 (-1029)))
+#guard rounds64 (886059366106298 / 100000000 * pow2 (-691)) (some (4756994999676301 * pow2 (-720)))
+#guard rounds64 (417176797384071 / 100000000000 * pow2 (114)) (some (573363424452673 * pow2 (77)))
+#guard rounds64 (673414267020528 / 100000 * pow2 (951)) (some (1765315096138293 * pow2 (933)))
+#guard rounds64 (143279157458009 / 10000000000 * pow2 (-323)) (some (984606872768933 * pow2 (-359)))
+#guard rounds64 (-360130174316771 / 1000000000 * pow2 (945)) (some (-3093494641986621 * pow2 (912)))
+#guard rounds64 (-114246724368443 / 1000000000 * pow2 (-959))
+  (some (-7850975117401423 * pow2 (-995)))
+#guard rounds64 (-453398924515396 / 100000000000 * pow2 (555))
+  (some (-1246293473814527 * pow2 (517)))
+#guard rounds64 (496870896565109 / 100 * pow2 (403)) (some (1271989495206679 * pow2 (395)))
+#guard rounds64 (987734696497999 / 100000000000 * pow2 (434)) (some (5430128919786741 * pow2 (395)))
+#guard rounds64 (-11547265188487 / 10000000000 * pow2 (982)) (some (-158704404296931 * pow2 (945)))
+#guard rounds64 (752896876143125 / 100 * pow2 (510)) (some (30115875045725 * pow2 (508)))
+#guard rounds64 (102691494957784 / 100000000000 * pow2 (-979))
+  (some (4516419711191359 * pow2 (-1021)))
+#guard rounds64 (-902077024903832 / 10000 * pow2 (512)) (some (-5911851990409753 * pow2 (496)))
+#guard rounds64 (-616405101345064 / 100 * pow2 (957)) (some (-6311988237773455 * pow2 (947)))
+#guard rounds64 (735063761203789 / 1000 * pow2 (-150)) (some (6021642331781439 * pow2 (-163)))
+#guard rounds64 (156911307840163 / 100000 * pow2 (347)) (some (3290668630596135 * pow2 (326)))
+#guard rounds64 (484419163455467 / 100000000 * pow2 (-1077)) (some (151381 * pow2 (-1072)))
+#guard rounds64 (764636206136263 / 100000000000 * pow2 (999)) (some (2101815999163369 * pow2 (961)))
+#guard rounds64 (-708956655891736 / 100000000 * pow2 (-259))
+  (some (-3806182064170665 * pow2 (-288)))
+#guard rounds64 (83341316954298 / 100000 * pow2 (-282)) (some (3495588190666799 * pow2 (-304)))
+#guard rounds64 (136529697555188 / 1000000 * pow2 (886)) (some (2290588226298061 * pow2 (862)))
+#guard rounds64 (-196579924292097 / 1000000 * pow2 (317)) (some (-6596127702224317 * pow2 (292)))
+#guard rounds64 (212542288911272 / 100000000 * pow2 (256)) (some (4564310899454483 * pow2 (225)))
+#guard rounds64 (350752002448323 / 1 * pow2 (-160)) (some (350752002448323 * pow2 (-160)))
+#guard rounds64 (-600956154597857 / 100000000 * pow2 (-360))
+  (some (-3226358787909645 * pow2 (-389)))
+#guard rounds64 (-793730497604693 / 1000000000000 * pow2 (-55))
+  (some (-1745431822873581 * pow2 (-96)))
+#guard rounds64 (895437926612438 / 10000000000 * pow2 (-812))
+  (some (6153402576637551 * pow2 (-848)))

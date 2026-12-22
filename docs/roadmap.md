@@ -235,7 +235,11 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   (`linear-system`, `sparse-system`) or follow rounding through a network
   (`relu-float-bounds`, on an error model `|fl(x) − x| ≤ u|x| + η`). Next:
   1. the binary formats of IEEE 754 defined in Lean (values, rounding to nearest even,
-     overflow, subnormals), with the error model proved from them instead of assumed;
+     overflow, subnormals), with the error model proved from them instead of assumed (done
+     2026-12-22: `Englib.Core.Float`, rounding to nearest as an exact function on fractions,
+     proved to give the nearest number of the format, `|fl(x) − x| ≤ u|x| + η` and no overflow
+     below the largest finite number; `relu-float-bounds` now rests on it. Still to do: a review
+     of the definitions against the text of the standard, and the other rounding directions);
   2. error bounds of the common algorithms, proved once: sums and dot products in any order,
      Horner's rule, triangular solves, LU and Cholesky factorizations (bounds on the backward
      error), with or without fused multiply-add;

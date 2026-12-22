@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.NeuralNet.Rounded.Defs
+public import Englib.Core.Float
 public import Englib.Core.NeuralNet
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.List
@@ -46,14 +47,17 @@ each row's output lies within `rowErr` of its exact range (`neuron_mem`).
 * `NeuralNet.evalF_mem_boundsF`: **every input in the box gives, in floating point, an output in
   the propagated box**, whatever the order of the sums.
 * `NeuralNet.evalF_mem_of_cells`: the same on a split of the box.
+* `NeuralNet.rounds_roundRaw`: the model holds for rounding to nearest as IEEE 754 defines it
+  (`Englib.Float.Binary.roundRaw`), so it is proved, not assumed, for the binary formats.
 
 ## Implementation notes
 
-The model of the format is the usual model of rounding to nearest; the format's parameters are
-those of IEEE 754-2019 (`Fmt.binary64` and the others). Not modelled: other rounding directions,
-flushing subnormal numbers to zero, formats with less precision in the sums than in the products
-(the sums are assumed in the format `F`), and compilers that change the operations (for example
-an approximate reciprocal). Whether the deployed program does what the model says is evidence
+The model of the format is the usual model of rounding to nearest, proved for rounding to nearest
+in the binary formats (`rounds_roundRaw`); the format's parameters are those of IEEE 754-2019
+(`Fmt.binary64` and the others). Not modelled: other rounding directions, flushing subnormal
+numbers to zero, formats with less precision in the sums than in the products (the sums are
+assumed in the format `F`), and compilers that change the operations (for example an approximate
+reciprocal). Whether the deployed program does what the model says is evidence
 the checker cannot give.
 
 ## Tags
@@ -403,6 +407,15 @@ theorem evalF_mem_of_cells (F : Fmt) (net : List Layer) {l u A B : List ℚ} {ks
     {x y : List ℚ} (hx : InBox l u x) (hy : EvalF F net x y) : InBox A B y := by
   obtain ⟨c, hc, hcx⟩ := exists_cell hlen hk hx
   exact InBox.mono (h c hc).2 (evalF_mem_boundsF F net (h c hc).1 hcx hy)
+
+/-- **The model holds for IEEE rounding to nearest**: in the binary format of precision `p ≥ 1`
+and greatest exponent `emax`, rounding an exact result `x` to nearest, ties to even
+(`Englib.Float.Binary.roundRaw`, the rounding of IEEE 754 for finite results), satisfies
+`Rounds (Fmt.binary p emax)`. So an evaluation in which each operation is rounded this way, and
+none overflows, is one of those `EvalF` describes. -/
+theorem rounds_roundRaw {p emax : ℕ} (hp : 1 ≤ p) (x : ℚ) :
+    Rounds (Fmt.binary p emax) x ((Float.Binary.mk p emax).roundRaw x) := fun _ =>
+  Float.Binary.roundRaw_err ⟨p, emax⟩ hp x
 
 end NeuralNet
 
