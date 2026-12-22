@@ -135,7 +135,7 @@ FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023)}
 
 
 def _fmt(name: str) -> tuple[Fraction, Fraction, Fraction]:
-    """``(u, eta, max)`` of a format, as in ``Englib.NeuralNet.Fmt.binary``."""
+    """``(u, eta, max)`` of a format, as in ``Englib.Float.Fmt.binary``."""
     if name not in FORMATS:
         raise ValueError(f"format {name!r}: use one of {', '.join(FORMATS)}")
     p, emax = FORMATS[name]

@@ -28,7 +28,7 @@ product may be exact (fused multiply-add). `max(0, x)` is exact.
 a bound on `|b| + Σ |w_i x_i|`; `P`, a bound on `(1 + u)^n` from `(1 + u)^n ≤ 1 / (1 − n u)`;
 and the error bound `(P − 1) A' + n P η + u A + n η`, with `A' = (1 + u) A + n η`, by which it
 widens the exact interval of the row. For a sum of `k` terms in any order, the error is at most
-`((1 + u)^(k−1) − 1) Σ |t| + (k − 1)(1 + u)^(k−1) η` (`Englib.NeuralNet.TSum.err`): each term
+`((1 + u)^(k−1) − 1) Σ |t| + (k − 1)(1 + u)^(k−1) η` (`Englib.Float.TSum.err`): each term
 goes through at most `k − 1` roundings. It refuses a row with `n u ≥ 1`, and a cell where a product
 or a partial sum may exceed the largest finite number (an overflow). Bounds are rounded outward
 to fractions with about 64 significant bits.

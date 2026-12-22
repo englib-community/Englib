@@ -184,7 +184,7 @@ claim. -/
 #guard decide (Cert.ReluFloatCheck .binary16 clip [-1] [2] [3] [-11 / 10] [21 / 10])
 #guard !decide (Cert.ReluFloatCheck .binary16 clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
 #guard decide (Cert.ReluFloatCheck .binary32 clip [0] [70000] [1] [-10 ^ 9] [10 ^ 9])
-#guard NeuralNet.Fmt.binary64.max = (2 - 2 / 2 ^ 53) * 2 ^ 1023
+#guard Float.Fmt.binary64.max = (2 - 2 / 2 ^ 53) * 2 ^ 1023
 #guard (Cert.verifyReluFloatJson "{\"kind\":\"relu-float-bounds\",\"format\":\"binary8\",\
   \"layers\":[],\"inputLow\":[],\"inputHigh\":[],\"outputLow\":[],\"outputHigh\":[]}"
   |>.toOption.isNone)

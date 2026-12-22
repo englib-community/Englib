@@ -1,0 +1,599 @@
+/-
+Copyright (c) 2026 Alter Ego Engineering. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Luca Dall'Olio
+-/
+module
+
+public import Englib.Core.Float
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+
+/-!
+# Rounding errors of common algorithms: sums, dot products, Horner's rule
+
+What a program computes in floating point is not the exact result: each operation rounds. This
+file bounds, once and for all, how far the computed result of a few common algorithms can be from
+the exact one, whatever the inputs, on the usual model of rounding.
+
+**The model.** A format `F` (`Fmt`) has a unit roundoff `u`, an absolute error `eta` and a
+largest finite number `max`. An operation whose exact result is `x`, with `|x| ≤ max`, gives a
+number `y` with `|y − x| ≤ u |x| + eta` (`Rounds`). For the binary formats of IEEE 754 rounding
+to nearest, this is proved, not assumed (`rounds_roundRaw`, from `Englib.Core.Float`). Above
+`max` nothing is assumed: each bound requires that no exact intermediate result goes there.
+
+**The algorithms**, as relations: `y` may be the result of the algorithm run in `F`.
+
+* `TSum`: a sum in any order and grouping (a binary tree over any permutation of the terms).
+* `RSum`: a sum of rounded terms, such as a dot product `Σ wᵢ xᵢ` (each product rounded, or
+  exact as in a fused multiply-add).
+* `Horner`: a polynomial `a₀ + x (a₁ + x (a₂ + …))` by Horner's rule, each step a rounded
+  product then a rounded sum, or one fused multiply-add.
+
+## Main definitions
+
+* `Float.Rounds`, `Float.TSum`, `Float.RSum`, `Float.Horner`.
+* `Float.hornerEval`, `Float.hornerAbs`, `Float.hornerEta`: the exact value, its bound with
+  absolute values, and the part of the error bound due to `eta`.
+
+## Main statements
+
+* `Float.TSum.err`: **the error of a sum of `k` terms, in any order**, at most
+  `((1 + u)^(k−1) − 1) Σ |t| + (k − 1)(1 + u)^(k−1) eta`.
+* `Float.RSum.err`: **the error of a dot product**, or of any sum of rounded terms.
+* `Float.solve_row`: **the residual of one step of a triangular solve** (forward or back
+  substitution), whatever the order of its sum: the backward error of the computed unknown.
+* `Float.Horner.err`: **the error of Horner's rule** for a polynomial of degree `n`, at most
+  `((1 + u)^(2n) − 1) Σ |aᵢ| |x|ⁱ + hornerEta`, with or without fused multiply-add.
+* `Float.pow_le_inv`: `(1 + u)^n ≤ 1 / (1 − n u)`, to bound the factors by fractions.
+* `Float.rounds_roundRaw`: the model holds for rounding to nearest in the binary formats.
+
+## Implementation notes
+
+The bounds are the classical ones of the first-order analysis (`γ_n = n u / (1 − n u)`), kept
+exact with `(1 + u)^n`, plus the terms of `eta` that cover results among the subnormal numbers.
+Not modelled: other rounding directions, flushing subnormal numbers to zero, extended precision
+in intermediate results, and compilers that reorder operations other than a sum (a reordered sum
+is covered). Whether the program does what the model says is evidence, not proved.
+
+## Tags
+
+floating point, rounding error, IEEE 754, summation, dot product, Horner's rule, error analysis
+
+## Summary
+
+- Contents: the rounding model of a format, sums in any order, dot products, Horner's rule
+- Results: **proved error bounds of the computed sums, dot products and polynomial values**
+-/
+
+@[expose] public section
+
+namespace Englib
+
+namespace Float
+
+/-- Rounding in format `F`: `y` may be the result of an operation whose exact result is `x`. -/
+def Rounds (F : Fmt) (x y : ℚ) : Prop := |x| ≤ F.max → |y - x| ≤ F.u * |x| + F.eta
+
+/-- `r` may be the floating-point sum of the terms `l`, added in any order and grouping, each
+addition rounded. -/
+inductive TSum (F : Fmt) : List ℚ → ℚ → Prop
+  /-- One term is its own sum. -/
+  | leaf (a : ℚ) : TSum F [a] a
+  /-- The rounded sum of two sums. -/
+  | node {l₁ l₂ : List ℚ} {r₁ r₂ r : ℚ} :
+      TSum F l₁ r₁ → TSum F l₂ r₂ → Rounds F (r₁ + r₂) r → TSum F (l₁ ++ l₂) r
+  /-- The terms in any order. -/
+  | perm {l l' : List ℚ} {r : ℚ} : TSum F l r → l.Perm l' → TSum F l' r
+
+/-- The absolute value of a sum is at most the sum of the absolute values. -/
+lemma abs_sum_le : ∀ l : List ℚ, |l.sum| ≤ (l.map abs).sum
+  | [] => by simp
+  | a :: l => by
+    have h1 := abs_add_le a l.sum
+    have h2 := abs_sum_le l
+    simp only [List.sum_cons, List.map_cons]
+    linarith
+
+/-- A floating-point sum has at least one term. -/
+lemma TSum.length_pos {F : Fmt} {l : List ℚ} {r : ℚ} (h : TSum F l r) : 0 < l.length := by
+  induction h with
+  | leaf => simp
+  | node _ _ _ ih₁ _ => simp; omega
+  | perm _ hp ih => rw [← hp.length_eq]; exact ih
+
+/-- **The error of a floating-point sum in any order**: with `k` terms of absolute values summing
+to `a`, if `(1 + u)^(k−1) (a + (k − 1) eta) ≤ max` (no partial sum overflows), then the sum is
+within `((1 + u)^(k−1) − 1) a + (k − 1)(1 + u)^(k−1) eta` of the exact one. -/
+theorem TSum.err {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {l : List ℚ} {r : ℚ}
+    (h : TSum F l r) :
+    (1 + F.u) ^ (l.length - 1) * ((l.map abs).sum + (l.length - 1 : ℕ) * F.eta) ≤ F.max →
+    |r - l.sum| ≤ ((1 + F.u) ^ (l.length - 1) - 1) * (l.map abs).sum +
+      (l.length - 1 : ℕ) * (1 + F.u) ^ (l.length - 1) * F.eta := by
+  induction h with
+  | leaf a => intro _; simp
+  | @node l₁ l₂ r₁ r₂ r h₁ h₂ hr ih₁ ih₂ =>
+    intro hmax
+    have p₁ := h₁.length_pos
+    have p₂ := h₂.length_pos
+    set q : ℚ := 1 + F.u
+    have hq : 1 ≤ q := by linarith
+    set m₁ := l₁.length - 1
+    set m₂ := l₂.length - 1
+    have hlen : (l₁ ++ l₂).length - 1 = m₁ + m₂ + 1 := by simp [m₁, m₂]; omega
+    set a₁ := (l₁.map abs).sum
+    set a₂ := (l₂.map abs).sum
+    have ha₁ : 0 ≤ a₁ := List.sum_nonneg (by simp)
+    have ha₂ : 0 ≤ a₂ := List.sum_nonneg (by simp)
+    have hsum : ((l₁ ++ l₂).map abs).sum = a₁ + a₂ := by simp [a₁, a₂]
+    rw [hlen, hsum] at hmax ⊢
+    rw [List.sum_append]
+    set Q := q ^ (m₁ + m₂)
+    have hP : q ^ (m₁ + m₂ + 1) = q * Q := by rw [pow_succ]; ring
+    rw [hP] at hmax ⊢
+    have hQ1 : 1 ≤ Q := one_le_pow₀ hq
+    have hP₁ : q ^ m₁ ≤ Q := pow_le_pow_right₀ hq (by omega)
+    have hP₂ : q ^ m₂ ≤ Q := pow_le_pow_right₀ hq (by omega)
+    have h1P₁ : 1 ≤ q ^ m₁ := one_le_pow₀ hq
+    have h1P₂ : 1 ≤ q ^ m₂ := one_le_pow₀ hq
+    push_cast at hmax ⊢
+    have hm₁ : (0 : ℚ) ≤ m₁ := Nat.cast_nonneg _
+    have hm₂ : (0 : ℚ) ≤ m₂ := Nat.cast_nonneg _
+    -- The bound for the whole sum, at least that of each part.
+    have hB : Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) ≤ q * Q * (a₁ + a₂ + (m₁ + m₂ + 1) * F.eta) := by
+      have h0 : 0 ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) := by positivity
+      have h1 := mul_le_mul_of_nonneg_right hq h0
+      have h2 : 0 ≤ q * Q * F.eta := by positivity
+      have e : q * Q * (a₁ + a₂ + (m₁ + m₂ + 1) * F.eta) =
+          q * (Q * (a₁ + a₂ + (m₁ + m₂) * F.eta)) + q * Q * F.eta := by ring
+      rw [e]; linarith
+    have g₁ : q ^ m₁ * (a₁ + m₁ * F.eta) ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) :=
+      mul_le_mul hP₁ (by nlinarith) (by positivity) (by positivity)
+    have g₂ : q ^ m₂ * (a₂ + m₂ * F.eta) ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) :=
+      mul_le_mul hP₂ (by nlinarith) (by positivity) (by positivity)
+    have e₁ := ih₁ (by linarith)
+    have e₂ := ih₂ (by linarith)
+    have s₁ : |l₁.sum| ≤ a₁ := by
+      exact abs_sum_le l₁
+    have s₂ : |l₂.sum| ≤ a₂ := by
+      exact abs_sum_le l₂
+    -- Each part is at most `q^m (a + m eta)`.
+    have b₁ : |r₁| ≤ q ^ m₁ * (a₁ + m₁ * F.eta) := by
+      have := abs_sub_abs_le_abs_sub r₁ l₁.sum
+      nlinarith
+    have b₂ : |r₂| ≤ q ^ m₂ * (a₂ + m₂ * F.eta) := by
+      have := abs_sub_abs_le_abs_sub r₂ l₂.sum
+      nlinarith
+    have b₁₂ : |r₁ + r₂| ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) := by
+      have := abs_add_le r₁ r₂
+      have c₁ : q ^ m₁ * (a₁ + m₁ * F.eta) ≤ Q * (a₁ + m₁ * F.eta) :=
+        mul_le_mul_of_nonneg_right hP₁ (by positivity)
+      have c₂ : q ^ m₂ * (a₂ + m₂ * F.eta) ≤ Q * (a₂ + m₂ * F.eta) :=
+        mul_le_mul_of_nonneg_right hP₂ (by positivity)
+      nlinarith
+    have hround := hr (by linarith)
+    have tri : |r - (l₁.sum + l₂.sum)| ≤
+        |r - (r₁ + r₂)| + |r₁ - l₁.sum| + |r₂ - l₂.sum| := by
+      have := abs_add_le (r - (r₁ + r₂)) (r₁ - l₁.sum)
+      have := abs_add_le (r - (r₁ + r₂) + (r₁ - l₁.sum)) (r₂ - l₂.sum)
+      have e : r - (l₁.sum + l₂.sum) = r - (r₁ + r₂) + (r₁ - l₁.sum) + (r₂ - l₂.sum) := by ring
+      rw [e]; linarith
+    have k₁ : (q ^ m₁ - 1) * a₁ + m₁ * q ^ m₁ * F.eta ≤ (Q - 1) * a₁ + m₁ * Q * F.eta := by
+      have := mul_le_mul_of_nonneg_right hP₁ ha₁
+      have := mul_le_mul_of_nonneg_right hP₁ (mul_nonneg hm₁ he)
+      nlinarith
+    have k₂ : (q ^ m₂ - 1) * a₂ + m₂ * q ^ m₂ * F.eta ≤ (Q - 1) * a₂ + m₂ * Q * F.eta := by
+      have := mul_le_mul_of_nonneg_right hP₂ ha₂
+      have := mul_le_mul_of_nonneg_right hP₂ (mul_nonneg hm₂ he)
+      nlinarith
+    have uB := mul_le_mul_of_nonneg_left b₁₂ hu
+    have hqu : q = 1 + F.u := rfl
+    have hη : F.eta ≤ q * Q * F.eta := by
+      have h1 : 1 ≤ q * Q := one_le_mul_of_one_le_of_one_le hq hQ1
+      have h2 := mul_le_mul_of_nonneg_right h1 he
+      linarith
+    clear_value Q q
+    subst hqu
+    linarith [tri, hround, uB, e₁, e₂, k₁, k₂, hη]
+  | @perm l l' r h hp ih =>
+    intro hmax
+    have hs : l'.sum = l.sum := hp.sum_eq.symm
+    have ha : (l'.map abs).sum = (l.map abs).sum := (hp.map abs).sum_eq.symm
+    rw [← hp.length_eq, ha] at hmax ⊢
+    rw [hs]
+    exact ih hmax
+
+/-- Rounded products: the error of their sum, the sum of their absolute values, and their
+number. -/
+lemma rounded {F : Fmt} : ∀ {ts ps : List ℚ}, List.Forall₂ (Rounds F) ts ps →
+    (∀ t ∈ ts, |t| ≤ F.max) →
+    |ps.sum - ts.sum| ≤ F.u * (ts.map abs).sum + ts.length * F.eta ∧
+    (ps.map abs).sum ≤ (1 + F.u) * (ts.map abs).sum + ts.length * F.eta ∧
+    ps.length = ts.length
+  | [], [], .nil, _ => by simp
+  | t :: ts, p :: ps, .cons hr h, hm => by
+    obtain ⟨i1, i2, i3⟩ := rounded h (fun s hs => hm s (by simp [hs]))
+    have e := hr (hm t (by simp))
+    have hp : |p| ≤ |t| + (F.u * |t| + F.eta) := by
+      have := abs_sub_abs_le_abs_sub p t; linarith
+    have tri : |p + ps.sum - (t + ts.sum)| ≤ |p - t| + |ps.sum - ts.sum| := by
+      have := abs_add_le (p - t) (ps.sum - ts.sum)
+      have q : p + ps.sum - (t + ts.sum) = p - t + (ps.sum - ts.sum) := by ring
+      rw [q]; exact this
+    simp only [List.sum_cons, List.map_cons, List.length_cons]
+    push_cast
+    refine ⟨by nlinarith, by nlinarith, by simp [i3]⟩
+
+/-- `(1 + u)^n ≤ 1 / (1 − n u)` when `n u < 1`. -/
+lemma pow_le_inv {u : ℚ} (hu : 0 ≤ u) {n : ℕ} (h : n * u < 1) :
+    (1 + u) ^ n ≤ 1 / (1 - n * u) := by
+  have key : ∀ m : ℕ, (1 + u) ^ m * (1 - m * u) ≤ 1 := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      have hp : 0 ≤ (1 + u) ^ m := by positivity
+      have e : (1 + u) ^ (m + 1) * (1 - (↑(m + 1) : ℚ) * u) =
+          (1 + u) ^ m * (1 - m * u) - (1 + u) ^ m * ((m + 1) * u ^ 2) := by push_cast; ring
+      rw [e]
+      have : 0 ≤ (1 + u) ^ m * ((m + 1) * u ^ 2) := by positivity
+      linarith
+  rw [le_div_iff₀ (by linarith)]
+  exact key n
+
+
+/-- `y` may be the floating-point sum of the terms `ts`, each term rounded first (for a dot
+product, `ts` are the exact products `wᵢ xᵢ`): the rounded terms `ps`, then any sum of them. -/
+def RSum (F : Fmt) (ts : List ℚ) (y : ℚ) : Prop :=
+  ∃ ps : List ℚ, List.Forall₂ (Rounds F) ts ps ∧ TSum F ps y
+
+/-- **The error of a sum of rounded terms, such as a dot product.** With `n` terms of absolute
+values summing to `A`, `P = (1 + u)^(n−1)` and `A' = (1 + u) A + n eta` (a bound on the sum of
+the absolute values of the rounded terms): if no term and no partial sum overflows, the sum is
+within `(P − 1) A' + (n − 1) P eta + u A + n eta` of the exact `Σ t`. -/
+theorem RSum.err {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {ts : List ℚ} {y : ℚ}
+    (h : RSum F ts y) (ht : ∀ t ∈ ts, |t| ≤ F.max)
+    (hmax : (1 + F.u) ^ (ts.length - 1) *
+      ((1 + F.u) * (ts.map abs).sum + ts.length * F.eta + (ts.length - 1 : ℕ) * F.eta) ≤ F.max) :
+    |y - ts.sum| ≤ ((1 + F.u) ^ (ts.length - 1) - 1) *
+        ((1 + F.u) * (ts.map abs).sum + ts.length * F.eta) +
+      (ts.length - 1 : ℕ) * (1 + F.u) ^ (ts.length - 1) * F.eta +
+      F.u * (ts.map abs).sum + ts.length * F.eta := by
+  obtain ⟨ps, hr, hs⟩ := h
+  obtain ⟨i1, i2, i3⟩ := rounded hr ht
+  set P := (1 + F.u) ^ (ts.length - 1)
+  have hP : 1 ≤ P := one_le_pow₀ (by linarith)
+  have hm : (0 : ℚ) ≤ (ts.length - 1 : ℕ) * F.eta := by positivity
+  have e := hs.err hu he (by
+    rw [i3]
+    exact le_trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity)) hmax)
+  rw [i3] at e
+  have k : (P - 1) * (ps.map abs).sum ≤
+      (P - 1) * ((1 + F.u) * (ts.map abs).sum + ts.length * F.eta) :=
+    mul_le_mul_of_nonneg_left i2 (by linarith)
+  have tri : |y - ts.sum| ≤ |y - ps.sum| + |ps.sum - ts.sum| := by
+    have := abs_add_le (y - ps.sum) (ps.sum - ts.sum)
+    rwa [show y - ps.sum + (ps.sum - ts.sum) = y - ts.sum by ring] at this
+  linarith
+
+/-- The bound of `RSum.err` for `n` terms of absolute values summing to `A`:
+`(P − 1)((1 + u) A + n eta) + (n − 1) P eta + u A + n eta`, `P = (1 + u)^(n−1)`. -/
+def rsumErr (F : Fmt) (n : ℕ) (A : ℚ) : ℚ :=
+  ((1 + F.u) ^ (n - 1) - 1) * ((1 + F.u) * A + n * F.eta) +
+    (n - 1 : ℕ) * (1 + F.u) ^ (n - 1) * F.eta + F.u * A + n * F.eta
+
+lemma rsumErr_nonneg {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) (n : ℕ) {A : ℚ} (hA : 0 ≤ A) :
+    0 ≤ rsumErr F n A := by
+  unfold rsumErr
+  have : 1 ≤ (1 + F.u) ^ (n - 1) := one_le_pow₀ (by linarith)
+  have : 0 ≤ ((1 + F.u) ^ (n - 1) - 1) * ((1 + F.u) * A + n * F.eta) :=
+    mul_nonneg (by linarith) (by positivity)
+  have : 0 ≤ ((n - 1 : ℕ) : ℚ) * (1 + F.u) ^ (n - 1) * F.eta := by positivity
+  have : 0 ≤ F.u * A := mul_nonneg hu hA
+  have : 0 ≤ (n : ℚ) * F.eta := by positivity
+  linarith
+
+/-- **One step of a triangular solve** (forward or back substitution): `x = fl(s / d)`, where
+`s` is the floating-point value of `b + Σ tⱼ` and the terms `tⱼ = −lⱼ xⱼ` are the products with
+the unknowns already computed, each rounded, summed in any order. The residual of the row,
+`|b + Σ tⱼ − d x|`, is at most `E + u (A + E) + eta |d|`, with `A = |b| + Σ |tⱼ|` and `E` the
+bound of the sum (`rsumErr`): the computed `x` solves the row exactly up to that much. The
+conditions: no term, no partial sum and no quotient overflows. -/
+theorem solve_row {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {b d s x : ℚ} {ts : List ℚ}
+    (hs : RSum F (b :: ts) s) (hx : Rounds F (s / d) x) (hd : d ≠ 0)
+    (ht : ∀ t ∈ b :: ts, |t| ≤ F.max)
+    (hmax : (1 + F.u) ^ ts.length *
+      ((1 + F.u) * ((b :: ts).map abs).sum + (ts.length + 1 : ℕ) * F.eta +
+        ts.length * F.eta) ≤ F.max)
+    (hq : (((b :: ts).map abs).sum + rsumErr F (ts.length + 1) ((b :: ts).map abs).sum) / |d| ≤
+      F.max) :
+    |b + ts.sum - d * x| ≤ rsumErr F (ts.length + 1) ((b :: ts).map abs).sum +
+      F.u * (((b :: ts).map abs).sum + rsumErr F (ts.length + 1) ((b :: ts).map abs).sum) +
+      F.eta * |d| := by
+  set A := ((b :: ts).map abs).sum
+  set E := rsumErr F (ts.length + 1) A
+  have e := hs.err hu he ht (by simpa [A] using hmax)
+  have e' : |s - (b + ts.sum)| ≤ E := by
+    simpa [E, rsumErr, A] using e
+  have hA : |b + ts.sum| ≤ A := by simpa [A] using abs_sum_le (b :: ts)
+  have hsA : |s| ≤ A + E := by
+    have := abs_sub_abs_le_abs_sub s (b + ts.sum); linarith
+  have hd0 : 0 < |d| := abs_pos.mpr hd
+  have hsd : |s / d| ≤ F.max := by
+    rw [abs_div]; exact le_trans (div_le_div_of_nonneg_right hsA hd0.le) hq
+  have r := hx hsd
+  -- `|s − d x| = |d| |s / d − x| ≤ u |s| + eta |d|`
+  have r' : |s - d * x| ≤ F.u * |s| + F.eta * |d| := by
+    have e1 : s - d * x = -(d * (x - s / d)) := by field_simp; ring
+    rw [e1, abs_neg, abs_mul]
+    have := mul_le_mul_of_nonneg_left r hd0.le
+    rw [abs_div, mul_add, ← mul_assoc, mul_comm |d| F.u, mul_assoc, mul_div_cancel₀ _ hd0.ne']
+      at this
+    linarith
+  have tri : |b + ts.sum - d * x| ≤ |s - (b + ts.sum)| + |s - d * x| := by
+    have := abs_add_le (-(s - (b + ts.sum))) (s - d * x)
+    rw [abs_neg, show -(s - (b + ts.sum)) + (s - d * x) = b + ts.sum - d * x by ring] at this
+    exact this
+  have := mul_le_mul_of_nonneg_left hsA hu
+  linarith
+
+/-- The exact value of `a₀ + x (a₁ + x (a₂ + …))`, the coefficients `aᵢ` listed from `a₀`. -/
+def hornerEval (x : ℚ) : List ℚ → ℚ
+  | [] => 0
+  | a :: as => a + x * hornerEval x as
+
+/-- `Σ |aᵢ| |x|ⁱ`: the bound on the value with absolute values, which the error bound scales. -/
+def hornerAbs (x : ℚ) (as : List ℚ) : ℚ := hornerEval |x| (as.map abs)
+
+/-- The part of the error bound of Horner's rule after `m` steps due to `eta`:
+`e₀ = 0`, `e_{m+1} = (1 + u)² |x| e_m + (2 + u) eta`. -/
+def hornerEta (F : Fmt) (x : ℚ) : ℕ → ℚ
+  | 0 => 0
+  | m + 1 => (1 + F.u) ^ 2 * |x| * hornerEta F x m + (2 + F.u) * F.eta
+
+/-- `y` may be the value at `x` of the polynomial of coefficients `as` (from `a₀`), computed by
+Horner's rule in `F`: each step rounds the product `r x` then the sum with the next coefficient,
+or computes `r x + a` with one rounding (a fused multiply-add). -/
+inductive Horner (F : Fmt) (x : ℚ) : List ℚ → ℚ → Prop
+  /-- The leading coefficient is the start. -/
+  | last (a : ℚ) : Horner F x [a] a
+  /-- A step: the product rounded, then the sum rounded. -/
+  | step {a : ℚ} {as : List ℚ} {r m y : ℚ} :
+      Horner F x as r → Rounds F (r * x) m → Rounds F (m + a) y → Horner F x (a :: as) y
+  /-- A step with a fused multiply-add: `r x + a` rounded once. -/
+  | fma {a : ℚ} {as : List ℚ} {r y : ℚ} :
+      Horner F x as r → Rounds F (r * x + a) y → Horner F x (a :: as) y
+
+/-- The bound on `|y|` and on the exact intermediate results of Horner's rule on `as`:
+`(1 + u)^(2n) Σ |aᵢ| |x|ⁱ + hornerEta n`, `n` the degree. -/
+def hornerBound (F : Fmt) (x : ℚ) (as : List ℚ) : ℚ :=
+  (1 + F.u) ^ (2 * (as.length - 1)) * hornerAbs x as + hornerEta F x (as.length - 1)
+
+/-- No exact intermediate result of Horner's rule overflows: the bound of every step is at most
+`max`. -/
+def HornerFits (F : Fmt) (x : ℚ) : List ℚ → Prop
+  | [] => True
+  | a :: as => hornerBound F x (a :: as) ≤ F.max ∧ HornerFits F x as
+
+lemma hornerAbs_cons (x a : ℚ) (as : List ℚ) :
+    hornerAbs x (a :: as) = |a| + |x| * hornerAbs x as := rfl
+
+lemma hornerAbs_nonneg (x : ℚ) : ∀ as : List ℚ, 0 ≤ hornerAbs x as
+  | [] => le_refl _
+  | a :: as => by
+    rw [hornerAbs_cons]; have := hornerAbs_nonneg x as; positivity
+
+lemma abs_hornerEval_le (x : ℚ) : ∀ as : List ℚ, |hornerEval x as| ≤ hornerAbs x as
+  | [] => by simp [hornerEval, hornerAbs]
+  | a :: as => by
+    rw [hornerAbs_cons, hornerEval]
+    have h := abs_hornerEval_le x as
+    calc |a + x * hornerEval x as| ≤ |a| + |x| * |hornerEval x as| := by
+          rw [← abs_mul]; exact abs_add_le _ _
+      _ ≤ _ := by have := abs_nonneg x; nlinarith
+
+lemma hornerEta_nonneg {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) (x : ℚ) :
+    ∀ m, 0 ≤ hornerEta F x m
+  | 0 => le_refl _
+  | m + 1 => by
+    have := hornerEta_nonneg hu he x m
+    simp only [hornerEta]; positivity
+
+lemma Horner.length_pos {F : Fmt} {x : ℚ} {as : List ℚ} {y : ℚ} (h : Horner F x as y) :
+    0 < as.length := by
+  cases h <;> simp
+
+/-- **The error of Horner's rule.** For a polynomial of degree `n` (coefficients `as`, from
+`a₀`), if no intermediate result overflows (`HornerFits`), the computed value is within
+`((1 + u)^(2n) − 1) Σ |aᵢ| |x|ⁱ + hornerEta n` of the exact one, with or without fused
+multiply-add at each step. -/
+theorem Horner.err {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {x : ℚ} {as : List ℚ} {y : ℚ}
+    (h : Horner F x as y) (hf : HornerFits F x as) :
+    |y - hornerEval x as| ≤ ((1 + F.u) ^ (2 * (as.length - 1)) - 1) * hornerAbs x as +
+      hornerEta F x (as.length - 1) := by
+  induction h with
+  | last a => simp [hornerEval, hornerEta]
+  | @step a as r m y hr h1 h2 ih =>
+    obtain ⟨hb, hf'⟩ := hf
+    have hl := hr.length_pos
+    have ih := ih hf'
+    set j := as.length - 1
+    have hj : (a :: as).length - 1 = j + 1 := by simp [j]; omega
+    unfold hornerBound at hb
+    rw [hj] at hb ⊢
+    have hθ : 1 ≤ 1 + F.u := by linarith
+    set T := (1 + F.u) ^ (2 * j)
+    have hT : 1 ≤ T := one_le_pow₀ hθ
+    have hT' : (1 + F.u) ^ (2 * (j + 1)) = (1 + F.u) ^ 2 * T := by rw [mul_add, pow_add]; ring
+    set Q' := hornerAbs x as
+    set e' := hornerEta F x j
+    have hQ' : 0 ≤ Q' := hornerAbs_nonneg x as
+    have he' : 0 ≤ e' := hornerEta_nonneg hu he x j
+    have hQ : hornerAbs x (a :: as) = |a| + |x| * Q' := rfl
+    have hE : hornerEta F x (j + 1) = (1 + F.u) ^ 2 * |x| * e' + (2 + F.u) * F.eta := rfl
+    rw [hT', hQ, hE] at hb ⊢
+    set P' := hornerEval x as
+    have hP' : |P'| ≤ Q' := abs_hornerEval_le x as
+    have hPe : hornerEval x (a :: as) = a + x * P' := rfl
+    rw [hPe]
+    have hx := abs_nonneg x
+    have ha := abs_nonneg a
+    have hQx0 : 0 ≤ Q' * |x| := mul_nonneg hQ' hx
+    have hT0 : 0 ≤ T := by linarith
+    clear_value T Q' e' P'
+    set Q := |a| + |x| * Q'
+    have hQx : Q' * |x| ≤ Q := by simp only [Q]; linarith [mul_comm Q' |x|]
+    have hQ0 : 0 ≤ Q := by linarith
+    have hQe : Q = |a| + |x| * Q' := rfl
+    clear_value Q
+    -- the product `r x`
+    have d1 : |r * x - P' * x| ≤ (T - 1) * (Q' * |x|) + e' * |x| := by
+      rw [← sub_mul, abs_mul]
+      have := mul_le_mul_of_nonneg_right ih hx
+      linarith
+    have px : |P' * x| ≤ Q' * |x| := by rw [abs_mul]; exact mul_le_mul_of_nonneg_right hP' hx
+    have b1 : |r * x| ≤ T * (Q' * |x|) + e' * |x| := by
+      have := abs_add_le (P' * x) (r * x - P' * x)
+      rw [show P' * x + (r * x - P' * x) = r * x by ring] at this
+      linarith
+    have u0 : 0 ≤ F.u * (1 + F.u) := mul_nonneg hu (by linarith)
+    have g1 : T * (Q' * |x|) ≤ (1 + F.u) ^ 2 * T * Q := by
+      have h1 := mul_le_mul_of_nonneg_left hQx (by linarith : (0 : ℚ) ≤ T)
+      have h2 : 0 ≤ (F.u * (2 + F.u)) * (T * Q) :=
+        mul_nonneg (by positivity) (mul_nonneg hT0 hQ0)
+      linarith
+    have g2 : e' * |x| ≤ (1 + F.u) ^ 2 * |x| * e' := by
+      have : 0 ≤ (F.u * (2 + F.u)) * (|x| * e') :=
+        mul_nonneg (by positivity) (mul_nonneg hx he')
+      linarith
+    have g5 : F.eta ≤ (2 + F.u) * F.eta := by linarith [mul_nonneg (by linarith : 0 ≤ 1 + F.u) he]
+    have hm := h1 (by linarith)
+    have ub1 := mul_le_mul_of_nonneg_left b1 hu
+    -- `D`: the error after the product
+    set Dv := ((1 + F.u) * T - 1) * (Q' * |x|) + (1 + F.u) * (e' * |x|) + F.eta
+    have D : |m - P' * x| ≤ Dv := by
+      have := abs_add_le (m - r * x) (r * x - P' * x)
+      rw [show m - r * x + (r * x - P' * x) = m - P' * x by ring] at this
+      simp only [Dv]
+      linarith
+    have pa : |a + x * P'| ≤ Q := by
+      have := abs_add_le a (x * P'); rw [abs_mul] at this
+      have := mul_le_mul_of_nonneg_left hP' hx
+      rw [hQe]; linarith [mul_comm Q' |x|]
+    have b2 : |m + a| ≤ Q + Dv := by
+      have := abs_add_le (a + x * P') (m - P' * x)
+      rw [show a + x * P' + (m - P' * x) = m + a by ring] at this
+      linarith
+    have c0 : 0 ≤ (1 + F.u) * T - 1 := by linarith [mul_nonneg hu hT0]
+    have g3 : ((1 + F.u) * T - 1) * (Q' * |x|) ≤ ((1 + F.u) * T - 1) * Q :=
+      mul_le_mul_of_nonneg_left hQx c0
+    have g6 : Q + ((1 + F.u) * T - 1) * Q ≤ (1 + F.u) ^ 2 * T * Q := by
+      have : 0 ≤ (F.u * (1 + F.u)) * (T * Q) := mul_nonneg u0 (mul_nonneg hT0 hQ0)
+      linarith
+    have g7 : (1 + F.u) * (e' * |x|) ≤ (1 + F.u) ^ 2 * |x| * e' := by
+      have : 0 ≤ (F.u * (1 + F.u)) * (|x| * e') := mul_nonneg u0 (mul_nonneg hx he')
+      linarith
+    have hy := h2 (by simp only [Dv] at b2; linarith)
+    have ub2 := mul_le_mul_of_nonneg_left b2 hu
+    have tri : |y - (a + x * P')| ≤ |y - (m + a)| + |m - P' * x| := by
+      have := abs_add_le (y - (m + a)) (m - P' * x)
+      rwa [show y - (m + a) + (m - P' * x) = y - (a + x * P') by ring] at this
+    -- the total: `u Q + (1 + u) D + eta`
+    have c1 : 0 ≤ (1 + F.u) ^ 2 * T - 1 - F.u := by
+      have := mul_nonneg (by positivity : (0 : ℚ) ≤ 2 * F.u + F.u ^ 2) (by linarith : 0 ≤ T - 1)
+      nlinarith
+    have g8 : ((1 + F.u) ^ 2 * T - 1 - F.u) * (Q' * |x|) ≤ ((1 + F.u) ^ 2 * T - 1 - F.u) * Q :=
+      mul_le_mul_of_nonneg_left hQx c1
+    have g9 : (1 + F.u) * (1 + F.u) * (e' * |x|) ≤ (1 + F.u) ^ 2 * |x| * e' := le_of_eq (by ring)
+    have g10 : (1 + F.u) * F.eta + F.eta ≤ (2 + F.u) * F.eta := le_of_eq (by ring)
+    have fin : |y - (a + x * P')| ≤ F.u * Q + (1 + F.u) * Dv + F.eta := by
+      simp only [Dv] at ub2 D ⊢; linarith
+    simp only [Dv] at fin
+    linarith
+  | @fma a as r y hr h1 ih =>
+    obtain ⟨hb, hf'⟩ := hf
+    have hl := hr.length_pos
+    have ih := ih hf'
+    set j := as.length - 1
+    have hj : (a :: as).length - 1 = j + 1 := by simp [j]; omega
+    unfold hornerBound at hb
+    rw [hj] at hb ⊢
+    have hθ : 1 ≤ 1 + F.u := by linarith
+    set T := (1 + F.u) ^ (2 * j)
+    have hT : 1 ≤ T := one_le_pow₀ hθ
+    have hT' : (1 + F.u) ^ (2 * (j + 1)) = (1 + F.u) ^ 2 * T := by rw [mul_add, pow_add]; ring
+    set Q' := hornerAbs x as
+    set e' := hornerEta F x j
+    have hQ' : 0 ≤ Q' := hornerAbs_nonneg x as
+    have he' : 0 ≤ e' := hornerEta_nonneg hu he x j
+    have hQ : hornerAbs x (a :: as) = |a| + |x| * Q' := rfl
+    have hE : hornerEta F x (j + 1) = (1 + F.u) ^ 2 * |x| * e' + (2 + F.u) * F.eta := rfl
+    rw [hT', hQ, hE] at hb ⊢
+    set P' := hornerEval x as
+    have hP' : |P'| ≤ Q' := abs_hornerEval_le x as
+    have hPe : hornerEval x (a :: as) = a + x * P' := rfl
+    rw [hPe]
+    have hx := abs_nonneg x
+    have ha := abs_nonneg a
+    have hT0 : 0 ≤ T := by linarith
+    clear_value T Q' e' P'
+    set Q := |a| + |x| * Q'
+    have hQx : Q' * |x| ≤ Q := by simp only [Q]; linarith [mul_comm Q' |x|]
+    have hQ0 : 0 ≤ Q := by linarith [mul_nonneg hQ' hx]
+    have hQe : Q = |a| + |x| * Q' := rfl
+    clear_value Q
+    have d1 : |r * x - P' * x| ≤ (T - 1) * (Q' * |x|) + e' * |x| := by
+      rw [← sub_mul, abs_mul]
+      have := mul_le_mul_of_nonneg_right ih hx
+      linarith
+    have pa : |a + x * P'| ≤ Q := by
+      have := abs_add_le a (x * P'); rw [abs_mul] at this
+      have := mul_le_mul_of_nonneg_left hP' hx
+      rw [hQe]; linarith [mul_comm Q' |x|]
+    have b2 : |r * x + a| ≤ Q + |r * x - P' * x| := by
+      have := abs_add_le (a + x * P') (r * x - P' * x)
+      rw [show a + x * P' + (r * x - P' * x) = r * x + a by ring] at this
+      linarith
+    have c0 : 0 ≤ T - 1 := by linarith
+    have g1 : (T - 1) * (Q' * |x|) ≤ (T - 1) * Q := mul_le_mul_of_nonneg_left hQx c0
+    have u0 : 0 ≤ F.u * (2 + F.u) := mul_nonneg hu (by linarith)
+    have g4 : T * Q ≤ (1 + F.u) ^ 2 * T * Q := by
+      have : 0 ≤ (F.u * (2 + F.u)) * (T * Q) := mul_nonneg u0 (mul_nonneg hT0 hQ0)
+      linarith
+    have g2 : e' * |x| ≤ (1 + F.u) ^ 2 * |x| * e' := by
+      have : 0 ≤ (F.u * (2 + F.u)) * (|x| * e') := mul_nonneg u0 (mul_nonneg hx he')
+      linarith
+    have g5 : 0 ≤ (2 + F.u) * F.eta := mul_nonneg (by linarith) he
+    have hy := h1 (by linarith)
+    have tri : |y - (a + x * P')| ≤ |y - (r * x + a)| + |r * x - P' * x| := by
+      have := abs_add_le (y - (r * x + a)) (r * x - P' * x)
+      rwa [show y - (r * x + a) + (r * x - P' * x) = y - (a + x * P') by ring] at this
+    have ub := mul_le_mul_of_nonneg_left b2 hu
+    have ud := mul_le_mul_of_nonneg_left d1 hu
+    -- `u Q + (1 + u) |r x − P' x| + eta`
+    have g6 : F.u * Q + (1 + F.u) * ((T - 1) * Q) ≤ ((1 + F.u) ^ 2 * T - 1) * Q := by
+      have : 0 ≤ (F.u * (1 + F.u)) * (T * Q) := mul_nonneg (mul_nonneg hu (by linarith))
+        (mul_nonneg hT0 hQ0)
+      linarith
+    have g7 : (1 + F.u) * (e' * |x|) ≤ (1 + F.u) ^ 2 * |x| * e' := by
+      have : 0 ≤ (F.u * (1 + F.u)) * (|x| * e') := mul_nonneg (mul_nonneg hu (by linarith))
+        (mul_nonneg hx he')
+      linarith
+    have g8 : (1 + F.u) * ((T - 1) * (Q' * |x|)) ≤ (1 + F.u) * ((T - 1) * Q) :=
+      mul_le_mul_of_nonneg_left g1 (by linarith)
+    have g9 : F.eta ≤ (2 + F.u) * F.eta := by
+      linarith [mul_nonneg (by linarith : (0 : ℚ) ≤ 1 + F.u) he]
+    linarith
+
+/-- **The model holds for IEEE rounding to nearest**: in the binary format of precision `p ≥ 1`
+and greatest exponent `emax`, rounding an exact result `x` to nearest, ties to even
+(`Englib.Float.Binary.roundRaw`, the rounding of IEEE 754 for finite results), satisfies
+`Rounds (Fmt.binary p emax)`. So an evaluation in which each operation is rounded this way, and
+none overflows, is one of those `EvalF` describes. -/
+theorem rounds_roundRaw {p emax : ℕ} (hp : 1 ≤ p) (x : ℚ) :
+    Rounds (Fmt.binary p emax) x ((Float.Binary.mk p emax).roundRaw x) := fun _ =>
+  Float.Binary.roundRaw_err ⟨p, emax⟩ hp x
+
+end Float
+
+end Englib

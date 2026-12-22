@@ -47,6 +47,7 @@ open Englib.Run
 namespace Englib.Cert
 
 open Englib.NeuralNet
+open Englib.Float (Fmt)
 
 /-- Raw (untrusted) `relu-float-bounds` certificate: a `relu-bounds` certificate with a
 format. -/

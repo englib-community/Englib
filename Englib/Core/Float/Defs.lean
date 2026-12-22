@@ -105,6 +105,42 @@ def eta (B : Binary) : Rat := 1 / 2 ^ (B.p + B.emax - 1)
 
 end Binary
 
+/-- A floating-point format, through its error model: rounding an exact result `x` with
+`|x| ≤ max` gives `y` with `|y − x| ≤ u |x| + eta`. -/
+structure Fmt where
+  /-- The unit roundoff: the relative error of rounding to nearest, for normal numbers. -/
+  u : Rat
+  /-- The absolute error of rounding to nearest among the subnormal numbers. -/
+  eta : Rat
+  /-- The largest finite number: up to it, rounding to nearest does not overflow. -/
+  max : Rat
+  deriving Repr, Inhabited
+
+/-- The binary format of precision `p` (bits of the significand, the leading one included) and
+greatest exponent `emax` (least exponent `emin = 1 − emax`), rounding to nearest:
+`u = 2^(−p)`, `eta = 2^(emin − p)` (half the spacing of subnormal numbers), and the largest
+finite number `(2 − 2^(1 − p)) 2^emax`. -/
+def Fmt.binary (p emax : Nat) : Fmt where
+  u := 1 / 2 ^ p
+  eta := 1 / 2 ^ (p + emax - 1)
+  max := (2 - 2 / 2 ^ p) * 2 ^ emax
+
+/-- IEEE 754-2019 `binary16` (clause 3.6: precision 11, `emax` 15). -/
+def Fmt.binary16 : Fmt := .binary 11 15
+
+/-- IEEE 754-2019 `binary32` (clause 3.6: precision 24, `emax` 127), `float` in C. -/
+def Fmt.binary32 : Fmt := .binary 24 127
+
+/-- IEEE 754-2019 `binary64` (clause 3.6: precision 53, `emax` 1023), `double` in C. -/
+def Fmt.binary64 : Fmt := .binary 53 1023
+
+/-- The format of a name: `"binary16"`, `"binary32"` or `"binary64"`. -/
+def Fmt.ofName : String → Option Fmt
+  | "binary16" => some .binary16
+  | "binary32" => some .binary32
+  | "binary64" => some .binary64
+  | _ => none
+
 end Float
 
 end Englib

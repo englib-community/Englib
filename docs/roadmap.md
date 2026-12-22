@@ -242,7 +242,9 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      of the definitions against the text of the standard, and the other rounding directions);
   2. error bounds of the common algorithms, proved once: sums and dot products in any order,
      Horner's rule, triangular solves, LU and Cholesky factorizations (bounds on the backward
-     error), with or without fused multiply-add;
+     error), with or without fused multiply-add (sums in any order, dot products and Horner's
+     rule done 2026-12-22: `Englib.Core.Float.Error`, the model shared with
+     `relu-float-bounds`; still to do: triangular solves, LU and Cholesky);
   3. kinds whose claim is about the float computation itself: the result a given algorithm
      computes in a given format, on the inputs of the certificate, is within a proved bound of
      the exact one, without recomputing it exactly. Each item cites the edition and clauses of

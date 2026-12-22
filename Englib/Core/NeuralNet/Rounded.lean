@@ -6,7 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.NeuralNet.Rounded.Defs
-public import Englib.Core.Float
+public import Englib.Core.Float.Error
 public import Englib.Core.NeuralNet
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.List
@@ -38,17 +38,17 @@ each row's output lies within `rowErr` of its exact range (`neuron_mem`).
 
 ## Main definitions
 
-* `NeuralNet.Rounds`, `NeuralNet.TSum`, `NeuralNet.Neuron`, `NeuralNet.LayerF`,
-  `NeuralNet.EvalF`: the network as run in floating point.
+* `NeuralNet.Neuron`, `NeuralNet.LayerF`, `NeuralNet.EvalF`: the network as run in floating
+  point, on the model of `Englib.Core.Float.Error` (`Float.Rounds`, `Float.TSum`).
 
 ## Main statements
 
-* `NeuralNet.TSum.err`: **the error of a floating-point sum in any order**.
 * `NeuralNet.evalF_mem_boundsF`: **every input in the box gives, in floating point, an output in
   the propagated box**, whatever the order of the sums.
 * `NeuralNet.evalF_mem_of_cells`: the same on a split of the box.
-* `NeuralNet.rounds_roundRaw`: the model holds for rounding to nearest as IEEE 754 defines it
-  (`Englib.Float.Binary.roundRaw`), so it is proved, not assumed, for the binary formats.
+* `Float.rounds_roundRaw` (in `Englib.Core.Float.Error`): the model holds for rounding to
+  nearest as IEEE 754 defines it (`Englib.Float.Binary.roundRaw`), so it is proved, not
+  assumed, for the binary formats.
 
 ## Implementation notes
 
@@ -77,19 +77,7 @@ namespace Englib
 
 namespace NeuralNet
 
-/-- Rounding in format `F`: `y` may be the result of an operation whose exact result is `x`. -/
-def Rounds (F : Fmt) (x y : ℚ) : Prop := |x| ≤ F.max → |y - x| ≤ F.u * |x| + F.eta
-
-/-- `r` may be the floating-point sum of the terms `l`, added in any order and grouping, each
-addition rounded. -/
-inductive TSum (F : Fmt) : List ℚ → ℚ → Prop
-  /-- One term is its own sum. -/
-  | leaf (a : ℚ) : TSum F [a] a
-  /-- The rounded sum of two sums. -/
-  | node {l₁ l₂ : List ℚ} {r₁ r₂ r : ℚ} :
-      TSum F l₁ r₁ → TSum F l₂ r₂ → Rounds F (r₁ + r₂) r → TSum F (l₁ ++ l₂) r
-  /-- The terms in any order. -/
-  | perm {l l' : List ℚ} {r : ℚ} : TSum F l r → l.Perm l' → TSum F l' r
+open _root_.Englib.Float (Fmt Rounds TSum abs_sum_le pow_le_inv rounded)
 
 /-- `y` may be the floating-point output of the row `w`, bias `b`, at the input `x`: a sum of the
 bias and of rounded products. -/
@@ -123,123 +111,6 @@ lemma le_upQ (x : ℚ) : x ≤ upQ x := by
 lemma downQ_le (x : ℚ) : downQ x ≤ x := by
   have := le_upQ (-x); unfold downQ; linarith
 
-/-- The absolute value of a sum is at most the sum of the absolute values. -/
-lemma abs_sum_le : ∀ l : List ℚ, |l.sum| ≤ (l.map abs).sum
-  | [] => by simp
-  | a :: l => by
-    have h1 := abs_add_le a l.sum
-    have h2 := abs_sum_le l
-    simp only [List.sum_cons, List.map_cons]
-    linarith
-
-/-- A floating-point sum has at least one term. -/
-lemma TSum.length_pos {F : Fmt} {l : List ℚ} {r : ℚ} (h : TSum F l r) : 0 < l.length := by
-  induction h with
-  | leaf => simp
-  | node _ _ _ ih₁ _ => simp; omega
-  | perm _ hp ih => rw [← hp.length_eq]; exact ih
-
-/-- **The error of a floating-point sum in any order**: with `k` terms of absolute values summing
-to `a`, if `(1 + u)^(k−1) (a + (k − 1) eta) ≤ max` (no partial sum overflows), then the sum is
-within `((1 + u)^(k−1) − 1) a + (k − 1)(1 + u)^(k−1) eta` of the exact one. -/
-theorem TSum.err {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {l : List ℚ} {r : ℚ}
-    (h : TSum F l r) :
-    (1 + F.u) ^ (l.length - 1) * ((l.map abs).sum + (l.length - 1 : ℕ) * F.eta) ≤ F.max →
-    |r - l.sum| ≤ ((1 + F.u) ^ (l.length - 1) - 1) * (l.map abs).sum +
-      (l.length - 1 : ℕ) * (1 + F.u) ^ (l.length - 1) * F.eta := by
-  induction h with
-  | leaf a => intro _; simp
-  | @node l₁ l₂ r₁ r₂ r h₁ h₂ hr ih₁ ih₂ =>
-    intro hmax
-    have p₁ := h₁.length_pos
-    have p₂ := h₂.length_pos
-    set q : ℚ := 1 + F.u
-    have hq : 1 ≤ q := by linarith
-    set m₁ := l₁.length - 1
-    set m₂ := l₂.length - 1
-    have hlen : (l₁ ++ l₂).length - 1 = m₁ + m₂ + 1 := by simp [m₁, m₂]; omega
-    set a₁ := (l₁.map abs).sum
-    set a₂ := (l₂.map abs).sum
-    have ha₁ : 0 ≤ a₁ := List.sum_nonneg (by simp)
-    have ha₂ : 0 ≤ a₂ := List.sum_nonneg (by simp)
-    have hsum : ((l₁ ++ l₂).map abs).sum = a₁ + a₂ := by simp [a₁, a₂]
-    rw [hlen, hsum] at hmax ⊢
-    rw [List.sum_append]
-    set Q := q ^ (m₁ + m₂)
-    have hP : q ^ (m₁ + m₂ + 1) = q * Q := by rw [pow_succ]; ring
-    rw [hP] at hmax ⊢
-    have hQ1 : 1 ≤ Q := one_le_pow₀ hq
-    have hP₁ : q ^ m₁ ≤ Q := pow_le_pow_right₀ hq (by omega)
-    have hP₂ : q ^ m₂ ≤ Q := pow_le_pow_right₀ hq (by omega)
-    have h1P₁ : 1 ≤ q ^ m₁ := one_le_pow₀ hq
-    have h1P₂ : 1 ≤ q ^ m₂ := one_le_pow₀ hq
-    push_cast at hmax ⊢
-    have hm₁ : (0 : ℚ) ≤ m₁ := Nat.cast_nonneg _
-    have hm₂ : (0 : ℚ) ≤ m₂ := Nat.cast_nonneg _
-    -- The bound for the whole sum, at least that of each part.
-    have hB : Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) ≤ q * Q * (a₁ + a₂ + (m₁ + m₂ + 1) * F.eta) := by
-      have h0 : 0 ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) := by positivity
-      have h1 := mul_le_mul_of_nonneg_right hq h0
-      have h2 : 0 ≤ q * Q * F.eta := by positivity
-      have e : q * Q * (a₁ + a₂ + (m₁ + m₂ + 1) * F.eta) =
-          q * (Q * (a₁ + a₂ + (m₁ + m₂) * F.eta)) + q * Q * F.eta := by ring
-      rw [e]; linarith
-    have g₁ : q ^ m₁ * (a₁ + m₁ * F.eta) ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) :=
-      mul_le_mul hP₁ (by nlinarith) (by positivity) (by positivity)
-    have g₂ : q ^ m₂ * (a₂ + m₂ * F.eta) ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) :=
-      mul_le_mul hP₂ (by nlinarith) (by positivity) (by positivity)
-    have e₁ := ih₁ (by linarith)
-    have e₂ := ih₂ (by linarith)
-    have s₁ : |l₁.sum| ≤ a₁ := by
-      exact abs_sum_le l₁
-    have s₂ : |l₂.sum| ≤ a₂ := by
-      exact abs_sum_le l₂
-    -- Each part is at most `q^m (a + m eta)`.
-    have b₁ : |r₁| ≤ q ^ m₁ * (a₁ + m₁ * F.eta) := by
-      have := abs_sub_abs_le_abs_sub r₁ l₁.sum
-      nlinarith
-    have b₂ : |r₂| ≤ q ^ m₂ * (a₂ + m₂ * F.eta) := by
-      have := abs_sub_abs_le_abs_sub r₂ l₂.sum
-      nlinarith
-    have b₁₂ : |r₁ + r₂| ≤ Q * (a₁ + a₂ + (m₁ + m₂) * F.eta) := by
-      have := abs_add_le r₁ r₂
-      have c₁ : q ^ m₁ * (a₁ + m₁ * F.eta) ≤ Q * (a₁ + m₁ * F.eta) :=
-        mul_le_mul_of_nonneg_right hP₁ (by positivity)
-      have c₂ : q ^ m₂ * (a₂ + m₂ * F.eta) ≤ Q * (a₂ + m₂ * F.eta) :=
-        mul_le_mul_of_nonneg_right hP₂ (by positivity)
-      nlinarith
-    have hround := hr (by linarith)
-    have tri : |r - (l₁.sum + l₂.sum)| ≤
-        |r - (r₁ + r₂)| + |r₁ - l₁.sum| + |r₂ - l₂.sum| := by
-      have := abs_add_le (r - (r₁ + r₂)) (r₁ - l₁.sum)
-      have := abs_add_le (r - (r₁ + r₂) + (r₁ - l₁.sum)) (r₂ - l₂.sum)
-      have e : r - (l₁.sum + l₂.sum) = r - (r₁ + r₂) + (r₁ - l₁.sum) + (r₂ - l₂.sum) := by ring
-      rw [e]; linarith
-    have k₁ : (q ^ m₁ - 1) * a₁ + m₁ * q ^ m₁ * F.eta ≤ (Q - 1) * a₁ + m₁ * Q * F.eta := by
-      have := mul_le_mul_of_nonneg_right hP₁ ha₁
-      have := mul_le_mul_of_nonneg_right hP₁ (mul_nonneg hm₁ he)
-      nlinarith
-    have k₂ : (q ^ m₂ - 1) * a₂ + m₂ * q ^ m₂ * F.eta ≤ (Q - 1) * a₂ + m₂ * Q * F.eta := by
-      have := mul_le_mul_of_nonneg_right hP₂ ha₂
-      have := mul_le_mul_of_nonneg_right hP₂ (mul_nonneg hm₂ he)
-      nlinarith
-    have uB := mul_le_mul_of_nonneg_left b₁₂ hu
-    have hqu : q = 1 + F.u := rfl
-    have hη : F.eta ≤ q * Q * F.eta := by
-      have h1 : 1 ≤ q * Q := one_le_mul_of_one_le_of_one_le hq hQ1
-      have h2 := mul_le_mul_of_nonneg_right h1 he
-      linarith
-    clear_value Q q
-    subst hqu
-    linarith [tri, hround, uB, e₁, e₂, k₁, k₂, hη]
-  | @perm l l' r h hp ih =>
-    intro hmax
-    have hs : l'.sum = l.sum := hp.sum_eq.symm
-    have ha : (l'.map abs).sum = (l.map abs).sum := (hp.map abs).sum_eq.symm
-    rw [← hp.length_eq, ha] at hmax ⊢
-    rw [hs]
-    exact ih hmax
-
 /-- An input of the box has its length. -/
 lemma inBox_length : ∀ {l u x : List ℚ}, InBox l u x → x.length = l.length
   | [], [], [], _ => rfl
@@ -272,44 +143,6 @@ lemma prods : ∀ (w l u x : List ℚ), InBox l u x →
       linarith
     · have hx : xs.length = ls.length := inBox_length h
       simp [nProd, hx] at i3 ⊢
-
-/-- Rounded products: the error of their sum, the sum of their absolute values, and their
-number. -/
-lemma rounded {F : Fmt} : ∀ {ts ps : List ℚ}, List.Forall₂ (Rounds F) ts ps →
-    (∀ t ∈ ts, |t| ≤ F.max) →
-    |ps.sum - ts.sum| ≤ F.u * (ts.map abs).sum + ts.length * F.eta ∧
-    (ps.map abs).sum ≤ (1 + F.u) * (ts.map abs).sum + ts.length * F.eta ∧
-    ps.length = ts.length
-  | [], [], .nil, _ => by simp
-  | t :: ts, p :: ps, .cons hr h, hm => by
-    obtain ⟨i1, i2, i3⟩ := rounded h (fun s hs => hm s (by simp [hs]))
-    have e := hr (hm t (by simp))
-    have hp : |p| ≤ |t| + (F.u * |t| + F.eta) := by
-      have := abs_sub_abs_le_abs_sub p t; linarith
-    have tri : |p + ps.sum - (t + ts.sum)| ≤ |p - t| + |ps.sum - ts.sum| := by
-      have := abs_add_le (p - t) (ps.sum - ts.sum)
-      have q : p + ps.sum - (t + ts.sum) = p - t + (ps.sum - ts.sum) := by ring
-      rw [q]; exact this
-    simp only [List.sum_cons, List.map_cons, List.length_cons]
-    push_cast
-    refine ⟨by nlinarith, by nlinarith, by simp [i3]⟩
-
-/-- `(1 + u)^n ≤ 1 / (1 − n u)` when `n u < 1`. -/
-lemma pow_le_inv {u : ℚ} (hu : 0 ≤ u) {n : ℕ} (h : n * u < 1) :
-    (1 + u) ^ n ≤ 1 / (1 - n * u) := by
-  have key : ∀ m : ℕ, (1 + u) ^ m * (1 - m * u) ≤ 1 := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      have hp : 0 ≤ (1 + u) ^ m := by positivity
-      have e : (1 + u) ^ (m + 1) * (1 - (↑(m + 1) : ℚ) * u) =
-          (1 + u) ^ m * (1 - m * u) - (1 + u) ^ m * ((m + 1) * u ^ 2) := by push_cast; ring
-      rw [e]
-      have : 0 ≤ (1 + u) ^ m * ((m + 1) * u ^ 2) := by positivity
-      linarith
-  rw [le_div_iff₀ (by linarith)]
-  exact key n
 
 /-- **One row, in floating point**: every input in the box gives an output between `rowLo` and
 `rowHi`, if `rowOk`. -/
@@ -407,15 +240,6 @@ theorem evalF_mem_of_cells (F : Fmt) (net : List Layer) {l u A B : List ℚ} {ks
     {x y : List ℚ} (hx : InBox l u x) (hy : EvalF F net x y) : InBox A B y := by
   obtain ⟨c, hc, hcx⟩ := exists_cell hlen hk hx
   exact InBox.mono (h c hc).2 (evalF_mem_boundsF F net (h c hc).1 hcx hy)
-
-/-- **The model holds for IEEE rounding to nearest**: in the binary format of precision `p ≥ 1`
-and greatest exponent `emax`, rounding an exact result `x` to nearest, ties to even
-(`Englib.Float.Binary.roundRaw`, the rounding of IEEE 754 for finite results), satisfies
-`Rounds (Fmt.binary p emax)`. So an evaluation in which each operation is rounded this way, and
-none overflows, is one of those `EvalF` describes. -/
-theorem rounds_roundRaw {p emax : ℕ} (hp : 1 ≤ p) (x : ℚ) :
-    Rounds (Fmt.binary p emax) x ((Float.Binary.mk p emax).roundRaw x) := fun _ =>
-  Float.Binary.roundRaw_err ⟨p, emax⟩ hp x
 
 end NeuralNet
 
