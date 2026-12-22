@@ -276,6 +276,8 @@ public import Englib.Cert.Civil.Construction.Lifts
 public import Englib.Cert.Civil.Construction.Lifts.Meaning
 public import Englib.Cert.Civil.Evacuation
 public import Englib.Cert.Civil.Evacuation.Meaning
+public import Englib.Cert.Civil.Frame.CapacityDesign
+public import Englib.Cert.Civil.Frame.CapacityDesign.Meaning
 public import Englib.Cert.Civil.Frame.Collapse
 public import Englib.Cert.Civil.Frame.Collapse.Meaning
 public import Englib.Cert.Civil.Frame.Equilibrium
@@ -989,6 +991,8 @@ public import Englib.Civil.Dynamics.Spectrum
 public import Englib.Civil.Evacuation
 public import Englib.Civil.Evacuation.Defs
 public import Englib.Civil.Fire.SteelHeating
+public import Englib.Civil.Frame.CapacityDesign
+public import Englib.Civil.Frame.CapacityDesign.Defs
 public import Englib.Civil.Frame.Ductile
 public import Englib.Civil.Frame.Ductile.Defs
 public import Englib.Civil.Frame.Equilibrium

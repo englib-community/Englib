@@ -332,10 +332,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - **ductile before brittle** (done for plane frames: `frame-ductile`, `Civil.Frame.Ductile`:
     shear after bending, strong columns and weak beams; and in general: `capacity-design`,
     `Core.Reliability.Hierarchy`, any free bodies with demands linear in the fuse forces, the
-    frame joint check proved an instance); next: the global check at the intended plastic
-    mechanism (an equilibrium state from `frame-collapse` with the fuses at their overstrength
-    and every other member within its strength), electrical selectivity and mechanical shear
-    pins on the same core (the check is exact, and columns under axial force and bending are
+    frame joint check proved an instance; and with the demands proved from equilibrium:
+    `frame-capacity-design`, `Civil.Frame.CapacityDesign`, a free body per protected part);
+    next: space frames and trusses on the same identities, electrical selectivity and
+    mechanical shear pins on the same core (the check is exact, and columns under axial force and bending are
     checked against a polygon inside their interaction domain: done);
   - **k failures of a network** (done for connection: `failure-tolerance`,
     `Practice.FailureTolerance`, routes sharing no link or part and a cut); next: performance

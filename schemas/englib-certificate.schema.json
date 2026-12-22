@@ -193,6 +193,7 @@
         "formula-cases",
         "forward-rate",
         "frame",
+        "frame-capacity-design",
         "frame-collapse",
         "frame-ductile",
         "frame-removal",
@@ -3235,6 +3236,21 @@
       },
       "then": {
         "$ref": "frame.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "frame-capacity-design"
+          }
+        }
+      },
+      "then": {
+        "$ref": "frame-capacity-design.schema.json"
       }
     },
     {

@@ -165,6 +165,8 @@
 | `Cert.Civil.Construction.Lifts` | [`"lifts"`](../kinds/lifts.md) |
 | `Cert.Civil.Evacuation.Meaning` | Evacuation of a building: what a verified certificate means |
 | `Cert.Civil.Evacuation` | [`"evacuation"`](../kinds/evacuation.md) |
+| `Cert.Civil.Frame.CapacityDesign.Meaning` | Plane frames: capacity design with demands proved from equilibrium: what a verified |
+| `Cert.Civil.Frame.CapacityDesign` | [`"frame-capacity-design"`](../kinds/frame-capacity-design.md) |
 | `Cert.Civil.Frame.Collapse.Meaning` | Plastic collapse of plane frames: what a verified certificate means |
 | `Cert.Civil.Frame.Collapse` | [`"frame-collapse"`](../kinds/frame-collapse.md) |
 | `Cert.Civil.Frame.Equilibrium.Meaning` | Plane frame certificates: what a verified one means |

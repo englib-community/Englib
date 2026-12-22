@@ -1,0 +1,669 @@
+{
+ "kind": "frame-capacity-design",
+ "coords": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 4,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 3,
+    "den": 1
+   },
+   {
+    "num": 4,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 4,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 6,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ]
+ ],
+ "members": [
+  {
+   "u": 0,
+   "v": 1
+  },
+  {
+   "u": 1,
+   "v": 2
+  },
+  {
+   "u": 2,
+   "v": 3
+  },
+  {
+   "u": 4,
+   "v": 3
+  }
+ ],
+ "supports": [
+  {
+   "node": 0,
+   "restrained": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "node": 4,
+   "restrained": [
+    true,
+    true,
+    true
+   ]
+  }
+ ],
+ "loads": [
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": -60,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ],
+  [
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   },
+   {
+    "num": 0,
+    "den": 1
+   }
+  ]
+ ],
+ "overstrength": {
+  "num": 5,
+  "den": 4
+ },
+ "fuses": [
+  {
+   "name": "left base",
+   "strength": {
+    "num": 200,
+    "den": 1
+   },
+   "member": 0,
+   "end": "start"
+  },
+  {
+   "name": "beam left",
+   "strength": {
+    "num": 150,
+    "den": 1
+   },
+   "member": 1,
+   "end": "start"
+  },
+  {
+   "name": "beam right",
+   "strength": {
+    "num": 150,
+    "den": 1
+   },
+   "member": 2,
+   "end": "end"
+  },
+  {
+   "name": "right base",
+   "strength": {
+    "num": 200,
+    "den": 1
+   },
+   "member": 3,
+   "end": "start"
+  }
+ ],
+ "parts": [
+  {
+   "name": "beam shear",
+   "demand": [
+    {
+     "member": 1,
+     "force": "fy",
+     "factor": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   ],
+   "fuses": [
+    {
+     "fuse": "beam left",
+     "factor": {
+      "num": 1,
+      "den": 6
+     }
+    },
+    {
+     "fuse": "beam right",
+     "factor": {
+      "num": 1,
+      "den": 6
+     }
+    }
+   ],
+   "other": {
+    "num": 30,
+    "den": 1
+   },
+   "strength": {
+    "num": 180,
+    "den": 1
+   },
+   "freeBody": {
+    "members": [
+     {
+      "member": 1,
+      "weight": {
+       "num": -1,
+       "den": 6
+      }
+     },
+     {
+      "member": 2,
+      "weight": {
+       "num": -1,
+       "den": 6
+      }
+     }
+    ],
+    "nodes": [
+     {
+      "node": 2,
+      "weights": [
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": -1,
+        "den": 2
+       },
+       {
+        "num": 1,
+        "den": 6
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "left column shear",
+   "demand": [
+    {
+     "member": 0,
+     "force": "fx",
+     "factor": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   ],
+   "fuses": [
+    {
+     "fuse": "left base",
+     "factor": {
+      "num": -1,
+      "den": 4
+     }
+    },
+    {
+     "fuse": "beam left",
+     "factor": {
+      "num": 1,
+      "den": 4
+     }
+    }
+   ],
+   "other": {
+    "num": 0,
+    "den": 1
+   },
+   "strength": {
+    "num": 200,
+    "den": 1
+   },
+   "freeBody": {
+    "members": [
+     {
+      "member": 0,
+      "weight": {
+       "num": 1,
+       "den": 4
+      }
+     }
+    ],
+    "nodes": [
+     {
+      "node": 1,
+      "weights": [
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": -1,
+        "den": 4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "left column top",
+   "demand": [
+    {
+     "member": 0,
+     "force": "me",
+     "factor": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   ],
+   "fuses": [
+    {
+     "fuse": "beam left",
+     "factor": {
+      "num": -1,
+      "den": 1
+     }
+    }
+   ],
+   "other": {
+    "num": 0,
+    "den": 1
+   },
+   "strength": {
+    "num": 180,
+    "den": 1
+   },
+   "freeBody": {
+    "members": [],
+    "nodes": [
+     {
+      "node": 1,
+      "weights": [
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": 1,
+        "den": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "left foundation vertical",
+   "demand": [
+    {
+     "node": 0,
+     "dof": 1,
+     "factor": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   ],
+   "fuses": [
+    {
+     "fuse": "beam left",
+     "factor": {
+      "num": 1,
+      "den": 6
+     }
+    },
+    {
+     "fuse": "beam right",
+     "factor": {
+      "num": 1,
+      "den": 6
+     }
+    }
+   ],
+   "other": {
+    "num": 30,
+    "den": 1
+   },
+   "strength": {
+    "num": 300,
+    "den": 1
+   },
+   "freeBody": {
+    "members": [
+     {
+      "member": 1,
+      "weight": {
+       "num": -1,
+       "den": 6
+      }
+     },
+     {
+      "member": 2,
+      "weight": {
+       "num": -1,
+       "den": 6
+      }
+     }
+    ],
+    "nodes": [
+     {
+      "node": 0,
+      "weights": [
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": -1,
+        "den": 1
+       },
+       {
+        "num": 0,
+        "den": 1
+       }
+      ]
+     },
+     {
+      "node": 1,
+      "weights": [
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": -1,
+        "den": 1
+       },
+       {
+        "num": 0,
+        "den": 1
+       }
+      ]
+     },
+     {
+      "node": 2,
+      "weights": [
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": -1,
+        "den": 2
+       },
+       {
+        "num": 1,
+        "den": 6
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "left foundation horizontal",
+   "demand": [
+    {
+     "node": 0,
+     "dof": 0,
+     "factor": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   ],
+   "fuses": [
+    {
+     "fuse": "left base",
+     "factor": {
+      "num": -1,
+      "den": 4
+     }
+    },
+    {
+     "fuse": "beam left",
+     "factor": {
+      "num": 1,
+      "den": 4
+     }
+    }
+   ],
+   "other": {
+    "num": 0,
+    "den": 1
+   },
+   "strength": {
+    "num": 250,
+    "den": 1
+   },
+   "freeBody": {
+    "members": [
+     {
+      "member": 0,
+      "weight": {
+       "num": 1,
+       "den": 4
+      }
+     }
+    ],
+    "nodes": [
+     {
+      "node": 0,
+      "weights": [
+       {
+        "num": -1,
+        "den": 1
+       },
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": 0,
+        "den": 1
+       }
+      ]
+     },
+     {
+      "node": 1,
+      "weights": [
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": 0,
+        "den": 1
+       },
+       {
+        "num": -1,
+        "den": 4
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "patterns": [
+  {
+   "name": "lateral",
+   "loads": [
+    [
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    [
+     {
+      "num": 1,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    [
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    [
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ],
+    [
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     },
+     {
+      "num": 0,
+      "den": 1
+     }
+    ]
+   ]
+  }
+ ]
+}

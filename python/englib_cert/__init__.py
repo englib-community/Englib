@@ -193,6 +193,7 @@ kind                                   producers
 ``formula-cases``                      ``formula_cases_certificate``
 ``forward-rate``                       ``forward_rate_certificate``
 ``frame``                              ``frame_certificate``
+``frame-capacity-design``              ``frame_capacity_certificate``
 ``frame-collapse``                     ``frame_collapse_certificate``
 ``frame-ductile``                      ``frame_ductile_certificate``
 ``frame-removal``                      ``frame_removal_certificate``
@@ -1030,6 +1031,10 @@ from .fluidthermal import (  # noqa: F401
 from .frame3d import (  # noqa: F401
     SpaceMember,
     space_frame_certificate,
+)
+from .frame_capacity import (  # noqa: F401
+    frame_capacity_certificate,
+    frame_capacity_design,
 )
 from .frame_plastic import (  # noqa: F401
     PlasticMember,

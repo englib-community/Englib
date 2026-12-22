@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 436 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 437 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -220,6 +220,7 @@ The 436 kinds, by the field of the module that checks them. Each page gives the 
 | `"evacuation"` | a schedule takes everyone in a building to a place of safety within a number of steps, within the time available | [Evacuation certificates](kinds/evacuation.md) |
 | `"footing"` | pressure and settlement of a footing within limits | [Footing certificates](kinds/footing.md) |
 | `"frame"` | a plane frame is in equilibrium and its members are strong enough | [Frame certificates](kinds/frame.md) |
+| `"frame-capacity-design"` | in every state of a plane frame in equilibrium with its loads whose plastic hinges are within their overstrength, every protected part holds, each demand proved from equilibrium | [Frame capacity design certificates](kinds/frame-capacity-design.md) |
 | `"frame-collapse"` | a ductile plane frame carries a required factor of its loads, with its collapse factor bracketed | [Frame plastic collapse certificates](kinds/frame-collapse.md) |
 | `"frame-ductile"` | every member of a plane frame yields in bending before its shear strength is reached, and listed joints have stronger columns than beams | [Frame capacity design (ductile before brittle) certificates](kinds/frame-ductile.md) |
 | `"frame-removal"` | a plane frame stands without each listed member (a column lost in an accident), by the static theorem | [Frame removal (alternate load path) certificates](kinds/frame-removal.md) |
