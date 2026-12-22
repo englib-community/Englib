@@ -343,6 +343,8 @@
 | `Cert.Core.StateMachine` | [`"state-machine"`](../kinds/state-machine.md) |
 | `Cert.Core.Statistics.Binomial.Meaning` | Failure probability bound certificates: what a verified one means |
 | `Cert.Core.Statistics.Binomial` | [`"failure-probability-bound"`](../kinds/failure-probability-bound.md) |
+| `Cert.Core.Statistics.Poisson.Meaning` | Failure rate bound certificates: what a verified one means |
+| `Cert.Core.Statistics.Poisson` | [`"failure-rate-bound"`](../kinds/failure-rate-bound.md) |
 | `Cert.Core.Structure.Buckling.Meaning` | Buckling certificates: what a verified one means |
 | `Cert.Core.Structure.Buckling` | Buckling certificates (JSON) |
 | `Cert.Core.Structure.Combinations.Meaning` | Load combination certificates: what a verified one means |

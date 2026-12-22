@@ -170,6 +170,7 @@
         "evacuation",
         "expected-loss",
         "failure-probability-bound",
+        "failure-rate-bound",
         "failure-tolerance",
         "far-field",
         "fatigue",
@@ -2892,6 +2893,21 @@
       },
       "then": {
         "$ref": "failure-probability-bound.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "failure-rate-bound"
+          }
+        }
+      },
+      "then": {
+        "$ref": "failure-rate-bound.schema.json"
       }
     },
     {

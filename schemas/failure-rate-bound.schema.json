@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/failure-rate-bound.schema.json",
+  "title": "Englib failure-rate-bound certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "exposure",
+    "failures",
+    "bound",
+    "risk"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "failure-rate-bound"
+    },
+    "exposure": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the exposure T > 0 (operating time, distance, demands)"
+    },
+    "failures": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "failures observed k"
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the bound on the failure rate, per unit of exposure, >= 0"
+    },
+    "risk": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the risk alpha, between 0 and 1 (confidence 1 - alpha)"
+    }
+  }
+}

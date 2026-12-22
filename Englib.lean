@@ -454,6 +454,8 @@ public import Englib.Cert.Core.StateMachine
 public import Englib.Cert.Core.StateMachine.Meaning
 public import Englib.Cert.Core.Statistics.Binomial
 public import Englib.Cert.Core.Statistics.Binomial.Meaning
+public import Englib.Cert.Core.Statistics.Poisson
+public import Englib.Cert.Core.Statistics.Poisson.Meaning
 public import Englib.Cert.Core.Structure.Buckling
 public import Englib.Cert.Core.Structure.Buckling.Meaning
 public import Englib.Cert.Core.Structure.Combinations
@@ -1298,6 +1300,8 @@ public import Englib.Core.StateMachine
 public import Englib.Core.StateMachine.Defs
 public import Englib.Core.Statistics.Binomial
 public import Englib.Core.Statistics.Binomial.Defs
+public import Englib.Core.Statistics.Poisson
+public import Englib.Core.Statistics.Poisson.Defs
 public import Englib.Core.Structure.Energy
 public import Englib.Core.Structure.Envelope
 public import Englib.Core.Structure.Envelope.Defs

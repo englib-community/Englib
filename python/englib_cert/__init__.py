@@ -170,6 +170,7 @@ kind                                   producers
 ``evacuation``                         ``evacuation_certificate``
 ``expected-loss``                      ``expected_loss_certificate``
 ``failure-probability-bound``          ``failure_probability_bound_certificate``
+``failure-rate-bound``                 ``failure_rate_bound_certificate``
 ``failure-tolerance``                  ``failure_tolerance_certificate``
 ``far-field``                          ``far_field_certificate``
 ``fatigue``                            ``fatigue_certificate``
@@ -985,6 +986,11 @@ from .failure_probability_bound import (  # noqa: F401
     binomial_cdf,
     failure_probability_bound,
     failure_probability_bound_certificate,
+)
+from .failure_rate_bound import (  # noqa: F401
+    failure_rate_bound,
+    failure_rate_bound_certificate,
+    poisson_cdf,
 )
 from .failure_tolerance import (  # noqa: F401
     failure_tolerance,

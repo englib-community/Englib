@@ -1,0 +1,7 @@
+{
+ "kind": "failure-rate-bound",
+ "exposure": 120000,
+ "failures": 3,
+ "bound": "55151/1200000000",
+ "risk": 0.2
+}
