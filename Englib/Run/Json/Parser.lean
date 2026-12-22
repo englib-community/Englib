@@ -223,11 +223,38 @@ def num : Parser JsonNumber := do
   let res : JsonNumber ← numWithDecimals
   exponent res
 
+/-- The natural numbers below this are built once and shared by every document (`smallNums`). -/
+def smallNumCount : Nat := 256
+
+/-- The JSON numbers `0, 1, …, smallNumCount - 1`, built once: a parsed small integer is one of
+these, not a new object. -/
+def smallNums : Array Json := Array.ofFn (n := smallNumCount) fun i => .num ⟨i.val, 0⟩
+
+/-- A parsed number as a value: a shared one when it is a small natural number. -/
+@[inline] def numValue (n : JsonNumber) : Json :=
+  if n.exponent == 0 && 0 ≤ n.mantissa && n.mantissa < smallNumCount then
+    smallNums[n.mantissa.toNat]!
+  else .num n
+
+/-- `v`, or `h` when both are the same number or string: the value at the same place of the
+previous element of an array is shared rather than kept twice. -/
+@[inline] def reuse (h v : Json) : Json :=
+  match h, v with
+  | .num a, .num b => if a == b then h else v
+  | .str a, .str b => if a == b then h else v
+  | _, _ => v
+
+/-! The parser takes a *hint*: the value at the same place in the previous element of the
+enclosing array (`null` when there is none). Each key, number and string equal to the one of the
+hint is shared with it, so that a long array of objects of the same shape keeps one copy of each
+key. The value parsed is the same either way. -/
+
 mutual
 
-  /-- The rest of an array, after its first element starts. -/
-  partial def arrayCore (acc : Array Json) : Parser (Array Json) := do
-    let hd ← anyCore
+  /-- The rest of an array, after its first element starts; `first` is the hint of the first
+  element. Each later element has the element before it as hint. -/
+  partial def arrayCore (acc : Array Json) (first : Json) : Parser (Array Json) := do
+    let hd ← anyCore (if h : 0 < acc.size then acc[acc.size - 1] else first)
     let acc' := acc.push hd
     let c ← any
     if c == ']' then
@@ -235,30 +262,32 @@ mutual
       return acc'
     else if c == ',' then
       ws
-      arrayCore acc'
+      arrayCore acc' first
     else
       fail "unexpected character in array"
 
-  /-- The rest of an object, after its opening brace; a duplicate key is refused. -/
-  partial def objectCore (kvs : Std.TreeMap.Raw String Json) :
+  /-- The rest of an object, after its opening brace; a duplicate key is refused. `hint` holds
+  the fields of the hint. -/
+  partial def objectCore (hint kvs : Std.TreeMap.Raw String Json) :
       Parser (Std.TreeMap.Raw String Json) := do
     lookahead (fun c => c == '"') "\""; skip;
     let k ← str; ws
+    let k := hint.getKeyD k k
     if kvs.contains k then fail s!"duplicate object key {k.quote}"
     lookahead (fun c => c == ':') ":"; skip; ws
-    let v ← anyCore
+    let v ← anyCore (hint.getD k .null)
     let c ← any
     if c == '}' then
       ws
       return kvs.insert k v
     else if c == ',' then
       ws
-      objectCore (kvs.insert k v)
+      objectCore hint (kvs.insert k v)
     else
       fail "unexpected character in object"
 
-  /-- A value and the white space after it. -/
-  partial def anyCore : Parser Json := do
+  /-- A value and the white space after it; `hint` as above. -/
+  partial def anyCore (hint : Json) : Parser Json := do
     let c ← peek!
     if c == '[' then
       skip; ws
@@ -267,7 +296,10 @@ mutual
         skip; ws
         return Json.arr (Array.mkEmpty 0)
       else
-        let a ← arrayCore (Array.mkEmpty 4)
+        let first := match hint with
+          | .arr h => h[0]?.getD .null
+          | _ => .null
+        let a ← arrayCore (Array.mkEmpty 4) first
         return Json.arr a
     else if c == '{' then
       skip; ws
@@ -276,13 +308,16 @@ mutual
         skip; ws
         return Json.obj ∅
       else
-        let kvs ← objectCore ∅
+        let h := match hint with
+          | .obj h => h
+          | _ => ∅
+        let kvs ← objectCore h ∅
         return Json.obj kvs
     else if c == '\"' then
       skip
       let s ← str
       ws
-      return Json.str s
+      return reuse hint (Json.str s)
     else if c == 'f' then
       skipString "false"; ws
       return Json.bool false
@@ -295,7 +330,7 @@ mutual
     else if c == '-' || ('0' <= c && c <= '9') then
       let n ← num
       ws
-      return Json.num n
+      return reuse hint (numValue n)
     else
       fail "unexpected input"
 
@@ -304,7 +339,7 @@ end
 /-- A whole document: one value, with white space around it. -/
 def any : Parser Json := do
   ws
-  let res ← anyCore
+  let res ← anyCore .null
   eof
   return res
 

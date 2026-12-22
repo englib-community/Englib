@@ -28,6 +28,13 @@ def sameParse (s : String) : Bool :=
 #guard sameParse "\"tab\\t quote\\\" slash\\/ \\u00e9 \\ud83d\\ude00\""
 #guard sameParse " \n\t[true, false, null, \"\", {}, []] \r\n"
 #guard sameParse "123456789012345678901234567890.123456789"
+-- Arrays of objects, where the parser shares the keys and values equal to those of the element
+-- before: objects of the same shape and of different shapes, nested arrays, repeated and
+-- changing values, small and large numbers, and a duplicate key after a shared one.
+#guard sameParse ("[{\"a\": 1, \"b\": \"x\", \"c\": [0, 255, 256]}, {\"a\": 1, \"b\": \"y\", " ++
+  "\"c\": [0, 255, 257]}, {\"b\": \"x\", \"d\": {\"a\": 1}}, {\"a\": 2.5, \"c\": []}, 7]")
+#guard sameParse "[[1, 2], [1, 3], [[1]], {\"1\": 1}, \"1\", -1, 1e0, 10e-1, 1.0]"
+#guard sameParse "[{\"a\": 1, \"b\": 2}, {\"a\": 1, \"a\": 2}]"
 -- Malformed: each refused with the same message.
 #guard ["", "{", "[1,]", "{\"a\": 1, \"a\": 2}", "01", "1.", "-", "\"\\u12\"", "1e", "[1 2]",
   "{\"a\" 1}", "tru", "nul", "\"abc", "1e100001", "[1] x", "{\"a\":}"].all sameParse

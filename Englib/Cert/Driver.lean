@@ -55,13 +55,15 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
     let kind := match top with
       | some (k, _) => k.getD "truss-equilibrium"
       | none => (certKind contents).toOption.getD "truss-equilibrium"
+    -- the hash is taken now, so that `report` does not keep the text alive while it is checked
+    let sha := if full then Sha256.hex contents.toUTF8 else ""
     let report : Report := fun ok fields text => do
       unless ok do failed.set true
       if json then
         let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
         let g := kindGuarantees.lookup kind
         let extra : List (String × Json) := if full then
-            [("sha256", toJson (Sha256.hex contents.toUTF8)), ("englib", toJson englibVersion),
+            [("sha256", toJson sha), ("englib", toJson englibVersion),
               ("commit", toJson commit), ("lean", toJson Lean.versionString),
               ("verifier", toJson (g.map (·.1))), ("guarantee", toJson (g.map (·.2)))]
           else []
