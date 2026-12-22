@@ -77,7 +77,8 @@ namespace Englib
 
 namespace NeuralNet
 
-open _root_.Englib.Float (Fmt Rounds TSum abs_sum_le pow_le_inv rounded)
+open _root_.Englib.Float (Fmt Rounds TSum abs_sum_le pow_le_inv rounded qabs upQ downQ qabs_eq
+  le_upQ downQ_le)
 
 /-- `y` may be the floating-point output of the row `w`, bias `b`, at the input `x`: a sum of the
 bias and of rounded products. -/
@@ -93,23 +94,6 @@ def EvalF (F : Fmt) : List Layer → List ℚ → List ℚ → Prop
   | [], x, y => y = x
   | [L], x, y => LayerF F L x y
   | L :: L' :: Ls, x, y => ∃ z, LayerF F L x z ∧ EvalF F (L' :: Ls) (relu z) y
-
-/-- `qabs` is the absolute value. -/
-lemma qabs_eq (q : ℚ) : qabs q = |q| := by
-  unfold qabs; split_ifs with h
-  · exact (abs_of_neg h).symm
-  · exact (abs_of_nonneg (not_lt.1 h)).symm
-
-/-- `upQ` rounds up. -/
-lemma le_upQ (x : ℚ) : x ≤ upQ x := by
-  unfold upQ
-  have hs : (0 : ℚ) < 2 ^ (64 + x.den.log2 - x.num.natAbs.log2) := by positivity
-  rw [le_div_iff₀ hs]
-  exact Int.le_ceil _
-
-/-- `downQ` rounds down. -/
-lemma downQ_le (x : ℚ) : downQ x ≤ x := by
-  have := le_upQ (-x); unfold downQ; linarith
 
 /-- An input of the box has its length. -/
 lemma inBox_length : ∀ {l u x : List ℚ}, InBox l u x → x.length = l.length

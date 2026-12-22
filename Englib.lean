@@ -400,6 +400,8 @@ public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.PlateError.Meaning
 public import Englib.Cert.Core.FiniteElement.TriError
 public import Englib.Cert.Core.FiniteElement.TriError.Meaning
+public import Englib.Cert.Core.Float.Error
+public import Englib.Cert.Core.Float.Error.Meaning
 public import Englib.Cert.Core.FlowNetwork.Balance
 public import Englib.Cert.Core.FlowNetwork.Balance.Meaning
 public import Englib.Cert.Core.Formula.Cases
@@ -1199,6 +1201,7 @@ public import Englib.Core.FixedPoint.Defs
 public import Englib.Core.Float
 public import Englib.Core.Float.Defs
 public import Englib.Core.Float.Error
+public import Englib.Core.Float.Error.Defs
 public import Englib.Core.FlowNetwork
 public import Englib.Core.FlowNetwork.Balance
 public import Englib.Core.FlowNetwork.Balance.Defs

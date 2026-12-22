@@ -186,6 +186,7 @@
         "fixed-point-controller",
         "flame-temperature",
         "flash",
+        "float-error-bound",
         "floating",
         "flow-network-balance",
         "fmea",
@@ -3133,6 +3134,21 @@
       },
       "then": {
         "$ref": "flash.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "float-error-bound"
+          }
+        }
+      },
+      "then": {
+        "$ref": "float-error-bound.schema.json"
       }
     },
     {

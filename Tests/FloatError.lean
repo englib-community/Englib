@@ -10,9 +10,10 @@ import Englib.Core.Float.Error
 
 Horner's rule and a recursive sum run in `binary64` with the rounding of IEEE 754
 (`Float.Binary.roundRaw`), compared with the exact values: the error is within the proved bounds
-(`Float.Horner.err`, `Float.TSum.err`). The polynomial `(x − 1)⁷`, expanded, near `x = 1`, is
-the classical ill-conditioned case: the computed value is far from the exact one in relative terms,
-and still within the bound.
+(`Float.Horner.err`, `Float.TSum.err`); the checker's bounds (`hornerErrUp`, `sumErrUp`,
+`dotErrUp`) are those of the Python producer, and at least the actual errors. The polynomial
+`(x − 1)⁷`, expanded, near `x = 1`, is the classical ill-conditioned case: the computed value is
+far from the exact one in relative terms, and still within the bound.
 -/
 
 open Englib.Float
@@ -62,3 +63,18 @@ def lost : List ℚ := 1 :: List.replicate 20 (1 / 2 ^ 53)
 
 #guard sumFl lost = 1
 #guard |sumFl lost - lost.sum| ≤ sumErr lost.length (lost.map abs).sum
+
+-- the checker's bounds, equal to the Python producer's (`float_error_bound`) to 40 decimals
+/-- `⌊10⁴⁰ e⌋` of an optional bound. -/
+def dec40 (e : Option ℚ) : Option ℤ := e.map fun q => (q * 10 ^ 40).floor
+
+#guard dec40 (hornerErrUp Fmt.binary64 x7 p7) = some 1996632696955289034651603793
+#guard dec40 (sumErrUp Fmt.binary64 (List.replicate 10 x1)) = some 9993091423798894922974701
+#guard dec40 (dotErrUp Fmt.binary64 [1, 2, 3] [x1, fl (2 / 10), fl (3 / 10)]) =
+  some 4664454586467137502787082
+-- 60000 + 60000 overflows binary16
+#guard sumErrUp Fmt.binary16 [60000, 60000] = none
+-- the checker's bounds are at least the actual errors of the runs above
+#guard (hornerErrUp Fmt.binary64 x7 p7).all (|hornerFl x7 p7 - hornerEval x7 p7| ≤ ·)
+#guard (sumErrUp Fmt.binary64 lost).all (|sumFl lost - lost.sum| ≤ ·)
+#guard dotErrUp Fmt.binary64 [1, 2] [3] = none  -- lengths differ

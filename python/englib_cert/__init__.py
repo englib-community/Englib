@@ -186,6 +186,7 @@ kind                                   producers
 ``fixed-point-controller``             ``fixed_point_controller_certificate``
 ``flame-temperature``                  ``flame_temperature_certificate``
 ``flash``                              ``flash_certificate``
+``float-error-bound``                  ``float_error_bound_certificate``
 ``floating``                           ``floating_certificate``
 ``flow-network-balance``               ``flow_network_certificate``
 ``fmea``                               ``fmea_certificate``
@@ -1031,6 +1032,11 @@ from .flight import (  # noqa: F401
     breguet_range_certificate,
     orbit_transfer_certificate,
     stagnation_temperature_certificate,
+)
+from .float_error_bound import (  # noqa: F401
+    FORMATS,
+    float_error_bound,
+    float_error_bound_certificate,
 )
 from .fluid_checks import (  # noqa: F401
     pipe_insulation_certificate,

@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.Float
+public import Englib.Core.Float.Error.Defs
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 
@@ -241,6 +242,23 @@ lemma pow_le_inv {u : ℚ} (hu : 0 ≤ u) {n : ℕ} (h : n * u < 1) :
   rw [le_div_iff₀ (by linarith)]
   exact key n
 
+
+/-- `qabs` is the absolute value. -/
+lemma qabs_eq (q : ℚ) : qabs q = |q| := by
+  unfold qabs; split_ifs with h
+  · exact (abs_of_neg h).symm
+  · exact (abs_of_nonneg (not_lt.1 h)).symm
+
+/-- `upQ` rounds up. -/
+lemma le_upQ (x : ℚ) : x ≤ upQ x := by
+  unfold upQ
+  have hs : (0 : ℚ) < 2 ^ (64 + x.den.log2 - x.num.natAbs.log2) := by positivity
+  rw [le_div_iff₀ hs]
+  exact Int.le_ceil _
+
+/-- `downQ` rounds down. -/
+lemma downQ_le (x : ℚ) : downQ x ≤ x := by
+  have := le_upQ (-x); unfold downQ; linarith
 
 /-- `y` may be the floating-point sum of the terms `ts`, each term rounded first (for a dot
 product, `ts` are the exact products `wᵢ xᵢ`): the rounded terms `ps`, then any sum of them. -/
@@ -584,6 +602,178 @@ theorem Horner.err {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {x : ℚ} {as :
     have g9 : F.eta ≤ (2 + F.u) * F.eta := by
       linarith [mul_nonneg (by linarith : (0 : ℚ) ≤ 1 + F.u) he]
     linarith
+
+
+/-! ### The bounds the checker computes -/
+
+lemma le_foldl_upQ : ∀ (ts : List ℚ) (s : ℚ),
+    s + (ts.map abs).sum ≤ ts.foldl (fun s t => upQ (s + qabs t)) s
+  | [], s => by simp
+  | t :: ts, s => by
+    have h := le_foldl_upQ ts (upQ (s + qabs t))
+    have h2 := le_upQ (s + qabs t)
+    rw [qabs_eq] at h2
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+    rw [qabs_eq] at h ⊢
+    linarith
+
+/-- `absSumUp` is at least `Σ |t|`. -/
+lemma abs_sum_le_absSumUp (ts : List ℚ) : (ts.map abs).sum ≤ absSumUp ts := by
+  have := le_foldl_upQ ts 0; unfold absSumUp; linarith
+
+/-- `powUp` is at least `(1 + u)^k`. -/
+lemma pow_le_powUp {F : Fmt} (hu : 0 ≤ F.u) {k : ℕ} (h : (k : ℚ) * F.u < 1) :
+    (1 + F.u) ^ k ≤ powUp F k :=
+  (pow_le_inv hu h).trans (le_upQ _)
+
+/-- **The checker's bound on a sum**: if `sumErrUp F ts = some E`, every floating-point sum of
+the terms `ts`, in any order and grouping, is within `E` of the exact sum. -/
+theorem sumErrUp_spec {F : Fmt} {ts : List ℚ} {E : ℚ} (h : sumErrUp F ts = some E) {y : ℚ}
+    (hy : TSum F ts y) : |y - ts.sum| ≤ E := by
+  unfold sumErrUp at h
+  dsimp only at h
+  split_ifs at h with hc
+  obtain ⟨_, hu, he, hn, hfit⟩ := hc
+  cases h
+  set A := absSumUp ts
+  set P := powUp F (ts.length - 1)
+  have hA := abs_sum_le_absSumUp ts
+  have hA0 : 0 ≤ (ts.map abs).sum := List.sum_nonneg (by simp)
+  have hT := pow_le_powUp hu hn
+  have hT1 : 1 ≤ (1 + F.u) ^ (ts.length - 1) := one_le_pow₀ (by linarith)
+  have hm : (0 : ℚ) ≤ (ts.length - 1 : ℕ) := Nat.cast_nonneg _
+  have hfit' : (1 + F.u) ^ (ts.length - 1) * ((ts.map abs).sum + (ts.length - 1 : ℕ) * F.eta)
+      ≤ F.max :=
+    le_trans (mul_le_mul hT (by linarith) (by positivity) (by linarith)) hfit
+  have e := hy.err hu he hfit'
+  have k1 : ((1 + F.u) ^ (ts.length - 1) - 1) * (ts.map abs).sum ≤ (P - 1) * A :=
+    mul_le_mul (by linarith) hA hA0 (by linarith)
+  have k2 : ((ts.length - 1 : ℕ) : ℚ) * (1 + F.u) ^ (ts.length - 1) * F.eta ≤
+      (ts.length - 1 : ℕ) * P * F.eta := by
+    have := mul_le_mul_of_nonneg_left hT hm
+    exact mul_le_mul_of_nonneg_right this he
+  linarith
+
+/-- **The checker's bound on a dot product**: if `dotErrUp F a b = some E`, every
+floating-point dot product of `a` and `b` (each product rounded or exact, the sum in any order
+and grouping) is within `E` of the exact `Σ aᵢ bᵢ`. -/
+theorem dotErrUp_spec {F : Fmt} {a b : List ℚ} {E : ℚ} (h : dotErrUp F a b = some E) {y : ℚ}
+    (hy : RSum F (List.zipWith (· * ·) a b) y) :
+    |y - (List.zipWith (· * ·) a b).sum| ≤ E := by
+  unfold dotErrUp at h
+  dsimp only at h
+  split_ifs at h with hc
+  obtain ⟨_, _, hu, he, hn, hall, hfit⟩ := hc
+  cases h
+  set ts := List.zipWith (· * ·) a b
+  set A := absSumUp ts
+  set P := powUp F (ts.length - 1)
+  have ht : ∀ t ∈ ts, |t| ≤ F.max := by
+    intro t htm
+    have := List.all_eq_true.mp hall t htm
+    simpa [qabs_eq] using this
+  have hA := abs_sum_le_absSumUp ts
+  have hA0 : 0 ≤ (ts.map abs).sum := List.sum_nonneg (by simp)
+  have hT := pow_le_powUp hu hn
+  have hT1 : 1 ≤ (1 + F.u) ^ (ts.length - 1) := one_le_pow₀ (by linarith)
+  have hm : (0 : ℚ) ≤ (ts.length - 1 : ℕ) := Nat.cast_nonneg _
+  have hu1 : 0 ≤ 1 + F.u := by linarith
+  have hA' : (1 + F.u) * (ts.map abs).sum ≤ (1 + F.u) * A := mul_le_mul_of_nonneg_left hA hu1
+  have hfit' : (1 + F.u) ^ (ts.length - 1) * ((1 + F.u) * (ts.map abs).sum +
+      ts.length * F.eta + (ts.length - 1 : ℕ) * F.eta) ≤ F.max :=
+    le_trans (mul_le_mul hT (by linarith) (by positivity) (by linarith)) hfit
+  have e := RSum.err hu he hy ht hfit'
+  have k1 : ((1 + F.u) ^ (ts.length - 1) - 1) * ((1 + F.u) * (ts.map abs).sum +
+      ts.length * F.eta) ≤ (P - 1) * ((1 + F.u) * A + ts.length * F.eta) :=
+    mul_le_mul (by linarith) (by linarith) (by positivity) (by linarith)
+  have k2 : ((ts.length - 1 : ℕ) : ℚ) * (1 + F.u) ^ (ts.length - 1) * F.eta ≤
+      (ts.length - 1 : ℕ) * P * F.eta := by
+    have := mul_le_mul_of_nonneg_left hT hm
+    exact mul_le_mul_of_nonneg_right this he
+  have k3 : F.u * (ts.map abs).sum ≤ F.u * A := mul_le_mul_of_nonneg_left hA hu
+  linarith
+
+/-- What `hornerScan` proves of a suffix: its bounds are at least `Σ |aᵢ| |x|ⁱ` and the part
+of the error due to `eta`, and no intermediate result overflows. -/
+theorem hornerScan_spec {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) (x : ℚ) :
+    ∀ {as : List ℚ} {Q e : ℚ}, hornerScan F x as = some (Q, e) →
+      hornerAbs x as ≤ Q ∧ hornerEta F x (as.length - 1) ≤ e ∧ HornerFits F x as
+  | [], _, _, h => by simp [hornerScan] at h
+  | [a], Q, e, h => by
+    unfold hornerScan at h
+    split_ifs at h with hc
+    cases h
+    rw [qabs_eq] at hc ⊢
+    refine ⟨by simp [hornerAbs, hornerEval], by simp [hornerEta], ?_, trivial⟩
+    simp [hornerBound, hornerAbs, hornerEval, hornerEta, hc]
+  | a :: b :: bs, Q, e, h => by
+    unfold hornerScan at h
+    obtain ⟨⟨Q', e'⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨hQ', he', hfit⟩ := hornerScan_spec hu he x hp
+    simp only at h
+    split_ifs at h with hc
+    cases h
+    obtain ⟨hn, hb⟩ := hc
+    have hx := abs_nonneg x
+    have hT := pow_le_powUp hu hn
+    have habs : hornerAbs x (a :: b :: bs) ≤ upQ (qabs a + qabs x * Q') := by
+      rw [hornerAbs_cons, qabs_eq, qabs_eq]
+      have := mul_le_mul_of_nonneg_left hQ' hx
+      linarith [le_upQ (|a| + |x| * Q')]
+    have heta : hornerEta F x ((a :: b :: bs).length - 1) ≤
+        upQ ((1 + F.u) ^ 2 * qabs x * e' + (2 + F.u) * F.eta) := by
+      have hl : (a :: b :: bs).length - 1 = (b :: bs).length - 1 + 1 := by simp
+      rw [hl, hornerEta, qabs_eq]
+      have := mul_le_mul_of_nonneg_left he' (by positivity : 0 ≤ (1 + F.u) ^ 2 * |x|)
+      linarith [le_upQ ((1 + F.u) ^ 2 * |x| * e' + (2 + F.u) * F.eta)]
+    refine ⟨habs, heta, ?_, hfit⟩
+    unfold hornerBound
+    have hl : 2 * ((a :: b :: bs).length - 1) = 2 * (bs.length + 1) := by simp
+    rw [hl]
+    have hQ0 := hornerAbs_nonneg x (a :: b :: bs)
+    have hP0 : 0 ≤ powUp F (2 * (bs.length + 1)) :=
+      le_trans (by positivity) (pow_le_powUp hu (by exact_mod_cast hn))
+    have := mul_le_mul (pow_le_powUp hu (by exact_mod_cast hn)) habs hQ0 hP0
+    linarith
+
+/-- **The checker's bound on Horner's rule**: if `hornerErrUp F x as = some E`, every
+evaluation of the polynomial of coefficients `as` at `x` by Horner's rule in `F`, with or
+without fused multiply-add, is within `E` of the exact value. -/
+theorem hornerErrUp_spec {F : Fmt} {x : ℚ} {as : List ℚ} {E : ℚ}
+    (h : hornerErrUp F x as = some E) {y : ℚ} (hy : Horner F x as y) :
+    |y - hornerEval x as| ≤ E := by
+  unfold hornerErrUp at h
+  split_ifs at h with hc
+  obtain ⟨hu, he⟩ := hc
+  obtain ⟨⟨Q, e⟩, hs, h⟩ := Option.map_eq_some_iff.mp h
+  cases h
+  obtain ⟨hQ, he', hfit⟩ := hornerScan_spec hu he x hs
+  have err := hy.err hu he hfit
+  have hl := hy.length_pos
+  have hT1 : 1 ≤ (1 + F.u) ^ (2 * (as.length - 1)) := one_le_pow₀ (by linarith)
+  have hT : (1 + F.u) ^ (2 * (as.length - 1)) ≤ powUp F (2 * (as.length - 1)) := by
+    rcases Nat.lt_or_ge as.length 2 with h1 | h1
+    · have : as.length - 1 = 0 := by omega
+      rw [this, mul_zero, pow_zero]
+      have := le_upQ (1 / (1 - ((0 : ℕ) : ℚ) * F.u))
+      simp only [Nat.cast_zero, zero_mul, sub_zero, div_one] at this
+      unfold powUp; simpa using this
+    · -- the scan checked `2 j u < 1` at the top, `j = as.length − 1`
+      obtain ⟨a, b, bs, rfl⟩ : ∃ a b bs, as = a :: b :: bs := by
+        match as, h1 with
+        | a :: b :: bs, _ => exact ⟨a, b, bs, rfl⟩
+      unfold hornerScan at hs
+      obtain ⟨p, _, hs⟩ := Option.bind_eq_some_iff.mp hs
+      simp only at hs
+      split_ifs at hs with hc
+      have hl2 : 2 * ((a :: b :: bs).length - 1) = 2 * (bs.length + 1) := by simp
+      rw [hl2]
+      exact pow_le_powUp hu (by exact_mod_cast hc.1)
+  have hQ0 := hornerAbs_nonneg x as
+  have := mul_le_mul (by linarith : (1 + F.u) ^ (2 * (as.length - 1)) - 1 ≤
+    powUp F (2 * (as.length - 1)) - 1) hQ (hQ0) (by linarith)
+  simp only
+  linarith
 
 /-- **The model holds for IEEE rounding to nearest**: in the binary format of precision `p ≥ 1`
 and greatest exponent `emax`, rounding an exact result `x` to nearest, ties to even

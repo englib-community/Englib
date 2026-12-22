@@ -148,6 +148,7 @@ public import Englib.Cert.Core.FiniteElement.ElasticBrickError
 public import Englib.Cert.Core.FiniteElement.ElasticTriError
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.TriError
+public import Englib.Cert.Core.Float.Error
 public import Englib.Cert.Core.FlowNetwork.Balance
 public import Englib.Cert.Core.Formula.Cases
 public import Englib.Cert.Core.Formula.Robust
@@ -583,6 +584,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreElasticTriError.kinds,
   Englib.Cert.Kinds.CorePlateError.kinds,
   Englib.Cert.Kinds.CoreTriError.kinds,
+  Englib.Cert.Kinds.CoreFloatError.kinds,
   Englib.Cert.Kinds.CoreFlowNetworkBalance.kinds,
   Englib.Cert.Kinds.CoreFormulaCases.kinds,
   Englib.Cert.Kinds.CoreRobust.kinds,

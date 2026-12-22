@@ -141,6 +141,18 @@ def Fmt.ofName : String → Option Fmt
   | "binary64" => some .binary64
   | _ => none
 
+/-- The absolute value of a fraction. -/
+def qabs (q : Rat) : Rat := if q < 0 then -q else q
+
+/-- `x` rounded up to a fraction with a power of two below, keeping about 64 significant bits, so
+that bounds stay short. -/
+def upQ (x : Rat) : Rat :=
+  let s : Rat := 2 ^ (64 + x.den.log2 - x.num.natAbs.log2)
+  ((-(-(x * s)).floor : Int) : Rat) / s
+
+/-- `x` rounded down, as `upQ`. -/
+def downQ (x : Rat) : Rat := -upQ (-x)
+
 end Float
 
 end Englib

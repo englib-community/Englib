@@ -289,6 +289,8 @@
 | `Cert.Core.FiniteElement.PlateError` | [`"plate-error"`](../kinds/plate-error.md) |
 | `Cert.Core.FiniteElement.TriError.Meaning` | TriError: what a verified one means |
 | `Cert.Core.FiniteElement.TriError` | [`"tri-error"`](../kinds/tri-error.md) |
+| `Cert.Core.Float.Error.Meaning` | Floating-point error bound certificates: what a verified one means |
+| `Cert.Core.Float.Error` | [`"float-error-bound"`](../kinds/float-error-bound.md) |
 | `Cert.Core.FlowNetwork.Balance.Meaning` | Flow-network-balance certificates: what a verified one means |
 | `Cert.Core.FlowNetwork.Balance` | [`"flow-network-balance"`](../kinds/flow-network-balance.md) |
 | `Cert.Core.Formula.Cases.Meaning` | Formula case tables: complete, disjoint, defined, monotone, continuous: what a verified one means |

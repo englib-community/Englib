@@ -1,0 +1,10 @@
+{
+ "kind": "float-error-bound",
+ "format": "binary16",
+ "algorithm": "sum",
+ "terms": [
+  60000,
+  60000
+ ],
+ "bound": 1
+}

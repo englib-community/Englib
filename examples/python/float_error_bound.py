@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Bound the rounding error of sums, dot products and polynomials computed in floating point.
+
+Usage:
+    python3 float_error_bound.py            # build, check, print a summary
+    python3 float_error_bound.py --write    # also refresh examples/certificates/
+
+Question: How far can a sum, dot product or polynomial computed in floating point be off?
+Topic: How wrong can a computer model be?
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+
+import _englib_path  # noqa: F401  (repository copy of the library)
+from englib_cert import ENGLIB_HOME, check, float_error_bound_certificate
+
+# exp(x) by its Taylor polynomial of degree 5 at x = 0.25, in binary64.
+EXP5 = float_error_bound_certificate(
+    "binary64", "horner", coefficients=[1, 1, 1 / 2, 1 / 6, 1 / 24, 1 / 120], x=0.25)
+# (x - 1)^7 expanded, near its root: the classical ill-conditioned evaluation.
+P7 = float_error_bound_certificate(
+    "binary64", "horner", coefficients=[-1, 7, -21, 35, -35, 21, -7, 1], x=1.001)
+# A dot product of 1000 terms in binary32 (a load combination, for example).
+DOT = float_error_bound_certificate("binary32", "dot", a=[(i % 7) / 8 for i in range(1000)],
+                                   b=[1 + i / 1024 for i in range(1000)])
+# Ten times 0.1 (the double nearest 0.1), summed in any order.
+TENTHS = float_error_bound_certificate("binary64", "sum", terms=[0.1] * 10)
+
+GOOD = {"float_error_bound": EXP5, "float_error_bound_p7": P7,
+        "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS}
+BAD = {
+    # a tenth of the proved bound: not shown
+    "float_error_bound_tight": {**P7, "bound": 2e-14},
+    # 60000 + 60000 overflows binary16 (largest finite 65504)
+    "float_error_bound_overflow": float_error_bound_certificate(
+        "binary16", "sum", terms=[60000, 60000], bound=1),
+    "float_error_bound_length": {**DOT, "b": DOT["b"][:-1]},
+    "float_error_bound_algorithm": {**TENTHS, "algorithm": "kahan"},
+}
+
+
+def main() -> int:
+    results = check(list(GOOD.values()) + list(BAD.values()))
+    names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
+    ok_all = True
+    for name, res in zip(names, results):
+        print(f"{name:42s} {res.verdict if res.ok else 'REFUSED: ' + str(res.error)}")
+        ok_all &= res.ok != name.startswith("(should fail)")
+    if "--write" in sys.argv:
+        out = ENGLIB_HOME / "examples" / "certificates"
+        for prefix, certs in (("valid", GOOD), ("invalid", BAD)):
+            for name, c in certs.items():
+                (out / f"{prefix}_{name}.json").write_text(json.dumps(c, indent=1) + "\n")
+        print(f"\nwrote certificates to {out.relative_to(ENGLIB_HOME)}/")
+    print("\nall results as expected" if ok_all else "\nUNEXPECTED RESULT")
+    return 0 if ok_all else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

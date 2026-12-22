@@ -1,0 +1,17 @@
+{
+ "kind": "float-error-bound",
+ "format": "binary64",
+ "algorithm": "horner",
+ "coefficients": [
+  -1,
+  7,
+  -21,
+  35,
+  -35,
+  21,
+  -7,
+  1
+ ],
+ "x": "2254051613498933/2251799813685248",
+ "bound": 2e-14
+}

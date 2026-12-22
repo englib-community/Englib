@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/float-error-bound.schema.json",
+  "title": "Englib float-error-bound certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "format",
+    "algorithm",
+    "bound"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "float-error-bound"
+    },
+    "format": {
+      "enum": [
+        "binary16",
+        "binary32",
+        "binary64"
+      ],
+      "description": "the IEEE 754 binary format, rounding to nearest"
+    },
+    "algorithm": {
+      "enum": [
+        "sum",
+        "dot",
+        "horner"
+      ],
+      "description": "the algorithm whose rounding error is bounded"
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the terms of the sum (algorithm sum)"
+    },
+    "a": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the first vector of the dot product (algorithm dot)"
+    },
+    "b": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the second vector, of the same length (algorithm dot)"
+    },
+    "coefficients": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the coefficients of the polynomial, from the constant term (algorithm horner)"
+    },
+    "x": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the point where the polynomial is evaluated (algorithm horner)"
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the claimed bound on the rounding error, at least the checker's"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "sum"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "terms"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "dot"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "horner"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "coefficients",
+          "x"
+        ]
+      }
+    }
+  ]
+}
