@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Manufacturing.Quality.Defs
+public import Englib.Core.Statistics.Binomial
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -64,95 +65,18 @@ namespace Englib
 
 namespace Quality
 
-section Field
-
-variable {K : Type} [Field K]
-
-/-- Chance of exactly `k` bad parts among `n`, each bad with chance `p`. -/
-def exact (n k : ℕ) (p : K) : K := n.choose k * p ^ k * (1 - p) ^ (n - k)
-
-/-- Chance of at most `c` bad parts among `n`: the batch is accepted. -/
-def accept (n c : ℕ) (p : K) : K := ∑ k ∈ range (c + 1), exact n k p
-
-/-- The checker's `chooseN` (in `Defs`, written by hand) is `Nat.choose`. -/
-theorem chooseN_eq (n k : ℕ) : chooseN n k = n.choose k := by
-  induction k with
-  | zero => simp [chooseN]
-  | succ k ih =>
-    rw [chooseN, ih]
-    exact Nat.div_eq_of_eq_mul_left (by omega) (Nat.choose_succ_right_eq n k).symm
-
-/-- The checker's `exactQ` (over `ℚ`, in `Defs`, written by hand) is `exact`. -/
-theorem exactQ_eq (n k : ℕ) (p : ℚ) : exactQ n k p = exact n k p := by
-  simp only [exactQ, exact, chooseN_eq]
-
-/-- The checker's `acceptQ` (over `ℚ`, in `Defs`, written by hand) is `accept`. -/
-theorem acceptQ_eq (n c : ℕ) (p : ℚ) : acceptQ n c p = accept n c p := by
-  simp only [acceptQ, accept, Fin.sum_ofFn, exactQ_eq, Finset.sum_range]
-
-/-- One more part, good or bad. -/
-theorem exact_succ (n k : ℕ) (p : K) :
-    exact (n + 1) (k + 1) p = (1 - p) * exact n (k + 1) p + p * exact n k p := by
-  unfold exact
-  rw [Nat.choose_succ_succ, Nat.add_sub_add_right, pow_succ p k]
-  push_cast
-  rcases Nat.lt_or_ge k n with h | h
-  · have e : n - k = n - (k + 1) + 1 := by omega
-    rw [e, pow_succ]
-    ring
-  · rw [Nat.choose_eq_zero_of_lt (by omega : n < k + 1)]
-    simp
-    ring
-
-/-- One more part, none bad allowed. -/
-theorem accept_zero (n : ℕ) (p : K) : accept (n + 1) 0 p = (1 - p) * accept n 0 p := by
-  simp [accept, exact, pow_succ']
-
-/-- One more part, good or bad. -/
-theorem accept_succ (n c : ℕ) (p : K) :
-    accept (n + 1) (c + 1) p = (1 - p) * accept n (c + 1) p + p * accept n c p := by
-  have hz := accept_zero n p
-  simp only [accept, zero_add, range_one, sum_singleton] at hz
-  unfold accept
-  rw [sum_range_succ' _ (c + 1), sum_range_succ' (fun k => exact n k p) (c + 1), hz,
-    sum_congr rfl fun k _ => exact_succ n k p, sum_add_distrib, ← Finset.mul_sum,
-    ← Finset.mul_sum]
-  ring
-
-end Field
+/-- Chance of at most `c` bad parts among `n`, each bad with chance `p`: the batch is accepted.
+The binomial `P(X ≤ c)` of `Englib.Core.Statistics.Binomial`. -/
+abbrev accept {K : Type} [Field K] (n c : ℕ) (p : K) : K := Statistics.cdf n c p
 
 section Order
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {p q : K}
 
-/-- A chance is never negative. -/
-theorem exact_nonneg (n k : ℕ) (h0 : 0 ≤ p) (h1 : p ≤ 1) : 0 ≤ exact n k p := by
-  have : 0 ≤ 1 - p := by linarith
-  unfold exact
-  positivity
-
-/-- **Worse batches are accepted less often.** -/
+/-- **Worse batches are accepted less often** (`Statistics.cdf_antitone`). -/
 theorem accept_anti (n c : ℕ) (h0 : 0 ≤ p) (hpq : p ≤ q) (h1 : q ≤ 1) :
-    accept n c q ≤ accept n c p := by
-  induction n generalizing c with
-  | zero =>
-    refine le_of_eq (sum_congr rfl fun k _ => ?_)
-    rcases k with _ | k <;> simp [exact]
-  | succ n ih =>
-    cases c with
-    | zero =>
-      rw [accept_zero, accept_zero]
-      exact mul_le_mul (by linarith) (ih 0)
-        (sum_nonneg fun k _ => exact_nonneg n k (h0.trans hpq) h1) (by linarith)
-    | succ c =>
-      rw [accept_succ, accept_succ]
-      have a := mul_le_mul_of_nonneg_left (ih (c + 1)) (show 0 ≤ 1 - q by linarith)
-      have b := mul_le_mul_of_nonneg_left (ih c) (h0.trans hpq)
-      have d : accept n c p ≤ accept n (c + 1) p := by
-        unfold accept
-        rw [sum_range_succ _ (c + 1)]
-        linarith [exact_nonneg n (c + 1) h0 (hpq.trans h1)]
-      nlinarith [mul_nonneg (sub_nonneg.mpr hpq) (sub_nonneg.mpr d)]
+    accept n c q ≤ accept n c p :=
+  Statistics.cdf_antitone n c h0 hpq h1
 
 /-- **Far values are few** (Chebyshev): the number of values at least `d` away from `m`. -/
 theorem chebyshev {ι : Type} [Fintype ι] (x : ι → K) (m : K) {d : K} (hd : 0 ≤ d) :
@@ -177,15 +101,13 @@ def Check : Prop :=
 instance decidableCheck : Decidable c.Check := by unfold Check; infer_instance
 
 /-- The checker's `CheckQ` (over `ℚ`, in `Defs`, written by hand) is `Check`. -/
-theorem CheckQ_eq : c.CheckQ = c.Check := by simp only [CheckQ, Check, acceptQ_eq]
+theorem CheckQ_eq : c.CheckQ = c.Check := by simp only [CheckQ, Check, Statistics.binomCdf_eq]
 
 variable {c}
 
 /-- The chance is the same number in the rational and real numbers. -/
-theorem cast_accept (n k : ℕ) (p : ℚ) : ((accept n k p : ℚ) : ℝ) = accept n k (p : ℝ) := by
-  unfold accept exact
-  push_cast
-  simp
+theorem cast_accept (n k : ℕ) (p : ℚ) : ((accept n k p : ℚ) : ℝ) = accept n k (p : ℝ) :=
+  Statistics.cdf_cast n k p
 
 /-- **Both risks are within their limits**: good batches are rarely refused and bad ones rarely
 accepted. -/

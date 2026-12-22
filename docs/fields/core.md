@@ -88,6 +88,7 @@
 | `Core.Saturation` | saturation kinetics `a s / (K + s)` | bounds, monotonicity, half-saturation, inverse, double-reciprocal form |
 | `Core.SparseModel` | sparse models fitted to data from a library of candidate terms | **no model using only excluded terms fits** (Farkas); **irreducible** and **sparsest** models, checked exactly |
 | `Core.StateMachine` | state machines with integer variables, interval guards and affine assignments | **determinism, freedom from deadlock and reachability of every state**, each from a certificate checked in linear time |
+| `Core.Statistics.Binomial` | exact binomial tails `P(X ≤ k)`, their recurrence, Mathlib's binomial distribution | **`P(X ≤ k)` decreases as the failure probability grows**, so one exact value bounds every failure probability beyond it |
 | `Core.Structure.Energy` | energy of linear structures | **Maxwell–Betti**, **minimum potential energy**, Clapeyron |
 | `Core.Structure.Envelope` | load combinations with factor ranges; superposition | **every combination gives at most `worst`**, and one reaches it |
 | `Core.Structure.LimitAnalysis` | plastic collapse of structures | **every static load factor is at most every kinematic one** |

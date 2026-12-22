@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/failure-probability-bound.schema.json",
+  "title": "Englib failure-probability-bound certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "trials",
+    "failures",
+    "bound",
+    "risk"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "failure-probability-bound"
+    },
+    "trials": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "number of independent trials n"
+    },
+    "failures": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "failures observed k, at most n"
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the bound on the failure probability, between 0 and 1"
+    },
+    "risk": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the risk alpha, between 0 and 1 (confidence 1 - alpha)"
+    }
+  }
+}

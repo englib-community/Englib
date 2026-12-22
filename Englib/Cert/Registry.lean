@@ -173,6 +173,7 @@ public import Englib.Cert.Core.Reliability.FaultTree
 public import Englib.Cert.Core.Reliability.Hierarchy
 public import Englib.Cert.Core.SparseModel
 public import Englib.Cert.Core.StateMachine
+public import Englib.Cert.Core.Statistics.Binomial
 public import Englib.Cert.Core.Structure.Combinations
 public import Englib.Cert.Core.Structure.PlasticCollapse
 public import Englib.Cert.Core.Structure.PolygonSection
@@ -606,6 +607,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreReliabilityHierarchy.kinds,
   Englib.Cert.Kinds.CoreSparseModel.kinds,
   Englib.Cert.Kinds.CoreStateMachine.kinds,
+  Englib.Cert.Kinds.CoreStatisticsBinomial.kinds,
   Englib.Cert.Kinds.CoreCombinations.kinds,
   Englib.Cert.Kinds.CorePlasticCollapse.kinds,
   Englib.Cert.Kinds.CoreStructurePolygonSection.kinds,

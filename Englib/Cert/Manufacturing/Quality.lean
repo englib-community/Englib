@@ -74,7 +74,7 @@ def verifySampling (c : SamplingLit) : Except String VerifiedSampling := do
   if h : p.CheckQ then pure ⟨p, h⟩
   else
     unless decide p.Sound do throw "data: a share is not between 0 and 1"
-    if Quality.acceptQ p.size p.allowed p.good < 1 - p.refuse then
+    if Statistics.binomCdf p.size p.allowed p.good < 1 - p.refuse then
       throw "good batches are refused too often"
     throw "bad batches are accepted too often"
 

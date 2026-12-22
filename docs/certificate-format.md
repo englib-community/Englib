@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 437 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 438 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -46,6 +46,7 @@ The 437 kinds, by the field of the module that checks them. Each page gives the 
 | `"elastic-brick-error"` | the energy of the error of an approximate displacement of a 3D elastic solid made of bricks is at most `tol²` | [Elastic-brick-error certificates](kinds/elastic-brick-error.md) |
 | `"elastic-tri-error"` | the energy of the error of an approximate displacement of a plane elastic body on a mesh of triangles is at most `tol²` | [Elastic-tri-error certificates](kinds/elastic-tri-error.md) |
 | `"equations"` | a system of equations has exactly one solution in a box, for every value of its parameters | [Equations certificates](kinds/equations.md) |
+| `"failure-probability-bound"` | `n` independent trials with `k` failures show, at confidence `1 − α`, that the failure probability is at most a bound | [Failure probability bound certificates](kinds/failure-probability-bound.md) |
 | `"fault-tree"` | the probability of a system failure is at most a limit, from ranges for its basic events | [Fault-tree certificates](kinds/fault-tree.md) |
 | `"flow-network-balance"` | the design flows of a P&ID or duct diagram balance at every part | [Flow-network-balance certificates](kinds/flow-network-balance.md) |
 | `"formula-cases"` | a design rule written as a table of cases has no gap and no overlap; each formula is defined on its region, within limits, monotone, and the cases meet without a jump | [Formula case table certificates](kinds/formula-cases.md) |

@@ -169,6 +169,7 @@
         "ev-range",
         "evacuation",
         "expected-loss",
+        "failure-probability-bound",
         "failure-tolerance",
         "far-field",
         "fatigue",
@@ -2876,6 +2877,21 @@
       },
       "then": {
         "$ref": "expected-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "failure-probability-bound"
+          }
+        }
+      },
+      "then": {
+        "$ref": "failure-probability-bound.schema.json"
       }
     },
     {

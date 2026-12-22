@@ -1,0 +1,7 @@
+{
+ "kind": "failure-probability-bound",
+ "trials": 59,
+ "failures": 0,
+ "bound": 0.05,
+ "risk": 1
+}

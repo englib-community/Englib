@@ -341,6 +341,8 @@
 | `Cert.Core.SparseModel` | [`"sparse-model"`](../kinds/sparse-model.md) |
 | `Cert.Core.StateMachine.Meaning` | State machines: what a verified certificate means |
 | `Cert.Core.StateMachine` | [`"state-machine"`](../kinds/state-machine.md) |
+| `Cert.Core.Statistics.Binomial.Meaning` | Failure probability bound certificates: what a verified one means |
+| `Cert.Core.Statistics.Binomial` | [`"failure-probability-bound"`](../kinds/failure-probability-bound.md) |
 | `Cert.Core.Structure.Buckling.Meaning` | Buckling certificates: what a verified one means |
 | `Cert.Core.Structure.Buckling` | Buckling certificates (JSON) |
 | `Cert.Core.Structure.Combinations.Meaning` | Load combination certificates: what a verified one means |

@@ -169,6 +169,7 @@ kind                                   producers
 ``ev-range``                           ``ev_range_certificate``
 ``evacuation``                         ``evacuation_certificate``
 ``expected-loss``                      ``expected_loss_certificate``
+``failure-probability-bound``          ``failure_probability_bound_certificate``
 ``failure-tolerance``                  ``failure_tolerance_certificate``
 ``far-field``                          ``far_field_certificate``
 ``fatigue``                            ``fatigue_certificate``
@@ -979,6 +980,11 @@ from .factory_checks import (  # noqa: F401
     casting_riser_certificate,
     equipment_effectiveness_certificate,
     order_cost_certificate,
+)
+from .failure_probability_bound import (  # noqa: F401
+    binomial_cdf,
+    failure_probability_bound,
+    failure_probability_bound_certificate,
 )
 from .failure_tolerance import (  # noqa: F401
     failure_tolerance,
