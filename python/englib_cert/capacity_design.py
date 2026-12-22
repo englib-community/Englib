@@ -12,7 +12,7 @@ from typing import Sequence
 
 from ._common import _rat
 
-__all__ = ["capacity_design", "capacity_design_certificate"]
+__all__ = ["capacity_design", "capacity_design_certificate", "interaction_parts"]
 
 
 def _range(fuse: dict, overstrength) -> tuple[Fraction, Fraction]:
@@ -30,8 +30,8 @@ def capacity_design(fuses: Sequence[dict], parts: Sequence[dict], overstrength) 
     ``fuses``: dicts with ``name``, ``strength``, and optionally ``reverse`` (the strength the
     other way, as a magnitude; default ``strength``) and ``overstrength`` (default the given
     one). ``parts``: dicts with ``name``, ``demand`` (pairs ``(fuse name, factor)``), and
-    optionally ``other`` (demand from other actions, default 0) and ``reverse``; and
-    ``strength``."""
+    optionally ``other`` (demand from other actions, default 0), ``reverse`` and ``oneSided``
+    (no limit the other way); and ``strength``."""
     rng = {u["name"]: _range(u, overstrength) for u in fuses}
     out = []
     for p in parts:
@@ -43,9 +43,9 @@ def capacity_design(fuses: Sequence[dict], parts: Sequence[dict], overstrength) 
             up += a * (top if a >= 0 else bot)
             low += a * (bot if a >= 0 else top)
         hi = Fraction(p["strength"])
-        lo = -Fraction(p.get("reverse", hi))
+        lo = None if p.get("oneSided") else -Fraction(p.get("reverse", hi))
         out.append({"name": p["name"], "lower": low, "upper": up,
-                    "holds": lo <= low and up <= hi})
+                    "holds": (lo is None or lo <= low) and up <= hi})
     return out
 
 
@@ -60,10 +60,18 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
             o["overstrength"] = _rat(Fraction(u["overstrength"]))
         return o
 
+    order = {u["name"]: k for k, u in enumerate(fuses)}
+
     def part(p):
+        merged: dict = {}
+        for n, a in p["demand"]:  # each fuse once, in the order of the fuses
+            merged[n] = merged.get(n, Fraction(0)) + Fraction(a)
+        terms = sorted(merged.items(), key=lambda t: order[t[0]])
         o = {"name": p["name"],
-             "demand": [{"fuse": n, "factor": _rat(Fraction(a))} for n, a in p["demand"]],
+             "demand": [{"fuse": n, "factor": _rat(a)} for n, a in terms],
              "strength": _rat(Fraction(p["strength"]))}
+        if p.get("oneSided"):
+            o["oneSided"] = True
         if "other" in p:
             o["other"] = _rat(Fraction(p["other"]))
         if "reverse" in p:
@@ -72,3 +80,22 @@ def capacity_design_certificate(fuses: Sequence[dict], parts: Sequence[dict],
 
     return {"kind": "capacity-design", "overstrength": _rat(Fraction(overstrength)),
             "fuses": [fuse(u) for u in fuses], "parts": [part(p) for p in parts]}
+
+
+def interaction_parts(name: str, axial: Sequence, moment: Sequence, sides: Sequence,
+                      axial_other=0, moment_other=0) -> list[dict]:
+    """Protected parts for a member whose axial force ``N`` and moment ``M`` must stay in a
+    polygon (an interaction domain, or a polygon inside it): one one-sided part per side
+    ``(a, b, c)``, meaning ``a N + b M <= c``. ``axial`` and ``moment`` are the terms
+    ``(fuse name, factor)`` of ``N`` and ``M``; ``axial_other`` and ``moment_other`` their parts
+    from other actions. The sides are the user's: from a cited code's interaction formula, or
+    from points of the section's domain (``rc-interaction``)."""
+    parts = []
+    for k, (a, b, c) in enumerate(sides):
+        a, b = Fraction(a), Fraction(b)
+        demand = ([(n, a * Fraction(f)) for n, f in axial]
+                  + [(n, b * Fraction(f)) for n, f in moment])
+        parts.append({"name": f"{name} side {k}", "demand": demand,
+                      "other": a * Fraction(axial_other) + b * Fraction(moment_other),
+                      "strength": c, "oneSided": True})
+    return parts

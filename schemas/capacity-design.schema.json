@@ -81,7 +81,8 @@
                   "description": "demand per unit force of the fuse"
                 }
               }
-            }
+            },
+            "description": "terms in the order of fuses, each fuse once"
           },
           "other": {
             "$ref": "common.schema.json#/$defs/rat",
@@ -94,6 +95,10 @@
           "reverse": {
             "$ref": "common.schema.json#/$defs/rat",
             "description": "strength the other way, as a magnitude (default: strength)"
+          },
+          "oneSided": {
+            "type": "boolean",
+            "description": "no limit the other way: one side of an interaction domain (default false)"
           }
         }
       }

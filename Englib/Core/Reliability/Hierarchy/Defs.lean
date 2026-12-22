@@ -51,18 +51,31 @@ end Fuse
 /-- A protected part: one that must not fail before the fuses (a beam's shear, a column, a
 connection, a foundation, a cable). Its demand is `other + ∑ a · x k` over its `terms` `(k, a)`,
 linear in the forces `x` of the fuses (from the equilibrium of a free body, or a code's formula);
-`other` comes from actions the fuses do not limit (gravity). It holds when its demand stays
-between `lo` and `hi` (its strengths, already divided by any resistance factor). -/
+`other` comes from actions the fuses do not limit (gravity). The terms list each fuse at most
+once, in increasing order. It holds when its demand stays at most `hi` and, unless `lo` is
+`none` (a one-sided limit, such as one side of an interaction domain), at least `lo` (its
+strengths, already divided by any resistance factor). -/
 structure Part (f : Nat) where
-  /-- The demand per unit force of each fuse it depends on. -/
+  /-- The demand per unit force of each fuse it depends on, by increasing fuse. -/
   terms : List (Fin f × Rat)
   /-- Demand from other actions. -/
   other : Rat
-  /-- Strength the other way. -/
-  lo : Rat
+  /-- Strength the other way (`none`: no limit that way). -/
+  lo : Option Rat
   /-- Strength. -/
   hi : Rat
   deriving Repr
+
+/-- The fuses of the terms are increasing (so each is listed once). -/
+def increasingB {f : Nat} : List (Fin f × Rat) → Bool
+  | a :: b :: t => decide (a.1 < b.1) && increasingB (b :: t)
+  | _ => true
+
+/-- The demand is at least the limit `lo`, if there is one. -/
+def aboveB (lo : Option Rat) (v : Rat) : Bool :=
+  match lo with
+  | some l => decide (l ≤ v)
+  | none => true
 
 /-- The demand on a part when the fuses carry `x`. -/
 def Part.demand {f : Nat} (P : Part f) (x : Fin f → Rat) : Rat :=
@@ -93,17 +106,18 @@ def lower (P : Part f) : Rat :=
   P.other + (P.terms.map fun t =>
     if 0 ≤ t.2 then t.2 * (D.fuses t.1).bot else t.2 * (D.fuses t.1).top).sum
 
-/-- Part `P` holds whatever the fuses carry up to their overstrength: `lo ≤ lower` and
-`upper ≤ hi`. -/
-def PartOKQ (P : Part f) : Prop := P.lo ≤ D.lower P ∧ D.upper P ≤ P.hi
+/-- Part `P` holds whatever the fuses carry up to their overstrength: `lo ≤ lower` (if there
+is a `lo`) and `upper ≤ hi`. -/
+def PartOKQ (P : Part f) : Prop := aboveB P.lo (D.lower P) = true ∧ D.upper P ≤ P.hi
 
 instance (P : Part f) : Decidable (D.PartOKQ P) := by unfold PartOKQ; infer_instance
 
-/-- **The capacity design check**: every fuse well formed, every part holds. Linear in the
-number of fuses and terms (`within_parts` in `Englib.Core.Reliability.Hierarchy`). -/
+/-- **The capacity design check**: every fuse well formed, every part's terms by increasing
+fuse, every part holds. Linear in the number of fuses and terms (`within_parts`, and
+`exists_fails` for a refusal, in `Englib.Core.Reliability.Hierarchy`). -/
 def okB : Bool :=
   (List.finRange f).all (fun k => decide (D.fuses k).WellFormed) &&
-    D.parts.all fun P => decide (D.PartOKQ P)
+    D.parts.all fun P => increasingB P.terms && decide (D.PartOKQ P)
 
 end Design
 

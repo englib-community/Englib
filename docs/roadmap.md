@@ -334,9 +334,9 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     `Core.Reliability.Hierarchy`, any free bodies with demands linear in the fuse forces, the
     frame joint check proved an instance); next: the global check at the intended plastic
     mechanism (an equilibrium state from `frame-collapse` with the fuses at their overstrength
-    and every other member within its strength), the check shown exact (a refused design has a
-    distribution of fuse forces that fails a part), electrical selectivity and mechanical shear
-    pins on the same core, and the bending strength of columns reduced by their axial force;
+    and every other member within its strength), electrical selectivity and mechanical shear
+    pins on the same core (the check is exact, and columns under axial force and bending are
+    checked against a polygon inside their interaction domain: done);
   - **k failures of a network** (done for connection: `failure-tolerance`,
     `Practice.FailureTolerance`, routes sharing no link or part and a cut); next: performance
     rather than connection (the share of the demand still served after any `k` failures), one

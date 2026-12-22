@@ -49,10 +49,36 @@ def cdOk (s : String) : Bool := (Cert.verifyCapacityDesignJson s).toBool
 /- Refused: a demand on a fuse that does not exist. -/
 #guard !cdOk (twoHinges 10 (second := "c"))
 
+/-- One fuse `a` of strength 10; a one-sided part with demand `-a + other`, at most 5 (or both
+ways with strength 5 when `one` is false); the terms `terms` (JSON) instead when given. -/
+def oneSided (other : Int) (one : Bool := true) (terms : String := "") : String :=
+  "{\"kind\":\"capacity-design\",\"overstrength\":" ++ cdr 1 ++ ",\"fuses\":[" ++
+  "{\"name\":\"a\",\"strength\":" ++ cdr 10 ++ "},{\"name\":\"b\",\"strength\":" ++ cdr 10 ++
+  "}],\"parts\":[{\"name\":\"side\",\"demand\":" ++
+  (if terms.isEmpty then "[{\"fuse\":\"a\",\"factor\":" ++ cdr (-1) ++ "}]" else terms) ++
+  ",\"other\":" ++ cdr other ++ ",\"strength\":" ++ cdr 5 ++
+  (if one then ",\"oneSided\":true" else "") ++ "}]}"
+
+/- Accepted: the demand runs from -30 to -10, below 5; no limit the other way. -/
+#guard cdOk (oneSided (-20))
+/- Refused: the same part limited both ways (-30 is beyond -5). -/
+#guard !cdOk (oneSided (-20) (one := false))
+/- Refused: one side, but the demand reaches 6. -/
+#guard !cdOk (oneSided (-4))
+/- Refused: a fuse listed twice. -/
+#guard !cdOk (oneSided (-20) (terms := "[{\"fuse\":\"a\",\"factor\":" ++ cdr (-1) ++
+  "},{\"fuse\":\"a\",\"factor\":" ++ cdr 0 ++ "}]"))
+/- Refused: the fuses out of order. -/
+#guard !cdOk (oneSided (-20) (terms := "[{\"fuse\":\"b\",\"factor\":" ++ cdr 0 ++
+  "},{\"fuse\":\"a\",\"factor\":" ++ cdr (-1) ++ "}]"))
+/- Accepted: the same fuses in order. -/
+#guard cdOk (oneSided (-20) (terms := "[{\"fuse\":\"a\",\"factor\":" ++ cdr (-1) ++
+  "},{\"fuse\":\"b\",\"factor\":" ++ cdr 0 ++ "}]"))
+
 /-- With a certificate, every protected part holds whatever the fuses carry up to their
 overstrength. -/
 example (V : Cert.VerifiedCapacityDesign) {x : Fin V.f → ℚ} (hx : V.D.Within x) :
-    ∀ P ∈ V.D.parts, P.lo ≤ P.demand x ∧ P.demand x ≤ P.hi :=
+    ∀ P ∈ V.D.parts, P.Holds x :=
   V.within_parts hx
 
 end Englib.Tests

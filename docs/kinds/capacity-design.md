@@ -10,7 +10,9 @@ strength the other way (`reverse`, a magnitude, default `strength`) and an optio
 `overstrength` factor (default the certificate's `overstrength`, at least 1). It gives the
 protected `parts`, each with its `demand`, a list of terms `{"fuse", "factor"}` (the demand per
 unit force of that fuse, from the equilibrium of a free body or a code's formula), the demand
-from `other` actions the fuses do not limit (gravity; default 0), its `strength` and `reverse`.
+from `other` actions the fuses do not limit (gravity; default 0), its `strength` and `reverse`,
+or `"oneSided": true` for no limit the other way. The terms list their fuses in the order of
+`fuses`, each once.
 Schema: [`schemas/capacity-design.schema.json`](../../schemas/capacity-design.schema.json);
 definitions: `Englib/Core/Reliability/Hierarchy.lean`,
 `Englib/Cert/Core/Reliability/Hierarchy.lean`.
@@ -20,7 +22,14 @@ between its strengths times its overstrength (each term at one end of its fuse's
 **What it proves** (`VerifiedCapacityDesign.within_parts`): whatever forces the fuses carry
 within their overstrength, every protected part stays within its strengths; so the fuses can
 all reach their strength with every protected part holding
-(`VerifiedCapacityDesign.fuses_reach`).
+(`VerifiedCapacityDesign.fuses_reach`). The check is exact: a refused part fails for some fuse
+forces within the overstrength (`Hierarchy.Design.exists_fails`), so a refusal is never only
+the check's caution.
+
+A member under axial force `N` and moment `M` together (a column) is checked against a polygon
+inside its interaction domain: each side `a N + b M ≤ c` is a one-sided part whose demand
+combines the terms of `N` and `M` (Python: `interaction_parts`). The polygon is the user's: from
+a cited code's interaction formula, or from points of the section's domain (`rc-interaction`).
 
 Not checked: the free bodies (that each demand is the right linear function of the fuse forces);
 the overstrength and resistance factors and which parts a design must protect, which are the

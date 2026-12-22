@@ -118,6 +118,90 @@
     "num": 500,
     "den": 1
    }
+  },
+  {
+   "name": "left column N-M side 0",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": {
+      "num": 4,
+      "den": 1
+     }
+    },
+    {
+     "fuse": "brace",
+     "factor": {
+      "num": 3,
+      "den": 5
+     }
+    }
+   ],
+   "strength": {
+    "num": 3000,
+    "den": 1
+   },
+   "oneSided": true,
+   "other": {
+    "num": 400,
+    "den": 1
+   }
+  },
+  {
+   "name": "left column N-M side 1",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": {
+      "num": -4,
+      "den": 1
+     }
+    },
+    {
+     "fuse": "brace",
+     "factor": {
+      "num": 3,
+      "den": 5
+     }
+    }
+   ],
+   "strength": {
+    "num": 3000,
+    "den": 1
+   },
+   "oneSided": true,
+   "other": {
+    "num": 400,
+    "den": 1
+   }
+  },
+  {
+   "name": "left column N-M side 2",
+   "demand": [
+    {
+     "fuse": "beam left hinge",
+     "factor": {
+      "num": 0,
+      "den": 1
+     }
+    },
+    {
+     "fuse": "brace",
+     "factor": {
+      "num": -3,
+      "den": 5
+     }
+    }
+   ],
+   "strength": {
+    "num": 800,
+    "den": 1
+   },
+   "oneSided": true,
+   "other": {
+    "num": -400,
+    "den": 1
+   }
   }
  ]
 }

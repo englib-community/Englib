@@ -702,6 +702,7 @@ from .building_checks import (  # noqa: F401
 from .capacity_design import (  # noqa: F401
     capacity_design,
     capacity_design_certificate,
+    interaction_parts,
 )
 from .car_checks import (  # noqa: F401
     engine_efficiency_certificate,

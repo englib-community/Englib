@@ -5,3 +5,7 @@
   (`Design.fuses_reach`). The joint check of `frame-ductile` is an instance
   (`Frame.jointDesign_ok`). New kind `capacity-design`. Python: `capacity_design`,
   `capacity_design_certificate`; example `capacity_design.py`.
+- Capacity design, exact and with interaction domains: a refused part really fails for some fuse
+  forces within the overstrength (`Hierarchy.Design.exists_fails`; the terms of a part list
+  their fuses in order, each once); one-sided parts (`"oneSided": true`) make a member's axial
+  force and moment stay in a polygon given by its sides (Python: `interaction_parts`).

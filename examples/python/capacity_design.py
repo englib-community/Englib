@@ -14,7 +14,11 @@ The protected parts and their demands, from the equilibrium of free bodies:
 * the brace's end connection: the brace force; strength 1050 kN in tension, 600 kN in
   compression;
 * the foundation under the brace: its vertical share, 3/5 of the brace force, plus 150 kN of
-  gravity; strength 800 kN up and 500 kN down (as magnitudes).
+  gravity; strength 800 kN up and 500 kN down (as magnitudes);
+* the left column under axial force and bending together: its axial force `N` (compression
+  positive) is 3/5 of the brace force plus 400 kN of gravity, its moment `M` that of the left
+  hinge; `(N, M)` must stay in an invented polygon, `N + 4 |M| <= 3000` and `N >= -800` (a real
+  one comes from the column's interaction domain, as given by a code or by `rc-interaction`).
 
 The certificate claims that each part holds whatever the fuses carry up to their overstrength.
 
@@ -33,7 +37,8 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, capacity_design, capacity_design_certificate, check
+from englib_cert import (ENGLIB_HOME, capacity_design, capacity_design_certificate, check,
+                         interaction_parts)
 
 FUSES = [
     {"name": "beam left hinge", "strength": 300},
@@ -47,7 +52,8 @@ PARTS = [
     {"name": "brace connection", "demand": [("brace", 1)], "strength": 1050, "reverse": 600},
     {"name": "brace foundation", "demand": [("brace", F(3, 5))], "other": 150,
      "strength": 800, "reverse": 500},
-]
+] + interaction_parts("left column N-M", [("brace", F(3, 5))], [("beam left hinge", 1)],
+                      [(1, 4, 3000), (1, -4, 3000), (-1, 0, 800)], axial_other=400)
 OVERSTRENGTH = F(5, 4)
 
 
@@ -60,8 +66,11 @@ def main() -> int:
     weak["parts"][0]["strength"] = {"num": 200, "den": 1}
     nominal = copy.deepcopy(good)  # the connection sized for the nominal brace strength only
     nominal["parts"][2]["strength"] = {"num": 900, "den": 1}
+    small = copy.deepcopy(good)  # a column domain too small for the hinge and the brace
+    small["parts"][4]["strength"] = {"num": 2400, "den": 1}
     GOOD = {"capacity_design_frame": good}
-    BAD = {"capacity_design_beam_shear": weak, "capacity_design_connection": nominal}
+    BAD = {"capacity_design_beam_shear": weak, "capacity_design_connection": nominal,
+           "capacity_design_column_domain": small}
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True

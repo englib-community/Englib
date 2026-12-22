@@ -160,7 +160,7 @@ demand is the sum of the beams' moments and whose strength is the sum of their b
 strengths. -/
 def jointDesign (c : Capacity m) (cols beams : List (Fin m)) (ρ : ℚ) : Hierarchy.Design m :=
   { fuses := fun j => ⟨-c.bending j, c.bending j, ρ⟩
-    parts := [⟨beams.map fun j => (j, 1), 0, -(cols.map c.bending).sum,
+    parts := [⟨beams.map fun j => (j, 1), 0, some (-(cols.map c.bending).sum),
       (cols.map c.bending).sum⟩] }
 
 /-- **The joint check is a capacity design check**: a joint that passes `JointOKQ` passes the
@@ -174,7 +174,8 @@ theorem jointDesign_ok {c : Capacity m} {i : Fin n} {cols beams : List (Fin m)} 
   intro P hP
   simp only [jointDesign, List.mem_singleton] at hP
   subst hP
-  simp only [Hierarchy.Design.PartOKQ, Hierarchy.Design.upper, Hierarchy.Design.lower,
+  simp only [Hierarchy.Design.PartOKQ, Hierarchy.aboveB, decide_eq_true_eq,
+    Hierarchy.Design.upper, Hierarchy.Design.lower,
     Hierarchy.Fuse.top, Hierarchy.Fuse.bot, jointDesign, List.map_map, Function.comp_def,
     zero_le_one, ite_true, one_mul, zero_add, mul_neg, ← neg_mul, List.sum_map_mul_left]
   constructor <;> linarith

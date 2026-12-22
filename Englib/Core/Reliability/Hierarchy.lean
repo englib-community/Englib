@@ -40,6 +40,8 @@ combination of fuse forces, each at either end of its range.
   them can deliver enough to fail a protected part.
 * `Hierarchy.Design.fuses_reach`: the fuses can all reach their strength at once with every
   protected part holding, so the fuses, not the protected parts, limit the system.
+* `Hierarchy.Design.exists_fails`: **the check is exact**: when a part is refused, some fuse
+  forces within the overstrength fail it.
 
 ## Implementation notes
 
@@ -47,8 +49,11 @@ A claim about the free bodies, factors and strengths given: which free bodies an
 design must use (the overstrength factor, a resistance factor, the ratio of column to beam
 strength) is the code's, cited by issuer, edition and clause; that the overstrength factor covers
 the real strength of the fuses is evidence. That the real system forms the intended mechanism
-(higher modes, strain hardening, the loading path, dynamics) is not proved here. A fuse listed
-twice in a part only makes the check more cautious.
+(higher modes, strain hardening, the loading path, dynamics) is not proved here. The terms of a
+part list its fuses in increasing order, each once, so that the check is exact. A part with no
+limit the other way (`lo = none`) is one side of an interaction domain: a column's axial force
+and moment, both linear in the fuse forces, within a polygon given by its sides (each side a
+part with demand `a N + b M` and strength `c`).
 
 ## Tags
 
@@ -99,15 +104,25 @@ theorem demand_mem {x : Fin f → ℚ} (hx : D.Within x) (P : Part f) :
   · exact D.le_term hx t
   · exact D.term_le hx t
 
+/-- The part holds for the fuse forces `x`: its demand is at most `hi` and at least `lo` (if
+there is one). -/
+def _root_.Englib.Hierarchy.Part.Holds (P : Part f) (x : Fin f → ℚ) : Prop :=
+  (∀ l ∈ P.lo, l ≤ P.demand x) ∧ P.demand x ≤ P.hi
+
+/-- `aboveB` means: at least the limit, if there is one. -/
+theorem aboveB_iff (lo : Option ℚ) (v : ℚ) : aboveB lo v = true ↔ ∀ l ∈ lo, l ≤ v := by
+  cases lo <;> simp [aboveB]
+
 /-- **Every protected part holds whatever the fuses carry, up to their overstrength**, when the
 check passes. -/
 theorem within_parts (h : D.okB = true) {x : Fin f → ℚ} (hx : D.Within x) :
-    ∀ P ∈ D.parts, P.lo ≤ P.demand x ∧ P.demand x ≤ P.hi := by
+    ∀ P ∈ D.parts, P.Holds x := by
   simp only [okB, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   intro P hP
-  obtain ⟨hl, hu⟩ := h.2 P hP
+  obtain ⟨-, hl, hu⟩ := h.2 P hP
   obtain ⟨h1, h2⟩ := D.demand_mem hx P
-  exact ⟨le_trans hl h1, le_trans h2 hu⟩
+  rw [aboveB_iff] at hl
+  exact ⟨fun l hl' => le_trans (hl l hl') h1, le_trans h2 hu⟩
 
 /-- The fuses are well formed when the check passes. -/
 theorem wellFormed (h : D.okB = true) (k : Fin f) : (D.fuses k).WellFormed := by
@@ -115,12 +130,18 @@ theorem wellFormed (h : D.okB = true) (k : Fin f) : (D.fuses k).WellFormed := by
     decide_eq_true_eq] at h
   exact h.1 k
 
+/-- A well-formed fuse's range is not empty: `over · lo ≤ 0 ≤ over · hi`. -/
+theorem bot_le_top {u : Fuse} (hu : u.WellFormed) : u.bot ≤ 0 ∧ 0 ≤ u.top := by
+  obtain ⟨hlo, hhi, hov⟩ := hu
+  simp only [Fuse.top, Fuse.bot]
+  constructor <;> nlinarith
+
 /-- **The fuses can all reach their strength first**: with every fuse at its strength `hi`
 (or any forces between its strengths `lo` and `hi`), the forces are within the overstrength, so
 every protected part holds. -/
 theorem fuses_reach (h : D.okB = true) {x : Fin f → ℚ}
     (hx : ∀ k, (D.fuses k).lo ≤ x k ∧ x k ≤ (D.fuses k).hi) :
-    ∀ P ∈ D.parts, P.lo ≤ P.demand x ∧ P.demand x ≤ P.hi := by
+    ∀ P ∈ D.parts, P.Holds x := by
   refine D.within_parts h fun k => ?_
   obtain ⟨hlo, hhi, hov⟩ := D.wellFormed h k
   obtain ⟨h1, h2⟩ := hx k
@@ -128,6 +149,92 @@ theorem fuses_reach (h : D.okB = true) {x : Fin f → ℚ}
   constructor
   · nlinarith
   · nlinarith
+
+/-! ### The check is exact -/
+
+/-- In increasing terms, every later fuse comes after the first. -/
+theorem increasingB_lt {a : Fin f × ℚ} :
+    ∀ {L : List (Fin f × ℚ)}, increasingB (a :: L) = true → ∀ t ∈ L, a.1 < t.1
+  | [], _, t, ht => by simp at ht
+  | b :: L, h, t, ht => by
+    simp only [increasingB, Bool.and_eq_true, decide_eq_true_eq] at h
+    rcases List.mem_cons.1 ht with rfl | ht
+    · exact h.1
+    · exact Fin.lt_trans h.1 (increasingB_lt h.2 t ht)
+
+/-- The rest of increasing terms is increasing. -/
+theorem increasingB_tail {a : Fin f × ℚ} {L : List (Fin f × ℚ)}
+    (h : increasingB (a :: L) = true) : increasingB L = true := by
+  cases L with
+  | nil => rfl
+  | cons b L =>
+    simp only [increasingB, Bool.and_eq_true] at h
+    exact h.2
+
+/-- In increasing terms, looking up the fuse of a term finds that term. -/
+theorem find_of_mem : ∀ {L : List (Fin f × ℚ)}, increasingB L = true →
+    ∀ t ∈ L, L.find? (fun s => s.1 == t.1) = some t
+  | [], _, t, ht => by simp at ht
+  | a :: L, h, t, ht => by
+    rcases List.mem_cons.1 ht with rfl | ht'
+    · simp
+    · have hlt := increasingB_lt h t ht'
+      have hne : (a.1 == t.1) = false := by
+        simp only [beq_eq_false_iff_ne, ne_eq]
+        exact fun e => by rw [e] at hlt; exact Fin.lt_irrefl _ hlt
+      rw [List.find?_cons, hne]
+      exact find_of_mem (increasingB_tail h) t ht'
+
+/-- The fuse forces at which the demand on `P` is largest (`up`) or smallest (`!up`): each fuse
+of the part at the end of its range that pushes the demand that way; the others at `bot`. -/
+def extreme (P : Part f) (up : Bool) (k : Fin f) : ℚ :=
+  match P.terms.find? (fun s => s.1 == k) with
+  | some t => if (0 ≤ t.2) = up then (D.fuses k).top else (D.fuses k).bot
+  | none => (D.fuses k).bot
+
+/-- The extreme forces are within the overstrength. -/
+theorem extreme_within (hw : ∀ k, (D.fuses k).WellFormed) (P : Part f) (up : Bool) :
+    D.Within (D.extreme P up) := by
+  intro k
+  obtain ⟨h1, h2⟩ := bot_le_top (hw k)
+  unfold extreme
+  split
+  · split_ifs <;> constructor <;> linarith
+  · constructor <;> linarith
+
+/-- **The largest demand is reached**: at the extreme forces, the demand is `upper`. -/
+theorem demand_extreme_up {P : Part f} (hs : increasingB P.terms = true) :
+    P.demand (D.extreme P true) = D.upper P := by
+  unfold Part.demand upper
+  congr 1
+  refine congrArg List.sum (List.map_congr_left fun t ht => ?_)
+  simp only [extreme, find_of_mem hs t ht]
+  by_cases h0 : 0 ≤ t.2 <;> simp [h0]
+
+/-- **The smallest demand is reached**: at the extreme forces, the demand is `lower`. -/
+theorem demand_extreme_down {P : Part f} (hs : increasingB P.terms = true) :
+    P.demand (D.extreme P false) = D.lower P := by
+  unfold Part.demand lower
+  congr 1
+  refine congrArg List.sum (List.map_congr_left fun t ht => ?_)
+  simp only [extreme, find_of_mem hs t ht]
+  by_cases h0 : 0 ≤ t.2 <;> simp [h0]
+
+/-- **The check is exact**: if the fuses are well formed and a part's terms are increasing but
+the part does not pass, some fuse forces within the overstrength fail it. So a refused design
+can really fail a protected part, not only in the check. -/
+theorem exists_fails (hw : ∀ k, (D.fuses k).WellFormed) {P : Part f}
+    (hs : increasingB P.terms = true) (hP : ¬ D.PartOKQ P) :
+    ∃ x, D.Within x ∧ ¬ P.Holds x := by
+  unfold PartOKQ at hP
+  rw [aboveB_iff] at hP
+  by_cases hu : D.upper P ≤ P.hi
+  · refine ⟨D.extreme P false, D.extreme_within hw P false, fun hh => hP ⟨?_, hu⟩⟩
+    rw [← D.demand_extreme_down hs]
+    exact hh.1
+  · refine ⟨D.extreme P true, D.extreme_within hw P true, fun hh => hu ?_⟩
+    rw [← D.demand_extreme_up hs]
+    exact hh.2
 
 end Design
 

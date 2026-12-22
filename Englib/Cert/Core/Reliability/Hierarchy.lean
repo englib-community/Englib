@@ -25,8 +25,10 @@ protected part holds whatever the fuses carry, up to their overstrength.
              "other": {}, "strength": {}, "reverse": {}}] }
 ```
 
-`reverse` (a strength the other way, as a magnitude) defaults to `strength`; a fuse's
-`overstrength` defaults to the certificate's; `other` defaults to 0.
+`reverse` (a strength the other way, as a magnitude) defaults to `strength`; a part with
+`"oneSided": true` has no limit the other way (one side of an interaction domain); a fuse's
+`overstrength` defaults to the certificate's; `other` defaults to 0. The terms of a demand list
+their fuses in the order of `fuses`, each once.
 
 ## Main definitions
 
@@ -39,6 +41,8 @@ In `Englib.Cert.Core.Reliability.Hierarchy.Meaning`:
 * `Cert.VerifiedCapacityDesign.within_parts`: **every protected part holds whatever the fuses
   carry, up to their overstrength.**
 * `Cert.VerifiedCapacityDesign.fuses_reach`: the fuses can all reach their strength first.
+* `Hierarchy.Design.exists_fails` (in `Englib.Core.Reliability.Hierarchy`): a refused part
+  really fails for some fuse forces within the overstrength.
 
 ## Implementation notes
 
@@ -87,6 +91,8 @@ structure CDPartLit where
   strength : RatLit
   /-- Strength the other way, as a magnitude (default: `strength`). -/
   reverse : Option RatLit := none
+  /-- No limit the other way (one side of an interaction domain); default false. -/
+  oneSided : Option Bool := none
   deriving FromJson, ToJson, Repr, Inhabited
 
 /-- Raw (untrusted) `capacity-design` certificate. -/
@@ -143,7 +149,8 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
       | none => throw s!"parts[{p}].demand[{q}]: no fuse \"{t.fuse}\""
     parts := parts.push
       { terms := terms.toList, other := (P.other.map RatLit.toRat).getD 0,
-        lo := -(P.reverse.getD P.strength).toRat, hi := P.strength.toRat }
+        lo := if P.oneSided.getD false then none else some (-(P.reverse.getD P.strength).toRat)
+        hi := P.strength.toRat }
   let D : Design f := { fuses := fun k => fuseAt k.val, parts := parts.toList }
   let partNames := c.parts.map (·.name)
   if h : D.okB = true then pure ⟨f, D, partNames, h⟩
@@ -158,16 +165,20 @@ def verifyCapacityDesign (c : CapacityDesignLit) : Except String VerifiedCapacit
         throw s!"{w}: the overstrength factor {showShort u.over} must be ≥ 1"
     for P in parts, p in [0:parts.size] do
       let w := s!"parts[{p}] ({partNames.getD p ""})"
+      unless increasingB P.terms do
+        throw s!"{w}: list the fuses of the demand in the order of `fuses`, each once (add \
+          the factors of a fuse listed twice)"
       let up := D.upper P
       unless decide (up ≤ P.hi) do
         throw s!"{w}: with the fuses at their overstrength, the demand can reach \
           {showShort up}, above its strength {showShort P.hi}{beyondText up P.hi}: it could \
           fail before the fuses"
       let lw := D.lower P
-      unless decide (P.lo ≤ lw) do
-        throw s!"{w}: with the fuses at their overstrength, the demand can reach \
-          {showShort lw} the other way, beyond its strength {showShort P.lo}\
-          {beyondText lw P.lo}: it could fail before the fuses"
+      if let some lo := P.lo then
+        unless decide (lo ≤ lw) do
+          throw s!"{w}: with the fuses at their overstrength, the demand can reach \
+            {showShort lw} the other way, beyond its strength {showShort lo}\
+            {beyondText lw lo}: it could fail before the fuses"
     throw "the design does not pass"
 
 /-- Parse a JSON string and `verifyCapacityDesign` it. -/

@@ -29,13 +29,13 @@ variable (V : VerifiedCapacityDesign)
 
 /-- **Every protected part holds whatever the fuses carry, up to their overstrength.** -/
 theorem within_parts {x : Fin V.f → ℚ} (hx : V.D.Within x) :
-    ∀ P ∈ V.D.parts, P.lo ≤ P.demand x ∧ P.demand x ≤ P.hi :=
+    ∀ P ∈ V.D.parts, P.Holds x :=
   V.D.within_parts V.ok hx
 
 /-- **The fuses can all reach their strength first**, with every protected part holding. -/
 theorem fuses_reach {x : Fin V.f → ℚ}
     (hx : ∀ k, (V.D.fuses k).lo ≤ x k ∧ x k ≤ (V.D.fuses k).hi) :
-    ∀ P ∈ V.D.parts, P.lo ≤ P.demand x ∧ P.demand x ≤ P.hi :=
+    ∀ P ∈ V.D.parts, P.Holds x :=
   V.D.fuses_reach V.ok hx
 
 end Englib.Cert.VerifiedCapacityDesign
