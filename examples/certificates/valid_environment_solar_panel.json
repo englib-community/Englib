@@ -1,1 +1,1 @@
-{"kind": "energy-payback", "embodied": {"num": 3000, "den": 1}, "yearly": {"num": 1500, "den": 1}, "life": {"num": 25, "den": 1}, "maxPayback": {"num": 3, "den": 1}, "minReturn": {"num": 10, "den": 1}}
+{"kind": "energy-payback", "embodied": 3000, "yearly": 1500, "life": 25, "maxPayback": 3, "minReturn": 10}

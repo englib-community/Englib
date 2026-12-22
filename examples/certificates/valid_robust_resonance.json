@@ -83,62 +83,29 @@
  "inputs": [
   {
    "name": "unbalance kg m",
-   "lo": {
-    "num": 9,
-    "den": 1000
-   },
-   "hi": {
-    "num": 11,
-    "den": 1000
-   }
+   "lo": 0.009,
+   "hi": 0.011
   },
   {
    "name": "stiffness N/m",
-   "lo": {
-    "num": 950000,
-    "den": 1
-   },
-   "hi": {
-    "num": 1050000,
-    "den": 1
-   }
+   "lo": 950000,
+   "hi": 1050000
   },
   {
    "name": "mass kg",
-   "lo": {
-    "num": 95,
-    "den": 1
-   },
-   "hi": {
-    "num": 105,
-    "den": 1
-   }
+   "lo": 95,
+   "hi": 105
   },
   {
    "name": "damping N s/m",
-   "lo": {
-    "num": 1800,
-    "den": 1
-   },
-   "hi": {
-    "num": 2200,
-    "den": 1
-   }
+   "lo": 1800,
+   "hi": 2200
   },
   {
    "name": "speed rad/s",
-   "lo": {
-    "num": 80,
-    "den": 1
-   },
-   "hi": {
-    "num": 120,
-    "den": 1
-   }
+   "lo": 80,
+   "hi": 120
   }
  ],
- "high": {
-  "num": 13,
-  "den": 20000
- }
+ "high": 0.00065
 }

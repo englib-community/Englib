@@ -1,1 +1,1 @@
-{"kind": "lake-balance", "load": {"num": 50000, "den": 1}, "outflow": {"num": 20000, "den": 1}, "decay": {"num": 1, "den": 100}, "volume": {"num": 2000000, "den": 1}, "maxConcentration": {"num": 13, "den": 10}}
+{"kind": "lake-balance", "load": 50000, "outflow": 20000, "decay": 0.01, "volume": 2000000, "maxConcentration": 1.3}

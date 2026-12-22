@@ -52,9 +52,9 @@ def main() -> int:
     forgot = feedback_linearization_certificate(F, G, [{(0, 0, 1): 1, (0, 1, 0): 1}], BETA,
                                                 T, A, B)
     changed = deepcopy(good)
-    changed["K"] = [[{"num": 8, "den": 1}, {"num": -12, "den": 1}, {"num": -6, "den": 1}]]
+    changed["K"] = [[8, -12, -6]]
     uses_v = deepcopy(good)
-    uses_v["T"][0].append({"c": {"num": 1, "den": 1}, "e": [0, 0, 0, 1]})
+    uses_v["T"][0].append({"c": 1, "e": [0, 0, 0, 1]})
     bad = {"feedback_lin_forgot_term": forgot, "feedback_lin_gain_changed": changed,
            "feedback_lin_coordinate_uses_v": uses_v}
     results = check([good] + list(bad.values()))

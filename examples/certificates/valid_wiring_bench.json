@@ -1,1 +1,1 @@
-{"kind": "load-power", "voltage": {"num": 12, "den": 1}, "source": {"num": 2, "den": 1}, "load": {"num": 4, "den": 1}, "minPower": {"num": 15, "den": 1}}
+{"kind": "load-power", "voltage": 12, "source": 2, "load": 4, "minPower": 15}

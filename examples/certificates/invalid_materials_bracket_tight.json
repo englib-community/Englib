@@ -1,1 +1,1 @@
-{"kind": "creep-strain", "stress": {"num": 5, "den": 1}, "modulus": {"num": 2000, "den": 1}, "timeConstant": {"num": 400, "den": 1}, "time": {"num": 1000, "den": 1}, "maxStrain": {"num": 2, "den": 1000}}
+{"kind": "creep-strain", "stress": 5, "modulus": 2000, "timeConstant": 400, "time": 1000, "maxStrain": 0.002}

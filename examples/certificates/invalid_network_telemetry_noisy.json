@@ -1,1 +1,1 @@
-{"kind": "repetition-code", "flip": {"num": 2, "den": 100}, "maxError": {"num": 3, "den": 10000}}
+{"kind": "repetition-code", "flip": 0.02, "maxError": 0.0003}

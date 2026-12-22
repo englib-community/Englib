@@ -39,9 +39,9 @@ cancels, and the result is compared with the grounded solution.
 
 ```json
 { "kind": "cardiac-bath-convergence", "problem": "bath-1d", "ground": true,
-  "time": {"num": 1, "den": 1}, "formalOrder": {"num": 2, "den": 1},
-  "tolerance": {"num": 1, "den": 5},
-  "levels": [ { "spacing": {"num": 1, "den": 4}, "axes": [[{"num": -1, "den": 1}, ...]],
+  "time": 1, "formalOrder": 2,
+  "tolerance": 0.2,
+  "levels": [ { "spacing": 0.25, "axes": [[-1, ...]],
                 "phiE": [ ... ], "V": [ ... ] }, ... ] }
 ```
 

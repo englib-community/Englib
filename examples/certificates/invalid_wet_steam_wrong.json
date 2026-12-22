@@ -1,19 +1,7 @@
 {
  "kind": "wet-steam",
- "temperature": {
-  "num": 6263,
-  "den": 20
- },
- "dryness": {
-  "num": 4,
-  "den": 5
- },
- "enthalpy": {
-  "num": 2100,
-  "den": 1
- },
- "tolerance": {
-  "num": 1,
-  "den": 100
- }
+ "temperature": 313.15,
+ "dryness": 0.8,
+ "enthalpy": 2100,
+ "tolerance": 0.01
 }

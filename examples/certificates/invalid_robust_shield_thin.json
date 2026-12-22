@@ -32,40 +32,19 @@
  "inputs": [
   {
    "name": "source",
-   "lo": {
-    "num": 500,
-    "den": 1
-   },
-   "hi": {
-    "num": 550,
-    "den": 1
-   }
+   "lo": 500,
+   "hi": 550
   },
   {
    "name": "attenuation",
-   "lo": {
-    "num": 1,
-    "den": 2
-   },
-   "hi": {
-    "num": 11,
-    "den": 20
-   }
+   "lo": 0.5,
+   "hi": 0.55
   },
   {
    "name": "thickness",
-   "lo": {
-    "num": 6,
-    "den": 1
-   },
-   "hi": {
-    "num": 31,
-    "den": 5
-   }
+   "lo": 6,
+   "hi": 6.2
   }
  ],
- "high": {
-  "num": 5,
-  "den": 1
- }
+ "high": 5
 }

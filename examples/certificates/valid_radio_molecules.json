@@ -1,1 +1,1 @@
-{"kind": "diffusion-time", "distance": {"num": 1, "den": 100000}, "diffusivity": {"num": 1, "den": 10000000000}, "maxTime": {"num": 1, "den": 1}}
+{"kind": "diffusion-time", "distance": 1e-05, "diffusivity": 1e-10, "maxTime": 1}

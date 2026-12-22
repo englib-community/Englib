@@ -37,7 +37,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, brick_error_certificate, brick_fem, check
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, brick_error_certificate, brick_fem, check
 from englib_cert.brick import brick_energy
 
 FUEL = {"D": F(12, 10), "absorption": F(3, 100), "source": 1}     # cm, 1/cm, n/cm³/s
@@ -61,12 +61,12 @@ def args(planes):
 
 def frac(r: dict) -> F:
     """A fraction from the certificate's {num, den}."""
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def rat(v: F) -> dict:
     """A fraction as {num, den}."""
-    return {"num": v.numerator, "den": v.denominator}
+    return fraction_text(v)
 
 
 GOOD = {}

@@ -4,10 +4,7 @@
   "op": "div",
   "args": [
    {
-    "const": {
-     "num": 1,
-     "den": 1
-    }
+    "const": 1
    },
    {
     "op": "add",
@@ -19,19 +16,13 @@
         "op": "add",
         "args": [
          {
-          "const": {
-           "num": 13,
-           "den": 100
-          }
+          "const": 0.13
          },
          {
           "op": "div",
           "args": [
            {
-            "const": {
-             "num": 1,
-             "den": 5
-            }
+            "const": 0.2
            },
            {
             "input": 0
@@ -44,10 +35,7 @@
         "op": "div",
         "args": [
          {
-          "const": {
-           "num": 3,
-           "den": 25
-          }
+          "const": 0.12
          },
          {
           "input": 1
@@ -57,10 +45,7 @@
       ]
      },
      {
-      "const": {
-       "num": 1,
-       "den": 25
-      }
+      "const": 0.04
      }
     ]
    }
@@ -69,29 +54,14 @@
  "inputs": [
   {
    "name": "brick",
-   "lo": {
-    "num": 3,
-    "den": 5
-   },
-   "hi": {
-    "num": 4,
-    "den": 5
-   }
+   "lo": 0.6,
+   "hi": 0.8
   },
   {
    "name": "insulation",
-   "lo": {
-    "num": 4,
-    "den": 125
-   },
-   "hi": {
-    "num": 1,
-    "den": 25
-   }
+   "lo": 0.032,
+   "hi": 0.04
   }
  ],
- "high": {
-  "num": 3,
-  "den": 10
- }
+ "high": 0.3
 }

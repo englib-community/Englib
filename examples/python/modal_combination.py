@@ -48,7 +48,7 @@ def main() -> int:
     no_damping = deepcopy(good)
     del no_damping["damping"]
     high_lower = deepcopy(srss_cert)
-    high_lower["responses"][1]["lower"] = {"num": 700, "den": 1}
+    high_lower["responses"][1]["lower"] = 700
     bad = {"modal_srss_as_cqc": as_cqc, "modal_no_damping": no_damping,
            "modal_lower": high_lower}
     results = check([good, srss_cert] + list(bad.values()))

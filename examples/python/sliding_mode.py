@@ -68,9 +68,9 @@ def main() -> int:
     weak = sliding_mode_certificate(LOAD_BOUND, MARGIN, LAYER, SLOPE, S0, E0,
                                     k=Fraction(22, 10))
     hasty = deepcopy(good)
-    hasty["reach"] = {"num": 1, "den": 1}
+    hasty["reach"] = 1
     tight = deepcopy(good)
-    tight["peak"] = {"num": 1, "den": 25}
+    tight["peak"] = 0.04
     bad = {"sliding_gain_too_small": weak, "sliding_reach_too_short": hasty,
            "sliding_peak_too_small": tight}
     peak, late = simulate(float(LOAD_BOUND + MARGIN))

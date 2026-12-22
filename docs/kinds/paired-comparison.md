@@ -22,9 +22,9 @@ refusal names the site with the largest difference.
 
 ```json
 { "kind": "paired-comparison",
-  "pairs": [ {"site": "E00", "simulated": {"num": 5191, "den": 1000},
-              "measured": {"num": 3433, "den": 1000}}, ... ],
-  "maxRms": {"num": 5, "den": 2}, "minCorrelation": {"num": 19, "den": 20},
+  "pairs": [ {"site": "E00", "simulated": 5.191,
+              "measured": 3.433}, ... ],
+  "maxRms": 2.5, "minCorrelation": 0.95,
   "quantity": "activation time", "units": "ms" }
 ```
 

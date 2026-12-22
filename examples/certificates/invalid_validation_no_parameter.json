@@ -4,92 +4,47 @@
  "library": "demo-library 1",
  "benchmarks": [
   {
-   "measured": {
-    "num": 1,
-    "den": 1
-   },
-   "uncertainty": {
-    "num": 1,
-    "den": 1000
-   },
-   "calculated": {
-    "num": 501,
-    "den": 500
-   },
+   "measured": 1,
+   "uncertainty": 0.001,
+   "calculated": 1.002,
    "parameters": [
     {
      "name": "enrichment",
-     "value": {
-      "num": 2,
-      "den": 1
-     }
+     "value": 2
     },
     {
      "name": "moderation",
-     "value": {
-      "num": 2,
-      "den": 1
-     }
+     "value": 2
     }
    ]
   },
   {
-   "measured": {
-    "num": 1,
-    "den": 1
-   },
-   "uncertainty": {
-    "num": 1,
-    "den": 500
-   },
-   "calculated": {
-    "num": 999,
-    "den": 1000
-   },
+   "measured": 1,
+   "uncertainty": 0.002,
+   "calculated": 0.999,
    "parameters": [
     {
      "name": "enrichment",
-     "value": {
-      "num": 5,
-      "den": 1
-     }
+     "value": 5
     },
     {
      "name": "moderation",
-     "value": {
-      "num": 4,
-      "den": 1
-     }
+     "value": 4
     }
    ]
   },
   {
-   "measured": {
-    "num": 1,
-    "den": 1
-   },
-   "uncertainty": {
-    "num": 1,
-    "den": 1000
-   },
-   "calculated": {
-    "num": 499,
-    "den": 500
-   },
+   "measured": 1,
+   "uncertainty": 0.001,
+   "calculated": 0.998,
    "parameters": [
     {
      "name": "enrichment",
-     "value": {
-      "num": 3,
-      "den": 1
-     }
+     "value": 3
     },
     {
      "name": "moderation",
-     "value": {
-      "num": 6,
-      "den": 1
-     }
+     "value": 6
     }
    ]
   }
@@ -98,17 +53,8 @@
   "program": "demo-code 1.0",
   "library": "demo-library 1",
   "parameters": [],
-  "calculated": {
-   "num": 23,
-   "den": 25
-  },
-  "uncertainty": {
-   "num": 1,
-   "den": 250
-  },
-  "margin": {
-   "num": 1,
-   "den": 20
-  }
+  "calculated": 0.92,
+  "uncertainty": 0.004,
+  "margin": 0.05
  }
 }

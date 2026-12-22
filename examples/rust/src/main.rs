@@ -51,7 +51,8 @@ impl Rat {
         self.num == 0
     }
     fn json(self) -> String {
-        format!("{{\"num\":{},\"den\":{}}}", self.num, self.den)
+        // n/d as "n/d", an integer as itself
+        if self.den == 1 { format!("{}", self.num) } else { format!("\"{}/{}\"", self.num, self.den) }
     }
 }
 
@@ -902,13 +903,18 @@ fn main() {
             .map_err(|e| e.to_string())?;
         // tamper: claim a 10 % smaller gamma^2 with the same storage matrix
         let at = br.find("\"gamma2\":").ok_or("no gamma2")? + 9;
-        let end = at + br[at..].find('}').ok_or("bad gamma2")? + 1;
+        // "n/d", or an integer
+        let end = if br[at..].starts_with('"') {
+            at + 1 + br[at + 1..].find('"').ok_or("bad gamma2")? + 1
+        } else {
+            at + br[at..].find(|ch| ch == ',' || ch == '}').ok_or("bad gamma2")?
+        };
         let nums: Vec<i128> = br[at..end]
             .split(|ch: char| !(ch.is_ascii_digit() || ch == '-'))
             .filter(|t| !t.is_empty())
             .map(|t| t.parse().unwrap())
             .collect();
-        let g2 = Rat::new(nums[0] * 9, nums[1] * 10);
+        let g2 = Rat::new(nums[0] * 9, nums.get(1).copied().unwrap_or(1) * 10);
         std::fs::write("bounded_real_rust_tampered.json", format!("{}{}{}", &br[..at], g2.json(), &br[end..]))
             .map_err(|e| e.to_string())
     };

@@ -22,40 +22,19 @@
  "inputs": [
   {
    "name": "clearance",
-   "lo": {
-    "num": 11,
-    "den": 50
-   },
-   "hi": {
-    "num": 1,
-    "den": 4
-   }
+   "lo": 0.22,
+   "hi": 0.25
   },
   {
    "name": "time",
-   "lo": {
-    "num": 240,
-    "den": 1
-   },
-   "hi": {
-    "num": 250,
-    "den": 1
-   }
+   "lo": 240,
+   "hi": 250
   },
   {
    "name": "water",
-   "lo": {
-    "num": 38,
-    "den": 1
-   },
-   "hi": {
-    "num": 42,
-    "den": 1
-   }
+   "lo": 38,
+   "hi": 42
   }
  ],
- "low": {
-  "num": 6,
-  "den": 5
- }
+ "low": 1.2
 }

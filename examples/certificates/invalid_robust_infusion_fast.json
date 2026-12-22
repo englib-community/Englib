@@ -14,33 +14,15 @@
  "inputs": [
   {
    "name": "rate",
-   "lo": {
-    "num": 40,
-    "den": 1
-   },
-   "hi": {
-    "num": 80,
-    "den": 1
-   }
+   "lo": 40,
+   "hi": 80
   },
   {
    "name": "clearance",
-   "lo": {
-    "num": 4,
-    "den": 1
-   },
-   "hi": {
-    "num": 6,
-    "den": 1
-   }
+   "lo": 4,
+   "hi": 6
   }
  ],
- "low": {
-  "num": 5,
-  "den": 1
- },
- "high": {
-  "num": 15,
-  "den": 1
- }
+ "low": 5,
+ "high": 15
 }

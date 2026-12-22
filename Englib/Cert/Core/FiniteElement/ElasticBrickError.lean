@@ -22,7 +22,7 @@ public import Std.Data.HashSet.Basic
   "s": [[ <sxx>, <syy>, <szz>, <syz>, <sxz>, <sxy> ], ...],
   "faces": [{"brick": 0, "face": "xMin", "fix": "xyz"},
             {"brick": 7, "face": "zMax", "t": [[], [], <tz>]}, ...],
-  "tol": {"num": 3, "den": 1000} }
+  "tol": 0.003 }
 ```
 
 The model is 3D linear elasticity with small displacements: a solid made of bricks of the grid

@@ -17,10 +17,10 @@ Press, 2010, Section 5.3.2, Eqs. (5.22) and (5.23)) with fractions only:
 fix one.
 
 ```json
-{ "kind": "order-of-accuracy", "formalOrder": {"num": 2, "den": 1},
-  "tolerance": {"num": 1, "den": 10},
-  "levels": [ { "spacing": {"num": 1, "den": 8}, "error": {"num": 41, "den": 10000} },
-              { "spacing": {"num": 1, "den": 16}, "error": {"num": 103, "den": 100000} } ],
+{ "kind": "order-of-accuracy", "formalOrder": 2,
+  "tolerance": 0.1,
+  "levels": [ { "spacing": 0.125, "error": 0.0041 },
+              { "spacing": 0.0625, "error": 0.00103 } ],
   "quantity": "L2 norm of the error in u" }
 ```
 

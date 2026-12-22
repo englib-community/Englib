@@ -1,1 +1,1 @@
-{"kind": "mass-sensor", "stiffness": {"num": 20, "den": 1}, "before": {"num": 100000, "den": 1}, "after": {"num": 99990, "den": 1}, "minMass": {"num": 1, "den": 100000000000000}, "maxMass": {"num": 103, "den": 10000000000000000}}
+{"kind": "mass-sensor", "stiffness": 20, "before": 100000, "after": 99990, "minMass": 1e-14, "maxMass": 1.03e-14}

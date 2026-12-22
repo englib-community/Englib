@@ -38,10 +38,7 @@
           ]
          },
          {
-          "const": {
-           "num": 1,
-           "den": 1
-          }
+          "const": 1
          }
         ]
        }
@@ -54,51 +51,24 @@
  "inputs": [
   {
    "name": "voltage V",
-   "lo": {
-    "num": 20,
-    "den": 1
-   },
-   "hi": {
-    "num": 33,
-    "den": 1
-   }
+   "lo": 20,
+   "hi": 33
   },
   {
    "name": "light current A",
-   "lo": {
-    "num": 17,
-    "den": 2
-   },
-   "hi": {
-    "num": 19,
-    "den": 2
-   }
+   "lo": 8.5,
+   "hi": 9.5
   },
   {
    "name": "dark current A",
-   "lo": {
-    "num": 1,
-    "den": 100000000
-   },
-   "hi": {
-    "num": 1,
-    "den": 50000000
-   }
+   "lo": 1e-08,
+   "hi": 2e-08
   },
   {
    "name": "thermal voltage of the panel V",
-   "lo": {
-    "num": 9,
-    "den": 5
-   },
-   "hi": {
-    "num": 19,
-    "den": 10
-   }
+   "lo": 1.8,
+   "hi": 1.9
   }
  ],
- "high": {
-  "num": 605,
-  "den": 2
- }
+ "high": 302.5
 }

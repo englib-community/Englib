@@ -1,19 +1,7 @@
 {
  "kind": "crack",
- "shape": {
-  "num": 28,
-  "den": 25
- },
- "stress": {
-  "num": 200,
-  "den": 1
- },
- "size": {
-  "num": 1,
-  "den": 200
- },
- "toughness": {
-  "num": 50,
-  "den": 1
- }
+ "shape": 1.12,
+ "stress": 200,
+ "size": 0.005,
+ "toughness": 50
 }

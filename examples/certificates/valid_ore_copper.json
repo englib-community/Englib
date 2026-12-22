@@ -1,1 +1,1 @@
-{"kind": "cutoff-grade", "cost": {"num": 20, "den": 1}, "price": {"num": 8000, "den": 1}, "recovery": {"num": 9, "den": 10}, "grade": {"num": 1, "den": 200}}
+{"kind": "cutoff-grade", "cost": 20, "price": 8000, "recovery": 0.9, "grade": 0.005}

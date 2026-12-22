@@ -23,7 +23,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, plate_error_certificate, plate_fem, _p2_add,
+from englib_cert import (read_fraction, ENGLIB_HOME, check, plate_error_certificate, plate_fem, _p2_add,
                          _p2_dx, _p2_dy, _p2_eval, _p2_outer, _p2_scale, _cell_points)
 
 D = F(12, 10)             # diffusion coefficient, cm
@@ -71,7 +71,7 @@ def true_error() -> float:
 
 def main() -> int:
     t = GOOD["plate_error_diffusion"]["tol"]
-    tol = t["num"] / t["den"]
+    tol = float(read_fraction(t))
     print(f"flux at the centre (finite elements): {U[0][0]:.4e} n/cm²/s (exact 1.0000e+08)")
     print(f"proved bound on the error, energy norm: {tol:.4e}")
     print(f"true error (known exact flux):          {true_error():.4e}\n")

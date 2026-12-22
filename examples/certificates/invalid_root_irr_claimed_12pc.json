@@ -10,28 +10,19 @@
       "op": "add",
       "args": [
        {
-        "const": {
-         "num": -1000,
-         "den": 1
-        }
+        "const": -1000
        },
        {
         "op": "div",
         "args": [
          {
-          "const": {
-           "num": 400,
-           "den": 1
-          }
+          "const": 400
          },
          {
           "op": "add",
           "args": [
            {
-            "const": {
-             "num": 1,
-             "den": 1
-            }
+            "const": 1
            },
            {
             "input": 0
@@ -46,10 +37,7 @@
       "op": "div",
       "args": [
        {
-        "const": {
-         "num": 400,
-         "den": 1
-        }
+        "const": 400
        },
        {
         "op": "pow",
@@ -58,10 +46,7 @@
           "op": "add",
           "args": [
            {
-            "const": {
-             "num": 1,
-             "den": 1
-            }
+            "const": 1
            },
            {
             "input": 0
@@ -79,10 +64,7 @@
     "op": "div",
     "args": [
      {
-      "const": {
-       "num": 400,
-       "den": 1
-      }
+      "const": 400
      },
      {
       "op": "pow",
@@ -91,10 +73,7 @@
         "op": "add",
         "args": [
          {
-          "const": {
-           "num": 1,
-           "den": 1
-          }
+          "const": 1
          },
          {
           "input": 0
@@ -111,14 +90,8 @@
  "inputs": [
   {
    "name": "rate",
-   "lo": {
-    "num": 3,
-    "den": 25
-   },
-   "hi": {
-    "num": 121,
-    "den": 1000
-   }
+   "lo": 0.12,
+   "hi": 0.121
   }
  ],
  "unknown": 0

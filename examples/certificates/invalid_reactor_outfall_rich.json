@@ -1,1 +1,1 @@
-{"kind": "stream-mix", "flow1": {"num": 100, "den": 1}, "concentration1": {"num": 6, "den": 1}, "flow2": {"num": 400, "den": 1}, "concentration2": {"num": 1, "den": 2}, "maxConcentration": {"num": 3, "den": 2}}
+{"kind": "stream-mix", "flow1": 100, "concentration1": 6, "flow2": 400, "concentration2": 0.5, "maxConcentration": 1.5}

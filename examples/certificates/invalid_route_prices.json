@@ -4,42 +4,27 @@
   {
    "a": 0,
    "b": 1,
-   "length": {
-    "num": 4,
-    "den": 1
-   }
+   "length": 4
   },
   {
    "a": 0,
    "b": 2,
-   "length": {
-    "num": 1,
-    "den": 1
-   }
+   "length": 1
   },
   {
    "a": 2,
    "b": 1,
-   "length": {
-    "num": 2,
-    "den": 1
-   }
+   "length": 2
   },
   {
    "a": 1,
    "b": 3,
-   "length": {
-    "num": 5,
-    "den": 1
-   }
+   "length": 5
   },
   {
    "a": 2,
    "b": 3,
-   "length": {
-    "num": 8,
-    "den": 1
-   }
+   "length": 8
   }
  ],
  "route": [
@@ -48,21 +33,9 @@
   3
  ],
  "prices": [
-  {
-   "num": 0,
-   "den": 1
-  },
-  {
-   "num": 4,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 9,
-   "den": 1
-  }
+  0,
+  4,
+  1,
+  9
  ]
 }

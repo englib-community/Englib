@@ -1,1 +1,1 @@
-{"kind": "rocket-thrust", "massFlow": {"num": 250, "den": 1}, "exhaustSpeed": {"num": 3000, "den": 1}, "exitPressure": {"num": 40000, "den": 1}, "ambientPressure": {"num": 101325, "den": 1}, "exitArea": {"num": 1, "den": 1}, "minThrust": {"num": 700000, "den": 1}}
+{"kind": "rocket-thrust", "massFlow": 250, "exhaustSpeed": 3000, "exitPressure": 40000, "ambientPressure": 101325, "exitArea": 1, "minThrust": 700000}

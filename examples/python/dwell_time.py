@@ -41,7 +41,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, disturbed_dwell_certificate,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, check, disturbed_dwell_certificate,
                          dwell_time_certificate, inverse, switched_lyapunov_certificate)
 
 COUPLING = F(2)       # the off-diagonal entry that makes fast switching unstable
@@ -93,11 +93,11 @@ def simulate_disturbed(As, B, bound2, steps: int = 2000) -> float:
 
 
 def rat(x: F) -> dict:
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def frac(r: dict) -> F:
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def main() -> int:

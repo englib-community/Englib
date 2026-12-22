@@ -1,1 +1,1 @@
-{"kind": "wetland-outflow", "inflow": {"num": 30, "den": 1}, "rate": {"num": 1, "den": 10}, "area": {"num": 5000, "den": 1}, "flow": {"num": 500, "den": 1}, "maxOutflow": {"num": 12, "den": 1}}
+{"kind": "wetland-outflow", "inflow": 30, "rate": 0.1, "area": 5000, "flow": 500, "maxOutflow": 12}

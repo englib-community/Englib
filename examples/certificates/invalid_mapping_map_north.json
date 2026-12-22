@@ -1,1 +1,1 @@
-{"kind": "mercator-scale", "latitude": {"num": 95, "den": 100}, "maxScale": {"num": 161, "den": 100}}
+{"kind": "mercator-scale", "latitude": 0.95, "maxScale": 1.61}

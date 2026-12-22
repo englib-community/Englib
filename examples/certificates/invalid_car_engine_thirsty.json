@@ -1,1 +1,1 @@
-{"kind": "engine-efficiency", "consumption": {"num": 240, "den": 1}, "heatingValue": {"num": 427, "den": 10}, "minEfficiency": {"num": 2, "den": 5}}
+{"kind": "engine-efficiency", "consumption": 240, "heatingValue": 42.7, "minEfficiency": 0.4}

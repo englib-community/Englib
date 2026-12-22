@@ -592,7 +592,7 @@ def lyapunov(A, P=None, *, rho=None, strict: bool = True) -> Proof:
             raise ValueError("no rounding of P to fractions is a Lyapunov matrix for every "
                              "mode (is the solver's P accurate? try a solution with a margin)")
     r = cert["rho"]
-    return _submit(Proof(what, [cert], value=r["num"] / r["den"]), strict)
+    return _submit(Proof(what, [cert], value=float(_ec.read_fraction(r))), strict)
 
 
 # ---------------------------------------------------------------------------------------------

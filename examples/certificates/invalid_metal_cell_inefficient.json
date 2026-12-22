@@ -1,1 +1,1 @@
-{"kind": "electrowinning-mass", "efficiency": {"num": 9, "den": 10}, "current": {"num": 30000, "den": 1}, "time": {"num": 86400, "den": 1}, "molarMass": {"num": 31773, "den": 500}, "charge": {"num": 2, "den": 1}, "minMass": {"num": 780000, "den": 1}}
+{"kind": "electrowinning-mass", "efficiency": 0.9, "current": 30000, "time": 86400, "molarMass": 63.546, "charge": 2, "minMass": 780000}

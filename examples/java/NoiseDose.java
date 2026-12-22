@@ -21,7 +21,7 @@ public final class NoiseDose {
   /** A working day: {level in dBA, hours} pairs. */
   static Map<String, Object> noiseDay(int[]... periods) {
     var list = arr();
-    for (int[] p : periods) list.add(obj("level", q(p[0]), "hours", q(p[1])));
+    for (int[] p : periods) list.add(obj("level", p[0], "hours", p[1]));
     return obj("kind", "noise-dose", "country", "US", "law", "29-cfr-1910-95", "periods", list);
   }
 

@@ -1,1 +1,1 @@
-{"kind": "casting-riser", "castingVolume": {"num": 1, "den": 100}, "castingArea": {"num": 2, "den": 5}, "riserVolume": {"num": 1, "den": 250}, "riserArea": {"num": 3, "den": 25}, "factor": {"num": 6, "den": 5}}
+{"kind": "casting-riser", "castingVolume": 0.01, "castingArea": 0.4, "riserVolume": 0.004, "riserArea": 0.12, "factor": 1.2}

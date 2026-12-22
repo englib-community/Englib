@@ -1,1 +1,1 @@
-{"kind": "oxygen-sag", "deoxygenation": {"num": 23, "den": 100}, "reaeration": {"num": 2, "den": 5}, "demand": {"num": 25, "den": 1}, "initialDeficit": {"num": 1, "den": 1}, "time": {"num": 2, "den": 1}, "maxDeficit": {"num": 11, "den": 2}}
+{"kind": "oxygen-sag", "deoxygenation": 0.23, "reaeration": 0.4, "demand": 25, "initialDeficit": 1, "time": 2, "maxDeficit": 5.5}

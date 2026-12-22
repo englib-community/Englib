@@ -1,1 +1,1 @@
-{"kind": "equipment-effectiveness", "availability": {"num": 9, "den": 10}, "performance": {"num": 19, "den": 20}, "quality": {"num": 99, "den": 100}, "minOee": {"num": 21, "den": 25}}
+{"kind": "equipment-effectiveness", "availability": 0.9, "performance": 0.95, "quality": 0.99, "minOee": 0.84}

@@ -43,7 +43,8 @@ public final class WarrenTruss {
     Rat div(Rat o) { return new Rat(num.multiply(o.den), den.multiply(o.num)); }
     Rat neg() { return new Rat(num.negate(), den); }
     boolean isZero() { return num.signum() == 0; }
-    String json() { return "{\"num\":" + num + ",\"den\":" + den + "}"; }
+    // n/d as "n/d", an integer as itself
+    String json() { return den.equals(BigInteger.ONE) ? num.toString() : "\"" + num + "/" + den + "\""; }
   }
 
   record Support(int node, boolean[] restrained) {}
@@ -720,10 +721,16 @@ public final class WarrenTruss {
     Files.writeString(Path.of("bounded_real_java.json"), br);
     Files.writeString(Path.of("bounded_real_ct_java.json"), boundedRealCertificate(osc[0], osc[1], osc[2], osc[3], true));
     // tamper: claim a 10 % smaller gamma^2 with the same storage matrix
-    int at = br.indexOf("\"gamma2\":"), end = br.indexOf('}', at);
-    String[] g = br.substring(at + 9, end + 1).replaceAll("[^0-9,-]", "").split(",");
-    Rat g2 = new Rat(new BigInteger(g[0]).multiply(BigInteger.valueOf(9)), new BigInteger(g[1]).multiply(BigInteger.TEN));
-    Files.writeString(Path.of("bounded_real_java_tampered.json"), br.substring(0, at + 9) + g2.json() + br.substring(end + 1));
+    int at = br.indexOf("\"gamma2\":") + 9, end;  // "n/d", or an integer
+    if (br.charAt(at) == '"') end = br.indexOf('"', at + 1) + 1;
+    else {
+      end = at;
+      while (br.charAt(end) != ',' && br.charAt(end) != '}') end++;
+    }
+    String[] g = br.substring(at, end).replace("\"", "").split("/");
+    BigInteger gd = g.length > 1 ? new BigInteger(g[1]) : BigInteger.ONE;
+    Rat g2 = new Rat(new BigInteger(g[0]).multiply(BigInteger.valueOf(9)), gd.multiply(BigInteger.TEN));
+    Files.writeString(Path.of("bounded_real_java_tampered.json"), br.substring(0, at) + g2.json() + br.substring(end));
     int good = check(root, "warren_java.json", "warren_java_stability.json", "warren_java_assembly.json",
         "lyapunov_java.json", "ctlyapunov_java.json", "bounded_real_java.json", "bounded_real_ct_java.json");
     int bad = check(root, "warren_java_tampered.json");

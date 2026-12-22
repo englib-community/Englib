@@ -1,1 +1,1 @@
-{"kind": "biofilter-load", "bed": {"num": 100, "den": 1}, "flow": {"num": 5, "den": 2}, "inlet": {"num": 1, "den": 20}, "minResidence": {"num": 45, "den": 1}, "maxLoading": {"num": 3, "den": 2500}}
+{"kind": "biofilter-load", "bed": 100, "flow": 2.5, "inlet": 0.05, "minResidence": 45, "maxLoading": 0.0012}

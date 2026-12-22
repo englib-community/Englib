@@ -1,1 +1,1 @@
-{"kind": "pipe-insulation", "conductivity": {"num": 1, "den": 25}, "outsideCoefficient": {"num": 10, "den": 1}, "pipeRadius": {"num": 1, "den": 20}, "outerRadius": {"num": 1, "den": 10}, "temperatureDifference": {"num": 150, "den": 1}, "maxLoss": {"num": 55, "den": 1}}
+{"kind": "pipe-insulation", "conductivity": 0.04, "outsideCoefficient": 10, "pipeRadius": 0.05, "outerRadius": 0.1, "temperatureDifference": 150, "maxLoss": 55}

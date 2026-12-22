@@ -46,13 +46,13 @@ def main() -> int:
     good = {"ceramic": ceramic, "bracket": bracket, "composite": composite}
     bad = {}
     c = copy.deepcopy(ceramic)
-    c["stress"] = {"num": 180, "den": 1}
+    c["stress"] = 180
     bad["ceramic_overloaded"] = c
     c = copy.deepcopy(bracket)
-    c["maxStrain"] = {"num": 2, "den": 1000}
+    c["maxStrain"] = 0.002
     bad["bracket_tight"] = c
     c = copy.deepcopy(composite)
-    c["minModulus"] = {"num": 100, "den": 1}
+    c["minModulus"] = 100
     bad["composite_rule_of_mixtures"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

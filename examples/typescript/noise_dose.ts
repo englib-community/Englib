@@ -11,12 +11,12 @@
 // "complies" means the hours and levels given meet the table as transcribed (not yet reviewed
 // by a lawyer); it says nothing about the real exposure of a worker. See DISCLAIMER.md.
 
-import { checkAll, dump, q } from "./englib.ts";
+import { checkAll, dump } from "./englib.ts";
 
 /** A working day: (level in dBA, hours) pairs. */
 const noiseDay = (...periods: [number, number][]) => ({
   kind: "noise-dose", country: "US", law: "29-cfr-1910-95",
-  periods: periods.map(([level, hours]) => ({ level: q(level), hours: q(hours) })),
+  periods: periods.map(([level, hours]) => ({ level, hours })),
 });
 
 const day = noiseDay([90, 4], [95, 2]);

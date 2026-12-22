@@ -1,1 +1,1 @@
-{"kind": "wash-stages", "ratio": {"num": 3, "den": 2}, "washes": 3, "maxLeft": {"num": 1, "den": 25}}
+{"kind": "wash-stages", "ratio": 1.5, "washes": 3, "maxLeft": 0.04}

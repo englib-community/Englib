@@ -52,7 +52,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, dlyap_exact, input_delay_loop, jitter_loop,
+from englib_cert import (read_fraction, ENGLIB_HOME, check, dlyap_exact, input_delay_loop, jitter_loop,
                            lyapunov_certificate, switched_lyapunov_certificate,
                            ultimate_bound, ultimate_bounds)
 
@@ -229,7 +229,7 @@ def main() -> int:
     K, D = JITTER_GAIN, JITTER_MAX_DELAY
     print(f"gentle, jitter: K = {K[0]}, {K[1]}; delay 1 to {D} samples, changing at every step")
     jc = jitter_certificate(K, D)
-    rho = F(jc["rho"]["num"], jc["rho"]["den"])
+    rho = read_fraction(jc["rho"])
     print(f"  certificate: V shrinks by at least rho = {float(rho):.4f} at every step, whatever "
           f"the delay; simulated |position| after the transient: {simulate_jitter(K, D):.2e}")
     results = check(list(certs.values()))
@@ -249,7 +249,7 @@ def main() -> int:
         c = certs["moderate"]
         (out / "valid_lyapunov_delayed_quantised.json").write_text(json.dumps(c) + "\n")
         bad = json.loads(json.dumps(c))
-        bad["disturbance"]["eta"] = {"num": 1, "den": 1}  # (1 + eta) rho ≥ 1
+        bad["disturbance"]["eta"] = 1  # (1 + eta) rho ≥ 1
         (out / "invalid_lyapunov_delayed_eta.json").write_text(json.dumps(bad) + "\n")
         (out / "valid_switched_lyapunov_jitter.json").write_text(json.dumps(jc) + "\n")
         bad = json.loads(json.dumps(jc))

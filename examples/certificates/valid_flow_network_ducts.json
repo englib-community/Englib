@@ -5,10 +5,7 @@
   {
    "id": "AHU-1",
    "type": "source",
-   "flow": {
-    "num": 3600,
-    "den": 1
-   }
+   "flow": 3600
   },
   {
    "id": "D1",
@@ -21,34 +18,22 @@
   {
    "id": "T1",
    "type": "sink",
-   "flow": {
-    "num": 900,
-    "den": 1
-   }
+   "flow": 900
   },
   {
    "id": "T2",
    "type": "sink",
-   "flow": {
-    "num": 900,
-    "den": 1
-   }
+   "flow": 900
   },
   {
    "id": "T3",
    "type": "sink",
-   "flow": {
-    "num": 900,
-    "den": 1
-   }
+   "flow": 900
   },
   {
    "id": "T4",
    "type": "sink",
-   "flow": {
-    "num": 900,
-    "den": 1
-   }
+   "flow": 900
   }
  ],
  "lines": [
@@ -56,79 +41,43 @@
    "id": "S1",
    "from": "AHU-1",
    "to": "D1",
-   "flow": {
-    "num": 1800,
-    "den": 1
-   },
-   "capacity": {
-    "num": 2000,
-    "den": 1
-   }
+   "flow": 1800,
+   "capacity": 2000
   },
   {
    "id": "S2",
    "from": "AHU-1",
    "to": "D2",
-   "flow": {
-    "num": 1800,
-    "den": 1
-   },
-   "capacity": {
-    "num": 2000,
-    "den": 1
-   }
+   "flow": 1800,
+   "capacity": 2000
   },
   {
    "id": "S3",
    "from": "D1",
    "to": "T1",
-   "flow": {
-    "num": 900,
-    "den": 1
-   },
-   "capacity": {
-    "num": 1000,
-    "den": 1
-   }
+   "flow": 900,
+   "capacity": 1000
   },
   {
    "id": "S4",
    "from": "D1",
    "to": "T2",
-   "flow": {
-    "num": 900,
-    "den": 1
-   },
-   "capacity": {
-    "num": 1000,
-    "den": 1
-   }
+   "flow": 900,
+   "capacity": 1000
   },
   {
    "id": "S5",
    "from": "D2",
    "to": "T3",
-   "flow": {
-    "num": 900,
-    "den": 1
-   },
-   "capacity": {
-    "num": 1000,
-    "den": 1
-   }
+   "flow": 900,
+   "capacity": 1000
   },
   {
    "id": "S6",
    "from": "D2",
    "to": "T4",
-   "flow": {
-    "num": 900,
-    "den": 1
-   },
-   "capacity": {
-    "num": 1000,
-    "den": 1
-   }
+   "flow": 900,
+   "capacity": 1000
   }
  ]
 }

@@ -1,1 +1,1 @@
-{"kind": "hull-girder", "cases": [{"stillWater": {"num": 1200000000, "den": 1}, "wave": {"num": 1800000000, "den": 1}}, {"stillWater": {"num": -800000000, "den": 1}, "wave": {"num": -2000000000, "den": 1}}], "sectionModulus": {"num": 20, "den": 1}, "allowedStress": {"num": 175000000, "den": 1}}
+{"kind": "hull-girder", "cases": [{"stillWater": 1200000000, "wave": 1800000000}, {"stillWater": -800000000, "wave": -2000000000}], "sectionModulus": 20, "allowedStress": 175000000}

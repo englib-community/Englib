@@ -66,7 +66,7 @@ UPPER_LEMMAS = relu_proof_certificate(layers=NET, input_low=LOW, input_high=HIGH
 def too_tight():
     """The proof of the upper bound, claiming 0.01 instead: false, as the grid shows."""
     c = copy.deepcopy(UPPER)
-    c["bound"] = {"num": 1, "den": 100}
+    c["bound"] = 0.01
     c["name"] = "random 2-8-8-1, output at most 0.01 (false)"
     return c
 

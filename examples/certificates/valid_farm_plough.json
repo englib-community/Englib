@@ -1,1 +1,1 @@
-{"kind": "drawbar-power", "force": {"num": 20000, "den": 1}, "speed": {"num": 5, "den": 2}, "efficiency": {"num": 7, "den": 10}, "power": {"num": 75000, "den": 1}}
+{"kind": "drawbar-power", "force": 20000, "speed": 2.5, "efficiency": 0.7, "power": 75000}

@@ -21,10 +21,10 @@ repolarization from above after the peak) and checks that the claimed value is w
 difference of their computed activation times, exactly, with squares.
 
 ```json
-{ "kind": "activation-times", "threshold": {"num": 0, "den": 1},
-  "tolerance": {"num": 1, "den": 100},
+{ "kind": "activation-times", "threshold": 0,
+  "tolerance": 0.01,
   "traces": [ { "name": "P1", "position": [...], "t": [...], "V": [...],
-                "activation": {...}, "apd": {"fraction": {"num": 9, "den": 10}, "value": {...}} } ],
+                "activation": {...}, "apd": {"fraction": 0.9, "value": {...}} } ],
   "velocities": [ { "from": "P1", "to": "P8", "value": {...}, "tolerance": {...} } ] }
 ```
 

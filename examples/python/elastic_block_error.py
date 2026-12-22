@@ -32,7 +32,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, elastic_brick_error_certificate,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, check, elastic_brick_error_certificate,
                          elastic_brick_faces, elastic_brick_fem, elastic_isotropic)
 
 LENGTH, SIDE = 400, 100           # mm
@@ -70,7 +70,7 @@ def energy(m, U) -> float:
 
 def frac(r: dict) -> F:
     """A fraction from the certificate's {num, den}."""
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 _m = model()
@@ -79,7 +79,7 @@ SIZE = math.sqrt(energy(_m, _U))
 GOOD = {"elastic_block": elastic_brick_error_certificate(U=_U, **_m)}
 _tight = json.loads(json.dumps(GOOD["elastic_block"]))
 _t = frac(_tight["tol"]) / 2
-_tight["tol"] = {"num": _t.numerator, "den": _t.denominator}
+_tight["tol"] = fraction_text(_t)
 BAD = {"elastic_block_half": _tight}
 
 

@@ -42,40 +42,19 @@
  "inputs": [
   {
    "name": "battery",
-   "lo": {
-    "num": 119,
-    "den": 10
-   },
-   "hi": {
-    "num": 121,
-    "den": 10
-   }
+   "lo": 11.9,
+   "hi": 12.1
   },
   {
    "name": "internal",
-   "lo": {
-    "num": 9,
-    "den": 10
-   },
-   "hi": {
-    "num": 11,
-    "den": 10
-   }
+   "lo": 0.9,
+   "hi": 1.1
   },
   {
    "name": "load",
-   "lo": {
-    "num": 1,
-    "den": 2
-   },
-   "hi": {
-    "num": 9,
-    "den": 2
-   }
+   "lo": 0.5,
+   "hi": 4.5
   }
  ],
- "high": {
-  "num": 41,
-  "den": 1
- }
+ "high": 41
 }

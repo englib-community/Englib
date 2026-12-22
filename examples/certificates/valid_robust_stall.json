@@ -7,10 +7,7 @@
     "op": "mul",
     "args": [
      {
-      "const": {
-       "num": 2,
-       "den": 1
-      }
+      "const": 2
      },
      {
       "input": 0
@@ -27,10 +24,7 @@
         "input": 1
        },
        {
-        "const": {
-         "num": 16,
-         "den": 1
-        }
+        "const": 16
        }
       ]
      },
@@ -44,40 +38,19 @@
  "inputs": [
   {
    "name": "weight",
-   "lo": {
-    "num": 9000,
-    "den": 1
-   },
-   "hi": {
-    "num": 10500,
-    "den": 1
-   }
+   "lo": 9000,
+   "hi": 10500
   },
   {
    "name": "density",
-   "lo": {
-    "num": 1,
-    "den": 1
-   },
-   "hi": {
-    "num": 49,
-    "den": 40
-   }
+   "lo": 1,
+   "hi": 1.225
   },
   {
    "name": "lift",
-   "lo": {
-    "num": 3,
-    "den": 2
-   },
-   "hi": {
-    "num": 8,
-    "den": 5
-   }
+   "lo": 1.5,
+   "hi": 1.6
   }
  ],
- "high": {
-  "num": 900,
-  "den": 1
- }
+ "high": 900
 }

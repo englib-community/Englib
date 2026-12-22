@@ -10,10 +10,7 @@
       "op": "mul",
       "args": [
        {
-        "const": {
-         "num": 3600,
-         "den": 1
-        }
+        "const": 3600
        },
        {
         "input": 0
@@ -33,40 +30,19 @@
  "inputs": [
   {
    "name": "area",
-   "lo": {
-    "num": 1,
-    "den": 25
-   },
-   "hi": {
-    "num": 9,
-    "den": 200
-   }
+   "lo": 0.04,
+   "hi": 0.045
   },
   {
    "name": "speed",
-   "lo": {
-    "num": 2,
-    "den": 1
-   },
-   "hi": {
-    "num": 21,
-    "den": 10
-   }
+   "lo": 2,
+   "hi": 2.1
   },
   {
    "name": "density",
-   "lo": {
-    "num": 7,
-    "den": 5
-   },
-   "hi": {
-    "num": 3,
-    "den": 2
-   }
+   "lo": 1.4,
+   "hi": 1.5
   }
  ],
- "low": {
-  "num": 400,
-  "den": 1
- }
+ "low": 400
 }

@@ -1,39 +1,15 @@
 {
  "kind": "reverberation",
- "volume": {
-  "num": 200,
-  "den": 1
- },
+ "volume": 200,
  "coefficient": [
-  {
-   "num": 1,
-   "den": 10
-  },
-  {
-   "num": 7,
-   "den": 10
-  },
-  {
-   "num": 1,
-   "den": 20
-  }
+  0.1,
+  0.7,
+  0.05
  ],
  "area": [
-  {
-   "num": 70,
-   "den": 1
-  },
-  {
-   "num": 70,
-   "den": 1
-  },
-  {
-   "num": 120,
-   "den": 1
-  }
+  70,
+  70,
+  120
  ],
- "maxTime": {
-  "num": 3,
-  "den": 5
- }
+ "maxTime": 0.6
 }

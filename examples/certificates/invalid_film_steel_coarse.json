@@ -1,1 +1,1 @@
-{"kind": "hall-petch", "friction": {"num": 70, "den": 1}, "coefficient": {"num": 37, "den": 50}, "grain": {"num": 5, "den": 100000}, "minYield": {"num": 210, "den": 1}}
+{"kind": "hall-petch", "friction": 70, "coefficient": 0.74, "grain": 5e-05, "minYield": 210}

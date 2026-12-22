@@ -1,50 +1,26 @@
 {
  "kind": "calibration-chain",
- "unit": "\u00b5m",
- "coverage": {
-  "num": 2,
-  "den": 1
- },
+ "unit": "µm",
+ "coverage": 2,
  "steps": [
   {
    "name": "national length standard",
-   "u": {
-    "num": 1,
-    "den": 100
-   }
+   "u": 0.01
   },
   {
    "name": "reference gauge blocks",
-   "u": {
-    "num": 5,
-    "den": 100
-   },
-   "limit": {
-    "num": 2,
-    "den": 10
-   }
+   "u": 0.05,
+   "limit": 0.2
   },
   {
    "name": "workshop gauge blocks",
-   "u": {
-    "num": 3,
-    "den": 10
-   },
-   "limit": {
-    "num": 5,
-    "den": 10
-   }
+   "u": 0.3,
+   "limit": 0.5
   },
   {
    "name": "micrometer",
-   "u": {
-    "num": 8,
-    "den": 10
-   },
-   "limit": {
-    "num": 2,
-    "den": 1
-   }
+   "u": 0.8,
+   "limit": 2
   }
  ]
 }

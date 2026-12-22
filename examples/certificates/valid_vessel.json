@@ -1,23 +1,8 @@
 {
  "kind": "vessel",
- "pressure": {
-  "num": 8,
-  "den": 5
- },
- "radius": {
-  "num": 500,
-  "den": 1
- },
- "thickness": {
-  "num": 10,
-  "den": 1
- },
- "ratio": {
-  "num": 10,
-  "den": 1
- },
- "allowable": {
-  "num": 120,
-  "den": 1
- }
+ "pressure": 1.6,
+ "radius": 500,
+ "thickness": 10,
+ "ratio": 10,
+ "allowable": 120
 }

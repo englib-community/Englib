@@ -1,1 +1,1 @@
-{"kind": "slope-reduction", "slope": {"num": 150, "den": 1}, "height": {"num": 15, "den": 1}, "low": {"num": 14947, "den": 100}, "high": {"num": 14949, "den": 100}}
+{"kind": "slope-reduction", "slope": 150, "height": 15, "low": 149.47, "high": 149.49}

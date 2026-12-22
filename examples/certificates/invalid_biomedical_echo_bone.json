@@ -1,1 +1,1 @@
-{"kind": "ultrasound-echo", "impedance1": {"num": 163, "den": 100}, "impedance2": {"num": 39, "den": 5}, "maxEcho": {"num": 1, "den": 50}}
+{"kind": "ultrasound-echo", "impedance1": 1.63, "impedance2": 7.8, "maxEcho": 0.02}

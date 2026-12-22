@@ -1,1 +1,1 @@
-{"kind": "monod-growth", "muMax": {"num": 1, "den": 2}, "halfSaturation": {"num": 1, "den": 5}, "substrate": {"num": 1, "den": 1}, "minRate": {"num": 2, "den": 5}}
+{"kind": "monod-growth", "muMax": 0.5, "halfSaturation": 0.2, "substrate": 1, "minRate": 0.4}

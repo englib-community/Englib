@@ -1,1 +1,1 @@
-{"kind": "eclipse-battery", "power": {"num": 700, "den": 1}, "eclipse": {"num": 3, "den": 5}, "depth": {"num": 2, "den": 5}, "efficiency": {"num": 19, "den": 20}, "capacity": {"num": 1000, "den": 1}}
+{"kind": "eclipse-battery", "power": 700, "eclipse": 0.6, "depth": 0.4, "efficiency": 0.95, "capacity": 1000}

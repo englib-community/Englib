@@ -224,8 +224,25 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   - code generator: `cert.json → Generated/Design.lean` with a
     `decide +kernel` theorem, for kernel-level checking in CI;
   - certificates for control (Lyapunov matrices, invariant polytopes);
-  - floating-point certificates converted to exact rationals with explicit
-    error budgets.
+  - floating-point numbers in certificates (done: a JSON number is read as the exact decimal
+    it writes, and `"n/d"` strings are accepted, in every kind); next: large arrays in a file
+    beside the certificate (`.npy` or raw little-endian binary, bound to the certificate by its
+    SHA-256), only for kinds that need them. Not planned: HDF5 or VTK in the checker (converters
+    belong to the producers).
+- **Proofs about rounding** (research). Engineering software computes in floating point, and
+  what it computes is the result that matters. Today the checker reads the numbers a program
+  wrote exactly, and a few kinds bound the error of a float answer a posteriori
+  (`linear-system`, `sparse-system`) or follow rounding through a network
+  (`relu-float-bounds`, on an error model `|fl(x) − x| ≤ u|x| + η`). Next:
+  1. the binary formats of IEEE 754 defined in Lean (values, rounding to nearest even,
+     overflow, subnormals), with the error model proved from them instead of assumed;
+  2. error bounds of the common algorithms, proved once: sums and dot products in any order,
+     Horner's rule, triangular solves, LU and Cholesky factorizations (bounds on the backward
+     error), with or without fused multiply-add;
+  3. kinds whose claim is about the float computation itself: the result a given algorithm
+     computes in a given format, on the inputs of the certificate, is within a proved bound of
+     the exact one, without recomputing it exactly. Each item cites the edition and clauses of
+     the standard it relies on.
 - **Speed: fixed-point intervals** (measured 2026-12-16 on the shared machine; with exact
   fractions, native and interpreted checks were within 10 % of each other). A check spends its time in the
   number of operations on fractions, more than in their length: one Taylor series of `sin`

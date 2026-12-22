@@ -48,7 +48,7 @@ def main() -> int:
     short = copy.deepcopy(spread)  # stops the story before the last trip
     short["stages"] = short["stages"][:2]
     optimistic = copy.deepcopy(spread)  # claims less load shed than the cascade needs
-    optimistic["maxShed"] = {"num": 50, "den": 1}
+    optimistic["maxShed"] = 50
     GOOD = {"grid_cascade_no_trip": quiet, "grid_cascade_island": spread}
     BAD = {"grid_cascade_not_stopped": short, "grid_cascade_shed": optimistic}
     results = check(list(GOOD.values()) + list(BAD.values()))

@@ -1,1 +1,1 @@
-{"kind": "mooring-wind", "coefficient": {"num": 9, "den": 10}, "density": {"num": 49, "den": 40}, "area": {"num": 3000, "den": 1}, "wind": {"num": 25, "den": 1}, "capacity": {"num": 1100000, "den": 1}}
+{"kind": "mooring-wind", "coefficient": 0.9, "density": 1.225, "area": 3000, "wind": 25, "capacity": 1100000}

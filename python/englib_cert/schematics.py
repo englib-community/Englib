@@ -20,6 +20,8 @@ import itertools
 import json
 from fractions import Fraction
 
+from ._common import fraction_text
+
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
     "flow_network_certificate",
@@ -34,7 +36,7 @@ __all__ = [
 
 def _rat(x) -> dict:
     x = Fraction(repr(x)) if isinstance(x, float) else Fraction(x)
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 # ---------------------------------------------------------------- flow-network-balance

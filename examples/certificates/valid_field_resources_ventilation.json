@@ -3,47 +3,23 @@
  "events": [
   {
    "name": "fan A",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "fan B",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "grid",
-   "lo": {
-    "num": 1,
-    "den": 20
-   },
-   "hi": {
-    "num": 1,
-    "den": 10
-   }
+   "lo": 0.05,
+   "hi": 0.1
   },
   {
    "name": "generator",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 3,
-    "den": 100
-   }
+   "lo": 0.01,
+   "hi": 0.03
   }
  ],
  "independent": true,
@@ -71,8 +47,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 200
- }
+ "limit": 0.005
 }

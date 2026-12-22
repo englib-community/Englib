@@ -6,72 +6,36 @@
    "name": "R3",
    "quantity": "power",
    "unit": "W",
-   "rating": {
-    "num": 1,
-    "den": 4
-   },
-   "load": {
-    "num": 1,
-    "den": 10
-   },
-   "factor": {
-    "num": 1,
-    "den": 2
-   },
+   "rating": 0.25,
+   "load": 0.1,
+   "factor": 0.5,
    "status": "active"
   },
   {
    "name": "R3",
    "quantity": "voltage",
    "unit": "V",
-   "rating": {
-    "num": 200,
-    "den": 1
-   },
-   "load": {
-    "num": 12,
-    "den": 1
-   },
-   "factor": {
-    "num": 4,
-    "den": 5
-   },
+   "rating": 200,
+   "load": 12,
+   "factor": 0.8,
    "status": "active"
   },
   {
    "name": "C12",
    "quantity": "voltage",
    "unit": "V",
-   "rating": {
-    "num": 25,
-    "den": 1
-   },
-   "load": {
-    "num": 12,
-    "den": 1
-   },
-   "factor": {
-    "num": 1,
-    "den": 2
-   },
+   "rating": 25,
+   "load": 12,
+   "factor": 0.5,
    "status": "active"
   },
   {
    "name": "D1",
    "quantity": "current",
    "unit": "A",
-   "rating": {
-    "num": 1,
-    "den": 1
-   },
-   "load": {
-    "num": 7,
-    "den": 20
-   },
-   "factor": {
-    "num": 1,
-    "den": 2
-   },
+   "rating": 1,
+   "load": 0.35,
+   "factor": 0.5,
    "status": "nrnd"
   }
  ]

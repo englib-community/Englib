@@ -1,28 +1,13 @@
 {
  "kind": "grid-convergence",
  "rule": "oberkampf-roy-2010-table-8.1",
- "refinementRatio": {
-  "num": 2,
-  "den": 1
- },
+ "refinementRatio": 2,
  "formalOrder": 2,
  "solutions": [
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 11,
-   "den": 10
-  },
-  {
-   "num": 19,
-   "den": 20
-  }
+  1,
+  1.1,
+  0.95
  ],
- "uncertainty": {
-  "num": 1,
-  "den": 1
- },
+ "uncertainty": 1,
  "quantity": "y(1)"
 }

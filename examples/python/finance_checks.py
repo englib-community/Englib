@@ -41,13 +41,13 @@ def main() -> int:
     good = {"bond": bond, "bank": bank, "endowment": fund}
     bad = {}
     c = copy.deepcopy(bond)
-    c["yield"] = {"num": 7, "den": 100}
+    c["yield"] = 0.07
     bad["bond_7_percent"] = c
     c = copy.deepcopy(bank)
-    c["capital"] = {"num": 20, "den": 1}
+    c["capital"] = 20
     bad["bank_low_capital"] = c
     c = copy.deepcopy(fund)
-    c["spending"] = {"num": 5, "den": 100}
+    c["spending"] = 0.05
     bad["endowment_5_percent"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

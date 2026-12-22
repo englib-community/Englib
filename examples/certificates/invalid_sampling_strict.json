@@ -2,20 +2,8 @@
  "kind": "sampling",
  "size": 80,
  "allowed": 0,
- "good": {
-  "num": 1,
-  "den": 100
- },
- "refuse": {
-  "num": 1,
-  "den": 20
- },
- "bad": {
-  "num": 7,
-  "den": 100
- },
- "miss": {
-  "num": 1,
-  "den": 10
- }
+ "good": 0.01,
+ "refuse": 0.05,
+ "bad": 0.07,
+ "miss": 0.1
 }

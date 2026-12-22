@@ -21,7 +21,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, plate_error_certificate, plate_fem
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, plate_error_certificate, plate_fem
 
 A = 50                    # conductivity of steel, W/(m K)
 LX, LY = F(4, 10), F(3, 10)               # plate size, m
@@ -45,7 +45,7 @@ GOOD = {"plate_error_heat": plate_error_certificate(a=A, f=LOAD, x=X, y=Y, U=U),
             a=A, f=LOAD2, x=X, y=Y, U=U2, g=[[20]], insulated=["left"])}
 # A claim ten times too small is refused.
 _bad = plate_error_certificate(a=A, f=LOAD, x=X, y=Y, U=U)
-_bad["tol"] = {"num": _bad["tol"]["num"], "den": _bad["tol"]["den"] * 10}
+_bad["tol"] = fraction_text(read_fraction(_bad["tol"]) / 10)
 # Claiming that the right edge is insulated too: heat does flow across it, so this is refused.
 _bad2 = dict(GOOD["plate_error_heat_insulated"], insulated=["left", "right"])
 BAD = {"plate_error_heat_too_small": _bad, "plate_error_heat_wrong_edge": _bad2}
@@ -92,7 +92,7 @@ def true_error() -> float:
 
 def main() -> int:
     t = GOOD["plate_error_heat"]["tol"]
-    tol = t["num"] / t["den"]
+    tol = float(read_fraction(t))
     print(f"hottest point (finite elements): {max(max(r) for r in U):.3f} K above the edges")
     print(f"proved bound on the error, energy norm: {tol:.4f} "
           f"({100 * tol / energy_norm():.1f} % of the solution's own energy norm)")

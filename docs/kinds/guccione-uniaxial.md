@@ -21,11 +21,11 @@ tolerance.
 
 ```json
 { "kind": "guccione-uniaxial",
-  "material": {"C": {"num": 2, "den": 1}, "bf": {"num": 8, "den": 1},
-               "bt": {"num": 2, "den": 1}, "bfs": {"num": 4, "den": 1}},
-  "activeTension": {"num": 60, "den": 1},
-  "tolerance": {"num": 1, "den": 1000},
-  "points": [ { "stretch": {"num": 11, "den": 10}, "nominalStress": {...} } ] }
+  "material": {"C": 2, "bf": 8,
+               "bt": 2, "bfs": 4},
+  "activeTension": 60,
+  "tolerance": 0.001,
+  "points": [ { "stretch": 1.1, "nominalStress": {...} } ] }
 ```
 
 It is the first test of a mechanics code: a homogeneous problem that any mesh should solve up

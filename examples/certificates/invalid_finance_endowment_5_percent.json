@@ -1,1 +1,1 @@
-{"kind": "endowment-spending", "growth": {"num": 1, "den": 20}, "spending": {"num": 5, "den": 100}}
+{"kind": "endowment-spending", "growth": 0.05, "spending": 0.05}

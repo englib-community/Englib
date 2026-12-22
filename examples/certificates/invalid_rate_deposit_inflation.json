@@ -1,1 +1,1 @@
-{"kind": "real-rate", "nominal": {"num": 1, "den": 20}, "inflation": {"num": 3, "den": 100}, "minReal": {"num": 29, "den": 1000}}
+{"kind": "real-rate", "nominal": 0.05, "inflation": 0.03, "minReal": 0.029}

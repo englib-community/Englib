@@ -7,10 +7,7 @@
     "op": "sub",
     "args": [
      {
-      "const": {
-       "num": 201,
-       "den": 20
-      }
+      "const": 10.05
      },
      {
       "input": 0
@@ -21,10 +18,7 @@
     "op": "mul",
     "args": [
      {
-      "const": {
-       "num": 3,
-       "den": 1
-      }
+      "const": 3
      },
      {
       "input": 1
@@ -36,29 +30,14 @@
  "inputs": [
   {
    "name": "mean",
-   "lo": {
-    "num": 10,
-    "den": 1
-   },
-   "hi": {
-    "num": 1001,
-    "den": 100
-   }
+   "lo": 10,
+   "hi": 10.01
   },
   {
    "name": "spread",
-   "lo": {
-    "num": 1,
-    "den": 125
-   },
-   "hi": {
-    "num": 9,
-    "den": 1000
-   }
+   "lo": 0.008,
+   "hi": 0.009
   }
  ],
- "low": {
-  "num": 133,
-  "den": 100
- }
+ "low": 1.33
 }

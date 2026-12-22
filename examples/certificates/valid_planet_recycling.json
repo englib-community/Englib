@@ -1,1 +1,1 @@
-{"kind": "recycling-cap", "virgin": {"num": 100, "den": 1}, "recovered": {"num": 3, "den": 5}, "maxTotal": {"num": 250, "den": 1}}
+{"kind": "recycling-cap", "virgin": 100, "recovered": 0.6, "maxTotal": 250}

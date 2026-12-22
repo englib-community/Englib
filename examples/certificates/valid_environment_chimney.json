@@ -1,1 +1,1 @@
-{"kind": "plume-ground", "emission": {"num": 100, "den": 1}, "wind": {"num": 5, "den": 1}, "spreadY": {"num": 80, "den": 1}, "spreadZ": {"num": 40, "den": 1}, "height": {"num": 100, "den": 1}, "limit": {"num": 1, "den": 10000}}
+{"kind": "plume-ground", "emission": 100, "wind": 5, "spreadY": 80, "spreadZ": 40, "height": 100, "limit": 0.0001}

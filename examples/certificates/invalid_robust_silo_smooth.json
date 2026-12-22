@@ -21,10 +21,7 @@
       "op": "mul",
       "args": [
        {
-        "const": {
-         "num": 4,
-         "den": 1
-        }
+        "const": 4
        },
        {
         "input": 2
@@ -41,51 +38,24 @@
  "inputs": [
   {
    "name": "density",
-   "lo": {
-    "num": 8,
-    "den": 1
-   },
-   "hi": {
-    "num": 9,
-    "den": 1
-   }
+   "lo": 8,
+   "hi": 9
   },
   {
    "name": "diameter",
-   "lo": {
-    "num": 6,
-    "den": 1
-   },
-   "hi": {
-    "num": 6,
-    "den": 1
-   }
+   "lo": 6,
+   "hi": 6
   },
   {
    "name": "friction",
-   "lo": {
-    "num": 1,
-    "den": 5
-   },
-   "hi": {
-    "num": 9,
-    "den": 20
-   }
+   "lo": 0.2,
+   "hi": 0.45
   },
   {
    "name": "ratio",
-   "lo": {
-    "num": 9,
-    "den": 20
-   },
-   "hi": {
-    "num": 11,
-    "den": 20
-   }
+   "lo": 0.45,
+   "hi": 0.55
   }
  ],
- "high": {
-  "num": 90,
-  "den": 1
- }
+ "high": 90
 }

@@ -1,1 +1,1 @@
-{"kind": "carrier-density", "doping": {"num": 10000000000000000, "den": 1}, "intrinsic": {"num": 10000000000, "den": 1}, "minElectrons": {"num": 10000000000000000, "den": 1}}
+{"kind": "carrier-density", "doping": 10000000000000000, "intrinsic": 10000000000, "minElectrons": 10000000000000000}

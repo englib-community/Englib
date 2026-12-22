@@ -18,10 +18,7 @@
     "op": "mul",
     "args": [
      {
-      "const": {
-       "num": 1000,
-       "den": 1
-      }
+      "const": 1000
      },
      {
       "input": 2
@@ -33,44 +30,20 @@
  "inputs": [
   {
    "name": "flow",
-   "lo": {
-    "num": 900,
-    "den": 1
-   },
-   "hi": {
-    "num": 1100,
-    "den": 1
-   }
+   "lo": 900,
+   "hi": 1100
   },
   {
    "name": "BOD",
-   "lo": {
-    "num": 200,
-    "den": 1
-   },
-   "hi": {
-    "num": 250,
-    "den": 1
-   }
+   "lo": 200,
+   "hi": 250
   },
   {
    "name": "biomass",
-   "lo": {
-    "num": 2500,
-    "den": 1
-   },
-   "hi": {
-    "num": 3000,
-    "den": 1
-   }
+   "lo": 2500,
+   "hi": 3000
   }
  ],
- "low": {
-  "num": 1,
-  "den": 20
- },
- "high": {
-  "num": 1,
-  "den": 2
- }
+ "low": 0.05,
+ "high": 0.5
 }

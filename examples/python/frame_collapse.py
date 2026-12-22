@@ -37,7 +37,7 @@ def main() -> int:
     good = frame_collapse_certificate(COORDS, MEMBERS, LOADS, SUPPORTS, 1.5, solution=sol)
     high = frame_collapse_certificate(COORDS, MEMBERS, LOADS, SUPPORTS, 3, solution=sol)
     moved = copy.deepcopy(good)
-    moved["motion"][0][0] = {"num": 1, "den": 100}  # the base slides
+    moved["motion"][0][0] = 0.01  # the base slides
     GOOD = {"frame_collapse_portal": good}
     BAD = {"frame_collapse_required": high, "frame_collapse_support": moved}
     results = check(list(GOOD.values()) + list(BAD.values()))

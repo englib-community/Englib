@@ -43,13 +43,13 @@ def main() -> int:
     good = {"trim": trim, "hull": hull, "voyage": voyage}
     bad = {}
     c = copy.deepcopy(trim)
-    c["maxChange"] = {"num": 25, "den": 1}
+    c["maxChange"] = 25
     bad["trim_tight"] = c
     c = copy.deepcopy(hull)
-    c["sectionModulus"] = {"num": 16, "den": 1}
+    c["sectionModulus"] = 16
     bad["hull_small_section"] = c
     c = copy.deepcopy(voyage)
-    c["speed"] = {"num": 15, "den": 1}
+    c["speed"] = 15
     bad["voyage_15_knots"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

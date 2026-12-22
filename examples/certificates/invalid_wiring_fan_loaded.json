@@ -1,1 +1,1 @@
-{"kind": "dc-motor-speed", "voltage": {"num": 24, "den": 1}, "resistance": {"num": 1, "den": 2}, "constant": {"num": 1, "den": 20}, "torque": {"num": 1, "den": 2}, "minSpeed": {"num": 400, "den": 1}}
+{"kind": "dc-motor-speed", "voltage": 24, "resistance": 0.5, "constant": 0.05, "torque": 0.5, "minSpeed": 400}

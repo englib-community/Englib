@@ -31,7 +31,7 @@ def main() -> int:
     good = {"rotor": rotor}
     bad = {}
     c = copy.deepcopy(rotor)
-    c["power"] = {"num": 3500000, "den": 1}
+    c["power"] = 3500000
     bad["rotor_overrated"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

@@ -1,1 +1,1 @@
-{"kind": "box-model", "background": {"num": 20, "den": 1}, "flux": {"num": 1, "den": 2}, "length": {"num": 10000, "den": 1}, "wind": {"num": 3, "den": 1}, "mixingHeight": {"num": 200, "den": 1}, "maxConcentration": {"num": 25, "den": 1}}
+{"kind": "box-model", "background": 20, "flux": 0.5, "length": 10000, "wind": 3, "mixingHeight": 200, "maxConcentration": 25}

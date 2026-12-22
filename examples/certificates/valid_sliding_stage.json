@@ -1,39 +1,12 @@
 {
  "kind": "sliding-mode",
- "F": {
-  "num": 2,
-  "den": 1
- },
- "eta": {
-  "num": 1,
-  "den": 2
- },
- "k": {
-  "num": 5,
-  "den": 2
- },
- "phi": {
-  "num": 1,
-  "den": 10
- },
- "lambda": {
-  "num": 20,
-  "den": 1
- },
- "s0": {
-  "num": 1,
-  "den": 1
- },
- "e0": {
-  "num": 1,
-  "den": 20
- },
- "reach": {
-  "num": 9,
-  "den": 5
- },
- "peak": {
-  "num": 1,
-  "den": 20
- }
+ "F": 2,
+ "eta": 0.5,
+ "k": 2.5,
+ "phi": 0.1,
+ "lambda": 20,
+ "s0": 1,
+ "e0": 0.05,
+ "reach": 1.8,
+ "peak": 0.05
 }

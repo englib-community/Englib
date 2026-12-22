@@ -5,22 +5,33 @@
   "description": "Referenced as common.schema.json#/$defs/<name>. Not a certificate kind.",
   "$defs": {
     "rat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer"
+      "description": "An exact fraction: a JSON number read exactly as written (0.1 is 1/10), a string \"n/d\" or \"n\", or an object {num, den} (den >= 1).",
+      "anyOf": [
+        {
+          "type": "number"
         },
-        "den": {
-          "type": "integer",
-          "minimum": 1
+        {
+          "type": "string",
+          "pattern": "^-?[0-9]+(/[0-9]*[1-9][0-9]*)?$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "num",
+            "den"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "num": {
+              "type": "integer"
+            },
+            "den": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
         }
-      },
-      "description": "An exact fraction num/den (den >= 1)."
+      ]
     },
     "vector": {
       "type": "array",

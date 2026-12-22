@@ -22,40 +22,19 @@
  "inputs": [
   {
    "name": "kLa",
-   "lo": {
-    "num": 3,
-    "den": 100
-   },
-   "hi": {
-    "num": 3,
-    "den": 50
-   }
+   "lo": 0.03,
+   "hi": 0.06
   },
   {
    "name": "saturation",
-   "lo": {
-    "num": 7,
-    "den": 1
-   },
-   "hi": {
-    "num": 15,
-    "den": 2
-   }
+   "lo": 7,
+   "hi": 7.5
   },
   {
    "name": "set point",
-   "lo": {
-    "num": 9,
-    "den": 5
-   },
-   "hi": {
-    "num": 11,
-    "den": 5
-   }
+   "lo": 1.8,
+   "hi": 2.2
   }
  ],
- "low": {
-  "num": 1,
-  "den": 5
- }
+ "low": 0.2
 }

@@ -45,13 +45,13 @@ def main() -> int:
     good = {"range": rng, "transfer": transfer, "heating": heating}
     bad = {}
     c = copy.deepcopy(rng)
-    c["minRange"] = {"num": 6000000, "den": 1}
+    c["minRange"] = 6000000
     bad["range_too_far"] = c
     c = copy.deepcopy(transfer)
-    c["budget"] = {"num": 3800, "den": 1}
+    c["budget"] = 3800
     bad["transfer_short_budget"] = c
     c = copy.deepcopy(heating)
-    c["mach"] = {"num": 3, "den": 1}
+    c["mach"] = 3
     bad["heating_mach3"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

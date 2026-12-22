@@ -10,10 +10,7 @@
       "op": "add",
       "args": [
        {
-        "const": {
-         "num": -1000,
-         "den": 1
-        }
+        "const": -1000
        },
        {
         "op": "div",
@@ -25,10 +22,7 @@
           "op": "add",
           "args": [
            {
-            "const": {
-             "num": 1,
-             "den": 1
-            }
+            "const": 1
            },
            {
             "input": 0
@@ -52,10 +46,7 @@
           "op": "add",
           "args": [
            {
-            "const": {
-             "num": 1,
-             "den": 1
-            }
+            "const": 1
            },
            {
             "input": 0
@@ -82,10 +73,7 @@
         "op": "add",
         "args": [
          {
-          "const": {
-           "num": 1,
-           "den": 1
-          }
+          "const": 1
          },
          {
           "input": 0
@@ -102,29 +90,14 @@
  "inputs": [
   {
    "name": "rate",
-   "lo": {
-    "num": 1,
-    "den": 20
-   },
-   "hi": {
-    "num": 2,
-    "den": 25
-   }
+   "lo": 0.05,
+   "hi": 0.08
   },
   {
    "name": "cash",
-   "lo": {
-    "num": 380,
-    "den": 1
-   },
-   "hi": {
-    "num": 450,
-    "den": 1
-   }
+   "lo": 380,
+   "hi": 450
   }
  ],
- "low": {
-  "num": 0,
-  "den": 1
- }
+ "low": 0
 }

@@ -42,7 +42,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, ct_passivity_certificate, passivity_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, ct_passivity_certificate, passivity_certificate
 
 MASS, SPRING, DAMPER = F(1), F(4), F(1, 5)  # kg, N/m, N·s/m
 GROUND_SPRING = F(1)                          # N/m, holds the first mass of the two-mass chain
@@ -85,7 +85,7 @@ def exact_input_excess() -> F:
 
 
 def rat(x: F) -> dict:
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def main() -> int:
@@ -95,7 +95,7 @@ def main() -> int:
     good["ct_two_mass"] = ct_passivity_certificate(*two_mass(sensor=1), P=two_mass_energy())
     nu = exact_input_excess() * CLAIM
     good["digital_damper"] = passivity_certificate(*digital_damper(), nu=nu)
-    P = [[F(x["num"], x["den"]) for x in row] for row in good["ct_mechanism"]["P"]]
+    P = [[read_fraction(x) for x in row] for row in good["ct_mechanism"]["P"]]
     print(f"mechanism: storage V = {P[0][0]} q² + {P[1][1]} v² (the physical energy k q² + "
           f"m v², counted twice); output excess rho = {2 * DAMPER} = 2c")
     print(f"digital damper: input excess nu = {nu} = {float(nu):.4f} certified "

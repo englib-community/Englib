@@ -1,1 +1,1 @@
-{"kind": "confinement-energy", "mass": {"num": 61037, "den": 1000000000000000000000000000000000000}, "width": {"num": 1, "den": 200000000}, "level": 1, "maxEnergy": {"num": 1, "den": 25000000000000000000}}
+{"kind": "confinement-energy", "mass": 6.1037e-32, "width": 5e-09, "level": 1, "maxEnergy": 4e-20}

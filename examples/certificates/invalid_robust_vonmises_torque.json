@@ -19,10 +19,7 @@
       "op": "mul",
       "args": [
        {
-        "const": {
-         "num": 3,
-         "den": 1
-        }
+        "const": 3
        },
        {
         "op": "pow",
@@ -42,29 +39,14 @@
  "inputs": [
   {
    "name": "bending",
-   "lo": {
-    "num": 120,
-    "den": 1
-   },
-   "hi": {
-    "num": 150,
-    "den": 1
-   }
+   "lo": 120,
+   "hi": 150
   },
   {
    "name": "shear",
-   "lo": {
-    "num": 40,
-    "den": 1
-   },
-   "hi": {
-    "num": 120,
-    "den": 1
-   }
+   "lo": 40,
+   "hi": 120
   }
  ],
- "high": {
-  "num": 235,
-  "den": 1
- }
+ "high": 235
 }

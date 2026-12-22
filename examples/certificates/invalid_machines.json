@@ -7,30 +7,18 @@
     {
      "property": "length",
      "unit": "mm",
-     "max": {
-      "num": 3000,
-      "den": 1
-     }
+     "max": 3000
     },
     {
      "property": "thickness",
      "unit": "mm",
-     "min": {
-      "num": 1,
-      "den": 2
-     },
-     "max": {
-      "num": 6,
-      "den": 1
-     }
+     "min": 0.5,
+     "max": 6
     },
     {
      "property": "inside bend radius",
      "unit": "mm",
-     "min": {
-      "num": 2,
-      "den": 1
-     }
+     "min": 2
     }
    ]
   },
@@ -40,30 +28,18 @@
     {
      "property": "length",
      "unit": "mm",
-     "max": {
-      "num": 4000,
-      "den": 1
-     }
+     "max": 4000
     },
     {
      "property": "thickness",
      "unit": "mm",
-     "min": {
-      "num": 1,
-      "den": 1
-     },
-     "max": {
-      "num": 10,
-      "den": 1
-     }
+     "min": 1,
+     "max": 10
     },
     {
      "property": "inside bend radius",
      "unit": "mm",
-     "min": {
-      "num": 3,
-      "den": 1
-     }
+     "min": 3
     }
    ]
   },
@@ -73,26 +49,17 @@
     {
      "property": "diameter",
      "unit": "mm",
-     "max": {
-      "num": 400,
-      "den": 1
-     }
+     "max": 400
     },
     {
      "property": "length",
      "unit": "mm",
-     "max": {
-      "num": 1000,
-      "den": 1
-     }
+     "max": 1000
     },
     {
      "property": "tolerance grade",
      "unit": "IT",
-     "min": {
-      "num": 7,
-      "den": 1
-     }
+     "min": 7
     }
    ]
   }
@@ -104,24 +71,15 @@
    "needs": [
     {
      "property": "length",
-     "value": {
-      "num": 3500,
-      "den": 1
-     }
+     "value": 3500
     },
     {
      "property": "thickness",
-     "value": {
-      "num": 4,
-      "den": 1
-     }
+     "value": 4
     },
     {
      "property": "inside bend radius",
-     "value": {
-      "num": 4,
-      "den": 1
-     }
+     "value": 4
     }
    ]
   },
@@ -131,24 +89,15 @@
    "needs": [
     {
      "property": "diameter",
-     "value": {
-      "num": 60,
-      "den": 1
-     }
+     "value": 60
     },
     {
      "property": "length",
-     "value": {
-      "num": 800,
-      "den": 1
-     }
+     "value": 800
     },
     {
      "property": "tolerance grade",
-     "value": {
-      "num": 7,
-      "den": 1
-     }
+     "value": 7
     }
    ]
   }

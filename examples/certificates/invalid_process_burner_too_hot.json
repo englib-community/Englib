@@ -1,1 +1,1 @@
-{"kind": "flame-temperature", "fuel": "CH4", "airRatio": {"num": 6, "den": 5}, "nitrogenPerOxygen": {"num": 94, "den": 25}, "inletTemperature": {"num": 5963, "den": 20}, "low": {"num": 2200, "den": 1}, "high": {"num": 2400, "den": 1}}
+{"kind": "flame-temperature", "fuel": "CH4", "airRatio": 1.2, "nitrogenPerOxygen": 3.76, "inletTemperature": 298.15, "low": 2200, "high": 2400}

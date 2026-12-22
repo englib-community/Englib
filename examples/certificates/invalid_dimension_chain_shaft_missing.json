@@ -14,52 +14,25 @@
    "id": "d1",
    "from": "left end",
    "to": "bearing shoulder",
-   "nominal": {
-    "num": 30,
-    "den": 1
-   },
-   "lower": {
-    "num": -1,
-    "den": 10
-   },
-   "upper": {
-    "num": 1,
-    "den": 10
-   }
+   "nominal": 30,
+   "lower": -0.1,
+   "upper": 0.1
   },
   {
    "id": "d2",
    "from": "bearing shoulder",
    "to": "gear shoulder",
-   "nominal": {
-    "num": 50,
-    "den": 1
-   },
-   "lower": {
-    "num": -1,
-    "den": 10
-   },
-   "upper": {
-    "num": 1,
-    "den": 10
-   }
+   "nominal": 50,
+   "lower": -0.1,
+   "upper": 0.1
   },
   {
    "id": "d3",
    "from": "bearing shoulder",
    "to": "circlip groove",
-   "nominal": {
-    "num": 75,
-    "den": 1
-   },
-   "lower": {
-    "num": -1,
-    "den": 20
-   },
-   "upper": {
-    "num": 1,
-    "den": 20
-   }
+   "nominal": 75,
+   "lower": -0.05,
+   "upper": 0.05
   }
  ],
  "requirements": [
@@ -67,14 +40,8 @@
    "id": "fit",
    "from": "bearing shoulder",
    "to": "circlip groove",
-   "min": {
-    "num": 749,
-    "den": 10
-   },
-   "max": {
-    "num": 376,
-    "den": 5
-   }
+   "min": 74.9,
+   "max": 75.2
   }
  ]
 }

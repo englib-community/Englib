@@ -10,10 +10,10 @@
 //!
 //! `json!` writes JSON as in a JSON file: objects (keys kept in order), arrays, strings,
 //! integers, `true`, `false`, `null`, and calls such as `q!(1, 3)` or `f(x)`. Any other Rust
-//! expression goes in parentheses, such as `(-5)` or `(name.clone())`. Quantities are exact
-//! fractions: `q!(n, d)` is n/d in lowest terms, written `{"num": n, "den": d}`, and `q!(n)` is
-//! n/1; a plain integer stays an integer (a count, an index). There is no conversion from
-//! `f64`: round to fractions yourself, the checker never sees a float.
+//! expression goes in parentheses, such as `(-5)` or `(name.clone())`. Numbers are read exactly
+//! by the checker: an integer as it is, an `f64` as the shortest decimal that gives it back
+//! (`0.1` is written `0.1` and read as exactly 1/10), and `q!(n, d)` as the exact fraction n/d
+//! in lowest terms, written `"n/d"` (or `n` when d is 1). Infinities and NaN are refused.
 //!
 //! `check` writes the certificates to a temporary folder and runs the checker with `--json`:
 //! the container image given, else the one in `ENGLIB_IMAGE`, run with docker (or the program
@@ -30,13 +30,14 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::process::Command;
 
-/// A JSON value. Numbers are integers or exact fractions, never floats.
+/// A JSON value. Numbers are integers, exact fractions or finite `f64` (each read exactly).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Json {
     Null,
     Bool(bool),
     Int(i128),
     Frac(i128, i128),
+    Float(f64),
     Str(String),
     Array(Vec<Json>),
     Object(Vec<(String, Json)>),
@@ -62,6 +63,7 @@ pub fn frac(n: impl Into<i128>, d: impl Into<i128>) -> Json {
 }
 
 /// `q!(n)` is the fraction n/1, `q!(n, d)` is n/d.
+#[allow(unused_macros)]
 macro_rules! q {
     ($n:expr) => { $crate::englib::frac($n, 1) };
     ($n:expr, $d:expr) => { $crate::englib::frac($n, $d) };
@@ -116,6 +118,13 @@ macro_rules! from_int {
     ($($t:ty),*) => { $(impl From<$t> for Json { fn from(n: $t) -> Self { Json::Int(n as i128) } })* };
 }
 from_int!(i8, i16, i32, i64, i128, u8, u16, u32, u64, usize, isize);
+impl From<f64> for Json {
+    /// A finite number (panics on an infinity or NaN, which have no exact value).
+    fn from(x: f64) -> Self {
+        assert!(x.is_finite(), "englib: infinite or NaN numbers have no exact value");
+        Json::Float(x)
+    }
+}
 impl<T: Into<Json>> From<Vec<T>> for Json {
     fn from(v: Vec<T>) -> Self { Json::Array(v.into_iter().map(Into::into).collect()) }
 }
@@ -133,7 +142,10 @@ impl Json {
             Json::Null => out.push_str("null"),
             Json::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
             Json::Int(n) => { let _ = write!(out, "{n}"); }
-            Json::Frac(n, d) => { let _ = write!(out, "{{\"num\":{n},\"den\":{d}}}"); }
+            Json::Frac(n, 1) => { let _ = write!(out, "{n}"); }
+            Json::Frac(n, d) => { let _ = write!(out, "\"{n}/{d}\""); }
+            // `{:?}` is the shortest decimal that gives the same f64 back
+            Json::Float(x) => { let _ = write!(out, "{x:?}"); }
             Json::Str(s) => quote(out, s),
             Json::Array(items) => {
                 out.push('[');

@@ -19,12 +19,12 @@ validity in Englib, a combination of usual values that the training never saw is
 
 ```json
 { "kind": "relu-bounds",
-  "layers": [ { "weights": [[{"num": 1, "den": 1}], [{"num": 1, "den": 1}]],
-                "bias": [{"num": 0, "den": 1}, {"num": -4, "den": 1}] },
-              { "weights": [[{"num": 11, "den": 100}, {"num": -1, "den": 200}]],
-                "bias": [{"num": 1, "den": 5}] } ],
-  "inputLow": [{"num": 0, "den": 1}], "inputHigh": [{"num": 8, "den": 1}], "splits": [8],
-  "outputLow": [{"num": 0, "den": 1}], "outputHigh": [{"num": 11, "den": 10}] }
+  "layers": [ { "weights": [[1], [1]],
+                "bias": [0, -4] },
+              { "weights": [[0.11, -0.005]],
+                "bias": [0.2] } ],
+  "inputLow": [0], "inputHigh": [8], "splits": [8],
+  "outputLow": [0], "outputHigh": [1.1] }
 ```
 
 Weights stored as floating-point numbers are fractions with a power of two below; the Python

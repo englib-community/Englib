@@ -39,7 +39,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, DCGrid, check, dc_power_flow, dc_power_flow_certificate, line_flows
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, DCGrid, check, dc_power_flow, dc_power_flow_certificate, line_flows
 
 # (from, to, reactance x [p.u.], limit [p.u.])
 LINES = [(0, 1, F(281, 10000), F(5)), (0, 3, F(304, 10000), F(4)), (0, 4, F(64, 10000), F(5)),
@@ -83,13 +83,13 @@ def main() -> int:
                                                        generators=gens)
     bad = {"overload_peak": dc_power_flow_certificate(peak)}
     c = copy.deepcopy(certs["five_bus"])
-    c["angles"][2]["num"] += 1
+    c["angles"][2] = fraction_text(read_fraction(c["angles"][2]) + F(1, read_fraction(c["angles"][2]).denominator))
     bad["wrong_angle"] = c
     c = copy.deepcopy(certs["reinforced_n1"])
     c["contingencies"][3]["angles"] = c["contingencies"][2]["angles"]  # another outage's flow
     bad["n1_wrong_contingency"] = c
     c = copy.deepcopy(certs["reinforced_n1"])
-    c["generators"][1]["capacity"] = {"num": 8, "den": 1}   # not enough reserve
+    c["generators"][1]["capacity"] = 8   # not enough reserve
     bad["generator_capacity"] = c
     for name, g in {"five_bus": cases["five_bus"], "overload_peak": peak}.items():
         flows = line_flows(g, dc_power_flow(g))

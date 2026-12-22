@@ -13,10 +13,7 @@
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": 800,
-           "den": 1
-          }
+          "const": 800
          },
          {
           "op": "sin",
@@ -39,32 +36,20 @@
       ]
      },
      {
-      "const": {
-       "num": 196133,
-       "den": 20000
-      }
+      "const": 9.80665
      }
     ]
    },
    {
-    "const": {
-     "num": 30,
-     "den": 1
-    }
+    "const": 30
    }
   ]
  },
  "inputs": [
   {
    "name": "angle rad",
-   "lo": {
-    "num": 1,
-    "den": 5
-   },
-   "hi": {
-    "num": 1,
-    "den": 1
-   }
+   "lo": 0.2,
+   "hi": 1
   }
  ],
  "unknown": 0,

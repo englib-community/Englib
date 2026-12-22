@@ -1,24 +1,9 @@
 {
  "kind": "water",
  "phase": "liquid",
- "pressure": {
-  "num": 3,
-  "den": 1
- },
- "temperature": {
-  "num": 300,
-  "den": 1
- },
- "enthalpy": {
-  "num": 233,
-  "den": 2
- },
- "volume": {
-  "num": 782931,
-  "den": 781250000
- },
- "tolerance": {
-  "num": 1,
-  "den": 1000000
- }
+ "pressure": 3,
+ "temperature": 300,
+ "enthalpy": 116.5,
+ "volume": 0.00100215168,
+ "tolerance": 1e-06
 }

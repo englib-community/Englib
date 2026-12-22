@@ -1,191 +1,62 @@
 {
  "kind": "storage",
- "into": {
-  "num": 9,
-  "den": 10
- },
- "out": {
-  "num": 9,
-  "den": 10
- },
- "start": {
-  "num": 3,
-  "den": 1
- },
- "reserve": {
-  "num": 1,
-  "den": 1
- },
- "capacity": {
-  "num": 10,
-  "den": 1
- },
- "maxCharge": {
-  "num": 4,
-  "den": 1
- },
- "maxDischarge": {
-  "num": 4,
-  "den": 1
- },
- "maxBought": {
-  "num": 1,
-  "den": 1
- },
+ "into": 0.9,
+ "out": 0.9,
+ "start": 3,
+ "reserve": 1,
+ "capacity": 10,
+ "maxCharge": 4,
+ "maxDischarge": 4,
+ "maxBought": 1,
  "hours": [
   {
-   "solar": {
-    "num": 0,
-    "den": 1
-   },
-   "demand": {
-    "num": 2,
-    "den": 1
-   },
-   "bought": {
-    "num": 1,
-    "den": 1
-   },
-   "charge": {
-    "num": 0,
-    "den": 1
-   },
-   "discharge": {
-    "num": 1,
-    "den": 1
-   }
+   "solar": 0,
+   "demand": 2,
+   "bought": 1,
+   "charge": 0,
+   "discharge": 1
   },
   {
-   "solar": {
-    "num": 6,
-    "den": 1
-   },
-   "demand": {
-    "num": 2,
-    "den": 1
-   },
-   "bought": {
-    "num": 0,
-    "den": 1
-   },
-   "charge": {
-    "num": 4,
-    "den": 1
-   },
-   "discharge": {
-    "num": 0,
-    "den": 1
-   }
+   "solar": 6,
+   "demand": 2,
+   "bought": 0,
+   "charge": 4,
+   "discharge": 0
   },
   {
-   "solar": {
-    "num": 8,
-    "den": 1
-   },
-   "demand": {
-    "num": 3,
-    "den": 1
-   },
-   "bought": {
-    "num": 0,
-    "den": 1
-   },
-   "charge": {
-    "num": 4,
-    "den": 1
-   },
-   "discharge": {
-    "num": 0,
-    "den": 1
-   }
+   "solar": 8,
+   "demand": 3,
+   "bought": 0,
+   "charge": 4,
+   "discharge": 0
   },
   {
-   "solar": {
-    "num": 3,
-    "den": 1
-   },
-   "demand": {
-    "num": 3,
-    "den": 1
-   },
-   "bought": {
-    "num": 0,
-    "den": 1
-   },
-   "charge": {
-    "num": 0,
-    "den": 1
-   },
-   "discharge": {
-    "num": 0,
-    "den": 1
-   }
+   "solar": 3,
+   "demand": 3,
+   "bought": 0,
+   "charge": 0,
+   "discharge": 0
   },
   {
-   "solar": {
-    "num": 0,
-    "den": 1
-   },
-   "demand": {
-    "num": 4,
-    "den": 1
-   },
-   "bought": {
-    "num": 0,
-    "den": 1
-   },
-   "charge": {
-    "num": 0,
-    "den": 1
-   },
-   "discharge": {
-    "num": 4,
-    "den": 1
-   }
+   "solar": 0,
+   "demand": 4,
+   "bought": 0,
+   "charge": 0,
+   "discharge": 4
   },
   {
-   "solar": {
-    "num": 0,
-    "den": 1
-   },
-   "demand": {
-    "num": 2,
-    "den": 1
-   },
-   "bought": {
-    "num": 1,
-    "den": 1
-   },
-   "charge": {
-    "num": 0,
-    "den": 1
-   },
-   "discharge": {
-    "num": 1,
-    "den": 1
-   }
+   "solar": 0,
+   "demand": 2,
+   "bought": 1,
+   "charge": 0,
+   "discharge": 1
   },
   {
-   "solar": {
-    "num": 0,
-    "den": 1
-   },
-   "demand": {
-    "num": 1,
-    "den": 1
-   },
-   "bought": {
-    "num": 0,
-    "den": 1
-   },
-   "charge": {
-    "num": 0,
-    "den": 1
-   },
-   "discharge": {
-    "num": 1,
-    "den": 1
-   }
+   "solar": 0,
+   "demand": 1,
+   "bought": 0,
+   "charge": 0,
+   "discharge": 1
   }
  ]
 }

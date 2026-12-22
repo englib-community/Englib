@@ -226,7 +226,11 @@ contains
   function rat_json(r) result(s)
     type(rat), intent(in) :: r
     character(:), allocatable :: s
-    s = '{"num":' // int_json(r%num) // ',"den":' // int_json(r%den) // '}'
+    if (r%den == 1) then          ! an integer as itself, n/d as "n/d"
+      s = int_json(r%num)
+    else
+      s = '"' // int_json(r%num) // '/' // int_json(r%den) // '"'
+    end if
   end function
   function vector_json(v) result(s)
     type(rat), intent(in) :: v(:)
@@ -797,10 +801,16 @@ contains
     integer :: at, end, c
     type(rat) :: g
     at = index(s, '"gamma2":') + 9
-    end = at + index(s(at:), '}') - 1
-    c = index(s(at:end), ',') + at - 1
-    read (s(at + 7:c - 1), *) g%num
-    read (s(c + 7:end - 1), *) g%den
+    if (s(at:at) == '"') then          ! "n/d": end at the closing quote
+      end = at + index(s(at + 1:), '"')
+      c = index(s(at:end), '/') + at - 1
+      read (s(at + 1:c - 1), *) g%num
+      read (s(c + 1:end - 1), *) g%den
+    else                               ! an integer: end at its last digit
+      end = at + scan(s(at:), ',}') - 2
+      read (s(at:end), *) g%num
+      g%den = 1
+    end if
     t = s(:at - 1) // rat_json(g * f) // s(end + 1:)
   end function
 

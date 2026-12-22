@@ -19,10 +19,10 @@ unintended loop, and that no cable or device carries more than its rating.
 ```json
 { "kind": "circuit-topology",
   "nodes": [{"id": "T1", "type": "source"},
-            {"id": "Q1", "type": "device", "rating": {"num": 100, "den": 1}},
-            {"id": "M1", "type": "load", "current": {"num": 30, "den": 1}}],
-  "cables": [{"id": "W1", "from": "T1", "to": "Q1", "rating": {"num": 125, "den": 1}},
-             {"id": "W2", "from": "Q1", "to": "M1", "rating": {"num": 100, "den": 1}}] }
+            {"id": "Q1", "type": "device", "rating": 100},
+            {"id": "M1", "type": "load", "current": 30}],
+  "cables": [{"id": "W1", "from": "T1", "to": "Q1", "rating": 125},
+             {"id": "W2", "from": "Q1", "to": "M1", "rating": 100}] }
 ```
 
 `type` is `source`, `bus`, `device` (a breaker or fuse, with its rated current `rating`) or

@@ -15,7 +15,7 @@ A `modal-combination` certificate gives the peaks of several quantities in each 
 (`"srss"` or `"cqc"`) and, for each quantity, claimed bounds of the combined value:
 
 ```json
-{ "kind": "modal-combination", "rule": "cqc", "damping": {"num": 1, "den": 20},
+{ "kind": "modal-combination", "rule": "cqc", "damping": 0.05,
   "frequencies": [{}, {}],
   "responses": [{"name": "base shear", "peaks": [{}, {}], "upper": {}, "lower": {}}] }
 ```

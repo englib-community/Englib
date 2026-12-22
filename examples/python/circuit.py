@@ -48,7 +48,7 @@ def changed(cert, path, value):
 
 def main() -> int:
     good = {"circuit_bridge": bridge(), "circuit_mains": mains()}
-    zero, one = {"num": 0, "den": 1}, {"num": 1, "den": 1}
+    zero, one = 0, 1
     apart = bridge()
     apart["nodes"].append({"jRe": zero, "jIm": zero, "vRe": zero, "vIm": zero, "limit": one})
     bad = {

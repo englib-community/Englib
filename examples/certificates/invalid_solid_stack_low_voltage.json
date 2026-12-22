@@ -1,1 +1,1 @@
-{"kind": "piezo-stroke", "layers": 100, "coefficient": {"num": 1, "den": 2000000000}, "voltage": {"num": 80, "den": 1}, "minStroke": {"num": 1, "den": 200000}}
+{"kind": "piezo-stroke", "layers": 100, "coefficient": 5e-10, "voltage": 80, "minStroke": 5e-06}

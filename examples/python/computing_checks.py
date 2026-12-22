@@ -39,13 +39,13 @@ def main() -> int:
     good = {"simulation": simulation, "converter": converter, "circuit": circuit}
     bad = {}
     c = copy.deepcopy(simulation)
-    c["parallel"] = {"num": 9, "den": 10}
+    c["parallel"] = 0.9
     bad["simulation_serial"] = c
     c = copy.deepcopy(converter)
-    c["fullScale"] = {"num": 5, "den": 1}
+    c["fullScale"] = 5
     bad["converter_wide"] = c
     c = copy.deepcopy(circuit)
-    c["errorRate"] = {"num": 2, "den": 1000}
+    c["errorRate"] = 0.002
     bad["circuit_noisy"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

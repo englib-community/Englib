@@ -1,19 +1,7 @@
 {
  "kind": "aeration",
- "kla": {
-  "num": 0,
-  "den": 1
- },
- "saturation": {
-  "num": 15,
-  "den": 2
- },
- "uptake": {
-  "num": 400,
-  "den": 1
- },
- "minimum": {
-  "num": 2,
-  "den": 1
- }
+ "kla": 0,
+ "saturation": 7.5,
+ "uptake": 400,
+ "minimum": 2
 }

@@ -25,7 +25,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, monomials, sparse_model_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, monomials, sparse_model_certificate
 
 VARIABLES = ["A", "B"]
 
@@ -47,11 +47,11 @@ def main() -> int:
     good = sparse_model_certificate(VARIABLES, terms, data, rate, F(1, 50))
     print(f"{len(good['excluded'])} excluded sets prove that no model with fewer terms fits")
     tight = sparse_model_certificate(VARIABLES, terms, data, rate, F(1, 50), claim="fits")
-    tight["tolerance"] = {"num": 1, "den": 1000}
+    tight["tolerance"] = 0.001
     missing = copy.deepcopy(good)
     missing["excluded"] = missing["excluded"][1:]
     bent = copy.deepcopy(good)
-    bent["excluded"][0]["weights"][0]["weight"]["num"] += 1
+    bent["excluded"][0]["weights"][0]["weight"] = fraction_text(read_fraction(bent["excluded"][0]["weights"][0]["weight"]) + F(1, read_fraction(bent["excluded"][0]["weights"][0]["weight"]).denominator))
     GOOD = {"sparse_model_rate": good}
     BAD = {"sparse_model_tolerance": tight, "sparse_model_missing_set": missing,
            "sparse_model_weights": bent}

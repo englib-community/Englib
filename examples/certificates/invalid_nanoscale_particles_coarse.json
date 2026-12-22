@@ -1,1 +1,1 @@
-{"kind": "specific-surface", "density": {"num": 3900, "den": 1}, "radius": {"num": 2, "den": 100000000}, "minSurface": {"num": 75000, "den": 1}}
+{"kind": "specific-surface", "density": 3900, "radius": 2e-08, "minSurface": 75000}

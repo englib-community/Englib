@@ -13,12 +13,12 @@ public import Englib.Cert.Basic
 
 ```json
 { "kind": "plate-error",
-  "a": {"num": 50, "den": 1},
-  "f": [[{"num": 200000, "den": 1}]],
+  "a": 50,
+  "f": [[200000]],
   "x": [ ... ], "y": [ ... ],
   "uh": [[ <polynomial>, ... ], ...], "sx": [[ ... ]], "sy": [[ ... ]],
-  "g": [[{"num": 20, "den": 1}]], "insulated": ["left"],
-  "tol": {"num": 3, "den": 1000} }
+  "g": [[20]], "insulated": ["left"],
+  "tol": 0.003 }
 ```
 
 The model is `−a (∂²u/∂x² + ∂²u/∂y²) + c u = f(x, y)` on the rectangle

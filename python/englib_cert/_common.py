@@ -6,12 +6,16 @@ from __future__ import annotations
 
 
 import math
+import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Sequence
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
+    "compact",
+    "fraction_text",
+    "read_fraction",
     "BOX_GROW_DOUBLINGS",
     "BOX_GROW_STEPS",
     "BR_BISECTION_STEPS",
@@ -257,9 +261,57 @@ def gauss_solve(A: Sequence[Sequence[Fraction]], b: Sequence[Fraction]) -> list[
     return [M[i][n] / M[i][i] for i in range(n)]
 
 
-def _rat(x: Fraction | int) -> dict:
+def _rat(x: Fraction | int):
+    """A fraction as certificates write it: its short form (``fraction_text``)."""
+    return fraction_text(x)
+
+
+def read_fraction(v) -> Fraction:
+    """An exact fraction written in any of the three forms a certificate accepts.
+
+    ``{"num": n, "den": d}``, a string ``"n/d"`` or ``"n"``, or a number. A number is taken as
+    the decimal written: ``0.1`` is 1/10 (as the checker reads it), not the binary double
+    nearest to it, so a float is converted through its shortest decimal (``repr``)."""
+    if isinstance(v, dict):
+        return Fraction(v["num"], v["den"])
+    if isinstance(v, bool):
+        raise ValueError(f"not a fraction: {v!r}")
+    if isinstance(v, float):
+        return Fraction(repr(v))
+    if isinstance(v, (int, Fraction)):
+        return Fraction(v)
+    if isinstance(v, str) and re.fullmatch(r"-?[0-9]+(/[0-9]+)?", v):
+        return Fraction(v)
+    raise ValueError(f"not a fraction: {v!r}")
+
+
+def fraction_text(x: Fraction | int):
+    """The short form of a fraction: an integer as an integer, a fraction with a short decimal
+    form as that decimal (``0.55``, ``2e-14``: a float whose ``repr`` is exactly that decimal, so
+    that ``json`` writes it and the checker reads back the same fraction), anything else as the
+    string ``"n/d"`` (``"1/3"``)."""
     x = Fraction(x)
-    return {"num": x.numerator, "den": x.denominator}
+    if x.denominator == 1:
+        return x.numerator
+    d = float(x)
+    if math.isfinite(d) and Fraction(repr(d)) == x:
+        return d
+    return f"{x.numerator}/{x.denominator}"
+
+
+def compact(cert):
+    """A copy of a certificate (or any part of one) with every ``{"num", "den"}`` object written
+    in its short form (``fraction_text``): ``3`` and ``"3/4"`` instead of
+    ``{"num": 3, "den": 1}`` and ``{"num": 3, "den": 4}``. The checker reads both forms alike."""
+    if isinstance(cert, dict):
+        if set(cert) == {"num", "den"} and all(
+                isinstance(cert[k], int) and not isinstance(cert[k], bool) for k in cert) \
+                and cert["den"] > 0:
+            return fraction_text(read_fraction(cert))
+        return {k: compact(v) for k, v in cert.items()}
+    if isinstance(cert, list):
+        return [compact(v) for v in cert]
+    return cert
 
 
 #: Rational lower bound for π² used by the Lean checker (``piSqLower``).
@@ -1708,7 +1760,7 @@ def _ellipsoid_lmi(modes, limits, mu, starts, continuous=False, P0=None):
 
 def ellipsoid_contains(cert: dict, x) -> bool:
     """Whether the state ``x`` lies in the certified ellipsoid ``xᵀPx ≤ 1`` (exact)."""
-    f = lambda r: Fraction(r["num"], r["den"])
+    f = lambda r: read_fraction(r)
     P = [[f(v) for v in row] for row in cert["P"]]
     x = [Fraction(v) for v in x]
     n = len(P)
@@ -2942,7 +2994,7 @@ def plate_goal(cert, weight, digits=12):
     for every exact solution, ``J(u)`` lies in ``[lo, hi]``, with ``J_h ± tol · tol*`` (the two
     energy bounds) rounded outward. Returns a new certificate."""
     def q(r):
-        return Fraction(r["num"], r["den"])
+        return read_fraction(r)
 
     def poly(P):
         return [[q(c) for c in row] for row in P]

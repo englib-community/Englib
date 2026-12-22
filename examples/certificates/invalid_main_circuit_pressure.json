@@ -2,54 +2,18 @@
  "kind": "main-circuit",
  "country": "FR",
  "law": "arrete-1999-11-10-v1",
- "design": {
-  "num": 100,
-  "den": 1
- },
- "allowed": {
-  "num": 100,
-  "den": 1
- },
- "reached2": {
-  "num": 100,
-  "den": 1
- },
- "reached3": {
-  "num": 111,
-  "den": 1
- },
- "reached3Degraded": {
-  "num": 115,
-  "den": 1
- },
- "test": {
-  "num": 120,
-  "den": 1
- },
- "years": {
-  "num": 10,
-  "den": 1
- },
+ "design": 100,
+ "allowed": 100,
+ "reached2": 100,
+ "reached3": 111,
+ "reached3Degraded": 115,
+ "test": 120,
+ "years": 10,
  "flaws": {
-  "tearing2": {
-   "num": 2,
-   "den": 1
-  },
-  "tearing3": {
-   "num": 2,
-   "den": 1
-  },
-  "unstable2": {
-   "num": 2,
-   "den": 1
-  },
-  "unstable3": {
-   "num": 2,
-   "den": 1
-  },
-  "unstable4": {
-   "num": 2,
-   "den": 1
-  }
+  "tearing2": 2,
+  "tearing3": 2,
+  "unstable2": 2,
+  "unstable3": 2,
+  "unstable4": 2
  }
 }

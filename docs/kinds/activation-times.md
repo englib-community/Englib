@@ -29,10 +29,10 @@ between samples:
   with squares, without computing a square root.
 
 ```json
-{ "kind": "activation-times", "threshold": {"num": 0, "den": 1},
-  "tolerance": {"num": 1, "den": 1000000},
-  "traces": [ { "name": "P1", "position": [{"num": 5, "den": 1}], "t": [ ... ], "V": [ ... ],
-                "activation": {...}, "apd": {"fraction": {"num": 9, "den": 10}, "value": {...}} } ],
+{ "kind": "activation-times", "threshold": 0,
+  "tolerance": 0.000001,
+  "traces": [ { "name": "P1", "position": [5], "t": [ ... ], "V": [ ... ],
+                "activation": {...}, "apd": {"fraction": 0.9, "value": {...}} } ],
   "velocities": [ { "from": "P1", "to": "P2", "value": {...}, "tolerance": {...} } ] }
 ```
 

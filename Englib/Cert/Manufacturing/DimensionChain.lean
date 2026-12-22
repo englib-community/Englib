@@ -20,8 +20,8 @@ worst-case stack-up stays within each limit.
 { "kind": "dimension-chain", "unit": "mm", "direction": "x",
   "features": ["left end", "shoulder", "groove", "right end"],
   "dimensions": [{"id": "d1", "from": "left end", "to": "shoulder",
-                  "nominal": {"num": 40, "den": 1}, "lower": {"num": -1, "den": 10},
-                  "upper": {"num": 1, "den": 10}}],
+                  "nominal": 40, "lower": -0.1,
+                  "upper": 0.1}],
   "references": [{"id": "L", "from": "left end", "to": "right end", "nominal": {...}}],
   "requirements": [{"id": "gap", "from": "shoulder", "to": "groove", "min": {...},
                     "max": {...}}] }

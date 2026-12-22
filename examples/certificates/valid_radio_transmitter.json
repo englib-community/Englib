@@ -1,1 +1,1 @@
-{"kind": "eirp-limit", "power": {"num": 10, "den": 1}, "gain": {"num": 15, "den": 1}, "losses": {"num": 2, "den": 1}, "limit": {"num": 25, "den": 1}}
+{"kind": "eirp-limit", "power": 10, "gain": 15, "losses": 2, "limit": 25}

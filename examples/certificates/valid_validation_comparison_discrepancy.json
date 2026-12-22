@@ -1,30 +1,12 @@
 {
  "kind": "validation-comparison",
  "rule": "roache-2017-eq-4",
- "simulation": {
-  "num": 617,
-  "den": 5
- },
- "data": {
-  "num": 104,
-  "den": 1
- },
- "uNum": {
-  "num": 1,
-  "den": 2
- },
- "uInput": {
-  "num": 4,
-  "den": 5
- },
- "uData": {
-  "num": 3,
-  "den": 2
- },
- "maxModelError": {
-  "num": 25,
-  "den": 1
- },
+ "simulation": 123.4,
+ "data": 104,
+ "uNum": 0.5,
+ "uInput": 0.8,
+ "uData": 1.5,
+ "maxModelError": 25,
  "quantity": "wall heat flux",
  "units": "kW/m2"
 }

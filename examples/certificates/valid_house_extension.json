@@ -1,1 +1,1 @@
-{"kind": "cost-index", "cost": {"num": 2000000, "den": 1}, "indexFrom": {"num": 100, "den": 1}, "indexTo": {"num": 112, "den": 1}, "budget": {"num": 2300000, "den": 1}}
+{"kind": "cost-index", "cost": 2000000, "indexFrom": 100, "indexTo": 112, "budget": 2300000}

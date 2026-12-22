@@ -50,13 +50,13 @@ def main() -> int:
     good = {"levelling": levelling, "helmert": helmert, "drone": drone}
     bad = {}
     c = copy.deepcopy(levelling)
-    c["coefficient"] = {"num": 3, "den": 1000}
+    c["coefficient"] = 0.003
     bad["levelling_first_order"] = c
     c = copy.deepcopy(helmert)
-    c["targetX"][2] = {"num": 1098783, "den": 1000}
+    c["targetX"][2] = 1098.783
     bad["helmert_blunder"] = c
     c = copy.deepcopy(drone)
-    c["height"] = {"num": 150, "den": 1}
+    c["height"] = 150
     bad["drone_150m"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

@@ -1,1 +1,1 @@
-{"kind": "hover-cushion", "weight": {"num": 40000, "den": 1}, "area": {"num": 15, "den": 1}, "maxPressure": {"num": 2500, "den": 1}}
+{"kind": "hover-cushion", "weight": 40000, "area": 15, "maxPressure": 2500}

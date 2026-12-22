@@ -31,7 +31,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, plate_error_certificate, plate_fem, plate_goal,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, check, plate_error_certificate, plate_fem, plate_goal,
                          _p2_add, _p2_dx, _p2_dy, _p2_eval, _p2_intrect, _p2_outer, _p2_scale,
                          _cell_points)
 
@@ -87,14 +87,14 @@ TRUE_AVERAGE = sum(_p2_intrect(exact(i), X[i], X[i + 1], Y[j], Y[j + 1])
 
 # The reflector given the fuel's absorption: the flux no longer balances the source. Refused.
 _bad = dict(GOOD["plate_error_reflector"])
-_bad["cCells"] = [[{"num": 3, "den": 100}] * M for _ in range(N)]
+_bad["cCells"] = [[0.03] * M for _ in range(N)]
 # Claiming a range ten times narrower than the proof gives: refused.
 _narrow = json.loads(json.dumps(GOOD["plate_error_reflector_average"]))
 _g = _narrow["goal"]
-_lo, _hi = F(_g["lo"]["num"], _g["lo"]["den"]), F(_g["hi"]["num"], _g["hi"]["den"])
+_lo, _hi = read_fraction(_g["lo"]), read_fraction(_g["hi"])
 _mid, _half = (_lo + _hi) / 2, (_hi - _lo) / 20
-_g["lo"] = {"num": (_mid - _half).numerator, "den": (_mid - _half).denominator}
-_g["hi"] = {"num": (_mid + _half).numerator, "den": (_mid + _half).denominator}
+_g["lo"] = fraction_text((_mid - _half))
+_g["hi"] = fraction_text((_mid + _half))
 BAD = {"plate_error_reflector_wrong_absorption": _bad,
        "plate_error_reflector_average_narrow": _narrow}
 
@@ -123,14 +123,14 @@ def true_error() -> float:
 
 def main() -> int:
     t = GOOD["plate_error_reflector"]["tol"]
-    tol = t["num"] / t["den"]
+    tol = float(read_fraction(t))
     exact_centre = float(C * 3600 * 3600)
     print(f"flux at the centre (finite elements): {U[0][0]:.4e} n/cm²/s "
           f"(exact {exact_centre:.4e})")
     print(f"proved bound on the error, energy norm: {tol:.4e}")
     print(f"true error (known exact flux):          {true_error():.4e}")
     g = GOOD["plate_error_reflector_average"]["goal"]
-    lo, hi = g["lo"]["num"] / g["lo"]["den"], g["hi"]["num"] / g["hi"]["den"]
+    lo, hi = float(read_fraction(g["lo"])), float(read_fraction(g["hi"]))
     print(f"average flux in the fuel, proved range: [{lo:.5e}, {hi:.5e}]")
     print(f"average flux in the fuel, exact:         {float(TRUE_AVERAGE):.5e}\n")
     results = check(list(GOOD.values()) + list(BAD.values()))

@@ -3,36 +3,18 @@
  "events": [
   {
    "name": "main drive",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "emergency lowering",
-   "lo": {
-    "num": 1,
-    "den": 1000
-   },
-   "hi": {
-    "num": 1,
-    "den": 200
-   }
+   "lo": 0.001,
+   "hi": 0.005
   },
   {
    "name": "door controller",
-   "lo": {
-    "num": 1,
-    "den": 10000
-   },
-   "hi": {
-    "num": 1,
-    "den": 2000
-   }
+   "lo": 0.0001,
+   "hi": 0.0005
   }
  ],
  "independent": true,
@@ -53,8 +35,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 1000
- }
+ "limit": 0.001
 }

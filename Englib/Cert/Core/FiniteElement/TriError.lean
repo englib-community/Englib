@@ -16,13 +16,13 @@ public import Std.Data.HashMap
 
 ```json
 { "kind": "tri-error",
-  "nodes": [[{"num": 0, "den": 1}, {"num": 0, "den": 1}], ...],
+  "nodes": [[0, 0], ...],
   "triangles": [[0, 1, 2], ...],
-  "a": {"num": 1, "den": 1},
-  "f": [[{"num": 1, "den": 1}]],
+  "a": 1,
+  "f": [[1]],
   "uh": [ <polynomial>, ... ], "sx": [ ... ], "sy": [ ... ],
   "fixed": [[0, 0], ...], "insulated": [[3, 2], ...],
-  "tol": {"num": 3, "den": 1000} }
+  "tol": 0.003 }
 ```
 
 The model is `−div (a ∇u) + c u = f(x, y)` on a region made of triangles: steady heat in a

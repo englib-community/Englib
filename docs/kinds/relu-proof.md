@@ -45,11 +45,11 @@ compute them in floating point; only their quality depends on it.
 { "kind": "relu-proof",
   "layers": [ { "weights": [[...], ...], "bias": [...] }, ... ],
   "inputLow": [...], "inputHigh": [...],
-  "objective": [{"num": 1, "den": 1}], "bound": {"num": 1, "den": 50},
-  "nodes": [ {"lemma": [1, 3], "atMost": {"num": 7, "den": 10}, "proof": [...]},
+  "objective": [1], "bound": 0.02,
+  "nodes": [ {"lemma": [1, 3], "atMost": 0.7, "proof": [...]},
              {"split": [0, 5]},
-             {"leaf": [{"fact": [0, 0, 0], "m": {"num": 3, "den": 7}}, ...]},
-             {"split": [0, 0], "var": "x", "value": {"num": 1, "den": 2}},
+             {"leaf": [{"fact": [0, 0, 0], "m": "3/7"}, ...]},
+             {"split": [0, 0], "var": "x", "value": 0.5},
              {"leaf": [...]},
              {"leaf": [...]} ] }
 ```

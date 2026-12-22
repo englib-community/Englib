@@ -29,10 +29,7 @@
       "op": "div",
       "args": [
        {
-        "const": {
-         "num": 1,
-         "den": 8
-        }
+        "const": 0.125
        },
        {
         "op": "mul",
@@ -41,10 +38,7 @@
           "op": "mul",
           "args": [
            {
-            "const": {
-             "num": 4,
-             "den": 1
-            }
+            "const": 4
            },
            {
             "input": 4
@@ -66,62 +60,29 @@
  "inputs": [
   {
    "name": "power",
-   "lo": {
-    "num": 9,
-    "den": 10
-   },
-   "hi": {
-    "num": 11,
-    "den": 10
-   }
+   "lo": 0.9,
+   "hi": 1.1
   },
   {
    "name": "gain tx",
-   "lo": {
-    "num": 10,
-    "den": 1
-   },
-   "hi": {
-    "num": 12,
-    "den": 1
-   }
+   "lo": 10,
+   "hi": 12
   },
   {
    "name": "gain rx",
-   "lo": {
-    "num": 10,
-    "den": 1
-   },
-   "hi": {
-    "num": 12,
-    "den": 1
-   }
+   "lo": 10,
+   "hi": 12
   },
   {
    "name": "distance",
-   "lo": {
-    "num": 900,
-    "den": 1
-   },
-   "hi": {
-    "num": 50000,
-    "den": 1
-   }
+   "lo": 900,
+   "hi": 50000
   },
   {
    "name": "pi",
-   "lo": {
-    "num": 6283,
-    "den": 2000
-   },
-   "hi": {
-    "num": 3927,
-    "den": 1250
-   }
+   "lo": 3.1415,
+   "hi": 3.1416
   }
  ],
- "low": {
-  "num": 1,
-  "den": 100000000000
- }
+ "low": 1e-11
 }

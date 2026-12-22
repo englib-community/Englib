@@ -46,13 +46,13 @@ def main() -> int:
     good = {"chimney": chimney, "landfill": landfill, "solar_panel": solar}
     bad = {}
     c = copy.deepcopy(chimney)
-    c["height"] = {"num": 60, "den": 1}
+    c["height"] = 60
     bad["chimney_short"] = c
     c = copy.deepcopy(landfill)
-    c["recycled"] = {"num": 0, "den": 1}
+    c["recycled"] = 0
     bad["landfill_no_recycling"] = c
     c = copy.deepcopy(solar)
-    c["minReturn"] = {"num": 15, "den": 1}
+    c["minReturn"] = 15
     bad["solar_return_15"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

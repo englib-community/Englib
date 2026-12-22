@@ -1,1 +1,1 @@
-{"kind": "capture-intensity", "intensity": {"num": 4, "den": 5}, "captured": {"num": 9, "den": 10}, "penalty": {"num": 1, "den": 4}, "maxIntensity": {"num": 11, "den": 100}}
+{"kind": "capture-intensity", "intensity": 0.8, "captured": 0.9, "penalty": 0.25, "maxIntensity": 0.11}

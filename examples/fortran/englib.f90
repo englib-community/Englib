@@ -11,10 +11,10 @@
 !
 ! obj([kv(key, value), ...]) is a JSON object (keys kept in order), arr([...]) an array; a value
 ! is a json, a string, an integer or a logical (kv takes all four; in an array, wrap strings and
-! integers as str(s) and int(n)). Quantities are exact fractions: q(n, d) is n/d in lowest
-! terms, written {"num": n, "den": d}, and q(n) is n/1. A plain integer stays an integer (a
-! count, an index). There is no conversion from real: round to fractions yourself, the checker
-! never sees a float.
+! integers as str(s) and int(n)). The checker reads every number exactly: an integer as it
+! is, a real(real64) as the decimal written for it (17 significant digits, which give the same
+! real back), and q(n, d) as the exact fraction n/d in lowest terms, written "n/d" (or n when d
+! is 1). In an array, wrap reals as num(x). Infinities and NaN are refused.
 !
 ! check() and check_all() write the certificates to a temporary folder and run the checker with
 ! --json:
@@ -30,10 +30,11 @@
 ! real object is safe. See DISCLAIMER.md.
 
 module englib
-  use, intrinsic :: iso_fortran_env, only: int64
+  use, intrinsic :: iso_fortran_env, only: int64, real64
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   implicit none
   private
-  public :: json, result, obj, arr, kv, q, str, int, check, check_all
+  public :: json, result, obj, arr, kv, q, str, int, num, check, check_all
 
   !> The checker that check() runs when neither ENGLIB_CHECK nor ENGLIB_HOME is set: empty
   !> here (then englib-check on the PATH); the CMake package writes its own copy of this file
@@ -56,7 +57,7 @@ module englib
 
   !> A member "key": value of an object.
   interface kv
-    module procedure kv_json, kv_str, kv_int, kv_int64, kv_bool
+    module procedure kv_json, kv_str, kv_int, kv_int64, kv_bool, kv_real
   end interface
 
   !> An exact fraction: q(n) is n/1, q(n, d) is n/d in lowest terms.
@@ -67,6 +68,11 @@ module englib
   !> An integer as a JSON value (the intrinsic int still works on reals and other kinds).
   interface int
     module procedure int_json, int64_json
+  end interface
+
+  !> A real(real64) as a JSON number, read exactly as the decimal written.
+  interface num
+    module procedure real_json
   end interface
 
 contains
@@ -125,7 +131,11 @@ contains
       nn = nn / a
       dd = dd / a
     end if
-    j%text = '{"num":' // itoa(nn) // ',"den":' // itoa(dd) // '}'
+    if (dd == 1) then              ! an integer as itself, n/d as "n/d"
+      j%text = itoa(nn)
+    else
+      j%text = '"' // itoa(nn) // '/' // itoa(dd) // '"'
+    end if
   end function
 
   function q1_64(n) result(j)
@@ -173,6 +183,24 @@ contains
     integer(int64), intent(in) :: v
     type(json) :: j
     j = kv_json(key, int64_json(v))
+  end function
+
+  !> A real as a JSON number: 17 significant digits, which give the same real64 back (the
+  !> checker reads exactly the decimal written). Stops on an infinity or NaN.
+  function real_json(x) result(j)
+    real(real64), intent(in) :: x
+    type(json) :: j
+    character(32) :: buf
+    if (.not. ieee_is_finite(x)) error stop 'englib: infinite or NaN numbers have no exact value'
+    write (buf, '(es25.16e3)') x
+    j%text = trim(adjustl(buf))
+  end function
+
+  function kv_real(key, v) result(j)
+    character(*), intent(in) :: key
+    real(real64), intent(in) :: v
+    type(json) :: j
+    j = kv_json(key, real_json(v))
   end function
 
   function kv_bool(key, v) result(j)

@@ -37,61 +37,31 @@
     ]
    },
    {
-    "const": {
-     "num": 2,
-     "den": 1
-    }
+    "const": 2
    }
   ]
  },
  "inputs": [
   {
    "name": "density",
-   "lo": {
-    "num": 1025,
-    "den": 1
-   },
-   "hi": {
-    "num": 1028,
-    "den": 1
-   }
+   "lo": 1025,
+   "hi": 1028
   },
   {
    "name": "coefficient",
-   "lo": {
-    "num": 1,
-    "den": 400
-   },
-   "hi": {
-    "num": 3,
-    "den": 1000
-   }
+   "lo": 0.0025,
+   "hi": 0.003
   },
   {
    "name": "area",
-   "lo": {
-    "num": 1800,
-    "den": 1
-   },
-   "hi": {
-    "num": 1850,
-    "den": 1
-   }
+   "lo": 1800,
+   "hi": 1850
   },
   {
    "name": "speed",
-   "lo": {
-    "num": 15,
-    "den": 2
-   },
-   "hi": {
-    "num": 17,
-    "den": 2
-   }
+   "lo": 7.5,
+   "hi": 8.5
   }
  ],
- "high": {
-  "num": 1500000,
-  "den": 1
- }
+ "high": 1500000
 }

@@ -1,1 +1,1 @@
-{"kind": "breguet-range", "speed": {"num": 230, "den": 1}, "fuelConsumption": {"num": 1, "den": 6250}, "liftToDrag": {"num": 17, "den": 1}, "startWeight": {"num": 700000, "den": 1}, "endWeight": {"num": 560000, "den": 1}, "minRange": {"num": 6000000, "den": 1}}
+{"kind": "breguet-range", "speed": 230, "fuelConsumption": 0.00016, "liftToDrag": 17, "startWeight": 700000, "endWeight": 560000, "minRange": 6000000}

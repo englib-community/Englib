@@ -1,1 +1,1 @@
-{"kind": "plate-capacitor", "permittivity": {"num": 4427, "den": 125000000000000}, "area": {"num": 1, "den": 100}, "gap": {"num": 11, "den": 100000}, "minCapacitance": {"num": 7, "den": 2000000000}}
+{"kind": "plate-capacitor", "permittivity": 3.5416e-11, "area": 0.01, "gap": 0.00011, "minCapacitance": 3.5e-09}

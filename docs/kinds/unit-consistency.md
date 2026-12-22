@@ -31,7 +31,7 @@ what follows; parentheses group). The catalogue is BIPM, *The International Syst
   has an uncertainty), the nautical mile and the knot (no symbol), or the neper, bel and
   decibel (logarithmic).
 
-A certificate may declare other `units` (`{"symbol": "rpm", "value": {"num": 1, "den": 30},
+A certificate may declare other `units` (`{"symbol": "rpm", "value": "1/30",
 "pi": 1, "unit": "rad/s"}`) and other base units, `bases` (a bit, a currency). Sizes are exact
 numbers `q · πᵉ`, so that degrees and revolutions convert exactly.
 

@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from ._common import _GAUSS4, _grid, _rat, _solve
+from ._common import read_fraction, _GAUSS4, _grid, _rat, _solve
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -133,7 +133,7 @@ def _from_json(p):
     for i, rows in enumerate(p or []):
         for j, row in enumerate(rows):
             for k, c in enumerate(row):
-                v = Fraction(c["num"], c["den"]) if isinstance(c, dict) else c
+                v = read_fraction(c)
                 if v != 0:
                     out[(i, j, k)] = v
     return out
@@ -609,7 +609,7 @@ def brick_energy(cert) -> float:
     as the error: ``Σ ∫ (a |∇u_h|² + c u_h²)`` over the bricks (floats, by Gauss points; not
     checked by Lean). Its square root is what ``tol`` is compared with."""
     N, M, K = len(cert["x"]) - 1, len(cert["y"]) - 1, len(cert["z"]) - 1
-    grid = [[float(F_["num"]) / F_["den"] for F_ in cert[t]] for t in ("x", "y", "z")]
+    grid = [[float(read_fraction(F_)) for F_ in cert[t]] for t in ("x", "y", "z")]
     inside = cert.get("cells")
 
     def num(key, one, i, j, k):
@@ -617,7 +617,7 @@ def brick_energy(cert) -> float:
             v = cert[key + "Cells"][i][j][k]
         else:
             v = cert.get(key, one)
-        return v["num"] / v["den"]
+        return float(read_fraction(v))
     tot = 0.0
     for i in range(N):
         for j in range(M):
@@ -626,7 +626,7 @@ def brick_energy(cert) -> float:
                     continue
                 p = _from_json(cert["uh"][i][j][k])
                 grad = [_diff(p, ax) for ax in range(3)]
-                a, c = num("a", {"num": 1, "den": 1}, i, j, k), num("c", {"num": 0, "den": 1},
+                a, c = num("a", 1, i, j, k), num("c", 0,
                                                                     i, j, k)
                 box = ((grid[0][i], grid[0][i + 1]), (grid[1][j], grid[1][j + 1]),
                        (grid[2][k], grid[2][k + 1]))

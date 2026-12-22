@@ -1,1 +1,1 @@
-{"kind": "packing-density", "solidDensity": {"num": 2650, "den": 1}, "porosity": {"num": 45, "den": 100}, "minBulk": {"num": 1550, "den": 1}, "maxBulk": {"num": 1650, "den": 1}, "maxVoidRatio": {"num": 7, "den": 10}}
+{"kind": "packing-density", "solidDensity": 2650, "porosity": 0.45, "minBulk": 1550, "maxBulk": 1650, "maxVoidRatio": 0.7}

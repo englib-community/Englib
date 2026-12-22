@@ -36,7 +36,7 @@ from fractions import Fraction as F
 from pathlib import Path
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, TrussProblem, assembly_certificate, check,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, TrussProblem, assembly_certificate, check,
                            stability_certificate, warren_truss)
 
 
@@ -91,13 +91,13 @@ def tampered(certs: dict[str, dict]) -> dict[str, dict]:
     """Wrong certificates the checker must reject."""
     bad = {}
     c = copy.deepcopy(certs["triangle"])
-    c["rightInverse"][0][0]["num"] += 1
+    c["rightInverse"][0][0] = fraction_text(read_fraction(c["rightInverse"][0][0]) + F(1, read_fraction(c["rightInverse"][0][0]).denominator))
     bad["wrong_inverse"] = c
     c = copy.deepcopy(certs["square_two_pins"])
-    c["mechanism"][2] = [{"num": 1, "den": 1}, {"num": 1, "den": 1}]  # stretches bars
+    c["mechanism"][2] = [1, 1]  # stretches bars
     bad["fake_mechanism"] = c
     c = copy.deepcopy(certs["square_two_pins"])
-    c["mechanism"][0] = [{"num": 1, "den": 1}, {"num": 0, "den": 1}]  # moves a pin
+    c["mechanism"][0] = [1, 0]  # moves a pin
     bad["mechanism_moves_support"] = c
     c = copy.deepcopy(certs["assembly_warren4"])
     c["assembly"][0], c["assembly"][-1] = c["assembly"][-1], c["assembly"][0]

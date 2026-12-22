@@ -63,11 +63,11 @@ def main() -> int:
               f"  {'holds' if r['holds'] else 'FAILS FIRST'}")
     good = capacity_design_certificate(FUSES, PARTS, OVERSTRENGTH)
     weak = copy.deepcopy(good)  # a beam weaker in shear: it fails before the hinges form
-    weak["parts"][0]["strength"] = {"num": 200, "den": 1}
+    weak["parts"][0]["strength"] = 200
     nominal = copy.deepcopy(good)  # the connection sized for the nominal brace strength only
-    nominal["parts"][2]["strength"] = {"num": 900, "den": 1}
+    nominal["parts"][2]["strength"] = 900
     small = copy.deepcopy(good)  # a column domain too small for the hinge and the brace
-    small["parts"][4]["strength"] = {"num": 2400, "den": 1}
+    small["parts"][4]["strength"] = 2400
     GOOD = {"capacity_design_frame": good}
     BAD = {"capacity_design_beam_shear": weak, "capacity_design_connection": nominal,
            "capacity_design_column_domain": small}

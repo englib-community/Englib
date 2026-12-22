@@ -4,28 +4,19 @@
   "op": "sub",
   "args": [
    {
-    "const": {
-     "num": 1,
-     "den": 1
-    }
+    "const": 1
    },
    {
     "op": "div",
     "args": [
      {
-      "const": {
-       "num": 1,
-       "den": 1
-      }
+      "const": 1
      },
      {
       "op": "add",
       "args": [
        {
-        "const": {
-         "num": 1,
-         "den": 1
-        }
+        "const": 1
        },
        {
         "op": "mul",
@@ -47,29 +38,14 @@
  "inputs": [
   {
    "name": "rate",
-   "lo": {
-    "num": 2,
-    "den": 25
-   },
-   "hi": {
-    "num": 1,
-    "den": 10
-   }
+   "lo": 0.08,
+   "hi": 0.1
   },
   {
    "name": "residence",
-   "lo": {
-    "num": 20,
-    "den": 1
-   },
-   "hi": {
-    "num": 25,
-    "den": 1
-   }
+   "lo": 20,
+   "hi": 25
   }
  ],
- "low": {
-  "num": 3,
-  "den": 4
- }
+ "low": 0.75
 }

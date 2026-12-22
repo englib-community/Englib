@@ -42,7 +42,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, tri_error_certificate, tri_fem, tri_goal, tri_grid
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, tri_error_certificate, tri_fem, tri_goal, tri_grid
 from englib_cert.tri import _jq, tri_energy, tri_goal_estimate
 
 LEG = 60          # mm, length of each leg
@@ -72,12 +72,12 @@ def corner_weight(m):
 
 def frac(r: dict) -> F:
     """A fraction from the certificate's {num, den}."""
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def rat(v: F) -> dict:
     """A fraction as {num, den}."""
-    return {"num": v.numerator, "den": v.denominator}
+    return fraction_text(v)
 
 
 GOOD = {}

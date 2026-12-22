@@ -35,7 +35,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, sos_lyapunov_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, sos_lyapunov_certificate
 
 SPRING = F(1)          # linear stiffness per unit mass (1/s²)
 DAMPING = F(1)         # damping per unit mass (1/s)
@@ -47,11 +47,11 @@ SIM_TIME = 10.0        # simulated time (s)
 
 
 def rat(x: F) -> dict:
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def frac(r: dict) -> F:
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def oscillator(cubic: F) -> list[dict]:

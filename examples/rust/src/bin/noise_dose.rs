@@ -14,19 +14,20 @@
 #[path = "../englib.rs"]
 mod englib;
 
-use englib::{check_all, json, q, Json};
+use englib::{check_all, json, Json};
 
-/// A working day: (level in dBA, hours) pairs.
-fn noise_day(periods: &[(i64, i64)]) -> Json {
+/// A working day: (level in dBA, hours) pairs. An `f64` is read exactly as the decimal it
+/// writes (`95.5` is 191/2); `q!(n, d)` gives a fraction such as 1/3 that has no decimal form.
+fn noise_day(periods: &[(f64, f64)]) -> Json {
     let periods: Vec<Json> =
-        periods.iter().map(|&(level, hours)| json!({"level": q!(level), "hours": q!(hours)})).collect();
+        periods.iter().map(|&(level, hours)| json!({"level": (level), "hours": (hours)})).collect();
     json!({"kind": "noise-dose", "country": "US", "law": "29-cfr-1910-95", "periods": periods})
 }
 
 fn main() {
     let image = std::env::args().nth(1);
-    let day = noise_day(&[(90, 4), (95, 2)]);
-    let louder = noise_day(&[(90, 4), (96, 2)]);
+    let day = noise_day(&[(90.0, 4.0), (95.0, 2.0)]);
+    let louder = noise_day(&[(90.0, 4.0), (96.0, 2.0)]);
     println!("{}", day.dump());
     let results = check_all(&[day, louder], image.as_deref()).unwrap_or_else(|e| {
         eprintln!("{e}");

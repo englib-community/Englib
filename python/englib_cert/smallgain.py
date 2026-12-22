@@ -8,6 +8,7 @@ product of their energy gains is below one (the small-gain theorem). Each gain i
 
 from __future__ import annotations
 
+from ._common import read_fraction
 from .control import bounded_real_certificate
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
@@ -24,7 +25,7 @@ def small_gain_certificate(first, second, gamma1=None, gamma2=None) -> dict:
     is not below one."""
     c1 = bounded_real_certificate(*first, gamma=gamma1)
     c2 = bounded_real_certificate(*second, gamma=gamma2)
-    g = lambda c: c["gamma2"]["num"] / c["gamma2"]["den"]
+    g = lambda c: float(read_fraction(c["gamma2"]))
     if g(c1) * g(c2) >= 1:
         raise ValueError(f"the loop gain is not below one: γ₁²γ₂² ≈ {g(c1) * g(c2):.6g}")
     return {"kind": "dlti-small-gain", "first": c1, "second": c2}

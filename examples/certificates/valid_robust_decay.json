@@ -22,10 +22,7 @@
             "op": "log",
             "args": [
              {
-              "const": {
-               "num": 2,
-               "den": 1
-              }
+              "const": 2
              }
             ]
            }
@@ -48,40 +45,19 @@
  "inputs": [
   {
    "name": "activity",
-   "lo": {
-    "num": 95,
-    "den": 1
-   },
-   "hi": {
-    "num": 100,
-    "den": 1
-   }
+   "lo": 95,
+   "hi": 100
   },
   {
    "name": "time",
-   "lo": {
-    "num": 60,
-    "den": 1
-   },
-   "hi": {
-    "num": 62,
-    "den": 1
-   }
+   "lo": 60,
+   "hi": 62
   },
   {
    "name": "half-life",
-   "lo": {
-    "num": 8,
-    "den": 1
-   },
-   "hi": {
-    "num": 81,
-    "den": 10
-   }
+   "lo": 8,
+   "hi": 8.1
   }
  ],
- "high": {
-  "num": 1,
-  "den": 1
- }
+ "high": 1
 }

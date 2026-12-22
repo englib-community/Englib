@@ -1,1 +1,1 @@
-{"kind": "gate-budget", "gates": 100, "errorRate": {"num": 1, "den": 1000}, "minSuccess": {"num": 9, "den": 10}}
+{"kind": "gate-budget", "gates": 100, "errorRate": 0.001, "minSuccess": 0.9}

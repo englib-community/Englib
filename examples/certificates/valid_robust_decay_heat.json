@@ -7,10 +7,7 @@
     "op": "mul",
     "args": [
      {
-      "const": {
-       "num": 311,
-       "den": 5000
-      }
+      "const": 0.0622
      },
      {
       "input": 0
@@ -27,10 +24,7 @@
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": -1,
-           "den": 5
-          }
+          "const": -0.2
          },
          {
           "op": "log",
@@ -51,10 +45,7 @@
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": -1,
-           "den": 5
-          }
+          "const": -0.2
          },
          {
           "op": "log",
@@ -83,40 +74,19 @@
  "inputs": [
   {
    "name": "power",
-   "lo": {
-    "num": 3000,
-    "den": 1
-   },
-   "hi": {
-    "num": 3000,
-    "den": 1
-   }
+   "lo": 3000,
+   "hi": 3000
   },
   {
    "name": "since",
-   "lo": {
-    "num": 3600,
-    "den": 1
-   },
-   "hi": {
-    "num": 3700,
-    "den": 1
-   }
+   "lo": 3600,
+   "hi": 3700
   },
   {
    "name": "operated",
-   "lo": {
-    "num": 31000000,
-    "den": 1
-   },
-   "hi": {
-    "num": 32000000,
-    "den": 1
-   }
+   "lo": 31000000,
+   "hi": 32000000
   }
  ],
- "high": {
-  "num": 35,
-  "den": 1
- }
+ "high": 35
 }

@@ -1,1 +1,1 @@
-{"kind": "stiff-tie-mass", "density": {"num": 2700, "den": 1}, "modulus": {"num": 70000000000, "den": 1}, "stiffness": {"num": 10000000, "den": 1}, "length": {"num": 6, "den": 10}, "maxMass": {"num": 1, "den": 10}}
+{"kind": "stiff-tie-mass", "density": 2700, "modulus": 70000000000, "stiffness": 10000000, "length": 0.6, "maxMass": 0.1}

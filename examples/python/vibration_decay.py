@@ -34,7 +34,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, vibration_decay_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, vibration_decay_certificate
 from vibration import SYSTEMS
 
 
@@ -51,7 +51,7 @@ def main() -> int:
     certs = {}
     for name, (M, C, K) in CASES.items():
         certs[name] = c = vibration_decay_certificate(M, C, K)
-        alpha = F(c["alpha"]["num"], c["alpha"]["den"])
+        alpha = read_fraction(c["alpha"])
         print(f"{name:20s} certified decay rate α = {float(alpha):.3e} 1/s "
               f"(amplitude bound halves every {math.log(2) / float(alpha):.0f} s)")
     M, _, K = CASES["shear_frame3"]
@@ -63,7 +63,7 @@ def main() -> int:
         print(f"{'undamped frame':20s} no certificate: {e}")
     bad = {}
     c = copy.deepcopy(certs["machine_foundation"])
-    c["K"][0][0]["num"] *= 2                           # a stiffer foundation
+    c["K"][0][0] = fraction_text(read_fraction(c["K"][0][0]) * 2)                           # a stiffer foundation
     bad["wrong_structure"] = c
     results = check(list(certs.values()) + list(bad.values()))
     names = list(certs) + [f"(should fail) {k}" for k in bad]

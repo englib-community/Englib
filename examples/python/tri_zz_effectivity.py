@@ -42,7 +42,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, tri_error_certificate, tri_fem, tri_grid, tri_lower,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, check, tri_error_certificate, tri_fem, tri_grid, tri_lower,
                          tri_recovered)
 from englib_cert.tri import tri_energy
 
@@ -62,12 +62,12 @@ def model(h):
 
 def frac(r: dict) -> F:
     """A fraction from the certificate's {num, den}."""
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def rat(v: F) -> dict:
     """A fraction as {num, den}."""
-    return {"num": v.numerator, "den": v.denominator}
+    return fraction_text(v)
 
 
 _m = model(H)

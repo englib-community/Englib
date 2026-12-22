@@ -1,1 +1,1 @@
-{"kind": "lapse-stability", "lapse": {"num": 12, "den": 1000}, "gravity": {"num": 981, "den": 100}, "heatCapacity": {"num": 1005, "den": 1}}
+{"kind": "lapse-stability", "lapse": 0.012, "gravity": 9.81, "heatCapacity": 1005}

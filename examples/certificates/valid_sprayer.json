@@ -1,19 +1,7 @@
 {
  "kind": "sprayer",
- "flow": {
-  "num": 1,
-  "den": 2000
- },
- "speed": {
-  "num": 2,
-  "den": 1
- },
- "width": {
-  "num": 12,
-  "den": 1
- },
- "maxRate": {
-  "num": 1,
-  "den": 40000
- }
+ "flow": 0.0005,
+ "speed": 2,
+ "width": 12,
+ "maxRate": 2.5e-05
 }

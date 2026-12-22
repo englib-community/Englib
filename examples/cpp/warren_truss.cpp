@@ -66,7 +66,9 @@ struct Rat {
   Rat operator-() const { return make(-(__int128)num, den); }
   bool isZero() const { return num == 0; }
   std::string json() const {
-    std::ostringstream s; s << "{\"num\":" << num << ",\"den\":" << den << "}"; return s.str();
+    std::ostringstream s;  // n/d as "n/d", an integer as itself
+    if (den == 1) s << num; else s << '"' << num << '/' << den << '"';
+    return s.str();
   }
 };
 
@@ -740,9 +742,12 @@ int main(int argc, char** argv) {
     std::ofstream("bounded_real_cpp.json") << br;
     std::ofstream("bounded_real_ct_cpp.json") << boundedRealCertificate(osc[0], osc[1], osc[2], osc[3], true);
     // tamper: claim a 10 % smaller gamma^2 with the same storage matrix
-    const size_t at = br.find("\"gamma2\":") + 9, end = br.find('}', at) + 1;
-    int64_t gn = 0, gd = 0;
-    std::sscanf(br.c_str() + at, "{\"num\":%" SCNd64 ",\"den\":%" SCNd64 "}", &gn, &gd);
+    const size_t at = br.find("\"gamma2\":") + 9;
+    const bool quoted = br[at] == '"';  // "n/d", or an integer
+    const size_t end = quoted ? br.find('"', at + 1) + 1 : br.find_first_of(",}", at);
+    int64_t gn = 0, gd = 1;
+    if (quoted) std::sscanf(br.c_str() + at, "\"%" SCNd64 "/%" SCNd64, &gn, &gd);
+    else std::sscanf(br.c_str() + at, "%" SCNd64, &gn);
     std::ofstream("bounded_real_cpp_tampered.json") << br.substr(0, at) + Rat(gn * 9, gd * 10).json() + br.substr(end);
   } catch (const std::exception& e) {
     std::cerr << "solver error: " << e.what() << "\n";

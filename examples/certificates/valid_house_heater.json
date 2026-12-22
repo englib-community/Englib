@@ -1,1 +1,1 @@
-{"kind": "hot-water", "mass": {"num": 150, "den": 1}, "heat": {"num": 4186, "den": 1}, "rise": {"num": 45, "den": 1}, "efficiency": {"num": 9, "den": 10}, "maxEnergy": {"num": 32000000, "den": 1}}
+{"kind": "hot-water", "mass": 150, "heat": 4186, "rise": 45, "efficiency": 0.9, "maxEnergy": 32000000}

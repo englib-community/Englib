@@ -31,46 +31,25 @@
     ]
    },
    {
-    "const": {
-     "num": 3,
-     "den": 10
-    }
+    "const": 0.3
    }
   ]
  },
  "inputs": [
   {
    "name": "food g/L",
-   "lo": {
-    "num": 99,
-    "den": 100
-   },
-   "hi": {
-    "num": 901,
-    "den": 100
-   }
+   "lo": 0.99,
+   "hi": 9.01
   },
   {
    "name": "max growth rate 1/h",
-   "lo": {
-    "num": 2,
-    "den": 5
-   },
-   "hi": {
-    "num": 3,
-    "den": 5
-   }
+   "lo": 0.4,
+   "hi": 0.6
   },
   {
    "name": "half-rate food g/L",
-   "lo": {
-    "num": 1,
-    "den": 1
-   },
-   "hi": {
-    "num": 3,
-    "den": 1
-   }
+   "lo": 1,
+   "hi": 3
   }
  ],
  "unknown": 0,

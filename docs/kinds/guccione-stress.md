@@ -25,9 +25,9 @@ problem 2, `C = 10` kPa, all `b = 1` (`LAND_2015_GUCCIONE` in the Python helpers
 
 ```json
 { "kind": "guccione-stress",
-  "material": {"C": {"num": 2, "den": 1}, "bf": {"num": 8, "den": 1},
-               "bt": {"num": 2, "den": 1}, "bfs": {"num": 4, "den": 1}},
-  "tolerance": {"num": 1, "den": 1000000000},
+  "material": {"C": 2, "bf": 8,
+               "bt": 2, "bfs": 4},
+  "tolerance": 1e-9,
   "points": [ { "F": [[...], [...], [...]], "S": [[...], [...], [...]], "W": {...} } ] }
 ```
 

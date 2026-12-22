@@ -1,1 +1,1 @@
-{"kind": "order-cost", "demand": {"num": 12000, "den": 1}, "orderCost": {"num": 50, "den": 1}, "holdingCost": {"num": 2, "den": 1}, "quantity": {"num": 800, "den": 1}, "maxCost": {"num": 1600, "den": 1}}
+{"kind": "order-cost", "demand": 12000, "orderCost": 50, "holdingCost": 2, "quantity": 800, "maxCost": 1600}

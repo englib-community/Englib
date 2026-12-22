@@ -50,19 +50,19 @@ def main() -> int:
             "plough": plough}
     bad = {}
     c = copy.deepcopy(drill)
-    c["speed"] = {"num": 7000, "den": 1}
+    c["speed"] = 7000
     bad["drill_slow"] = c
     c = copy.deepcopy(gauge)
-    c["change"] = {"num": 3, "den": 1000}
+    c["change"] = 0.003
     bad["gauge_misread"] = c
     c = copy.deepcopy(thermometer)
-    c["resistance"] = {"num": 138, "den": 1}
+    c["resistance"] = 138
     bad["thermometer_cool"] = c
     c = copy.deepcopy(chute)
-    c["friction"] = {"num": 55, "den": 100}
+    c["friction"] = 0.55
     bad["chute_sticky"] = c
     c = copy.deepcopy(plough)
-    c["efficiency"] = {"num": 6, "den": 10}
+    c["efficiency"] = 0.6
     bad["plough_wet"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

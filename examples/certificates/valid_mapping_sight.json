@@ -1,1 +1,1 @@
-{"kind": "curvature-correction", "refraction": {"num": 13, "den": 100}, "distance": {"num": 100, "den": 1}, "radius": {"num": 6371000, "den": 1}, "maxCorrection": {"num": 1, "den": 1000}}
+{"kind": "curvature-correction", "refraction": 0.13, "distance": 100, "radius": 6371000, "maxCorrection": 0.001}

@@ -37,61 +37,31 @@
     ]
    },
    {
-    "const": {
-     "num": 2,
-     "den": 1
-    }
+    "const": 2
    }
   ]
  },
  "inputs": [
   {
    "name": "air",
-   "lo": {
-    "num": 6,
-    "den": 5
-   },
-   "hi": {
-    "num": 5,
-    "den": 4
-   }
+   "lo": 1.2,
+   "hi": 1.25
   },
   {
    "name": "drag",
-   "lo": {
-    "num": 1,
-    "den": 1
-   },
-   "hi": {
-    "num": 6,
-    "den": 5
-   }
+   "lo": 1,
+   "hi": 1.2
   },
   {
    "name": "area",
-   "lo": {
-    "num": 400,
-    "den": 1
-   },
-   "hi": {
-    "num": 420,
-    "den": 1
-   }
+   "lo": 400,
+   "hi": 420
   },
   {
    "name": "wind",
-   "lo": {
-    "num": 20,
-    "den": 1
-   },
-   "hi": {
-    "num": 22,
-    "den": 1
-   }
+   "lo": 20,
+   "hi": 22
   }
  ],
- "high": {
-  "num": 200000,
-  "den": 1
- }
+ "high": 200000
 }

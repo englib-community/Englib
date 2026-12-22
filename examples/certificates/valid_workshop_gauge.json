@@ -1,1 +1,1 @@
-{"kind": "gauge-temperature", "length": {"num": 100, "den": 1}, "partExpansion": {"num": 23, "den": 1000000}, "scaleExpansion": {"num": 23, "den": 2000000}, "offset": {"num": 2, "den": 1}, "tolerance": {"num": 3, "den": 1000}}
+{"kind": "gauge-temperature", "length": 100, "partExpansion": 2.3e-05, "scaleExpansion": 1.15e-05, "offset": 2, "tolerance": 0.003}

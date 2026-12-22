@@ -1,1 +1,1 @@
-{"kind": "carbon-abatement", "cost": {"num": 2000000, "den": 1}, "tonnes": {"num": 20000, "den": 1}, "price": {"num": 80, "den": 1}}
+{"kind": "carbon-abatement", "cost": 2000000, "tonnes": 20000, "price": 80}

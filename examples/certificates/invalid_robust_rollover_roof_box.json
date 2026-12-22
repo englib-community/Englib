@@ -10,10 +10,7 @@
     "op": "mul",
     "args": [
      {
-      "const": {
-       "num": 2,
-       "den": 1
-      }
+      "const": 2
      },
      {
       "input": 1
@@ -25,29 +22,14 @@
  "inputs": [
   {
    "name": "track",
-   "lo": {
-    "num": 31,
-    "den": 20
-   },
-   "hi": {
-    "num": 79,
-    "den": 50
-   }
+   "lo": 1.55,
+   "hi": 1.58
   },
   {
    "name": "height",
-   "lo": {
-    "num": 11,
-    "den": 20
-   },
-   "hi": {
-    "num": 3,
-    "den": 4
-   }
+   "lo": 0.55,
+   "hi": 0.75
   }
  ],
- "low": {
-  "num": 11,
-  "den": 10
- }
+ "low": 1.1
 }

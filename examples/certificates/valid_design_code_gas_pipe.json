@@ -10,58 +10,28 @@
  "inputs": [
   {
    "name": "operating pressure psig",
-   "lo": {
-    "num": 900,
-    "den": 1
-   },
-   "hi": {
-    "num": 1150,
-    "den": 1
-   }
+   "lo": 900,
+   "hi": 1150
   },
   {
    "name": "specified minimum yield strength psi",
-   "lo": {
-    "num": 52000,
-    "den": 1
-   },
-   "hi": {
-    "num": 52000,
-    "den": 1
-   }
+   "lo": 52000,
+   "hi": 52000
   },
   {
    "name": "nominal wall thickness in",
-   "lo": {
-    "num": 1,
-    "den": 4
-   },
-   "hi": {
-    "num": 1,
-    "den": 4
-   }
+   "lo": 0.25,
+   "hi": 0.25
   },
   {
    "name": "nominal outside diameter in",
-   "lo": {
-    "num": 51,
-    "den": 4
-   },
-   "hi": {
-    "num": 51,
-    "den": 4
-   }
+   "lo": 12.75,
+   "hi": 12.75
   },
   {
    "name": "gas temperature F",
-   "lo": {
-    "num": 40,
-    "den": 1
-   },
-   "hi": {
-    "num": 300,
-    "den": 1
-   }
+   "lo": 40,
+   "hi": 300
   }
  ],
  "checks": [
@@ -90,10 +60,7 @@
               "op": "mul",
               "args": [
                {
-                "const": {
-                 "num": 2,
-                 "den": 1
-                }
+                "const": 2
                },
                {
                 "input": 1
@@ -111,18 +78,12 @@
           ]
          },
          {
-          "const": {
-           "num": 3,
-           "den": 5
-          }
+          "const": 0.6
          }
         ]
        },
        {
-        "const": {
-         "num": 1,
-         "den": 1
-        }
+        "const": 1
        }
       ]
      },
@@ -135,44 +96,20 @@
       ],
       "points": [
        [
-        {
-         "num": -100,
-         "den": 1
-        },
-        {
-         "num": 1,
-         "den": 1
-        }
+        -100,
+        1
        ],
        [
-        {
-         "num": 250,
-         "den": 1
-        },
-        {
-         "num": 1,
-         "den": 1
-        }
+        250,
+        1
        ],
        [
-        {
-         "num": 300,
-         "den": 1
-        },
-        {
-         "num": 967,
-         "den": 1000
-        }
+        300,
+        0.967
        ],
        [
-        {
-         "num": 350,
-         "den": 1
-        },
-        {
-         "num": 933,
-         "den": 1000
-        }
+        350,
+        0.933
        ]
       ]
      }

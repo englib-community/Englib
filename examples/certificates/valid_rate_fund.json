@@ -1,1 +1,1 @@
-{"kind": "portfolio-risk", "weight": {"num": 3, "den": 5}, "vol1": {"num": 1, "den": 5}, "vol2": {"num": 1, "den": 10}, "correlation": {"num": 3, "den": 10}, "maxVol": {"num": 7, "den": 50}}
+{"kind": "portfolio-risk", "weight": 0.6, "vol1": 0.2, "vol2": 0.1, "correlation": 0.3, "maxVol": 0.14}

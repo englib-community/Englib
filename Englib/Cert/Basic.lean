@@ -14,8 +14,8 @@ public meta import Englib.Run.Deriving
 Certificates are plain JSON emitted by external, untrusted programs. This
 file holds what every certificate kind shares:
 
-* `RatLit`: an exact rational `{"num": n, "den": d}` (floating-point numbers
-  are never accepted);
+* `RatLit`: an exact rational, written `{"num": n, "den": d}`, `"n/d"` or a JSON number such
+  as `0.1` or `-2.5e3` (read exactly as written: `0.1` is `1/10`; nothing is rounded);
 * shape checks with precise diagnostics (`checkMatrix`, `checkVector`) and
   entry access (`entry`, `vecEntry`);
 * `invertQ?`, an untrusted Gauss–Jordan inverse: checkers use it to compute
@@ -44,7 +44,46 @@ structure RatLit where
   num : Int
   /-- Denominator (nonzero). -/
   den : Nat
-  deriving FromJson, ToJson, Repr, Inhabited, DecidableEq
+  deriving ToJson, Repr, Inhabited, DecidableEq
+
+/-- The most decimal places a number may have (`1e-100000` has 100000): its denominator `10 ^ k`
+is computed, so this bounds the time and memory an untrusted number can cost. The parser bounds
+positive exponents the same way. A choice of this library, not a property of JSON. -/
+def maxDecimalPlaces : Nat := 100000
+
+/-- A string of decimal digits as a natural number (`none` if empty or not all digits). -/
+def natOfDigits? (s : String) : Option Nat :=
+  if s.isEmpty || !s.all Char.isDigit then none
+  else some (s.foldl (fun n c => 10 * n + (c.toNat - '0'.toNat)) 0)
+
+/-- The string form of a rational: `"n/d"` or `"n"`, `n` with an optional `-`, digits only. -/
+def RatLit.ofString? (s : String) : Option RatLit := do
+  let (neg, body) := if s.startsWith "-" then (true, s.drop 1 |>.copy) else (false, s)
+  match body.splitOn "/" with
+  | [n] => let n ← natOfDigits? n; pure ⟨if neg then -(n : Int) else n, 1⟩
+  | [n, d] =>
+    let n ← natOfDigits? n
+    let d ← natOfDigits? d
+    pure ⟨if neg then -(n : Int) else n, d⟩
+  | _ => none
+
+/-- A rational from JSON, in any of its three forms: a number (its exact decimal value, at most
+`maxDecimalPlaces` decimal places), a string `"n/d"` or `"n"`, or an object `{"num", "den"}`. -/
+def RatLit.fromJson? (j : Json) : Except String RatLit :=
+  match j with
+  | .num n =>
+    if n.exponent > maxDecimalPlaces then
+      throw s!"a number with more than {maxDecimalPlaces} decimal places"
+    else pure ⟨n.mantissa, 10 ^ n.exponent⟩
+  | .str s => match RatLit.ofString? s with
+    | some r => pure r
+    | none => throw s!"expected a fraction such as \"3/4\" or \"-2\", got \"{s}\""
+  | j => do
+    let num ← (j.getObjValAs? Int "num").mapError fun e => "Englib.Cert.RatLit.num: " ++ e
+    let den ← (j.getObjValAs? Nat "den").mapError fun e => "Englib.Cert.RatLit.den: " ++ e
+    pure ⟨num, den⟩
+
+instance : FromJson RatLit := ⟨RatLit.fromJson?⟩
 
 /-- Interpret a literal as a rational (`den = 0` is rejected by `verify`). -/
 def RatLit.toRat (r : RatLit) : Rat := mkRat r.num r.den

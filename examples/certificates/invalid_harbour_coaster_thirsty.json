@@ -1,1 +1,1 @@
-{"kind": "fuel-range", "speed": {"num": 14, "den": 1}, "fuel": {"num": 500, "den": 1}, "consumption": {"num": 16, "den": 10}, "minRange": {"num": 4500, "den": 1}}
+{"kind": "fuel-range", "speed": 14, "fuel": 500, "consumption": 1.6, "minRange": 4500}

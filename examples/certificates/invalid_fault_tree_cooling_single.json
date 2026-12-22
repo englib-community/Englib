@@ -3,58 +3,28 @@
  "events": [
   {
    "name": "pump A fails",
-   "lo": {
-    "num": 1,
-    "den": 200
-   },
-   "hi": {
-    "num": 1,
-    "den": 100
-   }
+   "lo": 0.005,
+   "hi": 0.01
   },
   {
    "name": "pump B fails",
-   "lo": {
-    "num": 1,
-    "den": 200
-   },
-   "hi": {
-    "num": 1,
-    "den": 100
-   }
+   "lo": 0.005,
+   "hi": 0.01
   },
   {
    "name": "outlet valve sticks",
-   "lo": {
-    "num": 1,
-    "den": 100000
-   },
-   "hi": {
-    "num": 1,
-    "den": 50000
-   }
+   "lo": 1e-05,
+   "hi": 2e-05
   },
   {
    "name": "grid lost",
-   "lo": {
-    "num": 1,
-    "den": 20
-   },
-   "hi": {
-    "num": 1,
-    "den": 10
-   }
+   "lo": 0.05,
+   "hi": 0.1
   },
   {
    "name": "diesel generator fails",
-   "lo": {
-    "num": 1,
-    "den": 1000
-   },
-   "hi": {
-    "num": 1,
-    "den": 500
-   }
+   "lo": 0.001,
+   "hi": 0.002
   }
  ],
  "independent": true,
@@ -85,9 +55,6 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 1000
- },
+ "limit": 0.001,
  "singleFailure": true
 }

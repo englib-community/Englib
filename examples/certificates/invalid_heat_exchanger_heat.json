@@ -1,89 +1,47 @@
 {
  "kind": "heat-exchanger",
  "arrangement": "counter",
- "hotFlow": {
-  "num": 10,
-  "den": 1
- },
- "coldFlow": {
-  "num": 8,
-  "den": 1
- },
- "conductance": {
-  "num": 15,
-  "den": 1
- },
- "hot": {
-  "num": 90,
-  "den": 1
- },
- "cold": {
-  "num": 20,
-  "den": 1
- },
- "needed": {
-  "num": 450,
-  "den": 1
- },
+ "hotFlow": 10,
+ "coldFlow": 8,
+ "conductance": 15,
+ "hot": 90,
+ "cold": 20,
+ "needed": 450,
  "tests": [
   [
    {
     "name": "hotFlow",
-    "value": {
-     "num": 5,
-     "den": 1
-    }
+    "value": 5
    },
    {
     "name": "coldFlow",
-    "value": {
-     "num": 5,
-     "den": 1
-    }
+    "value": 5
    },
    {
     "name": "hot",
-    "value": {
-     "num": 60,
-     "den": 1
-    }
+    "value": 60
    },
    {
     "name": "cold",
-    "value": {
-     "num": 10,
-     "den": 1
-    }
+    "value": 10
    }
   ],
   [
    {
     "name": "hotFlow",
-    "value": {
-     "num": 20,
-     "den": 1
-    }
+    "value": 20
    },
    {
     "name": "coldFlow",
-    "value": {
-     "num": 20,
-     "den": 1
-    }
+    "value": 20
    },
    {
     "name": "hot",
-    "value": {
-     "num": 100,
-     "den": 1
-    }
+    "value": 100
    },
    {
     "name": "cold",
-    "value": {
-     "num": 30,
-     "den": 1
-    }
+    "value": 30
    }
   ]
  ],

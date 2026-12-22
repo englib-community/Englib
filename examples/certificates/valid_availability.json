@@ -1,44 +1,23 @@
 {
  "kind": "availability",
  "timeUnit": "hours",
- "target": {
-  "num": 999,
-  "den": 1000
- },
+ "target": 0.999,
  "parts": [
   {
    "name": "pump",
-   "mtbf": {
-    "num": 2000,
-    "den": 1
-   },
-   "mttr": {
-    "num": 24,
-    "den": 1
-   },
+   "mtbf": 2000,
+   "mttr": 24,
    "copies": 2
   },
   {
    "name": "controller",
-   "mtbf": {
-    "num": 50000,
-    "den": 1
-   },
-   "mttr": {
-    "num": 8,
-    "den": 1
-   }
+   "mtbf": 50000,
+   "mttr": 8
   },
   {
    "name": "power supply",
-   "mtbf": {
-    "num": 20000,
-    "den": 1
-   },
-   "mttr": {
-    "num": 4,
-    "den": 1
-   },
+   "mtbf": 20000,
+   "mttr": 4,
    "copies": 2
   }
  ]

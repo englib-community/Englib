@@ -33,7 +33,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, ct_h2_certificate, h2_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, ct_h2_certificate, h2_certificate
 
 H = F(1, 10)       # sampling period (s)
 OMEGA2 = F(4)      # ω₀² (rad²/s²)
@@ -59,7 +59,7 @@ def exact_ct(two_zeta_omega: F) -> F:
 
 
 def nu(c: dict) -> F:
-    return F(c["nu"]["num"], c["nu"]["den"])
+    return read_fraction(c["nu"])
 
 
 def main() -> int:
@@ -77,13 +77,13 @@ def main() -> int:
     bad = {}
     c = copy.deepcopy(good["ct_light"])
     v = nu(c) * TAMPER
-    c["nu"] = {"num": v.numerator, "den": v.denominator}
+    c["nu"] = fraction_text(v)
     bad["ct_nu_too_small"] = c  # claims a 10 % smaller bound
     c = copy.deepcopy(good["damped"])
     c["A"] = good["light"]["A"]
     bad["wrong_system"] = c  # the damped system's certificate reused for the light one
     c = copy.deepcopy(good["ct_damped"])
-    c["D"] = [[{"num": 1, "den": 10}]]
+    c["D"] = [[0.1]]
     bad["ct_feedthrough"] = c  # continuous time with D ≠ 0: the H₂ norm is infinite
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(tampered) {k}" for k in bad]

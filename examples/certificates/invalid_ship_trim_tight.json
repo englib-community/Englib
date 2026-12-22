@@ -1,1 +1,1 @@
-{"kind": "trim-change", "weights": [{"num": 200, "den": 1}, {"num": -150, "den": 1}, {"num": 80, "den": 1}], "levers": [{"num": 40, "den": 1}, {"num": -30, "den": 1}, {"num": 5, "den": 1}], "mct": {"num": 450, "den": 1}, "maxChange": {"num": 25, "den": 1}}
+{"kind": "trim-change", "weights": [200, -150, 80], "levers": [40, -30, 5], "mct": 450, "maxChange": 25}

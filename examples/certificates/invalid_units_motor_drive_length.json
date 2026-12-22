@@ -3,10 +3,7 @@
  "units": [
   {
    "symbol": "rpm",
-   "value": {
-    "num": 1,
-    "den": 30
-   },
+   "value": "1/30",
    "pi": 1,
    "unit": "rad/s"
   }
@@ -75,10 +72,7 @@
    "lhs": "v_kmh",
    "terms": [
     {
-     "coefficient": {
-      "num": 18,
-      "den": 5
-     },
+     "coefficient": 3.6,
      "factors": [
       {
        "quantity": "v"
@@ -92,10 +86,7 @@
    "lhs": "omega",
    "terms": [
     {
-     "coefficient": {
-      "num": 1,
-      "den": 30
-     },
+     "coefficient": "1/30",
      "factors": [
       {
        "quantity": "n"
@@ -110,19 +101,13 @@
    "lhs": "omega",
    "terms": [
     {
-     "coefficient": {
-      "num": 1308997,
-      "den": 12500000
-     },
+     "coefficient": 0.10471976,
      "factors": [
       {
        "quantity": "n"
       }
      ],
-     "tolerance": {
-      "num": 1,
-      "den": 10000000
-     }
+     "tolerance": 1e-07
     }
    ]
   },
@@ -131,10 +116,7 @@
    "lhs": "power",
    "terms": [
     {
-     "coefficient": {
-      "num": 1,
-      "den": 1000
-     },
+     "coefficient": 0.001,
      "factors": [
       {
        "quantity": "torque"
@@ -151,10 +133,7 @@
    "lhs": "heading",
    "terms": [
     {
-     "coefficient": {
-      "num": 1,
-      "den": 180
-     },
+     "coefficient": "1/180",
      "factors": [
       {
        "quantity": "heading_deg"
@@ -169,10 +148,7 @@
    "lhs": "pressure",
    "terms": [
     {
-     "coefficient": {
-      "num": 1,
-      "den": 1
-     },
+     "coefficient": 1,
      "factors": [
       {
        "quantity": "force"
@@ -190,10 +166,7 @@
    "lhs": "energy",
    "terms": [
     {
-     "coefficient": {
-      "num": 1,
-      "den": 2000
-     },
+     "coefficient": 0.0005,
      "factors": [
       {
        "quantity": "mass"
@@ -204,10 +177,7 @@
       }
      ],
      "constant": {
-      "value": {
-       "num": 1,
-       "den": 2
-      }
+      "value": 0.5
      }
     }
    ]

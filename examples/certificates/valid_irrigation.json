@@ -1,23 +1,8 @@
 {
  "kind": "irrigation",
- "kc": {
-  "num": 23,
-  "den": 20
- },
- "et0": {
-  "num": 150,
-  "den": 1
- },
- "rain": {
-  "num": 30,
-  "den": 1
- },
- "efficiency": {
-  "num": 3,
-  "den": 4
- },
- "applied": {
-  "num": 200,
-  "den": 1
- }
+ "kc": 1.15,
+ "et0": 150,
+ "rain": 30,
+ "efficiency": 0.75,
+ "applied": 200
 }

@@ -24,9 +24,9 @@ that it is at most `maxArea`, the user's requirement for the intended use.
 
 ```json
 { "kind": "area-metric",
-  "model": [ {"num": 101, "den": 1}, {"num": 104, "den": 1}, {"num": 98, "den": 1} ],
-  "data": [ {"num": 99, "den": 1}, {"num": 103, "den": 1} ],
-  "maxArea": {"num": 3, "den": 1}, "quantity": "peak pressure", "units": "kPa" }
+  "model": [ 101, 104, 98 ],
+  "data": [ 99, 103 ],
+  "maxArea": 3, "quantity": "peak pressure", "units": "kPa" }
 ```
 
 **What it does not prove**: that the samples describe the same quantity in the same conditions,

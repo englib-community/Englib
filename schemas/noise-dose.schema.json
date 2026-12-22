@@ -13,22 +13,35 @@
   "additionalProperties": false,
   "$defs": {
     "nonNegativeRat": {
-      "type": "object",
-      "required": [
-        "num",
-        "den"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "num": {
-          "type": "integer",
+      "description": "A fraction >= 0. Also a number >= 0 or a string \"n/d\".",
+      "anyOf": [
+        {
+          "type": "number",
           "minimum": 0
         },
-        "den": {
-          "type": "integer",
-          "minimum": 1
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(/[0-9]*[1-9][0-9]*)?$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "num",
+            "den"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "num": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "den": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
         }
-      }
+      ]
     }
   },
   "properties": {

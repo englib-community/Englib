@@ -588,10 +588,25 @@ A certificate without `kind` is a `truss-equilibrium` one. Any other `kind` is r
 
 ## Numbers
 
-All numbers are exact rationals `{"num": <integer>, "den": <positive integer>}`.
-Integers may be arbitrarily large. Fractions need not be in lowest terms.
-**Floating-point values are not accepted**: convert them explicitly (see
-`examples/python/Englib_truss_certificates.ipynb`).
+Wherever a certificate gives an exact fraction (`rat` in the schemas), it may be
+written in any of three forms, read alike:
+
+- a JSON number, such as `0.1`, `-2.5e3` or `7`: its exact decimal value as written (`0.1` is
+  1/10). Nothing is rounded, and a floating-point number written by a program is read as the
+  decimal it wrote (Python, for instance, writes the shortest decimal that gives back the same
+  double). At most 100000 decimal places;
+- a string `"n/d"` or `"n"`, such as `"3/4"` or `"-7"`, for fractions that have no finite
+  decimal form;
+- an object `{"num": n, "den": d}`, the original form.
+
+Integers may be arbitrarily large, and fractions need not be in lowest terms.
+
+Every theorem is about these exact values: a certificate from a program that computes in
+floating point says what it wrote, and a check of an equality (equilibrium, a residual) needs
+numbers that satisfy it exactly. Where they cannot, a kind can prove a bound on the error
+instead, as `linear-system` and `sparse-system` do for the answer of a linear solver. The Python
+package reads every form (`read_fraction`) and writes the short ones (`fraction_text`; `compact`
+turns a certificate written with objects into the short forms).
 
 ## Advice: margins, sensitivity and fixes
 

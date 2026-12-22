@@ -62,10 +62,7 @@
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": 2,
-           "den": 1
-          }
+          "const": 2
          },
          {
           "op": "pow",
@@ -87,73 +84,34 @@
  "inputs": [
   {
    "name": "emission",
-   "lo": {
-    "num": 50,
-    "den": 1
-   },
-   "hi": {
-    "num": 55,
-    "den": 1
-   }
+   "lo": 50,
+   "hi": 55
   },
   {
    "name": "wind",
-   "lo": {
-    "num": 4,
-    "den": 1
-   },
-   "hi": {
-    "num": 5,
-    "den": 1
-   }
+   "lo": 4,
+   "hi": 5
   },
   {
    "name": "spread y",
-   "lo": {
-    "num": 80,
-    "den": 1
-   },
-   "hi": {
-    "num": 90,
-    "den": 1
-   }
+   "lo": 80,
+   "hi": 90
   },
   {
    "name": "spread z",
-   "lo": {
-    "num": 40,
-    "den": 1
-   },
-   "hi": {
-    "num": 45,
-    "den": 1
-   }
+   "lo": 40,
+   "hi": 45
   },
   {
    "name": "height",
-   "lo": {
-    "num": 30,
-    "den": 1
-   },
-   "hi": {
-    "num": 32,
-    "den": 1
-   }
+   "lo": 30,
+   "hi": 32
   },
   {
    "name": "pi",
-   "lo": {
-    "num": 6283,
-    "den": 2000
-   },
-   "hi": {
-    "num": 3927,
-    "den": 1250
-   }
+   "lo": 3.1415,
+   "hi": 3.1416
   }
  ],
- "high": {
-  "num": 3,
-  "den": 5000
- }
+ "high": 0.0006
 }

@@ -1,24 +1,9 @@
 {
  "kind": "dosing",
- "dose": {
-  "num": 10,
-  "den": 1
- },
- "keepLow": {
-  "num": 2,
-  "den": 5
- },
- "keepHigh": {
-  "num": 3,
-  "den": 5
- },
+ "dose": 10,
+ "keepLow": 0.4,
+ "keepHigh": 0.6,
  "after": 3,
- "low": {
-  "num": 6,
-  "den": 1
- },
- "high": {
-  "num": 25,
-  "den": 1
- }
+ "low": 6,
+ "high": 25
 }

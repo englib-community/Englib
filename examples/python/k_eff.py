@@ -24,7 +24,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, k_eff_certificate
+from englib_cert import ENGLIB_HOME, check, fraction_text, k_eff_certificate, read_fraction
 
 # Invented two-group data (cm): diffusion, absorption, scattering, production.
 D = (F(13, 10), F(4, 10))
@@ -57,12 +57,12 @@ def main() -> int:
     good = {"thin_slab": k_eff_certificate(*slab(6, F(4))),
             "thick_slab": k_eff_certificate(*slab(8, F(15)))}
     for name, c in good.items():
-        lo, hi = (F(c[k]["num"], c[k]["den"]) for k in ("lower", "upper"))
+        lo, hi = (read_fraction(c[k]) for k in ("lower", "upper"))
         print(f"{name:12s} {float(lo):.6f} <= k <= {float(hi):.6f}")
     low = copy.deepcopy(good["thick_slab"])
-    low["upper"] = {"num": 99, "den": 100}
+    low["upper"] = 0.99
     wrong = copy.deepcopy(good["thin_slab"])
-    wrong["importance"][0]["num"] *= 2
+    wrong["importance"][0] = fraction_text(read_fraction(wrong["importance"][0]) * 2)
     bad = {"upper_too_low": low, "wrong_importance": wrong}
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(should fail) {k}" for k in bad]

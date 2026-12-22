@@ -1,1 +1,1 @@
-{"kind": "sludge-age", "volume": {"num": 3000, "den": 1}, "solids": {"num": 3, "den": 1}, "wasteFlow": {"num": 40, "den": 1}, "wasteSolids": {"num": 10, "den": 1}, "flow": {"num": 10000, "den": 1}, "pollution": {"num": 1, "den": 4}, "minAge": {"num": 15, "den": 1}, "maxRatio": {"num": 3, "den": 10}}
+{"kind": "sludge-age", "volume": 3000, "solids": 3, "wasteFlow": 40, "wasteSolids": 10, "flow": 10000, "pollution": 0.25, "minAge": 15, "maxRatio": 0.3}

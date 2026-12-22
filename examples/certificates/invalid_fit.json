@@ -1,16 +1,7 @@
 {
  "kind": "fit",
- "diameter": {
-  "num": 40,
-  "den": 1
- },
+ "diameter": 40,
  "fit": "H7/k6",
- "minClearance": {
-  "num": 5,
-  "den": 1
- },
- "maxClearance": {
-  "num": 60,
-  "den": 1
- }
+ "minClearance": 5,
+ "maxClearance": 60
 }

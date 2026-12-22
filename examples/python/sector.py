@@ -51,7 +51,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, popov_certificate, sector_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, popov_certificate, sector_certificate
 
 STEP = F(1, 10)                  # sampling period h (s)
 SPRING = F(4)                    # spring stiffness per unit mass (N/m/kg)
@@ -66,7 +66,7 @@ START = [F(1), F(0)]             # simulated start: 1 m, at rest
 
 
 def rat(x: F) -> dict:
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def damper():
@@ -92,7 +92,7 @@ def ct_cart():
 
 
 def frac(r: dict) -> F:
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def simulate(A, Bu, K, phi, steps=SIM_STEPS):
@@ -157,7 +157,7 @@ def main() -> int:
     c["a"] = [rat(ACT_LOW / 2)]
     bad["actuator_weaker"] = c  # claims the same proof for an actuator down to 25 %
     c = copy.deepcopy(good["damper_saturation"])
-    c["rho"] = rat(F(c["rho"]["num"], c["rho"]["den"]) / 2)
+    c["rho"] = rat(read_fraction(c["rho"]) / 2)
     bad["decay_too_fast"] = c  # claims a decay the loop does not have
     c = copy.deepcopy(good["ct_damper_saturation"])
     c["alpha"] = rat(DAMPING)

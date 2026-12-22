@@ -42,7 +42,7 @@ from fractions import Fraction
 
 import _englib_path  # noqa: F401  (repository copy of the library)
 
-from englib_cert import ENGLIB_HOME, check, solve_spd, sparse_system_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, solve_spd, sparse_system_certificate
 
 SIDE = 30                         # squares along each side
 CONDUCTANCE = 2                   # W/K between two neighbouring squares (and to the frame)
@@ -92,7 +92,7 @@ def main() -> int:
     good = {"sparse_system_plate": certificate(SIDE, LIMIT)}
     too_hot = certificate(SIDE, TIGHT_LIMIT)
     too_stiff = json.loads(json.dumps(good["sparse_system_plate"]))
-    too_stiff["mu"]["num"] *= 4
+    too_stiff["mu"] = fraction_text(read_fraction(too_stiff["mu"]) * 4)
     bad = {"sparse_system_plate_too_hot": too_hot, "sparse_system_plate_too_stiff": too_stiff}
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(should fail) {k}" for k in bad]

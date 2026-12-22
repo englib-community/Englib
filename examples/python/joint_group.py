@@ -26,7 +26,7 @@ def joint(fy=-20000, moment=2000000, allowed=200, size=60):
 
 def not_centred():
     c = joint()
-    c["pieces"][0]["x"] = {"num": 0, "den": 1}
+    c["pieces"][0]["x"] = 0
     return c
 
 

@@ -1,1 +1,1 @@
-{"kind": "film-thickness", "rate": {"num": 1, "den": 10}, "time": {"num": 1000, "den": 1}, "low": {"num": 95, "den": 1}, "high": {"num": 105, "den": 1}}
+{"kind": "film-thickness", "rate": 0.1, "time": 1000, "low": 95, "high": 105}

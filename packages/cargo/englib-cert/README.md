@@ -8,8 +8,8 @@ theorem proved in Lean or says what is wrong. No dependencies.
 use englib_cert::{check, json, q};
 
 let cert = json!({"kind": "noise-dose", "country": "US", "law": "29-cfr-1910-95",
-                  "periods": [{"level": q!(90), "hours": q!(4)},
-                              {"level": q!(95), "hours": q!(2)}]});
+                  "periods": [{"level": 90, "hours": 4},
+                              {"level": 95.5, "hours": q!(5, 3)}]});
 let result = check(&cert)?;              // result.ok, result.verdict, result.error
 ```
 

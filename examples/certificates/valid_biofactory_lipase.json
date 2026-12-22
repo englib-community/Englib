@@ -1,1 +1,1 @@
-{"kind": "enzyme-activity", "initial": {"num": 100, "den": 1}, "rate": {"num": 1, "den": 100}, "time": {"num": 24, "den": 1}, "minActivity": {"num": 75, "den": 1}}
+{"kind": "enzyme-activity", "initial": 100, "rate": 0.01, "time": 24, "minActivity": 75}

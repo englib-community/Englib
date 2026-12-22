@@ -1,1 +1,1 @@
-{"kind": "cornering", "grip": {"num": 4, "den": 5}, "gravity": {"num": 981, "den": 100}, "radius": {"num": 50, "den": 1}, "speed": {"num": 21, "den": 1}, "track": {"num": 8, "den": 5}, "centreHeight": {"num": 11, "den": 20}}
+{"kind": "cornering", "grip": 0.8, "gravity": 9.81, "radius": 50, "speed": 21, "track": 1.6, "centreHeight": 0.55}

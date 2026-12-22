@@ -30,7 +30,7 @@ from copy import deepcopy
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, bounded_real_certificate, check, small_gain_certificate
+from englib_cert import read_fraction, ENGLIB_HOME, bounded_real_certificate, check, small_gain_certificate
 
 A = [[1, F("0.01")], [0, F("0.98")]]
 B = [[0], [F("0.1")]]
@@ -51,14 +51,14 @@ def main() -> int:
     too_large = deepcopy(small)
     too_large["second"] = bounded_real_certificate(*lag(1))
     low_claim = deepcopy(large)
-    low_claim["second"]["gamma2"] = {"num": 1, "den": 4}
+    low_claim["second"]["gamma2"] = 0.25
     two_inputs = deepcopy(small)
     two_inputs["second"] = bounded_real_certificate([[F(1, 2)]], [[1, 1]], [[F(1, 10)]],
                                                     [[0, 0]])
     bad = {"small_gain_unit_error": too_large, "small_gain_low_claim": low_claim,
            "small_gain_shapes": two_inputs}
     results = check([small, large] + list(bad.values()))
-    g = lambda c: (c["gamma2"]["num"] / c["gamma2"]["den"]) ** 0.5
+    g = lambda c: (float(read_fraction(c["gamma2"]))) ** 0.5
     for name, c in (("lag of gain 0.2", small), ("lag of gain 0.8", large)):
         print(f"{name:16s} γ₁ ≤ {g(c['first']):.4f}, γ₂ ≤ {g(c['second']):.4f}, "
               f"γ₁γ₂ ≤ {g(c['first']) * g(c['second']):.4f}")

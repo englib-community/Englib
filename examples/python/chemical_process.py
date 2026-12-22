@@ -51,13 +51,13 @@ def main() -> int:
     good = {"burner": burner, "three_tanks": tanks, "tube": tube, "catalyst_bed": bed}
     bad = {}
     c = copy.deepcopy(burner)
-    c["low"], c["high"] = {"num": 2200, "den": 1}, {"num": 2400, "den": 1}
+    c["low"], c["high"] = 2200, 2400
     bad["burner_too_hot"] = c
     c = copy.deepcopy(tanks)
     c["tanks"] = 1
     bad["one_tank"] = c
     c = copy.deepcopy(bed)
-    c["particleDiameter"] = {"num": 2, "den": 1000}
+    c["particleDiameter"] = 0.002
     bad["bed_fine_particles"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

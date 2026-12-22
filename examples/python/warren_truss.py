@@ -16,7 +16,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import check, solve_exact, to_certificate, warren_truss
+from englib_cert import read_fraction, fraction_text, check, solve_exact, to_certificate, warren_truss
 
 
 def main() -> int:
@@ -31,8 +31,9 @@ def main() -> int:
     good.write_text(json.dumps(cert, indent=1))
 
     tampered = json.loads(json.dumps(cert))
-    tampered["elements"][0]["q"] = {"num": cert["elements"][0]["q"]["num"] + 1,
-                                    "den": cert["elements"][0]["q"]["den"]}
+    tampered["elements"][0]["q"] = fraction_text(
+        read_fraction(cert["elements"][0]["q"])
+        + Fraction(1, read_fraction(cert["elements"][0]["q"]).denominator))
     bad = out / f"warren_{panels}_tampered.json"
     bad.write_text(json.dumps(tampered, indent=1))
 

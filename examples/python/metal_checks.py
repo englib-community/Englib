@@ -40,13 +40,13 @@ def main() -> int:
     good = {"cell": cell, "residue": residue, "heap": heap}
     bad = {}
     c = copy.deepcopy(cell)
-    c["efficiency"] = {"num": 9, "den": 10}
+    c["efficiency"] = 0.9
     bad["cell_inefficient"] = c
     c = copy.deepcopy(residue)
-    c["ratio"] = {"num": 3, "den": 2}
+    c["ratio"] = 1.5
     bad["residue_less_water"] = c
     c = copy.deepcopy(heap)
-    c["gradient"] = {"num": 7, "den": 10}
+    c["gradient"] = 0.7
     bad["heap_steep"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

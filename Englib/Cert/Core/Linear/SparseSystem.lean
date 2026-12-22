@@ -24,7 +24,7 @@ limit. The work grows with the size of the factor, not with `n²`.
   "K": {"den": 1, "rows": [[0, 2, 1, -1], [0, -1, 1, 2]]},
   "f": {"den": 1, "num": [1, 1]},
   "v": {"den": 1000, "num": [1000, 1000]},
-  "mu": {"num": 1, "den": 2},
+  "mu": 0.5,
   "factor": {"den": 1024, "cols": [[0, 1024, 1, -512], [1, 887]]},
   "limit": {"den": 10, "num": [11, 11]} }
 ```

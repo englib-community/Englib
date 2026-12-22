@@ -35,10 +35,10 @@ def main() -> int:
     good = {"copper": copper, "zinc": zinc}
     bad = {}
     c = copy.deepcopy(copper)
-    c["grade"] = {"num": 25, "den": 10000}
+    c["grade"] = 0.0025
     bad["copper_lean"] = c
     c = copy.deepcopy(zinc)
-    c["temperature"] = {"num": 1150, "den": 1}
+    c["temperature"] = 1150
     bad["zinc_cold"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

@@ -22,10 +22,7 @@
           "op": "pi"
          },
          {
-          "const": {
-           "num": 180,
-           "den": 1
-          }
+          "const": 180
          }
         ]
        }
@@ -38,33 +35,15 @@
  "inputs": [
   {
    "name": "boom length m",
-   "lo": {
-    "num": 20,
-    "den": 1
-   },
-   "hi": {
-    "num": 401,
-    "den": 20
-   }
+   "lo": 20,
+   "hi": 20.05
   },
   {
    "name": "boom angle deg",
-   "lo": {
-    "num": 55,
-    "den": 1
-   },
-   "hi": {
-    "num": 65,
-    "den": 1
-   }
+   "lo": 55,
+   "hi": 65
   }
  ],
- "low": {
-  "num": 8,
-  "den": 1
- },
- "high": {
-  "num": 11,
-  "den": 1
- }
+ "low": 8,
+ "high": 11
 }

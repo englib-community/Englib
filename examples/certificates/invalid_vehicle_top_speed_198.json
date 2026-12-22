@@ -1,1 +1,1 @@
-{"kind": "road-power", "rolling": {"num": 1, "den": 100}, "mass": {"num": 1800, "den": 1}, "gravity": {"num": 981, "den": 100}, "drag": {"num": 483, "den": 1250}, "speed": {"num": 55, "den": 1}, "power": {"num": 60000, "den": 1}}
+{"kind": "road-power", "rolling": 0.01, "mass": 1800, "gravity": 9.81, "drag": 0.3864, "speed": 55, "power": 60000}

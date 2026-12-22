@@ -57,7 +57,7 @@ def main() -> int:
     good = {"density": density, "gauge_block": block}
     bad = {}
     c = copy.deepcopy(density)
-    c["uncertainty"] = {"num": 1, "den": 2000}
+    c["uncertainty"] = 0.0005
     bad["density_too_small"] = c
     c = copy.deepcopy(density)
     c["independent"] = True

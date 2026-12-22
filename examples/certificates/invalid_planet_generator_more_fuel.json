@@ -1,1 +1,1 @@
-{"kind": "fuel-co2", "fuel": {"num": 1100, "den": 1}, "carbonShare": {"num": 43, "den": 50}, "co2Molar": {"num": 4401, "den": 100}, "carbonMolar": {"num": 12011, "den": 1000}, "cap": {"num": 3200, "den": 1}}
+{"kind": "fuel-co2", "fuel": 1100, "carbonShare": 0.86, "co2Molar": 44.01, "carbonMolar": 12.011, "cap": 3200}

@@ -4,10 +4,7 @@
   "op": "div",
   "args": [
    {
-    "const": {
-     "num": 38,
-     "den": 125
-    }
+    "const": 0.304
    },
    {
     "op": "sqrt",
@@ -22,18 +19,9 @@
  "inputs": [
   {
    "name": "ionic strength",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 3,
-    "den": 200
-   }
+   "lo": 0.01,
+   "hi": 0.015
   }
  ],
- "high": {
-  "num": 5,
-  "den": 1
- }
+ "high": 5
 }

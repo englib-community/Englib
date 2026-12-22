@@ -50,15 +50,15 @@ def main() -> int:
     good = {"range": rng, "curve": curve, "top_speed": top}
     bad = {}
     c = copy.deepcopy(rng)
-    c["minRange"] = {"num": 400000, "den": 1}
+    c["minRange"] = 400000
     bad["range_optimistic"] = c
     c = copy.deepcopy(curve)
-    c["speed"] = {"num": 21, "den": 1}
+    c["speed"] = 21
     bad["curve_too_fast"] = c
     bad["tall_van"] = cornering_certificate(grip="1.0", gravity="9.81", radius=50, speed=18,
                                             track="1.4", centre_height="1.1")
     c = copy.deepcopy(top)
-    c["speed"] = {"num": 55, "den": 1}
+    c["speed"] = 55
     bad["top_speed_198"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

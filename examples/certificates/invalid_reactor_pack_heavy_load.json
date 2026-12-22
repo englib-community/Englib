@@ -1,1 +1,1 @@
-{"kind": "battery-pack", "series": 14, "parallel": 4, "cellVoltage": {"num": 18, "den": 5}, "cellCapacity": {"num": 3, "den": 1}, "current": {"num": 12, "den": 1}, "minEnergy": {"num": 600, "den": 1}, "minHours": {"num": 6, "den": 5}}
+{"kind": "battery-pack", "series": 14, "parallel": 4, "cellVoltage": 3.6, "cellCapacity": 3, "current": 12, "minEnergy": 600, "minHours": 1.2}

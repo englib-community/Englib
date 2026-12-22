@@ -38,10 +38,10 @@ def main() -> int:
     good = {"transformer": transformer, "hydro": hydro}
     bad = {}
     c = copy.deepcopy(transformer)
-    c["copperLoss"] = {"num": 30, "den": 1}
+    c["copperLoss"] = 30
     bad["transformer_lossy"] = c
     c = copy.deepcopy(hydro)
-    c["lossCoefficient"] = {"num": 40, "den": 1}
+    c["lossCoefficient"] = 40
     bad["hydro_long_pipe"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

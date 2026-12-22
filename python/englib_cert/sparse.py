@@ -19,6 +19,8 @@ import math
 from collections import deque
 from fractions import Fraction
 
+from ._common import fraction_text
+
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
     "nested_dissection",
@@ -289,7 +291,7 @@ def sparse_system_certificate(entries, f, v, *, limit=None, source=None, digits=
         "K": {"den": den_k, "rows": [_flat(sorted(r.items()), den_k) for r in rows]},
         "f": _vec(f),
         "v": _vec(v),
-        "mu": {"num": mu.numerator, "den": mu.denominator},
+        "mu": fraction_text(mu),
         "factor": {"den": den_l,
                    "cols": [[x for i in sorted(c) for x in (i, c[i])] for c in lcols]},
     }

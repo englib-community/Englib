@@ -1,1 +1,1 @@
-{"kind": "weibull-survival", "referenceVolume": {"num": 1, "den": 1}, "referenceStress": {"num": 300, "den": 1}, "weibullModulus": 10, "volume": {"num": 20, "den": 1}, "stress": {"num": 150, "den": 1}, "minSurvival": {"num": 49, "den": 50}}
+{"kind": "weibull-survival", "referenceVolume": 1, "referenceStress": 300, "weibullModulus": 10, "volume": 20, "stress": 150, "minSurvival": 0.98}

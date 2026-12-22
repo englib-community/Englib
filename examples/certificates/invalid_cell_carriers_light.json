@@ -1,1 +1,1 @@
-{"kind": "drug-loading", "drug": {"num": 8, "den": 1}, "carrier": {"num": 88, "den": 1}, "minContent": {"num": 1, "den": 10}}
+{"kind": "drug-loading", "drug": 8, "carrier": 88, "minContent": 0.1}

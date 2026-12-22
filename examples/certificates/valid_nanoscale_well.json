@@ -1,1 +1,1 @@
-{"kind": "box-gap", "constant": {"num": 47, "den": 125}, "size": {"num": 2, "den": 1}, "level": 1, "minGap": {"num": 7, "den": 25}}
+{"kind": "box-gap", "constant": 0.376, "size": 2, "level": 1, "minGap": 0.28}

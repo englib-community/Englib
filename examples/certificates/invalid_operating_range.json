@@ -6,27 +6,15 @@
    "conditions": [
     {
      "condition": "temperature",
-     "unit": "\u00b0C",
-     "lo": {
-      "num": -20,
-      "den": 1
-     },
-     "hi": {
-      "num": 70,
-      "den": 1
-     }
+     "unit": "°C",
+     "lo": -20,
+     "hi": 70
     },
     {
      "condition": "humidity",
      "unit": "%",
-     "lo": {
-      "num": 5,
-      "den": 1
-     },
-     "hi": {
-      "num": 95,
-      "den": 1
-     }
+     "lo": 5,
+     "hi": 95
     }
    ]
   },
@@ -35,27 +23,15 @@
    "conditions": [
     {
      "condition": "temperature",
-     "unit": "\u00b0C",
-     "lo": {
-      "num": -30,
-      "den": 1
-     },
-     "hi": {
-      "num": 50,
-      "den": 1
-     }
+     "unit": "°C",
+     "lo": -30,
+     "hi": 50
     },
     {
      "condition": "humidity",
      "unit": "%",
-     "lo": {
-      "num": 5,
-      "den": 1
-     },
-     "hi": {
-      "num": 100,
-      "den": 1
-     }
+     "lo": 5,
+     "hi": 100
     }
    ]
   }
@@ -67,25 +43,13 @@
    "ratings": [
     {
      "condition": "temperature",
-     "lo": {
-      "num": 0,
-      "den": 1
-     },
-     "hi": {
-      "num": 70,
-      "den": 1
-     }
+     "lo": 0,
+     "hi": 70
     },
     {
      "condition": "humidity",
-     "lo": {
-      "num": 5,
-      "den": 1
-     },
-     "hi": {
-      "num": 95,
-      "den": 1
-     }
+     "lo": 5,
+     "hi": 95
     }
    ]
   },
@@ -95,25 +59,13 @@
    "ratings": [
     {
      "condition": "temperature",
-     "lo": {
-      "num": -40,
-      "den": 1
-     },
-     "hi": {
-      "num": 105,
-      "den": 1
-     }
+     "lo": -40,
+     "hi": 105
     },
     {
      "condition": "humidity",
-     "lo": {
-      "num": 0,
-      "den": 1
-     },
-     "hi": {
-      "num": 100,
-      "den": 1
-     }
+     "lo": 0,
+     "hi": 100
     }
    ]
   },
@@ -123,14 +75,8 @@
    "ratings": [
     {
      "condition": "temperature",
-     "lo": {
-      "num": -40,
-      "den": 1
-     },
-     "hi": {
-      "num": 60,
-      "den": 1
-     }
+     "lo": -40,
+     "hi": 60
     }
    ]
   }

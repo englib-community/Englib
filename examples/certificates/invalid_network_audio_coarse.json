@@ -1,1 +1,1 @@
-{"kind": "quantise-error", "step": {"num": 12, "den": 1000}, "tolerance": {"num": 1, "den": 200}}
+{"kind": "quantise-error", "step": 0.012, "tolerance": 0.005}

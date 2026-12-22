@@ -1,1 +1,1 @@
-{"kind": "hydro-power", "efficiency": {"num": 4, "den": 5}, "density": {"num": 1000, "den": 1}, "gravity": {"num": 981, "den": 100}, "flow": {"num": 1, "den": 2}, "grossHead": {"num": 50, "den": 1}, "lossCoefficient": {"num": 40, "den": 1}, "minPower": {"num": 175000, "den": 1}}
+{"kind": "hydro-power", "efficiency": 0.8, "density": 1000, "gravity": 9.81, "flow": 0.5, "grossHead": 50, "lossCoefficient": 40, "minPower": 175000}

@@ -1,23 +1,8 @@
 {
  "kind": "stall",
- "weight": {
-  "num": 10000,
-  "den": 1
- },
- "density": {
-  "num": 49,
-  "den": 40
- },
- "area": {
-  "num": 16,
-  "den": 1
- },
- "liftCoefficient": {
-  "num": 8,
-  "den": 5
- },
- "speed": {
-  "num": 30,
-  "den": 1
- }
+ "weight": 10000,
+ "density": 1.225,
+ "area": 16,
+ "liftCoefficient": 1.6,
+ "speed": 30
 }

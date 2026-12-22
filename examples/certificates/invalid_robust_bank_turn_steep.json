@@ -4,10 +4,7 @@
   "op": "div",
   "args": [
    {
-    "const": {
-     "num": 1,
-     "den": 1
-    }
+    "const": 1
    },
    {
     "op": "cos",
@@ -25,10 +22,7 @@
           "op": "pi"
          },
          {
-          "const": {
-           "num": 180,
-           "den": 1
-          }
+          "const": 180
          }
         ]
        }
@@ -41,18 +35,9 @@
  "inputs": [
   {
    "name": "bank deg",
-   "lo": {
-    "num": 0,
-    "den": 1
-   },
-   "hi": {
-    "num": 70,
-    "den": 1
-   }
+   "lo": 0,
+   "hi": 70
   }
  ],
- "high": {
-  "num": 5,
-  "den": 2
- }
+ "high": 2.5
 }

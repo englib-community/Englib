@@ -3,36 +3,18 @@
  "events": [
   {
    "name": "supplier late",
-   "lo": {
-    "num": 1,
-    "den": 10
-   },
-   "hi": {
-    "num": 1,
-    "den": 5
-   }
+   "lo": 0.1,
+   "hi": 0.2
   },
   {
    "name": "backup late",
-   "lo": {
-    "num": 1,
-    "den": 10
-   },
-   "hi": {
-    "num": 3,
-    "den": 10
-   }
+   "lo": 0.1,
+   "hi": 0.3
   },
   {
    "name": "permit refused",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   }
  ],
  "independent": true,
@@ -53,8 +35,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 10
- }
+ "limit": 0.1
 }

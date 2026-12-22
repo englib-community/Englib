@@ -22,44 +22,20 @@
  "inputs": [
   {
    "name": "supply",
-   "lo": {
-    "num": 49,
-    "den": 10
-   },
-   "hi": {
-    "num": 51,
-    "den": 10
-   }
+   "lo": 4.9,
+   "hi": 5.1
   },
   {
    "name": "LED",
-   "lo": {
-    "num": 19,
-    "den": 10
-   },
-   "hi": {
-    "num": 21,
-    "den": 10
-   }
+   "lo": 1.9,
+   "hi": 2.1
   },
   {
    "name": "resistor",
-   "lo": {
-    "num": 297,
-    "den": 2
-   },
-   "hi": {
-    "num": 303,
-    "den": 2
-   }
+   "lo": 148.5,
+   "hi": 151.5
   }
  ],
- "low": {
-  "num": 3,
-  "den": 200
- },
- "high": {
-  "num": 1,
-  "den": 50
- }
+ "low": 0.015,
+ "high": 0.02
 }

@@ -1,1 +1,1 @@
-{"kind": "ballast-capacity", "waterDensity": {"num": 1025, "den": 1}, "volume": {"num": 10, "den": 1}, "mass": {"num": 9800, "den": 1}, "capacity": {"num": 500, "den": 1}}
+{"kind": "ballast-capacity", "waterDensity": 1025, "volume": 10, "mass": 9800, "capacity": 500}

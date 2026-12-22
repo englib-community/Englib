@@ -1,1 +1,1 @@
-{"kind": "wood-shrinkage", "size": {"num": 200, "den": 1}, "totalShrinkage": {"num": 2, "den": 25}, "fibreSaturation": {"num": 7, "den": 25}, "moistureFrom": {"num": 7, "den": 20}, "moistureTo": {"num": 8, "den": 100}, "maxShrinkage": {"num": 46, "den": 5}}
+{"kind": "wood-shrinkage", "size": 200, "totalShrinkage": 0.08, "fibreSaturation": 0.28, "moistureFrom": 0.35, "moistureTo": 0.08, "maxShrinkage": 9.2}

@@ -40,7 +40,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, bounded_real_certificate, check,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, bounded_real_certificate, check,
                          ct_bounded_real_certificate)
 
 H = F(1, 10)       # sampling period (s)
@@ -92,20 +92,20 @@ def main() -> int:
     for label, cs, systems, ct in (("sampled", certs, SYSTEMS, False),
                                    ("continuous", certs_ct, SYSTEMS_CT, True)):
         for name, c in cs.items():
-            g2 = F(c["gamma2"]["num"], c["gamma2"]["den"])
+            g2 = read_fraction(c["gamma2"])
             print(f"{name:8s} {label:10s} certified gain gamma ≈ {math.sqrt(g2):.4f}; "
                   f"frequency sweep peak {sweep_peak(*systems[name], continuous=ct):.4f}")
     bad = {}
     c = copy.deepcopy(certs["light"])
-    g2 = F(c["gamma2"]["num"], c["gamma2"]["den"]) * TAMPER
-    c["gamma2"] = {"num": g2.numerator, "den": g2.denominator}
+    g2 = read_fraction(c["gamma2"]) * TAMPER
+    c["gamma2"] = fraction_text(g2)
     bad["gain_too_small"] = c  # claims a smaller gain with the same P: the identity fails
     c = copy.deepcopy(certs["damped"])
     c["A"] = certs["light"]["A"]
     bad["wrong_system"] = c  # the damped system's certificate reused for the light one
     c = copy.deepcopy(certs_ct["light"])
-    g2 = F(c["gamma2"]["num"], c["gamma2"]["den"]) * TAMPER
-    c["gamma2"] = {"num": g2.numerator, "den": g2.denominator}
+    g2 = read_fraction(c["gamma2"]) * TAMPER
+    c["gamma2"] = fraction_text(g2)
     bad["ct_gain_too_small"] = c
     good = {**certs, **{f"ct_{k}": v for k, v in certs_ct.items()}}
     results = check(list(good.values()) + list(bad.values()))

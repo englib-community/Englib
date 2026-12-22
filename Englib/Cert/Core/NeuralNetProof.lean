@@ -21,10 +21,10 @@ property that holds, given enough splits.
 { "kind": "relu-proof",
   "layers": [ { "weights": [[...], ...], "bias": [...] }, ... ],
   "inputLow": [...], "inputHigh": [...],
-  "objective": [...], "bound": {"num": 3, "den": 2},
-  "nodes": [ {"lemma": [0, 2], "atLeast": {"num": -1, "den": 4}, "proof": [...]},
+  "objective": [...], "bound": 1.5,
+  "nodes": [ {"lemma": [0, 2], "atLeast": -0.25, "proof": [...]},
              {"split": [0, 1]},
-             {"leaf": [{"fact": [0, 1, 0], "m": {"num": 1, "den": 1}}, ...]},
+             {"leaf": [{"fact": [0, 1, 0], "m": 1}, ...]},
              {"leaf": [...]} ] }
 ```
 

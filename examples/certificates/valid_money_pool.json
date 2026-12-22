@@ -1,1 +1,1 @@
-{"kind": "insurance-pool", "variance": {"num": 100000000, "den": 1}, "policies": 10000, "maxVariance": {"num": 10000, "den": 1}}
+{"kind": "insurance-pool", "variance": 100000000, "policies": 10000, "maxVariance": 10000}

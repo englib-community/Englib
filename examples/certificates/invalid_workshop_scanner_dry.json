@@ -1,1 +1,1 @@
-{"kind": "lithography-resolution", "k1": {"num": 3, "den": 10}, "k2": {"num": 1, "den": 2}, "wavelength": {"num": 193, "den": 1}, "aperture": {"num": 12, "den": 10}, "feature": {"num": 45, "den": 1}, "minFocus": {"num": 50, "den": 1}}
+{"kind": "lithography-resolution", "k1": 0.3, "k2": 0.5, "wavelength": 193, "aperture": 1.2, "feature": 45, "minFocus": 50}

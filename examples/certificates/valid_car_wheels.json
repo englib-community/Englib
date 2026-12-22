@@ -1,1 +1,1 @@
-{"kind": "speedometer-error", "shown": {"num": 100, "den": 1}, "originalDiameter": {"num": 6319, "den": 10}, "fittedDiameter": {"num": 3284, "den": 5}, "maxTrue": {"num": 105, "den": 1}}
+{"kind": "speedometer-error", "shown": 100, "originalDiameter": 631.9, "fittedDiameter": 656.8, "maxTrue": 105}

@@ -2,46 +2,25 @@
  "kind": "uncertainty-budget",
  "quantity": "length",
  "unit": "mm",
- "coverage": {
-  "num": 2,
-  "den": 1
- },
- "limit": {
-  "num": 1,
-  "den": 100
- },
+ "coverage": 2,
+ "limit": 0.01,
  "sources": [
   {
    "name": "reference gauge block",
-   "u": {
-    "num": 1,
-    "den": 1000
-   }
+   "u": 0.001
   },
   {
    "name": "caliper resolution",
-   "u": {
-    "num": 29,
-    "den": 10000
-   }
+   "u": 0.0029
   },
   {
-   "name": "temperature (per \u00b0C)",
-   "u": {
-    "num": 1,
-    "den": 2
-   },
-   "sensitivity": {
-    "num": 23,
-    "den": 10000
-   }
+   "name": "temperature (per °C)",
+   "u": 0.5,
+   "sensitivity": 0.0023
   },
   {
    "name": "repeatability",
-   "u": {
-    "num": 2,
-    "den": 1000
-   }
+   "u": 0.002
   }
  ]
 }

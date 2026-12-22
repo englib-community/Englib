@@ -42,10 +42,10 @@ def main() -> int:
     good = {"enzyme": enzyme, "fermenter": fermenter, "purification": purification}
     bad = {}
     c = copy.deepcopy(enzyme)
-    c["substrate"] = {"num": 1, "den": 5}
+    c["substrate"] = 0.2
     bad["enzyme_low_substrate"] = c
     c = copy.deepcopy(fermenter)
-    c["turnaround"] = {"num": 12, "den": 1}
+    c["turnaround"] = 12
     bad["fermenter_slow_turnaround"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

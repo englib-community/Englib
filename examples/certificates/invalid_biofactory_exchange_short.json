@@ -1,1 +1,1 @@
-{"kind": "diafiltration", "initial": {"num": 100, "den": 1}, "diavolumes": {"num": 6, "den": 1}, "sieving": {"num": 1, "den": 1}, "maxLeft": {"num": 1, "den": 10}}
+{"kind": "diafiltration", "initial": 100, "diavolumes": 6, "sieving": 1, "maxLeft": 0.1}

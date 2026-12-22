@@ -1,1 +1,1 @@
-{"kind": "photo-overlap", "base": {"num": 1200, "den": 1}, "side": {"num": 230, "den": 1}, "height": {"num": 2000, "den": 1}, "focal": {"num": 100, "den": 1}, "minOverlap": {"num": 3, "den": 5}}
+{"kind": "photo-overlap", "base": 1200, "side": 230, "height": 2000, "focal": 100, "minOverlap": 0.6}

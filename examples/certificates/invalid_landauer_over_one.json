@@ -1,17 +1,8 @@
 {
  "kind": "landauer",
- "quantum": {
-  "num": 7748091729,
-  "den": 100000000000000
- },
+ "quantum": 7.748091729e-05,
  "transmission": [
-  {
-   "num": 6,
-   "den": 5
-  }
+  1.2
  ],
- "required": {
-  "num": 0,
-  "den": 1
- }
+ "required": 0
 }

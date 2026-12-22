@@ -1,31 +1,10 @@
 {
  "kind": "turbine",
- "inPressure": {
-  "num": 16,
-  "den": 1
- },
- "inTemperature": {
-  "num": 16263,
-  "den": 20
- },
- "outPressure": {
-  "num": 4,
-  "den": 1
- },
- "outTemperature": {
-  "num": 12463,
-  "den": 20
- },
- "flow": {
-  "num": 300,
-  "den": 1
- },
- "power": {
-  "num": 95641,
-  "den": 1
- },
- "tolerance": {
-  "num": 1,
-  "den": 1000
- }
+ "inPressure": 16,
+ "inTemperature": 813.15,
+ "outPressure": 4,
+ "outTemperature": 623.15,
+ "flow": 300,
+ "power": 95641,
+ "tolerance": 0.001
 }

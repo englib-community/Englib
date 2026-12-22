@@ -1,111 +1,45 @@
 {
  "kind": "heat-loss",
- "room": {
-  "num": 20,
-  "den": 1
- },
- "cold": {
-  "num": -10,
-  "den": 1
- },
- "extra": {
-  "num": 60,
-  "den": 1
- },
- "heating": {
-  "num": 5000,
-  "den": 1
- },
- "dew": {
-  "num": 12,
-  "den": 1
- },
+ "room": 20,
+ "cold": -10,
+ "extra": 60,
+ "heating": 5000,
+ "dew": 12,
  "walls": [
   {
-   "area": {
-    "num": 100,
-    "den": 1
-   },
-   "inside": {
-    "num": 13,
-    "den": 100
-   },
-   "outside": {
-    "num": 1,
-    "den": 25
-   },
+   "area": 100,
+   "inside": 0.13,
+   "outside": 0.04,
    "layers": [
     {
-     "thickness": {
-      "num": 1,
-      "den": 5
-     },
-     "conductivity": {
-      "num": 1,
-      "den": 1
-     }
+     "thickness": 0.2,
+     "conductivity": 1
     },
     {
-     "thickness": {
-      "num": 1,
-      "den": 5
-     },
-     "conductivity": {
-      "num": 1,
-      "den": 25
-     }
+     "thickness": 0.2,
+     "conductivity": 0.04
     }
    ]
   },
   {
-   "area": {
-    "num": 80,
-    "den": 1
-   },
-   "inside": {
-    "num": 1,
-    "den": 10
-   },
-   "outside": {
-    "num": 1,
-    "den": 25
-   },
+   "area": 80,
+   "inside": 0.1,
+   "outside": 0.04,
    "layers": [
     {
-     "thickness": {
-      "num": 3,
-      "den": 10
-     },
-     "conductivity": {
-      "num": 1,
-      "den": 25
-     }
+     "thickness": 0.3,
+     "conductivity": 0.04
     }
    ]
   },
   {
-   "area": {
-    "num": 15,
-    "den": 1
-   },
-   "inside": {
-    "num": 13,
-    "den": 100
-   },
-   "outside": {
-    "num": 1,
-    "den": 25
-   },
+   "area": 15,
+   "inside": 0.13,
+   "outside": 0.04,
    "layers": [
     {
-     "thickness": {
-      "num": 1,
-      "den": 50
-     },
-     "conductivity": {
-      "num": 1,
-      "den": 25
-     }
+     "thickness": 0.02,
+     "conductivity": 0.04
     }
    ]
   }

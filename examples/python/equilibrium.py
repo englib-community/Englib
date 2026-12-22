@@ -31,7 +31,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, equilibrium_residuals, static_equilibrium_certificate
+from englib_cert import read_fraction, ENGLIB_HOME, check, equilibrium_residuals, static_equilibrium_certificate
 
 TOP = (0, 0, 3000)
 APPLIED = [
@@ -57,12 +57,12 @@ def main() -> int:
         "frame_solver": static_equilibrium_certificate(APPLIED, solver_reactions()),
     }
     for name, c in certs.items():
-        tf = F(c["forceTolerance"]["num"], c["forceTolerance"]["den"])
-        tm = F(c["momentTolerance"]["num"], c["momentTolerance"]["den"])
+        tf = read_fraction(c["forceTolerance"])
+        tm = read_fraction(c["momentTolerance"])
         print(f"{name:14s} tolerances τ_F = {float(tf):.1e} N, τ_M = {float(tm):.1e} N·mm")
     bad = {}
     c = copy.deepcopy(certs["frame_exact"])
-    c["reactions"][0]["moment"] = [{"num": 0, "den": 1}] * 3
+    c["reactions"][0]["moment"] = [0] * 3
     bad["missing_moment"] = c
     results = check(list(certs.values()) + list(bad.values()))
     names = list(certs) + [f"(should fail) {k}" for k in bad]

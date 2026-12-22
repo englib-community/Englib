@@ -1,1 +1,1 @@
-{"kind": "box-stack", "boxes": 6, "weight": {"num": 170, "den": 1}, "strength": {"num": 4000, "den": 1}, "safety": {"num": 5, "den": 1}}
+{"kind": "box-stack", "boxes": 6, "weight": 170, "strength": 4000, "safety": 5}

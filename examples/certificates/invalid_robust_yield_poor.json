@@ -22,40 +22,19 @@
  "inputs": [
   {
    "name": "volume",
-   "lo": {
-    "num": 49,
-    "den": 5
-   },
-   "hi": {
-    "num": 10,
-    "den": 1
-   }
+   "lo": 9.8,
+   "hi": 10
   },
   {
    "name": "sugar",
-   "lo": {
-    "num": 50,
-    "den": 1
-   },
-   "hi": {
-    "num": 55,
-    "den": 1
-   }
+   "lo": 50,
+   "hi": 55
   },
   {
    "name": "yield",
-   "lo": {
-    "num": 7,
-    "den": 20
-   },
-   "hi": {
-    "num": 1,
-    "den": 2
-   }
+   "lo": 0.35,
+   "hi": 0.5
   }
  ],
- "low": {
-  "num": 200,
-  "den": 1
- }
+ "low": 200
 }

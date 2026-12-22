@@ -44,16 +44,16 @@ def main() -> int:
             "fast_charge": fast_charge}
     bad = {}
     c = copy.deepcopy(suv)
-    c["height"] = {"num": 75, "den": 100}
+    c["height"] = 0.75
     bad["suv_loaded_roof"] = c
     c = copy.deepcopy(front_end)
-    c["crush"] = {"num": 55, "den": 100}
+    c["crush"] = 0.55
     bad["front_end_short"] = c
     c = copy.deepcopy(regen_stop)
-    c["efficiency"] = {"num": 55, "den": 100}
+    c["efficiency"] = 0.55
     bad["regen_stop_lossy"] = c
     c = copy.deepcopy(fast_charge)
-    c["power"] = {"num": 40, "den": 1}
+    c["power"] = 40
     bad["fast_charge_slow"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

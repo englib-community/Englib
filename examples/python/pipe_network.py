@@ -34,7 +34,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, PipeNetwork, check, pipe_network_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, PipeNetwork, check, pipe_network_certificate
 
 
 def branched() -> PipeNetwork:
@@ -76,13 +76,13 @@ def tampered(certs: dict[str, dict]) -> dict[str, dict]:
     """Wrong certificates the checker must reject."""
     bad = {}
     c = copy.deepcopy(certs["branched"])
-    c["flows"][2]["num"] += 1  # breaks continuity
+    c["flows"][2] = fraction_text(read_fraction(c["flows"][2]) + F(1, read_fraction(c["flows"][2]).denominator))  # breaks continuity
     bad["continuity"] = c
     c = copy.deepcopy(certs["two_loops"])
-    c["tolerance"] = {"num": 0, "den": 1}  # claims an exact solution of a looped network
+    c["tolerance"] = 0  # claims an exact solution of a looped network
     bad["tolerance_too_small"] = c
     c = copy.deepcopy(certs["two_reservoirs"])
-    c["reservoirs"][1]["head"] = {"num": 60, "den": 1}  # another reservoir level
+    c["reservoirs"][1]["head"] = 60  # another reservoir level
     bad["reservoir_head"] = c
     c = copy.deepcopy(certs["hazen_williams"])
     del c["law"]  # the same state checked with the quadratic law
@@ -93,7 +93,7 @@ def tampered(certs: dict[str, dict]) -> dict[str, dict]:
 def main() -> int:
     certs = {name: pipe_network_certificate(net) for name, net in NETWORKS.items()}
     for name, c in certs.items():
-        tol = F(c["tolerance"]["num"], c["tolerance"]["den"])
+        tol = read_fraction(c["tolerance"])
         print(f"{name:18s} {len(c['heads'])} nodes, {len(c['pipes'])} pipes, "
               f"energy tolerance {float(tol):.1e} m")
     bad = tampered(certs)

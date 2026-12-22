@@ -1,1 +1,1 @@
-{"kind": "fermenter-productivity", "product": {"num": 500, "den": 1}, "batchTime": {"num": 40, "den": 1}, "turnaround": {"num": 8, "den": 1}, "minProductivity": {"num": 10, "den": 1}}
+{"kind": "fermenter-productivity", "product": 500, "batchTime": 40, "turnaround": 8, "minProductivity": 10}

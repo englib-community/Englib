@@ -1,1 +1,1 @@
-{"kind": "cardiac-output", "oxygenUse": {"num": 250, "den": 1}, "arterial": {"num": 200, "den": 1}, "venous": {"num": 140, "den": 1}, "minFlow": {"num": 24, "den": 5}}
+{"kind": "cardiac-output", "oxygenUse": 250, "arterial": 200, "venous": 140, "minFlow": 4.8}

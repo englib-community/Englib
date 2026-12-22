@@ -24,10 +24,7 @@
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": 3,
-           "den": 1
-          }
+          "const": 3
          },
          {
           "op": "pow",
@@ -59,10 +56,7 @@
         ]
        },
        {
-        "const": {
-         "num": 2,
-         "den": 1
-        }
+        "const": 2
        }
       ]
      }
@@ -73,29 +67,14 @@
  "inputs": [
   {
    "name": "GM m",
-   "lo": {
-    "num": 4,
-    "den": 5
-   },
-   "hi": {
-    "num": 1,
-    "den": 1
-   }
+   "lo": 0.8,
+   "hi": 1
   },
   {
    "name": "heel rad",
-   "lo": {
-    "num": 1,
-    "den": 10
-   },
-   "hi": {
-    "num": 1,
-    "den": 2
-   }
+   "lo": 0.1,
+   "hi": 0.5
   }
  ],
- "low": {
-  "num": 2,
-  "den": 25
- }
+ "low": 0.08
 }

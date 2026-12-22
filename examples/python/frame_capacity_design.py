@@ -63,7 +63,7 @@ def main() -> int:
     good = frame_capacity_certificate(COORDS, MEMBERS, SUPPORTS, LOADS, FUSES, PARTS,
                                       OVERSTRENGTH, PATTERNS)
     weak = copy.deepcopy(good)  # a column top weaker than the beam hinge it must outlast
-    weak["parts"][2]["strength"] = {"num": 180, "den": 1}
+    weak["parts"][2]["strength"] = 180
     wrong = copy.deepcopy(good)  # a free body that does not prove the beam's shear
     wrong["parts"][0]["freeBody"]["members"] = []
     GOOD = {"frame_capacity_design_portal": good}

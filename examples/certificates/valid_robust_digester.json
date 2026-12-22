@@ -14,29 +14,14 @@
  "inputs": [
   {
    "name": "volume",
-   "lo": {
-    "num": 2000,
-    "den": 1
-   },
-   "hi": {
-    "num": 2000,
-    "den": 1
-   }
+   "lo": 2000,
+   "hi": 2000
   },
   {
    "name": "inflow",
-   "lo": {
-    "num": 80,
-    "den": 1
-   },
-   "hi": {
-    "num": 95,
-    "den": 1
-   }
+   "lo": 80,
+   "hi": 95
   }
  ],
- "low": {
-  "num": 20,
-  "den": 1
- }
+ "low": 20
 }

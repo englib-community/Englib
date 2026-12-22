@@ -2,54 +2,21 @@
  "kind": "tolerance",
  "parts": [
   {
-   "weight": {
-    "num": 1,
-    "den": 1
-   },
-   "nominal": {
-    "num": 50,
-    "den": 1
-   },
-   "tolerance": {
-    "num": 1,
-    "den": 20
-   }
+   "weight": 1,
+   "nominal": 50,
+   "tolerance": 0.05
   },
   {
-   "weight": {
-    "num": -1,
-    "den": 1
-   },
-   "nominal": {
-    "num": 20,
-    "den": 1
-   },
-   "tolerance": {
-    "num": 1,
-    "den": 20
-   }
+   "weight": -1,
+   "nominal": 20,
+   "tolerance": 0.05
   },
   {
-   "weight": {
-    "num": -1,
-    "den": 1
-   },
-   "nominal": {
-    "num": 297,
-    "den": 10
-   },
-   "tolerance": {
-    "num": 1,
-    "den": 20
-   }
+   "weight": -1,
+   "nominal": 29.7,
+   "tolerance": 0.05
   }
  ],
- "low": {
-  "num": 1,
-  "den": 10
- },
- "high": {
-  "num": 2,
-  "den": 5
- }
+ "low": 0.1,
+ "high": 0.4
 }

@@ -1,34 +1,19 @@
 {
  "kind": "capacity-design",
- "overstrength": {
-  "num": 5,
-  "den": 4
- },
+ "overstrength": 1.25,
  "fuses": [
   {
    "name": "beam left hinge",
-   "strength": {
-    "num": 300,
-    "den": 1
-   }
+   "strength": 300
   },
   {
    "name": "beam right hinge",
-   "strength": {
-    "num": 300,
-    "den": 1
-   }
+   "strength": 300
   },
   {
    "name": "brace",
-   "strength": {
-    "num": 800,
-    "den": 1
-   },
-   "reverse": {
-    "num": 450,
-    "den": 1
-   }
+   "strength": 800,
+   "reverse": 450
   }
  ],
  "parts": [
@@ -37,171 +22,96 @@
    "demand": [
     {
      "fuse": "beam left hinge",
-     "factor": {
-      "num": 1,
-      "den": 6
-     }
+     "factor": "1/6"
     },
     {
      "fuse": "beam right hinge",
-     "factor": {
-      "num": 1,
-      "den": 6
-     }
+     "factor": "1/6"
     }
    ],
-   "strength": {
-    "num": 230,
-    "den": 1
-   },
-   "other": {
-    "num": 90,
-    "den": 1
-   }
+   "strength": 230,
+   "other": 90
   },
   {
    "name": "left column",
    "demand": [
     {
      "fuse": "beam left hinge",
-     "factor": {
-      "num": 1,
-      "den": 1
-     }
+     "factor": 1
     }
    ],
-   "strength": {
-    "num": 420,
-    "den": 1
-   }
+   "strength": 420
   },
   {
    "name": "brace connection",
    "demand": [
     {
      "fuse": "brace",
-     "factor": {
-      "num": 1,
-      "den": 1
-     }
+     "factor": 1
     }
    ],
-   "strength": {
-    "num": 1050,
-    "den": 1
-   },
-   "reverse": {
-    "num": 600,
-    "den": 1
-   }
+   "strength": 1050,
+   "reverse": 600
   },
   {
    "name": "brace foundation",
    "demand": [
     {
      "fuse": "brace",
-     "factor": {
-      "num": 3,
-      "den": 5
-     }
+     "factor": 0.6
     }
    ],
-   "strength": {
-    "num": 800,
-    "den": 1
-   },
-   "other": {
-    "num": 150,
-    "den": 1
-   },
-   "reverse": {
-    "num": 500,
-    "den": 1
-   }
+   "strength": 800,
+   "other": 150,
+   "reverse": 500
   },
   {
    "name": "left column N-M side 0",
    "demand": [
     {
      "fuse": "beam left hinge",
-     "factor": {
-      "num": 4,
-      "den": 1
-     }
+     "factor": 4
     },
     {
      "fuse": "brace",
-     "factor": {
-      "num": 3,
-      "den": 5
-     }
+     "factor": 0.6
     }
    ],
-   "strength": {
-    "num": 2400,
-    "den": 1
-   },
+   "strength": 2400,
    "oneSided": true,
-   "other": {
-    "num": 400,
-    "den": 1
-   }
+   "other": 400
   },
   {
    "name": "left column N-M side 1",
    "demand": [
     {
      "fuse": "beam left hinge",
-     "factor": {
-      "num": -4,
-      "den": 1
-     }
+     "factor": -4
     },
     {
      "fuse": "brace",
-     "factor": {
-      "num": 3,
-      "den": 5
-     }
+     "factor": 0.6
     }
    ],
-   "strength": {
-    "num": 3000,
-    "den": 1
-   },
+   "strength": 3000,
    "oneSided": true,
-   "other": {
-    "num": 400,
-    "den": 1
-   }
+   "other": 400
   },
   {
    "name": "left column N-M side 2",
    "demand": [
     {
      "fuse": "beam left hinge",
-     "factor": {
-      "num": 0,
-      "den": 1
-     }
+     "factor": 0
     },
     {
      "fuse": "brace",
-     "factor": {
-      "num": -3,
-      "den": 5
-     }
+     "factor": -0.6
     }
    ],
-   "strength": {
-    "num": 800,
-    "den": 1
-   },
+   "strength": 800,
    "oneSided": true,
-   "other": {
-    "num": -400,
-    "den": 1
-   }
+   "other": -400
   }
  ]
 }

@@ -28,7 +28,7 @@ from copy import deepcopy
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, ConcreteLaw, SteelLaw, check, rc_interaction_certificate,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, ConcreteLaw, SteelLaw, check, rc_interaction_certificate,
                          rc_ultimate_planes)
 
 WIDTH, DEPTH, COVER = 300, 500, 50
@@ -56,16 +56,16 @@ def main() -> int:
     p = block["points"][0]
     steel_n = sum(a * max(-400, min(400, 200000 * (ecu - ecu / x * d))) for d, a in BARS)
     n_block = BLOCK_STRESS * WIDTH * BLOCK_DEPTH * x + steel_n
-    p["N"] = {"num": n_block.numerator, "den": n_block.denominator}
+    p["N"] = fraction_text(n_block)
     too_far = column([(ecu * F(12, 10), -ecu * F(12, 10) / x)])
     wrong_ref = deepcopy(good)
-    wrong_ref["reference"] = {"num": 0, "den": 1}
+    wrong_ref["reference"] = 0
     bad = {"rc_interaction_block": block, "rc_interaction_crushed": too_far,
            "rc_interaction_reference": wrong_ref}
     results = check([good] + list(bad.values()))
     print(f"{'plane (top strain, slope)':34s} {'N (kN)':>10s} {'M (kNm)':>10s}")
     for pt in good["points"]:
-        val = lambda r: r["num"] / r["den"]
+        val = lambda r: float(read_fraction(r))
         print(f"({val(pt['strainTop']):+.5f}, {val(pt['slope']):+.3e})"
               f"{val(pt['N']) / 1e3:20.1f} {val(pt['M']) / 1e6:10.1f}")
     names = ["rc_interaction_column"] + [f"(should fail) {k}" for k in bad]

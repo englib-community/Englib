@@ -1,1 +1,1 @@
-{"kind": "dose-accumulation", "rise": {"num": 10, "den": 1}, "retained": {"num": 1, "den": 4}, "maxPeak": {"num": 15, "den": 1}}
+{"kind": "dose-accumulation", "rise": 10, "retained": 0.25, "maxPeak": 15}

@@ -1,1 +1,1 @@
-{"kind": "rollover-threshold", "gravity": {"num": 981, "den": 100}, "track": {"num": 8, "den": 5}, "height": {"num": 75, "den": 100}, "minThreshold": {"num": 11, "den": 1}}
+{"kind": "rollover-threshold", "gravity": 9.81, "track": 1.6, "height": 0.75, "minThreshold": 11}

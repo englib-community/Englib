@@ -60,7 +60,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, ellipsoid_contains, inverse, largest_operating_box,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, check, ellipsoid_contains, inverse, largest_operating_box,
                          parameter_corners)
 from englib_cert import invariant_ellipsoid_certificate as certificate
 from englib_cert import switched_invariant_ellipsoid_certificate as switched_certificate
@@ -98,12 +98,12 @@ def cart(mass=F(1)):
 
 
 def rat(x: F) -> dict:
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def reach(c: dict, i: int) -> float:
     """How far the ellipsoid reaches along state ``i``: ``√(P⁻¹)ᵢᵢ``."""
-    P = [[F(v["num"], v["den"]) for v in row] for row in c["P"]]
+    P = [[read_fraction(v) for v in row] for row in c["P"]]
     return math.sqrt(inverse(P)[i][i])
 
 
@@ -170,14 +170,14 @@ def main() -> int:
 
     bad = {}
     c = copy.deepcopy(good["cart"])
-    b2 = F(c["limits"][1]["b2"]["num"], c["limits"][1]["b2"]["den"])
+    b2 = read_fraction(c["limits"][1]["b2"])
     c["limits"][1]["b2"] = rat(b2 * TAMPER * TAMPER)
     bad["speed_limit_too_tight"] = c  # the ellipsoid reaches beyond the claimed limit
     c = copy.deepcopy(good["cart"])
     c["mu"] = rat(F(100))
     bad["disturbance_too_large"] = c  # a 10 N push could leave the ellipsoid
     c = copy.deepcopy(good["positioner"])
-    c["alpha"] = rat(F(c["alpha"]["num"], c["alpha"]["den"]) * 2)
+    c["alpha"] = rat(read_fraction(c["alpha"]) * 2)
     bad["decay_too_fast"] = c  # claims a decay rate the loop does not have
     c = copy.deepcopy(good["cart_payload"])
     A, B = cart(HEAVY)

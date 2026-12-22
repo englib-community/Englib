@@ -41,13 +41,13 @@ def main() -> int:
     good = {"office": office, "tiling": tiling, "project": project}
     bad = {}
     c = copy.deepcopy(office)
-    c["flux"] = {"num": 3000, "den": 1}
+    c["flux"] = 3000
     bad["office_dim"] = c
     c = copy.deepcopy(tiling)
-    c["productivity"] = {"num": 15, "den": 1}
+    c["productivity"] = 15
     bad["tiling_slow"] = c
     c = copy.deepcopy(project)
-    c["actual"] = {"num": 460000, "den": 1}
+    c["actual"] = 460000
     bad["project_overrun"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

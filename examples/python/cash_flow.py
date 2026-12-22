@@ -38,7 +38,7 @@ def main() -> int:
     certs = {name: cash_flow_certificate(cf, rate) for name, (cf, rate) in PROJECTS.items()}
     bad = {}
     c = copy.deepcopy(certs["heat_pump"])
-    c["irrBracket"] = [{"num": 1, "den": 20}, {"num": 1, "den": 10}]    # claims 5 %–10 %
+    c["irrBracket"] = [0.05, 0.1]    # claims 5 %–10 %
     bad["irr_too_high"] = c
     results = check(list(certs.values()) + list(bad.values()))
     names = list(certs) + [f"(should fail) {k}" for k in bad]

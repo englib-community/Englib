@@ -1,10 +1,7 @@
 {
  "kind": "end-of-life",
  "unit": "kg",
- "target": {
-  "num": 85,
-  "den": 100
- },
+ "target": 0.85,
  "counts": [
   "reuse",
   "recycle"
@@ -12,50 +9,32 @@
  "parts": [
   {
    "name": "steel frame",
-   "mass": {
-    "num": 120,
-    "den": 1
-   },
+   "mass": 120,
    "route": "recycle"
   },
   {
    "name": "aluminium housing",
-   "mass": {
-    "num": 30,
-    "den": 1
-   },
+   "mass": 30,
    "route": "recycle"
   },
   {
    "name": "motor",
-   "mass": {
-    "num": 25,
-    "den": 1
-   },
+   "mass": 25,
    "route": "reuse"
   },
   {
    "name": "copper wiring",
-   "mass": {
-    "num": 6,
-    "den": 1
-   },
+   "mass": 6,
    "route": "recycle"
   },
   {
    "name": "plastic covers",
-   "mass": {
-    "num": 12,
-    "den": 1
-   },
+   "mass": 12,
    "route": "energy"
   },
   {
    "name": "seals and foam",
-   "mass": {
-    "num": 4,
-    "den": 1
-   },
+   "mass": 4,
    "route": "landfill"
   }
  ]

@@ -7,10 +7,7 @@
     "op": "mul",
     "args": [
      {
-      "const": {
-       "num": 9,
-       "den": 200
-      }
+      "const": 0.045
      },
      {
       "op": "cos",
@@ -29,19 +26,13 @@
       "op": "sub",
       "args": [
        {
-        "const": {
-         "num": 9,
-         "den": 400
-        }
+        "const": 0.0225
        },
        {
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": 81,
-           "den": 40000
-          }
+          "const": 0.002025
          },
          {
           "op": "pow",
@@ -68,22 +59,10 @@
  "inputs": [
   {
    "name": "crank angle rad",
-   "lo": {
-    "num": 0,
-    "den": 1
-   },
-   "hi": {
-    "num": 3927,
-    "den": 1250
-   }
+   "lo": 0,
+   "hi": 3.1416
   }
  ],
- "low": {
-  "num": 11,
-  "den": 100
- },
- "high": {
-  "num": 1,
-  "den": 5
- }
+ "low": 0.11,
+ "high": 0.2
 }

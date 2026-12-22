@@ -18,16 +18,16 @@ way within the line's capacity, and that every vessel has a relief path with eno
 
 ```json
 { "kind": "flow-network-balance", "unit": "kg/s",
-  "nodes": [{"id": "P-101", "type": "source", "flow": {"num": 5, "den": 1}},
-            {"id": "V-101", "type": "vessel", "reliefLoad": {"num": 6, "den": 1}},
-            {"id": "PSV-101", "type": "relief", "capacity": {"num": 8, "den": 1}},
+  "nodes": [{"id": "P-101", "type": "source", "flow": 5},
+            {"id": "V-101", "type": "vessel", "reliefLoad": 6},
+            {"id": "PSV-101", "type": "relief", "capacity": 8},
             {"id": "FL-1", "type": "disposal"},
-            {"id": "T-201", "type": "sink", "flow": {"num": 5, "den": 1}}],
-  "lines": [{"id": "L1", "from": "P-101", "to": "V-101", "flow": {"num": 5, "den": 1}},
-            {"id": "L2", "from": "V-101", "to": "T-201", "flow": {"num": 5, "den": 1},
+            {"id": "T-201", "type": "sink", "flow": 5}],
+  "lines": [{"id": "L1", "from": "P-101", "to": "V-101", "flow": 5},
+            {"id": "L2", "from": "V-101", "to": "T-201", "flow": 5,
              "isolation": true},
-            {"id": "L3", "from": "V-101", "to": "PSV-101", "flow": {"num": 0, "den": 1}},
-            {"id": "L4", "from": "PSV-101", "to": "FL-1", "flow": {"num": 0, "den": 1}}] }
+            {"id": "L3", "from": "V-101", "to": "PSV-101", "flow": 0},
+            {"id": "L4", "from": "PSV-101", "to": "FL-1", "flow": 0}] }
 ```
 
 `type` is `source` or `sink` (with the flow it gives or takes, at least 0), `junction`,

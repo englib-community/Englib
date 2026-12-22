@@ -10,12 +10,13 @@ import { check, q } from "@englib/cert";
 
 const result = check({
   kind: "noise-dose", country: "US", law: "29-cfr-1910-95",
-  periods: [{ level: q(90), hours: q(4) }, { level: q(95), hours: q(2) }],
+  periods: [{ level: 90, hours: 4 }, { level: 95.5, hours: q(5, 3) }],
 });
 console.log(result.ok, result.verdict);   // true complies
 ```
 
-`q(n, d)` is the fraction n/d; a float is refused, never rounded. `check` runs, in this order, the
+Every number is read exactly: `0.1` as 1/10 (the decimal JavaScript writes), and `q(n, d)` as the
+fraction n/d, written `"n/d"`; nothing is rounded. `check` runs, in this order, the
 container image given (or `ENGLIB_IMAGE`), the program in `ENGLIB_CHECK`,
 `ENGLIB_HOME/scripts/englib-check`, the program of `@englib/check`, and `englib-check` on the
 PATH. Each certificate kind has its page in `docs/kinds/` of the

@@ -34,7 +34,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, response_time_certificate
+from englib_cert import fraction_text, ENGLIB_HOME, check, response_time_certificate
 
 PERIOD = F(1, 10)                         # s
 A = [[1, PERIOD], [0, 1]]
@@ -46,7 +46,7 @@ SLOWER = F(25, 100)                       # s
 
 def rat(x: F) -> dict:
     """A fraction as the certificate writes it."""
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def main() -> int:

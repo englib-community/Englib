@@ -17,14 +17,14 @@ has consistent dimensions, and every coefficient is the one its units require.
 
 ```json
 { "kind": "unit-consistency",
-  "units": [ {"symbol": "rpm", "value": {"num": 1, "den": 30}, "pi": 1, "unit": "s-1"} ],
+  "units": [ {"symbol": "rpm", "value": "1/30", "pi": 1, "unit": "s-1"} ],
   "quantities": [ {"name": "v", "unit": "m/s"}, {"name": "v_kmh", "unit": "km/h"},
                   {"name": "n", "unit": "rpm"}, {"name": "omega", "unit": "rad/s"} ],
   "equations": [
     {"name": "speed in km/h", "lhs": "v_kmh",
-     "terms": [ {"coefficient": {"num": 18, "den": 5}, "factors": [ {"quantity": "v"} ]} ]},
+     "terms": [ {"coefficient": 3.6, "factors": [ {"quantity": "v"} ]} ]},
     {"name": "angular speed", "lhs": "omega",
-     "terms": [ {"coefficient": {"num": 1, "den": 30}, "pi": 1,
+     "terms": [ {"coefficient": "1/30", "pi": 1,
                  "factors": [ {"quantity": "n"} ]} ]} ] }
 ```
 

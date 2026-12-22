@@ -28,7 +28,7 @@ from copy import deepcopy
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, SpaceMember, check, space_frame_certificate
+from englib_cert import read_fraction, ENGLIB_HOME, SpaceMember, check, space_frame_certificate
 
 PLAN_X, PLAN_Y, STOREY = 6, 5, F(7, 2)
 FLOOR_LOAD = 60        # kN at every floor node
@@ -71,7 +71,7 @@ def frame(bending3=180, fixed=True, forces=None):
 
 def as_floats(cert):
     """Each member's twelve end forces, as another program would give them."""
-    val = lambda a: [x["num"] / x["den"] for x in a]
+    val = lambda a: [float(read_fraction(x)) for x in a]
     return [[*val(m["f"]), *val(m["ms"]), *[-x for x in val(m["f"])], *val(m["me"])]
             for m in cert["members"]]
 
@@ -90,7 +90,7 @@ def main() -> int:
     fixed = frame()
     good = {"space_frame_fixed": fixed, "space_frame_pinned": frame(fixed=False),
             "space_frame_from_forces": frame(forces=as_floats(fixed))}
-    one = {"num": 1, "den": 1}
+    one = 1
     bad = {
         "space_frame_weak_beams": frame(bending3=15),
         "space_frame_moment": changed(fixed, ("members", 0, "ms", 1), one),

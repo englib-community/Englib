@@ -43,13 +43,13 @@ def main() -> int:
     good = {"dryer": dryer, "bridge": bridge, "silo": silo}
     bad = {}
     c = copy.deepcopy(dryer)
-    c["moistureIn"] = {"num": 3, "den": 10}
+    c["moistureIn"] = 0.3
     bad["dryer_wet_grain"] = c
     c = copy.deepcopy(bridge)
-    c["r1"] = {"num": 352, "den": 1}
+    c["r1"] = 352
     bad["bridge_unbalanced"] = c
     c = copy.deepcopy(silo)
-    c["maxPressure"] = {"num": 20000, "den": 1}
+    c["maxPressure"] = 20000
     bad["silo_tight_claim"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

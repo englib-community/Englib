@@ -41,7 +41,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check
+from englib_cert import fraction_text, ENGLIB_HOME, check
 from englib_cert import fixed_point_controller_certificate as certificate
 
 PERIOD = F(1, 100)                        # s
@@ -57,7 +57,7 @@ COARSE = 64                               # tampering: readings this many times 
 
 def rat(x: F) -> dict:
     """A fraction as the certificate writes it."""
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def build(accumulator_bits: int) -> dict:

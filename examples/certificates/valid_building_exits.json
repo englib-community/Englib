@@ -1,1 +1,1 @@
-{"kind": "egress-width", "width": {"num": 12, "den": 5}, "perPerson": {"num": 1, "den": 200}, "occupants": {"num": 250, "den": 1}}
+{"kind": "egress-width", "width": 2.4, "perPerson": 0.005, "occupants": 250}

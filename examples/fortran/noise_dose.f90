@@ -39,7 +39,7 @@ contains
     type(json) :: periods(size(levels))
     integer :: k
     do k = 1, size(levels)
-      periods(k) = obj([kv("level", q(levels(k))), kv("hours", q(hours(k)))])
+      periods(k) = obj([kv("level", levels(k)), kv("hours", hours(k))])
     end do
     day = obj([kv("kind", "noise-dose"), kv("country", "US"), kv("law", "29-cfr-1910-95"), &
                kv("periods", arr(periods))])

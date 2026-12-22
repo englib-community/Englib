@@ -21,6 +21,8 @@ from __future__ import annotations
 import csv
 from fractions import Fraction
 
+from ._common import fraction_text, read_fraction
+
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
     "cable_currents",
@@ -41,7 +43,7 @@ def _num(x) -> Fraction:
 
 def _rat(x) -> dict:
     x = _num(x)
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def _row(r, names):
@@ -224,7 +226,7 @@ def cable_currents(cert) -> dict:
     Returns ``{cable id: Fraction}``. Raises ``ValueError`` on a loop or a node that is not
     fed (the checker gives the full reasons)."""
     kind = {v["id"]: v["type"] for v in cert["nodes"]}
-    load = {v["id"]: Fraction(v["current"]["num"], v["current"]["den"])
+    load = {v["id"]: read_fraction(v["current"])
             for v in cert["nodes"] if v["type"] == "load"}
     closed = [w for w in cert["cables"] if not w.get("open", False)]
     fed, order, via = set(), [], {}

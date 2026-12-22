@@ -22,10 +22,7 @@
             "op": "pi"
            },
            {
-            "const": {
-             "num": 180,
-             "den": 1
-            }
+            "const": 180
            }
           ]
          }
@@ -49,10 +46,7 @@
             "op": "pi"
            },
            {
-            "const": {
-             "num": 180,
-             "den": 1
-            }
+            "const": 180
            }
           ]
          }
@@ -81,10 +75,7 @@
             "op": "pi"
            },
            {
-            "const": {
-             "num": 180,
-             "den": 1
-            }
+            "const": 180
            }
           ]
          }
@@ -108,10 +99,7 @@
             "op": "pi"
            },
            {
-            "const": {
-             "num": 180,
-             "den": 1
-            }
+            "const": 180
            }
           ]
          }
@@ -126,29 +114,14 @@
  "inputs": [
   {
    "name": "friction angle deg",
-   "lo": {
-    "num": 32,
-    "den": 1
-   },
-   "hi": {
-    "num": 36,
-    "den": 1
-   }
+   "lo": 32,
+   "hi": 36
   },
   {
    "name": "slope angle deg",
-   "lo": {
-    "num": 20,
-    "den": 1
-   },
-   "hi": {
-    "num": 24,
-    "den": 1
-   }
+   "lo": 20,
+   "hi": 24
   }
  ],
- "low": {
-  "num": 3,
-  "den": 2
- }
+ "low": 1.5
 }

@@ -14,10 +14,10 @@
 //   * {{"key", value}, ...} is an object (keys kept in order); {a, b, ...} is an array. A list of
 //     two-element lists that start with a string reads as an object: write Json::array({...})
 //     for such an array.
-//   * Quantities are exact fractions: englib::q(n, d) is n/d in lowest terms, written
-//     {"num": n, "den": d}, and q(n) is n/1. A plain integer stays an integer (a count, an
-//     index). Floating-point numbers are refused at compile time: round them to fractions
-//     yourself, the checker never sees a float.
+//   * Numbers are read exactly by the checker. An integer is written as it is; a double is
+//     written as the shortest decimal that gives it back (0.1 is written 0.1, and the checker
+//     reads exactly 1/10); englib::q(n, d) is the exact fraction n/d in lowest terms, written
+//     "n/d" (or n when d is 1). Infinities and NaN are refused.
 //
 // check() writes the certificate to a temporary folder and runs the checker with --json:
 //   * the container image given, or else the one in ENGLIB_IMAGE, run with docker (or the
@@ -34,6 +34,8 @@
 #ifndef ENGLIB_HPP
 #define ENGLIB_HPP
 
+#include <charconv>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -68,7 +70,7 @@ inline Frac q(std::int64_t n, std::int64_t d = 1) {
 /// object.
 class Json {
  public:
-  enum class Type { Null, Bool, String, Int, Frac, Array, Object };
+  enum class Type { Null, Bool, String, Int, Frac, Double, Array, Object };
 
   Json() = default;
   Json(std::nullptr_t) {}
@@ -80,9 +82,9 @@ class Json {
                                       int> = 0>
   Json(T n) : type_(Type::Int), int_(static_cast<std::int64_t>(n)) {}
   template <class T, std::enable_if_t<std::is_floating_point_v<T>, int> = 0>
-  Json(T) {
-    static_assert(!std::is_floating_point_v<T>,
-                  "Englib certificates hold exact numbers: use englib::q(num, den)");
+  Json(T x) : type_(Type::Double), double_(static_cast<double>(x)) {
+    if (!std::isfinite(double_))
+      throw std::domain_error("englib::Json: infinite or NaN numbers have no exact value");
   }
   /// An object if every element is a pair {"key", value}, else an array.
   Json(std::initializer_list<Json> items) {
@@ -137,6 +139,7 @@ class Json {
   std::string str_;
   std::int64_t int_ = 0;
   Frac frac_;
+  double double_ = 0;
   std::vector<Json> items_;
   std::vector<std::pair<std::string, Json>> members_;
 
@@ -164,9 +167,15 @@ class Json {
       case Type::String: quote(out, str_); break;
       case Type::Int: out += std::to_string(int_); break;
       case Type::Frac:
-        out += "{\"num\":" + std::to_string(frac_.num) + ",\"den\":" +
-               std::to_string(frac_.den) + "}";
+        if (frac_.den == 1) out += std::to_string(frac_.num);
+        else out += "\"" + std::to_string(frac_.num) + "/" + std::to_string(frac_.den) + "\"";
         break;
+      case Type::Double: {
+        char buf[32];
+        auto r = std::to_chars(buf, buf + sizeof buf, double_);  // shortest round trip
+        out.append(buf, r.ptr);
+        break;
+      }
       case Type::Array:
         out += '[';
         for (std::size_t i = 0; i < items_.size(); ++i) {

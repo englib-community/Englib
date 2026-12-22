@@ -3,47 +3,23 @@
  "events": [
   {
    "name": "fibre cut",
-   "lo": {
-    "num": 1,
-    "den": 20
-   },
-   "hi": {
-    "num": 1,
-    "den": 10
-   }
+   "lo": 0.05,
+   "hi": 0.1
   },
   {
    "name": "radio backup",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "mains",
-   "lo": {
-    "num": 1,
-    "den": 10
-   },
-   "hi": {
-    "num": 1,
-    "den": 5
-   }
+   "lo": 0.1,
+   "hi": 0.2
   },
   {
    "name": "battery",
-   "lo": {
-    "num": 1,
-    "den": 200
-   },
-   "hi": {
-    "num": 1,
-    "den": 100
-   }
+   "lo": 0.005,
+   "hi": 0.01
   }
  ],
  "independent": true,
@@ -71,8 +47,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 200
- }
+ "limit": 0.005
 }

@@ -1,1 +1,1 @@
-{"kind": "crystal-size", "shapeFactor": {"num": 9, "den": 10}, "wavelength": {"num": 7703, "den": 50000}, "width": {"num": 8, "den": 1000}, "cosTheta": {"num": 19, "den": 20}, "maxSize": {"num": 15, "den": 1}}
+{"kind": "crystal-size", "shapeFactor": 0.9, "wavelength": 0.15406, "width": 0.008, "cosTheta": 0.95, "maxSize": 15}

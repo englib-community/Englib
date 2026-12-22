@@ -3,15 +3,15 @@
 //
 //   import static englib.Englib.*;
 //   var cert = obj("kind", "noise-dose", "country", "US", "law", "29-cfr-1910-95",
-//                  "periods", arr(obj("level", q(90), "hours", q(4)),
-//                                 obj("level", q(95), "hours", q(2))));
+//                  "periods", arr(obj("level", 90, "hours", 4),
+//                                 obj("level", 95.5, "hours", q(5, 3))));
 //   Result r = check(cert);                  // r.ok(), r.verdict(), r.error()
 //
 // obj(key, value, key, value, ...) is a JSON object (keys kept in order), arr(...) an array;
-// values are strings, booleans, null, integers, fractions, maps, lists and arrays. Quantities
-// are exact fractions: q(n, d) is n/d in lowest terms, written {"num": n, "den": d}, and q(n)
-// is n/1. A plain integer stays an integer (a count, an index). Floating-point numbers are
-// refused: round them to fractions yourself, the checker never sees a float.
+// values are strings, booleans, null, numbers, fractions, maps, lists and arrays. The checker
+// reads every number exactly: an integer as it is, a double as the decimal Java writes for it
+// (0.1 is read as exactly 1/10), a BigDecimal as its decimal, and q(n, d) as the exact fraction
+// n/d in lowest terms, written "n/d" (or n when d is 1). Infinities and NaN are refused.
 //
 // check() writes the certificates to a temporary folder and runs the checker with --json:
 //   * the container image given, else the one in ENGLIB_IMAGE, run with docker (or the program
@@ -80,7 +80,7 @@ public final class Englib {
   /** A JSON array. */
   public static List<Object> arr(Object... items) { return new ArrayList<>(Arrays.asList(items)); }
 
-  /** The compact JSON text of a value; refuses floating-point numbers. */
+  /** The compact JSON text of a value; refuses infinite and NaN numbers. */
   public static String dump(Object value) {
     StringBuilder out = new StringBuilder();
     write(out, value);
@@ -91,12 +91,20 @@ public final class Englib {
     if (v == null) out.append("null");
     else if (v instanceof Boolean b) out.append(b);
     else if (v instanceof String s) quote(out, s);
-    else if (v instanceof Fraction f) out.append("{\"num\":").append(f.num()).append(",\"den\":")
-        .append(f.den()).append('}');
+    else if (v instanceof Fraction f) {
+      if (f.den().equals(BigInteger.ONE)) out.append(f.num());
+      else out.append('"').append(f.num()).append('/').append(f.den()).append('"');
+    }
     else if (v instanceof Integer || v instanceof Long || v instanceof Short || v instanceof Byte
-             || v instanceof BigInteger) out.append(v);
+             || v instanceof BigInteger || v instanceof java.math.BigDecimal) out.append(v);
+    else if (v instanceof Double || v instanceof Float) {
+      double x = ((Number) v).doubleValue();
+      if (!Double.isFinite(x))
+        throw new IllegalArgumentException("englib: " + x + " has no exact value");
+      out.append(Double.toString(x));  // a decimal that gives x back, read exactly
+    }
     else if (v instanceof Number n)
-      throw new IllegalArgumentException("englib: " + n + " is not an exact number: use q(num, den)");
+      throw new IllegalArgumentException("englib: " + n + " is not a number Englib can write");
     else if (v instanceof Map<?, ?> m) {
       out.append('{');
       boolean first = true;

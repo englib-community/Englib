@@ -1,1 +1,1 @@
-{"kind": "ventilation-flow", "airChanges": {"num": 2, "den": 1}, "volume": {"num": 300, "den": 1}, "perPerson": {"num": 30, "den": 1}, "people": {"num": 25, "den": 1}, "flow": {"num": 800, "den": 1}}
+{"kind": "ventilation-flow", "airChanges": 2, "volume": 300, "perPerson": 30, "people": 25, "flow": 800}

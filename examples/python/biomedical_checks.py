@@ -46,10 +46,10 @@ def main() -> int:
     good = {"infusion": infusion, "dilution": dilution, "echo": echo}
     bad = {}
     c = copy.deepcopy(infusion)
-    c["rate"] = {"num": 20, "den": 1}
+    c["rate"] = 20
     bad["infusion_double_rate"] = c
     c = copy.deepcopy(dilution)
-    c["minFlow"] = {"num": 12, "den": 100}
+    c["minFlow"] = 0.12
     bad["dilution_high_claim"] = c
     bad["echo_bone"] = ultrasound_echo_certificate(impedance1="1.63", impedance2="7.8",
                                                    max_echo="0.02")

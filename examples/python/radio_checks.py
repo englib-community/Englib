@@ -45,16 +45,16 @@ def main() -> int:
             "geostationary": geostationary}
     bad = {}
     c = copy.deepcopy(transmitter)
-    c["gain"] = {"num": 20, "den": 1}
+    c["gain"] = 20
     bad["transmitter_big_dish"] = c
     c = copy.deepcopy(test_range)
-    c["distance"] = {"num": 50, "den": 1}
+    c["distance"] = 50
     bad["test_range_short"] = c
     c = copy.deepcopy(molecules)
-    c["distance"] = {"num": 1, "den": 10000}
+    c["distance"] = 0.0001
     bad["molecules_far"] = c
     c = copy.deepcopy(geostationary)
-    c["maxPeriod"] = {"num": 86000, "den": 1}
+    c["maxPeriod"] = 86000
     bad["geostationary_fast"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

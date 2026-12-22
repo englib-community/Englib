@@ -3,47 +3,23 @@
  "events": [
   {
    "name": "transformer 1",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "transformer 2",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "line 1",
-   "lo": {
-    "num": 1,
-    "den": 50
-   },
-   "hi": {
-    "num": 1,
-    "den": 20
-   }
+   "lo": 0.02,
+   "hi": 0.05
   },
   {
    "name": "line 2",
-   "lo": {
-    "num": 1,
-    "den": 50
-   },
-   "hi": {
-    "num": 1,
-    "den": 20
-   }
+   "lo": 0.02,
+   "hi": 0.05
   }
  ],
  "independent": true,
@@ -71,8 +47,5 @@
    }
   ]
  },
- "limit": {
-  "num": 3,
-  "den": 1000
- }
+ "limit": 0.003
 }

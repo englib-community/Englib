@@ -36,7 +36,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, power_flow_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, power_flow_certificate
 
 BUSES = [
     {"type": "slack", "voltage": (1, 0)},
@@ -57,12 +57,12 @@ WIDER = 10             # tampering: the load ranges made this many times wider
 
 def rat(x: F) -> dict:
     """A fraction as the certificate writes it."""
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def frac(d: dict) -> F:
     """A fraction read back from the certificate."""
-    return F(d["num"], d["den"])
+    return read_fraction(d)
 
 
 def main() -> int:

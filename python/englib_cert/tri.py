@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from ._common import _GAUSS4, _grid, _rat
+from ._common import read_fraction, _GAUSS4, _grid, _rat
 from ._common import _solve as _solve_py
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
@@ -192,7 +192,7 @@ def _from_json(p):
     out = {}
     for i, row in enumerate(p or []):
         for j, c in enumerate(row):
-            v = Fraction(c["num"], c["den"]) if isinstance(c, dict) else Fraction(c)
+            v = read_fraction(c)
             if v != 0:
                 out[(i, j)] = v
     return out
@@ -649,14 +649,14 @@ def tri_energy(cert) -> Fraction:
     """``Σ ∫ (a |grad u_h|² + c u_h²)`` for the solution in a certificate: the size the error is
     compared with."""
     n_t = len(cert["triangles"])
-    A = ([Fraction(r["num"], r["den"]) for r in cert["aCells"]] if "aCells" in cert
-         else [Fraction(cert["a"]["num"], cert["a"]["den"])] * n_t)
+    A = ([read_fraction(r) for r in cert["aCells"]] if "aCells" in cert
+         else [read_fraction(cert["a"])] * n_t)
     if "cCells" in cert:
-        C = [Fraction(r["num"], r["den"]) for r in cert["cCells"]]
+        C = [read_fraction(r) for r in cert["cCells"]]
     else:
-        c = cert.get("c", {"num": 0, "den": 1})
-        C = [Fraction(c["num"], c["den"])] * n_t
-    P = [(Fraction(x["num"], x["den"]), Fraction(y["num"], y["den"])) for x, y in cert["nodes"]]
+        c = cert.get("c", 0)
+        C = [read_fraction(c)] * n_t
+    P = [(read_fraction(x), read_fraction(y)) for x, y in cert["nodes"]]
     total = Fraction(0)
     for k, t in enumerate(cert["triangles"]):
         Q = [P[nd] for nd in t]
@@ -672,13 +672,13 @@ def _cert_mesh(cert):
     n_t = len(cert["triangles"])
 
     def fl(r):
-        return Fraction(r["num"], r["den"])
+        return read_fraction(r)
     P = [(fl(x), fl(y)) for x, y in cert["nodes"]]
     A = [fl(r) for r in cert["aCells"]] if "aCells" in cert else [fl(cert["a"])] * n_t
     if "cCells" in cert:
         C = [fl(r) for r in cert["cCells"]]
     else:
-        C = [fl(cert.get("c", {"num": 0, "den": 1}))] * n_t
+        C = [fl(cert.get("c", 0))] * n_t
     F = ([_from_json(p) for p in cert["fCells"]] if "fCells" in cert
          else [_from_json(cert["f"])] * n_t)
     corner = [[P[nd] for nd in t] for t in cert["triangles"]]
@@ -725,8 +725,8 @@ def tri_goal(cert, *, weight=None, weight_x=None, weight_y=None, digits=9) -> di
         rest = _add(_mul(F[k], zh[k]), _add(_scale(A[k], _add(_mul(ux, zx), _mul(uy, zy))),
                                             _scale(C[k], _mul(uh[k], zh[k]))), -1)
         est += _int_tri(_add(goal, rest), *Q)
-    tol = Fraction(cert["tol"]["num"], cert["tol"]["den"])
-    tol_d = Fraction(dual["tol"]["num"], dual["tol"]["den"])
+    tol = read_fraction(cert["tol"])
+    tol_d = read_fraction(dual["tol"])
     w = tol * tol_d
     scale = 10 ** digits
     lo = Fraction(math.floor((est - w) * scale), scale)
@@ -745,8 +745,8 @@ def tri_goal(cert, *, weight=None, weight_x=None, weight_y=None, digits=9) -> di
 def tri_goal_estimate(cert) -> tuple[Fraction, Fraction]:
     """The middle and the half-width of the range in a certificate with a ``goal`` (as
     ``tri_goal`` made it): ``((lo + hi) / 2, (hi - lo) / 2)``."""
-    lo = Fraction(cert["goal"]["lo"]["num"], cert["goal"]["lo"]["den"])
-    hi = Fraction(cert["goal"]["hi"]["num"], cert["goal"]["hi"]["den"])
+    lo = read_fraction(cert["goal"]["lo"])
+    hi = read_fraction(cert["goal"]["hi"])
     return (lo + hi) / 2, (hi - lo) / 2
 
 
@@ -932,8 +932,8 @@ def tri_recovered(cert, *, method="spr", digits=12, margin=1e-6) -> dict:
         sx.append(px)
         sy.append(py)
     est = tri_eta2(A, corner, uh, list(zip(sx, sy)))
-    tol = Fraction(cert["tol"]["num"], cert["tol"]["den"])
-    lo = Fraction(cert["lower"]["lo"]["num"], cert["lower"]["lo"]["den"])
+    tol = read_fraction(cert["tol"])
+    lo = read_fraction(cert["lower"]["lo"])
     eta = math.sqrt(float(est))
     t_lo = _floor_digits(eta / float(tol) * (1 - margin), 6)
     t_hi = _ceil_digits(eta / float(lo) * (1 + margin), 6)

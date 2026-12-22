@@ -1,1 +1,1 @@
-{"kind": "build-time", "height": {"num": 50, "den": 1}, "layer": {"num": 15, "den": 100}, "timePerLayer": {"num": 12, "den": 1}, "maxTime": {"num": 3000, "den": 1}}
+{"kind": "build-time", "height": 50, "layer": 0.15, "timePerLayer": 12, "maxTime": 3000}

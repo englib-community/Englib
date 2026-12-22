@@ -33,7 +33,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, ct_lyapunov_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, ct_lyapunov_certificate
 
 
 def mass_spring_damper(m=F(1), c=F(1, 2), k=F(1)):
@@ -65,13 +65,13 @@ def tampered(certs: dict[str, dict]) -> dict[str, dict]:
     """Wrong certificates the checker must reject."""
     bad = {}
     c = copy.deepcopy(certs["mass_spring_damper"])
-    c["A"] = [[{"num": 0, "den": 1}, {"num": 1, "den": 1}], [{"num": -1, "den": 1}, {"num": 0, "den": 1}]]
+    c["A"] = [[0, 1], [-1, 0]]
     bad["wrong_system"] = c  # reused for the undamped oscillator
     c = copy.deepcopy(certs["rlc_circuit"])
-    c["alpha"] = {"num": 0, "den": 1}
+    c["alpha"] = 0
     bad["alpha_zero"] = c
     c = copy.deepcopy(certs["coupled3"])
-    c["D1"][1]["num"] = -c["D1"][1]["num"]
+    c["D1"][1] = fraction_text(-read_fraction(c["D1"][1]))
     bad["negative_pivot"] = c
     return bad
 
@@ -79,7 +79,7 @@ def tampered(certs: dict[str, dict]) -> dict[str, dict]:
 def main() -> int:
     certs = {name: ct_lyapunov_certificate(A) for name, A in SYSTEMS.items()}
     for name, c in certs.items():
-        alpha = F(c["alpha"]["num"], c["alpha"]["den"])
+        alpha = read_fraction(c["alpha"])
         print(f"{name:28s} n = {len(c['A'])}, certified decay rate alpha = {alpha} ≈ {float(alpha):.4f}")
     try:
         ct_lyapunov_certificate(undamped_oscillator())

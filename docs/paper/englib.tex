@@ -603,8 +603,10 @@ is claimed.
 
 \section{Certificates}\label{sec:cert}
 
-The raw certificate (Fig.~\ref{fig:flow}) is untrusted JSON with rationals
-encoded as integer pairs. The function \code{verify} checks shapes and index
+The raw certificate (Fig.~\ref{fig:flow}) is untrusted JSON. A rational is
+written as a JSON number, read as the exact decimal it writes (\code{0.1} is
+$1/10$, so a floating-point result is taken at the value printed, never
+rounded), as a string \code{"n/d"}, or as an integer pair. The function \code{verify} checks shapes and index
 ranges, constructs the typed mesh, boundary and solution through smart
 constructors that discharge the proof obligations by decision procedures, and
 decides validity. Its result type is the key design decision:

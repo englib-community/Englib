@@ -13,11 +13,11 @@ public import Englib.Cert.Basic
 
 ```json
 { "kind": "bar-error",
-  "a": {"num": 200, "den": 1}, "c": {"num": 0, "den": 1},
-  "load": [ {"num": 5, "den": 1}, ... ],
-  "nodes": [ {"num": 0, "den": 1}, ... ],
-  "values": [ {"num": 0, "den": 1}, ... ],
-  "tol": {"num": 1, "den": 1000} }
+  "a": 200, "c": 0,
+  "load": [ 5, ... ],
+  "nodes": [ 0, ... ],
+  "values": [ 0, ... ],
+  "tol": 0.001 }
 ```
 
 The model is `−a u'' + c u = load(x)` on `[0, L]`, with `u` fixed at both ends to the first and

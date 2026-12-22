@@ -1,1 +1,1 @@
-{"kind": "coulomb-blockade", "capacitance": {"num": 2, "den": 1000000000000000000}, "temperature": {"num": 77, "den": 1}, "ratio": {"num": 10, "den": 1}}
+{"kind": "coulomb-blockade", "capacitance": 2e-18, "temperature": 77, "ratio": 10}

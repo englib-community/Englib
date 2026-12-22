@@ -10,7 +10,7 @@ and positive definite: finite element models, heat and flow networks. It gives:
 - `K`: the rows of `K`, each as a flat list `[column, numerator, column, numerator, …]`, over
   one denominator `den` (columns count from 0);
 - `f` and `v`: the right-hand side and the solver's answer, as `{"den": …, "num": [...]}`;
-- `mu`: a number `μ > 0` (as `{"num": …, "den": …}`);
+- `mu`: a number `μ > 0` (in any form of an exact fraction, such as `0.5` or `"1/3"`);
 - `factor`: the columns of a rounded Cholesky factor `L` of `K − μ' I` (for some `μ' > μ`), each
   as `[row, numerator, …]`, over one denominator `den`;
 - `limit` (optional): the largest `|uᵢ|` allowed.

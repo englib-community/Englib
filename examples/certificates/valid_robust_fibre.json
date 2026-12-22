@@ -35,20 +35,14 @@
           "op": "log",
           "args": [
            {
-            "const": {
-             "num": 10,
-             "den": 1
-            }
+            "const": 10
            }
           ]
          }
         ]
        },
        {
-        "const": {
-         "num": 10,
-         "den": 1
-        }
+        "const": 10
        }
       ]
      }
@@ -59,40 +53,19 @@
  "inputs": [
   {
    "name": "power",
-   "lo": {
-    "num": 9,
-    "den": 10
-   },
-   "hi": {
-    "num": 11,
-    "den": 10
-   }
+   "lo": 0.9,
+   "hi": 1.1
   },
   {
    "name": "loss",
-   "lo": {
-    "num": 1,
-    "den": 5
-   },
-   "hi": {
-    "num": 1,
-    "den": 4
-   }
+   "lo": 0.2,
+   "hi": 0.25
   },
   {
    "name": "length",
-   "lo": {
-    "num": 80,
-    "den": 1
-   },
-   "hi": {
-    "num": 82,
-    "den": 1
-   }
+   "lo": 80,
+   "hi": 82
   }
  ],
- "low": {
-  "num": 1,
-  "den": 200
- }
+ "low": 0.005
 }

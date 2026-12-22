@@ -7,74 +7,32 @@
    "name": "crane A (illustrative chart)",
    "chart": [
     {
-     "radius": {
-      "num": 3,
-      "den": 1
-     },
-     "capacity": {
-      "num": 40,
-      "den": 1
-     }
+     "radius": 3,
+     "capacity": 40
     },
     {
-     "radius": {
-      "num": 5,
-      "den": 1
-     },
-     "capacity": {
-      "num": 28,
-      "den": 1
-     }
+     "radius": 5,
+     "capacity": 28
     },
     {
-     "radius": {
-      "num": 8,
-      "den": 1
-     },
-     "capacity": {
-      "num": 17,
-      "den": 1
-     }
+     "radius": 8,
+     "capacity": 17
     },
     {
-     "radius": {
-      "num": 10,
-      "den": 1
-     },
-     "capacity": {
-      "num": 13,
-      "den": 1
-     }
+     "radius": 10,
+     "capacity": 13
     },
     {
-     "radius": {
-      "num": 12,
-      "den": 1
-     },
-     "capacity": {
-      "num": 10,
-      "den": 1
-     }
+     "radius": 12,
+     "capacity": 10
     },
     {
-     "radius": {
-      "num": 15,
-      "den": 1
-     },
-     "capacity": {
-      "num": 7,
-      "den": 1
-     }
+     "radius": 15,
+     "capacity": 7
     },
     {
-     "radius": {
-      "num": 20,
-      "den": 1
-     },
-     "capacity": {
-      "num": 4,
-      "den": 1
-     }
+     "radius": 20,
+     "capacity": 4
     }
    ]
   },
@@ -82,84 +40,36 @@
    "name": "crane B (illustrative chart)",
    "chart": [
     {
-     "radius": {
-      "num": 3,
-      "den": 1
-     },
-     "capacity": {
-      "num": 60,
-      "den": 1
-     }
+     "radius": 3,
+     "capacity": 60
     },
     {
-     "radius": {
-      "num": 5,
-      "den": 1
-     },
-     "capacity": {
-      "num": 45,
-      "den": 1
-     }
+     "radius": 5,
+     "capacity": 45
     },
     {
-     "radius": {
-      "num": 8,
-      "den": 1
-     },
-     "capacity": {
-      "num": 30,
-      "den": 1
-     }
+     "radius": 8,
+     "capacity": 30
     },
     {
-     "radius": {
-      "num": 10,
-      "den": 1
-     },
-     "capacity": {
-      "num": 24,
-      "den": 1
-     }
+     "radius": 10,
+     "capacity": 24
     },
     {
-     "radius": {
-      "num": 12,
-      "den": 1
-     },
-     "capacity": {
-      "num": 19,
-      "den": 1
-     }
+     "radius": 12,
+     "capacity": 19
     },
     {
-     "radius": {
-      "num": 15,
-      "den": 1
-     },
-     "capacity": {
-      "num": 14,
-      "den": 1
-     }
+     "radius": 15,
+     "capacity": 14
     },
     {
-     "radius": {
-      "num": 20,
-      "den": 1
-     },
-     "capacity": {
-      "num": 9,
-      "den": 1
-     }
+     "radius": 20,
+     "capacity": 9
     },
     {
-     "radius": {
-      "num": 25,
-      "den": 1
-     },
-     "capacity": {
-      "num": 6,
-      "den": 1
-     }
+     "radius": 25,
+     "capacity": 6
     }
    ]
   }
@@ -168,26 +78,14 @@
   {
    "name": "pump skid",
    "crane": "crane A (illustrative chart)",
-   "radius": {
-    "num": 9,
-    "den": 1
-   },
-   "load": {
-    "num": 15,
-    "den": 1
-   }
+   "radius": 9,
+   "load": 15
   },
   {
    "name": "roof unit",
    "crane": "crane A (illustrative chart)",
-   "radius": {
-    "num": 14,
-    "den": 1
-   },
-   "load": {
-    "num": 6,
-    "den": 1
-   }
+   "radius": 14,
+   "load": 6
   }
  ]
 }

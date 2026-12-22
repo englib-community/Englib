@@ -1,19 +1,7 @@
 {
  "kind": "draught",
- "draught": {
-  "num": 19,
-  "den": 2
- },
- "density": {
-  "num": 1025,
-  "den": 1
- },
- "lowestDensity": {
-  "num": 1000,
-  "den": 1
- },
- "maxDraught": {
-  "num": 97,
-  "den": 10
- }
+ "draught": 9.5,
+ "density": 1025,
+ "lowestDensity": 1000,
+ "maxDraught": 9.7
 }

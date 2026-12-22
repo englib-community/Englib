@@ -78,21 +78,8 @@
       }
     },
     "mu": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "num",
-        "den"
-      ],
-      "properties": {
-        "num": {
-          "type": "integer"
-        },
-        "den": {
-          "type": "integer",
-          "minimum": 1
-        }
-      }
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the number mu > 0"
     },
     "factor": {
       "type": "object",

@@ -1,28 +1,13 @@
 {
  "kind": "grid-convergence",
  "rule": "oberkampf-roy-2010-table-8.1",
- "refinementRatio": {
-  "num": 2,
-  "den": 1
- },
+ "refinementRatio": 2,
  "formalOrder": 1,
  "solutions": [
-  {
-   "num": 19253,
-   "den": 250000
-  },
-  {
-   "num": 1247,
-   "den": 15625
-  },
-  {
-   "num": 36819,
-   "den": 500000
-  }
+  0.077012,
+  0.079808,
+  0.073638
  ],
- "uncertainty": {
-  "num": 1,
-  "den": 100
- },
+ "uncertainty": 0.01,
  "quantity": "conduction velocity (cm/ms)"
 }

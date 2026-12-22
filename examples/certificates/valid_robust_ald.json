@@ -4,10 +4,7 @@
   "op": "mul",
   "args": [
    {
-    "const": {
-     "num": 120,
-     "den": 1
-    }
+    "const": 120
    },
    {
     "input": 0
@@ -17,18 +14,9 @@
  "inputs": [
   {
    "name": "growth",
-   "lo": {
-    "num": 19,
-    "den": 200
-   },
-   "hi": {
-    "num": 21,
-    "den": 200
-   }
+   "lo": 0.095,
+   "hi": 0.105
   }
  ],
- "low": {
-  "num": 11,
-  "den": 1
- }
+ "low": 11
 }

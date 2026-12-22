@@ -1,77 +1,41 @@
 {
  "kind": "fatigue",
- "constant": {
-  "num": 2000000000000,
-  "den": 1
- },
+ "constant": 2000000000000,
  "slope": 3,
- "limit": {
-  "num": 1,
-  "den": 1
- },
+ "limit": 1,
  "history": [
   {
-   "stress": {
-    "num": 200,
-    "den": 1
-   },
-   "cycles": {
-    "num": 50000,
-    "den": 1
-   }
+   "stress": 200,
+   "cycles": 50000
   },
   {
-   "stress": {
-    "num": 100,
-    "den": 1
-   },
-   "cycles": {
-    "num": 300000,
-    "den": 1
-   }
+   "stress": 100,
+   "cycles": 300000
   },
   {
-   "stress": {
-    "num": 80,
-    "den": 1
-   },
-   "cycles": {
-    "num": 400000,
-    "den": 1
-   }
+   "stress": 80,
+   "cycles": 400000
   }
  ],
  "tests": [
   [
    {
     "name": "stress",
-    "value": {
-     "num": 60,
-     "den": 1
-    }
+    "value": 60
    },
    {
     "name": "ratio",
-    "value": {
-     "num": 0,
-     "den": 1
-    }
+    "value": 0
    }
   ],
   [
    {
     "name": "stress",
-    "value": {
-     "num": 250,
-     "den": 1
-    }
+    "value": 250
    },
    {
     "name": "ratio",
-    "value": {
-     "num": 1,
-     "den": 10
-    }
+    "value": 0.1
    }
   ]
  ],

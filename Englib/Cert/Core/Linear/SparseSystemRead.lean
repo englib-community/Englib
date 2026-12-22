@@ -76,13 +76,16 @@ structure DenVecLit where
 instance : FromJson DenVecLit where
   fromJson? j := do pure { den := ← getOptR j "den" 1, num := ← j.getObjValAs? _ "num" }
 
-/-- A fraction (untrusted). -/
+/-- A fraction (untrusted), in any of the three forms of `RatLit`. -/
 structure FracLit where
   /-- The numerator. -/
   num : Int
   /-- The denominator. -/
   den : Nat
-  deriving FromJson, ToJson
+  deriving ToJson
+
+instance : FromJson FracLit where
+  fromJson? j := do let r ← RatLit.fromJson? j; pure ⟨r.num, r.den⟩
 
 /-- Raw (untrusted) certificate. -/
 structure SparseSystemLit where

@@ -1,1 +1,1 @@
-{"kind": "levelling-loop", "steps": [{"num": 617, "den": 500}, {"num": -567, "den": 1000}, {"num": 2101, "den": 1000}, {"num": -5549, "den": 2000}], "lengths": [{"num": 4, "den": 5}, {"num": 6, "den": 5}, {"num": 9, "den": 10}, {"num": 11, "den": 10}], "coefficient": {"num": 3, "den": 250}}
+{"kind": "levelling-loop", "steps": [1.234, -0.567, 2.101, -2.7745], "lengths": [0.8, 1.2, 0.9, 1.1], "coefficient": 0.012}

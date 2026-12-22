@@ -1,1 +1,1 @@
-{"kind": "sterile-release", "wild": {"num": 1000, "den": 1}, "sterile": {"num": 9000, "den": 1}, "maxFertile": {"num": 1, "den": 10}}
+{"kind": "sterile-release", "wild": 1000, "sterile": 9000, "maxFertile": 0.1}

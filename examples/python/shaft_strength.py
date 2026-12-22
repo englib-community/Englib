@@ -60,7 +60,7 @@ def main() -> int:
     good = {"gearbox": shaft_strength_certificate(sections(), allowed=allowed)}
     bad = {}
     c = copy.deepcopy(good["gearbox"])
-    c["sections"][0]["outer"] = {"num": THIN, "den": 1}
+    c["sections"][0]["outer"] = THIN
     bad["thin_gear_seat"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) gearbox_{k}" for k in bad]

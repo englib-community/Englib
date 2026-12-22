@@ -1,1 +1,1 @@
-{"kind": "clock-bias", "pseudorange": {"num": 21000000, "den": 1}, "distance": {"num": 20200000, "den": 1}, "maxBias": {"num": 1, "den": 500000}}
+{"kind": "clock-bias", "pseudorange": 21000000, "distance": 20200000, "maxBias": 2e-06}

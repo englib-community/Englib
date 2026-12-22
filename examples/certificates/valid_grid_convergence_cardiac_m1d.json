@@ -1,28 +1,13 @@
 {
  "kind": "grid-convergence",
  "rule": "oberkampf-roy-2010-table-8.1",
- "refinementRatio": {
-  "num": 2,
-  "den": 1
- },
+ "refinementRatio": 2,
  "formalOrder": 2,
  "solutions": [
-  {
-   "num": 49849,
-   "den": 50000
-  },
-  {
-   "num": 98799,
-   "den": 100000
-  },
-  {
-   "num": 47663,
-   "den": 50000
-  }
+  0.99698,
+  0.98799,
+  0.95326
  ],
- "uncertainty": {
-  "num": 899,
-  "den": 240000
- },
+ "uncertainty": "899/240000",
  "quantity": "||V|| of FDA problem M-1D"
 }

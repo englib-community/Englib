@@ -1,1 +1,1 @@
-{"kind": "screening-hits", "probability": {"num": 1, "den": 100}, "samples": 300, "minChance": {"num": 19, "den": 20}}
+{"kind": "screening-hits", "probability": 0.01, "samples": 300, "minChance": 0.95}

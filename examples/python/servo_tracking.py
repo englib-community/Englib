@@ -78,11 +78,11 @@ def main() -> int:
               ("command correction", GAIN[0], CORRECTION)]
     good = servo_certificate(A, B, E, GAIN, MU, limits)
     tight = deepcopy(good)
-    tight["limits"][0]["b2"] = {"num": 64, "den": 1000000}     # 0.008 rad
+    tight["limits"][0]["b2"] = 6.4e-05     # 0.008 rad
     loads = deepcopy(good)
-    loads["mu"] = {"num": 4, "den": 100}
+    loads["mu"] = 0.04
     changed = deepcopy(good)
-    changed["F"][0][0] = {"num": -20, "den": 1}
+    changed["F"][0][0] = -20
     bad = {"servo_tight": tight, "servo_loads": loads, "servo_gain_changed": changed}
     results = check([good] + list(bad.values()))
     worst_e, worst_u = simulate()

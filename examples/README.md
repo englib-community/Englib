@@ -9,8 +9,9 @@ question it answers. To check your own calculations in a few lines, read
 
 To write certificates from your own program, copy the one-file helper of your language:
 `cpp/englib.hpp`, `fortran/englib.f90`, `java/englib/Englib.java`, `rust/src/englib.rs` or
-`typescript/englib.ts`. Each builds a certificate as nested JSON with exact fractions (`q(n, d)`;
-floats are refused) and checks it in one call (`check`), with a local checker or the container
+`typescript/englib.ts`. Each builds a certificate as nested JSON, every number read exactly
+(integers, floats as the decimal written, `q(n, d)` for a fraction such as 1/3, written
+`"1/3"`), and checks it in one call (`check`), with a local checker or the container
 image; the `noise_dose` program next to it shows the whole use.
 
 The examples below show the same truss and controller certificates written from Python, C++,

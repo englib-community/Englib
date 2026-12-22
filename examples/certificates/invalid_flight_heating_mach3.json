@@ -1,1 +1,1 @@
-{"kind": "stagnation-temperature", "airTemperature": {"num": 220, "den": 1}, "gamma": {"num": 7, "den": 5}, "mach": {"num": 3, "den": 1}, "maxTemperature": {"num": 450, "den": 1}}
+{"kind": "stagnation-temperature", "airTemperature": 220, "gamma": 1.4, "mach": 3, "maxTemperature": 450}

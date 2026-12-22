@@ -1,1 +1,1 @@
-{"kind": "horizon-range", "radius": {"num": 6371000, "den": 1}, "height": {"num": 30, "den": 1}, "distance": {"num": 20000, "den": 1}}
+{"kind": "horizon-range", "radius": 6371000, "height": 30, "distance": 20000}

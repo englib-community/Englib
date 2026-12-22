@@ -37,7 +37,8 @@ class Rat {
   div(o: Rat): Rat { return new Rat(this.num * o.den, this.den * o.num); }
   neg(): Rat { return new Rat(-this.num, this.den); }
   isZero(): boolean { return this.num === 0n; }
-  json(): string { return `{"num":${this.num},"den":${this.den}}`; }
+  // n/d as "n/d", an integer as itself
+  json(): string { return this.den === 1n ? `${this.num}` : `"${this.num}/${this.den}"`; }
 }
 
 function gcd(a: bigint, b: bigint): bigint {
@@ -589,7 +590,8 @@ function main(): number {
     boundedRealCertificate(osc[0], osc[1], osc[2], osc[3], true));
   // tamper: claim a 10 % smaller γ² with the same storage matrix
   const cert = JSON.parse(br);
-  const g2 = new Rat(BigInt(cert.gamma2.num) * 9n, BigInt(cert.gamma2.den) * 10n);
+  const [gn, gd = "1"] = String(cert.gamma2).split("/");  // "n/d", or an integer
+  const g2 = new Rat(BigInt(gn) * 9n, BigInt(gd) * 10n);
   cert.gamma2 = JSON.parse(g2.json());
   writeFileSync("bounded_real_ts_tampered.json", JSON.stringify(cert));
   const good = check(root, "warren_ts.json", "warren_ts_stability.json", "warren_ts_assembly.json",

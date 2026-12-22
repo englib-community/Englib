@@ -1,1 +1,1 @@
-{"kind": "expected-loss", "probability": {"num": 25, "den": 1000}, "lossGivenDefault": {"num": 9, "den": 20}, "exposure": {"num": 1000000, "den": 1}, "maxLoss": {"num": 10000, "den": 1}}
+{"kind": "expected-loss", "probability": 0.025, "lossGivenDefault": 0.45, "exposure": 1000000, "maxLoss": 10000}

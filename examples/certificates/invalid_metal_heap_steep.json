@@ -1,1 +1,1 @@
-{"kind": "dry-slope", "unitWeight": {"num": 18, "den": 1}, "depth": {"num": 3, "den": 1}, "friction": {"num": 6249, "den": 10000}, "gradient": {"num": 7, "den": 10}}
+{"kind": "dry-slope", "unitWeight": 18, "depth": 3, "friction": 0.6249, "gradient": 0.7}

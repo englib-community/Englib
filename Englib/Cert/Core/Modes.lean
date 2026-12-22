@@ -14,8 +14,8 @@ public import Englib.Cert.Core.Structure.Buckling
 ```json
 { "kind": "frequency-bands",
   "K": [[...]], "M": [[...]],
-  "above": {"num": 5, "den": 1},
-  "bands": [ [{"num": 24, "den": 1}, {"num": 26, "den": 1}], ... ] }
+  "above": 5,
+  "bands": [ [24, 26], ... ] }
 ```
 
 `K` is the stiffness matrix and `M` the mass matrix (consistent units, for example N/m and kg).

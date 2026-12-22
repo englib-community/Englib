@@ -26,7 +26,7 @@ from copy import deepcopy
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, polygon_section_certificate
+from englib_cert import fraction_text, ENGLIB_HOME, check, polygon_section_certificate
 
 # An I-section: flanges 200 x 15, web 270 x 9 (height 300).
 B, H, TF, TW = 200, 300, 15, 9
@@ -60,13 +60,13 @@ def main() -> int:
     t, b, h = 8, 150 - 8, 100 - 8
     thin = F(t * h ** 3, 12) * 2 + 2 * (b * t) * F(h, 2) ** 2
     bad = {
-        "section_thin_wall": changed(tube, "Iy", {"num": thin.numerator, "den": thin.denominator}),
+        "section_thin_wall": changed(tube, "Iy", fraction_text(thin)),
         "section_hole_out": polygon_section_certificate(TUBE, [[(8, 8), (160, 8), (160, 92),
                                                                 (8, 92)]]),
         "section_crossing": changed(tube, "outer", [tube["outer"][k] for k in (0, 1, 3, 2)]),
         "section_hole_turn": changed(tube, "holes", [tube["holes"][0][::-1]]),
-        "section_centroid": changed(tube, "centroid", [{"num": 0, "den": 1},
-                                                       {"num": 0, "den": 1}]),
+        "section_centroid": changed(tube, "centroid", [0,
+                                                       0]),
     }
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(should fail) {k}" for k in bad]

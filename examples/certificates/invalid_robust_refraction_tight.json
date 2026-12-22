@@ -16,10 +16,7 @@
           "op": "div",
           "args": [
            {
-            "const": {
-             "num": 133,
-             "den": 100
-            }
+            "const": 1.33
            },
            {
             "input": 0
@@ -44,10 +41,7 @@
               ]
              },
              {
-              "const": {
-               "num": 180,
-               "den": 1
-              }
+              "const": 180
              }
             ]
            }
@@ -58,10 +52,7 @@
       ]
      },
      {
-      "const": {
-       "num": 180,
-       "den": 1
-      }
+      "const": 180
      }
     ]
    },
@@ -73,29 +64,14 @@
  "inputs": [
   {
    "name": "glass index",
-   "lo": {
-    "num": 3,
-    "den": 2
-   },
-   "hi": {
-    "num": 38,
-    "den": 25
-   }
+   "lo": 1.5,
+   "hi": 1.52
   },
   {
    "name": "angle in deg",
-   "lo": {
-    "num": 30,
-    "den": 1
-   },
-   "hi": {
-    "num": 40,
-    "den": 1
-   }
+   "lo": 30,
+   "hi": 40
   }
  ],
- "high": {
-  "num": 33,
-  "den": 1
- }
+ "high": 33
 }

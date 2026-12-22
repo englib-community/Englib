@@ -41,13 +41,13 @@ def main() -> int:
     good = {"lagoon": lagoon, "biosensor": biosensor, "pond": pond}
     bad = {}
     c = copy.deepcopy(lagoon)
-    c["detention"] = {"num": 10, "den": 1}
+    c["detention"] = 10
     bad["lagoon_short"] = c
     c = copy.deepcopy(biosensor)
-    c["concentration"] = {"num": 1, "den": 100}
+    c["concentration"] = 0.01
     bad["biosensor_trace"] = c
     c = copy.deepcopy(pond)
-    c["depth"] = {"num": 5, "den": 1}
+    c["depth"] = 5
     bad["pond_deep"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

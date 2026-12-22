@@ -1,35 +1,11 @@
 {
  "kind": "floating",
- "length": {
-  "num": 20,
-  "den": 1
- },
- "breadth": {
-  "num": 10,
-  "den": 1
- },
- "deck": {
-  "num": 3,
-  "den": 1
- },
- "mass": {
-  "num": 400000,
-  "den": 1
- },
- "centre": {
-  "num": 2,
-  "den": 1
- },
- "water": {
-  "num": 1000,
-  "den": 1
- },
- "tilt": {
-  "num": 1,
-  "den": 5
- },
- "margin": {
-  "num": 4,
-  "den": 1
- }
+ "length": 20,
+ "breadth": 10,
+ "deck": 3,
+ "mass": 400000,
+ "centre": 2,
+ "water": 1000,
+ "tilt": 0.2,
+ "margin": 4
 }

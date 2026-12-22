@@ -1,1 +1,1 @@
-{"kind": "reverse-osmosis", "permeability": {"num": 3, "den": 1000000000000}, "pressure": {"num": 6000000, "den": 1}, "vantHoff": {"num": 2, "den": 1}, "concentration": {"num": 600, "den": 1}, "temperature": {"num": 298, "den": 1}, "minFlux": {"num": 9, "den": 1000000}}
+{"kind": "reverse-osmosis", "permeability": 3e-12, "pressure": 6000000, "vantHoff": 2, "concentration": 600, "temperature": 298, "minFlux": 9e-06}

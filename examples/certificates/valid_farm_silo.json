@@ -1,1 +1,1 @@
-{"kind": "silo-pressure", "weight": {"num": 8000, "den": 1}, "friction": {"num": 3, "den": 10}, "depth": {"num": 10, "den": 1}, "maxPressure": {"num": 26000, "den": 1}}
+{"kind": "silo-pressure", "weight": 8000, "friction": 0.3, "depth": 10, "maxPressure": 26000}

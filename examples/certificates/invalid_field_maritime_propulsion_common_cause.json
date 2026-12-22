@@ -3,58 +3,28 @@
  "events": [
   {
    "name": "engine 1",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 3,
-    "den": 100
-   }
+   "lo": 0.01,
+   "hi": 0.03
   },
   {
    "name": "engine 2",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 3,
-    "den": 100
-   }
+   "lo": 0.01,
+   "hi": 0.03
   },
   {
    "name": "shaft",
-   "lo": {
-    "num": 1,
-    "den": 100000
-   },
-   "hi": {
-    "num": 1,
-    "den": 10000
-   }
+   "lo": 1e-05,
+   "hi": 0.0001
   },
   {
    "name": "fuel pump A",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "fuel pump B",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   }
  ],
  "independent": false,
@@ -85,8 +55,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 500
- }
+ "limit": 0.002
 }

@@ -31,13 +31,13 @@ The report gives the spread over the time steps on `0.1` mm.
 
 ```json
 { "kind": "niederer-benchmark", "cellModel": "ten Tusscher and Panfilov 2006, epicardium",
-  "setup": { "dimensions": [{"num": 20, "den": 1}, {"num": 7, "den": 1}, {"num": 3, "den": 1}],
-             "stimulusEdge": {"num": 3, "den": 2}, "stimulusDuration": {"num": 2, "den": 1},
-             "stimulusAmplitude": {"num": 50000, "den": 1}, "chi": {"num": 140, "den": 1},
-             "capacitance": {"num": 1, "den": 100}, "sigmaLong": {"num": 527, "den": 3950},
-             "sigmaTrans": {"num": 114, "den": 6475} },
-  "setupTolerance": {"num": 1, "den": 1000000000},
-  "runs": [ {"dx": {"num": 1, "den": 5}, "dt": {"num": 1, "den": 100}, "p8": {...}}, ... ],
+  "setup": { "dimensions": [20, 7, 3],
+             "stimulusEdge": 1.5, "stimulusDuration": 2,
+             "stimulusAmplitude": 50000, "chi": 140,
+             "capacitance": 0.01, "sigmaLong": "527/3950",
+             "sigmaTrans": "114/6475" },
+  "setupTolerance": 1e-9,
+  "runs": [ {"dx": 0.2, "dt": 0.01, "p8": {...}}, ... ],
   "formalOrder": 2, "uncertainty": {...} }
 ```
 

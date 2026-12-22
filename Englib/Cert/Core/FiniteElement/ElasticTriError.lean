@@ -14,13 +14,13 @@ public import Std.Data.HashSet.Basic
 
 ```json
 { "kind": "elastic-tri-error",
-  "nodes": [[{"num": 0, "den": 1}, {"num": 0, "den": 1}], ...],
+  "nodes": [[0, 0], ...],
   "triangles": [[0, 1, 2], ...],
   "C": [[c11, c12, c13], [c12, c22, c23], [c13, c23, c33]],
   "ux": [ <polynomial>, ... ], "uy": [ ... ],
   "sxx": [ ... ], "syy": [ ... ], "sxy": [ ... ],
   "edges": [{"side": [0, 0], "fix": "xy"}, {"side": [3, 2], "pressure": <polynomial>}, ...],
-  "tol": {"num": 3, "den": 1000} }
+  "tol": 0.003 }
 ```
 
 The model is plane elasticity (plane stress or plane strain) with small displacements: a body

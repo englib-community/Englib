@@ -48,16 +48,16 @@ def main() -> int:
             "ship_model": ship_model}
     bad = {}
     c = copy.deepcopy(transmitter)
-    c["rawHigh"] = {"num": 22, "den": 1}
+    c["rawHigh"] = 22
     bad["transmitter_overrange"] = c
     c = copy.deepcopy(sand)
-    c["porosity"] = {"num": 45, "den": 100}
+    c["porosity"] = 0.45
     bad["sand_loose"] = c
     c = copy.deepcopy(thermometer)
-    c["time"] = {"num": 20, "den": 1}
+    c["time"] = 20
     bad["thermometer_hasty"] = c
     c = copy.deepcopy(ship_model)
-    c["modelSpeed"] = {"num": 5, "den": 2}
+    c["modelSpeed"] = 2.5
     bad["ship_model_fast"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

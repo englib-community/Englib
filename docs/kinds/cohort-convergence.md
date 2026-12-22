@@ -26,7 +26,7 @@ the worst case, and says when a single-case study would have accepted the mesh.
 
 ```json
 { "kind": "cohort-convergence", "meshes": ["0.5 mm", "0.25 mm", "0.125 mm"],
-  "mesh": "0.25 mm", "error": "absolute", "maxError": {"num": 1, "den": 10},
+  "mesh": "0.25 mm", "error": "absolute", "maxError": 0.1,
   "cases": [ {"name": "case 1", "results": [[{...}], [{...}], [{...}]]}, ... ],
   "quantity": "activation time of the far corner per mm", "units": "time units/mm" }
 ```

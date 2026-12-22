@@ -13,7 +13,7 @@ public import Englib.Cert.Core.Modes
 ```json
 { "kind": "mode-frequencies",
   "K": [[...]], "M": [[...]],
-  "modes": [ {"mode": 1, "lo": {"num": 39, "den": 10}, "hi": {"num": 4, "den": 1}}, ... ] }
+  "modes": [ {"mode": 1, "lo": 3.9, "hi": 4}, ... ] }
 ```
 
 `K` (symmetric) is the stiffness matrix and `M` the mass matrix, in consistent units. Each entry

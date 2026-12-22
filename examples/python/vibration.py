@@ -34,7 +34,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, frequency_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, frequency_certificate
 
 
 def shear_frame(m: list[F], k: list[F]) -> tuple[list[list[F]], list[list[F]]]:
@@ -63,12 +63,12 @@ SYSTEMS = {
 def main() -> int:
     certs = {name: frequency_certificate(M, K, trial_iterations=4) for name, (M, K) in SYSTEMS.items()}
     for name, c in certs.items():
-        lam = F(c["lambda"]["num"], c["lambda"]["den"])
+        lam = read_fraction(c["lambda"])
         f_min = math.floor(math.sqrt(lam) / (2 * math.pi) * 1000) / 1000  # round down: a bound
         print(f"{name:20s} certified ω² ≥ {lam} rad²/s², i.e. f ≥ {f_min:.3f} Hz")
     bad = {}
     c = copy.deepcopy(certs["shear_frame3"])
-    c["lambda"] = {"num": c["lambda"]["num"] * 2, "den": c["lambda"]["den"]}
+    c["lambda"] = fraction_text(read_fraction(c["lambda"]) * 2)
     bad["lambda_too_large"] = c
     results = check(list(certs.values()) + list(bad.values()))
     names = list(certs) + [f"(should fail) {k}" for k in bad]

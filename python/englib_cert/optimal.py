@@ -14,7 +14,7 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Sequence
 
-from ._common import _frac_matrix, _ldl_psd, _matmul, _rat, _transpose, dlyap_exact, ldl
+from ._common import read_fraction, _frac_matrix, _ldl_psd, _matmul, _rat, _transpose, dlyap_exact, ldl
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -195,7 +195,7 @@ def lqr_cost_bounds(cert: dict, x0: Sequence) -> tuple[Fraction, Fraction]:
     costs less than the first; the certified gain costs at most the second."""
     x = [Fraction(v) for v in x0]
     def quad(M):
-        M = [[Fraction(e["num"], e["den"]) for e in row] for row in M]
+        M = [[read_fraction(e) for e in row] for row in M]
         return sum((x[i] * M[i][j] * x[j] for i in range(len(x)) for j in range(len(x))),
                    Fraction(0))
     return quad(cert["Pl"]), quad(cert["P"])

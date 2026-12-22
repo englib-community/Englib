@@ -3,58 +3,28 @@
  "events": [
   {
    "name": "contamination",
-   "lo": {
-    "num": 1,
-    "den": 1000
-   },
-   "hi": {
-    "num": 3,
-    "den": 1000
-   }
+   "lo": 0.001,
+   "hi": 0.003
   },
   {
    "name": "agitator",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   },
   {
    "name": "standby agitator",
-   "lo": {
-    "num": 1,
-    "den": 50
-   },
-   "hi": {
-    "num": 1,
-    "den": 20
-   }
+   "lo": 0.02,
+   "hi": 0.05
   },
   {
    "name": "temperature control",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 3,
-    "den": 100
-   }
+   "lo": 0.01,
+   "hi": 0.03
   },
   {
    "name": "alarm",
-   "lo": {
-    "num": 1,
-    "den": 100
-   },
-   "hi": {
-    "num": 1,
-    "den": 50
-   }
+   "lo": 0.01,
+   "hi": 0.02
   }
  ],
  "independent": true,
@@ -85,8 +55,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 100
- }
+ "limit": 0.01
 }

@@ -37,10 +37,10 @@ def main() -> int:
     good = {"ventilation": ventilation, "exits": exits}
     bad = {}
     c = copy.deepcopy(ventilation)
-    c["people"] = {"num": 30, "den": 1}
+    c["people"] = 30
     bad["ventilation_crowded"] = c
     c = copy.deepcopy(exits)
-    c["occupants"] = {"num": 600, "den": 1}
+    c["occupants"] = 600
     bad["exits_crowded"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

@@ -1,19 +1,7 @@
 {
  "kind": "torsion-box",
- "torque": {
-  "num": 20000,
-  "den": 1
- },
- "area": {
-  "num": 1,
-  "den": 10
- },
- "thickness": {
-  "num": 1,
-  "den": 500
- },
- "allowable": {
-  "num": 100000000,
-  "den": 1
- }
+ "torque": 20000,
+ "area": 0.1,
+ "thickness": 0.002,
+ "allowable": 100000000
 }

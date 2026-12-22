@@ -1,1 +1,1 @@
-{"kind": "true-airspeed", "eas": {"num": 120, "den": 1}, "seaLevelDensity": {"num": 49, "den": 40}, "density": {"num": 6, "den": 10}, "maxTrue": {"num": 150, "den": 1}}
+{"kind": "true-airspeed", "eas": 120, "seaLevelDensity": 1.225, "density": 0.6, "maxTrue": 150}

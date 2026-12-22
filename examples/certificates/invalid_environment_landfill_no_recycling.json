@@ -1,1 +1,1 @@
-{"kind": "landfill-life", "volume": {"num": 2000000, "den": 1}, "density": {"num": 4, "den": 5}, "waste": {"num": 50000, "den": 1}, "recycled": {"num": 0, "den": 1}, "minYears": {"num": 40, "den": 1}}
+{"kind": "landfill-life", "volume": 2000000, "density": 0.8, "waste": 50000, "recycled": 0, "minYears": 40}

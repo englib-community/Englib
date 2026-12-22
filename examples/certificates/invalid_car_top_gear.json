@@ -1,1 +1,1 @@
-{"kind": "tractive-force", "torque": {"num": 300, "den": 1}, "ratio": {"num": 3, "den": 1}, "efficiency": {"num": 9, "den": 10}, "wheelRadius": {"num": 8, "den": 25}, "minForce": {"num": 10000, "den": 1}}
+{"kind": "tractive-force", "torque": 300, "ratio": 3, "efficiency": 0.9, "wheelRadius": 0.32, "minForce": 10000}

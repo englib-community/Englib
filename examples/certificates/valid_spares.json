@@ -1,40 +1,25 @@
 {
  "kind": "spares",
  "timeUnit": "years",
- "period": {
-  "num": 2,
-  "den": 1
- },
- "target": {
-  "num": 9,
-  "den": 10
- },
+ "period": 2,
+ "target": 0.9,
  "parts": [
   {
    "name": "pump seal",
    "inService": 4,
-   "rate": {
-    "num": 1,
-    "den": 5
-   },
+   "rate": 0.2,
    "stock": 4
   },
   {
    "name": "motor bearing",
    "inService": 4,
-   "rate": {
-    "num": 1,
-    "den": 20
-   },
+   "rate": 0.05,
    "stock": 2
   },
   {
    "name": "control board",
    "inService": 1,
-   "rate": {
-    "num": 1,
-    "den": 50
-   },
+   "rate": 0.02,
    "stock": 1
   }
  ]

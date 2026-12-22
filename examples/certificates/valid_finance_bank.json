@@ -1,1 +1,1 @@
-{"kind": "capital-ratio", "capital": {"num": 30, "den": 1}, "exposures": [{"num": 500, "den": 1}, {"num": 300, "den": 1}, {"num": 200, "den": 1}, {"num": 100, "den": 1}], "weights": [{"num": 0, "den": 1}, {"num": 1, "den": 5}, {"num": 1, "den": 2}, {"num": 1, "den": 1}], "minimum": {"num": 2, "den": 25}}
+{"kind": "capital-ratio", "capital": 30, "exposures": [500, 300, 200, 100], "weights": [0, 0.2, 0.5, 1], "minimum": 0.08}

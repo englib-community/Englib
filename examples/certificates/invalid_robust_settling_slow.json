@@ -4,10 +4,7 @@
   "op": "div",
   "args": [
    {
-    "const": {
-     "num": 4,
-     "den": 1
-    }
+    "const": 4
    },
    {
     "op": "mul",
@@ -25,29 +22,14 @@
  "inputs": [
   {
    "name": "damping",
-   "lo": {
-    "num": 3,
-    "den": 5
-   },
-   "hi": {
-    "num": 7,
-    "den": 10
-   }
+   "lo": 0.6,
+   "hi": 0.7
   },
   {
    "name": "frequency",
-   "lo": {
-    "num": 3,
-    "den": 1
-   },
-   "hi": {
-    "num": 5,
-    "den": 1
-   }
+   "lo": 3,
+   "hi": 5
   }
  ],
- "high": {
-  "num": 2,
-  "den": 1
- }
+ "high": 2
 }

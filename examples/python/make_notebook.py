@@ -32,6 +32,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, "../../python")  # the englib_cert package (or pip install ./python)
 import englib_cert as ef
+from englib_cert import fraction_text, read_fraction
 print("checker available:", (ef.ENGLIB_HOME / "scripts" / "englib-check").exists())"""),
     md("""## 1. The structure
 
@@ -104,12 +105,12 @@ Change one force density by 1/1000. The modified certificate is still close to t
 floating-point solution, but it is no longer an equilibrium."""),
     code("""import copy
 bad = copy.deepcopy(cert)
-q0 = Fraction(bad["elements"][3]["q"]["num"], bad["elements"][3]["q"]["den"]) + Fraction(1, 1000)
-bad["elements"][3]["q"] = {"num": q0.numerator, "den": q0.denominator}
+q0 = read_fraction(bad["elements"][3]["q"]) + Fraction(1, 1000)
+bad["elements"][3]["q"] = fraction_text(q0)
 
 # Reactions on a DOF that is not restrained are also rejected:
 bad2 = copy.deepcopy(cert)
-bad2["reactions"][6][0] = {"num": 1, "den": 1}   # horizontal reaction at the roller
+bad2["reactions"][6][0] = 1   # horizontal reaction at the roller
 
 for name, c in [("perturbed q", bad), ("reaction at a free DOF", bad2)]:
     [res] = ef.check([c])

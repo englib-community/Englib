@@ -3,73 +3,37 @@
  "spaces": [
   {
    "name": "Office A",
-   "people": {
-    "num": 40,
-    "den": 1
-   },
-   "capacity": {
-    "num": 60,
-    "den": 1
-   }
+   "people": 40,
+   "capacity": 60
   },
   {
    "name": "Office B",
-   "people": {
-    "num": 30,
-    "den": 1
-   },
-   "capacity": {
-    "num": 50,
-    "den": 1
-   }
+   "people": 30,
+   "capacity": 50
   },
   {
    "name": "Corridor",
-   "people": {
-    "num": 0,
-    "den": 1
-   },
-   "capacity": {
-    "num": 30,
-    "den": 1
-   }
+   "people": 0,
+   "capacity": 30
   },
   {
    "name": "Landing",
-   "people": {
-    "num": 0,
-    "den": 1
-   },
-   "capacity": {
-    "num": 20,
-    "den": 1
-   }
+   "people": 0,
+   "capacity": 20
   },
   {
    "name": "Lobby",
-   "people": {
-    "num": 0,
-    "den": 1
-   },
-   "capacity": {
-    "num": 40,
-    "den": 1
-   }
+   "people": 0,
+   "capacity": 40
   },
   {
    "name": "Street",
-   "people": {
-    "num": 0,
-    "den": 1
-   },
+   "people": 0,
    "exit": true
   },
   {
    "name": "Yard",
-   "people": {
-    "num": 0,
-    "den": 1
-   },
+   "people": 0,
    "exit": true
   }
  ],
@@ -77,430 +41,154 @@
   {
    "from": "Office A",
    "to": "Corridor",
-   "capacity": {
-    "num": 6,
-    "den": 1
-   },
+   "capacity": 6,
    "delay": 1
   },
   {
    "from": "Office B",
    "to": "Corridor",
-   "capacity": {
-    "num": 6,
-    "den": 1
-   },
+   "capacity": 6,
    "delay": 1
   },
   {
    "from": "Corridor",
    "to": "Landing",
-   "capacity": {
-    "num": 5,
-    "den": 1
-   },
+   "capacity": 5,
    "delay": 2
   },
   {
    "from": "Landing",
    "to": "Lobby",
-   "capacity": {
-    "num": 5,
-    "den": 1
-   },
+   "capacity": 5,
    "delay": 2
   },
   {
    "from": "Lobby",
    "to": "Street",
-   "capacity": {
-    "num": 8,
-    "den": 1
-   },
+   "capacity": 8,
    "delay": 1
   },
   {
    "from": "Corridor",
    "to": "Yard",
-   "capacity": {
-    "num": 3,
-    "den": 1
-   },
+   "capacity": 3,
    "delay": 4
   }
  ],
- "step": {
-  "num": 5,
-  "den": 1
- },
- "available": {
-  "num": 65,
-  "den": 1
- },
+ "step": 5,
+ "available": 65,
  "flows": [
   [
-   {
-    "num": 3,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   }
+   3,
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   [
-   {
-    "num": 3,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   3,
+   5,
+   0,
+   0,
+   0,
+   3
   ],
   [
-   {
-    "num": 3,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   3,
+   5,
+   5,
+   0,
+   0,
+   3
   ],
   [
-   {
-    "num": 3,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   3,
+   5,
+   5,
+   0,
+   0,
+   3
   ],
   [
-   {
-    "num": 3,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   3,
+   5,
+   5,
+   5,
+   0,
+   3
   ],
   [
-   {
-    "num": 4,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   4,
+   5,
+   5,
+   5,
+   0,
+   3
   ],
   [
-   {
-    "num": 6,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   6,
+   5,
+   5,
+   5,
+   0,
+   3
   ],
   [
-   {
-    "num": 6,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   6,
+   0,
+   5,
+   5,
+   0,
+   3
   ],
   [
-   {
-    "num": 6,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   6,
+   0,
+   5,
+   5,
+   0,
+   3
   ],
   [
-   {
-    "num": 3,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 8,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   3,
+   0,
+   5,
+   5,
+   8,
+   3
   ],
   [
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 8,
-    "den": 1
-   },
-   {
-    "num": 3,
-    "den": 1
-   }
+   0,
+   0,
+   0,
+   5,
+   8,
+   3
   ],
   [
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 5,
-    "den": 1
-   },
-   {
-    "num": 8,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   }
+   0,
+   0,
+   0,
+   5,
+   8,
+   0
   ],
   [
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 8,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   }
+   0,
+   0,
+   0,
+   0,
+   8,
+   0
   ],
   [
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   },
-   {
-    "num": 8,
-    "den": 1
-   },
-   {
-    "num": 0,
-    "den": 1
-   }
+   0,
+   0,
+   0,
+   0,
+   8,
+   0
   ]
  ]
 }

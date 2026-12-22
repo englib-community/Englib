@@ -1,1 +1,1 @@
-{"kind": "elastic-strain", "modulus": {"num": 200000, "den": 1}, "poisson": {"num": 3, "den": 10}, "stress1": {"num": 150, "den": 1}, "stress2": {"num": 50, "den": 1}, "stress3": {"num": 0, "den": 1}, "maxStrain": {"num": 1, "den": 2000}}
+{"kind": "elastic-strain", "modulus": 200000, "poisson": 0.3, "stress1": 150, "stress2": 50, "stress3": 0, "maxStrain": 0.0005}

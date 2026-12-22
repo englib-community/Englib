@@ -33,7 +33,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, contraction_certificate
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, contraction_certificate
 
 STEP = F(1, 10)                  # s
 SPRING = F(4)                    # N/m per kg
@@ -48,7 +48,7 @@ WIDE = 40                        # tampering: a slope bound the loop cannot take
 
 def rat(x: F) -> dict:
     """A fraction as the certificate writes it."""
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def damper():
@@ -75,7 +75,7 @@ def main() -> int:
     print(f"two motions from different starts, after {SIM_STEPS} steps: {gap:.2e} apart")
     bad = {}
     c = copy.deepcopy(good["damper"])
-    rho = F(c["rho"]["num"], c["rho"]["den"])
+    rho = read_fraction(c["rho"])
     c["rho"] = rat(rho * rho)
     bad["faster"] = c
     c = copy.deepcopy(good["damper"])

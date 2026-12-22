@@ -3,56 +3,20 @@
  "rule": "oberkampf-roy-2010-section-15.2",
  "application": "action potential duration of a virtual cohort",
  "assessed": [
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 3,
-   "den": 2
-  },
-  {
-   "num": 2,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 2
-  }
+  1,
+  1.5,
+  2,
+  1,
+  1,
+  0.5
  ],
  "required": [
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 2,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 1
-  },
-  {
-   "num": 1,
-   "den": 2
-  }
+  1,
+  1,
+  2,
+  1,
+  1,
+  0.5
  ],
  "evidence": [
   {

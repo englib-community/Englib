@@ -1,1 +1,1 @@
-{"kind": "wheatstone-bridge", "supply": {"num": 5, "den": 1}, "r1": {"num": 3507, "den": 10}, "r2": {"num": 350, "den": 1}, "r3": {"num": 350, "den": 1}, "r4": {"num": 350, "den": 1}, "minOutput": {"num": 3, "den": 1250}, "maxOutput": {"num": 13, "den": 5000}}
+{"kind": "wheatstone-bridge", "supply": 5, "r1": 350.7, "r2": 350, "r3": 350, "r4": 350, "minOutput": 0.0024, "maxOutput": 0.0026}

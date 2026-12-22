@@ -1,31 +1,10 @@
 {
  "kind": "wet-turbine",
- "inPressure": {
-  "num": 69,
-  "den": 10
- },
- "inTemperature": {
-  "num": 11263,
-  "den": 20
- },
- "outTemperature": {
-  "num": 6263,
-  "den": 20
- },
- "outDryness": {
-  "num": 3,
-  "den": 5
- },
- "flow": {
-  "num": 500,
-  "den": 1
- },
- "power": {
-  "num": 594328,
-  "den": 1
- },
- "tolerance": {
-  "num": 1,
-  "den": 1000
- }
+ "inPressure": 6.9,
+ "inTemperature": 563.15,
+ "outTemperature": 313.15,
+ "outDryness": 0.6,
+ "flow": 500,
+ "power": 594328,
+ "tolerance": 0.001
 }

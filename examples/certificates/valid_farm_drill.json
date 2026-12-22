@@ -1,1 +1,1 @@
-{"kind": "field-capacity", "width": {"num": 3, "den": 1}, "speed": {"num": 8000, "den": 1}, "efficiency": {"num": 3, "den": 4}, "minRate": {"num": 17000, "den": 1}}
+{"kind": "field-capacity", "width": 3, "speed": 8000, "efficiency": 0.75, "minRate": 17000}

@@ -56,9 +56,9 @@ def main() -> int:
     print(f"everyone is safe after {T} steps ({T * STEP} s)")
     good = evacuation_certificate(SPACES, LINKS, STEP, AVAILABLE, flows)
     slow = copy.deepcopy(good)  # less time available than needed
-    slow["available"] = {"num": (T - 1) * STEP, "den": 1}
+    slow["available"] = (T - 1) * STEP
     crowd = copy.deepcopy(good)  # more people through the first door than it lets in
-    crowd["flows"][0][0] = {"num": 7, "den": 1}
+    crowd["flows"][0][0] = 7
     short = copy.deepcopy(good)  # stops one step early
     short["flows"] = short["flows"][:-1]
     GOOD = {"evacuation_office": good}

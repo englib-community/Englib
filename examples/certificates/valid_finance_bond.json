@@ -1,1 +1,1 @@
-{"kind": "bond-price", "coupon": {"num": 50, "den": 1}, "face": {"num": 1000, "den": 1}, "yield": {"num": 3, "den": 50}, "years": 10, "minPrice": {"num": 926, "den": 1}}
+{"kind": "bond-price", "coupon": 50, "face": 1000, "yield": 0.06, "years": 10, "minPrice": 926}

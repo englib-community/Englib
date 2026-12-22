@@ -4,15 +4,14 @@
 //   import { check, q } from "./englib.ts";
 //   const result = check({
 //     kind: "noise-dose", country: "US", law: "29-cfr-1910-95",
-//     periods: [{ level: q(90), hours: q(4) }, { level: q(95), hours: q(2) }],
+//     periods: [{ level: 90, hours: 4 }, { level: 95.5, hours: q(5, 3) }],
 //   });
 //   console.log(result.ok, result.verdict);   // true complies
 //
-// A certificate is a plain object. Quantities are exact fractions: q(n, d) is n/d in lowest
-// terms, written {"num": n, "den": d}, and q(n) is n/1. A plain integer stays an integer (a
-// count, an index). Any other number (a float, or an integer too large to be exact) is
-// refused: round it to a fraction yourself, the checker never sees a float. Large values can
-// be given as bigint.
+// A certificate is a plain object. The checker reads every number exactly: a number as the
+// decimal JavaScript writes for it (0.1 is read as exactly 1/10), a bigint as it is, and
+// q(n, d) as the exact fraction n/d in lowest terms, written "n/d" (or n when d is 1).
+// Infinities and NaN are refused.
 //
 // check() writes the certificates to a temporary folder and runs the checker with --json:
 //   * the container image given, else the one in ENGLIB_IMAGE, run with docker (or the program
@@ -64,13 +63,23 @@ export function q(n: number | bigint, d: number | bigint = 1): Fraction {
   return { num: small(a), den: small(b) };
 }
 
-/** The JSON text of a certificate; refuses floats. */
+/** Whether a value is a fraction made by q. */
+function isFraction(v: unknown): v is Fraction {
+  return typeof v === "object" && v !== null && Object.keys(v).length === 2 &&
+    "num" in v && "den" in v;
+}
+
+/** The JSON text of a certificate: fractions as "n/d", numbers as JavaScript writes them
+ * (refuses infinities and NaN, which have no exact value). */
 export function dump(cert: unknown): string {
   const ints: string[] = [];
   const text = JSON.stringify(cert, (key, v) => {
-    if (typeof v === "number" && !Number.isSafeInteger(v)) {
-      throw new TypeError(`englib: ${key || "a value"} = ${v} is not an exact number: ` +
-        "use q(num, den)");
+    if (typeof v === "number" && !Number.isFinite(v)) {
+      throw new TypeError(`englib: ${key || "a value"} = ${v} has no exact value`);
+    }
+    if (isFraction(v)) {
+      if (BigInt(v.den) !== 1n) return `${v.num}/${v.den}`;
+      v = v.num;
     }
     if (typeof v === "bigint") { ints.push(v.toString()); return `\u0000${ints.length - 1}`; }
     return v;

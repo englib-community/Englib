@@ -60,10 +60,10 @@ def main() -> int:
     good = {"air_heater": air, "flue_gas_cooler": flue}
     bad = {}
     c = copy.deepcopy(air)
-    c["heat"] = {"num": int(10 * CP_ROOM * 900), "den": 1}
+    c["heat"] = int(10 * CP_ROOM * 900)
     bad["constant_cp"] = c
     c = copy.deepcopy(air)
-    c["t1"] = {"num": 150, "den": 1}
+    c["t1"] = 150
     bad["below_range"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from ._common import _frac_matrix, _matmul, invariant_ellipsoid_certificate
+from ._common import fraction_text, _frac_matrix, _matmul, invariant_ellipsoid_certificate
 
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
@@ -35,7 +35,7 @@ def servo_certificate(A, B, E, F, mu, limits, P=None) -> dict:
     Acl = [[A[i][j] + BF[i][j] for j in range(n)] for i in range(n)]
     Bw = [B[i] + E[i] for i in range(n)]
     c = invariant_ellipsoid_certificate(Acl, Bw, limits, Fraction(mu), P)
-    q = lambda X: [[{"num": x.numerator, "den": x.denominator} for x in row] for row in X]
+    q = lambda X: [[fraction_text(x) for x in row] for row in X]
     out = {"kind": "servo-tracking", "A": q(A), "B": q(B), "E": q(E), "F": q(F)}
     for k in ("P", "lambda", "kappa", "mu", "LM", "DM", "limits"):
         out[k] = c[k]

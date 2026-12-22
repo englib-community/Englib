@@ -1,1 +1,1 @@
-{"kind": "vortex-shedding", "strouhal": {"num": 1, "den": 5}, "diameter": {"num": 6, "den": 5}, "naturalFrequency": {"num": 5, "den": 2}, "maxWindSpeed": {"num": 13, "den": 1}, "margin": {"num": 5, "den": 4}}
+{"kind": "vortex-shedding", "strouhal": 0.2, "diameter": 1.2, "naturalFrequency": 2.5, "maxWindSpeed": 13, "margin": 1.25}

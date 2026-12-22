@@ -1,1 +1,1 @@
-{"kind": "detection-limit", "blank": {"num": 1, "den": 20}, "slope": {"num": 2, "den": 5}, "sigma": {"num": 1, "den": 500}, "factor": {"num": 3, "den": 1}, "concentration": {"num": 1, "den": 100}}
+{"kind": "detection-limit", "blank": 0.05, "slope": 0.4, "sigma": 0.002, "factor": 3, "concentration": 0.01}

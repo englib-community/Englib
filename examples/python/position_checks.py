@@ -50,16 +50,16 @@ def main() -> int:
             "total_station": total_station}
     bad = {}
     c = copy.deepcopy(trilateration)
-    c["dC"] = {"num": 4600, "den": 1}
+    c["dC"] = 4600
     bad["trilateration_wrong"] = c
     c = copy.deepcopy(receiver)
-    c["pseudorange"] = {"num": 21000000, "den": 1}
+    c["pseudorange"] = 21000000
     bad["receiver_far"] = c
     c = copy.deepcopy(sheet)
-    c["scale"] = {"num": 50000, "den": 1}
+    c["scale"] = 50000
     bad["sheet_wrong_scale"] = c
     c = copy.deepcopy(total_station)
-    c["height"] = {"num": 15, "den": 1}
+    c["height"] = 15
     bad["total_station_steep"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

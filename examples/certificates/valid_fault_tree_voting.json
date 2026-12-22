@@ -3,58 +3,28 @@
  "events": [
   {
    "name": "sensor 1",
-   "lo": {
-    "num": 1,
-    "den": 1000
-   },
-   "hi": {
-    "num": 1,
-    "den": 500
-   }
+   "lo": 0.001,
+   "hi": 0.002
   },
   {
    "name": "sensor 2",
-   "lo": {
-    "num": 1,
-    "den": 1000
-   },
-   "hi": {
-    "num": 1,
-    "den": 500
-   }
+   "lo": 0.001,
+   "hi": 0.002
   },
   {
    "name": "sensor 3",
-   "lo": {
-    "num": 1,
-    "den": 1000
-   },
-   "hi": {
-    "num": 1,
-    "den": 500
-   }
+   "lo": 0.001,
+   "hi": 0.002
   },
   {
    "name": "relief valve A",
-   "lo": {
-    "num": 1,
-    "den": 2000
-   },
-   "hi": {
-    "num": 1,
-    "den": 1000
-   }
+   "lo": 0.0005,
+   "hi": 0.001
   },
   {
    "name": "relief valve B",
-   "lo": {
-    "num": 1,
-    "den": 2000
-   },
-   "hi": {
-    "num": 1,
-    "den": 1000
-   }
+   "lo": 0.0005,
+   "hi": 0.001
   }
  ],
  "independent": true,
@@ -86,8 +56,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 50000
- }
+ "limit": 2e-05
 }

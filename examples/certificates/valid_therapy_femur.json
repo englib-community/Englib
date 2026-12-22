@@ -1,1 +1,1 @@
-{"kind": "bone-strain", "stress": {"num": 10, "den": 1}, "modulus": {"num": 17000, "den": 1}, "low": {"num": 1, "den": 5000}, "high": {"num": 3, "den": 2000}}
+{"kind": "bone-strain", "stress": 10, "modulus": 17000, "low": 0.0002, "high": 0.0015}

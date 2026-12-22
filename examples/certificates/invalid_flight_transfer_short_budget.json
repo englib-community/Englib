@@ -1,1 +1,1 @@
-{"kind": "orbit-transfer", "mu": {"num": 400000000000000, "den": 1}, "r1": {"num": 6800000, "den": 1}, "r2": {"num": 42000000, "den": 1}, "budget": {"num": 3800, "den": 1}}
+{"kind": "orbit-transfer", "mu": 400000000000000, "r1": 6800000, "r2": 42000000, "budget": 3800}

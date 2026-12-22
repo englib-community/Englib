@@ -33,7 +33,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, dt_sos_lyapunov_certificate,
+from englib_cert import (fraction_text, read_fraction, ENGLIB_HOME, check, dt_sos_lyapunov_certificate,
                          sos_lyapunov_certificate, sos_region_certificate)
 
 SPRING = F(1)         # linear stiffness per unit mass (1/s²)
@@ -46,11 +46,11 @@ TAMPER_LEVEL = 4      # a tampered certificate claims this many times the level
 
 
 def frac(r: dict) -> F:
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def rat(x: F) -> dict:
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def ev(poly: list[dict], x) -> float:

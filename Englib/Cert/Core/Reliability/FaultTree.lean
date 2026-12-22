@@ -17,7 +17,7 @@ public import Englib.Cert.Core.Formula.Robust
   "events": [ {"name": "pump A fails", "lo": {...}, "hi": {...}}, ... ],
   "independent": true,
   "top": {"or": [ {"and": [ {"event": 0}, {"event": 1} ]}, {"event": 2} ]},
-  "limit": {"num": 1, "den": 1000} }
+  "limit": 0.001 }
 ```
 
 `events` are the basic events, each with a range for its probability (over the same period, for

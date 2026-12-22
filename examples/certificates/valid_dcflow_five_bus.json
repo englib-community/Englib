@@ -4,119 +4,53 @@
   {
    "u": 0,
    "v": 1,
-   "susceptance": {
-    "num": 10000,
-    "den": 281
-   },
-   "limit": {
-    "num": 5,
-    "den": 1
-   }
+   "susceptance": "10000/281",
+   "limit": 5
   },
   {
    "u": 0,
    "v": 3,
-   "susceptance": {
-    "num": 625,
-    "den": 19
-   },
-   "limit": {
-    "num": 4,
-    "den": 1
-   }
+   "susceptance": "625/19",
+   "limit": 4
   },
   {
    "u": 0,
    "v": 4,
-   "susceptance": {
-    "num": 625,
-    "den": 4
-   },
-   "limit": {
-    "num": 5,
-    "den": 1
-   }
+   "susceptance": 156.25,
+   "limit": 5
   },
   {
    "u": 1,
    "v": 2,
-   "susceptance": {
-    "num": 2500,
-    "den": 27
-   },
-   "limit": {
-    "num": 4,
-    "den": 1
-   }
+   "susceptance": "2500/27",
+   "limit": 4
   },
   {
    "u": 2,
    "v": 3,
-   "susceptance": {
-    "num": 10000,
-    "den": 297
-   },
-   "limit": {
-    "num": 4,
-    "den": 1
-   }
+   "susceptance": "10000/297",
+   "limit": 4
   },
   {
    "u": 3,
    "v": 4,
-   "susceptance": {
-    "num": 10000,
-    "den": 297
-   },
-   "limit": {
-    "num": 4,
-    "den": 1
-   }
+   "susceptance": "10000/297",
+   "limit": 4
   }
  ],
  "slack": 0,
  "injections": [
-  {
-   "num": 0,
-   "den": 1
-  },
-  {
-   "num": -3,
-   "den": 1
-  },
-  {
-   "num": -3,
-   "den": 1
-  },
-  {
-   "num": -4,
-   "den": 1
-  },
-  {
-   "num": 47,
-   "den": 10
-  }
+  0,
+  -3,
+  -3,
+  -4,
+  4.7
  ],
  "angles": [
-  {
-   "num": 0,
-   "den": 1
-  },
-  {
-   "num": -316643,
-   "den": 2650000
-  },
-  {
-   "num": -99047467,
-   "den": 744650000
-  },
-  {
-   "num": -3774613,
-   "den": 46540625
-  },
-  {
-   "num": 9168818,
-   "den": 884271875
-  }
+  0,
+  "-316643/2650000",
+  "-99047467/744650000",
+  "-3774613/46540625",
+  "9168818/884271875"
  ]
 }

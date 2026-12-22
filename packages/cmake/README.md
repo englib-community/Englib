@@ -1,7 +1,7 @@
 # Englib for CMake
 
 The native Englib certificate checker of one release, and the helpers that write certificates
-in exact fractions from C++ (`englib.hpp`) and Fortran (`englib.f90`). Each GitHub release
+with exact numbers from C++ (`englib.hpp`) and Fortran (`englib.f90`). Each GitHub release
 carries `englib-cmake-X.Y.Z.tar.gz` and its `.sha256`:
 
 ```cmake

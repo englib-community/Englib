@@ -1,25 +1,10 @@
 {
  "kind": "column",
- "volatility": {
-  "num": 5,
-  "den": 2
- },
- "reflux": {
-  "num": 2,
-  "den": 1
- },
- "feed": {
-  "num": 1,
-  "den": 2
- },
- "top": {
-  "num": 19,
-  "den": 20
- },
- "share": {
-  "num": 1,
-  "den": 2
- },
+ "volatility": 2.5,
+ "reflux": 2,
+ "feed": 0.5,
+ "top": 0.95,
+ "share": 0.5,
  "above": 5,
  "stages": 8
 }

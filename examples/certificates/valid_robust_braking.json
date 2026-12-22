@@ -33,10 +33,7 @@
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": 2,
-           "den": 1
-          }
+          "const": 2
          },
          {
           "input": 2
@@ -55,51 +52,24 @@
  "inputs": [
   {
    "name": "speed",
-   "lo": {
-    "num": 25,
-    "den": 1
-   },
-   "hi": {
-    "num": 139,
-    "den": 5
-   }
+   "lo": 25,
+   "hi": 27.8
   },
   {
    "name": "reaction",
-   "lo": {
-    "num": 1,
-    "den": 1
-   },
-   "hi": {
-    "num": 3,
-    "den": 2
-   }
+   "lo": 1,
+   "hi": 1.5
   },
   {
    "name": "grip",
-   "lo": {
-    "num": 3,
-    "den": 5
-   },
-   "hi": {
-    "num": 4,
-    "den": 5
-   }
+   "lo": 0.6,
+   "hi": 0.8
   },
   {
    "name": "gravity",
-   "lo": {
-    "num": 49,
-    "den": 5
-   },
-   "hi": {
-    "num": 491,
-    "den": 50
-   }
+   "lo": 9.8,
+   "hi": 9.82
   }
  ],
- "high": {
-  "num": 110,
-  "den": 1
- }
+ "high": 110
 }

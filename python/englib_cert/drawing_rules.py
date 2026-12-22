@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from ._common import fraction_text
+
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
     "GDT_DATUM_RULES",
@@ -67,7 +69,7 @@ GDT_DATUM_RULES = {
 
 def _rat(x) -> dict:
     x = Fraction(repr(x)) if isinstance(x, float) else Fraction(x)
-    return {"num": x.numerator, "den": x.denominator}
+    return fraction_text(x)
 
 
 def feature_control_certificate(*, datums, frames, rules=None, source=None) -> dict:

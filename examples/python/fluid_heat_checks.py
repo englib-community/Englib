@@ -49,13 +49,13 @@ def main() -> int:
     good = {"chimney": chimney, "steam_pipe": pipe, "flowmeter": meter}
     bad = {}
     c = copy.deepcopy(chimney)
-    c["maxWindSpeed"] = {"num": 13, "den": 1}
+    c["maxWindSpeed"] = 13
     bad["chimney_storm"] = c
     bad["thin_wire_insulation"] = pipe_insulation_certificate(
         conductivity="0.2", outside_coefficient=10, pipe_radius="0.002", outer_radius="0.003",
         temperature_difference=50, max_loss=5)
     c = copy.deepcopy(meter)
-    c["minFlow"], c["maxFlow"] = {"num": 15, "den": 1000}, {"num": 2, "den": 100}
+    c["minFlow"], c["maxFlow"] = 0.015, 0.02
     bad["flowmeter_short"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

@@ -35,7 +35,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, plate_error_certificate, plate_fem, plate_goal
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, plate_error_certificate, plate_fem, plate_goal
 
 D = F(12, 10)                                   # diffusion coefficient, cm
 SIGMA_A = F(3, 100)                             # absorption cross-section, 1/cm
@@ -62,12 +62,12 @@ def plate(with_rod: bool) -> dict:
 
 def frac(r: dict) -> F:
     """A fraction from the certificate's {num, den}."""
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def rat(v: F) -> dict:
     """A fraction as {num, den}."""
-    return {"num": v.numerator, "den": v.denominator}
+    return fraction_text(v)
 
 
 GOOD = {"plate_rod_channel": plate(with_rod=True),

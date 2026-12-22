@@ -1,19 +1,7 @@
 {
  "kind": "braking",
- "speed": {
-  "num": 14,
-  "den": 1
- },
- "reaction": {
-  "num": 3,
-  "den": 1
- },
- "slowing": {
-  "num": 5,
-  "den": 1
- },
- "distance": {
-  "num": 45,
-  "den": 1
- }
+ "speed": 14,
+ "reaction": 3,
+ "slowing": 5,
+ "distance": 45
 }

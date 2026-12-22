@@ -28,10 +28,7 @@
               "op": "pi"
              },
              {
-              "const": {
-               "num": 180,
-               "den": 1
-              }
+              "const": 180
              }
             ]
            }
@@ -57,10 +54,7 @@
             "op": "pi"
            },
            {
-            "const": {
-             "num": 180,
-             "den": 1
-            }
+            "const": 180
            }
           ]
          }
@@ -78,44 +72,20 @@
  "inputs": [
   {
    "name": "distance m",
-   "lo": {
-    "num": 2499,
-    "den": 50
-   },
-   "hi": {
-    "num": 2501,
-    "den": 50
-   }
+   "lo": 49.98,
+   "hi": 50.02
   },
   {
    "name": "angle deg",
-   "lo": {
-    "num": 2999,
-    "den": 100
-   },
-   "hi": {
-    "num": 3001,
-    "den": 100
-   }
+   "lo": 29.99,
+   "hi": 30.01
   },
   {
    "name": "instrument height m",
-   "lo": {
-    "num": 3,
-    "den": 2
-   },
-   "hi": {
-    "num": 38,
-    "den": 25
-   }
+   "lo": 1.5,
+   "hi": 1.52
   }
  ],
- "low": {
-  "num": 303,
-  "den": 10
- },
- "high": {
-  "num": 609,
-  "den": 20
- }
+ "low": 30.3,
+ "high": 30.45
 }

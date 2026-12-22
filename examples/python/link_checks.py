@@ -45,13 +45,13 @@ def main() -> int:
     good = {"radio_hop": radio, "modem": modem, "satellite": sat}
     bad = {}
     c = copy.deepcopy(radio)
-    c["distance"] = {"num": 40000, "den": 1}
+    c["distance"] = 40000
     bad["radio_40km"] = c
     c = copy.deepcopy(modem)
     c["bitsPerSymbol"] = 3
     bad["modem_8_levels"] = c
     c = copy.deepcopy(sat)
-    c["window"] = {"num": 7, "den": 1}
+    c["window"] = 7
     bad["satellite_window_7"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

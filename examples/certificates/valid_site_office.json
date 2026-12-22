@@ -1,1 +1,1 @@
-{"kind": "lighting-count", "luminaires": 21, "flux": {"num": 4000, "den": 1}, "utilisation": {"num": 3, "den": 5}, "maintenance": {"num": 4, "den": 5}, "area": {"num": 80, "den": 1}, "illuminance": {"num": 500, "den": 1}}
+{"kind": "lighting-count", "luminaires": 21, "flux": 4000, "utilisation": 0.6, "maintenance": 0.8, "area": 80, "illuminance": 500}

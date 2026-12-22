@@ -1,1 +1,1 @@
-{"kind": "lattice-match", "latticeA": {"num": 56533, "den": 10000}, "latticeB": {"num": 60583, "den": 10000}, "composition": {"num": 6, "den": 10}, "substrate": {"num": 58687, "den": 10000}, "tolerance": {"num": 1, "den": 1000}}
+{"kind": "lattice-match", "latticeA": 5.6533, "latticeB": 6.0583, "composition": 0.6, "substrate": 5.8687, "tolerance": 0.001}

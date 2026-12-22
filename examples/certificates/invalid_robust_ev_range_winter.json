@@ -22,40 +22,19 @@
  "inputs": [
   {
    "name": "battery",
-   "lo": {
-    "num": 70,
-    "den": 1
-   },
-   "hi": {
-    "num": 75,
-    "den": 1
-   }
+   "lo": 70,
+   "hi": 75
   },
   {
    "name": "usable",
-   "lo": {
-    "num": 9,
-    "den": 10
-   },
-   "hi": {
-    "num": 19,
-    "den": 20
-   }
+   "lo": 0.9,
+   "hi": 0.95
   },
   {
    "name": "consumption",
-   "lo": {
-    "num": 4,
-    "den": 25
-   },
-   "hi": {
-    "num": 23,
-    "den": 100
-   }
+   "lo": 0.16,
+   "hi": 0.23
   }
  ],
- "low": {
-  "num": 300,
-  "den": 1
- }
+ "low": 300
 }

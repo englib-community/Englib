@@ -10,10 +10,7 @@
       "op": "mul",
       "args": [
        {
-        "const": {
-         "num": 6,
-         "den": 1
-        }
+        "const": 6
        },
        {
         "input": 0
@@ -47,52 +44,25 @@
  "inputs": [
   {
    "name": "load N",
-   "lo": {
-    "num": 400,
-    "den": 1
-   },
-   "hi": {
-    "num": 500,
-    "den": 1
-   }
+   "lo": 400,
+   "hi": 500
   },
   {
    "name": "length m",
-   "lo": {
-    "num": 9,
-    "den": 20
-   },
-   "hi": {
-    "num": 1,
-    "den": 2
-   }
+   "lo": 0.45,
+   "hi": 0.5
   },
   {
    "name": "width m",
-   "lo": {
-    "num": 9,
-    "den": 200
-   },
-   "hi": {
-    "num": 23,
-    "den": 500
-   }
+   "lo": 0.045,
+   "hi": 0.046
   },
   {
    "name": "height m",
-   "lo": {
-    "num": 1,
-    "den": 25
-   },
-   "hi": {
-    "num": 3,
-    "den": 50
-   }
+   "lo": 0.04,
+   "hi": 0.06
   }
  ],
- "high": {
-  "num": 10000000,
-  "den": 1
- },
+ "high": 10000000,
  "margins": true
 }

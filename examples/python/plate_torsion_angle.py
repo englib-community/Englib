@@ -36,7 +36,7 @@ import sys
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, plate_error_certificate, plate_fem, plate_goal
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, plate_error_certificate, plate_fem, plate_goal
 
 T = F(10)                                       # thickness, mm
 B = F(100)                                      # leg length, mm
@@ -60,12 +60,12 @@ GOOD = {"plate_torsion_angle": plate_goal(_energy, WEIGHT)}
 
 def frac(r: dict) -> F:
     """A fraction from the certificate's {num, den}."""
-    return F(r["num"], r["den"])
+    return read_fraction(r)
 
 
 def rat(v: F) -> dict:
     """A fraction as {num, den}."""
-    return {"num": v.numerator, "den": v.denominator}
+    return fraction_text(v)
 
 
 # Claim that J is within 1 % of the thin-wall value: refused.

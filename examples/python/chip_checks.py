@@ -42,13 +42,13 @@ def main() -> int:
     good = {"processor": processor, "cell": cell, "loop": loop}
     bad = {}
     c = copy.deepcopy(processor)
-    c["voltage"] = {"num": 6, "den": 5}
+    c["voltage"] = 1.2
     bad["processor_overvolted"] = c
     c = copy.deepcopy(cell)
-    c["maxPower"] = {"num": 5, "den": 1}
+    c["maxPower"] = 5
     bad["cell_weak"] = c
     c = copy.deepcopy(loop)
-    c["loop"] = {"num": 7, "den": 10}
+    c["loop"] = 0.7
     bad["loop_long"] = c
     results = check(list(good.values()) + list(bad.values()))
     names = list(good) + [f"(refused) {k}" for k in bad]

@@ -30,9 +30,9 @@ be evidence for the validation element of [`pcmm`](pcmm.md) or
 
 ```json
 { "kind": "validation-comparison", "rule": "roache-2017-eq-4",
-  "simulation": {"num": 1234, "den": 10}, "data": {"num": 1210, "den": 10},
-  "uNum": {"num": 5, "den": 10}, "uInput": {"num": 8, "den": 10}, "uData": {"num": 15, "den": 10},
-  "maxModelError": {"num": 5, "den": 1}, "quantity": "wall heat flux", "units": "kW/m2" }
+  "simulation": 123.4, "data": 121,
+  "uNum": 0.5, "uInput": 0.8, "uData": 1.5,
+  "maxModelError": 5, "quantity": "wall heat flux", "units": "kW/m2" }
 ```
 
 **What it does not prove**: that `S` and `D` describe the same quantity at the same conditions,

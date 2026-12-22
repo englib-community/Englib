@@ -1,1 +1,1 @@
-{"kind": "earned-value", "budget": {"num": 1000000, "den": 1}, "earned": {"num": 400000, "den": 1}, "actual": {"num": 420000, "den": 1}, "cap": {"num": 1100000, "den": 1}}
+{"kind": "earned-value", "budget": 1000000, "earned": 400000, "actual": 420000, "cap": 1100000}

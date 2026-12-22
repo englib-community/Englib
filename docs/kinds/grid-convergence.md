@@ -20,10 +20,10 @@ estimate `f₁ + (f₁ − f₂) / (r^p − 1)` (Eq. (8.71)) when it is a fracti
 
 ```json
 { "kind": "grid-convergence", "rule": "oberkampf-roy-2010-table-8.1",
-  "refinementRatio": {"num": 2, "den": 1}, "formalOrder": 2,
-  "solutions": [ {"num": 9706, "den": 10000}, {"num": 9724, "den": 10000},
-                 {"num": 9796, "den": 10000} ],
-  "uncertainty": {"num": 8, "den": 10000}, "quantity": "lift coefficient" }
+  "refinementRatio": 2, "formalOrder": 2,
+  "solutions": [ 0.9706, 0.9724,
+                 0.9796 ],
+  "uncertainty": 0.0008, "quantity": "lift coefficient" }
 ```
 
 **What it does not prove**: the GCI estimates an uncertainty (Roache aimed at about 95%

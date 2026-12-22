@@ -1,16 +1,7 @@
 {
  "kind": "queue",
- "arrive": {
-  "num": 12,
-  "den": 1
- },
- "serve": {
-  "num": 10,
-  "den": 1
- },
+ "arrive": 12,
+ "serve": 10,
  "places": 10,
- "lost": {
-  "num": 3,
-  "den": 100
- }
+ "lost": 0.03
 }

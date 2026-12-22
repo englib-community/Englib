@@ -21,43 +21,22 @@
     ]
    },
    {
-    "const": {
-     "num": 2,
-     "den": 1
-    }
+    "const": 2
    }
   ]
  },
  "inputs": [
   {
    "name": "capacitance",
-   "lo": {
-    "num": 3,
-    "den": 100000
-   },
-   "hi": {
-    "num": 1,
-    "den": 31250
-   }
+   "lo": 3e-05,
+   "hi": 3.2e-05
   },
   {
    "name": "voltage",
-   "lo": {
-    "num": 1700,
-    "den": 1
-   },
-   "hi": {
-    "num": 1800,
-    "den": 1
-   }
+   "lo": 1700,
+   "hi": 1800
   }
  ],
- "low": {
-  "num": 35,
-  "den": 1
- },
- "high": {
-  "num": 45,
-  "den": 1
- }
+ "low": 35,
+ "high": 45
 }

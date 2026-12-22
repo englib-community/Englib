@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from ._common import fraction_text, read_fraction
+
 #: The names this module exports (re-exported by englib_cert, see scripts/py_exports.py).
 __all__ = [
     "UnitMismatch",
@@ -108,7 +110,7 @@ class _Units:
         for j, b in enumerate(bases):
             self.declared[b] = ((Fraction(1), 0), (0,) * (7 + j) + (1,))
         for u in units:
-            v = Fraction(u["value"]["num"], u["value"]["den"])
+            v = read_fraction(u["value"])
             self.declared[u["symbol"]] = _mul(((v, u.get("pi", 0)), ()), self.parse(u["unit"]))
 
     def look(self, sym):
@@ -188,9 +190,9 @@ def unit_factor(from_unit: str, to_unit: str, bases=(), units=()):
 
 
 def rat(x) -> dict:
-    """An exact fraction as the certificates write it: ``{"num": …, "den": …}``."""
+    """An exact fraction as the certificates write it (``fraction_text``)."""
     f = Fraction(x)
-    return {"num": f.numerator, "den": f.denominator}
+    return fraction_text(f)
 
 
 def _dims_text(names, d):
@@ -212,7 +214,7 @@ def unit_consistency_certificate(quantities: list, equations: list, units=(), ba
                 acc = ((Fraction(1), 0), ())
                 c = t.get("constant")
                 if c:
-                    v = Fraction(c["value"]["num"], c["value"]["den"])
+                    v = read_fraction(c["value"])
                     acc = _mul(((v, c.get("pi", 0)), ()), U.parse(c.get("unit", "1")))
                 for f in t.get("factors", []):
                     acc = _mul(acc, _pow(qs[f["quantity"]], f.get("power", 1)))
@@ -220,7 +222,7 @@ def unit_consistency_certificate(quantities: list, equations: list, units=(), ba
                 if any(d):
                     raise UnitMismatch(f"{label}, term {k}: its dimension differs from the "
                                        f"left side's by {_dims_text(U.names, d)}")
-                coef = (Fraction(t["coefficient"]["num"], t["coefficient"]["den"]),
+                coef = (read_fraction(t["coefficient"]),
                         t.get("pi", 0))
                 tol = t.get("tolerance")
                 if tol is None and coef != s:

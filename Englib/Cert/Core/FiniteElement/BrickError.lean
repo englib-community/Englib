@@ -13,12 +13,12 @@ public import Englib.Cert.Core.FiniteElement.PlateError
 
 ```json
 { "kind": "brick-error",
-  "a": {"num": 50, "den": 1},
-  "f": [[[{"num": 1000, "den": 1}]]],
+  "a": 50,
+  "f": [[[1000]]],
   "x": [ ... ], "y": [ ... ], "z": [ ... ],
   "uh": [[[ <polynomial>, ... ], ...], ...], "sx": ..., "sy": ..., "sz": ...,
   "insulated": ["zMin"],
-  "tol": {"num": 3, "den": 1000} }
+  "tol": 0.003 }
 ```
 
 The model is `−a (∂²u/∂x² + ∂²u/∂y² + ∂²u/∂z²) + c u = f(x, y, z)` in the box

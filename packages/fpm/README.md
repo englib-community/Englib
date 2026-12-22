@@ -1,6 +1,6 @@
 # Englib for fpm
 
-The Fortran helper `englib.f90` (write certificates in exact fractions, run the checker) as a
+The Fortran helper `englib.f90` (write certificates with exact numbers, run the checker) as a
 package of the Fortran Package Manager. The manifest is `fpm.toml` at the root of the
 repository, which fpm needs for a git dependency; `src/englib.f90` links to
 `examples/fortran/englib.f90`. In your `fpm.toml`:

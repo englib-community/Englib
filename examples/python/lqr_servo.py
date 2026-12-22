@@ -31,7 +31,7 @@ from copy import deepcopy
 from fractions import Fraction as F
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import ENGLIB_HOME, check, lqr_certificate, lqr_cost_bounds
+from englib_cert import fraction_text, read_fraction, ENGLIB_HOME, check, lqr_certificate, lqr_cost_bounds
 
 A = [[1, F("0.01")], [0, F("0.98")]]
 B = [[0], [F("0.1")]]
@@ -43,7 +43,7 @@ START = [1, 0]                # one radian of error, at rest
 
 def scaled(M, s):
     """The matrix ``M`` of a certificate, every entry times ``s``."""
-    return [[{"num": e["num"] * s.numerator, "den": e["den"] * s.denominator} for e in row]
+    return [[fraction_text(read_fraction(e) * s) for e in row]
             for row in M]
 
 
@@ -55,13 +55,13 @@ def main() -> int:
     raised = deepcopy(best)
     raised["Pl"] = scaled(best["Pl"], F(101, 100))
     changed = deepcopy(best)
-    changed["F"][0][0] = {"num": -25, "den": 1}
+    changed["F"][0][0] = -25
     bad = {"lqr_hand_gap": small_gap, "lqr_lower_raised": raised, "lqr_gain_changed": changed}
     results = check([best, hand] + list(bad.values()))
     for name, c in (("optimal gain", best), ("hand-tuned gain", hand)):
         lo, hi = lqr_cost_bounds(c, START)
-        gain = [float(F(e["num"], e["den"])) for e in c["F"][0]]
-        gap = float(F(c["gap"]["num"], c["gap"]["den"]))
+        gain = [float(read_fraction(e)) for e in c["F"][0]]
+        gap = float(read_fraction(c["gap"]))
         print(f"{name:16s} F = {gain[0]:8.3f} {gain[1]:8.3f}   cost from 1 rad ≤ "
               f"{float(hi):8.2f} (best ≥ {float(lo):8.2f}), gap {gap:.3g}")
     names = ["lqr_servo_optimal", "lqr_servo_hand_tuned"] + \

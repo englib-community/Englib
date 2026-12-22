@@ -36,7 +36,7 @@ GOOD = {"equations_power_flow": equations_certificate(
     equations=EQUATIONS, unknowns=UNKNOWNS, parameters=PARAMETERS)}
 # The same boxes, but the load may now reach 1.6 per unit: the voltage drops out of the boxes.
 bad = json.loads(json.dumps(GOOD["equations_power_flow"]))
-bad["parameters"][0]["hi"] = {"num": 16, "den": 10}
+bad["parameters"][0]["hi"] = 1.6
 BAD = {"equations_power_flow_heavy_load": bad}
 
 

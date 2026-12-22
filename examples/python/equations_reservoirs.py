@@ -41,7 +41,7 @@ GOOD = {"equations_reservoirs": equations_certificate(
 # The same box, but the level of reservoir 1 may now drop to 90 m: the solution can leave the
 # box, so the check is refused.
 bad = json.loads(json.dumps(GOOD["equations_reservoirs"]))
-bad["parameters"][0]["lo"] = {"num": 90, "den": 1}
+bad["parameters"][0]["lo"] = 90
 BAD = {"equations_reservoirs_low_level": bad}
 
 

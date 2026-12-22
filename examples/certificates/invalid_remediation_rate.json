@@ -1,19 +1,7 @@
 {
  "kind": "remediation",
- "start": {
-  "num": 500,
-  "den": 1
- },
- "target": {
-  "num": 50,
-  "den": 1
- },
- "rate": {
-  "num": 0,
-  "den": 1
- },
- "time": {
-  "num": 120,
-  "den": 1
- }
+ "start": 500,
+ "target": 50,
+ "rate": 0,
+ "time": 120
 }

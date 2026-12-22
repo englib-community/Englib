@@ -13,10 +13,7 @@
         "op": "mul",
         "args": [
          {
-          "const": {
-           "num": 2,
-           "den": 1
-          }
+          "const": 2
          },
          {
           "input": 0
@@ -41,51 +38,24 @@
  "inputs": [
   {
    "name": "current",
-   "lo": {
-    "num": 30,
-    "den": 1
-   },
-   "hi": {
-    "num": 32,
-    "den": 1
-   }
+   "lo": 30,
+   "hi": 32
   },
   {
    "name": "length",
-   "lo": {
-    "num": 40,
-    "den": 1
-   },
-   "hi": {
-    "num": 42,
-    "den": 1
-   }
+   "lo": 40,
+   "hi": 42
   },
   {
    "name": "resistivity",
-   "lo": {
-    "num": 43,
-    "den": 2500
-   },
-   "hi": {
-    "num": 89,
-    "den": 5000
-   }
+   "lo": 0.0172,
+   "hi": 0.0178
   },
   {
    "name": "area",
-   "lo": {
-    "num": 6,
-    "den": 1
-   },
-   "hi": {
-    "num": 6,
-    "den": 1
-   }
+   "lo": 6,
+   "hi": 6
   }
  ],
- "high": {
-  "num": 69,
-  "den": 10
- }
+ "high": 6.9
 }

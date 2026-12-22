@@ -28,9 +28,9 @@ the two finest grids the observed order (Oberkampf and Roy 2010, Eq. (5.22)) is 
 
 ```json
 { "kind": "cardiac-ep-convergence", "problem": "monodomain-1d",
-  "time": {"num": 1, "den": 1}, "formalOrder": {"num": 2, "den": 1},
-  "tolerance": {"num": 1, "den": 10},
-  "levels": [ { "spacing": {"num": 1, "den": 8}, "axes": [[{"num": 0, "den": 1}, ...]],
+  "time": 1, "formalOrder": 2,
+  "tolerance": 0.1,
+  "levels": [ { "spacing": 0.125, "axes": [[0, ...]],
                 "V": [ ... ] }, ... ] }
 ```
 

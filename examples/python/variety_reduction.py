@@ -84,7 +84,7 @@ def main() -> int:
     loose = reduce_variety(types, need, RULES, 40, tolerance=None)  # 40 kinds, 9 % extra
     over = variety_reduction_certificate(PROPERTIES, types, need, RULES, 40, *loose)
     greedy = copy.deepcopy(good)
-    greedy["prices"][0] = {"num": 10**6, "den": 1}  # a use priced far above any bolt
+    greedy["prices"][0] = 10**6  # a use priced far above any bolt
     GOOD = {"variety_reduction_bolts": good}
     BAD = {"variety_reduction_too_many": fewer, "variety_reduction_short_bolt": short,
            "variety_reduction_bad_prices": greedy, "variety_reduction_over_tolerance": over}

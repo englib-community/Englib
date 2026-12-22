@@ -57,10 +57,10 @@ def main() -> int:
         except ValueError as e:
             print(f"{'':16s} no certificate: {e}")
     c = copy.deepcopy(certs["machine_1500rpm"])
-    c["amplitudeLimits"] = [{"num": 1, "den": 10**6}] * 2   # 1 µm: too strict
+    c["amplitudeLimits"] = [1e-6] * 2   # 1 µm: too strict
     bad["limit_too_strict"] = c
     c = copy.deepcopy(certs["machine_1500rpm"])
-    c["omega"] = {"num": 3142, "den": 100}                  # amplitudes of another speed
+    c["omega"] = 31.42                  # amplitudes of another speed
     bad["wrong_speed"] = c
     results = check(list(certs.values()) + list(bad.values()))
     names = list(certs) + [f"(should fail) {k}" for k in bad]

@@ -1,1 +1,1 @@
-{"kind": "treatment-train", "removals": [{"num": 9, "den": 10}, {"num": 99, "den": 100}, {"num": 999, "den": 1000}], "minRemoval": {"num": 99999, "den": 100000}}
+{"kind": "treatment-train", "removals": [0.9, 0.99, 0.999], "minRemoval": 0.99999}

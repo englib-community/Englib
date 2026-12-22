@@ -1,1 +1,1 @@
-{"kind": "map-area", "scale": {"num": 25000, "den": 1}, "mapLength": {"num": 1, "den": 25}, "mapWidth": {"num": 1, "den": 50}, "minArea": {"num": 490000, "den": 1}, "maxArea": {"num": 510000, "den": 1}}
+{"kind": "map-area", "scale": 25000, "mapLength": 0.04, "mapWidth": 0.02, "minArea": 490000, "maxArea": 510000}

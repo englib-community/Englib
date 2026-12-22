@@ -1,1 +1,1 @@
-{"kind": "radiation-loss", "emissivity": {"num": 9, "den": 10}, "area": {"num": 2, "den": 1}, "surface": {"num": 373, "den": 1}, "surroundings": {"num": 293, "den": 1}, "maxLoss": {"num": 1250, "den": 1}}
+{"kind": "radiation-loss", "emissivity": 0.9, "area": 2, "surface": 373, "surroundings": 293, "maxLoss": 1250}

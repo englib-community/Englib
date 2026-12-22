@@ -53,7 +53,7 @@ def changed(cert, path, value):
 def main() -> int:
     good = {"beam_simple": beam(), "beam_cantilever": beam("cantilever", span=1500),
             "frame_portal": portal(), "frame_gable": portal(slope=1000)}
-    zero = {"num": 0, "den": 1}
+    zero = 0
     bad = {
         "beam_stress": beam(stress=5),
         "beam_deflection": beam(deflection=1),

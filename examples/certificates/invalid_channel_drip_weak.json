@@ -1,1 +1,1 @@
-{"kind": "poiseuille-flow", "gradient": {"num": 9, "den": 1}, "viscosity": {"num": 1, "den": 1000}, "radius": {"num": 1, "den": 200}, "minFlow": {"num": 3, "den": 1250000}}
+{"kind": "poiseuille-flow", "gradient": 9, "viscosity": 0.001, "radius": 0.005, "minFlow": 2.4e-06}

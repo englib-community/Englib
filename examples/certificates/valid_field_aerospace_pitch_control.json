@@ -3,58 +3,28 @@
  "events": [
   {
    "name": "hydraulic A",
-   "lo": {
-    "num": 1,
-    "den": 10000
-   },
-   "hi": {
-    "num": 1,
-    "den": 5000
-   }
+   "lo": 0.0001,
+   "hi": 0.0002
   },
   {
    "name": "hydraulic B",
-   "lo": {
-    "num": 1,
-    "den": 10000
-   },
-   "hi": {
-    "num": 1,
-    "den": 5000
-   }
+   "lo": 0.0001,
+   "hi": 0.0002
   },
   {
    "name": "computer 1",
-   "lo": {
-    "num": 1,
-    "den": 10000
-   },
-   "hi": {
-    "num": 3,
-    "den": 10000
-   }
+   "lo": 0.0001,
+   "hi": 0.0003
   },
   {
    "name": "computer 2",
-   "lo": {
-    "num": 1,
-    "den": 10000
-   },
-   "hi": {
-    "num": 3,
-    "den": 10000
-   }
+   "lo": 0.0001,
+   "hi": 0.0003
   },
   {
    "name": "computer 3",
-   "lo": {
-    "num": 1,
-    "den": 10000
-   },
-   "hi": {
-    "num": 3,
-    "den": 10000
-   }
+   "lo": 0.0001,
+   "hi": 0.0003
   }
  ],
  "independent": true,
@@ -85,8 +55,5 @@
    }
   ]
  },
- "limit": {
-  "num": 1,
-  "den": 10000000
- }
+ "limit": 1e-07
 }

@@ -16,14 +16,14 @@
 #include "englib.hpp"
 
 int main(int argc, char** argv) {
-  using englib::q;   // an exact fraction: q(90) is 90/1, q(1, 3) is 1/3
+  // Numbers are read exactly: 90 is 90, a double 0.5 is 1/2, englib::q(1, 3) is 1/3.
   const std::string image = argc > 1 ? argv[1] : "";
   englib::Json day = {{"kind", "noise-dose"}, {"country", "US"}, {"law", "29-cfr-1910-95"},
-                      {"periods", {{{"level", q(90)}, {"hours", q(4)}},       // dBA, hours
-                                   {{"level", q(95)}, {"hours", q(2)}}}}};
+                      {"periods", {{{"level", 90}, {"hours", 4}},       // dBA, hours
+                                   {{"level", 95}, {"hours", 2}}}}};
   englib::Json louder = {{"kind", "noise-dose"}, {"country", "US"}, {"law", "29-cfr-1910-95"},
-                         {"periods", {{{"level", q(90)}, {"hours", q(4)}},
-                                      {{"level", q(96)}, {"hours", q(2)}}}}};
+                         {"periods", {{{"level", 90}, {"hours", 4}},
+                                      {{"level", 96}, {"hours", 2}}}}};
   std::cout << day.dump() << "\n";
   auto results = englib::check_all({day, louder}, image);
   for (const englib::Result& r : results)

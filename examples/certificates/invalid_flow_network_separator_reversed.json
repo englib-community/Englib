@@ -5,50 +5,32 @@
   {
    "id": "P-101",
    "type": "source",
-   "flow": {
-    "num": 12,
-    "den": 1
-   }
+   "flow": 12
   },
   {
    "id": "V-101",
    "type": "vessel",
-   "reliefLoad": {
-    "num": 15,
-    "den": 1
-   }
+   "reliefLoad": 15
   },
   {
    "id": "C-201",
    "type": "sink",
-   "flow": {
-    "num": 4,
-    "den": 1
-   }
+   "flow": 4
   },
   {
    "id": "T-301",
    "type": "sink",
-   "flow": {
-    "num": 8,
-    "den": 1
-   }
+   "flow": 8
   },
   {
    "id": "PSV-101A",
    "type": "relief",
-   "capacity": {
-    "num": 9,
-    "den": 1
-   }
+   "capacity": 9
   },
   {
    "id": "PSV-101B",
    "type": "relief",
-   "capacity": {
-    "num": 9,
-    "den": 1
-   }
+   "capacity": 9
   },
   {
    "id": "FH-1",
@@ -64,80 +46,53 @@
    "id": "L-101",
    "from": "P-101",
    "to": "V-101",
-   "flow": {
-    "num": 12,
-    "den": 1
-   },
-   "capacity": {
-    "num": 20,
-    "den": 1
-   },
+   "flow": 12,
+   "capacity": 20,
    "isolation": true
   },
   {
    "id": "L-102",
    "from": "C-201",
    "to": "V-101",
-   "flow": {
-    "num": -4,
-    "den": 1
-   },
+   "flow": -4,
    "isolation": true
   },
   {
    "id": "L-103",
    "from": "V-101",
    "to": "T-301",
-   "flow": {
-    "num": 8,
-    "den": 1
-   },
+   "flow": 8,
    "isolation": true
   },
   {
    "id": "L-104",
    "from": "V-101",
    "to": "PSV-101A",
-   "flow": {
-    "num": 0,
-    "den": 1
-   }
+   "flow": 0
   },
   {
    "id": "L-105",
    "from": "V-101",
    "to": "PSV-101B",
-   "flow": {
-    "num": 0,
-    "den": 1
-   }
+   "flow": 0
   },
   {
    "id": "L-106",
    "from": "PSV-101A",
    "to": "FH-1",
-   "flow": {
-    "num": 0,
-    "den": 1
-   }
+   "flow": 0
   },
   {
    "id": "L-107",
    "from": "PSV-101B",
    "to": "FH-1",
-   "flow": {
-    "num": 0,
-    "den": 1
-   }
+   "flow": 0
   },
   {
    "id": "L-108",
    "from": "FH-1",
    "to": "FL-1",
-   "flow": {
-    "num": 0,
-    "den": 1
-   }
+   "flow": 0
   }
  ]
 }

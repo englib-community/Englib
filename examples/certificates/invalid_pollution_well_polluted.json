@@ -1,1 +1,1 @@
-{"kind": "cancer-risk", "slopeFactor": {"num": 3, "den": 2}, "concentration": {"num": 2, "den": 1000}, "intakeRate": {"num": 2, "den": 1}, "frequency": {"num": 350, "den": 1}, "duration": {"num": 30, "den": 1}, "bodyWeight": {"num": 70, "den": 1}, "averaging": {"num": 25550, "den": 1}, "maxRisk": {"num": 1, "den": 50000}}
+{"kind": "cancer-risk", "slopeFactor": 1.5, "concentration": 0.002, "intakeRate": 2, "frequency": 350, "duration": 30, "bodyWeight": 70, "averaging": 25550, "maxRisk": 2e-05}

@@ -97,20 +97,14 @@
    "id": "F1",
    "feature": "bottom face",
    "symbol": "flatness",
-   "tolerance": {
-    "num": 1,
-    "den": 20
-   },
+   "tolerance": 0.05,
    "datums": []
   },
   {
    "id": "F2",
    "feature": "side face",
    "symbol": "perpendicularity",
-   "tolerance": {
-    "num": 1,
-    "den": 10
-   },
+   "tolerance": 0.1,
    "datums": [
     "A"
    ]
@@ -119,20 +113,14 @@
    "id": "F3",
    "feature": "4 holes \u00d88",
    "symbol": "position",
-   "tolerance": {
-    "num": 1,
-    "den": 5
-   },
+   "tolerance": 0.2,
    "datums": []
   },
   {
    "id": "F4",
    "feature": "outer diameter",
    "symbol": "circular run-out",
-   "tolerance": {
-    "num": 1,
-    "den": 20
-   },
+   "tolerance": 0.05,
    "datums": [
     "C"
    ]
@@ -141,10 +129,7 @@
    "id": "F5",
    "feature": "curved top",
    "symbol": "surface profile",
-   "tolerance": {
-    "num": 3,
-    "den": 10
-   },
+   "tolerance": 0.3,
    "datums": [
     "A",
     "B"

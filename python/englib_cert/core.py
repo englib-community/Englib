@@ -16,7 +16,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Sequence
 
-from ._common import (  # noqa: F401
+from ._common import (read_fraction,   # noqa: F401
     COMMON_BOX,
     COMMON_ENOUGH,
     COMMON_ROUND_DENOMINATORS,
@@ -998,7 +998,7 @@ def ultimate_bound(cert: dict) -> Fraction:
     """Exact ultimate bound ``(1 + 1/η) γ / ((1 − (1 + η) ρ) ε)`` on every
     ``x[k]ᵢ²`` of a ``dlti-lyapunov`` certificate with a ``disturbance``, where
     ``γ = Σᵢ Σⱼ |Pᵢⱼ| δᵢ δⱼ`` (the value ``englib-check`` proves)."""
-    f = lambda r: Fraction(r["num"], r["den"])
+    f = lambda r: read_fraction(r)
     P = [[f(x) for x in row] for row in cert["P"]]
     d = [f(x) for x in cert["disturbance"]["bound"]]
     eta, rho, eps = f(cert["disturbance"]["eta"]), f(cert["rho"]), f(cert["epsilon"])
@@ -1012,7 +1012,7 @@ def ultimate_bounds(cert: dict) -> list[Fraction]:
     ``(P⁻¹)ᵢᵢ (1 + 1/η) γ / (1 − (1 + η) ρ)``. Never larger than ``ultimate_bound``
     (``(P⁻¹)ᵢᵢ ≤ 1/ε``), often much smaller; these are the values ``englib-check``
     proves and reports as ``ultimateBounds``."""
-    f = lambda r: Fraction(r["num"], r["den"])
+    f = lambda r: read_fraction(r)
     P = [[f(x) for x in row] for row in cert["P"]]
     eps = f(cert["epsilon"])
     common = ultimate_bound(cert) * eps  # (1 + 1/η) γ / (1 − ρ')
@@ -1198,8 +1198,8 @@ def _linear(pts, x: float) -> float:
 
 
 def _q(r) -> Fraction:
-    """A JSON fraction ``{"num": n, "den": d}`` as a ``Fraction``."""
-    return Fraction(r["num"], r["den"])
+    """A JSON fraction, in any of its forms, as a ``Fraction``."""
+    return read_fraction(r)
 
 
 def formula_value(f, x) -> float:

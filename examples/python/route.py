@@ -22,7 +22,7 @@ LINKS = [(0, 1, 4), (0, 2, 1), (2, 1, 2), (1, 3, 5), (2, 3, 8)]
 
 def wrong_prices():
     c = route_certificate(LINKS, 0, 3)
-    c["prices"] = [{"num": x, "den": 1} for x in (0, 4, 1, 9)]
+    c["prices"] = [0, 4, 1, 9]
     c["route"] = [0, 1, 3]
     return c
 

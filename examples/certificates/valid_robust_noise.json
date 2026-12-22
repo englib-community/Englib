@@ -13,10 +13,7 @@
       "op": "mul",
       "args": [
        {
-        "const": {
-         "num": 20,
-         "den": 1
-        }
+        "const": 20
        },
        {
         "op": "log",
@@ -32,10 +29,7 @@
       "op": "log",
       "args": [
        {
-        "const": {
-         "num": 10,
-         "den": 1
-        }
+        "const": 10
        }
       ]
      }
@@ -46,29 +40,14 @@
  "inputs": [
   {
    "name": "source",
-   "lo": {
-    "num": 88,
-    "den": 1
-   },
-   "hi": {
-    "num": 90,
-    "den": 1
-   }
+   "lo": 88,
+   "hi": 90
   },
   {
    "name": "distance",
-   "lo": {
-    "num": 50,
-    "den": 1
-   },
-   "hi": {
-    "num": 60,
-    "den": 1
-   }
+   "lo": 50,
+   "hi": 60
   }
  ],
- "high": {
-  "num": 57,
-  "den": 1
- }
+ "high": 57
 }

@@ -24,9 +24,9 @@ standard. The checker proves that every frame obeys the rule set given.
                         {"symbol": "position", "datum": "required"}]},
   "datums": ["A", "B"],
   "frames": [{"id": "F1", "feature": "top face", "symbol": "flatness",
-              "tolerance": {"num": 1, "den": 20}, "datums": []},
+              "tolerance": 0.05, "datums": []},
              {"id": "F2", "feature": "hole Ø8", "symbol": "position",
-              "tolerance": {"num": 1, "den": 10}, "datums": ["A", "B"]}] }
+              "tolerance": 0.1, "datums": ["A", "B"]}] }
 ```
 
 `datum` is `required`, `forbidden` or `optional`. `maxDatums` (optional) limits the datums in
