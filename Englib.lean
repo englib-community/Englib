@@ -1846,6 +1846,7 @@ public import Englib.Run.Json.Basic
 public import Englib.Run.Json.FromToJson
 public import Englib.Run.Json.Parser
 public import Englib.Run.Json.Printer
+public import Englib.Run.Json.Scan
 
 /-!
 # Englib

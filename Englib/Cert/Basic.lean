@@ -191,8 +191,10 @@ def invertQ? (a : Array (Array Rat)) : Option (Array (Array Rat)) := Id.run do
           m := m.set! r (m[r]!.mapIdx fun c x => x - f * pr[c]!)
   return some (m.map fun row => row.extract k (2 * k))
 
-/-- The `kind` field of a certificate (`"truss-equilibrium"` when absent). -/
+/-- The `kind` field of a certificate (`"truss-equilibrium"` when absent). A quick look at the
+top level first (`scanTop`, no JSON tree), a full parse only when that does not read it. -/
 def certKind (s : String) : Except String String := do
+  if let some (k, _) := scanTop s then return k.getD "truss-equilibrium"
   let j ← Json.parse s
   match j.getObjValAs? String "kind" with
   | .ok k => pure k

@@ -50,12 +50,16 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
     let contents ← try IO.FS.readFile path catch e => do
       IO.eprintln s!"englib-check: cannot read {path}: {e}"
       return 2
+    -- one quick look at the top level (no JSON tree) gives the kind and the field names
+    let top := scanTop contents
+    let kind := match top with
+      | some (k, _) => k.getD "truss-equilibrium"
+      | none => (certKind contents).toOption.getD "truss-equilibrium"
     let report : Report := fun ok fields text => do
       unless ok do failed.set true
       if json then
         let summary := ((text.trimAscii.toString.dropPrefix ": ").toString.dropPrefix "(").toString
-        let k := (certKind contents).toOption.getD "truss-equilibrium"
-        let g := kindGuarantees.lookup k
+        let g := kindGuarantees.lookup kind
         let extra : List (String × Json) := if full then
             [("sha256", toJson (Sha256.hex contents.toUTF8)), ("englib", toJson englibVersion),
               ("commit", toJson commit), ("lean", toJson Lean.versionString),
@@ -66,8 +70,7 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
             fields ++ extra)
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
-    let kind := (certKind contents).toOption.getD "truss-equilibrium"
-    if let some f := unknownField kind contents then
+    if let some f := unknownField kind contents top then
       let e := s!"unknown field \"{f}\" for kind {kind} (check its spelling; the accepted \
         fields are in schemas/)"
       report false [("kind", kind), ("error", e)] s!": {e}"
