@@ -6,6 +6,232 @@ All notable changes to Englib are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-23
+
+- New kind `failure-probability-bound`: `n` independent trials with `k` failures show, at
+  confidence `1 − α`, that the failure probability is at most a bound (the one-sided
+  Clopper–Pearson bound; with no failure, the zero-failure test). Proved for every failure
+  probability beyond the bound, on Mathlib's binomial distribution, from a new shared module
+  `Englib.Core.Statistics.Binomial`: exact binomial tails and the proof that they decrease as
+  the failure probability grows. The `sampling` kind now uses the same module.
+- New kind `failure-rate-bound`: `k` failures in an exposure (hours, kilometres, demands) show,
+  at confidence `1 − α`, that a constant failure rate is at most a bound (a lower bound on the
+  MTBF). Proved for every rate beyond the bound, on Mathlib's Poisson distribution, from a new
+  shared module `Englib.Core.Statistics.Poisson`: the Poisson tail decreases as the mean grows
+  (from its derivative), and `e^{−m}` is bounded with `Core.Elementary.Exp`.
+- Capacity design as a hierarchy of strengths. `Core.Reliability.Hierarchy`: fuses with strengths
+  and an overstrength factor, protected parts with demands linear in the fuse forces; the check
+  `Hierarchy.Design.okB` is sound: every protected part holds whatever the fuses carry up to
+  their overstrength (`Design.within_parts`), so the fuses can all reach their strength first
+  (`Design.fuses_reach`). The joint check of `frame-ductile` is an instance
+  (`Frame.jointDesign_ok`). New kind `capacity-design`. Python: `capacity_design`,
+  `capacity_design_certificate`; example `capacity_design.py`.
+- Capacity design, exact and with interaction domains: a refused part really fails for some fuse
+  forces within the overstrength (`Hierarchy.Design.exists_fails`; the terms of a part list
+  their fuses in order, each once); one-sided parts (`"oneSided": true`) make a member's axial
+  force and moment stay in a polygon given by its sides (Python: `interaction_parts`).
+- New kind `cfg-lr1`: an LR(1) automaton without conflicts (canonical LR(1) or LALR(1), as
+  Yacc and Bison build) proves a context-free grammar unambiguous, including the left-recursive
+  grammars that `cfg-ll1` refuses (`Englib.Grammar.LR1.unambiguous`, proved by following the
+  shift-reduce parser). The checker builds the parsing table and names the conflicts. Python:
+  `cfg_lr1_certificate`, `lr1_automaton`, `lr1_conflicts`; example `grammar_lr1_setpoints.py`.
+- Citations: code, documentation, schemas, examples and slides cite works that are freely
+  available online (open-access papers, public reports, standards by issuer, edition and
+  clause); a work that is not is still cited where a constant, rule or data set comes from it
+  and no public source gives the same values. Methods keep their usual names. New public
+  sources: SAND2007-5948 (`pcmm`), AIAA paper 2010-126 (factors of the grid convergence index),
+  SAND2020-3788C (validation comparison), LA-UR-24-32687 (Ergun's constants), the report
+  IN-1403 on OSTI (containment tests), NRC ADAMS and Regulatory Guide 1.92 (CQC correlation).
+- Breaking: the `rule` values of three kinds are renamed to versioned, neutral names, and the
+  old values are refused: `grid-convergence` uses `"gci-v1"`, `pcmm` uses `"pcmm-v1"`, and
+  `validation-comparison` uses `"validation-rss-v1"` (root-sum-square) or
+  `"validation-conservative-v1"`. The rules themselves are unchanged. In Lean,
+  `Validation.Comparison.Aggregation.roache2017` is now `.conservative`.
+- C++ and Fortran packages: each GitHub release carries the CMake package
+  `englib-cmake-X.Y.Z.tar.gz` (for `FetchContent`), which downloads the native checker of the
+  build machine when a project is configured, checks it against the release's SHA-256, and gives
+  `englib::check`, `englib::cert` (C++) and `englib::cert_fortran` (Fortran). The Fortran helper
+  is also an fpm package (`fpm.toml` at the root, as a git dependency). `englib.hpp` and
+  `englib.f90` run the checker named at build time (`ENGLIB_CHECK_PROGRAM`, `built_check`)
+  before looking on the PATH.
+- New kind `elastic-brick-error`: a bound on the error in energy of a finite element displacement
+  for 3D linear elasticity on a solid made of bricks (a linear material per brick, loads per
+  volume, fixed parts and tractions on the boundary), from a balanced stress (the constitutive
+  relation error; `Englib.ElasBrick.Sol.energy_le`). Python: `elastic_brick_fem`,
+  `elastic_brick_error_certificate` (balanced stress from Maxwell stress functions on tricubic
+  Hermite bricks), `elastic_isotropic`, `elastic_brick_faces`; example `elastic_block_error.py`.
+- New kind `elastic-tri-error`: a bound on the error in energy of a finite element displacement
+  for plane elasticity (plane stress or plane strain, a linear material, loads per area, fixed
+  parts and pressures and shears on the edge), from a balanced stress (the constitutive relation
+  error; `Englib.ElasTri.Sol.energy_le`). Python: `elastic_fem`, `elastic_tri_error_certificate`
+  (balanced stress from an Airy stress function on Argyris' element), `elastic_plane_stress`,
+  `elastic_plane_strain`; example `elastic_cantilever_error.py`.
+- New kind `error-accumulation`: an error carried from step to step of a repeated computation
+  (an iteration, a recursion, a time-stepping or feedback loop), amplified by at most `L` and
+  increased by at most `δ` per step, stays within a bound over a number of steps, or for ever
+  when `L < 1` (`Englib.Core.Accumulation`, `VerifiedErrorAccumulation.le`).
+- Evacuation of a building as a flow over time. `Civil.Evacuation`: spaces and one-way links
+  with capacities per step and delays; a schedule that takes everyone to a place of safety by
+  step `T` (`Evacuation.Building.Evacuates`); the check `Evacuation.Building.evacBQ`, linear in
+  the steps times the size of the building, is sound (`evacuates_of_evacBQ`); the places of
+  safety then hold everyone (`Evacuates.evacuated`). New kind `evacuation`. Python: `evacuation`
+  (the fewest steps, by maximum flows on the time-expanded network), `evacuation_certificate`;
+  example `evacuation.py`.
+- Networks that survive k failures. `Practice.FailureTolerance`: with `k + 1` routes from a
+  source to a target that share no link (no part between the ends), any `k` failed links
+  (parts) leave a route; every route uses an element of a cut. New kind `failure-tolerance`
+  (the tolerance is exact when a cut of `k + 1` elements is given). Python:
+  `failure_tolerance` (unit-capacity maximum flow: routes and a smallest cut),
+  `failure_tolerance_certificate`; example `failure_tolerance.py`.
+- Faster reading of certificates: the command-line checker finds the kind and the top-level
+  fields of a certificate with one quick look (`Englib.Run.scanTop`, no JSON tree) instead of
+  two full parses before the check, so each certificate is parsed once instead of three times.
+  Verdicts and messages are unchanged.
+- `float-error-bound`: algorithm `"cholesky"`, the rounding error of `A x = b` (`A` symmetric
+  positive definite) solved by Cholesky's method `A = L Lᵀ`, square roots correctly rounded, and
+  the two substitutions, against the exact solution. The exact factors are not fractions: the
+  checker follows a reference computation in fractions, rounded to about 64 bits, and adds the
+  distance from its solution to the exact one (`Float.cholErrUp_spec`,
+  `VerifiedFloatErrorBound.cholesky`).
+- New module `Englib.Core.Float.Error`: proved bounds on the rounding errors of common
+  algorithms in floating point, on the model of rounding proved for IEEE 754 rounding to
+  nearest: sums in any order and grouping (moved from the neural network module, which now uses
+  it), sums of rounded terms such as dot products, Horner's rule with or without fused
+  multiply-add, and the residual of each step of a triangular solve. `Fmt` (the error model of
+  a format: `binary16`, `binary32`, `binary64`) moved from `Englib.NeuralNet` to `Englib.Float`.
+- New kind `float-error-bound`: every run of a sum, a dot product or Horner's rule on given
+  inputs, in `binary16`, `binary32` or `binary64` rounding to nearest, is within a bound of the
+  exact result, whatever the order of the sums and with or without fused multiply-add. The
+  checker evaluates the proved a priori bound; it needs no computed result.
+- IEEE 754 review: the definitions of `Englib.Core.Float` were checked against the text of
+  IEEE 754-2019 (clauses 3.3, 3.6, 4.3, 5.1, 5.4.1, 7.4 and 7.5), and the docstrings now cite
+  them without a "to be reviewed" note.
+- `float-error-bound` covers more of the arithmetic engineering programs run on:
+  - formats `binary128` and `binary64Extended` (the least extended format of `binary64`,
+    clause 3.7, as the x87 registers);
+  - the field `intermediate`: every operation rounds first in a wider register or accumulator,
+    then is stored or not (double rounding, `Fmt.twice`, `Float.rounds_twice`);
+  - the field `subnormals: "flush"`: subnormal results flushed to zero, as on DSPs, GPUs and
+    code compiled with fast-math options (`Fmt.flush`, `Float.rounds_flush`);
+  - `Float.rounds_binary_mono`: a wider format meets the error model of a narrower one.
+  The Python producer takes `intermediate` and `subnormals` arguments.
+- `float-error-bound` bounds the rounding error of a formula (`algorithm: "formula"`): a program
+  of additions, subtractions, products, quotients, fused multiply-adds, square roots and
+  negations on given inputs. A step whose operands are exact and whose exact result is a number
+  of the format adds no error (every IEEE 754 rounding keeps it, `Float.roundDirRaw_of_isExact`),
+  so a subtraction of nearby numbers is seen to be exact; on a needle-like triangle, Kahan's
+  formula for the area gets a bound of `5.6e-15` and Heron's `3.2e-6`
+  (`Englib.Core.Float.Expr`, `Float.exprErrUp_spec`). The Python producer takes `inputs` and
+  `program`.
+- `float-error-bound`: algorithm `"recurrence"` with `contractionSteps` `N`, the rounding error
+  of a linear loop that contracts only over several steps (an oscillator, a lightly damped
+  closed loop), at every step: the checker computes the powers `Aᵖ` up to `A^N` exactly and
+  needs only `|A^N|` to contract (`Float.loopErrUp_spec`, `VerifiedFloatErrorBound.loop`). The
+  Python producer finds `N` and the state bound (`loop_bounds`).
+- `float-error-bound`: algorithm `"lu"`, the solution of `A x = b` by LU factorization without
+  pivoting and the two substitutions; every unknown within the bound of an exact solution,
+  checked to solve `A x = b` (`VerifiedFloatErrorBound.lu`). The checker follows the program
+  step by step with exact values and error bounds (`Float.slpRun_spec`), a method that also
+  serves other factorizations.
+- `float-error-bound`: algorithm `"ldlt"`, the solution of `A x = b`, `A` symmetric, by
+  `L D Lᵀ` factorization and the three substitutions (`VerifiedFloatErrorBound.ldlt`), on the
+  same method (`Float.progErrUp_spec`).
+- `float-error-bound`: algorithm `"recurrence"`, the rounding error accumulated by a linear loop
+  `x_{t+1} = A x_t + B u_t` (an integrator, a digital filter, a controller with its plant), for
+  any inputs within a bound: at every step up to a number of steps, or at every step for ever
+  when one step keeps a state bound and the claimed bound (`Float.recErrUp_spec`,
+  `VerifiedFloatErrorBound.recurrence`). The Python producer finds such bounds
+  (`recurrence_bounds`).
+- The directed roundings of IEEE 754 (toward `+∞`, `−∞` and `0`) defined like rounding to nearest
+  (`Float.Dir`, `Binary.roundDirRaw`), with their error model `|fl(x) − x| ≤ 2u|x| + 2η` proved
+  (`Binary.roundDirRaw_err`, `Float.rounds_roundDirRaw`). `float-error-bound` takes a `rounding`
+  field; the Python producer a `rounding` argument.
+- Floating-point rounding proved: `Englib.Core.Float` defines the binary formats (`binary16`,
+  `binary32`, `binary64`) and rounding to nearest, ties to even, as an exact function on
+  fractions, with subnormal numbers and overflow, and proves that it gives the nearest number of
+  the format, the error model `|fl(x) − x| ≤ u|x| + η` and no overflow below the largest finite
+  number. The model the `relu-float-bounds` checker relies on is now a theorem
+  (`Float.rounds_roundRaw`). Tested against Python's correctly rounded doubles.
+- `float-error-bound`: algorithms `"lower"` and `"upper"`, forward and back substitution with
+  a triangular matrix; the bound holds for every unknown (`Float.triScan_spec`,
+  `VerifiedFloatErrorBound.lower`, `.upper`), in any order of each row's sum, products
+  rounded or fused.
+- Capacity design of plane frames with demands proved from equilibrium.
+  `Civil.Frame.CapacityDesign`: a free body (multipliers of the equilibrium equations of some
+  members and nodes, a virtual displacement) proves a protected part's demand equal to its
+  expression in the hinge moments and load factors in every state in equilibrium with the loads
+  (`Frame.evalT_eq_of_identityB`); with the capacity design check, every protected part holds
+  whenever the fuses are within their overstrength (`Frame.capacity_holds`). New kind
+  `frame-capacity-design`. Python: `frame_capacity_design` (the expressions and free bodies by an
+  exact solve), `frame_capacity_certificate`; example `frame_capacity_design.py`.
+- Plane frames: the principle of virtual work and the static theorem of plasticity
+  (`Civil.Frame.Plastic`): a state in equilibrium within the linear interaction of axial force
+  and bending rules out collapse of the rigid, perfectly plastic frame, for any convex section
+  yield set through the same strengths. Every `frame` certificate now proves it
+  (`VerifiedFrame.static`). New kind `frame-collapse` brackets the collapse factor of a load
+  pattern with a static state and a mechanism; producer `frame_collapse_certificate` (linear
+  program, made exact).
+- Robust plane frames. `Frame.static_without`: the static theorem for a frame whose removed
+  members carry no force. New kind `frame-removal` (alternate load paths): the frame stands
+  without each listed member, one static state per scenario. `Civil.Frame.Ductile` (capacity
+  design): with `2 γ bending ≤ shear L`, shear never reaches its strength before bending
+  (`Frame.shear_le`); at a joint with columns `ρ` times stronger than the beams, the columns use
+  at most `γ / ρ` of their strength while the beams yield (`Frame.joint_columns`). New kind
+  `frame-ductile`. Python: `removal_scenario`, `frame_removal_certificate`,
+  `frame_ductile_certificate`; example `frame_robust.py`.
+- Cascading outages of a power grid. `Electrical.Power.Cascade`: stages of a cascade in the DC
+  model, each a power flow with its lines out; the flows of a stage are unique
+  (`DCGrid.State.ValidOut.flow_unique`), so the lines that trip do not depend on the solver;
+  the check `DCGrid.cascadeBQ` is sound (`DCGrid.cascade_of_cascadeBQ`). New kind
+  `grid-cascade`: after some lines are lost, the cascade stops within the limits, the slack's
+  range and a bound on the load shed. Python: `grid_cascade` (the cascade followed exactly, islands
+  balanced by shedding in proportion), `grid_cascade_certificate`; example `grid_cascade.py`.
+- Numbers in certificates: wherever a certificate gives an exact fraction, it may now write a
+  JSON number (`0.1`, `-2.5e3`: its exact decimal value, nothing rounded) or a string `"n/d"`
+  as well as `{"num": n, "den": d}`, in every kind (`Englib.Cert.RatLit.fromJson?`, at most
+  `maxDecimalPlaces` decimal places). The shared schema `rat` accepts the three forms.
+- Producers write the short forms: Python (`fraction_text`, used by every producer;
+  `read_fraction` reads any form; `compact` converts a certificate), and the one-file helpers
+  for C++, Rust, Java, TypeScript and Fortran, which now also take floating-point numbers
+  (written as a decimal that gives the same number back, read exactly). The example
+  certificates, documentation pages and slides use the short forms (the example certificates
+  are about a third smaller).
+- Roadmap: arrays in a file beside the certificate, and proofs about floating-point rounding.
+- The object form `{"num": n, "den": d}` is deprecated: it is still read, so that older
+  certificates stay checkable, but the schemas mark it `deprecated` and nothing writes it.
+- New kind `relu-float-bounds`: bounds on the outputs of a ReLU network run in floating point
+  (`binary16`, `binary32` or `binary64`, rounding to nearest), with its sums in any order and
+  grouping, with or without fused multiply-add, and no overflow
+  (`Englib.Core.NeuralNet.Rounded`; `TSum.err` bounds the error of a floating-point sum in any
+  order). Python: `relu_float_bounds`, `relu_float_bounds_certificate`; example
+  `surrogate_float.py`.
+- Less memory when checking large certificates: the JSON parser shares each field name, small
+  integer and value equal to the one at the same place in the element before, instead of
+  keeping copies (30–50% lower peak memory on certificates with long arrays of objects), and
+  the checker no longer keeps the text of a certificate while checking it. Verdicts and
+  messages are unchanged.
+- Sparse models from data (`Core.SparseModel`): new kind `sparse-model`. A model made of a few
+  monomials of the measured variables fits every data point within a tolerance (checked
+  exactly, the terms computed by the checker from the data); excluded sets of terms carry
+  Farkas weights proving that no model using only their terms fits, which proves the model
+  irreducible (no term can be dropped) or the sparsest of its library. Python: `monomials`,
+  `stlsq` (the thresholded least squares of SINDy), `exclusion`, `sparse_model_certificate`;
+  example `sparse_model.py`.
+- Variety reduction (`Core.VarietyReduction`): few part types for many uses (bolts, profiles,
+  bar sizes). New kind `variety-reduction`: every use is served by a kept type that meets its
+  rules (`atLeast`, `atMost`, `equal`), at most `maxTypes` types are kept, and no choice of as
+  many types costs less than a bound proved by weak duality. Python: `reduce_variety`
+  (sequentially thresholded relaxation, as in SINDy, or a mixed-integer program),
+  `variety_bound`, `variety_reduction_certificate`; example `variety_reduction.py`.
+  `Frame.StrengthOK.mono`: stronger members pass a frame strength check too.
+- `variety-reduction`: optional tolerances on extra cost (`lightest`, `perUseTolerance`,
+  `totalTolerance`): each use at most a share of the lightest design's parts cost above its own
+  cheapest type, all uses together at most another share; checked on the chosen assignment
+  (`VerifiedVarietyReduction.within_tolerance`, `light_le`, `Problem.partsCost_light_le`).
+  Python: `tolerance=(per_use, total)` in `reduce_variety` and the certificate, defaults
+  `PER_USE_TOLERANCE` (1 %) and `TOTAL_TOLERANCE` (3 %), `tolerance=None` for none;
+  `lightest_types`. The bolt example now keeps 62 kinds within 1 % and 3 %.
+
 ## [0.9.3] - 2026-12-20
 
 - New kind `assurance-case`: an argument in the Goal Structuring Notation (GSN Community

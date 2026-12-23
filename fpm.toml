@@ -3,7 +3,7 @@
 # examples/fortran/englib.f90 (packages/fpm/src/englib.f90 links to it). Nothing else in this
 # repository is built by fpm.
 name = "englib"
-version = "0.9.3"
+version = "0.9.4"
 license = "Apache-2.0"
 author = "Alter Ego Engineering and the Englib contributors"
 copyright = "Alter Ego Engineering and the Englib contributors"
