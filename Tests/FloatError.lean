@@ -78,3 +78,40 @@ def dec40 (e : Option ℚ) : Option ℤ := e.map fun q => (q * 10 ^ 40).floor
 #guard (hornerErrUp Fmt.binary64 x7 p7).all (|hornerFl x7 p7 - hornerEval x7 p7| ≤ ·)
 #guard (sumErrUp Fmt.binary64 lost).all (|sumFl lost - lost.sum| ≤ ·)
 #guard dotErrUp Fmt.binary64 [1, 2] [3] = none  -- lengths differ
+
+-- triangular solves: forward and back substitution in binary64
+/-- A triangular solve in `binary64`, in the form of `triScan` (the last row first): each
+product rounded, the sum from `b` to the left, then the division rounded. -/
+def triFl : List (List ℚ × ℚ × ℚ) → List ℚ
+  | [] => []
+  | (row, d, b) :: rows =>
+    let xs := triFl rows
+    fl ((List.zipWith (fun l y => fl (l * y)) row xs).foldl (fun s t => fl (s - t)) b / d) :: xs
+
+/-- The largest difference of two lists. -/
+def maxDiff (xs ys : List ℚ) : ℚ := (List.zipWith (fun a b => |a - b|) xs ys).foldl max 0
+
+/-- `1` on the diagonal, the double nearest `−0.9` below. -/
+def lowM : List (List ℚ) :=
+  (List.range 6).map fun i => (List.range 6).map fun j =>
+    if i = j then 1 else if j < i then fl (-9 / 10) else 0
+
+/-- The double nearest `1/3` on the diagonal, the double nearest `0.7` above. -/
+def upM : List (List ℚ) :=
+  (List.range 6).map fun i => (List.range 6).map fun j =>
+    if i = j then fl (1 / 3) else if i < j then fl (7 / 10) else 0
+
+/-- `0.1 (k + 1)` computed in `binary64`. -/
+def rhs6 : List ℚ := (List.range 6).map fun k => fl (x1 * (k + 1 : ℕ))
+
+-- the checker's bounds, equal to the Python producer's to 40 decimals
+#guard dec40 (triErrUp Fmt.binary64 (lowerRows lowM rhs6)) = some 86253988388533966995856886
+#guard dec40 (triErrUp Fmt.binary64 (upperRows upM rhs6)) =
+  some 10937500280888703206761191191
+-- and at least the actual errors of the runs
+#guard (triErrUp Fmt.binary64 (lowerRows lowM rhs6)).all
+  (maxDiff (triFl (lowerRows lowM rhs6)) (triExact (lowerRows lowM rhs6)) ≤ ·)
+#guard (triErrUp Fmt.binary64 (upperRows upM rhs6)).all
+  (maxDiff (triFl (upperRows upM rhs6)) (triExact (upperRows upM rhs6)) ≤ ·)
+-- a zero on the diagonal: no bound
+#guard triErrUp Fmt.binary64 (lowerRows [[1, 0], [1, 0]] [1, 1]) = none

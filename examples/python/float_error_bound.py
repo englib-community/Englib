@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Bound the rounding error of sums, dot products and polynomials computed in floating point.
+"""Bound the rounding error of sums, dot products, polynomials and triangular solves computed in
+floating point.
 
 Usage:
     python3 float_error_bound.py            # build, check, print a summary
     python3 float_error_bound.py --write    # also refresh examples/certificates/
 
-Question: How far can a sum, dot product or polynomial computed in floating point be off?
+Question: How far can a sum, dot product, polynomial or triangular solve computed in floating
+point be off?
 Topic: How wrong can a computer model be?
 """
 
@@ -28,9 +30,19 @@ DOT = float_error_bound_certificate("binary32", "dot", a=[(i % 7) / 8 for i in r
                                    b=[1 + i / 1024 for i in range(1000)])
 # Ten times 0.1 (the double nearest 0.1), summed in any order.
 TENTHS = float_error_bound_certificate("binary64", "sum", terms=[0.1] * 10)
+# Forward substitution: x_i = b_i + 0.9 x_(i-1), a filter or a stock carried over 20 steps.
+STEPS = 20
+LOWER = [[1 if i == j else (-0.9 if j == i - 1 else 0) for j in range(STEPS)]
+         for i in range(STEPS)]
+FILTER = float_error_bound_certificate("binary64", "lower", matrix=LOWER, rhs=[1.0] * STEPS)
+# Back substitution with an upper triangular factor (1/3 on the diagonal, 0.7 above).
+UPPER = [[1 / 3 if i == j else (0.7 if j > i else 0) for j in range(6)] for i in range(6)]
+BACK = float_error_bound_certificate("binary64", "upper", matrix=UPPER,
+                                     rhs=[0.1 * (k + 1) for k in range(6)])
 
 GOOD = {"float_error_bound": EXP5, "float_error_bound_p7": P7,
-        "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS}
+        "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS,
+        "float_error_bound_lower": FILTER, "float_error_bound_upper": BACK}
 BAD = {
     # a tenth of the proved bound: not shown
     "float_error_bound_tight": {**P7, "bound": 2e-14},
@@ -39,6 +51,11 @@ BAD = {
         "binary16", "sum", terms=[60000, 60000], bound=1),
     "float_error_bound_length": {**DOT, "b": DOT["b"][:-1]},
     "float_error_bound_algorithm": {**TENTHS, "algorithm": "kahan"},
+    # the matrix of back substitution given to forward substitution: not lower triangular
+    "float_error_bound_triangle": {**BACK, "algorithm": "lower"},
+    # a zero on the diagonal: no solution to bound
+    "float_error_bound_pivot": {**BACK, "matrix": [[0] + r[1:] if i == 0 else r
+                                                   for i, r in enumerate(BACK["matrix"])]},
 }
 
 

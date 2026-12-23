@@ -252,7 +252,7 @@ def knownFields : List (String × List String) := [
     "nitrogenPerOxygen"]),
   ("flash", ["hi", "k", "kind", "lo", "z"]),
   ("float-error-bound", ["a", "algorithm", "b", "bound", "coefficients", "format", "kind",
-    "terms", "x"]),
+    "matrix", "rhs", "terms", "x"]),
   ("floating", ["breadth", "centre", "deck", "kind", "length", "margin", "mass", "tilt", "water"]),
   ("flow-network-balance", ["kind", "lines", "nodes", "source", "unit"]),
   ("fmea", ["kind", "method", "modes", "parts", "rpnLevel", "scale", "severityLevel"]),

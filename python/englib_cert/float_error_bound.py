@@ -2,7 +2,7 @@
 a dot product or Horner's rule run in an IEEE 754 binary format, rounding to nearest.
 
 The bound is computed exactly as the checker computes it (``Englib.Float.sumErrUp``,
-``dotErrUp``, ``hornerErrUp``), so that the least claim the checker accepts can be written."""
+``dotErrUp``, ``hornerErrUp``, ``triErrUp``), so that the least claim the checker accepts can be written."""
 
 from __future__ import annotations
 
@@ -83,6 +83,51 @@ def _horner_err(fmt, coefficients, x):
     return (_pow_up(u, 2 * (len(cs) - 1)) - 1) * q + e
 
 
+def _tri_step(fmt, row, d, b, ps):
+    """``triStep``: the bounds ``(X, e)`` of one unknown from those already computed."""
+    u, eta, mx = _fmt(fmt)
+    n = len(row)
+    prods = [l * X for l, (X, _) in zip(row, ps)]
+    a = _up(abs(b) + _abs_sum_up(prods))
+    p = _pow_up(u, n)
+    e = (p - 1) * ((1 + u) * a + (n + 1) * eta) + n * p * eta + u * a + (n + 1) * eta
+    r = e + u * (a + e) + eta * abs(d)
+    if (len(row) != len(ps) or d == 0 or n * u >= 1 or abs(b) > mx
+            or any(abs(t) > mx for t in prods)
+            or p * ((1 + u) * a + (n + 1) * eta + n * eta) > mx
+            or (a + e) / abs(d) > mx):
+        return None
+    errs = [l * err for l, (_, err) in zip(row, ps)]
+    return _up((1 + u) * (a + e) / abs(d) + eta), _up((r + _abs_sum_up(errs)) / abs(d))
+
+
+def _tri_rows(matrix, rhs, lower):
+    """``lowerRows`` / ``upperRows``: the rows in the order they are solved, each with the
+    coefficients of the unknowns already computed, newest first."""
+    n = len(matrix)
+    if lower:
+        return [(list(reversed(matrix[i][:i])), matrix[i][i], rhs[i]) for i in range(n)]
+    return [(matrix[i][i + 1:], matrix[i][i], rhs[i]) for i in reversed(range(n))]
+
+
+def _tri_err(fmt, matrix, rhs, lower):
+    n = len(matrix)
+    if len(rhs) != n or any(len(r) != n for r in matrix):
+        return None
+    for i in range(n):
+        if matrix[i][i] == 0:
+            return None
+        if any(matrix[i][j] != 0 for j in range(n) if (j > i if lower else j < i)):
+            return None
+    ps = []
+    for row, d, b in _tri_rows(matrix, rhs, lower):
+        q = _tri_step(fmt, row, d, b, ps)
+        if q is None:
+            return None
+        ps.insert(0, q)
+    return max([Fraction(0)] + [e for _, e in ps])
+
+
 def _round_up(x: Fraction, digits: int) -> Fraction:
     """``x > 0`` rounded up to ``digits`` significant decimal digits."""
     if x <= 0:
@@ -97,10 +142,11 @@ def _round_up(x: Fraction, digits: int) -> Fraction:
 
 
 def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
-                      coefficients=None, x=None, digits=None):
+                      coefficients=None, x=None, matrix=None, rhs=None, digits=None):
     """The checker's bound on the rounding error, as a ``Fraction`` (``None`` if a condition
     fails: overflow, no term, too many terms). With ``digits``, rounded up to that many
-    significant digits."""
+    significant digits. For ``"lower"`` and ``"upper"`` (``matrix``, ``rhs``): the bound on
+    every unknown of the triangular solve."""
     if fmt not in FORMATS:
         raise ValueError(f"format must be one of {sorted(FORMATS)}")
     fr = lambda v: [Fraction(t) for t in v]  # noqa: E731
@@ -110,19 +156,23 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
         e = _dot_err(fmt, fr(a), fr(b))
     elif algorithm == "horner":
         e = _horner_err(fmt, fr(coefficients), Fraction(x))
+    elif algorithm in ("lower", "upper"):
+        e = _tri_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "lower")
     else:
-        raise ValueError('algorithm must be "sum", "dot" or "horner"')
+        raise ValueError('algorithm must be "sum", "dot", "horner", "lower" or "upper"')
     return e if e is None or digits is None else _round_up(e, digits)
 
 
 def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
-                                  coefficients=None, x=None, bound=None, digits=3) -> dict:
+                                  coefficients=None, x=None, matrix=None, rhs=None,
+                                  bound=None, digits=3) -> dict:
     """A ``float-error-bound`` certificate. The inputs are written exactly (give a float to get
     the double it holds). Without ``bound``, the checker's bound rounded up to ``digits``
     significant digits."""
     if bound is None:
         bound = float_error_bound(fmt, algorithm, terms=terms, a=a, b=b,
-                                  coefficients=coefficients, x=x, digits=digits)
+                                  coefficients=coefficients, x=x, matrix=matrix, rhs=rhs,
+                                  digits=digits)
         if bound is None:
             raise ValueError("no bound: an intermediate result may overflow, or too many terms")
     txt = lambda v: [fraction_text(Fraction(t)) for t in v]  # noqa: E731
@@ -131,6 +181,8 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
         c["terms"] = txt(terms)
     elif algorithm == "dot":
         c["a"], c["b"] = txt(a), txt(b)
+    elif algorithm in ("lower", "upper"):
+        c["matrix"], c["rhs"] = [txt(r) for r in matrix], txt(rhs)
     else:
         c["coefficients"], c["x"] = txt(coefficients), fraction_text(Fraction(x))
     c["bound"] = fraction_text(Fraction(bound))

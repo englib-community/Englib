@@ -775,6 +775,250 @@ theorem hornerErrUp_spec {F : Fmt} {x : ℚ} {as : List ℚ} {E : ℚ}
   simp only
   linarith
 
+
+/-! ### Triangular solves -/
+
+/-- `xs` (newest first) may be the unknowns computed by a triangular solve in `F`, the rows
+(newest first) given as the coefficients of the unknowns already computed (newest first), the
+diagonal `d` and the right-hand side `b`: each unknown is `fl(s / d)`, with `s` the
+floating-point value of `b − Σ lⱼ xⱼ` (products rounded or fused, the sum in any order). -/
+inductive TriSolve (F : Fmt) : List (List ℚ × ℚ × ℚ) → List ℚ → Prop
+  /-- No row, no unknown. -/
+  | nil : TriSolve F [] []
+  /-- One more row. -/
+  | cons {row : List ℚ} {d b s x : ℚ} {rows : List (List ℚ × ℚ × ℚ)} {xs : List ℚ} :
+      TriSolve F rows xs → row.length = xs.length →
+      RSum F (b :: List.zipWith (fun l y => -(l * y)) row xs) s → Rounds F (s / d) x →
+      TriSolve F ((row, d, b) :: rows) (x :: xs)
+
+/-- The exact solution of the same rows (newest first). -/
+def triExact : List (List ℚ × ℚ × ℚ) → List ℚ
+  | [] => []
+  | (row, d, b) :: rows =>
+    ((b - (List.zipWith (· * ·) row (triExact rows)).sum) / d) :: triExact rows
+
+/-- The bounds `(X, e)` hold for the computed `xs` against the exact `ys`. -/
+def TriBounds : List ℚ → List ℚ → List (ℚ × ℚ) → Prop
+  | x :: xs, y :: ys, p :: ps => |x| ≤ p.1 ∧ |x - y| ≤ p.2 ∧ TriBounds xs ys ps
+  | [], [], [] => True
+  | _, _, _ => False
+
+/-- Sums over a row, from the bounds of the unknowns: the absolute values of the terms, each
+term, and the difference of the sums with the computed and the exact unknowns. -/
+lemma row_sums : ∀ {row xs ys : List ℚ} {ps : List (ℚ × ℚ)}, TriBounds xs ys ps →
+    row.length = xs.length →
+    ((List.zipWith (fun l y => -(l * y)) row xs).map abs).sum ≤
+      ((List.zipWith (· * ·) row (ps.map Prod.fst)).map abs).sum ∧
+    (∀ t ∈ List.zipWith (fun l y => -(l * y)) row xs, ∃ t' ∈
+      List.zipWith (· * ·) row (ps.map Prod.fst), |t| ≤ |t'|) ∧
+    |(List.zipWith (· * ·) row xs).sum - (List.zipWith (· * ·) row ys).sum| ≤
+      ((List.zipWith (· * ·) row (ps.map Prod.snd)).map abs).sum
+  | [], xs, ys, ps, _, _ => by simp
+  | l :: row, x :: xs, y :: ys, p :: ps, h, hl => by
+    obtain ⟨h1, h2, h3⟩ := h
+    obtain ⟨i1, i2, i3⟩ := row_sums (row := row) h3 (by simpa using hl)
+    have hX : |l * x| ≤ |l * p.1| := by
+      rw [abs_mul, abs_mul, abs_of_nonneg ((abs_nonneg x).trans h1)]
+      exact mul_le_mul_of_nonneg_left h1 (abs_nonneg l)
+    have hE : |l * x - l * y| ≤ |l * p.2| := by
+      rw [← mul_sub, abs_mul, abs_mul, abs_of_nonneg ((abs_nonneg _).trans h2)]
+      exact mul_le_mul_of_nonneg_left h2 (abs_nonneg l)
+    refine ⟨?_, ?_, ?_⟩
+    · simp only [List.zipWith_cons_cons, List.map_cons, List.sum_cons, List.map, abs_neg]
+      linarith
+    · intro t ht
+      simp only [List.zipWith_cons_cons, List.mem_cons] at ht
+      rcases ht with rfl | ht
+      · exact ⟨l * p.1, by simp, by rw [abs_neg]; exact hX⟩
+      · obtain ⟨t', ht', h⟩ := i2 t ht
+        exact ⟨t', by simp [ht'], h⟩
+    · simp only [List.zipWith_cons_cons, List.map_cons, List.sum_cons, List.map]
+      have := abs_add_le (l * x - l * y) ((List.zipWith (· * ·) row xs).sum -
+        (List.zipWith (· * ·) row ys).sum)
+      rw [show l * x - l * y + ((List.zipWith (· * ·) row xs).sum -
+        (List.zipWith (· * ·) row ys).sum) = l * x + (List.zipWith (· * ·) row xs).sum -
+        (l * y + (List.zipWith (· * ·) row ys).sum) by ring] at this
+      linarith
+  | _ :: _, [], _, _, _, hl => by simp at hl
+  | _ :: _, _ :: _, [], _, h, _ => by simp [TriBounds] at h
+
+lemma zipWith_neg_sum (row xs : List ℚ) :
+    (List.zipWith (fun l y => -(l * y)) row xs).sum = -(List.zipWith (· * ·) row xs).sum := by
+  induction row generalizing xs with
+  | nil => simp
+  | cons l row ih =>
+    cases xs with
+    | nil => simp
+    | cons x xs => simp only [List.zipWith_cons_cons, List.sum_cons, ih]; ring
+
+/-- **One row of the checker's triangular solve**: from the bounds of the unknowns already
+computed, `triStep` gives bounds on the new one. -/
+theorem triStep_spec {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {row : List ℚ} {d b s x : ℚ}
+    {xs ys : List ℚ} {ps : List (ℚ × ℚ)} {q : ℚ × ℚ} (hb : TriBounds xs ys ps)
+    (hl : row.length = xs.length)
+    (hs : RSum F (b :: List.zipWith (fun l y => -(l * y)) row xs) s)
+    (hx : Rounds F (s / d) x) (h : triStep F row d b ps = some q) :
+    |x| ≤ q.1 ∧ |x - (b - (List.zipWith (· * ·) row ys).sum) / d| ≤ q.2 := by
+  unfold triStep at h
+  dsimp only at h
+  split_ifs at h with hc
+  obtain ⟨hlp, hd, hn, hbm, hall, hfit, hq⟩ := hc
+  cases h
+  obtain ⟨i1, i2, i3⟩ := row_sums hb hl
+  set ts := List.zipWith (fun l y => -(l * y)) row xs
+  have hts : ts.length = row.length := by simp [ts, hl]
+  set n := row.length
+  set Xs := ps.map Prod.fst
+  set es := ps.map Prod.snd
+  set A := upQ (qabs b + absSumUp (List.zipWith (· * ·) row Xs))
+  set P := powUp F n
+  set E := (P - 1) * ((1 + F.u) * A + ((n + 1 : ℕ) : ℚ) * F.eta) +
+    (n : ℚ) * P * F.eta + F.u * A + ((n + 1 : ℕ) : ℚ) * F.eta
+  -- the sum of the absolute values of the terms, and its bound `A`
+  set A' := ((b :: ts).map abs).sum
+  have hA' : A' ≤ A := by
+    have k1 := abs_sum_le_absSumUp (List.zipWith (· * ·) row Xs)
+    have k2 : |b| + absSumUp (List.zipWith (· * ·) row Xs) ≤ A := by
+      rw [← qabs_eq]; exact le_upQ _
+    simp only [A', List.map_cons, List.sum_cons]
+    linarith
+  have hA0 : 0 ≤ A' := List.sum_nonneg (by simp)
+  have hT := pow_le_powUp hu hn
+  have hT1 : 1 ≤ (1 + F.u) ^ n := one_le_pow₀ (by linarith)
+  have hn0 : (0 : ℚ) ≤ n := Nat.cast_nonneg _
+  -- the conditions of `solve_row`
+  have ht : ∀ t ∈ b :: ts, |t| ≤ F.max := by
+    intro t htm
+    rcases List.mem_cons.mp htm with rfl | htm
+    · rw [← qabs_eq]; exact hbm
+    · obtain ⟨t', ht', hle⟩ := i2 t htm
+      have := List.all_eq_true.mp hall t' ht'
+      simp only [decide_eq_true_eq] at this
+      rw [qabs_eq] at this; linarith
+  have hmax : (1 + F.u) ^ ts.length * ((1 + F.u) * A' + (ts.length + 1 : ℕ) * F.eta +
+      ts.length * F.eta) ≤ F.max := by
+    rw [hts]
+    refine le_trans (mul_le_mul hT ?_ (by positivity) (by linarith)) hfit
+    have := mul_le_mul_of_nonneg_left hA' (by linarith : (0 : ℚ) ≤ 1 + F.u)
+    linarith
+  have hE : rsumErr F (ts.length + 1) A' ≤ E := by
+    rw [hts]
+    unfold rsumErr
+    simp only [Nat.add_sub_cancel]
+    have k1 : ((1 + F.u) ^ n - 1) * ((1 + F.u) * A' + ((n + 1 : ℕ) : ℚ) * F.eta) ≤
+        (P - 1) * ((1 + F.u) * A + ((n + 1 : ℕ) : ℚ) * F.eta) := by
+      have := mul_le_mul_of_nonneg_left hA' (by linarith : (0 : ℚ) ≤ 1 + F.u)
+      exact mul_le_mul (by linarith) (by linarith) (by positivity) (by linarith)
+    have k2 : (n : ℚ) * (1 + F.u) ^ n * F.eta ≤ (n : ℚ) * P * F.eta :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hT hn0) he
+    have k3 := mul_le_mul_of_nonneg_left hA' hu
+    simp only [E]
+    linarith
+  have hE0 : 0 ≤ rsumErr F (ts.length + 1) A' := rsumErr_nonneg hu he _ hA0
+  have hd0 : 0 < |d| := abs_pos.mpr hd
+  have hq' : (A' + rsumErr F (ts.length + 1) A') / |d| ≤ F.max := by
+    refine le_trans (div_le_div_of_nonneg_right
+      (show A' + rsumErr F (ts.length + 1) A' ≤ A + E by linarith) hd0.le) ?_
+    rw [← qabs_eq]; exact hq
+  have res := solve_row hu he hs hx hd ht hmax hq'
+  -- the residual `R`, then the bounds of `x`
+  set R := E + F.u * (A + E) + F.eta * qabs d
+  have hR : |b + ts.sum - d * x| ≤ R := by
+    have := mul_le_mul_of_nonneg_left (show A' + rsumErr F (ts.length + 1) A' ≤ A + E by
+      linarith) hu
+    simp only [R, qabs_eq]; linarith
+  have hsd : |s / d| ≤ (A + E) / |d| := by
+    rw [abs_div]
+    have e : |s - (b + ts.sum)| ≤ rsumErr F (ts.length + 1) A' := by
+      simpa [rsumErr, A'] using hs.err hu he ht (by simpa [A'] using hmax)
+    have hsum : |b + ts.sum| ≤ A' := by simpa [A'] using abs_sum_le (b :: ts)
+    have : |s| ≤ A' + rsumErr F (ts.length + 1) A' := by
+      have := abs_sub_abs_le_abs_sub s (b + ts.sum)
+      linarith
+    exact div_le_div_of_nonneg_right (by linarith) hd0.le
+  constructor
+  · -- `|x| ≤ (1 + u) |s / d| + eta`
+    have r := hx (le_trans hsd (by rw [← qabs_eq]; exact hq))
+    have : |x| ≤ (1 + F.u) * |s / d| + F.eta := by
+      have := abs_sub_abs_le_abs_sub x (s / d); linarith
+    have k := mul_le_mul_of_nonneg_left hsd (by linarith : (0 : ℚ) ≤ 1 + F.u)
+    refine le_trans ?_ (le_upQ _)
+    rw [qabs_eq, mul_div_assoc]; linarith
+  · -- `d (x − y) = −(b − Σ l x̂ − d x) − Σ l (x̂ − y)`
+    set y := (b - (List.zipWith (· * ·) row ys).sum) / d
+    have hy : d * y = b - (List.zipWith (· * ·) row ys).sum := by
+      simp only [y]; field_simp
+    have key : d * (x - y) = -(b + ts.sum - d * x) - ((List.zipWith (· * ·) row xs).sum -
+        (List.zipWith (· * ·) row ys).sum) := by
+      rw [mul_sub, hy, zipWith_neg_sum]; ring
+    have hdx : |d| * |x - y| ≤ R + ((List.zipWith (· * ·) row es).map abs).sum := by
+      rw [← abs_mul, key]
+      have := abs_sub (-(b + ts.sum - d * x)) ((List.zipWith (· * ·) row xs).sum -
+        (List.zipWith (· * ·) row ys).sum)
+      rw [abs_neg] at this
+      linarith
+    have k := abs_sum_le_absSumUp (List.zipWith (· * ·) row es)
+    refine le_trans ?_ (le_upQ _)
+    rw [le_div_iff₀ (by rw [qabs_eq]; exact hd0), qabs_eq, mul_comm]
+    linarith
+
+/-- **The checker's triangular solve**: if `triScan F rows = some ps`, the unknowns `xs`
+computed in `F` (any order of the sums, products rounded or fused) are within the bounds `ps`
+of the exact solution, each one. -/
+theorem triScan_spec {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) :
+    ∀ {rows : List (List ℚ × ℚ × ℚ)} {xs : List ℚ} {ps : List (ℚ × ℚ)},
+      TriSolve F rows xs → triScan F rows = some ps → TriBounds xs (triExact rows) ps
+  | [], [], ps, .nil, h => by
+    simp only [triScan, Option.some.injEq] at h
+    subst h
+    trivial
+  | (row, d, b) :: rows, x :: xs, ps, .cons hr hl hs hx, h => by
+    unfold triScan at h
+    obtain ⟨ps', hps', h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨q, hq, rfl⟩ := Option.map_eq_some_iff.mp h
+    have ih := triScan_spec hu he hr hps'
+    obtain ⟨h1, h2⟩ := triStep_spec hu he ih hl hs hx hq
+    exact ⟨h1, by simpa [triExact] using h2, ih⟩
+
+lemma le_foldl_max : ∀ (ps : List (ℚ × ℚ)) (m : ℚ),
+    m ≤ ps.foldl (fun m p => max m p.2) m ∧ ∀ p ∈ ps, p.2 ≤ ps.foldl (fun m p => max m p.2) m
+  | [], m => by simp
+  | p :: ps, m => by
+    obtain ⟨h1, h2⟩ := le_foldl_max ps (max m p.2)
+    refine ⟨le_trans (le_max_left _ _) h1, ?_⟩
+    intro q hq
+    rcases List.mem_cons.mp hq with rfl | hq
+    · exact le_trans (le_max_right _ _) h1
+    · exact h2 q hq
+
+lemma TriBounds.err_le {xs ys : List ℚ} {ps : List (ℚ × ℚ)} (h : TriBounds xs ys ps) {E : ℚ}
+    (hE : ∀ p ∈ ps, p.2 ≤ E) : ∀ z ∈ xs.zip ys, |z.1 - z.2| ≤ E := by
+  induction ps generalizing xs ys with
+  | nil => cases xs <;> cases ys <;> simp_all [TriBounds]
+  | cons p ps ih =>
+    cases xs with
+    | nil => simp [TriBounds] at h
+    | cons x xs =>
+      cases ys with
+      | nil => simp [TriBounds] at h
+      | cons y ys =>
+        obtain ⟨_, h2, h3⟩ := h
+        intro z hz
+        simp only [List.zip_cons_cons, List.mem_cons] at hz
+        rcases hz with rfl | hz
+        · exact h2.trans (hE p (by simp))
+        · exact ih h3 (fun q hq => hE q (by simp [hq])) z hz
+
+/-- **The checker's bound on a triangular solve**: if `triErrUp F rows = some E`, every
+unknown computed in `F` is within `E` of the exact one. -/
+theorem triErrUp_spec {F : Fmt} {rows : List (List ℚ × ℚ × ℚ)} {E : ℚ}
+    (h : triErrUp F rows = some E) {xs : List ℚ} (hx : TriSolve F rows xs) :
+    ∀ z ∈ xs.zip (triExact rows), |z.1 - z.2| ≤ E := by
+  unfold triErrUp at h
+  split_ifs at h with hc
+  obtain ⟨ps, hps, rfl⟩ := Option.map_eq_some_iff.mp h
+  exact (triScan_spec hc.1 hc.2 hx hps).err_le (le_foldl_max ps 0).2
+
 /-- **The model holds for IEEE rounding to nearest**: in the binary format of precision `p ≥ 1`
 and greatest exponent `emax`, rounding an exact result `x` to nearest, ties to even
 (`Englib.Float.Binary.roundRaw`, the rounding of IEEE 754 for finite results), satisfies

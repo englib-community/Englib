@@ -16,8 +16,8 @@ checker runs without it.
 
 ## Main statements
 
-* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`: every run of the algorithm in the
-  format is within the claimed bound of the exact result.
+* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`: every run of the
+  algorithm in the format is within the claimed bound of the exact result.
 -/
 
 @[expose] public section
@@ -52,5 +52,24 @@ theorem horner {as : List ℚ} {x : ℚ} (h : V.algo = .horner as x) {y : ℚ}
   have e := V.herr
   rw [h] at e
   exact (hornerErrUp_spec e hy).trans V.hle
+
+/-- **Forward substitution**: every solution of `L x = b` computed by forward substitution in
+the format (each row's sum in any order, products rounded or fused, then the division rounded)
+has every unknown within the claimed bound of the exact one (the exact forward substitution of
+the same rows, `triExact`). -/
+theorem lower {L : List (List ℚ)} {b : List ℚ} (h : V.algo = .lower L b) {xs : List ℚ}
+    (hx : TriSolve V.F (lowerRows L b) xs) :
+    ∀ z ∈ xs.zip (triExact (lowerRows L b)), |z.1 - z.2| ≤ V.bound := by
+  have e := V.herr
+  rw [h] at e
+  exact fun z hz => (triErrUp_spec e hx z hz).trans V.hle
+
+/-- **Back substitution**: the same for `U x = b`, `U` upper triangular. -/
+theorem upper {U : List (List ℚ)} {b : List ℚ} (h : V.algo = .upper U b) {xs : List ℚ}
+    (hx : TriSolve V.F (upperRows U b) xs) :
+    ∀ z ∈ xs.zip (triExact (upperRows U b)), |z.1 - z.2| ≤ V.bound := by
+  have e := V.herr
+  rw [h] at e
+  exact fun z hz => (triErrUp_spec e hx z hz).trans V.hle
 
 end Englib.Cert.VerifiedFloatErrorBound

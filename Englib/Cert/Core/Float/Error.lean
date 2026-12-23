@@ -23,8 +23,11 @@ result.
   "coefficients": [1, 1, 0.5, 0.16666666666666666], "x": 0.25, "bound": 1e-15 }
 ```
 
-The algorithms: `"sum"` (field `terms`: `Σ tᵢ`), `"dot"` (fields `a`, `b`: `Σ aᵢ bᵢ`) and
-`"horner"` (fields `coefficients`, from `a₀`, and `x`: `a₀ + x (a₁ + x (a₂ + …))`).
+The algorithms: `"sum"` (field `terms`: `Σ tᵢ`), `"dot"` (fields `a`, `b`: `Σ aᵢ bᵢ`),
+`"horner"` (fields `coefficients`, from `a₀`, and `x`: `a₀ + x (a₁ + x (a₂ + …))`), and
+`"lower"` and `"upper"` (fields `matrix`, square and triangular, rows top to bottom, and `rhs`:
+the solution of the triangular system by forward or back substitution; the bound is on every
+unknown).
 
 ## Main definitions
 
@@ -75,6 +78,10 @@ structure FloatErrorBoundLit where
   coefficients : Option (Array RatLit) := none
   /-- The point where the polynomial is evaluated (`"horner"`). -/
   x : Option RatLit := none
+  /-- The triangular matrix, rows top to bottom (`"lower"`, `"upper"`). -/
+  matrix : Option (Array (Array RatLit)) := none
+  /-- The right-hand side (`"lower"`, `"upper"`). -/
+  rhs : Option (Array RatLit) := none
   /-- The claimed bound `E` on the error (≥ the checker's bound). -/
   bound : RatLit
   deriving FromJson, ToJson, Repr
@@ -87,18 +94,26 @@ inductive FloatAlgo where
   | dot (a b : List Rat)
   /-- The polynomial of coefficients `as` (from `a₀`) at `x`, by Horner's rule. -/
   | horner (as : List Rat) (x : Rat)
+  /-- `L x = b` by forward substitution, `L` lower triangular (rows top to bottom). -/
+  | lower (L : List (List Rat)) (b : List Rat)
+  /-- `U x = b` by back substitution, `U` upper triangular (rows top to bottom). -/
+  | upper (U : List (List Rat)) (b : List Rat)
 
 /-- The checker's bound on the rounding error of the algorithm in `F`, if its conditions hold. -/
 def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
   | .sum ts => Float.sumErrUp F ts
   | .dot a b => Float.dotErrUp F a b
   | .horner as x => Float.hornerErrUp F x as
+  | .lower L b => Float.triErrUp F (Float.lowerRows L b)
+  | .upper U b => Float.triErrUp F (Float.upperRows U b)
 
 /-- The name of the algorithm. -/
 def FloatAlgo.name : FloatAlgo → String
   | .sum _ => "sum"
   | .dot _ _ => "dot product"
   | .horner _ _ => "evaluation by Horner's rule"
+  | .lower _ _ => "forward substitution"
+  | .upper _ _ => "back substitution"
 
 /-- A verified `float-error-bound` certificate. -/
 structure VerifiedFloatErrorBound where
@@ -123,6 +138,23 @@ def needVec (name : String) (v : Option (Array RatLit)) : Except String (List Ra
   checkVector name a a.size
   pure (a.toList.map RatLit.toRat)
 
+/-- The square triangular matrix (lower if `low`) and right-hand side of a raw certificate:
+the entries on the other side of the diagonal must be zero, and the diagonal nonzero. -/
+def FloatErrorBoundLit.triangle (c : FloatErrorBoundLit) (low : Bool) :
+    Except String (List (List Rat) × List Rat) := do
+  let some m := c.matrix | throw "matrix: required by the algorithm"
+  let b ← needVec "rhs" c.rhs
+  let n := m.size
+  checkMatrix "matrix" m n n
+  unless b.length = n do throw s!"rhs: {b.length} entries, the matrix has {n} rows"
+  let side := if low then "above" else "below"
+  for i in [0:n] do
+    unless entry m i i != 0 do throw s!"matrix[{i}][{i}]: the diagonal must not be zero"
+    for j in [0:n] do
+      if (if low then i < j else j < i) && entry m i j != 0 then
+        throw s!"matrix[{i}][{j}]: must be zero {side} the diagonal of a triangular matrix"
+  pure ((List.range n).map fun i => (List.range n).map fun j => entry m i j, b)
+
 /-- The algorithm of a raw certificate, with its inputs. -/
 def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo := do
   match c.algorithm with
@@ -137,7 +169,14 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
     let some x := c.x | throw "x: required by the algorithm"
     checkVector "x" #[x] 1
     pure (.horner (← needVec "coefficients" c.coefficients) x.toRat)
-  | s => throw s!"algorithm: expected \"sum\", \"dot\" or \"horner\", got \"{s}\""
+  | "lower" => do
+    let (L, b) ← c.triangle true
+    pure (.lower L b)
+  | "upper" => do
+    let (U, b) ← c.triangle false
+    pure (.upper U b)
+  | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\" or \"upper\", \
+      got \"{s}\""
 
 /-- Validate a raw `float-error-bound` certificate. -/
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do

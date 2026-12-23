@@ -27,7 +27,9 @@
       "enum": [
         "sum",
         "dot",
-        "horner"
+        "horner",
+        "lower",
+        "upper"
       ],
       "description": "the algorithm whose rounding error is bounded"
     },
@@ -62,6 +64,23 @@
     "x": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "the point where the polynomial is evaluated (algorithm horner)"
+    },
+    "matrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "the square triangular matrix, rows top to bottom (algorithms lower, upper)"
+    },
+    "rhs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the right-hand side, one entry per row (algorithms lower, upper)"
     },
     "bound": {
       "$ref": "common.schema.json#/$defs/rat",
@@ -110,6 +129,36 @@
         "required": [
           "coefficients",
           "x"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "lower"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "matrix",
+          "rhs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "upper"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "matrix",
+          "rhs"
         ]
       }
     }

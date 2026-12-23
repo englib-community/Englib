@@ -79,6 +79,55 @@ def hornerErrUp (F : Fmt) (x : Rat) (as : List Rat) : Option Rat :=
     (hornerScan F x as).map fun p => (powUp F (2 * (as.length - 1)) - 1) * p.1 + p.2
   else none
 
+/-- One row of a triangular solve, `x = fl(fl(b − Σ lⱼ xⱼ) / d)`, given bounds `(Xⱼ, eⱼ)` on
+the unknowns already computed (`|x̂ⱼ| ≤ Xⱼ`, `|x̂ⱼ − xⱼ| ≤ eⱼ`, newest first, aligned with
+`row`): the bounds `(X, e)` of the new unknown, or `none` if a condition fails. With
+`A ≥ |b| + Σ |lⱼ| Xⱼ`, `n` the number of products and `P ≥ (1 + u)^n`, the residual of the
+row is at most `R = E + u (A + E) + eta |d|` (`E` the bound of the sum), so
+`|x̂ − x| ≤ (R + Σ |lⱼ| eⱼ) / |d|`. -/
+def triStep (F : Fmt) (row : List Rat) (d b : Rat) (ps : List (Rat × Rat)) :
+    Option (Rat × Rat) :=
+  let Xs := ps.map Prod.fst
+  let es := ps.map Prod.snd
+  let n := row.length
+  let A := upQ (qabs b + absSumUp (List.zipWith (· * ·) row Xs))
+  let P := powUp F n
+  let E := (P - 1) * ((1 + F.u) * A + ((n + 1 : Nat) : Rat) * F.eta) +
+    (n : Rat) * P * F.eta + F.u * A + ((n + 1 : Nat) : Rat) * F.eta
+  let R := E + F.u * (A + E) + F.eta * qabs d
+  if row.length = ps.length ∧ d ≠ 0 ∧ (n : Rat) * F.u < 1 ∧ qabs b ≤ F.max ∧
+      (List.zipWith (· * ·) row Xs).all (fun t => decide (qabs t ≤ F.max)) = true ∧
+      P * ((1 + F.u) * A + ((n + 1 : Nat) : Rat) * F.eta + (n : Rat) * F.eta) ≤ F.max ∧
+      (A + E) / qabs d ≤ F.max then
+    some (upQ ((1 + F.u) * (A + E) / qabs d + F.eta),
+      upQ ((R + absSumUp (List.zipWith (· * ·) row es)) / qabs d))
+  else none
+
+/-- A triangular solve, row by row, the last row solved first in the list (each row: the
+coefficients of the unknowns already computed, newest first, the diagonal and the right-hand
+side): the bounds `(X, e)` of every unknown, newest first, or `none`. -/
+def triScan (F : Fmt) : List (List Rat × Rat × Rat) → Option (List (Rat × Rat))
+  | [] => some []
+  | (row, d, b) :: rows => (triScan F rows).bind fun ps => (triStep F row d b ps).map (· :: ps)
+
+/-- A bound on the error of every unknown of a triangular solve (`triScan`), the largest `e`. -/
+def triErrUp (F : Fmt) (rows : List (List Rat × Rat × Rat)) : Option Rat :=
+  if 0 ≤ F.u ∧ 0 ≤ F.eta then
+    (triScan F rows).map fun ps => ps.foldl (fun m p => max m p.2) 0
+  else none
+
+/-- The rows of forward substitution for the lower triangular matrix `L` (rows top to bottom)
+and the right-hand side `b`, in the form of `triScan`: the last row first, each row's
+coefficients newest first. -/
+def lowerRows (L : List (List Rat)) (b : List Rat) : List (List Rat × Rat × Rat) :=
+  ((List.zip L b).zipIdx.map fun ((r, bi), i) => ((r.take i).reverse, r.getD i 0, bi)).reverse
+
+/-- The rows of back substitution for the upper triangular matrix `U` (rows top to bottom) and
+the right-hand side `b`, in the form of `triScan`: the first row last solved, so first in the
+list, each row's coefficients newest first (from the diagonal outwards). -/
+def upperRows (U : List (List Rat)) (b : List Rat) : List (List Rat × Rat × Rat) :=
+  (List.zip U b).zipIdx.map fun ((r, bi), i) => (r.drop (i + 1), r.getD i 0, bi)
+
 end Float
 
 end Englib
