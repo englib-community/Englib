@@ -6,6 +6,7 @@ The bound is computed exactly as the checker computes it (``Englib.Float.sumErrU
 
 from __future__ import annotations
 
+import math
 from fractions import Fraction
 
 from ._common import fraction_text
@@ -247,6 +248,101 @@ def _lu_err(fmt, matrix, rhs, ldlt=False):
     return max([Fraction(0)] + [st[i][1] for i in X])
 
 
+def _log2(n):
+    return n.bit_length() - 1 if n > 0 else 0
+
+
+def _sqrt_near(a):
+    """``sqrtNear``: ``(z, δ)``, ``z ≤ √a < z + δ`` with about 64 significant bits."""
+    a = Fraction(a)
+    k = max(0, 64 + _log2(a.denominator) // 2 - _log2(abs(a.numerator)) // 2)
+    s = 2 ** k
+    return Fraction(math.isqrt(max(0, math.floor(a * s * s))), s), Fraction(1, s)
+
+
+def _root_step(fmt, st, p):
+    """``rootStep``."""
+    u, eta, mx = _fmt(fmt)
+    v, e = st[p] if p < len(st) else (Fraction(0), Fraction(0))
+    z, d = _sqrt_near(v)
+    z2 = _sqrt_near(v - e)[0]
+    w, o = _sqrt_near(v + e)
+    S = w + o
+    if (0 < z and 0 <= d and z * z <= v and v <= (z + d) * (z + d) and 0 < v - e
+            and 0 <= z2 and z2 * z2 <= v - e and v + e <= S * S and 0 <= S and S <= mx):
+        return z, _up(u * S + eta + e / (z + z2) + d)
+    return None
+
+
+def _chol_program(n):
+    """``cholProgram``: the steps (``(b, terms, d)`` or ``("root", p)``) and the places of
+    the unknowns."""
+    one = n * n + n
+    nxt = one + 1
+    L = [[0] * n for _ in range(n)]
+    steps = []
+    for i in range(n):
+        for j in range(i):
+            steps.append((i * n + j, [(L[i][m], L[j][m]) for m in range(j)], L[j][j]))
+            L[i][j] = nxt
+            nxt += 1
+        steps.append((i * n + i, [(L[i][m], L[i][m]) for m in range(i)], one))
+        steps.append(("root", nxt))
+        L[i][i] = nxt + 1
+        nxt += 2
+    Y = [0] * n
+    for i in range(n):
+        steps.append((n * n + i, [(L[i][j], Y[j]) for j in range(i)], L[i][i]))
+        Y[i] = nxt
+        nxt += 1
+    X = [0] * n
+    for k in range(n):
+        i = n - 1 - k
+        steps.append((Y[i], [(L[i + 1 + t][i], X[i + 1 + t]) for t in range(n - 1 - i)],
+                      L[i][i]))
+        X[i] = nxt
+        nxt += 1
+    return steps, X
+
+
+def _exact_solve(matrix, rhs):
+    """``exactSolve``: the LU program in exact fractions (a zero divisor gives 0, as in Lean)."""
+    h = [v for r in matrix for v in r] + list(rhs) + [Fraction(1)]
+    g = lambda i: h[i] if i < len(h) else Fraction(0)  # noqa: E731
+    steps, X = _lu_program(len(rhs))
+    for b, terms, d in steps:
+        num = g(b) - sum((g(i) * g(j) for i, j in terms), Fraction(0))
+        h.append(num / g(d) if g(d) != 0 else Fraction(0))
+    return [g(i) for i in X]
+
+
+def _chol_err(fmt, matrix, rhs):
+    """``cholErrUp`` (the bound)."""
+    n = len(rhs)
+    if len(matrix) != n or any(len(r) != n for r in matrix):
+        return None
+    if any(matrix[i][j] != matrix[j][i] for i in range(n) for j in range(i)):
+        return None
+    xs = _exact_solve(matrix, rhs)
+    if any(sum((a * x for a, x in zip(r, xs)), Fraction(0)) != bi for r, bi in zip(matrix, rhs)):
+        return None
+    st = [(v, Fraction(0)) for r in matrix for v in r] + [(v, Fraction(0)) for v in rhs]
+    st.append((Fraction(1), Fraction(0)))
+    steps, X = _chol_program(n)
+    for step in steps:
+        if step[0] == "root":
+            q = _root_step(fmt, st, step[1])
+        else:
+            q = _slp_step(fmt, st, *step)
+            if q is not None:
+                r = _up(q[0])
+                q = (r, _up(q[1] + (r - q[0])))
+        if q is None:
+            return None
+        st.append(q)
+    return max([Fraction(0)] + [_up(st[i][1] + abs(st[i][0] - x)) for i, x in zip(X, xs)])
+
+
 def _dot_delta(u, eta, n, S):
     p = _pow_up(u, n - 1)
     return (p - 1) * ((1 + u) * S + n * eta) + (n - 1) * p * eta + u * S + n * eta
@@ -439,7 +535,8 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
     significant digits. For ``"lower"`` and ``"upper"`` (``matrix``, ``rhs``): the bound on
     every unknown of the triangular solve; for ``"lu"`` (``matrix``, ``rhs``), of the solution
     by LU factorization without pivoting (rows in the order of the pivots); for ``"ldlt"``,
-    ``matrix`` symmetric, by ``L D Lᵀ`` factorization. For ``"recurrence"`` (``matrix`` A,
+    ``matrix`` symmetric, by ``L D Lᵀ`` factorization; for ``"cholesky"``, ``matrix`` symmetric
+    positive definite, by Cholesky's method ``L Lᵀ`` (against the exact solution). For ``"recurrence"`` (``matrix`` A,
     ``input_matrix`` B, ``initial``, ``input_bound``, ``steps``): the bound on every state up
     to ``steps``, or, without ``steps``, an error bound that one step keeps with
     ``state_bound`` (found by ``recurrence_bounds`` if not given); with ``contraction_steps``
@@ -456,6 +553,8 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
         e = _horner_err(fmt, fr(coefficients), Fraction(x))
     elif algorithm in ("lower", "upper"):
         e = _tri_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "lower")
+    elif algorithm == "cholesky":
+        e = _chol_err(fmt, [fr(r) for r in matrix], fr(rhs))
     elif algorithm in ("lu", "ldlt"):
         e = _lu_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "ldlt")
     elif algorithm == "recurrence" and contraction_steps is not None:
@@ -480,7 +579,7 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
                 e = _rec_error_for(fmt, *args, Fraction(state_bound))
     else:
         raise ValueError(
-            'algorithm must be "sum", "dot", "horner", "lower", "upper", "lu", "ldlt" or '
+            'algorithm must be "sum", "dot", "horner", "lower", "upper", "lu", "ldlt", "cholesky" or '
             '"recurrence"')
     return e if e is None or digits is None else _round_up(e, digits)
 
@@ -518,7 +617,7 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
         c["terms"] = txt(terms)
     elif algorithm == "dot":
         c["a"], c["b"] = txt(a), txt(b)
-    elif algorithm in ("lower", "upper", "lu", "ldlt"):
+    elif algorithm in ("lower", "upper", "lu", "ldlt", "cholesky"):
         c["matrix"], c["rhs"] = [txt(r) for r in matrix], txt(rhs)
     elif algorithm == "recurrence":
         c["matrix"], c["inputMatrix"] = [txt(r) for r in matrix], [txt(r) for r in input_matrix]

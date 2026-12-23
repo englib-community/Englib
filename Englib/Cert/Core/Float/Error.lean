@@ -8,6 +8,7 @@ module
 public import Englib.Cert.Basic
 public import Englib.Core.Float.Error.Defs
 public import Englib.Core.Float.Loop.Defs
+public import Englib.Core.Float.Cholesky.Defs
 
 /-!
 # Floating-point error bound certificates (JSON)
@@ -30,7 +31,8 @@ The algorithms: `"sum"` (field `terms`: `Σ tᵢ`), `"dot"` (fields `a`, `b`: `�
 the solution of the triangular system by forward or back substitution; the bound is on every
 unknown), and `"lu"` (fields `matrix`, square, and `rhs`: the solution of `A x = b` by LU
 factorization without pivoting, then forward and back substitution), and `"ldlt"` (the same, `A`
-symmetric, by `A = L D Lᵀ`). `"recurrence"` (fields `matrix` `A`, `inputMatrix` `B`, `initial`
+symmetric, by `A = L D Lᵀ`), and `"cholesky"` (the same, `A` symmetric positive definite, by
+`A = L Lᵀ` with square roots). `"recurrence"` (fields `matrix` `A`, `inputMatrix` `B`, `initial`
 `x₀`, `inputBound` `U`, and `steps` or `stateBound`): every state of `x_{t+1} = A x_t + B u_t`,
 for any inputs with `|uⱼ| ≤ U`, up to `steps` steps or at every step; with `contractionSteps` `N`
 as well, the loop needs to contract only over `N` steps (`|A^N|`), not in one.
@@ -45,8 +47,8 @@ as well, the loop needs to contract only over `N` steps (`|A^N|`), not in one.
 In `Englib.Cert.Core.Float.Error.Meaning`:
 
 * `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
-  `.recurrence`, `.loop`: **every run of the algorithm in the format is within the bound of the
-  exact result.**
+  `.cholesky`, `.recurrence`, `.loop`: **every run of the algorithm in the format is within the
+  bound of the exact result.**
 
 ## Implementation notes
 
@@ -123,6 +125,8 @@ inductive FloatAlgo where
   | lu (A : List (List Rat)) (b : List Rat)
   /-- `A x = b`, `A` symmetric, by `L D Lᵀ` factorization (no pivoting) and substitution. -/
   | ldlt (A : List (List Rat)) (b : List Rat)
+  /-- `A x = b`, `A` symmetric positive definite, by Cholesky's method `L Lᵀ` and substitution. -/
+  | cholesky (A : List (List Rat)) (b : List Rat)
   /-- `x_{t+1} = A x_t + B u_t` from `x₀` with `|u| ≤ U`, over `steps` steps or for ever (then
   with a state bound `X` and the claimed error bound `E`). -/
   | recurrence (A B : List (List Rat)) (x0 : List Rat) (U : Rat) (steps : Option Nat)
@@ -142,6 +146,7 @@ def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
       if Float.luSolves A b r.1 then some r.2 else none
   | .ldlt A b => (Float.ldltErrUp F A b).bind fun r =>
       if Float.luSolves A b r.1 then some r.2 else none
+  | .cholesky A b => (Float.cholErrUp F A b).map (·.2)
   | .recurrence A B x0 U steps X E => Float.recErrUp F A B x0 U steps X E
   | .loop A B x0 U X N => Float.loopErrUp F A B x0 U X N
 
@@ -154,6 +159,7 @@ def FloatAlgo.name : FloatAlgo → String
   | .upper _ _ => "back substitution"
   | .lu _ _ => "solution by LU factorization"
   | .ldlt _ _ => "solution by L D Lᵀ factorization"
+  | .cholesky _ _ => "solution by Cholesky's method"
   | .recurrence _ _ _ _ (some k) _ _ => s!"recurrence over {k} steps"
   | .recurrence _ _ _ _ none _ _ => "recurrence at every step"
   | .loop _ _ _ _ _ N => s!"recurrence at every step, contracting over {N} steps"
@@ -161,6 +167,8 @@ def FloatAlgo.name : FloatAlgo → String
 /-- The extra reason a factorization may get no bound. -/
 def FloatAlgo.pivotNote : FloatAlgo → String
   | .lu _ _ | .ldlt _ _ => "; or a pivot may be zero or too near zero"
+  | .cholesky _ _ =>
+    "; or a computed pivot may not be positive (A may not be positive definite) or too near zero"
   | .recurrence _ _ _ _ none _ _ =>
     "; or one step may not keep the state within stateBound and the error within the bound"
   | .loop _ _ _ _ _ _ =>
@@ -249,6 +257,9 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
   | "ldlt" => do
     let (A, b) ← c.square true
     pure (.ldlt A b)
+  | "cholesky" => do
+    let (A, b) ← c.square true
+    pure (.cholesky A b)
   | "recurrence" => do
     let some m := c.matrix | throw "matrix: required by the algorithm"
     let some mb := c.inputMatrix | throw "inputMatrix: required by the algorithm"
@@ -274,7 +285,7 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
       pure (.loop (rows m n) (rows mb k) x0 U.toRat X N)
     | none => pure (.recurrence (rows m n) (rows mb k) x0 U.toRat c.steps X c.bound.toRat)
   | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\", \"upper\", \
-      \"lu\", \"ldlt\" or \"recurrence\", got \"{s}\""
+      \"lu\", \"ldlt\", \"cholesky\" or \"recurrence\", got \"{s}\""
 
 /-- Validate a raw `float-error-bound` certificate. -/
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do

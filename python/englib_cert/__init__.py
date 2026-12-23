@@ -4,9 +4,9 @@ Standard library only (exact arithmetic with ``fractions.Fraction``). The produc
 certificate kind of the Lean checker (see ``docs/certificate-format.md`` in the Englib
 repository); each producer's docstring says what it needs and returns:
 
-=====================================  ==================================================================
+=====================================  =======================================================================
 kind                                   producers
-=====================================  ==================================================================
+=====================================  =======================================================================
 ``ac-grid``                            ``ac_grid_certificate``
 ``ac-power-flow``                      ``power_flow_certificate``
 ``activation-times``                   ``activation_times_certificate``
@@ -353,7 +353,7 @@ kind                                   producers
 ``rocket-delta-v``                     ``rocket_delta_v_certificate``
 ``rocket-thrust``                      ``rocket_thrust_certificate``
 ``rollover-threshold``                 ``rollover_threshold_certificate``
-``root``                               ``relu_proof_certificate``, ``root_certificate``
+``root``                               ``float_error_bound``, ``relu_proof_certificate``, ``root_certificate``
 ``route``                              ``route_certificate``
 ``rtd-temperature``                    ``rtd_temperature_certificate``
 ``runoff``                             ``runoff_certificate``
@@ -447,7 +447,7 @@ kind                                   producers
 ``wood-shrinkage``                     ``wood_shrinkage_certificate``
 ``worker-dose``                        ``worker_dose_certificate``
 ``yield-balance``                      ``yield_balance_certificate``
-=====================================  ==================================================================
+=====================================  =======================================================================
 
 ``check(certs)`` runs the Lean checker on certificates and returns one ``CheckResult`` each.
 

@@ -2,7 +2,7 @@
 
 | `kind` | Claim |
 |---|---|
-| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve, a solve by LU or L D Lᵀ factorization, or a linear recurrence (a loop, a filter, a feedback loop) on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
+| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve, a solve by LU or L D Lᵀ factorization or by Cholesky's method, or a linear recurrence (a loop, a filter, a feedback loop) on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
 
 A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"binary32"` or
 `"binary64"`), an `algorithm` with its inputs, and a `bound`:
@@ -16,6 +16,7 @@ A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"bina
 | `"upper"` | `matrix` (square, upper triangular), `rhs` | each unknown of `U x = b` |
 | `"lu"` | `matrix` (square), `rhs` | each unknown of `A x = b` |
 | `"ldlt"` | `matrix` (square, symmetric), `rhs` | each unknown of `A x = b` |
+| `"cholesky"` | `matrix` (square, symmetric positive definite), `rhs` | each unknown of `A x = b` |
 | `"recurrence"` | `matrix` `A`, `inputMatrix` `B`, `initial` `x₀`, `inputBound` `U`, `steps` or `stateBound`, and `contractionSteps` | each state of `x_{t+1} = A x_t + B u_t` |
 
 For `"lower"` and `"upper"` the bound holds for every unknown, solved by forward or back
@@ -34,8 +35,16 @@ pivoting), then solves `L y = b` and `U x = y`; every step is `fl(fl(b − Σ l 
 order of the sum. With partial pivoting, give the rows of `A` and `b` in the order of the pivots
 the program chose. For `"ldlt"` the program factors `A = L D Lᵀ` (no pivoting; each `lₖₘ dₘ`
 computed once), then solves `L y = b`, `D z = y` and `Lᵀ x = z`; it serves symmetric systems,
-positive definite or not, and is the form of Cholesky's method without square roots (the exact
-factors of Cholesky's method are not fractions, so that method is not covered yet). The checker
+positive definite or not, and is the form of Cholesky's method without square roots. For
+`"cholesky"` the program factors `A = L Lᵀ` (Cholesky's method, row by row, no pivoting: each
+`lᵢⱼ = fl(fl(aᵢⱼ − Σ lᵢₘ lⱼₘ) / lⱼⱼ)` and `lᵢᵢ = fl(√fl(aᵢᵢ − Σ lᵢₘ²))`, the square root
+correctly rounded), then solves `L y = b` and `Lᵀ x = y`. Its exact factors are not fractions:
+the checker follows a reference computation in fractions instead, each value and each square
+root rounded to about 64 bits, with a bound on the distance from every computed value to its
+reference (`Float.cRun`); it requires every computed `sᵢ = fl(aᵢᵢ − Σ lᵢₘ²)` to be positive
+(so a matrix that is not positive definite, or too nearly singular, is refused), and adds the
+distance from the reference solution to the exact solution of `A x = b`, which it computes and
+checks. The checker
 follows the program step by step with the exact value of every entry and a bound on its error
 (`Float.slpRun`), refuses a pivot that may be zero or too near zero, and checks that the exact
 values solve `A x = b`. Its work grows like `n³` times the length of the exact fractions, which
@@ -61,16 +70,17 @@ coefficients taken as given.
 
 **What it proves**: the checker evaluates the a priori bound on the rounding error of the algorithm
 on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, `luErrUp`, `ldltErrUp`,
-`recErrUp`, `loopErrUp`, rounded up at each step) and requires it to be at most the claimed bound.
-The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
-`Float.triScan_spec`, `Float.slpRun_spec`, `Float.recErrUp_spec`, `Float.loopErrUp_spec`), on the
-model of rounding that is proved for rounding to nearest in the binary formats
-(`Float.rounds_roundRaw`): every run of the algorithm in the format is within the claimed bound of
-the exact result (`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`,
-`.ldlt`, `.recurrence`). That holds for every order and grouping of the sums, each product rounded
-or fused (a fused multiply-add), and results among the subnormal numbers; the checker also requires
-that no intermediate result can overflow. It does not run the algorithm, and needs no computed
-result. The Python producer computes the same bound (`float_error_bound`).
+`cholErrUp`, `recErrUp`, `loopErrUp`, rounded up at each step) and requires it to be at most the
+claimed bound. The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
+`Float.triScan_spec`, `Float.slpRun_spec`, `Float.cRun_spec`, `Float.recErrUp_spec`,
+`Float.loopErrUp_spec`), on the model of rounding that is proved for rounding to nearest in the
+binary formats (`Float.rounds_roundRaw`): every run of the algorithm in the format is within the
+claimed bound of the exact result (`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`,
+`.upper`, `.lu`, `.ldlt`, `.cholesky`, `.recurrence`, `.loop`). That holds for every order and
+grouping of the sums, each product rounded or fused (a fused multiply-add), and results among the
+subnormal numbers; the checker also requires that no intermediate result can overflow. It does not
+run the algorithm, and needs no computed result. The Python producer computes the same bound
+(`float_error_bound`).
 
 **What it does not prove**: that the program rounds every operation to nearest in that format
 (flushing subnormal numbers to zero, a wider intermediate format such as the x87 registers,

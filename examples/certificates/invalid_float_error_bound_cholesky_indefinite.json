@@ -1,0 +1,20 @@
+{
+ "kind": "float-error-bound",
+ "format": "binary64",
+ "algorithm": "cholesky",
+ "matrix": [
+  [
+   "1",
+   "2"
+  ],
+  [
+   "2",
+   "1"
+  ]
+ ],
+ "rhs": [
+  "1",
+  "1"
+ ],
+ "bound": 2.94e-13
+}

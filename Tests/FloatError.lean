@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 import Englib.Core.Float.Error
 import Englib.Core.Accumulation.Defs
 import Englib.Core.Float.Loop.Defs
+import Englib.Core.Float.Cholesky.Defs
 
 /-!
 # Tests: rounding errors of Horner's rule and of sums
@@ -157,6 +158,27 @@ def S3 : List (List ℚ) := [[4, 2, 1], [2, 5, 3], [1, 3, 6]]
 #guard (ldltErrUp Fmt.binary64 S3 b3).all fun (xs, e) =>
   maxDiff ((ldltProgram 3).2.toList.map fun i =>
     (slpFl (S3.flatten ++ b3 ++ [1, 0, -1]).toArray (ldltProgram 3).1).getD i 0) xs ≤ e
+
+-- Cholesky's method `L Lᵀ`, with square roots (`Englib.Core.Float.Cholesky`)
+#guard (cholErrUp Fmt.binary64 S3 b3).map (·.1) = some [6 / 67, 7 / 67, 29 / 67]
+#guard dec40 ((cholErrUp Fmt.binary64 [[4, 2], [2, 3]] [1, 1]).map (·.2)) =
+  some 11938128395011665767204739
+-- not positive definite: refused
+#guard cholErrUp Fmt.binary64 [[1, 2], [2, 1]] [1, 1] = none
+-- a run in binary64 where every square root is exact: `[[4, 2], [2, 5]] = L Lᵀ`, `L = [[2, 0],
+-- [1, 2]]`, `b = (1, 1/10)`
+/-- The run: `l₁₁ = √4`, `l₂₁ = 2 / l₁₁`, `l₂₂ = √(5 − l₂₁²)`, then the two substitutions. -/
+def cholRun : List ℚ :=
+  let l11 : ℚ := 2
+  let l21 := fl (2 / l11)
+  let l22 : ℚ := 2
+  let y1 := fl (1 / l11)
+  let y2 := fl (fl (fl (1 / 10) - fl (l21 * y1)) / l22)
+  let x2 := fl (y2 / l22)
+  let x1 := fl (fl (y1 - fl (l21 * x2)) / l11)
+  [x1, x2]
+#guard (cholErrUp Fmt.binary64 [[4, 2], [2, 5]] [1, 1 / 10]).all fun (xs, e) =>
+  0 < maxDiff cholRun xs ∧ maxDiff cholRun xs ≤ e
 
 -- error accumulated over the steps of a loop: `x' = 0.9 x + 0.1 u`, `|u| ≤ 1`
 /-- A run of `x' = a x + b u` in `binary64` from `0`, inputs `us`: the states. -/

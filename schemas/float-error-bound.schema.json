@@ -32,6 +32,7 @@
         "upper",
         "lu",
         "ldlt",
+        "cholesky",
         "recurrence"
       ],
       "description": "the algorithm whose rounding error is bounded"
@@ -220,6 +221,21 @@
         "properties": {
           "algorithm": {
             "const": "ldlt"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "matrix",
+          "rhs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "cholesky"
           }
         }
       },

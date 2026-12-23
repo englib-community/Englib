@@ -8,6 +8,7 @@ module
 public import Englib.Cert.Core.Float.Error
 public import Englib.Core.Float.Error
 public import Englib.Core.Float.Loop
+public import Englib.Core.Float.Cholesky
 
 /-!
 # Floating-point error bound certificates: what a verified one means
@@ -18,8 +19,8 @@ checker runs without it.
 ## Main statements
 
 * `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
-  `.recurrence`, `.loop`: every run of the algorithm in the format is within the claimed bound
-  of the exact result.
+  `.cholesky`, `.recurrence`, `.loop`: every run of the algorithm in the format is within the
+  claimed bound of the exact result.
 -/
 
 @[expose] public section
@@ -108,6 +109,22 @@ theorem ldlt {A : List (List ℚ)} {b : List ℚ} (h : V.algo = .ldlt A b) {h' :
   have he : r.2 = V.err := Option.some.inj e
   exact ⟨r.1, luSolves_spec hs, fun z hz =>
     ((ldltErrUp_spec (E := r.2) hr' hr z hz).trans he.le).trans V.hle⟩
+
+/-- **Cholesky's method**: every solution of `A x = b`, `A` symmetric positive definite,
+computed in the format by Cholesky's method `A = L Lᵀ` (no pivoting, square roots correctly
+rounded) and the two substitutions, from the inputs as given, has every unknown within the
+claimed bound of an exact solution `xs` of `A x = b`. -/
+theorem cholesky {A : List (List ℚ)} {b : List ℚ} (h : V.algo = .cholesky A b) {h' : Array ℚ}
+    (hr : CRun V.F (A.flatten ++ b ++ [1]).toArray (cholProgram b.length).1 h') :
+    ∃ xs : List ℚ, (∀ rb ∈ A.zip b, (List.zipWith (· * ·) rb.1 xs).sum = rb.2) ∧
+      ∀ z ∈ ((cholProgram b.length).2.toList.map fun i => h'.getD i 0).zip xs,
+        |z.1 - z.2| ≤ V.bound := by
+  have e := V.herr
+  rw [h] at e
+  simp only [FloatAlgo.errUp] at e
+  obtain ⟨r, hr', he⟩ := Option.map_eq_some_iff.mp e
+  obtain ⟨h1, h2⟩ := cholErrUp_spec (x := r.1) (E := r.2) hr' hr
+  exact ⟨r.1, h1, fun z hz => ((h2 z hz).trans he.le).trans V.hle⟩
 
 /-- **Recurrences**: every run in the format of `x_{t+1} = A x_t + B u_t` from `x₀` (each
 component a dot product, products rounded or fused, in any order), with any inputs `|u_t| ≤ U`,

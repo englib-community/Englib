@@ -246,8 +246,9 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      and the residual of each step of a triangular solve done 2026-12-22:
      `Englib.Core.Float.Error`, the model shared with `relu-float-bounds`; whole triangular
      systems, LU and `L D Lᵀ` done 2026-12-23, forward error bounds against the exact solution,
-     through straight-line programs whose operands carry errors, `Float.slpRun_spec`; still to
-     do: Cholesky's method with its square roots, whose exact factors are not fractions);
+     through straight-line programs whose operands carry errors, `Float.slpRun_spec`; Cholesky's
+     method with its square roots, whose exact factors are not fractions, against a reference
+     in fractions, `Float.cholErrUp_spec`);
   3. kinds whose claim is about the float computation itself: the result a given algorithm
      computes in a given format, on the inputs of the certificate, is within a proved bound of
      the exact one, without recomputing it exactly. Each item cites the edition and clauses of
