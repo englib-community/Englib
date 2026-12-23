@@ -41,6 +41,36 @@ def rne (s : Rat) : Int :=
   else if 1 / 2 < r then f + 1
   else if f % 2 = 0 then f else f + 1
 
+/-- The rounding directions of IEEE 754-2019 (clause 4.3, to be reviewed): to nearest, ties to
+even (`roundTiesToEven`, the default), and the directed roundings toward `+∞`, `−∞` and `0`
+(`roundTowardPositive`, `roundTowardNegative`, `roundTowardZero`). -/
+inductive Dir where
+  /-- To nearest, ties to even. -/
+  | tiesToEven
+  /-- Toward `+∞` (up). -/
+  | towardPositive
+  /-- Toward `−∞` (down). -/
+  | towardNegative
+  /-- Toward `0` (truncation). -/
+  | towardZero
+  deriving Repr, Inhabited, DecidableEq
+
+/-- A fraction rounded to an integer in the direction `d` (up as `−⌊−s⌋`). -/
+def Dir.toInt : Dir → Rat → Int
+  | .tiesToEven, s => rne s
+  | .towardPositive, s => -(-s).floor
+  | .towardNegative, s => s.floor
+  | .towardZero, s => if s < 0 then -(-s).floor else s.floor
+
+/-- The direction of a name: `"tiesToEven"`, `"towardPositive"`, `"towardNegative"` or
+`"towardZero"`. -/
+def Dir.ofName : String → Option Dir
+  | "tiesToEven" => some .tiesToEven
+  | "towardPositive" => some .towardPositive
+  | "towardNegative" => some .towardNegative
+  | "towardZero" => some .towardZero
+  | _ => none
+
 /-- A binary floating-point format with finite numbers `m · 2^q`, `|m| < 2^p`, of precision `p`
 (bits of the significand, the leading one included) and greatest exponent `emax`; its least
 exponent is `emin = 1 − emax`. These are the parameters of the binary formats of IEEE 754-2019
@@ -84,6 +114,13 @@ rounded to an integer, times `2^q`, for `q = quantum x`. -/
 def roundRaw (B : Binary) (x : Rat) : Rat :=
   let q := B.quantum x
   (rne (x / pow2 q) : Rat) * pow2 q
+
+/-- `x` rounded in the direction `d`, with the exponent range unbounded above: `x / 2^q` rounded
+to an integer in the direction `d`, times `2^q`, for `q = quantum x`. For `.tiesToEven` it is
+`roundRaw`. -/
+def roundDirRaw (B : Binary) (d : Dir) (x : Rat) : Rat :=
+  let q := B.quantum x
+  (d.toInt (x / pow2 q) : Rat) * pow2 q
 
 /-- The largest finite number, `(2 − 2^(1 − p)) · 2^emax`. -/
 def maxFinite (B : Binary) : Rat := (2 - 2 / 2 ^ B.p) * 2 ^ B.emax
@@ -133,6 +170,18 @@ def Fmt.binary32 : Fmt := .binary 24 127
 
 /-- IEEE 754-2019 `binary64` (clause 3.6: precision 53, `emax` 1023), `double` in C. -/
 def Fmt.binary64 : Fmt := .binary 53 1023
+
+/-- The error model of a directed rounding (toward `+∞`, `−∞` or `0`) in a format whose
+rounding to nearest has the model `F`: twice the relative and the absolute errors, the same
+largest number (a directed rounding moves a number by less than one unit in the last place, to
+nearest by at most half of one; `Binary.roundDirRaw_err`). -/
+def Fmt.directed (F : Fmt) : Fmt := { F with u := 2 * F.u, eta := 2 * F.eta }
+
+/-- The error model of the rounding direction `d` in a format whose rounding to nearest has the
+model `F`. -/
+def Fmt.withDir (F : Fmt) : Dir → Fmt
+  | .tiesToEven => F
+  | _ => F.directed
 
 /-- The format of a name: `"binary16"`, `"binary32"` or `"binary64"`. -/
 def Fmt.ofName : String → Option Fmt

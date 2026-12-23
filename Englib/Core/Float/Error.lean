@@ -47,7 +47,8 @@ to nearest, this is proved, not assumed (`rounds_roundRaw`, from `Englib.Core.Fl
 * `Float.Horner.err`: **the error of Horner's rule** for a polynomial of degree `n`, at most
   `((1 + u)^(2n) − 1) Σ |aᵢ| |x|ⁱ + hornerEta`, with or without fused multiply-add.
 * `Float.pow_le_inv`: `(1 + u)^n ≤ 1 / (1 − n u)`, to bound the factors by fractions.
-* `Float.rounds_roundRaw`: the model holds for rounding to nearest in the binary formats.
+* `Float.rounds_roundRaw`: the model holds for rounding to nearest in the binary formats;
+  `Float.rounds_roundDirRaw`: for every rounding direction, with the model `Fmt.withDir`.
 
 ## Implementation notes
 
@@ -1676,6 +1677,24 @@ none overflows, is one of those `EvalF` describes. -/
 theorem rounds_roundRaw {p emax : ℕ} (hp : 1 ≤ p) (x : ℚ) :
     Rounds (Fmt.binary p emax) x ((Float.Binary.mk p emax).roundRaw x) := fun _ =>
   Float.Binary.roundRaw_err ⟨p, emax⟩ hp x
+
+/-- **Every rounding direction satisfies its model**: rounding in the direction `d` in the
+binary format of precision `p ≥ 1` and greatest exponent `emax` satisfies `Rounds` for the model
+`(Fmt.binary p emax).withDir d` (the same as rounding to nearest for `.tiesToEven`, twice its
+`u` and `eta` for the directed roundings). -/
+theorem rounds_roundDirRaw {p emax : ℕ} (hp : 1 ≤ p) (d : Dir) (x : ℚ) :
+    Rounds ((Fmt.binary p emax).withDir d) x ((Float.Binary.mk p emax).roundDirRaw d x) := by
+  have dir : ∀ d : Dir,
+      Rounds (Fmt.binary p emax).directed x ((Float.Binary.mk p emax).roundDirRaw d x) := by
+    intro d _
+    have := Float.Binary.roundDirRaw_err ⟨p, emax⟩ hp d x
+    simp only [Fmt.directed, Fmt.binary]
+    simpa [Float.Binary.u, Float.Binary.eta, mul_assoc] using this
+  cases d with
+  | tiesToEven => exact rounds_roundRaw hp x
+  | towardPositive => exact dir _
+  | towardNegative => exact dir _
+  | towardZero => exact dir _
 
 end Float
 

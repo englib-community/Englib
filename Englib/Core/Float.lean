@@ -29,14 +29,15 @@ finite results: the definitions follow its clauses 3.3 (the finite numbers of a 
 (the parameters of `binary16`, `binary32` and `binary64`) and 4.3.1 and 7.4 (rounding to nearest
 and overflow), and are tested against the results of a conforming implementation (Python's
 `float`), in `Tests/Float.lean`. They are to be reviewed against the text of the standard.
-Infinities, NaNs, signed zeros and the other rounding directions are not modelled.
+Infinities, NaNs and signed zeros are not modelled. The directed roundings (toward `+∞`, `−∞`
+and `0`) are defined the same way (`Binary.roundDirRaw`), with twice the error bound.
 
 ## Main definitions
 
 * `Binary`: a format; `Binary.binary16`, `binary32`, `binary64`.
 * `Float.rne`: rounding to the nearest integer, ties to even.
 * `Binary.roundRaw`, `Binary.round`: rounding to nearest in a format, without and with
-  overflow.
+  overflow; `Binary.roundDirRaw`: rounding in any direction `Dir`.
 * `Binary.u = 2^(−p)`, `Binary.eta = 2^(emin − p)`: the unit roundoff and half the spacing of
   the subnormal numbers.
 
@@ -47,6 +48,8 @@ Infinities, NaNs, signed zeros and the other rounding directions are not modelle
 * `Binary.roundRaw_err`: **the error model of rounding to nearest**,
   `|fl(x) − x| ≤ u |x| + eta`, proved from the definition (it is assumed, not proved, in most
   analyses of floating-point algorithms).
+* `Binary.roundDirRaw_err`: the error model of every rounding direction,
+  `|fl(x) − x| ≤ 2 u |x| + 2 eta`.
 * `Binary.isFloat_roundRaw`, `Binary.roundRaw_nearest`: the result of rounding is a number of
   the format, and no number of the format is closer.
 * `Binary.round_eq_some`: no overflow when `|x|` is at most the largest finite number.
@@ -179,13 +182,9 @@ theorem roundRaw_err_half (B : Binary) (x : ℚ) :
   have := rne_err (x / P)
   nlinarith
 
-/-- **The error model of rounding to nearest**: `|fl(x) − x| ≤ u |x| + eta`, for every
-fraction `x`, with the exponent range unbounded above (no overflow). For a normal result the
-relative error is at most `u = 2^(−p)`; among the subnormal numbers the absolute error is at
-most `eta`. -/
-theorem roundRaw_err (B : Binary) (hp : 1 ≤ B.p) (x : ℚ) :
-    |B.roundRaw x - x| ≤ B.u * |x| + B.eta := by
-  refine (roundRaw_err_half B x).trans ?_
+/-- Half the value of the last kept bit is at most `u |x| + eta`. -/
+theorem half_quantum_le (B : Binary) (hp : 1 ≤ B.p) (x : ℚ) :
+    pow2 (B.quantum x) / 2 ≤ B.u * |x| + B.eta := by
   rw [eta_eq B hp, pow2_eq]
   unfold u quantum
   have hq := zpow_pos (by norm_num : (0 : ℚ) < 2) B.qmin
@@ -199,6 +198,59 @@ theorem roundRaw_err (B : Binary) (hp : 1 ≤ B.p) (x : ℚ) :
     have hp2 : (0 : ℚ) < 1 / 2 ^ B.p := by positivity
     have : 2 ^ log2Q x * (1 / 2 ^ B.p) ≤ 1 / 2 ^ B.p * |x| := by nlinarith
     linarith
+
+/-- **The error model of rounding to nearest**: `|fl(x) − x| ≤ u |x| + eta`, for every
+fraction `x`, with the exponent range unbounded above (no overflow). For a normal result the
+relative error is at most `u = 2^(−p)`; among the subnormal numbers the absolute error is at
+most `eta`. -/
+theorem roundRaw_err (B : Binary) (hp : 1 ≤ B.p) (x : ℚ) :
+    |B.roundRaw x - x| ≤ B.u * |x| + B.eta :=
+  (roundRaw_err_half B x).trans (half_quantum_le B hp x)
+
+lemma rfloor_le (s : ℚ) : (Rat.floor s : ℚ) ≤ s := by
+  have := Int.floor_le s; exact this
+
+lemma lt_rfloor_add_one (s : ℚ) : s < (Rat.floor s : ℚ) + 1 := by
+  have := Int.lt_floor_add_one s; exact this
+
+/-- Rounding to an integer in any direction moves a number by at most `1`. -/
+theorem toInt_err (d : Dir) (s : ℚ) : |(d.toInt s : ℚ) - s| ≤ 1 := by
+  have h1 := rfloor_le s
+  have h2 := lt_rfloor_add_one s
+  have h3 := rfloor_le (-s)
+  have h4 := lt_rfloor_add_one (-s)
+  cases d with
+  | tiesToEven => exact (rne_err s).trans (by norm_num)
+  | towardPositive =>
+    simp only [Dir.toInt, Int.cast_neg]
+    rw [abs_le]; constructor <;> linarith
+  | towardNegative =>
+    simp only [Dir.toInt]
+    rw [abs_le]; constructor <;> linarith
+  | towardZero =>
+    simp only [Dir.toInt]
+    split_ifs
+    · rw [Int.cast_neg, abs_le]; constructor <;> linarith
+    · rw [abs_le]; constructor <;> linarith
+
+/-- **The error model of every rounding direction**: `|fl(x) − x| ≤ 2 u |x| + 2 eta`, with the
+exponent range unbounded above (no overflow): a directed rounding moves a number by less than
+the value of its last kept bit, twice the bound of rounding to nearest. -/
+theorem roundDirRaw_err (B : Binary) (hp : 1 ≤ B.p) (d : Dir) (x : ℚ) :
+    |B.roundDirRaw d x - x| ≤ 2 * B.u * |x| + 2 * B.eta := by
+  have h := half_quantum_le B hp x
+  unfold roundDirRaw
+  simp only
+  set P := pow2 (B.quantum x)
+  have hP : 0 < P := pow2_pos _
+  have : (d.toInt (x / P) : ℚ) * P - x = ((d.toInt (x / P) : ℚ) - x / P) * P := by
+    field_simp
+  rw [this, abs_mul, abs_of_pos hP]
+  have := toInt_err d (x / P)
+  nlinarith
+
+/-- Rounding to nearest is the direction `.tiesToEven`. -/
+theorem roundDirRaw_tiesToEven (B : Binary) : B.roundDirRaw .tiesToEven = B.roundRaw := rfl
 
 /-- `rne 0 = 0`. -/
 theorem rne_zero : rne 0 = 0 := by

@@ -238,8 +238,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      overflow, subnormals), with the error model proved from them instead of assumed (done
      2026-12-22: `Englib.Core.Float`, rounding to nearest as an exact function on fractions,
      proved to give the nearest number of the format, `|fl(x) − x| ≤ u|x| + η` and no overflow
-     below the largest finite number; `relu-float-bounds` now rests on it. Still to do: a review
-     of the definitions against the text of the standard, and the other rounding directions);
+     below the largest finite number; `relu-float-bounds` now rests on it; 2026-12-23: the
+     directed roundings toward `+∞`, `−∞` and `0`, with twice the error bound, `Float.Dir`,
+     `float-error-bound` field `rounding`. Still to do: a review of the definitions against the
+     text of the standard, by a reader with access to it);
   2. error bounds of the common algorithms, proved once: sums and dot products in any order,
      Horner's rule, triangular solves, LU and Cholesky factorizations (bounds on the backward
      error), with or without fused multiply-add (sums in any order, dot products, Horner's rule

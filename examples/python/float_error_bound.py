@@ -48,6 +48,9 @@ LU = float_error_bound_certificate("binary64", "lu", matrix=BAR, rhs=[1] * N)
 LDLT = float_error_bound_certificate("binary64", "ldlt", matrix=BAR, rhs=[1] * N)
 # The same symmetric positive definite system by Cholesky's method, with square roots.
 CHOL = float_error_bound_certificate("binary64", "cholesky", matrix=BAR, rhs=[1] * N)
+# The same sum with every addition truncated (rounding toward zero): twice the bound.
+TENTHS_RZ = float_error_bound_certificate("binary64", "sum", terms=TENTHS["terms"],
+                                          rounding="towardZero")
 # A low-pass filter x' = 0.9 x + 0.1 u in binary32, inputs within [-1, 1]: at every step.
 FILTER32 = float_error_bound_certificate("binary32", "recurrence", matrix=[["9/10"]],
                                          input_matrix=[["1/10"]], initial=[0], input_bound=1)
@@ -67,7 +70,7 @@ GOOD = {"float_error_bound": EXP5, "float_error_bound_p7": P7,
         "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS,
         "float_error_bound_lower": FILTER, "float_error_bound_upper": BACK,
         "float_error_bound_lu": LU, "float_error_bound_ldlt": LDLT,
-        "float_error_bound_cholesky": CHOL,
+        "float_error_bound_cholesky": CHOL, "float_error_bound_sum_toward_zero": TENTHS_RZ,
         "float_error_bound_filter": FILTER32, "float_error_bound_integrator": INTEGRATOR,
         "float_error_bound_oscillator": OSCILLATOR}
 BAD = {
@@ -87,6 +90,8 @@ BAD = {
     # L D Lᵀ needs a symmetric matrix
     "float_error_bound_ldlt_symmetric": {**LDLT, "matrix": [LDLT["matrix"][0][:1] + ["-1/2"]
                                          + LDLT["matrix"][0][2:]] + LDLT["matrix"][1:]},
+    # the bound of rounding to nearest does not hold for truncation
+    "float_error_bound_sum_toward_zero_tight": {**TENTHS, "rounding": "towardZero"},
     # symmetric but not positive definite: Cholesky's method has no real square root to take
     "float_error_bound_cholesky_indefinite": {**CHOL, "matrix": [["1", "2"], ["2", "1"]],
                                               "rhs": ["1", "1"]},

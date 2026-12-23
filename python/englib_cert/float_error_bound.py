@@ -18,10 +18,17 @@ __all__ = ["FORMATS", "float_error_bound", "float_error_bound_certificate", "loo
 FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023)}
 
 
+ROUNDINGS = ("tiesToEven", "towardPositive", "towardNegative", "towardZero")
+
+
 def _fmt(name):
+    """``Fmt``: ``(u, eta, max)``; ``name`` a format, or ``(format, rounding)`` (``withDir``: a
+    directed rounding doubles ``u`` and ``eta``)."""
+    name, rounding = name if isinstance(name, tuple) else (name, "tiesToEven")
     p, emax = FORMATS[name]
-    u = Fraction(1, 2 ** p)
-    eta = Fraction(1, 2 ** (p + emax - 1))
+    k = 1 if rounding == "tiesToEven" else 2
+    u = Fraction(k, 2 ** p)
+    eta = Fraction(k, 2 ** (p + emax - 1))
     mx = (2 - Fraction(2, 2 ** p)) * 2 ** emax
     return u, eta, mx
 
@@ -246,10 +253,6 @@ def _lu_err(fmt, matrix, rhs, ldlt=False):
     if any(sum(a * x for a, x in zip(r, xs)) != bi for r, bi in zip(matrix, rhs)):
         return None
     return max([Fraction(0)] + [st[i][1] for i in X])
-
-
-def _log2(n):
-    return n.bit_length() - 1 if n > 0 else 0
 
 
 def _sqrt_near(a):
@@ -529,7 +532,7 @@ def _round_up(x: Fraction, digits: int) -> Fraction:
 def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
                       coefficients=None, x=None, matrix=None, rhs=None, input_matrix=None,
                       initial=None, input_bound=None, steps=None, state_bound=None,
-                      contraction_steps=None, digits=None):
+                      contraction_steps=None, rounding=None, digits=None):
     """The checker's bound on the rounding error, as a ``Fraction`` (``None`` if a condition
     fails: overflow, no term, too many terms). With ``digits``, rounded up to that many
     significant digits. For ``"lower"`` and ``"upper"`` (``matrix``, ``rhs``): the bound on
@@ -541,9 +544,15 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
     to ``steps``, or, without ``steps``, an error bound that one step keeps with
     ``state_bound`` (found by ``recurrence_bounds`` if not given); with ``contraction_steps``
     ``N``, the bound at every step of a loop that contracts over ``N`` steps (``loop_bounds``
-    finds ``state_bound`` if not given)."""
+    finds ``state_bound`` if not given). With ``rounding`` (``"towardPositive"``,
+    ``"towardNegative"``, ``"towardZero"``; default ``"tiesToEven"``), every operation rounds in
+    that direction: the bound of a directed rounding uses twice ``u`` and ``eta``."""
     if fmt not in FORMATS:
         raise ValueError(f"format must be one of {sorted(FORMATS)}")
+    if rounding not in (None,) + ROUNDINGS:
+        raise ValueError(f"rounding must be one of {ROUNDINGS}")
+    if rounding not in (None, "tiesToEven"):
+        fmt = (fmt, rounding)
     fr = lambda v: [Fraction(t) for t in v]  # noqa: E731
     if algorithm == "sum":
         e = _sum_err(fmt, fr(terms))
@@ -588,17 +597,19 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
                                   coefficients=None, x=None, matrix=None, rhs=None,
                                   input_matrix=None, initial=None, input_bound=None,
                                   steps=None, state_bound=None, contraction_steps=None,
+                                  rounding=None,
                                   bound=None, digits=3) -> dict:
     """A ``float-error-bound`` certificate. The inputs are written exactly (give a float to get
     the double it holds). Without ``bound``, the checker's bound rounded up to ``digits``
     significant digits."""
+    key = fmt if rounding in (None, "tiesToEven") else (fmt, rounding)
     if algorithm == "recurrence" and contraction_steps is not None and state_bound is None:
-        found = loop_bounds(fmt, matrix, input_matrix, initial, input_bound, contraction_steps)
+        found = loop_bounds(key, matrix, input_matrix, initial, input_bound, contraction_steps)
         if found is None:
             raise ValueError("no state bound found: |A^N| may not contract")
         state_bound = _round_up(found[1], digits)
     elif algorithm == "recurrence" and steps is None and state_bound is None:
-        found = recurrence_bounds(fmt, matrix, input_matrix, initial, input_bound)
+        found = recurrence_bounds(key, matrix, input_matrix, initial, input_bound)
         if found is None:
             raise ValueError("no state bound found: the loop may not contract")
         state_bound = _round_up(found[0], digits)
@@ -608,11 +619,14 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
                                   input_matrix=input_matrix, initial=initial,
                                   input_bound=input_bound, steps=steps,
                                   state_bound=state_bound,
-                                  contraction_steps=contraction_steps, digits=digits)
+                                  contraction_steps=contraction_steps, rounding=rounding,
+                                  digits=digits)
         if bound is None:
             raise ValueError("no bound: an intermediate result may overflow, or too many terms")
     txt = lambda v: [fraction_text(Fraction(t)) for t in v]  # noqa: E731
     c = {"kind": "float-error-bound", "format": fmt, "algorithm": algorithm}
+    if rounding is not None:
+        c["rounding"] = rounding
     if algorithm == "sum":
         c["terms"] = txt(terms)
     elif algorithm == "dot":

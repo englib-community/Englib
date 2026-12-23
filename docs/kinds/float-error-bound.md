@@ -5,7 +5,9 @@
 | `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve, a solve by LU or L D Lᵀ factorization or by Cholesky's method, or a linear recurrence (a loop, a filter, a feedback loop) on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
 
 A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"binary32"` or
-`"binary64"`), an `algorithm` with its inputs, and a `bound`:
+`"binary64"`), optionally a `rounding` direction (`"tiesToEven"`, the default, `"towardPositive"`,
+`"towardNegative"` or `"towardZero"`: every operation rounds in that direction, and the bound uses
+twice `u` and `eta`), an `algorithm` with its inputs, and a `bound`:
 
 | `algorithm` | Inputs | Exact result |
 |---|---|---|
@@ -74,17 +76,17 @@ on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, `luErr
 claimed bound. The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
 `Float.triScan_spec`, `Float.slpRun_spec`, `Float.cRun_spec`, `Float.recErrUp_spec`,
 `Float.loopErrUp_spec`), on the model of rounding that is proved for rounding to nearest in the
-binary formats (`Float.rounds_roundRaw`): every run of the algorithm in the format is within the
-claimed bound of the exact result (`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`,
-`.upper`, `.lu`, `.ldlt`, `.cholesky`, `.recurrence`, `.loop`). That holds for every order and
-grouping of the sums, each product rounded or fused (a fused multiply-add), and results among the
-subnormal numbers; the checker also requires that no intermediate result can overflow. It does not
-run the algorithm, and needs no computed result. The Python producer computes the same bound
-(`float_error_bound`).
+binary formats (`Float.rounds_roundRaw`; for every direction, `Float.rounds_roundDirRaw`): every run
+of the algorithm in the format is within the claimed bound of the exact result
+(`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`, `.cholesky`,
+`.recurrence`, `.loop`). That holds for every order and grouping of the sums, each product rounded
+or fused (a fused multiply-add), and results among the subnormal numbers; the checker also requires
+that no intermediate result can overflow. It does not run the algorithm, and needs no computed
+result. The Python producer computes the same bound (`float_error_bound`).
 
-**What it does not prove**: that the program rounds every operation to nearest in that format
-(flushing subnormal numbers to zero, a wider intermediate format such as the x87 registers,
-other rounding directions and approximate operations are not covered), or that it runs this
+**What it does not prove**: that the program rounds every operation in that direction and format
+(flushing subnormal numbers to zero, a wider intermediate format such as the x87 registers, a
+mixture of directions and approximate operations are not covered), or that it runs this
 algorithm on these inputs. The inputs are taken exactly as given: when the program reads a
 decimal constant into a double, the certificate must give the double (the producer writes the
 exact value of each float it is given). The bound is a worst case; the actual error is

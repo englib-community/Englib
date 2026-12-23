@@ -87,3 +87,23 @@ def rounds64 (x : Rat) (r : Option Rat) : Bool := Binary.binary64.round x == r
   (some (-1745431822873581 * pow2 (-96)))
 #guard rounds64 (895437926612438 / 10000000000 * pow2 (-812))
   (some (6153402576637551 * pow2 (-848)))
+
+-- the directed roundings (`Binary.roundDirRaw`), against the neighbours of `0.1` in binary64
+-- (Python's `math.nextafter`)
+#guard Binary.binary64.roundDirRaw .towardZero (1 / 10) = 7205759403792793 / 72057594037927936
+#guard Binary.binary64.roundDirRaw .towardNegative (1 / 10) =
+  7205759403792793 / 72057594037927936
+#guard Binary.binary64.roundDirRaw .towardPositive (1 / 10) =
+  3602879701896397 / 36028797018963968
+#guard Binary.binary64.roundDirRaw .towardZero (-1 / 10) =
+  -7205759403792793 / 72057594037927936
+#guard Binary.binary64.roundDirRaw .towardNegative (-1 / 10) =
+  -3602879701896397 / 36028797018963968
+#guard Binary.binary64.roundDirRaw .tiesToEven (1 / 10) = Binary.binary64.roundRaw (1 / 10)
+-- below the smallest subnormal number `2^(−1074)`: up gives it, down and toward zero give `0`
+#guard Binary.binary64.roundDirRaw .towardPositive (pow2 (-1100)) = pow2 (-1074)
+#guard Binary.binary64.roundDirRaw .towardNegative (pow2 (-1100)) = 0
+#guard Binary.binary64.roundDirRaw .towardZero (-pow2 (-1100)) = 0
+-- exact numbers are kept in every direction
+#guard [Dir.tiesToEven, .towardPositive, .towardNegative, .towardZero].all fun d =>
+  Binary.binary64.roundDirRaw d (3 / 4) = 3 / 4

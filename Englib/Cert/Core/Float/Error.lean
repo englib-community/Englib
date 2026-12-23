@@ -65,7 +65,7 @@ certificate, JSON, floating point, rounding error, IEEE 754, summation, dot prod
 @[expose] public section
 
 open Englib.Run
-open Englib.Float (Fmt)
+open Englib.Float (Fmt Dir)
 
 namespace Englib.Cert
 
@@ -75,6 +75,9 @@ structure FloatErrorBoundLit where
   kind : String
   /-- The format: `"binary16"`, `"binary32"` or `"binary64"`. -/
   format : String
+  /-- The rounding direction: `"tiesToEven"` (the default), `"towardPositive"`,
+  `"towardNegative"` or `"towardZero"`. -/
+  rounding : Option String := none
   /-- The algorithm: `"sum"`, `"dot"`, `"horner"`, `"lower"`, `"upper"`, `"lu"`, `"ldlt"` or
   `"recurrence"`. -/
   algorithm : String
@@ -175,11 +178,20 @@ def FloatAlgo.pivotNote : FloatAlgo → String
     "; or |A^N| may not contract, or the state and its error may not stay within stateBound"
   | _ => ""
 
+/-- How a direction rounds, in words. -/
+def _root_.Englib.Float.Dir.text : Dir → String
+  | .tiesToEven => "to nearest (ties to even)"
+  | .towardPositive => "toward +∞"
+  | .towardNegative => "toward −∞"
+  | .towardZero => "toward zero"
+
 /-- A verified `float-error-bound` certificate. -/
 structure VerifiedFloatErrorBound where
   /-- The name of the format. -/
   format : String
-  /-- The format's error model. -/
+  /-- The rounding direction. -/
+  dir : Dir
+  /-- The format's error model, for that direction. -/
   F : Fmt
   /-- The algorithm and its inputs. -/
   algo : FloatAlgo
@@ -291,20 +303,28 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do
   unless c.kind = "float-error-bound" do
     throw s!"kind: expected \"float-error-bound\", got \"{c.kind}\""
-  let some F := Fmt.ofName c.format
+  let some F0 := Fmt.ofName c.format
     | throw s!"format: expected \"binary16\", \"binary32\" or \"binary64\", got \"{c.format}\""
+  let dir ← match c.rounding with
+    | none => pure Dir.tiesToEven
+    | some r => match Dir.ofName r with
+      | some d => pure d
+      | none => throw s!"rounding: expected \"tiesToEven\", \"towardPositive\", \
+          \"towardNegative\" or \"towardZero\", got \"{r}\""
+  let F := F0.withDir dir
+  let fmtText := if dir = .tiesToEven then c.format else s!"{c.format} rounding {dir.text}"
   let algo ← c.algo
   checkVector "bound" #[c.bound] 1
   let bound := c.bound.toRat
   match h : algo.errUp F with
   | none =>
-    throw s!"{algo.name}: no bound in {c.format}: an intermediate result may overflow, there is \
+    throw s!"{algo.name}: no bound in {fmtText}: an intermediate result may overflow, there is \
       no term, or there are too many terms for the precision (k u ≥ 1){algo.pivotNote}"
   | some err =>
-    if hle : err ≤ bound then pure ⟨c.format, F, algo, bound, err, h, hle⟩
+    if hle : err ≤ bound then pure ⟨c.format, dir, F, algo, bound, err, h, hle⟩
     else
       throw s!"bound: the proved bound on the rounding error of the {algo.name} in \
-        {c.format} is {showShort err}, above the claimed {showShort bound}"
+        {fmtText} is {showShort err}, above the claimed {showShort bound}"
 
 /-- Parse a JSON string and `verifyFloatErrorBound` it. -/
 def verifyFloatErrorBoundJson (s : String) : Except String VerifiedFloatErrorBound := do
@@ -329,7 +349,7 @@ def checkFloatErrorBound : KindCheck := .simple fun contents => do
   pure ("bounded",
     s!"  (every run of the {V.algo.name} in {V.format}, sums in any order, is within \
       {showShort V.bound} of the exact result; proved bound {showShort V.err}; ",
-    [s!"the program rounds every operation to nearest in {V.format} (no flushing of subnormal \
+    [s!"the program rounds every operation {V.dir.text} in {V.format} (no flushing of subnormal \
         numbers to zero, no wider or narrower intermediate format, no approximate operations)",
       "the program runs this algorithm on these inputs (the certificate gives the inputs as \
         the program holds them, after any rounding of its own)"])

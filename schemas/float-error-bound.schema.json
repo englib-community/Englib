@@ -23,6 +23,15 @@
       ],
       "description": "the IEEE 754 binary format, rounding to nearest"
     },
+    "rounding": {
+      "enum": [
+        "tiesToEven",
+        "towardPositive",
+        "towardNegative",
+        "towardZero"
+      ],
+      "description": "the rounding direction of every operation (IEEE 754-2019 clause 4.3); default tiesToEven"
+    },
     "algorithm": {
       "enum": [
         "sum",
