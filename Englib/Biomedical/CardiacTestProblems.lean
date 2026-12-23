@@ -14,10 +14,9 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Cardiac electrophysiology solvers integrate the monodomain or bidomain equations, partial
 differential equations for the transmembrane voltage `V` coupled to ordinary differential
-equations for the state `u` of the cells. To verify such a solver, Pathmanathan and Gray built
-test problems with exact solutions (*Verification of computational models of cardiac
-electro-physiology*, Int. J. Numer. Method. Biomed. Eng. 30 (2014) 525–544), published by the
-U.S. Food and Drug Administration as a regulatory science tool: *Verification Test Problems
+equations for the state `u` of the cells. To verify such a solver, the U.S.
+Food and Drug Administration publishes test problems with exact solutions as a regulatory
+science tool: *Verification Test Problems
 Cardiac Electrophysiology Modeling Software, Instructions For Use* (FDA/CDRH, 16 March 2023).
 
 The monodomain equations, with zero stimulus (FDA 2023, Eqs. (1)–(3)):

@@ -49,10 +49,6 @@ with dwell time `τ`, including the first switch counted from step `0` as if the
 lasted `τ` steps already: the start `V(x[0]) ≤ ℓ` plays that role. Nothing is claimed for faster
 switching.
 
-## References
-
-* [D. Liberzon, *Switching in Systems and Control*][liberzon2003switching]
-
 ## Tags
 
 switched system, dwell time, bounded disturbance, ultimate bound, multiple Lyapunov functions

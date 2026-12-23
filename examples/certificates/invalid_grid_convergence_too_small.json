@@ -1,6 +1,6 @@
 {
  "kind": "grid-convergence",
- "rule": "oberkampf-roy-2010-table-8.1",
+ "rule": "gci-v1",
  "refinementRatio": 2,
  "formalOrder": 2,
  "solutions": [

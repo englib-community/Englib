@@ -54,8 +54,7 @@ member, put a node there: since the check holds everywhere in every member
 its axial force and its bending moment; any convex one through `(±axial, 0)` and
 `(0, ±bending)` contains the linear interaction, so `static_of_yield` holds with the real
 section's yield set and the strengths of the certificate. Buckling, fracture, loss of
-ductility and second-order effects are not covered. The static (lower bound) theorem is due to
-Gvozdev (1936) and to Drucker, Greenberg and Prager (1952).
+ductility and second-order effects are not covered.
 
 ## Tags
 

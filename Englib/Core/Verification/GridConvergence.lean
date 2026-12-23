@@ -15,17 +15,15 @@ public import Englib.Core.Verification.Order
 When the exact solution is unknown, the discretization error of a result is estimated from the
 same quantity computed on three systematically refined meshes: `f₁` (fine), `f₂`, `f₃` (coarse),
 refined by a constant factor `r > 1`. With `R = (f₃ − f₂) / (f₂ − f₁)`, the observed order is
-`p̂ = ln R / ln r` (Oberkampf and Roy, *Verification and Validation in Scientific Computing*,
-Cambridge University Press, 2010, Section 8.4.2.1, Eq. (8.70)), and Roache's grid convergence
-index turns the difference of the two finest results into an uncertainty in the fine result:
+`p̂ = ln R / ln r`, and the grid convergence index turns the difference of the two finest
+results into an uncertainty in the fine result:
 
-  `GCI = F_s / (r^p − 1) · |f₂ − f₁|`  (Eq. (8.78)).
+  `GCI = F_s / (r^p − 1) · |f₂ − f₁|`.
 
-The factor of safety `F_s` and the order `p` follow the rule of Table 8.1 (Section 8.6.2): if
+The factor of safety `F_s` and the order `p` follow the rule `"gci-v1"`: if
 `|p̂ − p_f| / p_f ≤ 0.1`, with `p_f` the formal order, then `F_s = 1.25` and `p = p_f`;
 otherwise `F_s = 3` and `p = min (max (0.5, p̂), p_f)`. With two meshes only, `F_s = 3` and
-`p = p_f` (Section 8.6.2, after Roache 1998). The rule is the one of that book, edition 2010; a
-different rule is a different version.
+`p = p_f`. A different rule is a different version.
 
 Every case is decided with fractions: the agreement test is `r ^ (9 p_f) ≤ R¹⁰ ≤ r ^ (11 p_f)`,
 `r ^ p̂ = R` exactly, and when `p = 1/2`, `U ≥ F_s |f₂ − f₁| / (√r − 1)` is
@@ -33,27 +31,27 @@ Every case is decided with fractions: the agreement test is `r ^ (9 p_f) ≤ R¹
 
 ## Main definitions
 
-* `GridConvergence.fsAsymptotic`, `fsOther`, `agreement`, `minOrder`: the constants of Table 8.1.
-* `GridConvergence.table81`: the factor of safety and the order of Table 8.1, over the reals.
-* `GridConvergence.gci`: Eq. (8.78).
+* `GridConvergence.fsAsymptotic`, `fsOther`, `agreement`, `minOrder`: the constants of the rule.
+* `GridConvergence.table81`: the factor of safety and the order of the rule, over the reals.
+* `GridConvergence.gci`: the grid convergence index.
 * `GridConvergence.Check`, `GridConvergence.TwoCheck`: decidable checks that a claimed
   uncertainty `U` is at least the GCI, with three or two meshes.
 
 ## Main statements
 
 * `GridConvergence.Check.gci_le`: **a passed check gives `GCI ≤ U`**, with the real logarithm,
-  power and square root of Table 8.1 and Eq. (8.78).
+  power and square root of the rule and of the GCI.
 * `GridConvergence.TwoCheck.gci_le`: the same with two meshes (`F_s = 3`, `p = p_f`).
 * `GridConvergence.rpow_observedOrder`: `r ^ p̂ = R`.
 
 ## Implementation notes
 
 The checker accepts only monotone convergence (`R > 0`): with oscillating results the observed
-order is undefined and Table 8.1 does not apply. The GCI is an estimate of uncertainty, not a
-bound on the error: Roache aimed at 95% coverage, and Oberkampf and Roy (Section 8.6.2) note
-that the rule needs testing; far from the asymptotic range no factor of safety is guaranteed to
-be conservative (Section 8.6.1). The meshes must be refined systematically (Section 5.4), and
-round-off and iterative errors be small (Section 8.3.3.5): that is evidence, not checked.
+order is undefined and the rule does not apply. The GCI is an estimate of uncertainty, not a
+bound on the error: it aims at about 95% coverage, and the rule needs testing; far from the
+asymptotic range no factor of safety is guaranteed to be conservative. The meshes must be
+refined systematically, and round-off and iterative errors be small: that is evidence, not
+checked.
 
 ## Tags
 
@@ -62,7 +60,7 @@ mesh refinement, CFD
 
 ## Summary
 
-- Contents: Roache's grid convergence index, rule of Oberkampf and Roy (2010), Table 8.1
+- Contents: grid convergence index, with a fixed rule for its factor of safety and order
 - Results: **a claimed numerical uncertainty is at least the GCI, checked exactly**
 -/
 
@@ -80,16 +78,15 @@ def ratio {K : Type*} [Field K] (f₁ f₂ f₃ : K) : K := (f₃ - f₂) / (f�
 /-- The checker's `ratioQ` (over `ℚ`, in `Defs`, written by hand) is `ratio`. -/
 theorem ratioQ_eq (f₁ f₂ f₃ : ℚ) : ratioQ f₁ f₂ f₃ = ratio f₁ f₂ f₃ := rfl
 
-/-- The factor of safety and the order of Table 8.1 (Oberkampf and Roy 2010), over the reals:
+/-- The factor of safety and the order of the rule `"gci-v1"`, over the reals:
 `(1.25, p_f)` when `|p̂ − p_f| / p_f ≤ 0.1`, else `(3, min (max (0.5, p̂), p_f))`, with
-`p̂ = ln R / ln r` (Eq. (8.70)). -/
+`p̂ = ln R / ln r`. -/
 noncomputable def table81 (r : ℝ) (pf : ℕ) (f₁ f₂ f₃ : ℝ) : ℝ × ℝ :=
   let p := observedOrder r (ratio f₁ f₂ f₃) 1
   if |p - pf| / pf ≤ (agreement : ℝ) then ((fsAsymptotic : ℝ), (pf : ℝ))
   else ((fsOther : ℝ), min (max (minOrder : ℝ) p) pf)
 
-/-- The grid convergence index `F_s / (r ^ p − 1) · |f₂ − f₁|` (Oberkampf and Roy 2010,
-Eq. (8.78)), in the units of the result. -/
+/-- The grid convergence index `F_s / (r ^ p − 1) · |f₂ − f₁|`, in the units of the result. -/
 noncomputable def gci (fs r p f₁ f₂ : ℝ) : ℝ := fs / (r ^ p - 1) * |f₂ - f₁|
 
 /-- **`r ^ p̂ = R`**: the order observed on three meshes undoes the ratio (`r > 1`, `R > 0`). -/
@@ -117,7 +114,7 @@ theorem Case.BoundQ_eq (c : Case) (r : ℚ) (pf : ℕ) (R Δ U : ℚ) :
   cases c <;> simp only [Case.BoundQ, Case.Bound, Rat.abs_eq_abs]
 
 /-- The check with three meshes: `r > 1`, `p_f ≥ 1`, results that change (`f₂ ≠ f₁`) and
-converge monotonically (`R > 0`), `U ≥ 0`, and `U` at least the GCI of Table 8.1. -/
+converge monotonically (`R > 0`), `U ≥ 0`, and `U` at least the GCI of the rule. -/
 def Check (r : ℚ) (pf : ℕ) (f₁ f₂ f₃ U : ℚ) : Prop :=
   1 < r ∧ 0 < pf ∧ f₂ ≠ f₁ ∧ 0 < ratio f₁ f₂ f₃ ∧ 0 ≤ U ∧
     (caseOf r pf (ratio f₁ f₂ f₃)).Bound r pf (ratio f₁ f₂ f₃) (f₂ - f₁) U
@@ -180,7 +177,7 @@ lemma order_le_iff {r R : ℚ} (hr : 1 < r) (hR : 0 < R) (m : ℕ) {q : ℕ} (hq
   rw [h]
   exact_mod_cast Iff.rfl
 
-/-- The agreement test of Table 8.1 is the comparison `r ^ (9 p_f) ≤ R¹⁰ ≤ r ^ (11 p_f)`. -/
+/-- The agreement test of the rule is the comparison `r ^ (9 p_f) ≤ R¹⁰ ≤ r ^ (11 p_f)`. -/
 lemma agree_iff {r R : ℚ} (hr : 1 < r) (hR : 0 < R) {pf : ℕ} (hpf : 0 < pf) :
     (|observedOrder r R 1 - pf| / pf ≤ (agreement : ℝ)) ↔
       (r ^ (9 * pf) ≤ R ^ 10 ∧ R ^ 10 ≤ r ^ (11 * pf)) := by
@@ -192,7 +189,7 @@ lemma agree_iff {r R : ℚ} (hr : 1 < r) (hR : 0 < R) {pf : ℕ} (hpf : 0 < pf) 
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
 /-- **Three meshes: a passed check gives `GCI ≤ U`**, with the factor of safety and the order of
-Table 8.1 and the real power `r ^ p` of Eq. (8.78). -/
+the rule and the real power `r ^ p` of the GCI. -/
 theorem Check.gci_le {r : ℚ} {pf : ℕ} {f₁ f₂ f₃ U : ℚ} (h : Check r pf f₁ f₂ f₃ U) :
     gci (table81 r pf f₁ f₂ f₃).1 r (table81 r pf f₁ f₂ f₃).2 f₁ f₂ ≤ U := by
   obtain ⟨hr, hpf, -, hR, hU, hb⟩ := h

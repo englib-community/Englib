@@ -43,11 +43,6 @@ The force-density form keeps the whole theory polynomial in the data (no
 square roots), so it holds over any commutative ring and rational
 certificates are checked exactly.
 
-## References
-
-* [H.-J. Schek, *The force density method for form finding and computation
-  of general networks*][schek1974fdm]
-
 ## Tags
 
 truss, static equilibrium, force density, reaction

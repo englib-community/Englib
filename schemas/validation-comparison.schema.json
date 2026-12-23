@@ -21,8 +21,8 @@
     },
     "rule": {
       "enum": [
-        "roache-2017-eq-3",
-        "roache-2017-eq-4"
+        "validation-rss-v1",
+        "validation-conservative-v1"
       ],
       "description": "Aggregation of U_val: root-sum-square (Eq. 3) or U_num plus the root-sum-square of the others (Eq. 4)."
     },

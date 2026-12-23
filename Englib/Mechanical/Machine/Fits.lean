@@ -35,14 +35,13 @@ between, either may happen (transition fit).
 
 ## Source
 
-The "Useful tolerances" table of the Wikipedia page "Engineering fit" (read 2026-12-09), which
-cites P. Rapp, *Engineers Black Book*, 2nd ed., 2004, ISBN 0-9580571-1-7, p. 70. Values are in
-mm there, in µm here. One cell is corrected: c11 for 6–10 mm reads −0.080/−0.205 on the page.
-Its width (0.125) breaks the rule that every grade-11 tolerance of a band has the same width
-(0.090 there), and the matching hole C11 reads +0.170/+0.080; so c11 is −0.080/−0.170. Every
-other cell passes this width check. The list of common fits is the hole-basis list of ISO 286-1
-as given on https://www.amesweb.info/fits-tolerances/preferred-tolerances-table.aspx. The
-catalog is `secondary`: still to be checked against ISO 286-2.
+The "Useful tolerances" table of the Wikipedia page "Engineering fit" (read 2026-12-09). Values are
+in mm there, in µm here. One cell is corrected: c11 for 6–10 mm reads −0.080/−0.205 on the page. Its
+width (0.125) breaks the rule that every grade-11 tolerance of a band has the same width (0.090
+there), and the matching hole C11 reads +0.170/+0.080; so c11 is −0.080/−0.170. Every other cell
+passes this width check. The list of common fits is the hole-basis list of ISO 286-1 as given on
+https://www.amesweb.info/fits-tolerances/preferred-tolerances-table.aspx. The catalog is
+`secondary`: still to be checked against ISO 286-2.
 
 ## Tags
 

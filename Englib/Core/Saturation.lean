@@ -46,7 +46,6 @@ and `Englib.EnvironmentalBiotech` (microbial growth).
 ## References
 
 * [L. Michaelis and M. L. Menten, *Die Kinetik der Invertinwirkung*][michaelis1913]
-* [J. Monod, *The growth of bacterial cultures*][monod1949]
 
 ## Tags
 

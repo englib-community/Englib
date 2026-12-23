@@ -13,10 +13,9 @@ public import Englib.Materials.Composites.Defs
 
 A `composite-modulus` certificate claims that the Reuss (equal stress, series) estimate of the
 modulus of a composite is at least a given value, and optionally that the Voigt (equal strain,
-rule of mixtures) estimate is at most another (`Englib.Materials.Composites`). By Hill's theorem
-(R. Hill, "The elastic behaviour of a crystalline aggregate", *Proceedings of the Physical
-Society A* 65(5), 349–354, 1952; not formalised here) the true modulus of any
-arrangement of the phases lies between the two estimates:
+rule of mixtures) estimate is at most another (`Englib.Materials.Composites`). By Hill's bounds
+(not formalised here) the true modulus of any arrangement of the phases
+lies between the two estimates:
 
 ```json
 { "kind": "composite-modulus", "phases": [{"fraction": {...}, "modulus": {...}}, ...],

@@ -19,7 +19,7 @@ namespace `Bath`) at a time `T`, on structured grids refined from coarse to fine
 `[0, 1]`. The checker computes the exact `V` and `φ_e` itself, with proved rational bounds of `π`,
 `√2`, `cos` and `√`, finds the largest nodal error of each field on each grid, and checks that on
 the two finest grids the observed order of each is within `tolerance` of `formalOrder`
-(Oberkampf and Roy 2010, Eq. (5.22)).
+(`Englib.Verification.observedOrder`).
 
 `φ_e` is defined up to a function of time `C(t)`. With the ground electrode (`"ground": true`,
 `φ_e = 0` at `x₁ = −1`) it is compared as it is; otherwise the value at the first node (which
@@ -331,7 +331,7 @@ def checkCardiacBath : KindCheck := .simple fun contents => do
     ["the values are those of the solver on the FDA test problem (the checker trusts them)",
       "V and phiE at the nodes are compared, not u",
       "a non-physiological cell model: the solver's equations are verified, not a heart model",
-      "at least four grids in the asymptotic range (Oberkampf and Roy 2010, Section 5.5.1)"])
+      "at least four grids in the asymptotic range"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

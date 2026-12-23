@@ -46,8 +46,7 @@ brackets the collapse load factor; when they are close, both are close to it.
 
 Rigid, perfectly plastic members, small displacements, symmetric capacity in tension and
 compression. Buckling, fracture and loss of stability are not covered: a check based on these
-theorems needs separate stability checks. The lower bound theorem is due to Gvozdev (1936) and to
-Drucker, Greenberg and Prager (1952).
+theorems needs separate stability checks.
 
 ## Tags
 

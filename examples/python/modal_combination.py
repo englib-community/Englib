@@ -4,7 +4,7 @@
 A building's first two modes have close frequencies (2.0 and 2.1 Hz, a sway and a twist), the
 third is far (6.5 Hz). A response spectrum gives the peak of each quantity in each mode, but the
 peaks do not occur together: they are combined by the CQC rule (each pair of modes weighted by
-its correlation, Der Kiureghian 1981, 5 % damping). The certificate claims an interval for each
+its correlation, 5 % damping). The certificate claims an interval for each
 combined value; the Lean checker brackets every correlation exactly and proves that the value
 lies in it.
 

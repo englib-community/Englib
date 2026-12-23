@@ -40,7 +40,7 @@ exact fractions:
    edges, `σy` across horizontal ones), and is 0 across the insulated outer edges.
 
 Then for **every** exact solution `u`, the energy of the error is at most
-`η² = Σ ∫ |σ − a ∇u_h|² / a` over the cells (Prager and Synge, 1947):
+`η² = Σ ∫ |σ − a ∇u_h|² / a` over the cells (the Prager–Synge bound):
 `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ η²`.
 
 The proof uses the divergence theorem on each cell (Mathlib). The terms on the edges cancel

@@ -6,7 +6,7 @@
 
 For a polynomial system `ẋ = f(x) + g(x) u`, a feedback `u = α(x) + β(x) v` can cancel the
 nonlinearity: in new coordinates `z = T(x)` the system becomes exactly linear,
-`ż = A z + B v` (Slotine and Li, chapter 6). The checker proves the identity
+`ż = A z + B v`. The checker proves the identity
 `∇T_l(x) · (f(x) + g(x)(α(x) + β(x) v)) = (A T(x) + B v)_l` as polynomials in `x` and `v`.
 With an optional gain `v = K z` and a Lyapunov certificate of `A + B K`, it also proves
 that `z(t) = T(x(t))` decays exponentially along every motion of the nonlinear system. Schema:

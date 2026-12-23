@@ -44,8 +44,8 @@ With `n` pairs:
 The square roots are squared out, so the checker decides both claims exactly. The metrics say
 nothing about the uncertainty of the measurements, nor about the registration of simulated and
 measured sites, nor about what threshold is enough for a use of the model: Pathmanathan and
-Gray (2018) give no threshold, and the user states one. Several validation metrics exist
-(Oberkampf and Roy 2010, Chapter 12); these two are the ones of that figure, panel (B).
+Gray (2018) give no threshold, and the user states one. Several validation metrics exist; these two
+are the ones of that figure, panel (B).
 
 ## Tags
 

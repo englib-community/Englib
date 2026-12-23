@@ -1,6 +1,6 @@
 {
  "kind": "pcmm",
- "rule": "oberkampf-roy-2010-section-15.2",
+ "rule": "pcmm-v1",
  "application": "action potential duration of a virtual cohort",
  "assessed": [
   1,

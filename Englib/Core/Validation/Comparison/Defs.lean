@@ -18,26 +18,26 @@ namespace Englib
 
 namespace Comparison
 
-/-- How the three uncertainties combine into `U_val` (Roache 2017). -/
+/-- How the three uncertainties combine into `U_val`. -/
 inductive Aggregation where
-  /-- Root-sum-square of the three, Eq. (3). -/
+  /-- Root-sum-square of the three. -/
   | rss
-  /-- `U_num` added to the root-sum-square of the other two, Eq. (4). -/
-  | roache2017
+  /-- `U_num` added to the root-sum-square of the other two. -/
+  | conservative
   deriving DecidableEq, Repr
 
-/-- The part of `U_val` outside the square root: `0` for `rss`, `U_num` for `roache2017`. -/
+/-- The part of `U_val` outside the square root: `0` for `rss`, `U_num` for `conservative`. -/
 def offset : Aggregation → Rat → Rat
   | .rss, _ => 0
-  | .roache2017, un => un
+  | .conservative, un => un
 
 /-- The argument of the square root of `U_val`. -/
 def radicand : Aggregation → Rat → Rat → Rat → Rat
   | .rss, un, ui, ud => un ^ 2 + ui ^ 2 + ud ^ 2
-  | .roache2017, _, ui, ud => ui ^ 2 + ud ^ 2
+  | .conservative, _, ui, ud => ui ^ 2 + ud ^ 2
 
-/-- Roache's provisional factor of case 1A: `|E| ≥ 7 U_val` (Roache 2017, Eq. (8)); "a factor
-of 10 would be unnecessarily conservative", 5 "possibly sufficient". -/
+/-- The provisional factor of case 1A: `|E| ≥ 7 U_val`; a factor of 10 would be needlessly
+conservative, and 5 possibly sufficient. -/
 def case1AFactor : Rat := 7
 
 /-- The decidable form of `U_val ≤ b`. -/

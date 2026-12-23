@@ -44,10 +44,6 @@ Temperatures are those of the cold spot, held constant during each stage;
 heating and cooling lags, non-log-linear survival curves and heat
 penetration are not covered.
 
-## References
-
-* [P. J. Fellows, *Food Processing Technology*][fellows2017]
-
 ## Tags
 
 food engineering, thermal processing, sterilisation, D value, z value,

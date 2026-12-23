@@ -38,7 +38,6 @@ those of `Englib.saturation` (`Core.Saturation`).
 ## References
 
 * [L. Michaelis and M. L. Menten, *Die Kinetik der Invertinwirkung*][michaelis1913]
-* [H. Lineweaver and D. Burk, *The determination of enzyme dissociation constants*][lineweaver1934]
 
 ## Tags
 

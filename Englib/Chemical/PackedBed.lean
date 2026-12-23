@@ -21,8 +21,7 @@ Pressure drop per length of a fluid through a bed of particles: a viscous part a
 ## Main definitions
 
 * `PackedBed.gradient`: `a μ (1 - ε)² v / (ε³ d²) + b (1 - ε) ρ v² / (ε³ d)`.
-* `PackedBed.ergunA`, `PackedBed.ergunB`: the usual constants 150 and 1.75 (Ergun, Chem. Eng.
-  Progress 48, 1952).
+* `PackedBed.ergunA`, `PackedBed.ergunB`: the usual constants 150 and 1.75.
 
 ## Main statements
 

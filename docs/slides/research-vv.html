@@ -245,8 +245,6 @@ phone they follow one another as cards. The typeset deck, for offline use, is
 <section class="slide" id="3">
   <header><h2>Verification and validation in four questions</h2></header>
   <div class="body">
-    <p class="small">After Oberkampf and Roy, <em>Verification and Validation in Scientific
-    Computing</em> (Cambridge University Press, 2010):</p>
     <table style="font-size: 0.78em">
       <thead><tr><th>Question</th><th>Activity</th><th>Englib certificate kinds</th></tr></thead>
       <tbody>
@@ -264,7 +262,7 @@ phone they follow one another as cards. The typeset deck, for offline use, is
           <td><code>pcmm</code>, <code>nasa-credibility</code></td></tr>
       </tbody>
     </table>
-    <p>Each kind cites the equation or table it implements, and says what it does not prove.</p>
+    <p>Each kind names the rule it implements, and says what it does not prove.</p>
   </div>
 </section>
 
@@ -299,8 +297,8 @@ phone they follow one another as cards. The typeset deck, for offline use, is
   <header><h2>Code verification: the observed order of accuracy</h2></header>
   <div class="body">
     <p class="small">Errors against an exact solution on meshes refined by <i>r</i>: the
-    observed order is <i>p̂</i> = ln(<i>e<sub>c</sub></i>/<i>e<sub>f</sub></i>) / ln <i>r</i>
-    (Oberkampf and Roy, Eq. 5.22). It is irrational, yet <i>m</i>/<i>q</i> ≤ <i>p̂</i> ⟺
+    observed order is <i>p̂</i> = ln(<i>e<sub>c</sub></i>/<i>e<sub>f</sub></i>) / ln <i>r</i>.
+    It is irrational, yet <i>m</i>/<i>q</i> ≤ <i>p̂</i> ⟺
     <i>r<sup>m</sup></i> ≤ (<i>e<sub>c</sub></i>/<i>e<sub>f</sub></i>)<sup><i>q</i></sup>: a
     comparison of fractions, <strong>proved</strong>.</p>
 <pre class="tight"><span class="k">from</span> englib_cert <span class="k">import</span> order_of_accuracy_certificate, check
@@ -322,9 +320,9 @@ check([cert])</pre>
   <div class="body">
     <p class="small">Three meshes, fine first, refined by <i>r</i>: <i>R</i> =
     (<i>f</i><sub>3</sub> − <i>f</i><sub>2</sub>) / (<i>f</i><sub>2</sub> −
-    <i>f</i><sub>1</sub>), <i>p̂</i> = ln <i>R</i> / ln <i>r</i>, and Roache's GCI =
+    <i>f</i><sub>1</sub>), <i>p̂</i> = ln <i>R</i> / ln <i>r</i>, and the GCI =
     <i>F<sub>s</sub></i> |<i>f</i><sub>2</sub> − <i>f</i><sub>1</sub>| / (<i>r<sup>p</sup></i> −
-    1) (Eq. 8.78). The rule <code>oberkampf-roy-2010-table-8.1</code>: if |<i>p̂</i> −
+    1). The rule <code>gci-v1</code>: if |<i>p̂</i> −
     <i>p<sub>f</sub></i>| / <i>p<sub>f</sub></i> ≤ 0.1, then <i>F<sub>s</sub></i> = 1.25 and
     <i>p</i> = <i>p<sub>f</sub></i>; otherwise <i>F<sub>s</sub></i> = 3 and <i>p</i> =
     min(max(0.5, <i>p̂</i>), <i>p<sub>f</sub></i>).</p>
@@ -333,7 +331,7 @@ check([cert])</pre>
 <pre class="ok tight"><span class="okw">OK</span>   three meshes: observed order ≈ 1.920: observed and formal orders agree within 10%,
      p = p_f, factor of safety 1.25, Richardson estimate 2.718268; U = 5.2339e-4</pre>
 <pre class="no tight"><span class="now">FAIL</span> solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = -1.5 ≤ 0): the
-     observed order is undefined and Table 8.1 does not apply</pre>
+     observed order is undefined and the rule gci-v1 does not apply</pre>
     <p class="small">Here the true error of <i>y</i>(1) is 4.3 · 10<sup>−4</sup>, below the
     GCI. The GCI estimates an uncertainty; it does not bound the error, and the report says
     so.</p>
@@ -344,22 +342,22 @@ check([cert])</pre>
 <section class="slide" id="7">
   <header><h2>Proved against the real formulas, not a float computation</h2></header>
   <div class="body">
-    <p class="small">Every case of Table 8.1 is decided with fractions: <i>r<sup>p̂</sup></i> =
+    <p class="small">Every case of the rule is decided with fractions: <i>r<sup>p̂</sup></i> =
     <i>R</i> exactly, the 10% test is <i>r</i><sup>9<i>p<sub>f</sub></i></sup> ≤
     <i>R</i><sup>10</sup> ≤ <i>r</i><sup>11<i>p<sub>f</sub></i></sup>, and √<i>r</i> is squared
     out. The theorem is about the real logarithm, power and square root:</p>
-<pre class="tight"><span class="c">-- the factor of safety and the order of Table 8.1, over the reals</span>
+<pre class="tight"><span class="c">-- the factor of safety and the order of the rule, over the reals</span>
 <span class="k">noncomputable def</span> table81 (r : ℝ) (pf : ℕ) (f₁ f₂ f₃ : ℝ) : ℝ × ℝ :=
   <span class="k">let</span> p := observedOrder r (ratio f₁ f₂ f₃) 1
   <span class="k">if</span> |p - pf| / pf ≤ (agreement : ℝ) <span class="k">then</span> ((fsAsymptotic : ℝ), (pf : ℝ))
   <span class="k">else</span> ((fsOther : ℝ), min (max (minOrder : ℝ) p) pf)
 
-<span class="c">-- a passed check (on fractions) gives GCI ≤ U for the real GCI of Eq. 8.78</span>
+<span class="c">-- a passed check (on fractions) gives GCI ≤ U for the real GCI</span>
 <span class="k">theorem</span> Check.gci_le {r : ℚ} {pf : ℕ} {f₁ f₂ f₃ U : ℚ} (h : Check r pf f₁ f₂ f₃ U) :
     gci (table81 r pf f₁ f₂ f₃).1 r (table81 r pf f₁ f₂ f₃).2 f₁ f₂ ≤ U</pre>
-    <p class="small">The constants 1.25, 3, 0.1 and 0.5 are named and cited
+    <p class="small">The constants 1.25, 3, 0.1 and 0.5 are named and documented
     (<code>fsAsymptotic</code>, <code>fsOther</code>, <code>agreement</code>,
-    <code>minOrder</code>). Another rule (least squares, Eça and Hoekstra) would be another rule
+    <code>minOrder</code>). Another rule (a least-squares fit, for example) would be another rule
     name, never a silent change.</p>
   </div>
 </section>
@@ -369,7 +367,7 @@ check([cert])</pre>
   <header><h2>Validation: the area between prediction and data</h2></header>
   <div class="body cols">
     <div class="small">
-      <p>The area metric (Oberkampf and Roy, Eq. 12.52) compares whole distributions: the
+      <p>The area metric compares whole distributions: the
       model's samples (simulations with uncertain inputs) against the measurements,
       <i>d</i>(<i>F</i>, <i>S<sub>n</sub></i>) = ∫ |<i>F</i>(<i>x</i>) −
       <i>S<sub>n</sub></i>(<i>x</i>)| d<i>x</i>.</p>
@@ -397,18 +395,18 @@ check([cert])</pre>
   <div class="body">
     <p class="small">Comparison error <i>E</i> = <i>S</i> − <i>D</i>; validation uncertainty from
     the numerical (a GCI), input and experimental uncertainties, <i>U</i><sub>val</sub> =
-    <i>U</i><sub>num</sub> + √(<i>U</i><sub>input</sub>² + <i>U<sub>D</sub></i>²) (Roache 2017,
-    Eq. 4, after ASME V&amp;V 20-2009); the model error is bounded by <i>U</i><sub>val</sub> +
-    |<i>E</i>| (Eq. 9), decided with fractions against the real square root. Invented heat-flux
+    <i>U</i><sub>num</sub> + √(<i>U</i><sub>input</sub>² + <i>U<sub>D</sub></i>²) (after
+    ASME V&amp;V 20-2009); the model error is bounded by <i>U</i><sub>val</sub> +
+    |<i>E</i>|, decided with fractions against the real square root. Invented heat-flux
     data:</p>
 <pre class="ok tight"><span class="okw">OK</span>   E = S − D = 2.4, U_val ≈ 2.2, U_val + |E| ≤ 5; case 2*: the model error is within
-     the noise of the exercise (Roache 2017)
+     the noise of the exercise
 <span class="okw">OK</span>   E = S − D = 19.4, U_val ≈ 2.2, U_val + |E| ≤ 25; case 1A: |E| ≥ 7 U_val, E estimates
-     the model error (Roache 2017)</pre>
+     the model error</pre>
 <pre class="no tight"><span class="now">FAIL</span> model error bound: U_val + |E| ≈ 8.953 kW/m2 (U_val ≈ 6.553, E = 2.4), above
-     maxModelError = 5 kW/m2 (Roache 2017, Eq. (9)); U_val alone exceeds the requirement:
-     the validation exercise is too uncertain to decide</pre>
-    <p class="small">The last refusal blames the experiment, not the model: Roache's distinction
+     maxModelError = 5 kW/m2; U_val alone exceeds the requirement: the validation exercise
+     is too uncertain to decide</pre>
+    <p class="small">The last refusal blames the experiment, not the model: the distinction
     between the quality of the model and the quality of the validation exercise.</p>
   </div>
 </section>
@@ -443,7 +441,7 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   <div class="body small">
     <p>The U.S. FDA publishes test problems with exact solutions for cardiac electrophysiology
     software (FDA/CDRH, <em>Verification Test Problems Cardiac Electrophysiology Modeling
-    Software</em>, 2023; Pathmanathan and Gray, 2014). Monodomain, with zero stimulus and zero
+    Software</em>, 2023). Monodomain, with zero stimulus and zero
     flux on [0, 1]<sup><i>d</i></sup>:</p>
     <p class="muted" style="text-align:center"><i>χ</i> (<i>C<sub>m</sub></i> ∂<i>V</i>/∂<i>t</i>
     + <i>I</i><sub>ion</sub>(<i>u</i>, <i>V</i>)) − ∇ · (<i>σ</i> ∇<i>V</i>) = 0, &nbsp;&nbsp;
@@ -510,20 +508,18 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 <section class="slide" id="14">
   <header><h2>Published cardiac grid studies, re-checked</h2></header>
   <div class="body">
-    <p class="small">Pathmanathan and Gray (2014), the original paper of the FDA problems, report
-    grid studies of the Chaste code with each mesh halved. Their tables, as published, in
-    <code>grid-convergence</code> certificates:</p>
-<pre class="ok tight"><span class="c">Table III, problem M-1D (exact value 1):</span>
+    <p class="small">Published grid studies of the Chaste code on these problems, with each mesh
+    halved. Their values, as published, in <code>grid-convergence</code> certificates:</p>
+<pre class="ok tight"><span class="c">Problem M-1D (exact value 1):</span>
 <span class="okw">OK</span>   observed order ≈ 1.950: observed and formal orders agree within 10%, factor of
      safety 1.25, Richardson estimate 0.999976; U = 0.003745     <span class="c">(true error 0.00302)</span>
-<span class="c">Table II, conduction velocity, three finest meshes (formal order 1):</span>
+<span class="c">Conduction velocity, three finest meshes (formal order 1):</span>
 <span class="okw">OK</span>   observed order ≈ 1.474: orders disagree, factor of safety 3; U = 5.4e-5 cm/ms</pre>
-<pre class="no tight"><span class="c">Table II, three coarsest meshes:</span>
+<pre class="no tight"><span class="c">Conduction velocity, three coarsest meshes:</span>
 <span class="now">FAIL</span> solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = -2.206724 ≤ 0): the
-     observed order is undefined and Table 8.1 does not apply</pre>
-    <p class="small">The paper itself warns that the physiological problem is not in the
-    asymptotic range; the checker turns that warning into a refusal or a larger factor of
-    safety.</p>
+     observed order is undefined and the rule gci-v1 does not apply</pre>
+    <p class="small">The physiological problem is not in the asymptotic range on these meshes;
+    the checker turns that into a refusal or a larger factor of safety.</p>
   </div>
 </section>
 
@@ -680,13 +676,13 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
   <header><h2>Credibility: the maturity model, with checked evidence</h2></header>
   <div class="body cols">
     <div class="small">
-      <p>The predictive capability maturity model (Oberkampf and Roy, Section 15.2; Sandia 2007)
+      <p>The predictive capability maturity model (Sandia report SAND2007-5948, 2007)
       scores six elements from 0 to 3, in tenths: representation and geometry, physics and
       material models, code verification, solution verification, validation, uncertainty
       quantification.</p>
-      <p>The project sets a required level per element. The checker colours each as in Table
-      15.4 and never averages them: <span class="okw">green</span> meets it, yellow short by
-      ≤ 1, pink ≤ 2, <span class="now">red</span> ≤ 3.</p>
+      <p>The project sets a required level per element. The checker colours each as in the
+      report's Table 4 and never averages them: <span class="okw">green</span> meets it, yellow
+      short by ≤ 1, pink ≤ 2, <span class="now">red</span> ≤ 3.</p>
     </div>
     <div>
       <div class="box"><h3>Evidence that is itself checked</h3>
@@ -787,8 +783,8 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
     <ul>
       <li><strong>Cardiac</strong>: the results of the benchmarks of Niederer et al. (2011) and
         Land et al. (2015), once their data are found; validation data of cells and tissue.</li>
-      <li><strong>CFD and multiphysics</strong>: the least-squares GCI of Eça and Hoekstra
-        (2014); exact-solution tests such as the Sedov blast wave; manufactured solutions for
+      <li><strong>CFD and multiphysics</strong>: a least-squares GCI over more meshes;
+        exact-solution tests such as the Sedov blast wave; manufactured solutions for
         coupled problems.</li>
       <li><strong>Machine learning</strong>: more activations, tighter bounds (linear
         relaxations), error bounds of surrogates against their reference model.</li>

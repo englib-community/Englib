@@ -75,10 +75,6 @@ their consistency with the generator outputs is the producer's responsibility
 post-contingency state, so such a grid is never certified N−1 secure.
 Per-unit values must be coherent.
 
-## References
-
-* [B. Stott, J. Jardim and O. Alsaç, *DC power flow revisited*][stott2009dc]
-
 ## Tags
 
 power flow, DC approximation, transmission grid, Kirchhoff, line limits

@@ -24,7 +24,7 @@ and time steps. The checker accepts it when
 * every run uses one of the benchmark's space steps (`0.5`, `0.2`, `0.1` mm) and time steps
   (`0.05`, `0.01`, `0.005` ms), once, with a positive activation time;
 * at the finest time step with runs at `0.2` and `0.1` mm, the grid convergence index of two
-  meshes (refinement ratio `2`, factor of safety `3`, Oberkampf and Roy 2010, Table 8.1;
+  meshes (refinement ratio `2`, factor of safety `3`, rule `"gci-v1"`;
   `Englib.Verification.GridConvergence`) is at most the claimed `uncertainty` of the activation
   time at `P8` on the finer mesh.
 

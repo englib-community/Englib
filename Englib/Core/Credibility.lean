@@ -14,9 +14,8 @@ public import Mathlib.Tactic.Linarith
 # Maturity of a simulation effort: PCMM and the NASA-STD-7009B assessment levels
 
 The predictive capability maturity model (PCMM) of Oberkampf, Trucano and Pilch (Sandia report
-SAND2007-5948, 2007), as presented by Oberkampf and Roy (*Verification and Validation in
-Scientific Computing*, Cambridge University Press, 2010, Section 15.2), scores six elements of a
-simulation effort for an application, from maturity level 0 to 3, in tenths (Section 15.2.2):
+SAND2007-5948, 2007, Section 4) scores six elements of a simulation effort for an application,
+from maturity level 0 to 3, in tenths (Section 4.1):
 
 1. representation and geometric fidelity;
 2. physics and material model fidelity;
@@ -25,11 +24,11 @@ simulation effort for an application, from maturity level 0 to 3, in tenths (Sec
 5. model validation;
 6. uncertainty quantification and sensitivity analysis.
 
-Project requirements use the same scale (Section 15.3.1). Each element is then coloured by how
+Project requirements use the same scale (Section 5.1). Each element is then coloured by how
 far the assessment falls short of the requirement: green when it meets it, yellow when it falls
-short by one level or less, pink by two or less, red by three or less (Table 15.4). The elements
-must not be averaged into one number; when scores must be aggregated, the triple
-`[min, mean, max]` keeps the worst one in sight (Eq. (15.1)).
+short by one level or less, pink by two or less, red by three or less (Section 5.1, Table 4). The
+elements must not be averaged into one number; when scores must be aggregated, the triple
+`[min, mean, max]` keeps the worst one in sight (Section 5.2, Eq. (1)).
 
 A second scale is that of NASA-STD-7009B (*Standard for Models and Simulations*, NASA Office of
 the Chief Engineer, approved 2024-03-05): five factors of the M&S capability (4.2.1.8,
@@ -51,8 +50,8 @@ goal or an assessed level below the level commensurate with model risk needs a r
 ## Main definitions
 
 * `Credibility.InScale s`: `0 ≤ s ≤ 3` in tenths.
-* `Credibility.Colour`, `Credibility.colour assessed required`: the colours of Table 15.4.
-* `Credibility.triple`: the aggregation triple of Eq. (15.1).
+* `Credibility.Colour`, `Credibility.colour assessed required`: the colours of Section 5.1.
+* `Credibility.triple`: the aggregation triple of Section 5.2.
 * `Credibility.nasaMaxLevel`, `Credibility.nasaGap`: the NASA-STD-7009B labels and the gap of a
   factor to its threshold.
 * `Credibility.fda2023Risk`, `Credibility.GridMonotone`, `Credibility.FactorOk`: the model risk
@@ -72,9 +71,9 @@ goal or an assessed level below the level commensurate with model risk needs a r
 
 ## Implementation notes
 
-A score is an assessor's judgement against the descriptors of Table 15.3; nothing here checks
-the judgement. The maturity of the process is not the accuracy of the predictions
-(Section 15.2.2).
+A score is an assessor's judgement against the descriptors of SAND2007-5948, Table 3; nothing
+here checks the judgement. The maturity of the process is not the accuracy of the predictions
+(Section 4.1).
 
 ## Tags
 
@@ -82,7 +81,7 @@ credibility, maturity model, PCMM, verification and validation, requirements
 
 ## Summary
 
-- Contents: PCMM scores, requirements and colours (Oberkampf and Roy 2010, Section 15.2–15.3);
+- Contents: PCMM scores, requirements and colours (SAND2007-5948, Sections 4–5);
   NASA-STD-7009B factor levels and thresholds; FDA 2023 risk-informed credibility
 - Results: **green exactly when every assessment meets its requirement; the aggregation triple
   is ordered; no NASA gap exactly when the level reaches its threshold**

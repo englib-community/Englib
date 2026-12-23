@@ -11,12 +11,11 @@ public import Englib.Core.Verification.GridConvergence.Defs
 /-!
 # Code and solution verification certificates (JSON)
 
-Two kinds for the numerical error of a simulation code, after Oberkampf and Roy,
-*Verification and Validation in Scientific Computing* (Cambridge University Press, 2010):
+Two kinds for the numerical error of a simulation code:
 
 * `order-of-accuracy` (code verification, exact solution known): the errors of a code on
   systematically refined meshes, coarse to fine. The claim: on the two finest meshes the
-  observed order `p̂ = ln (e_c / e_f) / ln r` (Eq. (5.22)) lies within `tolerance` of the formal
+  observed order `p̂ = ln (e_c / e_f) / ln r` lies within `tolerance` of the formal
   order.
 
   ```json
@@ -26,11 +25,11 @@ Two kinds for the numerical error of a simulation code, after Oberkampf and Roy,
 
 * `grid-convergence` (solution verification, exact solution unknown): one result on two or three
   meshes refined by a constant factor `r`, fine first. The claim: the uncertainty `U` is at least
-  Roache's grid convergence index, with the factor of safety and the order of the rule
-  `"oberkampf-roy-2010-table-8.1"` (Section 8.6.2, Table 8.1, Eq. (8.78)).
+  the grid convergence index, with the factor of safety and the order of the rule
+  `"gci-v1"` (`Englib.Core.Verification.GridConvergence`).
 
   ```json
-  { "kind": "grid-convergence", "rule": "oberkampf-roy-2010-table-8.1",
+  { "kind": "grid-convergence", "rule": "gci-v1",
     "refinementRatio": {...}, "formalOrder": 2, "solutions": [ f₁, f₂, f₃ ],
     "uncertainty": {...}, "quantity": "drag coefficient" }
   ```
@@ -43,7 +42,7 @@ Two kinds for the numerical error of a simulation code, after Oberkampf and Roy,
 ## Main statements
 
 * `Cert.VerifiedOrderOfAccuracy.mem`: **`p_f − tol ≤ p̂ ≤ p_f + tol`** on the two finest meshes.
-* `Cert.VerifiedGridConvergence.gci_le`: **`GCI ≤ U`** (Table 8.1, two or three meshes).
+* `Cert.VerifiedGridConvergence.gci_le`: **`GCI ≤ U`** (rule `"gci-v1"`, two or three meshes).
 
 ## Tags
 
@@ -159,9 +158,8 @@ def verifyOrderOfAccuracy (cert : OrderOfAccuracyLit) : Except String VerifiedOr
     pure ⟨hc, hf, ec, ef, pf, tol, n, hok⟩
   else
     throw s!"observed order on the two finest meshes ≈ {showFloat3 (approxOrder hc hf ec ef)}, \
-      not within {showShort tol} of the formal order {showShort pf} (Oberkampf and Roy 2010, \
-      Eq. (5.22)). A mismatch points to a coding mistake, a mistake in the exact solution, or \
-      meshes outside the asymptotic range"
+      not within {showShort tol} of the formal order {showShort pf}. A mismatch points to a \
+      coding mistake, a mistake in the exact solution, or meshes outside the asymptotic range"
 
 /-- Parse a JSON string and `verifyOrderOfAccuracy` it. -/
 def verifyOrderOfAccuracyJson (s : String) : Except String VerifiedOrderOfAccuracy := do
@@ -169,14 +167,14 @@ def verifyOrderOfAccuracyJson (s : String) : Except String VerifiedOrderOfAccura
   let cert ← fromJson? (α := OrderOfAccuracyLit) j
   verifyOrderOfAccuracy cert
 
-/-- The rule of the `grid-convergence` kind: Oberkampf and Roy (2010), Section 8.6.2, Table 8.1. -/
-def gciRule : String := "oberkampf-roy-2010-table-8.1"
+/-- The rule of the `grid-convergence` kind (`Englib.Core.Verification.GridConvergence`). -/
+def gciRule : String := "gci-v1"
 
 /-- Raw (untrusted) `grid-convergence` certificate. -/
 structure GridConvergenceLit where
   /-- Must be `"grid-convergence"`. -/
   kind : String
-  /-- Must be `"oberkampf-roy-2010-table-8.1"`. -/
+  /-- Must be `"gci-v1"`. -/
   rule : String
   /-- Constant refinement factor `r > 1` (coarse spacing over fine spacing). -/
   refinementRatio : RatLit
@@ -219,17 +217,16 @@ def verifyGridConvergence (cert : GridConvergenceLit) : Except String VerifiedGr
     if hok : GridConvergence.TwoCheckQ r pf f₁ f₂ U then pure (.two r pf f₁ f₂ U hok)
     else
       throw s!"uncertainty: {showShort U} is below the GCI with two meshes, \
-        3 |f₂ − f₁| / (r^{pf} − 1) = {showShort (3 * (f₂ - f₁).abs / (r ^ pf - 1))} \
-        (Oberkampf and Roy 2010, Section 8.6.2)"
+        3 |f₂ − f₁| / (r^{pf} − 1) = {showShort (3 * (f₂ - f₁).abs / (r ^ pf - 1))}"
   else
     let f₃ := (cert.solutions.getD 2 default).toRat
     unless f₂ ≠ f₁ do
       throw "solutions: the two finest results are equal, so no order can be observed; \
-        Table 8.1 does not apply"
+        the rule gci-v1 does not apply"
     let R := GridConvergence.ratioQ f₁ f₂ f₃
     unless decide (0 < R) do
       throw s!"solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = {showShort R} ≤ 0): \
-        the observed order is undefined and Table 8.1 does not apply"
+        the observed order is undefined and the rule gci-v1 does not apply"
     if hok : GridConvergence.CheckQ r pf f₁ f₂ f₃ U then pure (.three r pf f₁ f₂ f₃ U hok)
     else
       let c := GridConvergence.caseOf r pf R
@@ -239,7 +236,7 @@ def verifyGridConvergence (cert : GridConvergenceLit) : Except String VerifiedGr
         | .observed => showShort (c.fs * (f₂ - f₁).abs / (R - 1))
         | .half => s!"3 |f₂ − f₁| / (√r − 1) ≈ \
             {showFloat3 (3 * verificationFloat (f₂ - f₁).abs / ((verificationFloat r).sqrt - 1))}"
-      throw s!"uncertainty: {showShort U} is below the GCI of Table 8.1, {need} \
+      throw s!"uncertainty: {showShort U} is below the GCI of the rule gci-v1, {need} \
         ({c.describe}, factor of safety {showShort c.fs})"
 
 /-- Parse a JSON string and `verifyGridConvergence` it. -/
@@ -263,17 +260,15 @@ open Englib.Run Englib.Cert Englib.Verification
 def checkOrderOfAccuracy : KindCheck := .simple fun contents => do
   let V ← verifyOrderOfAccuracyJson contents
   let few := if V.levels < 4 then
-      ["at least four meshes, to show the asymptotic range (Oberkampf and Roy 2010, \
-        Section 5.5.1, step 5): this study has " ++ toString V.levels]
+      ["at least four meshes, to show the asymptotic range: this study has " ++ toString V.levels]
     else []
   pure ("verified",
     s!"  (observed order ≈ {showFloat3 (approxOrder V.hc V.hf V.ec V.ef)} on the two finest \
       meshes, formal {showShort V.pf} ± {showShort V.tol}; ",
     few ++ ["errors computed against an exact solution of the same mathematical model \
         (the checker trusts the error values)",
-      "systematic mesh refinement (Section 5.4)",
-      "round-off and iterative errors at most 1% of the finest discretization error \
-        (Section 5.3.2.2)"])
+      "systematic mesh refinement",
+      "round-off and iterative errors at most 1% of the finest discretization error"])
 
 /-- Checks `grid-convergence` certificates. -/
 def checkGridConvergence : KindCheck := .simple fun contents => do
@@ -295,11 +290,10 @@ def checkGridConvergence : KindCheck := .simple fun contents => do
         s!"  (three meshes: observed order ≈ {p}: {c.describe}, factor \
           of safety {showShort c.fs}{ext}; U = {showShort U}; "
   pure ("covered", detail,
-    ["systematic mesh refinement by a constant factor (Section 5.4)",
-      "round-off and iterative errors two orders of magnitude below the discretization error \
-        (Section 8.3.3.5)",
+    ["systematic mesh refinement by a constant factor",
+      "round-off and iterative errors two orders of magnitude below the discretization error",
       "the GCI estimates an uncertainty (aimed at 95% coverage), it does not bound the error; \
-        far from the asymptotic range no factor of safety is guaranteed (Section 8.6.1)"])
+        far from the asymptotic range no factor of safety is guaranteed"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

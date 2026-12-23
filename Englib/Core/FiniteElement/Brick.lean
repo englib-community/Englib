@@ -33,7 +33,7 @@ exact fractions:
    insulated faces.
 
 Then for **every** exact solution `u`, the energy of the error is at most
-`η² = Σ ∫ |σ − a ∇u_h|² / a` over the bricks (Prager and Synge, 1947):
+`η² = Σ ∫ |σ − a ∇u_h|² / a` over the bricks (the Prager–Synge bound):
 `Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²) ≤ η²`.
 
 ## Main definitions

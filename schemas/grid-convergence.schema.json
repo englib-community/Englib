@@ -18,8 +18,8 @@
       "const": "grid-convergence"
     },
     "rule": {
-      "const": "oberkampf-roy-2010-table-8.1",
-      "description": "Oberkampf and Roy (2010), Section 8.6.2, Table 8.1."
+      "const": "gci-v1",
+      "description": "Englib's grid convergence index rule, version 1: factor of safety 1.25 when the observed order is within 10% of the formal order, 3 otherwise (see docs/kinds/grid-convergence.md)."
     },
     "refinementRatio": {
       "$ref": "common.schema.json#/$defs/rat",

@@ -206,7 +206,7 @@ def checkModalCombination : KindCheck := .simple fun contents => do
       between their claimed bounds; ",
     ["the peak of each mode, from a response spectrum (checked elsewhere)",
       "that the rule estimates the peak of the total response (random vibration theory)"] ++
-      (if V.cqc then ["one damping ratio for all modes; Der Kiureghian's (1981) correlation"]
+      (if V.cqc then ["one damping ratio for all modes; Der Kiureghian's correlation"]
        else ["the modes are well apart (SRSS ignores their correlation)"]))
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/

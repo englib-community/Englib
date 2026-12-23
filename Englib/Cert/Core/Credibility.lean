@@ -12,13 +12,13 @@ public import Englib.Core.Credibility.Defs
 # Simulation maturity and credibility certificates (JSON)
 
 A `pcmm` certificate records the maturity assessment of a simulation effort for an application,
-with the predictive capability maturity model (`Englib.Core.Credibility`; Oberkampf and Roy
-2010, Section 15.2): six scores from 0 to 3 in tenths, the project's six required scores, and
+with the predictive capability maturity model (`Englib.Core.Credibility`; Sandia report
+SAND2007-5948, Section 4): six scores from 0 to 3 in tenths, the project's six required scores, and
 the evidence behind each score (references, for example to other certificates). The claim: every
 element meets its requirement.
 
 ```json
-{ "kind": "pcmm", "rule": "oberkampf-roy-2010-section-15.2", "application": "...",
+{ "kind": "pcmm", "rule": "pcmm-v1", "application": "...",
   "assessed": [ {...} × 6 ], "required": [ {...} × 6 ],
   "evidence": [ { "element": 3, "reference": "certificates/order_of_accuracy.json" } ] }
 ```
@@ -80,9 +80,9 @@ namespace Englib.Cert
 open Englib.Credibility
 
 /-- The rule of the `pcmm` kind. -/
-def pcmmRule : String := "oberkampf-roy-2010-section-15.2"
+def pcmmRule : String := "pcmm-v1"
 
-/-- The six elements of the PCMM, in order (Oberkampf and Roy 2010, Table 15.1). -/
+/-- The six elements of the PCMM, in order (SAND2007-5948, Table 1). -/
 def pcmmElements : List String :=
   ["representation and geometric fidelity", "physics and material model fidelity",
     "code verification", "solution verification", "model validation",
@@ -100,7 +100,7 @@ structure PcmmEvidenceLit where
 structure PcmmLit where
   /-- Must be `"pcmm"`. -/
   kind : String
-  /-- Must be `"oberkampf-roy-2010-section-15.2"`. -/
+  /-- Must be `"pcmm-v1"`. -/
   rule : String
   /-- The application of interest. -/
   application : String
@@ -163,7 +163,7 @@ def verifyPcmm (cert : PcmmLit) : Except String VerifiedPcmm := do
     let short := ((a.zip r).zip pcmmElements).filterMap fun ((x, y), n) =>
       if colour x y = .green then none
       else some s!"{n} {showShort x} < {showShort y} ({colourName (colour x y)})"
-    throw s!"requirements not met (Oberkampf and Roy 2010, Table 15.4): {"; ".intercalate short}"
+    throw s!"requirements not met (SAND2007-5948, Section 5.1): {"; ".intercalate short}"
 
 /-- Parse a JSON string and `verifyPcmm` it. -/
 def verifyPcmmJson (s : String) : Except String VerifiedPcmm := do
@@ -446,10 +446,11 @@ def checkPcmm : KindCheck := .simple fun contents => do
   let scores := ", ".intercalate (V.a.map showShort)
   pure ("meets",
     s!"  ({V.application}: assessed [{scores}], {V.evidence} evidence references; ",
-    ["the scores are the assessors' judgements against the descriptors of Table 15.3 \
-        (the checker trusts them)",
+    ["the scores are the assessors' judgements against the descriptors of SAND2007-5948, \
+        Table 3 (the checker trusts them)",
       "the evidence listed is checked separately (check each certificate referenced)",
-      "maturity of the process is not accuracy of the predictions (Section 15.2.2)"])
+      "maturity of the process is not accuracy of the predictions (SAND2007-5948, \
+        Section 4.1)"])
 
 /-- Checks `nasa-credibility` certificates. -/
 def checkNasaCredibility : KindCheck := .simple fun contents => do

@@ -2,7 +2,7 @@
 certificate.
 
 The combined value ``√(Σ rᵢ²)`` (SRSS) or ``√(Σᵢ Σⱼ ρᵢⱼ rᵢ rⱼ)`` (CQC, with Der Kiureghian's
-1981 correlation for one damping ratio) is irrational in general, so the certificate claims an
+correlation for one damping ratio) is irrational in general, so the certificate claims an
 interval around it: the value computed here, widened by a relative margin. The Lean checker
 brackets each ``ρᵢⱼ`` exactly and proves that the value lies in the interval
 (``Englib.Core.Modes.Combination``).

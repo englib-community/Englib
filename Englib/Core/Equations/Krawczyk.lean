@@ -24,7 +24,7 @@ program gives an approximate answer `c`. This module checks, with exact fraction
 solution lies in a box around `c` and that it is the only one in that box. The other inputs of the
 equations (parameters) may have ranges: then the claim holds for every value in them.
 
-The test (R. Krawczyk, 1969) uses a matrix `Y`, any approximate inverse of the matrix of slopes of
+The test (Krawczyk's) uses a matrix `Y`, any approximate inverse of the matrix of slopes of
 `F` at `c` (the program usually has it). The step `g(x) = x − Y F(x)` keeps every point of the box
 in the box, and it brings any two points closer by a factor `q < 1`. Then repeating the step from
 any point settles on exactly one point of the box (the contraction theorem, `ContractingWith`), and

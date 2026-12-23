@@ -41,11 +41,6 @@ material:
 Infinite square well in one dimension; effective masses, finite barriers,
 Coulomb terms (Brus equation) and three-dimensional shapes are not covered.
 
-## References
-
-* [L. E. Brus, *Electron–electron and electron-hole interactions in small
-  semiconductor crystallites*][brus1984]
-
 ## Tags
 
 nanotechnology, quantum confinement, particle in a box, surface-to-volume ratio

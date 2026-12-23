@@ -6,8 +6,8 @@
 
 An `elastic-brick-error` certificate is the 3D form of `elastic-tri-error`: a solid with small
 displacements and a linear material, made of bricks of a grid as in `brick-error`. It bounds the
-error of a finite element displacement in energy (the constitutive relation error, Ladevèze and
-Leguillon, SIAM J. Numer. Anal. 20, 1983; the argument of Prager and Synge, 1947).
+error of a finite element displacement in energy (the constitutive relation error, by the
+argument of the Prager–Synge bound).
 
 **Notation.** Voigt's: the strain is `ε = (ε_xx, ε_yy, ε_zz, γ_yz, γ_xz, γ_xy)` with
 `γ_yz = ∂u_y/∂z + ∂u_z/∂y` and so on, the stress `σ = (σ_xx, σ_yy, σ_zz, σ_yz, σ_xz, σ_xy)`, and

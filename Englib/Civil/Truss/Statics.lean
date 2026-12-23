@@ -53,8 +53,6 @@ Maxwell's count is not sufficient; the exact criterion (full row rank of
 
 * [J. C. Maxwell, *On the calculation of the equilibrium and stiffness of
   frames*][maxwell1864frames]
-* [C. R. Calladine, *Buckminster Fuller's "Tensegrity" structures and Clerk
-  Maxwell's rules for the construction of stiff frames*][calladine1978maxwell]
 
 ## Tags
 

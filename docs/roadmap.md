@@ -279,6 +279,38 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     compression, aliasing when a signal is sampled below twice its bandwidth, ground loops,
     thermal runaway of transistors, fatigue at notches, cavitation at pump inlets, integer
     overflow in counters and timers (partly `fixed-point-controller`).
+- **Generic propagation of errors and noise, applied by domain.** General tools in `Core`, each
+  with a proved bound, then small kinds that apply them to a domain's usual chains:
+  - error propagation: worst case over ranges (done: `robust`, `tolerance`), the usual
+    first-order combination of standard uncertainties (done: `measurement-uncertainty`), and
+    next a first-order estimate with a proved bound on what it neglects (the remainder of the
+    linearisation over the input ranges), so that the quick estimate comes with a guarantee;
+    correlated inputs;
+  - sensitivity and conditioning: a proved bound on the relative change of a result per
+    relative change of each input over the ranges, flagging the ill-conditioned cases (the
+    difference of nearly equal quantities, a nearly singular system);
+  - signal-to-noise through a chain: cascaded noise figures of amplifiers and mixers (Friis's
+    formula), the quantisation noise of converters, the noise bandwidth of filters, the gain
+    of averaging, with the claim that the signal-to-noise ratio at the output stays above a
+    requirement. Applications: radio receivers (with `radio-link`), sensor chains (strain
+    gauges, thermocouples, accelerometers with amplifiers and converters, with
+    `adc-resolution`), the measurements of a control loop, audio and instrumentation.
+- **Numerical computation against known issues.** A check for each classical failure of
+  numerical computation, on the computation as given:
+  - rounding: accumulation in sums, products and loops (`float-error-bound` and rounding step
+    3 above), overflow and underflow (the conditions of each bound; `fixed-point-controller`
+    for integers), catastrophic cancellation (a proved relative error of a difference);
+  - linear algebra: ill-conditioned systems (done after the fact: `linear-system`,
+    `sparse-system`; next, a priori bounds on LU and Cholesky);
+  - time stepping: stability of explicit schemes (the step size within the stability region
+    for each eigenvalue of a linear model, the Courant number of a transport scheme), and
+    stiffness;
+  - discretisation: grid convergence and order of accuracy (done: `grid-convergence`,
+    `order-of-accuracy`), error estimators of finite elements (done for several elements);
+  - iterations: convergence of fixed-point and Newton iterations, proved by contraction or by
+    the Krawczyk test (done for systems of equations: `Core.Equations.Krawczyk`);
+  - sampling and differentiation: aliasing and the noise of finite differences (see the
+    pitfalls above).
 - **Speed: fixed-point intervals** (measured 2026-12-16 on the shared machine; with exact
   fractions, native and interpreted checks were within 10 % of each other). A check spends its time in the
   number of operations on fractions, more than in their length: one Taylor series of `sin`
@@ -330,8 +362,8 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
   estimates, not bounds:
   Englib's place is to recompute them exactly and bracket their effectivity, never to trust
   them. Next:
-  - linear elasticity in 2D and 3D: equilibrated stresses and the constitutive relation error
-    (Ladevèze), the vector form of Prager–Synge, so that ZZ estimates of stresses (what
+  - linear elasticity in 2D and 3D: equilibrated stresses and the constitutive relation error,
+    the vector form of Prager–Synge, so that ZZ estimates of stresses (what
     structural programs report) get the same proved range; then plates and shells (equilibrated
     stress resultants);
   - lower bounds and effectivity on `plate-error` and `brick-error`, and higher-order elements;

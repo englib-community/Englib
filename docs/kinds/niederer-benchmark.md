@@ -25,7 +25,7 @@ The certificate gives the set-up the code used, in the units of Table 3, a relat
 benchmark's and names the classic slips: an intracellular or extracellular conductivity in place
 of the monodomain one, `χ` per cm or per μm, `C_m` per cm². Each run must use benchmark steps,
 once. At the finest time step with runs at `0.2` and `0.1` mm, the grid convergence index of two
-meshes (ratio `2`, factor of safety `3`, the formal order; Oberkampf and Roy 2010, Table 8.1)
+meshes (ratio `2`, factor of safety `3`, the formal order; rule `gci-v1`)
 must be at most the claimed `uncertainty` of the activation time at `P8` on the `0.1` mm mesh.
 The report gives the spread over the time steps on `0.1` mm.
 

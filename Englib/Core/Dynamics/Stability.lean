@@ -33,10 +33,6 @@ LTI systems, nonlinear maps and closed loops alike.
 * `StateSpace.quadratic_nonincreasing`: the quadratic test `Aᵀ P A ≼ P`
   for the free response of an LTI system.
 
-## References
-
-* [A. M. Lyapunov, *The general problem of the stability of motion*][lyapunov1992]
-
 ## Tags
 
 invariant set, Lyapunov function, ranking function, reachability

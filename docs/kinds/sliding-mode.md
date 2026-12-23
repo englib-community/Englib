@@ -4,7 +4,7 @@
 |---|---|
 | `"sliding-mode"` | a sliding-mode design reaches its boundary layer in time and keeps the tracking error bounded, for every model error within a bound |
 
-Sliding-mode control (Slotine and Li, chapter 7) tracks a reference with a model known only up
+Sliding-mode control tracks a reference with a model known only up
 to a bound. For a second-order plant tracked with the error `e`, the sliding variable is
 `s = ė + λ e`; the command cancels the model's estimate and adds a switching term `c` with
 `s c ≥ k |s|` outside a boundary layer `|s| ≤ φ` (a saturation `k sat(s/φ)`, against

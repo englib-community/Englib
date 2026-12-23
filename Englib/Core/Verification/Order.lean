@@ -16,13 +16,11 @@ A numerical scheme of formal order `p` has a discretization error that falls lik
 mesh is refined. Code verification compares the order observed on two meshes, with spacings `rh`
 and `h` (`r > 1`) and errors `e_c` and `e_f` against an exact solution, with the formal order:
 
-  `p̂ = ln (e_c / e_f) / ln r`
+  `p̂ = ln (e_c / e_f) / ln r`.
 
-(Oberkampf and Roy, *Verification and Validation in Scientific Computing*, Cambridge University
-Press, 2010, Section 5.3.2, Eqs. (5.22) and (5.23)). The observed order is irrational in
-general, but a bound on it is a comparison of fractions: `m / q ≤ p̂` exactly when
-`r ^ m ≤ (e_c / e_f) ^ q`, for whole numbers `m` and `q > 0`. A checker compares exact
-fractions and needs no logarithm.
+The observed order is irrational in general, but a bound on it is a comparison of fractions:
+`m / q ≤ p̂` exactly when `r ^ m ≤ (e_c / e_f) ^ q`, for whole numbers `m` and `q > 0`. A
+checker compares exact fractions and needs no logarithm.
 
 ## Main definitions
 
@@ -39,10 +37,9 @@ fractions and needs no logarithm.
 
 The statements are about the numbers given: that they are the errors of the code against an
 exact solution of the same mathematical model, that the meshes are refined systematically and
-that round-off and iterative errors are small (at most 1% of the discretization error,
-Oberkampf and Roy, Section 5.3.2.2) is evidence the checker does not have. A match on two
-meshes does not show that they are in the asymptotic range: Section 5.5.1 (step 5) recommends
-at least four meshes.
+that round-off and iterative errors are small (at most 1% of the discretization error) is
+evidence the checker does not have. A match on two meshes does not show that they are in the
+asymptotic range: at least four meshes are recommended for that.
 
 ## Tags
 
@@ -61,8 +58,8 @@ namespace Englib
 namespace Verification
 
 /-- The observed order of accuracy `ln (ec / ef) / ln r` of errors `ec` on the coarse mesh and
-`ef` on the fine one, refined by the factor `r` (Oberkampf and Roy 2010, Eq. (5.22)). Over the
-reals; meaningful for `r > 1` and positive errors. -/
+`ef` on the fine one, refined by the factor `r`. Over the reals; meaningful for `r > 1` and
+positive errors. -/
 noncomputable def observedOrder (r ec ef : ℝ) : ℝ := Real.log (ec / ef) / Real.log r
 
 /-- **A lower bound on the observed order is a comparison of fractions**: for `r > 1`,

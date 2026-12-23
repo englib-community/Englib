@@ -33,7 +33,7 @@ vertical sides and `sy` across horizontal ones, and the normal part of the flux 
 insulated sides; `η² = Σ ∫ ((sx − a ∂uh/∂x)² + (sy − a ∂uh/∂y)²) / a ≤ tol²`.
 
 **What it proves**: for every exact solution `u`, the energy of the error
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge, 1947). The solution
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (the Prager–Synge bound). The solution
 may be given cell by cell, with the same value and the same flow `a ∂u/∂n` on both sides of
 every cell side. Its slope may jump where the material changes, as long as that line is a grid
 line. Its slope may also grow without limit at a corner of a cell, as long as it grows more

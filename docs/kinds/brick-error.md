@@ -39,7 +39,7 @@ over the powers of `x`. Entry `n` is a list of rows, and row `m` holds the coeff
 - `η² = Σ ∫ |σ − a ∇uh|² / a ≤ tol²`.
 
 **What it proves**: for every exact solution `u`, the energy of the error
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge, 1947). The solution
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (the Prager–Synge bound). The solution
 may be given brick by brick, with the same value and the same flow `a ∂u/∂n` on both sides of
 every face. So its slope may jump where the material changes, as long as that is a grid plane.
 Its slope may also grow without limit along the edges and at the corners of the bricks, as long

@@ -61,11 +61,6 @@ constraint indices per node), unlike right inverses of the statics matrix.
 Both conditions are sufficient, not necessary: some stable trusses need
 Henneberg's type-II step; use a right inverse for those.
 
-## References
-
-* [L. Henneberg, *Die graphische Statik der starren Systeme*][henneberg1911graphische]
-* [G. Laman, *On graphs and rigidity of plane skeletal structures*][laman1970graphs]
-
 ## Tags
 
 Henneberg construction, method of joints, rigidity, assembly, certificate

@@ -7,8 +7,7 @@
 An `elastic-tri-error` certificate is like `tri-error`, but for plane elasticity: a flat body in
 plane stress or plane strain, with small displacements and a linear material. It bounds the error
 of a finite element displacement in energy, the quantity a structural analyst calls the
-constitutive relation error (Ladevèze and Leguillon, SIAM J. Numer. Anal. 20, 1983); the
-argument is that of Prager and Synge (1947).
+constitutive relation error; the argument is that of the Prager–Synge bound.
 
 **Notation.** Voigt's: the strain is `ε = (ε_xx, ε_yy, γ_xy)` with `γ_xy = ∂u_x/∂y + ∂u_y/∂x`,
 the stress `σ = (σ_xx, σ_yy, σ_xy)`, and the material law `σ = C ε`, with `C` a symmetric
@@ -68,9 +67,9 @@ still needed".
 **Producer.** `elastic_fem` (linear triangles, floats) and `elastic_tri_error_certificate` in
 `python/englib_cert/elastic.py`; `elastic_plane_stress` and `elastic_plane_strain` give `C` for
 an isotropic material. The balanced stress comes from an Airy stress function, a quintic on each
-triangle with its value and slope continuous (Argyris' element, Argyris, Fried and Scharpf,
-1968): such a stress balances no load and has continuous tractions, whatever its numbers, so
-they can be rounded to fractions. The loads on the edge fix some of them exactly; the rest are
+triangle with its value and slope continuous (Argyris' element): such a stress balances no
+load and has continuous tractions, whatever its numbers, so they can be rounded to fractions.
+The loads on the edge fix some of them exactly; the rest are
 fitted by least squares to the finite element stress. A load `b` adds `σ_xx = −∫ b_x dx`,
 `σ_yy = −∫ b_y dy`. Limits of this producer (not of the checker): `b` the same polynomial
 everywhere, of degree at most 2; loads of degree at most 3; `g` linear; and at a corner where two

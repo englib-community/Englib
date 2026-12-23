@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Adaptive control: learning unknown parameters while staying bounded
 
-A model-reference adaptive controller (Slotine and Li, chapter 8) tracks a reference model
+A model-reference adaptive controller tracks a reference model
 while its plant has unknown constant parameters `θ*`. With a regressor `φ(t)` (measured
 signals) and the parameter estimates `θ̂(t)`, the tracking error `e` obeys
 
@@ -40,10 +40,6 @@ Only boundedness is proved. That `e → 0` needs Barbalat's lemma (with a bounde
 hold exactly: an unmodelled disturbance can make the estimates drift (a projection or a dead
 zone is then needed), which this module does not cover.
 
-## References
-
-* J.-J. E. Slotine and W. Li, *Applied nonlinear control*, Prentice Hall, 1991, chapter 8.
-
 ## Tags
 
 adaptive control, model reference, MRAC, Lyapunov, parameter estimation
@@ -51,7 +47,7 @@ adaptive control, model reference, MRAC, Lyapunov, parameter estimation
 ## Summary
 
 - Contents: model-reference adaptive control with unknown constant parameters and the update law
-  `θ̂̇ = −γ e φ` (Slotine and Li)
+  `θ̂̇ = −γ e φ`
 - Results: **`V = e² + (b/γ)|θ̂ − θ*|²` never increases** (`V̇ = −2 a e²`), so the tracking error
   and the parameter errors stay bounded, whatever the true parameters (convergence is not proved)
 

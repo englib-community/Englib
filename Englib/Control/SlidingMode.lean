@@ -13,7 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Sliding-mode control: robust tracking despite a bounded model error
 
-Sliding-mode control (Slotine and Li, chapter 7) tracks a reference with a model that is only
+Sliding-mode control tracks a reference with a model that is only
 known up to a bound. For a second-order plant `ẍ = f(x, ẋ) + u` with the tracking error `e`,
 the *sliding variable* is `s = ė + λ e` (`λ > 0`). The command cancels the model's estimate of
 `f` and adds a switching term `c` that pushes `s` towards `0`:
@@ -50,10 +50,6 @@ saturation (`φ > 0`); an ideal switch (`φ = 0`) has solutions in Filippov's se
 theorems do not model. The command's own limits, the sampling of a digital controller and the
 measurement noise are not modelled.
 
-## References
-
-* J.-J. E. Slotine and W. Li, *Applied nonlinear control*, Prentice Hall, 1991, chapter 7.
-
 ## Tags
 
 sliding mode, robust control, variable structure, boundary layer, chattering, reaching time
@@ -61,7 +57,7 @@ sliding mode, robust control, variable structure, boundary layer, chattering, re
 ## Summary
 
 - Contents: sliding-mode control of a second-order plant with a bounded model error, with a boundary
-  layer (Slotine and Li)
+  layer
 - Results: **the layer is reached by `(s0 − φ)/η` and never left**; **the tracking error stays
   within `max(e0, max(s0, φ)/λ)`** and tends to within `φ/λ`, for every model error within the bound
 

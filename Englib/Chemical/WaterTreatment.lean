@@ -38,10 +38,6 @@ Stages are independent and act on concentration only (no recycle, no
 dilution). Removal fractions are given; deriving them from process models is
 outside this module.
 
-## References
-
-* [MWH (J. C. Crittenden et al.), *Water Treatment: Principles and Design*][crittenden2012]
-
 ## Tags
 
 water treatment, removal efficiency, log removal, treatment train

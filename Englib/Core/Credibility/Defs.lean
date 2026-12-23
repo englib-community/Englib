@@ -18,15 +18,16 @@ namespace Englib
 
 namespace Credibility
 
-/-- Highest maturity level: `3` (Oberkampf and Roy 2010, Table 15.1). -/
+/-- Highest maturity level: `3` (SAND2007-5948, Table 1). -/
 def maxLevel : Rat := 3
 
-/-- A score is on the scale: between `0` and `3`, a whole number of tenths (Section 15.2.2). -/
+/-- A score is on the scale: between `0` and `3`, a whole number of tenths (SAND2007-5948,
+Section 4.1). -/
 def InScale (s : Rat) : Prop := 0 ≤ s ∧ s ≤ maxLevel ∧ (s * 10).den = 1
 
 instance (s : Rat) : Decidable (InScale s) := by unfold InScale; infer_instance
 
-/-- The colours of Table 15.4. -/
+/-- The colours of SAND2007-5948, Section 5.1. -/
 inductive Colour where
   /-- The assessment meets or exceeds the requirement. -/
   | green
@@ -38,14 +39,14 @@ inductive Colour where
   | red
   deriving DecidableEq, Repr
 
-/-- The colour of an element from its assessed and required scores (Table 15.4). -/
+/-- The colour of an element from its assessed and required scores (SAND2007-5948, Section 5.1). -/
 def colour (assessed required : Rat) : Colour :=
   if required ≤ assessed then .green
   else if required - assessed ≤ 1 then .yellow
   else if required - assessed ≤ 2 then .pink
   else .red
 
-/-- The aggregation triple `[min, mean, max]` of nonempty scores (Eq. (15.1)). -/
+/-- The aggregation triple `[min, mean, max]` of nonempty scores (SAND2007-5948, Eq. (1)). -/
 def triple (s : List Rat) : Rat × Rat × Rat :=
   (s.foldr min (s.headD 0), s.sum / s.length, s.foldr max (s.headD 0))
 

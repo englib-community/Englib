@@ -39,7 +39,7 @@ rows: row `n` holds the coefficients of `xⁿ y⁰, xⁿ y¹, …`. Schema:
 - `η² = Σ ∫ |σ − a ∇uh|² / a ≤ tol²` (the integrals over triangles are computed exactly).
 
 **What it proves**: for every solution `u` of the model, the energy of the error
-`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (Prager and Synge, 1947). Here "solution"
+`Σ ∫ (a |∇u − ∇u_h|² + c (u − u_h)²)` is at most `tol²` (the Prager–Synge bound). Here "solution"
 has its usual meaning for this kind of equation (the *weak* form): `u` is continuous on each
 triangle, its slope has finite energy, `u = g` on the fixed sides, and
 `Σ ∫ (a ∇u · ∇v + c u v) = Σ ∫ f v` for every test function `v` that is 0 on the fixed sides. The
@@ -93,10 +93,10 @@ polynomial per triangle; any field is accepted) and a claimed range `effectivity
 the effectivity index `η* / √E`, where `E` is the energy of the error. The checker computes
 `η*²` exactly and checks `lo · tol ≤ η*` and `η* ≤ hi · lower.lo`. **What it proves:** for every
 solution, `lo² E ≤ η*² ≤ hi² E` (`Cert.VerifiedTriRec.effectivity`). The Python producer
-`tri_recovered` builds `σ*` by superconvergent patch recovery (`method="spr"`, Zienkiewicz and
-Zhu, Int. J. Numer. Meth. Eng. 33, 1992) or by an average weighted by area (`"average"`). With a
-material that changes from triangle to triangle, a continuous `σ*` is a poor choice; the bound
-on its effectivity still holds.
+`tri_recovered` builds `σ*` by superconvergent patch recovery (`method="spr"`: a least squares
+plane through the slopes at the centroids of the triangles around each corner) or by an
+average weighted by area (`"average"`). With a material that changes from triangle to
+triangle, a continuous `σ*` is a poor choice; the bound on its effectivity still holds.
 
 **The stress at a point.** At a sharp inner corner the true stress has no upper limit: it is
 infinite at the corner point. No check can bound it there. An average over a small area near the

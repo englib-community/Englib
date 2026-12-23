@@ -41,10 +41,6 @@ Elements and species are finite types; the balance is checked exactly over
 `ℤ` by `decide`. Thermochemistry (heats of reaction), equilibrium and kinetics
 are not covered.
 
-## References
-
-* [H. S. Fogler, *Elements of Chemical Reaction Engineering*][fogler2016]
-
 ## Tags
 
 stoichiometry, element balance, conservation of mass, extent of reaction

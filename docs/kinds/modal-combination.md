@@ -11,8 +11,7 @@ their signs) and claimed bounds `upper` and `lower` (default 0) of the combined 
 [`schemas/modal-combination.schema.json`](../../schemas/modal-combination.schema.json); definitions:
 `Englib/Core/Modes/Combination.lean`, `Englib/Cert/Core/Modes/Combination.lean`.
 
-SRSS is `√(Σ rᵢ²)`. CQC is `√(Σᵢ Σⱼ ρᵢⱼ rᵢ rⱼ)` with Der Kiureghian's correlation (A. Der
-Kiureghian, Earthquake Engineering and Structural Dynamics 9 (1981) 419–435)
+SRSS is `√(Σ rᵢ²)`. CQC is `√(Σᵢ Σⱼ ρᵢⱼ rᵢ rⱼ)` with Der Kiureghian's correlation
 `ρ = 8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`, `β = ωⱼ / ωᵢ`. The values are
 irrational, so a certificate claims an interval. For CQC the checker brackets `√β` between
 rationals (squares compared exactly), rounds each `ρ` outward to `10⁻¹²`, and takes the upper

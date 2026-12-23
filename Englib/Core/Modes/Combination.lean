@@ -24,9 +24,7 @@ of the sum of squares (SRSS) `√(Σ rᵢ²)`, or the complete quadratic combina
 ## Main definitions
 
 * `ModalCombination.rho`: the correlation of two modes with the same damping ratio `ζ` and the
-  ratio of frequencies `β`: `ρ = 8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`
-  (A. Der Kiureghian, "A response spectrum method for random vibration analysis of MDF
-  systems", Earthquake Engineering and Structural Dynamics 9 (1981) 419–435).
+  ratio of frequencies `β`: `ρ = 8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`.
 * `ModalCombination.cqcSq`, `srssSq`: the squares of the combined values.
 * `ModalCombination.upperSum`: a bound of `cqcSq` from bounds of each `ρᵢⱼ`.
 
@@ -96,8 +94,8 @@ theorem coefQ_eq (ζ β : ℚ) : coefQ ζ β = coef ζ β := rfl
 
 noncomputable section
 
-/-- The correlation of two modes with damping ratio `ζ` and ratio of frequencies `β`
-(Der Kiureghian 1981): `8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`. -/
+/-- The correlation of two modes with damping ratio `ζ` and ratio of frequencies `β`:
+`8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`. -/
 def rho (ζ β : ℝ) : ℝ := coef ζ β * √β
 
 /-- The denominator is positive. -/

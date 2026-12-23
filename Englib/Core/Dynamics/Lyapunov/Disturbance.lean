@@ -44,10 +44,6 @@ a bound on the rounding error of a controller implementation, obtained for
 example by analysing its machine code, be turned into a bound on the
 behaviour of the controlled system.
 
-## References
-
-* [E. D. Sontag, *Input to state stability: basic concepts and results*][sontag2008iss]
-
 ## Tags
 
 input-to-state stability, disturbance, quantisation, ultimate bound,

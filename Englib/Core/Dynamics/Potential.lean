@@ -26,8 +26,8 @@ or iterating gives a bound on the whole run.
   `V ≥ 0`, it is at most `V x₀`.
 * **Ranking form**: a potential that decreases by at least `Δ > 0` while a
   loop condition holds and stays positive there bounds the number of
-  iterations: `(n − 1) Δ < V x₀` (Floyd's termination argument with a
-  quantitative bound).
+  iterations: `(n − 1) Δ < V x₀` (the ranking-function argument for
+  termination, with a quantitative bound).
 * **Multiplicative (contraction) form**: `V (f x) ≤ ρ V x` with `ρ ≥ 0`
   gives `V (fⁿ x) ≤ ρⁿ V x` (exponential decay of a Lyapunov function).
 
@@ -40,11 +40,6 @@ as much as behind stability of controllers and decay of vibrations.
   guarded by a condition that holds along the run.
 * `Potential.ranking_bound`: iteration bound from a ranking potential.
 * `Potential.contraction`: geometric decay.
-
-## References
-
-* [R. W. Floyd, *Assigning meanings to programs*][floyd1967]
-* [R. E. Tarjan, *Amortized computational complexity*][tarjan1985]
 
 ## Tags
 

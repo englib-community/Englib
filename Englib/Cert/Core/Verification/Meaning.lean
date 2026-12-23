@@ -49,8 +49,8 @@ theorem VerifiedOrderOfAccuracy.mem (V : VerifiedOrderOfAccuracy) :
     rw [e, key]
     exact_mod_cast hhi
 
-/-- **The claimed uncertainty is at least the grid convergence index** of Table 8.1
-(Eq. (8.78)), with the real logarithm, power and square root. -/
+/-- **The claimed uncertainty is at least the grid convergence index** of the rule
+`"gci-v1"`, with the real logarithm, power and square root. -/
 theorem VerifiedGridConvergence.gci_le (V : VerifiedGridConvergence) :
     match V with
     | .three r pf f₁ f₂ f₃ U _ =>

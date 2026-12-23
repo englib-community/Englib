@@ -4,9 +4,8 @@
 |---|---|
 | `"guccione-stress"` | the passive stress (and strain energy) a code gives at some deformations is that of the Guccione law of myocardium |
 
-The Guccione law (Guccione et al., J. Biomech. Eng. 113 (1991) 42–55) is the passive law of
-the cardiac mechanics benchmark of Land et al. (Proc. R. Soc. A 471 (2015) 20150641,
-Eqs. (2.4)–(2.5)):
+The Guccione law is the passive law of the cardiac mechanics benchmark of Land et al. (Proc. R.
+Soc. A 471 (2015) 20150641, Eqs. (2.4)–(2.5)):
 
   `W = (C / 2) (e^Q − 1)`,
   `Q = b_f E₁₁² + b_t (E₂₂² + E₃₃² + E₂₃² + E₃₂²) + b_fs (E₁₂² + E₂₁² + E₁₃² + E₃₁²)`,

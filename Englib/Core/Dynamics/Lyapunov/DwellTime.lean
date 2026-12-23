@@ -50,10 +50,6 @@ lasts at least `τ` steps: an **average dwell time** `τ` with chatter bound `N�
 one `jump`); a certificate with mode-dependent rates can use the largest ones. The condition is
 sufficient, not necessary: a shorter dwell time may also be stable.
 
-## References
-
-* [D. Liberzon, *Switching in Systems and Control*][liberzon2003switching]
-
 ## Tags
 
 switched system, dwell time, average dwell time, multiple Lyapunov functions, certificate

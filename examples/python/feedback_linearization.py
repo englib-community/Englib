@@ -12,7 +12,7 @@ command ``u = x2 + x1 + 3 x0² x1 + v`` cancels the spring and the lag: ``z0' = 
 ``z1' = z2``, ``z2' = v``, exactly, whatever the motion. The Lean checker proves this
 identity as polynomials. With ``v = −8 z0 − 12 z1 − 6 z2`` (three poles at −2) and a
 Lyapunov certificate of the linear loop, the angle, speed and acceleration of the nonlinear
-arm decay exponentially (Slotine and Li, chapter 6).
+arm decay exponentially.
 
 Refused: a feedback that forgets the spring's term ``3 x0² x1`` (the coefficient of that
 monomial is named), a gain changed after the Lyapunov certificate of the linear loop was

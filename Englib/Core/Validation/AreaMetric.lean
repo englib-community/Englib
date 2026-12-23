@@ -14,33 +14,32 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Model validation compares what a model predicts with what experiments measure. When both are
 samples of a quantity (several simulations with uncertain inputs, several measurements), the
-*area metric* of Oberkampf and Roy (*Verification and Validation in Scientific Computing*,
-Cambridge University Press, 2010, Section 12.8.2.2, Eq. (12.52)) is the area between the
-cumulative distribution `F` of the model and the empirical one `Sₙ` of the data:
+*area metric* is the area between the cumulative distribution `F` of the model and the
+empirical one `Sₙ` of the data:
 
   `d(F, Sₙ) = ∫ |F(x) − Sₙ(x)| dx`.
 
 It has the units of the quantity, measures the mismatch of the whole distributions, and has no
 sign. When the model gives an interval for each sample (epistemic uncertainty), its prediction
 is a probability box, between the distribution of the lower ends (above) and that of the upper
-ends (below); the metric is then the area outside the box (Section 12.8.5), zero when the data
+ends (below); the metric is then the area outside the box, zero when the data
 lie inside it.
 
 Here the model and the data are lists of fractions, and their distributions are empirical step
-functions (Eqs. (12.50)–(12.51)). The area is then a finite sum, computed exactly, and is
+functions. The area is then a finite sum, computed exactly, and is
 **proved equal to the integral** over the real line.
 
 ## Main definitions
 
 * `AreaMetric.ecdf`, `AreaMetric.ecdfR`: the empirical distribution of a list, over `ℚ` and `ℝ`.
 * `AreaMetric.gap`: the distance from `s` to the band `[fl, fu]`.
-* `AreaMetric.integrand`, `AreaMetric.areaMetric`: Eq. (12.52), with a probability box.
+* `AreaMetric.integrand`, `AreaMetric.areaMetric`: the area metric, with a probability box.
 * `AreaMetric.areaSum`: the area as a sum over the pieces between consecutive sample values.
 * `AreaMetric.Breaks`: a decidable check that the pieces cover all sample values.
 
 ## Main statements
 
-* `AreaMetric.areaMetric_eq`: **the integral of Eq. (12.52) equals the exact sum**.
+* `AreaMetric.areaMetric_eq`: **the integral of the area metric equals the exact sum**.
 * `AreaMetric.gap_self`: with point samples (no box), the integrand is `|Sₙ(x) − F(x)|`.
 
 ## Implementation notes
@@ -48,8 +47,7 @@ functions (Eqs. (12.50)–(12.51)). The area is then a finite sum, computed exac
 The sum is over the pieces `[b, c)` between consecutive breakpoints; the checker computes the
 breakpoints and checks (`Breaks`) that no sample lies strictly inside a piece, so the step
 functions are constant there. Which samples to compare, and whether a given area is small
-enough for an intended use, are not mathematical questions: the requirement is the user's
-(Oberkampf and Roy 2010, Chapter 13).
+enough for an intended use, are not mathematical questions: the requirement is the user's.
 
 ## Tags
 
@@ -57,7 +55,7 @@ validation metric, area metric, empirical distribution, probability box, Wassers
 
 ## Summary
 
-- Contents: area validation metric of Oberkampf and Roy (2010), Eq. (12.52), with p-boxes
+- Contents: area validation metric, with p-boxes
 - Results: **the exact sum is the integral of the area between the distributions**
 -/
 
@@ -93,13 +91,13 @@ theorem gap_self {K : Type*} [AddCommGroup K] [LinearOrder K] [IsOrderedAddMonoi
   · exact Or.inl (sub_nonneg.2 h)
   · exact Or.inr (sub_nonneg.2 h)
 
-/-- The integrand of Eq. (12.52) with a probability box: the distance from the distribution of
+/-- The integrand of the area metric with a probability box: the distance from the distribution of
 the data `ys` to the band between the distributions of the upper ends `hi` (below) and of the
 lower ends `lo` (above) of the model's samples. -/
 noncomputable def integrand (lo hi ys : List ℚ) (x : ℝ) : ℝ :=
   gap (ecdfR hi x) (ecdfR lo x) (ecdfR ys x)
 
-/-- **The area metric** `∫ gap dx` over the real line (Oberkampf and Roy 2010, Eq. (12.52); with
+/-- **The area metric** `∫ gap dx` over the real line (with
 point samples, `lo = hi` and the integrand is `|Sₙ − F|`). In the units of the quantity. -/
 noncomputable def areaMetric (lo hi ys : List ℚ) : ℝ := ∫ x, integrand lo hi ys x
 
@@ -197,7 +195,7 @@ lemma gap_zero : gap (0 : ℝ) 0 0 = 0 := by simp [gap]
 lemma gap_one : gap (1 : ℝ) 1 1 = 0 := by simp [gap]
 
 /-- **The area metric is the exact sum**: when the breakpoints fit all samples and every list is
-nonempty, `∫ gap dx` of Eq. (12.52) equals `areaSum`. -/
+nonempty, `∫ gap dx` equals `areaSum`. -/
 theorem areaMetric_eq {lo hi ys : List ℚ} {b : ℚ} {rest : List ℚ}
     (hlo : lo ≠ []) (hhi : hi ≠ []) (hys : ys ≠ []) (h : Breaks (lo ++ hi ++ ys) b rest) :
     areaMetric lo hi ys = areaSum lo hi ys b rest := by

@@ -54,7 +54,7 @@ The 440 kinds, by the field of the module that checks them. Each page gives the 
 | `"formula-cases"` | a design rule written as a table of cases has no gap and no overlap; each formula is defined on its region, within limits, monotone, and the cases meet without a jump | [Formula case table certificates](kinds/formula-cases.md) |
 | `"frequency-bands"` | every natural frequency of a structure is above a limit and outside given bands | [Frequency-bands certificates](kinds/frequency-bands.md) |
 | `"gas-heating"` | a flow of an ideal gas mixture warmed or cooled at constant pressure takes a given heat (and has a given entropy change), within a tolerance | [Gas heating certificates](kinds/gas-heating.md) |
-| `"grid-convergence"` | a claimed numerical uncertainty is at least Roache's grid convergence index, with the rule of Oberkampf and Roy (2010), Table 8.1 | [Solution verification: grid convergence index](kinds/grid-convergence.md) |
+| `"grid-convergence"` | a claimed numerical uncertainty is at least the grid convergence index, with the rule `gci-v1` | [Solution verification: grid convergence index](kinds/grid-convergence.md) |
 | `"integer-cases"` | a table of cases over integer variables has exactly one case at every point of its domain | [Integer case tables: no gap, no overlap](kinds/integer-cases.md) |
 | `"integer-ranges"` | an integer computation, or a loop, keeps every value within its type (or a range claimed), for every input within its range | [Integer ranges: no overflow, for every input](kinds/integer-ranges.md) |
 | `"linear-system"` | the floating-point answer of a linear model is close to the exact one, and within limits | [Linear system certificates](kinds/linear-system.md) |

@@ -2,7 +2,7 @@
 """Steam generator, containment and nuclear pressure equipment.
 
 All designs are invented. The range of the containment is the one of real tests
-(CVTR, IN-1403); the range of the steam generator is invented.
+(CVTR); the range of the steam generator is invented.
 
 Usage:
     python3 nuclear_plant.py            # build, check, print a summary

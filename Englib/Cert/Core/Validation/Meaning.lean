@@ -33,7 +33,7 @@ open Englib.Run Englib.Cert Englib.AreaMetric
 
 namespace Englib.Cert
 
-/-- **The exact value of the area metric** (Eq. (12.52)). -/
+/-- **The exact value of the area metric** (`AreaMetric.areaMetric`). -/
 theorem VerifiedAreaMetric.eq (V : VerifiedAreaMetric) :
     areaMetric V.lo V.hi V.ys = areaSum V.lo V.hi V.ys V.b V.rest :=
   areaMetric_eq V.ok.1 V.ok.2.1 V.ok.2.2.1 V.ok.2.2.2.1
@@ -44,8 +44,8 @@ theorem VerifiedAreaMetric.le (V : VerifiedAreaMetric) : areaMetric V.lo V.hi V.
   exact_mod_cast (areaSumQ_eq V.lo V.hi V.ys V.b V.rest ▸ V.ok.2.2.2.2)
 
 open Englib.Comparison in
-/-- **`U_val + |E| ≤ maxModelError`**, for the real validation uncertainty of Roache 2017,
-Eq. (3) or (4). -/
+/-- **`U_val + |E| ≤ maxModelError`**, for the real validation uncertainty
+(root-sum-square or conservative). -/
 theorem VerifiedValidationComparison.bound (V : VerifiedValidationComparison) :
     uVal V.agg V.un V.ui V.ud + |((V.S - V.D : ℚ) : ℝ)| ≤ V.m := by
   have h := (uVal_le_iff V.agg V.un V.ui V.ud (V.m - |V.S - V.D|)).2
@@ -54,7 +54,7 @@ theorem VerifiedValidationComparison.bound (V : VerifiedValidationComparison) :
   linarith
 
 open Englib.Comparison in
-/-- **Any model error in the interval `E ± U_val` (Roache 2017, Eq. (5b)) is at most
+/-- **Any model error in the interval `E ± U_val` is at most
 `maxModelError` in absolute value.** -/
 theorem VerifiedValidationComparison.model_error_le (V : VerifiedValidationComparison) {δ : ℝ}
     (h₁ : ((V.S - V.D : ℚ) : ℝ) - uVal V.agg V.un V.ui V.ud ≤ δ)

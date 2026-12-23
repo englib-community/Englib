@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
 """Solution verification on published cardiac grid studies, in exact fractions.
 
-Pathmanathan and Gray, "Verification of computational models of cardiac electro-physiology",
-Int. J. Numer. Meth. Biomed. Engng. 30 (2014) 525-544, report two grid studies of the Chaste
-code, with each mesh half the previous one (r = 2):
+Two published grid studies of the Chaste code, with each mesh half the previous one (r = 2):
 
-* Table III: problem M-1D (an FDA test problem with an exact solution), quantity
+* problem M-1D (an FDA test problem with an exact solution), quantity
   q = ||V||_{L∞(L2)}, exact value 1. The observed order tends to 2 and the grid convergence
   index (GCI) covers the true error.
-* Table II: conduction velocity in a physiological 1D fibre, no exact solution. On the three
-  coarsest meshes the results oscillate and the GCI rule of Oberkampf and Roy (2010, Table 8.1)
-  does not apply; on the three finest, the observed order (about 1.47) is far from the formal
-  one, so the factor of safety is 3.
+* conduction velocity in a physiological 1D fibre, no exact solution. On the three
+  coarsest meshes the results oscillate and the GCI rule gci-v1 does not apply; on the three
+  finest, the observed order (about 1.47) is far from the formal one, so the factor of safety
+  is 3.
 
-The values are copied from the paper's tables (as published, rounded); the certificates claim
+The values are as published (rounded); the certificates claim
 the GCI of each study. Each line of output is a certificate checked by Englib.
 
 Usage:
@@ -34,16 +32,16 @@ import _englib_path  # noqa: F401  (repository copy of the library)
 from englib_cert import (ENGLIB_HOME, check, grid_convergence_certificate,
                          grid_convergence_index)
 
-#: Table III, M-1D: q_h for h = 0.1, 0.05, 0.025 (coarse to fine). Exact value 1.
+#: M-1D: q_h for h = 0.1, 0.05, 0.025 (coarse to fine). Exact value 1.
 M1D = [F("0.95326"), F("0.98799"), F("0.99698")]
-#: Table II, conduction velocity (cm/ms): h = 0.05, 0.025, 0.0125 cm (oscillating) ...
+#: Conduction velocity (cm/ms): h = 0.05, 0.025, 0.0125 cm (oscillating) ...
 CV_COARSE = [F("0.073638"), F("0.079808"), F("0.077012")]
-#: ... and h = 0.0015625, 0.00078125, 0.000390625 cm (the paper prints 0.0007813 and 0.0003906).
+#: ... and h = 0.0015625, 0.00078125, 0.000390625 cm (printed 0.0007813 and 0.0003906).
 CV_FINE = [F("0.074505"), F("0.074455"), F("0.074437")]
 #: Formal order of the spatial discretization (linear finite elements) for V.
 FORMAL_V = 2
-#: Formal order taken for the conduction velocity: the paper finds it "may be slowly converging
-#: to 1"; with order 1 the GCI is the larger, more cautious one.
+#: Formal order taken for the conduction velocity: the published study suggests it may converge
+#: slowly to 1; with order 1 the GCI is the larger, more cautious one.
 FORMAL_CV = 1
 
 
@@ -64,9 +62,9 @@ BAD = {"grid_convergence_cardiac_cv_oscillating": gci(CV_COARSE, FORMAL_CV,
 def main() -> int:
     m1d = grid_convergence_index(list(reversed(M1D)), 2, FORMAL_V)
     cv = grid_convergence_index(list(reversed(CV_FINE)), 2, FORMAL_CV)
-    print(f"M-1D: observed order {m1d['observed']:.3f} (paper: 1.951), case {m1d['case']}, "
+    print(f"M-1D: observed order {m1d['observed']:.3f} (published: 1.951), case {m1d['case']}, "
           f"GCI {float(m1d['gci']):.3e}, true error {float(1 - M1D[-1]):.3e}")
-    print(f"CV:   observed order {cv['observed']:.3f} (paper: 1.467), case {cv['case']}, "
+    print(f"CV:   observed order {cv['observed']:.3f} (published: 1.467), case {cv['case']}, "
           f"factor of safety {cv['fs']}, GCI {float(cv['gci']):.3e} cm/ms\n")
     results = check(list(GOOD.values()) + list(BAD.values()))
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]

@@ -39,11 +39,6 @@ substrate washes them out.
 Stability of the steady states, maintenance, decay and recycle are not
 covered. The Monod function is `Englib.saturation` (`Core.Saturation`).
 
-## References
-
-* [J. Monod, *The growth of bacterial cultures*][monod1949]
-* [H. L. Smith and P. Waltman, *The Theory of the Chemostat*][smith1995]
-
 ## Tags
 
 chemostat, Monod kinetics, washout, biological treatment

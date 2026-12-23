@@ -873,7 +873,7 @@ def _recover(cert, method):
         if method == "average" or len(ks) < 3:
             continue
         # Least squares fit of a + b ξ + c η over the patch centroids, in coordinates scaled
-        # to [-1, 1] on the patch (Zienkiewicz, Zhu and Wu 1993), evaluated at the corner.
+        # to [-1, 1] on the patch, evaluated at the corner.
         xs = [cen[k][0] for k in ks]
         ys = [cen[k][1] for k in ks]
         x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
@@ -906,7 +906,7 @@ def tri_recovered(cert, *, method="spr", digits=12, margin=1e-6) -> dict:
     The recovered flux ``σ*`` is continuous and linear on each triangle, with its values at the
     corners taken from the slopes ``a ∇u_h`` around each corner: by superconvergent patch recovery
     (``method="spr"``: a least squares plane through the values at the centroids of the
-    triangles around the corner, as in Zienkiewicz and Zhu 1992), or by their average weighted by
+    triangles around the corner), or by their average weighted by
     area (``"average"``). Its estimate ``η*² = Σ ∫ |σ* - a ∇u_h|² / a`` is what a
     Zienkiewicz–Zhu error estimator reports; it is not a bound. With the proved
     ``lo² ≤ E ≤ tol²``, the effectivity index ``η* / √E`` lies in ``[η* / tol, η* / lo]``, which

@@ -51,10 +51,6 @@ and its steady state. Not covered: transients (except through
 `IsForcedSolution.sub`), several frequencies, nonlinear behaviour, and the
 accuracy of the model with respect to the real structure.
 
-## References
-
-* [R. W. Clough and J. Penzien, *Dynamics of structures*][clough1993dynamics]
-
 ## Tags
 
 forced vibration, harmonic response, steady state, amplitude, resonance

@@ -44,10 +44,6 @@ sufficient condition, not a necessary one: a switched system can be stable for e
 without one. Each mode being stable on its own is not enough: switching between two stable
 matrices can make the state grow.
 
-## References
-
-* [D. Liberzon, *Switching in Systems and Control*][liberzon2003switching]
-
 ## Tags
 
 switched system, common Lyapunov function, arbitrary switching, jitter, certificate

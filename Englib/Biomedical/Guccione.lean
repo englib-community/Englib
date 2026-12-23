@@ -13,9 +13,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 /-!
 # The Guccione law of passive myocardium
 
-The transversely isotropic strain energy of Guccione et al. (J. Biomech. Eng. 113 (1991)
-42–55), the law of the cardiac mechanics benchmark of Land et al. (Proc. R. Soc. A 471 (2015)
-20150641, Eqs. (2.4)–(2.5)):
+The transversely isotropic strain energy of the Guccione law, the law of the cardiac mechanics
+benchmark of Land et al. (Proc. R. Soc. A 471 (2015) 20150641, Eqs. (2.4)–(2.5)):
 
   `W = (C / 2) (e^Q − 1)`,
   `Q = b_f E₁₁² + b_t (E₂₂² + E₃₃² + E₂₃² + E₃₂²) + b_fs (E₁₂² + E₂₁² + E₁₃² + E₃₁²)`,

@@ -48,10 +48,6 @@ Linear kinetics, instantaneous distribution, identical doses at equal
 intervals. Absorption phases, nonlinear elimination, multiple compartments
 and variability between patients are not covered.
 
-## References
-
-* [M. Rowland and T. N. Tozer, *Clinical Pharmacokinetics and Pharmacodynamics*][rowland2011]
-
 ## Tags
 
 pharmacokinetics, repeated dosing, accumulation, steady state

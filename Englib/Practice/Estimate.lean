@@ -30,7 +30,7 @@ A task is estimated with an optimistic value `a`, a most likely value `m` and a 
 
 ## Implementation notes
 
-The weights are those of Malcolm, Roseboom, Clark and Fazar (Operations Research 7(5), 1959). The
+The weights 1, 4, 1 (divided by 6) are the usual PERT weights. The
 mean of a sum is the sum of the means; the most likely values do not add up that way.
 
 ## Tags
@@ -55,7 +55,7 @@ namespace Estimate
 
 variable {K : Type} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Weight 4 of the most likely value in the PERT mean (Malcolm et al., Oper. Res. 7(5), 1959). -/
+/-- Weight 4 of the most likely value in the PERT mean. -/
 def modeWeight : K := 4
 
 /-- PERT mean `(a + 4 m + b) / 6`. -/

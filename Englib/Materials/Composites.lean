@@ -42,10 +42,6 @@ The same formulas apply to any property that mixes like a modulus in
 parallel and in series (thermal and electrical conductivity, density for
 Voigt). Fractions are assumed positive (phases that are present).
 
-## References
-
-* [R. Hill, *The elastic behaviour of a crystalline aggregate*][hill1952]
-
 ## Tags
 
 composite, rule of mixtures, Voigt bound, Reuss bound, effective modulus

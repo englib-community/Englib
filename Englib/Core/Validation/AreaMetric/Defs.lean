@@ -20,7 +20,7 @@ namespace Englib
 namespace AreaMetric
 
 /-- The empirical distribution of the samples `xs` at `x`: the fraction of samples at most `x`
-(right-continuous; Oberkampf and Roy 2010, Eqs. (12.50)–(12.51)). `0` for an empty list. -/
+(right-continuous). `0` for an empty list. -/
 def ecdf (xs : List Rat) (x : Rat) : Rat := (xs.countP (fun a => decide (a ≤ x)) : Rat) / xs.length
 
 /-- The pieces `(b, c)` between consecutive breakpoints of `b :: rest`. -/

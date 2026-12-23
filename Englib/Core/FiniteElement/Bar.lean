@@ -24,7 +24,7 @@ using only `u_h`:
 1. The checker builds a flux `σ` that balances the load exactly: `σ' = c u_h − f` on each element,
    with `σ` continuous (one free constant `σ₀`).
 2. The mismatch `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the error:
-   `∫ (a e'² + c e²) ≤ η²` (Prager and Synge, 1947).
+   `∫ (a e'² + c e²) ≤ η²` (the Prager–Synge bound).
 3. Walking along the bar from the nearer end gives a bound at every point:
    `|u(x) − u_h(x)| ≤ tol` whenever `L η² / (2 a) ≤ tol²`.
 

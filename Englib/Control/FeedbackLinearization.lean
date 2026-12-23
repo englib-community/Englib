@@ -20,8 +20,7 @@ the command `u = α(x) + β(x) v` and new coordinates `z = T(x)` such that
 `ż = A z + B v` **exactly**, for every motion and every new input `v`.
 
 Then the linear theory applies to `z`: with `v = K z` and a Lyapunov certificate for
-`A + B K`, `z(t) = T(x(t))` decays exponentially. This is input-state linearization
-(Slotine and Li, chapter 6).
+`A + B K`, `z(t) = T(x(t))` decays exponentially. This is input-state linearization.
 
 The condition is a polynomial identity, checked exactly: for each coordinate `l`,
 
@@ -51,10 +50,6 @@ the state unobserved by `z`. The theorems are about `z = T(x)`; that `T` determi
 separate claim. Polynomial models only (a `sin` must be replaced by a polynomial with a stated
 error, which then enters as a disturbance).
 
-## References
-
-* J.-J. E. Slotine and W. Li, *Applied nonlinear control*, Prentice Hall, 1991, chapter 6.
-
 ## Tags
 
 feedback linearization, nonlinear control, exact linearization, computed torque, polynomial
@@ -62,7 +57,7 @@ feedback linearization, nonlinear control, exact linearization, computed torque,
 ## Summary
 
 - Contents: feedback linearization of a polynomial system `ẋ = f(x) + g(x) u`: a feedback `u = α(x)
-  + β(x) v` and coordinates `z = T(x)` (Slotine and Li)
+  + β(x) v` and coordinates `z = T(x)`
 - Results: **along every motion, `ż = A z + B v` exactly** (a polynomial identity); with `v = K z`
   and a Lyapunov certificate of `A + B K`, **`z(t)` decays exponentially**
 

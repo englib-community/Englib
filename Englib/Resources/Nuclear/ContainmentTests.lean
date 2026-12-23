@@ -29,12 +29,6 @@ pressure the peak above atmosphere. The air is taken at atmospheric pressure at 
 so it overestimates. The building is about ten times smaller than that of a large
 reactor, so large reactors are outside the range: they need tests of their own size.
 
-## References
-
-* R. C. Schmitt, G. E. Bingham, J. A. Norberg, *Simulated Design Basis Accident Tests of
-  the Carolinas Virginia Tube Reactor Containment, Final Report*, IN-1403, Idaho Nuclear
-  Corporation, Table I and section on pressure history (public report)
-
 ## Tags
 
 containment, steam release, validation, test data, range of validity

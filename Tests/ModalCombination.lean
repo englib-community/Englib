@@ -18,7 +18,7 @@ open Englib
 /-! ## Modal combination: exact bounds of the correlation -/
 
 open ModalCombination in
-/-- Two modes 5 % apart, 5 % damping: `ρ ≈ 0.807452` (Der Kiureghian 1981); the exact bounds
+/-- Two modes 5 % apart, 5 % damping: `ρ ≈ 0.807452`; the exact bounds
 bracket it within `10⁻¹²`. -/
 example : 8074520 / 10 ^ 7 ≤ rhoLo (1 / 20) (21 / 20) ∧
     rhoHi (1 / 20) (21 / 20) ≤ 8074521 / 10 ^ 7 ∧

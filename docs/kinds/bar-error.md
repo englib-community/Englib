@@ -14,6 +14,6 @@ fixed end values), and a bound `tol`. Schema:
 **What it proves**: every exact solution `u` (twice differentiable, with a continuous second
 derivative) is within `tol` of the finite element solution at every point of the bar. The checker
 builds, with exact fractions, a flux `σ` with `σ' = c u_h − load` on each element, continuous at
-the nodes. Then `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the error (Prager and Synge,
-1947), and `L η² / (2a) ≤ tol²` gives the bound at every point. For plates, see
+the nodes. Then `η² = Σ ∫ (σ − a u_h')² / a` bounds the energy of the error (the
+Prager–Synge bound), and `L η² / (2a) ≤ tol²` gives the bound at every point. For plates, see
 `plate-error`; for solids made of bricks, `brick-error`; for meshes of triangles, `tri-error`.

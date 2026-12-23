@@ -17,7 +17,7 @@
       "const": "pcmm"
     },
     "rule": {
-      "const": "oberkampf-roy-2010-section-15.2"
+      "const": "pcmm-v1"
     },
     "application": {
       "type": "string",

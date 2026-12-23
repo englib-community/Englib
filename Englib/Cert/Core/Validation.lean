@@ -14,10 +14,9 @@ public import Englib.Core.Validation.Paired.Defs
 # Validation metric certificates (JSON)
 
 An `area-metric` certificate compares the samples of a model's prediction with measured data. The
-claim: the area between their distributions (Oberkampf and Roy, *Verification and Validation in
-Scientific Computing*, Cambridge University Press, 2010, Eq. (12.52)) is at most `maxArea`, a
-requirement set by the user for the intended use. With `modelHigh`, each model sample is an
-interval `[model[i], modelHigh[i]]` and the prediction a probability box (Section 12.8.5).
+claim: the area between their distributions (the area metric, `Englib.Core.Validation.AreaMetric`)
+is at most `maxArea`, a requirement set by the user for the intended use. With `modelHigh`, each
+model sample is an interval `[model[i], modelHigh[i]]` and the prediction a probability box.
 
 ```json
 { "kind": "area-metric", "model": [ {...}, ... ], "data": [ {...}, ... ],
@@ -25,13 +24,13 @@ interval `[model[i], modelHigh[i]]` and the prediction a probability box (Sectio
 ```
 
 A `validation-comparison` certificate compares one simulation result with one experimental value
-(`Englib.Core.Validation.Comparison`: ASME V&V 20-2009 as quoted by Roache 2017). The claim: the
-bound on the model error, `U_val + |E|` (Roache 2017, Eq. (9)), is at most `maxModelError`, the
-user's requirement. The report says which case of Roache 2017 applies: 1A (`|E| ≥ 7 U_val`: `E`
+(`Englib.Core.Validation.Comparison`, after ASME V&V 20-2009). The claim: the bound on the
+model error, `U_val + |E|`, is at most `maxModelError`, the user's requirement. The report says
+which case applies: 1A (`|E| ≥ 7 U_val`: `E`
 estimates the model error) or 2\* (the model error is within the noise of the exercise).
 
 ```json
-{ "kind": "validation-comparison", "rule": "roache-2017-eq-4", "simulation": {...},
+{ "kind": "validation-comparison", "rule": "validation-conservative-v1", "simulation": {...},
   "data": {...}, "uNum": {...}, "uInput": {...}, "uData": {...}, "maxModelError": {...} }
 ```
 
@@ -162,7 +161,7 @@ def verifyAreaMetric (cert : AreaMetricLit) : Except String VerifiedAreaMetric :
       unless decide (Breaks (lo ++ hi ++ ys) b rest) do throw "internal: breakpoints"
       let u := cert.units.map (" " ++ ·) |>.getD ""
       throw s!"area metric: {showShort (areaSumQ lo hi ys b rest)}{u}, above maxArea = \
-        {showShort m}{u} (Oberkampf and Roy 2010, Eq. (12.52))"
+        {showShort m}{u}"
 
 /-- Parse a JSON string and `verifyAreaMetric` it. -/
 def verifyAreaMetricJson (s : String) : Except String VerifiedAreaMetric := do
@@ -170,18 +169,18 @@ def verifyAreaMetricJson (s : String) : Except String VerifiedAreaMetric := do
   let cert ← fromJson? (α := AreaMetricLit) j
   verifyAreaMetric cert
 
-/-! ### Validation comparison (ASME V&V 20-2009, Roache 2017) -/
+/-! ### Validation comparison (after ASME V&V 20-2009) -/
 
 open Englib.Comparison in
 /-- The rules of the `validation-comparison` kind and their aggregations of `U_val`. -/
 def comparisonRules : List (String × Aggregation) :=
-  [("roache-2017-eq-3", .rss), ("roache-2017-eq-4", .roache2017)]
+  [("validation-rss-v1", .rss), ("validation-conservative-v1", .conservative)]
 
 /-- Raw (untrusted) `validation-comparison` certificate. -/
 structure ValidationComparisonLit where
   /-- Must be `"validation-comparison"`. -/
   kind : String
-  /-- `"roache-2017-eq-3"` (root-sum-square) or `"roache-2017-eq-4"` (conservative). -/
+  /-- `"validation-rss-v1"` (root-sum-square) or `"validation-conservative-v1"` (conservative). -/
   rule : String
   /-- Simulation result `S`. -/
   simulation : RatLit
@@ -238,7 +237,7 @@ def approxUVal (agg : Aggregation) (un ui ud : Rat) : Float :=
   comparisonFloat (offset agg un) + Float.sqrt (comparisonFloat (radicand agg un ui ud))
 
 open Englib.Comparison in
-/-- Whether case 1A of Roache 2017 applies, `case1AFactor · U_val ≤ |E|`, decided exactly. -/
+/-- Whether case 1A applies, `case1AFactor · U_val ≤ |E|`, decided exactly. -/
 def isCase1A (agg : Aggregation) (S D un ui ud : Rat) : Bool :=
   decide (UValLe agg un ui ud ((S - D).abs / case1AFactor))
 
@@ -272,8 +271,8 @@ def verifyValidationComparison (cert : ValidationComparisonLit) :
         "U_val alone exceeds the requirement: the validation exercise is too uncertain to \
           decide (reduce the numerical, input or experimental uncertainty)"
     throw s!"model error bound: U_val + |E| ≈ {uv + comparisonFloat (S - D).abs}{u} (U_val ≈ \
-      {uv}, E = {showShort (S - D)}), above maxModelError = {showShort m}{u} (Roache 2017, \
-      Eq. (9)); {hint}"
+      {uv}, E = {showShort (S - D)}), above maxModelError = {showShort m}{u}; \
+      {hint}"
 
 /-- Parse a JSON string and `verifyValidationComparison` it. -/
 def verifyValidationComparisonJson (s : String) :
@@ -421,8 +420,8 @@ def checkAreaMetric : KindCheck := .simple fun contents => do
     ["the model samples and the data describe the same quantity in the same conditions",
       "the measurements and their uncertainty are the experimenters' (the checker trusts the \
         values)",
-      "the required area for the intended use is the user's (Oberkampf and Roy 2010, \
-        Chapter 13); with few samples the area is itself uncertain"])
+      "the required area for the intended use is the user's; with few samples the area is \
+        itself uncertain"])
 
 /-- Checks `validation-comparison` certificates. -/
 def checkValidationComparison : KindCheck := .simple fun contents => do
@@ -433,13 +432,13 @@ def checkValidationComparison : KindCheck := .simple fun contents => do
     else "case 2*: the model error is within the noise of the exercise"
   pure ("within",
     s!"  (E = S − D = {showShort E}, U_val ≈ {approxUVal V.agg V.un V.ui V.ud}, \
-      U_val + |E| ≤ {showShort V.m}; {case} (Roache 2017); ",
+      U_val + |E| ≤ {showShort V.m}; {case}; ",
     ["S and D are the same quantity at the same conditions, and the uncertainties are \
         estimated as in ASME V&V 20-2009 (the checker trusts the values)",
       "the model error is probably, not certainly, in E ± U_val (about 95 % with expanded \
         uncertainties)",
       "one set point: the domain of validation and any extrapolation to the application are \
-        separate questions (Roache 2017)"])
+        separate questions"])
 
 /-- Checks `paired-comparison` certificates. -/
 def checkPairedComparison : KindCheck := .simple fun contents => do

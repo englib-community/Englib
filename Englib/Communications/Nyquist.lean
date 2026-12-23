@@ -16,8 +16,8 @@ public import Mathlib.Tactic.Ring
 /-!
 # Nyquist rate
 
-Over a noiseless channel of bandwidth `B` (Hz) at most `2 B` symbols pass each second (Nyquist,
-1928). With `2ᵏ` signal levels each symbol carries `k` bits.
+Over a noiseless channel of bandwidth `B` (Hz) at most `2 B` symbols pass each second (Nyquist's
+limit). With `2ᵏ` signal levels each symbol carries `k` bits.
 
 ## Main definitions
 

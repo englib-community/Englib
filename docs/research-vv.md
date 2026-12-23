@@ -2,8 +2,7 @@
 
 Research codes in computational fluid dynamics, multiphysics, machine learning and computational
 physiology produce numbers that others build on: a paper, a design decision, a regulatory
-submission. Verification and validation (V&V) is how such numbers earn trust (Oberkampf and Roy,
-*Verification and Validation in Scientific Computing*, Cambridge University Press, 2010):
+submission. Verification and validation (V&V) is how such numbers earn trust:
 
 * **code verification**: the code solves its equations correctly;
 * **solution verification**: the numerical error of one result is estimated;
@@ -30,7 +29,7 @@ and [PDF](https://englib-community.github.io/Englib/slides/research-vv.pdf).
 | Quantities of interest | Are the activation times, action potential durations and conduction velocities read off the traces right? | [`activation-times`](kinds/activation-times.md) | `examples/python/cardiac_activation.py` |
 | Code verification | Does my cardiac code run the N-version benchmark as defined, and is its activation time at P8 converged? | [`niederer-benchmark`](kinds/niederer-benchmark.md) | `examples/python/niederer_benchmark.py` |
 | Solution verification | Is the mesh fine enough for every case of a cohort, not only the one studied? | [`cohort-convergence`](kinds/cohort-convergence.md) | `examples/python/cardiac_cohort_mesh_study.py` |
-| Solution verification | How large is the discretization error of a result (Roache's grid convergence index)? | [`grid-convergence`](kinds/grid-convergence.md) | `examples/python/mesh_study.py`, `cardiac_published_studies.py` |
+| Solution verification | How large is the discretization error of a result (the grid convergence index)? | [`grid-convergence`](kinds/grid-convergence.md) | `examples/python/mesh_study.py`, `cardiac_published_studies.py` |
 | Solution verification | Is a solver's answer to `K u = f`, or an ODE trajectory, within a proved distance of the exact one? | [`linear-system`](kinds/linear-system.md), [`sparse-system`](kinds/sparse-system.md), [`trajectory`](kinds/trajectory.md) | [examples by problem](examples-by-problem.md) |
 | Stability | Does an explicit step keep the solution bounded (CFL)? | [`upwind-courant`](kinds/upwind-courant.md) | |
 | Validation | How far are the model's predictions from measured data? | [`area-metric`](kinds/area-metric.md) | `examples/python/cardiac_verification.py` |
@@ -48,15 +47,15 @@ range (`Core.Validity`): the same principle applies to a network and its trainin
 ## Computational fluid dynamics and multiphysics
 
 A typical study runs the same case on three or four meshes refined by a constant factor. The
-`grid-convergence` checker applies the rule of Oberkampf and Roy (2010), Table 8.1: it decides
+`grid-convergence` checker applies the rule `gci-v1`: it decides
 whether the observed order agrees with the formal one, picks the factor of safety (1.25 or 3)
 and checks that your stated numerical uncertainty is at least the grid convergence index,
 exactly, with the real logarithm and power of the formulas proved in Lean. Oscillating results
 are refused, because no order can be observed. The same holds for any coupled problem: the
 certificate is about one scalar result and its meshes, whatever the physics.
 
-To compare with an experiment, `validation-comparison` follows ASME V&V 20-2009 as quoted by
-Roache (2017): the comparison error `E = S − D`, the validation uncertainty from the numerical
+To compare with an experiment, `validation-comparison` follows the approach of ASME V&V
+20-2009: the comparison error `E = S − D`, the validation uncertainty from the numerical
 (for example the GCI), input and experimental uncertainties, and the bound `U_val + |E|` on the
 model error. When `U_val` alone exceeds the requirement, the report says the experiment, not
 the model, is the problem.
@@ -78,7 +77,7 @@ inference rounds, so leave a margin; other activation functions are not covered 
 
 The U.S. Food and Drug Administration publishes test problems with exact solutions for cardiac
 electrophysiology software (FDA/CDRH, *Verification Test Problems Cardiac Electrophysiology
-Modeling Software*, 2023, after Pathmanathan and Gray, 2014). Englib proves in Lean that the
+Modeling Software*, 2023). Englib proves in Lean that the
 published solutions satisfy the monodomain and bidomain equations, the cell model, the boundary
 and initial conditions, in any dimension (`Englib/Biomedical/CardiacTestProblems.lean`). The
 `cardiac-ep-convergence` checker then takes the transmembrane voltage computed by your solver on
@@ -110,10 +109,10 @@ Figure 4B); `paired-comparison` decides both exactly. In
 `examples/python/cardiac_map_validation.py` (synthetic measurements) a model with its fibres
 turned by 90 degrees keeps a correlation of 0.90 but has an RMS error of 30, and is refused.
 
-The grid studies published with these problems (Pathmanathan and Gray, 2014, Tables II and III)
-are checked in `examples/python/cardiac_published_studies.py`: on problem M-1D the grid
-convergence index covers the true error; for the conduction velocity of a physiological fibre the
-three coarsest meshes oscillate, and the checker refuses them.
+Published grid studies of these problems are checked in
+`examples/python/cardiac_published_studies.py`: on problem M-1D the grid convergence index covers
+the true error; for the conduction velocity of a physiological fibre the three coarsest meshes
+oscillate, and the checker refuses them.
 
 Without an exact solution, the N-version benchmark of Niederer et al. (Phil. Trans. R. Soc. A,
 2011) compares codes on one slab. `niederer-benchmark` checks that a code's set-up is the

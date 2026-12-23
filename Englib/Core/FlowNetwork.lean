@@ -56,10 +56,6 @@ Everything holds over any commutative ring and is purely algebraic: no
 constitutive law (head loss, Ohm's law) is assumed, so these results apply
 to every network model built on them, including approximate solutions.
 
-## References
-
-* [B. D. H. Tellegen, *A general network theorem, with applications*][tellegen1952]
-
 ## Tags
 
 network, flow, conservation, Kirchhoff's current law, continuity, Tellegen

@@ -11,10 +11,8 @@ the exact solution). The checker takes the two finest meshes, `r = h_c / h_f`, a
 
 `p_f − tol ≤ ln (e_c / e_f) / ln r ≤ p_f + tol`
 
-(Oberkampf and Roy, *Verification and Validation in Scientific Computing*, Cambridge University
-Press, 2010, Section 5.3.2, Eqs. (5.22) and (5.23)) with fractions only:
-`r ^ m ≤ (e_c / e_f) ^ q` for the bound `m / q`. The tolerance is the user's: the book does not
-fix one.
+with fractions only: `r ^ m ≤ (e_c / e_f) ^ q` for the bound `m / q`. The tolerance is the
+user's: Englib does not fix one.
 
 ```json
 { "kind": "order-of-accuracy", "formalOrder": 2,
@@ -26,8 +24,8 @@ fix one.
 
 **What it does not prove**: that the errors are those of the code (the checker trusts the
 values), that the exact solution is right, or that the meshes are in the asymptotic range; the
-report asks for at least four meshes (Section 5.5.1, step 5) and for round-off and iterative
-errors at most 1% of the discretization error (Section 5.3.2.2). A passed check is evidence for
+report asks for at least four meshes and for round-off and iterative errors at most 1% of the
+discretization error. A passed check is evidence for
 the absence of the coding mistakes that the order would reveal, not of all mistakes.
 
 Schema: [`schemas/order-of-accuracy.schema.json`](../../schemas/order-of-accuracy.schema.json);

@@ -1,5 +1,4 @@
-"""Producers of verification and validation certificates (Oberkampf and Roy, *Verification and
-Validation in Scientific Computing*, Cambridge University Press, 2010): observed order of
+"""Producers of verification and validation certificates: observed order of
 accuracy (``order-of-accuracy``), grid convergence index (``grid-convergence``), area validation
 metric (``area-metric``), predictive capability maturity (``pcmm``).
 
@@ -43,10 +42,10 @@ __all__ = [
     "validation_comparison_certificate",
 ]
 
-#: The rule of ``grid-convergence``: Oberkampf and Roy (2010), Section 8.6.2, Table 8.1.
-GCI_RULE = "oberkampf-roy-2010-table-8.1"
+#: The rule of ``grid-convergence`` (``Englib.Core.Verification.GridConvergence``).
+GCI_RULE = "gci-v1"
 
-#: Factors of safety and limits of Table 8.1 (Oberkampf and Roy 2010; Roache 1998).
+#: Factors of safety and limits of the rule ``gci-v1``.
 _FS_ASYMPTOTIC = Fraction(5, 4)
 _FS_OTHER = Fraction(3)
 
@@ -60,7 +59,7 @@ def _q(x) -> dict:
 
 
 def observed_order(spacing_coarse, spacing_fine, error_coarse, error_fine) -> float:
-    """``ln (e_c / e_f) / ln (h_c / h_f)`` in floating point (Eq. (5.22)), for reports."""
+    """``ln (e_c / e_f) / ln (h_c / h_f)`` in floating point, for reports."""
     return math.log(_f(error_coarse) / _f(error_fine)) / math.log(
         _f(spacing_coarse) / _f(spacing_fine))
 
@@ -85,7 +84,7 @@ def _sqrt_below(r: Fraction, digits: int = 12) -> Fraction:
 
 
 def grid_convergence_index(solutions: Sequence, refinement_ratio, formal_order: int) -> dict:
-    """The case of Table 8.1, its factor of safety and the smallest uncertainty the
+    """The case of the rule ``gci-v1``, its factor of safety and the smallest uncertainty the
     ``grid-convergence`` checker accepts (exact, or just above the GCI when ``p = 1/2``).
 
     ``solutions`` is fine first: ``[f1, f2]`` or ``[f1, f2, f3]``. Raises ``ValueError`` when the
@@ -102,7 +101,7 @@ def grid_convergence_index(solutions: Sequence, refinement_ratio, formal_order: 
         raise ValueError("the two finest results are equal: no observed order")
     big_r = (f[2] - f[1]) / (f[1] - f[0])
     if big_r <= 0:
-        raise ValueError(f"oscillating convergence (R = {big_r}): Table 8.1 does not apply")
+        raise ValueError(f"oscillating convergence (R = {big_r}): the rule gci-v1 does not apply")
     out = {"ratio": big_r, "observed": math.log(big_r) / math.log(r)}
     if r ** (9 * pf) <= big_r ** 10 <= r ** (11 * pf):
         out.update(case="agree", fs=_FS_ASYMPTOTIC, gci=_FS_ASYMPTOTIC * delta / (r ** pf - 1))
@@ -137,9 +136,9 @@ def _ecdf(xs: Sequence[Fraction], x: Fraction) -> Fraction:
 
 
 def area_metric(model: Sequence, data: Sequence, model_high: Sequence | None = None) -> Fraction:
-    """The area between the distributions of ``model`` and ``data`` (Oberkampf and Roy 2010,
-    Eq. (12.52)), exact; with ``model_high``, the area outside the probability box of the
-    intervals ``[model[i], model_high[i]]`` (Section 12.8.5)."""
+    """The area between the distributions of ``model`` and ``data`` (the area
+    metric), exact; with ``model_high``, the area outside the probability box of the
+    intervals ``[model[i], model_high[i]]``."""
     lo = [_f(x) for x in model]
     hi = [_f(x) for x in model_high] if model_high is not None else lo
     ys = [_f(x) for x in data]
@@ -169,11 +168,10 @@ def area_metric_certificate(*, model: Sequence, data: Sequence, max_area,
     return cert
 
 
-#: The rule of ``pcmm``: Oberkampf and Roy (2010), Section 15.2 (after Oberkampf, Trucano and
-#: Pilch, SAND2007-5948).
-PCMM_RULE = "oberkampf-roy-2010-section-15.2"
+#: The rule of ``pcmm``: Oberkampf, Trucano and Pilch, SAND2007-5948, Sections 4-5.
+PCMM_RULE = "pcmm-v1"
 
-#: The six elements of the PCMM, in the order of the certificate (Table 15.1).
+#: The six elements of the PCMM, in the order of the certificate (SAND2007-5948, Table 1).
 PCMM_ELEMENTS = ("representation and geometric fidelity", "physics and material model fidelity",
                  "code verification", "solution verification", "model validation",
                  "uncertainty quantification and sensitivity analysis")
@@ -190,21 +188,20 @@ def pcmm_certificate(*, application: str, assessed: Sequence, required: Sequence
     return cert
 
 
-# Validation comparison: ASME V&V 20-2009 as quoted by Roache, J. Verif. Valid. Uncert. 2 (2017)
-# 024501, Eqs. (1)-(9). Rule names say how U_val is aggregated.
-VALIDATION_RULES = ("roache-2017-eq-3", "roache-2017-eq-4")
+# Validation comparison, after ASME V&V 20-2009 (formulas as Englib uses them). Rule names say
+# how U_val is aggregated.
+VALIDATION_RULES = ("validation-rss-v1", "validation-conservative-v1")
 
 
 def validation_comparison(simulation, data, u_num, u_input, u_data,
-                          rule: str = "roache-2017-eq-4") -> dict:
-    """E = S - D, U_val (Eq. (3) root-sum-square, or Eq. (4) U_num + RSS of the others, as
-    floats), the bound U_val + |E| on the model error (Eq. (9)) and Roache's case: "1A" when
-    |E| >= 7 U_val (Eq. (8)), else "2*"."""
+                          rule: str = "validation-conservative-v1") -> dict:
+    """E = S - D, U_val (root-sum-square, or U_num + RSS of the others, as floats), the
+    bound U_val + |E| on the model error and the case: "1A" when |E| >= 7 U_val, else "2*"."""
     if rule not in VALIDATION_RULES:
         raise ValueError(f"rule must be one of {VALIDATION_RULES}")
     e = float(simulation) - float(data)
     un, ui, ud = float(u_num), float(u_input), float(u_data)
-    if rule == "roache-2017-eq-3":
+    if rule == "validation-rss-v1":
         u_val = math.sqrt(un * un + ui * ui + ud * ud)
     else:
         u_val = un + math.sqrt(ui * ui + ud * ud)
@@ -213,7 +210,7 @@ def validation_comparison(simulation, data, u_num, u_input, u_data,
 
 
 def validation_comparison_certificate(*, simulation, data, u_num, u_input, u_data,
-                                      max_model_error, rule: str = "roache-2017-eq-4",
+                                      max_model_error, rule: str = "validation-conservative-v1",
                                       quantity: str | None = None,
                                       units: str | None = None) -> dict:
     """A ``validation-comparison`` certificate: the claim U_val + |S - D| <= max_model_error."""

@@ -53,11 +53,6 @@ This is **first-order (infinitesimal) statics of a pin-jointed model** with
 exact coordinates. It says nothing about member strength, buckling, large
 displacements, or how close a stable truss is to being a mechanism.
 
-## References
-
-* [S. Pellegrino and C. R. Calladine, *Matrix analysis of statically and
-  kinematically indeterminate frameworks*][pellegrino1986matrix]
-
 ## Tags
 
 static determinacy, mechanism, rigidity, Fredholm alternative, certificate

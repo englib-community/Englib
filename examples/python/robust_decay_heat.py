@@ -19,7 +19,7 @@ from englib_cert import ENGLIB_HOME, check, exp, inp, log, robust_certificate, s
 
 P0, T, TOP = inp(0), inp(1), inp(2)
 POW = lambda x: exp(-F(2, 10) * log(x))  # x to the power -0.2
-HEAT = F(622, 10000) * P0 * (POW(T) - POW(T + TOP))  # Way–Wigner approximation (1948)
+HEAT = F(622, 10000) * P0 * (POW(T) - POW(T + TOP))  # Way–Wigner approximation
 
 
 def plant(capacity=35):

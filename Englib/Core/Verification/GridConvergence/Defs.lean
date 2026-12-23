@@ -22,24 +22,24 @@ namespace Verification
 namespace GridConvergence
 
 /-- Factor of safety when the observed order agrees with the formal order: `1.25`
-(Oberkampf and Roy 2010, Table 8.1; Roache 1998). -/
+(rule `"gci-v1"`). -/
 def fsAsymptotic : Rat := 5 / 4
 
-/-- Factor of safety otherwise, and with two meshes: `3` (Oberkampf and Roy 2010, Table 8.1 and
-Section 8.6.2; Roache 1998). -/
+/-- Factor of safety otherwise, and with two meshes: `3`
+(rule `"gci-v1"`). -/
 def fsOther : Rat := 3
 
 /-- Agreement of the observed and formal orders: relative difference at most `0.1`
-(Oberkampf and Roy 2010, Table 8.1). -/
+(rule `"gci-v1"`). -/
 def agreement : Rat := 1 / 10
 
-/-- Smallest order used in the GCI when the orders disagree: `0.5` (Oberkampf and Roy 2010,
-Table 8.1). -/
+/-- Smallest order used in the GCI when the orders disagree: `0.5`
+(rule `"gci-v1"`). -/
 def minOrder : Rat := 1 / 2
 
-/-- Which line of Table 8.1 applies, and which power `r ^ p` it uses, decided with fractions:
-the orders agree; they do not and `p̂ ≥ p_f` (so `p = p_f`); `1/2 ≤ p̂ < p_f` (so `p = p̂`,
-`r ^ p = R`); `p̂ < 1/2` (so `p = 1/2`, `r ^ p = √r`). -/
+/-- Which line of the rule `"gci-v1"` applies, and which power `r ^ p` it uses, decided with
+fractions: the orders agree; they do not and `p̂ ≥ p_f` (so `p = p_f`); `1/2 ≤ p̂ < p_f`
+(so `p = p̂`, `r ^ p = R`); `p̂ < 1/2` (so `p = 1/2`, `r ^ p = √r`). -/
 inductive Case where
   /-- `|p̂ − p_f| / p_f ≤ 0.1`. -/
   | agree
@@ -58,7 +58,7 @@ def Case.describe : Case → String
   | .observed => "orders disagree, p = observed order"
   | .half => "orders disagree, observed below 1/2, p = 1/2"
 
-/-- The case of Table 8.1, from `r`, `p_f` and `R`. -/
+/-- The case of the rule, from `r`, `p_f` and `R`. -/
 def caseOf (r : Rat) (pf : Nat) (R : Rat) : Case :=
   if r ^ (9 * pf) ≤ R ^ 10 ∧ R ^ 10 ≤ r ^ (11 * pf) then .agree
   else if r ^ pf ≤ R then .formal

@@ -3,10 +3,10 @@
 
 A simulation of a wall heat flux is compared with one measurement (invented numbers, for
 illustration). The validation uncertainty combines the numerical uncertainty (a grid convergence
-index), the uncertainty from the inputs and the experimental uncertainty (ASME V&V 20-2009, as
-quoted by Roache, J. Verif. Valid. Uncert. 2 (2017) 024501). Three cases:
+index), the uncertainty from the inputs and the experimental uncertainty (after ASME V&V
+20-2009). Three cases:
 
-* the model error is bounded by the requirement, though within the noise (Roache's case 2*);
+* the model error is bounded by the requirement, though within the noise (case 2*);
 * a larger discrepancy, well above the noise: E estimates the model error (case 1A);
 * an experiment too uncertain to decide anything: refused, and the report says why.
 
@@ -41,7 +41,7 @@ CASES = {
 REQUIRED = {"noise": F(5), "discrepancy": F(25), "uncertain": F(5)}
 
 
-def comparison(name, rule="roache-2017-eq-4"):
+def comparison(name, rule="validation-conservative-v1"):
     s, d, un, ui, ud = CASES[name]
     return validation_comparison_certificate(simulation=s, data=d, u_num=un, u_input=ui,
                                              u_data=ud, max_model_error=REQUIRED[name],

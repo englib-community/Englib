@@ -55,7 +55,6 @@ controller and model uncertainty are outside the statement.
 
 ## References
 
-* [A. M. Lyapunov, *The general problem of the stability of motion*][lyapunov1992]
 * [S. Boyd et al., *Linear matrix inequalities in system and control
   theory*][boyd1994lmi]
 

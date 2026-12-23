@@ -32,7 +32,7 @@ time `T`, on structured grids coarse to fine (`axes`: the coordinates along each
 first from `−1` to `2`, the others in `[0, 1]`; values with the last direction varying fastest).
 The checker computes the exact `V` and `φ_e` at every node with proved rational bounds of `π`,
 `√2`, `cos` and `√`, bounds the largest nodal error of each field on each grid, and checks that
-on the two finest grids the observed order of each (Oberkampf and Roy 2010, Eq. (5.22)) is within
+on the two finest grids the observed order of each, `ln (e_c / e_f) / ln r`, is within
 `tolerance` of `formalOrder`. Without the ground electrode (`"ground": false`), the value at the
 first node, at `x₁ = −1`, is subtracted from every value of `φ_e` first: the arbitrary `C(t)`
 cancels, and the result is compared with the grounded solution.
@@ -51,7 +51,7 @@ together in space and time as the solver's formal order assumes. The FDA notes t
 problems are essentially one-dimensional in every dimension (the solution depends on `x₁` only).
 The cell model is not physiological: a passed check verifies the implementation of the
 equations, not a model of any heart, and says nothing about patients or devices. At least four
-grids in the asymptotic range are recommended (Oberkampf and Roy 2010, Section 5.5.1).
+grids in the asymptotic range are recommended.
 
 **Example**: `examples/python/cardiac_bath_verification.py`, a finite-volume solver whose errors
 fall by 4 at each refinement; the same solver with full control volumes at the ends of the

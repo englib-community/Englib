@@ -20,7 +20,7 @@ Electrophysiology Modeling Software*, 2023) at a time `T`, on structured grids r
 coarse to fine. The checker computes the exact solution `V = √(1 + T) ∏ cos(j π x_j)` itself, with
 proved rational bounds, finds the largest nodal error on each grid, and checks that on the two
 finest grids the observed order of convergence is within `tolerance` of `formalOrder`
-(Oberkampf and Roy 2010, Eq. (5.22)). Nothing computed by the solver is trusted but the values
+(`Englib.Verification.observedOrder`). Nothing computed by the solver is trusted but the values
 of `V`.
 
 ```json
@@ -311,7 +311,7 @@ def checkCardiacEp : KindCheck := .simple fun contents => do
     ["the values are those of the solver on the FDA test problem (the checker trusts them)",
       "only V at the nodes is compared, not u or the extracellular potential",
       "a non-physiological cell model: the solver's equations are verified, not a heart model",
-      "at least four grids in the asymptotic range (Oberkampf and Roy 2010, Section 5.5.1)"])
+      "at least four grids in the asymptotic range"])
 
 /-- The certificate kinds of this module, with their handlers and help lines. -/
 def kinds : List KindEntry := [

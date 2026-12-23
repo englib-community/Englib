@@ -59,10 +59,6 @@ covered: nonlinear stiffness or damping, forced and resonant response
 amplitudes, damping estimates, model updating, and the accuracy of the
 matrices with respect to the real structure.
 
-## References
-
-* [R. W. Clough and J. Penzien, *Dynamics of structures*][clough1993dynamics]
-
 ## Tags
 
 vibration, natural frequency, modal analysis, energy, Rayleigh quotient
