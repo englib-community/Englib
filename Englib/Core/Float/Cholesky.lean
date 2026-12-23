@@ -57,8 +57,9 @@ namespace Float
 
 /-- `y` may be the floating-point square root of `a ≥ 0` in the format `F`: if `√a` does not
 overflow, `|y − √a| ≤ u √a + eta`. This is what rounding `√a` to nearest gives (IEEE 754-2019
-requires `squareRoot` to be correctly rounded, clause 5.4.1, to be reviewed); `a` negative is
-not covered (the checker proves every computed `a` positive). -/
+lists `squareRoot` among the operations of clause 5.4.1, rounded as clause 5.1 says of every
+operation: the exact result, then rounded); `a` negative is not covered (the checker proves
+every computed `a` positive). -/
 def RoundsSqrt (F : Fmt) (a y : ℚ) : Prop :=
   Real.sqrt a ≤ F.max → |(y : ℝ) - Real.sqrt a| ≤ F.u * Real.sqrt a + F.eta
 

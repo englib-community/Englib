@@ -9,6 +9,7 @@ public import Englib.Cert.Core.Float.Error
 public import Englib.Core.Float.Error
 public import Englib.Core.Float.Loop
 public import Englib.Core.Float.Cholesky
+public import Englib.Core.Float.Expr
 
 /-!
 # Floating-point error bound certificates: what a verified one means
@@ -19,8 +20,8 @@ checker runs without it.
 ## Main statements
 
 * `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
-  `.cholesky`, `.recurrence`, `.loop`: every run of the algorithm in the format is within the
-  claimed bound of the exact result.
+  `.cholesky`, `.recurrence`, `.loop`, `.formula`: every run of the algorithm in the format is
+  within the claimed bound of the exact result.
 -/
 
 @[expose] public section
@@ -152,5 +153,17 @@ theorem loop {A B : List (List ℚ)} {x0 : List ℚ} {U X : ℚ} {N : ℕ}
   have e := V.herr
   rw [h] at e
   exact (loopErrUp_spec e hx0 hub hlu hrun t).imp fun _ _ k => k.trans V.hle
+
+/-- **Formulas**: every run in the format of the formula on its inputs (each operation rounded
+with the model of the certificate and keeping its exact result when that is a number of the
+format, `RoundsE`; square roots rounded, `RoundsSqrt`; negations exact) gives a result (its last
+value) within the claimed bound of the exact result of the formula, over the reals. -/
+theorem formula {xs : List ℚ} {prog : List ENode} (h : V.algo = .formula xs prog) {zs : List ℚ}
+    (hrun : ERun V.F V.ex xs prog zs) :
+    |(zs.getLast? |>.getD 0 : ℝ) -
+        ((eExact (xs.map fun x : ℚ => (x : ℝ)) prog).getLast? |>.getD 0)| ≤ V.bound := by
+  have e := V.herr
+  rw [h] at e
+  exact (exprErrUp_spec e hrun).trans (by exact_mod_cast V.hle)
 
 end Englib.Cert.VerifiedFloatErrorBound

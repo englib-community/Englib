@@ -437,7 +437,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How wrong is a finite element model of a solid block? [`elastic_block_error.py`](../examples/python/elastic_block_error.py)
 - How wrong is a finite element model of a plate? [`elastic_cantilever_error.py`](../examples/python/elastic_cantilever_error.py)
 - How much error can a loop, a recursion or a time-stepping scheme accumulate? [`error_accumulation.py`](../examples/python/error_accumulation.py)
-- How far can a sum, dot product, polynomial, linear solve or loop computed in floating [`float_error_bound.py`](../examples/python/float_error_bound.py)
+- How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
 - Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)

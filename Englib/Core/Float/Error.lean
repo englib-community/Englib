@@ -48,15 +48,20 @@ to nearest, this is proved, not assumed (`rounds_roundRaw`, from `Englib.Core.Fl
   `((1 + u)^(2n) − 1) Σ |aᵢ| |x|ⁱ + hornerEta`, with or without fused multiply-add.
 * `Float.pow_le_inv`: `(1 + u)^n ≤ 1 / (1 − n u)`, to bound the factors by fractions.
 * `Float.rounds_roundRaw`: the model holds for rounding to nearest in the binary formats;
-  `Float.rounds_roundDirRaw`: for every rounding direction, with the model `Fmt.withDir`.
+  `Float.rounds_roundDirRaw`: for every rounding direction, with the model `Fmt.withDir`;
+  `Float.rounds_flush`: with subnormal results flushed to zero, `Fmt.flush`;
+  `Float.rounds_twice`, `Float.Rounds.twice_left`: rounded in an intermediate format, then
+  stored or not, `Fmt.twice`; `Float.rounds_binary_mono`: a wider format meets the model of a
+  narrower one.
 
 ## Implementation notes
 
 The bounds are the classical ones of the first-order analysis (`γ_n = n u / (1 − n u)`), kept
 exact with `(1 + u)^n`, plus the terms of `eta` that cover results among the subnormal numbers.
-Not modelled: other rounding directions, flushing subnormal numbers to zero, extended precision
-in intermediate results, and compilers that reorder operations other than a sum (a reordered sum
-is covered). Whether the program does what the model says is evidence, not proved.
+The other rounding directions, flushing subnormal numbers to zero and an intermediate format
+(double rounding) are covered by other models (`Fmt.withDir`, `Fmt.flush`, `Fmt.twice`). Not
+modelled: compilers that reorder operations other than a sum (a reordered sum is covered).
+Whether the program does what the model says is evidence, not proved.
 
 ## Tags
 
@@ -1695,6 +1700,102 @@ theorem rounds_roundDirRaw {p emax : ℕ} (hp : 1 ≤ p) (d : Dir) (x : ℚ) :
   | towardPositive => exact dir _
   | towardNegative => exact dir _
   | towardZero => exact dir _
+
+
+/-- **A looser model**: a rounding that satisfies the model `F` satisfies every model with larger
+relative and absolute errors and a smaller largest number. -/
+theorem Rounds.mono {F G : Fmt} (hu : F.u ≤ G.u) (he : F.eta ≤ G.eta) (hm : G.max ≤ F.max)
+    {x y : ℚ} (h : Rounds F x y) : Rounds G x y := fun hx => by
+  have := h (hx.trans hm)
+  nlinarith [abs_nonneg x]
+
+/-- The relative and absolute errors of a model of rounding `d` in a binary format are not
+negative. -/
+theorem withDir_nonneg (p emax : ℕ) (d : Dir) :
+    0 ≤ ((Fmt.binary p emax).withDir d).u ∧ 0 ≤ ((Fmt.binary p emax).withDir d).eta := by
+  cases d <;> simp only [Fmt.withDir, Fmt.directed, Fmt.binary] <;> constructor <;> positivity
+
+/-- **A wider format satisfies the model of a narrower one**: rounding in any direction in a
+binary format of precision `p' ≥ p` and greatest exponent `emax' ≥ emax` satisfies the model of
+the format of precision `p ≥ 1` and greatest exponent `emax` (a smaller unit roundoff, smaller
+subnormal numbers, a larger largest number). -/
+theorem rounds_binary_mono {p p' emax emax' : ℕ} (hp : 1 ≤ p) (hpp : p ≤ p')
+    (he : emax ≤ emax') (d : Dir) {x y : ℚ}
+    (h : Rounds ((Fmt.binary p' emax').withDir d) x y) :
+    Rounds ((Fmt.binary p emax).withDir d) x y := by
+  have pu : (1 : ℚ) / 2 ^ p' ≤ 1 / 2 ^ p :=
+    one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) hpp)
+  have pe : (1 : ℚ) / 2 ^ (p' + emax' - 1) ≤ 1 / 2 ^ (p + emax - 1) :=
+    one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by omega))
+  have p2 : (2 : ℚ) / 2 ^ p' ≤ 2 / 2 ^ p :=
+    div_le_div_of_nonneg_left (by norm_num) (by positivity)
+      (pow_le_pow_right₀ (by norm_num) hpp)
+  have p1 : (2 : ℚ) / 2 ^ p ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    calc (2 : ℚ) = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ p := pow_le_pow_right₀ (by norm_num) hp
+  have pm : (2 - 2 / 2 ^ p : ℚ) * 2 ^ emax ≤ (2 - 2 / 2 ^ p') * 2 ^ emax' :=
+    mul_le_mul (by linarith) (pow_le_pow_right₀ (by norm_num) he) (by positivity)
+      (by linarith)
+  cases d <;> simp only [Fmt.withDir, Fmt.directed, Fmt.binary] at h ⊢ <;>
+    exact h.mono (by linarith) (by linarith) pm
+
+/-- **Flushing to zero**: a result rounded in the direction `d` in the binary format `B`
+(`p ≥ 1`), then replaced by `0` when it, or the exact result, is smaller in magnitude than the
+least positive normal number, satisfies the model of the direction with the least positive
+normal number added to its absolute error (`Fmt.flush`). This covers the usual modes that flush
+subnormal results to zero (tiny before or after rounding); a subnormal operand read as zero is
+an input of the computation, given as the program holds it. -/
+theorem rounds_flush (B : Binary) (hp : 1 ≤ B.p) (d : Dir) {x y : ℚ}
+    (h : y = B.roundDirRaw d x ∨
+      y = 0 ∧ (|x| < B.minNormal ∨ |B.roundDirRaw d x| < B.minNormal)) :
+    Rounds ((B.fmt.withDir d).flush B.minNormal) x y := by
+  obtain ⟨p, emax⟩ := B
+  intro hx
+  have r := rounds_roundDirRaw (emax := emax) hp d x hx
+  obtain ⟨hu, he⟩ := withDir_nonneg p emax d
+  have ht : 0 ≤ (Binary.minNormal ⟨p, emax⟩) := by simp only [Binary.minNormal]; positivity
+  simp only [Fmt.flush, Binary.fmt] at hx r hu he ⊢
+  have ax := abs_nonneg x
+  have hux : 0 ≤ ((Fmt.binary p emax).withDir d).u * |x| := mul_nonneg hu ax
+  rcases h with rfl | ⟨rfl, hs | hs⟩
+  · linarith
+  · rw [zero_sub, abs_neg]; linarith
+  · rw [zero_sub, abs_neg]
+    have := abs_sub_abs_le_abs_sub x ((Binary.mk p emax).roundDirRaw d x)
+    rw [abs_sub_comm] at this
+    linarith
+
+/-- **Double rounding**: a result rounded in the model `W`, then again in the model `F`,
+satisfies the model `Fmt.twice W F` (relative and absolute errors of `W` not negative, relative
+error of `F` not negative). -/
+theorem rounds_twice {W F : Fmt} (hW : 0 ≤ W.u) (hF : 0 ≤ F.u) {x y z : ℚ}
+    (h₁ : Rounds W x y) (h₂ : Rounds F y z) : Rounds (W.twice F) x z := by
+  intro hx
+  simp only [Fmt.twice, le_min_iff] at hx ⊢
+  have e₁ := h₁ hx.1
+  have hy : |y| ≤ (1 + W.u) * |x| + W.eta := by
+    have := abs_sub_abs_le_abs_sub y x
+    linarith
+  have hyF : |y| ≤ F.max := by
+    have := (le_div_iff₀ (by linarith)).1 hx.2
+    linarith
+  have e₂ := h₂ hyF
+  have := mul_le_mul_of_nonneg_left hy hF
+  calc |z - x| ≤ |z - y| + |y - x| := abs_sub_le z y x
+    _ ≤ (W.u + F.u + W.u * F.u) * |x| + (W.eta * (1 + F.u) + F.eta) := by nlinarith
+
+/-- **A result rounded once** satisfies the model of double rounding `Fmt.twice W F` too (all
+errors not negative): a program may keep some intermediate results in `W` and store others in
+`F`. -/
+theorem Rounds.twice_left {W F : Fmt} (hW : 0 ≤ W.u) (hWe : 0 ≤ W.eta) (hF : 0 ≤ F.u)
+    (hFe : 0 ≤ F.eta) {x y : ℚ} (h : Rounds W x y) : Rounds (W.twice F) x y := by
+  intro hx
+  simp only [Fmt.twice, le_min_iff] at hx ⊢
+  have := h hx.1
+  have := mul_nonneg (mul_nonneg hW hF) (abs_nonneg x)
+  have := mul_nonneg hF (abs_nonneg x)
+  nlinarith
 
 end Float
 

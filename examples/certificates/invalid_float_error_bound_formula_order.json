@@ -1,0 +1,20 @@
+{
+ "kind": "float-error-bound",
+ "format": "binary64",
+ "algorithm": "formula",
+ "inputs": [
+  100000,
+  "3435973829584455/34359738368",
+  "2674777890687885/9223372036854775808",
+  4
+ ],
+ "program": [
+  {
+   "op": "sqrt",
+   "args": [
+    20
+   ]
+  }
+ ],
+ "bound": 5.56e-15
+}

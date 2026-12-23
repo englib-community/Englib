@@ -19,9 +19,11 @@
       "enum": [
         "binary16",
         "binary32",
-        "binary64"
+        "binary64",
+        "binary128",
+        "binary64Extended"
       ],
-      "description": "the IEEE 754 binary format, rounding to nearest"
+      "description": "the IEEE 754 binary format (clause 3.6), or binary64Extended, the least extended format of binary64 (clause 3.7, Table 3.7: precision 64, emax 16383, as x87's)"
     },
     "rounding": {
       "enum": [
@@ -31,6 +33,23 @@
         "towardZero"
       ],
       "description": "the rounding direction of every operation (IEEE 754-2019 clause 4.3); default tiesToEven"
+    },
+    "intermediate": {
+      "enum": [
+        "binary16",
+        "binary32",
+        "binary64",
+        "binary128",
+        "binary64Extended"
+      ],
+      "description": "a format in which every operation rounds first, its result then stored in format or kept (wider registers or accumulator, double rounding)"
+    },
+    "subnormals": {
+      "enum": [
+        "keep",
+        "flush"
+      ],
+      "description": "flush if subnormal results may be flushed to zero; default keep"
     },
     "algorithm": {
       "enum": [
@@ -42,7 +61,8 @@
         "lu",
         "ldlt",
         "cholesky",
-        "recurrence"
+        "recurrence",
+        "formula"
       ],
       "description": "the algorithm whose rounding error is bounded"
     },
@@ -129,6 +149,46 @@
       "type": "integer",
       "minimum": 1,
       "description": "a number of steps N over which the loop contracts (algorithm recurrence with stateBound): only |A^N| must contract, not |A|"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the inputs of a formula (algorithm formula), each exact as the program holds it"
+    },
+    "program": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "op",
+          "args"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "add",
+              "sub",
+              "mul",
+              "div",
+              "fma",
+              "sqrt",
+              "neg"
+            ]
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "description": "the steps of a formula: an operation on the values at the places args (the inputs from 0, then each earlier step in order); the result is the last step's"
     },
     "bound": {
       "$ref": "common.schema.json#/$defs/rat",

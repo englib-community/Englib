@@ -9,6 +9,7 @@ public import Englib.Cert.Basic
 public import Englib.Core.Float.Error.Defs
 public import Englib.Core.Float.Loop.Defs
 public import Englib.Core.Float.Cholesky.Defs
+public import Englib.Core.Float.Expr.Defs
 
 /-!
 # Floating-point error bound certificates (JSON)
@@ -16,7 +17,8 @@ public import Englib.Core.Float.Cholesky.Defs
 A `float-error-bound` certificate: a format, an algorithm, its inputs (exact fractions) and a
 bound `E`. The claim: **every run of the algorithm on these inputs in that format gives a result
 within `E` of the exact one**, whatever the order of its sums, with each product rounded or
-fused, provided each operation rounds to nearest. The checker evaluates the proved a priori
+fused, provided each operation rounds as the certificate declares (by default to nearest, in
+the format, keeping subnormal numbers). The checker evaluates the proved a priori
 bound of the algorithm on the inputs; it does not run the algorithm and needs no computed
 result.
 
@@ -36,6 +38,11 @@ symmetric, by `A = L D Lᵀ`), and `"cholesky"` (the same, `A` symmetric positiv
 `x₀`, `inputBound` `U`, and `steps` or `stateBound`): every state of `x_{t+1} = A x_t + B u_t`,
 for any inputs with `|uⱼ| ≤ U`, up to `steps` steps or at every step; with `contractionSteps` `N`
 as well, the loop needs to contract only over `N` steps (`|A^N|`), not in one.
+
+Optional fields: `rounding` (the direction of every operation), `intermediate` (a format in which
+every operation rounds first, a result being stored in `format` or not: x87 registers, a wider
+accumulator, double rounding) and `subnormals` (`"flush"`: subnormal results may be flushed to
+zero).
 
 ## Main definitions
 
@@ -69,15 +76,29 @@ open Englib.Float (Fmt Dir)
 
 namespace Englib.Cert
 
+/-- A raw step of a formula: an operation and the places of its operands. -/
+structure FormulaStepLit where
+  /-- `"add"`, `"sub"`, `"mul"`, `"div"`, `"fma"`, `"sqrt"` or `"neg"`. -/
+  op : String
+  /-- The places of the operands: the inputs first (from `0`), then the earlier steps. -/
+  args : Array Nat
+  deriving FromJson, ToJson, Repr
+
 /-- Raw (untrusted) certificate. -/
 structure FloatErrorBoundLit where
   /-- Must be `"float-error-bound"`. -/
   kind : String
-  /-- The format: `"binary16"`, `"binary32"` or `"binary64"`. -/
+  /-- The format: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"` or
+  `"binary64Extended"`. -/
   format : String
   /-- The rounding direction: `"tiesToEven"` (the default), `"towardPositive"`,
   `"towardNegative"` or `"towardZero"`. -/
   rounding : Option String := none
+  /-- A format in which every operation rounds first, its result then stored in `format` or
+  kept (a wider register or accumulator, double rounding). -/
+  intermediate : Option String := none
+  /-- `"flush"` if subnormal results may be flushed to zero; `"keep"` (the default) if not. -/
+  subnormals : Option String := none
   /-- The algorithm: `"sum"`, `"dot"`, `"horner"`, `"lower"`, `"upper"`, `"lu"`, `"ldlt"` or
   `"recurrence"`. -/
   algorithm : String
@@ -108,6 +129,10 @@ structure FloatErrorBoundLit where
   /-- A number of steps `N` over which the loop contracts (`"recurrence"` with `stateBound`):
   the bound is then from the powers `Aᵖ`, `p ≤ N`, and needs only `|A^N|` to contract. -/
   contractionSteps : Option Nat := none
+  /-- The inputs of a formula (`"formula"`). -/
+  inputs : Option (Array RatLit) := none
+  /-- The steps of a formula (`"formula"`); its result is the last step's. -/
+  program : Option (Array FormulaStepLit) := none
   /-- The claimed bound `E` on the error (≥ the checker's bound). -/
   bound : RatLit
   deriving FromJson, ToJson, Repr
@@ -137,9 +162,12 @@ inductive FloatAlgo where
   /-- `x_{t+1} = A x_t + B u_t` from `x₀` with `|u| ≤ U`, at every step, with a state bound `X`
   and a number of steps `N` over which the loop contracts. -/
   | loop (A B : List (List Rat)) (x0 : List Rat) (U X : Rat) (N : Nat)
+  /-- A formula: steps on the inputs `xs`, its result the last step's. -/
+  | formula (xs : List Rat) (prog : List Float.ENode)
 
-/-- The checker's bound on the rounding error of the algorithm in `F`, if its conditions hold. -/
-def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
+/-- The checker's bound on the rounding error of the algorithm in `F`, if its conditions hold;
+`ex` tells which results the rounding keeps exactly (used by formulas). -/
+def FloatAlgo.errUp (F : Fmt) (ex : Rat → Bool) : FloatAlgo → Option Rat
   | .sum ts => Float.sumErrUp F ts
   | .dot a b => Float.dotErrUp F a b
   | .horner as x => Float.hornerErrUp F x as
@@ -152,6 +180,7 @@ def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
   | .cholesky A b => (Float.cholErrUp F A b).map (·.2)
   | .recurrence A B x0 U steps X E => Float.recErrUp F A B x0 U steps X E
   | .loop A B x0 U X N => Float.loopErrUp F A B x0 U X N
+  | .formula xs prog => Float.exprErrUp F ex xs prog
 
 /-- The name of the algorithm. -/
 def FloatAlgo.name : FloatAlgo → String
@@ -166,6 +195,7 @@ def FloatAlgo.name : FloatAlgo → String
   | .recurrence _ _ _ _ (some k) _ _ => s!"recurrence over {k} steps"
   | .recurrence _ _ _ _ none _ _ => "recurrence at every step"
   | .loop _ _ _ _ _ N => s!"recurrence at every step, contracting over {N} steps"
+  | .formula _ prog => s!"formula of {prog.length} steps"
 
 /-- The extra reason a factorization may get no bound. -/
 def FloatAlgo.pivotNote : FloatAlgo → String
@@ -176,6 +206,8 @@ def FloatAlgo.pivotNote : FloatAlgo → String
     "; or one step may not keep the state within stateBound and the error within the bound"
   | .loop _ _ _ _ _ _ =>
     "; or |A^N| may not contract, or the state and its error may not stay within stateBound"
+  | .formula _ _ => "; or a divisor may be zero or too near zero, or a square root may be of a \
+      number that may be negative"
   | _ => ""
 
 /-- How a direction rounds, in words. -/
@@ -191,7 +223,16 @@ structure VerifiedFloatErrorBound where
   format : String
   /-- The rounding direction. -/
   dir : Dir
-  /-- The format's error model, for that direction. -/
+  /-- The intermediate format, if any. -/
+  intermediate : Option String
+  /-- Whether subnormal results may be flushed to zero. -/
+  flush : Bool
+  /-- The results that every rounding keeps exactly: the numbers of the format (and of the
+  intermediate format), normal or zero if `flush` (`Binary.isExact`). -/
+  ex : Rat → Bool
+  /-- The error model of one operation: of `format` in the direction `dir`, flushing or not,
+  and if there is an intermediate format, of rounding in it then possibly in `format`
+  (`Fmt.twice`; `Float.rounds_twice`, `Float.rounds_flush`, `Float.rounds_roundDirRaw`). -/
   F : Fmt
   /-- The algorithm and its inputs. -/
   algo : FloatAlgo
@@ -200,7 +241,7 @@ structure VerifiedFloatErrorBound where
   /-- The checker's bound. -/
   err : Rat
   /-- **Proof**: the checker's bound, its conditions met. -/
-  herr : algo.errUp F = some err
+  herr : algo.errUp F ex = some err
   /-- **Proof**: it is at most the claimed bound. -/
   hle : err ≤ bound
 
@@ -272,6 +313,24 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
   | "cholesky" => do
     let (A, b) ← c.square true
     pure (.cholesky A b)
+  | "formula" => do
+    let xs ← needVec "inputs" c.inputs
+    let some prog := c.program | throw "program: required by the algorithm"
+    unless prog.size > 0 do throw "program: needs at least one step"
+    let mut nodes : Array Float.ENode := #[]
+    for h : k in [0:prog.size] do
+      let s := prog[k]
+      let some op := Float.EOp.ofName s.op
+        | throw s!"program[{k}].op: expected \"add\", \"sub\", \"mul\", \"div\", \"fma\", \
+            \"sqrt\" or \"neg\", got \"{s.op}\""
+      unless s.args.size = op.arity do
+        throw s!"program[{k}].args: \"{s.op}\" takes {op.arity}, got {s.args.size}"
+      for i in s.args do
+        unless i < xs.length + k do
+          throw s!"program[{k}].args: place {i} is not an input or an earlier step (there are \
+            {xs.length} inputs, and steps take the places that follow, in order)"
+      nodes := nodes.push ⟨op, s.args.toList⟩
+    pure (.formula xs nodes.toList)
   | "recurrence" => do
     let some m := c.matrix | throw "matrix: required by the algorithm"
     let some mb := c.inputMatrix | throw "inputMatrix: required by the algorithm"
@@ -297,31 +356,54 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
       pure (.loop (rows m n) (rows mb k) x0 U.toRat X N)
     | none => pure (.recurrence (rows m n) (rows mb k) x0 U.toRat c.steps X c.bound.toRat)
   | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\", \"upper\", \
-      \"lu\", \"ldlt\", \"cholesky\" or \"recurrence\", got \"{s}\""
+      \"lu\", \"ldlt\", \"cholesky\", \"recurrence\" or \"formula\", got \"{s}\""
 
 /-- Validate a raw `float-error-bound` certificate. -/
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do
   unless c.kind = "float-error-bound" do
     throw s!"kind: expected \"float-error-bound\", got \"{c.kind}\""
-  let some F0 := Fmt.ofName c.format
-    | throw s!"format: expected \"binary16\", \"binary32\" or \"binary64\", got \"{c.format}\""
+  let formats :=
+    "\"binary16\", \"binary32\", \"binary64\", \"binary128\" or \"binary64Extended\""
+  let some B := Float.Binary.ofName c.format
+    | throw s!"format: expected {formats}, got \"{c.format}\""
+  let W ← match c.intermediate with
+    | none => pure none
+    | some w => match Float.Binary.ofName w with
+      | some W => pure (some W)
+      | none => throw s!"intermediate: expected {formats}, got \"{w}\""
+  let flush ← match c.subnormals with
+    | none | some "keep" => pure false
+    | some "flush" => pure true
+    | some x => throw s!"subnormals: expected \"keep\" or \"flush\", got \"{x}\""
   let dir ← match c.rounding with
     | none => pure Dir.tiesToEven
     | some r => match Dir.ofName r with
       | some d => pure d
       | none => throw s!"rounding: expected \"tiesToEven\", \"towardPositive\", \
           \"towardNegative\" or \"towardZero\", got \"{r}\""
-  let F := F0.withDir dir
-  let fmtText := if dir = .tiesToEven then c.format else s!"{c.format} rounding {dir.text}"
+  let model := fun (B : Float.Binary) =>
+    let G := B.fmt.withDir dir
+    if flush then G.flush B.minNormal else G
+  let F := match W with
+    | none => model B
+    | some W => (model W).twice (model B)
+  let ex : Rat → Bool := match W with
+    | none => B.isExact flush
+    | some W => fun x => W.isExact flush x && B.isExact flush x
+  let fmtText := c.format ++ (match c.intermediate with
+      | some w => s!" through {w}" | none => "") ++
+    (if dir = .tiesToEven then "" else s!" rounding {dir.text}") ++
+    (if flush then " flushing subnormal numbers to zero" else "")
   let algo ← c.algo
   checkVector "bound" #[c.bound] 1
   let bound := c.bound.toRat
-  match h : algo.errUp F with
+  match h : algo.errUp F ex with
   | none =>
     throw s!"{algo.name}: no bound in {fmtText}: an intermediate result may overflow, there is \
       no term, or there are too many terms for the precision (k u ≥ 1){algo.pivotNote}"
   | some err =>
-    if hle : err ≤ bound then pure ⟨c.format, dir, F, algo, bound, err, h, hle⟩
+    if hle : err ≤ bound then
+      pure ⟨c.format, dir, c.intermediate, flush, ex, F, algo, bound, err, h, hle⟩
     else
       throw s!"bound: the proved bound on the rounding error of the {algo.name} in \
         {fmtText} is {showShort err}, above the claimed {showShort bound}"
@@ -349,8 +431,12 @@ def checkFloatErrorBound : KindCheck := .simple fun contents => do
   pure ("bounded",
     s!"  (every run of the {V.algo.name} in {V.format}, sums in any order, is within \
       {showShort V.bound} of the exact result; proved bound {showShort V.err}; ",
-    [s!"the program rounds every operation {V.dir.text} in {V.format} (no flushing of subnormal \
-        numbers to zero, no wider or narrower intermediate format, no approximate operations)",
+    [s!"the program rounds every operation {V.dir.text} in {V.format}" ++
+        (match V.intermediate with
+          | some w => s!", first in {w} (then stored in {V.format} or kept)"
+          | none => " (no wider or narrower intermediate format)") ++
+        (if V.flush then ", subnormal results kept or flushed to zero"
+          else ", no flushing of subnormal numbers to zero") ++ ", no approximate operations",
       "the program runs this algorithm on these inputs (the certificate gives the inputs as \
         the program holds them, after any rounding of its own)"])
 

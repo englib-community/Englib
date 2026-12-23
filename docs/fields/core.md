@@ -45,6 +45,7 @@
 | `Core.Float` | binary floating-point formats and rounding to nearest, ties to even, on fractions | **the error model `|fl(x) − x| ≤ u|x| + η` proved from the rounding**; no overflow below the largest finite number |
 | `Core.Float.Cholesky` | the rounding error of `A x = b` solved by Cholesky's method (`L Lᵀ`, square roots) and substitution, in floating point, against the exact solution | every run in the format, the square roots correctly rounded, is within the checker's bound |
 | `Core.Float.Error` | the rounding model of a format, sums in any order, dot products, Horner's rule | **proved error bounds of the computed sums, dot products and polynomial values** |
+| `Core.Float.Expr` | the rounding error of a formula (additions, subtractions, products, quotients, fused multiply-adds, square roots) on given inputs, in floating point, exact steps detected | every run in the format is within the checker's bound of the exact result |
 | `Core.FlowNetwork` | flows on graphs, continuity (Kirchhoff's current law), directed walks | **global balance**, **Tellegen's theorem** (any commutative ring), walks are unit flows, **weak duality along walks** |
 | `Core.FlowNetwork.Balance` | P&ID and HVAC diagrams: balance, relief paths | **balance at every node**, so sources give what sinks take; **every vessel has a relief path** with no isolation valve, and enough relief capacity |
 | `Core.Formula` | formulas with uncertain inputs (`+ − × ÷`, powers, `√`, `exp`, `log`) | **every value lies in the interval the checker computes** |

@@ -240,8 +240,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      proved to give the nearest number of the format, `|fl(x) − x| ≤ u|x| + η` and no overflow
      below the largest finite number; `relu-float-bounds` now rests on it; 2026-12-23: the
      directed roundings toward `+∞`, `−∞` and `0`, with twice the error bound, `Float.Dir`,
-     `float-error-bound` field `rounding`. Still to do: a review of the definitions against the
-     text of the standard, by a reader with access to it);
+     `float-error-bound` field `rounding`; the definitions checked against the text of the
+     standard, clauses 3.3, 3.6, 4.3, 5.1, 5.4.1, 7.4 and 7.5; `binary128`, the extended format
+     of `binary64` (x87), an intermediate format with double rounding (`Fmt.twice`) and
+     flushing subnormal numbers to zero (`Fmt.flush`), fields `intermediate` and `subnormals`);
   2. error bounds of the common algorithms, proved once: sums and dot products in any order,
      Horner's rule, triangular solves, LU and Cholesky factorizations (bounds on the backward
      error), with or without fused multiply-add (sums in any order, dot products, Horner's rule
@@ -260,7 +262,17 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      loop contracts in the largest row sum of `|A|`, or over `N` steps, by the powers `Aᵖ`:
      an oscillator, a lightly damped closed loop; `error-accumulation`, errors carried by any
      repeated computation `x_{k+1} = f(x_k)` that amplifies an earlier error by at most `L` and
-     adds at most `δ` at each step).
+     adds at most `δ` at each step; formulas of `+ − × ÷ √` and fused multiply-adds on given
+     inputs, `algorithm: "formula"`, with the steps a rounding leaves exact detected, so that
+     Kahan's formula for the area of a needle-like triangle gets a bound nine orders of magnitude
+     below Heron's);
+  4. next, from the literature on IEEE 754: compensated summation (Kahan's summation and the
+     exact error of an addition, `TwoSum`; the augmented operations of IEEE
+     754-2019, clause 9.5), whose bound needs the exactness of the format and not only its error
+     model; the tighter model `u / (1 + u)` of rounding to nearest; reproducible sums (the same
+     result whatever the order or the number of processors); decimal formats (clause 3.5), for
+     money and metrology; elementary functions with a stated accuracy (`exp`, `sin`, ... are not
+     correctly rounded in most libraries: a claim needs the library's documented error bound).
 - **Known engineering pitfalls.** Checks for failures that are well known and still frequent,
   each a proved claim about the design as given, with the conditions of the claim stated:
   - integral windup: an integral controller whose actuator saturates keeps integrating, then

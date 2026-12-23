@@ -7,6 +7,7 @@ import Englib.Core.Float.Error
 import Englib.Core.Accumulation.Defs
 import Englib.Core.Float.Loop.Defs
 import Englib.Core.Float.Cholesky.Defs
+import Englib.Core.Float.Expr.Defs
 
 /-!
 # Tests: rounding errors of Horner's rule and of sums
@@ -227,3 +228,39 @@ def rotA : List (List ℚ) :=
 #guard Englib.Accumulation.accumUp 1 1 0 (some 5) = some 5
 -- with `L = 2`, `δ = 1`: 1, 3, 7, 15, 31
 #guard Englib.Accumulation.accumUp 2 1 0 (some 5) = some 31
+
+/-! ### Formulas: the area of a needle-like triangle (Kahan) -/
+
+/-- The sides of a needle-like triangle, as binary64 numbers. -/
+def needle : List ℚ :=
+  [100000, 3435973829584455 / 34359738368, 2674777890687885 / 9223372036854775808]
+
+/-- Steps of a formula from `(op, args)` pairs. -/
+def steps (l : List (EOp × List ℕ)) : List ENode := l.map fun p => ⟨p.1, p.2⟩
+
+/-- Heron's formula `√(s (s − a) (s − b) (s − c))`, `s = (a + b + c) / 2`. -/
+def heron : List ENode := steps [(.add, [0, 1]), (.add, [4, 2]), (.div, [5, 3]), (.sub, [6, 0]),
+  (.sub, [6, 1]), (.sub, [6, 2]), (.mul, [6, 7]), (.mul, [10, 8]), (.mul, [11, 9]), (.sqrt, [12])]
+
+/-- Kahan's arrangement `√((a + (b + c)) (c − (a − b)) (c + (a − b)) (a + (b − c))) / 4`. -/
+def kahan : List ENode := steps [(.sub, [1, 2]), (.add, [0, 4]), (.sub, [0, 1]), (.add, [2, 6]),
+  (.sub, [2, 6]), (.add, [1, 2]), (.add, [0, 9]), (.mul, [10, 8]), (.mul, [11, 7]),
+  (.mul, [12, 5]), (.sqrt, [13]), (.div, [14, 3])]
+
+-- the bounds agree with the Python producer to every digit
+#guard dec40 (exprErrUp Fmt.binary64 (Binary.binary64.isExact false) (needle ++ [4]) kahan) =
+  some 55532824769514071316397985
+#guard dec40 (exprErrUp Fmt.binary64 (Binary.binary64.isExact false) (needle ++ [2]) heron) =
+  some 32206313129444595826496106629928948
+-- `a − b` is exact (Sterbenz), as the checker sees: rounding it in binary64 changes nothing
+#guard Binary.binary64.isExact false (100000 - 3435973829584455 / 34359738368)
+#guard Binary.binary64.roundRaw (100000 - 3435973829584455 / 34359738368) =
+  100000 - 3435973829584455 / 34359738368
+-- `0.1` is not a binary64 number; `0.5` is, and the subnormal `2^(−1074)` too unless flushed
+#guard !Binary.binary64.isExact false (1 / 10)
+#guard Binary.binary64.isExact false (1 / 2)
+#guard Binary.binary64.isExact false (pow2 (-1074))
+#guard !Binary.binary64.isExact true (pow2 (-1074))
+-- a divisor that may be zero: no bound
+#guard exprErrUp Fmt.binary64 (Binary.binary64.isExact false) [1, 0]
+  (steps [(.div, [0, 1])]) = none

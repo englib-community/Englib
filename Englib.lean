@@ -1208,6 +1208,8 @@ public import Englib.Core.Float.Cholesky.Defs
 public import Englib.Core.Float.Defs
 public import Englib.Core.Float.Error
 public import Englib.Core.Float.Error.Defs
+public import Englib.Core.Float.Expr
+public import Englib.Core.Float.Expr.Defs
 public import Englib.Core.Float.Loop
 public import Englib.Core.Float.Loop.Defs
 public import Englib.Core.FlowNetwork

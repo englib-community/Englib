@@ -107,3 +107,26 @@ def rounds64 (x : Rat) (r : Option Rat) : Bool := Binary.binary64.round x == r
 -- exact numbers are kept in every direction
 #guard [Dir.tiesToEven, .towardPositive, .towardNegative, .towardZero].all fun d =>
   Binary.binary64.roundDirRaw d (3 / 4) = 3 / 4
+
+-- double rounding (x87 registers, then a store to binary64): `1 + 2^(−53) + 2^(−80)` rounds in
+-- `binary64Extended` to the tie `1 + 2^(−53)`, then to the even `1`; rounded once, to
+-- `1 + 2^(−52)`. Twice rounded, it is not within the model of binary64, but within `Fmt.twice`.
+#guard Binary.binary64.roundRaw (Binary.binary64Extended.roundRaw (1 + pow2 (-53) + pow2 (-80)))
+  = 1
+#guard Binary.binary64.roundRaw (1 + pow2 (-53) + pow2 (-80)) = 1 + pow2 (-52)
+#guard ¬ (qabs (1 - (1 + pow2 (-53) + pow2 (-80))) ≤
+  Fmt.binary64.u * qabs (1 + pow2 (-53) + pow2 (-80)) + Fmt.binary64.eta)
+#guard qabs (1 - (1 + pow2 (-53) + pow2 (-80))) ≤
+  (Binary.binary64Extended.fmt.twice Fmt.binary64).u * qabs (1 + pow2 (-53) + pow2 (-80)) +
+    (Binary.binary64Extended.fmt.twice Fmt.binary64).eta
+-- flushing to zero: `10^(−40)` is subnormal in binary32 (least normal `2^(−126)`); flushed to
+-- `0`, it is not within the model that keeps subnormal numbers, but within `Fmt.flush`
+#guard (1 : Rat) / 10 ^ 40 < Binary.binary32.minNormal
+#guard ¬ ((1 : Rat) / 10 ^ 40 ≤ Fmt.binary32.u / 10 ^ 40 + Fmt.binary32.eta)
+#guard (1 : Rat) / 10 ^ 40 ≤
+  (Fmt.binary32.flush Binary.binary32.minNormal).u / 10 ^ 40 +
+    (Fmt.binary32.flush Binary.binary32.minNormal).eta
+-- the formats of a name
+#guard Binary.ofName "binary128" = some ⟨113, 16383⟩
+#guard Binary.ofName "binary64Extended" = some ⟨64, 16383⟩
+#guard Binary.binary32.minNormal = pow2 (-126)

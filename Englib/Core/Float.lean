@@ -28,13 +28,17 @@ This is how the binary formats of IEEE 754-2019 round to nearest (`roundTiesToEv
 finite results: the definitions follow its clauses 3.3 (the finite numbers of a format), 3.6
 (the parameters of `binary16`, `binary32` and `binary64`) and 4.3.1 and 7.4 (rounding to nearest
 and overflow), and are tested against the results of a conforming implementation (Python's
-`float`), in `Tests/Float.lean`. They are to be reviewed against the text of the standard.
+`float`), in `Tests/Float.lean`. They were checked against the text of the standard: every
+operation rounds its exact result, with an unbounded exponent range (clauses 4.3 and 5.1);
+overflow is a rounded result above the largest finite number (clause 7.4); subnormal results
+are delivered (clause 7.5).
 Infinities, NaNs and signed zeros are not modelled. The directed roundings (toward `+∞`, `−∞`
 and `0`) are defined the same way (`Binary.roundDirRaw`), with twice the error bound.
 
 ## Main definitions
 
-* `Binary`: a format; `Binary.binary16`, `binary32`, `binary64`.
+* `Binary`: a format; `Binary.binary16`, `binary32`, `binary64`, `binary128`,
+  `binary64Extended`.
 * `Float.rne`: rounding to the nearest integer, ties to even.
 * `Binary.roundRaw`, `Binary.round`: rounding to nearest in a format, without and with
   overflow; `Binary.roundDirRaw`: rounding in any direction `Dir`.

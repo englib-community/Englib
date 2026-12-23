@@ -2,12 +2,26 @@
 
 | `kind` | Claim |
 |---|---|
-| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve, a solve by LU or L D Lᵀ factorization or by Cholesky's method, or a linear recurrence (a loop, a filter, a feedback loop) on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
+| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve, a solve by LU or L D Lᵀ factorization or by Cholesky's method, a linear recurrence (a loop, a filter, a feedback loop) or a formula (`+ − × ÷ √`, fused multiply-add) on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
 
-A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"binary32"` or
-`"binary64"`), optionally a `rounding` direction (`"tiesToEven"`, the default, `"towardPositive"`,
-`"towardNegative"` or `"towardZero"`: every operation rounds in that direction, and the bound uses
-twice `u` and `eta`), an `algorithm` with its inputs, and a `bound`:
+A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"binary32"`,
+`"binary64"` or `"binary128"`, IEEE 754-2019 clause 3.6, or `"binary64Extended"`, the least
+extended format of `binary64` of clause 3.7, Table 3.7: precision 64, `emax` 16383, as the x87
+registers; a wider one is covered too), an `algorithm` with its inputs, a `bound`, and
+optionally:
+
+- `rounding`: the direction of every operation, `"tiesToEven"` (the default),
+  `"towardPositive"`, `"towardNegative"` or `"towardZero"` (clause 4.3); a directed rounding
+  doubles `u` and `eta`;
+- `intermediate`: a format in which every operation rounds first, its result then stored in
+  `format` or kept there: the x87 registers (`"binary64Extended"` for a `binary64` program), a
+  wider accumulator (`binary32` data summed in `"binary64"`; a library's `sum` or `dot` that
+  evaluates in a wider format, as clause 9.4 allows), double rounding. Each operation then has
+  the relative error `u_W + u_F + u_W u_F` (`Fmt.twice`);
+- `subnormals`: `"flush"` if subnormal results may be flushed to zero (a DSP, a GPU, code
+  compiled with fast-math options), `"keep"` (the default) if not: the least positive normal
+  number is added to the absolute error of each operation (`Fmt.flush`).
+
 
 | `algorithm` | Inputs | Exact result |
 |---|---|---|
@@ -19,6 +33,7 @@ twice `u` and `eta`), an `algorithm` with its inputs, and a `bound`:
 | `"lu"` | `matrix` (square), `rhs` | each unknown of `A x = b` |
 | `"ldlt"` | `matrix` (square, symmetric), `rhs` | each unknown of `A x = b` |
 | `"cholesky"` | `matrix` (square, symmetric positive definite), `rhs` | each unknown of `A x = b` |
+| `"formula"` | `inputs`, `program` (steps `{"op", "args"}`) | the last step's value |
 | `"recurrence"` | `matrix` `A`, `inputMatrix` `B`, `initial` `x₀`, `inputBound` `U`, `steps` or `stateBound`, and `contractionSteps` | each state of `x_{t+1} = A x_t + B u_t` |
 
 For `"lower"` and `"upper"` the bound holds for every unknown, solved by forward or back
@@ -70,23 +85,42 @@ exact state is bounded the same way from `x₀` and the inputs, and with its err
 Otherwise give `steps`. The exact states are those of the same recurrence with the same inputs, the
 coefficients taken as given.
 
+For `"formula"` each step of `program` applies `op` (`"add"`, `"sub"`, `"mul"`, `"div"`, `"fma"`
+for `x·y + z` rounded once, `"sqrt"`, `"neg"`) to the values at the places `args`: the `inputs`
+take the places `0, 1, …`, then each step the next place, in order; the result is the last
+step's. The checker follows the formula with a reference value per step and two bounds, from
+the computed value and from the exact value (a real number, square roots included). A step
+whose operands are computed exactly and whose exact result is a number of the format (and of
+the intermediate format; normal or zero if subnormal numbers are flushed) adds no error: every
+IEEE 754 rounding keeps such a result. So a subtraction of nearby inputs is seen to be exact
+(Sterbenz's lemma, on these inputs), and a formula arranged against cancellation gets the small
+bound it deserves: for a needle-like triangle (sides `100000`, `99999.99979`, `0.00029` as
+doubles), Kahan's formula `√((a + (b + c)) (c − (a − b)) (c + (a − b)) (a + (b − c))) / 4` gets
+`5.6e-15`, Heron's `√(s (s − a) (s − b) (s − c))` gets `3.2e-6` (its error in `binary64` is
+`2.7e-7`). The checker refuses a divisor that may be zero and a square root of a number that
+may be negative, and its work is proportional to the number of steps.
+
 **What it proves**: the checker evaluates the a priori bound on the rounding error of the algorithm
 on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, `luErrUp`, `ldltErrUp`,
-`cholErrUp`, `recErrUp`, `loopErrUp`, rounded up at each step) and requires it to be at most the
-claimed bound. The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
-`Float.triScan_spec`, `Float.slpRun_spec`, `Float.cRun_spec`, `Float.recErrUp_spec`,
-`Float.loopErrUp_spec`), on the model of rounding that is proved for rounding to nearest in the
-binary formats (`Float.rounds_roundRaw`; for every direction, `Float.rounds_roundDirRaw`): every run
-of the algorithm in the format is within the claimed bound of the exact result
-(`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`, `.cholesky`,
-`.recurrence`, `.loop`). That holds for every order and grouping of the sums, each product rounded
-or fused (a fused multiply-add), and results among the subnormal numbers; the checker also requires
-that no intermediate result can overflow. It does not run the algorithm, and needs no computed
-result. The Python producer computes the same bound (`float_error_bound`).
+`cholErrUp`, `recErrUp`, `loopErrUp`, `exprErrUp`, rounded up at each step) and requires it to be at
+most the claimed bound. The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`,
+`Float.Horner.err`, `Float.triScan_spec`, `Float.slpRun_spec`, `Float.cRun_spec`,
+`Float.recErrUp_spec`, `Float.loopErrUp_spec`, `Float.exprErrUp_spec`), on the model of rounding
+that is proved for rounding to nearest in the binary formats (`Float.rounds_roundRaw`; for every
+direction, `Float.rounds_roundDirRaw`; with flushing to zero, `Float.rounds_flush`; through an
+intermediate format, `Float.rounds_twice` and `Float.Rounds.twice_left`; for a wider format,
+`Float.rounds_binary_mono`): every run of the algorithm in the format is within the claimed bound of
+the exact result (`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`,
+`.ldlt`, `.cholesky`, `.recurrence`, `.loop`, `.formula`). That holds for every order and grouping
+of the sums, each product rounded or fused (a fused multiply-add), and results among the subnormal
+numbers; the checker also requires that no intermediate result can overflow. It does not run the
+algorithm, and needs no computed result. The Python producer computes the same bound
+(`float_error_bound`).
 
 **What it does not prove**: that the program rounds every operation in that direction and format
-(flushing subnormal numbers to zero, a wider intermediate format such as the x87 registers, a
-mixture of directions and approximate operations are not covered), or that it runs this
+(and intermediate format, and flushes subnormal numbers or not, as declared; a mixture of
+directions and approximate operations, such as a hardware reciprocal, are not covered), or
+that it runs this
 algorithm on these inputs. The inputs are taken exactly as given: when the program reads a
 decimal constant into a double, the certificate must give the double (the producer writes the
 exact value of each float it is given). The bound is a worst case; the actual error is

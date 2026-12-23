@@ -41,9 +41,11 @@ def rne (s : Rat) : Int :=
   else if 1 / 2 < r then f + 1
   else if f % 2 = 0 then f else f + 1
 
-/-- The rounding directions of IEEE 754-2019 (clause 4.3, to be reviewed): to nearest, ties to
-even (`roundTiesToEven`, the default), and the directed roundings toward `+∞`, `−∞` and `0`
-(`roundTowardPositive`, `roundTowardNegative`, `roundTowardZero`). -/
+/-- The rounding directions of IEEE 754-2019 that its clause 4.3.3 requires for binary formats:
+to nearest, ties to even (`roundTiesToEven`, clause 4.3.1, the default for binary formats), and
+the directed roundings toward `+∞`, `−∞` and `0` (`roundTowardPositive`, `roundTowardNegative`,
+`roundTowardZero`, clause 4.3.2). `roundTiesToAway` (clause 4.3.1), not required for binary
+formats, is not modelled. -/
 inductive Dir where
   /-- To nearest, ties to even. -/
   | tiesToEven
@@ -93,11 +95,24 @@ def binary32 : Binary := ⟨24, 127⟩
 /-- IEEE 754-2019 `binary64` (clause 3.6: precision 53, `emax` 1023), `double` in C. -/
 def binary64 : Binary := ⟨53, 1023⟩
 
-/-- The format of a name: `"binary16"`, `"binary32"` or `"binary64"`. -/
+/-- IEEE 754-2019 `binary128` (clause 3.6: precision 113, `emax` 16383). -/
+def binary128 : Binary := ⟨113, 16383⟩
+
+/-- The least extended format of `binary64` that IEEE 754-2019 recommends (clause 3.7,
+Table 3.7: precision at least 64, `emax` at least 16383), such as the 80-bit format of the x87
+unit of x86 processors (`long double` with many C compilers there). A wider extended format
+rounds with smaller errors and overflows later: its results satisfy this format's error model
+(`Float.rounds_binary_mono`). -/
+def binary64Extended : Binary := ⟨64, 16383⟩
+
+/-- The format of a name: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"` or
+`"binary64Extended"`. -/
 def ofName : String → Option Binary
   | "binary16" => some binary16
   | "binary32" => some binary32
   | "binary64" => some binary64
+  | "binary128" => some binary128
+  | "binary64Extended" => some binary64Extended
   | _ => none
 
 /-- The least exponent of the last bit, `emin − p + 1 = 2 − emax − p`: every finite number is a
@@ -126,8 +141,9 @@ def roundDirRaw (B : Binary) (d : Dir) (x : Rat) : Rat :=
 def maxFinite (B : Binary) : Rat := (2 - 2 / 2 ^ B.p) * 2 ^ B.emax
 
 /-- `x` rounded to nearest, ties to even, or `none` when the result overflows: when the result
-with an unbounded exponent range exceeds the largest finite number in magnitude (the rounding
-to nearest then gives an infinity; IEEE 754-2019, clauses 4.3.1 and 7.4, to be reviewed). -/
+with an unbounded exponent range exceeds the largest finite number in magnitude (IEEE 754-2019
+clause 7.4 defines overflow so; rounding to nearest then gives an infinity, clauses 4.3.1 and
+7.4 a). -/
 def round (B : Binary) (x : Rat) : Option Rat :=
   let r := B.roundRaw x
   if (if r < 0 then -r else r) ≤ B.maxFinite then some r else none
@@ -139,6 +155,10 @@ def u (B : Binary) : Rat := 1 / 2 ^ B.p
 /-- `eta = 2^(emin − p)`, half the spacing of the subnormal numbers: the absolute error of
 rounding to nearest below `2 ^ emin`. -/
 def eta (B : Binary) : Rat := 1 / 2 ^ (B.p + B.emax - 1)
+
+/-- The least positive normal number, `2 ^ emin = 2 ^ (1 − emax)`: below it in magnitude, the
+numbers of the format are subnormal. -/
+def minNormal (B : Binary) : Rat := 1 / 2 ^ (B.emax - 1)
 
 end Binary
 
@@ -171,6 +191,9 @@ def Fmt.binary32 : Fmt := .binary 24 127
 /-- IEEE 754-2019 `binary64` (clause 3.6: precision 53, `emax` 1023), `double` in C. -/
 def Fmt.binary64 : Fmt := .binary 53 1023
 
+/-- The error model of the binary format `B`, rounding to nearest. -/
+def Binary.fmt (B : Binary) : Fmt := .binary B.p B.emax
+
 /-- The error model of a directed rounding (toward `+∞`, `−∞` or `0`) in a format whose
 rounding to nearest has the model `F`: twice the relative and the absolute errors, the same
 largest number (a directed rounding moves a number by less than one unit in the last place, to
@@ -183,12 +206,26 @@ def Fmt.withDir (F : Fmt) : Dir → Fmt
   | .tiesToEven => F
   | _ => F.directed
 
-/-- The format of a name: `"binary16"`, `"binary32"` or `"binary64"`. -/
-def Fmt.ofName : String → Option Fmt
-  | "binary16" => some .binary16
-  | "binary32" => some .binary32
-  | "binary64" => some .binary64
-  | _ => none
+/-- The format of a name: `"binary16"`, `"binary32"`, `"binary64"`, `"binary128"` or
+`"binary64Extended"` (`Binary.ofName`). -/
+def Fmt.ofName (s : String) : Option Fmt := (Binary.ofName s).map Binary.fmt
+
+/-- The error model of a format whose results smaller than `tiny` in magnitude may be flushed to
+zero: `tiny` added to the absolute error. With `tiny` the least positive normal number, this
+covers flushing subnormal results to zero (a result tiny before or after rounding replaced by
+`0`; `Float.rounds_flush`). -/
+def Fmt.flush (F : Fmt) (tiny : Rat) : Fmt := { F with eta := F.eta + tiny }
+
+/-- The error model of an operation rounded first in the format `W` (wider, as a rule: the
+registers or the accumulator), then possibly again in `F` (when the result is stored): relative
+error `u_W + u_F + u_W u_F`, absolute error `eta_W (1 + u_F) + eta_F`, and the largest exact
+result that neither rounding overflows. It covers both results, rounded once or twice
+(`Float.rounds_twice`, `Float.Rounds.twice_left`), so it serves a program that keeps some
+intermediate results in `W` and stores others in `F`, and double rounding. -/
+def Fmt.twice (W F : Fmt) : Fmt where
+  u := W.u + F.u + W.u * F.u
+  eta := W.eta * (1 + F.u) + F.eta
+  max := min W.max ((F.max - W.eta) / (1 + W.u))
 
 /-- The absolute value of a fraction. -/
 def qabs (q : Rat) : Rat := if q < 0 then -q else q

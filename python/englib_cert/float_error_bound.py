@@ -14,23 +14,57 @@ from ._common import fraction_text
 __all__ = ["FORMATS", "float_error_bound", "float_error_bound_certificate", "loop_bounds",
            "recurrence_bounds"]
 
-# (precision p, greatest exponent emax) of the binary formats, IEEE 754-2019 clause 3.6.
-FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023)}
+# (precision p, greatest exponent emax) of the binary formats, IEEE 754-2019 clause 3.6, and
+# the least extended format of binary64 it recommends (clause 3.7, Table 3.7), such as x87's.
+FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023),
+           "binary128": (113, 16383), "binary64Extended": (64, 16383)}
 
 
 ROUNDINGS = ("tiesToEven", "towardPositive", "towardNegative", "towardZero")
 
 
-def _fmt(name):
-    """``Fmt``: ``(u, eta, max)``; ``name`` a format, or ``(format, rounding)`` (``withDir``: a
-    directed rounding doubles ``u`` and ``eta``)."""
-    name, rounding = name if isinstance(name, tuple) else (name, "tiesToEven")
+def _one(name, rounding, flush):
     p, emax = FORMATS[name]
     k = 1 if rounding == "tiesToEven" else 2
     u = Fraction(k, 2 ** p)
     eta = Fraction(k, 2 ** (p + emax - 1))
+    if flush:
+        eta += Fraction(1, 2 ** (emax - 1))
     mx = (2 - Fraction(2, 2 ** p)) * 2 ** emax
     return u, eta, mx
+
+
+def _fmt(name):
+    """``Fmt``: ``(u, eta, max)``; ``name`` a format, or ``(format, rounding)`` (``withDir``: a
+    directed rounding doubles ``u`` and ``eta``), or ``(format, rounding, intermediate,
+    subnormals)`` (``Fmt.flush`` adds the least normal number to ``eta``; ``Fmt.twice`` rounds in
+    the intermediate format, then possibly in the format)."""
+    if not isinstance(name, tuple):
+        name = (name, "tiesToEven")
+    name, rounding, inter, sub = (tuple(name) + (None, None))[:4]
+    rounding = rounding or "tiesToEven"
+    flush = sub == "flush"
+    f = _one(name, rounding, flush)
+    if inter is None:
+        return f
+    w = _one(inter, rounding, flush)
+    return (w[0] + f[0] + w[0] * f[0], w[1] * (1 + f[0]) + f[1],
+            min(w[2], (f[2] - w[1]) / (1 + w[0])))
+
+
+def _key(fmt, rounding=None, intermediate=None, subnormals=None):
+    """The format key of ``_fmt`` for these options, after checking them."""
+    if fmt not in FORMATS:
+        raise ValueError(f"format must be one of {sorted(FORMATS)}")
+    if intermediate is not None and intermediate not in FORMATS:
+        raise ValueError(f"intermediate must be one of {sorted(FORMATS)}")
+    if rounding not in (None,) + ROUNDINGS:
+        raise ValueError(f"rounding must be one of {ROUNDINGS}")
+    if subnormals not in (None, "keep", "flush"):
+        raise ValueError('subnormals must be "keep" or "flush"')
+    if intermediate is None and subnormals in (None, "keep"):
+        return fmt if rounding in (None, "tiesToEven") else (fmt, rounding)
+    return (fmt, rounding or "tiesToEven", intermediate, subnormals)
 
 
 def _log2(n: int) -> int:
@@ -529,10 +563,109 @@ def _round_up(x: Fraction, digits: int) -> Fraction:
     return Fraction(-((-scaled.numerator) // scaled.denominator)) / Fraction(10) ** k
 
 
+# ---- formulas (``Englib.Core.Float.Expr``) -----------------------------------------------------
+
+OPS = {"add": 2, "sub": 2, "mul": 2, "div": 2, "fma": 3, "sqrt": 1, "neg": 1}
+
+
+def _log2q(x: Fraction) -> int:
+    n, d = abs(x.numerator), x.denominator
+    a, b = _log2(n), _log2(d)
+    return a - b if d * 2 ** a <= n * 2 ** b else a - b - 1
+
+
+def _is_exact(name, flush, x: Fraction) -> bool:
+    """``Binary.isExact``: ``x`` is a number of the format (normal or zero if ``flush``)."""
+    p, emax = FORMATS[name]
+    qmin = 2 - emax - p
+    q = qmin if x == 0 else max(_log2q(x) - p + 1, qmin)
+    mx = (2 - Fraction(2, 2 ** p)) * 2 ** emax
+    ok = (x / Fraction(2) ** q).denominator == 1 and abs(x) <= mx
+    return ok and (not flush or x == 0 or Fraction(1, 2 ** (emax - 1)) <= abs(x))
+
+
+def _ex(key):
+    if not isinstance(key, tuple):
+        key = (key, "tiesToEven")
+    name, _, inter, sub = (tuple(key) + (None, None))[:4]
+    flush = sub == "flush"
+    names = [name] if inter is None else [inter, name]
+    return lambda x: all(_is_exact(m, flush, x) for m in names)
+
+
+def _evalq(op, v):
+    g = lambda k: v[k] if k < len(v) else Fraction(0)  # noqa: E731
+    return {"add": lambda: g(0) + g(1), "sub": lambda: g(0) - g(1),
+            "mul": lambda: g(0) * g(1), "div": lambda: g(0) / g(1) if g(1) != 0 else Fraction(0),
+            "fma": lambda: g(0) * g(1) + g(2), "sqrt": lambda: Fraction(0),
+            "neg": lambda: -g(0)}[op]()
+
+
+def _center(op, c):
+    return _sqrt_near(c[0])[0] if op == "sqrt" else _evalq(op, c)
+
+
+def _rad(op, c, r):
+    g = lambda v, k: v[k] if k < len(v) else Fraction(0)  # noqa: E731
+    c0, c1, r0, r1 = g(c, 0), g(c, 1), g(r, 0), g(r, 1)
+    if op in ("add", "sub"):
+        return r0 + r1
+    if op == "mul":
+        return abs(c0) * r1 + abs(c1) * r0 + r0 * r1
+    if op == "fma":
+        return abs(c0) * r1 + abs(c1) * r0 + r0 * r1 + g(r, 2)
+    if op == "neg":
+        return r0
+    if op == "div":
+        lo = abs(c1) - r1
+        return (r0 * abs(c1) + abs(c0) * r1) / (lo * abs(c1)) if lo > 0 else None
+    z, d = _sqrt_near(c0)
+    z2 = _sqrt_near(c0 - r0)[0]
+    if (0 < z and 0 <= d and z * z <= c0 <= (z + d) * (z + d) and 0 <= c0 - r0 and 0 <= z2
+            and z2 * z2 <= c0 - r0):
+        return r0 / (z + z2) + d
+    return None
+
+
+def _formula_err(fmt, xs, program):
+    """``exprErrUp``: the bound on the error of the formula's last step, or ``None``."""
+    u, eta, mx = _fmt(fmt)
+    ex = _ex(fmt)
+    if not program:
+        return None
+    st = [(Fraction(x), Fraction(0), Fraction(0)) for x in xs]
+    for step in program:
+        op, args = step["op"], step["args"]
+        get = lambda i: st[i] if i < len(st) else (Fraction(0),) * 3  # noqa: E731
+        cs = [get(i)[0] for i in args]
+        as_ = [get(i)[1] for i in args]
+        rs = [get(i)[2] for i in args]
+        c = _center(op, cs)
+        G, R = _rad(op, cs, as_), _rad(op, cs, rs)
+        if G is None or R is None:
+            return None
+        if op == "neg":
+            a = G
+        elif op != "sqrt" and all(t == 0 for t in as_) and ex(c):
+            a = Fraction(0)
+        elif abs(c) + G <= mx:
+            a = G + u * (abs(c) + G) + eta
+        else:
+            return None
+        if a == 0:
+            st.append((c, Fraction(0), _up(R)))
+        else:
+            c2 = _up(c)
+            st.append((c2, _up(a + (c2 - c)), _up(R + (c2 - c))))
+    q = st[-1]
+    return _up(q[1] + q[2])
+
+
 def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
                       coefficients=None, x=None, matrix=None, rhs=None, input_matrix=None,
                       initial=None, input_bound=None, steps=None, state_bound=None,
-                      contraction_steps=None, rounding=None, digits=None):
+                      contraction_steps=None, rounding=None, intermediate=None,
+                      subnormals=None, inputs=None, program=None, digits=None):
     """The checker's bound on the rounding error, as a ``Fraction`` (``None`` if a condition
     fails: overflow, no term, too many terms). With ``digits``, rounded up to that many
     significant digits. For ``"lower"`` and ``"upper"`` (``matrix``, ``rhs``): the bound on
@@ -546,15 +679,17 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
     ``N``, the bound at every step of a loop that contracts over ``N`` steps (``loop_bounds``
     finds ``state_bound`` if not given). With ``rounding`` (``"towardPositive"``,
     ``"towardNegative"``, ``"towardZero"``; default ``"tiesToEven"``), every operation rounds in
-    that direction: the bound of a directed rounding uses twice ``u`` and ``eta``."""
-    if fmt not in FORMATS:
-        raise ValueError(f"format must be one of {sorted(FORMATS)}")
-    if rounding not in (None,) + ROUNDINGS:
-        raise ValueError(f"rounding must be one of {ROUNDINGS}")
-    if rounding not in (None, "tiesToEven"):
-        fmt = (fmt, rounding)
+    that direction: the bound of a directed rounding uses twice ``u`` and ``eta``. With
+    ``intermediate`` (a format name), every operation rounds first in that format, then possibly
+    in ``fmt`` (x87 registers, a wider accumulator, double rounding); with ``subnormals="flush"``,
+    subnormal results may be flushed to zero. For ``"formula"`` (``inputs``, ``program``: a list of
+    ``{"op": ..., "args": [...]}``, ``op`` among ``OPS``, ``args`` the places of the operands,
+    the inputs first, then the earlier steps), the bound on the error of the last step."""
+    fmt = _key(fmt, rounding, intermediate, subnormals)
     fr = lambda v: [Fraction(t) for t in v]  # noqa: E731
-    if algorithm == "sum":
+    if algorithm == "formula":
+        e = _formula_err(fmt, fr(inputs), program)
+    elif algorithm == "sum":
         e = _sum_err(fmt, fr(terms))
     elif algorithm == "dot":
         e = _dot_err(fmt, fr(a), fr(b))
@@ -588,8 +723,8 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
                 e = _rec_error_for(fmt, *args, Fraction(state_bound))
     else:
         raise ValueError(
-            'algorithm must be "sum", "dot", "horner", "lower", "upper", "lu", "ldlt", "cholesky" or '
-            '"recurrence"')
+            'algorithm must be "sum", "dot", "horner", "lower", "upper", "lu", "ldlt", "cholesky", '
+            '"recurrence" or "formula"')
     return e if e is None or digits is None else _round_up(e, digits)
 
 
@@ -597,12 +732,12 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
                                   coefficients=None, x=None, matrix=None, rhs=None,
                                   input_matrix=None, initial=None, input_bound=None,
                                   steps=None, state_bound=None, contraction_steps=None,
-                                  rounding=None,
-                                  bound=None, digits=3) -> dict:
+                                  rounding=None, intermediate=None, subnormals=None,
+                                  inputs=None, program=None, bound=None, digits=3) -> dict:
     """A ``float-error-bound`` certificate. The inputs are written exactly (give a float to get
     the double it holds). Without ``bound``, the checker's bound rounded up to ``digits``
     significant digits."""
-    key = fmt if rounding in (None, "tiesToEven") else (fmt, rounding)
+    key = _key(fmt, rounding, intermediate, subnormals)
     if algorithm == "recurrence" and contraction_steps is not None and state_bound is None:
         found = loop_bounds(key, matrix, input_matrix, initial, input_bound, contraction_steps)
         if found is None:
@@ -620,14 +755,22 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
                                   input_bound=input_bound, steps=steps,
                                   state_bound=state_bound,
                                   contraction_steps=contraction_steps, rounding=rounding,
-                                  digits=digits)
+                                  intermediate=intermediate, subnormals=subnormals,
+                                  inputs=inputs, program=program, digits=digits)
         if bound is None:
             raise ValueError("no bound: an intermediate result may overflow, or too many terms")
     txt = lambda v: [fraction_text(Fraction(t)) for t in v]  # noqa: E731
     c = {"kind": "float-error-bound", "format": fmt, "algorithm": algorithm}
     if rounding is not None:
         c["rounding"] = rounding
-    if algorithm == "sum":
+    if intermediate is not None:
+        c["intermediate"] = intermediate
+    if subnormals is not None:
+        c["subnormals"] = subnormals
+    if algorithm == "formula":
+        c["inputs"] = txt(inputs)
+        c["program"] = [{"op": s["op"], "args": list(s["args"])} for s in program]
+    elif algorithm == "sum":
         c["terms"] = txt(terms)
     elif algorithm == "dot":
         c["a"], c["b"] = txt(a), txt(b)
