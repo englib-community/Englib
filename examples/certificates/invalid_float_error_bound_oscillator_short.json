@@ -1,0 +1,31 @@
+{
+ "kind": "float-error-bound",
+ "format": "binary64",
+ "algorithm": "recurrence",
+ "matrix": [
+  [
+   0.98505,
+   -0.098802
+  ],
+  [
+   0.098802,
+   0.98505
+  ]
+ ],
+ "inputMatrix": [
+  [
+   0.01
+  ],
+  [
+   0
+  ]
+ ],
+ "initial": [
+  1,
+  0
+ ],
+ "inputBound": 1,
+ "stateBound": 1.76,
+ "contractionSteps": 4,
+ "bound": 9.46e-14
+}

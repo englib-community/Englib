@@ -7,6 +7,7 @@ module
 
 public import Englib.Cert.Core.Float.Error
 public import Englib.Core.Float.Error
+public import Englib.Core.Float.Loop
 
 /-!
 # Floating-point error bound certificates: what a verified one means
@@ -17,8 +18,8 @@ checker runs without it.
 ## Main statements
 
 * `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
-  `.recurrence`: every run of the algorithm in the format is within the claimed bound of the
-  exact result.
+  `.recurrence`, `.loop`: every run of the algorithm in the format is within the claimed bound
+  of the exact result.
 -/
 
 @[expose] public section
@@ -121,5 +122,18 @@ theorem recurrence {A B : List (List ℚ)} {x0 : List ℚ} {U : ℚ} {steps : Op
   have e := V.herr
   rw [h] at e
   exact (recErrUp_spec e hx0 hub hlu hrun t ht).imp fun _ _ k => k.trans V.hle
+
+/-- **Loops contracting over several steps**: every run in the format of
+`x_{t+1} = A x_t + B u_t` from `x₀` (each component a dot product, products rounded or fused, in
+any order), with any inputs `|u_t| ≤ U`, computes every state within the claimed bound of the
+exact state for the same inputs, at every step. -/
+theorem loop {A B : List (List ℚ)} {x0 : List ℚ} {U X : ℚ} {N : ℕ}
+    (h : V.algo = .loop A B x0 U X N) {xh u : ℕ → List ℚ} (hx0 : xh 0 = x0)
+    (hub : ∀ t, ∀ z ∈ u t, |z| ≤ U) (hlu : ∀ t, ∀ rb ∈ B, rb.length = (u t).length)
+    (hrun : ∀ t, RecStep V.F A B (xh t ++ u t) (xh (t + 1))) (t : ℕ) :
+    List.Forall₂ (fun a b => |a - b| ≤ V.bound) (xh t) (recTraj A B x0 u t) := by
+  have e := V.herr
+  rw [h] at e
+  exact (loopErrUp_spec e hx0 hub hlu hrun t).imp fun _ _ k => k.trans V.hle
 
 end Englib.Cert.VerifiedFloatErrorBound

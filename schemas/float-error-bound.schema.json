@@ -115,6 +115,11 @@
       "$ref": "common.schema.json#/$defs/rat",
       "description": "a bound on every component of the computed state, kept by one step (algorithm recurrence without steps)"
     },
+    "contractionSteps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "a number of steps N over which the loop contracts (algorithm recurrence with stateBound): only |A^N| must contract, not |A|"
+    },
     "bound": {
       "$ref": "common.schema.json#/$defs/rat",
       "description": "the claimed bound on the rounding error, at least the checker's"

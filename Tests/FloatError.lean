@@ -5,6 +5,7 @@ Authors: Luca Dall'Olio
 -/
 import Englib.Core.Float.Error
 import Englib.Core.Accumulation.Defs
+import Englib.Core.Float.Loop.Defs
 
 /-!
 # Tests: rounding errors of Horner's rule and of sums
@@ -183,6 +184,20 @@ def ins : List ℚ := (List.range 50).map fun k => fl (((k * 37 % 41 : ℕ) : �
 -- a pure integrator has no bound for ever, but one over a horizon
 #guard (recErrUp Fmt.binary64 [[1]] [[1 / 1000]] [0] 1 none 2 (1 / 1000)).isNone
 #guard (recErrUp Fmt.binary64 [[1]] [[1 / 1000]] [0] 1 (some 1000) 0 0).isSome
+
+-- a damped rotation contracts over several steps only (`Englib.Core.Float.Loop`)
+/-- `0.99` times a rotation of about `0.1` radian. -/
+def rotA : List (List ℚ) :=
+  [[99 / 100 * (995 / 1000), -(99 / 100 * (998 / 10000))],
+    [99 / 100 * (998 / 10000), 99 / 100 * (995 / 1000)]]
+#guard (recErrUp Fmt.binary64 rotA [[1 / 100], [0]] [1, 0] 1 none 3 (1 / 1000)).isNone
+#guard (loopErrUp Fmt.binary64 rotA [[1 / 100], [0]] [1, 0] 1 3 8).isNone
+#guard dec40 (loopErrUp Fmt.binary64 rotA [[1 / 100], [0]] [1, 0] 1 3 16) =
+  some 1638889010343474735383992402
+-- the filter: the same bound as one-step contraction
+#guard (loopErrUp Fmt.binary64 [[9 / 10]] [[1 / 10]] [0] 1 (102 / 100) 1).isSome
+-- a state bound too small
+#guard (loopErrUp Fmt.binary64 rotA [[1 / 100], [0]] [1, 0] 1 1 16).isNone
 
 -- errors accumulated by any repeated computation (`Englib.Core.Accumulation`)
 #guard Englib.Accumulation.accumUp (9 / 10) (1 / 1000000) 0 none = some (1 / 100000)

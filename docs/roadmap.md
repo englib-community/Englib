@@ -254,14 +254,10 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      the standard it relies on. Done 2026-12-22: `float-error-bound` (sums, dot products,
      Horner's rule; 2026-12-23: triangular solves, LU, `L D Lᵀ`, and linear loops
      `x_{t+1} = A x_t + B u_t` for any bounded inputs, over a horizon or at every step when the
-     loop contracts in the largest row sum of `|A|`). Next:
-     - accumulation in nonlinear recurrences `x_{k+1} = f(x_k)` (an iteration, a recursion, a
-       time-stepping loop), where each step amplifies an earlier error by at most `L` and adds
-       at most `δ` of rounding: the error after `k` steps is at most `δ (1 − Lᵏ) / (1 − L)`;
-     - linear loops that contract only in another norm (an oscillator, most closed loops): the
-       rounding of each step as a bounded disturbance in an invariant ellipsoid, the
-       counterpart of `fixed-point-controller`, so that a controller run in `binary32` keeps
-       every state within its bounds at every step, forever.
+     loop contracts in the largest row sum of `|A|`, or over `N` steps, by the powers `Aᵖ`:
+     an oscillator, a lightly damped closed loop; `error-accumulation`, errors carried by any
+     repeated computation `x_{k+1} = f(x_k)` that amplifies an earlier error by at most `L` and
+     adds at most `δ` at each step).
 - **Known engineering pitfalls.** Checks for failures that are well known and still frequent,
   each a proved claim about the design as given, with the conditions of the claim stated:
   - integral windup: an integral controller whose actuator saturates keeps integrating, then

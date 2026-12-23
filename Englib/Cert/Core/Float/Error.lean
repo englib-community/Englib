@@ -7,6 +7,7 @@ module
 
 public import Englib.Cert.Basic
 public import Englib.Core.Float.Error.Defs
+public import Englib.Core.Float.Loop.Defs
 
 /-!
 # Floating-point error bound certificates (JSON)
@@ -31,7 +32,8 @@ unknown), and `"lu"` (fields `matrix`, square, and `rhs`: the solution of `A x =
 factorization without pivoting, then forward and back substitution), and `"ldlt"` (the same, `A`
 symmetric, by `A = L D Lᵀ`). `"recurrence"` (fields `matrix` `A`, `inputMatrix` `B`, `initial`
 `x₀`, `inputBound` `U`, and `steps` or `stateBound`): every state of `x_{t+1} = A x_t + B u_t`,
-for any inputs with `|uⱼ| ≤ U`, up to `steps` steps or at every step.
+for any inputs with `|uⱼ| ≤ U`, up to `steps` steps or at every step; with `contractionSteps` `N`
+as well, the loop needs to contract only over `N` steps (`|A^N|`), not in one.
 
 ## Main definitions
 
@@ -43,8 +45,8 @@ for any inputs with `|uⱼ| ≤ U`, up to `steps` steps or at every step.
 In `Englib.Cert.Core.Float.Error.Meaning`:
 
 * `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
-  `.recurrence`: **every run of the algorithm in the format is within the bound of the exact
-  result.**
+  `.recurrence`, `.loop`: **every run of the algorithm in the format is within the bound of the
+  exact result.**
 
 ## Implementation notes
 
@@ -98,6 +100,9 @@ structure FloatErrorBoundLit where
   steps : Option Nat := none
   /-- A bound on every component of the computed state (`"recurrence"` without `steps`). -/
   stateBound : Option RatLit := none
+  /-- A number of steps `N` over which the loop contracts (`"recurrence"` with `stateBound`):
+  the bound is then from the powers `Aᵖ`, `p ≤ N`, and needs only `|A^N|` to contract. -/
+  contractionSteps : Option Nat := none
   /-- The claimed bound `E` on the error (≥ the checker's bound). -/
   bound : RatLit
   deriving FromJson, ToJson, Repr
@@ -122,6 +127,9 @@ inductive FloatAlgo where
   with a state bound `X` and the claimed error bound `E`). -/
   | recurrence (A B : List (List Rat)) (x0 : List Rat) (U : Rat) (steps : Option Nat)
       (X E : Rat)
+  /-- `x_{t+1} = A x_t + B u_t` from `x₀` with `|u| ≤ U`, at every step, with a state bound `X`
+  and a number of steps `N` over which the loop contracts. -/
+  | loop (A B : List (List Rat)) (x0 : List Rat) (U X : Rat) (N : Nat)
 
 /-- The checker's bound on the rounding error of the algorithm in `F`, if its conditions hold. -/
 def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
@@ -135,6 +143,7 @@ def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
   | .ldlt A b => (Float.ldltErrUp F A b).bind fun r =>
       if Float.luSolves A b r.1 then some r.2 else none
   | .recurrence A B x0 U steps X E => Float.recErrUp F A B x0 U steps X E
+  | .loop A B x0 U X N => Float.loopErrUp F A B x0 U X N
 
 /-- The name of the algorithm. -/
 def FloatAlgo.name : FloatAlgo → String
@@ -147,12 +156,15 @@ def FloatAlgo.name : FloatAlgo → String
   | .ldlt _ _ => "solution by L D Lᵀ factorization"
   | .recurrence _ _ _ _ (some k) _ _ => s!"recurrence over {k} steps"
   | .recurrence _ _ _ _ none _ _ => "recurrence at every step"
+  | .loop _ _ _ _ _ N => s!"recurrence at every step, contracting over {N} steps"
 
 /-- The extra reason a factorization may get no bound. -/
 def FloatAlgo.pivotNote : FloatAlgo → String
   | .lu _ _ | .ldlt _ _ => "; or a pivot may be zero or too near zero"
   | .recurrence _ _ _ _ none _ _ =>
     "; or one step may not keep the state within stateBound and the error within the bound"
+  | .loop _ _ _ _ _ _ =>
+    "; or |A^N| may not contract, or the state and its error may not stay within stateBound"
   | _ => ""
 
 /-- A verified `float-error-bound` certificate. -/
@@ -249,12 +261,18 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
     checkVector "inputBound" #[U] 1
     unless 0 ≤ U.toRat do throw "inputBound: must not be negative"
     let X ← match c.steps, c.stateBound with
-      | some _, _ => pure 0
+      | some _, _ => do
+        if c.contractionSteps.isSome then throw "contractionSteps: not with steps"
+        pure 0
       | none, some X => do checkVector "stateBound" #[X] 1; pure X.toRat
       | none, none => throw "stateBound: required without steps (the bound at every step)"
     let rows := fun (M : Array (Array RatLit)) (w : Nat) =>
       (List.range n).map fun i => (List.range w).map fun j => entry M i j
-    pure (.recurrence (rows m n) (rows mb k) x0 U.toRat c.steps X c.bound.toRat)
+    match c.contractionSteps with
+    | some N => do
+      unless 0 < N do throw "contractionSteps: must be at least 1"
+      pure (.loop (rows m n) (rows mb k) x0 U.toRat X N)
+    | none => pure (.recurrence (rows m n) (rows mb k) x0 U.toRat c.steps X c.bound.toRat)
   | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\", \"upper\", \
       \"lu\", \"ldlt\" or \"recurrence\", got \"{s}\""
 

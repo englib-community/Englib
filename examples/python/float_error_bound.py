@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import sys
+from fractions import Fraction
 
 import _englib_path  # noqa: F401  (repository copy of the library)
 from englib_cert import ENGLIB_HOME, check, float_error_bound_certificate
@@ -52,12 +53,20 @@ FILTER32 = float_error_bound_certificate("binary32", "recurrence", matrix=[["9/1
 INTEGRATOR = float_error_bound_certificate("binary64", "recurrence", matrix=[[1]],
                                            input_matrix=[["1/1000"]], initial=[0],
                                            input_bound=1, steps=10000)
+# A lightly damped oscillator x' = 0.99 R x + B u (R a rotation of about 0.1 rad): it does not
+# contract in one step, only over several; contraction_steps gives their number.
+C, S = Fraction(99, 100) * Fraction(995, 1000), Fraction(99, 100) * Fraction(998, 10000)
+OSC = [[C, -S], [S, C]]
+OSCILLATOR = float_error_bound_certificate("binary64", "recurrence", matrix=OSC,
+                                           input_matrix=[["1/100"], [0]], initial=[1, 0],
+                                           input_bound=1, contraction_steps=32)
 
 GOOD = {"float_error_bound": EXP5, "float_error_bound_p7": P7,
         "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS,
         "float_error_bound_lower": FILTER, "float_error_bound_upper": BACK,
         "float_error_bound_lu": LU, "float_error_bound_ldlt": LDLT,
-        "float_error_bound_filter": FILTER32, "float_error_bound_integrator": INTEGRATOR}
+        "float_error_bound_filter": FILTER32, "float_error_bound_integrator": INTEGRATOR,
+        "float_error_bound_oscillator": OSCILLATOR}
 BAD = {
     # a tenth of the proved bound: not shown
     "float_error_bound_tight": {**P7, "bound": 2e-14},
@@ -78,6 +87,8 @@ BAD = {
     # an integrator does not contract: no bound at every step
     "float_error_bound_integrator_forever": {**{k: v for k, v in INTEGRATOR.items()
                                                 if k != "steps"}, "stateBound": 100},
+    # over 4 steps the oscillator does not contract yet
+    "float_error_bound_oscillator_short": {**OSCILLATOR, "contractionSteps": 4},
     "float_error_bound_pivot": {**BACK, "matrix": [[0] + r[1:] if i == 0 else r
                                                    for i, r in enumerate(BACK["matrix"])]},
 }

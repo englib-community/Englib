@@ -1206,6 +1206,8 @@ public import Englib.Core.Float
 public import Englib.Core.Float.Defs
 public import Englib.Core.Float.Error
 public import Englib.Core.Float.Error.Defs
+public import Englib.Core.Float.Loop
+public import Englib.Core.Float.Loop.Defs
 public import Englib.Core.FlowNetwork
 public import Englib.Core.FlowNetwork.Balance
 public import Englib.Core.FlowNetwork.Balance.Defs

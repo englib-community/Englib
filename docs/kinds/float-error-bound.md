@@ -16,7 +16,7 @@ A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"bina
 | `"upper"` | `matrix` (square, upper triangular), `rhs` | each unknown of `U x = b` |
 | `"lu"` | `matrix` (square), `rhs` | each unknown of `A x = b` |
 | `"ldlt"` | `matrix` (square, symmetric), `rhs` | each unknown of `A x = b` |
-| `"recurrence"` | `matrix` `A`, `inputMatrix` `B`, `initial` `x₀`, `inputBound` `U`, `steps` or `stateBound` | each state of `x_{t+1} = A x_t + B u_t` |
+| `"recurrence"` | `matrix` `A`, `inputMatrix` `B`, `initial` `x₀`, `inputBound` `U`, `steps` or `stateBound`, and `contractionSteps` | each state of `x_{t+1} = A x_t + B u_t` |
 
 For `"lower"` and `"upper"` the bound holds for every unknown, solved by forward or back
 substitution: each `xᵢ = fl(fl(bᵢ − Σ lᵢⱼ xⱼ) / lᵢᵢ)` from the unknowns already computed.
@@ -42,28 +42,33 @@ values solve `A x = b`. Its work grows like `n³` times the length of the exact 
 grows with `n`: it suits small dense systems (tens of unknowns), not large or sparse ones.
 
 For `"recurrence"` the program runs `x_{t+1} = A x_t + B u_t` from `x₀`, each component a dot
-product (products rounded or fused, in any order), for any inputs with `|uⱼ| ≤ U`: an
-integrator, a digital filter, a controller with its plant model, any linear loop. Rounding
-errors made at one step are carried by the next ones; the bound covers all of them. With
-`steps`, the checker follows bounds on the state and on its error step by step (work
-proportional to `steps` times the size of `A`, nothing more), and the bound holds at every step
-up to `steps`. Without `steps`, the certificate gives a `stateBound` `X`, and the claimed bound
-`E` must be kept by one step: from `|x̂| ≤ X` and an error at most `E`, the next state again has
-`|x̂| ≤ X` and an error at most `E`; then the bound holds at every step, for ever. That needs a
-loop that contracts in the given coordinates (each row of `|A|` summing to less than one);
-otherwise give `steps`. The exact states are those of the same recurrence with the same inputs,
-the coefficients taken as given.
+product (products rounded or fused, in any order), for any inputs with `|uⱼ| ≤ U`: an integrator, a
+digital filter, a controller with its plant model, any linear loop. Rounding errors made at one step
+are carried by the next ones; the bound covers all of them. With `steps`, the checker follows bounds
+on the state and on its error step by step (work proportional to `steps` times the size of `A`,
+nothing more), and the bound holds at every step up to `steps`. Without `steps`, the certificate
+gives a `stateBound` `X`, and the claimed bound `E` must be kept by one step: from `|x̂| ≤ X` and an
+error at most `E`, the next state again has `|x̂| ≤ X` and an error at most `E`; then the bound
+holds at every step, for ever. That needs a loop that contracts in the given coordinates (each row
+of `|A|` summing to less than one). Most loops contract only over several steps (an oscillator, a
+lightly damped closed loop): then give `contractionSteps` `N` with the `stateBound`. The checker
+computes `A, A², …, A^N` exactly, requires each row of `|A^N|` to sum to `q < 1`, and bounds the
+error by `V / (1 − q)`, `V` the largest row of `Σ_{p<N} |Aᵖ| δ` (`δ` the rounding of one step); the
+exact state is bounded the same way from `x₀` and the inputs, and with its error it must stay within
+`stateBound`. Its work grows like `N n³` times the length of the exact fractions of the powers.
+Otherwise give `steps`. The exact states are those of the same recurrence with the same inputs, the
+coefficients taken as given.
 
-**What it proves**: the checker evaluates the a priori bound on the rounding error of the
-algorithm on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, `luErrUp`,
-`ldltErrUp`, `recErrUp`, rounded up at each step) and requires it to be at most the claimed
-bound. The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
-`Float.triScan_spec`, `Float.slpRun_spec`, `Float.recErrUp_spec`), on the model of rounding that
-is proved for rounding to nearest in the binary formats (`Float.rounds_roundRaw`): every run of
-the algorithm in the format is within the claimed bound of the exact result
-(`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
-`.recurrence`). That holds for every order and grouping of the sums, each product rounded or
-fused (a fused multiply-add), and results among the subnormal numbers; the checker also requires
+**What it proves**: the checker evaluates the a priori bound on the rounding error of the algorithm
+on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, `luErrUp`, `ldltErrUp`,
+`recErrUp`, `loopErrUp`, rounded up at each step) and requires it to be at most the claimed bound.
+The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
+`Float.triScan_spec`, `Float.slpRun_spec`, `Float.recErrUp_spec`, `Float.loopErrUp_spec`), on the
+model of rounding that is proved for rounding to nearest in the binary formats
+(`Float.rounds_roundRaw`): every run of the algorithm in the format is within the claimed bound of
+the exact result (`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`,
+`.ldlt`, `.recurrence`). That holds for every order and grouping of the sums, each product rounded
+or fused (a fused multiply-add), and results among the subnormal numbers; the checker also requires
 that no intermediate result can overflow. It does not run the algorithm, and needs no computed
 result. The Python producer computes the same bound (`float_error_bound`).
 
