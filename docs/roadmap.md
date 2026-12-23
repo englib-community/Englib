@@ -327,6 +327,39 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     enough air supplied to the room for the appliance and the draught;
   - structure: tall stacks under wind (with vortex shedding and its dampers), earthquake and
     their own weight; thermal expansion of liners.
+- **Resonance in coupled systems.** Englib checks the natural frequencies of one structure
+  (`mode-frequencies`, `vibration-frequency`, `cantilever-frequency`), the steady response to a
+  harmonic load (`forced-vibration`), the decay of free vibration (`vibration-decay`), modal
+  combination (`modal-combination`) and vortex shedding of a cylinder (`vortex-shedding`).
+  Next, checks for systems whose parts exchange energy, with the claim on the coupled system:
+  - frequency separation: every natural frequency of the coupled system (structure and
+    machine, floor and equipment, piping and pump, shaft and casing, vehicle and track)
+    outside bands around every forcing frequency of the operating range, with the margin
+    given; a Campbell diagram for rotating machines (critical speeds and their crossings
+    with running speeds and their multiples);
+  - energy transfer between nearly equal modes (beating), and absorbers: tuned mass dampers
+    whose frequency and damping keep the response below a limit over a range of the main
+    structure's frequency (the uncertainty of the tuning);
+  - parametric and self-excited vibration: a stiffness or a load that varies periodically
+    (Mathieu stability regions), stick-slip, shaft whirl, and feedback through a controller
+    (with the control checks: a loop must not excite a structural mode);
+  - acoustic and fluid coupling: piping pulsations from pumps and compressors against the
+    acoustic modes of the lines, sloshing in tanks, flow-induced vibration of tube bundles;
+  - human-induced vibration: footbridges and floors whose frequencies avoid walking and
+    running, or whose accelerations stay within comfort limits for the loads given.
+- **Bridges and wind.** Aeroelastic checks on a bridge deck, a cable or a tall slender
+  structure, each with its law, version and source:
+  - vortex-induced vibration of the deck and of cables (with `vortex-shedding`), with the
+    amplitude at lock-in within limits;
+  - flutter: the critical wind speed above the design wind speed with a margin, from the
+    flutter derivatives of the section (measured in a wind tunnel; the derivatives are inputs
+    with their source) and the frequencies of the bending and torsion modes;
+  - galloping (the Den Hartog criterion for the section's aerodynamic coefficients) and
+    torsional divergence;
+  - buffeting: the response to turbulent wind within limits of stress and comfort;
+  - rain–wind and wake-induced vibration of stay cables, and the damping that suppresses it;
+  - the static wind load on the deck, towers and cables, and the stability of the structure
+    under it (with the frame and truss checks).
 - **Generic propagation of errors and noise, applied by domain.** General tools in `Core`, each
   with a proved bound, then small kinds that apply them to a domain's usual chains:
   - error propagation: worst case over ranges (done: `robust`, `tolerance`), the usual
