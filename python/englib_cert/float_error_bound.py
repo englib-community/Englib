@@ -2,7 +2,7 @@
 a dot product or Horner's rule run in an IEEE 754 binary format, rounding to nearest.
 
 The bound is computed exactly as the checker computes it (``Englib.Float.sumErrUp``,
-``dotErrUp``, ``hornerErrUp``, ``triErrUp``), so that the least claim the checker accepts can be written."""
+``dotErrUp``, ``hornerErrUp``, ``triErrUp``, ``luErrUp``), so that the least claim the checker accepts can be written."""
 
 from __future__ import annotations
 
@@ -128,6 +128,81 @@ def _tri_err(fmt, matrix, rhs, lower):
     return max([Fraction(0)] + [e for _, e in ps])
 
 
+def _step_e(u, eta, n, a, p):
+    return (p - 1) * ((1 + u) * a + (n + 1) * eta) + n * p * eta + u * a + (n + 1) * eta
+
+
+def _slp_step(fmt, st, b, terms, d):
+    """``slpStep``: the exact value of ``fl(fl(b - sum l x) / d)`` and a bound on its error,
+    from a store of ``(exact, error)``."""
+    u, eta, mx = _fmt(fmt)
+    g = lambda i: st[i] if i < len(st) else (Fraction(0), Fraction(0))  # noqa: E731
+    (bv, be), (dv, de) = g(b), g(d)
+    ps = [(g(i), g(j)) for i, j in terms]
+    n = len(ps)
+    mags = [(abs(l) + el) * (abs(x) + ex) for (l, el), (x, ex) in ps]
+    errs = [(abs(l) + el) * ex + el * abs(x) for (l, el), (x, ex) in ps]
+    a = _up(abs(bv) + be + _abs_sum_up(mags))
+    p = _pow_up(u, n)
+    e = _step_e(u, eta, n, a, p)
+    lo = abs(dv) - de
+    if (lo <= 0 or n * u >= 1 or abs(bv) + be > mx or any(t > mx for t in mags)
+            or p * ((1 + u) * a + (n + 1) * eta + n * eta) > mx or (a + e) / lo > mx):
+        return None
+    r = e + u * (a + e) + eta * (abs(dv) + de)
+    big_x = _up((1 + u) * (a + e) / lo + eta)
+    exact = (bv - sum(l * x for (l, _), (x, _) in ps)) / dv
+    return exact, _up((de * big_x + r + be + _abs_sum_up(errs)) / abs(dv))
+
+
+def _lu_program(n):
+    """``luProgram``: the steps ``(b, terms, d)`` and the places of the unknowns."""
+    one = n * n + n
+    nxt = one + 1
+    L = [[0] * n for _ in range(n)]
+    U = [[0] * n for _ in range(n)]
+    steps = []
+    for k in range(n):
+        for j in range(k, n):
+            steps.append((k * n + j, [(L[k][m], U[m][j]) for m in range(k)], one))
+            U[k][j] = nxt
+            nxt += 1
+        for i in range(k + 1, n):
+            steps.append((i * n + k, [(L[i][m], U[m][k]) for m in range(k)], U[k][k]))
+            L[i][k] = nxt
+            nxt += 1
+    Y = [0] * n
+    for i in range(n):
+        steps.append((n * n + i, [(L[i][j], Y[j]) for j in range(i)], one))
+        Y[i] = nxt
+        nxt += 1
+    X = [0] * n
+    for r in range(n):
+        i = n - 1 - r
+        steps.append((Y[i], [(U[i][i + 1 + t], X[i + 1 + t]) for t in range(r)], U[i][i]))
+        X[i] = nxt
+        nxt += 1
+    return steps, X
+
+
+def _lu_err(fmt, matrix, rhs):
+    n = len(rhs)
+    if len(matrix) != n or any(len(r) != n for r in matrix):
+        return None
+    st = [(v, Fraction(0)) for r in matrix for v in r] + [(v, Fraction(0)) for v in rhs]
+    st.append((Fraction(1), Fraction(0)))
+    steps, X = _lu_program(n)
+    for b, terms, d in steps:
+        q = _slp_step(fmt, st, b, terms, d)
+        if q is None:
+            return None
+        st.append(q)
+    xs = [st[i][0] for i in X]
+    if any(sum(a * x for a, x in zip(r, xs)) != bi for r, bi in zip(matrix, rhs)):
+        return None
+    return max([Fraction(0)] + [st[i][1] for i in X])
+
+
 def _round_up(x: Fraction, digits: int) -> Fraction:
     """``x > 0`` rounded up to ``digits`` significant decimal digits."""
     if x <= 0:
@@ -146,7 +221,8 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
     """The checker's bound on the rounding error, as a ``Fraction`` (``None`` if a condition
     fails: overflow, no term, too many terms). With ``digits``, rounded up to that many
     significant digits. For ``"lower"`` and ``"upper"`` (``matrix``, ``rhs``): the bound on
-    every unknown of the triangular solve."""
+    every unknown of the triangular solve; for ``"lu"`` (``matrix``, ``rhs``), of the solution
+    by LU factorization without pivoting (rows in the order of the pivots)."""
     if fmt not in FORMATS:
         raise ValueError(f"format must be one of {sorted(FORMATS)}")
     fr = lambda v: [Fraction(t) for t in v]  # noqa: E731
@@ -158,8 +234,10 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
         e = _horner_err(fmt, fr(coefficients), Fraction(x))
     elif algorithm in ("lower", "upper"):
         e = _tri_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "lower")
+    elif algorithm == "lu":
+        e = _lu_err(fmt, [fr(r) for r in matrix], fr(rhs))
     else:
-        raise ValueError('algorithm must be "sum", "dot", "horner", "lower" or "upper"')
+        raise ValueError('algorithm must be "sum", "dot", "horner", "lower", "upper" or "lu"')
     return e if e is None or digits is None else _round_up(e, digits)
 
 
@@ -181,7 +259,7 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
         c["terms"] = txt(terms)
     elif algorithm == "dot":
         c["a"], c["b"] = txt(a), txt(b)
-    elif algorithm in ("lower", "upper"):
+    elif algorithm in ("lower", "upper", "lu"):
         c["matrix"], c["rhs"] = [txt(r) for r in matrix], txt(rhs)
     else:
         c["coefficients"], c["x"] = txt(coefficients), fraction_text(Fraction(x))

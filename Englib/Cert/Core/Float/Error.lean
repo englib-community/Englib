@@ -27,7 +27,8 @@ The algorithms: `"sum"` (field `terms`: `Σ tᵢ`), `"dot"` (fields `a`, `b`: `�
 `"horner"` (fields `coefficients`, from `a₀`, and `x`: `a₀ + x (a₁ + x (a₂ + …))`), and
 `"lower"` and `"upper"` (fields `matrix`, square and triangular, rows top to bottom, and `rhs`:
 the solution of the triangular system by forward or back substitution; the bound is on every
-unknown).
+unknown), and `"lu"` (fields `matrix`, square, and `rhs`: the solution of `A x = b` by LU
+factorization without pivoting, then forward and back substitution).
 
 ## Main definitions
 
@@ -98,6 +99,8 @@ inductive FloatAlgo where
   | lower (L : List (List Rat)) (b : List Rat)
   /-- `U x = b` by back substitution, `U` upper triangular (rows top to bottom). -/
   | upper (U : List (List Rat)) (b : List Rat)
+  /-- `A x = b` by LU factorization (Doolittle, no pivoting) and the two substitutions. -/
+  | lu (A : List (List Rat)) (b : List Rat)
 
 /-- The checker's bound on the rounding error of the algorithm in `F`, if its conditions hold. -/
 def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
@@ -106,6 +109,8 @@ def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
   | .horner as x => Float.hornerErrUp F x as
   | .lower L b => Float.triErrUp F (Float.lowerRows L b)
   | .upper U b => Float.triErrUp F (Float.upperRows U b)
+  | .lu A b => (Float.luErrUp F A b).bind fun r =>
+      if Float.luSolves A b r.1 then some r.2 else none
 
 /-- The name of the algorithm. -/
 def FloatAlgo.name : FloatAlgo → String
@@ -114,6 +119,7 @@ def FloatAlgo.name : FloatAlgo → String
   | .horner _ _ => "evaluation by Horner's rule"
   | .lower _ _ => "forward substitution"
   | .upper _ _ => "back substitution"
+  | .lu _ _ => "solution by LU factorization"
 
 /-- A verified `float-error-bound` certificate. -/
 structure VerifiedFloatErrorBound where
@@ -175,8 +181,15 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
   | "upper" => do
     let (U, b) ← c.triangle false
     pure (.upper U b)
-  | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\" or \"upper\", \
-      got \"{s}\""
+  | "lu" => do
+    let some m := c.matrix | throw "matrix: required by the algorithm"
+    let b ← needVec "rhs" c.rhs
+    let n := m.size
+    checkMatrix "matrix" m n n
+    unless b.length = n do throw s!"rhs: {b.length} entries, the matrix has {n} rows"
+    pure (.lu ((List.range n).map fun i => (List.range n).map fun j => entry m i j) b)
+  | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\", \"upper\" \
+      or \"lu\", got \"{s}\""
 
 /-- Validate a raw `float-error-bound` certificate. -/
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do
@@ -190,7 +203,8 @@ def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloat
   match h : algo.errUp F with
   | none =>
     throw s!"{algo.name}: no bound in {c.format}: an intermediate result may overflow, there is \
-      no term, or there are too many terms for the precision (k u ≥ 1)"
+      no term, there are too many terms for the precision (k u ≥ 1), or a pivot may be zero or \
+      too near zero"
   | some err =>
     if hle : err ≤ bound then pure ⟨c.format, F, algo, bound, err, h, hle⟩
     else

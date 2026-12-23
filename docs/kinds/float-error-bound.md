@@ -2,7 +2,7 @@
 
 | `kind` | Claim |
 |---|---|
-| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule or a triangular solve on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
+| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve or a solve by LU factorization on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
 
 A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"binary32"` or
 `"binary64"`), an `algorithm` with its inputs, and a `bound`:
@@ -14,6 +14,7 @@ A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"bina
 | `"horner"` | `coefficients` (from `a₀`), `x` | `a₀ + x (a₁ + x (a₂ + …))` |
 | `"lower"` | `matrix` (square, lower triangular), `rhs` | each unknown of `L x = b` |
 | `"upper"` | `matrix` (square, upper triangular), `rhs` | each unknown of `U x = b` |
+| `"lu"` | `matrix` (square), `rhs` | each unknown of `A x = b` |
 
 For `"lower"` and `"upper"` the bound holds for every unknown, solved by forward or back
 substitution: each `xᵢ = fl(fl(bᵢ − Σ lᵢⱼ xⱼ) / lᵢᵢ)` from the unknowns already computed.
@@ -26,17 +27,26 @@ substitution: each `xᵢ = fl(fl(bᵢ − Σ lᵢⱼ xⱼ) / lᵢᵢ)` from the 
 Schema: [`schemas/float-error-bound.schema.json`](../../schemas/float-error-bound.schema.json);
 definitions: `Englib/Core/Float/Error.lean`, `Englib/Cert/Core/Float/Error.lean`.
 
+For `"lu"` the program factors `A = L U` (Doolittle: `L` with ones on its diagonal, no
+pivoting), then solves `L y = b` and `U x = y`; every step is `fl(fl(b − Σ l x) / d)` in any
+order of the sum. With partial pivoting, give the rows of `A` and `b` in the order of the
+pivots the program chose. The checker follows the program step by step with the exact value of
+every entry and a bound on its error (`Float.slpRun`), refuses a pivot that may be zero or too
+near zero, and checks that the exact values solve `A x = b`. Its work grows like `n³` times
+the length of the exact fractions, which grows with `n`: it suits small dense systems (tens of
+unknowns), not large or sparse ones.
+
 **What it proves**: the checker evaluates the a priori bound on the rounding error of the
-algorithm on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, rounded up
-at each step) and requires it to be at most the claimed bound. The bounds are proved once
-(`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`, `Float.triScan_spec`), on the model of
-rounding that is proved for rounding to nearest in the binary formats (`Float.rounds_roundRaw`):
-every run of the algorithm in the format is within the claimed bound of the exact result
-(`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`). That holds for every
-order and grouping of the sums, each product rounded or fused (a fused multiply-add), and
-results among the subnormal numbers; the checker also requires that no intermediate result can
-overflow. It does not run the algorithm, and needs no computed result. The Python producer
-computes the same bound (`float_error_bound`).
+algorithm on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, `luErrUp`,
+rounded up at each step) and requires it to be at most the claimed bound. The bounds are proved
+once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`, `Float.triScan_spec`,
+`Float.slpRun_spec`), on the model of rounding that is proved for rounding to nearest in the
+binary formats (`Float.rounds_roundRaw`): every run of the algorithm in the format is within the
+claimed bound of the exact result (`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`,
+`.upper`, `.lu`). That holds for every order and grouping of the sums, each product rounded or
+fused (a fused multiply-add), and results among the subnormal numbers; the checker also requires
+that no intermediate result can overflow. It does not run the algorithm, and needs no computed
+result. The Python producer computes the same bound (`float_error_bound`).
 
 **What it does not prove**: that the program rounds every operation to nearest in that format
 (flushing subnormal numbers to zero, a wider intermediate format such as the x87 registers,

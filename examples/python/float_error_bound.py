@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Bound the rounding error of sums, dot products, polynomials and triangular solves computed in
-floating point.
+"""Bound the rounding error of sums, dot products, polynomials and linear solves (triangular, LU)
+computed in floating point.
 
 Usage:
     python3 float_error_bound.py            # build, check, print a summary
     python3 float_error_bound.py --write    # also refresh examples/certificates/
 
-Question: How far can a sum, dot product, polynomial or triangular solve computed in floating
+Question: How far can a sum, dot product, polynomial or linear solve computed in floating
 point be off?
 Topic: How wrong can a computer model be?
 """
@@ -39,10 +39,15 @@ FILTER = float_error_bound_certificate("binary64", "lower", matrix=LOWER, rhs=[1
 UPPER = [[1 / 3 if i == j else (0.7 if j > i else 0) for j in range(6)] for i in range(6)]
 BACK = float_error_bound_certificate("binary64", "upper", matrix=UPPER,
                                      rhs=[0.1 * (k + 1) for k in range(6)])
+# LU: a bar of 8 elements fixed at both ends (stiffness 2, -1), a unit load at each node.
+N = 8
+BAR = [[2 if i == j else (-1 if abs(i - j) == 1 else 0) for j in range(N)] for i in range(N)]
+LU = float_error_bound_certificate("binary64", "lu", matrix=BAR, rhs=[1] * N)
 
 GOOD = {"float_error_bound": EXP5, "float_error_bound_p7": P7,
         "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS,
-        "float_error_bound_lower": FILTER, "float_error_bound_upper": BACK}
+        "float_error_bound_lower": FILTER, "float_error_bound_upper": BACK,
+        "float_error_bound_lu": LU}
 BAD = {
     # a tenth of the proved bound: not shown
     "float_error_bound_tight": {**P7, "bound": 2e-14},
@@ -54,6 +59,9 @@ BAD = {
     # the matrix of back substitution given to forward substitution: not lower triangular
     "float_error_bound_triangle": {**BACK, "algorithm": "lower"},
     # a zero on the diagonal: no solution to bound
+    # a zero first pivot: LU without pivoting cannot start (reorder the rows first)
+    "float_error_bound_lu_pivot": {**LU, "matrix": [[0] + LU["matrix"][0][1:]]
+                                   + LU["matrix"][1:]},
     "float_error_bound_pivot": {**BACK, "matrix": [[0] + r[1:] if i == 0 else r
                                                    for i, r in enumerate(BACK["matrix"])]},
 }

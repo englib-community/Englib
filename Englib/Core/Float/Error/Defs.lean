@@ -128,6 +128,112 @@ list, each row's coefficients newest first (from the diagonal outwards). -/
 def upperRows (U : List (List Rat)) (b : List Rat) : List (List Rat × Rat × Rat) :=
   (List.zip U b).zipIdx.map fun ((r, bi), i) => (r.drop (i + 1), r.getD i 0, bi)
 
+/-! ### Straight-line programs: factorizations and solves -/
+
+/-- One step of a straight-line program over a store of values,
+`z = fl(fl(b − Σ lₖ xₖ) / d)`: `b`, `d` and each pair `(lₖ, xₖ)` given by their places in the
+store (a missing place reads `0`). A division by `1` stands for no division. -/
+structure SlpStep where
+  /-- The place of `b`. -/
+  b : Nat
+  /-- The places of the pairs `(lₖ, xₖ)`. -/
+  terms : List (Nat × Nat)
+  /-- The place of `d`. -/
+  d : Nat
+
+/-- The bound on the rounding error of a sum of `n + 1` terms of absolute values at most `A`,
+`P ≥ (1 + u)^n` (as in `rsumErr`). -/
+def stepE (F : Fmt) (n : Nat) (A P : Rat) : Rat :=
+  (P - 1) * ((1 + F.u) * A + ((n + 1 : Nat) : Rat) * F.eta) + (n : Rat) * P * F.eta +
+    F.u * A + ((n + 1 : Nat) : Rat) * F.eta
+
+/-- One step on a store of `(exact value, error bound)`: the exact value of the step and a
+bound on the error of its computed value, or `none` if a condition fails (the divisor may be
+near zero, or an intermediate result may overflow). The computed operands are within their
+errors of the exact ones, so `|b̂| ≤ |b| + e_b`, `|l̂ x̂| ≤ (|l| + e_l)(|x| + e_x)`,
+`|d̂| ≥ |d| − e_d > 0`. -/
+def slpStep (F : Fmt) (st : Array (Rat × Rat)) (s : SlpStep) : Option (Rat × Rat) :=
+  let g := fun i => st.getD i (0, 0)
+  let b := g s.b
+  let d := g s.d
+  let ps := s.terms.map fun p => (g p.1, g p.2)
+  let n := ps.length
+  let mags := ps.map fun p => (qabs p.1.1 + p.1.2) * (qabs p.2.1 + p.2.2)
+  let errs := ps.map fun p => (qabs p.1.1 + p.1.2) * p.2.2 + p.1.2 * qabs p.2.1
+  let A := upQ (qabs b.1 + b.2 + absSumUp mags)
+  let P := powUp F n
+  let E := stepE F n A P
+  let lo := qabs d.1 - d.2
+  let R := E + F.u * (A + E) + F.eta * (qabs d.1 + d.2)
+  let X := upQ ((1 + F.u) * (A + E) / lo + F.eta)
+  if 0 < lo ∧ (n : Rat) * F.u < 1 ∧ qabs b.1 + b.2 ≤ F.max ∧
+      mags.all (fun t => decide (t ≤ F.max)) = true ∧
+      P * ((1 + F.u) * A + ((n + 1 : Nat) : Rat) * F.eta + (n : Rat) * F.eta) ≤ F.max ∧
+      (A + E) / lo ≤ F.max then
+    some ((b.1 - (ps.map fun p => p.1.1 * p.2.1).sum) / d.1,
+      upQ ((d.2 * X + R + b.2 + absSumUp errs) / qabs d.1))
+  else none
+
+/-- The steps of a program in turn, each value pushed on the store. -/
+def slpRun (F : Fmt) : Array (Rat × Rat) → List SlpStep → Option (Array (Rat × Rat))
+  | st, [] => some st
+  | st, s :: rest => (slpStep F st s).bind fun q => slpRun F (st.push q) rest
+
+/-- The program of `A x = b` by LU factorization (Doolittle, no pivoting: give the rows in the
+order of the pivots), then forward and back substitution, for an `n × n` matrix. The store
+starts with `A` (row by row, place `i n + j`), `b` (place `n² + i`) and `1` (place `n² + n`).
+Returns the steps and the places of the unknowns `x`. -/
+def luProgram (n : Nat) : List SlpStep × Array Nat := Id.run do
+  let one := n * n + n
+  let mut next := one + 1
+  let mut L : Array (Array Nat) := Array.replicate n (Array.replicate n 0)
+  let mut U : Array (Array Nat) := Array.replicate n (Array.replicate n 0)
+  let mut steps : Array SlpStep := #[]
+  let get := fun (M : Array (Array Nat)) (i j : Nat) => (M.getD i #[]).getD j 0
+  for k in [0:n] do
+    for j in [k:n] do
+      steps := steps.push ⟨k * n + j, (List.range k).map fun m => (get L k m, get U m j), one⟩
+      U := U.modify k (·.set! j next)
+      next := next + 1
+    for i in [k+1:n] do
+      steps := steps.push
+        ⟨i * n + k, (List.range k).map fun m => (get L i m, get U m k), get U k k⟩
+      L := L.modify i (·.set! k next)
+      next := next + 1
+  let mut Y : Array Nat := Array.replicate n 0
+  for i in [0:n] do
+    steps := steps.push ⟨n * n + i, (List.range i).map fun j => (get L i j, Y.getD j 0), one⟩
+    Y := Y.set! i next
+    next := next + 1
+  let mut X : Array Nat := Array.replicate n 0
+  for r in [0:n] do
+    let i := n - 1 - r
+    steps := steps.push ⟨Y.getD i 0,
+      (List.range r).map fun t => (get U i (i + 1 + t), X.getD (i + 1 + t) 0), get U i i⟩
+    X := X.set! i next
+    next := next + 1
+  return (steps.toList, X)
+
+/-- The store of the inputs of `luProgram`, each exact (error `0`). -/
+def luStore (A : List (List Rat)) (b : List Rat) : Array (Rat × Rat) :=
+  ((A.flatten ++ b ++ [1]).map fun v => (v, 0)).toArray
+
+/-- For `A x = b` (`A` square, rows top to bottom) solved by LU factorization and substitution:
+the exact solution and a bound on the error of every computed unknown, or `none`. The checker
+also checks that the exact values solve `A x = b` (`luSolves`). -/
+def luErrUp (F : Fmt) (A : List (List Rat)) (b : List Rat) : Option (List Rat × Rat) :=
+  let X := (luProgram b.length).2
+  if 0 ≤ F.u ∧ 0 ≤ F.eta ∧ A.length = b.length ∧ A.all (·.length = b.length) = true then
+    (slpRun F (luStore A b) (luProgram b.length).1).map fun st =>
+      (X.toList.map fun i => (st.getD i (0, 0)).1,
+        X.toList.foldl (fun m i => max m (st.getD i (0, 0)).2) 0)
+  else none
+
+/-- `A x = b` holds exactly, row by row. -/
+def luSolves (A : List (List Rat)) (b x : List Rat) : Bool :=
+  A.length = b.length && (List.zip A b).all fun (r, bi) =>
+    r.length = x.length && (List.zipWith (· * ·) r x).sum == bi
+
 end Float
 
 end Englib

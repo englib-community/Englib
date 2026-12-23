@@ -29,7 +29,8 @@
         "dot",
         "horner",
         "lower",
-        "upper"
+        "upper",
+        "lu"
       ],
       "description": "the algorithm whose rounding error is bounded"
     },
@@ -73,14 +74,14 @@
           "$ref": "common.schema.json#/$defs/rat"
         }
       },
-      "description": "the square triangular matrix, rows top to bottom (algorithms lower, upper)"
+      "description": "the square matrix, rows top to bottom (algorithms lower and upper: triangular; lu: rows in the order of the pivots)"
     },
     "rhs": {
       "type": "array",
       "items": {
         "$ref": "common.schema.json#/$defs/rat"
       },
-      "description": "the right-hand side, one entry per row (algorithms lower, upper)"
+      "description": "the right-hand side, one entry per row (algorithms lower, upper, lu)"
     },
     "bound": {
       "$ref": "common.schema.json#/$defs/rat",
@@ -152,6 +153,21 @@
         "properties": {
           "algorithm": {
             "const": "upper"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "matrix",
+          "rhs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "lu"
           }
         }
       },

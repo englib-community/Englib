@@ -1019,6 +1019,294 @@ theorem triErrUp_spec {F : Fmt} {rows : List (List ℚ × ℚ × ℚ)} {E : ℚ}
   obtain ⟨ps, hps, rfl⟩ := Option.map_eq_some_iff.mp h
   exact (triScan_spec hc.1 hc.2 hx hps).err_le (le_foldl_max ps 0).2
 
+
+/-! ### Straight-line programs: factorizations and solves -/
+
+lemma array_getD_push {α : Type} (a : Array α) (x d : α) (i : ℕ) :
+    (a.push x).getD i d = if i = a.size then x else a.getD i d := by
+  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_push]
+  split_ifs <;> rfl
+
+lemma list_sum_map_sub {ι : Type} (l : List ι) (f g : ι → ℚ) :
+    (l.map f).sum - (l.map g).sum = (l.map fun i => f i - g i).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp only [List.map_cons, List.sum_cons]; linarith
+
+lemma list_sum_map_neg {ι : Type} (l : List ι) (f : ι → ℚ) :
+    (l.map fun i => -f i).sum = -(l.map f).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp only [List.map_cons, List.sum_cons, ih]; ring
+
+/-- Sums of products whose factors are within errors of exact ones: the absolute values of the
+terms, each term, and the difference with the exact sum. -/
+lemma terms_bounds {ι : Type} (T : List ι) (lh xh l x el ex : ι → ℚ)
+    (h1 : ∀ p ∈ T, |lh p - l p| ≤ el p) (h2 : ∀ p ∈ T, |xh p - x p| ≤ ex p) :
+    ((T.map fun p => -(lh p * xh p)).map abs).sum ≤
+        (T.map fun p => (|l p| + el p) * (|x p| + ex p)).sum ∧
+      (∀ p ∈ T, |-(lh p * xh p)| ≤ (|l p| + el p) * (|x p| + ex p)) ∧
+      |(T.map fun p => lh p * xh p).sum - (T.map fun p => l p * x p).sum| ≤
+        (T.map fun p => (|l p| + el p) * ex p + el p * |x p|).sum := by
+  have pt : ∀ p ∈ T, |-(lh p * xh p)| ≤ (|l p| + el p) * (|x p| + ex p) := by
+    intro p hp
+    have a1 := abs_sub_abs_le_abs_sub (lh p) (l p)
+    have a2 := abs_sub_abs_le_abs_sub (xh p) (x p)
+    rw [abs_neg, abs_mul]
+    exact mul_le_mul (by linarith [h1 p hp]) (by linarith [h2 p hp]) (abs_nonneg _)
+      (by linarith [abs_nonneg (l p), abs_nonneg (lh p), h1 p hp])
+  refine ⟨?_, pt, ?_⟩
+  · rw [List.map_map]
+    exact List.sum_le_sum fun p hp => pt p hp
+  · rw [list_sum_map_sub]
+    refine (abs_sum_le _).trans ?_
+    rw [List.map_map]
+    refine List.sum_le_sum fun p hp => ?_
+    have a1 := abs_sub_abs_le_abs_sub (lh p) (l p)
+    have e1 := (abs_nonneg _).trans (h1 p hp)
+    have e2 := (abs_nonneg _).trans (h2 p hp)
+    simp only [Function.comp_apply]
+    rw [show lh p * xh p - l p * x p = lh p * (xh p - x p) + (lh p - l p) * x p by ring]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul, abs_mul]
+    have k1 := mul_le_mul (show |lh p| ≤ |l p| + el p by linarith [h1 p hp]) (h2 p hp)
+      (abs_nonneg _) (by linarith [abs_nonneg (l p)])
+    have k2 := mul_le_mul_of_nonneg_right (h1 p hp) (abs_nonneg (x p))
+    linarith
+
+/-- **One row with a divisor known within bounds**: the residual of `x = fl(fl(b + Σ t) / d)`
+and a bound on `|x|`, from a bound `A` on the absolute values of the terms and bounds
+`lo ≤ |d| ≤ hi`. -/
+theorem row_core {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {b d s x : ℚ} {ts : List ℚ}
+    (hs : RSum F (b :: ts) s) (hx : Rounds F (s / d) x) {A lo hi : ℚ}
+    (hA : ((b :: ts).map abs).sum ≤ A) (ht : ∀ t ∈ b :: ts, |t| ≤ F.max)
+    (hn : (ts.length : ℚ) * F.u < 1)
+    (hfit : powUp F ts.length * ((1 + F.u) * A + ((ts.length + 1 : ℕ) : ℚ) * F.eta +
+      (ts.length : ℚ) * F.eta) ≤ F.max)
+    (hlo : 0 < lo) (hdlo : lo ≤ |d|) (hdhi : |d| ≤ hi)
+    (hq : (A + stepE F ts.length A (powUp F ts.length)) / lo ≤ F.max) :
+    |b + ts.sum - d * x| ≤ stepE F ts.length A (powUp F ts.length) +
+        F.u * (A + stepE F ts.length A (powUp F ts.length)) + F.eta * hi ∧
+      |x| ≤ (1 + F.u) * (A + stepE F ts.length A (powUp F ts.length)) / lo + F.eta := by
+  set n := ts.length
+  set P := powUp F n
+  set E := stepE F n A P
+  set A' := ((b :: ts).map abs).sum
+  have hA0 : 0 ≤ A' := List.sum_nonneg (by simp)
+  have hT := pow_le_powUp hu hn
+  have hT1 : 1 ≤ (1 + F.u) ^ n := one_le_pow₀ (by linarith)
+  have hn0 : (0 : ℚ) ≤ n := Nat.cast_nonneg _
+  have hmax : (1 + F.u) ^ n * ((1 + F.u) * A' + (n + 1 : ℕ) * F.eta + n * F.eta) ≤ F.max := by
+    refine le_trans (mul_le_mul hT ?_ (by positivity) (by linarith)) hfit
+    have := mul_le_mul_of_nonneg_left hA (by linarith : (0 : ℚ) ≤ 1 + F.u)
+    linarith
+  have hE : rsumErr F (n + 1) A' ≤ E := by
+    unfold rsumErr
+    simp only [Nat.add_sub_cancel]
+    have k1 : ((1 + F.u) ^ n - 1) * ((1 + F.u) * A' + ((n + 1 : ℕ) : ℚ) * F.eta) ≤
+        (P - 1) * ((1 + F.u) * A + ((n + 1 : ℕ) : ℚ) * F.eta) := by
+      have := mul_le_mul_of_nonneg_left hA (by linarith : (0 : ℚ) ≤ 1 + F.u)
+      exact mul_le_mul (by linarith) (by linarith) (by positivity) (by linarith)
+    have k2 : (n : ℚ) * (1 + F.u) ^ n * F.eta ≤ (n : ℚ) * P * F.eta :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hT hn0) he
+    have k3 := mul_le_mul_of_nonneg_left hA hu
+    simp only [E, stepE]
+    linarith
+  have hE0 : 0 ≤ rsumErr F (n + 1) A' := rsumErr_nonneg hu he _ hA0
+  have hd0 : 0 < |d| := lt_of_lt_of_le hlo hdlo
+  have hd : d ≠ 0 := abs_pos.mp hd0
+  have hsd : |s / d| ≤ (A + E) / lo := by
+    rw [abs_div]
+    have e : |s - (b + ts.sum)| ≤ rsumErr F (n + 1) A' := by
+      simpa [rsumErr, A'] using hs.err hu he ht (by simpa [A'] using hmax)
+    have hsum : |b + ts.sum| ≤ A' := by simpa [A'] using abs_sum_le (b :: ts)
+    have : |s| ≤ A + E := by
+      have := abs_sub_abs_le_abs_sub s (b + ts.sum)
+      linarith
+    exact div_le_div₀ (by linarith) this hlo hdlo
+  have hq' : (A' + rsumErr F (n + 1) A') / |d| ≤ F.max :=
+    le_trans (div_le_div₀ (by linarith) (by linarith) hlo hdlo) hq
+  have res := solve_row hu he hs hx hd ht hmax hq'
+  constructor
+  · have := mul_le_mul_of_nonneg_left (show A' + rsumErr F (n + 1) A' ≤ A + E by linarith) hu
+    have := mul_le_mul_of_nonneg_left hdhi he
+    linarith
+  · have r := hx (le_trans hsd hq)
+    have : |x| ≤ (1 + F.u) * |s / d| + F.eta := by
+      have := abs_sub_abs_le_abs_sub x (s / d); linarith
+    have k := mul_le_mul_of_nonneg_left hsd (by linarith : (0 : ℚ) ≤ 1 + F.u)
+    rw [mul_div_assoc]; linarith
+
+/-- The computed values `h` are within the errors of the store `st` (exact values and error
+bounds), place by place. -/
+def Close (h : Array ℚ) (st : Array (ℚ × ℚ)) : Prop :=
+  h.size = st.size ∧ ∀ i, |h.getD i 0 - (st.getD i (0, 0)).1| ≤ (st.getD i (0, 0)).2
+
+/-- `h'` may be the store after a run of the program in `F` from the store `h`: each step
+pushes `fl(s / d)`, `s` the floating-point value of `b − Σ lₖ xₖ` (products rounded or fused,
+the sum in any order and grouping). -/
+inductive SlpRun (F : Fmt) : Array ℚ → List SlpStep → Array ℚ → Prop
+  /-- No step. -/
+  | nil (h : Array ℚ) : SlpRun F h [] h
+  /-- One more step. -/
+  | cons {h h' : Array ℚ} {s : SlpStep} {rest : List SlpStep} {v x : ℚ} :
+      RSum F (h.getD s.b 0 :: s.terms.map fun p => -(h.getD p.1 0 * h.getD p.2 0)) v →
+      Rounds F (v / h.getD s.d 0) x → SlpRun F (h.push x) rest h' → SlpRun F h (s :: rest) h'
+
+/-- **One step of the checker's program**: if the computed operands are within their errors,
+the computed result is within the error `slpStep` gives of its exact value. -/
+theorem slpStep_spec {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {h : Array ℚ}
+    {st : Array (ℚ × ℚ)} (hc : Close h st) {s : SlpStep} {v x : ℚ} {q : ℚ × ℚ}
+    (hs : RSum F (h.getD s.b 0 :: s.terms.map fun p => -(h.getD p.1 0 * h.getD p.2 0)) v)
+    (hx : Rounds F (v / h.getD s.d 0) x) (hq : slpStep F st s = some q) :
+    |x - q.1| ≤ q.2 := by
+  have cl := hc.2
+  have er0 : ∀ i, 0 ≤ (st.getD i (0, 0)).2 := fun i => (abs_nonneg _).trans (cl i)
+  have hle : ∀ i, |h.getD i 0| ≤ |(st.getD i (0, 0)).1| + (st.getD i (0, 0)).2 := fun i => by
+    have := abs_sub_abs_le_abs_sub (h.getD i 0) (st.getD i (0, 0)).1; linarith [cl i]
+  unfold slpStep at hq
+  dsimp only at hq
+  split_ifs at hq with hcnd
+  obtain ⟨hlo, hn, hbm, hall, hfit, hqm⟩ := hcnd
+  cases hq
+  simp only [List.map_map, Function.comp_def, List.length_map, qabs_eq] at hlo hn hbm hall
+  simp only [List.map_map, Function.comp_def, List.length_map, qabs_eq] at hfit hqm ⊢
+  obtain ⟨t1, t2, t3⟩ := terms_bounds s.terms (fun p => h.getD p.1 0) (fun p => h.getD p.2 0)
+    (fun p => (st.getD p.1 (0, 0)).1) (fun p => (st.getD p.2 (0, 0)).1)
+    (fun p => (st.getD p.1 (0, 0)).2) (fun p => (st.getD p.2 (0, 0)).2)
+    (fun p _ => cl p.1) (fun p _ => cl p.2)
+  set ts := s.terms.map fun p => -(h.getD p.1 0 * h.getD p.2 0)
+  have hlen : ts.length = s.terms.length := by simp [ts]
+  set mags := s.terms.map fun p => (|(st.getD p.1 (0, 0)).1| + (st.getD p.1 (0, 0)).2) *
+    (|(st.getD p.2 (0, 0)).1| + (st.getD p.2 (0, 0)).2)
+  set errs := s.terms.map fun p => (|(st.getD p.1 (0, 0)).1| + (st.getD p.1 (0, 0)).2) *
+    (st.getD p.2 (0, 0)).2 + (st.getD p.1 (0, 0)).2 * |(st.getD p.2 (0, 0)).1|
+  set bV := (st.getD s.b (0, 0)).1
+  set bE := (st.getD s.b (0, 0)).2
+  set dV := (st.getD s.d (0, 0)).1
+  set dE := (st.getD s.d (0, 0)).2
+  set A := upQ (|bV| + bE + absSumUp mags)
+  set E := stepE F s.terms.length A (powUp F s.terms.length)
+  -- the conditions of `row_core`
+  have hmagsum : mags.sum ≤ absSumUp mags :=
+    (le_abs_self _).trans ((abs_sum_le mags).trans (abs_sum_le_absSumUp mags))
+  have hA : ((h.getD s.b 0 :: ts).map abs).sum ≤ A := by
+    have := le_upQ (|bV| + bE + absSumUp mags)
+    simp only [List.map_cons, List.sum_cons]
+    linarith [hle s.b]
+  have ht : ∀ t ∈ h.getD s.b 0 :: ts, |t| ≤ F.max := by
+    intro t htm
+    rcases List.mem_cons.mp htm with rfl | htm
+    · linarith [hle s.b]
+    · obtain ⟨p, hp, rfl⟩ := List.mem_map.mp htm
+      have := List.all_eq_true.mp hall _ (List.mem_map_of_mem hp)
+      simp only [decide_eq_true_eq] at this
+      exact (t2 p hp).trans this
+  have hdlo : |dV| - dE ≤ |h.getD s.d 0| := by
+    have := abs_sub_abs_le_abs_sub (st.getD s.d (0, 0)).1 (h.getD s.d 0)
+    rw [abs_sub_comm] at this
+    linarith [cl s.d]
+  obtain ⟨hR, hX⟩ := row_core hu he hs hx hA ht (by rwa [hlen]) (by rwa [hlen]) hlo hdlo
+    (hle s.d) (by rwa [hlen])
+  rw [hlen] at hR hX
+  -- the error: `dV (x − z) = (dV − d̂) x − residual + (b̂ − bV) − (Σ l̂ x̂ − Σ l x)`
+  set X := upQ ((1 + F.u) * (A + E) / (|dV| - dE) + F.eta)
+  have hXx : |x| ≤ X := hX.trans (le_upQ _)
+  have hdV : 0 < |dV| := by linarith [er0 s.d]
+  have hd : dV ≠ 0 := abs_pos.mp hdV
+  set SH := (s.terms.map fun p => h.getD p.1 0 * h.getD p.2 0).sum
+  set SV := (s.terms.map fun p => (st.getD p.1 (0, 0)).1 * (st.getD p.2 (0, 0)).1).sum
+  have hts : ts.sum = -SH := list_sum_map_neg _ _
+  have key : dV * (x - (bV - SV) / dV) = (dV - h.getD s.d 0) * x -
+      (h.getD s.b 0 + ts.sum - h.getD s.d 0 * x) + (h.getD s.b 0 - bV) - (SH - SV) := by
+    rw [hts]; field_simp; ring
+  have k1 : |(dV - h.getD s.d 0) * x| ≤ dE * X := by
+    rw [abs_mul]
+    have := cl s.d
+    rw [abs_sub_comm] at this
+    exact mul_le_mul this hXx (abs_nonneg _) (er0 s.d)
+  have k2 : (errs.map id).sum ≤ absSumUp errs := by
+    rw [List.map_id]
+    exact (le_abs_self _).trans ((abs_sum_le errs).trans (abs_sum_le_absSumUp errs))
+  rw [List.map_id] at k2
+  have hb := cl s.b
+  have main : |dV| * |x - (bV - SV) / dV| ≤ dE * X + (E + F.u * (A + E) + F.eta * (|dV| + dE)) +
+      bE + absSumUp errs := by
+    rw [← abs_mul, key]
+    have a1 := abs_sub ((dV - h.getD s.d 0) * x - (h.getD s.b 0 + ts.sum - h.getD s.d 0 * x) +
+      (h.getD s.b 0 - bV)) (SH - SV)
+    have a2 := abs_add_le ((dV - h.getD s.d 0) * x - (h.getD s.b 0 + ts.sum - h.getD s.d 0 * x))
+      (h.getD s.b 0 - bV)
+    have a3 := abs_sub ((dV - h.getD s.d 0) * x) (h.getD s.b 0 + ts.sum - h.getD s.d 0 * x)
+    linarith
+  refine le_trans ?_ (le_upQ _)
+  rw [le_div_iff₀ hdV, mul_comm]
+  linarith
+
+/-- **The checker's program**: if `slpRun F st prog = some st'` and the computed values start
+within the errors of `st`, every run of the program in `F` ends within the errors of `st'`. -/
+theorem slpRun_spec {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {h h' : Array ℚ}
+    {prog : List SlpStep} (hr : SlpRun F h prog h') :
+    ∀ {st st' : Array (ℚ × ℚ)}, Close h st → slpRun F st prog = some st' → Close h' st' := by
+  induction hr with
+  | nil h =>
+    intro st st' hc hs
+    simp only [slpRun, Option.some.injEq] at hs
+    subst hs
+    exact hc
+  | cons hs hx _ ih =>
+    intro st st' hc hrun
+    simp only [slpRun] at hrun
+    obtain ⟨q, hq, hrun⟩ := Option.bind_eq_some_iff.mp hrun
+    refine ih ⟨by simp [hc.1], fun i => ?_⟩ hrun
+    rw [array_getD_push, array_getD_push, ← hc.1]
+    split_ifs
+    · exact slpStep_spec hu he hc hs hx hq
+    · exact hc.2 i
+
+lemma close_luStore (A : List (List ℚ)) (b : List ℚ) :
+    Close (A.flatten ++ b ++ [1]).toArray (luStore A b) := by
+  refine ⟨by simp [luStore, Function.comp_def], fun i => ?_⟩
+  simp only [luStore, Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_map]
+  cases (A.flatten ++ b ++ [1])[i]? <;> simp
+
+lemma le_foldl_max_nat (f : ℕ → ℚ) : ∀ (l : List ℕ) (m : ℚ),
+    m ≤ l.foldl (fun m i => max m (f i)) m ∧ ∀ i ∈ l, f i ≤ l.foldl (fun m i => max m (f i)) m
+  | [], m => by simp
+  | i :: l, m => by
+    obtain ⟨h1, h2⟩ := le_foldl_max_nat f l (max m (f i))
+    refine ⟨le_trans (le_max_left _ _) h1, fun j hj => ?_⟩
+    rcases List.mem_cons.mp hj with rfl | hj
+    · exact le_trans (le_max_right _ _) h1
+    · exact h2 j hj
+
+/-- **The checker's bound on `A x = b` by LU factorization**: if `luErrUp F A b = some (xs, E)`,
+every run in `F` of the factorization (Doolittle, no pivoting) and of the two substitutions,
+from the inputs as given, computes each unknown within `E` of the exact value in `xs`. -/
+theorem luErrUp_spec {F : Fmt} {A : List (List ℚ)} {b xs : List ℚ} {E : ℚ}
+    (h : luErrUp F A b = some (xs, E)) {h' : Array ℚ}
+    (hr : SlpRun F (A.flatten ++ b ++ [1]).toArray (luProgram b.length).1 h') :
+    ∀ z ∈ ((luProgram b.length).2.toList.map fun i => h'.getD i 0).zip xs, |z.1 - z.2| ≤ E := by
+  unfold luErrUp at h
+  dsimp only at h
+  split_ifs at h with hc
+  obtain ⟨st, hst, hq⟩ := Option.map_eq_some_iff.mp h
+  simp only [Prod.mk.injEq] at hq
+  obtain ⟨rfl, rfl⟩ := hq
+  have cl := (slpRun_spec hc.1 hc.2.1 hr (close_luStore A b) hst).2
+  intro z hz
+  rw [List.zip_map'] at hz
+  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hz
+  exact (cl i).trans ((le_foldl_max_nat _ _ 0).2 i hi)
+
+/-- `luSolves` means that `x` solves `A x = b` exactly, row by row. -/
+theorem luSolves_spec {A : List (List ℚ)} {b x : List ℚ} (h : luSolves A b x = true) :
+    ∀ rb ∈ A.zip b, (List.zipWith (· * ·) rb.1 x).sum = rb.2 := by
+  unfold luSolves at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq] at h
+  intro rb hrb
+  exact (h.2 rb hrb).2
+
 /-- **The model holds for IEEE rounding to nearest**: in the binary format of precision `p ≥ 1`
 and greatest exponent `emax`, rounding an exact result `x` to nearest, ties to even
 (`Englib.Float.Binary.roundRaw`, the rounding of IEEE 754 for finite results), satisfies

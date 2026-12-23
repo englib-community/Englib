@@ -115,3 +115,31 @@ def rhs6 : List ℚ := (List.range 6).map fun k => fl (x1 * (k + 1 : ℕ))
   (maxDiff (triFl (upperRows upM rhs6)) (triExact (upperRows upM rhs6)) ≤ ·)
 -- a zero on the diagonal: no bound
 #guard triErrUp Fmt.binary64 (lowerRows [[1, 0], [1, 0]] [1, 1]) = none
+
+-- LU factorization and the two substitutions, as a straight-line program
+/-- A run of a program in `binary64`: each product rounded, the sum from `b` to the left, then
+the division rounded. -/
+def slpFl : Array ℚ → List SlpStep → Array ℚ
+  | h, [] => h
+  | h, s :: rest =>
+    let v := (s.terms.map fun p => fl (h.getD p.1 0 * h.getD p.2 0)).foldl
+      (fun a t => fl (a - t)) (h.getD s.b 0)
+    slpFl (h.push (fl (v / h.getD s.d 0))) rest
+
+/-- A 3 × 3 system. -/
+def A3 : List (List ℚ) := [[4, 3, 2], [2, 5, 1], [1, 2, 6]]
+/-- Its right-hand side. -/
+def b3 : List ℚ := [1, 2, 3]
+
+-- the exact solution, and the checker's bound equal to the Python producer's to 40 decimals
+#guard (luErrUp Fmt.binary64 A3 b3).map (·.1) = some [-3 / 11, 3 / 7, 31 / 77]
+#guard luSolves A3 b3 [-3 / 11, 3 / 7, 31 / 77]
+#guard dec40 ((luErrUp Fmt.binary64 A3 b3).map (·.2)) = some 19868508601821564265432453
+#guard dec40 ((luErrUp Fmt.binary32 [[1, 1 / 2], [1 / 2, 1 / 3]] [1, 1]).map (·.2)) =
+  some 200272118676933758514540309832435011
+-- the bound covers the run in binary64
+#guard (luErrUp Fmt.binary64 A3 b3).all fun (xs, e) =>
+  maxDiff ((luProgram 3).2.toList.map fun i =>
+    (slpFl (A3.flatten ++ b3 ++ [1]).toArray (luProgram 3).1).getD i 0) xs ≤ e
+-- a zero pivot (no pivoting): no bound
+#guard luErrUp Fmt.binary64 [[0, 1], [1, 0]] [1, 1] = none
