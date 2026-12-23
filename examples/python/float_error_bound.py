@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Bound the rounding error of sums, dot products, polynomials and linear solves (triangular, LU,
-L D Lᵀ) computed in floating point.
+"""Bound the rounding error of sums, dot products, polynomials, linear solves (triangular, LU,
+L D Lᵀ) and loops (linear recurrences, filters, feedback) computed in floating point.
 
 Usage:
     python3 float_error_bound.py            # build, check, print a summary
     python3 float_error_bound.py --write    # also refresh examples/certificates/
 
-Question: How far can a sum, dot product, polynomial or linear solve computed in floating
+Question: How far can a sum, dot product, polynomial, linear solve or loop computed in floating
 point be off?
 Topic: How wrong can a computer model be?
 """
@@ -45,11 +45,19 @@ BAR = [[2 if i == j else (-1 if abs(i - j) == 1 else 0) for j in range(N)] for i
 LU = float_error_bound_certificate("binary64", "lu", matrix=BAR, rhs=[1] * N)
 # The same symmetric system by L D Lᵀ.
 LDLT = float_error_bound_certificate("binary64", "ldlt", matrix=BAR, rhs=[1] * N)
+# A low-pass filter x' = 0.9 x + 0.1 u in binary32, inputs within [-1, 1]: at every step.
+FILTER32 = float_error_bound_certificate("binary32", "recurrence", matrix=[["9/10"]],
+                                         input_matrix=[["1/10"]], initial=[0], input_bound=1)
+# An integrator x' = x + 0.001 u (no contraction): over 10000 steps only.
+INTEGRATOR = float_error_bound_certificate("binary64", "recurrence", matrix=[[1]],
+                                           input_matrix=[["1/1000"]], initial=[0],
+                                           input_bound=1, steps=10000)
 
 GOOD = {"float_error_bound": EXP5, "float_error_bound_p7": P7,
         "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS,
         "float_error_bound_lower": FILTER, "float_error_bound_upper": BACK,
-        "float_error_bound_lu": LU, "float_error_bound_ldlt": LDLT}
+        "float_error_bound_lu": LU, "float_error_bound_ldlt": LDLT,
+        "float_error_bound_filter": FILTER32, "float_error_bound_integrator": INTEGRATOR}
 BAD = {
     # a tenth of the proved bound: not shown
     "float_error_bound_tight": {**P7, "bound": 2e-14},
@@ -67,6 +75,9 @@ BAD = {
     # L D Lᵀ needs a symmetric matrix
     "float_error_bound_ldlt_symmetric": {**LDLT, "matrix": [LDLT["matrix"][0][:1] + ["-1/2"]
                                          + LDLT["matrix"][0][2:]] + LDLT["matrix"][1:]},
+    # an integrator does not contract: no bound at every step
+    "float_error_bound_integrator_forever": {**{k: v for k, v in INTEGRATOR.items()
+                                                if k != "steps"}, "stateBound": 100},
     "float_error_bound_pivot": {**BACK, "matrix": [[0] + r[1:] if i == 0 else r
                                                    for i, r in enumerate(BACK["matrix"])]},
 }

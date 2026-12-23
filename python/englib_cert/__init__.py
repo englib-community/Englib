@@ -1037,6 +1037,7 @@ from .float_error_bound import (  # noqa: F401
     FORMATS,
     float_error_bound,
     float_error_bound_certificate,
+    recurrence_bounds,
 )
 from .fluid_checks import (  # noqa: F401
     pipe_insulation_certificate,

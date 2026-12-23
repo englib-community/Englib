@@ -244,21 +244,24 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      Horner's rule, triangular solves, LU and Cholesky factorizations (bounds on the backward
      error), with or without fused multiply-add (sums in any order, dot products, Horner's rule
      and the residual of each step of a triangular solve done 2026-12-22:
-     `Englib.Core.Float.Error`, the model shared with `relu-float-bounds`; still to do: whole
-     triangular systems, LU and Cholesky);
+     `Englib.Core.Float.Error`, the model shared with `relu-float-bounds`; whole triangular
+     systems, LU and `L D Lᵀ` done 2026-12-23, forward error bounds against the exact solution,
+     through straight-line programs whose operands carry errors, `Float.slpRun_spec`; still to
+     do: Cholesky's method with its square roots, whose exact factors are not fractions);
   3. kinds whose claim is about the float computation itself: the result a given algorithm
      computes in a given format, on the inputs of the certificate, is within a proved bound of
      the exact one, without recomputing it exactly. Each item cites the edition and clauses of
      the standard it relies on. Done 2026-12-22: `float-error-bound` (sums, dot products,
-     Horner's rule). Next:
-     - accumulation in repeated computations: a recurrence `x_{k+1} = f(x_k)` (an iteration, a
-       recursion, a time-stepping loop) run in floating point, where each step amplifies an
-       earlier error by at most `L` and adds at most `δ` of rounding: the error after `k` steps
-       is at most `δ (1 − Lᵏ) / (1 − L)`, bounded for every `k` when `L < 1`;
-     - feedback loops in floating point, the counterpart of `fixed-point-controller`: the
-       rounding of each step as a bounded disturbance (from the bound on dot products) in an
-       invariant ellipsoid, so that a controller run in `binary32` keeps every state within its
-       bounds at every step, forever.
+     Horner's rule; 2026-12-23: triangular solves, LU, `L D Lᵀ`, and linear loops
+     `x_{t+1} = A x_t + B u_t` for any bounded inputs, over a horizon or at every step when the
+     loop contracts in the largest row sum of `|A|`). Next:
+     - accumulation in nonlinear recurrences `x_{k+1} = f(x_k)` (an iteration, a recursion, a
+       time-stepping loop), where each step amplifies an earlier error by at most `L` and adds
+       at most `δ` of rounding: the error after `k` steps is at most `δ (1 − Lᵏ) / (1 − L)`;
+     - linear loops that contract only in another norm (an oscillator, most closed loops): the
+       rounding of each step as a bounded disturbance in an invariant ellipsoid, the
+       counterpart of `fixed-point-controller`, so that a controller run in `binary32` keeps
+       every state within its bounds at every step, forever.
 - **Known engineering pitfalls.** Checks for failures that are well known and still frequent,
   each a proved claim about the design as given, with the conditions of the claim stated:
   - integral windup: an integral controller whose actuator saturates keeps integrating, then
@@ -392,7 +395,8 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     3 above), overflow and underflow (the conditions of each bound; `fixed-point-controller`
     for integers), catastrophic cancellation (a proved relative error of a difference);
   - linear algebra: ill-conditioned systems (done after the fact: `linear-system`,
-    `sparse-system`; next, a priori bounds on LU and Cholesky);
+    `sparse-system`; a priori, for small dense systems: `float-error-bound` with LU and
+    `L D Lᵀ`; next, Cholesky's method and sparse factorizations);
   - time stepping: stability of explicit schemes (the step size within the stability region
     for each eigenvalue of a linear model, the Courant number of a transport scheme), and
     stiffness;

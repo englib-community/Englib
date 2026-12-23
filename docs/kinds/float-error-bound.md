@@ -2,7 +2,7 @@
 
 | `kind` | Claim |
 |---|---|
-| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve or a solve by LU or L D Lᵀ factorization on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
+| `"float-error-bound"` | every run of a sum, a dot product, Horner's rule, a triangular solve, a solve by LU or L D Lᵀ factorization, or a linear recurrence (a loop, a filter, a feedback loop) on given inputs, in an IEEE 754 binary format, is within a bound of the exact result |
 
 A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"binary32"` or
 `"binary64"`), an `algorithm` with its inputs, and a `bound`:
@@ -16,6 +16,7 @@ A certificate of kind `float-error-bound` gives a `format` (`"binary16"`, `"bina
 | `"upper"` | `matrix` (square, upper triangular), `rhs` | each unknown of `U x = b` |
 | `"lu"` | `matrix` (square), `rhs` | each unknown of `A x = b` |
 | `"ldlt"` | `matrix` (square, symmetric), `rhs` | each unknown of `A x = b` |
+| `"recurrence"` | `matrix` `A`, `inputMatrix` `B`, `initial` `x₀`, `inputBound` `U`, `steps` or `stateBound` | each state of `x_{t+1} = A x_t + B u_t` |
 
 For `"lower"` and `"upper"` the bound holds for every unknown, solved by forward or back
 substitution: each `xᵢ = fl(fl(bᵢ − Σ lᵢⱼ xⱼ) / lᵢᵢ)` from the unknowns already computed.
@@ -40,18 +41,31 @@ follows the program step by step with the exact value of every entry and a bound
 values solve `A x = b`. Its work grows like `n³` times the length of the exact fractions, which
 grows with `n`: it suits small dense systems (tens of unknowns), not large or sparse ones.
 
+For `"recurrence"` the program runs `x_{t+1} = A x_t + B u_t` from `x₀`, each component a dot
+product (products rounded or fused, in any order), for any inputs with `|uⱼ| ≤ U`: an
+integrator, a digital filter, a controller with its plant model, any linear loop. Rounding
+errors made at one step are carried by the next ones; the bound covers all of them. With
+`steps`, the checker follows bounds on the state and on its error step by step (work
+proportional to `steps` times the size of `A`, nothing more), and the bound holds at every step
+up to `steps`. Without `steps`, the certificate gives a `stateBound` `X`, and the claimed bound
+`E` must be kept by one step: from `|x̂| ≤ X` and an error at most `E`, the next state again has
+`|x̂| ≤ X` and an error at most `E`; then the bound holds at every step, for ever. That needs a
+loop that contracts in the given coordinates (each row of `|A|` summing to less than one);
+otherwise give `steps`. The exact states are those of the same recurrence with the same inputs,
+the coefficients taken as given.
+
 **What it proves**: the checker evaluates the a priori bound on the rounding error of the
 algorithm on these inputs (`Float.sumErrUp`, `dotErrUp`, `hornerErrUp`, `triErrUp`, `luErrUp`,
-`ldltErrUp`, rounded up at each step) and requires it to be at most the claimed bound. The
-bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
-`Float.triScan_spec`, `Float.slpRun_spec`), on the model of rounding that is proved for rounding
-to nearest in the binary formats (`Float.rounds_roundRaw`): every run of the algorithm in the
-format is within the claimed bound of the exact result (`VerifiedFloatErrorBound.sum`, `.dot`,
-`.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`). That holds for every order and grouping of the
-sums, each product rounded or fused (a fused multiply-add), and results among the subnormal
-numbers; the checker also requires that no intermediate result can overflow. It does not run the
-algorithm, and needs no computed result. The Python producer computes the same bound
-(`float_error_bound`).
+`ldltErrUp`, `recErrUp`, rounded up at each step) and requires it to be at most the claimed
+bound. The bounds are proved once (`Float.TSum.err`, `Float.RSum.err`, `Float.Horner.err`,
+`Float.triScan_spec`, `Float.slpRun_spec`, `Float.recErrUp_spec`), on the model of rounding that
+is proved for rounding to nearest in the binary formats (`Float.rounds_roundRaw`): every run of
+the algorithm in the format is within the claimed bound of the exact result
+(`VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
+`.recurrence`). That holds for every order and grouping of the sums, each product rounded or
+fused (a fused multiply-add), and results among the subnormal numbers; the checker also requires
+that no intermediate result can overflow. It does not run the algorithm, and needs no computed
+result. The Python producer computes the same bound (`float_error_bound`).
 
 **What it does not prove**: that the program rounds every operation to nearest in that format
 (flushing subnormal numbers to zero, a wider intermediate format such as the x87 registers,

@@ -299,6 +299,66 @@ def luSolves (A : List (List Rat)) (b x : List Rat) : Bool :=
   A.length = b.length && (List.zip A b).all fun (r, bi) =>
     r.length = x.length && (List.zipWith (· * ·) r x).sum == bi
 
+/-! ### Recurrences: error accumulated over the steps of a loop -/
+
+/-- The bound on the rounding error of a dot product of `n` terms whose absolute values sum to at
+most `S`, in any order, products rounded or fused (as `dotErrUp`). -/
+def dotDelta (F : Fmt) (n : Nat) (S : Rat) : Rat :=
+  let P := powUp F (n - 1)
+  (P - 1) * ((1 + F.u) * S + n * F.eta) + ((n - 1 : Nat) : Rat) * P * F.eta + F.u * S +
+    n * F.eta
+
+/-- One row of `x' = A x + B u` (`ra` the row of `A`, `rb` of `B`), computed as a dot product
+with `|x̂ⱼ| ≤ X`, `|x̂ⱼ − xⱼ| ≤ E` and `|uⱼ| ≤ U`: bounds on `|x̂'|` and on its error, or `none`
+if a product or a partial sum may overflow. -/
+def recRow (F : Fmt) (ra rb : List Rat) (X E U : Rat) : Option (Rat × Rat) :=
+  let n := ra.length + rb.length
+  let a := absSumUp ra
+  let S := upQ (a * X + absSumUp rb * U)
+  let d := dotDelta F n S
+  if 0 < n ∧ ((n - 1 : Nat) : Rat) * F.u < 1 ∧
+      ra.all (fun c => decide (qabs c * X ≤ F.max)) = true ∧
+      rb.all (fun c => decide (qabs c * U ≤ F.max)) = true ∧
+      powUp F (n - 1) * ((1 + F.u) * S + n * F.eta + ((n - 1 : Nat) : Rat) * F.eta) ≤ F.max then
+    some (upQ (S + d), upQ (d + a * E))
+  else none
+
+/-- One step of `x' = A x + B u`, all rows: the largest bounds on `|x̂'|` and on its error, or
+`none`. -/
+def recStepUp (F : Fmt) : List (List Rat) → List (List Rat) → Rat → Rat → Rat →
+    Option (Rat × Rat)
+  | [], [], _, _, _ => some (0, 0)
+  | ra :: A, rb :: B, X, E, U => (recRow F ra rb X E U).bind fun q =>
+      (recStepUp F A B X E U).map fun r => (max q.1 r.1, max q.2 r.2)
+  | _, _, _, _, _ => none
+
+/-- `k` more steps from the bounds `X`, `E`: the largest error bound met, at least `m`. -/
+def recHorizon (F : Fmt) (A B : List (List Rat)) (U : Rat) :
+    Nat → Rat → Rat → Rat → Option Rat
+  | 0, _, _, m => some m
+  | k + 1, X, E, m => (recStepUp F A B X E U).bind fun q =>
+      recHorizon F A B U k q.1 q.2 (max m q.2)
+
+/-- The largest absolute value of the entries, at least `0`. -/
+def maxAbs (xs : List Rat) : Rat := xs.foldl (fun m x => max m (qabs x)) 0
+
+/-- `x_{k+1} = A x_k + B u_k` from `x₀`, inputs `|u| ≤ U`, computed in `F`: the checker's bound
+on the error of the state at every step up to `steps`, or, without `steps`, at every step for
+ever, given a bound `X` on the computed state and the claimed bound `E` (one step must keep
+`|x̂| ≤ X` and the error at most `E`). `none` if a condition fails. -/
+def recErrUp (F : Fmt) (A B : List (List Rat)) (x0 : List Rat) (U : Rat) (steps : Option Nat)
+    (X E : Rat) : Option Rat :=
+  if 0 ≤ F.u ∧ 0 ≤ F.eta ∧ 0 ≤ U ∧ A.length = x0.length ∧ B.length = x0.length ∧
+      A.all (·.length = x0.length) = true ∧
+      B.all (·.length = (B.headD []).length) = true then
+    match steps with
+    | some k => recHorizon F A B U k (maxAbs x0) 0 0
+    | none =>
+      if 0 ≤ X ∧ 0 ≤ E ∧ maxAbs x0 ≤ X then
+        (recStepUp F A B X E U).bind fun q => if q.1 ≤ X ∧ q.2 ≤ E then some E else none
+      else none
+  else none
+
 end Float
 
 end Englib

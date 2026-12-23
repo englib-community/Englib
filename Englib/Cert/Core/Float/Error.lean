@@ -29,7 +29,9 @@ The algorithms: `"sum"` (field `terms`: `Σ tᵢ`), `"dot"` (fields `a`, `b`: `�
 the solution of the triangular system by forward or back substitution; the bound is on every
 unknown), and `"lu"` (fields `matrix`, square, and `rhs`: the solution of `A x = b` by LU
 factorization without pivoting, then forward and back substitution), and `"ldlt"` (the same, `A`
-symmetric, by `A = L D Lᵀ`).
+symmetric, by `A = L D Lᵀ`). `"recurrence"` (fields `matrix` `A`, `inputMatrix` `B`, `initial`
+`x₀`, `inputBound` `U`, and `steps` or `stateBound`): every state of `x_{t+1} = A x_t + B u_t`,
+for any inputs with `|uⱼ| ≤ U`, up to `steps` steps or at every step.
 
 ## Main definitions
 
@@ -40,8 +42,9 @@ symmetric, by `A = L D Lᵀ`).
 
 In `Englib.Cert.Core.Float.Error.Meaning`:
 
-* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`: **every run of the algorithm in the
-  format is within the bound of the exact result.**
+* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
+  `.recurrence`: **every run of the algorithm in the format is within the bound of the exact
+  result.**
 
 ## Implementation notes
 
@@ -68,7 +71,8 @@ structure FloatErrorBoundLit where
   kind : String
   /-- The format: `"binary16"`, `"binary32"` or `"binary64"`. -/
   format : String
-  /-- The algorithm: `"sum"`, `"dot"` or `"horner"`. -/
+  /-- The algorithm: `"sum"`, `"dot"`, `"horner"`, `"lower"`, `"upper"`, `"lu"`, `"ldlt"` or
+  `"recurrence"`. -/
   algorithm : String
   /-- The terms of a sum (`"sum"`). -/
   terms : Option (Array RatLit) := none
@@ -82,8 +86,18 @@ structure FloatErrorBoundLit where
   x : Option RatLit := none
   /-- The triangular matrix, rows top to bottom (`"lower"`, `"upper"`). -/
   matrix : Option (Array (Array RatLit)) := none
-  /-- The right-hand side (`"lower"`, `"upper"`). -/
+  /-- The right-hand side (`"lower"`, `"upper"`, `"lu"`, `"ldlt"`). -/
   rhs : Option (Array RatLit) := none
+  /-- The matrix `B` of the inputs, `x' = A x + B u` (`"recurrence"`; `matrix` is `A`). -/
+  inputMatrix : Option (Array (Array RatLit)) := none
+  /-- The initial state `x₀` (`"recurrence"`). -/
+  initial : Option (Array RatLit) := none
+  /-- The bound `U` on every input, `|uⱼ| ≤ U` (`"recurrence"`). -/
+  inputBound : Option RatLit := none
+  /-- The number of steps the bound covers (`"recurrence"`); without it, every step. -/
+  steps : Option Nat := none
+  /-- A bound on every component of the computed state (`"recurrence"` without `steps`). -/
+  stateBound : Option RatLit := none
   /-- The claimed bound `E` on the error (≥ the checker's bound). -/
   bound : RatLit
   deriving FromJson, ToJson, Repr
@@ -104,6 +118,10 @@ inductive FloatAlgo where
   | lu (A : List (List Rat)) (b : List Rat)
   /-- `A x = b`, `A` symmetric, by `L D Lᵀ` factorization (no pivoting) and substitution. -/
   | ldlt (A : List (List Rat)) (b : List Rat)
+  /-- `x_{t+1} = A x_t + B u_t` from `x₀` with `|u| ≤ U`, over `steps` steps or for ever (then
+  with a state bound `X` and the claimed error bound `E`). -/
+  | recurrence (A B : List (List Rat)) (x0 : List Rat) (U : Rat) (steps : Option Nat)
+      (X E : Rat)
 
 /-- The checker's bound on the rounding error of the algorithm in `F`, if its conditions hold. -/
 def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
@@ -116,6 +134,7 @@ def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
       if Float.luSolves A b r.1 then some r.2 else none
   | .ldlt A b => (Float.ldltErrUp F A b).bind fun r =>
       if Float.luSolves A b r.1 then some r.2 else none
+  | .recurrence A B x0 U steps X E => Float.recErrUp F A B x0 U steps X E
 
 /-- The name of the algorithm. -/
 def FloatAlgo.name : FloatAlgo → String
@@ -126,10 +145,14 @@ def FloatAlgo.name : FloatAlgo → String
   | .upper _ _ => "back substitution"
   | .lu _ _ => "solution by LU factorization"
   | .ldlt _ _ => "solution by L D Lᵀ factorization"
+  | .recurrence _ _ _ _ (some k) _ _ => s!"recurrence over {k} steps"
+  | .recurrence _ _ _ _ none _ _ => "recurrence at every step"
 
 /-- The extra reason a factorization may get no bound. -/
 def FloatAlgo.pivotNote : FloatAlgo → String
   | .lu _ _ | .ldlt _ _ => "; or a pivot may be zero or too near zero"
+  | .recurrence _ _ _ _ none _ _ =>
+    "; or one step may not keep the state within stateBound and the error within the bound"
   | _ => ""
 
 /-- A verified `float-error-bound` certificate. -/
@@ -214,8 +237,26 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
   | "ldlt" => do
     let (A, b) ← c.square true
     pure (.ldlt A b)
+  | "recurrence" => do
+    let some m := c.matrix | throw "matrix: required by the algorithm"
+    let some mb := c.inputMatrix | throw "inputMatrix: required by the algorithm"
+    let x0 ← needVec "initial" c.initial
+    let n := x0.length
+    checkMatrix "matrix" m n n
+    let k := (mb[0]?.map (·.size)).getD 0
+    checkMatrix "inputMatrix" mb n k
+    let some U := c.inputBound | throw "inputBound: required by the algorithm"
+    checkVector "inputBound" #[U] 1
+    unless 0 ≤ U.toRat do throw "inputBound: must not be negative"
+    let X ← match c.steps, c.stateBound with
+      | some _, _ => pure 0
+      | none, some X => do checkVector "stateBound" #[X] 1; pure X.toRat
+      | none, none => throw "stateBound: required without steps (the bound at every step)"
+    let rows := fun (M : Array (Array RatLit)) (w : Nat) =>
+      (List.range n).map fun i => (List.range w).map fun j => entry M i j
+    pure (.recurrence (rows m n) (rows mb k) x0 U.toRat c.steps X c.bound.toRat)
   | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\", \"upper\", \
-      \"lu\" or \"ldlt\", got \"{s}\""
+      \"lu\", \"ldlt\" or \"recurrence\", got \"{s}\""
 
 /-- Validate a raw `float-error-bound` certificate. -/
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do

@@ -31,7 +31,8 @@
         "lower",
         "upper",
         "lu",
-        "ldlt"
+        "ldlt",
+        "recurrence"
       ],
       "description": "the algorithm whose rounding error is bounded"
     },
@@ -75,7 +76,7 @@
           "$ref": "common.schema.json#/$defs/rat"
         }
       },
-      "description": "the square matrix, rows top to bottom (algorithms lower and upper: triangular; lu: rows in the order of the pivots; ldlt: symmetric)"
+      "description": "the square matrix, rows top to bottom (algorithms lower and upper: triangular; lu: rows in the order of the pivots; ldlt: symmetric; recurrence: the matrix A)"
     },
     "rhs": {
       "type": "array",
@@ -83,6 +84,36 @@
         "$ref": "common.schema.json#/$defs/rat"
       },
       "description": "the right-hand side, one entry per row (algorithms lower, upper, lu, ldlt)"
+    },
+    "inputMatrix": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/rat"
+        }
+      },
+      "description": "the matrix B of x' = A x + B u, one row per state (algorithm recurrence; matrix is A)"
+    },
+    "initial": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/rat"
+      },
+      "description": "the initial state x0 (algorithm recurrence)"
+    },
+    "inputBound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "a bound U on every input, |u| <= U (algorithm recurrence)"
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "the number of steps the bound covers (algorithm recurrence); without it, every step"
+    },
+    "stateBound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "a bound on every component of the computed state, kept by one step (algorithm recurrence without steps)"
     },
     "bound": {
       "$ref": "common.schema.json#/$defs/rat",
@@ -191,6 +222,23 @@
         "required": [
           "matrix",
           "rhs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "const": "recurrence"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "matrix",
+          "inputMatrix",
+          "initial",
+          "inputBound"
         ]
       }
     }

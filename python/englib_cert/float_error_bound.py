@@ -2,7 +2,7 @@
 a dot product or Horner's rule run in an IEEE 754 binary format, rounding to nearest.
 
 The bound is computed exactly as the checker computes it (``Englib.Float.sumErrUp``,
-``dotErrUp``, ``hornerErrUp``, ``triErrUp``, ``luErrUp``, ``ldltErrUp``), so that the least claim the checker accepts can be written."""
+``dotErrUp``, ``hornerErrUp``, ``triErrUp``, ``luErrUp``, ``ldltErrUp``, ``recErrUp``), so that the least claim the checker accepts can be written."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from ._common import fraction_text
 
-__all__ = ["FORMATS", "float_error_bound", "float_error_bound_certificate"]
+__all__ = ["FORMATS", "float_error_bound", "float_error_bound_certificate", "recurrence_bounds"]
 
 # (precision p, greatest exponent emax) of the binary formats, IEEE 754-2019 clause 3.6.
 FORMATS = {"binary16": (11, 15), "binary32": (24, 127), "binary64": (53, 1023)}
@@ -246,6 +246,94 @@ def _lu_err(fmt, matrix, rhs, ldlt=False):
     return max([Fraction(0)] + [st[i][1] for i in X])
 
 
+def _dot_delta(u, eta, n, S):
+    p = _pow_up(u, n - 1)
+    return (p - 1) * ((1 + u) * S + n * eta) + (n - 1) * p * eta + u * S + n * eta
+
+
+def _rec_step(fmt, A, B, X, E, U):
+    """``recStepUp``: bounds on the next state and its error, or ``None``."""
+    u, eta, mx = _fmt(fmt)
+    qx = qe = Fraction(0)
+    for ra, rb in zip(A, B):
+        n = len(ra) + len(rb)
+        a = _abs_sum_up(ra)
+        S = _up(a * X + _abs_sum_up(rb) * U)
+        d = _dot_delta(u, eta, n, S)
+        if (n == 0 or (n - 1) * u >= 1 or any(abs(c) * X > mx for c in ra)
+                or any(abs(c) * U > mx for c in rb)
+                or _pow_up(u, n - 1) * ((1 + u) * S + n * eta + (n - 1) * eta) > mx):
+            return None
+        qx, qe = max(qx, _up(S + d)), max(qe, _up(d + a * E))
+    return qx, qe
+
+
+def _rec_err(fmt, A, B, x0, U, steps, X, E):
+    """``recErrUp``."""
+    n = len(x0)
+    if (U < 0 or len(A) != n or len(B) != n or any(len(r) != n for r in A)
+            or any(len(r) != len(B[0] if B else []) for r in B)):
+        return None
+    if steps is not None:
+        X, E, m = max([Fraction(0)] + [abs(v) for v in x0]), Fraction(0), Fraction(0)
+        for _ in range(steps):
+            q = _rec_step(fmt, A, B, X, E, U)
+            if q is None:
+                return None
+            X, E = q
+            m = max(m, E)
+        return m
+    if X < 0 or E < 0 or any(abs(v) > X for v in x0):
+        return None
+    q = _rec_step(fmt, A, B, X, E, U)
+    return E if q is not None and q[0] <= X and q[1] <= E else None
+
+
+def recurrence_bounds(fmt: str, A, B, x0, U, rounds: int = 40):
+    """A state bound and an error bound that one step of ``x' = A x + B u`` keeps (the input of
+    ``"recurrence"`` without ``steps``), or ``None``: the loop must contract, ``L < 1`` with
+    ``L`` the largest sum of ``|A|`` over a row. Starts from the fixed point of the bounds,
+    ``X = (max b U + δ) / (1 − L)``, ``E = δ / (1 − L)``, and widens it until one step keeps it."""
+    fr = lambda v: [Fraction(t) for t in v]  # noqa: E731
+    A, B, x0, U = [fr(r) for r in A], [fr(r) for r in B], fr(x0), Fraction(U)
+    L = max([Fraction(0)] + [_abs_sum_up(r) for r in A])
+    if L >= 1:
+        return None
+    bU = max([Fraction(0)] + [_abs_sum_up(r) * U for r in B])
+    x0m = max([Fraction(0)] + [abs(v) for v in x0])
+    X, E = max(x0m, bU / (1 - L)), Fraction(0)
+    widen = 1 + Fraction(1, 2 ** 30)
+    for _ in range(rounds):
+        q = _rec_step(fmt, A, B, X, E, U)
+        if q is None:
+            return None
+        if q[0] <= X and q[1] <= E:
+            return X, E
+        d = _rec_step(fmt, A, B, X, Fraction(0), U)[1]
+        X = _up(max(X, q[0], (bU + d) / (1 - L)) * widen)
+        E = _up(max(E, q[1], d / (1 - L)) * widen)
+    return None
+
+
+def _rec_error_for(fmt, A, B, x0, U, X, rounds: int = 40):
+    """An error bound that one step keeps with the state bound ``X``, or ``None``."""
+    L = max([Fraction(0)] + [_abs_sum_up(r) for r in A])
+    if L >= 1:
+        return None
+    q = _rec_step(fmt, A, B, X, Fraction(0), U)
+    if q is None or q[0] > X:
+        return None
+    E = _up(q[1] / (1 - L))
+    for _ in range(rounds):
+        q = _rec_step(fmt, A, B, X, E, U)
+        if q is None:
+            return None
+        if q[1] <= E:
+            return E
+        E = _up(q[1] * (1 + Fraction(1, 2 ** 30)))
+    return None
+
+
 def _round_up(x: Fraction, digits: int) -> Fraction:
     """``x > 0`` rounded up to ``digits`` significant decimal digits."""
     if x <= 0:
@@ -260,13 +348,18 @@ def _round_up(x: Fraction, digits: int) -> Fraction:
 
 
 def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
-                      coefficients=None, x=None, matrix=None, rhs=None, digits=None):
+                      coefficients=None, x=None, matrix=None, rhs=None, input_matrix=None,
+                      initial=None, input_bound=None, steps=None, state_bound=None,
+                      digits=None):
     """The checker's bound on the rounding error, as a ``Fraction`` (``None`` if a condition
     fails: overflow, no term, too many terms). With ``digits``, rounded up to that many
     significant digits. For ``"lower"`` and ``"upper"`` (``matrix``, ``rhs``): the bound on
     every unknown of the triangular solve; for ``"lu"`` (``matrix``, ``rhs``), of the solution
     by LU factorization without pivoting (rows in the order of the pivots); for ``"ldlt"``,
-    ``matrix`` symmetric, by ``L D Lᵀ`` factorization."""
+    ``matrix`` symmetric, by ``L D Lᵀ`` factorization. For ``"recurrence"`` (``matrix`` A,
+    ``input_matrix`` B, ``initial``, ``input_bound``, ``steps``): the bound on every state up
+    to ``steps``, or, without ``steps``, an error bound that one step keeps with
+    ``state_bound`` (found by ``recurrence_bounds`` if not given)."""
     if fmt not in FORMATS:
         raise ValueError(f"format must be one of {sorted(FORMATS)}")
     fr = lambda v: [Fraction(t) for t in v]  # noqa: E731
@@ -280,22 +373,44 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
         e = _tri_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "lower")
     elif algorithm in ("lu", "ldlt"):
         e = _lu_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "ldlt")
+    elif algorithm == "recurrence":
+        if steps is not None:
+            e = _rec_err(fmt, [fr(r) for r in matrix], [fr(r) for r in input_matrix],
+                         fr(initial), Fraction(input_bound), steps, 0, 0)
+        else:
+            args = ([fr(r) for r in matrix], [fr(r) for r in input_matrix], fr(initial),
+                    Fraction(input_bound))
+            if state_bound is None:
+                found = recurrence_bounds(fmt, *args)
+                e = None if found is None else found[1]
+            else:
+                e = _rec_error_for(fmt, *args, Fraction(state_bound))
     else:
         raise ValueError(
-            'algorithm must be "sum", "dot", "horner", "lower", "upper", "lu" or "ldlt"')
+            'algorithm must be "sum", "dot", "horner", "lower", "upper", "lu", "ldlt" or '
+            '"recurrence"')
     return e if e is None or digits is None else _round_up(e, digits)
 
 
 def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
                                   coefficients=None, x=None, matrix=None, rhs=None,
-                                  bound=None, digits=3) -> dict:
+                                  input_matrix=None, initial=None, input_bound=None,
+                                  steps=None, state_bound=None, bound=None,
+                                  digits=3) -> dict:
     """A ``float-error-bound`` certificate. The inputs are written exactly (give a float to get
     the double it holds). Without ``bound``, the checker's bound rounded up to ``digits``
     significant digits."""
+    if algorithm == "recurrence" and steps is None and state_bound is None:
+        found = recurrence_bounds(fmt, matrix, input_matrix, initial, input_bound)
+        if found is None:
+            raise ValueError("no state bound found: the loop may not contract")
+        state_bound = _round_up(found[0], digits)
     if bound is None:
         bound = float_error_bound(fmt, algorithm, terms=terms, a=a, b=b,
                                   coefficients=coefficients, x=x, matrix=matrix, rhs=rhs,
-                                  digits=digits)
+                                  input_matrix=input_matrix, initial=initial,
+                                  input_bound=input_bound, steps=steps,
+                                  state_bound=state_bound, digits=digits)
         if bound is None:
             raise ValueError("no bound: an intermediate result may overflow, or too many terms")
     txt = lambda v: [fraction_text(Fraction(t)) for t in v]  # noqa: E731
@@ -306,6 +421,13 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
         c["a"], c["b"] = txt(a), txt(b)
     elif algorithm in ("lower", "upper", "lu", "ldlt"):
         c["matrix"], c["rhs"] = [txt(r) for r in matrix], txt(rhs)
+    elif algorithm == "recurrence":
+        c["matrix"], c["inputMatrix"] = [txt(r) for r in matrix], [txt(r) for r in input_matrix]
+        c["initial"], c["inputBound"] = txt(initial), fraction_text(Fraction(input_bound))
+        if steps is not None:
+            c["steps"] = steps
+        else:
+            c["stateBound"] = fraction_text(Fraction(state_bound))
     else:
         c["coefficients"], c["x"] = txt(coefficients), fraction_text(Fraction(x))
     c["bound"] = fraction_text(Fraction(bound))

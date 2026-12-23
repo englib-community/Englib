@@ -16,8 +16,9 @@ checker runs without it.
 
 ## Main statements
 
-* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`:
-  every run of the algorithm in the format is within the claimed bound of the exact result.
+* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`,
+  `.recurrence`: every run of the algorithm in the format is within the claimed bound of the
+  exact result.
 -/
 
 @[expose] public section
@@ -106,5 +107,19 @@ theorem ldlt {A : List (List ℚ)} {b : List ℚ} (h : V.algo = .ldlt A b) {h' :
   have he : r.2 = V.err := Option.some.inj e
   exact ⟨r.1, luSolves_spec hs, fun z hz =>
     ((ldltErrUp_spec (E := r.2) hr' hr z hz).trans he.le).trans V.hle⟩
+
+/-- **Recurrences**: every run in the format of `x_{t+1} = A x_t + B u_t` from `x₀` (each
+component a dot product, products rounded or fused, in any order), with any inputs `|u_t| ≤ U`,
+computes every state within the claimed bound of the exact state for the same inputs: at every
+step up to `steps`, or at every step if `steps` is not given. -/
+theorem recurrence {A B : List (List ℚ)} {x0 : List ℚ} {U : ℚ} {steps : Option ℕ} {X E : ℚ}
+    (h : V.algo = .recurrence A B x0 U steps X E) {xh u : ℕ → List ℚ} (hx0 : xh 0 = x0)
+    (hub : ∀ t, ∀ z ∈ u t, |z| ≤ U) (hlu : ∀ t, ∀ rb ∈ B, rb.length = (u t).length)
+    (hrun : ∀ t, RecStep V.F A B (xh t ++ u t) (xh (t + 1))) (t : ℕ)
+    (ht : ∀ k, steps = some k → t ≤ k) :
+    List.Forall₂ (fun a b => |a - b| ≤ V.bound) (xh t) (recTraj A B x0 u t) := by
+  have e := V.herr
+  rw [h] at e
+  exact (recErrUp_spec e hx0 hub hlu hrun t ht).imp fun _ _ k => k.trans V.hle
 
 end Englib.Cert.VerifiedFloatErrorBound

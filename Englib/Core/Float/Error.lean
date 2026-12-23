@@ -1336,6 +1336,338 @@ theorem luSolves_spec {A : List (List ℚ)} {b x : List ℚ} (h : luSolves A b x
   intro rb hrb
   exact (h.2 rb hrb).2
 
+
+/-! ### Recurrences: error accumulated over the steps of a loop -/
+
+/-- A dot product with `Σ |terms| ≤ S`: its error is at most `dotDelta`. -/
+lemma dot_core {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {ts : List ℚ} {y S : ℚ}
+    (hy : RSum F ts y) (ht : ∀ t ∈ ts, |t| ≤ F.max) (hn : ((ts.length - 1 : ℕ) : ℚ) * F.u < 1)
+    (hS : (ts.map abs).sum ≤ S)
+    (hfit : powUp F (ts.length - 1) * ((1 + F.u) * S + ts.length * F.eta +
+      ((ts.length - 1 : ℕ) : ℚ) * F.eta) ≤ F.max) :
+    |y - ts.sum| ≤ dotDelta F ts.length S := by
+  set P := powUp F (ts.length - 1)
+  have hA0 : 0 ≤ (ts.map abs).sum := List.sum_nonneg (by simp)
+  have hT := pow_le_powUp hu hn
+  have hT1 : 1 ≤ (1 + F.u) ^ (ts.length - 1) := one_le_pow₀ (by linarith)
+  have hm : (0 : ℚ) ≤ (ts.length - 1 : ℕ) := Nat.cast_nonneg _
+  have hl : (0 : ℚ) ≤ ts.length := Nat.cast_nonneg _
+  have hu1 : 0 ≤ 1 + F.u := by linarith
+  have hA' : (1 + F.u) * (ts.map abs).sum ≤ (1 + F.u) * S := mul_le_mul_of_nonneg_left hS hu1
+  have c0 : 0 ≤ (1 + F.u) * (ts.map abs).sum + ts.length * F.eta +
+      (ts.length - 1 : ℕ) * F.eta := by
+    have := mul_nonneg hu1 hA0; have := mul_nonneg hl he; have := mul_nonneg hm he; linarith
+  have hfit' : (1 + F.u) ^ (ts.length - 1) * ((1 + F.u) * (ts.map abs).sum +
+      ts.length * F.eta + (ts.length - 1 : ℕ) * F.eta) ≤ F.max :=
+    le_trans (mul_le_mul hT (by linarith) c0 (by linarith)) hfit
+  have e := RSum.err hu he hy ht hfit'
+  have k1 : ((1 + F.u) ^ (ts.length - 1) - 1) * ((1 + F.u) * (ts.map abs).sum +
+      ts.length * F.eta) ≤ (P - 1) * ((1 + F.u) * S + ts.length * F.eta) := by
+    have := mul_nonneg hu1 hA0; have := mul_nonneg hl he
+    exact mul_le_mul (by linarith) (by linarith) (by linarith) (by linarith)
+  have k2 : ((ts.length - 1 : ℕ) : ℚ) * (1 + F.u) ^ (ts.length - 1) * F.eta ≤
+      (ts.length - 1 : ℕ) * P * F.eta :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hT hm) he
+  have k3 := mul_le_mul_of_nonneg_left hS hu
+  unfold dotDelta
+  linarith
+
+lemma zip_abs_le : ∀ (r v : List ℚ) {W : ℚ}, 0 ≤ W → (∀ z ∈ v, |z| ≤ W) →
+    ((List.zipWith (· * ·) r v).map abs).sum ≤ (r.map abs).sum * W
+  | [], _, _, _, _ => by simp
+  | c :: r, [], W, hW, _ => by
+    simp only [List.zipWith_nil_right, List.map_nil, List.sum_nil]
+    exact mul_nonneg (List.sum_nonneg (by simp)) hW
+  | c :: r, z :: v, W, hW, hv => by
+    have ih := zip_abs_le r v hW (fun y hy => hv y (by simp [hy]))
+    have k := mul_le_mul_of_nonneg_left (hv z (by simp)) (abs_nonneg c)
+    simp only [List.zipWith_cons_cons, List.map_cons, List.sum_cons, abs_mul, add_mul]
+    linarith
+
+lemma zip_mem_le {M : ℚ} : ∀ (r v : List ℚ) {W : ℚ}, (∀ c ∈ r, |c| * W ≤ M) →
+    (∀ z ∈ v, |z| ≤ W) → ∀ t ∈ List.zipWith (· * ·) r v, |t| ≤ M
+  | [], _, _, _, _ => by simp
+  | _ :: _, [], _, _, _ => by simp
+  | c :: r, z :: v, W, hr, hv => by
+    intro t ht
+    simp only [List.zipWith_cons_cons, List.mem_cons] at ht
+    rcases ht with rfl | ht
+    · rw [abs_mul]
+      exact (mul_le_mul_of_nonneg_left (hv z (by simp)) (abs_nonneg c)).trans (hr c (by simp))
+    · exact zip_mem_le r v (fun c hc => hr c (by simp [hc])) (fun y hy => hv y (by simp [hy]))
+        t ht
+
+lemma zip_diff_le {E : ℚ} (hE : 0 ≤ E) : ∀ (r : List ℚ) {xh x : List ℚ},
+    List.Forall₂ (fun a b => |a - b| ≤ E) xh x →
+    |(List.zipWith (· * ·) r xh).sum - (List.zipWith (· * ·) r x).sum| ≤ (r.map abs).sum * E
+  | [], _, _, _ => by simp
+  | c :: r, [], [], _ => by
+    simp only [List.zipWith_nil_right, List.sum_nil, sub_self, abs_zero]
+    exact mul_nonneg (List.sum_nonneg (by simp)) hE
+  | c :: r, a :: xh, b :: x, h => by
+    obtain ⟨h1, h2⟩ := List.forall₂_cons.mp h
+    have ih := zip_diff_le hE r h2
+    simp only [List.zipWith_cons_cons, List.sum_cons, List.map_cons, add_mul]
+    rw [show c * a + (List.zipWith (· * ·) r xh).sum - (c * b + (List.zipWith (· * ·) r x).sum)
+      = c * (a - b) + ((List.zipWith (· * ·) r xh).sum - (List.zipWith (· * ·) r x).sum) by ring]
+    have k := mul_le_mul_of_nonneg_left h1 (abs_nonneg c)
+    have := abs_add_le (c * (a - b)) ((List.zipWith (· * ·) r xh).sum -
+      (List.zipWith (· * ·) r x).sum)
+    rw [abs_mul] at this
+    linarith
+
+/-- **One row of the recurrence**: from `|x̂ⱼ| ≤ X`, `|x̂ⱼ − xⱼ| ≤ E` and `|uⱼ| ≤ U`, the row's
+computed value and its error are within the bounds of `recRow`. -/
+theorem recRow_spec {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {ra rb xh x u : List ℚ}
+    {X E U y : ℚ} {q : ℚ × ℚ} (hX : 0 ≤ X) (hE : 0 ≤ E) (hU : 0 ≤ U)
+    (hla : ra.length = xh.length) (hlb : rb.length = u.length)
+    (hxb : ∀ z ∈ xh, |z| ≤ X) (hxe : List.Forall₂ (fun a b => |a - b| ≤ E) xh x)
+    (hub : ∀ z ∈ u, |z| ≤ U)
+    (hy : RSum F (List.zipWith (· * ·) (ra ++ rb) (xh ++ u)) y)
+    (h : recRow F ra rb X E U = some q) :
+    |y| ≤ q.1 ∧ |y - (List.zipWith (· * ·) (ra ++ rb) (x ++ u)).sum| ≤ q.2 := by
+  unfold recRow at h
+  dsimp only at h
+  split_ifs at h with hc
+  obtain ⟨_, hn, hra, hrb, hfit⟩ := hc
+  cases h
+  have hlx : ra.length = x.length := hla.trans hxe.length_eq
+  set ts := List.zipWith (· * ·) (ra ++ rb) (xh ++ u)
+  have hts : ts = List.zipWith (· * ·) ra xh ++ List.zipWith (· * ·) rb u :=
+    List.zipWith_append hla
+  have hlen : ts.length = ra.length + rb.length := by
+    simp [hts, hla, hlb]
+  set a := absSumUp ra
+  set S := upQ (a * X + absSumUp rb * U)
+  have hsa := abs_sum_le_absSumUp ra
+  have hsb := abs_sum_le_absSumUp rb
+  have z1 := zip_abs_le ra xh hX hxb
+  have z2 := zip_abs_le rb u hU hub
+  have hS : (ts.map abs).sum ≤ S := by
+    have := le_upQ (a * X + absSumUp rb * U)
+    have m1 := mul_le_mul_of_nonneg_right hsa hX
+    have m2 := mul_le_mul_of_nonneg_right hsb hU
+    rw [hts, List.map_append, List.sum_append]
+    linarith
+  have ht : ∀ t ∈ ts, |t| ≤ F.max := by
+    intro t htm
+    rw [hts, List.mem_append] at htm
+    rcases htm with htm | htm
+    · refine zip_mem_le ra xh (fun c hc => ?_) hxb t htm
+      have := List.all_eq_true.mp hra c hc
+      simpa [qabs_eq] using this
+    · refine zip_mem_le rb u (fun c hc => ?_) hub t htm
+      have := List.all_eq_true.mp hrb c hc
+      simpa [qabs_eq] using this
+  have d := dot_core hu he hy ht (by rwa [hlen]) hS (by rw [hlen]; exact_mod_cast hfit)
+  rw [hlen] at d
+  set δ := dotDelta F (ra.length + rb.length) S
+  constructor
+  · have k1 : |ts.sum| ≤ (ts.map abs).sum := abs_sum_le ts
+    have k2 := abs_sub_abs_le_abs_sub y ts.sum
+    refine le_trans ?_ (le_upQ _)
+    linarith
+  · have hex : (List.zipWith (· * ·) (ra ++ rb) (x ++ u)).sum =
+        (List.zipWith (· * ·) ra x).sum + (List.zipWith (· * ·) rb u).sum := by
+      rw [List.zipWith_append hlx, List.sum_append]
+    have hts' : ts.sum = (List.zipWith (· * ·) ra xh).sum + (List.zipWith (· * ·) rb u).sum := by
+      rw [hts, List.sum_append]
+    have k := zip_diff_le hE ra hxe
+    have m := mul_le_mul_of_nonneg_right hsa hE
+    have := abs_add_le (y - ts.sum) (ts.sum - (List.zipWith (· * ·) (ra ++ rb) (x ++ u)).sum)
+    rw [show y - ts.sum + (ts.sum - (List.zipWith (· * ·) (ra ++ rb) (x ++ u)).sum) =
+      y - (List.zipWith (· * ·) (ra ++ rb) (x ++ u)).sum by ring] at this
+    rw [hts', hex, show (List.zipWith (· * ·) ra xh).sum + (List.zipWith (· * ·) rb u).sum -
+      ((List.zipWith (· * ·) ra x).sum + (List.zipWith (· * ·) rb u).sum) =
+      (List.zipWith (· * ·) ra xh).sum - (List.zipWith (· * ·) ra x).sum by ring] at this
+    rw [hts'] at d
+    refine le_trans ?_ (le_upQ _)
+    rw [hex]
+    linarith
+
+/-- `v'` may be one step of `x' = A x + B u` computed in `F` from `v = x̂ ++ u`: each component
+the dot product of the row of `[A B]` with `v`, products rounded or fused, in any order. -/
+def RecStep (F : Fmt) (A B : List (List ℚ)) (v v' : List ℚ) : Prop :=
+  List.Forall₂ (fun (r : List ℚ × List ℚ) y => RSum F (List.zipWith (· * ·) (r.1 ++ r.2) v) y)
+    (A.zip B) v'
+
+/-- The exact step `A x + B u`, from `v = x ++ u`. -/
+def recExact (A B : List (List ℚ)) (v : List ℚ) : List ℚ :=
+  (A.zip B).map fun r => (List.zipWith (· * ·) (r.1 ++ r.2) v).sum
+
+/-- **One step of the recurrence**: from the bounds `X`, `E` on the state and its error, the
+next computed state and its error are within the bounds of `recStepUp`. -/
+theorem recStepUp_spec {F : Fmt} (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) {xh x u : List ℚ}
+    {X E U : ℚ} (hX : 0 ≤ X) (hE : 0 ≤ E) (hU : 0 ≤ U)
+    (hxb : ∀ z ∈ xh, |z| ≤ X) (hxe : List.Forall₂ (fun a b => |a - b| ≤ E) xh x)
+    (hub : ∀ z ∈ u, |z| ≤ U) :
+    ∀ {A B : List (List ℚ)} {q : ℚ × ℚ} {xh' : List ℚ}, recStepUp F A B X E U = some q →
+      (∀ ra ∈ A, ra.length = xh.length) → (∀ rb ∈ B, rb.length = u.length) →
+      RecStep F A B (xh ++ u) xh' →
+      (∀ z ∈ xh', |z| ≤ q.1) ∧
+        List.Forall₂ (fun a b => |a - b| ≤ q.2) xh' (recExact A B (x ++ u)) ∧
+        0 ≤ q.1 ∧ 0 ≤ q.2
+  | [], [], q, xh', h, _, _, hs => by
+    simp only [recStepUp, Option.some.injEq] at h
+    subst h
+    have : xh' = [] := by simpa [RecStep] using hs
+    subst this
+    simp [recExact]
+  | ra :: A, rb :: B, q, xh', h, hla, hlb, hs => by
+    simp only [recStepUp] at h
+    obtain ⟨q1, h1, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨q2, h2, rfl⟩ := Option.map_eq_some_iff.mp h
+    simp only [RecStep, List.zip_cons_cons] at hs
+    obtain ⟨y, ys, hy, hys, rfl⟩ := List.forall₂_cons_left_iff.mp hs
+    obtain ⟨r1, r2⟩ := recRow_spec hu he hX hE hU (hla ra (by simp)) (hlb rb (by simp)) hxb hxe
+      hub hy h1
+    obtain ⟨i1, i2, i3, i4⟩ := recStepUp_spec hu he hX hE hU hxb hxe hub h2
+      (fun r hr => hla r (by simp [hr])) (fun r hr => hlb r (by simp [hr])) hys
+    refine ⟨?_, ?_, le_trans i3 (le_max_right _ _), le_trans i4 (le_max_right _ _)⟩
+    · intro z hz
+      rcases List.mem_cons.mp hz with rfl | hz
+      · exact r1.trans (le_max_left _ _)
+      · exact (i1 z hz).trans (le_max_right _ _)
+    · simp only [recExact, List.zip_cons_cons, List.map_cons]
+      refine List.Forall₂.cons (r2.trans (le_max_left _ _)) ?_
+      exact i2.imp fun _ _ k => k.trans (le_max_right _ _)
+  | [], _ :: _, _, _, h, _, _, _ => by simp [recStepUp] at h
+  | _ :: _, [], _, _, h, _, _, _ => by simp [recStepUp] at h
+
+/-- The exact states of `x_{t+1} = A x_t + B u_t` from `x₀`. -/
+def recTraj (A B : List (List ℚ)) (x0 : List ℚ) (u : ℕ → List ℚ) : ℕ → List ℚ
+  | 0 => x0
+  | t + 1 => recExact A B (recTraj A B x0 u t ++ u t)
+
+lemma maxAbs_spec (xs : List ℚ) : 0 ≤ maxAbs xs ∧ ∀ z ∈ xs, |z| ≤ maxAbs xs := by
+  have key : ∀ (l : List ℚ) (m : ℚ), m ≤ l.foldl (fun m x => max m (qabs x)) m ∧
+      ∀ z ∈ l, |z| ≤ l.foldl (fun m x => max m (qabs x)) m := by
+    intro l
+    induction l with
+    | nil => simp
+    | cons a l ih =>
+      intro m
+      obtain ⟨h1, h2⟩ := ih (max m (qabs a))
+      refine ⟨le_trans (le_max_left _ _) h1, fun z hz => ?_⟩
+      rcases List.mem_cons.mp hz with rfl | hz
+      · rw [← qabs_eq]; exact le_trans (le_max_right _ _) h1
+      · exact h2 z hz
+  exact ⟨(key xs 0).1, (key xs 0).2⟩
+
+/-- The state at time `t` within `X` and its error within `E`, with `n` components. -/
+def RecBnd (n : ℕ) (X E : ℚ) (xh x : List ℚ) : Prop :=
+  xh.length = n ∧ (∀ z ∈ xh, |z| ≤ X) ∧ List.Forall₂ (fun a b => |a - b| ≤ E) xh x
+
+section Runs
+
+variable {F : Fmt} {A B : List (List ℚ)} {x0 : List ℚ} {U : ℚ} {xh u : ℕ → List ℚ}
+
+lemma recBnd_step (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) (hU : 0 ≤ U)
+    (hA : A.length = x0.length) (hB : B.length = x0.length)
+    (hla : ∀ ra ∈ A, ra.length = x0.length)
+    (hub : ∀ t, ∀ z ∈ u t, |z| ≤ U) (hlu : ∀ t, ∀ rb ∈ B, rb.length = (u t).length)
+    (hrun : ∀ t, RecStep F A B (xh t ++ u t) (xh (t + 1))) {t : ℕ} {X E : ℚ} {q : ℚ × ℚ}
+    (hX : 0 ≤ X) (hE : 0 ≤ E) (hb : RecBnd x0.length X E (xh t) (recTraj A B x0 u t))
+    (hq : recStepUp F A B X E U = some q) :
+    RecBnd x0.length q.1 q.2 (xh (t + 1)) (recTraj A B x0 u (t + 1)) ∧ 0 ≤ q.1 ∧ 0 ≤ q.2 := by
+  obtain ⟨hl, hxb, hxe⟩ := hb
+  obtain ⟨k1, k2, k3, k4⟩ := recStepUp_spec hu he hX hE hU hxb hxe (hub t) hq
+    (fun ra hr => (hla ra hr).trans hl.symm) (hlu t) (hrun t)
+  refine ⟨⟨?_, k1, k2⟩, k3, k4⟩
+  rw [← (hrun t).length_eq, List.length_zip, hA, hB, min_self]
+
+/-- **A recurrence over a horizon**: with the bounds of `recHorizon`, every computed state up to
+`k` more steps is within `r` of the exact one, and `m ≤ r`. -/
+lemma recHorizon_spec (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) (hU : 0 ≤ U)
+    (hA : A.length = x0.length) (hB : B.length = x0.length)
+    (hla : ∀ ra ∈ A, ra.length = x0.length)
+    (hub : ∀ t, ∀ z ∈ u t, |z| ≤ U) (hlu : ∀ t, ∀ rb ∈ B, rb.length = (u t).length)
+    (hrun : ∀ t, RecStep F A B (xh t ++ u t) (xh (t + 1))) :
+    ∀ (k t : ℕ) {X E m r : ℚ}, recHorizon F A B U k X E m = some r → 0 ≤ X → 0 ≤ E → E ≤ m →
+      RecBnd x0.length X E (xh t) (recTraj A B x0 u t) →
+      m ≤ r ∧ ∀ s ≤ k, List.Forall₂ (fun a b => |a - b| ≤ r) (xh (t + s))
+        (recTraj A B x0 u (t + s))
+  | 0, t, X, E, m, r, h, _, _, hEm, hb => by
+    simp only [recHorizon, Option.some.injEq] at h
+    subst h
+    refine ⟨le_rfl, fun s hs => ?_⟩
+    obtain rfl : s = 0 := by omega
+    exact hb.2.2.imp fun _ _ k => k.trans hEm
+  | k + 1, t, X, E, m, r, h, hX, hE, hEm, hb => by
+    simp only [recHorizon] at h
+    obtain ⟨q, hq, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨hb', hq1, hq2⟩ := recBnd_step hu he hU hA hB hla hub hlu hrun hX hE hb hq
+    obtain ⟨hm, hs⟩ := recHorizon_spec hu he hU hA hB hla hub hlu hrun k (t + 1) h hq1 hq2
+      (le_max_right _ _) hb'
+    refine ⟨(le_max_left _ _).trans hm, fun s hsk => ?_⟩
+    rcases s with _ | s
+    · exact hb.2.2.imp fun _ _ k => (k.trans hEm).trans ((le_max_left _ _).trans hm)
+    · have := hs s (by omega)
+      rwa [show t + 1 + s = t + (s + 1) by omega] at this
+
+/-- **A recurrence for ever**: if one step keeps `|x̂| ≤ X` and the error at most `E`, every
+computed state is within `E` of the exact one. -/
+lemma recInvariant_spec (hu : 0 ≤ F.u) (he : 0 ≤ F.eta) (hU : 0 ≤ U)
+    (hA : A.length = x0.length) (hB : B.length = x0.length)
+    (hla : ∀ ra ∈ A, ra.length = x0.length)
+    (hub : ∀ t, ∀ z ∈ u t, |z| ≤ U) (hlu : ∀ t, ∀ rb ∈ B, rb.length = (u t).length)
+    (hrun : ∀ t, RecStep F A B (xh t ++ u t) (xh (t + 1))) {X E : ℚ} {q : ℚ × ℚ}
+    (hX : 0 ≤ X) (hE : 0 ≤ E) (hq : recStepUp F A B X E U = some q) (hqX : q.1 ≤ X)
+    (hqE : q.2 ≤ E) (h0 : RecBnd x0.length X E (xh 0) (recTraj A B x0 u 0)) :
+    ∀ t, RecBnd x0.length X E (xh t) (recTraj A B x0 u t)
+  | 0 => h0
+  | t + 1 => by
+    obtain ⟨⟨hl, hxb, hxe⟩, -, -⟩ := recBnd_step hu he hU hA hB hla hub hlu hrun hX hE
+      (recInvariant_spec hu he hU hA hB hla hub hlu hrun hX hE hq hqX hqE h0 t) hq
+    exact ⟨hl, fun z hz => (hxb z hz).trans hqX, hxe.imp fun _ _ k => k.trans hqE⟩
+
+/-- **The checker's bound on a recurrence**: if `recErrUp F A B x0 U steps X E = some r`, every
+run in `F` of `x_{t+1} = A x_t + B u_t` from `x₀`, with any inputs `|u_t| ≤ U`, computes each
+state within `r` of the exact one: at every step up to `steps`, or at every step if `steps` is
+not given. -/
+theorem recErrUp_spec {steps : Option ℕ} {X E r : ℚ}
+    (h : recErrUp F A B x0 U steps X E = some r) (hx0 : xh 0 = x0)
+    (hub : ∀ t, ∀ z ∈ u t, |z| ≤ U) (hlu : ∀ t, ∀ rb ∈ B, rb.length = (u t).length)
+    (hrun : ∀ t, RecStep F A B (xh t ++ u t) (xh (t + 1))) (t : ℕ)
+    (ht : ∀ k, steps = some k → t ≤ k) :
+    List.Forall₂ (fun a b => |a - b| ≤ r) (xh t) (recTraj A B x0 u t) := by
+  have refl : List.Forall₂ (fun a b => |a - b| ≤ 0) x0 x0 :=
+    List.forall₂_same.mpr fun a _ => by simp
+  obtain ⟨m0, hm0⟩ := maxAbs_spec x0
+  unfold recErrUp at h
+  split at h
+  case isFalse => cases h
+  rename_i hc
+  obtain ⟨hu, he, hU, hA, hB, hla, -⟩ := hc
+  have hla' : ∀ ra ∈ A, ra.length = x0.length := by
+    intro ra hr
+    have := List.all_eq_true.mp hla ra hr
+    simpa using this
+  cases steps with
+  | some k =>
+    have h0 : RecBnd x0.length (maxAbs x0) 0 (xh 0) (recTraj A B x0 u 0) := by
+      rw [hx0]; exact ⟨rfl, hm0, refl⟩
+    have := (recHorizon_spec hu he hU hA hB hla' hub hlu hrun k 0 h m0 le_rfl le_rfl h0).2 t
+      (ht k rfl)
+    simpa using this
+  | none =>
+    simp only at h
+    split at h
+    case isFalse => cases h
+    rename_i hc2
+    obtain ⟨hX, hE, hxX⟩ := hc2
+    obtain ⟨q, hq, h⟩ := Option.bind_eq_some_iff.mp h
+    split at h
+    case isFalse => cases h
+    rename_i hc3
+    cases h
+    have h0 : RecBnd x0.length X E (xh 0) (recTraj A B x0 u 0) := by
+      rw [hx0]
+      exact ⟨rfl, fun z hz => (hm0 z hz).trans hxX, refl.imp fun _ _ k => k.trans hE⟩
+    exact (recInvariant_spec hu he hU hA hB hla' hub hlu hrun hX hE hq hc3.1 hc3.2 h0 t).2.2
+
+end Runs
+
 /-- **The model holds for IEEE rounding to nearest**: in the binary format of precision `p ≥ 1`
 and greatest exponent `emax`, rounding an exact result `x` to nearest, ties to even
 (`Englib.Float.Binary.roundRaw`, the rounding of IEEE 754 for finite results), satisfies

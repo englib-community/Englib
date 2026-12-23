@@ -155,3 +155,30 @@ def S3 : List (List ℚ) := [[4, 2, 1], [2, 5, 3], [1, 3, 6]]
 #guard (ldltErrUp Fmt.binary64 S3 b3).all fun (xs, e) =>
   maxDiff ((ldltProgram 3).2.toList.map fun i =>
     (slpFl (S3.flatten ++ b3 ++ [1, 0, -1]).toArray (ldltProgram 3).1).getD i 0) xs ≤ e
+
+-- error accumulated over the steps of a loop: `x' = 0.9 x + 0.1 u`, `|u| ≤ 1`
+/-- A run of `x' = a x + b u` in `binary64` from `0`, inputs `us`: the states. -/
+def filterFl (a b : ℚ) : List ℚ → ℚ → List ℚ
+  | [], x => [x]
+  | u :: us, x => x :: filterFl a b us (fl (fl (a * x) + fl (b * u)))
+
+/-- The exact states of the same run. -/
+def filterEx (a b : ℚ) : List ℚ → ℚ → List ℚ
+  | [], x => [x]
+  | u :: us, x => x :: filterEx a b us (a * x + b * u)
+
+/-- Fifty inputs between `−1` and `1`. -/
+def ins : List ℚ := (List.range 50).map fun k => fl (((k * 37 % 41 : ℕ) : ℚ) / 20 - 1)
+
+#guard dec40 (recErrUp Fmt.binary64 [[9 / 10]] [[1 / 10]] [0] 1 (some 50) 0 0) =
+  some 21528346462302360638715223
+-- the bound covers the run (exact coefficients 9/10 and 1/10, as given)
+#guard (recErrUp Fmt.binary64 [[9 / 10]] [[1 / 10]] [0] 1 (some 50) 0 0).all fun e =>
+  maxDiff (filterFl (9 / 10) (1 / 10) ins 0) (filterEx (9 / 10) (1 / 10) ins 0) ≤ e
+-- at every step: the bounds found by the Python producer, kept by one step
+#guard (recErrUp Fmt.binary64 [[9 / 10]] [[1 / 10]] [0] 1 none
+  (18446744090889461787 / 18446744073709551616)
+  (5767422278172672325 / 2596148429267413814265248164610048)).isSome
+-- a pure integrator has no bound for ever, but one over a horizon
+#guard (recErrUp Fmt.binary64 [[1]] [[1 / 1000]] [0] 1 none 2 (1 / 1000)).isNone
+#guard (recErrUp Fmt.binary64 [[1]] [[1 / 1000]] [0] 1 (some 1000) 0 0).isSome
