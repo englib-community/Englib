@@ -165,6 +165,7 @@
         "equations",
         "equipment-effectiveness",
         "erlang",
+        "error-accumulation",
         "escape-speed",
         "ev-range",
         "evacuation",
@@ -2819,6 +2820,21 @@
       },
       "then": {
         "$ref": "erlang.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "error-accumulation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "error-accumulation.schema.json"
       }
     },
     {

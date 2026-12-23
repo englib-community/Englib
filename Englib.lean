@@ -370,6 +370,8 @@ public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.SlidingMode.Meaning
 public import Englib.Cert.Control.SmallGain
 public import Englib.Cert.Control.SmallGain.Meaning
+public import Englib.Cert.Core.Accumulation
+public import Englib.Cert.Core.Accumulation.Meaning
 public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.Credibility.Meaning
 public import Englib.Cert.Core.DesignCode
@@ -1125,6 +1127,8 @@ public import Englib.Control.Servo
 public import Englib.Control.SlidingMode
 public import Englib.Control.SlidingMode.Defs
 public import Englib.Control.SmallGain
+public import Englib.Core.Accumulation
+public import Englib.Core.Accumulation.Defs
 public import Englib.Core.Bounds
 public import Englib.Core.Calculus
 public import Englib.Core.Catalog

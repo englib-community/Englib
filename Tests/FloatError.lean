@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luca Dall'Olio
 -/
 import Englib.Core.Float.Error
+import Englib.Core.Accumulation.Defs
 
 /-!
 # Tests: rounding errors of Horner's rule and of sums
@@ -182,3 +183,10 @@ def ins : List ℚ := (List.range 50).map fun k => fl (((k * 37 % 41 : ℕ) : �
 -- a pure integrator has no bound for ever, but one over a horizon
 #guard (recErrUp Fmt.binary64 [[1]] [[1 / 1000]] [0] 1 none 2 (1 / 1000)).isNone
 #guard (recErrUp Fmt.binary64 [[1]] [[1 / 1000]] [0] 1 (some 1000) 0 0).isSome
+
+-- errors accumulated by any repeated computation (`Englib.Core.Accumulation`)
+#guard Englib.Accumulation.accumUp (9 / 10) (1 / 1000000) 0 none = some (1 / 100000)
+#guard Englib.Accumulation.accumUp 2 1 0 none = none
+#guard Englib.Accumulation.accumUp 1 1 0 (some 5) = some 5
+-- with `L = 2`, `δ = 1`: 1, 3, 7, 15, 31
+#guard Englib.Accumulation.accumUp 2 1 0 (some 5) = some 31

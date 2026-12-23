@@ -259,6 +259,8 @@
 | `Cert.Control.SlidingMode` | [`"sliding-mode"`](../kinds/sliding-mode.md) |
 | `Cert.Control.SmallGain.Meaning` | Small-gain certificates: what they mean |
 | `Cert.Control.SmallGain` | [`"dlti-small-gain"`](../kinds/dlti-small-gain.md) |
+| `Cert.Core.Accumulation.Meaning` | Error accumulation certificates: what they prove |
+| `Cert.Core.Accumulation` | [`"error-accumulation"`](../kinds/error-accumulation.md) |
 | `Cert.Core.Credibility.Meaning` | Simulation maturity certificates: what a verified one means |
 | `Cert.Core.Credibility` | [`"pcmm"`](../kinds/pcmm.md), [`"nasa-credibility"`](../kinds/nasa-credibility.md), [`"risk-informed-credibility"`](../kinds/risk-informed-credibility.md) |
 | `Cert.Core.DesignCode.Meaning` | Certificates: checks of a design code, with the text cited: what a verified one means |

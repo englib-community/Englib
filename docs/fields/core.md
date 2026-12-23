@@ -4,6 +4,7 @@
 
 | Module | Contents | Key proved results |
 |---|---|---|
+| `Core.Accumulation` | errors accumulated by repeated computations (loops, recursions, time steps) | bound over a horizon and for ever, from the amplification and the error per step |
 | `Core.Bounds` | `Pos`, `NonNeg`, `InRange`, `PosUnit` | closure of positivity, unit conversion round trip |
 | `Core.Calculus` | functions with the same derivative | same derivative and start, so equal |
 | `Core.Catalog` | catalogs of standard parts (named items, version, source) | **a part found by name is in the catalog** |

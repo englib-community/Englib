@@ -133,6 +133,7 @@ public import Englib.Cert.Control.Sector.Popov
 public import Englib.Cert.Control.Servo
 public import Englib.Cert.Control.SlidingMode
 public import Englib.Cert.Control.SmallGain
+public import Englib.Cert.Core.Accumulation
 public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Controllability
@@ -569,6 +570,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.ControlServo.kinds,
   Englib.Cert.Kinds.ControlSlidingMode.kinds,
   Englib.Cert.Kinds.ControlSmallGain.kinds,
+  Englib.Cert.Kinds.CoreAccumulation.kinds,
   Englib.Cert.Kinds.CoreCredibility.kinds,
   Englib.Cert.Kinds.CoreDesignCode.kinds,
   Englib.Cert.Kinds.CoreDynamicsControllability.kinds,

@@ -165,6 +165,7 @@ kind                                   producers
 ``equations``                          ``equations_certificate``
 ``equipment-effectiveness``            ``equipment_effectiveness_certificate``
 ``erlang``                             ``erlang_certificate``
+``error-accumulation``                 ``error_accumulation_certificate``
 ``escape-speed``                       ``escape_speed_certificate``
 ``ev-range``                           ``ev_range_certificate``
 ``evacuation``                         ``evacuation_certificate``
@@ -972,6 +973,10 @@ from .equivalence import (  # noqa: F401
     StepFails,
     logic_equivalence_certificate,
     logic_miter,
+)
+from .error_accumulation import (  # noqa: F401
+    error_accumulation_bound,
+    error_accumulation_certificate,
 )
 from .evacuation import (  # noqa: F401
     evacuation,

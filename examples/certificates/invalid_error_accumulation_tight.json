@@ -1,0 +1,6 @@
+{
+ "kind": "error-accumulation",
+ "amplification": 0.9,
+ "perStep": 1e-06,
+ "bound": "1/200000"
+}

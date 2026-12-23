@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 440 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 441 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -46,6 +46,7 @@ The 440 kinds, by the field of the module that checks them. Each page gives the 
 | `"elastic-brick-error"` | the energy of the error of an approximate displacement of a 3D elastic solid made of bricks is at most `tol²` | [Elastic-brick-error certificates](kinds/elastic-brick-error.md) |
 | `"elastic-tri-error"` | the energy of the error of an approximate displacement of a plane elastic body on a mesh of triangles is at most `tol²` | [Elastic-tri-error certificates](kinds/elastic-tri-error.md) |
 | `"equations"` | a system of equations has exactly one solution in a box, for every value of its parameters | [Equations certificates](kinds/equations.md) |
+| `"error-accumulation"` | an error carried from step to step of a repeated computation, amplified by at most `L` and increased by at most `δ` at each step, stays within a bound | [Error accumulation certificates](kinds/error-accumulation.md) |
 | `"failure-probability-bound"` | `n` independent trials with `k` failures show, at confidence `1 − α`, that the failure probability is at most a bound | [Failure probability bound certificates](kinds/failure-probability-bound.md) |
 | `"failure-rate-bound"` | `k` failures in an exposure `T` show, at confidence `1 − α`, that a constant failure rate is at most a bound (a lower bound on the MTBF) | [Failure rate bound certificates](kinds/failure-rate-bound.md) |
 | `"fault-tree"` | the probability of a system failure is at most a limit, from ranges for its basic events | [Fault-tree certificates](kinds/fault-tree.md) |

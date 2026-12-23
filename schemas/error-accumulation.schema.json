@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/error-accumulation.schema.json",
+  "title": "Englib error accumulation certificate",
+  "description": "Structural shape only; see docs/certificate-format.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "amplification",
+    "perStep",
+    "bound"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "error-accumulation"
+    },
+    "amplification": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "L >= 0: each step multiplies an earlier error by at most L"
+    },
+    "perStep": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "delta >= 0: each step adds at most delta of its own error"
+    },
+    "initial": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the error at the start, at least 0 (default 0)"
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "the number of steps the bound covers; without it, every step (then L < 1)"
+    },
+    "bound": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "the claimed bound on the error"
+    }
+  }
+}
