@@ -242,13 +242,43 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
      of the definitions against the text of the standard, and the other rounding directions);
   2. error bounds of the common algorithms, proved once: sums and dot products in any order,
      Horner's rule, triangular solves, LU and Cholesky factorizations (bounds on the backward
-     error), with or without fused multiply-add (sums in any order, dot products and Horner's
-     rule done 2026-12-22: `Englib.Core.Float.Error`, the model shared with
-     `relu-float-bounds`; still to do: triangular solves, LU and Cholesky);
+     error), with or without fused multiply-add (sums in any order, dot products, Horner's rule
+     and the residual of each step of a triangular solve done 2026-12-22:
+     `Englib.Core.Float.Error`, the model shared with `relu-float-bounds`; still to do: whole
+     triangular systems, LU and Cholesky);
   3. kinds whose claim is about the float computation itself: the result a given algorithm
      computes in a given format, on the inputs of the certificate, is within a proved bound of
      the exact one, without recomputing it exactly. Each item cites the edition and clauses of
-     the standard it relies on.
+     the standard it relies on. Done 2026-12-22: `float-error-bound` (sums, dot products,
+     Horner's rule). Next:
+     - accumulation in repeated computations: a recurrence `x_{k+1} = f(x_k)` (an iteration, a
+       recursion, a time-stepping loop) run in floating point, where each step amplifies an
+       earlier error by at most `L` and adds at most `δ` of rounding: the error after `k` steps
+       is at most `δ (1 − Lᵏ) / (1 − L)`, bounded for every `k` when `L < 1`;
+     - feedback loops in floating point, the counterpart of `fixed-point-controller`: the
+       rounding of each step as a bounded disturbance (from the bound on dot products) in an
+       invariant ellipsoid, so that a controller run in `binary32` keeps every state within its
+       bounds at every step, forever.
+- **Known engineering pitfalls.** Checks for failures that are well known and still frequent,
+  each a proved claim about the design as given, with the conditions of the claim stated:
+  - integral windup: an integral controller whose actuator saturates keeps integrating, then
+    overshoots. A check that, with the saturation and the anti-windup scheme of the design
+    (clamping, back-calculation, conditional integration), the integrator state and the
+    overshoot stay within bounds for every reference step and disturbance in given ranges
+    (Englib has `pid` and invariant ellipsoids with limits on commands, without windup);
+  - noise sensitivity of derivatives: a finite difference amplifies the noise of its samples
+    by about `1 / h` (and a filtered derivative by its high-frequency gain). A check that the
+    derivative of a signal with noise of a given bound, step `h` and filter, has an error
+    below a tolerance, and the step that minimises truncation plus noise;
+  - fan-in and fan-out of logic circuits: the count of inputs a net feeds is checked
+    (`logic-schematic`, `maxFanout`) and the static levels and currents (`logic-levels`).
+    Next: fan-in limits, and the timing effect of fan-out (each input adds capacitance, so
+    rise times and delays grow), against data-sheet values with their family and edition;
+  - more of the same kind, each with its source: resonance of a structure or shaft near a
+    forcing frequency, water hammer on valve closure, buckling of thin parts under
+    compression, aliasing when a signal is sampled below twice its bandwidth, ground loops,
+    thermal runaway of transistors, fatigue at notches, cavitation at pump inlets, integer
+    overflow in counters and timers (partly `fixed-point-controller`).
 - **Speed: fixed-point intervals** (measured 2026-12-16 on the shared machine; with exact
   fractions, native and interpreted checks were within 10 % of each other). A check spends its time in the
   number of operations on fractions, more than in their length: one Taylor series of `sin`
