@@ -270,6 +270,16 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     by about `1 / h` (and a filtered derivative by its high-frequency gain). A check that the
     derivative of a signal with noise of a given bound, step `h` and filter, has an error
     below a tolerance, and the step that minimises truncation plus noise;
+  - nested feedback loops (acceleration or current inside velocity inside position, flow
+    inside level, temperature inside pressure): each inner loop must be fast enough that the
+    outer one sees it as nearly ideal, or the loops interfere (oscillation, overshoot, loss of
+    stability). Two checks: the usual design rule, a ratio of bandwidths between successive
+    loops at least a factor given with its source; and, better, a proof on the whole cascade
+    rather than on each loop alone: stability and margins of the complete closed loop (with
+    the Lyapunov, small-gain and invariant-ellipsoid checks, on the model with every loop),
+    and a bound on how far the outer loop's response departs from its design with an ideal
+    inner loop, so that the separation is shown, not assumed. The same for loops sharing an
+    actuator or a plant (interaction between loops of a multivariable process);
   - fan-in and fan-out of logic circuits: the count of inputs a net feeds is checked
     (`logic-schematic`, `maxFanout`) and the static levels and currents (`logic-levels`).
     Next: fan-in limits, and the timing effect of fan-out (each input adds capacitance, so
