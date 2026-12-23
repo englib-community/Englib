@@ -2,7 +2,7 @@
 a dot product or Horner's rule run in an IEEE 754 binary format, rounding to nearest.
 
 The bound is computed exactly as the checker computes it (``Englib.Float.sumErrUp``,
-``dotErrUp``, ``hornerErrUp``, ``triErrUp``, ``luErrUp``), so that the least claim the checker accepts can be written."""
+``dotErrUp``, ``hornerErrUp``, ``triErrUp``, ``luErrUp``, ``ldltErrUp``), so that the least claim the checker accepts can be written."""
 
 from __future__ import annotations
 
@@ -185,13 +185,56 @@ def _lu_program(n):
     return steps, X
 
 
-def _lu_err(fmt, matrix, rhs):
+def _ldlt_program(n):
+    """``ldltProgram``: the steps ``(b, terms, d)`` and the places of the unknowns."""
+    one = n * n + n
+    zero, mone = one + 1, one + 2
+    nxt = one + 3
+    L = [[0] * n for _ in range(n)]
+    W = [[0] * n for _ in range(n)]
+    D = [0] * n
+    steps = []
+    for k in range(n):
+        for m in range(k):
+            steps.append((zero, [(L[k][m], D[m])], mone))
+            W[k][m] = nxt
+            nxt += 1
+        steps.append((k * n + k, [(L[k][m], W[k][m]) for m in range(k)], one))
+        D[k] = nxt
+        nxt += 1
+        for i in range(k + 1, n):
+            steps.append((i * n + k, [(L[i][m], W[k][m]) for m in range(k)], D[k]))
+            L[i][k] = nxt
+            nxt += 1
+    Y = [0] * n
+    for i in range(n):
+        steps.append((n * n + i, [(L[i][j], Y[j]) for j in range(i)], one))
+        Y[i] = nxt
+        nxt += 1
+    Z = [0] * n
+    for i in range(n):
+        steps.append((Y[i], [], D[i]))
+        Z[i] = nxt
+        nxt += 1
+    X = [0] * n
+    for r in range(n):
+        i = n - 1 - r
+        steps.append((Z[i], [(L[i + 1 + t][i], X[i + 1 + t]) for t in range(r)], one))
+        X[i] = nxt
+        nxt += 1
+    return steps, X
+
+
+def _lu_err(fmt, matrix, rhs, ldlt=False):
     n = len(rhs)
     if len(matrix) != n or any(len(r) != n for r in matrix):
         return None
+    if ldlt and any(matrix[i][j] != matrix[j][i] for i in range(n) for j in range(i)):
+        return None
     st = [(v, Fraction(0)) for r in matrix for v in r] + [(v, Fraction(0)) for v in rhs]
-    st.append((Fraction(1), Fraction(0)))
-    steps, X = _lu_program(n)
+    consts = [1, 0, -1] if ldlt else [1]
+    st += [(Fraction(c), Fraction(0)) for c in consts]
+    steps, X = _ldlt_program(n) if ldlt else _lu_program(n)
     for b, terms, d in steps:
         q = _slp_step(fmt, st, b, terms, d)
         if q is None:
@@ -222,7 +265,8 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
     fails: overflow, no term, too many terms). With ``digits``, rounded up to that many
     significant digits. For ``"lower"`` and ``"upper"`` (``matrix``, ``rhs``): the bound on
     every unknown of the triangular solve; for ``"lu"`` (``matrix``, ``rhs``), of the solution
-    by LU factorization without pivoting (rows in the order of the pivots)."""
+    by LU factorization without pivoting (rows in the order of the pivots); for ``"ldlt"``,
+    ``matrix`` symmetric, by ``L D Lᵀ`` factorization."""
     if fmt not in FORMATS:
         raise ValueError(f"format must be one of {sorted(FORMATS)}")
     fr = lambda v: [Fraction(t) for t in v]  # noqa: E731
@@ -234,10 +278,11 @@ def float_error_bound(fmt: str, algorithm: str, *, terms=None, a=None, b=None,
         e = _horner_err(fmt, fr(coefficients), Fraction(x))
     elif algorithm in ("lower", "upper"):
         e = _tri_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "lower")
-    elif algorithm == "lu":
-        e = _lu_err(fmt, [fr(r) for r in matrix], fr(rhs))
+    elif algorithm in ("lu", "ldlt"):
+        e = _lu_err(fmt, [fr(r) for r in matrix], fr(rhs), algorithm == "ldlt")
     else:
-        raise ValueError('algorithm must be "sum", "dot", "horner", "lower", "upper" or "lu"')
+        raise ValueError(
+            'algorithm must be "sum", "dot", "horner", "lower", "upper", "lu" or "ldlt"')
     return e if e is None or digits is None else _round_up(e, digits)
 
 
@@ -259,7 +304,7 @@ def float_error_bound_certificate(fmt: str, algorithm: str, *, terms=None, a=Non
         c["terms"] = txt(terms)
     elif algorithm == "dot":
         c["a"], c["b"] = txt(a), txt(b)
-    elif algorithm in ("lower", "upper", "lu"):
+    elif algorithm in ("lower", "upper", "lu", "ldlt"):
         c["matrix"], c["rhs"] = [txt(r) for r in matrix], txt(rhs)
     else:
         c["coefficients"], c["x"] = txt(coefficients), fraction_text(Fraction(x))

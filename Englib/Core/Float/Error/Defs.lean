@@ -218,15 +218,80 @@ def luProgram (n : Nat) : List SlpStep × Array Nat := Id.run do
 def luStore (A : List (List Rat)) (b : List Rat) : Array (Rat × Rat) :=
   ((A.flatten ++ b ++ [1]).map fun v => (v, 0)).toArray
 
+/-- A program run from the store `st`: the exact values at the places `X` and a bound on all
+their errors, or `none`. -/
+def progErrUp (F : Fmt) (st : Array (Rat × Rat)) (prog : List SlpStep) (X : Array Nat) :
+    Option (List Rat × Rat) :=
+  if 0 ≤ F.u ∧ 0 ≤ F.eta then
+    (slpRun F st prog).map fun st' =>
+      (X.toList.map fun i => (st'.getD i (0, 0)).1,
+        X.toList.foldl (fun m i => max m (st'.getD i (0, 0)).2) 0)
+  else none
+
 /-- For `A x = b` (`A` square, rows top to bottom) solved by LU factorization and substitution:
 the exact solution and a bound on the error of every computed unknown, or `none`. The checker
 also checks that the exact values solve `A x = b` (`luSolves`). -/
 def luErrUp (F : Fmt) (A : List (List Rat)) (b : List Rat) : Option (List Rat × Rat) :=
-  let X := (luProgram b.length).2
-  if 0 ≤ F.u ∧ 0 ≤ F.eta ∧ A.length = b.length ∧ A.all (·.length = b.length) = true then
-    (slpRun F (luStore A b) (luProgram b.length).1).map fun st =>
-      (X.toList.map fun i => (st.getD i (0, 0)).1,
-        X.toList.foldl (fun m i => max m (st.getD i (0, 0)).2) 0)
+  if A.length = b.length ∧ A.all (·.length = b.length) = true then
+    progErrUp F (luStore A b) (luProgram b.length).1 (luProgram b.length).2
+  else none
+
+/-- The program of `A x = b`, `A` symmetric, by the factorization `A = L D Lᵀ` (`L` with ones on
+its diagonal, `D` diagonal, no pivoting), then `L y = b`, `D z = y` and `Lᵀ x = z`. Only the
+entries of `A` on and below the diagonal are read. The store starts with `A`, `b`, `1`, `0`
+and `−1` (places `n² + n` to `n² + n + 2`); `wₖₘ = lₖₘ dₘ` is computed once, as
+`(0 − lₖₘ dₘ) / (−1)` (a sign change, no rounding). Returns the steps and the places of `x`. -/
+def ldltProgram (n : Nat) : List SlpStep × Array Nat := Id.run do
+  let one := n * n + n
+  let zer := one + 1
+  let mone := one + 2
+  let mut next := one + 3
+  let mut L : Array (Array Nat) := Array.replicate n (Array.replicate n 0)
+  let mut W : Array (Array Nat) := Array.replicate n (Array.replicate n 0)
+  let mut D : Array Nat := Array.replicate n 0
+  let mut steps : Array SlpStep := #[]
+  let get := fun (M : Array (Array Nat)) (i j : Nat) => (M.getD i #[]).getD j 0
+  for k in [0:n] do
+    for m in [0:k] do
+      steps := steps.push ⟨zer, [(get L k m, D.getD m 0)], mone⟩
+      W := W.modify k (·.set! m next)
+      next := next + 1
+    steps := steps.push ⟨k * n + k, (List.range k).map fun m => (get L k m, get W k m), one⟩
+    D := D.set! k next
+    next := next + 1
+    for i in [k+1:n] do
+      steps := steps.push
+        ⟨i * n + k, (List.range k).map fun m => (get L i m, get W k m), D.getD k 0⟩
+      L := L.modify i (·.set! k next)
+      next := next + 1
+  let mut Y : Array Nat := Array.replicate n 0
+  for i in [0:n] do
+    steps := steps.push ⟨n * n + i, (List.range i).map fun j => (get L i j, Y.getD j 0), one⟩
+    Y := Y.set! i next
+    next := next + 1
+  let mut Z : Array Nat := Array.replicate n 0
+  for i in [0:n] do
+    steps := steps.push ⟨Y.getD i 0, [], D.getD i 0⟩
+    Z := Z.set! i next
+    next := next + 1
+  let mut X : Array Nat := Array.replicate n 0
+  for r in [0:n] do
+    let i := n - 1 - r
+    steps := steps.push ⟨Z.getD i 0,
+      (List.range r).map fun t => (get L (i + 1 + t) i, X.getD (i + 1 + t) 0), one⟩
+    X := X.set! i next
+    next := next + 1
+  return (steps.toList, X)
+
+/-- The store of the inputs of `ldltProgram`, each exact (error `0`). -/
+def ldltStore (A : List (List Rat)) (b : List Rat) : Array (Rat × Rat) :=
+  ((A.flatten ++ b ++ [1, 0, -1]).map fun v => (v, 0)).toArray
+
+/-- For `A x = b`, `A` symmetric, solved by `L D Lᵀ` factorization and substitution: the exact
+solution and a bound on the error of every computed unknown, or `none`. -/
+def ldltErrUp (F : Fmt) (A : List (List Rat)) (b : List Rat) : Option (List Rat × Rat) :=
+  if A.length = b.length ∧ A.all (·.length = b.length) = true then
+    progErrUp F (ldltStore A b) (ldltProgram b.length).1 (ldltProgram b.length).2
   else none
 
 /-- `A x = b` holds exactly, row by row. -/

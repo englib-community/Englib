@@ -1280,6 +1280,24 @@ lemma le_foldl_max_nat (f : ℕ → ℚ) : ∀ (l : List ℕ) (m : ℚ),
     · exact le_trans (le_max_right _ _) h1
     · exact h2 j hj
 
+/-- **The checker's bound on a program**: if `progErrUp F st prog X = some (xs, E)` and the
+computed values start within the errors of `st`, every run of the program in `F` computes the
+value at each place of `X` within `E` of the exact value in `xs`. -/
+theorem progErrUp_spec {F : Fmt} {st : Array (ℚ × ℚ)} {prog : List SlpStep} {X : Array ℕ}
+    {xs : List ℚ} {E : ℚ} (h : progErrUp F st prog X = some (xs, E)) {h0 h' : Array ℚ}
+    (hc : Close h0 st) (hr : SlpRun F h0 prog h') :
+    ∀ z ∈ (X.toList.map fun i => h'.getD i 0).zip xs, |z.1 - z.2| ≤ E := by
+  unfold progErrUp at h
+  split_ifs at h with hc'
+  obtain ⟨st', hst, hq⟩ := Option.map_eq_some_iff.mp h
+  simp only [Prod.mk.injEq] at hq
+  obtain ⟨rfl, rfl⟩ := hq
+  have cl := (slpRun_spec hc'.1 hc'.2 hr hc hst).2
+  intro z hz
+  rw [List.zip_map'] at hz
+  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hz
+  exact (cl i).trans ((le_foldl_max_nat _ _ 0).2 i hi)
+
 /-- **The checker's bound on `A x = b` by LU factorization**: if `luErrUp F A b = some (xs, E)`,
 every run in `F` of the factorization (Doolittle, no pivoting) and of the two substitutions,
 from the inputs as given, computes each unknown within `E` of the exact value in `xs`. -/
@@ -1288,16 +1306,27 @@ theorem luErrUp_spec {F : Fmt} {A : List (List ℚ)} {b xs : List ℚ} {E : ℚ}
     (hr : SlpRun F (A.flatten ++ b ++ [1]).toArray (luProgram b.length).1 h') :
     ∀ z ∈ ((luProgram b.length).2.toList.map fun i => h'.getD i 0).zip xs, |z.1 - z.2| ≤ E := by
   unfold luErrUp at h
-  dsimp only at h
-  split_ifs at h with hc
-  obtain ⟨st, hst, hq⟩ := Option.map_eq_some_iff.mp h
-  simp only [Prod.mk.injEq] at hq
-  obtain ⟨rfl, rfl⟩ := hq
-  have cl := (slpRun_spec hc.1 hc.2.1 hr (close_luStore A b) hst).2
-  intro z hz
-  rw [List.zip_map'] at hz
-  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hz
-  exact (cl i).trans ((le_foldl_max_nat _ _ 0).2 i hi)
+  split_ifs at h
+  exact progErrUp_spec h (close_luStore A b) hr
+
+lemma close_ldltStore (A : List (List ℚ)) (b : List ℚ) :
+    Close (A.flatten ++ b ++ [1, 0, -1]).toArray (ldltStore A b) := by
+  refine ⟨by simp [ldltStore, Function.comp_def], fun i => ?_⟩
+  simp only [ldltStore, Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_map]
+  cases (A.flatten ++ b ++ [1, 0, -1])[i]? <;> simp
+
+/-- **The checker's bound on `A x = b` by `L D Lᵀ` factorization**: if
+`ldltErrUp F A b = some (xs, E)`, every run in `F` of the factorization and of the three
+substitutions, from the inputs as given, computes each unknown within `E` of the exact value
+in `xs`. -/
+theorem ldltErrUp_spec {F : Fmt} {A : List (List ℚ)} {b xs : List ℚ} {E : ℚ}
+    (h : ldltErrUp F A b = some (xs, E)) {h' : Array ℚ}
+    (hr : SlpRun F (A.flatten ++ b ++ [1, 0, -1]).toArray (ldltProgram b.length).1 h') :
+    ∀ z ∈ ((ldltProgram b.length).2.toList.map fun i => h'.getD i 0).zip xs,
+      |z.1 - z.2| ≤ E := by
+  unfold ldltErrUp at h
+  split_ifs at h
+  exact progErrUp_spec h (close_ldltStore A b) hr
 
 /-- `luSolves` means that `x` solves `A x = b` exactly, row by row. -/
 theorem luSolves_spec {A : List (List ℚ)} {b x : List ℚ} (h : luSolves A b x = true) :

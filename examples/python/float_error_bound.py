@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Bound the rounding error of sums, dot products, polynomials and linear solves (triangular, LU)
-computed in floating point.
+"""Bound the rounding error of sums, dot products, polynomials and linear solves (triangular, LU,
+L D Lᵀ) computed in floating point.
 
 Usage:
     python3 float_error_bound.py            # build, check, print a summary
@@ -43,11 +43,13 @@ BACK = float_error_bound_certificate("binary64", "upper", matrix=UPPER,
 N = 8
 BAR = [[2 if i == j else (-1 if abs(i - j) == 1 else 0) for j in range(N)] for i in range(N)]
 LU = float_error_bound_certificate("binary64", "lu", matrix=BAR, rhs=[1] * N)
+# The same symmetric system by L D Lᵀ.
+LDLT = float_error_bound_certificate("binary64", "ldlt", matrix=BAR, rhs=[1] * N)
 
 GOOD = {"float_error_bound": EXP5, "float_error_bound_p7": P7,
         "float_error_bound_dot": DOT, "float_error_bound_sum": TENTHS,
         "float_error_bound_lower": FILTER, "float_error_bound_upper": BACK,
-        "float_error_bound_lu": LU}
+        "float_error_bound_lu": LU, "float_error_bound_ldlt": LDLT}
 BAD = {
     # a tenth of the proved bound: not shown
     "float_error_bound_tight": {**P7, "bound": 2e-14},
@@ -62,6 +64,9 @@ BAD = {
     # a zero first pivot: LU without pivoting cannot start (reorder the rows first)
     "float_error_bound_lu_pivot": {**LU, "matrix": [[0] + LU["matrix"][0][1:]]
                                    + LU["matrix"][1:]},
+    # L D Lᵀ needs a symmetric matrix
+    "float_error_bound_ldlt_symmetric": {**LDLT, "matrix": [LDLT["matrix"][0][:1] + ["-1/2"]
+                                         + LDLT["matrix"][0][2:]] + LDLT["matrix"][1:]},
     "float_error_bound_pivot": {**BACK, "matrix": [[0] + r[1:] if i == 0 else r
                                                    for i, r in enumerate(BACK["matrix"])]},
 }

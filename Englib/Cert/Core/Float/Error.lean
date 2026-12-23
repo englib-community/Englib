@@ -28,7 +28,8 @@ The algorithms: `"sum"` (field `terms`: `Σ tᵢ`), `"dot"` (fields `a`, `b`: `�
 `"lower"` and `"upper"` (fields `matrix`, square and triangular, rows top to bottom, and `rhs`:
 the solution of the triangular system by forward or back substitution; the bound is on every
 unknown), and `"lu"` (fields `matrix`, square, and `rhs`: the solution of `A x = b` by LU
-factorization without pivoting, then forward and back substitution).
+factorization without pivoting, then forward and back substitution), and `"ldlt"` (the same, `A`
+symmetric, by `A = L D Lᵀ`).
 
 ## Main definitions
 
@@ -101,6 +102,8 @@ inductive FloatAlgo where
   | upper (U : List (List Rat)) (b : List Rat)
   /-- `A x = b` by LU factorization (Doolittle, no pivoting) and the two substitutions. -/
   | lu (A : List (List Rat)) (b : List Rat)
+  /-- `A x = b`, `A` symmetric, by `L D Lᵀ` factorization (no pivoting) and substitution. -/
+  | ldlt (A : List (List Rat)) (b : List Rat)
 
 /-- The checker's bound on the rounding error of the algorithm in `F`, if its conditions hold. -/
 def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
@@ -111,6 +114,8 @@ def FloatAlgo.errUp (F : Fmt) : FloatAlgo → Option Rat
   | .upper U b => Float.triErrUp F (Float.upperRows U b)
   | .lu A b => (Float.luErrUp F A b).bind fun r =>
       if Float.luSolves A b r.1 then some r.2 else none
+  | .ldlt A b => (Float.ldltErrUp F A b).bind fun r =>
+      if Float.luSolves A b r.1 then some r.2 else none
 
 /-- The name of the algorithm. -/
 def FloatAlgo.name : FloatAlgo → String
@@ -120,6 +125,12 @@ def FloatAlgo.name : FloatAlgo → String
   | .lower _ _ => "forward substitution"
   | .upper _ _ => "back substitution"
   | .lu _ _ => "solution by LU factorization"
+  | .ldlt _ _ => "solution by L D Lᵀ factorization"
+
+/-- The extra reason a factorization may get no bound. -/
+def FloatAlgo.pivotNote : FloatAlgo → String
+  | .lu _ _ | .ldlt _ _ => "; or a pivot may be zero or too near zero"
+  | _ => ""
 
 /-- A verified `float-error-bound` certificate. -/
 structure VerifiedFloatErrorBound where
@@ -161,6 +172,22 @@ def FloatErrorBoundLit.triangle (c : FloatErrorBoundLit) (low : Bool) :
         throw s!"matrix[{i}][{j}]: must be zero {side} the diagonal of a triangular matrix"
   pure ((List.range n).map fun i => (List.range n).map fun j => entry m i j, b)
 
+/-- The square matrix (symmetric if `sym`) and right-hand side of a raw certificate. -/
+def FloatErrorBoundLit.square (c : FloatErrorBoundLit) (sym : Bool) :
+    Except String (List (List Rat) × List Rat) := do
+  let some m := c.matrix | throw "matrix: required by the algorithm"
+  let b ← needVec "rhs" c.rhs
+  let n := m.size
+  checkMatrix "matrix" m n n
+  unless b.length = n do throw s!"rhs: {b.length} entries, the matrix has {n} rows"
+  if sym then
+    for i in [0:n] do
+      for j in [0:i] do
+        unless entry m i j == entry m j i do
+          throw s!"matrix[{i}][{j}]: differs from matrix[{j}][{i}]; L D Lᵀ needs a symmetric \
+            matrix"
+  pure ((List.range n).map fun i => (List.range n).map fun j => entry m i j, b)
+
 /-- The algorithm of a raw certificate, with its inputs. -/
 def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo := do
   match c.algorithm with
@@ -182,14 +209,13 @@ def FloatErrorBoundLit.algo (c : FloatErrorBoundLit) : Except String FloatAlgo :
     let (U, b) ← c.triangle false
     pure (.upper U b)
   | "lu" => do
-    let some m := c.matrix | throw "matrix: required by the algorithm"
-    let b ← needVec "rhs" c.rhs
-    let n := m.size
-    checkMatrix "matrix" m n n
-    unless b.length = n do throw s!"rhs: {b.length} entries, the matrix has {n} rows"
-    pure (.lu ((List.range n).map fun i => (List.range n).map fun j => entry m i j) b)
-  | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\", \"upper\" \
-      or \"lu\", got \"{s}\""
+    let (A, b) ← c.square false
+    pure (.lu A b)
+  | "ldlt" => do
+    let (A, b) ← c.square true
+    pure (.ldlt A b)
+  | s => throw s!"algorithm: expected \"sum\", \"dot\", \"horner\", \"lower\", \"upper\", \
+      \"lu\" or \"ldlt\", got \"{s}\""
 
 /-- Validate a raw `float-error-bound` certificate. -/
 def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloatErrorBound := do
@@ -203,8 +229,7 @@ def verifyFloatErrorBound (c : FloatErrorBoundLit) : Except String VerifiedFloat
   match h : algo.errUp F with
   | none =>
     throw s!"{algo.name}: no bound in {c.format}: an intermediate result may overflow, there is \
-      no term, there are too many terms for the precision (k u ≥ 1), or a pivot may be zero or \
-      too near zero"
+      no term, or there are too many terms for the precision (k u ≥ 1){algo.pivotNote}"
   | some err =>
     if hle : err ≤ bound then pure ⟨c.format, F, algo, bound, err, h, hle⟩
     else

@@ -16,8 +16,8 @@ checker runs without it.
 
 ## Main statements
 
-* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`: every run
-  of the algorithm in the format is within the claimed bound of the exact result.
+* `Cert.VerifiedFloatErrorBound.sum`, `.dot`, `.horner`, `.lower`, `.upper`, `.lu`, `.ldlt`:
+  every run of the algorithm in the format is within the claimed bound of the exact result.
 -/
 
 @[expose] public section
@@ -89,5 +89,22 @@ theorem lu {A : List (List ℚ)} {b : List ℚ} (h : V.algo = .lu A b) {h' : Arr
   have he : r.2 = V.err := Option.some.inj e
   exact ⟨r.1, luSolves_spec hs, fun z hz =>
     ((luErrUp_spec (E := r.2) hr' hr z hz).trans he.le).trans V.hle⟩
+
+/-- **`L D Lᵀ` factorization**: every solution of `A x = b`, `A` symmetric, computed in the
+format by `L D Lᵀ` factorization (no pivoting) and the three substitutions, from the inputs as
+given, has every unknown within the claimed bound of an exact solution `xs` of `A x = b`. -/
+theorem ldlt {A : List (List ℚ)} {b : List ℚ} (h : V.algo = .ldlt A b) {h' : Array ℚ}
+    (hr : SlpRun V.F (A.flatten ++ b ++ [1, 0, -1]).toArray (ldltProgram b.length).1 h') :
+    ∃ xs : List ℚ, (∀ rb ∈ A.zip b, (List.zipWith (· * ·) rb.1 xs).sum = rb.2) ∧
+      ∀ z ∈ ((ldltProgram b.length).2.toList.map fun i => h'.getD i 0).zip xs,
+        |z.1 - z.2| ≤ V.bound := by
+  have e := V.herr
+  rw [h] at e
+  simp only [FloatAlgo.errUp] at e
+  obtain ⟨r, hr', e⟩ := Option.bind_eq_some_iff.mp e
+  split_ifs at e with hs
+  have he : r.2 = V.err := Option.some.inj e
+  exact ⟨r.1, luSolves_spec hs, fun z hz =>
+    ((ldltErrUp_spec (E := r.2) hr' hr z hz).trans he.le).trans V.hle⟩
 
 end Englib.Cert.VerifiedFloatErrorBound

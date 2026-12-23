@@ -143,3 +143,15 @@ def b3 : List ℚ := [1, 2, 3]
     (slpFl (A3.flatten ++ b3 ++ [1]).toArray (luProgram 3).1).getD i 0) xs ≤ e
 -- a zero pivot (no pivoting): no bound
 #guard luErrUp Fmt.binary64 [[0, 1], [1, 0]] [1, 1] = none
+
+-- L D Lᵀ factorization of a symmetric matrix and the three substitutions
+/-- A symmetric 3 × 3 system. -/
+def S3 : List (List ℚ) := [[4, 2, 1], [2, 5, 3], [1, 3, 6]]
+
+#guard (ldltErrUp Fmt.binary64 S3 b3).map (·.1) = some [6 / 67, 7 / 67, 29 / 67]
+#guard dec40 ((ldltErrUp Fmt.binary64 S3 b3).map (·.2)) = some 30121141591294230090820590
+#guard dec40 ((ldltErrUp Fmt.binary32 [[1, 1 / 2], [1 / 2, 1 / 3]] [1, 1]).map (·.2)) =
+  some 282527137689487394122577020155458009
+#guard (ldltErrUp Fmt.binary64 S3 b3).all fun (xs, e) =>
+  maxDiff ((ldltProgram 3).2.toList.map fun i =>
+    (slpFl (S3.flatten ++ b3 ++ [1, 0, -1]).toArray (ldltProgram 3).1).getD i 0) xs ≤ e
