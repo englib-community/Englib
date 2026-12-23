@@ -25,6 +25,14 @@ The factor of safety `F_s` and the order `p` follow the rule `"gci-v1"`: if
 otherwise `F_s = 3` and `p = min (max (0.5, p̂), p_f)`. With two meshes only, `F_s = 3` and
 `p = p_f`. A different rule is a different version.
 
+Sources: the factors of safety `1.25` and `3` and the agreement within 10 % are those of
+C. J. Roy, "Review of discretization error estimators in scientific computing", AIAA paper
+2010-126 (2010), Section on the factor of safety and Table 1, a work of the U.S. Government
+(that table bounds the order below by `0.1`). The lower bound `0.5` on the order is that of
+W. L. Oberkampf and C. J. Roy, *Verification and Validation in Scientific Computing*,
+Cambridge University Press (2010), Section 8.6.2, Table 8.1, restated in the open-access
+article of Lurie et al., Front. Med. Eng. (2025), doi:10.3389/fmede.2025.1606951, Section 2.4.
+
 Every case is decided with fractions: the agreement test is `r ^ (9 p_f) ≤ R¹⁰ ≤ r ^ (11 p_f)`,
 `r ^ p̂ = R` exactly, and when `p = 1/2`, `U ≥ F_s |f₂ − f₁| / (√r − 1)` is
 `(U + F_s |f₂ − f₁|)² ≤ U² r` for `U ≥ 0`.

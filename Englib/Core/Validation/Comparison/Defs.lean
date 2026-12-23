@@ -18,7 +18,7 @@ namespace Englib
 
 namespace Comparison
 
-/-- How the three uncertainties combine into `U_val`. -/
+/-- How the three uncertainties combine into `U_val` (Roache 2017, Eqs. (3) and (4)). -/
 inductive Aggregation where
   /-- Root-sum-square of the three. -/
   | rss
@@ -36,8 +36,9 @@ def radicand : Aggregation → Rat → Rat → Rat → Rat
   | .rss, un, ui, ud => un ^ 2 + ui ^ 2 + ud ^ 2
   | .conservative, _, ui, ud => ui ^ 2 + ud ^ 2
 
-/-- The provisional factor of case 1A: `|E| ≥ 7 U_val`; a factor of 10 would be needlessly
-conservative, and 5 possibly sufficient. -/
+/-- The provisional factor of case 1A: `|E| ≥ 7 U_val` (Roache 2017, Eq. (8); a factor of 10
+would be needlessly conservative, and 5 possibly sufficient; restated in the public paper
+SAND2020-3788C, page 5). -/
 def case1AFactor : Rat := 7
 
 /-- The decidable form of `U_val ≤ b`. -/

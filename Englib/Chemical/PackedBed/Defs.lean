@@ -22,10 +22,10 @@ namespace Englib
 
 namespace PackedBed
 
-/-- Ergun's viscous constant. -/
+/-- Ergun's viscous constant (LA-UR-24-32687, Eq. (18)). -/
 def ergunA : Rat := 150
 
-/-- Ergun's inertial constant. -/
+/-- Ergun's inertial constant (LA-UR-24-32687, Eq. (18)). -/
 def ergunB : Rat := 7 / 4
 
 /-- Pressure drop per length (Pa/m): constants `a`, `b`, viscosity `μ` (Pa s), density `ρ`

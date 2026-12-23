@@ -12,7 +12,9 @@ their signs) and claimed bounds `upper` and `lower` (default 0) of the combined 
 `Englib/Core/Modes/Combination.lean`, `Englib/Cert/Core/Modes/Combination.lean`.
 
 SRSS is `√(Σ rᵢ²)`. CQC is `√(Σᵢ Σⱼ ρᵢⱼ rᵢ rⱼ)` with Der Kiureghian's correlation
-`ρ = 8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`, `β = ωⱼ / ωᵢ`. The values are
+`ρ = 8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`, `β = ωⱼ / ωᵢ`. (Wilson, Der
+Kiureghian and Bayo, Earthquake Eng. Struct. Dyn. 9 (1981) 187–194, Eq. (14), public on NRC
+ADAMS ML060870067; general form: U.S. NRC Regulatory Guide 1.92, Rev. 3, Eq. (4)). The values are
 irrational, so a certificate claims an interval. For CQC the checker brackets `√β` between
 rationals (squares compared exactly), rounds each `ρ` outward to `10⁻¹²`, and takes the upper
 bound of `ρ` where `rᵢ rⱼ ≥ 0` and the lower one elsewhere.

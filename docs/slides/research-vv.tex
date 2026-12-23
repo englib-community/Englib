@@ -311,7 +311,7 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 \begin{frame}{Cardiac simulation: the FDA test problems}
   \small The U.S. FDA publishes test problems with exact solutions for cardiac
   electrophysiology software (FDA/CDRH, \emph{Verification Test Problems Cardiac
-  Electrophysiology Modeling Software}, 2023). Monodomain, with
+  Electrophysiology Modeling Software}, 2023; Pathmanathan and Gray, 2014). Monodomain, with
   zero stimulus and zero flux on $[0,1]^d$:
   \[ \chi\Big(C_m \frac{\partial V}{\partial t} + I_{\mathrm{ion}}(u, V)\Big) - \nabla\cdot(\sigma\nabla V) = 0,
      \qquad \frac{\partial u}{\partial t} = f(u, V), \]
@@ -372,26 +372,27 @@ cert = relu_bounds_certificate(layers=layers, input_low=[0], input_high=[12],
 
 % ---------------------------------------------------------------------------------------------
 \begin{frame}[fragile]{Published cardiac grid studies, re-checked}
-  \small Published grid studies of the Chaste code on these problems, with each mesh halved.
-  Their values, as published, in \texttt{grid-convergence} certificates:
+  \small Pathmanathan and Gray (2014), the original paper of the FDA problems, report grid
+  studies of the Chaste code with each mesh halved. Their tables, as published, in
+  \texttt{grid-convergence} certificates:
 \begin{code}[colback=elgreen!6]
 \begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§cm«Problem M-1D (exact value 1):»
+§cm«Table III, problem M-1D (exact value 1):»
 §ok«OK»   observed order ≈ 1.950: observed and formal orders agree within 10%, factor of
      safety 1.25, Richardson estimate 0.999976; U = 0.003745     §cm«(true error 0.00302)»
-§cm«Conduction velocity, three finest meshes (formal order 1):»
+§cm«Table II, conduction velocity, three finest meshes (formal order 1):»
 §ok«OK»   observed order ≈ 1.474: orders disagree, factor of safety 3; U = 5.4e-5 cm/ms
 \end{Verbatim}
 \end{code}
 \begin{code}[colback=elred!6]
 \begin{Verbatim}[fontsize=\footnotesize, commandchars=§«»]
-§cm«Conduction velocity, three coarsest meshes:»
+§cm«Table II, three coarsest meshes:»
 §no«FAIL» solutions: oscillating convergence (R = (f₃ − f₂) / (f₂ − f₁) = -2.206724 ≤ 0): the
      observed order is undefined and the rule gci-v1 does not apply
 \end{Verbatim}
 \end{code}
-  \small The physiological problem is not in the asymptotic range on these meshes; the checker
-  turns that into a refusal or a larger factor of safety.
+  \small The paper itself warns that the physiological problem is not in the asymptotic range;
+  the checker turns that warning into a refusal or a larger factor of safety.
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------

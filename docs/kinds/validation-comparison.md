@@ -39,6 +39,12 @@ One set point says nothing about the rest of the domain of validation, nor about
 application outside it. The formulas are stated as Englib uses them;
 they were not transcribed from the text of ASME V&V 20-2009 and are not reviewed against it.
 
+Sources: the conservative aggregation is in P. J. Roache's public workshop slides (University
+of Notre Dame, 2011, slides 5–6); the factor `7` and the cases 1A and 2\* are from P. J.
+Roache, "Interpretation of validation results following ASME V&V20-2009", J. Verif. Valid.
+Uncert. Quantif. 2 (2017) 024501; the factor `7` is restated in the public paper of Eça,
+Dowding and Roache, VVS2020-13077 (Sandia report SAND2020-3788C, page 5).
+
 Schema: [`schemas/validation-comparison.schema.json`](../../schemas/validation-comparison.schema.json);
 authoritative definitions: `Englib/Core/Validation/Comparison.lean`,
 `Englib/Cert/Core/Validation.lean`.

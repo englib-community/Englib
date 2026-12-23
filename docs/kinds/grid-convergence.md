@@ -11,12 +11,15 @@ order is `p̂ = ln R / ln r`. The grid convergence index is
 
 `GCI = F_s / (r^p − 1) · |f₂ − f₁|`,
 
-with the rule `"gci-v1"`: if
-`|p̂ − p_f| / p_f ≤ 0.1` then `F_s = 1.25` and `p = p_f`, else `F_s = 3` and
-`p = min (max (0.5, p̂), p_f)`. With two meshes, `F_s = 3` and `p = p_f`. The checker decides
-every case with fractions (`r^p̂ = R` exactly; `√r` is squared out) and refuses oscillating
-results (`R ≤ 0`), for which the observed order is undefined. The report gives the Richardson
-estimate `f₁ + (f₁ − f₂) / (r^p − 1)` when it is a fraction.
+with the rule `"gci-v1"`: if `|p̂ − p_f| / p_f ≤ 0.1` then `F_s = 1.25` and `p = p_f`, else `F_s
+= 3` and `p = min (max (0.5, p̂), p_f)`. With two meshes, `F_s = 3` and `p = p_f`. The factors
+`1.25` and `3` and the agreement within 10 % follow C. J. Roy, AIAA paper 2010-126 (2010), Table
+1 (a work of the U.S. Government); the lower bound `0.5` on the order follows Oberkampf and Roy,
+*Verification and Validation in Scientific Computing* (2010), Table 8.1, restated in Lurie et
+al., Front. Med. Eng. (2025), Section 2.4 (open access). The checker decides every case with
+fractions (`r^p̂ = R` exactly; `√r` is squared out) and refuses oscillating results (`R ≤ 0`),
+for which the observed order is undefined. The report gives the Richardson estimate `f₁ + (f₁ −
+f₂) / (r^p − 1)` when it is a fraction.
 
 ```json
 { "kind": "grid-convergence", "rule": "gci-v1",

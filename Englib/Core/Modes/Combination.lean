@@ -24,7 +24,11 @@ of the sum of squares (SRSS) `√(Σ rᵢ²)`, or the complete quadratic combina
 ## Main definitions
 
 * `ModalCombination.rho`: the correlation of two modes with the same damping ratio `ζ` and the
-  ratio of frequencies `β`: `ρ = 8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`.
+  ratio of frequencies `β`: `ρ = 8 ζ² (1 + β) β^{3/2} / ((1 − β²)² + 4 ζ² β (1 + β)²)`
+  (E. L. Wilson, A. Der Kiureghian and E. P. Bayo, "A replacement for the SRSS method in
+  seismic analysis", Earthquake Engineering and Structural Dynamics 9 (1981) 187–194,
+  Eq. (14), public copy on NRC ADAMS ML060870067; the general form with unequal damping is
+  Eq. (4) of U.S. NRC Regulatory Guide 1.92, Rev. 3, 2012).
 * `ModalCombination.cqcSq`, `srssSq`: the squares of the combined values.
 * `ModalCombination.upperSum`: a bound of `cqcSq` from bounds of each `ρᵢⱼ`.
 

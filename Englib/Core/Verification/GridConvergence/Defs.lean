@@ -21,20 +21,20 @@ namespace Verification
 
 namespace GridConvergence
 
-/-- Factor of safety when the observed order agrees with the formal order: `1.25`
-(rule `"gci-v1"`). -/
+/-- Factor of safety when the observed order agrees with the formal order: `1.25` (rule
+`"gci-v1"`; Roy, AIAA paper 2010-126, Table 1). -/
 def fsAsymptotic : Rat := 5 / 4
 
-/-- Factor of safety otherwise, and with two meshes: `3`
-(rule `"gci-v1"`). -/
+/-- Factor of safety otherwise, and with two meshes: `3` (rule `"gci-v1"`; Roy, AIAA paper
+2010-126, Table 1). -/
 def fsOther : Rat := 3
 
-/-- Agreement of the observed and formal orders: relative difference at most `0.1`
-(rule `"gci-v1"`). -/
+/-- Agreement of the observed and formal orders: relative difference at most `0.1` (rule
+`"gci-v1"`; Roy, AIAA paper 2010-126, Table 1). -/
 def agreement : Rat := 1 / 10
 
-/-- Smallest order used in the GCI when the orders disagree: `0.5`
-(rule `"gci-v1"`). -/
+/-- Smallest order used in the GCI when the orders disagree: `0.5` (rule `"gci-v1"`;
+Oberkampf and Roy 2010, Table 8.1, where Roy's Table 1 has `0.1`). -/
 def minOrder : Rat := 1 / 2
 
 /-- Which line of the rule `"gci-v1"` applies, and which power `r ^ p` it uses, decided with

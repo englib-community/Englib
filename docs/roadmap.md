@@ -279,6 +279,54 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     compression, aliasing when a signal is sampled below twice its bandwidth, ground loops,
     thermal runaway of transistors, fatigue at notches, cavitation at pump inlets, integer
     overflow in counters and timers (partly `fixed-point-controller`).
+- **Piping systems and hydraulic circuits, checked as a whole.** Englib checks parts: a network
+  state (`pipe-network`), the head loss of a pipe (`pipe-loss`), a pump's flow, suction head
+  and motor (`pump`), heat lost by an insulated pipe (`pipe-insulation`), flow meters
+  (`venturi-flow`) and the flows of a P&ID (`flow-network-balance`). Next, one certificate for
+  a whole circuit (water, heating, cooling, process, fire protection), each item with its law,
+  version and source:
+  - pressure everywhere within the ratings of pipes, fittings and valves, and above the vapour
+    pressure with a margin, so that no point cavitates (pump inlets, valves, high points,
+    orifices);
+  - pressure drops along every path, and the pump at an operating point on its curve that
+    delivers the head and flow required, with the available suction head above the required
+    one (NPSH) at every operating point, including several pumps in parallel or series;
+  - water hammer: the surge from the fastest valve closure or a pump trip (the Joukowsky rise
+    for a closure faster than the pipe's reflection time, a slower closure otherwise) within
+    the ratings, and the closure time that keeps it there;
+  - expansion tanks and pressure relief: a tank that absorbs the thermal expansion of the
+    water between the filling and the highest temperature while keeping the pressure between
+    its limits; relief valves sized for the worst case;
+  - valves: control valves with authority and range for their flows, check valves where flow
+    must not reverse, isolation for maintenance;
+  - condensation and heat: surfaces of cold pipes above the dew point of the air or insulated
+    enough (with `pipe-insulation`), freezing of exposed pipes, condensate drainage of steam
+    lines, thermal expansion of pipes taken up by loops or joints;
+  - velocities within limits (noise and erosion above, deposits below), air vents at high
+    points, drainage at low points.
+- **Chimneys and flue systems, checked as a whole.** Englib checks the air for combustion
+  (`combustion-air`), the flame temperature (`flame-temperature`), the ground concentration of
+  a plume from a given effective height (`plume-ground`) and vortex shedding of slender
+  structures (`FluidThermal.Fluid.VortexShedding`). Next, one certificate for a chimney
+  and its appliance (domestic, boiler house, industrial stack), each item with its law,
+  version and source:
+  - draught: the stack effect `(ρ_air − ρ_flue) g H` from the temperatures of the flue gas and
+    of the outside air, at least the losses of the flue (friction, fittings, the cap) and the
+    draught the appliance needs, at the worst outside temperature and the lowest firing rate;
+  - the flue gas: its flow and density from the fuel, the excess air and the temperature (with
+    `combustion-air`), its cooling along the flue (with the insulation of the wall), and its
+    velocity within limits;
+  - condensation: the inner wall above the dew point of the flue gas (water, and the acid dew
+    point with sulphur), or a liner and drainage made for condensing appliances; no freezing
+    of condensate at the top;
+  - temperatures: the outer wall and nearby combustible materials below their limits in
+    normal use and in a chimney fire, with the clearances given;
+  - height and outlet: above the roof and nearby buildings so that the wind does not push the
+    gas back down, and high enough for the plume to disperse (with `plume-ground`);
+  - pressure: a flue under positive pressure tight to that pressure, no spillage into rooms;
+    enough air supplied to the room for the appliance and the draught;
+  - structure: tall stacks under wind (with vortex shedding and its dampers), earthquake and
+    their own weight; thermal expansion of liners.
 - **Generic propagation of errors and noise, applied by domain.** General tools in `Core`, each
   with a proved bound, then small kinds that apply them to a domain's usual chains:
   - error propagation: worst case over ranges (done: `robust`, `tolerance`), the usual

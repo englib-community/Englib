@@ -77,7 +77,7 @@ inference rounds, so leave a margin; other activation functions are not covered 
 
 The U.S. Food and Drug Administration publishes test problems with exact solutions for cardiac
 electrophysiology software (FDA/CDRH, *Verification Test Problems Cardiac Electrophysiology
-Modeling Software*, 2023). Englib proves in Lean that the
+Modeling Software*, 2023, after Pathmanathan and Gray, 2014). Englib proves in Lean that the
 published solutions satisfy the monodomain and bidomain equations, the cell model, the boundary
 and initial conditions, in any dimension (`Englib/Biomedical/CardiacTestProblems.lean`). The
 `cardiac-ep-convergence` checker then takes the transmembrane voltage computed by your solver on
@@ -109,10 +109,10 @@ Figure 4B); `paired-comparison` decides both exactly. In
 `examples/python/cardiac_map_validation.py` (synthetic measurements) a model with its fibres
 turned by 90 degrees keeps a correlation of 0.90 but has an RMS error of 30, and is refused.
 
-Published grid studies of these problems are checked in
-`examples/python/cardiac_published_studies.py`: on problem M-1D the grid convergence index covers
-the true error; for the conduction velocity of a physiological fibre the three coarsest meshes
-oscillate, and the checker refuses them.
+The grid studies published with these problems (Pathmanathan and Gray, 2014, Tables II and III)
+are checked in `examples/python/cardiac_published_studies.py`: on problem M-1D the grid
+convergence index covers the true error; for the conduction velocity of a physiological fibre the
+three coarsest meshes oscillate, and the checker refuses them.
 
 Without an exact solution, the N-version benchmark of Niederer et al. (Phil. Trans. R. Soc. A,
 2011) compares codes on one slab. `niederer-benchmark` checks that a code's set-up is the

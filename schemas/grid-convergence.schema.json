@@ -19,7 +19,7 @@
     },
     "rule": {
       "const": "gci-v1",
-      "description": "Englib's grid convergence index rule, version 1: factor of safety 1.25 when the observed order is within 10% of the formal order, 3 otherwise (see docs/kinds/grid-convergence.md)."
+      "description": "Englib's grid convergence index rule, version 1: factor of safety 1.25 when the observed order is within 10% of the formal order, 3 otherwise; the order bounded below by 0.5 (see docs/kinds/grid-convergence.md for the sources)."
     },
     "refinementRatio": {
       "$ref": "common.schema.json#/$defs/rat",

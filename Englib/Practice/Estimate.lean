@@ -30,7 +30,9 @@ A task is estimated with an optimistic value `a`, a most likely value `m` and a 
 
 ## Implementation notes
 
-The weights 1, 4, 1 (divided by 6) are the usual PERT weights. The
+The weights 1, 4, 1 (divided by 6) are the usual PERT weights (as in the open textbook of
+A. Blanchard, *Project Management Basics*, Kirkwood Community College, CC BY 4.0, Section 7.3,
+`(O + 4 T + P) / 6`). The
 mean of a sum is the sum of the means; the most likely values do not add up that way.
 
 ## Tags

@@ -23,10 +23,13 @@ public import Englib.Resources.Nuclear.Containment
 
 ## Implementation notes
 
-Carolinas Virginia Tube Reactor, tests 3, 4 and 5. Steam mass is the total flow, and
-pressure the peak above atmosphere. The air is taken at atmospheric pressure at the start
-(the bound is larger otherwise). The model ignores the steam that condenses on the walls,
-so it overestimates. The building is about ten times smaller than that of a large
+Carolinas Virginia Tube Reactor, tests 3, 4 and 5 (R. C. Schmitt, G. E. Bingham and J. A.
+Norberg, "Simulated design basis accident tests of the Carolinas Virginia Tube Reactor
+containment, final report", Idaho Nuclear Corporation, report IN-1403, December 1970, public on
+OSTI: steam in Table I, peak pressures in the results, free volume in Table V). Steam mass is
+the total flow, and pressure the peak above atmosphere. The air is taken at atmospheric pressure
+at the start (the bound is larger otherwise). The model ignores the steam that condenses on the
+walls, so it overestimates. The building is about ten times smaller than that of a large
 reactor, so large reactors are outside the range: they need tests of their own size.
 
 ## Tags
@@ -62,10 +65,11 @@ def paPerPsi : ℚ := kgPerLb * (980665 / 100000) / (254 / 10000) ^ 2
 (0.018015 kg/mol). -/
 def steamGasConstant : ℚ := (831446261815324 / 100000000000000) / (18015 / 1000000)
 
-/-- Free volume of the building, m³ (226 920 ft³). -/
+/-- Free volume of the building, m³ (226 920 ft³; IN-1403, Table V). -/
 def cvtrVolume : ℚ := 226920 * m3PerFt3
 
-/-- Steam (lb) and measured peak above atmosphere (psi) of tests 3, 4 and 5. -/
+/-- Steam (lb) and measured peak above atmosphere (psi) of tests 3, 4 and 5 (IN-1403, Table I
+and the results). -/
 def cvtrTests : List (ℚ × ℚ) := [(16525, 179 / 10), (17341, 185 / 10), (16376, 184 / 10)]
 
 /-- Building with air at pressure `p` (Pa) and temperature `T₀` (K). -/

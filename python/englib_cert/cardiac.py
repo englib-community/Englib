@@ -1,7 +1,7 @@
 """Producers of cardiac electrophysiology certificates: convergence of a solver on the FDA test
 problems with exact solutions (``cardiac-ep-convergence``, and ``cardiac-bath-convergence`` for
 the bidomain-with-bath problems; FDA/CDRH, *Verification Test Problems Cardiac
-Electrophysiology Modeling Software*, 2023).
+Electrophysiology Modeling Software*, 2023, after Pathmanathan and Gray 2014).
 
 The exact transmembrane voltage of the monodomain and bidomain problems is
 ``V(t, x) = sqrt(1 + t) * prod_j cos((j + 1) * pi * x_j)`` on ``[0, 1]^d``; ``fda_exact_v``

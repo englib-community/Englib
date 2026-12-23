@@ -27,6 +27,15 @@ Two aggregations of `U_val` (independent errors):
 Interpretation: if `|E| ≥ 7 U_val` (case 1A, with a provisional factor `7`), `E` estimates the
 model error; in every case, `|δ_model| ≤ U_val + |E|` (case 2*).
 
+Sources: the conservative aggregation, recommended for high-consequence applications, is in
+P. J. Roache's public workshop slides (University of Notre Dame, 2011, slides 5–6); the factor
+`7` and the cases 1A and 2* are from P. J. Roache, "Interpretation of validation results
+following ASME V&V20-2009", J. Verif. Valid. Uncert. Quantif. 2 (2017) 024501, Eqs. (3)–(9).
+The public conference paper of L. Eça, K. Dowding and P. J. Roache, "On the interpretation and
+scope of the V&V 20 standard for verification and validation in computational fluid dynamics
+and heat transfer", VVS2020-13077 (Sandia report SAND2020-3788C, OSTI), page 5,
+restates that a factor `10` is unnecessarily conservative and that `7` is proposed.
+
 ## Main definitions
 
 * `Comparison.Aggregation`, `Comparison.uVal`: the two aggregations.

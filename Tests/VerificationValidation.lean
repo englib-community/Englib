@@ -43,8 +43,8 @@ GCI = 3 |f₂ − f₁| / (R − 1) = 3 × 1 / 1 = 3. -/
 #guard decide (TwoCheck 2 2 10 11 1)
 #guard !decide (TwoCheck 2 2 10 11 (99 / 100))
 
-/- A published grid study of the FDA problem M-1D (exact value 1): q = 0.95326, 0.98799,
-0.99698 on h = 0.1, 0.05, 0.025. R = 0.03473 / 0.00899, observed order ≈ 1.95 (published: 1.951),
+/- Pathmanathan and Gray (2014), Table III, problem M-1D (exact value 1): q = 0.95326, 0.98799,
+0.99698 on h = 0.1, 0.05, 0.025. R = 0.03473 / 0.00899, observed order ≈ 1.95 (paper: 1.951),
 within 10 % of 2: F_s = 1.25, GCI = 1.25 × 0.00899 / 3 ≈ 0.0037458, above the true error
 0.00302. -/
 #guard caseOf 2 2 (ratio (99698 / 100000 : ℚ) (98799 / 100000) (95326 / 100000)) = .agree
@@ -52,9 +52,9 @@ within 10 % of 2: F_s = 1.25, GCI = 1.25 × 0.00899 / 3 ≈ 0.0037458, above the
 #guard !decide (Check 2 2 (99698 / 100000) (98799 / 100000) (95326 / 100000) (3745 / 1000000))
 #guard (1 - 99698 / 100000 : ℚ) ≤ 3745 / 1000000
 
-/- A published grid study of conduction velocity: on the three coarsest meshes 0.073638,
-0.079808, 0.077012 oscillate (refused); on the three finest, 0.074505, 0.074455, 0.074437,
-R = 25/9 and, with formal order 1, F_s = 3, p = 1: GCI = 3 × 0.000018 = 0.000054. -/
+/- Table II, conduction velocity: on the three coarsest meshes 0.073638, 0.079808, 0.077012
+oscillate (refused); on the three finest, 0.074505, 0.074455, 0.074437, R = 25/9 and, with
+formal order 1, F_s = 3, p = 1: GCI = 3 × 0.000018 = 0.000054. -/
 #guard !decide (Check 2 1 (77012 / 1000000) (79808 / 1000000) (73638 / 1000000) 1)
 #guard ratio (74437 / 1000000 : ℚ) (74455 / 1000000) (74505 / 1000000) = 25 / 9
 #guard caseOf 2 1 (25 / 9) = .formal
