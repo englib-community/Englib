@@ -170,6 +170,7 @@ kind                                   producers
 ``ev-range``                           ``ev_range_certificate``
 ``evacuation``                         ``evacuation_certificate``
 ``expected-loss``                      ``expected_loss_certificate``
+``explicit-step``                      ``explicit_step_certificate``
 ``failure-probability-bound``          ``failure_probability_bound_certificate``
 ``failure-rate-bound``                 ``failure_rate_bound_certificate``
 ``failure-tolerance``                  ``failure_tolerance_certificate``
@@ -992,6 +993,11 @@ from .error_accumulation import (  # noqa: F401
 from .evacuation import (  # noqa: F401
     evacuation,
     evacuation_certificate,
+)
+from .explicit_step import (  # noqa: F401
+    explicit_step_certificate,
+    row_bound_step,
+    upper_triplets,
 )
 from .factory_checks import (  # noqa: F401
     box_stack_certificate,

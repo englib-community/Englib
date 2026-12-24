@@ -268,6 +268,8 @@
 | `Cert.Core.DesignCode` | [`"design-code"`](../kinds/design-code.md) |
 | `Cert.Core.Dynamics.Controllability.Meaning` | Controllability certificates: what they prove |
 | `Cert.Core.Dynamics.Controllability` | [`"controllability"`](../kinds/controllability.md) |
+| `Cert.Core.Dynamics.ExplicitStep.Meaning` | What a verified `explicit-step` certificate means |
+| `Cert.Core.Dynamics.ExplicitStep` | [`"explicit-step"`](../kinds/explicit-step.md) |
 | `Cert.Core.Dynamics.Lyapunov.DwellTime.Meaning` | Dwell-time certificates: what a verified one means |
 | `Cert.Core.Dynamics.Lyapunov.DwellTime` | [`"dlti-dwell-time"`](../kinds/dlti-dwell-time.md) |
 | `Cert.Core.Dynamics.Lyapunov.Meaning` | Lyapunov certificates: what they mean |

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/explicit-step.schema.json",
+  "title": "Englib explicit-step certificate",
+  "description": "Structural shape only; see docs/kinds/explicit-step.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "step",
+    "mass",
+    "stiffness"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "explicit-step"
+    },
+    "step": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "The time step (positive)."
+    },
+    "mass": {
+      "$ref": "common.schema.json#/$defs/vector",
+      "description": "The lumped mass of each unknown (positive)."
+    },
+    "stiffness": {
+      "type": "object",
+      "required": [
+        "rows",
+        "cols",
+        "values"
+      ],
+      "additionalProperties": false,
+      "description": "The upper triangle of the symmetric stiffness matrix: entry k is at (rows[k], cols[k]) with rows[k] <= cols[k], and stands for both K[i][j] and K[j][i].",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "cols": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "values": {
+          "$ref": "common.schema.json#/$defs/vector"
+        }
+      }
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

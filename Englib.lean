@@ -379,6 +379,8 @@ public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.DesignCode.Meaning
 public import Englib.Cert.Core.Dynamics.Controllability
 public import Englib.Cert.Core.Dynamics.Controllability.Meaning
+public import Englib.Cert.Core.Dynamics.ExplicitStep
+public import Englib.Cert.Core.Dynamics.ExplicitStep.Meaning
 public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime.Meaning
@@ -1149,6 +1151,8 @@ public import Englib.Core.Country
 public import Englib.Core.Country.Defs
 public import Englib.Core.Credibility
 public import Englib.Core.Credibility.Defs
+public import Englib.Core.Dynamics.CentralDifference
+public import Englib.Core.Dynamics.CentralDifference.Defs
 public import Englib.Core.Dynamics.Controllability
 public import Englib.Core.Dynamics.Lyapunov.Continuous
 public import Englib.Core.Dynamics.Lyapunov.Continuous.Defs

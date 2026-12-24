@@ -137,6 +137,7 @@ public import Englib.Cert.Core.Accumulation
 public import Englib.Cert.Core.Credibility
 public import Englib.Cert.Core.DesignCode
 public import Englib.Cert.Core.Dynamics.Controllability
+public import Englib.Cert.Core.Dynamics.ExplicitStep
 public import Englib.Cert.Core.Dynamics.Lyapunov
 public import Englib.Cert.Core.Dynamics.Lyapunov.DwellTime
 public import Englib.Cert.Core.Dynamics.Lyapunov.SOS
@@ -578,6 +579,7 @@ def allKinds : List KindEntry := List.flatten [
   Englib.Cert.Kinds.CoreCredibility.kinds,
   Englib.Cert.Kinds.CoreDesignCode.kinds,
   Englib.Cert.Kinds.CoreDynamicsControllability.kinds,
+  Englib.Cert.Kinds.CoreDynamicsExplicitStep.kinds,
   Englib.Cert.Kinds.CoreDynamicsLyapunovDwellTime.kinds,
   Englib.Cert.Kinds.CoreDynamicsLyapunovSOS.kinds,
   Englib.Cert.Kinds.CoreDynamicsLyapunovSOSDiscrete.kinds,

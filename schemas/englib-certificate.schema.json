@@ -170,6 +170,7 @@
         "ev-range",
         "evacuation",
         "expected-loss",
+        "explicit-step",
         "failure-probability-bound",
         "failure-rate-bound",
         "failure-tolerance",
@@ -2899,6 +2900,21 @@
       },
       "then": {
         "$ref": "expected-loss.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "explicit-step"
+          }
+        }
+      },
+      "then": {
+        "$ref": "explicit-step.schema.json"
       }
     },
     {
