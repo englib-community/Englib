@@ -1,0 +1,74 @@
+# Network graphs (convolutions, residual connections, pooling): output bounds over a box
+
+| `kind` | Claim |
+|---|---|
+| `"net-graph-bounds"` | every input in a box gives outputs of a network graph within the claimed bounds |
+
+`relu-bounds` takes a chain of dense layers with ReLU between them. Networks in use have more
+in them: convolutions, batch normalisations, residual connections, max pooling and leaky ReLUs.
+This kind takes a network as a list of operations, each reading earlier nodes.
+
+```json
+{ "kind": "net-graph-bounds",
+  "nodes": [ { "op": "conv2d", "channels": 1, "height": 6, "width": 6,
+               "kernel": [[[["1/4", ...], ...]], ...], "bias": [...], "padding": [1, 1] },
+             { "op": "scale", "channels": 2, "scale": ["5/4", "3/4"], "shift": [...] },
+             { "op": "relu" },
+             { "op": "conv2d", "channels": 2, ... },
+             { "op": "add", "inputs": [3, 4] },
+             { "op": "relu" },
+             { "op": "maxpool2d", "channels": 2, "height": 6, "width": 6, "size": [2, 2] },
+             { "op": "dense", "weights": [[...], ...], "bias": [0, 0] },
+             { "op": "dense", "weights": [[1, -1]], "bias": [0] } ],
+  "inputLow": [...], "inputHigh": [...], "outputLow": [0], "outputHigh": ["..."] }
+```
+
+**Nodes.** Node 0 is the input. Node `k + 1` is the output of `nodes[k]`, which reads node
+`input` (by default the node just before it). The output of the network is the last node.
+
+| `op` | Fields | Output |
+|---|---|---|
+| `dense` | `weights`, `bias` | `W x + b` |
+| `sparse` | `rows` of `[index, weight]`, `bias` | the same, with sparse rows |
+| `conv2d` | `channels`, `height`, `width`, `kernel[o][c][i][j]`, `bias[o]`, `stride`, `padding` | a 2-D convolution (cross-correlation, as in deep-learning libraries), zero padding |
+| `scale` | `channels`, `scale`, `shift` | `scale_c x + shift_c` in each channel: a batch normalisation at inference |
+| `relu` | | `max(0, x)` |
+| `leakyRelu` | `slope` (at least 0) | `x`, or `slope · x` below 0 |
+| `add` | `inputs`: two nodes of the same size | their sum: a residual connection |
+| `maxpool2d` | `channels`, `height`, `width`, `size`, `stride` (default `size`) | the maximum over each window, no padding |
+
+Images are stored channel first, then rows, then columns (entry `(c · height + y) · width + x`).
+A property of the outputs is one more `dense` node, such as a margin `y₀ − y₁` between two
+class scores. Its bounds are the property's: a margin above 0 over a box around an image shows
+that no image in the box changes the class.
+
+**What the checker computes.** It expands `dense`, `sparse`, `conv2d` and `scale` into sparse
+affine maps and `maxpool2d` into groups of indices (`Cert.conv2dRows`, `Cert.pool2dGroups`,
+`Cert.scaleRows`). Then it propagates boxes through the graph (interval bound propagation), on
+each cell of an optional split of the input box (`splits`). An affine map is bounded by the sign
+of each weight; the other operations are monotone in each input.
+
+The work grows linearly with the number of weights and cells: a convolution costs its kernel
+size per output, not a dense matrix.
+
+**What it proves**:
+- `Cert.VerifiedGraphNet.mem`: **every input in the box gives outputs within the claimed
+  bounds**, for the expanded graph in exact arithmetic.
+
+The proofs are in `Englib/Core/NeuralNet/Graph.lean` and
+`Englib/Cert/Core/NeuralNetGraph/Meaning.lean`. With `training`, the box must lie within the
+range of the training inputs.
+
+**What it does not prove**:
+- rounding: the network is run in exact arithmetic. `relu-float-bounds` and
+  `quantized-net-bounds` cover rounding for dense networks;
+- that the expansions are those of a given framework. They follow the formulas above, which
+  are the usual ones; compare the conventions (channel order, padding, cross-correlation) with
+  the framework the network comes from.
+
+Interval propagation through many layers widens the bounds. A refused claim may be true but not
+shown by this method; a finer split tightens the bounds.
+
+**Producer.** `graph_bounds`, `graph_eval` and `net_graph_bounds_certificate` in
+`python/englib_cert/neural_net.py`. Example: `examples/python/residual_cnn.py`. Schema:
+[`schemas/net-graph-bounds.schema.json`](../../schemas/net-graph-bounds.schema.json).

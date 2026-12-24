@@ -282,6 +282,7 @@ kind                                   producers
 ``motion-profile``                     ``motion_profile_certificate``
 ``muscle-force``                       ``muscle_force_certificate``
 ``nasa-credibility``                   ``nasa_credibility_certificate``
+``net-graph-bounds``                   ``net_graph_bounds_certificate``
 ``niederer-benchmark``                 ``niederer_benchmark_certificate``
 ``noise-dose``                         ``noise_dose_certificate``
 ``nuclear-steel``                      ``nuclear_steel_certificate``
@@ -1250,6 +1251,9 @@ from .network_checks import (  # noqa: F401
 )
 from .neural_net import (  # noqa: F401
     QUANT_ROUNDINGS,
+    graph_bounds,
+    graph_eval,
+    net_graph_bounds_certificate,
     quantize_layer,
     quantized_bounds,
     quantized_eval,

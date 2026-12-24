@@ -282,6 +282,7 @@
         "motion-profile",
         "muscle-force",
         "nasa-credibility",
+        "net-graph-bounds",
         "niederer-benchmark",
         "noise-dose",
         "nuclear-steel",
@@ -4576,6 +4577,21 @@
       },
       "then": {
         "$ref": "nasa-credibility.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "net-graph-bounds"
+          }
+        }
+      },
+      "then": {
+        "$ref": "net-graph-bounds.schema.json"
       }
     },
     {

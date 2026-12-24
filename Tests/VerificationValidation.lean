@@ -210,6 +210,24 @@ def qOne : List NeuralNet.QLayer := [⟨[[2]], [1], 0, [1 / 4], 0, -128, 127⟩]
 #guard !decide (Cert.QuantNetCheck .tiesAway (2 ^ 31 - 1) qOne [0] [10] [1] [1] [5])
 #guard !decide (Cert.QuantNetCheck .tiesAway (2 ^ 4 - 1) qOne [0] [10] [1] [-128] [127])
 #guard NeuralNet.qEval .tiesAway qOne [10] = [5]
+/- `net-graph-bounds`: a 3 × 3 image convolved with the 2 × 2 kernel [[1, 2], [3, 4]], no
+padding, gives four outputs; the first reads pixels 0, 1, 3, 4. With padding 1, the corner
+output reads only pixel 0 (weight 4). A 2 × 2 max pooling of a 4 × 4 image has 4 windows, the
+first {0, 1, 4, 5}. -/
+#guard (Cert.conv2dRows #[#[#[#[1, 2], #[3, 4]]]] 1 3 3 1 1 0 0).size = 4
+#guard (Cert.conv2dRows #[#[#[#[1, 2], #[3, 4]]]] 1 3 3 1 1 0 0)[0]! =
+  #[(0, 1), (1, 2), (3, 3), (4, 4)]
+#guard (Cert.conv2dRows #[#[#[#[1, 2], #[3, 4]]]] 1 3 3 1 1 1 1)[0]! = #[(0, 4)]
+#guard Cert.pool2dGroups 1 4 4 2 2 2 2 = #[#[0, 1, 4, 5], #[2, 3, 6, 7], #[8, 9, 12, 13],
+  #[10, 11, 14, 15]]
+/- A residual block on x ∈ [−1, 1]: y = relu(x) + x lies in [−1, 2], and leaky ReLU of slope
+1/10 then max over the pair gives [−1/10, 2]. -/
+def resid : List NeuralNet.GOp := [.relu 0, .add 1 0]
+#guard decide (Cert.GraphNetCheck resid [-1] [1] [1] [-1] [2])
+#guard !decide (Cert.GraphNetCheck resid [-1] [1] [1] [0] [2])
+#guard decide (Cert.GraphNetCheck (resid ++ [.leaky 2 (1 / 10), .maxpool 3 #[#[0]]]) [-1] [1] [1]
+  [-1 / 10] [2])
+#guard !decide (Cert.GraphNetCheck [.leaky 0 (-1)] [-1] [1] [1] [-10] [10])
 
 /- Cardiac: the bounds of cos (π c) contain the known values cos 0 = 1, cos π = −1,
 cos (π / 2) = 0, cos (π / 3) = 1/2. -/

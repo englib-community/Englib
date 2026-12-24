@@ -35,6 +35,9 @@ __all__ = [
     "quantized_bounds",
     "quantized_eval",
     "quantized_net_bounds_certificate",
+    "graph_bounds",
+    "graph_eval",
+    "net_graph_bounds_certificate",
 ]
 
 Layers = Sequence[tuple[Sequence[Sequence], Sequence]]
@@ -398,6 +401,190 @@ def quantized_net_bounds_certificate(*, layers: Sequence[dict], input_low: Seque
         cert["splits"] = list(splits)
     cert["outputLow"] = [fraction_text(_exact(a)) for a in output_low]
     cert["outputHigh"] = [fraction_text(_exact(a)) for a in output_high]
+    if name is not None:
+        cert["name"] = name
+    return cert
+
+
+# ---------------------------------------------------------------------------------------------
+# net-graph-bounds: convolutions, batch norms, residual connections, max pooling
+# ---------------------------------------------------------------------------------------------
+
+def _pair(v, d):
+    return tuple(v) if v is not None else d
+
+
+def _expand(nodes: Sequence[dict], n: int) -> list[tuple]:
+    """The operations of ``Cert.readOp``: ``("affine", src, rows, bias)``, ``("relu", src)``,
+    ``("leaky", src, a)``, ``("add", a, b)`` or ``("max", src, groups)``."""
+    sizes, ops = [n], []
+    for k, o in enumerate(nodes):
+        src = o.get("input", k)
+        m = sizes[src]
+        op = o["op"]
+        if op == "dense":
+            rows = [[(j, Fraction(w)) for j, w in enumerate(row) if Fraction(w) != 0]
+                    for row in o["weights"]]
+            ops.append(("affine", src, rows, [Fraction(b) for b in o["bias"]]))
+            size = len(rows)
+        elif op == "sparse":
+            rows = [[(j, Fraction(w)) for j, w in row] for row in o["rows"]]
+            ops.append(("affine", src, rows, [Fraction(b) for b in o["bias"]]))
+            size = len(rows)
+        elif op == "conv2d":
+            C, H, W = o["channels"], o["height"], o["width"]
+            K = o["kernel"]
+            kh, kw = len(K[0][0]), len(K[0][0][0])
+            sh, sw = _pair(o.get("stride"), (1, 1))
+            ph, pw = _pair(o.get("padding"), (0, 0))
+            oh, ow = (H + 2 * ph - kh) // sh + 1, (W + 2 * pw - kw) // sw + 1
+            rows, bias = [], []
+            for a, ko in enumerate(K):
+                for y in range(oh):
+                    for x in range(ow):
+                        row = []
+                        for c in range(C):
+                            for i in range(kh):
+                                for j in range(kw):
+                                    w = Fraction(ko[c][i][j])
+                                    iy, ix = y * sh + i, x * sw + j
+                                    if w != 0 and ph <= iy < H + ph and pw <= ix < W + pw:
+                                        row.append(((c * H + iy - ph) * W + ix - pw, w))
+                        rows.append(row)
+                        bias.append(Fraction(o["bias"][a]))
+            ops.append(("affine", src, rows, bias))
+            size = len(rows)
+        elif op == "scale":
+            C = o["channels"]
+            per = m // C
+            ops.append(("affine", src, [[(k2, Fraction(o["scale"][k2 // per]))] for k2 in range(m)],
+                        [Fraction(o["shift"][k2 // per]) for k2 in range(m)]))
+            size = m
+        elif op == "relu":
+            ops.append(("relu", src))
+            size = m
+        elif op == "leakyRelu":
+            ops.append(("leaky", src, Fraction(o["slope"])))
+            size = m
+        elif op == "add":
+            a, b = o["inputs"]
+            ops.append(("add", a, b))
+            size = sizes[a]
+        elif op == "maxpool2d":
+            C, H, W = o["channels"], o["height"], o["width"]
+            kh, kw = o["size"]
+            sh, sw = _pair(o.get("stride"), (kh, kw))
+            oh, ow = (H - kh) // sh + 1, (W - kw) // sw + 1
+            groups = [[(c * H + y * sh + i) * W + x * sw + j for i in range(kh) for j in range(kw)]
+                      for c in range(C) for y in range(oh) for x in range(ow)]
+            ops.append(("max", src, groups))
+            size = len(groups)
+        else:
+            raise ValueError(f"nodes[{k}].op: unknown operation {op!r}")
+        sizes.append(size)
+    return ops
+
+
+def _leaky(a, x):
+    return x if x >= 0 else a * x
+
+
+def _graph_run(ops, first, step):
+    vals = [first]
+    for op in ops:
+        vals.append(step(vals, op))
+    return vals[-1]
+
+
+def graph_eval(nodes: Sequence[dict], x: Sequence) -> list[Fraction]:
+    """The output of a network graph (nodes as in a ``net-graph-bounds`` certificate) for the
+    input ``x``, in exact arithmetic, as ``NeuralNet.gEval``."""
+    def step(vals, op):
+        kind, src = op[0], op[1]
+        v = vals[src]
+        if kind == "affine":
+            return [b + sum((w * v[j] for j, w in row), Fraction(0))
+                    for row, b in zip(op[2], op[3])]
+        if kind == "relu":
+            return [max(Fraction(0), a) for a in v]
+        if kind == "leaky":
+            return [_leaky(op[2], a) for a in v]
+        if kind == "add":
+            return [p + q for p, q in zip(vals[op[1]], vals[op[2]])]
+        return [max(v[j] for j in g) for g in op[2]]
+    return _graph_run(_expand(nodes, len(x)), [_exact(a) for a in x], step)
+
+
+def _graph_box(ops, lo, hi):
+    def step(vals, op):
+        kind, src = op[0], op[1]
+        l, u = vals[src]
+        if kind == "affine":
+            return ([b + sum((w * (l[j] if w >= 0 else u[j]) for j, w in row), Fraction(0))
+                     for row, b in zip(op[2], op[3])],
+                    [b + sum((w * (u[j] if w >= 0 else l[j]) for j, w in row), Fraction(0))
+                     for row, b in zip(op[2], op[3])])
+        if kind == "relu":
+            return [max(Fraction(0), a) for a in l], [max(Fraction(0), a) for a in u]
+        if kind == "leaky":
+            return [_leaky(op[2], a) for a in l], [_leaky(op[2], a) for a in u]
+        if kind == "add":
+            (la, ua), (lb, ub) = vals[op[1]], vals[op[2]]
+            return [p + q for p, q in zip(la, lb)], [p + q for p, q in zip(ua, ub)]
+        return [max(l[j] for j in g) for g in op[2]], [max(u[j] for j in g) for g in op[2]]
+    return _graph_run(ops, (lo, hi), step)
+
+
+def graph_bounds(nodes: Sequence[dict], input_low: Sequence, input_high: Sequence,
+                 splits: Sequence[int] | None = None) -> tuple[list[Fraction], list[Fraction]]:
+    """The bounds the ``net-graph-bounds`` checker computes: interval propagation through the
+    graph on each cell of the split input box, the least lower and greatest upper bound."""
+    lo = [_exact(a) for a in input_low]
+    hi = [_exact(a) for a in input_high]
+    ops = _expand(nodes, len(lo))
+    ks = list(splits) if splits is not None else [1] * len(lo)
+    out_lo: list[Fraction] | None = None
+    out_hi: list[Fraction] = []
+    for cl, cu in _cells(lo, hi, ks):
+        a, b = _graph_box(ops, cl, cu)
+        if out_lo is None:
+            out_lo, out_hi = a, b
+        else:
+            out_lo = [min(p, q) for p, q in zip(out_lo, a)]
+            out_hi = [max(p, q) for p, q in zip(out_hi, b)]
+    assert out_lo is not None
+    return out_lo, out_hi
+
+
+def _lit(v):
+    if isinstance(v, (list, tuple)):
+        return [_lit(a) for a in v]
+    if isinstance(v, (int, str)) and not isinstance(v, bool):
+        return v
+    return fraction_text(_exact(v))
+
+
+def net_graph_bounds_certificate(*, nodes: Sequence[dict], input_low: Sequence,
+                                 input_high: Sequence, splits: Sequence[int] | None = None,
+                                 output_low: Sequence | None = None,
+                                 output_high: Sequence | None = None,
+                                 training: Sequence[Sequence] | None = None,
+                                 name: str | None = None) -> dict:
+    """A ``net-graph-bounds`` certificate: bounds on the outputs of a network graph over a box
+    of inputs. Without claimed bounds, those of ``graph_bounds`` are claimed."""
+    if output_low is None or output_high is None:
+        a, b = graph_bounds(nodes, input_low, input_high, splits)
+        output_low = a if output_low is None else output_low
+        output_high = b if output_high is None else output_high
+    cert: dict = {"kind": "net-graph-bounds",
+                  "nodes": [{k: _lit(v) for k, v in o.items()} for o in nodes],
+                  "inputLow": _lit(list(input_low)), "inputHigh": _lit(list(input_high))}
+    if splits is not None:
+        cert["splits"] = list(splits)
+    cert["outputLow"] = _lit(list(output_low))
+    cert["outputHigh"] = _lit(list(output_high))
+    if training is not None:
+        cert["training"] = _lit([list(t) for t in training])
     if name is not None:
         cert["name"] = name
     return cert

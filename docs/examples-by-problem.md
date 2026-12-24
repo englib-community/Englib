@@ -443,6 +443,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How wrong can a finite element solution be? [`plate_error_heat.py`](../examples/python/plate_error_heat.py)
 - Do the outputs of an int8 neural network stay within bounds for every input? [`quantized_net.py`](../examples/python/quantized_net.py)
 - Does the output of a neural network meet a linear property for every input of a box? [`relu_proof.py`](../examples/python/relu_proof.py)
+- Can a small change of an image change the class a network gives it? [`residual_cnn.py`](../examples/python/residual_cnn.py)
 - Does the temperature of a heated plate stay below its limit everywhere? [`sparse_system_plate.py`](../examples/python/sparse_system_plate.py)
 - Do the outputs of a neural network stay within bounds for every input in a range? [`surrogate_bounds.py`](../examples/python/surrogate_bounds.py)
 - Do the outputs of a neural network stay within bounds for every input in a range? [`surrogate_float.py`](../examples/python/surrogate_float.py)
