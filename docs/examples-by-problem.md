@@ -439,6 +439,7 @@ Topics: [Start here](#start-here) · [Beams, columns, frames and trusses](#beams
 - How much error can a loop, a recursion or a time-stepping scheme accumulate? [`error_accumulation.py`](../examples/python/error_accumulation.py)
 - How far can a sum, dot product, polynomial, linear solve, loop or formula computed in [`float_error_bound.py`](../examples/python/float_error_bound.py)
 - Is a floating-point answer close enough to the exact one? [`linear_system.py`](../examples/python/linear_system.py)
+- Is any element of my mesh inverted or badly shaped? [`mesh_quality.py`](../examples/python/mesh_quality.py)
 - Does a code reach its formal order, and how large is the numerical error of a result? [`mesh_study.py`](../examples/python/mesh_study.py)
 - Does a neural surrogate respect the trends its physics demands? [`monotone_surrogate.py`](../examples/python/monotone_surrogate.py)
 - Can I check a network exported to ONNX without trusting the exporter? [`onnx_import.py`](../examples/python/onnx_import.py)

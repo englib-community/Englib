@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://englib-community.github.io/Englib/schemas/mesh-quality.schema.json",
+  "title": "Englib mesh-quality certificate",
+  "description": "Structural shape only; see docs/kinds/mesh-quality.md.",
+  "type": "object",
+  "required": [
+    "kind",
+    "shape",
+    "nodes",
+    "elements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "mesh-quality"
+    },
+    "shape": {
+      "enum": [
+        "triangle",
+        "quadrilateral",
+        "tetrahedron"
+      ],
+      "description": "Triangles and quadrilaterals: corners counterclockwise, points [x, y]. Tetrahedra: corners 0, 1, 2 counterclockwise seen from corner 3, points [x, y, z]."
+    },
+    "nodes": {
+      "$ref": "common.schema.json#/$defs/matrix",
+      "description": "The points: [x, y] or [x, y, z]."
+    },
+    "elements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minItems": 3,
+        "maxItems": 4
+      },
+      "description": "The corners of each element, as indices into nodes."
+    },
+    "minAngle": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Claimed smallest angle, in degrees, strictly between 0 and 180 (dihedral angles for tetrahedra)."
+    },
+    "maxAngle": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Claimed largest angle, in degrees, strictly between 0 and 180."
+    },
+    "maxEdge": {
+      "$ref": "common.schema.json#/$defs/rat",
+      "description": "Claimed longest edge (positive)."
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

@@ -272,6 +272,7 @@ kind                                   producers
 ``mealy-equivalence``                  ``mealy_equivalence_certificate``
 ``measurement-uncertainty``            ``measurement_uncertainty_certificate``
 ``mercator-scale``                     ``mercator_scale_certificate``
+``mesh-quality``                       ``mesh_quality_certificate``
 ``microchannel-flow``                  ``microchannel_flow_certificate``
 ``mix-ups``                            ``mix_ups_certificate``
 ``modal-combination``                  ``modal_combination_certificate``
@@ -1211,6 +1212,10 @@ from .mechanical import (  # noqa: F401
     tools_certificate,
     vessel_certificate,
     vibration_decay_certificate,
+)
+from .mesh_quality import (  # noqa: F401
+    mesh_measures,
+    mesh_quality_certificate,
 )
 from .metal_checks import (  # noqa: F401
     dry_slope_certificate,

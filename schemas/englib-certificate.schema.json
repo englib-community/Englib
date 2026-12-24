@@ -272,6 +272,7 @@
         "mealy-equivalence",
         "measurement-uncertainty",
         "mercator-scale",
+        "mesh-quality",
         "microchannel-flow",
         "mix-ups",
         "modal-combination",
@@ -4428,6 +4429,21 @@
       },
       "then": {
         "$ref": "mercator-scale.schema.json"
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "mesh-quality"
+          }
+        }
+      },
+      "then": {
+        "$ref": "mesh-quality.schema.json"
       }
     },
     {

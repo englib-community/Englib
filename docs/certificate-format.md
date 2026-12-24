@@ -18,7 +18,7 @@ schema's.
 
 <!-- kinds:begin -->
 
-The 444 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
+The 445 kinds, by the field of the module that checks them. Each page gives the fields of the certificate, what the checker proves, and its error messages.
 
 ### Shared foundations
 
@@ -62,6 +62,7 @@ The 444 kinds, by the field of the module that checks them. Each page gives the 
 | `"lp-optimal"` | a plan is the cheapest within a gap, among all plans that meet the constraints | [Optimal plan certificates](kinds/lp-optimal.md) |
 | `"mealy-equivalence"` | two Mealy machines give the same outputs on every sequence of inputs (`equivalent`), or the right one does on every sequence the left one allows (`conforms`) | [Mealy machines: equivalent, or conforming](kinds/mealy-equivalence.md) |
 | `"measurement-uncertainty"` | the combined standard uncertainty of a measurement result is at most the one claimed, from the standard uncertainties of its inputs | [Measurement uncertainty certificates](kinds/measurement-uncertainty.md) |
+| `"mesh-quality"` | no element of a mesh is inverted, and its angles and edges are within the claimed bounds | [Mesh quality certificates](kinds/mesh-quality.md) |
 | `"modal-combination"` | the SRSS or CQC combination of modal peaks lies between claimed bounds (each correlation bracketed exactly) | [Modal combination certificates](kinds/modal-combination.md) |
 | `"mode-frequencies"` | each natural frequency, by its number, lies in a given range; a computed mode shape matches the true one (MAC) | [Mode-frequencies certificates](kinds/mode-frequencies.md) |
 | `"nasa-credibility"` | every factor of a NASA-STD-7009B capability or results assessment reaches the threshold set by the project | [Credibility of models and simulations: NASA-STD-7009B assessment levels](kinds/nasa-credibility.md) |

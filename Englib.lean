@@ -399,6 +399,8 @@ public import Englib.Cert.Core.FiniteElement.ElasticBrickError
 public import Englib.Cert.Core.FiniteElement.ElasticBrickError.Meaning
 public import Englib.Cert.Core.FiniteElement.ElasticTriError
 public import Englib.Cert.Core.FiniteElement.ElasticTriError.Meaning
+public import Englib.Cert.Core.FiniteElement.MeshQuality
+public import Englib.Cert.Core.FiniteElement.MeshQuality.Meaning
 public import Englib.Cert.Core.FiniteElement.PlateError
 public import Englib.Cert.Core.FiniteElement.PlateError.Meaning
 public import Englib.Cert.Core.FiniteElement.TriError
@@ -1199,6 +1201,8 @@ public import Englib.Core.FiniteElement.Plate
 public import Englib.Core.FiniteElement.Plate.Defs
 public import Englib.Core.FiniteElement.PlateGoal
 public import Englib.Core.FiniteElement.PlateGoal.Defs
+public import Englib.Core.FiniteElement.Quality
+public import Englib.Core.FiniteElement.Quality.Defs
 public import Englib.Core.FiniteElement.Tri
 public import Englib.Core.FiniteElement.Tri.Defs
 public import Englib.Core.FiniteElement.TriCover
