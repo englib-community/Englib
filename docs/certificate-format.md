@@ -614,6 +614,38 @@ instead, as `linear-system` and `sparse-system` do for the answer of a linear so
 package reads every form (`read_fraction`) and writes the short ones (`fraction_text`; `compact`
 turns a certificate written with objects into the short forms).
 
+## Arrays in files
+
+Wherever a certificate gives an array of numbers, it may give instead a reference to a file
+beside it (`arrayFile` in `common.schema.json`):
+
+```json
+"weights": {"file": "arrays/w0.npy", "sha256": "c6b32c1c…"}
+```
+
+- The file is a NumPy `.npy` file (versions 1 to 3, little- or big-endian, C or Fortran order),
+  or raw little-endian data with `"dtype"` and `"shape"` given in the reference.
+- Element types: `float16`, `float32`, `float64` and the integers `int8` to `int64`,
+  `uint8` to `uint64`.
+- Floating-point values are read exactly, as the binary interchange formats of IEEE 754-2019,
+  clause 3.4, define them (`Englib.Float.Binary.decode`). A value of `float32` is the fraction
+  it stands for, not a decimal near it. Infinities and NaNs are refused.
+- The path is relative to the certificate's folder, without `..`. The checker refuses the file
+  unless its SHA-256 is the one given, then checks the certificate as if the array had been
+  written in place of the reference. The meaning of every kind is unchanged, and the schemas
+  describe the certificate after this replacement.
+- The SHA-256 in the report (`--report`) is that of the certificate's text. That text holds the
+  hash of every file it refers to, so the report binds the files too.
+
+Such files are smaller and quicker to write than decimal text, and nothing is lost in a
+conversion to decimals. A 1000 × 1000 matrix of `float32` takes 4 MB as a `.npy` file, against
+20 MB as exact fractions in JSON. Reading it costs about twice the CPU time for now, as the
+array is turned into text and parsed again.
+
+In Python, `array_file(folder, name, values, dtype)` writes a `.npy` file (NumPy is not needed)
+and returns the reference; `check(..., base=folder)` checks certificates given as dicts whose
+files are in `folder`, and `resolve` reads the arrays as the checker does.
+
 ## Advice: margins, sensitivity and fixes
 
 Some checks compare one value with a limit: a stopping distance, a stress, a settlement. For

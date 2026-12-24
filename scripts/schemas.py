@@ -263,7 +263,13 @@ def main() -> int:
         n = 0
         for f in sorted((ROOT / "examples" / "certificates").glob("valid_*.json")):
             n += 1
-            err = next(iter(validator.iter_errors(json.loads(f.read_text()))), None)
+            cert = json.loads(f.read_text())
+            if '"sha256"' in f.read_text():
+                # arrays in files beside the certificate are validated in place
+                sys.path.insert(0, str(ROOT / "python"))
+                from englib_cert.arrays import resolve
+                cert = resolve(cert, f.parent)
+            err = next(iter(validator.iter_errors(cert)), None)
             if err is not None:
                 problems.append(f"{f.name}: {err.message[:120]}")
         print(f"schemas: {n} example certificates validated")

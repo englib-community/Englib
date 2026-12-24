@@ -142,6 +142,7 @@ public import Englib.Cert.Aerospace.TrueAirspeed.Meaning
 public import Englib.Cert.Aerospace.TurnRadius
 public import Englib.Cert.Aerospace.TurnRadius.Meaning
 public import Englib.Cert.Aerospace.WeightBalance
+public import Englib.Cert.Arrays
 public import Englib.Cert.Automotive.Braking
 public import Englib.Cert.Automotive.Braking.Meaning
 public import Englib.Cert.Automotive.ChargeTime

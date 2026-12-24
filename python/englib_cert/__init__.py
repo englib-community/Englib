@@ -654,6 +654,12 @@ from .arithmetic import (  # noqa: F401
     multiplier_spec,
     word,
 )
+from .arrays import (  # noqa: F401
+    DTYPES,
+    array_file,
+    read_array,
+    resolve,
+)
 from .assurance_case import (  # noqa: F401
     ArgumentError,
     ArgumentGap,

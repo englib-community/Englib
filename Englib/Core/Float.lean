@@ -491,6 +491,64 @@ theorem round_eq_some (B : Binary) (hp : 1 ≤ B.p) (he : 1 ≤ B.emax) {x : ℚ
   unfold round
   simp [hle]
 
+
+/-- A signed natural number below `2 ^ p` times `2 ^ q`, `q ≥ qmin`, is a number of the format,
+and at most the largest finite number when `q ≤ emax − p + 1`. -/
+lemma signed_isFloat (B : Binary) {s : ℚ} (hs : s = 1 ∨ s = -1) {n : ℕ} {q : ℤ}
+    (hn : n < 2 ^ B.p) (hq : B.qmin ≤ q) (hq' : q ≤ (B.emax : ℤ) - B.p + 1) :
+    B.IsFloat (s * n * 2 ^ q) ∧ |s * n * 2 ^ q| ≤ B.maxFinite := by
+  have hn' : (n : ℚ) ≤ 2 ^ B.p - 1 := by
+    have : n + 1 ≤ 2 ^ B.p := hn
+    have : ((n + 1 : ℕ) : ℚ) ≤ ((2 ^ B.p : ℕ) : ℚ) := by exact_mod_cast this
+    push_cast at this; linarith
+  have hab : |s * n * 2 ^ q| = n * 2 ^ q := by
+    have h2 := zpow_nonneg (by norm_num : (0 : ℚ) ≤ 2) q
+    rcases hs with rfl | rfl <;> simp [abs_mul, abs_of_nonneg h2]
+  refine ⟨?_, ?_⟩
+  · rcases hs with rfl | rfl
+    · refine ⟨n, q, by push_cast; ring, ?_, hq⟩
+      simpa using (show ((n : ℤ)) < 2 ^ B.p by exact_mod_cast hn)
+    · refine ⟨-(n : ℤ), q, by push_cast; ring, ?_, hq⟩
+      simpa using (show ((n : ℤ)) < 2 ^ B.p by exact_mod_cast hn)
+  · rw [hab, maxFinite_eq]
+    exact mul_le_mul hn' (zpow_le_zpow_right₀ (by norm_num) hq') (by positivity)
+      (by have := (show (1 : ℚ) ≤ 2 ^ B.p from one_le_pow₀ (by norm_num)); linarith)
+
+/-- **A decoded number is a finite number of the format** (`IsFloat`), at most the largest
+finite number in magnitude, for a format whose `emax` is `2^(w − 1) − 1` (as every binary
+interchange format of IEEE 754-2019, clause 3.4), `p ≥ 1` and `emax ≥ 1`. -/
+theorem decode_spec (B : Binary) (hp : 1 ≤ B.p) (he : 1 ≤ B.emax)
+    (hB : B.emax + 1 = 2 ^ (B.expBits - 1)) {bits : ℕ} {x : ℚ} (h : B.decode bits = some x) :
+    B.IsFloat x ∧ |x| ≤ B.maxFinite := by
+  unfold decode decodeParts at h
+  simp only at h
+  have hw1 : 1 ≤ B.expBits := by simp [expBits]
+  have h2w : 2 ^ B.expBits = 2 * (B.emax + 1) := by
+    rw [hB, ← pow_succ']; congr 1
+  have hT : bits % 2 ^ (B.p - 1) < 2 ^ (B.p - 1) := Nat.mod_lt _ (by positivity)
+  have hE : (bits / 2 ^ (B.p - 1)) % 2 ^ B.expBits < 2 ^ B.expBits := Nat.mod_lt _ (by positivity)
+  have hs : ∀ c : Bool, ((if c then (-1 : ℚ) else 1) = 1 ∨
+      (if c then (-1 : ℚ) else 1) = -1) := fun c => by cases c <;> simp
+  have hpp : (2 : ℕ) ^ (B.p - 1) * 2 = 2 ^ B.p := by
+    rw [← pow_succ]; congr 1; omega
+  have hq0 : B.qmin ≤ (B.emax : ℤ) - B.p + 1 := by unfold qmin; omega
+  generalize decide ((bits / 2 ^ (B.p - 1 + B.expBits)) % 2 = 1) = neg at h
+  generalize hT' : bits % 2 ^ (B.p - 1) = T at h hT
+  generalize hE' : (bits / 2 ^ (B.p - 1)) % 2 ^ B.expBits = E at h hE
+  split_ifs at h with h1 h2
+  · simp at h
+  · simp only [Option.map, Option.some.injEq] at h
+    subst h
+    rw [pow2_eq]
+    exact signed_isFloat B (hs neg) (n := T) (by omega) le_rfl hq0
+  · simp only [Option.map, Option.some.injEq] at h
+    subst h
+    rw [pow2_eq]
+    have hE2 : E ≤ 2 * B.emax := by omega
+    refine signed_isFloat B (hs neg) (n := 2 ^ (B.p - 1) + T) (by omega) ?_ ?_
+    · unfold qmin; omega
+    · omega
+
 end Binary
 
 end Float

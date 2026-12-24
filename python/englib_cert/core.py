@@ -1580,9 +1580,31 @@ def _installed_checker() -> Path | None:
         return None
 
 
+def _file_refs(c) -> list[str]:
+    """The files that the references of a certificate (a dict) name (``Englib.Cert.Arrays``)."""
+    if isinstance(c, dict):
+        if "file" in c and "sha256" in c:
+            return [c["file"]]
+        return [f for v in c.values() for f in _file_refs(v)]
+    if isinstance(c, list):
+        return [f for v in c for f in _file_refs(v)]
+    return []
+
+
+def _copy_refs(c, src: Path, dst: Path) -> None:
+    """Copy the files that the certificate ``c`` refers to from ``src`` to ``dst``."""
+    for f in _file_refs(c):
+        if Path(f).is_absolute() or ".." in Path(f).parts:
+            continue  # the checker refuses it
+        target = dst / f
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if (src / f).exists():
+            shutil.copyfile(src / f, target)
+
+
 def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
           timeout: float = 600, *, image: str | None = None,
-          report: bool = False) -> list[CheckResult]:
+          report: bool = False, base: str | Path | None = None) -> list[CheckResult]:
     """Check certificates (dicts or paths) with the Lean checker.
 
     The checker is ``checker`` (a path to ``englib-check``), else the container image ``image``
@@ -1593,7 +1615,9 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
     installed but the container tool: the certificates are copied to a temporary folder that the
     container reads. With ``report=True``, each result's ``raw`` also holds the SHA-256 of the
     certificate, the Englib version and commit and the Lean function and type the verdict rests
-    on. Each result's ``file`` is the path given, or ``<certificate j>`` for a dict.
+    on. Each result's ``file`` is the path given, or ``<certificate j>`` for a dict. Arrays in
+    files (``{"file": ..., "sha256": ...}``, see ``array_file``) are read relative to the
+    certificate's folder, for a dict ``base`` (by default the current folder).
 
     Raises ``RuntimeError`` on usage or environment errors (exit status 2).
     """
@@ -1614,17 +1638,22 @@ def check(certs: Sequence[dict | str | Path], checker: Path | None = None,
                 names.append(f"<certificate {j}>")
                 path = Path(tmp) / f"cert{j}.json"
                 path.write_text(json.dumps(c))
+                _copy_refs(c, Path(base or "."), Path(tmp))
             else:
                 names.append(str(c))
                 path = Path(c)
                 if image:      # the container sees only the temporary folder
                     path = Path(tmp) / f"cert{j}-{Path(c).name}"
                     shutil.copyfile(c, path)
+                    text = path.read_text()
+                    if '"sha256"' in text:
+                        _copy_refs(json.loads(text), Path(c).parent, Path(tmp))
             paths.append(path)
         if image:
-            os.chmod(tmp, 0o755)
-            for path in paths:
-                os.chmod(path, 0o644)
+            for d, _, fs in os.walk(tmp):
+                os.chmod(d, 0o755)
+                for f in fs:
+                    os.chmod(Path(d) / f, 0o644)
             cmd = [CONTAINER_TOOL, "run", "--rm", "-v", f"{tmp}:/work:ro", image, flag,
                    *(p.name for p in paths)]
         else:

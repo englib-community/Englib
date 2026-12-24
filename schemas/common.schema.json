@@ -131,6 +131,49 @@
           }
         }
       }
+    },
+    "arrayFile": {
+      "description": "An array of numbers in a file beside the certificate (Englib.Cert.Arrays), allowed wherever a certificate gives an array: a NumPy .npy file, or raw little-endian data with dtype and shape. The checker reads it exactly, refuses it unless its SHA-256 is the one given, and checks the certificate as if the array were written in its place; the schemas of the kinds describe the certificate after this replacement.",
+      "type": "object",
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "Path relative to the certificate's folder, without ..; a name ending in .npy is a NumPy file."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "dtype": {
+          "enum": [
+            "float16",
+            "float32",
+            "float64",
+            "int8",
+            "int16",
+            "int32",
+            "int64",
+            "uint8",
+            "uint16",
+            "uint32",
+            "uint64"
+          ],
+          "description": "Element type of a raw file (in a .npy file, its header gives it)."
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Dimensions, row-major; required for a raw file, checked against the header of a .npy file."
+        }
+      }
     }
   }
 }

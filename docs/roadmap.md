@@ -225,10 +225,13 @@ and why a trade-off was chosen. Englib can still hold the result of these as evi
     `decide +kernel` theorem, for kernel-level checking in CI;
   - certificates for control (Lyapunov matrices, invariant polytopes);
   - floating-point numbers in certificates (done: a JSON number is read as the exact decimal
-    it writes, and `"n/d"` strings are accepted, in every kind); next: large arrays in a file
-    beside the certificate (`.npy` or raw little-endian binary, bound to the certificate by its
-    SHA-256), only for kinds that need them. Not planned: HDF5 or VTK in the checker (converters
-    belong to the producers).
+    it writes, and `"n/d"` strings are accepted, in every kind; arrays in a file beside the
+    certificate, `.npy` or raw little-endian, bound by their SHA-256 and read exactly, in every
+    kind: `Cert.Arrays`). Next: hand the parsed tree to the handlers, so that an array from a
+    file is not printed and parsed again (it costs about twice the CPU time of the same array
+    in JSON today); measure dyadic or scaled-integer arithmetic against `Rat` in the kinds that
+    read float data. Not planned: HDF5 or VTK in the checker (converters belong to the
+    producers).
 - **Proofs about rounding** (research). Engineering software computes in floating point, and
   what it computes is the result that matters. Today the checker reads the numbers a program
   wrote exactly, and a few kinds bound the error of a float answer a posteriori

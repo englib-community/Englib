@@ -71,7 +71,8 @@ def main() -> int:
                 or (top in DOMAINS and it in ("Core", top))
                 or (top == "Cert" and (it != "Cert" or imp == "Cert.Basic"
                                        or imp.split(".")[1] in (rel[1], "Core")))
-                or (mod in ("Englib.Cert.Check", "Englib.Cert.Registry", "Englib.Cert.Driver")
+                or (mod in ("Englib.Cert.Check", "Englib.Cert.Registry", "Englib.Cert.Driver",
+                            "Englib.Cert.Arrays")
                     and it == "Cert")
             )
             if not ok:

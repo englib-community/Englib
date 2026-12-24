@@ -130,3 +130,15 @@ def rounds64 (x : Rat) (r : Option Rat) : Bool := Binary.binary64.round x == r
 #guard Binary.ofName "binary128" = some ⟨113, 16383⟩
 #guard Binary.ofName "binary64Extended" = some ⟨64, 16383⟩
 #guard Binary.binary32.minNormal = pow2 (-126)
+-- the binary interchange encodings (IEEE 754-2019, clause 3.4); expected values from Python's
+-- `Fraction(struct.unpack(...))`
+#guard (Binary.binary16.width, Binary.binary32.width, Binary.binary64.width) = (16, 32, 64)
+#guard Binary.binary64.decode 0x3FB999999999999A = some (3602879701896397 / 36028797018963968)
+#guard Binary.binary64.decode 1 = some (pow2 (-1074))
+#guard Binary.binary64.decode 0x7FEFFFFFFFFFFFFF = some Binary.binary64.maxFinite
+#guard Binary.binary32.decode 0xC0490FDB = some (-13176795 / 4194304)
+#guard Binary.binary32.decode 0x80000000 = some 0
+#guard Binary.binary16.decode 0x3C00 = some 1
+#guard Binary.binary16.decode 0x7BFF = some 65504
+#guard Binary.binary16.decode 0x7C00 = none
+#guard Binary.binary16.decode 0xFE00 = none

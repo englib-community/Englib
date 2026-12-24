@@ -31,6 +31,7 @@
 | `Cert.Aerospace.TurnRadius.Meaning` | Level turn radius certificates: what a verified one means |
 | `Cert.Aerospace.TurnRadius` | [`"turn-radius"`](../kinds/turn-radius.md) |
 | `Cert.Aerospace.WeightBalance` | [`"weight-balance"`](../kinds/weight-balance.md) |
+| `Cert.Arrays` | Arrays in binary files beside a certificate |
 | `Cert.Automotive.Braking.Meaning` | Braking certificates: what a verified one means |
 | `Cert.Automotive.Braking` | [`"braking"`](../kinds/braking.md) |
 | `Cert.Automotive.ChargeTime.Meaning` | Charging time certificates: what a verified one means |

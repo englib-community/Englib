@@ -160,6 +160,37 @@ def eta (B : Binary) : Rat := 1 / 2 ^ (B.p + B.emax - 1)
 numbers of the format are subnormal. -/
 def minNormal (B : Binary) : Rat := 1 / 2 ^ (B.emax - 1)
 
+/-- The width `w` of the biased exponent field of the binary interchange format with greatest
+exponent `emax = 2^(w − 1) − 1` (IEEE 754-2019, clause 3.4: `emax = bias = 2^(w − 1) − 1`): 5,
+8 and 11 for `binary16`, `binary32` and `binary64`. -/
+def expBits (B : Binary) : Nat := (B.emax + 1).log2 + 1
+
+/-- The number of bits `k = 1 + w + (p − 1)` of an encoding in the binary interchange format:
+16, 32 and 64 for `binary16`, `binary32` and `binary64` (IEEE 754-2019, clause 3.4). -/
+def width (B : Binary) : Nat := 1 + B.expBits + (B.p - 1)
+
+/-- The fields of the number encoded by the low `width` bits of `bits` in the binary interchange
+format (IEEE 754-2019, clause 3.4): `(negative, n, q)` for the number `± n · 2^q`, `n < 2^p`.
+The bits hold a sign `S`, a biased exponent `E` (`w` bits) and a trailing significand `T`
+(`p − 1` bits). `E = 0` encodes `±0` and the subnormal numbers, `n = T` and `q = qmin`;
+`1 ≤ E ≤ 2^w − 2` the normal numbers, `n = 2^(p − 1) + T` and `q = E − emax − p + 1`;
+`E = 2^w − 1` infinities and NaNs, for which the result is `none`. -/
+def decodeParts (B : Binary) (bits : Nat) : Option (Bool × Nat × Int) :=
+  let t := B.p - 1
+  let w := B.expBits
+  let T := bits % 2 ^ t
+  let E := (bits / 2 ^ t) % 2 ^ w
+  let neg := (bits / 2 ^ (t + w)) % 2 = 1
+  if E = 2 ^ w - 1 then none
+  else if E = 0 then some (neg, T, B.qmin)
+  else some (neg, 2 ^ t + T, (E : Int) - B.emax - t)
+
+/-- The number encoded by the low `width` bits of `bits` in the binary interchange format (IEEE
+754-2019, clause 3.4), from its fields (`decodeParts`): `none` for infinities and NaNs. A
+negative zero is `0`. -/
+def decode (B : Binary) (bits : Nat) : Option Rat :=
+  (B.decodeParts bits).map fun (neg, n, q) => (if neg then -1 else 1) * (n : Rat) * pow2 q
+
 end Binary
 
 /-- A floating-point format, through its error model: rounding an exact result `x` with

@@ -10,7 +10,9 @@ Results:
 * binary32: the bounds are those of exact arithmetic widened by about 2e-5;
 * binary16 (half precision): widened by about 0.15, a margin a claim must leave;
 * refused: the exact bounds claimed for binary16, and inputs up to 40000 in binary16, where a
-  sum may exceed the largest number of the format (65504).
+  sum may exceed the largest number of the format (65504);
+* the binary32 claim again with its weights in NumPy files beside the certificate (float32, as
+  training leaves them), bound by their SHA-256; refused when a file differs from its hash.
 
 Runs of numpy in float32 and float16 at random inputs stay within the proved bounds (a test of
 the producer, not a proof: the proof is the certificate).
@@ -31,7 +33,7 @@ import struct
 import sys
 
 import _englib_path  # noqa: F401  (repository copy of the library)
-from englib_cert import (ENGLIB_HOME, check, relu_bounds, relu_float_bounds,
+from englib_cert import (ENGLIB_HOME, array_file, check, relu_bounds, relu_float_bounds,
                          relu_float_bounds_certificate)
 
 SIZES = (2, 32, 32, 1)
@@ -69,6 +71,24 @@ BAD = {"relu_float_bounds_binary16_exact": cert("binary16", *EXACT),
                                                    ([-40000, -40000], [40000, 40000]))}
 
 
+ARRAYS = "arrays"  # the folder of the NumPy files, beside the certificates
+
+
+def with_files(c, directory, stem, tamper=False):
+    """``c`` with the weights and biases of each layer in float32 NumPy files written to
+    ``directory/arrays`` (``tamper``: the hash of a file other than the one written)."""
+    (directory / ARRAYS).mkdir(parents=True, exist_ok=True)
+    out = dict(c)
+    out["layers"] = []
+    for i, (w, b) in enumerate(NET):
+        ws = array_file(directory, f"{ARRAYS}/{stem}_w{i}.npy", w, "float32")
+        bs = array_file(directory, f"{ARRAYS}/{stem}_b{i}.npy", b, "float32")
+        out["layers"].append({"weights": ws, "bias": bs})
+    if tamper:
+        out["layers"][0]["weights"]["sha256"] = "0" * 64
+    return out
+
+
 def sample_runs(n=2000):
     """The output of numpy in float32 and float16 at random inputs of the box: least and greatest
     (``None`` if numpy is missing)."""
@@ -100,7 +120,14 @@ def main() -> int:
         for name, (a, b) in runs.items():
             print(f"numpy {name} at 2000 random inputs: {a:.6f} to {b:.6f}")
     print()
-    results = check(list(GOOD.values()) + list(BAD.values()))
+    out = ENGLIB_HOME / "examples" / "certificates"
+    if "--write" in sys.argv:
+        GOOD["relu_float_bounds_binary32_npy"] = with_files(GOOD["relu_float_bounds_binary32"],
+                                                            out, "relu32")
+        BAD["relu_float_bounds_npy_hash"] = with_files(GOOD["relu_float_bounds_binary32"], out,
+                                                       "relu32", tamper=True)
+        BAD["relu_float_bounds_npy_hash"]["name"] = "weights file differs from its hash"
+    results = check(list(GOOD.values()) + list(BAD.values()), base=out)
     names = list(GOOD) + [f"(should fail) {k}" for k in BAD]
     ok_all = True
     for name, res in zip(names, results):
@@ -111,7 +138,6 @@ def main() -> int:
             lo, hi = relu_float_bounds(NET, *BOX, SPLITS, fmt)
             ok_all &= float(lo[0]) <= a and b <= float(hi[0])
     if "--write" in sys.argv:
-        out = ENGLIB_HOME / "examples" / "certificates"
         for prefix, certs in (("valid", GOOD), ("invalid", BAD)):
             for name, c in certs.items():
                 (out / f"{prefix}_{name}.json").write_text(json.dumps(c) + "\n")

@@ -150,12 +150,16 @@ def checkReferenced (dir : System.FilePath) (refs : List String) :
   let mut results : List (String × Option String) := []
   for ref in refs do
     let why ← try
-        let txt ← IO.FS.readFile (dir / ref)
-        let k := (certKind txt).toOption.getD "truss-equilibrium"
-        pure <| match simpleKind k txt with
-          | some (.ok _) => none
-          | some (.error e) => some e
-          | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
+        let raw ← IO.FS.readFile (dir / ref)
+        let k := (certKind raw).toOption.getD "truss-equilibrium"
+        let refDir := ((dir / ref).parent.getD dir)
+        match ← Arrays.resolve refDir raw with
+        | .error e => pure (some e)
+        | .ok txt =>
+          pure <| match simpleKind k txt with
+            | some (.ok _) => none
+            | some (.error e) => some e
+            | none => some s!"the kind {k} cannot be used as evidence yet: check it on its own"
       catch _ => pure (some "cannot read the file")
     results := (ref, why) :: results
   return fun ref => ((results.find? (·.1 == ref)).map (·.2)).getD (some "not checked")

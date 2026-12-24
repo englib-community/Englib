@@ -8,6 +8,7 @@ module
 public import Englib.Cert.Basic
 public import Englib.Cert.Fields
 public import Englib.Cert.Sha256
+public import Englib.Cert.Arrays
 
 /-!
 # The command-line checker's driver
@@ -15,7 +16,8 @@ public import Englib.Cert.Sha256
 What `englib-check` does with its arguments, for a given list of certificate kinds: read each
 file, refuse a top-level field its kind does not know, check it with its kind's handler and
 print one verdict per file (one JSON line with `--json`; with `--report`, also the SHA-256 of the
-file, the versions and the function and type the verdict rests on). `Englib.Cert.Check` runs it
+file, the versions and the function and type the verdict rests on). Arrays in files beside a
+certificate (`Englib.Cert.Arrays`) are put in place first. `Englib.Cert.Check` runs it
 with every kind. The driver itself imports no Mathlib.
 -/
 
@@ -47,16 +49,17 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
     return 2
   let failed ← IO.mkRef false
   for path in files do
-    let contents ← try IO.FS.readFile path catch e => do
+    let raw ← try IO.FS.readFile path catch e => do
       IO.eprintln s!"englib-check: cannot read {path}: {e}"
       return 2
+    let resolved ← Arrays.resolve ((System.FilePath.mk path).parent.getD ".") raw
     -- one quick look at the top level (no JSON tree) gives the kind and the field names
-    let top := scanTop contents
+    let top := scanTop raw
     let kind := match top with
       | some (k, _) => k.getD "truss-equilibrium"
-      | none => (certKind contents).toOption.getD "truss-equilibrium"
+      | none => (certKind raw).toOption.getD "truss-equilibrium"
     -- the hash is taken now, so that `report` does not keep the text alive while it is checked
-    let sha := if full then Sha256.hex contents.toUTF8 else ""
+    let sha := if full then Sha256.hex raw.toUTF8 else ""
     let report : Report := fun ok fields text => do
       unless ok do failed.set true
       if json then
@@ -72,6 +75,11 @@ def run (kinds : List KindEntry) (special : String → Option Special) (usage : 
             fields ++ extra)
       else
         IO.println s!"{if ok then "OK  " else "FAIL"} {path}{text}"
+    let contents ← match resolved with
+      | .ok c => pure c
+      | .error e =>
+        report false [("kind", kind), ("error", e)] s!": {e}"
+        continue
     if let some f := unknownField kind contents top then
       let e := s!"unknown field \"{f}\" for kind {kind} (check its spelling; the accepted \
         fields are in schemas/)"
