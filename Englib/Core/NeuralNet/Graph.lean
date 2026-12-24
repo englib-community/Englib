@@ -7,33 +7,42 @@ module
 
 public import Englib.Core.NeuralNet.Graph.Defs
 public import Englib.Core.NeuralNet
+public import Englib.Core.Elementary.Exp
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Networks as graphs of operations: bounds on the outputs over a box of inputs
 
 `Englib.Core.NeuralNet` bounds a chain of dense layers with ReLU between them. Networks in use
 have more: convolutions (sparse affine maps), batch normalisations (affine maps, folded into the
-layer before them at inference), residual connections (sums), max pooling and leaky ReLUs. This
-module takes a network as a list of operations, each reading the vectors of earlier nodes
-(`GOp`): sparse affine maps, ReLU, leaky ReLU (slope `a ≥ 0`), sums and maxima over groups.
+layer before them at inference), residual connections (sums), max pooling, leaky ReLUs, sigmoids,
+tanh and softmax. This module takes a network as a list of operations, each reading the vectors
+of earlier nodes (`GOp`), and gives them their meaning over the real numbers (`GOp.evalR`).
 
-**The bound.** Each operation maps boxes to boxes (interval bound propagation): an affine map by
-the sign of each weight (`sdotLo`, `sdotHi`), the others because they are monotone in each
-input. The boxes of all the nodes are computed in order (`gBoxes`), and every node's vector lies
-in its box (`gRun_mem`).
+**The bound.** Each operation maps boxes to boxes (interval bound propagation), in exact
+rational arithmetic:
+- an affine map by the sign of each weight (`sdotLo`, `sdotHi`);
+- ReLU, leaky ReLU, max pooling at the ends, as they are monotone in each input;
+- the sigmoid and tanh at the ends too, with `e^x` enclosed by `Englib.Core.Elementary.Exp`;
+- softmax entry `i` as `1 / (1 + e^(−x_i) Σ_{j ≠ i} e^(x_j))`, decreasing in the other entries
+  and increasing in `x_i`: each bound takes `x_i` at one end and the others at the other.
+The boxes of all the nodes are computed in order (`gBoxes`), and every node's vector lies in its
+box (`gRun_mem`).
 
 A property of the outputs (a robustness margin `y_k − y_j`, a weighted sum) is one more affine
 node: its bounds are the property's.
 
 ## Main definitions
 
-* `NeuralNet.BoxA`: a vector of an array box.
+* `NeuralNet.GOp.evalR`, `NeuralNet.gEval`: the network over the real numbers.
+* `NeuralNet.BoxA`: a real vector in a box of rational arrays.
 
 ## Main statements
 
-* `NeuralNet.gEval_mem_gBounds`: **every input in the box gives an output in the propagated
+* `NeuralNet.gEval_mem_gBounds`: **every real input in the box gives an output in the propagated
   box**, if every operation met its conditions.
-* `NeuralNet.gEval_mem_of_cells`: the same on a split of the box.
+* `NeuralNet.gEval_mem_of_cells`: the same on a split of the box, for rational inputs.
+* `NeuralNet.tanh_eq`: `tanh x = 2 σ(2x) − 1`, how tanh is bounded.
 
 ## Implementation notes
 
@@ -44,38 +53,103 @@ the theorems need no condition on the indices; the checker refuses malformed gra
 
 ## Tags
 
-neural network, convolution, residual network, max pooling, leaky ReLU, interval bound
-propagation
+neural network, convolution, residual network, max pooling, leaky ReLU, sigmoid, softmax,
+interval bound propagation
 
 ## Summary
 
-- Contents: networks as graphs of sparse affine maps, ReLU, leaky ReLU, sums and max pooling
+- Contents: networks as graphs of sparse affine maps, ReLU, leaky ReLU, sums, max pooling,
+  sigmoid, tanh and softmax
 - Results: **every input in a box gives an output within the computed bounds**
 -/
 
 @[expose] public section
 
+noncomputable section
+
 namespace Englib
 
 namespace NeuralNet
 
-/-- `x` lies in the box `[l, u]` of arrays: the same sizes, and every entry between. -/
-def BoxA (l u x : Array ℚ) : Prop :=
-  l.size = x.size ∧ u.size = x.size ∧ ∀ j, at0 l j ≤ at0 x j ∧ at0 x j ≤ at0 u j
+open Finset
 
-lemma at0_eq (x : Array ℚ) (j : ℕ) : at0 x j = if h : j < x.size then x[j] else 0 := by
+/-! ### The network over the real numbers -/
+
+/-- A sparse row of rational weights times a real vector. -/
+def sdotR (row : Array (ℕ × ℚ)) (x : Array ℝ) : ℝ :=
+  row.foldl (fun s p => s + (p.2 : ℝ) * at0 x p.1) 0
+
+/-- The leaky rectified linear unit of slope `a`, on the reals. -/
+def leakyRR (a : ℚ) (x : ℝ) : ℝ := if 0 ≤ x then x else a * x
+
+/-- The maximum of a real vector over a group of indices (0 for an empty group). -/
+def gmaxR (x : Array ℝ) (g : Array ℕ) : ℝ :=
+  match g.toList with
+  | [] => 0
+  | j :: js => js.foldl (fun m k => max m (at0 x k)) (at0 x j)
+
+/-- The logistic sigmoid `1 / (1 + e^(−x))`. -/
+def sigR (x : ℝ) : ℝ := 1 / (1 + Real.exp (-x))
+
+/-- The softmax of a real vector: entry `i` is `e^(x_i) / Σ_j e^(x_j)`. -/
+def softR (x : Array ℝ) : Array ℝ :=
+  (Array.range x.size).map fun i => Real.exp (at0 x i) / ∑ j ∈ range x.size, Real.exp (at0 x j)
+
+/-- The vector of node `i`, the empty vector if there is none. -/
+def node (vals : Array (Array ℝ)) (i : ℕ) : Array ℝ := vals.getD i #[]
+
+/-- **The meaning of an operation**: its output, over the real numbers, from the vectors of the
+nodes before it. -/
+def GOp.evalR (vals : Array (Array ℝ)) : GOp → Array ℝ
+  | .affine s rows b =>
+    Array.zipWith (fun row (bi : ℚ) => (bi : ℝ) + sdotR row (node vals s)) rows b
+  | .relu s => (node vals s).map (max 0)
+  | .leaky s a => (node vals s).map (leakyRR a)
+  | .add a b => Array.zipWith (· + ·) (node vals a) (node vals b)
+  | .maxpool s groups => groups.map (gmaxR (node vals s))
+  | .sigmoid s => (node vals s).map sigR
+  | .tanh s => (node vals s).map Real.tanh
+  | .softmax s => softR (node vals s)
+
+/-- The vectors of all the nodes: the input, then each operation in turn. -/
+def gRun (ops : List GOp) (x : Array ℝ) : Array (Array ℝ) :=
+  ops.foldl (fun vals op => vals.push (op.evalR vals)) #[x]
+
+/-- The output of a network graph: the vector of its last node. -/
+def gEval (ops : List GOp) (x : Array ℝ) : Array ℝ := node (gRun ops x) ops.length
+
+/-- The real vector `x` lies in the box `[l, u]` of rational arrays: the same sizes, and every
+entry between. -/
+def BoxA (l u : Array ℚ) (x : Array ℝ) : Prop :=
+  l.size = x.size ∧ u.size = x.size ∧
+    ∀ j, ((at0 l j : ℚ) : ℝ) ≤ at0 x j ∧ at0 x j ≤ ((at0 u j : ℚ) : ℝ)
+
+/-! ### Entries of arrays -/
+
+lemma at0_eq {α : Type} [Zero α] (x : Array α) (j : ℕ) :
+    at0 x j = if h : j < x.size then x[j] else 0 := by
   unfold at0
   rw [Array.getD_eq_getD_getElem?]
   split_ifs with h
   · simp [h]
   · simp [Array.getElem?_eq_none (by omega : x.size ≤ j)]
 
-lemma at0_map (f : ℚ → ℚ) (x : Array ℚ) (j : ℕ) :
+lemma at0_map {α β : Type} [Zero α] [Zero β] (f : α → β) (x : Array α) (j : ℕ) :
     at0 (x.map f) j = if j < x.size then f (at0 x j) else 0 := by
   rw [at0_eq, at0_eq]
   by_cases h : j < x.size <;> simp [h]
 
-lemma at0_zipWith {α β : Type} (f : α → β → ℚ) (a : Array α) (b : Array β) (j : ℕ) :
+lemma at0_map' {α β : Type} [Zero β] (f : α → β) (x : Array α) (j : ℕ) :
+    at0 (x.map f) j = if h : j < x.size then f x[j] else 0 := by
+  rw [at0_eq]
+  by_cases h : j < x.size <;> simp [h]
+
+lemma at0_rangeMap {β : Type} [Zero β] (n : ℕ) (f : ℕ → β) (j : ℕ) :
+    at0 ((Array.range n).map f) j = if j < n then f j else 0 := by
+  rw [at0_eq]
+  by_cases h : j < n <;> simp [h]
+
+lemma at0_zipWith {α β γ : Type} [Zero γ] (f : α → β → γ) (a : Array α) (b : Array β) (j : ℕ) :
     at0 (Array.zipWith f a b) j = if h : j < a.size ∧ j < b.size then f a[j] b[j] else 0 := by
   rw [at0_eq]
   split_ifs with h1 h2 h2
@@ -84,48 +158,56 @@ lemma at0_zipWith {α β : Type} (f : α → β → ℚ) (a : Array α) (b : Arr
   · simp [Array.size_zipWith] at h1; omega
   · rfl
 
-/-- A monotone map, entry by entry, keeps a vector in the mapped box. -/
-lemma box_map {f : ℚ → ℚ} (hf : ∀ a b, a ≤ b → f a ≤ f b) {l u x : Array ℚ}
-    (h : BoxA l u x) : BoxA (l.map f) (u.map f) (x.map f) := by
+lemma at0_zipWith' {γ : Type} [Zero γ] (f : γ → γ → γ) (a b : Array γ) (j : ℕ) :
+    at0 (Array.zipWith f a b) j = if j < a.size ∧ j < b.size then f (at0 a j) (at0 b j) else 0 := by
+  rw [at0_zipWith]
+  split_ifs with h
+  · rw [at0_eq a, at0_eq b, dite_eq_left_of_eq_true (eq_true h.1),
+      dite_eq_left_of_eq_true (eq_true h.2)]
+  · rfl
+
+/-! ### Each operation keeps a vector in its box -/
+
+/-- A map entry by entry, bounded below by `fq` and above by `gq`, keeps a vector in the mapped
+box. -/
+lemma box_map {fq gq : ℚ → ℚ} {fr : ℝ → ℝ}
+    (hlo : ∀ (a : ℚ) (x : ℝ), (a : ℝ) ≤ x → (fq a : ℝ) ≤ fr x)
+    (hhi : ∀ (b : ℚ) (x : ℝ), x ≤ b → fr x ≤ (gq b : ℝ)) {l u : Array ℚ} {x : Array ℝ}
+    (h : BoxA l u x) : BoxA (l.map fq) (u.map gq) (x.map fr) := by
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨by simp [h1], by simp [h2], fun j => ?_⟩
   rw [at0_map, at0_map, at0_map, h1, h2]
   split_ifs
-  · exact ⟨hf _ _ (h3 j).1, hf _ _ (h3 j).2⟩
-  · exact ⟨le_rfl, le_rfl⟩
+  · exact ⟨hlo _ _ (h3 j).1, hhi _ _ (h3 j).2⟩
+  · simp
 
 /-- A sum of two vectors lies in the sum of their boxes. -/
-lemma box_add {la ua xa lb ub xb : Array ℚ} (ha : BoxA la ua xa) (hb : BoxA lb ub xb) :
+lemma box_add {la ua lb ub : Array ℚ} {xa xb : Array ℝ} (ha : BoxA la ua xa)
+    (hb : BoxA lb ub xb) :
     BoxA (Array.zipWith (· + ·) la lb) (Array.zipWith (· + ·) ua ub)
       (Array.zipWith (· + ·) xa xb) := by
   obtain ⟨a1, a2, a3⟩ := ha
   obtain ⟨b1, b2, b3⟩ := hb
   refine ⟨by simp [a1, b1], by simp [a2, b2], fun j => ?_⟩
-  rw [at0_zipWith, at0_zipWith, at0_zipWith]
+  rw [at0_zipWith', at0_zipWith', at0_zipWith']
   simp only [a1, a2, b1, b2]
-  split_ifs with h
-  · have e1 := (a3 j); have e2 := (b3 j)
-    have p1 : j < la.size := by omega
-    have p2 : j < xa.size := by omega
-    have p3 : j < ua.size := by omega
-    have p4 : j < lb.size := by omega
-    have p5 : j < xb.size := by omega
-    have p6 : j < ub.size := by omega
-    simp only [at0_eq, p1, p2, p3, p4, p5, p6, dite_true] at e1 e2
-    constructor <;> linarith [e1.1, e1.2, e2.1, e2.2]
-  · exact ⟨le_rfl, le_rfl⟩
+  split_ifs
+  · push_cast
+    constructor <;> linarith [(a3 j).1, (a3 j).2, (b3 j).1, (b3 j).2]
+  · simp
 
 /-- A sparse row times a vector of the box lies between `sdotLo` and `sdotHi`. -/
-lemma sdot_mem {l u x : Array ℚ} (h : ∀ j, at0 l j ≤ at0 x j ∧ at0 x j ≤ at0 u j)
-    (row : Array (ℕ × ℚ)) : sdotLo row l u ≤ sdot row x ∧ sdot row x ≤ sdotHi row l u := by
-  unfold sdotLo sdot sdotHi
+lemma sdot_mem {l u : Array ℚ} {x : Array ℝ}
+    (h : ∀ j, ((at0 l j : ℚ) : ℝ) ≤ at0 x j ∧ at0 x j ≤ ((at0 u j : ℚ) : ℝ)) (row : Array (ℕ × ℚ)) :
+    (sdotLo row l u : ℝ) ≤ sdotR row x ∧ sdotR row x ≤ (sdotHi row l u : ℝ) := by
+  unfold sdotLo sdotR sdotHi
   rw [← Array.foldl_toList, ← Array.foldl_toList, ← Array.foldl_toList]
-  suffices key : ∀ (ps : List (ℕ × ℚ)) (a s c : ℚ), a ≤ s → s ≤ c →
-      ps.foldl (fun s p => s + (if 0 ≤ p.2 then p.2 * at0 l p.1 else p.2 * at0 u p.1)) a ≤
-        ps.foldl (fun s p => s + p.2 * at0 x p.1) s ∧
-      ps.foldl (fun s p => s + p.2 * at0 x p.1) s ≤
-        ps.foldl (fun s p => s + (if 0 ≤ p.2 then p.2 * at0 u p.1 else p.2 * at0 l p.1)) c from
-    key _ 0 0 0 le_rfl le_rfl
+  suffices key : ∀ (ps : List (ℕ × ℚ)) (a : ℚ) (s : ℝ) (c : ℚ), (a : ℝ) ≤ s → s ≤ c →
+      ((ps.foldl (fun s p => s + (if 0 ≤ p.2 then p.2 * at0 l p.1 else p.2 * at0 u p.1)) a :
+        ℚ) : ℝ) ≤ ps.foldl (fun s p => s + (p.2 : ℝ) * at0 x p.1) s ∧
+      ps.foldl (fun s p => s + (p.2 : ℝ) * at0 x p.1) s ≤
+        ((ps.foldl (fun s p => s + (if 0 ≤ p.2 then p.2 * at0 u p.1 else p.2 * at0 l p.1)) c :
+          ℚ) : ℝ) from key _ 0 0 0 (by simp) (by simp)
   intro ps
   induction ps with
   | nil => intro a s c h1 h2; exact ⟨h1, h2⟩
@@ -135,82 +217,289 @@ lemma sdot_mem {l u x : Array ℚ} (h : ∀ j, at0 l j ≤ at0 x j ∧ at0 x j �
     obtain ⟨hl, hu⟩ := h p.1
     apply ih
     · split_ifs with hw
-      · nlinarith
-      · nlinarith
+      · have hw' : (0 : ℝ) ≤ p.2 := by exact_mod_cast hw
+        push_cast
+        nlinarith [mul_le_mul_of_nonneg_left hl hw']
+      · have hw' : (p.2 : ℝ) < 0 := by push Not at hw; exact_mod_cast hw
+        push_cast
+        nlinarith [mul_le_mul_of_nonpos_left hu hw'.le]
     · split_ifs with hw
-      · nlinarith
-      · nlinarith
+      · have hw' : (0 : ℝ) ≤ p.2 := by exact_mod_cast hw
+        push_cast
+        nlinarith [mul_le_mul_of_nonneg_left hu hw']
+      · have hw' : (p.2 : ℝ) < 0 := by push Not at hw; exact_mod_cast hw
+        push_cast
+        nlinarith [mul_le_mul_of_nonpos_left hl hw'.le]
 
 /-- An affine map with sparse rows keeps a vector of the box in the propagated box. -/
-lemma box_affine (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) {l u x : Array ℚ}
+lemma box_affine (rows : Array (Array (ℕ × ℚ))) (b : Array ℚ) {l u : Array ℚ} {x : Array ℝ}
     (h : BoxA l u x) :
     BoxA (Array.zipWith (fun row bi => bi + sdotLo row l u) rows b)
       (Array.zipWith (fun row bi => bi + sdotHi row l u) rows b)
-      (Array.zipWith (fun row bi => bi + sdot row x) rows b) := by
+      (Array.zipWith (fun row (bi : ℚ) => (bi : ℝ) + sdotR row x) rows b) := by
   refine ⟨by simp, by simp, fun j => ?_⟩
   rw [at0_zipWith, at0_zipWith, at0_zipWith]
   split_ifs with hj
   · obtain ⟨c1, c2⟩ := sdot_mem h.2.2 rows[j]
+    push_cast
     constructor <;> linarith
-  · exact ⟨le_rfl, le_rfl⟩
+  · simp
 
-/-- The maximum over a group is monotone in the vector. -/
-lemma gmax_mono {x y : Array ℚ} (h : ∀ j, at0 x j ≤ at0 y j) (g : Array ℕ) :
-    gmax x g ≤ gmax y g := by
-  unfold gmax
+/-- The maximum over a group grows with the vector (a rational vector below a real one). -/
+lemma gmax_le_gmaxR {l : Array ℚ} {x : Array ℝ} (h : ∀ j, ((at0 l j : ℚ) : ℝ) ≤ at0 x j)
+    (g : Array ℕ) : (gmax l g : ℝ) ≤ gmaxR x g := by
+  unfold gmax gmaxR
   rcases g.toList with _ | ⟨j, js⟩
-  · exact le_rfl
-  · suffices key : ∀ (ks : List ℕ) (a b : ℚ), a ≤ b →
-        ks.foldl (fun m k => max m (at0 x k)) a ≤ ks.foldl (fun m k => max m (at0 y k)) b from
-      key js _ _ (h j)
+  · simp
+  · suffices key : ∀ (ks : List ℕ) (a : ℚ) (b : ℝ), (a : ℝ) ≤ b →
+        ((ks.foldl (fun m k => max m (at0 l k)) a : ℚ) : ℝ) ≤
+          ks.foldl (fun m k => max m (at0 x k)) b from key js _ _ (h j)
     intro ks
     induction ks with
     | nil => intro a b hab; exact hab
-    | cons k ks ih => intro a b hab; exact ih _ _ (max_le_max hab (h k))
+    | cons k ks ih =>
+      intro a b hab
+      exact ih _ _ (by push_cast; exact max_le_max hab (h k))
+
+/-- The maximum over a group grows with the vector (a real vector below a rational one). -/
+lemma gmaxR_le_gmax {u : Array ℚ} {x : Array ℝ} (h : ∀ j, at0 x j ≤ ((at0 u j : ℚ) : ℝ))
+    (g : Array ℕ) : gmaxR x g ≤ (gmax u g : ℝ) := by
+  unfold gmax gmaxR
+  rcases g.toList with _ | ⟨j, js⟩
+  · simp
+  · suffices key : ∀ (ks : List ℕ) (a : ℝ) (b : ℚ), a ≤ (b : ℝ) →
+        ks.foldl (fun m k => max m (at0 x k)) a ≤
+          ((ks.foldl (fun m k => max m (at0 u k)) b : ℚ) : ℝ) from key js _ _ (h j)
+    intro ks
+    induction ks with
+    | nil => intro a b hab; exact hab
+    | cons k ks ih =>
+      intro a b hab
+      exact ih _ _ (by push_cast; exact max_le_max hab (h k))
 
 /-- Max pooling keeps a vector of the box in the propagated box. -/
-lemma box_maxpool (groups : Array (Array ℕ)) {l u x : Array ℚ} (h : BoxA l u x) :
-    BoxA (groups.map (gmax l)) (groups.map (gmax u)) (groups.map (gmax x)) := by
+lemma box_maxpool (groups : Array (Array ℕ)) {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) :
+    BoxA (groups.map (gmax l)) (groups.map (gmax u)) (groups.map (gmaxR x)) := by
   refine ⟨by simp, by simp, fun j => ?_⟩
-  rw [at0_eq, at0_eq, at0_eq]
-  by_cases hj : j < groups.size
-  · simp only [Array.size_map, hj, dite_true, Array.getElem_map]
-    exact ⟨gmax_mono (fun k => (h.2.2 k).1) _, gmax_mono (fun k => (h.2.2 k).2) _⟩
-  · simp [hj]
+  rw [at0_map', at0_map', at0_map']
+  split_ifs
+  · exact ⟨gmax_le_gmaxR (fun k => (h.2.2 k).1) _, gmaxR_le_gmax (fun k => (h.2.2 k).2) _⟩
+  · simp
+
+/-- The leaky ReLU on the rationals is the one on the reals. -/
+lemma leakyR_cast (a q : ℚ) : (leakyR a q : ℝ) = leakyRR a q := by
+  unfold leakyR leakyRR
+  by_cases h : 0 ≤ q
+  · have h' : (0 : ℝ) ≤ q := by exact_mod_cast h
+    simp [h, h']
+  · have h' : ¬ (0 : ℝ) ≤ q := by exact_mod_cast h
+    simp [h, h']
 
 /-- The leaky ReLU of a slope at least 0 is monotone. -/
-lemma leakyR_mono {a : ℚ} (ha : 0 ≤ a) (s t : ℚ) (h : s ≤ t) : leakyR a s ≤ leakyR a t := by
-  unfold leakyR
+lemma leakyRR_mono {a : ℚ} (ha : 0 ≤ a) (s t : ℝ) (h : s ≤ t) : leakyRR a s ≤ leakyRR a t := by
+  have ha' : (0 : ℝ) ≤ a := by exact_mod_cast ha
+  unfold leakyRR
   split_ifs with h1 h2 h2
   · exact h
   · linarith
   · nlinarith
-  · exact mul_le_mul_of_nonneg_left h ha
+  · exact mul_le_mul_of_nonneg_left h ha'
+
+lemma expLoQ_le (q : ℚ) : (ExpBounds.expLoQ q : ℝ) ≤ Real.exp q := by
+  rw [ExpBounds.expLoQ_eq]; exact ExpBounds.expLo_le q
+
+lemma le_expHiQ (q : ℚ) : Real.exp q ≤ (ExpBounds.expHiQ q : ℝ) := by
+  rw [ExpBounds.expHiQ_eq]; exact ExpBounds.le_expHi q
+
+lemma le_expUp (q : ℚ) : Real.exp q ≤ (expUp q : ℝ) :=
+  le_trans (Real.exp_le_exp.2 (by exact_mod_cast ExpBounds.le_roundUp q))
+    (le_expHiQ (ExpBounds.roundUp q))
+
+lemma expDn_le (q : ℚ) : (expDn q : ℝ) ≤ Real.exp q := by
+  unfold expDn
+  push_cast
+  exact max_le (Real.exp_pos _).le (le_trans (expLoQ_le _)
+    (Real.exp_le_exp.2 (by exact_mod_cast ExpBounds.roundDown_le q)))
+
+lemma expDn_nonneg (q : ℚ) : (0 : ℝ) ≤ expDn q := by
+  unfold expDn; push_cast; exact le_max_left _ _
+
+/-- `sigLo a` lies below the sigmoid of every `x ≥ a`. -/
+lemma sigLo_le {a : ℚ} {x : ℝ} (h : (a : ℝ) ≤ x) : (sigLo a : ℝ) ≤ sigR x := by
+  unfold sigLo sigR
+  have e1 : Real.exp (-x) ≤ Real.exp ((-a : ℚ) : ℝ) :=
+    Real.exp_le_exp.2 (by rw [Rat.cast_neg]; linarith)
+  have e2 := le_expUp (-a)
+  push_cast
+  exact one_div_le_one_div_of_le (by positivity) (by linarith)
+
+/-- `sigHi b` lies above the sigmoid of every `x ≤ b`. -/
+lemma le_sigHi {b : ℚ} {x : ℝ} (h : x ≤ b) : sigR x ≤ (sigHi b : ℝ) := by
+  unfold sigHi sigR
+  have e1 : Real.exp ((-b : ℚ) : ℝ) ≤ Real.exp (-x) :=
+    Real.exp_le_exp.2 (by rw [Rat.cast_neg]; linarith)
+  have e2 := expDn_le (-b)
+  have e3 := expDn_nonneg (-b)
+  push_cast
+  exact one_div_le_one_div_of_le (by linarith) (by linarith)
+
+/-- **`tanh x = 2 σ(2x) − 1`**: how tanh is bounded through the sigmoid. -/
+theorem tanh_eq (x : ℝ) : Real.tanh x = 2 * sigR (2 * x) - 1 := by
+  rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
+  unfold sigR
+  have e : Real.exp (-(2 * x)) = Real.exp (-x) * Real.exp (-x) := by
+    rw [← Real.exp_add]; ring_nf
+  have hab : Real.exp x * Real.exp (-x) = 1 := by rw [← Real.exp_add]; simp
+  have p1 := Real.exp_pos x
+  have p2 := Real.exp_pos (-x)
+  rw [e]
+  field_simp
+  linear_combination (2 * Real.exp (-x)) * hab
+
+/-- `rsum` is the sum over `range n`. -/
+lemma rsum_cast (n : ℕ) (f : ℕ → ℚ) : (rsum n f : ℝ) = ∑ j ∈ range n, (f j : ℝ) := by
+  unfold rsum
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, sum_range_succ]
+    push_cast
+    rw [ih]
+
+/-- Softmax entry `i` as `1 / (1 + e^(−x_i) Σ_{j ≠ i} e^(x_j))`. -/
+lemma soft_eq (e : ℕ → ℝ) (he : ∀ j, 0 < e j) (n i : ℕ) (hi : i < n) (y : ℝ)
+    (hy : y * e i = 1) :
+    e i / ∑ j ∈ range n, e j = 1 / (1 + y * (∑ j ∈ range n, e j - e i)) := by
+  have hS : 0 < ∑ j ∈ range n, e j :=
+    sum_pos (fun j _ => he j) ⟨i, mem_range.2 hi⟩
+  have h1 : 1 + y * (∑ j ∈ range n, e j - e i) = y * ∑ j ∈ range n, e j := by
+    linear_combination -1 * hy
+  rw [h1]
+  have hy0 : y ≠ 0 := by rintro rfl; simp at hy
+  field_simp
+  linear_combination hy
+
+/-- The lower ends of the softmax: entry `i` of `softLo` lies below entry `i` of the softmax. -/
+lemma softLo_le {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) (i : ℕ) (hi : i < x.size) :
+    ((1 / (1 + expUp (-at0 l i) *
+      (rsum x.size (fun j => expUp (at0 u j)) - expUp (at0 u i))) : ℚ) :
+      ℝ) ≤ Real.exp (at0 x i) / ∑ j ∈ range x.size, Real.exp (at0 x j) := by
+  set n := x.size
+  have hb := h.2.2
+  rw [soft_eq (fun j => Real.exp (at0 x j)) (fun _ => Real.exp_pos _) n i hi
+    (Real.exp (-at0 x i)) (by rw [← Real.exp_add]; simp)]
+  push_cast
+  rw [rsum_cast]
+  set S := ∑ j ∈ range n, Real.exp (at0 x j)
+  set SU := ∑ j ∈ range n, (expUp (at0 u j) : ℝ)
+  have A1 : 0 ≤ Real.exp (-at0 x i) := (Real.exp_pos _).le
+  have A2 : Real.exp (-at0 x i) ≤ (expUp (-at0 l i) : ℝ) := by
+    refine le_trans (Real.exp_le_exp.2 ?_) (le_expUp _)
+    rw [Rat.cast_neg]; linarith [(hb i).1]
+  have B1 : 0 ≤ S - Real.exp (at0 x i) := by
+    have := single_le_sum (f := fun j => Real.exp (at0 x j)) (fun j _ => (Real.exp_pos _).le)
+      (mem_range.2 hi)
+    linarith
+  have B2 : S - Real.exp (at0 x i) ≤ SU - (expUp (at0 u i) : ℝ) := by
+    have hg : ∀ j, 0 ≤ (expUp (at0 u j) : ℝ) - Real.exp (at0 x j) := fun j => by
+      linarith [le_expUp (at0 u j), Real.exp_le_exp.2 (hb j).2]
+    have := single_le_sum (f := fun j => (expUp (at0 u j) : ℝ) - Real.exp (at0 x j))
+      (fun j _ => hg j) (mem_range.2 hi)
+    rw [sum_sub_distrib] at this
+    linarith
+  have P := mul_le_mul A2 B2 B1 (le_trans A1 A2)
+  have Q : 0 ≤ Real.exp (-at0 x i) * (S - Real.exp (at0 x i)) := mul_nonneg A1 B1
+  exact one_div_le_one_div_of_le (by linarith) (by linarith)
+
+/-- The upper ends of the softmax: entry `i` of the softmax lies below entry `i` of `softHi`. -/
+lemma le_softHi {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) (i : ℕ) (hi : i < x.size) :
+    Real.exp (at0 x i) / ∑ j ∈ range x.size, Real.exp (at0 x j) ≤
+      (((if 0 < 1 + expDn (-at0 u i) *
+          (rsum x.size (fun j => expDn (at0 l j)) - expDn (at0 l i))
+        then 1 / (1 + expDn (-at0 u i) *
+          (rsum x.size (fun j => expDn (at0 l j)) - expDn (at0 l i))) else 1) : ℚ) : ℝ) := by
+  set n := x.size
+  have hb := h.2.2
+  rw [soft_eq (fun j => Real.exp (at0 x j)) (fun _ => Real.exp_pos _) n i hi
+    (Real.exp (-at0 x i)) (by rw [← Real.exp_add]; simp)]
+  set S := ∑ j ∈ range n, Real.exp (at0 x j)
+  have A1 : (0 : ℝ) ≤ expDn (-at0 u i) := expDn_nonneg _
+  have A2 : (expDn (-at0 u i) : ℝ) ≤ Real.exp (-at0 x i) := by
+    refine le_trans (expDn_le _) (Real.exp_le_exp.2 ?_)
+    rw [Rat.cast_neg]; linarith [(hb i).2]
+  have B1 : (0 : ℝ) ≤ (rsum n fun j => expDn (at0 l j) : ℚ) - (expDn (at0 l i) : ℝ) := by
+    rw [rsum_cast]
+    have := single_le_sum (f := fun j => (expDn (at0 l j) : ℝ)) (fun j _ => expDn_nonneg _)
+      (mem_range.2 hi)
+    linarith
+  have B2 : ((rsum n fun j => expDn (at0 l j) : ℚ) : ℝ) - (expDn (at0 l i) : ℝ) ≤
+      S - Real.exp (at0 x i) := by
+    rw [rsum_cast]
+    have hg : ∀ j, 0 ≤ Real.exp (at0 x j) - (expDn (at0 l j) : ℝ) := fun j => by
+      linarith [expDn_le (at0 l j), Real.exp_le_exp.2 (hb j).1]
+    have := single_le_sum (f := fun j => Real.exp (at0 x j) - (expDn (at0 l j) : ℝ))
+      (fun j _ => hg j) (mem_range.2 hi)
+    rw [sum_sub_distrib] at this
+    linarith
+  have P := mul_le_mul A2 B2 B1 (le_trans A1 A2)
+  have Q : 0 ≤ Real.exp (-at0 x i) * (S - Real.exp (at0 x i)) := by
+    have := mul_nonneg A1 B1; linarith
+  split_ifs with hD
+  · have hD' : (0 : ℝ) < 1 + (expDn (-at0 u i) : ℝ) *
+        (((rsum n fun j => expDn (at0 l j) : ℚ) : ℝ) - (expDn (at0 l i) : ℝ)) := by
+      exact_mod_cast hD
+    push_cast
+    exact one_div_le_one_div_of_le hD' (by linarith)
+  · push_cast
+    rw [div_le_one (by linarith)]
+    linarith
+
+/-- The softmax keeps a vector of the box in the propagated box. -/
+lemma box_softmax {l u : Array ℚ} {x : Array ℝ} (h : BoxA l u x) :
+    BoxA (softLo l u) (softHi l u) (softR x) := by
+  have hl := h.1
+  refine ⟨by simp [softLo, softR, hl], by simp [softHi, softR, hl], fun j => ?_⟩
+  simp only [softLo, softHi, softR, at0_rangeMap, hl]
+  by_cases hj : j < x.size
+  · simp only [hj, ↓reduceIte]
+    exact ⟨softLo_le h j hj, le_softHi h j hj⟩
+  · simp [hj]
 
 /-- **One operation**: if every node before it lies in its box, its output lies in the
 propagated box. -/
-theorem GOp.box_mem (op : GOp) {vals : Array (Array ℚ)} {bs : Array (Array ℚ × Array ℚ)}
+theorem GOp.box_mem (op : GOp) {vals : Array (Array ℝ)} {bs : Array (Array ℚ × Array ℚ)}
     (h : ∀ i, BoxA (nodeB bs i).1 (nodeB bs i).2 (node vals i)) (hok : op.ok bs = true) :
-    BoxA (op.box bs).1 (op.box bs).2 (op.eval vals) := by
+    BoxA (op.box bs).1 (op.box bs).2 (op.evalR vals) := by
   cases op with
   | affine s rows b => exact box_affine rows b (h s)
-  | relu s => exact box_map (fun _ _ hab => max_le_max le_rfl hab) (h s)
+  | relu s =>
+    exact box_map (fun a x hax => by push_cast; exact max_le_max le_rfl hax)
+      (fun b x hbx => by push_cast; exact max_le_max le_rfl hbx) (h s)
   | leaky s a =>
     simp only [GOp.ok, decide_eq_true_eq] at hok
-    exact box_map (leakyR_mono hok) (h s)
+    exact box_map (fun q x hqx => by rw [leakyR_cast]; exact leakyRR_mono hok _ _ hqx)
+      (fun q x hqx => by rw [leakyR_cast]; exact leakyRR_mono hok _ _ hqx) (h s)
   | add a b => exact box_add (h a) (h b)
   | maxpool s groups => exact box_maxpool groups (h s)
+  | sigmoid s => exact box_map (fun _ _ hax => sigLo_le hax) (fun _ _ hbx => le_sigHi hbx) (h s)
+  | tanh s =>
+    refine box_map (fun a x hax => ?_) (fun b x hbx => ?_) (h s)
+    · have := sigLo_le (a := 2 * a) (x := 2 * x) (by push_cast; linarith)
+      rw [tanh_eq]; push_cast; linarith
+    · have := le_sigHi (b := 2 * b) (x := 2 * x) (by push_cast; linarith)
+      rw [tanh_eq]; push_cast; linarith
+  | softmax s => exact box_softmax (h s)
 
 /-- The empty vector lies in the empty box. -/
 lemma boxA_empty : BoxA #[] #[] #[] := ⟨rfl, rfl, fun _ => by simp [at0]⟩
 
 /-- One step of the runs: pushing an operation's output and its box keeps every node in its
 box. -/
-lemma push_mem (op : GOp) {vals : Array (Array ℚ)} {bs : Array (Array ℚ × Array ℚ)}
+lemma push_mem (op : GOp) {vals : Array (Array ℝ)} {bs : Array (Array ℚ × Array ℚ)}
     (hs : vals.size = bs.size) (h : ∀ i, BoxA (nodeB bs i).1 (nodeB bs i).2 (node vals i))
     (hok : op.ok bs = true) (i : ℕ) :
     BoxA (nodeB (bs.push (op.box bs)) i).1 (nodeB (bs.push (op.box bs)) i).2
-      (node (vals.push (op.eval vals)) i) := by
+      (node (vals.push (op.evalR vals)) i) := by
   unfold nodeB node
   rw [Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?, Array.getElem?_push,
     Array.getElem?_push]
@@ -226,7 +515,7 @@ lemma push_mem (op : GOp) {vals : Array (Array ℚ)} {bs : Array (Array ℚ × A
 
 /-- **Every node lies in its box**: along the run of the operations, if every one met its
 conditions. -/
-theorem gRun_mem : ∀ (ops : List GOp) (vals : Array (Array ℚ))
+theorem gRun_mem : ∀ (ops : List GOp) (vals : Array (Array ℝ))
     (r : Bool × Array (Array ℚ × Array ℚ)), vals.size = r.2.size →
     (∀ i, BoxA (nodeB r.2 i).1 (nodeB r.2 i).2 (node vals i)) →
     (ops.foldl (fun (r : Bool × Array (Array ℚ × Array ℚ)) op =>
@@ -235,7 +524,7 @@ theorem gRun_mem : ∀ (ops : List GOp) (vals : Array (Array ℚ))
         (r.1 && op.ok r.2, r.2.push (op.box r.2))) r).2 i).1
       (nodeB (ops.foldl (fun (r : Bool × Array (Array ℚ × Array ℚ)) op =>
         (r.1 && op.ok r.2, r.2.push (op.box r.2))) r).2 i).2
-      (node (ops.foldl (fun vals op => vals.push (op.eval vals)) vals) i)
+      (node (ops.foldl (fun vals op => vals.push (op.evalR vals)) vals) i)
   | [], _, _, _, h, _ => h
   | op :: ops, vals, r, hs, h, hok => by
     simp only [List.foldl_cons] at hok ⊢
@@ -255,9 +544,9 @@ theorem gRun_mem : ∀ (ops : List GOp) (vals : Array (Array ℚ))
     simp only [Bool.and_eq_true] at h1
     exact gRun_mem ops _ _ (by simp [hs]) (push_mem op hs h h1.2) hok
 
-/-- **Every input in the box gives an output in the propagated box**, if every operation met
-its conditions. -/
-theorem gEval_mem_gBounds (ops : List GOp) {l u x : Array ℚ} (hx : BoxA l u x)
+/-- **Every real input in the box gives an output in the propagated box**, if every operation
+met its conditions. -/
+theorem gEval_mem_gBounds (ops : List GOp) {l u : Array ℚ} {x : Array ℝ} (hx : BoxA l u x)
     (hok : (gBounds ops l u).1 = true) :
     BoxA (gBounds ops l u).2.1 (gBounds ops l u).2.2 (gEval ops x) := by
   have h0 : ∀ i, BoxA (nodeB #[(l, u)] i).1 (nodeB #[(l, u)] i).2 (node #[x] i) := by
@@ -267,42 +556,74 @@ theorem gEval_mem_gBounds (ops : List GOp) {l u x : Array ℚ} (hx : BoxA l u x)
     · simpa [nodeB, node] using boxA_empty
   exact gRun_mem ops #[x] (true, #[(l, u)]) rfl h0 hok ops.length
 
-/-- A box of lists gives the box of arrays. -/
-lemma boxA_of_inBox : ∀ {l u x : List ℚ}, InBox l u x → BoxA l.toArray u.toArray x.toArray
-  | [], [], [], _ => by simpa using boxA_empty
+/-- A box of lists, entry by entry. -/
+lemma inBox_at0 : ∀ {l u x : List ℚ}, InBox l u x →
+    l.length = x.length ∧ u.length = x.length ∧
+      ∀ j, at0 l.toArray j ≤ at0 x.toArray j ∧ at0 x.toArray j ≤ at0 u.toArray j
+  | [], [], [], _ => ⟨rfl, rfl, fun _ => by simp [at0]⟩
   | a :: l, b :: u, c :: x, ⟨h1, h2, h⟩ => by
-    obtain ⟨e1, e2, e3⟩ := boxA_of_inBox h
-    refine ⟨by simpa using e1, by simpa using e2, fun j => ?_⟩
+    obtain ⟨e1, e2, e3⟩ := inBox_at0 h
+    refine ⟨by simp [e1], by simp [e2], fun j => ?_⟩
     rcases j with _ | j
     · simp [at0, h1, h2]
     · have := e3 j
       simpa [at0, Array.getD_eq_getD_getElem?] using this
 
-/-- A box of arrays gives the box of lists. -/
-lemma inBox_of_boxA : ∀ {l u x : List ℚ}, BoxA l.toArray u.toArray x.toArray → InBox l u x
-  | [], [], [], _ => trivial
-  | a :: l, b :: u, c :: x, ⟨h1, h2, h⟩ => by
-    have h0 := h 0
-    simp only [at0, Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_cons_zero,
-      Option.getD_some] at h0
-    refine ⟨h0.1, h0.2, inBox_of_boxA ⟨by simpa using h1, by simpa using h2, fun j => ?_⟩⟩
-    have := h (j + 1)
-    simpa [at0, Array.getD_eq_getD_getElem?] using this
-  | [], _ :: _, _, ⟨h1, h2, _⟩ | _ :: _, [], _, ⟨h1, h2, _⟩ => by simp at h1 h2; omega
-  | [], [], _ :: _, ⟨h1, h2, _⟩ | _ :: _, _ :: _, [], ⟨h1, h2, _⟩ => by simp at h1 h2
+/-- A rational input of a box of lists, as a real vector, lies in the box of arrays. -/
+lemma boxA_of_inBox {l u x : List ℚ} (h : InBox l u x) :
+    BoxA l.toArray u.toArray (x.toArray.map (fun q : ℚ => (q : ℝ))) := by
+  obtain ⟨h1, h2, h3⟩ := inBox_at0 h
+  refine ⟨by simp [h1], by simp [h2], fun j => ?_⟩
+  rw [at0_map]
+  split_ifs with hj
+  · exact ⟨by exact_mod_cast (h3 j).1, by exact_mod_cast (h3 j).2⟩
+  · simp only [List.size_toArray, not_lt] at hj
+    have hl : at0 l.toArray j = 0 := by
+      rw [at0_eq]; split_ifs with h'
+      · simp only [List.size_toArray] at h'; omega
+      · rfl
+    have hu : at0 u.toArray j = 0 := by
+      rw [at0_eq]; split_ifs with h'
+      · simp only [List.size_toArray] at h'; omega
+      · rfl
+    simp [hl, hu]
+
+/-- Claimed bounds around a box, entry by entry. -/
+lemma within_at0 : ∀ {a b A B : List ℚ}, Within a b A B →
+    A.length = a.length ∧ B.length = a.length ∧ b.length = a.length ∧
+      ∀ j, at0 A.toArray j ≤ at0 a.toArray j ∧ at0 b.toArray j ≤ at0 B.toArray j
+  | [], [], [], [], _ => ⟨rfl, rfl, rfl, fun _ => by simp [at0]⟩
+  | a :: as, b :: bs, A :: As, B :: Bs, ⟨h1, h2, h⟩ => by
+    obtain ⟨e1, e2, e3, e4⟩ := within_at0 h
+    refine ⟨by simp [e1], by simp [e2], by simp [e3], fun j => ?_⟩
+    rcases j with _ | j
+    · simp [at0, h1, h2]
+    · have := e4 j
+      simpa [at0, Array.getD_eq_getD_getElem?] using this
+
+/-- A vector of a box inside claimed bounds lies within the claimed bounds. -/
+lemma boxA_within {a b : Array ℚ} {A B : List ℚ} {y : Array ℝ}
+    (hw : Within a.toList b.toList A B) (hy : BoxA a b y) : BoxA A.toArray B.toArray y := by
+  obtain ⟨e1, e2, e3, e4⟩ := within_at0 hw
+  obtain ⟨y1, y2, y3⟩ := hy
+  simp only [Array.length_toList] at e1 e2 e3
+  refine ⟨by simp [e1, y1], by simp [e2, y1], fun j => ?_⟩
+  have := e4 j
+  simp only [Array.toArray_toList] at this
+  exact ⟨le_trans (by exact_mod_cast this.1) (y3 j).1,
+    le_trans (y3 j).2 (by exact_mod_cast this.2)⟩
 
 /-- **Bounds by cells**: if every cell passes its checks and its propagated box lies inside
-`[A, B]`, every input in the box `[l, u]` gives an output in `[A, B]`. -/
+`[A, B]`, every rational input in the box `[l, u]` gives an output in `[A, B]`. -/
 theorem gEval_mem_of_cells (ops : List GOp) {l u A B : List ℚ} {ks : List ℕ}
     (hlen : ks.length = l.length) (hk : ∀ k ∈ ks, 0 < k)
     (h : ∀ c ∈ cells l u ks, (gBounds ops c.1.toArray c.2.toArray).1 = true ∧
       Within (gBounds ops c.1.toArray c.2.toArray).2.1.toList
         (gBounds ops c.1.toArray c.2.toArray).2.2.toList A B)
-    {x : List ℚ} (hx : InBox l u x) : InBox A B (gEval ops x.toArray).toList := by
+    {x : List ℚ} (hx : InBox l u x) :
+    BoxA A.toArray B.toArray (gEval ops (x.toArray.map (fun q : ℚ => (q : ℝ)))) := by
   obtain ⟨c, hc, hcx⟩ := exists_cell hlen hk hx
-  have hb := gEval_mem_gBounds ops (boxA_of_inBox hcx) (h c hc).1
-  refine InBox.mono (h c hc).2 (inBox_of_boxA ?_)
-  simpa using hb
+  exact boxA_within (h c hc).2 (gEval_mem_gBounds ops (boxA_of_inBox hcx) (h c hc).1)
 
 end NeuralNet
 

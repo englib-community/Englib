@@ -228,6 +228,14 @@ def resid : List NeuralNet.GOp := [.relu 0, .add 1 0]
 #guard decide (Cert.GraphNetCheck (resid ++ [.leaky 2 (1 / 10), .maxpool 3 #[#[0]]]) [-1] [1] [1]
   [-1 / 10] [2])
 #guard !decide (Cert.GraphNetCheck [.leaky 0 (-1)] [-1] [1] [1] [-10] [10])
+/- The sigmoid at 0 is 1/2 exactly (e^0 = 1 is enclosed exactly), and tanh at 0 is 0; the
+softmax of two equal entries is 1/2 each. Over [0, 1], the sigmoid lies within [1/2, 0.7311]
+(σ(1) = 0.731058…). -/
+#guard decide (Cert.GraphNetCheck [.sigmoid 0] [0] [0] [1] [1 / 2] [1 / 2])
+#guard decide (Cert.GraphNetCheck [.tanh 0] [0] [0] [1] [0] [0])
+#guard decide (Cert.GraphNetCheck [.softmax 0] [0, 0] [0, 0] [1, 1] [1 / 2, 1 / 2] [1 / 2, 1 / 2])
+#guard decide (Cert.GraphNetCheck [.sigmoid 0] [0] [1] [1] [1 / 2] [7311 / 10000])
+#guard !decide (Cert.GraphNetCheck [.sigmoid 0] [0] [1] [1] [1 / 2] [7310 / 10000])
 
 /- Cardiac: the bounds of cos (π c) contain the known values cos 0 = 1, cos π = −1,
 cos (π / 2) = 0, cos (π / 3) = 1/2. -/

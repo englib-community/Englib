@@ -36,7 +36,10 @@
               "relu",
               "leakyRelu",
               "add",
-              "maxpool2d"
+              "maxpool2d",
+              "sigmoid",
+              "tanh",
+              "softmax"
             ]
           },
           "input": {

@@ -410,6 +410,83 @@ def quantized_net_bounds_certificate(*, layers: Sequence[dict], input_low: Seque
 # net-graph-bounds: convolutions, batch norms, residual connections, max pooling
 # ---------------------------------------------------------------------------------------------
 
+_EXP_TERMS = 20
+_EXP_GRID = 10 ** 15
+
+
+def _round_down(x: Fraction) -> Fraction:
+    return Fraction(math.floor(x * _EXP_GRID), _EXP_GRID)
+
+
+def _round_up(x: Fraction) -> Fraction:
+    return Fraction(math.ceil(x * _EXP_GRID), _EXP_GRID)
+
+
+def _exp_parts(q: Fraction):
+    m = math.ceil(abs(q)) + 1
+    r = q / m
+    t = sum((r ** i / math.factorial(i) for i in range(_EXP_TERMS)), Fraction(0))
+    rem = abs(r) ** _EXP_TERMS * Fraction(_EXP_TERMS + 1,
+                                          math.factorial(_EXP_TERMS) * _EXP_TERMS)
+    return m, t, rem
+
+
+def _exp_lo_p(q: Fraction) -> Fraction:
+    m, t, rem = _exp_parts(q)
+    return _round_down(_round_down(max(Fraction(0), t - rem)) ** m)
+
+
+def _exp_hi_p(q: Fraction) -> Fraction:
+    m, t, rem = _exp_parts(q)
+    return _round_up(_round_up(t + rem) ** m)
+
+
+def _exp_lo(q: Fraction) -> Fraction:
+    """``ExpBounds.expLoQ``: a fraction below ``e^q``."""
+    if q < 0 and _exp_hi_p(-q) > 0:
+        return 1 / _exp_hi_p(-q)
+    return _exp_lo_p(q)
+
+
+def _exp_hi(q: Fraction) -> Fraction:
+    """``ExpBounds.expHiQ``: a fraction above ``e^q``."""
+    if q < 0 and _exp_lo_p(-q) > 0:
+        return 1 / _exp_lo_p(-q)
+    return _exp_hi_p(q)
+
+
+def _exp_up(q: Fraction) -> Fraction:
+    """``NeuralNet.expUp``."""
+    return _exp_hi(_round_up(q))
+
+
+def _exp_dn(q: Fraction) -> Fraction:
+    """``NeuralNet.expDn``."""
+    return max(Fraction(0), _exp_lo(_round_down(q)))
+
+
+def _sig_lo(a: Fraction) -> Fraction:
+    return 1 / (1 + _exp_up(-a))
+
+
+def _sig_hi(b: Fraction) -> Fraction:
+    return 1 / (1 + _exp_dn(-b))
+
+
+def _soft_lo(l, u):
+    su = sum((_exp_up(b) for b in u), Fraction(0))
+    return [1 / (1 + _exp_up(-a) * (su - _exp_up(b))) for a, b in zip(l, u)]
+
+
+def _soft_hi(l, u):
+    sl = sum((_exp_dn(a) for a in l), Fraction(0))
+    out = []
+    for a, b in zip(l, u):
+        d = 1 + _exp_dn(-b) * (sl - _exp_dn(a))
+        out.append(1 / d if d > 0 else Fraction(1))
+    return out
+
+
 def _pair(v, d):
     return tuple(v) if v is not None else d
 
@@ -460,8 +537,8 @@ def _expand(nodes: Sequence[dict], n: int) -> list[tuple]:
             ops.append(("affine", src, [[(k2, Fraction(o["scale"][k2 // per]))] for k2 in range(m)],
                         [Fraction(o["shift"][k2 // per]) for k2 in range(m)]))
             size = m
-        elif op == "relu":
-            ops.append(("relu", src))
+        elif op in ("relu", "sigmoid", "tanh", "softmax"):
+            ops.append((op, src))
             size = m
         elif op == "leakyRelu":
             ops.append(("leaky", src, Fraction(o["slope"])))
@@ -498,7 +575,8 @@ def _graph_run(ops, first, step):
 
 def graph_eval(nodes: Sequence[dict], x: Sequence) -> list[Fraction]:
     """The output of a network graph (nodes as in a ``net-graph-bounds`` certificate) for the
-    input ``x``, in exact arithmetic, as ``NeuralNet.gEval``."""
+    input ``x``, as ``NeuralNet.gEval``: in exact arithmetic, except the sigmoid, tanh and
+    softmax, computed in floating point (a test of the producer, not a bound)."""
     def step(vals, op):
         kind, src = op[0], op[1]
         v = vals[src]
@@ -507,6 +585,14 @@ def graph_eval(nodes: Sequence[dict], x: Sequence) -> list[Fraction]:
                     for row, b in zip(op[2], op[3])]
         if kind == "relu":
             return [max(Fraction(0), a) for a in v]
+        if kind == "sigmoid":
+            return [Fraction(1 / (1 + math.exp(-float(a)))) for a in v]
+        if kind == "tanh":
+            return [Fraction(math.tanh(float(a))) for a in v]
+        if kind == "softmax":
+            top = max(float(a) for a in v)
+            e = [math.exp(float(a) - top) for a in v]
+            return [Fraction(t / sum(e)) for t in e]
         if kind == "leaky":
             return [_leaky(op[2], a) for a in v]
         if kind == "add":
@@ -526,6 +612,12 @@ def _graph_box(ops, lo, hi):
                      for row, b in zip(op[2], op[3])])
         if kind == "relu":
             return [max(Fraction(0), a) for a in l], [max(Fraction(0), a) for a in u]
+        if kind == "sigmoid":
+            return [_sig_lo(a) for a in l], [_sig_hi(b) for b in u]
+        if kind == "tanh":
+            return [2 * _sig_lo(2 * a) - 1 for a in l], [2 * _sig_hi(2 * b) - 1 for b in u]
+        if kind == "softmax":
+            return _soft_lo(l, u), _soft_hi(l, u)
         if kind == "leaky":
             return [_leaky(op[2], a) for a in l], [_leaky(op[2], a) for a in u]
         if kind == "add":

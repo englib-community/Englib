@@ -6,6 +6,7 @@ Authors: Luca Dall'Olio
 module
 
 public import Englib.Core.NeuralNet.Defs
+public import Englib.Core.Elementary.Exp.Defs
 
 /-!
 # Networks as graphs of operations: definitions
@@ -27,7 +28,11 @@ namespace NeuralNet
 * `relu src`: `max(0, x)`;
 * `leaky src a`: `x` if `x ≥ 0`, otherwise `a x` (a leaky ReLU, with `a ≥ 0`);
 * `add a b`: the sum of two vectors (a residual connection);
-* `maxpool src groups`: `y_k = max_{j ∈ groups_k} x_j` (max pooling; each group nonempty). -/
+* `maxpool src groups`: `y_k = max_{j ∈ groups_k} x_j` (max pooling; each group nonempty);
+* `sigmoid src`: `1 / (1 + e^(−x))`; `tanh src`: `tanh x`;
+* `softmax src`: `y_i = e^(x_i) / Σ_j e^(x_j)`.
+
+The meaning of each, over the real numbers, is `GOp.evalR` in `Englib.Core.NeuralNet.Graph`. -/
 inductive GOp where
   /-- An affine map with sparse rows of `(index, weight)`. -/
   | affine (src : Nat) (rows : Array (Array (Nat × Rat))) (b : Array Rat)
@@ -39,14 +44,16 @@ inductive GOp where
   | add (a b : Nat)
   /-- The maximum over each group of indices. -/
   | maxpool (src : Nat) (groups : Array (Array Nat))
+  /-- The logistic sigmoid. -/
+  | sigmoid (src : Nat)
+  /-- The hyperbolic tangent. -/
+  | tanh (src : Nat)
+  /-- The softmax of the whole vector. -/
+  | softmax (src : Nat)
   deriving Repr, Inhabited
 
 /-- The entry `j` of a vector, 0 outside it. -/
-def at0 (x : Array Rat) (j : Nat) : Rat := x.getD j 0
-
-/-- A sparse row times a vector. -/
-def sdot (row : Array (Nat × Rat)) (x : Array Rat) : Rat :=
-  row.foldl (fun s p => s + p.2 * at0 x p.1) 0
+def at0 {α : Type} [Zero α] (x : Array α) (j : Nat) : α := x.getD j 0
 
 /-- The least value of a sparse row times a vector of the box `[l, u]`. -/
 def sdotLo (row : Array (Nat × Rat)) (l u : Array Rat) : Rat :=
@@ -65,23 +72,39 @@ def gmax (x : Array Rat) (g : Array Nat) : Rat :=
   | [] => 0
   | j :: js => js.foldl (fun m k => max m (at0 x k)) (at0 x j)
 
-/-- The vector of node `i`, the empty vector if there is none. -/
-def node (vals : Array (Array Rat)) (i : Nat) : Array Rat := vals.getD i #[]
+/-- A fraction above `e^q`: `q` rounded up to the grid of `Englib.Core.Elementary.Exp`
+(`10⁻¹⁵`, so that the Taylor sums stay small whatever the size of `q`'s denominator), then
+`expHi`. -/
+def expUp (q : Rat) : Rat := ExpBounds.expHiQ (ExpBounds.roundUp q)
 
-/-- The output of an operation, from the vectors of the nodes before it. -/
-def GOp.eval (vals : Array (Array Rat)) : GOp → Array Rat
-  | .affine s rows b => Array.zipWith (fun row bi => bi + sdot row (node vals s)) rows b
-  | .relu s => (node vals s).map (max 0)
-  | .leaky s a => (node vals s).map (leakyR a)
-  | .add a b => Array.zipWith (· + ·) (node vals a) (node vals b)
-  | .maxpool s groups => groups.map (gmax (node vals s))
+/-- A fraction at least 0 below `e^q`: `q` rounded down to the grid, then `expLo`. -/
+def expDn (q : Rat) : Rat := max 0 (ExpBounds.expLoQ (ExpBounds.roundDown q))
 
-/-- The vectors of all the nodes: the input, then each operation in turn. -/
-def gRun (ops : List GOp) (x : Array Rat) : Array (Array Rat) :=
-  ops.foldl (fun vals op => vals.push (op.eval vals)) #[x]
+/-- A lower bound of the sigmoid at `a`, so of the sigmoid of every `x ≥ a`:
+`1 / (1 + expUp (−a))`. -/
+def sigLo (a : Rat) : Rat := 1 / (1 + expUp (-a))
 
-/-- The output of a network graph: the vector of its last node. -/
-def gEval (ops : List GOp) (x : Array Rat) : Array Rat := node (gRun ops x) ops.length
+/-- An upper bound of the sigmoid at `b`, so of the sigmoid of every `x ≤ b`:
+`1 / (1 + expDn (−b))`. -/
+def sigHi (b : Rat) : Rat := 1 / (1 + expDn (-b))
+
+/-- The sum `Σ_{j < n} f j`. -/
+def rsum (n : Nat) (f : Nat → Rat) : Rat := (List.range n).foldl (fun s j => s + f j) 0
+
+/-- The lower ends of the softmax over the box `[l, u]` of `n` entries: entry `i` is at least
+`1 / (1 + expUp (−l_i) · Σ_{j ≠ i} expUp (u_j))`. -/
+def softLo (l u : Array Rat) : Array Rat :=
+  let SU := rsum l.size fun j => expUp (at0 u j)
+  (Array.range l.size).map fun i =>
+    1 / (1 + expUp (-at0 l i) * (SU - expUp (at0 u i)))
+
+/-- The upper ends of the softmax over the box `[l, u]`: entry `i` is at most `1 / D` with
+`D = 1 + expDn (−u_i) · Σ_{j ≠ i} expDn (l_j)`, or 1 if `D` is not positive. -/
+def softHi (l u : Array Rat) : Array Rat :=
+  let SL := rsum l.size fun j => expDn (at0 l j)
+  (Array.range l.size).map fun i =>
+    let D := 1 + expDn (-at0 u i) * (SL - expDn (at0 l i))
+    if 0 < D then 1 / D else 1
 
 /-- The box of node `i`, empty if there is none. -/
 def nodeB (bs : Array (Array Rat × Array Rat)) (i : Nat) : Array Rat × Array Rat :=
@@ -95,6 +118,7 @@ def GOp.ok (bs : Array (Array Rat × Array Rat)) : GOp → Bool
   | .leaky _ a => decide (0 ≤ a)
   | .add a b => (nodeB bs a).1.size == (nodeB bs b).1.size
   | .maxpool _ groups => groups.all (·.size > 0)
+  | .sigmoid _ | .tanh _ | .softmax _ => true
 
 /-- The box of an operation's output, from the boxes of the nodes before it. -/
 def GOp.box (bs : Array (Array Rat × Array Rat)) : GOp → Array Rat × Array Rat
@@ -109,6 +133,11 @@ def GOp.box (bs : Array (Array Rat × Array Rat)) : GOp → Array Rat × Array R
     let (lb, ub) := nodeB bs b
     (Array.zipWith (· + ·) la lb, Array.zipWith (· + ·) ua ub)
   | .maxpool s groups => let (l, u) := nodeB bs s; (groups.map (gmax l), groups.map (gmax u))
+  | .sigmoid s => let (l, u) := nodeB bs s; (l.map sigLo, u.map sigHi)
+  | .tanh s =>
+    let (l, u) := nodeB bs s
+    (l.map fun a => 2 * sigLo (2 * a) - 1, u.map fun b => 2 * sigHi (2 * b) - 1)
+  | .softmax s => let (l, u) := nodeB bs s; (softLo l u, softHi l u)
 
 /-- Interval propagation through the graph: whether every operation met its conditions, and the
 boxes of all the nodes. -/

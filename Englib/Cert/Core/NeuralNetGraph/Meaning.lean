@@ -30,12 +30,12 @@ namespace Englib.Cert
 
 open Englib.NeuralNet
 
-/-- **Every input in the box gives outputs within the claimed bounds**: the network graph, run
-in exact arithmetic on any input `x` of the box `[l, u]`, gives outputs between the claimed
-`A` and `B`. Exact arithmetic: a network run in floating point is the subject of
-`relu-float-bounds`. -/
+/-- **Every input in the box gives outputs within the claimed bounds**: the network graph, with
+its value over the real numbers (`GOp.evalR`), on any rational input `x` of the box `[l, u]`,
+gives outputs between the claimed `A` and `B`. Real arithmetic: a network run in floating point
+is the subject of `relu-float-bounds`. -/
 theorem VerifiedGraphNet.mem (V : VerifiedGraphNet) {x : List ℚ} (hx : InBox V.l V.u x) :
-    InBox V.A V.B (gEval V.ops x.toArray).toList := by
+    BoxA V.A.toArray V.B.toArray (gEval V.ops (x.toArray.map (fun q : ℚ => (q : ℝ)))) := by
   obtain ⟨hlen, hk, hc⟩ := V.ok
   refine gEval_mem_of_cells V.ops hlen hk (fun c hcm => ?_) hx
   have := hc c hcm

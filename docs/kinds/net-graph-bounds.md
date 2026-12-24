@@ -5,7 +5,8 @@
 | `"net-graph-bounds"` | every input in a box gives outputs of a network graph within the claimed bounds |
 
 `relu-bounds` takes a chain of dense layers with ReLU between them. Networks in use have more
-in them: convolutions, batch normalisations, residual connections, max pooling and leaky ReLUs.
+in them: convolutions, batch normalisations, residual connections, max pooling, leaky ReLUs,
+sigmoids, tanh and softmax.
 This kind takes a network as a list of operations, each reading earlier nodes.
 
 ```json
@@ -36,31 +37,44 @@ This kind takes a network as a list of operations, each reading earlier nodes.
 | `leakyRelu` | `slope` (at least 0) | `x`, or `slope · x` below 0 |
 | `add` | `inputs`: two nodes of the same size | their sum: a residual connection |
 | `maxpool2d` | `channels`, `height`, `width`, `size`, `stride` (default `size`) | the maximum over each window, no padding |
+| `sigmoid` | | `1 / (1 + e^(−x))` |
+| `tanh` | | `tanh x` |
+| `softmax` | | `e^(x_i) / Σ_j e^(x_j)` over the whole vector: probabilities |
 
 Images are stored channel first, then rows, then columns (entry `(c · height + y) · width + x`).
 A property of the outputs is one more `dense` node, such as a margin `y₀ − y₁` between two
 class scores. Its bounds are the property's: a margin above 0 over a box around an image shows
-that no image in the box changes the class.
+that no image in the box changes the class. After a softmax, a lower bound above 1/2 on one
+probability does the same.
 
 **What the checker computes.** It expands `dense`, `sparse`, `conv2d` and `scale` into sparse
 affine maps and `maxpool2d` into groups of indices (`Cert.conv2dRows`, `Cert.pool2dGroups`,
 `Cert.scaleRows`). Then it propagates boxes through the graph (interval bound propagation), on
 each cell of an optional split of the input box (`splits`). An affine map is bounded by the sign
-of each weight; the other operations are monotone in each input.
+of each weight. ReLU, leaky ReLU, max pooling, the sigmoid and tanh are monotone in each input,
+so their bounds come from the ends. Softmax entry `i` is `1 / (1 + e^(−x_i) Σ_{j ≠ i}
+e^(x_j))`: it grows with `x_i` and falls with the others, so each bound takes `x_i` at one end
+and the others at the other.
+
+`e^x` is enclosed by `Englib.Core.Elementary.Exp`: 20 Taylor terms with a bound on the rest,
+on a grid of `10⁻¹⁵`, its argument first rounded outward to that grid. `tanh x` is bounded as
+`2 σ(2x) − 1` (`NeuralNet.tanh_eq` proves the identity).
 
 The work grows linearly with the number of weights and cells: a convolution costs its kernel
 size per output, not a dense matrix.
 
 **What it proves**:
 - `Cert.VerifiedGraphNet.mem`: **every input in the box gives outputs within the claimed
-  bounds**, for the expanded graph in exact arithmetic.
+  bounds**, for the expanded graph with its value over the real numbers (`GOp.evalR`, with
+  `Real.exp` and `Real.tanh`). The input is rational; without splits,
+  `NeuralNet.gEval_mem_gBounds` covers every real input of the box.
 
 The proofs are in `Englib/Core/NeuralNet/Graph.lean` and
 `Englib/Cert/Core/NeuralNetGraph/Meaning.lean`. With `training`, the box must lie within the
 range of the training inputs.
 
 **What it does not prove**:
-- rounding: the network is run in exact arithmetic. `relu-float-bounds` and
+- rounding: the network's value is the exact real one. `relu-float-bounds` and
   `quantized-net-bounds` cover rounding for dense networks;
 - that the expansions are those of a given framework. They follow the formulas above, which
   are the usual ones; compare the conventions (channel order, padding, cross-correlation) with
@@ -70,5 +84,6 @@ Interval propagation through many layers widens the bounds. A refused claim may 
 shown by this method; a finer split tightens the bounds.
 
 **Producer.** `graph_bounds`, `graph_eval` and `net_graph_bounds_certificate` in
-`python/englib_cert/neural_net.py`. Example: `examples/python/residual_cnn.py`. Schema:
+`python/englib_cert/neural_net.py`. Examples: `examples/python/residual_cnn.py`,
+`examples/python/softmax_classifier.py`. Schema:
 [`schemas/net-graph-bounds.schema.json`](../../schemas/net-graph-bounds.schema.json).

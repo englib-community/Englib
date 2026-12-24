@@ -36,11 +36,13 @@ default the node just before it). The output of the network is its last node. Th
 * `scale`: `y_k = scale_c x_k + shift_c`, channel `c` of entry `k` among `channels` equal
   blocks: a batch normalisation at inference, or any per-channel affine map;
 * `relu`, `leakyRelu` (`slope` at least 0), `add` (`inputs`: two nodes of the same size);
-* `maxpool2d`: the maximum over windows `size` with `stride` (default `size`), no padding.
+* `maxpool2d`: the maximum over windows `size` with `stride` (default `size`), no padding;
+* `sigmoid`, `tanh`, `softmax` (over the whole vector).
 
 The checker expands `dense`, `sparse`, `conv2d` and `scale` into sparse affine maps and
 `maxpool2d` into groups (`Englib.Core.NeuralNet.Graph`), then propagates boxes through them, on
-each cell of an optional split of the input box.
+each cell of an optional split of the input box. The network means its value over the real
+numbers; `e^x` in the sigmoid, tanh and softmax is enclosed by `Englib.Core.Elementary.Exp`.
 
 ## Main definitions
 
@@ -67,8 +69,8 @@ open Englib.NeuralNet
 
 /-- One operation of a network graph in JSON; which fields it needs depends on `op`. -/
 structure GraphOpLit where
-  /-- `"dense"`, `"sparse"`, `"conv2d"`, `"scale"`, `"relu"`, `"leakyRelu"`, `"add"` or
-  `"maxpool2d"`. -/
+  /-- `"dense"`, `"sparse"`, `"conv2d"`, `"scale"`, `"relu"`, `"leakyRelu"`, `"add"`,
+  `"maxpool2d"`, `"sigmoid"`, `"tanh"` or `"softmax"`. -/
   op : String
   /-- The node it reads (default: the node just before it). -/
   input : Option Nat := none
@@ -292,6 +294,9 @@ def readOp (k : Nat) (o : GraphOpLit) (sizes : Array Nat) : Except String (GOp �
     let (rows, bias) := scaleRows (s.map RatLit.toRat) (t.map RatLit.toRat) n C
     pure (.affine src rows bias, n)
   | "relu" => pure (.relu src, n)
+  | "sigmoid" => pure (.sigmoid src, n)
+  | "tanh" => pure (.tanh src, n)
+  | "softmax" => pure (.softmax src, n)
   | "leakyRelu" =>
     let a ← need s!"{name}.slope" o.slope
     if a.den == 0 then throw s!"{name}.slope: zero denominator"
@@ -391,10 +396,11 @@ open Englib.Run Englib.Cert
 def checkGraphNet : KindCheck := .simple fun contents => do
   let V ← verifyGraphNetJson contents
   pure ("bounded",
-    s!"  (exact arithmetic; {V.ops.length} operations, \
+    s!"  ({V.ops.length} operations, \
       {(Englib.NeuralNet.cells V.l V.u V.ks).length} cells\
       {if V.trained then "; within the training range" else ""}; ",
-    ["the network is run in exact arithmetic: rounding in floating point is not included",
+    ["the network means its value over the real numbers: rounding in floating point is not \
+        included",
       "the operations are those of the deployed network (the checker trusts them)",
       "whether the network is an accurate model is a validation question"])
 
